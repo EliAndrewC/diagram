@@ -140,6 +140,12 @@
     "docs/instructions/builder-brief.md",
     "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
     "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/refs.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL-detail.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/DISK_SWEPT_BY_AGE.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MEASURED_MAX_BUILDERS.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/CONFLICT_MARKERS_NEVER_STAGED/refs.json",
     "docs/process/CONTAINER_KILL_REFUSED/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
@@ -184,22 +190,11 @@
     "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/audits/citation-trials.md",
+    "docs/process/audits/four-line-change.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/process-format.md",
     "docs/process/worktrees/part-3.md",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL-detail.md",
-    "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
-    "docs/records/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
-    "docs/records/measurements/2026-12-22/citation-trials/DISK_SWEPT_BY_AGE.md",
-    "docs/records/measurements/2026-12-24/citation-trials/MEASURED_MAX_BUILDERS.md",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
     "docs/records/review-ledger/2026-12-148.md",
     "docs/records/review-ledger/2026-12-61.md",
     "docs/records/review-ledger/2026-12-62.md",
@@ -251,14 +246,6 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "docs/process/worktrees/part-3.md"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "docs/records/measurements/2026-12-25/s138-four-line-change/results.md"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "docs/records/measurements/2026-12-25/s167-times-put-back/results.md"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
@@ -653,6 +640,162 @@
       "name": "501 T97"
     },
     {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S5"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S8"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S13"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S24"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S75"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S104"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S126"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S127"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S128"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S129"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S134"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S135"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S138"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S145"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S146"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S150"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S153"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S157"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S158"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S159"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S160"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/file_times.txt",
+      "name": "S161"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/results.md",
+      "name": ".cargo/config.toml"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/results.md",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/results.md",
+      "name": "rust/gate/crates/checks/src/checks/research_pointers.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/results.md",
+      "name": "S129"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/results.md",
+      "name": "S134"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/results.md",
+      "name": "S138"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/results.md",
+      "name": "S148"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/results.md",
+      "name": "S150"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/results.md",
+      "name": "S156"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/results.md",
+      "name": "S157"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/results.md",
+      "name": "S161"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/results.md",
+      "name": "S166"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/results.md",
+      "name": "S167"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/results.md",
+      "name": "524 T71"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s167-times-put-back/replay.py",
+      "name": "S138"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s167-times-put-back/results.md",
+      "name": "S138"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s167-times-put-back/results.md",
+      "name": "S167"
+    },
+    {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/why.md",
       "name": "rust/guard/shared/text/src/spelled.rs"
     }
@@ -661,6 +804,14 @@
     {
       "file": "docs/instructions/builder-brief.md",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/DISK_SWEPT_BY_AGE.md",
+      "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MEASURED_MAX_BUILDERS.md",
+      "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/why.md",
@@ -689,14 +840,6 @@
     {
       "file": "docs/process/worktrees/part-3.md",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-22/citation-trials/DISK_SWEPT_BY_AGE.md",
-      "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-24/citation-trials/MEASURED_MAX_BUILDERS.md",
-      "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/built_times.rs",

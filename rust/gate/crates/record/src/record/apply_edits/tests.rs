@@ -100,7 +100,7 @@ fn each_edit_is_applied_once_or_refused() {
         "{}",
         refused.stdout
     );
-    assert!(refused.stdout.contains("REFUSED - Makefile is not under research/, l7r/diagram/interactive/assets/modals/, l7r/diagram/interactive/classes/ or l7r/diagram/interactive/compound_kinds/"));
+    assert!(refused.stdout.contains("REFUSED - Makefile is not under research/, map-data/interactive/assets/modals/, map-data/interactive/classes/ or map-data/interactive/compound_kinds/"));
     assert!(refused
         .stdout
         .contains(&format!("REFUSED - no file {}", scratch("none"))));
@@ -234,7 +234,7 @@ fn a_glossary_block_reserves_its_file() {
     let root = record("apply-edits-terms");
     put(
         &root,
-        "l7r/diagram/interactive/assets/glossary/00000/0010-kiln.json",
+        "map-data/interactive/assets/glossary/00000/0010-kiln.json",
         "{\"term\": \"Kiln\"}",
     );
     let said = run(&root, "record-format: 0094\nGLOSSARY kiln | | already\nGLOSSARY new term | new terms, new term | a def\n", &[]);
@@ -257,7 +257,7 @@ fn a_glossary_block_reserves_its_file() {
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(root.join(".tooling/prefixes.jsonl"), "[1]\n").unwrap();
     std::fs::write(
-        root.join("l7r/diagram/interactive/assets/glossary/00000/0030-bad.json"),
+        root.join("map-data/interactive/assets/glossary/00000/0030-bad.json"),
         "{",
     )
     .unwrap();
@@ -272,7 +272,7 @@ fn a_modal_form_edit_keeps_what_research_fixed() {
     let root = record("apply-edits-modal");
     put(
         &root,
-        "l7r/diagram/interactive/assets/modals/classes/x.md",
+        "map-data/interactive/assets/modals/classes/x.md",
         "About: a fixed fact.\n",
     );
     let said = run(
@@ -280,7 +280,7 @@ fn a_modal_form_edit_keeps_what_research_fixed() {
         &format!(
             "modal-form: x - 1 finding\n{}",
             edit(
-                "l7r/diagram/interactive/assets/modals/classes/x.md",
+                "map-data/interactive/assets/modals/classes/x.md",
                 "a fixed fact",
                 Some("a fact")
             )
@@ -293,7 +293,7 @@ fn a_modal_form_edit_keeps_what_research_fixed() {
         &format!(
             "modal-form: x\n{}",
             edit(
-                "l7r/diagram/interactive/assets/modals/classes/none.md",
+                "map-data/interactive/assets/modals/classes/none.md",
                 "a",
                 Some("b")
             )
@@ -338,26 +338,4 @@ fn a_reply_with_an_unread_edit_is_refused_and_applies_nothing() {
             && said.stderr.contains("EDIT [(CATEGORY)] <path>")
     );
     assert_eq!(page(&root), before);
-}
-
-// Catches an EDIT refused as outside the record's folders once a pop-up's path resolves through the link to `map-data/`.
-#[test]
-fn a_pop_up_is_edited_by_either_path_over_the_map_data_s_move() {
-    use l7r_gate_core::record::testkit::WELL;
-    let root = record("apply-edits-moved");
-    l7r_gate_core::record::testkit::git_held(&root);
-    let new = l7r_text::map_data::other(WELL).unwrap();
-    std::fs::rename(root.join("l7r/diagram"), root.join("map-data")).unwrap();
-    std::os::unix::fs::symlink("../map-data", root.join("l7r/diagram")).unwrap();
-    put(&root, &new, "About: one two.\n");
-    for (path, old, text) in [(WELL, "one", "three"), (new.as_str(), "two", "four")] {
-        let said = run(
-            &root,
-            &format!("modal-research: x\n{}", edit(path, old, Some(text))),
-            &[],
-        );
-        assert!(!said.stdout.contains("REFUSED"), "{}", said.stdout);
-    }
-    let now = std::fs::read_to_string(root.join(&new)).unwrap();
-    assert_eq!(now, "About: three four.\n");
 }

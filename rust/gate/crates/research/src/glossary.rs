@@ -1,5 +1,5 @@
 // The glossary that the map's explanations and the record's pages share: its terms, read from
-// `l7r/diagram/interactive/assets/glossary.json`, and the record's copy of them, the script `research/assets/glossary.js` that the site
+// `map-data/interactive/assets/glossary.json`, and the record's copy of them, the script `research/assets/glossary.js` that the site
 // carries. `glossary.json` is itself assembled from one file a word, by [`source`].
 
 use std::collections::{BTreeSet, HashMap};
@@ -87,7 +87,7 @@ pub fn record_glossary_js(terms: &[Term]) -> String {
         })
         .collect();
     format!(
-        "// DERIVED FILE - written by `make glossary` from l7r/diagram/interactive/assets/glossary.json (features 207 and 209). Never\n\
+        "// DERIVED FILE - written by `make glossary` from map-data/interactive/assets/glossary.json (features 207 and 209). Never\n\
          // edit here: add or change a term in glossary.json and run `make glossary`; the gate fails while the two differ.\n\
          window.RECORD_GLOSSARY = {};\n",
         l7r_text::pyjson::dumps(&Value::Array(entries), Some(1), false)

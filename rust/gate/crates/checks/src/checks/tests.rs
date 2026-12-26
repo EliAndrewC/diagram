@@ -92,7 +92,7 @@ fn a_tree_whose_registry_does_not_load_is_refused_and_each_run_is_recorded() {
     assert_eq!(cli(&owned(&["file-scale", "--selftest"]), &dir).code, 0);
     // a tree whose registry does not load is refused, and no run is recorded
     let engine = repo("cli-engine");
-    std::fs::create_dir_all(engine.join("l7r")).unwrap();
+    std::fs::create_dir_all(engine.join("map-data")).unwrap();
     let crashed = cli(&owned(&["entry-headings", "--selftest"]), &engine);
     assert!(crashed.code == 1 && !engine.join(".git/tool-usage.jsonl").exists());
     assert_eq!(cli(&owned(&["question-size"]), &dir).code, 0);

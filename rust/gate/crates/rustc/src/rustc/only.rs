@@ -1,7 +1,7 @@
 // A BUILDER'S FILTERED TEST RUN. `make rust-test CRATE=<dir> ONLY="<filter> ..."` is `l7r-gate rust test --crate <dir> --only "<filter>
 // ..."`: the words go to every test binary of the crate, after cargo's `--`, as libtest's name filters, so `land::carry` runs the tests
 // whose path holds it. It lets a builder who iterates run only the tests a change reaches, in under a second where the whole crate took
-// two to nine (`docs/records/measurements/2026-11-27/test-selection/results.md`).
+// two to nine (`F451/measurements/2026-11-27/test-selection/results.md`).
 //
 // A FILTERED RUN IS NO CRATE'S GREEN: it keeps its own result alone, under its words (`kept/part.rs`), and writes neither the run's key
 // nor the test binary's passed line. So the run after it - the correctness tier's, a `make rust-test` without `ONLY=`, a

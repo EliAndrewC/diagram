@@ -6,7 +6,7 @@
 // WHAT IT WAS FOR: a lint pass is nearly serial, so one at a time in the lane leaves most cores idle while validation waits on it, and
 // queues behind the builders' test builds there. Three cold passes at once still fit a wide slot's 2.0 GiB.
 //
-// WHY IT IS OFF: measured, it was no faster (`docs/records/measurements/2026-12-06/468-t231-lint-width/results.md`). With every pass
+// WHY IT IS OFF: measured, it was no faster (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-06/468-t231-lint-width/results.md`). With every pass
 // re-checking, three at once took 154 s of wall and 169 CPU-seconds against 119 s and 60 in the lane, because each place checks a
 // changed dependency again and passes side by side each run longer than alone. Nor would a faster lint shorten validation much: the
 // coverage run beside it was the longer in 14 of 15, so the width only held a wide slot for some minutes of each.

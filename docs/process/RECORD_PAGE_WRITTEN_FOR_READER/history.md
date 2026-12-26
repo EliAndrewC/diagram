@@ -30,3 +30,11 @@
   whether or not a quotation is sound.
 - **Rejected**: `RECORD_CHECKS_OWED_BY_WORDS`: it says when an agent's check is owed, and the build reads every question each time.
 - **Reopens**: a page that a reader needs one of these shapes on, refused by the build.
+
+## How a reader comes to a source (2026-09-05, 180; placed 2026-12-26, S1900)
+
+- **Weighed**: the works shown with the map's text, against one step further on.
+- **Taken**: `sources_last`. The GM described the reader: 180 request.md. With it `terms_explained` and `registry_apart` (209) and
+  `intro_where_unexpected`, whose words stood in the research guide alone.
+- **Rejected**: a decision of its own for a page's order: it serves the same reader for the same reason.
+- **Reopens**: readers who come to the record from somewhere other than a map.

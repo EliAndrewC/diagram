@@ -32,7 +32,7 @@ Whether any of it is kept or removed is his to decide; nothing was changed.
 ## His third message (2026-11-27, about 02:00 UTC), after the tree-idle measurement
 
 The session had answered his alarm at the second tier's 123 blocking minutes with a measurement (the pool trees idle 23% of
-the window, `docs/records/measurements/2026-11-27/tree-idle/results.md`), a fix (451 T394) and a re-measurement target of "under 10%
+the window, `docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-11-27/tree-idle/results.md`), a fix (451 T394) and a re-measurement target of "under 10%
 idle, a guess".
 
 <!-- item: RN-004 -->

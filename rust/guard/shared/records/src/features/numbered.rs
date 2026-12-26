@@ -11,7 +11,6 @@
 // Read by the landing of work cut before the features moved (`land_carry`'s `relaid.rs`), and by the script that moves them.
 
 use fancy_regex::Captures;
-use l7r_text::map_data;
 use l7r_text::regex::Lazy;
 
 use super::lookup::{self, PathRead, Unit};
@@ -139,7 +138,7 @@ const RECORD_DIRS: [&str; 7] = [
 const RECORDS: [&str; 4] = ["request.md", "history.md", "plan-done.md", "tasks-done.md"];
 
 // The building types' declaration, which `make building-programs` renders into `map-data/buildings/programs/`.
-const BUILDING_TYPES: &str = "l7r/diagram/buildings/types.json";
+const BUILDING_TYPES: &str = l7r_text::map_data_path!("buildings/types.json");
 
 // The kind of the file at `path`; none where its text is left as written whole: a record, or no text these tools write.
 #[must_use]
@@ -171,7 +170,7 @@ pub fn kind(path: &str) -> Option<Kind> {
         // the settings' lines name features; every other list is a record's
         "json" | "jsonl" if l7r_text::settings_dir::holds(path) => code("#", Reader::Code),
         // a page's tables are rendered from its text, so it is turned as the page is, or the page is stale beside it
-        "json" if map_data::named(path) == BUILDING_TYPES => code("#", Reader::Human),
+        "json" if path == BUILDING_TYPES => code("#", Reader::Human),
         _ => None,
     }
 }

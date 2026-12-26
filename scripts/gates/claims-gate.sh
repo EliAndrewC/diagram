@@ -23,7 +23,7 @@ CG_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # A fixture tree with no engine in it has no claims to hold: silent, as entry-gate is on a tree with no record. THE ENGINE IS THE
 # RUST STAGES NOW (feature 444 T40): the Python hamlet engine is deleted, and a guard on its directory alone passed every run.
-[ -d "$ROOT/rust/phases" ] || [ -d "$ROOT/l7r/diagram/hamletgen" ] || exit 0
+[ -d "$ROOT/rust/phases" ] || [ -d "$ROOT/map-data/hamletgen" ] || exit 0
 
 # PROCESS: RESEARCH_CLAIMS_CHECKED.push_escape
 if [ -n "${CLAIMS_OK:-}" ]; then

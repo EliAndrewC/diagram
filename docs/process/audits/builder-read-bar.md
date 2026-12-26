@@ -26,7 +26,7 @@ The bar's 8,000 bytes is T16's own row, the one its winner names; the half read 
 first audit replaces. A file the builder's brief orders read whole (its `Read first` and `REPORT` lines) is read whole; a file it names elsewhere is a working read and stays refused: T16's cut (b) shows those reads are
 not where the context goes.
 
-FIRST AUDIT, 2026-12-25 (S1048; `docs/records/measurements/2026-12-25/s1048-read-bar-week/results.md`): KEPT at 8,000 bytes, neither half
+FIRST AUDIT, 2026-12-25 (S1048; `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-25/s1048-read-bar-week/results.md`): KEPT at 8,000 bytes, neither half
 of the falsifier met. Opus-5-6 builder sessions past the cap, 491's rewrites left out, were 47 of 184 (25.5%) before the sum and 77 of 954
 (8.1%) after it. The tasks changed over the same days, so the bar's own part in that is not known. The reads after a refusal came to 5,738
 tokens against the 6,479 they replaced: 89% is read back, where the estimate supposed half. With the refusal's text and the commands

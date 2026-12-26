@@ -19,7 +19,7 @@ covers: rule: a trial is measured first and reviewed once when Done (CLAUDE.md, 
 covers: rule: the regression baseline is taken in a detached worktree, never a stash, each failure checked against the session's own tree (CLAUDE.md, docs/process/feature-work.md)
 covers: rule: sync in at the start of every piece of work - sync-with-main.sh sync-in in the session's tree (CLAUDE.md, docs/process/worktrees.md)
 covers: rule: stop-work - commit in the tree, then make file-staged under the staged tiers or sync-with-main.sh done at hand-in-base origin, engine code gated on a green make done (CLAUDE.md, docs/process/worktrees.md)
-covers: rule: a task goes in by its hand-in, make builder-done, and the lane lands it by make land; the batch gate runs when the pipeline drains and always before the session stops (CLAUDE.md, l7r/diagram/CLAUDE.md, docs/process/process-decisions.md)
+covers: rule: a task goes in by its hand-in, make builder-done, and the lane lands it by make land; the batch gate runs when the pipeline drains and always before the session stops (CLAUDE.md, map-data/CLAUDE.md, docs/process/process-decisions.md)
 covers: rule: a builder's tree runs the first tier of checks only, the full gate once over the batch (docs/process/process-decisions.md, docs/instructions/builder/common.md)
 covers: rule: a builder is dispatched only with the block make builder-brief prints, sized one task (docs/process/guards/CLAUDE.md, docs/process/process-decisions.md, docs/instructions/builder-brief.md)
 covers: rule: a free pool tree is fed while a READY queue entry stands (docs/process/guards/CLAUDE.md, docs/process/process-decisions.md, docs/instructions/builder-brief.md)

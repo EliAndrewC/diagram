@@ -79,9 +79,13 @@
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/instructions/page-session-rules.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GATE_TIME_ATTRIBUTED.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
     "docs/process/MEASURING_DESCRIBED_ONCE/refs.json",
+    "docs/process/RESEARCH_SESSION_LOAD_CAPPED/CLAUDE.md",
+    "docs/process/RESEARCH_SESSION_LOAD_CAPPED/refs.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/CLAUDE.md",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/TASK_USAGE_LOGGED/history.md",
@@ -93,11 +97,6 @@
     "docs/process/iteration-loop/part-2.md",
     "docs/process/measurement/part-1.md",
     "docs/process/question-lists/speed-ups.md",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-24/citation-trials/GATE_TIME_ATTRIBUTED.md",
     "docs/records/review-ledger/2026-12-119.md",
     "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/core/src/measure/time_kind.rs",
@@ -119,6 +118,7 @@
     "rust/gate/crates/rustc_base/src/why/tests.rs",
     "rust/guard/shared/event_log/src/waiter.rs",
     "rust/guard/shared/event_log/src/waiter/tests.rs",
+    "scripts/gates/callgrind.sh",
     "scripts/hooks/lib/build-slot.sh",
     "tests/hooks/test-l7r-gate.5.sh"
   ],
@@ -287,6 +287,10 @@
   "rules": [
     {
       "file": "docs/instructions/page-session-rules.md",
+      "rule": "GATE_TIME_ATTRIBUTED.research_waiter_named"
+    },
+    {
+      "file": "docs/process/RESEARCH_SESSION_LOAD_CAPPED/CLAUDE.md",
       "rule": "GATE_TIME_ATTRIBUTED.research_waiter_named"
     },
     {

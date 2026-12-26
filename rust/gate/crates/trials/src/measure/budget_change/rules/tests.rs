@@ -680,7 +680,7 @@ fn an_arbiters_ruling_opens_an_accepted_stage_to_a_raise() {
         "specs/x/phases/polder.derivation.md",
         b"a bounded n: households 10-20\n## Work the first derivation missed\n- the bank bands\n",
     );
-    put(&d, "specs/y/arbiter.jsonl", b"{\"trigger\": \"ask:other\", \"ruling\": \"continue\", \"what\": \"raise web\"}\n{\"trigger\": \"ask:r\", \"ruling\": \"continue\", \"what\": \"Set field.polder's budget\"}\n{\"trigger\": \"ask:q\", \"ruling\": \"process fault\", \"what\": \"field.polder\"}\n");
+    put(&d, "specs/open/features/9001-y/arbiter.jsonl", b"{\"trigger\": \"ask:other\", \"ruling\": \"continue\", \"what\": \"raise web\"}\n{\"trigger\": \"ask:r\", \"ruling\": \"continue\", \"what\": \"Set field.polder's budget\"}\n{\"trigger\": \"ask:q\", \"ruling\": \"process fault\", \"what\": \"field.polder\"}\n");
     let raise = |extra: &[&str]| {
         let head = [
             "set",

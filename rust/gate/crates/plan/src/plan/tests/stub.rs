@@ -198,3 +198,19 @@ fn a_stub_carrying_the_archive_s_marker_on_its_tail_rides_in_no_bundle() {
         assert!(!bundled(&root).contains("T07"));
     }
 }
+
+// Every stub filed while measurements stood in one folder names that folder: catches one taken for a section somebody wrote, which would
+// owe a review and could not be withdrawn.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
+#[test]
+fn a_stub_that_names_the_old_measurements_folder_is_still_a_stub() {
+    let was = "saved under docs/records/measurements/ (the push refuses";
+    let now = "saved in docs/process/<IDENT>/measurements/ or its feature's measurements/ (the push refuses";
+    let all = stubs("T07");
+    for of_today in &all[..2] {
+        let old = of_today.replace(now, was);
+        assert_ne!(&old, of_today);
+        assert!(all.contains(&old), "{old}");
+    }
+    assert!(all[2..].iter().all(|s| !s.contains(now)));
+}

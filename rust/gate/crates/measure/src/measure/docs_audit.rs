@@ -32,7 +32,7 @@ use crate::Reply;
 
 // The citers that are history: shell `case` patterns, `*` any run of characters, `/` included, so each reads both layouts of `specs/`. The
 // spec root is cut from each, since the move writes such a pattern for the new layout, with a `?` that these do not know.
-const HISTORY: [&str; 12] = [
+const HISTORY: [&str; 14] = [
     concat!("specs", "/*/archive/*"),
     concat!("specs", "/*/plan-done.md"),
     concat!("specs", "/*/tasks-done.md"),
@@ -44,16 +44,15 @@ const HISTORY: [&str; 12] = [
     concat!("specs", "/*/moved.md"),
     "docs/records/*",
     ".tooling/logs/*",
+    // a saved measurement, wherever it stands
+    "docs/process/*/measurements/*",
+    concat!("specs", "/*/measurements/*"),
     "docs/generated/make-targets.html",
 ];
 
 // The folders section 6 leaves out, since each is audited by a section of its own. It leaves out the files directly in [`AUDITS`]
 // too, which are section 3's.
-const OWN_SECTION: [&str; 3] = [
-    "docs/records/session-records/",
-    "docs/records/measurements/",
-    "docs/generated/",
-];
+const OWN_SECTION: [&str; 2] = ["docs/records/session-records/", "docs/generated/"];
 
 // The audit register's folder. Section 3 takes the files directly in it, which are the register's entries (`l7r-gate check
 // audit-register` reads its top level alone); a file in a subfolder, an entry's `<stem>/part-N.md`, is section 6's.
@@ -278,19 +277,6 @@ fn open_lines(text: &str) -> Vec<usize> {
     lines
 }
 
-// A measurement's unit: `docs/records/measurements/<date>/<name>/`, or the file itself where it is loose.
-fn unit(path: &str) -> String {
-    let parts: Vec<&str> = path.split('/').collect();
-    let mut u = (0..5)
-        .map(|i| parts.get(i).copied().unwrap_or(""))
-        .collect::<Vec<_>>()
-        .join("/");
-    if parts.len() > 5 {
-        u.push('/');
-    }
-    u
-}
-
 // A process ident's folder name, for a path `docs/process/<IDENT>/...` (the ident upper case and `_`).
 fn ident(path: &str) -> Option<&str> {
     let mut parts = path.split('/');
@@ -319,20 +305,11 @@ fn audit(root: &Path, tracked: &[String]) -> String {
             .filter(|p| p.starts_with(dir))
             .collect()
     };
-    let mut units: HashMap<String, usize> = HashMap::new();
-    for p in under("docs/records/measurements/") {
-        *units.entry(unit(p)).or_default() += 1;
-    }
     let mut keys: BTreeSet<String> = docs
         .iter()
         .flat_map(|p| [name(p).to_owned(), base(p).to_owned(), link(p)])
         .collect();
     keys.insert("placement-stages-frozen".to_owned());
-    keys.extend(
-        units
-            .keys()
-            .map(|u| u.trim_start_matches("docs/records/").to_owned()),
-    );
     let cite = Citations::find(root, tracked, &keys);
     let mut out = String::from("path\tfiles\tverdict\tevidence\n");
     let row = |out: &mut String, path: &str, n: usize, verdict: &str, evidence: &str| {
@@ -390,20 +367,6 @@ fn audit(root: &Path, tracked: &[String]) -> String {
             "keep",
             &format!("{kind} entry, read by l7r-gate check audit-register and make audits"),
         );
-    }
-    // 4. the measurement units, in the byte order of their `<unit>\t<count>` lines.
-    let mut lines: Vec<(String, usize)> = units.into_iter().collect();
-    lines.sort_by_key(|(u, n)| format!("{u}\t{n}"));
-    for (u, n) in lines {
-        let named = cite.live(
-            u.trim_start_matches("docs/records/"),
-            "docs/records/measurements",
-        );
-        if named.is_empty() {
-            row(&mut out, &u, n, "delete", "named by no live file");
-        } else {
-            row(&mut out, &u, n, "keep", &format!("named by {named}"));
-        }
     }
     idents_and_rest(root, &docs, &cite, &mut out);
     out

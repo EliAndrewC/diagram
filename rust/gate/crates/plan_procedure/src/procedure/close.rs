@@ -614,7 +614,12 @@ fn line_of(dir: &Path, task: &str) -> String {
 
 // Where a close-out's own steps write beside its conversion's files: the tasks its fix rounds file and its figures. The review ledger
 // they write too stands with the tools' logs.
-const CLOSE_OUT_WRITES: [&str; 3] = ["specs/", "docs/records/", "docs/process/audits/"];
+const CLOSE_OUT_WRITES: [&str; 4] = [
+    "specs/",
+    "docs/records/",
+    "docs/process/audits/",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/",
+];
 
 // What `task` of feature directory `dir`, whose procedure replaces the plan review, changes outside its scope between `revs` (the
 // base its hand-in is applied onto, and the tree it is about to commit), each refusal worded as the close-out words it

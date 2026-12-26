@@ -51,10 +51,6 @@ fn every_section_reads_its_paths_by_their_live_citations() {
         ),
         ("docs/process/audits/g/part-1.md", "x"),
         ("docs/process/audits/g/part-2.md", "x"),
-        ("docs/records/measurements/2026-01-01/run/r.md", "x"),
-        ("docs/records/measurements/2026-01-01/run/deep/r2.md", "x"),
-        ("docs/records/measurements/2026-01-01/loose.md", "x"),
-        ("docs/records/measurements/top.md", "x"),
         ("docs/process/ABC/ident.json", "{\"retired\": true}"),
         ("docs/process/DEF/ident.json", "{\"retired\": false}"),
         ("docs/process/Low/page.md", "x"),
@@ -62,15 +58,20 @@ fn every_section_reads_its_paths_by_their_live_citations() {
         ("docs/records/run-log.md", "x"),
         ("docs/records/bypass-log.md", "see [the runs](run-log.md)\n"),
         ("docs/guide.md", "guide.md names itself\n"),
+        ("docs/process/DEF/measurements/2026-01-01/a.md", "old.md\n"),
+        ("specs/001-x/measurements/2026-01-01/a.md", "old.md\n"),
         ("docs/old.md", "x"),
         ("docs/linked.md", "x"),
         ("docs/gone.md", "x"),
         (
             "src/code.rs",
-            "// a.md and docs/process/audits/e.md, part-2.md\nlet m = \"measurements/2026-01-01/run/\";\n",
+            "// a.md and docs/process/audits/e.md, part-2.md\n",
         ),
         ("specs/open/features/001-x/tasks.md", TASKS),
-        ("specs/open/features/001-x/plan-done.md", "linked.md old.md\n"),
+        (
+            "specs/open/features/001-x/plan-done.md",
+            "linked.md old.md\n",
+        ),
         ("specs/open/features/001-x/archive/x.md", "old.md\n"),
     ] {
         put(root, path, text.as_bytes());
@@ -91,11 +92,8 @@ docs/generated/placement-stages-frozen/stage.json\t1\tkeep\tnamed by\x20
 docs/process/audits/e.md\t1\tkeep\ttool entry, read by l7r-gate check audit-register and make audits
 docs/process/audits/f.md\t1\tkeep\t entry, read by l7r-gate check audit-register and make audits
 docs/process/audits/g.md\t1\tkeep\thead entry, read by l7r-gate check audit-register and make audits
-docs/records/measurements/2026-01-01/loose.md\t1\tdelete\tnamed by no live file
-docs/records/measurements/2026-01-01/run/\t2\tkeep\tnamed by src/code.rs
-docs/records/measurements/top.md/\t1\tdelete\tnamed by no live file
 docs/process/ABC/\t1\tkeep\tretired ident, read by l7r-gate check process-idents
-docs/process/DEF/\t1\tkeep\tident, read by l7r-gate check process-idents
+docs/process/DEF/\t2\tkeep\tident, read by l7r-gate check process-idents
 docs/gone.md\t1\tdelete\tnamed by no live file
 docs/guide.md\t1\tkeep\tnamed by specs/open/features/001-x/tasks.md(open)
 docs/linked.md\t1\tkeep\tnamed by cite-link

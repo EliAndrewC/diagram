@@ -1,8 +1,8 @@
 # One of the five crates `l7r_shared` was split into (494 T40, by 494 T16's module graph): the spec files and their archive, the ledger and
 # the records beside them; the checks' rounds went to `l7r_check_rounds`, and the walk of what a command does to the tree with the parked
-# stages it reads to `l7r_tree_walk` (499 T97, docs/records/measurements/2026-12-21/499-t97-records-split/results.md).
+# stages it reads to `l7r_tree_walk` (499 T97, docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-21/499-t97-records-split/results.md).
 # WHY FIVE: the one crate's test harness compiled at 1.45 GB, and a commit to it compiled 32 crates on average
-# (docs/records/measurements/2026-12-18/494-t16-shared-guard-split/results.md). A dependent names the pieces it uses, with no crate
+# (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t16-shared-guard-split/results.md). A dependent names the pieces it uses, with no crate
 # re-exporting them: one that did would be rebuilt by each of the five and rebuild every dependent in turn.
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.pieces_named
 [package]

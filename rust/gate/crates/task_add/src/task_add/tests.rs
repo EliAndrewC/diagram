@@ -577,6 +577,7 @@ fn the_entry_refuses_a_call_with_no_feature() {
 mod asks;
 mod benefit;
 mod cap;
+mod change;
 mod checklist;
 // CLOSE_OUT=: a close-out's fix round, held from the run list
 mod close_out;

@@ -44,7 +44,7 @@ Before the brief, the session's (485 T32): a citation run (the working checklist
 decision that has passed no `process-format` run since its conversion first runs `process-format` once on its directory, as the
 close-out does, its BROKEN findings fixed by a fix round (`verdict-apply.md`'s), and the
 citation task is briefed after; the close-out's runs then judge the citations, not the earlier conversion's text. Pitfall: 485 T24's first close-out run found 7 BROKEN, all in the
-earlier conversion's text, not the citations (`docs/records/measurements/2026-12-15/citation-trials/GATE_PREFLIGHT_FIRST.md`).
+earlier conversion's text, not the citations (`docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GATE_PREFLIGHT_FIRST.md`).
 `make builder-brief` holds it (485 T44): a task's first brief on an ident already in the new layout is refused until the run's
 passing reply, or the round arbiter's ruling on the format trigger, is saved as `<IDENT>-verdict.md` beside its bundle under
 `<git common dir>/l7r-process-format/<run>/`; the refusal names the run. Pitfall: 485 T39's brief passed `COORDINATOR_KEPT_AWAKE`
@@ -126,7 +126,7 @@ of its own, which the hand-in files and points that line at (500 T62, `close-out
 `close-out` workflow. A change to this procedure the run shows is needed is filed
 (`make task-add`) for the session to write, never made in the hand-in, and the run's figures are the session's too:
 `make procedure-close`'s scope (`procedure/close/scope.rs`) refuses `docs/process/procedures/` and
-`docs/records/measurements/` in a conversion's diff (485 T32).
+`docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/` in a conversion's diff (485 T32).
 
 ## Close-out
 
@@ -190,7 +190,7 @@ landing's first pass only once its record below is written (plan D5, D6; 485 T04
   - Where it changed the decision's text, the triage and the citations' judging run once more before the record (511 T13), a claim
     whose fix is the text going to the arbiter.
 - The run's figures (485 T23; the GM's gate of 2026-12-13): the session writes them after the close-out's checks, as
-  `docs/process/conversion-figures.md` sets them out - the file under `docs/records/measurements/<date>/citation-trials/`
+  `docs/process/conversion-figures.md` sets them out - the file under `docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/<date>/citation-trials/`
   and the trial's line in a file of its own under `docs/process/audits/citation-trials/`, committed apart from the hand-in.
   - Pitfall: a missed site is known only after the close-out's checks and the claims triage, so the figures are written last.
 - The record: `make procedure-close F=<feature> T=<task> FORMAT=<the last verdict file>

@@ -147,7 +147,7 @@ fn a_landed_note_over_work_off_main_refuses() {
     // a process record is not work that has to land
     put(&root, "docs/process/A_RULE/history.md", "n\n");
     // ...nor is any other record
-    put(&root, "docs/records/measurements/a.md", "n\n");
+    put(&root, "docs/process/NO_POLLING/measurements/a.md", "n\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "9001 T02, T01: work"]);
     assert_eq!(landed("landed"), "the NOTE says landed, but scripts/a.py is committed here and not on origin/main - land it (scripts/sync-with-main.sh done, or make land F= T=<task> NOTE=, which lands it and ticks nothing), then tick");

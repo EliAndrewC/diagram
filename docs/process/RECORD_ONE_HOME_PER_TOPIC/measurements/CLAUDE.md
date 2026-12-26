@@ -1,0 +1,2 @@
+- The specifications waiting for a generator: a run's `commands.txt`.
+- The bound: it counts lines with the mark; a rule told twice is not seen.

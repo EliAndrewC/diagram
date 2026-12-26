@@ -3,8 +3,8 @@ kind: adopted
 title: the next lever on a builder's time is the wait for a compiler place, then the compile, not the model's turns
 for: a speed task for builders is picked by its share of a builder's own clock, measured (494 T36, the GM's question of 2026-12-17)
 measured: 2026-12-25
-measurement: docs/records/measurements/2026-12-25/494-t36-builder-split/results.md - 113 fix builders of a day in trees that compile: 32% waiting for a compiler place, 27% compiling, 15% the checks' other parts, 8% model turns; median wall 39.7 minutes, against 25.6 on 2026-12-16
-command: python3 docs/records/measurements/2026-12-25/494-t36-builder-split/split.py, its WINDOWS and days set to the days asked
+measurement: F494/measurements/2026-12-25/494-t36-builder-split/results.md - 113 fix builders of a day in trees that compile: 32% waiting for a compiler place, 27% compiling, 15% the checks' other parts, 8% model turns; median wall 39.7 minutes, against 25.6 on 2026-12-16
+command: python3 F494/measurements/2026-12-25/494-t36-builder-split/split.py, its WINDOWS and days set to the days asked
 falsifier: the same split on a later day with the wait and the compile together under a third of a fix builder's clock
 threshold: a third (GUESS: their share on 2026-12-16 was 34%)
 cost: none at run time; the script reads the transcripts and event logs for some minutes

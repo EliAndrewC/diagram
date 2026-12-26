@@ -95,7 +95,7 @@
 
 - **Weighed**: the GM's question in `specs/516-lane-builder-followups-11/request.md`, why a hand-in tests anything at all, against the
   hand-in's five checks. The five took a median of 52.8 s, this one 1.8 s in a run by hand
-  (`docs/records/measurements/2026-12-23/516-t01-hand-in-steps/results.md`). The ruling carried out, which the task's line credits to the
+  (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-23/516-t01-hand-in-steps/results.md`). The ruling carried out, which the task's line credits to the
   GM (2026-12-23): a hand-in compiles nothing and runs again nothing the builder has run.
 - **Taken**: `asked_at_landing` covers the hand-in again. The builder's checks asked three of the five already and took on
   one, md-size. 516 T01's line asks for this one to move there too; it was held back and stays at the landing, as 516 T01's plan

@@ -77,6 +77,7 @@
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/process/process-decisions/part-7.md",
     "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/land_carry/src/eject_revert.rs",
     "rust/gate/crates/land_carry/src/eject_revert/develop.rs",
@@ -176,8 +177,12 @@
       "name": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/held_out.rs"
     },
     {
-      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/measurements.jsonl",
-      "name": "docs/records/measurements/2026-11-28/461-t126-three-branches/revert-replay.py"
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/measurements/2026-11-28/461-t126-three-branches/results.md",
+      "name": "rust/gate/crates/rustc/src/rustc/slot.rs"
+    },
+    {
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/measurements/2026-11-28/461-t126-three-branches/results.md",
+      "name": "461 T126"
     }
   ],
   "rules": [

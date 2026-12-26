@@ -51,7 +51,7 @@ const BEHIND_TEST_TARGETS: [&str; 9] = [
 
 static ENGINE_PATH: LazyLock<Regex> = LazyLock::new(|| {
     // a pool map's spec (`.spec.json`, `.compound.json`) or its hand-drawn sheet (`.svg`), and no frozen map
-    l7r_text::regex::build(r"^(l7r/.*\.py|pool/(?!legacy/).*\.(json|svg))$")
+    l7r_text::regex::build(r"^(map-data/.*\.py|pool/(?!legacy/).*\.(json|svg))$")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 

@@ -67,12 +67,12 @@ the low side where the gate requires it.
 
 ## Map notes
 
-<!-- READ BY THE INTERACTIVE MAP (`l7r/diagram/interactive/notes.py`, feature 156): these bullets
+<!-- READ BY THE INTERACTIVE MAP (`rust/building_maps/src/notes.rs`, feature 156): these bullets
      appear on the page's title card and in feature modals. Everything is optional and the reader is
      forgiving by design (GM 2026-08-29: "we should not presume that such sections exist ... should
      default to simply not pulling anything in if the parsing fails") - a missing, misspelled or
      half-written block simply contributes nothing. The key list and the format are documented in
-     `l7r/diagram/interactive/CLAUDE.md`. Every other word in this file is prose and is never parsed. -->
+     `map-data/interactive/CLAUDE.md`. Every other word in this file is prose and is never parsed. -->
 
 ### Place
 

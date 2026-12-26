@@ -43,7 +43,7 @@ Its tests run a scratch world (`tests/world.rs`): a bare origin, the clone, the 
 `stalled` steps), then `tests::fixup`, `tests::stream`, `tests::halving`, `tests::flaky`, the rest. `tests::stream`'s paced
 stand-in gate is real time: its stream readings become outcomes stamped by a clock the description holds. The 25.2 s test
 `tests::fixup::a_gate_slower_than_the_stream_s_first_reading_is_still_read_at_its_end` (observed 2026-12-16, method:
-`grep -F a_gate_slower_than_the_stream_s_first docs/records/measurements/2026-12-16/test-speed/tests-over-100ms.tsv | cut -f3`)
+`grep -F a_gate_slower_than_the_stream_s_first F491/measurements/2026-12-16/test-speed/tests-over-100ms.tsv | cut -f3`)
 costs the stand-in gate's real `sleep 6`, 477 T642's; it is mapped as any other test, and whether T642 is then moot is T642's to
 say.
 

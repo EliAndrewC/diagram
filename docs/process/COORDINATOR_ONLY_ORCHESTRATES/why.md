@@ -21,7 +21,7 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   `request.md`, a process reviewer's note in the reviewer notes, the coverage ledger and the rulings `make coverage-checked`
   writes on them in its tree, a ledger row in the review ledger's month files, and the records its filing or a procedure names it
   the writer of: a conversion's run figures under
-  `docs/records/measurements/<date>/citation-trials/` and in `docs/process/audits/citation-trials.md` or a file of its own under
+  `docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/<date>/citation-trials/` and in `docs/process/audits/citation-trials.md` or a file of its own under
   `docs/process/audits/citation-trials/` (each an escape before; history.md). One kept file is no record: the status line's
   format, `docs/settings/status-line.jinja`, whose words the GM changes by asking the session. A part a split file is cut into is
   kept as the whole file is. The list stops there because it grows only when a file the session's own make targets write in its
@@ -65,7 +65,7 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
 - **`hunt_handed_over`, `busy_day_filed`: told to hand work over, the session went on by hand.** Each command of its own that ends in
   the background wakes it again, and the GM's question waits. The refusal prints a filing whole, because each field it lacked cost a try.
   A batch counts once, so that batching never costs. A day's rates rise with the tasks landed too, so its task asks first whether they are
-  wrong. The figures: `docs/records/measurements/2026-12-25/standalone-s1780-by-hand/results.md`.
+  wrong. The figures: `docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2026-12-25/standalone-s1780-by-hand/results.md`.
 - **`ends_own_sessions`: ending what it started is part of orchestrating, and a request for leave leaves the work waiting.** The
   session had made itself a rule against it, after once ending its own process by a parent pid it had looked up. Hence what is
   read first: the tree and the command line say whose a process is, where a pid does not. It stops at what the session started,

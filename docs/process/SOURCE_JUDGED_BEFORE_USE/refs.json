@@ -1,0 +1,62 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/source-applicability.md",
+      "citation": "<!-- PROCESS: SOURCE_JUDGED_BEFORE_USE.judged_first, SOURCE_JUDGED_BEFORE_USE.own_limits_only -->"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/source-applicability.md",
+    "docs/process/CITATION_QUOTES_ITS_SOURCE/refs.json",
+    "docs/process/MONEY_SOURCES_ONLY_COMPARED/history.md",
+    "docs/process/MONEY_SOURCES_ONLY_COMPARED/refs.json",
+    "docs/process/PAGE_FETCH_CHECKED_FIRST/refs.json",
+    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
+    "research/CLAUDE.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/SOURCE_JUDGED_BEFORE_USE/CLAUDE.md",
+      "name": "research/source-tags.json"
+    },
+    {
+      "file": "docs/process/SOURCE_JUDGED_BEFORE_USE/criteria.md",
+      "name": ".claude/agents/source-applicability.md"
+    },
+    {
+      "file": "docs/process/SOURCE_JUDGED_BEFORE_USE/history.md",
+      "name": "S1900"
+    },
+    {
+      "file": "docs/process/SOURCE_JUDGED_BEFORE_USE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/documents/research_boxes.rs"
+    },
+    {
+      "file": "docs/process/SOURCE_JUDGED_BEFORE_USE/ident.json",
+      "name": "rust/gate/crates/research/src/record/site.rs"
+    },
+    {
+      "file": "docs/process/SOURCE_JUDGED_BEFORE_USE/measurements/results/2026-12-26T12-50-31Z/commands.txt",
+      "name": "docs/records/review-ledger"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/source-applicability.md",
+      "rule": "SOURCE_JUDGED_BEFORE_USE.judged_first"
+    },
+    {
+      "file": ".claude/agents/source-applicability.md",
+      "rule": "SOURCE_JUDGED_BEFORE_USE.own_limits_only"
+    },
+    {
+      "file": "research/CLAUDE.md",
+      "rule": "SOURCE_JUDGED_BEFORE_USE.explained_once"
+    },
+    {
+      "file": "research/CLAUDE.md",
+      "rule": "SOURCE_JUDGED_BEFORE_USE.judged_first"
+    }
+  ]
+}

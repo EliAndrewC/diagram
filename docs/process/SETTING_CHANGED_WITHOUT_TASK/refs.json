@@ -68,6 +68,7 @@
     ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/CRATE_SPLIT_BY_ITS_USERS/refs.json",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
@@ -114,11 +115,11 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "docs/process/audits/build-slot/part-8.md"
+      "name": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "docs/records/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md"
+      "name": "docs/process/audits/build-slot/part-8.md"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",

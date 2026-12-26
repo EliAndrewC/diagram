@@ -94,7 +94,7 @@ place is enough to change it downstream."*
   elsewhere `data-part-of="<kind>"`. The kitchen then lights its hearth, and the hearth lights no kitchen.
 - **A room is drawn as its own floor**: a rect of the building's own fill, one a room, then the outline with `fill="none"`. The audit folds
   those rects into their building (`rooms_folded`, `rust/building_maps/src/parse/shapes.rs`).
-- What a building type must have is in `l7r/diagram/buildings/types.json`, which names these kinds and states no reason of its own.
+- What a building type must have is in `map-data/buildings/types.json`, which names these kinds and states no reason of its own.
 
 A new kind also needs its modal file. A row in `siblings.json` is for a hamlet's kind alone: one naming a sheet's kind is refused.
 

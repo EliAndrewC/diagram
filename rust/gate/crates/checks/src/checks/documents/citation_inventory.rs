@@ -29,8 +29,8 @@ fn roots(repo: &Path) -> Vec<PathBuf> {
     out.extend(under);
     out.extend(
         [
-            "l7r/diagram/interactive",
-            "l7r/diagram/interactive/record",
+            l7r_text::map_data_path!("interactive"),
+            l7r_text::map_data_path!("interactive/record"),
             "research",
             "tests/interactive",
             "tests/hooks",

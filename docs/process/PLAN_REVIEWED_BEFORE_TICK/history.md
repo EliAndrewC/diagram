@@ -207,7 +207,7 @@
 - **Weighed**: every code change reviewed, against none under a number of code lines, that number set by how often a review finds something. The
   GM set the bars on 2026-12-26: serious faults in 5% of reviews keep it, edge cases alone in 20%.
 - **Taken**: `small_change_unreviewed`, at 50 lines. Under it 2% of 360 reviews found something serious and 5% an edge case
-  (`docs/records/measurements/2026-12-26/s1836-review-by-size/results.md`).
+  (`docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/results.md`).
 - **Rejected**: 100 lines. From 50 to 99 the counts are 3% and 10%, but a change grows after a block: with blocked and edited changes taken
   at half their size that band has 7% serious.
 - **Rejected**: a sort of code kept under review whatever its size. Under 50 lines, guards, the runner, git and landing code stand at 2% and 6%.
@@ -222,7 +222,7 @@
   then filed as the repair of that change before `develop` takes it.
 - **Rejected**: not waiting. Since the review runs beside the work a builder waits 29 s a hand-in for it, 60 minutes a day in all, and 34% of
   the verdicts waited for are BLOCKED, 25 a day. Its own builder mends one in 3.1 minutes; a new builder's change under ten lines takes
-  21.9, and `develop` would stop short of each until its repair (`docs/records/measurements/2026-12-26/s1856-verdict-wait/results.md`).
+  21.9, and `develop` would stop short of each until its repair (`docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1856-verdict-wait/results.md`).
 - **Rejected**: handing in first with the builder staying for the verdict: it waits as long.
 - **Taken**: `tick_held` as it stood.
 - **Reopens**: a new builder that mends a block in under 5.5 minutes, or under 4% of the verdicts waited for BLOCKED.

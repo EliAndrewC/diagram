@@ -395,13 +395,12 @@ fn a_path_named_by_its_folder_s_old_name_is_listed_past_the_link() {
     new_ident(&root, "NEW_RULE");
     put(&root, ".settings/sheets/general.md", "a sheet\n");
     put(&root, "map-data/pool.json", "{}\n");
-    std::fs::create_dir_all(root.join("l7r")).unwrap();
+    std::fs::create_dir_all(root.join("docs")).unwrap();
     std::os::unix::fs::symlink("../.settings", root.join("docs/settings")).unwrap();
-    std::os::unix::fs::symlink("../map-data", root.join("l7r/diagram")).unwrap();
     put(
         &root,
         &format!("{DIR}/NEW_RULE/why.md"),
-        "Read from docs/settings/sheets/general.md, `docs/settings/sheets/`, .settings/sheets/general.md and l7r/diagram/pool.json; never docs/settings/gone.json, .settings/gone.json or docs/settings-old/sheets.\n",
+        "Read from docs/settings/sheets/general.md, `docs/settings/sheets/`, .settings/sheets/general.md and map-data/pool.json; never docs/settings/gone.json, .settings/gone.json or docs/settings-old/sheets.\n",
     );
     commit(&root);
     assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
@@ -420,7 +419,7 @@ fn a_path_named_by_its_folder_s_old_name_is_listed_past_the_link() {
             ".settings/sheets/general.md",
             "docs/settings/sheets",
             "docs/settings/sheets/general.md",
-            "l7r/diagram/pool.json",
+            "map-data/pool.json",
         ]
     );
 }

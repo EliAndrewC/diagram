@@ -11,7 +11,7 @@ threshold: a wait holding more than 30 min a day of blocking time with no preven
 cost: the blocking minutes make task-time books to each wait; a rule line's reading in every session that loads its file
 last-audited: never
 cadence-days: 30
-covers: rule: background make done and never poll it; act on the completion notification (CLAUDE.md, docs/process/iteration-loop.md, docs/process/efficiency-tooling.md, l7r/diagram/CLAUDE.md, docs/process/guards/CLAUDE.md, docs/guidance/maps/migration-plan.md)
+covers: rule: background make done and never poll it; act on the completion notification (CLAUDE.md, docs/process/iteration-loop.md, docs/process/efficiency-tooling.md, map-data/CLAUDE.md, docs/process/guards/CLAUDE.md, docs/guidance/maps/migration-plan.md)
 covers: rule: never busy-wait on a review agent; act on its notification (docs/process/reviews.md, docs/process/iteration-loop.md)
 covers: rule: a main-session wait slower than POLL_CHECK_S is refused; a file wait needs a writer-alive check (rust/guard/CLAUDE.md, docs/process/iteration-loop.md)
 covers: rule: a turn may not end while the session's own make run is still going (docs/process/guards/CLAUDE.md)
@@ -25,7 +25,7 @@ covers: rule: an idle session waits a staggered 60 to 120 min, then runs make id
 covers: rule: a dispatching agent waits in its own turn for its nested agent's reply (rust/gate/CLAUDE.md)
 covers: rule: a parked stage waits for the GM before any work starts (rust/parked/CLAUDE.md, docs/process/guards/CLAUDE.md)
 covers: rule: while the research switch is deferred no search pass or page session starts unasked (docs/process/guards/CLAUDE.md, docs/guidance/research/research-doctrine.md)
-covers: rule: no engine edit while a map review this session launched is running (docs/process/guards/CLAUDE.md, l7r/diagram/CLAUDE.md)
+covers: rule: no engine edit while a map review this session launched is running (docs/process/guards/CLAUDE.md, map-data/CLAUDE.md)
 covers: rule: a page or pop-up is frozen while a check on it runs, and its checks wait for the decide verdict (docs/process/guards/CLAUDE.md, docs/process/feature-work.md)
 covers: rule: work proceeds past a running plan review only to build; the review still gates the tick and the landing (docs/process/process-decisions.md)
 covers: rule: the direct route does not wait for an open fix-up; it is folded into the next (docs/process/process-decisions.md)

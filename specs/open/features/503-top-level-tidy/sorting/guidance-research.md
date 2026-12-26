@@ -90,6 +90,22 @@ stand with the five labels because the choice is one: what is written down when 
 | `MODAL_ENTRY_DRIFT_CHECKED` | trust sessions to remember | a pop-up says what its page no longer does | `l7r-gate record entry-owed`; `scripts/gates/entry-gate.sh`; `entry-drift` |
 | `HOST_REPO_NO_GIT_WRITES` | allow a commit there | the GM's repository changed under him | `repo_safety_hooks.rs`; it has the rule, so nothing joins |
 
+## What became of the decisions (S1900, 2026-12-26)
+
+Thirteen are written under the names above, but where this says otherwise; S1901 moves the files and takes the reference rows.
+
+- **Joined to a decision that makes the same choice**: `ATTESTED_FORMS_ROLLED` (with `degree_chosen` and `seed_and_name`);
+  `CITATION_QUOTES_PUBLIC_PAGE` to `CITATION_QUOTES_ITS_SOURCE`; `RECORD_WRITTEN_FOR_PLAYER` to `RECORD_PAGE_WRITTEN_FOR_READER`; `QUESTION_SIZE_CAPPED` to
+  `RESEARCH_QUESTION_SIZE_CAPPED`; `BANNED_SOURCES_REFUSED` to `PAGE_FETCH_CHECKED_FIRST`; `RECORD_CHECK_READS_BUNDLE` to
+  `RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository`; `CHEAPER_MODEL_PROVED_BY_RUNS` to `CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial`; `ROOM_BEFORE_PACKING`
+  to `ROOM_GIVEN_BEFORE_PACKING`.
+- **Other names**: a limitation accepted is `DECISION_RECORDED_WHERE_MADE.accepted_limit_recorded`; the search before the GM is asked is
+  `RESEARCH_BEFORE_GUESS.search_before_asking`; a page's outcome is `PAGE_FETCH_CHECKED_FIRST.every_read_recorded`; a task's boxes are
+  `RECORD_CHECKS_OWED_BY_WORDS.task_boxes`; the class's entry is `MODAL_ENTRY_DRIFT_CHECKED.entry_resolves`.
+- **No rule made**: `counts_first`, the form of a check's reply, which each agent's file states.
+- **A9**: kept as the record's guide has it, its history saying why.
+- **His words**: the last three of the five are copied; the first two stood there already (527 T79).
+
 ## What names each file
 
 By `git grep` for the path over the tree without `specs/`, on 2026-12-22. A comment or a document's pointer is not counted here.

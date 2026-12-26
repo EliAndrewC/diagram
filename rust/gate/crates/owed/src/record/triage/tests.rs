@@ -16,7 +16,7 @@ fn args(list: &[&str]) -> Vec<String> {
 fn echoing(tag: &str) -> l7r_gate_core::checks::TempDir {
     let root = fixture(tag);
     put(&root, WELL, "Name: Well\nAbout: A well in the yard, a short way apart.\n\nIt is deep, as an unmarked claim of the page says.\nGuesses: - a guess\n  continued\n- another\nEntry: research/questions/0094-trade.html\nDepiction: Drawn round, drawn as a line.\nDrawing: research/questions/0094-trade.drawing.html\n");
-    put(&root, "l7r/diagram/interactive/assets/modals/choice/bamboo--both.md", "Name: Bamboo\nAbout: Both kinds, drawn as a line.\nDrawing: research/questions/0094-trade.drawing.html\n");
+    put(&root, "map-data/interactive/assets/modals/choice/bamboo--both.md", "Name: Bamboo\nAbout: Both kinds, drawn as a line.\nDrawing: research/questions/0094-trade.drawing.html\n");
     put(&root, PAGE, "<h2 id=\"t\">Trade</h2>\n<p class=\"intro\">Why it is asked.</p>\n<p>A short way apart.<sup class=\"fn\" data-note=\"k\"></sup> More here.</p>\n<p>An unmarked claim of the page stands here.</p>\n");
     let base = crate::record::testkit::commit(&root, "echoing");
     crate::record::testkit::git(&root, &["update-ref", "refs/remotes/origin/main", &base]);
@@ -400,7 +400,7 @@ fn a_landing_replays_through_the_filter() {
 fn split_like_t184(tag: &str) -> l7r_gate_core::checks::TempDir {
     let root = fixture(tag);
     put(&root, WELL, "Name: Well\nAbout: A well in the yard. It is lined with cedar planks.\nGuesses: - a guess\nSources: k2\nEntry: research/questions/0094-trade.html\nDepiction: Drawn round.\nDrawing: research/questions/0094-trade.drawing.html\n");
-    put(&root, "l7r/diagram/interactive/assets/modals/choice/bamboo--both.md", "Name: Bamboo\nAbout: The first wells were dug here.\nEntry: research/questions/0094-trade.html\n");
+    put(&root, "map-data/interactive/assets/modals/choice/bamboo--both.md", "Name: Bamboo\nAbout: The first wells were dug here.\nEntry: research/questions/0094-trade.html\n");
     put(&root, PAGE, "<h2 id=\"t\">Trade</h2>\n<p class=\"intro\">Why it is asked.</p>\n<p>A short way apart.<sup class=\"fn\" data-note=\"k\"></sup> More here.</p>\n<p>The well was dug of stone by the elders.<sup class=\"fn\" data-note=\"k2\"></sup></p>\n<p>The yard well was lined with cedar planks long ago.</p>\n<p>The first wells were dug of whatever stone lay near.</p>\n");
     let base = crate::record::testkit::commit(&root, "before the split");
     crate::record::testkit::git(&root, &["update-ref", "refs/remotes/origin/main", &base]);

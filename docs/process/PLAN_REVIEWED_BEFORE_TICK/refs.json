@@ -354,6 +354,7 @@
     ".claude/agents/spec-cycle.md",
     ".claude/agents/spec-fidelity.md",
     ".claude/agents/tier-cycle.md",
+    ".settings/knobs.json",
     ".settings/tested-behaviors-baseline.jsonl",
     ".tooling/logs/review-ledger/2026-12-146.md",
     ".tooling/logs/review-ledger/2026-12-149.md",
@@ -377,6 +378,9 @@
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/PLAN_REVIEWED_BEFORE_TICK.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/BUILDER_STOPS_READY_TO_LAND.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/refs.json",
@@ -415,6 +419,7 @@
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/audits/build-half-at-hand-in.md",
+    "docs/process/audits/building-before-review-clears.md",
     "docs/process/audits/citation-trials.md",
     "docs/process/audits/decision-quiz-agents.md",
     "docs/process/audits/review-tier.md",
@@ -422,20 +427,8 @@
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-4.md",
     "docs/process/process-decisions/part-11.md",
+    "docs/process/process-decisions/part-3.md",
     "docs/process/reviewer-notes/part-17.md",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-15/citation-trials/PLAN_REVIEWED_BEFORE_TICK.md",
-    "docs/records/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
-    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
-    "docs/records/measurements/2026-12-24/citation-trials/BUILDER_STOPS_READY_TO_LAND.md",
-    "docs/records/measurements/2026-12-25/494-t14-review-worth/results.md",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
-    "docs/records/measurements/2026-12-26/s1836-review-by-size/results.md",
     "docs/records/review-ledger/2026-12-146.md",
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-58.md",
@@ -521,14 +514,6 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "docs/process/question-lists/measurements.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "docs/records/measurements/2026-12-26/s1836-review-by-size/results.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "docs/records/measurements/2026-12-26/s1856-verdict-wait/results.md"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -1220,10 +1205,6 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t90-reviews-after-clear/output.txt",
-      "name": "docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t90-reviews-after-clear/output.txt",
       "name": "docs/settings/md-size-baseline.jsonl"
     },
     {
@@ -1409,6 +1390,970 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t90-reviews-after-clear/results.md",
       "name": "489 T90"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S5"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S8"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S108"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S127"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S128"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1089"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1090"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1273"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1476"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1507"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1510"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1518"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1526"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1527"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1532"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1539"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1543"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1546"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1547"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1549"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1550"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1551"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1562"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1565"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1571"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1572"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1576"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1579"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1586"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1591"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1603"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1605"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1606"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1611"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1612"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1628"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1639"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1644"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1650"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1652"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1711"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1716"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1720"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1729"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1737"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1751"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1753"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1755"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1764"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1766"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1768"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1770"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1780"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1781"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1782"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1783"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1784"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1785"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1791"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1793"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1800"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1803"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1809"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1816"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1817"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1819"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1824"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1828"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1831"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "S1832"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "483 T19"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "489 T47"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "489 T72"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "489 T78"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "489 T86"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "489 T89"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "490 T51"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "490 T68"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "490 T72"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "491 T05"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "491 T11"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "491 T17"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "491 T18"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "491 T19"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "491 T33"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "491 T36"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "491 T42"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "491 T43"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "491 T46"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "491 T56"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "491 T57"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "491 T58"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "491 T68"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "491 T75"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "491 T78"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "493 T24"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "494 T45"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "494 T51"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "494 T58"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "494 T59"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "494 T63"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "494 T87"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "494 T90"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "494 T91"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "494 T95"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "495 T22"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "495 T29"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "495 T49"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "495 T72"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "495 T84"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "496 T14"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "496 T28"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "497 T07"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "497 T10"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "497 T14"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "497 T15"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "497 T21"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "497 T25"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "497 T30"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "497 T47"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "497 T59"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "497 T71"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "497 T86"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "498 T04"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "498 T05"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "498 T06"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "498 T08"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "498 T09"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "498 T11"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "498 T12"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "498 T16"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "498 T18"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "498 T20"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "498 T23"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "498 T32"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "498 T36"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "498 T37"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "499 T20"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "499 T29"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "499 T36"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "499 T38"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "499 T44"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "499 T48"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "499 T57"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "499 T73"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "499 T81"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "499 T83"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "500 T06"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "500 T45"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "500 T62"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "500 T85"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "500 T88"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "501 T15"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "501 T23"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "501 T37"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "501 T71"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "501 T84"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "502 T27"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "502 T34"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "502 T36"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "502 T44"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "503 T100"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "503 T102"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "503 T103"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "503 T105"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "511 T04"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "511 T09"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "511 T14"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "511 T15"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "511 T21"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "511 T71"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "511 T93"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "516 T01"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "516 T08"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "516 T67"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "519 T13"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "519 T31"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "519 T37"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "522 T36"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "522 T52"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "522 T53"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "522 T89"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "523 T37"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "523 T38"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "523 T54"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "523 T59"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "523 T63"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "523 T77"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "523 T92"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "524 T09"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "524 T10"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "524 T91"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "525 T01"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "525 T02"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "526 T12"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "526 T17"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "526 T18"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "526 T35"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "526 T43"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "526 T59"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "526 T64"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "526 T99"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "527 T23"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "527 T32"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "527 T50"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "527 T63"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "527 T76"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/blocks.tsv",
+      "name": "528 T71"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/classes.py",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/costs.py",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/join.py",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.py",
+      "name": "rust/gate/crates"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.py",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.py",
+      "name": "scripts/gates"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.py",
+      "name": "scripts/hooks"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.py",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "S127"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "S1547"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "S1586"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "S1606"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "S1650"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "S1716"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "S1755"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "S1770"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "S1800"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "S1824"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "S1831"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "494 T45"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "495 T72"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "495 T84"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "496 T14"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "496 T28"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "499 T29"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "500 T45"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "511 T14"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "526 T17"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/rates.txt",
+      "name": "528 T71"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/results.md",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1856-verdict-wait/results.md",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1856-verdict-wait/results.md",
+      "name": "S1856"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1856-verdict-wait/verdict_wait.py",
+      "name": "S1856"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-12T16-15-08Z/answers-no-history.md",
@@ -1668,10 +2613,6 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
-      "name": "docs/records/measurements/2026-12-26/s1836-review-by-size/results.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
       "name": "research/source-attempts.jsonl"
     },
     {
@@ -1737,6 +2678,14 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
     {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/BUILDER_STOPS_READY_TO_LAND.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
     },
@@ -1791,14 +2740,6 @@
     {
       "file": "docs/process/feature-work/part-4.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.start_not_held"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-24/citation-trials/BUILDER_STOPS_READY_TO_LAND.md",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in.rs",

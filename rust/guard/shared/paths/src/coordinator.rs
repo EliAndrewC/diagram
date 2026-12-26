@@ -17,7 +17,7 @@ pub const PATHSPECS: [&str; 15] = [
     ":(glob)specs/**/request/*.md",
     ":(glob)specs/*/standalone-tasks/S*.md",
     l7r_text::logs_dir::LEDGER,
-    ":(glob)docs/records/measurements/*/citation-trials/*.md",
+    ":(glob)docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/*/citation-trials/*.md",
     "docs/process/reviewer-notes",
     "docs/process/reviewer-notes.md",
     "docs/process/coverage.jsonl",
@@ -46,7 +46,7 @@ pub fn kept(parts: &[&str]) -> bool {
         // the reviewer notes' parts
         ["docs", "process", "reviewer-notes", name] => numbered(name, "part-"),
         // a conversion's run figures, which its procedure has the session write
-        ["docs", "records", "measurements", date, "citation-trials", name] => {
+        ["docs", "process", "CLOSE_OUT_RUN_BY_SCRIPT", "measurements", date, "citation-trials", name] => {
             dated(date)
                 && std::path::Path::new(name)
                     .extension()
@@ -172,7 +172,7 @@ mod tests {
             "docs/process/coverage.jsonl",
             "docs/process/reviewer-notes.md",
             "docs/process/reviewer-notes/part-1.md",
-            "docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md",
+            "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/NO_POLLING.md",
             ".tooling/logs/review-ledger/2026-12.md",
             "docs/settings/status-line.jinja",
             ".settings/status-line.jinja",
@@ -213,7 +213,7 @@ mod tests {
         for rel in [
             "docs/process/audits/citation-trials.md",
             "docs/process/audits/citation-trials/500-T58.md",
-            "docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md",
+            "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/NO_POLLING.md",
         ] {
             assert!(kept_path(rel), "{rel}");
         }
@@ -227,12 +227,13 @@ mod tests {
             "docs/process/audits/other-trials.md",
             "docs/process/audits/other-trials/500-T58.md",
             "docs/process/audits/citation-trials/500-T58.json",
-            "docs/records/measurements/2026-12-15/citation-trials/run.json",
-            "docs/records/measurements/2026-12-15/other/NO_POLLING.md",
-            "docs/records/measurements/2026-12/citation-trials/NO_POLLING.md",
-            "docs/records/measurements/2026x12-15/citation-trials/NO_POLLING.md",
-            "docs/records/measurements/2026-1a-15/citation-trials/NO_POLLING.md",
-            "docs/records/measurements/2026-12-15/citation-trials/deeper/NO_POLLING.md",
+            "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/run.json",
+            "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/other/NO_POLLING.md",
+            "docs/process/NO_POLLING/measurements/2026-12-15/citation-trials/NO_POLLING.md",
+            "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12/citation-trials/NO_POLLING.md",
+            "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026x12-15/citation-trials/NO_POLLING.md",
+            "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-1a-15/citation-trials/NO_POLLING.md",
+            "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/deeper/NO_POLLING.md",
         ] {
             assert!(!kept_path(rel), "{rel}");
         }

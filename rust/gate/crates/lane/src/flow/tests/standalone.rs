@@ -291,7 +291,7 @@ fn a_standalone_task_ejected_is_open_again() {
 const RECORD: &str = "specs/open/standalone-tasks/plan-review.json";
 
 // `task`'s hand-in from the pool tree.
-fn hand_in(w: &World, task: &str) -> Reply {
+pub(super) fn hand_in(w: &World, task: &str) -> Reply {
     let msg = format!("{task}: the flow's work");
     let var = |name: &str| match name {
         "MSG" => msg.clone(),
@@ -301,7 +301,7 @@ fn hand_in(w: &World, task: &str) -> Reply {
 }
 
 // `task`'s CLEAR, recorded in the pool tree by the verb a reviewer's `make plan-verdict` runs.
-fn cleared(w: &World, task: &str) {
+pub(super) fn cleared(w: &World, task: &str) {
     let plan = |words: &[&str]| {
         let words: Vec<String> = words.iter().map(|s| (*s).to_owned()).collect();
         let said = l7r_gate_plan::plan::cli(&words, &w.tree);

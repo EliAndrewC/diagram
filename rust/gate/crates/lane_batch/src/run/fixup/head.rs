@@ -57,7 +57,7 @@ mod step;
 use step::{Desc, Do, End, Left, Outcome, Stand};
 
 // The cap on crates a run (a GUESS knob): the red crates past it are left to the builder whole. Each crate is two or three clippy
-// passes and a format in the small lane (0.08 to 0.66 GiB a pass alone, `docs/records/measurements/2026-11-27/lint-memory/`), run
+// passes and a format in the small lane (0.08 to 0.66 GiB a pass alone, `docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/`), run
 // one after another, so the cap bounds the lane's minutes and not its memory. Ten batches red in lint had 1 to 6 such crates, so 8
 // leaves few out.
 pub const CAP: usize = 8;

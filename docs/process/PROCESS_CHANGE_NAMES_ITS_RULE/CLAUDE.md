@@ -18,6 +18,13 @@ A process change is any change to how our process behaves or what it asks: a rul
   history entry to look at, newest first. To read first: those that name the rule, and those of any decision whose heading shares a reviewer
   note or a task with the heading of one of them, a note counting the tasks its own text names. Near: the decision's others, and those that name a rule the files
   cite. A plan review's bundle holds the same for each rule its tasks change or add, to be read last.
+- `block_asked`: a tooling task's file carries six questions, written there by `make task-add` from `docs/process/tooling-checklist.md`: the
+  rule; whether this is a further attempt; why each earlier one was not enough and what mends that; three figures; whether the first
+  could look good while the trouble goes on; which would mean damage that goes on. "No rule" and why ends them. On trial until
+  529 T05: nothing refuses work that leaves them unanswered, and no reviewer is asked to judge them.
+- `hand_fix_asked_too`: a fix made by hand answers the same six, as the tenth question of `docs/process/hand-edit-checklist.md`. On trial
+  as they are.
+- `example_shown_twice`: that page shows one real case, S1509, by what it answered at first beside what it should have.
 
 **Refused**, by `make task-add`:
 

@@ -465,7 +465,7 @@ pub(super) fn nit_answers(
 // - Any other unit: its subject, and nothing read.
 fn nit_body(root: &Path, check: &str, subject: &str) -> (String, String) {
     if let Some(name) = subject.strip_prefix("modal:") {
-        let p = root.join(format!("l7r/diagram/interactive/assets/modals/{name}.md"));
+        let p = root.join(format!("map-data/interactive/assets/modals/{name}.md"));
         return (
             p.to_string_lossy().into_owned(),
             std::fs::read_to_string(&p).unwrap_or_default(),

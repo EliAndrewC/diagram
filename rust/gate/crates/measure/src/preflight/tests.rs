@@ -17,11 +17,11 @@ fn git(dir: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
 
-const A: &str = "l7r/diagram/a.py";
+const A: &str = "map-data/a.py";
 
 fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
-    std::fs::create_dir_all(root.join("l7r/diagram")).unwrap();
+    std::fs::create_dir_all(root.join("map-data")).unwrap();
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     std::fs::write(root.join(A), "x = 1\ny = 2\n").unwrap();
     std::fs::write(root.join("notes.md"), "n\n").unwrap();
@@ -619,7 +619,7 @@ fn the_phase_runs_its_steps_and_ends_clean() {
 fn the_clone_s_writes_never_void_the_lane_tree_s_gate() {
     const PLAN: &str = "specs/open/features/461-x/plan.md";
     const FETCHED: &str = "research/source-attempts.jsonl";
-    const RECORD: &str = "docs/records/measurements/2026-11-27/x/results.md";
+    const RECORD: &str = "docs/process/NO_POLLING/measurements/2026-11-27/x/results.md";
     // an engine file the stamp's `diagram` key covers; `A`, a `.py` file, is not covered
     const ENGINE: &str = "rust/phases/src/a.rs";
     let clone = repo("pf-lane-clone");

@@ -152,7 +152,7 @@ pub(super) fn cargo_call(
 // A test run's own environment: its `TMPDIR`, and git told not to fsync (`core.fsync=none`, through `GIT_CONFIG_*`), since the
 // throwaway repositories its fixtures make there are never read after a crash. WHY: on a loaded machine git in the tests' directories
 // made most of the container's wait on the disk though it wrote little, and without the fsyncs a loop of fixtures forces about a tenth
-// of the journal commits (`docs/records/measurements/2026-11-28/t563-fsync-tmpfs/`). Every test runner sets it (`cargo_call`,
+// of the journal commits (`F462/measurements/2026-11-28/t563-fsync-tmpfs/`). Every test runner sets it (`cargo_call`,
 // `side.rs`, `cover.rs`, `times.rs`); a test of git's own durability would set its own. A `tmp` that is a tmpfs mount point
 // (`Tmpfs::dir`) marks the run for the namespaces' wrap, which `run_seen` takes.
 pub(super) fn tests_tmp(env: &mut BTreeMap<String, String>, tmp: &Path) {

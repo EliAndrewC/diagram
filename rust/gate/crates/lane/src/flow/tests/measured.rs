@@ -23,7 +23,7 @@ fn a_measurement_is_handed_in_on_its_list_with_no_plan_review() {
         format!("{OWN}\n### S2 (the flow's own task)\n\n- **Approach**: a count.\n{block}\n### S2 Questions: Measurement, quick count (docs/process/question-lists/measurements.md)\n\n1. **What will be decided from it?** (when: before)\n   - **Answer**: S3 reads it.\n10. **Is everything that was asked answered?** (when: after)\n   - **Answer**: {left}\n")
     };
     let done = || hand_in_as(&w, "S2: the flow's count\n\nCompletes: S2");
-    let record = "docs/records/measurements/2026-12-24/flow/results.md";
+    let record = "docs/process/NO_POLLING/measurements/2026-12-24/flow/results.md";
     put(&w.tree, record, &LARGE.repeat(10));
     put(&w.tree, OPEN, &section("<what>"));
     let said = done();

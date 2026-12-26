@@ -8,6 +8,8 @@
   "enforcement": [
     {"kind": "tool", "what": "rust/gate/crates/task_add/src/task_add/rule.rs asks a filing for its rule and refuses one on no card, read by rust/gate/crates/plan/src/plan/rule.rs"},
     {"kind": "tool", "what": "rust/gate/crates/task_brief/src/builder_brief/rule.rs tells the builder of the rule and what has changed of it since the filing"},
+    {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/questions.rs holds the block of questions, and rust/gate/crates/task_add/src/task_add/questions.rs writes it into a tooling task's file"},
+    {"kind": "checklist", "what": "docs/process/tooling-checklist.md, its questions on a process change, and question 10 of docs/process/hand-edit-checklist.md"},
     {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/rule.rs tells the builder of a task that names no rule, at make decide"},
     {"kind": "tool", "what": "rust/gate/crates/process_checks/src/checks/process_idents/rule_history.rs, make rule-history, prints the earlier attempts, and rust/gate/crates/plan/src/plan/bundle/rule_history.rs puts them in a plan review's bundle"},
     {"kind": "tool", "what": "rust/gate/crates/process_checks/src/checks/process_idents/capture.rs refuses a finished task that changes or adds a rule whose history does not name it"}

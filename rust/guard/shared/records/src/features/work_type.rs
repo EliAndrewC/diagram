@@ -29,7 +29,7 @@ const SIGNS: [(&str, &str); 12] = [
     ),
     (
         "Lane",
-        r"rust/gate/crates/land|make (?:land|carry|file-staged)\b|builder-done|correctness tier|(?s:\A.{0,200}\b(?:landing|hand-in|fix-up)s?\b)|(?s:\A(?!.*(?:/map\]|l7r/diagram/|rust/(?:phases|building_maps|mode_a|parked)|\bordinary lane|\b(?:brook|cart|farm|farmhouse|grove|hamlet|homestead|marsh|steading|village)s?\b)).{0,200}\blanes?\b)",
+        r"rust/gate/crates/land|make (?:land|carry|file-staged)\b|builder-done|correctness tier|(?s:\A.{0,200}\b(?:landing|hand-in|fix-up)s?\b)|(?s:\A(?!.*(?:/map\]|map-data/|rust/(?:phases|building_maps|mode_a|parked)|\bordinary lane|\b(?:brook|cart|farm|farmhouse|grove|hamlet|homestead|marsh|steading|village)s?\b)).{0,200}\blanes?\b)",
     ),
     (
         "Task handling",

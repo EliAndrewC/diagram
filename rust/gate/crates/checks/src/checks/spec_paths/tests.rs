@@ -124,7 +124,9 @@ fn records_requests_and_the_lookup_are_left_as_written() {
     // Asserts FEATURE_NAMED_BY_NUMBER.left_as_written.
     let dir = started("spec-paths-left");
     for path in [
-        "docs/records/measurements/x/results.md",
+        "docs/records/x/results.md",
+        "specs/open/features/498-x/measurements/2026-12-01/a/run.py",
+        "specs/open/standalone-tasks/measurements/2026-12-01/a.md",
         "docs/generated/page.html",
         "docs/process/SOME_IDENT/history.md",
         "docs/process/SOME_IDENT/measurements/a.txt",

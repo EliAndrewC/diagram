@@ -66,7 +66,7 @@ fn the_checklist_s_items_are_read_by_part() {
 }
 
 // Asserts TASK_APPROACH_ANSWERED.answered_before_tick.
-// Asserts TASK_APPROACH_ANSWERED.one_checklist.
+// Asserts TASK_APPROACH_ANSWERED.checklist_by_domain.
 #[test]
 fn a_task_is_ticked_only_with_every_part_a_item_answered() {
     let (root, dir) = feature();
@@ -782,10 +782,11 @@ fn a_misfiled_ruling_s_owing_is_withdrawn_and_a_standing_one_is_refused() {
     assert!(!why(&dir, &root, "T01").contains("red-gate@misfiled"));
 }
 
-// The real checklist asks a tooling task the goal, where each constraint comes from, how it is known done and what is wrong, and nothing
-// after a trigger; a map task and an untagged one are asked all of it. Catches a marker lost from the checklist, a kind misread, and a
-// part B charged to, or still held against, tooling work.
-// Asserts TASK_APPROACH_ANSWERED.tooling_asked_less.
+// The real tooling checklist asks a tooling task the goal, where each constraint comes from, how it is known done and what is wrong, and
+// nothing after a trigger; a map task is asked all of the map one, and a task of no domain is refused with both named. Catches a page read
+// for the other, a kind misread, a default come back, and a part B charged to, or still held against, tooling work.
+// Asserts TASK_APPROACH_ANSWERED.no_domain_refused.
+// Asserts TASK_APPROACH_ANSWERED.checklist_by_domain.
 #[test]
 fn a_tooling_task_is_asked_four_items_and_no_part_b() {
     let (root, dir) = feature();
@@ -793,6 +794,8 @@ fn a_tooling_task_is_asked_four_items_and_no_part_b() {
         .join("../../../../docs/process/approach-checklist.md");
     let real = std::fs::read_to_string(list).unwrap();
     std::fs::write(root.join("docs/process/approach-checklist.md"), &real).unwrap();
+    let tooling = real_tooling();
+    std::fs::write(root.join(super::TOOLING), &tooling).unwrap();
     let tasks = "- [ ] T01 [kind: local/tooling] a\n- [ ] T02 [kind: local/map] b\n- [ ] T03 c\n";
     std::fs::write(dir.join("tasks.md"), tasks).unwrap();
     let block = |t: &str, items: &[u32]| {
@@ -808,9 +811,27 @@ fn a_tooling_task_is_asked_four_items_and_no_part_b() {
     };
     write(&[1, 3, 9, 12]);
     assert_eq!(refusal(&dir, &root, "T01"), None);
-    for t in ["T02", "T03"] {
-        assert!(why(&dir, &root, t).contains("item(s) 2, 4, 5, 6, 7, 8, 10, 11 unanswered"));
-    }
+    assert!(why(&dir, &root, "T02").contains("item(s) 2, 4, 5, 6, 7, 8, 10, 11 unanswered"));
+    let none = why(&dir, &root, "T03");
+    assert!(none.starts_with("T03 names no domain"), "{none}");
+    let pages = [super::MAP, super::TOOLING];
+    assert!(pages.iter().all(|p| none.contains(p)), "{none}");
+    // a small change is asked no part A, so no domain either; and a tree with the map page alone has one checklist to give
+    assert_eq!(refusal_of(&dir, &root, "T03", None, false), None);
+    std::fs::remove_file(root.join(super::TOOLING)).unwrap();
+    assert!(why(&dir, &root, "T03").contains("item(s) 2, 4"));
+    std::fs::write(root.join(super::TOOLING), &tooling).unwrap();
+    // an answer on the lines under its item is one; the form's words are none
+    let under =
+        "### T01 Approach\n\n1. **x.**\n   the goal\n3. **x.** a\n9. **x.** b\n12. **x.** c\n";
+    std::fs::write(dir.join("plan.md"), under).unwrap();
+    assert_eq!(refusal(&dir, &root, "T01"), None);
+    std::fs::write(
+        dir.join("plan.md"),
+        under.replace("   the goal", "   <the goal>"),
+    )
+    .unwrap();
+    assert!(why(&dir, &root, "T01").contains("item(s) 1 unanswered"));
     // what is wrong is owed whether or not the section writes its line, and left empty it is named once
     write(&[1, 3, 9]);
     assert!(why(&dir, &root, "T01").contains("item(s) 12 unanswered"));
@@ -855,11 +876,23 @@ fn a_tooling_task_is_asked_four_items_and_no_part_b() {
     assert_eq!(refusal(&dir, &root, "T01"), None);
 }
 
-// Asserts TASK_APPROACH_ANSWERED.tooling_asked_less.
+// Asserts TASK_APPROACH_ANSWERED.checklist_by_domain.
 #[test]
-fn a_checklist_that_marks_no_item_asks_a_tooling_task_every_one() {
+fn a_tooling_task_owes_every_item_of_its_page_and_its_stub_writes_them() {
     assert_eq!(
         super::asked_items(CHECKLIST, "A", true),
+        (vec![1, 2, 3], vec![1, 2, 3])
+    );
+    assert_eq!(
+        super::asked_items(CHECKLIST, "A", false),
         (vec![1, 2, 3], vec![])
     );
+    let stub = crate::plan::template::section_for("- [ ] T07 [kind: mechanism/tooling] a check");
+    assert_eq!(super::numbers(&stub), part_items(&real_tooling(), "A"));
+}
+
+// The tooling checklist as this tree holds it.
+fn real_tooling() -> String {
+    let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    std::fs::read_to_string(tree.join(super::TOOLING)).unwrap()
 }

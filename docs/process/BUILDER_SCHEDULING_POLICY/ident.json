@@ -101,6 +101,7 @@
   "untested_by_design": [
     {"tests": "rust/gate/crates/task_brief/src/builder_queue/tests/outside.rs", "why": "make queue asked outside any repository, POOL_TREES_KEPT_BUSY.next_named's; no rule of this card"},
     {"tests": "rust/gate/crates/task_add/src/task_add/tests/asks.rs", "why": "that a filing is told all it lacks in one refusal, TASK_IS_ITS_OWN_FILE.refused_in_one; what each field asks is tested beside its own ask"},
+    {"tests": "rust/gate/crates/task_add/src/task_add/tests/change.rs", "why": "whether a tooling filing carries the questions on a process change, PROCESS_CHANGE_NAMES_ITS_RULE.block_asked's; the policy ranks the task it files"},
     {"tests": "rust/gate/crates/task_add/src/task_add/tests/compiler.rs", "why": "what of a filing needs a compiler, TASK_IS_ITS_OWN_FILE.compiler_asked's to say; the policy ranks the task it files"},
     {"tests": "rust/gate/crates/task_add/src/task_add/tests/look.rs", "why": "whether the runner's own filing of a look at new tasks' types is accepted, TASK_IS_ITS_OWN_FILE.labels_looked_at"},
     {"tests": "rust/gate/crates/task_add/src/task_add/tests/speed_up.rs", "why": "whether a task about time or memory is a speed-up, asked as it is filed, TASK_IS_ITS_OWN_FILE.speed_up_asked"},

@@ -114,7 +114,7 @@
 
 - **Weighed**: every list answered whatever the size of the change, or none where the change is a few lines its reviewer can read whole.
 - **Taken**: `small_change_asked_none`. `make decide` had refused 689 times in 446 of 614 builders over 23 hours, and in the twelve small
-  changes read none of its refusals changed the code (`docs/records/measurements/2026-12-25/s1831-small-change/results.md`).
+  changes read none of its refusals changed the code (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-25/s1831-small-change/results.md`).
 - **Rejected**: the size said at the filing: nobody knows it then. A tree with no code changed yet is asked everything for the same reason.
 - **Rejected**: the aim's three let go with the rest: the GM asked for them (S1783), and a diff does not show whether a complaint was right. The
   builder writes no answer to them, and the reviewer rules on each.

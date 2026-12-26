@@ -26,8 +26,8 @@ none. A builder kept to such work adds little load, but only while nothing can c
   - The `done` line of such a hand-in in the pool's log carries its reason, and one ejected adds a `deletion-red` line to the lane's
     log, so that the rule can be judged by the two counts.
   - A document is any `.md`; a data file (`.json`, `.jsonl`, `.txt`, `.tsv`, `.csv`, `.log`), a page (`.html`), or a command's
-    kept output or a saved patch (`.out`, `.err`, `.patch`, `.diff`) under `docs/` or `specs/`; or a script under
-    `docs/records/measurements/` or a decision's own `measurements/`. No crate compiles one in, and a test that reads one runs at the
+    kept output or a saved patch (`.out`, `.err`, `.patch`, `.diff`) under `docs/` or `specs/`; or a script
+    of a saved measurement. No crate compiles one in, and a test that reads one runs at the
     promotion. `docs/settings/` is left out, since it configures the tools, but for rows taken out of the citation baseline:
     a conversion's own step, `check process-idents --prune`, takes them out, and they are all it changes there.
   - A research data file is one of the works cited, the kept pages, the questions or the glossary's terms. Code finds these

@@ -223,6 +223,10 @@
     "docs/instructions/builder/common-end.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/PLAN_LINTED_BEFORE_REVIEW.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/TASK_APPROACH_ANSWERED.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
@@ -245,12 +249,6 @@
     "docs/process/feature-work/part-3.md",
     "docs/process/map-work-checklist.md",
     "docs/process/process-decisions/part-3.md",
-    "docs/records/measurements/2026-12-19/citation-trials/PLAN_LINTED_BEFORE_REVIEW.md",
-    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
-    "docs/records/measurements/2026-12-25/citation-trials/TASK_APPROACH_ANSWERED.md",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
     "docs/records/review-ledger/2026-12-62.md",
     "map-data/CLAUDE.md",
     "rust/gate/crates/plan/src/plan.rs",
@@ -279,7 +277,7 @@
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
-      "name": "docs/records/measurements/2026-12-25/s1831-small-change/results.md"
+      "name": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-25/s1831-small-change/results.md"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
@@ -496,6 +494,10 @@
       "rule": "PLAN_LINTED_BEFORE_REVIEW.deferral_formed"
     },
     {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/TASK_APPROACH_ANSWERED.md",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.block_owed"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.all_at_once"
     },
@@ -562,10 +564,6 @@
     {
       "file": "docs/process/map-work-checklist.md",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.open_decision_sketched"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-25/citation-trials/TASK_APPROACH_ANSWERED.md",
-      "rule": "PLAN_LINTED_BEFORE_REVIEW.block_owed"
     },
     {
       "file": "map-data/CLAUDE.md",

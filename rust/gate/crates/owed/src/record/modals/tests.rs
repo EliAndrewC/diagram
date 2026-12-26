@@ -4,7 +4,9 @@ use super::{
     agent_units, choice_modal, cli, depiction_owed_by, earlier_units, find, fingerprints,
     modals_at, modals_now, owed, parse_tags, Modal, RevReader,
 };
-use crate::record::testkit::{commit, git, held, move_map_data, put, record, DRAWING, PAGE, WELL};
+use crate::record::testkit::{
+    before_the_move, commit, git, held, move_map_data, put, record, DRAWING, PAGE, WELL,
+};
 
 fn strings(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
@@ -44,7 +46,7 @@ fn tags_read_as_the_page_reads_them() {
 
 #[test]
 fn a_modal_says_its_uid_files_and_json() {
-    let m = choice_modal("l7r/diagram/interactive/assets/modals/choice/a--b.md", "Name: N\nAbout: A\nForm: \nEntry: research/questions/0001-a.html, research/questions/0001-a.html\nDrawing: research/questions/0002-b.drawing.html\nDepiction: D\n", true).unwrap();
+    let m = choice_modal("map-data/interactive/assets/modals/choice/a--b.md", "Name: N\nAbout: A\nForm: \nEntry: research/questions/0001-a.html, research/questions/0001-a.html\nDrawing: research/questions/0002-b.drawing.html\nDepiction: D\n", true).unwrap();
     assert_eq!(m.uid(), "choice/a--b");
     assert_eq!(m.entry_files(), ["research/questions/0001-a.html"]);
     assert_eq!(
@@ -102,7 +104,7 @@ fn modals_now_and_at_a_revision_and_what_they_owe() {
     assert_eq!(modals_now(&root, false).unwrap().len(), 5);
     assert_eq!(
         now[1].origin,
-        "l7r/diagram/interactive/assets/modals/hamlet/notice-board.md"
+        "map-data/interactive/assets/modals/hamlet/notice-board.md"
     );
     assert!(
         find(&now, "water_and_ways.Well").is_some()
@@ -184,19 +186,19 @@ fn a_revision_reader_lists_and_reads() {
     let mut r = RevReader::new(
         &root,
         "HEAD",
-        &["l7r/diagram/interactive/assets/modals/hamlet/"],
+        &["map-data/interactive/assets/modals/hamlet/"],
     );
     assert_eq!(
-        r.names("l7r/diagram/interactive/assets/modals/hamlet"),
+        r.names("map-data/interactive/assets/modals/hamlet"),
         [
-            "l7r/diagram/interactive/assets/modals/hamlet/notice-board.md",
+            "map-data/interactive/assets/modals/hamlet/notice-board.md",
             WELL,
-            "l7r/diagram/interactive/assets/modals/hamlet/wood-shed.md"
+            "map-data/interactive/assets/modals/hamlet/wood-shed.md"
         ]
     );
     assert!(r.read(WELL).is_some());
     assert!(r
-        .read("l7r/diagram/interactive/assets/modals/hamlet/none.md")
+        .read("map-data/interactive/assets/modals/hamlet/none.md")
         .is_none());
     assert!(r.read(PAGE).is_some());
     assert!(r.read("nope.html").is_none());
@@ -267,14 +269,14 @@ fn the_command_line() {
 #[test]
 fn a_changed_pop_up_owes_the_same_checks_over_the_map_data_s_move() {
     let root = record("modals-map-data");
-    let base = git(&root, &["rev-parse", "HEAD"]);
     let text = std::fs::read_to_string(root.join(WELL)).unwrap();
     let edited = text.replace("deep", "shallow");
     assert_ne!(edited, text);
     put(&root, WELL, &edited);
-    let today = owed(&root, &base, "").unwrap();
+    let today = owed(&root, "HEAD", "").unwrap();
     assert!(!today.is_empty());
     put(&root, WELL, &text);
+    let base = before_the_move(&root);
     let after = move_map_data(&root);
     assert!(owed(&root, &base, "").unwrap().is_empty());
     let uids = |rev: &str| -> Vec<String> {
@@ -282,7 +284,7 @@ fn a_changed_pop_up_owes_the_same_checks_over_the_map_data_s_move() {
         at.iter().map(|(uid, _)| uid.clone()).collect()
     };
     assert_eq!((uids(&after), uids(&base).len()), (uids(&base), 4));
-    // by the link or by the new path, against the commit before the move and the one after
+    // against the commit before the move and the one after
     put(&root, WELL, &edited);
     assert_eq!(owed(&root, &base, "").unwrap(), today);
     assert_eq!(owed(&root, &after, "").unwrap(), today);

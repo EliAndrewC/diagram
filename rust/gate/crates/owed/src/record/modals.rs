@@ -22,10 +22,10 @@ use reads::Reads;
 
 // Where the modals of the registry's kinds are (`l7r_gate_registry::kinds`), to name where no file of a modal is known.
 pub const MODAL_DIRS: [&str; 2] = [
-    "l7r/diagram/interactive/assets/modals/hamlet",
-    "l7r/diagram/interactive/assets/modals/sheet",
+    l7r_text::map_data_path!("interactive/assets/modals/hamlet"),
+    l7r_text::map_data_path!("interactive/assets/modals/sheet"),
 ];
-pub const MODALS: &str = "l7r/diagram/interactive/assets/modals";
+pub const MODALS: &str = l7r_text::map_data_path!("interactive/assets/modals");
 pub const FORM_CHECK: &str = "modal-form";
 pub const RESEARCH_CHECKS: [&str; 3] = ["modal-accuracy", "modal-references", "modal-gaps"];
 pub const DEPICTION_CHECK: &str = "modal-depiction";

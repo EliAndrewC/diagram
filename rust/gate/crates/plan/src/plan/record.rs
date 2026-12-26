@@ -486,7 +486,7 @@ pub(super) fn record_blocks(
     keep(&plan, &pairs);
     store(spec_dir, &was, &out)?;
     let root = &l7r_records::features::lookup::place_of(spec_dir).0;
-    let owed: Vec<String> = if checklist(root).is_some() {
+    let owed: Vec<String> = if checklist(root, None).is_some() {
         redecided
             .iter()
             .map(|(t, key)| {

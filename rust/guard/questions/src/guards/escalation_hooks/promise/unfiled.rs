@@ -14,7 +14,7 @@
 // - a FILING RUNNING: a background shell of one of [`FILERS`], or of a script that makes one; a detached make of one standing in the
 //   tree; or another process holding the tree's commit lock ([`LOCK`]);
 // - what a running AGENT THAT COMMITS THERE ([`AGENTS`]) writes, its own to file at its end ([`Agent::owns`]): its feature's
-//   directory and the records, or a verdict-apply's decision directories - never the coordinator's own work beside it.
+//   directory, the records and saved measurements, or a verdict-apply's decision directories - never the coordinator's own work beside it.
 // The coordinator's tree is the layout's, judged wherever in the repository the session stands as its turn ends (a `cd` switches
 // nothing off), in the develop branch layout and while filings go to `staging`.
 
@@ -96,6 +96,7 @@ impl Agent {
         self.feature.as_ref().is_some_and(own)
             || path.starts_with("docs/records/")
             || l7r_text::logs_dir::holds(path)
+            || l7r_text::measurements::unit(path).is_some()
             || (self.kind == "verdict-apply" && decision)
     }
 }

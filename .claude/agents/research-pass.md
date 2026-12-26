@@ -8,6 +8,8 @@ omitClaudeMd: true
 ---
 
 <!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->
+<!-- PROCESS: CHINA_FIRST_THEN_JAPAN.china_decides, CHINA_FIRST_THEN_JAPAN.both_recorded -->
+<!-- PROCESS: PREMODERN_FORMS_ONLY.modern_form_dropped -->
 
 ## What this agent is for
 

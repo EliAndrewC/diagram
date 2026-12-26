@@ -68,6 +68,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/history.md",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/CLAUDE.md",
@@ -108,7 +109,7 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
-      "name": "docs/records/measurements/2026-12-25/s1831-small-change/results.md"
+      "name": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-25/s1831-small-change/results.md"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",

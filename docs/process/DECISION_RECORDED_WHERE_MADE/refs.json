@@ -42,6 +42,8 @@
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/guidance/research/research-doctrine.md",
     "docs/instructions/builder/common-end.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MECHANISM_ARRIVES_WITH_AUDIT.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
@@ -51,6 +53,7 @@
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/refs.json",
     "docs/process/DISAGREEING_DOCUMENTS_SETTLED/history.md",
     "docs/process/DISAGREEING_DOCUMENTS_SETTLED/refs.json",
+    "docs/process/DOCS_IN_ONE_TREE_BY_KIND/CLAUDE.md",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
@@ -63,6 +66,9 @@
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/why.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
+    "docs/process/RENDERING_DECISION_LABELED/CLAUDE.md",
+    "docs/process/RENDERING_DECISION_LABELED/history.md",
+    "docs/process/RENDERING_DECISION_LABELED/refs.json",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
     "docs/process/REVIEWER_NOTE_NEVER_LOST/refs.json",
     "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/history.md",
@@ -70,21 +76,18 @@
     "docs/process/SETTING_CITES_ITS_DECISION/CLAUDE.md",
     "docs/process/SETTING_CITES_ITS_DECISION/refs.json",
     "docs/process/claims-blocks.json",
+    "docs/process/measurement/part-3.md",
     "docs/process/process-format.md",
     "docs/process/process-idents/part-2.md",
     "docs/process/question-lists/speed-ups.md",
-    "docs/records/measurements/2026-12-24/citation-trials/MECHANISM_ARRIVES_WITH_AUDIT.md",
     "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/checks/src/checks/audit_register/measured.rs",
+    "rust/gate/crates/checks/src/checks/audit_register/tests/measurement.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/process_exits.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/exits.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/exits.rs"
   ],
   "names": [
-    {
-      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/CLAUDE.md",
-      "name": "docs/records/measurements"
-    },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/CLAUDE.md",
       "name": "rust/gate"
@@ -104,6 +107,10 @@
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
       "name": "503 T43"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
+      "name": "503 T68"
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
@@ -148,10 +155,6 @@
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/why.md",
       "name": "docs/process/question-lists/speed-ups.md"
-    },
-    {
-      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/why.md",
-      "name": "docs/records/measurements"
     }
   ],
   "rules": [
@@ -164,8 +167,20 @@
       "rule": "DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
     },
     {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/CLAUDE.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.measurement_named"
+    },
+    {
+      "file": "docs/process/RENDERING_DECISION_LABELED/CLAUDE.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.accepted_limit_recorded"
+    },
+    {
       "file": "docs/process/SETTING_CITES_ITS_DECISION/CLAUDE.md",
       "rule": "DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule"
+    },
+    {
+      "file": "docs/process/measurement/part-3.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.measurement_named"
     },
     {
       "file": "docs/process/process-format.md",
@@ -189,6 +204,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/audit_register/measured.rs",
+      "rule": "DECISION_RECORDED_WHERE_MADE.measurement_named"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/audit_register/tests/measurement.rs",
       "rule": "DECISION_RECORDED_WHERE_MADE.measurement_named"
     },
     {

@@ -11,19 +11,11 @@
     },
     {
       "file": "docs/process/approach-checklist.md",
-      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.one_checklist -->"
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.checklist_by_domain -->"
     },
     {
       "file": "docs/process/approach-checklist.md",
       "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.property_traced -->"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
-      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.tooling_asked_less -->"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
-      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.tooling_asked_less -->"
     },
     {
       "file": "docs/process/approach-checklist.md",
@@ -42,6 +34,14 @@
       "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.map_work_questioned -->"
     },
     {
+      "file": "docs/process/tooling-checklist.md",
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick -->"
+    },
+    {
+      "file": "docs/process/tooling-checklist.md",
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.checklist_by_domain -->"
+    },
+    {
       "file": "rust/gate/crates/arbiter/src/arbiter/commands.rs",
       "citation": "// PROCESS: TASK_APPROACH_ANSWERED.trigger_owes"
     },
@@ -52,6 +52,14 @@
     {
       "file": "rust/gate/crates/cohort/src/cohort/known.rs",
       "citation": "// PROCESS: TASK_APPROACH_ANSWERED.trigger_owes"
+    },
+    {
+      "file": "rust/gate/crates/core/src/change_kind.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.finding_takes_domain"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.finding_takes_domain"
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
@@ -100,6 +108,26 @@
     {
       "file": "rust/gate/crates/plan/src/plan/approach.rs",
       "citation": "// PROCESS: TASK_APPROACH_ANSWERED.beside_its_task"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.checklist_by_domain"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.checklist_by_domain"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.checklist_by_domain"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.checklist_by_domain"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.checklist_by_domain"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/approach.rs",
@@ -115,7 +143,7 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/approach.rs",
-      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.one_checklist"
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.no_domain_refused"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/approach.rs",
@@ -128,22 +156,6 @@
     {
       "file": "rust/gate/crates/plan/src/plan/approach.rs",
       "citation": "// PROCESS: TASK_APPROACH_ANSWERED.stamp_not_ahead"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/approach.rs",
-      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.tooling_asked_less"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/approach.rs",
-      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.tooling_asked_less"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/approach.rs",
-      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.tooling_asked_less"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/approach.rs",
-      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.tooling_asked_less"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/approach.rs",
@@ -187,15 +199,15 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/template.rs",
-      "citation": "// PROCESS: `TASK_APPROACH_ANSWERED.tooling_asked_less`"
+      "citation": "// PROCESS: `TASK_APPROACH_ANSWERED.checklist_by_domain`"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/set_down.rs",
+      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.checklist_by_domain"
     },
     {
       "file": "rust/gate/crates/task_tick/src/set_down.rs",
       "citation": "// PROCESS: TASK_APPROACH_ANSWERED.set_down_waits_ruling"
-    },
-    {
-      "file": "rust/gate/crates/task_tick/src/set_down.rs",
-      "citation": "// PROCESS: TASK_APPROACH_ANSWERED.tooling_asked_less"
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
@@ -228,6 +240,8 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-135.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/TASK_APPROACH_ANSWERED.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
@@ -256,16 +270,17 @@
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-3.md",
     "docs/process/map-work-checklist.md",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-25/citation-trials/TASK_APPROACH_ANSWERED.md",
+    "docs/process/tooling-checklist.md",
     "docs/records/review-ledger/2026-12-146.md",
     "map-data/CLAUDE.md",
     "rust/gate/crates/arbiter/src/arbiter/commands.rs",
     "rust/gate/crates/cohort/src/cohort/known.rs",
     "rust/gate/crates/cohort/src/cohort/tests.rs",
+    "rust/gate/crates/core/src/change_kind.rs",
+    "rust/gate/crates/core/src/change_kind/tests.rs",
+    "rust/gate/crates/lane/src/flow/tests/domain.rs",
+    "rust/gate/crates/lane_dispatch/src/review/carry.rs",
+    "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/approach.rs",
     "rust/gate/crates/plan/src/plan/approach/tests.rs",
@@ -292,6 +307,10 @@
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/CLAUDE.md",
       "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/CLAUDE.md",
+      "name": "docs/process/tooling-checklist.md"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
@@ -418,6 +437,14 @@
       "name": "527 T77"
     },
     {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "529 T02"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "529 T08"
+    },
+    {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
       "name": "docs/process/approach-checklist.md"
     },
@@ -427,7 +454,19 @@
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "docs/process/tooling-checklist.md"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
       "name": "rust/gate/crates/cohort/src/cohort/tests.rs"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "rust/gate/crates/core/src/change_kind.rs"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "rust/gate/crates/core/src/change_kind/tests.rs"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
@@ -456,10 +495,6 @@
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
       "name": "rust/gate/crates/plan/src/plan/tests.rs"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
-      "name": "rust/gate/crates/task_add/src/task_add/tests/kind.rs"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
@@ -493,7 +528,7 @@
   "rules": [
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
-      "rule": "TASK_APPROACH_ANSWERED.tooling_asked_less"
+      "rule": "TASK_APPROACH_ANSWERED.checklist_by_domain"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -509,15 +544,11 @@
     },
     {
       "file": "docs/process/approach-checklist.md",
-      "rule": "TASK_APPROACH_ANSWERED.one_checklist"
+      "rule": "TASK_APPROACH_ANSWERED.checklist_by_domain"
     },
     {
       "file": "docs/process/approach-checklist.md",
       "rule": "TASK_APPROACH_ANSWERED.property_traced"
-    },
-    {
-      "file": "docs/process/approach-checklist.md",
-      "rule": "TASK_APPROACH_ANSWERED.tooling_asked_less"
     },
     {
       "file": "docs/process/approach-checklist.md",
@@ -592,6 +623,14 @@
       "rule": "TASK_APPROACH_ANSWERED.map_work_questioned"
     },
     {
+      "file": "docs/process/tooling-checklist.md",
+      "rule": "TASK_APPROACH_ANSWERED.answered_before_tick"
+    },
+    {
+      "file": "docs/process/tooling-checklist.md",
+      "rule": "TASK_APPROACH_ANSWERED.checklist_by_domain"
+    },
+    {
       "file": "map-data/CLAUDE.md",
       "rule": "TASK_APPROACH_ANSWERED.property_traced"
     },
@@ -606,6 +645,26 @@
     {
       "file": "rust/gate/crates/cohort/src/cohort/tests.rs",
       "rule": "TASK_APPROACH_ANSWERED.trigger_owes"
+    },
+    {
+      "file": "rust/gate/crates/core/src/change_kind.rs",
+      "rule": "TASK_APPROACH_ANSWERED.finding_takes_domain"
+    },
+    {
+      "file": "rust/gate/crates/core/src/change_kind/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.finding_takes_domain"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/domain.rs",
+      "rule": "TASK_APPROACH_ANSWERED.no_domain_refused"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
+      "rule": "TASK_APPROACH_ANSWERED.finding_takes_domain"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.finding_takes_domain"
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
@@ -641,6 +700,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/approach.rs",
+      "rule": "TASK_APPROACH_ANSWERED.checklist_by_domain"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach.rs",
       "rule": "TASK_APPROACH_ANSWERED.every_task_in_flight"
     },
     {
@@ -649,7 +712,7 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/approach.rs",
-      "rule": "TASK_APPROACH_ANSWERED.one_checklist"
+      "rule": "TASK_APPROACH_ANSWERED.no_domain_refused"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/approach.rs",
@@ -658,10 +721,6 @@
     {
       "file": "rust/gate/crates/plan/src/plan/approach.rs",
       "rule": "TASK_APPROACH_ANSWERED.stamp_not_ahead"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/approach.rs",
-      "rule": "TASK_APPROACH_ANSWERED.tooling_asked_less"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/approach.rs",
@@ -689,6 +748,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.checklist_by_domain"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
       "rule": "TASK_APPROACH_ANSWERED.every_task_in_flight"
     },
     {
@@ -697,7 +760,7 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
-      "rule": "TASK_APPROACH_ANSWERED.one_checklist"
+      "rule": "TASK_APPROACH_ANSWERED.no_domain_refused"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
@@ -706,10 +769,6 @@
     {
       "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
       "rule": "TASK_APPROACH_ANSWERED.stamp_not_ahead"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
-      "rule": "TASK_APPROACH_ANSWERED.tooling_asked_less"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/approach/tests.rs",
@@ -737,7 +796,7 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/template.rs",
-      "rule": "TASK_APPROACH_ANSWERED.tooling_asked_less"
+      "rule": "TASK_APPROACH_ANSWERED.checklist_by_domain"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/tests.rs",
@@ -761,27 +820,31 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/kind.rs",
-      "rule": "TASK_APPROACH_ANSWERED.tooling_asked_less"
+      "rule": "TASK_APPROACH_ANSWERED.checklist_by_domain"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/kind.rs",
+      "rule": "TASK_APPROACH_ANSWERED.no_domain_refused"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
-      "rule": "TASK_APPROACH_ANSWERED.tooling_asked_less"
+      "rule": "TASK_APPROACH_ANSWERED.checklist_by_domain"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/set_down.rs",
+      "rule": "TASK_APPROACH_ANSWERED.checklist_by_domain"
     },
     {
       "file": "rust/gate/crates/task_tick/src/set_down.rs",
       "rule": "TASK_APPROACH_ANSWERED.set_down_waits_ruling"
     },
     {
-      "file": "rust/gate/crates/task_tick/src/set_down.rs",
-      "rule": "TASK_APPROACH_ANSWERED.tooling_asked_less"
+      "file": "rust/gate/crates/task_tick/src/set_down/tests.rs",
+      "rule": "TASK_APPROACH_ANSWERED.checklist_by_domain"
     },
     {
       "file": "rust/gate/crates/task_tick/src/set_down/tests.rs",
       "rule": "TASK_APPROACH_ANSWERED.set_down_waits_ruling"
-    },
-    {
-      "file": "rust/gate/crates/task_tick/src/set_down/tests.rs",
-      "rule": "TASK_APPROACH_ANSWERED.tooling_asked_less"
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",

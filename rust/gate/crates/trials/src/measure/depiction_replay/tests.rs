@@ -37,12 +37,12 @@ fn edits_are_counted_under_both_rules_and_recorded() {
     put(&root, WELL, "Name: Well\nAbout: Changed about.\nEntry: research/questions/0094-trade.html\nDepiction: Drawn square.\nDrawing: research/questions/0094-trade.drawing.html\n");
     put(
         &root,
-        "l7r/diagram/interactive/assets/modals/hamlet/new.md",
+        "map-data/interactive/assets/modals/hamlet/new.md",
         "Name: New\nAbout: x\n",
     );
     put(
         &root,
-        "l7r/diagram/interactive/assets/modals/hamlet/notes.txt",
+        "map-data/interactive/assets/modals/hamlet/notes.txt",
         "x",
     );
     commit(&root, "depiction");
@@ -127,9 +127,11 @@ fn an_edit_is_counted_on_both_sides_of_the_map_data_s_move() {
     };
     assert_eq!(since(&root), json!(0));
     let text = std::fs::read_to_string(root.join(WELL)).unwrap();
+    crate::record::testkit::before_the_move(&root);
+    let old = l7r_text::map_data::other(WELL).unwrap();
     put(
         &root,
-        WELL,
+        &old,
         &text.replace("Depiction: ", "Depiction: Once. "),
     );
     crate::record::testkit::commit(&root, "before");

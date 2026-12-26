@@ -7,11 +7,11 @@
 # runs 19.8 against lint 33.2 and test builds 6.2, and every memory and compiler peak fell where three trees were in a coverage build
 # at once. The second tier is the landing's gate (make land), once over the batch carried into the lane's tree.
 # IT FORMATS BEFORE IT CHECKS, AND ASKS THE LINE BAR (feature 462 T586, the GM 2026-11-28: "twenty minutes as the floor of a tiny change
-# is unacceptable"; docs/records/measurements/2026-11-28/small-task-floor/results.md, cut 5): 3 of the six smallest tasks paid a format-only red
+# is unacceptable"; F462/measurements/2026-11-28/small-task-floor/results.md, cut 5): 3 of the six smallest tasks paid a format-only red
 # and the re-run it forced, and 461 T110 and T153 first met the 1,000-line bar at make builder-done. So its first step rewrites the
 # changed Rust files of the crates named (format --changed, one line naming them; first, so the tests and lint are kept on the
 # formatted text) and it runs no format --check - that stays the landing tier's, make static's.
-# LINT IS NOT OFFERED (462 T613; docs/records/measurements/2026-11-29/t582-lint-slot-waits/results.md): on
+# LINT IS NOT OFFERED (462 T613; F462/measurements/2026-11-29/t582-lint-slot-waits/results.md): on
 # 2026-11-29 57 of 111 tasks in the pool trees turned lint back on with BUILDER_LINT=1, which this notice offered - 212 lint lines,
 # 67.2 min, 19 slot waits - so the notice stopped naming the knob. 464 T123 named it again (the correctness tier ejected a lint red);
 # 464 T153 took it back out, by the GM's ruling for 462 ("any amount of time that we spend fixing lint errors in the builders affects

@@ -58,6 +58,10 @@
     ".tooling/logs/review-ledger/2026-12-108.md",
     "docs/instructions/builder/common.md",
     "docs/instructions/page-session-rules.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_ASSISTANT_TREE_UNWRITTEN.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HISTORY_NEVER_REWRITTEN.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HOST_REPO_NO_GIT_WRITES.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/CLAUDE.md",
     "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
@@ -73,15 +77,6 @@
     "docs/process/worktrees/part-2.md",
     "docs/process/worktrees/part-3.md",
     "docs/process/worktrees/part-5.md",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-24/citation-trials/GM_ASSISTANT_TREE_UNWRITTEN.md",
-    "docs/records/measurements/2026-12-24/citation-trials/HISTORY_NEVER_REWRITTEN.md",
-    "docs/records/measurements/2026-12-24/citation-trials/HOST_REPO_NO_GIT_WRITES.md",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
     "docs/records/review-ledger/2026-12-123.md",
     "docs/records/review-ledger/2026-12-124.md",
     "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
@@ -112,7 +107,7 @@
     },
     {
       "file": "docs/process/HOST_REPO_NO_GIT_WRITES/history.md",
-      "name": "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers"
+      "name": "specs/open/standalone-tasks/measurements/2026-12-25/standalone-s1719-escape-triggers"
     },
     {
       "file": "docs/process/HOST_REPO_NO_GIT_WRITES/history.md",

@@ -1,7 +1,7 @@
 # Which paths are whose: the files the coordinating session keeps by hand and those it is behind on (out of `l7r_lane`), and which files
 # are the guards' own (out of `l7r_base`), one small crate by 519 T28.
 # WHY: a commit to one of the three recompiled every crate above the lane or the base, 62 and 77 of them, where 27 stand above this one
-# (docs/records/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md). A dependent names the crate it uses, with no crate
+# (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md). A dependent names the crate it uses, with no crate
 # re-exporting another (494 T40).
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named
 [package]

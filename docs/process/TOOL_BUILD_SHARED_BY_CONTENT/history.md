@@ -10,7 +10,7 @@
 
 - **Weighed**: sharing by commit, which held for two of the programs, against sharing by content for all. Of 147 builds of a night in trees
   at a commit, 115 made content already built
-  (`docs/records/measurements/2026-12-20/497-t90-tool-store/results.md`).
+  (`docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t90-tool-store/results.md`).
 - **Taken**: `one_build_serves_all`, on the GM's words in 497's `request.md`. A build under way is waited for.
 - **Rejected**: the lock taken before the compiler token: a build queued for its token then held up another tree's build of the same tool
   (497 T90's plan section, seen in the live lock's holder).
@@ -28,7 +28,7 @@
 
 - **Weighed**: the newest 12 of a program, as it was; a larger count; or an age with a floor and a ceiling. The count had removed 32 builds
   asked for again within 3.44 days, 4,073 s of compiling. Every figure here is from
-  `docs/records/measurements/2026-12-23/501-t19-tool-keep/results.md`.
+  `docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-23/501-t19-tool-keep/results.md`.
 - **Rejected**: a count of 48: it avoids 27 of the 32, at 10.3 GB. A count of 73 avoids all, at 14.1 GB.
 - **Rejected**: every build used within a day: it avoids all 32, at 17.5 GB, for which the disk had no room.
 - **Taken**: `kept_by_last_use`, which avoids all 32 at 7.8 GB. Its three values are GUESSES fitted to those 32.

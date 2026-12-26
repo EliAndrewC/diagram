@@ -201,6 +201,7 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
@@ -255,6 +256,10 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-25/s1831-small-change/results.md"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "docs/process/question-lists/aim.md"
     },
     {
@@ -264,10 +269,6 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "docs/process/reviewer-notes/part-18.md"
-    },
-    {
-      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
-      "name": "docs/records/measurements/2026-12-25/s1831-small-change/results.md"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",

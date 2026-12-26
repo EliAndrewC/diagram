@@ -34,12 +34,12 @@ fn each_recorded_choice_is_listed_with_its_value_and_its_modal() {
     assert_eq!(not_choices(&root).unwrap()["seed"], "a roll, not a choice");
     put(
         &root,
-        "l7r/diagram/interactive/assets/modals/choice/form--row.md",
+        "map-data/interactive/assets/modals/choice/form--row.md",
         MODAL,
     );
     put(
         &root,
-        "l7r/diagram/interactive/assets/modals/choice/drift.md",
+        "map-data/interactive/assets/modals/choice/drift.md",
         MODAL,
     );
     let got = made(
@@ -80,7 +80,7 @@ fn each_recorded_choice_is_listed_with_its_value_and_its_modal() {
     // a modal file refused or unreadable fails the card
     put(
         &root,
-        "l7r/diagram/interactive/assets/modals/choice/form--x.md",
+        "map-data/interactive/assets/modals/choice/form--x.md",
         "Name: no About\n",
     );
     assert_eq!(
@@ -88,7 +88,7 @@ fn each_recorded_choice_is_listed_with_its_value_and_its_modal() {
         "form--x.md: the docstring has no About: section"
     );
     std::fs::write(
-        root.join("l7r/diagram/interactive/assets/modals/choice/form--x.md"),
+        root.join("map-data/interactive/assets/modals/choice/form--x.md"),
         [0xff],
     )
     .unwrap();

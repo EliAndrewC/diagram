@@ -1,7 +1,7 @@
 // IS THIS TEST BUILD ONE CRATE ALONE? Told before the build starts, so that it takes the small lane and never waits in the queue for a
 // wide build slot (`slot.rs`; it takes a wide one only where the lane is held and one is free, or on the critical path). A test build
 // whose dependencies are all fresh compiles the crate's library and its tests and nothing else - two rustc at once, 1.42 GiB at the
-// most (`docs/records/measurements/2026-11-26/small-build-memory/results.md`) - where the builds the slot is for run a dozen.
+// most (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-26/small-build-memory/results.md`) - where the builds the slot is for run a dozen.
 //
 // THE TELLING, two tests of each key, both needed:
 //

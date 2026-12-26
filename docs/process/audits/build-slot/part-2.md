@@ -6,7 +6,7 @@ Part 2 of [build-slot.md](../build-slot.md), which lists every part; split by it
 
 The lint passes told wide were the fourth largest wide holder of 2026-11-30 04:43Z-11:43Z: 125.7 of 789 wide-held minutes (461 T259's correction of T249's 846), 628
 holds, median 6.6 s, 90th 30.5 s, max 119.6 s, and the owner of 257 of the window's 769 slot waits
-(`docs/records/measurements/2026-11-30/build-slots/holders.txt`, 461 T249). A pass told wide is serial whatever it compiles: after a
+(`docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-30/build-slots/holders.txt`, 461 T249). A pass told wide is serial whatever it compiles: after a
 `core` edit, 1.2 threads running mean, 1 median, 3 at most, 2 `clippy-driver` at once, 0.30 GiB anonymous at most (`runs.txt`)
 - in a slot whose own builds burst to 22 cores. So every pass now takes the lane (`Told::lane_with`, `lint.rs`), told alone or
 not: its telling decides only whether its key is kept, and its `slot-tell` line still counts the passes told alone. With the
@@ -23,7 +23,7 @@ lint passes take a wide slot only while another is spare and are no holder the m
 **Memory.** A pass told wide compiles its moved dependencies' check units too. The one measured figure, 0.30 GiB after a `core`
 edit, is under the 0.66 GiB at the most of a pass alone and the lane's 1.42 GiB class, so the lane's width (then 1) and budget stood.
 A COLD pass (a target directory with no check units, which a pool tree's pre-warm normally fills first) was measured by 461 T261
-(`docs/records/measurements/2026-11-30/lint-cold/results.md`, one run each, an empty target directory, the lane taken with no wait): 0.58
+(`docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-30/lint-cold/results.md`, one run each, an empty target directory, the lane taken with no wait): 0.58
 GiB anonymous at the most for `rust/guard` and 0.38 for `rust/gate` (all 31 of its workspace crates checked), 11-12 compilers at
 once, about 45 s - under the 1.42 GiB class, so the lane stands for it too. What would move it: a pass told wide seen over 1.42
 GiB anonymous (the falsifier above), answered by a job limit on a pass told wide or by sending a cold one wide again.
@@ -32,7 +32,7 @@ GiB anonymous (the falsifier above), answered by a job limit on a pass told wide
 with lint's lane waits (the `slot-small` lines inside `lint` lines) beside the 257 wide waits lint owned there.
 
 **The lane's first day, read (451 T380 as 472 T03, 2026-12-01).** Read-only from the clone's event logs (every feature's, a
-line in two logs counted once) by `python3 -I docs/records/measurements/2026-12-01/slot-lane-day/day.py <since> <until> -v` (its output
+line in two logs counted once) by `python3 -I docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-01/slot-lane-day/day.py <since> <until> -v` (its output
 `before.txt` and `after.txt` beside it), and `make task-time SINCE= UNTIL=` at develop 839d9f42bc. The day after is the 24 h from
 451 T347's landing, 2026-11-26T23:30:25Z.
 
@@ -68,7 +68,7 @@ Weighed and not taken: no slot at all for the class (no ceiling on a wrong telli
 hash, which also holds what the tests read at run time).
 
 **The width ruled (472 T15, 2026-12-03): it stays 1.** Read the same way over 2026-12-02T06:00Z to 2026-12-03T06:00Z (190 tasks
-landed; `docs/records/measurements/2026-12-03/472-t15-lane-width/results.md`, its `day.py` taking the common git dir `/diagram/.git`):
+landed; `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-03/472-t15-lane-width/results.md`, its `day.py` taking the common git dir `/diagram/.git`):
 the lane's waits 436 lines, 12,261.8 s (64.5 s a task landed against 2.0 on the first day; median 14.3 s, 90th 66.1, max 823.9;
 `done` 4,514.4, `check-tier` 2,145.6, `builder-checks` 2,098.4, `rust-test` 1,791.2) beside the wide waits' 3,167 lines,
 103,131.0 s (542.8 s a task) - the lane 10.6% of the day's slot waits. 190 of the 436 ended on a free wide slot (the overflow):
@@ -90,9 +90,9 @@ Adopted 2026-12-16: every slot-taking cargo runs at its slot's fixed -j (`CARGO_
 builds' `build-slot.sh` alike) - the two counted wide slots `L7R_BUILD_JOBS` 3, the room slot `L7R_BUILD_JOBS_ROOM` 1, the lane
 `L7R_BUILD_JOBS_SMALL` 2: 9 rustc at once machine-wide, where the slots alone bounded cargo calls, each at -j 22 (19 rustc at
 2026-12-16T14:22:52Z). The bound: 477 T621's 37.8 h of samples, under 10 rustc at p99 7.94 / max 9.00 GiB of the shared slice
-(`docs/records/measurements/2026-12-16/477-t621-compile-memory/results.md`). The cost, measured first: a cold test build of the
+(`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/results.md`). The cost, measured first: a cold test build of the
 `rustc` crate under a wide slot 90 s at -j 22, 194-211 s at -j 3, 281-283 s at -j 2
-(`docs/records/measurements/2026-12-16/477-t628-jobs/results.md`). This is not the job limit alone weighed above: the slots still
+(`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t628-jobs/results.md`). This is not the job limit alone weighed above: the slots still
 bound the calls, and the -j only shares the pool among them. Past the ceiling a call now waits out a holder that is a live compile
 (`rustc/slot/hung.rs`, `build-slot.sh`'s `_build_slot_live`) and runs without a slot only past a hung one, so no call lands on top
 of a full pool of live compiles. Falsifier: a memguard kill or a shared sample past 9.0 GiB with no
@@ -109,11 +109,11 @@ the develop tool refresh (`tool-source.sh`) compiles at it from a counted wide s
 compile 76% of a code-changing promotion's 13-52 minutes; the lane's runner 6+ minutes on the tools lock at ~03:31Z). With every
 slot held the pool reaches 17 rustc, 22 with the refresh too (477 T621's fit 7.8 and 9.0 GiB). Falsifier: a memguard kill or a
 shared sample past 9.0 GiB with the critical slot or the refresh held; either sends the knob back to 3.
-Left for more data 2026-12-17 (477 T694, `docs/records/measurements/2026-12-17/477-t694-critical-jobs/results.md`): the
+Left for more data 2026-12-17 (477 T694, `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-17/477-t694-critical-jobs/results.md`): the
 before half - check-2951..2985's 19 code-changing snapshots, 273.3 min wall, 192.3 compiling (70%); the refresh's 10 rebuilds
 over 30 s, 28.1 min - against one light snapshot after (check-2990, 7.5 min) and no real refresh; the after window's peak 7.85
 GiB at 8 rustc. The knob stood at 8 until 477 T700's pool replaced it.
-Measured 2026-12-25 (494 T12, `docs/records/measurements/2026-12-25/494-t12-critical-jobs-after/results.md`): -j 8 made no
+Measured 2026-12-25 (494 T12, `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/results.md`): -j 8 made no
 measurable difference - 11 crates built alone took 492 s at -j 3 and 498 s at -j 8, both at opt-level 2; opt-level 0 (477 T691)
 took 26 crates from 708 s to 332 s. The falsifier did not fire (peak 8.81 GiB at 14 rustc; kill notices of that window are gone). The
 knob ran 3 h 16 min before the pool (477 T700) took its place, so nothing is left to move.

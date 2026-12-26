@@ -7,7 +7,7 @@ Part 6 of [process-decisions.md](../process-decisions.md), which lists every par
 At a stepped count of 2 the pool held 3.9 trees (470 T65). The cause was not the three paths the brief named. The handout never
 read the count: `make builder-tree` refused only a NEW tree past the pool's cap (the recorded count, never lowered), so a free
 warm tree went out whatever the step. `make builder-next`'s "N of M builders in flight" and the Stop guard's idle rule read the
-count; nothing held a handout to it. The record is `docs/records/measurements/2026-12-02/470-t66-held-vs-count/results.md` (`replay.py`
+count; nothing held a handout to it. The record is `docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t66-held-vs-count/results.md` (`replay.py`
 over the pool's log, `replay.out`): 2026-12-01..02, 478 takes.
 
 - 325 takes (68%) found the builders' trees held at or past the count the handout read: 150 ordinary, 137 on `SCHED_OK`, 34
@@ -69,7 +69,7 @@ indirectly. The check is the same: the batch `run` events' `red` lists, then tha
 470 T48 ran the workspace coverage build (10 or more crates) at `-j 10` holding both wide slots. Its wall-time cost was a GUESS.
 T51 read the lane gate's `cover-build` Phase lines after T48 reached the lane's tree (11:00:52Z by its reflog) against the -j 22
 baseline, and reran T45's `holders.py` over the same window. The record is
-`docs/records/measurements/2026-12-02/470-t51-cover-jobs/results.md` (its `cover_builds.py`, `out.txt`, `holders-out.txt`).
+`F470/measurements/2026-12-02/470-t51-cover-jobs/results.md` (its `cover_builds.py`, `out.txt`, `holders-out.txt`).
 
 | | builds | median | range |
 |---|---|---|---|
@@ -94,7 +94,7 @@ falls with a workspace build live.
 
 470 T48 had the workspace coverage build (10 or more crates, -j 10) hold BOTH wide slots. T76 priced the change on observed sums
 first, then ran a cold 29-crate build in one slot beside other trees' wide holders. The record is
-`docs/records/measurements/2026-12-03/470-t76-one-wide-slot/results.md`, audit entry `docs/process/audits/cover-one-wide-slot.md` (its `470-t76-pairs.py`, `470-t76-waits.py`, `470-t76-run.sh`,
+`F470/measurements/2026-12-03/470-t76-one-wide-slot/results.md`, audit entry `docs/process/audits/cover-one-wide-slot.md` (its `470-t76-pairs.py`, `470-t76-waits.py`, `470-t76-run.sh`,
 `pairs-history.txt`, `pairs-run1.txt`, `run1-samples.txt`, `waits.txt`, `holder-peaks.txt`).
 
 - **Observed.** After T48, samples with a workspace build alone peaked at 7.32 GiB shared, and samples with two other wide holders
@@ -121,7 +121,7 @@ change is itself the reopening that 470 T69's entry below names; 470 T82 re-read
 470 T25 set `REFUSE_FRAC` at 0.6, a GUESS, and 470 T40/T41 priced the line on samples that held the workspace coverage build's
 bursts. 470 T48 (10:44Z) then held that build to the wide slots. With both runners idle the line stood at 4.19 GiB, and it refused
 a third builder at 4.76. T69 read the 3,544 samples from 10:45Z to 21:14Z. The record is
-`docs/records/measurements/2026-12-02/470-t69-refuse-frac/results.md` (its `price.py`, `out.txt`).
+`docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t69-refuse-frac/results.md` (its `price.py`, `out.txt`).
 
 - **The peaks.** No sample passed 7.82 GiB at any count of trees held (1 to 6). None was over 8.6, and no memguard kill fell.
 - **The rise.** A sample's next 15 minutes rose least where the reading was highest: 4.43 GiB at most from 3.0-3.5, 1.78 from
@@ -138,7 +138,7 @@ samples open to a handout rises from 77.5% to 95.3%. The sampler's 180 s step-do
 - **The observed peak after a handout.** It is 8.12 at every f, so it cannot choose between them.
 
 **Re-read after 470 T76** (470 T82, 2026-12-03). T76 freed the second wide slot at 00:47Z. T82 ran T69's `price.py` over the
-4,365 samples from 00:48Z to 13:27Z: `docs/records/measurements/2026-12-03/470-t82-refuse-frac-reread/results.md` (`out.txt`, `pairs.txt`).
+4,365 samples from 00:48Z to 13:27Z: `docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-03/470-t82-refuse-frac-reread/results.md` (`out.txt`, `pairs.txt`).
 A workspace build ran beside one or two other wide holders in 136 samples, at most 7.09 GiB. The window's peak was 7.39 (T69:
 7.82), and no kill fell. Every band's top plus its max rise plus one tree stays at or under 8.18, and 0.7 opens 97.7% of samples.
 **Kept at 0.7.** Declined: 0.75, which adds 1.1 points of open samples on a 7.0-7.5 band of 15.
@@ -152,7 +152,7 @@ The GM, 2026-12-04: *"I'm just wondering what our RAM usage is if not compiling"
 found idle flat at 3.08 GiB, and every rise over 0.5 GiB came with rustc. It also found 7% of the samples "with no slot held"
 running rustc, among them the largest rise: 2.87 to 8.50 GiB, 2026-12-04 06:58-07:01Z. 470 T100 asked which compiles bypass the
 slots, and whether the handout's line should then limit compiles rather than trees. The record is
-`docs/records/measurements/2026-12-04/470-t100-slot-bypass/results.md` (its `bypass.py`, `out.txt`).
+`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-04/470-t100-slot-bypass/results.md` (its `bypass.py`, `out.txt`).
 
 - **No bypass.** The sampler's `held` is the pool trees held, not the build slots. Joined to the slots' start marks (470 T49),
   4,233 of the window's 4,240 compiling samples fell inside a holder's span. The 7 others were 1 or 2 rustc at 3.45 GiB at most:
@@ -194,7 +194,7 @@ become the cost to cut: then the summary line itself would have to shrink.
 The GM, 2026-12-03, of the hourly owed holds, `F503/rulings-2026-12-03.md`, "An owed item is named only once it is due: 78,758 owed bytes and 8 held Stops in 2 h (2026-12-03)".
 468 T106 names an owed item at a Stop and at a prompt only once its dated `when` has come, and a prompt otherwise carries one count
 line. 468 T116 measured it in the coordinating session's own transcript, two hours of the old code (04:41-06:41Z) against the
-session's last two hours (11:16-13:16Z, T106 on main since 10:58Z): `docs/records/measurements/2026-12-03/468-t116-owed-after/results.md`,
+session's last two hours (11:16-13:16Z, T106 on main since 10:58Z): `F468/measurements/2026-12-03/468-t116-owed-after/results.md`,
 reproduced by its `replay.py`.
 
 - **Prompt notes.** 42 notes, 69,132 bytes (1,186 or 1,876 a prompt) -> 24 notes, 890 bytes (37 or 38 a prompt).
@@ -208,15 +208,15 @@ visible). **Reopens** if a due item's hourly hold proves as frequent as the old 
 
 ## The measurements saved before the push's measurement check, each with its decision (474 T30, backfilled 2026-12-02)
 
-474 T15 made the push refuse a measurement under `docs/records/measurements/` that no entry here or in `docs/process/audits/` names (451 T320's rule).
+474 T15 made the push refuse a saved measurement that no entry here or in `docs/process/audits/` names (451 T320's rule).
 The 84 saved before it, counted over develop by T15's naming rule, are named below. Each was written by the task its commit names;
 the decision it bore is that task's, as its commit subject and its section in the feature's `plan-done` or `tasks-done` record state
 it, and this backfill repeats only that - it adds no reasoning of its own. Where the record states no decision, the line says so.
 The verdicts: **adopted** (a change built on it), **declined** (a lever measured and not built), **left for more data** (a follow-up
 filed, nothing decided yet), **no decision** (a record that decided nothing - a check-first, a close-out, a cause found - and why).
-A later session reopening one starts from its task's record and its results file. A unit marked (deleted) was removed on 2026-12-22 or
-2026-12-23, nothing in force resting on it. The last commit that holds it, under `docs/records/measurements/`: d9b934ceb7 for a unit of
-November (503 T47), a987753711 for one of 1 to 16 December (503 T48).
+A later session reopening one starts from its task's record and its results file. A unit marked (deleted) was removed between 2026-12-22 and
+2026-12-26, nothing in force resting on it. The last commit that holds it, under `docs/records/measurements/`: d9b934ceb7 for a unit of
+November (503 T47), a987753711 for one of 1 to 16 December (503 T48) and addc047fd0 for the four of 1 and 2 December that 503 T68 took.
 
 ### 2026-11-25 (one commit, 9d1a6f58b7: the session's measurements kept so a fresh container can pick up)
 

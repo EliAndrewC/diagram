@@ -117,7 +117,7 @@ fn a_phase_task_holds_its_old_code_and_another_task_clears_it() {
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     put(
         &root,
-        "l7r/diagram/frame.py",
+        "map-data/frame.py",
         "def stage_water_frame(x):\n    return x\n",
     );
     put(
@@ -162,7 +162,7 @@ fn a_standalone_phase_task_holds_its_old_code() {
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     put(
         &root,
-        "l7r/diagram/frame.py",
+        "map-data/frame.py",
         "def stage_water_frame(x):\n    return x\n",
     );
     put(

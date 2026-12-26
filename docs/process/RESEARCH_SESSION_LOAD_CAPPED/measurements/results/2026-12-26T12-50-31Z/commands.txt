@@ -1,0 +1,2 @@
+# at 22f78388e5
+git grep -hoE '(WRITE_CAP_OK|KEY_CAP_OK)' -- docs/records | wc -l    # 0

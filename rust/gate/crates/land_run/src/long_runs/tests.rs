@@ -87,7 +87,7 @@ fn a_machinery_delta_whose_stamp_passes_runs_the_guard_suites() {
 // An engine delta whose stamp names `make done` and `make hooks-test`, with no landing cohort and 8 GB free.
 fn named(tag: &str) -> super::super::tests::Fx {
     let fx = fx(tag);
-    fx.in_delta("l7r/diagram/a.py", "x = 1\n");
+    fx.in_delta("map-data/a.py", "x = 1\n");
     fx.answer(&gate("cohort rust-owed"), "rc", "1");
     fx.answer(
         &stamp(),

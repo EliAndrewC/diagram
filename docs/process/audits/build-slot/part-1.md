@@ -6,7 +6,7 @@ Part 1 of [build-slot.md](../build-slot.md), which lists every part; split by it
 
 A builder's test build of one crate waited its turn behind coverage builds: four runs of `rust/gate/crates/reviews` after a body
 edit waited 57.3, 18.2, 2.5 and 34.9 s for a wide slot for compiles of 2.3 to 4.0 s. Measured 2026-11-26
-(`docs/records/measurements/2026-11-26/small-build-memory/results.md`): a test build that compiles ONE crate alone, its dependencies
+(`docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-26/small-build-memory/results.md`): a test build that compiles ONE crate alone, its dependencies
 fresh, is 0.19-0.64 GiB anonymous after a body edit and 1.42 GiB at the most (every source of `rust/mode_a`), two rustc at
 once; a wide slot's own kind of build is 2.0 GiB a tree at three at once and a dozen rustc.
 
@@ -34,7 +34,7 @@ doctests' `cargo test --doc`, `make test-times`.
 **An outside crate any build of the family compiled (497 T46, adopted 2026-12-20).** A crate's own key alone said its outside crates
 were built: 880 of 939 one-crate builds told wide in 8.65 h had every dependency's key standing. Now each line of a manifest's
 dependency sections has a key any build of the family keeps, and a crate's own build keeps its library's. Replayed, 907 of the 939 are
-told short, and 21 larger builds wrongly so (`docs/records/measurements/2026-12-20/497-t46-wide-telling/results.md`). Reopened where
+told short, and 21 larger builds wrongly so (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t46-wide-telling/results.md`). Reopened where
 over 5% (a GUESS) of the builds told alone compile more than one crate.
 
 **What is counted.** `slot-tell`: one `Phase` line a telling, its span the telling's cost, its code 0 where the build was told
@@ -53,7 +53,7 @@ ms for the lane and took 3.99, 7.13 and 3.88 s. The telling cost 4 to 7 ms a cra
 three crates, about 220 key lines). One negative on the real graph: a body edit of `rust/gate/crates/core/src/difflib.rs` was NOT
 told alone (`slot-tell` code 1) and waited 56.4 s for a wide slot; the file put back by `git checkout` (its time moved, its
 content as committed) was not told alone either, and the run after that wide build was. The record:
-`docs/records/measurements/2026-11-26/small-build-memory/lane-results.md`.
+`docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-26/small-build-memory/lane-results.md`.
 
 **Falsifier** (any one reopens the lane or its telling): an OOM kill, or a sample of anonymous memory over the 7 GiB margin,
 with a `slot-small` build running (`make sampler-report` over the window of the `slot-small` lines); a `slot-small` build seen
@@ -62,7 +62,7 @@ tests, a binary: three at the most in this workspace, counted 2026-11-27 (a wron
 in a `make task-time` window (the lane too narrow: the width's own condition is part 2's, 489 T57).
 
 **The lint in the lane (451 T355, `rust/gate/crates/rustc/src/rustc/lint.rs`).** Until 2026-11-27 every clippy pass took a wide
-slot whatever it compiled. Measured that day (`docs/records/measurements/2026-11-27/lint-memory/results.md`, T347's sampler with
+slot whatever it compiled. Measured that day (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/results.md`, T347's sampler with
 `clippy-driver` counted and each pass read from the live `cargo clippy`'s words): a pass that compiles one crate alone is 0.08
 to 0.37 GiB anonymous after a body edit (1 to 8 s) and 0.66 GiB at the most (every source of `rust/mode_a`, 17 s), one to three
 `clippy-driver` at once - the library, then its tests and its binary - and no link: under the test build's class at every

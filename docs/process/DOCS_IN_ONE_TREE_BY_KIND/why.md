@@ -20,7 +20,8 @@ files were still used.
     is the tool's; no source gives a reason for it.
 - `measurement_with_its_decision`: the figures, how they were got and what was decided on them are then read in one place, and a decision
   measured again has its last run beside it.
-  - The files fall short of this rule: 14 units that a decision's files name still stand in `docs/records/measurements/`
-    (2026-12-25, after 19 were moved that day: history.md's last entry).
-    Four of them stay, as several decisions rest on each; why such a unit is not put in one decision's folder is unexplained, no source
-    giving a reason. The other ten are named by one decision and wait to be moved, which is filed as a task.
+  - One that several decisions rest on goes to the first, since a copy in each would let them differ. A folder of measurements alone was
+    given up because nothing in it said what a unit was for: 207 were sorted by hand to empty it.
+  - The old folder is refused because the unfilled stubs of 785 open tasks still named it on 2026-12-26. They were left as filed, since each is
+    replaced as its task is worked and a change to all would conflict with every tree filling one in; `make plan-section` tells their builders
+    the new place.

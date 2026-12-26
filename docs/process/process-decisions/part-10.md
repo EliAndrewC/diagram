@@ -4,7 +4,7 @@ Part 10 of [process-decisions.md](../process-decisions.md), which lists every pa
 
 ## The host's io is reported, not deciding; its owed steps given back (470 T119, from 470 T118's measurement, 2026-12-05)
 
-**DECIDED** (on the GM's ask, 2026-12-05, with the count held at 2 by "host io full avg300 over 5% for 10 min (13.6% now)", `F503/rulings-2026-12-05/part-2.md`, "The host's io is reported, not deciding; its owed steps given back (2026-12-05)"). 470 T118 measured that it is neither (`docs/records/measurements/2026-12-04/470-t118-host-io-line/`, the
+**DECIDED** (on the GM's ask, 2026-12-05, with the count held at 2 by "host io full avg300 over 5% for 10 min (13.6% now)", `F503/rulings-2026-12-05/part-2.md`, "The host's io is reported, not deciding; its owed steps given back (2026-12-05)"). 470 T118 measured that it is neither (`docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/`, the
 sampler's 43.5 h, 2026-12-03T03:43Z to 2026-12-05T02:40Z): the host's io full avg300 is this container's own (0.93 of it where
 over 5%; the other containers' avg60 max 3.4%), driven by the lane's gate and the tier, not builders (builder checks alone 0.25%
 avg10 mean; 1.71 to 1.75 with 1 to 3 trees at work). It was over 5% in 4.0% of samples, and over it builder check spans ran 0.98
@@ -48,7 +48,7 @@ the trial begins, so the guard reads TRIPPED at the start: `prose` stays fix-in-
 ## Validation's lint goes back to the small lane (468 T231, measured by its builder, 2026-12-06)
 
 **DECIDED** (T231's line: "keep the width or set it 0"): **set it 0**, built by 468 T256. Measured
-(`docs/records/measurements/2026-12-06/468-t231-lint-width/results.md`): in the lane's 15 validations since `LINT_OWN` (2026-12-05T20:16Z
+(`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-06/468-t231-lint-width/results.md`): in the lane's 15 validations since `LINT_OWN` (2026-12-05T20:16Z
 to 2026-12-06T02:35Z, 8 one pass at a time, 7 wide) the static group's wall was `rust cover`'s in 14, the wide lint ending 109-449
 s before the cover, so the width cannot shorten the group's wall while the cover runs; interleaved in a pool tree at matched load,
 4 runs a side, the wide lint took 154.1 s mean (CPU 169.0 s, 84 units compiled, wide-slot waits 0-109 s) against the lane's 119.3 s
@@ -117,7 +117,7 @@ the work, and the last good develop build may be the better fallback for a faile
 ## The guard table's process idents counted before any is written (481 T02, spec FR-004 and SC-003, plan D10 and D11, 2026-12-07)
 
 **DECIDED** by 481's spec and plan, not here: the count is the measurement SC-003 asks to stand before any of 481's idents is
-written, so that the idents written later can be checked against it. **Measured** (`docs/records/measurements/2026-12-07/481-t02-count/`,
+written, so that the idents written later can be checked against it. **Measured** (`F481/measurements/2026-12-07/481-t02-count/`,
 its `count.jsonl` and `groups.tsv`, at base 0c3bc66dfb): the guard table's 85 rows and the knob table's 33 knobs, each read once
 and sorted by hand into the process decisions it enforces, come to 99 idents (91 from rows, 8 from knobs alone), 5 retired, 6
 exceptions. **Command**: no one command counts decisions; the rows and knobs by `grep -c` of the tables' lines less their headers,
@@ -130,7 +130,7 @@ because the audit register refuses a saved measurement no entry names (451 T320)
 ## Every Rust test timed; three levers filed, the fast-test tier left for the GM (477 T624, measured by its builder, 2026-12-16)
 
 **Left for more data, and for the GM's ruling on one trade.** The GM asked on 2026-12-16 (477 `request.md`, "test speed") for
-every test's own time and a proposal for a fast unit-test tier. **Measured**: `docs/records/measurements/2026-12-16/test-speed/results.md`,
+every test's own time and a proposal for a fast unit-test tier. **Measured**: `F491/measurements/2026-12-16/test-speed/results.md`,
 with its scripts, `crates.md` and `tests-over-100ms.tsv`. Each of the 42 test binaries was run directly, one at a time, with
 libtest's per-test times, serially and in parallel at two loads.
 
@@ -161,7 +161,7 @@ tests alone that does not cut the test step's p90 of 53 s.
 ## The first census picks lane `runner::run`; the order after it moved (491 T02, measured by its builder, 2026-12-17)
 
 **Taken, as plan D2 and D3 ask.** Feature 491 (fast tests) picks each module by a census taken before its work begins.
-**Measured**: `docs/records/measurements/2026-12-17/491-runner-run/results.md`, with its scripts, `modules.tsv`, `suites.tsv`
+**Measured**: `F491/measurements/2026-12-17/491-runner-run/results.md`, with its scripts, `modules.tsv`, `suites.tsv`
 and the tier's split. Each Rust test ran alone, as 477 T624's method runs it, and each hook suite ran serially, with the host's
 load beside each run.
 
@@ -183,7 +183,7 @@ load beside each run.
 
 **Taken, on the GM's words** of 2026-12-21 (491 T24's line): a unit test over 100 ms is rewritten, one over 10 ms too unless a named
 list gives its reason, and the work is not limited to the slowest. **Measured**:
-`docs/records/measurements/2026-12-21/test-census/results.md`, with its scripts, `tests.tsv` and `tasks.tsv`.
+`docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/results.md`, with its scripts, `tests.tsv` and `tasks.tsv`.
 
 - **The count.** Of 10,749 tests, 4,516 took 100 ms or more: 97% of the 4,311 s they take one at a time. The host's load was 44 to
   112. Divided by the median slow-down against 491 T02's census (2.12 times), about 3,300 would be over the bar on a quieter host.
@@ -202,7 +202,7 @@ seconds, or a follow-up whose tests are mostly under 100 ms when timed again.
 
 ## Lane `runner::run` after its refactor: builds, not tests, now fill the tier (491 T10, measured by its builder, 2026-12-26)
 
-**Measured**: `docs/records/measurements/2026-12-17/491-runner-run/t10-results.md`, with its scripts. The tier's figures are an interim, the two
+**Measured**: `F491/measurements/2026-12-17/491-runner-run/t10-results.md`, with its scripts. The tier's figures are an interim, the two
 days ending as T09 landed; F491.T82 reads the two days after.
 
 - **The module**: 488.5 s one at a time before, 319.5 s now on a busier host. About half is 34 whole-run tests `lane_batch` runs again (S1354,

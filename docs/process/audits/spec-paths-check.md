@@ -4,7 +4,7 @@ title: the push refuses a new reference to a feature or a task by its path (498 
 for: features and tasks move between folders as they open and close, so a path written in a text or in code breaks at the move; a number does not
 measured: 2026-12-23
 measurement: the check's rule replayed over develop's 1,348 commits from 2026-12-22 (no merges): 150 of them (11%) wrote 699 new references, most in the briefs of research features and 62 in the reviewer notes' pointers to the GM's words, which every reader now takes by number too
-command: python3 -I docs/records/measurements/2026-12-23/498-t09-new-path-references/replay.py 2026-12-22 (a copy of the rule, each commit read alone); its output beside it, results.txt
+command: python3 -I docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-23/498-t09-new-path-references/replay.py 2026-12-22 (a copy of the rule, each commit read alone); its output beside it, results.txt
 falsifier: a refusal of a line that names nothing by path or that 498 FR-009 leaves as written, or a fix-up that cannot answer the refusal in one pass
 threshold: 2 of the last 50 landed tasks refused so reopen what is left as written; more than half of them in a batch red by it, counted after the guidance says the rule, moves it to the first tier (both GUESSES)
 cost: one git diff over the batch, once at the landing; no step of any builder's

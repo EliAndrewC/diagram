@@ -16,7 +16,7 @@ CO_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$CO_HERE/../hooks/lib/guardlog.sh"
 
 # A tree with no landing cohort to roll (the guard suites' fixtures: no Makefile, or one without the target) is silent, as
-# claims-gate is on a tree with no engine. Keyed on the TARGET, not on l7r/diagram: a fixture holding l7r/diagram wakes every
+# claims-gate is on a tree with no engine. Keyed on the TARGET, not on map-data: a fixture holding map-data wakes every
 # push check that imports the engine.
 grep -qsh '^cohort-landing:' "$ROOT/Makefile" "$ROOT"/scripts/make/*.mk || exit 0
 # PROCESS: NO_KNOWN_REGRESSION_LANDS.off_at_rust_only

@@ -1,0 +1,22 @@
+{
+  "label": "RULED",
+  "summary": "A research question has one home in the record, given by the tags that say what it is about, not by folder or number",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a reader who looked for a question in the wrong part of the record"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/research/src/record/contents.rs refuses, in the record's build, a question that has no home"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the research questions that carry no tags, counted by the command in a run's commands.txt"
+    }
+  ]
+}

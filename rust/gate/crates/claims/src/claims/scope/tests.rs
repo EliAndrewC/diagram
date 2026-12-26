@@ -7,11 +7,7 @@ use crate::record::testkit::put;
 #[test]
 fn the_units_are_the_rust_then_the_sections_and_a_python_file_is_not_read() {
     let root = fixture("claims-scope");
-    put(
-        &root,
-        "l7r/diagram/m.py",
-        "\"\"\"Research: m - NONE\"\"\"\n",
-    );
+    put(&root, "map-data/m.py", "\"\"\"Research: m - NONE\"\"\"\n");
     let got: Vec<String> = all_units(&root, true)
         .unwrap()
         .iter()
@@ -22,7 +18,7 @@ fn the_units_are_the_rust_then_the_sections_and_a_python_file_is_not_read() {
         .last()
         .unwrap()
         .starts_with("map-data/buildings/drawing.md::"));
-    assert!(!got.iter().any(|u| u.starts_with("l7r/")));
+    assert!(!got.iter().any(|u| u.starts_with("map-data/m.py")));
     std::fs::remove_file(root.join("map-data/buildings/drawing.md")).unwrap();
     assert!(!all_units(&root, false)
         .unwrap()

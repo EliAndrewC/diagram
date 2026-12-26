@@ -17474,12 +17474,12 @@
  "rust/building_maps/src/compound/cli.rs::load#the compound sheet driver": {
   "body": "75f72868d6dec05c",
   "claim": "the compound sheet driver - NONE: the generator's steps in their order, each deciding where it is claimed",
-  "code": "f6b9bfb45070c6fa",
-  "core": "25bc06d4a7761500",
-  "date": "2026-11-19",
-  "note": "reads the spec and the magistracies bands from the declaration; the bands are decided where they are declared",
+  "code": "cf82b252a85a5ef0",
+  "core": "74ff006867e7d945",
+  "date": "2026-12-26",
+  "note": "reads the spec and the declared tier's bands, sets no figure itself",
   "pages": {},
-  "reads": "1f9697ee0d74a7c9",
+  "reads": "515df0e53fdc3b3a",
   "research": "",
   "rests": [],
   "verdict": "IN-STEP"
@@ -25233,25 +25233,27 @@
  "rust/building_maps/src/page.rs::ASSETS#hover and modal presentation": {
   "body": "fb2de2238f42c46a",
   "claim": "hover and modal presentation - CONVENTION: what lights, how wide a hit band is, what the modal shows",
-  "code": "6144338c4fcafaae",
-  "core": "50cc52bae61e2a73",
+  "code": "755088eb715917f4",
+  "core": "b4e5c5b4490c983f",
   "date": "2026-11-18",
   "note": "asset path, nothing physical",
   "pages": {},
   "research": "",
   "rests": [],
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/page.rs::ASSETS#page plumbing": {
   "body": "fb2de2238f42c46a",
   "claim": "page plumbing - NONE: wrapping, the ink census, merging, hit geometry and assembly",
-  "code": "399b7b43c0fc27cb",
-  "core": "50cc52bae61e2a73",
+  "code": "e8e53224e86aeea3",
+  "core": "b4e5c5b4490c983f",
   "date": "2026-11-18",
   "note": "path constant",
   "pages": {},
   "research": "",
   "rests": [],
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/page.rs::INK#hover and modal presentation": {
@@ -25329,12 +25331,12 @@
  "rust/building_maps/src/page.rs::asset#hover and modal presentation": {
   "body": "4601b2330ee4db45",
   "claim": "hover and modal presentation - CONVENTION: what lights, how wide a hit band is, what the modal shows",
-  "code": "1f714257a5fe3314",
-  "core": "71feb34ad83f2fbf",
-  "date": "2026-11-18",
-  "note": "file read, nothing physical",
+  "code": "0ec64f12bba57969",
+  "core": "3ae09b8e3584f856",
+  "date": "2026-12-26",
+  "note": "only loads the page's presentation assets, no physical decision",
   "pages": {},
-  "reads": "cbc67c2936f3d9e7",
+  "reads": "940f184c811c65b0",
   "research": "",
   "rests": [],
   "verdict": "IN-STEP"
@@ -25342,12 +25344,12 @@
  "rust/building_maps/src/page.rs::asset#page plumbing": {
   "body": "4601b2330ee4db45",
   "claim": "page plumbing - NONE: wrapping, the ink census, merging, hit geometry and assembly",
-  "code": "a406a04e9aef03b5",
-  "core": "71feb34ad83f2fbf",
-  "date": "2026-11-18",
-  "note": "I/O",
+  "code": "6d12ae927e87168e",
+  "core": "3ae09b8e3584f856",
+  "date": "2026-12-26",
+  "note": "path join, read note and file read",
   "pages": {},
-  "reads": "cbc67c2936f3d9e7",
+  "reads": "940f184c811c65b0",
   "research": "",
   "rests": [],
   "verdict": "IN-STEP"
@@ -30369,13 +30371,14 @@
  "rust/building_maps/src/programs/tests.rs::a_split_page_is_rendered_and_checked_whole#the programs tool's tests": {
   "body": "a07ac6f90186c6bd",
   "claim": "the programs tool's tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "1fbc0fb98fbe92bf",
-  "core": "8798797173f4af22",
+  "code": "e305ee97c7936a4a",
+  "core": "6b2b7d92b87d34c7",
   "date": "2026-12-26",
   "note": "fixtures and assertions",
   "pages": {},
   "research": "",
   "rests": [],
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/programs/tests.rs::a_type_renders_its_table_and_its_notes#the programs tool's tests": {
@@ -30417,14 +30420,15 @@
  "rust/building_maps/src/programs/tests.rs::each_type_has_a_program_of_its_own#the programs tool's tests": {
   "body": "3446cd34e047465b",
   "claim": "the programs tool's tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "8a4ca79723eae085",
-  "core": "d4b6e1fd89a6e517",
+  "code": "4b3ebd0b302edcac",
+  "core": "fc64ffbc673c853e",
   "date": "2026-12-26",
   "note": "fixtures and assertions",
   "pages": {},
   "reads": "ca763d948a8667d3",
   "research": "",
   "rests": [],
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/programs/tests.rs::laid_unread_and_unmade#the programs tool's tests": {
@@ -30466,13 +30470,14 @@
  "rust/building_maps/src/programs/tests.rs::the_command_writes_checks_and_refuses_as_the_python_did#the programs tool's tests": {
   "body": "60c7634ebf97c499",
   "claim": "the programs tool's tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "bc69e80bcbacaed5",
-  "core": "d035054de9eaa338",
+  "code": "1c03c6edde7b0879",
+  "core": "7e5f8102451f1433",
   "date": "2026-12-26",
   "note": "fixtures and assertions",
   "pages": {},
   "research": "",
   "rests": [],
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/py.rs::ceil#the ported Python's failures and arithmetic": {
@@ -32577,12 +32582,12 @@
  "rust/building_maps/src/reads.rs::asset#the page's reads": {
   "body": "9befee37bb6ca9f5",
   "claim": "the page's reads - NONE: bookkeeping for the generation cache, no map decision",
-  "code": "b589d15c100b21c4",
-  "core": "5bf05aa2acc5ce0b",
-  "date": "2026-11-18",
-  "note": "cache bookkeeping",
+  "code": "b2117e790a888e06",
+  "core": "0bc40ec8ce5fc2ad",
+  "date": "2026-12-26",
+  "note": "records an asset path as read, no map decision",
   "pages": {},
-  "reads": "cbc67c2936f3d9e7",
+  "reads": "940f184c811c65b0",
   "research": "",
   "rests": [],
   "verdict": "IN-STEP"
@@ -34193,13 +34198,14 @@
  "rust/building_maps/src/sweep/tests.rs::a_sheet_that_cannot_be_read_or_parsed_is_an_error#the one-sheet sweep's tests": {
   "body": "a3bbe760811c831b",
   "claim": "the one-sheet sweep's tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "d00665ff4502a2d2",
-  "core": "df9fcd4be627225a",
+  "code": "da3ec89ca6b1b8f0",
+  "core": "bc9e7d6533ea7211",
   "date": "2026-12-26",
   "note": "fixtures and assertions",
   "pages": {},
   "research": "",
   "rests": [],
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/sweep/tests.rs::args#the one-sheet sweep's tests": {
@@ -35329,14 +35335,14 @@
  "rust/building_maps/src/types/tests.rs::kinds_tree#the building types' tests": {
   "body": "484325a212014b69",
   "claim": "the building types' tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "2352cb0c56db4895",
-  "core": "95202470b71a6a7e",
+  "code": "4ea9760e705ffb3b",
+  "core": "f1066e64402de2a0",
   "date": "2026-11-17",
   "note": "scratch fixture",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-12-25",
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/types/tests.rs::real#the building types' tests": {
@@ -35378,13 +35384,14 @@
  "rust/building_maps/src/types/tests.rs::the_declaration_is_read_from_the_tree#the building types' tests": {
   "body": "c9a3b32da6df5df7",
   "claim": "the building types' tests - NONE: fixtures and assertions, deciding nothing about a building",
-  "code": "70af70a1fd785c69",
-  "core": "24f9ae36f4ab381d",
+  "code": "9eff9e87907123f0",
+  "core": "386d068cb468fe83",
   "date": "2026-12-26",
   "note": "fixtures and assertions",
   "pages": {},
   "research": "",
   "rests": [],
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/types/tests.rs::the_real_declaration_reads#the building types' tests": {

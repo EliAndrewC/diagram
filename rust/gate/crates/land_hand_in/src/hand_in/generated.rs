@@ -17,6 +17,7 @@ use std::path::Path;
 
 use l7r_gate_claims::claims::{rekeys, REKEYED};
 use l7r_gate_process_checks::checks::process_idents::{refs_shared, WRITTEN};
+use l7r_records::ledger::folder::{is_ledger, DIR};
 
 use super::super::unfinished::lines;
 use super::super::Land;
@@ -87,7 +88,8 @@ struct Owed {
 
 // Where this run has written neither (`at` empty), the rows are owed only where the work changes what can move one ([`rekeys`]), since
 // the rekey reads every claimed unit; and the lists as on a carry from `green`, whose check wrote them, or always where there is no
-// green, their writer asking itself which the work touches. On a carry from `at` to `base`:
+// green, their writer asking itself which the work touches. The hand-in's own ledger rows are written after
+// that green, so there they count as moved too. On a carry from `at` to `base`:
 // - the lists, where an ident is touched by the work and by the move, or where the work changes the lists' own crate, whose newer
 //   rule of what touches one this process cannot ask;
 // - the rows, where the move changes a file they stand in.
@@ -101,9 +103,14 @@ fn owed(tree: &Path, base: &str, (at, green): (&str, &str)) -> Result<Owed, Stri
         });
     }
     let diff = ["diff", "--no-renames", "--name-only"];
-    let moved = lines(&must(tree, &[&diff[..], &[from, base]].concat())?);
+    let mut moved = lines(&must(tree, &[&diff[..], &[from, base]].concat())?);
     let placed = [&diff[..], &["--diff-filter=AD", from, base]].concat();
-    let placed = lines(&must(tree, &placed)?);
+    let mut placed = lines(&must(tree, &placed)?);
+    if at.is_empty() {
+        let (rows, new) = ledger_rows(tree, base, &work)?;
+        moved.extend(rows);
+        placed.extend(new);
+    }
     Ok(Owed {
         lists: work.iter().any(|p| p.starts_with(LISTS))
             || refs_shared(tree, &work, &moved, &placed),
@@ -115,6 +122,24 @@ fn owed(tree: &Path, base: &str, (at, green): (&str, &str)) -> Result<Owed, Stri
                 .any(|p| REKEYED.contains(&&*l7r_text::settings_dir::named(p)))
         },
     })
+}
+
+// The ledger's month files among `work`, and those of them `base` does not hold.
+fn ledger_rows(
+    tree: &Path,
+    base: &str,
+    work: &[String],
+) -> Result<(Vec<String>, Vec<String>), String> {
+    let rows: Vec<String> = work.iter().filter(|p| is_ledger(p)).cloned().collect();
+    if rows.is_empty() {
+        return Ok((rows, Vec::new()));
+    }
+    let held = lines(&must(
+        tree,
+        &["ls-tree", "-r", "--name-only", base, "--", DIR],
+    )?);
+    let new = rows.iter().filter(|p| !held.contains(p)).cloned().collect();
+    Ok((rows, new))
 }
 
 // The lists written by `land`'s own tools (`check process-idents --refresh-work`), each file its [`WRITTEN`] lines name; a run that
@@ -150,8 +175,10 @@ mod tests {
     use l7r_gate_core::ci::fixtures::{git, put};
 
     use super::super::tests::landing as fx;
+    use super::DIR;
 
     // Asserts LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in.
+    // Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
     #[test]
     fn the_touched_ident_s_refs_are_written_and_said_and_none_where_nothing_is_touched() {
         let fx = fx("hand-in-generated");
@@ -200,6 +227,7 @@ mod tests {
     // Work that changes the lists' writer (a source of the `checks` crate) has them written by the tree's own tool, with `check
     // process-idents --refresh-work` and `check claims-rekey`, and the hand-in takes the files it says it wrote. A tool that fails
     // or cannot be run is the hand-in's error, never an empty list.
+    // Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
     #[test]
     fn a_work_that_changes_the_writer_has_its_lists_written_by_the_tree_s_own_build() {
         let fx = fx("hand-in-generated-own");
@@ -264,6 +292,7 @@ mod tests {
     // move that reaches neither, and one that skips a list or a row the move changed; and a first write that does the builder's green
     // over again, or trusts it where the move reached a decision the work touches.
     // Asserts LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in.
+    // Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
     #[test]
     fn a_carry_writes_again_only_what_the_base_s_move_reaches() {
         let fx = fx("hand-in-generated-carry");
@@ -350,6 +379,39 @@ mod tests {
             assert_eq!(asks(("", "")), ["process-idents"], "{moved} {text}");
             git(&fx.root, &["reset", "-q", "--hard", &at]);
             git(&fx.root, &["clean", "-qfd"]);
+        }
+    }
+
+    // The hand-in's own ledger row is written after the builder's green wrote the lists, on a base that has not moved: a month file
+    // naming FLOW_RULE has its list written again and holds it, whether the file is new or was in the base; one naming no decision
+    // asks nothing. Would catch a green trusted over rows it never read.
+    // Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
+    #[test]
+    fn a_ledger_row_written_since_the_green_has_its_decision_s_list_written_again() {
+        let fx = fx("hand-in-generated-ledger");
+        let refs = "docs/process/FLOW_RULE/refs.json";
+        let (old, new) = (format!("{DIR}/2026-11.md"), format!("{DIR}/2026-12.md"));
+        put(
+            &fx.root,
+            "docs/process/FLOW_RULE/CLAUDE.md",
+            "the summary\n",
+        );
+        put(&fx.root, "docs/process/FLOW_RULE/why.md", "Why.\n");
+        put(&fx.root, &old, "| a row |\n");
+        git(&fx.root, &["add", "-A"]);
+        super::super::super::process_refs::written(&fx.root, "HEAD").unwrap();
+        git(&fx.root, &["add", "-A"]);
+        git(&fx.root, &["commit", "-qm", "the base"]);
+        let base = git(&fx.root, &["rev-parse", "HEAD"]);
+        for file in [&old, &new] {
+            put(&fx.root, file, "| a row |\n| no decision |\n");
+            let none = super::written(&fx.root, &base, ("", &base)).unwrap();
+            assert_eq!(none, (String::new(), Vec::new()), "{file}");
+            put(&fx.root, file, "| a row |\n| FLOW_RULE |\n");
+            let (said, _) = super::written(&fx.root, &base, ("", &base)).unwrap();
+            assert!(said.contains(refs), "{file}: {said}");
+            let list = std::fs::read_to_string(fx.root.join(refs)).unwrap();
+            assert!(list.contains(file.as_str()), "{list}");
         }
     }
 }

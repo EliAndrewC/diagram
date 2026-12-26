@@ -117,7 +117,7 @@ fn an_owed_part_b_holds_the_set_down_until_the_arbiter_rules() {
     assert!(refused
         .stderr
         .starts_with("set-down: refused - cohort@x at 2026-10-21T19:28:05Z owes T01 a part B"));
-    // Asserts TASK_APPROACH_ANSWERED.tooling_asked_less.
+    // Asserts TASK_APPROACH_ANSWERED.checklist_by_domain.
     // tooling work owes no part B, so one charged to it before that was so holds nothing
     let list = root.join("specs/open/features/9001-x/tasks.md");
     let map_work = std::fs::read_to_string(&list).unwrap();

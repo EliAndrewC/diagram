@@ -24,6 +24,14 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
       "citation": "// PROCESS: DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it"
+    },
+    {
+      "file": "rust/guard/shared/text/src/measurements.rs",
+      "citation": "// PROCESS: DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision"
+    },
+    {
+      "file": "scripts/gates/callgrind.sh",
+      "citation": "# PROCESS: DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision"
     }
   ],
   "named_by": [
@@ -40,11 +48,15 @@
     "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
     "docs/process/MEASURING_DESCRIBED_ONCE/refs.json",
     "docs/process/MEASURING_DESCRIBED_ONCE/why.md",
+    "docs/process/RECORD_PLACED_BY_TAGS/history.md",
+    "docs/process/RECORD_PLACED_BY_TAGS/refs.json",
     "docs/process/measurement/part-3.md",
     "docs/process/process-idents/part-1.md",
     "docs/records/CLAUDE.md",
     "docs/records/review-ledger/2026-12-147.md",
-    "rust/gate/crates/land_hand_in/src/hand_in/committed.rs"
+    "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
+    "rust/guard/shared/text/src/measurements.rs",
+    "scripts/gates/callgrind.sh"
   ],
   "names": [
     {
@@ -58,6 +70,10 @@
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/CLAUDE.md",
       "name": "docs/records"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/CLAUDE.md",
+      "name": "specs/open/standalone-tasks"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
@@ -93,6 +109,10 @@
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": "503 T68"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
       "name": "528 T88"
     },
     {
@@ -109,15 +129,11 @@
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
-      "name": "docs/records"
-    },
-    {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
       "name": "docs/records/CLAUDE.md"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/CLAUDE.md",
-      "name": "docs/records/measurements"
+      "name": "docs/records"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/units.py",
@@ -125,11 +141,7 @@
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/units.py",
-      "name": "docs/records/measurements"
-    },
-    {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/why.md",
-      "name": "docs/records/measurements"
+      "name": "docs/records"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/why.md",
@@ -172,6 +184,14 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
       "rule": "DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it"
+    },
+    {
+      "file": "rust/guard/shared/text/src/measurements.rs",
+      "rule": "DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision"
+    },
+    {
+      "file": "scripts/gates/callgrind.sh",
+      "rule": "DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision"
     }
   ]
 }

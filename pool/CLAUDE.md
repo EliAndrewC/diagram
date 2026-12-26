@@ -23,4 +23,4 @@
   drawn and cached: `rust/gate/crates/pool/cache.md`.
 
 <!-- the engine's dev loop applies to a map's spec too -->
-@../l7r/diagram/CLAUDE.md
+@../map-data/CLAUDE.md

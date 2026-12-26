@@ -24,14 +24,14 @@ one run of a judging agent is not a stable oracle (feature 256).
 
 ## The glossary is one file per word (feature 259)
 
-`l7r/diagram/interactive/assets/glossary/<range>/NNNN-<term>.json`, one term each, about 154 bytes, in the folder of its
+`map-data/interactive/assets/glossary/<range>/NNNN-<term>.json`, one term each, about 154 bytes, in the folder of its
 number's ten thousand (`20000/20700-lined canal.json`; `make reserve` files it there). The
 assembled `assets/glossary.json` and the derived `research/assets/glossary.js` are written by
 `make glossary` and never hand-edited; `research/assets/glossary-variants.txt` is the derived index -
 one tab-separated line per variant, and the term that owns it.
 
     grep -i '^towpath' research/assets/glossary-variants.txt   is this word defined, and by which term
-    ls l7r/diagram/interactive/assets/glossary/*/*-towpath.json   is it a term itself (the filenames are the terms)
+    ls map-data/interactive/assets/glossary/*/*-towpath.json   is it a term itself (the filenames are the terms)
 
 Never list the whole folder: about 4,000 names is over 60 KB of context, and every answer above is one line.
 

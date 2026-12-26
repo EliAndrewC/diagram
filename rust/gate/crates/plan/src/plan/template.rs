@@ -39,20 +39,20 @@ pub const TEMPLATE: &str = concat!(r#"### {T} (<why: the finding or measurement 
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for work that makes something faster its answers to the questions of docs/process/question-lists/speed-ups.md below (`make task-add ... PERF=1` writes them)>
 
-**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names, 451 T320)>
+**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved in docs/process/<IDENT>/measurements/ or its feature's measurements/ (the push refuses one no entry names, 451 T320)>
 "#);
 
-// What stands in place of [`TEMPLATE`]'s numbered items in a tooling task's section: the questions the checklist marks `(tooling too)`,
-// under their own numbers.
+// What stands in place of [`TEMPLATE`]'s numbered items in a tooling task's section: part A of the tooling checklist
+// (`docs/process/tooling-checklist.md`), under its own numbers, a test of [`super::approach`] holding the two equal.
 const TOOLING_ITEMS: &str = "1. **The goal, in the world.** <what will be so when this is done, and for whom>
 3. **Where each comes from.** <each constraint it holds to, and its source - G: the GM's words; R: a page; O: a measurement, or ours to move>
 9. **Done, measured.** <the measurement that says it is done>
 12. **Before any fix.** <what is actually wrong: the finding, check or tool it puts right; nothing: not a defect, restate the claim (docs/process/feature-work/part-2.md)>
 ";
 
-// The section `make task-add` writes for a task whose line is `line`: a tooling task's asks what [`TOOLING_ITEMS`] holds, any other's all
-// twelve.
-// PROCESS: `TASK_APPROACH_ANSWERED.tooling_asked_less`
+// The section `make task-add` writes for a task whose line is `line`: a tooling task's asks what [`TOOLING_ITEMS`] holds, a map task's all
+// twelve. One that names no domain is refused before it is written (`task_add`'s `kind.rs`).
+// PROCESS: `TASK_APPROACH_ANSWERED.checklist_by_domain`
 #[must_use]
 pub fn section_for(line: &str) -> String {
     if super::tooling_line(line) {
@@ -81,7 +81,7 @@ const RULE_WAS: &str = "(constitution XIV)>";
 
 // The line of [`TEMPLATE`] that asks of every task what a speed-up is asked last (`speed-ups.md`), so that a tooling or process change a measurement decided records
 // the decision as a `[perf]` task does. It stands apart since older stubs lack it, and [`stubs`] must still know them.
-const DECIDED: &str = "\n**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names, 451 T320)>\n";
+const DECIDED: &str = "\n**Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved in docs/process/<IDENT>/measurements/ or its feature's measurements/ (the push refuses one no entry names, 451 T320)>\n";
 
 // What the template's "Performance work?" prompt says of a `[perf]` task in older stubs, and what it says now. The words added name
 // measurement: work that only measures where time goes counts as performance work, and the old prompt, which speaks only of making
@@ -97,6 +97,11 @@ const LISTED_WAS: &str =
 const LISTED: &str = "work that makes something faster its answers to the questions of docs/process/question-lists/speed-ups.md below";
 const NAMED_WAS: &str = "no entry names; checklist question 7, 451 T320)";
 const NAMED: &str = "no entry names, 451 T320)";
+
+// Where the template said a measurement is saved while every one stood in one folder, and what it says now: older stubs hold the old words.
+pub(super) const SAVED_WAS: &str = "saved under docs/records/measurements/ (the push refuses";
+const SAVED: &str =
+    "saved in docs/process/<IDENT>/measurements/ or its feature's measurements/ (the push refuses";
 
 // What `make task-add ... PERF=1` appended until the Speed-up list took its place ([`super::questions`]). Nothing writes it now: it is
 // kept so that [`stubs`] knows a stub that holds it.
@@ -123,22 +128,27 @@ const QUESTION_7: &str = "7. **What was decided, and where is it recorded?** <ad
 // The unfilled section `make task-add` writes for `task`: a tooling task's and any other's ([`section_for`]). After them each older wording the
 // plans still hold, twice, with the performance checklist (`PERF=1`), the longer and so the first, and without: with [`LISTED_WAS`] and
 // [`NAMED_WAS`], then also with [`RULE_WAS`], then also without [`DECIDED`] and [`QUESTION_7`], then also with [`FASTER_WAS`]; last a tooling
-// task's two with the first of these. A stub is matched byte for byte, so a template changed without its old wording kept here would orphan
+// task's two with the first of these, and the two of today with [`SAVED_WAS`] alone, which every older one holds too. A stub is matched byte for byte, so a template changed without its old wording kept here would orphan
 // every stub filed before the change.
 //
 // THE ONE STUB TEST: `make task-withdraw` removes a section only where it is one of these byte for byte, and the plan gate owes nothing for
 // a withdrawn task's removed block only where it was a block of one ([`stub_block`]) - a section somebody filled in is a decision, whatever
 // form its task's box takes.
 #[must_use]
-pub fn stubs(task: &str) -> [String; 12] {
+pub fn stubs(task: &str) -> [String; 14] {
     // the wordings are made once a process: a gate reading a plan asks for them at every section in it
-    static WORDINGS: LazyLock<[String; 12]> = LazyLock::new(wordings);
+    static WORDINGS: LazyLock<[String; 14]> = LazyLock::new(wordings);
     WORDINGS.each_ref().map(|t| t.replace("{T}", task))
 }
 
 // [`stubs`] of no task yet, `{T}` standing for its id.
-fn wordings() -> [String; 12] {
-    let seven = |text: &str| text.replace(LISTED, LISTED_WAS).replace(NAMED, NAMED_WAS);
+fn wordings() -> [String; 14] {
+    let saved = |text: &str| text.replace(SAVED, SAVED_WAS);
+    let seven = |text: &str| {
+        saved(text)
+            .replace(LISTED, LISTED_WAS)
+            .replace(NAMED, NAMED_WAS)
+    };
     let tooling = tooling_template();
     let tooling_was = seven(&tooling);
     let listed = seven(TEMPLATE);
@@ -146,6 +156,7 @@ fn wordings() -> [String; 12] {
     let before = cited.replace(&seven(DECIDED), "");
     let checklist_before = PERFORMANCE_WAS.replace(QUESTION_7, "");
     let was = before.replace(FASTER, FASTER_WAS);
+    let (tooling_saved, plain_saved) = (saved(&tooling), saved(TEMPLATE));
     [
         tooling,
         TEMPLATE.to_owned(),
@@ -159,6 +170,8 @@ fn wordings() -> [String; 12] {
         was,
         format!("{tooling_was}{PERFORMANCE_WAS}"),
         tooling_was,
+        tooling_saved,
+        plain_saved,
     ]
 }
 
@@ -337,7 +350,10 @@ mod tests {
         assert!(was_plain.contains(was) && !plain.contains(was));
         assert_eq!(was_plain.replace(super::FASTER_WAS, super::FASTER), before);
         assert_eq!(
-            before.clone() + &super::DECIDED.replace(super::NAMED, super::NAMED_WAS),
+            before.clone()
+                + &super::DECIDED
+                    .replace(super::NAMED, super::NAMED_WAS)
+                    .replace(super::SAVED, super::SAVED_WAS),
             cited
         );
         let checklist_before = PERFORMANCE_WAS
@@ -390,7 +406,7 @@ mod tests {
 
     // A tooling task is asked four questions and a map or untagged one all twelve, nothing else of the section differing, and both are
     // stubs `make task-withdraw` takes back.
-    // Asserts TASK_APPROACH_ANSWERED.tooling_asked_less.
+    // Asserts TASK_APPROACH_ANSWERED.checklist_by_domain.
     #[test]
     fn a_tooling_task_s_section_asks_four_questions_and_is_a_stub_too() {
         let numbered = |text: &str| -> Vec<String> {

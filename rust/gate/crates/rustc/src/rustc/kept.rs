@@ -136,10 +136,7 @@ pub(super) fn content_ids(root: &Path) -> BTreeMap<String, String> {
             );
         }
     }
-    // the untracked files are asked for first: that `git status` looks at the tracked files many at once, so the
-    // `git ls-files --modified` after it has little left to read
-    let mut moved = l7r_base::untracked::under(root, &[]);
-    moved.extend(git_z(root, &["ls-files", "-z", "--modified"]));
+    let moved = l7r_base::untracked::moved(root);
     let (here, gone): (Vec<String>, Vec<String>) =
         moved.into_iter().partition(|p| root.join(p).is_file());
     for path in gone {
@@ -271,12 +268,13 @@ pub(super) type Views<'a> = (
 // The files each Rust file compiles in (`include_str!`, `include_bytes!`, `include!`), as paths from the tree's root.
 pub(super) type Includes = BTreeMap<String, Vec<String>>;
 
-// A run's views as [`code_ids_kept`] gives them: each Rust file's code id and interface id, the files each compiles in, and the files
-// only their own crate's tests compile.
+// A run's views as [`code_ids_kept`] gives them: each Rust file's code id and interface id, the files each compiles in, the files
+// only their own crate's tests compile, and the files that name a lint that reads comments.
 pub(super) type AllViews = (
     BTreeMap<String, String>,
     BTreeMap<String, String>,
     Includes,
+    BTreeSet<String>,
     BTreeSet<String>,
 );
 
@@ -395,14 +393,15 @@ static COMMENT_LINT: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 
-// Is a lint that reads plain comments configured in the tree?
-pub(super) fn comment_lints(root: &Path, ids: &BTreeMap<String, String>) -> bool {
+// Is a lint that reads plain comments configured in the tree? Of the Rust files only `named` are read, the ones whose kept view says they
+// name such a lint: every Rust file read and searched here was over half of what a check read before its first build.
+pub(super) fn comment_lints(
+    root: &Path,
+    ids: &BTreeMap<String, String>,
+    named: &BTreeSet<String>,
+) -> bool {
     ids.keys()
-        .filter(|p| {
-            p.ends_with("Cargo.toml")
-                || p.ends_with("clippy.toml")
-                || crate::checks::has_ext(p, "rs")
-        })
+        .filter(|p| p.ends_with("Cargo.toml") || p.ends_with("clippy.toml") || named.contains(*p))
         .any(|p| {
             COMMENT_LINT
                 .is_match(&std::fs::read_to_string(root.join(p)).unwrap_or_default())
@@ -450,6 +449,7 @@ pub(super) fn code_ids_kept_by(
         BTreeMap::new()
     };
     let mut now: BTreeMap<String, code::View> = BTreeMap::new();
+    let mut lints = BTreeSet::new();
     let (mut code, mut interface, mut includes, mut modules) = (
         BTreeMap::new(),
         BTreeMap::new(),
@@ -474,6 +474,9 @@ pub(super) fn code_ids_kept_by(
         if !views.modules().is_empty() {
             modules.insert(p.clone(), views.modules().to_vec());
         }
+        if views.names_a_comment_lint() {
+            lints.insert(p.clone());
+        }
         now.insert(at, views);
     }
     // a manifest and cargo's configuration by what they say, for a dependent's lint as for the crate
@@ -497,7 +500,7 @@ pub(super) fn code_ids_kept_by(
         }
     }
     let tests = test_only(&modules, ids);
-    (code, interface, includes, tests)
+    (code, interface, includes, tests, lints)
 }
 
 // The second key, asked only when the first moved: the crate's compiled test binaries and what its tests read at run time - every input
@@ -683,7 +686,8 @@ impl Kept {
         let ids = content_ids(&world.root);
         let git_dir = crate::plan::git_line(&world.root, &["rev-parse", "--absolute-git-dir"]);
         // only the checks a comment cannot change read the views (`BY_CODE`): a format or dead key reads the whole text
-        let (code, interface, includes, tests) = if BY_CODE.contains(&cmd) {
+        let by_code = BY_CODE.contains(&cmd);
+        let (code, interface, includes, tests, lints) = if by_code {
             let cache =
                 (!git_dir.is_empty()).then(|| Path::new(&git_dir).join("rust-checks/code-views"));
             code_ids_kept(&world.root, &ids, cache.as_deref())
@@ -693,11 +697,12 @@ impl Kept {
                 BTreeMap::new(),
                 Includes::new(),
                 BTreeSet::new(),
+                BTreeSet::new(),
             )
         };
         let outside = outside::FILES
             .into_iter()
-            .filter(|_| BY_CODE.contains(&cmd))
+            .filter(|_| by_code)
             .filter_map(|p| {
                 let text = std::fs::read_to_string(world.root.join(p)).ok()?;
                 Some((p, outside::id(p, &text)?))
@@ -707,7 +712,7 @@ impl Kept {
             reads,
             outside,
             git_dir,
-            comment_lints: comment_lints(&world.root, &ids),
+            comment_lints: by_code && comment_lints(&world.root, &ids, &lints),
             code,
             interface,
             includes,

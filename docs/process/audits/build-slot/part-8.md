@@ -168,11 +168,11 @@ token held by its launcher; or a build that waits on a turn nobody compiles unde
 The slot kept for promotion (477 T676) stays. It ended the waits of the tier's checks for a slot, and the memory in use is only 0.06 GiB higher
 with it held at the same compilers and trees. The tier still waits 13.2% of its runs' time (675 of 5,119 minutes, 12-20 to 12-24; 12.9% before the
 slot), now for a compiler place. No log says who held the two critical places, so no lever is taken yet: S130 has a wait name them first. The
-figures: `docs/records/measurements/2026-12-25/494-t06-critical-slot/results.md`.
+figures: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t06-critical-slot/results.md`.
 
 ## The gate's split into a program an area, measured after
 
-Measured 2026-12-25 by 499 T76 (`docs/records/measurements/2026-12-25/499-t76-gate-split-after/results.md`), the builders' builds of the two
+Measured 2026-12-25 by 499 T76 (`docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-25/499-t76-gate-split-after/results.md`), the builders' builds of the two
 days after 499 T38 reached develop, replayed as builds of one whole `l7r-gate` at the same day's speed. The split saved 46,800 s of 88,800
 (53%) and 88,200 s of 184,300 (48%), where 499 T31 had estimated 46% of the builds it could trace. Builders have built no area program
 since their trees run kept tools (f61079d451); the trees worked by hand do, and save 31%. The extra lane steps cost a hand-in about 0.3 s,

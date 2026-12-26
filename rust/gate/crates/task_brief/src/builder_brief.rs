@@ -262,12 +262,14 @@ pub(super) const STAGING: &str = "refs/heads/staging";
 const LIGHT_LINE: &str =
     "LIGHT TREE: nothing compiles here. Change documents and comments, or delete (common.md); code needed: as common.md says.\n";
 
-// Where a saved measurement's decision entry goes: the push refuses a record under docs/records/measurements/ that no entry of
-// docs/process/process-decisions.md or docs/process/audits/ names (`audit_register/measured.rs`). It is folded into a measurement's
+// Where a measurement is saved (`l7r_text::measurements`), in fewer words than `PLACES` has: the blocks stand near their cap.
+const SAVED: &str = "in its <IDENT>'s/feature's measurements/";
+
+// Where a saved measurement's decision entry goes: the push refuses a saved measurement that no entry of a process
+// decision, docs/process/process-decisions.md or docs/process/audits/ names (`audit_register/measured.rs`). It is folded into a measurement's
 // STOP POINT and a measuring line's SHAPE, not a line of its own, because the blocks stand near the prefix guard's 2,000
 // characters.
-const NAMED: &str =
-    "its path named in docs/process/process-decisions.md or docs/process/audits/ (the push checks)";
+const NAMED: &str = "named in its history.md or docs/process/audits/ (push-checked)";
 
 // The block for `a`, in `tree`, of the feature directory named `name`, its handoff at `handoff` and its conversion's source notes
 // at `sources`, where written.
@@ -326,9 +328,9 @@ fn block(
         // one rule for every kind's landing
         "measurement" => (
             if tier.at_builder() {
-                format!("STOP POINT (measurement, {} things): change NO source. Write the record (commands, figures, units) in docs/records/measurements/, {NAMED}, and file each priced lever; then the plan section (the record's figures its Approach; measurement.md's checklist its review) and `make decide`.", a.measures)
+                format!("STOP POINT (measurement, {} things): change NO source. Write the record (commands, figures, units) {SAVED}, {NAMED}, and file each priced lever; then the plan section (the record's figures its Approach; measurement.md's checklist its review) and `make decide`.", a.measures)
             } else {
-                format!("STOP POINT (measurement, {} things): change NO source. Write the record (commands, figures, units) in docs/records/measurements/, {NAMED}, and file each priced lever; then {listed}", a.measures)
+                format!("STOP POINT (measurement, {} things): change NO source. Write the record (commands, figures, units) {SAVED}, {NAMED}, and file each priced lever; then {listed}", a.measures)
             },
             // "none." alone: the STOP POINT already says it changes no source, and the block is near its cap
             "CHECKS: none.".to_owned(),
@@ -420,7 +422,7 @@ fn block(
     // - a fix round of a conversion is told its conversion's source notes: its shape is the round's findings fixed, never a sweep,
     //   and taking the line's place keeps the block under its cap.
     if fixing.is_none() && a.kind != "measurement" && measures {
-        let _ = writeln!(out, "SHAPE: its line measures first: the record under docs/records/measurements/, {NAMED}; then the fix, its tests run with it.");
+        let _ = writeln!(out, "SHAPE: its line measures first: the record {SAVED}, {NAMED}; then the fix, its tests run with it.");
     } else if let Some(notes) = sources.filter(|_| fixing.is_none() && a.kind != "measurement") {
         let _ = writeln!(out, "SHAPE: a fix round of a conversion: read its source notes, {}, before any source; reread one only for what they lack.", notes.display());
     // a procedure replacing the plan review is shaped by its own Working checklist, not by this line
@@ -433,7 +435,7 @@ fn block(
         }
     }
     // a consult costs a small task minutes of its builder's time and its reply cannot be read back
-    // (docs/records/measurements/2026-11-28/small-task-floor); coverage is the landing tier's, its reds the batch's fix-up's
+    // (F462/measurements/2026-11-28/small-task-floor); coverage is the landing tier's, its reds the batch's fix-up's
     out.push_str("Make no advisor (consult) call.\n");
     // Every builder hands in itself, last, so that a conflict or a first-pass refusal reaches the builder that holds the context: a
     // fix and a closing half once their review is CLEAR; a build half once its handoff is written (its section's asks are put off

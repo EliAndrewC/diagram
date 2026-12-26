@@ -214,7 +214,7 @@ fn fired(dir: &Path, name: &str, escape: Option<&str>) -> serde_json::Value {
 fn the_guard_log_names_what_was_refused() {
     let dir = base("logged");
     let agent = ".claude/agents/new-check.md";
-    let saved = "docs/records/measurements/2026-12-01/levers/";
+    let saved = "docs/process/NO_POLLING/measurements/2026-12-01/levers/";
     put(&dir, agent, "x\n");
     let row = fired(&dir, "one", None);
     let detail = row["detail"].as_str().unwrap();

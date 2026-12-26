@@ -17,7 +17,7 @@
  "check_unindexed": [
   "ok",
   [
-   "../../../research/assets/glossary-variants.txt"
+   "../../research/assets/glossary-variants.txt"
   ]
  ],
  "write_index": [
@@ -43,7 +43,7 @@
   "ok",
   1
  ],
- "js": "// DERIVED FILE - written by `make glossary` from l7r/diagram/interactive/assets/glossary.json (features 207 and 209). Never\n// edit here: add or change a term in glossary.json and run `make glossary`; the gate fails while the two differ.\nwindow.RECORD_GLOSSARY = [\n {\n  \"term\": \"b/c\",\n  \"variants\": [\n   \"Σίσυφος\",\n   \"B\"\n  ],\n  \"def\": \"x\"\n },\n {\n  \"term\": \"a%\",\n  \"variants\": [\n   \"a\"\n  ],\n  \"def\": 1\n }\n];\n",
+ "js": "// DERIVED FILE - written by `make glossary` from map-data/interactive/assets/glossary.json (features 207 and 209). Never\n// edit here: add or change a term in glossary.json and run `make glossary`; the gate fails while the two differ.\nwindow.RECORD_GLOSSARY = [\n {\n  \"term\": \"b/c\",\n  \"variants\": [\n   \"Σίσυφος\",\n   \"B\"\n  ],\n  \"def\": \"x\"\n },\n {\n  \"term\": \"a%\",\n  \"variants\": [\n   \"a\"\n  ],\n  \"def\": 1\n }\n];\n",
  "errors": {
   "no dir": [
    [
@@ -140,7 +140,7 @@
     "ok",
     [
      "assets/glossary.json",
-     "../../../research/assets/glossary-variants.txt"
+     "../../research/assets/glossary-variants.txt"
     ]
    ]
   ]

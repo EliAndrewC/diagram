@@ -20,6 +20,6 @@ Set aside: landing `develop`'s own commits with a revert of the ejected one, sin
 `develop` a change that is fixed on top there (477 T644); and taking main back the moment the batch lands, which the lane does already
 (`after_push`) and which stopped on 2026-12-18 in the second of lane-587's push.
 
-How a validation repair should come back, measured by 497 T42 (`docs/records/measurements/2026-12-19/497-t42-validation-repair-return/results.md`,
+How a validation repair should come back, measured by 497 T42 (`docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/results.md`,
 2026-12-19): 60 of 429 takings of main stopped on a conflict, 48 of them holding a batch's fix-up. Merging the batch's branch into `staging` at the
 fix would have left 7 of those 48 to stop after the landing. Recommended to the GM and not built: 497 T48 is held for their answer.

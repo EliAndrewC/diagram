@@ -67,7 +67,7 @@ pub(super) fn file(
     (said, wrote)
 }
 
-fn read(root: &Path, rel: &str) -> task_file::TaskFile {
+pub(super) fn read(root: &Path, rel: &str) -> task_file::TaskFile {
     let text = std::fs::read_to_string(root.join(rel)).unwrap();
     task_file::read(rel.rsplit('/').next().unwrap(), &text).unwrap()
 }
@@ -104,7 +104,7 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
     );
     let task = read(&root, &rel);
     assert_eq!(task.title, "a general improvement");
-    // Asserts TASK_APPROACH_ANSWERED.tooling_asked_less: its section asks tooling work's own items
+    // Asserts TASK_APPROACH_ANSWERED.checklist_by_domain: its section asks tooling work's own items
     let asked = ["**Done, measured.**", "**The search smell.**"].map(|q| task.text.contains(q));
     assert_eq!(asked, [true, false]);
     assert_eq!(task.work_type.as_deref(), Some("Lane"));

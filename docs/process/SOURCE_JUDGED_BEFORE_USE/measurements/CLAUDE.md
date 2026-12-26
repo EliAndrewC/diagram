@@ -1,0 +1,2 @@
+- The review ledger's lines that name the check: a run's `commands.txt`.
+- The bound: a line may cover many sources, and not every line is a verdict.

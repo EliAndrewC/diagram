@@ -90,7 +90,7 @@ fn the_prepass() {
     assert!(p.stdout.contains("- Entry names no question file"));
     // a modal file that cannot be read
     std::fs::write(
-        root.join("l7r/diagram/interactive/assets/modals/hamlet/privy.md"),
+        root.join("map-data/interactive/assets/modals/hamlet/privy.md"),
         [0xff],
     )
     .unwrap();
@@ -192,7 +192,7 @@ fn a_sheets_pop_up_has_its_research_bundle() {
 // The pop-up's research rounds, one with a reply fixing its wording, and a form round: the state the form bundles below are built on.
 fn held_rounds(root: &Path) {
     let reply = root.join("held.md");
-    put(root, "held.md", "EDIT l7r/diagram/interactive/assets/modals/hamlet/well.md\n<<<\nold\n===\nA well in the yard.\n>>>\nEDIT x\n<<<\nold\n===\n  \n>>>\n");
+    put(root, "held.md", "EDIT map-data/interactive/assets/modals/hamlet/well.md\n<<<\nold\n===\nA well in the yard.\n>>>\nEDIT x\n<<<\nold\n===\n  \n>>>\n");
     state(
         root,
         &json!({"dispatches": {"a": {"check": "modal-research", "subjects": ["modal:hamlet/well"], "t": 1, "reply": reply.to_string_lossy()}, "b": {"check": "modal-research", "subjects": ["modal:hamlet/well"], "t": 2, "aid": "none-such"}, "c": {"check": "modal-form", "subjects": ["modal:hamlet/well"], "t": 3}}}),

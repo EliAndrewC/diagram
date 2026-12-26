@@ -1,0 +1,2 @@
+# at 22f78388e5
+git grep -hoE 'data-label="[A-Z]+"' -- research/questions | sort | uniq -c    # 773 GUESS, 193 CONVENTION, 67 DEVIATION, 4 ATTESTED, 1 UNRESEARCHED

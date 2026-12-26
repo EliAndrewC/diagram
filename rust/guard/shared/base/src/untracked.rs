@@ -19,8 +19,12 @@ use std::path::{Path, PathBuf};
 
 use l7r_os::tool::command;
 
+// What one scan finds: the files git does not track, and the tracked ones whose work tree differs from the index - none said (`None`)
+// where `status` was not asked.
+type Scan = (Vec<String>, Option<Vec<String>>);
+
 // Each tree's scan while held (`None`: git could not say).
-type Scans = HashMap<PathBuf, Option<Vec<String>>>;
+type Scans = HashMap<PathBuf, Option<Scan>>;
 
 thread_local! {
     static HELD: RefCell<Option<Scans>> = const { RefCell::new(None) };
@@ -79,11 +83,11 @@ fn listed(root: &Path, paths: &[&str]) -> Option<Vec<String>> {
     git_z(root, &[&scan, paths].concat())
 }
 
-fn scan(root: &Path) -> Option<Vec<String>> {
+fn scan(root: &Path) -> Option<Scan> {
     SCANS.with(|n| n.set(n.get() + 1));
     // `status` names paths from the tree's top wherever it is asked, so below the top `ls-files` answers, naming them from `root`
     if !root.join(".git").exists() {
-        return listed(root, &[]);
+        return listed(root, &[]).map(|new| (new, None));
     }
     let status = [
         "status",
@@ -93,6 +97,11 @@ fn scan(root: &Path) -> Option<Vec<String>> {
         "--untracked-files=normal",
     ];
     let said = git_z(root, &status)?;
+    // a row is two letters, a space and a path, the second letter what the work tree did to the index's file
+    let changed = said
+        .iter()
+        .filter(|row| !matches!(row.as_bytes().get(1), Some(b' ' | b'?')));
+    let changed = Some(changed.map(|row| row[3..].to_owned()).collect());
     let new = said.iter().filter_map(|row| row.strip_prefix("?? "));
     let (dirs, mut files): (Vec<String>, Vec<String>) =
         new.map(str::to_owned).partition(|p| p.ends_with('/'));
@@ -104,13 +113,29 @@ fn scan(root: &Path) -> Option<Vec<String>> {
     }
     files.sort();
     files.dedup();
-    Some(files)
+    Some((files, changed))
 }
 
 // Every file of the tree whose top is `root` that git neither tracks nor ignores, sorted, by its path from there; None where git
 // cannot say (no repository).
 #[must_use]
 pub fn files(root: &Path) -> Option<Vec<String>> {
+    scanned(root).map(|(new, _)| new)
+}
+
+// Every file of the tree whose content the index does not hold: [`files`], and the tracked ones edited or deleted since they were added.
+// The scan's own `status` names both, so git looks at the tracked files once; where it could not say, `ls-files` is asked for them, since
+// a caller told of no edit would take an edited file for its old text.
+#[must_use]
+pub fn moved(root: &Path) -> Vec<String> {
+    let (mut new, changed) = scanned(root).unwrap_or_default();
+    let ask = || git_z(root, &["ls-files", "-z", "--modified"]).unwrap_or_default();
+    new.extend(changed.unwrap_or_else(ask));
+    new
+}
+
+// The tree's scan: the one held, or one made now.
+fn scanned(root: &Path) -> Option<Scan> {
     let kept = HELD.with(|h| h.borrow().as_ref().and_then(|s| s.get(root).cloned()));
     kept.unwrap_or_else(|| {
         let found = scan(root);

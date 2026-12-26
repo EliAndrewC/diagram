@@ -353,6 +353,8 @@
     ".tooling/logs/review-ledger/2026-12-149.md",
     "docs/guidance/research/research-doctrine/part-1.md",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_ESCALATIONS_FILTERED.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -373,6 +375,8 @@
     "docs/process/MAPS_FOLLOW_RESEARCH_UNASKED/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/RESEARCH_BEFORE_GUESS/history.md",
+    "docs/process/RESEARCH_BEFORE_GUESS/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
@@ -388,15 +392,7 @@
     "docs/process/process-decisions/part-1.md",
     "docs/process/reviewer-notes/part-21.md",
     "docs/process/reviews/escalation-check-promise.md",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
-    "docs/records/measurements/2026-12-24/citation-trials/GM_ESCALATIONS_FILTERED.md",
-    "docs/records/measurements/2026-12-25/494-t15-hook-output-cost/rewrites.txt",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
+    "docs/process/tooling-checklist.md",
     "docs/records/review-ledger/2026-12-120.md",
     "docs/records/review-ledger/2026-12-121.md",
     "docs/records/review-ledger/2026-12-148.md",
@@ -935,8 +931,8 @@
       "rule": "GM_ESCALATIONS_FILTERED.standing_change_ruled"
     },
     {
-      "file": "docs/records/measurements/2026-12-25/494-t15-hook-output-cost/rewrites.txt",
-      "rule": "GM_ESCALATIONS_FILTERED.review_filtered"
+      "file": "docs/process/tooling-checklist.md",
+      "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/complaints.rs",

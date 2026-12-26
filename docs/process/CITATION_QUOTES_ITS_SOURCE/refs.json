@@ -39,17 +39,25 @@
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/guidance/research/research-doctrine.md",
     "docs/guidance/research/research-record-rules/part-2.md",
+    "docs/process/CITED_PAGES_ARCHIVED/history.md",
+    "docs/process/CITED_PAGES_ARCHIVED/refs.json",
     "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/refs.json",
     "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/why.md",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
     "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/history.md",
     "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/ident.json",
     "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/refs.json",
+    "docs/process/SOURCE_JUDGED_BEFORE_USE/history.md",
+    "docs/process/SOURCE_JUDGED_BEFORE_USE/refs.json",
     "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/research/src/record/rules.rs",
     "rust/gate/crates/research/src/record/rules/tests.rs"
   ],
   "names": [
+    {
+      "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/CLAUDE.md",
+      "name": "research/citing.md"
+    },
     {
       "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/criteria.md",
       "name": ".claude/agents/quote-check.md"
@@ -57,6 +65,10 @@
     {
       "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/history.md",
       "name": "docs/guidance/research/research-record-rules/part-2.md"
+    },
+    {
+      "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/history.md",
+      "name": "S1900"
     },
     {
       "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/history.md",

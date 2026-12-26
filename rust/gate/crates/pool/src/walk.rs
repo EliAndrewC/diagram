@@ -33,7 +33,7 @@ const LEGACY_IN_POOL: &str = "legacy";
 // Both trees, the live pool first: the order every consumer meets their maps in.
 pub const TREES: [&str; 2] = [LIVE, LEGACY];
 // The building types declaration, whose objects' `tier`s are the building-map tiers a hand sheet is drawn in.
-pub const DECLARATION: &str = "l7r/diagram/buildings/types.json";
+pub const DECLARATION: &str = l7r_text::map_data_path!("buildings/types.json");
 
 // The bytes a counted `parse_block` stands for.
 const BLOCK: usize = 64;

@@ -30,11 +30,16 @@
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/instructions/builder/fixup.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
+    "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
+    "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
+    "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
+    "docs/process/audits/main-copies-by-steps.md",
     "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/land_hand_in/src/hand_in/fixup/merge.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/fixup_merge.rs",
@@ -44,10 +49,6 @@
     "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs"
   ],
   "names": [
-    {
-      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/history.md",
-      "name": "docs/records/measurements/2026-12-19/497-t42-validation-repair-return/results.md"
-    },
     {
       "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/history.md",
       "name": "477 T599"
@@ -85,12 +86,708 @@
       "name": "rust/gate/crates/task_brief/src/builder_brief/tests/repairs.rs"
     },
     {
-      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements.jsonl",
-      "name": "docs/records/measurements/2026-12-19/497-t42-validation-repair-return/replay.py"
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "docs/guidance"
     },
     {
-      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/CLAUDE.md",
-      "name": "docs/records/measurements/2026-12-19/497-t42-validation-repair-return/replay.py"
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "docs/process/TASK_TICK_BRANCH/ident.json"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "docs/settings/switches.json"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "rust/gate/crates/bundle/src/record/bundle/keys.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "rust/gate/crates/checks/src/checks/audit_register"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "rust/gate/crates/cohort"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/critical.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/readers.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "rust/gate/crates/tree/src/stamp.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "rust/gate/crates/tree/src/stamp/tests.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "rust/guard/Cargo.toml"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "rust/guard/guide/02-shared.md"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "rust/guard/src/suite_tools/messages/tests.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "rust/phases/Cargo.toml"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "461 T193"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "461 T240"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "463 T133"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "463 T158"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "464 T111"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "464 T126"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "464 T128"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "465 T04"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "465 T05"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "465 T06"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "465 T07"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "468 T87"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "468 T170"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "468 T174"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "468 T229"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "470 T56"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "470 T95"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "470 T131"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "477 T54"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "477 T177"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "477 T178"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "477 T312"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "477 T363"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "477 T373"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "477 T379"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "477 T396"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "477 T407"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "477 T411"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "477 T450"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "477 T732"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "479 T08"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "479 T11"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "481 T15"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "483 T58"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "483 T60"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "484 T03"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "484 T13"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "484 T14"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "485 T02"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "485 T13"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "489 T19"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "489 T55"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "490 T02"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+      "name": "491 T02"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.py",
+      "name": "497 T42"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/results.md",
+      "name": "464 T153"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/results.md",
+      "name": "497 T31"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/results.md",
+      "name": "497 T42"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/results.md",
+      "name": "497 T48"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "docs/generated"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "docs/guidance"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "docs/process/GATE_PREFLIGHT_FIRST/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "docs/process/GATE_PREFLIGHT_FIRST/history.md"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "docs/process/GATE_PREFLIGHT_FIRST/ident.json"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "docs/process/GATE_PREFLIGHT_FIRST/why.md"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "docs/process/TASK_TICK_BRANCH/ident.json"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "docs/process/audits/declined-rust-compile-levers.md"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "docs/records/review-ledger/2026-12-36.md"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "docs/records/review-ledger/2026-12-37.md"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "docs/settings"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "docs/settings/switches.json"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/gate/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/gate/crates/lane/src/segment.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/gate/crates/lane/src/segment/active.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/gate/crates/lane/src/segment/tests.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/gate/crates/lane_dispatch/src/offer.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/gate/crates/lane_runner/src/runner.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/gate/crates/lane_watch/src/watchdog.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/gate/crates/measure/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/gate/crates/measure/src/measure.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/gate/crates/measure/src/measure/docs_audit.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/gate/crates/plan/src/plan/procedure/tests.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/critical.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/readers.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/gate/crates/tree/src/stamp.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/gate/crates/tree/src/stamp/tests.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/guard/Cargo.toml"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/guard/guide/02-shared.md"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/guard/src/suite_tools/messages/tests.rs"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "rust/phases/Cargo.toml"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "specs/task-map.tsv"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "461 T193"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "461 T240"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "463 T133"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "463 T158"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "464 T111"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "464 T126"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "464 T128"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "465 T04"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "465 T05"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "465 T06"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "465 T07"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "468 T87"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "468 T170"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "468 T174"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "468 T229"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "470 T56"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "470 T95"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "470 T131"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "475 T02"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T54"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T63"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T68"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T177"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T178"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T312"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T363"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T373"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T379"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T396"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T407"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T411"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T450"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T457"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T542"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T588"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T661"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T691"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T711"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T718"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T732"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "477 T752"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "479 T08"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "479 T11"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "481 T02"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "481 T15"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "481 T26"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "483 T12"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "483 T54"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "483 T58"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "483 T59"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "483 T60"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "484 T03"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "484 T09"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "484 T13"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "484 T14"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "485 T02"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "485 T13"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "486 T24"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "489 T03"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "489 T04"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "489 T05"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "489 T08"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "489 T13"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "489 T19"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "489 T55"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "490 T02"
+    },
+    {
+      "file": "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+      "name": "491 T02"
     }
   ],
   "rules": [

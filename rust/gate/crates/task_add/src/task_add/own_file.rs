@@ -7,7 +7,7 @@
 // and `FILES=` are `type`, `waits-on` and `touches`; a feature's title may give its waits as a line does, `(waits: T07 lands)`, which goes
 // to `waits-on`; the research line is `research`. From the features' new layout on a filing must give its
 // type, in `TYPE=` or in the SECTION= file's header ([`typed`]), and the questions of its types go after its text
-// ([`super::questions`]), once one whose words speak of time, memory or tokens has said whether it is there to save them ([`speed_up`]). What a line's plan section would hold is the text under the header, with `{T}` for the id as a plan section writes it, `T06`: every reader of a section knows its headings by that bare
+// ([`super::questions`]), a tooling task's block on the rule it serves after them ([`super::change`]), once one whose words speak of time, memory or tokens has said whether it is there to save them ([`speed_up`]). What a line's plan section would hold is the text under the header, with `{T}` for the id as a plan section writes it, `T06`: every reader of a section knows its headings by that bare
 // id (`plan_text::leading_tasks`), so one opening `F498.T06` would be in no task's section (T34). A SECTION= file may open with a header of
 // its own, whose fields are added, `{T}` there the whole id.
 //
@@ -474,8 +474,10 @@ pub(super) fn cli(
     let named = super::rule::asked(&root, &line, drafted.map(|(_, v)| *v), asks.who());
     let named = named.map_err(|why| refusal(&why));
     let named = asks.or(named, &["RULE"], super::rule::Asked::default);
+    let change = super::change::block(&root, &line, &text).map_err(|why| refusal(&why))?;
     asks.end()?;
     text += &asked.blocks;
+    text += &change;
     if !asked.lists.is_empty() {
         tags.push((FIELD.to_owned(), asked.lists));
     }

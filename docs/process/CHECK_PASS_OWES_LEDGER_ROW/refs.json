@@ -133,6 +133,8 @@
     ".tooling/logs/review-ledger/2026-12-149.md",
     ".tooling/logs/review-ledger/2026-12-61.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CHECK_PASS_OWES_LEDGER_ROW.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
@@ -152,14 +154,6 @@
     "docs/process/audits/filing-ledger-wait.md",
     "docs/process/claims-index.json",
     "docs/process/reviews/part-1.md",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-23/citation-trials/CHECK_PASS_OWES_LEDGER_ROW.md",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
     "docs/records/review-ledger/2026-12-147.md",
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-82.md",
@@ -234,7 +228,7 @@
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
-      "name": "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers"
+      "name": "specs/open/standalone-tasks/measurements/2026-12-25/standalone-s1719-escape-triggers"
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",

@@ -1,0 +1,57 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: GROUNDING_AT_BOTH_ENDS.finding_not_claim -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "claims it. <!-- PROCESS: GROUNDING_AT_BOTH_ENDS.opening_analysis -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "code. <!-- PROCESS: GROUNDING_AT_BOTH_ENDS.picture_checked -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/RESEARCH_BEFORE_GUESS/refs.json",
+    "docs/process/map-work-checklist.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/GROUNDING_AT_BOTH_ENDS/CLAUDE.md",
+      "name": ".tooling/templates/plan-template.md"
+    },
+    {
+      "file": "docs/process/GROUNDING_AT_BOTH_ENDS/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/GROUNDING_AT_BOTH_ENDS/history.md",
+      "name": "S1900"
+    },
+    {
+      "file": "docs/process/GROUNDING_AT_BOTH_ENDS/ident.json",
+      "name": ".tooling/templates/plan-template.md"
+    },
+    {
+      "file": "docs/process/GROUNDING_AT_BOTH_ENDS/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "GROUNDING_AT_BOTH_ENDS.finding_not_claim"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "GROUNDING_AT_BOTH_ENDS.opening_analysis"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "GROUNDING_AT_BOTH_ENDS.picture_checked"
+    }
+  ]
+}

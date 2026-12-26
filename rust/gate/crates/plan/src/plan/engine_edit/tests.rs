@@ -42,9 +42,12 @@ fn an_engine_edit_waits_and_anything_else_passes() {
 #[test]
 fn a_tree_that_is_not_the_diagram_is_not_this_guard_s() {
     let root = repo();
-    std::fs::create_dir_all(root.join("l7r")).unwrap();
-    std::fs::write(root.join("l7r/a.py"), "x").unwrap();
-    assert_eq!(ask(&root, &root.join("l7r/a.py"), "Edit", &json!({})), 1);
+    std::fs::create_dir_all(root.join("map-data")).unwrap();
+    std::fs::write(root.join("map-data/a.py"), "x").unwrap();
+    assert_eq!(
+        ask(&root, &root.join("map-data/a.py"), "Edit", &json!({})),
+        1
+    );
 }
 
 // Asserts REVIEWED_TREE_FROZEN.engine_edit_waits.

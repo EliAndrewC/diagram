@@ -54,15 +54,15 @@ fn every_path_kind_is_pinned() {
         "rust/phases/Cargo.lock",
         // the building types' declaration, which the building-map engine draws every compound from and the pool walk tells every
         // sheet's tier by
-        "l7r/diagram/buildings/types.json",
+        "map-data/buildings/types.json",
         "map-data/buildings/types.json",
     ] {
         assert!(is_engine(path), "{path}");
     }
     for path in [
         // no `.py` is engine
-        "l7r/diagram/pipeline/gencache.py",
-        "l7r/diagram/ci/dispatch.py",
+        "map-data/pipeline/gencache.py",
+        "map-data/ci/dispatch.py",
         "tests/pipeline/t.py",
         // the frozen maps' notes are documentation: no sweep reads them
         "pool/legacy/hamlets/honda/honda.notes.md",
@@ -74,13 +74,13 @@ fn every_path_kind_is_pinned() {
         "Makefile",
         "pyproject.toml",
         "scripts/gates/a.py",
-        "l7r/diagram/interactive/assets/page.js",
+        "map-data/interactive/assets/page.js",
         // what only the page reads - its modal texts, its assets, the choices table - owes no gate: a change of style is no reason to run
         // every test again
-        "l7r/diagram/interactive/assets/modals/sheet/torii.md",
-        "l7r/diagram/interactive/assets/glossary.json",
-        "l7r/diagram/interactive/assets/choices.json",
-        "l7r/diagram/buildings/types.json.bak",
+        "map-data/interactive/assets/modals/sheet/torii.md",
+        "map-data/interactive/assets/glossary.json",
+        "map-data/interactive/assets/choices.json",
+        "map-data/buildings/types.json.bak",
         "docs/a.md",
         "rust/phases/README.md",
     ] {
@@ -97,14 +97,14 @@ fn the_delta_is_our_commits_and_what_they_changed_in_what_runs() {
     commit(&dir);
     assert_eq!(delta(&dir)["engine"], serde_json::json!([]));
     // an engine file that is not Rust: any edit of its bytes counts
-    put(&dir, "l7r/diagram/buildings/types.json", "{}\n");
+    put(&dir, "map-data/buildings/types.json", "{}\n");
     commit(&dir);
-    put(&dir, "l7r/diagram/buildings/types.json", "{\"a\": 1}\n");
+    put(&dir, "map-data/buildings/types.json", "{\"a\": 1}\n");
     commit(&dir);
     let wording = delta(&dir);
-    let files = serde_json::json!(["docs/a.md", "l7r/diagram/buildings/types.json"]);
+    let files = serde_json::json!(["docs/a.md", "map-data/buildings/types.json"]);
     assert_eq!(wording["files"], files);
-    let engine = serde_json::json!(["l7r/diagram/buildings/types.json"]);
+    let engine = serde_json::json!(["map-data/buildings/types.json"]);
     assert_eq!(wording["engine"], engine);
 }
 
@@ -115,11 +115,11 @@ fn the_delta_names_each_engine_path_that_changed_and_its_base() {
     // Asserts PAID_CI_RUN_CONDITIONS.engine_listed.
     let dir = repo("delta-engine");
     put(&dir, "rust/phases/m.rs", "fn f() -> u8 {\n    2\n}\n");
-    put(&dir, "l7r/diagram/buildings/types.json", "{}\n");
+    put(&dir, "map-data/buildings/types.json", "{}\n");
     put(&dir, "pool/a.json", "{}\n");
     commit(&dir);
     let engine = serde_json::json!([
-        "l7r/diagram/buildings/types.json",
+        "map-data/buildings/types.json",
         "pool/a.json",
         "rust/phases/m.rs"
     ]);
@@ -149,9 +149,9 @@ fn a_comment_alone_keeps_the_worktree_key() {
     );
     assert_eq!(engine_key_worktree(&dir).unwrap(), head);
     // an engine file that is not Rust is keyed by its bytes, so any edit of it moves the key
-    put(&dir, "l7r/diagram/buildings/types.json", "{}\n");
+    put(&dir, "map-data/buildings/types.json", "{}\n");
     let with_json = engine_key_worktree(&dir).unwrap();
-    put(&dir, "l7r/diagram/buildings/types.json", "{\"a\": 1}\n");
+    put(&dir, "map-data/buildings/types.json", "{\"a\": 1}\n");
     assert_ne!(engine_key_worktree(&dir).unwrap(), with_json);
 }
 

@@ -129,7 +129,7 @@ pub fn worst(crates: &[String], root: &Path) -> Vec<(Message, String)> {
         format!("reversal:/diagram/.clones/diagram-backlog/rust/guard/command_rules/src/guards/context_cap_hooks/case_{i:02}.rs")
     });
     let files =
-        many(|i| format!("l7r/diagram/interactive/assets/modals/sheet/writing-rooms-{i:02}.md"));
+        many(|i| format!("map-data/interactive/assets/modals/sheet/writing-rooms-{i:02}.md"));
     let kinds = many(|i| format!("choice/byre_form--detached_common{i:02}"));
     vec![
         {

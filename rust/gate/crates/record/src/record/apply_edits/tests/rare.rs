@@ -52,12 +52,12 @@ fn a_modal_form_edit_that_drops_what_research_fixed_is_refused() {
     let root = assembled("apply-edits-held");
     put(
         &root,
-        "l7r/diagram/interactive/assets/modals/classes/y.md",
+        "map-data/interactive/assets/modals/classes/y.md",
         "About: a fixed fact and more.\n",
     );
     super::super::HELD
         .with(|h| *h.borrow_mut() = Some(vec!["a fixed fact".to_owned(), "and more".to_owned()]));
-    let y = "l7r/diagram/interactive/assets/modals/classes/y.md";
+    let y = "map-data/interactive/assets/modals/classes/y.md";
     let dropped = run(
         &root,
         &format!(

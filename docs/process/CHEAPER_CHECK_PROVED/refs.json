@@ -1,0 +1,38 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/record-format.md",
+      "citation": "<!-- PROCESS: CHEAPER_CHECK_PROVED.every_candidate_ruled -->"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/record-format.md",
+    "docs/process/CHECK_AGENT_PINS_ITS_TIER/refs.json",
+    "docs/process/CHECK_PROVEN_TO_FIRE/refs.json"
+  ],
+  "names": [
+    {
+      "file": "docs/process/CHEAPER_CHECK_PROVED/CLAUDE.md",
+      "name": ".claude/agents/record-format.md"
+    },
+    {
+      "file": "docs/process/CHEAPER_CHECK_PROVED/history.md",
+      "name": "S1900"
+    },
+    {
+      "file": "docs/process/CHEAPER_CHECK_PROVED/ident.json",
+      "name": ".claude/agents/record-format.md"
+    },
+    {
+      "file": "docs/process/CHEAPER_CHECK_PROVED/measurements/results/2026-12-26T12-50-31Z/commands.txt",
+      "name": "docs/records/review-ledger"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/record-format.md",
+      "rule": "CHEAPER_CHECK_PROVED.every_candidate_ruled"
+    }
+  ]
+}

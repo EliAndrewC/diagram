@@ -124,19 +124,12 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-130.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/SHELL_COMMAND_CHECKED_FIRST.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/audits/citation-trials/524-T58.md",
     "docs/process/audits/history-search-bound.md",
     "docs/process/claims-index.json",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-25/494-t15-hook-output-cost/rewrites.txt",
-    "docs/records/measurements/2026-12-25/citation-trials/SHELL_COMMAND_CHECKED_FIRST.md",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
     "docs/records/review-ledger/2026-12-143.md",
     "rust/gate/crates/core/src/word_origin.rs",
     "rust/gate/crates/core/src/word_origin/tests.rs",
@@ -166,7 +159,7 @@
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
-      "name": "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers"
+      "name": "specs/open/standalone-tasks/measurements/2026-12-25/standalone-s1719-escape-triggers"
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
@@ -329,10 +322,6 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-25/494-t15-hook-output-cost/rewrites.txt",
-      "rule": "SHELL_COMMAND_CHECKED_FIRST.commit_dash_m"
     },
     {
       "file": "rust/gate/crates/core/src/word_origin.rs",

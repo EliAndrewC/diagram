@@ -116,6 +116,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-146.md",
+    "docs/generated/make-targets.html",
     "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
     "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/refs.json",
     "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -128,18 +129,25 @@
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/why.md",
     "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
+    "docs/process/audits/build-slot/part-3.md",
     "docs/process/audits/build-slot/part-6.md",
+    "docs/process/audits/build-slot/part-7.md",
+    "docs/process/audits/event-log-attribution-windows.md",
+    "docs/process/process-decisions/part-7.md",
     "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/lane_watch/src/watchdog/needless.rs",
     "rust/gate/crates/lane_watch/src/watchdog/needless/tests.rs",
     "rust/gate/crates/measure_lane/src/measure/tool_builds/tests.rs",
+    "rust/gate/crates/rustc/src/rustc/side.rs",
     "rust/guard/shared/os/src/tool.rs",
     "scripts/gates/l7r-gate.sh",
     "scripts/hooks/l7r-guard.sh",
     "scripts/hooks/lib/suite-build.sh",
+    "scripts/hooks/lib/tool-command.sh",
     "scripts/hooks/lib/tool-refresh.sh",
     "scripts/hooks/lib/tool-source.sh",
     "scripts/hooks/lib/tool-store.sh",
+    "scripts/make/measure.mk",
     "tests/hooks/test-l7r-gate.13.sh",
     "tests/hooks/test-l7r-gate.16.sh",
     "tests/hooks/test-l7r-gate.17.sh",
@@ -150,14 +158,6 @@
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
       "name": "docs/process/audits/build-slot/part-8.md"
-    },
-    {
-      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
-      "name": "docs/records/measurements/2026-12-20/497-t90-tool-store/results.md"
-    },
-    {
-      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
-      "name": "docs/records/measurements/2026-12-23/501-t19-tool-keep/results.md"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
@@ -284,8 +284,944 @@
       "name": "scripts/hooks/lib/tool-store.sh"
     },
     {
-      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements.jsonl",
-      "name": "docs/records/measurements/2026-12-23/501-t19-tool-keep/keep.py"
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-11-30/461-t214-tools-share/results.md",
+      "name": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-29/461-t207-tool-slots/t207-split.py"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-11-30/461-t214-tools-share/results.md",
+      "name": "461 T159"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-11-30/461-t214-tools-share/results.md",
+      "name": "461 T213"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-11-30/461-t214-tools-share/results.md",
+      "name": "461 T214"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "rust/gate/crates/arbiter"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "rust/gate/crates/author"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "rust/gate/crates/claims"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "rust/gate/crates/land"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "rust/gate/crates/measure_time"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "rust/gate/crates/reviews"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "rust/gate/crates/task"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "rust/gate/crates/tree"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "477 T549"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "477 T629"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "477 T656"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "477 T693"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "477 T732"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "477 T733"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "477 T746"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "477 T750"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "477 T751"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "477 T753"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "486 T20"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "486 T21"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "486 T23"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "486 T24"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "489 T03"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "489 T04"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "489 T05"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "489 T06"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "489 T08"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "489 T22"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "489 T23"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "489 T26"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "489 T27"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "489 T31"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "489 T36"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "489 T51"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "489 T53"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "489 T54"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "489 T55"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "490 T01"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "490 T02"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "490 T51"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "490 T54"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "490 T56"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/builds.tsv",
+      "name": "491 T03"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/classify.py",
+      "name": ".cargo/config.toml"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/classify.py",
+      "name": "rust/Cargo.lock"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/classify.py",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/classify.py",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/classify.py",
+      "name": "rust/gate/crates"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/classify.py",
+      "name": "rust/gate/crates/core"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/classify.py",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/classify.py",
+      "name": "rust/gate/crates/tree"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/classify.py",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/classify.py",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "rust/Cargo.lock"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "rust/gate/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "rust/gate/crates/arbiter/src/arbiter.rs"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "rust/gate/crates/arbiter/src/arbiter/bundle.rs"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "rust/gate/crates/arbiter/src/arbiter/bundle/tests.rs"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "rust/gate/crates/author/src/claim.rs"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "rust/gate/crates/author/src/claim/tests.rs"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "rust/gate/crates/core"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "rust/gate/crates/reviews/src/reviews/gm_review/listing/tests.rs"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "rust/gate/crates/task/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "rust/gate/crates/task/src/lib.rs"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "rust/gate/crates/tree"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "rust/guard/guide/03-guards.md"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "rust/guard/guide/05-shared-more.md"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "477 T549"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "477 T656"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "477 T693"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "477 T732"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "477 T733"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "477 T746"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "477 T750"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "477 T751"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "477 T753"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "486 T20"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "486 T21"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "486 T23"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "486 T24"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "489 T03"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "489 T04"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "489 T05"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "489 T06"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "489 T08"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "489 T22"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "489 T23"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "489 T26"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "489 T27"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "489 T31"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "489 T36"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "489 T51"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "489 T53"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "489 T54"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "489 T55"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "490 T01"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "490 T02"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "490 T51"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "490 T54"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "490 T56"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/output.txt",
+      "name": "491 T03"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/results.md",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/results.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/results.md",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/results.md",
+      "name": "rust/guard/src"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/results.md",
+      "name": "451 T41"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/results.md",
+      "name": "451 T142"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/results.md",
+      "name": "461 T213"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/results.md",
+      "name": "464 T62"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/results.md",
+      "name": "477 T72"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/results.md",
+      "name": "489 T62"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/classify.py",
+      "name": ".cargo/config.toml"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/classify.py",
+      "name": "rust/Cargo.lock"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/classify.py",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/classify.py",
+      "name": "rust/gate/Cargo.toml"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/classify.py",
+      "name": "rust/gate/crates"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/classify.py",
+      "name": "rust/gate/src"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/classify.py",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/classify.py",
+      "name": "497 T17"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/count.py",
+      "name": "497 T17"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/kept.py",
+      "name": "489 T65"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/kept.py",
+      "name": "497 T17"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "489 T62"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "489 T65"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "489 T73"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "490 T82"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "492 T02"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "494 T48"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "494 T64"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "494 T74"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "494 T81"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "495 T56"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "495 T64"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "495 T67"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "496 T14"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "497 T01"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "497 T16"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "497 T31"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "497 T40"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "497 T71"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "497 T73"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "497 T81"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "497 T96"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "497 T98"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "498 T03"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "499 T26"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/output.txt",
+      "name": "499 T34"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md",
+      "name": "docs/process/audits/build-slot/part-3.md"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md",
+      "name": "rust/gate/src"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md",
+      "name": "451 T41"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md",
+      "name": "470 T83"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md",
+      "name": "489 T6"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md",
+      "name": "489 T62"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md",
+      "name": "489 T65"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md",
+      "name": "489 T66"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md",
+      "name": "494 T67"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md",
+      "name": "495 T56"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md",
+      "name": "495 T71"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md",
+      "name": "495 T77"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md",
+      "name": "496 T20"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md",
+      "name": "497 T09"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md",
+      "name": "497 T12"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md",
+      "name": "497 T17"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md",
+      "name": "497 T26"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md",
+      "name": "497 T29"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md",
+      "name": "497 T38"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t90-tool-store/results.md",
+      "name": ".cargo/config.toml"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t90-tool-store/results.md",
+      "name": "rust/Cargo.lock"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t90-tool-store/results.md",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t90-tool-store/results.md",
+      "name": "scripts/hooks/lib/tool-store.sh"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t90-tool-store/results.md",
+      "name": "497 T90"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-21/499-t01-tool-repeats/holds.py",
+      "name": "499 T01"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-21/499-t01-tool-repeats/notkept.py",
+      "name": "499 T01"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-21/499-t01-tool-repeats/repeats.py",
+      "name": "497 T90"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-21/499-t01-tool-repeats/repeats.py",
+      "name": "499 T01"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-21/499-t01-tool-repeats/results.md",
+      "name": "scripts/hooks/lib/tool-store.sh"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-21/499-t01-tool-repeats/results.md",
+      "name": "497 T90"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-21/499-t01-tool-repeats/results.md",
+      "name": "499 T01"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-21/499-t01-tool-repeats/results.md",
+      "name": "501 T19"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-21/499-t01-tool-repeats/secs.py",
+      "name": "499 T01"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-22/501-t73-staging-tip-tools/results.md",
+      "name": "495 T36"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-22/501-t73-staging-tip-tools/results.md",
+      "name": "497 T90"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-22/501-t73-staging-tip-tools/results.md",
+      "name": "501 T58"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-22/501-t73-staging-tip-tools/results.md",
+      "name": "501 T73"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-23/501-t19-tool-keep/keep.py",
+      "name": "501 T19"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-23/501-t19-tool-keep/results.md",
+      "name": "499 T01"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-23/501-t19-tool-keep/results.md",
+      "name": "501 T19"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-23/516-t51-promotion-tools/results.md",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-23/516-t51-promotion-tools/results.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-23/516-t51-promotion-tools/results.md",
+      "name": "502 T67"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-23/516-t51-promotion-tools/results.md",
+      "name": "511 T14"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-23/516-t51-promotion-tools/results.md",
+      "name": "516 T51"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-23/516-t51-promotion-tools/tool_changes.py",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-23/516-t51-promotion-tools/tool_changes.py",
+      "name": "rust/gate/crates/rustc_base"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/out.txt",
+      "name": "rust/browser"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/out.txt",
+      "name": "rust/embed"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/out.txt",
+      "name": "rust/gate/crates/land"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/out.txt",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/out.txt",
+      "name": "rust/gate/crates/plan"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/out.txt",
+      "name": "rust/gate/crates/research"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/out.txt",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/out.txt",
+      "name": "rust/guard/run_state"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/out.txt",
+      "name": "rust/guard/session"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/out.txt",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/out.txt",
+      "name": "rust/guard/shared/base"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/out.txt",
+      "name": "rust/guard/shared/records"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/out.txt",
+      "name": "rust/guard/tree_rules"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/out.txt",
+      "name": "494 T22"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/results.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/results.md",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/results.md",
+      "name": "477 T706"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/results.md",
+      "name": "494 T22"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/results.md",
+      "name": "494 T23"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/results.md",
+      "name": "494 T35"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/results.md",
+      "name": "519 T77"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/tier_waits.py",
+      "name": "477 T706"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/tier_waits.py",
+      "name": "494 T22"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t34-tier-tool-builds/results.md",
+      "name": "494 T34"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t34-tier-tool-builds/results.md",
+      "name": "516 T51"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t34-tier-tool-builds/results.md",
+      "name": "516 T55"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t34-tier-tool-builds/tier_tools.py",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t34-tier-tool-builds/tier_tools.py",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t34-tier-tool-builds/tier_tools.py",
+      "name": "rust/guard"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/502-t52-tool-wait/results.md",

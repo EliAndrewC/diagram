@@ -26,7 +26,7 @@ builder-brief:  ## [project] the standing block of a builder's brief, printed to
 # A POOL TREE GOES TO ITS NEXT TASK AS SOON AS ITS BUILDER'S WORK IS COMMITTED (451 T394; the GM, 2026-11-27: "if our tooling
 # indicates that we have spent over 2 hours blocking on the second tier then that's a HUGE problem"): the three warm trees stood
 # idle 23% of an eight-hour window with the queue never short, the session working a builder's end as commit, carry, resolve,
-# check, land and only then the next brief (docs/records/measurements/2026-11-27/tree-idle/results.md). MSG and GUARD are free text: the
+# check, land and only then the next brief (docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-11-27/tree-idle/results.md). MSG and GUARD are free text: the
 # binary reads them from the environment, never from the recipe. `rust/gate/crates/task_brief/src/builder_done.rs`.
 # A MULTI-LINE MSG ARRIVES WHOLE AS AN ARGUMENT OR EXPORTED (464 T122): 461 T194's builder ran `MSG="$(printf ...)" make
 # builder-done ... MSG="$MSG"`, the shell expanding $MSG before its prefix assignment held, so make was handed an EMPTY MSG= that

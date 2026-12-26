@@ -35,26 +35,34 @@ use super::super::{overlap, Entry};
 use super::{boxes, dir_of, Source, Tree, Work};
 use l7r_records::features::{lookup, task_view};
 use l7r_text::builder_pool::crates_of;
+use l7r_text::measurements;
 
 // The repository's top directories a path in a line starts with.
-const TOPS: [&str; 12] = [
+const TOPS: [&str; 11] = [
     "rust/",
     "scripts/",
     "tests/",
     "dev/",
     "docs/",
     "specs/",
-    "l7r/",
-    "map-data/",
+    l7r_text::map_data_path!(""),
     "pool/",
     "research/",
     ".claude/",
     ".tooling/",
 ];
 
-// The dated measurements, written once and cited from then on: a line that names one names no file to edit. 25 tasks of feature 491
-// citing one census were held back by the one of them in a tree (2026-12-24).
-const CITED: &str = "docs/records/measurements";
+// Does `word` name a dated measurement, written once and cited from then on? A line that names one names no file to edit. 25 tasks of
+// feature 491 citing one census were held back by the one of them in a tree (2026-12-24).
+fn cited(word: &str) -> bool {
+    // a feature's is named by its number (`F451/measurements/...`)
+    let whole = match word.strip_prefix('F') {
+        Some(rest) => format!("specs/{}", rest.replacen('/', "-x/", 1)),
+        None => word.to_owned(),
+    };
+    measurements::unit(&whole).is_some()
+        || word.starts_with(measurements::OLD.trim_end_matches('/'))
+}
 
 // The most crates a Rust name may widen to (a GUESS, a knob): a file name such as `lib.rs` or `tests.rs` stands in dozens of
 // crates and says nothing of where the work is, so it names none.
@@ -321,7 +329,7 @@ pub fn named_in(line: &str, crates: &Crates) -> Vec<String> {
         let word = word.trim_end_matches('/');
         // a setting by its one name, so two tasks that name it by its two still meet
         let word = &*l7r_text::settings_dir::named(word);
-        if word.starts_with(CITED) || followed.as_deref() == Some(word) {
+        if cited(word) || followed.as_deref() == Some(word) {
             continue;
         }
         let found = if TOPS

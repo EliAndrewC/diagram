@@ -1,0 +1,2 @@
+- The features whose research.md speaks of historical grounding: a run's `commands.txt`.
+- The bound: a file may do the analysis under another heading, and most features change nothing a map says.

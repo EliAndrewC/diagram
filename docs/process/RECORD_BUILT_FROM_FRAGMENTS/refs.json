@@ -1,0 +1,39 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "docs/process/RECORD_PLACED_BY_TAGS/history.md",
+    "docs/process/RECORD_PLACED_BY_TAGS/refs.json",
+    "docs/process/RENDERS_DERIVED_NOT_TRACKED/refs.json",
+    "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/refs.json",
+    "research/CLAUDE.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/RECORD_BUILT_FROM_FRAGMENTS/history.md",
+      "name": "S1900"
+    },
+    {
+      "file": "docs/process/RECORD_BUILT_FROM_FRAGMENTS/ident.json",
+      "name": "rust/gate/crates/record/src/record/reserve.rs"
+    },
+    {
+      "file": "docs/process/RECORD_BUILT_FROM_FRAGMENTS/ident.json",
+      "name": "rust/guard/tree_rules/src/guards/record_edit_hooks.rs"
+    },
+    {
+      "file": "docs/process/RECORD_BUILT_FROM_FRAGMENTS/measurements/results/2026-12-26T12-50-31Z/commands.txt",
+      "name": "research/questions"
+    }
+  ],
+  "rules": [
+    {
+      "file": "research/CLAUDE.md",
+      "rule": "RECORD_BUILT_FROM_FRAGMENTS.built_not_edited"
+    },
+    {
+      "file": "research/CLAUDE.md",
+      "rule": "RECORD_BUILT_FROM_FRAGMENTS.prefix_reserved"
+    }
+  ]
+}

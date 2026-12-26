@@ -190,3 +190,21 @@
   none of them may mend it.
 - **Taken**: `stamp_not_ahead`, of the task `make decide` or the tick is asked, and of a held tree's own at `make plan-delta`.
 - **Reopens**: a stamp ahead of the clock found in a section whose task was ticked.
+
+## Two checklists, and no default between them (2026-12-26, 529 T02; reopens S1103's entry of 2026-12-25)
+
+- **Weighed**: the one page whose items are marked for tooling, as S1103 left it, against a page for each domain. The GM, 2026-12-25, 11:55
+  AM ET: "our general checklist should definitely not be for maps. [...] I think that we need a general tools checklist and a general
+  maps checklist, but I don't think that there is one default."
+- **Taken**: `checklist_by_domain`, in place of `one_checklist` and `tooling_asked_less`, whose four questions it keeps.
+- **Rejected**: one page in two parts: with the questions on a process change and their example it would pass the 20,000 bytes a page may hold
+  (529 plan D3).
+- **Rejected**: a new name for the map page: 63 files named it (529 plan D3).
+- **Weighed**: a task with no domain read as map work, as tooling, or refused.
+- **Taken**: `no_domain_refused`. The 64 open tasks that named none were given one by reading them, 51 `map` and 13 `tooling` (observed
+  2026-12-26, method: a script over the headers and titles of the open task files).
+- **Weighed**: a finding whose domain a tool cannot tell filed as tooling, as before, or left for somebody to say.
+- **Taken**: `finding_takes_domain`. The word is asked of the reviewer at the review itself, who has the change open.
+- **Weighed**: a first question that asks whether this is the right checklist. **Rejected** for now: the GM called it "a little extreme for now";
+  529 T08 counts how often the wrong one was picked.
+- **Reopens**: a task found to have answered the wrong one, or a finding filed by hand for want of a domain more than once a week (a GUESS).

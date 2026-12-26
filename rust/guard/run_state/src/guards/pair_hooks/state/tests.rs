@@ -162,13 +162,13 @@ fn the_engine_key_is_the_cache_until_a_py_is_newer_and_then_makes_asks() {
         "abcdef"
     );
     std::fs::write(c.join(".git/pairing-key"), "cached\n").unwrap();
-    std::fs::create_dir_all(c.join("l7r/sub")).unwrap();
-    std::fs::write(c.join("l7r/sub/a.txt"), "").unwrap();
+    std::fs::create_dir_all(c.join("map-data/sub")).unwrap();
+    std::fs::write(c.join("map-data/sub/a.txt"), "").unwrap();
     assert_eq!(engine_key(&c), "cached", "no newer .py: the cache");
-    later(&c.join("l7r/sub/m.py"));
+    later(&c.join("map-data/sub/m.py"));
     assert_eq!(engine_key(&c), "abcdef", "a newer .py: asked again");
     key_is("");
-    std::fs::remove_file(c.join("l7r/sub/m.py")).unwrap();
+    std::fs::remove_file(c.join("map-data/sub/m.py")).unwrap();
     std::fs::create_dir_all(c.join("pool")).unwrap();
     later(&c.join("pool/n.py"));
     assert_eq!(engine_key(&c), "", "make answered nothing: nothing kept");

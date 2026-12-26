@@ -178,11 +178,11 @@ fn a_passed_over_amount_taken_out_is_refused_and_a_check_that_cannot_run_is_said
 #[test]
 fn a_measurement_no_entry_of_develop_names_is_refused_there_alone() {
     let (root, start) = world("whole-register", &[("docs/a.md", "a\n")]);
-    let figures = "docs/records/measurements/2026-12-20/citation-trials/NO_POLLING.md";
+    let figures = "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/NO_POLLING.md";
     let to = on(&root, &[(figures, "# Figures\n\n3 of 4.\n")]);
     assert_eq!(brought(&root, &start, &to).unwrap(), [""; 0]);
     let said = brought_to_develop(&root, &start, &to).unwrap();
-    let saves = "saves the measurement `docs/records/measurements/2026-12-20/citation-trials/`";
+    let saves = "saves the measurement `docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/`";
     assert!(said.len() == 1 && said[0].contains(saves), "{said:?}");
     assert_eq!(
         refused_on_develop(&root, &start, &to).unwrap().said(),

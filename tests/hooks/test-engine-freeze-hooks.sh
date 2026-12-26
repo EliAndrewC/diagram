@@ -17,7 +17,7 @@ g() { git -c user.name=Test -c user.email=test@example.invalid -c init.defaultBr
 N=$T/n; C=$N/.worktrees/coordinator
 g init -q "$N" && echo .worktrees/ > "$N/.gitignore" && g -C "$N" add -A && g -C "$N" commit -qm base && g -C "$N" worktree add -q --detach "$C"
 printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$C" > "$N/.git/builder-pool.json"
-mkdir -p "$C/l7r/diagram/ci" "$C/docs" "$C/tests" "$C/pool/hamlets/sawada"
+mkdir -p "$C/map-data/ci" "$C/docs" "$C/tests" "$C/pool/hamlets/sawada"
 mkdir -p "$C/scripts/gates"; : > "$C/scripts/gates/l7r-gate.sh"
 SESSION=$T/proj/sess; SUB=$SESSION/subagents; mkdir -p "$SUB"
 
@@ -55,7 +55,7 @@ edit "$C/pool/hamlets/sawada/sawada.json";    check "a pool manifest is engine: 
 edit "$C/rust/phases/src/field.rs"; check "a Rust phase is engine: refused (444 T17)" 2 "$RC"  # GUARD_EDIT_OK: feature 444 T17 - the .rs engine case
 edit "$C/docs/guidance/maps/usage.md";                      check "a doc edit passes" 0 "$RC"
 edit "$C/tests/test_lanes.py";                check "a test edit passes" 0 "$RC"
-edit "$C/l7r/diagram/ci/state.py";            check "ci/ is not engine: passes" 0 "$RC"
+edit "$C/map-data/ci/state.py";            check "ci/ is not engine: passes" 0 "$RC"
 edit "/tmp/scratch/lanes.rs";                check "a draft outside any tree passes" 0 "$RC"
 
 # --- a review that ended holds nothing

@@ -34,7 +34,7 @@ const SEEDS: usize = 48;
 const REFUSING: [&str; 3] = [" NEWLY FAILING", " WORSENED", " NO BASELINE"];
 
 // The paths whose bytes unchanged mean the same engine at once, the frozen maps in [`FROZEN`] apart.
-pub const ENGINE_PATHS: [&str; 3] = ["l7r", "map-data", "pool"];
+pub const ENGINE_PATHS: [&str; 2] = [l7r_text::map_data::DIR, "pool"];
 // The frozen maps' folder inside the pool: no engine draws them.
 const FROZEN: &str = "pool/legacy/";
 
@@ -42,7 +42,7 @@ const FROZEN: &str = "pool/legacy/";
 // `.notes.md` are here so that a landing that changes one is prepared for the gated push it goes through; the pool sweep reads the
 // notes. The building types' declaration is here because every compound is drawn from it.
 static ENGINE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"^(l7r/.*\.py|(?:l7r|map-data)/(?:.*/)?buildings/types\.json|pool/(?!legacy/).*\.(?:gen\.py|json|svg|notes\.md)|rust/.*\.rs|rust/(?:.*/)?Cargo\.(?:toml|lock))$")
+    l7r_text::regex::build(r"^(map-data/.*\.py|map-data/(?:.*/)?buildings/types\.json|pool/(?!legacy/).*\.(?:gen\.py|json|svg|notes\.md)|rust/.*\.rs|rust/(?:.*/)?Cargo\.(?:toml|lock))$")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 

@@ -565,7 +565,7 @@ pub fn run(root: &Path) -> Result<String> {
     let names = tracked(root);
     let engine: Vec<(String, String)> = names
         .iter()
-        .filter(|r| r.starts_with("l7r/") && r.ends_with(".py"))
+        .filter(|r| r.starts_with(l7r_text::map_data_path!("")) && r.ends_with(".py"))
         .filter_map(|r| read(&root.join(r)).map(|t| (r.clone(), t)))
         .collect();
     let open: Vec<&Question> = qs.iter().filter(|q| !q.items.is_empty()).collect();

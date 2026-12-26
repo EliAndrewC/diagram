@@ -33,19 +33,29 @@ pub fn commit(root: &Path, msg: &str) -> String {
     git(root, &["rev-parse", "HEAD"])
 }
 
-// The map data's folder of `root` moved to its new place with the link left at the old one, and committed: the commit. The repository is
-// one git made ([`record`]), since the git held in memory knows no link.
+// The map data's folder of `root` put where a revision from before its move holds it, and committed: the commit. A test of that time
+// starts here, and [`move_map_data`] brings the folder back.
+pub fn before_the_move(root: &Path) -> String {
+    let old = root.join(old_name());
+    std::fs::create_dir_all(old.parent().unwrap()).unwrap();
+    std::fs::rename(root.join(l7r_text::map_data::DIR), old).unwrap();
+    commit(root, "the map data where it was")
+}
+
+// The folder [`before_the_move`] put at its old place, moved to its own and committed: the commit.
 pub fn move_map_data(root: &Path) -> String {
-    use l7r_text::map_data::{NEW, OLD};
-    std::fs::rename(root.join(OLD), root.join(NEW)).unwrap();
-    std::os::unix::fs::symlink("../map-data", root.join(OLD)).unwrap();
+    std::fs::rename(root.join(old_name()), root.join(l7r_text::map_data::DIR)).unwrap();
     commit(root, "the map data moved")
+}
+
+fn old_name() -> String {
+    l7r_text::map_data::other(l7r_text::map_data::DIR).unwrap()
 }
 
 pub const PAGE: &str = "research/questions/0094-trade.html";
 pub const NOTES: &str = "research/questions/0094-trade.notes.html";
 pub const DRAWING: &str = "research/questions/0094-trade.drawing.html";
-pub const WELL: &str = "l7r/diagram/interactive/assets/modals/hamlet/well.md";
+pub const WELL: &str = "map-data/interactive/assets/modals/hamlet/well.md";
 
 // A repository holding a small record, committed once and set as origin/main.
 pub fn record(tag: &str) -> crate::checks::TempDir {
@@ -135,32 +145,32 @@ fn fill(root: &Path) {
         "not a write-up\n",
     );
     // an engine module, the one `.py` that the claims walk of a scratch record reads
-    put(root, "l7r/diagram/m.py", "ROUND_CAP = 12\n");
+    put(root, "map-data/m.py", "ROUND_CAP = 12\n");
     // the kinds come from the registry: a kind is a key there with its modal file
     put(
         root,
-        "l7r/diagram/interactive/assets/modals/hamlet/notice-board.md",
+        "map-data/interactive/assets/modals/hamlet/notice-board.md",
         "About: a notice board from its file\nEntry: research/questions/0095-other.html\n",
     );
     put(
         root,
-        "l7r/diagram/interactive/assets/modals/hamlet/wood-shed.md",
+        "map-data/interactive/assets/modals/hamlet/wood-shed.md",
         "Name: no About here\n",
     );
     put(root, WELL, "Name: Well\nAbout: A well in the yard.\n\nIt is deep.\nGuesses: - a guess\n  continued\n- another\nEntry: research/questions/0094-trade.html\nDepiction: Drawn round.\nDrawing: research/questions/0094-trade.drawing.html\n");
     put(
         root,
-        "l7r/diagram/interactive/assets/modals/sheet/well.md",
+        "map-data/interactive/assets/modals/sheet/well.md",
         "Name: Sheet well\nAbout: A sheet's well.\nEntry: research/questions/0095-other.html\n",
     );
     put(
         root,
-        "l7r/diagram/interactive/assets/modals/choice/bamboo--both.md",
+        "map-data/interactive/assets/modals/choice/bamboo--both.md",
         "Name: Bamboo\nAbout: Both kinds.\nDrawing: research/questions/0094-trade.drawing.html\n",
     );
     put(
         root,
-        "l7r/diagram/interactive/assets/modals/choice/plain.md",
+        "map-data/interactive/assets/modals/choice/plain.md",
         "No tags at all.\n",
     );
 }
@@ -185,5 +195,5 @@ pub fn edit_everything(root: &Path) {
         "research/sources/040-uncited-works/20501-key-c.html",
         "<p>New.</p>\n",
     );
-    put(root, "l7r/diagram/interactive/assets/modals/sheet/well.md", "Name: Sheet well\nAbout: A sheet's well, changed.\nEntry: research/questions/0095-other.html\n");
+    put(root, "map-data/interactive/assets/modals/sheet/well.md", "Name: Sheet well\nAbout: A sheet's well, changed.\nEntry: research/questions/0095-other.html\n");
 }

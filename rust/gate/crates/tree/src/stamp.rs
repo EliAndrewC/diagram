@@ -36,8 +36,7 @@ const AREAS: [Area; 4] = [
     Area {
         name: "browser",
         patterns: &[
-            // no `.py`: none is tracked under `l7r/` or `tests/`
-            "l7r/diagram/interactive/assets/*",
+            // no `.py`: none is tracked under `map-data/` or `tests/`
             "map-data/interactive/assets/*",
             "research/*.html",
         ],
@@ -51,7 +50,6 @@ const AREAS: [Area; 4] = [
         // that `make land` skipped the `make done` for want of which the push then refused it. The test
         // `every_engine_path_is_in_the_diagram_area` holds the two lists together
         patterns: &[
-            "l7r/*/buildings/types.json",
             "map-data/*buildings/types.json",
             "rust/*.rs",
             "rust/*Cargo.toml",
@@ -70,7 +68,7 @@ const AREAS: [Area; 4] = [
         // The hook paths, the one place they are named. A green `make hooks-test` keeps this key, so `make done` skips hooks-test and
         // the landing's stamp check asks for none while no path here has changed since a green run. Any change runs it whole again.
         //
-        // The map's code and its records (l7r/, pool/, research/, the engine crates), the docs and the specs are out, because a change
+        // The map's code and its records (map-data/, pool/, research/, the engine crates), the docs and the specs are out, because a change
         // to them is not expected to break a hook test; a hook test broken by one would reopen that
         // (`docs/process/process-decisions/part-9.md`, "Validation skips the hook tests when no hook changed"). The gate is in,
         // because most of the hook suites run `l7r-gate` or a make target. Rust is hashed by its code, so that an edit of a comment
@@ -106,11 +104,7 @@ const AREAS: [Area; 4] = [
     },
     Area {
         name: "page",
-        patterns: &[
-            "l7r/diagram/interactive/assets/*",
-            "l7r/diagram/interactive/classes/*.py",
-            "map-data/interactive/assets/*",
-        ],
+        patterns: &["map-data/interactive/assets/*"],
         raw: true,
         skip_only: false,
         relative: false,
@@ -119,9 +113,8 @@ const AREAS: [Area; 4] = [
 
 // PROCESS: PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing
 // What `diagram` leaves out as declared. A subtree here that the coverage floor measures is hashed all the same ([`exclusions`]).
-const DIAGRAM_EXCLUDED: [&str; 9] = [
+const DIAGRAM_EXCLUDED: [&str; 8] = [
     "tests/",
-    "l7r/diagram/ci/",
     "scripts/",
     "specs/",
     ".claude/",
@@ -158,7 +151,7 @@ fn matches(text: &str, pattern: &str) -> bool {
     left.ends_with(last)
 }
 
-// `[tool.coverage.run] source` as path prefixes. A config that is not there or cannot be read gives `l7r/` and never nothing, which
+// `[tool.coverage.run] source` as path prefixes. A config that is not there or cannot be read gives `map-data/` and never nothing, which
 // would leave code that the coverage floor measures out of the key.
 fn coverage_sources(root: &Path) -> Vec<String> {
     let text = std::fs::read_to_string(root.join("pyproject.toml")).unwrap_or_default();
@@ -176,7 +169,7 @@ fn coverage_sources(root: &Path) -> Vec<String> {
         .map(|s| format!("{s}/"))
         .collect();
     if got.is_empty() {
-        vec!["l7r/".to_owned()]
+        vec![l7r_text::map_data_path!("").to_owned()]
     } else {
         got
     }

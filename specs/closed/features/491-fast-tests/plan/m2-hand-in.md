@@ -34,7 +34,7 @@ real world - `carry::apply`, `branches::advance`, the first pass's landing again
 ## The order inside it
 
 The top-level `tests` first (the decisions-only hand-in's 18.5 s among them, observed 2026-12-16, method:
-`grep -F a_decisions_only_hand_in docs/records/measurements/2026-12-16/test-speed/tests-over-100ms.tsv | cut -f3`), then
+`grep -F a_decisions_only_hand_in F491/measurements/2026-12-16/test-speed/tests-over-100ms.tsv | cut -f3`), then
 `tests::staged`, `tests::integrate`, `tests::since_base`, `tests::late`, the rest. The carry's own rules are `carry`'s, tested
 there: a hand-in test that checks a rule's resolution is mapped to the carry test that checks it, or kept.
 

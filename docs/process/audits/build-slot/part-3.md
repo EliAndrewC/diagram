@@ -7,7 +7,7 @@ Part 3 of [build-slot.md](../build-slot.md), which lists every part; split by it
 Each slot taken writes one line to `holds.jsonl` beside the slot files at its take (`rust/gate/crates/rustc/src/rustc/slot/mark.rs`,
 `scripts/hooks/lib/build-slot.sh`), so a holder the memguard kills, which writes no `Phase` line, is still there to join: at the
 2026-12-02 01:40:20Z kill, 12 to 19 rustc and 7.33-8.00 GiB had only a one-crate lint recorded
-(`docs/records/measurements/2026-12-02/470-t45-holder-peaks/results.md`). `ROTATE_BYTES` (GUESS, 4 MiB): about 20,000 marks of about 200 bytes,
+(`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-02/470-t45-holder-peaks/results.md`). `ROTATE_BYTES` (GUESS, 4 MiB): about 20,000 marks of about 200 bytes,
 five days at 2026-12-01's 4,000 holds, moved aside once to `holds.1.jsonl`; it costs disk, not time - one append a hold. What would
 move it: a census wanting a longer window than the two files hold.
 
@@ -35,7 +35,7 @@ broker), the develop refresh on the reserve. Falsifier: a memguard kill or a sha
 live, or the tier's compile minutes a code-changing snapshot no lower than 477 T694's before (check-2951..2985, 192.1 compile
 minutes over 19 snapshots); either sends `L7R_BUILD_TOKENS` down or the pool back (`L7R_BUILD_TOKENS=0`, cargo's own -j).
 
-Read 2026-12-25 (494 T21, `docs/records/measurements/2026-12-25/494-t21-token-pool/results.md`): both numbers KEPT, eight places and two for the
+Read 2026-12-25 (494 T21, `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t21-token-pool/results.md`): both numbers KEPT, eight places and two for the
 critical builds. In the pool's first 60 hours no compiler was killed for memory, against five in the 24 hours before; samples over eight `rustc`
 fell from 8.4% to 1.4%; the correctness tier compiled 7.8 minutes a code-changing snapshot against the 10.2 of 477 T694's 19 (7.5 over all 41
 before it, at two thirds of the crates). Builders waited 19.1 minutes a held tree-hour against 6.0, with more trees held and twice the test builds
@@ -52,22 +52,22 @@ then a counted wide slot, at `L7R_BUILD_JOBS_CRITICAL`; a critical build that fi
 `critical-wait` until its take (the shell's and `slot.rs`'s `take_or` alike, `rustc/slot/critical.rs`); a pre-warm starts
 nothing while it is held and kills its build in flight, asking it again after (the one exception to 451 T336's never-cut rule,
 `rustc/prewarm.rs`); a waiter's `held by:` names only held slots, each with its class. The measurement: the check tree's
-`slot-wait` Phase lines, measured 2026-12-17 (`python3 -I docs/records/measurements/2026-12-17/477-t706-slot-wait/slotwait.py
-2026-12-16T12:00 2026-12-17T03:38 2026-12-17T06:45`, `docs/records/measurements/2026-12-17/477-t706-slot-wait/results.md`):
+`slot-wait` Phase lines, measured 2026-12-17 (`python3 -I docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-17/477-t706-slot-wait/slotwait.py
+2026-12-16T12:00 2026-12-17T03:38 2026-12-17T06:45`, `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-17/477-t706-slot-wait/results.md`):
 after T676's slot every minute of the tier's slot wait was its tool builds' - 20 waits, 32.9 min over 15 snapshots, 0 cargo
 waits. The alternative weighed: a second reserved slot for the tool builds (refused by T685's ruling: no added compiles at
 once). Falsifier: 477 T713's after half - the tier's tool-build slot-wait minutes per snapshot not lower than the before above,
 or a `link-heal` Phase line after a yielded pre-warm build costing a builder more than the wait it freed; either sends the yield
 back to never-cut, the critical take staying.
 
-The after half, measured 2026-12-25 (494 T23, `docs/records/measurements/2026-12-25/494-t23-tier-tool-waits/results.md`): 0.49 min a
+The after half, measured 2026-12-25 (494 T23, `docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t23-tier-tool-waits/results.md`): 0.49 min a
 snapshot over 356 snapshots, against 2.19, and 21 s a tool build against 90. The tier's cargo calls waited 0.49 min a snapshot, none
 before. 78 pre-warm builds were killed, 47.8 min of compiling beside the work, and no link repair traces to one. The falsifier is not met:
 the critical take stays. The yield went with the pre-warm itself (519 T77, 2026-12-24).
 
 ## The builders' tool builds (489 T62, measured 2026-12-18)
 
-`docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md`: 251 tool builds in builders' trees over 18.3 h took
+`docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/results.md`: 251 tool builds in builders' trees over 18.3 h took
 15,117 s and waited 9,904 s for a slot first. 222 followed the builder's own tool edit, so the launcher, which compares all of
 `rust/gate` and `rust/guard`, could not use develop's shared build. 70 had nothing to compile and waited 3,181 s. Nothing is
 changed here; the five levers, 68% of those seconds at the most, are filed as 489 T63 to T67. T65 and T66 each need 451 T41's rule
@@ -118,7 +118,7 @@ window finding under half the saving, the same. To three: 18% or more of a day's
 
 ## Idle trees, and shortest first by a predicted length (489 T56, measured 2026-12-18)
 
-`docs/records/measurements/2026-12-18/slot-queuing/results.md`, over 2026-12-17 21:00Z to 2026-12-18 15:05Z. Trees free under the
+`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-18/slot-queuing/results.md`, over 2026-12-17 21:00Z to 2026-12-18 15:05Z. Trees free under the
 cap came to 3,727 tree-minutes: 72% with no listed task left to start, 18% with the listed tasks overlapping a held tree, 7% with
 the list's one task held for the GM. Builders waited 270 minutes for a build slot. The best two signals of a build's length (the
 median of earlier builds of the same step and crates, and the time since it last ran in the tree) rank builds at 0.62; shortest

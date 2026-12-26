@@ -43,7 +43,7 @@ static NOT_INK: LazyLock<Regex> = LazyLock::new(|| py(r"(?s)<(clipPath|pattern|d
 pub const UNCLASSED_CAP: usize = 20;
 
 // The repository's interactive assets, where the page's CSS, script and fixed phrases are read from.
-pub const ASSETS: &str = "l7r/diagram/interactive/assets";
+pub const ASSETS: &str = l7r_text::map_data_path!("interactive/assets");
 
 // (class, text) for every separately-classed piece of one string - a `Split` once, under its fill class.
 fn pieces<'a>(s: &'a str, tag: &'a ClsTag) -> Vec<(Option<&'a str>, &'a str)> {

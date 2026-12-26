@@ -38,7 +38,7 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   be BUILT while its plan review runs, the builder adjusting the code to the verdict when it comes; the spec review still comes
   before implementation, and what the plan review gates is the TICK and the landing, and neither moves. Why: of 301 task-level plan reviews since 2026-11-19, 224 (74%) were CLEAR on the first
   round, and of the 69 blocked tasks read 5 (about 7%) reversed built work
-  (`docs/records/measurements/2026-11-25/reversals/summary.txt`), so work begun early is rarely thrown away; the decision, its falsifier
+  (`docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-11-25/reversals/summary.txt`), so work begun early is rarely thrown away; the decision, its falsifier
   and its audit are `docs/process/process-decisions.md` ("Building begins before a new feature's plan review returns") and
   `docs/process/audits/building-before-review-clears.md`. While any review runs the session goes on with work that review does not judge. A plan block is still held from edits while its own review runs
   (`rust/guard/shared/check_rounds/src/checks/planhold.rs`): the code moves, the block under review does not. The spec review's rule ([part-1.md](part-1.md)) is unchanged and
@@ -104,9 +104,9 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   `docs/instructions/append-system-prompt.md`; if one is skipped, check `type claude` first.
 - **A decision is recorded where it is made** (feature 451 T320; the GM 2026-11-26, `F503/rulings-2026-11-26/part-2.md`, "A decision is recorded where it is made (2026-11-26)" -
   that day three declined options had a saved measurement and no entry until he asked). Whichever way a decision went - adopted,
-  declined, or left for more data - its entry goes in `docs/process/process-decisions.md` (the question, the GM's words if he decided it,
+  declined, or left for more data - its entry goes in the process decision's `history.md`, `docs/process/process-decisions.md` (the question, the GM's words if he decided it,
   the measurement with its date and command, the alternatives weighed, its falsifier) or `docs/process/audits/<slug>.md` (`kind: adopted`
-  or `declined`). A measurement saved under `docs/records/measurements/` (a `<date>/<name>/` directory or a loose `<date>/<file>`) is
+  or `declined`). A measurement saved with what it was made for (`docs/process/measurement/part-3.md`, section 7) is
   named by that entry in the landing that saves it: the push's `audit-register` row refuses one no entry names
   (`rust/gate/crates/checks/src/checks/audit_register/measured.rs`, escape `AUDIT_ENTRY_OK="<reason>"`, recorded). A decision
   made in conversation with no measurement is written the same way in the turn it is made - no check reads that one. Every plan

@@ -7,7 +7,7 @@ mod tree;
 
 const MESSAGES: &str = ".tooling/logs/guard-messages.tsv";
 const VARIANTS: &str = "research/assets/glossary-variants.txt";
-const GLOSSARY: &str = "l7r/diagram/interactive/assets/glossary.json";
+const GLOSSARY: &str = "map-data/interactive/assets/glossary.json";
 const LOCK: &str = "rust/Cargo.lock";
 
 fn done(path: &str, sides: [&str; 3]) -> Result<String, String> {
@@ -27,10 +27,8 @@ fn words(w: &[&str]) -> Vec<String> {
 fn a_file_is_of_its_kind_and_no_other_is_merged_by_key() {
     assert_eq!(kind(MESSAGES), Some(Kind::Rows { heading: true }));
     assert_eq!(kind("specs/task-map.tsv/notes.md"), None);
-    for folder in ["l7r/diagram", "map-data"] {
-        let glossary = format!("{folder}/interactive/assets/glossary.json");
-        assert_eq!(kind(&glossary), Some(Kind::Object), "{glossary}");
-    }
+    let glossary = "map-data/interactive/assets/glossary.json";
+    assert_eq!(kind(glossary), Some(Kind::Object));
     assert_eq!(merged("task-map.tsv", ["", "", ""]), None);
 }
 

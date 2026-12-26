@@ -47,7 +47,7 @@ pub(super) fn file_task(
     title: &str,
     parents: &[String],
 ) -> Result<Filed, Refused> {
-    let title = kinded(tree, title);
+    let title = kinded(tree, title, parents)?;
     let (said, wrote) =
         l7r_gate_task_add::task_add::cli_wrote_by(&[feature.to_owned()], tree, &title, parents);
     filing_of(&said, wrote)
@@ -55,19 +55,20 @@ pub(super) fn file_task(
 
 // A carried finding's title with its kind tag, since a finding filed untagged would count as no kind once it lands: the tag is
 // `l7r_gate_core::change_kind::carried`'s, a local fix in the domain of the change it names, written after its leading tags. A title
-// already tagged is kept as it is. No one answers this filing what of it needs a compiler, so the finding's files do: where it names some,
+// already tagged is kept as it is, and one whose domain nothing settles is refused, so that its tag is given by hand. No one answers this filing what of it needs a compiler, so the finding's files do: where it names some,
 // each of them a document, its kind is `docs`, which a builder that compiles nothing takes.
 // PROCESS: TASK_IS_ITS_OWN_FILE.compiler_asked
-pub(super) fn kinded(tree: &Path, title: &str) -> String {
+// PROCESS: TASK_APPROACH_ANSWERED.finding_takes_domain
+pub(super) fn kinded(tree: &Path, title: &str, parents: &[String]) -> Result<String, Refused> {
     use l7r_gate_core::change_kind::{carried, of, tagged, KINDS};
     if of(title).is_some() {
-        return title.to_owned();
+        return Ok(title.to_owned());
     }
-    let mut tag = carried(tree, title);
+    let mut tag = carried(tree, title, parents).ok_or("no task, file or `[domain: map|tooling]` of the finding says whether it is work on the maps or on the tooling, and neither is a default: file it by hand with KIND=local/map or KIND=local/tooling")?;
     if l7r_gate_task_add::task_add::compiler::names_documents(title) {
         tag.kind = KINDS.iter().find(|k| k.word == "docs").unwrap_or(tag.kind);
     }
-    tagged(title, &tag)
+    Ok(tagged(title, &tag))
 }
 
 // The FOLLOW parents of the finding its log line `l` records: the tasks of the commit it is on, `<feature key> T<n>`. So a finding

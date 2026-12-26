@@ -31,7 +31,7 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     // both directories split into number folders
     for dir in [
         "research/sources/010-works-cited",
-        "l7r/diagram/interactive/assets/glossary",
+        "map-data/interactive/assets/glossary",
     ] {
         std::fs::create_dir_all(root.join(dir).join("00000")).unwrap();
     }
@@ -519,14 +519,14 @@ fn in_the_develop_branch_layout_every_tree_shares_one_ledger_and_one_sequence() 
         crate::layout_world::tree(&checkout, "coordinator"),
         crate::layout_world::tree(&checkout, "b1"),
     );
-    let glossary = other.join("l7r/diagram/interactive/assets/glossary");
+    let glossary = other.join("map-data/interactive/assets/glossary");
     std::fs::create_dir_all(&glossary).unwrap();
     std::fs::write(glossary.join("0300-held.json"), "{}").unwrap();
     let uncited = other.join("research/sources/040-uncited-works");
     std::fs::create_dir_all(&uncited).unwrap();
     std::fs::write(uncited.join("0200-there.html"), "").unwrap();
     let stale = checkout.join(".clones/s");
-    let old_glossary = stale.join("l7r/diagram/interactive/assets/glossary");
+    let old_glossary = stale.join("map-data/interactive/assets/glossary");
     std::fs::create_dir_all(&old_glossary).unwrap();
     std::fs::write(old_glossary.join("0900-old.json"), "{}").unwrap();
     let old_uncited = stale.join("research/sources/040-uncited-works");
@@ -537,7 +537,7 @@ fn in_the_develop_branch_layout_every_tree_shares_one_ledger_and_one_sequence() 
     let got = reserve(&ask("glossary", "term", &me, &none)).unwrap();
     assert_eq!(
         got,
-        me.join("l7r/diagram/interactive/assets/glossary/0310-term.json")
+        me.join("map-data/interactive/assets/glossary/0310-term.json")
     );
     let why = refusal(reserve(&ask("registry", "there", &me, &none)));
     assert!(why.ends_with(&format!("already being defined in {} - one home per registry key; pull that work in and edit it there", other.display())), "{why}");
@@ -545,7 +545,7 @@ fn in_the_develop_branch_layout_every_tree_shares_one_ledger_and_one_sequence() 
     let next = reserve(&ask("glossary", "next", &other, &none)).unwrap();
     assert_eq!(
         next,
-        other.join("l7r/diagram/interactive/assets/glossary/0320-next.json")
+        other.join("map-data/interactive/assets/glossary/0320-next.json")
     );
     // a key under `.clones/` is held by no tree
     assert!(reserve(&ask("registry", "left", &me, &none)).is_ok());

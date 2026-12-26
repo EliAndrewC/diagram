@@ -11,6 +11,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_text::measurements::{self, PLACES};
 
 use super::sections::{blocks, leading_tasks, re, strip_archive, task_sections};
 
@@ -343,7 +344,7 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
                 out += &stub_lines(dir, task);
                 // and its question lists, which the builder answers whatever its section says
                 for (_, block, _) in blocks(&text) {
-                    if super::questions::held(&block) {
+                    if super::questions::holds_any(&block) {
                         out += &section(&format!("{task} ({file})"), &block, &mut printed);
                     }
                 }
@@ -397,6 +398,14 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
                 missing.join(", ")
             );
         }
+    }
+    if out.contains(super::template::SAVED_WAS) {
+        // every stub filed before the folder was emptied names it, and its builder reads the stub here
+        _ = writeln!(
+            out,
+            "plan-section: its prompt names {}, which is gone: a measurement is saved in {PLACES} (docs/process/measurement.md)",
+            measurements::OLD
+        );
     }
     super::questions::shown(&l7r_records::features::lookup::place_of(dir).0, &out)
 }

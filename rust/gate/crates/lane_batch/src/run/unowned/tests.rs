@@ -31,30 +31,30 @@ fn filed(under: &str) -> impl Fn(&str) -> String + '_ {
 fn a_row_names_the_files_of_its_tree_and_every_feature_s_spec_each_once_with_its_owner() {
     let dir = holding(
         "lane-unowned-paths",
-        &["specs/open/features/470-c/spec.md", "l7r/diagram/m.py"],
+        &["specs/open/features/470-c/spec.md", "map-data/m.py"],
     );
     let dir = dir.path();
     let wrote = filed("specs/open/features/470-c/");
-    let row = "open-features: | specs/open/features/467-a/spec.md  (no spec.md - write one first) | \u{1b}[1mreview-gate FAILED: specs/open/features/470-c/spec.md\u{1b}[0m | /l7r/diagram/m.py, l7r/diagram/m.py again | docs/process/audits/<slug>.md | specs/*/tasks.md | rust/none.rs | specs/open/features/470-c/spec.md.";
+    let row = "open-features: | specs/open/features/467-a/spec.md  (no spec.md - write one first) | \u{1b}[1mreview-gate FAILED: specs/open/features/470-c/spec.md\u{1b}[0m | /map-data/m.py, map-data/m.py again | docs/process/audits/<slug>.md | specs/*/tasks.md | rust/none.rs | specs/open/features/470-c/spec.md.";
     let files = paths(dir, row);
     assert_eq!(
         files,
         [
             "specs/open/features/467-a/spec.md",
             "specs/open/features/470-c/spec.md",
-            "l7r/diagram/m.py"
+            "map-data/m.py"
         ]
     );
     assert_eq!(
         by_owner(&files, &[], &wrote),
-        format!("feature 467-a's spec: specs/open/features/467-a/spec.md; the session's filing {} (\"c\"): specs/open/features/470-c/spec.md; main's own file: l7r/diagram/m.py", short(FILED))
+        format!("feature 467-a's spec: specs/open/features/467-a/spec.md; the session's filing {} (\"c\"): specs/open/features/470-c/spec.md; main's own file: map-data/m.py", short(FILED))
     );
     assert!(paths(dir, "the clone's lock is held (pid 42)").is_empty());
     // two files of one owner: one group, each named in order
-    let two = ["l7r/diagram/m.py".to_owned(), "l7r/diagram/n.py".to_owned()];
+    let two = ["map-data/m.py".to_owned(), "map-data/n.py".to_owned()];
     assert_eq!(
         by_owner(&two, &[], &wrote),
-        "main's own file: l7r/diagram/m.py, l7r/diagram/n.py"
+        "main's own file: map-data/m.py, map-data/n.py"
     );
 }
 

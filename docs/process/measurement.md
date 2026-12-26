@@ -13,6 +13,9 @@ the code as built (feature 479 T32, 2026-12-07) and read again against it, claim
 T34, `docs/process/audits/measurement-doc-reading.md`); where this file and the code differ, the code is right and this file is to be fixed, and
 the reference table at the end names the module and a test for each concept.
 
+WHERE A NEW MEASUREMENT IS SAVED: with the process decision, feature or standalone task it was made for (section 7,
+`docs/process/measurement/part-3.md`).
+
 **Words this file uses.** The project's own terms, defined once here:
 
 - **The GM**: the human who owns the project and sets its goals; his rulings are quoted verbatim below.

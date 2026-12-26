@@ -71,6 +71,8 @@
     }
   ],
   "named_by": [
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/GLYPH_CHECK_HOURLY/CLAUDE.md",
     "docs/process/GLYPH_CHECK_HOURLY/history.md",
     "docs/process/GLYPH_CHECK_HOURLY/refs.json",
@@ -89,8 +91,6 @@
     "docs/process/claims-blocks.json",
     "docs/process/reviews/part-1.md",
     "docs/process/reviews/round-arbiter-hour.md",
-    "docs/records/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",
-    "docs/records/measurements/2026-12-25/standalone-s1647-step-back-salvage/results.md",
     "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
     "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
     "rust/guard/run_state/src/guards/pair_hooks.rs",

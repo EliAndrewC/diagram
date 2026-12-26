@@ -72,7 +72,7 @@ fn a_data_file_of_the_documents_is_read_as_a_md_is() {
         "docs/process/NO_POLLING/measurements/results/2026-12-19T01-00-39Z/commands.txt",
         "docs/process/NO_POLLING/measurements/results/2026-12-19T01-00-39Z/counts.tsv",
         "docs/process/NO_POLLING/measurements/a.log",
-        "docs/records/measurements/2026-12-01/levers/rows.csv",
+        "specs/open/features/451-x/measurements/2026-12-01/levers/rows.csv",
         "docs/generated/claims-index.json",
         "docs/generated/claims-pages.json",
         ".tooling/logs/claims-section-words.jsonl",
@@ -90,8 +90,8 @@ fn a_data_file_of_the_documents_is_read_as_a_md_is() {
         "specs/open/features/495-x/notes.txt",
         // a page, and what a command printed or a change saved beside a record
         "docs/generated/make-targets.html",
-        "docs/records/measurements/2026-12-01/levers/run.out",
-        "docs/records/measurements/2026-12-01/levers/run.err",
+        "specs/open/features/451-x/measurements/2026-12-01/levers/run.out",
+        "specs/open/features/451-x/measurements/2026-12-01/levers/run.err",
         "specs/open/features/495-x/audit/reverted/a.patch",
         "specs/open/features/495-x/audit/reverted/a.diff",
     ] {
@@ -110,11 +110,11 @@ fn a_data_file_of_the_documents_is_read_as_a_md_is() {
         "rows.tsv",
         "specs/open/features/495-x/archive/a.py",
         "docs/settings/page.html",
-        "l7r/diagram/page.html",
+        "map-data/page.html",
         "rust/x/a.patch",
-        "docs/records/measurements/2026-12-01/levers/main.rs",
-        "docs/records/measurements/2026-12-01/levers/Cargo.toml",
-        "docs/records/measurements/2026-12-01/levers/rows",
+        "specs/open/features/451-x/measurements/2026-12-01/levers/main.rs",
+        "specs/open/features/451-x/measurements/2026-12-01/levers/Cargo.toml",
+        "specs/open/features/451-x/measurements/2026-12-01/levers/rows",
     ] {
         assert!(!comments_only(path, "a\n", "b\n"), "{path}");
     }
@@ -127,7 +127,7 @@ fn a_script_a_saved_measurement_ran_is_read_as_a_md_is() {
     for path in [
         format!("{run}/class.py"),
         format!("{run}/probe.sh"),
-        "docs/records/measurements/2026-12-01/levers/run.py".to_owned(),
+        "specs/open/features/451-x/measurements/2026-12-01/levers/run.py".to_owned(),
     ] {
         assert!(comments_only(&path, "a", "b"), "{path}");
     }
@@ -153,7 +153,7 @@ fn the_code_alone_is_compared_where_a_document_is_no_comment() {
     for path in [
         "docs/a.md",
         "docs/records/rows.tsv",
-        "docs/records/measurements/x/run.txt",
+        "specs/open/features/451-x/measurements/2026-12-01/x/run.txt",
     ] {
         assert!(!same_code(path, "a\n", "b\n"), "{path}");
     }
@@ -222,7 +222,7 @@ fn research_data_is_an_entry_of_a_folder_of_many() {
         "research/sources/010-works-cited/10000/1.html",
         "research/archive/00/a.json",
         "research/questions/0001-a.html",
-        "l7r/diagram/interactive/assets/glossary/1-oban.json",
+        "map-data/interactive/assets/glossary/1-oban.json",
         "map-data/interactive/assets/glossary/1-oban.json",
     ] {
         assert!(filed(path) && recorded(path), "{path}");
@@ -234,7 +234,7 @@ fn research_data_is_an_entry_of_a_folder_of_many() {
         "research/sources/010-works-cited.html",
         "research/questions/names.json",
         "research/sources/a.py",
-        "l7r/diagram/interactive/assets/choices.json",
+        "map-data/interactive/assets/choices.json",
         "docs/settings/a.json",
         "rust/gate/a.json",
     ] {

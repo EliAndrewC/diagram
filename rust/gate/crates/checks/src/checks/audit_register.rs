@@ -10,8 +10,8 @@
 // `l7r-gate check audit-register`:
 //
 // - `--delta ROOT` (`make static` and the push): every entry the delta changes or leans on is well formed, each mechanism it adds (`detect.rs` says what counts as
-//   one) is named by an entry's `covers:` line, and each measurement it saves under `docs/records/measurements/` is named by a process
-//   decision or an audit entry (`measured.rs`). Otherwise the delta is refused, with the entry to write. `AUDIT_ENTRY_OK="<reason>"` passes
+//   one) is named by an entry's `covers:` line, and each measurement it saves is named by a process decision
+//   or an audit entry and stands with what it was made for (`measured.rs`). Otherwise the delta is refused, with the entry to write. `AUDIT_ENTRY_OK="<reason>"` passes
 //   it, recorded in the guard log. An entry the delta leaves as it was is told where it is malformed, and refuses nothing;
 // - `--range BASE HEAD [--root R] [--empty-register]`: the same over a past delta, the register read from HEAD (or taken as empty): a
 //   replay that measures whether the check fires on correct work;

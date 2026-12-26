@@ -1,6 +1,7 @@
 # `tests/` - the guard suites, and fixtures the Rust tests read
 
 A crate's own tests stand in the crate (`rust/`), not here. For a red sheet, read `rust/building_maps/CLAUDE.md`.
+The engine's data stands in `map-data/`: read `map-data/CLAUDE.md`, which says how a change to it is checked.
 
 | path | what it holds |
 |---|---|

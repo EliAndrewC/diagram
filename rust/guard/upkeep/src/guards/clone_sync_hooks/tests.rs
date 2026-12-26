@@ -665,14 +665,14 @@ fn make_in(w: &World, cmd: &str) -> Vec<Answer> {
 // `a_dirty_trees_test_run_behind_main_is_told_why`, and from the case of two commits, so that each stays fast.
 #[test]
 fn a_dirty_trees_test_run_behind_main_is_told_its_engine_paths() {
-    let w = dirty_behind("behind-engine", &["l7r/x.py"]);
+    let w = dirty_behind("behind-engine", &["map-data/x.py"]);
     assert!(told(&make_in(&w, "make quick"), "are ENGINE paths"));
 }
 
 // Main two commits on, one of them engine: `make done` is told both counts.
 #[test]
 fn a_dirty_trees_done_two_commits_behind_is_told_how_many_are_engine() {
-    let w = dirty_behind("behind-two", &["l7r/x.py", "docs/y.md"]);
+    let w = dirty_behind("behind-two", &["map-data/x.py", "docs/y.md"]);
     let got = make_in(&w, "make done");
     assert!(told(&got, "main has 2 commit(s)") && told(&got, "1 changed file(s) are ENGINE"));
 }

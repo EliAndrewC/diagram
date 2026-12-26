@@ -170,7 +170,7 @@ fn unruled(root: &Path, feature: &str) -> Result<Option<String>, String> {
             let task = r.get("task").map_or_else(|| "None".to_owned(), py_str);
             let head = format!("- [ ] {task} ");
             // a tooling task owes no part B, one charged before that was so included
-            // PROCESS: TASK_APPROACH_ANSWERED.tooling_asked_less
+            // PROCESS: TASK_APPROACH_ANSWERED.checklist_by_domain
             tasks
                 .lines()
                 .any(|l| l.starts_with(&head) && !l7r_gate_plan::plan::tooling_line(l))

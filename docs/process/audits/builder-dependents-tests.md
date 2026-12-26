@@ -3,8 +3,8 @@ kind: adopted
 title: a builder runs no test of a crate it did not change
 for: a test of a crate built on a changed one runs once for a batch, at the develop-to-main gate, not in each builder's every check
 measured: 2026-12-23
-measurement: docs/records/measurements/2026-12-23/516-t03-dependents-tests/results.md
-command: python3 -I docs/records/measurements/2026-12-23/516-t03-dependents-tests/split.py <from> <to>
+measurement: docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-23/516-t03-dependents-tests/results.md
+command: python3 -I docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-23/516-t03-dependents-tests/split.py <from> <to>
 falsifier: a develop-to-main gate red in a dependent's test that a builder started at develop's tip had built on, or that took longer to mend there than the builders' runs cost
 threshold: more than 3 such reds in a week (GUESS)
 cost: a dependent's test broken by a change is met at the develop-to-main gate, after the change is on develop

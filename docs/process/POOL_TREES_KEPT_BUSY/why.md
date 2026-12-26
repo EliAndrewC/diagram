@@ -1,5 +1,5 @@
 Over one eight-hour window the three warm pool trees stood idle 336 of 1,440 tree-minutes (23%) while the queue was never short,
-46 of those minutes with the session stopped, its turn ended (`docs/records/measurements/2026-11-27/tree-idle/results.md`). The
+46 of those minutes with the session stopped, its turn ended (`docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-11-27/tree-idle/results.md`). The
 queue was prose then, so no code could name the next task, and keeping trees busy rested on the session remembering to. So the
 tooling ranks the open tasks, and it, not the session's memory, says when a free tree has work.
 

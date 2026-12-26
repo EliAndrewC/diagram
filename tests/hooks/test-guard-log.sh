@@ -139,10 +139,10 @@ mkdir -p "$R/docs/settings"; echo '{"research": {"state": "deferred", "why": "a 
 fires research-switch-hooks blocked research-deferred pretool "$(agent_in research-pass 'search for byres')" CLONE_MAIN="$R"
 Q="$R/research/questions"; mkdir -p "$Q" "$R/research/site/q"; printf 'the deck lands past the bank\n' | tee "$Q/0010-x.html" > "$R/research/site/q/x.html"
 fires record-edit-hooks rewrote edit-moved-to-fragment pretool "$(call Edit "$(jq -nc --arg f "$R/research/site/q/x.html" '{file_path: $f, old_string: "the deck lands past the bank", new_string: "N"}')")"
-mkdir -p "$R/l7r/water"; echo old > "$R/l7r/water/fields.rs"
+mkdir -p "$R/map-data/water"; echo old > "$R/map-data/water/fields.rs"
 printf -- '- [ ] T16 phase: field - rebuilt\n      phase: field\n' > "$R/specs/open/features/900-new/tasks.md"
-echo '{"feature": "900-new", "task": "T16", "phase": "field", "derivation": "d.md", "files": ["l7r/water/fields.rs"], "allow": []}' > "$R/.git/phase-sources.json"
-fires phase-source-hooks blocked field pretool "$(call Read "$(jq -nc --arg f "$R/l7r/water/fields.rs" '{file_path: $f}')")" PHASE_SOURCE_GLOB="$R/.git/phase-sources.json"
+echo '{"feature": "900-new", "task": "T16", "phase": "field", "derivation": "d.md", "files": ["map-data/water/fields.rs"], "allow": []}' > "$R/.git/phase-sources.json"
+fires phase-source-hooks blocked field pretool "$(call Read "$(jq -nc --arg f "$R/map-data/water/fields.rs" '{file_path: $f}')")" PHASE_SOURCE_GLOB="$R/.git/phase-sources.json"
 # a plan section held while its review runs, changed by the call that has just ended
 printf '# p\n\n## T01 x\n\nnow\n' > "$R/specs/open/features/900-new/plan.md"
 jq -nc --argjson now "$(date +%s)" '{plan_holds: {h: {feature: "900-new", task: "T01", t: $now, state: "running", aid: "ag"}}, plan_snaps: {toolu_1: {h: ["## T01 x\n\nbefore\n"]}}}' > "$R/.git/plan-holds.json"
@@ -205,7 +205,7 @@ mkdir -p "$N/.git/l7r-events/samples/over-memory"
 ARGS="python3 $(printf '/tmp/470-t06-%.0s' $(seq 19)) ..."
 jq -nc --arg a "$ARGS" '{utc: "2026-12-22T21:01:06Z", gib: "3.52", cap: "3", pid: "2064924", args: $a, args_gib: "3.37"}' > "$N/.git/l7r-events/samples/over-memory/451-T84.json"
 fires builder-memory-hooks reminded tree-past-cap posttool "$(bash_in true "$(jq -c '. + {hook_event_name: "PostToolUse"}' <<< "$A1")")"
-fires new-file-hooks blocked unreserved pretool "$(edit_in "$C/l7r/diagram/interactive/assets/glossary/00000/0200-hitoyado.json" '{}' Write)"
+fires new-file-hooks blocked unreserved pretool "$(edit_in "$C/map-data/interactive/assets/glossary/00000/0200-hitoyado.json" '{}' Write)"
 g -C "$C" add -A; g -C "$C" commit -qm specs; mkdir -p "$C/specs/open/features/470-other"; echo changed | tee "$C/specs/open/features/470-other/spec.md" >> "$C/specs/open/features/$F/spec.md"; g -C "$C" add -A
 fires spec-commit-hooks blocked outside-own-feature pretool "$(bash_in "git -C $C commit -m '451: the amendment'" '{"agent_type": "spec-amend", "agent_id": "a2"}')"
 g -C "$C" commit -qm more

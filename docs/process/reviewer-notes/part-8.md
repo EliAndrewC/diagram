@@ -55,14 +55,14 @@ hand-ins restarted the lane under the hand landing (461 T152's defect). The sess
 conditions, and that it would not build one without his word, since it removes a check on `main`.
 He then approved the escape ("Yes, go ahead and add the true bypass as you suggest.", `F461/request.md`).
 
-The step timeline of the six smallest tasks, what each fixed step bought and the ranked cuts: `docs/records/measurements/2026-11-28/small-task-floor/results.md`
+The step timeline of the six smallest tasks, what each fixed step bought and the ranked cuts: `F462/measurements/2026-11-28/small-task-floor/results.md`
 (measured 2026-11-28 from the builders' transcripts and `make task-time SINCE=6h`; its scripts beside it).
 
 ### CORRECTION to the thirty-fourth entry (2026-11-28, ~22:00Z): the session's claims in that exchange, against the measurement
 <!-- item: RN-046 -->
 
 The session agreed with him BEFORE the measurement came back, and four of its statements did not survive it
-(`docs/records/measurements/2026-11-28/small-task-floor/results.md`; the shares below computed 2026-11-28 from `make task-time SINCE=6h`'s
+(`F462/measurements/2026-11-28/small-task-floor/results.md`; the shares below computed 2026-11-28 from `make task-time SINCE=6h`'s
 per-task table, 30 tasks of more than five working minutes):
 
 - "the fixed cost per task, not the code, sets the time" - the fixed steps (plan section, decide and plan review, claims triage,

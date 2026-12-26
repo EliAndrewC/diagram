@@ -1,0 +1,2 @@
+# at 22f78388e5
+git grep -hoE 'data-label="(GUESS|UNRESEARCHED)"' -- research/questions | sort | uniq -c    # 773 GUESS, 1 UNRESEARCHED

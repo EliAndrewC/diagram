@@ -63,7 +63,7 @@ Memguard killed the correctness tier's runner twice on 2026-12-02. The first kil
 sampler. The second came at 08:43Z, at 9.78 GiB, with 5 trees, the tier's run and lane-87's gate. 470 T38 then reserved 1.6e9
 bytes under the 6.00 GiB handout line for each runner. That puts the line at 3.02 GiB with both idle.
 
-The samples from 2026-12-01 to 12-02 were measured in `docs/records/measurements/2026-12-02/470-t40-mem-peaks/results.md` (its
+The samples from 2026-12-01 to 12-02 were measured in `docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t40-mem-peaks/results.md` (its
 `peaks.py`, `out.txt`). Each figure is over an idle floor of 2.48 GiB:
 
 | party | p99 | max |
@@ -107,7 +107,7 @@ still reaches 9.3 GiB. 470 T100 (2026-12-04) found no burst past the slots in 32
 
 470 T42 found that at the 08:42Z kill every recorded compile held a slot, so T45 measured each build-slot holder kind's memory
 against `slot.rs`'s 2.0 GiB a wide build before any further slot or builder-count change. The record is
-`docs/records/measurements/2026-12-02/470-t45-holder-peaks/results.md` (its `holders.py`, `out.txt`). It covers 3,939 holds of 20 s or
+`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-02/470-t45-holder-peaks/results.md` (its `holders.py`, `out.txt`). It covers 3,939 holds of 20 s or
 more, 2026-12-01T02:37Z to 12-02T10:2xZ, from the `Phase` lines against the sampler's `shared.used`. Each figure is the GiB a
 hold added over the 30 s before it, with no other wide holder beside it:
 
@@ -148,7 +148,7 @@ with none live.
 470 T62 gave each step down back on its own reading, but it barely moved the mean builder count (2.24 to 2.34). The reason is that
 `SLOT_LINE` (3.0 wait minutes a tree-hour, a GUESS from 461 T244) sits under the floor's own reading. With 2 pool trees held, the
 median reading was 3.9, over the line in 54% of 615 samples; with 3 trees it was 5.2. The record is
-`docs/records/measurements/2026-12-02/470-t65-slot-line/results.md` (its `replay.py`, `bycount.py`, `mem.py` and their `.out` files). It
+`docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t65-slot-line/results.md` (its `replay.py`, `bycount.py`, `mem.py` and their `.out` files). It
 replays 470 T62's rules over 2026-12-02 00:00-13:38Z (4,628 samples) for each option.
 
 While builders waited, 37% of the waiting was on slots held by the correctness tier (20%), the lane (13%) and the coordinator's

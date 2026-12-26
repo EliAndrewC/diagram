@@ -66,8 +66,8 @@ one for the questions that fit no kind), or, with no sections, by line.
 | RN-104 | `docs/process/audits/check-tier-checks.md` | what the develop-to-main tier checks, for the reviewer to measure and evaluate |
 | RN-105 | `docs/process/audits/land-tier-checks.md` | the tier's falsifier: the reviewer's figures naming the checks as the cause |
 | RN-106 | `docs/process/audits/review-tier.md` | the review tier's setting and its findings counted by class, for the reviewer |
-| RN-107 | `docs/records/measurements/2026-11-27/t536-record-readers/results.md` | the measurement made for the seventeenth and eighteenth messages |
-| RN-108 | `docs/records/measurements/2026-12-06/468-t252-partial-rerun/results.md` | where a fix-up batch's 40+ minutes go, measured for the reviewer's concern |
+| RN-107 | `docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/results.md` | the measurement made for the seventeenth and eighteenth messages |
+| RN-108 | `docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-06/468-t252-partial-rerun/results.md` | where a fix-up batch's 40+ minutes go, measured for the reviewer's concern |
 | RN-109 | `specs/closed/features/461-landing-lane/request.md` | the official expedite route left to the reviewer to build |
 | RN-110 | `docs/process/process-decisions.md` | the reviewer's categories of new task, and the tag task left for it to file or decline |
 | RN-111 | `docs/process/process-decisions.md` | the prompt-cache rule, its measurement not yet made, the reviewer's measure and questions |

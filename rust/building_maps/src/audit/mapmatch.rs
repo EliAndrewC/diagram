@@ -765,9 +765,9 @@ mod tests {
         use std::os::unix::fs::PermissionsExt as _;
         let dir = l7r_os::tempdir::TempDir::new("building-maps-maps");
         let root = dir.path();
-        let decl = "l7r/diagram/buildings/types.json";
+        let decl = "map-data/buildings/types.json";
         let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-        std::fs::create_dir_all(root.join("l7r/diagram/buildings")).unwrap();
+        std::fs::create_dir_all(root.join("map-data/buildings")).unwrap();
         std::fs::copy(real.join(decl), root.join(decl)).unwrap();
         std::fs::create_dir_all(root.join("pool/towns")).unwrap();
         assert!(super::maps_recording("ubame-x", "magistracies", root)

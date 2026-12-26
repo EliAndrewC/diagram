@@ -21,7 +21,7 @@
 - **Rejected**: the constant: a new setting, or a better word about an old one, recompiled 63 crates, and 10 of that file's 12 commits in three
   days did only that (measured 2026-12-23).
 - **Rejected**: the move, which saved 3.07M recompiled lines where the file saved 4.38M
-  (`docs/records/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md`).
+  (`docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md`).
 - **Taken**: `row_not_a_constant`, with the built-in rows for a tree that has no list or an older one.
 - **Reopens**: a build found to read a setting wrongly because the list and the built-in rows disagree.
 

@@ -155,6 +155,8 @@
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CHECKS_DECIDE_THEN_FREEZE.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/GLYPH_CHECK_HOURLY/history.md",
     "docs/process/GLYPH_CHECK_HOURLY/ident.json",
     "docs/process/GLYPH_CHECK_HOURLY/refs.json",
@@ -178,14 +180,6 @@
     "docs/process/feature-work/part-3.md",
     "docs/process/feature-work/part-4.md",
     "docs/process/process-decisions/part-7.md",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-24/citation-trials/CHECKS_DECIDE_THEN_FREEZE.md",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
     "docs/records/review-ledger/2026-12-116.md",
     "docs/records/review-ledger/2026-12-117.md",
     "research/editing-the-record.md",
@@ -387,6 +381,62 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t489-dead-hold/results.txt",
       "name": "451 T387"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t490-part-read/results.md",
+      "name": "451 T490"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t507-part-cost/results.md",
+      "name": "451 T507"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t507-part-cost/t507-build.sh",
+      "name": "rust/Cargo.lock"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t507-part-cost/t507-build.sh",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t507-part-cost/t507-fixture.py",
+      "name": "451 T490"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t507-part-cost/t507-stamps.patch",
+      "name": "rust/guard/src/main.rs"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t507-part-cost/t507-stamps.patch",
+      "name": "449 T101"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t507-part-cost/t507-stamps.patch",
+      "name": "451 T123"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t507-part-cost/t507-stamps.patch",
+      "name": "451 T490"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t507-part-cost/t507-stamps.patch",
+      "name": "451 T507"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t507-part-cost/t507-time.py",
+      "name": "451 T490"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t508-prefilter-stream/results.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t508-prefilter-stream/results.md",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t508-prefilter-stream/results.md",
+      "name": "451 T508"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-12-22/502-t44-checks-state-lock/bench.py",

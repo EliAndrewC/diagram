@@ -16,4 +16,4 @@ A defect is a wrong outcome, never a difference, and no output is held to exact 
 **Asked, not refused**, so there is no escape:
 
 - `effect_named`: item 12 of `docs/process/approach-checklist.md` asks before any fix what a reader of the map would see
-  differently; `impl-drift` names a fix and its effect for each mismatch it reports.
+  differently, and item 12 of `docs/process/tooling-checklist.md` what is actually wrong; `impl-drift` names a fix and its effect for each mismatch it reports.

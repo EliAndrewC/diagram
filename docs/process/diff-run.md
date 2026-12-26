@@ -75,7 +75,7 @@ the side's `cmd`. Each process gets the runner's environment less make's own var
 {
   "vars": {"C": "{WORLD}/clone"},
   "world": {
-    "checkout": {"repo": "/diagram/.worktrees/b1", "rev": "{REV}", "into": "clone", "sparse": ["docs", "l7r", "scripts"]},
+    "checkout": {"repo": "/diagram/.worktrees/b1", "rev": "{REV}", "into": "clone", "sparse": ["docs", "map-data", "scripts"]},
     "setup": [["python3", "-I", "{ROOT}/fixtures.py", "{WORLD}"]],
     "cwd": "{C}", "wrap": ["{ROOT}/ns.sh"],
     "files": ["clone/research/archive", "home", "server.log"], "ignore": [".git"],

@@ -116,6 +116,9 @@
     ".claude/agents/spec-fidelity.md",
     ".tooling/logs/review-ledger/2026-12-148.md",
     ".tooling/logs/review-ledger/2026-12-46.md",
+    "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/why.md",
     "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
@@ -135,11 +138,6 @@
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
     "docs/records/review-ledger/2026-12-148.md",
     "docs/records/review-ledger/2026-12-62.md",
     "docs/records/review-ledger/2026-12-63.md",
@@ -166,11 +164,11 @@
   "names": [
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
-      "name": "docs/process/WORK_COMPARED_WITH_DEVELOP"
+      "name": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-23/516-t01-hand-in-steps/results.md"
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
-      "name": "docs/records/measurements/2026-12-23/516-t01-hand-in-steps/results.md"
+      "name": "docs/process/WORK_COMPARED_WITH_DEVELOP"
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",

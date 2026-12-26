@@ -1,0 +1,26 @@
+{
+  "label": "RULED",
+  "summary": "The research record is written one file to an entry; the pages a reader opens are built from them, never committed",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a built page found edited or committed, or a check that had to read a whole page for one entry"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/tree_rules/src/guards/record_edit_hooks.rs re-aims or refuses an edit of a built page"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/record/src/record/reserve.rs gives a new entry its number"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the built pages that git tracks, and the question and drawing pages written by hand, counted by the command in a run's commands.txt"
+    }
+  ]
+}

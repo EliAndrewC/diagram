@@ -18,6 +18,7 @@ use l7r_gate_checks::checks::introduced;
 use l7r_gate_core::{delta_base, spec_dir, Reply};
 use l7r_records::features::archive::backfill_parts;
 use l7r_records::features::numbered::{numbered, Reader};
+use l7r_text::measurements;
 use serde_json::Value;
 
 use super::super::scratch_tree::standing;
@@ -131,7 +132,9 @@ impl Change {
             Row::Attributions => gone(Moved::ByPath, &["research", "rust", "docs"])?,
             Row::Money => self.passed_over_lost,
             Row::Register => has(&|p| {
-                p.starts_with("docs/process/audits/") || p.starts_with("docs/records/measurements/")
+                p.starts_with("docs/process/audits/")
+                    || p.starts_with(measurements::OLD)
+                    || measurements::unit(p).is_some()
             }),
         })
     }

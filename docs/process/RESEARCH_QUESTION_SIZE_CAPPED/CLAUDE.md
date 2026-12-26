@@ -2,6 +2,8 @@ A question of the research record holds at most 20,000 bytes of prose, and one t
 
 - `split_by_topic`: a question over the cap is split along its topics into questions a reader would ask, each with the notes its
   sentences cite. The first page keeps a sentence and a link where the moved part stood.
+- `joins_point`: the parts link to each other and say what the other is about; neither tells the other's evidence again. A split that would leave
+  a finding without what it needs to be understood is not made.
 
 **Refused** by `l7r-gate check question-size`:
 

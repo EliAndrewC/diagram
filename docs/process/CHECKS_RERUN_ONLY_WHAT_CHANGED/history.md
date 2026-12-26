@@ -35,7 +35,7 @@
 - **Taken**: `partial_rerun`. The GM ruled it: `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`.
 - **Reopens**: the re-runs no shorter than whole ones. 468 T205 found the first batches too few to say. Over the next four, reach kept 36
   to 66 of 74 guard suites, none red later, and no crate's check that its kept green did not spare already (468 T223,
-  `docs/records/measurements/2026-12-06/468-t223-partial-rerun/results.md`).
+  `docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-06/468-t223-partial-rerun/results.md`).
 
 ## A moved file and the tests that read it (2026-12-07 to -09, 477 T122, T246, T251)
 
@@ -63,7 +63,7 @@
 - **Taken**: `builder_runs_reached_tests`; the GM asked for selection within a crate (489 request.md, 2026-12-18). The 1,219 s are modeled,
   of 4,193 s in 18.3 hours, and the choosing itself costs about 2.1 s a call. Of 29 builder reds whose tests were found it would have
   missed four failing tests, each already known to fail at random
-  (`docs/records/measurements/2026-12-18/489-t70-own-crate-selection/results.md`).
+  (`docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/results.md`).
 - **Reopens**: a test red at promotion in a changed crate that its builder's checks had not run, in more than 1 of the last 50 landed
   tasks (a GUESS).
 

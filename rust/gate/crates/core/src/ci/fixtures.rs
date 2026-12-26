@@ -92,7 +92,7 @@ pub fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
     static REPO: LazyLock<Kept> = LazyLock::new(|| {
         Kept::of("kept-repo", |dir| {
             init(dir);
-            commit(dir, "l7r/diagram/m.py", "x = 1\n");
+            commit(dir, "map-data/m.py", "x = 1\n");
             git(dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
         })
     });
@@ -132,6 +132,6 @@ pub fn held_repo(tag: &str) -> l7r_os::tempdir::TempDir {
 fn based(dir: &Path) {
     git(dir, &["config", "user.email", "t@t"]);
     git(dir, &["config", "user.name", "t"]);
-    commit(dir, "l7r/diagram/m.py", "x = 1\n");
+    commit(dir, "map-data/m.py", "x = 1\n");
     git(dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
 }

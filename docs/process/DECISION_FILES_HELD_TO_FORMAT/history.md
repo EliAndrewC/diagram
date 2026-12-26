@@ -143,3 +143,11 @@
   every list but `names`, and an entry told from the base would stay there.
 - **Rejected**: refusing such a list at the landing: it is generated, and a batch would stop for what one command writes.
 - **Reopens**: the check over the whole tree naming a list that no command run by hand had touched.
+
+## A renamed rule and the verdicts recorded under its old name (2026-12-26, 529 T02)
+
+- **Weighed**: a rule's rename was refused on `docs/process/claims-index.json`, which quotes each citation as it was judged. Only a claims
+  round writes it, and a builder may not run one.
+- **Taken**: the index is not asked for its names of rules. The citation is asked where it stands, and a changed one is owed a new verdict.
+- **Rejected**: taking the rows out by hand, since that file is never written by hand; keeping the old name for a rule that says something else.
+- **Reopens**: a row whose old name misled a reader after the next claims round.

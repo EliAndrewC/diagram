@@ -34,6 +34,8 @@
     "docs/process/CITATION_QUOTES_ITS_SOURCE/history.md",
     "docs/process/CITATION_QUOTES_ITS_SOURCE/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
+    "docs/process/RECORD_ONE_HOME_PER_TOPIC/history.md",
+    "docs/process/RECORD_ONE_HOME_PER_TOPIC/refs.json",
     "rust/gate/crates/research/src/record/rules.rs",
     "rust/gate/crates/research/src/record/rules/tests.rs"
   ],
@@ -41,6 +43,10 @@
     {
       "file": "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/criteria.md",
       "name": ".claude/agents/record-format.md"
+    },
+    {
+      "file": "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/history.md",
+      "name": "S1900"
     },
     {
       "file": "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/history.md",

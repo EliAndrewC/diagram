@@ -26,6 +26,9 @@ const SOURCES: [(&str, &str); 2] = [
     ),
 ];
 
+// The lints that read plain comments, by name: clippy's `SAFETY:` comment lints (of its restriction group, so off unless asked for).
+const COMMENT_LINTS: [&str; 2] = ["undocumented_unsafe_blocks", "unnecessary_safety_comment"];
+
 // The views cache's first line: the hash of the code that computes a view (`SOURCES`) and of the Unicode version its `char` methods
 // read. A cache whose first line is another is thrown away whole.
 pub(super) fn stamp() -> String {
@@ -44,7 +47,8 @@ fn stamp_of(sources: &[(&str, &str)], unicode: (u8, u8, u8)) -> String {
     format!("l7r-rust views {}", sha256::hex(&all))
 }
 
-// One Rust file's views: its code id, its interface id, the files it compiles in and the module files it loads (`modules`). Built
+// One Rust file's views: its code id, its interface id, the files it compiles in, the module files it loads (`modules`) and
+// whether it names a lint that reads comments. Built
 // only by `View::of` and read back only by `View::parse`, both here, so what a kept line holds is computed by the hashed code alone.
 #[derive(Clone, PartialEq, Debug)]
 pub(super) struct View {
@@ -52,6 +56,7 @@ pub(super) struct View {
     interface: String,
     includes: Vec<String>,
     modules: Vec<String>,
+    lints: bool,
 }
 
 impl View {
@@ -62,6 +67,7 @@ impl View {
             interface: format!("interface:{}", sha256::hex(interface_text(text).as_bytes())),
             includes: included(path, text),
             modules: modules(path, text),
+            lints: COMMENT_LINTS.iter().any(|l| text.contains(l)),
         }
     }
 
@@ -81,13 +87,19 @@ impl View {
         &self.modules
     }
 
+    // Does the file name one of [`COMMENT_LINTS`], in whatever words? Only such a file can configure one.
+    pub(super) const fn names_a_comment_lint(&self) -> bool {
+        self.lints
+    }
+
     // The kept line, `<at>\t<code id>\t<interface id>\t<modules, space-separated>[\t<included>...]`, `at` the file's `<path> <blob
     // id>`.
     pub(super) fn line(&self, at: &str) -> String {
         format!(
-            "{at}\t{}\t{}\t{}\t{}\n",
+            "{at}\t{}\t{}\t{}\t{}\t{}\n",
             self.code,
             self.interface,
+            if self.lints { "names" } else { "" },
             self.modules.join(" "),
             self.includes.join("\t")
         )
@@ -99,6 +111,7 @@ impl View {
         let at = parts.next()?.to_owned();
         let code = parts.next()?.to_owned();
         let interface = parts.next()?.to_owned();
+        let lints = !parts.next()?.is_empty();
         let modules = parts
             .next()?
             .split_whitespace()
@@ -112,6 +125,7 @@ impl View {
                 interface,
                 includes,
                 modules,
+                lints,
             },
         ))
     }

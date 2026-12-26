@@ -84,10 +84,6 @@
     },
     {
       "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
-      "name": "docs/records/measurements/2026-12-09/477-t01-handover-cost/results.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
       "name": "470 T59"
     },
     {
@@ -129,6 +125,22 @@
     {
       "file": "docs/process/COORDINATOR_HANDOVER_NOTE/measurements.jsonl",
       "name": "docs/process/audits/coordinator-handover.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/measurements/2026-12-09/477-t01-handover-cost/results.md",
+      "name": "docs/process/audits/coordinator-handover.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/measurements/2026-12-09/477-t01-handover-cost/results.md",
+      "name": "470 T59"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/measurements/2026-12-09/477-t01-handover-cost/results.md",
+      "name": "470 T86"
+    },
+    {
+      "file": "docs/process/COORDINATOR_HANDOVER_NOTE/measurements/2026-12-09/477-t01-handover-cost/results.md",
+      "name": "477 T01"
     }
   ],
   "rules": [

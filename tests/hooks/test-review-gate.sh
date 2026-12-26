@@ -411,8 +411,8 @@ has "...and --undrawn, on a push that touches a map's spec" r6b 'failing r6b --u
 has "...asked too where the tool cannot say whether a drawing is made from the change" r6b \
   'echo drawn-from > "$G/fails"; "$T/oldtool/scripts/gates/review-gate.sh" main..HEAD > /dev/null 2>&1; [ -f "$G/redrawn" ]'
 # GUARD_EDIT_OK: feature 294 D2 - the rendering waiver is gone; drawing or placement code that moved must DECLARE its occasions
-mkrepo r3 withmap; mkdir -p .tooling specs/open/features/901-r l7r
-echo 'X = 1' > l7r/placer.py
+mkrepo r3 withmap; mkdir -p .tooling specs/open/features/901-r map-data
+echo 'X = 1' > map-data/placer.py
 printf -- '- [x] T01 the placer\n      research: rendering\n' > specs/open/features/901-r/tasks.md
 echo '{"feature_directory":"specs/open/features/901-r"}' > .tooling/feature.json; git add -A; git commit -qm placer
 check "placement code moved with no Occasions section in the active feature: refused" r3 blocked

@@ -64,7 +64,7 @@ fn the_base_is_the_merge_base_else_head_else_nothing() {
         (String::new(), "no commits yet".to_owned())
     );
     // with no base, every folder is new, every declared line owed, and untracked code needs declaring
-    put(&empty, "l7r/diagram/x.py", "x\n");
+    put(&empty, "map-data/x.py", "x\n");
     assert!(check_declared(&empty).is_some());
     // (a frozen exhibit, a map the pool holds that owes no review of its own)
     map(&empty, "pool/legacy", "m", &[]);
@@ -557,13 +557,12 @@ fn undeclared_drawing_code_is_refused() {
     let r = repo("code");
     assert_eq!(check_declared(&r), None);
     for i in 0..7 {
-        put(&r, &format!("l7r/diagram/t{i}.py"), "x = 1\n");
+        put(&r, &format!("map-data/t{i}.py"), "x = 1\n");
     }
-    put(&r, "l7r/diagram/ci/gate.py", "x\n");
-    put(&r, "l7r/diagram/tests/t.py", "x\n");
+    put(&r, "map-data/tests/t.py", "x\n");
     put(&r, "pool/hamlets/m/m.svg", "<svg/>\n");
     let refusal = check_declared(&r).unwrap();
-    assert!(refusal.starts_with("drawing or placement code moved (l7r/diagram/t0.py, l7r/diagram/t1.py, l7r/diagram/t2.py, l7r/diagram/t3.py, l7r/diagram/t4.py and 3 more)"));
+    assert!(refusal.starts_with("drawing or placement code moved (map-data/t0.py, map-data/t1.py, map-data/t2.py, map-data/t3.py, map-data/t4.py and 3 more)"));
 }
 
 // Committed drawing code is refused until the feature declares its occasion.
@@ -571,9 +570,9 @@ fn undeclared_drawing_code_is_refused() {
 #[test]
 fn committed_drawing_code_is_refused_until_an_occasion_is_declared() {
     let r2 = repo("code2");
-    put(&r2, "l7r/diagram/x.py", "x\n");
+    put(&r2, "map-data/x.py", "x\n");
     commit(&r2, "code");
-    assert!(check_declared(&r2).unwrap().contains("(l7r/diagram/x.py)"));
+    assert!(check_declared(&r2).unwrap().contains("(map-data/x.py)"));
     feature(&r2, "900-x", "- [ ] T1\n\n## Occasions\n\n- none: a test\n");
     assert!(check_declared(&r2).is_some());
     started(&r2, "900-x", "T1");
@@ -593,16 +592,14 @@ fn committed_drawing_code_is_refused_until_an_occasion_is_declared() {
 fn at_a_hand_in_the_pending_message_s_occasion_line_answers_drawing_code_moved() {
     let r = repo("pending");
     let base = git(&r, &["rev-parse", "HEAD"]).unwrap();
-    put(&r, "l7r/diagram/x.py", "x\n");
+    put(&r, "map-data/x.py", "x\n");
     gits(&r, "git add -A");
     let asked = |msg: &str| {
         l7r_gate_core::delta_base::with(&base, || {
             l7r_gate_core::pending_message::with(msg, || check_declared(&r))
         })
     };
-    assert!(asked("fix-up: a gap")
-        .unwrap()
-        .contains("(l7r/diagram/x.py)"));
+    assert!(asked("fix-up: a gap").unwrap().contains("(map-data/x.py)"));
     let msg = "fix-up: a gap\n\nOccasion: none: a test closing a coverage gap\n";
     assert_eq!(asked(msg), None);
 }
@@ -612,11 +609,11 @@ fn at_a_hand_in_the_pending_message_s_occasion_line_answers_drawing_code_moved()
 #[test]
 fn drawing_code_only_moved_is_no_change() {
     let r3 = repo("code3");
-    put(&r3, "l7r/diagram/a.py", "x = 1\n");
+    put(&r3, "map-data/a.py", "x = 1\n");
     commit(&r3, "a");
     gits(
         &r3,
-        "git update-ref refs/remotes/origin/main HEAD && git mv l7r/diagram/a.py l7r/diagram/b.py",
+        "git update-ref refs/remotes/origin/main HEAD && git mv map-data/a.py map-data/b.py",
     );
     assert_eq!(check_declared(&r3), None);
 }

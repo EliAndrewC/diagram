@@ -93,11 +93,11 @@ echo "3. a change the gate does not see (feature 405 T41, D15)"
 # a tree with the gate's own tools: a claims-round record passes; code does not, nor a `.rs` comment (never unseen), nor a `.py`
 # docstring since feature 449 T247 deleted `codeid.py`, which this section copied in (a `.py` file's id is its blob id now)
 S=$(mktemp -d); git -C "$S" init -q
-mkdir -p "$S/scripts/gates" "$S/l7r/diagram" "$S/rust/x" "$S/docs/settings" "$S/.tooling/logs" "$S/docs/generated"
+mkdir -p "$S/scripts/gates" "$S/map-data" "$S/rust/x" "$S/docs/settings" "$S/.tooling/logs" "$S/docs/generated"
 # (`preflight.py` and `usage_log.py` were copied here too, and are gone: the preflight is the gate's since 449 T071, the usage log's
 # writer since 449 T129; the gate's wrapper below answers for both)
 printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > "$S/scripts/gates/l7r-gate.sh"; chmod +x "$S/scripts/gates/l7r-gate.sh"
-printf 'def f(x):\n    """Research: a claim - NONE"""\n    return x\n' > "$S/l7r/diagram/m.py"
+printf 'def f(x):\n    """Research: a claim - NONE"""\n    return x\n' > "$S/map-data/m.py"
 printf '// Research: a claim - NONE\nfn f(x: i32) -> i32 {\n    x + 1\n}\n' > "$S/rust/x/m.rs"
 printf '{}\n' > "$S/docs/generated/claims-index.json"
 printf 'done:\n\t@sleep %s\n' "$NAP" > "$S/Makefile"
@@ -106,7 +106,7 @@ git -C "$S" add -A; git -C "$S" -c user.email=t@t -c user.name=t commit -qm base
 ( cd "$S" && setsid nohup make done </dev/null >/dev/null 2>&1 & )
 gate_stands "$S"
 DOC=$(printf '{"tool_name":"Edit","tool_input":{"file_path":"%s/rust/x/m.rs","old_string":"a claim - NONE","new_string":"a claim reworded - NONE"}}' "$S")
-PYDOC=$(printf '{"tool_name":"Edit","tool_input":{"file_path":"%s/l7r/diagram/m.py","old_string":"a claim - NONE","new_string":"a claim reworded - NONE"}}' "$S")
+PYDOC=$(printf '{"tool_name":"Edit","tool_input":{"file_path":"%s/map-data/m.py","old_string":"a claim - NONE","new_string":"a claim reworded - NONE"}}' "$S")
 CODE=$(printf '{"tool_name":"Edit","tool_input":{"file_path":"%s/rust/x/m.rs","old_string":"x + 1","new_string":"x + 2"}}' "$S")
 check "an Edit of a claim comment in a .rs file: refused" 2 "$(run "$S" "$DOC")"
 check "an Edit of a .py docstring: refused, its id its bytes since 449 T247" 2 "$(run "$S" "$PYDOC")"

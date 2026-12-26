@@ -29,7 +29,7 @@ Why each is the rule, in the GM's words: [`research-record-rules.md`](../docs/gu
 | two sections a reader could confuse | `confusables.json` |
 | the copy of a cited page | its row in `archive/`; the copy itself is in a private repository (`downloads.md`) |
 | the download list | `to-download/`, its `part-NNN.md` files read in order |
-| a glossary term | `l7r/diagram/interactive/assets/glossary/<range>/NNNN-<term>.json`, filed the same way; `research/assets/glossary-variants.txt` maps a word to its term |
+| a glossary term | `map-data/interactive/assets/glossary/<range>/NNNN-<term>.json`, filed the same way; `research/assets/glossary-variants.txt` maps a word to its term |
 | how a record page looks and behaves | `research/assets/`: `record.css`, `record.js`, `site.css`, `site.js`, `theme.js` |
 | the money conversions | `research/assets/money-conversions.json`, copied from gm-assistant by `make money-conversions`; `money-eras-awaiting.json` beside it, the eras it still lacks |
 | the page a reader opens | `site/`, built by `make record`: never committed, never edited |
@@ -49,6 +49,9 @@ Why each is the rule, in the GM's words: [`research-record-rules.md`](../docs/gu
 - Edit the question's file, then `make record` (`CHECK=1` writes nothing and names every refusal). A new question or registry
   entry is `make reserve`; a renamed heading is `make fragment-move`, which mends every pointer to it; a regrouping is an edit to
   `contents.json` alone.
+<!-- PROCESS: RECORD_BUILT_FROM_FRAGMENTS.built_not_edited, RECORD_BUILT_FROM_FRAGMENTS.prefix_reserved -->
+<!-- PROCESS: RECORD_PLACED_BY_TAGS.regrouped_in_one_file -->
+<!-- PROCESS: RESEARCH_SESSION_LOAD_CAPPED.four_questions, RESEARCH_SESSION_LOAD_CAPPED.ten_keys -->
 - A write session takes at most four questions and ten new registry keys.
 - Every page is read through `make source-pages ... SOUGHT="..."`, its outcome recorded with `make source-outcome`.
 - A question's prose, its HTML comments counted, stays under 20,000 bytes (`make question-sizes`). One over it is split by its
@@ -66,12 +69,14 @@ A casual RPG enthusiast who clicked through from a map, not the next session.
 - Anything for a session is an HTML comment: a feature, a task, a make target, an engine name, a search's date and terms, a GM
   ruling and the file that holds its words. The visible text tells a decision as the project's choice.
 - No history of the document in the document: a changed finding is rewritten, and git holds the old wording.
+<!-- PROCESS: RECORD_ONE_HOME_PER_TOPIC.specification_marked, RECORD_ONE_HOME_PER_TOPIC.not_written_twice -->
 - How the maps draw a thing goes on the drawing page, in real feet, with the rule the map follows. A rule the engine's code
   already states with its reasoning is not written again.
 - A subject a reader would not think to ask about opens with a `<p class="intro">` saying why it is here.
 
 ## What a claim owes
 
+<!-- PROCESS: RENDERING_DECISION_LABELED.five_classes, RESEARCH_BEFORE_GUESS.unresearched_allowed -->
 **One of five labels**, the same word in the entry, the code and the map's notes: accurate; deviation (the setting differs from
 history); convention (a mark drawn at another size or color so the map reads); guess (searched for, the record silent: it owes an
 absence note); unresearched (not yet searched: it owes no note until `make research-backlog` reaches it).
@@ -91,12 +96,14 @@ absence note); unresearched (not yet searched: it owes no note until `make resea
 The one exception: the GM's own campaign notes are canon. Their `l7r-*` keys keep the link to their registry entry, which cites the
 notes on GitHub.
 
+<!-- PROCESS: SOURCE_JUDGED_BEFORE_USE.judged_first, SOURCE_JUDGED_BEFORE_USE.explained_once -->
 **A source** has a registry entry saying what the work is and why it applies, with its limits, and is judged by the
 `source-applicability` agent before its numbers or details reach a map or a rule. Search the registry by URL before making a new
 key. Nothing is quoted from memory, and nothing links to a URL nobody fetched.
 
 ## Comparative money sources
 
+<!-- PROCESS: MONEY_SOURCES_ONLY_COMPARED.never_sets_value, MONEY_SOURCES_ONLY_COMPARED.money_questions_only -->
 A European source never shapes a map. The one use for another society's money (a Regency household's wages, say) is a yardstick for
 players: the source is tagged `comparative`, cited only by a question tagged `subject=comparative,money`, never for a koku's value,
 a Rokugani price or anything on a map, and not sought unless the GM asks for it or approves it.

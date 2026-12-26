@@ -676,13 +676,20 @@ fn the_scope_at_the_hand_in_is_the_close_out_s() {
     // its close-out may write the records its own steps do, no more
     let own = l7r_records::procedure::close_out::title("375", "T06", "XX_FIXTURE");
     std::fs::write(dir.join("tasks.md"), format!("{tasks}- [ ] T08 {own}\n")).unwrap();
-    std::fs::create_dir_all(root.join("docs/records/measurements")).unwrap();
-    std::fs::write(root.join("docs/records/measurements/f.md"), "a figure\n").unwrap();
+    std::fs::create_dir_all(root.join("docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements"))
+        .unwrap();
+    std::fs::write(
+        root.join("docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/f.md"),
+        "a figure\n",
+    )
+    .unwrap();
     git(&root, &["add", "-A"]);
     let wider = git(&root, &["write-tree"]);
     let ask = |t: &str| scope_at_hand_in(&root, &dir, ("HEAD^", wider.trim()), t);
     assert_eq!(ask("T08"), both);
-    assert!(ask("T06").iter().any(|w| w.starts_with("docs/records/")));
+    assert!(ask("T06")
+        .iter()
+        .any(|w| w.starts_with("docs/process/CLOSE_OUT")));
     let unnamed = at("HEAD^", "T07");
     assert_eq!(
         unnamed,

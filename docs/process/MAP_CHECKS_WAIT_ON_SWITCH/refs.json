@@ -49,8 +49,11 @@
     "docs/process/COVERAGE_FLOOR_FULL/CLAUDE.md",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/why.md",
+    "docs/process/DISK_SWEPT_BY_AGE/refs.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
+    "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/VALIDATION_STOPS_APART/refs.json",
+    "docs/process/audits/map-work-switch.md",
     "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/ci/src/ci/switches.rs",
     "rust/gate/crates/ci/src/ci/switches/tests.rs",
@@ -79,10 +82,6 @@
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/CLAUDE.md",
       "name": "rust/phases"
-    },
-    {
-      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/history.md",
-      "name": "docs/records/measurements/2026-12-16/477-t651-map-split/results.md"
     },
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/history.md",
@@ -115,6 +114,86 @@
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/ident.json",
       "name": "rust/guard/shared/lane/src/tiers/tests.rs"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+      "name": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/results.md"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+      "name": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/results.md"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+      "name": "docs/records"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+      "name": "rust/browser"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+      "name": "rust/embed"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+      "name": "rust/gate/crates/core"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+      "name": "rust/gate/crates/pool"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+      "name": "rust/gate/crates/registry"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+      "name": "rust/gate/crates/research"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+      "name": "rust/phases"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+      "name": "rust/phases/src"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+      "name": "rust/phases/src/driver"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+      "name": "477 T281"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+      "name": "477 T651"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+      "name": "477 T697"
     },
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/why.md",

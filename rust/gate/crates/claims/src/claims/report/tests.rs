@@ -124,7 +124,7 @@ fn a_form_problem_in_a_changed_file_refuses_and_the_base_tree_is_read() {
     base_tree(&root, "HEAD", &into).unwrap();
     assert!(
         into.join("research/questions/0001-gap.html").is_file()
-            && into.join("l7r/diagram/hamletgen").is_dir()
+            && into.join("map-data/hamletgen").is_dir()
             && into.join("rust/phases/src/lib.rs").is_file()
     );
     // git's own refusal of an archive, as `e2e.rs` meets it
@@ -413,11 +413,10 @@ fn a_split_procedure_document_s_part_carries_its_form_problems_and_its_base() {
     assert!(got[0].starts_with("map-data/buildings/drawing.md:14 Deep: no claim"));
 }
 
-// Catches a base from after the map data's move that is unpacked with a link to nothing.
+// Catches a base unpacked without the map data's folder.
 #[test]
-fn a_base_tree_with_the_map_data_moved_holds_its_files() {
+fn a_base_tree_holds_the_map_data_s_files() {
     let root = crate::record::testkit::record("claims-report-moved");
-    crate::record::testkit::move_map_data(&root);
     let into = crate::checks::scratch("claims-report-moved-base");
     base_tree(&root, "HEAD", &into).unwrap();
     assert!(into.join(crate::record::testkit::WELL).is_file());

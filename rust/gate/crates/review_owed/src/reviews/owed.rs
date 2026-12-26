@@ -57,14 +57,14 @@ pub(super) fn re(pattern: &str) -> Regex {
 }
 
 static DATA_KIND: LazyLock<Regex> = LazyLock::new(|| re(r#"data-kind="([^"]+)""#));
-// Drawing or placement code, by its path, a change to which is refused until an occasion is declared: Python under `l7r/` (none stands
-// there today), never the incremental gate's in `l7r/diagram/ci/`, which draws and places nothing; and a pool map's spec, since the
+// Drawing or placement code, by its path, a change to which is refused until an occasion is declared: Python under `map-data/` (none stands
+// there today); and a pool map's spec, since the
 // spec is its drawing - a hamlet's `.spec.json`, a compound's `.compound.json`, a hand sheet's `.svg`.
 //
 // The Rust engines' code is not listed. A change to it that redraws an element owes that element's glyph-check, read from the change
 // (`redrawn`), and needs no declaration; one that redraws no element is refused undeclared as these paths are (`redrawn::placed`).
 static CODE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^(l7r/(?!diagram/ci/).+\.py|pool/.+\.(spec\.json|compound\.json|svg))$"));
+    LazyLock::new(|| re(r"^(map-data/.+\.py|pool/.+\.(spec\.json|compound\.json|svg))$"));
 
 pub(super) fn found(re: &Regex, text: &str) -> bool {
     re.is_match(text).unwrap_or(false)

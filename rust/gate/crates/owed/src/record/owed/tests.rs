@@ -373,7 +373,7 @@ fn a_depiction_answered_under_amendment_1_is_not_unanswered() {
 // nor the other's commit.
 #[test]
 fn pop_ups_are_read_each_as_its_file_stood_at_its_answer() {
-    const BOARD: &str = "l7r/diagram/interactive/assets/modals/hamlet/notice-board.md";
+    const BOARD: &str = "map-data/interactive/assets/modals/hamlet/notice-board.md";
     let (base, _) = well_redrawn("owed-then-each");
     let root = base.join("diagram");
     let text = |rel: &str, drawn: &str| {
@@ -743,7 +743,7 @@ fn an_old_answer_is_never_taken_for_a_docstring_modal() {
     // a pop-up whose origin is a module's line, as one read from a class docstring has it (the registry reads none now): there is no
     // file to read as it stood when the answer was given
     let docstring = modals::Modal {
-        origin: "l7r/diagram/interactive/classes/homestead.py:6".to_owned(),
+        origin: "map-data/interactive/classes/homestead.py:6".to_owned(),
         ..modals::find(&now, "hamlet/notice-board").unwrap().clone()
     };
     let now = vec![docstring];

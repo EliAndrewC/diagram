@@ -93,9 +93,9 @@ coverage step passing a median of 3 minutes a builder. Built into the brief's bl
 
 **Measurement it rests on** (2026-11-26, one tier): the full checks ran twice a task (a builder's closing checks, two to four
 runs, then the landing's gate); closing checks were 63% of a small task's builder clock
-(`docs/records/measurements/2026-11-26/task-route/m11-results.md`); of a three-builder run's compile minutes coverage builds were 57.9
+(`F449/measurements/2026-11-26/task-route/m11-results.md`); of a three-builder run's compile minutes coverage builds were 57.9
 and coverage runs 19.8 against lint 33.2 and test builds 6.2, every memory and compiler peak falling where three trees were in
-a coverage build at once (`docs/records/measurements/2026-11-26/builder-count/slot-coincide.py`); in round one (three warm builders,
+a coverage build at once (`docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-26/builder-count/slot-coincide.py`); in round one (three warm builders,
 one tier) five landing attempts failed on something other than the task landed. Two fresh builders that day closed out others'
 work, coverage gaps among them, in 8 and 22 minutes.
 

@@ -2,7 +2,7 @@
 
 - **Weighed**: main merged into `staging` after the landing, as before; the batch merged into `staging` as soon as its fix is written; the
   fix put on `staging` first and copied to the batch; or one long-lived branch in place of two. The figures here
-  are from `docs/records/measurements/2026-12-19/497-t42-validation-repair-return/results.md`.
+  are from `docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/results.md`.
 - **Rejected**: after the landing alone: of 429 takings of main 60 stopped, 48 of them with a fix-up in main, and `staging` lacked main
   1,021 minutes over those 48. A fresh builder then had to learn both sides.
 - **Rejected**: the fix on `staging` first: replayed on the 48, 28 stop as the fix is put there and 7 more stop later.

@@ -77,7 +77,7 @@ fn names_read_off_units_and_paths() {
         "q:0105"
     );
     assert_eq!(
-        subject_of_path("l7r/diagram/interactive/assets/modals/sheet/bath.md"),
+        subject_of_path("map-data/interactive/assets/modals/sheet/bath.md"),
         "modal:sheet/bath"
     );
     assert_eq!(subject_of_path("docs/a.md"), "");
@@ -907,13 +907,13 @@ fn a_session_s_own_fixes_between_rounds_count_the_next_round() {
     // The first round's EDIT is applied inside a longer sentence, and the session adds, then takes out, a Guesses bullet by hand. The
     // later rounds read that text for the first time, yet they are repeats: a first look is text that other checks' EDITs added.
     let root = clone_at("barracks");
-    let modal = root.join("l7r/diagram/interactive/assets/modals/sheet/barracks.md");
+    let modal = root.join("map-data/interactive/assets/modals/sheet/barracks.md");
     std::fs::create_dir_all(modal.parent().unwrap()).unwrap();
     let head = "A rowhouse was a long, narrow building. A country jin'ya's rows could be thatched, as Sayama's were,\n";
     let first = format!("{head}and a gate rowhouse tiled; one row has earth walls as it stands today, and what an office's staff row was walled with is not recorded.\n\nGuesses:\n- {{0097#many-men-share-dwelling}}\n- {{0116#stable-stands-smaller-than}}\n");
     std::fs::write(&modal, &first).unwrap();
     let mut state = json!({"feature": "999-x"});
-    let edit = "modal-form: barracks - 1 finding\n\nEDIT l7r/diagram/interactive/assets/modals/sheet/barracks.md\n<<<\nand a gate rowhouse tiled; one row has earth walls as it stands today\n===\nand a gate rowhouse was tiled; one row has earth walls as it stands today\n>>>\n";
+    let edit = "modal-form: barracks - 1 finding\n\nEDIT map-data/interactive/assets/modals/sheet/barracks.md\n<<<\nand a gate rowhouse tiled; one row has earth walls as it stands today\n===\nand a gate rowhouse was tiled; one row has earth walls as it stands today\n>>>\n";
     assert_eq!(barracks_round(&mut state, &root, "r1", edit), "");
     let applied = first.replace("rowhouse tiled", "rowhouse was tiled");
     let by_hand = applied.replace(
@@ -935,7 +935,7 @@ fn a_session_s_own_fixes_between_rounds_count_the_next_round() {
     // the third round is held for the round arbiter
     assert!(third.contains("round 3 of `modal-form` on modal:sheet/barracks passes its cap of 2"));
     let other = clone_at("barracks-other");
-    let modal = other.join("l7r/diagram/interactive/assets/modals/sheet/barracks.md");
+    let modal = other.join("map-data/interactive/assets/modals/sheet/barracks.md");
     std::fs::create_dir_all(modal.parent().unwrap()).unwrap();
     std::fs::write(&modal, &first).unwrap();
     let mut state = json!({"feature": "999-x"});
@@ -943,7 +943,7 @@ fn a_session_s_own_fixes_between_rounds_count_the_next_round() {
         barracks_round(&mut state, &other, "r1", "modal-form: 0 findings"),
         ""
     );
-    let research = "modal-research: barracks\n\nEDIT l7r/diagram/interactive/assets/modals/sheet/barracks.md\n<<<\nas it stands today\n===\nas it stands today. A second row was boarded\n>>>\n";
+    let research = "modal-research: barracks\n\nEDIT map-data/interactive/assets/modals/sheet/barracks.md\n<<<\nas it stands today\n===\nas it stands today. A second row was boarded\n>>>\n";
     let mut ask = req(
         "x1",
         "modal-research",

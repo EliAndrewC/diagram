@@ -3,8 +3,8 @@
 Building maps and settlement maps are one project in one repository.
 <!-- PROCESS: MAP_KINDS_NAMED_IN_WORDS.no_mode_letters, MAP_KINDS_NAMED_IN_WORDS.quotation_keeps_letters -->
 
-Working on the engine (`rust/building_maps/`, `rust/phases/`, and the data and words here in `l7r/diagram/`), as opposed to drawing a map with it
-(that is "Drawing a map" below). This file auto-loads under `l7r/diagram/`, and `pool/CLAUDE.md`
+Working on the engine (`rust/building_maps/`, `rust/phases/`, and the data and words here in `map-data/`), as opposed to drawing a map with it
+(that is "Drawing a map" below). This file auto-loads under `map-data/`, and `pool/CLAUDE.md`
 imports it. The project-wide doctrine - iterate once and gate once, the regression baseline in a
 detached worktree, fix what you find, build what was asked, reviews on their occasion, the research ladder
 and knobs, the `Research:` claims gate - is the root [`CLAUDE.md`](../CLAUDE.md); this file holds only what is
@@ -43,7 +43,7 @@ history, and nothing here is Python.
 | [`interactive/modals.md`](interactive/modals.md), [`modals-particular.md`](interactive/modals-particular.md) | you write or check what a pop-up says |
 | [`docs/process/TEST_COST_EARNED/`](../docs/process/TEST_COST_EARNED/CLAUDE.md) | you are adding a test that rolls a map, or asking why the suite costs what it does |
 | [`docs/process/rust-code.md`](../docs/process/rust-code.md) | you write or review Rust: lint exceptions, function length, tests, constants, lists that repeat code |
-| [`l7r/diagram/interactive/page-drawing.md`](interactive/page-drawing.md) | a page is slow, a merge or a hover is wrong, or you edit what the wet paddy's pop-up says |
+| [`map-data/interactive/page-drawing.md`](interactive/page-drawing.md) | a page is slow, a merge or a hover is wrong, or you edit what the wet paddy's pop-up says |
 
 Deferred engineering is filed as features; `make open-features` lists the open ones. The append-only run
 records (run, perf, bypass and cohort logs) are the repository's store, `<git common dir>/l7r-records/`

@@ -10,7 +10,7 @@
 - **Weighed**: whether running the new tests before the code earns its compile, by the GM's test of it (494 `request.md`,
   2026-12-19): not if it only ever fails as expected, but if it often warns of a fault in the design.
 - **Rejected**: keeping the run for every task: it caught one empty test, 489 T99's, against an estimated 1 to 3% of builder time
-  saved without it (`docs/records/measurements/2026-12-19/red-first/results.md`).
+  saved without it (`measurements/2026-12-19/red-first/results.md`).
 - **Rejected**: dropping it whole: a fix for a fault never seen would have no proof the fault is real.
 - **Taken**: `run_with_the_code` and `unseen_fault_shown_first`, for `why.md`'s reasons; `says_what_it_catches` and
   `no_logic_covered_only` stay from the order it replaced.
