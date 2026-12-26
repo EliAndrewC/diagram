@@ -27,6 +27,23 @@ pub struct Loop {
     pub leftover: f64,
 }
 
+impl Loop {
+    // Adds what the same run blocked in another stretch of the window.
+    pub(super) fn add(&mut self, o: &Self) {
+        for (k, secs) in &o.blocked {
+            self.block(k, *secs);
+        }
+        self.leftover += o.leftover;
+    }
+
+    fn block(&mut self, k: &Key, secs: f64) {
+        match self.blocked.iter_mut().find(|(x, _)| x == k) {
+            Some(e) => e.1 += secs,
+            None => self.blocked.push((k.clone(), secs)),
+        }
+    }
+}
+
 impl Ix<'_> {
     // Where the run `i` is a builder's wait loop, that builder's last stop.
     pub(super) fn loop_reported(&self, i: usize) -> Option<f64> {
@@ -65,11 +82,7 @@ impl Ix<'_> {
         let Some(k) = to else {
             return;
         };
-        let row = self.loop_row(l, i);
-        match row.blocked.iter_mut().find(|(x, _)| x == k) {
-            Some(e) => e.1 += secs,
-            None => row.blocked.push((k.clone(), secs)),
-        }
+        self.loop_row(l, i).block(k, secs);
     }
 
     // Notes `secs` of the wait-loop run `i` in flight during a wait after its builder reported, blocking nothing.

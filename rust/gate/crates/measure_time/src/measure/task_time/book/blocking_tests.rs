@@ -166,7 +166,7 @@ fn a_page_session_blocks_only_the_task_its_brief_names() {
         let ix = Ix::new(&world);
         let mut l = Ledger::default();
         ix.book_seg(&mut l, &seg, (0.0, 10.0), Some(&seg.key), 0);
-        l.at_once = at_once(&world, &ix, &[], &std::collections::HashSet::new());
+        l.at_once = window::at_once(&ix, &[], &HashSet::new(), world.window);
         l
     };
     let block = |l: &Ledger, c: &str| {

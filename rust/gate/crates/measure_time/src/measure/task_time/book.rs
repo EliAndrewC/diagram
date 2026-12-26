@@ -85,6 +85,30 @@ impl Ledger {
         e.block += c.block;
         e.fg += c.fg;
     }
+
+    // Adds the time of `o`, another stretch of the same window. What is counted is no part of it (`days`).
+    fn add_time(&mut self, o: &Self) {
+        for ((key, cat, target), c) in &o.cells {
+            self.add(key, cat, target, *c);
+        }
+        for (cat, secs) in &o.free {
+            *self.free.entry(cat.clone()).or_default() += secs;
+        }
+        for (n, secs) in self.at_once.iter_mut().zip(o.at_once) {
+            *n += secs;
+        }
+        for (own, more) in [(&mut self.own, &o.own), (&mut self.stopped, &o.stopped)] {
+            for (k, secs) in more {
+                *own.entry(k.clone()).or_default() += secs;
+            }
+        }
+        for (id, more) in &o.loops {
+            match self.loops.get_mut(id) {
+                Some(row) => row.add(more),
+                None => drop(self.loops.insert(id.clone(), more.clone())),
+            }
+        }
+    }
 }
 
 // A phase of a page session. A detached runner starts it, so no Bash run holds it.
@@ -361,6 +385,12 @@ impl<'a> Ix<'a> {
         };
         ix.book_keys(&pre_key);
         ix
+    }
+
+    // Whether the actor `who` is a review agent.
+    fn reviews(&self, who: &str) -> bool {
+        let agent = self.agent_of.get(who);
+        agent.is_some_and(|&a| review_cat(&self.w.agents[a].kind).is_some())
     }
 
     fn span(&self, c: Cand) -> (f64, f64) {
@@ -814,94 +844,55 @@ fn block(l: &mut Ledger, blocked: Option<&Key>, (cat, target): (&str, &str), sec
     }
 }
 
-// Books all the time of the world.
+// Books all the time of the world, a day at a time ([`days`]).
 //
 // # Errors
 //
 // A line has no time that can be read.
 pub fn book(w: &World) -> Result<Ledger, Raised> {
-    let (mut ix, caps) = (Ix::new(w), capped::windows(w.stream)?);
-    let mut lines: HashMap<String, Vec<&Event>> = HashMap::new();
-    let mut order: Vec<String> = Vec::new();
-    for e in w.stream {
-        let ev = or_s(e, "ev");
-        let who = match ev.as_str() {
-            "PreToolUse" | "PostToolUse" | "PostToolUseFailure" => actor(e),
-            "Stop" | "UserPromptSubmit" => format!("s:{}", or_s(e, "sid")),
-            "SubagentStart" | "SubagentStop" => or_s(e, "aid"),
-            _ => continue,
-        };
-        if !lines.contains_key(&who) {
-            order.push(who.clone());
-        }
-        lines.entry(who).or_default().push(e);
-    }
-    for who in &order {
-        // an actor's lines are let go as they are cut
-        let own = lines.remove(who).unwrap_or_default();
-        let segs = ix.segments(who, &own, !who.starts_with("s:"))?;
-        let mut segs = capped::split(segs, who, &caps);
-        // a list grown by doubling holds up to twice its length, and these are held to the end
-        segs.shrink_to_fit();
-        ix.segs.insert(who.clone(), segs);
-    }
-    let mut l = Ledger::default();
-    let (lo, hi) = w.window;
-    // A page session is a detached `claude` session and logs like a main one. Its phases are its minutes, and its turns are nobody's
-    // clock.
-    let paged: HashSet<String> = w.pages.iter().map(|p| format!("s:{}", p.sid)).collect();
-    // MINUTES. A review agent's foreground run is left out, since the agent's whole span is booked.
-    for (i, r) in w.runs.runs.iter().enumerate() {
-        let review_fg = (!r.bg
-            && ix
-                .agent_of
-                .get(r.by.as_str())
-                .is_some_and(|&a| review_cat(&w.agents[a].kind).is_some()))
-            || (r.by.is_empty() && paged.contains(&format!("s:{}", r.sid)));
+    Ok(book_from(w, w.window.0)?.1)
+}
+
+// The actors in the order they first speak, and which of them are page sessions.
+type Actors<'o> = (&'o [String], &'o HashSet<String>);
+
+// MINUTES of the runs. A review agent's foreground run is left out, since the agent's whole span is booked, and a page session's too.
+fn run_minutes(ix: &Ix, paged: &HashSet<String>, (lo, hi): (f64, f64), l: &mut Ledger) {
+    for (i, r) in ix.w.runs.runs.iter().enumerate() {
         let (x, y) = (r.t0.max(lo), r.t1.min(hi));
-        // A run is counted only where it ran inside the window; an earlier one was read for a landed task's whole time.
-        if r.t1 >= lo && r.t0 <= hi {
-            *l.runs
-                .entry(((*ix.run_key[i]).clone(), ix.run_cats[i].1.to_string()))
-                .or_default() += 1;
-            l.ran
-                .entry((*ix.run_key[i]).clone())
-                .or_default()
-                .extend(r.split.ran.iter().cloned());
+        if y <= x {
+            continue;
         }
-        l.books_to
-            .insert(ix.run_cats[i].1.to_string(), ix.run_cats[i].0.to_string());
-        if !review_fg && y > x {
-            ix.book_run(&mut l, i, (x, y), As::Minutes, false);
+        let review_fg = (!r.bg && ix.reviews(r.by.as_str()))
+            || (r.by.is_empty() && paged.contains(&format!("s:{}", r.sid)));
+        if !review_fg {
+            ix.book_run(l, i, (x, y), As::Minutes, false);
         }
     }
-    for who in order.iter().filter(|w| !paged.contains(*w)) {
-        let review = ix
-            .agent_of
-            .get(who.as_str())
-            .is_some_and(|&a| review_cat(&w.agents[a].kind).is_some());
-        for s in ix.segs[who].iter().filter(|_| !review) {
-            if let What::Own(cat) = &s.what {
-                let (x, y) = (s.t0.max(lo), s.t1.min(hi));
-                if y > x && !cat.starts_with("the GM") && !cat.starts_with("idle") {
-                    l.add(
-                        &s.key,
-                        cat,
-                        "",
-                        Cell {
-                            min: y - x,
-                            ..Cell::default()
-                        },
-                    );
-                }
+}
+
+// MINUTES of the actors' own turns and calls.
+fn own_minutes(ix: &Ix, (order, paged): Actors, (lo, hi): (f64, f64), l: &mut Ledger) {
+    for who in order
+        .iter()
+        .filter(|w| !paged.contains(*w) && !ix.reviews(w))
+    {
+        for s in &ix.segs[who] {
+            let What::Own(cat) = &s.what else { continue };
+            let (x, y) = (s.t0.max(lo), s.t1.min(hi));
+            if y > x && !cat.starts_with("the GM") && !cat.starts_with("idle") {
+                let c = Cell {
+                    min: y - x,
+                    ..Cell::default()
+                };
+                l.add(&s.key, cat, "", c);
             }
         }
     }
-    span_minutes(w, &ix, &mut l);
-    builder_minutes(w, &ix, &mut l);
-    l.at_once = at_once(w, &ix, &order, &paged);
-    (l.own, l.stopped) = own_path(w, &ix, &order);
-    // BLOCKING: each main session's own time.
+}
+
+// BLOCKING: each main session's own time.
+fn block_of(ix: &Ix, (order, paged): Actors, (lo, hi): (f64, f64), l: &mut Ledger) {
     for who in order
         .iter()
         .filter(|w| w.starts_with("s:") && !paged.contains(*w))
@@ -909,15 +900,33 @@ pub fn book(w: &World) -> Result<Ledger, Raised> {
         for s in &ix.segs[who] {
             let (x, y) = (s.t0.max(lo), s.t1.min(hi));
             if y > x {
-                ix.book_seg(&mut l, s, (x, y), Some(&s.key), 0);
+                ix.book_seg(l, s, (x, y), Some(&s.key), 0);
             }
         }
     }
-    Ok(l)
+}
+
+// What is counted over the window `(lo, hi)`, and not timed: its runs and what they held, and its builders with their seconds, those of
+// the ones that run as sessions of their own in `headless`.
+fn counted(ix: &Ix, (lo, hi): (f64, f64), headless: &HashMap<String, f64>, l: &mut Ledger) {
+    for (i, r) in ix.w.runs.runs.iter().enumerate() {
+        let (cat, target) = &ix.run_cats[i];
+        l.books_to.insert(target.to_string(), cat.to_string());
+        // A run is counted only where it ran inside the window; an earlier one was read for a landed task's whole time.
+        if r.t1 >= lo && r.t0 <= hi {
+            let key = &*ix.run_key[i];
+            *l.runs.entry((key.clone(), target.to_string())).or_default() += 1;
+            let ran = l.ran.entry(key.clone()).or_default();
+            ran.extend(r.split.ran.iter().cloned());
+        }
+    }
+    builder_minutes(ix, (lo, hi), headless, l);
 }
 
 pub(super) mod capped;
 mod clue;
+mod days;
+pub use days::book_from;
 mod gates;
 pub mod loops;
 pub use loops::Loop;
@@ -930,7 +939,7 @@ mod segments;
 mod window;
 use tier::Blocks;
 pub use tier::{is_tier, Attempt, Batch};
-use window::{at_once, builder_minutes, own_path, span_minutes};
+use window::builder_minutes;
 
 #[cfg(test)]
 mod blocking_tests;

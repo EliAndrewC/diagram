@@ -4,12 +4,17 @@
 use std::collections::{HashMap, HashSet};
 
 use super::super::super::where_time::columns::SLOT_WAIT;
-use super::{review_cat, Cell, Ix, Key, Ledger, What, World, PAGES};
+use super::{review_cat, Cell, Ix, Key, Ledger, What, PAGES};
 
 // The window's seconds by how many actors worked at once: a main session in its own turn or run (never a wait, the GM's or idle),
 // an agent inside one of its spans, a page session in one of its phases.
-pub(super) fn at_once(w: &World, ix: &Ix, order: &[String], paged: &HashSet<String>) -> [f64; 4] {
-    let (lo, hi) = w.window;
+pub(super) fn at_once(
+    ix: &Ix,
+    order: &[String],
+    paged: &HashSet<String>,
+    (lo, hi): (f64, f64),
+) -> [f64; 4] {
+    let w = ix.w;
     let mut edges: Vec<(f64, i32)> = Vec::new();
     let mut put = |a: f64, b: f64| {
         let (a, b) = (a.max(lo), b.min(hi));
@@ -52,9 +57,20 @@ pub(super) fn at_once(w: &World, ix: &Ix, order: &[String], paged: &HashSet<Stri
     out
 }
 
+// Books `secs` as minutes of `key`, where there are any.
+fn minutes(l: &mut Ledger, key: &Key, cat: &str, secs: f64) {
+    if secs > 0.0 {
+        let c = Cell {
+            min: secs,
+            ..Cell::default()
+        };
+        l.add(key, cat, "", c);
+    }
+}
+
 // The minutes of every review agent's span and every page-session phase, clipped to the window.
-pub(super) fn span_minutes(w: &World, ix: &Ix, l: &mut Ledger) {
-    let (lo, hi) = w.window;
+pub(super) fn span_minutes(ix: &Ix, (lo, hi): (f64, f64), l: &mut Ledger) {
+    let w = ix.w;
     for (i, a) in w.agents.iter().enumerate() {
         if let Some(cat) = review_cat(&a.kind) {
             let secs: f64 = a
@@ -62,27 +78,11 @@ pub(super) fn span_minutes(w: &World, ix: &Ix, l: &mut Ledger) {
                 .iter()
                 .map(|s| (s.1.min(hi) - s.0.max(lo)).max(0.0))
                 .sum();
-            l.add(
-                &ix.agent_key[i],
-                cat,
-                "",
-                Cell {
-                    min: secs,
-                    ..Cell::default()
-                },
-            );
+            minutes(l, &ix.agent_key[i], cat, secs);
         }
     }
     for p in w.pages {
-        l.add(
-            &p.key,
-            PAGES,
-            "",
-            Cell {
-                min: (p.t1.min(hi) - p.t0.max(lo)).max(0.0),
-                ..Cell::default()
-            },
-        );
+        minutes(l, &p.key, PAGES, (p.t1.min(hi) - p.t0.max(lo)).max(0.0));
     }
     // the seconds of slot waits that no run held, under the task that held the tree then: minutes, never blocking, since no
     // call waited
@@ -92,20 +92,20 @@ pub(super) fn span_minutes(w: &World, ix: &Ix, l: &mut Ledger) {
     }
     for (key, spans) in placed {
         let secs = super::lane::union(spans);
-        if secs > 0.0 {
-            let c = Cell {
-                min: secs,
-                ..Cell::default()
-            };
-            l.add(key, SLOT_WAIT, "", c);
-        }
+        minutes(l, key, SLOT_WAIT, secs);
     }
 }
 
 // Each task's builders' seconds in the window and their count: every agent that is no review agent, under the task its lines
 // name (its own, before any batch takes its later time).
-pub(super) fn builder_minutes(w: &World, ix: &Ix, l: &mut Ledger) {
-    let (lo, hi) = w.window;
+// `headless` holds the seconds of those that run as sessions of their own ([`headless_seconds`]).
+pub(super) fn builder_minutes(
+    ix: &Ix,
+    (lo, hi): (f64, f64),
+    headless: &HashMap<String, f64>,
+    l: &mut Ledger,
+) {
+    let w = ix.w;
     for (i, a) in w.agents.iter().enumerate() {
         let secs: f64 = a
             .spans
@@ -118,20 +118,31 @@ pub(super) fn builder_minutes(w: &World, ix: &Ix, l: &mut Ledger) {
             e.1 += 1;
         }
     }
-    // a headless run-list builder is a session, not an agent: its minutes are its own segments', without its waits on the GM
-    // and idle hours
     for (who, key) in &ix.headless {
-        let secs: f64 = ix.segs[who]
-            .iter()
-            .filter(|s| !matches!(&s.what, What::Own(c) if c.starts_with("the GM") || c.starts_with("idle")))
-            .map(|s| (s.t1.min(hi) - s.t0.max(lo)).max(0.0))
-            .sum();
+        let secs = headless.get(who).copied().unwrap_or_default();
         if secs > 0.0 {
             let e = l.builders.entry(key.clone()).or_default();
             e.0 += secs;
             e.1 += 1;
         }
     }
+}
+
+// The seconds in `(lo, hi)` of each headless run-list builder. It is a session, not an agent: its minutes are its own segments',
+// without its waits on the GM and idle hours.
+pub(super) fn headless_seconds(ix: &Ix, (lo, hi): (f64, f64)) -> HashMap<String, f64> {
+    let counts = |what: &What| !matches!(what, What::Own(c) if c.starts_with("the GM") || c.starts_with("idle"));
+    let secs = |who: &String| {
+        ix.segs[who]
+            .iter()
+            .filter(|s| counts(&s.what))
+            .map(|s| (s.t1.min(hi) - s.t0.max(lo)).max(0.0))
+            .sum()
+    };
+    ix.headless
+        .keys()
+        .map(|who| (who.clone(), secs(who)))
+        .collect()
 }
 
 // (key, category, target) -> seconds.
@@ -147,8 +158,8 @@ type Own = HashMap<(Key, String, String), f64>;
 //
 // The pieces outside its spans, when the builder was stopped - on its own work in flight or waiting to be resumed - are booked
 // by the same descent into the second map, shown beside the path: a builder stopped on its own review is waiting on it.
-pub(super) fn own_path(w: &World, ix: &Ix, order: &[String]) -> (Own, Own) {
-    let (lo, hi) = w.window;
+pub(super) fn own_path(ix: &Ix, order: &[String], (lo, hi): (f64, f64)) -> (Own, Own) {
+    let w = ix.w;
     let (mut own, mut stopped) = (Ledger::default(), Ledger::default());
     let builders = order
         .iter()

@@ -155,15 +155,14 @@ pub fn waited(
     Ok(pieces.iter().map(|p| waited_in(&g, *p)).collect())
 }
 
-// The agents in flight over the read-back and the window together, those cut to the window, and the page sessions' phases.
+// The agents in flight over the read-back and the window together, and the page sessions' phases.
 pub(super) struct Flown {
     pub(super) agents: Vec<columns::Agent>,
-    inside: Vec<columns::Agent>,
     pub(super) pages: Vec<Page>,
 }
 
 pub(super) fn flown(g: &Gathered) -> Result<Flown, Raised> {
-    let (got, window) = (&g.got, g.window);
+    let got = &g.got;
     let agent_lines: Vec<Event> = got
         .stream
         .iter()
@@ -171,12 +170,9 @@ pub(super) fn flown(g: &Gathered) -> Result<Flown, Raised> {
         .cloned()
         .collect();
     let mut agents = columns::flight(&g.runs, &agent_lines, &got.stream, got.window.1)?.agents;
-    let mut inside = agents.clone();
     spent::clip(&mut agents, got.window);
-    spent::clip(&mut inside, window);
     Ok(Flown {
         agents,
-        inside,
         pages: pages(&got.aside)?,
     })
 }
@@ -197,20 +193,19 @@ pub(super) fn booked(g: &mut Gathered, flown: &Flown) -> Result<(Ledger, Ledger)
         .iter()
         .map(|(id, _, detail)| (id.clone(), detail.clone()))
         .collect();
-    let world = |agents, window| book::World {
+    let world = book::World {
         stream: &got.stream,
         runs,
         commands: &subs.commands,
-        agents,
+        agents: &flown.agents,
         pages: &flown.pages,
-        window,
+        window: got.window,
         batches,
         carried: &carry_of,
         lanes: &g.lanes,
     };
-    let mut whole = book::book(&world(&flown.agents, got.window))?;
-    l7r_os::arena::trim();
-    let mut l = book::book(&world(&flown.inside, window))?;
+    // one walk books both, a day at a time
+    let (mut l, mut whole) = book::book_from(&world, window.0)?;
     // the correctness tier's checks, a category of their own on the landings' side, never blocking
     book::tier::check_tier(&mut whole, &got.aside, got.window);
     book::tier::check_tier(&mut l, &got.aside, window);

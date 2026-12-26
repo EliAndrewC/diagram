@@ -1,9 +1,8 @@
 // An actor's segments: its lines in time order cut into its turns, its runs and its waits, each keyed to the task it is booked
 // to. The rules are in `book.rs`'s opening comment.
 
-use std::collections::HashSet;
-
-use super::super::super::events::{is, or_s, t_of, Event, Raised, Word, IDLE_CAP_S};
+use super::super::super::events::{is, or_s, t_of, Raised, Word, IDLE_CAP_S};
+use super::days::Walk;
 use super::{fallback, gm_own, is_wait, key_of, program, tool_cat, Cand, Ix, Seg, What, STOPPED};
 
 impl Ix<'_> {
@@ -20,28 +19,28 @@ impl Ix<'_> {
     pub(super) fn segments(
         &self,
         who: &str,
-        lines: &[&Event],
+        walk: &mut Walk,
+        end: f64,
         builder: bool,
     ) -> Result<Vec<Seg>, Raised> {
-        let posted: HashSet<Word> = lines
-            .iter()
-            .filter(|e| is(e, "ev", "PostToolUse") || is(e, "ev", "PostToolUseFailure"))
-            .map(|e| e.word("id"))
-            .collect();
         let prefix = self.prefix(who, builder);
-        let mut open: Vec<&Event> = Vec::new();
+        let (lines, posted, open) = (&walk.lines, &walk.posted, &mut walk.open);
         let mut out = Vec::new();
         let actor: Word = who.into();
-        let mut between: Option<&Event> = None;
-        for (i, a) in lines.iter().enumerate() {
+        while let Some(a) = lines.get(walk.next).copied() {
+            let i = walk.next;
+            if t_of(a)? >= end {
+                break;
+            }
+            walk.next += 1;
             let ev = or_s(a, "ev");
             match ev.as_str() {
                 "PreToolUse" if posted.contains(&a.word("id")) => open.push(a),
                 "PostToolUse" | "PostToolUseFailure" => {
                     open.retain(|o| or_s(o, "id") != or_s(a, "id"));
                 }
-                "Stop" if !builder => between = Some(a),
-                "UserPromptSubmit" => between = None,
+                "Stop" if !builder => walk.between = Some(a),
+                "UserPromptSubmit" => walk.between = None,
                 _ => {}
             }
             let Some(b) = lines.get(i + 1) else { break };
@@ -50,7 +49,7 @@ impl Ix<'_> {
                 continue;
             }
             let key = self.tiered(key_of(a), x, fallback(a));
-            let what = if let Some(stop) = between {
+            let what = if let Some(stop) = walk.between {
                 self.after_stop(who, stop, b, y - x)
             } else if ev == "SubagentStop" || is(b, "ev", "SubagentStart") {
                 // from a builder's stop to its next line (its resumption's start, or its next call where no log read holds that
