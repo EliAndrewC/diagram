@@ -130,3 +130,14 @@
   - `measurements/results/2026-12-26T14-54-25Z/` (`measurements.jsonl` line 5, base `77a4fb406c`): 24 reviewers, none too harsh or
     too lenient, four under 20 runs; 1 mark, untied; 3 of 341 capped-round rulings that say read `overturned`, all
     `spec-fidelity`'s; 194 accepts silent, 695 `ask` rulings unread.
+
+## The trigger fallen due again: the lines kept (2026-12-26, the coordinator's desk)
+
+- **Weighed**: the lines left as they are, against moving one on a run owed at 103 landed tasks to the 100.
+- **Taken**: all left: every reviewer over 20 runs reads within, as at the run before.
+- **Rejected**: reading the second mark, S2016's, as a reviewer gone lenient: it is tied to no passing run, as 483 T26's is not.
+- **Reopens**: a mark tied to a reviewer, the first that `too_lenient` could read.
+- **Measurements**:
+  - `measurements/results/2026-12-26T19-49-58Z/` (`measurements.jsonl` line 6, base `fabd0b5993`): 24 reviewers, none too harsh or
+    too lenient, four under 20 runs; 2 marks, both untied; 3 of 349 capped-round rulings that say read `overturned`, all
+    `spec-fidelity`'s; 194 accepts silent, 696 `ask` rulings unread.
