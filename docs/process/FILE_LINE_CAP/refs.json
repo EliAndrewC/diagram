@@ -78,6 +78,10 @@
       "citation": "// PROCESS: FILE_LINE_CAP.over_bar_refused"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/scale.rs",
+      "citation": "// PROCESS: FILE_LINE_CAP.filing_asked"
+    },
+    {
       "file": "scripts/gates/static-run.sh",
       "citation": "# PROCESS: FILE_LINE_CAP.over_bar_refused"
     },
@@ -113,6 +117,8 @@
     "rust/gate/crates/checks/src/checks/file_scale.rs",
     "rust/gate/crates/checks/src/checks/file_scale/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
+    "rust/gate/crates/land_filing/src/file_staged/scale.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/scale.rs",
     "rust/gate/crates/owed/src/record/owed/tests.rs",
     "scripts/gates/static-run.sh",
     "scripts/make/gate.mk",
@@ -122,6 +128,10 @@
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
       "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "S1265"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
@@ -194,6 +204,14 @@
     {
       "file": "docs/process/FILE_LINE_CAP/ident.json",
       "name": "rust/gate/crates/cohort/src/push/tests.rs"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/scale.rs"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/ident.json",
+      "name": "S1265"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/measurements/results/2026-12-24T06-16-21Z/commands.txt",
@@ -300,6 +318,14 @@
     {
       "file": "rust/gate/crates/cohort/src/push.rs",
       "rule": "FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/scale.rs",
+      "rule": "FILE_LINE_CAP.filing_asked"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/scale.rs",
+      "rule": "FILE_LINE_CAP.filing_asked"
     },
     {
       "file": "scripts/gates/static-run.sh",

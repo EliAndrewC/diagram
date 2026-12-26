@@ -43,6 +43,15 @@ pub fn reply(stop: &Stop, tree: &Path, head: &str) -> Reply {
             ),
             1,
         ),
+        Stop::Scale(found) => said(
+            String::new(),
+            format!(
+                "file-staged: STOPPED - {STAGING} unmoved, the clone untouched at its commit {}: the filing leaves a source file past the 1,000-line bar, and the promotion would refuse it with every task beside it:\n{}\nSplit it in a commit of the clone (a builder does it where the split is more than a hand edit), then make file-staged MSG=\"<subject>\" again\n",
+                short(head),
+                found.join("\n")
+            ),
+            1,
+        ),
         Stop::Whole(found) => said(
             String::new(),
             format!(

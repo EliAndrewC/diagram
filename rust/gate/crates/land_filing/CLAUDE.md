@@ -17,7 +17,7 @@ In `src/file_staged/`:
 - What is committed: `gathered.rs` (the paths of a filing, gathered and committed), `sections.rs` (plan sections `make task-add` wrote), `done_rows.rs` (the arbiter's done rows), `new_files.rs` (a report's
   or a kept `docs/` file's first copy, untracked), `plan_rows.rs` (plan
   reviews' ledger rows).
-- What refuses a filing: `md_size.rs`, `register.rs` (the audit register), `coverage.rs` (the reviewer notes and their ledger).
+- What refuses a filing: `md_size.rs`, `scale.rs` (a source file past the line bar), `register.rs` (the audit register), `coverage.rs` (the reviewer notes and their ledger).
 - What is held back while the rest goes: `held.rs`, `held/closing.rs`; `kept_ref.rs` keeps the session's place beside it.
 - What a tool committed that no filing has taken yet, filed alone: `kept_commits.rs`.
 - Long files cut into parts: `rolled.rs` before the filing, `settled.rs` (plan.md, tasks.md, the archive and

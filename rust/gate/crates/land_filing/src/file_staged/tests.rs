@@ -718,6 +718,7 @@ mod refs;
 mod register;
 mod replay;
 mod request;
+mod scale;
 mod settled_alone;
 mod shelf;
 mod tick;

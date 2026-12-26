@@ -6,6 +6,10 @@ is a check with the remedy in its message, and the remedy is a shape that lets a
   among them, because the cost is what a reader loads and not how much logic there is. It is asked at the push as well as in the
   gate so that work which skips the gate cannot land a long file. A builder's own checks do not ask it: it counts as lint, which is
   left to promotion, so a builder first meets it in `make quick` or after the hand-in. Nothing opens it but `reason_in_file`.
+- `filing_asked`: the promotion was the first to ask the bar of a file mended by hand and filed. Builders are spared the check as lint;
+  a filing is not in their loop and builds nothing, so asking it there costs a read of the changed files. On 2026-12-23 a hand fix that
+  took `tool.rs` to 1,032 lines turned the promotion `check-3729` red after 14.8 minutes. A file already past the bar that the filing
+  changes is refused too, shortened or not, since the promotion would refuse it the same.
 - `every_language_read`: reading a whole file for one part costs the same in any language. A document and data stop outside it:
   pages and Markdown have size checks of their own; for data no source gives a reason. `specs/` is a record of past work, which no
   session loads as code; the hand-made maps under `pool/legacy/` are frozen and must stay untouched; another

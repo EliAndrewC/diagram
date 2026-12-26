@@ -113,8 +113,14 @@ struct Scan {
     scanned: usize,
 }
 
+// The bar over every source file of the tree.
 fn run(root: &Path) -> Scan {
-    let mut rels: Vec<String> = listed(root, &[])
+    run_over(root, listed(root, &[]))
+}
+
+// The bar over `named`, those of them that are source files standing in the tree.
+fn run_over(root: &Path, named: Vec<String>) -> Scan {
+    let mut rels: Vec<String> = named
         .into_iter()
         .filter(|r| wanted(root, r) && root.join(r).is_file())
         .collect();
@@ -254,20 +260,16 @@ fn over_said(over: &[(String, usize)], shown: &dyn Fn(&str) -> String) -> String
     err
 }
 
-// `--delta ROOT`: the same bar, asked of the files the tree's delta names alone, so another task's file never refuses this tree. No make
-// target asks it: the bar is lint, which a builder's checks leave to promotion, where the whole tree is asked. The directory ceiling is
-// asked there alone.
+// `--delta ROOT`: the same bar, asked of the files the tree's delta names alone, so another task's file never refuses this tree and no
+// other file is read. A filing onto `staging` asks it (`land_filing`'s `file_staged/scale.rs`). No make target does: the bar is lint,
+// which a builder's checks leave to promotion, where the whole tree is asked. The directory ceiling is asked there alone.
 fn delta(root: &Path, shown: &dyn Fn(&str) -> String) -> Outcome {
-    let (named, scan) = l7r_base::untracked::held(|| (delta_files(root), run(root)));
-    let over: Vec<(String, usize)> = scan
-        .over
-        .into_iter()
-        .filter(|(p, _)| named.contains(p))
-        .collect();
+    let named = delta_files(root);
+    let count = named.len();
+    let over = run_over(root, named).over;
     if over.is_empty() {
         return Outcome::out(format!(
-            "check-file-scale: no file of the delta ({} named) is past the {}-line bar\n",
-            named.len(),
+            "check-file-scale: no file of the delta ({count} named) is past the {}-line bar\n",
             thousands(MAX_LINES)
         ));
     }

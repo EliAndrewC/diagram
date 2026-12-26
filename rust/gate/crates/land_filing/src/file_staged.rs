@@ -41,9 +41,10 @@
 //    laid onto the tip's text ([`pages`], [`carried`]).
 //
 // Before the swap, the commit `staging` would move to is asked for a task id on a second task line that `staging`'s tip did not have
-// (`taken_ids`) and for the audit register's delta check against that tip ([`register`]), as a hand-in is. Either stops the filing,
-// `staging` unmoved and the clone untouched. So do the md-size bar, asked first ([`md_size`]), and the reviewer notes' coverage check,
-// asked after the hold-back ([`coverage`]), and the checks of the whole tree the filing can trip ([`whole`]). Each stop's words are [`stopped`]'s.
+// (`taken_ids`), for a source file it leaves past the 1,000-line bar ([`scale`]) and for the audit register's delta check against that
+// tip ([`register`]). Each stops the filing, `staging` unmoved and the clone untouched. So do the md-size bar, asked first ([`md_size`]),
+// and the reviewer notes' coverage check, asked after the hold-back ([`coverage`]), and the checks of the whole tree the filing can trip
+// ([`whole`]). Each stop's words are [`stopped`]'s.
 //
 // A replay the rules cannot finish is aborted in the scratch tree, `staging` unmoved, and the stop names the hand merge of `staging` in
 // the clone, or `make archive-split` for an archive path ([`archive_stop`]). The next run files a hand merge with `staging`'s tip as its
@@ -85,6 +86,8 @@ enum Stop {
     Coverage(Vec<String>),
     // The audit register's delta check over what the filing would put on `staging`: its lines ([`register`]).
     Register(Vec<String>),
+    // Source files the filing would leave past the 1,000-line bar: what `check file-scale` says of them ([`scale`]).
+    Scale(Vec<String>),
     // A row of the landing's first pass that reads the whole tree, which the filing would turn red: its lines ([`whole`]).
     Whole(Vec<String>),
 }
@@ -97,6 +100,7 @@ impl Stop {
             | Self::Taken(v)
             | Self::Coverage(v)
             | Self::Register(v)
+            | Self::Scale(v)
             | Self::Whole(v) => v,
         }
     }
@@ -300,12 +304,17 @@ fn covered(
     Ok(Some(again))
 }
 
-// What stops the filing before its swap, `to` the commit `staging` would move to from `tip`: a task id on a second task line, or what
-// the audit register refuses of it, which the landing would refuse too. Where neither stands, what the register tells of older entries.
+// What stops the filing before its swap, `to` the commit `staging` would move to from `tip`: a task id on a second task line, a source
+// file past the line bar, or what the audit register refuses of it, each of which the landing would refuse too. Where none stands, what
+// the register tells of older entries.
 fn stopping(tree: &Path, tip: &str, to: &str) -> Result<Result<String, Stop>, String> {
     let taken = super::taken_ids::introduced(tree, tip, to)?;
     if !taken.is_empty() {
         return Ok(Err(Stop::Taken(taken)));
+    }
+    let over = scale::over_bar(tree, tip, to)?;
+    if !over.is_empty() {
+        return Ok(Err(Stop::Scale(over)));
     }
     let said = register::asked(tree, tip, to)?;
     if !said.refused.is_empty() {
@@ -744,6 +753,7 @@ pub use plan_rows::file_rows;
 pub mod register;
 mod replay;
 mod rolled;
+mod scale;
 mod sections;
 mod settled;
 mod steps;

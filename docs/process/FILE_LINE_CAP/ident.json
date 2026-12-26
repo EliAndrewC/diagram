@@ -32,6 +32,7 @@
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "S1265", "rule": "filing_asked", "figures": {"works": {"by_hand": "the session: promotion checks (l7r-lane/attempts/*.log) red on check-file-scale for a file whose last change on staging came by a filing, not a hand-in; 1 known before the change (check-3729, 2026-12-23), above 0 is a miss"}, "unbroken": {"by_hand": "the session: filings stopped with 'leaves a source file past the 1,000-line bar' that name a file the filing did not change; 0 by the test beside scale.rs, above 0 is a miss"}, "used": {"by_hand": "the session: filings onto staging since the landing that change a source file outside specs/, each one asked the bar; below 1 at the third look is a miss: the check serves no filing"}}},
     {
       "kind": "event",
       "case": "more than 3 files taking FILE_SIZE_OK at once, as make audit lists them (a GUESS; 1 on 2026-12-24)"
@@ -49,6 +50,10 @@
     {
       "kind": "tool",
       "what": "rust/gate/crates/checks/src/checks/file_scale.rs cites it: check file-scale refuses a source file past the bar and a directory past its ceiling, in make quick, make static and at the push"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/land_filing/src/file_staged/scale.rs cites filing_asked: make file-staged asks check file-scale --delta of what it would put on staging"
     }
   ],
   "self_assessment": [
@@ -64,7 +69,7 @@
     },
     {
       "tests": "rust/gate/crates/checks/src/checks/file_scale/tests.rs::the_delta_is_read_from_the_merge_base_or_the_base_a_hand_in_names",
-      "why": "which base the --delta form reads, a form no make target asks"
+      "why": "which base the --delta form reads; that a filing asks it is tested beside the filing"
     },
     {
       "tests": "rust/gate/crates/cohort/src/push/tests.rs",

@@ -8,7 +8,7 @@ use std::path::Path;
 use l7r_gate_checks::checks::REGISTER_TOLD;
 use l7r_gate_core::delta_base;
 
-use super::must;
+use super::scale::specs_alone;
 
 // What the check says: the lines it refuses with, none where it passes, and a line for each fault of an entry the work leaves as it was.
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -23,8 +23,7 @@ pub struct Said {
 // refused where `AUDIT_ENTRY_OK` passes it, and nothing asked where `tip..to` stays under `specs/`, which holds no measurement,
 // mechanism or entry: the usual filing, spared the check's half second.
 pub fn asked(tree: &Path, tip: &str, to: &str) -> Result<Said, String> {
-    let changed = must(tree, &["diff", "--no-renames", "--name-only", tip, to])?;
-    if changed.lines().all(|p| p.starts_with("specs/")) {
+    if specs_alone(tree, tip, to)? {
         return Ok(Said::default());
     }
     let args = ["audit-register", "--delta", &tree.to_string_lossy()].map(str::to_owned);

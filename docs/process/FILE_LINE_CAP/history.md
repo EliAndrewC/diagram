@@ -91,3 +91,12 @@
   line is gone. `reason_in_file` is unchanged, with one file fewer taking it.
 - **Rejected**: the escape kept beside the split: the root file stands far under the bar.
 - **Reopens**: a tool is found that reads the root `Makefile` alone and misses a target in a piece.
+
+## A filing is asked the bar (2026-12-26, S1265)
+
+- **Weighed**: a further attempt after 462 T586, not enough because it asked builders' checks alone and 516 T21 took it out again to
+  spare them; the bar left to the promotion, against asking it of a filing, which no builder waits on; the whole tree read, against the changed files alone.
+- **Taken**: `filing_asked`, by the check's `--delta` form, which now reads no file its delta does not name.
+- **Rejected**: the clone's own commit judged, as the markdown bar is: two sides may each add to a file and pass the bar only merged.
+  A builder's hand-in asked as well: it leaves lint to the batch's fix-up.
+- **Reopens**: a filing refused for a file whose length another's work on `staging` made.
