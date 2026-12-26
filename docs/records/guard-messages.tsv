@@ -218,6 +218,7 @@ key	verdict	chars	guard	kind	by	over	head
 5c5681e58403787c	PASS	163	no-poll-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: SLOW_POLL_OK with no reason given. Give one where the token is,
 5c6b87e3938263c1	BASELINE	105	shell-check-hooks	notice	unreviewed - shell-check's -m moved notice: 21 shown a session, 2,205 characters - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		shell-check: the commit message was moved from -m into a quoted -F
 5cd5027f6fc4cf58	PASS	346	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): `git -C <path> update-ref <path> abcN` writes `develop`. staging and
+5dd0cdbbaecbc32a	PASS	450	clone-sync-hooks	notice	message-check ad6c07558dd8a7841		clone-sync: <path> is TRACKED again in <path>, so a merge can bring
 5e538283355da446	PASS	318	builder-brief-hooks	refuse	a3900cbb5068a6ab1		BLOCKED (builder-brief): N TN's builder is sent with no subagent_type, so it
 5e7dc13c66131f61	BASELINE	380	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this settlement-review would spend its round on work that has not
 5eba7c085b606d3b	PASS	1095	clone-sync-hooks	refuse	af7bb30dc15851966		BLOCKED: this session's clone is <path> (resolved from its session name); the
@@ -230,7 +231,6 @@ key	verdict	chars	guard	kind	by	over	head
 61da3047a0df6dc1	PASS	183	set-down-hooks	refuse	message-check a4812b3d0863881b3		BLOCKED: feature N-x has N open task(s) and nothing is running -
 63c32ec9ac9bde63	PASS	213	shell-check-hooks	refuse	message-check a0be4e4d2917c0b49		BLOCKED: this shell runs `find` as `bfs`, so a `pkill -f` of
 65e80acfd04c77d2	PASS	705	escalation-hooks	refuse	message-check a45937b4bf96d917b		QUESTION UNFILTERED: your final message puts something to the GM and no
-6638acbe092f0e64	PASS	473	no-branch-hooks	refuse	a2061bc1aab3cee92		BLOCKED (no-branch): this project does not use feature branches; your tree (<path><role>)
 666140db3ac4ec0a	PASS	261	finished-run-hooks	refuse	message-check a22b8a318149086fa		A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE
 6662a5fae56e6693	PASS	887	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: the command does not parse: bash: -c: line N: syntax error
 66748b9dc649b8d9	PASS	539	spec-commit-hooks	refuse	a63d2f5e4ba709b77		BLOCKED: a spec-cycle commit carries only its own feature's files. Outside feature
@@ -285,6 +285,7 @@ key	verdict	chars	guard	kind	by	over	head
 76d3195e14ca7113	PASS	348	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: an override supplied on the command line, which skips the prompt
 7700b6c713b92504	PASS	592	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): the guard cannot read `$NEW` as a commit in <path>,
 796983e64255e105	BASELINE	459	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): this wait sleeps up to N s between its checks,
+799c9f5501a4e48b	PASS	477	no-branch-hooks	refuse	message-check ad6c07558dd8a7841		BLOCKED (no-branch): this project does not use feature branches; your tree (<path><role>)
 79a2a7039a45e586	BASELINE	456	blocked-fetch-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this WebFetch refused: https:/<path> is on the blocked list (blocked-domains.json: grokipedia.com
 79b271e6f6b7dc1b	PASS	278	clone-sync-hooks	refuse	a5b61d212370efa39		BLOCKED: this session has no distinct name - it resolves to the
 7a36087a36a8e361	BASELINE	208	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new question file takes a RESERVED prefix, so parallel queues
@@ -294,7 +295,6 @@ key	verdict	chars	guard	kind	by	over	head
 7b196e5b010f69ec	PASS	586	agent-prefix-hooks	refuse	message-check ad036383878de34fe		BLOCKED: N characters of this prompt repeat an earlier `record-format` dispatch's, from
 7bc52dbbb931e353	PASS	583	escalation-hooks	refuse	aa4dd0a9a8a5f4ad9		STANDING PROMISE, RULED WITHOUT ITS CHECK: a ruling was recorded without an
 7c387d0ee5d9c53d	PASS	167	shell-check-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: SHELL_CHECK_OK with no reason given. Give one where the token is,
-7c57043d6db6d8ae	PASS	456	clone-sync-hooks	notice	ad347f5dcce773eb5		clone-sync: <path> is TRACKED again in <path> It outranks SPECIFY_FEATURE in spec-kit,
 7c69582df7a5b860	PASS	961	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
 7d05da583094338a	PASS	706	blocked-fetch-hooks	notice	message-check a02a48f6090388186		attempts: https:/<path> - N earlier attempt(s) (date Q question: outcome - what
 7d3463e52cbf857f	PASS	377	escalation-hooks	refuse	a0c6918ce77a0ff82		PROMISED FOR LATER, NOT OWED: this turn puts N one-off(s) off and

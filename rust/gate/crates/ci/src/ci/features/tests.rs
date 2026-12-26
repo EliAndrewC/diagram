@@ -9,7 +9,7 @@ fn no_name_and_a_missing_directory_each_say_what_to_do() {
     let dir = scratch("none");
     assert!(FeatureStatus::default()
         .why()
-        .contains("no spec-kit feature is named"));
+        .contains("no feature is named"));
     assert_eq!(feature_status(&dir, None), FeatureStatus::default());
     let missing = feature_status(&dir, Some("9-x"));
     assert!(!missing.complete() && missing.why().contains("feature '9-x' has no directory"));

@@ -19,14 +19,13 @@ echo "2. no run asks or sets a git setting: a missing one is named, with the com
 # the origin (about ten git calls a prompt). GIT_TRACE names every git call the script and its children make
 D=$(topology b)
 local k who=(GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t)
-for k in user.name user.email receive.denyCurrentBranch merge.plan-review.driver; do git -C "$D/main" config --local --unset-all "$k"; done
+for k in user.name user.email receive.denyCurrentBranch merge.plan.driver; do git -C "$D/main" config --local --unset-all "$k"; done
 OUT=$(export GIT_TRACE="$D/trace" "${who[@]}"; syncmain "$D" sync-in); check "sync-in with no git setting" 0 $?
 grep -Eq 'git .*config .*(user\.|receive\.|merge\.plan|claude/gitconfig)|remote get-url' "$D/trace" && no_ "a sync-in asked for a git setting: $(grep -E 'config|get-url' "$D/trace" | head -3)" || yes_
-[ -z "$(git -C "$D/main" config --local --get user.email)$(git -C "$D/main" config --local --get merge.plan-review.driver)" ] && yes_ || no_ "a sync-in set a git setting"
+[ -z "$(git -C "$D/main" config --local --get user.email)$(git -C "$D/main" config --local --get merge.plan.driver)" ] && yes_ || no_ "a sync-in set a git setting"
 case "$OUT" in *"git setting"*) no_ "a sync-in that passed spoke of a git setting: $OUT" ;; *) yes_ ;; esac
 ( export "${who[@]}"; cd "$D/main" && echo rogue > rogue && git add -A && git commit -qm rogue )
 OUT=$(syncmain "$D" sync-in); check "a sync-in that stops" 1 $?
-expect_out "git setting merge.plan-review.driver is missing on $D/main - set it: make -C $D/main git-settings"
 expect_out "git setting merge.plan.driver is missing on $D/main - set it: make -C $D/main git-settings"
 expect_out "git setting merge.keyed.driver is missing on $D/main - set it: make -C $D/main git-settings"
 }
@@ -306,27 +305,6 @@ OUT=$(cd "$D/main/.worktrees/c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.
 [ "$rc" -ne 0 ] && yes_ || no_ "render-sync exited 0 over a failed make render-sync"
 ( cd "$D/main/.worktrees/c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" render-sync-runner >/dev/null 2>&1 )
 grep -q '^FAILED .* exit [1-9]' "$D/main/.worktrees/.render-sync.status" 2>/dev/null && yes_ || no_ "the runner's status after a failed render: $(cat "$D/main/.worktrees/.render-sync.status" 2>/dev/null)"
-}
-
-case_31() {  # 2 s
-echo "Z2. the plan-review.json merge driver: a pick of another task's verdict merges clean (451 T256; the driver set by setup, 494 T93)"
-# red first (2026-11-25): with no driver, git's text merge left the record unmerged with 3 conflict hunks on the same pick
-D=$(topology mr)
-git -C "$D/main" config merge.plan-review.driver 'L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh plan merge-record %O %A %B'
-local c=$D/main/.worktrees/c
-add() { # $1 = task: its verdict, its block and its row, as record_task's CLEAR path writes them
-  jq --indent 1 --arg t "$1" '.tasks[$t]={"section_sha256":"s","reviewed":"2026-11-26","verdict":"CLEAR"} | .blocks["### "+$t]={"sha256":"b","verdict":"CLEAR","reviewed":"2026-11-26"} | .block_reviews += [{"reviewed":"2026-11-26","blocks":["### "+$t],"verdict":"CLEAR"}]' \
-    "$c/specs/451-x/plan-review.json" > "$c/j" && mv "$c/j" "$c/specs/451-x/plan-review.json"
-}
-mkdir -p "$c/specs/451-x" && printf '{\n "feature": "451-x",\n "blocks": {},\n "block_reviews": [],\n "tasks": {}\n}\n' > "$c/specs/451-x/plan-review.json"
-echo 'specs/*/plan-review.json merge=plan-review' > "$c/.gitattributes"
-# on a branch of the tree's own: `main` is the main checkout's, which no other worktree may check out
-git -C "$c" checkout -qb work && git -C "$c" add -A && git -C "$c" commit -qm record
-git -C "$c" checkout -qb other && add T02 && git -C "$c" commit -qam T02 && git -C "$c" checkout -q work
-add T01 && git -C "$c" commit -qam T01
-OUT=$(cd "$c" && git cherry-pick other 2>&1); check "the pick merges clean" 0 $?
-[ "$(jq -r '.tasks|keys|join(",")' "$c/specs/451-x/plan-review.json")" = "T01,T02" ] && yes_ || no_ "both tasks' verdicts kept: $(cat "$c/specs/451-x/plan-review.json")"
-[ "$(jq '.block_reviews|length' "$c/specs/451-x/plan-review.json")" = 2 ] && yes_ || no_ "both rows kept"
 }
 
 case_33() {  # 461 T30: not yet measured

@@ -12,4 +12,3 @@ nothing, and says again, in other words, what the decisions say.
     plugin or a skill used within a feature counts as one.
   - The two names are what every session's shell and this project's tools read. What was to go was the word "speckit", which they are
     not, so leaving them was the simpler reading.
-  - The code falls short in words alone: a few messages still say "spec-kit", and an open task takes the name out.

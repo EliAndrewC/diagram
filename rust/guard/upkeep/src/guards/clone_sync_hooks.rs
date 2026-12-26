@@ -4,7 +4,7 @@
 // tree is not this session's, is forbidden by name, is another live session's, or is behind its base and could not be
 // fast-forwarded; a clean tree behind its base is fast-forwarded first. A tree with uncommitted work is mid-task: its edits pass, and
 // a test run there is told where it is behind main. An edit in a parked clone is refused whatever its state. A prompt syncs nothing: it
-// says the lane's lines and names a tracked spec-kit pointer.
+// says the lane's lines and names a tracked active-feature pointer.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -560,8 +560,8 @@ fn prompt(cx: &Ctx) -> Vec<String> {
         let _ = std::fs::create_dir_all(cx.mapdir());
         let _ = std::fs::write(&notice, "");
         lines.push(format!(
-            "clone-sync: {pointer} is TRACKED again in {c}. It outranks SPECIFY_FEATURE in spec-kit, so a peer's copy redirects your \
-writes into their specs/. Fix: cd {c} && git rm --cached {pointer} && git commit -m 'chore: untrack spec-kit active-feature pointer'",
+            "clone-sync: {pointer} is TRACKED again in {c}, so a merge can bring a peer's copy, and a tool that reads it \
+files your work under their feature. Fix: cd {c} && git rm --cached {pointer} && git commit -m 'chore: untrack the active-feature pointer'",
             c = clone.display()
         ));
     }

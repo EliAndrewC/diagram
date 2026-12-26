@@ -276,24 +276,26 @@ case $OUT in *"is not a tree under $FMAIN/.worktrees/"*) : ;; *) echo "FAIL  pro
 # and main's origin is itself, so the tree's origin/main is the fixture main's own.
 FMAIN5=$TMP/main5
 git init -q -b main "$FMAIN5"   # the push-time guards check against origin/main, so the fixture's branch must be main
-( export GIT_AUTHOR_NAME=Eli GIT_AUTHOR_EMAIL=eli@t GIT_COMMITTER_NAME=Eli GIT_COMMITTER_EMAIL=eli@t
-  echo m0 > "$FMAIN5/f"; printf '.worktrees/\n' > "$FMAIN5/.gitignore"; git -C "$FMAIN5" add f .gitignore; git -C "$FMAIN5" commit -qm m0 )
-git -C "$FMAIN5" remote add origin "$FMAIN5"; git -C "$FMAIN5" fetch -q origin
-WT5=$FMAIN5/.worktrees/bare; git -C "$FMAIN5" worktree add -q --detach "$WT5"
-cp -r "$HERE/../../scripts" "$WT5/scripts"; printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > "$WT5/scripts/gates/l7r-gate.sh"   # the fixture has no rust/, so the gate is the real one; the push runs review-gate.sh and check-duplicate-defs.py from the tree
-mkdir -p "$WT5/pool/x" && echo 'def a(): return 1' > "$WT5/pool/x/a.py"   # check-duplicate-defs refuses to scan nothing
+# the copied scripts and decisions stand on main already, as a real tree's do: pushed as new, each old reference in them was refused as one this
+# push wrote (498 FR-007, 496 T29)
+cp -r "$HERE/../../scripts" "$FMAIN5/scripts"; printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > "$FMAIN5/scripts/gates/l7r-gate.sh"   # the fixture has no rust/, so the gate is the real one; the push runs review-gate.sh and check-duplicate-defs.py from the tree
 # the push's process-idents row reads every setting in scripts/ against the citation baseline, so its scripts/ rows go with the scripts
 # (repair r316, as r315 for test-sync-with-main.sh; its other rows name files this fixture lacks, which the check refuses as stale)
-mkdir -p "$WT5/docs/settings" && { grep -E '"file": ?"scripts/' "$HERE/../../docs/settings/process-citation-baseline.jsonl" > "$WT5/docs/settings/process-citation-baseline.jsonl" || true; }; cited_idents "$WT5"
+mkdir -p "$FMAIN5/docs/settings" && { grep -E '"file": ?"scripts/' "$HERE/../../docs/settings/process-citation-baseline.jsonl" > "$FMAIN5/docs/settings/process-citation-baseline.jsonl" || true; }; cited_idents "$FMAIN5"
+( export GIT_AUTHOR_NAME=Eli GIT_AUTHOR_EMAIL=eli@t GIT_COMMITTER_NAME=Eli GIT_COMMITTER_EMAIL=eli@t
+  echo m0 > "$FMAIN5/f"; printf '.worktrees/\n' > "$FMAIN5/.gitignore"; git -C "$FMAIN5" add f .gitignore scripts docs; git -C "$FMAIN5" commit -qm m0 )
+git -C "$FMAIN5" remote add origin "$FMAIN5"; git -C "$FMAIN5" fetch -q origin
+WT5=$FMAIN5/.worktrees/bare; git -C "$FMAIN5" worktree add -q --detach "$WT5"
+mkdir -p "$WT5/pool/x" && echo 'def a(): return 1' > "$WT5/pool/x/a.py"   # check-duplicate-defs refuses to scan nothing
 ( export GIT_AUTHOR_NAME=x GIT_AUTHOR_EMAIL=x@t GIT_COMMITTER_NAME=x GIT_COMMITTER_EMAIL=x@t
-  echo c1 > "$WT5/g"; git -C "$WT5" add g scripts pool docs; git -C "$WT5" commit -qm c1 )
+  echo c1 > "$WT5/g"; echo "# c1" >> "$WT5/scripts/take-tip.sh"; git -C "$WT5" add g scripts pool; git -C "$WT5" commit -qm c1 )
 ( cd "$WT5" && scripts/gates/l7r-gate.sh stamp --write hooks && scripts/gates/l7r-gate.sh stamp --write diagram )   # the commit changes scripts/, and a scripts/ change pushes only behind a green hooks-test stamp (GUARD_EDIT_OK: fixture follows the new gate)
 [ -z "$(git -C "$FMAIN5" config --get receive.denyCurrentBranch || true)" ] || { echo "FAIL  fixture: main5 already had denyCurrentBranch"; FAILED=1; }
 [ -z "$(git -C "$FMAIN5" config --local --get user.email || true)" ] || { echo "FAIL  fixture: main5 already had an identity"; FAILED=1; }
 # 494 T93: the push sets no git setting. One that stops for want of them names each and the command that sets them, and the push after it lands
 push5() { OUT=$(cd "$WT5" && HOME=$TMP CLONE_MAIN="$FMAIN5" CLONE_GITHUB="$FMAIN5" "$SYNC" push 2>&1); RC=$?; }   # CLONE_GITHUB: the fixture main stands in for GitHub (GUARD_EDIT_OK: feature 130 made origin = GitHub)
 push5; check "a push from a bare fixture (no updateInstead, no identity) stops" 1 "$RC"
-for key in user.email receive.denyCurrentBranch merge.plan-review.driver merge.plan.driver merge.keyed.driver; do
+for key in user.email receive.denyCurrentBranch merge.plan.driver merge.keyed.driver; do
   case $OUT in *"git setting $key is missing on $FMAIN5 - set it: make -C $FMAIN5 git-settings"*) echo "ok    ...naming $key and the command that sets it" ;; *) echo "FAIL  the stopped push did not name $key: $OUT"; FAILED=1 ;; esac
 done
 [ -z "$(git -C "$FMAIN5" config --get receive.denyCurrentBranch || true)" ] && echo "ok    ...and sets nothing itself" || { echo "FAIL  the push set updateInstead"; FAILED=1; }

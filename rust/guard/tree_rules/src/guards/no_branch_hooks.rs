@@ -31,7 +31,7 @@ already isolates you.
 Instead:
   - Ordinary work: commit on the tree's detached HEAD, then hand in with make builder-done (a
     builder) or make file-staged (the coordinator).
-  - Spec-kit: export SPECIFY_FEATURE=NNN-slug.
+  - Feature work: export SPECIFY_FEATURE=NNN-slug.
 
 If you really need a branch (a throwaway bisect, recovering another session's work), put
 NO_BRANCH_OK in the command with a reason of two words or more.";

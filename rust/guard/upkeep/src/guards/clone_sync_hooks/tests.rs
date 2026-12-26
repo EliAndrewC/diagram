@@ -689,7 +689,7 @@ fn a_dirty_trees_run_behind_on_docs_alone_is_told_it_is_cheap() {
     assert!(make_in(&w, "make quick").is_empty());
 }
 
-// The spec-kit pointer tracked again is said once a session, in a tree mid-task or not.
+// The active-feature pointer tracked again is said once a session, in a tree mid-task or not.
 #[test]
 fn a_tracked_pointer_is_named_once_a_session() {
     let w = World::new("pointer");
@@ -707,7 +707,7 @@ fn a_tracked_pointer_is_named_once_a_session() {
         w.clone.display()
     );
     assert!(said.starts_with(&opens), "{said}");
-    let fix = "git commit -m 'chore: untrack spec-kit active-feature pointer'";
+    let fix = "git commit -m 'chore: untrack the active-feature pointer'";
     assert!(said.ends_with(fix), "{said}");
     assert!(w.prompt("s", "").is_empty());
     git(&w.clone, &["rm", "-q", "--cached", &pointer]);

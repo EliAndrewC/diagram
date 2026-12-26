@@ -37,7 +37,7 @@ impl FeatureStatus {
     #[must_use]
     pub fn why(&self) -> String {
         let Some(name) = &self.name else {
-            return "no spec-kit feature is named (export SPECIFY_FEATURE=NNN-slug, or .tooling/feature.json) - diagram engine work always has one".to_owned();
+            return "no feature is named (export SPECIFY_FEATURE=NNN-slug, or .tooling/feature.json) - diagram engine work always has one".to_owned();
         };
         if !self.exists {
             return format!("feature '{name}' has no directory with a tasks.md - if it is only filed, name the feature this work belongs to: SPECIFY_FEATURE=<NNN-slug> scripts/sync-with-main.sh done");

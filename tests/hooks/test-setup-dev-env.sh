@@ -71,7 +71,6 @@ ok "merge.directoryRenames is set in the scratch home's global config" '[ "$(git
 ok "the main checkout's core.hooksPath is the relative scripts/git-hooks" '[ "$(cfg "$M" core.hooksPath)" = scripts/git-hooks ]'
 ok "the coordinator's tree reads it from the common config" '[ "$(git -C "$C" config --get core.hooksPath)" = scripts/git-hooks ]'
 # red before 494 T93: the driver was set by each run of sync-with-main.sh, never here
-ok "the main checkout's plan-review.json merge driver is set" 'cfg "$M" merge.plan-review.driver | grep -F "plan merge-record %O %A %B" >/dev/null'
 # Asserts PLAN_MERGED_BY_SECTION.set_for_every_tree.
 ok "the main checkout's plan.md merge driver is set, git's own merge behind it" \
    'cfg "$M" merge.plan.driver | grep -F "land --merge-plan %O %A %B %P || git merge-file" >/dev/null'

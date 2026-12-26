@@ -19,8 +19,8 @@ spent its context on it (the GM 2026-11-27; 451 T536, T537). `make archive-split
 - Read every part, `cat archive/*`, or Read a part when one task's section is all you need (`make plan-section`).
 - Grep this directory or the feature directory broadly: a common word matches thousands of lines. Grep with `-l` or `-c` first,
   then read the one part it names.
-- Read the feature's plan-review.json whole, or its parts here: `make archive-split` keeps its live entries flat (451's stood at
-  5.0 MB) and moves a closed task's verdicts and rounds to `plan-review/` parts, `index.json` naming each task's (462 T545).
+- Read the feature's plan review record whole (`l7r-plan-reviews/` of the git directory; 451's stood at 5.0 MB), or its older parts
+  here: `plan-review/`, `index.json` naming each task's (462 T545).
   `make plan-section` and `make plan-delta` read it for you.
 
 ## The parts
@@ -29,6 +29,6 @@ One row a record, not a part: `index.json` lists every part (477 T214).
 
 | record | parts | bytes | first | last |
 |---|---|---|---|---|
-| plan-done.md | 27 | 119791 | `plan-done/001-T01-T05.md` | `plan-done/028-T42-T42.md` |
+| plan-done.md | 28 | 127187 | `plan-done/001-T01-T05.md` | `plan-done/029-T12-T20.md` |
 | tasks-done.md | 28 | 33063 | `tasks-done/001-T01-T06.md` | `tasks-done/031-T42-T42.md` |
 | plan-review.json | 1 | 40911 | `plan-review/001-T09-T31.json` | `plan-review/001-T09-T31.json` |
