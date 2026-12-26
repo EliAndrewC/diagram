@@ -136,7 +136,8 @@ fn a_free_place_is_offered_unfiled_work_first_then_the_open_tasks_in_the_policy_
         Some(Look {
             live: 0,
             count: 2,
-            work
+            work,
+            waiter: None
         })
     );
     assert_eq!(name(&pages), "pages");

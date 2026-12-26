@@ -129,3 +129,14 @@
   gate program built before the change passes its lines by.
 - **Rejected**: a file of its own: a new word on the call, which an older gate program refuses whole, so the call would be made again without it.
 - **Reopens**: a tool build's line with `rebuilt` and no `units` after a compiler release.
+
+## Research says which task waits on it (2026-12-25, S1720)
+
+- **Weighed**: a refusal at the start, against a default written into each brief, and against reading the wait from the tasks alone.
+- **Taken**: `research_waiter_named`. S1602 found 0.0 blocking minutes booked to research on two days, by default and
+  not seen.
+- **Rejected**: `none` written where a brief is silent: it is the same false zero, now with a line to vouch for it.
+- **Rejected**: the wait read from the tasks for every start: it is what the lane's own starts do, but a session that starts research by
+  hand may wait on it with no task saying so.
+- **Reopens**: at the look of 2027-01-08, a week of page-session lines of which more than one in ten has no `blocks`, or all say `none` while a task
+  that names the research as its wait stood open.

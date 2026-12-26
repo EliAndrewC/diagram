@@ -93,3 +93,10 @@
 - **Measurements**: by the method of `docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/`.
   - no escape and no refusal in the seven days to 2026-12-25T22:00Z over 1,510 landed tasks.
 - **Reopens**: research begun under a deferral often enough that 2 is a small share of the starts.
+
+## 2026-12-25: a search pass is asked which task waits on it (S1720)
+
+- **Weighed**: a guard of its own, or this one, which already reads each `research-pass` dispatch.
+- **Taken**: `waiter_asked`, here, after the switch's own answer.
+- **Rejected**: a guard of its own: a second program started at every Agent call, for one line.
+- **Reopens**: a dispatch refused though its prompt named the task that waits on it.

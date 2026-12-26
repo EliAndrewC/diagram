@@ -21,7 +21,9 @@ The switch is the `research` entry of `docs/settings/switches.json`, `open` or `
 - `work_ends_at_its_page`: a throw stops nothing at work and names it. A builder hands in, and is not started again where it stops
   short; a page queue ends the page it is on, its continuation too, starts no other and files its tree. A queue of documentation, or one
   begun under the deferral by `RESEARCH_OK`, runs whole.
-- `open_is_silent`: while it is `open` nothing is refused. A record with no `research` entry, or a malformed one, reads `open`.
+- `open_is_silent`: while it is `open` the switch refuses nothing. A record with no `research` entry, or a malformed one, reads `open`.
+- `waiter_asked`: whatever the switch says, a `research-pass` dispatch that may start is refused where its prompt has no `Blocks:` line in a
+  form of `GATE_TIME_ATTRIBUTED.research_waiter_named`. No escape: `Blocks: none` is always open to it.
 - `missing_record_refused`: where the tree whose record is read (`coordinator_record`) is a tree of this project and holds no
   `switches.json` at all, the same two starts are refused; the file missing from any other tree refuses nothing. Instead, restore
   the file in the tree the refusal names.

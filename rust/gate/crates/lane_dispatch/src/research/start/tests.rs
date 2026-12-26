@@ -15,7 +15,7 @@ use l7r_text::builder_pool::COORDINATOR;
 const AT: &str = "2026-12-24T20:00:00Z";
 const LATER: &str = "2026-12-24T20:20:00Z";
 const DUES: &str =
-    "- [ ] T02 [kind: docs/map] The reply\n- [ ] T05 [bugfix] [kind: docs/map] a correction\n";
+    "- [ ] T02 [kind: docs/map] The reply\n- [ ] T05 [bugfix] [kind: docs/map] a correction\n- [ ] T04 [kind: local/map] what waited, after T02\n";
 
 struct Runner {
     site: Site,
@@ -93,7 +93,7 @@ fn a_free_place_is_given_the_first_work_one_start_a_sweep_until_the_places_are_f
     );
     assert_eq!(
         std::fs::read_to_string(brief).unwrap(),
-        "The general brief.\n\nYOUR WORK: item 1, the finished work in pages that staging lacks. Read first why its last filing stopped: the `filed` line of the newest log in /diagram/.git/page-sessions/ whose first line names pages.md; mend that\n"
+        "The general brief.\n\nBlocks: none\n\nYOUR WORK: item 1, the finished work in pages that staging lacks. Read first why its last filing stopped: the `filed` line of the newest log in /diagram/.git/page-sessions/ whose first line names pages.md; mend that\n"
     );
     r.site.session(1, "pages");
     // the next place takes a task, in a tree not made yet, which the start is told to claim
@@ -106,10 +106,58 @@ fn a_free_place_is_given_the_first_work_one_start_a_sweep_until_the_places_are_f
     let lane = l7r_text::names::lane_dir(&common);
     assert!(std::fs::read_to_string(lane.join("research/pages2.md"))
         .unwrap()
-        .ends_with("YOUR WORK: item 2, the task 507 T05, in pages2\n"));
+        .ends_with("\n\nBlocks: none\n\nYOUR WORK: item 2, the task 507 T05, in pages2\n"));
     r.site.made("pages2");
     r.site.session(2, "pages2");
     assert!(r.sweep(LATER).is_empty());
+}
+
+// Catches a research start booked as holding up nothing while an open task waits on it.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_start_s_brief_names_the_task_that_waits_on_its_work() {
+    let r = Runner::new("research-waited", 0);
+    let common = r.site.common();
+    let lane = l7r_text::names::lane_dir(&common);
+    let said = |tree: &str| {
+        let brief = std::fs::read_to_string(lane.join(format!("research/{tree}.md"))).unwrap();
+        l7r_event_log::waiter::waiter(&brief)
+    };
+    // the work left in a tree is that of the tasks claimed for it
+    let pages = r.site.made("pages");
+    commit(&pages);
+    r.site.takes("507 T05 pages 2026-12-24T19:00:00Z\n507 T02 pages 2026-12-24T19:00:00Z\n507 T09 pages2 2026-12-24T19:00:00Z\n");
+    assert_eq!(moves(&r.sweep(AT)), [STARTED]);
+    assert_eq!(said("pages").as_deref(), Some("507 T04"));
+    let waits = |task: &str| crate::research::waiter(&common, task);
+    assert_eq!(waits("507 T02").as_deref(), Some("507 T04"));
+    assert_eq!(waits("507 T05"), None);
+    assert_eq!(waits("600 T01"), None);
+    // a task's own file names what it waits on whole: S1 is not S11, nor T02 T021
+    let file = |at: &str, on: &str| {
+        put(
+            &r.site.main,
+            &format!("specs/open/{at}.md"),
+            &format!("---\nwaits-on: {on}\n---\n"),
+        );
+    };
+    file("features/508-x/tasks/F508.T03", "S11, F507.T021");
+    file("standalone-tasks/S12", "F507.T05, S1");
+    file("standalone-tasks/notes", "S11");
+    // a list where the features stand now, and a closed one's
+    let list = "- [ ] T01 the page\n- [ ] T02 the reply, after T01\n";
+    for at in ["open/features/509-y", "closed/features/510-z"] {
+        put(&r.site.main, &format!("specs/{at}/tasks.md"), list);
+    }
+    git(&r.site.main, &["add", "-A"]);
+    git(&r.site.main, &["commit", "-qm", "files"]);
+    git(&r.site.main, &["branch", "-f", "staging"]);
+    assert_eq!(waits("509 T01").as_deref(), Some("509 T02"));
+    assert_eq!(waits("510 T01"), None);
+    assert_eq!(waits("standalone S1").as_deref(), Some("standalone S12"));
+    assert_eq!(waits("507 T05").as_deref(), Some("standalone S12"));
+    assert_eq!(waits("standalone S11").as_deref(), Some("508 T03"));
+    assert_eq!(waits("507 T02").as_deref(), Some("507 T04"));
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.

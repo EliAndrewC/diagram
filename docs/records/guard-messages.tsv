@@ -361,6 +361,7 @@ key	verdict	chars	guard	kind	by	over	head
 9892646828c083b1	PASS	1037	builder-confine-hooks	refuse	a5eddf465033bdbbf		BLOCKED (builder-confine): a builder's call reads at most N bytes of files,
 99b2c53e34d03521	PASS	306	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): a shell write of a.txt (`cp <path> a.txt`) while this
 9a3a5628c966093e	FAIL	905	shell-check-hooks	refuse	a04b1ee97c197148c		BLOCKED: a newline inside a -m message. Use the heredoc form, whose
+9a6b2e1755556f42	PASS	245	research-switch-hooks	refuse	a41f268cfaeb7f04e		BLOCKED: a research-pass dispatch whose prompt does not say which task waits
 9b88f0df15ae7ca1	BASELINE	577	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): a periodic report kept as a backgrounded watcher loses its
 9c6a42d4b1fe8377	BASELINE	260	make-only-hooks	notice	unreviewed - stood before 451 T170		`pythonN -m lNr.diagram.switches` was rewritten to `make switches`, the target that wraps
 9cb7882c87260b02	PASS	631	research-switch-hooks	refuse	aa34e3a9bf5da9b14		BLOCKED: a research-pass dispatch - the research switch's record is MISSING, so

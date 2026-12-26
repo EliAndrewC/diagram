@@ -90,7 +90,7 @@ fn open_missing_and_malformed_are_silent_in_a_scratch_world() {
         Some(r#"{"research": {"state": "later"}}"#),
     ] {
         let dir = tree(body);
-        assert!(run(&dir, "Agent", &agent("q")).is_empty());
+        assert!(run(&dir, "Agent", &agent("q\nBlocks: none")).is_empty());
         assert!(run(&dir, "Bash", &bash("make page-session BRIEF=b")).is_empty());
     }
 }
@@ -102,7 +102,7 @@ fn the_escape_passes_with_a_reason_and_is_refused_bare() {
     assert!(run(
         &dir,
         "Agent",
-        &agent("the GM's question\nRESEARCH_OK: the GM asked for this pass")
+        &agent("the GM's question\nRESEARCH_OK: the GM asked for this pass\nBlocks: 451 T9")
     )
     .is_empty());
     assert!(refused(
@@ -125,6 +125,26 @@ fn the_escape_passes_with_a_reason_and_is_refused_bare() {
     ));
     // no who recorded reads `?`
     assert!(refused(&run(&dir, "Agent", &agent("q")), "by ?"));
+}
+
+// Catches a search pass whose time the report books as holding up nothing because nobody said what waits on it.
+// Asserts RESEARCH_WAITS_ON_SWITCH.waiter_asked.
+#[test]
+fn a_pass_that_names_no_waiter_is_refused_open_or_escaped_and_a_page_session_is_not_asked() {
+    let open = tree(Some(r#"{"research": {"state": "open"}}"#));
+    for prompt in ["the ford's width", "q\nBlocks: <feature> T<n>"] {
+        let got = run(&open, "Agent", &agent(prompt));
+        assert!(refused(&got, "does not say which task waits on its result"));
+        assert!(refused(&got, "else `Blocks: none`"));
+    }
+    let deferred = tree(Some(DEFERRED));
+    let escaped = agent("q\nRESEARCH_OK: the GM asked for this pass");
+    assert!(refused(
+        &run(&deferred, "Agent", &escaped),
+        "which task waits"
+    ));
+    // its briefs are read by the runner, which refuses them itself
+    assert!(run(&open, "Bash", &bash("make page-session BRIEF=b")).is_empty());
 }
 
 // Asserts RESEARCH_WAITS_ON_SWITCH.starts_refused.
@@ -220,7 +240,7 @@ fn a_record_missing_from_a_tree_of_this_project_refuses_research_naming_it() {
     assert!(run(
         &dir,
         "Agent",
-        &agent("q\nRESEARCH_OK: the GM asked for this pass")
+        &agent("q\nRESEARCH_OK: the GM asked for this pass\nBlocks: 451 T9")
     )
     .is_empty());
 }

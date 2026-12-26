@@ -20,7 +20,10 @@ use l7r_gate_core::page_queue::occupied;
 use l7r_gate_pages::trees;
 use l7r_lane::pool_hold;
 use l7r_queue::builder_queue::{light::RESEARCH, policy, readings};
+use l7r_records::features::lookup::task_file;
 use l7r_text::layout::Layout;
+use l7r_text::names::STANDALONE;
+use l7r_text::py_text::is_standalone;
 
 // The brief of a research session, from the coordinator's tree's top.
 pub const BRIEF: &str = "scripts/container/research-any.md";
@@ -42,6 +45,8 @@ pub struct Look {
     pub live: usize,
     pub count: usize,
     pub work: Vec<Work>,
+    // The open task that waits on the first of them.
+    pub waiter: Option<String>,
 }
 
 // What the free places of the clone of `common` would take now, by the processes under `proc` (`/proc`); none where no place is free, no
@@ -67,7 +72,13 @@ pub fn look(common: &Path, proc: &Path) -> Option<Look> {
         .map(Work::Unfiled)
         .chain(tasks.into_iter().map(Work::Task))
         .collect();
-    (!work.is_empty()).then_some(Look { live, count, work })
+    let waiter = waited(common, work.first()?);
+    Some(Look {
+        live,
+        count,
+        work,
+        waiter,
+    })
 }
 
 // The last part of a tree's path.
@@ -89,32 +100,90 @@ fn taken(common: &Path, at_work: &[String]) -> BTreeSet<String> {
         .collect()
 }
 
-// The open research tasks that can start and are not `taken`, by name, in the policy's order.
-fn open(common: &Path, taken: &BTreeSet<String>) -> Vec<String> {
-    let clone = crate::git::pool_tree(common);
+// Each feature's open boxes in its lists on `staging`, its parts' in their files' order, by the name of its directory.
+fn boxes(clone: &Path) -> BTreeMap<String, String> {
     let args = ["grep", "-E", r"^- \[ \] ", STAGING, "--"];
     // each reads both layouts, and is cut so that the move leaves it
     let files = [
         concat!("specs", "/*/tasks.md"),
         concat!("specs", "/*/tasks/*.md"),
     ];
-    let lines = crate::git::git(&clone, &[&args[..], &files].concat()).unwrap_or_default();
-    // each feature's open boxes, its parts' in their files' order
-    let mut features: BTreeMap<&str, String> = BTreeMap::new();
+    let lines = crate::git::git(clone, &[&args[..], &files].concat()).unwrap_or_default();
+    let mut features: BTreeMap<String, String> = BTreeMap::new();
     for l in lines.lines() {
+        // a feature stands in `open/features/` or, before the move, in `specs/` itself; a closed one has no box left to open
         let at = l
             .split_once("specs/")
-            .and_then(|(_, at)| at.split_once('/'));
+            .map(|(_, at)| at.strip_prefix("open/features/").unwrap_or(at))
+            .filter(|at| !at.starts_with("closed/"))
+            .and_then(|at| at.split_once('/'));
         if let Some((dir, (_, line))) = at.and_then(|(d, rest)| Some((d, rest.split_once(':')?))) {
-            let text = features.entry(dir).or_default();
+            let text = features.entry(dir.to_owned()).or_default();
             text.push_str(line);
             text.push('\n');
         }
     }
+    features
+}
+
+// The open task that waits on `task` (`507 T02`), as a brief's `Blocks:` line names it: the first task file on `staging` whose `waits-on:`
+// field has it, else the first open box of its own feature whose words wait on it. None where nobody waits.
+#[must_use]
+pub fn waiter(common: &Path, task: &str) -> Option<String> {
+    let clone = crate::git::pool_tree(common);
+    let (key, id) = task.split_once(' ')?;
+    let word = if key == STANDALONE {
+        id.to_owned()
+    } else {
+        format!("F{key}.{id}")
+    };
+    let field = format!(r"^waits-on:(.*[ ,])?{}([ ,]|$)", word.replace('.', r"\."));
+    let args = ["grep", "-lE", &field, STAGING, "--", "specs/open"];
+    let files = crate::git::git(&clone, &args).unwrap_or_default();
+    let named = files.lines().find_map(|l| {
+        let file = l.rsplit('/').next()?.strip_suffix(".md")?;
+        task_file(file)
+            .map(|(feature, id)| format!("{feature} {id}"))
+            .or_else(|| is_standalone(file).then(|| format!("{STANDALONE} {file}")))
+    });
+    named.or_else(|| {
+        let of_key = |(dir, _): &(String, String)| l7r_text::names::key_of(dir) == key;
+        let (dir, text) = boxes(&clone).into_iter().find(of_key)?;
+        let all = readings::open_boxes(&text);
+        // its own box alone, so that a wait on another task is not read as one on it
+        let own: Vec<_> = all.iter().filter(|(o, _)| o == id).cloned().collect();
+        let mut lands = readings::Lands::new();
+        let mut on = |(o, title): &(String, String)| {
+            let reading = readings::waits_on(&clone, &dir, &own, (o, title), &mut lands);
+            let said = reading.ok().flatten().unwrap_or_default();
+            waits((o, title), &own) || said.split(", ").any(|w| w == id)
+        };
+        let (first, _) = all.iter().find(|b| b.0 != id && on(b))?;
+        Some(format!("{key} {first}"))
+    })
+}
+
+// The open task that waits on `work`: on its task, or on one of those claimed for the tree that holds it unfiled.
+#[must_use]
+pub fn waited(common: &Path, work: &Work) -> Option<String> {
+    match work {
+        Work::Task(t) => waiter(common, t),
+        Work::Unfiled(tree) => l7r_gate_pages::taken::read(common)
+            .lines()
+            .filter_map(l7r_gate_pages::taken::claimed)
+            .filter(|(_, at)| *at == name(tree))
+            .find_map(|(task, _)| waiter(common, &task)),
+    }
+}
+
+// The open research tasks that can start and are not `taken`, by name, in the policy's order.
+fn open(common: &Path, taken: &BTreeSet<String>) -> Vec<String> {
+    let clone = crate::git::pool_tree(common);
     let holds = pool_hold::read(common);
     let mut lands = readings::Lands::new();
     let mut work = Vec::new();
-    for (dir, text) in features {
+    for (dir, text) in boxes(&clone) {
+        let dir = dir.as_str();
         let boxes = readings::open_boxes(&text);
         let spec = l7r_records::features::spec_dir::dir(&clone, dir);
         let closed = l7r_records::features::closed_by_status(&spec).unwrap_or(false);

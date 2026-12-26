@@ -38,6 +38,9 @@ no work. Each rule here takes out one such false reading.
   alone. An estimate errs either way: of the two on record one ran half as long again as the clock, the other over three times. It
   covers a task's time, since both were that; no source says whether it reaches further. No check holds it: a typed figure looks
   the same as a computed one.
+- `research_waiter_named`: only the one who starts research knows what waits on it, and a report with no word of it books 0.0 minutes, which
+  reads as a finding. Of 417 page-session lines from 2026-11-22 to 2026-12-25 none had the line, and 1 of 142 `research-pass` dispatches
+  did, though the research rules had asked for it since 2026-11-25: so a tool asks. A queue under way is not stopped for want of it.
 - `blocking_told_apart`: builders, reviews and background runs overlap, so their summed minutes say nothing of what held a task up, and
   a cut in minutes that run beside the work saves no time. A figure nobody measured is said to be so, since a guess at its kind would
   mislead in the same way. Each report's kinds stand in `time_kind.rs` and are printed above its figures. The list covers the reports

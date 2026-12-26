@@ -66,6 +66,10 @@ on. The research record's own `CLAUDE.md` still loads when you touch `research/`
   question in hand, write the items you have not reached to `$L7R_CONTINUE` as a brief of the same shape (the same
   header, a `## Your items` list of just those items, the same handoff path), commit and stop; the runner starts it
   next in a fresh session.
+<!-- PROCESS: GATE_TIME_ATTRIBUTED.research_waiter_named -->
+- **A `research-pass` prompt says which task waits on its result** on a line of its own: `Blocks: ` and what
+  `$L7R_PAGE_BLOCKS` holds, the task that waits on your own work. It is empty only where nobody said, in a session begun before S1720:
+  then name the task your brief says waits, or `none` where it says of none. A dispatch without the line is refused.
 <!-- PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path -->
 - **A feature, a task or a file in a feature is written by number**, `F498`, `F498.T09`, `F498/briefs/shared.md`, never by its path, in
   a handoff, a checks file and a continuation's brief too, even where the brief you copy has the path: they move between folders, and the

@@ -52,7 +52,7 @@ else echo "  FAIL    the refusal is missing a part"; FAIL=$((FAIL+1)); fi
 echo
 echo "4. THE ESCAPE: RESEARCH_OK with a reason permits and is recorded, a bare token does not"
 # Asserts RESEARCH_WAITS_ON_SWITCH.escape_with_reason.
-check "prompt with a reason"            ok "$(agent_ev research-pass $'q\nRESEARCH_OK: the GM asked for this pass')"
+check "prompt with a reason"            ok "$(agent_ev research-pass $'q\nRESEARCH_OK: the GM asked for this pass\nBlocks: none')"
 check "command with a reason"           ok "$(bash_ev 'RESEARCH_OK="the GM asked for it" make page-session BRIEF=b')"
 check "bare in a prompt"                blocked "$(agent_ev research-pass 'q RESEARCH_OK')"
 check "bare in a command"               blocked "$(bash_ev 'make page-session BRIEF=b # RESEARCH_OK')"
@@ -64,10 +64,14 @@ echo
 echo "5. OPEN, MISSING FROM A BARE FIXTURE, OR MALFORMED: silent"
 # Asserts RESEARCH_WAITS_ON_SWITCH.open_is_silent.
 switch open
-check "open: research-pass"             ok "$(agent_ev research-pass q)"
+check "open: research-pass"             ok "$(agent_ev research-pass $'q\nBlocks: none')"
 check "open: page-session"              ok "$(bash_ev 'make page-session BRIEF=b')"
 rm -f "$FIX/docs/settings/switches.json"
-check "missing: research-pass"          ok "$(agent_ev research-pass q)"
+check "missing: research-pass"          ok "$(agent_ev research-pass $'q\nBlocks: none')"
+switch open
+# Asserts RESEARCH_WAITS_ON_SWITCH.waiter_asked.
+check "open: research-pass naming no waiter" blocked "$(agent_ev research-pass q)"
+# Asserts RESEARCH_WAITS_ON_SWITCH.open_is_silent.
 echo 'not json' > "$FIX/docs/settings/switches.json"
 check "malformed: page-session"         ok "$(bash_ev 'make page-session BRIEF=b')"
 
@@ -80,7 +84,7 @@ check "missing in a project tree: page-session"  blocked "$(bash_ev 'make page-s
 if grep -q "the research switch's record is MISSING" "$HOOK_ERR" && grep -q 'switches.json is missing: deleted (git -C' "$HOOK_ERR"; then
   echo "  ok      names the missing record and its restore"; PASS=$((PASS+1))
 else echo "  FAIL    the refusal does not name the missing record"; FAIL=$((FAIL+1)); fi
-check "missing in a project tree: escaped"       ok "$(agent_ev research-pass $'q\nRESEARCH_OK: the GM asked for this pass')"
+check "missing in a project tree: escaped"       ok "$(agent_ev research-pass $'q\nRESEARCH_OK: the GM asked for this pass\nBlocks: none')"
 
 echo
 echo "passed $PASS, failed $FAIL"

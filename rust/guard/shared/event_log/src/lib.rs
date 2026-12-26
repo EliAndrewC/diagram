@@ -2,6 +2,7 @@
 // build on it. The agent readers stand here and not in the queue's crate, so that the event log does not depend on the queue.
 
 pub mod agents;
+pub mod waiter;
 
 // The event log's guard, whose place in the fixed order `l7r_guard` names.
 pub mod guards {

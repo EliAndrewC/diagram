@@ -23,6 +23,11 @@
 // exempt kind, or `assertions`) is told `L7R_KEY_CAP`, which `make reserve` enforces; every session is told its id (`L7R_PAGE_SESSION`)
 // and where to leave a continuation (`L7R_CONTINUE`), and a brief left there is queued next - before the group's `then:` checks step, so
 // the checks see both sessions' handoff.
+//
+// THE WAITER ([`Admitted::blocks`]). A brief listed at launch says which task waits on its result, or none, on its `Blocks:` line, and one
+// that does not is refused, unless the start says it for them (`make page-session BLOCKS=`, for a brief written for no one task): `make task-time` books a session by that line, and with none it read 0.0 blocking minutes whatever had waited
+// (S1602). A continuation and a brief that a `then:` step prints belong to the work of the session before them, so without a line of their
+// own they take that session's waiter.
 
 pub mod retry;
 pub mod watch;
@@ -38,6 +43,7 @@ use crate::{
     basename, brief_load, escape_log, py_join, py_path, raised, read_lossy, realpath, reply, text,
     trees,
 };
+use l7r_event_log::waiter::{waiter, SAY_WAITER};
 use l7r_gate_core::{page_queue, Reply};
 
 const PROMPT: &str = "You are a fresh session started to do the work ONE brief describes. Read {brief} first, and do what it says, end to end and unattended. Commit in this tree as you finish each part; never run the stop-work push. When the brief's work is done, or it tells you to stop, write the one-paragraph summary it asks for and stop.";
@@ -54,7 +60,30 @@ const PROMPT_FILES: [&str; 2] = [
 // PROCESS: `NO_POLLING.slow_waits`
 pub const WAIT: &str = "    POLL_OK='a detached page-session queue the harness cannot track'; until grep -q '^ALL DONE' {run_log}; do sleep 60; done; tail -20 {run_log}";
 
-// Why the runner stopped: a brief the write cap does not admit (exit 2 at launch, `STOPPED` in a queue), or an error that ends the launch
+// The waiter that a start gives for its briefs that name none (`make page-session BLOCKS=`). Each session is told its own by it, for the
+// `research-pass` prompts it writes.
+pub const BLOCKS: &str = "L7R_PAGE_BLOCKS";
+// The file of a session's log directory that keeps its waiter, as a brief's line says it: a session resumed on a brief that names none has
+// it from there.
+const KEPT: &str = "blocks.txt";
+
+// The waiter `said`, as [`BLOCKS`] gives it; none where it is in no form that can be booked.
+#[must_use]
+pub fn given(said: &str) -> Option<String> {
+    waiter(&format!("Blocks: {said}"))
+}
+
+// The waiter `blocks` kept in the session's log directory `log`; an unknown one is not written.
+fn kept(log: &str, blocks: &str) -> Result<(), Stop> {
+    if blocks.is_empty() {
+        return Ok(());
+    }
+    let file = py_join(log, KEPT);
+    std::fs::write(&file, format!("Blocks: {blocks}\n"))
+        .map_err(|e| Stop::Raised(format!("{file}: {e}")))
+}
+
+// Why the runner stopped: a brief that is not admitted (exit 2 at launch, `STOPPED` in a queue), or an error that ends the launch
 // or the queue.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Stop {
@@ -144,13 +173,23 @@ pub fn floor_flags(root: &str) -> Vec<String> {
     flags
 }
 
-// Whether the brief is a WRITE session's (it declares no exempt kind).
+// What a brief's admission read of it.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Admitted {
+    // Whether it is a WRITE session's (it declares no exempt kind).
+    pub write: bool,
+    // The task that waits on its result, or `none`; empty only where a session started before the rule goes on.
+    pub blocks: String,
+}
+
+// `brief` admitted to the queue, `before` the waiter it takes where it names none: the start's for a brief listed at launch, else that of the
+// session it goes on from.
 //
 // # Errors
 //
-// [`Stop::Refused`] when the cap refuses it and no `WRITE_CAP_OK` with a reason lets it through; [`Stop::Raised`] where the count
-// raised.
-pub fn admit(ctx: &Ctx, brief: &str) -> Result<bool, Stop> {
+// [`Stop::Refused`] when the cap refuses it and no `WRITE_CAP_OK` with a reason lets it through, or when neither it nor `before`
+// says which task waits on it; [`Stop::Raised`] where the count raised.
+pub fn admit(ctx: &Ctx, brief: &str, before: Option<&str>) -> Result<Admitted, Stop> {
     if !Path::new(brief).is_file() {
         return Err(Stop::Refused(format!("{brief}: no such brief")));
     }
@@ -171,7 +210,18 @@ pub fn admit(ctx: &Ctx, brief: &str) -> Result<bool, Stop> {
             Ok(true) => {}
         }
     }
-    Ok(brief_load::declared(&text).is_empty())
+    let blocks = waiter(&text)
+        .or_else(|| before.map(str::to_owned))
+        .ok_or_else(|| {
+            Stop::Refused(format!(
+                "{}: it does not say which task waits on its result. {SAY_WAITER}. A brief written for no one task: BLOCKS=\"<the same>\" on make page-session.",
+                basename(brief)
+            ))
+        })?;
+    Ok(Admitted {
+        write: brief_load::declared(&text).is_empty(),
+        blocks,
+    })
 }
 
 // The session's command: a fresh `claude -p` on the brief, named, with its id, the floor's flags and the caller's own.
@@ -201,15 +251,16 @@ pub fn command(ctx: &Ctx, brief: &str, sid: &str) -> Vec<String> {
 // # Errors
 //
 // No repository stands above the root, or the log directory cannot be made.
-pub fn new_item(ctx: &Ctx, brief: &str, write: bool) -> Result<Value, Stop> {
+pub fn new_item(ctx: &Ctx, brief: &str, of: &Admitted) -> Result<Value, Stop> {
     let sid = uuid4();
     let log = py_join(
         &git_dir(&ctx.root, "page-sessions").map_err(Stop::Raised)?,
         &sid,
     );
     std::fs::create_dir_all(&log).map_err(|e| Stop::Raised(format!("{log}: {e}")))?;
+    kept(&log, &of.blocks)?;
     Ok(
-        json!({"sid": sid, "log": log, "brief": brief, "cmd": command(ctx, brief, &sid), "write": write}),
+        json!({"sid": sid, "log": log, "brief": brief, "cmd": command(ctx, brief, &sid), "write": of.write, "blocks": of.blocks}),
     )
 }
 
@@ -230,7 +281,7 @@ pub fn brief_feature(brief: &str, cwd: &str) -> String {
     }
 }
 
-// The queue: `{"sid", "log", "brief", "cmd", "write"}` per brief (its log directory made), `{"then": script}` per late step, and what
+// The queue: `{"sid", "log", "brief", "cmd", "write", "blocks"}` per brief (its log directory made), `{"then": script}` per late step, and what
 // the launch prints of each. Every new brief is admitted first, so a refusal leaves nothing made. A `resume:` is a session already
 // started, so it is not counted again.
 //
@@ -243,14 +294,15 @@ pub fn plan(
     items: &[String],
     out: &mut String,
 ) -> Result<Vec<Value>, Stop> {
-    let mut writes: Vec<(&str, bool)> = Vec::new();
+    let said = (ctx.escape.var)(BLOCKS).and_then(|b| given(&b));
+    let mut admitted: Vec<(&str, Admitted)> = Vec::new();
     for item in items
         .iter()
         .filter(|i| !i.starts_with("then:") && !i.starts_with("resume:"))
     {
-        let write = admit(ctx, item)?;
-        writes.retain(|(b, _)| b != item);
-        writes.push((item, write));
+        let of = admit(ctx, item, said.as_deref())?;
+        admitted.retain(|(b, _)| b != item);
+        admitted.push((item, of));
     }
     let mut queue = Vec::new();
     for item in items {
@@ -267,12 +319,20 @@ pub fn plan(
                 sid,
             );
             std::fs::create_dir_all(&log).map_err(|e| Stop::Raised(format!("{log}: {e}")))?;
-            let write = brief_load::declared(&read_lossy(Path::new(brief))).is_empty();
+            let text = read_lossy(Path::new(brief));
+            let write = brief_load::declared(&text).is_empty();
+            // the waiter its start kept, where the brief names none; one started before the rule has neither and is not refused, since its
+            // work stands uncommitted
+            let blocks = waiter(&text)
+                .or_else(|| waiter(&read_lossy(Path::new(&py_join(&log, KEPT)))))
+                .or_else(|| said.clone())
+                .unwrap_or_default();
+            kept(&log, &blocks)?;
             // PROCESS: HEADLESS_SESSION_RESUMED.reports_handed
             let returned = watch::returned_file(&log, &watch::undelivered(projects, sid))
                 .map_err(Stop::Raised)?;
             let cmd = retry::resume_command(&command(ctx, brief, sid), sid, returned.as_deref());
-            queue.push(json!({"sid": sid, "log": log, "brief": brief, "cmd": cmd, "write": write}));
+            queue.push(json!({"sid": sid, "log": log, "brief": brief, "cmd": cmd, "write": write, "blocks": blocks}));
             let _ = writeln!(out, "page-session: resume {sid} ({})", basename(brief));
             continue;
         }
@@ -285,11 +345,12 @@ pub fn plan(
             );
             continue;
         }
-        let write = writes
+        let of = admitted
             .iter()
             .find(|(b, _)| b == item)
-            .is_some_and(|(_, w)| *w);
-        let made = new_item(ctx, item, write)?;
+            .map(|(_, of)| of.clone())
+            .unwrap_or_default();
+        let made = new_item(ctx, item, &of)?;
         let (sid, log) = (
             made["sid"].as_str().unwrap_or(""),
             made["log"].as_str().unwrap_or(""),

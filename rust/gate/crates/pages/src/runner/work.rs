@@ -11,14 +11,14 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Stdio};
 
-use l7r_event_log::guards::event_log_hooks::{append_row_with, blocks_line, phase_row};
+use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
 use l7r_gate_core::program::is_gate;
 use l7r_lane::pool_hold::category;
 use serde_json::Value;
 
 use super::retry::{failed, far_reset, first_line, resume_command, wait_for, RESET_BOUND, RETRIES};
 use super::watch::{now, projects_dir, returned_file, undelivered, Times, Watch, STALL_RESUMES};
-use super::{admit, brief_feature, git_dir, new_item, Ctx, Stop, KEY_CAP};
+use super::{admit, brief_feature, git_dir, given, new_item, Ctx, Stop, BLOCKS, KEY_CAP};
 use crate::{basename, brief_load, dirname, py_join, read_lossy, relpath};
 
 // What the loop reads of its process beside the launch's own.
@@ -112,7 +112,7 @@ fn field<'v>(item: &'v Value, key: &str) -> &'v str {
     item.get(key).and_then(Value::as_str).unwrap_or("")
 }
 
-// The queue's environment for one session: its id, its continuation path, and the key cap if it writes.
+// The queue's environment for one session: its id, its continuation path, its waiter, and the key cap if it writes.
 #[must_use]
 pub fn session_env(
     env: &BTreeMap<String, String>,
@@ -126,6 +126,7 @@ pub fn session_env(
         "L7R_CONTINUE".to_owned(),
         py_join(field(item, "log"), "continue.md"),
     );
+    out.insert(BLOCKS.to_owned(), field(item, "blocks").to_owned());
     // an `assertions` brief writes too - only its QUESTION count is exempt, never its registry keys
     let brief = field(item, "brief");
     let write = super::retry::truthy(item.get("write"));
@@ -365,9 +366,9 @@ fn phase_line(run: &Run, item: &Value, began: std::time::SystemTime, rc: i32) {
         root,
     );
     row.insert("name".into(), Value::from(field(item, "sid")));
-    // the task this session's work blocks, from its brief's `Blocks:` line (none given: it blocks nothing)
-    let brief = read_lossy(Path::new(field(item, "brief")));
-    row.extend(blocks_line(&brief).map(|b| ("blocks".to_owned(), Value::from(b))));
+    // the task that waits on this session's work, or `none`; a session resumed on a brief that names neither has no field
+    let blocks = Some(field(item, "blocks")).filter(|b| !b.is_empty());
+    row.extend(blocks.map(|b| ("blocks".to_owned(), Value::from(b))));
     let env = |k: &str| {
         run.environ
             .iter()
@@ -377,15 +378,15 @@ fn phase_line(run: &Run, item: &Value, began: std::time::SystemTime, rc: i32) {
     let _ = append_row_with(root, None, row, &env);
 }
 
-// The sessions of the `briefs` a `then` step printed: each admitted before any is made.
-fn late_of(ctx: &Ctx, briefs: &[String]) -> Result<Vec<Value>, Stop> {
+// The sessions of the `briefs` a `then` step printed after a session whose waiter was `before`: each admitted before any is made.
+fn late_of(ctx: &Ctx, briefs: &[String], before: Option<&str>) -> Result<Vec<Value>, Stop> {
     let admitted: Result<Vec<_>, Stop> = briefs
         .iter()
-        .map(|b| admit(ctx, b).map(|w| (b, w)))
+        .map(|b| admit(ctx, b, before).map(|of| (b, of)))
         .collect();
     admitted?
         .into_iter()
-        .map(|(b, w)| new_item(ctx, b, w))
+        .map(|(b, of)| new_item(ctx, b, &of))
         .collect()
 }
 
@@ -456,6 +457,12 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
         .any(|(k, v)| k == "L7R_PAGE_WORK" && v == "documentation");
     // whether the next session goes on with the page the last one left
     let mut mid_page = false;
+    // the waiter of the last session, which a `then` step's briefs take where they name none; before the first, the start's own
+    let mut before = run
+        .environ
+        .iter()
+        .find(|(k, _)| k == BLOCKS)
+        .and_then(|(_, b)| given(b));
     while let Some(item) = queue.pop_front() {
         if let Some(why) = put_off(&common, began_at).filter(|_| !mid_page && !documents) {
             stopped(&mut log, Stop::Refused(why), &mut queue)?;
@@ -463,7 +470,7 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
         }
         mid_page = false;
         if let Some(then) = item.get("then").and_then(Value::as_str) {
-            let late = late_of(ctx, &then_briefs(then, &ctx.root)?);
+            let late = late_of(ctx, &then_briefs(then, &ctx.root)?, before.as_deref());
             match late {
                 Ok(late) => {
                     let n = late.len();
@@ -480,6 +487,7 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
             continue;
         }
         let (sid, brief) = (field(&item, "sid"), field(&item, "brief"));
+        before = Some(field(&item, "blocks").to_owned());
         open(&index)?
             .write_all(format!("{sid} {brief}\n").as_bytes())
             .map_err(|e| format!("{index}: {e}"))?;
@@ -497,9 +505,10 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
         }
         let cont = py_join(field(&item, "log"), "continue.md");
         if Path::new(&cont).is_file() {
-            let next = admit(ctx, &cont)
-                .map(|w| w || super::retry::truthy(item.get("write")))
-                .and_then(|w| new_item(ctx, &cont, w));
+            let next = admit(ctx, &cont, before.as_deref()).and_then(|mut of| {
+                of.write |= super::retry::truthy(item.get("write"));
+                new_item(ctx, &cont, &of)
+            });
             match next {
                 Ok(next) => {
                     let line = format!("continued {sid} -> {}", field(&next, "sid"));

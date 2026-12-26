@@ -5,12 +5,16 @@
 // invocation that does not say `WORK=documentation` are refused, naming the switch; `RESEARCH_OK="<reason>"` in the prompt or the command lets one through, recorded. While
 // `open` the guard is silent. The record MISSING from a tree of this project refuses the same starts, naming the file: whether the GM
 // deferred research cannot be read there.
+//
+// A `research-pass` dispatch that may start is asked one thing more, whatever the switch says: which task waits on its result, or none, on
+// a `Blocks:` line of its prompt, by which `make task-time` books the pass. The page sessions' runner asks the same of each brief.
 
 use std::path::Path;
 
 use l7r_base::escape::{self, escape_or_refuse, Escape};
 use l7r_base::make::{invoked, targets, values};
 use l7r_base::state::field;
+use l7r_event_log::waiter::{waiter, SAY_WAITER};
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane_facts::{switches::research, switches::Research};
 use l7r_os::log;
@@ -97,6 +101,26 @@ fn escaped(event: &Event, text: &str) -> Escape {
     }
 }
 
+// The refusal of a `research-pass` dispatch whose prompt does not say which task waits on its result. It has no escape: `Blocks: none` is
+// always open to it.
+// PROCESS: RESEARCH_WAITS_ON_SWITCH.waiter_asked
+fn unwaited(event: &Event, session: &Session, prompt: &str) -> Vec<Answer> {
+    if event.tool() != "Agent" || waiter(prompt).is_some() {
+        return Vec::new();
+    }
+    log::fire(
+        "research-switch",
+        "blocked",
+        "a research-pass dispatch",
+        "no-waiter",
+        &event.input,
+        session,
+    );
+    vec![Answer::Refuse(format!(
+        "BLOCKED: a research-pass dispatch whose prompt does not say which task waits on its result. {SAY_WAITER}.\n"
+    ))]
+}
+
 pub(crate) fn judge(event: &Event, session: &Session, root: &Path) -> Vec<Answer> {
     let Some((what, text)) = starts(event) else {
         return Vec::new();
@@ -106,7 +130,7 @@ pub(crate) fn judge(event: &Event, session: &Session, root: &Path) -> Vec<Answer
     // PROCESS: RESEARCH_WAITS_ON_SWITCH.missing_record_refused
     // a record missing from a tree of this project is no "open": the GM may have deferred research
     if !switch.deferred() && !switch.missing {
-        return Vec::new();
+        return unwaited(event, session, text);
     }
     let held = if switch.missing {
         "research-record-missing"
@@ -123,7 +147,7 @@ pub(crate) fn judge(event: &Event, session: &Session, root: &Path) -> Vec<Answer
                 &event.input,
                 session,
             );
-            Vec::new()
+            unwaited(event, session, text)
         }
         Escape::Refused(text) => {
             log::fire(

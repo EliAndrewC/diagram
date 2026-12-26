@@ -62,6 +62,14 @@
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.units_named"
     },
     {
+      "file": "rust/guard/shared/event_log/src/waiter.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.research_waiter_named"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: GATE_TIME_ATTRIBUTED.research_waiter_named -->"
+    },
+    {
       "file": "scripts/hooks/lib/build-slot.sh",
       "citation": "# PROCESS: GATE_TIME_ATTRIBUTED.units_named"
     }
@@ -71,6 +79,8 @@
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
     "docs/process/MEASURING_DESCRIBED_ONCE/refs.json",
+    "docs/process/RESEARCH_WAITS_ON_SWITCH/CLAUDE.md",
+    "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/TASK_USAGE_LOGGED/history.md",
     "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
@@ -104,6 +114,9 @@
     "rust/gate/crates/rustc/src/rustc/tests/compiled.rs",
     "rust/gate/crates/rustc_base/src/why.rs",
     "rust/gate/crates/rustc_base/src/why/tests.rs",
+    "rust/guard/shared/event_log/src/waiter.rs",
+    "rust/guard/shared/event_log/src/waiter/tests.rs",
+    "scripts/container/page-session-rules.md",
     "scripts/hooks/lib/build-slot.sh",
     "tests/hooks/test-l7r-gate.5.sh"
   ],
@@ -127,6 +140,14 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S1590"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S1602"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S1720"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -259,6 +280,10 @@
   ],
   "rules": [
     {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/CLAUDE.md",
+      "rule": "GATE_TIME_ATTRIBUTED.research_waiter_named"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "GATE_TIME_ATTRIBUTED.between_turns_apart"
     },
@@ -381,6 +406,18 @@
     {
       "file": "rust/gate/crates/rustc_base/src/why/tests.rs",
       "rule": "GATE_TIME_ATTRIBUTED.units_named"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/waiter.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.research_waiter_named"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/waiter/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.research_waiter_named"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "GATE_TIME_ATTRIBUTED.research_waiter_named"
     },
     {
       "file": "scripts/hooks/lib/build-slot.sh",

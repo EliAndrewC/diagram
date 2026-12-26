@@ -115,6 +115,10 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/research_switch_hooks.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.waiter_asked"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/research_switch_hooks.rs",
       "citation": "// PROCESS: `RESEARCH_WAITS_ON_SWITCH`"
     }
   ],
@@ -126,6 +130,7 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/MAPS_FOLLOW_RESEARCH_UNASKED/refs.json",
@@ -218,6 +223,10 @@
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
       "name": "S1579"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
+      "name": "S1720"
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
@@ -558,6 +567,10 @@
       "rule": "RESEARCH_WAITS_ON_SWITCH.starts_refused"
     },
     {
+      "file": "rust/guard/tree_rules/src/guards/research_switch_hooks.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.waiter_asked"
+    },
+    {
       "file": "rust/guard/tree_rules/src/guards/research_switch_hooks/tests.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.coordinator_record"
     },
@@ -578,6 +591,10 @@
       "rule": "RESEARCH_WAITS_ON_SWITCH.starts_refused"
     },
     {
+      "file": "rust/guard/tree_rules/src/guards/research_switch_hooks/tests.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.waiter_asked"
+    },
+    {
       "file": "tests/hooks/test-research-switch-hooks.sh",
       "rule": "RESEARCH_WAITS_ON_SWITCH.escape_with_reason"
     },
@@ -592,6 +609,10 @@
     {
       "file": "tests/hooks/test-research-switch-hooks.sh",
       "rule": "RESEARCH_WAITS_ON_SWITCH.starts_refused"
+    },
+    {
+      "file": "tests/hooks/test-research-switch-hooks.sh",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.waiter_asked"
     }
   ]
 }

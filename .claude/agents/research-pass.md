@@ -1,6 +1,6 @@
 ---
 name: research-pass
-description: Runs one research SEARCH PASS for the diagram project's record - the archive first, then the web in the languages the question needs - and reports each source's verbatim passage, its date of evidence and a reading (ATTESTED / ATTESTED ONLY FOR <case> / NOT ATTESTED / SILENT); read-only. Dispatch it with the question, the forms or terms to look for, and any leads; the rules of a pass are this contract.
+description: Runs one research SEARCH PASS for the diagram project's record - the archive first, then the web in the languages the question needs - and reports each source's verbatim passage, its date of evidence and a reading (ATTESTED / ATTESTED ONLY FOR <case> / NOT ATTESTED / SILENT); read-only. Dispatch it with the question, the forms or terms to look for, any leads, and a `Blocks:` line naming the task whose next step waits on it, or none; the rules of a pass are this contract.
 model: opus
 effort: medium
 tools: WebSearch, WebFetch, Read, Grep, Bash

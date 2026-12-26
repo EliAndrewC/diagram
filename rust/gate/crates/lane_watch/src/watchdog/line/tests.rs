@@ -270,6 +270,7 @@ fn a_research_place_empty_with_work_waiting_is_said_once_with_the_command_that_f
             Work::Unfiled("/w/pages4".into()),
             Work::Task("507 T09".to_owned()),
         ],
+        waiter: None,
     };
     asked.clone = "/w/coordinator".into();
     asked.research = Some(look.clone());
@@ -281,16 +282,17 @@ fn a_research_place_empty_with_work_waiting_is_said_once_with_the_command_that_f
         said[0].line,
         "watchdog: 4 of 9 research places (make tiers, research-trees) are filled, and work has waited for the rest for 10 minutes: \
          /w/pages4 holds finished work staging lacks, and nobody is in it (and 1 more) - start it: make page-session \
-         BRIEF=/w/coordinator/scripts/container/research-any.md TREE=pages4 TASKS='none: the finished work in pages4 that staging lacks'"
+         BRIEF=/w/coordinator/scripts/container/research-any.md TREE=pages4 TASKS='none: the finished work in pages4 that staging lacks' BLOCKS='none'"
     );
     // filled, then empty again with a task alone
     asked.research = None;
     checks((&shown, &asked), &mut r, &mut log, (7260.0, 7260.0));
     look.work.remove(0);
+    look.waiter = Some("507 T10".to_owned());
     asked.research = Some(look);
     let said = checks((&shown, &asked), &mut r, &mut log, (7320.0, 9000.0));
     assert_eq!(said.len(), 1);
-    let end = "507 T09, an open research task, can start - start it: make page-session BRIEF=/w/coordinator/scripts/container/research-any.md TASKS='507 T09'";
+    let end = "507 T09, an open research task, can start - start it: make page-session BRIEF=/w/coordinator/scripts/container/research-any.md TASKS='507 T09' BLOCKS='507 T10'";
     assert!(said[0].line.ends_with(end), "{}", said[0].line);
 }
 

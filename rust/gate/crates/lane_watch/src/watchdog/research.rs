@@ -37,11 +37,12 @@ pub fn said(l: &Look, clone: &Path, minutes: f64) -> (String, Value) {
     };
     let line = format!(
         "{} of {} research places (make tiers, research-trees) are filled, and work has waited for the rest for {minutes:.0} minutes: \
-         {what}{more} - start it: make page-session BRIEF={}{tree} TASKS='{}'",
+         {what}{more} - start it: make page-session BRIEF={}{tree} TASKS='{}' BLOCKS='{}'",
         l.live,
         l.count,
         clone.join(BRIEF).display(),
-        tasks(&l.work[0])
+        tasks(&l.work[0]),
+        l.waiter.as_deref().unwrap_or("none")
     );
     (
         line,

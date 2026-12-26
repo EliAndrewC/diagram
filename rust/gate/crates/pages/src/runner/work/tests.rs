@@ -125,7 +125,10 @@ fn a_queue_continues_retries_plans_and_stops_on_a_refusal() {
     };
     let c = ctx(&w.root, &esc);
     let a = format!("{}/specs/1-x/briefs/w.md", w.root);
-    put(Path::new(&a), &write_brief(1));
+    put(
+        Path::new(&a),
+        &write_brief(1).replace("Blocks: none", "Blocks: 449 T2"),
+    );
     put(
         &Path::new(&w.root).join("b.md"),
         "<!-- page-load: kind=assertions -->\nBlocks: 451 T9\n",
@@ -203,13 +206,55 @@ fn a_queue_continues_retries_plans_and_stops_on_a_refusal() {
     ]
     .map(|(a, b, c)| (a.to_owned(), b.to_owned(), c));
     assert_eq!(phases, want);
-    // a brief's `Blocks:` line rides on its session's Phase line, none written where the brief gives none
-    assert_eq!(blocks, [None, None, Some("451 T9".to_owned())]);
+    // a brief's waiter rides on its session's Phase line, a continuation that names none carrying the session's before it
+    let want = ["449 T2", "449 T2", "451 T9"].map(|b| Some(b.to_owned()));
+    assert_eq!(blocks, want);
     let named = index
         .lines()
         .map(|l| l.split(' ').next().unwrap().to_owned())
         .collect::<Vec<_>>();
     assert_eq!(named.len(), 3);
+}
+
+// Catches a queue that opens with a `then:` step stopped though its start said which task waits on it.
+#[test]
+fn a_then_step_s_first_brief_takes_the_waiter_the_start_gave() {
+    let w = world("work-then-first");
+    let esc = escape_log::Env {
+        var: &unset_var,
+        cwd: PathBuf::from(&w.root),
+        command: String::new(),
+    };
+    let c = ctx(&w.root, &esc);
+    let root = Path::new(&w.root);
+    put(&root.join("c.md"), "<!-- page-load: kind=check -->");
+    executable(
+        &root.join("plan.sh"),
+        &format!("#!/bin/sh\necho {}/c.md\n", w.root),
+    );
+    let log = w.common.join("page-sessions/run-t.log");
+    // it stands in any repository a session has run in
+    std::fs::create_dir_all(log.parent().unwrap()).unwrap();
+    for (given, said) in [
+        ("507 T10", "started <0> c.md"),
+        ("", "STOPPED c.md: it does not say"),
+    ] {
+        let mut environ = environ(&w, &stub_path(&w));
+        environ.push(("L7R_PAGE_BLOCKS".to_owned(), given.to_owned()));
+        let run = Run {
+            ctx: &c,
+            environ,
+            home: w.home.clone(),
+            proc: w.stub.join("proc"),
+            times: quick(),
+            gate: w.stub.join("bin/l7r-gate"),
+            session: &to_its_end,
+        };
+        let _ = std::fs::remove_file(&log);
+        let queue = queue_of(&c, &[format!("then:{}/plan.sh", w.root)]);
+        work(&run, queue, &log.to_string_lossy()).unwrap();
+        assert!(log_of(&log).contains(said), "{}", log_of(&log));
+    }
 }
 
 // Asserts HEADLESS_SESSION_RESUMED.stall_resumed.
@@ -225,7 +270,10 @@ fn a_stalled_session_is_resumed_to_its_cap_with_its_returned_reports() {
     };
     let c = ctx(&w.root, &esc);
     let b = format!("{}/c.md", w.root);
-    put(Path::new(&b), "<!-- page-load: kind=check -->");
+    put(
+        Path::new(&b),
+        "<!-- page-load: kind=check -->\nBlocks: none",
+    );
     let queue = queue_of(&c, std::slice::from_ref(&b));
     let sid = queue[0]["sid"].as_str().unwrap().to_owned();
     let projects = super::super::watch::projects_dir(&w.root, &w.home);
@@ -287,7 +335,10 @@ fn a_session_that_fails_every_time_is_resumed_until_the_retries_run_out() {
     };
     let c = ctx(&w.root, &esc);
     let b = format!("{}/c.md", w.root);
-    put(Path::new(&b), "<!-- page-load: kind=check -->");
+    put(
+        Path::new(&b),
+        "<!-- page-load: kind=check -->\nBlocks: none",
+    );
     let queue = queue_of(&c, std::slice::from_ref(&b));
     // each session ends 0 and says it failed, no process started
     let said = Path::new(queue[0]["log"].as_str().unwrap()).join("result.json");
@@ -334,8 +385,14 @@ fn a_reset_past_the_bound_stops_the_queue_naming_it() {
     };
     let c = ctx(&w.root, &esc);
     let (b, d) = (format!("{}/c.md", w.root), format!("{}/d.md", w.root));
-    put(Path::new(&b), "<!-- page-load: kind=check -->");
-    put(Path::new(&d), "<!-- page-load: kind=check -->");
+    put(
+        Path::new(&b),
+        "<!-- page-load: kind=check -->\nBlocks: none",
+    );
+    put(
+        Path::new(&d),
+        "<!-- page-load: kind=check -->\nBlocks: none",
+    );
     #[allow(
         clippy::cast_sign_loss,
         clippy::cast_possible_truncation,
@@ -400,7 +457,10 @@ fn a_raise_ends_the_queue_without_all_done() {
     let c = ctx(&w.root, &esc);
     let root = Path::new(&w.root);
     let b = format!("{}/c.md", w.root);
-    put(Path::new(&b), "<!-- page-load: kind=check -->");
+    put(
+        Path::new(&b),
+        "<!-- page-load: kind=check -->\nBlocks: none",
+    );
     let run_with = |path: &str| Run {
         ctx: &c,
         environ: environ(&w, path),
@@ -493,9 +553,11 @@ fn the_dispatcher_and_each_session_s_environment() {
     );
     let s = session_env(
         &env,
-        &json!({"sid": "s", "log": "/l", "brief": "", "write": false}),
+        &json!({"sid": "s", "log": "/l", "brief": "", "write": false, "blocks": "451 T9"}),
         "/",
     );
+    // its own waiter, for the prompts it writes
+    assert_eq!(s["L7R_PAGE_BLOCKS"], "451 T9");
     assert_eq!(
         s.get("L7R_CONTINUE").map(String::as_str),
         Some("/l/continue.md")
@@ -604,7 +666,10 @@ fn the_queue_s_end_files_its_tree_and_says_how_it_went() {
     };
     let c = ctx(&w.root, &esc);
     let b = format!("{}/c.md", w.root);
-    put(Path::new(&b), "<!-- page-load: kind=check -->");
+    put(
+        Path::new(&b),
+        "<!-- page-load: kind=check -->\nBlocks: none",
+    );
     let run = Run {
         ctx: &c,
         environ: environ(&w, &stub_path(&w)),
@@ -786,7 +851,10 @@ fn the_queue_is_marked_running_from_its_start_to_its_end() {
     };
     let c = ctx(&w.root, &esc);
     let b = format!("{}/c.md", w.root);
-    put(Path::new(&b), "<!-- page-load: kind=check -->");
+    put(
+        Path::new(&b),
+        "<!-- page-load: kind=check -->\nBlocks: none",
+    );
     let run = Run {
         ctx: &c,
         environ: environ(&w, &stub_path(&w)),
@@ -832,7 +900,10 @@ fn a_queue_ends_its_page_and_starts_no_other_once_research_is_put_off() {
         let c = ctx(&w.root, &esc);
         let (a, b) = (format!("{}/a.md", w.root), format!("{}/b.md", w.root));
         for brief in [&a, &b] {
-            put(Path::new(brief), "<!-- page-load: kind=check -->");
+            put(
+                Path::new(brief),
+                "<!-- page-load: kind=check -->\nBlocks: none",
+            );
         }
         put(&w.stub.join("continue"), "<!-- page-load: kind=check -->");
         let queue = queue_of(&c, &[a, b]);

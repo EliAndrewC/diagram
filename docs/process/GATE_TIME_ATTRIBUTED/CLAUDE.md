@@ -15,6 +15,12 @@ A feature's time is booked by task and piece, compile time by what it compiled, 
   content, and cargo's own reason for building it, a red build's too.
 - `clock_read`: a task's time, written or told, is computed from recorded times (`make task-time`, `make where-time`, or one stamp
   less another), never typed from an estimate.
+- `research_waiter_named`: a page session's brief and a `research-pass` prompt say, on a line of their own, which task's next step waits on
+  the result: `Blocks: <feature> T<n>`, `Blocks: standalone S<n>` or `Blocks: none`. `make page-session` refuses a brief listed at launch
+  without it, and the research switch's guard such a dispatch; no escape, since `none` is always open. For a brief written for no one
+  task, the general one, the start says it: `BLOCKS="<the same>"`, which the watchdog's alarm fills in. A continuation, and a brief a `then:`
+  step prints, take the line of the session before them, and a resumed session keeps the one it was started with. The lane's own starts write
+  the open task whose line or `waits-on:` field names the work.
 - `blocking_told_apart`: a report, checklist or audit entry that states time says of each figure whether the work waits on it, it runs
   beside the work, or that was not measured. Rows go by the blocking minutes, and the kinds are never added. A new `l7r-gate measure`
   report in neither list of `time_kind.rs` fails a test. Instead: add its row to the list of kinds or, where it states no time, to the

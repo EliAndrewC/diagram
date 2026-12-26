@@ -3,7 +3,7 @@
 // the runner gives a free research place what [`super::look`] names first: one start a sweep, so the next look sees the last one's tree.
 //
 // - The start is `make page-session` in the coordinator's tree, on the general brief ([`super::BRIEF`]) with a last line that names the
-//   work, `YOUR WORK: ...`. The start claims the task it names (`l7r_gate_pages::taken`), as a start by hand does, so that no other session
+//   work, `YOUR WORK: ...`, its `Blocks:` line naming the open task that waits on that work ([`waited`]). The start claims the task it names (`l7r_gate_pages::taken`), as a start by hand does, so that no other session
 //   takes it too.
 // - It runs on the logged-in account alone: an API key in the runner's environment is taken off (the GM, 2026-12-22: "we should never run
 //   research tasks on API keys").
@@ -23,7 +23,7 @@ use l7r_lane::lane_wake::INFO;
 use l7r_text::layout::Layout;
 use serde_json::{json, Value};
 
-use super::{look, name, Work, BRIEF};
+use super::{look, name, waited, Work, BRIEF};
 use crate::dispatch::account::{HEADERS_VAR, KEY_VAR};
 use crate::dispatch::builder::SHELL;
 use crate::dispatch::run::room;
@@ -207,7 +207,12 @@ fn brief(common: &Path, work: &Work, tree: &Path) -> Result<PathBuf, String> {
     let dir = lane.join("research");
     std::fs::create_dir_all(&dir).map_err(said)?;
     let file = dir.join(format!("{at}.md"));
-    std::fs::write(&file, format!("{}\n\nYOUR WORK: {own}\n", text.trim_end())).map_err(said)?;
+    let blocks = waited(common, work).unwrap_or_else(|| "none".to_owned());
+    let text = format!(
+        "{}\n\nBlocks: {blocks}\n\nYOUR WORK: {own}\n",
+        text.trim_end()
+    );
+    std::fs::write(&file, text).map_err(said)?;
     Ok(file)
 }
 

@@ -5,8 +5,8 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use super::{
-    admit, brief_feature, cli, command, detach, floor_flags, launch, new_item, plan, uuid4, Ctx,
-    Stop, WAIT,
+    admit, brief_feature, cli, command, detach, floor_flags, launch, new_item, plan, uuid4,
+    Admitted, Ctx, Stop, WAIT,
 };
 use crate::escape_log;
 
@@ -55,11 +55,18 @@ pub(super) fn ctx<'a>(root: &str, escape: &'a escape_log::Env<'a>) -> Ctx<'a> {
     }
 }
 
+fn says(write: bool, blocks: &str) -> Admitted {
+    Admitted {
+        write,
+        blocks: blocks.to_owned(),
+    }
+}
+
 pub(super) fn write_brief(n: usize) -> String {
     let items: String = (0..n)
         .flat_map(|i| ["- A".to_owned(), (10 + i).to_string(), " item\n".to_owned()])
         .collect();
-    format!("# brief\n\n## Your items\n{items}")
+    format!("# brief\nBlocks: none\n\n## Your items\n{items}")
 }
 
 #[test]
@@ -117,21 +124,28 @@ fn the_write_cap_admits_refuses_or_lets_a_reason_through() {
         put(Path::new(&p), text);
         p
     };
-    assert_eq!(admit(&c, &b("w.md", &write_brief(2))), Ok(true));
     assert_eq!(
-        admit(&c, &b("c.md", "<!-- page-load: kind=check -->")),
-        Ok(false)
+        admit(&c, &b("w.md", &write_brief(2)), None),
+        Ok(says(true, "none"))
+    );
+    assert_eq!(
+        admit(
+            &c,
+            &b("c.md", "<!-- page-load: kind=check -->\nBlocks: 451 T9"),
+            None
+        ),
+        Ok(says(false, "451 T9"))
     );
     let five = b("five-write.md", &write_brief(5));
-    let got = admit(&c, &five);
+    let got = admit(&c, &five, None);
     let refused = matches!(&got, Err(Stop::Refused(why)) if why.starts_with("five-write.md: it assigns 5 questions"));
     assert!(refused);
     assert_eq!(
-        admit(&c, "/no/such.md"),
+        admit(&c, "/no/such.md", None),
         Err(Stop::Refused("/no/such.md: no such brief".to_owned()))
     );
     assert_eq!(
-        admit(&c, &b("r.md", "## Your items\n- \n")),
+        admit(&c, &b("r.md", "## Your items\n- \n"), None),
         Err(Stop::Raised(
             "IndexError: list index out of range".to_owned()
         ))
@@ -152,7 +166,10 @@ fn the_write_cap_admits_refuses_or_lets_a_reason_through() {
         cwd: PathBuf::from(&root),
         command: "runner".to_owned(),
     };
-    assert_eq!(admit(&ctx(&root, &esc), &five), Ok(true));
+    assert_eq!(
+        admit(&ctx(&root, &esc), &five, None),
+        Ok(says(true, "none"))
+    );
     let thin = with("x");
     let var = |k: &str| thin.get(k).cloned();
     let esc = escape_log::Env {
@@ -160,10 +177,78 @@ fn the_write_cap_admits_refuses_or_lets_a_reason_through() {
         cwd: PathBuf::from(&root),
         command: "runner".to_owned(),
     };
-    let got = admit(&ctx(&root, &esc), &five);
+    let got = admit(&ctx(&root, &esc), &five, None);
     let refused = matches!(&got, Err(Stop::Refused(why)) if why.starts_with("five-write.md: WRITE_CAP_OK needs a REASON"));
     assert!(refused);
     assert_eq!(std::fs::read_dir(&logs).unwrap().count(), 2);
+}
+
+// Catches a page session started with nobody told which task waits on it, which `make task-time` then books as holding up nothing.
+#[test]
+fn a_brief_that_names_no_waiter_is_refused_at_launch_and_takes_the_session_s_before_it() {
+    let d = l7r_gate_core::ci::fixtures::scratch("runner-waiter");
+    let root = tree(&d);
+    let esc = escape_log::Env {
+        var: &unset_var,
+        cwd: PathBuf::from(&root),
+        command: String::new(),
+    };
+    let c = ctx(&root, &esc);
+    let b = format!("{root}/b.md");
+    let mut out = String::new();
+    for line in ["", "Blocks: <feature> T<n>", "Blocks: the page's landing"] {
+        put(
+            Path::new(&b),
+            &format!("<!-- page-load: kind=check -->\n{line}\n"),
+        );
+        let got = plan(&c, "/p", std::slice::from_ref(&b), &mut out);
+        let said = matches!(&got, Err(Stop::Refused(why)) if why.starts_with("b.md: it does not say which task waits on its result. ")
+            && why.contains("`Blocks: standalone S<n>`") && why.contains("else `Blocks: none`. A brief written for no one task: BLOCKS="));
+        assert!(said, "{line}");
+        // the session it goes on from says it
+        assert_eq!(admit(&c, &b, Some("451 T9")), Ok(says(false, "451 T9")));
+        // one started before the rule goes on, its waiter unknown
+        let resumed = plan(&c, "/p", &[format!("resume:s1:{b}")], &mut out).unwrap();
+        assert_eq!(resumed[0]["blocks"], "");
+    }
+    // or the start says it, in a form that can be booked
+    for (given, want) in [("507 T10", Some("507 T10")), ("T10", None), ("", None)] {
+        let var = |k: &str| (k == super::BLOCKS).then(|| given.to_owned());
+        let esc = escape_log::Env {
+            var: &var,
+            cwd: PathBuf::from(&root),
+            command: String::new(),
+        };
+        let got = plan(&ctx(&root, &esc), "/p", std::slice::from_ref(&b), &mut out).ok();
+        assert_eq!(got.as_ref().and_then(|q| q[0]["blocks"].as_str()), want);
+    }
+    // a session started so is resumed with the waiter it was started with, by a command that does not say it
+    let var = |k: &str| (k == super::BLOCKS).then(|| "507 T10".to_owned());
+    let esc = escape_log::Env {
+        var: &var,
+        cwd: PathBuf::from(&root),
+        command: String::new(),
+    };
+    let made = plan(&ctx(&root, &esc), "/p", std::slice::from_ref(&b), &mut out).unwrap();
+    let again = format!("resume:{}:{b}", made[0]["sid"].as_str().unwrap());
+    let resumed = plan(&c, "/p", &[again], &mut out).unwrap();
+    assert_eq!(resumed[0]["blocks"], "507 T10");
+    // where it cannot be kept, no session starts
+    let log = made[0]["log"].as_str().unwrap();
+    std::fs::remove_file(Path::new(log).join(super::KEPT)).unwrap();
+    std::fs::create_dir(Path::new(log).join(super::KEPT)).unwrap();
+    assert!(matches!(super::kept(log, "none"), Err(Stop::Raised(_))));
+    // its own line stands before that of the session before it
+    put(
+        Path::new(&b),
+        "<!-- page-load: kind=check -->\nBlocks: standalone S7\n",
+    );
+    assert_eq!(
+        admit(&c, &b, Some("451 T9")),
+        Ok(says(false, "standalone S7"))
+    );
+    let made = plan(&c, "/p", std::slice::from_ref(&b), &mut out).unwrap();
+    assert_eq!(made[0]["blocks"], "standalone S7");
 }
 
 #[test]
@@ -207,7 +292,7 @@ fn a_session_s_command_and_its_feature() {
     );
     assert_eq!(brief_feature("/r/specs/b.md", "/"), "");
     assert_eq!(brief_feature("/r/b.md", "/"), "");
-    let made = new_item(&c, "/b.md", true).unwrap();
+    let made = new_item(&c, "/b.md", &says(true, "none")).unwrap();
     assert!(Path::new(made["log"].as_str().unwrap()).is_dir());
     assert_eq!(
         (made["brief"].as_str(), made["write"].as_bool()),
@@ -216,14 +301,14 @@ fn a_session_s_command_and_its_feature() {
     put(&d.join("plain/.git"), "");
     let broken = ctx(&d.join("plain").to_string_lossy(), &esc);
     assert!(matches!(
-        new_item(&broken, "/b.md", true),
+        new_item(&broken, "/b.md", &says(true, "none")),
         Err(Stop::Raised(_))
     ));
     // a git directory whose `page-sessions` is a file: the log directory cannot be made
     put(&d.join("filed/.git/page-sessions"), "");
     let filed = ctx(&d.join("filed").to_string_lossy(), &esc);
     assert!(matches!(
-        new_item(&filed, "/b.md", true),
+        new_item(&filed, "/b.md", &says(true, "none")),
         Err(Stop::Raised(_))
     ));
 }
@@ -242,7 +327,10 @@ fn the_plan_admits_first_then_makes_each_item() {
     let w = format!("{root}/w.md");
     put(Path::new(&w), &write_brief(1));
     let chk = format!("{root}/c.md");
-    put(Path::new(&chk), "<!-- page-load: kind=check -->");
+    put(
+        Path::new(&chk),
+        "<!-- page-load: kind=check -->\nBlocks: none",
+    );
     let projects = d.join("projects").to_string_lossy().into_owned();
     put(
         &d.join("projects/old-sid.jsonl"),
