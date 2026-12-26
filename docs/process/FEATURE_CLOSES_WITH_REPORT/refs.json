@@ -46,6 +46,10 @@
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/already_built.rs",
+      "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/unclosed.rs",
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.unclosed_said"
     },
@@ -185,6 +189,9 @@
     "rust/gate/crates/land_filing/src/file_staged/tests/tick_lookups.rs",
     "rust/gate/crates/land_filing/src/file_staged/tick/lookups.rs",
     "rust/gate/crates/land_filing/src/file_staged/tick/report.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/already_built.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/kept_report.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/lookups.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/moot.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs",
@@ -235,6 +242,10 @@
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
       "name": "docs/settings/builder-steps.json"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
+      "name": "S1181"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
@@ -338,6 +349,10 @@
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/moot.rs"
     },
     {
@@ -419,6 +434,10 @@
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
       "name": "rust/guard/shared/records/src/features/tests.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
+      "name": "S1181"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/measurements.jsonl",
@@ -568,6 +587,18 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tick/report.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/already_built.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/kept_report.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report"
     },
     {

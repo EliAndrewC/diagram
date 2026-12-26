@@ -46,6 +46,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
 use l7r_gate_core::Reply;
+use l7r_gate_task_tree::builder_tree::stopped_merge::in_lane;
 use l7r_os::tool::flock_within;
 use serde_json::json;
 
@@ -790,7 +791,7 @@ fn ended(
 // arguments of `l7r-gate land`; any verb but `--hand-in` passes through untouched.
 #[must_use]
 pub fn on_hand_in(land: &[String], mut done: Reply, serves: bool, cwd: &Path, exe: &Path) -> Reply {
-    if land.first().map(String::as_str) != Some("--hand-in") || !handed(done.code) || !serves {
+    if land.first().map(String::as_str) != Some("--hand-in") || !in_lane(done.code) || !serves {
         return done;
     }
     let Some(common) = clone_of::for_hand_in(cwd, &mut done, "the lane's runner", true) else {
@@ -805,12 +806,6 @@ pub fn on_hand_in(land: &[String], mut done: Reply, serves: bool, cwd: &Path, ex
     done.stdout += &started.stdout;
     done.stderr += &started.stderr;
     done
-}
-
-// Whether a hand-in that ended with `code` put work in the lane. A fix-up whose merge into `staging` its builder still owes has: it
-// belongs to its batch already.
-fn handed(code: i32) -> bool {
-    code == 0 || code == l7r_gate_task_tree::builder_tree::stopped_merge::OWED
 }
 
 // Starts the correctness tier's runner after each verb that can put a commit on `staging`: a hand-in, a filing (`--file-staged`),

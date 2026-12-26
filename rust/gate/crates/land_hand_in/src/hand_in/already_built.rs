@@ -21,7 +21,7 @@
 //   while this builder was at work. Nothing is owed of its box, so nothing is written for it, and where every task is so nothing is
 //   committed and the tree is freed all the same (`Found::stood`). Refused, it would leave the tree held by a builder with no way to end.
 // - The feature's last open boxes (`task_withdraw::last_boxes`), which a withdrawal refuses because the last tick runs the closing
-//   check. In step 2 the feature report is written ([`report`]) and each task ticked as `make tick` ticks it, its note `already
+//   check. In step 2 the feature report is written where none stands ([`closing_report::written`]) and each task ticked as `make tick` ticks it, its note `already
 //   built - <evidence>`, then committed and swapped as in step 3 with the subject `ticked as already built: ...`.
 // - A task whose own commit `staging` holds and whose plan section is filled in or reviewed (`task_withdraw::built`): each is
 //   ticked as above with no report, so its section stays and the plan gate is asked of it. The gate asks it here because the
@@ -43,6 +43,7 @@ use l7r_gate_task_tree::builder_tree::{self, every_path};
 use l7r_text::builder_pool::{self, Base};
 
 use super::super::branches::{self, Swap, STAGING};
+use super::super::closing_report;
 use super::staged::{self, HAND_IN_TRIES};
 use super::unclosed::{self, Unclosed};
 use super::{followed, git, git_dir, must, said, staging};
@@ -173,13 +174,15 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
             in_own_tree(tree, feature, &rest, &why)?;
         }
         let place = if last { LAST } else { DECIDED };
+        let mut wrote = false;
         if !ticks.is_empty() {
-            ticked(tree, feature, &ticks, close, place)?;
+            wrote = ticked(tree, feature, &ticks, close, place)?;
             let done = f.tasks().iter().map(|t| (feature.to_owned(), t.clone()));
             left.replace(unclosed::found(tree, &done.collect::<Vec<_>>()));
         }
         let moved = if last {
-            format!(", {STAGING} moved to it; ticked, the feature's last box, its report written")
+            let report = if wrote { "written" } else { "kept" };
+            format!(", {STAGING} moved to it; ticked, the feature's last box, its report {report}")
         } else if !ticks.is_empty() {
             let ids: Vec<&str> = ticks.iter().map(|b| b.task.as_str()).collect();
             format!(
@@ -307,22 +310,23 @@ const LAST: &str = "the feature's last open box";
 const DECIDED: &str = "a built task with a plan section of its own";
 const REPAIRED: &str = "a moot repair's task";
 
+// PROCESS: FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report
 // Each of `tasks` ticked in `tree` as `make tick` ticks it, its reason the note; where they are the feature's last boxes (`place`
-// is [`LAST`]), its report is written first, since the last tick asks the closing check. The first refusal is said.
+// is [`LAST`]) and it holds no report, its report is written first, since the last tick asks the closing check: true where it was. The first
+// refusal is said.
 fn ticked(
     tree: &Path,
     feature: &str,
     tasks: &[Built],
     close: &Close,
     place: &str,
-) -> Result<String, String> {
-    if place == LAST {
-        (close.report)(tree, feature).map_err(|e| {
-            format!(
-                "builder-done: refused - nothing done: the feature report could not be written: {e}"
-            )
-        })?;
-    }
+) -> Result<bool, String> {
+    let ids: Vec<String> = tasks.iter().map(|b| b.task.clone()).collect();
+    let wrote = closing_report::written(tree, feature, &ids, close.report).map_err(|e| {
+        format!(
+            "builder-done: refused - nothing done: the feature report could not be written: {e}"
+        )
+    })?;
     let root = tick::repo_root(tree);
     let dir = tick::spec_dir(&root, feature).ok_or_else(|| {
         format!(
@@ -331,16 +335,14 @@ fn ticked(
         )
     })?;
     let env = |k: &str| std::env::var(k).ok();
-    let mut out = String::new();
     for Built { task, why, .. } in tasks {
         let ask = tick::Ask::with_env(&root, &dir, task, why, &env);
         let r = tick::tick(&ask, false, false);
         if r.code != 0 {
             return Err(format!("builder-done: refused - nothing done: {task} is {place}, and its tick refused:\n{}{}", r.stdout, r.stderr));
         }
-        out.push_str(&r.stdout);
     }
-    Ok(out)
+    Ok(wrote)
 }
 
 // The tree put back at `head`: what a refused step wrote, tracked or not, dropped (the tree carried no change when it began).

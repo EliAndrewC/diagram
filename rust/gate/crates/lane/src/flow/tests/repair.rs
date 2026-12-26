@@ -17,6 +17,11 @@ use super::{handed, World, DEVELOP, FEATURE, STAGING};
 
 // T01 handed in and ejected from `staging` by a revert: the repair the ejection filed.
 pub(super) fn ejected(w: &World) -> String {
+    ejected_for(w, ("red", "notes/flow.txt"))
+}
+
+// The same, ejected for `why`, the repair asking `unit`.
+fn ejected_for(w: &World, (why, unit): (&str, &str)) -> String {
     w.review_t01();
     handed(&w.hand_in());
     let change = w.tip(STAGING);
@@ -30,8 +35,8 @@ pub(super) fn ejected(w: &World) -> String {
         tasks: vec!["T01".to_owned()],
         snapshot: w.tip(STAGING),
         batch: "check-1".to_owned(),
-        why: "red".to_owned(),
-        units: vec!["notes/flow.txt".to_owned()],
+        why: why.to_owned(),
+        units: vec![unit.to_owned()],
         ..Ejection::default()
     };
     let out = eject(&lane, "2026-12-16T16:10:24Z", &e).unwrap();
@@ -427,4 +432,47 @@ fn a_dependent_is_promoted_once_the_repair_of_an_ejected_repair_is_on_staging() 
     let mend = answers("notes/mend.txt", next);
     assert!(w.promote());
     assert_eq!(w.tip(DEVELOP), mend);
+}
+
+// A REPAIR THE SESSION BUILT ON `staging` ON THE ARBITER'S WORD (S1181): its commit names the repair and cites the ruling, and the repair's
+// builder answers it already built. The repair closes and the tree is freed, and T01 stays open, its change being on no `origin/main` yet.
+// Catches T01 ticked as standing on origin/main.
+#[test]
+fn a_repair_answered_by_a_ruling_s_commit_on_staging_closes_and_leaves_its_task_open() {
+    let w = World::new("flow-repair-cited");
+    let asked = "continue: Put T01's change back, and in the same change register its constant.";
+    let repair = ejected_for(&w, ("arbiter", asked));
+    let ruling = json!({"trigger": "ask:900-land", "kind": "ask", "unit": "", "asked": "apply it?", "ruling": "continue", "why": "It is built.", "what": "Apply it."});
+    let rulings = format!("{}/arbiter.jsonl", super::SPEC);
+    l7r_gate_core::ci::fixtures::put(&w.coordinator, &rulings, &format!("{ruling}\n"));
+    let lane = w.lane();
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    l7r_gate_core::ci::fixtures::put(&lane, super::WORK, "the flow's work, registered\n");
+    git(&lane, &["add", "-A"]);
+    let subject = format!("900: the change re-landed ({repair}), by the ruling ask:900-land");
+    git(&lane, &["commit", "-qm", &subject]);
+    let built = git(&lane, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &built]);
+    held_as(&w, ("main", &repair), Some(&repair));
+    let args = [repair.clone(), "main".to_owned()];
+    let var = |name: &str| match name {
+        "ALREADY_BUILT" => "applied on staging by the ruling".to_owned(),
+        _ => String::new(),
+    };
+    let hand = crate::hold::Hand {
+        common: Some(w.common.clone()),
+        cwd: w.tree.clone(),
+        serve: false,
+        start: &|| unreachable!("no hold is lifted here"),
+        wait_s: 0.0,
+        say: &|_| {},
+        placed: None.into(),
+    };
+    let said = l7r_gate_land::hand_in_held(&args, &w.tree, &var, &hand);
+    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+    assert!(said.stdout.contains("cited by"), "{}", said.stdout);
+    assert_eq!(w.tip(STAGING), built, "{}", said.stdout);
+    assert!(!w.ticked_at(STAGING, "T01"));
+    assert!(l7r_queue::builder_queue::repairs::open(&w.common).is_empty());
+    assert_eq!(builder_pool::holding(&w.common, "main", &repair), None);
 }

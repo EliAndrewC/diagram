@@ -5,7 +5,7 @@ mod doors;
 pub mod lane_door;
 pub mod verbs;
 
-pub use doors::{hand_in_with, land_with};
+pub use doors::{hand_in_held, hand_in_with, land_with};
 pub use l7r_gate_land_hand_in::hand_in::foreseen::cli as meets_staging;
 
 use std::path::Path;

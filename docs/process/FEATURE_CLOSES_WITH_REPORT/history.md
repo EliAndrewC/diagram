@@ -66,6 +66,14 @@
 - **Taken**: `hand_in_writes_report`; the landing's writer went.
 - **Reopens**: a hand-in refused because its report could not be written, in more than 1 of the last 50 landed tasks (a GUESS).
 
+## A report that stands when the last box is found already built (2026-12-26, S1181)
+
+- **Weighed**: `make builder-done ALREADY_BUILT=` writing its report over the one that stands, as it did from 468 T148, or keeping it as
+  a hand-in's own ticks do.
+- **Rejected**: writing over it: no source gave a reason, and what a session has written into the report would be lost.
+- **Taken**: `hand_in_writes_report` holds on this path too: only a missing report is written, and the reply says `kept` or `written`.
+- **Reopens**: a feature closed on a report that was out of date.
+
 ## Where that rule belongs (2026-12-25, 528 T66)
 
 - **Weighed**: this decision, `TASK_TICK_BRANCH`, whose tick is written in the same hand-in, and `DECISION_RECORDED_WHERE_MADE`, the

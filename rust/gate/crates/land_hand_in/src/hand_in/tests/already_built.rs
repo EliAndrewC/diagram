@@ -63,6 +63,7 @@ const CLOSE: Close = Close {
 };
 
 mod e2e;
+mod kept_report;
 mod lookups;
 
 fn ran(tree: &Path, evidence: &str, knob: Base) -> Reply {
@@ -352,6 +353,7 @@ fn last_box(root: &Path) -> String {
 
 // The feature's last open box, which a withdrawal refuses (its last tick runs the closing check), is ticked, its report written
 // first, committed onto staging and the tree freed.
+// Asserts FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report.
 #[test]
 fn the_feature_s_last_open_box_is_ticked_with_its_report_written() {
     let (_dir, root, tree) = world("built-last");

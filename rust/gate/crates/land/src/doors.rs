@@ -8,13 +8,24 @@ use l7r_gate_core::Reply;
 use l7r_text::env::Rooted;
 
 use l7r_gate_land_hand_in::hand_in;
-use l7r_gate_land_run::{finish, main_held, NoHold};
+use l7r_gate_land_run::{finish, main_held, HandHold, NoHold};
 
 // `l7r-gate land --hand-in <tasks> <feature>`, `args` the two after `--hand-in` and its variables (`MSG`, `GUARD`, `ALSO`, ...) read
 // from `var`.
 #[must_use]
 pub fn hand_in_with(args: &[String], cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
-    hand_in::cli_held(args, cwd, var, &NoHold)
+    hand_in_held(args, cwd, var, &NoHold)
+}
+
+// [`hand_in_with`], a repair's moot answered through `hold`.
+#[must_use]
+pub fn hand_in_held(
+    args: &[String],
+    cwd: &Path,
+    var: &dyn Fn(&str) -> String,
+    hold: &dyn HandHold,
+) -> Reply {
+    hand_in::cli_held(args, cwd, var, hold)
 }
 
 // `l7r-gate land <feature> "<tasks>"` as the lane's `make land` runs it in its tree. `args` and `note` are the lane's `F=`, `T=` and

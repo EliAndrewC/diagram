@@ -11,6 +11,7 @@
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "S1181", "rule": "hand_in_writes_report", "figures": {"works": {"by_hand": "the session: commits on staging whose subject opens 'ticked as already built' and that change a report.md already there, above 0 is a miss"}, "unbroken": {"by_hand": "the session: make builder-done ALREADY_BUILT= refused at a feature's last box over its report, above 0 is a miss"}, "used": {"by_hand": "the session: commits on staging whose subject opens 'ticked as already built' and that close a feature, its report kept or written"}}},
     {"kind": "event", "case": "CLOSE_OK used in more than 10% of the last 50 landed tasks (each escape counted as a task of its own, an upper bound; make guard-log, rule close-ok), or a feature found closed with no report or without a carried key"},
     {"kind": "event", "case": "a standalone task that holds a feature's check closed with the check still owed, or more than 20 such tasks open at once (a GUESS)"}
   ],
@@ -41,6 +42,7 @@
     {"tests": "rust/gate/crates/claims/src/claims/impl_check/tests.rs", "why": "what an implementation check asks and how it prints, which is RESEARCH_CLAIMS_CHECKED.closes_checked's; the filing of what is missing is asserted beside them"},
     {"tests": "rust/gate/crates/lane/src/flow/tests/shelved.rs", "why": "the move of a closed feature's folder and its taking back; the lookups let go are asserted beside them"},
     {"tests": "rust/gate/crates/cohort/src/open_features/tests.rs", "why": "the list's stages, tags and flags; the fault it ends with is asserted beside them"},
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs", "why": "how a task found built is withdrawn or ticked and what refuses it; the report of a feature's last box is asserted beside them"},
     {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/moot.rs", "why": "which tasks an answered repair ticks and what refuses it; the feature left unclosed is asserted beside them"},
     {"tests": "rust/gate/crates/task_add/src/task_add/task_move/tests/one.rs", "why": "the move of one task, which is FEATURE_TASK_CAP.one_task_moved's"}
   ]

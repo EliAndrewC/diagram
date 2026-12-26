@@ -26,6 +26,13 @@ const MARK: &str = "l7r-fixup-merge";
 // PROCESS: NONE
 pub const OWED: i32 = 4;
 
+// Whether a hand-in that ended with `code` put work in the lane. A fix-up whose merge into `staging` its builder still owes has: it
+// belongs to its batch already.
+#[must_use]
+pub fn in_lane(code: i32) -> bool {
+    code == 0 || code == OWED
+}
+
 // The merge owed: the repair, the batch it answers and the fix-up's commit.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Owed {

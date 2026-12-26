@@ -103,6 +103,40 @@ fn a_moot_found_on_staging_alone_ticks_nothing() {
     assert!(!held(&root));
 }
 
+// A moot answered by a commit that cites a ruling, or by a ruling alone, holds no change's evidence: `on_main` is empty, and the
+// branch that commit stands on is the line's own `on`. Its tasks are ticked where that branch is origin/main alone.
+// Catches a task ticked as standing on origin/main where the commit stands on staging, or where nothing says where it stands.
+#[test]
+fn a_moot_by_a_cited_ruling_ticks_only_where_its_commit_is_on_origin_main() {
+    for (tag, on, ticks) in [
+        ("moot-cited-staging", Some("staging"), false),
+        ("moot-cited-main", Some("origin/main"), true),
+        ("moot-ruled", None, false),
+    ] {
+        let (_dir, root, tree) = repair_world(tag);
+        let was = tip(&root);
+        let said = repair_ran(&tree, &|_, _| {
+            let done = moot_on(&root, "9001 T01", "origin/main");
+            let log = root.join(".git/builder-pool.log");
+            let text = std::fs::read_to_string(&log).unwrap();
+            let (before, last) = text.trim_end().rsplit_once('\n').unwrap();
+            let mut line: serde_json::Value = serde_json::from_str(last).unwrap();
+            line["on_main"] = serde_json::json!([]);
+            line["ruling"] = "ask:r9-land".into();
+            if let Some(on) = on {
+                line["cited_by"] = CHANGE.into();
+                line["on"] = on.into();
+            }
+            std::fs::write(&log, format!("{before}\n{line}\n")).unwrap();
+            done
+        });
+        assert_eq!((said.code, said.stderr.as_str()), (0, ""), "{tag}");
+        has(&said.stdout, "freed - nothing owed");
+        assert_eq!(tip(&root) != was, ticks, "{tag}: {}", said.stdout);
+        assert!(!held(&root));
+    }
+}
+
 // A moot whose task has no open box, here one tasks.md does not hold: nothing written, nothing owed.
 #[test]
 fn a_moot_whose_tasks_are_already_ticked_writes_nothing() {

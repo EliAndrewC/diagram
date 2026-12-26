@@ -23,6 +23,9 @@ pub(super) struct Ticked {
     pub(super) unclosed: String,
 }
 
+// `origin/main` as a moot line names it.
+const MAIN: &str = "origin/main";
+
 const NOTHING_OWED: &str = "nothing owed";
 
 impl Ticked {
@@ -83,11 +86,8 @@ pub(super) fn moot_ticked(
             if open.is_empty() {
                 continue;
             }
-            let place = if last_boxes(tree, feature, &open) {
-                LAST
-            } else {
-                REPAIRED
-            };
+            let last = last_boxes(tree, feature, &open);
+            let place = if last { LAST } else { REPAIRED };
             let built: Vec<Built> = open
                 .iter()
                 .map(|t| Built {
@@ -142,9 +142,23 @@ pub(super) fn moot_ticked(
     })
 }
 
+// Whether a moot `line` found all it rests on on origin/main. A line answered by a commit that cites a ruling (`moot/cited.rs` of the
+// `lane_dispatch` crate) names that commit's branch in its own `on`, its `on_main` empty. Any other rests on its `on_main`: an entry of
+// a repair whose `why` is `main` names no base, which means main. With neither (a ruling alone, `moot/ruled.rs`) nothing says where the
+// work stands, so it is not on main.
+fn all_on_main(line: &serde_json::Value) -> bool {
+    if let Some(on) = line["on"].as_str() {
+        return on == MAIN;
+    }
+    let found = line["on_main"].as_array().map_or(&[][..], Vec::as_slice);
+    !found.is_empty()
+        && found
+            .iter()
+            .all(|e| e["on"].as_str().unwrap_or(MAIN) == MAIN)
+}
+
 // The tasks a moot line ticks. It is the last `moot` line of the pool's log under `common` that answers `repair`, and it counts
-// only where its evidence found every change on origin/main: none `on` staging (the entry of a repair whose `why` is `main` names
-// no base, which means main). They are the tasks of the hand-ins whose commits its changes are, each under its own feature, once,
+// only where all it rests on is on origin/main ([`all_on_main`]). They are the tasks of the hand-ins whose commits its changes are, each under its own feature, once,
 // in the log's order.
 fn moot_tasks(common: &Path, repair: &str) -> Vec<(String, Vec<String>)> {
     let pool = l7r_lane::lane_log::kept::hand_in_lines(common);
@@ -155,8 +169,7 @@ fn moot_tasks(common: &Path, repair: &str) -> Vec<(String, Vec<String>)> {
     else {
         return Vec::new();
     };
-    let found = line["on_main"].as_array().map_or(&[][..], Vec::as_slice);
-    if found.iter().any(|e| e["on"] == "staging") {
+    if !all_on_main(line) {
         return Vec::new();
     }
     let changes: Vec<&str> = line["changes"]

@@ -7,7 +7,7 @@ use std::path::Path;
 use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
-use l7r_gate_land_hand_in::{followed_base, lane_started, onto_staging_asked};
+use l7r_gate_land_hand_in::{followed_base, in_lane, lane_started, onto_staging_asked};
 use l7r_gate_land_run::HandHold;
 use l7r_text::builder_pool::Base;
 
@@ -46,8 +46,8 @@ pub fn land_or_hand_in(args: &[String], cwd: &Path, lane: &dyn LaneSteps) -> Rep
     let handed = !onto_staging_asked(args, &var);
     let serves = handed && lane.serves_hand_ins(&base);
     let staged = handed && matches!(base, Ok(Base::Staged));
-    // the start of the runner is timed as the hand-in's `lane-start` Phase line
-    let (began, started) = (SystemTime::now(), done.code == 0 && serves);
+    // the start of the runner is timed as the hand-in's `lane-start` Phase line, wherever [`LaneSteps::on_hand_in`] starts it
+    let (began, started) = (SystemTime::now(), in_lane(done.code) && serves);
     let reply = lane.on_hand_in(args, done, serves, cwd);
     let reply = lane.on_hand_in_check_tier(args, reply, staged, cwd);
     lane_started(args, cwd, began, started);
