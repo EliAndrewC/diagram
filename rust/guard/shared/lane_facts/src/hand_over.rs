@@ -5,5 +5,5 @@
 
 // The one command: a filing with every field a filing is asked for, the fault's words left open.
 pub const HAND_OVER: &str = "make task-add FORM=file BUGFIX=1 BLOCKING=0 PRIORITY=no KIND=local/tooling TYPE=\"Task handling\" \
-SORT=\"a fault mended\" RESEARCH=rendering SPEEDUP=\"no: a fault mended\" LANDS_CODE=\"the mend, once its cause is found\" DOCS_MINUTES=0 \
+SORT=\"a fault mended\" RESEARCH=rendering SPEEDUP=\"no: a fault mended\" RULE=unsettled LANDS_CODE=\"the mend, once its cause is found\" DOCS_MINUTES=0 \
 TITLE=\"<what is wrong, where you saw it, what you know and have ruled out>\"";

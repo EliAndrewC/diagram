@@ -1,0 +1,116 @@
+use std::path::Path;
+
+use l7r_gate_core::ci::fixtures::task_files;
+use l7r_os::tempdir::TempDir;
+
+use super::super::finished::{owed, said};
+use super::super::DIR;
+use super::{cite, layouts::new_ident};
+use crate::checks::tests::{based, commit, held, put};
+
+const CODE: &str = "rust/gate/x.rs";
+const HOME: &str = "specs/open/features/901-x";
+
+// A tree with the decision NEW_RULE, whose card names `bites`, and the task T01 of 901 whose field is `rule`; its work is still to be written.
+fn world(tag: &str, rule: &str) -> TempDir {
+    let root = held(tag);
+    new_ident(&root, "NEW_RULE");
+    put(
+        &root,
+        &format!("{DIR}/NEW_RULE/CLAUDE.md"),
+        "sum\n\n- `bites`: it bites.\n",
+    );
+    std::fs::create_dir_all(root.join(HOME)).unwrap();
+    task_files(
+        &root.join(HOME),
+        &format!("# Tasks\n\n- [ ] T01 [rule: {rule}] a\n- [ ] T02 b\n"),
+    );
+    commit(&root);
+    based(&root);
+    root
+}
+
+fn asked(root: &Path, kind: &str) -> String {
+    owed(root, "901", &["T01".to_owned(), "T02".to_owned()], kind).concat()
+}
+
+fn entry(root: &Path) {
+    put(
+        root,
+        &format!("{DIR}/NEW_RULE/history.md"),
+        "## A bite (901 T01)\n",
+    );
+}
+
+fn trigger(root: &Path) {
+    let text = "{\"triggers\": [{\"kind\": \"looks\", \"task\": \"F901.T01\"}]}";
+    put(root, &format!("{DIR}/NEW_RULE/ident.json"), text);
+}
+
+const CITED: &str = "a line `PROCESS: NEW_RULE.bites` above what carries the rule";
+const ENTRY: &str = "an entry in docs/process/NEW_RULE/history.md naming 901 T01";
+const LOOKS: &str = "\"task\": \"F901.T01\", \"rule\": \"bites\"";
+
+// Would catch a process change handed in with its rule cited nowhere, no entry for the next attempt to find, or no look to come; a citation
+// in a comment that only names the rule taken for one; or a build half held for what its closing half writes.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded.
+#[test]
+fn a_finished_process_change_cites_its_rule_and_leaves_its_entry_and_its_looks() {
+    let root = world("finished-owes", "serves NEW_RULE.bites");
+    put(&root, CODE, "// Asserts NEW_RULE.bites.\nfn f() {}\n");
+    let why = asked(&root, "fix");
+    assert!(
+        [CITED, ENTRY, LOOKS].iter().all(|w| why.contains(w)),
+        "{why}"
+    );
+    assert!(!why.contains("T02"), "{why}");
+    assert_eq!(asked(&root, "build-half"), "");
+    entry(&root);
+    trigger(&root);
+    let why = asked(&root, "fix");
+    assert!(
+        why.contains(CITED) && !why.contains(ENTRY) && !why.contains(LOOKS),
+        "{why}"
+    );
+    // the closing half of a change whose code its build half cited
+    let cited = format!(
+        "{{\"citation\": \"{}\"}}\n",
+        cite("//", "NEW_RULE.bites").trim_end()
+    );
+    put(&root, &format!("{DIR}/NEW_RULE/refs.json"), &cited);
+    assert_eq!(asked(&root, "closing-half"), "");
+    assert!(asked(&root, "fix").contains(CITED));
+    put(
+        &root,
+        CODE,
+        &format!("{}fn f() {{}}\n", cite("//", "NEW_RULE.bites")),
+    );
+    assert_eq!(asked(&root, "fix"), "");
+}
+
+// Would catch a rule reworded on its card alone held for a citation, one taken off its card asked for more than its entry, or one said to be
+// added that is on no card let by.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded.
+#[test]
+fn a_rule_changed_on_its_card_alone_or_taken_away_owes_less() {
+    let root = world("finished-card", "changes NEW_RULE.bites");
+    entry(&root);
+    trigger(&root);
+    assert_eq!(asked(&root, "fix"), "");
+    let gone = world("finished-gone", "changes NEW_RULE.barks");
+    put(&gone, CODE, "fn f() {}\n");
+    let why = asked(&gone, "fix");
+    assert!(
+        why.contains(ENTRY) && !why.contains("PROCESS:") && !why.contains("trigger {"),
+        "{why}"
+    );
+    let new = world("finished-new", "adds NEW_RULE.barks: it barks at all");
+    assert!(asked(&new, "fix").contains("`NEW_RULE.barks` written on its card"));
+    // a decision with no such files is asked nothing, nor is a reason for no rule or a standalone task that is not there
+    let old = world("finished-old", "serves OLD_RULE.bites");
+    assert_eq!(asked(&old, "fix"), "");
+    let none = world("finished-none", "none: a file split alone");
+    assert_eq!(asked(&none, "fix"), "");
+    assert!(owed(&none, "901", &["S9".to_owned()], "fix").is_empty());
+    assert_eq!(said("standalone", "S9"), "S9");
+}

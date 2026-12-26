@@ -33,8 +33,8 @@ questions in the map checklist.
 # The questions on a process change
 <!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked -->
 
-**On trial.** `make task-add` writes these six into every tooling task's file, and `make plan-section` prints what settles each. Until 529
-T05 no tool refuses work that leaves them unanswered. The plan's reviewer looks for the rule and the earlier attempts by itself, before it
+`make task-add` writes these six into every tooling task's file, and `make plan-section` prints what settles each. `make decide` refuses a task
+that names a rule and leaves one open. The field `rule: none: <why>` answers the first and ends them. The plan's reviewer looks for the rule and the earlier attempts by itself, before it
 reads the answers, and blocks a rule that does not fit, an attempt left out or a false "no rule"
 (`docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/criteria.md`).
 
@@ -104,7 +104,7 @@ The entry the work writes in the rule's `history.md` says it in fixed words, so 
   command that prints it, its value today, and the line it must stay on the right side of.
 - **DEEPER WHEN**: no command prints it. Then say so, and who reads it and how; or build the command where that is small. A change that owes an
   audit entry writes its figures once, and the other place points to them.
-- The change writes them itself, in its own commit, as a `looks` trigger in the `ident.json` of the rule it serves; three looks are then taken
+- The change writes them itself, in its own commit, or its hand-in is refused: as a `looks` trigger in the `ident.json` of the rule it serves; three looks are then taken
   by themselves (`DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at`).
 - A stage that is fed by another is judged for each change it carries, never by its length alone: more changes in one promotion make it
   longer and are no fault. Put the whole way beside it, from a task's start to `develop`, and the tasks landed an hour.

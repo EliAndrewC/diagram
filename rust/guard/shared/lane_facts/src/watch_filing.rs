@@ -128,9 +128,9 @@ impl Filing {
         if !self.benefit.is_empty() {
             out.push(("TASK_BENEFIT", self.benefit.clone()));
         }
-        if !self.rule.is_empty() {
-            out.push(("TASK_RULE", self.rule.clone()));
-        }
+        // the builder's start settles a rule that the finding does not name
+        let rule = Some(self.rule.as_str()).filter(|r| !r.is_empty());
+        out.push(("TASK_RULE", rule.unwrap_or("unsettled").to_owned()));
         out
     }
 

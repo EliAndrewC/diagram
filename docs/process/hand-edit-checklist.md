@@ -37,7 +37,7 @@ their place. The GM asked for it on 2026-12-24
 10. **Which rule does it serve, change or add, and what was tried before?** Answer the six questions on a process change of
     [tooling-checklist.md](tooling-checklist.md), a sentence each: the rule, the earlier attempts, why they were not enough and what mends that, the
     three figures, whether the first could look good while the trouble goes on, and which would mean damage that goes on. A fix that
-    changes nothing of how our process behaves answers "no rule" and says why. On trial until 529 T05: no filing is refused for it.
+    changes nothing of how our process behaves answers "no rule" and says why.
 
 <!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_answers_kept -->
 **Kept**, once the fix is committed: `make hand-fix COMMIT=<commit> ANSWERS=<file>`. Each answer opens its line with its number, `1.` to

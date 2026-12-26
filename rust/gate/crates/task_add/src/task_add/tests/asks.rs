@@ -39,7 +39,7 @@ pub(super) fn last(said: &crate::Reply) -> &str {
 }
 
 // What a filing by hand is asked for a title that names a hook and a time, less its home.
-const ASKED: [&str; 9] = [
+const ASKED: [&str; 10] = [
     "KIND='<",
     "PRIORITY='<",
     "BLOCKING='<",
@@ -49,10 +49,11 @@ const ASKED: [&str; 9] = [
     "TYPE='<",
     "SORT='<",
     "SPEEDUP='<",
+    "RULE='<",
 ];
 
 // The answers that file it.
-pub(super) const ANSWERS: [(&str, &str); 9] = [
+pub(super) const ANSWERS: [(&str, &str); 10] = [
     ("TASK_KIND", "local/tooling"),
     ("TASK_PRIORITY", "no"),
     ("TASK_BLOCKING", "0"),
@@ -62,6 +63,7 @@ pub(super) const ANSWERS: [(&str, &str); 9] = [
     ("TASK_TYPE", "Hook"),
     ("TASK_SORT", "changed"),
     ("TASK_SPEEDUP", "no: it tells what a fault cost"),
+    ("TASK_RULE", "none: a test's own task"),
 ];
 
 // Would catch: a filing refused once for each field it lacks, and one that is asked for a field only after another is given.
@@ -77,13 +79,13 @@ fn a_title_alone_is_told_every_field_it_lacks_and_files_once_they_are_given() {
     let homes = "make task-add F='<feature, or standalone>' KIND='<";
     assert!(line.starts_with(homes), "{line}");
     let places = ASKED.iter().filter(|p| line.contains(*p)).count();
-    assert_eq!((places, line.matches("='<").count()), (9, 11), "{line}");
+    assert_eq!((places, line.matches("='<").count()), (10, 12), "{line}");
     assert!(line.ends_with(" TITLE='mend a hook that costs 5 minutes'"));
     let all = "task-add: refused, nothing written - all of these:\n- it names no feature: ";
     assert!(said.stderr.starts_with(all), "{}", said.stderr);
     assert!(said.stderr.contains(HOOK_SORTS), "{}", said.stderr);
-    // the eleven places are told by eight refusals: a type with its sort, the code with its minutes, and a speed-up with its figure
-    assert_eq!(said.stderr.matches("\n- ").count(), 8, "{}", said.stderr);
+    // the twelve places are told by nine refusals: a type with its sort, the code with its minutes, and a speed-up with its figure
+    assert_eq!(said.stderr.matches("\n- ").count(), 9, "{}", said.stderr);
     assert_eq!(changed(&root), before);
     // any one left out is the one that is asked for
     for (at, (var, _)) in ANSWERS.iter().enumerate() {
@@ -165,7 +167,7 @@ fn the_line_holds_all_that_was_given() {
     let said = by_hand(&root, &args, "a hook's $HOME\n`x` \"y\"", &env);
     assert_eq!(
         last(&said),
-        r#"make task-add F='9001' KIND='local/tooling' PRIORITY='<first, last: reason, or no>' BLOCKING='1' RESEARCH='physical' LANDS_CODE='<what code, or none>' DOCS_MINUTES='<whole minutes>' TYPE='<what the work is on>' SORT='<the sort of work>' BENEFIT_OK='nobody has counted it' PERF='1' BUGFIX='1' DETECTION='1' TITLE='a hook'\''s $$HOME `x` "y"'"#
+        r#"make task-add F='9001' KIND='local/tooling' PRIORITY='<first, last: reason, or no>' BLOCKING='1' RESEARCH='physical' LANDS_CODE='<what code, or none>' DOCS_MINUTES='<whole minutes>' TYPE='<what the work is on>' SORT='<the sort of work>' RULE='<serves, changes or adds IDENT.rule, or none: why>' BENEFIT_OK='nobody has counted it' PERF='1' BUGFIX='1' DETECTION='1' TITLE='a hook'\''s $$HOME `x` "y"'"#
     );
 }
 
@@ -177,7 +179,7 @@ fn a_docs_task_and_a_speed_up_are_told_all_too() {
     let (_dir, root) = laid("asks-forms");
     let nine = ["9001"];
     let docs = by_hand(&root, &nine, "a page", &[("TASK_KIND", "docs/tooling")]);
-    assert_eq!(last(&docs), "make task-add F='9001' KIND='docs/tooling' PRIORITY='<first, last: reason, or no>' RESEARCH='<sources, physical or rendering>' TYPE='<what the work is on>' SORT='<the sort of work>' FIGURES='<each figure and its method>' POPULATION='<what is counted>' BEFORE='<what it must run before>' TITLE='a page'");
+    assert_eq!(last(&docs), "make task-add F='9001' KIND='docs/tooling' PRIORITY='<first, last: reason, or no>' RESEARCH='<sources, physical or rendering>' TYPE='<what the work is on>' SORT='<the sort of work>' RULE='<serves, changes or adds IDENT.rule, or none: why>' FIGURES='<each figure and its method>' POPULATION='<what is counted>' BEFORE='<what it must run before>' TITLE='a page'");
     let speed = by_hand(&root, &nine, "a page", &[("TASK_KIND", "speed/tooling")]);
     for place in ["BLOCKING='<", "BENEFIT='<", "LANDS_CODE='<"] {
         assert!(last(&speed).contains(place), "{}", speed.stderr);

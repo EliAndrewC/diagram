@@ -5,14 +5,13 @@
 // ITS FORM: `serves <IDENT>.<rule>`, `changes <IDENT>.<rule>` or `adds <IDENT>.<rule>: <the rule in a sentence>`, several with `;`, or
 // `none: <why>`. A `;` inside a sentence is part of it, since a new rule opens with one of the three words. No square bracket: a reader of
 // lines sees the field as the tag `[rule: ...]`. [`UNSETTLED`] is what a program writes that has nobody to ask, which the builder's start
-// settles. A task with no field is asked for one at `make decide` ([`unnamed`]).
+// settles. A tooling task with no field is refused one at `make decide` (`questions/answers/change.rs`).
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing
 
 use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_base::escape::enough;
-use l7r_gate_core::change_kind;
 
 use super::lint::task_line::line_of;
 
@@ -173,22 +172,19 @@ pub fn of_line(line: &str) -> Option<&str> {
     rest.split_once(']').map(|(value, _)| value)
 }
 
-// What `make decide` says of those of `members`, by their lines in `tasks`, that name no rule, "" for none: most open tasks were filed
-// before any was asked. It is said here and not at the start, where each builder would search for a rule from nothing (529 T12): by now it
-// knows what its work changes, and the files it changes cite their rules. It refuses nothing. Map work is asked nothing.
-// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_asked_at_decide
-pub(super) fn unnamed(tasks: &str, members: &[String]) -> String {
-    let bare = |task: &&String| {
-        line_of(tasks, task).is_some_and(|line| {
-            let kind = change_kind::of(line).and_then(Result::ok);
-            of_line(line).is_none() && kind.is_none_or(|k| k.domain != "map")
-        })
+// What `make decide` says that the hand-in will ask of those of `members`, by their lines in `tasks`, that name a rule, "" for none: told
+// here, while the work is being written and not after its review.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded
+pub(super) fn hand_in_owes(tasks: &str, members: &[String]) -> String {
+    let named = |task: &&String| {
+        let said = line_of(tasks, task).and_then(of_line).map(read);
+        matches!(said, Some(Ok(Said::Rules(_))))
     };
-    let bare: Vec<&str> = members.iter().filter(bare).map(String::as_str).collect();
-    if bare.is_empty() {
+    let named: Vec<&str> = members.iter().filter(named).map(String::as_str).collect();
+    if named.is_empty() {
         return String::new();
     }
-    format!("decide: no process rule is named by {}. Where the work changes how our process behaves or what it asks, write `{FIELD}: ...` in the header of its task file and run this again before the dispatch, so that the review holds what was tried before: {FORM}. The files it changes cite their rules on `PROCESS:` lines. Any other work: write nothing.\n", bare.join(", "))
+    format!("decide: the hand-in will ask of {}, for each rule named: a `PROCESS: <IDENT>.<rule>` line in a file it changes, and an entry in that decision's history.md naming the task, whose `Weighed` opens `a further attempt after <tasks>, not enough because <reason>` where it is one; and a `looks` trigger of the task in the `ident.json` of the first.\n", named.join(", "))
 }
 
 // The rules a card's `text` names, each with its text on one line, less its name.

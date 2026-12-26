@@ -40,6 +40,7 @@ pub fn answers(day: &str, said: &str) -> Vec<(&'static str, String)> {
     let title = format!("on {day} the coordinating session {said}: whether that is too many for the work done is settled first, then the largest cause is taken away or handed to a helper");
     let rest = [
         ("TASK_KIND", "local/tooling"),
+        ("TASK_RULE", "unsettled"),
         ("TASK_PRIORITY", "no"),
         ("TASK_BLOCKING", "0"),
         ("TASK_RESEARCH", "rendering"),

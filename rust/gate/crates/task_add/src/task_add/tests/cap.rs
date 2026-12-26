@@ -234,7 +234,7 @@ fn a_feature_that_takes_no_task_prints_the_standalone_filing_and_it_files() {
     let env = [&ANSWERS[..], &[("TASK_WAITS", "F9002.T01")]].concat();
     let said = by_hand(&root, &["9003", "--bugfix"], title, &env);
     assert_eq!(said.code, 2);
-    let whole = "make task-add FORM='file' KIND='local/tooling' PRIORITY='no' BLOCKING='0' RESEARCH='rendering' LANDS_CODE='the hook'\\''s code' DOCS_MINUTES='0' TYPE='Hook' SORT='changed' SPEEDUP='no: it tells what a fault cost' WAITS='F9003.T07 F9002.T01' BUGFIX='1' TITLE='mend the hook'\\''s refusal'";
+    let whole = "make task-add FORM='file' KIND='local/tooling' PRIORITY='no' BLOCKING='0' RESEARCH='rendering' LANDS_CODE='the hook'\\''s code' DOCS_MINUTES='0' TYPE='Hook' SORT='changed' SPEEDUP='no: it tells what a fault cost' RULE='none: a test'\\''s own task' WAITS='F9003.T07 F9002.T01' BUGFIX='1' TITLE='mend the hook'\\''s refusal'";
     assert_eq!(last(&said), whole);
     let tail = format!("Or file it as a standalone task, which no cap counts:\n{whole}\n");
     assert!(said.stderr.contains("claim one first") && said.stderr.ends_with(&tail));

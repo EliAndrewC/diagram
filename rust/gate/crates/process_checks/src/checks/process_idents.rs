@@ -47,6 +47,7 @@ mod cite;
 pub mod criteria;
 mod exits;
 mod expand;
+mod finished;
 mod format;
 pub(in crate::checks) mod history;
 mod history_gaps;
@@ -73,6 +74,7 @@ mod untested;
 mod view;
 
 pub use exits::owed as exits_owed;
+pub use finished::owed as finished_owed;
 pub use landed::landed;
 pub use untested::merged as merge_ident_json;
 

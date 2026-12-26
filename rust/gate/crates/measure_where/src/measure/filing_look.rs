@@ -106,6 +106,7 @@ pub fn answers(new: usize) -> Vec<(&'static str, String)> {
     let title = format!("the types of the {new} tasks filed since the last look are read again by a reader who does not see them (make filing-labels), and what goes wrong twice changes what a filing is asked");
     let rest = [
         ("TASK_KIND", "docs/tooling"),
+        ("TASK_RULE", "unsettled"),
         ("TASK_PRIORITY", "no"),
         ("TASK_RESEARCH", "rendering"),
         ("TASK_TYPE", "Measurement"),

@@ -473,7 +473,7 @@ pub(super) fn cli(
     let drafted = header.iter().find(|(k, _)| *k == rule::FIELD);
     let named = super::rule::asked(&root, &line, drafted.map(|(_, v)| *v), asks.who());
     let named = named.map_err(|why| refusal(&why));
-    let named = asks.or(named, &["RULE"], super::rule::Asked::default);
+    let named = asks.or(named, &["RULE"], String::new);
     let drafted = header.iter().find(|(k, _)| *k == FIGURE).map(|(_, v)| *v);
     let figure = super::figure::asked(&root, &types, drafted, asks.who());
     let figure = figure.map_err(|why| refusal(&why));
@@ -485,8 +485,8 @@ pub(super) fn cli(
     if !asked.lists.is_empty() {
         tags.push((FIELD.to_owned(), asked.lists));
     }
-    if !named.field.is_empty() {
-        tags.push((rule::FIELD.to_owned(), named.field));
+    if !named.is_empty() {
+        tags.push((rule::FIELD.to_owned(), named));
     }
     if !figure.is_empty() {
         tags.push((FIGURE.to_owned(), figure));
@@ -516,7 +516,6 @@ pub(super) fn cli(
     drop(tree);
     if done.code == 0 {
         done.stderr.insert_str(0, &also);
-        done.stderr.push_str(&named.told);
         for (ask, answer) in [&speed_up::SPEED_UP, &speed_up::TOKENS].iter().zip(answers) {
             answer.counted(ask, &said.title);
         }

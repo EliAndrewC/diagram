@@ -154,7 +154,9 @@ fn each_answer_files_and_another_kind_is_asked_nothing() {
         .collect();
     assert_eq!(lines.len(), 5, "{text}");
     assert!(
-        lines[0].starts_with("T02 [kind: local/tooling] the gate refuses"),
+        lines[0].starts_with(
+            "T02 [kind: local/tooling] [rule: none: a test's own task] the gate refuses"
+        ),
         "{lines:?}"
     );
     assert!(

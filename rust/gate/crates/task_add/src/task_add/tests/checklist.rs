@@ -38,7 +38,9 @@ fn filed(title: &str, env: &[(&str, &str)], section: &str) -> (crate::Reply, Str
     if !section.is_empty() {
         args.extend(["--section", section]);
     }
-    let said = super::cli_no_priority(&words(&args), &root, title, &env_of(env));
+    // the kind stands in the title, so the rule is given here
+    let ruled = [env, &[("TASK_RULE", "none: a test's own task")]].concat();
+    let said = super::cli_no_priority(&words(&args), &root, title, &env_of(&ruled));
     (said, super::listed(&root), super::sections(&root))
 }
 

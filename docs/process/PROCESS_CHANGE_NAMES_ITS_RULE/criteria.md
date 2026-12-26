@@ -17,5 +17,5 @@ rule`.
   step, checklist or reviewer, a new setting, or what a setting does). A new value for a setting is none, nor is a file split, nor a bug
   that bears on no rule.
 
-Name what shows it: the entry's heading, or the rule's line on its card. Questions left unanswered are no fault of themselves while they are
-on trial (until 529 T05): judge what is there, and rule on the attempts you found all the same.
+Name what shows it: the entry's heading, or the rule's line on its card. `make decide` has refused a question left
+unanswered: judge what the answers say.

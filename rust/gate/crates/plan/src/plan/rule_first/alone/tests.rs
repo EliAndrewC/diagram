@@ -14,6 +14,15 @@ use super::{owed, record, shapes_process};
 
 const SMALL: &str = "### T01 Quieter\n\n**Small change.** the wake goes, since it asks nothing.\n";
 
+// The six questions on a process change, answered.
+fn answers() -> String {
+    let one = |n: usize| format!("{n}. **q**\n   - **Answer**: `make rule-history` shows it\n");
+    let all: String = (1..7).map(one).collect();
+    format!(
+        "\n### T01 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n{all}"
+    )
+}
+
 fn small() -> (TempDir, PathBuf) {
     let (root, dir) = world();
     put(&dir, "plan.md", &format!("# Plan\n\n{SMALL}"));
@@ -146,6 +155,14 @@ fn a_clear_verdict_on_these_answers_settles_it() {
 #[test]
 fn decide_asks_for_the_rule_alone_and_its_command_records_it() {
     let (root, dir) = small();
+    let open = answered(|| run(&root, &["decide", "999", "T01"]));
+    assert!(
+        open.code == 2
+            && open
+                .stderr
+                .contains("holds none of the questions on a process change")
+    );
+    put(&dir, "plan.md", &format!("# Plan\n\n{SMALL}{}", answers()));
     let said = answered(|| run(&root, &["decide", "999", "T01"]));
     assert!(said.stdout.contains("(its process rule alone, 529 FR-010)"),);
     let file = root.join("v.json");
@@ -171,7 +188,8 @@ fn decide_asks_for_the_rule_alone_and_its_command_records_it() {
     put(&root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One.\n\n## Working checklist\n\n- Read.\n\n## Close-out\n\n- The record: `make procedure-close F=<feature> T=<task>`.\n");
     let line = LINE.replace("[touches", "[procedure: conv] [touches");
     task_files(&dir, &format!("# Tasks\n\n{line}"));
-    put(&dir, "plan.md", "# Plan\n\n### T01 Quieter\n\nx\n");
+    let plan = format!("# Plan\n\n### T01 Quieter\n\nx\n{}", answers());
+    put(&dir, "plan.md", &plan);
     let stands = answered(|| run(&root, &["decide", "999", "T01"]));
     assert!(stands.stdout.contains("replaces the plan review"),);
     task_files(
@@ -183,6 +201,10 @@ fn decide_asks_for_the_rule_alone_and_its_command_records_it() {
     );
     let asked = answered(|| run(&root, &["decide", "999", "T01"]));
     assert!(asked.stdout.contains("(its process rule alone"),);
+    put(&dir, "plan.md", &plan.replace("6. **q**", "6. q"));
+    let open = answered(|| run(&root, &["decide", "999", "T01"]));
+    assert!(open.code == 2 && open.stderr.contains("6 taken out of the list"));
+    put(&dir, "plan.md", &plan);
     std::fs::remove_file(dir.join("request.md")).unwrap();
     let none = answered(|| run(&root, &["decide", "999", "T01"]));
     assert!(

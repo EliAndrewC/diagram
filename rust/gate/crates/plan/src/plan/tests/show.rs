@@ -426,7 +426,7 @@ fn a_standalone_task_s_review_is_asked_and_recorded_at_its_home() {
     let home = root.join("specs/open/standalone-tasks");
     std::fs::create_dir_all(&home).unwrap();
     let own = |id: &str, asked: &str, section: &str| {
-        let text = format!("---\nid: {id}\ntitle: {id}'s bath\ntype: Lane\nkind: local/tooling\n---\n\n{asked}\n\n### {id} ({id}'s bath)\n\n- **Approach**: {section}\n");
+        let text = format!("---\nid: {id}\ntitle: {id}'s bath\ntype: Lane\nkind: local/tooling\nrule: none: a bath alone\n---\n\n{asked}\n\n### {id} ({id}'s bath)\n\n- **Approach**: {section}\n");
         std::fs::write(home.join(format!("{id}.md")), text).unwrap();
     };
     let words = "The GM: \"the bath should stand where the old well is\".";
@@ -489,7 +489,7 @@ fn plan_delta_in_a_held_tree_judges_its_own_standalone_tasks_alone() {
     let home = root.join("specs/open/standalone-tasks");
     std::fs::create_dir_all(&home).unwrap();
     let own = |id: &str, section: &str| {
-        let text = format!("---\nid: {id}\ntitle: {id}'s bath\ntype: Lane\nkind: local/tooling\n---\n\n### {id} ({id}'s bath)\n\n{section}\n");
+        let text = format!("---\nid: {id}\ntitle: {id}'s bath\ntype: Lane\nkind: local/tooling\nrule: none: a bath alone\n---\n\n### {id} ({id}'s bath)\n\n{section}\n");
         std::fs::write(home.join(format!("{id}.md")), text).unwrap();
     };
     own("S2", "- **Approach**: the bath moves.\n\n### S2 Approach (checklist part A)\n\n1. **The goal.** a bath");

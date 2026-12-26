@@ -47,7 +47,11 @@ pub(super) const FIELDS: [(&str, &str, &str); 26] = [
         "TASK_FIGURE",
         "<a name in docs/settings/pace.json, or none:why; out if no speed-up>",
     ),
-    ("RULE", "TASK_RULE", ""),
+    (
+        "RULE",
+        "TASK_RULE",
+        "<serves, changes or adds IDENT.rule, or none: why>",
+    ),
     ("BENEFIT", "TASK_BENEFIT", "<n min/day, source>"),
     ("FIGURES", "TASK_FIGURES", "<each figure and its method>"),
     ("POPULATION", "TASK_POPULATION", "<what is counted>"),

@@ -68,14 +68,19 @@ fn a_filing_s_task_carries_its_mark_and_its_figures() {
         ..a.clone()
     };
     assert_eq!(kind(&build).unwrap().1, "local/tooling");
-    let last = |f: &Filing| f.answers().pop().unwrap().0;
+    let tail = |f: &Filing| f.answers().into_iter().rev().take(2).collect::<Vec<_>>();
+    // a filing that names no rule says so, for its builder to settle
+    let unsettled = ("TASK_RULE", "unsettled".to_owned());
+    let (of_a, of_build) = (tail(&a), tail(&build));
+    assert_eq!([&of_a[0], &of_build[0]], [&unsettled; 2]);
     assert_eq!(
-        (last(&a), last(&build)),
+        (of_a[1].0, of_build[1].0),
         ("TASK_BENEFIT", "TASK_DOCS_MINUTES")
     );
 }
 
 // Would catch a filing that loses the rule its task changes or its place in the queue, and one kept before these were asked dropped.
+// Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
 #[test]
 fn a_filing_may_name_its_rule_and_go_first() {
     let own = Filing {

@@ -124,13 +124,13 @@ fn the_rules_that_lines_cite_are_read() {
     assert_eq!(found, [of("A", "one"), of("B_2", "two_x")]);
 }
 
-// Would catch a task filed before any rule was asked passed by in silence, and one asked that names a rule, or none and why, or is map work.
-// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_asked_at_decide.
+// Would catch a builder not told before its review what the hand-in asks of a process change, or one told that names none.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded.
 #[test]
-fn a_task_that_names_no_rule_is_told_so_at_decide_unless_it_is_map_work() {
-    let tasks = "- [ ] T01 [kind: local/tooling] a\n- [ ] T02 b\n- [ ] T03 [kind: local/map] c\n- [ ] T04 [rule: none: a file split alone] d\n- [ ] T05 [rule: unsettled] e\n";
-    let all = ["T01", "T02", "T03", "T04", "T05", "T99"].map(str::to_owned);
-    let said = super::unnamed(tasks, &all);
-    assert!(said.starts_with("decide: no process rule is named by T01, T02. "));
-    assert_eq!(super::unnamed(tasks, &all[2..]), "");
+fn the_builder_of_a_process_change_is_told_what_the_hand_in_will_ask() {
+    let tasks = "- [ ] T01 [rule: serves A.one] a\n- [ ] T02 b\n- [ ] T04 [rule: none: a file split alone] d\n";
+    let all = ["T01", "T02", "T04", "T99"].map(str::to_owned);
+    let said = super::hand_in_owes(tasks, &all);
+    assert!(said.starts_with("decide: the hand-in will ask of T01, for each rule"));
+    assert_eq!(super::hand_in_owes(tasks, &all[1..]), "");
 }

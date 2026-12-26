@@ -5,8 +5,8 @@ use l7r_gate_core::ci::fixtures::put;
 use super::standalone::{cleared, filed_beside, files, hand_in, CLOSED, LARGE, OPEN, OWN};
 use super::{handed, World, STAGING, WORK};
 
-// Would catch: a task that names no domain handed in under the map checklist by default, and a tooling task held for the block on a process
-// change while that is on trial.
+// Would catch: a task that names no domain handed in under the map checklist by default, and a tooling task held at its hand-in for the block on
+// a process change, which `make decide` asks.
 // Asserts TASK_APPROACH_ANSWERED.no_domain_refused.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.block_asked.
 #[test]

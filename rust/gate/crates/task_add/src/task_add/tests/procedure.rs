@@ -75,7 +75,7 @@ fn procedure_is_written_beside_the_kind_and_a_name_with_neither_file_nor_list_is
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
         tasks().contains(
-            "- [ ] T02 [bugfix] [kind: local/tooling] [procedure: conversion] the gate refuses\n"
+            "- [ ] T02 [bugfix] [kind: local/tooling] [procedure: conversion] [rule: none: a test's own task] the gate refuses\n"
         ),
         "{}",
         tasks()
@@ -131,7 +131,7 @@ fn a_conversion_names_its_one_ident_in_backticks_at_filing() {
     let r = add("convert NO_POLLING to the format, `make quick NO_POLLING` GM-clean");
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
-        tasks().contains("[procedure: process-decision-conversion] [touches: docs/process/NO_POLLING] convert `NO_POLLING` to the format, `make quick NO_POLLING` GM-clean\n"),
+        tasks().contains("[procedure: process-decision-conversion] [rule: none: a test's own task] [touches: docs/process/NO_POLLING] convert `NO_POLLING` to the format, `make quick NO_POLLING` GM-clean\n"),
         "{}",
         tasks()
     );

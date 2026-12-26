@@ -8,14 +8,26 @@
 // keeps what the code does.
 
 use l7r_gate_core::delta_base::with;
-use l7r_gate_process_checks::checks::process_idents::exits_owed;
+use l7r_gate_process_checks::checks::process_idents::{exits_owed, finished_owed};
 
 use super::Asked;
 
-// A refusal for each decision the work changes and does not answer for.
+// A refusal for each decision the work changes and does not answer for, and for each process change that lacks what it owes (`finished.rs`).
 // PROCESS: DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in
 pub(super) fn refusals(asked: &Asked) -> Vec<String> {
-    merged(asked, None)
+    let mut whys = merged(asked, None);
+    if asked.kind != "fixup" {
+        whys.extend(with(asked.base, || {
+            finished_owed(asked.tree, asked.feature, &of_tasks(asked), asked.kind)
+        }));
+    }
+    whys
+}
+
+// The tasks handed in, a lane's repair being none.
+fn of_tasks(asked: &Asked) -> Vec<String> {
+    let tasks = asked.tasks.iter().filter(|t| t.starts_with(['T', 'S']));
+    tasks.cloned().collect()
 }
 
 // [`refusals`] of a merge whose other parent is `tip`, where one is named.
@@ -23,13 +35,9 @@ pub(super) fn merged(asked: &Asked, tip: Option<&str>) -> Vec<String> {
     if asked.tasks.is_empty() {
         return Vec::new();
     }
-    let (tasks, feature) = (asked.tasks.iter(), asked.feature);
-    let tasks: Vec<String> = tasks
-        .filter(|t| t.starts_with(['T', 'S']))
-        .cloned()
-        .collect();
+    let tasks = of_tasks(asked);
     with(asked.base, || {
-        exits_owed(asked.tree, tip, feature, &tasks, asked.message)
+        exits_owed(asked.tree, tip, asked.feature, &tasks, asked.message)
     })
 }
 

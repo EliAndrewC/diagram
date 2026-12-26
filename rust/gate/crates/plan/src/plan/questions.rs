@@ -27,7 +27,7 @@ use l7r_records::features::task_file::listed;
 
 mod answers;
 mod change;
-pub use answers::{aims_refusal, refusal};
+pub use answers::{aims_refusal, change_refusal, refusal};
 pub(super) use answers::{measured, with_later};
 pub use change::CHANGE;
 

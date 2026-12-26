@@ -3,8 +3,7 @@ led whoever took up the next one to them, and an attempt often stood in the hist
 
 A rule's name is what joins the attempts, so `rule_named_at_filing` asks for it where the task begins, while whoever files it still has the
 complaint before them. It is a field of the task's file and not words of its title, so that a tool can read it and a later session can
-mend it. A filing that names none passes, since the questions that make use of the name are not in force yet, and a filing held up for a
-name nobody reads would be a cost for nothing.
+mend it. `unnamed_refused`: being told was not enough, since whoever files has other work in hand, and a reason for no rule takes one line.
 
 `rule_on_a_card` refuses from the first day all the same: a name that stands nowhere leads to no history, and whoever wrote it believes it
 does.
@@ -18,7 +17,7 @@ list it then stood: a task that has been moved has waited the longest, and most 
 for the brief itself has to stay under the 2,000 characters past which a repeated block is refused.
 
 A task that names no rule is not asked for one there. Most open tasks were filed before anyone was asked, so nearly every builder would
-begin by finding a rule from nothing, for work that often changes none. `unnamed_asked_at_decide` puts the question later, when the
+begin by finding a rule from nothing, for work that often changes none. `make decide` puts the question later, when the
 builder knows what its work changes and has the rules cited in those files before it, and while the review can still be given the earlier
 attempts. Only a program's filing is asked at the start.
 
@@ -29,9 +28,12 @@ true is for the reader. The plan's reviewer is that reader, so the earlier attem
 review, for each rule the work names: the reviewer compares it with the one it found.
 
 `block_asked` goes by the domain and not by a task's types, since a process change can be of any type. It is written into the file, for a
-list nobody attached was the reason "Have we tried this before?" went unasked: it stood on the hooks' list and in no task. It is on
-trial because questions too strict would call first attempts repeats, and ones too loose would let repeats by: they are put to
-past cases first. Until then the reviewer judges what is answered, and is told not to block for a question left unanswered.
+list nobody attached was the reason "Have we tried this before?" went unasked: it stood on the hooks' list and in no task. The questions were
+tried on past cases before anything was refused, since ones too strict would call first attempts repeats, and ones too loose would let
+repeats by.
+
+`finished_change_recorded`: the next attempt finds this one by its citation and its entry, and a change with no `looks` trigger is looked at by
+nobody. It is asked at the hand-in, when the work is whole, and `make decide` says so beforehand.
 
 A reviewer who reads the answer first tends to agree with it, so `reviewer_finds_the_rule_first` keeps it shut until the search is done.
 Nothing can prove the order was kept, since a shell shows no tool what was read when; `verdict_shows_the_search` makes a search

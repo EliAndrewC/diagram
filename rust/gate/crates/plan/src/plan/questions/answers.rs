@@ -24,7 +24,9 @@ use super::{
     NOT_SAID, RULES, SPEED, TRIAL,
 };
 
+mod change;
 mod unfinished;
+pub use change::change_refusal;
 
 // What an answer names that can be looked up: code in backquotes, a link, a path, a file, a task, a ruling, a decision or a requirement by
 // its id, a commit, a date, a make target, a quotation, or the question whose answer serves this one.
@@ -402,7 +404,7 @@ fn unanswered(
     let blocks = read(section);
     let here: Vec<&Block> = blocks
         .iter()
-        // the process change's block is on trial: nothing of it is asked
+        // the process change's block is asked by `change.rs`, before the review alone
         .filter(|b| b.whose == whose && within(b.of) && b.of != CHANGE.of)
         .collect();
     let mut whys: Vec<String> = here

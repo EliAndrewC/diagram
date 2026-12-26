@@ -120,3 +120,18 @@
   cards are taken so all the same, at the cost of what others wrote on them since, about an hour's work at its first look.
 - **Taken**: a rule that the change renames or takes out passes in the verdict, `verdict_shows_the_search`: the search now meets it.
 - **Reopens**: a reviewer that names a place in its bundle, before `open-last.md`, where the change's own words told it the rule.
+
+## The questions in force: a filing, a plan check and a hand-in refused (2026-12-26, 529 T05)
+
+- **Weighed**: a further attempt after 529 T01, 529 T12, not enough because nothing enforced the rule: a filing that named no rule was told so and
+  passed, and `make decide` told its builder once more.
+- **Rejected**: an answer asked of every task again at the hand-in: an answer mended after the review voids the verdict on its section.
+- **Taken**: `unnamed_refused`, in the place of `unnamed_asked_at_decide`, and `block_asked` refused at `make decide` alone.
+- **Weighed**: which answers must name something that can be looked up: all six, or some.
+- **Taken**: the rule, the earlier attempts and the figures. "All three are minor misses" is a whole answer to the last.
+- **Weighed**: a citation asked wherever a rule is named, or only where a file that can carry one changed.
+- **Taken**: the second, in `finished_change_recorded`: a rule reworded on its card has no other file to stand in.
+- **Weighed**: a closing half asked for the citation in its own files. **Rejected**: its build half wrote the code, so one anywhere in the tree
+  answers for it.
+- **Weighed**: a rule only served owing the entry and the looks too. **Taken**: owed: 529 FR-008 and FR-012 say every process change.
+- **Reopens**: `none: <why>` on work that a reviewer or a later task calls a process change, or a history entry written only to pass.

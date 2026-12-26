@@ -95,6 +95,7 @@
     "rust/gate/crates/lane_watch/src/watchdog/looks/asked.rs",
     "rust/gate/crates/lane_watch/src/watchdog/looks/asked/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/looks/tests.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/finished.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/landed.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking.rs",

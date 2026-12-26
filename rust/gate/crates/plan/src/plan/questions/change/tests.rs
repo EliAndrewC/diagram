@@ -3,7 +3,8 @@ use super::super::tests::{numbers, root};
 use super::super::{held, holds_any, refusal, shown, COST, PROMPT, TRIAL};
 use super::CHANGE;
 
-// Would catch: the process change's block unread by the code that reads the lists, asked for while it is on trial, or put to the reviewer.
+// Would catch: the process change's block unread by the code that reads the lists, asked for at the tick, where only
+// `make decide` asks it, or put to the reviewer.
 #[test]
 fn the_block_on_a_process_change_is_shown_and_not_yet_asked_for() {
     // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.block_asked.

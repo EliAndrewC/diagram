@@ -272,6 +272,10 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
             let own = task_sections(&plan).remove(&lead).unwrap_or_default();
             let changed = checklist::changed(&procedure::root_of(dir));
             if rule_unjudged(dir, &lead, Some(&own), &changed).is_some() {
+                let top = procedure::root_of(dir);
+                if let Some(why) = questions::change_refusal(&top, dir, &lead, None) {
+                    return fail(format!("decide: refused - {why}\n"), 2);
+                }
                 let asked = rule_first::alone::prompt(dir, out_root, &lead, &own);
                 return asked.map_or_else(|why| fail(why + "\n", 1), |text| said(text + "\n"));
             }
@@ -346,6 +350,12 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
             .filter(|(_, t, _)| !members.contains(t))
             .filter_map(|(_, t, _)| ask(&dir, t, Some(&lead), false)),
     );
+    // its process rule and the questions on a process change (`questions/answers/change.rs`)
+    let change = |t: &str, host: Option<&str>| questions::change_refusal(&top, &dir, t, host);
+    checklist.extend(members.iter().filter_map(|t| change(t, None)));
+    let within = inside::named(&section);
+    let within = within.iter().filter(|(_, t, _)| !members.contains(t));
+    checklist.extend(within.filter_map(|(_, t, _)| change(t, Some(&lead))));
     let shown = members.join(", ");
     checklist.extend(checklist::refusal(&top, &dir, &section, &shown));
     let why = lint::decide_refusal(
@@ -379,8 +389,8 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     match prompt {
         Ok(text) => {
             let kept = if unasked.is_some() { "" } else { KEPT };
-            let unnamed = rule::unnamed(&once::text(&dir.join("tasks.md")), &members);
-            reply(text + "\n", unnamed + kept, 0)
+            let owed = rule::hand_in_owes(&once::text(&dir.join("tasks.md")), &members);
+            reply(text + "\n", owed + kept, 0)
         }
         Err(why) => fail(why + "\n", 1),
     }

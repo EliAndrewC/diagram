@@ -38,8 +38,24 @@
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_answers_kept"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_refused, PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/questions/change.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/rule.rs",
@@ -48,10 +64,6 @@
     {
       "file": "rust/gate/crates/plan/src/plan/rule.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_on_a_card"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/rule.rs",
-      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_asked_at_decide"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/rule_first.rs",
@@ -82,6 +94,10 @@
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/finished.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/hand.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look"
     },
@@ -103,7 +119,7 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/rule.rs",
-      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing, PROCESS_CHANGE_NAMES_ITS_RULE.rule_on_a_card"
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing, PROCESS_CHANGE_NAMES_ITS_RULE.rule_on_a_card, PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_refused"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
@@ -163,12 +179,15 @@
     "docs/process/tooling-checklist.md",
     "rust/gate/crates/lane/src/flow/tests/domain.rs",
     "rust/gate/crates/lane/src/flow/tests/hand_fix.rs",
+    "rust/gate/crates/lane/src/flow/tests/process_change.rs",
     "rust/gate/crates/lane/src/flow/tests/rule_alone.rs",
     "rust/gate/crates/lane_watch/src/watchdog/looks/asked/tests.rs",
     "rust/gate/crates/plan/src/plan/bundle/rule_history.rs",
     "rust/gate/crates/plan/src/plan/bundle/rule_history/tests.rs",
     "rust/gate/crates/plan/src/plan/hand_fix.rs",
     "rust/gate/crates/plan/src/plan/hand_fix/tests.rs",
+    "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
+    "rust/gate/crates/plan/src/plan/questions/answers/change/tests.rs",
     "rust/gate/crates/plan/src/plan/questions/change.rs",
     "rust/gate/crates/plan/src/plan/questions/change/tests.rs",
     "rust/gate/crates/plan/src/plan/rule.rs",
@@ -182,6 +201,7 @@
     "rust/gate/crates/plan/src/plan/rule_first/cut/tests.rs",
     "rust/gate/crates/plan/src/plan/rule_first/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/capture.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/finished.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/hand.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/hand/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/strays.rs",
@@ -189,6 +209,7 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/rule_history.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/rule_history/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/capture.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/finished.rs",
     "rust/gate/crates/task_add/src/task_add/change.rs",
     "rust/gate/crates/task_add/src/task_add/rule.rs",
     "rust/gate/crates/task_add/src/task_add/tests/change.rs",
@@ -217,14 +238,6 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
       "name": "S1509"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
-      "name": "529 T05"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/criteria.md",
-      "name": "529 T05"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -288,6 +301,10 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "docs/process/hand-edit-checklist.md"
     },
     {
@@ -308,6 +325,10 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/questions/answers/change.rs"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "rust/gate/crates/plan/src/plan/rule.rs"
     },
     {
@@ -317,6 +338,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_idents/capture.rs"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/finished.rs"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
@@ -353,6 +378,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "S2010"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "529 T08"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T06-51-51Z/commands.txt",
@@ -1021,6 +1050,10 @@
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look"
     },
     {
+      "file": "rust/gate/crates/lane/src/flow/tests/process_change.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded"
+    },
+    {
       "file": "rust/gate/crates/lane/src/flow/tests/rule_alone.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review"
     },
@@ -1053,6 +1086,22 @@
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_answers_kept"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_refused"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/tests.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/change/tests.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_refused"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/questions/change.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
     },
@@ -1062,15 +1111,15 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/rule.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/rule.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_on_a_card"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/rule.rs",
-      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_asked_at_decide"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/rule/tests.rs",
@@ -1082,15 +1131,15 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/rule/tests.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule/tests.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/rule/tests.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_on_a_card"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/rule/tests.rs",
-      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_asked_at_decide"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/rule_first.rs",
@@ -1149,6 +1198,10 @@
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/finished.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/hand.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look"
     },
@@ -1185,6 +1238,10 @@
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/finished.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add/change.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
     },
@@ -1197,6 +1254,10 @@
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_on_a_card"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/rule.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_refused"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add/tests/change.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
     },
@@ -1207,6 +1268,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/rule.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_on_a_card"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/rule.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_refused"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
