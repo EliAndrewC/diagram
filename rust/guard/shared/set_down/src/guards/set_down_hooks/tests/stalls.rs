@@ -378,22 +378,11 @@ fn a_watch_that_ended_after_the_stop_leaves_its_builder_named_with_no_later_stop
                "background_tasks": tasks})
     };
     let watch = json!([{"id": "bx5", "type": "shell", "command": WATCH}]);
-    // the list as the Stop gave it: the watch reads as live to the end of the wait, so the builder is not named and is only
-    // handed on to the next check
-    let kept = idle_check(&input(watch.clone())).expect("handed on");
-    assert!(
-        kept.starts_with("IDLE CHECK: ") && !kept.contains("STALLED"),
-        "the list as the Stop gave it: {kept}"
-    );
+    // the list as the Stop gave it: the watch reads as live to the end of the wait, so the builder is not named
+    assert_eq!(idle_check(&input(watch.clone())), None);
     let blind = Table::of(vec![None], Vec::new());
-    // the watch still live: the builder is not named as stalled, and is handed on
-    let kept = |said: Option<String>, why: &str| {
-        let said = said.unwrap_or_default();
-        assert!(
-            said.starts_with("IDLE CHECK: ") && !said.contains("STALLED"),
-            "{why}: {said}"
-        );
-    };
+    // the watch still live: the builder is not named
+    let kept = |said: Option<String>, why: &str| assert_eq!(said, None, "{why}");
     kept(
         idle_check_with(&input(watch.clone()), &blind),
         "an unread table keeps the list",
@@ -427,7 +416,7 @@ fn a_watch_that_ended_after_the_stop_leaves_its_builder_named_with_no_later_stop
 // While it waits (`L7R_IDLE_WAIT_SECS`), the idle check looks again: at the moment a quiet builder crosses the bound, and each
 // `L7R_IDLE_RECHECK_SECS` while a builder's own run still goes. So a watch that ends after the first look, or a builder that goes
 // quiet as the session's last Stop is written, is named with no Stop after. A turn of the session's own during the wait silences
-// it, and past the budget a run still going is handed on. The seconds are those of a stand-in clock ([`Table`]): each wait is
+// it, and past the budget it ends and says nothing. The seconds are those of a stand-in clock ([`Table`]): each wait is
 // read as asked, and none is waited.
 #[test]
 fn the_idle_check_looks_again_until_its_budget() {
@@ -449,31 +438,16 @@ fn the_idle_check_looks_again_until_its_budget() {
     assert_eq!(ends.seen.get(), 3, "three looks");
     assert_eq!(*ends.waits.borrow(), secs(&[1, 1]), "a recheck apart");
     // the budget is spent with the watch still going: a look each recheck while the next still ends within the budget, so at 0,
-    // 1, 2 and 3 s of 3. Then the check hands the watch on by one short wake, whose Stop arms the next check. It says so each
-    // time and not once only, since each wake is a check of its own
+    // 1, 2 and 3 s of 3. Then the check ends and wakes nobody, since the builder is at work
     l7r_text::env::set("L7R_IDLE_WAIT_SECS", "3");
-    for _ in 0..2 {
-        let goes_on = table(&[&[("bx5", 40)]], &[]);
-        let text = idle_check_with(&input, &goes_on).expect("handed on, not silent");
-        assert_eq!(goes_on.seen.get(), 4, "a look each second of its three");
-        assert_eq!(*goes_on.waits.borrow(), secs(&[1, 1, 1]));
-        assert!(
-            text.starts_with("IDLE CHECK: 1 builder(s) still working past its wait."),
-            "{text}"
-        );
-        assert!(
-            text.ends_with("\n- a676 \"385 T02: size edits never change a claim\""),
-            "{text}"
-        );
-        assert!(
-            text.contains("End the turn; the next Stop re-arms the check."),
-            "{text}"
-        );
-    }
+    let goes_on = table(&[&[("bx5", 40)]], &[]);
+    assert_eq!(idle_check_with(&input, &goes_on), None, "no wake");
+    assert_eq!(goes_on.seen.get(), 4, "a look each second of its three");
+    assert_eq!(*goes_on.waits.borrow(), secs(&[1, 1, 1]));
     // a budget shorter than one recheck: one look, no wait
     l7r_text::env::set("L7R_IDLE_WAIT_SECS", "0");
     let short = table(&[&[("bx5", 40)]], &[]);
-    assert!(idle_check_with(&input, &short).is_some_and(|t| t.starts_with("IDLE CHECK: ")));
+    assert_eq!(idle_check_with(&input, &short), None);
     assert_eq!((short.seen.get(), short.waits.borrow().len()), (1, 0));
     // a builder that crosses the bound during the wait: looked at again a second past its crossing, and named. The bound is the
     // shipped 600 s, far past any time this test takes on the machine's clock, by which a transcript's silence is read
@@ -518,6 +492,57 @@ fn the_idle_check_looks_again_until_its_budget() {
     for k in [
         "L7R_STALL_SECS",
         "L7R_IDLE_WAIT_SECS",
+        "L7R_IDLE_RECHECK_SECS",
+        "L7R_IDLE_CHECK_SECS",
+        "SET_DOWN_ROOT",
+    ] {
+        l7r_text::env::unset(k);
+    }
+}
+
+// One check outlasts a builder's work, with no wake to arm another: under the shipped wait, a run that ends after hours has its
+// builder named, and so has a builder that writes for hours and then goes quiet. A run that never ends is watched for the day and
+// wakes nobody. A look an hour or a bound apart, by the stand-in clock, keeps the looks few.
+#[test]
+fn one_check_outlasts_hours_of_a_builder_s_work() {
+    // Asserts AGENT_STALL_REPORTED.looks_outlast_a_watch.
+    let hour = Duration::from_secs(3_600);
+    let (_dir, c, tr) = world("stall-hours", "no");
+    l7r_text::env::set("SET_DOWN_ROOT", &c);
+    l7r_text::env::set("L7R_IDLE_CHECK_SECS", "0");
+    l7r_text::env::set("L7R_IDLE_RECHECK_SECS", "3600");
+    l7r_text::env::set("L7R_STALL_SECS", "600");
+    l7r_text::env::unset("L7R_IDLE_WAIT_SECS");
+    waiting_builder(&tr, 2_500);
+    let input = json!({"transcript_path": tr.to_string_lossy(), "cwd": c.to_string_lossy(), "session_id": "s-hours",
+                       "background_tasks": [{"id": "bx5", "type": "shell", "command": WATCH}]});
+    let live: &[(&str, u32)] = &[("bx5", 40)];
+    let never_ends = table(&[live], &[]);
+    assert_eq!(idle_check_with(&input, &never_ends), None, "no wake");
+    assert_eq!(never_ends.waited(), hour * 23, "the hours the day holds");
+    let ends = table(&[live, live, live, live, live, &[]], &[]);
+    let text = idle_check_with(&input, &ends).expect("named after five hours");
+    assert!(text.contains("STALLED: 1 builder(s)"), "{text}");
+    assert_eq!(ends.waited(), hour * 5);
+    // no run of its own, and its transcript moving for three hours
+    let (_dir2, c2, tr2) = world("stall-writes", "no");
+    l7r_text::env::set("SET_DOWN_ROOT", &c2);
+    // `world` sets the short wait of the other tests
+    l7r_text::env::unset("L7R_IDLE_WAIT_SECS");
+    waiting_builder(&tr2, 0);
+    let writing = json!({"transcript_path": tr2.to_string_lossy(), "cwd": c2.to_string_lossy(), "session_id": "s-writes",
+                         "background_tasks": []});
+    let quiet_at_last = {
+        let tr2 = tr2.clone();
+        table(&[&[]], &[])
+            .meanwhile(move |waited| aged(&tr2, "a676", waited.saturating_sub(hour * 3)))
+    };
+    let text = idle_check_with(&writing, &quiet_at_last).expect("named once it goes quiet");
+    assert!(text.contains("STALLED: 1 builder(s)"), "{text}");
+    let waited = quiet_at_last.waited();
+    assert!(waited > hour * 3 && waited < hour * 4, "{waited:?}");
+    for k in [
+        "L7R_STALL_SECS",
         "L7R_IDLE_RECHECK_SECS",
         "L7R_IDLE_CHECK_SECS",
         "SET_DOWN_ROOT",
@@ -619,14 +644,10 @@ fn the_hook_timeout_holds_both_waits() {
         })
         .and_then(|h| h["timeout"].as_u64())
         .expect("the Idle entry's timeout");
+    let waits = super::super::idle::IDLE_SECS + super::super::idle::WAIT_SECS;
     assert!(
-        timeout >= super::super::idle::IDLE_SECS + super::super::idle::WAIT_SECS + 60,
-        "raise the Idle entry's timeout in .claude/settings.json to IDLE_SECS + WAIT_SECS + 60 s ({timeout} s)"
-    );
-    // the timeout stays within what Claude Code was measured to honor for an `asyncRewake` hook
-    assert!(
-        timeout <= MEASURED_TIMEOUT_SECS,
-        "the Idle entry's timeout ({timeout} s) past the asyncRewake timeout measured honored"
+        timeout >= waits + 60,
+        "raise the Idle entry's timeout ({timeout} s)"
     );
 }
 
@@ -709,18 +730,6 @@ fn the_status_probe_says_each_builder_working_or_stalled() {
     l7r_text::env::unset("L7R_IDLE_CHECK_SECS");
     l7r_text::env::unset("SET_DOWN_ROOT");
 }
-
-// The longest `timeout` that Claude Code was measured to honor for an `asyncRewake` hook, in seconds, by a nested session's Stop
-// hooks that slept past their timeouts. Its documentation names no cap, and its program sets the limit with no clamp, so this is
-// only what was tried; the `timeout` of the Idle entry is held under it.
-const MEASURED_TIMEOUT_SECS: u64 = 2_900;
-
-// The idle check's wait covers a Monitor's own cap (its launch's `timeoutMs`, 1,800,000) and the bound after it, so that a
-// builder whose watch runs to that cap and ends unheard is named within one check.
-const _: () = assert!(
-    super::super::idle::WAIT_SECS >= 1_800 + STALL_SECS,
-    "WAIT_SECS covers a Monitor's 1,800 s and the bound"
-);
 
 // The ids `stalled` names in the clone `c` for the session's transcript `tr`, nothing listed.
 fn named_in(tr: &Path, c: &Path) -> Vec<String> {

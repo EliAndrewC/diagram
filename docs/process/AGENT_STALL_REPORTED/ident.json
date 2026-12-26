@@ -9,7 +9,7 @@
     {"name": "SETTLED_SECS", "value": 7200, "date": "2026-12-25", "measurement": null, "at": "rust/guard/run_state/src/guards/agent_stall_hooks.rs:SETTLED_SECS"},
     {"name": "STALL_SECS", "value": 600, "date": "2026-11-23", "measurement": 1, "at": "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs:STALL_SECS"},
     {"name": "RECHECK_SECS", "value": 60, "date": "2026-11-23", "measurement": null, "at": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs:RECHECK_SECS"},
-    {"name": "WAIT_SECS", "value": 2400, "date": "2026-11-23", "measurement": null, "at": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs:WAIT_SECS"}
+    {"name": "WAIT_SECS", "value": 86040, "date": "2026-12-25", "measurement": null, "at": "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs:WAIT_SECS"}
   ],
   "triggers": [
     {"kind": "event", "case": "in the span of the last 50 landed tasks, more than 1 agent reported as stalled that then went on by itself, each taken as a task of its own: over 2% of tasks, a bound from above, since the guard log names no task (a GUESS)"},

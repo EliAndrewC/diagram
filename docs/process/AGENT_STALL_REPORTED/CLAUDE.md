@@ -24,7 +24,7 @@ A background agent that stalls is reported to its session, never assumed to be r
   `ack` does not reach it. For a builder that is to stay stopped, set its feature down: that silences it, as a hold naming the task
   does; a hold on the feature's new work does not.
 - `looks_outlast_a_watch`: that check looks again, each 60 s (`RECHECK_SECS`, a GUESS) while a builder's own work runs, for up to
-  2,400 s (`WAIT_SECS`). Work still running then is handed on by one short wake: end the turn, and the next Stop starts a new check.
+  86,040 s (`WAIT_SECS`, a GUESS), a day less its first wait. It says nothing of work still running, then or before.
 - `status_on_ask`: `make builder-status` gives the idle check's reading when asked: each builder of a task in progress, working or
   stalled; any other builder whose transcript moved within the 600 s, with its tree; each waiter on a dead producer. Read a builder's
   state there, never from its last message.

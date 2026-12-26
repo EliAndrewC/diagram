@@ -46,9 +46,10 @@ certificate wrote no further record, and its session took it to be running for t
     name, its feature not set down since. Most other agents that read as running so had ended rightly, with no final notice.
   - Where the harness gives no list of running work, or a file cannot be read, nobody is named.
 - `looks_outlast_a_watch`: when the builder is the last thing running, no later Stop starts another check, so this one has to last.
-  `WAIT_SECS` is the 1,800 s after which the harness ends a `Monitor` and the 600 s of silence after it. The end of a background
-  shell reaches only the builder that started it, so the check has to look. A background shell can outlast any wait, and the check
-  can wake the session only by its own exit; hence the wake that hands the work on. A turn of the session's own ends the check.
+  `WAIT_SECS` is what the hook's `timeout`, a day, leaves after the first wait and a minute for the reads: longer than a builder's
+  work goes on with no turn of the session's. The end of a background shell reaches only the builder that started it, so the check
+  has to look. It wakes the session for no builder at work, since that asks nothing of it. A turn of the session's own ends the
+  check, and so does the end of the day, in silence: a builder that stalls later is named after the next Stop.
 - `status_on_ask`: a builder's last message says what it meant to do, not whether it still runs. The probe reads the list of running
   work that the session's last Stop gave, again at the moment it is asked, so it cannot disagree with the idle check; before a first
   Stop there is no list, and it says so. It marks nothing as said.

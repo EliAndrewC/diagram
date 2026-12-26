@@ -41,8 +41,7 @@ pub(super) fn last_start(root: &Path) -> Result<Option<(PathBuf, String, String)
     }))
 }
 
-// How long the idle check waits after a Stop before it looks again, in seconds: `L7R_IDLE_CHECK_SECS`, a GUESS of 300. It and
-// [`WAIT_SECS`], with 60 s for the reads, must fit in the hook entry's `timeout` in `.claude/settings.json` (2,760 s).
+// How long the idle check waits after a Stop before it looks again, in seconds: `L7R_IDLE_CHECK_SECS`, a GUESS of 300.
 // PROCESS: SESSION_SET_DOWN_CHECKED.idle_check_says
 pub(super) const IDLE_SECS: u64 = 300;
 
@@ -51,16 +50,11 @@ pub(super) const IDLE_SECS: u64 = 300;
 pub(super) const ENTRYPOINT: &str = "CLAUDE_CODE_ENTRYPOINT";
 const HEADLESS: &str = "sdk-cli";
 
-// A Monitor's own cap, in seconds, after which the harness ends the watch: the result of every launch seen carries `"timeoutMs":
-// 1800000`.
-const MONITOR_SECS: u64 = 1_800;
-
-// How long past [`IDLE_SECS`] the idle check may go on looking, in seconds: `L7R_IDLE_WAIT_SECS`, a Monitor's cap and the silence
-// bound after it. Within it a builder that goes quiet as the session's last Stop is written crosses the bound, and so does one
-// whose watch runs to the Monitor's cap and ends unheard, and no later Stop need arm another check. Live work that outlasts even
-// this is handed on ([`watched`]) by one short wake, whose Stop arms the next check.
+// How long past [`IDLE_SECS`] the idle check may go on looking, in seconds: `L7R_IDLE_WAIT_SECS`, a GUESS. It is the day that the
+// hook entry's `timeout` in `.claude/settings.json` gives, less [`IDLE_SECS`] and a minute for the reads. Only a Stop arms another
+// check, and a session whose builder is at work has none, so this one has to outlast that work. Past it the check ends in silence.
 // PROCESS: AGENT_STALL_REPORTED.looks_outlast_a_watch
-pub(super) const WAIT_SECS: u64 = MONITOR_SECS + stalls::STALL_SECS;
+pub(super) const WAIT_SECS: u64 = 86_040;
 
 // How often the idle check looks again while a builder's live work runs on, in seconds: `L7R_IDLE_RECHECK_SECS`, a GUESS of 60.
 // It has to look, because the end of a background shell reaches only the builder that started it. A minute's lateness is little
@@ -462,21 +456,6 @@ fn watched(
         .flatten()
         .min();
         let Some(next) = next.filter(|n| procs.now() + *n <= deadline) else {
-            // Live work that outlasts the wait is handed on. The check can wake the session only by its own exit, within the
-            // hook's `timeout`, so a builder still at work at the deadline would be named only at a later Stop, and with none,
-            // never. This one short wake makes a Stop, which arms the next check. It is said every time, since each is a check of
-            // its own and no repeat
-            if found.watched {
-                l7r_os::log::fire(
-                    "set-down",
-                    "reminded",
-                    "idle: handed on",
-                    "idle-handed-on",
-                    &event.input,
-                    session,
-                );
-                return Watched::Said(handed_on(&found.working));
-            }
             return Watched::Quiet(now_listed);
         };
         procs.sleep(next);
@@ -484,22 +463,6 @@ fn watched(
             return Watched::Turned;
         }
     }
-}
-
-// The notice that hands work on: the builders still at work when the idle check's wait ran out, each by its status line.
-fn handed_on(working: &[String]) -> String {
-    let names: Vec<&str> = working
-        .iter()
-        .map(|l| {
-            l.split_once(": working")
-                .map_or(l.as_str(), |(name, _)| name)
-        })
-        .collect();
-    format!(
-        "IDLE CHECK: {} builder(s) still working past its wait. End the turn; the next Stop re-arms the check.\n{}",
-        working.len(),
-        names.join("\n")
-    )
 }
 
 // The notice: the section of its waiters, then that of its stalled builders. None where both are empty.

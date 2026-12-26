@@ -130,3 +130,16 @@
 - **Rejected**: leaving out every transcript past the 2 days for good, since one can be woken.
 - **Rejected**: asking the times from many threads at once: the same reads, in a shorter wait, on a disk that is already behind.
 - **Reopens**: a stall found by hand that a prompt had passed over, or this guard at a prompt past 3 s again.
+
+## 2026-12-25: one check goes on looking, and wakes nobody over work that goes on (S1794)
+
+- **Weighed**: 451 T201's check gave up 2,400 s in and woke the session only so that the turn's end started another. That wake asked
+  nothing of the session. It also passed over a builder with no run of its own that was still writing then, which was named by no
+  check if it stalled later.
+- **Taken**: `looks_outlast_a_watch` with a wait of a day, under a hook `timeout` of 86,400 s, and no wake for work that goes on. That
+  the harness lets such a hook run long and still wake the session: 29 runs of the watchdog's entry past 2,900 s since 2026-12-13,
+  each followed by the next turn end's start 9 to 436 s after its wake, the longest 20,818 s, and one entry standing at 30,632 s
+  (`watchdog.jsonl` and `ps`, 2026-12-25). None has run the full day; one cut short ends as silently as the day does.
+- **Rejected**: the wake kept and made rarer: it would still ask for nothing.
+- **Rejected**: the wake dropped and the wait left at 2,400 s: a builder that stalled later would be named by no check.
+- **Reopens**: a stalled builder found by hand that no check named, or a harness that stops honoring a long `timeout`.
