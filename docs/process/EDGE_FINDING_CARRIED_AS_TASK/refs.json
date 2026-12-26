@@ -83,6 +83,10 @@
     {
       "file": "docs/process/EDGE_FINDING_CARRIED_AS_TASK/ident.json",
       "name": "S1254"
+    },
+    {
+      "file": "docs/process/EDGE_FINDING_CARRIED_AS_TASK/measurements/looks.jsonl",
+      "name": "S1254"
     }
   ],
   "rules": [

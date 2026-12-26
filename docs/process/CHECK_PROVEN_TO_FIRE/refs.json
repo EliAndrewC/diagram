@@ -167,6 +167,14 @@
       "name": "S1260"
     },
     {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/looks.jsonl",
+      "name": "rust/gate/crates"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/looks.jsonl",
+      "name": "S1260"
+    },
+    {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/results/2026-12-23T18-22-17Z/commands.txt",
       "name": "rust/phases/src/driver/check/tests.rs"
     },

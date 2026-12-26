@@ -308,6 +308,10 @@
       "name": "451 T522"
     },
     {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
+      "name": "S1259"
+    },
+    {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/why.md",
       "name": "docs/process/process-decisions/part-3.md"
     }

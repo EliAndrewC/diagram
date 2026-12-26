@@ -135,6 +135,18 @@
       "name": "specs/open/standalone-tasks/measurements"
     },
     {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
+      "name": "specs/open/features"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
+      "name": "specs/open/standalone-tasks/measurements"
+    },
+    {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/units.py",
       "name": "docs/process"
     },

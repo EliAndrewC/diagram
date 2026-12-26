@@ -228,6 +228,10 @@
     {
       "file": "docs/process/HISTORY_NEVER_REWRITTEN/ident.json",
       "name": "S1231"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/measurements/looks.jsonl",
+      "name": "S1231"
     }
   ],
   "rules": [

@@ -114,6 +114,14 @@
     {
       "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/ident.json",
       "name": "S1256"
+    },
+    {
+      "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/measurements/looks.jsonl",
+      "name": "research/questions"
+    },
+    {
+      "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/measurements/looks.jsonl",
+      "name": "S1256"
     }
   ],
   "rules": [

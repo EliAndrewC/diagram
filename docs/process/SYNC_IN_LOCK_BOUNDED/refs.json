@@ -365,6 +365,10 @@
       "name": "494 T45"
     },
     {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/measurements/looks.jsonl",
+      "name": "S1233"
+    },
+    {
       "file": "docs/process/SYNC_IN_LOCK_BOUNDED/measurements/results/2026-12-22T05-24-01Z/commands.txt",
       "name": "494 T93"
     },

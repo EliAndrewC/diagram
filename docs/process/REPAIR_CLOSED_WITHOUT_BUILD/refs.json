@@ -224,6 +224,10 @@
     {
       "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/measurements.jsonl",
       "name": "464 T97"
+    },
+    {
+      "file": "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/measurements/looks.jsonl",
+      "name": "S1249"
     }
   ],
   "rules": [
