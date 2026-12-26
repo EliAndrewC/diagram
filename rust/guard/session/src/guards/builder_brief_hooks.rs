@@ -11,7 +11,7 @@
 // - It holds a line opening `STOP POINT` (`l7r_lane_facts::builder_brief::stop_point`). A builder briefed by hand to work in the session's own
 //   tree names no pool tree, and that line gives it away.
 // A dispatch of any other type is never judged as a builder's. Nor is the claims round's, whose prompt opens `Run the claims round`
-// (`context_cap_hooks/split.rs` reads it the same way): it names the builder's tree in order to read it.
+// (`l7r_lane_facts::builder_brief::claims_round`): it names the builder's tree in order to read it.
 //
 // Refused, each with the command or the step that puts it right:
 // - No `BUILDER-BRIEF` line of its own. A sentence that mentions the marker is no marker.
@@ -250,7 +250,7 @@ pub(crate) fn verdict(input: &Value, pool: &[Tree]) -> Said {
     // PROCESS: BUILDER_BRIEF_FROM_TOOLING.builders_only
     if !matches!(field(input, "tool_name"), "Agent" | "Task")
         || !BUILDERS.contains(&field(ti, "subagent_type"))
-        || prompt.trim_start().starts_with("Run the claims round")
+        || builder_brief::claims_round(prompt)
     {
         return Said::Pass;
     }
@@ -291,7 +291,7 @@ pub(crate) fn dispatched(input: &Value, pool: &[Tree]) -> Said {
     }
     let prompt = input.get("tool_input").map_or("", |t| field(t, "prompt"));
     match builder_brief::parse(prompt) {
-        // a marker of a builder's type passed `verdict` only with its kind, jobs and tree borne out, or in a claims round's prompt
+        // a marker of a builder's type passed `verdict` only with its kind, jobs and tree borne out
         // PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent
         Some(m) if BUILDERS.contains(&kind) => Said::Type(m, kind.to_owned()),
         _ => said,

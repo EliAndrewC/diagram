@@ -134,6 +134,7 @@
     ".tooling/logs/review-ledger/2026-12-146.md",
     ".tooling/logs/review-ledger/2026-12-30.md",
     "docs/instructions/builder/measurement.md",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
@@ -806,6 +807,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "tests/hooks/test-escalation-hooks.sh"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "S1220"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

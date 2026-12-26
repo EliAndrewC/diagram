@@ -109,7 +109,7 @@ pub(super) fn brief(own: &Path) -> String {
 // Whether `brief` is a code builder's: a line opening `STOP POINT`, and no claims round's.
 // PROCESS: BUILDER_CONTEXT_CAP.stop_point_split
 pub(super) fn is_code(brief: &str) -> bool {
-    !brief.trim_start().starts_with("Run the claims round")
+    !l7r_lane_facts::builder_brief::claims_round(brief)
         && l7r_lane_facts::builder_brief::stop_point(brief)
 }
 

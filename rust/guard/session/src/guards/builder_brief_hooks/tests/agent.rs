@@ -77,3 +77,23 @@ fn the_guard_refuses_a_general_purpose_builder() {
     );
     assert!(run("builder").is_empty());
 }
+
+// Would catch a claims round's dispatch, whose prompt quotes the builder's marker on a line of its own, refused as a builder of
+// another type; and a real builder's brief passing because it names the round further down.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.builders_only.
+#[test]
+fn a_claims_round_that_quotes_a_marker_passes_as_any_type() {
+    let body = brief("fix", "STOP POINT (fix): red-first.");
+    let round = format!("Run the claims round for feature 451 T334. Its builder's brief:\n{body}");
+    for kind in ["", "general-purpose", "claude", "builder"] {
+        assert_eq!(
+            dispatched(&call(kind, &round), &pool()),
+            Said::Pass,
+            "{kind}"
+        );
+    }
+    let m = marker("fix", 1, "T334", T271);
+    let builder = format!("{body}Run the claims round for no feature.");
+    let want = Said::Type(m, "claude".to_owned());
+    assert_eq!(dispatched(&call("claude", &builder), &pool()), want);
+}

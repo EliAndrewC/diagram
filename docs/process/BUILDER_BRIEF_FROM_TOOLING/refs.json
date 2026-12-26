@@ -147,6 +147,10 @@
     },
     {
       "file": "rust/guard/shared/lane_facts/src/builder_brief.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.builders_only"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/builder_brief.rs",
       "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
     },
     {
@@ -226,6 +230,8 @@
     "docs/process/SMALL_FILING_TOLD_TO_FOLD/history.md",
     "docs/process/SMALL_FILING_TOLD_TO_FOLD/refs.json",
     "docs/process/SMALL_FILING_TOLD_TO_FOLD/why.md",
+    "docs/process/TASK_TICK_BRANCH/ident.json",
+    "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/audits/builder-brief-sizing.md",
     "docs/process/audits/citation-trials/502-T63.md",
     "docs/process/audits/declined-test-run-levers.md",
@@ -285,27 +291,15 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "S1220"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
       "name": "S1732"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
       "name": "451 T334"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
-      "name": "451 T353"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
-      "name": "451 T360"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
-      "name": "451 T431"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
-      "name": "461 T16"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
@@ -446,6 +440,26 @@
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
       "name": "528 T55"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history/01.md",
+      "name": "451 T334"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history/01.md",
+      "name": "451 T353"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history/01.md",
+      "name": "451 T360"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history/01.md",
+      "name": "451 T431"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history/01.md",
+      "name": "461 T16"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
@@ -670,6 +684,10 @@
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
       "name": "tests/hooks/test-workflow-hooks.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "S1220"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements.jsonl",
@@ -2810,6 +2828,10 @@
       "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
     },
     {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.builders_only"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.block_required"
     },
@@ -3016,6 +3038,10 @@
     {
       "file": "rust/guard/session/src/guards/builder_brief_hooks/tests/agent.rs",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.builder_agent"
+    },
+    {
+      "file": "rust/guard/session/src/guards/builder_brief_hooks/tests/agent.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.builders_only"
     },
     {
       "file": "rust/guard/session/src/guards/builder_brief_hooks/tests/coverage.rs",

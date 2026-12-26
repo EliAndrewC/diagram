@@ -349,9 +349,21 @@ pub fn stop_point(prompt: &str) -> bool {
     prompt.lines().any(|l| l.trim_start().starts_with(STOP))
 }
 
-// The first marker `prompt` holds on a line of its own; none where it only mentions one, or the line is not a whole marker.
+// Whether `prompt` is the claims round's dispatch, by its opening words. It names a builder's tree in order to read it, and may quote that
+// builder's brief, so it is no builder's own.
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.builders_only
+#[must_use]
+pub fn claims_round(prompt: &str) -> bool {
+    prompt.trim_start().starts_with("Run the claims round")
+}
+
+// The first marker `prompt` holds on a line of its own; none where it only mentions one, the line is not a whole marker, or the prompt is
+// a claims round's, whose marker is a quoted one. That last is ruled out here so that no reader takes the round for the builder it quotes.
 #[must_use]
 pub fn parse(prompt: &str) -> Option<Marker> {
+    if claims_round(prompt) {
+        return None;
+    }
     prompt.lines().find_map(of_line)
 }
 
@@ -416,6 +428,20 @@ mod tests {
         ] {
             assert_eq!(parse(text), None, "{text}");
         }
+    }
+
+    // Would catch a claims round read as the builder whose brief it quotes, and a builder's brief losing its marker for naming the
+    // round below its first line.
+    // Asserts BUILDER_BRIEF_FROM_TOOLING.builders_only.
+    #[test]
+    fn a_marker_a_claims_round_quotes_is_no_marker_of_its_own() {
+        let line = "BUILDER-BRIEF 451 T334 KIND=fix JOBS=1 TREE=/c/x";
+        let round = format!("\n  Run the claims round for feature 451 T334.\n{line}\n");
+        assert!(claims_round(&round));
+        assert_eq!(parse(&round), None);
+        let builder = format!("{line}\nRun the claims round: not yours.");
+        assert!(!claims_round(&builder));
+        assert_eq!(parse(&builder).unwrap().task, "T334");
     }
 
     // Asserts BUILDER_BRIEF_FROM_TOOLING.mechanism_split.
