@@ -160,3 +160,11 @@
   hand-in it carries back.
 - **Rejected**: keeping the lists as the tip has them, as the ledger is kept: they would go on naming the code that was taken out.
 - **Reopens**: `check process-idents` naming a stale list on `staging` after an eject.
+
+## A resumed close-out follows the newest verdict (2026-12-26, S1365)
+
+- **Weighed**: a close-out resumed with an earlier run's verdict had its next run judge the change since that run, so text a later run had read
+  passed for new, and the record was refused. Of 300 later runs to 2026-12-26, 18 were given a verdict older than the newest bundle before them.
+- **Taken**: `later_run_reads_change` as it stands. The close-out finds the last verdict by its bundle's time, and records that one too.
+- **Rejected**: refusing a resume given an old verdict: the newest is on disk, and a stop would cost the session one more start.
+- **Reopens**: a later run given a verdict older than the newest before it.

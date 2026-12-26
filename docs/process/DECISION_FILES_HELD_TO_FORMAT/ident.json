@@ -3,7 +3,8 @@
   "summary": "A process decision's files keep to one written format, held by a check and by a reader who did not write them",
   "values": [],
   "triggers": [
-    {"kind": "event", "case": "over half of the last 10 third-run asks ruled continue; or, of the last 30 reviews, fewer than 1 in 10 with a finding acted on"}
+    {"kind": "event", "case": "over half of the last 10 third-run asks ruled continue; or, of the last 30 reviews, fewer than 1 in 10 with a finding acted on"},
+    {"kind": "looks", "task": "S1365", "rule": "later_run_reads_change", "figures": {"works": {"by_hand": "the session: bundles under l7r-process-format made since S1365 landed whose previous verdict (its BUNDLE line) names a run older than the newest bundle of that ident before it; 18 of 300 to 2026-12-26, above 0 is a miss"}, "unbroken": {"by_hand": "the session: verdicts l7r-close-out/*-format-close.md whose bundle holds no section on the previous verdict; 0 of 75 on 2026-12-26, above 0 is a miss"}, "used": {"by_hand": "the session: close-out workflows started with format: naming a verdict, not a ruling, by the transcripts; at least 3 to 2026-12-26, below 1 at the third look is a miss"}}}
   ],
   "enforcement": [
     {"kind": "tool", "what": "l7r-gate check process-idents refuses a breach of a checked standard, a test that states no rule and a stale refs.json"},

@@ -982,11 +982,18 @@ while (owesPass) {
 // After a third run it follows that run's new ground alone, so a finding the arbiter accepted is not judged again. A resume given its
 // `format` owes it too, so the fixes of a third run's ruling are read, but for the closing run's own ruling, which a second would follow.
 // The limit: what the drift step of a resume on that last ruling writes is read by no run, as the closing run's own edits are.
+// PROCESS: DECISION_FILES_HELD_TO_FORMAT.later_run_reads_change
+// THE NEWEST VERDICT, NOT THE ONE GIVEN (S1365): a resume past its closing run, given run 3's verdict, was judged by the diff since run 3, so
+// text the closing run had read passed for new ground and make procedure-close, which counts every run, refused the record (522 T99, 2 of
+// 3 resumes). So the last run is found by its bundle's time, the directory's name; of two files on one bundle the first listed stands. The
+// record takes it too where no further run is owed, but for a ruling, which names no bundle and is given as it stands.
+const newestOf = files => `grep -sHm1 '^BUNDLE: ' ${files.join(' ')} | sed -E 's#^([^:]+):.*/([^/]+)/[^/]+$#\\2 \\1#' | sort -sr -k1,1 | head -1 | cut -d' ' -f2-`
+const savedRuns = [`${OUT}/${F}-${T}-format-close.md`, verdictFile(3), verdictFile(2), verdictFile(1)]
 let closed = 'none owed'
 let closeWrote = false
 if (!String(A.format || '').endsWith(`-${ID}-format-close-ruling.md`)) {
-  const kept = [A.format, newOf('format-close'), `${OUT}/${F}-${T}-format-close.md`, newOf('format3'), verdictFile(3), verdictFile(2), verdictFile(1)]
-  const last = A.format ? `"$(grep -ls '^BUNDLE:' ${kept.join(' ')} | head -1)"` : classed ? newOf('format3') : format
+  const kept = [A.format, newOf('format-close'), savedRuns[0], newOf('format3'), ...savedRuns.slice(1)]
+  const last = A.format ? `"$(${newestOf(kept)})"` : classed ? newOf('format3') : format
   const b = await run('format-close bundle', `Run: cd ${TREE} && make process-format-bundle IDENTS=${ID} CHANGED=1 PREVIOUS=${last}\nWhere it says none is owed: line "NONE". Else the bundle's directory in path, line "BUNDLE".`, 'Format')
   if (failed(b)) return stopped(4, said(b), format)
   if (b.line !== 'NONE' && !/process-format-bundle: none owed\b/.test(`${b.line || ''} ${b.text || ''}`)) {
@@ -1044,8 +1051,9 @@ if (closeWrote) {
 // filing stopped on it, 19 min lost by 500 T58 (2026-12-22). The audit register reads an entry's directory with the entry.
 const TRIAL = `docs/process/audits/citation-trials/${F}-${T}.md`
 phase('Record')
+const recorded = A.format && format === A.format && !A.format.endsWith('-ruling.md') ? `"$(grep -q '^BUNDLE: ' ${A.format} && ${newestOf([A.format, ...savedRuns])} || echo ${A.format})"` : format
 const recording = [
-  ['record', `Run: cd ${TREE} && make procedure-close F=${F} T=${T} FORMAT=${format} TRIAGE=${triage}${ruled ? ` RULED=${ruled}` : ''}\n${formatRuling ? `Where it refuses FORMAT= as counting findings on text an earlier run saw, run it again with FORMAT=${formatRuling} in its place.\n` : ''}Return its last line in line.${AS ? '' : ` Then: cd ${TREE} && make tick F=${F} T=${T} NOTE="close-out recorded by make procedure-close (<that line>)"`}`],
+  ['record', `Run: cd ${TREE} && make procedure-close F=${F} T=${T} FORMAT=${recorded} TRIAGE=${triage}${ruled ? ` RULED=${ruled}` : ''}\n${formatRuling ? `Where it refuses FORMAT= as counting findings on text an earlier run saw, run it again with FORMAT=${formatRuling} in its place.\n` : ''}Return its last line in line.${AS ? '' : ` Then: cd ${TREE} && make tick F=${F} T=${T} NOTE="close-out recorded by make procedure-close (<that line>)"`}`],
   ['ledger', `Run: cd ${TREE} && make ledger-owed WRITE="the close-out of ${F} ${T}, recorded by make procedure-close" SUBJECT="${HEAD}"${AS ? '' : ` COMMIT="${F} ${T}: its close-out's ledger rows"`}\nReturn its last line in line.`],
 ]
 let figures = 'none (not a conversion)'

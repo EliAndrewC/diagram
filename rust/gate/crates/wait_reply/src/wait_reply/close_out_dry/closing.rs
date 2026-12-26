@@ -164,7 +164,7 @@ fn a_resume_is_judged_but_for_the_closing_run_s_own_ruling() {
         let (result, calls) = closing(&given, 0, &none, steps);
         ends(&result, "; fallback none");
         let ran = prompt_of(&calls, BUNDLE);
-        let names = "grep -ls '^BUNDLE:' /t/485-T136-X-format-ruling.md /t/l7r-close-out/485-T136-format-close-new.md";
+        let names = "grep -sHm1 '^BUNDLE: ' /t/485-T136-X-format-ruling.md /t/l7r-close-out/485-T136-format-close-new.md";
         assert!(ran.contains(names), "{ran}");
         let record = prompt_of(&calls, "runner record");
         assert!(record.contains(&format!("FORMAT={SAVED} ")), "{record}");
@@ -176,6 +176,68 @@ fn a_resume_is_judged_but_for_the_closing_run_s_own_ruling() {
     assert!(prompt_of(&calls, BUNDLE).is_empty());
     let record = prompt_of(&calls, "runner record");
     assert!(record.contains(&format!("FORMAT={own} ")), "{record}");
+}
+
+// The file a command's `<name>=` names, its shell run over the verdicts saved in a scratch directory: each a file name and the time
+// of the run whose bundle it was given on, none for a ruling.
+fn picked(command: &str, name: &str, saved: &[(&str, &str)]) -> String {
+    let dir = l7r_gate_core::ci::fixtures::scratch("close-out-newest");
+    for (file, run) in saved {
+        let bundle =
+            format!("BUNDLE: /c/l7r-process-format/{run}/X.md\nprocess-format: X - 1 finding(s)\n");
+        let ruling = "{\"ruling\": \"continue\"}".to_owned();
+        std::fs::write(dir.join(file), if run.is_empty() { ruling } else { bundle }).unwrap();
+    }
+    let word = command.split_once(name).unwrap().1.lines().next().unwrap();
+    let here = word.replace("/t/l7r-close-out", &dir.to_string_lossy());
+    let mut shell = std::process::Command::new("bash");
+    let out = shell.arg("-c").arg(format!("printf '%s\\n' {here}"));
+    let said = String::from_utf8(out.output().unwrap().stdout).unwrap();
+    let path = said.lines().next().unwrap();
+    path.rsplit('/').next().unwrap().to_owned()
+}
+
+// A resume past its closing run that is given an earlier run's verdict would be judged by the diff since that run, and its record refused
+// for a finding already fixed (S1365): the newest verdict on disk is the one followed and, where no further run is owed, recorded.
+#[test]
+fn a_resume_follows_and_records_the_newest_verdict_whichever_it_is_given() {
+    let (run3, new3) = ("485-T136-format3.md", "485-T136-format3-new.md");
+    let (close, new) = ("485-T136-format-close.md", "485-T136-format-close-new.md");
+    let ruling = "485-T136-X-format-ruling.md";
+    let (t2, t3, t4) = ("20261224T095906Z", "20261224T100114Z", "20261224T105001Z");
+    let none = json!({});
+    let nothing = json!({"format-close bundle": [{"line": "NONE"}]});
+    let past = [(run3, t3), (new3, t3), (close, t4), (new, t4), (ruling, "")];
+    let stale = [
+        (run3, t4),
+        (close, t3),
+        (new, t3),
+        ("485-T136-format2.md", t2),
+    ];
+    let cases = [
+        // given, on disk, followed, recorded
+        (run3, &past[..], new, close),
+        (close, &past[..], close, close),
+        (ruling, &past[..], new, ruling),
+        // the time decides, not the name: a closing run's file left by an earlier close-out is passed over
+        (run3, &stale[..], run3, run3),
+    ];
+    for (given, saved, followed, recorded) in cases {
+        let args = json!({"format": format!("/t/l7r-close-out/{given}")});
+        let (result, calls) = closing(&args, 0, &none, &nothing);
+        ends(&result, "; fallback none");
+        let ran = picked(&prompt_of(&calls, BUNDLE), "PREVIOUS=", saved);
+        assert_eq!(ran, followed, "given {given}");
+        let record = prompt_of(&calls, "runner record");
+        let kept = picked(&record, " FORMAT=", saved);
+        assert_eq!(kept, recorded, "{given}");
+    }
+    // a ruling saved under another name is known by its text, which names no bundle
+    let args = json!({"format": "/t/l7r-close-out/own.md"});
+    let (_, calls) = closing(&args, 0, &none, &nothing);
+    let saved = [("own.md", ""), (run3, t3)];
+    let record = prompt_of(&calls, "runner record");
+    assert_eq!(picked(&record, " FORMAT=", &saved), "own.md");
 }
 
 #[test]
