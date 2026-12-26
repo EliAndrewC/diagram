@@ -139,7 +139,7 @@
   reopening case had come true: 7 of 244 stored lists differed from a whole reading. All 7 differed only in a citation written twice, where one line
   names two rules of a decision, which S166's own way of telling a list had done. That is mended; no list lacked a file.
 - **Taken**: the check over the whole tree names each list that is not as it would write it, since no filing now mends one.
-- **Taken**: with any draft in the clone, the lists written in a clean checkout of HEAD. Before, a draft's line could enter every list but `names`, and
-  an entry told from the base would stay there.
+- **Taken**: with any draft in the tree a filing is made from, the lists written in a clean checkout of HEAD. Before, a draft's line could enter
+  every list but `names`, and an entry told from the base would stay there.
 - **Rejected**: refusing such a list at the landing: it is generated, and a batch would stop for what one command writes.
 - **Reopens**: the check over the whole tree naming a list that no command run by hand had touched.
