@@ -46,8 +46,9 @@ on reading exactly the file it did (commit 011a045b43). In that older layout a s
 copy; no source says why. So such a tree's copy can still say `open` after the switch is thrown in
 another tree.
 
-`thrown_with_reason` asks for the GM's words because putting research off is his ruling, so the reason recorded is his. No source says
-why the commands write the tree they are run in and refuse no other than the coordinator's, as `make tiers SET=` does.
+`thrown_with_reason` asks for the GM's words because putting research off is his ruling, so the reason recorded is his. The commands
+are refused outside the coordinator's tree, as `make tiers SET=` is, because a throw in another tree would be committed there and change
+nothing for the sessions, which read the coordinator's record. The claims and port switches are written by the same code into the same file.
 
 `escape_with_reason` makes no exception for the decisions that are searched first while research is open, because the GM put off all of
 it. The escape looks in the prompt or the command because that is where the start is written. In a prompt the token and its reason are

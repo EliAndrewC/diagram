@@ -406,3 +406,43 @@ fn a_throw_of_research_and_the_show_say_how_many_tasks_wait() {
     assert!(!throw("claims", "clean").contains("on hold"));
     assert!(!throw("research", "open").contains("on hold"));
 }
+
+// A throw of any switch is refused outside the coordinator's tree, whose record the sessions read, and writes nothing there: accepted,
+// it was committed in the other tree and changed nothing. The refusal names both trees. The coordinator's own tree takes it, and so
+// does any tree where the registry names no coordinator's, each reading its own record there.
+// Asserts RESEARCH_WAITS_ON_SWITCH.thrown_with_reason.
+#[test]
+fn a_throw_outside_the_coordinator_s_tree_is_refused_and_writes_nothing() {
+    let dir = scratch("throw-layout");
+    let (checkout, coordinator, b1) = develop_layout(&dir);
+    let throws = [
+        ("research", "deferred"),
+        ("claims", "clean"),
+        ("port", "integrated"),
+    ];
+    for (axis, state) in throws {
+        let throw = |tree: &std::path::Path| ask(tree, &["set", axis, state, "--why", "w"]);
+        for tree in [&checkout, &b1] {
+            let said = throw(tree);
+            assert_eq!(said.code, 1, "{axis} in {}", tree.display());
+            assert!(said
+                .stderr
+                .starts_with("switches: REFUSED - nothing written: "));
+            let trees = format!(
+                "this tree is {} - run it in {}\n",
+                tree.display(),
+                coordinator.display()
+            );
+            assert!(said.stderr.ends_with(&trees), "{}", said.stderr);
+            assert!(!tree.join(super::FILE).exists());
+        }
+        assert_eq!(throw(&coordinator).code, 0, "{axis}");
+    }
+    let old = std::fs::canonicalize(&dir).unwrap().join("clone");
+    std::fs::create_dir_all(old.join(".git")).unwrap();
+    worktree(&old.join(".git"), &old.join("tree"), "tree");
+    assert_eq!(
+        ask(&old.join("tree"), &["set", "claims", "clean", "--why", "w"]).code,
+        0
+    );
+}

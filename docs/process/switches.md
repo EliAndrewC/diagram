@@ -4,7 +4,7 @@
 
 ## What they are
 
-Committed, repository-wide switches in one tracked file, `docs/settings/switches.json`:
+Committed, repository-wide switches in one tracked file, `docs/settings/switches.json`, each thrown in the coordinator's tree (refused in another):
 
 | axis | states | what it governs | throw / release |
 |---|---|---|---|

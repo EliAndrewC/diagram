@@ -54,6 +54,10 @@
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason"
     },
     {
+      "file": "rust/gate/crates/ci/src/ci/switches.rs",
+      "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason"
+    },
+    {
       "file": "rust/gate/crates/claims/src/claims/backlog.rs",
       "citation": "// PROCESS: RESEARCH_WAITS_ON_SWITCH.follow_up_filed"
     },

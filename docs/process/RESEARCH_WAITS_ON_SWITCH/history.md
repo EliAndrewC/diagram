@@ -100,3 +100,13 @@
 - **Taken**: `waiter_asked`, here, after the switch's own answer.
 - **Rejected**: a guard of its own: a second program started at every Agent call, for one line.
 - **Reopens**: a dispatch refused though its prompt named the task that waits on it.
+
+## 2026-12-26: a throw outside the coordinator's tree is refused (S91)
+
+- **Weighed**: the card's word alone on where to run the commands, as S63 left it, against a refusal by the code.
+- **Taken**: the refusal, in `thrown_with_reason`, for the research, claims and port switches alike, since one function writes all three.
+- **Rejected**: writing the coordinator's record from whichever tree the command is run in: `make tiers SET=`, which sets the same file,
+  refuses such a tree.
+- **Rejected**: a refusal in the older layout too: each tree with a session of its own reads its own record there.
+- **Measurements**: none of how often it happened. S63 read the fault in the code, and S91's test showed the throw accepted there.
+- **Reopens**: a session that has to throw a switch from a tree of its own.

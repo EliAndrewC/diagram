@@ -12,7 +12,7 @@ use std::path::Path;
 use std::process::Command;
 
 use l7r_lane::pool_hold::category;
-use l7r_text::layout::{self, Layout};
+use l7r_text::layout::{self, Layout, Shape};
 
 use serde_json::{json, Value};
 
@@ -198,6 +198,24 @@ fn who_am_i(root: &Path) -> String {
 }
 
 // PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason
+// Whether a switch may be thrown in `root`: in the develop branch layout, in the coordinator's tree alone, whose record the sessions
+// read. A throw in another tree would be committed there and change nothing for them. Where the registry names no coordinator's tree,
+// each tree reads its own record, so a throw is taken in any.
+fn thrown_here(root: &Path) -> Result<(), String> {
+    let home = Layout::of(root)
+        .filter(|l| l.shape() == Shape::Layout)
+        .map(|l| l.switch_home());
+    match home {
+        Some(home) if home != root => Err(format!(
+            "nothing written: a switch is thrown in the coordinator's tree, whose {FILE} every session reads, and this tree is {} - run it in {}",
+            root.display(),
+            home.display()
+        )),
+        _ => Ok(()),
+    }
+}
+
+// PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason
 // Set one axis and keep the others. A malformed file is replaced here, because a throw is how it is repaired, and the change is a
 // diff that someone reads.
 pub fn write(
@@ -219,6 +237,7 @@ pub fn write(
     if state.is_empty() || !allowed.contains(&state) {
         return Err(format!("unknown switch {name}={state}"));
     }
+    thrown_here(root)?;
     let current = read(root);
     let mut out = if current.error.is_empty() {
         current
