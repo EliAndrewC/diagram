@@ -179,10 +179,6 @@
     },
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs",
-      "citation": "// PROCESS: DISK_SWEPT_BY_AGE.dead_directory"
-    },
-    {
-      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs",
       "citation": "// PROCESS: DISK_SWEPT_BY_AGE.live_kept"
     },
     {
@@ -522,6 +518,10 @@
   "names": [
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "S1008"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
       "name": "S1568"
     },
     {
@@ -530,31 +530,7 @@
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
-      "name": "449 T102"
-    },
-    {
-      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
       "name": "451 T158"
-    },
-    {
-      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
-      "name": "451 T245"
-    },
-    {
-      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
-      "name": "451 T246"
-    },
-    {
-      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
-      "name": "451 T301"
-    },
-    {
-      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
-      "name": "451 T515"
-    },
-    {
-      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
-      "name": "451 T517"
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
@@ -595,6 +571,10 @@
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
       "name": "473 T10"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
+      "name": "494 T61"
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
@@ -647,6 +627,42 @@
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",
       "name": "528 T65"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history/01.md",
+      "name": "449 T102"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history/01.md",
+      "name": "451 T158"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history/01.md",
+      "name": "451 T245"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history/01.md",
+      "name": "451 T246"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history/01.md",
+      "name": "451 T301"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history/01.md",
+      "name": "451 T515"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history/01.md",
+      "name": "451 T517"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history/01.md",
+      "name": "451 T526"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/history/01.md",
+      "name": "499 T96"
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/ident.json",
@@ -1189,6 +1205,10 @@
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/variants.rs",
       "rule": "DISK_SWEPT_BY_AGE.variants_last"
+    },
+    {
+      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/variants/tests.rs",
+      "rule": "DISK_SWEPT_BY_AGE.live_kept"
     },
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/variants/tests.rs",

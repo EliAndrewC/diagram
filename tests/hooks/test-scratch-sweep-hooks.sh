@@ -76,8 +76,8 @@ case $out in *"would remove $T/cargo/gone-trial "*) ok "DRY=1 lists the dead one
 [ -d "$T/cargo/gone-trial" ] && ok "DRY=1 removes nothing" || no "DRY=1 removes nothing"
 mkdir -p "$T/proc/42"; echo rustc > "$T/proc/42/comm"
 out=$(make -C "$ROOT" --no-print-directory cache-clean </dev/null 2>&1); rc=$?
-# the dead one goes beside a build elsewhere (473 T03: no later run can reuse it), the rest waits and the command says so
-case $out in *"a build runs (42 rustc)"*) [ "$rc" != 0 ] && [ ! -e "$T/cargo/gone-trial" ] && [ -d "$T/cargo/live-clone" ] && ok "a build runs: the dead one removed, the rest left for the next run" || no "beside a build" "exit $rc: $out" ;; *) no "a build is named" "exit $rc: $out" ;; esac
+# the dead one goes beside a build elsewhere (473 T03)
+[ "$rc" = 0 ] && [ ! -e "$T/cargo/gone-trial" ] && [ -d "$T/cargo/live-clone" ] && ok "a build runs elsewhere: the dead one removed, the live one kept" || no "beside a build" "exit $rc: $out"
 rm -rf "$T/proc/42"
 dead
 out=$(make -C "$ROOT" --no-print-directory cache-clean </dev/null 2>&1); rc=$?

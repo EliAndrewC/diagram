@@ -36,6 +36,7 @@ fn world() -> (TempDir, Config) {
     c.clones = c.mirror.join(".clones");
     c.state = base.join("state");
     c.lock_wait = 60.0;
+    c.cargo_wait = 60.0;
     c.proc = base.join("proc");
     c.budget = u64::MAX;
     std::fs::create_dir_all(&c.proc).unwrap();
@@ -130,6 +131,31 @@ fn past_the_budget_the_oldest_written_live_unit_goes_whole_and_only_for_the_shor
     let said = clean(&mut c, "cache");
     assert_eq!(stands(&units[17]), [false; 3], "{said}");
     assert_eq!(stands(&units[16]), [true; 3], "{said}");
+}
+
+// Would catch a variant taken from under a cargo that took the profile's lock after the plan, or one a build wrote since.
+// Asserts DISK_SWEPT_BY_AGE.live_kept.
+#[test]
+fn a_planned_variant_stays_where_a_cargo_has_the_profile_s_lock_or_wrote_it_since() {
+    let (_base, mut c) = world();
+    let [_, lib, _] = &serde(&c, &[14])[0];
+    let item = crate::guards::scratch_sweep_hooks::sweep::Item {
+        path: lib.clone(),
+        bytes: 0,
+        why: super::WHY,
+    };
+    let take = |c: &Config, planned| {
+        crate::guards::scratch_sweep_hooks::sweep::take(c, &item, planned) || !lib.exists()
+    };
+    let now = SystemTime::now();
+    let lock = debug(&c).join(".cargo-lock");
+    let cargo = l7r_os::tool::flock_within(&lock, 60.0).unwrap().unwrap();
+    c.cargo_wait = 0.02;
+    assert!(!take(&c, now), "locked");
+    l7r_os::tool::flock_released(&cargo);
+    c.cargo_wait = 60.0;
+    assert!(!take(&c, now - Duration::from_secs(15 * 3600)), "written");
+    assert!(take(&c, now) && !lib.exists());
 }
 
 // A kind is the fingerprint's: five units each of a crate's library, build-script compile and build-script run are three kinds of four

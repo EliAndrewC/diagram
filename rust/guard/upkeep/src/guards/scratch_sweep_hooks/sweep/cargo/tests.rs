@@ -167,7 +167,7 @@ fn what_at_the_root_is_no_build_directory_goes_once_idle() {
 }
 
 // A loose file at the cache's root, and a profile loose at the top of a coverage directory's `target/`, are planned and taken while a
-// build runs elsewhere, since no build reads or writes either and the cache's share would otherwise wait for a moment with no build;
+// build runs elsewhere, since no build reads or writes either;
 // but never `CACHEDIR.TAG`, a fresh one, a held one, or anything inside a profile.
 // Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
 #[test]
@@ -191,13 +191,12 @@ fn a_loose_file_and_a_stray_profile_go_while_a_build_runs() {
     let held = k.join("fixture.profdata");
     let _open = File::open(&held).unwrap();
     std::os::unix::fs::symlink(&held, c.proc.join("7/cwd")).unwrap();
-    let (items, build) = crate::guards::scratch_sweep_hooks::sweep::cache_plan(
+    let items = crate::guards::scratch_sweep_hooks::sweep::cache_plan(
         &c,
         cutoff(),
         SystemTime::now(),
         (0, 0),
     );
-    assert_eq!(build.as_deref(), Some("7 cargo"));
     let mut got: Vec<String> = items
         .iter()
         .map(|i| i.path.strip_prefix(&k).unwrap().display().to_string())
@@ -212,7 +211,10 @@ fn a_loose_file_and_a_stray_profile_go_while_a_build_runs() {
     );
     assert!(items
         .iter()
-        .all(|i| crate::guards::scratch_sweep_hooks::sweep::take(&c, i) && !i.path.exists()));
+        .all(
+            |i| crate::guards::scratch_sweep_hooks::sweep::take(&c, i, SystemTime::now())
+                && !i.path.exists()
+        ));
 }
 
 // A build directory's top dep-info, `<target>/<profile>/<bin>.d`, naming the tree it was built from, `days` old.
@@ -393,14 +395,16 @@ fn a_dead_build_directory_goes_while_a_build_runs_elsewhere_once_still_proven_de
     }
     std::os::unix::fs::symlink(k.join("held/tool/l7r-gate.d"), c.proc.join("7/cwd")).unwrap();
     let held = vec![k.join("held/tool/l7r-gate.d")];
-    assert_eq!(names(&super::gone(&c, &held), &c), ["wt", "wt64"]);
-    let (items, build) = crate::guards::scratch_sweep_hooks::sweep::cache_plan(
+    assert_eq!(
+        names(&plan(&c, cutoff(), &held, within()), &c),
+        ["wt", "wt64"]
+    );
+    let items = crate::guards::scratch_sweep_hooks::sweep::cache_plan(
         &c,
         cutoff(),
         SystemTime::now(),
         (0, 0),
     );
-    assert_eq!(build.as_deref(), Some("7 cargo"));
     let mut got: Vec<PathBuf> = items.iter().map(|i| i.path.clone()).collect();
     got.sort();
     assert_eq!(got, [k.join("wt"), k.join("wt64")]);
@@ -408,7 +412,7 @@ fn a_dead_build_directory_goes_while_a_build_runs_elsewhere_once_still_proven_de
     tree(&c, "wt64");
     let take = |p: &Path| {
         let i = items.iter().find(|i| i.path == p).unwrap();
-        crate::guards::scratch_sweep_hooks::sweep::take(&c, i)
+        crate::guards::scratch_sweep_hooks::sweep::take(&c, i, SystemTime::now())
     };
     assert!(take(&k.join("wt")) && !k.join("wt").exists());
     assert!(!take(&k.join("wt64")) && k.join("wt64").exists());

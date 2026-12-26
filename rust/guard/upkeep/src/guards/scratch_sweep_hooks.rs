@@ -467,7 +467,10 @@ fn swept(c: &Config, now: SystemTime, periodic: bool) -> Option<String> {
     }
     let mut gone = dead_builds(c, false, "sweep");
     let plan = sweep::plan(c, now, 0);
-    let removed: Vec<sweep::Item> = plan.into_iter().filter(|i| sweep::take(c, i)).collect();
+    let removed: Vec<sweep::Item> = plan
+        .into_iter()
+        .filter(|i| sweep::take(c, i, now))
+        .collect();
     for item in &removed {
         record(
             &input,

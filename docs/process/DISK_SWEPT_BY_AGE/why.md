@@ -7,8 +7,9 @@ goes only when space is short.
   binary or open file, and a session whose process runs, however quiet its transcript. Where `/proc` cannot be read, nothing is
   removed. Two exceptions: a landing takes its own tasks' scratch from its session's scratchpad though the session runs
   (`landed_scratch`), and a running session's task output goes at its 24 h (`scratch_by_age`), since a task still running holds its
-  output open. A running build holds the shares of the cache that a build could be reading (`idle_profiles`, `variants_last`); the
-  proven dead, the stale incremental directories and the loose files go beside a build elsewhere, since no build there reads them.
+  output open. A running build holds the build directory it is in and no other, since no build reads another tree's
+  directory: a rule that waited until no build ran anywhere would seldom get its turn. Each entry is asked again just before it
+  goes, and stays where a build has come into its directory or written it since it was chosen.
   `github-credentials` is kept, with a directory holding it, because nothing in a tree can make it again.
 - **`swept_at_prompt`: the prompt starts it, detached.** The prompt itself only reads a stamp, so a walk of gigabytes delays no one.
   The day between sweeps (`period`) is a GUESS. The stamp is written before the walk, so a sweep that dies is not tried again at
@@ -73,7 +74,7 @@ goes only when space is short.
   461 GB, where it was 92 GB, room for two cold full coverage builds. The cache's disk is now one of 317 GB, where it is 63 GB, and
   the share has not been weighed again. The hour between starts (`EVERY`, a GUESS) keeps a disk with nothing to give up from being
   walked at every prompt. A start runs `scratch_by_age` and `snapshots_by_age` first, then `dead_builds`, `dead_directory` and
-  `incremental_by_age`, and, where no build runs, `idle_profiles` and `variants_last`; the next prompt says what was freed. It does
+  `incremental_by_age`, then `idle_profiles` and `variants_last`; the next prompt says what was freed. It does
   not run `landed_scratch`, which only a landing can, nor remove `scratch_by_age`'s clean worktrees, which the prompt's sweep and a
   landing do, for a reason not recorded here. The rule starts removals and refuses
   nothing: the floor of free space below which a gate refuses to start

@@ -143,7 +143,7 @@ fn refusal(c: &Config, free: u64, now: SystemTime) -> String {
         ));
     }
     let cutoff = now.checked_sub(c.cache_age).unwrap_or(UNIX_EPOCH);
-    let (plan, build) = sweep::cache_plan(c, cutoff, now, (0, 0));
+    let plan = sweep::cache_plan(c, cutoff, now, (0, 0));
     out.push(format!(
         "make cache-clean frees {} now ({} entries idle {} h or more, or stale in a live profile; DRY=1 lists them, HOURS=<n> moves \
          the threshold).",
@@ -151,11 +151,6 @@ fn refusal(c: &Config, free: u64, now: SystemTime) -> String {
         plan.len(),
         c.cache_age.as_secs() / 3600
     ));
-    if let Some(build) = build {
-        out.push(format!(
-            "The rest waits for the build that runs now ({build}); run make cache-clean again once that build ends."
-        ));
-    }
     out.extend(trees(c, now));
     out.push(
         "Free space (make cache-clean; a scratch worktree by the command above), then run this again. Past the floor knowingly: \
@@ -165,19 +160,21 @@ fn refusal(c: &Config, free: u64, now: SystemTime) -> String {
     out.join("\n") + "\n"
 }
 
-// `cache` / `cache-dry`: the cache's share of the sweep, idle past `cache_age`, cut short while a build runs and refused while another
+// `cache` / `cache-dry`: the cache's share of the sweep, idle past `cache_age`, refused while another
 // sweep holds the lock; each removal and the total on the guard log; the scratch worktrees named after.
 pub(super) fn cache(c: &Config, now: SystemTime, dry: bool) -> Reply {
     let cutoff = now.checked_sub(c.cache_age).unwrap_or(UNIX_EPOCH);
-    let run = || -> (String, Option<String>) {
+    let run = || -> String {
         let mut gone = dead_builds(c, dry, "cache-clean");
-        let (plan, build) =
-            sweep::cache_plan(c, cutoff, now, (0, if dry { total(&gone) } else { 0 }));
+        let plan = sweep::cache_plan(c, cutoff, now, (0, if dry { total(&gone) } else { 0 }));
         if dry {
             gone.extend(plan);
-            return (report(&gone, "would remove"), build);
+            return report(&gone, "would remove");
         }
-        let removed: Vec<Item> = plan.into_iter().filter(|i| sweep::take(c, i)).collect();
+        let removed: Vec<Item> = plan
+            .into_iter()
+            .filter(|i| sweep::take(c, i, now))
+            .collect();
         let input = json!({ "session_id": c.keep });
         for item in &removed {
             record(
@@ -195,25 +192,15 @@ pub(super) fn cache(c: &Config, now: SystemTime, dry: bool) -> Reply {
             &format!("cache-clean: {} removed, {} freed", gone.len(), gb(total)),
             json!({ "count": gone.len(), "bytes": total, "by": "cache-clean" }),
         );
-        (report(&gone, "removed"), build)
+        report(&gone, "removed")
     };
     let result = if dry { Some(run()) } else { locked_by(c, run) };
     let tail: String = trees(c, now).into_iter().map(|t| t + "\n").collect();
     match result {
-        Some((text, None)) => Reply {
+        Some(text) => Reply {
             stdout: text + &tail,
             stderr: String::new(),
             code: 0,
-        },
-        // the prune inside live profiles, the dead build directories and the loose files are taken beside a build elsewhere, which
-        // reads none of them; the rest waits for it
-        Some((text, Some(build))) => Reply {
-            stdout: text + &tail,
-            stderr: format!(
-                "cache-clean: a build runs ({build}), so only the stale builds in live profiles, the dead build directories and \
-                 the loose files were taken: run it again once that build ends\n"
-            ),
-            code: 1,
         },
         None => Reply {
             stdout: tail,
@@ -307,7 +294,7 @@ pub(super) fn landed(c: &Config, args: &[String], now: SystemTime) -> Reply {
     // ...and each one's build directory with it
     for item in sweep::gone_targets(c, &cleaned)
         .into_iter()
-        .filter(|i| sweep::take(c, i))
+        .filter(|i| sweep::take(c, i, now))
     {
         record(
             &input,

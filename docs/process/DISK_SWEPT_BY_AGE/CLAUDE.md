@@ -2,7 +2,7 @@ The build cache and the scratch go once proven dead, once idle past their age, o
 
 No rule refuses anything, so none has an escape. To keep an entry judged by age, write in it; to keep any, have a process hold
 it. To free space now, run `make cache-clean` (`HOURS=<idle hours>`, `DRY=1` to list), `make scratch-sweep`
-or `make disk-sweep DRY=0` (without it, a list), which builds elsewhere do not hold up.
+or `make disk-sweep DRY=0` (without it, a list). A build holds up only its own build directory.
 
 - `live_kept`: nothing a live process holds, or a running session's directory (but by `landed_scratch`, and its idle task outputs), is taken, nor a credential file.
 - `swept_at_prompt`: a prompt starts one detached sweep a day, and a session's first prompt one of its own.

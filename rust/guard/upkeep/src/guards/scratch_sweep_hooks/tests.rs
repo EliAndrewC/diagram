@@ -550,19 +550,3 @@ fn a_sweep_waits_for_a_lock_about_to_be_let_go() {
         assert!(ran.stdout.contains("1 entries"), "{mode}: {}", ran.stdout);
     }
 }
-
-// Would catch the cache's share planned whole while a build runs: with a cargo in the process table the age shares are planned as
-// ever and the cache is read beside the build.
-// Asserts DISK_SWEPT_BY_AGE.live_kept.
-// Asserts DISK_SWEPT_BY_AGE.scratch_by_age.
-#[test]
-fn a_running_build_still_has_the_age_shares_planned() {
-    let (base, mut c) = world("building");
-    put(&c.root.join("old.log"), false);
-    let proc = base.join("proc");
-    std::fs::create_dir_all(proc.join("99")).unwrap();
-    std::fs::write(proc.join("99/comm"), "cargo\n").unwrap();
-    c.proc = proc;
-    assert_eq!(super::sweep::building(&c.proc), Some("99 cargo".to_owned()));
-    assert_eq!(names(&plan(&c, now(), 0), &c), ["old.log"]);
-}

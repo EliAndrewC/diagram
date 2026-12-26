@@ -1,5 +1,5 @@
 // The free trees past the pool's count are dropped by the tool. Their build caches are large, and the cache's own sweep cannot be
-// counted on to free them, since `make cache-clean` can free nothing while a build runs: a batch could stop at the disk floor
+// counted on to free them, since it takes a profile only once idle for hours: a batch could stop at the disk floor
 // (`L7R_DISK_FLOOR_GB`) with tens of gigabytes held by trees nobody uses.
 //
 // This runs as a tree comes free ([`super::release`]: a hand-in's, a landing's or a hand release), and before a lane or tier

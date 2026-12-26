@@ -115,13 +115,6 @@ fn below_the_floor_the_gate_is_refused_naming_the_space_the_targets_the_cleanup_
     }
     // the clone's own landing worktree is not a scratch tree
     assert!(!e.contains("live-clone-land (of"), "{e}");
-    // a build running: the rest of the cleanup waits, and the refusal says so
-    std::fs::create_dir_all(c.proc.join("77")).unwrap();
-    std::fs::write(c.proc.join("77/comm"), "rustc\n").unwrap();
-    let busy = floor(&c, Some(1), now());
-    assert!(busy
-        .stderr
-        .contains("waits for the build that runs now (77 rustc)"));
 }
 
 // Asserts DISK_SWEPT_BY_AGE.dead_directory.
@@ -152,14 +145,12 @@ fn the_cleanup_takes_the_idle_dead_targets_alone_a_build_elsewhere_or_not_and_ne
     assert!(ran.stdout.contains("removed ") && removed(&c, "t42-scratch"));
     // the fresh dead target goes too, with no idle wait: a removed worktree's build directory goes with it; the live one stays
     assert!(!removed(&c, "live-clone") && removed(&c, "fresh"));
-    // and while a build runs elsewhere too, since no later run can reuse a removed tree's cache and on a busy machine some build nearly
-    // always runs; the rest of the share still waits
+    // and while a build runs elsewhere too, since on a busy machine some build nearly always runs
     dead(&c.cargo, "fresh", 0);
     std::fs::create_dir_all(c.proc.join("9")).unwrap();
     std::fs::write(c.proc.join("9/comm"), "cargo\n").unwrap();
     let building = cache(&c, now(), false);
-    let held_by = building.stderr.contains("a build runs (9 cargo)");
-    assert!(building.code == 1 && held_by, "{}", building.stderr);
+    assert!(building.code == 0 && building.stderr.is_empty());
     assert!(removed(&c, "fresh") && !removed(&c, "live-clone"));
     // a build INTO a dead-looking directory holds it (its lock open under it)
     dead(&c.cargo, "fresh", 0);
@@ -245,25 +236,68 @@ fn past_the_budget_the_cleanup_takes_what_is_not_in_use_whatever_its_age() {
         dry.stdout
     );
     assert!(dry.stdout.contains("an idle tree's profile"));
-    // a build begun after the plan holds the removal of a cache entry, not of another
-    std::fs::create_dir_all(c.proc.join("5")).unwrap();
-    std::fs::write(c.proc.join("5/comm"), "rustc\n").unwrap();
-    let item = |p: PathBuf| crate::guards::scratch_sweep_hooks::sweep::Item {
-        path: p,
-        bytes: 0,
-        why: "",
-    };
-    assert!(!crate::guards::scratch_sweep_hooks::sweep::take(
-        &c,
-        &item(c.cargo.join("live-clone"))
-    ));
+}
+
+// A `cargo` in the stand-in process table, its open file `held`.
+fn build(c: &Config, pid: &str, held: &Path) {
+    let dir = c.proc.join(pid);
+    std::fs::create_dir_all(dir.join("fd")).unwrap();
+    std::fs::write(dir.join("comm"), "cargo\n").unwrap();
+    std::os::unix::fs::symlink(held, dir.join("fd/3")).unwrap();
+}
+
+// Would catch the budget left unheld for as long as any build runs, as it was at 259 GB on 2026-12-19, and a profile taken from under
+// the build in its build directory.
+// Asserts DISK_SWEPT_BY_AGE.live_kept.
+// Asserts DISK_SWEPT_BY_AGE.idle_profiles.
+#[test]
+fn past_the_budget_an_idle_profile_goes_beside_a_build_elsewhere_and_never_one_in_its_build_directory(
+) {
+    let (_base, mut c) = world();
+    c.budget = 0;
+    let profile = c.cargo.join("live-clone/debug");
+    // a build of another profile of the same build directory holds the whole of it
+    build(&c, "5", &c.cargo.join("live-clone/tool/.cargo-lock"));
+    let held = cache(&c, now(), false);
+    assert!(held.code == 0 && profile.exists(), "{}", held.stdout);
+    std::fs::remove_dir_all(c.proc.join("5")).unwrap();
+    build(&c, "6", &c.cargo.join("elsewhere/debug/.cargo-lock"));
+    let ran = cache(&c, now(), false);
+    assert!(ran.code == 0 && ran.stderr.is_empty(), "{}", ran.stderr);
+    assert!(!profile.exists(), "{}", ran.stdout);
     assert!(c.cargo.join("live-clone").exists());
+}
+
+// Asserts DISK_SWEPT_BY_AGE.live_kept.
+#[test]
+fn a_planned_profile_stays_where_a_build_holds_or_wrote_it_since_and_else_goes_with_what_a_dead_sweep_left(
+) {
+    let (base, mut c) = world();
+    let profile = c.cargo.join("live-clone/debug");
+    let take = |path: &Path, c: &Config, planned: SystemTime| {
+        let item = crate::guards::scratch_sweep_hooks::sweep::Item {
+            path: path.to_owned(),
+            bytes: 0,
+            why: "",
+        };
+        crate::guards::scratch_sweep_hooks::sweep::take(c, &item, planned)
+    };
+    build(&c, "5", &profile.join(".cargo-lock"));
+    assert!(!take(&profile, &c, now()) && profile.exists(), "held");
+    std::fs::remove_dir_all(c.proc.join("5")).unwrap();
+    let before = now() - Duration::from_secs(40 * HOUR);
+    assert!(!take(&profile, &c, before) && profile.exists(), "written");
+    let table = std::mem::replace(&mut c.proc, base.join("none"));
+    assert!(!take(&profile, &c, now()) && profile.exists(), "unread");
+    c.proc = table;
+    // a sweep that died between its rename and its removal left this
+    let going = c.cargo.join("live-clone/debug-going");
+    put(&c.cargo, &going.join("deps/liba-1.rlib"), 30);
+    assert!(take(&profile, &c, now()) && !profile.exists() && !going.exists());
+    // what is not the cache's goes whatever builds run
     let other = c.state.join("loose");
     std::fs::create_dir_all(&other).unwrap();
-    assert!(
-        crate::guards::scratch_sweep_hooks::sweep::take(&c, &item(other.clone()))
-            && !other.exists()
-    );
+    assert!(take(&other, &c, now()) && !other.exists());
 }
 
 // Asserts DISK_SWEPT_BY_AGE.landed_scratch.
@@ -416,8 +450,7 @@ fn the_cleanup_prunes_a_live_profile_s_stale_incremental_directories_and_no_unit
 fn a_build_elsewhere_holds_no_prune_and_one_in_the_profile_holds_it_all() {
     let (base, c) = world();
     let p = stale_profile(&c);
-    // a cargo builds another tree: the prune still runs, as the dead directories and the loose files do; the idle profiles and
-    // the variants wait
+    // a cargo builds another tree: the prune still runs
     std::fs::create_dir_all(c.proc.join("9")).unwrap();
     std::fs::write(c.proc.join("9/comm"), "cargo\n").unwrap();
     let elsewhere = base.join("elsewhere");
@@ -425,14 +458,13 @@ fn a_build_elsewhere_holds_no_prune_and_one_in_the_profile_holds_it_all() {
     std::os::unix::fs::symlink(&elsewhere, c.proc.join("9/cwd")).unwrap();
     let dry = cache(&c, now(), true);
     assert!(dry.stdout.contains(&format!("pool-tree/debug/{STALE}")));
-    assert!(dry.stderr.contains("a build runs"), "{}", dry.stderr);
     // taken while that build runs, unless a build wrote it since the plan
     let item = |p: PathBuf| crate::guards::scratch_sweep_hooks::sweep::Item {
         path: p,
         bytes: 0,
         why: crate::guards::scratch_sweep_hooks::sweep::PRUNED,
     };
-    let take = |p: PathBuf| crate::guards::scratch_sweep_hooks::sweep::take(&c, &item(p));
+    let take = |p: PathBuf| crate::guards::scratch_sweep_hooks::sweep::take(&c, &item(p), now());
     let gone = p.join("incremental/foo-x1");
     put_times(&c.cargo, &gone.join("s-1/f"), 1, 1);
     assert!(!take(gone.clone()) && gone.exists());

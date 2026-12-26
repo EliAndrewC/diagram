@@ -11,8 +11,8 @@
 //   profile, every crate has it.
 //
 // A profile a live process holds a path under (a cargo's `.cargo-lock`, a rustc's output) and a build directory whose run record names
-// a live member are skipped whole. A build running elsewhere holds nothing here, unlike the cache's other shares, and a pool tree's
-// profiles are pruned like any other's.
+// a live member are skipped whole. A build running elsewhere holds nothing here, and a pool tree's profiles are
+// pruned like any other's.
 //
 // No unit goes by age, and no rule reads an access time. The cache's disk is mounted `noatime`, since recording reads slows the
 // builds, and a `deps/` library every build reads is written once, so an age rule could take one in use. What our builds used is known
@@ -29,7 +29,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use super::dead::{lock_of, Lock};
 use super::{children, newest, Config};
 
-// Why an entry the prune takes goes; `take` reads it to let the entry go while a build runs elsewhere.
+// Why an entry the prune takes goes; `take` reads it to ask `still_stale`.
 pub(crate) const WHY: &str =
     "a crate's stale build in a live profile, unwritten in the knob's hours before the profile's last build";
 // How deep under a build directory a profile is looked for (`cover-gate/target/debug` is three down).

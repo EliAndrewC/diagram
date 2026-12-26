@@ -54,8 +54,7 @@ pub(super) fn plan(
         if in_use(&target, held, &c.proc) {
             continue;
         }
-        // what at the root is no build directory: a shell of cargo's markers goes here, once idle; a loose file is `loose`'s, planned
-        // while a build runs too
+        // what at the root is no build directory: a shell of cargo's markers goes here, once idle; a loose file is `loose`'s
         if !meta.is_dir() {
             continue;
         }
@@ -77,26 +76,11 @@ pub(super) fn plan(
     out
 }
 
-// Why a dead build directory goes; `take` lets it go while a build runs elsewhere, asking `still_dead` again.
+// Why a dead build directory goes; `take` asks `still_dead` again.
 pub(super) const DEAD: &str =
     "a build directory proven dead (no code path builds into its name, every tree it was built from gone)";
 // Why a removed scratch worktree's build directory goes, taken as a `DEAD` one is.
 pub(super) const WITH_TREE: &str = "the build directory of the scratch worktree removed with it";
-
-// A build directory proven dead, planned while a build runs elsewhere as well as not: no later run can reuse it, and the share of the
-// sweep that waits for no build to run anywhere may wait for days, since one nearly always does. A build into it holds a path under it
-// (`in_use`, its `.cargo-lock` open), and `take` asks `still_dead` just before removal, so a tree of its name made since the plan
-// keeps it. A shell of cargo's markers stays in the plan that waits for builds, since a build may start into one and it holds only a
-// few kilobytes.
-// PROCESS: DISK_SWEPT_BY_AGE.dead_directory
-pub(super) fn gone(c: &Config, held: &[PathBuf]) -> Vec<(PathBuf, &'static str)> {
-    let live = trees(c);
-    children(&c.cargo)
-        .into_iter()
-        .filter(|(t, n, m)| m.is_dir() && !in_use(t, held, &c.proc) && dead(t, n, live.as_deref()))
-        .map(|(t, _, _)| (t, DEAD))
-        .collect()
-}
 
 // At removal: the build directory still proven dead and held by no live process; false where `/proc` could not be read.
 // PROCESS: DISK_SWEPT_BY_AGE.dead_directory
@@ -110,13 +94,13 @@ pub(super) fn still_dead(c: &Config, target: &Path, held: Option<&[PathBuf]>) ->
     }
 }
 
-// Why a loose file goes: `take` lets it go while a build runs.
+// Why a loose file goes: `take` lets it go whatever runs.
 pub(super) const STRAY: &str =
     "a loose file no build reads or writes (at the cache's root, or a profile at a coverage directory's target top)";
 
 // The loose files idle since `cutoff` (a held one is left out with every plan's, `items`): every file at the cache's root but
-// `CACHEDIR.TAG`, and a `*.profraw` at the top of a build directory's `cover-<family>/target/`. They are planned while a build runs as
-// well as not, since no build reads or writes such a file and the share that waits for no build to run seldom gets its turn.
+// `CACHEDIR.TAG`, and a `*.profraw` at the top of a build directory's `cover-<family>/target/`. No build
+// reads or writes such a file.
 // PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 pub(super) fn loose(c: &Config, cutoff: SystemTime) -> Vec<(PathBuf, &'static str)> {
     let mut found: Vec<PathBuf> = Vec::new();
@@ -160,9 +144,8 @@ const LOOSE: &str =
     "no build directory at the cache's root (a loose file, or a shell of cargo's markers alone)";
 
 // A shell: a directory of no live tree's name that holds nothing but cargo's markers, so nothing built is lost with it. That it has no
-// subdirectory would be no test: a directory with none may hold a kept guard binary. A build starting into a shell is safe whether or
-// not the idle wait applies (past the budget the cutoff is now): the cache's share is planned only while no build runs, `take` asks
-// again before each removal, and a held path is `in_use`.
+// subdirectory would be no test: a directory with none may hold a kept guard binary. It waits for the idle knob past the
+// budget too: it holds a few kilobytes, and a build may be starting into a fresh one.
 // PROCESS: DISK_SWEPT_BY_AGE.scratch_by_age
 fn shell(target: &Path, name: &str, live: Option<&[String]>) -> bool {
     live.is_some_and(|l| !l.iter().any(|n| n == name))

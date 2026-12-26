@@ -1,67 +1,3 @@
-## 2026-11-11: scratch and dead caches swept by age (449 T102, T103)
-
-- **Weighed**: a finished session's scratch and a gone tree's build cache, 38 GB and 54 GB, which nothing removed.
-- **Taken**: `scratch_by_age` at 3 days, started by `swept_at_prompt` and stopped by `live_kept`. A crate's variants past its
-  newest four went once idle 3 days (both GUESSES), four for a reason not recorded here.
-- **Reopens**: a sweep takes a live session's file.
-
-## 2026-11-22: the full disk (451 T158)
-
-- **Weighed**: the disk at 100% with every coverage run failing; 63 GB of `/tmp/t<N>` scratch, 27 GB of it idle over a day; and the
-  caches of scratch trees, hours old, which a rule of days could not reach. One warm gate of a
-  landing wrote 4.56 GB (451 T158's plan section), from which the floor of 15 GB was taken.
-- **Taken**: `scratch_by_age`'s 24 h for scratch a tool names, `landed_scratch`, `dead_directory` on proof, `idle_profiles`' 100 GB
-  budget, a session's first prompt sweeping (`swept_at_prompt`), and a crate's newest 16 variants kept in place of 4, since one
-  landing's gate touched 13 of one crate's and keeping 4 took live ones. `make cache-clean` took those past the 16 once idle 12 h
-  (a GUESS, past any one builder's run), where the day's sweep waited 3 days; past the budget, either took them at any age. All three
-  are in 451 T158's plan section, the 13 measured 2026-11-22.
-- **Rejected**: a missing worktree's name as proof that a build directory is dead, since a plain scratch clone builds under its own name.
-- **Reopens**: a build directory taken that a live tree still built into.
-
-## 2026-11-25: the budget made to hold, and the low-disk start (451 T245)
-
-- **Weighed**: a cache of 190 GB against its 100 GB budget, of which the cleanup could free 27 MB because every tree it held was live;
-  and the GM's words in 451 T245 on a share of free space.
-- **Taken**: `idle_profiles` and `low_disk`, at the price of a cold rebuild of each profile taken.
-- **Rejected**: a larger budget, since the working set grows with each parallel tree; taking only gone trees' caches, 27 MB that day;
-  and judging by tree, not profile, since the landing tree's tool build at 13:28 would have kept its 25 GB coverage
-  set, last built at 07:34 (measured 2026-11-25, 451 T245's plan).
-- **Reopens**: over 5% of the last 50 landed tasks (a GUESS) waited on a cold rebuild of a profile taken, or a gate meets the disk floor
-  with the trigger on.
-
-## 2026-11-25: what each tree leaves behind (451 T246)
-
-- **Weighed**: a landed task's copies in the git directory, one of them 335 MB, 1.7 GB of review snapshots and 6.2 GB of the working tree's
-  `.gencache`.
-- **Taken**: `snapshots_by_age` at a week, sized from the oldest read (the second line of `measurements.jsonl`); `landed_scratch` for the
-  git directory; the dead stores and a finished session's scratchpad under `scratch_by_age`; the age shares run by `low_disk` too.
-- **Reopens**: a review asks for a snapshot the sweep took.
-
-## 2026-11-27: inside a live build directory (451 T515)
-
-- **Weighed**: a reused tree is never idle, so its cache, 246.8 GB in all, was never reduced and the low-disk start freed nothing.
-- **Taken**: `incremental_by_age` at 48 h, then of build units too, pool trees included; the three ages priced are the first line of
-  `measurements.jsonl`.
-- **Rejected**: the age counted back from now, at the cost of a cold build in a tree left alone.
-- **Reopens**: over 5% of the last 50 landed tasks (a GUESS) had a gate or first build slowed by over a minute (a GUESS) by a directory
-  taken.
-
-## 2026-11-27: a landed task's scratch in the scratchpad (451 T517)
-
-- **Weighed**: 21.8 GB in a live session's scratchpad, where no age applies while the session runs.
-- **Taken**: `landed_scratch` reaches the landing session's scratchpad, by whole task number.
-- **Reopens**: a landing takes another task's scratch.
-
-## 2026-11-27: which pool trees stay warm (451 T526, 499 T96)
-
-- **Weighed**: a pool tree no handout could reach held 15 GiB; taken, its next builder's first checks take minutes in place of seconds.
-  The GM's words in 451 T301 put time before disk.
-- **Taken**: `idle_profiles` passes over the first trees in the registry's order, as many as the pool holds: the builder count and, since
-  499 T96, the spare trees a repair takes.
-- **Rejected**: keeping the count less the trees held, which chills a tree the next handout takes; and taking the kept trees' coverage
-  profiles, 23.2 GB, since coverage repairs build in them.
-- **Reopens**: the pool hands out a tree whose cache was taken.
-
 ## 2026-11-28: scratch no name explains, and what a build cannot hold (451 T523, 462 T301, 473 T03)
 
 - **Weighed**: 5.3 GB of scratch over 3 days old, 2.1 GB of it under `/tmp/claude-1000`; stray coverage files at the cache's root; and a cache share that waited for
@@ -226,3 +162,17 @@
 - **Rejected**: the hourly sweep, which would have to take that lock, and a refresh started meanwhile leaves without building; and a flat two
   incremental directories a crate, since a library and a program of one name share it.
 - **Reopens**: a refresh that compiles again a build this took, or a lane step kept waiting by a removal.
+
+## The budget held beside running builds (2026-12-25, S1008)
+
+- **Weighed**: `idle_profiles` and `variants_last` waited until no cargo or rustc ran anywhere, and with builders at work one nearly
+  always does: the caches held 259 GB against their 100 GB on 2026-12-19 (S1008's title, from 494 T61's line). The entry of 2026-12-22
+  had named this as its reopening case.
+- **Taken**: `live_kept` judges those two by the build directory, as it did the other shares: one that a live process holds a path
+  under, or whose run record names a live process, is passed over, and a build elsewhere holds nothing. Asked again before each
+  removal; a unit goes under its profile's cargo lock, and a profile is renamed before it is deleted, so that a build beginning
+  in it starts from an empty one.
+- **Rejected**: taking cargo's lock for a whole profile, since the lock's own file goes with the profile and a second build would
+  then lock another.
+- **Reopens**: a build fails or a live unit is built again because the sweep took what it was using; or the cache stands over its
+  budget with idle profiles left in it.

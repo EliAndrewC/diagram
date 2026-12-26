@@ -40,29 +40,20 @@ pub(crate) fn plan(c: &Config, now: SystemTime, listed: u64) -> Vec<Item> {
     };
     let mut out = aged(c, &root, now);
     let cutoff = now.checked_sub(c.age).unwrap_or(UNIX_EPOCH);
-    out.extend(if building(&c.proc).is_none() {
-        share(c, &live, &budgeted(c, cutoff, now, (0, listed)))
-    } else {
-        beside(c, &live, cutoff)
-    });
+    out.extend(share(c, &live, &budgeted(c, cutoff, now, (0, listed))));
     items(out, &live)
 }
 
-// The cache's whole share, planned while no build runs: what nothing can use and the idle profiles, then live variants for what those
-// leave short (`variants.rs`).
+// The cache's whole share: the dead build directories and the idle profiles, the prune's stale builds and the loose files, then live
+// variants for what those leave short (`variants.rs`). A build holds the build directory it is in and no other (`cargo::in_use`): were
+// the share to wait until none ran anywhere, it would seldom get its turn, since one nearly always does, and nothing would hold the
+// cache to its budget.
 // PROCESS: DISK_SWEPT_BY_AGE.variants_last
 fn share(c: &Config, live: &[PathBuf], asked: &Asked) -> Vec<(PathBuf, &'static str)> {
-    let dead = cargo::plan(c, asked.shells, live, asked.budget);
-    let mut out = merge(dead, beside(c, live, asked.cutoff));
+    let planned = cargo::plan(c, asked.cutoff, live, asked.budget);
+    let mut out = merge(planned, prune::plan(c, live));
+    out.extend(cargo::loose(c, asked.cutoff));
     out.extend(variants::plan(c, asked.budget.need, live, &out));
-    out
-}
-
-// What the cache's share plans whether or not a build runs: the dead build directories (`cargo::gone`), the prune's stale builds and
-// the loose files (`cargo::loose`, idle since `cutoff`).
-fn beside(c: &Config, live: &[PathBuf], cutoff: SystemTime) -> Vec<(PathBuf, &'static str)> {
-    let mut out = merge(cargo::gone(c, live), prune::plan(c, live));
-    out.extend(cargo::loose(c, cutoff));
     out
 }
 
@@ -192,16 +183,15 @@ pub(crate) fn landed_scratchpad(
     items(leftovers::scratchpad(c, feature, &ours, landed), &live)
 }
 
-// What a plan asks of the cache's share: loose files idle since `cutoff`, shells since `shells`, and the budget's shortfall.
+// What a plan asks of the cache's share: loose files and shells idle since `cutoff`, and the budget's shortfall.
 struct Asked {
     cutoff: SystemTime,
-    shells: SystemTime,
     budget: cargo::Budget,
 }
 
 // The cache's size budget: past `L7R_CACHE_BUDGET_GB` in all, the cache's share takes live trees' idle profiles (`evict.rs`) and then
 // every crate's variants past its newest few (`variants.rs`) until the cache is back within it, or `short` more bytes are free (the
-// low-disk trigger's shortfall), whichever asks more - never one in use, never while a build runs. What a dry run `listed` and left on
+// low-disk trigger's shortfall), whichever asks more - never one in a build directory in use. What a dry run `listed` and left on
 // the disk is counted as gone.
 // PROCESS: DISK_SWEPT_BY_AGE.idle_profiles
 fn budgeted(c: &Config, cutoff: SystemTime, now: SystemTime, (short, listed): (u64, u64)) -> Asked {
@@ -209,7 +199,6 @@ fn budgeted(c: &Config, cutoff: SystemTime, now: SystemTime, (short, listed): (u
     let need = total.saturating_sub(c.budget).max(short);
     Asked {
         cutoff,
-        shells: if total > c.budget { now } else { cutoff },
         budget: cargo::Budget {
             need: need.saturating_sub(listed),
             idle: now.checked_sub(c.cache_age).unwrap_or(UNIX_EPOCH),
@@ -246,61 +235,69 @@ fn items(found: Vec<(PathBuf, &'static str)>, live: &[PathBuf]) -> Vec<Item> {
         .collect()
 }
 
-// `make cache-clean`'s share alone, idle since `cutoff`, and the build that holds part of it: what [`beside`] plans goes while a build
-// runs elsewhere, every other share waits for none to run. Nothing where `/proc` cannot be read. `asked` is `budgeted`'s `short` and
+// `make cache-clean`'s share alone, idle since `cutoff`. Nothing where `/proc` cannot be read. `asked` is `budgeted`'s `short` and
 // `listed`.
 pub(crate) fn cache_plan(
     c: &Config,
     cutoff: SystemTime,
     now: SystemTime,
     asked: (u64, u64),
-) -> (Vec<Item>, Option<String>) {
-    let Some(live) = live_paths(&c.proc) else {
-        return (Vec::new(), None);
-    };
-    let build = building(&c.proc);
-    let found = if build.is_none() {
-        share(c, &live, &budgeted(c, cutoff, now, asked))
-    } else {
-        beside(c, &live, cutoff)
-    };
-    (items(found, &live), build)
+) -> Vec<Item> {
+    live_paths(&c.proc).map_or_else(Vec::new, |live| {
+        items(share(c, &live, &budgeted(c, cutoff, now, asked)), &live)
+    })
 }
 
-// Remove one entry of the plan unless a build has started since it was made: an eviction walks for seconds, and a build begun
-// meanwhile holds its profile from the moment it starts. The prune's entry goes unless a build wrote it since; a loose file whatever
-// runs, no build reading or writing one; a dead build directory whatever runs elsewhere, once proven dead and unheld again. Whether
-// it went.
+// Remove one entry of the plan made at `planned`, asked again first: an eviction walks for seconds, and a build may have begun
+// meanwhile. The prune's entry goes unless a build wrote it since; a loose file whatever runs, no build reading or writing one; a dead
+// build directory once proven dead and unheld again; the rest of the cache by [`untouched`], a variant under its profile's cargo lock
+// and a directory by [`remove_aside`]. Whether it went.
 // PROCESS: DISK_SWEPT_BY_AGE.live_kept
-pub(crate) fn take(c: &Config, item: &Item) -> bool {
-    let free = if item.why == prune::WHY {
-        prune::still_stale(c, &item.path, SystemTime::now())
-    } else if item.why == cargo::STRAY {
-        true
+pub(crate) fn take(c: &Config, item: &Item, planned: SystemTime) -> bool {
+    if item.why == prune::WHY {
+        prune::still_stale(c, &item.path, SystemTime::now()) && remove(item)
+    } else if item.why == cargo::STRAY || !item.path.starts_with(&c.cargo) {
+        remove(item)
     } else if item.why == cargo::DEAD || item.why == cargo::WITH_TREE {
-        cargo::still_dead(c, &item.path, live_paths(&c.proc).as_deref())
+        cargo::still_dead(c, &item.path, live_paths(&c.proc).as_deref()) && remove(item)
+    } else if item.why == variants::WHY {
+        // the live processes are read before the lock is taken, or our own hold on it would read as a build's; a build that came and
+        // went between the two wrote what it used, or finds the unit gone and builds it again
+        let live = live_paths(&c.proc);
+        variants::locked(c, &item.path)
+            .is_some_and(|_held| untouched(c, item, planned, live.as_deref()) && remove(item))
     } else {
-        !item.path.starts_with(&c.cargo) || building(&c.proc).is_none()
-    };
-    free && remove(item)
+        untouched(c, item, planned, live_paths(&c.proc).as_deref()) && remove_aside(item)
+    }
 }
 
-// The first live cargo, rustc or clippy process (`/proc/<pid>/comm`), as `<pid> <name>`: a build runs, so the cache's share waits. Read
-// from the processes because the run lock's record misses a bare `cargo build`.
+// Whether a cache entry is as the plan made at `planned` found it: nothing at or under it written since, and its build directory not in
+// use. False where `/proc` could not be read.
 // PROCESS: DISK_SWEPT_BY_AGE.live_kept
-pub(crate) fn building(proc: &Path) -> Option<String> {
-    const BUILDERS: [&str; 4] = ["cargo", "rustc", "clippy-driver", "cargo-llvm-cov"];
-    std::fs::read_dir(proc)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .find_map(|e| {
-            let comm = std::fs::read_to_string(e.path().join("comm")).unwrap_or_default();
-            let name = comm.trim();
-            BUILDERS
-                .contains(&name)
-                .then(|| format!("{} {name}", e.file_name().to_string_lossy()))
-        })
+fn untouched(c: &Config, item: &Item, planned: SystemTime, live: Option<&[PathBuf]>) -> bool {
+    let mut above = item.path.ancestors();
+    let target = above.find(|p| p.parent() == Some(c.cargo.as_path()));
+    target.zip(live).is_some_and(|(target, live)| {
+        !cargo::in_use(target, live, &c.proc) && idle(&item.path, planned)
+    })
+}
+
+// Remove a directory by renaming it first, in one step: a profile's tens of gigabytes take a while to delete, and a build that begins in
+// it meanwhile then starts from an empty profile, never from one losing files as it reads them. What a sweep that died left under the
+// other name goes before it.
+fn remove_aside(item: &Item) -> bool {
+    let name = item.path.file_name().unwrap_or_default();
+    let aside = Item {
+        path: item
+            .path
+            .with_file_name(format!("{}-going", name.to_string_lossy())),
+        bytes: item.bytes,
+        why: item.why,
+    };
+    let _ = remove(&aside);
+    !leftovers::credentials_kept(&item.path)
+        && std::fs::rename(&item.path, &aside.path).is_ok()
+        && remove(&aside)
 }
 
 // One build directory of the cache: its name, its size on disk, whether a live tree's (never removed whole), and when anything in

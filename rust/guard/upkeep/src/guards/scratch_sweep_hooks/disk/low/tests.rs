@@ -116,28 +116,32 @@ fn below_the_share_free_a_prompt_starts_one_eviction_an_hour_and_says_once_what_
 // Asserts DISK_SWEPT_BY_AGE.live_kept.
 // Asserts DISK_SWEPT_BY_AGE.low_disk.
 #[test]
-fn a_build_holds_the_eviction_s_cache_share_but_not_its_age_shares_or_the_prune() {
+fn a_build_elsewhere_holds_none_of_the_eviction_and_one_in_a_build_directory_holds_that_one() {
     let (_base, mut c) = world();
     c.exe = "/bin/true".into();
     c.space = Some((1000, 100));
     let now = SystemTime::now();
     assert!(trigger(&c, "sid", now));
-    std::fs::create_dir_all(c.proc.join("8")).unwrap();
-    std::fs::write(c.proc.join("8/comm"), "cargo\n").unwrap();
-    // the age shares run while a build holds the cache's: a loose entry idle four days goes
+    let build = |held: &str| {
+        let _ = std::fs::remove_dir_all(c.proc.join("8"));
+        std::fs::create_dir_all(c.proc.join("8/fd")).unwrap();
+        std::fs::write(c.proc.join("8/comm"), "cargo\n").unwrap();
+        std::os::unix::fs::symlink(c.cargo.join(held), c.proc.join("8/fd/3")).unwrap();
+    };
+    build("idle/debug/.cargo-lock");
+    // the age shares run too: a loose entry idle four days goes
     put(&c.root, &c.root.join("old.log"), 96);
     let dry = evict(&c, now, true);
     let listed = dry.stdout.contains("would remove") && c.root.join("old.log").exists();
     assert!(listed, "{}", dry.stdout);
     let held = evict(&c, now, false);
-    assert!(held.code == 1 && held.stdout.contains("a build runs (8 cargo)"));
     let swept = held.stdout.contains("old.log") && !c.root.join("old.log").exists();
-    assert!(swept, "{}", held.stdout);
+    assert!(held.code == 0 && swept, "{}", held.stdout);
     assert!(c.cargo.join("idle/cover-gate").exists());
-    assert!(evict(&c, now, false)
-        .stdout
-        .starts_with("evict: a build runs"));
-    // its stamp stands, though a build held part of it, since each retry walks the whole cache: not again within the hour
+    build("elsewhere/debug/.cargo-lock");
+    let ran = evict(&c, now, false);
+    assert!(ran.code == 0 && !c.cargo.join("idle/cover-gate").exists());
+    // its stamp stands, since each retry walks the whole cache: not again within the hour
     assert!(!trigger(&c, "sid", now));
     // another sweep holds the lock
     std::fs::remove_dir_all(c.proc.join("8")).unwrap();

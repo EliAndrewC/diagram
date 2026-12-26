@@ -585,8 +585,8 @@ scratch-sweep:  ## [project] remove finished sessions' scratch under /tmp/claude
 	@"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --scratch-sweep $(if $(DRY),dry,now)
 
 # THE DISK AND THE BUILD CACHE (451 T158, rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs; the GM 2026-11-22: "make sure that we clean
-# up after ourselves in terms of the file system"): the cache's share of the sweep alone, idle past HOURS (12, a GUESS knob), never while a
-# cargo or rustc process runs; DISK_FLOOR, the first line of make done and make land, refuses below the free-space
+# up after ourselves in terms of the file system"): the cache's share of the sweep alone, idle past HOURS (12, a GUESS knob), never in a
+# build directory a process holds; DISK_FLOOR, the first line of make done and make land, refuses below the free-space
 # floor (L7R_DISK_FLOOR_GB, 15, a GUESS knob), naming the largest build directories and the scratch worktrees; DISK_OK="<reason>" escapes,
 # recorded. make land, once it lands, removes the landed tasks' own /tmp/t<N> scratch (`landed`; left to the age rule where another
 # feature started a task of that number within the day) and names every scratch worktree (a registered worktree of the main checkout outside its .worktrees/, or of an old-shape session clone outside /diagram/.clones)
@@ -597,7 +597,7 @@ scratch-sweep:  ## [project] remove finished sessions' scratch under /tmp/claude
 # L7R_DISK_FREE_PCT (20, a GUESS knob) of the disk free, a prompt starts the same eviction (at most hourly) and the next prompt says
 # what it freed.
 # PROCESS: DISK_SWEPT_BY_AGE.idle_profiles
-cache-clean:    ## [project] free the build cache (~/.cache/l7r-cargo-target): a build directory proven dead (no code path builds into its name, every tree its dep-info names gone), what at its root is no build directory once idle (a loose file, a shell of cargo's markers alone; 451 T523), past the budget (L7R_CACHE_BUDGET_GB, 100) live trees' profiles idle HOURS (12), an idle tree's first, and a crate's variants past its newest 16, never while a build runs; and inside every live profile no process holds, a crate's incremental directories unwritten L7R_CACHE_STALE_HOURS (48) before the profile's last build, its newest kept while a manifest names the crate, a build elsewhere or not (451 T515); and first the builds a tree's own Cargo.lock says no code there can use (494 T97); names the scratch worktrees to remove (451 T158, T245)   [DRY=1] [HOURS=<n>]
+cache-clean:    ## [project] free the build cache (~/.cache/l7r-cargo-target): a build directory proven dead (no code path builds into its name, every tree its dep-info names gone), what at its root is no build directory once idle (a loose file, a shell of cargo's markers alone; 451 T523), past the budget (L7R_CACHE_BUDGET_GB, 100) live trees' profiles idle HOURS (12), an idle tree's first, and a crate's variants past its newest 16, never in a build directory a build is in; and inside every live profile no process holds, a crate's incremental directories unwritten L7R_CACHE_STALE_HOURS (48) before the profile's last build, its newest kept while a manifest names the crate, a build elsewhere or not (451 T515); and first the builds a tree's own Cargo.lock says no code there can use (494 T97); names the scratch worktrees to remove (451 T158, T245)   [DRY=1] [HOURS=<n>]
 	@$(if $(HOURS),L7R_CACHE_IDLE_HOURS="$(HOURS)" ,)"$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --scratch-sweep $(if $(DRY),cache-dry,cache) </dev/null
 # The sweep the lane's runners start each hour, run now (rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/hourly.rs, its knobs at the
 # top). It lists alone unless DRY=0 is given, that word and no other.

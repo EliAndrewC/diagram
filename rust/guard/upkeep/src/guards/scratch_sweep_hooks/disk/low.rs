@@ -2,8 +2,7 @@
 // starts `--scratch-sweep evict`, detached, at most once an hour ([`EVERY`]). The eviction takes the scratch the sweep takes by age,
 // what `make cache-clean` takes, and live trees' idle profiles and old variants (`sweep/evict.rs`, `sweep/variants.rs`) until the cache
 // is within its budget and the disk back at the share free, whichever asks more. It writes one line of what it freed, which the next
-// prompt says and removes. A build running anywhere holds the idle profiles and the variants; they are tried again at the next
-// eviction, an hour on.
+// prompt says and removes. A build holds the build directory it is in and no other.
 
 use std::fs::File;
 use std::path::PathBuf;
@@ -81,13 +80,16 @@ pub(in super::super) fn note(c: &Config) -> Option<String> {
 pub(in super::super) fn evict(c: &Config, now: SystemTime, dry: bool) -> Reply {
     let short = short(c);
     let cutoff = now.checked_sub(c.cache_age).unwrap_or(UNIX_EPOCH);
-    // the age shares first, a build running or not; then the cache's share, part of which a build holds
-    let run = || -> (Vec<sweep::Item>, Result<String, String>) {
+    // the age shares first, then the cache's share
+    let run = || -> (Vec<sweep::Item>, String) {
         let removed = |plan: Vec<sweep::Item>| -> Vec<sweep::Item> {
             if dry {
                 return plan;
             }
-            let gone: Vec<sweep::Item> = plan.into_iter().filter(|i| sweep::take(c, i)).collect();
+            let gone: Vec<sweep::Item> = plan
+                .into_iter()
+                .filter(|i| sweep::take(c, i, now))
+                .collect();
             let input = json!({ "session_id": c.keep });
             for item in &gone {
                 record(
@@ -105,17 +107,14 @@ pub(in super::super) fn evict(c: &Config, now: SystemTime, dry: bool) -> Reply {
         let dead = dead_builds(c, dry, "low-disk");
         let listed = if dry { total(&dead) } else { 0 };
         items.extend(dead);
-        let (plan, build) = sweep::cache_plan(c, cutoff, now, (self::short(c), listed));
+        let plan = sweep::cache_plan(c, cutoff, now, (self::short(c), listed));
         items.extend(removed(plan));
-        match build {
-            None => (items, Ok(verb)),
-            Some(build) => (items, Err(build)),
-        }
+        (items, verb)
     };
     let result = if dry { Some(run()) } else { locked_by(c, run) };
     let pct = (c.free_at * 100.0).round();
     let (stdout, code) = match result {
-        Some((items, Ok(verb))) => {
+        Some((items, verb)) => {
             let total = total(&items);
             // `make disk-audit` asks this dry with the disk above the share too: not "under" then
             let disk = if short > 0 { "under" } else { "at or above" };
@@ -147,23 +146,6 @@ pub(in super::super) fn evict(c: &Config, now: SystemTime, dry: bool) -> Reply {
                 }
             }
             (super::super::report(&items, &verb) + &line + "\n", 0)
-        }
-        Some((items, Err(build))) => {
-            // a build held the rest of the cache's share, but the prune inside live profiles, the dead build directories and the loose
-            // files went. The stamp stands, so the rest is tried again in an hour, as any eviction ([`EVERY`]).
-            let aged = if items.is_empty() {
-                String::new()
-            } else {
-                super::super::report(&items, if dry { "would remove" } else { "removed" })
-            };
-            (
-                format!(
-                    "{aged}evict: a build runs ({build}); of the build cache only the stale builds in live profiles, the dead \
-                     build directories and the loose files {}\n",
-                    if dry { "would go" } else { "taken" }
-                ),
-                1,
-            )
         }
         None => ("evict: another sweep holds the lock\n".to_owned(), 1),
     };

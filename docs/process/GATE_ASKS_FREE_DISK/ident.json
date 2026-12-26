@@ -21,7 +21,7 @@
     {"tests": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/tests.rs", "why": "what the sweeps take and what they leave, which is DISK_SWEPT_BY_AGE's, and how the paths, the knobs and the disk are read"},
     {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::DRY=1 lists the dead one", "why": "what the sweeps take and what they leave, which is DISK_SWEPT_BY_AGE's, and how the paths, the knobs and the disk are read"},
     {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::DRY=1 removes nothing", "why": "what the sweeps take and what they leave, which is DISK_SWEPT_BY_AGE's, and how the paths, the knobs and the disk are read"},
-    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::a build runs: the dead one removed, the rest left for the next run", "why": "what the sweeps take and what they leave, which is DISK_SWEPT_BY_AGE's, and how the paths, the knobs and the disk are read"},
+    {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::a build runs elsewhere: the dead one removed, the live one kept", "why": "what the sweeps take and what they leave, which is DISK_SWEPT_BY_AGE's, and how the paths, the knobs and the disk are read"},
     {"tests": "tests/hooks/test-scratch-sweep-hooks.sh::the dead one removed, the live one kept", "why": "what the sweeps take and what they leave, which is DISK_SWEPT_BY_AGE's, and how the paths, the knobs and the disk are read"}
   ]
 }
