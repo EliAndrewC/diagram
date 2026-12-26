@@ -29,3 +29,18 @@
   would show a fault where there is none.
 - **Taken**: `asking_not_empty`.
 - **Reopens**: a question that stood past the bound and that the line did not name.
+
+## The kept line read through the gate, or by the script (2026-12-26, S1248)
+
+- **Weighed**: a further attempt after 470 T162, not enough because it took the making of the line out of the redraw and left the start
+  of the gate in it: the script asking the gate for the kept line, against the script reading the file itself.
+- **Taken**: `kept_line_shown`, read by the script, and `refresh_beside`, started by it. The file has a second line, the time the first
+  was made, since the shell cannot ask a file's age without starting a program. The gate is asked only where no line may be shown.
+- **Rejected**: a longer wait in the status program: it is a file of the GM's own, outside this repository, and a longer wait hides the
+  cause.
+- **Reopens**: any timeout in the day S2031 counts. That they end is not shown: in 2 of 39 redraws the shell alone took more than half a
+  second to start, which no script can mend.
+- **Measurements**: where the half second went, and the old script against the new
+  - `2026-12-26T20-46-43Z`: 153 timeouts on 2026-12-25. Of 39 redraws taken apart, 4 passed 0.5 s; in 3 the gate and its refresh took
+    507 to 642 ms. By turns, the middle run fell from 54 to 23 ms, and 1 of 111 old runs and none of 112 new ones passed 0.5 s, too few
+    to tell the two apart on that

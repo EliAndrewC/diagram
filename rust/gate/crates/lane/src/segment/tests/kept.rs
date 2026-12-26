@@ -163,8 +163,18 @@ fn the_refresh_keeps_the_line_as_made_and_makes_none_while_another_holds_its_loc
         (0, "", "")
     );
     let made = std::fs::read_to_string(kept_file(root)).unwrap();
-    assert_eq!(made, ask(&["segment"], root).stdout);
-    assert!(made.ends_with(&segment(root)));
+    // the line, then the second it was made, which the script reads the line's age from
+    let (line, at) = made.split_once('\n').unwrap();
+    assert_eq!(format!("{line}\n"), ask(&["segment"], root).stdout);
+    assert!(format!("{line}\n").ends_with(&segment(root)));
+    let now = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH);
+    let age = now.unwrap().as_secs() - at.trim_end().parse::<u64>().unwrap();
+    assert!(age < 600, "{made}");
+    // the time is never shown
+    assert_eq!(
+        ask(&["segment", "--cached"], root).stdout,
+        format!("{line}\n")
+    );
     std::fs::remove_file(kept_file(root)).unwrap();
     let lock = root.join(".git/l7r-lane").join(kept::LOCK);
     let _held = l7r_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();

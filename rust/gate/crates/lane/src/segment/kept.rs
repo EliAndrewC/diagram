@@ -15,6 +15,11 @@
 // its refresh. A line older than [`STALE`] is never shown, so a refresh that keeps failing gives no segment rather than an old
 // one.
 //
+// The script reads the kept file itself and starts no `--cached` while the line may be shown (S1248): under builder load the start
+// of this binary and of its refresh alone took 507 and 642 ms (2026-12-26). The file therefore holds a second line, the time its
+// first was made in seconds since 1970, since the shell cannot ask a file's age without a process. The script's `fresh` and
+// `stale` are [`FRESH`] and [`STALE`], held equal by a test; `--cached` still answers where there is no line to show.
+//
 // A blank redraw says why. `usage_cap.py` logs it only as empty, and the streams of the detached refresh are closed, so its cause
 // would be written nowhere. Each blank redraw therefore adds one line to [`BLANK_LOG`]: the age of the kept line, and how its
 // refresh ended (not started, still running, or an exit such as [`LOCKED`] or [`UNWRITTEN`]). It is not said on stderr, because
@@ -34,11 +39,11 @@ pub(crate) const LOCK: &str = "segment.lock";
 
 // A kept line younger than this is shown and no refresh started. GUESS knob: it is under the status line's 15 s redraw, so each
 // regular redraw asks for one refresh and an extra one between them, as a message causes, for none.
-const FRESH: Duration = Duration::from_secs(10);
+pub(super) const FRESH: Duration = Duration::from_secs(10);
 
 // A kept line older than this is never shown. GUESS knob: eight redraws, longer than any one refresh should take under load. The
 // status line's own fallback (`SEGMENT_KEEP` of `usage_cap.py`, 60 s) has ended by then too.
-const STALE: Duration = Duration::from_secs(120);
+pub(super) const STALE: Duration = Duration::from_secs(120);
 
 // How long a redraw with no line to show waits for its refresh. GUESS knob: it leaves room within the 0.5 s timeout for the
 // script and this binary to start.
@@ -162,9 +167,13 @@ fn age_of(kept: &Path) -> Option<Duration> {
     Some(SystemTime::now().duration_since(at).unwrap_or_default())
 }
 
-// The kept line's text, nothing where it cannot be read.
+// The kept line's text without the time under it, nothing where it cannot be read.
 fn read(kept: &Path) -> String {
-    std::fs::read_to_string(kept).unwrap_or_default()
+    let text = std::fs::read_to_string(kept).unwrap_or_default();
+    text.split_inclusive('\n')
+        .next()
+        .unwrap_or_default()
+        .to_owned()
 }
 
 // `exe lane segment --refresh` from `cwd`, its streams closed and in a process group of its own, so the status line's pipes end with
@@ -223,7 +232,12 @@ pub(super) fn made(common: &Path, cwd: &Path, asks: &dyn Asks) -> Made {
     };
     let kept = file(common);
     let draft = kept.with_extension(format!("{}", std::process::id()));
-    let line = format!("{}\n", super::line(common, cwd, asks));
+    let line = super::line(common, cwd, asks);
+    let at = SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs();
+    let line = format!("{line}\n{at}\n");
     if std::fs::write(&draft, line).is_ok() && std::fs::rename(&draft, &kept).is_ok() {
         Made::Kept
     } else {

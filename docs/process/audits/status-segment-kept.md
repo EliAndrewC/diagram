@@ -1,7 +1,7 @@
 ---
 kind: adopted
 title: the status segment's line kept and refreshed beside the redraw
-for: the status line's lane segment never drops out for a redraw - the redraw (`l7r-gate lane segment --cached`, `scripts/statusline-segment`) prints the line kept in `<git common dir>/l7r-lane/segment.txt` and starts a detached `lane segment --refresh` where it is older than FRESH, waits WAIT for one only where nothing showable is kept, and never shows a line older than STALE (rust/gate/crates/lane/src/segment/kept.rs, 470 T162)
+for: the status line's lane segment never drops out for a redraw - the redraw (`scripts/statusline-segment`) prints the line kept in `<git common dir>/l7r-lane/segment.txt` and starts a detached `lane segment --refresh` where it is older than FRESH, asks `l7r-gate lane segment --cached`, which waits WAIT for one only where nothing showable is kept, and never shows a line older than STALE (rust/gate/crates/lane/src/segment/kept.rs, 470 T162, S1248)
 measured: 2026-12-06
 measurement: ~/.cache/usage-cap-segment/failures.log, 03:49Z-04:02Z: 26 redraws past usage_cap.py's 0.5 s timeout and 1 exit 3 (a test's scratch repository), no empty run. At load 15 (23:09 local): the inline segment 92 to 429 ms over 20 runs (sorted 92 96 99 104 104 108 109 123 127 128 134 218 223 239 275 276 278 286 316 429); its child processes each 11 to 95 ms (git rev-parse, for-each-ref, rev-list, date) and a bare /bin/true 16 to 37 ms; make lane's whole status, whose hand-in reading the validation queue now takes, 0.63 s wall
 command: for i in $(seq 1 20); do s=$(date +%s%N); scripts/statusline-segment >/dev/null; e=$(date +%s%N); echo $(( (e-s)/1000000 )); done | sort -n; tail ~/.cache/usage-cap-segment/failures.log
@@ -34,3 +34,7 @@ ranking behind the queued count held 260 MB of it, both logs parsed whole the mo
 up to COUNT_KEPT_S (300 s) by whoever ranked last (`policy/count.rs`), the lane's text is read from its last LOG_END (4 MB, about eight
 days) and further back only for the newest batch, take of main or snapshot (`segment/recent.rs`), and the rest is read from the kept
 index. Both are GUESS knobs. The count can lag by five minutes: a tree handed out still reads its own ranking.
+
+The timeouts that went on (S1248, 2026-12-26): the redraw read one file, but through a start of the gate, which it waited for, and that
+start and the refresh's alone pass 0.5 s on a busy machine. The script now reads the file itself. The figures, and what is left, stand in
+`docs/process/STATUS_SEGMENT_KEPT/history.md`.

@@ -2,6 +2,7 @@
   "label": "RULED",
   "summary": "The status line never drops out, and calls a held tree empty only where nothing fills or holds it",
   "triggers": [
+    {"kind": "looks", "task": "S1248", "rule": "kept_line_shown", "figures": {"works": {"by_hand": "the session: grep -c '^<day>.*timeout' ~/.cache/usage-cap-segment/failures.log over a whole day of builder load; 153 on 2026-12-25, above 0 is a miss"}, "unbroken": {"by_hand": "the session: the lines of a day in <git common dir>/l7r-lane/segment-blank.log; none on 2026-12-25, above 0 is a miss"}, "used": {"by_hand": "the session: the lines of <git common dir>/l7r-lane/segment.txt, the line and the time under it; below 2 is a miss, the script then asking the gate each time"}}},
     {
       "kind": "event",
       "case": "the GM reporting the line gone again, or one day's timeouts counted at any number under a load of builders"
@@ -10,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "l7r-gate lane segment --cached, run by scripts/statusline-segment (rust/gate/crates/lane/src/segment/kept.rs)"
+      "what": "scripts/statusline-segment, which reads the kept line itself and asks l7r-gate lane segment --cached where none may be shown (rust/gate/crates/lane/src/segment/kept.rs)"
     },
     {
       "kind": "tool",
@@ -27,6 +28,10 @@
     {
       "tests": "rust/gate/crates/lane/src/segment/tests/kept.rs",
       "why": "the segment run outside a repository; a test that asserts a rule of this card names it"
+    },
+    {
+      "tests": "rust/gate/crates/lane/src/segment/tests/script.rs",
+      "why": "which verb the script asks of an older or a newer build; a test that asserts a rule of this card names it"
     },
     {
       "tests": "rust/gate/crates/lane/src/segment/tests/active.rs",

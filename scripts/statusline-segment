@@ -7,16 +7,29 @@
 # review), 4 queued`, the GM's words (470 T127, T129, T155; its parts: `rust/gate/crates/lane/src/segment.rs`, `l7r-gate lane segment`;
 # its words and order the template `docs/settings/status-line.jinja`, 499 T44).
 #
-# THE LOGIC IS THE GATE'S, RUN FROM THE BUILD ALREADY MADE: develop's last good build of `l7r-gate` (`scripts/hooks/lib/tool-source.sh`,
-# `<home>/.cache/l7r-tools/good/`), never cargo or make; no build there, or one from before the verb, prints nothing. THE REDRAW
-# WAITS FOR NOTHING (470 T162, `segment/kept.rs`): `--cached` prints the line kept in the git common directory
-# (`l7r-lane/segment.txt`) and starts a refresh beside it, detached, where that line is older than 10 s - a run that made the line
-# itself started six or more processes in turn and passed the 0.5 s timeout under builder compile load (26 dropouts, 2026-12-06
-# 03:49Z-04:02Z). Every tree shows the same line, the coordinator's included. A BUILD FROM BEFORE 470 T162 refuses `--cached` (exit 2, its
-# usage), so its refusal falls back to the plain `lane segment` (470 T163): the script never needs a newer build than the one present,
-# and the refusal's usage is held back, never shown.
+# THE REDRAW STARTS NOTHING IT WAITS FOR (470 T162, S1248; `segment/kept.rs`): the shell reads the line kept in the git common
+# directory (`l7r-lane/segment.txt`: the line, then the second it was made) and prints it, and where it is older than `fresh` starts
+# `l7r-gate lane segment --refresh` beside it, in a process group of its own. While builders compile, a start of the gate that was waited
+# for took over 0.5 s by itself. Every tree shows the same line, the coordinator's included.
+#
+# THE GATE ANSWERS where no line may be shown (none kept, one past `stale`, or one with no time under it, from a build before S1248):
+# `--cached` waits a little for a refresh and logs a blank. The gate is develop's last good build (`scripts/hooks/lib/tool-source.sh`,
+# `<home>/.cache/l7r-tools/good/`), never cargo or make; no build there prints nothing. A BUILD FROM BEFORE 470 T162 refuses
+# `--cached` (exit 2, its usage), so its refusal falls back to the plain `lane segment` (470 T163), the refusal's usage never shown.
 cd "${BASH_SOURCE[0]%/*}/.." 2>/dev/null || exit 0
 gate=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}/good/l7r-gate
 [ -x "$gate" ] || exit 0
+# seconds, `FRESH` and `STALE` of `segment/kept.rs`
+fresh=10 stale=120
+# the git common directory, found with no process: a worktree's `.git` is a file naming `<common>/worktrees/<name>`
+common=.git
+[ -f .git ] && read -r _ common <.git && common=${common%/worktrees/*}
+{ IFS= read -r line && read -r at; } 2>/dev/null <"$common/l7r-lane/segment.txt"
+if [[ -n $line && $at =~ ^[0-9]+$ ]] && ((EPOCHSECONDS - at <= stale)); then
+  printf '%s\n' "$line"
+  # job control gives the refresh its own process group, so a kill of the redraw's group does not reach it
+  ((EPOCHSECONDS - at < fresh)) || { set -m; "$gate" lane segment --refresh </dev/null >/dev/null 2>&1 & }
+  exit 0
+fi
 line=$("$gate" lane segment --cached 2>/dev/null) && { [ -z "$line" ] || printf '%s\n' "$line"; exit 0; }
 exec "$gate" lane segment 2>/dev/null

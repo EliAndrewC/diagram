@@ -1,6 +1,6 @@
 The status line never drops out, and calls a held tree empty only where nothing fills or holds it
 
-- `kept_line_shown`: a redraw prints the line kept in the lane's `segment.txt` and does no other work.
+- `kept_line_shown`: a redraw prints the line kept in the lane's `segment.txt`, starts no program it waits for, and does no other work.
 - `refresh_beside`: where that line is older than `FRESH` (10 s, a GUESS), a refresh starts on its own, and the next redraw shows what
   it made. One refresh runs at a time.
 - `stale_not_shown`: a line older than `STALE` (120 s, a GUESS) is never shown.
