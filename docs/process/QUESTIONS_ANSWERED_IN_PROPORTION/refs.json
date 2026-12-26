@@ -143,6 +143,8 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
@@ -343,6 +345,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
       "name": "rust/gate/crates/task_add/src/task_add/questions.rs"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/tests/questions.rs"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",

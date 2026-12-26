@@ -82,6 +82,7 @@
     "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/CLAUDE.md",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
@@ -224,6 +225,10 @@
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
+      "name": "rust/gate/crates/lane_watch/src/turns/tests.rs"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
       "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/queued.rs"
     },
     {
@@ -242,6 +247,10 @@
   "rules": [
     {
       "file": "Makefile",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.busy_day_said"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.busy_day_said"
     },
     {

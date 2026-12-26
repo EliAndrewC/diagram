@@ -19,6 +19,8 @@
 // record (`l7r_base::once`). It names the count and the wake, and advises sending the calls together in one message. It never
 // refuses, because a long wake can be right, as for a question from the GM that needs reading.
 //
+// A HUNT OR A MEND BY HAND is refused past a setting's commands in a row (`by_hand`), whatever the wake's own count.
+//
 // THE GM'S MID-TURN MESSAGE. A message that the GM types while a turn runs reaches the session beside a tool result (a
 // `queued_command` attachment, origin human), and can wait minutes for a line in reply. Where the walk over the wake meets such a
 // message, `PreToolUse` says so on the next call, below the bar too, once a message (its time in the said-once record), and
@@ -30,6 +32,8 @@
 // wake, `t` now (the writer's own), `turns` (tool-calling turns) and `calls` (every assistant message, the final words' too). It
 // is a `Phase` line because a new `ev` would join the time-gap stream that every reader books (`measure::events::ASIDE`), while
 // no category takes this `src`, so it books no seconds.
+
+mod by_hand;
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -271,6 +275,20 @@ pub(crate) fn judge(
             let _ = append_row_with(clone, None, row, env);
         }
         return Vec::new();
+    }
+    if let Some(said) = by_hand::judged(&common_git_dir(clone), &event.input) {
+        let (did, detail, answers) = match said {
+            by_hand::Said::Escaped(why) => ("escaped", why, Vec::new()),
+            by_hand::Said::Refused(text, n) => (
+                "blocked",
+                format!("{n} in a row"),
+                vec![Answer::Refuse(text)],
+            ),
+        };
+        log::fire("wake-calls", did, &detail, "by-hand", &event.input, session);
+        if !answers.is_empty() {
+            return answers;
+        }
     }
     let bar = env("WAKE_CALLS_BAR")
         .and_then(|b| b.parse().ok())

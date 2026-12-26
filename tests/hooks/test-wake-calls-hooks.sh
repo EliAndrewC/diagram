@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-wake-calls-hooks.sh - prove wake-calls-hooks still bites (feature 470 T60): the coordinating session's fifth tool-calling turn
 # since a task-notification is noticed, naming the count and the one-call batch, once a wake (468 T107); its fourth turn, a turn's
-# second parallel call, a subagent and a clone with no pool pass; a Stop writes the wake's Phase line. Red when the guard is deleted: no notice, no line.
+# second parallel call, a subagent and a clone with no pool pass; a Stop writes the wake's Phase line; the ninth command of its own in a row is refused (S1780). Red when the guard is deleted: no notice, no line.
 set -u
 HOOK="$(cd "$(dirname "$0")" && pwd)/wake-calls-hooks.sh"
 pass=0 fail=0
@@ -57,6 +57,15 @@ expect_quiet "" u6
 transcript 5
 expect_quiet a1 u5
 WAKE_CALLS_BAR=9 expect_quiet "" u5
+
+# --- a hunt by hand past the setting: the ninth command in a row refused with the one that hands it over
+# Asserts COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over.
+transcript 9
+run "" PreToolUse u9
+if [ "$RC" -eq 2 ] && grep -qF 'make task-add FORM=file BUGFIX=1' <<< "$OUT"; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected the ninth command refused, got rc=$RC: $OUT"; fi
+transcript 8
+expect_quiet "" u8
+transcript 5
 
 # --- the Stop's line
 # Asserts TOOL_CALLS_BATCHED.wake_count_logged.

@@ -76,6 +76,7 @@ use crate::log;
 use crate::tier::{at, line, lines, CLOSES, TAKEN};
 
 mod again;
+mod busy_day;
 mod carry;
 mod checkout;
 mod closes;
@@ -268,6 +269,7 @@ fn pass(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
         let ended = run(t, nth, &at, &d, first.as_deref());
         again::report(t, nth)?;
         look::filed(t)?;
+        busy_day::filed(t)?;
         if !ended? && first.is_none() {
             return Ok(true);
         }

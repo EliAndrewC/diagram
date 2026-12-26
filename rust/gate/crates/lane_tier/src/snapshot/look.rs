@@ -45,22 +45,40 @@ pub(super) fn filed(t: &Tier) -> Result<(), String> {
     let Err(why) = filing.filed(t.common) else {
         return Ok(());
     };
+    unfiled(
+        t,
+        EVENT,
+        "the look at how rightly new tasks are typed",
+        (&why, &filing),
+    )
+}
+
+// The `owed` line of a `filing` that is due and failed for `why`: `what` it files, under `event`, one a [`SAID_S`].
+//
+// # Errors
+// A line of the log that could not be written.
+pub(super) fn unfiled(
+    t: &Tier,
+    event: &str,
+    what: &str,
+    (why, filing): (&str, &Filing),
+) -> Result<(), String> {
     let now = (t.now)();
     let said = |r: &serde_json::Value| {
-        r["event"] == "owed" && r["why"] == EVENT && now - r["at"].as_f64().unwrap_or(0.0) < SAID_S
+        r["event"] == "owed" && r["why"] == event && now - r["at"].as_f64().unwrap_or(0.0) < SAID_S
     };
     if lines(t.common).iter().any(said) {
         return Ok(());
     }
     let said = format!(
-        "lane: the look at how rightly new tasks are typed is due and could not be filed ({why}) - file it from the coordinator's tree, {}: {}",
-        tree.display(),
+        "lane: {what} is due and could not be filed ({why}) - file it from the coordinator's tree, {}: {}",
+        Layout::from_common(t.common).coordinator().display(),
         filing.command()
     );
     line(
         t.common,
         "owed",
-        &json!({"why": EVENT, "at": now, "line": said}),
+        &json!({"why": event, "at": now, "line": said}),
     )
 }
 

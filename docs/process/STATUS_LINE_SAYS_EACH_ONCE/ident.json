@@ -21,6 +21,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_watch/src/turns/tests.rs::an_ended_day_past_either_line_waits_to_be_filed", "why": "the day filed as a task, COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed, asserted there"},
     {
       "tests": "rust/gate/crates/lane/src/segment/tests/",
       "why": "what each stage's phrase reads in each state, how the line is kept and redrawn (STATUS_SEGMENT_KEPT) and what a template's fields hold; a test that asserts a rule of this card names it"

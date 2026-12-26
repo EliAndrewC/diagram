@@ -21,6 +21,7 @@ mod archive_rollover;
 mod bisect;
 mod briefing;
 mod built_times;
+mod busy_day;
 mod category;
 mod claims_owed;
 mod closing;

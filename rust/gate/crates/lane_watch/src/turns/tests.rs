@@ -7,7 +7,7 @@ use l7r_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::{busy, cause, cli, count, file, kept, local_day, spoke_line, BAR};
-use l7r_lane_facts::shown;
+use l7r_lane_facts::{busy_day, shown};
 
 // The local day five hours behind UTC, with no `date` started.
 fn day(hour: &str) -> Option<String> {
@@ -124,7 +124,7 @@ fn a_reading_adds_only_what_is_new() {
     let last = typed().to_string();
     write!(f, "no record\n{}", &last[..40]).unwrap();
     count(&d, &t, &day).unwrap();
-    let days = json!({"2026-12-24": {"turns": {"gm": 1}, "tokens": 1023, "words": 0, "lines": 0, "spoke": 0, "held": 0}, "before": {"turns": {"gm": 1}, "tokens": 0, "words": 0, "lines": 0, "spoke": 0, "held": 0}});
+    let days = json!({"2026-12-24": {"turns": {"gm": 1}, "tokens": 1023, "words": 0, "lines": 0, "spoke": 0, "held": 0, "hours": {"2026-12-24T12": 0}}, "before": {"turns": {"gm": 1}, "tokens": 0, "words": 0, "lines": 0, "spoke": 0, "held": 0, "hours": {"2026-12-24T03": 0}}});
     assert_eq!(kept(&d)["days"], days);
     count(&d, &t, &day).unwrap();
     assert_eq!(kept(&d)["days"], days);
@@ -138,7 +138,7 @@ fn a_reading_adds_only_what_is_new() {
     let got = &kept(&d)["days"]["2026-12-24"];
     assert_eq!(
         got,
-        &json!({"turns": {"gm": 3}, "tokens": 3046, "words": 0, "lines": 0, "spoke": 0, "held": 0})
+        &json!({"turns": {"gm": 3}, "tokens": 3046, "words": 0, "lines": 0, "spoke": 0, "held": 0, "hours": {"2026-12-24T12": 0}})
     );
 }
 
@@ -193,7 +193,7 @@ fn the_command_prints_a_row_a_day() {
     let said = cli(&d, Some(&t), None, &day);
     assert_eq!((said.code, said.stdout.lines().count()), (0, 1));
     let turns = |n: u64| json!({"turns": {"command": n}, "tokens": 255_000_000});
-    let state = json!({"files": {t.display().to_string(): {"at": 0, "request": ""}}, "ends": true,
+    let state = json!({"files": {t.display().to_string(): {"at": 0, "request": ""}}, "ends": true, "hours": true,
         "days": {"2026-12-23": turns(301), "2026-12-22": turns(300), "2026-12-21": turns(9)}});
     let mut state = state;
     state["days"]["2026-12-23"]["quiet"] = json!({"command": 41, "hook": 2});
@@ -204,7 +204,7 @@ fn the_command_prints_a_row_a_day() {
         .lines()
         .map(|l| l.split_whitespace().collect())
         .collect();
-    assert_eq!(rows.len(), 13, "{said}");
+    assert_eq!(rows.len(), 16, "{said}");
     assert!(said.contains("\nturns the GM did not start, 2026-12-23: 301, - of them showed the GM a text (- words in all), - texts held back\n"));
     assert_eq!(rows[1][..4], ["2026-12-22", "300", "0", "300"]);
     // a day whose words and lines were never counted
@@ -337,7 +337,7 @@ fn counts_kept_without_the_lines_are_made_again() {
         let got = &kept(&d)["days"]["2026-12-24"];
         assert_eq!(
             got,
-            &json!({"turns": {"command": 1}, "tokens": 23, "words": 2, "lines": 1, "spoke": 1, "held": 0})
+            &json!({"turns": {"command": 1}, "tokens": 23, "words": 2, "lines": 1, "spoke": 1, "held": 0, "hours": {"2026-12-24T12": 1}})
         );
     }
     old(json!({ &name: place, "/gone.jsonl": place }));
@@ -347,7 +347,7 @@ fn counts_kept_without_the_lines_are_made_again() {
     let got = &kept(&d)["days"]["2026-12-24"];
     assert_eq!(
         got,
-        &json!({"turns": {"command": 10}, "tokens": 28, "words": 1, "lines": 1, "spoke": 1, "held": 0})
+        &json!({"turns": {"command": 10}, "tokens": 28, "words": 1, "lines": 1, "spoke": 1, "held": 0, "hours": {"2026-12-24T12": 1}})
     );
     // a transcript that cannot be read again fails the reading, and the counts stand
     old(json!({ &name: place }));
@@ -522,4 +522,47 @@ fn an_ended_day_keeps_its_figure_once() {
             .starts_with(said.unwrap_or_default()));
     }
     assert_eq!(shown::day_said(&d), None);
+}
+
+// Would catch a call of a tool uncounted or counted by its message, an ended day past either line not kept, one below both kept, and a day
+// that still runs held to them.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed.
+#[test]
+fn an_ended_day_past_either_line_waits_to_be_filed() {
+    let ended = |name: &str, wakes: usize, calls: usize| {
+        let (d, t) = scratch(name);
+        let on = |mut r: Value, at: &str| {
+            r["timestamp"] = json!(at);
+            r
+        };
+        let wake = || on(notice("<task-id>b1</task-id>"), "2026-12-24T12:00:00Z");
+        let mut ran = reply("r1", 5);
+        ran["message"]["content"] = json!(vec![json!({"type": "tool_use", "id": "u"}); calls]);
+        let mut all = vec![wake(); wakes];
+        all.push(on(typed(), "2026-12-24T12:30:00Z"));
+        all.push(on(ran, "2026-12-24T13:00:00Z"));
+        put(&t, &all);
+        let local = |h: &str| Some(h[..10].to_owned());
+        count(&d, &t, &local).unwrap();
+        assert_eq!(busy_day::waiting(&d), None);
+        let next = on(notice("<task-id>b1</task-id>"), "2026-12-25T12:00:00Z");
+        put(&t, &[next]);
+        count(&d, &t, &local).unwrap();
+        busy_day::waiting(&d)
+    };
+    // two hours at work: 24 wakes and 160 commands stand at the lines
+    assert_eq!(ended("turns-pace-at", 24, 160), None);
+    let [day, said, figures] = ended("turns-pace-wakes", 25, 3).unwrap();
+    assert_eq!(day, "2026-12-24");
+    assert_eq!(said, "was woken 12.5 times an hour without the GM and ran 1.5 commands an hour (the lines: 12 and 80)");
+    let rows: Vec<Vec<&str>> = figures
+        .lines()
+        .map(|l| l.split_whitespace().collect())
+        .collect();
+    assert_eq!(
+        rows[2][..8],
+        ["2026-12-24", "2", "25", "12.5", "3", "1.5", "1", "25"]
+    );
+    let [_, said, _] = ended("turns-pace-commands", 1, 161).unwrap();
+    assert!(said.contains("ran 80.5 commands an hour"), "{said}");
 }

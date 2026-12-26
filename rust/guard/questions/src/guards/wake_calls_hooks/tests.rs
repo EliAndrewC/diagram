@@ -10,13 +10,13 @@ use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
 use l7r_os::tempdir::TempDir;
 
-fn put(path: &Path, text: &str) {
+pub(super) fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, text).unwrap();
 }
 
 // A clone `c` with a pool of one tree, and its events directory.
-fn world(tag: &str) -> (TempDir, PathBuf) {
+pub(super) fn world(tag: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(&format!("guard-wake-calls-{tag}"));
     let base = dir.path().canonicalize().unwrap();
     let clone = base.join("c");
@@ -25,11 +25,11 @@ fn world(tag: &str) -> (TempDir, PathBuf) {
     (dir, clone)
 }
 
-fn user(content: &str, t: &str) -> Value {
+pub(super) fn user(content: &str, t: &str) -> Value {
     json!({"type": "user", "timestamp": t, "message": {"role": "user", "content": content}})
 }
 
-fn result(id: &str) -> Value {
+pub(super) fn result(id: &str) -> Value {
     json!({"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": id}]}})
 }
 
@@ -70,7 +70,7 @@ fn transcript(clone: &Path, wake: &str, turns: usize) -> String {
     path.to_string_lossy().into_owned()
 }
 
-fn ask(clone: &Path, name: &str, input: &Value) -> Vec<Answer> {
+pub(super) fn ask(clone: &Path, name: &str, input: &Value) -> Vec<Answer> {
     l7r_os::log::quiet();
     l7r_text::env::set("L7R_EVENTS_DIR", clone.join("events"));
     let e = Event {

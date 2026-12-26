@@ -62,6 +62,10 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   The cap, `FOREGROUND_S` (5 s), is a GUESS, the GM's own figure, to be tuned by trying. The guard's notice says to go on and not
   run the call again. It is said once until the cap changes or a compaction forgets it, and at each `SLOW` call. Who the session
   is, `main_session_alone` and `pool_required` say: a builder's checks are held in its foreground, so it passes.
+- **`hunt_handed_over`, `busy_day_filed`: told to hand work over, the session went on by hand.** Each command of its own that ends in
+  the background wakes it again, and the GM's question waits. The refusal prints a filing whole, because each field it lacked cost a try.
+  A batch counts once, so that batching never costs. A day's rates rise with the tasks landed too, so its task asks first whether they are
+  wrong. The figures: `docs/records/measurements/2026-12-25/standalone-s1780-by-hand/results.md`.
 - **`ends_own_sessions`: ending what it started is part of orchestrating, and a request for leave leaves the work waiting.** The
   session had made itself a rule against it, after once ending its own process by a parent pid it had looked up. Hence what is
   read first: the tree and the command line say whose a process is, where a pid does not. It stops at what the session started,

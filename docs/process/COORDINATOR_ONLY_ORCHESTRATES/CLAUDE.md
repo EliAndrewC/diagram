@@ -43,12 +43,23 @@ alone:
   `coordinator-foreground-s` (5 s, a GUESS; 0 lifts the cap); one running a make target of `SLOW` starts there. A filing runs
   as a quiet job instead (`COORDINATOR_KEPT_AWAKE.quiet_job`).
 
+**Its hunts and mends handed over**, by `rust/guard/questions/src/guards/wake_calls_hooks/by_hand.rs`:
+
+- `hunt_handed_over`: past the setting `coordinator-by-hand` (8, measured 2026-12-25; 0 lifts it) commands of its own in a row, the next is
+  refused with the one command that hands the work to a builder. A message's parallel calls are one command; a make target or an agent is
+  none. The row goes on over the end of its own background command, and ends at a hand-over, a message or any other wake. `BY_HAND_OK`
+  opens as many again;
+- `busy_day_filed`: an ended day past `coordinator-wakes-hour` (12) turns without the GM or `coordinator-commands-hour` (80) commands an
+  hour at work, both measured 2026-12-25, files a task after the next batch, one open at a time; it asks first whether the number is
+  wrong. `make session-turns` prints both rates by day.
+
 **Its own agents**, by its judgment, no tool holding it:
 
 - `ends_own_sessions`: it ends an agent or session it started without asking the GM, once it has read the process's tree and command
   line and kept its committed work as a bundle. The GM's own sessions, the host's and another project's are not its to end.
 
-**Escapes**: `CARRY_HERE_OK` for `carries`, `SCRATCH_READ_OK` for `scratchpad_reads`, `BUILDER_BRIEF_OK` in the dispatch or
+**Escapes**: `CARRY_HERE_OK` for `carries`, `SCRATCH_READ_OK` for `scratchpad_reads`, `BY_HAND_OK` for
+`hunt_handed_over`, `BUILDER_BRIEF_OK` in the dispatch or
 the open edit permit for `unbriefed_edits`, `COORDINATOR_EDIT_OK` for the rest; `archive_merge` has none.
 
 - `edit_permit`: `COORDINATOR_EDIT_OK` in a Bash command opens Edit and Write, `SCRATCH_READ_OK` Read, for `PERMIT_SECONDS`

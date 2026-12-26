@@ -30,6 +30,30 @@
       "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/busy_day.rs",
+      "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/turns.rs",
+      "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/turns.rs",
+      "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/wake_calls_hooks/by_hand.rs",
+      "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/wake_calls_hooks/by_hand.rs",
+      "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/wake_calls_hooks/by_hand.rs",
+      "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over"
+    },
+    {
       "file": "rust/guard/session/src/guards/coordinator_hooks.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.archive_merge`"
     },
@@ -288,6 +312,14 @@
     {
       "file": "rust/guard/shared/lane_facts/src/agent.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.main_session_alone`"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/busy_day.rs",
+      "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/hand_over.rs",
+      "citation": "// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/knobs.rs",
@@ -369,6 +401,8 @@
     "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/why.md",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/README_WRITTEN_BY_GM/history.md",
     "docs/process/README_WRITTEN_BY_GM/refs.json",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
@@ -377,8 +411,13 @@
     "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
     "docs/process/SPEC_AMENDMENT_ONE_CYCLE/refs.json",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+    "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/why.md",
+    "docs/process/TASK_TICK_BRANCH/ident.json",
+    "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/process/TOOL_CALLS_BATCHED/ident.json",
+    "docs/process/TOOL_CALLS_BATCHED/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/why.md",
     "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
@@ -420,11 +459,19 @@
     "rust/gate/crates/land_filing/src/file_staged/tests/tick.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/uncommitted.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/verified/e2e.rs",
+    "rust/gate/crates/lane/src/flow/tests/busy_day.rs",
     "rust/gate/crates/lane_dispatch/src/review/at_once.rs",
     "rust/gate/crates/lane_dispatch/src/review/at_once/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/busy_day.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/busy_day.rs",
+    "rust/gate/crates/lane_watch/src/turns.rs",
+    "rust/gate/crates/lane_watch/src/turns/tests.rs",
     "rust/gate/crates/process_checks/src/checks/decision_quiz.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
     "rust/guard/guide/03-guards.md",
     "rust/guard/guide/06-guards-more.md",
+    "rust/guard/questions/src/guards/wake_calls_hooks/by_hand.rs",
+    "rust/guard/questions/src/guards/wake_calls_hooks/by_hand/tests.rs",
     "rust/guard/session/src/guards/coordinator_hooks.rs",
     "rust/guard/session/src/guards/coordinator_hooks/archive_merge.rs",
     "rust/guard/session/src/guards/coordinator_hooks/doc.rs",
@@ -444,14 +491,21 @@
     "rust/guard/session/src/guards/foreground_hooks.rs",
     "rust/guard/session/src/guards/foreground_hooks/tests.rs",
     "rust/guard/shared/lane_facts/src/agent.rs",
+    "rust/guard/shared/lane_facts/src/busy_day.rs",
+    "rust/guard/shared/lane_facts/src/hand_over.rs",
     "rust/guard/shared/lane_facts/src/knobs.rs",
     "rust/guard/shared/lane_facts/src/knobs/tests.rs",
     "rust/guard/shared/paths/src/coordinator.rs",
     "rust/guard/shared/tree_walk/src/tree/written.rs",
     "tests/hooks/test-coordinator-hooks.sh",
-    "tests/hooks/test-foreground-hooks.sh"
+    "tests/hooks/test-foreground-hooks.sh",
+    "tests/hooks/test-wake-calls-hooks.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md",
+      "name": "rust/guard/questions/src/guards/wake_calls_hooks/by_hand.rs"
+    },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md",
       "name": "rust/guard/session/src/guards/coordinator_hooks.rs"
@@ -474,7 +528,15 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "docs/records/measurements/2026-12-25/standalone-s1780-by-hand/results.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "name": "docs/settings/status-line.jinja"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
+      "name": "S1780"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
@@ -710,6 +772,18 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
+      "name": "rust/gate/crates/lane_watch/src/turns/tests.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/tests/questions.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
+      "name": "rust/guard/questions/src/guards/wake_calls_hooks/by_hand.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "name": "rust/guard/session/src/guards/coordinator_hooks.rs"
     },
     {
@@ -743,6 +817,18 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "name": "rust/guard/shared/lane_facts/src/knobs/tests.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
+      "name": "tests/hooks/test-wake-calls-hooks.sh"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements.jsonl",
+      "name": "docs/records/measurements/2026-12-25/standalone-s1780-by-hand/results.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements.jsonl",
+      "name": "docs/records/measurements/2026-12-25/standalone-s1780-by-hand/rows.py"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/CLAUDE.md",
@@ -1494,6 +1580,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "name": "docs/records/measurements/2026-12-25/standalone-s1780-by-hand/results.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
       "name": "docs/settings/status-line.jinja"
     },
     {
@@ -1523,12 +1613,28 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over"
+    },
+    {
       "file": "docs/process/README_WRITTEN_BY_GM/history.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.git_discards"
     },
     {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
+    },
+    {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/why.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.other_writes"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/ident.json",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/why.md",
@@ -1655,12 +1761,40 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {
+      "file": "rust/gate/crates/lane/src/flow/tests/busy_day.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/review/at_once.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/review/at_once/tests.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/busy_day.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/busy_day.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/turns.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/turns/tests.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over"
     },
     {
       "file": "rust/guard/guide/03-guards.md",
@@ -1673,6 +1807,14 @@
     {
       "file": "rust/guard/guide/06-guards-more.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.archive_merge"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/wake_calls_hooks/by_hand.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/wake_calls_hooks/by_hand/tests.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over"
     },
     {
       "file": "rust/guard/session/src/guards/coordinator_hooks.rs",
@@ -1883,6 +2025,14 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.main_session_alone"
     },
     {
+      "file": "rust/guard/shared/lane_facts/src/busy_day.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/hand_over.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/knobs.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
     },
@@ -1965,6 +2115,10 @@
     {
       "file": "tests/hooks/test-foreground-hooks.sh",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn"
+    },
+    {
+      "file": "tests/hooks/test-wake-calls-hooks.sh",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over"
     }
   ]
 }

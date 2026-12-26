@@ -9,15 +9,18 @@
 // From S1588 on the GM is shown only the marked messages of such a turn (`l7r_lane_facts::shown`), which its prompt's line says in the
 // transcript. There the words and the lines are those shown, the others are counted apart (`held`), and `spoke` is the turns that showed any.
 //
+// Beside them the commands it ran, by the hour (`hours`): with the turns the GM did not start they are the day's two rates ([`pace`]), and
+// an ended day past either's line waits to be filed as a task ([`l7r_lane_facts::busy_day`]).
+//
 // The transcript runs to hundreds of megabytes, so it is read once from its start and after that only where it has grown. The watchdog
 // asks for that reading each minute, of a child ([`crate::watchdog::apart`]), and the counts are kept in [`FILE`]:
 //
 //     {"files": {"<transcript>": {"at": <the offset read to>, "request": "<the last request counted>",
 //         "gm": <whether the turn there is the GM's>, "by": "<what started it, where it is not>", "end": "<how it stands, [`End`]>",
 //         "held": <whether that turn's texts are held back>, "spoke": <whether it showed one>}},
-//      "ends": true,
+//      "ends": true, "hours": true,
 //      "days": {"2026-12-24": {"tokens": 1, "words": 1, "lines": 1, "turns": {"command": 1}, "quiet": {"command": 1}, "marks": 1,
-//         "spoke": 1, "held": 1}}}
+//         "spoke": 1, "held": 1, "hours": {"2026-12-24T15": <the tool calls of that UTC hour>}}}}
 //
 // The status line and `make session-turns` read that file.
 
@@ -28,7 +31,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::record::bundle::thousands;
 use l7r_gate_core::Reply;
-use l7r_lane_facts::shown;
+use l7r_lane_facts::{busy_day, knobs, shown};
 use serde_json::{json, Value};
 
 use crate::watchdog::reply;
@@ -174,6 +177,13 @@ fn wrote(r: &Value, held: bool) -> (u64, u64, u64) {
         })
 }
 
+// The tools that `r`, a record of the session's, calls.
+fn commands(r: &Value) -> u64 {
+    let blocks = r["message"]["content"].as_array();
+    let calls = blocks.into_iter().flatten();
+    calls.filter(|b| b["type"] == "tool_use").count() as u64
+}
+
 // Whether the GM has the turn after `r`, whose cause is `by`; none where `r` changes nothing. They have one that they start, and any that
 // they write into while it runs. A Stop that a hook held goes on with the turn it held.
 fn theirs(r: &Value, by: Option<&str>) -> Option<bool> {
@@ -258,6 +268,7 @@ struct Added {
     lines: u64,
     held: u64,
     spoke: u64,
+    commands: u64,
 }
 
 // How far a transcript is read: to which offset, the last request counted, whether the turn there is the GM's, and where it is not, what
@@ -354,6 +365,7 @@ impl Place {
             lines,
             held,
             spoke: u64::from(spoke),
+            commands: commands(r),
         })
     }
 }
@@ -407,6 +419,7 @@ fn gained(state: &mut Value, transcript: &Path, day: &Day) -> Result<(), String>
         ] {
             add(&mut today[name], n);
         }
+        add(&mut today["hours"][hour], new.commands);
         if let Some((by, mark)) = quiet {
             add(&mut today["quiet"][by], 1);
             add(&mut today["marks"], u64::from(mark));
@@ -416,10 +429,10 @@ fn gained(state: &mut Value, transcript: &Path, day: &Day) -> Result<(), String>
     Ok(())
 }
 
-// `state` with the words, the lines and the quiet ends counted too: counts kept before the ends were are made again, so that the days before
+// `state` with the words, the lines, the quiet ends and the commands counted too: counts kept before the last of them was are made again, so that the days before
 // a change of the prompt's line can be set against those after it. Where a transcript is gone its days could not be made again, and all stand as they are.
 fn whole(mut state: Value, day: &Day) -> Result<Value, String> {
-    if state["ends"] == true {
+    if state["ends"] == true && state["hours"] == true {
         return Ok(state);
     }
     let files = state["files"].as_object();
@@ -430,7 +443,7 @@ fn whole(mut state: Value, day: &Day) -> Result<Value, String> {
             gained(&mut state, f, day)?;
         }
     }
-    state["ends"] = json!(true);
+    (state["ends"], state["hours"]) = (json!(true), json!(true));
     Ok(state)
 }
 
@@ -454,8 +467,84 @@ pub fn count(common: &Path, transcript: &Path, day: &Day) -> Result<(), String> 
     // a day has ended: its figure waits for the GM's next prompt, since a wake of its own would be one turn more
     if let Some(day) = before.filter(|d| newest(&state).as_ref() != Some(d)) {
         shown::day_ended(common, &spoke_line(&state, &day));
+        past(common, &state, &day)?;
     }
     Ok(())
+}
+
+// The settings an ended day is held to, an hour's turns that the GM did not start and an hour's commands, and each where it does not read.
+// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed
+const LINES: [(&str, usize); 2] = [
+    ("coordinator-wakes-hour", 12),
+    ("coordinator-commands-hour", 80),
+];
+
+// The turns of the day `d` that the GM did not start, its commands, and the hours it was at work; none for a day whose hours were never
+// counted.
+fn pace(d: &Value) -> Option<[u64; 3]> {
+    let hours = d["hours"].as_object().filter(|h| !h.is_empty())?;
+    let commands = hours.values().filter_map(Value::as_u64).sum();
+    Some([unasked(d), commands, hours.len() as u64])
+}
+
+// Keeps the ended day `day` to be filed where it is past either of [`LINES`].
+//
+// PROCESS: COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed
+fn past(common: &Path, state: &Value, day: &str) -> Result<(), String> {
+    let Some([wakes, commands, hours]) = pace(&state["days"][day]) else {
+        return Ok(());
+    };
+    let [most_wakes, most_commands] =
+        LINES.map(|(knob, unread)| knobs::count(common, knob, unread) as u64);
+    if wakes <= most_wakes * hours && commands <= most_commands * hours {
+        return Ok(());
+    }
+    let said = format!(
+        "was woken {} times an hour without the GM and ran {} commands an hour (the lines: {most_wakes} and {most_commands})",
+        rate(wakes, hours),
+        rate(commands, hours)
+    );
+    let figures = format!("```\n{}```\n", pace_table(state, DAYS));
+    busy_day::keep(common, day, &said, &figures).map_err(|e| format!("turns: {day} not kept: {e}"))
+}
+
+// `n` an hour over `hours`, to one decimal.
+fn rate(n: u64, hours: u64) -> String {
+    let tenths = (n * 10 + hours / 2) / hours.max(1);
+    format!("{}.{}", tenths / 10, tenths % 10)
+}
+
+// The turns of the day `d` that the GM did not start.
+fn unasked(d: &Value) -> u64 {
+    total(&d["turns"]).saturating_sub(d["turns"]["gm"].as_u64().unwrap_or(0))
+}
+
+// The last `last` days' two rates, and what woke the session by cause; nothing where no day's hours are counted.
+fn pace_table(state: &Value, last: usize) -> String {
+    let days = lately(state, last);
+    let mut rows = days.iter().filter_map(|(day, d)| {
+        let [wakes, commands, hours] = pace(d)?;
+        Some(format!(
+            "{day:<10}  {hours:>5}  {wakes:>5}  {:>7}  {commands:>8}  {:>7}{}\n",
+            rate(wakes, hours),
+            rate(commands, hours),
+            cells(&d["turns"])
+        ))
+    });
+    let Some(first) = rows.next() else {
+        return String::new();
+    };
+    format!(
+        "{:<10}  {:>5}  {:>5}  {:>7}  {:>8}  {:>7}{}\n{first}{}",
+        "day",
+        "hours",
+        "wakes",
+        "an hour",
+        "commands",
+        "an hour",
+        causes(),
+        rows.collect::<String>()
+    )
 }
 
 // The last day that the counts `state` hold.
@@ -555,7 +644,7 @@ fn table(state: &Value, last: usize) -> String {
 // those; nothing where the day has none counted. A day counted in part before the turns that spoke were says so by `-`.
 fn spoke_line(state: &Value, day: &str) -> String {
     let d = &state["days"][day];
-    let unasked = total(&d["turns"]).saturating_sub(d["turns"]["gm"].as_u64().unwrap_or(0));
+    let unasked = unasked(d);
     if unasked == 0 {
         return String::new();
     }
@@ -616,8 +705,14 @@ pub fn cli(common: &Path, transcript: Option<&Path>, days: Option<&str>, day: &D
         .iter()
         .map(|(day, _)| spoke_line(&state, day))
         .collect();
-    let gap = if spoke.is_empty() { "" } else { "\n" };
-    let said = table(&state, last) + &quiet_table(&state, last) + gap + &spoke;
+    let gap = |part: &str| if part.is_empty() { "" } else { "\n" };
+    let pace = pace_table(&state, last);
+    let said = table(&state, last)
+        + &quiet_table(&state, last)
+        + gap(&spoke)
+        + &spoke
+        + gap(&pace)
+        + &pace;
     reply(said, String::new(), 0)
 }
 

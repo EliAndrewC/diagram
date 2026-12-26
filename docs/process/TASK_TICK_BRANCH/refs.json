@@ -139,6 +139,7 @@
     "docs/gm-rulings/part-2.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/DEVELOP_KEEPS_TICKED_WORK/history.md",
     "docs/process/DEVELOP_KEEPS_TICKED_WORK/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
@@ -506,6 +507,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/beyond.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/busy_day.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

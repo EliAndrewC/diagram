@@ -57,6 +57,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/busy_day.rs", "why": "a busy day of the coordinating session's filed as a task, COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed, asserted there; never a tick"},
     {
       "tests": "rust/gate/crates/lane_tier/src/snapshot/tests/untested.rs",
       "why": "what is owed of a batch promoted with its Rust tests not run (527 T06), HOOK_AND_GUARD_BRANCH.left_tests_run_next, asserted there; never a tick"

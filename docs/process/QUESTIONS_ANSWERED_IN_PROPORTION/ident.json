@@ -27,6 +27,7 @@
     {"kind": "tool", "what": "the questions of the four lists that hold both lines, the tooling's files that name the lists, and the open tasks that would attach, check and try them, by a run's commands.txt"}
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/task_add/src/task_add/tests/questions.rs::the_hand_over_and_a_busy_day_s_task_are_filed_at_the_first_try", "why": "two filings made by a tool, COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over and busy_day_filed, asserted there"},
     {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs", "why": "a procedure task's hand-in: its section put off and its scope; the card is cited for the questions asked there, asserted by the test that names the rule"},
     {"tests": "rust/gate/crates/lane/src/flow/tests/standalone.rs", "why": "a standalone task's way through the lane; the card is cited for the hand-in held on an open question, asserted by the test that names the rule"},
     {"tests": "rust/gate/crates/plan/src/plan/bundle/tests.rs", "why": "what a plan review's bundle holds beside the questions; the card is cited for the words that send its reviewer to the answers"},

@@ -314,3 +314,54 @@ fn the_types_the_words_show_and_the_filer_left_out_are_told() {
         format!("{shown} Move: {add}, {pages}moves.md")
     );
 }
+
+// Would catch a question newly asked of a filing that the coordinating session's hand-over, or the task a busy day files by itself, does
+// not answer: each would be refused, and tried again by hand.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.hunt_handed_over, COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed.
+#[test]
+fn the_hand_over_and_a_busy_day_s_task_are_filed_at_the_first_try() {
+    let (_dir, root) = laid("questions-hand-over");
+    let printed = l7r_lane_facts::hand_over::HAND_OVER;
+    let given = printed.strip_prefix("make task-add FORM=file ").unwrap();
+    let mut env = Vec::new();
+    let mut rest = given;
+    while let Some((name, after)) = rest.split_once('=') {
+        let (value, left) = match after.strip_prefix('"') {
+            Some(quoted) => quoted.split_once('"').unwrap(),
+            None => after.split_once(' ').unwrap(),
+        };
+        env.push((format!("TASK_{}", name.trim()), value.to_owned()));
+        rest = left;
+    }
+    // the recipe hands these two on as words of the command
+    let flag = |k: &str| env.iter().any(|(name, v)| name == k && v == "1");
+    assert!(flag("TASK_BUGFIX") && !flag("TASK_BLOCKING"));
+    let title = "the runner starts no builder for 10 minutes, seen in lane.jsonl; not the memory";
+    let handed: Vec<(&str, &str)> = env
+        .iter()
+        .filter(|(k, _)| k != "TASK_TITLE" && k != "TASK_BUGFIX")
+        .map(|(k, v)| (k.as_str(), v.as_str()))
+        .collect();
+    // it may be told of a second type its words show, which refuses nothing
+    let (said, _) = file(&root, &["--bugfix"], title, &handed);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let filed = text(&root, "S1");
+    assert!(
+        filed.contains("### S1 Questions: Task handling, a fault mended ("),
+        "{filed}"
+    );
+
+    let busy = l7r_lane_facts::busy_day::answers(
+        "2026-12-25",
+        "was woken 22.8 times an hour without the GM and ran 89.4 commands an hour (the lines: 12 and 80)",
+    );
+    let title = &busy.iter().find(|(k, _)| *k == "TASK_TITLE").unwrap().1;
+    let rest: Vec<(&str, &str)> = busy
+        .iter()
+        .filter(|(k, _)| *k != "TASK_TITLE")
+        .map(|(k, v)| (*k, v.as_str()))
+        .collect();
+    let (said, _) = file(&root, &[], title, &rest);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(text(&root, "S2").contains("### S2 Questions: Lane, changed ("));
+}

@@ -229,3 +229,16 @@
   handing out work. That a document agent works in a tree of its own went to `WHO_MAY_WRITE_WHERE.paperwork_own_tree`, whose
   subject is each writer's place.
 - **Reopens**: any of the three claimed by a narrower ident.
+
+## A hunt or a mend past 8 commands is handed over (2026-12-25, S1780)
+
+- **Weighed**: what to take away once the GM found the session too chatty and asked whether it runs too much itself: its wakes, by holding the
+  watchdog's lines back, or its own work by hand.
+- **Rejected**: rounds of 30 minutes for the watchdog. The GM: "If there is genuinely something valid that the watchdog lets you know
+  about, then it's bad to wait!"
+- **Rejected**: a rule for the session to remember. The GM: "we want process based enforced fixes for all of this".
+- **Taken**: `hunt_handed_over`, a refusal that prints the hand-over, and
+  `busy_day_filed`, a day's task that asks first whether its number is wrong, since the GM said not to
+  presume it (`docs/records/measurements/2026-12-25/standalone-s1780-by-hand/results.md`).
+- **Reopens**: looked at on 2027-01-08 (`rows.py`; `make guard-log GUARD=wake-calls`): 30 rows past 8 a day now, and it comes out at 30
+  or more then, or with `BY_HAND_OK` on more than one refusal in four.

@@ -152,6 +152,8 @@
     "docs/guidance/engine/diagnostics.md",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/GM_MESSAGE_ACKNOWLEDGED/CLAUDE.md",
     "docs/process/GM_MESSAGE_ACKNOWLEDGED/history.md",
     "docs/process/GM_MESSAGE_ACKNOWLEDGED/ident.json",

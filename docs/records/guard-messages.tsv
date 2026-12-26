@@ -210,6 +210,7 @@ key	verdict	chars	guard	kind	by	over	head
 58a93255c36b0747	PASS	303	escalation-hooks	refuse	message-check a9e4e2aaa8e2d1262		READY FOR THE GM: these tasks' waits have landed and only his
 593209447d5531b5	PASS	437	escalation-hooks	notice	a38517e71c2a55087		NAME THE QUESTION: the GM corrected how work was aimed or done.
 5942d13a2076c680	PASS	166	workflow-hooks	refuse	af2a3c05966af4e2f		BLOCKED: unit a: verify step N needs a prompt and an agentType
+595c249f9dfa642a	PASS	648	wake-calls-hooks	refuse	a7e969f70008b44db		BLOCKED (by-hand): N commands of your own in a row. Finding a
 5a35798c0d0bdef5	PASS	145	research-switch-hooks	refuse	a7d96724557e39ebb		BLOCKED: RESEARCH_OK with no reason given. Put one, two words or more,
 5a84a528916d7ff0	PASS	155	spec-commit-hooks	refuse	aeb049f002e81eead		BLOCKED: SWEEP_OK with no reason given. Give one where the token is,
 5aaf6a4514f40b0b	BASELINE	434	review-round-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: STALE_TERMS_OK with no reason given. An escape is a workaround, and
