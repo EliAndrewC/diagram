@@ -86,3 +86,14 @@
   back into it. `review_cut` and its `BOUND` go; the parts already cut are read still.
 - **Rejected**: the cut kept: it was made for a checked-in file sessions and merges had to carry.
 - **Reopens**: a record so large that reading it slows a tick or `make plan-delta`.
+
+## The archive's index and note: checked in, or made when wanted (2026-12-26, S1519)
+
+- **Weighed**: `archive/index.json` and `archive/INDEX.md` taken out of git and made from the parts, since 23 of the 184 hand-in conflicts of
+  12-24T12Z to 12-25T17Z name them, against both kept checked in.
+- **Taken**: checked in. No conflict was stopped by either: their merge rule settles them, and other files stopped all 23, in 16 the
+  numbered parts alone. None of the 85 conflicts since names them, as open tasks are files of their own
+  (`docs/records/measurements/2026-12-26/s1519-archive-index-conflicts/results.md`).
+- **Rejected**: made when wanted. The parts would conflict as before, a reader of an old revision would have no index, and a piece of a divided
+  task does not say whose it is.
+- **Reopens**: a hand-in conflict that an index itself stops, or five in a week (a GUESS) that name one, by that directory's `count.sh`.
