@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-26
 
-**Status**: Deferred - the GM, 2026-11-27, no longer holds several concurrent sessions a core requirement: one session coordinates the builders (feature 461); this stays filed for the case he runs several anyway ("I will have the option of spinning up multiple Claude Code sessions, and I should understand the consequences of doing that")
+**Status**: Withdrawn 2026-12-25 on the GM's word ("459 looks invalid ... I don't think we want more than one orchestrator, ever"): no task was ever filed under it. Was: Deferred - the GM, 2026-11-27, no longer holds several concurrent sessions a core requirement: one session coordinates the builders (feature 461); this stays filed for the case he runs several anyway ("I will have the option of spinning up multiple Claude Code sessions, and I should understand the consequences of doing that")
 
 **Affects**: tooling
 
