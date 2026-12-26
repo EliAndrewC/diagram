@@ -395,6 +395,7 @@ has "...the list asked once for both" r6 '[ "$(asks r6 "reviews owed .*--landing
 for u in well pond; do echo "{\"map\":\"glyph-check--$u--m\",\"engine_key\":\"k\",\"verdict\":\"PASS\",\"findings\":[]}" > "$G/review-verdicts/glyph-check--$u--m.json"; done
 check "...and with a record each, shipped" r6 ok
 has "...the list asked once, nothing asked for a unit alone" r6 '[ "$(asks r6 "reviews owed .*--landing( |\$)")" = 1 ] && [ "$(asks r6 "json-field|reviews prereq|pool find|arbiter unit")" = 0 ]'
+# Asserts REVIEW_OWED_ON_OCCASION.failed_ask_refused.
 # S1819: AN ASK THAT FAILS REFUSES, each of them. The gate's script beside a launcher that fails the one ask named in ../../.git/fails, as a build
 # of the tool that does not know the flag does, and hands every other to the real one
 mkdir -p "$T/oldtool/scripts/gates"; cp "$GATE" "$T/oldtool/scripts/gates/"; ln -s "$(cd "$HERE/../../scripts/hooks" && pwd)" "$T/oldtool/scripts/hooks"

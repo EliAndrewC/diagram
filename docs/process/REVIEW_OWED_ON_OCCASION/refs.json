@@ -239,6 +239,10 @@
     },
     {
       "file": "scripts/gates/review-gate.sh",
+      "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.failed_ask_refused"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
       "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable"
     },
     {
@@ -366,7 +370,8 @@
     "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
     "scripts/gates/review-gate.sh",
     "scripts/gates/review-tree.sh",
-    "tests/hooks/test-pair-hooks.sh"
+    "tests/hooks/test-pair-hooks.sh",
+    "tests/hooks/test-review-gate.sh"
   ],
   "names": [
     {
@@ -392,6 +397,14 @@
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
       "name": "scripts/gates/review-tree.sh"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "S1819"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "S1848"
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
@@ -913,6 +926,10 @@
     },
     {
       "file": "scripts/gates/review-gate.sh",
+      "rule": "REVIEW_OWED_ON_OCCASION.failed_ask_refused"
+    },
+    {
+      "file": "scripts/gates/review-gate.sh",
       "rule": "REVIEW_OWED_ON_OCCASION.line_runnable"
     },
     {
@@ -942,6 +959,10 @@
     {
       "file": "tests/hooks/test-pair-hooks.sh",
       "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    },
+    {
+      "file": "tests/hooks/test-review-gate.sh",
+      "rule": "REVIEW_OWED_ON_OCCASION.failed_ask_refused"
     }
   ]
 }

@@ -16,6 +16,8 @@ A map or sheet review is owed only when what it judges is new or changed, and th
 
 - `undeclared_refused`: a change to drawing or placement code, or to a map's own spec, that `change_detected` does not already
   answer, with no line of the started task's. Instead: `- none: T<n> - <why>` or the occasion's line.
+- `failed_ask_refused`: an ask of `l7r-gate reviews owed` for what is owed, undeclared or not drawn that fails, so that the reviews
+  owed are unknown. Instead: mend the error it prints, push again.
 - `line_runnable`: a line owing a review nobody can run. Instead: the form the refusal prints.
 - `drawn_first`: a map or compound sheet that the engine draws, whose drawing is not current and cannot be redrawn. Instead: fix the
   draw, `make map MAP=<map or sheet>`.

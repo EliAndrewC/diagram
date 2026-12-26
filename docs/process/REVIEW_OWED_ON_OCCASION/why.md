@@ -30,6 +30,8 @@ when the thing judged is new or changed, so that is when it is asked.
   - It covers the engines' drawing and placement code and a map's own spec; why the spec is covered is
     unexplained. A change that redraws an element is owed from the code and asks for no line. Comments, tests, types and moved
     files are no change.
+- **`failed_ask_refused`: an answer that never came is not an answer of nothing owed**, and the push is the last place an owed review is
+  caught. An exit 1 with an answer is a finding, not a failure. It does not hold the marking of a landing, which decides nothing owed.
 - **`line_runnable`: a line naming no real element, map or reason becomes a review nobody can dispatch.**
   - A commit's line is never refused, since a commit message cannot be rewritten. It owes nothing and answers nothing; a later
     commit can carry a better one.

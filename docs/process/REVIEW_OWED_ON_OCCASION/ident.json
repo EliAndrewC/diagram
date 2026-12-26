@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "scripts/gates/review-gate.sh refuses at push time an undeclared change, a line nobody can run, a map not drawn as it stands and an owed review with no verdict"
+      "what": "scripts/gates/review-gate.sh refuses at push time an undeclared change, an ask of what is owed that fails, a line nobody can run, a map not drawn as it stands and an owed review with no verdict"
     },
     {
       "kind": "tool",

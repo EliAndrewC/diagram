@@ -169,6 +169,7 @@ done
 # did before - one whose lines had all landed, another task's or feature's - and passed undeclared placement code.
 # PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused
 # PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable
+# PROCESS: REVIEW_OWED_ON_OCCASION.failed_ask_refused
 # GUARD_EDIT_OK: S1819 - AN ASK THAT FAILS REFUSES. Each threw its error away and read as nothing found: an older build of the tool, which
 # did not know a new flag, shipped every owed review (the suite, 2026-12-25). `asked <flag>...` puts what `reviews owed` answers in ANSWER;
 # an exit 1 with an answer is a finding, any other but 0 a failure

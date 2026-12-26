@@ -159,3 +159,12 @@
   all of it.
 - **Reopens**: in more than 5 of the last 50 landed tasks that handed back a map or sheet (10%, a GUESS), the GM meeting a fault that its
   review was about to name.
+
+## An ask of the owed tool that fails (2026-12-25, S1819, named by S1848)
+
+- **Weighed**: a failed `l7r-gate reviews owed` read as nothing owed, against the push refused.
+- **Rejected**: nothing owed: an older build of the tool, which did not know a new flag, shipped every owed review in the gate's own
+  suite (the gate's comment above `asked`).
+- **Taken**: the refusal, in `failed_ask_refused`, for each of the four asks the gate judges by: `--check-declared`, `--undrawn`,
+  `--check-drawn` and `--verdicts`.
+- **Reopens**: a push refused by it (`unit-list-unknown` in the guard log) where the tool had nothing wrong.
