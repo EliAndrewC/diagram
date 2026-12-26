@@ -485,9 +485,8 @@ pub fn lift_raised(common: &Path, caps: Option<&Path>) -> Result<Option<String>,
     };
     write_all(common, None, filings(common).as_ref(), &recorded(common))?;
     Ok(Some(format!(
-        "pool-idle: the weekly soft cap's pause lifted (the cap now {}{}); handouts resume",
-        soft_cap::pct(now),
-        if now.is_infinite() { "" } else { "%" }
+        "pool-idle: the weekly soft cap's pause lifted (the cap now {}); handouts resume",
+        soft_cap::cap_said(now)
     )))
 }
 

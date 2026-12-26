@@ -6,8 +6,8 @@
 // - the stop: `warned-<session>.json`, which the hook writes once for a session, cap and week when it tells the session to wind
 //   down. It gives a `Phase` line of `step` `stop` at the file's own time, with the `cap`, `resets` (the week's end) and the
 //   session's `account` (from `latest-<session>.json`);
-// - the cap set: each account's `set_at` in `caps.json`. It gives a line of `step` `cap` at that time, with the `cap` and the
-//   `account`. The reader takes one above a stop's cap for the raise that ended it.
+// - the cap set: each account's `set_at` in `caps.json`. It gives a line of `step` `cap` at that time, with the `cap` (`off`
+//   where it was switched off) and the `account`. The reader takes one above a stop's cap, or `off`, for the raise that ended it.
 //
 // Each is written once; what was written is kept beside the log in `soft-cap-seen.json`, whose name does not end in `.jsonl`, so
 // that the readers which take the logs by that ending pass it over.
@@ -82,7 +82,10 @@ pub(super) fn note(log: &Path, sid: &str, env: &dyn Fn(&str) -> Option<String>) 
         seen.insert(key, mark);
     }
     for (uuid, c) in object(&dir.join("caps.json")) {
-        let (Some(cap), Some(set)) = (c.get("cap"), c.get("set_at").and_then(Value::as_f64)) else {
+        // `cap off` leaves no number, or an old one that counts for nothing
+        let off = (c["off"] == true).then(|| Value::from("off"));
+        let cap = off.or_else(|| c.get("cap").cloned());
+        let (Some(cap), Some(set)) = (cap, c.get("set_at").and_then(Value::as_f64)) else {
             continue;
         };
         let key = format!("cap:{uuid}");
@@ -95,7 +98,7 @@ pub(super) fn note(log: &Path, sid: &str, env: &dyn Fn(&str) -> Option<String>) 
             sid,
             "cap",
             [
-                ("cap", cap.clone()),
+                ("cap", cap),
                 ("account", Value::from(uuid.clone())),
                 ("resets", Value::Null),
             ],

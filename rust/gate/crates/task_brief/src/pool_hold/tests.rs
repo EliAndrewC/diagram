@@ -324,6 +324,15 @@ fn the_soft_cap_s_pause_records_its_reading_and_lifts_itself() {
     // the cap raised: the pause stands no more
     put("caps.json", serde_json::json!({"u": {"cap": 85}}));
     assert_eq!(pool_hold::paused_in(&common, Some(&caps)), None);
+    // the cap off: refused at any figure
+    put("caps.json", serde_json::json!({"u": {"off": true}}));
+    let off = super::pause_with(&root, "", Some(&env("s1")), "t");
+    assert!(
+        off.code == 2 && off.stderr.contains("(off) is not reached"),
+        "{}",
+        off.stderr
+    );
+    put("caps.json", serde_json::json!({"u": {"cap": 85}}));
     // under the cap: refused; a reason given is kept, and an account with no name said as this account's
     let under = super::pause_with(&root, "", Some(&env("s1")), "t");
     assert!(

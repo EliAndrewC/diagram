@@ -146,5 +146,12 @@ pub fn pct(v: f64) -> String {
     s.trim_end_matches(".0").to_owned()
 }
 
+// A cap as a message says one: `60%`, or `off` where the account has none in force.
+#[must_use]
+pub fn cap_said(v: f64) -> String {
+    let sign = if v.is_infinite() { "" } else { "%" };
+    format!("{}{sign}", pct(v))
+}
+
 #[cfg(test)]
 mod tests;

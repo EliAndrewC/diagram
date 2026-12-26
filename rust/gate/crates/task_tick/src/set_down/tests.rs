@@ -249,6 +249,24 @@ fn at_the_cap_or_past_its_week_nothing_holds_and_the_account_s_cap_stands_in() {
         .contains("the weekly cap is 90% and the 7-day figure is 76.5%"));
     put_cap("caps.json", "{\"u-1\": {\"cap\": 70}}");
     assert_eq!(down(&root, &session).code, 0);
+    // the cap switched off: the hook holds none, so no figure is at it, whatever number was left beside it
+    put_cap(
+        "latest-s_1.json",
+        "{\"seven_day\": 95, \"account\": {\"uuid\": \"u-1\"}}",
+    );
+    for off in [
+        "{\"u-1\": {\"off\": true}}",
+        "{\"u-1\": {\"off\": true, \"cap\": 70}}",
+    ] {
+        put_cap("caps.json", off);
+        let held = down(&root, &session);
+        assert!(
+            held.stderr
+                .contains("the weekly cap is off and the 7-day figure is 95%"),
+            "{}",
+            held.stderr
+        );
+    }
     put_cap("caps.json", "{\"u-1\": \"not a dict\"}");
     assert_eq!(down(&root, &session).code, 1);
 }

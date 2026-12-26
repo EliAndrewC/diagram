@@ -29,3 +29,10 @@
 - **Reopens**: the GM present at each stage, and asking to be asked.
 - **Measurements**: how often a feature was set down
   - `2026-12-22T22-18-38Z`: 75 set-downs recorded, the last on 2026-12-20, for the soft cap
+
+## A switched-off cap read as 90%, or as no cap (2026-12-26, S1228)
+
+- **Weighed**: a first attempt at this trouble. An account whose soft cap is off held to the default of 90%, or never at its cap.
+- **Taken**: `set_down_held` holds such an account at any figure, as the user's hook, `usage_cap.py`, reads `off`: no cap. Read as 90%, a
+  set-down passed above it as if the cap were reached.
+- **Reopens**: a session with its cap off and its week's usage spent that is refused a set-down.

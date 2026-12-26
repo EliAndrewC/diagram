@@ -85,6 +85,7 @@ fn a_session_s_reading_is_its_account_and_figure_until_its_week_resets() {
 #[test]
 fn a_percentage_is_said_without_an_empty_decimal() {
     assert_eq!([pct(60.0), pct(61.5), pct(100.0)], ["60", "61.5", "100"]);
+    assert_eq!([61.5, f64::INFINITY].map(super::cap_said), ["61.5%", "off"]);
 }
 
 // An account whose cap is off, as `usage_cap.py cap off` writes it, has none in force, a number left beside it or not: no figure pauses

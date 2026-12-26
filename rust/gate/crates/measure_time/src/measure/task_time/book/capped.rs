@@ -5,8 +5,8 @@
 // flight blocked meanwhile is not booked beside it.
 //
 // The window is read from the event log's `soft-cap` phases. It runs from the session's `stop` to the first later `cap` line that raises
-// the cap. Lines of another account do not count where both name one. Without a raise the window ends when the week does (`resets`), as
-// the cap then lifts by itself; and if the stop names no such time, it stays open.
+// the cap or switches it off. Lines of another account do not count where both name one. Without a raise the window ends when the week
+// does (`resets`), as the cap then lifts by itself; and if the stop names no such time, it stays open.
 
 use std::rc::Rc;
 
@@ -34,7 +34,8 @@ pub(in super::super) fn windows<'l>(stream: impl Into<Lines<'l>>) -> Result<Vec<
         let mut to = get(s, "resets").as_f64().unwrap_or(f64::INFINITY);
         for c in lines.iter().filter(|e| is(e, "step", "cap")) {
             let (t, theirs) = (t_of(c)?, or_s(c, "account"));
-            let raised = get(c, "cap").as_f64().zip(cap).is_some_and(|(n, o)| n > o);
+            let above = get(c, "cap").as_f64().zip(cap).is_some_and(|(n, o)| n > o);
+            let raised = above || is(c, "cap", "off");
             if t > t0 && raised && (who.is_empty() || theirs.is_empty() || who == theirs) {
                 to = to.min(t);
             }

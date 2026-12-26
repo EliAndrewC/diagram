@@ -112,4 +112,16 @@ fn the_soft_caps_stop_and_raise_are_lines_of_the_log_each_once() {
         &("cap".to_owned(), json!(80))
     );
     assert_eq!(capped(&lines(&log)).len(), 3);
+    // the cap switched off is a cap set too, a number left beside it or not
+    std::fs::write(
+        caps.join("caps.json"),
+        r#"{"u1": {"off": true, "cap": 80, "set_at": 1764595000.0}}"#,
+    )
+    .unwrap();
+    append(&ev("Stop"), "2026-12-01T13:20:00.000Z", &d, &env);
+    assert_eq!(
+        capped(&lines(&log)).last().unwrap(),
+        &("cap".to_owned(), json!("off"))
+    );
+    assert_eq!(capped(&lines(&log)).len(), 4);
 }

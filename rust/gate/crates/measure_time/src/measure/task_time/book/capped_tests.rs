@@ -144,3 +144,29 @@ fn a_wait_and_a_tier_piece_inside_the_window_are_booked_to_the_cap_under_no_task
     assert_eq!(super::split(segs.clone(), "a:x", &windows), segs);
     assert_eq!(super::split(segs.clone(), "s:other", &windows), segs);
 }
+
+// A cap switched off after the stop ends its window as a raise does; another account's does not.
+#[test]
+fn a_cap_switched_off_ends_the_stop() {
+    let u = json!({"account": "u1"});
+    let got = windows(&[
+        cap("00:30", "s", "stop", 70, &u),
+        cap(
+            "01:00",
+            "s",
+            "cap",
+            0,
+            &json!({"account": "u2", "cap": "off"}),
+        ),
+        cap(
+            "02:00",
+            "s",
+            "cap",
+            0,
+            &json!({"account": "u1", "cap": "off"}),
+        ),
+    ])
+    .unwrap();
+    let t = |m: &str| ts(&at(m)).unwrap();
+    assert_eq!(got, [("s".to_owned(), t("00:30"), t("02:00"))]);
+}

@@ -432,8 +432,8 @@ fn soft_cap(
     let cap = l7r_base::soft_cap::cap_in_force(&dir, &r.account);
     if r.usage < cap {
         return Err(format!(
-            "SOFT_CAP=1, but the weekly soft cap ({}%) is not reached: the 7-day figure is {}% - make pool-pause REASON=\"<why>\" pauses for another reason",
-            l7r_base::soft_cap::pct(cap),
+            "SOFT_CAP=1, but the weekly soft cap ({}) is not reached: the 7-day figure is {}% - make pool-pause REASON=\"<why>\" pauses for another reason",
+            l7r_base::soft_cap::cap_said(cap),
             l7r_base::soft_cap::pct(r.usage)
         ));
     }

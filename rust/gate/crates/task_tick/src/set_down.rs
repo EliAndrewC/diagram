@@ -259,9 +259,9 @@ fn get<'v>(v: Option<&'v Value>, key: &str) -> Result<Option<&'v Value>, String>
 }
 
 // Why the feature may not be set down while the 7-day figure is under the cap (a goal's armed cap where one is armed, else the account's
-// weekly soft cap, `usage_cap.py cap`, 90% by default), or none. Both are read fresh at each call, because the cap may be changed while a
-// session works: the cap from `caps.json` as it stands now, and the figure only while its week lasts, since past `seven_day_resets_at` it
-// is last week's and decides nothing.
+// weekly soft cap, `usage_cap.py cap`, 90% by default and never reached where it is off), or none. Both are read fresh at each call,
+// because the cap may be changed while a session works: the cap from `caps.json` as it stands now, and the figure only while its week
+// lasts, since past `seven_day_resets_at` it is last week's and decides nothing.
 // PROCESS: FEATURE_RUN_UNATTENDED.set_down_held
 fn under_cap(root: &Path, feature: &str, env: Env) -> Result<Option<String>, String> {
     let sid = env("CLAUDE_CODE_SESSION_ID").unwrap_or_default();
@@ -301,7 +301,13 @@ fn under_cap(root: &Path, feature: &str, env: Env) -> Result<Option<String>, Str
         .filter(|u| truthy(u))
         .map_or_else(String::new, py_str);
     let caps = load(&cap_dir.join("caps.json"));
-    let soft = number(get(caps.get(&uuid), "cap")?);
+    let own = caps.get(&uuid);
+    // `cap off` is read before the number, as the hook reads it: no figure reaches it
+    let soft = if get(own, "off")?.is_some_and(truthy) {
+        Some(f64::INFINITY)
+    } else {
+        number(get(own, "cap")?)
+    };
     let cap = number(budget.get("cap")).or(soft).unwrap_or(90.0);
     if pct >= cap {
         return Ok(None);
@@ -318,8 +324,8 @@ fn under_cap(root: &Path, feature: &str, env: Env) -> Result<Option<String>, Str
         }
     }
     Ok(Some(format!(
-        "set-down: refused - the weekly cap is {}% and the 7-day figure is {}%: a goal is worked to the cap, and the GM may be asleep. Take the next open task; a stop for any other reason goes to the round arbiter: make arbiter-ask SUBJECT=set-down-{} WHY=\"<what blocks every open task, the routes measured>\", then make set-down again (escape: SET_DOWN_OK=\"<reason>\")",
-        fmt_g(cap),
+        "set-down: refused - the weekly cap is {} and the 7-day figure is {}%: a goal is worked to the cap, and the GM may be asleep. Take the next open task; a stop for any other reason goes to the round arbiter: make arbiter-ask SUBJECT=set-down-{} WHY=\"<what blocks every open task, the routes measured>\", then make set-down again (escape: SET_DOWN_OK=\"<reason>\")",
+        l7r_base::soft_cap::cap_said(cap),
         fmt_g(pct),
         feature.split('-').next().unwrap_or("")
     )))

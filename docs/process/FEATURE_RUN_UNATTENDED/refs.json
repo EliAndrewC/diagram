@@ -53,6 +53,10 @@
     },
     {
       "file": "docs/process/FEATURE_RUN_UNATTENDED/history.md",
+      "name": "S1228"
+    },
+    {
+      "file": "docs/process/FEATURE_RUN_UNATTENDED/history.md",
       "name": "503 T42"
     },
     {
@@ -62,6 +66,10 @@
     {
       "file": "docs/process/FEATURE_RUN_UNATTENDED/ident.json",
       "name": "rust/gate/crates/task_tick/src/set_down/tests.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_RUN_UNATTENDED/ident.json",
+      "name": "S1228"
     },
     {
       "file": "docs/process/FEATURE_RUN_UNATTENDED/why.md",
