@@ -26,3 +26,21 @@ as untracked. The call lists the files, refuses where one is newer than the read
 ```
 
 Its output is kept below this line.
+
+```
+2026-08-25 35 /diagram/.ruff_cache/.gitignore
+2026-08-25 43 /diagram/.ruff_cache/CACHEDIR.TAG
+2026-10-24 156 /diagram/.ruff_cache/0.15.22/12998859479920745688
+2026-11-04 0 /diagram/.rust-ext/.l7r_phases.lock
+2026-11-04 0 /diagram/.rust-ext/l7r_phases-0.1.0.dist-info/REQUESTED
+2026-11-04 108 /diagram/.rust-ext/l7r_phases-0.1.0.dist-info/WHEEL
+2026-11-04 1123808 /diagram/.rust-ext/l7r_phases/l7r_phases.cpython-314-x86_64-linux-gnu.so
+2026-11-04 123 /diagram/.rust-ext/l7r_phases/__init__.py
+2026-11-04 17 /diagram/.rust-ext/l7r_phases.stamp
+2026-11-04 323 /diagram/.rust-ext/l7r_phases-0.1.0.dist-info/direct_url.json
+2026-11-04 343 /diagram/.rust-ext/l7r_phases/__pycache__/__init__.cpython-314.pyc
+2026-11-04 4 /diagram/.rust-ext/l7r_phases-0.1.0.dist-info/INSTALLER
+2026-11-04 54 /diagram/.rust-ext/l7r_phases-0.1.0.dist-info/METADATA
+2026-11-04 742 /diagram/.rust-ext/l7r_phases-0.1.0.dist-info/RECORD
+OK: both gone, 2026-12-26
+```
