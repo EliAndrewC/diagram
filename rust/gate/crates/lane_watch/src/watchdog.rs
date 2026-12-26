@@ -546,7 +546,7 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, ask: &apart::Ask
     let proc = real::proc();
     let asked = apart::Asked::new(ask);
     let readers = find::Readers {
-        due: &|| live.due(now()),
+        due: &|| asked.due(),
         free_pick: &|| asked.findings(apart::PICK).pop(),
         dispatch: &|| asked.dispatch(),
         open: &|| l7r_lane::owed_due::open_ids(common),
@@ -611,7 +611,11 @@ fn watched(
             every_s: k.every_s,
             idle_s: k.idle_s,
             now: &now,
-            sleep: &real::sleep,
+            sleep: &|s| {
+                // it lives for days, so what each poll freed goes back, however little
+                l7r_os::arena::trim();
+                real::sleep(s);
+            },
             find: &|| {
                 let mut found = if unattended {
                     find::standing(readers)

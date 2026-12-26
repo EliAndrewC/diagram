@@ -14,9 +14,9 @@ use crate::lines::{PARKED, UNPARKED};
 use crate::tier::{lane_only, TIER};
 use crate::{log, supervised};
 
-// The rows added before the kept ones are gone through again, beside as many as were kept. GUESS: a knob.
+// The rows added before the kept ones are gone through again. GUESS: a knob. Each row is about 2 KB.
 // PROCESS: GUESS
-const MORE: usize = 1024;
+const MORE: usize = 256;
 
 // The `why` of the `owed` lines the wait writes of no batch, each of which tells it later that the thing was said.
 const SAID: [&str; 5] = [DEAD, GAVE_UP, HOLD, heartbeat::WHY, promotion::UNHELD];
@@ -62,7 +62,7 @@ impl Seen {
                 return;
             };
             rows.extend(row(line));
-            if rows.len() >= 2 * *left + MORE {
+            if rows.len() >= *left + MORE {
                 *rows = needed(std::mem::take(rows));
                 *left = rows.len();
             }
@@ -104,14 +104,28 @@ fn needed(rows: Vec<Value>) -> Vec<Value> {
         .filter_map(|(i, l)| Some((i, moved(l)?)))
         .max_by(|a, b| a.1.total_cmp(&b.1))
         .map(|(i, _)| i);
+    // of the runner's starts and stops only the newest are asked, a start with no batch apart (`crate::lines::runner_parked`), and every
+    // error stop, which a wait counts (`super::error_stops`)
+    let newest_of = |event: &str, bare: bool| {
+        let of = |l: &Value| l["event"] == event && l["tier"] != TIER;
+        rows.iter()
+            .rposition(|l| of(l) && (!bare || l["batch"].is_null()))
+    };
+    let ends = [("start", false), ("start", true), ("stop", false)];
+    let ends = ends.map(|(event, bare)| newest_of(event, bare));
+    let error = |l: &Value| {
+        l["event"] == "stop" && l["why"].as_str().is_some_and(|w| w.starts_with("error"))
+    };
     let kept = |i: usize, l: &Value| {
         let is = |k: &str, of: &[&str]| l[k].as_str().is_some_and(|v| of.contains(&v));
         if l["tier"] == TIER {
             return Some(i) == snapshot || is("event", &[supervised::GAVE_UP]);
         }
         Some(i) == newest
+            || ends.contains(&Some(i))
+            || error(l)
             || is("batch", &standing)
-            || is("event", &["start", "stop", supervised::GAVE_UP])
+            || is("event", &[supervised::GAVE_UP])
             || is("move", &[PARKED, UNPARKED])
             || (l["event"] == "owed" && is("why", &SAID))
     };

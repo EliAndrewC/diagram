@@ -227,5 +227,6 @@ fn a_poll_on_a_long_log_reads_what_was_added_and_keeps_little() {
     }
     let mut seen = Seen::of(c);
     let kept = seen.read().len();
-    assert!(kept < 20 * 600 + MORE, "{kept} kept");
+    // of a round, its error stop, the supervisor's end, the two moves of a park and the six `owed` lines the wait wrote
+    assert!(kept < 10 * 600 + 2 * MORE, "{kept} kept");
 }

@@ -39,6 +39,8 @@ pub const WAITING: &str = "waiting";
 pub const BUILDS: &str = "builds";
 pub const HEARTBEAT: &str = "heartbeat";
 pub const TURNS: &str = "turns";
+// The owed items due, whose conditions read both logs.
+pub const DUE: &str = "due";
 
 // The finding's kind where a read goes on failing.
 pub const KIND: &str = "read-failed";
@@ -117,6 +119,13 @@ impl<'a> Asked<'a> {
     pub fn dispatch(&self) -> Option<(String, String)> {
         let owed = self.list(DISPATCH);
         Some((text(owed.first()?), text(owed.get(1)?)))
+    }
+
+    // The owed items due ([`find::Live::due`]).
+    #[must_use]
+    pub fn due(&self) -> Vec<(usize, String)> {
+        let one = |v: Value| serde_json::from_value(v).ok();
+        self.list(DUE).into_iter().filter_map(one).collect()
     }
 
     // The hand-ins waiting on the lane ([`crate::waiting::waiting_on`]).
@@ -243,6 +252,15 @@ pub fn answer(
             let r = Reading::new(common.to_path_buf());
             let due = heartbeat::stall_in(&r, now, bound).filter(|s| !s.quiet.said(r.lane()));
             return Ok(due.iter().map(heartbeat::Stall::fields).collect());
+        }
+        DUE => {
+            let transcript = super::own_transcript(env);
+            let live = find::Live {
+                common,
+                events: common,
+                transcript: transcript.as_deref(),
+            };
+            return Ok(json!(live.due(now)));
         }
         DISPATCH => {
             let transcript = super::own_transcript(env);

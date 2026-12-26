@@ -11,8 +11,8 @@ use serde_json::{json, Value};
 
 use super::super::{line, said, stall, Finding};
 use super::{
-    answer, child, cli, Asked, HandIn, Open, BUILDS, DISPATCH, FAILS, HEARTBEAT, IDLE, KIND, LINE,
-    OFFER, PICK, STALLS, TURNS, UNHELD, WAITING,
+    answer, child, cli, Asked, HandIn, Open, BUILDS, DISPATCH, DUE, FAILS, HEARTBEAT, IDLE, KIND,
+    LINE, OFFER, PICK, STALLS, TURNS, UNHELD, WAITING,
 };
 
 // [`child`]'s answer where the program it starts ends with `code` (a wait status) and prints `out` and `err`; and the command it started.
@@ -78,6 +78,7 @@ fn an_answer_is_read_back_as_it_was_found() {
             build_half: false
         }])),
         BUILDS => Ok(json!([true])),
+        DUE => Ok(json!([[3, "resume it"]])),
         HEARTBEAT => Ok(json!([{"why": "heartbeat"}])),
         _ => Ok(Value::Null),
     };
@@ -87,6 +88,7 @@ fn an_answer_is_read_back_as_it_was_found() {
     let owed = ("a line".to_owned(), "/b/9.md".to_owned());
     assert_eq!(a.dispatch(), Some(owed));
     assert_eq!(a.waiting()[0].commit, "aa");
+    assert_eq!(a.due(), [(3, "resume it".to_owned())]);
     assert_eq!(a.heartbeat(), Some(json!({"why": "heartbeat"})));
     assert!(a.builds());
     assert!(!Asked::new(&|_| Err(String::new())).builds());
@@ -154,13 +156,17 @@ fn each_read_is_answered_and_any_other_is_an_error() {
     crate::log::append(common, utc, "eject", &eject).unwrap();
     let none = |_: &str| None;
     for what in [
-        BUILDS, PICK, IDLE, STALLS, LINE, DISPATCH, OFFER, WAITING, HEARTBEAT,
+        BUILDS, PICK, IDLE, STALLS, LINE, DISPATCH, DUE, OFFER, WAITING, HEARTBEAT,
     ] {
         let got = answer(common, &none, &shown, what);
         assert!(got.as_ref().is_ok_and(Value::is_array), "{what}: {got:?}");
     }
     let open = answer(common, &none, &shown, UNHELD).unwrap();
     assert_eq!(open[0]["id"], "r9", "{open}");
+    let item = json!({"note": "resume it", "when": "2026-12-01", "state": "open"});
+    std::fs::write(common.join(l7r_lane::owed_due::FILE), format!("{item}\n")).unwrap();
+    let due = answer(common, &none, &shown, DUE).unwrap();
+    assert_eq!(due[0][0], 1, "{due}");
     let printed = cli(common, &none, &shown, IDLE);
     assert_eq!((printed.stdout.as_str(), printed.code), ("[]\n", 0));
     let other = cli(common, &none, &shown, "x");
@@ -246,6 +252,6 @@ fn a_watch_makes_none_of_these_reads_itself() {
     asked.dedup();
     assert_eq!(
         asked,
-        [DISPATCH, HEARTBEAT, IDLE, LINE, OFFER, PICK, STALLS, TURNS, UNHELD, WAITING]
+        [DISPATCH, DUE, HEARTBEAT, IDLE, LINE, OFFER, PICK, STALLS, TURNS, UNHELD, WAITING]
     );
 }
