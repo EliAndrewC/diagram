@@ -189,6 +189,15 @@ pub fn briefs(transcript: Option<&Path>) -> Vec<String> {
         .unwrap_or_default()
 }
 
+// The briefs of the agents of the session of `transcript` that keep a reminder they work on unsaid ([`l7r_lane::quiet_job::KEEPS`]); none
+// where it cannot be read.
+#[must_use]
+pub fn working(transcript: Option<&Path>) -> Vec<String> {
+    let young =
+        |t| l7r_set_down::guards::set_down_hooks::young_briefs(t, l7r_lane::quiet_job::KEEPS).ok();
+    transcript.and_then(young).unwrap_or_default()
+}
+
 // The session's transcript: `<home>/.claude/projects/<any>/<sid>.jsonl`; none where either is unknown or no such file stands.
 #[must_use]
 pub fn transcript(home: Option<&str>, sid: Option<&str>) -> Option<PathBuf> {
@@ -227,7 +236,7 @@ impl Live<'_> {
             clippy::cast_sign_loss,
             reason = "epoch seconds"
         )]
-        l7r_lane::owed_due::held_open(self.common, now as u64)
+        l7r_lane::owed_due::held_open(self.common, now as u64, &|| working(self.transcript))
     }
 
     // The finding of the work `picks` that a free tree is offered at `now` ([`super::pick::finding`]), the runner given `bound`

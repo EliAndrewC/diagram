@@ -56,6 +56,7 @@ fn staging_untaken_past_the_ceiling_wakes_the_wait_once_a_ceiling() {
         waiting: None,
         offer: None,
         drained: None,
+        briefs: &Vec::new,
         promotion: None,
         quiet: None,
     };
@@ -140,6 +141,7 @@ fn a_dead_runner_s_line_comes_before_the_heartbeat() {
         waiting: None,
         offer: None,
         drained: None,
+        briefs: &Vec::new,
         promotion: None,
         quiet: None,
     };
@@ -211,6 +213,7 @@ fn main_unmoved_past_the_ceiling_with_no_lane_work_says_nothing() {
         waiting: None,
         offer: None,
         drained: None,
+        briefs: &Vec::new,
         promotion: None,
         quiet: None,
     };
@@ -292,6 +295,7 @@ fn the_heartbeat_under_a_lane_hold_is_written_owing_nothing() {
         waiting: None,
         offer: None,
         drained: None,
+        briefs: &Vec::new,
         promotion: None,
         quiet: None,
     };

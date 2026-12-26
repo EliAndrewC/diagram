@@ -20,7 +20,7 @@
 //         "held": <whether that turn's texts are held back>, "spoke": <whether it showed one>}},
 //      "ends": true, "hours": true,
 //      "days": {"2026-12-24": {"tokens": 1, "words": 1, "lines": 1, "turns": {"command": 1}, "quiet": {"command": 1}, "marks": 1,
-//         "spoke": 1, "held": 1, "hours": {"2026-12-24T15": <the tool calls of that UTC hour>}}}}
+//         "spoke": 1, "held": 1, "needed": 1, "needless": 1, "hours": {"2026-12-24T15": <the tool calls of that UTC hour>}}}}
 //
 // The status line and `make session-turns` read that file.
 
@@ -160,7 +160,7 @@ fn tokens(r: &Value) -> u64 {
 
 // The words and the lines of what `r`, a record of the session's, wrote to the GM: its blocks of text, no thinking and no call of a tool.
 // A block is a line, whatever its length; one with no letter or digit is none, and [`Place::quiet`] counts it. Where the turn's texts are
-// `held`, those under a mark alone; the last count is the texts not shown.
+// `held`, those under a mark alone; the last count is the texts not shown. A verdict on a wake is neither, and [`judged`] counts it.
 fn wrote(r: &Value, held: bool) -> (u64, u64, u64) {
     let blocks = r["message"]["content"].as_array();
     blocks
@@ -169,11 +169,28 @@ fn wrote(r: &Value, held: bool) -> (u64, u64, u64) {
         .filter_map(|b| b["text"].as_str())
         .filter(|t| t.contains(char::is_alphanumeric))
         .fold((0, 0, 0), |(words, lines, unshown), t| {
+            if held && shown::verdict(t).is_some() {
+                return (words, lines, unshown);
+            }
             if held && shown::marked(t).is_none() {
                 return (words, lines, unshown + 1);
             }
             let more = t.split_whitespace().count() as u64;
             (words + more, lines + 1, unshown)
+        })
+}
+
+// The verdicts on a hook's wake that `r`, a record of the session's, gives: needed, and not.
+fn judged(r: &Value) -> [u64; 2] {
+    let blocks = r["message"]["content"].as_array();
+    let said = blocks
+        .into_iter()
+        .flatten()
+        .filter_map(|b| b["text"].as_str());
+    said.filter_map(shown::verdict)
+        .fold([0, 0], |[yes, no], v| {
+            let needless = u64::from(v.starts_with("NOT"));
+            [yes + 1 - needless, no + needless]
         })
 }
 
@@ -268,6 +285,7 @@ struct Added {
     lines: u64,
     held: u64,
     spoke: u64,
+    judged: [u64; 2],
     commands: u64,
 }
 
@@ -331,9 +349,9 @@ impl Place {
             (self.held, self.spoke) = (false, false);
         }
         self.held |= r["attachment"]["hookEvent"] == "UserPromptSubmit"
-            && ["content", "stdout"]
+            && ["/content", "/stdout", "/content/0"]
                 .iter()
-                .filter_map(|k| r["attachment"][k].as_str())
+                .filter_map(|k| r["attachment"].pointer(k)?.as_str())
                 .any(|said| said.contains(shown::HELD_WORDS));
         if r["type"] != "assistant" {
             return by.map(|c| Added {
@@ -365,6 +383,7 @@ impl Place {
             lines,
             held,
             spoke: u64::from(spoke),
+            judged: if self.held { judged(r) } else { [0, 0] },
             commands: commands(r),
         })
     }
@@ -418,6 +437,12 @@ fn gained(state: &mut Value, transcript: &Path, day: &Day) -> Result<(), String>
             ("held", new.held),
         ] {
             add(&mut today[name], n);
+        }
+        // most records give none, and a day with none says nothing of them
+        for (name, n) in ["needed", "needless"].into_iter().zip(new.judged) {
+            if n > 0 {
+                add(&mut today[name], n);
+            }
         }
         add(&mut today["hours"][hour], new.commands);
         if let Some((by, mark)) = quiet {
@@ -649,8 +674,13 @@ fn spoke_line(state: &Value, day: &str) -> String {
         return String::new();
     }
     let of = |k: &str| d[k].as_u64().map_or("-".to_owned(), |n| n.to_string());
+    let judged = |k: &str| d[k].as_u64().unwrap_or(0);
+    let wakes = match (judged("needed"), judged("needless")) {
+        (0, 0) => String::new(),
+        (yes, no) => format!("; a hook's wakes, by the session's own word: {yes} needed, {no} not"),
+    };
     format!(
-        "turns the GM did not start, {day}: {unasked}, {} of them showed the GM a text ({} words in all), {} texts held back\n",
+        "turns the GM did not start, {day}: {unasked}, {} of them showed the GM a text ({} words in all), {} texts held back{wakes}\n",
         of("spoke"),
         of("words"),
         of("held")

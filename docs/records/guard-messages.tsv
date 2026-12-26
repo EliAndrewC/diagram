@@ -528,6 +528,7 @@ dbbb6a0e05562710	BASELINE	410	house-style-hooks	notice	unreviewed - house-style'
 dc3a6834e4478bf7	PASS	586	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): the guard cannot read what `git update-ref --stdin` moves `staging`
 dc5aaee7a0e8ebb6	PASS	1263	main-tree-hooks	refuse	af2a3c05966af4e2f		BLOCKED: your shell is standing in <path>, inside <path> - the MIRROR
 dcb842f4e8338980	PASS	339	context-cap-hooks	refuse	a02ed2b4606289d5b		BLOCKED: a code builder does not dispatch claims-triage; the claims round is
+dceb48593cb3923d	PASS	736	escalation-hooks	notice	a3a7990cf9b4bc11a		The GM did not start this turn, so nothing you write in
 dd68e96b80c89769	PASS	163	builder-pool-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: LANE_KILL_OK with no reason given. Give one where the token is,
 dd92152dba951b3e	PASS	399	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: `quote-check` is not owed on this bundle. Its MANIFEST (<path>) owes:
 ddd9cf02b42d7d1c	PASS	587	guard-file-hooks	refuse	ad09236f2dad77e71		BLOCKED: <path> is the work budgets, written only by the budget targets

@@ -117,17 +117,19 @@ pub fn tally(lines: impl BufRead, window: (f64, f64), note: &Regex, hold: &Regex
         }
         let ts = r["timestamp"].as_str().unwrap_or_default();
         let a = &r["attachment"];
-        if a["type"] == "hook_success"
-            && a["hookEvent"] == "UserPromptSubmit"
-            && a["command"]
-                .as_str()
-                .unwrap_or_default()
-                .contains("l7r-hook")
-        {
+        // a prompt whose hook also showed the GM a line has its text as added context, which names no command
+        let ours = a["type"] == "hook_additional_context"
+            || a["type"] == "hook_success"
+                && a["command"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .contains("l7r-hook");
+        if ours && a["hookEvent"] == "UserPromptSubmit" {
             out.prompts += 1;
             let text = a["stdout"]
                 .as_str()
                 .or_else(|| a["content"].as_str())
+                .or_else(|| a["content"][0].as_str())
                 .unwrap_or_default();
             if let Some(t) = first(note, text) {
                 let n = out.notes.add(t);

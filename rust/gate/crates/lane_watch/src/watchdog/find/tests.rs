@@ -569,6 +569,37 @@ fn an_owed_item_waiting_on_a_landing_is_due_once_its_task_landed() {
     assert_eq!(live.due(1e9), vec![(1, want.to_owned())]);
 }
 
+// Would catch an item that waits on a condition said while an agent works on it, and one that an agent which hangs keeps unsaid for good.
+// Asserts COORDINATOR_KEPT_AWAKE.reminder_taken_on.
+#[test]
+fn an_agent_keeps_a_condition_s_item_unsaid_three_hours_at_most() {
+    let t = told::dir("lane-watchdog-taken");
+    let common = t.path().join(".git");
+    let lane = l7r_text::names::lane_dir(&common);
+    std::fs::create_dir_all(&lane).unwrap();
+    let landed = json!({"event": "landed", "batch": "lane-584", "utc": "2026-12-18T13:49:48Z", "landed": ["x"], "ejected": []});
+    std::fs::write(lane.join(l7r_text::names::LANE_LOG), format!("{landed}\n")).unwrap();
+    let row = json!({"note": "read it", "when": "batch:lane-584", "state": "open"});
+    std::fs::write(common.join(l7r_lane::owed_due::FILE), format!("{row}\n")).unwrap();
+    let tr = t.path().join("s.jsonl");
+    std::fs::write(&tr, "{\"toolUseResult\": {\"agentId\": \"b1\"}}\n").unwrap();
+    let agents = t.path().join("s/subagents");
+    std::fs::create_dir_all(&agents).unwrap();
+    let meta = agents.join("agent-b1.meta.json");
+    std::fs::write(&meta, "{\"description\": \"#1: read the batch\"}").unwrap();
+    std::fs::write(agents.join("agent-b1.jsonl"), "{}\n").unwrap();
+    let live = Live {
+        common: &common,
+        events: t.path(),
+        transcript: Some(&tr),
+    };
+    assert!(live.due(1e9).is_empty());
+    let began = std::time::SystemTime::now() - l7r_lane::quiet_job::KEEPS;
+    let file = std::fs::File::options().append(true).open(&meta).unwrap();
+    file.set_modified(began).unwrap();
+    assert_eq!(live.due(1e9).len(), 1);
+}
+
 // 511 T21: the line's faults are asked by the stand-in too, a lane hold standing or not; a tree said as an orphan in the same check is
 // not said again as one the line calls empty.
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.

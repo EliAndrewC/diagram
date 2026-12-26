@@ -82,6 +82,7 @@ fn run(
         waiting: None,
         offer: None,
         drained,
+        briefs: &Vec::new,
         promotion: None,
         quiet: Some(Quiet {
             alive: &alive,

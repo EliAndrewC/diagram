@@ -141,7 +141,8 @@ fn a_builder_s_own_sub_agent_runs_while_its_dispatcher_does() {
 // The owed list reads each running agent's description and prompt. An ended agent and a missing transcript give none.
 #[test]
 fn the_running_agents_briefs_are_their_descriptions_and_prompts() {
-    use super::super::running_briefs;
+    use super::super::{running_briefs, young_briefs};
+    use std::time::Duration;
     let (_dir, _c, tr) = world("briefs", "no");
     super::agent(&tr, "m1", 1, "Measure tick routes to main");
     let dir = tr.with_extension("").join("subagents");
@@ -158,6 +159,12 @@ fn the_running_agents_briefs_are_their_descriptions_and_prompts() {
         vec!["Measure tick routes to main\nfor owed #140: count them".to_owned()]
     );
     assert!(running_briefs(&tr.with_extension("gone")).is_err());
+    // by the age of an agent's meta
+    assert_eq!(
+        young_briefs(&tr, Duration::from_secs(3600)).unwrap(),
+        briefs
+    );
+    assert!(young_briefs(&tr, Duration::ZERO).unwrap().is_empty());
 }
 
 // Whether one agent runs is not read from the whole transcript at each Stop. The first reading folds it whole, once, and each

@@ -25,11 +25,11 @@ use std::process::{Command, Stdio};
 use serde_json::{json, Value};
 
 use l7r_base::state::field;
-use l7r_lane::owed_due::due;
+use l7r_lane::owed_due::{due, AtWork};
 use l7r_lane::wait_for::row_holds;
 use l7r_os::os_lock::{asked, LOCK_EX, LOCK_NB};
 
-use super::{dir, in_hand, now, open_rows, running};
+use super::{dir, now, open_rows, running};
 
 // The readings' file, in the clone's common git directory. Beside it, `.lock` is held by the one reading being made, and `.asked`
 // holds the second of the first asking that nothing has answered.
@@ -58,20 +58,20 @@ impl Reads {
         let mut taken = Vec::new();
         for (id, row) in open_rows(clone) {
             if due(&row, at) {
-                taken.push(id);
+                taken.push((id, row));
             } else if row_holds(&common, &row).is_some() {
                 held.push(id);
-                taken.push(id);
+                taken.push((id, row));
             }
         }
         if !taken.is_empty() {
-            let briefs = running(transcript);
-            taken.retain(|id| in_hand(&briefs, *id));
+            let work = AtWork::of(&common, running(transcript));
+            taken.retain(|(id, row)| work.takes(*id, field(row, "note")));
         }
         let rule = l7r_check_rounds::checks::arbiter::to_rule(clone, &l7r_text::env::opt);
         Self {
             held,
-            taken,
+            taken: taken.into_iter().map(|(id, _)| id).collect(),
             rule: rule.into_iter().map(|(t, _)| t).collect(),
         }
     }

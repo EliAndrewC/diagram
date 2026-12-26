@@ -18,6 +18,10 @@ Expected: 15 words shown a turn or fewer, 1 turn in 5 or fewer showing any. The 
 turns. What was marked was read and no mark narrowed: 4 of the 5 messages finished something the GM had asked for, and one of these, a list
 of features, was 321 of the 575 words. To judge it on 100 turns, not on 13, was decided after that look. It did find the half-hourly timer's turn taken for the GM's own, mended in the same task.
 
+`wake_said` (S1832, 2026-12-25) is judged at the same looks, by the same command: its last words count the wakes the session called needed
+and not. Before it, a wake showed the GM nothing of its text: 744 such wakes from 2026-12-19 to 12-25, counted over the session's
+transcripts. Take the verdict out if it is missing from 1 in 5 (GUESS) of the wakes that opened a turn, the others being asked for none, or if no wake it called needless is mended by the look at 1,000.
+
 The next looks, at 100 and at 1,000 such turns, are S1746's. What each shortfall changes:
 
 - Too many words: read what was marked, and narrow the mark most over-used.

@@ -38,6 +38,8 @@ pub enum Answer {
     // Plain text, printed as it is where it is the whole reply: the answer of a hand-run mode (`gate-hooks status`), or a guard's
     // line at a prompt or a Stop.
     Print(String),
+    // A line shown to the GM on the screen (`systemMessage`), and not to the model. A refusal or a held Stop goes without it.
+    Show(String),
     // A write kept until the call has passed every guard: applied once the merge finds no refusal and no stop-block, so that a
     // count a guard keeps is never spent on a call another guard refused.
     OnPass(OnPass),
@@ -86,6 +88,7 @@ pub struct Reply {
 pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
     let (mut refusals, mut notices, mut held, mut printed) =
         (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    let mut shown: Vec<String> = Vec::new();
     let mut on_pass: Vec<OnPass> = Vec::new();
     let mut rewritten = false;
     // which guards decide is fixed by the event's name and tool, which no rewrite changes: chosen before any guard runs
@@ -123,6 +126,7 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
                 Answer::Notice(line) => notices.push(line),
                 Answer::StopBlock(why) => held.push(why),
                 Answer::Print(text) => printed.push(text),
+                Answer::Show(line) => shown.push(line),
                 Answer::OnPass(write) => on_pass.push(write),
             }
         }
@@ -156,7 +160,8 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
     // A printed text alone is the reply as it is: the plain text of a hand-run mode, or of a prompt. Beside another guard's
     // notice or rewrite it goes first among the notices, in the one `additionalContext`, since as the reply it would drop them
     // unsaid. So too at a Stop, where the plain text reaches no model and a notice keeps the turn going for the model to read it.
-    if !printed.is_empty() && notices.is_empty() && !rewritten {
+    // A line for the screen makes the reply JSON as well.
+    if !printed.is_empty() && notices.is_empty() && !rewritten && shown.is_empty() {
         return Reply {
             stdout: printed.join("\n"),
             stderr: String::new(),
@@ -175,19 +180,23 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
             Value::String(notices.join("\n\n")),
         );
     }
-    if out.is_empty() {
+    if out.is_empty() && shown.is_empty() {
         return Reply {
             stdout: String::new(),
             stderr: String::new(),
             code: 0,
         };
     }
-    out.insert(
-        "hookEventName".to_owned(),
-        Value::String(event.name.clone()),
-    );
+    let mut reply = json!({});
+    if !shown.is_empty() {
+        reply["systemMessage"] = json!(shown.join("\n"));
+    }
+    if !out.is_empty() {
+        out.insert("hookEventName".to_owned(), json!(event.name));
+        reply["hookSpecificOutput"] = Value::Object(out);
+    }
     Reply {
-        stdout: json!({"hookSpecificOutput": out}).to_string(),
+        stdout: reply.to_string(),
         stderr: String::new(),
         code: 0,
     }

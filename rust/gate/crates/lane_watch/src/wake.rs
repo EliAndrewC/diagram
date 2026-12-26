@@ -117,6 +117,8 @@ pub struct Wait<'a> {
     // Gives the `origin/main` tip the lane is idle over, none where it is not idle ([`drained::idle`]); none in a test that does not
     // ask it.
     pub drained: Option<&'a dyn Fn() -> Option<String>>,
+    // The briefs of the session's agents at work, whose owed items are left to them (`l7r_lane::owed_due::due_idle`).
+    pub briefs: &'a dyn Fn() -> Vec<String>,
     // The repairs no builder holds ([`promotion`]); none in a test that does not ask it.
     pub promotion: Option<promotion::Watch<'a>>,
     // Set where the runner works a run list on its own ([`quiet::on`]): the wait then ends only for what the session owes, the list's
@@ -453,7 +455,7 @@ fn secs(now: f64) -> u64 {
 // The wakes that come from outside the lane's log. Without them the session can sleep for hours while work it could start stands
 // ready, since the log says nothing of any of them. They are printed as the wait's own lines and never written to the log:
 //
-// - An open item of the owed list come due since the wait started (`l7r_lane::owed_due`). One already due at the start is left out
+// - An open item of the owed list come due since the wait started that no running work takes on (`l7r_lane::owed_due`). One already due at the start is left out
 //   (`due_before`): the session has seen it, and the Stop rule names it.
 // - A pick that `make builder-next` newly offers with no builder in flight, once it has stood a while ([`offer`]).
 // - The lane drained, asked only where nothing else wakes ([`drained`]).
@@ -463,7 +465,7 @@ fn outside(
     seen: &mut offer::Seen,
     drain: &drained::Seen,
 ) -> Vec<String> {
-    let mut lines: Vec<String> = owed_due::due_open(w.common, secs((w.now)()))
+    let mut lines: Vec<String> = owed_due::due_idle(w.common, secs((w.now)()), w.briefs)
         .into_iter()
         .filter(|(id, _)| !due_before.contains(id))
         .map(|(id, line)| {
@@ -571,6 +573,8 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         unheld: &promotion::unheld_of(common),
         waiting: &|| waiting_on(common),
         builds: &|| quiet::builds(common, &real::proc()),
+        // a hand-run wait knows no transcript
+        briefs: &Vec::new,
         heartbeat: None,
     };
     match live(common, env, &reads, &mut |w| wait(w)) {
@@ -594,6 +598,8 @@ pub struct Reads<'a> {
     pub waiting: &'a dyn Fn() -> Vec<HandIn>,
     // Whether a builder the runner started lives ([`quiet::builds`]).
     pub builds: &'a dyn Fn() -> bool,
+    // [`Wait::briefs`].
+    pub briefs: &'a dyn Fn() -> Vec<String>,
     // [`Wait::heartbeat`].
     pub heartbeat: Option<&'a dyn Fn() -> Option<serde_json::Value>>,
 }
@@ -662,6 +668,7 @@ pub fn live<R>(
             grace_s: offer_grace_s,
         }),
         drained: Some(&idle_lane),
+        briefs: reads.briefs,
         promotion: Some(promotion::Watch {
             unheld_s,
             unheld: reads.unheld,

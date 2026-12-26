@@ -71,6 +71,7 @@ fn a_repair_no_builder_holds_past_its_bound_wakes_the_wait_once() {
         waiting: None,
         offer: None,
         drained: None,
+        briefs: &Vec::new,
         promotion: Some(Watch {
             unheld_s: UNHELD_S,
             unheld: &open,

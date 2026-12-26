@@ -495,6 +495,33 @@ fn a_held_text_is_no_word_to_the_gm() {
     assert_eq!(spoke_line(&json!({}), "2026-12-24"), "");
 }
 
+// Would catch a verdict on a wake counted as a text shown or held, one lost from the day's count, and a turn whose prompt hook also showed the
+// GM a line, its own text then being added context, taken for one that shows everything.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.busy_day_said.
+#[test]
+fn the_verdicts_on_wakes_are_counted_apart() {
+    let (d, t) = scratch("turns-judged");
+    let mut told = told();
+    let said = told["attachment"]["content"].take();
+    told["attachment"] = json!({"type": "hook_additional_context", "hookEvent": "UserPromptSubmit", "content": [said]});
+    let woke = notice("<summary>Stop hook feedback</summary>");
+    let mut all = Vec::new();
+    for (r, text) in [
+        ("r1", "NEEDED: a tree filled"),
+        ("r2", "NOT NEEDED: said before"),
+        ("r3", "**NOT NEEDED:** a job does it"),
+    ] {
+        all.extend([woke.clone(), told.clone(), wrote(r, text)[1].clone()]);
+    }
+    put(&t, &all);
+    count(&d, &t, &day).unwrap();
+    assert_eq!(
+        spoke_line(&kept(&d), "2026-12-24"),
+        "turns the GM did not start, 2026-12-24: 3, 0 of them showed the GM a text (0 words in all), 0 texts held back; a hook's wakes, by the \
+         session's own word: 1 needed, 2 not\n"
+    );
+}
+
 // Would catch an ended day's figure never kept for the GM's next prompt, or kept while the day still runs.
 // Asserts STATUS_LINE_SAYS_EACH_ONCE.busy_day_said.
 #[test]

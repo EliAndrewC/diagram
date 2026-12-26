@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use super::{decision, display, gm_wrote, is_quiet, marked, quiet};
+use super::{decision, display, gm_wrote, is_quiet, marked, quiet, verdict, VERDICT_CUT};
 use l7r_os::tempdir::TempDir;
 
 // Would catch a mark not read in bold, one read inside a sentence, or the mark left before the words.
@@ -27,7 +27,7 @@ fn a_mark_opens_a_message_and_is_taken_off() {
 #[test]
 fn a_quiet_turn_shows_its_marked_messages_whole() {
     let d = TempDir::new("shown-quiet");
-    quiet(&d, "s");
+    quiet(&d, "s", false);
     assert_eq!(
         display(&d, "s", ("a", 0), "Filed as S1.\n").as_deref(),
         Some("")
@@ -38,7 +38,7 @@ fn a_quiet_turn_shows_its_marked_messages_whole() {
         Some("in.\n")
     );
     assert_eq!(display(&d, "s", ("b", 1), "More."), None);
-    quiet(&d, "s");
+    quiet(&d, "s", false);
     let long = "x".repeat(300);
     assert_eq!(display(&d, "s", ("c", 0), &long).as_deref(), Some(""));
     assert_eq!(gm_wrote(&d), ["Filed as S1.".to_owned(), "x".repeat(70)]);
@@ -53,15 +53,61 @@ fn a_quiet_turn_shows_its_marked_messages_whole() {
 fn every_doubt_shows_the_text() {
     let d = TempDir::new("shown-doubt");
     assert_eq!(display(&d, "s", ("a", 0), "Filed."), None);
-    quiet(&d, "s");
+    quiet(&d, "s", false);
     assert!(is_quiet(&d, "s") && !is_quiet(&d, "t"));
     assert_eq!(display(&d, "t", ("a", 0), "Filed."), None);
     assert_eq!(display(&d, "s", ("", 0), "Filed."), None);
-    quiet(&d, "");
+    quiet(&d, "", false);
     assert!(!is_quiet(&d, ""));
     assert_eq!(decision(&d.join("none"), Duration::from_millis(15)), None);
     // a decision that cannot be written
-    quiet(&d, "s");
+    quiet(&d, "s", false);
     std::fs::create_dir_all(d.join("gm-shown/m-a/x")).unwrap();
     assert_eq!(display(&d, "s", ("a", 0), "Filed."), None);
+}
+
+// Would catch a wake's verdict held back, a second one shown, the lines under it shown or lost unsaid, and one shown where no hook woke the
+// session.
+// Asserts GM_ESCALATIONS_FILTERED.wake_said.
+#[test]
+fn a_wake_shows_one_verdict() {
+    let d = TempDir::new("shown-verdict");
+    quiet(&d, "s", true);
+    let not = "NOT NEEDED: a job does it.";
+    assert_eq!(
+        display(
+            &d,
+            "s",
+            ("a", 0),
+            &format!("**NOT NEEDED:** a job does it.\n")
+        )
+        .as_deref(),
+        Some(&*format!("{not}\n"))
+    );
+    assert_eq!(
+        display(&d, "s", ("a", 1), "And S1 is filed.").as_deref(),
+        Some("")
+    );
+    assert_eq!(display(&d, "s", ("a", 2), "\n").as_deref(), Some(""));
+    assert_eq!(display(&d, "s", ("b", 0), not).as_deref(), Some(""));
+    assert_eq!(gm_wrote(&d), ["And S1 is filed.", not]);
+    // the verdict a wake never gave is not the next turn's to give
+    quiet(&d, "s", true);
+    quiet(&d, "s", false);
+    assert_eq!(display(&d, "s", ("c", 0), not).as_deref(), Some(""));
+}
+
+// Would catch a verdict longer than its line, or one read inside a sentence.
+// Asserts GM_ESCALATIONS_FILTERED.wake_said.
+#[test]
+fn a_verdict_is_one_short_line() {
+    let long = format!("NEEDED: {}\nmore", "x".repeat(200));
+    assert_eq!(verdict(&long).map(|v| v.len()), Some(VERDICT_CUT));
+    assert_eq!(
+        verdict("NEEDED: read it.\nmore").as_deref(),
+        Some("NEEDED: read it.")
+    );
+    for none in ["", "It was NEEDED: yes", "Needed: yes"] {
+        assert_eq!(verdict(none), None, "{none}");
+    }
 }

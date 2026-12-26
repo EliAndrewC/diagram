@@ -3,7 +3,7 @@
 use serde_json::{json, Value};
 
 use super::{listed, note, LINE, MARKED};
-use crate::guards::escalation_hooks::judge;
+use crate::guards::escalation_hooks::{judge, woken::JUDGE};
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_lane_facts::shown;
 use l7r_os::session::Session;
@@ -190,6 +190,28 @@ fn a_quiet_turn_shows_only_what_a_mark_opens() {
         [Answer::Print(format!("{line}\nyesterday: 3"))]
     );
     assert!(t.prompt("Go on").is_empty());
+}
+
+// Would catch a hook's wake that shows the GM nothing of what came or asks for no verdict, a verdict held back, and one asked where a job's
+// end opened the turn. A wake that comes while a turn runs is said on the screen, and asks for none.
+// Asserts GM_ESCALATIONS_FILTERED.wake_said.
+#[test]
+fn a_hooks_wake_is_said_to_the_gm_and_judged_by_the_session() {
+    let t = Told::new("unasked-wake");
+    let wake = "<task-notification>\n<summary>Stop hook feedback</summary>\n</task-notification>\n<system-reminder>\nStop hook blocking \
+                error from command \"Stop\": watchdog: a tree is free\n</system-reminder>";
+    let shown = Answer::Show("Woken: a tree is free".to_owned());
+    assert_eq!(
+        t.prompt(wake),
+        [Answer::Print(format!("{LINE}\n{JUDGE}")), shown.clone()]
+    );
+    let not = "NOT NEEDED: it was filled.";
+    assert_eq!(t.shows("a", not), Some(format!("{not}\n")));
+    std::fs::write(&t.at, format!("{}\n{}\n", ended(), wrote())).unwrap();
+    assert_eq!(t.prompt(wake), [shown]);
+    std::fs::write(&t.at, format!("{}\n", ended())).unwrap();
+    assert_eq!(t.prompt(NOTICE), [Answer::Print(LINE.to_owned())]);
+    assert_eq!(t.shows("b", not).as_deref(), Some(""));
 }
 
 // Would catch an answer to the GM withheld: after their prompt nothing is, also where it comes while a quiet turn runs or breaks it off.

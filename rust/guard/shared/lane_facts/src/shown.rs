@@ -7,6 +7,9 @@
 // [`DIR`], in the git common directory, holds `turn` (the session whose turn now running the GM did not start; missing where they did)
 // and one file a message: empty where it was shown, else the first line of the text held back. The GM's next prompt empties it.
 //
+// A turn that a hook's wake opened shows one line more, the session's verdict on the wake ([`verdict`]), under what the prompt hook says
+// woke it: `wake` in [`DIR`] stands till that line is shown.
+//
 // Every doubt shows the text: no `turn`, another session's, a decision that does not come within [`WAIT`].
 
 use std::path::{Path, PathBuf};
@@ -14,6 +17,11 @@ use std::time::{Duration, Instant};
 
 pub const DIR: &str = "gm-shown";
 const TURN: &str = "turn";
+const WAKE: &str = "wake";
+// How the name of a message's file opens, by which a held text is told from the other files.
+const MESSAGE: &str = "m-";
+// What the file of a message holds whose first line, a verdict, was shown and whose others are not.
+const JUDGED: &str = "\n";
 
 // How long a line waits for its message's first one. A call takes about 0.02 s.
 // PROCESS: GUESS
@@ -26,6 +34,24 @@ const CUT: usize = 70;
 // What a message to the GM opens with, by why they are shown it.
 // PROCESS: GM_ESCALATIONS_FILTERED.unasked_turn_quiet
 pub const MARKS: [&str; 4] = ["ANSWER:", "CHANGED:", "FAULT:", "QUESTION:"];
+
+// How the session's one line on a wake opens: whether it was needed.
+// PROCESS: GM_ESCALATIONS_FILTERED.wake_said
+pub const VERDICTS: [&str; 2] = ["NEEDED:", "NOT NEEDED:"];
+
+// How many characters of a verdict are shown.
+// PROCESS: GUESS
+pub const VERDICT_CUT: usize = 120;
+
+// The verdict on a wake that `text` opens with, its first line alone and cut to [`VERDICT_CUT`]; none where it opens with none.
+#[must_use]
+pub fn verdict(text: &str) -> Option<String> {
+    let line = text.trim_start().lines().next()?.replace("**", "");
+    VERDICTS
+        .iter()
+        .any(|v| line.starts_with(v))
+        .then(|| line.trim_end().chars().take(VERDICT_CUT).collect())
+}
 
 // The words of the prompt's line by which a transcript shows that such a turn's text was held: `make session-turns` counts by them.
 pub const HELD_WORDS: &str = "nothing you write in it is shown to them";
@@ -65,11 +91,16 @@ fn dir(common: &Path) -> PathBuf {
     common.join(DIR)
 }
 
-// Marks the turn now opening as one the GM did not start. Written over with a truncate: [`gm_wrote`] takes every other file of the
-// directory for a text held, and would take a swap's second file for one.
-pub fn quiet(common: &Path, session: &str) {
+// Marks the turn now opening as one the GM did not start, and whether a hook's `wake` opened it.
+pub fn quiet(common: &Path, session: &str, wake: bool) {
     let _ = std::fs::create_dir_all(dir(common));
     let _ = std::fs::write(dir(common).join(TURN), session);
+    // a wake whose verdict never came leaves no room for one in the turn after it
+    let _ = if wake {
+        std::fs::write(dir(common).join(WAKE), "")
+    } else {
+        std::fs::remove_file(dir(common).join(WAKE))
+    };
 }
 
 // Whether the turn that `session` runs is one the GM did not start.
@@ -87,11 +118,11 @@ pub fn gm_wrote(common: &Path) -> Vec<String> {
         .flatten()
         .flatten();
     let mut held: Vec<_> = files
-        .filter(|f| f.file_name() != TURN)
+        .filter(|f| f.file_name().to_string_lossy().starts_with(MESSAGE))
         .filter_map(|f| {
             let said = std::fs::read_to_string(f.path()).ok()?;
             let at = f.metadata().and_then(|m| m.modified()).ok()?;
-            (!said.is_empty()).then_some((at, said))
+            (!said.trim().is_empty()).then_some((at, said))
         })
         .collect();
     let _ = std::fs::remove_dir_all(dir(common));
@@ -115,16 +146,30 @@ pub fn display(
         .chars()
         .filter(|c| c.is_ascii_alphanumeric() || *c == '-')
         .collect();
-    let at = dir(common).join(format!("m-{name}"));
+    let at = dir(common).join(format!("{MESSAGE}{name}"));
+    let cut = |line: &str| line.trim().chars().take(CUT).collect::<String>();
     if index > 0 {
-        return decision(&at, WAIT)?.then(String::new);
+        let kept = decision(&at, WAIT)?;
+        // a line after a verdict is held, and listed as one
+        if kept == JUDGED && !delta.trim().is_empty() {
+            let _ = std::fs::write(
+                at.with_file_name(format!("{MESSAGE}{name}-{index}")),
+                cut(delta),
+            );
+        }
+        return (!kept.is_empty()).then(String::new);
     }
     let rest = marked(delta);
-    let first = delta.trim().lines().next().unwrap_or_default();
+    // the one verdict of a wake: whoever takes its file away shows it
+    let judged = verdict(delta)
+        .filter(|_| std::fs::remove_file(dir(common).join(WAKE)).is_ok())
+        .map(|line| line + "\n");
     let kept = if rest.is_some() {
         String::new()
+    } else if judged.is_some() {
+        JUDGED.to_owned()
     } else {
-        first.chars().take(CUT).collect()
+        cut(delta.trim().lines().next().unwrap_or_default())
     };
     // whole at once, since the other lines' calls may be reading
     let new = dir(common).join(format!("new-{name}"));
@@ -134,15 +179,15 @@ pub fn display(
     {
         return None;
     }
-    Some(rest.unwrap_or_default())
+    Some(rest.or(judged).unwrap_or_default())
 }
 
-// Whether the message whose decision is `at` is held; none where no decision comes within `wait`.
-fn decision(at: &Path, wait: Duration) -> Option<bool> {
+// The decision on a message, the text of its file `at`: empty where it is shown; none where no decision comes within `wait`.
+fn decision(at: &Path, wait: Duration) -> Option<String> {
     let end = Instant::now() + wait;
     loop {
         if let Ok(kept) = std::fs::read_to_string(at) {
-            return Some(!kept.is_empty());
+            return Some(kept);
         }
         if Instant::now() >= end {
             return None;

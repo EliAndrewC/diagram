@@ -601,6 +601,15 @@ seen out -q '"displayContent":"it is in."' && ok "...and a marked one is" || no 
 jq -nc --arg t "$TURNS" '{session_id: "t1", transcript_path: $t, last_assistant_message: "CHANGED: it is in. I can revert it."}' > "$TURNS.stop"
 ( cd "$FIX" && env -u L7R_LANE_AGENT "$HOOK" Stop < "$TURNS.stop" > /dev/null 2> "$HOOK_ERR" )
 grep -q "open the message they must see with its mark" "$HOOK_ERR" && ok "a Stop refused there says how to be shown" || no "the refusal does not name the mark" "$(cat "$HOOK_ERR")"
+# S1832: a hook's wake says on the screen what came, and the session is asked for its one line on it
+# Asserts GM_ESCALATIONS_FILTERED.wake_said.
+WAKE=$(printf '%s\n' "<task-notification>" "<summary>Stop hook feedback</summary>" "</task-notification>" "<system-reminder>" \
+  'Stop hook blocking error from command "Stop": watchdog: a builder tree is free' "</system-reminder>")
+out=$(prompted "$WAKE")
+[ "$(jq -r .systemMessage <<< "$out")" = "Woken: a builder tree is free" ] && ok "a hook's wake shows the GM what came" || no "a hook's wake shows nothing" "$out"
+seen out -q "End with one line on it" && ok "...and asks the session whether it was needed" || no "no verdict is asked for" "$out"
+out=$(display w "NOT NEEDED: it was filled already.")
+seen out -q "NOT NEEDED: it was filled already." && ok "...whose line is shown" || no "the verdict was held" "$out"
 out=$(prompted "Go on")
 seen out -q "NOT SHOWN TO THE GM" && ok "the GM's prompt lists what was held" || no "the held texts are not listed" "$out"
 rm -f "$TURNS.stop"

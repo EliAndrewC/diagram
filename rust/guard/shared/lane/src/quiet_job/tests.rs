@@ -98,3 +98,33 @@ fn a_filing_that_failed_under_a_good_exit_wakes_and_is_named() {
         assert!(said[0].0.contains(says), "{said:?}");
     }
 }
+
+// Would catch the script of a job that has ended, or of one that hangs, read as work under way.
+// Asserts COORDINATOR_KEPT_AWAKE.reminder_taken_on.
+#[test]
+fn the_scripts_are_those_of_the_jobs_at_work() {
+    let d = l7r_os::tempdir::TempDir::new("quiet-job-scripts");
+    let proc = d.join("proc");
+    for (id, pid) in [("live", 41), ("old", 42), ("dead", 43), ("lost", 44)] {
+        write(&d, id, "file S9", pid).unwrap();
+        let script = d.join(format!("{id}.sh"));
+        if id != "lost" {
+            std::fs::write(&script, format!("make {id}")).unwrap();
+        }
+        if id != "dead" {
+            let script = script.to_string_lossy();
+            process(
+                &proc,
+                pid,
+                &["l7r-gate", "lane", FLAG, id, &script, "file S9"],
+            );
+        }
+    }
+    let past = std::time::SystemTime::now() - 2 * super::KEEPS;
+    let old = std::fs::File::options()
+        .append(true)
+        .open(dir(&d).join("old.json"))
+        .unwrap();
+    old.set_modified(past).unwrap();
+    assert_eq!(super::scripts(&d, &proc), ["make live"]);
+}

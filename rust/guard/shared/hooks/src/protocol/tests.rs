@@ -237,6 +237,34 @@ fn a_hand_run_mode_prints_its_text_as_it_is() {
     assert_eq!(run(&mut e, &[g]).stdout, "subset_pending=0");
 }
 
+fn shows(_: &Event, _: &Session) -> Vec<Answer> {
+    vec![Answer::Show("Woken: a job ended".to_owned())]
+}
+
+// Would catch a line for the GM's screen dropped, said to the model as well, or taking the model's own text with it.
+#[test]
+fn a_line_for_the_screen_goes_beside_the_model_s_text() {
+    let at = |decide| Guard {
+        name: "s",
+        events: &["UserPromptSubmit"],
+        matcher: "*",
+        decide,
+    };
+    let mut e = Event {
+        name: "UserPromptSubmit".to_owned(),
+        input: json!({}),
+    };
+    assert_eq!(
+        out(&run(&mut e, &[at(shows)])),
+        json!({"systemMessage": "Woken: a job ended"})
+    );
+    assert_eq!(
+        out(&run(&mut e, &[at(say), at(shows)])),
+        json!({"systemMessage": "Woken: a job ended", "hookSpecificOutput":
+            {"hookEventName": "UserPromptSubmit", "additionalContext": "subset_pending=0"}})
+    );
+}
+
 fn every(_: &Event, _: &Session) -> Vec<Answer> {
     vec![
         Answer::Refuse("no".to_owned()),

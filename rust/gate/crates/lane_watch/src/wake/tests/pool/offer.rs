@@ -49,6 +49,7 @@ fn run(
             grace_s: GRACE_S,
         }),
         drained: None,
+        briefs: &Vec::new,
         promotion: None,
         quiet: None,
     };

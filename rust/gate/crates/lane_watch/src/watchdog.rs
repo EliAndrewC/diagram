@@ -579,6 +579,7 @@ fn watched(
         unheld: &|| asked.unheld(),
         waiting: &|| asked.waiting(),
         builds: &|| asked.builds(),
+        briefs: &|| find::working(live.transcript),
         heartbeat: Some(&heartbeat),
     };
     crate::wake::live(common, env, &reads, &mut |wait| {

@@ -177,3 +177,14 @@
     more the prompt's wording stands.
 - **Reopens**: over a quarter of the first 20 rows answered `NONE=`, or any row filed by its two days (each a GUESS), read on 2027-01-08
   (`docs/process/audits/question-misses.md`).
+
+## A wake says on the screen what came, and whether it was needed (2026-12-25, S1832)
+
+- **Weighed**: the GM's words, about 11 PM ET: "Why do I keep seeing Stop hook feedback messages? If those are necessary then I would prefer
+  not to have their contents hidden from me, since that makes it impossible for me to know whether they are superfluous or not at a glance."
+- **Rejected**: the waking hook's own `systemMessage`: Claude Code 2.1.358 drops it. `rewakeSummary`, the settings' own label, is one fixed text.
+- **Rejected**: the program saying whether a wake was needed: it saw a command run in all four of the needless ones that day.
+- **Taken**: `wake_said`. The prompt hook's `systemMessage` stands under the label, and the session adds its verdict.
+- **Measurements**: one throwaway session of 2.1.358 on 2026-12-25, its screen read: the prompt hook's line stood under the label, the waking
+  hook's nowhere. Of 8 watchdog wakes from 9:40 to 10:55 PM ET, 4 needed nobody (the coordinating session's count).
+- **Reopens**: a wake with no `Woken:` line; a verdict missing from 1 in 5 (a GUESS) of the wakes that opened a turn; or a later Claude Code that shows a wake's text itself.

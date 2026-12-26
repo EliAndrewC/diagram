@@ -43,3 +43,7 @@ Findings, questions and offers reach the GM only after an independent check has 
   shown. At the GM's next message the session is given the first lines of what was held, to tell what they still need. A turn they write
   into is theirs, and every doubt shows the text. `make session-turns` counts the words and turns shown
   (`STATUS_LINE_SAYS_EACH_ONCE.busy_day_said`).
+- `wake_said`: where a hook wakes the session (the bare "Stop hook feedback" on the screen), the prompt hook shows the GM what came,
+  `Woken: <the first thing its text asks>`, cut at 160 characters (GUESS), the rest counted. The session is asked for one line on it,
+  `NEEDED: <what it had it do>` or `NOT NEEDED: <why>`, shown to 120 characters (GUESS), one a wake; the rest of that turn is held as
+  before. `make session-turns` counts both kinds.

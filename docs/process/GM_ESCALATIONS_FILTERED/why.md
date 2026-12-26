@@ -103,3 +103,6 @@ correction is first held against the last day's.
 for a visible response. A mark makes the session say which of the four reasons it has. The harness asks the prompt hook on every wake, so the
 transcript tells who started the turn: its last turn's end, a timer's mark, or the prompt's own record. A turn that a held Stop sends on asks
 no prompt hook and keeps the owner it had.
+
+`wake_said` has two halves because each knows one thing. The program holds the wake's text and cannot forget to show it; only the session
+knows whether the text had to come. Asked for at every wake, the verdicts are also the list of wakes to mend.

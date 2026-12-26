@@ -29,6 +29,11 @@ fn landed(common: &Path, owed: &[serde_json::Value]) {
 // A wait on `common` whose clock starts at 1000 s and moves 5 s a sleep, the runner dead and the lane quiet. The lines it
 // returned and the sleeps it took.
 fn run(common: &Path) -> (Vec<String>, usize) {
+    run_beside(common, &Vec::new)
+}
+
+// [`run`] beside the session's agents of these `briefs`.
+fn run_beside(common: &Path, briefs: &dyn Fn() -> Vec<String>) -> (Vec<String>, usize) {
     let clock = Cell::new(1000.0);
     let sleeps = Cell::new(0);
     let now = || clock.get();
@@ -54,6 +59,7 @@ fn run(common: &Path) -> (Vec<String>, usize) {
         waiting: None,
         offer: None,
         drained: None,
+        briefs,
         promotion: None,
         quiet: None,
     };
@@ -85,6 +91,24 @@ fn an_owed_item_coming_due_wakes_the_wait_once() {
         "owed: #2 #158 the trial's check (when: 1970-01-01T00:20) is due - make owed lists it, make owed-done ID=2 closes it"
     );
     assert_eq!(lines.len(), 1, "{lines:?}");
+}
+
+// Would catch an item that wakes the session at its hour while an agent it started for it is at work, as #580 would have on 2026-12-26.
+// Asserts COORDINATOR_KEPT_AWAKE.reminder_taken_on.
+#[test]
+fn an_item_an_agent_works_on_wakes_no_wait() {
+    let t = told::dir("lane-wake-owed-taken");
+    let c = t.path();
+    landed(
+        c,
+        &[
+            item("the figures", "1970-01-01T00:20"),
+            item("the next", "1970-01-01T00:25"),
+        ],
+    );
+    let (lines, _) = run_beside(c, &|| vec!["(#1) gather the figures".to_owned()]);
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    assert!(lines[0].starts_with("owed: #2 the next"), "{lines:?}");
 }
 
 // The wait's offer reads the coordinator's tree that the registry names, not the parent of the common directory: that is the main

@@ -262,6 +262,22 @@ pub fn running_briefs(path: &Path) -> std::io::Result<Vec<String>> {
         .collect())
 }
 
+// [`running_briefs`] of the agents started within `age`, by when their meta was written, which is at their start; one with no meta is none.
+//
+// # Errors
+// As [`running_briefs`].
+pub fn young_briefs(path: &Path, age: std::time::Duration) -> std::io::Result<Vec<String>> {
+    let dir = subagents(path);
+    let young = |id: &&String| {
+        std::fs::metadata(dir.join(format!("agent-{id}.meta.json")))
+            .and_then(|m| m.modified())
+            .is_ok_and(|at| at.elapsed().map_or(true, |t| t < age))
+    };
+    let ids = running(path)?;
+    let ids = ids.iter().filter(young);
+    Ok(ids.map(|id| builders::brief_text(&dir, id)).collect())
+}
+
 // The session's `subagents` directory, beside its transcript.
 fn subagents(path: &Path) -> PathBuf {
     path.with_extension("").join("subagents")

@@ -844,7 +844,11 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         let unstarted = unasked.is_some();
         let common = l7r_text::layout::common_dir(&clone).unwrap_or_default();
         if unstarted {
-            shown::quiet(&common, field(&event.input, "session_id"));
+            shown::quiet(
+                &common,
+                field(&event.input, "session_id"),
+                woken::woken(prompt),
+            );
         }
         let (held, day) = if his {
             (shown::gm_wrote(&common), shown::day_said(&common))
@@ -859,6 +863,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
             part("owed", || owed::note(&clone, &reads)),
             part("arbiter", || owed::arbiter(&clone, &reads)),
             unasked,
+            (unstarted && woken::woken(prompt)).then(|| woken::JUDGE.to_owned()),
             unasked::listed(&held),
             day,
             miss::day::page_said(&common),
@@ -870,6 +875,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         (!lines.is_empty())
             .then(|| Answer::Print(lines.join("\n")))
             .into_iter()
+            .chain(woken::said(prompt).map(Answer::Show))
             .collect()
     } else {
         pretool(event, session, &clone)
@@ -954,6 +960,7 @@ pub(crate) mod owed;
 pub(crate) mod promise;
 mod questions;
 mod unasked;
+mod woken;
 mod words;
 
 #[cfg(test)]

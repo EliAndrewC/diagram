@@ -101,6 +101,7 @@ fn run_on(
         waiting,
         offer: None,
         drained: None,
+        briefs: &Vec::new,
         promotion: None,
         quiet: None,
     };
@@ -389,6 +390,7 @@ fn a_runner_seen_inside_the_grace_starts_it_again() {
         waiting: None,
         offer: None,
         drained: None,
+        briefs: &Vec::new,
         promotion: None,
         quiet: None,
     };
@@ -728,6 +730,7 @@ fn the_live_wait_s_seams_each_answer() {
         unheld: &Vec::new,
         waiting: &Vec::new,
         builds: &|| false,
+        briefs: &Vec::new,
         heartbeat: None,
     };
     let asked = super::live(&common, &|_| None, &reads, &mut |w| {

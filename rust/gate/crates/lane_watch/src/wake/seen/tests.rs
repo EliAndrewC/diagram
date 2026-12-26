@@ -212,6 +212,7 @@ fn a_poll_on_a_long_log_reads_what_was_added_and_keeps_little() {
         waiting: None,
         offer: None,
         drained: None,
+        briefs: &Vec::new,
         promotion: None,
         quiet: None,
     };

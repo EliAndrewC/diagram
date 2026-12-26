@@ -230,8 +230,20 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/woken.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.wake_said"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/woken.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.wake_said"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/shown.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/shown.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.wake_said"
     },
     {
       "file": "rust/guard/shared/records/src/ledger.rs",
@@ -319,6 +331,8 @@
     "rust/guard/questions/src/guards/escalation_hooks/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks/unasked.rs",
     "rust/guard/questions/src/guards/escalation_hooks/unasked/tests.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/woken.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/woken/tests.rs",
     "rust/guard/shared/lane_facts/src/shown.rs",
     "rust/guard/shared/lane_facts/src/shown/tests.rs",
     "rust/guard/shared/records/src/ledger.rs",
@@ -377,6 +391,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S1791"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S1832"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -849,12 +867,32 @@
       "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/unasked/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.wake_said"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/woken.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.wake_said"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/woken/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.wake_said"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/shown.rs",
       "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
     },
     {
+      "file": "rust/guard/shared/lane_facts/src/shown.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.wake_said"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/shown/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/shown/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.wake_said"
     },
     {
       "file": "rust/guard/shared/records/src/ledger.rs",
@@ -899,6 +937,10 @@
     {
       "file": "tests/hooks/test-escalation-hooks.sh",
       "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
+    },
+    {
+      "file": "tests/hooks/test-escalation-hooks.sh",
+      "rule": "GM_ESCALATIONS_FILTERED.wake_said"
     }
   ]
 }

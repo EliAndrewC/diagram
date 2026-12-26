@@ -29,6 +29,7 @@ use l7r_os::log;
 use l7r_base::state::field;
 pub(crate) use l7r_lane::owed_due::due;
 use l7r_lane::owed_due::stamp;
+use l7r_lane::owed_due::{named, AtWork};
 use l7r_lane::wait_for;
 use l7r_lane_facts::wait_cond;
 use l7r_records::features::{task_file, task_view};
@@ -153,24 +154,20 @@ fn shown(id: usize, row: &Value) -> String {
     format!("#{id} {note} (when: {when}; owed {utc})")
 }
 
-// Work in hand: an item is held by a running agent of the session whose description or prompt names `#<id>`. Its words alone hold
-// nothing: an item's note shares about as many significant words with unrelated agents' prompts as with its own agent's, so only
-// the id is read.
-fn in_hand(briefs: &[String], id: usize) -> bool {
-    briefs.iter().any(|b| names(b, id))
-}
-
 // The briefs of the agents the session's `transcript` reads as running; none where it cannot be read.
 fn running(transcript: &str) -> Vec<String> {
     if transcript.is_empty() {
         return Vec::new();
     }
-    let read = l7r_set_down::guards::set_down_hooks::running_briefs(Path::new(transcript));
+    let read = l7r_set_down::guards::set_down_hooks::young_briefs(
+        Path::new(transcript),
+        l7r_lane::quiet_job::KEEPS,
+    );
     read.unwrap_or_default()
 }
 
 // The due open items written, or last named, a hold interval or more before `now`, but those a running agent of the session at
-// `transcript` holds ([`in_hand`]): each is marked named at `now` and returned as its line. The transcript is read only once an
+// `transcript` or a quiet job holds ([`AtWork`]): each is marked named at `now` and returned as its line. The transcript is read only once an
 // item would be named. Which conditions hold is `reads`' to say, so that a Stop waits for no git run and no log.
 // PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
 pub(crate) fn remind(clone: &Path, now: u64, transcript: &str, reads: &Reads) -> Vec<String> {
@@ -178,7 +175,7 @@ pub(crate) fn remind(clone: &Path, now: u64, transcript: &str, reads: &Reads) ->
     let hold = hold_minutes() * 60;
     let capped = capped(clone);
     let mut late = Vec::new();
-    let mut briefs: Option<Vec<String>> = None;
+    let mut at_work: Option<AtWork> = None;
     for (i, row) in items.iter_mut().enumerate() {
         let last = secs(row, "at").max(secs(row, "reminded"));
         if field(row, "state") != "open"
@@ -188,7 +185,8 @@ pub(crate) fn remind(clone: &Path, now: u64, transcript: &str, reads: &Reads) ->
         {
             continue;
         }
-        if in_hand(briefs.get_or_insert_with(|| running(transcript)), i + 1) {
+        let work = at_work.get_or_insert_with(|| AtWork::of(&dir(clone), running(transcript)));
+        if work.takes(i + 1, field(row, "note")) {
             continue;
         }
         late.push(shown(i + 1, row));
@@ -259,9 +257,7 @@ fn words(text: &str) -> Vec<String> {
 
 // Whether `text` names `#<id>`, the id not the start of a longer number.
 fn names(text: &str, id: usize) -> bool {
-    let tag = format!("#{id}");
-    text.match_indices(&tag)
-        .any(|(at, _)| !text[at + tag.len()..].starts_with(|c: char| c.is_ascii_digit()))
+    named(text, &format!("#{id}"))
 }
 
 // The promises the list already holds, which a Stop need not be held for: each of `lines` is held by an open item not yet taken,

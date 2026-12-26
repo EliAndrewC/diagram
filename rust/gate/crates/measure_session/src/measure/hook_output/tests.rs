@@ -32,6 +32,9 @@ fn transcript() -> String {
         json!({"timestamp": "2026-12-03T05:05:00Z", "attachment": {"type": "hook_success", "hookEvent": "UserPromptSubmit",
                "command": "other", "stdout": OLD_NOTE}})
         .to_string(),
+        json!({"timestamp": "2026-12-03T05:06:00Z", "attachment": {"type": "hook_additional_context", "hookEvent": "UserPromptSubmit",
+               "content": ["no note"]}})
+        .to_string(),
         stop("2026-12-03T05:10:00Z", &[&format!("[/x/l7r-hook Stop]: {OLD_HOLD}"), "[/x/other Stop]: x"]),
         stop("2026-12-03T05:11:00Z", &[&format!("[/x/l7r-hook Stop]: {OLD_HOLD}\nand more besides")]),
         stop("2026-12-03T05:12:00Z", &["[/x/l7r-hook Stop]: nothing held"]),
@@ -56,7 +59,7 @@ fn the_window_counts_notes_holds_and_their_forms() {
         l7r_text::regex::build(HOLD).unwrap(),
     );
     let f = tally(transcript().as_bytes(), window(), &note, &hold);
-    assert_eq!((f.prompts, f.stop_summaries, f.alone), (4, 3, 1));
+    assert_eq!((f.prompts, f.stop_summaries, f.alone), (5, 3, 1));
     assert_eq!(f.notes.count, 3);
     assert_eq!(f.notes.bytes, OLD_NOTE.len() + 37 + 38);
     assert_eq!(f.notes.forms["OWED, OPEN"], (1, OLD_NOTE.len()));

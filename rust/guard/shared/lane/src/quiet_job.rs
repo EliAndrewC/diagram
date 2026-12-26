@@ -128,6 +128,33 @@ pub fn running(common: &Path, proc: &Path) -> bool {
     standing(common, proc).iter().any(|(_, lives)| *lives)
 }
 
+// How long a job, or an agent of the session's, may keep the reminders it works on unsaid: a longer one hangs perhaps, so they are said.
+// PROCESS: GUESS
+pub const KEEPS: std::time::Duration = std::time::Duration::from_secs(3 * 3600);
+
+// The scripts of the jobs that run under `common` and began within [`KEEPS`], each its text: the word after the id on the job's command
+// line names the file.
+#[must_use]
+pub fn scripts(common: &Path, proc: &Path) -> Vec<String> {
+    let script = |r: &Value| {
+        let id = field(r, "id");
+        let began = std::fs::metadata(record(common, id))
+            .and_then(|m| m.modified())
+            .ok()?;
+        if began.elapsed().is_ok_and(|t| t > KEEPS) {
+            return None;
+        }
+        let line = std::fs::read(proc.join(r["pid"].to_string()).join("cmdline")).ok()?;
+        let line = String::from_utf8_lossy(&line).into_owned();
+        let at = line.split('\0').skip_while(|a| *a != id).nth(1)?;
+        std::fs::read_to_string(at).ok()
+    };
+    let live = standing(common, proc)
+        .into_iter()
+        .filter(|(_, lives)| *lives);
+    live.filter_map(|(r, _)| script(&r)).collect()
+}
+
 // Says at `now` the end of each job whose process is gone with its end unsaid, which nothing else would tell.
 //
 // # Errors

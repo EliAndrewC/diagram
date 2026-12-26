@@ -295,8 +295,8 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
 // `#<id>` its description or prompt names, and nothing else.
 // Asserts GM_ESCALATIONS_FILTERED.one_off_owed.
 #[test]
-fn a_date_is_the_gm_s_and_a_running_agent_s_named_item_is_in_hand() {
-    use super::{due, in_hand, running};
+fn a_date_is_the_gm_s_and_a_session_with_no_transcript_runs_nothing() {
+    use super::{due, running};
     use l7r_os::iso::gm_utc_offset_hours;
     let day = json!({"when": "1970-01-02"});
     assert_eq!(gm_utc_offset_hours(), -5);
@@ -307,9 +307,6 @@ fn a_date_is_the_gm_s_and_a_running_agent_s_named_item_is_in_hand() {
     assert!(due(&timed, 86_400 + 1800) && !due(&timed, 86_400 + 1799));
     l7r_text::env::set("L7R_OWED_UTC_OFFSET_HOURS", "0");
     assert!(due(&day, 86_400));
-    let briefs = vec!["Measure tick routes\nfor owed #140: count them".to_owned()];
-    assert!(in_hand(&briefs, 140));
-    assert!(!in_hand(&briefs, 14) && !in_hand(&briefs, 1400) && !in_hand(&[], 140));
     assert!(running("").is_empty() && running("/nonexistent/t.jsonl").is_empty());
 }
 
