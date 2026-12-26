@@ -79,5 +79,16 @@ mod e2e {
                 "{ledger}[--before][2026-12-22][--write][a note][--by-hand]"
             )]
         );
+        // a write that names its passes takes them from whichever session ran them, so a cycle resumed by a second session writes the
+        // first one's rows too (S1340)
+        for (var, flag) in [("SUBJECT", "--subject"), ("AGENT", "--agent")] {
+            let named = format!("{var}=CLOSE-OUT 519 T86");
+            assert_eq!(
+                ledger_owed(root, &["WRITE=a note", session, &named]).1,
+                [format!(
+                    "{ledger}[--write][a note][--by-hand][{flag}][CLOSE-OUT 519 T86]"
+                )]
+            );
+        }
     }
 }

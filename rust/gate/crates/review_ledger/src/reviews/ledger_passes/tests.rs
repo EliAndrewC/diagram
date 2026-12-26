@@ -666,6 +666,22 @@ fn a_filtered_write_takes_only_the_passes_it_names() {
     assert_eq!(listed.stdout, "");
 }
 
+// A write whose place is a feature's specs directory goes by that feature's trace, but not where a filter names its passes: a pass the
+// trace does not reach is written all the same (S1340).
+#[test]
+fn a_filtered_write_is_not_narrowed_by_the_feature_its_place_names() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
+    let log = [pass("quote-check", "q1", "CLOSE-OUT 519 T86 X", &json!({}))];
+    let (_d, env) = world("filtered-place", &log);
+    let place = ["--write", "specs/open/features/449-x/", "--by-hand"];
+    let head = ["--subject", "CLOSE-OUT 519 T86"];
+    let got = cli(&args(&[&L[..], &place, &head].concat()), &env);
+    assert_eq!(
+        got.stdout,
+        "ledger-owed: 1 row(s) written for every session\n"
+    );
+}
+
 #[test]
 fn a_filter_is_refused_without_a_write() {
     let (_d, env) = world("filter-alone", &[]);

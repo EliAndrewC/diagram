@@ -653,7 +653,8 @@ fn write_owed<'a>(
             mine.push(p.clone());
         }
     }
-    let feat = trace::feature_of(o.write);
+    // a filter names its passes already, so the trace drops none of them
+    let feat = trace::feature_of(o.write).filter(|_| !o.pick.on());
     if let Some(num) = feat.as_deref().filter(|_| o.session.is_empty()) {
         // a page session's own passes are its feature's already
         let questions = trace::feature_questions(num, repo, env)?;

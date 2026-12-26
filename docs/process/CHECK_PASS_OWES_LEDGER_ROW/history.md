@@ -218,3 +218,15 @@
   - 1 escape in the seven days to 2026-12-25T22:00Z over 1,510 landed tasks, none in the newest 100. Refusals where no row was
     owed were not counted.
 - **Reopens**: the line passed by escapes that were each right, which would say the line is too tight.
+
+## 2026-12-26: a write that names its passes takes any session's (S1340)
+
+- **Weighed**: a further attempt after 395, 451 T151, 495 T51, 502 T71, not enough because of a plain bug: 495 T51 made a close-out's head
+  match its passes and 502 T71 let a write by date past the session, and a write that names its passes was still kept to the running one.
+  A close-out stopped and finished by a second builder wrote 0 of its 7 rows on 2026-12-24 (522 T11): the passes were the first builder's.
+- **Taken**: `row_from_reply`, `SUBJECT=` and `AGENT=` take the passes they name from every session, so a tier-cycle or spec-cycle
+  resumed elsewhere is mended too. The narrowing to the feature `WRITE=` names (395) is lifted for such a write alone: its writer names the
+  passes it acted on, so no row claims another feature's place.
+- **Rejected**: `BEFORE=<tomorrow>` in the close-out's command alone: it mends one of the three cycles that write so, by a date that
+  means nothing there.
+- **Reopens**: a filtered write found to have put its words on another cycle's pass.

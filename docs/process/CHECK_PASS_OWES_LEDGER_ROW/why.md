@@ -21,8 +21,9 @@ the same check and cells. A pass from before the log began is in no log and owes
 the session's to say, which is `WRITE=`'s text. `make ledger-owed` alone lists each row to add, its judgment cells `?`, for filling by
 hand. A plan review records its own verdict, so where it was recorded is always known, its row needs no session, and the tooling is its
 one writer. A write naming a feature's specs directory takes only the passes traced to that feature, since the row names that place as
-where the finding was acted on. A write by hand leaves another open task's pass, whose own hand-in writes it. How a write's rows are
-committed alone is `docs/process/WHO_MAY_WRITE_WHERE/`'s.
+where the finding was acted on. `SUBJECT=` and `AGENT=` already say which passes, so neither the session nor that feature narrows them:
+a cycle that stopped is finished by another session, and the first one's passes would have no writer. A write by hand
+leaves another open task's pass, whose own hand-in writes it. How a write's rows are committed alone is `docs/process/WHO_MAY_WRITE_WHERE/`'s.
 
 `row_complete` holds at the commit because a row without its cost, class or check cannot be totaled. The author-missed cell is
 required because a column left to the session goes unfilled; it says whether the session would have shipped what the
@@ -45,9 +46,9 @@ empty, and commits are told nothing until the hour is out.
 every push is the lane's, so it is the session's own filing, `make file-staged MSG=`. Refused at a push, write the rows with
 `row_from_reply`'s command, commit and push again. Refused at a filing, run the command it names and file again: that filing commits the
 rows. The filing leaves a pass a day because a page session or a tier-cycle still at work writes its own rows at its end, and a row
-written before that would stand twice; one day is a GUESS. The command it names takes `BEFORE=`, since a write is otherwise the session's
-own passes alone and an old pass's session may be gone. A filing that commits nothing (`COMMITTED=1`), a tick, the pages queue and a
-paperwork dispatch's tree are not asked: whoever runs them does not know what was done about the session's passes. The escape is for
+written before that would stand twice; one day is a GUESS. The command it names takes `BEFORE=`, since a write that names no
+passes is otherwise the session's own alone and an old pass's session may be gone. A filing that commits nothing (`COMMITTED=1`), a tick, the pages
+queue and a paperwork dispatch's tree are not asked: whoever runs them does not know what was done about the session's passes. The escape is for
 passes whose rows another tree is to write, and for one whose row nobody can write, its transcript gone. `make land-tooling` asks before
 its other checks, on the ledger as committed, and takes the same escape. Why a landing's first pass and a hand-in take none is
 unexplained.

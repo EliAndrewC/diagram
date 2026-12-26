@@ -8,6 +8,7 @@
     {"name": "WAIT", "value": 1, "date": "2026-12-23", "measurement": null, "at": "rust/guard/tree_rules/src/guards/ledger_hooks.rs:WAIT#1"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "S1340", "rule": "row_from_reply", "figures": {"works": {"by_hand": "the session: CLOSE-OUT passes of <git common dir>/check-passes.jsonl whose wall and tokens cells stand in no row of .tooling/logs/review-ledger/; 1 of 547 on 2026-12-26 (502 T61's), above 1 is a miss"}, "unbroken": {"by_hand": "the session: CLOSE-OUT rows of the review ledger whose acted-on cell names the close-out of another task than their subject; 0 of 488 on 2026-12-26, above 0 is a miss"}, "used": {"by_hand": "the session: CLOSE-OUT rows whose acted-on cell opens 'the close-out of', the close-out step's own words; 488 on 2026-12-26, no more than that is a miss"}}},
     {"kind": "event", "case": "its escapes and its refusals where no row was owed, by make guard-log, above 2 of the last 100 landed tasks (2%, a GUESS; each taken as a task of its own, so a bound from above; no escape measured 2026-12-25)"}
   ],
   "enforcement": [
