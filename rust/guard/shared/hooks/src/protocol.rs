@@ -131,7 +131,8 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
         .iter()
         .map(|(n, took)| (n.as_str(), *took))
         .collect();
-    timing::record(&event.name, &session, &timings);
+    let tool = event.input["tool_name"].as_str().unwrap_or_default();
+    timing::record((&event.name, tool), &session, &timings);
     if !refusals.is_empty() {
         return Reply {
             stdout: String::new(),

@@ -8,10 +8,14 @@
 // - The session's transcript, where Claude Code writes how long each hook ran: every Stop hook, and another event's where it said
 //   something. It alone holds the hooks that are not this project's, and what `l7r-hook` takes outside its guards.
 //
-// A cause is an event and its slowest step. It is said once its slow runs have taken [`WORTH_S`] together, and again only where they do so
-// anew after [`QUIET_S`] without one, so a cause that stands is said once and one that came back is said again. [`FILE`] keeps what each
-// has taken. A lone run a little past the bound is not said: on a loaded machine nearly every guard has one, and it tells of the load. A
-// prompt of [`PROMPT_S`] is said at its first, since the GM sat through it.
+// A slow run is first asked whether the machine was stalled while it ran ([`stall`]): one that was tells of the disk or the memory, and is
+// recorded as the stall's, never held against its hook. On 2026-12-26 all three wakes there had been were such runs.
+//
+// A cause is an event, its tool and its slowest step. It is said once [`SLOW_N`] of its other slow runs in a day are [`SHARE`] or more of its
+// runs in that day ([`runs`]), so a hook that runs often is not said for running often. A prompt of [`PROMPT_S`] is said at its first, since
+// the GM sat through it. A cause was said where the watchdog's log holds a wake that names it, and is found again until then: a check whose
+// finding wakes no one, the session being at work, has told nobody. After [`QUIET_S`] without a slow run it begins anew. [`FILE`] keeps
+// what each cause and each day's runs came to.
 //
 // PROCESS: STOP_HOOKS_TIME_BUDGET.slow_hook_said
 
@@ -20,9 +24,13 @@ use std::fmt::Write as _;
 use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::{Path, PathBuf};
 
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 use super::Finding;
+
+mod runs;
+pub mod stall;
 
 // GUESS knob (`LANE_WATCHDOG_HOOK_S`): the seconds past which a hook is slow. The task that asked for this named the figure.
 // PROCESS: STOP_HOOKS_TIME_BUDGET.slow_hook_said
@@ -31,10 +39,14 @@ pub const SLOW_KNOB: &str = "LANE_WATCHDOG_HOOK_S";
 // GUESS: a day with no slow run of a cause ends it, a night's quiet being no sign that it was mended.
 // PROCESS: STOP_HOOKS_TIME_BUDGET.slow_hook_said
 pub const QUIET_S: f64 = 86_400.0;
-// GUESS: the seconds a cause's slow runs take together before it is said. Over the 27 hours to 2026-12-25T19:01Z, 63 causes had a slow run
-// and 33 of them took this much; in the last 21 hours, 8. One run this long is said at once.
+// GUESS: the share of a hook's runs of the last day that are slow, outside every stall, from which it is said. Over the 33.6 hours to
+// 2026-12-26T01:41Z the hooks slow by their own work stood at 1.0 to 11.7% and nearly all others at 0.6% or less.
 // PROCESS: STOP_HOOKS_TIME_BUDGET.slow_hook_said
-pub const WORTH_S: f64 = 30.0;
+pub const SHARE: f64 = 0.01;
+// GUESS: the slow runs it takes, so that one slow run of a hook that has run ten times is not a tenth of them. A hook slow each time is said
+// at its third.
+// PROCESS: STOP_HOOKS_TIME_BUDGET.slow_hook_said
+pub const SLOW_N: usize = 3;
 // GUESS: the seconds of one prompt that are said at once. The GM waits for it, and it was one that 'took like 10 seconds' (2026-12-25).
 // PROCESS: STOP_HOOKS_TIME_BUDGET.slow_hook_said
 pub const PROMPT_S: f64 = 10.0;
@@ -45,6 +57,13 @@ const TAIL: u64 = 1 << 20;
 // GUESS: how long after a guard's row the harness may write that hook's time, since it writes a Stop's hooks once all have ended.
 // PROCESS: NONE - the match of one record's line to the other's
 const LATE_S: f64 = 60.0;
+// GUESS: how long a run is left before it is read, so that the sample taken after it is there: one is taken every 10 seconds.
+// PROCESS: NONE - the match of one record's line to the other's
+const SETTLE_S: f64 = 15.0;
+// How far back a check reads at most. The end of an event log that [`TAIL`] takes holds about this much, and the slow runs of a longer time
+// would be set against the runs of a shorter one.
+// PROCESS: NONE - a read's size
+const BACK_S: f64 = 3600.0;
 // PROCESS: NONE - the causes one line names before it counts the rest
 const SHOWN: usize = 5;
 
@@ -55,10 +74,11 @@ const FILE: &str = "slow-hooks.json";
 // What a hook of ours took outside its guards: the launcher, and a guard program that had to be found.
 const OUTSIDE: &str = "l7r-hook outside its guards";
 
-// Where the times are read: the clone's git directory, the guard log's and the session's transcript.
+// Where the times are read: the clone's git directory, its event logs' directory, the guard log's and the session's transcript.
 #[derive(Debug, Clone, Copy)]
 pub struct Places<'a> {
     pub common: &'a Path,
+    pub events: &'a Path,
     pub log: &'a Path,
     pub transcript: Option<&'a Path>,
 }
@@ -72,57 +92,115 @@ pub fn log_dir(env: &dyn Fn(&str) -> Option<String>) -> PathBuf {
         .map_or_else(home, PathBuf::from)
 }
 
-// One run of a hook: when, on which event, its slowest step, the seconds of the whole and the session.
+// One run of a hook: when it ended, its event and tool, its slowest step, the seconds of the whole, the session and its directory, and the
+// name its runs are counted under ([`runs`]).
 #[derive(Debug, Clone, PartialEq)]
 struct Run {
     at: f64,
-    event: String,
+    on: String,
     step: String,
     secs: f64,
     session: String,
+    tree: String,
+    counted: String,
 }
 
 impl Run {
     fn cause(&self) -> String {
-        format!("{} {}", self.event, self.step)
+        format!("{} {}", self.on, self.step)
     }
 
     // Whether this run alone is worth saying: a prompt that the GM waited long for.
     fn felt(&self) -> bool {
-        self.event == "UserPromptSubmit" && self.secs >= PROMPT_S
+        self.on == "UserPromptSubmit" && self.secs >= PROMPT_S
     }
 }
 
-// What a cause's slow runs came to: when the last was, how many, their seconds together, and whether it was said.
-type Cost = (f64, u32, f64, bool);
-
-// What the last checks saw: how far each record was read, and the cost of each cause.
-#[derive(Debug, Default)]
-struct Seen {
-    rows: f64,
-    transcript: f64,
-    causes: BTreeMap<String, Cost>,
+// An event with the tool it is of, where it is of one.
+fn on(event: &str, tool: &str) -> String {
+    if tool.is_empty() {
+        event.to_owned()
+    } else {
+        format!("{event} of {tool}")
+    }
 }
 
-impl Seen {
-    // The record under `common`. With none, only the hour before `now` is read, not all that the files' ends hold.
-    fn read(common: &Path, now: f64) -> Self {
-        let text = std::fs::read_to_string(l7r_text::names::lane_dir(common).join(FILE));
-        let v: Value = serde_json::from_str(&text.unwrap_or_default()).unwrap_or_default();
-        let at = |key: &str| v[key].as_f64().unwrap_or(now - 3600.0);
-        Self {
-            rows: at("rows"),
-            transcript: at("transcript"),
-            causes: serde_json::from_value(v["causes"].clone()).unwrap_or_default(),
+// What a cause came to since `since`, its first slow run after a quiet day: when each slow run of the last day was, its slowest run, the name
+// its runs are counted under, and whether one alone was worth saying.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+struct Cause {
+    since: f64,
+    slow: Vec<f64>,
+    secs: f64,
+    at: f64,
+    session: String,
+    counted: String,
+    felt: bool,
+}
+
+impl Cause {
+    fn add(&mut self, r: &Run) {
+        if self.slow.last().is_none_or(|last| r.at - last > QUIET_S) {
+            *self = Self {
+                since: r.at,
+                counted: r.counted.clone(),
+                ..Self::default()
+            };
+        }
+        self.slow.push(r.at);
+        self.felt |= r.felt();
+        if r.secs > self.secs {
+            (self.secs, self.at) = (r.secs, r.at);
+            self.session.clone_from(&r.session);
         }
     }
 
-    // A write that fails is passed over: the next check says the cause again.
+    // Whether it is worth saying, of `runs` in the last day. With no run counted there is no share to go by.
+    fn worth(&self, runs: u32) -> bool {
+        let slow = u32::try_from(self.slow.len()).unwrap_or(u32::MAX);
+        self.felt
+            || (self.slow.len() >= SLOW_N && runs > 0 && f64::from(slow) >= SHARE * f64::from(runs))
+    }
+}
+
+// What the last checks saw: how far each record was read, the runs of each hour and the causes.
+#[derive(Debug, Default, Serialize, Deserialize)]
+#[serde(default)]
+struct Seen {
+    rows: f64,
+    transcript: f64,
+    events: f64,
+    runs: runs::Hours,
+    causes: BTreeMap<String, Cause>,
+}
+
+impl Seen {
+    // The record under `common`, read on from no earlier than [`BACK_S`] before `now`. One that does not read, as an older form's, is none.
+    fn read(common: &Path, now: f64) -> Self {
+        let text = std::fs::read_to_string(l7r_text::names::lane_dir(common).join(FILE));
+        let mut seen: Self = serde_json::from_str(&text.unwrap_or_default()).unwrap_or_default();
+        for at in [&mut seen.rows, &mut seen.transcript, &mut seen.events] {
+            *at = at.max(now - BACK_S);
+        }
+        seen
+    }
+
+    // A write that fails is passed over: the next check reads the same runs again.
     fn write(&self, common: &Path) {
         let file = l7r_text::names::lane_dir(common).join(FILE);
-        let v = json!({"rows": self.rows, "transcript": self.transcript, "causes": self.causes});
         let tmp = file.with_extension("tmp");
-        let _ = std::fs::write(&tmp, v.to_string()).and_then(|()| std::fs::rename(&tmp, &file));
+        let _ = std::fs::write(&tmp, json!(self).to_string())
+            .and_then(|()| std::fs::rename(&tmp, &file));
+    }
+
+    // What is over a day old at `now` goes: the hours' runs, a cause's slow runs but its last, and a cause that has been quiet that long.
+    fn forget(&mut self, now: f64) {
+        runs::forget(&mut self.runs, now - QUIET_S);
+        self.causes
+            .retain(|_, c| c.slow.last().is_some_and(|last| now - last <= QUIET_S));
+        for c in self.causes.values_mut() {
+            c.slow.retain(|at| now - at <= QUIET_S);
+        }
     }
 }
 
@@ -148,30 +226,34 @@ fn tail(file: &Path) -> String {
 // The runs that the guards' rows `text` hold, in order: the rows one hook wrote share their second, event and session. The whole is the
 // `(all)` row, or the guards added up where the event leaves none.
 fn rows(text: &str) -> Vec<Run> {
-    let mut runs: Vec<((&str, &str, &str), Vec<(&str, f64)>)> = Vec::new();
+    type Key<'a> = (&'a str, &'a str, &'a str, &'a str, &'a str);
+    let mut runs: Vec<(Key, Vec<(&str, f64)>)> = Vec::new();
     for line in text.lines() {
         let f: Vec<&str> = line.split('\t').collect();
-        let [utc, event, guard, secs, session, ..] = f[..] else {
+        let [utc, event, guard, secs, session, ref rest @ ..] = f[..] else {
             continue;
         };
         let Ok(secs) = secs.parse() else {
             continue;
         };
-        let key = (utc, event, session);
+        let nth = |n: usize| rest.get(n).copied().unwrap_or_default();
+        let key = (utc, event, session, nth(0), nth(1));
         match runs.last_mut().filter(|(k, _)| *k == key) {
             Some((_, steps)) => steps.push((guard, secs)),
             None => runs.push((key, vec![(guard, secs)])),
         }
     }
-    let made = |((utc, event, session), steps): ((&str, &str, &str), Vec<(&str, f64)>)| {
+    let made = |((utc, event, session, tree, tool), steps): (Key, Vec<(&str, f64)>)| {
         let guards = || steps.iter().filter(|(g, _)| !g.contains(['/', '(']));
         let all = steps.iter().find(|(g, _)| *g == "(all)");
         Some(Run {
             at: l7r_os::iso::parse(utc)?,
-            event: event.to_owned(),
+            on: on(event, tool),
             step: slowest(guards().copied(), &steps),
             secs: all.map_or_else(|| guards().map(|(_, s)| s).sum(), |(_, s)| *s),
             session: session.to_owned(),
+            tree: tree.to_owned(),
+            counted: on(event, tool),
         })
     };
     runs.into_iter().filter_map(made).collect()
@@ -206,12 +288,15 @@ fn told(text: &str) -> Vec<Run> {
             .into_iter()
             .chain(infos.map(|h| ("Stop", h)))
         {
+            let step = named(hook["command"].as_str().unwrap_or_default());
             out.extend(hook["durationMs"].as_f64().map(|ms| Run {
                 at,
-                event: event.to_owned(),
-                step: named(hook["command"].as_str().unwrap_or_default()),
+                on: event.to_owned(),
+                counted: format!("{event} {step}"),
+                step,
                 secs: ms / 1000.0,
                 session: v["sessionId"].as_str().unwrap_or_default().to_owned(),
+                tree: v["cwd"].as_str().unwrap_or_default().to_owned(),
             }));
         }
     }
@@ -238,7 +323,10 @@ fn named(command: &str) -> String {
 fn outside(mut r: Run, ours: &[Run]) -> Run {
     let own = |o: &&Run| {
         let ago = r.at - o.at;
-        o.event == r.event && o.session == r.session && (-2.0..=LATE_S).contains(&ago)
+        // the transcript names no tool, so a tool event's is told by its session and time
+        o.on.split(' ').next() == Some(&r.on)
+            && o.session == r.session
+            && (-2.0..=LATE_S).contains(&ago)
     };
     if r.step == OUTSIDE {
         r.secs -= ours.iter().rev().find(own).map_or(0.0, |o| o.secs);
@@ -246,67 +334,99 @@ fn outside(mut r: Run, ours: &[Run]) -> Run {
     r
 }
 
-// The finding at `now` of each cause whose slow run is new, past `bound` seconds; none where nothing new is slow.
+// The runs of `all` that ended after `from`, up to `to`.
+fn between(all: Vec<Run>, from: f64, to: f64) -> Vec<Run> {
+    let new = |r: &Run| r.at > from && r.at <= to;
+    all.into_iter().filter(new).collect()
+}
+
+// The finding at `now` of each cause worth saying that no wake has said, a run slow past `bound` seconds; none where there is none. The slow
+// runs of a stall are recorded as the stall's ([`stall::note`]).
 #[must_use]
 pub fn found(p: &Places, now: f64, bound: f64) -> Option<Finding> {
     let mut seen = Seen::read(p.common, now);
+    let to = now - SETTLE_S;
     let ours = rows(&tail(&p.log.join(l7r_text::names::STOP_TIMING)));
     let theirs = told(&p.transcript.map(tail).unwrap_or_default());
     let newest = |runs: &[Run], was: f64| runs.iter().map(|r| r.at).fold(was, f64::max);
-    let (to, told_to) = (newest(&ours, seen.rows), newest(&theirs, seen.transcript));
-    let late = theirs.into_iter().filter(|r| r.at > seen.transcript);
-    let mut slow: Vec<Run> = late.map(|r| outside(r, &ours)).collect();
-    slow.extend(ours.iter().filter(|r| r.at > seen.rows).cloned());
+    let late = between(theirs, seen.transcript, to);
+    seen.transcript = newest(&late, seen.transcript);
+    for r in &late {
+        runs::add(&mut seen.runs, r.at, &r.counted);
+    }
+    let mut slow: Vec<Run> = late.into_iter().map(|r| outside(r, &ours)).collect();
+    let ours = between(ours, seen.rows, to);
+    seen.rows = newest(&ours, seen.rows);
+    slow.extend(ours);
     slow.retain(|r| r.secs > bound);
     slow.sort_by(|a, b| a.at.total_cmp(&b.at));
-    // of the causes to say, the slowest run read now and how many there were
-    let mut fresh: BTreeMap<String, (Run, u32)> = BTreeMap::new();
-    let mut worst: BTreeMap<String, Run> = BTreeMap::new();
-    for r in slow {
-        let cause = r.cause();
-        let cost = seen.causes.entry(cause.clone()).or_default();
-        if r.at - cost.0 > QUIET_S {
-            *cost = Cost::default();
-        }
-        *cost = (r.at, cost.1 + 1, cost.2 + r.secs, cost.3);
-        let worth = cost.2 >= WORTH_S || r.felt();
-        let top = worst.entry(cause.clone()).or_insert_with(|| r.clone());
-        if r.secs > top.secs {
-            *top = r;
-        }
-        if fresh.contains_key(&cause) || (!cost.3 && worth) {
-            cost.3 = true;
-            fresh.insert(cause, (top.clone(), cost.1));
-        }
+    runs::count(&mut seen.runs, p.events, (seen.events, to));
+    seen.events = seen.events.max(to);
+    // the stalls first: a check cut off here says one twice, which the count takes as one
+    for r in stall::note(p.common, &slow) {
+        seen.causes.entry(r.cause()).or_default().add(r);
     }
-    (seen.rows, seen.transcript) = (to, told_to);
+    seen.forget(now);
     seen.write(p.common);
-    said(fresh.into_values().collect(), bound)
+    said(&unsaid(p.common, &seen), bound)
 }
 
-// The finding of the causes' slowest runs, the slowest first.
-fn said(mut runs: Vec<(Run, u32)>, bound: f64) -> Option<Finding> {
-    if runs.is_empty() {
+// A cause to say, its name and the runs it is a share of.
+type Due<'a> = (&'a String, &'a Cause, u32);
+
+// The causes of `seen` worth saying that no wake in the watchdog's log under `common` has named since they began, the slowest first.
+fn unsaid<'a>(common: &Path, seen: &'a Seen) -> Vec<Due<'a>> {
+    let runs = |c: &Cause| runs::of(&seen.runs, &c.counted);
+    let all = seen.causes.iter().map(|(name, c)| (name, c, runs(c)));
+    let mut due: Vec<Due> = all.filter(|(_, c, n)| c.worth(*n)).collect();
+    if due.is_empty() {
+        return due;
+    }
+    let log = super::lines(common);
+    let named: Vec<(&str, f64)> = log
+        .iter()
+        .flat_map(|l| l["found"].as_array().into_iter().flatten())
+        .filter(|f| f["kind"] == KIND)
+        .flat_map(|f| f["evidence"]["causes"].as_array().into_iter().flatten())
+        .filter_map(|c| Some((c["cause"].as_str()?, c["since"].as_f64()?)))
+        .collect();
+    let told = |name: &str, c: &Cause| {
+        let same = |(n, since): &(&str, f64)| *n == name && (since - c.since).abs() < 1.0;
+        named.iter().any(same)
+    };
+    due.retain(|(name, c, _)| !told(name, c));
+    due.sort_by(|a, b| b.1.secs.total_cmp(&a.1.secs));
+    due
+}
+
+// The finding of the causes `due`.
+fn said(due: &[Due], bound: f64) -> Option<Finding> {
+    if due.is_empty() {
         return None;
     }
-    runs.sort_by(|a, b| b.0.secs.total_cmp(&a.0.secs));
-    let one = |(r, n): &(Run, u32)| {
-        let (at, sid) = (super::stamp(r.at), r.session.get(..8).unwrap_or(&r.session));
-        let (event, secs, step) = (&r.event, r.secs, &r.step);
+    let one = |(name, c, runs): &Due| {
+        let (at, sid) = (super::stamp(c.at), c.session.get(..8).unwrap_or(&c.session));
+        let slow = c.slow.len();
+        let of = if *runs == 0 {
+            String::new()
+        } else {
+            format!(" of {runs}")
+        };
         format!(
-            "{event} took {secs:.1} s, most of it in {step} (session {sid}, {at}; slow runs: {n})"
+            "{name} is slow in {slow}{of} run(s) of the last day, none of them in a stall of the machine: {:.1} s at the longest (session {sid}, {at})",
+            c.secs
         )
     };
-    let shown: Vec<String> = runs.iter().take(SHOWN).map(one).collect();
+    let shown: Vec<String> = due.iter().take(SHOWN).map(one).collect();
     let mut line = format!("watchdog: hook(s) past {bound} s - {}", shown.join("; "));
-    if let Some(more) = runs.len().checked_sub(SHOWN).filter(|n| *n > 0) {
+    if let Some(more) = due.len().checked_sub(SHOWN).filter(|n| *n > 0) {
         let _ = write!(line, "; and {more} more");
     }
     line += " - each is said once while it lasts: where no open task holds its cause, file one (make task-add FORM=file KIND=speed/tooling); \
              the rows are stop-timing.tsv in the guard log";
-    let causes: Vec<Value> = runs
+    let causes: Vec<Value> = due
         .iter()
-        .map(|(r, n)| json!({"cause": r.cause(), "secs": r.secs, "at": super::stamp(r.at), "runs": n}))
+        .map(|(name, c, runs)| json!({"cause": name, "since": c.since, "secs": c.secs, "at": super::stamp(c.at), "slow": c.slow.len(), "runs": runs}))
         .collect();
     Some(Finding {
         kind: KIND,

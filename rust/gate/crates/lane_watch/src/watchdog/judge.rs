@@ -156,6 +156,10 @@ pub fn report(common: &Path, events: &Path, act_s: f64, now: f64) -> Vec<String>
     );
     out.push("watchdog: correct = the session acted within the window (LANE_WATCHDOG_ACT_S) - an owed item closed, a builder briefed, a filing, or the owed dispatch made".to_owned());
     out.push(format!("watchdog: slow runs: {}", super::flag::tally(&all)));
+    out.push(format!(
+        "watchdog: stalls of the machine: {}",
+        super::hooks::stall::tally(common, now)
+    ));
     out.extend(restarts(common, &all));
     out
 }

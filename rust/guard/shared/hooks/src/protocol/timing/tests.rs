@@ -11,15 +11,15 @@ fn a_row_is_one_line_a_guard_its_fields_kept_to_their_columns() {
     let s = Session::from_input(&json!({"session_id": "a\tb", "cwd": "/x\ny"}));
     let at = UNIX_EPOCH + Duration::from_secs(1_796_797_998);
     let text = rows(
-        "Stop",
+        ("Stop", "a\tb"),
         &s,
         &[("pool-idle-hooks", 6.4), ("finished-run-hooks", 0.0123)],
         at,
     );
     assert_eq!(
         text,
-        "2026-12-09T06:33:18Z\tStop\tpool-idle-hooks\t6.400\ta b\t/x y\n\
-         2026-12-09T06:33:18Z\tStop\tfinished-run-hooks\t0.012\ta b\t/x y\n"
+        "2026-12-09T06:33:18Z\tStop\tpool-idle-hooks\t6.400\ta b\t/x y\ta b\n\
+         2026-12-09T06:33:18Z\tStop\tfinished-run-hooks\t0.012\ta b\t/x y\ta b\n"
     );
 }
 
@@ -86,7 +86,7 @@ fn a_prompt_keeps_its_total_beside_the_guards_that_took_it() {
 fn no_guard_timed_writes_nothing() {
     let d = l7r_os::tempdir::TempDir::new("timing-none");
     l7r_text::env::set("GUARD_LOG_DIR", d.path().as_os_str());
-    record("Stop", &Session::from_input(&json!({})), &[]);
+    record(("Stop", ""), &Session::from_input(&json!({})), &[]);
     l7r_text::env::unset("GUARD_LOG_DIR");
     assert!(!d.join(FILE).exists());
 }

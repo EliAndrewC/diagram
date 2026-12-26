@@ -308,7 +308,6 @@
 {"file":"rust/guard/shared/src/guards/event_log_hooks/fields.rs","name":"REPLY_POLL","kind":"rust","init":"Duration::from_millis(5)"}
 {"file":"rust/guard/shared/src/guards/set_down_hooks.rs","name":"DAY_MICROS","kind":"rust","init":"86_400 * 1_000_000"}
 {"file":"rust/guard/shared/src/guards/set_down_hooks/builders.rs","name":"SPAN","kind":"rust","init":"200"}
-{"file":"rust/guard/shared/src/guards/set_down_hooks/idle.rs","name":"MONITOR_SECS","kind":"rust","init":"1_800"}
 {"file":"rust/guard/shared/src/guards/set_down_hooks/idle.rs","name":"FRAGMENT","kind":"rust","init":"12"}
 {"file":"rust/guard/shared/src/guards/set_down_hooks/stalls.rs","name":"LAST","kind":"rust","init":"160"}
 {"file":"rust/guard/shared/src/html_text.rs","name":"TABLES","kind":"rust","init":"LazyLock::new(|| { let mut t = Tables { named: HashMap::new(), replaced: HashMap::new(), invalid: HashSet::new(), }; for row in HTML5.lines() { let mut cells = row.splitn(3, '\\t'); let (kind, key, value) = ( cells.next().unwrap_or(\"\"), cells.next().unwrap_or(\"\"), cells.next().unwrap_or(\"\"), ); let number = u32::from_str_radix(key, 16).unwrap_or(0); match kind { \"E\" => { t.named.insert(key, hex_text(value)); } \"C\" => { t.replaced.insert(number, hex_text(value)); } _ => { t.invalid.insert(number); } } } t })"}

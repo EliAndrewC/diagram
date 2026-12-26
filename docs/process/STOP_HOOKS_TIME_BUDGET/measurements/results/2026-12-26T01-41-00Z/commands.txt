@@ -1,0 +1,15 @@
+# shares.txt: python3 -I shares.py pressure.tsv, 2026-12-26T02:05Z, over the guard log's rows, the event logs and the samples, whose oldest is 2026-12-24T11:16Z
+# (the guard log's oldest row, 2026-12-24T16:06Z, sets the start). A stall: io_full 30 or more or mem_full 10 or more in a sample from the run's start to 11 s past its end, the host's.
+# The first run, at 01:50Z, had 2,024 runs whose tool could be told and 624 in a stall; this one 3 runs more.
+# pressure.tsv, from <git common dir>/l7r-events/samples/mem-samples.1.jsonl and mem-samples.jsonl:
+jq -r '[.utc,(.host.io_full[0]//""),(.host.cpu_some[0]//""),(.host.mem_full[0]//""),(.own.io_full[0]//""),(.own.cpu_some[0]//""),(.own.mem_full[0]//""),.load1]|@tsv' | sort -u
+# the samples beside the three wakes' runs (columns as above):
+2026-12-25T21:46:23Z	33.44	5.78	1.55	33.87	4.39	1.59	28.85
+2026-12-25T21:46:33Z	41.03	2.74	0.79	40.57	2.24	0.76	33.42
+2026-12-26T01:10:16Z	42.72	3.56	1.65	40.65	2.5	0.57	34.07
+2026-12-26T01:10:26Z	58.78	1.49	2.56	61.62	1.0	1.83	32.76
+2026-12-26T01:10:40Z	48.35	0.67	0.75	41.39	0.39	0.91	31.03
+2026-12-26T01:38:14Z	27.82	18.08	1.75	26.84	17.82	1.64	35.89
+2026-12-26T01:38:25Z	47.87	9.29	6.95	49.71	8.47	6.68	36.66
+# uptime
+ 21:03:02 up 19 days, 10:37,  0 users,  load average: 26.69, 32.72, 36.29

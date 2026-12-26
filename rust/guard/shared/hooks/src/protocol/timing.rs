@@ -1,6 +1,7 @@
 // The seconds each guard takes, a row each in `stop-timing.tsv` in the guard log's directory (`log::dir`), so that a guard grown
-// slow shows without anyone timing it by hand. A row holds the UTC second, the event, the guard, its seconds, the session id and
-// its directory, tab-separated.
+// slow shows without anyone timing it by hand. A row holds the UTC second, the event, the guard, its seconds, the session id,
+// its directory and the tool of a tool's event, tab-separated. An event and its tool fix which guards run, so the watchdog can count a
+// guard's runs from the event logs, quick ones too, which leave no row here.
 //
 // Every guard that decides a `Stop` or `SubagentStop` leaves its row. A guard of any other event leaves one only at or past
 // [`SLOW_SECS`], since a row for every guard of every tool call would be dozens a call and only the slow ones are read. A Stop
@@ -111,7 +112,11 @@ fn kept<'a>(event: &str, timings: &[(&'a str, f64)]) -> Vec<(&'a str, f64)> {
 
 // Appends one row for each guard of `timings` (its name and seconds) that `event` keeps ([`kept`]) for `session`, in the guard
 // log's directory.
-pub fn record(event: &str, session: &l7r_os::session::Session, timings: &[(&str, f64)]) {
+pub fn record(
+    (event, tool): (&str, &str),
+    session: &l7r_os::session::Session,
+    timings: &[(&str, f64)],
+) {
     let timings = kept(event, timings);
     if timings.is_empty() {
         return;
@@ -121,13 +126,13 @@ pub fn record(event: &str, session: &l7r_os::session::Session, timings: &[(&str,
     l7r_os::log::quiet();
     write_rows(
         &l7r_os::log::dir(),
-        &rows(event, session, &timings, SystemTime::now()),
+        &rows((event, tool), session, &timings, SystemTime::now()),
     );
 }
 
 // The text of the rows, one line a guard.
 fn rows(
-    event: &str,
+    (event, tool): (&str, &str),
     session: &l7r_os::session::Session,
     timings: &[(&str, f64)],
     now: SystemTime,
@@ -136,11 +141,14 @@ fn rows(
     let (y, mo, d, h, mi, s) = l7r_os::log::civil(secs);
     let utc = format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z");
     let clean = |t: &str| t.replace(['\t', '\n'], " ");
-    let (id, cwd) = (clean(&session.id), clean(&session.cwd));
+    let (id, cwd, tool) = (clean(&session.id), clean(&session.cwd), clean(tool));
     let mut text = String::new();
     for (guard, took) in timings {
         // writing to a String cannot fail
-        let _ = writeln!(text, "{utc}\t{event}\t{guard}\t{took:.3}\t{id}\t{cwd}");
+        let _ = writeln!(
+            text,
+            "{utc}\t{event}\t{guard}\t{took:.3}\t{id}\t{cwd}\t{tool}"
+        );
     }
     text
 }

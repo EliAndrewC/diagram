@@ -12,11 +12,13 @@ last-audited: never
 cadence-days: 30
 covers: SLOW_S
 covers: QUIET_S
-covers: WORTH_S
+covers: SHARE
+covers: SLOW_N
 covers: PROMPT_S
 covers: LOST_S
 covers: ROW_SECS
 ---
 
 S1549. Code: `rust/guard/questions/src/guards/escalation_hooks/owed/reads.rs` and `rust/gate/crates/lane_watch/src/watchdog/hooks.rs`. The
-rules are `prompt_reads_after` and `slow_hook_said` of STOP_HOOKS_TIME_BUDGET.
+rules are `prompt_reads_after` and `slow_hook_said` of STOP_HOOKS_TIME_BUDGET. S1803 (2026-12-26) put a share of a hook's runs in place of the
+seconds together (`WORTH_S`), and left the runs of a stalled machine out.

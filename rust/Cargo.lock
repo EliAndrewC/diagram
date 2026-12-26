@@ -1364,6 +1364,7 @@ dependencies = [
  "l7r_records",
  "l7r_set_down",
  "l7r_text",
+ "serde",
  "serde_json",
 ]
 

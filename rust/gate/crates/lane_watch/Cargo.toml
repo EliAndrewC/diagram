@@ -21,6 +21,7 @@ l7r_set_down = { path = "../../../guard/shared/set_down" }
 l7r_records = { path = "../../../guard/shared/records" }
 # the record checks' rounds and the arbiter's rulings, out of `l7r_records` (499 T97)
 l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
+serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 l7r_gate_task_tree = { path = "../task_tree" }
 

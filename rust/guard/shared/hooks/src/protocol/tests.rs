@@ -359,7 +359,7 @@ fn each_guard_of_a_stop_leaves_a_timing_row() {
     assert!(rows().is_empty());
     let mut stop = Event {
         name: "Stop".to_owned(),
-        input: json!({"session_id": "s-1", "cwd": "/t"}),
+        input: json!({"session_id": "s-1", "cwd": "/t", "tool_name": "Bash"}),
     };
     let pre = Guard {
         name: "pre-hooks",
@@ -391,6 +391,7 @@ fn each_guard_of_a_stop_leaves_a_timing_row() {
         ]
     );
     assert!(got[0][0].ends_with('Z') && got[0][0].len() == 20);
+    assert_eq!(got[0][6], "Bash");
     assert!(got[0][3].parse::<f64>().unwrap() >= 0.03);
     assert!(got[1][3].parse::<f64>().unwrap() < 0.03);
     // a subagent's Stop is timed as well; a suite's run is not

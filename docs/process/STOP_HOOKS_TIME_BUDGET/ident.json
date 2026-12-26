@@ -52,11 +52,32 @@
       "at": "rust/gate/crates/lane_watch/src/watchdog/hooks.rs:QUIET_S"
     },
     {
-      "name": "WORTH_S",
-      "value": 30.0,
-      "date": "2026-12-25",
+      "name": "SHARE",
+      "value": 0.01,
+      "date": "2026-12-26",
       "measurement": null,
-      "at": "rust/gate/crates/lane_watch/src/watchdog/hooks.rs:WORTH_S"
+      "at": "rust/gate/crates/lane_watch/src/watchdog/hooks.rs:SHARE"
+    },
+    {
+      "name": "SLOW_N",
+      "value": 3,
+      "date": "2026-12-26",
+      "measurement": null,
+      "at": "rust/gate/crates/lane_watch/src/watchdog/hooks.rs:SLOW_N"
+    },
+    {
+      "name": "IO_FULL",
+      "value": 30.0,
+      "date": "2026-12-26",
+      "measurement": null,
+      "at": "rust/gate/crates/lane_watch/src/watchdog/hooks/stall.rs:IO_FULL"
+    },
+    {
+      "name": "MEM_FULL",
+      "value": 10.0,
+      "date": "2026-12-26",
+      "measurement": null,
+      "at": "rust/gate/crates/lane_watch/src/watchdog/hooks/stall.rs:MEM_FULL"
     },
     {
       "name": "PROMPT_S",
@@ -84,6 +105,10 @@
     {
       "kind": "tool",
       "what": "rust/gate/crates/lane_watch/src/watchdog/hooks.rs wakes the coordinating session over a hook past 3 seconds, with its slowest step"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_watch/src/watchdog/hooks/stall.rs records each stall of the machine that slowed a hook"
     }
   ],
   "self_assessment": [

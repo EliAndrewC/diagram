@@ -540,6 +540,7 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, ask: &apart::Ask
         hooks: &|| {
             let places = hooks::Places {
                 common,
+                events: &events,
                 log: &guard_log,
                 transcript: transcript.as_deref(),
             };

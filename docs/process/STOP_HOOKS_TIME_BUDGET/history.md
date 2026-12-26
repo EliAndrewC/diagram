@@ -141,3 +141,16 @@
     the rename 8.84 and 174.9, the truncate 10.15 and 184.1. No hook was timed whole, so the gain of a whole prompt or Stop is not shown.
     An earlier run with all the ways on one file showed no clear gain, and its figures stand in `commands.txt`.
 - **Reopens**: one of these states found empty after the machine stopped, with work lost by it.
+
+## A slow hook is told from a stalled machine (2026-12-26, S1803)
+
+- **Weighed**: a hook named by the seconds of its slow runs, as it was, by its share of slow runs, or by whether others were slow beside it.
+- **Rejected**: the seconds together (`WORTH_S`, 30): the three wakes they gave each named a hook in a stall of the disk.
+- **Rejected**: others slow beside it, as the sign of a stall: `check-bundle-hooks` and `checks-hooks` wait on one lock, and 60% of their slow
+  runs had another beside them. It is kept only for where the sampler took no sample.
+- **Rejected**: a row for every hook call, to count the quick runs: some 5,000 an hour, where the event logs hold each call already.
+- **Taken**: the share, under `slow_hook_said`; `stall_recorded`; and the tool in a slow row, under `guard_seconds_kept`.
+- **Measurements**: every guard's run past 3 s in 33.6 hours, joined to the event logs and to the sampler's pressure.
+  - `measurements/results/2026-12-26T01-41-00Z/` - 624 of 2,024 lay in a stall. Outside one, `escalation-hooks` was slow in 11.7% of Stops and
+    `check-bundle-hooks` in 4.1% of Agent calls, while the three hooks of the wakes stood at 0.03% to 0.4%.
+- **Reopens**: a wake for a hook with nothing to mend, or the GM saying himself that a hook is slow where no wake had said it.

@@ -42,8 +42,16 @@ sum. A guard that grows slow says nothing of it, and for a long time only a hand
     loaded machine that a wake for it would say nothing new.
   - The transcript is read as well as the rows, since it alone holds the user-level hooks and what the launcher takes. It holds a tool
     event's hook only where that hook said something, so a silent user-level hook of a tool event is not seen.
-  - Thirty seconds is a GUESS. On a loaded machine nearly every guard passes three seconds once, and such a run tells of the load and asks
-    nothing of the session. One run that long is said at once.
+  - It goes by a share because a sum of seconds grows with how often a hook runs: its first three wakes, on 2026-12-25 and 26, named hooks
+    slow in 0.03% to 0.4% of their runs. One in a hundred is a GUESS between the hooks slow by their own work, at 1.0 to 11.7%, and nearly all
+    others, at 0.6% or less. Three runs is a GUESS, so that one slow run of a hook that has run ten times is not a tenth of them.
+  - A guard's runs are the calls of its event and tool in the event logs, since those two fix which guards run. No hook writes a row for a
+    quick run. A guard slow on one kind of command alone has a small share of its tool's calls and is not said.
+  - It counts as said only once a wake names it. A check whose finding came while the session was at work had marked it said, and nobody was
+    told: 11 causes were marked and 3 were in a wake.
   - Ten seconds of one prompt is a GUESS, the GM's own 'like 10 seconds'. He sits through a prompt, so the first one that long is worth a
-    wake, load or not; under it a prompt is counted like any other hook.
+    wake, unless the machine was stalled; under it a prompt is counted like any other hook.
   - A day is a GUESS: a quiet night is no sign that a cause was mended.
+- `stall_recorded`: a hook slow in a stall has nothing to mend, and the stall has. Nothing recorded one, so it could not be counted.
+  - The sampler's pressure decides, not that two hooks were slow together: two that wait on one lock of ours are slow together as well.
+  - 30% is a GUESS: the three wakes stood at 41, 48 and 59, and a tenth of all samples are at 30 or more. 10% for memory is a GUESS.
