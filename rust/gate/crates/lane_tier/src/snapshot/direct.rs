@@ -36,8 +36,8 @@
 //
 // PROCESS: COVERAGE_FLOOR_FULL.direct_route_unasked
 // What has run before main moves is the correctness tier's checks alone, and on `develop`'s tip, not on what main takes: the
-// tests of the crates whose own files changed (`rust test --own develop`, without the crates built on them) and the changed
-// guards' suites. No coverage, no lint and no dependent crate runs. So a pick can put an uncovered line on main, and the next
+// tests of the crates whose own files changed and of those naming what they altered (`rust test --own develop`), and the changed
+// guards' suites. No coverage, no lint and no other dependent crate runs. So a pick can put an uncovered line on main, and the next
 // batch's gate goes red on it. That gate names the red as the base's (`base_red` in `lane_snapshot/src/run/snapshot/red.rs`: one
 // repair keyed `main-<tip>`, no batch blamed). This is accepted, because a coverage run of the picked changes' crates before the
 // push would cost each blocking hand-in minutes.

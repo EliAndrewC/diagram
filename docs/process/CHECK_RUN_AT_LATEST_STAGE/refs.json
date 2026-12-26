@@ -47,7 +47,11 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/changed.rs",
-      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation, CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/changed/callers.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/comments.rs",
@@ -79,6 +83,7 @@
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
     "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/refs.json",
+    "docs/process/COVERAGE_FLOOR_FULL/ident.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/GATE_PREFLIGHT_FIRST/history.md",
     "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
@@ -116,8 +121,10 @@
     "rust/gate/crates/lane_tier/src/snapshot/tests/base_lint.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/reported.rs",
     "rust/gate/crates/rustc/src/rustc/changed.rs",
+    "rust/gate/crates/rustc/src/rustc/changed/callers.rs",
     "rust/gate/crates/rustc/src/rustc/comments.rs",
     "rust/gate/crates/rustc/src/rustc/tests/changed.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/changed/callers.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
     "scripts/gates/builder-green.sh",
     "scripts/make/builder-checks.mk",
@@ -155,6 +162,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S1831"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S1991"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -235,6 +246,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests/comments.rs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "S1991"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-15/485-t59-comment-cost/phases.sh",
@@ -425,6 +440,34 @@
       "name": "S1840"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/s1991-callers/callers.py",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/s1991-callers/results.md",
+      "name": "rust/gate/crates/rustc/src/rustc/changed/callers.rs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/s1991-callers/results.md",
+      "name": "S1991"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/s1991-callers/results.md",
+      "name": "503 T61"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/s1991-callers/results.md",
+      "name": "503 T108"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/s1991-callers/results.md",
+      "name": "516 T03"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/s1991-callers/results.md",
+      "name": "529 T06"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/why.md",
       "name": "scripts/gates/builder-green.sh"
     }
@@ -449,6 +492,10 @@
     {
       "file": "docs/process/audits/builder-checks-comment-skip.md",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
+    },
+    {
+      "file": "docs/process/audits/builder-dependents-tests.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion"
     },
     {
       "file": "docs/process/audits/builder-dependents-tests.md",
@@ -512,11 +559,19 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/changed.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/changed.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/changed.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/changed/callers.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/comments.rs",
@@ -528,6 +583,14 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/changed.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/changed/callers.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/changed/callers.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
     },
     {

@@ -5,6 +5,7 @@ use super::fakes::git;
 use super::side::{built, built_in};
 use super::*;
 
+mod callers;
 mod e2e;
 mod shift;
 
@@ -86,7 +87,7 @@ fn a_crate_s_own_edit_tests_it_and_not_the_crate_built_on_it() {
     assert_eq!(done.code, 0, "{}", done.stderr);
     assert_eq!(ran(&world, 0), ["a"], "{}", done.stdout);
     assert!(
-        done.stdout.contains("rust-checks: test RUST_OWN=base: 1 of 2 crate(s) whose own files changed since its merge base - rust/a; the crates built on them run at the develop-to-main promotion (461 T188)\n"),
+        done.stdout.contains("rust-checks: test RUST_OWN=base: 1 of 2 crate(s) whose own files changed since its merge base - rust/a; the crates built on them run at the develop-to-main promotion (461 T188), but those that name what it altered\n"),
         "{}",
         done.stdout
     );

@@ -9,8 +9,10 @@ The stages: the builder's own checks, the hand-in to `staging`, promotion of `st
   file its tests declare they read is one, a comment is not) and the suites of the hooks whose own sources changed. A red a change caused
   takes that change back out of `staging`: mend it, hand it in again. No escape. Beside it stands one more check, that no builder step was
   added unweighed (`BUILDER_STEP_WEIGHED.asked_at_promotion`).
-- `dependents_at_validation`: a crate only built on a changed one is neither compiled nor tested before validation, which runs every crate
-  but those `MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out` leaves out. In doubt of one: `make rust-test CRATE=<dir> ONLY=<module>`.
+- `callers_at_promotion`: promotion tests as well each crate that names a public item the change altered or took away, in a crate it builds
+  on: a red there takes the change that altered it back out. In doubt before the hand-in: `make rust-test CRATE=<dir> ONLY=<module>`.
+- `dependents_at_validation`: any other crate only built on a changed one is neither compiled nor tested before validation, which runs
+  every crate but those `MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out` leaves out.
 - `lint_at_validation`: only validation lints, and the batch's one fix-up mends the red. A builder sent to repair a lint red lints, with
   `BUILDER_LINT=1`.
 - `comments_compile_nothing`: where a builder's whole change is comments, documents or records, `make builder-checks` runs only the format

@@ -3,6 +3,7 @@
   "summary": "A check runs at the latest stage that can hold it, and earlier only where what slips past keeps breaking `develop`",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S1991", "rule": "callers_at_promotion", "figures": {"works": {"by_hand": "the session: repairs of the week in l7r-lane/repairs.jsonl whose red crate names what another crate's change altered, met after that change reached develop; 4 breaks on 2026-12-26, above 1 a week is a miss"}, "unbroken": {"by_hand": "the session: wait-to-develop-min of make pace-report, 39.8 at the look of 2026-12-26T16:38Z, above 15 is a miss", "ongoing": true}, "used": {"by_hand": "the session: the l7r-lane/attempts/check-*.log files holding 'name a public item the change altered', below 1 a day is a miss"}}},
     {
       "kind": "event",
       "case": "a kind of fault first found at validation that keeps breaking develop for others; or a check proposed for the builders, the hand-in or promotion"
@@ -15,7 +16,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/rustc/src/rustc/changed.rs picks the crates promotion tests, and comments.rs beside it tells a change of comments from one of code"
+      "what": "rust/gate/crates/rustc/src/rustc/changed.rs picks the crates promotion tests, changed/callers.rs those that name what a change altered, and comments.rs beside it tells a change of comments from one of code"
     },
     {
       "kind": "tool",

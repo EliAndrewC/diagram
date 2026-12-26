@@ -1,8 +1,8 @@
 // The crates whose own files changed (`--own <rev>`). `make rust-changed`, the correctness tier's (`make rust-test RUST_OWN=develop`),
 // tests only the crates whose own inputs changed since the merge base of the revision and HEAD, not every crate built on them. A change
 // to a crate that most others build on would make the tier build and test nearly all of them, and its reds had come from tests that read
-// the whole tree, not from a dependent broken by a crate it builds on. The dependents, and every other crate, run at the
-// develop-to-main promotion (`make done`).
+// the whole tree, not from a dependent broken by a crate it builds on. Of the dependents it tests those alone that name a public item
+// the change altered (`changed/callers.rs`); the others, and every other crate, run at the develop-to-main promotion (`make done`).
 //
 // A crate's own inputs are: a file its directory holds most nearly (the gate's `crates/*` stand inside the binary's); a workspace
 // manifest that every build reads (`WORKSPACE`; the manifest and the lock only by what changed in them for it, `changed/shift.rs`); a
@@ -33,10 +33,11 @@ use std::path::{Path, PathBuf};
 use super::kept::{declared_reads, git_z, rel_dir, under, Kept};
 use super::World;
 
+mod callers;
 mod shift;
 pub(super) use shift::{items, member_line, Shift};
 
-// PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation
+// PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation, CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion
 // The command-line flag; its value is the revision whose merge base with HEAD the delta is taken from.
 pub(super) const FLAG: &str = "--own";
 
@@ -202,7 +203,8 @@ pub(super) fn pick(
         BTreeSet::new()
     };
     let of = found.len();
-    let (picked, left): (Vec<PathBuf>, Vec<PathBuf>) = found
+    let order = found.clone();
+    let (mut picked, mut left): (Vec<PathBuf>, Vec<PathBuf>) = found
         .into_iter()
         .partition(|m| owns_but(kept, (&world.root, cmd), m, (&files, &shift), &quiet));
     // a lint's own inputs are a test's less the declared reads
@@ -217,7 +219,7 @@ pub(super) fn pick(
     let rest = if cmd == "lint" {
         "are not linted here (462 T581)"
     } else {
-        "run at the develop-to-main promotion (461 T188)"
+        "run at the develop-to-main promotion (461 T188), but those that name what it altered"
     };
     let mut line = format!(
         "rust-checks: {cmd} {knob}={rev}: {} of {of} crate(s) whose own files changed since its merge base{}{}; the crates built on them {rest}\n",
@@ -232,6 +234,25 @@ pub(super) fn pick(
             left.len(),
             shown(&left).join(", ")
         );
+    }
+    if cmd == "test" {
+        let base = crate::plan::git_line(&world.root, &["merge-base", rev, "HEAD"]);
+        let code = files.difference(&quiet).cloned().collect();
+        let callers = callers::of(&world.root, &base, &kept.all, &code, &left);
+        if !callers.is_empty() {
+            left.retain(|m| callers.contains(m));
+            let _ = writeln!(
+                line,
+                "rust-checks: {cmd} {knob}={rev}: {} crate(s) built on them name a public item the change altered and are tested too (S1991) - {}",
+                left.len(),
+                shown(&left).join(", ")
+            );
+            // in the run's own order, which keeps a family's crates together for their joined build
+            picked = order
+                .into_iter()
+                .filter(|m| picked.contains(m) || left.contains(m))
+                .collect();
+        }
     }
     Ok(Picked {
         found: picked,

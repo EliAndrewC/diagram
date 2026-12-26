@@ -123,3 +123,15 @@
 - **Rejected**: the second: one more command for the builder, which the run can give itself.
 - **Taken**: `documents_moved_keep_green`.
 - **Reopens**: a promotion red in a crate whose test reads a document that moved in this way.
+
+## The callers of what a change altered, at promotion (2026-12-26, S1991)
+
+- **Weighed**: the crates built on a changed one left to validation, as they were; a compile alone, at promotion, of those naming an altered
+  public item; their tests there; or the tests of every crate the change reaches.
+- **Rejected**: the first: on 2026-12-26 three changes broke four crates they had not touched, past the threshold of 3 in a week, and each
+  stood until a later change touched the broken crate, promotion stopped while the cause was looked for.
+- **Rejected**: the compile alone: two of the four compiled and failed a test.
+- **Rejected**: every crate reached: following each call through every crate built on the change took minutes for one promotion.
+- **Taken**: `callers_at_promotion`. It names all four from the change at fault, and adds 3.3 crates a promotion on the mean, none in half of them
+  (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/s1991-callers/results.md`). The builders still run none.
+- **Reopens**: more than 1 such break in a week met after the change reached `develop`; or `docs/process/audits/builder-dependents-tests.md`'s cost.

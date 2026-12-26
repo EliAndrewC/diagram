@@ -12,6 +12,9 @@ runs it once for a batch. The price, accepted, is that some faults live on `deve
   - The code falls short: `check-tier-checks` has named `rust-changed` alone since 2026-12-21, so no hook's suite runs at promotion. It was
     held out over reds laid to promotion's environment until a repair of them landed. It has landed, and the
     suites have not been put back since (history.md).
+- **`callers_at_promotion`: the record then showed it.** On 2026-12-26 three changes broke four crates they had not touched, and promotion
+  stood still at each while its cause was looked for. The GM had put these crates off to validation "unless" such a precedent came. What it
+  lets through: a crate that meets the change through a third crate's unchanged function, or a method whose body alone moved.
 - **`dependents_at_validation`: no record showed them breaking often.** A dependent was seldom found broken by the change under it, and in
   a builder its tests cost as much building as the builder's own crates. How many of the reds they gave were a break the change itself
   caused is not known. What it lets through: a dependent's test, or a caller that no longer compiles, may be met first at validation, with
