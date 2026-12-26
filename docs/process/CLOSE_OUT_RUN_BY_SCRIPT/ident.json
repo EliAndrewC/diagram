@@ -2,6 +2,7 @@
   "label": "RULED",
   "summary": "A conversion's close-out is a task of its own, run by a script that holds its order and gives each judgment to an agent",
   "triggers": [
+    {"kind": "looks", "task": "S1355", "rule": "scope_asked_at_hand_in", "figures": {"works": {"by_hand": "the session: close-out tasks whose report in l7r-reports/ says make builder-done refused a file of its scope after make procedure-close had recorded it; 522 T63's on 2026-12-24 before S1355, above 0 is a miss"}, "unbroken": {"by_hand": "the session: files make procedure-close refused as a close-out's uncommitted work that the close-out's hand-in then took unchanged; above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: runs of make procedure-close in close-out transcripts that printed `work, uncommitted in`; 0 before S1355, a count alone, no line to hold"}}},
     {"kind": "looks", "task": "S1312", "rule": "faults_filed_not_fixed", "figures": {"works": {"by_hand": "the session: code faults a close-out filed that a task open at that time held already; 3 of 4 about to be filed in 519 T54's on 2026-12-24, above 0 is a miss"}, "unbroken": {"by_hand": "the session: claims a close-out's last line gives as held by a task whose text and folded findings do not name the fault; above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: claims settled by a task that only a folded finding or the faulted file's path brought to the list; 0 before S1312, below 1 at the third look is a miss"}}},
     {
       "kind": "event",
@@ -26,6 +27,10 @@
     {
       "kind": "tool",
       "what": "make builder-done files the close-out, ticks the conversion with it and refuses a conversion's work outside its scope (rust/gate/crates/land_hand_in/src/hand_in/closing.rs and procedure.rs)"
+    },
+    {
+      "kind": "tool",
+      "what": "make procedure-close records nothing while the close-out's own uncommitted work holds a file outside its scope (rust/gate/crates/plan_procedure/src/procedure/close/held.rs)"
     },
     {
       "kind": "tool",

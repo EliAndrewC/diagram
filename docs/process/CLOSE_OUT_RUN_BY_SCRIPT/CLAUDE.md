@@ -11,7 +11,7 @@ are in `docs/process/procedures/process-decision-conversion.md`, "Close-out".
   `make` command a `close-out-runner` step that judges nothing.
 - `same_text_read_at_once`: reviews of the same text run at once; every fix, naming and filing waits its turn.
 - `scope_asked_at_hand_in`: a conversion's hand-in is refused, nothing done, while its work changes a file its close-out would refuse.
-  Instead: take the change out, and file it if it is needed.
+  The close-out's record asks the same of the close-out's own work. Instead: take the change out, and file it if it is needed.
 
 **What it judges**
 

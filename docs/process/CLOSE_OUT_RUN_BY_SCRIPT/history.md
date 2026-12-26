@@ -123,3 +123,13 @@
 - **Rejected**: `refs/l7r/keep/` alone: a hand-in's scratch commit and its first state are kept at refs of their own, for the same cause.
 - **Taken**: `own_reds_stop` as it stands. A commit those refs alone hold is passed over once a later hand-in of the task has landed.
 - **Reopens**: a commit so passed over whose work was on `staging` or `develop` after all.
+
+## The close-out's own work asked at its record (2026-12-26, S1355)
+
+- **Weighed**: a trouble 500 T62 brought, when a close-out's edits became work of its own with a hand-in after the record; 495 T60 had asked the
+  conversion's work alone. Asked at the hand-in alone, after each fix round, or at the record.
+- **Rejected**: the hand-in alone: 522 T63's close-out was recorded on 2026-12-24 with 5 files out of its scope, and only the hand-in refused
+  them.
+- **Rejected**: after each fix round: the drift round, the filings and a builder's round each write too, so each would need its own ask.
+- **Taken**: `scope_asked_at_hand_in`, asked by `make procedure-close` too, of the uncommitted work, before it writes the record.
+- **Reopens**: a close-out recorded and then refused by its hand-in for its scope.

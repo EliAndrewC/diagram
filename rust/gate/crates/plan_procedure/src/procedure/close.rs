@@ -715,6 +715,9 @@ pub(super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, String) {
         waiver.as_ref().is_some_and(|w| w.names(p))
     });
     why.extend(out);
+    // its close-out task closes with it, so that task's own work is asked its scope too, while it can still change
+    let own = close_out::open_task(root, number, task);
+    why.extend(own.iter().flat_map(|o| held::refusals(root, o)));
     if !why.is_empty() {
         return (1, format!("procedure-close: refused - {task} ({name}) closes out with evidence missing:\n  {}\n", why.join("\n  ")));
     }
@@ -724,8 +727,7 @@ pub(super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, String) {
         review["tasks"][task.as_str()]["evidence"]["ruled"] = json!(w.trigger);
         review["tasks"][task.as_str()]["evidence"]["waived"] = json!(spared);
     }
-    // its close-out task closes with it: the same row is written for that task too, since each task is judged by its own row
-    let own = close_out::open_task(root, number, task);
+    // the same row is written for its close-out task too, since each task is judged by its own row
     let row = review["tasks"][task.as_str()].clone();
     let written = kept(&dir, &was, &review).and_then(|()| own_row(root, own.as_ref(), row));
     if let Err(why) = written {
@@ -737,6 +739,7 @@ pub(super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, String) {
     (0, format!("procedure-close: {task}'s close-out ({name}){with} recorded in {} - its tick, push and landing now pass it\n", review_record::path(&dir).display()))
 }
 
+mod held;
 pub(super) mod scope;
 
 #[cfg(test)]

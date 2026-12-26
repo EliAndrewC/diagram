@@ -21,6 +21,7 @@ turns, and a small agent of the right type is enough for each judgment and for a
   commands write, and a source or test file only where its changes are comment lines and it cites the decision (for a test, in an
   `Asserts` line too). A change of code there is refused, even beside a comment that is in scope. No source says why the line is drawn at
   comments.
+  - A fix round commits nothing, so the record reads what the close-out's tree holds uncommitted.
   - Work git cannot read is refused too, never passed.
 - `old_rules_kept`: the new files read well on their own, so a rule narrowed in the rewriting is seen only beside the old text. The
   standard is `docs/process/process-format.md`'s, and that file says what counts as a rule.

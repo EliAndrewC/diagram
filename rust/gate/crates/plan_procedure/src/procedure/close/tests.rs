@@ -10,6 +10,7 @@ use super::super::tests::{feature_at, git, repo, run, PLAN_TASKS};
 use super::{ident_of, new_ground_run, recorded, scope_at_hand_in, Evidence, Runs};
 use l7r_gate_plan::plan::tick_gate;
 
+mod held;
 mod runs;
 mod waivers;
 
