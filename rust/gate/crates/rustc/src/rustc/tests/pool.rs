@@ -166,21 +166,25 @@ fn the_broker_feeds_a_reader_token_by_token_and_frees_each_it_returns() {
     let end = fifo_end(&p);
     let mut r = end.try_clone().unwrap();
     let mut broker = Broker::new(p.clone(), end, Duration::ZERO);
-    // (looked again where a child another test starts holds a copy of a token's file until its exec; an offer unread is made anew)
-    let mut comes = |want: usize| {
-        until(FIVE_S, Duration::from_millis(1), || {
-            broker.look(Duration::ZERO);
-            held(&dir, 4) == want
-        })
-    };
+    // (looked again where a child another test starts holds a copy of a token's file until its exec; an offer unread is made anew. That
+    // copy reads as held too, so an offer is known by its byte, never by a count of the held)
+    let mut byte = [0u8; 1];
     for n in 1..=4 {
-        assert!(comes(n));
-        assert_eq!(one_byte(&mut r), Some(b'+'));
+        assert!(until(FIVE_S, Duration::from_millis(1), || {
+            broker.look(Duration::ZERO);
+            r.read(&mut byte).is_ok_and(|n| n == 1)
+        }));
+        assert_eq!(byte, [b'+']);
+        assert!(comes_to(&dir, 4, n));
     }
-    assert!(comes(4) && r.read(&mut [0u8; 1]).is_err(), "no fifth");
+    broker.look(Duration::ZERO);
+    assert!(r.read(&mut byte).is_err(), "no fifth");
     // the bytes it returns come back to the pool, and one token is offered again
     r.write_all(b"++").unwrap();
-    assert!(comes(3));
+    assert!(until(FIVE_S, Duration::from_millis(1), || {
+        broker.look(Duration::ZERO);
+        held(&dir, 4) == 3
+    }));
     drop(broker);
     assert!(comes_to(&dir, 4, 0));
 }
@@ -220,15 +224,21 @@ fn a_started_build_s_time_with_no_further_token_is_counted_until_one_is_offered_
     let p = pool_at(&dir, 1, 0);
     let mut broker = Broker::new(p.clone(), fifo_end(&p), Duration::from_secs(30));
     let at = Duration::from_secs;
-    // free: an offer is made, nothing is lacked. A program another test starts holds a copy of the token for a moment, so a look may miss it
+    // free: an offer is made, nothing is lacked. A program another test starts holds a copy of the token for a moment, so a look may miss it;
+    // the copy reads as held too, so an offer is known by the broker's own count. Here one look misses it every time
+    let mut copy = p.take_free();
     assert!(until(FIVE_S, Duration::from_millis(1), || {
         broker.look(at(1));
-        held(&dir, 1) == 1
+        copy.take().is_none() && broker.lacked(at(5)) == Duration::ZERO
     }));
-    assert_eq!(broker.lacked(at(5)), Duration::ZERO);
+    assert_eq!(held(&dir, 1), 1);
     // the offer comes back unread, and another call holds the token when the next is due
     broker.look(at(5));
-    let other = p.take_free().unwrap();
+    let mut other = None;
+    assert!(until(FIVE_S, Duration::from_millis(1), || {
+        other = p.take_free();
+        other.is_some()
+    }));
     broker.look(at(35));
     assert_eq!(broker.lacked(at(40)), at(5));
     broker.look(at(45));
@@ -237,9 +247,9 @@ fn a_started_build_s_time_with_no_further_token_is_counted_until_one_is_offered_
     drop(other);
     assert!(until(FIVE_S, Duration::from_millis(1), || {
         broker.look(at(50));
-        held(&dir, 1) == 1
+        broker.lacked(at(90)) == at(15)
     }));
-    assert_eq!(broker.lacked(at(90)), at(15));
+    assert_eq!(held(&dir, 1), 1);
     // the line a call writes at its end
     let log = || std::fs::read_to_string(dir.join(mark::FILE)).unwrap_or_default();
     mark::lacked(&dir.join("jobserver-1-0"), Duration::from_millis(999));
