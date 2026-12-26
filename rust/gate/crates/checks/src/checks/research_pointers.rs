@@ -23,7 +23,7 @@ const RECORD: &str = "research";
 const MAPPING: &str = "moved-303.json";
 // PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused
 // `to-download` is the download list's parts folder, never a retired page directory
-const CURRENT_DIRS: [&str; 6] = [
+const CURRENT_DIRS: &[&str] = &[
     "questions",
     "sources",
     "assets",
@@ -32,14 +32,14 @@ const CURRENT_DIRS: [&str; 6] = [
     "to-download",
 ];
 // PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked
-const VERBATIM: [&str; 3] = [
+const VERBATIM: &[&str] = &[
     "tests/hooks/fixtures/",
     "research/source-attempts.jsonl",
     // each claim's last verdict, its reviewer's note quoting the pointer it was about
     "docs/process/claims-index.json",
 ];
 // PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.test_record_apart
-const REFUSAL_DATA: [&str; 9] = [
+const REFUSAL_DATA: &[&str] = &[
     "tests/tooling/test_attempts.py",
     "rust/gate/crates/owed/src/record/leaves/tests.rs",
     "tests/hooks/test-record-edit-hooks.sh",
@@ -52,7 +52,7 @@ const REFUSAL_DATA: [&str; 9] = [
 ];
 // Where the tests that name a record of their own stand. A directory here allows the tests under it alone (`test_lines`), a file all of
 // itself.
-const FIXTURES: [&str; 31] = [
+const FIXTURES: &[&str] = &[
     "rust/gate/crates/plan/src/plan/",
     // the claims tools' tests name records of a scratch repository
     "rust/gate/crates/claims_base/src/claims/",

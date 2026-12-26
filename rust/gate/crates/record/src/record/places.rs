@@ -25,7 +25,7 @@ use std::time::{Duration, Instant};
 // `record check record`, holds one, or that command would wait on the place its own caller holds. The arbiter's bundle asks the
 // record's checks what is owed, as a check bundle does. A record verb in neither this list nor the tests' `LIGHT`, which gives each
 // one's peak, fails `places/tests.rs`: until T93 a heavy verb left out was found by memguard killing a process.
-const HEAVY: [&str; 12] = [
+const HEAVY: &[&str] = &[
     "record check-bundle",
     "record record-owed",
     "record apply-edits",
@@ -116,7 +116,7 @@ pub fn take(dir: &Path, count: usize, who: &str, wait: &Wait) -> Option<File> {
 
 // The command of [`HEAVY`] that `l7r-gate <area> <args>` is; None for one that needs no place.
 fn heavy(area: &str, args: &[String]) -> Option<&'static str> {
-    HEAVY.into_iter().find(|command| {
+    HEAVY.iter().copied().find(|command| {
         let mut words = command.split(' ');
         words.next() == Some(area)
             && words

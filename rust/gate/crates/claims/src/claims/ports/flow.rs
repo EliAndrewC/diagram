@@ -33,7 +33,7 @@ fn index(root: &std::path::Path) -> Value {
 // set, the rows of the deleted Python's `SPAN` and `helper` as they stood (`core-<qualname>`).
 fn recorded(root: &std::path::Path, python: bool) -> Map<String, Value> {
     let mut pairs: Vec<Pair> = all_rust_units(root, "", true).unwrap();
-    for (doc, tops) in PROCEDURES {
+    for &(doc, tops) in PROCEDURES {
         if let Ok(text) = std::fs::read_to_string(root.join(doc)) {
             pairs.extend(
                 doc_units(&text, doc, tops)

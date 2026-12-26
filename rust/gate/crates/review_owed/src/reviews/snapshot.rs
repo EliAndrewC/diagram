@@ -307,7 +307,7 @@ struct Asked {
     units: Vec<String>,
 }
 
-const OPTIONS: [&str; 7] = [
+const OPTIONS: &[&str] = &[
     "--root",
     "--mirror",
     "--key",
@@ -338,7 +338,8 @@ fn flag_like(word: &str) -> bool {
 fn matching(word: &str) -> Vec<&'static str> {
     let name = word.split_once('=').map_or(word, |(n, _)| n);
     OPTIONS
-        .into_iter()
+        .iter()
+        .copied()
         .filter(|o| *o == name || (name.starts_with("--") && name.len() > 2 && o.starts_with(name)))
         .collect()
 }

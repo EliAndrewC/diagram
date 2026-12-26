@@ -46,7 +46,7 @@ pub const STANDING_S: f64 = 1800.0;
 // The findings that wake the session at once: an agent's start that it alone can make, an urgent question of the GM's not yet put
 // to them, a priority of theirs that is lost, and a process change that goes on doing damage.
 // PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first
-pub const AT_ONCE: [&str; 4] = [
+pub const AT_ONCE: &[&str] = &[
     "dispatch",
     "gm-urgent",
     "priority-gone",

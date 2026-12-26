@@ -51,7 +51,7 @@ pub const GUARD: Guard = Guard {
 const GUARD_FILE: &str = r"(?:Makefile|scripts/make/[\w-]+\.mk|-hooks\.sh|settings\.json|tests/rolls\.py|(?:docs/|\.)settings/(?:switches|work-budget)\.json|rust/guard/(?:[a-z_]+/){0,2}src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|rust/guard/(?:[a-z_]+/){0,2}Cargo\.toml|(?<![\w-])l7r-guard\.sh|(?<![\w-])l7r-hook(?![\w.-]))";
 // The names a command must hold before its writes are resolved: each guard file's last part alone, so that a write after a `cd` into
 // its directory (`cd docs/settings && cat > switches.json`) still names it.
-const GUARD_NAMES: [&str; 7] = [
+const GUARD_NAMES: &[&str] = &[
     "Makefile",
     ".mk",
     "-hooks.sh",
@@ -64,7 +64,7 @@ const GUARD_NAMES: [&str; 7] = [
 // suffixes. A write is never cleared by one of these names, as it can be by one of `GUARD_NAMES`: a `.rs` file overrules a pattern only
 // where the walk placed it in scratch, and only for its own statement. `l7r-hook` is the launcher's whole name, distinct enough to
 // screen by.
-const SOURCE_NAMES: [&str; 13] = [
+const SOURCE_NAMES: &[&str] = &[
     "guard/src",
     "guard/shared",
     "guard/run_state",
@@ -257,7 +257,7 @@ fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize) -> bool {
     let names = |text: &str| {
         GUARD_NAMES
             .iter()
-            .chain(&SOURCE_NAMES)
+            .chain(SOURCE_NAMES)
             .any(|n| text.contains(n))
     };
     // a script file's guard files are named in its text, not in the command, so a Python command that names none is walked for them; the

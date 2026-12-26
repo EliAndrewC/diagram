@@ -21,7 +21,7 @@ pub fn all_units(skill: &Path, reads: bool) -> Result<Vec<Pair>, Fail> {
 // The units of each procedure document that `of` answers for.
 pub(super) fn procedure_units(skill: &Path, of: &dyn Fn(&str) -> bool) -> Result<Vec<Pair>, Fail> {
     let mut out = Vec::new();
-    for (doc, tops) in PROCEDURES.into_iter().filter(|(doc, _)| of(doc)) {
+    for &(doc, tops) in PROCEDURES.iter().filter(|(doc, _)| of(doc)) {
         // a document may be split into a head and parts, and is read whole from them
         let Some(text) = procedure_text(skill, doc)? else {
             continue;

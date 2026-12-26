@@ -30,7 +30,7 @@ pub const GUARD: Guard = Guard {
 const NAME: &str = "check-bundle";
 // The checks whose contract reads a bundle (`.claude/agents/<name>.md`, "Read the BUNDLE").
 // PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository
-const CHECKS: [&str; 11] = [
+const CHECKS: &[&str] = &[
     "quote-check",
     "record-format",
     "source-applicability",

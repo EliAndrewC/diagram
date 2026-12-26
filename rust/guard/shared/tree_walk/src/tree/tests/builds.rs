@@ -12,7 +12,7 @@ const CHILD: &str = "L7R_TREE_BUILDS_OF";
 
 // Each command and how many patterns it builds, read by the judged walk and then judged as main-tree judges it: none for a
 // command with no `=`, quote, redirection, heredoc or Python, and the one redirection pattern for `>`.
-const BUILDS: [(&str, usize); 5] = [
+const BUILDS: &[(&str, usize)] = &[
     ("ls -la docs", 0),
     ("cd /diagram/.worktrees/mine && git status --short", 0),
     (
@@ -34,7 +34,7 @@ fn a_simple_command_builds_none_of_the_walk_s_patterns() {
         println!("T97 built {}", serde_json::to_string(&built).unwrap());
         return;
     }
-    for (cmd, want) in BUILDS {
+    for &(cmd, want) in BUILDS {
         let out = Command::new(std::env::current_exe().unwrap())
             .args([
                 "--exact",

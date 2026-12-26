@@ -42,7 +42,7 @@ const CRATE: &str = "rust/gate/crates/measure";
 // PROCESS: MEASURING_DESCRIBED_ONCE.module_named
 // The measure crates' modules, each `.rs` file directly in one of these: `measure` and the crates split off it, their modules kept under
 // `src/measure/`.
-const MODULES: [&str; 7] = [
+const MODULES: &[&str] = &[
     "rust/gate/crates/measure/src/measure",
     "rust/gate/crates/measure_lane/src/measure",
     "rust/gate/crates/measure_sampler/src/measure",
@@ -69,7 +69,7 @@ pub(super) enum Entry {
 
 // PROCESS: MEASURING_DESCRIBED_ONCE.report_named, MEASURING_DESCRIBED_ONCE.lists_kept_true
 // Rule 2's entries: the reports that rule 1's pattern misses.
-pub(super) const NAMED: [Entry; 17] = [
+pub(super) const NAMED: &[Entry] = &[
     Entry::Subcommand("record agent-census"),
     Entry::Subcommand("budget-change sheets"),
     Entry::Subcommand("reviews census"),
@@ -361,7 +361,7 @@ pub(super) fn cli(args: &[String], named: &[Entry]) -> Outcome {
 
 // The check as a scan of the tree (`tree_scans.rs`), where the measured tree must be there to judge.
 pub(super) fn scan(root: &Path) -> Vec<String> {
-    let mut problems = judge(root, &NAMED).problems;
+    let mut problems = judge(root, NAMED).problems;
     if !root.join(CRATE).is_dir() {
         problems.push(format!("{CRATE} is gone, so no measurement was judged - re-point CRATE in {HERE} at the measures' crate"));
     }

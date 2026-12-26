@@ -214,7 +214,7 @@ fn a_speed_up_is_asked_by_its_types_whether_or_not_it_is_map_work() {
 fn every_type_has_its_list_and_a_section_that_carries_it_is_seen() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
     let all = l7r_records::features::work_type::all();
-    for list in &LISTS {
+    for list in LISTS {
         assert!(all.contains(list.of), "{}", list.of);
         assert!(root().join(list.page()).is_file());
     }
@@ -241,7 +241,7 @@ fn whatever_its_types_a_task_with_a_list_is_asked_the_aim_first_and_once() {
         let of = lists(types).into_iter().enumerate();
         of.filter(|(_, l)| l.of == "Aim").map(|(n, _)| n).collect()
     };
-    for list in &LISTS {
+    for list in LISTS {
         assert_eq!(aims(list.of), [0], "{}", list.of);
         assert_eq!(aims(&format!("{}, Hook, Lane", list.of)), [0]);
     }

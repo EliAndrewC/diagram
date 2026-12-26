@@ -104,9 +104,9 @@ impl Reading {
         self.lane.get_or_init(|| {
             let log = lane_dir(&self.common).join(LANE_LOG);
             if self.slim {
-                return Arc::new(lines_slim(&log, &self.common, &LANE_READ).into());
+                return Arc::new(lines_slim(&log, &self.common, LANE_READ).into());
             }
-            rows_kept(&log, &self.common, &LANE_READ)
+            rows_kept(&log, &self.common, LANE_READ)
         })
     }
 
@@ -253,7 +253,7 @@ impl Reading {
 // Read by none through a reading, and so not kept, a large part of the log: the correctness tier's `run` and `moved` (whose last
 // the heartbeat reads from the log itself), `rebuilt`, the runner's own `start` and `stop`, `knob`, an `owed` line naming no batch
 // or repair.
-pub const LANE_READ: [&str; 14] = [
+pub const LANE_READ: &[&str] = &[
     "\"batch\"",
     "\"changes\"",
     "\"set\"",

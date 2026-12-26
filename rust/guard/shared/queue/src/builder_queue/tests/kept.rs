@@ -296,7 +296,7 @@ fn print_world() -> (TempDir, PathBuf, PathBuf) {
         "note\n",
     );
     put(&clone.join("Makefile"), "all:\n");
-    for f in policy::kept::COMMON {
+    for &f in policy::kept::COMMON {
         put(&common.join(f), "x\n");
     }
     git(&clone, &["commit", "-q", "--allow-empty", "-m", "one"]);
@@ -372,7 +372,7 @@ fn a_change_to_any_input_moves_the_print() {
         put(&clone.join("docs/process/reviewer-notes/b.md"), "n\n");
     });
     moved("the Makefile", &|| put(&clone.join("Makefile"), "all: x\n"));
-    for f in policy::kept::COMMON {
+    for &f in policy::kept::COMMON {
         moved(f, &|| put(&common.join(f), "x y\n"));
     }
     moved("a ref moved", &|| {

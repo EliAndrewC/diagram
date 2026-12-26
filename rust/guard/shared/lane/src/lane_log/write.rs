@@ -19,7 +19,7 @@ use l7r_text::names::LANE_LOG;
 
 // The lane log's events, the only ones [`append`] writes, many with the main fields of their line. The files named are under
 // `rust/gate/crates/`. The correctness tier is the run over a frozen tip of `staging` that moves `develop`.
-pub const EVENTS: [&str; 66] = [
+pub const EVENTS: &[&str] = &[
     "start",
     "stop",
     "batch",

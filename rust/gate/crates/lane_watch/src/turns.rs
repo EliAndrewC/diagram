@@ -57,7 +57,7 @@ const WAIT_S: f64 = 30.0;
 const DAYS: usize = 14;
 
 // What starts a turn, as the file names it, and as the table and the status line do.
-const CAUSES: [(&str, &str); 9] = [
+const CAUSES: &[(&str, &str)] = &[
     ("gm", "GM"),
     ("command", "commands"),
     ("agent", "agents"),

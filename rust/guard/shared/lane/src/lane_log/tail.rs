@@ -253,7 +253,7 @@ pub fn release(common: &Path) {
 // The logs kept: the lane's and the pool's, which every poll reads and each writer only appends to. Any other file is read whole, so that
 // one which a writer rewrites in place is never read stale.
 // The hand-ins' lists stand third: a runner asks them at each poll that reads what a hand-in was built on.
-pub const KEPT_LOGS: [&str; 3] = [
+pub const KEPT_LOGS: &[&str] = &[
     l7r_text::names::LANE_LOG,
     l7r_text::names::POOL_LOG,
     l7r_text::names::POOL_BUILT,

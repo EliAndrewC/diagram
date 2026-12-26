@@ -62,7 +62,7 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-const RECORD_CHECKS: [&str; 10] = [
+const RECORD_CHECKS: &[&str] = &[
     "quote-check",
     "record-format",
     "source-applicability",

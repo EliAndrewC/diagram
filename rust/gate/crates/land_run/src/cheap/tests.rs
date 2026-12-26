@@ -824,7 +824,7 @@ fn the_landing_s_first_pass_says_every_refusal_a_fix_up_s_delta_can_meet() {
     let fx = fx("cheap-fixup-parity");
     let d = fx.root.join("specs/open/features/449-x");
     let base = git(&fx.root, &["rev-parse", "HEAD"]);
-    for gate in super::GATES {
+    for &gate in super::GATES {
         let path = tool(&format!("gates/{gate}"));
         for line in [path.clone(), format!("{path} {base}")] {
             fx.answer(&line, "rc", "1");

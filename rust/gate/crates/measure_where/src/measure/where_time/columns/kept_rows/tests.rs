@@ -283,7 +283,7 @@ fn every_definition_that_decides_a_row_is_stamped() {
         assert!(held.next().is_some(), "{decides}");
     }
     for i in 0..SOURCES.len() {
-        let mut other = SOURCES;
+        let mut other = SOURCES.to_vec();
         other[i] = "edited";
         assert_ne!(grown::stamp(&other), *STAMP, "{i}");
     }

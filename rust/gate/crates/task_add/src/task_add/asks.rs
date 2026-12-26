@@ -19,7 +19,7 @@ use crate::{reply, Reply};
 
 // The fields a filing gives in the environment, in the order the line has them: the name on the make line, the variable, and what an empty
 // place says goes there ("" for one that is never asked for).
-pub(super) const FIELDS: [(&str, &str, &str); 26] = [
+pub(super) const FIELDS: &[(&str, &str, &str)] = &[
     ("KIND", "TASK_KIND", "<kind>/<domain>"),
     ("PRIORITY", "TASK_PRIORITY", "<first, last: reason, or no>"),
     ("BLOCKING", "TASK_BLOCKING", "<1 or 0>"),
@@ -242,7 +242,7 @@ impl<'a> Asks<'a> {
         if !section.is_empty() {
             put("SECTION", &section);
         }
-        for (name, var, place) in FIELDS {
+        for &(name, var, place) in FIELDS {
             let mut value = (self.env)(var).filter(|v| !strip(v).is_empty());
             if name == "WAITS" && !waits_on.is_empty() {
                 value = Some(format!("{waits_on} {}", value.unwrap_or_default()));

@@ -14,7 +14,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 // Where a citation is read.
-pub const CITED: [&str; 7] = [
+pub const CITED: &[&str] = &[
     "rust/gate",
     "rust/guard",
     "scripts",
@@ -156,7 +156,7 @@ pub fn of(path: &str, text: &str) -> Vec<Citation> {
 // Every file under `CITED` at `root` of a kind that cites, tracked or untracked (not ignored), sorted.
 #[must_use]
 pub fn files(root: &Path) -> Vec<String> {
-    let mut paths = l7r_base::untracked::with_tracked(root, &CITED).unwrap_or_default();
+    let mut paths = l7r_base::untracked::with_tracked(root, CITED).unwrap_or_default();
     paths.retain(|p| form(p).is_some());
     paths
 }

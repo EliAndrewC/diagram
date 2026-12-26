@@ -190,7 +190,7 @@ fn a_name_is_escaped_in_the_record() {
 #[test]
 fn every_mark_drawn_is_a_registry_kind_in_the_census() {
     // the registry's kinds the driver's stages draw (`rust/gate/crates/registry/src/kinds.rs`), and `-` for the placeholder
-    const KINDS: [&str; 24] = [
+    const KINDS: &[&str] = &[
         "-",
         "paddy",
         "wet paddy",

@@ -26,7 +26,7 @@ use crate::re;
 // The labels a tag takes. Four are the claim grammar's classes for a decision: `GUESS` (searched and silent), `UNRESEARCHED` (not yet
 // searched), `CONVENTION` and `DEVIATION`. `ATTESTED` is what the research found to be historically accurate; a claim in the code says that
 // by pointing at the page alone. An untagged item is UNKNOWN, never attested.
-pub const LABELS: [&str; 5] = [
+pub const LABELS: &[&str] = &[
     "ATTESTED",
     "GUESS",
     "UNRESEARCHED",

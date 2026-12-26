@@ -25,7 +25,7 @@ pub const MEASURED_HEADING: &str = "## Review checks, measured (feature 294 on)"
 const DELETED: [&str; 2] = ["entry-drift", "perf-audit"];
 // The checks a row may name: each agent whose every return owes a row in this ledger.
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.return_logged
-pub const CHECKS: [&str; 24] = [
+pub const CHECKS: &[&str] = &[
     "building-review",
     "escalation-check",
     "fix-check",

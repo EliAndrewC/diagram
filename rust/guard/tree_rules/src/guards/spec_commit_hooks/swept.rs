@@ -36,7 +36,7 @@ use l7r_tree_walk::tree::realpath;
 
 // The agents whose edits are recorded, each of which edits in the coordinator's tree: the two spec agents, the tier review's
 // cycle, a procedure's close-out runner, and the close-out's verdict-apply step, which edits an ident's directory.
-const WRITERS: [&str; 5] = [
+const WRITERS: &[&str] = &[
     "spec-cycle",
     "spec-amend",
     "tier-cycle",

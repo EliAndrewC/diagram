@@ -16,7 +16,7 @@ fn writes(cmd: &str, at: &str, m: &str) -> Vec<Place> {
         .collect()
 }
 
-const SPELLINGS: [&str; 16] = [
+const SPELLINGS: &[&str] = &[
     "env -i ",
     "sudo -E -u x ",
     "nice -n 5 /usr/bin/",
@@ -46,7 +46,7 @@ fn git_spelled_by_a_path_a_backslash_or_behind_a_wrapper_writes_what_git_writes(
     ] {
         let bare = writes(&rest, &c, &m);
         assert!(!bare.is_empty(), "{rest}");
-        for s in SPELLINGS {
+        for &s in SPELLINGS {
             assert_eq!(writes(&format!("{s}{rest}"), &c, &m), bare, "{s}{rest}");
         }
         let quoted = rest.replacen("git", "\"git\"", 1);
@@ -66,7 +66,7 @@ fn a_file_tool_and_make_are_read_the_same_way() {
     ] {
         let bare = writes(&rest, &c, &m);
         assert!(!bare.is_empty(), "{rest}");
-        for s in SPELLINGS {
+        for &s in SPELLINGS {
             assert_eq!(writes(&format!("{s}{rest}"), &c, &m), bare, "{s}{rest}");
         }
     }

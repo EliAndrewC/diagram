@@ -30,7 +30,7 @@ const MARK: &str = "@@commit ";
 // `specs/open/features/<folder>/features/<feature>/`), a `*` for each level: a `**` keeps git from pruning the walk by directory, which took more
 // than a third longer over the same output. The spec root is cut from each: the move of `specs/` writes such a pattern for the new layout
 // alone (`numbered.rs`), and the history these read has both.
-const PATHS: [&str; 10] = [
+const PATHS: &[&str] = &[
     concat!(":(glob)specs", "/*/tasks.md"),
     concat!(":(glob)specs", "/*/tasks/*"),
     concat!(":(glob)specs", "/*/tasks/closed/*"),
@@ -62,7 +62,7 @@ pub fn args(range: &str, since: Option<&str>) -> Vec<String> {
         out.push(format!("--since={day}T00:00:00"));
     }
     out.push("--".to_owned());
-    out.extend(PATHS.map(str::to_owned));
+    out.extend(PATHS.iter().map(|p| (*p).to_owned()));
     out.extend(STANDALONE_FILES.map(str::to_owned));
     out
 }

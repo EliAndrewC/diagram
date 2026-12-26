@@ -104,7 +104,7 @@ fn a_rows_reads_are_set_dropped_or_left() {
 // check records, or with `reads` off under the older one that holds no constant reads, as a row not yet migrated stands.
 fn recorded(root: &std::path::Path, reads: bool) -> serde_json::Value {
     let mut pairs = all_rust_units(root, "", reads).unwrap();
-    for (doc, tops) in crate::claims::units::PROCEDURES {
+    for &(doc, tops) in crate::claims::units::PROCEDURES {
         let text = std::fs::read_to_string(root.join(doc)).unwrap_or_default();
         pairs.extend(
             crate::claims::units::doc_units(&text, doc, tops)

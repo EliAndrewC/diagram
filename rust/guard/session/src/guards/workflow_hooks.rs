@@ -48,7 +48,7 @@ pub const GUARD: Guard = Guard {
 // `rust/gate/crates/checks/src/checks/documents/agent_waves.rs` holds the two equal. Spec-fidelity is not among them: its round
 // hook rewrites the prompt, which a workflow cannot carry.
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized
-pub(crate) const WAVE_JOBS: [&str; 16] = [
+pub(crate) const WAVE_JOBS: &[&str] = &[
     "source-applicability",
     "quote-check",
     "settlement-review",
@@ -79,7 +79,7 @@ const WAVE: &str = "check-wave";
 // round, and a BLOCKED stops the close-out, so the round hook's rewriting of later rounds is never needed there.
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.defined_type_outside_refused
 const CLOSE_OUT: &str = "close-out";
-const CLOSE_OUT_TYPES: [&str; 9] = [
+const CLOSE_OUT_TYPES: &[&str] = &[
     "close-out-runner",
     "process-format",
     "verdict-apply",
@@ -651,7 +651,7 @@ pub(crate) fn verdict(event: &Event, ctx: &Ctx) -> String {
             || (!text.is_empty() && std::fs::read_to_string(&close_out).ok() == Some(text))
     };
     let own: &[&str] = if name == CLOSE_OUT || (!path.is_empty() && saved(path)) {
-        &CLOSE_OUT_TYPES
+        CLOSE_OUT_TYPES
     } else {
         &[]
     };

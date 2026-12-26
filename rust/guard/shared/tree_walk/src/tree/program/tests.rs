@@ -13,7 +13,7 @@ const CHILD: &str = "L7R_PROGRAM_BUILDS_OF";
 // each: the pattern for the text before it and the one for the text after. All the rest is read by plain code and builds none: a
 // program whose literals name no file or one only assigned, a `/` or a `join(` that joins no two literals, a triple-quoted text,
 // a joined path, a function's calls, an argv list bound and run, and a literal a test reads.
-const BUILDS: [(&str, usize); 15] = [
+const BUILDS: &[(&str, usize)] = &[
     ("s = (root / 'src' / 'lib.rs').read_text()", 0),
     ("old = ['Cargo.toml', '-x']\nsubprocess.run(old)", 0),
     ("if 'Cargo.toml' in s: pass", 0),
@@ -54,7 +54,7 @@ fn a_program_builds_only_the_patterns_it_reaches() {
         println!("T96 names {}", serde_json::to_string(&names).unwrap());
         return;
     }
-    for (body, want) in BUILDS {
+    for &(body, want) in BUILDS {
         let out = Command::new(std::env::current_exe().unwrap())
             .args([
                 "--exact",
@@ -604,7 +604,7 @@ fn a_parameter_written_onto_a_module_root_is_placed_there() {
 // argument, a parameter handed on or rebound to anything but its join, a read, another sink, a shadowed root, an f-string's
 // expression, a join that mixes `+` and `/` or uses `//`, a method's call, a call of another function. A write that joins a root
 // and literals alone, with no function, is placed as well, and a name in parentheses is the name.
-const BINDS: [(&str, &[&str]); 47] = [
+const BINDS: &[(&str, &[&str])] = &[
     ("root='src/'\ndef edit(p, old, new): s=open(root+p).read(); open(root+p,'w').write(s)\nedit('a.rs', 'x', 'y')", &["/w/src/a.rs"]),
     ("root = '/r/'  # the crates\ndef sub(path, old, count=1):\n    p=root+path; s=open(p).read()\n\n    open(p, 'w').write(s)\nsub('b.rs', '')\nsub(path='c.rs', old='')\nx = 1", &["/r/b.rs", "/r/c.rs"]),
     ("R = Path('l7r/')\ndef f(path):\n    p = R / path\n    p.write_text('x')\nf('x/b.py')\nf('/abs/d.py')", &["/w/l7r/x/b.py", "/abs/d.py"]),
@@ -662,7 +662,8 @@ const BINDS: [(&str, &[&str]); 47] = [
 #[test]
 fn a_parameter_is_placed_by_each_form_and_fails_open_beside_them() {
     let wrong: Vec<_> = BINDS
-        .into_iter()
+        .iter()
+        .copied()
         .map(|(body, want)| {
             (
                 body,

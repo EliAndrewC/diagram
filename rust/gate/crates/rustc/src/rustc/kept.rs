@@ -49,7 +49,7 @@ pub(super) use test_files::test_only;
 
 // What every crate's build reads beside its own sources: `.cargo/config.toml` holds its flags (the linker's among them), so a change to
 // it runs every check again.
-pub(super) const WORKSPACE: [&str; 7] = [
+pub(super) const WORKSPACE: &[&str] = &[
     "rust/Cargo.toml",
     "rust/Cargo.lock",
     ".cargo/config.toml",

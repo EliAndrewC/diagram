@@ -59,7 +59,7 @@ const SIGNAL: char = '!';
 // The letter that stands for `--cgroup`, `--ns` and `--nslist`, which have none.
 const SPACE: char = '@';
 // The long options read, each with its letter: `pkill`'s and `pgrep`'s, then `killall`'s.
-const LONG: [(&str, char); 19] = [
+const LONG: &[(&str, char)] = &[
     ("parent", 'P'),
     ("pgroup", 'g'),
     ("session", 's'),
@@ -80,7 +80,7 @@ const LONG: [(&str, char); 19] = [
     ("nslist", SPACE),
     ("signal", SIGNAL),
 ];
-const LONG_KILLALL: [(&str, char); 9] = [
+const LONG_KILLALL: &[(&str, char)] = &[
     ("regexp", 'r'),
     ("ignore-case", 'I'),
     ("user", 'u'),
@@ -92,7 +92,7 @@ const LONG_KILLALL: [(&str, char); 9] = [
     ("signal", SIGNAL),
 ];
 // Every signal's name but `IO`, which as `-io` is also two of `pkill`'s letters.
-const SIGNALS: [&str; 31] = [
+const SIGNALS: &[&str] = &[
     "HUP", "INT", "QUIT", "ILL", "TRAP", "ABRT", "IOT", "BUS", "FPE", "KILL", "USR1", "SEGV",
     "USR2", "PIPE", "ALRM", "TERM", "STKFLT", "CHLD", "CLD", "CONT", "STOP", "TSTP", "TTIN",
     "TTOU", "URG", "XCPU", "XFSZ", "VTALRM", "PROF", "WINCH", "SYS",
@@ -150,9 +150,9 @@ impl Asked {
     fn long<'a>(&mut self, long: &str, w: &Word, words: &mut impl Iterator<Item = &'a Word>) {
         let name = long.split('=').next().unwrap_or(long);
         let known: &[(&str, char)] = if self.program == "killall" {
-            &LONG_KILLALL
+            LONG_KILLALL
         } else {
-            &LONG
+            LONG
         };
         let Some((_, letter)) = known.iter().find(|(n, _)| *n == name) else {
             return;

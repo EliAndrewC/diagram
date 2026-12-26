@@ -62,7 +62,7 @@ pub fn same_but_items(was: &str, now: &str) -> bool {
 }
 static SECTION_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"\AResearch:(.*)\z"));
 // This module's patterns, listed so that the command's start can compile them side by side ([`super::warm`]).
-pub(super) static WARM: [&LazyLock<Regex>; 6] = [
+pub(super) static WARM: &[&LazyLock<Regex>] = &[
     &POINTER,
     &POINTER_WHOLE,
     &SECTION_HEAD,

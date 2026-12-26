@@ -409,7 +409,7 @@ fn makefile_at(root: &Path, rev: Option<&str>) -> String {
 // Where the landing steps named in one table are written, the text that opens a step's name there, and the kind: the push's checks table
 // (`Row("<name>"`) and the gate scripts the landing's first pass runs (`GATES`, every quoted name of its list, on however many lines). Its
 // phases stand in no table and are read apart (`landing_phases`).
-const STEPS: [(&str, &str, &str); 2] = [
+const STEPS: &[(&str, &str, &str)] = &[
     (
         "rust/gate/crates/cohort/src/push.rs",
         "Row(\"",
@@ -510,7 +510,7 @@ const REFUSALS: ([(&str, &str); 2], &str) = (
 
 // The landing's files that moved between crates, each with its path before the move: a base from before the move holds them there, so it is
 // read there, or every step and refusal they name would read as new at the first landing after it.
-const MOVED: [(&str, &str); 2] = [
+const MOVED: &[(&str, &str)] = &[
     (
         "rust/gate/crates/land_run/src/cheap.rs",
         "rust/gate/crates/land_run/src/cheap.rs",
@@ -638,7 +638,7 @@ pub(super) fn items(root: &Path, base: &str, head: &Head<'_>) -> Vec<Item> {
                 file: "Makefile".to_owned(),
             }),
     );
-    for (path, opener, kind) in STEPS {
+    for &(path, opener, kind) in STEPS {
         let before = step_names(&base_text(root, base, path), opener);
         out.extend(
             step_names(&file_at(root, rev, path), opener)

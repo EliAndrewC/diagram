@@ -7,7 +7,7 @@ use crate::checks::TempDir;
 
 // The record's verbs that hold no place, each with why: its peak in MB, measured 2026-12-23 on the whole record (`/usr/bin/time`), or
 // what it reads where it was not run for this list.
-const LIGHT: [(&str, &str); 28] = [
+const LIGHT: &[(&str, &str)] = &[
     ("access-tags", "33"),
     ("americanize", "not measured: the text it is given"),
     (
@@ -133,7 +133,7 @@ fn a_heavy_command_alone_holds_a_place_and_only_where_the_wrapper_names_the_dire
             (&|_| {}, &|_| {}),
         )
     };
-    for command in HEAVY {
+    for &command in HEAVY {
         assert!(asked(command, &named).is_some(), "{command}");
     }
     // in whichever place: a child another test starts holds a place let go until its exec

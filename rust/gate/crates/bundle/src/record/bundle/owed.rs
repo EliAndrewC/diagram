@@ -17,7 +17,7 @@ use crate::record::repo::{read_text, Fail};
 use crate::record::units::{self, fingerprint, link_pair, re, Unit, QUESTIONS};
 
 // The checks a question bundle is owed for; `record-style` is owed by a declared sweep, never by a delta.
-pub const GATED: [&str; 4] = [
+pub const GATED: &[&str] = &[
     "intro-check",
     "record-format",
     "quote-check",

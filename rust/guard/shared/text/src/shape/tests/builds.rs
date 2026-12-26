@@ -14,7 +14,7 @@ const CHILD: &str = "L7R_SHAPE_BUILDS_OF";
 // for a command with no `<<` and no `-c` before a quote, a redirection, a backtick span and a quoted string among them (a scan reads
 // those); the interpreter's for the quote after a `-c`; the heredoc's and the quoted heredoc's for a heredoc whose delimiter is quoted,
 // its quotes gone with its body.
-const BUILDS: [(&str, &[&str]); 6] = [
+const BUILDS: &[(&str, &[&str])] = &[
     ("ls -la docs", &[]),
     ("wc -l < f && sort -u f > g", &[]),
     ("echo `date` | tr a-z A-Z", &[]),
@@ -47,7 +47,7 @@ fn a_command_builds_only_the_strip_patterns_its_text_could_match() {
         println!("T103 built {}", serde_json::to_string(&built).unwrap());
         return;
     }
-    for (cmd, want) in BUILDS {
+    for &(cmd, want) in BUILDS {
         let out = Command::new(std::env::current_exe().unwrap())
             .args([
                 "--exact",

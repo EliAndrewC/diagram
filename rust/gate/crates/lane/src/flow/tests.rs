@@ -422,7 +422,7 @@ impl World {
     fn tools(&self) -> PathBuf {
         let scripts = self.root.parent().unwrap().join("tools/scripts");
         std::fs::create_dir_all(scripts.join("gates")).unwrap();
-        for gate in GATES {
+        for &gate in GATES {
             l7r_gate_core::write_executable(
                 &scripts.join("gates").join(gate),
                 "#!/bin/sh\nexit 0\n",
@@ -435,7 +435,7 @@ impl World {
 }
 
 // The gates the landing runs from its tools' `scripts/gates/`.
-const GATES: [&str; 5] = [
+const GATES: &[&str] = &[
     "l7r-gate.sh",
     "entry-gate.sh",
     "claims-gate.sh",

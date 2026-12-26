@@ -43,7 +43,7 @@ use super::task_at;
 use kept_rows::Said;
 
 // The runs table's buckets, in the guard's table's order, compile after tests, the hook suites and map generation after it.
-pub const RUN_COLUMNS: [&str; 11] = [
+pub const RUN_COLUMNS: &[&str] = &[
     "tests",
     "compile",
     // a wait on a build slot is split out of its run as compile is, so it needs a column here for its seconds to count in the
@@ -403,7 +403,7 @@ const SCRATCH: &str = "a measurement's scratch slot hold";
 // build slot is before all, because the step it was part of (a lint, a test build) spans it and is to hold only what ran. Compile
 // is next, since a hook suite or a map run that compiles is compiling; then the hook suites and map generation, before the tests
 // that hold them; and a landing's gate after all of those.
-pub const PHASE_COLUMNS: [&str; 8] = [
+pub const PHASE_COLUMNS: &[&str] = &[
     SLOT_WAIT,
     "compile",
     "hook suites",
@@ -462,7 +462,7 @@ impl Split {
                 .collect(),
         );
         let mut parts = Vec::new();
-        for col in PHASE_COLUMNS {
+        for &col in PHASE_COLUMNS {
             let spans: Vec<(f64, f64)> = held
                 .iter()
                 .filter(|(c, _)| *c == col)

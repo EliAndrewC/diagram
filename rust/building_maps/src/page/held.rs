@@ -56,7 +56,7 @@ pub fn all_cases(w: &call::World) -> Vec<Value> {
     cases::cases(
         &w.keys(true),
         &w.keys(false),
-        &crate::parse::fixtures::SHEETS,
+        crate::parse::fixtures::SHEETS,
     )
 }
 

@@ -43,7 +43,7 @@ pub const GUARD: Guard = Guard {
 // which `make done` runs, and `make maps` are the Rust gate's rolls. Each command is known from its start to its end, so the time
 // between two of its runs is held too: `measure work-budget` and `pool maps` ask the launcher again for each run, which builds the
 // engine anew where its sources moved.
-const ROLLS: [([&str; 2], &str); 7] = [
+const ROLLS: &[([&str; 2], &str)] = &[
     (["hamlet", "--seeds"], "Rust gate"),
     (["pool", "maps"], "Rust gate"),
     (["hamlet", "--cohort"], "cohort"),

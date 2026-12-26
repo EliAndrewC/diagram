@@ -741,7 +741,7 @@ fn write_verdict(
     (text_of(&rec, "verdict", ""), rec)
 }
 
-const COMMANDS: [&str; 10] = [
+const COMMANDS: &[&str] = &[
     "check",
     "standing",
     "fixed",

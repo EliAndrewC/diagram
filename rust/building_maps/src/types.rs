@@ -20,7 +20,7 @@ use serde_json::{Map, Value};
 use crate::py::{iterate, os_error, type_name};
 
 // A required item's classes: the research record's five labels, the last for an item not yet searched.
-pub const CLASSES: [&str; 5] = [
+pub const CLASSES: &[&str] = &[
     "accurate",
     "deviation",
     "convention",

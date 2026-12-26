@@ -35,7 +35,7 @@ use super::Outcome;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-gm-attributions";
 const PAGES: &str = "research/questions";
-const PROCEDURES: [&str; 3] = [
+const PROCEDURES: &[&str] = &[
     "map-data/buildings/drawing.md",
     "map-data/buildings/programs/magistracies.md",
     "map-data/buildings/programs/country-shrines.md",
@@ -175,7 +175,7 @@ fn claim_findings(root: &Path, out: &mut Vec<Found>) {
     }
     // each document's head, then the parts a split left beside it, so that a finding names the file its line stands in
     let mut files = Vec::new();
-    for doc in PROCEDURES {
+    for &doc in PROCEDURES {
         files.push(doc.to_owned());
         let part = |n| l7r_gate_core::split_doc::part_path(doc, n);
         files.extend((1..).map(part).take_while(|p| root.join(p).is_file()));

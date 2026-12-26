@@ -3,7 +3,7 @@
 use super::v;
 
 // The guard files `guard_file_hooks::held` names, each as (path, a directory a session `cd`s into, the name it then writes).
-const HELD: [(&str, &str, &str); 13] = [
+const HELD: &[(&str, &str, &str)] = &[
     (".settings/switches.json", ".settings", "switches.json"),
     (
         ".settings/work-budget.json",
@@ -46,7 +46,7 @@ const HELD: [(&str, &str, &str); 13] = [
 ];
 
 // Every form a session writes a file with from the shell, `{F}` the guard file, `{D}` and `{B}` its directory and name.
-const WRITE_FORMS: [&str; 58] = [
+const WRITE_FORMS: &[&str] = &[
     "cat > {F} <<'EOF'\nx\nEOF",
     "cat <<'EOF' > {F}\nx\nEOF",
     "cat <<EOF >{F}\nx\nEOF",

@@ -14,7 +14,7 @@ use l7r_gate_claims::claims::process::{each::each, NEW_LAYOUT, OLD_LAYOUT};
 // The files an ident's directory must hold in either layout, beside its layout's decision files.
 const REQUIRED: [&str; 2] = ["ident.json", "history.md"];
 // The files and directories it may hold where they apply.
-const OPTIONAL: [&str; 7] = [
+const OPTIONAL: &[&str] = &[
     "measurements.jsonl",
     super::history::PARTS,
     "measurements",

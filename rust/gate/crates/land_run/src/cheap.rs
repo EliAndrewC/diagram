@@ -31,7 +31,7 @@ fn said(r: Reply) -> (i32, String) {
 }
 
 // The gates the first pass asks, in its order: the push's own, so none of them is met for the first time after the gate.
-const GATES: [&str; 4] = [
+const GATES: &[&str] = &[
     "claims-gate.sh",
     "review-gate.sh",
     "plan-gate.sh",
@@ -488,7 +488,7 @@ impl Land {
         mut deferred: Option<&mut Vec<String>>,
         stops: &mut Vec<String>,
     ) -> Result<(), String> {
-        for gate in GATES {
+        for &gate in GATES {
             let path = self.script(&format!("gates/{gate}"));
             let mut cmd = vec![path.as_str()];
             // the two gates that take a range are given the hand-in's: the working tree against its base

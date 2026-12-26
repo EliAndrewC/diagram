@@ -257,7 +257,7 @@ pub fn listed(root: &Path, home: &str) -> String {
 }
 
 // The stub tools every landing runs, each a hard link to the one stub `install` wrote: its name is the link's (`${0##*/}`).
-const TOOLS: [&str; 8] = [
+const TOOLS: &[&str] = &[
     "tree/scripts/gates/l7r-gate.sh",
     "tree/scripts/gates/entry-gate.sh",
     "tree/scripts/gates/claims-gate.sh",
@@ -306,7 +306,7 @@ fn files() -> &'static Path {
         );
         assert_eq!(l7r_gate_cohort::make_docs::write(&root).code, 0);
         std::fs::create_dir_all(dir.join("stub")).unwrap();
-        for tool in TOOLS {
+        for &tool in TOOLS {
             std::fs::create_dir_all(dir.join(tool).parent().unwrap()).unwrap();
         }
         write_executable(&dir.join(TOOLS[0]), STUB);

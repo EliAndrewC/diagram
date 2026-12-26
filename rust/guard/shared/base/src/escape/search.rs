@@ -8,7 +8,7 @@ use fancy_regex::{Captures, Regex};
 use super::comment_at;
 use l7r_text::spelled::{command_at, name_of};
 
-pub const SEARCHERS: [&str; 8] = [
+pub const SEARCHERS: &[&str] = &[
     "grep", "egrep", "fgrep", "ugrep", "rg", "ack", "ag", "ripgrep",
 ];
 // The programs whose words hold a pattern beside what they may write.
@@ -84,7 +84,7 @@ fn pulled(pattern: &Regex, text: &str) -> String {
 // words before the search it runs.
 #[must_use]
 pub fn drop_search_segments(clean: &str) -> String {
-    drop_segments(clean, &SEARCHERS)
+    drop_segments(clean, SEARCHERS)
 }
 
 // `clean` with what it only looks for dropped, for a reader of escapes: the searches, and the `sed` and `awk` programs, whose words
@@ -92,7 +92,7 @@ pub fn drop_search_segments(clean: &str) -> String {
 pub(super) fn drop_mentions(clean: &str) -> String {
     drop_segments(
         &starts_apart(clean),
-        &[&SEARCHERS[..], &PATTERN_READERS].concat(),
+        &[SEARCHERS, &PATTERN_READERS].concat(),
     )
 }
 
@@ -151,7 +151,7 @@ fn reached(words: &[&str], wanted: &dyn Fn(&str, &[&str]) -> bool) -> Option<(us
 // `find -exec`.
 #[must_use]
 pub fn searches(words: &[&str]) -> bool {
-    search_at(words, &SEARCHERS).is_some()
+    search_at(words, SEARCHERS).is_some()
 }
 
 // Whether a command's `words` run `program`, reached in any of the ways [`searches`] reads.

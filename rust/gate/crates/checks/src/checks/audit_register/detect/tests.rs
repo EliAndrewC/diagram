@@ -7,7 +7,7 @@ use std::path::Path;
 #[test]
 fn each_landing_steps_reader_finds_the_steps_that_stand_in_the_tree() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    for (path, opener, kind) in super::STEPS {
+    for &(path, opener, kind) in super::STEPS {
         let text = std::fs::read_to_string(root.join(path)).unwrap();
         let names = super::step_names(&text, opener);
         assert!(names.len() > 2, "{kind}: {names:?}");

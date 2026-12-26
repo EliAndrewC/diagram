@@ -74,7 +74,7 @@ struct Counter {
 
 // The pool-sheet stages a counting command reaches, and the command. A counter in a crate outside its group's reads (`BUILDING_MAPS_READS`,
 // `PIPELINE_READS`) extends those reads, or its counts are kept past a change to its code.
-const SHEET_COUNTERS: [Counter; 3] = [
+const SHEET_COUNTERS: &[Counter] = &[
     Counter {
         stage: "placer",
         command: "caption-counts",
@@ -108,7 +108,7 @@ const SHEET_COUNTERS: [Counter; 3] = [
 // the building-map engine, whose code decides what a sheet reads, and the files the sheets read (the page's assets and modals, the
 // question fragments they link). The hamlet driver is not here, since it reads its spec alone and its code moves no row. The trees'
 // renders are ignored files that no key of the tree sees, so `asked_sheets` adds the walk's listing to the key.
-const PIPELINE_READS: [&str; 12] = [
+const PIPELINE_READS: &[&str] = &[
     "rust/gate/crates/pool/",
     "rust/Cargo.toml",
     "rust/Cargo.lock",
@@ -124,7 +124,7 @@ const PIPELINE_READS: [&str; 12] = [
 ];
 
 // What `l7r-building-maps`'s counts read: its crate, the crates it builds on by path, the manifests, the pool sheets and the building types.
-const BUILDING_MAPS_READS: [&str; 10] = [
+const BUILDING_MAPS_READS: &[&str] = &[
     "rust/building_maps/",
     "rust/gate/crates/core/",
     "rust/gate/crates/pool/",
@@ -139,9 +139,9 @@ const BUILDING_MAPS_READS: [&str; 10] = [
 
 fn group_reads(group: &str) -> &'static [&'static str] {
     if group == "pipeline" {
-        &PIPELINE_READS
+        PIPELINE_READS
     } else {
-        &BUILDING_MAPS_READS
+        BUILDING_MAPS_READS
     }
 }
 

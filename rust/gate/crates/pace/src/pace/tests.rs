@@ -20,7 +20,7 @@ struct World {
 }
 
 const T0: &str = "2026-12-26T08:00:00Z";
-const LIMITS: [(&str, f64); 15] = [
+const LIMITS: &[(&str, f64)] = &[
     (MOVED, 60.0),
     (KNOWN, 60.0),
     (OPTIMIZED, 30.0),
@@ -735,7 +735,7 @@ fn the_limits_are_the_settings_and_a_row_cut_short_is_refused() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let all = limits::read(&root).unwrap();
     // each figure has its limit
-    for (name, _) in LIMITS {
+    for &(name, _) in LIMITS {
         assert!(all.iter().any(|l| l.name == name), "{name}");
     }
     let turns = all.iter().find(|l| l.name == TURNS).unwrap();

@@ -10,7 +10,7 @@ use l7r_text::shape::shlex;
 use l7r_text::spelled::{command_at, name_of};
 
 // The programs that read whatever their words; `cd`, `pushd` and `export` open most commands a brief gives.
-pub(super) const PLAIN: [&str; 12] = [
+pub(super) const PLAIN: &[&str] = &[
     "cd", "pushd", "export", "head", "tail", "grep", "cut", "cat", "echo", "ls", "wc", "tr",
 ];
 

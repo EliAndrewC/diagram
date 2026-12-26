@@ -11,7 +11,7 @@ use super::{head, Land};
 
 // How `claims_cure` opens each refusal that waiting cannot end - so the stop names it as such, not as the wait run out.
 // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.stop_names_cure
-const CURE_OPENINGS: [&str; 3] = [
+const CURE_OPENINGS: &[&str] = &[
     "claims-gate.sh refuses on a finding no check in flight can cure",
     "claims-gate.sh: a claim is owed a check and none is in flight",
     "claims-gate.sh refuses on a claim whose unit was deleted unported",

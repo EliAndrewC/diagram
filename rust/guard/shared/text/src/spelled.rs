@@ -10,7 +10,7 @@
 // The wrappers a command can stand behind, which a reader of its command word reads past (`tree::HEAD_WRAPPERS`). `xargs` runs the
 // program after its own options with words from its input appended, which no reader here can know. `flock` runs it after its
 // options and its lock file; `flock <fd>` and `flock <file> -c <string>` run no command word.
-pub const WRAPPERS: [&str; 12] = [
+pub const WRAPPERS: &[&str] = &[
     "sudo", "nohup", "setsid", "env", "command", "exec", "time", "nice", "builtin", "timeout",
     "xargs", "flock",
 ];
@@ -32,7 +32,7 @@ pub const WRAPPER_WORDS: &str = r"(?:\S*/)?(?:sudo|nohup|setsid|env|command|exec
 // Each wrapper's options that take the next word as their value, read from each one's manual (sudo 1.9, coreutils 9 `env`, `nice`
 // and `timeout`, bash's `exec`, findutils 4.9 `xargs`, util-linux 2.39 `flock`, GNU time 1.9); an option written `--name=value` or
 // `-n5` is one word. `flock`'s `-c` is no value: its string is the shell's.
-const VALUED: [(&str, &[&str]); 8] = [
+const VALUED: &[(&str, &[&str])] = &[
     (
         "xargs",
         &[

@@ -334,7 +334,7 @@ pub(crate) const MORE_FIXTURES: &[(&str, &str)] = &[
 ];
 
 // Every registered check, in the order the report prints them.
-pub const CHECKS: [Check; 44] = [
+pub const CHECKS: &[Check] = &[
     // --- the shared layer: pure geometry, every sheet ---
     Check {
         name: "structures_overlap",
@@ -480,7 +480,7 @@ pub const CHECKS: [Check; 44] = [
     },
     Check {
         name: "size_hierarchy",
-        run: |ctx| Ok(pr::size_hierarchy(ctx.plan, &pr::HIERARCHY)),
+        run: |ctx| Ok(pr::size_hierarchy(ctx.plan, pr::HIERARCHY)),
         shared: true,
         fixture: "ochiba-stables-outsize-red.svg",
         fix: "resize the pair so the compound ranks as the record reads it - the house out-measures its kitchen, the barracks its stables",
@@ -705,7 +705,7 @@ pub const CHECKS: [Check; 44] = [
 // The declaration cannot be read.
 pub fn checks_for(tier: Option<&str>, tree: &Path) -> Result<Vec<&'static Check>, Error> {
     let mut out = Vec::new();
-    for ch in &CHECKS {
+    for ch in CHECKS {
         if ch.applies_to(tier, tree)? {
             out.push(ch);
         }

@@ -16,7 +16,7 @@ use crate::record::args::{parse, Spec};
 use crate::record::bundle::py_repr;
 use crate::Reply;
 
-const MODES: [&str; 9] = [
+const MODES: &[&str] = &[
     "--why",
     "--units",
     "--verdicts",

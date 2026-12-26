@@ -33,13 +33,13 @@ const DERIVED: [&str; 3] = ["docs", "building-programs", "glossary"];
 // to fail.
 const GATE_WRITES: [&str; 1] = ["docs/settings/known-seeds.txt"];
 // The records the claims round writes, which no phase of the gate reads. `FEATURE_RECORDS` are the active feature's own.
-const RECORDS: [&str; 3] = [
+const RECORDS: &[&str] = &[
     "docs/generated/claims-index.json",
     "docs/generated/claims-pages.json",
     // a procedure section's kept words, beside its snapshot
     l7r_text::logs_dir::SECTION_WORDS,
 ];
-const FEATURE_RECORDS: [&str; 5] = [
+const FEATURE_RECORDS: &[&str] = &[
     "found.jsonl",
     // the notes a check listed and did not file
     "noted.jsonl",

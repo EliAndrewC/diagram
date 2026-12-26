@@ -29,7 +29,7 @@ fn a_make_in_the_tree_drops_the_caller_s_words_and_takes_the_critical_slot() {
     for (k, v) in set {
         assert_eq!(env[k].as_deref(), Some(v), "{k}");
     }
-    for k in STRIPPED {
+    for &k in STRIPPED {
         let ours = set.iter().any(|(s, _)| *s == k);
         assert!(ours || env[k].is_none(), "{k}");
     }

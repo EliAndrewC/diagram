@@ -50,11 +50,7 @@ fn the_standards_file_s_checked_rules_are_each_held_by_the_check() {
             judged += 1;
         }
     }
-    let mut held: Vec<&str> = CHECKED_HERE
-        .iter()
-        .chain(&HELD_ELSEWHERE)
-        .copied()
-        .collect();
+    let mut held: Vec<&str> = CHECKED_HERE.iter().chain(HELD_ELSEWHERE).copied().collect();
     held.sort_unstable();
     checked.sort_unstable();
     assert_eq!(checked, held);

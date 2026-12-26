@@ -10,7 +10,7 @@ use super::super::phase;
 use super::{kept_path, Kept, World};
 
 // Every kept file a test run or a coverage run stands on: the crate's by its key, its binaries', its programs that stand, and a filtered run's.
-const GREENS: [&str; 9] = [
+const GREENS: &[&str] = &[
     "test",
     "test-counters",
     "cover",
@@ -33,7 +33,11 @@ pub(in crate::rustc) fn after_red(
     for at in inputs
         .filter(|_| fresh_test)
         .into_iter()
-        .flat_map(|kept| GREENS.map(|check| kept_path(&kept.git_dir, check, manifest)))
+        .flat_map(|kept| {
+            GREENS
+                .iter()
+                .map(|check| kept_path(&kept.git_dir, check, manifest))
+        })
         .flatten()
     {
         // one that was never kept is not there

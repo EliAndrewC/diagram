@@ -426,7 +426,7 @@ mod tests {
 
     #[test]
     fn the_small_stores_stand_below_the_rowhouse_on_a_hand_sheet() {
-        let found = size_hierarchy(&parse_svg(STORES_OVER_ROW).unwrap(), &HIERARCHY);
+        let found = size_hierarchy(&parse_svg(STORES_OVER_ROW).unwrap(), HIERARCHY);
         let under_row = |what: &str| {
             found
                 .iter()
@@ -443,7 +443,7 @@ mod tests {
 
     #[test]
     fn the_staff_rowhouses_stand_below_the_residence() {
-        let found = size_hierarchy(&parse_svg(ROWS_OVER_HOUSE).unwrap(), &HIERARCHY);
+        let found = size_hierarchy(&parse_svg(ROWS_OVER_HOUSE).unwrap(), HIERARCHY);
         let under_house = |what: &str| {
             found
                 .iter()

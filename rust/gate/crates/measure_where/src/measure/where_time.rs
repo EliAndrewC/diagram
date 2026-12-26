@@ -42,7 +42,7 @@ const GM_AWAY: &str = "the GM away";
 // The column of the time the session spent in another feature's turn between this one's. In [`BUCKET`], `quick test`, `test file`
 // and `gate` are what older logs give a line with no `make`; one with a `make` is booked by it (`columns::line_bucket`).
 const ANOTHER: &str = "another feature";
-const BUCKET: [(&str, &str); 32] = [
+const BUCKET: &[(&str, &str)] = &[
     ("tests", "tests"),
     ("compile", "compile"),
     (columns::SLOT_WAIT, columns::SLOT_WAIT),
@@ -77,7 +77,7 @@ const BUCKET: [(&str, &str); 32] = [
     (WAIT_GM, WAIT_GM),
     (GM_AWAY, GM_AWAY),
 ];
-const RECORD: [&str; 8] = [
+const RECORD: &[&str] = &[
     "quote-check",
     "record-format",
     "source-reader",
@@ -87,7 +87,7 @@ const RECORD: [&str; 8] = [
     "modal-",
     "research-pass",
 ];
-const COLUMNS: [&str; 24] = [
+const COLUMNS: &[&str] = &[
     "model",
     "tests",
     "compile",
@@ -502,7 +502,10 @@ fn render_each(t: &Tables, order: &[String], each: bool) -> String {
     let empty = Tally::default();
     let cells = |c: &Tally<String>| {
         COLUMNS
+            .iter()
+            .copied()
             .map(|x| fixed(c.get(&x.to_owned()) / 60.0, 0))
+            .collect::<Vec<_>>()
             .join(" | ")
     };
     for k in &order {

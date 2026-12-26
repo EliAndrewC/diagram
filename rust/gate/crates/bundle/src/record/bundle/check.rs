@@ -69,7 +69,7 @@ pub fn parts(for_: &str) -> &'static [&'static str] {
     }
 }
 
-const FORS: [&str; 6] = [
+const FORS: &[&str] = &[
     "all",
     "intro-check",
     "quote-check",

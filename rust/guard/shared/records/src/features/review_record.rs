@@ -22,7 +22,7 @@ pub const EARLIER: &str = "earlier";
 // The map of the process rules judged of tasks that no plan review reads.
 pub const RULES: &str = "process_rules";
 // The maps written key by key, and the field an entry of each keeps its text's digest in.
-pub const KEYED: [(&str, &str); 3] = [
+pub const KEYED: &[(&str, &str)] = &[
     ("blocks", "sha256"),
     ("tasks", "section_sha256"),
     (RULES, "answers_sha256"),
@@ -117,7 +117,7 @@ fn changed(stands: &mut Value, was: &Value, now: &Value) {
     if let Some(all) = stands.as_object_mut() {
         all.retain(|k, _| apart(k) || !before.contains_key(k) || after.contains_key(k));
     }
-    for (map, field) in KEYED {
+    for &(map, field) in KEYED {
         let (old, new) = (object(was, map), object(now, map));
         for (key, entry) in new.iter().filter(|(k, e)| old.get(*k) != Some(*e)) {
             put(stands, (map, field), key, entry);

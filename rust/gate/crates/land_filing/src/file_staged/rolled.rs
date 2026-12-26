@@ -143,7 +143,7 @@ type Roll = (
 
 // The two rolling files of a feature directory that a filing rolls over where the clone's commits carried them: the GM's words, and feature
 // 413's money backfill, whose writer rolls that feature's alone.
-const ROLLS: [Roll; 2] = [
+const ROLLS: &[Roll] = &[
     (
         archive::request::REQUEST,
         archive::request::DIR,
@@ -172,7 +172,7 @@ pub fn carried(tree: &Path) -> Result<Result<Vec<String>, String>, String> {
     // asked once for the whole of `specs/`, and of a feature's own files only where something there is uncommitted
     let clean = super::must(tree, &["status", "--porcelain", "--", "specs"])?.is_empty();
     let mut said = Vec::new();
-    for (file, dir, write, done) in ROLLS {
+    for &(file, dir, write, done) in ROLLS {
         let mut features: Vec<&str> = changed
             .lines()
             .filter_map(|p| {

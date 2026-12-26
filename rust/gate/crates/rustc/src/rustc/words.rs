@@ -2,7 +2,7 @@
 
 use super::{changed, kept, lint, only, reaching};
 
-pub(super) const COMMANDS: [&str; 10] = [
+pub(super) const COMMANDS: &[&str] = &[
     "lint",
     "format",
     "test",

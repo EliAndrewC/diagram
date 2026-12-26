@@ -32,7 +32,7 @@ pub(super) const CHECKED_HERE: [&str; 8] = [
 // The checked rules held elsewhere: `summary_first` by `summary.rs` (an absent summary by this module), `measured_runs` by
 // `ident.rs`, `refs_generated` by `refs.rs`, `rule_names` by `rules.rs`, `measurement_recorded` by `measurement.rs` and
 // `tested_behaviors_stated` by `tested.rs`.
-pub(super) const HELD_ELSEWHERE: [&str; 6] = [
+pub(super) const HELD_ELSEWHERE: &[&str] = &[
     "summary_first",
     "measured_runs",
     "refs_generated",

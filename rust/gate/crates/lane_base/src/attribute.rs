@@ -81,7 +81,7 @@ pub use cases::{cases, suites, Case};
 pub use contested::{contested, Contested};
 
 // The Phase steps whose red is a unit of its crates.
-pub const STEPS: [&str; 6] = [
+pub const STEPS: &[&str] = &[
     "test",
     "lint",
     "cover-build",
@@ -130,7 +130,7 @@ const REFUSING: &str = "sync-with-main: ";
 // The `push-checks` refusals that one fix-up pass fixes: spec-lint's, a finding in a spec file the batch's own change wrote, and
 // spec-paths', whose every line gives the words to write (498 T09). A knob: another refusal joins it once a fix-up is shown to
 // answer it.
-const FIXABLE: [&str; 2] = [
+const FIXABLE: &[&str] = &[
     "spec-lint found something",
     "spec-paths found a new reference",
 ];
@@ -663,7 +663,10 @@ fn touches(red: &Red, change: &Change) -> bool {
             let stem = guard.strip_suffix(".sh").unwrap_or(guard);
             let test = format!("tests/hooks/test-{stem}.");
             let snake = stem.replace('-', "_");
-            let sources = l7r_paths::guard_files::MODULE_DIRS.map(|d| format!("{d}{snake}"));
+            let sources = l7r_paths::guard_files::MODULE_DIRS
+                .iter()
+                .map(|d| format!("{d}{snake}"))
+                .collect::<Vec<_>>();
             change.files.iter().any(|f| {
                 Path::new(f)
                     .file_name()

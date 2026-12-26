@@ -42,7 +42,7 @@ use super::{git_text, py_lines, py_repr, scratch, Outcome};
 pub(super) const USAGE_LOG_TOOL: &str = "spec-lint";
 const CHECK6_MARK: &str = "the GM's approval line";
 // The binary files, which hold no prose. An SVG is not among them: its labels and titles are prose.
-const BINARY_SUFFIXES: [&str; 14] = [
+const BINARY_SUFFIXES: &[&str] = &[
     "png", "jpg", "jpeg", "webp", "pdf", "gif", "ico", "woff", "woff2", "ttf", "zip", "gz", "prof",
     "pyc",
 ];

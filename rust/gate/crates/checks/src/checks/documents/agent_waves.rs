@@ -13,7 +13,7 @@ use super::{re, read};
 // The jobs the GM approved for a wave. The authorization may name these, and the agents that replaced a wave of general-purpose ones
 // (`REPLACED_GP`); any other needs the GM's approval first.
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized
-const DRAFT_JOBS: [&str; 14] = [
+const DRAFT_JOBS: &[&str] = &[
     "source-applicability",
     "quote-check",
     "settlement-review",
@@ -88,7 +88,7 @@ fn unauthorized(text: &str) -> Vec<String> {
 
 // `WAVE_JOBS` as `workflow_hooks.rs` declares it, or None where it is gone.
 fn wave_decider(text: &str) -> Option<Vec<String>> {
-    let caps = re(r"(?s)const WAVE_JOBS: \[&str; \d+\] = \[(.*?)\];")
+    let caps = re(r"(?s)const WAVE_JOBS: &\[&str\] = &\[(.*?)\];")
         .captures(text)
         .ok()??;
     Some(

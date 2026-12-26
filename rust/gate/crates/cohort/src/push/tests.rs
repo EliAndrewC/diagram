@@ -292,7 +292,7 @@ fn a_run_of_every_row_says_each_refusal_and_keeps_what_passed() {
     let top = root.display().to_string();
     assert_eq!(cli(&[&top, "--every", "--skip", "nothing"]).code, 2);
     let mut words = vec![top.as_str(), "--every"];
-    for row in &CHECKS {
+    for row in CHECKS {
         words.extend(["--skip", row.0]);
     }
     assert_eq!(cli(&words).code, 0);

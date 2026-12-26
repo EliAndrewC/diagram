@@ -207,7 +207,7 @@ const CHILD: &str = "L7R_QUESTIONS_BUILDS_OF";
 
 // Each final message and the patterns a Stop builds for it, by [`name`]: none for one that holds no trigger word, not even one that
 // says `I` or carries a figure; the ones its words reach for the others.
-const BUILDS: [(&str, &[&str]); 7] = [
+const BUILDS: &[(&str, &[&str])] = &[
     ("The batch landed; the lane is quiet.", &[]),
     ("Both suites pass, 214 tests, and I read each red.", &[]),
     // no bookkeeping verb after the `I'll`, and no `I won't` beside the `whenever`
@@ -249,7 +249,7 @@ fn a_stop_builds_only_the_patterns_its_message_could_match() {
         println!("T34 built {}", json!(built));
         return;
     }
-    for (message, want) in BUILDS {
+    for &(message, want) in BUILDS {
         let out = Command::new(std::env::current_exe().unwrap())
             .args([
                 "--exact",

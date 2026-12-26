@@ -74,7 +74,7 @@ const fn list(of: &'static str, page: &'static str) -> List {
 
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less
 // The lists attached, one for each type of work.
-pub const LISTS: [List; 12] = [
+pub const LISTS: &[List] = &[
     List {
         of: "Hook",
         page: "docs/process/question-lists/hooks.md",
@@ -152,7 +152,7 @@ pub const AIM: List = List {
 
 // Every list of a type there is, the aim's first.
 pub fn every() -> impl Iterator<Item = &'static List> {
-    std::iter::once(&AIM).chain(&LISTS)
+    std::iter::once(&AIM).chain(LISTS)
 }
 
 // The header field of a task's file that names the lists it was filed with.

@@ -30,7 +30,7 @@ const MODELS: [&str; 2] = ["opus", "sonnet"];
 const EFFORTS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
 
 // agent, model, effort. A tier marked GUESS has not been measured; where it was taken from another check, the row names it.
-const TIERS: [(&str, &str, &str); 48] = [
+const TIERS: &[(&str, &str, &str)] = &[
     ("record-format", "opus", "medium"), // Sonnet missed known findings at medium and at high
     ("source-reader", "opus", "high"),   // Sonnet missed known findings
     ("quote-check", "opus", "medium"),
@@ -255,15 +255,15 @@ fn ttl_sources(root: &Path) -> Vec<std::path::PathBuf> {
 // that keeps a subagent's cache for an hour.
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let (all, mut bad) = pinned(&root.join(".claude/agents"));
-    bad.extend(malformed(&TIERS));
+    bad.extend(malformed(TIERS));
     bad.extend(found(&all));
     bad.extend(session_pinned(&all));
     bad.extend(claude_md(&all, &KEEPS_CLAUDE_MD));
     let held = tiered(all);
-    bad.extend(untiered(&held, &TIERS));
+    bad.extend(untiered(&held, TIERS));
     bad.extend(inherited_model(&held));
     bad.extend(inherited_effort(&held));
-    bad.extend(disagreeing(&held, &TIERS));
+    bad.extend(disagreeing(&held, TIERS));
     bad.extend(hour_ttl(&ttl_sources(root), root));
     bad
 }
@@ -289,7 +289,7 @@ mod tests {
 
     #[test]
     fn the_tier_table_itself_is_well_formed() {
-        assert_eq!(malformed(&TIERS), Vec::<String>::new());
+        assert_eq!(malformed(TIERS), Vec::<String>::new());
     }
 
     #[test]

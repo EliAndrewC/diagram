@@ -88,7 +88,7 @@ pub const SMALL_BUILDING_SQFT: f64 = 100.0;
 // Research:
 //     ground features and a building's parts - GUESS: a basin, a tax barge on its water, and a building's door, veranda, hearth, dais, clerks' seats and altars cast no shadow of their own, the ground's being low and the parts standing under the roof that casts for them; no page gives it.
 //     upright furniture - UNRESEARCHED: a weapon rack, a stone lantern and a well with its gear cast no shadow on a bed; research/questions/0038-sunlight-and-shade-on-the-farm.drawing.html casts only buildings, walls and trees, and no page gives their heights (research/questions/0103-ornamental-gardens-ponds-and-stone-lanterns-teien.drawing.html draws a lantern as one small mark, research/questions/0165-martial-training-grounds-and-dojo.drawing.html gives a rack's footprint alone).
-pub const NOT_STANDING: [&str; 12] = [
+pub const NOT_STANDING: &[&str] = &[
     "basin",
     "door",
     "engawa",

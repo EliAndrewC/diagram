@@ -13,7 +13,7 @@ use crate::tripwire;
 // What `make` in the lane's tree never inherits from whoever started the runner. A runner is often started by a hand-in, so it
 // carries `make builder-done`'s own variables, and `MAKEFLAGS` would hand those given on that command line to every `make` below.
 // `L7R_FEATURE_DIRECTORY` would file the attempt's event lines under another feature, where the attribution never looks.
-pub const STRIPPED: [&str; 16] = [
+pub const STRIPPED: &[&str] = &[
     "MSG",
     "GUARD",
     "T",
@@ -112,7 +112,7 @@ pub fn no_caller_words(c: &mut Command) {
 
 // [`no_caller_words`] of a caller whose environment holds `names`.
 pub fn no_words_of(c: &mut Command, names: impl Iterator<Item = std::ffi::OsString>) {
-    for k in STRIPPED {
+    for &k in STRIPPED {
         c.env_remove(k);
     }
     for k in names.filter(|k| !needed(&k.to_string_lossy())) {

@@ -379,8 +379,10 @@ fn every_pattern_of_a_module_that_warms_its_own_is_warmed() {
         .filter(|path| path.is_file())
         .map(|path| std::fs::read_to_string(path).unwrap())
         .filter(|text| {
-            text.lines()
-                .any(|line| line.starts_with("pub(super) static WARM: ["))
+            text.lines().any(|line| {
+                line.starts_with("pub(super) static WARM: [")
+                    || line.starts_with("pub(super) static WARM: &[")
+            })
         })
         .map(|text| text.matches(": LazyLock<Regex> =").count())
         .sum();

@@ -475,7 +475,7 @@ pub fn fire_water_distribution(svg: &Sheet, plan: &ParsedPlan) -> Result<Vec<Str
 //     the stables under the barracks - GUESS research/questions/0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html: the stable stays smaller than the barracks; the page records its place in the order as a guess.
 //     the cell under the barracks - GUESS: a cell stays smaller than the barracks; no page ranks them, and the pages' sizes agree, a cell of about 12 by 10 ft, a guess on research/questions/0096-holding-cells-agariya-and-roya.drawing.html, against a long rowhouse 12 to 24 ft deep on research/questions/0097-staff-rowhouses-and-barracks-nagaya.drawing.html.
 //     the sanctuary under the hall and dwelling - research/questions/0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html: a sanctuary one to three bays of about 6 ft wide stays smaller than the one-roof hall and dwelling of 2,100 to 3,600 sq ft.
-pub const HIERARCHY: [(&str, &str); 11] = [
+pub const HIERARCHY: &[(&str, &str)] = &[
     ("kitchen", "residence"),
     ("tax archive", "residence"),
     ("storehouse", "residence"),

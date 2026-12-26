@@ -211,7 +211,7 @@ fn ejects(what: &str, feature: &str, task: &str) -> bool {
 
 // The words that negate an eject word anywhere before its task in one clause, and those that leave the task out of the ejection or
 // keep it ("Eject everything except 454 T15", "Eject 477 T141 to keep 454 T15").
-const NEGATING: [&str; 20] = [
+const NEGATING: &[&str] = &[
     "not",
     "never",
     "no",

@@ -38,7 +38,7 @@ fn found(pattern: &Regex, text: &str) -> bool {
 // PROCESS: HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it
 const HELD_WHOLE_TREE: &str = "sync-with-main.sh";
 // A suite that drives `l7r-guard` tests the binary built from these, which the name index over scripts/ and tests/hooks/ never sees.
-const RUST_GUARD: [&str; 4] = [
+const RUST_GUARD: &[&str] = &[
     "rust/guard",
     "rust/gate",
     "rust/Cargo.toml",

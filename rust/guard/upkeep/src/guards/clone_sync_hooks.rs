@@ -37,7 +37,7 @@ pub const GUARD: Guard = Guard {
 };
 
 // The make targets that run tests, whose clone a behind-main notice is for. Each must be a target of the Makefile (a test holds it).
-const BEHIND_TEST_TARGETS: [&str; 9] = [
+const BEHIND_TEST_TARGETS: &[&str] = &[
     "quick",
     "done",
     "verify",

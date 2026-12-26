@@ -614,7 +614,7 @@ fn line_of(dir: &Path, task: &str) -> String {
 
 // Where a close-out's own steps write beside its conversion's files: the tasks its fix rounds file and its figures. The review ledger
 // they write too stands with the tools' logs.
-const CLOSE_OUT_WRITES: [&str; 4] = [
+const CLOSE_OUT_WRITES: &[&str] = &[
     "specs/",
     "docs/records/",
     "docs/process/audits/",

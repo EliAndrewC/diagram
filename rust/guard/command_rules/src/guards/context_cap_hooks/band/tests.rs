@@ -92,7 +92,7 @@ fn no(what: &str) -> Band {
 #[test]
 fn each_stop_point_step_is_let_through() {
     // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
-    for goal in MAKE {
+    for &goal in MAKE {
         let cmd = format!("cd /t && export SPECIFY_FEATURE=451-x SPECIFY_FEATURE_DIRECTORY=specs/open/features/451-x && make {goal} F=451 T=T1");
         assert!(allowed(&bash(&cmd)), "{goal}");
     }

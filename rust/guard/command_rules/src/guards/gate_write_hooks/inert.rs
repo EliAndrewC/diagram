@@ -27,7 +27,7 @@
 // file: telling that apart from one that runs it would need a list that is never complete.
 
 // The commands a segment may open with: none runs a file it is handed, its input, or a program its options name.
-const QUIET: [&str; 14] = [
+const QUIET: &[&str] = &[
     "cat", "cd", "mkdir", "echo", "printf", "wc", "ls", "head", "tail", "grep", "true", "git",
     "cut", "rm",
 ];

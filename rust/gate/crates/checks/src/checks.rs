@@ -95,7 +95,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("house-style-delta") => (house_style_delta::USAGE_LOG_TOOL, house_style_delta::cli(rest)),
         Some("comment-form") => (comment_form::USAGE_LOG_TOOL, comment_form::cli(rest)),
         Some("ledger-readers") => (ledger_readers::USAGE_LOG_TOOL, ledger_readers::cli(rest, root)),
-        Some("measurement-doc") => (measurement_doc::USAGE_LOG_TOOL, measurement_doc::cli(rest, &measurement_doc::NAMED)),
+        Some("measurement-doc") => (measurement_doc::USAGE_LOG_TOOL, measurement_doc::cli(rest, measurement_doc::NAMED)),
         Some("conflict") => (conflict::USAGE_LOG_TOOL, conflict::cli(rest)),
         Some("spec-lint") => (spec_lint::USAGE_LOG_TOOL, spec_lint::cli(rest)),
         Some("spec-paths") => (spec_paths::USAGE_LOG_TOOL, spec_paths::cli(rest)),

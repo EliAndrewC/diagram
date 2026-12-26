@@ -157,45 +157,47 @@ static GIT: LazyLock<String> = LazyLock::new(|| {
 // PROCESS: HOUSE_STYLE_CORRECTED.names_left
 // Each is built only for a command holding what every match of it holds: the search in `$(...)` alone took 28.7 ms
 // to build, unoptimized (measured 2026-12-25, a probe timing each build, 491 T78).
-static HELD_SHAPES: [Lazy; 7] = [
-    Lazy::new(
-        |c| c.contains("$("),
-        || {
+static HELD_SHAPES: LazyLock<Vec<Lazy>> = LazyLock::new(|| {
+    vec![
+        Lazy::new(
+            |c| c.contains("$("),
+            || {
+                re(&format!(
+                    r"\$\(\s*(?:{WRAPPER_WORDS}|{}\s+)*(?:{})\b[^)]*\)",
+                    *GIT,
+                    SEARCHERS.join("|")
+                ))
+            },
+        ),
+        Lazy::new(
+            |c| c.contains('|'),
+            || re(r"[\w\\.?*+-]+(?:\\?\|[\w\\.?*+-]+)+"),
+        ),
+        Lazy::new(has_dash, || {
             re(&format!(
-                r"\$\(\s*(?:{WRAPPER_WORDS}|{}\s+)*(?:{})\b[^)]*\)",
-                *GIT,
-                SEARCHERS.join("|")
+                r"\[[^\]\n]*[{DASHES}][^\]\n]*\]|\$'[^'\n]*[{DASHES}][^'\n]*'"
             ))
-        },
-    ),
-    Lazy::new(
-        |c| c.contains('|'),
-        || re(r"[\w\\.?*+-]+(?:\\?\|[\w\\.?*+-]+)+"),
-    ),
-    Lazy::new(has_dash, || {
-        re(&format!(
-            r"\[[^\]\n]*[{DASHES}][^\]\n]*\]|\$'[^'\n]*[{DASHES}][^'\n]*'"
-        ))
-    }),
-    Lazy::new(has_dash, || re(&format!(r#"(['"])[{DASHES}]\1"#))),
-    Lazy::new(
-        |c| c.contains(['/', '.']),
-        || {
-            re(
-                r"[\w.~$-]*/[\w./~$-]+|[\w-]+\.(?:md|py|sh|html|json|jsonl|txt|toml|js|css|ya?ml|csv)\b",
-            )
-        },
-    ),
-    Lazy::new(
-        |c| c.contains(['\'', '"']),
-        || re(r#"(['"])[\w\\.?*+()\[\]{}|-]{1,40}\1"#),
-    ),
-    // a quotation opened and not closed on its line: a page's edit often carries only the first part of one
-    Lazy::new(
-        |c| c.contains(['\u{300c}', '\u{300e}', '\u{201c}']),
-        || re("(?m)[\u{300c}\u{300e}\u{201c}][^\u{300d}\u{300f}\u{201d}\\n]*$"),
-    ),
-];
+        }),
+        Lazy::new(has_dash, || re(&format!(r#"(['"])[{DASHES}]\1"#))),
+        Lazy::new(
+            |c| c.contains(['/', '.']),
+            || {
+                re(
+                    r"[\w.~$-]*/[\w./~$-]+|[\w-]+\.(?:md|py|sh|html|json|jsonl|txt|toml|js|css|ya?ml|csv)\b",
+                )
+            },
+        ),
+        Lazy::new(
+            |c| c.contains(['\'', '"']),
+            || re(r#"(['"])[\w\\.?*+()\[\]{}|-]{1,40}\1"#),
+        ),
+        // a quotation opened and not closed on its line: a page's edit often carries only the first part of one
+        Lazy::new(
+            |c| c.contains(['\u{300c}', '\u{300e}', '\u{201c}']),
+            || re("(?m)[\u{300c}\u{300e}\u{201c}][^\u{300d}\u{300f}\u{201d}\\n]*$"),
+        ),
+    ]
+});
 // A Python `re` call up to the opening quote of its pattern argument. The argument itself is read by a scan (`re_call_patterns`),
 // because a pattern that matches a quoted string backtracks: on a quote that nothing closes, followed by a long run of escapes, it
 // ran for more than 30 seconds.

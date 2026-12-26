@@ -208,7 +208,7 @@ pub fn run(root: &Path, binary: &Path, args: &[String]) -> Result<Ran, String> {
 // elements a map draws, and that is all the review gate asks; the cache still draws the sheet again for it. And of `rust/guard` only
 // `shared` is listed, the one part of it an engine links (the building-map engine; the hamlet driver links none); the launcher's staleness
 // check for `building-maps` counts all of `rust/guard`, which errs toward a rebuild.
-pub const DRAWN_FROM: [&str; 12] = [
+pub const DRAWN_FROM: &[&str] = &[
     "rust/building_maps/",
     "rust/phases/",
     "rust/gate/crates/core/",

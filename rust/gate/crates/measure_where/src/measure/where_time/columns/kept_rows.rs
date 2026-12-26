@@ -35,7 +35,7 @@ use super::spent::{Adv, Tok, NO_MODEL};
 // An edit of one of these files has every transcript read whole again, 9 GB for a week's report, so a file edited for other reasons
 // (`columns.rs`) holds none of them.
 // PROCESS: NONE
-const SOURCES: [&str; 15] = [
+const SOURCES: &[&str] = &[
     include_str!("kept_rows.rs"),
     include_str!("marked.rs"),
     include_str!("spent.rs"),
@@ -57,7 +57,7 @@ const SOURCES: [&str; 15] = [
 
 // The kept rows' stamp: rows kept under another are read afresh.
 // PROCESS: NONE
-static STAMP: LazyLock<String> = LazyLock::new(|| grown::stamp(&SOURCES));
+static STAMP: LazyLock<String> = LazyLock::new(|| grown::stamp(SOURCES));
 
 // The tool calls of one row: (tool-use id, the tasks its input names).
 pub type Uses = Vec<(String, Vec<String>)>;

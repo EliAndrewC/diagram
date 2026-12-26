@@ -25,7 +25,7 @@ const GUARD: &str = "l7r_guard";
 // PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent
 // The crates the guard is split into, so that an edit of one guard rebuilds its family and not them all. Only the guard and one another
 // may name them.
-const FAMILIES: [&str; 7] = [
+const FAMILIES: &[&str] = &[
     "run_state",
     "command_rules",
     "upkeep",

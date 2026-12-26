@@ -310,12 +310,12 @@ fn a_tree_without_the_measure_crate_is_nothing_to_check() {
     let dir = crate::checks::scratch("measurement-doc-foreign");
     let said = "no rust/gate/crates/measure: not the measured tree, nothing to check";
     let quiet = |dir: &Path| {
-        let v = judge(dir, &NAMED);
+        let v = judge(dir, NAMED);
         assert_eq!(
             (v.problems, v.summary.as_str()),
             (Vec::<String>::new(), said)
         );
-        let out = cli(&[dir.display().to_string()], &NAMED);
+        let out = cli(&[dir.display().to_string()], NAMED);
         assert_eq!(
             (out.code, out.stdout),
             (0, format!("check-measurement-doc: clean - {said}\n"))
@@ -337,8 +337,8 @@ fn the_command_line_says_clean_or_each_problem() {
     let dir = fixture("cli");
     let root = dir.display().to_string();
     let args = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<String>>();
-    assert_eq!(cli(&args(&["--x"]), &NAMED).code, 2);
-    assert_eq!(cli(&args(&[&root, "more"]), &NAMED).code, 2);
+    assert_eq!(cli(&args(&["--x"]), NAMED).code, 2);
+    assert_eq!(cli(&args(&[&root, "more"]), NAMED).code, 2);
     let ok = cli(&args(&[&root]), &SIX);
     assert_eq!((ok.code, ok.stdout.as_str()), (0, "check-measurement-doc: clean - 4 measurement targets named (3 by rule 1, 1 by rule 2), 2 modules named, 5 targets ruled out\n"));
     doc_without(&dir, "`make map`");

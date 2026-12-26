@@ -6,7 +6,7 @@ use super::{exempt, line_problems, Forms, Mapping, MAPPING};
 // A self-test row: (the line, fixture, refusal data, landed spec, what the first finding must contain, or "" for none).
 pub(super) type Row = (&'static str, bool, bool, bool, &'static str);
 
-pub(super) const SELFTEST: [Row; 40] = [
+pub(super) const SELFTEST: &[Row] = &[
     ("see research/questions/0412-reservoir-ponds-tameike.html, research/contents.json#water and research/sources/ and research/site/q/x.html", false, false, false, ""),
     ("research/questions/0499-gone.html", false, false, false, "no such question file"),
     ("it was research/questions/0499-gone.html.", false, false, false, "`research/questions/0499-gone.html` - no such question file"),
@@ -89,7 +89,7 @@ pub(super) fn wrong_rows<'a>(rows: &'a [Row], forms: &Forms, mapping: &Mapping) 
 // Prove the check still bites, over a record of its own.
 pub(super) fn selftest() -> Outcome {
     let (forms, mapping) = own_record();
-    let wrong = wrong_rows(&SELFTEST, &forms, &mapping);
+    let wrong = wrong_rows(SELFTEST, &forms, &mapping);
     let exempt_right = exempt(concat!("specs", "/180-x/request.md"))
         && exempt(concat!("specs", "/483-x/request/01-x.md"))
         && exempt("research/moved-303.json")

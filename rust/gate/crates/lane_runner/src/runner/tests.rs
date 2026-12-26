@@ -734,7 +734,7 @@ fn the_runner_runs_the_lane_tree_s_own_wrapper_and_inherits_none_of_the_hand_in_
     }
     // Its own replacement takes the same off, but for the lock and the tools' build, which it hands down.
     let again = super::exec_command(&["l7r-gate.sh".to_owned()], 9);
-    for k in crate::ask::STRIPPED {
+    for &k in crate::ask::STRIPPED {
         let set = again.get_envs().find(|(n, _)| *n == k).map(|(_, v)| v);
         assert_eq!(set.map(|v| v.is_none()), Some(k != super::LOCK_FD), "{k}");
     }

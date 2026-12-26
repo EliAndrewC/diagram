@@ -413,7 +413,7 @@ fn stale_profile(c: &Config) -> PathBuf {
 }
 
 const STALE: &str = "incremental/foo-x1 (";
-const KEPT: [&str; 7] = [
+const KEPT: &[&str] = &[
     "foo-aaaa",
     "foo-bbbb",
     "bar-cccc",
@@ -439,7 +439,7 @@ fn the_cleanup_prunes_a_live_profile_s_stale_incremental_directories_and_no_unit
     let dry = cache(&c, now(), true).stdout;
     assert!(dry.contains("t42-scratch (") && !dry.contains("t42-scratch/debug/"));
     assert!(dry.contains(&format!("pool-tree/debug/{STALE}")), "{dry}");
-    for k in KEPT {
+    for &k in KEPT {
         assert!(!dry.contains(k), "{k}\n{dry}");
     }
 }

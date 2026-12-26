@@ -9,7 +9,7 @@ use std::path::Path;
 pub const FILE: &str = "repairs.jsonl";
 // The steps a red unit's last word names, whose other words are crate directories. A copy of `STEPS` in
 // `rust/gate/crates/lane_base/src/attribute.rs`, since a guard's crate cannot build on the lane's.
-const STEPS: [&str; 6] = [
+const STEPS: &[&str] = &[
     "test",
     "lint",
     "cover-build",

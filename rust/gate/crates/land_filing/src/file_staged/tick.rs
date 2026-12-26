@@ -36,7 +36,7 @@ mod report;
 const PLAIN: [&str; 3] = ["--landing", "--land-check", "--resolve"];
 
 // The files of a feature directory the tick writes, beside the archive's ([`archive::WRITTEN`]).
-const TICKED: [&str; 6] = [
+const TICKED: &[&str] = &[
     "tasks.md",
     "tasks",
     "plan.md",

@@ -76,7 +76,7 @@ pub fn changed_lines(root: &Path, base: &str) -> HashMap<String, HashSet<usize>>
 fn whole_lines(root: &Path, out: &mut HashMap<String, HashSet<usize>>) {
     use l7r_gate_core::split_doc::{line_spans, part_path};
     let read = |p: &str| std::fs::read_to_string(root.join(p)).ok();
-    for (doc, _) in super::units::PROCEDURES {
+    for &(doc, _) in super::units::PROCEDURES {
         let parts: Vec<String> = (1..).map_while(|n| read(&part_path(doc, n))).collect();
         if parts.is_empty() {
             continue;

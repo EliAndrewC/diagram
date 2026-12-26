@@ -44,7 +44,7 @@ fn a_template_tests_compares_and_reckons_with_the_fields() {
 #[test]
 fn a_field_with_nothing_to_say_is_false_and_reckons_as_nothing() {
     let f = Fields::default();
-    for (name, _) in NAMES {
+    for &(name, _) in NAMES {
         let test = format!("{{% if {name} %}}set{{% else %}}none{{% endif %}}");
         assert_eq!(said(&test, &f), "none", "{name}");
     }

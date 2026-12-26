@@ -209,7 +209,7 @@ pub fn check(root: &Path) -> Result<Vec<String>, Vec<String>> {
 // besides these, only the directories of [`FEATURE_RECORD_DIRS`] are. `make task-add` writes the task's line and its plan section, the
 // archiving of finished tasks the two `-done` files, and `make arbiter-ruled` the row that rules on the close-out's own asks, beside
 // its task or in `rulings/`.
-pub const FEATURE_RECORDS: [&str; 5] = [
+pub const FEATURE_RECORDS: &[&str] = &[
     "tasks.md",
     "plan.md",
     crate::features::archive::PLAN_DONE,
@@ -219,7 +219,7 @@ pub const FEATURE_RECORDS: [&str; 5] = [
 
 // The directories in a feature's directory whose every file is a conversion's own record: the rulings', the parts plan.md and tasks.md
 // roll over into, and the archive's. [`conversion_records`] lists each with a closing `/`.
-pub const FEATURE_RECORD_DIRS: [&str; 4] = [
+pub const FEATURE_RECORD_DIRS: &[&str] = &[
     crate::features::rulings::FOLDER,
     crate::features::archive::plan_parts::DIR,
     crate::features::tasks::DIR,
@@ -229,7 +229,7 @@ pub const FEATURE_RECORD_DIRS: [&str; 4] = [
 // A conversion's own records outside its feature, each written by the checks a builder passes before its hand-in: the process claims
 // triage's index and the blocks file its save writes beside it, then the research claims triage's index, the pages and the procedure
 // sections' words it judged at, and the triages it skipped.
-pub const PROCESS_RECORDS: [&str; 6] = [
+pub const PROCESS_RECORDS: &[&str] = &[
     "docs/process/claims-index.json",
     "docs/process/claims-blocks.json",
     "docs/generated/claims-index.json",

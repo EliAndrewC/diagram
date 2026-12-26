@@ -44,7 +44,7 @@ const NAMED: usize = 3;
 // The words by which a program of the build says it was stopped or starved: cargo, rustc and its library in the first five; the linker, a
 // program rustc starts and reports only as `linking with `cc` failed: exit status: 1`, in the rest - LLVM's or gcc's own `<program>: out
 // of memory`, the GNU linker's `memory exhausted`, and `ld terminated with signal 6` from the gcc driver that ran it (main r708).
-const PASSING: [&str; 8] = [
+const PASSING: &[&str] = &[
     "signal: ",
     "No space left on device",
     "annot allocate memory",

@@ -36,7 +36,7 @@ impl Kind {
 type Report = (&'static str, &'static [(Kind, &'static str)]);
 
 // PROCESS: `GATE_TIME_ATTRIBUTED.blocking_told_apart`
-pub const REPORTS: [Report; 28] = [
+pub const REPORTS: &[Report] = &[
     (
         "task-time",
         &[
@@ -214,7 +214,7 @@ pub const REPORTS: [Report; 28] = [
 
 // The subcommands of `l7r-gate measure` that state no time to a reader, or whose output a recipe or a recorded measurement reads.
 // PROCESS: `GATE_TIME_ATTRIBUTED.blocking_told_apart`
-pub const NO_TIME: [&str; 30] = [
+pub const NO_TIME: &[&str] = &[
     "trials",
     "how-sure",
     "tasks-landed",

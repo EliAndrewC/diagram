@@ -52,7 +52,7 @@ pub fn named(file: &str) -> bool {
 // Every directory a guard's module may stand in: the family crates, the shared crates that hold guards the gate reads, and two
 // where guards stood before, the binary's own directory and `queue`, so that an older commit still names its guard. The suite
 // selection, the bench, the lane's attribution and the audit register all read this one list.
-pub const MODULE_DIRS: [&str; 12] = [
+pub const MODULE_DIRS: &[&str] = &[
     "rust/guard/run_state/src/guards/",
     "rust/guard/command_rules/src/guards/",
     "rust/guard/upkeep/src/guards/",

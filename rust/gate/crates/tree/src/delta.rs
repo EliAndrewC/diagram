@@ -30,7 +30,7 @@ use crate::codeid::{self, stated, Cache};
 // - A frozen map's `.json` counts as a live map's does, so that freezing a map does not change the route an edit of it takes.
 //
 // `tests/` is left out on purpose: it holds what exercises the engine, and none of the engine.
-pub(crate) const ENGINE_DIRS: [(&str, &[&str]); 4] = [
+pub(crate) const ENGINE_DIRS: &[(&str, &[&str])] = &[
     (l7r_text::map_data_path!(""), &["/buildings/types.json"]),
     ("rust/", &[".rs", "Cargo.toml", "Cargo.lock"]),
     // before `pool/`: the first prefix that fits decides

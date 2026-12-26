@@ -78,7 +78,7 @@ pub const PARTIAL: &[&str] = &[
 //   is answered by a fix that changes what those checks judge in the crates it touches, so those crates run again and the rest
 //   keep.
 // - A build red, a first-pass row and a guard message are not in the table, and keep nothing.
-pub const KEEPS: [(&str, &[&str], bool); 4] = [
+pub const KEEPS: &[(&str, &[&str], bool)] = &[
     ("lint", LINT_CHECKS, false),
     ("format", LINT_CHECKS, false),
     ("test", CRATE_CHECKS, true),

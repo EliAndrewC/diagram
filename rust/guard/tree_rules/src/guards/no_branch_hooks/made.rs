@@ -172,7 +172,7 @@ fn named_by_path<'a>(args: &[&'a str]) -> Option<&'a str> {
 // choice, quiet, a reflog, submodules); its last with a copy, and with a rename where it is a `task/` one, since any other rename
 // passes. None with any other option (a delete, a listing, an upstream).
 fn branch_new<'a>(args: &[&'a str]) -> Option<&'a str> {
-    const SAME: [&str; 6] = [
+    const SAME: &[&str] = &[
         "--force",
         "--track",
         "--no-track",

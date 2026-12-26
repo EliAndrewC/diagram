@@ -31,7 +31,7 @@ pub const CEILING_TOKENS: u64 = 340_000;
 // The make targets of a stop point: the decision and its review, the wait for that review's reply, filing and
 // withdrawing a task found, a builder's own checks (`builder-checks`), and the hand-in. No claims command: the promotion
 // asks them (516 T19).
-pub(super) const MAKE: [&str; 8] = [
+pub(super) const MAKE: &[&str] = &[
     "decide",
     "plan-delta",
     "wait-reply",

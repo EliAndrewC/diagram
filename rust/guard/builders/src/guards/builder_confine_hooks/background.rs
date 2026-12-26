@@ -22,7 +22,7 @@ use l7r_base::state::field;
 use l7r_hooks::protocol::Answer;
 
 // The make targets a builder runs that can pass 10 minutes.
-pub(crate) const LONG: [&str; 5] = [
+pub(crate) const LONG: &[&str] = &[
     "crate-checks",
     "lint-fix",
     "builder-checks",

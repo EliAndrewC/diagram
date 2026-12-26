@@ -3,7 +3,7 @@
 use std::path::{Component, Path, PathBuf};
 
 // The wrappers a segment's command can stand behind, which a reader of its head reads past: the walk's own list.
-pub const HEAD_WRAPPERS: [&str; 12] = l7r_text::spelled::WRAPPERS;
+pub const HEAD_WRAPPERS: &[&str] = l7r_text::spelled::WRAPPERS;
 
 // A segment from its command on: its leading `VAR=value` words dropped, among the wrappers too, which are kept. It is not cut to a
 // length, as the segment a message shows is: guards read a `git -C <long path> worktree remove`, a `make` behind long variables and

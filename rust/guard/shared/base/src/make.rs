@@ -73,7 +73,7 @@ static QUICK: LazyLock<Regex> = LazyLock::new(|| re(r"\s+quick\b"));
 static LONE_AMP: LazyLock<Regex> = LazyLock::new(|| re(r"(?:^|[^&>])&(?:[^&>]|$)"));
 
 // The arguments `-C dir`, `-f file`, `-I dir`, `-o file` and `-W file` take, never goals.
-const TAKES_ARG: [&str; 10] = [
+const TAKES_ARG: &[&str] = &[
     "-C",
     "-f",
     "--directory",

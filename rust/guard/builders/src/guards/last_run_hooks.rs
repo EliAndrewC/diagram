@@ -48,7 +48,7 @@ pub const GUARD: Guard = Guard {
 
 // PROCESS: CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted
 // The make targets run so: `last-run.sh`'s GOALS.
-pub(crate) const SLOW: [&str; 8] = [
+pub(crate) const SLOW: &[&str] = &[
     "builder-checks",
     "crate-checks",
     "rust-test",

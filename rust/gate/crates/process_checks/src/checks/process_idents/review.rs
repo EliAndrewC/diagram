@@ -130,7 +130,7 @@ fn bundle_with(
     let mut md = format!(
         "# process-format, {name} (483 T14)\n\nBUNDLE: {}\nIDENT: {name}\n\nRule every judged rule of the standards below on this ident's files, by your agent file, and reply in its form. The checked rules ({}) are check-process-idents'; report one only where these files show it broken.\n\n## The standards ({STANDARDS})\n\n{}",
         path.display(),
-        CHECKED_HERE.iter().chain(&HELD_ELSEWHERE).copied().collect::<Vec<_>>().join(", "),
+        CHECKED_HERE.iter().chain(HELD_ELSEWHERE).copied().collect::<Vec<_>>().join(", "),
         fenced(&standards)
     );
     let dir = root.join(DIR).join(name);

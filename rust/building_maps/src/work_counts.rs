@@ -14,7 +14,7 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 
 // The kinds a key may open with. Of the first twenty, only `index_query` and `seat` are counted by the crate's code.
-pub const KINDS: [&str; 40] = [
+pub const KINDS: &[&str] = &[
     "pt_test",
     "seg_test",
     "dist",

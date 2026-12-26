@@ -267,7 +267,7 @@ fn a_measurement_no_entry_names_never_reaches_staging() {
 
 // The launcher and what it sources, as the repository holds them.
 const LAUNCHER: &str = include_str!("../../../../../../../scripts/gates/l7r-gate.sh");
-const LIBS: [(&str, &str); 7] = [
+const LIBS: &[(&str, &str)] = &[
     (
         "scripts/hooks/lib/tool-source.sh",
         include_str!("../../../../../../../scripts/hooks/lib/tool-source.sh"),
@@ -328,7 +328,7 @@ fn a_merge_under_staging_of_a_keyed_file_compiles_nothing() {
         &format!("#!/bin/sh\necho \"$*\" >> '{}'\nexit 101\n", at("called")),
     );
     let launcher = "scripts/gates/launcher.sh";
-    for (path, text) in LIBS {
+    for &(path, text) in LIBS {
         put(c, path, text);
     }
     l7r_gate_core::write_executable(&c.join(launcher), LAUNCHER);

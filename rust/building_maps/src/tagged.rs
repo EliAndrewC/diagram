@@ -31,7 +31,7 @@ static INNER_TAG: LazyLock<Regex> = LazyLock::new(|| py(r"<[^>]*>"));
 
 // The presentation attributes a child inherits from its group, as SVG has it. `stroke-dasharray` is among them so that a check tells a
 // dashed sliding partition from a solid wall.
-pub const INHERITED: [&str; 7] = [
+pub const INHERITED: &[&str] = &[
     "fill",
     "stroke",
     "stroke-width",
@@ -359,7 +359,7 @@ fn visit(node: &Node<'_>, above: &Above<'_>, out: &mut Vec<Mark>) -> Result<(), 
             .map(str::to_owned),
     );
     let mut paint = above.paint.clone();
-    for k in INHERITED {
+    for &k in INHERITED {
         if let Some(v) = a.get(k) {
             paint.insert(k.to_owned(), v.clone());
         }

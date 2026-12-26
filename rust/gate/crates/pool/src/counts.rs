@@ -17,7 +17,7 @@ use std::collections::BTreeMap;
 // prices, where every map is served from the cache. `tracked_lookup`, a path asked of git's index, is counted nowhere: it stands at 0 to
 // show that the walk asks none.
 #[cfg(feature = "counters")]
-pub const KINDS: [&str; 26] = [
+pub const KINDS: &[&str] = &[
     "dir_list",
     "dir_entry",
     "classify",

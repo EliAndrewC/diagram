@@ -17,7 +17,7 @@ pub(super) const USAGE_LOG_TOOL: &str = "check-tree-scans";
 // A scan: its name, and what it asks of the tree at a root.
 type Scan = (&'static str, fn(&Path) -> Vec<String>);
 
-pub(super) const SCANS: [Scan; 27] = [
+pub(super) const SCANS: &[Scan] = &[
     ("agent-models", documents::agent_models::scan),
     ("agent-waves", documents::agent_waves::scan),
     ("build-closure", l7r_gate_core::build::closure::scan),
@@ -105,8 +105,8 @@ fn run(scans: &[Scan], root: &Path) -> Outcome {
 // `l7r-gate check tree-scans [--root ROOT]`.
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     match args {
-        [] => run(&SCANS, root),
-        [flag, at] if flag == "--root" => run(&SCANS, Path::new(at)),
+        [] => run(SCANS, root),
+        [flag, at] if flag == "--root" => run(SCANS, Path::new(at)),
         _ => Outcome::usage("usage: l7r-gate check tree-scans [--root ROOT]\n"),
     }
 }

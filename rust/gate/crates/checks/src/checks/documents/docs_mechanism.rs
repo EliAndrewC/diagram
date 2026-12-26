@@ -13,7 +13,7 @@ use l7r_text::py_text::strip;
 use super::{files_in, files_under, re, read, rel};
 
 // The files a session reads before it acts. A document not listed here is free to be a historical record; these are the ones that instruct.
-const OPERATIVE: [&str; 8] = [
+const OPERATIVE: &[&str] = &[
     "CLAUDE.md",
     ".tooling/templates/plan-template.md",
     "docs/process/efficiency-tooling.md",
@@ -222,7 +222,7 @@ mod tests {
     fn a_seeded_document_and_module_are_caught() {
         let dir = crate::checks::scratch("docs-mechanism");
         assert_eq!(missing(&dir).len(), OPERATIVE.len());
-        for p in OPERATIVE {
+        for &p in OPERATIVE {
             crate::checks::tests::put(&dir, p, "");
         }
         assert_eq!(missing(&dir), Vec::<String>::new());

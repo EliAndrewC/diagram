@@ -76,7 +76,7 @@ const FULL: &str = r##"<?xml version="1.0"?>
 "##;
 
 // The fixtures: a name and a sheet each.
-pub const SHEETS: [(&str, &str); 25] = [
+pub const SHEETS: &[(&str, &str)] = &[
     ("full", FULL),
     (
         "non-ascii before the ink",

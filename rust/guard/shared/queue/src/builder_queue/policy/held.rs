@@ -38,7 +38,7 @@ use l7r_text::builder_pool::crates_of;
 use l7r_text::measurements;
 
 // The repository's top directories a path in a line starts with.
-const TOPS: [&str; 11] = [
+const TOPS: &[&str] = &[
     "rust/",
     "scripts/",
     "tests/",

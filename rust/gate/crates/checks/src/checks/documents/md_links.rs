@@ -9,7 +9,7 @@ use std::path::Path;
 use super::{files_under, re, read, rel};
 
 // The directories whose `.md` files are checked, at every depth: the guidance and process pages, and the pool's notes.
-const TREES: [&str; 5] = [
+const TREES: &[&str] = &[
     "docs",
     l7r_text::settings_dir::NEW,
     l7r_text::logs_dir::DIR,

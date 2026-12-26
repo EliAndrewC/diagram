@@ -520,7 +520,7 @@ fn out_of_step(lists: &[String]) -> Option<String> {
 }
 
 // The modes `cli` takes as its first argument (beside the review's `--format-owed` and `--format-bundle`).
-const MODES: [&str; 14] = [
+const MODES: &[&str] = &[
     "--owed",
     "--prune",
     "--seed",
@@ -538,7 +538,7 @@ const MODES: [&str; 14] = [
 ];
 
 // The modes that take a name (an ident, a rule or a base) as their second argument.
-const NAMED: [&str; 8] = [
+const NAMED: &[&str] = &[
     "--cite",
     "--refs",
     "--refresh-work",

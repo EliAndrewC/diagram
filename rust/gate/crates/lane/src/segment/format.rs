@@ -88,7 +88,7 @@ impl Kind {
 //   of the `make watchdog-stop` that stands;
 // - `turns_today` the coordinating session's turns, set only on a day past the bar, `turns_bar` the bar, and `turns_causes` its three
 //   largest causes, a list ([`crate::turns`]).
-pub(super) const NAMES: [(&str, Kind); 54] = [
+pub(super) const NAMES: &[(&str, Kind)] = &[
     ("builders", Kind::Number),
     ("doc", Kind::Number),
     ("fix", Kind::Number),
@@ -151,7 +151,7 @@ pub(super) struct Fields(BTreeMap<&'static str, Value>);
 
 impl Default for Fields {
     fn default() -> Self {
-        Self(NAMES.into_iter().map(|(n, k)| (n, k.empty())).collect())
+        Self(NAMES.iter().map(|(n, k)| (*n, k.empty())).collect())
     }
 }
 
@@ -336,7 +336,7 @@ fn samples() -> Vec<(String, Fields)> {
         ("repair", "r2"),
         ("state", "running"),
     ]);
-    for (name, kind) in NAMES {
+    for &(name, kind) in NAMES {
         match kind {
             Kind::Number => full.set(name, 2),
             Kind::Flag => full.set(name, true),
@@ -346,7 +346,7 @@ fn samples() -> Vec<(String, Fields)> {
         }
     }
     let mut out = Vec::new();
-    for (name, kind) in NAMES {
+    for &(name, kind) in NAMES {
         let (mut alone, mut without) = (bare.clone(), full.clone());
         alone.set(name, full.0[name].clone());
         without.set(name, kind.empty());
@@ -378,7 +378,7 @@ pub(super) fn faults(text: &str) -> Vec<String> {
             .filter(|n| !given.contains(&n.as_str()) && !NAMES.iter().any(|(k, _)| k == n))
             .collect();
         names.sort();
-        let fields = NAMES.map(|(n, _)| n).join(", ");
+        let fields = NAMES.iter().map(|(n, _)| *n).collect::<Vec<_>>().join(", ");
         let mut out: Vec<String> = names
             .into_iter()
             .map(|n| format!("no field `{n}` (the fields: {fields})"))

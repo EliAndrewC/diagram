@@ -215,7 +215,7 @@ struct Row(
     &'static str,
 );
 
-const CHECKS: [Row; 30] = [
+const CHECKS: &[Row] = &[
     Row("file-scale selftest", Tool::Gate, &["check", "file-scale", "--selftest"], "check-file-scale selftest failed - the guard itself is broken; fix rust/gate/crates/checks/src/checks/ before pushing", true, ""),
     // PROCESS: FILE_LINE_CAP.over_bar_refused
     Row("file-scale", Tool::Gate, &["check", "file-scale", "{root}"], "a source file is past the ~1,000-line bar (above) - docs/process/FILE_LINE_CAP/, gated since feature 173", false, ""),
@@ -612,7 +612,7 @@ pub fn checks_cli(args: &[String], tree: &Path, off: bool, hold: Hold) -> Reply 
                             hold,
                             binary: std::env::current_exe().ok(),
                         },
-                        &CHECKS,
+                        CHECKS,
                         &top,
                         &skips,
                         every,

@@ -23,7 +23,7 @@ use crate::Reply;
 // Files whose old values are right to stand: `research.md` keeps the value that was tested, and when it was searched too, 16 of
 // 18 candidates were false.
 // PROCESS: STALE_TERMS_SEARCHED.records_not_searched
-const SKIP_NAMES: [&str; 4] = [
+const SKIP_NAMES: &[&str] = &[
     "request.md",
     "gm-request.md",
     "research.md",

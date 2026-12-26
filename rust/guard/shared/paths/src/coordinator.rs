@@ -10,7 +10,7 @@
 // Git's pathspecs for every path [`kept`] can take, and some it does not: a caller asks git of these alone and [`kept_path`] of what comes
 // back, so that git looks at some 2,700 files and not at the whole tree. A file added to [`kept`] is added here too.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
-pub const PATHSPECS: [&str; 15] = [
+pub const PATHSPECS: &[&str] = &[
     ":(glob)specs/**/tasks.md",
     ":(glob)specs/**/request.md",
     ":(glob)specs/**/tasks/*.md",

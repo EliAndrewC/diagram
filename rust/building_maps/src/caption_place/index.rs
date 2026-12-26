@@ -109,7 +109,7 @@ pub struct Index {
 // The ground kinds: open ground a caption lies on as on empty paper.
 //
 // Research: open ground - research/questions/0242-labels-on-maps-cartographic-label-placement.drawing.html: fields, scrub, groves and open ground are not in the way at all - courts, gardens, yards, practice grounds, clearings and groves (the derivation's assumption 1)
-pub const GROUND_KINDS: [&str; 13] = [
+pub const GROUND_KINDS: &[&str] = &[
     "inner court",
     "outer court",
     "hearing court",

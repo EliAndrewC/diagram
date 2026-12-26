@@ -22,7 +22,7 @@ pub const PAGE: &str = "docs/process/question-lists/types.md";
 //
 // A common word ("lane", "deleted") counts in the line's first 200 characters alone, where the work is named: past them such words were
 // wrong more often than right.
-const SIGNS: [(&str, &str); 12] = [
+const SIGNS: &[(&str, &str)] = &[
     (
         "Hook",
         r"rust/guard/(?:\w+/)*src/guards/|(?<!tests/)(?<!scripts/)(?<!l7r-)hooks?\b(?!-test)|PreToolUse|UserPromptSubmit|pool-idle Stop|make-only|shared::tree",
@@ -71,8 +71,12 @@ const SIGNS: [(&str, &str); 12] = [
     ),
 ];
 
-static READ: LazyLock<Vec<(&'static str, Regex)>> =
-    LazyLock::new(|| SIGNS.map(|(name, signs)| (name, re(signs))).to_vec());
+static READ: LazyLock<Vec<(&'static str, Regex)>> = LazyLock::new(|| {
+    SIGNS
+        .iter()
+        .map(|(name, signs)| (*name, re(signs)))
+        .collect()
+});
 
 // How the title of a finding that a tier review's carry files opens: words of the lane and of the review, whatever the finding is on.
 static CARRIED: LazyLock<Regex> = LazyLock::new(|| {
@@ -103,7 +107,11 @@ fn shown(line: &str) -> String {
 pub fn all() -> String {
     format!(
         "one or more of {}, parted by commas ({PAGE})",
-        SIGNS.map(|(name, _)| name).join(", ")
+        SIGNS
+            .iter()
+            .map(|(name, _)| *name)
+            .collect::<Vec<_>>()
+            .join(", ")
     )
 }
 

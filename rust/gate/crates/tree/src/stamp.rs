@@ -113,7 +113,7 @@ const AREAS: [Area; 4] = [
 
 // PROCESS: PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing
 // What `diagram` leaves out as declared. A subtree here that the coverage floor measures is hashed all the same ([`exclusions`]).
-const DIAGRAM_EXCLUDED: [&str; 8] = [
+const DIAGRAM_EXCLUDED: &[&str] = &[
     "tests/",
     "scripts/",
     "specs/",

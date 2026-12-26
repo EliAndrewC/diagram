@@ -75,7 +75,7 @@ fn files_naming(
         .into_iter()
         .map(|s| (s.path, s.text))
         .collect();
-    for (doc, _) in PROCEDURES {
+    for &(doc, _) in PROCEDURES {
         texts.extend(procedure_text(root, doc)?.map(|t| (doc.to_owned(), t)));
     }
     // each page named, followed once however many files name it

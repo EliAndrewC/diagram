@@ -11,7 +11,7 @@ use super::{makefile, re, read};
 
 const CHECKS: [&str; 3] = ["settlement-review", "fix-check", "glyph-check"];
 // The files that must stand: the three contracts and the Makefile, whose targets the contracts name.
-const READ: [&str; 4] = [
+const READ: &[&str] = &[
     ".claude/agents/settlement-review.md",
     ".claude/agents/fix-check.md",
     ".claude/agents/glyph-check.md",
@@ -37,7 +37,7 @@ fn absent(name: &str, heading: &str) -> String {
 fn load(root: &Path) -> (Vec<(String, String)>, Vec<String>) {
     let mut texts = Vec::new();
     let mut bad = Vec::new();
-    for path in READ {
+    for &path in READ {
         let full = root.join(path);
         if full.is_file() {
             let name = path
