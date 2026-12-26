@@ -143,13 +143,6 @@ fn a_stand_in_alone_or_no_start_at_all_is_down() {
     assert!(line.contains("since 1970-01-01T00:33:50Z"), "{line}");
     assert!(line.contains("stand-in runs, which wakes no session."));
     assert_eq!(why(&common, None).0, Why::Died(2000.0));
-    // what went to the desk's helper woke nobody
-    record(
-        &common,
-        &json!({"t": 2100.0, "event": "wake", "desk": true}),
-    )
-    .unwrap();
-    assert_eq!(why(&common, None).0, Why::Died(2000.0));
 }
 
 #[test]

@@ -252,10 +252,6 @@ fn the_stand_by_restarts_only_a_watchdog_that_ended_on_a_wake() {
         std::fs::write(&log, lines).unwrap();
         assert_eq!(stand_by(&common, 0.0, REAL), restarts, "{last}");
     }
-    // what went to the desk's helper is no wake of the session's
-    let desk = "{\"event\":\"start\"}\n{\"event\":\"wake\",\"desk\":true}\n";
-    std::fs::write(&log, desk).unwrap();
-    assert!(!stand_by(&common, 0.0, REAL));
     // held past the bound: waited for, then left
     std::fs::write(&log, "{\"event\":\"wake\"}\n").unwrap();
     let held = l7r_os::tool::flock_within(&lane.join(l7r_lane::lane_wake::WATCHDOG_LOCK), 5.0)

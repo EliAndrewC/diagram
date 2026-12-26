@@ -49,8 +49,8 @@ alone:
   refused with the one command that hands the work to a builder. A message's parallel calls are one command; a make target or an agent is
   none. The row goes on over the end of its own background command, and ends at a hand-over, a message or any other wake. `BY_HAND_OK`
   opens as many again;
-- `busy_day_filed`: an ended day past `coordinator-wakes-hour` (4, a GUESS) turns by neither the GM nor news for them, or `coordinator-commands-hour` (80,
-  measured 2026-12-25) commands an hour at work, files a task after the next batch, one open at a time; it asks first whether the number is
+- `busy_day_filed`: an ended day past `coordinator-wakes-hour` (12) turns without the GM or `coordinator-commands-hour` (80) commands an
+  hour at work, both measured 2026-12-25, files a task after the next batch, one open at a time; it asks first whether the number is
   wrong. `make session-turns` prints both rates by day.
 
 **Its own agents**, by its judgment, no tool holding it:

@@ -69,7 +69,6 @@ fn it_wakes_only_where_a_condition_holds_and_the_session_is_inactive() {
         active: &active,
         lane: &|| Ok(None),
         heal: &Vec::new,
-        desk: &|_, f| Ok(f),
         unattended: false,
     };
     let said = watch(&w).unwrap();
@@ -119,7 +118,6 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
         active: &Option::default,
         lane: &|| Ok(None),
         heal: &Vec::new,
-        desk: &|_, f| Ok(f),
         unattended: false,
     };
     assert_eq!(
@@ -221,7 +219,6 @@ fn a_finding_to_file_goes_to_the_runner_and_wakes_nobody() {
         active: &|| Some(if checks.get() < 4 { clock.get() } else { 0.0 }),
         lane: &|| Ok(None),
         heal: &Vec::new,
-        desk: &|_, f| Ok(f),
         unattended: false,
     };
     assert_eq!(watch(&w).unwrap(), ["watchdog: pick holds", RESTART]);
@@ -494,7 +491,6 @@ fn the_wait_s_step_wakes_it_at_once_between_its_checks() {
         active: &|| Some(clock.get()),
         lane: &step,
         heal: &Vec::new,
-        desk: &|_, f| Ok(f),
         unattended: false,
     };
     let said = watch(&w).unwrap();
@@ -592,7 +588,6 @@ fn a_tree_freed_by_the_watch_is_recorded_and_the_watch_goes_on() {
         active: &Option::default,
         lane: &|| Ok(None),
         heal: &heal,
-        desk: &|_, f| Ok(f),
         unattended: false,
     };
     assert_eq!(watch(&w).unwrap(), ["watchdog: pick holds", RESTART]);
@@ -666,10 +661,7 @@ fn the_command_says_what_the_wait_would_a_dead_runner_over_an_open_batch() {
         woke.stdout
     );
     let logged = lines(&common).pop().unwrap();
-    // no helper starts here, so the desk hands the line back; its own row before that one names the line's kind
-    assert_eq!(logged["found"][0]["kind"], super::desk::EVENT, "{logged}");
-    let laid = &lines(&common)[1];
-    assert_eq!(laid["found"][0]["kind"], super::find::LANE, "{laid}");
+    assert_eq!(logged["found"][0]["kind"], super::find::LANE, "{logged}");
 }
 
 // The command: a knob of the wait it steps (`LANE_DEAD_GRACE_S`) that is no number refused, exit 2, as its own knobs are.
@@ -734,7 +726,6 @@ fn a_runner_stop_restating_a_line_a_wake_said_wakes_no_one() {
         active: &|| Some(clock.get()),
         lane: &step,
         heal: &Vec::new,
-        desk: &|_, f| Ok(f),
         unattended: false,
     };
     let said = watch(&w).unwrap();
@@ -784,7 +775,6 @@ fn a_step_left_with_nothing_to_say_wakes_no_one() {
         active: &|| Some(clock.get()),
         lane: &step,
         heal: &Vec::new,
-        desk: &|_, f| Ok(f),
         unattended: false,
     };
     let said = watch(&w).unwrap();
@@ -921,7 +911,6 @@ fn a_stand_in_writes_what_it_finds_and_ends_when_a_session_s_own_asks() {
         active: &Option::default,
         lane: &|| Ok(None),
         heal: &Vec::new,
-        desk: &|_, f| Ok(f),
         unattended: true,
     };
     let said = watch(&w).unwrap();

@@ -55,9 +55,6 @@ bar split before the conversion rollout). Every builder reads both.
   (494 T79): the session owes nothing for it, so FOR THE SESSION does not name it. WHY: without it T<n>'s tick is refused for its
   stub (451 T393, T398, T366, T395, T410), or T<n> stays the pool-idle Stop's pick (470 T115); left to the session, 496 T25 stood
   open for 5 h 26 min on 2026-12-19.
-<!-- PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first -->
-- A WORD TO THE COORDINATING SESSION before your report goes by `make desk ASK="<your task, what you ask or tell>"`, never `SendMessage`: a helper
-  answers it, and hands on what that session alone can decide. An answer to a message that session sent you still goes back to it.
 - WHERE A FIND IS FILED (498 T15): one that serves your feature's goal goes to it, `F=<feature>`; any other improvement is a standalone
   task, `make task-add FORM=file KIND= RESEARCH= TITLE=` with no `F=`, its id `S118`. Either is one new file, never a line you write. Name a task by its id,
   `S118` or `F123.T118`, never by its path (`docs/process/feature-work/part-1.md`, "A standalone task or a feature").

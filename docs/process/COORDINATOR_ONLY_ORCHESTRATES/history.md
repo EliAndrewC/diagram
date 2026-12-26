@@ -242,10 +242,3 @@
   presume it (`docs/records/measurements/2026-12-25/standalone-s1780-by-hand/results.md`).
 - **Reopens**: looked at on 2027-01-08 (`rows.py`; `make guard-log GUARD=wake-calls`): 30 rows past 8 a day now, and it comes out at 30
   or more then, or with `BY_HAND_OK` on more than one refusal in four.
-
-## The line a day of wakes is held to (2026-12-26, S1844)
-
-- **Weighed**: 12 an hour kept, or the 4 put to the GM on 2026-12-25, with the wakes that bring them news left out of the count.
-- **Rejected**: 12: the hours they complained of late that evening ran at 13 (`make session-turns`).
-- **Taken**: `busy_day_filed`, as it now stands.
-- **Reopens**: the GM names another number.

@@ -27,11 +27,6 @@ pub const SEEN: &str = "watchdog-seen.json";
 pub const UNATTENDED_VAR: &str = "L7R_WATCHDOG_UNATTENDED";
 // The field, `true`, of such a one's lines in the log.
 pub const UNATTENDED: &str = "unattended";
-// The field, `true`, of a wake's line whose findings went to the desk's helper in place of the session.
-pub const DESK: &str = "desk";
-// How the watchdog opens the line of a wake that brings the GM news; the count of the session's turns lays it apart by this.
-// PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first
-pub const NEWS: &str = "watchdog: news for the GM:";
 // The event a session's own watchdog writes for the stand-in to end.
 pub const ATTEND: &str = "attend";
 // CONVENTION: how long it may be down before that is said, in seconds. A session's turn after a wake runs with it down by design;
