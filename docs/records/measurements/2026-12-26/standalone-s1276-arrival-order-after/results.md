@@ -56,5 +56,6 @@ is one later-come wait served before one long wait, so one build can pass severa
 
 `python3 docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-23/502-t47-cut-waits/spread.py <from UTC> <to UTC>`, and
 `python3 passers.py <from UTC> <to UTC> [<how many of the longest to list>]`. The marks go back three to four days only.
+Since S1860 the waits name their line, and `passers.py` tells a pass by it where both do; on the window above it prints the table's figures still.
 
 Filed: S1860, the line a build stood in written on its `slot-wait` line; S1862, a waiter reads the count of places again at each look.

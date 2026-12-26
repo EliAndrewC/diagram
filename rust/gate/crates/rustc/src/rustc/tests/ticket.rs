@@ -1,6 +1,7 @@
 // The line for a first token (`slot/ticket.rs`): the longest waiter goes first, a call just come overtakes nobody, and neither a dead
 // waiter, a stopped one nor one of another kind holds the line up.
 
+use std::collections::BTreeMap;
 use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
@@ -200,12 +201,13 @@ fn a_waiter_reads_the_count_again_and_keeps_its_place_in_line() {
         let start = |who: &'static str, poll: u64| {
             let (p, tell) = (long(), tell.clone());
             s.spawn(move || {
-                let got = p.take_first(Some(&brief(poll))).0;
+                let (got, line) = p.take_first(Some(&brief(poll)));
                 let name = got.as_ref().and_then(crate::rustc::slot::mark::token_name);
                 tell.send((who, name)).unwrap();
-            });
+                line
+            })
         };
-        start("older", 20);
+        let older = start("older", 20);
         assert!(stands("wait-0-4-2-5-", 1));
         let began = standing(&dir)[0].display().to_string();
         // raised: the later build, which looks oftener, stands in one line with it, the ticket's start as it was
@@ -217,6 +219,16 @@ fn a_waiter_reads_the_count_again_and_keeps_its_place_in_line() {
         // a token past the count it began with is free: the longest waiter's
         drop(held.pop());
         assert_eq!(told.recv().unwrap(), ("older", Some("token-8".to_owned())));
+        // and its wait names both lines
+        let line: BTreeMap<_, _> = older
+            .join()
+            .unwrap()
+            .unwrap()
+            .fields()
+            .into_iter()
+            .collect();
+        assert_eq!(line["places"], 5);
+        assert_eq!(line["ticket_end"], "0-4-2-9-011");
     });
     let second = told.recv().unwrap();
     assert_eq!(second, ("younger", Some("token-8".to_owned())));

@@ -15,7 +15,7 @@ export L7R_MEM_CGROUP="$TMP/cgroup"
 tickets() { ls "$S" | grep -c '^wait-'; }
 stand() { [ "$(tickets)" -eq "$1" ]; }
 # build <name> [critical [gate]]: joins the pool, says its name while it holds its token, and gives the token back
-build() { _build_slot_join "$S" "${2:-}" "${3:-}" "$TMP" 2> /dev/null; echo "$1" >> "$TMP/order"; build_slot_drop; }
+build() { BUILD_SLOT_LINE= BUILD_SLOT_T0=; _build_slot_join "$S" "${2:-}" "${3:-}" "$TMP" 2> /dev/null; echo "$1" >> "$TMP/order"; echo "$BUILD_SLOT_LINE" > "$TMP/line-$1"; build_slot_drop; }
 order() { [ ! -e "$TMP/order" ] || tr '\n' ' ' < "$TMP/order"; }
 
 # 1. the names are pool.rs' own: `a_kind_is_named_as_the_shell_names_it` (tests/ticket.rs) holds the same words
@@ -118,6 +118,7 @@ exec 8>&-
 # Asserts COMPILER_PLACES_SHARED.longest_waiter_first.
 S0=$S S="$TMP/moves"; mkdir "$S"; rm -f "$TMP/order"
 line() { [ "$(ls "$S" | grep -c "^wait-0-4-2-$1-")" -eq "$2" ]; }
+joined() { local n=${1#wait-0-4-2-?-111-}; echo $((10#${n%%-*} / 1000)); }  # when the ticket's build joined its line, in microseconds
 at_one() { ls "$S" | grep -q '^wait-2-0-0-1-'; }
 tokens=(); for i in 0 1 2 3 4 5 6 7; do exec {fd}<> "$S/token-$i"; flock "$fd"; tokens+=("$fd"); done
 exec 8<> "$S/token-8"; flock 8; echo 5 > "$S/compiler-places"
@@ -127,6 +128,14 @@ L7R_BUILD_SLOT_POLL=0.02 build younger 8>&- & pids+=($!); until_ line 9 2
 is "the count raised, both stand in one line, the older's start as it was" "${began/-5-/-9-}" "$(ls "$S" | grep '^wait-' | head -1)"
 exec 8>&-; wait "${pids[@]}"
 is "a place past the count it began with goes to the longest waiter" "older younger " "$(order)"
+is "its wait names the line it began in and the one it ended in" "wait-0-4-2-5-111-,wait-0-4-2-9-111-,$(joined "$began")," "$(cat "$TMP/line-older")"
+is "...and one the settings never moved names one line" wait-0-4-2-9-111-,wait-0-4-2-9-111-, "$(sed 's/[0-9]*,$//' "$TMP/line-younger")"
+# the words the launchers give the gate for the wait's own `Phase` line, none where the build never waited
+printf '#!/bin/sh\necho "$@"' > "$TMP/gate"; sed -i "s|echo .*|& > $TMP/told|" "$TMP/gate"; chmod +x "$TMP/gate"
+BUILD_SLOT_T0=1 BUILD_SLOT_T1=2 BUILD_SLOT_KIND=none BUILD_SLOT_LINE=$(cat "$TMP/line-older") build_slot_phase "$TMP/gate" "$TMP" 2 0 x
+is "the wait's line is told them" "--line $(cat "$TMP/line-older")" "$(grep -o -- '--line .*' "$TMP/told")"
+BUILD_SLOT_T0= BUILD_SLOT_KIND=none BUILD_SLOT_LINE=x,x, build_slot_phase "$TMP/gate" "$TMP" 2 0 x
+is "...and no build that did not wait" "" "$(grep -o -- '--line .*' "$TMP/told")"
 rm -f "$TMP/order"; exec 8<> "$S/token-8"; flock 8
 L7R_BUILD_SLOT_POLL=0.02 build cut 8>&- & pids=($!); until_ line 9 1
 echo 1 > "$S/compiler-places"; until_ at_one
@@ -165,6 +174,7 @@ exec 8>&-; until_ stand 2
 is "the target free, its ticket is the one it had" "$ticket" "$(ls "$S"/wait-* | head -1)"
 exec 7>&-; wait "${pids[@]}"
 is "and it goes first" "first second " "$(order)"
+is "its wait says that it left the line, the other's does not" "left:" "$(sed 's/.*,//' "$TMP/line-first"):$(sed 's/.*,//' "$TMP/line-second")"
 
 # 10. the turn: two builds of one directory with a token free for each, and cargo's lock taken by neither yet - one holds a token, the other
 # gives its own back and waits; the turn goes with the slot's drop

@@ -291,7 +291,10 @@ fn a_call_given_a_token_while_its_target_is_held_gives_it_back_and_waits() {
             cargo.map_or((), let_go);
             call.join().unwrap()
         });
-        assert!(joined.is_some() && waited.is_some());
+        assert!(joined.is_some());
+        let line = waited.unwrap().fields();
+        assert!(line.contains(&("left_line".to_owned(), true.into())));
+        assert!(line.iter().any(|(k, _)| k == "ticket"), "{line:?}");
         assert!(turn(&lock).is_none(), "its turn is held while it compiles");
         drop(joined);
         assert!(soon(&mut || turn(&lock).is_some()));

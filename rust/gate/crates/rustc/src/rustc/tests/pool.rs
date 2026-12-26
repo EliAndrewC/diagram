@@ -13,6 +13,7 @@ use std::time::Duration;
 use l7r_base::poll::until;
 
 use super::alone::{fixture, since};
+use super::phases::phases;
 use super::slot::{quick, quiet};
 use super::{world_with, World};
 use crate::checks::scratch;
@@ -295,6 +296,20 @@ fn a_call_with_every_token_held_waits_past_the_slots_ceiling_and_its_wait_is_a_s
         );
     });
     assert_eq!(since(&root, 0), ["slot-wait 0".to_owned()]);
+    // its line says the line it stood in, and beside it what every wait's says
+    let row = &phases(&root)[0];
+    let ticket = pool_at(&dir, 1, 0).kind();
+    assert_eq!(
+        row["ticket"],
+        ticket.trim_start_matches("wait-").trim_end_matches('-')
+    );
+    assert_eq!(
+        (&row["line"], &row["places"]),
+        (&"critical".into(), &1.into())
+    );
+    assert!(row["line_since"].as_f64().is_some());
+    assert_eq!(row["crates"], serde_json::json!([]));
+    assert!(row.get("left_line").is_none() && row.get("ticket_end").is_none());
 }
 
 // Asserts COMPILER_PLACES_SHARED.one_pool.

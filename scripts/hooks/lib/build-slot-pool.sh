@@ -31,7 +31,7 @@
 # broker started. Nothing at `L7R_BUILD_TOKENS=0`; -j 1 on no token where the token files cannot be opened, or on the first token where
 # the fifo cannot be made (`jobs.rs`' `ALONE`).
 _build_slot_join() {
-  local dir=$1 critical=${2:-} asked=${3:-} gate count reserved express from own rc began now wfd wfds=() want fifo me=$BASHPID _BUILD_SLOT_ORPHANS=() common lent ninth full wants after kind was spare busy= stood= _BUILD_SLOT_STOOD=
+  local dir=$1 critical=${2:-} asked=${3:-} gate count reserved express from own rc began now wfd wfds=() want fifo me=$BASHPID _BUILD_SLOT_ORPHANS=() common lent ninth full wants after kind was spare busy= left= line0= line1= stood= _BUILD_SLOT_STOOD=
   local _BUILD_SLOT_TICKET= _BUILD_SLOT_TICKET_FD=
   # the wait's notice, a minute (`L7R_BUILD_SLOT_NOTICE`, in microseconds, is a suite's alone)
   # PROCESS: GUESS - `slot.rs`'s notice, a minute
@@ -45,7 +45,7 @@ _build_slot_join() {
     _build_slot_waits "${who:-}"
     while :; do
       if _build_slot_busy; then
-        busy=1; _build_slot_line_leave
+        busy=1 left=left; _build_slot_line_leave
       else
         # where the settings moved its kind, it stands in that kind's line from its first start on, no token taken between
         busy= was=$kind; _build_slot_counts; [ "$kind" = "$was" ] || _build_slot_line_leave
@@ -69,6 +69,8 @@ _build_slot_join() {
       sleep "${L7R_BUILD_SLOT_POLL:-0.5}"  # PROCESS: GUESS - half a second between two looks
     done
     _build_slot_line_leave
+    # the line it stood in, for its `slot-wait` line (`l7r_gate_rustc_base::line` reads it)
+    BUILD_SLOT_LINE=$line0,$line1,$began,$left
     [ -n "$BUILD_SLOT_T0" ] || BUILD_SLOT_T0=$(_build_slot_s "$began")
     BUILD_SLOT_T1=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
   fi
@@ -183,7 +185,7 @@ _build_slot_turn() {
 # start on, and a shared lock on each of its waiter's marks
 _build_slot_line_join() {
   [ -z "$stood" ] || return 0
-  stood=1
+  stood=1 line0=${line0:-$kind} line1=$kind
   _build_slot_ticket "$dir" "$kind" "$began"
   for want in "${wants[@]}"; do
     { exec {wfd}<> "$dir/$want"; } 2>/dev/null || continue

@@ -24,7 +24,7 @@
 //
 // THE WAIT IS BOOKED: a call that waited writes a `slot-wait` `Phase` line, one for its slot and one for its first token, which
 // `make task-time` books as `waiting on a build slot` ahead of the compile they precede, and says so on stderr each minute it
-// lasts. A wait on a SCRATCH directory - `L7R_BUILD_SLOT_DIR` set away from `~/.cache/l7r-build-slots`, as a measurement script
+// lasts. The token's names the line it stood in (`l7r_gate_rustc_base::line`). A wait on a SCRATCH directory - `L7R_BUILD_SLOT_DIR` set away from `~/.cache/l7r-build-slots`, as a measurement script
 // sets it to hold slots on purpose - is marked `"scratch": true`, on its `slot-small` line too, and booked to no category: it would
 // read as a wait of the machine's.
 //
@@ -753,9 +753,8 @@ fn joined(
     if let (Some(j), Some(p)) = (&join, &slots.pool) {
         mark::token(world, &p.dir, j.first());
     }
-    if waited.is_some() {
-        let none: [&Path; 0] = [];
-        super::phase::wrote(world, STEP, &none, began, i32::from(join.is_none()));
+    if let Some(line) = waited {
+        super::phase::wrote_wait(world, (began, i32::from(join.is_none())), &line);
     }
     with_pool(hold, join)
 }

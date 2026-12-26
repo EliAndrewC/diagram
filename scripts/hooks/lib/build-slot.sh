@@ -214,7 +214,7 @@ _build_slot_take() {
   local small=${L7R_BUILD_SLOTS_SMALL:-2}
   local room=${L7R_BUILD_SLOTS_ROOM:-} place
   local dir=${L7R_BUILD_SLOT_DIR:-$HOME/.cache/l7r-build-slots} began now next=60000000 f fd i afd= behind tokens
-  BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_T1= BUILD_SLOT_UNDER= BUILD_SLOT_TOKEN= BUILD_SLOT_TURN= BUILD_SLOT_BROKER= BUILD_SLOT_FIFO= BUILD_SLOT_LENT=
+  BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_T1= BUILD_SLOT_UNDER= BUILD_SLOT_TOKEN= BUILD_SLOT_TURN= BUILD_SLOT_BROKER= BUILD_SLOT_FIFO= BUILD_SLOT_LENT= BUILD_SLOT_LINE=
   [ -n "${L7R_BUILD_SLOT_HELD:-}" ] && { BUILD_SLOT_UNDER=1; return 0; }
   # a knob that is no number reads as its default, as `slot.rs` reads it
   # PROCESS: COMPILER_PLACES_SHARED.limit_lowers_places - `mem_limit.rs`'s `WIDE`
@@ -534,7 +534,8 @@ build_slot_writer() {
 # WHAT IT COMPILED AND THE TOKENS IT HAD (499 T55): BUILD_SLOT_CARGO_JSON, the launcher's file of cargo's JSON lines, as `--cargo-json`
 # and BUILD_SLOT_LENT, the drop's count, as `--tokens-lent`, on the build's own line (`rebuilt`, `tokens_lent`); a gate binary built
 # before them is asked again with `--wide` alone, then with neither. WHY NO KEPT BUILD RAN (499 T84): BUILD_SLOT_KEPT_WHY, the launcher's
-# reason (`tool-source.sh`'s `tools_beside`), as `--kept-why`, the line's `kept_why`, asked with them.
+# reason (`tool-source.sh`'s `tools_beside`), as `--kept-why`, the line's `kept_why`, asked with them. THE LINE IT STOOD IN (S1860):
+# BUILD_SLOT_LINE, `_build_slot_join`'s, as `--line`, on the wait's own line, asked with them.
 build_slot_phase() {
   local gate=$1 root=$2 t0=$3 code=$4 name=$5 owner=${6:-} task=${7:-} step=${8:-tool-build} spans=() nested=()
   [ -n "$gate" ] && [ -x "$gate" ] || return 0
@@ -548,6 +549,7 @@ build_slot_phase() {
   [ -n "${BUILD_SLOT_CARGO_JSON:-}" ] && built=(--cargo-json "$BUILD_SLOT_CARGO_JSON")
   [ -n "${BUILD_SLOT_LENT:-}" ] && built+=(--tokens-lent "$BUILD_SLOT_LENT")
   [ -n "${BUILD_SLOT_KEPT_WHY:-}" ] && built+=(--kept-why "$BUILD_SLOT_KEPT_WHY")
+  [ -n "$BUILD_SLOT_T0" ] && [ -n "${BUILD_SLOT_LINE:-}" ] && built+=(--line "$BUILD_SLOT_LINE")
   [ "${#built[@]}" -gt 0 ] \
     && "$gate" measure event-log phase --root "$root" --src rust "${nested[@]}" "${spans[@]}" "${wide[@]}" "${built[@]}" < /dev/null > /dev/null 2>&1 && return 0
   [ "${#wide[@]}" -gt 0 ] \

@@ -40,6 +40,7 @@ use std::time::{Duration, SystemTime};
 use std::collections::{BTreeMap, BTreeSet};
 
 use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
+use l7r_gate_rustc_base::line::Line;
 use serde_json::{json, Value};
 
 use super::{shown, slot, Ran, World};
@@ -259,6 +260,21 @@ pub(super) fn wrote_alive<P: AsRef<Path>>(
     );
 }
 
+// A wait for a first compiler token: its `slot-wait` line, with what `line` says of the line it stood in.
+pub(super) fn wrote_wait(world: &World, (began, code): (SystemTime, i32), line: &Line) {
+    let mut fields: serde_json::Map<String, Value> = line.fields().into_iter().collect();
+    fields.insert("crates".into(), json!([]));
+    scratched(world, slot::STEP, &mut fields);
+    wrote_with(world, slot::STEP, (began, code), fields);
+}
+
+// A wait on a scratch slot directory is a measurement's own (`slot.rs`): marked, so the readers leave it out.
+fn scratched(world: &World, step: &str, row: &mut serde_json::Map<String, Value>) {
+    if world.slots.scratch && (step == slot::STEP || step == slot::USE) {
+        row.insert("scratch".into(), json!(true));
+    }
+}
+
 // One step's line with its own fields beside the common ones, such as the runs, red count and loads of `under_load.rs`.
 pub(super) fn wrote_with(
     world: &World,
@@ -303,10 +319,7 @@ fn write<P: AsRef<Path>>(
     if step == "test" && !only.is_empty() {
         row.insert("only".into(), json!(only.join(" ")));
     }
-    // a wait on a scratch slot directory is a measurement's own (`slot.rs`): marked, so the readers leave it out
-    if world.slots.scratch && (step == slot::STEP || step == slot::USE) {
-        row.insert("scratch".into(), json!(true));
-    }
+    scratched(world, step, &mut row);
     if let Some(alive) = alive {
         row.insert("alive".into(), json!(alive.display().to_string()));
     }

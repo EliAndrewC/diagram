@@ -451,3 +451,39 @@ fn the_build_line_names_why_no_kept_build_ran() {
         (Value::Null, Value::from("own paths edited"))
     );
 }
+
+// `--line` goes on the wait's own line, wherever it stands in the call, and never on the build's; a word that is none writes nothing.
+#[test]
+fn the_wait_s_line_names_the_line_the_build_stood_in() {
+    let d = crate::checks::scratch("measure-phase-door-line");
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    let root = d.display().to_string();
+    let env = Rooted::with(".", &[]);
+    let call = |line: &str| {
+        let call = [
+            "--root",
+            &root,
+            "--src",
+            "rust",
+            "--make",
+            "x",
+            "--line",
+            line,
+            "slot-wait:1:2:0",
+            "tool-build:2:3:0:l7r-rust",
+        ];
+        super::cli(&args(&call), env.reader()).code
+    };
+    assert_eq!(call("ordinary"), 2);
+    let gate = "wait-gate-4-2-8-111-";
+    assert_eq!(call(&format!("{gate},{gate},1000000,left")), 0);
+    let got = lines(&d);
+    assert_eq!(got.len(), 2);
+    let of = |step: &str| got.iter().find(|l| l["step"] == step).unwrap();
+    let wait = of("slot-wait");
+    assert_eq!(
+        (&wait["line"], &wait["places"], &wait["left_line"]),
+        (&"gate".into(), &8.into(), &true.into())
+    );
+    assert!(of("tool-build").get("line").is_none());
+}

@@ -98,7 +98,9 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Arc;
 use std::thread::JoinHandle;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
+
+use l7r_gate_rustc_base::line::Line;
 
 use super::ticket::{self, Ticket};
 use crate::rustc::target_lock::Turn;
@@ -490,11 +492,11 @@ impl Pool {
     }
 
     // The call's first token: one free at once, or with `wait` the first freed - `poll` between looks, `say` each `notice`, none
-    // past `ceiling`. `None` where none came.
+    // past `ceiling`. `None` where none came. Beside it, where it waited, the line it stood in.
     pub(in crate::rustc) fn take_first(
         &self,
         wait: Option<&Wait<'_>>,
-    ) -> (Option<File>, Option<Duration>) {
+    ) -> (Option<File>, Option<Line>) {
         let pool = self.now().unwrap_or_else(|| self.clone());
         if let Some(t) = pool.first_free(None) {
             return (Some(t), None);
@@ -528,14 +530,18 @@ impl Pool {
             l7r_os::arena::settle();
             std::thread::sleep(w.poll);
         };
+        let stood = Line::stood(&line.began, &line.pool.kind(), line.since);
         drop(line);
-        (got, Some(began.elapsed()))
+        (got, Some(stood))
     }
 }
 
 // A call standing in line for its first token: the pool as its last look read it, its marks and its ticket.
 struct InLine {
     pool: Pool,
+    // The kind of its first ticket, and when it took it.
+    began: String,
+    since: SystemTime,
     want: Vec<File>,
     own: Option<Ticket>,
     // Since when each look found the critical path's last token idle (`Pool::borrowed`).
@@ -544,9 +550,12 @@ struct InLine {
 
 impl InLine {
     fn new(pool: Pool) -> Self {
+        let began = pool.kind();
         Self {
+            since: SystemTime::now(),
             want: pool.want(),
-            own: Ticket::new(&pool.dir, &pool.kind()),
+            own: Ticket::new(&pool.dir, &began),
+            began,
             stood: None,
             pool,
         }

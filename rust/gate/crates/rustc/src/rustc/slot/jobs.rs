@@ -11,7 +11,9 @@
 use std::collections::BTreeMap;
 use std::fs::File;
 use std::path::Path;
-use std::time::{Duration, Instant};
+use std::time::Duration;
+
+use l7r_gate_rustc_base::line::Line;
 
 use super::pool::{self, locked, Joined, Wait, LOCK_UN};
 use super::Slots;
@@ -31,14 +33,14 @@ pub(in crate::rustc) fn set(env: &mut BTreeMap<String, String>, jobs: usize) {
 }
 
 // The cargo about to start under `slots` joined to their token pool on its first token, free at once or waited for with no
-// ceiling; nothing where the set has no slots or no pool. The wait's length, where it waited. The token is kept only with the turn of
+// ceiling; nothing where the set has no slots or no pool. Where it waited, the line it stood in. The token is kept only with the turn of
 // the build directory of `lock`, cargo's own there: where another build holds that directory it is given back, the directory waited
 // for and a token asked for again (`target_lock.rs`).
 pub(in crate::rustc) fn bound(
     env: &mut BTreeMap<String, String>,
     slots: &Slots,
     lock: &Path,
-) -> (Option<Joined>, Option<Duration>) {
+) -> (Option<Joined>, Option<Line>) {
     let Some(p) = slots.pool.as_ref().filter(|_| slots.count > 0) else {
         return (None, None);
     };
@@ -49,19 +51,22 @@ pub(in crate::rustc) fn bound(
         poll: slots.poll,
         say: &say,
     };
-    let (began, mut stood) = (Instant::now(), false);
+    let mut stood: Option<Line> = None;
     loop {
         let (first, waited) = p.take_first(Some(&w));
-        stood |= waited.is_some();
+        stood = match (stood, waited) {
+            (Some(before), Some(now)) => Some(before.and(now)),
+            (before, now) => before.or(now),
+        };
         if let Some(turn) = target_lock::turn(lock) {
             let joined = joined_on(env, slots, first).map(|j| j.in_turn(turn));
-            return (joined, stood.then(|| began.elapsed()));
+            return (joined, stood);
         }
         // unlocked, and not only closed: a child forked meanwhile may hold a copy of the open file
         for token in first {
             locked(&token, LOCK_UN);
         }
-        stood = true;
+        stood = Some(stood.unwrap_or_default().left());
         target_lock::wait_within(slots, Duration::MAX, lock, &mut |line| say(line));
     }
 }

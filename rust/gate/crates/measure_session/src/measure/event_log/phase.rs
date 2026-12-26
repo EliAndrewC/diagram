@@ -5,7 +5,7 @@
 //
 // ```text
 // l7r-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>]
-//     [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...
+//     [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--line <line>] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...
 // ```
 //
 // - `t0` and `t1` are UTC seconds since the epoch (`date +%s.%N`, bash's `$EPOCHREALTIME`).
@@ -29,11 +29,14 @@
 // - `--tokens-lent <n>` becomes `tokens_lent`: the most compiler tokens the build's jobserver broker lent at once, past its first.
 // - `--kept-why <why>` becomes `kept_why`: why the launcher ran no kept build in place of this one (`tools_beside` in `tool-source.sh`),
 //   by which `make tool-builds` classes such builds.
+// - `--line <first kind>,<last kind>,<since>,<left>` goes on the `slot-wait` lines alone, as the fields of the line for a compiler token the build
+//   stood in (`l7r_gate_rustc_base::line`).
 
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
+use l7r_gate_rustc_base::line::Line;
 use l7r_text::env::Reader;
 use serde_json::Value;
 
@@ -41,7 +44,7 @@ use super::super::reply;
 use crate::Reply;
 
 // What a call that cannot be read is answered with.
-pub const USAGE: &str = "usage: l7r-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>] [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...\n";
+pub const USAGE: &str = "usage: l7r-gate measure event-log phase --root <tree> --src <tool> [--make <target>] [--feature <F>] [--task <T>] [--nested] [--wide <why>] [--cargo-json <file>] [--tokens-lent <n>] [--kept-why <why>] [--line <line>] [--finding <line>]... <step>:<t0>:<t1>:<code>[:<name>[:<log>]]...\n";
 
 // A span read: its step, start, end, exit code, name and kept log.
 type Span = (String, SystemTime, SystemTime, i32, String, String);
@@ -62,12 +65,13 @@ fn span(word: &str) -> Option<Span> {
     Some((step, t0, t1, code, name, log))
 }
 
-// The command: each span a line, exit 0. A span it cannot read, a `--tokens-lent` that is no count, or a missing `--root` or `--src` is
+// The command: each span a line, exit 0. A span it cannot read, a `--tokens-lent` that is no count, a `--line` that is none, or a missing `--root` or `--src` is
 // the usage and exit 2, with nothing written.
 pub fn cli(args: &[String], env: &Reader) -> Reply {
     let (mut root, mut src, mut make, mut feature, mut task, mut spans) =
         (None, None, None, None, None, Vec::new());
-    let (mut wide, mut cargo_json, mut lent, mut kept_why) = (None, None, None, None);
+    let (mut wide, mut cargo_json, mut lent, mut kept_why, mut line) =
+        (None, None, None, None, None);
     let mut nested = false;
     let mut findings: Vec<Value> = Vec::new();
     let mut it = args.iter();
@@ -93,6 +97,7 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
             "--cargo-json" => &mut cargo_json,
             "--tokens-lent" => &mut lent,
             "--kept-why" => &mut kept_why,
+            "--line" => &mut line,
             word => {
                 let Some(s) = span(word) else {
                     return reply(
@@ -111,6 +116,9 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
         return reply(String::new(), USAGE.to_owned(), 2);
     };
     let Some(mut build) = build_fields(cargo_json.as_deref(), lent.as_deref()) else {
+        return reply(String::new(), USAGE.to_owned(), 2);
+    };
+    let Some(line) = line.map_or(Some(Line::default()), |w| Line::read(&w)) else {
         return reply(String::new(), USAGE.to_owned(), 2);
     };
     build.extend(kept_why.map(|w| ("kept_why".to_owned(), Value::from(w))));
@@ -136,6 +144,9 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
         }
         if !findings.is_empty() {
             row.insert("findings".into(), Value::Array(findings.clone()));
+        }
+        if step == "slot-wait" {
+            row.extend(line.fields());
         }
         if i == last {
             row.extend(build.clone());

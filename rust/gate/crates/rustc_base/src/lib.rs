@@ -1,6 +1,7 @@
 // WHAT THE LANE READS OF THE RUST CHECKS: the crates' manifests and sources as the checks read them, and the mark of a build on the
 // critical path. The checks themselves are the crate above, `l7r_gate_rustc`, which reads these too. Here too is what a compile's line
-// says of the crates it compiled (`why.rs`), read by the checks and by the writer of the tool builds' lines.
+// says of the crates it compiled (`why.rs`), and a wait's line of the line it stood in (`line.rs`), read by the checks and by the writer of
+// the tool builds' lines.
 //
 // WHY ITS OWN CRATE: the lane's crates need only a few names of the checks. Built on all of `l7r_gate_rustc` for them, they would be
 // rebuilt at each edit of the checks. So only what those names call is here; what the checks alone read stays above, where an edit
@@ -13,6 +14,7 @@ use fancy_regex::Regex;
 use l7r_gate_core::checks::has_ext;
 
 mod blank;
+pub mod line;
 pub mod specs;
 #[cfg(test)]
 mod tests;
