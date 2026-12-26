@@ -84,6 +84,7 @@ impl Session {
     // `.git`, which gives the answer of `git rev-parse --show-toplevel` with no process started. The walk starts from the
     // directory's real path, as git's answer is one. A `cwd` that is no directory has no work tree, as `git -C` fails on it: an
     // empty one would otherwise be walked up from the process's own directory.
+    // A scratch repository inside a tree is not the project: the project around it answers (`Layout::project_of`).
     pub fn main(&self) -> &Path {
         self.main.get_or_init(|| {
             if let Some(m) = &self.main_seam {
@@ -98,7 +99,8 @@ impl Session {
             match top {
                 // the layout resolver's main checkout; for a `.git` that names no common directory, the tree itself cut at
                 // `/.clones/`
-                Some(t) => l7r_text::layout::Layout::of(&t)
+                Some(t) => l7r_text::layout::Layout::project_of(&t)
+                    .or_else(|| l7r_text::layout::Layout::of(&t))
                     .filter(|l| l.common().is_dir())
                     .map_or_else(
                         || {

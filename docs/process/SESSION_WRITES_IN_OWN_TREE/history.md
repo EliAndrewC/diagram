@@ -151,3 +151,15 @@
 - **Rejected**: a list of the project's names there: the ten bore eight different ones. The same reading for the whole of
   `.git/`: two refusals in ten days, against state that every tree shares.
 - **Reopens**: a write of one of git's own files that passed as a record; a record elsewhere in `.git/` refused again and again.
+
+## 2026-12-26: the mirror is the project's, wherever the shell stands (S1413, filed first as 524 T99)
+
+- **Weighed**: `landing_judged` and `named_refused` as they stand, against a guard that asked the layout of the
+  repository the shell stood in. On 2026-12-20 it refused an `rm -rf` of a scratch repository inside a builder's tree, and from such a
+  repository a write naming `/diagram` passed.
+- **Taken**: the project is the repository around the shell whose registry names a coordinator's tree, past any scratch repository; from
+  outside it, the one the guard serves (`L7R_GUARD_TREE`). The session's mirror and tree (`Session::main`) pass a scratch repository
+  by too. The rules' words stand.
+- **Rejected**: the served project first, before the shell's place: every suite's world would be judged against the real checkout. No
+  mirror where no project is found: an unreadable registry would leave the main checkout unheld.
+- **Reopens**: a scratch repository's own write refused or moved.

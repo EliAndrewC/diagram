@@ -195,3 +195,22 @@ fn outside_any_repository_the_clones_directory_still_names_the_mirror() {
     // nor in a `.clones/`: the root is its own mirror, and holds no row
     assert!(held(URL, &d.join("m"), None).is_none());
 }
+
+// Catches a scratch clone inside a tree, its rows its own, that looks for the store in itself and so says the archive holds nothing.
+// Asserts ARCHIVE_READ_BEFORE_WEB.held_page_read_first.
+#[test]
+fn a_scratch_clone_inside_a_tree_finds_the_main_checkouts_store() {
+    let checkout = l7r_os::testkit::new_layout("archive-scratch", true);
+    let scratch = checkout.join(".worktrees/b1/scratch");
+    std::fs::create_dir_all(scratch.join(".git")).unwrap();
+    let uid: String = hex(URL.as_bytes()).chars().take(12).collect();
+    let row = scratch.join("research/archive").join(&uid[..2]);
+    std::fs::create_dir_all(&row).unwrap();
+    let said = json!({"path": "p", "captured": "2026-12-01T00:00:00+00:00"}).to_string();
+    std::fs::write(row.join(format!("{uid}.json")), said).unwrap();
+    let text = checkout.join(".tooling/source-archive/p");
+    std::fs::create_dir_all(&text).unwrap();
+    std::fs::write(text.join("text.txt"), "t").unwrap();
+    let found = held(URL, &scratch, None).unwrap();
+    assert_eq!(found.0, text.join("text.txt").to_string_lossy());
+}

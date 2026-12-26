@@ -537,3 +537,15 @@ fn the_new_layout_names_the_coordinator_s_tree_in_the_guard_log() {
     }
     assert_eq!(session(&checkout, &sd, "", "").name(), "", "no session id");
 }
+
+// Catches a session standing in a scratch repository inside a tree that is given that repository for its mirror, and so no tree.
+#[test]
+fn a_scratch_repository_inside_a_tree_keeps_the_project_s_mirror_and_tree() {
+    let d = crate::testkit::new_layout("session-scratch", true);
+    let scratch = d.join(".worktrees/b1/scratch");
+    std::fs::create_dir_all(scratch.join(".git")).unwrap();
+    let s = Session::from_input(&serde_json::json!({"session_id": "s", "cwd": scratch}));
+    assert_eq!(s.main(), d.as_path());
+    let coordinator = d.join(".worktrees/coordinator");
+    assert_eq!(s.clone_dir(), Some(coordinator.as_path()));
+}

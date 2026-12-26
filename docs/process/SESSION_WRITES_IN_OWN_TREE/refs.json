@@ -141,6 +141,10 @@
     },
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "S1413"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
       "name": "S1719"
     },
     {
@@ -278,6 +282,10 @@
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/ident.json",
       "name": "S1412"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/ident.json",
+      "name": "S1413"
     },
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/measurements.jsonl",

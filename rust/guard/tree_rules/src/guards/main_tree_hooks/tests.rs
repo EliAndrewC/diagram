@@ -343,3 +343,43 @@ fn a_file_tool_naming_a_tree_a_record_or_a_scratch_file_passes() {
     };
     assert!(judge(&bare, &Session::from_input(&bare.input), None, "/h").is_empty());
 }
+
+// Catches a scratch repository taken for the mirror, inside a tree or outside the project: its own writes refused or moved (2026-12-20,
+// an `rm -rf` of one in a builder's tree), and a write that names the mirror passed from there.
+// Asserts SESSION_WRITES_IN_OWN_TREE.landing_judged.
+// Asserts SESSION_WRITES_IN_OWN_TREE.named_refused.
+// Asserts SESSION_WRITES_IN_OWN_TREE.write_moved.
+#[test]
+fn a_scratch_repository_s_writes_are_its_own_and_the_mirror_is_held_from_it() {
+    let (m, c) = tree("scratch");
+    let outside = l7r_os::testkit::dir("guard-mt-outside");
+    let bare = outside.join("bare");
+    std::fs::create_dir_all(&bare).unwrap();
+    let inside = m.join(".worktrees/b1/494-t96-x");
+    let apart = outside.join("clone");
+    for d in [&inside, &apart] {
+        std::fs::create_dir_all(d.join(".git")).unwrap();
+    }
+    l7r_text::env::set("L7R_GUARD_TREE", m.as_os_str());
+    for at in [&inside, &apart, &bare] {
+        // the session as the hook has it, no seam naming the mirror
+        let said = |cmd: &str| {
+            let input = json!({"session_id": "sid", "cwd": at.to_string_lossy(), "tool_name": "Bash", "tool_input": {"command": cmd}});
+            let s = Session::from_input(&input);
+            let name = "PreToolUse".to_owned();
+            judge(&Event { name, input }, &s, Some(at), "/h")
+        };
+        for own in [format!("rm -rf {}", at.display()), "git commit -q".into()] {
+            let got = said(&own);
+            assert!(got.is_empty(), "{at:?} {own}: {got:?}");
+        }
+        let got = said(&format!("echo x > {}/x", m.display()));
+        let refused =
+            matches!(&got[..], [Answer::Refuse(w)] if w.contains("names a path inside the mirror"));
+        assert!(refused, "{at:?}: {got:?}");
+        let got = said(&format!("cd {} && git commit -q", m.display()));
+        let moved = matches!(&got[..], [Answer::Rewrite(v), ..] if v["command"].as_str().is_some_and(|t| t.contains(&*c.to_string_lossy())));
+        assert!(moved, "{at:?}: {got:?}");
+    }
+    l7r_text::env::unset("L7R_GUARD_TREE");
+}

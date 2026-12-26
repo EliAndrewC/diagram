@@ -19,6 +19,7 @@
   ],
   "triggers": [
     {"kind": "looks", "task": "S1412", "rule": "records_outside", "figures": {"works": {"by_hand": "the session: refusals in make guard-log GUARD=main-tree EVENT=blocked FULL=1 whose target of class main is a log or state of the project's under .git/worktrees/<tree>/; 10 from 2026-12-17 to 2026-12-26, above 0 is a miss"}, "unbroken": {"by_hand": "the session: Bash calls in the transcripts, without MAIN_TREE_OK, that wrote one of git's own files under .git/worktrees/<tree>/ by its name and ran; each was refused before S1412, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: Bash calls in the transcripts that wrote a log or state of the project's under .git/worktrees/<tree>/ and ran; below 1 at the third look is a miss"}}},
+    {"kind": "looks", "task": "S1413", "rule": "landing_judged", "figures": {"works": {"by_hand": "the session: clone-missing refusals in make guard-log GUARD=main-tree; 1 from 2026-12-19 to 12-26, above 0 is a miss"}, "unbroken": {"by_hand": "the session: refusals and moves in make guard-log GUARD=main-tree of a write that lands outside the mirror, the shell standing in a scratch repository or /tmp; above 0 is a miss"}, "used": {"by_hand": "the session: firings in make guard-log GUARD=main-tree; 267 from 2026-12-19 to 12-26, 0 is a miss"}}},
     {
       "kind": "event",
       "case": "a session's write landed in the mirror, or a rewrite put it in the wrong tree"

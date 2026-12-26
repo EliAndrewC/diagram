@@ -25,10 +25,10 @@ pub const GUARD: Guard = Guard {
 };
 
 // The archived text's path and its capture date, where the archive holds readable text of `url`.
-// The store's home is the main checkout, whichever tree `root` is; where no `.git` stands above `root`, a `.clones/` directory holding
-// it is cut off its path.
+// The store's home is the main checkout, whichever tree `root` is, a scratch clone inside a tree included; where no `.git` stands above
+// `root`, a `.clones/` directory holding it is cut off its path.
 pub(crate) fn held(url: &str, root: &Path, store: Option<&str>) -> Option<(String, String)> {
-    let mirror = match Layout::of(root) {
+    let mirror = match Layout::project_of(root).or_else(|| Layout::of(root)) {
         Some(layout) => layout.main_checkout(),
         None if root
             .parent()

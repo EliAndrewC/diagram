@@ -83,6 +83,19 @@ impl Layout {
         common_dir(path).map(|c| Self::from_common(&c))
     }
 
+    // The project that `path` stands in: the nearest repository above it, its own among them, that is in [`Shape::Layout`]. A scratch
+    // repository inside a tree names no coordinator, so the walk goes on past it to the project around it. None where no
+    // repository above is in that shape.
+    #[must_use]
+    pub fn project_of(path: &Path) -> Option<Self> {
+        let start = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+        start
+            .ancestors()
+            .filter(|a| a.join(".git").exists())
+            .filter_map(Self::of)
+            .find(|l| l.shape() == Shape::Layout)
+    }
+
     // The layout of the repository whose git common directory is `common` - the form for a caller that already holds it.
     #[must_use]
     pub fn from_common(common: &Path) -> Self {

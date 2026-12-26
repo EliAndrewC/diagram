@@ -408,3 +408,28 @@ fn a_feature_s_event_log_is_under_the_events_directory_or_the_common_one() {
     let unassigned = log_path_in(&root, "", &empty);
     assert_eq!(unassigned, events.join("_unassigned.jsonl"));
 }
+
+// Catches a scratch repository inside a tree, or a linked tree of one, taken for the project; and a repository in no project given one.
+#[test]
+fn the_project_is_the_one_around_a_scratch_repository() {
+    let t = TempDir::new("layout-project");
+    let root = t.path().canonicalize().unwrap();
+    let checkout = root.join("diagram");
+    let common = checkout.join(".git");
+    let b1 = checkout.join(".worktrees/b1");
+    worktree(&common, &b1, "b1");
+    let scratch = b1.join("scratch");
+    std::fs::create_dir_all(scratch.join(".git")).unwrap();
+    std::fs::create_dir_all(scratch.join("in")).unwrap();
+    let linked = b1.join("linked");
+    worktree(&scratch.join(".git"), &linked, "linked");
+    assert_eq!(Layout::project_of(&scratch), None);
+    name_coordinator(&common, &checkout.join(".worktrees/coordinator"));
+    for at in [&checkout, &b1, &scratch, &scratch.join("in"), &linked] {
+        let found = Layout::project_of(at).map(|l| l.main_checkout());
+        assert_eq!(found, Some(checkout.clone()), "{at:?}");
+    }
+    let apart = root.join("apart");
+    std::fs::create_dir_all(apart.join(".git")).unwrap();
+    assert_eq!(Layout::project_of(&apart), None);
+}

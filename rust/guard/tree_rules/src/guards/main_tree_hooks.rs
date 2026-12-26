@@ -25,10 +25,18 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-// The mirror for a hook standing in `cwd`: the main checkout the layout resolver names. Never the tree's own top cut at `/.clones/`: a
+// The mirror for a hook standing in `cwd`: the main checkout of the project, never of whatever repository the shell stands in. The
+// project is the one around `cwd`, past a scratch repository inside a tree; else, from outside it (a scratch clone in `/tmp`), the one the
+// guard serves, `L7R_GUARD_TREE`. Where neither names a coordinator's tree, the repository `cwd` stands in answers, so a registry that
+// cannot be read leaves the main checkout held. Never the tree's own top cut at `/.clones/`: a
 // tree under `/diagram/.worktrees/` (its `.git` a file) would be taken for the mirror.
 fn mirror(cwd: &Path) -> Option<PathBuf> {
-    Layout::of(cwd).map(|l| l.main_checkout())
+    Layout::project_of(cwd)
+        .or_else(|| {
+            l7r_text::env::opt("L7R_GUARD_TREE").and_then(|t| Layout::project_of(Path::new(&t)))
+        })
+        .or_else(|| Layout::of(cwd))
+        .map(|l| l.main_checkout())
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
@@ -89,8 +97,11 @@ pub(crate) fn judge(
     };
     let main = main.to_string_lossy().into_owned();
     // PROCESS: SESSION_WRITES_IN_OWN_TREE.landing_judged
+    // the session's tree in the project that mirror belongs to, wherever the shell stands
     let clone = || {
-        session
+        let mut of_project = Session::from_input(&event.input);
+        of_project.main_seam = Some(main.clone());
+        of_project
             .clone_dir()
             .map(|c| c.to_string_lossy().into_owned())
     };
