@@ -245,7 +245,7 @@ fn feature_dir(root: &Path, named: &str, home: &Path) -> Result<PathBuf, Stop> {
 
 // Is `task` open in the feature directory `d`'s tasks.md?
 fn open_in(d: &Path, task: &str) -> bool {
-    // read whole, the parts of a rolled-over tasks.md too
+    // tasks.md's lines and the tasks that are files
     l7r_records::features::task_view::open_tasks(d)
         .lines()
         .any(|l| {

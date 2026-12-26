@@ -312,7 +312,7 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
     };
     let mut printed: Vec<String> = Vec::new();
     let mut out = String::new();
-    // read whole, a rolled-over tasks.md's parts too
+    // tasks.md's lines and the tasks that are files
     let open = super::once::tasks(dir);
     let mut found: Vec<(&str, Vec<String>)> = Vec::new();
     if by_heading {

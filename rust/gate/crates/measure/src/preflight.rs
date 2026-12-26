@@ -153,8 +153,8 @@ fn plainly_unseen(change: &Change, active: &BTreeSet<String>) -> bool {
         // the review ledger's month files
         || l7r_records::ledger::folder::is_ledger(path)
         || active.contains(path)
-        // a part the active feature's tasks.md was rolled over into, a record as tasks.md is, or a file of its rulings
-        || ((l7r_records::features::archive::tasks_parts::is_part(path) || is_rulings(path))
+        // a file of the active feature's rulings, a record as its tasks.md is
+        || (is_rulings(path)
             && path
                 .rsplitn(3, '/')
                 .nth(2)

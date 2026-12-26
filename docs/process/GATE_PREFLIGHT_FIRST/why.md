@@ -59,7 +59,7 @@ something only of the tree it ran on.
   would void it for a change it never vouched for. `known-seeds.txt` is the one tracked file the gate writes itself, measured on a gate
   run. Any other path is a move. A feature's `plan.md` is seen, since the gate's spec lint reads it. The set was drawn as the claims
   round's records of the active feature; why another feature's records are seen, no source says - that boundary is unexplained. The unseen
-  records are the active feature's `tasks.md` and the parts it rolled over into, its `found.jsonl`, `noted.jsonl`, `rulings/`, `arbiter.jsonl` and
+  records are the active feature's `tasks.md`, its `found.jsonl`, `noted.jsonl`, `rulings/`, `arbiter.jsonl` and
   `claims-carried.jsonl`, and, of no feature, the claims index (`docs/generated/claims-index.json`), the claims pages (`claims-pages.json`
   beside it), the kept section words and the review ledger's month files; another feature's records and parts are seen. The gate-write
   guard asks the same question, so an edit it passes cannot void the gate.

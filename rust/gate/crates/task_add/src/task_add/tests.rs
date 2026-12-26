@@ -510,12 +510,11 @@ fn bytes(root: &std::path::Path) -> Held {
     )
 }
 
-// [`bytes`] once the fixture's ticked T09, its box and its plan section, is archived, so that a test compares files holding no
+// [`bytes`] once the fixture's finished plan section, T09's, is archived, so that a test compares files holding no
 // finished task.
 fn archived_first(root: &std::path::Path) -> Held {
     let d = root.join("specs/open/features/9001-x");
     assert_eq!(l7r_gate_plan::plan::archive_finished(&d), ["T09"]);
-    assert_eq!(l7r_records::features::tasks::archive(&d).unwrap(), ["T09"]);
     bytes(root)
 }
 

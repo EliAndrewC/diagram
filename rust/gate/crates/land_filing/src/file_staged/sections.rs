@@ -69,7 +69,7 @@ pub(super) fn task_add_s(tree: &Path, path: &str) -> Result<bool, String> {
     };
     let (dir, feature) = (read.home, read.unit.name());
     let tasks = format!("{dir}/tasks.md");
-    // the plan and the tasks read whole on both sides, with the parts rolled out of them, so a roll-over is no change
+    // the plan read whole on both sides, with the parts rolled out of it, so a roll-over is no change
     let (Some(plan_was), Some(tasks_was)) = (
         super::rolled::at_head(tree, feature),
         super::rolled::tasks_at(tree, "HEAD", feature),
@@ -79,13 +79,10 @@ pub(super) fn task_add_s(tree: &Path, path: &str) -> Result<bool, String> {
     let read =
         |rel: &str| std::fs::read_to_string(tree.join(rel)).map_err(|e| format!("{rel}: {e}"));
     let had = ids(&tasks_was);
-    read(&tasks)?;
-    let added: Vec<String> = ids(&l7r_records::features::archive::tasks_parts::full(
-        &tree.join(dir),
-    ))
-    .into_iter()
-    .filter(|id| !had.contains(id))
-    .collect();
+    let added: Vec<String> = ids(&read(&tasks)?)
+        .into_iter()
+        .filter(|id| !had.contains(id))
+        .collect();
     if added.is_empty() {
         return Ok(false);
     }

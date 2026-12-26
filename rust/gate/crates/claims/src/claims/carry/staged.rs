@@ -11,7 +11,7 @@ use l7r_records::features::{lookup, rulings};
 
 const STAGING: &str = "refs/heads/staging";
 
-// `staging`'s whole tasks.md (its rolled-over parts too) and carry record of the feature directory `d` names; "" for each it lacks.
+// `staging`'s open tasks and carry record of the feature directory `d` names; "" for each it lacks.
 // PROCESS: LANDING_WRITES_NO_TRACKED_FILE.filed_claims_row_answers
 pub(super) fn carried(d: &Path) -> (String, String) {
     let read = |rel: &str| {
@@ -21,7 +21,7 @@ pub(super) fn carried(d: &Path) -> (String, String) {
     let name = l7r_records::features::spec_dir::name(d);
     let files = l7r_records::features::task_view::of_named(d, STAGING, &name);
     let tasks = l7r_records::features::tasks::joined(
-        &l7r_records::features::archive::tasks_parts::full_with(&read),
+        &read(l7r_records::features::tasks::OPEN).unwrap_or_default(),
         &l7r_records::features::task_view::lines(&files, true),
     );
     (tasks, read(super::RECORD).unwrap_or_default())

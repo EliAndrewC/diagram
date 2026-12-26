@@ -90,10 +90,6 @@
       "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.units_moved_whole"
     },
     {
-      "file": "rust/guard/shared/records/src/features/archive/tasks_parts.rs",
-      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.units_moved_whole"
-    },
-    {
       "file": "rust/guard/shared/records/src/ledger/folder.rs",
       "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.appender_rolls"
     },
@@ -150,8 +146,6 @@
     "rust/guard/shared/records/src/features/archive/request/tests.rs",
     "rust/guard/shared/records/src/features/archive/series.rs",
     "rust/guard/shared/records/src/features/archive/series/parts.rs",
-    "rust/guard/shared/records/src/features/archive/tasks_parts.rs",
-    "rust/guard/shared/records/src/features/archive/tasks_parts/tests.rs",
     "rust/guard/shared/records/src/ledger/folder.rs",
     "rust/guard/shared/records/src/ledger/folder/tests.rs",
     "scripts/make/gate.mk"
@@ -168,6 +162,10 @@
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/CLAUDE.md",
       "name": "docs/settings/md-size-baseline.jsonl"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+      "name": "S1931"
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
@@ -208,6 +206,10 @@
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
       "name": "487 T08"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+      "name": "498 T36"
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
@@ -308,10 +310,6 @@
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
       "name": "rust/guard/shared/records/src/features/archive/series.rs"
-    },
-    {
-      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
-      "name": "rust/guard/shared/records/src/features/archive/tasks_parts/tests.rs"
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
@@ -489,14 +487,6 @@
     },
     {
       "file": "rust/guard/shared/records/src/features/archive/series/parts.rs",
-      "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
-    },
-    {
-      "file": "rust/guard/shared/records/src/features/archive/tasks_parts.rs",
-      "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
-    },
-    {
-      "file": "rust/guard/shared/records/src/features/archive/tasks_parts/tests.rs",
       "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
     },
     {

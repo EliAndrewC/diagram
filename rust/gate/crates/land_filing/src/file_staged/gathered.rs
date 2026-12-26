@@ -46,7 +46,6 @@ pub(super) fn committed(
         // a plan.md is the coordinator's where its only change is the sections task-add wrote beside the boxes filed, and so are a
         // feature's report.md and its report/ parts, which make feature-report WRITE=1 writes
         if coordinator::kept_path(p)
-            // a rolled-over tasks.md's part, the coordinator's as tasks.md is
             || super::super::carry::tasks_md(p)
             || report_path(p)
             || named(p, files)
@@ -71,7 +70,7 @@ pub(super) fn committed(
     }
     mine.sort();
     // a money backfill or a crate's row index past the md-size bar is rolled over into its parts, which go into the commit; plan.md
-    // and tasks.md are rolled over later, on the commit `staging` takes ([`settled`])
+    // is rolled over later, on the commit `staging` takes ([`settled`])
     split.extend(rolled::rolled(tree, &mine)?);
     let staged = git(tree, &["diff", "--cached", "--quiet"])?.0 != 0;
     // a named path committed already has nothing to add, and `git commit` would refuse with a message that does not say so

@@ -62,7 +62,7 @@ fn open_boxes(tasks: &str) -> Vec<(String, String)> {
 
 // Each open task of the feature at `d` but `tid` that a path of `mine` lies under or holds: its id and the path shared.
 fn sharing(d: &Path, tid: &str, mine: &Entry, crates: &Crates) -> Vec<(String, String)> {
-    // every open task, those of a rolled-over part too
+    // every open task, line or file
     let tasks = l7r_records::features::tasks::open_text(d).unwrap_or_default();
     open_boxes(&tasks)
         .into_iter()

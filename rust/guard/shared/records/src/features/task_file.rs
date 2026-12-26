@@ -22,7 +22,6 @@
 
 use std::path::Path;
 
-use super::archive::tasks_parts;
 use super::lookup::{
     self, in_open_feature, is_feature_id, is_task_id, same_number, task_file, At, Feature, Folder,
 };
@@ -326,13 +325,13 @@ pub fn listed_at(dir: &Path, rev: &str, homes: &[Feature]) -> Vec<Vec<Listed>> {
     let at = At::Rev(dir, rev);
     let dirs: Vec<String> = homes
         .iter()
-        .map(|h| format!("{}/{}", h.path, tasks_parts::DIR))
+        .map(|h| format!("{}/{}", h.path, super::tasks::DIR))
         .collect();
     let folders: Vec<String> = dirs.iter().map(|d| format!("{d}/")).collect();
     let all = at.under(&folders).unwrap_or_default();
     let mut names: Vec<String> = all
         .into_iter()
-        .filter(|p| p.to_ascii_lowercase().ends_with(".md") && !tasks_parts::is_part(p))
+        .filter(|p| p.to_ascii_lowercase().ends_with(".md"))
         .filter_map(|p| p.strip_prefix("specs/").map(str::to_owned))
         .collect();
     names.sort();
@@ -382,12 +381,11 @@ pub fn ids(at: At, home: Option<&Feature>) -> Result<Vec<String>, String> {
     Ok(found)
 }
 
-// The `.md` files of the task folder `dir` and of its `closed/` that are no part of a feature's `tasks.md`.
+// The `.md` files of the task folder `dir` and of its `closed/`.
 fn named(at: At, dir: &str) -> Result<Vec<String>, String> {
     let files = at.files_of(dir)?.into_iter();
     Ok(files
         .filter(|n| n.to_ascii_lowercase().ends_with(".md"))
-        .filter(|n| !tasks_parts::is_part(&format!("{dir}/{n}")))
         .collect())
 }
 

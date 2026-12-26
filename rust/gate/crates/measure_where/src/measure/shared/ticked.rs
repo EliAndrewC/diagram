@@ -3,8 +3,8 @@
 // Read from `make land` alone, a window full of landed tasks can show none.
 //
 // So each commit on the FIRST PARENT of a branch inside the window (one `git log`, its diff against that parent, so a merge or a
-// fast-forward counts once) is read for its ticks: a task whose open box (`- [ ] T<n> `) left a feature's `tasks.md`, or a part it rolled
-// over into, in a commit that adds no open box of that id back (an amendment rewrites its line), while a ticked box of that id (`- [x]
+// fast-forward counts once) is read for its ticks: a task whose open box (`- [ ] T<n> `) left a feature's `tasks.md`
+// in a commit that adds no open box of that id back (an amendment rewrites its line), while a ticked box of that id (`- [x]
 // T<n> `) was added under the same feature's directory by ANY commit of the window - the tick's move to `tasks-done.md` or an archive
 // part, or a tick in place. Any commit, not the same one: the done line can be committed later than the open box is removed, and pairing
 // within a commit would miss those ticks. A withdrawal (`Withdrawn`) is no landing, and an archive move (a done line moved, no open box
@@ -31,14 +31,10 @@ fn id_of<'a>(line: &'a str, boxed: &str) -> Option<&'a str> {
     l7r_text::py_text::is_task(id).then_some(id)
 }
 
-// The feature directory of a path inside a feature, in either layout of `specs/`, and whether it is that feature's `tasks.md` or a part
-// it rolled over into, where a box is ticked as in `tasks.md`; a standalone task's list is their home's.
+// The feature directory of a path inside a feature, in either layout of `specs/`, and whether it is that feature's `tasks.md`; a standalone task's list is their home's.
 fn feature_of(path: &str) -> Option<(String, bool)> {
     let (feature, file) = l7r_records::features::task_diff::list_of(path)?;
-    Some((
-        feature,
-        file == "tasks.md" || l7r_records::features::archive::tasks_parts::is_part(path),
-    ))
+    Some((feature, file == "tasks.md"))
 }
 
 // One commit's diff `lines` (`-U0`, `specs/` only): the open boxes that left a `tasks.md` and were not added back open, in order,

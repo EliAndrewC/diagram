@@ -242,41 +242,31 @@ fn read(path: &Path) -> String {
     std::fs::read_to_string(path).unwrap_or_default()
 }
 
-const SPLIT: &str = "<!-- tasks split into tasks/ (477 T330): the open tasks that stood here are in the parts listed below, in order - a task's box is ticked, tagged and withdrawn in its part -->\n";
-
-// Every part file is read: a duplicate box is carried once, a box whose copies differ is refused by name, and so is an open box in
-// an unlisted part whose task is archived. The GM review box is no task.
+// A box standing twice is carried once with both its copies, one whose copies differ is refused by name, and so is a file named as a part
+// that tasks.md once rolled over into. The GM review box is no task.
 #[test]
-fn the_gather_reads_every_part_and_refuses_what_it_cannot_place() {
+fn the_gather_carries_a_box_once_and_refuses_what_it_cannot_place() {
     let dir = unborn("task-move-gather");
     let d = dir.join("specs/open/features/9001-x");
-    put(
-        &d.join("tasks/01-t01.md"),
-        "- [ ] T01 one\n      research: rendering\n",
-    );
-    put(
-        &d.join("tasks/02-stale.md"),
-        "- [ ] T01 one\n      research: rendering\n- [ ] T03 three\n",
-    );
-    let index = format!("# Tasks\n\n{SPLIT}- `tasks/01-t01.md`\n<!-- the open tasks' parts end here: a task below it was filed since the last split -->\n\n- [ ] T02 two\n- [ ] GM review\n");
-    put(&d.join("tasks.md"), &index);
+    let boxes =
+        "# Tasks\n\n- [ ] T01 one\n      research: rendering\n- [ ] T02 two\n- [ ] GM review\n";
+    let twice = |again: &str| put(&d.join("tasks.md"), &format!("{boxes}{again}"));
+    twice("- [ ] T01 one\n      research: rendering\n");
     let found = gather::gather(&d, "");
     let open: Vec<&str> = found.open.iter().map(|b| b.id.as_str()).collect();
-    assert!(found.refused.is_empty());
-    assert!(open.contains(&"T01") && open.contains(&"T02") && open.contains(&"T03"));
-    assert_eq!(open.iter().filter(|t| **t == "T01").count(), 1);
+    assert_eq!(open, ["T01", "T02"]);
+    assert!(found.refused.is_empty(), "{:?}", found.refused);
     assert_eq!(found.copies["T1"].len(), 2);
-    let archived = gather::gather(&d, "- [x] T03 three\n");
-    assert!(archived
-        .refused
-        .iter()
-        .any(|r| r.contains("tasks/02-stale.md:3 T03")));
-    put(&d.join("tasks/02-stale.md"), "- [ ] T01 one, edited\n");
-    let differs = gather::gather(&d, "");
-    assert!(differs
-        .refused
-        .iter()
-        .any(|r| r.contains("tasks/02-stale.md:1 T01") && r.contains("differs")));
+    twice("- [ ] T01 one, edited\n");
+    let differs = gather::gather(&d, "").refused;
+    let told =
+        "tasks.md:7 T01 - an open box whose text differs from its copy at tasks.md:3: keep one";
+    assert_eq!(differs, [told]);
+    twice("");
+    put(&d.join("tasks/01-t03.md"), "- [ ] T03 three\n");
+    let stray = gather::gather(&d, "").refused;
+    assert_eq!(stray.len(), 1);
+    assert!(stray[0].starts_with("tasks/01-t03.md - no task's file: "));
 }
 
 // An open task that is a file of its own is gathered after the boxes, a line it quotes read as no box, and a closed one is not. One that
@@ -477,7 +467,7 @@ fn a_refused_move_writes_nothing() {
         claim: &claim,
     };
     let err = run(&root, &d, &[root.join("specs/open/features/9002-y-2")], &s).unwrap_err();
-    assert!(err.contains("tasks/09-stale.md:1 T01"), "{err}");
+    assert!(err.contains("tasks/09-stale.md - no task's file"), "{err}");
     assert_eq!(read(&d.join("tasks.md")), before);
     assert!(!root.join(super::MAP).exists());
 }

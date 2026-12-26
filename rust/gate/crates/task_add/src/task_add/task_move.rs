@@ -38,7 +38,7 @@ use std::path::{Path, PathBuf};
 use l7r_base::sha256;
 use l7r_os::plan_text::{blocks, task_sections};
 use l7r_records::features::archive::plan_parts;
-use l7r_records::features::archive::{request, stage_paths, tasks_parts};
+use l7r_records::features::archive::{request, stage_paths};
 use l7r_records::features::lookup::{is_home_dir, place_of};
 use l7r_records::features::task_view;
 use l7r_records::features::tasks::{done_text, id_key};
@@ -424,7 +424,7 @@ fn put_file(
         .map_err(|why| format!("{}: {}", b.file, why.join("; ")))?;
     let mut name = format!("{}.md", rewrite::whole_id(new.0, new.1));
     if !is_home_dir(dir) {
-        name = format!("{}/{name}", tasks_parts::DIR);
+        name = format!("{}/{name}", l7r_records::features::tasks::DIR);
     }
     let at = dir.join(&name);
     let folder = at.parent().unwrap_or(dir);

@@ -52,12 +52,12 @@ fn the_command_line_s_arguments_and_resolution() {
     assert!(done.stdout.contains(
         "ticked - [x] T01 the first\n2 task(s) still open in specs/open/features/9001-x/tasks.md\n"
     ));
-    // the ticked task, archived at its tick
-    assert!(
-        std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks-done.md"))
-            .unwrap()
-            .contains("verify: DONE. from the environment")
-    );
+    // the ticked task stays where it stood
+    let tasks = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
+    assert!(tasks.contains("verify: DONE. from the environment"));
+    assert!(!root
+        .join("specs/open/features/9001-x/tasks-done.md")
+        .exists());
     // `--landing` is `make land`'s alone
     let landing = cli_with(
         &words(&["9001", "T02", "n", "--landing"]),
@@ -200,14 +200,14 @@ fn the_last_tick_closes_only_past_the_closing_check_and_the_archive_is_recorded(
     assert!(closed.stdout.contains("0 task(s) still open"));
     // the feature is not tagged `research record`, so the implementation check owes nothing
     assert_eq!(closed.stderr, "");
-    // the plan's sections and the two ticked tasks move, no review asked: the step changed something
+    // the plan's sections move, no review asked: the step changed something
     let usage = std::fs::read_to_string(root.join(".git/tool-usage.jsonl")).unwrap();
     assert!(
         usage.contains("\"tool\": \"tick-archive\", \"kind\": \"step\", \"outcome\": \"changed\"")
     );
     assert!(closed
         .stdout
-        .ends_with("tick: archived the ticked task(s) T01, T02 to tasks-done.md\n"));
+        .contains("tick: archived the plan sections of "));
     let after = std::fs::read_to_string(d.join("plan.md")).unwrap();
     assert!(!after.contains("## T02"));
     // a closing check that cannot read its record raises (T02 reopened with its section back)
@@ -244,7 +244,8 @@ fn a_finished_section_is_archived_at_the_tick() {
     let said = tick(&gated, false, false);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
-        said.stdout.ends_with("tick: archived the plan sections of T01, T09 to plan-done.md\ntick: archived the ticked task(s) T01, T09 to tasks-done.md\n"),
+        said.stdout
+            .ends_with("tick: archived the plan sections of T01, T09 to plan-done.md\n"),
         "{}",
         said.stdout
     );
@@ -252,13 +253,11 @@ fn a_finished_section_is_archived_at_the_tick() {
     assert!(
         usage.contains("\"tool\": \"tick-archive\", \"kind\": \"step\", \"outcome\": \"changed\"")
     );
-    // the flat records the tick wrote are staged, so a filing of tracked changes carries them
+    // the flat record the tick wrote is staged, so a filing of tracked changes carries it
     assert_eq!(untracked(&root), "");
     let staged = git(&root, &["diff", "--cached", "--name-only"]);
-    assert!(
-        staged.contains("specs/open/features/9001-x/plan-done.md")
-            && staged.contains("specs/open/features/9001-x/tasks-done.md"),
-    );
+    assert!(staged.contains("specs/open/features/9001-x/plan-done.md"));
+    assert!(!staged.contains("tasks-done.md"), "{staged}");
 }
 
 // The untracked files under the fixture's feature directory: none, after a tick.
@@ -301,8 +300,8 @@ fn a_tick_outside_the_root_or_of_a_tasks_md_it_cannot_write_raises() {
     assert_eq!(locked.code, 1, "{}", locked.stderr);
 }
 
-// Where the feature's records are split, what a tick archives is folded into a new part; a fold that cannot write is said and the tick
-// done, its task in the flat tail.
+// Where the feature's records are split, a flat tail written since is folded into a new part at a tick; a fold that cannot write is said
+// and the tick done, the tail left flat.
 // Asserts PLAN_READ_BY_SECTION.cut_when.
 #[test]
 fn a_split_feature_s_tick_folds_its_archive_into_parts() {
@@ -319,7 +318,12 @@ fn a_split_feature_s_tick_folds_its_archive_into_parts() {
     )
     .unwrap();
     assert_eq!(tick(&ask(&root, &d, "T02", "n"), false, false).code, 0);
+    let tail = |id: &str| {
+        std::fs::write(d.join("tasks-done.md"), format!("- [x] {id} of old\n")).unwrap();
+    };
+    tail("T90");
     l7r_records::features::archive::fold(&d, true).unwrap();
+    tail("T91");
     let said = tick(&ask(&root, &d, "T01", "n"), false, false);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
@@ -332,10 +336,11 @@ fn a_split_feature_s_tick_folds_its_archive_into_parts() {
     // the parts, the index and the note the fold wrote are staged
     assert_eq!(untracked(&root), "");
     let done = l7r_records::features::tasks::done_text(&d).unwrap();
-    assert!(done.contains("- [x] T01 the first") && done.contains("- [x] T09 done"));
+    assert!(done.contains("- [x] T90 of old") && done.contains("- [x] T91 of old"));
     // the parts' directory a file: the fold fails, the tick stands
     std::fs::remove_dir_all(d.join("archive/tasks-done")).unwrap();
     std::fs::write(d.join("archive/tasks-done"), "in the way").unwrap();
+    tail("T92");
     let kept = tick(&ask(&root, &d, "T03", "n"), true, false);
     assert_eq!(kept.code, 0, "{}", kept.stderr);
     assert!(
@@ -366,13 +371,13 @@ fn a_feature_with_no_plan_ticks_with_no_archive() {
     std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
     let said = tick(&ask(&root, &d, "T02", "n"), false, false);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    // ...but the ticked tasks move, and the step is recorded where no plan.md stands too
-    assert!(said.stdout.ends_with(
-        "2 task(s) still open in specs/open/features/9001-x/tasks.md\ntick: archived the ticked task(s) T02, T09 to tasks-done.md\n"
-    ));
+    // ...and the step is recorded where no plan.md stands too
+    assert!(said
+        .stdout
+        .ends_with("2 task(s) still open in specs/open/features/9001-x/tasks.md\n"));
     let usage = std::fs::read_to_string(root.join(".git/tool-usage.jsonl")).unwrap();
-    assert!(usage.contains("\"outcome\": \"changed\""));
-    // an archived task is already ticked, for the tick and the land's first pass alike
+    assert!(usage.contains("\"outcome\": \"unchanged\""));
+    // a ticked task is already ticked, for the tick and the land's first pass alike
     assert!(tick(&ask(&root, &d, "T09", "n"), false, false)
         .stderr
         .contains("T09 is already ticked ("));
@@ -381,21 +386,10 @@ fn a_feature_with_no_plan_ticks_with_no_archive() {
         .stderr
         .contains("no open task T77 in tasks.md"));
     // an old capital `- [X]`, which the tick never read as its own, is no open task archived or not
-    let done = std::fs::read_to_string(d.join("tasks-done.md")).unwrap();
-    std::fs::write(d.join("tasks-done.md"), format!("{done}- [X] T66 old\n")).unwrap();
+    std::fs::write(d.join("tasks-done.md"), "- [X] T66 old\n").unwrap();
     assert!(tick(&ask(&root, &d, "T66", "n"), false, false)
         .stderr
         .contains("no open task T66 in tasks.md"));
-    // an archive that cannot be written leaves the task ticked in tasks.md, said, and the tick done
-    std::fs::remove_file(d.join("tasks-done.md")).unwrap();
-    std::fs::create_dir(d.join("tasks-done.md")).unwrap();
-    let kept = tick(&ask(&root, &d, "T01", "n"), false, false);
-    assert_eq!(kept.code, 0, "{}", kept.stderr);
-    assert!(kept
-        .stderr
-        .starts_with("tick: the ticked tasks stay in tasks.md - "));
-    let usage = std::fs::read_to_string(root.join(".git/tool-usage.jsonl")).unwrap();
-    assert!(usage.contains("\"outcome\": \"unchanged\""));
 }
 
 #[test]
@@ -458,30 +452,6 @@ fn the_land_s_first_pass_asks_every_task_in_one_reading() {
     put(&d, "tasks.md", "- [ ] T01 a\n");
     std::fs::write(d.join("plan.md"), [0xff]).unwrap();
     assert!(checks(&root, &d, "n", &words(&["T01"]), false, &env, Section::Owed).is_err());
-}
-
-#[test]
-fn the_archive_form_moves_the_ticked_tasks_alone() {
-    // the tick's last step by hand
-    let dir = held_repo("archive-form");
-    let root = root_of(&dir);
-    let d = root.join("specs/open/features/9001-x");
-    assert_eq!(cli(&words(&["--archive"]), &root).code, 2);
-    assert_eq!(cli(&words(&["--archive", "9"]), &root).code, 2);
-    assert_eq!(
-        cli(&words(&["--archive", "9001"]), &root).stdout,
-        "tick --archive: 1 ticked task(s) moved to 9001-x/tasks-done.md: T09\n"
-    );
-    assert_eq!(
-        cli(&words(&["--archive", "9001"]), &root).stdout,
-        "tick --archive: 0 ticked task(s) moved to 9001-x/tasks-done.md: none\n"
-    );
-    put(&d, "tasks.md", "- [x] T05 x\n");
-    std::fs::remove_file(d.join("tasks-done.md")).unwrap();
-    std::fs::create_dir(d.join("tasks-done.md")).unwrap();
-    let failed = cli(&words(&["--archive", "9001"]), &root);
-    assert_eq!(failed.code, 1);
-    assert!(failed.stderr.starts_with("tick --archive: "));
 }
 
 // A round-arbiter tooling fix recorded as landing with a task (`make arbiter-fix-done ... LANDING=`) does not hold the land's first pass of

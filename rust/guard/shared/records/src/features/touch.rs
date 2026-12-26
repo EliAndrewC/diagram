@@ -131,19 +131,17 @@ pub fn diff_args<'a>(base: &'a str, files: &'a BTreeSet<String>) -> Vec<&'a str>
     args
 }
 
-// The delta's files `names` but the feature's sectioned ones (the feature at `rel`; its plan's and tasks.md's rolled-over parts
+// The delta's files `names` but the feature's sectioned ones (the feature at `rel`; its plan's rolled-over parts
 // too) and the ledger.
 #[must_use]
 pub fn judged(names: Vec<String>, rel: &str) -> BTreeSet<String> {
     let parts = format!("{rel}/{}/", super::archive::plan_parts::DIR);
-    let boxes = format!("{rel}/{}/", super::archive::tasks_parts::DIR);
     names
         .into_iter()
         .filter(|n| {
             !(crate::ledger::folder::is_ledger(n)
                 || SECTIONED.iter().any(|f| *n == format!("{rel}/{f}"))
-                || (n.starts_with(&parts) && super::archive::plan_parts::is_part(n))
-                || (n.starts_with(&boxes) && super::archive::tasks_parts::is_part(n)))
+                || (n.starts_with(&parts) && super::archive::plan_parts::is_part(n)))
         })
         .collect()
 }

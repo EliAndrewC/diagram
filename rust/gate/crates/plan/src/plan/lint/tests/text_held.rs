@@ -51,23 +51,15 @@ fn a_measurement_s_label_is_its_word_date_and_method_together() {
     }
 }
 
-// A fault on a task's line is placed by the file and line that line stands at - tasks.md's, or a part's where the open tasks are rolled
-// over - never by the plan section's heading.
+// A fault on a task's line is placed by the file and line that line stands at, never by the plan section's heading.
 // Asserts PLAN_LINTED_BEFORE_REVIEW.all_at_once and PLAN_LINTED_BEFORE_REVIEW.task_line_held.
 #[test]
 fn a_task_line_s_fault_is_placed_in_the_file_holding_it() {
-    use l7r_records::features::archive::tasks_parts::{END, MARK};
     let dir = scratch("t56-task-place");
     std::fs::write(dir.join("request.md"), "words\n").unwrap();
-    std::fs::create_dir_all(dir.join("tasks")).unwrap();
-    std::fs::write(
-        dir.join("tasks/01-t01.md"),
-        "<!-- Part 1 -->\n\n- [ ] T01 a (the GM: 'words that stand in the part')\n",
-    )
-    .unwrap();
     std::fs::write(
         dir.join("tasks.md"),
-        format!("# Tasks\n\n{MARK}\n- `tasks/01-t01.md`\n{END}\n\n- [ ] T02 b (the GM: 'words that stand in the head')\n"),
+        "# Tasks\n\n- [ ] T01 a (the GM: 'words that stand in the part')\n- [ ] T02 b (the GM: 'words that stand in the head')\n",
     )
     .unwrap();
     let section = "### T01, T02 (why)\n\nplain\n";
@@ -78,8 +70,8 @@ fn a_task_line_s_fault_is_placed_in_the_file_holding_it() {
         &told,
         &[
             "2 findings",
-            "\n  tasks/01-t01.md:3: T01's line: 'words that stand in the part'",
-            "\n  tasks.md:7: T02's line: 'words that stand in the head'",
+            "\n  tasks.md:3: T01's line: 'words that stand in the part'",
+            "\n  tasks.md:4: T02's line: 'words that stand in the head'",
         ],
     );
     assert!(!told.contains("plan.md:"), "{told}");

@@ -378,7 +378,7 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> Option<String> {
         })
         .max()?;
     let open = format!("- [ ] {task} ");
-    // the open boxes read whole, a rolled-over tasks.md's parts too
+    // the open boxes tasks.md's lines and the tasks that are files
     l7r_records::features::tasks::open_text(dir)
         .unwrap_or_default()
         .lines()

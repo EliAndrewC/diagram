@@ -4,7 +4,6 @@
 {"file": "specs/?*/features/*/archive/tasks-done/*.md", "rolls": true, "task": "477 T201"}
 {"file": "specs/?*/features/*/archive/plan-done/*.md", "rolls": true, "task": "477 T201"}
 {"file": "research/to-download/*.md", "rolls": true, "task": "477 T202"}
-{"file": "specs/?*/features/*/tasks.md", "rolls": true, "task": "477 T330"}
 {"file": "specs/?*/features/*/plan.md", "rolls": true, "task": "477 T328"}
 {"file": "specs/?*/features/*/request.md", "rolls": true, "task": "477 T411"}
 {"file": "rust/gate/crates/*/CLAUDE.md", "rolls": true, "task": "477 T423"}

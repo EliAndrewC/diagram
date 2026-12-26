@@ -99,7 +99,7 @@ pub fn start(
             Ok(String::new())
         }
     };
-    // the whole open tasks, a rolled-over part's too
+    // the whole open tasks, lines and files
     read("tasks.md")?;
     // the whole plan, a rolled-over part's sections too
     read("plan.md")?;

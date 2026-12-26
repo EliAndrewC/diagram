@@ -14,7 +14,6 @@ use serde_json::{json, Value};
 use super::now_utc as rfc3339_now;
 use super::sections::re;
 use super::task::active_task;
-use l7r_records::features::archive::tasks_parts;
 use l7r_records::features::spec_dir;
 use l7r_text::layout;
 
@@ -554,8 +553,8 @@ fn owed_refusal(
 // When a task of the feature at `dir` was last ticked, in seconds, wherever the feature stood then; 0 where none was.
 fn last_tick(root: &Path, dir: &Path) -> i64 {
     let name = spec_dir::name(dir);
-    // A tick of a task in a rolled-over part, or in a file of its own, writes in the tasks' folder.
-    let paths = ["tasks.md", tasks_parts::DIR].map(|f| spec_dir::places(&name, f));
+    // A tick of a task that is a file of its own writes in the tasks' folder.
+    let paths = ["tasks.md", l7r_records::features::tasks::DIR].map(|f| spec_dir::places(&name, f));
     let mut args = vec!["log", "-1", "--format=%ct", "--grep=ticked", "--"];
     args.extend(paths.iter().flatten().map(String::as_str));
     if l7r_records::features::lookup::is_home_dir(dir) {
@@ -568,7 +567,6 @@ fn last_tick(root: &Path, dir: &Path) -> i64 {
 // resisted may be any of them.
 // PROCESS: TASK_APPROACH_ANSWERED.every_task_in_flight
 fn in_flight(root: &Path, dir: &Path, active: &str) -> Vec<String> {
-    // Read whole, a rolled-over tasks.md's parts too.
     let tasks = super::once::tasks(dir);
     let since = last_tick(root, dir);
     let path = git_dir(root).join("task-starts.jsonl");

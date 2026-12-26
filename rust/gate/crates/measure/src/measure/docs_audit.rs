@@ -128,13 +128,11 @@ fn base(path: &str) -> &str {
     path.rsplit('/').next().unwrap_or(path)
 }
 
-// Whether `file` holds a feature's open boxes: its `specs/open/features/<feature>/tasks.md`, or a part that file rolled over into.
+// Whether `file` holds a feature's open boxes: its `specs/open/features/<feature>/tasks.md`.
 fn open_tasks_file(file: &str) -> bool {
     // in either layout of `specs/`
     let read = l7r_records::features::lookup::read(file);
     read.is_some_and(|r| r.file == "tasks.md")
-        || (read.is_some_and(|r| r.file.matches('/').count() == 1)
-            && l7r_records::features::archive::tasks_parts::is_part(file))
 }
 
 // Whether `file`, a task's own file, is an open task's; none for any other file.

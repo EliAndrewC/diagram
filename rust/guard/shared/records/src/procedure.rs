@@ -222,7 +222,7 @@ pub const FEATURE_RECORDS: [&str; 5] = [
 pub const FEATURE_RECORD_DIRS: [&str; 4] = [
     crate::features::rulings::FOLDER,
     crate::features::archive::plan_parts::DIR,
-    crate::features::archive::tasks_parts::DIR,
+    crate::features::tasks::DIR,
     crate::features::archive::DIR,
 ];
 

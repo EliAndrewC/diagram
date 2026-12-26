@@ -53,15 +53,6 @@ fn a_filed_task_is_ticked_withdrawn_and_its_stub_removed() {
         .lines()
         .filter(|l| l7r_records::features::withdrawn_box(l));
     assert_eq!(withdrawn.count(), 3);
-    // and the next tick's archive moves each, its line still that form in tasks-done.md
-    let (_, done, moved) = l7r_records::features::tasks::archive_text(&now, "", "9001-x").unwrap();
-    let all = ["T10", "T11", "T12"]
-        .iter()
-        .all(|t| moved.iter().any(|m| m == t));
-    let archived = done
-        .lines()
-        .filter(|l| l7r_records::features::withdrawn_box(l));
-    assert_eq!((all, archived.count()), (true, 3));
     let left = std::fs::read_to_string(root.join("specs/open/features/9001-x/plan.md")).unwrap();
     assert_eq!(left, format!("{plan}## T99 - the close\n"));
     let first = format!("task-withdraw: 9001-x T10 ticked `Withdrawn {date}: {WHY}` in specs/open/features/9001-x/tasks.md, its unfilled plan stub removed from specs/open/features/9001-x/plan.md\n");
@@ -557,28 +548,6 @@ fn a_rolled_over_plan_s_stub_is_removed_from_its_part_and_a_filled_section_there
         std::fs::read_to_string(root.join("specs/open/features/9001-x/plan.md")).unwrap(),
         plan
     );
-}
-
-// A task whose box a roll-over moved into a `tasks/` part is withdrawn there, tasks.md left as it stood.
-#[test]
-fn a_task_in_a_rolled_over_tasks_part_is_withdrawn_there() {
-    let dir = repo("withdraw-tasks-parts");
-    let root = root_of(&dir);
-    let env = env_of(&[("L7R_EVENTS_DIR", &dir.join("events").to_string_lossy())]);
-    let d = root.join("specs/open/features/9001-x");
-    crate::tests::rolled(&d);
-    // T03's plan section a stub, removed with its box
-    put(
-        &root,
-        "specs/open/features/9001-x/plan.md",
-        &format!("# plan\n\n{}", stub("T03", false)),
-    );
-    let open = std::fs::read_to_string(d.join("tasks.md")).unwrap();
-    let said = cli_with(&words(&["9001", "T03"]), &root, WHY, &env);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    let part = std::fs::read_to_string(d.join("tasks/02-t03.md")).unwrap();
-    assert!(part.contains("- [x] T03 three Withdrawn "), "{part}");
-    assert_eq!(std::fs::read_to_string(d.join("tasks.md")).unwrap(), open);
 }
 
 // A task that is a file of its own is withdrawn in it: the file closed, its line read as a withdrawn one, and tasks.md as it was.

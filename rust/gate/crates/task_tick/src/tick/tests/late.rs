@@ -34,10 +34,12 @@ fn a_tick_keeps_a_late_note_open_as_a_box_of_its_own() {
     let open = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
     let kept = open.contains("- [ ] T02a a quote (folded into T02 late, b4 held T02");
     assert!(kept, "{open}");
-    let archived =
-        std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks-done.md")).unwrap();
-    let rode = archived.contains(&format!("{FOLDED}a lint\n")) && !archived.contains("a quote");
-    assert!(rode, "{archived}");
+    // the note that is not late stays under the ticked box, and the late one stands there no more
+    let rode = open.contains(&format!("- [x] T02 the second\n{FOLDED}a lint\n"));
+    assert!(
+        rode && !open.contains(&format!("{FOLDED}a quote")),
+        "{open}"
+    );
 }
 
 // A note folded in under T02 after its hand-in's commit was made is not in that commit's tasks.md, so its builder never saw it, and the
@@ -75,8 +77,6 @@ fn a_note_the_hand_in_s_commit_does_not_hold_is_kept_open_at_the_tick() {
     let kept =
         format!("- [ ] T02a a slip (folded into T02 late, filed after T02's hand-in {short}:");
     assert!(open.contains(&kept), "{open}");
-    let archived =
-        std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks-done.md")).unwrap();
-    let rode = archived.contains(&format!("{FOLDED}a lint\n")) && !archived.contains("a slip");
-    assert!(rode, "{archived}");
+    let rode = open.contains(&format!("- [x] T02 the second\n{FOLDED}a lint\n"));
+    assert!(rode && !open.contains(&format!("{FOLDED}a slip")), "{open}");
 }

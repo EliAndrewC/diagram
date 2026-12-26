@@ -330,7 +330,7 @@ fn reviewed(ctx: &Ctx, d: &Path, overturn: Option<(i128, &Path)>) -> R<Vec<Strin
     } else {
         String::new()
     };
-    // the open boxes counted whole, with the parts a rolled-over tasks.md continues in and the tasks that are files; the GM's box itself stays in tasks.md
+    // the open boxes counted whole, the tasks that are files too; the GM's box itself stays in tasks.md
     let whole = features::task_view::open_tasks(d);
     // a feature with no task but the GM's box is not closed by its tick, so nothing is asked of it
     if features::only_gm_open(&whole)

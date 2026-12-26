@@ -112,7 +112,7 @@ pub fn feature_status(root: &Path, name: Option<&str>) -> FeatureStatus {
     };
     let dir = l7r_gate_core::spec_dir::dir(root, name);
     let owned = Some(name.to_owned());
-    // read whole, the parts of a rolled-over tasks.md too
+    // tasks.md's lines and the tasks that are files
     let tasks = l7r_records::features::spec_dir::has_tasks(&dir)
         .then(|| l7r_records::features::tasks::open_text(&dir).ok())
         .flatten();

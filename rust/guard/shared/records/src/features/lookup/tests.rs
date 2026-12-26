@@ -109,11 +109,9 @@ fn a_branch_is_listed_once_a_reading() {
     assert_eq!(count(), 2);
 }
 
-// The tasks as lines: 498 open with a split task list and an archive, 042 withdrawn, the two 196s, a moved task's map.
+// The tasks as lines: 498 open with an archive, 042 withdrawn, the two 196s, a moved task's map.
 fn lines() -> TempDir {
-    use crate::features::archive::tasks_parts::{END, MARK};
-    let list =
-        format!("# T\n\n{MARK}\n- `tasks/01-t02.md`\n{END}\n\n- [ ] T06 six\n- [ ] T07 seven\n");
+    let list = "# T\n\n- [ ] T02 two\n- [ ] T06 six\n- [ ] T07 seven\n";
     repo(
         "lines",
         &[
@@ -125,11 +123,7 @@ fn lines() -> TempDir {
                 "- [x] T1 a\n",
             ),
             ("specs/open/features/498-tasks/spec.md", OPEN_SPEC),
-            ("specs/open/features/498-tasks/tasks.md", &list),
-            (
-                "specs/open/features/498-tasks/tasks/01-t02.md",
-                "- [ ] T02 two\n",
-            ),
+            ("specs/open/features/498-tasks/tasks.md", list),
             (
                 "specs/open/features/498-tasks/tasks-done.md",
                 "# Done\n\n- [x] T01 one\n- [x] T07 seven\n",
@@ -345,21 +339,17 @@ fn a_task_is_found_as_a_line_of_each_list() {
     for (reference, at, open) in [
         (
             "F498.T06",
-            ("specs/open/features/498-tasks/tasks.md", 7, "- [ ] T06 six"),
+            ("specs/open/features/498-tasks/tasks.md", 4, "- [ ] T06 six"),
             true,
         ),
         (
             "498 T6",
-            ("specs/open/features/498-tasks/tasks.md", 7, "- [ ] T06 six"),
+            ("specs/open/features/498-tasks/tasks.md", 4, "- [ ] T06 six"),
             true,
         ),
         (
             "498 T02",
-            (
-                "specs/open/features/498-tasks/tasks/01-t02.md",
-                1,
-                "- [ ] T02 two",
-            ),
+            ("specs/open/features/498-tasks/tasks.md", 3, "- [ ] T02 two"),
             true,
         ),
         (
@@ -383,7 +373,7 @@ fn a_task_is_found_as_a_line_of_each_list() {
         // the old reference of a moved task
         (
             "42 T3",
-            ("specs/open/features/498-tasks/tasks.md", 7, "- [ ] T06 six"),
+            ("specs/open/features/498-tasks/tasks.md", 4, "- [ ] T06 six"),
             true,
         ),
     ] {
@@ -400,7 +390,7 @@ fn a_task_is_found_as_a_line_of_each_list() {
     }
     assert_eq!(
         both(&lines, |at| miss(task(at, "498 T07"))),
-        "task F498.T07 is found twice: tasks.md line 8, tasks-done.md line 4"
+        "task F498.T07 is found twice: tasks.md line 5, tasks-done.md line 4"
     );
     assert_eq!(
         both(&lines, |at| miss(task(at, "F498.T99"))),

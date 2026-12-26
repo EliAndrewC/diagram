@@ -26,8 +26,6 @@ fn the_bundle_s_own_files_are_named_apart_from_another_task_s_and_no_task_s() {
         "specs/open/features/461-x/plan.md",
         // a rolled-over part of the plan, sectioned as plan.md is
         "specs/open/features/461-x/plan/01-t1.md",
-        // ...and of the open tasks, as tasks.md is
-        "specs/open/features/461-x/tasks/01-t1.md",
         "c.md",
         "twice.md",
     ];
@@ -41,7 +39,6 @@ fn the_bundle_s_own_files_are_named_apart_from_another_task_s_and_no_task_s() {
         // the bundle's line in a sectioned file: no one's
         edit("specs/open/features/461-x/plan.md", "T1"),
         edit("specs/open/features/461-x/plan/01-t1.md", "T1"),
-        edit("specs/open/features/461-x/tasks/01-t1.md", "T1"),
         edit("twice.md", "T2"),
     ]
     .concat();

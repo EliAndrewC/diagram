@@ -95,3 +95,12 @@
 - **Rejected**: a baseline row for each. No row is ever added, and the next merge makes another such part.
 - **Rejected**: the two parts split by hand. It mends those two alone, and each feature that closes can bring another.
 - **Reopens**: a part that grew passed as moved.
+
+## 2026-12-26: a feature's `tasks.md` rolls over no more (S1931)
+
+- **Weighed**: `units_moved_whole` and `one_writer_rolls` named `tasks.md`, whose open tasks moved into parts under `tasks/`. Since the move
+  of 2026-12-25 each task is a file of its own. The seven open features' `tasks.md` held 402 to 4,090 bytes, and no feature, open or closed,
+  held a part, observed 2026-12-26, method: `wc -c` over them, and `git ls-files specs` for `tasks/<digit>*.md`.
+- **Taken**: `tasks.md` out of both rules, so it is held to the bar as any other file is.
+- **Rejected**: the roll-over left in place for a `tasks.md` that might grow again: nothing writes a task there (498 T36).
+- **Reopens**: a tool that appends to `tasks.md`.

@@ -270,7 +270,7 @@ impl<'a, 'b> Clues<'a, 'b> {
     // session step. A later mention in a line's text (`in the shape of s1-write.md`) is not one.
     fn session_tasks(&self, feature: &str, step: &str) -> Vec<String> {
         let step = step.to_uppercase();
-        // read whole, a rolled-over tasks.md's parts too
+        // tasks.md's lines and the tasks that are files
         let text = l7r_records::features::task_view::open_tasks(&spec_dir::dir(self.repo, feature));
         text.lines()
             .filter_map(|l| SESSION_LINE.captures(l).ok().flatten())

@@ -182,7 +182,6 @@
     "rust/gate/crates/land_filing/src/fast_track/tests/archived_section.rs",
     "rust/gate/crates/land_filing/src/fast_track/tests/crossed.rs",
     "rust/gate/crates/land_filing/src/fast_track/tests/done_files.rs",
-    "rust/gate/crates/land_filing/src/fast_track/tests/rolled.rs",
     "rust/gate/crates/land_filing/src/file_staged.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/relocated.rs",
@@ -1416,10 +1415,6 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track/tests/done_files.rs",
-      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike"
-    },
-    {
-      "file": "rust/gate/crates/land_filing/src/fast_track/tests/rolled.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike"
     },
     {

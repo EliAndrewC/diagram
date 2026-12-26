@@ -20,32 +20,17 @@ pub(super) fn tick(tree: &Path, task: &str) -> Reply {
 }
 
 #[test]
-fn a_tick_in_the_coordinator_s_tree_puts_one_commit_on_staging_holding_its_box_and_archive_move() {
+fn a_tick_in_the_coordinator_s_tree_puts_one_commit_on_staging_holding_its_box() {
     let w = World::new("flow-tick");
     let (main, develop, was) = (w.tip("main"), w.tip(DEVELOP), w.tip(STAGING));
     let said = tick(&w.coordinator, "T02");
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     let tip = w.tip(STAGING);
-    // two commits on `staging`: the tick's, the box alone, its parent the tip the tick found; then the filing's own archive move on the
-    // commit `staging` took, its one writer
+    // one commit on `staging`, its parent the tip the tick found: the box ticked where its line stands, T01 left open
     assert_ne!(tip, was, "staging unmoved: {}", said.stdout);
-    let ticked = w.tip(&format!("{tip}^"));
-    assert_eq!(w.tip(&format!("{ticked}^")), was);
-    let boxed = w.changed(&ticked);
-    assert_eq!(boxed, vec![format!("{SPEC}/tasks.md")]);
-    assert!(
-        said.stdout.contains("after its merge (477 T588)"),
-        "{}",
-        said.stdout
-    );
-    // the box ticked and moved to the archive by then, T01 left open
-    let changed = w.changed(&tip);
-    assert!(changed.contains(&format!("{SPEC}/tasks.md")), "{changed:?}");
-    assert!(
-        w.ticked_at(&tip, "T02"),
-        "{changed:?}\n{}",
-        w.tasks_at(&tip)
-    );
+    assert_eq!(w.tip(&format!("{tip}^")), was);
+    assert_eq!(w.changed(&tip), vec![format!("{SPEC}/tasks.md")]);
+    assert!(w.ticked_at(&tip, "T02"), "{}", w.tasks_at(&tip));
     assert!(!w.ticked_at(&tip, "T01"));
     // main and develop unmoved
     assert_eq!(w.tip("main"), main);

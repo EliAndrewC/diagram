@@ -134,8 +134,8 @@ pub(super) fn features(root: &Path) -> Vec<(String, String)> {
     dirs
 }
 
-// A feature directory's task files, as paths from `root`, each with its text: `tasks.md`, `tasks-done.md`, the open tasks' parts under
-// `tasks/` (where a split feature's open boxes stand), the archive's parts in order, then each task that is a file of its own, its
+// A feature directory's task files, as paths from `root`, each with its text: `tasks.md`, `tasks-done.md`, the files under
+// `tasks/`, the archive's parts in order, then each task that is a file of its own, its
 // text the line a list would hold. Read as asked, since a reader mostly finds its line early.
 fn task_files<'r>(root: &'r Path, dir: &str) -> impl Iterator<Item = (String, String)> + 'r {
     let own = task_view::of_dir(&root.join(dir));

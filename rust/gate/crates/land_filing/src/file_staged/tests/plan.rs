@@ -1,4 +1,4 @@
-// A plan.md or tasks.md the clone files past the md-size bar is rolled over into its parts on the commit `staging` takes, never in the
+// A plan.md the clone files past the md-size bar is rolled over into its parts on the commit `staging` takes, never in the
 // clone; a plan `make plan-split` rolled over by hand is filed as the filing's own.
 
 use std::fmt::Write as _;
@@ -117,43 +117,6 @@ fn long_tasks_of(ids: std::ops::RangeInclusive<usize>) -> String {
             )
         }))
         .collect()
-}
-
-// A tasks.md the clone files past the md-size bar is rolled over into its `tasks/` parts on the commit `staging` takes (the tick's archive
-// step, which rolls the open tasks), the clone's commit keeping it whole, its boxes read back whole.
-#[test]
-fn a_filing_rolls_a_tasks_md_past_the_bar_over_on_staging_s_commit() {
-    use l7r_records::features::archive::tasks_parts;
-    let w = with_a_foreign_draft("file-staged-tasks-roll");
-    put(&w.root, TASKS_MD, &long_tasks_of(2..=6));
-    put(&w.root, PLAN_MD, "# Plan\n");
-    git(&w.root, &["add", "--", TASKS_MD, PLAN_MD]);
-    git(&w.root, &["commit", "-qm", "the tasks"]);
-    let whole = long_tasks_of(2..=25);
-    assert!(whole.len() > MD_BOUND, "{}", whole.len());
-    put(&w.root, TASKS_MD, &whole);
-    let said = file(&w.root, "451 T07-T25 filed", &[], None);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(said.stdout.contains("after its merge (477 T588): tasks.md ran past the md-size bar, so its oldest open tasks moved whole into tasks/01-"), "{}", said.stdout);
-    let size = |rev: &str| {
-        git(&w.root, &["cat-file", "-s", &format!("{rev}:{TASKS_MD}")])
-            .parse::<usize>()
-            .unwrap()
-    };
-    assert!(size(STAGING) <= MD_BOUND && size(&format!("{STAGING}^")) == whole.len());
-    let at_staging = tasks_parts::full_with(&|rel: &str| {
-        Some(
-            git(
-                &w.root,
-                &[
-                    "show",
-                    &format!("{STAGING}:specs/open/features/451-x/{rel}"),
-                ],
-            ) + "\n",
-        )
-    });
-    assert_eq!(at_staging.trim_end(), whole.trim_end());
-    the_draft_stands(&w);
 }
 
 // By `make file-staged MSG=`: a plan.md a commit of the clone carried past the bar, under a hand edit the filing leaves (not

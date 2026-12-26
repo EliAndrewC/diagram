@@ -15,7 +15,7 @@ use l7r_records::features::tasks::{all_text_at, id_key, taken};
 use super::branches::short;
 use super::unfinished::git;
 
-// Each feature directory under `specs/` whose tasks (`tasks.md` and its parts in `tasks/`, `tasks-done.md`, `archive/`)
+// Each feature directory under `specs/` whose tasks (`tasks.md`, the files in `tasks/`, `tasks-done.md`, `archive/`)
 // `from`..`to` changes.
 //
 // # Errors
@@ -38,7 +38,7 @@ pub fn features(tree: &Path, from: &str, to: &str) -> Result<BTreeSet<String>, S
             let (dir, rest) = l7r_gate_core::spec_dir::feature_of(p)?;
             let tasks =
                 rest == "tasks.md" || rest == "tasks-done.md" || rest.starts_with("archive/")
-                // a rolled-over tasks.md's part
+                // a task that is a file
                 || rest.starts_with("tasks/");
             tasks.then(|| dir.to_owned())
         })

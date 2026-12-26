@@ -4,15 +4,14 @@
 // started there. 97e8c879e7 put 519 T40 on `develop` so.
 //
 // So the merged tree's files are read together, after every other rule. A task id on two task lines there, and of neither side, is this
-// merge's doubling, and one copy stands: the archive's, else the one in a rolled-over part of tasks.md. The later copy is left out:
+// merge's doubling, and one copy stands: the archive's. The other is left out:
 //
 // - Beside the archive's copy, whatever its mark or the lines under it, as the tick's rule has it (`carry/settled.rs`: a removal
 //   wins). It stops where the two boxes' own lines differ past the mark, since two tasks may have taken one id, and where a finding
 //   folded under the box is not in the archive's copy.
-// - Beside a part's copy, where the two blocks are the same. It stops where they differ, a choice between the sides.
+// - Of two copies in tasks.md, where the two blocks are the same. It stops where they differ, a choice between the sides.
 //
-// An id that a side already holds twice is not this merge's, and stands (spec-lint and `taken_ids::introduced` name it). A part left
-// with no box is dropped by the next tick (`tasks_parts::tidy`).
+// An id that a side already holds twice is not this merge's, and stands (spec-lint and `taken_ids::introduced` name it).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -20,7 +19,7 @@ use std::path::Path;
 use l7r_gate_plan::plan::folded::FOLDED;
 use l7r_records::features::tasks::{all_text_at, done_text_at, id_key, line_id, taken};
 
-use super::super::super::carry::{once, tasks_md};
+use super::super::super::carry::once;
 use super::super::super::unfinished::{git, lines};
 use super::{file, written};
 
@@ -91,13 +90,13 @@ fn beside_archived(block: &str, kept: &str) -> Option<String> {
         .map(|note| format!("a finding folded under the box is not in the archive's copy, and would be lost: {}", note.trim()))
 }
 
-// Why `block` is not left out beside a part's copy `kept`, none where it is.
-fn beside_part(block: &str, kept: &str) -> Option<String> {
+// Why `block` is not left out beside an earlier copy `kept`, none where it is.
+fn beside_first(block: &str, kept: &str) -> Option<String> {
     (block.trim_end() != kept.trim_end())
-        .then(|| "a rolled-over part holds it with other words - keep one".to_owned())
+        .then(|| "tasks.md holds it twice, with other words - keep one".to_owned())
 }
 
-// The merged tree `of` with each box this merge of `sides` laid beside its archived or rolled-over copy left out - or the path and why
+// The merged tree `of` with each box this merge of `sides` laid beside its archived or earlier copy left out - or the path and why
 // both copies were left (the file's opening comment).
 pub(super) fn once_filed(tree: &Path, sides: [&str; 2], of: &str) -> Result<String, String> {
     let [a, b] = [features(tree, sides[0], of)?, features(tree, sides[1], of)?];
@@ -108,36 +107,31 @@ pub(super) fn once_filed(tree: &Path, sides: [&str; 2], of: &str) -> Result<Stri
             continue;
         }
         let archived = held(&done_text_at(tree, of, name), &ids);
-        let mut rolled: BTreeMap<String, String> = BTreeMap::new();
-        let (parts, main) = (format!("{dir}tasks/"), format!("{dir}tasks.md"));
-        let args = ["ls-tree", "-r", "--name-only", of, "--", &parts, &main];
-        // `tasks/` sorts after `tasks.md`, and a part's copy is the one kept
-        for path in lines(&git(tree, &args)?.1)
-            .into_iter()
-            .rev()
-            .filter(|p| tasks_md(p))
-        {
-            let (mode, text) = file(tree, of, &path)?;
-            let mut out = String::new();
-            for unit in once::units(&text) {
-                let id = line_id(&unit).map(id_key).filter(|id| ids.contains(id));
-                let why = match &id {
-                    Some(id) if archived.contains_key(id) => beside_archived(&unit, &archived[id]),
-                    Some(id) if rolled.contains_key(id) => beside_part(&unit, &rolled[id]),
-                    _ => {
-                        out += &unit;
-                        rolled.extend(id.map(|id| (id, unit)));
-                        continue;
-                    }
-                };
-                if let Some(why) = why {
-                    let said = unit.lines().next().unwrap_or_default();
-                    return Err(format!("{path} ({why}: {said})"));
+        let path = format!("{dir}tasks.md");
+        if lines(&git(tree, &["ls-tree", "--name-only", of, "--", &path])?.1).is_empty() {
+            continue;
+        }
+        let mut first: BTreeMap<String, String> = BTreeMap::new();
+        let (mode, text) = file(tree, of, &path)?;
+        let mut out = String::new();
+        for unit in once::units(&text) {
+            let id = line_id(&unit).map(id_key).filter(|id| ids.contains(id));
+            let why = match &id {
+                Some(id) if archived.contains_key(id) => beside_archived(&unit, &archived[id]),
+                Some(id) if first.contains_key(id) => beside_first(&unit, &first[id]),
+                _ => {
+                    out += &unit;
+                    first.extend(id.map(|id| (id, unit)));
+                    continue;
                 }
+            };
+            if let Some(why) = why {
+                let said = unit.lines().next().unwrap_or_default();
+                return Err(format!("{path} ({why}: {said})"));
             }
-            if out != text {
-                files.push((mode, path, out));
-            }
+        }
+        if out != text {
+            files.push((mode, path, out));
         }
     }
     if files.is_empty() {

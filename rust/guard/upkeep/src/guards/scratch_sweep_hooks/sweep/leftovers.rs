@@ -330,7 +330,7 @@ pub(super) fn open_elsewhere(starts: &Path, feature: &str, numbers: &[u64]) -> V
         .iter()
         .filter(|(_, name)| !ours(name))
         .flat_map(|(d, _)| {
-            // the open boxes read whole, a rolled-over `tasks.md`'s parts too
+            // the open boxes tasks.md's lines and the tasks that are files
             [
                 l7r_records::features::tasks::open_text(d).unwrap_or_default(),
                 std::fs::read_to_string(d.join("tasks-done.md")).unwrap_or_default(),

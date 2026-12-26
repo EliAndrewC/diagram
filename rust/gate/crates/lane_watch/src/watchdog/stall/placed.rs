@@ -16,8 +16,8 @@ pub fn names(text: &str, id: &str) -> bool {
     })
 }
 
-// The texts that can place a red in tree `tree`: the open boxes of each feature and of the standalone tasks (`- [ ] ` lines of its `tasks.md`, the parts it is
-// split into included) and the trigger of each of its rulings. An ask with no ruling yet places nothing.
+// The texts that can place a red in tree `tree`: the open boxes of each feature and of the standalone tasks (`- [ ] ` lines of its `tasks.md`,
+// and its tasks that are files) and the trigger of each of its rulings. An ask with no ruling yet places nothing.
 #[must_use]
 pub fn placings(tree: &Path) -> Vec<String> {
     let mut out = Vec::new();

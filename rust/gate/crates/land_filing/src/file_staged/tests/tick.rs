@@ -37,8 +37,7 @@ fn open(tree: &Path) -> String {
     std::fs::read_to_string(tree.join(TASKS_MD)).unwrap()
 }
 
-// The clone's tick commit holds its box ticked in tasks.md alone; the archive move is the filing's, on the commit `staging` takes, so a
-// tick in the clone never writes tasks-done.md or a part another side writes too.
+// The clone's tick commit holds its box ticked in tasks.md alone, and is the commit `staging` takes.
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn a_tick_in_the_clone_is_committed_and_filed_onto_staging_main_unmoved() {
@@ -48,9 +47,9 @@ fn a_tick_in_the_clone_is_committed_and_filed_onto_staging_main_unmoved() {
     put(&w.root, "rust/lib.rs", "fn b() {}\n");
     let said = tick(&w.root, "T9");
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
-    // the clone moved onto staging's tip, the one writer's archive commit on its tick commit
-    let (tip, own) = (w.rev(STAGING), w.rev(&format!("{STAGING}^")));
-    assert_eq!(w.rev("HEAD"), tip);
+    // the clone stands on staging's tip, the tick's own commit
+    let own = w.rev(STAGING);
+    assert_eq!(w.rev("HEAD"), own);
     assert_eq!(w.rev(&format!("{own}^")), was);
     let subject = git(&w.root, &["log", "-1", "--format=%s", &own]);
     assert_eq!(subject, "451 T9 ticked (make tick): verified by the test");
@@ -63,13 +62,6 @@ fn a_tick_in_the_clone_is_committed_and_filed_onto_staging_main_unmoved() {
     assert!(!changed.contains("rust/lib.rs"), "{changed}");
     let ticked = git(&w.root, &["show", &format!("{own}:{TASKS_MD}")]);
     assert!(ticked.contains("- [x] T9"), "{ticked}");
-    // the clone, on the archive commit, holds the box archived
-    assert!(!open(&w.root).contains("T9"), "{}", open(&w.root));
-    let archived = git(&w.root, &["show", "--name-only", "--format=", &tip]);
-    assert!(
-        archived.contains("specs/open/features/451-x/tasks-done.md"),
-        "{archived}"
-    );
     assert!(
         said.stdout
             .contains("tick: left uncommitted, not the tick's own: rust/lib.rs"),
@@ -77,13 +69,12 @@ fn a_tick_in_the_clone_is_committed_and_filed_onto_staging_main_unmoved() {
         said.stdout
     );
     assert_eq!(w.rev("main"), main);
-    // a note given on the line, its first line the subject's - T11, apart from the archived T9: the note's second line is written
-    // unindented, no list line, which no merge rule settles beside a hunk the archive changed
+    // a note given on the line, its first line the subject's
     let said = tick_with(&words(&["451", "T11", "seen\nand more"]), &w.root, &|_| {
         None
     });
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
-    let subject = git(&w.root, &["log", "-1", "--format=%s", "HEAD^"]);
+    let subject = git(&w.root, &["log", "-1", "--format=%s", "HEAD"]);
     assert_eq!(subject, "451 T11 ticked (make tick): seen");
 }
 
@@ -118,7 +109,7 @@ fn off_staged_the_tick_alone_commits_nothing() {
     let head = w.rev("HEAD");
     let said = tick(&w.root, "T9");
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
-    assert!(open(&w.root).contains("- [ ] T10") && !open(&w.root).contains("T9 nine"));
+    assert!(open(&w.root).contains("- [ ] T10") && open(&w.root).contains("- [x] T9"));
     assert_eq!(w.rev("HEAD"), head);
 }
 
@@ -202,31 +193,8 @@ fn a_tick_that_stops_itself_stays_committed_and_says_how_to_file_it() {
     assert!(subject.starts_with("451 T9 ticked"), "{subject}");
 }
 
-// Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
-#[test]
-fn the_archive_step_alone_is_filed_as_a_tick_is() {
-    let w = world("tick-archive", STAGED);
-    // a finished box ticked by hand and never archived, committed and filed
-    let text = open(&w.root).replace("- [ ] T11 filed\n", "- [x] T11 filed\n");
-    put(&w.root, TASKS_MD, &text);
-    git(&w.root, &["commit", "-qam", "451: T11 ticked by hand"]);
-    git(&w.root, &["update-ref", STAGING, "HEAD"]);
-    let was = w.rev(STAGING);
-    let said = tick_with(&words(&["--archive", "451"]), &w.root, &|_| None);
-    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
-    let tip = w.rev(STAGING);
-    assert_eq!(w.rev(&format!("{tip}^")), was);
-    let subject = git(&w.root, &["log", "-1", "--format=%s", &tip]);
-    assert_eq!(subject, "451 ticked tasks archived (tick --archive)");
-    let changed = git(&w.root, &["show", "--name-only", "--format=", &tip]);
-    assert!(
-        changed.contains("specs/open/features/451-x/tasks-done.md"),
-        "{changed}"
-    );
-}
-
-// A feature with no directory, `--landing` through the plain door (the process's environment read) and an archive step with
-// nothing to archive: each the tick's own answer, nothing committed or filed.
+// A feature with no directory, `--landing` through the plain door (the process's environment read) and the archive form
+// that is gone: each the tick's own answer, nothing committed or filed.
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn a_tick_that_writes_nothing_commits_and_files_nothing() {
@@ -245,6 +213,6 @@ fn a_tick_that_writes_nothing_commits_and_files_nothing() {
         said.stderr
     );
     let said = tick_with(&words(&["--archive", "451"]), &w.root, &|_| None);
-    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+    assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
     assert_eq!((w.rev("HEAD"), w.rev(STAGING)), (head, was));
 }

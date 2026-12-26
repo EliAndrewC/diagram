@@ -23,30 +23,6 @@ fn a_rolled_over_plan_is_read_with_its_parts() {
     );
 }
 
-// A tasks.md rolled over into `tasks/` parts is read whole, so an open box in a part is ranked.
-#[test]
-fn a_rolled_over_tasks_md_is_read_with_its_parts() {
-    use l7r_records::features::archive::tasks_parts;
-    let tasks = format!(
-        "# tasks\n\n{}\n- `tasks/01-t5.md`\n{}\n\n- [ ] T9 nine\n",
-        tasks_parts::MARK,
-        tasks_parts::END
-    );
-    let read = |n: &str| match n {
-        "tasks.md" => tasks.clone(),
-        "tasks/01-t5.md" => "<!-- Part 1 -->\n\n- [ ] T5 five\n".to_owned(),
-        _ => String::new(),
-    };
-    let (open, _) = super::boxes_by(&read);
-    assert_eq!(
-        open,
-        [
-            ("T5".to_owned(), "five".to_owned()),
-            ("T9".to_owned(), "nine".to_owned())
-        ]
-    );
-}
-
 // The task map `specs/task-map.tsv`, a file beside the feature directories, is no feature's directory.
 #[test]
 fn the_task_map_file_beside_the_features_is_no_feature_s_directory() {

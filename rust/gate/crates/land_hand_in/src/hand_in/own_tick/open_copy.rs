@@ -1,19 +1,15 @@
 // The open copy of a task that its hand-in ticks, taken out of the tree the commit is made of. A lost swap's carry lays a commit already
-// holding its tick onto the tip that stands. Where another commit had cut tasks.md there and moved the task's open box into a new part
-// under `tasks/`, both sides only lack the box in tasks.md: nothing conflicts over it, the part keeps it, and the task stands on two task
-// lines, open and ticked. The tick passes over a box that stands ticked, so without this the promotion's check (`taken_ids::introduced`)
-// refuses the tip and holds `develop` for every builder.
+// holding its tick onto the tip that stands, where the box may stand open again with nothing in conflict, so that the task stands on two
+// task lines. The tick passes over a box that stands ticked, so without this the promotion's check (`taken_ids::introduced`) refuses the
+// tip and holds `develop` for every builder.
 //
-// A copy goes with the lines under it, and a part left with no box goes as the tick's archive drops one (`tasks_parts::tidy`). It is
-// left, and the hand-in refused, where taking it out could lose work: a copy with other words, since two tasks may have taken the id,
+// A copy goes with the lines under it. It is left, and the hand-in refused, where taking it out could lose work: a copy with other words, since two tasks may have taken the id,
 // and a finding folded under it that the ticked copy does not hold.
 
-use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_plan::plan::folded::FOLDED;
-use l7r_records::features::archive::tasks_parts;
-use l7r_records::features::tasks::{all_text, id_key, line_id};
+use l7r_records::features::tasks::{all_text, id_key, line_id, OPEN};
 
 use super::super::super::carry::once::units;
 
@@ -38,7 +34,7 @@ fn kept(open: &str, done: &str) -> Option<String> {
 }
 
 // PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
-// Takes each open copy of `task` out of the feature directory `d`'s tasks.md and its parts where the task stands ticked too; the line to
+// Takes each open copy of `task` out of the feature directory `d`'s tasks.md where the task stands ticked too; the line to
 // say, "" where there is none.
 //
 // # Errors
@@ -51,30 +47,21 @@ pub(super) fn taken_out(d: &Path, task: &str) -> Result<String, String> {
     let Some(done) = every.iter().find(|u| own(u) && !open(u)) else {
         return Ok(String::new());
     };
-    let mut said = String::new();
-    for file in tasks_parts::files(d) {
-        let text = std::fs::read_to_string(&file).unwrap_or_default();
-        let (copies, rest): (Vec<String>, Vec<String>) =
-            units(&text).into_iter().partition(|u| open(u));
-        if copies.is_empty() {
-            continue;
-        }
-        let at = file.strip_prefix(d).unwrap_or(&file).display();
-        if let Some(why) = copies.iter().find_map(|c| kept(c, done)) {
-            return Err(format!(
-                "{task} stands ticked, and open in {at} too, and the open copy was left: {why}"
-            ));
-        }
-        std::fs::write(&file, rest.concat()).map_err(|e| format!("{at}: {e}"))?;
-        let _ = writeln!(
-            said,
-            "hand-in: {task} stood ticked, and open in {at} too - the open copy was taken out"
-        );
+    let text = std::fs::read_to_string(d.join(OPEN)).unwrap_or_default();
+    let (copies, rest): (Vec<String>, Vec<String>) =
+        units(&text).into_iter().partition(|u| open(u));
+    if copies.is_empty() {
+        return Ok(String::new());
     }
-    if !said.is_empty() {
-        tasks_parts::tidy(d)?;
+    if let Some(why) = copies.iter().find_map(|c| kept(c, done)) {
+        return Err(format!(
+            "{task} stands ticked, and open in {OPEN} too, and the open copy was left: {why}"
+        ));
     }
-    Ok(said)
+    std::fs::write(d.join(OPEN), rest.concat()).map_err(|e| format!("{OPEN}: {e}"))?;
+    Ok(format!(
+        "hand-in: {task} stood ticked, and open in {OPEN} too - the open copy was taken out\n"
+    ))
 }
 
 #[cfg(test)]

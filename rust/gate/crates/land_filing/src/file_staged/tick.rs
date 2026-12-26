@@ -35,9 +35,6 @@ mod report;
 // resolve.
 const PLAIN: [&str; 3] = ["--landing", "--land-check", "--resolve"];
 
-// The archive step alone (`--archive <feature>`), filed as a tick is.
-const ARCHIVE: &str = "--archive";
-
 // The files of a feature directory the tick writes, beside the archive's ([`archive::WRITTEN`]).
 const TICKED: [&str; 6] = [
     "tasks.md",
@@ -73,8 +70,7 @@ fn run(words: &[String], cwd: &Path, env: Env) -> Result<Reply, String> {
         .map(String::as_str)
         .filter(|w| !w.starts_with("--"))
         .collect();
-    let archive = words.first().is_some_and(|w| w == ARCHIVE);
-    if args.len() < if archive { 1 } else { 2 } {
+    if args.len() < 2 {
         return Ok(tick::cli_with(words, cwd, env));
     }
     let root = tick::repo_root(cwd);
@@ -124,11 +120,7 @@ fn run(words: &[String], cwd: &Path, env: Env) -> Result<Reply, String> {
         .filter(|_| words.iter().any(|w| w == "--note-from-env"))
         .or_else(|| args.get(2).map(|n| (*n).to_owned()))
         .unwrap_or_default();
-    let msg = if archive {
-        format!("{feature} ticked tasks archived (tick --archive)")
-    } else {
-        subject(feature, task, &note)
-    };
+    let msg = subject(feature, task, &note);
     let filed = filed(&root, &dir, &moving.wrote(), &msg)?;
     Ok(said(
         ticked.stdout + &filed.stdout,

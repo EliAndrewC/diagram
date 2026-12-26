@@ -8,7 +8,6 @@
 //
 // THE LOG IS READ WITH `--no-renames`: a tick shown as a rename adds and removes no file.
 
-use super::archive::tasks_parts;
 use super::lookup::{read, standalone_home, task_file, Folder, Unit};
 use super::task_file::{self as file, Listed};
 use super::task_view::line;
@@ -24,7 +23,7 @@ pub const STANDALONE_FILES: [&str; 2] = [
 ];
 
 // Git's pathspecs, from the root, for what a landing of tasks writes in the feature directory `home` (its path from the root): its
-// `tasks.md` and its `tasks/`, where a rolled-over part and a task's own file stand; of the standalone tasks' home, the finished files
+// `tasks.md` and its `tasks/`, where each task's own file stands; of the standalone tasks' home, the finished files
 // alone, since a standalone task is filed many times a day, and a filing lands nothing.
 #[must_use]
 pub fn landed_in(home: &str) -> Vec<String> {
@@ -33,7 +32,7 @@ pub fn landed_in(home: &str) -> Vec<String> {
     }
     vec![
         format!("{home}/{OPEN}"),
-        format!("{home}/{}/", super::archive::tasks_parts::DIR),
+        format!("{home}/{}/", super::tasks::DIR),
     ]
 }
 
@@ -60,7 +59,7 @@ fn home(path: &str) -> Option<(String, bool)> {
     }
     let rel = read
         .file
-        .strip_prefix(tasks_parts::DIR)?
+        .strip_prefix(super::tasks::DIR)?
         .strip_prefix('/')?;
     let closed = rel
         .strip_prefix(Folder::Closed.name())

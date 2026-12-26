@@ -325,7 +325,7 @@ pub fn home(kind: Kind) -> String {
     match kind {
         Kind::Feature => features_in(Folder::Open),
         Kind::Standalone => format!("{SPECS}/{open}/{STANDALONE}"),
-        Kind::Task(f) => format!("{}/{}", f.path, super::archive::tasks_parts::DIR),
+        Kind::Task(f) => format!("{}/{}", f.path, super::tasks::DIR),
     }
 }
 

@@ -11,8 +11,8 @@ use l7r_text::py_text::is_standalone;
 
 use super::words::same_standalone;
 use super::{At, Feature, Folder, FEATURES, SPECS, STANDALONE};
-use crate::features::archive::tasks_parts;
 use crate::features::recent::{is_id, Recent};
+use crate::features::tasks;
 use crate::features::tasks::{blobs, listed};
 
 impl fmt::Display for At<'_> {
@@ -226,7 +226,7 @@ impl At<'_> {
         home: Option<&Feature>,
     ) -> Vec<(String, Option<Folder>)> {
         match home {
-            Some(f) => vec![(format!("{}/{}", f.path, tasks_parts::DIR), None)],
+            Some(f) => vec![(format!("{}/{}", f.path, tasks::DIR), None)],
             None => Folder::ALL
                 .map(|f| (folder_path(f, STANDALONE), Some(f)))
                 .to_vec(),

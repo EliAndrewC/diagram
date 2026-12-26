@@ -177,10 +177,10 @@ impl<'a> Ground<'a> {
             .contains(&format!("{key} {id}"))
     }
 
-    // The file the line of `id` in `home` stands in, from the clone: the task's own, a rolled-over part, or `tasks.md`.
+    // The file the line of `id` in `home` stands in, from the clone: the task's own, or `tasks.md`.
     fn file(&self, home: &Home, id: &str) -> String {
         let path = task_view::file_of(&home.dir, id).map_or_else(
-            || l7r_records::features::archive::tasks_parts::holding(&home.dir, id),
+            || home.dir.join(l7r_records::features::tasks::OPEN),
             |(own, _)| own,
         );
         let shown = path.strip_prefix(self.clone).unwrap_or(&path);

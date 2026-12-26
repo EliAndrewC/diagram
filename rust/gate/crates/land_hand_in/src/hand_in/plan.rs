@@ -7,7 +7,7 @@
 
 use std::fmt::Write as _;
 
-use l7r_records::features::archive::{plan_parts, request, tasks_parts, MD_BOUND};
+use l7r_records::features::archive::{plan_parts, request, MD_BOUND};
 
 use super::Hand;
 use crate::guides;
@@ -22,33 +22,7 @@ pub(super) fn rolled(hand: &Hand) -> Result<String, String> {
         Some(dir) => stubs::dropped(&hand.tree, &dir, hand.f.tasks())?,
         None => String::new(),
     };
-    Ok(back
-        + &stubs
-        + &plan_rolled(hand)?
-        + &tasks_rolled(hand)?
-        + &request_rolled(hand)?
-        + &guides_rolled(hand)?)
-}
-
-// The open tasks rolled over, as the plan is: the feature's tasks.md past the bar, with the boxes the builder filed or those landed
-// on the base since, into its `tasks/` parts (`archive::tasks_parts`, which stages them); what the hand-in says of it, "" where it
-// stood within the bar.
-fn tasks_rolled(hand: &Hand) -> Result<String, String> {
-    let Some(dir) = l7r_gate_task_base::place::spec_dir(&hand.tree, hand.f.feature())
-        .filter(|d| d.join(tasks_parts::SERIES.file).is_file())
-    else {
-        return Ok(String::new());
-    };
-    let parts = tasks_parts::write(&dir)?;
-    if parts.is_empty() {
-        return Ok(String::new());
-    }
-    // the directory from the root, open or closed
-    let rel = l7r_records::features::lookup::place_of(&dir).1;
-    Ok(format!(
-        "hand-in: {rel}/tasks.md was past the {MD_BOUND}-byte md-size bar, so it rolled over (477 T330): its oldest open tasks moved whole into {}\n",
-        parts.iter().map(|p| format!("{rel}/{p}")).collect::<Vec<_>>().join(", ")
-    ))
+    Ok(back + &stubs + &plan_rolled(hand)? + &request_rolled(hand)? + &guides_rolled(hand)?)
 }
 
 // The plan's roll-over; what the hand-in says of it, "" where it stood within the bar or the tree holds no plan of the feature.

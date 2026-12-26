@@ -20,13 +20,6 @@ fn a_row_s_spec_files_are_its_tasks_md_and_archive_paths_alone() {
         named("first-pass spec-lint: specs/open/features/465-a/tasks.md:22: a box twice; specs/open/features/465-a/tasks.md:23 too"),
         ["specs/open/features/465-a/tasks.md"]
     );
-    // a part that tasks.md rolled over into is taken as tasks.md is, and no counterpart is read after it
-    assert_eq!(
-        named(
-            "first-pass spec-lint: specs/open/features/465-a/tasks/01-t01-to-t09.md:4: a box twice (02-t10.md)"
-        ),
-        ["specs/open/features/465-a/tasks/01-t01-to-t09.md"]
-    );
     // a plan, a spec, a bare directory or a lock name no spec file the lane takes
     for row in [
         "first-pass plan-gate.sh: specs/open/features/465-a/plan.md: T11's stub",
@@ -170,7 +163,7 @@ fn a_prefix_s_rows_are_fixed_later_only_where_every_one_is() {
     ));
 }
 
-// Catches a path outside every feature taken as a spec file: only a feature's tasks, its parts and its archive are.
+// Catches a path outside every feature taken as a spec file: only a feature's tasks.md and its archive are.
 #[test]
 fn a_path_outside_every_feature_is_no_spec_file() {
     assert!(!spec_file("rust/gate/src/lib.rs"));
@@ -189,7 +182,7 @@ fn a_path_ends_at_a_row_s_punctuation_and_its_counterpart_is_a_bare_name() {
     for none in [
         "specs/open/features/465-a/archive/",
         "specs/open/features/465-a/archive/tasks-done/",
-        "specs/open/features/465-a/x/tasks/01-t01-to-t09.md",
+        "specs/open/features/465-a/x/tasks.md",
     ] {
         assert!(!spec_file(none), "{none}");
     }

@@ -101,7 +101,6 @@ pub mod pull_tasks;
 mod records;
 pub mod relaid;
 mod resolve;
-pub mod rolled;
 pub mod sections;
 mod settled;
 mod taken;

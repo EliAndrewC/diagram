@@ -274,18 +274,7 @@ fn a_change_the_gate_does_not_see_does_not_move_the_tree() {
         Some(b"a"),
         Some(b"b")
     )));
-    // a part the active feature's tasks.md rolled over into is a record as tasks.md is; another feature's is seen
-    assert!(is(change(
-        "specs/open/features/405-x/tasks/01-t01.md",
-        Some(b"a"),
-        Some(b"b")
-    )));
-    assert!(!is(change(
-        "specs/open/features/406-y/tasks/01-t01.md",
-        Some(b"a"),
-        Some(b"b")
-    )));
-    // so is a file of its rulings; another feature's, and a task's own file, are seen
+    // a file of the active feature's rulings is a record as tasks.md is; another feature's, and a task's own file, are seen
     assert!(is(change(
         "specs/open/features/405-x/rulings/a.jsonl",
         None,

@@ -472,11 +472,11 @@ fn features_of(rolling: &str) -> (&'static str, &'static str) {
     }
 }
 
-// A feature's open tasks.md and plan.md are rolled over by their one writer onto `staging` alone, after its merge, so a clone's or a
-// builder's copy past the bar is not judged. Their rolled parts still are, `make plan-split` named for a plan part.
+// A feature's open plan.md is rolled over by its one writer onto `staging` alone, after its merge, so a clone's or a builder's copy past
+// the bar is not judged. Its rolled parts still are, `make plan-split` named; and so is its tasks.md, which nothing rolls.
 // Asserts MARKDOWN_SIZE_CAPPED.one_writer_rolls.
 #[test]
-fn a_features_open_tasks_and_plan_are_left_to_their_writer_s_roll_over_and_a_part_is_judged() {
+fn a_features_open_plan_is_left_to_its_writer_s_roll_over_and_a_part_and_tasks_md_are_judged() {
     let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let rolling = std::fs::read_to_string(real.join(ROLLING)).unwrap();
     let (home, series) = features_of(&rolling);
@@ -497,10 +497,14 @@ fn a_features_open_tasks_and_plan_are_left_to_their_writer_s_roll_over_and_a_par
             (ROLLING, &rolling),
         ],
     );
-    put(&dir, &tasks, &bytes(3 * CAP));
     put(&dir, &plan, &bytes(3 * CAP));
     let said = run(&dir);
     assert_eq!(said.code, 0, "{}", said.stderr);
+    put(&dir, &tasks, &bytes(3 * CAP));
+    let grown = run(&dir);
+    assert_eq!(grown.code, 1, "{}", grown.stderr);
+    assert!(grown.stderr.contains(&tasks), "{}", grown.stderr);
+    put(&dir, &tasks, &bytes(CAP + 5));
     put(&dir, &part, &bytes(2 * CAP + 1));
     let refused = run(&dir);
     assert_eq!(refused.code, 1, "{}", refused.stderr);
@@ -611,11 +615,11 @@ fn a_feature_s_files_are_known_in_either_layout() {
         let part = super::by_hand(&format!("{home}/plan/01-a.md"));
         assert!(part.contains("`make plan-split F=498`"), "{home}: {part}");
         assert!(super::open_file(&format!("{home}/plan.md")), "{home}");
-        assert!(super::open_file(&format!("{home}/tasks.md")), "{home}");
+        assert!(!super::open_file(&format!("{home}/tasks.md")), "{home}");
         assert!(!super::open_file(&format!("{home}/spec.md")), "{home}");
     }
     assert_eq!(super::split("docs/request.md", "other"), "other");
-    assert!(!super::open_file("specs/open/standalone-tasks/tasks.md"));
+    assert!(!super::open_file("specs/open/standalone-tasks/plan.md"));
 }
 
 // A rolling part born since the base has no copy there, so its two sides' union past the bar is let through, up to twice the bar, as one

@@ -545,7 +545,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         .then(|| strip(&message).to_owned())
         .into_iter()
         .collect();
-    // the whole open tasks, a rolled-over part's too, and the standalone ones, which have no list
+    // the whole open tasks, and the standalone ones, which have no list
     let text = if l7r_records::features::spec_dir::has_tasks(dir) {
         crate::open_tasks::whole(dir)?
     } else {

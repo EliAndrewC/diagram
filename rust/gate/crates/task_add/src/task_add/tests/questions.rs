@@ -383,6 +383,7 @@ fn what_the_watchdog_leaves_is_filed_as_it_stands() {
         note: "to 2026-12-26T02:44:12Z, past 3 s: slow in 10 of 49 run(s), 60 s of slow runs together".to_owned(),
         asks: "Find it.".to_owned(),
         benefit: "1.0 min/day, the seconds its slow runs took in the day to 2026-12-26T02:44:12Z, by the watchdog".to_owned(),
+        ..Default::default()
     };
     let build = l7r_lane_facts::watch_filing::Filing {
         mark: "needless-tool-build".to_owned(),

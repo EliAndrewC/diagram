@@ -43,11 +43,6 @@ fn every_open_task_is_read_with_its_marks_in_a_tree_and_at_a_commit() {
         &format!("{feature}/tasks.md"),
         "- [ ] T01 [kind: docs/map] prices\n      research: physical, sources\n- [x] T02 done\n      research: sources\n- [ ] T03 bare\n",
     );
-    put(
-        &d,
-        &format!("{feature}/tasks/01-T04-to-T04.md"),
-        "- [ ] T04 [kind: no/such] of a part\n",
-    );
     put(&d, &format!("{feature}/tasks/notes.md"), "- [ ] T09 x\n");
     put(
         &d,
@@ -80,7 +75,6 @@ fn every_open_task_is_read_with_its_marks_in_a_tree_and_at_a_commit() {
     let expected = [
         work("417 T01", "docs/map", &[], &["physical", "sources"]),
         work("417 T03", "", &[], &[]),
-        work("417 T04", "", &[], &[]),
         work("417 T05", "", &["Lane", "Map"], &["rendering"]),
         work("standalone S1", "local/tooling", &["Research"], &[]),
         work("standalone S2", "local/map", &["Map"], &[]),

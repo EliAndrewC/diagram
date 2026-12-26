@@ -1,5 +1,5 @@
 // A feature's open file rolled over into parts: where the file (plan.md or tasks.md) runs past [`MD_BOUND`], the md-size bar, its
-// oldest units - a plan's task sections ([`super::plan_parts`]), a tasks.md's task blocks ([`super::tasks_parts`]) - move, whole
+// oldest units - a plan's task sections ([`super::plan_parts`]), a backfill's lines ([`super::backfill_parts`]) - move, whole
 // and in order, to `<dir>/<nn>-<first>-to-<last>.md` beside it. The file keeps its head, a list of the parts where the units stood,
 // and its newer units after the list's end mark, where a filing appends as before. A later run moves the oldest units after the end
 // mark into the next parts. A series may carry a second inside its file's head ([`Series::head`]: the plan's decisions), read back

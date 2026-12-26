@@ -16,15 +16,29 @@ use std::collections::{BTreeMap, HashSet};
 use l7r_queue::builder_queue::policy::held::{named_in, Crates};
 use l7r_records::features::archive::less::{less, Less};
 use l7r_records::features::archive::series::Series;
-use l7r_records::features::archive::{plan_parts, tasks_parts, DIR, RECORDS, REVIEW, TASKS_DONE};
+use l7r_records::features::archive::{plan_parts, DIR, RECORDS, REVIEW, TASKS_DONE};
 use l7r_records::features::lookup::{self, At, Feature, Folder, Place, Unit, SPECS};
 use l7r_records::features::numbered::Kind;
 use l7r_records::features::task_file::{self, listed_at, split};
 use l7r_records::features::task_turned::{holds, lists, turned, unpointed, Listed, Lists, Turned};
-use l7r_records::features::tasks::{id_key, line_id, OPEN, POINTER};
+use l7r_records::features::tasks::{self, id_key, line_id, OPEN, POINTER};
 use l7r_records::features::{archive, task_view, work_type};
 
 use super::{as_was, number, Sides, Work};
+
+// How work of before the move may hold a feature's open tasks: a `tasks.md` split into `tasks/<nn>-<first>-to-<last>.md` parts, listed
+// between two marks. It is read here alone, and nothing writes it.
+pub(super) const MARK: &str = "<!-- tasks split into tasks/ (477 T330): the open tasks that stood here are in the parts listed below, in order - a task's box is ticked, tagged and withdrawn in its part -->";
+pub(super) const END: &str =
+    "<!-- the open tasks' parts end here: a task below it was filed since the last split -->";
+const TASKS: Series = Series {
+    file: OPEN,
+    dir: tasks::DIR,
+    mark: MARK,
+    end: END,
+    head: None,
+    ..plan_parts::SERIES
+};
 
 // A task's file as text, read; none where its header is malformed.
 fn parsed(text: &str, open: bool) -> Option<Turned> {
@@ -137,7 +151,7 @@ impl Work<'_> {
         };
         let whole = |read: archive::Read| {
             (
-                tasks_parts::full_with(read),
+                TASKS.full_with(read),
                 Series {
                     head: None,
                     ..plan_parts::SERIES
@@ -411,14 +425,14 @@ impl Work<'_> {
     ) -> Result<(), String> {
         let path = format!("{home}/{file}");
         let part = file.split_once('/').is_some_and(|(dir, name)| {
-            [tasks_parts::DIR, plan_parts::DIR].contains(&dir)
+            [tasks::DIR, plan_parts::DIR].contains(&dir)
                 && name.starts_with(|c: char| c.is_ascii_digit())
         });
         if part || file == OPEN || file == plan_parts::PLAN {
             return Ok(());
         }
-        if file.starts_with(&format!("{}/F", tasks_parts::DIR))
-            || file.starts_with(&format!("{}/closed/F", tasks_parts::DIR))
+        if file.starts_with(&format!("{}/F", tasks::DIR))
+            || file.starts_with(&format!("{}/closed/F", tasks::DIR))
         {
             let read = |side: &Option<super::Entry>| {
                 let text = side.as_ref().and_then(|e| self.store.blob(&e.blob));

@@ -90,7 +90,7 @@ pub fn passed(clone: &Path, r: &Ranking) -> Vec<Passed> {
 // ([`super::super::facts::STAGING`] at `hand-in-base` `staged`, else `HEAD`). A box held then is work the close left behind on
 // purpose, not a finding filed after it, so [`passed`] does not name it. A feature no commit closes has no entry and each of its
 // open boxes is named, since no close dates it and hiding a box is the worse mistake. ONE `git log` over every feature's spec,
-// then a few git reads a feature (its tasks.md, that file's parts, its task files); asked only where an open box is left to name.
+// then a few git reads a feature (its tasks.md, its task files); asked only where an open box is left to name.
 //
 // KEPT BY GENERATION: at `staged` each feature's boxes at its close are kept in [`KEPT`] under its directory's tree id at
 // `staging` (the task index's generation, [`super::super::task_index`]), and the log walks only the features whose generation
@@ -189,20 +189,7 @@ fn closes(clone: &Path, rev: &str, features: &[&str]) -> HashMap<String, BTreeSe
     for (feature, sha) in closes {
         let read =
             l7r_records::features::spec_dir::blobs(clone, &sha, &[format!("{feature}/tasks.md")]);
-        let open = read.into_values().flatten().next().unwrap_or_default();
-        // a rolled-over tasks.md is read whole, its parts at the closing commit too
-        let parts: Vec<String> = l7r_records::features::archive::tasks_parts::listed(&open)
-            .iter()
-            .map(|p| format!("{feature}/{p}"))
-            .collect();
-        let more = l7r_records::features::spec_dir::blobs(clone, &sha, &parts);
-        let text = l7r_records::features::archive::tasks_parts::full_with(&|n| {
-            if n == l7r_records::features::tasks::OPEN {
-                Some(open.clone())
-            } else {
-                more.get(&format!("{feature}/{n}")).cloned().flatten()
-            }
-        });
+        let text = read.into_values().flatten().next().unwrap_or_default();
         // a task that is a file of its own is one of them
         let files = l7r_records::features::task_view::of_named(clone, &sha, &feature);
         let text = l7r_records::features::task_view::added("tasks.md", text, &files);

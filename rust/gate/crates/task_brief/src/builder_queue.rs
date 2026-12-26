@@ -300,7 +300,7 @@ pub(crate) fn dispatch(p: &Pool, feature: &str) -> String {
 // syncs from main alone, so from the clone's files a task filed by a hand-in could not be waited on until its batch reached main, though
 // `make builder-next` offers it.
 fn boxes(p: &Pool, dir: &Path) -> (String, String) {
-    // the whole open tasks, a rolled-over part's too, here and on `staging`
+    // the whole open tasks, here and on `staging`
     let mut open = l7r_records::features::tasks::open_text(dir).unwrap_or_default();
     let mut done = l7r_records::features::tasks::done_text(dir).unwrap_or_default();
     if l7r_lane_facts::knobs::hand_in_base(&p.common) == Ok(builder_pool::Base::Staged) {

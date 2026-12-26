@@ -16,7 +16,7 @@
     {"kind": "tool", "what": "rust/guard/shared/records/src/features/archive/series.rs and request.rs move a feature's open files into parts, whole units at a time"},
     {"kind": "tool", "what": "rust/gate/crates/land_filing/src/guides.rs rolls a gate crate's row index over by topic, for the hand-in and the filing"},
     {"kind": "tool", "what": "rust/gate/crates/land_carry/src/carry/ledger.rs (rolled) moves a merged ledger part's rows past the bar, for the carry and the filing"},
-    {"kind": "tool", "what": "rust/gate/crates/land_hand_in/src/hand_in/plan.rs and rust/gate/crates/land_filing/src/file_staged/settled.rs roll the open plan and tasks over as they write onto staging"}
+    {"kind": "tool", "what": "rust/gate/crates/land_hand_in/src/hand_in/plan.rs and rust/gate/crates/land_filing/src/file_staged/settled.rs roll the open plan over as they write onto staging"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "the files over the bar, the baseline's rows, the files over it with no row and the rolled parts over it, counted by the commands in a run's commands.txt"}
@@ -35,7 +35,6 @@
     {"tests": "rust/guard/shared/records/src/features/archive/backfill_parts/tests.rs", "why": "the file name of a part whose line has no question number"},
     {"tests": "rust/guard/shared/records/src/features/archive/plan_parts/tests.rs", "why": "a plan with nothing to roll, the tidying of an emptied part, and how a part's path and a heading are read"},
     {"tests": "rust/guard/shared/records/src/features/archive/request/tests.rs", "why": "a request with nothing to roll, and how the helpers read text that is no part"},
-    {"tests": "rust/guard/shared/records/src/features/archive/tasks_parts/tests.rs", "why": "a tasks.md with nothing to roll, a fenced task line, and the tidying of an emptied part"},
     {"tests": "rust/guard/shared/records/src/features/archive/tests.rs", "why": "the cut of a feature's finished records, PLAN_READ_BY_SECTION's"}
   ]
 }

@@ -32,16 +32,16 @@ fn stood_at(root: &Path, rev: &str, feature: &str) -> String {
     }
 }
 
-// Whether [`Side::at`] reads the file `rel` of a feature: its plan, its tasks, or their parts and archive.
+// Whether [`Side::at`] reads the file `rel` of a feature: its plan and its parts, its tasks, or their archive.
 fn read_here(rel: &str) -> bool {
     let parts = [
         archive::plan_parts::DIR,
-        archive::tasks_parts::DIR,
+        l7r_records::features::tasks::DIR,
         archive::DIR,
     ];
     let own = [
         archive::plan_parts::PLAN,
-        archive::tasks_parts::SERIES.file,
+        l7r_records::features::tasks::OPEN,
         archive::PLAN_DONE,
         archive::TASKS_DONE,
     ];
@@ -64,7 +64,7 @@ impl Side {
         Self {
             tasks: joined(
                 &joined(
-                    &archive::tasks_parts::full_with(&at),
+                    &at(l7r_records::features::tasks::OPEN).unwrap_or_default(),
                     &task_view::lines(&files, true),
                 ),
                 &joined(

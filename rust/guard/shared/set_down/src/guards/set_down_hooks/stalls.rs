@@ -203,7 +203,7 @@ fn numbered(root: &Path, number: &str) -> Vec<Feature> {
         .filter(|d| l7r_records::features::spec_dir::has_tasks(d))
         .filter_map(|d| {
             let name = d.file_name()?.to_string_lossy().into_owned();
-            // a tasks.md too long for one file is read with its parts
+            // tasks.md's lines and the tasks that are files
             let text = l7r_records::features::tasks::open_text(d).ok()?;
             Some(Feature {
                 boxes: open_boxes(&text),

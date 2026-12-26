@@ -1,26 +1,11 @@
-// A feature's tasks, the open ones in `tasks.md` and the ticked ones archived in `tasks-done.md`.
-//
-// WHY: a long feature's tasks.md would hold mostly ticked tasks, read whole by every session and agent that opens it to find the
-// few still open. A ticked task is finished text: the tick's archive step moves its block - its `- [x] Tnn` line and the indented
-// lines under it - into `tasks-done.md`, as it moves a finished plan section from plan.md to plan-done.md.
+// A feature's tasks: each is a file of its own in `tasks/` (`task_file`), and `tasks.md` keeps the feature's GM review line. A task still
+// a line of `tasks.md` is read there too. The tasks ticked while a task was a line stand in `tasks-done.md` and its parts; nothing
+// moves a line there any more.
 //
 // THE ONE READER. Every reader that needs the ticked tasks - the feature state, the next free id, the closing check, the tick's own
 // "already ticked", the research boxes, the feature report, the push's plan check, the feature-approval guard - reads both files
-// through [`all_text`] (or [`joined`], where the texts come from `git show`); a reader of the open tasks alone reads tasks.md with
-// its parts ([`open_text`]). It lives here, in the guard, because the guard cannot build on the gate's crates and both read it.
-//
-// WHAT MOVES, AND WHAT STAYS:
-// - every ticked task with an id (`- [x] T<n>`) whose lines hold no open box: a ticked task with a box still open under it is not
-//   done and still holds a landing (`holding_with` reads it in tasks.md), so it stays;
-// - NO "most recent few" are kept: nothing reads a ticked task from tasks.md - the archive step's caller prints what it moved, the
-//   land's commit names it, `git log` holds its time and the verify note travels with its block - so a kept window would be a
-//   number with no reason;
-// - the GM-review box (`- [ ] GM review (make gm-reviewed F=<n>) [lands-open]`) has no task id and never moves: `make gm-reviewed`,
-//   `ensure_box` and the state rule's "landed, the GM's box open" read it in tasks.md; nor do the phase headings, the `##
-//   Occasions` section the reviews read, or any prose;
-// - tasks-done.md holds the blocks in task order (by id), each byte for byte, under one header line; tasks.md gets ONE pointer line
-//   under its title. No marker is left where a block stood: the tick ends a task's block at the next column-0 `- [` or `## ` and
-//   keeps only box lines after its `verify:` line, so a column-0 marker below a task would be eaten by that task's next tick.
+// through [`all_text`] (or [`joined`], where the texts come from `git show`); a reader of the open tasks alone reads [`open_text`]. It
+// lives here, in the guard, because the guard cannot build on the gate's crates and both read it.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -32,13 +17,14 @@ use super::{re, read_text, task_view};
 
 // The open tasks' file.
 pub const OPEN: &str = "tasks.md";
+// The directory of a feature's tasks, feature-relative: each open one's file, and the finished ones' in its `closed/`.
+pub const DIR: &str = "tasks";
 // The archived tasks' file.
 pub const DONE: &str = "tasks-done.md";
-// The one line tasks.md carries once a task has moved.
+// The line a tasks.md carries whose ticked lines were moved out of it.
 pub const POINTER: &str = "Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.";
 
-static TICKED: LazyLock<Regex> = LazyLock::new(|| re(r"^- \[[xX]\] ([ST](\d+)([a-z]?))\b"));
-static ANY_BOX: LazyLock<Regex> = LazyLock::new(|| re(r"^- \[[ xX]\] "));
+static TICKED: LazyLock<Regex> = LazyLock::new(|| re(r"^- \[[xX]\] ([ST]\d+[a-z]?)\b"));
 // A task line's id: a column-0 box with a `T<n>` id, or a standalone task's `S<n>` (spec-lint's check 7 reads ids by it too).
 static ID_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^- \[[ xX]\] ([ST]\d+[a-z]?)\b"));
 
@@ -174,16 +160,13 @@ pub fn joined(open: &str, done: &str) -> String {
     format!("{open}{gap}{done}")
 }
 
-// The open tasks of feature directory `d` ("" where tasks.md is not a file): tasks.md as it stood unsplit, its rolled-over parts
-// read in their place (`archive::tasks_parts`).
+// The open tasks of feature directory `d` ("" where tasks.md is not a file): the lines of tasks.md, then those of the tasks
+// that are files.
 //
 // # Errors
 // A tasks.md that cannot be read.
 pub fn open_text(d: &Path) -> Result<String, String> {
-    let mut text = text_if_file(&d.join(OPEN))?;
-    if !super::archive::tasks_parts::listed(&text).is_empty() {
-        text = super::archive::tasks_parts::full(d);
-    }
+    let text = text_if_file(&d.join(OPEN))?;
     Ok(joined(
         &text,
         &task_view::lines(&task_view::of_dir(d), true),
@@ -302,11 +285,8 @@ impl TextsAt {
             .iter()
             .flat_map(|(_, s)| {
                 let read = |rel: &str| first.get(&format!("{s}/{rel}")).cloned().flatten();
-                // the open tasks' rolled-over parts read in the same second call
-                let open = super::archive::tasks_parts::listed(&read(OPEN).unwrap_or_default());
                 super::archive::part_paths(&read, DONE)
                     .into_iter()
-                    .chain(open)
                     .map(move |p| format!("{s}/{p}"))
                     .collect::<Vec<_>>()
             })
@@ -320,7 +300,7 @@ impl TextsAt {
                 first.get(&at).or_else(|| more.get(&at)).cloned().flatten()
             };
             let done = super::archive::text(&read, DONE);
-            let open = super::archive::tasks_parts::full_with(&read);
+            let open = read(OPEN).unwrap_or_default();
             let open = joined(&open, &task_view::lines(&files, true));
             let done = joined(&done, &task_view::lines(&files, false));
             self.texts.insert(key, joined(&open, &done));
@@ -472,17 +452,6 @@ pub fn archived(done: &str, task: &str) -> bool {
     })
 }
 
-// A task's place in task order: its number, then its letter; a block with no id after every one that has.
-fn order(block: &str) -> (u128, String) {
-    TICKED
-        .captures(block.lines().next().unwrap_or(""))
-        .ok()
-        .flatten()
-        .map_or((u128::MAX, String::new()), |c| {
-            (c[2].parse().unwrap_or(u128::MAX), c[3].to_owned())
-        })
-}
-
 fn blank(line: &str) -> bool {
     line.trim().is_empty()
 }
@@ -507,156 +476,6 @@ pub(super) fn block_end(lines: &[&str], at: usize) -> usize {
         }
     }
     end
-}
-
-// The ticked blocks among `lines`, a tasks.md's or a part's, that may move, as (first line, end) line ranges.
-fn movable(lines: &[&str]) -> Vec<(usize, usize)> {
-    let mut out = Vec::new();
-    let mut i = 0;
-    while i < lines.len() {
-        if TICKED.is_match(lines[i]).unwrap_or(false) {
-            let end = block_end(lines, i);
-            if !lines[i + 1..end].iter().any(|l| l.contains("- [ ]")) {
-                out.push((i, end));
-            }
-            i = end;
-        } else {
-            i += 1;
-        }
-    }
-    out
-}
-
-// The blocks of an archive: from each column-0 box to the next, their trailing blank lines dropped; and the header above the first.
-fn split_done(done: &str) -> (String, Vec<String>) {
-    let mut head = String::new();
-    let mut blocks: Vec<String> = Vec::new();
-    for line in done.split_inclusive('\n') {
-        if ANY_BOX.is_match(line).unwrap_or(false) {
-            blocks.push(String::new());
-        }
-        match blocks.last_mut() {
-            Some(b) => b.push_str(line),
-            None => head.push_str(line),
-        }
-    }
-    for b in &mut blocks {
-        let kept = b.trim_end().len();
-        b.truncate(kept);
-        b.push('\n');
-    }
-    (head, blocks)
-}
-
-// tasks.md with the pointer line under its title (or at its top), once.
-fn with_pointer(text: &str) -> String {
-    if text.lines().any(|l| l == POINTER) {
-        return text.to_owned();
-    }
-    let mut lines: Vec<&str> = text.split_inclusive('\n').collect();
-    let at = match lines.iter().position(|l| l.starts_with("# ")) {
-        Some(h) if lines.get(h + 1).is_some_and(|l| blank(l)) => h + 2,
-        Some(h) => {
-            lines.insert(h + 1, "\n");
-            h + 2
-        }
-        None => 0,
-    };
-    let line = format!("{POINTER}\n");
-    lines.insert(at, "\n");
-    lines.insert(at, &line);
-    lines.concat()
-}
-
-// What moves: (tasks.md's new text, tasks-done.md's new text, the ids moved in task order), or None when no ticked task may move.
-// `name` is the feature directory's name, for a new archive's header.
-#[must_use]
-pub fn archive_text(open: &str, done: &str, name: &str) -> Option<(String, String, Vec<String>)> {
-    let lines: Vec<&str> = open.split_inclusive('\n').collect();
-    let moving = movable(&lines);
-    if moving.is_empty() {
-        return None;
-    }
-    let mut kept = String::new();
-    let mut moved: Vec<String> = Vec::new();
-    let mut next = 0;
-    for &(start, end) in &moving {
-        kept.extend(lines[next..start].iter().copied());
-        let mut block = lines[start..end].concat();
-        if !block.ends_with('\n') {
-            block.push('\n');
-        }
-        moved.push(block);
-        next = end;
-        // the blank line that separated the block from what came before goes with it where a blank line follows too
-        if kept.ends_with("\n\n") || kept.is_empty() {
-            while lines.get(next).is_some_and(|l| blank(l)) {
-                next += 1;
-            }
-        }
-    }
-    kept.extend(lines[next..].iter().copied());
-    let (mut head, mut blocks) = split_done(done);
-    if head.trim().is_empty() {
-        head = format!("# {name} - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)\n\n");
-    }
-    let mut ids: Vec<&String> = moved.iter().collect();
-    ids.sort_by_key(|b| order(b));
-    let ids: Vec<String> = ids
-        .into_iter()
-        .filter_map(|b| TICKED.captures(b).ok().flatten().map(|c| c[1].to_owned()))
-        .collect();
-    blocks.extend(moved);
-    // a stable sort: an id archived twice keeps both blocks, in the order they came, for the spec lint's check 7 to name
-    blocks.sort_by_key(|b| order(b));
-    Some((
-        with_pointer(&kept),
-        format!("{head}{}", blocks.concat()),
-        ids,
-    ))
-}
-
-// Move every ticked task of `d` that may move from tasks.md to tasks-done.md ([`archive_text`]); the ids moved, none when tasks.md is
-// absent or nothing may move. The archive is written first: a failure between the two writes leaves a task in both files, which the
-// spec lint's duplicate check names, never in neither.
-//
-// # Errors
-// A file that cannot be read or written.
-pub fn archive(d: &Path) -> Result<Vec<String>, String> {
-    let path = d.join(OPEN);
-    if !path.is_file() {
-        return Ok(Vec::new());
-    }
-    let name = super::py_name(d);
-    // the flat tail alone: a split feature's parts are folded, never rewritten
-    let mut done = text_if_file(&d.join(DONE))?;
-    let (mut opens, mut ids) = (Vec::new(), Vec::new());
-    // the parts first, the oldest tasks, then tasks.md: the ids in the order the whole open text holds them
-    let mut files = super::archive::tasks_parts::files(d);
-    files.rotate_left(1);
-    for file in files {
-        if let Some((open, now, moved)) = archive_text(&read_text(&file)?, &done, &name) {
-            done = now;
-            ids.extend(moved);
-            // the pointer line is tasks.md's alone: a part keeps its opening line first
-            let open = match open.strip_prefix(&format!("{POINTER}\n\n")) {
-                Some(rest) if file != d.join(OPEN) => rest.to_owned(),
-                _ => open,
-            };
-            opens.push((file, open));
-        }
-    }
-    if opens.is_empty() {
-        return Ok(Vec::new());
-    }
-    let write =
-        |p: &Path, t: &str| std::fs::write(p, t).map_err(|e| format!("{}: {e}", p.display()));
-    write(&d.join(DONE), &done)?;
-    for (file, open) in &opens {
-        write(file, open)?;
-    }
-    super::archive::tasks_parts::tidy(d)?;
-    Ok(ids)
 }
 
 pub mod listed;

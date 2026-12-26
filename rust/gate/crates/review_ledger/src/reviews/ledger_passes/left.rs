@@ -60,7 +60,7 @@ pub struct Landing<'a> {
 // Has `feature`'s `tasks.md` an open line (`- [ ] T5 ...`) for `task`? An open line is asked for, not the lack of a ticked one: a
 // withdrawn or renumbered task is ticked nowhere, and its row, left to a landing that never comes, would never be written.
 fn open(repo: &Path, feature: &str, task: &str) -> bool {
-    // read whole, a rolled-over tasks.md's parts too
+    // tasks.md's lines and the tasks that are files
     let text =
         l7r_records::features::task_view::open_tasks(&l7r_gate_core::spec_dir::dir(repo, feature));
     text.lines().any(|line| {

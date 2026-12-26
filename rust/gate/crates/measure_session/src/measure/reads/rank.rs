@@ -67,7 +67,7 @@ const CLASSES: [(&str, &[&str]); 8] = [
         "check bundles /tmp/l7r-check/*/MANIFEST.md",
         &[r"^/tmp/l7r-check/.*MANIFEST\.md$"],
     ),
-    // the parts of a rolled-over tasks.md are counted with it
+    // the tasks that are files are counted with it
     (
         "a feature's tasks.md",
         &["^", PATTERN, r"[^/]+/tasks(\.md|/[^/]+\.md)$"],

@@ -126,7 +126,6 @@ fn a_list_holds_every_task_file_the_malformed_ones_with_their_faults() {
         &good("F498.T01"),
     );
     put("open/features/498-x/tasks/notes.txt", "no task\n");
-    // a name opening with a digit is a part's in a feature alone
     put("open/standalone-tasks/123.md", &good("123"));
     put("open/standalone-tasks/F498.T07.md", &good("F498.T07"));
     put("open/standalone-tasks/S2.md", &good("2"));
@@ -155,6 +154,7 @@ fn a_list_holds_every_task_file_the_malformed_ones_with_their_faults() {
         assert_eq!(
             shown(listed(at, Some(&home)).unwrap()),
             [
+                &format!("01-t02 open: {nameless}"),
                 "F497.T01 open: it is none of 498-x, whose folder it stands in",
                 "F498.T06 open: t",
                 "S9 open: it is none of 498-x, whose folder it stands in",

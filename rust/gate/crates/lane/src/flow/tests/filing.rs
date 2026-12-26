@@ -178,7 +178,7 @@ fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
 // unfilled stub; the next filing archives the box. `develop` takes neither until the promotion, then both: the tick beside the stub it
 // still held would have the plan gate refuse the batch.
 #[test]
-fn a_withdrawal_s_tick_archived_by_the_next_filing_reaches_develop_with_its_stub_s_removal() {
+fn a_withdrawal_s_tick_filed_by_the_next_filing_reaches_develop_with_its_stub_s_removal() {
     let w = World::new("flow-filing-withdrawn");
     let c = &w.coordinator;
     let by = l7r_lane::tiers::By {

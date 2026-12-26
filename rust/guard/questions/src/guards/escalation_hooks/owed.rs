@@ -700,8 +700,7 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
             Err(filing())
         };
     }
-    // the box is tagged in the file it stands in, a rolled-over tasks.md's part where one holds it
-    let path = l7r_records::features::archive::tasks_parts::holding(dir, id);
+    let path = dir.join(l7r_records::features::tasks::OPEN);
     let text = std::fs::read_to_string(&path).unwrap_or_default();
     let open = format!("- [ ] {id} ");
     let Some(at) = text.lines().position(|l| l.trim_start().starts_with(&open)) else {

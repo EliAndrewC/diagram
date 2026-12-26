@@ -61,7 +61,7 @@ fn handed(root: &Path, dir: &Path, task: &str) -> Option<(String, String)> {
                 .then(|| l["commit"].as_str().map(str::to_owned))
                 .flatten()
         })?;
-    // the commit's whole open tasks, its rolled-over parts and the task files among them, wherever the feature's directory stands in it
+    // the commit's whole open tasks, the task files among them, wherever the feature's directory stands in it
     let home = l7r_gate_task_base::feature_path_at(root, &sha, &name)?;
     let show = |rel: &str| {
         let shown = crate::git_out(root, &["show", &format!("{sha}:{home}/{rel}")]).ok()?;

@@ -32,7 +32,7 @@ use l7r_base::escape::enough;
 use l7r_event_log::guards::event_log_hooks::append_row_with;
 use l7r_gate_plan::plan::template::without_stub;
 use l7r_queue::builder_queue::policy::completes;
-use l7r_records::features::archive::{plan_parts, tasks_parts};
+use l7r_records::features::archive::plan_parts;
 use l7r_records::features::moved::{self, ids, Move};
 use l7r_records::features::{gm_box_open, lookup::is_home_dir, marks, task_view, tasks as archive};
 use l7r_text::builder_pool;
@@ -311,7 +311,7 @@ fn read_of(root: &Path, d: &Path, tasks: &[String], own: Option<&Path>) -> Raise
         log.push(&unlanded);
     }
     Ok(Read {
-        // the whole open tasks, those in a rolled-over part too, where such a box is ticked
+        // the whole open tasks, where such a box is ticked
         tasks: crate::open_tasks::whole(d)?,
         done: archive::done_text(d)?,
         review: l7r_records::features::review_record::value(d).unwrap_or(Value::Null),
@@ -393,7 +393,10 @@ fn withdraw(
         text = ticked(&text, t, date, why);
         let own = task_view::holding(&files, t).filter(|f| f.open);
         // a task that is a file of its own is closed as a tick closes it
-        let held = own.map_or_else(|| tasks_parts::holding(&d, t), |f| root.join(&f.path));
+        let held = own.map_or_else(
+            || d.join(l7r_records::features::tasks::OPEN),
+            |f| root.join(&f.path),
+        );
         let mut said = String::new();
         for (path, plan, changed) in &mut plans {
             if let Ok(Some(left)) = without_stub(plan, t) {

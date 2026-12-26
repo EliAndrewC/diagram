@@ -435,7 +435,7 @@ pub(super) fn tick_held(
         &owned
     };
     let tasks = l7r_records::features::tasks::joined(
-        // read whole, a rolled-over tasks.md's parts too
+        // tasks.md's lines and the tasks that are files
         &super::once::tasks(spec_dir),
         &super::once::tasks_done(spec_dir),
     );

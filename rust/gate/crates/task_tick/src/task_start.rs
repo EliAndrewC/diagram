@@ -223,7 +223,7 @@ fn start(
         .to_string_lossy()
         .into_owned();
     let common = PathBuf::from(common_text(cwd)?);
-    // the whole open tasks, a rolled-over part's too, and the standalone ones, which have no list
+    // the whole open tasks, and the standalone ones, which have no list
     let text = if l7r_records::features::spec_dir::has_tasks(&d) {
         crate::open_tasks::whole(&d)?
     } else {

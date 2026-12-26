@@ -4,8 +4,7 @@
 // though the two changes have nothing to do with each other. The rules, the carry's own:
 //
 // - A `specs/open/features/*/tasks.md` is merged by the union of its blocks, each a list line with the lines under it (`carry`'s `tasks_union`), the
-//   first side's before the other's: the box one side archived is gone, the other's new box kept. A box one side rolled over into a
-//   part is no removal, and the other side's edit of it is laid in that part (`carry/rolled.rs`).
+//   first side's before the other's: the box one side archived is gone, the other's new box kept.
 // - A `specs/open/features/*/plan.md` is merged by section (`carry/sections.rs`). The commit taken in stands as that rule's clone, the side whose
 //   archive markers count, as `pull_archive.rs`'s `by_section` stands main: a section it archived is dropped, the other side's new
 //   ones are kept. A section one side archived and the other edited is archived, and the edit is written into its part once the
@@ -29,17 +28,16 @@ use std::path::Path;
 
 use l7r_records::features::archive::merge::flat;
 
-use super::super::carry::{keyed, once, plan_file, rolled, sections, tasks_md, tasks_union};
+use super::super::carry::{keyed, once, plan_file, sections, tasks_md, tasks_union};
 use super::super::tree_edit::Edits;
 use super::super::unfinished::{git, lines, merge_tree};
 
-// A path's merged text, with what is still to be written into parts: a plan's sections that one side archived and the other edited, and
-// a tasks.md's box edits owed to the part the other side rolled the box into.
-type Ruled = (String, Vec<sections::Carried>, Vec<rolled::Moved>);
+// A path's merged text, with what is still to be written into parts: a plan's sections that one side archived and the other edited.
+type Ruled = (String, Vec<sections::Carried>);
 
 // One conflicted path's text merged by its file's rule, or why it is left. `blobs` are its three stages: the base, ours and theirs.
 // Ours is the tip the commit is laid on: `staging`'s in [`super::under_staging`], the green snapshot
-// for a promotion. `sides_at` is the commits ours and theirs, asked which of them archived a plan section or rolled a box over.
+// for a promotion. `sides_at` is the commits ours and theirs, asked which of them archived a plan section.
 fn ruled(
     tree: &Path,
     path: &str,
@@ -62,16 +60,15 @@ fn ruled(
     // a file of records under keys, where no driver settled it in git's own merge
     if let (Some(was), Some(o), Some(t)) = (&was, &ours, &theirs) {
         if let Some(text) = keyed::merged(path, [was, o, t]) {
-            return Ok((text?, Vec::new(), Vec::new()));
+            return Ok((text?, Vec::new()));
         }
     }
     // a feature's done files, both sides' sections kept
     if let (Some(record), Some(o), Some(t)) = (flat::record_of(path), &ours, &theirs) {
         return flat::merged(record, was.as_deref(), o, t)
-            .map(|(text, _)| (text, Vec::new(), Vec::new()))
+            .map(|(text, _)| (text, Vec::new()))
             .ok_or_else(|| "one side changed a section the other holds too".to_owned());
     }
-    // tasks.md or a rolled-over part of it
     let tasks = tasks_md(path);
     // plan.md or a rolled-over part of it
     if !tasks && !plan_file(path) {
@@ -81,17 +78,12 @@ fn ruled(
         return Err("a side lacks it".to_owned());
     };
     if tasks {
-        // a box one side rolled over into a part is no removal: the other side's edit goes to the part
-        let parts = rolled_parts::joined(tree, sides_at, path)?;
-        let (sides, moved) = rolled::unrolled([&was, &ours, &theirs], [&parts[0], &parts[1]]);
-        let text = union(tree, path, sides_at, [&sides[0], &sides[1], &sides[2]])?;
-        Ok((text, Vec::new(), moved))
+        let text = union(tree, path, sides_at, [&was, &ours, &theirs])?;
+        Ok((text, Vec::new()))
     } else {
         // the commit taken in stands as the rule's clone
         let texts = [was.as_str(), theirs.as_str(), ours.as_str()];
-        let (text, carried) =
-            sections::archived::of_commits(tree, path, sides_at.1, sides_at.0, texts)?;
-        Ok((text, carried, Vec::new()))
+        sections::archived::of_commits(tree, path, sides_at.1, sides_at.0, texts)
     }
 }
 
@@ -129,13 +121,8 @@ pub(super) fn merged(
     let merge = merge_tree(tree, &[], None, [ours, theirs])?;
     let written = merge.tree;
     if merge.rc == 0 {
-        // a box one side rolled into a part and the other edited: git's text merge lays the edit under another box
-        let (_, base) = git(tree, &["merge-base", ours, theirs])?;
-        return Ok(
-            rolled_parts::clean(tree, base.trim(), [ours, theirs], &written)
-                .and_then(|of| laid_once(tree, [ours, theirs], &of))
-                .and_then(|of| archived_box::once_filed(tree, [ours, theirs], &of)),
-        );
+        return Ok(laid_once(tree, [ours, theirs], &written)
+            .and_then(|of| archived_box::once_filed(tree, [ours, theirs], &of)));
     }
     // a path's stages stand together
     let mut paths: Vec<Conflicted> = Vec::new();
@@ -283,7 +270,6 @@ fn settled(
     let (mut files, mut gone) = (Vec::new(), Vec::new());
     let mut features: Vec<&str> = Vec::new();
     let mut archived = Vec::new();
-    let mut moved = Vec::new();
     for Conflicted { path, mode, blobs } in paths {
         if let Some(d) = archive_index::feature_of(path) {
             if !features.contains(&d) {
@@ -299,21 +285,13 @@ fn settled(
             continue;
         }
         let blobs = [0, 1, 2].map(|i| blobs[i].as_deref());
-        let (text, carried, boxes) =
+        let (text, carried) =
             ruled(tree, path, blobs, sides_at).map_err(|why| format!("{path} ({why})"))?;
         files.push((mode.clone(), path.clone(), text));
         archived.push((path, carried));
-        moved.extend(boxes.into_iter().map(|m| (path.clone(), m)));
     }
     let of = written(tree, of, &files, &gone)?;
     let of = archive_index::settled(tree, &of, &features, paths, sides_at)?;
-    // a box's edit into the part the other side rolled it into
-    let into = rolled_parts::carried(tree, &of, &moved)?;
-    let of = if into.is_empty() {
-        of
-    } else {
-        written(tree, &of, &into, &[])?
-    };
     // a section one side archived: the other's words into its part, now the parts are settled
     let mut parts = Vec::new();
     for (path, carried) in archived {
@@ -331,4 +309,3 @@ fn settled(
 mod archive_index;
 mod archived_box;
 mod known;
-mod rolled_parts;

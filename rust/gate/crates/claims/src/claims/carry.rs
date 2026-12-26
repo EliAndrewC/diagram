@@ -80,13 +80,8 @@ fn read_or_empty(path: &Path) -> Result<String, Fail> {
 // The open task ids of a feature's tasks.md.
 pub fn open_ids(d: &Path) -> Result<HashSet<String>, Fail> {
     let text = read_or_empty(&d.join("tasks.md"))?;
-    // read whole, a rolled-over tasks.md's parts and the tasks that are files of their own too
+    // with the tasks that are files of their own
     let files = l7r_records::features::task_view::of_dir(d);
-    let text = if l7r_records::features::archive::tasks_parts::listed(&text).is_empty() {
-        text
-    } else {
-        l7r_records::features::archive::tasks_parts::full(d)
-    };
     Ok(open_in(&tasks::joined(
         &text,
         &l7r_records::features::task_view::lines(&files, true),
@@ -326,7 +321,7 @@ fn carrying(line: &str, keys: &[String], by: &str) -> String {
     format!("{body}; carried by {by}: {}{tail}", keys.join(", "))
 }
 
-// `keys` carried into the open `task` of the feature directory `d` where it stands: its own file, tasks.md or a rolled-over part, whose
+// `keys` carried into the open `task` of the feature directory `d` where it stands: its own file or tasks.md, whose
 // path it gives. `done` is the feature's archived tasks.
 fn into_open(
     d: &Path,
@@ -336,10 +331,9 @@ fn into_open(
     ruling: &str,
 ) -> Result<PathBuf, String> {
     let own = task_view::file_of(d, task);
-    let at = own.as_ref().map_or_else(
-        || l7r_records::features::archive::tasks_parts::holding(d, task),
-        |(path, _)| path.clone(),
-    );
+    let at = own
+        .as_ref()
+        .map_or_else(|| d.join(tasks::OPEN), |(path, _)| path.clone());
     let text = read_text(&at)?;
     let by = if ruling.is_empty() {
         "the claims gate (385 FR-013)".to_owned()
@@ -375,7 +369,7 @@ fn into_open(
 pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<String, String> {
     let done = tasks::done_text(d)?;
     let (at, task) = if task.is_empty() {
-        // the next id over every task, a rolled-over part's too
+        // the next id over every task, line or file
         let all = tasks::joined(&task_view::open_tasks(d), &done);
         new_task(d, &all, keys, ruling)?
     } else {
@@ -456,7 +450,7 @@ pub fn known_drifts(
                 Some(p) => {
                     // the standalone tasks' home has no list
                     read_or_empty(p)?;
-                    // read whole, a rolled-over tasks.md's parts too
+                    // tasks.md's lines and the tasks that are files
                     let text =
                         l7r_records::features::task_view::open_tasks(p.parent().unwrap_or(p));
                     re(&format!(r"(?m)^- \[ \] {task} .*$"))

@@ -23,7 +23,7 @@ plan-section:   ## [project] print exactly a task's plan sections (its every own
 	@: "READ UNBUILT (470 T83): a section is read, never judged, so it runs develop's shared tools build (L7R_GATE_TOOLS) where the tools are on, else the tree's own binary stale or not (L7R_GATE_STALE_OK), building only where the tree has none - its build waited ~3 min on a build slot pre-warm and make done held (474 T21's and 472 T19's builders, 2026-12-03)"
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan section "$(or $(F),$(SPECIFY_FEATURE))" "$(or $(T),$(if $(STEP),Step $(STEP),$(HEADING)))" $(if $(CITED),--cited,)
 
-plan-archive:   ## [project] move a plan's finished sections (every task ticked, no review asked: the tick is the gate, 464 T141) into plan-done.md, which no review reads (feature 375 FR-044), and the ticked tasks into tasks-done.md (449 T142) - the tick does both; this runs it by hand   F=<feature>
+plan-archive:   ## [project] move a plan's finished sections (every task ticked, no review asked: the tick is the gate, 464 T141) into plan-done.md, which no review reads (feature 375 FR-044) - the tick does it; this runs it by hand   F=<feature>
 	@if [ -z "$(F)" ]; then printf 'make plan-archive: F=<feature> is required\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan archive "$(F)"
 

@@ -80,45 +80,6 @@ fn task(n: usize) -> String {
     )
 }
 
-// A builder's tree adds boxes that carry its feature's tasks.md past the md-size bar. The hand-in rolls it over into its `tasks/` parts
-// (`tasks_parts`) as it rolls the plan, so that the commit holds tasks.md within the bar and every box is read back whole.
-// Asserts MARKDOWN_SIZE_CAPPED.one_writer_rolls.
-#[test]
-fn a_hand_in_rolls_a_tasks_md_past_the_bar_over_into_its_parts() {
-    use l7r_records::features::archive::tasks_parts;
-    const TASKS: &str = "specs/open/features/9001-x/tasks.md";
-    let (_dir, root, tree) = pool("hand-in-tasks-roll");
-    let head = "# Tasks\n\n## Tasks\n\n";
-    let gm = "- [ ] GM review (make gm-reviewed F=9001) [lands-open]\n";
-    let tasks: String = std::iter::once(head.to_owned())
-        .chain((1..=18).map(task))
-        .chain(std::iter::once(gm.to_owned()))
-        .collect();
-    assert!(tasks.len() < MD_BOUND, "{}", tasks.len());
-    commit(&root, "the tasks", &[(TASKS, &tasks), (PLAN, "# Plan\n")]);
-    handed_out(&root, &tree);
-    let added: String = (19..=24).map(task).collect();
-    let grown = tasks.replace(gm, &format!("{added}{gm}"));
-    assert!(grown.len() > MD_BOUND, "{}", grown.len());
-    put(&tree, TASKS, &grown);
-    put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
-    landed(&said);
-    assert!(said.stdout.contains("hand-in: specs/open/features/9001-x/tasks.md was past the 20000-byte md-size bar, so it rolled over (477 T330): its oldest open tasks moved whole into specs/open/features/9001-x/tasks/01-"), "{}", said.stdout);
-    let size = git(&root, &["cat-file", "-s", &format!("{DONE}:{TASKS}")]);
-    assert!(size.parse::<usize>().unwrap() <= MD_BOUND, "{size}");
-    let whole = tasks_parts::full_with(&|rel: &str| {
-        Some(
-            git(
-                &root,
-                &["show", &format!("{DONE}:specs/open/features/9001-x/{rel}")],
-            ) + "\n",
-        )
-    });
-    // every box read back whole but T01's, which its hand-in ticked and archived in the same commit
-    assert_eq!(whole, grown.replacen(&task(1), "", 1));
-}
-
 // The request.md of the hand-in's feature, past the md-size bar, is split into its `request/` parts as the plan and the tasks roll
 // over, so that the commit holds it within the bar and the GM's words are read back whole.
 // Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.

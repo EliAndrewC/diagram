@@ -229,7 +229,7 @@ fn landed(p: &Pool, tree: &Tree) -> bool {
         })
         .flat_map(|d| {
             [
-                // the whole open tasks, a rolled-over part's too
+                // the whole open tasks, lines and files
                 l7r_records::features::tasks::open_text(d).unwrap_or_default(),
                 l7r_records::features::tasks::done_text(d).unwrap_or_default(),
             ]

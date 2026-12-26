@@ -62,13 +62,13 @@ fn read_strict(path: &Path) -> String {
         .unwrap_or_default()
 }
 
-// Feature directory `dir`'s open tasks, a rolled-over tasks.md's parts read in their place.
+// Feature directory `dir`'s open tasks.
 fn boxes_strict(dir: &Path) -> String {
     let text = l7r_records::features::task_view::open_tasks(dir);
     crate::record::repo::universal(&text)
 }
 
-// Feature `spec`'s open tasks at the base (`spec` its directory from the root), a rolled-over tasks.md's parts too.
+// Feature `spec`'s open tasks at the base (`spec` its directory from the root).
 fn boxes_at(shown: &mut Shown, spec: &str) -> String {
     let (root, base) = (shown.root, shown.base);
     let home = shown.stood.dir(spec).to_owned();

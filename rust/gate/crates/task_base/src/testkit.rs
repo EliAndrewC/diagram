@@ -7,7 +7,6 @@ use std::sync::{LazyLock, OnceLock};
 
 use l7r_gate_core::ci::fixtures::{git, kept::Kept, put, scratch};
 use l7r_os::tempdir::TempDir;
-use l7r_records::features::archive::tasks_parts::{END, MARK};
 
 pub const SPEC: &str = "# Feature 9001\n\n**Status**: In progress\n**Affects**: tooling\n";
 // The spec that makes a feature one whose open tasks are offered: open, its review FAITHFUL.
@@ -157,13 +156,4 @@ pub fn env_of(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
         .map(|(k, v)| ((*k).to_owned(), (*v).to_owned()))
         .collect();
     move |k: &str| owned.iter().find(|(n, _)| n == k).map(|(_, v)| v.clone())
-}
-
-// A feature's tasks.md split as the roll-over splits it: T01 and T02 in part 1, T03 in part 2, T04 and the GM's box after the list. The
-// parts and the list's rows are spelled out, so a reader's test does not rest on the writer; only the list's two marker lines are the
-// writer's constants.
-pub fn rolled(d: &Path) {
-    put(d, "tasks.md", &format!("# Tasks\n\n## Tasks\n\n{MARK}\n- `tasks/01-t01-to-t02.md`\n- `tasks/02-t03.md`\n{END}\n\n- [ ] T04 four\n      research: rendering\n- [ ] GM review (make gm-reviewed F=9001) [lands-open]\n"));
-    put(d, "tasks/01-t01-to-t02.md", "<!-- Part 1 of specs/open/features/9001-x/tasks.md, its open tasks, whole and in order (477 T330); tasks.md lists every part -->\n\n- [ ] T01 one\n      research: rendering\n- [ ] T02 two\n      research: rendering\n");
-    put(d, "tasks/02-t03.md", "<!-- Part 2 of specs/open/features/9001-x/tasks.md, its open tasks, whole and in order (477 T330); tasks.md lists every part -->\n\n- [ ] T03 three\n      research: rendering\n");
 }

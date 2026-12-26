@@ -73,10 +73,10 @@ fn id_of<'a>(line: &'a str, boxed: &str) -> Option<&'a str> {
     l7r_text::py_text::is_task(id).then_some(id)
 }
 
-// The feature directory of a path inside a feature, in either layout, or the standalone tasks' home of their list, and whether it is its `tasks.md` or a part of it.
+// The feature directory of a path inside a feature, in either layout, or the standalone tasks' home of their list, and whether it is its `tasks.md`.
 fn feature_of(path: &str) -> Option<(String, bool)> {
     let (feature, file) = list_of(path)?;
-    let tasks = file == "tasks.md" || l7r_records::features::archive::tasks_parts::is_part(path);
+    let tasks = file == "tasks.md";
     Some((feature, tasks))
 }
 

@@ -2,26 +2,20 @@
 // and a crate's row index, where the filing commits one past the md-size bar or the clone's commits carried one past it. Without this the
 // file would be filed whole: the filing's md-size check lets a rolling file run to twice the bar once, and refuses the filing past that.
 //
-// A feature's plan.md and tasks.md are not rolled here: the clone's commit keeps them as written, and the filing rolls them over on the
+// A feature's plan.md is not rolled here: the clone's commit keeps it as written, and the filing rolls it over on the
 // commit `staging` takes, once the clone's commits are laid on its tip ([`super::settled`]), so a part is never named on two sides.
 
 use std::path::Path;
 
 use l7r_gate_core::spec_dir;
-use l7r_records::features::archive::{
-    self, backfill_parts, plan_parts, series::Series, tasks_parts,
-};
+use l7r_records::features::archive::{self, backfill_parts, plan_parts, series::Series};
 
 use super::super::unfinished::git;
 use crate::guides;
 
-// The rolling files whose staged roll-over a filing recognizes as such ([`only`]): the plan, the open tasks and feature 413's money
+// The rolling files whose staged roll-over a filing recognizes as such ([`only`]): the plan and feature 413's money
 // backfill.
-const SERIES: [Series; 3] = [
-    plan_parts::SERIES,
-    tasks_parts::SERIES,
-    backfill_parts::SERIES,
-];
+const SERIES: [Series; 2] = [plan_parts::SERIES, backfill_parts::SERIES];
 
 // The feature directory name of a feature's file of `series` or of a file under its parts, none for any other path.
 pub(super) fn feature_in<'a>(series: &Series, path: &'a str) -> Option<&'a str> {
@@ -47,18 +41,11 @@ fn whole_at(tree: &Path, rev: &str, feature: &str) -> String {
     whole_in(&plan_parts::SERIES, tree, rev, feature)
 }
 
-// Feature `feature`'s whole open tasks at `rev` ([`whole_in`]), none where `rev` holds no tasks.md of it.
+// Feature `feature`'s tasks.md at `rev`, none where `rev` holds none.
 pub fn tasks_at(tree: &Path, rev: &str, feature: &str) -> Option<String> {
-    let (rc, _) = git(
-        tree,
-        &[
-            "cat-file",
-            "-e",
-            &format!("{rev}:{}/tasks.md", spec_dir::rel_at(tree, rev, feature)),
-        ],
-    )
-    .ok()?;
-    (rc == 0).then(|| whole_in(&tasks_parts::SERIES, tree, rev, feature))
+    let home = spec_dir::rel_at(tree, rev, feature);
+    let (rc, out) = git(tree, &["show", &format!("{rev}:{home}/tasks.md")]).ok()?;
+    (rc == 0).then_some(out)
 }
 
 // Whether a staged `path` is a roll-over's alone, which the filing's refusal of staged work spares: a file of one of [`SERIES`] or one of
@@ -275,19 +262,6 @@ mod tests {
         assert_eq!(
             feature_of("specs/open/features/451-x/plan/01-t1.md"),
             Some("451-x")
-        );
-        let tasks = &super::tasks_parts::SERIES;
-        assert_eq!(
-            super::feature_in(tasks, "specs/open/features/451-x/tasks.md"),
-            Some("451-x")
-        );
-        assert_eq!(
-            super::feature_in(tasks, "specs/open/features/451-x/tasks/01-t1.md"),
-            Some("451-x")
-        );
-        assert_eq!(
-            super::feature_in(tasks, "specs/open/features/451-x/plan.md"),
-            None
         );
         for no in [
             "specs//plan.md",

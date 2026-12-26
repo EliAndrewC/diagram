@@ -1,5 +1,5 @@
 // A late note (`folded::LATE`) that the builder's own tree held, and so stood in front of it in `make plan-section`, loses its mark in
-// the hand-in's commit, so that the tick archives it with its task as built. One the tree did not hold keeps its mark.
+// the hand-in's commit, so that the tick closes it with its task as built. One the tree did not hold keeps its mark.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_plan::plan::folded::{FOLDED, LATE};
@@ -8,15 +8,14 @@ use super::{clear, commit, handed, handed_out, landed, pool, DONE};
 
 const AT: &str = "specs/open/features/9001-x/tasks.md";
 
-// The hand-in's commit holds its tick: T01 archived, and the late note `slip` kept open as a box of its own (`T01a`). Its mark kept it
-// from being archived, unbuilt, with T01. No open line names `gone`.
-fn kept_open(root: &std::path::Path, slip: &str, gone: &str) {
+// The hand-in's commit holds its tick: T01 ticked, and the late note `slip` kept open as a box of its own (`T01a`). Its mark kept it
+// from being archived, unbuilt, with T01.
+fn kept_open(root: &std::path::Path, slip: &str) {
     let open = git(root, &["show", &format!("{DONE}:{AT}")]);
     assert!(
         open.contains(&format!("- [ ] T01a {slip} (folded into T01 late")),
         "{open}"
     );
-    assert!(!open.contains(gone), "{open}");
     let all = l7r_records::features::tasks::all_text_at(root, DONE, "9001");
     assert!(l7r_records::features::tasks::archived(&all, "T01"), "{all}");
 }
@@ -34,8 +33,13 @@ fn a_late_note_the_tree_held_is_handed_in_unmarked_and_one_it_did_not_keeps_its_
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let said = handed(&tree, "clone", &clear);
     landed(&said);
-    // the note the tree held is archived with T01 as built, and the one it did not hold is kept open as T01a
-    kept_open(&root, "a slip", "a quote");
+    // the note the tree held stands under the ticked T01 as built, and the one it did not hold is kept open as T01a
+    kept_open(&root, "a slip");
+    let tasks = git(&root, &["show", &format!("{DONE}:{AT}")]);
+    assert!(
+        tasks.contains("- [x] T01 one\n      folded in: a quote\n"),
+        "{tasks}"
+    );
     assert!(said.stdout.contains("a quote"), "{}", said.stdout);
 }
 
@@ -73,7 +77,7 @@ fn a_late_note_the_base_held_keeps_its_mark_across_a_resume_whose_base_moved() {
         "{}",
         resumed.stdout
     );
-    kept_open(&root, "a slip", "T01 one");
+    kept_open(&root, "a slip");
 }
 
 // A lost swap carries the hand-in's commit, the base and the work, onto the new tip and asks of its notes again. That commit's tasks.md
@@ -104,7 +108,7 @@ fn a_late_note_the_base_held_keeps_its_mark_across_a_lost_swap_s_carry() {
         "{}",
         said.stdout
     );
-    kept_open(&root, "a slip", "T01 one");
+    kept_open(&root, "a slip");
 }
 
 // A stop that kept no held file: its resume reads the scratch commit it stands at as the first one.
@@ -125,7 +129,7 @@ fn a_stop_with_no_held_file_resumes_from_its_scratch_commit() {
     put(&tree, "rust/lib.rs", "fn both() {}\n");
     git(&tree, &["add", "--", "rust/lib.rs"]);
     landed(&handed(&tree, "clone", &clear));
-    kept_open(&root, "a quote", "T01 one");
+    kept_open(&root, "a quote");
 }
 
 // The same of a task that is a file of its own: the note its tree held goes with it to `tasks/closed/`, and the one filed later is a file.

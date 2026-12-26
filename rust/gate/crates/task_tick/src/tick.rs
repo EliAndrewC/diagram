@@ -102,7 +102,7 @@ pub fn checks_of(
     env: Env,
     section: Section,
 ) -> Raise<Vec<Checked>> {
-    // the whole open tasks, a rolled-over part's too
+    // the whole open tasks, lines and files
     let text = crate::open_tasks::whole(dir)?;
     let deferred = l7r_lane_facts::switches::research(root).deferred();
     // the plan is judged once for the pass, on its first task to reach the gate: nothing below writes what it reads
@@ -330,7 +330,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     if !why.is_empty() {
         return reply(out, format!("{why}\n"), 2);
     }
-    // the whole open tasks, a rolled-over part's too: the box, a late note and the GM's box may stand in different files
+    // the whole open tasks: tasks.md's lines and the tasks that are files
     let text = match crate::open_tasks::whole(dir) {
         Ok(t) => t,
         Err(why) => return raised("tick", out, &err, &why),
@@ -412,14 +412,14 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
         return reply(out, err, 0);
     }
     let changed = archived(dir, "tick", true, &mut out, &mut err);
-    // the plan's archive and the tasks' are recorded as one step, on every tick
+    // the archive step is recorded on every tick
     let outcome = if changed { "changed" } else { "unchanged" };
     l7r_base::usage::record(root, USAGE_LOG_TOOL, "step", outcome);
     reply(out, err, 0)
 }
 
 // The finished text of feature directory `dir` archived, each step said under `tool`'s name: the tick's last step, and that of the filing
-// onto `staging`. Returns whether a plan section or a ticked task moved. `plan` false leaves plan.md as it stands, for a filing that writes
+// onto `staging`. Returns whether a plan section moved. `plan` false leaves plan.md as it stands, for a filing that writes
 // it no section.
 pub fn archived(dir: &Path, tool: &str, plan: bool, out: &mut String, err: &mut String) -> bool {
     // The plan's finished sections go at every tick, unasked: left as a step to remember, they pile up in plan.md and every review reads
@@ -435,36 +435,6 @@ pub fn archived(dir: &Path, tool: &str, plan: bool, out: &mut String, err: &mut 
             "{tool}: archived the plan sections of {} to plan-done.md",
             moved.join(", ")
         );
-    }
-    // The ticked tasks go too, so that whoever reads tasks.md reads the open ones. The task stays ticked whatever the archive does; one
-    // that cannot move stays in tasks.md, and that is said.
-    let archived = match tasks::archive(dir) {
-        Ok(ids) => ids,
-        Err(why) => {
-            let _ = writeln!(err, "{tool}: the ticked tasks stay in tasks.md - {why}");
-            Vec::new()
-        }
-    };
-    if !archived.is_empty() {
-        let _ = writeln!(
-            out,
-            "{tool}: archived the ticked task(s) {} to tasks-done.md",
-            archived.join(", ")
-        );
-    }
-    // Open tasks can run past the md-size bar by themselves, since a late note kept open as a box of its own adds to them. So what is left
-    // past the bar after the archive moves its oldest tasks into `tasks/` parts, as the filing of a new task does.
-    match l7r_records::features::archive::tasks_parts::write(dir) {
-        Ok(parts) if !parts.is_empty() => {
-            let _ = writeln!(out, "{tool}: tasks.md ran past the md-size bar, so its oldest open tasks moved whole into {}", parts.join(", "));
-        }
-        Ok(_) => {}
-        Err(why) => {
-            let _ = writeln!(
-                err,
-                "{tool}: tasks.md could not roll over (477 T330): {why}"
-            );
-        }
     }
     // Where the feature's records are split into parts (`make archive-split`), what this tick archived joins the parts. A flat record past
     // `archive::TRIGGER`, the md-size bar, is split here unasked.
@@ -491,7 +461,7 @@ pub fn archived(dir: &Path, tool: &str, plan: bool, out: &mut String, err: &mut 
             "{tool}: the archive's new files stay unstaged - {why}; git add them before filing"
         );
     }
-    !(moved.is_empty() && archived.is_empty())
+    !moved.is_empty()
 }
 
 // What a tick writes, every refusal asked: the lists as `new` has them, the late notes kept open, the task's own file closed.
@@ -645,39 +615,6 @@ fn resolve_cli(args: &[String], cwd: &Path) -> Reply {
     reply(format!("{}\n", dumps(&said, None, true)), String::new(), 0)
 }
 
-// `--archive <feature>`: the ticked tasks' part of the archive step alone, every one that may move going to tasks-done.md. It is for a
-// feature whose ticked tasks still stand in tasks.md and that has no plan.md for `make plan-archive` to run it. No run is recorded.
-fn archive_cli(args: &[String], cwd: &Path) -> Reply {
-    if args.len() != 1 {
-        return reply(
-            String::new(),
-            "usage: l7r-gate tick --archive <feature>\n".to_owned(),
-            2,
-        );
-    }
-    let root = repo_root(cwd);
-    let Some(dir) = spec_dir(&root, &args[0]) else {
-        return no_dir(&args[0], &root);
-    };
-    match tasks::archive(&dir) {
-        Ok(ids) => reply(
-            format!(
-                "tick --archive: {} ticked task(s) moved to {}/tasks-done.md: {}\n",
-                ids.len(),
-                dir.file_name().unwrap_or_default().to_string_lossy(),
-                if ids.is_empty() {
-                    "none".to_owned()
-                } else {
-                    ids.join(", ")
-                }
-            ),
-            String::new(),
-            0,
-        ),
-        Err(why) => reply(String::new(), format!("tick --archive: {why}\n"), 1),
-    }
-}
-
 // `l7r-gate tick ...` from `cwd`, the process's environment read.
 #[must_use]
 pub fn cli(words: &[String], cwd: &Path) -> Reply {
@@ -699,7 +636,6 @@ pub fn cli_letting(
     match words.first().map(String::as_str) {
         Some("--land-check") => return land_check_cli(&words[1..], cwd, env),
         Some("--resolve") => return resolve_cli(&words[1..], cwd),
-        Some("--archive") => return archive_cli(&words[1..], cwd),
         _ => {}
     }
     let flag = |f: &str| words.iter().any(|a| a == f);

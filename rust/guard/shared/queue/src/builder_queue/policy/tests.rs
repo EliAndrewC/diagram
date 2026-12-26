@@ -758,7 +758,7 @@ mod fix_wait;
 mod early;
 // class measurement ranks right after a feature `first`, ahead of every other class
 mod measurement;
-// a rolled-over tasks.md's parts read by the ranking's preload, no git start a part
+// the tasks that are files read by the ranking's preload, no git start a part
 mod parts;
 
 mod reads_once;

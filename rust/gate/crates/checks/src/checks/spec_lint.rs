@@ -485,8 +485,7 @@ fn lint_held(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
     let tasks = spec_dir.join("tasks.md");
     let mut bad = check_withdrawn(spec_dir, tree);
     if tasks.is_file() {
-        // the parts a rolled-over tasks.md was split into are files of its open tasks too
-        let mut files = l7r_records::features::archive::tasks_parts::files(spec_dir);
+        let mut files = vec![tasks];
         let done = spec_dir.join("tasks-done.md");
         if done.is_file() {
             files.push(done);

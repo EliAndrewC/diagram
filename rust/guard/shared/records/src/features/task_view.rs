@@ -15,7 +15,6 @@ use std::path::{Path, PathBuf};
 use l7r_os::plan_text::leading_tasks;
 
 use super::archive::plan_parts::PLAN;
-use super::archive::tasks_parts;
 use super::lookup::{self, is_home_dir, place_of, task_file, At, Feature, Folder};
 use super::py_name;
 use super::spec_dir::places;
@@ -54,7 +53,7 @@ pub fn of_dir(d: &Path) -> Vec<Listed> {
     if is_home_dir(d) {
         return in_order(listed(At::Tree(&place_of(d).0), None).unwrap_or_default());
     }
-    if !d.join(tasks_parts::DIR).is_dir() {
+    if !d.join(super::tasks::DIR).is_dir() {
         return Vec::new();
     }
     let (root, path) = place_of(d);
@@ -155,11 +154,15 @@ pub fn added(name: &str, text: String, files: &[Listed]) -> String {
     }
 }
 
-// The open tasks of the feature directory `d`, a rolled-over tasks.md's parts and the files of their own among them; "" where it has
+// The open tasks of the feature directory `d`, its tasks.md's lines and the files of their own among them; "" where it has
 // none, or its tasks.md cannot be read (`tasks::open_text` says so).
 #[must_use]
 pub fn open_tasks(d: &Path) -> String {
-    added(OPEN, tasks_parts::full(d), &of_dir(d))
+    added(
+        OPEN,
+        super::archive::files(d)(OPEN).unwrap_or_default(),
+        &of_dir(d),
+    )
 }
 
 // [`open_tasks`] of the feature directory `home` (`specs/open/features/<name>`, a `/` after it or not) as the revision `rev` of the repository at
@@ -169,7 +172,7 @@ pub fn open_tasks_at(read: super::archive::Read, dir: &Path, rev: &str, home: &s
     let home = home.trim_end_matches('/');
     let home = home.strip_prefix("specs/").unwrap_or(home);
     let files = of_revision(dir, rev, &[home]).concat();
-    added(OPEN, tasks_parts::full_with(read), &files)
+    added(OPEN, read(OPEN).unwrap_or_default(), &files)
 }
 
 // The id a file's task has within its feature: `T06` of `F498.T06`.
@@ -209,7 +212,7 @@ pub fn open_new(d: &Path, own: &str, title: &str, or_type: &str) -> Result<PathB
         (d.to_path_buf(), own.to_owned())
     } else {
         let key = l7r_text::names::key_of(&py_name(d));
-        (d.join(tasks_parts::DIR), format!("F{key}.{own}"))
+        (d.join(super::tasks::DIR), format!("F{key}.{own}"))
     };
     let path = dir.join(format!("{id}.md"));
     let said = |why: String| format!("{}: {why}", path.display());
@@ -354,7 +357,7 @@ pub fn close(d: &Path, file: &Listed, fields: &[(&str, &str)]) -> Result<(), Str
             under.join(Folder::Closed.name()).join(own),
         )
     } else {
-        let open = Path::new(tasks_parts::DIR).to_path_buf();
+        let open = Path::new(super::tasks::DIR).to_path_buf();
         let closed = open.join(Folder::Closed.name());
         (open, closed)
     };
@@ -516,7 +519,7 @@ pub fn place_in(
         let in_tasks = file.path.rsplit_once("/tasks/");
         let rel = in_tasks.map_or_else(
             || name.to_owned(),
-            |(_, rel)| format!("{}/{rel}", tasks_parts::DIR),
+            |(_, rel)| format!("{}/{rel}", super::tasks::DIR),
         );
         return Some((rel, line));
     }

@@ -456,7 +456,7 @@ fn open_tasks(dir: &Path) -> Result<Vec<String>, Raised> {
     if tasks.is_file() {
         super::events::read_text(&tasks)?;
     }
-    // read whole, with the parts of a rolled-over tasks.md and the tasks that are files of their own
+    // read whole, the tasks that are files of their own too
     let text = l7r_records::features::task_view::open_tasks(dir);
     Ok(splitlines(&text)
         .into_iter()

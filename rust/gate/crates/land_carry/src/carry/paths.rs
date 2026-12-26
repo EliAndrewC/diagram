@@ -1,7 +1,6 @@
-// The carry's path classifiers: a feature's own file, its plan and its tasks, a rolled-over part of either taken as the file it was cut
-// from.
+// The carry's path classifiers: a feature's own file, its plan and its tasks, a rolled-over part of the plan taken as the plan.
 
-use l7r_records::features::archive::{plan_parts, tasks_parts};
+use l7r_records::features::archive::plan_parts;
 
 // Is `path` `specs/open/features/<feature>/<name>`?
 #[must_use]
@@ -18,12 +17,10 @@ pub fn plan_file(path: &str) -> bool {
     spec_file(path, "plan.md") || part
 }
 
-// Is `path` a feature's `specs/open/features/<feature>/tasks.md`, or a rolled-over part of it, `specs/open/features/<feature>/tasks/<name>.md`, whose boxes merge as
-// tasks.md's do?
+// Is `path` a feature's `specs/open/features/<feature>/tasks.md`?
 #[must_use]
 pub fn tasks_md(path: &str) -> bool {
-    let part = one_down(path) && tasks_parts::is_part(path);
-    spec_file(path, "tasks.md") || part
+    spec_file(path, "tasks.md")
 }
 
 // The feature directory of a feature's file or of a file one directory under it (`specs/open/features/<feature>/`, with its slash).

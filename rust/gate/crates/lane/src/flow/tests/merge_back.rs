@@ -42,55 +42,6 @@ fn main_merged_back_leaves_one_line_a_task_and_the_taken_ids_check_passes() {
     assert_eq!(introduced, Ok(Vec::new()));
 }
 
-// The filing onto `staging` meanwhile adds tasks enough to roll tasks.md over (`make task-add`'s boxes filed by `make file-staged`), which
-// moves T01's still open block into a part, where the merge could leave it standing beside its archived line.
-#[test]
-fn main_merged_back_over_a_rolled_over_tasks_md_leaves_one_line_a_task() {
-    let w = World::new("flow-merge-back-rolled");
-    handed(&w.hand_in());
-    assert!(w.promote());
-    w.file_tasks(&|text| {
-        let filler = "a filed task's line, long as a real one is ".repeat(16);
-        let more = (3..=40).fold(String::new(), |mut more, n| {
-            let _ = writeln!(
-                more,
-                "- [ ] T{n:02} [kind: local/tooling] {filler}\n      research: rendering"
-            );
-            more
-        });
-        format!("{text}{more}")
-    });
-    let rolled = w.tip(STAGING);
-    let parts = git(
-        &w.root,
-        &[
-            "ls-tree",
-            "--name-only",
-            &format!("{rolled}:specs/open/features/900-flow/tasks"),
-        ],
-    );
-    assert!(!parts.is_empty(), "the filing rolled nothing over");
-    let said = w.land();
-    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
-    let main = w.tip("origin/main");
-    let was = w.tip(DEVELOP);
-    assert!(w.promote());
-    for branch in [STAGING, DEVELOP] {
-        let tip = w.tip(branch);
-        git(&w.root, &["merge-base", "--is-ancestor", &main, &tip]);
-        assert_eq!(
-            w.taken_at(&tip),
-            Vec::<String>::new(),
-            "{branch}:\n{}",
-            w.tasks_at(&tip)
-        );
-        assert!(w.ticked_at(&tip, "T01"), "{branch}:\n{}", w.tasks_at(&tip));
-    }
-    let lane = w.lane();
-    let introduced = l7r_gate_land_base::taken_ids::introduced(&lane, &was, &w.tip(DEVELOP));
-    assert_eq!(introduced, Ok(Vec::new()));
-}
-
 // T01 LANDED AS A COPY, as a batch that ejected another change lands the rest: main holds T01's work under a second commit while `staging`
 // has edited the same line again. And an ident's `untested_by_design` list CHANGED ON BOTH SIDES: a fix-up landed on main with one entry for
 // a new test file while `staging` took its neighbors out. The tier's next step takes main in and files no repair, the later edit standing

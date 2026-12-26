@@ -27,7 +27,6 @@ use std::path::{Path, PathBuf};
 use l7r_gate_plan::plan::questions::{FIELD, MEASUREMENT};
 use l7r_gate_plan::plan::rule;
 use l7r_lane_facts::figure::FIELD as FIGURE;
-use l7r_records::features::archive::tasks_parts;
 use l7r_records::features::lookup::{self, Kind};
 use l7r_records::features::open_work::RESEARCH;
 use l7r_records::features::task_turned::{known, tags};
@@ -124,7 +123,7 @@ fn home(root: &Path, feature: Option<&String>) -> Result<Home, Reply> {
         let name = d.file_name().unwrap_or_default().to_string_lossy();
         return Ok(Home {
             number: name.split('-').next().map(str::to_owned),
-            dir: d.join(tasks_parts::DIR),
+            dir: d.join(l7r_records::features::tasks::DIR),
             d,
         });
     }

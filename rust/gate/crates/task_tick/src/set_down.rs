@@ -104,7 +104,7 @@ fn dir_of(root: &Path, name: &str) -> PathBuf {
 // hamlet stages (T244)"), so no arbiter ruling or usage cap holds it back. A feature with no open box, or one that cannot be read, is
 // not that stop.
 fn parked_stop(root: &Path, feature: &str) -> bool {
-    // the whole open tasks, a rolled-over part's too
+    // the whole open tasks, lines and files
     let d = dir_of(root, feature);
     let Some(text) = d
         .join("tasks.md")
@@ -150,7 +150,7 @@ fn unruled(root: &Path, feature: &str) -> Result<Option<String>, String> {
         }
     };
     let d = dir_of(root, feature);
-    // the whole open tasks, a rolled-over part's too
+    // the whole open tasks, lines and files
     let tasks = if l7r_records::features::spec_dir::has_tasks(&d) {
         crate::open_tasks::whole(&d)?
     } else {

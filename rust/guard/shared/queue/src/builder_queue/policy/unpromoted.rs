@@ -208,13 +208,7 @@ pub fn wait(clone: &Path, key: &str, task: &str) -> String {
         .unwrap_or_default();
     let range = format!("{DEVELOP}..{STAGING}");
     let added = format!("^- \\[.\\] {task} ");
-    // a line may stand in one of the parts a long tasks file is split into, so the parts are searched too
-    let files = [
-        l7r_records::features::tasks::OPEN,
-        l7r_records::features::archive::tasks_parts::DIR,
-    ]
-    .map(|f| l7r_records::features::spec_dir::places(&dir, f))
-    .concat();
+    let files = l7r_records::features::spec_dir::places(&dir, l7r_records::features::tasks::OPEN);
     let mut args = vec!["log", "--format=%H%x09%s"];
     // a task that is a file of its own was added by the commit that added the file
     let own = l7r_records::features::task_view::of_named(clone, STAGING, &dir);

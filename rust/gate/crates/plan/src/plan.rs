@@ -767,11 +767,6 @@ fn answer(
                         ids.join(", ")
                     };
                     let name = dir.file_name().unwrap_or_default().to_string_lossy();
-                    // The ticked tasks too, by the tick's own step run by hand: a task ticked where that step did not run is moved here.
-                    let moved = match l7r_records::features::tasks::archive(&dir) {
-                        Ok(moved) => moved,
-                        Err(why) => return fail(format!("plan-archive: {why}\n"), 1),
-                    };
                     // Folded into parts and staged, as the tick does both.
                     // PROCESS: PLAN_READ_BY_SECTION.cut_when
                     if let Err(why) = l7r_records::features::archive::fold(&dir, false)
@@ -779,12 +774,10 @@ fn answer(
                     {
                         return fail(format!("plan-archive: {why}\n"), 1);
                     }
-                    let tasks = if moved.is_empty() {
-                        "none ticked".to_owned()
-                    } else {
-                        moved.join(", ")
-                    };
-                    said(format!("plan-archive: {} task section(s) moved to {name}/plan-done.md: {list}\nplan-archive: {} ticked task(s) moved to {name}/tasks-done.md: {tasks}\n", ids.len(), moved.len()))
+                    said(format!(
+                        "plan-archive: {} task section(s) moved to {name}/plan-done.md: {list}\n",
+                        ids.len()
+                    ))
                 }
                 // Each file is read once a call: plan-delta writes none of the files it reads.
                 _ => once::held(|| plan_delta(&dir, out_root, env)),

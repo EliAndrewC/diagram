@@ -3,8 +3,8 @@
 // road, ending the batch once `develop` carries the fix, waits for the correctness tier to run again and needs a new review.
 // Taking the file keeps the batch, its review and its fix-up.
 //
-// So where the refusal names no change of a snapshot batch, and every row names a feature's `tasks.md`, a part that it rolled over
-// into or a file under its `archive/`, those files are read against `staging`'s tip. Where `staging` holds the batch's frozen tip
+// So where the refusal names no change of a snapshot batch, and every row names a feature's `tasks.md`
+// or a file under its `archive/`, those files are read against `staging`'s tip. Where `staging` holds the batch's frozen tip
 // and has some of them otherwise than the candidate, these are taken from it in one commit on the candidate: each path that
 // `staging` holds is checked out and each that it dropped is removed. The batch's ref is moved there, a [`TOOK`] line is written,
 // and the attempt runs again ([`super::Attempt::Again`]). Where some row names no such file, where `staging` has fixed none of
@@ -38,7 +38,7 @@ use state::{Desc, Part, Taking};
 // The lane log's event of a taking.
 pub const TOOK: &str = "spec-taken";
 
-// Whether `p` is a spec file that the lane takes: `specs/open/features/<feature>/tasks.md`, a part that it rolled over into, or a file under
+// Whether `p` is a spec file that the lane takes: `specs/open/features/<feature>/tasks.md`, or a file under
 // `specs/open/features/<feature>/archive/`.
 fn spec_file(p: &str) -> bool {
     // the path within the feature's directory, in either layout of `specs/`; a directory is no file, and `feature_of` drops the
@@ -46,9 +46,6 @@ fn spec_file(p: &str) -> bool {
     let Some((_, r)) = spec_dir::feature_of(p).filter(|_| !p.ends_with('/')) else {
         return false;
     };
-    if l7r_records::features::archive::tasks_parts::is_part(p) && r.split('/').count() == 2 {
-        return true;
-    }
     r == "tasks.md" || r.starts_with("archive/")
 }
 
@@ -73,9 +70,7 @@ fn named(row: &str) -> Vec<String> {
         }
         let mut found = vec![p.to_owned()];
         // an archive part's counterpart: a bare part name in the row's parenthesis before the next path, in the same directory
-        if let Some((dir, _)) = p.rsplit_once('/').filter(|_| {
-            !p.ends_with("/tasks.md") && !l7r_records::features::archive::tasks_parts::is_part(p)
-        }) {
+        if let Some((dir, _)) = p.rsplit_once('/').filter(|_| !p.ends_with("/tasks.md")) {
             let upto = rest.find("specs/").unwrap_or(rest.len());
             if let Some(i) = rest[..upto].find('(') {
                 let inner = &rest[i + 1..upto];

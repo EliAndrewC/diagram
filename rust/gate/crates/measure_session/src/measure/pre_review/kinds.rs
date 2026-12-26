@@ -1,6 +1,6 @@
 // Figure (1) of `measure pre-review` by the kind of change, since a change to a rule that many parts rely on is expected to leave more
 // work behind than a local fix. A landed change's kind is the tag (`l7r_gate_core::change_kind`, `[kind: <kind>/<domain>]`) on the
-// first of its tasks' lines that carries one, read from the tree: `specs/open/features/<feature>-*/tasks.md`, its rolled-over `tasks/` parts,
+// first of its tasks' lines that carries one, read from the tree: `specs/open/features/<feature>-*/tasks.md`,
 // `tasks-done.md` and the archive's `tasks-done/` parts. A change that names no task, or none with a well-formed tag, is `untagged`.
 //
 // Its follow-ups (the boxes its own diff adds, and the findings on it that were carried as tasks) are counted under the kind of the

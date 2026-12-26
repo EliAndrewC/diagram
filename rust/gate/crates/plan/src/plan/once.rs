@@ -73,38 +73,37 @@ pub(super) fn files(dir: &Path) -> Rc<Vec<Listed>> {
 // The text of `path`, or None where it cannot be read as text. A feature's `plan.md` is read WHOLE: where it is rolled over into `plan/`
 // parts, its head, every part's sections and its tail, as it stood unsplit (`archive::plan_parts::full_with`), each file read through the
 // hold - so every reader of the plan here reads a section wherever it stands. A writer of plan.md never writes back what it read here:
-// it edits the file holding a section (`plan_parts::files`), as the archive does. A feature's `tasks.md` is read whole likewise: where
-// it is rolled over into `tasks/` parts, its open tasks as they stood unsplit.
+// it edits the file holding a section (`plan_parts::files`), as the archive does. A feature's `tasks.md` is read with the
+// line of each of its tasks that is a file.
 pub(super) fn read(path: &Path) -> Option<String> {
-    use l7r_records::features::archive::{plan_parts, series::Series, tasks_parts};
-    use l7r_records::features::{lookup::is_home_dir, task_view, tasks::joined};
-    let series: Option<&Series> = match path.file_name().and_then(|n| n.to_str()) {
-        Some(plan_parts::PLAN) => Some(&plan_parts::SERIES),
-        Some(n) if n == tasks_parts::SERIES.file => Some(&tasks_parts::SERIES),
+    use l7r_records::features::archive::plan_parts;
+    use l7r_records::features::{lookup::is_home_dir, task_view, tasks};
+    let own = match path.file_name().and_then(|n| n.to_str()) {
+        Some(plan_parts::PLAN) => Some(plan_parts::PLAN),
+        Some(tasks::OPEN) => Some(tasks::OPEN),
         _ => None,
     };
-    match (series, path.parent()) {
-        (Some(series), Some(dir)) => made(series.file, dir, || {
+    match (own, path.parent()) {
+        (Some(own), Some(dir)) => made(own, dir, || {
             let head = match l7r_base::held::read(path) {
                 Some(head) => head,
                 // the standalone tasks' home has no plan and no list: every one of its tasks is a file
                 None if is_home_dir(dir) => String::new(),
                 None => return None,
             };
-            let whole = series.full_with(&|rel| {
-                if rel == series.file {
+            // a task that is a file of its own is read with them: its text with the plan, its line with the tasks
+            let files = files(dir);
+            if own == tasks::OPEN {
+                return Some(tasks::joined(&head, &task_view::lines(&files, true)));
+            }
+            let whole = plan_parts::SERIES.full_with(&|rel| {
+                if rel == own {
                     Some(head.clone())
                 } else {
                     l7r_base::held::read(&dir.join(rel))
                 }
             });
-            // a task that is a file of its own is read with them: its text with the plan, its line with the tasks
-            let files = files(dir);
-            Some(if series.file == plan_parts::PLAN {
-                task_view::with_sections(whole, &files, true)
-            } else {
-                joined(&whole, &task_view::lines(&files, true))
-            })
+            Some(task_view::with_sections(whole, &files, true))
         })
         .as_ref()
         .clone(),

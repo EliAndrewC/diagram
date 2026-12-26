@@ -109,7 +109,7 @@ fn held(d: &Path) -> Result<(Vec<String>, Vec<u128>), String> {
                 out
             })
     };
-    // ...and from the open tasks' rolled-over parts, here and on [`REFS`]
+    // ...and from the open tasks' lines, here and on [`REFS`]
     let parts = |r: Option<&str>| {
         let at = |rel: &str| match r {
             None => std::fs::read_to_string(d.join(rel)).ok(),
@@ -118,7 +118,7 @@ fn held(d: &Path) -> Result<(Vec<String>, Vec<u128>), String> {
                 (code == Some(0)).then(|| String::from_utf8_lossy(&out).into_owned())
             }
         };
-        l7r_records::features::archive::tasks_parts::full_with(&at)
+        at(l7r_records::features::tasks::OPEN).unwrap_or_default()
     };
     for r in std::iter::once(None).chain(REFS.map(Some)) {
         text += &index(r);

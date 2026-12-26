@@ -6,7 +6,6 @@
 //
 // A task of a list (`tasks.md`, a part of it) says its type nowhere, so it has none here: its line's words show many a type it is not.
 
-use super::archive::tasks_parts;
 use super::lookup::{features, is_task_id, standalone_home, At, Which};
 use super::{task_file, tasks};
 use l7r_os::change_kind;
@@ -108,8 +107,8 @@ pub fn open_work(at: At) -> Result<Vec<OpenWork>, String> {
             .collect();
         if matches!(at, At::Tree(_)) {
             files = at.files_of(&home.path)?;
-            let parts = at.files_of(&format!("{own}{}", tasks_parts::DIR))?;
-            files.extend(parts.iter().map(|n| format!("{}/{n}", tasks_parts::DIR)));
+            let parts = at.files_of(&format!("{own}{}", tasks::DIR))?;
+            files.extend(parts.iter().map(|n| format!("{}/{n}", tasks::DIR)));
         }
         let open = files.iter().filter(|rel| holds_open(rel));
         // read from the spec root, where git reads many files by their ids in one call
@@ -136,14 +135,11 @@ fn own_file(rel: &str) -> bool {
     name.strip_suffix(".md").is_some_and(is_task_id)
 }
 
-// Whether the file `rel` of a home, by its path from it, may hold an open task: its list, a part of the list, or a task's own file.
+// Whether the file `rel` of a home, by its path from it, may hold an open task: its list, or a task's own file.
 fn holds_open(rel: &str) -> bool {
     match rel.rsplit_once('/') {
         None => rel == tasks::OPEN || own_file(rel),
-        Some((dir, name)) => {
-            dir == tasks_parts::DIR
-                && (own_file(rel) || name.starts_with(|c: char| c.is_ascii_digit()))
-        }
+        Some((dir, _)) => dir == tasks::DIR && own_file(rel),
     }
 }
 

@@ -141,7 +141,7 @@ impl Listed {
             .unwrap_or_default();
         let dir = own.or_else(|| staged_dir(g.clone, key));
         let tasks = dir.as_deref().map_or_else(String::new, |d| {
-            l7r_records::features::archive::tasks_parts::full_with(&|n| Some(g.reads.spec(d, n)))
+            g.reads.spec(d, l7r_records::features::tasks::OPEN)
         });
         Self {
             open,
@@ -201,8 +201,7 @@ pub fn mark(clone: &Path, name: &str) -> Mark {
 // standalone task a wait names asked for all of them again, every task's file read each time.
 fn boxes_of(d: &Path) -> std::rc::Rc<std::collections::HashMap<String, String>> {
     crate::builder_queue::memo::kept("box lines", d, || {
-        let read = |n: &str| crate::builder_queue::facts::spec_text(d, n);
-        let open = l7r_records::features::archive::tasks_parts::full_with(&|n| Some(read(n)));
+        let open = crate::builder_queue::facts::spec_text(d, l7r_records::features::tasks::OPEN);
         let mut lines = task_lines(&crate::builder_queue::facts::done_text(d));
         lines.extend(task_lines(&open));
         std::rc::Rc::new(lines)

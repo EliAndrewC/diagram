@@ -4,14 +4,12 @@
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::git;
-use l7r_records::features::archive::tasks_parts::{END, MARK};
 
 use super::super::super::branches::DEVELOP;
 use super::{on, tiers, TASKS_MD};
 
 const SPEC: &str = "specs/open/features/451-x";
 const PLAN: &str = "specs/open/features/451-x/plan.md";
-const PART: &str = "specs/open/features/451-x/tasks/01-T8-to-T8.md";
 const OPEN: &str = "# Tasks\n\n- [ ] T7 seven\n      research: rendering\n";
 const T8: &str = "- [x] T8 eight\n      research: rendering\n";
 const T9: &str = "- [ ] T9 nine\n      research: rendering\n";
@@ -37,20 +35,6 @@ fn archived(block: &str) -> Files {
 
 fn tasks(more: &str) -> Files {
     vec![(TASKS_MD.to_owned(), format!("{OPEN}{more}"))]
-}
-
-// T8's `block` rolled over into a part that tasks.md lists before T7, `more` after it.
-fn part(block: &str, more: &str) -> Files {
-    vec![
-        (PART.to_owned(), format!("# part\n\n{block}")),
-        (TASKS_MD.to_owned(), format!("{}{more}", split())),
-    ]
-}
-
-// The base's tasks.md with the part listed.
-fn split() -> String {
-    let list = format!("# Tasks\n\n{MARK}\n- `tasks/01-T8-to-T8.md`\n{END}\n");
-    OPEN.replacen("# Tasks\n\n", &list, 1)
 }
 
 fn commit(root: &Path, at: &str, files: &[Files]) -> String {
@@ -131,24 +115,6 @@ fn its_plan_section_goes_with_the_archive_too() {
     assert!(!held.contains("### T8"), "{held}");
 }
 
-#[test]
-fn a_box_in_a_rolled_over_part_is_left_out_beside_the_archive_and_stands_beside_tasks_md() {
-    let (_d, root) = tiers("archived-box-part");
-    let of = merge(&root, &[part(T8, T9)], &[archived(T8)]).unwrap();
-    assert_eq!(
-        show(&root, &of, TASKS_MD),
-        format!("{}{T9}", split()).trim_end()
-    );
-    assert_eq!(show(&root, &of, PART), "# part");
-    // one side's part, the other's tasks.md: the part's copy stands
-    let of = merge(&root, &[part(T8, "")], &[tasks(&format!("{T8}{T9}"))]).unwrap();
-    assert_eq!(
-        show(&root, &of, TASKS_MD),
-        format!("{}{T9}", split()).trim_end()
-    );
-    assert!(show(&root, &of, PART).contains("T8 eight"));
-}
-
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
 fn copies_that_differ_stop_the_merge_with_the_path_and_the_box() {
@@ -168,8 +134,6 @@ fn copies_that_differ_stop_the_merge_with_the_path_and_the_box() {
         note.contains("would be lost: folded in: a finding"),
         "{note}"
     );
-    let parted = said(&[part(T8, "")], &[tasks(&T8.replace("[x]", "[ ]"))]);
-    assert!(parted.contains("a rolled-over part holds it"), "{parted}");
 }
 
 // A finding the archive's copy holds too is not lost, and an id one side already held twice is not this merge's to mend.
@@ -184,4 +148,22 @@ fn a_finding_the_archive_holds_is_no_stop_and_a_side_s_own_double_stands() {
     let filed = [(format!("{SPEC}/request.md"), "words\n".to_owned())];
     let of = merge(&root, &own, &[filed.to_vec()]).unwrap();
     assert!(show(&root, &of, TASKS_MD).contains("T8 eight"));
+}
+
+// Two copies this merge laid in tasks.md, at places apart: one stands where they are the same, and the merge stops where they differ.
+#[test]
+fn two_copies_in_tasks_md_are_one_or_a_stop() {
+    let (_d, root) = tiers("archived-box-twice");
+    let above = |t8: &str| {
+        let text = OPEN.replacen("# Tasks\n\n", &format!("# Tasks\n\n{t8}"), 1);
+        vec![(TASKS_MD.to_owned(), text)]
+    };
+    let of = merge(&root, &[above(T8)], &[tasks(T8)]).unwrap();
+    assert_eq!(show(&root, &of, TASKS_MD).matches("T8 eight").count(), 1);
+    let open = T8.replace("[x]", "[ ]");
+    let said = merge(&root, &[above(T8)], &[tasks(&open)]).unwrap_err();
+    assert!(
+        said.contains("laid task T8's block twice, its two copies different"),
+        "{said}"
+    );
 }

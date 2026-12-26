@@ -669,22 +669,21 @@ fn a_queue_with_no_ranking_and_nothing_for_the_gm() {
     assert_eq!(got.stdout, "WHAT NEEDS YOUR DECISION: nothing - no question kept for you and no fix declined to you\n\nThe other 1 row(s) are decisions already made that you may overturn; nothing waits on them. Each in\nfull: make gm-review F=NNN EXPLAIN=1 [ROW=n].\n");
 }
 
-// A tasks.md rolled over into `tasks/` parts holds open boxes there, so the GM's box in tasks.md is not the feature's last open one
+// An open task that is a file of its own is a task left, so the GM's box in tasks.md is not the feature's last open one
 // and no closing check is asked. The box is ticked in tasks.md, where it stays.
 // Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
-fn an_open_box_in_a_rolled_over_part_keeps_the_gms_box_from_closing_the_feature() {
-    use l7r_records::features::archive::tasks_parts::{END, MARK};
+fn an_open_task_file_keeps_the_gms_box_from_closing_the_feature() {
     let d = dir("gm-reviewed-parts");
     put(
         &d,
         "specs/open/features/530-x/tasks.md",
-        &format!("# Tasks\n\n{MARK}\n- `tasks/01-t01.md`\n{END}\n\n- [x] T02\n- [ ] GM review (make gm-reviewed F=530)\n"),
+        "# Tasks\n\n- [x] T02\n- [ ] GM review (make gm-reviewed F=530)\n",
     );
     put(
         &d,
-        "specs/open/features/530-x/tasks/01-t01.md",
-        "<!-- Part 1 -->\n\n- [ ] T01 still open\n",
+        "specs/open/features/530-x/tasks/F530.T01.md",
+        "---\nid: F530.T01\ntitle: still open\ntype: Lane\n---\n",
     );
     put(&d, "specs/open/features/531-to/x", "");
     put(

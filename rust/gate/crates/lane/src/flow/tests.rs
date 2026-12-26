@@ -260,6 +260,7 @@ impl World {
         let open = git(&self.root, &["show", &format!("{rev}:{at}/tasks.md")]);
         let still = open
             .lines()
+            .filter(|l| l.starts_with("- [ ]"))
             .any(|l| l7r_records::features::tasks::line_id(l) == Some(task));
         !still && l7r_records::features::tasks::archived(&self.tasks_at(rev), task)
     }
@@ -301,8 +302,7 @@ impl World {
     }
 
     // The coordinator's filing onto `staging` (a stand-in for `make file-staged`'s by-ref filing): one commit on `staging`'s tip changing
-    // feature 900's tasks.md by `edit` and rolling it over into its parts past the md-size bar as the filing does (`tasks_parts::write`),
-    // made in a scratch tree and `staging` moved to it.
+    // feature 900's tasks.md by `edit`, made in a scratch tree and `staging` moved to it.
     pub fn file_tasks(&self, edit: &dyn Fn(&str) -> String) {
         let filing = self.root.parent().unwrap().join("filing");
         let at = filing.to_string_lossy().into_owned();
@@ -313,7 +313,6 @@ impl World {
         let path = format!("{SPEC}/tasks.md");
         let text = std::fs::read_to_string(filing.join(&path)).unwrap();
         put(&filing, &path, &edit(&text));
-        l7r_records::features::archive::tasks_parts::write(&filing.join(SPEC)).unwrap();
         git(&filing, &["add", "-A"]);
         git(
             &filing,

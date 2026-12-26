@@ -5,7 +5,7 @@
 // holds those that were over the bar when the check began, may not grow past its row's bytes, and may shrink and regrow to them; a file
 // [`ROLLING`] declares whose tool does not roll over yet (`rolls` false) follows those two, its message naming its roll-over `task`; each
 // file of a series whose tool rolls over (`rolls` true) is held within the bar, but for its baseline row and a merge's overflow
-// ([`MERGED`]). A feature's open `plan.md` and `tasks.md` are not judged ([`open_file`]).
+// ([`MERGED`]). A feature's open `plan.md` is not judged ([`open_file`]).
 //
 // A file moved by `git mv` keeps its row, the row's path changed in the same change. The baseline only shrinks against the change's base,
 // as `docs/settings/process-citation-baseline.jsonl` does. `--report` lists every tracked .md over the bar, judging nothing.
@@ -194,16 +194,15 @@ fn by_hand(file: &str) -> String {
     }
 }
 
-// THE OPEN FILES THEIR ONE WRITER ROLLS: whether `file` is a feature's own `specs/open/features/<feature>/plan.md` or `tasks.md`. `make task-add`,
-// `make tick` and a builder write into them, and only the writer onto `staging` (`make file-staged`, the hand-in's commit) rolls them over,
-// after its merge. So a copy past the bar is not judged, though their parts are. WHY: if each side rolled them over itself, the numbered
-// parts of the two sides would collide when they merge; and if they were held to the bar here, a side's own filing would be refused.
+// THE OPEN FILE ITS ONE WRITER ROLLS: whether `file` is a feature's own `specs/open/features/<feature>/plan.md`. A builder writes into it,
+// and only the writer onto `staging` (`make file-staged`, the hand-in's commit) rolls it over, after its merge. So a copy past the bar is
+// not judged, though its parts are. WHY: if each side rolled it over itself, the numbered parts of the two sides would collide when they
+// merge; and if it were held to the bar here, a side's own filing would be refused.
 // PROCESS: MARKDOWN_SIZE_CAPPED.one_writer_rolls
 fn open_file(file: &str) -> bool {
     // wherever the feature's directory stands
     l7r_records::features::lookup::read(file).is_some_and(|r| {
-        matches!(r.unit, l7r_records::features::lookup::Unit::Feature(_))
-            && (r.file == "plan.md" || r.file == "tasks.md")
+        matches!(r.unit, l7r_records::features::lookup::Unit::Feature(_)) && r.file == "plan.md"
     })
 }
 

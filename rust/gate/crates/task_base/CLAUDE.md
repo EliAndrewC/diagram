@@ -6,7 +6,7 @@ It names no other task crate. A file's head comment says how it works and why. U
 |---|---|
 | `lib.rs` | the git and file helpers |
 | `place.rs` | the repository's root and a feature's directory |
-| `open_tasks.rs` | a feature's open tasks, read and written whole over `tasks.md` and its `tasks/` parts |
+| `open_tasks.rs` | a feature's open tasks, read and written whole over `tasks.md` and the tasks that are files |
 | `insert.rs` | the text a filing puts into a file, and the form of a task's box line |
 | `held.rs` | whether a history holds a commit, by its author's time and subject |
 | `history.rs` | the shared branches' histories kept between runs, which those two read |

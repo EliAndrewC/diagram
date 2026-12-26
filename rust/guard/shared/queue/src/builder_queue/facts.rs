@@ -215,8 +215,8 @@ impl Reads {
         self.preload_parts(clone, dirs);
     }
 
-    // The parts of each of `dirs`' rolled-over `tasks.md` and `plan.md` ([`l7r_records::features::archive::tasks_parts`],
-    // [`l7r_records::features::archive::plan_parts`]) not yet read, read at `staging` by one `git cat-file --batch` a round - a round
+    // The parts of each of `dirs`' rolled-over `plan.md` ([`l7r_records::features::archive::plan_parts`]) not yet read, read at
+    // `staging` by one `git cat-file --batch` a round - a round
     // for each layer of parts a part names, until the whole texts ask for nothing more - so a later [`Reads::spec`] of a part starts
     // no git: read one at a time, the parts were more than half of a `make builder-next`'s git starts.
     fn preload_parts(&self, clone: &Path, dirs: &[std::path::PathBuf]) {
@@ -233,7 +233,6 @@ impl Reads {
                     }
                     had
                 };
-                let _ = l7r_records::features::archive::tasks_parts::full_with(&read);
                 let _ = l7r_records::features::archive::plan_parts::full_with(&read);
                 let feature = d.file_name().unwrap_or_default().to_string_lossy();
                 for n in missing.into_inner() {
@@ -306,9 +305,8 @@ pub(super) fn held_by_each(clone: &Path, asks: &[(&str, Vec<&str>)]) -> Vec<BTre
 pub fn facts_in(dir: &Path, reads: &Reads) -> Facts {
     let key = key_of(dir);
     // a ticked box is in `tasks.md` until the tick archives it to `tasks-done.md`, where nearly every landed task is; tasks.md read
-    // whole, a rolled-over one's parts too, and once, since at `staged` each read is a git start
-    let open_md =
-        l7r_records::features::archive::tasks_parts::full_with(&|n| Some(reads.spec(dir, n)));
+    // once, since at `staged` each read is a git start
+    let open_md = reads.spec(dir, l7r_records::features::tasks::OPEN);
     // tasks-done.md read from where tasks.md is: staging's tasks.md beside the clone's lagging tasks-done.md loses a box
     let tasks = open_md.clone() + "\n" + &reads.done(dir);
     let ticked = ticked_in(&tasks);
@@ -421,7 +419,7 @@ pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
         })
         .collect();
     let read = l7r_records::features::spec_dir::blobs(clone, STAGING, &rels);
-    // a rolled-over tasks.md read whole, the parts it lists in one more call
+    // tasks.md read with the tasks that are files
     let texts: Vec<String> = rels
         .iter()
         .map(|r| read.get(r).cloned().flatten().unwrap_or_default())
@@ -429,33 +427,12 @@ pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
     if name != l7r_records::features::tasks::OPEN {
         return texts;
     }
-    let parts: Vec<String> = rels
-        .iter()
-        .zip(&texts)
-        .flat_map(|(r, t)| {
-            let feature = r.split('/').next().unwrap_or_default().to_owned();
-            l7r_records::features::archive::tasks_parts::listed(t)
-                .into_iter()
-                .map(move |p| format!("{feature}/{p}"))
-        })
-        .collect();
-    let more = l7r_records::features::spec_dir::blobs(clone, STAGING, &parts);
     let features: Vec<&str> = rels.iter().filter_map(|r| r.split('/').next()).collect();
     let files = task_view::of_names(clone, STAGING, &features);
-    features
-        .iter()
-        .zip(texts)
+    texts
+        .into_iter()
         .zip(files)
-        .map(|((feature, t), files)| {
-            let lists = l7r_records::features::archive::tasks_parts::full_with(&|n| {
-                if n == name {
-                    Some(t.clone())
-                } else {
-                    more.get(&format!("{feature}/{n}")).cloned().flatten()
-                }
-            });
-            task_view::added(name, lists, &files)
-        })
+        .map(|(t, files)| task_view::added(name, t, &files))
         .collect()
 }
 

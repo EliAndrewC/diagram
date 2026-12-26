@@ -126,14 +126,14 @@ fn tag(
         Ok(held) => held,
         Err(refused) => return Ok(Err(refused)),
     };
-    // the task's own file, else the file holding its box: tasks.md or a rolled-over part
+    // the task's own file, else the tasks.md holding its box
     let own = task_view::file_of(&d, task);
     // a standalone task is always a file: their home holds no list
     let listed = !l7r_records::features::lookup::is_home_dir(&d);
     let path = own.as_ref().map_or_else(
         || {
             if listed {
-                l7r_records::features::archive::tasks_parts::holding(&d, task)
+                d.join(l7r_records::features::tasks::OPEN)
             } else {
                 d.clone()
             }

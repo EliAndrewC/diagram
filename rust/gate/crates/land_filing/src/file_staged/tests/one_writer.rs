@@ -45,7 +45,7 @@ fn at(w: &super::World, rev: &str, path: &str) -> String {
 }
 
 // The clone's commit holds plan.md and tasks.md as it wrote them, and the commit `staging` takes, on the clone's commit laid on a hand-in
-// that moved it meanwhile, rolls the plan over and moves the finished T01 to the archive. Rolled over in the clone, its parts would meet
+// that moved it meanwhile, rolls the plan over and moves the section of the finished T01 to the archive. Rolled over in the clone, its parts would meet
 // those of a hand-in's own roll-over as add/add conflicts.
 // Asserts MARKDOWN_SIZE_CAPPED.one_writer_rolls.
 #[test]
@@ -70,7 +70,7 @@ fn the_filing_rolls_over_and_archives_on_the_merged_commit_and_the_clone_keeps_i
         said.stdout
     );
     assert!(
-        said.stdout.contains(&format!("file-staged: on the commit {STAGING} took, after its merge (477 T588): archived the plan sections of T01 to plan-done.md; archived the ticked task(s) T01 to tasks-done.md; specs/open/features/451-x/plan.md was past the 20000-byte md-size bar, so it rolled over (make plan-split, 477 T328): ")),
+        said.stdout.contains(&format!("file-staged: on the commit {STAGING} took, after its merge (477 T588): archived the plan sections of T01 to plan-done.md; specs/open/features/451-x/plan.md was past the 20000-byte md-size bar, so it rolled over (make plan-split, 477 T328): ")),
         "{}",
         said.stdout
     );
@@ -111,8 +111,9 @@ fn the_filing_rolls_over_and_archives_on_the_merged_commit_and_the_clone_keeps_i
     );
     assert!(at(&w, STAGING, "specs/open/features/451-x/plan-done.md")
         .contains("### T01 (a finished section)"));
-    assert!(at(&w, STAGING, "specs/open/features/451-x/tasks-done.md").contains("- [x] T01 done"));
-    assert!(!at(&w, STAGING, TASKS_MD).contains("T01"));
+    // the ticked line stays in tasks.md: only the plan's sections are archived
+    assert!(at(&w, STAGING, TASKS_MD).contains("- [x] T01 done"));
+    assert!(!listed.contains("tasks-done"), "{listed}");
     assert!(at(&w, STAGING, "docs/a-hand-in.md").contains("a hand-in"));
     let below = super::super::super::unfinished::git(
         &w.root,

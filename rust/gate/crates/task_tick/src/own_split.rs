@@ -21,7 +21,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 
-use l7r_records::features::archive::{plan_parts, tasks_parts};
+use l7r_records::features::archive::plan_parts;
 
 use crate::{reply, Reply};
 use claims::{claims, dirty_of, now, read_clone, World};
@@ -49,9 +49,7 @@ pub fn split(w: &World, tasks: &str) -> String {
             .is_some_and(|(dir, f)| {
                 // a rolled-over part of the plan is sectioned as plan.md is
                 let part = f.split_once('/').is_some_and(|(d, _)| d == plan_parts::DIR)
-                    && plan_parts::is_part(rel)
-                    // ...and of the open tasks as tasks.md is
-                    || tasks_parts::is_part(rel);
+                    && plan_parts::is_part(rel);
                 ours(dir) && (SECTIONED.contains(&f) || part)
             })
     };

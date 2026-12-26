@@ -1,5 +1,5 @@
-// The money tooltips' `backfill.md` ([`FEATURE`]'s) rolled over into parts, as a feature's open tasks roll over
-// ([`super::tasks_parts`]): where it runs past [`MD_BOUND`](super::MD_BOUND), the md-size bar, its oldest passed-over lines
+// The money tooltips' `backfill.md` ([`FEATURE`]'s) rolled over into parts, as a feature's plan rolls over
+// ([`super::plan_parts`]): where it runs past [`MD_BOUND`](super::MD_BOUND), the md-size bar, its oldest passed-over lines
 // (each a column-0 `- ` line, `- <stem> | <amount> | <reason>`) move, whole and in order, to
 // `backfill/<nn>-<first>-to-<last>.md` beside it, and `backfill.md` keeps its head, a list of the parts where the lines stood,
 // and its newer lines after the list's end mark, where a money write session appends as before. Every such session appends its
@@ -7,7 +7,7 @@
 //
 // WHO READS IT: `make money-candidates` (the gate's `record/money.rs`) reads [`full`], byte for byte the file as it stood
 // unsplit; an amount is named wherever its line stands. WHO ROLLS IT OVER: `make file-staged`, both a file it commits itself
-// and one that a commit it files already holds, as it rolls a tasks.md ([`write`]).
+// and one that a commit it files already holds, as it rolls a plan.md ([`write`]).
 
 use std::path::Path;
 

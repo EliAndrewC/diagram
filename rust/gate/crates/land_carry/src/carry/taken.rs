@@ -254,12 +254,12 @@ pub fn held_at(root: &Path, rev: &str, dir: &str) -> String {
             .filter(|(rc, _)| *rc == 0)
             .map(|(_, out)| out)
     };
-    // the open tasks with the parts a split tasks.md lists, and the tasks that are files of their own, open and finished
+    // the lines of tasks.md, and the tasks that are files of their own, open and finished
     let home = dir.trim_end_matches('/');
     let home = home.strip_prefix("specs/").unwrap_or(home);
     let files = task_view::of_revision(root, rev, &[home]).concat();
     let lists = joined(
-        &archive::tasks_parts::full_with(&read),
+        &read(l7r_records::features::tasks::OPEN).unwrap_or_default(),
         &archive::text(&read, DONE),
     );
     let own = task_view::lines(&files, true) + &task_view::lines(&files, false);

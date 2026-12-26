@@ -13,7 +13,6 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_plan::plan::folded;
-use l7r_records::features::archive::tasks_parts;
 use l7r_records::features::task_view;
 
 use super::{io, must, Hand};
@@ -25,7 +24,7 @@ pub(super) fn seen(hand: &Hand) -> Result<String, String> {
         return Ok(String::new());
     };
     let mut said = String::new();
-    // tasks.md and each rolled-over part it lists: a task's notes are unmarked in the file holding its block
+    // a task's notes are unmarked in tasks.md where its block stands there
     for path in paths {
         let now = std::fs::read_to_string(&path).unwrap_or_default();
         let mut text = now.clone();
@@ -74,7 +73,7 @@ fn unmarked(said: &mut String, text: &str, task: &str, held: &str) -> String {
     folded::unmarked(text, task, &findings)
 }
 
-// The directory of `hand`'s feature in its tree, the files of its list (tasks.md and its rolled-over parts) and its whole open tasks in
+// The directory of `hand`'s feature in its tree, its list and its whole open tasks in
 // the first scratch commit; none where the tree holds no spec directory of the feature.
 fn read(hand: &Hand) -> Option<(PathBuf, Vec<PathBuf>, String)> {
     let dir = l7r_gate_task_base::place::spec_dir(&hand.tree, hand.f.feature())?;
@@ -89,6 +88,6 @@ fn read(hand: &Hand) -> Option<(PathBuf, Vec<PathBuf>, String)> {
         .ok()
     };
     let held = task_view::open_tasks_at(&shown, &hand.tree, &hand.held, &home);
-    let files = tasks_parts::files(&dir);
+    let files = vec![dir.join(l7r_records::features::tasks::OPEN)];
     Some((dir, files, held))
 }

@@ -22,7 +22,7 @@ use std::path::Path;
 pub use l7r_os::change_kind::{follow, of, parse, tagged, Kind, Tag, DOMAINS, FORM, KINDS, OPEN};
 use l7r_records::features::tasks::id_key;
 
-// Every column-0 task line of feature `feature`'s tasks files under `root` - its `tasks.md`, the rolled-over `tasks/` parts,
+// Every column-0 task line of feature `feature`'s tasks files under `root` - its `tasks.md`,
 // `tasks-done.md`, the archive's `tasks-done/` parts and its tasks that are files of their own - by its id's key (`T07` read as
 // `T7`), a task on two lines read by the one carrying a tag.
 // PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind

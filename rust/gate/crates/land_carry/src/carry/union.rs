@@ -50,8 +50,8 @@ pub fn pointed_sides(sides: Vec<String>) -> Vec<String> {
     sides.iter().map(|t| pointed(t)).collect()
 }
 
-// `text` with the pointer line of tasks.md once, under its title or at its top, and a blank line after it. This is where the tick
-// lays it (`features::tasks::archive_text` of `l7r_records`).
+// `text` with the pointer line of tasks.md once, under its title or at its top, and a blank line after it. This is where the tick once
+// laid it.
 pub(super) fn pointed(text: &str) -> String {
     if text.lines().any(|l| l == POINTER) {
         return text.to_owned();

@@ -4,7 +4,7 @@ use l7r_text::names::STANDALONE;
 
 use super::words::own_id;
 use super::{feature, no_word, one, word, At, Feature, Folder, Missed, Word};
-use crate::features::archive::{self, tasks_parts, INDEX};
+use crate::features::archive::{self, INDEX};
 use crate::features::moved;
 use crate::features::tasks::{id_key, line_id, DONE, OPEN};
 
@@ -106,15 +106,12 @@ fn of_feature(at: At, key: &str, id: &str) -> Result<Task, Missed<Task>> {
     one(found, at, &format!("task F{number}.{id}"), Task::said)
 }
 
-// The lines of `home`'s lists that carry `id`: `tasks.md`, its rolled-over parts, and the archive's parts and flat file.
+// The lines of `home`'s lists that carry `id`: `tasks.md`, and the archive's parts and flat file.
 fn lines(at: At, home: &Feature, id: &str) -> Vec<Task> {
     let firsts = [INDEX, OPEN, DONE].map(str::to_owned);
     let first = at.texts(&home.path, &firsts);
     let read = |rel: &str| first.get(rel).cloned().flatten();
-    let parts: Vec<String> = tasks_parts::listed(&read(OPEN).unwrap_or_default())
-        .into_iter()
-        .chain(archive::part_paths(&read, DONE))
-        .collect();
+    let parts = archive::part_paths(&read, DONE);
     let more = at.texts(&home.path, &parts);
     let key = id_key(id);
     let mut found = Vec::new();
@@ -138,7 +135,7 @@ fn lines(at: At, home: &Feature, id: &str) -> Vec<Task> {
 
 // The files of `home`'s `tasks/` and `tasks/closed/` that are its task `id`'s.
 fn files(at: At, home: &Feature, id: &str) -> Result<Vec<Task>, String> {
-    let dir = format!("{}/{}", home.path, tasks_parts::DIR);
+    let dir = format!("{}/{}", home.path, crate::features::tasks::DIR);
     let mut found = Vec::new();
     for rel in at.files_of(&dir)? {
         let name = rel.rsplit('/').next().unwrap_or_default();

@@ -7,8 +7,6 @@
 
 use std::path::Path;
 
-use l7r_records::features::archive::tasks_parts;
-
 use super::{absent, folded, gm_quotes, line_at, trimmed_span, GM};
 
 // The fewest words a quoted span holds to be read as the GM's own (a GUESS knob): a shorter span on a task line is a term in
@@ -69,7 +67,7 @@ fn single_quoted(line: &str) -> Vec<String> {
 }
 
 // (its file and line, the task, the quote) for each span of the GM's words on a task's line of `tasks.md` that `request.md` does not
-// hold. The place is the file the line stands in, a part's where the open tasks are rolled over, since the author mends it there. The
+// hold. The
 // same words quoted twice on one line are one finding: their place is the same.
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.task_line_held`
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.all_at_once`
@@ -78,24 +76,15 @@ pub(super) fn missing(spec_dir: &Path, tasks: &[String]) -> Vec<(String, String,
     let whole =
         l7r_records::features::archive::request::full_with(spec_dir, super::super::once::text);
     let req = folded(&whole);
-    let files: Vec<(String, String)> = tasks_parts::files(spec_dir)
-        .iter()
-        .map(|path| {
-            let name = path.strip_prefix(spec_dir).unwrap_or(path);
-            let text = l7r_base::held::read(path).unwrap_or_default();
-            (name.display().to_string(), text)
-        })
-        .collect();
+    let name = l7r_records::features::tasks::OPEN;
+    let text = l7r_base::held::read(&spec_dir.join(name)).unwrap_or_default();
     let mut out = Vec::new();
     for task in tasks {
-        let Some((name, text, line)) = files
-            .iter()
-            .find_map(|(name, text)| line_of(text, task).map(|line| (name, text, line)))
-        else {
+        let Some(line) = line_of(&text, task) else {
             continue;
         };
-        let (start, _) = trimmed_span(text, line);
-        let at = format!("{name}:{}", line_at(text, start));
+        let (start, _) = trimmed_span(&text, line);
+        let at = format!("{name}:{}", line_at(&text, start));
         let double = gm_quotes(line).into_iter().map(|(_, q)| q);
         for quote in single_quoted(line).into_iter().chain(double) {
             let found = (at.clone(), task.clone(), quote);
