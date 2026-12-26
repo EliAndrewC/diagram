@@ -244,14 +244,20 @@ const said = r => {
 // Each keeps its name and its result, in its own place of the list returned; the runner stops at the first that fails, those after it
 // null. A RESUME RERUNS ONE BY NAME: the saved call failed at a step holds the good results before it, so its prompt is sent as it was,
 // and a second call, the step's `RERUN:` line in it, takes that step and those after it. A bundle's step that ran clean is rerun
-// too, since a judge that judged nothing stops by its name.
+// too, since a judge that judged nothing stops by its name. A step the runner LEFT OUT of its reply has no result and stops the call all
+// the same, so it is rerun like one that failed (S1422: 524 T77's resume replayed such a stop from the cache). A step rerun by itself that
+// hangs on what the step before returned is told it, that step being in another call.
 const SKIPPED = 'SKIPPED'
 const runAll = async (steps, phase) => {
   const out = steps.map(() => null)
+  const told = ([step, body], i) => {
+    const before = i && /^Only where the step before returned /.test(body) ? out[i - 1] : null
+    return [step, before ? `${body}\nThe step before was run already and returned: "${`${before.line || ''} ${before.text || ''}`.trim()}"` : body]
+  }
   const reran = new Set()
   let bad = -1
   for (let from = 0; ;) {
-    const left = steps.slice(from)
+    const left = [told(steps[from], from), ...steps.slice(from + 1)]
     const listed = from || reran.size ? rerunAt(left[0][0]) : null
     if (left.length === 1) {
       reran.add(left[0][0])
@@ -266,7 +272,7 @@ const runAll = async (steps, phase) => {
     }
     bad = out.findIndex(failed)
     const last = bad < 0 ? steps.length - 1 : bad
-    const next = steps.findIndex(([step], i) => i >= from && i <= last && !reran.has(step) && rerunAt(step) && out[i] && (i === bad || (/ bundle$/.test(step) && out[i].line !== SKIPPED)))
+    const next = steps.findIndex(([step], i) => i >= from && i <= last && !reran.has(step) && rerunAt(step) && (i === bad || (/ bundle$/.test(step) && out[i].line !== SKIPPED)))
     if (next < 0) break
     reran.add(steps[next][0])
     out.reran = true

@@ -38,8 +38,10 @@ const dry = async ({ args, failType, scene }) => {
             parts.push({ step: Number(n), label: step, ok: true, line: 'SKIPPED', prompt: '', path: '', text: '', count: 0 })
             continue
           }
+          const over = next((scene.runner || {})[step], {})
+          if (over.leftOut) break
           calls.push({ ...call, label: `runner ${step}`, prompt: `${prompt.match(/^TREE=.*$/m)[0]}\n${body}` })
-          parts.push({ step: Number(n), label: step, ok: true, line: 'NONE', prompt: 'p', path: '/t', text: 'sha', count: 0, ...next((scene.runner || {})[step], {}) })
+          parts.push({ step: Number(n), label: step, ok: true, line: 'NONE', prompt: 'p', path: '/t', text: 'sha', count: 0, ...over })
           if (!parts[parts.length - 1].ok) break
         }
         return { parts }

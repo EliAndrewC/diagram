@@ -144,3 +144,13 @@
   by a round's builder in a tree of its own, whose files are not here, by the report it saved. A round's builder is told the faults
   filed before it.
 - **Reopens**: a close-out files one fault twice in the same run.
+
+## A step the runner left out rerun by its name (2026-12-26, S1422)
+
+- **Weighed**: a trouble that putting several steps in one call brought (2026-12-24, 5325295b65): a runner may answer for some of them alone.
+  524 T77's returned step 1 of 2, and the resume its stop asked for replayed that stop from the cache.
+- **Rejected**: asking the runner again within the same run: a step it ran and did not report would run twice with nobody told.
+- **Rejected**: naming the step before it in the stop: a step that ran clean would run again for nothing.
+- **Taken**: `order_is_code` as it stands. A resume reruns the step the call stopped at, whether or not the reply held it, and a step
+  that hangs on the one before is told what that one returned.
+- **Reopens**: a resume given the `rerun` its stop printed that stops again with no call run live.

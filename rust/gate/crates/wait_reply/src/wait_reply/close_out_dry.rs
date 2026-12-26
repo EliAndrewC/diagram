@@ -21,7 +21,8 @@ use serde_json::{json, Value};
 //   - `facts`: fields laid over the fix-reader's, which by itself accounts for no finding, so that all of them go to a builder
 //   - `arbiter`: the round arbiter's whole replies
 //   - `builder`, `review`: the builder's and the plan review's, else `handed in` and `CLEAR`
-//   - `runner`: fields laid over a step's clean replies, by the step's name, also where one call holds several steps
+//   - `runner`: fields laid over a step's clean replies, by the step's name, also where one call holds several steps;
+//     `leftOut: true` ends such a call's reply before that step, no entry for it
 //
 // A call of several runner steps is recorded as a call a step, `whole` the prompt sent; `beside` names the calls it was started beside.
 //
@@ -448,6 +449,39 @@ fn a_resume_reruns_the_step_that_stopped() {
     assert!(result.contains("rerun: 'record #2'"), "{result}");
     let (result, _) = scene_run(&json!({"rerun": "record #2"}), "", &twice);
     assert!(result.contains("rerun: 'record #3'"), "{result}");
+}
+
+// A runner that answers for some of its steps alone leaves the next with no result (524 T77, 2026-12-24: step 1 of 2 returned). The step
+// the stop names must rerun all the same, else the resume replays the stop from the cache. The drift bundle runs only where the triage
+// before it returned NONE, which its own call has to be told.
+#[test]
+fn a_resume_reruns_a_step_the_runner_left_out() {
+    let left = json!({"leftOut": true});
+    for step in ["drift1 bundle", "ledger", "record"] {
+        let scene = json!({"runner": {step: [left]}});
+        let (result, _) = scene_run(&json!({}), "", &scene);
+        let named = result.contains("no reply") && result.ends_with(&format!("rerun: '{step}'"));
+        assert!(named, "{result}");
+        let (result, calls) = scene_run(&json!({"rerun": step}), "", &scene);
+        ends(&result, "; fallback none");
+        let sent = prompt_of(&calls, &format!("runner {step}"));
+        let own = format!("\nRERUN: {step} (485 T157)");
+        assert!(sent.ends_with(&own), "{sent}");
+        let before = "\nThe step before was run already and returned: \"NONE sha\"\n";
+        let told = sent.contains(before);
+        assert_eq!(told, step == "drift1 bundle", "{sent}");
+    }
+    // stopped again in its own call, the next resume's number reaches it too
+    let failed = json!({"ok": false, "line": "refused - x"});
+    let scene = json!({"runner": {"drift1 bundle": [left, failed]}});
+    let (result, _) = scene_run(&json!({"rerun": "drift1 bundle"}), "", &scene);
+    assert!(result.contains("rerun: 'drift1 bundle #2'"), "{result}");
+    let scene = json!({"runner": {"drift1 bundle": [left]}});
+    let (result, calls) = scene_run(&json!({"rerun": "drift1 bundle #2"}), "", &scene);
+    ends(&result, "; fallback none");
+    let sent = prompt_of(&calls, "runner drift1 bundle");
+    let own = "\nRERUN: drift1 bundle #2 (485 T157)";
+    assert!(sent.ends_with(own), "{sent}");
 }
 
 // A resume past two stops names both steps: naming the second alone would replay the first stop's cached refusal. Each step's prompt

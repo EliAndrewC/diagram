@@ -423,6 +423,10 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "S1422"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
       "name": "485 T24"
     },
     {
@@ -571,6 +575,10 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "524 T77"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
       "name": "528 T12"
     },
     {
@@ -679,6 +687,10 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "S1422"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
       "name": "519 T54"
     },
     {
@@ -696,6 +708,10 @@
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
       "name": "523 T48"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "524 T77"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md",
