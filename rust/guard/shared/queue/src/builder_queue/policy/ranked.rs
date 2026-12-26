@@ -15,7 +15,7 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
     ranked_in(
         clone,
         prefer,
-        &l7r_lane::lane_wake::Reading::new(super::super::common_of(clone)),
+        &super::super::memo::reading(&super::super::common_of(clone)),
     )
 }
 

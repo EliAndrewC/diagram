@@ -31,14 +31,19 @@ fn folder_path(folder: Folder, kind: &str) -> String {
 }
 
 // The names in directory `dir` of a working tree, each with whether it is a directory; none where it is none.
-fn entries(dir: &Path) -> Vec<(String, bool)> {
+pub(super) fn entries(dir: &Path) -> Vec<(String, bool)> {
     std::fs::read_dir(dir)
         .into_iter()
         .flatten()
         .flatten()
         .map(|e| {
             let name = e.file_name().to_string_lossy().into_owned();
-            (name, e.path().is_dir())
+            // the listing says what most entries are; only a link is followed, a read of the disk for each
+            let dir = match e.file_type() {
+                Ok(t) if !t.is_symlink() => t.is_dir(),
+                _ => e.path().is_dir(),
+            };
+            (name, dir)
         })
         .collect()
 }

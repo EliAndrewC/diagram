@@ -157,7 +157,7 @@ fn the_held_idle_trees_are_read_from_the_logs_and_a_live_launch_keeps_one_counte
         let _ = writeln!(folded, "{l}");
         folded
     });
-    std::fs::write(&lane, text).unwrap();
+    std::fs::write(&lane, &text).unwrap();
     std::fs::write(
         common.join(l7r_text::names::POOL_LOG),
         format!("{}\n", brief("2026-12-17T11:12:23Z", "/p/b2")),
@@ -168,6 +168,16 @@ fn the_held_idle_trees_are_read_from_the_logs_and_a_live_launch_keeps_one_counte
         said(&idle),
         "b2 (477 T656, its builder ended 2026-12-17T12:25:04Z)"
     );
+    // one command's askers share the answer, the free trees among those asked or not; a tree held anew is another question
+    let command = memo::Scope::begin();
+    let first = said(&held_idle_in(&common, &proc, &trees));
+    std::fs::remove_file(&lane).unwrap();
+    assert_eq!(said(&held_idle_in(&common, &proc, &trees[..3])), first);
+    let again = [tree("/p/b2", &["T656"], "2026-12-17T13:00:00Z")];
+    assert!(held_idle_in(&common, &proc, &again).is_empty());
+    drop(command);
+    assert!(held_idle_in(&common, &proc, &trees).is_empty());
+    std::fs::write(&lane, text).unwrap();
     // a builder the runner's launch record names alive in b2: counted
     let record = l7r_lane_facts::launched::path(&common);
     std::fs::create_dir_all(record.parent().unwrap()).unwrap();

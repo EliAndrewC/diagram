@@ -495,7 +495,7 @@ pub fn runner_name(w: &Work) -> String {
 // <name> - ` [`RUNNER_TAKES`]).
 #[must_use]
 pub fn runners_said<'a>(common: &Path, r: &'a super::Ranking) -> (Vec<&'a Ranked>, Vec<String>) {
-    let read = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
+    let read = crate::builder_queue::memo::reading(common);
     let (kept, taken) = runners(&read, r.run.as_ref(), r.work.iter().collect());
     (kept, taken_said(&taken))
 }

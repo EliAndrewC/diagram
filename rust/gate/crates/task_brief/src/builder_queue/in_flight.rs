@@ -17,7 +17,7 @@ pub fn in_flight(common: &Path, trees: &[builder_pool::Tree], builders: usize) -
     // a light tree a runner's repair holds is said once, among the light ones
     let rust: Vec<_> = trees.iter().filter(|t| !t.light()).cloned().collect();
     // a repair or fix-up briefed by hand stands outside the count as the runner's own do, each tree named with its repair
-    let read = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
+    let read = l7r_queue::builder_queue::memo::reading(common);
     let outside = l7r_queue::builder_queue::repairs::runner_held_for(&read, &rust);
     let mut beside = if outside.is_empty() {
         String::new()

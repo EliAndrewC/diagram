@@ -369,7 +369,7 @@ pub fn open_with(common: &Path, ticks: &mut l7r_records::features::tasks::TextsA
         return Vec::new();
     }
     // the logs shared, as the offer's own reading shares them: a runner asks this at every sweep, and a copy of both was 200 MB
-    let read = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
+    let read = super::memo::reading(common);
     open_in(common, ticks, entries, read.lane(), read.pool())
 }
 
@@ -548,10 +548,7 @@ fn superseded(
 #[must_use]
 pub fn offer(common: &Path, held: &[Tree]) -> Offer {
     let _tips = l7r_os::ref_tips::Reading::begin(); // as [`open`]'s
-    offer_in(
-        held,
-        &l7r_lane::lane_wake::Reading::new(common.to_path_buf()),
-    )
+    offer_in(held, &super::memo::reading(common))
 }
 
 // [`offer`] over the reading `read` a ranking shares ([`super::facts::Reads`]): its logs and its open repairs ([`open_read`]),

@@ -53,13 +53,10 @@ pub struct Reads {
 }
 
 impl Reads {
-    // The reads of `clone`, whose git common directory is `common`.
+    // The reads of `clone`, whose git common directory is `common`, over the one reading of the logs a command shares.
     #[must_use]
     pub fn of(clone: &Path, common: &Path) -> Self {
-        Self::over(
-            clone,
-            &l7r_lane::lane_wake::Reading::new(common.to_path_buf()),
-        )
+        Self::over(clone, &super::memo::reading(common))
     }
 
     // The reads of `clone` over `read`, the pool-idle Stop's one reading of the lane's and the pool's logs under its git common

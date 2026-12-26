@@ -8,6 +8,7 @@ use std::any::Any;
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use l7r_os::ref_tips::Reading;
 
@@ -62,6 +63,16 @@ pub fn kept<T: Clone + 'static>(what: &'static str, at: &Path, read: impl FnOnce
     v
 }
 
+// The one reading of the lane's and the pool's logs under the git common directory `common` that all the askers of a [`Scope`] share; one of
+// its own for each asker outside a scope. WHY: `make builder-next` asks the owed repairs, the runners' trees and the ranking one after
+// another, and each parsed both logs and sorted their repairs again. A command that writes either log begins no scope around the write.
+#[must_use]
+pub fn reading(common: &Path) -> Rc<l7r_lane::lane_wake::Reading> {
+    kept("the lane's reading", common, || {
+        Rc::new(l7r_lane::lane_wake::Reading::new(common.to_path_buf()))
+    })
+}
+
 // Whether the knob `name` of `clone`'s switch record reads `word`; false where it cannot be read. Kept a ranking, since one ranking
 // asks for a knob many times, each a read of the record.
 pub fn knob_is(clone: &Path, name: &'static str, word: &str) -> bool {
@@ -79,7 +90,7 @@ pub fn shared_knob_is(common: &Path, name: &'static str, word: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{kept, knob_is, shared_knob_is, Scope};
+    use super::{kept, knob_is, reading, shared_knob_is, Rc, Scope};
     use std::path::Path;
 
     // A reading is kept while a scope stands - an inner scope keeping the outer's - and read afresh outside one.
@@ -104,6 +115,24 @@ mod tests {
         assert_eq!(after, 3, "the inner scope's end keeps the outer's");
         drop(outer);
         assert_eq!(kept("n", at, read), 6);
+    }
+
+    // Would catch: each asker of a command parsing the lane's logs for itself, or a reading outliving its scope and hiding a later line.
+    #[test]
+    fn the_askers_of_a_scope_share_one_reading_of_the_lane() {
+        let dir = l7r_os::tempdir::TempDir::new("memo-reading");
+        let common = dir.path();
+        assert!(!Rc::ptr_eq(&reading(common), &reading(common)));
+        let command = Scope::begin();
+        let first = reading(common);
+        {
+            let _ranking = Scope::begin();
+            assert!(Rc::ptr_eq(&first, &reading(common)));
+        }
+        assert!(!Rc::ptr_eq(&first, &reading(&common.join("other"))));
+        drop(command);
+        let _next = Scope::begin();
+        assert!(!Rc::ptr_eq(&first, &reading(common)));
     }
 
     // Would catch: a ranking whose reads each ask git where `staging` stands, and one given the answer of the walk it is made in, older

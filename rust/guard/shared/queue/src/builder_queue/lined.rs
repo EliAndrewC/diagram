@@ -31,11 +31,13 @@ static BEFORE: LazyLock<Regex> = LazyLock::new(|| re(r"\blands before ([ST]\d+[a
 
 // `entries` with each one's `waits=` joined by the tasks its open tasks' lines wait on ([`named`]), in the order read, none twice.
 pub(super) fn joined(entries: &[Entry], f: &Facts) -> Vec<Entry> {
+    let boxed: BTreeSet<&String> = f.open.keys().chain(&f.ticked).collect();
+    let before = lands_before(f);
     entries
         .iter()
         .map(|e| {
             let mut e = e.clone();
-            for t in named(&e, f) {
+            for t in named(&e, f, &boxed, &before) {
                 if !e.waits.contains(&t) {
                     e.waits.push(t);
                 }
@@ -45,9 +47,25 @@ pub(super) fn joined(entries: &[Entry], f: &Facts) -> Vec<Entry> {
         .collect()
 }
 
+// A task, to each open box whose line says it `lands before` it, in order: every open line read once for all of a queue's entries.
+fn lands_before(f: &Facts) -> BTreeMap<String, Vec<&String>> {
+    let mut out: BTreeMap<String, Vec<&String>> = BTreeMap::new();
+    // the plain words are looked for first, for speed: a line without them cannot match the regex
+    for (o, line) in f.open.iter().filter(|(_, l)| l.contains("lands before ")) {
+        for c in BEFORE.captures_iter(line).map_while(Result::ok) {
+            out.entry(c[1].to_owned()).or_default().push(o);
+        }
+    }
+    out
+}
+
 // The tasks entry `e`'s open tasks' own lines wait on (the module's doc): each with a box, none of `e`'s own.
-fn named(e: &Entry, f: &Facts) -> Vec<String> {
-    let boxed: BTreeSet<&String> = f.open.keys().chain(&f.ticked).collect();
+fn named(
+    e: &Entry,
+    f: &Facts,
+    boxed: &BTreeSet<&String>,
+    before: &BTreeMap<String, Vec<&String>>,
+) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for (t, line) in e.tasks.iter().filter_map(|t| Some((t, f.open.get(t)?))) {
         if let Some((_, landed)) = readings::landing(line) {
@@ -64,17 +82,7 @@ fn named(e: &Entry, f: &Facts) -> Vec<String> {
                 .map_while(Result::ok)
                 .map(|c| c[1].to_owned()),
         );
-        out.extend(
-            f.open
-                .iter()
-                .filter(|&(_, l)| {
-                    BEFORE
-                        .captures_iter(l)
-                        .map_while(Result::ok)
-                        .any(|c| &c[1] == t)
-                })
-                .map(|(o, _)| o.clone()),
-        );
+        out.extend(before.get(t).into_iter().flatten().map(|o| (*o).clone()));
     }
     let mut seen = BTreeSet::new();
     out.retain(|t| boxed.contains(t) && !e.tasks.contains(t) && seen.insert(t.clone()));

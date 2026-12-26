@@ -37,7 +37,7 @@ pub const RUNNER_DUE: &str = "the correctness tier's runner owns it (lane-dispat
 //   lane's `snapshot.rs`, `conflict`). Where it does not live no step comes, and the entry is the session's.
 #[must_use]
 pub fn runner_owned_why(common: &Path) -> Vec<(String, &'static str)> {
-    runner_owned_read(&l7r_lane::lane_wake::Reading::new(common.to_path_buf()))
+    runner_owned_read(&crate::builder_queue::memo::reading(common))
 }
 
 // [`runner_owned_why`] over the caller's reading `read`, the lane's log parsed only where the runner dispatches. Kept in the
@@ -155,10 +155,7 @@ pub(super) fn runner_owned_in(common: &Path, lane: &[Value]) -> Vec<(String, &'s
 // PROCESS: MEASURED_MAX_BUILDERS.repair_tree_uncounted
 #[must_use]
 pub fn runner_held<'a>(common: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> {
-    runner_held_in(
-        &l7r_lane::lane_wake::Reading::new(common.to_path_buf()),
-        trees,
-    )
+    runner_held_in(&crate::builder_queue::memo::reading(common), trees)
 }
 
 // [`runner_held`] over the reading `read` of its git common directory, which the pool-idle Stop's rules share, so that neither log

@@ -29,10 +29,7 @@ use l7r_text::builder_pool::Tree;
 // offer passes over as held (`make pool-hold TASKS=r<n>`), set aside by a `SCHED_OK` or waiting on a tooling fix is owed nothing here.
 #[must_use]
 pub fn owed(common: &Path, held: &[Tree]) -> Vec<Repair> {
-    owed_in(
-        &l7r_lane::lane_wake::Reading::new(common.to_path_buf()),
-        held,
-    )
+    owed_in(&crate::builder_queue::memo::reading(common), held)
 }
 
 // [`owed`] over the caller's reading `read`: a reading parses the lane's and the pool's logs, which is too much work to do again for

@@ -20,15 +20,17 @@ use super::{git, note, reply, save, text, Env, Pool, LOG};
 // The events of the pool's log that settle who last held a tree.
 const HOLDS: [&str; 4] = ["take", "make", "release", HAND_RELEASE];
 
-// The hand-release line of the free tree `t`, where it is the tree's last hold event and names `holder`.
-fn last_hand_release(common: &Path, t: &Tree, holder: &str) -> Option<Value> {
-    let log = std::fs::read_to_string(common.join(LOG)).unwrap_or_default();
-    let tree = t.tree.display().to_string();
+// The hand-release line in the pool's log `log` of the free tree `tree`, where it is the tree's last hold event and names `holder`. The
+// log is searched from its end and only a line that holds the tree's path is parsed: it is tens of megabytes, and is asked for each
+// free tree of the pool.
+fn last_hand_release(log: &str, tree: &Path, holder: &str) -> Option<Value> {
+    let tree = tree.display().to_string();
     let last = log
         .lines()
+        .rev()
+        .filter(|l| l.contains(&tree))
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter(|v| v["tree"] == tree.as_str() && HOLDS.iter().any(|e| v["event"] == *e))
-        .next_back()?;
+        .find(|v| v["tree"] == tree.as_str() && HOLDS.iter().any(|e| v["event"] == *e))?;
     (last["event"] == HAND_RELEASE && last["detail"] == holder).then_some(last)
 }
 
@@ -55,9 +57,10 @@ pub(super) fn rehold(
         since: String::new(),
     }
     .holder();
+    let log = std::fs::read_to_string(p.common.join(LOG)).unwrap_or_default();
     let (i, line) = trees.iter().enumerate().find_map(|(i, t)| {
         let free = t.free() && !t.reserved() && t.tree.is_dir();
-        let line = free.then(|| last_hand_release(&p.common, t, &holder))??;
+        let line = free.then(|| last_hand_release(&log, &t.tree, &holder))??;
         carries(&t.tree, env).then_some((i, line))
     })?;
     feature.clone_into(&mut trees[i].feature);
@@ -89,4 +92,31 @@ pub(super) fn rehold(
     );
     said.push_str(&crate::go::go(&p.common, tasks, feature));
     Some(reply(format!("{}\n", tree.display()), said, 0))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::last_hand_release;
+    use std::path::Path;
+
+    // Would catch: a tree given back on an older hand release when it was held since, on another tree's line whose path opens with its
+    // own, or to a holder the line does not name; and an event that settles no hold, or a torn line, hiding the release.
+    // Asserts BUILDER_TREES_FROM_POOL.freed_work_held_again.
+    #[test]
+    fn a_trees_last_hold_event_answers_from_the_logs_end() {
+        let line = |event: &str, tree: &str| {
+            format!("{{\"event\":\"{event}\",\"tree\":\"{tree}\",\"detail\":\"standalone S1\"}}\n")
+        };
+        let asked = |log: &str, holder: &str| last_hand_release(log, Path::new("/w/b1"), holder);
+        let released = line("take", "/w/b1") + &line("hand-release", "/w/b1");
+        let later = line("take", "/w/b10") + &line("builder-ended", "/w/b1") + "{\"tree\":\"/w/b1";
+        let log = released.clone() + &later;
+        assert_eq!(
+            asked(&log, "standalone S1").unwrap()["event"],
+            "hand-release"
+        );
+        assert!(asked(&log, "standalone S2").is_none());
+        assert!(asked(&(released + &line("take", "/w/b1")), "standalone S1").is_none());
+        assert!(asked("", "standalone S1").is_none());
+    }
 }

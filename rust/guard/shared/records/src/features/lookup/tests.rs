@@ -15,6 +15,19 @@ fn put(root: &Path, rel: &str, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
+// Would catch: a directory that a link stands for listed as a file, so that a feature or a task's folder kept by a link is lost.
+#[test]
+fn a_linked_directory_is_listed_as_the_directory_it_stands_for() {
+    let dir = TempDir::new("lookup-linked");
+    put(dir.path(), "real/a.md", "");
+    std::os::unix::fs::symlink("real", dir.path().join("linked")).unwrap();
+    put(dir.path(), "b.md", "");
+    let mut listed = super::at::entries(dir.path());
+    listed.sort();
+    let want = [("b.md", false), ("linked", true), ("real", true)];
+    assert_eq!(listed, want.map(|(n, d)| (n.to_owned(), d)));
+}
+
 // A repository holding `files`, committed.
 fn repo(tag: &str, files: &[(&str, &str)]) -> TempDir {
     let d = TempDir::new(&format!("lookup-{tag}"));

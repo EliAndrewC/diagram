@@ -132,7 +132,11 @@ pub(super) fn waits(
     }
     let outside: Vec<&str> = task_view::waits_outside(title)
         .into_iter()
-        .filter(|word| stands_open(root, word))
+        .filter(|word| {
+            crate::builder_queue::memo::kept("stands open", &root.join(word), || {
+                stands_open(root, word)
+            })
+        })
         .collect();
     on.extend(outside);
     if !on.is_empty() {

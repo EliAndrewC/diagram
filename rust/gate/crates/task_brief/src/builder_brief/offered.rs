@@ -51,7 +51,7 @@ pub(crate) fn offered<'a>(
     if runner {
         return (out, said);
     }
-    let read = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
+    let read = l7r_queue::builder_queue::memo::reading(common);
     let (kept, taken) = policy::run::runners(&read, r.run.as_ref(), out);
     said.extend(policy::run::taken_said(&taken));
     (kept, said)

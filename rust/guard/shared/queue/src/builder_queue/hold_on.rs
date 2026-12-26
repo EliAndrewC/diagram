@@ -31,8 +31,8 @@ pub fn unmet(clone: &Path, common: &Path, word: &str) -> Option<String> {
             gm::asked(clone, "", &e).map(|q| format!("the GM (question {q})"))
         }
         Cond::Lane(id) => {
-            let batches = lane_log::batches(&lane_log::lines_of(&lane_log::write::path(common)));
-            let (b, s) = lane::resolve(&id, &batches, &lane_log::write::repairs(common))?;
+            let read = super::memo::reading(common);
+            let (b, s) = lane::resolve(&id, read.batches(), &lane_log::write::repairs(common))?;
             (s != BatchState::Landed).then(|| format!("the lane (batch {b} {s})"))
         }
         Cond::Feature(n) => features(At::Tree(clone), Which::Open)

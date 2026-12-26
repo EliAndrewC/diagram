@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use super::{held_by, spec_text, spec_texts};
+use super::{held_by, spec_text, spec_texts, Reads};
 use l7r_os::tempdir::TempDir;
 
 fn set(ids: &[&str]) -> BTreeSet<String> {
@@ -270,4 +270,17 @@ fn a_task_that_is_a_file_is_read_with_its_feature_s_lists() {
     }
     let met = super::promoted(&clone, &a, &std::collections::BTreeSet::new(), true);
     assert_eq!(met.into_iter().collect::<Vec<_>>(), ["T3"]);
+}
+
+// Would catch: a board read by itself in a command - a feature's that the ranking holds no board of - parsing both logs again.
+#[test]
+fn a_board_read_alone_shares_the_commands_reading() {
+    use crate::builder_queue::memo;
+    let dir = l7r_os::tempdir::TempDir::new("memo-board");
+    let common = dir.path();
+    let _command = memo::Scope::begin();
+    let shared = memo::reading(common).logs();
+    let reads = Reads::of(common, common);
+    assert!(std::sync::Arc::ptr_eq(&reads.lane, &shared.0));
+    assert!(std::sync::Arc::ptr_eq(&reads.pool, &shared.1));
 }

@@ -178,3 +178,11 @@
 - **Rejected**: every one: S864's refusal was the only move of 7 of those 10 passes (the same section, from the lane's log).
 - **Taken**: `queue_file` and `runner_dispatches`, as they now stand.
 - **Reopens**: a pass that spends its places on refusals of single tasks while a tree stands free.
+
+## The time a free tree waits on its ranking (2026-12-25, S1751, S1768)
+
+- **Weighed**: every free tree waiting on a ranking of its own, against one ranking for a sweep's trees (S1751).
+- **Taken**: one a sweep, under `runner_dispatches`. Two starts of one sweep stood a median 68 s apart in the week before the slowdown
+  (401 pairs) and 139 s under it (23 pairs), from `lane.jsonl` (S1751's plan section).
+- **Measurements**: none yet of the same median with S1751 and S1768 in, since no kept build held them on 2026-12-25; S1790 times that build.
+- **Reopens**: by the entry of S1550 above, a median past 45 s (a GUESS) between two launches of a sweep.

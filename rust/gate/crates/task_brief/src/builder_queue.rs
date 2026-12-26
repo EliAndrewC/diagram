@@ -368,13 +368,13 @@ fn walked<'a>(
 ) -> Option<queue::Served<'a, handout::Refusal>> {
     let trees = builder_pool::read(&p.common);
     let held: Vec<builder_pool::Tree> = trees.iter().filter(|t| !t.free()).cloned().collect();
+    let read = queue::memo::reading(&p.common);
     let pool = handout::Pool {
         common: &p.common,
         counted: builder_tree::count::held(&p.common, Path::new("/proc"), &trees).len(),
         held: &held,
         builders,
-        // no reading of the lane is at hand here, so the repairs owed are read afresh
-        read: None,
+        read: Some(&read),
         lights: &queue::light::Lights::new(&p.clone, &p.common),
     };
     let mut owed = None;
@@ -503,6 +503,7 @@ pub(crate) fn passed_over(p: &Pool) -> Vec<(usize, policy::Passed)> {
 // malformed queue or a missing directory of the feature is said above the pick, never a refusal, since the tree is committed. A feature
 // with no queue.txt is no error: the pick is named alone, or with none a plain line.
 pub(crate) fn dispatch(p: &Pool, feature: &str) -> String {
+    let _memo = queue::memo::Scope::begin(); // as [`run`]'s
     let key = feature_key(feature);
     let r = policy::ranked(&p.clone, &key);
     let s = said(p, &r, "     ", queue::builders(Some(&p.clone)));
@@ -749,6 +750,8 @@ pub fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders: usize)
         }
         return add(&p, args, note);
     }
+    // the ranking, the walk and the count of the builders in flight read the logs once between them: nothing below writes one
+    let _memo = queue::memo::Scope::begin();
     let feature = args.first().map_or("", String::as_str);
     // the scheduling policy's handout over the whole clone: F= names the queue listed and the feature preferred, never a rule of its
     // own, so a repair, or another feature's ranked work, needs no queue of the named feature

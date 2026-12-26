@@ -21,6 +21,8 @@ use serde_json::Value;
 
 use l7r_text::builder_pool::Tree;
 
+use crate::builder_queue::memo;
+
 pub mod hand;
 
 pub mod at_work;
@@ -147,9 +149,29 @@ pub fn held_idle<'a>(
 // `lane_wake::Reading` a caller may hold keeps neither.
 #[must_use]
 pub fn held_idle_in<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&'a Tree, String)> {
-    if trees.iter().all(Tree::free) {
+    let held: Vec<Tree> = trees
+        .iter()
+        .filter(|t| !t.free() && !t.reserved())
+        .cloned()
+        .collect();
+    if held.is_empty() {
         return Vec::new();
     }
+    // kept by the holds asked of, whole: a command's askers each give the pool's trees, some with the free ones and some without, and a
+    // tree taken or released between two of them is another question
+    let asked = format!("{}\n{}\n{held:?}", common.display(), proc.display());
+    let ends = memo::kept("held idle", Path::new(&asked), || {
+        let idle = read_idle(common, proc, &held).into_iter();
+        idle.map(|(t, at)| (t.tree.clone(), at)).collect::<Vec<_>>()
+    });
+    trees
+        .iter()
+        .filter_map(|t| Some((t, ends.iter().find(|(e, _)| *e == t.tree)?.1.clone())))
+        .collect()
+}
+
+// [`held_idle`] of the held trees `trees`, over the logs' lines read here.
+fn read_idle<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&'a Tree, String)> {
     let lane = l7r_lane::lane_log::kept::lines_kept(
         &l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG),
         common,
