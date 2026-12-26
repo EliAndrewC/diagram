@@ -525,12 +525,24 @@
   ],
   "names": [
     {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
+      "name": "rust/gate"
+    },
+    {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "docs/process/audits/builder-count-auto/part-2.md"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier.rs"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "rust/guard"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -543,6 +555,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S1390"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S1442"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -618,6 +634,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "491 T54"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "494 T49"
     },
     {
@@ -646,6 +666,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "498 T22"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "499 T10"
     },
     {
@@ -659,6 +683,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "499 T63"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "499 T65"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -691,6 +719,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "521 T03"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "526 T59"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",

@@ -462,3 +462,70 @@ fn a_task_s_own_procedure_page_names_no_file() {
     assert_eq!(of("[procedure: verdict-apply] "), both);
     assert_eq!(of(""), both);
 }
+
+// A clone where 9101 T12's tree works in a crate under `folder`, a folder of crates that is a crate itself as `rust/gate` and
+// `rust/guard` are; the names of the work offered beside it.
+fn offered_beside(folder: &str) -> Vec<String> {
+    let (_dir, clone) = world("held-folder", "");
+    answered(&clone);
+    for at in [folder.to_owned(), format!("{folder}/deep/inner")] {
+        put(&clone.join(at).join("Cargo.toml"), "");
+    }
+    put(
+        &clone.join("specs/9101-open/spec.md"),
+        &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
+    );
+    put(
+        &clone.join("specs/9101-open/tasks.md"),
+        &format!("- [ ] T12 the work, {folder}/deep/inner/src/a.rs\n- [ ] T13 no other caller (git grep over {folder})\n- [ ] T14 the leaf, {folder}/src/main.rs\n- [ ] T15 the same crate, {folder}/deep/inner/src/b.rs\n- [ ] T16 [touches: {folder}] a search\n"),
+    );
+    let b1 = clone.join(".worktrees/b1").to_string_lossy().into_owned();
+    l7r_text::builder_pool::write(&clone.join(".git"), &[tree(&b1, "9101", &["T12"])]).unwrap();
+    names(&ranked(&clone, "").work)
+}
+
+// Catches a task held behind every tree under `rust/gate` because its line says a search ran there.
+// Asserts POOL_TREES_KEPT_BUSY.overlap_by_crate.
+#[test]
+fn a_search_over_rust_gate_holds_no_task_behind_a_tree_under_it() {
+    let all = offered_beside("rust/gate");
+    for kept in ["9101 T13", "9101 T14", "9101 T16"] {
+        assert!(all.contains(&kept.to_owned()), "{kept}: {all:?}");
+    }
+    assert!(!all.contains(&"9101 T15".to_owned()), "{all:?}");
+}
+
+// The same of `rust/guard`.
+// Asserts POOL_TREES_KEPT_BUSY.overlap_by_crate.
+#[test]
+fn a_search_over_rust_guard_holds_no_task_behind_a_tree_under_it() {
+    let all = offered_beside("rust/guard");
+    for kept in ["9101 T13", "9101 T14", "9101 T16"] {
+        assert!(all.contains(&kept.to_owned()), "{kept}: {all:?}");
+    }
+    assert!(!all.contains(&"9101 T15".to_owned()), "{all:?}");
+}
+
+// A folder of crates that is no crate names nothing either, and a crate that holds others still meets itself: by its files and by its
+// Rust name.
+// Asserts POOL_TREES_KEPT_BUSY.overlap_by_crate.
+#[test]
+fn a_crate_that_holds_others_is_its_own_src_alone() {
+    let dir = TempDir::new("held-alone");
+    let clone = dir.join("c");
+    for (at, name) in [
+        ("rust/guard", "l7r_guard"),
+        ("rust/guard/shared/queue", "l7r_queue"),
+    ] {
+        let toml = format!("[package]\nname = \"{name}\"\n");
+        put(&clone.join(at).join("Cargo.toml"), &toml);
+    }
+    let crates = Crates::read(&clone);
+    assert!(named_in("- [ ] T1 rust/guard/shared/ and rust/guard", &crates).is_empty());
+    let own = ["rust/guard/src"];
+    assert_eq!(named_in("- [ ] T2 rust/guard/tests/a.rs", &crates), own);
+    assert_eq!(named_in("- [ ] T3 l7r_guard::main", &crates), own);
+    // a crate that holds none, named bare, is still the crate
+    let leaf = ["rust/guard/shared/queue"];
+    assert_eq!(named_in("- [ ] T4 rust/guard/shared/queue", &crates), leaf);
+}

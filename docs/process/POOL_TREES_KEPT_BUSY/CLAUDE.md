@@ -6,6 +6,7 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `ready_entry`: an entry is READY where it waits on nothing and overlaps no task holding a tree; an unlisted
   `[blocking]` or `[detection]` task's overlap, read from its line's words, holds nothing.
 - `overlap_by_crate`: two tasks overlap where both name one Rust crate, even in different files; any other path overlaps as written.
+  A folder of crates named bare (`rust/gate`) is where a search ran and overlaps nothing.
 - `unread_wait_refused`: a task line's `(waits: ...)` clause in no form the tools read is refused by `make task-add`, which prints the
   forms and writes nothing, and by spec-lint.
 - `next_named`: `make builder-next` and `make builder-done` name the pick and its brief command, and `make builder-next` first each task

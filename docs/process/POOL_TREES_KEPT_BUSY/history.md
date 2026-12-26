@@ -1,3 +1,11 @@
+## A bare folder of crates: a file to edit, or evidence (2026-12-26, S1442)
+
+- **Weighed**: `rust/gate` or `rust/guard` in a task's line or `touches` held behind every tree under it, against read as naming nothing.
+- **Rejected**: held: on 2026-12-24 498 T22, 499 T65 and 491 T54 stood 78 minutes behind 526 T59's tree for `git grep over rust/gate`,
+  and nobody read the printed way out.
+- **Taken**: `overlap_by_crate`. Both folders are crates too, so a file of such a crate's own stands for its `src` alone.
+- **Reopens**: a hand-in conflict between a task that named only such a folder and a tree under it.
+
 ## The builders started beside validation, or beside promotion (2026-12-23, 511 T23)
 
 - **Weighed**: the dispatch on validation's runner, against on promotion's; a run list needed for any start, against the ranking worked with

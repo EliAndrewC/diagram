@@ -29,7 +29,7 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   paths, its author's, hold it.
 - **`overlap_by_crate`: what two builders break for each other in a crate is crate-wide**: a format, a lint, a compile break. A path
   under a crate's `src/` or `tests/`, or a Rust name of the line, stands for the crate; any other path overlaps the same path or one
-  under it. How wide is open: the GM finds it too broad, and a narrower unit waits on the process reviewer.
+  under it. A bare folder of crates is mostly evidence. How wide is open: the GM finds it too broad; the process reviewer rules.
 - **`unread_wait_refused`: a clause no tool reads is taken as no wait**, so its task would start too early.
   Only one after the task's tags or ending its line is read; in the middle it is prose. A time already past is
   refused at the filing too. So is any time on a `[perf]` line: performance work goes first, and the line would put it off with no reason

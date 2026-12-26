@@ -20,6 +20,11 @@
 // no path ([`unlabeled`]). The shared code stands in several crates, and a line's `shared::<m>` or `l7r_shared::<m>` names the
 // one that holds `<m>.rs`.
 //
+// A FOLDER OF CRATES NAMED BARE (`rust/gate`, `rust/guard/shared`) is evidence, where a search ran, and names no path, in a line or in
+// a task file's `touches`: read as a path to edit, `git grep over rust/gate` waits behind every tree that works under it. `rust/gate`
+// and `rust/guard` are crates as well, so a file of such a crate's own (`rust/gate/src/main.rs`) stands for its `src` alone
+// ([`Crates::alone`]), not for the crates beside it.
+//
 // A lane repair is never held back: it is the lane's own entry, answered by the task's own builder.
 //
 // NOR IS A BLOCKING OR DETECTION TASK NO QUEUE LINE NAMES: its paths are read out of its line's prose, a guess, and a clash
@@ -114,6 +119,24 @@ impl Crates {
         out.names.sort();
         out.files.sort();
         out
+    }
+
+    // Whether `dir` is a folder of crates: another crate stands somewhere under it, whether or not it is a crate itself.
+    fn holds_crates(&self, dir: &str) -> bool {
+        self.names.iter().any(|(at, _)| {
+            at.strip_prefix(dir)
+                .is_some_and(|rest| rest.starts_with('/'))
+        })
+    }
+
+    // The path that stands for the crate at `at` and no other: its `src` where it holds other crates (`rust/guard`), which its bare
+    // directory would name too.
+    fn alone(&self, at: String) -> String {
+        if self.holds_crates(&at) {
+            format!("{at}/src")
+        } else {
+            at
+        }
     }
 
     // The crates whose files end with `/<tail>`, or none past [`MOST`].
@@ -301,11 +324,16 @@ pub fn named_in(line: &str, crates: &Crates) -> Vec<String> {
             .iter()
             .any(|t| word.len() > t.len() && word.starts_with(t))
         {
-            vec![if word.starts_with("rust/") {
+            let at = if word.starts_with("rust/") {
                 widened(word)
             } else {
                 word.to_owned()
-            }]
+            };
+            // the bare folder of crates is where a search ran, not what the task edits (the module's doc)
+            if at == word && crates.holds_crates(word) {
+                continue;
+            }
+            vec![at]
         } else if lookup::in_numbered(word).is_some() {
             // a feature's file by its number, `F498/plan.md`, the form it has wherever the feature stands (498 FR-009)
             vec![word.to_owned()]
@@ -316,7 +344,7 @@ pub fn named_in(line: &str, crates: &Crates) -> Vec<String> {
         } else {
             Vec::new()
         };
-        for path in found {
+        for path in found.into_iter().map(|p| crates.alone(p)) {
             if !out.contains(&path) {
                 out.push(path);
             }
