@@ -9,17 +9,17 @@ use l7r_text::builder_pool;
 use super::{handed, World, DEVELOP, STAGING, WORK};
 
 pub(super) const KEY: &str = "standalone";
-const OPEN: &str = "specs/open/standalone-tasks/S2.md";
-const CLOSED: &str = "specs/closed/standalone-tasks/S2.md";
+pub(super) const OPEN: &str = "specs/open/standalone-tasks/S2.md";
+pub(super) const CLOSED: &str = "specs/closed/standalone-tasks/S2.md";
 // The queue: S2's line and another's.
 const QUEUE: &str = "specs/open/standalone-tasks/queue.txt";
 const LINES: &str = "S2 fix files=-\nS3 fix files=- waits=S2\n";
 // A line of work: ten of them are no small change, whose hand-in is asked its questions.
-const LARGE: &str = "the standalone task's work\n";
-const OWN: &str = "---\nid: S2\ntitle: the flow's own task\nkind: mechanism/tooling\nresearch: rendering\n---\n\nWhy.\n";
+pub(super) const LARGE: &str = "the standalone task's work\n";
+pub(super) const OWN: &str = "---\nid: S2\ntitle: the flow's own task\nkind: mechanism/tooling\nresearch: rendering\n---\n\nWhy.\n";
 
 // `OPEN` filed onto `staging`, the pool tree at that tip and held for S2.
-fn filed(w: &World) -> String {
+pub(super) fn filed(w: &World) -> String {
     filed_beside(w, &[])
 }
 
@@ -240,7 +240,7 @@ fn a_ruling_filed_on_a_task_being_worked_is_handed_in_with_its_plan() {
 }
 
 // S2's hand-in from the pool tree with the message `msg`.
-fn hand_in_as(w: &World, msg: &str) -> Reply {
+pub(super) fn hand_in_as(w: &World, msg: &str) -> Reply {
     let var = |name: &str| match name {
         "MSG" => msg.to_owned(),
         _ => String::new(),

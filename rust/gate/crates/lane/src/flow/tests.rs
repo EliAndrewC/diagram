@@ -52,6 +52,7 @@ mod last_check;
 mod light;
 mod lock_wait;
 mod look;
+mod measured;
 mod merge_back;
 mod misses;
 mod moved;

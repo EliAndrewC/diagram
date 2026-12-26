@@ -24,7 +24,7 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_plan::plan::questions::FIELD;
+use l7r_gate_plan::plan::questions::{FIELD, MEASUREMENT};
 use l7r_gate_plan::plan::rule;
 use l7r_records::features::archive::tasks_parts;
 use l7r_records::features::lookup::{self, At, Kind};
@@ -437,27 +437,36 @@ pub(super) fn cli(
     let feature = args.first().filter(|f| !lookup::is_home(f));
     let (home, housed) = home_of(asks, &root, feature)?;
     let (section, section_path) = asks.section(cwd, section);
-    // the root, not the folder, which may not stand yet: both answer for the clone's review tier
-    let list = super::listed((&root, &root), &title, &section_path, asks);
     let quick = asks.or(super::quick_of(&root, env), &[], Default::default);
-    let stubless = super::stubless(&root, &section, performance || !list.is_empty());
     let raise = |why: String| raised("task-add", String::new(), "", &why);
-    let base = super::base_text(stubless, &title, &section, &section_path).map_err(raise)?;
     // the line it would have been, by which a hint and a list read it
     let line = title;
     let touches = super::procedure::touched(&line).unwrap_or_default();
     let (title, waits_on) = waits_of(asks, &line, (&home, housed));
     let (mut tags, title, warned) = tags(&title);
-    let mut text = format!("{base}{list}");
+    // the SECTION= file, "" where none is given; one that does not read is refused below, where the text is written
+    let given = std::fs::read_to_string(&section_path).unwrap_or_default();
     let files = env("TASK_FILES").unwrap_or_default();
     let shows = format!("{line} {}", super::one_line(&files));
-    let of = (line.as_str(), title.as_str(), shows.as_str(), text.as_str());
+    let of = (
+        line.as_str(),
+        title.as_str(),
+        shows.as_str(),
+        given.as_str(),
+    );
     let Types {
         work,
         types,
         said: answers,
         asked,
     } = types_of(asks, &home, (&root, performance), of);
+    // by the types and not the lists attached, so that a filing refused for its sort is not asked for the checklist beside it
+    let measured = (types.split(',')).any(|t| t.trim().eq_ignore_ascii_case(MEASUREMENT));
+    // the root, not the folder, which may not stand yet: both answer for the clone's review tier
+    let list = super::listed((&root, &root), &line, &section_path, measured, asks);
+    let stubless = super::stubless(&root, &section, performance || !list.is_empty());
+    let base = super::base_text(stubless, &line, &section, &section_path).map_err(raise)?;
+    let mut text = format!("{base}{list}");
     // a header that does not read is refused where the file is composed
     let header = task_file::split(&text).map_or(Vec::new(), |(fields, _)| fields);
     let own = header.iter().any(|(k, _)| *k == RESEARCH);

@@ -110,9 +110,6 @@ pub fn answers(new: usize) -> Vec<(&'static str, String)> {
         ("TASK_RESEARCH", "rendering"),
         ("TASK_TYPE", "Measurement"),
         ("TASK_SORT", "one figure"),
-        ("TASK_FIGURES", "the shares of types right, incomplete and wrong, by type and by who filed: the line `make filing-labels` adds to docs/process/TASK_IS_ITS_OWN_FILE/measurements.jsonl"),
-        ("TASK_POPULATION", "the tasks filed since the last look's base; the setting filing-look-sample says how many are read, and `make filing-labels` chooses them"),
-        ("TASK_BEFORE", "nothing waits for it, and it waited for the setting filing-look-every alone"),
     ];
     let rest = rest.map(|(k, v)| (k, v.to_owned()));
     [vec![("TASK_TITLE", title)], rest.to_vec()].concat()

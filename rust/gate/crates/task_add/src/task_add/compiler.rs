@@ -29,7 +29,7 @@ use super::{one_line, record, strip};
 use crate::tick::Env;
 use crate::{reply, Reply};
 
-const ASK: &str = "say what of it needs a compiler: LANDS_CODE=\"<what code>\" with DOCS_MINUTES=<how long the part that needs none would take as a task of its own>, or LANDS_CODE=none, which files it as docs with FIGURES=, POPULATION= and BEFORE=. FILES=\"<every path it changes>\" answers in place of LANDS_CODE=";
+const ASK: &str = "say what of it needs a compiler: LANDS_CODE=\"<what code>\" with DOCS_MINUTES=<how long the part that needs none would take as a task of its own>, or LANDS_CODE=none, which files it as docs with FIGURES=, POPULATION= and BEFORE= (none of the three for TYPE=Measurement). FILES=\"<every path it changes>\" answers in place of LANDS_CODE=";
 
 fn read(env: Env, name: &str) -> String {
     strip(&one_line(&env(name).unwrap_or_default())).to_owned()

@@ -444,6 +444,7 @@
     "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/wording.rs",
+    "rust/gate/crates/lane/src/flow/tests/measured.rs",
     "rust/gate/crates/lane_dispatch/src/review/procedure.rs",
     "rust/gate/crates/lane_dispatch/src/review/procedure/tests.rs",
     "rust/gate/crates/plan/src/plan.rs",
@@ -515,11 +516,19 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "docs/process/question-lists/measurements.md"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "docs/records/measurements/2026-12-26/s1836-review-by-size/results.md"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "docs/records/measurements/2026-12-26/s1856-verdict-wait/results.md"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S1104"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -1647,6 +1656,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
+      "name": "docs/process/question-lists/measurements.md"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
       "name": "docs/records/measurements/2026-12-26/s1836-review-by-size/results.md"
     },
     {
@@ -1830,6 +1843,10 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/wording.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/measured.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/review/procedure.rs",

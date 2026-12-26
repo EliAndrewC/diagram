@@ -56,7 +56,10 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   and where filed) owes nothing either, where the work lands no code: such work decides nothing that a reader of the plan could catch
   beyond the four questions. `make task-add` asks the first three of every measurement and `docs` filing, and refuses one that names code to
   land, since the sample and the order are worth knowing before the work; the builder answers the last, and all four where
-  a task is found only later to land no code. A wording-only or checklist task's commits are read from its start, or from its last
+  a task is found only later to land no code. A task of the type Measurement is asked none of the four: its question list
+  (`docs/process/question-lists/measurements.md`) holds them, so its checklist is one line pointing there, answered once the list's
+  questions due before the work are, and a filing that gives the three all the same is refused. A measurement that lands code is
+  reviewed and answers its list as well. A wording-only or checklist task's commits are read from its start, or from its last
   brief where it was never started. Code is any file but the specs, the documents (the settings tools read are code) and prose outside
   `.claude/`, `scripts/` and `rust/`, where agents run on it; `research/source-attempts.jsonl`, which a hook appends to at each page
   read, is no work of the builder's and is passed over. A missing answer owes the review again; code in the work is refused by `make

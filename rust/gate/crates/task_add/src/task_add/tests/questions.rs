@@ -11,7 +11,7 @@ use crate::tests::env_of;
 const ANSWER: &str = "**Answer**: <";
 
 // [`world`] in the features' new layout, with the pages of the lists.
-fn laid(tag: &str) -> (l7r_gate_task_tree::told::Told, PathBuf) {
+pub(super) fn laid(tag: &str) -> (l7r_gate_task_tree::told::Told, PathBuf) {
     let (dir, root) = world(tag);
     put(
         &root,
@@ -29,7 +29,7 @@ fn laid(tag: &str) -> (l7r_gate_task_tree::told::Told, PathBuf) {
 }
 
 // The file of the standalone task `id`.
-fn text(root: &Path, id: &str) -> String {
+pub(super) fn text(root: &Path, id: &str) -> String {
     std::fs::read_to_string(root.join(format!("{STANDALONE}/{id}.md"))).unwrap()
 }
 

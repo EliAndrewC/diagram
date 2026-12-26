@@ -225,3 +225,14 @@
 - **Rejected**: handing in first with the builder staying for the verdict: it waits as long.
 - **Taken**: `tick_held` as it stood.
 - **Reopens**: a new builder that mends a block in under 5.5 minutes, or under 4% of the verdicts waited for BLOCKED.
+
+## A measurement's filing: the checklist and its question list, or the list alone (2026-12-26, S1104)
+
+- **Weighed**: a task of the type Measurement asked the filing checklist's four items beside the eleven questions of its list, against the
+  list alone in the review's place.
+- **Rejected**: both: the list's questions 1, 4 and 10 are the four items, so each was answered twice.
+- **Rejected**: the list by itself as the sign that no review is owed: a hook's task that also measures carries the list and lands code.
+  The checklist's heading stays, written at the filing of work that lands no code, and holds one line in place of the items.
+- **Taken**: the list alone, in `blocks_judged`, on the GM's sign-off of 2026-12-22 (`docs/process/question-lists/measurements.md`,
+  "What becomes of the filing checklist").
+- **Reopens**: a measurement handed in with work left that its question 10 does not name, found by its reader.

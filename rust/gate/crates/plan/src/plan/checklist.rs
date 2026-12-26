@@ -9,7 +9,11 @@
 // stand in the plan, and are read as they stand.
 //
 // `make task-add` takes the first three answers of a measurement task and of a `docs` one ([`as_filed`]), the last the builder's at its
-// hand-in. A checklist as filed is part of the task's unfilled stub ([`super::template`]): nothing is decided yet.
+// hand-in. A task that has the Measurement question list is asked none of the four, which that list holds: its checklist is the one line
+// [`BY_LIST`] and stands once the list's questions due before the work are answered ([`super::questions::measured`]); the hand-in asks for
+// the rest. A measurement whose work changes code carries no checklist: it is reviewed, and answers its list as well.
+//
+// A checklist as filed is part of the task's unfilled stub ([`super::template`]): nothing is decided yet.
 //
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 
@@ -20,6 +24,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_records::attempts::LOG;
 
+use super::questions::measured;
 use super::sections::{re, wording_only};
 
 // Each question, as its item opens it, and what its answer holds.
@@ -44,6 +49,9 @@ const ITEMS: [(&str, &str); 4] = [
 
 // The rest of the checklist's heading, after the task's id.
 const HEAD: &str = "Filing checklist (in place of the plan review)";
+// The whole checklist of a task whose Measurement list holds its four items.
+const BY_LIST: &str =
+    "Its items are questions 1, 4 and 10 of this task's Measurement list: answer them there.";
 // The words `make task-add` takes the first items' answers by.
 const GIVEN: [&str; 3] = ["FIGURES", "POPULATION", "BEFORE"];
 
@@ -98,10 +106,10 @@ fn unanswered(body: &str) -> Vec<String> {
         .collect()
 }
 
-// Does `section` carry a filing checklist, every item of it answered? Its tasks' plan review is not owed.
+// Does `section` carry a filing checklist, every item of it answered, there or in its Measurement list? Its tasks' plan review is not owed.
 #[must_use]
 pub fn answered(section: &str) -> bool {
-    body(section).is_some_and(|b| unanswered(b).is_empty())
+    body(section).is_some_and(|b| unanswered(b).is_empty() || measured(section) == Some(true))
 }
 
 // Does a change to `path` land code, so that the filing checklist cannot stand in place of the plan review? The attempts log never does:
@@ -136,8 +144,11 @@ pub(super) fn said(section: &str, shown: &str) -> Option<String> {
     answered(section).then(|| format!("decide: {shown}'s filing checklist stands in place of the plan review - none is owed and no bundle is built; the hand-in and `make tick` refuse it if the work lands code"))
 }
 
-// The unfilled checklist of the tasks `shown`.
-fn template(shown: &str) -> String {
+// The unfilled checklist of the tasks `shown`, whose section is `section`.
+pub(super) fn template(shown: &str, section: &str) -> String {
+    if measured(section).is_some() {
+        return format!("### {shown} {HEAD}\n\n{BY_LIST}");
+    }
     let items: Vec<String> = (0..ITEMS.len()).map(prompt).collect();
     format!("### {shown} {HEAD}\n\n{}", items.join("\n"))
 }
@@ -173,17 +184,26 @@ pub fn as_filed(answers: &[String; 3]) -> Result<String, String> {
     Ok(format!("\n### {{T}} {HEAD}\n\n{said}{last}\n"))
 }
 
+// The checklist `make task-add` writes for a task that is given the Measurement list, `{T}` for the id.
+#[must_use]
+pub fn by_list() -> String {
+    format!("\n### {{T}} {HEAD}\n\n{BY_LIST}\n")
+}
+
 // Does `section`, its id still `{T}`, carry a filing checklist?
 #[must_use]
 pub fn carries(section: &str) -> bool {
     body(&section.replace("{T}", "T1")).is_some()
 }
 
-// `task`'s checklist in `text` as it was filed, its last item still the form's own words; None once the builder answers it.
+// `task`'s checklist in `text` as it was filed, its last item still the form's own words, or [`BY_LIST`] in the items' place; None once the builder answers it.
 pub(super) fn filed<'a>(text: &'a str, task: &str) -> Option<&'a str> {
     let heading = format!("### {task} {HEAD}\n\n");
     let rest = &text[text.find(&heading)?..];
     let mut end = heading.len();
+    if rest[end..].split('\n').next() == Some(BY_LIST) {
+        return Some(&rest[..rest.len().min(end + BY_LIST.len() + 1)]);
+    }
     for n in 0..ITEMS.len() {
         let line = rest[end..].split('\n').next()?;
         let last = n + 1 == ITEMS.len();
@@ -237,7 +257,7 @@ pub(super) fn refusal(root: &Path, spec_dir: &Path, section: &str, shown: &str) 
         return (work && code.is_none() && builders(root)).then(|| {
             format!(
                 "{shown}'s work lands no code, so a filing checklist takes the place of its plan review (code still to come: build it first). Add it to the section, each item answered, then make decide again:\n\n{}\n",
-                template(shown)
+                template(shown, section)
             )
         });
     };
@@ -245,11 +265,15 @@ pub(super) fn refusal(root: &Path, spec_dir: &Path, section: &str, shown: &str) 
         return Some(beside_code(shown, path));
     }
     let gaps = unanswered(body);
+    // its Measurement list holds the items, and its own answers are asked for beside this
+    if !gaps.is_empty() && measured(section).is_some() {
+        return None;
+    }
     if !gaps.is_empty() {
         return Some(format!(
             "{shown}'s filing checklist leaves {} unanswered - write it as:\n\n{}\n",
             gaps.join(", "),
-            template(shown)
+            template(shown, section)
         ));
     }
     let left = answer(body, ITEMS.len() - 1);

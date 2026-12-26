@@ -4,8 +4,9 @@
 use std::path::{Path, PathBuf};
 
 use super::super::checklist::{
-    answered, as_filed, builders, carries, lands_code, says_small_change,
+    answered, as_filed, builders, by_list, carries, lands_code, says_small_change, template,
 };
+use super::super::questions::tests as questions;
 use super::super::status::owed_for;
 use super::super::task::task_refusal;
 use super::{feature_at, git, repo, run};
@@ -284,4 +285,77 @@ fn a_section_that_says_small_change_owes_no_plan_review() {
     ] {
         assert!(!says_small_change(none), "{none}");
     }
+}
+
+// T01's section as filed with the Measurement list, `said` in every place for an answer.
+fn listed_section(said: &str) -> String {
+    let list = questions::block("Measurement", &["quick count"]).replace("T07", "T01");
+    let list = list.replace("<one or two sentences naming what you saw>", said);
+    let block = by_list().replace("{T}", "T01");
+    format!("## T01 - a count\n\n- **Approach**: a count.\n{block}{list}")
+}
+
+// Would catch a measurement asked for the checklist's items beside its list, or let off the review with the list unanswered.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn a_measurement_list_answered_stands_for_the_checklist_s_items() {
+    let done = listed_section("the counts of S1090");
+    assert!(answered(&done));
+    let blank = listed_section("<one or two sentences naming what you saw>");
+    assert!(!answered(&blank));
+    // a list copied for a task built inside this one is no list of its own
+    let inside = done.replace("measurements.md)", "measurements.md), for T02");
+    assert!(inside != done && !answered(&inside));
+    // the line alone, its list gone, answers nothing
+    let block = by_list().replace("{T}", "T01");
+    assert!(!answered(&format!("## T01 - a count\n{block}")));
+    let (root, dir) = committed(&done);
+    let said = run(&root, &["decide", "375", "T01"]);
+    let words = "T01's filing checklist stands in place of the plan review";
+    assert!(
+        said.stdout.contains(words),
+        "{}{}",
+        said.stdout,
+        said.stderr
+    );
+    l7r_records::features::testkit::review(&dir, "{}");
+    assert_eq!(owed_for(&dir, &["T01"]), None);
+    // code in the work brings the review back
+    put(&root, "rust/a.rs");
+    let said = run(&root, &["decide", "375", "T01"]);
+    assert!(
+        said.stderr.contains("but rust/a.rs changed"),
+        "{}",
+        said.stderr
+    );
+    // the list alone is asked about, never the four items
+    let (root, _dir) = committed(&blank);
+    let said = run(&root, &["decide", "375", "T01"]);
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    assert!(said.stderr.contains("T01's questions"), "{}", said.stderr);
+    assert!(
+        !said.stderr.contains("filing checklist leaves"),
+        "{}",
+        said.stderr
+    );
+    // a filing before the change carries both, and its four items are asked no more
+    let both = done.replace(block.trim_start(), FILED);
+    assert!(both.contains("**What is left") && answered(&both));
+}
+
+// Would catch a builder whose measurement lands no code told to write out the four items its list holds, and the line taken for a section
+// somebody wrote.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn the_checklist_a_measurement_is_told_to_add_is_the_line_alone() {
+    let block = by_list().replace("{T}", "T01");
+    let block = block.trim_start();
+    let section = listed_section("the counts of S1090").replace(block, "");
+    let told = template("T01", &section);
+    assert_eq!(told.trim_end(), block.trim_end());
+    assert!(template("T01", "## T01 - x\n").contains("Every figure the line names"));
+    use super::super::template::{stub_block, stubs, without_stub};
+    assert!(stub_block("T01", block) && !stub_block("T02", block));
+    let alone = without_stub(&format!("{}\n{block}", stubs("T01")[1]), "T01");
+    assert_eq!(alone, Ok(Some(String::new())));
 }

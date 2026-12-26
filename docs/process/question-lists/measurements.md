@@ -165,8 +165,8 @@ asked it of the work measured, the second of the tool itself.
 
 # What becomes of the filing checklist
 
-Since 2026-12-18 a measurement has answered four short questions in place of a review of its plan. Three are answered when the task
-is filed and the last when it is done. A tool checks that each is filled in. This list holds all four, so nobody should be asked both:
+From 2026-12-18 a measurement answered four short questions in place of a review of its plan. This list holds all four, so since S1104
+nobody is asked both:
 
 | The filing checklist's item | Here |
 |---|---|
@@ -177,8 +177,8 @@ is filed and the last when it is done. A tool checks that each is filled in. Thi
 
 The GM signed this off on 2026-12-22. So:
 
-- **For a measurement**, this list takes the checklist's place, as soon as S1104 has taken the checklist out of a
-  measurement's filing. Until then the checklist is asked as well.
+- **For a measurement**, this list takes the checklist's place. Its file says so in one line, and once the list is answered no plan
+  review is owed.
 - **For other work that changes no code**, such as a written rule, the checklist stays. Most of this list would make no sense there.
 - **A measurement that changes code**, as a new reporting tool does, keeps its plan review and answers this list as well.
 

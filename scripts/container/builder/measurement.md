@@ -4,16 +4,21 @@ Load this file when: your brief's marker says `KIND=measurement`; read `common.m
 
 <!-- PROCESS: TASK_TICK_BRANCH.hand_in_accounts_for_tasks -->
 `measurement` - changes no source, writes the record, files the levers it priced, then its own plan section (the record's figures
-its Approach) with its filing checklist, and its report is the next builder's brief; its hand-in's MSG accounts for every task of `T=` on a
+its Approach) with its Measurement questions answered (below), and its report is the next builder's brief; its hand-in's MSG accounts for every task of `T=` on a
 `Completes: T<n>` or `Leaves open: T<n> -> T<m>` line, T<m> its rest filed open by `make task-add` (464 T69,
 `land/hand_in/completes.rs`: the landing ticks every task of a done line, and on 2026-11-29 461 T83 and T148 were ticked by
 measurements that completed neither). (Past review-tier `builder`, the `Decisions:` list of `common.md`'s REVIEW TIER takes the
 plan section's and checklist's place, as the block's STOP POINT says.)
 
 <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged -->
-THE FILING CHECKLIST, in place of the plan review (489 T89, the GM 2026-12-18): the section carries this block, each item answered, and
-`make decide` then owes no review. `make task-add` wrote items 1 to 3 as the task was filed: correct any the work moved, and answer
-item 4; a task filed before carries none, so write the block whole. `make decide` refuses an item unanswered, and any code in the tree: a measurement that lands code is reviewed.
+THE MEASUREMENT QUESTIONS, in place of the plan review (S1104, the GM 2026-12-22): a task of the type Measurement carries its question
+list and, over it, a `Filing checklist` heading with one line that points there. Answer the list, and `make decide` owes no review: the
+questions due before the work at `make decide`, the rest by the hand-in. One filed before S1104 may carry four numbered items there as
+well: leave them. Code in the tree is refused: a measurement that lands code is reviewed, and answers its list too (delete the
+heading and its line).
+
+THE FILING CHECKLIST (489 T89, the GM 2026-12-18), for a measurement whose file has no Measurement list: this block, each item
+answered. `make task-add` wrote items 1 to 3: correct any the work moved, and answer item 4; where it is missing, write it whole.
 
     ### T<n> Filing checklist (in place of the plan review)
 

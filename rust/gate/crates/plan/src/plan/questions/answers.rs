@@ -20,8 +20,8 @@ use l7r_records::features::task_view;
 
 use super::super::{once, sections::re};
 use super::{
-    every, has, headed, titled, AFTER, AIM, ANSWER, BOTH, COST, FIELD, LATER, NOT_SAID, RULES,
-    SPEED, TRIAL,
+    every, has, headed, titled, AFTER, AIM, ANSWER, BOTH, COST, FIELD, LATER, MEASUREMENT,
+    NOT_SAID, RULES, SPEED, TRIAL,
 };
 
 mod unfinished;
@@ -255,6 +255,18 @@ fn judged(text: &str, block: &Block, task: &str, done: bool) -> String {
         return String::new();
     }
     format!("{of}: {}", said.join("; "))
+}
+
+// Whether every question due before the work is answered in the Measurement list of `section`'s own task, or None where it holds none. A list
+// copied there for a task built inside it says nothing of the section's own work.
+pub(in crate::plan) fn measured(section: &str) -> Option<bool> {
+    let blocks = read(section);
+    let mut own = blocks
+        .iter()
+        .filter(|b| b.whose.is_none() && b.of.eq_ignore_ascii_case(MEASUREMENT))
+        .peekable();
+    own.peek()?;
+    Some(own.all(|b| judged(section, b, "", false).is_empty()))
 }
 
 // Does `section` say, on a line of its own, that the list `of` was taken out, of `whose` where it was another task's? Its reason names

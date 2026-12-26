@@ -4,13 +4,17 @@
 // leaves its sample or its order out is what a review would block, and asking for them at filing costs no work redone. Any other filing
 // may give them. A `docs` or measurement task that would land code is refused before this ([`super::compiler`]).
 //
+// A task given the Measurement question list (`TYPE=` names Measurement) is asked none of the three, which that list holds: where the
+// checklist would stand, its section says so in one line, and a filing that gives them all the same is refused, so that no answer is
+// written twice.
+//
 // Not asked: a note under another box (`FOLD_INTO=`); a close-out's fix round (`CLOSE_OUT=`), which the saved workflow files; a task
 // whose procedure's opening check stands in the review's place; a SECTION= file that carries the checklist; the tier review's carry;
 // and any filing past review-tier `builder`, where a builder writes no section.
 
 use std::path::Path;
 
-use l7r_gate_plan::plan::checklist::{as_filed, carries};
+use l7r_gate_plan::plan::checklist::{as_filed, by_list, carries};
 use l7r_queue::builder_queue::policy::measurement;
 use l7r_records::procedure::{find, of as procedure, Replaces};
 
@@ -33,14 +37,15 @@ fn owes(title: &str, root: &Path) -> bool {
 }
 
 // The checklist written after the section of `title`, `{T}` for the id, "" where it carries none; or the refusal, nothing written.
-// `section` is the SECTION= file, a directory where none is given; `need` is whether `make task-add` itself files.
+// `section` is the SECTION= file, a directory where none is given; `need` is whether `make task-add` itself files, `listed` whether
+// the task is given the Measurement list.
 // PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged
 pub(super) fn asked(
     (root, d): (&Path, &Path),
     title: &str,
     section: &Path,
-    env: Env,
-    need: bool,
+    (env, need): (Env, bool),
+    listed: bool,
 ) -> Result<String, Reply> {
     let refuse = |why: &str| {
         let said = format!("task-add: refused, nothing written - {why}\n");
@@ -59,6 +64,11 @@ pub(super) fn asked(
         if !(need && builder && owes(title, root)) {
             return Ok(String::new());
         }
+        if listed {
+            return Ok(by_list());
+        }
+    } else if listed {
+        return refuse("its Measurement questions ask what FIGURES=, POPULATION= and BEFORE= do: leave the three out, and its builder answers the list (S1104)");
     }
     as_filed(&answers).or_else(|missing| {
         refuse(&format!("a measurement task, and a task landing no code, is filed with its filing checklist in place of the plan review (489 T89): give {missing}"))

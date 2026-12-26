@@ -26,8 +26,8 @@ use l7r_records::features::lookup::{features, At, Which};
 use l7r_records::features::task_file::listed;
 
 mod answers;
-pub(super) use answers::with_later;
 pub use answers::{aims_refusal, refusal};
+pub(super) use answers::{measured, with_later};
 
 // A list's lighter way for small work: its name, the questions it asks, and whether it asks those the change touches as well, which its
 // filing names.
@@ -54,6 +54,9 @@ pub struct List {
 
 // The type whose list a `PERF=1` filing is asked, whatever its own types are.
 pub const SPEED: &str = "Speed-up";
+
+// The type whose list holds what the filing checklist asks (`checklist.rs`).
+pub const MEASUREMENT: &str = "Measurement";
 
 // The type of a task that is there to spend fewer tokens.
 pub const TOKEN: &str = "Token-efficiency";
@@ -98,7 +101,7 @@ pub const LISTS: [List; 12] = [
     list("Review", "docs/process/question-lists/reviews.md"),
     list("Rule text", "docs/process/question-lists/rule-text.md"),
     List {
-        of: "Measurement",
+        of: MEASUREMENT,
         page: "docs/process/question-lists/measurements.md",
         light: Some(Light {
             name: "quick count",

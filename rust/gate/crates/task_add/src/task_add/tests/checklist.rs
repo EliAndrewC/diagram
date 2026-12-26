@@ -3,6 +3,8 @@
 
 use l7r_gate_core::ci::fixtures::put;
 
+use super::own_file::{file, refused, KIND};
+use super::questions::{laid, text};
 use super::{landed, quick_repo, words};
 use crate::tests::env_of;
 
@@ -97,4 +99,47 @@ fn a_filing_whose_checklist_stands_elsewhere_is_not_asked_again() {
     // one whose procedure runs the default, its plan reviewed, is asked all the same
     let (said, ..) = filed(DOCS, &[("TASK_PROCEDURE", "documentation")], "");
     assert_eq!(said.code, 2, "{}", said.stdout);
+}
+
+// Would catch: a measurement asked for the filing checklist's answers as well as its list's, or filed with neither, so that a plan review is
+// owed; the three written twice where a filer gives them all the same; and a document's filing let off the checklist.
+#[test]
+fn a_measurement_is_asked_its_list_and_no_filing_checklist() {
+    // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+    let (_dir, root) = laid("questions-measured");
+    let docs = ("TASK_KIND", "docs/tooling");
+    let count = [
+        docs,
+        ("TASK_TYPE", "Measurement"),
+        ("TASK_SORT", "quick count"),
+    ];
+    let given = [
+        ("TASK_FIGURES", "both counts, by week"),
+        ("TASK_POPULATION", "all of the landed tasks"),
+        ("TASK_BEFORE", "nothing waits on it"),
+    ];
+    let twice = [&count[..], &given[..]].concat();
+    refused(&root, &[], "t", &twice, "leave the three out");
+    // its sort alone is missing: the refusal names no answer of the checklist's
+    let (said, _) = file(&root, &[], "t", &count[..2]);
+    assert!(said.stderr.contains("give SORT="), "{}", said.stderr);
+    assert!(!said.stderr.contains("FIGURES="), "{}", said.stderr);
+    let (said, _) = file(&root, &[], "t", &count);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let filed = text(&root, "S1");
+    let block = "\n### S1 Filing checklist (in place of the plan review)\n\nIts items are questions 1, 4 and 10 of this task's Measurement list: answer them there.\n";
+    assert!(filed.contains(block), "{filed}");
+    assert!(filed.contains("### S1 Questions: Measurement, quick count"));
+    // nothing is answered yet: the whole section is the stub
+    let section = filed.split_once("\n---\n").unwrap().1;
+    let left = l7r_gate_plan::plan::template::without_stub(section, "S1").unwrap();
+    assert_eq!(left.map(|l| l.trim().to_owned()), Some(String::new()));
+    // a rule's text lands no code and has no such list
+    let rule = [docs, ("TASK_TYPE", "Rule text"), ("TASK_SORT", "changed")];
+    refused(&root, &[], "t", &rule, "with its filing checklist");
+    // a measurement that lands code is reviewed: no checklist stands in the review's place
+    let tool = [KIND, ("TASK_TYPE", "Measurement"), ("TASK_SORT", "a tool")];
+    let (said, _) = file(&root, &[], "u", &tool);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(!text(&root, "S2").contains("Filing checklist"));
 }

@@ -42,7 +42,7 @@ use parents::parents;
 pub use parents::{cli_wrote_by, PARENTS};
 
 // The usage line, said where `F=` is not one word or the title is empty.
-const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] RESEARCH=sources|physical|rendering [PERF=1] [BUGFIX=1] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FIGURES= POPULATION= BEFORE=, asked of a measurement or docs task] [LANDS_CODE=<what needs a compiler, or none> DOCS_MINUTES=<n>, asked of any other] [FILES=\"<paths>\"] [TYPE=<type>] [SPEEDUP=no:<why>, asked where its words speak of time or memory] [RULE=\"serves|changes <IDENT>.<rule>\"] [WAITS=\"S118 F123.T118\"] [FOLD_INTO=T<n>, or S<n> with no F=]\n  the task is a file of its own (498 T33), its SECTION= a text or a draft with a header; a standalone task: FORM=file and no F=\n";
+const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] RESEARCH=sources|physical|rendering [PERF=1] [BUGFIX=1] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FIGURES= POPULATION= BEFORE=, asked of a docs task, never of TYPE=Measurement] [LANDS_CODE=<what needs a compiler, or none> DOCS_MINUTES=<n>, asked of any other] [FILES=\"<paths>\"] [TYPE=<type>] [SPEEDUP=no:<why>, asked where its words speak of time or memory] [RULE=\"serves|changes <IDENT>.<rule>\"] [WAITS=\"S118 F123.T118\"] [FOLD_INTO=T<n>, or S<n> with no F=]\n  the task is a file of its own (498 T33), its SECTION= a text or a draft with a header; a standalone task: FORM=file and no F=\n";
 
 // Whether a section's approach block routes a red result (its item 6) through neither `make arbiter-ask` nor `make budget-change`. It
 // asks the plan lint's own rule, so that no section is warned of here which `make decide` and `make plan-delta` would pass.
@@ -347,10 +347,15 @@ fn researched(of: (bool, bool), asks: &mut Asks) -> String {
     asks.or(research::asked(asks.who(), of), &["RESEARCH"], String::new)
 }
 
-// The filing checklist's first answers, as [`checklist::asked`] writes them.
-fn listed(at: (&Path, &Path), title: &str, section: &Path, asks: &mut Asks) -> String {
-    let (env, need) = asks.who();
-    let list = checklist::asked(at, title, section, env, need);
+// The filing checklist's first answers, as [`checklist::asked`] writes them; `measured` is whether the task is given the Measurement list.
+fn listed(
+    at: (&Path, &Path),
+    title: &str,
+    section: &Path,
+    measured: bool,
+    asks: &mut Asks,
+) -> String {
+    let list = checklist::asked(at, title, section, asks.who(), measured);
     asks.or(list, &["FIGURES", "POPULATION", "BEFORE"], String::new)
 }
 
@@ -456,7 +461,7 @@ fn note(
     let d = asks.or(d, &[], || root.clone());
     let (section, section_path) = asks.section(cwd, section);
     let into = asks.or(fold::into::asked(env, &section, physical), &[], String::new);
-    listed((&root, &d), title, &section_path, asks);
+    listed((&root, &d), title, &section_path, false, asks);
     let (quick_ok, lines) = asks.or(quick_of(&root, env), &[], Default::default);
     asks.end()?;
     let _held = lock(&root, &d, env)?;
