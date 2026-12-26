@@ -158,3 +158,11 @@
 - **Rejected**: the layout asked: no tree a tool works in has the old one (498 plan D4's two commands printed nothing).
 - **Taken**: `type_owed` with no condition.
 - **Reopens**: nothing foreseen.
+
+## A class mark given as 0 is a no (2026-12-26, S86)
+
+- **Weighed**: `make task-add` read `DETECTION=0`, `PERF=0` and `BUGFIX=0` as yes, since its recipe asked only whether the variable was
+  set: 29 standalone tasks of 2026-12-25 were ranked ahead of ordinary work by it (the count is `S86`'s). `BLOCKING=0` alone was a no.
+- **Taken**: `mark_yes_or_no`.
+- **Rejected**: the 0 taken out in the recipe, as `BLOCKING`'s was: `DETECTION=no` would still be a yes.
+- **Reopens**: nothing foreseen.

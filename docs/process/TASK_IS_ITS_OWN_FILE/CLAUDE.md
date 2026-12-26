@@ -32,6 +32,8 @@ A new task is a file of its own, named by its id alone, with a header that tools
 - `refused_in_one`: a filing by hand is told everything it lacks or has wrong in one refusal, the whole `make task-add` line under it with
   `NAME='<...>'` for each field not given: fill those in and run it. One left unfilled is no answer. With no `KIND=` it is asked as a `local`
   task is. Told apart: a fault of the tree, a full feature, a malformed file and a red `make quick`.
+- `mark_yes_or_no`: `PERF=`, `BUGFIX=`, `BLOCKING=` and `DETECTION=` take 1 for yes, and 0 or nothing for no. Any other value is
+  refused: give 1 or 0.
 - `malformed_reported`: a file that breaks the header's form stays in every list, tagged malformed with each fault. Mend the file. The
   filing writes none: one that would be malformed is refused.
 - `line_still_read`: a task that is still a line of `tasks.md`, in work from before the one move, is worked as a line, and every reader

@@ -27,6 +27,10 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/asks.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.mark_yes_or_no"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/asks.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.refused_in_one"
     },
     {
@@ -88,6 +92,10 @@
     {
       "file": "scripts/make/tasks.mk",
       "citation": "# PROCESS: TASK_IS_ITS_OWN_FILE.long_docs_apart"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "citation": "# PROCESS: TASK_IS_ITS_OWN_FILE.mark_yes_or_no"
     },
     {
       "file": "scripts/make/tasks.mk",
@@ -176,6 +184,10 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "S11"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S86"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
@@ -1685,6 +1697,10 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/asks.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.mark_yes_or_no"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/asks.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.refused_in_one"
     },
     {
@@ -1718,6 +1734,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/subject.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.subject_asked"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/asks.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.mark_yes_or_no"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/asks.rs",
@@ -1830,6 +1850,10 @@
     {
       "file": "scripts/make/tasks.mk",
       "rule": "TASK_IS_ITS_OWN_FILE.long_docs_apart"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "TASK_IS_ITS_OWN_FILE.mark_yes_or_no"
     },
     {
       "file": "scripts/make/tasks.mk",

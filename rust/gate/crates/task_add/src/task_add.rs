@@ -417,6 +417,7 @@ fn cli_into(
     let env: Env = &|name: &str| asks::given(told, name);
     let given = asks::filled(words, told);
     let mut asks = Asks::of((&given, &joined), env, need_kind);
+    asks.or(asks::marks_read(env), &[], || ());
     let rest = match own_file::form(&given, env) {
         Ok(own_file::Form::Note(rest)) => {
             return note(&rest, cwd, &joined, &mut asks, wrote).unwrap_or_else(|refused| refused)

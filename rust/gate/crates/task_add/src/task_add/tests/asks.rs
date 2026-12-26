@@ -223,3 +223,57 @@ fn a_stand_in_is_the_kind_asked_most_and_a_title_s_own_tag_stands() {
     assert_eq!(stand_in("t"), "[kind: local/tooling] t");
     assert_eq!(stand_in("[kind: huge/map] t"), "[kind: huge/map] t");
 }
+
+// The class marks as the make line has them, with the flag and the variable the recipe hands on.
+const MARKS: [(&str, &str, &str); 4] = [
+    ("PERF", "--performance", "TASK_PERF"),
+    ("BUGFIX", "--bugfix", "TASK_BUGFIX"),
+    ("DETECTION", "--detection", "TASK_DETECTION"),
+    ("BLOCKING", "--blocking", "TASK_BLOCKING"),
+];
+
+// Would catch: a mark given as 0 written on the task, which ranked 29 tasks of 2026-12-25 ahead of ordinary work, and a 1 not written.
+// Asserts TASK_IS_ITS_OWN_FILE.mark_yes_or_no.
+#[test]
+fn a_mark_given_as_0_is_a_no_and_as_1_a_yes() {
+    for (value, marked) in [("0", false), (" 0 ", false), ("1", true)] {
+        for (name, flag, var) in MARKS {
+            let env = [(var, value)];
+            let env = env_of(&env);
+            let given = super::super::asks::filled(&words(&["9001", flag]), &env);
+            assert_eq!(given.contains(&flag.to_owned()), marked, "{name}={value}");
+            assert!(super::super::asks::marks_read(&env).is_ok());
+        }
+    }
+}
+
+// Would catch: a mark's other value read as a yes, one of several left untold, and a wrong value changed in the line to run again.
+// Asserts TASK_IS_ITS_OWN_FILE.mark_yes_or_no.
+#[test]
+fn a_mark_given_as_any_other_value_is_refused() {
+    let (_dir, root) = laid("asks-marks");
+    let env = MARKS.map(|(_, _, var)| (var, "no"));
+    let args = [&["9001"][..], &MARKS.map(|(_, flag, _)| flag)].concat();
+    let said = by_hand(&root, &args, "a page", &env);
+    assert_eq!(said.code, 2);
+    let why = "- PERF=no, BUGFIX=no, DETECTION=no, BLOCKING=no: give 1 for yes, 0 for no\n";
+    assert!(said.stderr.contains(why), "{}", said.stderr);
+    for given in ["PERF='no'", "DETECTION='no'", "BLOCKING='no'"] {
+        assert!(last(&said).contains(given), "{}", said.stderr);
+    }
+}
+
+// Would catch: a mark whose value the recipe keeps to itself, so that a 0 comes through as the bare flag, a yes.
+// Asserts TASK_IS_ITS_OWN_FILE.mark_yes_or_no.
+#[test]
+fn the_recipe_hands_on_each_mark_with_its_value() {
+    let makefile = include_str!("../../../../../../../scripts/make/tasks.mk");
+    for (name, flag, var) in MARKS {
+        for part in [
+            format!("task-add: export {var} = $({name})\n"),
+            format!("$(if $({name}),{flag},)"),
+        ] {
+            assert!(makefile.contains(&part), "{part}");
+        }
+    }
+}

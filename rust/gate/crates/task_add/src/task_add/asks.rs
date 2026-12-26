@@ -67,6 +67,34 @@ pub(super) const FIELDS: [(&str, &str, &str); 26] = [
 // The place of a filing's `F=`.
 const HOME: &str = "<feature, or standalone>";
 
+// The class marks a filing asks for by yes or no: the name on the make line, the variable, and the flag. The recipe hands on the flag of
+// each that was given a value, and the value in its variable; a flag with no variable is a program's yes.
+const MARKS: [(&str, &str, &str); 4] = [
+    ("PERF", "TASK_PERF", "--performance"),
+    ("BUGFIX", "TASK_BUGFIX", "--bugfix"),
+    ("DETECTION", "TASK_DETECTION", "--detection"),
+    ("BLOCKING", "TASK_BLOCKING", "--blocking"),
+];
+
+// Refuses a class mark whose value is neither 1 nor 0, naming every one.
+// PROCESS: TASK_IS_ITS_OWN_FILE.mark_yes_or_no
+pub(super) fn marks_read(env: Env) -> Result<(), Reply> {
+    let wrong: Vec<String> = MARKS
+        .iter()
+        .filter_map(|(name, var, _)| Some((name, env(var)?)))
+        .filter(|(_, value)| !["", "0", "1"].contains(&strip(value)))
+        .map(|(name, value)| format!("{name}={}", one_line(strip(&value))))
+        .collect();
+    if wrong.is_empty() {
+        return Ok(());
+    }
+    let why = format!(
+        "task-add: refused, nothing written - {}: give 1 for yes, 0 for no\n",
+        wrong.join(", ")
+    );
+    Err(reply(String::new(), why, 2))
+}
+
 // Is `value` a place of the printed line that nobody filled in?
 fn unfilled(value: &str) -> bool {
     let value = strip(value);
@@ -78,12 +106,17 @@ pub(super) fn given(env: Env, name: &str) -> Option<String> {
     env(name).filter(|value| !unfilled(value))
 }
 
-// `words` less what the Makefile made of a place left unfilled: a feature, `--blocking` and `--physical`.
+// `words` less what the Makefile made of a place left unfilled, a feature, a class mark's flag and `--physical`, and of a mark given as 0.
 pub(super) fn filled(words: &[String], env: Env) -> Vec<String> {
     let open = |name: &str| env(name).is_some_and(|value| unfilled(&value));
-    let (blocking, research) = (open("TASK_BLOCKING"), open("TASK_RESEARCH"));
-    let out =
-        |w: &str| w == HOME || (blocking && w == "--blocking") || (research && w == "--physical");
+    let no = |name: &str| open(name) || env(name).is_some_and(|value| strip(&value) == "0");
+    let research = open("TASK_RESEARCH");
+    let unmarked: Vec<&str> = MARKS
+        .iter()
+        .filter(|(_, var, _)| no(var))
+        .map(|(.., flag)| *flag)
+        .collect();
+    let out = |w: &str| w == HOME || unmarked.contains(&w) || (research && w == "--physical");
     words.iter().filter(|w| !out(w)).cloned().collect()
 }
 
@@ -222,13 +255,11 @@ impl<'a> Asks<'a> {
                 put(name, place);
             }
         }
-        for (name, flag) in [
-            ("PERF", "--performance"),
-            ("BUGFIX", "--bugfix"),
-            ("DETECTION", "--detection"),
-        ] {
+        // `BLOCKING` is one of the fields above
+        for (name, var, flag) in &MARKS[..3] {
             if has(flag) {
-                put(name, "1");
+                let value = (self.env)(var).filter(|v| !strip(v).is_empty());
+                put(name, value.as_deref().unwrap_or("1"));
             }
         }
         put("TITLE", title);
