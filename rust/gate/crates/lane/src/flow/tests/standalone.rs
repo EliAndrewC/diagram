@@ -183,8 +183,9 @@ fn a_small_change_is_handed_in_with_its_questions_unanswered() {
 }
 
 // Would catch: a change under the setting `small-change-lines` whose section says small change held for a plan review, or let through at
-// under ten lines with its three aims answered by nobody.
+// under ten lines with its three aims answered by nobody; and one of ten lines or more asked a list that no reviewer reads.
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
 #[test]
 fn a_small_change_is_handed_in_unreviewed_with_its_aims_answered() {
     let w = World::new("flow-standalone-unreviewed");
@@ -199,7 +200,14 @@ fn a_small_change_is_handed_in_unreviewed_with_its_aims_answered() {
     let said = hand_in_as(&w, msg);
     let why = "no plan review rules on its three aims";
     assert!(said.stderr.contains(why), "{}", said.stderr);
-    put(&w.tree, OPEN, &aims("No, `docs/a.md` shows it."));
+    let paragraph =
+        "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` shows the cause gone.";
+    let unread = "### S2 Questions: Hook, new (docs/process/question-lists/hooks.md)\n\n1. **Is it needed?**\n   - **Answer**: <what>\n";
+    put(
+        &w.tree,
+        OPEN,
+        &format!("{}\n{paragraph}\n\n{unread}", aims("<what>")),
+    );
     put(&w.tree, WORK, &LARGE.repeat(50));
     let said = hand_in_as(&w, msg);
     let why = "changes 50 code lines and only one under 50";

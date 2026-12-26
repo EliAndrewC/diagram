@@ -84,7 +84,7 @@ fn the_code_lines_alone_are_counted_the_added_or_the_removed() {
 #[test]
 fn a_change_is_small_from_one_code_line_to_nine() {
     let (root, _dir) = held("## T05 the bath\n");
-    let lines = |root: &Path| work(root).map(|s| s.lines);
+    let lines = |root: &Path| work(root, "").map(|s| s.lines);
     assert_eq!(lines(&root), None);
     put(&root, "docs/a.md", "words\n");
     assert_eq!(lines(&root), None);
@@ -92,16 +92,77 @@ fn a_change_is_small_from_one_code_line_to_nine() {
     put(&root, "specs/375-x/plan.md", "## T05 the bath, again\n");
     assert_eq!(lines(&root), Some(8));
     put(&root, "rust/a.rs", &code(21));
-    let small = work(&root).unwrap();
+    let small = work(&root, "").unwrap();
     assert_eq!(small.lines, 9);
     for held in ["+words", "+++ b/rust/new.rs", "+fn f20() {}"] {
         assert!(small.diff.contains(held), "{held}: {}", small.diff);
     }
     assert!(!small.diff.contains("again"), "{}", small.diff);
-    assert_eq!(tasks(&root), ["T05"]);
+    let plan = "## T05 the bath\n";
+    assert_eq!(tasks(&root, plan), ["T05"]);
     put(&root, "rust/a.rs", &code(22));
     assert_eq!(lines(&root), None);
-    assert!(tasks(&root).is_empty());
+    assert!(tasks(&root, plan).is_empty());
+}
+
+const SAID: &str = "**Small change.** One bound is mended.\n";
+
+// The setting `small-change-lines` of the repository `root`, committed.
+fn limit(root: &Path, most: &str) {
+    let real = super::super::questions::tests::root().join(".settings/knobs.json");
+    put(
+        root,
+        ".settings/knobs.json",
+        &std::fs::read_to_string(real).unwrap(),
+    );
+    let row = format!("{{\"small-change-lines\": {{\"state\": \"{most}\"}}}}");
+    put(root, "docs/settings/switches.json", &row);
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "the setting"]);
+}
+
+// Would catch: a change of ten to 49 lines that no review reads still asked every answer, label and approach item, or one asked none of
+// them that its section does not call small, or that is past the setting; and the aims let go with the rest.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled.
+// Asserts TASK_APPROACH_ANSWERED.small_change_not_asked.
+#[test]
+fn a_change_its_section_calls_small_is_asked_its_aims_alone_up_to_the_setting() {
+    let aim = LIST.replace("Measurement, quick count", "Aim, any work");
+    let aim = aim.replace("measurements.md", "aim.md");
+    let body = format!(
+        "## T05 the bath\n\n{SAID}\nit takes 48 s, for a fault in 7 files.\n\n{LIST}\n{aim}"
+    );
+    let (root, dir) = held(&body);
+    let list = "## A. Before\n\n1. **The goal.** x\n";
+    put(&root, "docs/process/approach-checklist.md", list);
+    limit(&root, "50");
+    let decide = || run(&root, &["decide", "375", "T05"]);
+    put(&root, "rust/a.rs", &code(20 + 49));
+    let said = decide();
+    assert_ne!(said.code, 0, "{}", said.stdout);
+    let why = "no plan review rules on its three aims";
+    assert!(said.stderr.contains(why), "{}", said.stderr);
+    for free in ["48 s", "7 files", "Measurement:", "Approach` block"] {
+        assert!(!said.stderr.contains(free), "{free}: {}", said.stderr);
+    }
+    let aims = "**Aims.** (1) No complaint. (2) No amount. (3) The bound in `rust/a.rs` goes.\n";
+    let plan = body.replace(SAID, &format!("{SAID}\n{aims}"));
+    std::fs::write(dir.join("plan.md"), &plan).unwrap();
+    let said = decide();
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(tasks(&root, &plan), ["T05"]);
+    assert!(tasks(&root, &plan.replace(SAID, "")).is_empty());
+    put(&root, "rust/a.rs", &code(20 + 50));
+    let said = decide().stderr;
+    for why in ["48 s", "Measurement:", "Approach` block"] {
+        assert!(said.contains(why), "{why}: {said}");
+    }
+    // where every change is reviewed the word lets nothing past ten lines go
+    limit(&root, "0");
+    put(&root, "rust/a.rs", &code(20 + 50 + UNDER));
+    assert!(work(&root, &plan).is_none());
 }
 
 // Would catch: a commit counted with the ones beside it, and a tree or a commit git gives no diff of read as a change of no lines.
@@ -183,4 +244,26 @@ fn a_small_change_s_section_owes_what_changed_and_why_alone() {
     }
     write_pool(&root.join(".git"), &[]).unwrap();
     assert!(owed(&["decide", "375", "T05"]).contains("48 s"));
+}
+
+// Would catch: two tasks held for one tree judged by one section's word, so that a task whose own section claims nothing is asked nothing.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled.
+// Asserts TASK_APPROACH_ANSWERED.small_change_not_asked.
+#[test]
+fn two_tasks_of_one_tree_are_each_small_by_their_own_section() {
+    let plan = format!("## T05 the bath\n\n{SAID}\n## T06 the well\n\n- **Approach**: x\n");
+    let (root, _dir) = held(&plan);
+    limit(&root, "50");
+    let tree = Tree {
+        tree: root.to_path_buf(),
+        feature: "375".to_owned(),
+        tasks: vec!["T05".to_owned(), "T06".to_owned()],
+        since: String::new(),
+    };
+    write_pool(&root.join(".git"), &[tree]).unwrap();
+    put(&root, "rust/a.rs", &code(20 + UNDER));
+    assert_eq!(tasks(&root, &plan), ["T05"]);
+    put(&root, "rust/a.rs", &code(21));
+    assert_eq!(tasks(&root, &plan), ["T05", "T06"]);
 }

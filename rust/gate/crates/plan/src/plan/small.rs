@@ -1,6 +1,9 @@
-// A SMALL CHANGE, from one to nine code lines ([`UNDER`]), read from the tree's own diff and never from what anyone says of it. Its plan
-// section says what changed and why, and owes no more: no answers to the question lists, no label on a figure or a count, no part A of the
-// approach checklist. Its reviewer reads the diff itself (`bundle.rs`).
+// A SMALL CHANGE: from one to nine code lines ([`UNDER`]), or up to the setting `small-change-lines` where its section holds the
+// `**Small change.**` line, for which no plan review runs. The lines are read from the tree's own diff, never from what anyone says of them.
+// Its plan section says what changed and why, and owes no label on a figure or a count, no part A of the approach checklist and no answers
+// to the question lists but the three aims, where no review rules on them (`questions/answers.rs`). Under ten lines without the line its
+// reviewer reads the diff itself (`bundle.rs`); from ten on without it the review reads the answers, so all of them are owed (S1912: from
+// ten lines on all were owed with the line too, and nobody read them).
 //
 // WHEN IT IS READ. `make decide` and `make plan-delta` read the tree as it stands, and the hand-in reads it again as it is handed in: a
 // change that grew past the bound since is asked all of it there. A tree with no code line changed yet is not small, since nothing shows how
@@ -17,12 +20,14 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_gate_core::checks::git_text;
+use l7r_lane_facts::knobs;
+use l7r_os::plan_text::task_sections;
 
-use super::checklist::{builders, lands_code};
+use super::checklist::{builders, lands_code, says_small_change};
 use super::sections::re;
 
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
-// GUESS knob: a change of this many code lines or more is not small. S1831 measured the changes under ten.
+// GUESS knob: a change of this many code lines or more is small only by its section's word. S1831 measured the changes under ten.
 pub(super) const UNDER: usize = 10;
 
 static TESTS: LazyLock<Regex> =
@@ -154,33 +159,49 @@ pub fn commit_lines(root: &Path, sha: &str) -> Option<usize> {
     Some(counted(&diff, &read))
 }
 
-// The work of the tree `root` against its HEAD, where it is a small change: a builder commits nothing before the hand-in, so that is its
-// whole work.
-pub(super) fn work(root: &Path) -> Option<Small> {
-    whole(root).filter(|w| (1..UNDER).contains(&w.lines))
-}
-
-// Whether the work of the tree `root` is a small change, as its hand-in's own tick asks, that tree holding the work of the one
-// hand-in.
+// The code lines from which a change owes its plan review whatever its section says: the setting `small-change-lines`, 0 where its record
+// does not read, so that every change is reviewed.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
 #[must_use]
-pub fn small_change(root: &Path) -> bool {
-    work(root).is_some()
+pub fn reviewed_from(root: &Path) -> usize {
+    knobs::common_of(root).map_or(0, |c| knobs::count(&c, knobs::SMALL_CHANGE_LINES, 0))
+}
+
+// The work of the tree `root` against its HEAD, where it is a small change by its lines and `section`, its plan section: a builder commits
+// nothing before the hand-in, so that is its whole work.
+pub(super) fn work(root: &Path, section: &str) -> Option<Small> {
+    let under = if says_small_change(section) {
+        reviewed_from(root).max(UNDER)
+    } else {
+        UNDER
+    };
+    whole(root).filter(|w| (1..under).contains(&w.lines))
+}
+
+// Whether the work of the tree `root`, planned in `section`, is a small change, as its hand-in's own tick asks, that tree holding the
+// work of the one hand-in.
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
+#[must_use]
+pub fn small_change(root: &Path, section: &str) -> bool {
+    work(root, section).is_some()
 }
 
 // [`work`] of a tree of the builders' pool: the coordinator's holds several tasks' work, so its size says nothing of one of them.
-pub(super) fn held(root: &Path) -> Option<Small> {
-    builders(root).then(|| work(root)).flatten()
+pub(super) fn held(root: &Path, section: &str) -> Option<Small> {
+    builders(root).then(|| work(root, section)).flatten()
 }
 
-// The tasks the pool's log holds the tree `root` for, where its work is a small change; none where it is not.
-pub(super) fn tasks(root: &Path) -> Vec<String> {
-    let held = held(root).and_then(|_| l7r_text::layout::common_dir(root));
-    let trees = held.map_or_else(Vec::new, |common| l7r_text::builder_pool::read(&common));
+// The tasks the pool's log holds the tree `root` for whose work is a small change, each by its own section of `plan`.
+pub(super) fn tasks(root: &Path, plan: &str) -> Vec<String> {
+    let common = builders(root).then(|| l7r_text::layout::common_dir(root));
+    let trees = common.flatten();
+    let trees = trees.map_or_else(Vec::new, |common| l7r_text::builder_pool::read(&common));
+    let sections = task_sections(plan);
     trees
         .into_iter()
         .filter(|t| t.tree == root)
         .flat_map(|t| t.tasks)
+        .filter(|t| small_change(root, sections.get(t).map_or("", String::as_str)))
         .collect()
 }
 

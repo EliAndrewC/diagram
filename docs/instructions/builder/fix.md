@@ -22,16 +22,17 @@ the work does change a decision, change the section and have that block reviewed
 brief's STOP POINT puts the section after the work, this order holds. WHY: of 67 reviews in 24 h, 61 were sent after the builder's
 checks had run, so a wrong plan was found once it was built, and the builder then sat waiting for the verdict.
 
-<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none -->
-A CHANGE UNDER TEN CODE LINES (tests, comments and blank lines not counted) is made FIRST, then its section: a line or two on what changed
-and why (S1839). `make decide` reads the tree's diff and asks it no question answers, no labels and no Approach items; delete those stubs.
-The review reads the diff; the report is three lines. Grown to ten or more, it is asked them all at the hand-in.
-
 <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed -->
-A CHANGE UNDER 50 CODE LINES (the setting `small-change-lines`, counted the same way) OWES NO PLAN REVIEW (S1836): write `**Small change.**
-<what changes and why>` on a line of its own in the section, answer the three Aim questions at whatever size, run `make decide`
-and send nothing to review. From ten lines on the other answers are owed as ever. The hand-in counts the diff: at 50 it refuses, and
-you take the line out and send the section. A section once ruled BLOCKED still needs its CLEAR.
+<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none -->
+<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed -->
+A CHANGE UNDER 50 CODE LINES (the setting `small-change-lines`; tests, comments and blank lines not counted) OWES NO PLAN REVIEW (S1836). Make
+it FIRST, since `make decide` counts the tree's diff, then write its section: two lines of their own, a blank line between, and nothing more.
+`**Small change.** <what changed and why>`
+`**Aims.** (1) <is the complaint right> (2) <is the thing counted right, and why so much> (3) <what takes the cause away>`
+The aims are `aim.md`'s three, which `make plan-section` prints; the paragraph names what shows it (a log, a test, a path). Delete the
+stub's question lists and Approach block: neither they nor labels are asked (S1912). Run `make decide`; send nothing to review. At 50 lines
+the hand-in refuses: take the first line out, answer the rest and send the section. A section once ruled BLOCKED still needs its CLEAR.
+Under ten lines the report is three lines (S1839).
 
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.cause_and_sites_named -->
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.class_mended -->

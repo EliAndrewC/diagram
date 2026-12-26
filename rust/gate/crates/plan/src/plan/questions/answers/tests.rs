@@ -307,4 +307,45 @@ fn a_small_change_with_no_review_still_owes_its_three_aims() {
     assert_eq!(ask(&format!("{line}{answered}"), true), None);
     let gone = ask(line, true).unwrap();
     assert!(gone.contains("Aim: not in S7's section"), "{gone}");
+    // one paragraph stands for the lists, answered or not, and each of its three parts is asked for
+    let one = |said: &str| {
+        ask(
+            &format!("{line}\n**Aims.** {said}\n\n(3) apart.\n{lists}"),
+            true,
+        )
+    };
+    assert_eq!(
+        one("(1) No complaint. (2) No amount,\nas #587 shows.\n(3) `x.rs` goes."),
+        None
+    );
+    for (said, why) in [
+        (
+            "(1) No complaint. (2) (3) `x.rs` goes.",
+            "does not answer (2)",
+        ),
+        ("(1) No complaint. (2) No amount.", "does not answer (3)"),
+        (
+            "(1) <is it right> (2) No. (3) `x.rs`.",
+            "does not answer (1)",
+        ),
+        (
+            "(1) No. (2) No. (3) Yes.",
+            "names nothing that can be looked up",
+        ),
+    ] {
+        let refused = one(said).unwrap();
+        assert!(refused.contains(why), "{said}: {refused}");
+    }
+    // a paragraph answers for its own section's task, not for one built inside it
+    put(
+        &home,
+        "S7",
+        "Aim",
+        &format!("{line}\n**Aims.** (1) No. (2) No. (3) `x.rs`.\n"),
+    );
+    let inside = aims_refusal(&home, "S8", Some("S7"), true);
+    assert_eq!(inside, None, "S8 was filed with no list");
+    put(&home, "S8", "Aim", "");
+    let inside = aims_refusal(&home, "S8", Some("S7"), true).unwrap();
+    assert!(inside.contains("Aim: not in S7's section"), "{inside}");
 }
