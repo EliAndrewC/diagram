@@ -245,9 +245,9 @@ fn a_blocking_prefix_held_for_its_review_runs_nothing_more() {
     let (w, _origin) = world("check-review-first");
     staged_to_develop(&w);
     let before = w.tip(DEVELOP);
-    handed_in(&w, "T02", "- [ ] T02 an ordinary task", "x.txt");
+    handed_in(&w, "T02", "T02 an ordinary task", "x.txt");
     let b = handed_in(&w, "T01", BLOCKING, "fix.txt");
-    handed_in(&w, "T07", "- [ ] T07 another ordinary task", "z.txt");
+    handed_in(&w, "T07", "T07 another ordinary task", "z.txt");
     assert!(stepped(&w, &|_, _| 0, &no_push, &no_mirror));
     let snaps = of(&w, "snapshot");
     assert_eq!(snaps.len(), 1, "{snaps:?}");

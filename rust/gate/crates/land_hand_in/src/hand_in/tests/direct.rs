@@ -42,12 +42,9 @@ impl Drop for Seam {
 // [`pool`]'s world whose feature 9001 holds T01 titled `title`, `staging` at the clone's HEAD and the tree handed out there.
 fn world(tag: &str, title: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root, tree) = pool(tag);
-    let tasks = format!("# Tasks\n\n- [ ] T01 {title}\n- [ ] T02 [blocking] another's\n");
-    commit(
-        &root,
-        "the tasks",
-        &[("specs/open/features/9001-x/tasks.md", &tasks)],
-    );
+    let own = format!("T01 {title}");
+    let open = [own.as_str(), "T02 [blocking] another's"];
+    super::filed(&root, "the tasks", &open, &[]);
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     handed_out(&root, &tree);
     (dir, root, tree)
@@ -146,16 +143,6 @@ fn a_blocking_hand_in_that_moves_code_into_tooling_never_runs_the_route() {
 #[test]
 fn a_file_the_tick_moved_keeps_a_blocking_tooling_hand_in_on_the_route() {
     let (_dir, root, tree) = world("direct-tick-moves", "[blocking] a fix");
-    let own =
-        "---\nid: F9001.T01\ntitle: a fix\ntype: Lane\nkind: local/tooling\nblocking: yes\n---\n";
-    let index = "# Tasks\n\n- [ ] T02 [blocking] another's\n";
-    let files = [
-        ("specs/open/features/9001-x/tasks.md", index),
-        ("specs/open/features/9001-x/tasks/F9001.T01.md", own),
-    ];
-    commit(&root, "the task in a file of its own", &files);
-    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
-    handed_out(&root, &tree);
     put(&tree, "scripts/x.sh", "fixed\n");
     let seam = Seam::set(Ok(String::new()));
     landed(&handed(&tree, "staged", &clear));

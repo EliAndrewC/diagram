@@ -85,6 +85,46 @@ fn a_carried_finding_is_found_by_its_deferral_then_by_an_open_line_of_the_tree_o
     assert_eq!(line(None, &dir, "lane-125", "f9"), None);
 }
 
+// Would catch: a finding that a task's own file carries filed a second time, the file not read; and one whose task was withdrawn taken
+// for carried.
+#[test]
+fn a_finding_is_carried_by_a_task_s_own_file_open_or_closed_unless_it_was_withdrawn() {
+    use l7r_gate_core::ci::fixtures::{tasks, tasks_done};
+    const HOME: &str = "specs/open/features/468-x";
+    let dir = repo("carried-file");
+    let root = root_of(&dir);
+    let asked = |finding: &str| line(None, &root, "lane-125", finding);
+    let withdrawn = "specs/open/features/468-x/tasks/closed/F468.T4.md";
+    let all = |root: &std::path::Path| {
+        tasks(root, HOME, &["T1 a (lane-125 review f1)", "T2 lane-126 f2"]);
+        tasks_done(root, HOME, &["T3 lane-125: finding f3", "T4 lane-125: f4"]);
+        let path = root.join(withdrawn);
+        l7r_records::features::task_view::set_field(&path, "withdrawn", "2026-12-26: x").unwrap();
+        let own = "---\nid: S7\ntitle: lane-125's f7\ntype: Lane\n---\n\nlane-125 f8, in its words alone\n";
+        put(root, "specs/open/standalone-tasks/S7.md", own);
+    };
+    let answers = || ["f1", "f2", "f3", "f4", "f7", "f8"].map(asked);
+    let want = [
+        Some("468 T1"),
+        None,
+        Some("468 T3"),
+        None,
+        Some("standalone S7"),
+        None,
+    ]
+    .map(|t| t.map(str::to_owned));
+    // uncommitted in the tree
+    all(&root);
+    assert_eq!(answers(), want);
+    // on `staging` alone
+    crate::git(&root, &["checkout", "-q", "-b", "staging"]);
+    crate::git(&root, &["add", "-A"]);
+    crate::git(&root, &["commit", "-qm", "filed"]);
+    crate::git(&root, &["checkout", "-q", "--detach", "HEAD~1"]);
+    assert!(!root.join(withdrawn).exists());
+    assert_eq!(answers(), want);
+}
+
 #[test]
 fn a_title_naming_a_carried_finding_is_refused_naming_its_line_and_an_escape_files_it() {
     let dir = repo("carried-refusal");

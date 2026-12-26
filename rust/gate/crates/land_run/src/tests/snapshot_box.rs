@@ -1,24 +1,35 @@
-// A task's box read from the batch's snapshot: a lane batch's task whose box the landing tree's tasks.md lacks, but the snapshot
+// A task's box read from the batch's snapshot: a lane batch's task whose file the landing tree lacks, but the snapshot
 // its `batch` line names holds open, lands, its first-pass checks read against the snapshot's line. Such a task was filed on
 // `staging` after main, and the candidate is built on `origin/main`.
 
 use super::*;
 
 // The task the snapshot files and the landing tree lacks.
-const FILED: &str = "- [ ] T7 seven\n";
+const FILED: &str = "T7 seven";
 
-// A commit off the clone's HEAD whose tasks.md also holds `line`, the branch left where it stood: its sha.
-fn snapshot(fx: &Fx, line: &str) -> String {
+const HOME: &str = "specs/open/features/449-x";
+
+// A commit off the clone's HEAD whose feature holds the task `line` too, finished where `done`, the branch left where it stood: its sha.
+fn snapshot_of(fx: &Fx, line: &str, done: bool, text: &str) -> String {
     git(&fx.root, &["checkout", "-q", "-b", "snap"]);
-    put(
-        &fx.root,
-        "specs/open/features/449-x/tasks.md",
-        &format!("{TASKS}{line}"),
-    );
-    git(&fx.root, &["commit", "-qam", "filed on staging"]);
+    l7r_gate_core::ci::fixtures::tasks(&fx.root, HOME, &[line]);
+    let (id, _) = line.split_once(' ').unwrap();
+    if !text.is_empty() {
+        l7r_gate_core::ci::fixtures::task_text(&fx.root, HOME, id, text);
+    }
+    if done {
+        l7r_gate_core::ci::fixtures::tick(&fx.root, HOME, &[id]);
+    }
+    git(&fx.root, &["add", "-A"]);
+    git(&fx.root, &["commit", "-qm", "filed on staging"]);
     let sha = git(&fx.root, &["rev-parse", "HEAD"]);
     git(&fx.root, &["checkout", "-q", "main"]);
     sha
+}
+
+// [`snapshot_of`] a task open, its file holding nothing under its header.
+fn snapshot(fx: &Fx, line: &str) -> String {
+    snapshot_of(fx, line, false, "")
 }
 
 // The lane's `batch` line of batch `449-1` (its `snapshot` where one is given), and the landing run under it.
@@ -59,7 +70,7 @@ fn a_task_whose_box_the_snapshot_alone_holds_lands_unticked() {
     // T2 still open: no feature report is owed, though two tasks land against two open boxes
     let subjects = fx.subjects();
     assert!(!subjects.contains("its feature report"), "{subjects}");
-    let open = std::fs::read_to_string(fx.root.join("specs/open/features/449-x/tasks.md")).unwrap();
+    let open = listed(&fx.root, HOME);
     assert!(!open.contains("T7"), "{open}");
 }
 
@@ -83,19 +94,14 @@ fn a_lane_batch_asks_no_tick_check_and_a_hand_landing_still_does() {
     };
     let (rc, err) = landed("land-snapshot-box-unnamed", Some(FILED), true, false);
     assert_eq!(rc, Ok(0), "{err}");
-    let (rc, err) = landed(
-        "land-snapshot-box-unfiled",
-        Some("- [ ] T8 eight\n"),
-        true,
-        true,
-    );
+    let (rc, err) = landed("land-snapshot-box-unfiled", Some("T8 eight"), true, true);
     assert_eq!(rc, Ok(0), "{err}");
     let (rc, err) = landed("land-snapshot-box-no-batch", Some(FILED), false, true);
     assert_eq!(rc, Ok(2));
     has(&err, "T7: no open task T7 in tasks.md");
     // a box the snapshot holds ticked is dropped from the tick, never refused, T1 landing
     let mut fx = fx("land-snapshot-box-ticked");
-    let snap = snapshot(&fx, "- [x] T7 seven\n");
+    let snap = snapshot_of(&fx, FILED, true, "");
     under_batch(&mut fx, Some(&snap));
     let rc = fx.land.land(
         &fx.root.join("specs/open/features/449-x"),
@@ -109,16 +115,17 @@ fn a_lane_batch_asks_no_tick_check_and_a_hand_landing_still_does() {
     );
 }
 
-// A task let through on the snapshot's box still answers the first pass's checks, read against the snapshot's tasks.md - here the
-// one that asks for each file a task's line names: its snapshot line names a file the candidate lacks.
+// A task let through on the snapshot's box still answers the first pass's checks, read against the snapshot's own - here the
+// one that asks for each file a task's Occasions line names: the snapshot's names a file the candidate lacks.
 // Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
 #[test]
 fn a_snapshot_task_naming_a_file_the_candidate_lacks_is_refused() {
     let mut fx = fx("land-snapshot-box-named");
-    let snap = snapshot(
-        &fx,
-        "- [ ] T7 seven\n\n## Occasions\n\n- none: T7 - `rust/gate/seven.rs`\n",
-    );
+    git(&fx.root, &["checkout", "-q", "-b", "occasions"]);
+    let list = "# Tasks\n\n## Occasions\n\n- none: T7 - `rust/gate/seven.rs`\n";
+    put(&fx.root, &format!("{HOME}/tasks.md"), list);
+    git(&fx.root, &["commit", "-qam", "its line"]);
+    let snap = snapshot(&fx, FILED);
     under_batch(&mut fx, Some(&snap));
     let rc = fx.land.land(
         &fx.root.join("specs/open/features/449-x"),
@@ -135,9 +142,11 @@ fn a_snapshot_task_naming_a_file_the_candidate_lacks_is_refused() {
 #[test]
 fn a_snapshot_task_with_a_research_box_unticked_lands() {
     let mut fx = fx("land-snapshot-box-refusal");
-    let snap = snapshot(
+    let snap = snapshot_of(
         &fx,
-        "- [ ] T7 seven\n      research: physical\n      - [ ] research pass\n",
+        "T7 [research: physical] seven",
+        false,
+        "      - [ ] research pass\n",
     );
     under_batch(&mut fx, Some(&snap));
     let rc = fx.land.land(

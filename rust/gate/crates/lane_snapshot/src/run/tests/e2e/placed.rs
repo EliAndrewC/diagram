@@ -152,9 +152,11 @@ fn a_placed_red_holds_its_change_out_fixed_on_top_and_staging_keeps_it() {
     assert_eq!(landed[0]["ejected"], json!([two]));
     assert_eq!(w.origin_holds("a.txt"), "a");
     // the landing ticks nothing, main is held by `staging` after it, and of the done refs the landed change's alone is gone
-    assert!(w
-        .origin_holds("specs/open/features/461-x/tasks.md")
-        .starts_with("- [ ] T01 one\n- [ ] T02 two\n"));
+    let boxes = main_boxes(&w);
+    assert!(
+        boxes.contains("- [ ] T01 ") && boxes.contains("- [ ] T02 "),
+        "{boxes}"
+    );
     assert!(w.holds_main("refs/heads/staging"));
     assert!(!w.refs().contains("461-T01") && w.refs().contains("461-T02"));
     git(&w.clone, &["fetch", "-q", "origin"]);
@@ -353,10 +355,7 @@ fn a_placed_red_is_asked_of_main_before_its_change_is_ejected(w: &World, l: &Lan
         level(w);
     };
     let red = |task: &str, file: &str| {
-        let made = [
-            (file, "z\n"),
-            ("specs/open/features/461-x/tasks.md", "- [ ] T03 three\n"),
-        ];
+        let made = [(file, "z\n"), ("specs/open/features/461-x/notes.md", "z\n")];
         let change = w.on_develop_all(task, &made);
         let phase = w.common.join(format!("phase-{task}"));
         std::fs::write(&phase, super::super::PHASE).unwrap();

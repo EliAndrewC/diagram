@@ -19,7 +19,7 @@ fn home(tag: &str, at: &str) -> (TempDir, PathBuf) {
         std::fs::create_dir_all(at.parent().unwrap()).unwrap();
         std::fs::write(at, text).unwrap();
     };
-    put("specs/open/features/464-z/tasks.md", "- [ ] T01 one\n");
+    l7r_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/464-z", &["T01 one"]);
     let record = json!({"hand-in-base": {"state": "staged"}, "review-tier": {"state": at}});
     put("docs/settings/switches.json", &record.to_string());
     let common = dir.path().join(".git");

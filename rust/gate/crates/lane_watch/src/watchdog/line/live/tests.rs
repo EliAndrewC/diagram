@@ -317,10 +317,10 @@ fn a_run_list_s_head_is_the_priority_and_an_open_task_handed_in_past_the_places_
     let root = w.dir.path();
     let count = json!({"builders": {"state": "1", "why": "w", "who": "E", "utc": SINCE}});
     put(root, l7r_lane_facts::switches::FILE, &count.to_string());
-    put(
+    l7r_gate_core::ci::fixtures::tasks(
         root,
-        "specs/open/features/9001-x/tasks.md",
-        "# Tasks\n\n- [ ] T01 a\n- [ ] T02 b\n- [ ] T03 c\n",
+        "specs/open/features/9001-x",
+        &["T01 a", "T02 b", "T03 c"],
     );
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the tasks"]);
@@ -347,11 +347,13 @@ fn a_run_list_s_head_is_the_priority_and_an_open_task_handed_in_past_the_places_
 fn a_priority_s_wait_is_explained_by_something_in_motion_or_a_task_still_open() {
     let w = World::new("line-live-moving");
     let root = w.dir.path();
-    put(
-        root,
-        "specs/open/features/9001-x/tasks.md",
-        "# Tasks\n\n- [x] T01 a\n- [ ] T02 b\n- [ ] T03 (waits: T02 lands) c\n- [ ] T04 d\n- [ ] T05 (waits: T03 lands) e\n",
-    );
+    let spec = "specs/open/features/9001-x";
+    l7r_gate_core::ci::fixtures::tasks(root, spec, &["T02 b", "T03 c", "T04 d", "T05 e"]);
+    l7r_gate_core::ci::fixtures::tasks_done(root, spec, &["T01 a"]);
+    for (id, on) in [("T03", "F9001.T02"), ("T05", "F9001.T03")] {
+        let own = root.join(l7r_gate_core::ci::fixtures::task_file(spec, id));
+        l7r_records::features::task_view::set_field(&own, "waits-on", on).unwrap();
+    }
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the tasks"]);
     let on = git(root, &["rev-parse", "HEAD"]);
@@ -423,11 +425,7 @@ fn a_priority_s_wait_is_explained_by_something_in_motion_or_a_task_still_open() 
 fn a_priority_landed_with_its_box_open_is_owed_its_tick() {
     let w = World::new("line-live-tick");
     let root = w.dir.path();
-    put(
-        root,
-        "specs/open/features/9001-x/tasks.md",
-        "# Tasks\n\n- [ ] T01 a\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks(root, "specs/open/features/9001-x", &["T01 a"]);
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the tasks"]);
     let on = git(root, &["rev-parse", "HEAD"]);

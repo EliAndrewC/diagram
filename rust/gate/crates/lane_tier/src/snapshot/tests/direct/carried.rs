@@ -4,8 +4,8 @@
 
 use super::*;
 
-// A spec-only filing on `staging`: feature 77's tasks.md with `box_line` added, no hand-in's `done` line.
-fn filed(w: &World, box_line: &str) -> String {
+// A spec-only filing on `staging`: feature 77's open `tasks`, one a line, no hand-in's `done` line.
+fn filed(w: &World, tasks: &str) -> String {
     let side = w.root.with_file_name("file");
     if !side.is_dir() {
         git(
@@ -14,10 +14,7 @@ fn filed(w: &World, box_line: &str) -> String {
         );
     }
     git(&side, &["checkout", "-q", "--detach", STAGING]);
-    let path = side.join("specs/open/features/77-x/tasks.md");
-    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    let text = std::fs::read_to_string(&path).unwrap_or_default();
-    std::fs::write(&path, format!("{text}{box_line}\n")).unwrap();
+    file_tasks(&side, "77-x", tasks);
     git(&side, &["add", "-A"]);
     git(&side, &["commit", "-qm", "77: T01 filed"]);
     let sha = git(&side, &["rev-parse", "HEAD"]);
@@ -52,12 +49,12 @@ fn handed_in_bare(w: &World, task: &str, file: &str) -> String {
 fn a_picked_hand_in_whose_box_main_lacks_is_ticked_nowhere_by_the_route() {
     let (w, origin) = world("direct-carried");
     let before = bare_main(&origin);
-    filed(&w, &format!("- [ ] T08 still open\n{BLOCKING}"));
+    filed(&w, &format!("T08 still open\n{BLOCKING}"));
     let ahead = handed_in_to(
         &w,
         "78-y",
         "T02",
-        "- [ ] T02 [bugfix] an ordinary fix",
+        "T02 [bugfix] an ordinary fix",
         "ahead.txt",
     );
     assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));

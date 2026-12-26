@@ -1,17 +1,18 @@
 // A `[blocking]` hand-in run as a cure on a prefix that lacks a change it was built on (`red/cures.rs`): red there for that absence
 // alone, it is not charged with it, and the search goes on to the change the red is of.
 
-use super::direct::BLOCKING;
 use super::waits::{ejected, hand, lists_apart, step_once, world};
 use super::*;
 
+// The file of feature 77's blocking task T01, and its text.
+pub(super) const CURE: (&str, &str) = (
+    "specs/open/features/77-x/tasks/F77.T01.md",
+    "---\nid: F77.T01\ntitle: the lane is broken\ntype: Lane\nblocking: yes\n---\n",
+);
+
 // The blocking hand-in: `uses.txt`, red without the `mod.txt` of the change it was built on, and `files`.
 pub(super) fn cure(w: &World, files: &[(&str, &str)], built_on: &[&String]) -> String {
-    let tasks = format!("{BLOCKING}\n");
-    let mut all = vec![
-        ("specs/open/features/77-x/tasks.md", tasks.as_str()),
-        ("uses.txt", "u\n"),
-    ];
+    let mut all = vec![CURE, ("uses.txt", "u\n")];
     all.extend(files);
     let on: Vec<String> = built_on.iter().map(|c| (*c).clone()).collect();
     hand(w, "T01", &all, &on)

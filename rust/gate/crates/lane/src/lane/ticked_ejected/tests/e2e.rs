@@ -36,12 +36,12 @@ fn ids(of: &[&str]) -> BTreeSet<String> {
 #[test]
 fn a_ticked_task_whose_newest_hand_in_is_ejected_is_named() {
     let dir = repo("ticked-ejected");
-    put(&dir, "specs/open/features/464-y/tasks.md", "- [x] T82 e\n");
-    commit(
-        &dir,
-        "specs/open/features/477-x/tasks.md",
-        "- [x] T241 a\n- [x] T5 b\n- [ ] T6 c\n- [x] T7 d\n- [x] T8 f\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks_done(&dir, "specs/open/features/464-y", &["T82 e"]);
+    let spec = "specs/open/features/477-x";
+    l7r_gate_core::ci::fixtures::tasks(&dir, spec, &["T6 c"]);
+    l7r_gate_core::ci::fixtures::tasks_done(&dir, spec, &["T241 a", "T5 b", "T7 d", "T8 f"]);
+    git(&dir, &["add", "-A"]);
+    git(&dir, &["commit", "-qm", "c"]);
     git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let all = [
         hand_in("477", &["T241"], "c64a5a9c1fa819195a100435e1e68ed003c68884"),
@@ -92,11 +92,9 @@ fn a_ticked_task_whose_newest_hand_in_is_ejected_is_named() {
 #[test]
 fn a_joined_repair_whose_eject_found_its_task_ticked_keeps_both_tasks_listed() {
     let dir = repo("ticked-joined");
-    commit(
-        &dir,
-        "specs/open/features/477-x/tasks.md",
-        "- [x] T1 a\n- [x] T2 b\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks_done(&dir, "specs/open/features/477-x", &["T1 a", "T2 b"]);
+    git(&dir, &["add", "-A"]);
+    git(&dir, &["commit", "-qm", "c"]);
     git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let common = dir.join(".git");
     let (a, b) = (

@@ -28,10 +28,7 @@ fn picked_on(w: &World, keyed: bool) -> Option<(Vec<String>, bool)> {
 // Asserts POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing.
 #[test]
 fn under_the_soft_cap_s_pause_the_runner_briefs_a_repair_but_no_listed_task() {
-    let w = world(
-        "flow-soft-cap",
-        "- [ ] T08 [kind: local/tooling] more code\n",
-    );
+    let w = world("flow-soft-cap", &["T08 [kind: local/tooling] more code"]);
     let now = "2026-12-20T12:00:00Z";
     let listed = [("900 T08".to_owned(), None)];
     pool_hold::run::set(&w.common, &listed, ("the run", now), (false, 2, 10)).unwrap();

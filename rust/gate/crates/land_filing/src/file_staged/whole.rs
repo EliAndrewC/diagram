@@ -29,8 +29,9 @@ use super::objects::Files;
 // A rule of a process decision, by its decision and its own name, in a line written outside `specs/`.
 static RULE: LazyLock<Regex> =
     LazyLock::new(|| compiled(r"\b([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)\.([a-z][a-z0-9_]*)"));
-// The marker of a task line that changes a rule, which the rule's history.md must name.
-static MARKER: LazyLock<Regex> = LazyLock::new(|| compiled(r"\bchanges `?[A-Z][A-Z0-9_]*\.[a-z]"));
+// The marker of a task that changes or adds a rule, which the rule's history.md must name.
+static MARKER: LazyLock<Regex> =
+    LazyLock::new(|| compiled(r"\b(?:changes|adds) `?[A-Z][A-Z0-9_]*\.[a-z]"));
 
 fn compiled(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
@@ -52,6 +53,23 @@ struct Change {
     outside: String,
     // a line of the money backfill, which passes an amount over, gone from the file and its parts alike
     passed_over_lost: bool,
+}
+
+// Of `paths`, the files of the tasks a move finishes: each in a folder of closed tasks, the task's open file among those `removed`. A
+// feature moved whole finishes none of the tasks that were closed before it moved.
+fn finished<'p>(paths: &'p [String], removed: &[String]) -> Vec<&'p str> {
+    let closed =
+        |p: &str| p.contains("/tasks/closed/") || p.starts_with("specs/closed/standalone-tasks/");
+    let name = |p: &'_ str| p.rsplit('/').next().unwrap_or_default().to_owned();
+    let was_open: BTreeSet<String> = removed
+        .iter()
+        .filter(|p| p.contains("/tasks/") || p.contains("/standalone-tasks/"))
+        .filter(|p| !closed(p))
+        .map(|p| name(p))
+        .collect();
+    let all = paths.iter().map(String::as_str);
+    all.filter(|p| closed(p) && was_open.contains(&name(p)))
+        .collect()
 }
 
 impl Change {
@@ -79,13 +97,23 @@ impl Change {
                 .collect())
         };
         let backfill = l7r_gate_core::spec_dir::rel_at(tree, to, backfill_parts::FEATURE);
+        let (paths, removed) = (
+            listed("--diff-filter=ACDMRTUXB")?,
+            listed("--diff-filter=D")?,
+        );
+        // a file moved adds no line but those its move changed, and the title and rule of a task whose file it closed
+        let mut in_specs = lines('+', "specs", "-M")?;
+        for path in finished(&paths, &removed) {
+            let text = must_raw(tree, &["show", &format!("{to}:{path}")])?;
+            let said = |l: &&str| l.starts_with("title: ") || l.starts_with("rule: ");
+            in_specs.extend(text.lines().filter(said).map(str::to_owned));
+        }
         let kept = lines('+', &backfill, "--no-renames")?;
         let lost = lines('-', &backfill, "--no-renames")?;
         Ok(Self {
-            paths: listed("--diff-filter=ACDMRTUXB")?,
-            removed: listed("--diff-filter=D")?,
-            // a file moved adds no line but those its move changed
-            in_specs: lines('+', "specs", "-M")?.join("\n"),
+            paths,
+            removed,
+            in_specs: in_specs.join("\n"),
             outside: lines('+', ":(exclude)specs", "-M")?.join("\n"),
             passed_over_lost: lost
                 .iter()

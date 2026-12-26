@@ -10,11 +10,7 @@ use super::written;
 fn tree(tag: &str) -> TempDir {
     let dir = TempDir::new(tag);
     begun(&dir);
-    put(
-        &dir,
-        "specs/open/features/900-flow/tasks.md",
-        "# Tasks\n\n- [ ] T01 one\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/900-flow", &["T01 one"]);
     dir
 }
 

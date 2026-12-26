@@ -23,15 +23,9 @@ fn light(tag: &str, title: &str) -> (TempDir, PathBuf, PathBuf) {
         &root,
         &["worktree", "remove", "--force", &old.to_string_lossy()],
     );
-    let tasks = format!("# Tasks\n\n- [ ] T01 {title}\n");
-    commit(
-        &root,
-        "the tasks",
-        &[
-            ("specs/open/features/9001-x/tasks.md", &tasks),
-            ("rust/a.rs", "// one\nfn a() {}\n"),
-        ],
-    );
+    let own = format!("T01 {title}");
+    let code = [("rust/a.rs", "// one\nfn a() {}\n")];
+    super::filed(&root, "the tasks", &[&own], &code);
     let tree = dir.join("light1");
     git(
         &root,

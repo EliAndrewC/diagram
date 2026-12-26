@@ -8,7 +8,7 @@ use l7r_records::features::tasks::all_text_at;
 
 use super::super::super::branches::STAGING;
 use super::super::file;
-use super::{with_task, World, TASKS_MD};
+use super::{with_task, World};
 
 const AT_DEVELOP: &str =
     "{\"hand-in-base\": {\"state\": \"staged\"}, \"start-base\": {\"state\": \"develop\"}}\n";
@@ -99,7 +99,7 @@ fn a_filing_carrying_code_waits_for_the_promotion_and_off_start_base_develop_not
         "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
     );
     git(&w.root, &["commit", "-qam", "start-base origin"]);
-    put(&w.root, TASKS_MD, &with_task("T10"));
+    with_task(&w.root, "T10");
     let said = file(&w.root, "451: T10 filed", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(w.rev(DEVELOP), d);

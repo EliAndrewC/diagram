@@ -20,7 +20,7 @@ fn waiting(w: &World) -> Result<Option<String>, String> {
 #[test]
 fn a_dependent_of_a_change_develop_held_when_it_was_ejected_waits_for_its_repair() {
     let (w, _origin) = super::direct::world("waits-base-at");
-    handed_in(&w, "T01", "- [ ] T01 a task", "");
+    handed_in(&w, "T01", "T01 a task", "");
     let before = w.tip(STAGING);
     let x = keep(&w, "T18", "t18.txt", &json!({}));
     for r in [DEVELOP, MAIN] {
@@ -45,7 +45,7 @@ fn a_dependent_of_a_change_develop_held_when_it_was_ejected_waits_for_its_repair
 #[test]
 fn a_hand_in_whose_base_is_gone_is_an_error_and_not_a_hand_in_built_on_nothing() {
     let (w, _origin) = super::direct::world("waits-base-gone");
-    handed_in(&w, "T01", "- [ ] T01 a task", "");
+    handed_in(&w, "T01", "T01 a task", "");
     let x = keep(&w, "T18", "t18.txt", &json!({}));
     git(&w.root, &["update-ref", DEVELOP, STAGING]);
     eject(&w, &x, "T18", "t18.txt", "r1");

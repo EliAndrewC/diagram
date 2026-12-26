@@ -17,7 +17,20 @@ fn a_refusal_shared_by_tasks_is_said_once_naming_them_all() {
     // an open arbiter tooling fix refuses every task alike; T3 is ticked already; T2's box is open
     let mut fx = fx("cheap-shared");
     let d = fx.root.join("specs/open/features/449-x");
-    put(&d, "tasks.md", "- [ ] T1 one\n- [ ] T2 two\n      research: physical\n      - [ ] research pass\n- [x] T3 three\n- [ ] T4 four\n");
+    let home = "specs/open/features/449-x";
+    let own = l7r_gate_core::ci::fixtures::task_file(home, "T2");
+    l7r_records::features::task_view::set_field(&fx.root.join(own), "research", "physical")
+        .unwrap();
+    l7r_gate_core::ci::fixtures::task_text(&fx.root, home, "T2", "      - [ ] research pass\n");
+    // its section reviewed
+    let plan = l7r_records::features::archive::plan_parts::full(&d);
+    let section = l7r_os::plan_text::task_sections(&plan)["T2"].clone();
+    let sha = l7r_base::sha256::hex(section.as_bytes());
+    let review = serde_json::json!({"plan_sha256": super::super::tests::PLAN_SHA, "verdict": "CLEAR", "decisions": [],
+        "tasks": {"T2": {"section_sha256": sha, "verdict": "CLEAR", "reviewed": "2026-12-18"}}});
+    l7r_records::features::testkit::review(&d, review.to_string());
+    l7r_gate_core::ci::fixtures::tasks(&fx.root, home, &["T4 four"]);
+    l7r_gate_core::ci::fixtures::tasks_done(&fx.root, home, &["T3 three"]);
     put(
         &d,
         "arbiter.jsonl",
@@ -211,11 +224,7 @@ fn the_first_pass_commits_no_record_of_its_own() {
         "carry".to_owned(),
         (0, "claims-carry: 1 filed into 405-engine T7\n".to_owned()),
     );
-    put(
-        &fx.root,
-        "specs/open/features/405-engine/tasks.md",
-        "- [ ] T7 carried\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/405-engine", &["T7 carried"]);
     put(
         &fx.root,
         "specs/open/features/405-engine/claims-carried.jsonl",
@@ -275,11 +284,7 @@ fn a_carry_that_names_no_feature_is_filed_into_this_one() {
         "carry".to_owned(),
         (0, "claims-carry: 1 filed into 405-engine T7\n".to_owned()),
     );
-    put(
-        &fx.root,
-        "specs/open/features/405-engine/tasks.md",
-        "- [ ] T7 carried\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/405-engine", &["T7 carried"]);
     put(
         &fx.root,
         "specs/open/features/405-engine/claims-carried.jsonl",
@@ -701,11 +706,7 @@ fn a_landing_s_carry_and_known_drift_go_onto_staging_not_its_head() {
     // Asserts RESEARCH_CLAIMS_CHECKED.known_drift_recorded.
     let fx = fx("cheap-carry-staged");
     let d = fx.root.join("specs/open/features/449-x");
-    put(
-        &fx.root,
-        "specs/open/features/405-engine/tasks.md",
-        "- [ ] T07 open\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/405-engine", &["T07 open"]);
     // each spec FAITHFUL, so the filing holds neither directory back
     let faithful = "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
     for f in ["405-engine", "449-x"] {
@@ -762,7 +763,8 @@ fn a_landing_s_carry_and_known_drift_go_onto_staging_not_its_head() {
         .contains("\"keys\": [\"a.rs::b#c\"]"));
     let own = show("specs/open/features/405-engine/tasks/F405.T08.md");
     assert!(own.contains("title: Carried by the claims gate"), "{own}");
-    assert!(show("specs/open/features/449-x/rulings/T1.jsonl").contains("k#c"));
+    // the drift's row stands in its own task's file
+    assert!(show("specs/open/features/449-x/tasks/F449.T1.md").contains("k#c"));
     let said = fx.said().0;
     has(&said, "claims findings outside the change filed as a task (make land, 405 T36) - its rows in specs/open/features/405-engine/claims-carried.jsonl filed onto staging");
     has(&said, "known drifts recorded with their tasks");

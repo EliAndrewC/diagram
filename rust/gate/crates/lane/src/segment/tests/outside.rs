@@ -171,11 +171,22 @@ fn each_kind_of_builder_outside_the_count_has_its_own_mark() {
 fn the_run_list_s_tasks_queued_for_a_builder_follow_the_builders() {
     let dir = repo("lane-segment-run-queued");
     let root = dir.path();
-    put(
+    l7r_gate_core::ci::fixtures::tasks(
         root,
-        "specs/open/features/489-x/tasks.md",
-        "- [ ] T1 in flight\n- [ ] T2 ready\n- [ ] T3 waits on it, after T2\n- [ ] T4 held\n- [ ] T5 off the list\n",
+        "specs/open/features/489-x",
+        &[
+            "T1 in flight",
+            "T2 ready",
+            "T3 waits on it",
+            "T4 held",
+            "T5 off the list",
+        ],
     );
+    let third = root.join(l7r_gate_core::ci::fixtures::task_file(
+        "specs/open/features/489-x",
+        "T3",
+    ));
+    l7r_records::features::task_view::set_field(&third, "waits-on", "F489.T2").unwrap();
     held(root, &[("489", "T1")]);
     let first = || {
         whole(root)

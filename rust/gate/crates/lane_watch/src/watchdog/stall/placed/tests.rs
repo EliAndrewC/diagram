@@ -7,11 +7,11 @@ use super::{by, names, placings};
 // A tree whose feature 9501 holds open task T01 naming check-3479, a ticked T02 naming check-3470, a ruling on
 // `ask:check-3479-frozen` and an unruled ask on `ask:check-3477-red`.
 fn tree(t: &TempDir) -> std::path::PathBuf {
-    let d = t.path().join("specs/open/features/9501-lane-followups");
-    std::fs::create_dir_all(&d).unwrap();
-    let tasks = "# Tasks\n\n- [ ] T01 promotion's hooks-changed reds check-3479 do not reproduce\n      research: none\n\
-                 - [x] T02 check-3470's red placed\n";
-    std::fs::write(d.join("tasks.md"), tasks).unwrap();
+    let spec = "specs/open/features/9501-lane-followups";
+    let d = t.path().join(spec);
+    let open = "T01 promotion's hooks-changed reds check-3479 do not reproduce";
+    l7r_gate_core::ci::fixtures::tasks(t.path(), spec, &[open]);
+    l7r_gate_core::ci::fixtures::tasks_done(t.path(), spec, &["T02 check-3470's red placed"]);
     let ruled = r#"{"trigger": "ask:check-3479-frozen", "kind": "ask", "ruling": "process-fault"}"#;
     let unruled = r#"{"trigger": "ask:check-3477-red", "kind": "ask", "ruling": " "}"#;
     std::fs::write(d.join("arbiter.jsonl"), format!("{ruled}\n{unruled}\n")).unwrap();

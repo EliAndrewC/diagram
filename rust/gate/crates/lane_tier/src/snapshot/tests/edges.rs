@@ -223,11 +223,9 @@ fn filing(w: &World, done: &Cell<bool>) {
             DEVELOP,
         ],
     );
-    commit(
-        &side,
-        "specs/open/features/468-x/tasks.md",
-        "- [ ] T10 filed\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks(&side, "specs/open/features/468-x", &["T10 filed"]);
+    git(&side, &["add", "-A"]);
+    git(&side, &["commit", "-qm", "468: T10 filed"]);
     let f = git(&side, &["rev-parse", "HEAD"]);
     git(&w.root, &["update-ref", DEVELOP, &f]);
     git(&side, &["checkout", "-q", "--detach", STAGING]);
@@ -254,9 +252,12 @@ fn a_spec_only_filing_put_onto_develop_during_a_run_or_a_bisection_is_taken_with
     holds(&d, STAGING);
     assert!(git(
         &w.root,
-        &["show", &format!("{d}:specs/open/features/468-x/tasks.md")]
+        &[
+            "show",
+            &format!("{d}:specs/open/features/468-x/tasks/F468.T10.md")
+        ]
     )
-    .contains("T10 filed"));
+    .contains("title: filed"));
     let moved = of(&w, "moved");
     assert_eq!(moved[0]["to"], d.as_str(), "{moved:?}");
     // a green prefix of a bisection, a filing put onto develop while it ran: taken with the prefix, the bisection going on
@@ -275,9 +276,12 @@ fn a_spec_only_filing_put_onto_develop_during_a_run_or_a_bisection_is_taken_with
     git(&w.root, &["merge-base", "--is-ancestor", &d, STAGING]);
     assert!(git(
         &w.root,
-        &["show", &format!("{d}:specs/open/features/468-x/tasks.md")]
+        &[
+            "show",
+            &format!("{d}:specs/open/features/468-x/tasks/F468.T10.md")
+        ]
     )
-    .contains("T10 filed"));
+    .contains("title: filed"));
 }
 
 // Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
@@ -303,9 +307,12 @@ fn a_spec_only_filing_put_onto_develop_before_the_snapshot_is_taken_with_a_green
     }
     assert!(git(
         &w.root,
-        &["show", &format!("{d}:specs/open/features/468-x/tasks.md")]
+        &[
+            "show",
+            &format!("{d}:specs/open/features/468-x/tasks/F468.T10.md")
+        ]
     )
-    .contains("T10 filed"));
+    .contains("title: filed"));
     assert_eq!(of(&w, "eject")[0]["change"], bad.as_str());
 }
 

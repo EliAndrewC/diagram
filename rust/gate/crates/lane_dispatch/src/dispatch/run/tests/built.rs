@@ -13,11 +13,14 @@ use super::{git, moves_named, repo, run_list, Stand};
 const NOW: &str = "2026-12-21T05:00:00Z";
 const KEY: &str = "ff8983905809d86d";
 
-// A clone whose feature 451 holds T1 (its line naming a key the record holds PASS), T2 (naming none) and T3 ticked (naming it too).
+// A clone whose feature 451 holds T1 (its title naming a key the record holds PASS), T2 (naming none) and T3 ticked (naming it too).
 fn world(tag: &str) -> (Stand, PathBuf) {
     let (t, common) = repo(tag);
-    let tasks = format!("- [ ] T1 a refusal renders unreviewed: red on key {KEY}; bundle it\n- [ ] T2 more\n- [x] T3 the same key {KEY}\n");
-    put(t.path(), "specs/open/features/451-x/tasks.md", &tasks);
+    let one = format!("T1 a refusal renders unreviewed: red on key {KEY}; bundle it");
+    let three = format!("T3 the same key {KEY}");
+    let spec = "specs/open/features/451-x";
+    l7r_gate_core::ci::fixtures::tasks(t.path(), spec, &[&one, "T2 more"]);
+    l7r_gate_core::ci::fixtures::tasks_done(t.path(), spec, &[&three]);
     put(
         t.path(),
         ".tooling/logs/guard-messages.tsv",

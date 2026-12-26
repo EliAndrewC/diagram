@@ -38,8 +38,9 @@ fn every_left_column_refusal_fires_at_hand_in_with_its_fixing_command() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.push_refuses.
     let fx = fx("hand-in-left");
     let d = fx.root.join("specs/open/features/449-x");
-    put(&d, "tasks.md", "- [ ] T1 one\n- [x] T3 three\n");
-    git(&fx.root, &["commit", "-qam", "T3 ticked"]);
+    l7r_gate_core::ci::fixtures::tasks_done(&fx.root, "specs/open/features/449-x", &["T3 three"]);
+    git(&fx.root, &["add", "-A"]);
+    git(&fx.root, &["commit", "-qm", "T3 ticked"]);
     let base = git(&fx.root, &["rev-parse", "HEAD"]);
     staged(&fx, "scripts/work.sh", "true\n");
     // the gates that take a range are given the hand-in base: the working tree against it
@@ -203,16 +204,8 @@ fn a_named_file_is_held_by_the_applied_tree_not_by_the_base() {
     let fx = fx("hand-in-named");
     let d = fx.root.join("specs/open/features/449-x");
     let new = "rust/gate/crates/land/src/land/new.rs";
-    put(
-        &d,
-        "tasks.md",
-        "## Occasions\n\n- none: T1 - tooling only\n\n## Tasks\n\n- [ ] T1 one\n",
-    );
-    put(
-        &d,
-        "plan.md",
-        &format!("### T1 (why)\n\n  - **Where.** A new module, `{new}`.\n"),
-    );
+    let section = format!("### T1 (why)\n\n  - **Where.** A new module, `{new}`.\n");
+    l7r_gate_core::ci::fixtures::task_text(&fx.root, "specs/open/features/449-x", "T1", &section);
     git(&fx.root, &["commit", "-qam", "the tasks"]);
     let refused = |stops: Vec<String>| stops.iter().any(|s| s.contains("plan section names"));
     assert!(refused(pass(&fx, &["T1"])));

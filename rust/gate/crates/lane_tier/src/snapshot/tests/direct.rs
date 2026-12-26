@@ -49,35 +49,30 @@ fn hand(w: &World) -> PathBuf {
     side
 }
 
-// A hand-in of feature 77's `task`: a commit on `staging` holding the feature's tasks.md with `box_line`, its `done` line on the
+// A hand-in of feature 77's `task`: a commit on `staging` holding the feature's open `tasks`, one a line, its `done` line on the
 // pool's log.
-pub(super) fn handed_in(w: &World, task: &str, box_line: &str, extra: &str) -> String {
-    handed_in_to(w, "77-x", task, box_line, extra)
+pub(super) fn handed_in(w: &World, task: &str, tasks: &str, extra: &str) -> String {
+    handed_in_to(w, "77-x", task, tasks, extra)
+}
+
+// Each of `tasks` (`T01 its title`, one a line) filed under `side` as an open task of the feature whose spec directory is `spec`.
+pub(super) fn file_tasks(side: &Path, spec: &str, tasks: &str) {
+    let home = format!("specs/open/features/{spec}");
+    let tasks: Vec<&str> = tasks.lines().collect();
+    l7r_gate_core::ci::fixtures::tasks(side, &home, &tasks);
 }
 
 // [`handed_in`] of the feature whose spec directory is `spec` (`<feature>-<slug>`).
-pub(super) fn handed_in_to(
-    w: &World,
-    spec: &str,
-    task: &str,
-    box_line: &str,
-    extra: &str,
-) -> String {
+pub(super) fn handed_in_to(w: &World, spec: &str, task: &str, tasks: &str, extra: &str) -> String {
     let feature = spec.split('-').next().unwrap_or_default();
     let side = hand(w);
     git(&side, &["checkout", "-q", "--detach", STAGING]);
-    let tasks = format!("specs/open/features/{spec}/tasks.md");
-    let path = side.join(&tasks);
-    let mut text = std::fs::read_to_string(&path).unwrap_or_default();
-    text.push_str(box_line);
-    text.push('\n');
+    file_tasks(&side, spec, tasks);
     if !extra.is_empty() {
         std::fs::write(side.join(extra), "x\n").unwrap();
     }
     // each hand-in its own subject, as a real one's is: the carried rule (`builder_done::held_by`) reads a commit by its author
     // time and subject, and one second's "c" commits would read as one another
-    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    std::fs::write(&path, &text).unwrap();
     git(&side, &["add", "-A"]);
     git(
         &side,
@@ -130,7 +125,7 @@ pub(super) fn stepped(
     step(&tier, &mut None).unwrap()
 }
 
-pub(super) const BLOCKING: &str = "- [ ] T01 [blocking] the lane is broken";
+pub(super) const BLOCKING: &str = "T01 [blocking] the lane is broken";
 
 // Asserts COVERAGE_FLOOR_FULL.direct_route_unasked.
 // Asserts SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout.
@@ -180,18 +175,13 @@ pub(super) fn reaches_main_alone(w: World) {
         &w,
         "78-y",
         "T02",
-        "- [ ] T02 [bugfix] an ordinary fix",
+        "T02 [bugfix] an ordinary fix",
         "ahead.txt",
     );
     assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
     assert_eq!(w.tip(DEVELOP), ahead);
     assert_eq!(bare_main(&origin), before);
-    let s = handed_in(
-        &w,
-        "T01",
-        &format!("- [ ] T08 still open\n{BLOCKING}"),
-        "fix.txt",
-    );
+    let s = handed_in(&w, "T01", &format!("T08 still open\n{BLOCKING}"), "fix.txt");
     let mirrored = Cell::new(0);
     let mirror = |_: &Path| {
         mirrored.set(mirrored.get() + 1);
@@ -227,8 +217,8 @@ fn a_move_with_no_blocking_hand_in_pushes_nothing_and_writes_no_line() {
     let (w, origin) = world("direct-none");
     let before = bare_main(&origin);
     // a task that only QUOTES the tag is not blocking; a hand-in whose task has no box neither
-    handed_in(&w, "T03", "- [ ] T03 fix what [blocking] said", "");
-    handed_in(&w, "T09", "- [ ] T04 [blocking] another task's box", "");
+    handed_in(&w, "T03", "T03 fix what [blocking] said", "");
+    handed_in(&w, "T09", "T04 [blocking] another task's box", "");
     let pushed = |_: &Path, _: &str| -> Result<(), String> { panic!("no push owed") };
     assert!(stepped(&w, &|_, _| 0, &pushed, &|_| Ok(())));
     assert_eq!(bare_main(&origin), before);
@@ -255,12 +245,7 @@ fn pushed_by(other: &Path, origin: &Path) {
 #[test]
 fn main_moved_since_staging_took_it_takes_a_pick_of_the_blocking_change() {
     let (w, origin) = world("direct-moved");
-    let s = handed_in(
-        &w,
-        "T01",
-        &format!("- [ ] T08 still open\n{BLOCKING}"),
-        "fix.txt",
-    );
+    let s = handed_in(&w, "T01", &format!("T08 still open\n{BLOCKING}"), "fix.txt");
     // while the checks run, another writer moves main on origin
     let other = another(&w);
     let moved = Cell::new(String::new());
@@ -299,7 +284,9 @@ fn main_moved_since_staging_took_it_takes_a_pick_of_the_blocking_change() {
 fn a_blocking_change_built_on_a_change_it_leaves_is_left_to_the_batch() {
     let (w, origin) = world("direct-built-on");
     let before = bare_main(&origin);
-    handed_in_to(&w, "78-y", "T02", "- [ ] T02 an ordinary task", "");
+    handed_in_to(&w, "78-y", "T02", "T02 an ordinary task", "both.txt");
+    // T01 changes the file T02 added
+    std::fs::write(hand(&w).join("both.txt"), "x\ny\n").unwrap();
     let s = handed_in_to(&w, "78-y", "T01", BLOCKING, "");
     let pushed = |_: &Path, _: &str| -> Result<(), String> { panic!("no push owed") };
     assert!(stepped(&w, &|_, _| 0, &pushed, &|_| Ok(())));
@@ -324,7 +311,7 @@ fn a_blocking_change_built_on_a_change_it_leaves_is_left_to_the_batch() {
 #[test]
 fn a_blocking_change_main_holds_by_a_pick_is_nothing_to_do() {
     let (w, origin) = world("direct-held-pick");
-    let next = handed_in(&w, "T05", "- [ ] T05 [blocking] again", "next.txt");
+    let next = handed_in(&w, "T05", "T05 [blocking] again", "next.txt");
     let pushed = |_: &Path, _: &str| -> Result<(), String> { panic!("no push owed") };
     let other = another(&w);
     let make = |_: &Path, _: &str| {
@@ -357,12 +344,7 @@ fn a_refused_push_and_a_failed_mirror_are_each_recorded() {
     let why = l["why"].as_str().unwrap();
     assert!(why.contains("refused or failed: ! [rejected]"), "{why}");
     // the next blocking move pushes, its mirror refresh fails: pushed, mirror false and why
-    let s = handed_in(
-        &w,
-        "T05",
-        "- [ ] T05 [blocking] [bugfix] the runner stops",
-        "",
-    );
+    let s = handed_in(&w, "T05", "T05 [blocking] [bugfix] the runner stops", "");
     let mirror = |_: &Path| Err("mirror busy".to_owned());
     assert!(stepped(&w, &|_, _| 0, &direct::push, &mirror));
     // main took the tip, and no tick commit on it
@@ -391,7 +373,7 @@ fn main_already_holding_the_tip_writes_nothing_and_main_gone_is_left_to_the_batc
     assert_eq!(bare_main(&origin), s);
     assert!(of(&w, direct::EVENT).is_empty());
     // origin/main gone while the checks run (and origin with no main to fetch)
-    handed_in(&w, "T06", "- [ ] T06 [blocking] again", "");
+    handed_in(&w, "T06", "T06 [blocking] again", "");
     let gone = |tree: &Path, _: &str| {
         git(&origin, &["update-ref", "-d", "refs/heads/main"]);
         git(tree, &["update-ref", "-d", MAIN]);
@@ -408,7 +390,7 @@ fn main_already_holding_the_tip_writes_nothing_and_main_gone_is_left_to_the_batc
 fn a_bisections_green_prefix_over_a_blocking_hand_in_fast_forwards_main_to_it() {
     let (w, origin) = world("direct-prefix");
     let good = handed_in(&w, "T01", BLOCKING, "");
-    handed_in(&w, "T07", "- [ ] T07 an ordinary task", "bad.txt");
+    handed_in(&w, "T07", "T07 an ordinary task", "bad.txt");
     // red wherever the tree holds bad.txt, and no Phase line to place it: bisected by prefix
     let make = |tree: &Path, _: &str| i32::from(tree.join("bad.txt").exists()) * 2;
     assert!(stepped(&w, &make, &direct::push, &|_| Ok(())));

@@ -111,16 +111,24 @@ pub(in super::super) fn world(tag: &str) -> World {
             .replace("@PROBE@", PROBE_LINES)
             + ASK),
     );
-    put(
+    l7r_gate_core::ci::fixtures::tasks(
         &clone,
-        "specs/open/features/461-x/tasks.md",
-        "- [ ] T01 one\n- [ ] T02 two\n- [ ] T03 three\n- [ ] T04 four\n- [ ] T05 five\n- [ ] T06 six\n- [ ] T07 seven\n",
+        "specs/open/features/461-x",
+        &[
+            "T01 one",
+            "T02 two",
+            "T03 three",
+            "T04 four",
+            "T05 five",
+            "T06 six",
+            "T07 seven",
+        ],
     );
     // a second feature, for a batch of several features, its task ids the same as the first's
-    put(
+    l7r_gate_core::ci::fixtures::tasks(
         &clone,
-        "specs/open/features/462-y/tasks.md",
-        "- [ ] T01 one\n- [ ] T02 two\n",
+        "specs/open/features/462-y",
+        &["T01 one", "T02 two"],
     );
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-qm", "the world"]);
@@ -166,18 +174,7 @@ pub(in super::super) fn world(tag: &str) -> World {
     }
 }
 
-// Feature 461-x's boxes as `origin/main` holds them: `tasks.md` and the tick's archive, `tasks-done.md`.
+// Feature 461-x's tasks as `origin/main` holds them, a box a line, open or finished.
 pub(super) fn main_boxes(w: &World) -> String {
-    let tasks = w.origin_holds("specs/open/features/461-x/tasks.md");
-    let done = l7r_gate_core::spawn::output(
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&w.clone)
-            .args([
-                "show",
-                "origin/main:specs/open/features/461-x/tasks-done.md",
-            ]),
-    )
-    .unwrap();
-    format!("{tasks}\n{}", String::from_utf8_lossy(&done.stdout))
+    l7r_records::features::tasks::all_text_at(&w.clone, "origin/main", "461")
 }

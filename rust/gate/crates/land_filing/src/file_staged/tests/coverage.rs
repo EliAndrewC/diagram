@@ -178,16 +178,16 @@ fn a_note_pointing_into_a_held_back_directory_is_held_back_with_it() {
         row("RN-002", NOTES, "\"status\": \"UNCOVERED\"")
     );
     put(&w.root, LEDGER, &rows);
-    put(&w.root, super::TASKS_MD, &super::with_task("T10"));
+    super::with_task(&w.root, "T10");
     let said = file(
         &w.root,
         "485: its request and the note",
-        &[request.to_owned()],
+        &[request.to_owned(), super::own("T10")[0].clone()],
         None,
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
     let on = |rel: &str| git(&w.root, &["show", &format!("{STAGING}:{rel}")]);
-    assert!(on(super::TASKS_MD).contains("T10 filed"));
+    assert!(super::holds_task(&w.root, STAGING, "T10"));
     assert!(!on(NOTES).contains("RN-002"), "{}", on(NOTES));
     assert!(!on(LEDGER).contains("RN-002"), "{}", on(LEDGER));
     assert!(

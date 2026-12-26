@@ -29,8 +29,12 @@ fn a_task_of_a_held_category_is_passed_over_and_still_lands() {
     // T01, at work when the hold was set, is handed in, and its tree stands free
     super::handed(&w.hand_in());
     assert_eq!(picked(), None);
-    w.file_tasks(&|text| {
-        format!("{text}- [ ] T03 [kind: local/tooling] filed later\n      research: rendering\n")
+    w.file_tasks(&|tree| {
+        l7r_gate_core::ci::fixtures::tasks(
+            tree,
+            super::SPEC,
+            &["T03 [kind: local/tooling] filed later"],
+        );
     });
     assert_eq!(picked(), None);
     let held = category::waiting(&w.common);

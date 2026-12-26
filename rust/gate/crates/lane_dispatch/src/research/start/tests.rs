@@ -14,8 +14,11 @@ use l7r_text::builder_pool::COORDINATOR;
 
 const AT: &str = "2026-12-24T20:00:00Z";
 const LATER: &str = "2026-12-24T20:20:00Z";
-const DUES: &str =
-    "- [ ] T02 [kind: docs/map] The reply\n- [ ] T05 [bugfix] [kind: docs/map] a correction\n- [ ] T04 [kind: local/map] what waited, after T02\n";
+const DUES: &[&str] = &[
+    "T02 [kind: docs/map] The reply",
+    "T05 [bugfix] [kind: docs/map] a correction",
+    "T04 [kind: local/map] what waited, after T02",
+];
 
 struct Runner {
     site: Site,
@@ -144,10 +147,12 @@ fn a_start_s_brief_names_the_task_that_waits_on_its_work() {
     file("features/508-x/tasks/F508.T03", "S11, F507.T021");
     file("standalone-tasks/S12", "F507.T05, S1");
     file("standalone-tasks/notes", "S11");
-    // a list where the features stand now, and a closed one's
-    let list = "- [ ] T01 the page\n- [ ] T02 the reply, after T01\n";
+    // tasks where the features stand now, and a closed one's
+    let list = ["T01 the page", "T02 the reply, after T01"];
     for at in ["open/features/509-y", "closed/features/510-z"] {
-        put(&r.site.main, &format!("specs/{at}/tasks.md"), list);
+        let home = format!("specs/{at}");
+        l7r_gate_core::ci::fixtures::tasks(&r.site.main, &home, &list);
+        super::super::tests::waits_on(&r.site.main, &home, "T02", "T01");
     }
     git(&r.site.main, &["add", "-A"]);
     git(&r.site.main, &["commit", "-qm", "files"]);

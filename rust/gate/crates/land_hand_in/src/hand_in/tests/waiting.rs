@@ -20,16 +20,11 @@ const STAGING: &str = "refs/heads/staging";
 const OWN: &str = "specs/open/features/9001-x/tasks/F9001.T01.md";
 const FILED: &str = "---\nid: F9001.T01\ntitle: one\ntype: Lane\n---\n\nWhy.\n";
 const KEPT: &str = "refs/l7r/keep/9001-T01-waits";
-const OPEN: &str = "# Tasks\n\n- [ ] T02 two\n";
 
 // A pool tree held by 9001 T01 with a new file and a changed one, `staging` holding the tasks filed since its start.
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root, tree) = pool(tag);
-    commit(
-        &root,
-        "9001 filed",
-        &[("specs/open/features/9001-x/tasks.md", OPEN), (OWN, FILED)],
-    );
+    super::filed(&root, "9001 filed", &["T02 two"], &[(OWN, FILED)]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     put(&tree, "rust/new.rs", "fn new() {}\n");
     (dir, root, tree)

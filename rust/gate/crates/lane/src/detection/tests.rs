@@ -29,11 +29,10 @@ fn the_open_detection_tasks_are_listed_with_their_age() {
     let common = repo.join(".git");
     let now = l7r_os::iso::parse("2026-12-16T18:52:00Z").unwrap();
     assert_eq!(status_line(&common, &repo, now), "");
-    std::fs::write(
-        repo.join("specs/open/features/477-x/tasks.md"),
-        "- [ ] T606 [detection] the lane-wait misses a stall\n- [x] T611 [detection] ticked\n",
-    )
-    .unwrap();
+    let spec = "specs/open/features/477-x";
+    let open = "T606 [detection] the lane-wait misses a stall";
+    l7r_gate_core::ci::fixtures::tasks(&repo, spec, &[open]);
+    l7r_gate_core::ci::fixtures::tasks_done(&repo, spec, &["T611 [detection] ticked"]);
     git(&repo, &["add", "-A"]);
     git(&repo, &["commit", "-q", "-m", "x"]);
     detected(&common, "477 T606", "2026-12-16T15:40:00Z", None).unwrap();

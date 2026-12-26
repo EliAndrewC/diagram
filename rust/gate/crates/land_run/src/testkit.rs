@@ -246,7 +246,15 @@ pub fn tool(rel: &str) -> String {
 // The feature every fixture lands.
 pub const PLAN: &str = "# Plan\n\nThe fixture's plan, reviewed CLEAR.\n";
 pub const PLAN_SHA: &str = "8c79c7a920ecbecd5310903d3d791bb5aa08b592d49e976db64a1860cf4334bb";
-pub const TASKS: &str = "# Tasks\n\n- [ ] T1 one\n      verify: \n- [ ] T2 two\n";
+// Its open tasks, each a file of its own, and how the readers list them ([`listed`]).
+pub const OPEN: [&str; 2] = ["T1 one", "T2 two"];
+pub const TASKS: &str = "# Tasks\n- [ ] T1 [touches: none] one\n      research: rendering\n- [ ] T2 [touches: none] two\n      research: rendering\n";
+
+// The open tasks of the feature whose directory is `home` in the tree `root`, as every reader lists them.
+#[must_use]
+pub fn listed(root: &Path, home: &str) -> String {
+    l7r_records::features::tasks::open_text(&root.join(home)).unwrap()
+}
 
 // The stub tools every landing runs, each a hard link to the one stub `install` wrote: its name is the link's (`${0##*/}`).
 const TOOLS: [&str; 8] = [
@@ -268,7 +276,7 @@ pub fn quiet_census() -> PathBuf {
     l7r_os::log::dir()
 }
 
-// The files every fixture starts from, written once a test binary: the clone's, its `F449/tasks.md` among them, and the stub
+// The files every fixture starts from, written once a test binary: the clone's, feature 449's tasks among them, and the stub
 // tree. No repository yet, which [`template`] or [`held`] makes. Under `make rust-test` it lives in the run's own temporary directory,
 // removed whole with it (`beside_binary`).
 fn files() -> &'static Path {
@@ -277,7 +285,7 @@ fn files() -> &'static Path {
         quiet_census();
         let dir = l7r_os::tempdir::beside_binary("land-files");
         let root = dir.join("repo");
-        put(&root, "specs/open/features/449-x/tasks.md", TASKS);
+        l7r_gate_core::ci::fixtures::tasks(&root, "specs/open/features/449-x", &OPEN);
         put(&root, "specs/open/features/449-x/plan.md", PLAN);
         put(
             &root,

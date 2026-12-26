@@ -12,7 +12,7 @@ use l7r_gate_task_tree::told::{self, Told};
 use l7r_lane::tiers;
 use l7r_lane_facts::knobs;
 
-use super::{DEVELOP, FEATURE, PLAN, SPEC, SPEC_MD, STAGING, TASKS};
+use super::{DEVELOP, FEATURE, PLAN, SPEC, SPEC_MD, STAGING, TASKS, TASKS_MD};
 
 // The flow's world described: its feature with `lines` added to its tasks on `staging` and `develop`, 900 T01 holding a pool tree.
 pub(super) struct World {
@@ -21,15 +21,13 @@ pub(super) struct World {
     pub common: PathBuf,
 }
 
-pub(super) fn world(tag: &str, lines: &str) -> World {
+pub(super) fn world(tag: &str, more: &[&str]) -> World {
     let (told, coordinator) = told::layout_world(tag);
     let common = l7r_text::layout::common_dir(&coordinator).unwrap();
     let root = common.parent().unwrap().to_path_buf();
-    put(
-        &coordinator,
-        &format!("{SPEC}/tasks.md"),
-        &format!("{TASKS}{lines}"),
-    );
+    put(&coordinator, &format!("{SPEC}/tasks.md"), TASKS_MD);
+    l7r_gate_core::ci::fixtures::tasks(&coordinator, SPEC, &TASKS);
+    l7r_gate_core::ci::fixtures::tasks(&coordinator, SPEC, more);
     put(&coordinator, &format!("{SPEC}/plan.md"), PLAN);
     put(&coordinator, &format!("{SPEC}/spec.md"), SPEC_MD);
     git(&coordinator, &["add", "-A"]);
@@ -71,7 +69,10 @@ pub(super) fn world(tag: &str, lines: &str) -> World {
 fn a_light_task_listed_beside_a_full_rust_set_is_the_runner_s_next_pick() {
     let w = world(
         "flow-light",
-        "- [ ] T08 [kind: local/tooling] more code\n- [ ] T09 [kind: docs/tooling] a guide\n",
+        &[
+            "T08 [kind: local/tooling] more code",
+            "T09 [kind: docs/tooling] a guide",
+        ],
     );
     let names = [("900 T08".to_owned(), None), ("900 T09".to_owned(), None)];
     let run = ("the run", "2026-12-19T18:00:00Z");
@@ -103,10 +104,7 @@ fn a_light_task_listed_beside_a_full_rust_set_is_the_runner_s_next_pick() {
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_light_task_turned_back_is_offered_to_the_rust_builders() {
-    let w = world(
-        "flow-light-back",
-        "- [ ] T09 [kind: docs/tooling] a guide\n",
-    );
+    let w = world("flow-light-back", &["T09 [kind: docs/tooling] a guide"]);
     let names = [("900 T09".to_owned(), None)];
     let run = ("the run", "2026-12-19T18:00:00Z");
     l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
@@ -137,7 +135,7 @@ fn a_light_task_turned_back_is_offered_to_the_rust_builders() {
 fn a_light_task_turned_back_and_then_moved_is_not_offered_to_a_light_builder() {
     let w = world(
         "flow-light-back-moved",
-        "- [ ] T09 [kind: docs/tooling] a guide\n",
+        &["T09 [kind: docs/tooling] a guide"],
     );
     let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     let map = "900 T08\t900 T09\t2026-12-25\n";
@@ -218,10 +216,7 @@ fn a_deletion_ejected_is_counted_with_the_reason_it_gave() {
 #[test]
 fn a_light_builder_s_step_for_the_runner_gives_its_task_to_the_rust_builders() {
     use crate::dispatch::run::{ended, DISPATCHED};
-    let w = world(
-        "flow-light-step",
-        "- [ ] T09 [kind: docs/tooling] a guide\n",
-    );
+    let w = world("flow-light-step", &["T09 [kind: docs/tooling] a guide"]);
     let names = [("900 T09".to_owned(), None)];
     let run = ("the run", "2026-12-19T18:00:00Z");
     l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();
@@ -272,7 +267,14 @@ fn a_light_builder_s_step_for_the_runner_gives_its_task_to_the_rust_builders() {
 // below a task the runner holds back, its brief refused, carries the ground its brief is asked for.
 #[test]
 fn the_runner_s_pick_below_a_refused_one_is_briefed_on_its_ground() {
-    let w = world("flow-light-ground", "- [ ] T08 [kind: local/tooling] more code\n- [ ] T09 [kind: docs/tooling] a guide\n- [ ] T10 [kind: docs/tooling] a second guide\n");
+    let w = world(
+        "flow-light-ground",
+        &[
+            "T08 [kind: local/tooling] more code",
+            "T09 [kind: docs/tooling] a guide",
+            "T10 [kind: docs/tooling] a second guide",
+        ],
+    );
     let names = ["900 T08", "900 T09", "900 T10"].map(|n| (n.to_owned(), None));
     let run = ("the run", "2026-12-20T08:00:00Z");
     l7r_lane::pool_hold::run::set(&w.common, &names, run, (false, 2, 10)).unwrap();

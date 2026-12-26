@@ -204,12 +204,11 @@ fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
         f.line
     );
     // a light task: the clock is the light trees' last change, not the one longest free
-    std::fs::create_dir_all(repo.join("specs/open/features/497-x")).unwrap();
-    std::fs::write(
-        repo.join("specs/open/features/497-x/tasks.md"),
-        "# Tasks\n\n- [ ] T41 [kind: docs/tooling] a page\n",
-    )
-    .unwrap();
+    l7r_gate_core::ci::fixtures::tasks(
+        &repo,
+        "specs/open/features/497-x",
+        &["T41 [kind: docs/tooling] a page"],
+    );
     let docs = ["497 T41".to_owned()];
     let light = |utc: &str| live.pick(&docs, l7r_os::iso::parse(utc).unwrap(), 600.0);
     let said = light("2026-12-19T11:00:00Z").unwrap();

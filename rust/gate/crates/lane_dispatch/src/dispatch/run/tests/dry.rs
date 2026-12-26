@@ -22,8 +22,15 @@ const NOW: &str = "2026-12-18T05:00:00Z";
 // the trees b1 to b3, the first `held` of them at T51, T52, ... (no box, so no pick).
 fn world(tag: &str, held: usize) -> (Stand, PathBuf) {
     let (t, common) = repo(tag);
-    let tasks = "- [ ] T1 docs/f1.md\n- [ ] T2 docs/f2.md\n- [ ] T3 docs/f3.md\n- [ ] T4 docs/f4.md\n- [ ] T5 docs/f5.md\n- [ ] T6 [kind: docs/tooling] docs/f6.md\n";
-    put(t.path(), "specs/open/features/451-x/tasks.md", tasks);
+    let tasks = [
+        "T1 docs/f1.md",
+        "T2 docs/f2.md",
+        "T3 docs/f3.md",
+        "T4 docs/f4.md",
+        "T5 docs/f5.md",
+        "T6 [kind: docs/tooling] docs/f6.md",
+    ];
+    l7r_gate_core::ci::fixtures::tasks(t.path(), "specs/open/features/451-x", &tasks);
     put(t.path(), "specs/open/features/451-x/spec.md", OPEN_SPEC);
     git(t.path(), &["add", "-A"]);
     git(t.path(), &["commit", "-qm", "tasks"]);

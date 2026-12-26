@@ -9,7 +9,7 @@ use l7r_gate_core::ci::fixtures::git;
 use l7r_gate_core::Reply;
 
 use super::{
-    built, commit, has, held, repair_ran, repair_world, reported, tip, Close, BETWEEN, SPEC,
+    built, commit, has, held, of, repair_ran, repair_world, reported, tip, Close, BETWEEN, HOME,
     STAGING,
 };
 
@@ -53,20 +53,8 @@ fn the_2026_12_05_case_a_moot_repair_s_tasks_on_origin_main_are_ticked_onto_stag
         &subject,
         "ticked as already built: 9001 T01 (repair r9 answered moot",
     );
-    let ticked = git(
-        &root,
-        &[
-            "grep",
-            "-h",
-            "T01 one",
-            &now,
-            "--",
-            "specs/open/features/9001-x",
-        ],
-    );
-    has(&ticked, "- [x] T01 one");
-    let text = git(&root, &["show", &format!("{now}:{SPEC}")]);
-    has(&text, "- [ ] T02 two");
+    has(&of(&root, &now, "T01"), "- [x] T01 ");
+    has(&of(&root, &now, "T02"), "- [ ] T02 ");
     assert!(!held(&root));
 }
 
@@ -76,10 +64,11 @@ fn the_2026_12_05_case_a_moot_repair_s_tasks_on_origin_main_are_ticked_onto_stag
 #[test]
 fn a_moot_that_leaves_its_feature_unclosed_says_so() {
     let (_dir, root, tree) = repair_world("moot-unclosed");
-    let tasks = "# Tasks\n\n- [ ] T01 one\n- [ ] GM review (make gm-reviewed F=9001)\n";
+    std::fs::remove_file(root.join(HOME).join("tasks/F9001.T02.md")).unwrap();
+    let tasks = "# Tasks\n\n- [ ] GM review (make gm-reviewed F=9001)\n";
     let carries = "# Y\n\n`Carried: SC-001 -> 9001 speed`\n";
     let files = [
-        (SPEC, tasks),
+        ("specs/open/features/9001-x/tasks.md", tasks),
         ("specs/open/features/9002-y/spec.md", carries),
     ];
     commit(&root, "a key carried", &files);
@@ -195,14 +184,10 @@ fn a_base_off_staging_says_the_tick_owed() {
 #[test]
 fn a_refused_tick_of_a_box_not_the_last_names_it_a_moot_repair_s_task() {
     let (_dir, root, tree) = repair_world("moot-boxes");
-    commit(
-        &root,
-        "T01 a physical task",
-        &[(
-            SPEC,
-            "# Tasks\n\n- [ ] T01 one\n  research: physical\n  - [ ] a source read\n- [ ] T02 two\n",
-        )],
-    );
+    let own = root.join(HOME).join("tasks/F9001.T01.md");
+    l7r_records::features::task_view::set_field(&own, "research", "physical").unwrap();
+    l7r_gate_core::ci::fixtures::task_text(&root, HOME, "T01", "      - [ ] a source read\n");
+    commit(&root, "T01 a physical task", &[]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let was = tip(&root);
     let said = repair_ran(&tree, &|_, _| moot_on(&root, "9001 T01", "origin/main"));

@@ -16,16 +16,8 @@ fn tree(files: &[&str]) -> Held {
 fn t270s_landing_without_its_new_module_is_refused_in_the_first_pass() {
     let fx = fx("named-t270");
     let d = fx.root.join("specs/open/features/449-x");
-    put(
-        &d,
-        "tasks.md",
-        "## Occasions\n\n- none: T1 - tooling only\n\n## Tasks\n\n- [ ] T1 one\n",
-    );
-    put(
-        &d,
-        "plan.md",
-        &format!("### T1 (why)\n\n  - **Where.** A new module, `{HELD}` (`class`), called by `runs()` in `audit.rs`.\n"),
-    );
+    let section = format!("### T1 (why)\n\n  - **Where.** A new module, `{HELD}` (`class`), called by `runs()` in `audit.rs`.\n");
+    l7r_gate_core::ci::fixtures::task_text(&fx.root, "specs/open/features/449-x", "T1", &section);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "the tasks"]);
     let tasks = vec!["T1".to_owned()];

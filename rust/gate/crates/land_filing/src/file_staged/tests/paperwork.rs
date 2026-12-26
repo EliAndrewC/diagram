@@ -8,7 +8,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::file_committed;
-use super::{file, with_task, World, STAGED, TASKS_MD};
+use super::{file, holds_task, own, with_task, World, STAGED};
 
 // A worktree of the fixture's main checkout under `.worktrees/`, detached at `staging`'s tip, as `make paperwork-tree` makes it - the
 // paperwork mark written in its own git directory where `mark` is true.
@@ -39,16 +39,17 @@ fn a_paperwork_tree_files_its_commits_onto_staging() {
     let w = World::new("file-staged-paperwork", STAGED);
     let paper = tree(&w, "paperwork-spec-cycle-481", true);
     // a spec-cycle's commit in its own tree, filed by COMMITTED=1
-    put(&paper, TASKS_MD, &with_task("T10"));
-    git(&paper, &["commit", "-qam", "481's amendment"]);
+    with_task(&paper, "T10");
+    git(&paper, &["add", "-A"]);
+    git(&paper, &["commit", "-qm", "481's amendment"]);
     let said = file_committed(&paper, None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(git(&w.root, &["show", &format!("{STAGING}:{TASKS_MD}")]).contains("T10 filed"));
+    assert!(holds_task(&w.root, STAGING, "T10"));
     // and its uncommitted filing, committed and filed as MSG= files the coordinator's
-    put(&paper, TASKS_MD, &with_task("T11"));
-    let said = file(&paper, "file T11", &[], None);
+    with_task(&paper, "T11");
+    let said = file(&paper, "file T11", &own("T11"), None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(git(&w.root, &["show", &format!("{STAGING}:{TASKS_MD}")]).contains("T11 filed"));
+    assert!(holds_task(&w.root, STAGING, "T11"));
 }
 
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
@@ -56,8 +57,8 @@ fn a_paperwork_tree_files_its_commits_onto_staging() {
 fn a_tree_under_worktrees_with_no_paperwork_mark_is_still_refused() {
     let w = World::new("file-staged-paperwork-unmarked", STAGED);
     let other = tree(&w, "paperwork-by-hand", false);
-    put(&other, TASKS_MD, &with_task("T10"));
-    let said = file(&other, "file it", &[], None);
+    with_task(&other, "T10");
+    let said = file(&other, "file it", &own("T10"), None);
     assert_eq!(said.code, 2, "{}", said.stderr);
     assert!(
         said.stderr.contains("is a linked tree, not the clone"),

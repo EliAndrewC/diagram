@@ -8,12 +8,12 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use super::{World, STAGING};
 
 // The coordinator's own commit of `rel` in its tree, then `staging` moved by another writer, then the filing; the filing's reply.
-fn a_round(w: &World, rel: &str, [was, task]: [&str; 2]) -> String {
+fn a_round(w: &World, rel: &str, title: &str) -> String {
     let c = &w.coordinator;
     put(c, rel, "the coordinator's\n");
     git(c, &["add", "-A"]);
     git(c, &["commit", "-qm", &format!("900: {rel}")]);
-    w.file_tasks(&|text| text.replace(was, task));
+    w.file_tasks(&|tree| super::retitled(tree, title));
     let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     said.stdout
@@ -27,8 +27,8 @@ fn the_coordinator_s_filings_are_replayed_onto_staging_once_and_its_tree_moved_t
     let w = World::new("flow-filing-replayed");
     let start = w.tip(STAGING);
     let rounds = [
-        ("docs/one.md", ["the flow's second task", "a task, once"]),
-        ("docs/two.md", ["a task, once", "a task, twice"]),
+        ("docs/one.md", "a task, once"),
+        ("docs/two.md", "a task, twice"),
     ];
     for (rel, task) in rounds {
         let said = a_round(&w, rel, task);
@@ -48,32 +48,26 @@ fn the_coordinator_s_filings_are_replayed_onto_staging_once_and_its_tree_moved_t
 }
 
 // A FILING STAGING HOLDS IS NOT REPLAYED AGAIN. The coordinator's tree, off `staging`, files T03 in a commit of its own while `staging`
-// already holds a copy of that box (an earlier filing's), the boxes above it changed since, so git's patch ids differ: the filing replays
+// already holds a copy of that file (an earlier filing's), filed with another task, so git's patch ids differ: the filing replays
 // nothing (`staging` holds every change of its own), T03 stands once, no id is taken twice, and the coordinator's tree is moved onto
 // `staging`'s tip.
 fn a_filing_staging_holds_is_skipped(w: &World) {
     let c = &w.coordinator;
-    let t03 = "- [ ] T03 [kind: local/tooling] the flow's third task\n      research: rendering\n";
-    let path = c.join("specs/open/features/900-flow/tasks.md");
-    let text = std::fs::read_to_string(&path).unwrap();
-    put(
-        c,
-        "specs/open/features/900-flow/tasks.md",
-        &format!("{text}{t03}"),
-    );
+    const T03: &str = "T03 [kind: local/tooling] the flow's third task";
+    const T04: &str = "T04 [kind: local/tooling] the flow's fourth task";
+    let spec = "specs/open/features/900-flow";
+    l7r_gate_core::ci::fixtures::tasks(c, spec, &[T03]);
+    git(c, &["add", "-A"]);
     git(
         c,
-        &["commit", "-qam", "T03 filed from the coordinator's tree"],
+        &["commit", "-qm", "T03 filed from the coordinator's tree"],
     );
-    let t04 = "- [ ] T04 [kind: local/tooling] the flow's fourth task\n      research: rendering\n";
-    w.file_tasks(&|text| {
-        let (head, _) = text.split_once("- [ ] T01").unwrap();
-        format!("{head}{t04}{t03}")
-    });
+    w.file_tasks(&|tree| l7r_gate_core::ci::fixtures::tasks(tree, spec, &[T04, T03]));
     let tip = w.tip(STAGING);
     let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
-    assert!(said.stdout.contains("nothing to file"), "{}", said.stdout);
+    let none = said.stdout.contains("(replayed, 0 commit(s))");
+    assert!(none, "{}", said.stdout);
     assert_eq!(w.tip(STAGING), tip);
     assert!(w.taken_at(&tip).is_empty());
     assert_eq!(git(c, &["rev-parse", "HEAD"]), tip);
@@ -102,7 +96,7 @@ fn a_filing_whose_tree_merged_staging_itself_files_though_staging_moved_since() 
     // the merge conflicts, and the next commit settles it
     let _ = l7r_gate_land_base::unfinished::git(c, &["merge", "-q", "--no-commit", STAGING]);
     let merge = committed(c, "both\n", "staging merged in");
-    w.file_tasks(&|text| text.replace("the flow's second task", "a task, once"));
+    w.file_tasks(&|tree| super::retitled(tree, "a task, once"));
     let tip = w.tip(STAGING);
     let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);

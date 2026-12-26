@@ -518,12 +518,9 @@ fn a_comma_list_lands_every_task_it_lists() {
     let fx = fx("phase-comma-land");
     let d = fx.root.join("specs/open/features/449-x");
     // a third task open, so that landing two does not close the feature
-    put(
-        &d,
-        "tasks.md",
-        &format!("{}- [ ] T3 three\n", super::super::tests::TASKS),
-    );
-    git(&fx.root, &["commit", "-qam", "T3"]);
+    l7r_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/449-x", &["T3 three"]);
+    git(&fx.root, &["add", "-A"]);
+    git(&fx.root, &["commit", "-qm", "T3"]);
     let to = fx.stub.join("ticks");
     fx.does("sync-with-main.sh done", move |cmd| {
         std::fs::write(&to, given(cmd, "L7R_LAND_TICKS")).unwrap();

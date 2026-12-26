@@ -6,7 +6,7 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_records::features::archive::{plan_parts, MD_BOUND};
 
-use super::{clear, commit, handed, handed_out, landed, pool, DONE};
+use super::{clear, commit, filed, handed, handed_out, landed, pool, DONE};
 
 const PLAN: &str = "specs/open/features/9001-x/plan.md";
 
@@ -87,14 +87,7 @@ fn task(n: usize) -> String {
 fn a_hand_in_splits_a_request_md_past_the_bar_into_its_parts() {
     const REQUEST: &str = "specs/open/features/9001-x/request.md";
     let (_dir, root, tree) = pool("hand-in-request-split");
-    commit(
-        &root,
-        "the tasks",
-        &[(
-            "specs/open/features/9001-x/tasks.md",
-            "- [ ] T01 one\n- [ ] T02 two\n",
-        )],
-    );
+    filed(&root, "the tasks", &["T01 one", "T02 two"], &[]);
     handed_out(&root, &tree);
     let whole: String = std::iter::once("# Feature 9001 request\n\n".to_owned())
         .chain((1..=3).map(|n| {
@@ -142,14 +135,7 @@ fn a_hand_in_splits_a_request_md_past_the_bar_into_its_parts() {
 fn a_hand_in_leaves_a_request_md_within_the_bar_whole() {
     const REQUEST: &str = "specs/open/features/9001-x/request.md";
     let (_dir, root, tree) = pool("hand-in-request-within");
-    commit(
-        &root,
-        "the tasks",
-        &[(
-            "specs/open/features/9001-x/tasks.md",
-            "- [ ] T01 one\n- [ ] T02 two\n",
-        )],
-    );
+    filed(&root, "the tasks", &["T01 one", "T02 two"], &[]);
     handed_out(&root, &tree);
     let small =
         "# Feature 9001 request\n\n## 2026-12-01: the GM's words\n\nHe said a short thing.\n";
@@ -190,16 +176,13 @@ fn a_hand_in_rolls_a_crate_index_past_the_bar_into_its_topics_parts() {
     let (_dir, root, tree) = pool("hand-in-guide-roll");
     let old: String = (1..=4).map(|n| row(&format!("kept_{n}.rs"), n)).collect();
     let carry_part = "Load this file when: the carry.\n\n| crate | look here when | builds on |\n|---|---|---|\n";
-    commit(
+    filed(
         &root,
         "the crate's index",
+        &["T01 one", "T02 two"],
         &[
             (INDEX, &index(&old)),
             (CARRY, &format!("{carry_part}{}", row("carry.rs", 50))),
-            (
-                "specs/open/features/9001-x/tasks.md",
-                "- [ ] T01 one\n- [ ] T02 two\n",
-            ),
         ],
     );
     handed_out(&root, &tree);
@@ -238,16 +221,11 @@ fn a_hand_in_rolls_a_crate_index_past_the_bar_into_its_topics_parts() {
 #[test]
 fn a_hand_in_leaves_a_crate_index_within_the_bar_whole() {
     let (_dir, root, tree) = pool("hand-in-guide-within");
-    commit(
+    filed(
         &root,
         "the crate's index",
-        &[
-            (INDEX, &index(&row("kept_1.rs", 1))),
-            (
-                "specs/open/features/9001-x/tasks.md",
-                "- [ ] T01 one\n- [ ] T02 two\n",
-            ),
-        ],
+        &["T01 one", "T02 two"],
+        &[(INDEX, &index(&row("kept_1.rs", 1)))],
     );
     handed_out(&root, &tree);
     let grown = index(&format!("{}{}", row("kept_1.rs", 1), row("kept_2.rs", 2)));

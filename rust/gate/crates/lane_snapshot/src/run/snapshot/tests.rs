@@ -141,7 +141,7 @@ fn before_the_gate_a_pending_fix_holds_first_and_nothing_holds_where_neither_doe
         "specs/open/features/461-x/arbiter.jsonl",
         &format!("{ruling}\n{row}\n"),
     );
-    put("specs/open/features/461-x/tasks.md", "- [ ] T01 one\n");
+    l7r_gate_core::ci::fixtures::tasks(tree.path(), "specs/open/features/461-x", &["T01 one"]);
     let (at, held) = before_gate(&l, "lane-1", tree.path(), &[&h])
         .unwrap()
         .unwrap();

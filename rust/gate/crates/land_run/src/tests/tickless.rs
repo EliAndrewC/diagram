@@ -20,9 +20,8 @@ fn a_landing_of_no_task_pushes_and_ticks_nothing() {
     );
     assert!(err.is_empty(), "{err}");
     assert!(!fx.subjects().contains("ticked (make land)"));
-    let tasks =
-        std::fs::read_to_string(fx.root.join("specs/open/features/449-x/tasks.md")).unwrap();
-    assert!(tasks.contains("- [ ] T1 one"));
+    let tasks = listed(&fx.root, "specs/open/features/449-x");
+    assert_eq!(tasks, TASKS);
     assert!(fx.log().contains("sync-with-main.sh done"));
 }
 

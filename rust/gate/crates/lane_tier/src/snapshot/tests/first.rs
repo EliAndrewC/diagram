@@ -24,14 +24,9 @@ fn a_red_only_the_blocking_hand_in_cures_is_cured_on_develop_and_main_first_and_
 ) {
     let (w, origin) = world("first-cures");
     // the change before it of another feature: main takes the blocking change alone, so a pick of it must apply
-    let before = handed_in_to(&w, "78-y", "T02", "- [ ] T02 an ordinary task", "x.txt");
-    let b = handed_in(
-        &w,
-        "T01",
-        &format!("- [ ] T08 still open\n{BLOCKING}"),
-        "fix.txt",
-    );
-    let after = handed_in(&w, "T07", "- [ ] T07 another ordinary task", "bad.txt");
+    let before = handed_in_to(&w, "78-y", "T02", "T02 an ordinary task", "x.txt");
+    let b = handed_in(&w, "T01", &format!("T08 still open\n{BLOCKING}"), "fix.txt");
+    let after = handed_in(&w, "T07", "T07 another ordinary task", "bad.txt");
     assert!(stepped(&w, &cured_only_by_the_fix, &direct::push, &|_| Ok(
         ()
     )));
@@ -56,7 +51,7 @@ fn a_red_only_the_blocking_hand_in_cures_is_cured_on_develop_and_main_first_and_
 #[test]
 fn a_blocking_hand_in_at_the_tip_or_alone_runs_one_snapshot_as_before() {
     let (w, _origin) = world("first-tip");
-    handed_in(&w, "T02", "- [ ] T02 an ordinary task", "x.txt");
+    handed_in(&w, "T02", "T02 an ordinary task", "x.txt");
     let b = handed_in(&w, "T01", BLOCKING, "fix.txt");
     assert!(stepped(&w, &cured_only_by_the_fix, &direct::push, &|_| Ok(
         ()
@@ -71,9 +66,9 @@ fn a_blocking_hand_in_at_the_tip_or_alone_runs_one_snapshot_as_before() {
 fn a_blocking_prefix_already_red_is_not_run_again_and_the_whole_snapshot_runs() {
     let (w, _origin) = world("first-red");
     // the change before the blocking one is red on its own (bad.txt), so the prefix through it is red too
-    handed_in(&w, "T02", "- [ ] T02 an ordinary task", "bad.txt");
+    handed_in(&w, "T02", "T02 an ordinary task", "bad.txt");
     let b = handed_in(&w, "T01", BLOCKING, "fix.txt");
-    handed_in(&w, "T07", "- [ ] T07 another ordinary task", "z.txt");
+    handed_in(&w, "T07", "T07 another ordinary task", "z.txt");
     assert!(stepped(&w, &cured_only_by_the_fix, &direct::push, &|_| Ok(
         ()
     )));
@@ -93,10 +88,10 @@ fn a_blocking_prefix_already_red_is_not_run_again_and_the_whole_snapshot_runs() 
 #[test]
 fn a_red_before_the_blocking_hand_in_is_bisected_with_the_fix_applied_to_each_prefix_lacking_it() {
     let (w, _origin) = world("first-cure");
-    let a = handed_in(&w, "T02", "- [ ] T02 an ordinary task", "a.txt");
-    let x = handed_in(&w, "T03", "- [ ] T03 a change red on its own", "bad.txt");
+    let a = handed_in(&w, "T02", "T02 an ordinary task", "a.txt");
+    let x = handed_in(&w, "T03", "T03 a change red on its own", "bad.txt");
     let b = handed_in(&w, "T01", BLOCKING, "fix.txt");
-    handed_in(&w, "T07", "- [ ] T07 another ordinary task", "z.txt");
+    handed_in(&w, "T07", "T07 another ordinary task", "z.txt");
     assert!(stepped(&w, &cured_only_by_the_fix, &direct::push, &|_| Ok(
         ()
     )));
@@ -119,9 +114,9 @@ fn a_red_before_the_blocking_hand_in_is_bisected_with_the_fix_applied_to_each_pr
 #[test]
 fn a_blocking_hand_in_red_itself_is_charged_not_the_change_before_it() {
     let (w, _origin) = world("first-cure-red");
-    let a = handed_in(&w, "T02", "- [ ] T02 an ordinary task", "a.txt");
+    let a = handed_in(&w, "T02", "T02 an ordinary task", "a.txt");
     let b = handed_in(&w, "T01", BLOCKING, "bad.txt");
-    handed_in(&w, "T07", "- [ ] T07 another ordinary task", "z.txt");
+    handed_in(&w, "T07", "T07 another ordinary task", "z.txt");
     let red_on_bad = |tree: &Path, _: &str| i32::from(tree.join("bad.txt").exists()) * 2;
     assert!(stepped(&w, &red_on_bad, &direct::push, &|_| Ok(())));
     assert_eq!(ejected(&w), [b]);
@@ -129,9 +124,11 @@ fn a_blocking_hand_in_red_itself_is_charged_not_the_change_before_it() {
         .into_iter()
         .filter(|r| r["alone"] == true)
         .collect();
-    assert_eq!(alone.len(), 1, "{alone:?}");
-    assert_eq!(alone[0]["prefix"], a.as_str());
-    assert!(alone[0]["attempt"]
+    // the change applies to each prefix before it, so each is run alone: the start's, and `a`'s
+    assert_eq!(alone.len(), 2, "{alone:?}");
+    assert!(alone.iter().all(|r| r["code"] == 0), "{alone:?}");
+    assert_eq!(alone[1]["prefix"], a.as_str());
+    assert!(alone[1]["attempt"]
         .as_str()
         .unwrap()
         .ends_with("check-1-p1-alone.log"));
@@ -143,15 +140,15 @@ fn a_blocking_hand_in_red_itself_is_charged_not_the_change_before_it() {
 #[test]
 fn a_cure_that_does_not_apply_onto_a_prefix_is_left_out_of_its_run() {
     let (w, _origin) = world("first-cure-unapplied");
-    let a = handed_in(&w, "T02", "- [ ] T02 an ordinary task", "a.txt");
-    handed_in(&w, "T03", "- [ ] T03 a change red on its own", "bad.txt");
+    let a = handed_in(&w, "T02", "T02 an ordinary task", "a.txt");
+    handed_in(&w, "T03", "T03 a change red on its own", "bad.txt");
     // an earlier blocking hand-in that does apply: picked, and picked again once the later cure is backed out
-    let c = handed_in(&w, "T05", "- [ ] T05 [blocking] another fix", "fix2.txt");
-    handed_in(&w, "T04", "- [ ] T04 a change adding a file", "y.txt");
+    let c = handed_in(&w, "T05", "T05 [blocking] another fix", "fix2.txt");
+    handed_in(&w, "T04", "T04 a change adding a file", "y.txt");
     // the blocking hand-in changes y.txt as well, so it conflicts on every prefix before T04
     std::fs::write(w.root.with_file_name("hand").join("y.txt"), "changed\n").unwrap();
     let b = handed_in(&w, "T01", BLOCKING, "fix.txt");
-    handed_in(&w, "T07", "- [ ] T07 another ordinary task", "z.txt");
+    handed_in(&w, "T07", "T07 another ordinary task", "z.txt");
     assert!(stepped(&w, &cured_only_by_the_fix, &direct::push, &|_| Ok(
         ()
     )));

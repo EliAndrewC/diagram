@@ -16,10 +16,14 @@ fn a_hand_in_of_procedure_tasks_alone_puts_the_section_off() {
     let dir = TempDir::new("hand-in-procedure");
     let root = dir.path();
     put(root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
-    put(
+    l7r_gate_core::ci::fixtures::tasks(
         root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [ ] T01 [procedure: conv] a\n- [ ] T02 b\n- [ ] T03 [procedure: conv] c\n",
+        "specs/open/features/9001-x",
+        &[
+            "T01 [procedure: conv] a",
+            "T02 b",
+            "T03 [procedure: conv] c",
+        ],
     );
     let d = root.join("specs/open/features/9001-x");
     let of = |tasks: &[&str], kind: &str| {
@@ -39,25 +43,25 @@ fn a_procedure_task_s_questions_are_asked_at_its_hand_in() {
     let dir = TempDir::new("hand-in-procedure-questions");
     let root = dir.path();
     put(root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
-    let tasks = "- [ ] T01 [procedure: conv] a\n- [ ] T02 b\n";
-    put(root, "specs/open/features/9001-x/tasks.md", tasks);
+    let home = "specs/open/features/9001-x";
+    l7r_gate_core::ci::fixtures::tasks(root, home, &["T01 [procedure: conv] a", "T02 b"]);
     let list = |task: &str, said: &str| {
         format!("### {task} Questions: Lane, new (docs/process/question-lists/lane.md)\n\n1. **Is it asked for?**\n   - **Answer**: {said}\n\n")
     };
     let both = ["T01".to_owned(), "T02".to_owned()];
-    let plan = format!("# plan\n\n{}{}", list("T01", "Yes."), list("T02", "Yes."));
-    put(root, "specs/open/features/9001-x/plan.md", &plan);
+    put(root, "specs/open/features/9001-x/plan.md", "# plan\n");
+    for task in ["T01", "T02"] {
+        l7r_gate_core::ci::fixtures::task_text(root, home, task, &list(task, "Yes."));
+    }
     let said = unanswered(root, "9001-x", &both);
     assert_eq!(said.len(), 1, "{said:?}");
     has(
         &said[0],
         "T01's questions are not all answered - Lane: 1 names nothing",
     );
-    put(
-        root,
-        "specs/open/features/9001-x/plan.md",
-        &plan.replace("Yes.", "RN-213."),
-    );
+    let own = l7r_gate_core::ci::fixtures::task_file(home, "T01");
+    let text = std::fs::read_to_string(root.join(&own)).unwrap();
+    put(root, &own, &text.replace("Yes.", "RN-213."));
     assert!(unanswered(root, "9001-x", &both).is_empty());
 }
 
@@ -69,10 +73,10 @@ fn a_mixed_hand_in_asks_nothing_of_its_procedure_task_s_close_out() {
     let dir = TempDir::new("hand-in-procedure-mixed");
     let root = dir.path();
     put(root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
-    put(
+    l7r_gate_core::ci::fixtures::tasks(
         root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [ ] T01 [procedure: conv] a\n- [ ] T02 b\n",
+        "specs/open/features/9001-x",
+        &["T01 [procedure: conv] a", "T02 b"],
     );
     put(root, "specs/open/features/9001-x/plan.md", "# plan\n");
     let d = root.join("specs/open/features/9001-x");
@@ -101,8 +105,11 @@ fn a_mixed_hand_in_asks_nothing_of_its_procedure_task_s_close_out() {
 fn a_file_out_of_a_procedure_task_s_scope_refuses_its_hand_in_by_name() {
     let (fx, tree) = super::at_hand_in("hand-in-procedure-scope");
     put(&fx.root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
-    let line = "- [ ] T1 [procedure: conv] `X_Y` converted\n";
-    put(&fx.root, "specs/open/features/449-x/tasks.md", line);
+    let home = "specs/open/features/449-x";
+    // in place of the fixture's own
+    std::fs::remove_dir_all(fx.root.join(home).join("tasks")).unwrap();
+    let line = "T1 [procedure: conv] `X_Y` converted";
+    l7r_gate_core::ci::fixtures::tasks(&fx.root, home, &[line]);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "the conversion filed"]);
     git(&fx.root, &["update-ref", "refs/heads/staging", "HEAD"]);
@@ -125,8 +132,7 @@ fn a_file_out_of_a_procedure_task_s_scope_refuses_its_hand_in_by_name() {
         );
         has(&said.stderr, reason);
     };
-    let filed = format!("{line}- [ ] T2 found and left\n");
-    put(&tree, "specs/open/features/449-x/tasks.md", &filed);
+    l7r_gate_core::ci::fixtures::tasks(&tree, home, &["T2 found and left"]);
     let status = git(&tree, &["status", "--porcelain"]);
     refused("T1: rust/held.rs is outside docs/process/X_Y/");
     assert_eq!(git(&tree, &["status", "--porcelain"]), status);

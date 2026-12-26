@@ -1,22 +1,16 @@
-// Each hand-in commits its own tick, so two hand-ins of one feature racing for `staging`'s tip meet in its tasks.md. The loser's
-// commit, carried onto the winner's, holds the winner's box open where the winner's holds it ticked. The carry's rules settle it as two
-// edits of one file (`carry/settled.rs`: a block that one side removed wins over the other's open copy): both boxes ticked, the third
-// left open.
+// Each hand-in commits its own tick, the move of its task's own file to the closed ones. Two hand-ins of one feature racing for
+// `staging`'s tip so tick a file each: the loser's commit, carried onto the winner's, leaves both ticked and the third open.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::{git, put, task_file, task_text};
 
-use l7r_records::features::tasks::POINTER;
-
-use super::{clear, commit, handed, handed_out, landed, DONE};
-
-const AT: &str = "specs/open/features/9001-x/tasks.md";
+use super::{clear, filed, handed, handed_out, landed, DONE, HOME};
 
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
-fn two_hand_ins_ticking_one_tasks_md_meet_at_the_carry_s_rules() {
+fn two_hand_ins_racing_for_staging_each_tick_their_own_task() {
     let (_dir, root, t01, t02) = super::staged::two("hand-in-two-ticks");
-    let tasks = &format!("# Tasks\n\n{POINTER}\n\n- [ ] T01 one\n- [ ] T02 two\n- [ ] T03 three\n");
-    commit(&root, "the tasks", &[(AT, tasks)]);
+    let open = ["T01 one", "T02 two", "T03 three"];
+    filed(&root, "the tasks", &open, &[]);
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     handed_out(&root, &t01);
     handed_out(&root, &t02);
@@ -39,12 +33,7 @@ fn two_hand_ins_ticking_one_tasks_md_meet_at_the_carry_s_rules() {
     for task in ["T01", "T02"] {
         assert!(l7r_records::features::tasks::archived(&all, task), "{all}");
     }
-    let open = git(&root, &["show", &format!("{tip}:{AT}")]);
-    assert!(open.contains("- [ ] T03 three"), "{open}");
-    assert!(
-        open.contains("- [x] T01 one") && open.contains("- [x] T02 two"),
-        "{open}"
-    );
+    assert!(all.contains("- [ ] T03 "), "{all}");
 }
 
 // A hand-in whose message builds another task inside it (`make builder-done ALSO=`'s `Built here:` line) ticks that task too.
@@ -52,8 +41,8 @@ fn two_hand_ins_ticking_one_tasks_md_meet_at_the_carry_s_rules() {
 #[test]
 fn a_task_built_inside_the_hand_in_is_ticked_with_it() {
     let (_dir, root, tree) = super::pool("hand-in-tick-inside");
-    let tasks = "# Tasks\n\n- [ ] T01 one\n- [ ] T02 two\n- [ ] T03 three\n";
-    commit(&root, "the tasks", &[(AT, tasks)]);
+    let open = ["T01 one", "T02 two", "T03 three"];
+    filed(&root, "the tasks", &open, &[]);
     handed_out(&root, &tree);
     put(&tree, "rust/a.rs", "fn a() {}\n");
     let args = ["T01".to_owned(), "9001".to_owned()];
@@ -82,7 +71,7 @@ fn a_task_built_inside_the_hand_in_is_ticked_with_it() {
 #[test]
 fn a_hand_in_closing_its_feature_commits_its_work_tick_and_report_together() {
     let (_dir, root, tree) = super::pool("hand-in-tick-closing");
-    commit(&root, "the tasks", &[(AT, "# Tasks\n\n- [ ] T01 one\n")]);
+    filed(&root, "the tasks", &["T01 one"], &[]);
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     handed_out(&root, &tree);
     put(&tree, "rust/a.rs", "fn a() {}\n");
@@ -90,7 +79,11 @@ fn a_hand_in_closing_its_feature_commits_its_work_tick_and_report_together() {
     let tip = git(&root, &["rev-parse", "refs/heads/staging"]);
     assert_eq!(tip, git(&root, &["rev-parse", DONE]));
     let names = git(&root, &["show", "--name-only", "--format=", &tip]);
-    for path in ["rust/a.rs", AT, "specs/closed/features/9001-x/report.md"] {
+    for path in [
+        "rust/a.rs",
+        "specs/closed/features/9001-x/tasks/closed/F9001.T01.md",
+        "specs/closed/features/9001-x/report.md",
+    ] {
         assert!(names.lines().any(|l| l == path), "{path}: {names}");
     }
     let all = l7r_records::features::tasks::all_text_at(&root, DONE, "9001");
@@ -105,10 +98,7 @@ fn a_hand_in_closing_its_feature_in_the_open_folder_moves_it_to_the_closed_ones(
     let open = "specs/open/features/9001-x";
     let world = |tag: &str, more: &[(&str, &str)]| {
         let (dir, root, tree) = super::pool(tag);
-        let tasks = format!("{open}/tasks.md");
-        let mut files = vec![(tasks.as_str(), "# Tasks\n\n- [ ] T01 one\n")];
-        files.extend_from_slice(more);
-        commit(&root, "the new layout", &files);
+        filed(&root, "the new layout", &["T01 one"], more);
         git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
         handed_out(&root, &tree);
         put(&tree, "rust/a.rs", "fn a() {}\n");
@@ -136,17 +126,13 @@ fn a_hand_in_closing_its_feature_in_the_open_folder_moves_it_to_the_closed_ones(
 }
 
 // A hand-in whose tick refuses commits nothing: the work stands applied and uncommitted, and the tick's words are said. A task that its
-// message builds inside it and its tasks.md does not hold is such a refusal.
+// message builds inside it and its feature does not hold is such a refusal.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_hand_in_whose_tick_refuses_commits_nothing() {
     let (_dir, root, tree) = super::pool("hand-in-tick-refused");
-    commit(
-        &root,
-        "the tasks",
-        &[(AT, "# Tasks\n\n- [ ] T01 one\n- [ ] T02 two\n")],
-    );
+    filed(&root, "the tasks", &["T01 one", "T02 two"], &[]);
     handed_out(&root, &tree);
     put(&tree, "rust/a.rs", "fn a() {}\n");
     let args = ["T01".to_owned(), "9001".to_owned()];
@@ -162,29 +148,29 @@ fn a_hand_in_whose_tick_refuses_commits_nothing() {
     super::has(&said.stderr, "9001 T05's tick refused:");
     // the work staged as the hand-in staged it; T01's tick, run before T05's refused, wrote nothing that stays (its archive part)
     assert_eq!(git(&tree, &["status", "--porcelain"]), "A  rust/a.rs");
-    let tasks = std::fs::read_to_string(tree.join(AT)).unwrap();
-    assert!(tasks.contains("- [ ] T01 one"), "{tasks}");
+    assert!(tree.join(task_file(HOME, "T01")).is_file());
 }
 
 // Writes T01's plan section, which names two tasks as built here, and its review's verdict: CLEAR where `clear`, else BLOCKED.
 fn section(tree: &std::path::Path, clear: bool) {
-    let plan = "# Plan\n\n### T01 (the host)\n\nBuilt here: T02 - the same work\nBuilt here: T03 - ticked since\n";
-    put(tree, "specs/open/features/9001-x/plan.md", plan);
-    let text = l7r_os::plan_text::task_sections(plan)["T01"].clone();
+    let own =
+        "### T01 (the host)\n\nBuilt here: T02 - the same work\nBuilt here: T03 - ticked since\n";
+    task_text(tree, HOME, "T01", own);
+    put(tree, &format!("{HOME}/plan.md"), "# Plan\n");
+    let plan = l7r_records::features::archive::plan_parts::full(&tree.join(HOME));
+    let text = l7r_os::plan_text::task_sections(&plan)["T01"].clone();
     let sha = l7r_base::sha256::hex(text.as_bytes());
     let verdict = if clear { "CLEAR" } else { "BLOCKED" };
     let review = serde_json::json!({"tasks": {"T01": {"verdict": verdict, "section_sha256": sha}}});
-    l7r_records::features::testkit::review(
-        &tree.join("specs/open/features/9001-x"),
-        review.to_string(),
-    );
+    l7r_records::features::testkit::review(&tree.join(HOME), review.to_string());
 }
 
 // T01's hand-in with `msg`, its section as [`section`] writes it and its brief of `kind`: whether T02 is ticked by it, and its message.
 fn built_here(tag: &str, clear_section: bool, kind: &str, msg: &str) -> (bool, String) {
     let (_dir, root, tree) = super::pool(tag);
-    let tasks = "# Tasks\n\n- [ ] T01 one\n- [ ] T02 two\n- [x] T03 three\n- [ ] T04 four\n";
-    commit(&root, "the tasks", &[(AT, tasks)]);
+    l7r_gate_core::ci::fixtures::tasks_done(&root, HOME, &["T03 three"]);
+    let open = ["T01 one", "T02 two", "T04 four"];
+    filed(&root, "the tasks", &open, &[]);
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     handed_out(&root, &tree);
     let brief =

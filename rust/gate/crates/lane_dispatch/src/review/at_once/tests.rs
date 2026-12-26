@@ -32,8 +32,9 @@ fn world(tag: &str, code: i32) -> (Stand, Wrote, PathBuf) {
     put(
         &dir,
         "specs/open/features/461-x/tasks.md",
-        "- [ ] T01 a\n- [ ] GM review\n",
+        "- [ ] GM review\n",
     );
+    l7r_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/461-x", &["T01 a"]);
     put(&dir, "specs/open/features/461-x/plan.md", "## T01 a\n");
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "the feature"]);
@@ -263,8 +264,9 @@ fn a_filing_whose_roll_over_staged_the_plan_leaves_the_index_at_its_commit() {
     put(
         &dir,
         "specs/open/features/461-x/tasks.md",
-        "- [ ] T01 a\n- [ ] GM review\n",
+        "- [ ] GM review\n",
     );
+    l7r_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/461-x", &["T01 a"]);
     put(
         &dir,
         "specs/open/features/461-x/plan.md",

@@ -31,8 +31,9 @@ fn promotion_is_not_cut_short_of_the_mend_of_a_red_develop_was_moved_over_by_han
 
     let lane = w.lane();
     git(&lane, &["checkout", "-q", "--detach", STAGING]);
-    let tasks = "- [x] T01 [blocking] the lane is broken\n- [ ] T09 a later one\n";
-    put(&lane, "specs/open/features/901-b/tasks.md", tasks);
+    let spec = "specs/open/features/901-b";
+    l7r_gate_core::ci::fixtures::tasks(&lane, spec, &["T09 a later one"]);
+    l7r_gate_core::ci::fixtures::tasks_done(&lane, spec, &["T01 [blocking] the lane is broken"]);
     let blocking = onto_staging(&w, &[], "901 T01: the blocking work");
     let done = json!({"utc": utc, "event": "done", "tree": "t", "detail": "901 T01", "commit": blocking, "handed_in": true,
         "base": "staged"});

@@ -12,13 +12,11 @@ use super::{handed, World, DEVELOP, FEATURE, SPEC, STAGING};
 fn a_task_put_first_as_it_is_filed_starts_at_staging_and_a_hand_in_takes_its_own_off() {
     let w = World::new("flow-priority");
     let c = &w.coordinator;
-    // two boxes on `staging` alone, as a filing leaves them where a feature's other files keep it off `develop`
+    // two tasks on `staging` alone, as a filing leaves them where a feature's other files keep it off `develop`
     git(c, &["checkout", "-q", "--detach", STAGING]);
-    let rel = format!("{SPEC}/tasks.md");
-    let tasks = std::fs::read_to_string(c.join(&rel)).unwrap();
-    let boxed = format!("{tasks}- [ ] T08 off the list\n- [ ] T09 a finding\n");
-    put(c, &rel, &boxed);
-    git(c, &["commit", "-qam", "900: two filings"]);
+    l7r_gate_core::ci::fixtures::tasks(c, SPEC, &["T08 off the list", "T09 a finding"]);
+    git(c, &["add", "-A"]);
+    git(c, &["commit", "-qm", "900: two filings"]);
     let filed = git(c, &["rev-parse", "HEAD"]);
     git(&w.root, &["update-ref", STAGING, &filed]);
     assert_ne!(w.tip(DEVELOP), filed);

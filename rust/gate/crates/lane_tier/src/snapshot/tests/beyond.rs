@@ -2,7 +2,6 @@
 // prefix of the snapshot shows it, and no change of the snapshot is ejected for it.
 
 use super::cures::{broken, cure, said_step};
-use super::direct::BLOCKING;
 use super::waits::{ejected, hand};
 use super::*;
 
@@ -107,11 +106,9 @@ fn two_cures(tag: &str, change: &str) -> (World, String, String) {
     git(&w.root, &["update-ref", DEVELOP, STAGING]);
     let s = hand(&w, "T02", &[(change, "1\n")], &[]);
     cure(&w, &[], &[]);
-    let tasks = format!("{BLOCKING}\n{}\n", BLOCKING.replace("T01", "T07"));
-    let files = [
-        ("specs/open/features/77-x/tasks.md", tasks.as_str()),
-        ("uses2.txt", "u\n"),
-    ];
+    let (path, text) = super::cures::CURE;
+    let [path, text] = [path, text].map(|t| t.replace("T01", "T07"));
+    let files = [(path.as_str(), text.as_str()), ("uses2.txt", "u\n")];
     let second = hand(&w, "T07", &files, &[]);
     (w, s, second)
 }

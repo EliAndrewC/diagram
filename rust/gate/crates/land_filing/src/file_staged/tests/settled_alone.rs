@@ -2,7 +2,7 @@
 // feature leaves the rest as it stands, and one that takes the plan past the md-size bar rolls it over, the rows of the files it removes
 // taken out of the md-size baseline.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::{git, put, tasks};
 use l7r_records::features::archive::{size_row::BASELINE, MD_BOUND};
 
 use super::super::super::branches::{DEVELOP, STAGING};
@@ -139,11 +139,7 @@ fn a_feature_s_first_filing_writes_no_review_record() {
     git(&w.root, &["checkout", "-q", "--", "."]);
     let spec = std::fs::read_to_string(w.root.join(super::SPEC_MD)).unwrap();
     put(&w.root, "specs/open/features/452-y/spec.md", &spec);
-    put(
-        &w.root,
-        "specs/open/features/452-y/tasks.md",
-        "# Tasks\n\n- [ ] T01 open\n",
-    );
+    tasks(&w.root, "specs/open/features/452-y", &["T01 open"]);
     let said = file(
         &w.root,
         "a new feature",

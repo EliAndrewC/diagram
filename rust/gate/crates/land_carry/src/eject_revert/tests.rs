@@ -797,9 +797,19 @@ fn a_revert_that_cannot_be_made_with_its_repairs_file_unwritable_gives_the_error
 // here a held change's line names none.
 #[test]
 fn an_eject_of_a_task_ticked_already_names_the_tick_on_its_line_and_entry() {
-    let w = World::new("eject-ticked", &[(TASKS_MD, "- [ ] T2 c\n- [ ] T3 d\n")]);
+    const TWO: &str = "specs/open/features/451-x/tasks/F451.T2.md";
+    const THREE: &str = "specs/open/features/451-x/tasks/F451.T3.md";
+    const CLOSED: &str = "specs/open/features/451-x/tasks/closed/F451.T2.md";
+    let of = |id: &str| format!("---\nid: F451.{id}\ntitle: a task\ntype: Lane\n---\n");
+    let (two, three) = (of("T2"), of("T3"));
+    let files = [
+        (TASKS_MD, "# Tasks\n"),
+        (TWO, two.as_str()),
+        (THREE, &three),
+    ];
+    let w = World::new("eject-ticked", &files);
     let ticked = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
-    w.on_staging("451 T2 ticked", &[(TASKS_MD, "- [x] T2 c\n- [ ] T3 d\n")]);
+    w.on_staging("451 T2 ticked", &[(TWO, ""), (CLOSED, &two)]);
     let mut ejection = w.ejection(&ticked);
     ejection.tasks = vec!["T2".to_owned(), "T3".to_owned()];
     assert!(eject(&w.tree, NOW, &ejection).is_ok());

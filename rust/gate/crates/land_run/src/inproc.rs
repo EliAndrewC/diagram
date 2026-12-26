@@ -93,7 +93,7 @@ pub mod tests {
                 .code,
             0
         );
-        put(&dir, "specs/open/features/1-x/tasks.md", "- [ ] T1 a\n");
+        l7r_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/1-x", &["T1 a"]);
         let held = Real::default().holding(
             &dir.join("specs/open/features/1-x").to_string_lossy(),
             "",
@@ -168,10 +168,10 @@ pub mod tests {
         let dir = repo("inproc-t157");
         let root = dir.to_path_buf();
         put(&dir, ".tooling/logs/review-ledger.md", "| a |\n");
-        put(
+        l7r_gate_core::ci::fixtures::tasks(
             &dir,
-            "specs/open/features/449-x/tasks.md",
-            "- [ ] T1 one\n- [ ] T2 two\n",
+            "specs/open/features/449-x",
+            &["T1 one", "T2 two"],
         );
         let starts = ["T1", "T2"].map(|t| format!("{{\"feature\": \"449-x\", \"task\": \"{t}\", \"utc\": \"2026-11-22T16:16:21Z\"}}\n"));
         put(&dir, ".git/task-starts.jsonl", &starts.concat());

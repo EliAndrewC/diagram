@@ -21,11 +21,8 @@ fn a_recorded_plan_review_of_no_open_task_is_written_into_the_clone_s_ledger() {
     let dir = TempDir::new("file-staged-plan-rows");
     crate::held::init(&dir);
     // T01 ticked, so no hand-in is left to write its plan review's row: the filing writes it
-    put(
-        &dir,
-        "specs/open/features/900-flow/tasks.md",
-        "# Tasks\n\n- [x] T01 one\n- [ ] T02 two\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/900-flow", &["T02 two"]);
+    l7r_gate_core::ci::fixtures::tasks_done(&dir, "specs/open/features/900-flow", &["T01 one"]);
     let pass = serde_json::json!({"date": "2026-12-14", "check": "spec-fidelity", "agent": "flow-t01",
         "subject": "MODE 4: PLAN REVIEW of one task's section - feature 900-flow, task T01 (one)",
         "segment": 0, "wall": "5 s", "tokens": "1k in (0k cached) / 0.5k out"});

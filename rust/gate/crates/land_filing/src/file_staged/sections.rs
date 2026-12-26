@@ -131,7 +131,7 @@ mod tests {
             task_add_s(tree, "specs/open/features/451-x/plan.md"),
             Ok(false)
         );
-        put(tree, "specs/open/features/451-x/tasks.md", "- [ ] T1 a\n");
+        l7r_gate_core::ci::fixtures::tasks(tree, "specs/open/features/451-x", &["T1 a"]);
         git(tree, &["add", "-A"]);
         git(tree, &["commit", "-qm", "its tasks.md"]);
         std::fs::remove_file(tree.join("specs/open/features/451-x/tasks.md")).unwrap();

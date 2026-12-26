@@ -30,7 +30,7 @@ fn a_held_draft_stops_no_later_start_s_filing_once_staging_changes_what_was_file
         said.stdout
     };
     let at = |rel: &str| git(&w.root, &["show", &format!("{STAGING}:{rel}")]);
-    w.file_tasks(&|text| text.replace("the flow's second task", "a task, once"));
+    w.file_tasks(&|tree| super::retitled(tree, "a task, once"));
     assert!(start().contains("specs/901-next"));
     assert!(at(SPEC).ends_with("declares it."));
     assert!(start().contains("every change it holds is held back"));

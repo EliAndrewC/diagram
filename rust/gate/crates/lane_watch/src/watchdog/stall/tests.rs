@@ -434,20 +434,14 @@ fn the_live_reading_reads_the_placings_only_while_a_red_stands() {
     let common = t.path().join(".git");
     let dir = l7r_text::names::lane_dir(&common);
     std::fs::create_dir_all(&dir).unwrap();
-    let d = t.path().join("specs/open/features/9501-x");
-    std::fs::create_dir_all(&d).unwrap();
-    std::fs::write(
-        d.join("tasks.md"),
-        "# Tasks\n\n- [ ] T01 check-3479's red\n",
-    )
-    .unwrap();
+    let spec = "specs/open/features/9501-x";
+    l7r_gate_core::ci::fixtures::tasks(t.path(), spec, &["T01 check-3479's red"]);
     let red = run("2026-12-21T10:51:28Z", "check-3479", &["hooks-changed"]);
     std::fs::write(dir.join(l7r_text::names::LANE_LOG), format!("{red}\n")).unwrap();
     let now = at("2026-12-21T13:12:42Z");
-    assert_eq!(
-        read(&common, now, 1800.0).placed,
-        ["- [ ] T01 check-3479's red"]
-    );
+    let placed = read(&common, now, 1800.0).placed;
+    let own = placed.len() == 1 && placed[0].ends_with(" check-3479's red");
+    assert!(own, "{placed:?}");
     let moved = json!({"utc": "2026-12-21T11:00:00Z", "event": "moved", "tier": "check"});
     std::fs::write(
         dir.join(l7r_text::names::LANE_LOG),

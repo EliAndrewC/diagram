@@ -92,8 +92,7 @@ fn a_number_naming_two_directories_is_refused_and_one_naming_none_is_said() {
 fn a_report_the_closing_ticks_cannot_write_refuses_them() {
     let dir = l7r_os::tempdir::TempDir::new("own-tick-report");
     let d = dir.path().join("specs/open/features/9001-x");
-    std::fs::create_dir_all(&d).unwrap();
-    std::fs::write(d.join("tasks.md"), "# Tasks\n\n- [ ] T01 one\n").unwrap();
+    l7r_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/9001-x", &["T01 one"]);
     let refused = |_: &std::path::Path, _: &str| Err("no ledger rows\n".to_owned());
     let why = ticked(
         dir.path(),
@@ -105,9 +104,7 @@ fn a_report_the_closing_ticks_cannot_write_refuses_them() {
     )
     .unwrap_err();
     assert_eq!(why, "9001's ticks close the feature, and its report could not be written - `make feature-report F=9001 WRITE=1` says why:\nno ledger rows");
-    assert!(std::fs::read_to_string(d.join("tasks.md"))
-        .unwrap()
-        .contains("- [ ] T01 one"));
+    assert!(d.join("tasks/F9001.T01.md").is_file());
 }
 
 // A tick the task's own refusal stops refuses them with its words; its feature left open, no report is asked.
@@ -116,8 +113,7 @@ fn a_report_the_closing_ticks_cannot_write_refuses_them() {
 fn a_tick_refused_refuses_them_with_its_words() {
     let dir = l7r_os::tempdir::TempDir::new("own-tick-refused");
     let d = dir.path().join("specs/open/features/9001-x");
-    std::fs::create_dir_all(&d).unwrap();
-    std::fs::write(d.join("tasks.md"), "# Tasks\n\n- [ ] T01 one\n").unwrap();
+    l7r_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/9001-x", &["T01 one"]);
     let write =
         &|t: &std::path::Path, f: &str| super::super::super::closing_report::write(t, f, "");
     let marked = std::cell::RefCell::new(Vec::new());

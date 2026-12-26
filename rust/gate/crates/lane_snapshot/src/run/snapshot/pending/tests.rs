@@ -5,8 +5,10 @@ use serde_json::json;
 
 use super::*;
 
-const OPEN: &str = "- [ ] T01 one\n- [ ] T02 two\n- [ ] T03 three\n";
-const TICKED: &str = "- [x] T01 one\n- [ ] T02 two\n- [ ] T03 three\n";
+// 461's tasks: the open ones, and the finished.
+type Tasks<'t> = (&'t [&'t str], &'t [&'t str]);
+const OPEN: Tasks = (&["T01 one", "T02 two", "T03 three"], &[]);
+const TICKED: Tasks = (&["T02 two", "T03 three"], &["T01 one"]);
 
 fn put(tree: &Path, p: &str, text: &str) {
     let at = tree.join(p);
@@ -14,8 +16,8 @@ fn put(tree: &Path, p: &str, text: &str) {
     std::fs::write(at, text).unwrap();
 }
 
-// A candidate of features 461, its tasks `tasks`, and 462, 461's fix `ask:x` open and pending on `on`.
-fn candidate(tasks: &str, on: &str) -> TempDir {
+// A candidate of features 461, its tasks `open` and `done`, and 462, 461's fix `ask:x` open and pending on `on`.
+fn candidate((open, done): Tasks, on: &str) -> TempDir {
     let dir = TempDir::new("lane-pending");
     let ruling = json!({"trigger": "ask:x", "fix": "open", "tooling_fix": "the fix"});
     let row = json!({"fix_of": "ask:x", "status": "pending", "note": "n", "test": "t", "task": on});
@@ -25,12 +27,9 @@ fn candidate(tasks: &str, on: &str) -> TempDir {
         "specs/open/features/461-x/arbiter.jsonl",
         &format!("{ruling}\n{row}\n"),
     );
-    put(t, "specs/open/features/461-x/tasks.md", tasks);
-    put(
-        t,
-        "specs/open/features/462-y/tasks.md",
-        "- [ ] T01 one\n- [ ] T02 two\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks(t, "specs/open/features/461-x", open);
+    l7r_gate_core::ci::fixtures::tasks_done(t, "specs/open/features/461-x", done);
+    l7r_gate_core::ci::fixtures::tasks(t, "specs/open/features/462-y", &["T01 one", "T02 two"]);
     dir
 }
 
@@ -93,7 +92,7 @@ fn a_change_already_ticked_is_not_held_its_box_flat_or_in_an_archive_part() {
     let (one, two) = (change(&["T01"]), change(&["T02"]));
     let flat = candidate(TICKED, "462 T01");
     assert_eq!(of(&flat, &[&one, &two]), [1]);
-    let archived = candidate("- [ ] T02 two\n- [ ] T03 three\n", "462 T01");
+    let archived = candidate((&["T02 two", "T03 three"], &[]), "462 T01");
     let part = "tasks-done/001-T01-T01.md";
     let index = json!({"parts": {"tasks-done.md": [part]}}).to_string();
     let at = archived.path();

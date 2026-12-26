@@ -97,8 +97,8 @@ fn a_drift_of_a_feature_with_no_tasks_is_filed() {
 #[test]
 fn a_writer_s_refusal_is_a_stop() {
     let fx = fx("carry-filed-writer");
-    let rel = "specs/open/features/449-x/rulings/T1.jsonl";
-    // staging holds a directory where the row's writer appends: its write fails
+    let rel = "specs/open/features/449-x/rulings/T9.jsonl";
+    // T9 has no file of its own, and staging holds a directory where the row's writer appends: its write fails
     put(&fx.root, &format!("{rel}/in-the-way"), "x\n");
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "in the way"]);
@@ -107,13 +107,13 @@ fn a_writer_s_refusal_is_a_stop() {
     put(
         &fx.root,
         rel,
-        "{\"kind\": \"known-drift\", \"claim\": \"k\", \"task\": \"T1\"}\n",
+        "{\"kind\": \"known-drift\", \"claim\": \"k\", \"task\": \"T9\"}\n",
     );
     assert_eq!(fx.land.file_records(&[rel.to_owned()], "m"), Ok(()));
     let err = fx.said().1;
     has(
         &err,
-        "could not be filed onto staging (specs/open/features/449-x/rulings/T1.jsonl: ",
+        "could not be filed onto staging (specs/open/features/449-x/rulings/T9.jsonl: ",
     );
 }
 

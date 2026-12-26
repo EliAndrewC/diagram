@@ -6,18 +6,24 @@ use std::cell::Cell;
 
 use super::*;
 
+// The files of the tasks folder of the feature `spec` as `origin`'s main holds them, those of its finished tasks under `closed/`.
+fn held_by_main(origin: &Path, spec: &str) -> String {
+    let at = format!("refs/heads/main:specs/open/features/{spec}/tasks");
+    git(origin, &["ls-tree", "-r", "--name-only", &at])
+}
+
 // The hand-in's commit ticks its own box: main is `develop`'s tip itself, its box ticked by that commit, with no tick commit on it,
 // no `ticked` on the line and no `owed` line; the done ref stands for the step to drop.
 // Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn the_direct_route_makes_no_tick_commit_and_main_holds_the_hand_in_s_own_tick() {
     let (w, origin) = world("direct-no-tick");
-    let ticked_box = BLOCKING.replacen("- [ ]", "- [x]", 1);
-    let s = handed_in(
+    let s = super::super::promoted::handed_in_saying(
         &w,
         "T01",
-        &format!("{ticked_box}\n- [ ] T08 nobody's yet"),
-        "",
+        "T08 nobody's yet",
+        &[BLOCKING],
+        "77 T01 handed in",
     );
     done_ref(&w, "T01", &s);
     let mirrored = Cell::new(0);
@@ -28,12 +34,8 @@ fn the_direct_route_makes_no_tick_commit_and_main_holds_the_hand_in_s_own_tick()
     assert!(stepped(&w, &|_, _| 0, &direct::push, &mirror));
     // main took develop's tip, and nothing on it
     assert_eq!(bare_main(&origin), s);
-    let boxes = git(
-        &origin,
-        &["show", "refs/heads/main:specs/open/features/77-x/tasks.md"],
-    );
-    assert!(boxes.contains("- [x] T01 [blocking]"), "{boxes}");
-    assert!(boxes.contains("- [ ] T08 nobody's yet"), "{boxes}");
+    let files = held_by_main(&origin, "77-x");
+    assert_eq!(files, "F77.T08.md\nclosed/F77.T01.md");
     assert_eq!(mirrored.get(), 1);
     let l = &of(&w, direct::EVENT)[0];
     assert_eq!(l["pushed"], true, "{l}");
@@ -43,30 +45,24 @@ fn the_direct_route_makes_no_tick_commit_and_main_holds_the_hand_in_s_own_tick()
 }
 
 // A repair spanning features (`77 T02,78:T01`, filed under 77 once 78's T01 was ejected) is read per feature on the direct route -
-// its blocking task found in 78's tasks.md - and main takes it as it is, no box ticked by the route.
+// its blocking task found among 78's tasks - and main takes it as it is, no box ticked by the route.
 // Asserts TASK_TICK_BRANCH.promotion_ticks_nothing.
 #[test]
 fn a_hand_in_spanning_features_is_blocking_by_its_other_feature_s_box() {
     let (w, origin) = world("direct-spanning");
-    // 78's tasks.md on main from the start, its T01 box blocking
+    // 78's tasks beside 77's, its T01 blocking
     let side = w.root.with_file_name("hand");
     git(
         &w.root,
         &["worktree", "add", "-q", "--detach", &side.to_string_lossy()],
     );
     git(&side, &["checkout", "-q", "--detach", STAGING]);
-    std::fs::create_dir_all(side.join("specs/open/features/78-y")).unwrap();
-    std::fs::write(
-        side.join("specs/open/features/78-y/tasks.md"),
-        format!("{BLOCKING}\n- [ ] T08 left open\n"),
-    )
-    .unwrap();
-    std::fs::create_dir_all(side.join("specs/open/features/77-x")).unwrap();
-    std::fs::write(
-        side.join("specs/open/features/77-x/tasks.md"),
-        "- [ ] T02 [bugfix] its own feature's part\n- [ ] T08 left open\n",
-    )
-    .unwrap();
+    file_tasks(&side, "78-y", &format!("{BLOCKING}\nT08 left open"));
+    file_tasks(
+        &side,
+        "77-x",
+        "T02 [bugfix] its own feature's part\nT08 left open",
+    );
     // its own subject, as a real hand-in's: the carried rule reads a commit by its author time and subject
     git(&side, &["add", "-A"]);
     git(&side, &["commit", "-qm", "77 T02,78:T01 handed in"]);
@@ -84,16 +80,8 @@ fn a_hand_in_spanning_features_is_blocking_by_its_other_feature_s_box() {
     assert_eq!(bare_main(&origin), sha, "{l}");
     assert_eq!(l["tasks"], serde_json::json!(["77 T02,78:T01"]));
     assert!(l["ticked"].is_null(), "{l}");
-    let on77 = git(
-        &origin,
-        &["show", "refs/heads/main:specs/open/features/77-x/tasks.md"],
-    );
-    assert!(on77.contains("- [ ] T02 [bugfix]"), "{on77}");
-    let on78 = git(
-        &origin,
-        &["show", "refs/heads/main:specs/open/features/78-y/tasks.md"],
-    );
-    assert!(on78.contains("- [ ] T01 [blocking]"), "{on78}");
+    assert_eq!(held_by_main(&origin, "77-x"), "F77.T02.md\nF77.T08.md");
+    assert_eq!(held_by_main(&origin, "78-y"), "F78.T01.md\nF78.T08.md");
 }
 
 // A hand-in whose commit's message cannot be read (no such object) keeps its done line's tasks.
@@ -138,8 +126,12 @@ fn a_task_built_inside_the_hand_in_is_completed_by_it() {
 #[test]
 fn a_task_left_open_to_closed_rests_alone_is_completed() {
     let (w, _origin) = world("direct-completed-rests");
-    let tasks = "- [x] T01 done\n- [ ] T08 open\n- [x] T09 withdrawn\n";
-    l7r_gate_core::ci::fixtures::put(&w.root, "specs/open/features/77-x/tasks.md", tasks);
+    file_tasks(&w.root, "77-x", "T08 open");
+    l7r_gate_core::ci::fixtures::tasks_done(
+        &w.root,
+        "specs/open/features/77-x",
+        &["T01 done", "T09 withdrawn"],
+    );
     git(&w.root, &["add", "-A"]);
     let message = "77 T01: work\n\nCompletes: T01\nLeaves open: T02 -> T09\nLeaves open: T03 -> T08\n\nDecisions: none";
     git(&w.root, &["commit", "-qm", message]);

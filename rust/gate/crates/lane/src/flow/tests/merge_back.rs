@@ -14,7 +14,7 @@ fn main_merged_back_leaves_one_line_a_task_and_the_taken_ids_check_passes() {
     let w = World::new("flow-merge-back");
     handed(&w.hand_in());
     assert!(w.promote());
-    w.file_tasks(&|text| text.replace("the flow's second task", "the flow's second task, amended"));
+    w.file_tasks(&|tree| super::retitled(tree, "the flow's second task, amended"));
     let said = w.land();
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     let main = w.tip("origin/main");

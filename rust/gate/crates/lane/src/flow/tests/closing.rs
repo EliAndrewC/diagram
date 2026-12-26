@@ -25,12 +25,11 @@ fn hand_in(tree: &std::path::Path, task: &str, msg: &str) -> Reply {
 fn a_conversion_handed_in_is_closed_out_in_a_light_tree_and_one_hand_in_ticks_both() {
     let w = World::new("flow-closing");
     // T01 a conversion, its procedures on staging, its tree taken there
-    let first = "[kind: mechanism/tooling] the flow's first task";
-    w.file_tasks(&|text| {
-        text.replace(
-            first,
-            "[kind: docs/tooling] [procedure: process-decision-conversion] convert `X_Y`",
-        )
+    let first = "T01 [kind: docs/tooling] [procedure: process-decision-conversion] convert `X_Y`";
+    w.file_tasks(&|tree| {
+        std::fs::remove_file(tree.join(l7r_gate_core::ci::fixtures::task_file(SPEC, "T01")))
+            .unwrap();
+        l7r_gate_core::ci::fixtures::tasks(tree, SPEC, &[first]);
     });
     git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
     for name in ["process-decision-conversion", "close-out"] {

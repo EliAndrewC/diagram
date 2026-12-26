@@ -4,7 +4,7 @@
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::super::tests::{fx, has, tool, Fx, NOTE, TASKS};
+use super::super::tests::{fx, has, listed, tool, Fx, NOTE, TASKS};
 
 // The landing of T1.
 fn land(fx: &Fx) -> Result<i32, String> {
@@ -20,7 +20,7 @@ fn left(fx: &Fx) -> (String, String, String, String) {
     (
         git(&fx.root, &["status", "--porcelain"]),
         git(&fx.root, &["diff", "--cached", "--name-only"]),
-        std::fs::read_to_string(fx.root.join("specs/open/features/449-x/tasks.md")).unwrap(),
+        listed(&fx.root, "specs/open/features/449-x"),
         fx.subjects(),
     )
 }

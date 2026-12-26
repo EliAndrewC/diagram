@@ -104,9 +104,13 @@ const FEATURE: &str = "900";
 const SPEC: &str = "specs/open/features/900-flow";
 
 // The feature's open tasks: T01 the one handed in, T02 left open, so T01's tick never closes the feature.
-const TASKS: &str = "# Tasks - feature 900, the flow test's feature\n\n## Tasks\n\n\
-- [ ] T01 [kind: mechanism/tooling] the flow's first task\n      research: rendering\n\
-- [ ] T02 [kind: mechanism/tooling] the flow's second task\n      research: rendering\n";
+const TASKS: [&str; 2] = [
+    "T01 [kind: mechanism/tooling] the flow's first task",
+    "T02 [kind: mechanism/tooling] the flow's second task",
+];
+
+// The feature's `tasks.md`, which holds no task: each is a file of its own.
+const TASKS_MD: &str = "# Tasks - feature 900, the flow test's feature\n\n## Tasks\n";
 
 // The feature's spec, reviewed FAITHFUL, so that a filing onto `staging` does not hold its directory back.
 const SPEC_MD: &str =
@@ -133,6 +137,12 @@ pub(super) struct World {
     pub coordinator: PathBuf,
     // The pool tree 900 T01 holds.
     pub tree: PathBuf,
+}
+
+// T02's title changed to `title` in the tree `tree`.
+fn retitled(tree: &Path, title: &str) {
+    let path = tree.join(l7r_gate_core::ci::fixtures::task_file(SPEC, "T02"));
+    l7r_records::features::task_view::set_field(&path, "title", title).unwrap();
 }
 
 // What a feature's close check owes, as the gate's programs hand it to the state rule at their start (`close_owed`).
@@ -255,14 +265,11 @@ impl World {
         l7r_records::features::tasks::all_text_at(&self.root, rev, FEATURE)
     }
 
-    // Whether `rev` holds `task` ticked and archived, no open line of it left in tasks.md.
+    // Whether `rev` holds `task` finished, no open file of it left.
     pub fn ticked_at(&self, rev: &str, task: &str) -> bool {
         let at = l7r_records::features::spec_dir::rel_at(&self.root, rev, FEATURE);
-        let open = git(&self.root, &["show", &format!("{rev}:{at}/tasks.md")]);
-        let still = open
-            .lines()
-            .filter(|l| l.starts_with("- [ ]"))
-            .any(|l| l7r_records::features::tasks::line_id(l) == Some(task));
+        let open = l7r_gate_core::ci::fixtures::task_file(&at, task);
+        let still = !git(&self.root, &["ls-tree", "--name-only", rev, &open]).is_empty();
         !still && l7r_records::features::tasks::archived(&self.tasks_at(rev), task)
     }
 
@@ -303,17 +310,15 @@ impl World {
     }
 
     // The coordinator's filing onto `staging` (a stand-in for `make file-staged`'s by-ref filing): one commit on `staging`'s tip changing
-    // feature 900's tasks.md by `edit`, made in a scratch tree and `staging` moved to it.
-    pub fn file_tasks(&self, edit: &dyn Fn(&str) -> String) {
+    // feature 900's tasks as `edit` does in the scratch tree it is given, `staging` moved to it.
+    pub fn file_tasks(&self, edit: &dyn Fn(&Path)) {
         let filing = self.root.parent().unwrap().join("filing");
         let at = filing.to_string_lossy().into_owned();
         git(
             &self.root,
             &["worktree", "add", "-q", "--detach", &at, STAGING],
         );
-        let path = format!("{SPEC}/tasks.md");
-        let text = std::fs::read_to_string(filing.join(&path)).unwrap();
-        put(&filing, &path, &edit(&text));
+        edit(&filing);
         git(&filing, &["add", "-A"]);
         git(
             &filing,

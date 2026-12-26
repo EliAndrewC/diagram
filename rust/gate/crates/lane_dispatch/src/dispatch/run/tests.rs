@@ -403,11 +403,15 @@ fn the_run_list_ticked_whole_is_said_once_on_develop_and_once_on_main() {
     assert!(landed(&common, now).is_empty());
     let spec = t.path().join("specs/open/features/477-lane");
     std::fs::create_dir_all(spec.join("archive")).unwrap();
-    std::fs::write(
-        spec.join("tasks.md"),
-        "- [x] T416 a\n- [ ] T417 b\n- [x] T418 c Withdrawn 2026-12-12: a duplicate\n",
-    )
-    .unwrap();
+    l7r_gate_core::ci::fixtures::tasks(t.path(), "specs/open/features/477-lane", &["T417 b"]);
+    l7r_gate_core::ci::fixtures::tasks_done(
+        t.path(),
+        "specs/open/features/477-lane",
+        &["T416 a", "T418 c"],
+    );
+    let withdrawn = spec.join("tasks/closed/F477.T418.md");
+    let why = "2026-12-12: a duplicate";
+    l7r_records::features::task_view::set_field(&withdrawn, "withdrawn", why).unwrap();
     std::fs::write(spec.join("archive/tasks-done.md"), "- [x] T1 c\n").unwrap();
     git(t.path(), &["add", "-A"]);
     git(t.path(), &["commit", "-q", "-m", "tasks"]);
@@ -490,9 +494,8 @@ fn a_finished_task_with_a_file_of_its_own_counts_as_ticked() {
 fn a_list_set_again_before_it_lands_keeps_its_landing_owed() {
     let (t, common) = repo("t468-replaced");
     let now = "2026-12-13T12:00:00Z";
-    let spec = t.path().join("specs/open/features/477-lane");
-    std::fs::create_dir_all(&spec).unwrap();
-    std::fs::write(spec.join("tasks.md"), "- [ ] T450 a\n- [x] T451 b\n").unwrap();
+    l7r_gate_core::ci::fixtures::tasks(t.path(), "specs/open/features/477-lane", &["T450 a"]);
+    l7r_gate_core::ci::fixtures::tasks_done(t.path(), "specs/open/features/477-lane", &["T451 b"]);
     git(t.path(), &["add", "-A"]);
     git(t.path(), &["commit", "-q", "-m", "tasks"]);
     git(t.path(), &["branch", "develop"]);
@@ -504,8 +507,9 @@ fn a_list_set_again_before_it_lands_keeps_its_landing_owed() {
     assert_eq!(landed(&common, now).len(), 2);
     assert!(stand::unread(&common)[0].contains("the run list set u2 is ticked whole on develop"));
     // T450 settles: the replaced list's landing is said, once, on develop
-    std::fs::write(spec.join("tasks.md"), "- [x] T450 a\n- [x] T451 b\n").unwrap();
-    git(t.path(), &["commit", "-q", "-am", "tick"]);
+    l7r_gate_core::ci::fixtures::tick(t.path(), "specs/open/features/477-lane", &["T450"]);
+    git(t.path(), &["add", "-A"]);
+    git(t.path(), &["commit", "-q", "-m", "tick"]);
     git(t.path(), &["branch", "-f", "develop"]);
     let made = landed(&common, now);
     assert_eq!(made.len(), 2);

@@ -2,7 +2,7 @@
 // FR-012): the coordinator's last tick, a Status line, a task filed on a closed feature. A closing that is held back leaves the feature
 // where `staging` has it, once.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::{git, put, tasks, tasks_done, tick};
 use l7r_records::features::archive::size_row::BASELINE;
 
 use super::super::super::branches::{DEVELOP, STAGING};
@@ -17,10 +17,12 @@ fn row(home: &str) -> String {
     format!("{{\"file\":\"{home}/plan.md\",\"bytes\":3}}\n")
 }
 
-// The clone, 451 open with T2 its one open box, its report written where `report` says so.
+// The clone, 451 open with T2 its one open task, its report written where `report` says so.
 fn world(tag: &str, knob: &str, report: bool) -> World {
     let w = World::new(tag, knob);
-    put(&w.root, &format!("{OPEN}/tasks.md"), &tasks(" "));
+    put(&w.root, &format!("{OPEN}/tasks.md"), "# Tasks\n");
+    tasks_done(&w.root, OPEN, &["T1 one"]);
+    tasks(&w.root, OPEN, &["T2 two"]);
     put(&w.root, &format!("{OPEN}/plan.md"), "# Plan\n");
     put(&w.root, BASELINE, &row(OPEN));
     if report {
@@ -34,13 +36,8 @@ fn world(tag: &str, knob: &str, report: bool) -> World {
     w
 }
 
-fn tasks(mark: &str) -> String {
-    format!("# Tasks\n\n- [x] T1 one\n- [{mark}] T2 two\n")
-}
-
-// `file` of the feature at `home` written, committed and filed; what the filing said.
-fn filed(w: &World, home: &str, name: &str, text: &str) -> String {
-    put(&w.root, &format!("{home}/{name}"), text);
+// What stands in the clone committed and filed; what the filing said.
+fn filed(w: &World) -> String {
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "451: the filing"]);
     let said = file(&w.root, "", &[], None);
@@ -63,16 +60,16 @@ fn stands(w: &World, home: &str) {
 #[test]
 fn a_last_tick_filed_closes_the_feature_and_a_task_filed_on_it_opens_it_again() {
     let w = world("file-staged-shelf", STAGED, true);
-    let said = filed(&w, OPEN, "tasks.md", &tasks("x"));
+    tick(&w.root, OPEN, &["T2"]);
+    let said = filed(&w);
     let moved = "451-x is closed, so moved to specs/closed/features/";
     assert!(said.contains(moved), "{said}");
     stands(&w, CLOSED);
     let subject = git(&w.root, &["log", "-1", "--format=%s", STAGING]);
     assert!(subject.contains(moved), "{subject}");
     // the clone is on it, and a task filed there goes back with the feature
-    let at = w.root.join(CLOSED).join("tasks.md");
-    let text = std::fs::read_to_string(at).unwrap();
-    let said = filed(&w, CLOSED, "tasks.md", &format!("{text}- [ ] T3 three\n"));
+    tasks(&w.root, CLOSED, &["T3 three"]);
+    let said = filed(&w);
     let moved = "451-x is open, so moved to specs/open/features/";
     assert!(said.contains(moved), "{said}");
     stands(&w, OPEN);
@@ -85,7 +82,8 @@ fn a_status_line_that_closes_moves_the_feature_and_waits_for_the_promotion() {
     let w = world("file-staged-shelf-status", knob, true);
     let was = w.rev(DEVELOP);
     let spec = FAITHFUL_SPEC.replace("**Status**: Draft", "**Status**: Withdrawn - no need");
-    let said = filed(&w, OPEN, "spec.md", &spec);
+    put(&w.root, &format!("{OPEN}/spec.md"), &spec);
+    let said = filed(&w);
     stands(&w, CLOSED);
     assert_eq!(w.rev(DEVELOP), was);
     let waits = "to specs/closed/features/451-x: docs/settings/md-size-baseline.jsonl names a file of it there";
@@ -96,9 +94,9 @@ fn a_status_line_that_closes_moves_the_feature_and_waits_for_the_promotion() {
 #[test]
 fn a_closing_held_back_leaves_the_feature_where_it_stood_once() {
     let w = world("file-staged-shelf-held", STAGED, false);
-    let said = filed(&w, OPEN, "tasks.md", &tasks("x"));
+    tick(&w.root, OPEN, &["T2"]);
+    let said = filed(&w);
     assert!(said.contains("held back"), "{said}");
     stands(&w, OPEN);
-    let text = git(&w.root, &["show", &format!("{STAGING}:{OPEN}/tasks.md")]);
-    assert!(text.contains("- [ ] T2 two"), "{text}");
+    assert!(super::holds_task(&w.root, STAGING, "T2"));
 }

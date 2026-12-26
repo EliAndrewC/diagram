@@ -49,8 +49,8 @@ pub(in crate::run) fn world(
     git(&root, &["init", "-q", "-b", "main"]);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
-    let boxes = "- [ ] T01 one\n- [ ] T02 two\n- [ ] T03 three\n- [ ] T04 four\n";
-    put(&root, "specs/open/features/461-x/tasks.md", boxes);
+    let tasks = ["T01 one", "T02 two", "T03 three", "T04 four"];
+    l7r_gate_core::ci::fixtures::tasks(&root, "specs/open/features/461-x", &tasks);
     for (rel, text) in files {
         put(&root, rel, text);
     }

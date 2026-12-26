@@ -231,7 +231,7 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
         let tree = held_repo("stubs-back-unwritable");
         put(&tree, "specs/open/features/9-x/plan.md", "# P\n");
-        put(&tree, "specs/open/features/9-x/tasks.md", "- [x] T7 done\n");
+        l7r_gate_core::ci::fixtures::tasks_done(&tree, "specs/open/features/9-x", &["T7 done"]);
         git(&tree, &["add", "-A"]);
         git(&tree, &["commit", "-qm", "T7 closed"]);
         let stub = l7r_gate_plan::plan::template::stubs("T7")[1].clone();

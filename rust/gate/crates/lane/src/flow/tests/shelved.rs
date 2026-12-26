@@ -17,9 +17,7 @@ const CLOSED: &str = "specs/closed/features/900-flow";
 fn world(tag: &str) -> World {
     let w = World::new(tag);
     git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
-    let tasks = std::fs::read_to_string(w.tree.join(OPEN).join("tasks.md")).unwrap();
-    let tasks = tasks.replace("- [ ] T02", "- [x] T02");
-    put(&w.tree, &format!("{OPEN}/tasks.md"), &tasks);
+    l7r_gate_core::ci::fixtures::tick(&w.tree, OPEN, &["T02"]);
     git(&w.tree, &["add", "-A"]);
     git(&w.tree, &["commit", "-qm", "T02 done"]);
     let tip = git(&w.tree, &["rev-parse", "HEAD"]);
@@ -61,8 +59,10 @@ fn a_hand_in_that_closes_its_feature_moves_it_and_its_ejection_brings_it_back() 
     eject(&lane, "2026-12-24T11:11:46Z", &e).unwrap();
     let all = specs(&w.root);
     assert!(!all.contains(CLOSED), "{all}");
-    let tasks = git(&w.root, &["show", &format!("{STAGING}:{OPEN}/tasks.md")]);
-    assert!(tasks.contains("- [ ] T01"), "{tasks}");
+    assert!(
+        all.contains(&l7r_gate_core::ci::fixtures::task_file(OPEN, "T01")),
+        "{all}"
+    );
 }
 
 // THE LAST BOX TICKED BY A HAND-IN WITH NO CODE, trees starting at `develop`: the feature is closed there at once, with no promotion; the same
@@ -129,12 +129,7 @@ fn starts_to_close(tag: &str, parts: usize) -> usize {
         &w.root,
         &["update-ref", STAGING, &git(c, &["rev-parse", "HEAD"])],
     );
-    let tasks = std::fs::read_to_string(c.join(OPEN).join("tasks.md")).unwrap();
-    put(
-        c,
-        &format!("{OPEN}/tasks.md"),
-        &tasks.replace("- [ ] T01", "- [x] T01"),
-    );
+    l7r_gate_core::ci::fixtures::tick(c, OPEN, &["T01"]);
     put(c, &format!("{OPEN}/report.md"), "# Report\n");
     git(c, &["add", "-A"]);
     git(c, &["commit", "-qm", "900 closed"]);

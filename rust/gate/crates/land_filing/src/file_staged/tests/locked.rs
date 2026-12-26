@@ -9,7 +9,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::{file, file_committed, onto};
-use super::{World, STAGED, TASKS_MD};
+use super::{World, STAGED};
 
 // The lock the tier-cycle's commits in the tree wait on, in the tree's own git directory.
 fn lock_of(tree: &Path) -> PathBuf {
@@ -30,17 +30,18 @@ fn a_filing_holds_the_clone_s_commit_lock_while_it_runs() {
     let w = World::new("file-staged-locked", STAGED);
     crate::held::locks_real();
     w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
-    put(&w.root, TASKS_MD, &super::with_task("T10"));
+    super::with_task(&w.root, "T10");
     let (root, seen) = (w.root.clone(), Cell::new(None));
     let writer = || seen.set(Some(free(&root, 0.0)));
-    let said = file(&w.root, "451: T10 filed", &[], Some(&writer));
+    let said = file(&w.root, "451: T10 filed", &super::own("T10"), Some(&writer));
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(seen.get(), Some(false), "the lock was free mid-filing");
     assert!(free(&w.root, 10.0), "the lock outlived the filing");
     // COMMITTED=1, the tier-cycle's own filing, holds it too
     w.hand_in(&[("rust/second.rs", "fn s() {}\n")]);
-    put(&w.root, TASKS_MD, &super::with_task("T11"));
-    git(&w.root, &["commit", "-qam", "451: T11 filed"]);
+    super::with_task(&w.root, "T11");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "451: T11 filed"]);
     let said = file_committed(&w.root, Some(&writer));
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(seen.get(), Some(false), "the lock was free mid-filing");

@@ -121,7 +121,7 @@ fn snapshots(w: &World) -> Vec<String> {
 // T50's revert, at T18's. Returns the world, T18, T50 and T66's changes, T18's revert and T93.
 fn incident(tag: &str) -> (World, [String; 3], String, String) {
     let (w, _origin) = super::direct::world(tag);
-    handed_in(&w, "T01", "- [ ] T01 a task", "");
+    handed_in(&w, "T01", "T01 a task", "");
     let x18 = hand(&w, "T18", "t18.txt", &[], None);
     let x50 = hand(&w, "T50", "t50.txt", &[], None);
     let x66 = hand(&w, "T66", "t66.txt", &[], None);

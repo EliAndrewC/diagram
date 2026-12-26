@@ -44,11 +44,9 @@ fn world(tag: &str) -> World {
     git(&root, &["init", "-q", "-b", "main"]);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
-    commit(
-        &root,
-        "specs/open/features/461-x/tasks.md",
-        "- [ ] T01 one\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks(&root, "specs/open/features/461-x", &["T01 one"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "c"]);
     let base = at(&root, "Makefile", "done:\n\t@true\n");
     // e's record file beside its code: a revert of e alone puts it back as the tree has it
     put(&root, "specs/open/features/461-x/notes.md", "n\n");

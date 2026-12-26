@@ -220,10 +220,10 @@ fn a_task_of_a_held_category_is_not_started_again_unless_its_hold_goes_on() {
     for goes_on in [false, true] {
         let h = held_as("s1565-category", STATE, "477 T16", "");
         let root = h.common.parent().unwrap();
-        l7r_gate_core::ci::fixtures::put(
+        l7r_gate_core::ci::fixtures::tasks(
             root,
-            "specs/open/features/477-x/tasks.md",
-            "- [ ] T16 [kind: local/tooling] the work\n",
+            "specs/open/features/477-x",
+            &["T16 [kind: local/tooling] the work"],
         );
         let own = Category {
             name: "/tooling".to_owned(),

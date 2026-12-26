@@ -15,10 +15,14 @@ const NOW: &str = "2026-12-20T15:36:43Z";
 #[test]
 fn a_listed_task_set_aside_for_its_size_is_said_once_a_list_and_the_next_picked() {
     let (t, common) = repo("t17-sized");
-    put(
+    l7r_gate_core::ci::fixtures::tasks(
         t.path(),
-        "specs/open/features/494-x/tasks.md",
-        "- [ ] T97 [measure] which, what, how, whether, which, what, how, off the list\n- [ ] T98 [measure] which, what, how, whether, which, what, how\n- [ ] T99 the next\n",
+        "specs/open/features/494-x",
+        &[
+            "T97 [measure] which, what, how, whether, which, what, how, off the list",
+            "T98 [measure] which, what, how, whether, which, what, how",
+            "T99 the next",
+        ],
     );
     git(t.path(), &["add", "-A"]);
     git(t.path(), &["commit", "-qm", "tasks"]);

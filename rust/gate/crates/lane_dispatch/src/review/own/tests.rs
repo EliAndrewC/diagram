@@ -165,13 +165,8 @@ fn a_finding_a_task_line_already_carries_is_named_and_deferred_never_filed_again
     let common = scratch("carry-named-common");
     let check = checked(&common);
     let dir = tree("carry-named");
-    let line =
-        "- [ ] T116 measure T106's after-figure once it runs on main (lane-125 review f2, scope)\n";
-    put(
-        &dir,
-        "specs/open/features/461-x/tasks.md",
-        &format!("{TASKS}{line}"),
-    );
+    let named = "T116 measure T106's after-figure once it runs on main (lane-125 review f2, scope)";
+    l7r_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/461-x", &[named]);
     let head = git(&dir, &["rev-parse", "HEAD"]);
     // the filer, were it asked, would file T09: said beside the name, which it is not
     let (said, code) = super::super::fixed(

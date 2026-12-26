@@ -43,7 +43,7 @@ fn a_blocking_hand_in_whose_mechanism_no_entry_names_is_not_pushed_until_its_ent
     let l = left_to_the_batch(&w, &origin, &before);
     assert!(l["picked"].is_null(), "{l}");
     put(&hand(&w), ENTRY, &entry());
-    let s = handed_in(&w, "T05", "- [ ] T05 [blocking] its entry", "");
+    let s = handed_in(&w, "T05", "T05 [blocking] its entry", "");
     assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
     assert_eq!(bare_main(&origin), s);
 }
@@ -55,7 +55,7 @@ fn a_pick_whose_entry_stands_in_a_change_left_behind_is_not_pushed() {
     let (w, origin) = world("direct-audit-pick");
     let before = bare_main(&origin);
     put(&hand(&w), ENTRY, &entry());
-    handed_in_to(&w, "78-y", "T02", "- [ ] T02 the entry alone", "");
+    handed_in_to(&w, "78-y", "T02", "T02 the entry alone", "");
     put(&hand(&w), AGENT, "---\nname: new-check\n---\n");
     handed_in(&w, "T01", BLOCKING, "");
     assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));

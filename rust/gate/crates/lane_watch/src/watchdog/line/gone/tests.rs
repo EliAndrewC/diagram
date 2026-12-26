@@ -21,11 +21,8 @@ fn own(id: &str) -> String {
 fn world(tag: &str) -> (Told, PathBuf) {
     let dir = repo(tag);
     let root = dir.path();
-    put(
-        root,
-        "specs/open/features/9001-x/tasks.md",
-        "# Tasks\n\n- [ ] T01 a\n- [x] T02 b\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks(root, "specs/open/features/9001-x", &["T01 a"]);
+    l7r_gate_core::ci::fixtures::tasks_done(root, "specs/open/features/9001-x", &["T02 b"]);
     put(root, "specs/open/features/9001-x/spec.md", "# X\n");
     put(root, &format!("{HOME}/S1.md"), &own("S1"));
     put(root, "specs/closed/standalone-tasks/S2.md", &own("S2"));

@@ -75,7 +75,7 @@ fn a_clean_landing_pushes_once_and_ticks_nothing() {
     let (out, err) = fx.said();
     has(&out, OWED_T1);
     assert!(out.ends_with("land: T1 landed, nothing ticked\n"), "{out}");
-    let open = std::fs::read_to_string(fx.root.join("specs/open/features/449-x/tasks.md")).unwrap();
+    let open = listed(&fx.root, "specs/open/features/449-x");
     assert_eq!(open, TASKS);
     assert!(!fx
         .root
@@ -248,7 +248,7 @@ fn a_change_after_the_first_pass_meets_no_tick() {
     let said = fx.said();
     assert_eq!(rc, Ok(0), "{said:?}");
     has(&said.0, "land: T1, T2 not ticked - a landing ticks nothing");
-    assert_eq!(std::fs::read_to_string(d.join("tasks.md")).unwrap(), TASKS);
+    assert_eq!(listed(&fx.root, "specs/open/features/449-x"), TASKS);
     assert!(!d.join("tasks-done.md").exists());
 }
 

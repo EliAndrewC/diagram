@@ -8,10 +8,10 @@ use super::{handed, World, FEATURE, MSG, SPEC, STAGING};
 #[test]
 fn a_blocking_hand_in_that_moves_code_into_tooling_waits_for_the_promotion() {
     let w = World::new("flow-direct-moved");
-    let rel = format!("{SPEC}/tasks.md");
-    let tasks = std::fs::read_to_string(w.tree.join(&rel)).unwrap();
-    let tagged = tasks.replacen("- [ ] T01 ", "- [ ] T01 [blocking] ", 1);
-    put(&w.tree, &rel, &tagged);
+    let own = w
+        .tree
+        .join(l7r_gate_core::ci::fixtures::task_file(SPEC, "T01"));
+    l7r_records::features::task_view::set_field(&own, "blocking", "yes").unwrap();
     put(&w.tree, "rust/x.rs", "fn f() {}\n");
     git(&w.tree, &["add", "-A"]);
     git(&w.tree, &["commit", "-qm", "the code, T01 blocking"]);

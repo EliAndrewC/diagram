@@ -191,7 +191,10 @@ fn a_base_with_no_directory_of_the_feature_is_asked_under_the_candidate_s_name()
     });
     let h = w.change(
         "T01",
-        &[("specs/open/features/470-n/tasks.md", "- [ ] T01 one\n")],
+        &[(
+            "specs/open/features/470-n/tasks/F470.T01.md",
+            "---\nid: F470.T01\ntitle: one\ntype: Lane\n---\n",
+        )],
     );
     git(&w.tree, &["checkout", "-q", "--detach", "origin/main"]);
     assert!(!w.tree.join("specs/open/features/470-n").exists());

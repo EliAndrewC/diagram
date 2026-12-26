@@ -41,11 +41,9 @@ fn lines(entries: &[Value]) -> String {
 fn world(tag: &str, restored: bool) -> World {
     let dir = repo(tag);
     let common = dir.path().join(".git");
-    commit(
-        dir.path(),
-        "specs/open/features/464-x/tasks.md",
-        "- [ ] T01 a task\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/464-x", &["T01 a task"]);
+    git(dir.path(), &["add", "-A"]);
+    git(dir.path(), &["commit", "-qm", "c"]);
     put(dir.path(), "specs/open/features/464-x/plan.md", "### T01\n");
     commit(dir.path(), "rust/a.rs", CODE);
     let change = head(dir.path());
@@ -221,11 +219,9 @@ fn a_change_main_holds_no_patch_of_is_refused_and_a_copy_is_found_by_patch_id() 
 #[test]
 fn a_change_of_the_record_alone_needs_its_patch_only() {
     let w = world("moot-record", true);
-    commit(
-        w.dir.path(),
-        "specs/open/features/464-x/tasks.md",
-        "- [ ] T01 a task\n- [ ] T03 more\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks(w.dir.path(), "specs/open/features/464-x", &["T03 more"]);
+    git(w.dir.path(), &["add", "-A"]);
+    git(w.dir.path(), &["commit", "-qm", "c"]);
     let rec = head(w.dir.path());
     main_at(w.dir.path(), &rec);
     w.add_entry(&json!({"repair": "r56", "kind": "fix", "tasks": ["T03"], "batch": "lane-25", "why": "red", "feature": "464-x", "ejected": [rec]}));
@@ -256,11 +252,9 @@ fn an_entry_naming_no_change_is_refused() {
 #[test]
 fn two_changes_of_one_task_name_it_once() {
     let w = world("moot-two", true);
-    commit(
-        w.dir.path(),
-        "specs/open/features/464-x/tasks.md",
-        "- [ ] T01 a task\n- [ ] T05 more\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks(w.dir.path(), "specs/open/features/464-x", &["T05 more"]);
+    git(w.dir.path(), &["add", "-A"]);
+    git(w.dir.path(), &["commit", "-qm", "c"]);
     let rec = head(w.dir.path());
     main_at(w.dir.path(), &rec);
     let done = json!({"utc": "2026-11-29T21:30:00Z", "event": "done", "handed_in": true, "detail": "464 T01", "commit": rec, "tree": "/t"});
@@ -364,7 +358,7 @@ fn a_red_merge_not_yet_on_main_is_moot_on_a_later_green_run() {
     commit(
         w.dir.path(),
         "specs/open/features/464-x/tasks.md",
-        "- [ ] T01 a task, fixed\n",
+        "# Tasks, fixed\n",
     );
     let fixed = head(w.dir.path());
     main_at(w.dir.path(), &base);

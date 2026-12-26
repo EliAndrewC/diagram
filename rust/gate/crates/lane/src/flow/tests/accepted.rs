@@ -12,7 +12,10 @@ use super::{handed, World, DEVELOP, FEATURE, SPEC, SPEC_MD, STAGING, WORK};
 
 // The other feature the repair spans.
 const OTHER: &str = "specs/open/features/901-flow";
-const OTHER_TASKS: &str = "# Tasks - feature 901\n\n## Tasks\n\n- [ ] T03 [kind: mechanism/tooling] the other feature's task\n      research: rendering\n- [ ] T04 [kind: mechanism/tooling] left open\n      research: rendering\n";
+const OTHER_TASKS: [&str; 2] = [
+    "T03 [kind: mechanism/tooling] the other feature's task",
+    "T04 [kind: mechanism/tooling] left open",
+];
 // A `tasks/` part on `staging` that the work removes.
 const PART: &str = "specs/open/features/900-flow/tasks/02-t09.md";
 // The make-targets page the push's `make-docs` check compares with the Makefile.
@@ -47,7 +50,7 @@ fn on_staging(w: &World, subject: &str) {
 // What stands on `staging` before the work, the pool tree brought to it; then what `staging` gains while the tree is held.
 fn before(w: &World) {
     put(&w.root, PART, "- [ ] T09 a stale copy\n");
-    put(&w.root, &format!("{OTHER}/tasks.md"), OTHER_TASKS);
+    l7r_gate_core::ci::fixtures::tasks(&w.root, OTHER, &OTHER_TASKS);
     put(
         &w.root,
         &format!("{OTHER}/plan.md"),

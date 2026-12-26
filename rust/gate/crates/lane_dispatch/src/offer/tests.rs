@@ -100,11 +100,7 @@ fn no_pick_is_offered_while_every_take_is_refused_for_the_clone_s_own_commits() 
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
-    put(
-        &repo,
-        "specs/open/features/451-x/tasks.md",
-        "- [ ] T3 open\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks(&repo, "specs/open/features/451-x", &["T3 open"]);
     put(&repo, "specs/open/features/451-x/spec.md", OPEN_SPEC);
     git(&repo, &["add", "-A"]);
     git(
@@ -153,11 +149,7 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
-    put(
-        &repo,
-        "specs/open/features/451-x/tasks.md",
-        "- [ ] T3 open\n- [ ] T5 held\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks(&repo, "specs/open/features/451-x", &["T3 open", "T5 held"]);
     put(&repo, "specs/open/features/451-x/spec.md", OPEN_SPEC);
     git(&repo, &["add", "-A"]);
     let id = [
@@ -247,10 +239,14 @@ fn at_a_full_count_a_free_tree_is_offered_only_what_passes_it() {
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
-    put(
+    l7r_gate_core::ci::fixtures::tasks(
         &repo,
-        "specs/open/features/451-x/tasks.md",
-        "- [ ] T3 rust/guard\n- [ ] T4 the round arbiter's fix (ask:x-stuck)\n- [ ] T5 held\n",
+        "specs/open/features/451-x",
+        &[
+            "T3 rust/guard",
+            "T4 the round arbiter's fix (ask:x-stuck)",
+            "T5 held",
+        ],
     );
     put(&repo, "specs/open/features/451-x/spec.md", OPEN_SPEC);
     let commit = |fix: &str| {
@@ -294,10 +290,10 @@ fn a_free_tree_is_offered_no_pick_the_brief_refuses_as_built() {
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
-    put(
+    l7r_gate_core::ci::fixtures::tasks(
         &repo,
-        "specs/open/features/451-x/tasks.md",
-        "- [ ] T3 red on key ff8983905809d86d; bundle it\n- [ ] T4 open\n",
+        "specs/open/features/451-x",
+        &["T3 red on key ff8983905809d86d; bundle it", "T4 open"],
     );
     put(&repo, "specs/open/features/451-x/spec.md", OPEN_SPEC);
     git(&repo, &["add", "-A"]);
@@ -464,8 +460,9 @@ fn a_research_pick_is_passed_over_unnamed_in_the_escape_and_a_documentation_one_
     set(&repo, HAND_IN_BASE, "staged", by).unwrap();
     set(&repo, RUN_DISPATCH, "runner", by).unwrap();
     let common = repo.join(".git");
-    let commit = |tasks: &str| {
-        put(&repo, "specs/open/features/451-x/tasks.md", tasks);
+    let commit = |tasks: &[&str]| {
+        let _ = std::fs::remove_dir_all(repo.join("specs"));
+        l7r_gate_core::ci::fixtures::tasks(&repo, "specs/open/features/451-x", tasks);
         put(&repo, "specs/open/features/451-x/spec.md", OPEN_SPEC);
         git(&repo, &["add", "-A"]);
         let id = ["-c", "user.name=t", "-c", "user.email=t@t"];
@@ -481,17 +478,23 @@ fn a_research_pick_is_passed_over_unnamed_in_the_escape_and_a_documentation_one_
     };
     builder_pool::write(&common, &[free]).unwrap();
     let picked = || crate::dispatch::run::pick(&common, &[], false);
-    commit("- [ ] T3 [kind: docs/map] a page\n- [ ] T4 [kind: mechanism/tooling] code\n");
+    commit(&[
+        "T3 [kind: docs/map] a page",
+        "T4 [kind: mechanism/tooling] code",
+    ]);
     let (name, cmd) = picked().unwrap();
     assert_eq!(name, "451 T4");
     assert!(!cmd.contains("SCHED_OK"), "{cmd}");
-    commit("- [ ] T3 [kind: mechanism/tooling] tick T1 and T2 (make tick)\n- [ ] T4 [kind: mechanism/tooling] code\n");
+    commit(&[
+        "T3 [kind: mechanism/tooling] tick T1 and T2 (make tick)",
+        "T4 [kind: mechanism/tooling] code",
+    ]);
     let (name, cmd) = picked().unwrap();
     assert_eq!((name.as_str(), cmd.contains("451 T3")), ("451 T4", true));
     // a documentation task alone, taken; a research one alone, nothing to start
-    commit("- [ ] T3 [kind: docs/tooling] a page\n");
+    commit(&["T3 [kind: docs/tooling] a page"]);
     assert_eq!(picked().unwrap().0, "451 T3");
-    commit("- [ ] T3 [kind: docs/map] a page\n");
+    commit(&["T3 [kind: docs/map] a page"]);
     assert_eq!(picked(), None);
     // a run list that names it asks for it
     let names = l7r_lane::pool_hold::run::parse("451 T3").unwrap();
@@ -511,8 +514,7 @@ fn the_runner_s_kept_answer_ends_as_the_builder_count_moves() {
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
-    let tasks = "- [ ] T3 open\n- [ ] T5 held\n";
-    put(&repo, "specs/open/features/451-x/tasks.md", tasks);
+    l7r_gate_core::ci::fixtures::tasks(&repo, "specs/open/features/451-x", &["T3 open", "T5 held"]);
     put(&repo, "specs/open/features/451-x/spec.md", OPEN_SPEC);
     let common = repo.join(".git");
     let by = |why| l7r_lane::tiers::By {

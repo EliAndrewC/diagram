@@ -118,16 +118,14 @@ fn a_repair_is_open_until_a_hand_in_names_it_and_is_listed_once() {
 fn a_hand_in_is_landed_by_its_commit_its_ticks_or_its_repair_s_commit() {
     let dir = held_repo("lane-log-landed");
     let root = dir.path();
-    commit(
-        root,
-        "specs/open/features/461-x/tasks.md",
-        "- [x] T01 ticked\n- [ ] T02 open\n",
-    );
-    commit(
-        root,
-        "specs/open/features/462-y/tasks.md",
-        "- [ ] T01 open\n- [x] T02 ticked\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks(root, "specs/open/features/461-x", &["T02 open"]);
+    l7r_gate_core::ci::fixtures::tasks_done(root, "specs/open/features/461-x", &["T01 ticked"]);
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "c"]);
+    l7r_gate_core::ci::fixtures::tasks(root, "specs/open/features/462-y", &["T01 open"]);
+    l7r_gate_core::ci::fixtures::tasks_done(root, "specs/open/features/462-y", &["T02 ticked"]);
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "c"]);
     let held = git(root, &["rev-parse", "HEAD"]);
     // a task of another feature is read by that feature's own tick
     let pool = [

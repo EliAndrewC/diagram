@@ -8,7 +8,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::{file, file_committed};
-use super::{with_task, World, STAGED, TASKS_MD};
+use super::{own, with_task, World, STAGED};
 
 // The tree's HEAD reflog actions newer than `since` entries back from now - each entry's first word (`commit`, `checkout`, `merge`,
 // `reset`), newest first.
@@ -42,7 +42,7 @@ fn a_filing_replaying_onto_a_moved_tip_leaves_the_coordinator_s_tree_where_a_com
 ) {
     let w = World::new("file-staged-by-ref", STAGED);
     let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
-    put(&w.root, TASKS_MD, &with_task("T10"));
+    with_task(&w.root, "T10");
     let before = reflog_len(&w);
     let made = Cell::new(false);
     let agent = || {
@@ -50,7 +50,7 @@ fn a_filing_replaying_onto_a_moved_tip_leaves_the_coordinator_s_tree_where_a_com
             their_commit(&w, "docs/their-draft.md");
         }
     };
-    let said = file(&w.root, "451: T10 filed", &[], Some(&agent));
+    let said = file(&w.root, "451: T10 filed", &own("T10"), Some(&agent));
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stdout.contains("(replayed, 1 commit(s))"),
@@ -186,7 +186,7 @@ fn a_filing_holding_nothing_keeps_the_ref_of_a_clone_that_moved_on() {
 fn a_clone_holding_staging_off_its_first_parent_line_is_filed_by_a_merge_keeping_staging_first() {
     let w = World::new("file-staged-second-parent", STAGED);
     let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
-    put(&w.root, TASKS_MD, &with_task("T10"));
+    with_task(&w.root, "T10");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the clone's own"]);
     git(&w.root, &["merge", "-q", "--no-edit", STAGING]);

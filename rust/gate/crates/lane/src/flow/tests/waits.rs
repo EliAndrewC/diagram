@@ -19,7 +19,7 @@ fn a_waiting_task_s_tree_is_freed_and_the_task_offered_once_its_wait_is_met() {
             Some(Verdict::Idle(i)) => Some(i.pick.tasks),
             _ => None,
         };
-    // T01 is a file of its own, filed onto `staging`
+    // T01's file has words of its own on `staging`
     let own = format!("{SPEC}/tasks/F900.T01.md");
     let filing = w.root.parent().unwrap().join("own-filing");
     let at = filing.to_string_lossy().into_owned();
@@ -27,18 +27,10 @@ fn a_waiting_task_s_tree_is_freed_and_the_task_offered_once_its_wait_is_met() {
         &w.root,
         &["worktree", "add", "-q", "--detach", &at, STAGING],
     );
-    let list = format!("{SPEC}/tasks.md");
-    let text = std::fs::read_to_string(filing.join(&list)).unwrap();
-    let kept = text.lines().filter(|l| !l.starts_with("- [ ] T01"));
-    put(
-        &filing,
-        &list,
-        &(kept.collect::<Vec<_>>().join("\n") + "\n"),
-    );
     let head = "---\nid: F900.T01\ntitle: the flow's work\ntype: Lane\nkind: mechanism/tooling\nresearch: rendering\n---\n\nWhy.\n";
     put(&filing, &own, head);
     git(&filing, &["add", "-A"]);
-    git(&filing, &["commit", "-qm", "900: T01 its own file"]);
+    git(&filing, &["commit", "-qm", "900: T01 reworded"]);
     let to = git(&filing, &["rev-parse", "HEAD"]);
     git(&w.root, &["update-ref", STAGING, &to]);
     git(&w.root, &["worktree", "remove", "--force", &at]);
@@ -55,11 +47,12 @@ fn a_waiting_task_s_tree_is_freed_and_the_task_offered_once_its_wait_is_met() {
     let kept = format!("refs/l7r/keep/900-T01-waits:{WORK}");
     assert_eq!(git(&w.root, &["show", &kept]), "half the flow's work");
     // the coordinator's tree lacks the wait, `staging`'s file has it
-    assert!(!w.coordinator.join(&own).exists());
+    let there = std::fs::read_to_string(w.coordinator.join(&own)).unwrap();
+    assert!(!there.contains("waits-on"), "{there}");
     assert_eq!(w.changed(STAGING), [own]);
     assert_eq!(picked(), None);
     // T02 lands
-    w.file_tasks(&|text| text.replace("- [ ] T02", "- [x] T02"));
+    w.file_tasks(&|tree| l7r_gate_core::ci::fixtures::tick(tree, SPEC, &["T02"]));
     git(&w.root, &["update-ref", DEVELOP, STAGING]);
     assert_eq!(picked(), Some(vec!["T01".to_owned()]));
 }

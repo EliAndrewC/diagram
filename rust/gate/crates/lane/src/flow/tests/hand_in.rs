@@ -31,17 +31,10 @@ pub(super) fn filed(w: &World, files: &[(&str, &str)]) -> String {
     tip
 }
 
-// T01 as a file of its own on `staging`, its line taken from the list, and the pool tree at that commit.
+// T01's file saying `own` on `staging`, and the pool tree at that commit.
 fn t01_a_file(w: &World, own: &str) -> String {
-    let lists = format!("{SPEC}/tasks.md");
-    let text = git(&w.root, &["show", &format!("{STAGING}:{lists}")]) + "\n";
-    let left: String = text
-        .split_inclusive('\n')
-        .filter(|l| !l.starts_with("- [ ] T01 "))
-        .collect();
-    assert_ne!(left, text);
     let open = format!("{SPEC}/tasks/F900.T01.md");
-    let was = filed(w, &[(&lists, &left), (&open, own)]);
+    let was = filed(w, &[(&open, own)]);
     git(&w.tree, &["checkout", "-q", "--detach", &was]);
     was
 }
@@ -231,8 +224,10 @@ fn a_hand_in_refused_for_its_plan_review_is_answered_and_ticks_what_its_section_
     assert_eq!(w.tip(STAGING), was);
     let status = git(&w.tree, &["status", "--porcelain"]);
     assert!(status.contains("notes/"), "{status}");
-    let open = std::fs::read_to_string(w.tree.join(format!("{SPEC}/tasks.md"))).unwrap();
-    assert!(open.contains("- [ ] T01 "), "{open}");
+    assert!(w
+        .tree
+        .join(l7r_gate_core::ci::fixtures::task_file(SPEC, "T01"))
+        .is_file());
     assert_eq!(std::fs::read_to_string(w.tree.join(refs)).unwrap(), base);
     // a refused hand-in logs no line of the usage log
     let usage = || std::fs::read_to_string(w.common.join("l7r-events/usage/usage.jsonl"));
@@ -427,14 +422,8 @@ fn a_hand_in_whose_tree_rolled_the_plan_over_brings_back_no_ticked_task_s_stub()
     put(&other, &plan, &format!("{head}{stub}"));
     staged("900 T02 filed");
     git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
-    // T02 built and ticked on `staging`: its box and its filled section archived
-    let tasks = std::fs::read_to_string(other.join(SPEC).join("tasks.md")).unwrap();
-    let boxed = tasks.lines().find(|l| l.contains("T02 ")).unwrap();
-    let done = boxed.replace("- [ ]", "- [x]");
-    let left = tasks.replace(&format!("{boxed}\n"), "");
-    put(&other, &format!("{SPEC}/tasks.md"), &left);
-    let archived = format!("# Done\n\n{done}\n");
-    put(&other, &format!("{SPEC}/tasks-done.md"), &archived);
+    // T02 built and ticked on `staging`: its file moved to `closed/` and its filled section archived
+    l7r_gate_core::ci::fixtures::tick(&other, SPEC, &["T02"]);
     put(&other, &plan, head);
     let built = "# Plan, done\n\n### T02 (the fix)\n\nBuilt.\n";
     put(&other, &format!("{SPEC}/plan-done.md"), built);
@@ -518,8 +507,7 @@ fn another_feature_s_task_built_here_is_withdrawn_in_the_hand_in_s_commit() {
         &format!("{other}/plan.md"),
         &format!("# Plan\n\n{plan}"),
     );
-    let tasks = "# Tasks\n\n- [ ] T07 the same fault\n- [ ] T08 another\n";
-    put(&w.root, &format!("{other}/tasks.md"), tasks);
+    l7r_gate_core::ci::fixtures::tasks(&w.root, other, &["T07 the same fault", "T08 another"]);
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "another feature"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);

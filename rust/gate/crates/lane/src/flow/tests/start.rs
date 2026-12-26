@@ -10,7 +10,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_os::tempdir::TempDir;
 use l7r_text::builder_pool;
 
-use super::{DEVELOP, FEATURE, PLAN, SPEC, SPEC_MD, STAGING, TASKS, TOOL};
+use super::{DEVELOP, FEATURE, PLAN, SPEC, SPEC_MD, STAGING, TASKS, TASKS_MD, TOOL};
 
 // One file or, holding none, one directory of the made start, by its path there.
 struct Piece {
@@ -82,7 +82,8 @@ fn made() -> TempDir {
     git(&root, &["init", "-q", "-b", "main", "--template="]);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
-    put(&root, &format!("{SPEC}/tasks.md"), TASKS);
+    put(&root, &format!("{SPEC}/tasks.md"), TASKS_MD);
+    l7r_gate_core::ci::fixtures::tasks(&root, SPEC, &TASKS);
     put(&root, &format!("{SPEC}/plan.md"), PLAN);
     put(&root, &format!("{SPEC}/spec.md"), SPEC_MD);
     put(&root, "a.txt", "a\n");

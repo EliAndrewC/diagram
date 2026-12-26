@@ -25,16 +25,11 @@ fn spend(h: &Held) {
         std::fs::write(aside, format!("STATE: attempt {n}, {} tests red\n", 9 - n)).unwrap();
     }
     std::fs::write(h.tree.join("parser.rs"), "fn parse() {}\n").unwrap();
-    let specs = h.tree.join("specs/open/features/477-lane");
-    std::fs::create_dir_all(&specs).unwrap();
-    std::fs::write(specs.join("tasks.md"), "- [ ] T15 another\n").unwrap();
-    // T16's line in a part its tasks rolled over into, read beside tasks.md
-    std::fs::create_dir_all(specs.join("tasks")).unwrap();
-    std::fs::write(
-        specs.join("tasks/01.md"),
-        "- [ ] T16 the parser reads every form\n",
-    )
-    .unwrap();
+    l7r_gate_core::ci::fixtures::tasks(
+        &h.tree,
+        "specs/open/features/477-lane",
+        &["T15 another", "T16 the parser reads every form"],
+    );
 }
 
 // One sweep whose reviewer replies `reply` (a builder writes its prompt to its output, as [`swept`]'s).
@@ -91,7 +86,7 @@ fn a_third_stop_is_reviewed_on_every_attempt_and_continued_with_the_reviewer_s_n
     let asked = verdict(&h, reply);
     let bundle = std::fs::read_to_string(asked["bundle"].as_str().unwrap()).unwrap();
     for held in [
-        "T16 the parser reads every form",
+        "the parser reads every form",
         "attempt 1, 8 tests red",
         "attempt 2, 7 tests red",
         "2 tests of the parser still red",
@@ -100,7 +95,7 @@ fn a_third_stop_is_reviewed_on_every_attempt_and_continued_with_the_reviewer_s_n
     ] {
         assert!(bundle.contains(held), "{held} is not in:\n{bundle}");
     }
-    assert!(!bundle.contains("T15 another"));
+    assert!(!bundle.contains(" another\n"));
     let v = moves_named(&h.common, VERDICT);
     assert_eq!(v.len(), 1);
     assert_eq!(v[0]["verdict"], "CONTINUE");
@@ -483,9 +478,11 @@ fn a_bundle_says_the_line_of_a_task_with_a_file_of_its_own() {
 fn a_bundle_says_a_line_it_cannot_find_and_why_the_runner_ended_an_attempt() {
     let h = spent("t98-no-line");
     std::fs::remove_dir_all(h.tree.join("specs/open/features/477-lane")).unwrap();
-    let other = h.tree.join("specs/open/features/468-lane");
-    std::fs::create_dir_all(&other).unwrap();
-    std::fs::write(other.join("tasks.md"), "- [ ] T16 another feature's\n").unwrap();
+    l7r_gate_core::ci::fixtures::tasks(
+        &h.tree,
+        "specs/open/features/468-lane",
+        &["T16 another feature's"],
+    );
     let mv = json!({"move": crate::dispatch::reap::REAP, "agent_log": "/a/1.log", "why": "its run ended"});
     log::append(&h.common, "2026-12-14T08:02:30Z", moves::MOVE, &mv).unwrap();
     let asked = verdict(&h, "VERDICT: STOP\nWHY: no line.\n");

@@ -66,12 +66,17 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
     };
     let stubbed = format!("{rolled}{STUB}");
     change("plan.md", rolled, stubbed);
-    let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
-    let boxed = format!("{tasks}- [ ] T09 a finding\n");
-    change("tasks.md", tasks, boxed);
+    l7r_gate_core::ci::fixtures::tasks(c, SPEC, &["T09 a finding"]);
+    let own = c.join(l7r_gate_core::ci::fixtures::task_file(SPEC, "T09"));
+    moved.push(Moved {
+        before: None,
+        after: Some(std::fs::read_to_string(&own).unwrap()),
+        path: own,
+    });
     let wrote = Wrote { moved };
     let kept = Reply {
-        stdout: "task-add: T09 filed in specs/open/features/900-flow/tasks.md\n".to_owned(),
+        stdout: "task-add: T09 filed in specs/open/features/900-flow/tasks/F900.T09.md\n"
+            .to_owned(),
         stderr: String::new(),
         code: 0,
     };
@@ -143,9 +148,7 @@ fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
     };
     let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
-    let rel = format!("{SPEC}/tasks.md");
-    let tasks = std::fs::read_to_string(c.join(&rel)).unwrap();
-    put(c, &rel, &format!("{tasks}- [ ] T09 a close-out\n"));
+    l7r_gate_core::ci::fixtures::tasks(c, SPEC, &["T09 a close-out"]);
     git(c, &["add", "-A"]);
     git(c, &["commit", "-qm", "T09 open"]);
     for r in [STAGING, DEVELOP] {
@@ -165,11 +168,11 @@ fn a_tick_filed_after_its_record_waited_stands_on_staging_alone() {
     l7r_records::features::testkit::review(&c.join(SPEC), row);
     let said = file(&[("docs/process/claims-index.json", "{}\n")]);
     assert!(said.contains("not put onto develop at once"), "{said}");
-    let ticked = format!("{tasks}- [x] T09 a close-out\n");
-    let said = file(&[(&rel, &ticked)]);
-    assert!(said.contains("it ticks 900 T09"), "{said}");
-    // open lines and archived ones: the filing archives the tick
-    assert!(w.tasks_at(STAGING).contains("- [x] T09 a close-out"));
+    l7r_gate_core::ci::fixtures::tick(c, SPEC, &["T09"]);
+    let said = file(&[]);
+    let taken = format!("it takes away {SPEC}/tasks/F900.T09.md");
+    assert!(said.contains(&taken), "{said}");
+    assert!(w.ticked_at(STAGING, "T09"));
     let tasks = w.tasks_at(DEVELOP);
     assert!(tasks.contains("- [ ] T09") && !tasks.contains("- [x] T09"));
 }
@@ -188,8 +191,7 @@ fn a_withdrawal_s_tick_filed_by_the_next_filing_reaches_develop_with_its_stub_s_
     };
     let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
-    let [tasks_md, plan_md] = ["tasks.md", "plan.md"].map(|f| format!("{SPEC}/{f}"));
-    let tasks = std::fs::read_to_string(c.join(&tasks_md)).unwrap();
+    let plan_md = format!("{SPEC}/plan.md");
     let plan = std::fs::read_to_string(c.join(&plan_md)).unwrap();
     // a tooling task's stub, its own four questions (S1103), with the Speed-up list that PERF=1 writes after it (S1528)
     let line = "T09 [perf] [kind: local/tooling] cite a rule";
@@ -204,24 +206,19 @@ fn a_withdrawal_s_tick_filed_by_the_next_filing_reaches_develop_with_its_stub_s_
         git(c, &["commit", "-qm", msg]);
         git(c, &["rev-parse", "HEAD"])
     };
-    let opened = format!("{tasks}- [ ] {line}\n");
+    l7r_gate_core::ci::fixtures::tasks(c, SPEC, &[line]);
     let stubbed = format!("{plan}\n{stub}");
-    let start = commit(&[(&tasks_md, &opened), (&plan_md, &stubbed)], "T09 filed");
+    let start = commit(&[(&plan_md, &stubbed)], "T09 filed");
     for r in [STAGING, DEVELOP] {
         git(&w.root, &["update-ref", r, &start]);
     }
     // what `make builder-done ALREADY_BUILT=` commits onto `staging`, the coordinator's tree moved there
-    let ticked = format!("{tasks}- [x] {line}\n");
-    let built = commit(
-        &[(&tasks_md, &ticked), (&plan_md, &plan)],
-        "withdrawn as already built: 900 T09",
-    );
+    l7r_gate_core::ci::fixtures::tick(c, SPEC, &["T09"]);
+    let built = commit(&[(&plan_md, &plan)], "withdrawn as already built: 900 T09");
     git(&w.root, &["update-ref", STAGING, &built]);
     // the next filing
-    commit(
-        &[(&tasks_md, &format!("{ticked}- [ ] T10 filed\n"))],
-        "T10 filed",
-    );
+    l7r_gate_core::ci::fixtures::tasks(c, SPEC, &["T10 filed"]);
+    commit(&[], "T10 filed");
     let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     assert!(w.ticked_at(STAGING, "T09"), "{}", w.tasks_at(STAGING));
@@ -381,30 +378,27 @@ fn a_tick_with_no_plan_review_reaches_neither_branch_and_a_withdrawal_reaches_bo
     let clone = l7r_lane_facts::knobs::clone_of(&w.common);
     l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by()).unwrap();
     l7r_lane::tiers::set(&clone, l7r_lane_facts::knobs::REVIEW_TIER, "builder", by()).unwrap();
-    let rel = format!("{SPEC}/tasks.md");
-    let open = "- [ ] T02 [kind: mechanism/tooling] the flow's second task";
-    let tasks = std::fs::read_to_string(c.join(&rel)).unwrap();
-    assert!(tasks.contains(open));
-    let file = |line: &str| {
-        put(c, &rel, &tasks.replace(open, line));
-        git(c, &["commit", "-qam", "T02 closed"]);
+    let file = || {
+        git(c, &["add", "-A"]);
+        git(c, &["commit", "-qm", "T02 closed"]);
         let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
         assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
         said.stdout
     };
-    let ticked = open.replace("[ ]", "[x]");
-    let said = file(&ticked);
+    l7r_gate_core::ci::fixtures::tick(c, SPEC, &["T02"]);
+    let said = file();
     assert!(
         said.contains("the plan gate refuses it: no plan review recorded"),
         "{said}"
     );
     for branch in [STAGING, DEVELOP] {
-        assert!(w.tasks_at(branch).contains(open), "{branch}");
+        assert!(!w.ticked_at(branch, "T02"), "{branch}");
     }
-    file(&format!(
-        "{ticked} Withdrawn 2026-12-23: measured elsewhere"
-    ));
-    assert!(w.tasks_at(DEVELOP).contains(open));
+    let closed = c.join(format!("{SPEC}/tasks/closed/F900.T02.md"));
+    let why = "2026-12-23: measured elsewhere";
+    l7r_records::features::task_view::set_field(&closed, "withdrawn", why).unwrap();
+    file();
+    assert!(!w.ticked_at(DEVELOP, "T02"));
     assert!(w.promote());
     for branch in [STAGING, DEVELOP] {
         assert!(

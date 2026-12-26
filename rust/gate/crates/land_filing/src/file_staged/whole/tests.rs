@@ -3,8 +3,9 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::{git, put, task_file, tasks, tasks_done, tick};
 use l7r_os::tempdir::TempDir;
+use l7r_records::features::task_view::set_field;
 
 use crate::held::bare as repo;
 use l7r_gate_core::write_executable;
@@ -45,11 +46,13 @@ fn covered(id: &str, by: &str) -> String {
 
 // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
 #[test]
-fn a_covered_row_naming_no_ident_is_refused_once_and_a_task_line_asks_nothing() {
-    let tasks = format!("{SPEC}/tasks.md");
-    let (root, start) = world("whole-idents", &[(&tasks, "- [ ] T1 one\n")]);
+fn a_covered_row_naming_no_ident_is_refused_once_and_a_task_asks_nothing() {
+    let root = repo("whole-idents");
+    tasks(&root, SPEC, &["T1 one"]);
+    let start = commit(&root);
     // a stand that no checkout could be made for: the move can trip no row, so none is made
-    let line = on(&root, &[(&tasks, "- [ ] T1 one\n- [ ] T2 two\n")]);
+    tasks(&root, SPEC, &["T2 two"]);
+    let line = commit(&root);
     assert_eq!(brought_to_develop(&root, &start, &line).unwrap(), [""; 0]);
     let bad = on(&root, &[(LEDGER, &covered("RN-002", "NO_SUCH"))]);
     let said = brought(&root, &line, &bad).unwrap();
@@ -81,24 +84,32 @@ fn a_covered_row_naming_no_ident_is_refused_once_and_a_task_line_asks_nothing() 
     assert_eq!(brought(&root, &bad, &next).unwrap(), [""; 0]);
 }
 
+// Catches a tick, which moves the task's file and adds no line of it, filed unasked: by the words of its title, or by its `rule`.
 // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
 #[test]
-fn a_ticked_line_changing_a_rule_its_history_does_not_name_is_refused() {
-    let tasks = format!("{SPEC}/tasks.md");
+fn a_ticked_task_changing_a_rule_its_history_does_not_name_is_refused() {
     let ident = "docs/process/HELD_RULE";
-    let (root, start) = world(
-        "whole-marker",
+    let root = repo("whole-marker");
+    tasks(&root, SPEC, &["T1 changes HELD_RULE.first", "T2 two"]);
+    let two = root.join(task_file(SPEC, "T2"));
+    set_field(&two, "rule", "adds HELD_RULE.second: a rule in a sentence").unwrap();
+    let start = on(
+        &root,
         &[
-            (&tasks, "- [ ] T1 changes HELD_RULE.first\n"),
             (&format!("{ident}/CLAUDE.md"), "the summary\n"),
             (&format!("{ident}/why.md"), "why\n"),
             (&format!("{ident}/history.md"), "# History\n"),
         ],
     );
-    let ticked = on(&root, &[(&tasks, "- [x] T1 changes HELD_RULE.first\n")]);
+    tick(&root, SPEC, &["T1"]);
+    let ticked = commit(&root);
     let said = brought(&root, &start, &ticked).unwrap();
     let ok = said.len() == 1 && said[0].contains("history.md") && said[0].contains("451 T1");
     assert!(ok, "{said:?}");
+    tick(&root, SPEC, &["T2"]);
+    let next = commit(&root);
+    let said = brought(&root, &ticked, &next).unwrap();
+    assert!(said.len() == 1 && said[0].contains("451 T2"), "{said:?}");
 }
 
 // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
@@ -204,13 +215,16 @@ fn a_feature_moved_whole_asks_for_its_old_directory_alone() {
     let (open, closed) = ("specs/open/features/451-x", "specs/closed/features/451-x");
     let marked = "- [x] T1 changes `HELD_RULE.first`\n- [x] T2 two\n- [x] T3 three\n";
     let page = "docs/process/a-page.md";
-    let (root, start) = world(
-        "whole-moved",
+    let root = repo("whole-moved");
+    tasks(&root, "specs/open/features/452-y", &["T1 a"]);
+    // a task that is a file, finished before the move
+    tasks_done(&root, open, &["T4 changes `HELD_RULE.first`"]);
+    let start = on(
+        &root,
         &[
             (&format!("{open}/tasks.md"), marked),
             (&format!("{open}/plan/01.md"), "a part\n"),
             (&format!("{open}/gone.md"), "a note\n"),
-            ("specs/open/features/452-y/tasks.md", "- [ ] T1 a\n"),
             (page, "see F451/plan/01.md\n"),
         ],
     );

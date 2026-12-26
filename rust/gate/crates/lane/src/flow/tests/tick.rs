@@ -26,10 +26,13 @@ fn a_tick_in_the_coordinator_s_tree_puts_one_commit_on_staging_holding_its_box()
     let said = tick(&w.coordinator, "T02");
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     let tip = w.tip(STAGING);
-    // one commit on `staging`, its parent the tip the tick found: the box ticked where its line stands, T01 left open
+    // one commit on `staging`, its parent the tip the tick found: the task's file moved to `closed/`, T01 left open
     assert_ne!(tip, was, "staging unmoved: {}", said.stdout);
     assert_eq!(w.tip(&format!("{tip}^")), was);
-    assert_eq!(w.changed(&tip), vec![format!("{SPEC}/tasks.md")]);
+    assert_eq!(
+        w.changed(&tip),
+        vec![format!("{SPEC}/tasks/closed/F900.T02.md")]
+    );
     assert!(w.ticked_at(&tip, "T02"), "{}", w.tasks_at(&tip));
     assert!(!w.ticked_at(&tip, "T01"));
     // main and develop unmoved
@@ -44,7 +47,9 @@ fn a_tick_in_a_pool_tree_is_refused_naming_the_hand_in_and_ticks_nothing() {
     let said = tick(&w.tree, "T01");
     assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
     assert!(said.stderr.contains("make builder-done"), "{}", said.stderr);
-    let open = std::fs::read_to_string(w.tree.join(SPEC).join("tasks.md")).unwrap();
-    assert!(open.contains("- [ ] T01"), "{open}");
+    assert!(w
+        .tree
+        .join(l7r_gate_core::ci::fixtures::task_file(SPEC, "T01"))
+        .is_file());
     assert_eq!(w.tip(STAGING), was);
 }

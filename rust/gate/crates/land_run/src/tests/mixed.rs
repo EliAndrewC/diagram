@@ -6,14 +6,14 @@ use std::time::SystemTime;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::{fx, given, has, tasks, Fx, Group, NOTE, PLAN, PLAN_SHA, TASKS};
+use super::{fx, given, has, listed, tasks, Fx, Group, NOTE, OPEN, PLAN, PLAN_SHA, TASKS};
 
 // The fixture with further features beside `449-x`, each holding the same `T1` and `T2`, its plan reviewed CLEAR, on origin/main.
 fn several(tag: &str, names: &[&str]) -> Fx {
     let fx = fx(tag);
     for name in names {
         let d = format!("specs/open/features/{name}");
-        put(&fx.root, &format!("{d}/tasks.md"), TASKS);
+        l7r_gate_core::ci::fixtures::tasks(&fx.root, &d, &OPEN);
         put(&fx.root, &format!("{d}/plan.md"), PLAN);
         let review = format!(
             "{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n"
@@ -84,7 +84,7 @@ fn two_features_land_from_one_gate_and_one_push_neither_ticked() {
     // neither feature's T1 ticked, no tick commit made
     for name in ["449-x", "450-y"] {
         assert_eq!(
-            read(&fx, &format!("specs/open/features/{name}/tasks.md")),
+            listed(&fx.root, &format!("specs/open/features/{name}")),
             TASKS
         );
         assert!(!fx
@@ -121,7 +121,7 @@ fn a_row_names_each_task_as_t_named_it_and_nothing_runs() {
     has(&err, "\n  450:T8: ");
     assert!(!err.contains("449:T1"), "{err}");
     assert!(!fx.log().contains("stamp --check"));
-    assert_eq!(read(&fx, "specs/open/features/449-x/tasks.md"), TASKS);
+    assert_eq!(listed(&fx.root, "specs/open/features/449-x"), TASKS);
 }
 
 #[test]

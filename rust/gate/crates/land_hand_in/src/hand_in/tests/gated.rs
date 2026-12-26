@@ -209,11 +209,7 @@ fn a_build_half_hands_in_with_its_section_still_to_come() {
 // A tree of `kind` holding the feature's last open box.
 fn last(kind: &str) -> (Fx, PathBuf) {
     let (fx, tree) = briefed_as(&format!("hand-in-{kind}-last"), kind);
-    put(
-        &tree,
-        "specs/open/features/449-x/tasks.md",
-        "# Tasks\n\n- [ ] T1 one\n      verify: \n- [x] T2 two\n",
-    );
+    l7r_gate_core::ci::fixtures::tick(&tree, "specs/open/features/449-x", &["T2"]);
     (fx, tree)
 }
 

@@ -1,7 +1,7 @@
 // A FINDING IS CARRIED ONCE. A finding of a batch's review can be filed from two sides, by the fix-up check's carry and by a builder
 // of a repair, and neither sees the other's box while it stands uncommitted in another tree. So both ask [`line`] for the task that
-// carries it already: the findings log's `deferred` line, which every tree of the clone shares, else a task line that is not
-// withdrawn, in the tree or on `staging`, naming both the batch and the finding. The carry then names that task in place of filing,
+// carries it already: the findings log's `deferred` line, which every tree of the clone shares, else a task that is not
+// withdrawn, in the tree or on `staging`, whose title - its own file's, or its line's - names both the batch and the finding. The carry then names that task in place of filing,
 // and `make task-add` refuses ([`refusal`]), the escape `DUPLICATE_OK="<reason>"`.
 //
 // Both words are asked and not the finding's id alone, because an id is `f<n>` and a title may say `f64` of a float. The batch's
@@ -14,10 +14,15 @@ use fancy_regex::Regex;
 use l7r_base::escape::enough;
 use l7r_gate_reviews::reviews::tier_review;
 use l7r_records::features::lookup;
+use l7r_text::names::STANDALONE;
+use l7r_text::py_text::is_standalone;
 
 use crate::re;
 use crate::tick::Env;
 use crate::{reply, Reply};
+
+// The standalone tasks' files, open or closed.
+const STANDALONE_FILES: &str = ":(glob)specs/*/standalone-tasks/*.md";
 
 static BATCH: LazyLock<Regex> = LazyLock::new(|| re(r"\blane-[0-9]+\b"));
 static FINDING: LazyLock<Regex> = LazyLock::new(|| re(r"\bf[0-9]+\b"));
@@ -43,12 +48,14 @@ pub fn line(common: Option<&Path>, root: &Path, batch: &str, finding: &str) -> O
         return Some(task.to_owned());
     }
     let grep = ["grep", "-n", "-w", "-F", "-e", finding];
-    // the open tasks and the parts they roll over into, open or closed
-    let specs = [
+    // the tasks that are lines, and those that are files, open or closed
+    let mut specs = [
         lookup::pathspecs("tasks.md"),
         lookup::pathspecs("tasks/*.md"),
+        lookup::pathspecs("tasks/closed/*.md"),
     ]
     .concat();
+    specs.push(STANDALONE_FILES.to_owned());
     let mut spec = vec!["--"];
     spec.extend(specs.iter().map(String::as_str));
     let here = crate::git(root, &[&grep[..], &["--untracked"], &spec[..]].concat()).1;
@@ -59,9 +66,13 @@ pub fn line(common: Option<&Path>, root: &Path, batch: &str, finding: &str) -> O
         String::from_utf8_lossy(&staged)
     );
     out.lines().find_map(|l| {
-        let l = l.strip_prefix("staging:").unwrap_or(l);
+        let (staged, l) = l.strip_prefix("staging:").map_or((false, l), |l| (true, l));
         let mut parts = l.splitn(3, ':');
         let (path, _, text) = (parts.next()?, parts.next()?, parts.next()?);
+        if text.starts_with("title: ") {
+            let task = task_of_file(path).filter(|_| has_word(text, batch))?;
+            return (!withdrawn(root, staged, path)).then_some(task);
+        }
         let id = TASK
             .captures(text)
             .ok()
@@ -74,6 +85,28 @@ pub fn line(common: Option<&Path>, root: &Path, batch: &str, finding: &str) -> O
         let number = dir.split('-').next()?;
         open.then(|| format!("{number} {id}"))
     })
+}
+
+// The task whose own file is `path`, as `<feature> T<n>` or `standalone S<n>`; none for any other file.
+fn task_of_file(path: &str) -> Option<String> {
+    let file = path.rsplit('/').next()?.strip_suffix(".md")?;
+    lookup::task_file(file)
+        .map(|(feature, id)| format!("{feature} {id}"))
+        .or_else(|| is_standalone(file).then(|| format!("{STANDALONE} {file}")))
+}
+
+// Whether the header of the task's file `path`, on `staging` or in the tree, says it was withdrawn.
+fn withdrawn(root: &Path, staged: bool, path: &str) -> bool {
+    let on: &[&str] = if staged {
+        &["staging"]
+    } else {
+        &["--untracked"]
+    };
+    let grep = ["grep", "-h", "-F", "-e", "withdrawn: "];
+    let held = crate::git(root, &[&grep[..], on, &["--", path]].concat()).1;
+    String::from_utf8_lossy(&held)
+        .lines()
+        .any(|l| l.starts_with("withdrawn: "))
 }
 
 // The batch and the finding a title names, its first word of each form, where the findings log holds that finding of that batch.

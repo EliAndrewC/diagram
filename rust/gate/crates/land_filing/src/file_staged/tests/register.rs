@@ -8,7 +8,7 @@ use l7r_gate_task_base::testkit::quiet_census;
 
 use super::super::super::branches::STAGING;
 use super::super::file;
-use super::{with_task, World, STAGED, TASKS_MD};
+use super::{own, with_task, World, STAGED};
 
 const FIGURES: &str = "docs/process/NO_POLLING/measurements/2026-12-18/trials/results.md";
 const ENTRY: &str = "docs/process/audits/trials.md";
@@ -94,8 +94,8 @@ fn an_older_entrys_fault_is_told_to_a_filing_and_refuses_the_one_that_edits_it()
     git(&w.root, &["commit", "-qm", "a malformed entry"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
     let fault = format!("{ENTRY}: `title:` is missing or empty");
-    put(&w.root, TASKS_MD, &with_task("T10"));
-    let said = file(&w.root, "451: T10 filed", &[], None);
+    with_task(&w.root, "T10");
+    let said = file(&w.root, "451: T10 filed", &own("T10"), None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(!said.stdout.contains(&fault), "{}", said.stdout);
     put(&w.root, "docs/x.md", "x\n");

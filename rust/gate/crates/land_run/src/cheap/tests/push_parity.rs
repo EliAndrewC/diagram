@@ -170,7 +170,8 @@ fn the_record_of_main_s_rewrite_is_where_the_question_reads_it() {
 #[test]
 fn another_feature_in_progress_that_the_delta_touches_is_refused_unless_its_status_closes_it() {
     let fx = fx("parity-other");
-    fx.in_delta("specs/open/features/450-y/tasks.md", "- [ ] T5 five\n");
+    l7r_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/450-y", &["T5 five"]);
+    fx.in_delta("specs/open/features/450-y/notes.md", "y\n");
     let held = "T5 five  <- the active task (make task-start)\n";
     fx.answers
         .holding_by
@@ -190,7 +191,8 @@ fn another_feature_in_progress_that_the_delta_touches_is_refused_unless_its_stat
     );
     drop(asked);
     // a feature the delta touches whose holding answer is clean holds nothing
-    fx.in_delta("specs/open/features/450-w/tasks.md", "- [x] T1 done\n");
+    l7r_gate_core::ci::fixtures::tasks_done(&fx.root, "specs/open/features/450-w", &["T1 done"]);
+    fx.in_delta("specs/open/features/450-w/notes.md", "w\n");
     // a spec directory with no tasks.md asks nothing
     fx.in_delta("specs/open/features/450-z/notes.md", "z\n");
     fx.in_delta(
@@ -219,11 +221,7 @@ fn another_feature_in_progress_that_the_delta_touches_is_refused_unless_its_stat
 #[test]
 fn the_feature_pointer_naming_a_feature_in_progress_is_refused() {
     let fx = fx("parity-pointer");
-    put(
-        &fx.root,
-        "specs/open/features/450-y/tasks.md",
-        "- [ ] T5 five\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/450-y", &["T5 five"]);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "450 on main"]);
     git(&fx.root, &["push", "-q", "origin", "HEAD:main"]);
@@ -257,7 +255,8 @@ fn the_feature_pointer_naming_a_feature_in_progress_is_refused() {
 #[test]
 fn a_landing_ruled_ready_still_asks_every_other_feature_as_the_push_does() {
     let fx = fx("parity-ready");
-    fx.in_delta("specs/open/features/450-y/tasks.md", "- [ ] T5 five\n");
+    l7r_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/450-y", &["T5 five"]);
+    fx.in_delta("specs/open/features/450-y/notes.md", "y\n");
     fx.answers
         .holding_by
         .borrow_mut()

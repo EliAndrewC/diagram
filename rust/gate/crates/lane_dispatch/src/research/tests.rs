@@ -14,17 +14,19 @@ pub(super) struct Site {
 
 impl Site {
     // The repository, its coordinator's tree and `tasks` (`507-dues`, its lines) on `staging`.
-    pub(super) fn new(tag: &str, tasks: &[(&str, &str)]) -> Self {
+    pub(super) fn new(tag: &str, tasks: &[(&str, &[&str])]) -> Self {
         let dir = scratch(tag);
         let main = std::fs::canonicalize(&*dir).unwrap().join("repo");
         put(&main, ".gitignore", ".worktrees/\n");
         put(&main, "page.html", "one\n");
-        for (feature, lines) in tasks {
-            put(
-                &main,
-                &format!("specs/open/features/{feature}/tasks.md"),
-                lines,
-            );
+        for (feature, open) in tasks {
+            // a finished task beside the open ones, never offered
+            let home = format!("specs/open/features/{feature}");
+            l7r_gate_core::ci::fixtures::tasks(&main, &home, open);
+            l7r_gate_core::ci::fixtures::tasks_done(&main, &home, &["T90 [kind: docs/map] done"]);
+            for (own, on) in open.iter().filter_map(|t| t.split_once(", after ")) {
+                waits_on(&main, &home, own.split(' ').next().unwrap(), on);
+            }
             put(
                 &main,
                 &format!("specs/open/features/{feature}/spec.md"),
@@ -114,10 +116,21 @@ pub(super) fn commit(tree: &Path) {
     git(tree, &["commit", "-qam", "a page"]);
 }
 
-const DUES: &str =
-    "# Tasks\n\n- [x] T01 [kind: docs/map] done\n- [ ] T02 [kind: docs/map] The reply\n\
-    - [ ] T03 [kind: local/map] the engine's\n- [ ] T04 [kind: docs/map] what waited, after T02\n\
-    - [ ] T05 [bugfix] [kind: docs/map] a correction\n- [ ] T06 no kind\n";
+// The task `id` of the feature directory `home` waiting on its task `on`, as a filing's `WAITS=` leaves its header.
+pub(super) fn waits_on(root: &Path, home: &str, id: &str, on: &str) {
+    let own = root.join(l7r_gate_core::ci::fixtures::task_file(home, on));
+    let on = own.file_stem().unwrap().to_string_lossy().into_owned();
+    let path = root.join(l7r_gate_core::ci::fixtures::task_file(home, id));
+    l7r_records::features::task_view::set_field(&path, "waits-on", &on).unwrap();
+}
+
+const DUES: &[&str] = &[
+    "T02 [kind: docs/map] The reply",
+    "T03 [kind: local/map] the engine's",
+    "T04 [kind: docs/map] what waited, after T02",
+    "T05 [bugfix] [kind: docs/map] a correction",
+    "T06 no kind",
+];
 
 // Asserts COORDINATOR_KEPT_AWAKE.research_idle.
 #[test]
@@ -126,7 +139,7 @@ fn a_free_place_is_offered_unfiled_work_first_then_the_open_tasks_in_the_policy_
         "research-look",
         &[
             ("507-dues", DUES),
-            ("508-boats", "- [ ] T01 [kind: docs/map] boats\n"),
+            ("508-boats", &["T01 [kind: docs/map] boats"]),
         ],
     );
     let tasks = ["507 T05", "507 T02", "508 T01"].map(str::to_owned);
@@ -160,7 +173,7 @@ fn a_task_taken_held_or_closed_is_not_offered_and_a_claim_lapses_with_its_tree()
         "research-taken",
         &[
             ("507-dues", DUES),
-            ("508-boats", "- [ ] T01 [kind: docs/map] boats\n"),
+            ("508-boats", &["T01 [kind: docs/map] boats"]),
         ],
     );
     let pages = s.made("pages");
@@ -204,8 +217,12 @@ fn a_task_taken_held_or_closed_is_not_offered_and_a_claim_lapses_with_its_tree()
 // Asserts COORDINATOR_KEPT_AWAKE.research_idle.
 #[test]
 fn a_search_waits_while_research_is_put_off_and_nothing_is_looked_for_under_a_pause() {
-    let lines = DUES.replace("The reply\n", "The reply\n      research: sources\n");
-    let s = Site::new("research-off", &[("507-dues", &lines)]);
+    let s = Site::new("research-off", &[("507-dues", DUES)]);
+    let reply = l7r_gate_core::ci::fixtures::task_file("specs/open/features/507-dues", "T02");
+    l7r_records::features::task_view::set_field(&s.main.join(reply), "research", "sources")
+        .unwrap();
+    git(&s.main, &["commit", "-qam", "it searches"]);
+    git(&s.main, &["branch", "-f", "staging"]);
     assert_eq!(s.tasks(), ["507 T05", "507 T02"]);
     s.set(r#"{"research": {"state": "deferred", "why": "w", "who": "E", "utc": "u"}}"#);
     assert_eq!(s.tasks(), ["507 T05"]);

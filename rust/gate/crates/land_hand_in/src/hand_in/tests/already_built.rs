@@ -14,17 +14,29 @@ use l7r_text::builder_pool::{self, Base, Started};
 use super::super::super::tests::has;
 use super::super::staged::BETWEEN;
 use super::super::{built, Close};
-use super::{commit, held, holds, pool, DONE};
+use super::{commit, filed, held, holds, pool, DONE, HOME};
 
 const STAGING: &str = "refs/heads/staging";
-const SPEC: &str = "specs/open/features/9001-x/tasks.md";
-const OPEN: &str = "# Tasks\n\n- [ ] T01 one\n- [ ] T02 two\n";
+
+// 9001's tasks at commit `at`, as every reader lists them.
+fn listed(root: &Path, at: &str) -> String {
+    l7r_records::features::tasks::all_text_at(root, at, "9001")
+}
+
+// The lines [`listed`] has of the task `id`.
+fn of(root: &Path, at: &str, id: &str) -> String {
+    let all = listed(root, at);
+    let mut lines = all.lines().skip_while(|l| !l.contains(&format!("] {id} ")));
+    let first = lines.next().unwrap_or_default().to_owned();
+    let under = lines.take_while(|l| l.starts_with(' '));
+    under.fold(first, |all, l| all + "\n" + l)
+}
 
 // A pool tree held by 9001 T01 at the clone's first commit (the tree's start), and a later commit filing 9001's tasks, which only
 // `staging` holds - as a brief reads a task's line from `staging` while its tree stands at `develop`.
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root, tree) = pool(tag);
-    commit(&root, "9001 filed", &[(SPEC, OPEN)]);
+    filed(&root, "9001 filed", &["T01 one", "T02 two"], &[]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     (dir, root, tree)
 }
@@ -91,18 +103,18 @@ fn an_already_built_task_is_withdrawn_onto_staging_and_its_tree_freed() {
     assert_eq!(said.stdout.lines().count(), 1, "{}", said.stdout);
     has(&said.stdout, "9001 T01 withdrawn as already built");
     has(&said.stdout, "refs/heads/staging moved to it");
-    // staging moved one commit on, its tasks.md the box ticked withdrawn with the evidence, nothing else changed
+    // staging moved one commit on, the task's file closed, withdrawn with the evidence, nothing else changed
     let now = tip(&root);
     assert_eq!(git(&root, &["rev-parse", &format!("{now}^")]), was);
     assert_eq!(
         git(&root, &["show", "--name-only", "--format=", &now]),
-        SPEC
+        format!("{HOME}/tasks/closed/F9001.T01.md")
     );
-    let text = git(&root, &["show", &format!("{now}:{SPEC}")]);
-    let line = text.lines().find(|l| l.contains("T01 one")).unwrap();
-    assert!(line.starts_with("- [x] T01 one Withdrawn "), "{line}");
-    has(line, ": already built - commit 0123abcd holds it");
-    has(&text, "- [ ] T02 two");
+    let line = of(&root, &now, "T01");
+    assert!(line.starts_with("- [x] T01 "), "{line}");
+    has(&line, " one Withdrawn ");
+    has(&line, ": already built - commit 0123abcd holds it");
+    has(&of(&root, &now, "T02"), "- [ ] T02 ");
     let subject = git(&root, &["log", "-1", "--format=%s", &now]);
     has(&subject, "withdrawn as already built: 9001 T01");
     // it names the model the hand-in was given
@@ -120,14 +132,15 @@ fn an_already_built_task_is_withdrawn_onto_staging_and_its_tree_freed() {
 #[test]
 fn a_built_task_with_a_section_of_its_own_is_ticked_and_its_section_kept() {
     let (_dir, root, tree) = world("built-decided");
-    let section = "# Plan\n\n### T01 (why)\n\n- **Approach**: the lock, kept.\n";
-    commit(
+    let section = "### T01 (why)\n\n- **Approach**: the lock, kept.\n";
+    l7r_gate_core::ci::fixtures::task_text(&root, HOME, "T01", section);
+    filed(
         &root,
         "9001 T01: built by hand",
+        &["T03 three"],
         &[
             ("rust/lib.rs", "fn built() {}\n"),
-            ("specs/open/features/9001-x/plan.md", section),
-            (SPEC, &format!("{OPEN}- [ ] T03 three\n")),
+            ("specs/open/features/9001-x/plan.md", "# Plan\n"),
         ],
     );
     git(&root, &["update-ref", STAGING, "HEAD"]);
@@ -167,23 +180,15 @@ fn a_built_task_with_a_section_of_its_own_is_ticked_and_its_section_kept() {
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     has(&said.stdout, "T01 ticked, its plan section kept");
     let now = tip(&root);
-    let at = |text: &str| {
-        let args = [
-            "grep",
-            "-h",
-            "-A1",
-            text,
-            &now,
-            "--",
-            "specs/open/features/9001-x",
-        ];
-        git(&root, &args)
-    };
-    has(&at("T01 one"), "- [x] T01 one");
+    has(&of(&root, &now, "T01"), "- [x] T01 ");
     let note = format!("already built - built by hand (its code: {})", &was[..10]);
-    has(&at("T01 one"), &note);
-    has(&at("T02 two"), "T02 two Withdrawn ");
-    has(&at("the lock, kept"), "the lock, kept");
+    has(&of(&root, &now, "T01"), &note);
+    has(&of(&root, &now, "T02"), " two Withdrawn ");
+    let own = git(
+        &root,
+        &["show", &format!("{now}:{HOME}/tasks/closed/F9001.T01.md")],
+    );
+    has(&own, "the lock, kept");
     assert!(!held(&root));
 }
 
@@ -202,11 +207,11 @@ fn a_task_whose_own_commit_staging_holds_is_closed_naming_it() {
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     let now = tip(&root);
     assert_eq!(git(&root, &["rev-parse", &format!("{now}^")]), was);
-    let text = git(&root, &["show", &format!("{now}:{SPEC}")]);
-    let line = text.lines().find(|l| l.contains("T01 one")).unwrap();
-    assert!(line.starts_with("- [x] T01 one Withdrawn "), "{line}");
+    let line = of(&root, &now, "T01");
+    assert!(line.starts_with("- [x] T01 "), "{line}");
+    has(&line, " one Withdrawn ");
     let named = format!("the coordinator built it (its code: {})", &was[..10]);
-    has(line, &named);
+    has(&line, &named);
     assert!(!held(&root));
 }
 
@@ -234,7 +239,7 @@ fn a_filing_alone_is_refused_with_the_route_for_it_named() {
     // the refusal names the way on: the filing put back, the task listed for the session to file
     let (_dir, root, tree) = world("built-filed");
     let (was, head) = (tip(&root), git(&tree, &["rev-parse", "HEAD"]));
-    put(&tree, SPEC, "# Tasks\n\n- [ ] T03 found\n");
+    l7r_gate_core::ci::fixtures::tasks(&tree, HOME, &["T03 found"]);
     let said = ran(&tree, "commit 0123abcd holds it", Base::Staged);
     refused(&root, &tree, &said, "carries a change", (&was, &head));
     has(&said.stderr, "CANDIDATES as NOT filed");
@@ -280,14 +285,8 @@ fn no_evidence_and_a_withdrawal_task_withdraw_refuses_are_refused_with_nothing_d
         (&was, &head),
     );
     // a box already ticked: task-withdraw's own refusal, the tree put back where it stood
-    commit(
-        &root,
-        "T01 ticked",
-        &[(
-            SPEC,
-            "# Tasks\n\n- [x] T01 one\n- [ ] T02 two\n- [ ] T03 three\n",
-        )],
-    );
+    l7r_gate_core::ci::fixtures::tick(&root, HOME, &["T01"]);
+    filed(&root, "T01 ticked", &["T03 three"], &[]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let was = tip(&root);
     let said = ran(&tree, "commit 0123abcd holds it", Base::Staged);
@@ -296,11 +295,8 @@ fn no_evidence_and_a_withdrawal_task_withdraw_refuses_are_refused_with_nothing_d
 
 // The staging that holds T01 as 9001's last open box.
 fn last_box(root: &Path) -> String {
-    commit(
-        root,
-        "T02 done",
-        &[(SPEC, "# Tasks\n\n- [ ] T01 one\n- [x] T02 two\n")],
-    );
+    l7r_gate_core::ci::fixtures::tick(root, HOME, &["T02"]);
+    commit(root, "T02 done", &[]);
     git(root, &["update-ref", STAGING, "HEAD"]);
     tip(root)
 }
@@ -326,20 +322,9 @@ fn the_feature_s_last_open_box_is_ticked_with_its_report_written() {
     has(&subject, "ticked as already built: 9001 T01");
     let files = git(&root, &["show", "--name-only", "--format=", &now]);
     has(&files, "specs/closed/features/9001-x/report.md");
-    // the box ticked with the evidence as its verify note, wherever the tick's archive put it
-    let ticked = git(
-        &root,
-        &[
-            "grep",
-            "-h",
-            "-A1",
-            "T01 one",
-            &now,
-            "--",
-            "specs/closed/features/9001-x",
-        ],
-    );
-    has(&ticked, "- [x] T01 one");
+    // the task closed with the evidence as its verify note
+    let ticked = of(&root, &now, "T01");
+    has(&ticked, "- [x] T01 ");
     has(
         &ticked,
         "verify: DONE. already built - commit 0123abcd holds it",
@@ -654,8 +639,7 @@ fn a_lost_swap_writes_the_withdrawal_again_on_the_tip_that_stands() {
     // the withdrawal stands on the other filing, which staging still holds
     let parent = git(&root, &["log", "-1", "--format=%s", &format!("{now}^")]);
     assert_eq!(parent, "another filing");
-    let text = git(&root, &["show", &format!("{now}:{SPEC}")]);
-    has(&text, "- [x] T01 one Withdrawn ");
+    has(&of(&root, &now, "T01"), " one Withdrawn ");
 }
 
 // The hand-in's arm: `ALREADY_BUILT` set sends `make builder-done` here, the base read from the clone's switch record.

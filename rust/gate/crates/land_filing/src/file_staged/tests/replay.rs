@@ -11,7 +11,7 @@ use super::super::super::branches::STAGING;
 use super::super::super::carry::pick::filing_held;
 use super::super::file;
 use super::super::replay::nothing_own;
-use super::{at_tip, with_task, World, STAGED, TASKS_MD};
+use super::{at_tip, holds_task, own, with_task, World, STAGED, TASKS_MD};
 
 // The merge commits `staging` holds past `since`.
 fn merges_since(w: &World, since: &str) -> String {
@@ -31,8 +31,8 @@ fn a_diverged_clone_is_replayed_onto_staging_commit_by_commit_and_moved_there() 
     put(&w.root, "docs/a.md", "a\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the clone's first"]);
-    put(&w.root, TASKS_MD, &with_task("T10"));
-    let said = file(&w.root, "451: T10 filed", &[], None);
+    with_task(&w.root, "T10");
+    let said = file(&w.root, "451: T10 filed", &own("T10"), None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stdout.contains("(replayed, 2 commit(s))"),
@@ -51,7 +51,7 @@ fn a_diverged_clone_is_replayed_onto_staging_commit_by_commit_and_moved_there() 
         git(&w.root, &["log", "-1", "--format=%s", &format!("{tip}^")]),
         "the clone's first"
     );
-    assert!(at_tip(&w, TASKS_MD).contains("T10 filed"));
+    assert!(holds_task(&w.root, STAGING, "T10"));
     // the clone moved onto the tip, the hand-in's file with it
     assert_eq!(w.rev("HEAD"), tip);
     assert!(w.root.join("rust/handed.rs").exists());
@@ -109,8 +109,8 @@ fn a_commit_whose_change_the_tip_holds_is_skipped_by_the_replay() {
 fn a_tip_a_hand_in_moved_is_replayed_onto_and_the_clone_moves_there() {
     let w = World::new("file-staged-merge", STAGED);
     let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
-    put(&w.root, TASKS_MD, &with_task("T10"));
-    let said = file(&w.root, "451: T10 filed", &[], None);
+    with_task(&w.root, "T10");
+    let said = file(&w.root, "451: T10 filed", &own("T10"), None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stdout.contains("(replayed, 1 commit(s))"),

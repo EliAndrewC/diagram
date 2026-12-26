@@ -3,22 +3,20 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::{git, put, task_file, tasks};
 use l7r_gate_core::Reply;
 
 use super::super::super::branches::STAGING;
 use super::super::tick::{cli, tick_with};
-use super::{World, STAGED, TASKS_MD};
+use super::{World, HOME, STAGED, TASKS_MD};
 
 // A clone at `knob` whose feature 451 holds T9, T10 and T11 open, committed and filed, so a tick of T9 or T10 closes nothing.
 fn world(tag: &str, knob: &str) -> World {
     let w = World::new(tag, knob);
-    put(
-        &w.root,
-        TASKS_MD,
-        &(super::with_task("T10") + "- [ ] T11 filed\n"),
-    );
-    git(&w.root, &["commit", "-qam", "451: T10 filed"]);
+    put(&w.root, TASKS_MD, "# Tasks\n");
+    tasks(&w.root, HOME, &["T9 nine", "T10 ten", "T11 eleven"]);
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "451: its tasks filed"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
     w
 }
@@ -33,11 +31,12 @@ pub(super) fn tick(tree: &Path, task: &str) -> Reply {
     tick_with(&words(&["451", task, "--note-from-env"]), tree, &env)
 }
 
-fn open(tree: &Path) -> String {
-    std::fs::read_to_string(tree.join(TASKS_MD)).unwrap()
+// Whether `task`'s file stands open in `tree`.
+fn open(tree: &Path, task: &str) -> bool {
+    tree.join(task_file(HOME, task)).is_file()
 }
 
-// The clone's tick commit holds its box ticked in tasks.md alone, and is the commit `staging` takes.
+// The clone's tick commit holds its task's file closed alone, and is the commit `staging` takes.
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn a_tick_in_the_clone_is_committed_and_filed_onto_staging_main_unmoved() {
@@ -54,14 +53,7 @@ fn a_tick_in_the_clone_is_committed_and_filed_onto_staging_main_unmoved() {
     let subject = git(&w.root, &["log", "-1", "--format=%s", &own]);
     assert_eq!(subject, "451 T9 ticked (make tick): verified by the test");
     let changed = git(&w.root, &["show", "--name-only", "--format=", &own]);
-    assert!(changed.contains(TASKS_MD), "{changed}");
-    assert!(
-        !changed.contains("specs/open/features/451-x/tasks-done.md"),
-        "{changed}"
-    );
-    assert!(!changed.contains("rust/lib.rs"), "{changed}");
-    let ticked = git(&w.root, &["show", &format!("{own}:{TASKS_MD}")]);
-    assert!(ticked.contains("- [x] T9"), "{ticked}");
+    assert_eq!(changed, format!("{HOME}/tasks/closed/F451.T9.md"));
     assert!(
         said.stdout
             .contains("tick: left uncommitted, not the tick's own: rust/lib.rs"),
@@ -96,7 +88,7 @@ fn a_tick_in_a_pool_tree_is_refused_naming_the_hand_in() {
     let said = tick(&w.tool, "T9");
     assert_eq!(said.code, 2, "{}", said.stderr);
     assert!(said.stderr.contains("is a builder's pool tree, and a builder's tick is its hand-in's (486 T03, plan D2): make builder-done T=T9 F=451 MSG="), "{}", said.stderr);
-    assert!(open(&w.tool).contains("- [ ] T9"));
+    assert!(open(&w.tool, "T9"));
 }
 
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
@@ -109,7 +101,7 @@ fn off_staged_the_tick_alone_commits_nothing() {
     let head = w.rev("HEAD");
     let said = tick(&w.root, "T9");
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
-    assert!(open(&w.root).contains("- [ ] T10") && open(&w.root).contains("- [x] T9"));
+    assert!(open(&w.root, "T10") && !open(&w.root, "T9"));
     assert_eq!(w.rev("HEAD"), head);
 }
 
@@ -130,7 +122,7 @@ fn the_tick_s_other_forms_and_its_refusals_pass_through_committing_nothing() {
         "{}",
         said.stderr
     );
-    // a task with no open box: the tick's own refusal
+    // a task that is not open: the tick's own refusal
     let said = tick(&w.root, "T77");
     assert_eq!(said.code, 2, "{}", said.stderr);
     assert!(said.stderr.contains("no open task"), "{}", said.stderr);
@@ -140,7 +132,7 @@ fn the_tick_s_other_forms_and_its_refusals_pass_through_committing_nothing() {
     let said = tick(&w.root, "T9");
     assert_eq!(said.code, 2, "{}", said.stderr);
     assert!(said.stderr.starts_with("tick: refused - nothing ticked, as make file-staged would file nothing: unfinished work in the clone"), "{}", said.stderr);
-    assert!(open(&w.root).contains("- [ ] T9"));
+    assert!(open(&w.root, "T9"));
     assert_eq!((w.rev("HEAD"), w.rev(STAGING)), (head, was));
     // a tree in no repository: git's own word, said
     let nowhere = w.dir.join("nowhere");
@@ -180,7 +172,7 @@ fn a_tick_that_stops_itself_stays_committed_and_says_how_to_file_it() {
     let w = world("tick-stops", STAGED);
     // staging has dropped the file the tick writes: no rule lays the tick there
     git(&w.tool, &["checkout", "-q", "--detach", STAGING]);
-    git(&w.tool, &["rm", "-q", TASKS_MD]);
+    git(&w.tool, &["rm", "-q", &task_file(HOME, "T9")]);
     git(&w.tool, &["commit", "-q", "-m", "the tasks dropped"]);
     git(&w.tool, &["update-ref", STAGING, "HEAD"]);
     let was = w.rev(STAGING);

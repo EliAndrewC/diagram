@@ -39,10 +39,19 @@ fn a_change_whose_every_task_runs_a_procedure_replacing_the_plan_review_is_left_
         "docs/process/procedures/keep.md",
         &procedure_file("nothing"),
     );
-    put(
+    l7r_gate_core::ci::fixtures::tasks(
         tree,
-        "specs/open/features/464-x/tasks.md",
-        "# Tasks\n\n- [ ] T01 the bath\n- [ ] T02 [procedure: conv] the wells\n- [ ] T03 [procedure: keep] the gate\n- [x] T04 [procedure: conv] the wall\n",
+        "specs/open/features/464-x",
+        &[
+            "T01 the bath",
+            "T02 [procedure: conv] the wells",
+            "T03 [procedure: keep] the gate",
+        ],
+    );
+    l7r_gate_core::ci::fixtures::tasks_done(
+        tree,
+        "specs/open/features/464-x",
+        &["T04 [procedure: conv] the wall"],
     );
     let conv = hand_in(tree, "docs/process/A/a.md", "464: T02 converted");
     let mixed = hand_in(tree, "rust/b.rs", "464: T01 and T04\n\nDecisions: none");

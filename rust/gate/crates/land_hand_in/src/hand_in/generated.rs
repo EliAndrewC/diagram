@@ -317,8 +317,8 @@ mod tests {
         let lists = "rust/gate/crates/process_checks/src/own.rs";
         for (moved, text, by, asked) in [
             (
-                "specs/open/features/9001-x/tasks.md",
-                "- [ ] T02 FLOW_RULE\n",
+                "specs/open/features/9001-x/tasks/F9001.T02.md",
+                "---\nid: F9001.T02\ntitle: FLOW_RULE\n---\n",
                 own,
                 &[][..],
             ),
@@ -339,8 +339,8 @@ mod tests {
             (writer, "fn reads_more() {}\n", own, &[]),
             // a work of the lists' own crate has its own tool asked for them, whatever moved
             (
-                "specs/open/features/9001-x/tasks.md",
-                "- [ ] T02\n",
+                "specs/open/features/9001-x/tasks/F9001.T02.md",
+                "---\nid: F9001.T02\ntitle: two\n---\n",
                 lists,
                 &["process-idents"],
             ),

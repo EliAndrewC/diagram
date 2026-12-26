@@ -95,10 +95,14 @@ fn filed_then_handed_in(
     commit(&dir, "rust/a.rs", "fn a() {}\n");
     let tip = git(&dir, &["rev-parse", "HEAD"]);
     put(&dir, "specs/open/features/9-a/draft.md", "# Draft\n");
-    commit(&dir, "specs/open/features/8-b/tasks.md", "- [ ] T1 filed\n");
+    l7r_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/8-b", &["T1 filed"]);
+    git(&dir, &["add", "-A"]);
+    git(&dir, &["commit", "-qm", "c"]);
     let head = git(&dir, &["rev-parse", "HEAD"]);
     git(&dir, &["checkout", "-q", "--detach", &tip]);
-    commit(&dir, "specs/open/features/8-b/tasks.md", "- [ ] T1 filed\n");
+    l7r_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/8-b", &["T1 filed"]);
+    git(&dir, &["add", "-A"]);
+    git(&dir, &["commit", "-qm", "c"]);
     let own = git(&dir, &["rev-parse", "HEAD"]);
     commit(&dir, hand_in.0, hand_in.1);
     let last = git(&dir, &["rev-parse", "HEAD"]);

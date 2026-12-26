@@ -13,11 +13,12 @@ fn lane_43(tag: &str) -> Fx {
     let review =
         format!("{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n");
     l7r_records::features::testkit::review(&fx.root.join("specs/open/features/450-y"), &review);
-    put(
+    l7r_gate_core::ci::fixtures::tasks(
         &fx.root,
-        "specs/open/features/450-y/tasks.md",
-        "# Tasks\n\n- [ ] T1 one\n      verify: \n- [ ] T2 two\n- [x] T3 three\n",
+        "specs/open/features/450-y",
+        &["T1 one", "T2 two"],
     );
+    l7r_gate_core::ci::fixtures::tasks_done(&fx.root, "specs/open/features/450-y", &["T3 three"]);
     put(
         &fx.root,
         "specs/open/features/450-y/tasks-done.md",
@@ -128,11 +129,7 @@ fn a_lane_batch_whose_boxes_are_ticked_in_an_archive_part_lands_tickless() {
     let review =
         format!("{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n");
     l7r_records::features::testkit::review(&fx.root.join("specs/open/features/450-y"), &review);
-    put(
-        &fx.root,
-        "specs/open/features/450-y/tasks.md",
-        "# Tasks\n\n- [ ] T1 one\n      verify: \n",
-    );
+    l7r_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/450-y", &["T1 one"]);
     put(
         &fx.root,
         "specs/open/features/450-y/archive/index.json",
@@ -219,10 +216,13 @@ fn a_lane_batch_task_ticked_at_its_promotion_in_the_snapshot_alone_is_dropped() 
     let mut fx = super::fx("ticked-at-promotion");
     // the snapshot: T1's box archived ticked, as develop holds it
     git(&fx.root, &["checkout", "-q", "-b", "snap"]);
-    put(
+    git(
         &fx.root,
-        "specs/open/features/449-x/tasks.md",
-        "# Tasks\n\n- [ ] T2 two\n",
+        &[
+            "rm",
+            "-q",
+            &l7r_gate_core::ci::fixtures::task_file("specs/open/features/449-x", "T1"),
+        ],
     );
     put(
         &fx.root,

@@ -35,12 +35,12 @@ pub(super) fn the_draft_stands(w: &World) {
 #[test]
 fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft_alone() {
     let w = with_a_foreign_draft("file-staged-foreign");
-    put(&w.root, TASKS_MD, &with_task("T10"));
-    let said = file(&w.root, "451: T10 filed", &[], None);
+    with_task(&w.root, "T10");
+    let said = file(&w.root, "451: T10 filed", &own("T10"), None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(
         git(&w.root, &["show", "--format=", "--name-only", "HEAD"]),
-        TASKS_MD
+        task_file(HOME, "T10")
     );
     assert!(
         said.stdout.contains(&format!(
@@ -59,8 +59,8 @@ fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft
     the_draft_stands(&w);
     // a tip a hand-in moved: replayed, the clone moved onto it by a checkout that carries the draft untouched
     let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
-    put(&w.root, TASKS_MD, &with_task("T11"));
-    let said = file(&w.root, "451: T11 filed", &[], None);
+    with_task(&w.root, "T11");
+    let said = file(&w.root, "451: T11 filed", &own("T11"), None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stdout.contains("(replayed, 1 commit(s))"),
@@ -133,8 +133,8 @@ fn a_tip_that_changed_the_drafted_file_leaves_the_clone_at_its_commit_and_the_dr
     let w = with_a_foreign_draft("file-staged-foreign-tip");
     let as_left = format!("{FAITHFUL_SPEC}- as a hand-in left it\n");
     w.hand_in(&[(SPEC_MD, &as_left)]);
-    put(&w.root, TASKS_MD, &with_task("T10"));
-    let said = file(&w.root, "451: T10 filed", &[], None);
+    with_task(&w.root, "T10");
+    let said = file(&w.root, "451: T10 filed", &own("T10"), None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stdout.contains("(replayed, 1 commit(s))"),
@@ -217,7 +217,7 @@ fn a_filing_takes_the_plan_sections_task_add_wrote_and_leaves_any_other_plan_cha
     let both = format!("{PLAN_MD}\n{TASKS_MD}");
     // the template's section, as task-add writes it: filed with the box
     let stub = l7r_gate_plan::plan::template::stubs("T10")[1].clone();
-    put(&w.root, TASKS_MD, &with_task("T10"));
+    put(&w.root, TASKS_MD, &with_line("T10"));
     put(&w.root, PLAN_MD, &with_section(PLAN, &stub));
     let said = file(&w.root, "451: T10 filed", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -300,7 +300,7 @@ const REPORT_MD: &str = "specs/open/features/451-x/report.md";
 #[test]
 fn a_filing_takes_a_feature_s_report_and_its_parts_new_changed_or_removed() {
     let w = with_a_foreign_draft("file-staged-report-parts");
-    put(&w.root, TASKS_MD, &with_task("T10"));
+    with_task(&w.root, "T10");
     put(&w.root, REPORT_MD, "# report\n[a](report/a-1.md)\n");
     put(
         &w.root,
@@ -322,11 +322,11 @@ fn a_filing_takes_a_feature_s_report_and_its_parts_new_changed_or_removed() {
         "specs/open/features/451-x/report.md.bak",
         "a stray\n",
     );
-    let said = file(&w.root, "451: T10 filed, its report", &[], None);
+    let said = file(&w.root, "451: T10 filed, its report", &own("T10"), None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(
         git(&w.root, &["show", "--format=", "--name-only", "HEAD"]),
-        format!("{REPORT_MD}\nspecs/open/features/451-x/report/a-1.md\nspecs/open/features/451-x/report/a-2.md\n{TASKS_MD}")
+        format!("{REPORT_MD}\nspecs/open/features/451-x/report/a-1.md\nspecs/open/features/451-x/report/a-2.md\n{}", task_file(HOME, "T10"))
     );
     assert_eq!(w.rev(STAGING), w.rev("HEAD"));
     the_draft_stands(&w);

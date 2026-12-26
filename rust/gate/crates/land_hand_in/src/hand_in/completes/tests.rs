@@ -94,11 +94,7 @@ fn the_landing_ticks_by_the_shared_reading() {
 #[test]
 fn the_open_tasks_are_read_from_the_tree_s_tasks_md() {
     let t = l7r_os::tempdir::TempDir::new("completes-tree");
-    l7r_gate_core::ci::fixtures::put(
-        &t,
-        "specs/open/features/461-x/tasks.md",
-        "# Tasks\n\n- [ ] T206 the build\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks(&t, "specs/open/features/461-x", &["T206 the build"]);
     let both = tasks(&["T92", "T148"]);
     let asked = |message| super::super::Asked {
         tree: &t,
@@ -180,16 +176,12 @@ fn a_spanning_hand_in_s_bare_id_accounts_for_its_own_feature_s() {
 #[test]
 fn a_rest_filed_in_another_feature_is_read_open_in_its_tasks_md() {
     let t = l7r_os::tempdir::TempDir::new("completes-successor");
-    l7r_gate_core::ci::fixtures::put(
+    l7r_gate_core::ci::fixtures::tasks(
         &t,
-        "specs/open/features/497-x/tasks.md",
-        "# Tasks\n\n- [ ] T51 the measure\n- [ ] T47 other\n",
+        "specs/open/features/497-x",
+        &["T51 the measure", "T47 other"],
     );
-    l7r_gate_core::ci::fixtures::put(
-        &t,
-        "specs/open/features/499-y/tasks.md",
-        "# Tasks\n\n- [ ] T46 the rest\n",
-    );
+    l7r_gate_core::ci::fixtures::tasks(&t, "specs/open/features/499-y", &["T46 the rest"]);
     let t51 = tasks(&["T51"]);
     let said = |line: &str| format!("s\n\nLeaves open: T51 -> {line}");
     let (fine, refused) = (
@@ -222,10 +214,8 @@ fn a_task_its_procedure_closes_out_owes_no_account_of_what_it_filed() {
     let t = l7r_os::tempdir::TempDir::new("completes-procedure");
     let put = |rel: &str, text: &str| l7r_gate_core::ci::fixtures::put(&t, rel, text);
     put("docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
-    put(
-        "specs/open/features/500-x/tasks.md",
-        "# Tasks\n\n- [ ] T50 [procedure: conv] a\n- [ ] T51 b\n",
-    );
+    let open = ["T50 [procedure: conv] a", "T51 b"];
+    l7r_gate_core::ci::fixtures::tasks(&t, "specs/open/features/500-x", &open);
     let refusal = |ids: &[&str], message: &str| {
         super::refusal(&super::super::Asked {
             tree: &t,

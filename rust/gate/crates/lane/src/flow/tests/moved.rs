@@ -20,14 +20,13 @@ use super::{handed, World, DEVELOP, SPEC, STAGING, WORK};
 const TO: &str = "specs/open/features/901-flow-2";
 // Where the move leaves 900, its last open task gone from it.
 const CLOSED: &str = "specs/closed/features/900-flow";
-const TO_TASKS: &str = "# Tasks - feature 901, the flow's successor\n\n## Tasks\n\n\
-- [ ] T01 [kind: mechanism/tooling] the successor's own task\n      research: rendering\n";
+const TO_TASKS: [&str; 1] = ["T01 [kind: mechanism/tooling] the successor's own task"];
 
 const TO_PLAN: &str = "# Plan - feature 901, the flow's successor\n\n## Task sections\n";
 
-// 900 T01's section, the plan review CLEAR for it before the move.
-const PLAN: &str = "# Plan - feature 900, the flow test's feature\n\n## Task sections\n\n\
-### T01 (the flow's first task)\n\n- **Approach**: the flow's work, reviewed before the move.\n";
+const PLAN: &str = "# Plan - feature 900, the flow test's feature\n\n## Task sections\n";
+// 900 T01's section, in its own file, the plan review CLEAR for it before the move.
+const SECTION: &str = "### T01 (the flow's first task)\n\n- **Approach**: the flow's work, reviewed before the move.\n";
 
 // The review's pass as the guards logged it at the agent's return, before the move: naming the old slug and task.
 const SUBJECT: &str =
@@ -51,6 +50,7 @@ fn moved_onto_staging(w: &World, removed: bool) -> (String, String, String) {
         &["worktree", "add", "-q", "--detach", &at, STAGING],
     );
     put(&moving, &format!("{SPEC}/plan.md"), PLAN);
+    l7r_gate_core::ci::fixtures::task_text(&moving, SPEC, "T01", SECTION);
     if !removed {
         put(&moving, &format!("{SPEC}/tasks/F900.T07.md"), FILE);
     }
@@ -66,7 +66,7 @@ fn moved_onto_staging(w: &World, removed: bool) -> (String, String, String) {
     let record = serde_json::json!({"feature": "900-flow", "tasks": reviews});
     l7r_records::features::testkit::review(&moving.join(SPEC), record.to_string());
     put(&moving, &format!("{TO}/spec.md"), "# Feature 901\n\n**Status**: Draft\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n");
-    put(&moving, &format!("{TO}/tasks.md"), TO_TASKS);
+    l7r_gate_core::ci::fixtures::tasks(&moving, TO, &TO_TASKS);
     put(&moving, &format!("{TO}/plan.md"), TO_PLAN);
     // its blocks reviewed CLEAR, as a successor's are before a move goes into it
     let blocks: serde_json::Map<String, serde_json::Value> = l7r_os::plan_text::blocks(TO_PLAN)
@@ -127,17 +127,16 @@ fn by_old(root: &Path) -> (String, String) {
     moved::resolve_args(root, "900", "T01").unwrap()
 }
 
-// 900 T01 moved, 900's directory `removed` or kept, its box open in 901 under its new id: its new (feature, task) and the commit before the
+// 900 T01 moved, 900's directory `removed` or kept, its file open in 901 under its new id: its new (feature, task) and the commit before the
 // move.
 fn moved_box(w: &World, removed: bool) -> (String, String, String) {
     let (feature, task, before) = moved_onto_staging(w, removed);
     assert_eq!(feature, "901");
-    let spec = w.tree.join(TO);
-    let line = std::fs::read_to_string(spec.join("tasks.md")).unwrap();
-    assert!(
-        line.contains(&format!("- [ ] {task} (moved from 900 T01)")),
-        "{line}"
-    );
+    let own = w
+        .tree
+        .join(l7r_gate_core::ci::fixtures::task_file(TO, &task));
+    let text = std::fs::read_to_string(own).unwrap();
+    assert!(text.contains("moved-from: F900.T01"), "{text}");
     assert!(!w.tree.join(SPEC).exists());
     assert_eq!(w.tree.join(CLOSED).exists(), !removed);
     (feature, task, before)
@@ -258,7 +257,7 @@ fn a_task_moved_after_its_code_landed_closes_as_already_built() {
     assert!(said.stdout.contains(&kept), "{}", said.stdout);
     let tip = w.tip(STAGING);
     let tasks = l7r_records::features::tasks::all_text_at(&w.root, &tip, "901");
-    let box_line = format!("- [x] {task} (moved from 900 T01)");
+    let box_line = format!("- [x] {task} [kind: mechanism/tooling] [moved-from: F900.T01]");
     let ticked = tasks
         .split("- [")
         .find(|b| format!("- [{b}").starts_with(&box_line));

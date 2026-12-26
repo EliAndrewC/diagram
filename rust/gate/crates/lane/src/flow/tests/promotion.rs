@@ -9,6 +9,16 @@ use l7r_gate_core::ci::fixtures::git;
 use super::{handed, World, DEVELOP, SPEC, STAGING};
 use crate::lane::tests::{ask_git as ask, fake};
 
+// The file of 901's blocking task, finished.
+const BLOCKING: &str = "specs/open/features/901-b/tasks/closed/F901.T01.md";
+
+// 901's tasks in the lane's tree `lane`: the blocking T01 finished, T09 open, so its close is not asked.
+fn blocking_ticked(lane: &Path) {
+    let spec = "specs/open/features/901-b";
+    l7r_gate_core::ci::fixtures::tasks(lane, spec, &["T09 a later one"]);
+    l7r_gate_core::ci::fixtures::tasks_done(lane, spec, &["T01 [blocking] the lane is broken"]);
+}
+
 // The one walk of a plain hand-in through promotion. QUEUED FOR ONE STAGE AT A TIME: `make lane` reads the hand-in as promotion's until the
 // promotion moves `develop` to it, and as validation's from then on. ONE RUNNER STOPPED, THE OTHER'S WORK GOES ON: validation's runner is
 // stopped while the promotion checks its snapshot, and `develop` still moves to the hand-in. One command that ended both would throw the
@@ -190,8 +200,7 @@ fn promotion_is_not_cut_at_a_blocking_hand_in_short_of_the_mend_of_a_red_answere
     added(&crate::log::path(&w.common), &earlier);
     let lane = w.lane();
     git(&lane, &["checkout", "-q", "--detach", STAGING]);
-    let tasks = "- [x] T01 [blocking] the lane is broken\n- [ ] T09 a later one\n";
-    l7r_gate_core::ci::fixtures::put(&lane, "specs/open/features/901-b/tasks.md", tasks);
+    blocking_ticked(&lane);
     let blocking = onto_staging(&w, &[], "901 T01: the blocking work");
     let done = serde_json::json!({"utc": "2026-12-26T00:08:31Z", "event": "done", "tree": "t", "detail": "901 T01",
         "commit": blocking, "handed_in": true, "base": "staged"});
@@ -396,12 +405,8 @@ fn promoted_but_the_red_change(tag: &str, mends: bool) {
     put("notes/more.txt", "m\n", "901: a sound change");
     let base = put("notes/base.txt", "b\n", "901: what the blocking work uses");
     put("notes/bad.txt", "b\n", "901: a change red for good");
-    let tasks = "- [x] T01 [blocking] the lane is broken\n- [ ] T09 a later one\n";
-    let blocking = put(
-        "specs/open/features/901-b/tasks.md",
-        tasks,
-        "901 T01: the blocking work",
-    );
+    blocking_ticked(&lane);
+    let blocking = put("notes/blocks.txt", "b\n", "901 T01: the blocking work");
     let done = serde_json::json!({"utc": "2026-12-24T00:00:00Z", "event": "done", "tree": "t", "detail": "901 T01",
         "commit": blocking, "handed_in": true, "base": "staged", "built_on": [base]});
     let log = w.common.join(l7r_text::names::POOL_LOG);
@@ -409,8 +414,8 @@ fn promoted_but_the_red_change(tag: &str, mends: bool) {
     std::fs::write(&log, format!("{text}{done}\n")).unwrap();
     let red = |tree: &Path, _: &str| {
         let has = |f: &str| tree.join(f).exists();
-        let absent = has("specs/open/features/901-b/tasks.md") && !has("notes/base.txt");
-        let unmended = mends && !has("specs/open/features/901-b/tasks.md");
+        let absent = has(BLOCKING) && !has("notes/base.txt");
+        let unmended = mends && !has(BLOCKING);
         i32::from(has("notes/bad.txt") || absent || unmended)
     };
     w.promote_by(&red);
@@ -422,7 +427,7 @@ fn promoted_but_the_red_change(tag: &str, mends: bool) {
     let held = git(&w.root, &["ls-tree", "-r", "--name-only", DEVELOP]);
     let has = |f: &str| held.lines().any(|l| l == f);
     assert!(
-        has("specs/open/features/901-b/tasks.md") && has("notes/base.txt") && has("notes/more.txt"),
+        has(BLOCKING) && has("notes/base.txt") && has("notes/more.txt"),
         "{held}"
     );
     assert!(has(super::WORK), "the first hand-in: {held}");
@@ -438,8 +443,7 @@ fn a_hand_in_before_a_blocking_one_that_waits_is_not_blamed_for_the_red_it_mends
     let sound = w.tip(STAGING);
     let bad = onto_staging(&w, &["notes/bad.txt"], "901: a change red for good");
     let lane = w.lane();
-    let tasks = "- [x] T01 [blocking] the lane is broken\n- [ ] T09 a later one\n";
-    l7r_gate_core::ci::fixtures::put(&lane, "specs/open/features/901-b/tasks.md", tasks);
+    blocking_ticked(&lane);
     git(&lane, &["add", "-A"]);
     git(&lane, &["commit", "-qm", "901 T01: the blocking work"]);
     git(&lane, &["update-ref", STAGING, "HEAD"]);
@@ -454,7 +458,7 @@ fn a_hand_in_before_a_blocking_one_that_waits_is_not_blamed_for_the_red_it_mends
     done("901 T01", &w.tip(STAGING), &[&bad]);
     let red = |tree: &Path, _: &str| {
         let has = |f: &str| tree.join(f).exists();
-        i32::from(has("notes/bad.txt") || !has("specs/open/features/901-b/tasks.md"))
+        i32::from(has("notes/bad.txt") || !has(BLOCKING))
     };
     w.promote_by(&red);
     let ejected = || -> Vec<serde_json::Value> {
@@ -665,14 +669,13 @@ fn a_box_the_snapshot_holds_and_a_change_archived_meanwhile_is_promoted_in_the_a
 fn a_blocking_hand_in_with_no_audit_entry_is_promoted_and_kept_off_main() {
     let w = World::new("flow-direct-audit");
     let lane = w.lane();
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    l7r_gate_core::ci::fixtures::tasks(&lane, "specs/open/features/901-b", &["T09 a later one"]);
     let blocking = |task: &str, file: &str, text: &str| {
         git(&lane, &["checkout", "-q", "--detach", STAGING]);
-        // T01's line stays beside T02's, so that the route still reads it as blocking
-        let path = "specs/open/features/901-b/tasks.md";
-        let held = std::fs::read_to_string(lane.join(path))
-            .unwrap_or_else(|_| "- [ ] T09 a later one\n".to_owned());
-        let tasks = format!("{held}- [x] {task} [blocking] the lane is broken\n");
-        l7r_gate_core::ci::fixtures::put(&lane, path, &tasks);
+        // T01's file stays beside T02's, so that the route still reads it as blocking
+        let done = format!("{task} [blocking] the lane is broken");
+        l7r_gate_core::ci::fixtures::tasks_done(&lane, "specs/open/features/901-b", &[&done]);
         l7r_gate_core::ci::fixtures::put(&lane, file, text);
         git(&lane, &["add", "-A"]);
         git(&lane, &["commit", "-qm", &format!("901 {task}: the work")]);

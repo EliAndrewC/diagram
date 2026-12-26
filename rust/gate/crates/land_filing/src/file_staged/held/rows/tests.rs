@@ -3,8 +3,9 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::{git, put, tasks, tick};
 use l7r_os::tempdir::TempDir;
+use l7r_records::features::task_view::set_field;
 
 use crate::held::bare as repo;
 
@@ -14,7 +15,6 @@ const DIR: &str = "specs/open/features/451-x";
 // The record's pages, apart from the names below: the pointer check reads this source too, and none of them is a page of this tree.
 const PAGES: &str = "research/questions";
 const SPEC: &str = "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
-const TASKS: &str = "# Tasks\n\n- [ ] T8 eight\n- [ ] T9 nine\n";
 
 // `files` committed on the tree's HEAD; the commit.
 fn on(root: &Path, files: &[(&str, &str)]) -> String {
@@ -29,6 +29,7 @@ fn on(root: &Path, files: &[(&str, &str)]) -> String {
 // A repository at review-tier `builder` whose feature 451 has a FAITHFUL spec, an open task and no plan review; its commit.
 fn world(tag: &str) -> (TempDir, String) {
     let root = repo(tag);
+    tasks(&root, DIR, &["T8 eight", "T9 nine"]);
     let at = on(
         &root,
         &[
@@ -39,7 +40,6 @@ fn world(tag: &str) -> (TempDir, String) {
             ("research/contents.json", "{\"sections\": []}\n"),
             (&format!("{PAGES}/0001-here.html"), "x\n"),
             (&format!("{DIR}/spec.md"), SPEC),
-            (&format!("{DIR}/tasks.md"), TASKS),
             (&format!("{DIR}/plan.md"), "# Plan\n"),
         ],
     );
@@ -60,17 +60,24 @@ fn why(root: &Path, from: &str, to: &str) -> String {
 #[test]
 fn a_tick_with_no_plan_review_is_held_and_a_withdrawal_is_not() {
     let (root, tip) = world("held-rows-tick");
-    let tasks = format!("{DIR}/tasks.md");
-    let line = TASKS.replace("[ ] T9", "[x] T9");
-    let gone = line.replace("nine\n", "nine Withdrawn 2026-12-21: measured elsewhere\n");
-    let to = on(&root, &[(&tasks, &gone)]);
+    tick(&root, DIR, &["T9"]);
+    let nine = format!("{DIR}/tasks/closed/F451.T9.md");
+    let text = std::fs::read_to_string(root.join(&nine)).unwrap();
+    set_field(
+        &root.join(&nine),
+        "withdrawn",
+        "2026-12-21: measured elsewhere",
+    )
+    .unwrap();
+    let to = on(&root, &[]);
     assert_eq!(held(&root, &tip, &to).unwrap(), []);
-    let ticked = on(&root, &[(&tasks, &line)]);
+    let ticked = on(&root, &[(&nine, &text)]);
     let said = why(&root, &tip, &ticked);
     let gate = "the plan gate refuses it: no plan review recorded";
     assert!(said.starts_with(gate), "{said}");
     // the feature stands refused there: the next filing in it brings nothing
-    let next = on(&root, &[(&tasks, &format!("{line}- [ ] T10 ten\n"))]);
+    tasks(&root, DIR, &["T10 ten"]);
+    let next = on(&root, &[]);
     assert_eq!(held(&root, &ticked, &next).unwrap(), []);
 }
 
@@ -83,15 +90,12 @@ fn a_spec_lint_finding_and_a_pointer_are_held_each_named() {
         &root,
         &[
             (&format!("{DIR}/plan.md"), &plan),
-            (
-                &format!("{DIR}/tasks.md"),
-                &format!("{TASKS}- [ ] T9 again\n"),
-            ),
+            (&format!("{DIR}/tasks.md"), "# Tasks\n\n- [ ] T9 again\n"),
         ],
     );
     let said = why(&root, &tip, &to);
     for part in [
-        "specs/open/features/451-x/tasks.md:5: task id T9 is taken",
+        "specs/open/features/451-x/tasks/F451.T9.md:1: task id T9 is taken",
         &format!(
             "specs/open/features/451-x/plan.md:4: `{PAGES}/0002-gone.html` - no such question file"
         ),

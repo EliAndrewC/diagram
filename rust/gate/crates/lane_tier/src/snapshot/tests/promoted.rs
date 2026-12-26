@@ -2,13 +2,20 @@
 // main does not hold, and no tick commit - a hand-in's commit holds its own tick, so `develop` holds it with the work. A hand-in
 // main already holds, a repair's and a bisection's red change write no line.
 
-use super::direct::{bare_main, handed_in, stepped, world, BLOCKING};
+use super::direct::{bare_main, file_tasks, handed_in, stepped, world, BLOCKING};
 use super::*;
 use crate::snapshot::{direct, promoted};
 
-// A hand-in of feature 77's `task` with `message`: a commit on `staging` adding `box_lines` to its tasks.md, its `done` line
+// A hand-in of feature 77's `task` with `message`: a commit on `staging` filing `open` and holding `done`
+// finished, its `done` line
 // (`detail` `77 <task>`) on the pool's log.
-fn handed_in_saying(w: &World, task: &str, box_lines: &str, message: &str) -> String {
+pub(super) fn handed_in_saying(
+    w: &World,
+    task: &str,
+    open: &str,
+    done: &[&str],
+    message: &str,
+) -> String {
     let side = w.root.with_file_name("say");
     if !side.is_dir() {
         git(
@@ -17,10 +24,8 @@ fn handed_in_saying(w: &World, task: &str, box_lines: &str, message: &str) -> St
         );
     }
     git(&side, &["checkout", "-q", "--detach", STAGING]);
-    let path = side.join("specs/open/features/77-x/tasks.md");
-    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-    let text = std::fs::read_to_string(&path).unwrap_or_default();
-    std::fs::write(&path, format!("{text}{box_lines}\n")).unwrap();
+    file_tasks(&side, "77-x", open);
+    l7r_gate_core::ci::fixtures::tasks_done(&side, "specs/open/features/77-x", done);
     git(&side, &["add", "-A"]);
     git(&side, &["commit", "-qm", message]);
     let sha = git(&side, &["rev-parse", "HEAD"]);
@@ -41,7 +46,7 @@ fn done_line(w: &World, detail: &str, sha: &str) {
     std::fs::write(&log, all).unwrap();
 }
 
-// Feature 77's tasks as `rev` holds them, tasks-done.md with them.
+// Feature 77's tasks as `rev` holds them, the finished with them.
 fn boxes_at(w: &World, rev: &str) -> String {
     l7r_records::features::tasks::all_text_at(&w.root, rev, "77")
 }
@@ -70,7 +75,7 @@ fn a_green_move_writes_its_promoted_line_and_ticks_nothing() {
     let s = handed_in(
         &w,
         "T02",
-        "- [ ] T02 [bugfix] an ordinary fix\n- [ ] T08 nobody's yet",
+        "T02 [bugfix] an ordinary fix\nT08 nobody's yet",
         "fix.txt",
     );
     let name = format!("{}77-T02", l7r_gate_task_base::held::REFS);
@@ -99,7 +104,8 @@ fn a_hand_in_s_own_ticks_reach_develop_with_it() {
     let s = handed_in_saying(
         &w,
         "T02",
-        "- [x] T02 the fix\n- [x] T03 its twin\n- [ ] T04 left alone",
+        "T04 left alone",
+        &["T02 the fix", "T03 its twin"],
         "77 T02: the fix\n\nCompletes: T02\nBuilt here: T03",
     );
     assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
@@ -120,12 +126,7 @@ fn a_hand_in_s_own_ticks_reach_develop_with_it() {
 #[test]
 fn a_hand_in_main_already_holds_is_not_ticked_again_on_develop() {
     let (w, origin) = world("promoted-direct");
-    let s = handed_in(
-        &w,
-        "T01",
-        &format!("{BLOCKING}\n- [ ] T08 nobody's yet"),
-        "",
-    );
+    let s = handed_in(&w, "T01", &format!("{BLOCKING}\nT08 nobody's yet"), "");
     assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
     assert_eq!(w.tip(DEVELOP), s);
     assert_eq!(bare_main(&origin), s);
@@ -151,8 +152,8 @@ fn a_repair_s_hand_in_ticks_nothing() {
 #[test]
 fn a_bisections_green_prefix_writes_its_line_and_ticks_nothing() {
     let (w, _origin) = world("promoted-prefix");
-    let good = handed_in(&w, "T02", "- [ ] T02 the fix\n- [ ] T08 nobody's yet", "");
-    handed_in(&w, "T07", "- [ ] T07 an ordinary task", "bad.txt");
+    let good = handed_in(&w, "T02", "T02 the fix\nT08 nobody's yet", "");
+    handed_in(&w, "T07", "T07 an ordinary task", "bad.txt");
     let make = |tree: &Path, _: &str| i32::from(tree.join("bad.txt").exists()) * 2;
     assert!(stepped(&w, &make, &direct::push, &|_| Ok(())));
     let lines = of(&w, promoted::EVENT);

@@ -15,17 +15,13 @@ fn a_session_s_old_pass_stops_its_filing_until_the_row_is_written() {
     let pass = serde_json::json!({"date": "2026-11-01", "check": "escalation-check", "agent": "flow-own", "segment": 0,
         "subject": "Judge this draft", "wall": "5 s", "tokens": "1k in (0k cached) / 0.5k out"});
     put(&w.common, "check-passes.jsonl", &format!("{pass}\n"));
-    let tasks = std::fs::read_to_string(c.join(SPEC).join("tasks.md")).unwrap();
     let box_added = |id: &str| {
-        put(
-            c,
-            &format!("{SPEC}/tasks.md"),
-            &format!("{tasks}- [ ] {id} filed\n"),
-        );
+        l7r_gate_core::ci::fixtures::tasks(c, SPEC, &[&format!("{id} filed")]);
     };
     // a tool's own commit files
     box_added("T09");
-    git(c, &["commit", "-qam", "T09 filed"]);
+    git(c, &["add", "-A"]);
+    git(c, &["commit", "-qm", "T09 filed"]);
     let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     // the session's own stops

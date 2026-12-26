@@ -54,6 +54,69 @@ pub fn put(dir: &Path, rel: &str, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
+// The open tasks `tasks` of the feature whose directory is `home`, written under `dir` each as its own file, as a filing makes it: a
+// task is `T01 [blocking] its title`, its tags the header's fields. It writes over no file. The feature's `tasks.md`, by which its
+// directory is known for a feature's (`spec_dir::held`), is written with its heading alone where there is none.
+//
+// # Panics
+//
+// Where a file cannot be written, or stands already.
+pub fn tasks(dir: &Path, home: &str, tasks: &[&str]) {
+    let list = format!("{home}/tasks.md");
+    if !dir.join(&list).is_file() {
+        put(dir, &list, "# Tasks\n");
+    }
+    for task in tasks {
+        let (id, title) = task.split_once(' ').unwrap();
+        l7r_records::features::task_view::open_new(&dir.join(home), id, title, "Lane").unwrap();
+    }
+}
+
+// [`tasks`], each finished: its file in the folder `closed` of the feature's tasks.
+//
+// # Panics
+//
+// As [`tasks`] does.
+pub fn tasks_done(dir: &Path, home: &str, done: &[&str]) {
+    tasks(dir, home, done);
+    let ids: Vec<&str> = done.iter().filter_map(|t| t.split(' ').next()).collect();
+    tick(dir, home, &ids);
+}
+
+// The open tasks `ids` of the feature whose directory is `home` finished: each file moved to the folder `closed` beside it, nothing staged.
+//
+// # Panics
+//
+// Where one has no open file.
+pub fn tick(dir: &Path, home: &str, ids: &[&str]) {
+    for id in ids {
+        let open = dir.join(task_file(home, id));
+        let closed = open
+            .with_file_name("closed")
+            .join(open.file_name().unwrap());
+        std::fs::create_dir_all(closed.parent().unwrap()).unwrap();
+        std::fs::rename(open, closed).unwrap();
+    }
+}
+
+// `text` put at the end of the file of the open task `id` of the feature whose directory is `home`: its section, or a box it holds.
+//
+// # Panics
+//
+// Where it has no open file, or it cannot be written.
+pub fn task_text(dir: &Path, home: &str, id: &str, text: &str) {
+    let rel = task_file(home, id);
+    let held = std::fs::read_to_string(dir.join(&rel)).unwrap();
+    put(dir, &rel, &format!("{held}\n{text}"));
+}
+
+// The path of the open task `id` of the feature whose directory is `home`.
+#[must_use]
+pub fn task_file(home: &str, id: &str) -> String {
+    let name = home.rsplit('/').next().unwrap_or_default();
+    format!("{home}/tasks/F{}.{id}.md", l7r_text::names::key_of(name))
+}
+
 // The settings folder moved whole to its new name, a link left at the old one (F503 FR-027), nothing committed.
 //
 // # Panics
@@ -134,4 +197,25 @@ fn based(dir: &Path) {
     git(dir, &["config", "user.name", "t"]);
     commit(dir, "map-data/m.py", "x = 1\n");
     git(dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{scratch, task_file, tasks, tasks_done};
+
+    // Catches a fixture's task the readers would not take for one: each is listed under its id, open or finished, with its tags.
+    #[test]
+    fn a_fixture_s_tasks_are_read_as_filed_ones() {
+        const HOME: &str = "specs/open/features/77-x";
+        let dir = scratch("fixture-tasks");
+        tasks(&dir, HOME, &["T01 [blocking] the lane is broken", "T02 b"]);
+        tasks_done(&dir, HOME, &["T03 c"]);
+        let listed = l7r_records::features::task_view::of_dir(&dir.join(HOME));
+        let lines = |open| l7r_records::features::task_view::lines(&listed, open);
+        let open = lines(true);
+        assert!(open.contains("- [ ] T01 [blocking] "), "{open}");
+        assert!(open.contains(" b\n") && !open.contains("T03"), "{open}");
+        assert!(lines(false).contains("- [x] T03 "));
+        assert!(dir.join(task_file(HOME, "T02")).is_file());
+    }
 }

@@ -3,13 +3,13 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::{git, put, tasks};
 use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::super::super::tests::has;
 use super::super::file;
-use super::super::tests::{World, STAGED, TASKS_MD};
+use super::super::tests::{World, HOME, STAGED};
 use super::{days_ago, refusal};
 
 const COST: &str = "5 s | 1k in (0k cached) / 0.5k out |";
@@ -24,11 +24,7 @@ fn pass(date: &str, subject: &str) -> String {
 fn repo(tag: &str, passes: &str) -> TempDir {
     let dir = TempDir::new(tag);
     crate::held::init(&dir);
-    put(
-        &dir,
-        "specs/open/features/900-flow/tasks.md",
-        "# Tasks\n\n- [ ] T02 two\n",
-    );
+    tasks(&dir, "specs/open/features/900-flow", &["T02 two"]);
     put(&dir, ".git/check-passes.jsonl", passes);
     dir
 }
@@ -50,8 +46,7 @@ fn an_old_pass_of_the_session_s_stops_its_filing_until_the_same_filing_carries_i
         ".git/check-passes.jsonl",
         &pass("2026-11-01", "Judge this draft"),
     );
-    let tasks = std::fs::read_to_string(w.root.join(TASKS_MD)).unwrap();
-    put(&w.root, TASKS_MD, &format!("{tasks}- [ ] T77 filed\n"));
+    tasks(&w.root, HOME, &["T77 filed"]);
     let (head, tip) = (w.rev("HEAD"), w.rev("refs/heads/staging"));
     let said = file(&w.root, "a filing", &[], None);
     assert_eq!(said.code, 2, "{}{}", said.stdout, said.stderr);

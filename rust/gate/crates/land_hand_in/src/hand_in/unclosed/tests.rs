@@ -17,32 +17,24 @@ fn pair(f: &str, t: &str) -> (String, String) {
 fn a_feature_left_with_no_task_and_not_closed_is_found() {
     let dir = held_repo("unclosed-found");
     let gm = "- [ ] GM review (make gm-reviewed F=1)\n";
-    put(
-        &dir,
-        "specs/open/features/9001-x/tasks.md",
-        &format!("- [x] T1 a\n{gm}"),
-    );
-    put(
-        &dir,
-        "specs/open/features/9002-y/tasks.md",
-        &format!("- [ ] T1 a\n{gm}"),
-    );
-    put(
-        &dir,
-        "specs/open/features/9003-z/tasks.md",
-        &format!("- [x] T1 a\n{gm}"),
-    );
+    put(&dir, "specs/open/features/9001-x/tasks.md", gm);
+    put(&dir, "specs/open/features/9002-y/tasks.md", gm);
+    put(&dir, "specs/open/features/9003-z/tasks.md", gm);
     put(
         &dir,
         "specs/open/features/9003-z/gm-review.jsonl",
         "{\"finding\": \"f\"}\n",
     );
-    put(
-        &dir,
-        "specs/open/features/9004-w/tasks.md",
-        &format!("- [x] T1 a\n{gm}"),
-    );
+    put(&dir, "specs/open/features/9004-w/tasks.md", gm);
     put(&dir, "specs/open/features/9004-w/report.md", "# r\n");
+    for name in ["9001-x", "9003-z", "9004-w"] {
+        l7r_gate_core::ci::fixtures::tasks_done(
+            &dir,
+            &format!("specs/open/features/{name}"),
+            &["T1 a"],
+        );
+    }
+    l7r_gate_core::ci::fixtures::tasks(&dir, "specs/open/features/9002-y", &["T1 a"]);
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "start"]);
     let done = ["9001", "9001", "9002", "9003", "9004", "9009"].map(|f| pair(f, "T1"));

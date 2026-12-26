@@ -8,11 +8,8 @@
 fn a_carried_finding_is_filed_tagged_a_local_fix_in_the_domain_of_its_change() {
     let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-kinded");
     let tree = dir.path();
-    l7r_gate_core::ci::fixtures::put(
-        tree,
-        "specs/open/features/477-x/tasks.md",
-        "- [ ] T5 [kind: speed/map] x\n",
-    );
+    let home = "specs/open/features/477-x";
+    l7r_gate_core::ci::fixtures::tasks(tree, home, &["T5 [kind: speed/map] x"]);
     let kinded = |title: &str, parents: &[String]| {
         super::kinded(tree, title, parents).unwrap_or_else(|no| no.why)
     };

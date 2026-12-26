@@ -455,12 +455,7 @@ fn a_check_s_phase_line_in_the_lane_s_tree_is_filed_where_the_attribution_reads_
     };
     l7r_text::builder_pool::write(&b.common, &[lane]).unwrap();
     let land = &b.tree;
-    std::fs::create_dir_all(land.join("specs/open/features/999-other")).unwrap();
-    std::fs::write(
-        land.join("specs/open/features/999-other/tasks.md"),
-        "- [ ] T01 x\n",
-    )
-    .unwrap();
+    l7r_gate_core::ci::fixtures::tasks(land, "specs/open/features/999-other", &["T01 x"]);
     std::fs::create_dir_all(land.join(".tooling")).unwrap();
     std::fs::write(
         land.join(".tooling/feature.json"),

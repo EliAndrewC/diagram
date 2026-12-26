@@ -83,7 +83,7 @@ pub(super) fn world(tag: &str) -> World {
 }
 
 pub(super) fn based(w: World) -> World {
-    handed_in(&w, "T01", "- [ ] T01 a task", "");
+    handed_in(&w, "T01", "T01 a task", "");
     git(&w.root, &["update-ref", DEVELOP, STAGING]);
     w
 }
@@ -613,7 +613,7 @@ fn a_blocking_hand_in_between_a_waiting_dependent_and_its_repair_is_not_taken_fi
     let d = hand(&w, "T62", &[("uses.txt", "u\n")], &[x.clone()]);
     assert!(!step_once(&w));
     let snapshots = of(&w, "snapshot").len();
-    handed_in(&w, "T70", "- [ ] T70 [blocking] the lane is broken", "");
+    handed_in(&w, "T70", "T70 [blocking] the lane is broken", "");
     let r = hand(&w, "T58", &[("mod.txt", "m\n")], &[]);
     assert!(step_once(&w), "the whole tip runs");
     let snaps = of(&w, "snapshot");

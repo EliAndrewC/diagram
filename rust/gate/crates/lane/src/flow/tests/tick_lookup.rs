@@ -12,9 +12,7 @@ use super::{World, STAGING};
 fn a_tick_that_leaves_only_a_lookup_closes_its_feature_and_makes_it_standalone() {
     let w = World::new("flow-tick-lookup");
     let open = "specs/open/features/900-flow";
-    let list = std::fs::read_to_string(w.coordinator.join(open).join("tasks.md")).unwrap();
-    let list = list.replace("- [ ] T01", "- [x] T01");
-    put(&w.coordinator, &format!("{open}/tasks.md"), &list);
+    l7r_gate_core::ci::fixtures::tick(&w.coordinator, open, &["T01"]);
     put(&w.coordinator, &format!("{open}/report.md"), "# r\n");
     let lookup = "---\nid: F900.T03\ntitle: how long a hut ran\ntype: Research\nresearch: physical\n---\n\nWhy.\n";
     put(&w.coordinator, &format!("{open}/tasks/F900.T03.md"), lookup);
