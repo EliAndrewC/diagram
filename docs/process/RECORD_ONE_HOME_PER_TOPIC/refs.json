@@ -1,0 +1,33 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "docs/process/DISAGREEING_DOCUMENTS_SETTLED/refs.json",
+    "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/refs.json",
+    "research/CLAUDE.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/RECORD_ONE_HOME_PER_TOPIC/history.md",
+      "name": "S1900"
+    },
+    {
+      "file": "docs/process/RECORD_ONE_HOME_PER_TOPIC/ident.json",
+      "name": "research/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/RECORD_ONE_HOME_PER_TOPIC/measurements/results/2026-12-26T12-50-31Z/commands.txt",
+      "name": "research/questions"
+    }
+  ],
+  "rules": [
+    {
+      "file": "research/CLAUDE.md",
+      "rule": "RECORD_ONE_HOME_PER_TOPIC.not_written_twice"
+    },
+    {
+      "file": "research/CLAUDE.md",
+      "rule": "RECORD_ONE_HOME_PER_TOPIC.specification_marked"
+    }
+  ]
+}

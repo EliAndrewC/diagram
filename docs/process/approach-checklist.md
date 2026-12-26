@@ -28,6 +28,7 @@ types ask it the rest. A task with no kind tag answers every item.
    the homesteads* - the GM, 2026-10-17.)
 2. **The constraints, listed.** Every rule, threshold, band, cap and seed set the task will be judged against: validators, the
    lane law's rules, size bands, reaches, the cohort.
+<!-- PROCESS: RESEARCH_BEFORE_GUESS.ladder, RESEARCH_BEFORE_GUESS.guess_means_searched -->
 3. **Where each comes from - checked, not remembered.** (tooling too) For each constraint: **R** (research: name the question file its
    `Research:` claim cites), **G** (a GM ruling: quote and date it), or **O** (ours: an implementation detail or a
    convenience). Find it - grep the claim, `make word-origin WORD=` the number - before answering. An **O** constraint is a knob to move,

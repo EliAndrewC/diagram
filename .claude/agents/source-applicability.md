@@ -8,6 +8,7 @@ tools: WebFetch, WebSearch, Read
 ---
 
 <!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes -->
+<!-- PROCESS: SOURCE_JUDGED_BEFORE_USE.judged_first, SOURCE_JUDGED_BEFORE_USE.own_limits_only -->
 <!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->
 
 ## When to dispatch this agent

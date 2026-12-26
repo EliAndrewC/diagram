@@ -1,0 +1,2 @@
+- The sources tagged comparative and the questions that may cite them: a run's `commands.txt`.
+- The bound: a European source without the tag is not seen.

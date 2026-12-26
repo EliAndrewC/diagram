@@ -27,3 +27,9 @@
 - **Reopens**: the record's checks reading less than a whole question.
 - **Measurements**: the pages near the cap
   - `2026-12-23T17-31-51Z`: of 703 question and drawing pages, 36 are over 20,000 bytes as files and 126 over 18,000
+
+## What joins the parts (S1900, 2026-12-26)
+
+- **Weighed**: a line that sums up the other part, against a link that says what it is about.
+- **Taken**: `joins_point`, in the research guide since the first split and until now on no card.
+- **Reopens**: readers who miss, in one part, what only the other says.

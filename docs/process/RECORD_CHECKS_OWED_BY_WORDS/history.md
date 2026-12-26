@@ -185,3 +185,10 @@
   larger part; much of the day's time is the wait for a place.
 - **Taken**: three cheaper changes, filed as S145, S146 and S147.
 - **Reopens**: a median past ten seconds (a GUESS) with those two over half of a run's processor time.
+
+## The boxes of a physical task (2026-12-26, S1900)
+
+- **Weighed**: the boxes left to the workflow's guide, a decision of their own, or a rule here.
+- **Taken**: `task_boxes`, here: they say which checks a piece of research owes, as the rest of this card does. No behavior changes.
+- **Rejected**: their own: a check added to the record would be weighed in both.
+- **Reopens**: a check of the record that a task owes and no box asks.

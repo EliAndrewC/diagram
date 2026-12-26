@@ -3,7 +3,7 @@
 
 Load this file when: you add a kind of thing to a map, a rule of placement, a check, a probe or a new file the engine reads; or you
 change a page, the pool, or a test that draws a map; or you leave a decision open; or you draw a new map,
-convert a kind of map, or start a tier's generator.
+convert a kind of map, or start a tier's generator; or you change what a map says of how a place was.
 
 Answer the questions of your occasion in the task's plan section, a line each. Each names the decision it holds; `make process-rule
 RULES="<IDENT>.<rule>"` prints the rule with its reason. No tool asks these questions.
@@ -140,3 +140,16 @@ RULES="<IDENT>.<rule>"` prints the rule with its reason. No tool asks these ques
     <!-- PROCESS: PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS.pin_questioned -->
     <!-- PROCESS: PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS.computed_not_pinned -->
     <!-- PROCESS: PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS.check_reads_current -->
+
+## A change to what a map says of the world
+
+25. **What was it really, does the design match that, and what decided it in the world?** Name the finding in the record, not a rule that
+    claims it. <!-- PROCESS: GROUNDING_AT_BOTH_ENDS.opening_analysis -->
+    <!-- PROCESS: GROUNDING_AT_BOTH_ENDS.finding_not_claim -->
+26. **What does the drawn picture show, held against those findings?** Which season, whose field, how many? Look at the picture and not the
+    code. <!-- PROCESS: GROUNDING_AT_BOTH_ENDS.picture_checked -->
+27. **Whose practice is it, and of what age?** China's for the land, Japan's to settle a doubt; a premodern source for the form.
+    <!-- PROCESS: CHINA_FIRST_THEN_JAPAN.china_decides, CHINA_FIRST_THEN_JAPAN.canon_wins -->
+    <!-- PROCESS: PREMODERN_FORMS_ONLY.modern_form_dropped, PREMODERN_FORMS_ONLY.own_request_too -->
+28. **Which of the five labels does each choice carry, and where is its reason?**
+    <!-- PROCESS: RENDERING_DECISION_LABELED.five_classes, RENDERING_DECISION_LABELED.why_beside_rule -->

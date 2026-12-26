@@ -1,0 +1,2 @@
+- The cited sources whose first region tag is China and those whose is Japan: a run's `commands.txt`.
+- The bound: it counts sources and not which country a map followed; Japanese sources serve the cultural layer too.

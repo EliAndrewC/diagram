@@ -3,8 +3,12 @@
   "citations": [],
   "named_by": [
     ".tooling/logs/claims-section-words.jsonl",
+    "docs/process/ATTESTED_FORMS_ROLLED/history.md",
+    "docs/process/ATTESTED_FORMS_ROLLED/refs.json",
     "docs/process/BUILDINGS_TAKE_RECORDED_FORM/refs.json",
     "docs/process/MAPS_FOLLOW_RESEARCH_UNASKED/refs.json",
+    "docs/process/PREMODERN_FORMS_ONLY/history.md",
+    "docs/process/PREMODERN_FORMS_ONLY/refs.json",
     "map-data/buildings/checklist.md",
     "map-data/buildings/programs/magistracies/part-3.md"
   ],

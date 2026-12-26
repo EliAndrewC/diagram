@@ -1,0 +1,22 @@
+{
+  "label": "RULED",
+  "summary": "What is known of a subject, what was decided from it and the rule a map follows stand on one page of the record",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "two texts of one rule found to disagree"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "the part of research/CLAUDE.md on who the record is for, read with every file of the record"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the specifications waiting for a generator, counted by the command in a run's commands.txt"
+    }
+  ]
+}

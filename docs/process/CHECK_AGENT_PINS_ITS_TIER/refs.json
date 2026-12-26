@@ -19,6 +19,9 @@
     }
   ],
   "named_by": [
+    "docs/process/CHEAPER_CHECK_PROVED/CLAUDE.md",
+    "docs/process/CHEAPER_CHECK_PROVED/history.md",
+    "docs/process/CHEAPER_CHECK_PROVED/refs.json",
     "docs/process/feature-work/part-2.md",
     "rust/gate/crates/checks/src/checks/documents/agent_models.rs"
   ],
@@ -41,6 +44,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/CHEAPER_CHECK_PROVED/CLAUDE.md",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
     {
       "file": "docs/process/feature-work/part-2.md",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"

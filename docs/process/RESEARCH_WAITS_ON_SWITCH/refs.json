@@ -141,6 +141,11 @@
     "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
     "docs/process/MISSING_SETTINGS_RECORD_SAID/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/CLAUDE.md",
+    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
+    "docs/process/RESEARCH_BEFORE_GUESS/CLAUDE.md",
+    "docs/process/RESEARCH_BEFORE_GUESS/history.md",
+    "docs/process/RESEARCH_BEFORE_GUESS/refs.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/audits/citation-trials/524-T48.md",
@@ -408,6 +413,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "rule": "RESEARCH_WAITS_ON_SWITCH.asked_at_filing"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/CLAUDE.md",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.boxes_answered"
     },
     {
       "file": "docs/process/claims-index.json",

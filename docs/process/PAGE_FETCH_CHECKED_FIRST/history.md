@@ -40,3 +40,10 @@
 - **Rejected**: the archive's notice in this decision too: `ARCHIVE_READ_BEFORE_WEB.held_fetch_told` already holds it.
 - **Reopens**: a change to one half that the other does not share, such as a list of sites blocked for another reason than being AI-generated.
 - **Measurements**: none of its own.
+
+## A banned source, named on the card (2026-12-26, S1900)
+
+- **Weighed**: a decision of its own for banned sources, against a rule here.
+- **Taken**: `banned_at_citation`, here: which sites are refused and which sources are, was one ruling (312). No behavior changes.
+- **Rejected**: its own: the list of sites and the list of sources are read by one check for one reason.
+- **Reopens**: a source banned that is on no page of the web.

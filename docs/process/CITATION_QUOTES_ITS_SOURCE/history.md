@@ -36,3 +36,17 @@
   intro concern how a page reads, and are not this rule's.
 - **Rejected**: `RECORD_CHECKS_OWED_BY_WORDS`: it says when an agent's check is owed, and the build reads every note each time.
 - **Reopens**: a note that keeps every rule here refused by the build, or one that breaks a rule here built.
+
+## What a note without a source may say (2026-09-12, 235; placed 2026-12-26, S1900)
+
+- **Weighed**: our own decisions counted among the notes that lack a source, against a form of their own.
+- **Taken**: `grounds_closed_list`. The GM asked for it: 235 request.md. With it `read_before_cited` (195) and `absence_backs_silence` (232, 292), whose words
+  stood in the research guide alone.
+- **Rejected**: a decision for each form of note: changing one means weighing the others again.
+- **Reopens**: a reason for owing no source that none of the six covers.
+
+## The exact page linked (2026-10-19, 407 and 420)
+
+- **Weighed**: each footnote held to its entry's first address, against a link to the page that shows the words.
+- **Taken**: `exact_page_linked`. The GM allowed it for two works (407); the round arbiter widened it to any (ask:420-timkovski-first-url).
+- **Reopens**: links to exact pages that no entry names.

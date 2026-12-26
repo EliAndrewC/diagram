@@ -303,7 +303,10 @@
     "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/refs.json",
     "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/history.md",
     "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/refs.json",
+    "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/SOURCE_JUDGED_BEFORE_USE/CLAUDE.md",
+    "docs/process/SOURCE_JUDGED_BEFORE_USE/refs.json",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/audits/citation-trials/523-T90.md",
     "docs/process/audits/record-owed-notes-store.md",
@@ -380,6 +383,10 @@
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
       "name": "S147"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
+      "name": "S1900"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",

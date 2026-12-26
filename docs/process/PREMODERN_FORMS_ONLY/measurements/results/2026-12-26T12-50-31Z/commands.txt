@@ -1,0 +1,2 @@
+# at 22f78388e5
+git grep -hoE 'period=[a-z-]+' -- research/sources/010-works-cited | sort | uniq -c    # 3,290 premodern, 276 modern-preindustrial, 319 present-day, 113 timeless, 2 fiction

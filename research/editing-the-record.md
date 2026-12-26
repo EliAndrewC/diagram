@@ -32,6 +32,7 @@ nothing under `/diagram`; four or more of one check go as one `check-wave` workf
 tag>` runs a prepass over a whole section. A report's findings are applied in ONE turn - every turn re-reads the whole
 context. Which checks a change owes: [`record-checks.md`](record-checks.md).
 
+<!-- PROCESS: RESEARCH_SESSION_LOAD_CAPPED.four_questions, RESEARCH_SESSION_LOAD_CAPPED.ten_keys -->
 **Write sessions.** Over the cap (four questions, ten new registry keys) the runner names the split (`<g>a-write.md`,
 `<g>b-write.md`); at the eleventh key, finish the question in hand, write the unreached items to `$L7R_CONTINUE` as a
 brief of the same shape, commit and stop. Escapes, logged: `WRITE_CAP_OK='<reason>'`, `KEY_CAP_OK='<reason>'`.

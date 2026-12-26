@@ -5,6 +5,8 @@ A page is checked before it is fetched: a blocked site is never read, and what t
 - `blocked_never_stored`: such a URL is refused by the sources-consulted ledger, the page cache, the archive, the not-kept list and the
   attempts log. It is not written up as a source considered and rejected.
 - `blocked_never_cited`: the record's build refuses a registry entry or a footnote that links one.
+- `banned_at_citation`: a source forbidden for another reason than being written by a machine is refused where it is cited, by a pattern over
+  its address in `research/banned-citations.json`. Its site can still be read.
 - `gm_adds_a_domain`: each entry carries the GM's approval, its date and words; a list with an entry lacking them is refused whole. A
   session or an agent may propose a domain, never add one.
 - `every_read_recorded`: `make source-pages`, `make archive`, `make archive-find`, a `WebFetch` and a shell fetch each add a line to

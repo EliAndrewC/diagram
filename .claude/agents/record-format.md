@@ -9,6 +9,7 @@ tools: Read, Grep
 
 <!-- PROCESS: RECORD_PAGE_WRITTEN_FOR_READER.format_checked -->
 <!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes -->
+<!-- PROCESS: CHEAPER_CHECK_PROVED.every_candidate_ruled -->
 <!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->
 
 ## What you check

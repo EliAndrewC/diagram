@@ -1,0 +1,60 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/research-pass.md",
+      "citation": "<!-- PROCESS: CHINA_FIRST_THEN_JAPAN.china_decides, CHINA_FIRST_THEN_JAPAN.both_recorded -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: CHINA_FIRST_THEN_JAPAN.china_decides, CHINA_FIRST_THEN_JAPAN.canon_wins -->"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/research-pass.md",
+    "docs/process/MONEY_SOURCES_ONLY_COMPARED/history.md",
+    "docs/process/MONEY_SOURCES_ONLY_COMPARED/refs.json",
+    "docs/process/PERIOD_DEFAULTS_EDO_SENGOKU/refs.json",
+    "docs/process/map-work-checklist.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/CHINA_FIRST_THEN_JAPAN/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/CHINA_FIRST_THEN_JAPAN/history.md",
+      "name": "S1900"
+    },
+    {
+      "file": "docs/process/CHINA_FIRST_THEN_JAPAN/ident.json",
+      "name": ".claude/agents/research-pass.md"
+    },
+    {
+      "file": "docs/process/CHINA_FIRST_THEN_JAPAN/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/CHINA_FIRST_THEN_JAPAN/measurements/results/2026-12-26T12-50-31Z/commands.txt",
+      "name": "research/sources/010-works-cited"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/research-pass.md",
+      "rule": "CHINA_FIRST_THEN_JAPAN.both_recorded"
+    },
+    {
+      "file": ".claude/agents/research-pass.md",
+      "rule": "CHINA_FIRST_THEN_JAPAN.china_decides"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "CHINA_FIRST_THEN_JAPAN.canon_wins"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "CHINA_FIRST_THEN_JAPAN.china_decides"
+    }
+  ]
+}

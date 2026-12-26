@@ -10,6 +10,8 @@
     ".gitignore",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/history.md",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/refs.json",
+    "docs/process/RECORD_BUILT_FROM_FRAGMENTS/history.md",
+    "docs/process/RECORD_BUILT_FROM_FRAGMENTS/refs.json",
     "pool/CLAUDE.md",
     "scripts/make/maps.mk"
   ],

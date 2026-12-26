@@ -1,0 +1,2 @@
+- The research questions that carry no tags: a run's `commands.txt`.
+- The bound: it sees a missing marker and not a wrong tag.

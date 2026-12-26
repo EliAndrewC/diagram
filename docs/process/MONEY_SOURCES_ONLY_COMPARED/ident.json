@@ -1,0 +1,22 @@
+{
+  "label": "RULED",
+  "summary": "Another society's prices and wages are cited only to give players a comparison, never to set a value in the setting",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a price, a wage or a map in the setting found to rest on a European source"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/research/src/record/site.rs refuses, in the record's build, a comparative source cited elsewhere"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the sources tagged comparative and the questions that may cite them, counted by the command in a run's commands.txt"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+- The built pages that git tracks, and the question and drawing pages written by hand: a run's `commands.txt`.
+- The bound: it sees a committed page and not an edited one, which the next build takes away.
