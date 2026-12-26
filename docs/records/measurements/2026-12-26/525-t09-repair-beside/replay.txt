@@ -1,0 +1,18 @@
+built on and ejected: 0
+check-3728: lane 41758 pool 28992 chain 24
+new repaired 2.294427144s
+new all 1.637761489s
+old repaired 2.104620238s same true len 2
+old all 2.221159223s same true len 2
+built on and ejected: 220
+check-3923: lane 45091 pool 31851 chain 31
+new repaired 3.102807463s
+new all 2.354225436s
+old repaired 219.457808108s same true len 2
+old all 61.379891838s same true len 2
+built on and ejected: 227
+check-4091: lane 48298 pool 34249 chain 3
+new repaired 3.979432019s
+new all 662.798829ms
+old repaired 26.304069007s same true len 2
+old all 11.76725383s same true len 2

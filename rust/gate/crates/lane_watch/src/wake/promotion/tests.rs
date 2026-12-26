@@ -315,3 +315,36 @@ fn an_unheld_repair_under_a_lane_hold_is_written_owing_nothing_and_under_a_pause
     assert!(said[0].get(l7r_lane::lane_wake::INFO).is_none(), "{said:?}");
     assert_eq!(said[1][l7r_lane::lane_wake::INFO], true);
 }
+
+// Catches a repair whose builder's start hangs on the thread beside promotion's step, or was left there by a runner since stopped, that no
+// one is told of: its line is marked the runner's, which else counts as worked.
+// Asserts COORDINATOR_KEPT_AWAKE.unheld_repair_said.
+#[test]
+fn a_repair_whose_builder_the_thread_beside_never_starts_is_open_past_its_bound() {
+    let t = told::dir("lane-wake-unstarted");
+    git(t.path(), &["init", "-q"]);
+    let common = t.path().join(".git");
+    let by = l7r_lane::tiers::By {
+        why: "the trial of 525 T09",
+        who: "test",
+        utc: "2026-12-26T12:00:00Z",
+    };
+    l7r_lane::tiers::set(t.path(), l7r_lane::tiers::LANE_DISPATCH, "runner", by).unwrap();
+    let entry = json!({"utc": "2026-12-22T00:46:02Z", "repair": "r690", "feature": "", "tasks": [], "kind": "integrate", "ejected": [], "batch": "main-abc", "why": "main", "units": ["rust-changed"]});
+    let dir = common.join(log::DIR);
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join(crate::repairs::FILE), format!("{entry}\n")).unwrap();
+    let left =
+        json!({"tier": "check", "repair": "r690", "line": "red", "moved": true, "starting": true});
+    // left a moment ago: the runner's, its brief under way
+    let now = l7r_gate_core::record::repo::utc_now();
+    at(&common, &now, "owed", &left);
+    assert!(unheld_of(&common)().is_empty());
+    at(&common, "2026-12-22T00:46:04Z", "owed", &left);
+    let said = "promotion's runner left its builder's start to a thread beside its step, and none has started";
+    assert_eq!(unheld_of(&common)(), [stands("r690", said, None)]);
+    // its builder started since
+    let started = json!({"tier": "check", "repair": "r690", "line": "red", "moved": true});
+    at(&common, "2026-12-22T00:46:50Z", "owed", &started);
+    assert!(unheld_of(&common)().is_empty());
+}

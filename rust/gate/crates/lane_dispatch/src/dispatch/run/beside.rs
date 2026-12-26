@@ -6,6 +6,7 @@ use std::path::Path;
 use serde_json::json;
 
 use super::{ends, handouts_until, WHY};
+use crate::dispatch::builder::tier;
 use crate::supervised::Which;
 use crate::{log, moves};
 
@@ -93,6 +94,17 @@ pub fn with_beside_as<T>(
             );
         });
         sweeps.push(disk.thread().clone());
+        // promotion's repairs have a thread of their own: its step leaves their builders' starts to it, and behind the handouts one would
+        // wait for every brief of a sweep, up to 9 minutes for four trees
+        let _beside = (which == Which::Check).then(|| {
+            let repairs = s.spawn(|| {
+                beside((common, "repairs"), poll_s, &stop, &|_| {
+                    let _ = tier::unheld(common, env);
+                });
+            });
+            sweeps.push(repairs.thread().clone());
+            tier::Beside::of(common)
+        });
         // the coordinating session's restart onto an update is looked for beside the step as the ends are
         if which == Which::Lane {
             let respawn = s.spawn(|| {

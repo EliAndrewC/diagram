@@ -151,3 +151,64 @@ fn a_repair_builder_s_end_is_owed_while_the_batch_s_step_runs() {
     );
     assert_eq!((woke("r644"), woke(&tier)), (1, 1));
 }
+
+// Promotion files a repair while another builder's brief is under way, and goes on at once: the repair's own brief is made on its thread,
+// beside the step, and does not wait for the other's either.
+#[test]
+fn promotion_goes_on_while_its_repair_s_builder_is_briefed() {
+    use crate::dispatch::builder::tier;
+    use l7r_lane::tiers::LANE_DISPATCH;
+    let w = World::new("flow-repair-beside");
+    let now = utc_now();
+    let by = By {
+        why: "the flow of 525 T09",
+        who: "test",
+        utc: &now,
+    };
+    set(&w.coordinator, LANE_DISPATCH, "runner", by).unwrap();
+    let entry = crate::repairs::Entry {
+        feature: String::new(),
+        tasks: Vec::new(),
+        kind: "integrate".to_owned(),
+        ejected: Vec::new(),
+        batch: "main-abc".to_owned(),
+        why: "main".to_owned(),
+        units: vec!["rust-changed".to_owned()],
+        attempt: String::new(),
+    };
+    let repair = crate::repairs::file_with(&w.common, &now, &entry, &[]).unwrap();
+    // the brief's shell says it began, waits to be let go (90 s at most), and refuses
+    let (began, go) = (w.root.join("began"), w.root.join("go"));
+    let shell = w.root.join("shell");
+    let script = format!(
+        "#!/bin/sh\ntouch '{}'\ni=0\nwhile [ ! -e '{}' ] && [ $i -lt 1800 ]; do sleep 0.05; i=$((i+1)); done\necho refused\nexit 1\n",
+        began.display(),
+        go.display()
+    );
+    l7r_gate_core::write_executable(&shell, &script);
+    let env = |k: &str| match k {
+        PROGRAM => Some("/no/claude".to_owned()),
+        SHELL => Some(shell.to_string_lossy().into_owned()),
+        _ => None,
+    };
+    let owed = || {
+        let lines = log::read(&w.common);
+        let own = lines.iter().filter(|l| l["repair"] == repair.as_str());
+        own.filter(|l| l["event"] == "owed")
+            .map(|l| l["moved"] == true)
+            .collect::<Vec<_>>()
+    };
+    let fields = json!({"id": "check-7", "repair": repair, "line": "check-7 red"});
+    let (left, during, after) = with_beside_as(&w.common, Which::Check, &env, 0.05, || {
+        // back in the step before the brief is let go, the line written, the runner's
+        let left = tier::owe(&w.common, &env, &fields).unwrap().is_none() && !go.exists();
+        let briefing = within(60, || began.exists());
+        let during = (briefing, owed());
+        std::fs::write(&go, "").unwrap();
+        // the brief refused: the line is the session's
+        (left, during, within(60, || owed() == [true, false]))
+    });
+    assert!(left);
+    assert_eq!(during, (true, vec![true]));
+    assert!(after, "{:?}", owed());
+}

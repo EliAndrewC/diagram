@@ -1,0 +1,1 @@
+39 repairs, 44.4 min, median 35 s, longest [(619, 'check-3728'), (524, 'check-3491'), (110, 'check-3579'), (106, 'check-3788')]; 12 with a check taken off

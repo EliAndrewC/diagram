@@ -86,6 +86,10 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.unheld_repair_said`"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/wake/promotion.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.unheld_repair_said`"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/wake/quiet.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`"
     },
@@ -780,6 +784,7 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/procedures/process-decision-conversion.md",
+    "docs/process/process-decisions/part-11.md",
     "docs/process/process-decisions/part-6.md",
     "docs/process/question-lists/slow-run.md",
     "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
@@ -983,11 +988,7 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "502 T36"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
-      "name": "511 T21"
+      "name": "525 T09"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1340,6 +1341,14 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/06.md",
       "name": "499 T23"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/07.md",
+      "name": "502 T36"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/07.md",
+      "name": "511 T21"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -1830,6 +1839,10 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "docs/process/process-decisions/part-11.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.unheld_repair_said"
     },
     {
       "file": "docs/process/question-lists/slow-run.md",

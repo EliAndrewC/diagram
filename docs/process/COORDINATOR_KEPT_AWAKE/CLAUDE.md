@@ -25,7 +25,7 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `unbuilt_fixup_said`: a batch's fix-up with no commit 45 minutes (GUESS) after it was asked or last briefed, and no builder at work
   on it, wakes the session, and again each 45. No escape.
 - `unheld_repair_said`: a lane repair with no builder at work on it for 15 minutes (GUESS), and not the runner's own to do, wakes
-  the session once a stall. No escape.
+  the session once a stall. One left to the thread beside promotion's step counts where that thread has started none by then. No escape.
 - `unwoken_stop`: a Stop is held over an open owed item, due or not, on a quiet lane, unless a wait, the watchdog or the session's
   agent or background task runs.
 - `owed_dispatch_stop`: a Stop is held over an owed tier review or fix-up check undispatched, whatever runs.

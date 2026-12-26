@@ -114,7 +114,8 @@ pub fn tier_alive_of(common: &Path) -> impl Fn() -> bool + '_ {
 
 // The open repair entries under `common` that no builder works and the lane's runner does not own, each with the last sign of a
 // builder on it: those no tree holds (`repairs::offer` over the pool's held trees, `ready` where `make builder-next` would offer
-// it), and those whose tree is held with no builder in it ([`empty`]).
+// it), and those whose tree is held with no builder in it ([`empty`]). One the runner owns is among them only where promotion left its
+// builder's start to the thread beside its step and none has come since ([`unstarted`]).
 pub fn unheld_of(common: &Path) -> impl Fn() -> Vec<Open> + '_ {
     use l7r_queue::builder_queue::repairs::{offer, RUNNER_DUE, RUNNER_OWNS};
     move || {
@@ -127,7 +128,7 @@ pub fn unheld_of(common: &Path) -> impl Fn() -> Vec<Open> + '_ {
         let ready = o.ready.into_iter().map(|r| (r, READY.to_owned()));
         let (in_flight, mut out): (Vec<_>, Vec<_>) = ready
             .chain(o.passed)
-            .filter(|(_, w)| w != RUNNER_OWNS && w != RUNNER_DUE)
+            .filter(|(_, w)| w != RUNNER_DUE)
             .map(|(r, w)| (r.id, w))
             .partition(|(_, w)| w.starts_with("in flight"));
         if !in_flight.is_empty() {
@@ -143,7 +144,14 @@ pub fn unheld_of(common: &Path) -> impl Fn() -> Vec<Open> + '_ {
         let of: Vec<&str> = of.iter().map(String::as_str).collect();
         let lane = log::holding(&log::path(common), &of);
         let pool = log::pool_holding(common, &SIGNS);
+        let now = l7r_os::iso::parse(&l7r_gate_core::record::repo::utc_now()).unwrap_or_default();
         out.into_iter()
+            .filter_map(|(id, why)| {
+                if why != RUNNER_OWNS {
+                    return Some((id, why));
+                }
+                unstarted(&lane, &id, now).then(|| (id, UNSTARTED.to_owned()))
+            })
             .map(|(id, why)| Open {
                 since: last_sign(&pool, &lane, &id),
                 id,
@@ -151,6 +159,21 @@ pub fn unheld_of(common: &Path) -> impl Fn() -> Vec<Open> + '_ {
             })
             .collect()
     }
+}
+
+// What a repair left to the thread beside promotion's step is said to wait on, where that thread has not started its builder.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.unheld_repair_said`
+const UNSTARTED: &str =
+    "promotion's runner left its builder's start to a thread beside its step, and none has started";
+
+// Whether repair `id`'s last `owed` line in `lane` is one left to that thread (`tier::STARTING`) more than [`UNHELD_S`] before `now`: its
+// brief hangs, or no runner lives to make it. A brief at work takes a minute, and took 10 at the longest.
+fn unstarted(lane: &[Value], id: &str, now: f64) -> bool {
+    let own = |l: &&Value| l["event"] == "owed" && l["repair"] == id;
+    lane.iter().rfind(own).is_some_and(|l| {
+        let since = at(l).unwrap_or(now);
+        l[crate::dispatch::builder::tier::STARTING] == true && now - since > UNHELD_S
+    })
 }
 
 // The repairs of `held` whose tree has no builder in it, each with its tree and how its builder ended. One whose end the runner has

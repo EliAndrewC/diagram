@@ -1,0 +1,31 @@
+use super::*;
+use std::time::Instant;
+#[test]
+fn zz_replay() {
+    let common = Path::new("/diagram/.git");
+    let tree = Path::new("/diagram/.worktrees/b2");
+    for (id, until) in [("check-3728", "2026-12-23T18:53:05Z"), ("check-3923", "2026-12-25T07:32:02Z"), ("check-4091", "2026-12-26T03:44:00Z")] {
+        let lane: Vec<serde_json::Value> = crate::log::read(common).iter().filter(|l| l["utc"].as_str().unwrap_or("") <= until).cloned().collect();
+        let pool: Vec<serde_json::Value> = crate::log::pool(common).iter().filter(|l| l["utc"].as_str().unwrap_or("") <= until).cloned().collect();
+        let snap = lane.iter().rfind(|l| l["event"] == "snapshot" && l["id"] == id).unwrap();
+        let (s, d) = (snap["snapshot"].as_str().unwrap().to_owned(), snap["develop"].as_str().unwrap().to_owned());
+        let chain: Vec<String> = crate::git::git(tree, &["rev-list", "--reverse", "--first-parent", &format!("{d}..{s}")]).unwrap().lines().map(str::to_owned).collect();
+        let pool: l7r_lane::lane_log::tail::Rows = pool.into();
+        let say = |w: String| { use std::io::Write; let mut f = std::fs::OpenOptions::new().append(true).create(true).open("/diagram/.git/l7r-tmp-kept/builders/525-t09-replay.txt").unwrap(); writeln!(f, "{w}").unwrap(); };
+        say(format!("built on and ejected: {}", { let l = crate::snapshot::later::Logs::new(&pool, &lane); let ap = l7r_lane::lane_log::built::rows(common); l.built(common, &ap, &chain).unwrap().1.len() }));
+        say(format!("{id}: lane {} pool {} chain {}", lane.len(), pool.len(), chain.len()));
+        let t = Instant::now();
+        let a = format!("{:?}", crate::snapshot::waits::repaired(common, tree, &chain, &pool, &lane).unwrap());
+        say(format!("new repaired {:?}", t.elapsed()));
+        let t = Instant::now();
+        let b = format!("{:?}", crate::snapshot::waits::all(common, tree, &s, &chain, &pool, &lane).unwrap());
+        say(format!("new all {:?}", t.elapsed()));
+        let t = Instant::now();
+        let oa = format!("{:?}", super::zz_old::repaired(common, tree, &chain, &pool, &lane).unwrap());
+        say(format!("old repaired {:?} same {} len {}", t.elapsed(), a == oa, oa.len()));
+        let t = Instant::now();
+        let ob = format!("{:?}", super::zz_old::all(common, tree, &s, &chain, &pool, &lane).unwrap());
+        say(format!("old all {:?} same {} len {}", t.elapsed(), b == ob, ob.len()));
+    }
+    panic!("said");
+}

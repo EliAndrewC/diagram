@@ -138,3 +138,15 @@ reads them once for each failure and again for each red part.
 **Weighed**: reading a log from its end and stopping at older lines, turned down because late lines stand out of order.
 **Reopens** if a red line that a log holds was not read, or if a run's end to its `attribute` row is a median over 5 seconds (GUESS) once 20 more
 runs have failed. It is looked at then, or on 2027-01-26.
+
+### Promotion starts no builder in its own step (525 T09, measured by its builder, 2026-12-26)
+
+**Decided**: a repair promotion files is written on the lane's log at once, and its builder is briefed by a thread beside promotion's step
+(`rust/gate/crates/lane_dispatch/src/dispatch/builder/tier.rs`). The search for the repairs of ejected changes asks for each once a reading.
+**Why**: `docs/records/measurements/2026-12-26/525-t09-repair-beside/results.md`: 39 repairs held promotion 44.4 minutes in 4.5 days, a median 35 s and once 619; the search took
+219 s on check-3923's logs and takes 3.1 s, with the same answers.
+**Weighed**: a process of its own for each brief, turned down because its line would be lost with the runner; the thread that briefs the
+pool's builders, turned down because a repair would wait behind their briefs.
+**Followed**: a repair the thread has started no builder for in 15 minutes wakes the session (`COORDINATOR_KEPT_AWAKE.unheld_repair_said`).
+**Reopens** if that wakes the session at all, or if a repair's filing to its owed line is a median over 2 seconds (GUESS) once 20 more are filed.
+It is looked at then, or on 2027-01-26.

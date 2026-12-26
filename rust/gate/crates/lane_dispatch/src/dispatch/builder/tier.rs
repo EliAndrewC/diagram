@@ -34,12 +34,20 @@
 // session is woken and no pick offers it. The handouts' sweep briefs it once there is room, ahead of any new pick ([`unheld`]). A
 // builder restarted for a joined ejection asks none, since it takes the place of the one just stopped.
 //
+// PROMOTION STARTS NO BUILDER IN ITS OWN STEP. A brief takes a median of 35 s and once took 10 minutes to be refused (check-3728),
+// with every change behind it waiting. So while promotion's runner has its thread for repairs beside its step
+// (`crate::dispatch::run::beside`, [`Beside`]), [`owe`] only writes the line, moved and marked [`STARTING`] under the same [`HELD`] words, and
+// that thread's next sweep ([`unheld`], every poll) briefs the repair as `owe` would have: a fresh one, or one a later ejection joined. The line
+// outlives a runner that is stopped or killed before the brief, and the next runner's first sweep takes it up. Anywhere else, where no
+// thread would take it up, `owe` briefs the repair itself.
+//
 // DECISION: three lines start no builder here. An ejection attached to a develop red's repair already filed stays the session's,
 // since that repair's builder may be running on a brief that did not name this change. A change the tripwire holds has no repair;
 // it is the round arbiter's. A red the tier cannot eject has none either (`red/stuck.rs`).
 
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 
 use l7r_lane::lane_wake::agent::{LOG, MOVED, PID};
 use l7r_lane_facts::agent;
@@ -70,6 +78,37 @@ pub fn brief_of(common: &Path, repair: &str) -> Option<String> {
 
 // The field of an `owed` line whose repair waits for memory: the line's words as they stood before the wait was said.
 pub const HELD: &str = "held_line";
+// The further field of such a line whose repair waits only for the thread beside promotion's step (the module's comment).
+pub const STARTING: &str = "starting";
+
+// The git directories whose promotion's runner has a thread for its repairs now, in this process.
+static BESIDE: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
+
+// While it lives, a thread of this process sweeps the repairs of its git directory ([`unheld`]), so that [`owe`] leaves them to it.
+#[derive(Debug)]
+pub struct Beside(PathBuf);
+
+impl Beside {
+    #[must_use]
+    pub fn of(common: &Path) -> Self {
+        beside().push(common.to_owned());
+        Self(common.to_owned())
+    }
+}
+
+impl Drop for Beside {
+    fn drop(&mut self) {
+        let mut all = beside();
+        if let Some(i) = all.iter().position(|p| *p == self.0) {
+            all.swap_remove(i);
+        }
+    }
+}
+
+// The list is whole after a panic elsewhere: each change of it is one push or one removal.
+fn beside() -> std::sync::MutexGuard<'static, Vec<PathBuf>> {
+    BESIDE.lock().unwrap_or_else(PoisonError::into_inner)
+}
 
 // The environment marker of repair `repair`'s builder, snapshot `id`'s: one snapshot may eject (and file) more than one, and the
 // marker names its output file too.
@@ -105,7 +144,53 @@ pub fn owe(
     // is left alone
     let repair = fields["repair"].as_str().unwrap_or_default();
     let turn = one_path::turn(common, repair, one_path::WAIT_S);
+    // left to the thread beside only under the turn: a brief of the same repair under way there would else write its line after this one
+    // and hide it
+    if turn.is_some()
+        && beside().iter().any(|p| p == common)
+        && dispatched(common, repair).is_some()
+    {
+        return leave(common, fields).map(|()| None);
+    }
     owe_in(common, env, fields, turn.as_ref())
+}
+
+// The brief of `repair` where the runner is the one to run it; none where the session dispatches, or the entry is not open.
+fn dispatched(common: &Path, repair: &str) -> Option<String> {
+    (!repair.is_empty() && l7r_lane::tiers::runner_dispatches(common))
+        .then(|| brief_of(common, repair))
+        .flatten()
+}
+
+// The `owed` line of `fields` left to the thread beside promotion's step ([`STARTING`]). Where an earlier line of its repair still waits
+// there, its words ride this one's, since only the last line of a repair is briefed.
+fn leave(common: &Path, fields: &Value) -> Result<(), String> {
+    let mut v = of_tier(fields);
+    let mut line = v["line"].as_str().unwrap_or_default().to_owned();
+    let waits = last_owed(common)
+        .into_iter()
+        .find(|l| l["repair"] == v["repair"] && l[HELD].is_string());
+    if let Some(l) = waits {
+        let earlier = l[HELD].as_str().unwrap_or_default();
+        line = format!("{line}; the earlier line: {earlier}");
+    }
+    v[HELD] = json!(line);
+    v[STARTING] = json!(true);
+    v[MOVED] = json!(true);
+    v["line"] = json!(format!(
+        "{line} - the runner starts its builder beside promotion's step"
+    ));
+    let now = l7r_gate_core::record::repo::utc_now();
+    log::append(common, &now, "owed", &v)
+}
+
+// `fields` as a line of the tier's.
+fn of_tier(fields: &Value) -> Value {
+    let mut v = json!({ "tier": TIER });
+    for (k, x) in fields.as_object().into_iter().flatten() {
+        v[k] = x.clone();
+    }
+    v
 }
 
 // [`owe`] under the repair's `turn`, none where another path held it past its wait.
@@ -115,10 +200,7 @@ fn owe_in(
     fields: &Value,
     turn: Option<&one_path::Turn>,
 ) -> Result<Option<Built>, String> {
-    let mut v = json!({ "tier": TIER });
-    for (k, x) in fields.as_object().into_iter().flatten() {
-        v[k] = x.clone();
-    }
+    let mut v = of_tier(fields);
     let text = |k: &str| v[k].as_str().unwrap_or_default().to_owned();
     let (id, repair, mut line) = (text("id"), text("repair"), text("line"));
     let proc = &crate::dispatch::proc();
@@ -155,9 +237,7 @@ fn owe_in(
         }
         Join::Fresh => fresh = true,
     }
-    let cmd = (!repair.is_empty() && l7r_lane::tiers::runner_dispatches(common))
-        .then(|| brief_of(common, &repair))
-        .flatten();
+    let cmd = dispatched(common, &repair);
     if fresh && cmd.is_some() && !run::room(common, env) {
         hold(&mut v, &line);
         let now = l7r_gate_core::record::repo::utc_now();
@@ -208,7 +288,8 @@ fn hold(v: &mut Value, line: &str) {
     ));
 }
 
-// The last `owed` line of each repair of the tier's under `common` that waits for memory ([`HELD`]) and is still open.
+// The last `owed` line of each repair of the tier's under `common` that waits for memory or for the thread beside promotion's step
+// ([`HELD`]) and is still open.
 #[must_use]
 pub fn held(common: &Path) -> Vec<Value> {
     let mut lines = last_owed(common);
@@ -222,7 +303,7 @@ pub fn held(common: &Path) -> Vec<Value> {
     lines
 }
 
-// Briefs each repair that waits for memory ([`held`]) while there is room, on its line as it stood and under its repair's turn
+// Briefs each repair that waits ([`held`]) while there is room, on its line as it stood and under its repair's turn
 // ([`super::claimed`]), so that a joined ejection the tier's step owes meanwhile starts no second builder. Where the session has
 // come to dispatch the builders, the line is written again as the session's, whatever the room. None is briefed under a wind-down;
 // the first sweep after its release goes on. Returns the `owed` lines written.
@@ -233,14 +314,18 @@ pub fn unheld(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Vec<Value>
         return made;
     }
     for l in held(common) {
-        if l7r_lane::tiers::runner_dispatches(common) && !run::room(common, env) {
-            break;
+        // one not yet asked for memory goes on, to be said to wait for it where there is none ([`owe_in`])
+        if l[STARTING] != true
+            && l7r_lane::tiers::runner_dispatches(common)
+            && !run::room(common, env)
+        {
+            continue;
         }
         let Some(turn) = super::claimed(common, &l, &|| held(common)) else {
             continue;
         };
         let mut m = l.as_object().cloned().unwrap_or_default();
-        for k in ["utc", "event", MOVED, HELD] {
+        for k in ["utc", "event", MOVED, HELD, STARTING] {
             m.remove(k);
         }
         m.insert("line".to_owned(), l[HELD].clone());
@@ -254,10 +339,15 @@ pub fn unheld(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Vec<Value>
 
 // The last `owed` line of each repair of the tier's under `common`.
 fn last_owed(common: &Path) -> Vec<Value> {
+    last_of(common, &|_| true)
+}
+
+// The last `owed` line of each repair of the tier's that `counts`.
+fn last_of(common: &Path, counts: &dyn Fn(&Value) -> bool) -> Vec<Value> {
     let mut last: BTreeMap<String, Value> = BTreeMap::new();
     for l in log::read(common)
         .iter()
-        .filter(|l| l["event"] == "owed" && l["tier"] == TIER)
+        .filter(|l| l["event"] == "owed" && l["tier"] == TIER && counts(l))
     {
         if let Some(r) = l["repair"].as_str() {
             last.insert(r.to_owned(), l.clone());
@@ -266,9 +356,10 @@ fn last_owed(common: &Path) -> Vec<Value> {
     last.into_values().collect()
 }
 
-// Those of [`last_owed`] whose builder the runner started (moved, its [`FIELD`]).
+// Those of [`last_owed`] whose builder the runner started (moved, its [`FIELD`]). A line that waits for the thread beside ([`STARTING`]) is
+// passed over: the builder at work before it is still the repair's until that thread restarts it.
 fn started(common: &Path) -> Vec<Value> {
-    let mut lines = last_owed(common);
+    let mut lines = last_of(common, &|l| l[STARTING] != true);
     lines.retain(|l| l[MOVED] == true && l[FIELD].is_string());
     lines
 }
@@ -457,6 +548,12 @@ pub fn stranded(common: &Path, proc: &Path) -> Vec<Value> {
     let gone: Vec<Value> = started(common)
         .into_iter()
         .filter(|l| !alive(proc, l))
+        .collect();
+    // one that the thread beside is to brief again wakes no one
+    let waits = held(common);
+    let gone: Vec<Value> = gone
+        .into_iter()
+        .filter(|l| !waits.iter().any(|w| w["repair"] == l["repair"]))
         .collect();
     // the entries read only where a builder is gone: one read of the repairs, the pool's log and the lane's
     if gone.is_empty() {

@@ -731,3 +731,28 @@ fn the_dependents_that_wait_are_the_same_in_either_form_of_the_log_and_in_both_m
         assert_eq!(ejected(&w), [x], "{form}");
     }
 }
+
+// Catches the later hand-ins of one ejected change sought again for every change of the chain built on it: with many of each, promotion
+// stood 8 minutes in that search (check-3923).
+#[test]
+fn an_ejected_change_is_asked_about_once_however_many_were_built_on_it() {
+    use crate::snapshot::{later::WALKS, waits::repaired};
+    let done = |c: &str, detail: &str, of: &str, on: &[&str]| serde_json::json!({"event": "done", "handed_in": of.is_empty(), "commit": c, "detail": detail, "repair_of": of, "built_on": on});
+    let pool = vec![
+        done("aaaaaaa", "77 T58", "", &[]),
+        done("bbbbbbb", "77 T62", "", &["aaaaaaa"]),
+        done("ccccccc", "77 T63", "", &["aaaaaaa"]),
+        done("ddddddd", "main r1", "r1", &[]),
+        done("eeeeeee", "77 T64", "", &["aaaaaaa"]),
+    ];
+    let chain = ["bbbbbbb", "ccccccc", "ddddddd", "eeeeeee"].map(str::to_owned);
+    let lane = [
+        serde_json::json!({"event": "eject", "change": "aaaaaaa", "repair": "r1"}),
+        serde_json::json!({"event": "revert", "branch": STAGING, "reverted": "aaaaaaa", "to": "rev1"}),
+    ];
+    let none = Path::new("/nonexistent");
+    WALKS.set(0);
+    let named = repaired(none, none, &chain, &pool.into(), &lane).unwrap();
+    let said: Vec<_> = named.iter().map(|r| (r.from, r.to)).collect();
+    assert_eq!((said, WALKS.get()), (vec![(0, 2), (1, 2)], 1));
+}

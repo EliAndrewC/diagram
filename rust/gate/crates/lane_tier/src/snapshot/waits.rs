@@ -30,6 +30,7 @@
 // Each commit's ejection is asked once a reading, through one index of the lane's log (`later.rs`'s `Logs`). A scan of the whole log for every
 // `built_on` commit of every hand-in takes seconds, and the tier polls every few seconds.
 
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use l7r_gate_land_base::branches::{DEVELOP, STAGING};
@@ -113,9 +114,9 @@ fn answered(tree: &Path, t: &Logs, x: &str, at: &str) -> bool {
     let moot = |x: &str, repair: &str| {
         mooted(t.pool, repair).is_some() || crate::moot::change_mooted(t.pool, x)
     };
-    let stands = |c: &str| revert_of(t.lane, c).is_none() && holds(tree, c, DEVELOP);
-    let keeps = |c: &str, from: &str| holds(tree, c, at) && since(tree, t.lane, c, from);
-    moot(x, &repair_of(t.lane, x))
+    let stands = |c: &str| revert_of(&t.moves, c).is_none() && holds(tree, c, DEVELOP);
+    let keeps = |c: &str, from: &str| holds(tree, c, at) && since(tree, &t.moves, c, from);
+    moot(x, &repair_of(&t.moves, x))
         || t.after(x, keeps).any(|l| {
             l.ejected
                 .is_none_or(|r| moot(l.commit, &r) || stands(l.commit))
@@ -178,16 +179,22 @@ pub(super) fn repaired(
             })
         })
         .collect();
+    // Where the chain holds a repair of each ejected change that was reverted, by that change. Each is asked once a reading, whatever number
+    // of the chain's changes were built on it: asked again for each of a chain of 31, it stood promotion still for 8 minutes (check-3923).
+    let repairs: BTreeMap<&str, Vec<usize>> = ejected
+        .iter()
+        .filter(|x| revert_of(&logs.moves, x).is_some())
+        .map(|x| {
+            let later = logs.after(x, |c, from| since(tree, &logs.moves, c, from));
+            let stands = later.filter(|l| l.ejected.is_none());
+            (*x, stands.filter_map(|l| at_of(l.commit)).collect())
+        })
+        .collect();
     for (i, built_on) in built.iter().enumerate() {
-        for x in built_on.iter().filter(|x| ejected.contains(*x)) {
-            if revert_of(lane, x).is_none() {
-                continue;
-            }
-            let found = logs
-                .after(x, |c, from| since(tree, lane, c, from))
-                .filter(|l| l.ejected.is_none())
-                .filter_map(|l| at_of(l.commit).filter(|j| *j > i))
-                .min();
+        for x in built_on {
+            let found = repairs
+                .get(x)
+                .and_then(|at| at.iter().copied().filter(|j| *j > i).min());
             if let Some(j) = found {
                 if !out.iter().any(|r| (r.from, r.to) == (i, j)) {
                     out.push(Repair {
@@ -236,15 +243,20 @@ pub(super) fn all(
             cut: u.at,
         })
         .collect();
+    // Whether each ejected change's revert is held and unanswered: git and the logs asked once a reading, as in [`repaired`]
+    let mut waiting: BTreeMap<&str, bool> = BTreeMap::new();
     for (i, (change, built_on)) in chain.iter().zip(&built).enumerate() {
         for x in built_on.iter().filter(|x| ejected.contains(*x)) {
-            let Some(revert) = revert_of(lane, x) else {
+            let Some(revert) = revert_of(&logs.moves, x) else {
                 continue;
             };
-            if built_on.iter().any(|b| names(b, &revert)) || !holds(tree, &revert, at) {
+            if built_on.iter().any(|b| names(b, &revert)) {
                 continue;
             }
-            if answered(tree, &logs, x, at) {
+            let waits = waiting
+                .entry(*x)
+                .or_insert_with(|| holds(tree, &revert, at) && !answered(tree, &logs, x, at));
+            if !*waits {
                 continue;
             }
             // documents alone, which no check can find red for what is missing
@@ -260,7 +272,7 @@ pub(super) fn all(
                 change: change.clone(),
                 on: (*x).to_owned(),
                 revert,
-                repair: repair_of(lane, x),
+                repair: repair_of(&logs.moves, x),
                 cut,
             });
         }

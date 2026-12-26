@@ -745,3 +745,83 @@ fn a_waiting_repair_follows_the_wind_down_the_knob_and_its_entry() {
     pool(&s.common, &[handed_in()]);
     assert!(held(&s.common).is_empty());
 }
+
+// Catches promotion's step standing through the brief of a repair it files, and the earlier words of a repair lost where a second ejection
+// joins it before that brief: the line is written at once, waking no session, and the thread beside briefs it with both.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_repair_filed_with_a_thread_beside_is_left_to_it_and_briefed_on_all_its_words() {
+    use super::{held, unheld, Beside, HELD, STARTING};
+    let s = Short::new("t09-beside");
+    s.t.real_locks();
+    in_use(&s.cg, 1000);
+    let beside = Beside::of(&s.common);
+    assert!(s.owe("lane: check-7 red").is_none());
+    assert!(s.owe("lane: check-7 red again").is_none());
+    assert!(!s.asked.exists() && take_unread(&s.common).is_empty());
+    let waits = held(&s.common);
+    assert_eq!(waits.len(), 1);
+    assert_eq!(waits[0]["line"], "lane: check-7 red again; the earlier line: lane: check-7 red - the runner starts its builder beside promotion's step");
+    let owned = l7r_queue::builder_queue::repairs::runner_owned(&s.common);
+    assert_eq!(owned, ["r1"]);
+    let made = unheld(&s.common, &s.env());
+    drop(beside);
+    // no thread beside any more: the next one is briefed by its own filer, the builder at work restarted
+    let own = s.owe("lane: check-7 red a third time");
+    let first = u32::try_from(made[0]["pid"].as_u64().unwrap()).unwrap();
+    stand::end(first);
+    let own = own.unwrap().sent.pid;
+    stand::end(own);
+    assert_ne!(first, own);
+    assert_eq!(
+        made[0]["line"],
+        "lane: check-7 red again; the earlier line: lane: check-7 red"
+    );
+    assert!(made[0].get(HELD).is_none() && made[0].get(STARTING).is_none());
+}
+
+// Catches a joined ejection left to the thread beside that hides the builder at work: it still runs for the runner, its end before the
+// restart wakes no session, and the thread restarts it.
+#[test]
+fn a_joined_ejection_left_to_the_thread_beside_restarts_the_builder_at_work() {
+    use super::{at_work, held, unheld, Beside};
+    let s = Short::new("t09-joined");
+    s.t.real_locks();
+    in_use(&s.cg, 1000);
+    let proc = &crate::dispatch::proc();
+    let first = s.owe("lane: check-7 red").unwrap().sent.pid;
+    let _beside = Beside::of(&s.common);
+    let left = s.owe("lane: check-7 red again").is_none();
+    let works = at_work(&s.common, proc).len();
+    let made = unheld(&s.common, &s.env());
+    let second = u32::try_from(made[0]["pid"].as_u64().unwrap()).unwrap();
+    // one more join, and the builder ends before the thread comes to it
+    let third = s.owe("lane: check-7 red a third time").is_none();
+    stand::end(first);
+    stand::end(second);
+    assert!(left && third);
+    assert_eq!(works, 1);
+    assert_ne!(first, second);
+    let line = made[0]["line"].as_str().unwrap();
+    let restarted = line.contains("was stopped and restarted in its tree");
+    assert!(restarted, "{line}");
+    assert!(stranded(&s.common, proc).is_empty());
+    assert_eq!(held(&s.common).len(), 1);
+}
+
+// Catches a repair left to the thread beside that is passed over where memory is short with its line still saying its builder starts.
+#[test]
+fn a_repair_left_to_the_thread_beside_with_no_room_says_it_waits_for_memory() {
+    use super::{held, unheld, Beside, STARTING};
+    let s = Short::new("t09-room");
+    s.t.real_locks();
+    let _beside = Beside::of(&s.common);
+    assert!(s.owe("lane: check-7 red").is_none());
+    let made = unheld(&s.common, &s.env());
+    let waits = held(&s.common);
+    assert_eq!((made.len(), waits.len()), (1, 1));
+    assert!(waits[0].get(STARTING).is_none() && !s.asked.exists());
+    let line = waits[0]["line"].as_str().unwrap();
+    let short = "lane: check-7 red - no builder started: the container has no room";
+    assert!(line.starts_with(short), "{line}");
+}
