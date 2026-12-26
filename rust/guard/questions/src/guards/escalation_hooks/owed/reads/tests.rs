@@ -102,7 +102,7 @@ fn one_reading_is_made_at_a_time_and_a_test_may_have_it_in_the_prompt() {
     assert!(asked(&lock, LOCK_EX).unwrap());
     make(&d, "");
     assert!(!file(&d, "").exists());
-    drop(lock);
+    l7r_os::tool::flock_released(&lock);
     make(&d, "");
     assert!(file(&d, "").exists());
     std::fs::remove_file(file(&d, "")).unwrap();

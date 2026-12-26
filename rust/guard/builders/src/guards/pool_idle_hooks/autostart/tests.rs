@@ -162,7 +162,7 @@ fn the_coordinator_s_start_runs_the_watchdog_once_by_its_lock() {
     let lock = lock.join(l7r_lane::lane_wake::WATCHDOG_LOCK);
     let held = l7r_os::tool::flock_within(&lock, 5.0).unwrap().unwrap();
     assert_eq!(cli_said(&start(&coord).to_string()).code, 0);
-    drop(held);
+    l7r_os::tool::flock_released(&held);
     // a gate that cannot be run wakes nothing
     l7r_text::env::set(GATE_VAR, dir.path().join("missing"));
     assert_eq!(cli(&start(&coord).to_string()).code, 0);
@@ -264,7 +264,7 @@ fn the_stand_by_restarts_only_a_watchdog_that_ended_on_a_wake() {
     let clock = Held::new(&|| ());
     assert!(!clock.by(|c| stand_by(&common, 0.3, c)));
     assert!(clock.paused.get() >= Duration::from_millis(300));
-    drop(held);
+    l7r_os::tool::flock_released(&held);
     assert!(stand_by(&common, 0.3, REAL));
 }
 

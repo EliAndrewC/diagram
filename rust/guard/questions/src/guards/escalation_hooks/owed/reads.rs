@@ -155,8 +155,10 @@ pub(crate) fn make(clone: &Path, transcript: &str) {
     let lock = std::fs::File::create(file(clone, ".lock"));
     let ours = |f: &std::fs::File| asked(f, LOCK_EX | LOCK_NB).unwrap_or(false);
     // held until the readings are kept
-    if let Some(_held) = lock.ok().filter(ours) {
+    if let Some(held) = lock.ok().filter(ours) {
         Reads::made(clone, transcript).keep(clone, transcript);
+        // let go by name: a child another thread forks holds a copy of the handle past the close
+        l7r_os::tool::flock_released(&held);
     }
 }
 

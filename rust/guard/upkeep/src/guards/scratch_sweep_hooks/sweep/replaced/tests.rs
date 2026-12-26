@@ -117,7 +117,8 @@ fn a_run_out_of_time_or_beside_a_build_takes_nothing_and_the_next_takes_it() {
     let lock = flock_within(&p.join(".cargo-lock"), 60.0).unwrap().unwrap();
     assert_eq!(run(&c, &target, now), "");
     assert_eq!(names(p.join(".fingerprint")).len(), 5);
-    drop(lock);
+    // by name, not a drop: a child another test forks holds a copy of the handle past the close
+    l7r_os::tool::flock_released(&lock);
     // what a run cut short left: a unit's fingerprint gone and its library not, which keeps no later run from its work
     std::fs::remove_dir_all(p.join(".fingerprint/a-b-0000000000000001")).unwrap();
     assert_ne!(run(&c, &target, now), "");
