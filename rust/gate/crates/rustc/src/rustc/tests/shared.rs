@@ -461,6 +461,22 @@ fn promotion(place: &Place, code: i32) -> Held<World> {
 }
 
 // Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
+// Catches a library written just after the server's start read as older than it: a file's time is the kernel's tick, up to some
+// milliseconds behind the clock.
+#[test]
+fn a_file_written_just_after_the_server_starts_is_no_older_than_it() {
+    for _ in 0..20 {
+        let place = Place::new(0, SERVED);
+        place.held(&["check"], "t1");
+        let since = place.shared().filling().unwrap();
+        let library = place.root.join("lib.rlib");
+        std::fs::write(&library, "").unwrap();
+        let written = std::fs::metadata(&library).unwrap().modified().unwrap();
+        assert!(written >= since, "{written:?} before {since:?}");
+    }
+}
+
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
 // Catches a crate no test of the batch asked for left out of the cache; one built with other features than a test build's, which no builder
 // would be served; and a library compiled past the cache counted as standing in it.
 #[test]

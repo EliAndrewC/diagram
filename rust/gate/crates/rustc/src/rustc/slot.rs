@@ -24,9 +24,10 @@
 //
 // THE WAIT IS BOOKED: a call that waited writes a `slot-wait` `Phase` line, one for its slot and one for its first token, which
 // `make task-time` books as `waiting on a build slot` ahead of the compile they precede, and says so on stderr each minute it
-// lasts. The token's names the line it stood in (`l7r_gate_rustc_base::line`). A wait on a SCRATCH directory - `L7R_BUILD_SLOT_DIR` set away from `~/.cache/l7r-build-slots`, as a measurement script
-// sets it to hold slots on purpose - is marked `"scratch": true`, on its `slot-small` line too, and booked to no category: it would
-// read as a wait of the machine's.
+// lasts. The token's names the line it stood in (`l7r_gate_rustc_base::line`). A wait for a slot of a SCRATCH directory -
+// `L7R_BUILD_SLOT_DIR` set away from `~/.cache/l7r-build-slots`, as a measurement script sets it to hold slots on purpose - is marked
+// `"scratch": true`, on its `slot-small` line too, and booked to no category: it would read as a wait of the machine's. A token's
+// wait is the machine's under any directory (`Slots::of`), so it is never marked.
 //
 // THE SMALL LANE. A test build of one crate after a body edit would wait behind coverage builds for many times its own length: for
 // a place at the policy `places`, for its first compiler token by default, where the lane has tokens of its own (`slot/pool.rs`).
@@ -147,7 +148,7 @@ pub(super) struct Slots {
     // The knob that counts them, which a waiter's line names.
     pub(super) knob: &'static str,
     // A SCRATCH directory: `L7R_BUILD_SLOT_DIR` set away from the home's default, as a measurement script sets it to hold slots on
-    // purpose. Its waits are the script's, not the machine's: the `slot-wait` and `slot-small` lines say `"scratch": true`
+    // purpose. The waits for its slots are the script's, not the machine's: their `slot-wait` and `slot-small` lines say `"scratch": true`
     // (`phase.rs`), and the readers book them to no category.
     pub(super) scratch: bool,
     // The room slots past `count` (`room.rs`); none on the lane, a test's world or a run under a holder.

@@ -11,6 +11,7 @@
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "S1259", "rule": "compile_by_crate", "figures": {"works": {"by_hand": "the session: slot-wait lines of the event logs (.git/l7r-events/*.jsonl) holding both ticket and scratch true, by grep and jq; 0 on 2026-12-26, above 0 is a miss"}, "unbroken": {"by_hand": "the session: slot-wait lines holding scratch true and no ticket where a measurement has held scratch slots since; 0 beside such a run is a miss"}, "used": {"by_hand": "the session: slot-wait lines holding ticket, a compiler token's waits; 223 on 2026-12-26, 0 a day is a miss"}}},
     {
       "kind": "event",
       "case": "more than a tenth of a task's compile lines have no count of cargo's in more than 20 of the last 200 landed tasks (10%, a GUESS), or one of a run that exited 0 has none, or a misbooked figure is filed as a bug"

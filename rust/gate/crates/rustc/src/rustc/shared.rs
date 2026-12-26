@@ -95,6 +95,8 @@ struct Server {
     // The directory of its socket, and what removes it where this run began the server.
     dir: PathBuf,
     held: Option<TempDir>,
+    // The time of a file made at its start, never the clock's: the libraries' files are held against it, and a file's time is the
+    // kernel's tick, up to some milliseconds behind the clock.
     began: SystemTime,
 }
 
@@ -406,10 +408,11 @@ impl Cache {
 
     fn start(&self) -> Option<Server> {
         let held = TempDir::new("shared-build");
+        let made = std::fs::metadata(held.path()).and_then(|m| m.modified());
         let server = Server {
             dir: held.path().to_owned(),
             held: Some(held),
-            began: SystemTime::now(),
+            began: made.unwrap_or_else(|_| SystemTime::now()),
         };
         let ran = self.ask(&server, &["--start-server"]);
         if ran.code == 0 {

@@ -59,6 +59,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
+      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.compile_by_crate"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.noop_told"
     },
     {
@@ -141,6 +145,10 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S1259"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S1506"
     },
     {
@@ -193,11 +201,19 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "451 T426"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "451 T522"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "451 T528"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "497 T54"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -270,6 +286,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": "rust/gate/crates/rustc_base/src/why.rs"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
+      "name": "S1259"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements.jsonl",
@@ -412,6 +432,10 @@
     {
       "file": "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
       "rule": "GATE_TIME_ATTRIBUTED.time_by_piece"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.compile_by_crate"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/phase.rs",

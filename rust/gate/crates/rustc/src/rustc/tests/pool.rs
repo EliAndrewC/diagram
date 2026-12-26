@@ -315,6 +315,8 @@ fn a_call_with_every_token_held_waits_past_the_slots_ceiling_and_its_wait_is_a_s
     let world = world_with(&root, "exit 0").map(|w| World {
         slots: Slots {
             ceiling: Duration::ZERO,
+            // a scratch slot directory, whose tokens are the machine's all the same
+            scratch: true,
             pool: Some(pool_at(&dir, 1, 0)),
             ..quick(&dir, 1)
         },
@@ -351,6 +353,8 @@ fn a_call_with_every_token_held_waits_past_the_slots_ceiling_and_its_wait_is_a_s
     assert!(row["line_since"].as_f64().is_some());
     assert_eq!(row["crates"], serde_json::json!([]));
     assert!(row.get("left_line").is_none() && row.get("ticket_end").is_none());
+    // a token is waited for on the machine, so its wait is no measurement's own hold: unmarked, the readers book it as waiting
+    assert!(row.get("scratch").is_none(), "{row}");
 }
 
 // Asserts COMPILER_PLACES_SHARED.one_pool.

@@ -160,3 +160,12 @@
   longer cargo's own descendant (12 compiles asked of the server against none, on two crates).
 - **Rejected**: the order of a compile's messages, which differs between the two and which nothing promises.
 - **Reopens**: a new version of the cache; or a `shared-build` line whose `hits` differ from the served crates of its run's `build` lines.
+
+## A compiler token's wait is a wait under any slot directory (2026-12-26, S1259)
+
+- **Weighed**: which `slot-wait` lines a measurement's own scratch slot directory marks `scratch`, and so keeps out of the waits: every one,
+  as since 451 T426, or those for its slots alone. Since 497 T54 the tokens are the machine's under any directory.
+- **Taken**: the slots' alone, for `compile_by_crate`: a wait for a token is a real wait on the machine and is taken off the compile. No
+  line had been booked wrong yet: none of the event logs written to since 2026-12-24 holds a marked one (read 2026-12-26).
+- **Rejected**: the readers telling the two apart by the token line's `ticket`: each of them would have to, where one writer knows.
+- **Reopens**: a `slot-wait` line that holds both `ticket` and `scratch`.

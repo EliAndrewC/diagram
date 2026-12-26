@@ -20,7 +20,8 @@
 //   They may overlap the lines of the checks that compile nothing, which run beside the pick. WHY: with no line of theirs, a builder's checks
 //   showed nothing between `comment-form` and `slot-tell`, a median 10 s and up to 11 minutes.
 //
-// A slot's wait or use on a scratch slot directory says `"scratch": true`, and its wait is booked to no category.
+// A slot's wait or use on a scratch slot directory says `"scratch": true`, and its wait is booked to no category. A compiler token's
+// wait never says it ([`wrote_wait`]).
 //
 // WHETHER A COMPILE COMPILED: each `build`, `cover-build`, `check` and `lint` line carries `compiled`, the crates cargo
 // built afresh - read from its JSON messages ([`JSON`]: a `compiler-artifact` whose `fresh` is false) - so that `make task-time` tells
@@ -262,15 +263,16 @@ pub(super) fn wrote_alive<P: AsRef<Path>>(
     );
 }
 
-// A wait for a first compiler token: its `slot-wait` line, with what `line` says of the line it stood in.
+// PROCESS: GATE_TIME_ATTRIBUTED.compile_by_crate
+// A wait for a first compiler token: its `slot-wait` line, with what `line` says of the line it stood in. It is never marked `scratch`:
+// the tokens are the machine's whatever the slot directory (`Slots::of`), so the wait is a real one, booked as any other.
 pub(super) fn wrote_wait(world: &World, (began, code): (SystemTime, i32), line: &Line) {
     let mut fields: serde_json::Map<String, Value> = line.fields().into_iter().collect();
     fields.insert("crates".into(), json!([]));
-    scratched(world, slot::STEP, &mut fields);
     wrote_with(world, slot::STEP, (began, code), fields);
 }
 
-// A wait on a scratch slot directory is a measurement's own (`slot.rs`): marked, so the readers leave it out.
+// A wait for a slot of a scratch directory is a measurement's own (`slot.rs`): marked, so the readers leave it out.
 fn scratched(world: &World, step: &str, row: &mut serde_json::Map<String, Value>) {
     if world.slots.scratch && (step == slot::STEP || step == slot::USE) {
         row.insert("scratch".into(), json!(true));

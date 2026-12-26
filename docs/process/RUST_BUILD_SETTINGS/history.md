@@ -1,49 +1,3 @@
-## Clippy's two sets denied (2026-11-07, `specs/444-work-budget-program/request.md`, "Every check, sorted"; 449 T001)
-
-- **Weighed**: a Rust tool for each Python check, sorted in that table; for the linter, clippy's `all` and `pedantic`, warnings refused. The
-  source records no other set of lints weighed.
-- **Taken**: `few_lints_allowed`'s two denied sets, one for one with the Python linter.
-- **Reopens**: the GM's word.
-
-## The tools' own profile (2026-11-11, 449 T95)
-
-- **Weighed**: cargo's release profile, the dev profile, or a profile of the tools' own with incremental compilation, each timed.
-- **Rejected**: cargo's release profile, as it stands or made incremental itself: both for what `why.md` says under `tools_incremental`.
-- **Rejected**: the dev profile: it rebuilt more slowly, 2.7 to 6.0 s, and compiled the guard twice.
-- **Rejected**: opt-level 1, 0.3 to 0.5 s off a rebuild for heavy commands 30 to 60% slower; `lto = "off"`, no faster to build and 15 to
-  40% slower to run; `codegen-units = 256`, which incremental compilation already sets.
-- **Taken**: `tools_incremental`. The bench's figures, these among them, are in 449 T95's plan section.
-- **Reopens**: a one-line edit's rebuild of a tool back over the 8 s it took at best before.
-
-## The linker, and less debug information (2026-11-11, 449 T96; 2026-11-25, 451 T246)
-
-- **Weighed**: the system's linker or `rust-lld`; full debug information, line tables alone, or none.
-- **Rejected**: the system's linker, for the times `why.md` gives under `linked_by_lld` (449 T96's plan section).
-- **Rejected**: full debug information: one gate crate's test program was 136 MB with it (`rust/Cargo.toml`'s comment on `[profile.dev]`).
-- **Rejected**: line tables, taken by 449 T96 to keep a panic's place and the coverage report: 451 T246 found neither needs them. The same
-  comment holds both the reason and the finding.
-- **Taken**: `linked_by_lld` and `no_debug_info`.
-- **Reopens**: a toolchain that links with `rust-lld` by itself; a debugger or a backtrace coming into use here.
-
-## One feature set a library (2026-11-26, 451 T325; 2026-12-20, 497 T06)
-
-- **Weighed**: the sets made one in the manifests, by features named on the test call, by the whole family named in every call, by the test
-  helpers always compiled, or by cargo's own unification (451 T325's plan section, T325-D1, which holds each reason and figure here).
-- **Rejected**: features named on the call: cargo refuses one for a crate reached only through another, 20 of the 41 pairs found.
-- **Rejected**: the whole family named in every call: a builder's check of one crate would build all 28 crates' tests.
-- **Rejected**: the helpers always compiled: the tools would carry the tests' seams.
-- **Rejected**: cargo's own unification: the stable toolchain does not have it.
-- **Taken**: `one_feature_set`, for our own crates by 451 T325 and for outside libraries by 497 T06, after 489 T47 found by hand the split
-  no check had seen.
-- **Reopens**: workspace feature unification in the stable toolchain.
-
-## Two lints that read documentation comments (2026-12-15, 477 T580)
-
-- **Weighed**: `missing_errors_doc` and `missing_panics_doc` denied or allowed once every comment is a plain `//`.
-- **Rejected**: denied: they were red at 807 and 20 places, on every crate (`rust/Cargo.toml`'s comment on the two; commit 3f5af6b4d7).
-- **Taken**: both allowed, in `few_lints_allowed`.
-- **Reopens**: documentation comments coming back.
-
 ## Our own crates unoptimized (2026-12-17, 477 T691)
 
 - **Weighed**: opt-level 0, 1 or 2 for the workspace's crates, in the trials of 477 T655 and 477 T661.
@@ -234,3 +188,12 @@
 - **Measurements**: `measurements/2026-12-26/standalone-s1947-filled-cache/results.md`.
 - **Reopens**: S1811's reading of a day of builds: 19% or less served, or promotion's slowest tenth longer by a half (a GUESS: the
   fill is reckoned to add about a third, 4.5 minutes on 13.6).
+
+## The cache's start is read off a file (2026-12-26, S1259)
+
+- **Weighed**: how promotion's fill tells a library compiled past the cache from one it put there: the library's file time against its
+  server's start. The start came from the clock, and a file's time is the kernel's tick, 0.6 ms behind it in the test that shows it, so a
+  library written at once read as older and the fill counted one too few: a test of it failed now and then.
+- **Taken**: `unchanged_from_cache` stands as it is; the start is the time of the server's own directory, so both times come from one clock.
+- **Rejected**: a slack added to the comparison, as `docs/process/audits/file-clock-slack.md` has for log lines' stamps, which no file dates: here one does.
+- **Reopens**: a library of the fill's own read as older than its server again.
