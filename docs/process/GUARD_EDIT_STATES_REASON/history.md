@@ -197,3 +197,14 @@
 - **Taken**: a test of the guard's own suite reads the root Makefile and each `scripts/make/*.mk`, and fails naming the line of a marker
   (`makefile_permit_only`). The rule is unchanged.
 - **Reopens**: a marker found in one of these files on `develop`.
+
+## 2026-12-26: a guard file named in the data a program writes elsewhere (S1330)
+
+- **Weighed**: a further attempt after 451 T75, 451 T118, 467 T11, 467 T17 and 470 T23, not enough because each named one use of a
+  literal that is a read, or blanked text that only quotes a path; a path in a tuple or a directory joined into data was neither. One
+  more such use, or asking where the program's writes land.
+- **Taken**: the second, `shell_route`: where every write goes to a path the program spells, and none is a guard file, its other strings
+  are data. Three writes of a decision's `ident.json` were refused on 2026-12-24; of 30 refused commands judged again, those 3 pass.
+- **Rejected**: one more use: the list of uses has no end. A program with any write the reader cannot place is refused as before (one through its
+  own function: S2056).
+- **Reopens**: a guard file written by a Python program that this reading let through.

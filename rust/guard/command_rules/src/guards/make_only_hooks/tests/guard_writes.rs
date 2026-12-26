@@ -421,3 +421,28 @@ fn a_python_write_quoted_in_a_programs_string_is_no_guard_write() {
     let wrong: Vec<_> = got.iter().filter(|(v, want, _)| v != want).collect();
     assert_eq!(wrong, Vec::<&(String, &str, String)>::new());
 }
+
+// Would catch: a program that writes a decision's `ident.json`, a guard file's path standing in it as text, refused as a write of that
+// guard file. The first three are the shapes refused on 2026-12-24 (S1330).
+#[test]
+fn a_guard_file_named_in_the_data_a_program_writes_elsewhere_is_no_guard_write() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    const HOOKS: &str = "rust/guard/command_rules/src/guards/make_only_hooks";
+    let data = format!("import json\nT='{HOOKS}'\nd=[T+'/writes.rs','{HOOKS}.rs','Makefile']\n");
+    let run = |write: &str| v(&format!("cd /x && python3 - <<'E'\n{data}{write}\nE"));
+    for write in [
+        "open('docs/process/A/ident.json','w').write(json.dumps(d,indent=2)+'\\n')",
+        "p='docs/process/A/ident.json'; s=open(p).read()\ns=s.replace('\"tests\": []',json.dumps(d)); json.loads(s); open(p,'w').write(s)",
+        "for i,w in [('A',1),('B',2)]:\n    p=f'docs/process/{i}/ident.json'; s=open(p).read()\n    open(p,'w').write(s+w)",
+        "from pathlib import Path\nPath('docs/process/A/ident.json').write_text(json.dumps(d))",
+    ] {
+        assert_eq!(run(write), "ok", "{write}");
+    }
+    for write in [
+        "open(d[1],'w').write('x')",
+        "open('docs/process/A/ident.json','w').write('x'); open(d[2],'w').write('x')",
+        "for i in ['A']: open(T+'/'+i,'w')",
+    ] {
+        assert_eq!(run(write), "guard-write", "{write}");
+    }
+}

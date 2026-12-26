@@ -548,6 +548,21 @@ impl<'a> Program<'a> {
             .map(|(_, v)| *v)
     }
 
+    // The path a span spells by itself: a literal, a root, or a `Path` of one.
+    pub(super) fn spelled(
+        &self,
+        span: (usize, usize),
+        shadow: &[(&str, Option<usize>)],
+    ) -> Option<String> {
+        self.operand(span, None, shadow).map(|part| {
+            Place {
+                slash: false,
+                parts: vec![part],
+            }
+            .with("")
+        })
+    }
+
     // The place an f-string builds, where the span is wholly one and each placeholder is a bare name, the parameter or a root:
     // its pieces concatenated.
     pub(super) fn fstring(

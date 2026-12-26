@@ -11,6 +11,7 @@
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "S1330", "rule": "shell_route", "figures": {"works": {"by_hand": "the session: guard-write refusals (`make guard-log GUARD=make-only`, the commands read in the transcripts) of a Python program whose every write is a spelled path of no guard file; 3 of 30 sampled on 2026-12-26, above 0 is a miss"}, "unbroken": {"by_hand": "the session: shell writes of a guard file by a Python program that passed with no reason given, above 0 is a miss"}, "used": {"by_hand": "the session: all guard-write refusals in the same transcripts, 30 sampled on 2026-12-26; below 1 is a miss"}}},
     {
       "kind": "looks",
       "task": "S1296",

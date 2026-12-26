@@ -460,7 +460,7 @@ pub(super) fn reads(body: &str, quote: char, dir: Option<&str>) -> bool {
 }
 
 // Whether the program Python receives, run in `dir`, only reads.
-fn only_reads(program: &str, dir: Option<&str>) -> bool {
+pub(super) fn only_reads(program: &str, dir: Option<&str>) -> bool {
     // `replace(` writes only as `os.replace` or a `Path`'s (`str.replace`, the common read, cannot reach either without these
     // names); a literal, sought without a pattern
     let compiled = RE_COMPILE.replace_all(program, "re.pattern(");

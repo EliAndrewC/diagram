@@ -31,6 +31,7 @@ use super::normpath;
 use l7r_text::regex::Lazy;
 use l7r_text::shape::triple_quoted_spans;
 
+mod lands;
 mod parse;
 mod root;
 mod uses;
@@ -356,6 +357,12 @@ fn each(
 ) {
     // the program's code alone: a path a string or a comment only quotes is none it names
     let (base, body) = (dir.unwrap_or("/"), without_text(&code(body)));
+    // where the caller asks what the program writes, a name is one only if some write could land there: asked at the first name, so a
+    // program naming no wanted file is not read for its writes
+    let elsewhere = OnceCell::new();
+    let found = &mut |at: String| {
+        !(reads && *elsewhere.get_or_init(|| lands::elsewhere(&body, dir, wanted))) && found(at)
+    };
     // a literal holding `$` is a shell variable's text, which the program never expands (and could not be resolved here if it did)
     let path = |lit: &str| !lit.contains('$') && (!placed || shaped(lit));
     let bound = bound(&body);
