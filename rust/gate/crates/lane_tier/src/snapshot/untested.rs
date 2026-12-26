@@ -10,6 +10,7 @@
 // A snapshot reads its commit once (`Snap::since`), and its prefixes and its red checks run again test from there.
 // One that tested from a nearer commit would miss a red in an earlier batch's crate, and the search would charge a later change with it.
 
+use std::collections::HashMap;
 use std::path::Path;
 
 use l7r_gate_land_base::branches::short;
@@ -68,31 +69,36 @@ fn tested(run: &Value) -> bool {
 // The commit the next tests are owed from, by the tier's lines `own`: where `develop` stood before the first move over an untested run
 // since its last move over a tested one. A bisection's move is over the run of its prefix, and is untested too where the whole
 // snapshot's was; one over a run that asked no Rust check settles nothing.
+//
+// The log is read once, each snapshot's runs kept by its id: read again from its top for each move, its 25,844 lines and 3,828 moves
+// took 26 s a batch, and more with every batch (S2046).
 pub(super) fn since(own: &[Value]) -> Option<String> {
     let mut from = None;
-    for (i, moved) in own
-        .iter()
-        .enumerate()
-        .filter(|(_, l)| l["event"] == "moved")
-    {
-        if untested(&own[..i], &moved["id"]).is_some() {
-            from = from.or_else(|| moved["from"].as_str().map(str::to_owned));
-        } else if over(&own[..i], moved).is_some_and(tested) {
-            from = None;
+    let mut ran: HashMap<Option<&str>, Vec<&Value>> = HashMap::new();
+    for l in own {
+        if l["event"] == "run" {
+            ran.entry(l["id"].as_str()).or_default().push(l);
+        } else if l["event"] == "moved" {
+            // the runs of its snapshot among the lines before it
+            let runs = ran.get(&l["id"].as_str()).map_or(&[][..], Vec::as_slice);
+            if runs.iter().any(|r| left(r).is_some()) {
+                from = from.or_else(|| l["from"].as_str().map(str::to_owned));
+            } else if over(runs, l).is_some_and(tested) {
+                from = None;
+            }
         }
     }
     from
 }
 
-// The run that the move `moved` rests on, among the lines before it: the snapshot's own, or its prefix's.
-fn over<'a>(own: &'a [Value], moved: &Value) -> Option<&'a Value> {
-    own.iter()
-        .rfind(|l| l["event"] == "run" && l["id"] == moved["id"] && l["k"] == moved["prefix"])
+// The run that the move `moved` rests on, among its snapshot's `runs` before it: the snapshot's own, or its prefix's.
+fn over<'a>(runs: &[&'a Value], moved: &Value) -> Option<&'a Value> {
+    runs.iter().rfind(|r| r["k"] == moved["prefix"]).copied()
 }
 
 // The command left in a run of the snapshot `id`, its own or a prefix's.
-fn untested<'a>(own: &'a [Value], id: &Value) -> Option<&'a str> {
-    let runs = own.iter().filter(|l| l["event"] == "run" && l["id"] == *id);
+fn untested<'a>(own: &'a [Value], id: &str) -> Option<&'a str> {
+    let runs = own.iter().filter(|l| l["event"] == "run" && l["id"] == id);
     runs.filter_map(left).last()
 }
 
@@ -103,7 +109,7 @@ fn untested<'a>(own: &'a [Value], id: &Value) -> Option<&'a str> {
 // The line that could not be written.
 pub(super) fn owe(t: &Tier, id: &str, to: &str) -> Result<(), String> {
     let own = lines(t.common);
-    let Some(command) = untested(&own, &json!(id)) else {
+    let Some(command) = untested(&own, id) else {
         return Ok(());
     };
     let from = since(&own).unwrap_or_default();
