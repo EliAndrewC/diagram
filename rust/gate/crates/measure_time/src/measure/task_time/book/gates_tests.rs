@@ -50,7 +50,7 @@ fn booked(
     };
     let runs = columns::runs(stream, aside, &[], &w).unwrap();
     let world = World {
-        stream,
+        stream: stream.into(),
         runs: &runs,
         commands: &HashMap::new(),
         agents: &[],

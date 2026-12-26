@@ -40,6 +40,7 @@ pub mod headless;
 pub mod lints;
 mod listed;
 pub mod models;
+mod prepared;
 pub mod progress;
 pub mod reuse;
 pub mod sized;
@@ -53,6 +54,7 @@ pub mod warm;
 use book::{is_tier, Batch, Cell, Key, Ledger, Page, CARRY};
 pub use gathered::waited;
 use gathered::{booked, flown, gather, waited_in};
+use prepared::Prepared;
 
 // Every event log in the root's git common directory, each once, as (feature, path); the feature is the file's name.
 #[must_use]
@@ -117,63 +119,72 @@ pub struct Loaded {
     pub window: (f64, f64),
 }
 
-// Reads the lines of `logs` from `since` to `until` and tags each with its log's feature.
+// The lines of one log from `since` to `until`, each tagged with the log's feature: those of the stream, in time order, and those set aside.
+fn log_lines(
+    (feature, p): &(String, PathBuf),
+    since: &str,
+    until: &str,
+) -> Result<(Vec<Event>, Vec<Event>), Raised> {
+    // The set-aside lines are read to the end of the logs, past `until`: a run's end may be written after the window.
+    let got = load_cut(std::slice::from_ref(p), &[], (since, ""), until)?;
+    let tag = |mut e: Event| {
+        e.insert("feature", &Value::String(feature.clone()));
+        e
+    };
+    let inside = |e: &Event| until.is_empty() || s(e, "t").as_str() <= until;
+    let mut keyed = Vec::with_capacity(got.stream.len());
+    for e in got.stream.into_iter().filter(inside) {
+        keyed.push((t_of(&e)?, tag(e)));
+    }
+    // The soft cap's stop and raise are set-aside lines that the booking needs in the stream (`book::capped`). They book no gap of their own.
+    for e in got
+        .aside
+        .iter()
+        .filter(|e| is(e, "src", "soft-cap") && inside(e))
+    {
+        keyed.push((t_of(e)?, tag(e.clone())));
+    }
+    keyed.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let stream = keyed.into_iter().map(|(_, e)| e).collect();
+    Ok((stream, got.aside.into_iter().map(tag).collect()))
+}
+
+// The window from `since` to `until`, in seconds since the epoch; with no `until`, to the time `last` of the last line. `since` is never
+// empty, because the command line defaults it to 24h.
+fn window_of(since: &str, until: &str, last: f64) -> Result<(f64, f64), Raised> {
+    let lo = ts(since)?;
+    let hi = if until.is_empty() {
+        lo.max(last)
+    } else {
+        ts(until)?
+    };
+    Ok((lo, hi))
+}
+
+// Reads the lines of `logs` from `since` to `until` and tags each with its log's feature. They are held: a report of a long window reads
+// them through files (`prepared`).
 //
 // # Errors
 //
 // A log cannot be read, a line of it is JSON but no object, or an event's time cannot be read.
 pub fn load(logs: &[(String, PathBuf)], since: &str, until: &str) -> Result<Loaded, Raised> {
-    let (mut stream, mut aside) = (Vec::new(), Vec::new());
-    for (feature, p) in logs {
-        // The set-aside lines are read to the end of the logs, past `until`: a run's end may be written after the window.
-        let got = load_cut(std::slice::from_ref(p), &[], (since, ""), until)?;
-        let tag = |mut e: Event| {
-            e.insert("feature", &Value::String(feature.clone()));
-            e
-        };
-        stream.extend(
-            got.stream
-                .into_iter()
-                .filter(|e| until.is_empty() || s(e, "t").as_str() <= until)
-                .map(tag),
-        );
-        // The soft cap's stop and raise are set-aside lines that the booking needs in the stream (`book::capped`). They book no gap of
-        // their own.
-        stream.extend(
-            got.aside
-                .iter()
-                .filter(|e| {
-                    is(e, "src", "soft-cap") && (until.is_empty() || s(e, "t").as_str() <= until)
-                })
-                .cloned()
-                .map(tag),
-        );
-        aside.extend(got.aside.into_iter().map(tag));
-    }
-    let mut keyed = Vec::with_capacity(stream.len());
-    for e in stream {
-        keyed.push((t_of(&e)?, e));
-    }
-    keyed.sort_by(|a, b| a.0.total_cmp(&b.0));
-    let mut stream: Vec<Event> = keyed.into_iter().map(|(_, e)| e).collect();
-    // both are held to the end, and a list grown by doubling, or made in a longer one's place, holds room it has no use for
-    stream.shrink_to_fit();
-    aside.shrink_to_fit();
-    // `since` is never empty, because the command line defaults it to 24h.
-    let lo = ts(since)?;
-    let hi = if until.is_empty() {
-        let mut last = lo;
-        for e in stream.iter().chain(&aside) {
+    let (mut keyed, mut aside, mut last) = (Vec::new(), Vec::new(), f64::NEG_INFINITY);
+    for log in logs {
+        let (lines, apart) = log_lines(log, since, until)?;
+        for e in lines {
+            keyed.push((t_of(&e)?, e));
+        }
+        for e in &apart {
             last = last.max(t_of(e)?);
         }
-        last
-    } else {
-        ts(until)?
-    };
+        aside.extend(apart);
+    }
+    keyed.sort_by(|a, b| a.0.total_cmp(&b.0));
+    last = keyed.last().map_or(last, |k| last.max(k.0));
     Ok(Loaded {
-        stream,
+        stream: keyed.into_iter().map(|(_, e)| e).collect(),
         aside,
-        window: (lo, hi),
+        window: window_of(since, until, last)?,
     })
 }
 
@@ -721,6 +732,7 @@ pub fn figures(
     let flown = flown(&g)?;
     let (l, _) = booked(&mut g, &flown)?;
     let cross = waited_in(&g, g.window);
+    g.got.stream.whole()?;
     // A task ticked by another route than `make land` has landed too.
     let landed = ticked::with(
         landed(&g.got.aside, g.window, only)?,
@@ -777,6 +789,7 @@ pub fn run(
     x.reuse = reuse::of(&g.pools, &landed, &x.turns);
     x.moves = book::lane::moves_of(&bases(root));
     x.wakes = wakes::of(&got.aside, window)?;
+    got.stream.whole()?;
     let mut text = render(
         (&l, &whole),
         (&landed, batches),
@@ -793,7 +806,7 @@ pub fn run(
 // are read already.
 fn extra(
     root: &Path,
-    (got, agents, pages): (&Loaded, &[columns::Agent], &[Page]),
+    (got, agents, pages): (&Prepared, &[columns::Agent], &[Page]),
     subs: &columns::Subagents,
     (landed, batches, lo): (&[(f64, Key)], &[Batch], f64),
     (holds, pools): (&[held::Hold], &[String]),

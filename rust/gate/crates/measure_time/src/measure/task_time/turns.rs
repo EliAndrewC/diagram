@@ -18,7 +18,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use super::super::events::{get, is, or_s, Event, Word};
+use super::super::events::{get, is, or_s, Lines, Word};
 use super::super::where_time::columns::spent::{add_call, add_models, Call, Models, Tok};
 use super::super::where_time::columns::Agent;
 use super::book::{review_cat, Key};
@@ -121,8 +121,8 @@ pub struct Unbooked {
     clippy::too_many_lines,
     reason = "the turn table's one pass over the stream, its steps in order (lane-74's fix-up r118)"
 )]
-pub fn of(
-    stream: &[Event],
+pub fn of<'l>(
+    stream: impl Into<Lines<'l>>,
     agents: &[Agent],
     read: &Read,
     (ends, lo): (&HashMap<Key, f64>, f64),
@@ -132,7 +132,8 @@ pub fn of(
     let mut feature: HashMap<String, String> = HashMap::new();
     // the session's own tool lines by tool-use id: (the line's feature, the tasks it names, none for a line without the field)
     let mut own: HashMap<Word, (Word, Option<Vec<String>>)> = HashMap::new();
-    for e in stream {
+    for e in stream.into().each() {
+        let e = &*e;
         let aid = or_s(e, "aid");
         if !aid.is_empty() {
             feature.entry(aid).or_insert_with(|| or_s(e, "feature"));

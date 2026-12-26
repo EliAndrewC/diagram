@@ -24,7 +24,7 @@ use std::collections::HashMap;
 
 use serde_json::Value;
 
-use super::super::super::events::{cmp_f, get, is, or_s, ts, Event, Raised, Word};
+use super::super::super::events::{cmp_f, get, is, or_s, ts, Event, Lines, Raised, Word};
 use super::super::task_at;
 use super::{
     category, minus, overlap, scratch_wait, union, Parts, Run, Runs, Split, SCRATCH, SLOT_WAIT,
@@ -169,15 +169,13 @@ pub fn counts<'a>(rans: impl IntoIterator<Item = &'a Ran>) -> Counts {
     c
 }
 
-// Every slot wait's span in `aside`, wherever it is booked: the footnote's total. A line whose span is unreadable is left out.
-fn slot_waits(aside: &[Event]) -> impl Iterator<Item = (f64, f64)> + '_ {
-    aside
-        .iter()
-        .filter(|p| is(p, "ev", "Phase") && is(p, "step", "slot-wait"))
-        .filter_map(|p| {
-            let at = |k: &str| get(p, k).as_str().and_then(|t| ts(t).ok());
-            Some((at("t0")?, at("t1")?))
-        })
+// The span of a slot wait's line, wherever it is booked: the footnote's total. None for another line, and where it is unreadable.
+fn slot_wait(p: &Event) -> Option<(f64, f64)> {
+    if !(is(p, "ev", "Phase") && is(p, "step", "slot-wait")) {
+        return None;
+    }
+    let at = |k: &str| get(p, k).as_str().and_then(|t| ts(t).ok());
+    Some((at("t0")?, at("t1")?))
 }
 
 // The spans of every slot wait by the check that wrote it, its tree and its process (`run`): a builder's trees share a session, and two
@@ -186,11 +184,11 @@ fn slot_waits(aside: &[Event]) -> impl Iterator<Item = (f64, f64)> + '_ {
 struct SlotWaits(HashMap<(String, String), Vec<(f64, f64)>>);
 
 impl SlotWaits {
-    fn of(aside: &[Event]) -> Self {
+    fn of(aside: Lines) -> Self {
         let mut by: HashMap<_, Vec<_>> = HashMap::new();
-        for p in aside.iter().filter(|p| !scratch_wait(p)) {
-            for span in slot_waits(std::slice::from_ref(p)) {
-                by.entry(Self::check(p)).or_default().push(span);
+        for p in aside.each() {
+            if let Some(span) = slot_wait(&p).filter(|_| !scratch_wait(&p)) {
+                by.entry(Self::check(&p)).or_default().push(span);
             }
         }
         Self(by.into_iter().map(|(k, s)| (k, union(s))).collect())
@@ -296,7 +294,7 @@ fn spread(
 )]
 pub(super) fn tie(
     out: &mut Runs,
-    aside: &[Event],
+    aside: Lines,
     starts: &[(f64, String)],
     end: f64,
 ) -> Result<(), Raised> {
@@ -310,13 +308,14 @@ pub(super) fn tie(
             by_sid.entry((r.sid.as_str(), k)).or_default().push(i);
         }
     }
-    out.waits.extend(slot_waits(aside));
+    out.waits.extend(aside.each().filter_map(|p| slot_wait(&p)));
     let slot_waits = SlotWaits::of(aside);
     // the correctness tier's lines are its runner's, no session's run (`task_time::book::tier::check_tier` books them); the lane's
     // runs' lines, tagged `lane_run`, the lane runner's (`task_time::book::lane::book`)
-    for p in aside.iter().filter(|p| {
+    for p in aside.each().filter(|p| {
         is(p, "ev", "Phase") && !is(p, "make", "check-tier") && get(p, "lane_run").is_null()
     }) {
+        let p = &*p;
         let scratch = scratch_wait(p);
         let col = if scratch { Some(SCRATCH) } else { category(p) };
         let counted = kind(p);

@@ -22,7 +22,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use super::super::events::{get, is, or_s, re, t_of, ts, Event, Raised, Word};
+use super::super::events::{get, is, or_s, re, t_of, ts, Event, Lines, Raised, Word};
 pub(super) use super::super::shared::dir_name;
 use super::super::where_time::columns::{Run, Runs};
 use super::book::{ran, Attempt, Batch};
@@ -203,8 +203,8 @@ fn named(command: &str) -> Vec<String> {
     clippy::too_many_lines,
     reason = "the batches' one pass, its closures sharing the gate spans (lane-74's fix-up r118)"
 )]
-pub fn batches(
-    (stream, aside): (&[Event], &[Event]),
+pub fn batches<'l>(
+    (stream, aside): (impl Into<Lines<'l>>, &[Event]),
     runs: &Runs,
     commands: &HashMap<Word, Word>,
     carried: &[Carry],
@@ -263,9 +263,10 @@ pub fn batches(
         .collect();
     let ids: HashSet<Word> = landing.iter().map(|r| r.id).collect();
     let feature_of: HashMap<String, String> = stream
-        .iter()
+        .into()
+        .each()
         .filter(|e| is(e, "ev", "PreToolUse") && ids.contains(&e.word("id")))
-        .map(|e| (or_s(e, "id"), or_s(e, "feature")))
+        .map(|e| (or_s(&e, "id"), or_s(&e, "feature")))
         .collect();
     for r in landing {
         let feature = feature_of.get(r.id.as_str()).cloned().unwrap_or_default();

@@ -375,6 +375,15 @@ impl Packed<'_> {
 pub struct Event(Box<[u8]>);
 
 impl Event {
+    // Its bytes, for a file that this process reads back ([`super::stored`]).
+    pub(super) fn bytes(&self) -> &[u8] {
+        &self.0
+    }
+
+    pub(super) fn of_bytes(bytes: &[u8]) -> Self {
+        Self(bytes.into())
+    }
+
     fn fields(&self) -> Fields<'_> {
         Fields {
             bytes: &self.0,

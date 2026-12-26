@@ -154,7 +154,7 @@ pub(super) fn booked_beside(
         .collect();
     let flight = columns::flight(&runs, &agents, stream, end).unwrap();
     let world = World {
-        stream,
+        stream: stream.into(),
         runs: &runs,
         commands,
         agents: &flight.agents,

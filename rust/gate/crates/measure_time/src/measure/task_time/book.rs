@@ -31,7 +31,7 @@ use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
-use super::super::events::{get, is, or_s, Event, Raised, Word, IDLE_CAP_S};
+use super::super::events::{get, is, or_s, Event, Lines, Raised, Word, IDLE_CAP_S};
 
 use super::super::where_time::columns::{Agent, Ran, Runs, SLOT_WAIT};
 use super::program;
@@ -129,7 +129,7 @@ pub struct Page {
 // What the booking reads.
 pub struct World<'a> {
     // The lines of every log, each tagged with its log's `feature`, in time order.
-    pub stream: &'a [Event],
+    pub stream: Lines<'a>,
     // Every Bash run ([`super::super::where_time::columns::runs`]).
     pub runs: &'a Runs,
     // The command of each call, by the call's id.
@@ -250,13 +250,13 @@ struct Ix<'a> {
     headless: HashMap<String, Key>,
 }
 
-fn headless_of(stream: &[Event]) -> HashMap<String, Key> {
+fn headless_of(stream: Lines) -> HashMap<String, Key> {
     stream
-        .iter()
+        .each()
         .filter(|e| {
             get(e, super::headless::MARK).as_bool() == Some(true) && or_s(e, "by").is_empty()
         })
-        .map(|e| (actor(e), key_of(e)))
+        .map(|e| (actor(&e), key_of(&e)))
         .collect()
 }
 
@@ -292,7 +292,8 @@ impl<'a> Ix<'a> {
             .enumerate()
             .map(|(i, a)| (a.aid.as_str(), i))
             .collect();
-        for e in w.stream {
+        for e in w.stream.each() {
+            let e = &*e;
             // every run is a `Bash` call's, and no other call's key is asked
             if is(e, "ev", "PreToolUse") && is(e, "tool", "Bash") {
                 if let Some(&i) = run_of.get(&e.word("id")) {

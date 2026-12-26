@@ -14,7 +14,7 @@
 
 use std::collections::HashMap;
 
-use super::super::super::events::{get, is, or_s, t_of, Event, Raised};
+use super::super::super::events::{get, is, or_s, t_of, Event, Lines, Raised};
 use super::{Runs, Split, PRECEDENCE};
 
 // What the critical path books a wait's seconds to that no run holds.
@@ -80,12 +80,18 @@ const MONITOR: usize = AGENT + 2;
 // # Errors
 //
 // An agent line's time the reader cannot read.
-pub fn flight(runs: &Runs, agents: &[Event], stream: &[Event], end: f64) -> Result<Flight, Raised> {
+pub fn flight<'l>(
+    runs: &Runs,
+    agents: &[Event],
+    stream: impl Into<Lines<'l>>,
+    end: f64,
+) -> Result<Flight, Raised> {
+    let stream = stream.into();
     // grown name by name: collected, it would make room for two names a line before it saw that they repeat
     let mut mine = std::collections::HashSet::new();
-    for e in stream {
-        mine.insert(or_s(e, "aid"));
-        mine.insert(or_s(e, "by"));
+    for e in stream.each() {
+        mine.insert(or_s(&e, "aid"));
+        mine.insert(or_s(&e, "by"));
     }
     let mut f = Flight::default();
     for r in runs.runs.iter().filter(|r| r.bg) {
@@ -211,9 +217,10 @@ fn opens(lines: &[(f64, &Event)], own: &Own, end: f64) -> Vec<Open> {
 
 // aid -> the session of its first own call (`by`) and the times of them all, in time order: where a span no stop ends does
 // ([`span_end`]), and the lines outside every span that open one of their own.
-fn own_calls(stream: &[Event]) -> Result<Own, Raised> {
+fn own_calls(stream: Lines) -> Result<Own, Raised> {
     let mut own = Own::new();
-    for e in stream {
+    for e in stream.each() {
+        let e = &*e;
         let by = or_s(e, "by");
         if !by.is_empty() {
             let o = own

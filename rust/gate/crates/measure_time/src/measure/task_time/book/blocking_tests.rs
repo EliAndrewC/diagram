@@ -13,7 +13,7 @@ fn a_wait_past_the_depth_bound_is_booked_to_its_fallback() {
     let runs = Runs::default();
     let commands = HashMap::new();
     let world = World {
-        stream: &[],
+        stream: (&[]).into(),
         runs: &runs,
         commands: &commands,
         agents: &[],
@@ -76,7 +76,7 @@ fn a_wait_with_nothing_in_flight_is_classed_by_what_came_before_and_after_it() {
         blocks: String::new(),
     }];
     let world = World {
-        stream: &[],
+        stream: (&[]).into(),
         runs: &runs,
         commands: &commands,
         agents: &[],
@@ -153,7 +153,7 @@ fn a_page_session_blocks_only_the_task_its_brief_names() {
     };
     let booked = |pages: &[Page]| {
         let world = World {
-            stream: &[],
+            stream: (&[]).into(),
             runs: &runs,
             commands: &commands,
             agents: &agents,
@@ -245,7 +245,7 @@ fn blocking_follows_each_default_and_each_clue() {
         line(&json!({"ev": "PreToolUse", "tool": "Bash", "id": "x9", "blocks": "451 T9"})),
     ];
     let world = World {
-        stream: &stream,
+        stream: (&stream).into(),
         runs: &runs,
         commands: &commands,
         agents: &agents,
@@ -327,7 +327,7 @@ fn each_task_with_blocking_work_in_flight_gets_its_own_piece() {
         line(&json!({"ev": "PostToolUse", "tool": "Agent", "id": "r", "aid": "R"})),
     ];
     let world = World {
-        stream: &stream,
+        stream: (&stream).into(),
         runs: &runs,
         commands: &commands,
         agents: &agents,
@@ -442,7 +442,7 @@ fn a_placed_slot_wait_is_its_task_s_minutes_and_blocks_nothing() {
         ..Runs::default()
     };
     let world = World {
-        stream: &[],
+        stream: (&[]).into(),
         runs: &runs,
         commands: &HashMap::new(),
         agents: &[],

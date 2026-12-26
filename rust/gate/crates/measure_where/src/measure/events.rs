@@ -20,8 +20,10 @@ pub use l7r_gate_core::record::bundle::{head, py_str};
 
 mod box_log;
 mod packed;
+mod stored;
 pub use box_log::box_log;
 pub use packed::{Event, Word};
+pub use stored::{Lines, Stored, Stretch, Writing};
 
 // The text of an error, worded as a Python exception: `KeyError: 'ev'`.
 pub type Raised = String;

@@ -37,7 +37,7 @@ use l7r_event_log::guards::event_log_hooks::bucket_of;
 use serde_json::Value;
 
 use super::super::events::{
-    cmp_f, fixed, get, is, names, or_s, re, t_of, ts, Event, Raised, Tally, Word,
+    cmp_f, fixed, get, is, names, or_s, re, t_of, ts, Event, Lines, Raised, Tally, Word,
 };
 use super::super::feature_report::tables::OLD_FEATURE_STEP;
 use super::task_at;
@@ -523,28 +523,28 @@ pub fn union(mut spans: Vec<(f64, f64)>) -> Vec<(f64, f64)> {
 // # Errors
 //
 // A line's time, or a `Phase` line's `t0`/`t1`, that cannot be read.
-pub fn runs(
-    stream: &[Event],
-    aside: &[Event],
+pub fn runs<'l>(
+    stream: impl Into<Lines<'l>>,
+    aside: impl Into<Lines<'l>>,
     starts: &[(f64, String)],
     w: &Window,
 ) -> Result<Runs, Raised> {
+    let (stream, aside) = (stream.into(), aside.into());
     // id, read in its line -> its end, its background task id, and whether it failed
-    let mut ends: HashMap<&str, (f64, Word, bool)> = HashMap::new();
-    for e in stream {
+    let mut ends: HashMap<Word, (f64, Word, bool)> = HashMap::new();
+    for e in stream.each() {
+        let e = &*e;
         let failed = is(e, "ev", "PostToolUseFailure");
         if (is(e, "ev", "PostToolUse") || failed) && is(e, "tool", "Bash") {
-            ends.entry(e.text("id").unwrap_or_default()).or_insert((
-                t_of(e)?,
-                or_s(e, "bg").into(),
-                failed,
-            ));
+            ends.entry(e.word("id"))
+                .or_insert((t_of(e)?, or_s(e, "bg").into(), failed));
         }
     }
     let mut bg_ends: HashMap<String, f64> = HashMap::new();
     // a background run's exit, where its notice named one
     let mut bg_failed: HashMap<String, bool> = HashMap::new();
-    for e in aside.iter().filter(|e| is(e, "ev", "BgEnd")) {
+    for e in aside.each().filter(|e| is(e, "ev", "BgEnd")) {
+        let e = &*e;
         bg_ends.entry(or_s(e, "id")).or_insert(t_of(e)?);
         if let Some(code) = get(e, "exit").as_i64() {
             bg_failed.entry(or_s(e, "id")).or_insert(code != 0);
@@ -552,17 +552,18 @@ pub fn runs(
     }
     // background task id -> when a `TaskStop` call stopped it
     let mut stops: HashMap<&str, f64> = HashMap::new();
-    for e in stream.iter().filter(|e| is(e, "ev", "PreToolUse")) {
-        if let Some(task) = w.stopped.get(&or_s(e, "id")) {
-            stops.entry(task.as_str()).or_insert(t_of(e)?);
+    for e in stream.each().filter(|e| is(e, "ev", "PreToolUse")) {
+        if let Some(task) = w.stopped.get(&or_s(&e, "id")) {
+            stops.entry(task.as_str()).or_insert(t_of(&e)?);
         }
     }
     // session -> its `Stop` and `SubagentStop` lines that list its background tasks, in time order: when, and the ids they name
     let mut lists: HashMap<String, Vec<(f64, Vec<String>)>> = HashMap::new();
     for e in stream
-        .iter()
+        .each()
         .filter(|e| is(e, "ev", "Stop") || is(e, "ev", "SubagentStop"))
     {
+        let e = &*e;
         if let Value::Array(list) = get(e, "inflight") {
             let named = list
                 .iter()
@@ -577,7 +578,8 @@ pub fn runs(
     let mut out = Runs::default();
     // the runs of a week are the most it holds, and a list that grows by doubling holds up to three times its length as it does
     out.runs.reserve_exact(ends.len());
-    for e in stream {
+    for e in stream.each() {
+        let e = &*e;
         if !(is(e, "ev", "PreToolUse") && is(e, "tool", "Bash")) {
             continue;
         }
@@ -585,7 +587,7 @@ pub fn runs(
         if t0 > w.end {
             continue;
         }
-        let Some((post, bg_id, post_failed)) = ends.get(id.as_str()) else {
+        let Some((post, bg_id, post_failed)) = ends.get(&id) else {
             out.refused += 1;
             continue;
         };
@@ -640,11 +642,12 @@ pub fn runs(
 // # Errors
 //
 // A carry line's `t0` or `t1` that cannot be read.
-fn carry_trees(out: &mut Runs, aside: &[Event]) -> Result<(), Raised> {
+fn carry_trees(out: &mut Runs, aside: Lines) -> Result<(), Raised> {
     for p in aside
-        .iter()
+        .each()
         .filter(|p| is(p, "ev", "Phase") && is(p, "src", "overlap") && is(p, "step", "carry"))
     {
+        let p = &*p;
         let (a, b) = (ts(&or_s(p, "t0"))?, ts(&or_s(p, "t1"))?);
         let sid = or_s(p, "sid");
         if let Some(r) = out.runs.iter_mut().find(|r| {

@@ -2,7 +2,7 @@ use std::collections::{BTreeMap, HashMap};
 
 use serde_json::json;
 
-use super::super::super::super::events::ts;
+use super::super::super::super::events::{ts, Writing};
 use super::super::super::super::where_time::columns::{self, Window};
 use super::super::tests::{at, day, line, pre};
 use super::super::{Batch, Cell, Key};
@@ -39,7 +39,7 @@ fn stream() -> (Vec<Event>, Vec<Event>, HashMap<Word, Word>) {
     (stream, aside, commands)
 }
 
-// `then` given the world of [`stream`].
+// `then` given the world of [`stream`], its lines in a list, then in a file.
 fn with(then: &dyn Fn(&World)) {
     let (stream, aside, commands) = stream();
     let none = HashMap::new();
@@ -61,17 +61,23 @@ fn with(then: &dyn Fn(&World)) {
         .unwrap()
         .agents;
     let batches: [Batch; 0] = [];
-    then(&World {
-        stream: &stream,
-        runs: &runs,
-        commands: &commands,
-        agents: &agents,
-        pages: &[],
-        window: (ts(&at("00:00")).unwrap(), end),
-        batches: &batches,
-        carried: &HashMap::new(),
-        lanes: &[],
-    });
+    let mut file = Writing::new().unwrap();
+    file.put(&stream).unwrap();
+    let file = file.done().unwrap();
+    for lines in [Lines::from(&stream), Lines::from(&file)] {
+        then(&World {
+            stream: lines,
+            runs: &runs,
+            commands: &commands,
+            agents: &agents,
+            pages: &[],
+            window: (ts(&at("00:00")).unwrap(), end),
+            batches: &batches,
+            carried: &HashMap::new(),
+            lanes: &[],
+        });
+    }
+    file.whole().unwrap();
 }
 
 type Said = BTreeMap<String, (i64, i64, i64)>;

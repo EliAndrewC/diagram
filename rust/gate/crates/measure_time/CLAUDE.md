@@ -6,5 +6,5 @@ Paths are under `src/`.
 
 | file | look here when |
 |---|---|
-| `measure/task_time.rs`, `task_time/` | `make task-time`. `book.rs` and `book/` decide what a minute is booked to; `top.rs` and `beside.rs` are what is printed; `tiers.rs` reads batches; `compare.rs` is `make measure-compare`, `progress.rs` `make task-progress` |
+| `measure/task_time.rs`, `task_time/` | `make task-time`. `book.rs` and `book/` decide what a minute is booked to; `top.rs` and `beside.rs` are what is printed; `prepared.rs` reads the logs' lines through files; `tiers.rs` reads batches; `compare.rs` is `make measure-compare`, `progress.rs` `make task-progress` |
 | `measure/figures.rs`, `spent.rs`, `prompt_head.rs` | `make figures`, `make spent` (`spent/of_task.rs`: its `TASK=`), `make prompt-head` |

@@ -32,4 +32,20 @@ of runs and agents, which no cut makes smaller.
 Not taken there, with its figure: each finished day's minutes kept in a file, and its lines let go, which would bring a week to about 40 MB (GUESS, from
 what the report prints). Against what a week should take (22 s, 22 s of processor time and 40 MB, each a GUESS of S1543), the installed build stands about 15, 8 and 8 times
 above (GUESS, its 376 and 208 s before the cut less the tenth saved). 277 of the 309 MB are held before the booking begins, by the readers of lines, runs and calls that need more than one day of them.
-The day cut had to come first. S1796 has the rest. S1729 took the transcripts (transcript-rows-kept.md).
+The day cut had to come first. S1796 took the lines, below. S1729 took the transcripts (transcript-rows-kept.md).
+
+## The lines kept in a file while a report runs (S1796, 2026-12-25)
+
+The lines were the largest part of what a week holds, about 100 of 256 MB. They are now written to a file in the temporary directory
+(`rust/gate/crates/measure_where/src/measure/events/stored.rs`) and read back in order, and the booking holds one day of them. The file goes with the
+report. Same week: highest memory 307 to 244 MB, the two reports the same byte for byte.
+
+**It costs processor time**: 1,003 and 1,115 s against 806 s, both builds unoptimized, two runs of the new and one of the old at a load of 27 to 50. What it costs the
+installed, optimized build was not measured. Look at that first if a report is felt to be slower.
+
+Turned down: a finished day's booked minutes kept in a file. A landing read later moves a task's earlier minutes to its batch (`Ix::tiered`,
+`Ix::pending`), so a kept day would go wrong with nothing to show it. What would change that: a booking that no later line can alter.
+
+The memory stood at 178 MB once the week was booked, and the steps after that took it to 244. Which of them does is not known.
+
+S1806 has what is left: that rise, the processor time, the runs, the calls' ids and commands, the transcripts' model calls, and the lines read anew by every report.

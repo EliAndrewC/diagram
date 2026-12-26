@@ -24,22 +24,21 @@ impl Ix<'_> {
         builder: bool,
     ) -> Result<Vec<Seg>, Raised> {
         let prefix = self.prefix(who, builder);
-        let (lines, posted, open) = (&walk.lines, &walk.posted, &mut walk.open);
+        let lines = std::mem::take(&mut walk.lines);
+        let (posted, open) = (&walk.posted, &mut walk.open);
         let mut out = Vec::new();
         let actor: Word = who.into();
-        while let Some(a) = lines.get(walk.next).copied() {
-            let i = walk.next;
+        for (i, a) in lines.iter().enumerate() {
             if t_of(a)? >= end {
                 break;
             }
-            walk.next += 1;
             let ev = or_s(a, "ev");
             match ev.as_str() {
-                "PreToolUse" if posted.contains(&a.word("id")) => open.push(a),
+                "PreToolUse" if posted.contains(&a.word("id")) => open.push(a.clone()),
                 "PostToolUse" | "PostToolUseFailure" => {
                     open.retain(|o| or_s(o, "id") != or_s(a, "id"));
                 }
-                "Stop" if !builder => walk.between = Some(a),
+                "Stop" if !builder => walk.between = Some(a.clone()),
                 "UserPromptSubmit" => walk.between = None,
                 _ => {}
             }
@@ -49,7 +48,7 @@ impl Ix<'_> {
                 continue;
             }
             let key = self.tiered(key_of(a), x, fallback(a));
-            let what = if let Some(stop) = walk.between {
+            let what = if let Some(stop) = &walk.between {
                 self.after_stop(who, stop, b, y - x)
             } else if ev == "SubagentStop" || is(b, "ev", "SubagentStart") {
                 // from a builder's stop to its next line (its resumption's start, or its next call where no log read holds that

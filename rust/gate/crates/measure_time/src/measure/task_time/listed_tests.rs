@@ -28,7 +28,7 @@ fn ran(kind: Kind, step: &str, (t0, t1): (f64, f64), task: &str) -> Ran {
 fn a_tasks_counted_lines_are_listed_by_start() {
     let runs = Runs::default();
     let world = World {
-        stream: &[],
+        stream: (&[]).into(),
         runs: &runs,
         commands: &HashMap::new(),
         agents: &[],

@@ -263,7 +263,7 @@ fn a_refusal_waits_from_its_failure_to_the_task_s_next_handout_or_carry() {
     ];
     let r = Records {
         runs: &runs,
-        stream: &stream,
+        stream: (&stream).into(),
         commands: &commands,
         dones: &dones,
         takes: &takes,

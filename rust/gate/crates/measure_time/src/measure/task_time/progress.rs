@@ -175,7 +175,7 @@ impl Read<'_> {
         let mut agents = columns::flight(&runs, &starts, lines, self.span.1)?.agents;
         spent::clip(&mut agents, self.span);
         let ledger = book::book(&book::World {
-            stream: lines,
+            stream: lines.into(),
             runs: &runs,
             commands: &self.subs.commands,
             agents: &agents,

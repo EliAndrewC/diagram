@@ -10,7 +10,7 @@
 
 use std::rc::Rc;
 
-use super::super::super::events::{get, is, or_s, t_of, Event, Raised};
+use super::super::super::events::{get, is, or_s, t_of, Lines, Raised};
 use super::super::{is_gm, SOFT_CAP};
 use super::{is_tier, Seg, What};
 
@@ -22,9 +22,10 @@ pub(in super::super) type Window = (String, f64, f64);
 // # Errors
 //
 // A line has no time that can be read.
-pub(in super::super) fn windows(stream: &[Event]) -> Result<Vec<Window>, Raised> {
-    let lines: Vec<&Event> = stream
-        .iter()
+pub(in super::super) fn windows<'l>(stream: impl Into<Lines<'l>>) -> Result<Vec<Window>, Raised> {
+    let lines: Vec<_> = stream
+        .into()
+        .each()
         .filter(|e| is(e, "ev", "Phase") && is(e, "src", "soft-cap"))
         .collect();
     let mut out = Vec::new();

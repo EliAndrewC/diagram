@@ -4,12 +4,17 @@
 // What is open at a day's end is carried over it ([`Walk`]): an actor's calls not yet ended, the `Stop` it waits after, and a segment
 // that runs on into the next day, booked in each day for its part there.
 //
+// The lines are read a day at a time too ([`read_to`]), so that of a window whose lines are in a file no more than a day's are held. What a
+// day needs of later ones, which calls ended and each actor's next line, is read in one pass before the first ([`walks`]).
+//
 // A count is no time and does not add up: a run over midnight is one run, and a builder of two days one builder. So a part holds
 // seconds alone, and what is counted is counted once over the whole window it is asked for ([`Part::whole`]).
 
-use std::collections::{HashMap, HashSet};
+use std::borrow::Cow;
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::iter::Peekable;
 
-use super::super::super::events::{is, or_s, Event, Raised, Word};
+use super::super::super::events::{is, or_s, t_of, Event, Lines, Raised, Word};
 use super::window::{at_once, headless_seconds, own_path, span_minutes};
 use super::{actor, block_of, capped, counted, own_minutes, run_minutes, Ix, Ledger, World};
 
@@ -17,46 +22,83 @@ use super::{actor, block_of, capped, counted, own_minutes, run_minutes, Ix, Ledg
 // PROCESS: NONE
 const DAY_S: f64 = 86_400.0;
 
-// An actor's lines, and what is open where the last day ended.
+// An actor's lines of the piece being booked, and what is open where the last piece ended.
 #[derive(Default)]
-pub(super) struct Walk<'e> {
-    pub(super) lines: Vec<&'e Event>,
-    // The calls of them that ended.
+pub(super) struct Walk {
+    // Its lines before the piece's end that are not yet cut into segments, in time order, and the first after them, where it has one.
+    pub(super) lines: Vec<Event>,
+    // Its calls that ended, over the whole window.
     pub(super) posted: HashSet<Word>,
-    // The first line whose gap to the next is not yet cut into segments.
-    pub(super) next: usize,
     // Its calls begun and not ended.
-    pub(super) open: Vec<&'e Event>,
+    pub(super) open: Vec<Event>,
     // The `Stop` it waits after.
-    pub(super) between: Option<&'e Event>,
+    pub(super) between: Option<Event>,
+    // Its first line at or after each piece's end, where it has one before the next piece's: a gap over a cut ends at it.
+    firsts: VecDeque<Event>,
+    // The piece its last line read is in.
+    piece: usize,
 }
 
 // Each actor's lines, and the actors in the order they first speak.
-pub(super) type Walks<'e> = (HashMap<String, Walk<'e>>, Vec<String>);
+type Walks = (HashMap<String, Walk>, Vec<String>);
 
-pub(super) fn walks(stream: &[Event]) -> Walks<'_> {
+// Whose line `e` is, none of a line that is no actor's.
+fn whose(e: &Event) -> Option<String> {
+    Some(match or_s(e, "ev").as_str() {
+        "PreToolUse" | "PostToolUse" | "PostToolUseFailure" => actor(e),
+        "Stop" | "UserPromptSubmit" => format!("s:{}", or_s(e, "sid")),
+        "SubagentStart" | "SubagentStop" => or_s(e, "aid"),
+        _ => return None,
+    })
+}
+
+// What must be known of every actor's lines before the first of `pieces` is booked, their lines themselves not held.
+fn walks(stream: Lines, pieces: &[(f64, f64)]) -> Result<Walks, Raised> {
     let mut walks: HashMap<String, Walk> = HashMap::new();
     let mut order: Vec<String> = Vec::new();
-    for e in stream {
-        let who = match or_s(e, "ev").as_str() {
-            "PreToolUse" | "PostToolUse" | "PostToolUseFailure" => actor(e),
-            "Stop" | "UserPromptSubmit" => format!("s:{}", or_s(e, "sid")),
-            "SubagentStart" | "SubagentStop" => or_s(e, "aid"),
-            _ => continue,
-        };
+    let mut piece = 0;
+    for e in stream.each() {
+        let Some(who) = whose(&e) else { continue };
+        let t = t_of(&e)?;
+        while pieces.get(piece).is_some_and(|p| p.1 <= t) {
+            piece += 1;
+        }
         if !walks.contains_key(&who) {
             order.push(who.clone());
         }
         let walk = walks.entry(who).or_default();
-        if is(e, "ev", "PostToolUse") || is(e, "ev", "PostToolUseFailure") {
+        if is(&e, "ev", "PostToolUse") || is(&e, "ev", "PostToolUseFailure") {
             walk.posted.insert(e.word("id"));
         }
-        walk.lines.push(e);
+        if walk.piece < piece {
+            walk.piece = piece;
+            walk.firsts.push_back(e.into_owned());
+        }
     }
-    for w in walks.values_mut() {
-        w.lines.shrink_to_fit();
+    Ok((walks, order))
+}
+
+// The lines of `rest` before `end`, each given to its actor, and after them the actor's next line, which its last gap runs to.
+fn read_to<'e>(
+    walks: &mut HashMap<String, Walk>,
+    rest: &mut Peekable<impl Iterator<Item = Cow<'e, Event>>>,
+    end: f64,
+) -> Result<(), Raised> {
+    while let Some(e) = rest.next_if(|e| t_of(e).is_ok_and(|t| t < end)) {
+        if let Some(walk) = whose(&e).and_then(|who| walks.get_mut(&who)) {
+            walk.lines.push(e.into_owned());
+        }
     }
-    (walks, order)
+    for walk in walks.values_mut() {
+        while let Some(first) = walk.firsts.front() {
+            if t_of(first)? >= end {
+                walk.lines.push(first.clone());
+                break;
+            }
+            walk.firsts.pop_front();
+        }
+    }
+    Ok(())
 }
 
 // The pieces of the window `(lo, hi)`: cut at each UTC midnight inside it and at `from`, where that is inside it.
@@ -127,12 +169,14 @@ pub fn book_from(w: &World, from: f64) -> Result<(Ledger, Ledger), Raised> {
 
 fn booked(w: &World, from: f64, pieces: &[(f64, f64)]) -> Result<(Ledger, Ledger), Raised> {
     let (mut ix, caps) = (Ix::new(w), capped::windows(w.stream)?);
-    let (mut walks, order) = walks(w.stream);
+    let (mut walks, order) = walks(w.stream, pieces)?;
+    let mut rest = w.stream.each().peekable();
     // A page session is a detached `claude` session and logs like a main one. Its phases are its minutes, and its turns are nobody's
     // clock.
     let paged: HashSet<String> = w.pages.iter().map(|p| format!("s:{}", p.sid)).collect();
     let (mut before, mut inside) = (Part::default(), Part::default());
     for at in pieces {
+        read_to(&mut walks, &mut rest, at.1)?;
         for who in &order {
             let Some(walk) = walks.get_mut(who) else {
                 continue;

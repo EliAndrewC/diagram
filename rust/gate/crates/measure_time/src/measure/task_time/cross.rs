@@ -44,7 +44,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use super::super::events::{is, re, ts, Event, Word};
+use super::super::events::{is, re, ts, Lines, Word};
 use super::super::where_time::columns::Runs;
 use super::book::Batch;
 use super::held::{holder, Hold};
@@ -188,7 +188,7 @@ pub struct Records<'a> {
     // The window's runs.
     pub runs: &'a Runs,
     // The stream's lines (a failed call's `PostToolUseFailure`).
-    pub stream: &'a [Event],
+    pub stream: Lines<'a>,
     // Each call's command.
     pub commands: &'a std::collections::HashMap<Word, Word>,
     // The pool's `done` rows.
@@ -204,7 +204,7 @@ pub struct Records<'a> {
 pub fn refusals(r: &Records, hi: f64) -> Vec<(f64, f64)> {
     let failed: HashSet<Word> = r
         .stream
-        .iter()
+        .each()
         .filter(|e| is(e, "ev", "PostToolUseFailure"))
         .map(|e| e.word("id"))
         .collect();
