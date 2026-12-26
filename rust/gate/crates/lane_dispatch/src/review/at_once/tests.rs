@@ -9,9 +9,21 @@ use l7r_gate_task_tree::told::repo;
 
 use crate::dispatch::stand::{self, Stand};
 use l7r_gate_core::Reply;
-use l7r_gate_task_add::task_add::wrote::Wrote;
+use l7r_gate_task_add::task_add::wrote::{Moved, Wrote};
 
 const STUB: &str = "\n### T09 (<why: the finding>)\n\nits stub\n";
+
+// The file `rel` of `dir` written as `after`, named as a filing names a change.
+fn change(dir: &Path, rel: &str, after: &str) -> Moved {
+    let path = dir.join(rel);
+    let before = std::fs::read_to_string(&path).ok();
+    put(dir, rel, after);
+    Moved {
+        path,
+        before,
+        after: Some(after.to_owned()),
+    }
+}
 
 // A repository holding feature 461's tasks.md and plan.md, committed; a draft line of another writer appended to plan.md,
 // uncommitted; then the filing's box and stub written, and what it wrote. A stand-in gate binary exiting `code` beside it.
@@ -30,24 +42,19 @@ fn world(tag: &str, code: i32) -> (Stand, Wrote, PathBuf) {
         "specs/461-x/plan.md",
         "## T01 a\n\na draft of the session's\n",
     );
-    let (tasks, plan) = (
-        dir.join("specs/461-x/tasks.md"),
-        dir.join("specs/461-x/plan.md"),
-    );
-    let boxed = "- [ ] T09 a finding\n".to_owned();
-    put(
-        &dir,
-        "specs/461-x/tasks.md",
-        &format!("- [ ] T01 a\n{boxed}- [ ] GM review\n"),
-    );
-    put(
-        &dir,
-        "specs/461-x/plan.md",
-        &format!("## T01 a\n\na draft of the session's\n{STUB}"),
-    );
     let wrote = Wrote {
-        inserted: vec![(tasks, boxed), (plan, STUB.to_owned())],
-        moved: Vec::new(),
+        moved: vec![
+            change(
+                &dir,
+                "specs/461-x/tasks.md",
+                "- [ ] T01 a\n- [ ] T09 a finding\n- [ ] GM review\n",
+            ),
+            change(
+                &dir,
+                "specs/461-x/plan.md",
+                &format!("## T01 a\n\na draft of the session's\n{STUB}"),
+            ),
+        ],
     };
     let gate = dir.join("gate.sh");
     let log = dir.join("gate.log");
@@ -113,7 +120,7 @@ fn a_task_s_own_file_is_committed_alone_and_filed_at_once() {
     );
     put(&dir, rel, text);
     let mut wrote = Wrote::default();
-    wrote.moved.push(l7r_gate_task_add::task_add::wrote::Moved {
+    wrote.moved.push(Moved {
         path: dir.join(rel),
         before: None,
         after: Some(text.to_owned()),
@@ -152,13 +159,13 @@ fn a_filing_off_staged_refused_or_writing_nothing_is_left_as_it_stands() {
     assert!(!dir.join("gate.log").exists());
 }
 
-// A text no longer in its file commits nothing and names `make file-staged`; a door that refuses, or a gate that cannot start,
+// A file outside the tree commits nothing and names `make file-staged`; a door that refuses, or a gate that cannot start,
 // names `make file-staged COMMITTED=1`.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once.
 #[test]
 fn a_commit_or_a_filing_that_fails_says_the_command_that_does_it() {
     let (dir, mut wrote, gate) = world("at-once-gone", 0);
-    wrote.inserted[0].1 = "- [ ] T10 not written\n".to_owned();
+    wrote.moved[0].path = PathBuf::from("/none/tasks.md");
     let said = super::filed(&dir, (kept(), wrote), true, &gate);
     assert_eq!(said.code, 1);
     assert!(
@@ -218,8 +225,7 @@ fn an_archive_move_alone_is_committed_and_a_reply_naming_no_id_says_a_task() {
     let done = dir.join("specs/461-x/tasks-done.md");
     put(&dir, "specs/461-x/tasks-done.md", "- [x] T00 archived\n");
     let wrote = Wrote {
-        inserted: Vec::new(),
-        moved: vec![l7r_gate_task_add::task_add::wrote::Moved {
+        moved: vec![Moved {
             path: done,
             before: None,
             after: Some("- [x] T00 archived\n".to_owned()),
@@ -255,53 +261,18 @@ fn a_filing_whose_roll_over_staged_the_plan_leaves_the_index_at_its_commit() {
     put(&dir, "specs/461-x/plan.md", "## T01 a\n\nits long body\n");
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "the feature"]);
-    let plan = dir.join("specs/461-x/plan.md");
     // the roll-over: plan.md's body moved into a part, both staged as `write_room` stages them
-    put(
-        &dir,
-        "specs/461-x/plan/01-t01.md",
-        "## T01 a\n\nits long body\n",
-    );
-    put(&dir, "specs/461-x/plan.md", "## T01 a (rolled over)\n");
-    git(
-        &dir,
-        &["add", "-A", "--", "specs/461-x/plan.md", "specs/461-x/plan"],
-    );
-    put(
-        &dir,
-        "specs/461-x/plan.md",
-        &format!("## T01 a (rolled over)\n{STUB}"),
-    );
-    let boxed = "- [ ] T09 a finding\n".to_owned();
-    put(
-        &dir,
-        "specs/461-x/tasks.md",
-        &format!("- [ ] T01 a\n{boxed}- [ ] GM review\n"),
-    );
-    let moved =
-        |path: &str, before: Option<&str>, after: &str| l7r_gate_task_add::task_add::wrote::Moved {
-            path: dir.join(path),
-            before: before.map(str::to_owned),
-            after: Some(after.to_owned()),
-        };
-    let wrote = Wrote {
-        inserted: vec![
-            (dir.join("specs/461-x/tasks.md"), boxed),
-            (plan, STUB.to_owned()),
-        ],
-        moved: vec![
-            moved(
-                "specs/461-x/plan.md",
-                Some("## T01 a\n\nits long body\n"),
-                "## T01 a (rolled over)\n",
-            ),
-            moved(
-                "specs/461-x/plan/01-t01.md",
-                None,
-                "## T01 a\n\nits long body\n",
-            ),
-        ],
-    };
+    let (plan, part) = ("specs/461-x/plan.md", "specs/461-x/plan/01-t01.md");
+    let mut moved = vec![
+        change(&dir, part, "## T01 a\n\nits long body\n"),
+        change(&dir, plan, "## T01 a (rolled over)\n"),
+    ];
+    git(&dir, &["add", "-A", "--", plan, "specs/461-x/plan"]);
+    let stubbed = format!("## T01 a (rolled over)\n{STUB}");
+    moved.push(change(&dir, plan, &stubbed));
+    let boxed = "- [ ] T01 a\n- [ ] T09 a finding\n- [ ] GM review\n";
+    moved.push(change(&dir, "specs/461-x/tasks.md", boxed));
+    let wrote = Wrote { moved };
     let gate = dir.join("gate.sh");
     stand::script(&gate, "#!/bin/sh\nexit 0\n");
     let said = super::filed(&dir, (kept(), wrote), true, &gate);

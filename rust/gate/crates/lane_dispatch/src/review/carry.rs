@@ -11,7 +11,7 @@ use super::{commits, follow_ups, own, shown, HOME};
 
 // A carried finding filed as a task: the tree it is filed in, its feature, the task's title and its FOLLOW parents (the tasks of the
 // commit it is on, so that a `make pool-run FOLLOW=1` list takes it as a listed task's follow-up). It gives the id it was filed under
-// and the text it wrote ([`Filed`]), or why not, with each record it had changed whole all the same ([`Refused`]).
+// and the files it wrote ([`Filed`]), or why not, with each record it had changed whole all the same ([`Refused`]).
 pub type FileTask<'a> = &'a dyn Fn(&Path, &str, &str, &[String]) -> Result<Filed, Refused>;
 
 // A filing refused: the reply's words, and each record it had changed whole before the refusal (`wrote::Wrote`'s `moved`). [`own`]
@@ -32,8 +32,7 @@ impl From<&str> for Refused {
     }
 }
 
-// A filing's id, each file it wrote with the exact text it put there, and each record it changed whole, all of which [`own`] commits
-// alone.
+// A filing's id, and each file it made or changed, which [`own`] commits alone.
 #[derive(Debug)]
 pub struct Filed {
     pub(crate) id: String,
@@ -41,7 +40,7 @@ pub struct Filed {
 }
 
 // `make task-add F=<feature> TITLE=<title>`'s own code run in `tree` (the session's clone, where `make tier-review` runs): the id
-// its reply names and the text it wrote, or the reply's words where it filed nothing, with each record it had changed whole.
+// its reply names and the files it wrote, or the reply's words where it filed nothing, with each record it had changed whole.
 pub(super) fn file_task(
     tree: &Path,
     feature: &str,
@@ -299,7 +298,7 @@ fn file_each(
 }
 
 // One carried finding of `batch` (an item of [`file_each`]): named where a task line already carries it, folded where trivial, else filed,
-// the text it wrote kept in `wrote`, and deferred. Returns the task filed, if any, and 1 where any step failed. It is a function of its
+// the files it wrote kept in `wrote`, and deferred. Returns the task filed, if any, and 1 where any step failed. It is a function of its
 // own for the coverage: a test unwinds out of the filing, as when a record is killed mid-carry, and coverage counts no unwinding, so in
 // the loop of [`file_each`] the arms before the filing would read as never reached.
 fn file_one(
@@ -330,11 +329,7 @@ fn file_one(
     }
     let feature = follow_ups::filed_into(&feature).to_owned(); // a closed feature's findings go to its follow-ups feature
     match file(tree, &feature, &title, &parents).map(|f| {
-        // The filing's own text alone is committed, never another writer's edit made meanwhile.
-        for (path, text) in f.wrote.inserted {
-            wrote.add(tree, &path, text);
-        }
-        // The records it changed whole are committed too, since no other step of the carry does it.
+        // The filing's own change of each file alone is committed, never another writer's edit made meanwhile.
         for m in f.wrote.moved {
             wrote.moved(tree, m);
         }
@@ -475,7 +470,7 @@ pub fn record(
 }
 
 impl Filed {
-    // A filing of `id` that names no text it wrote: a stand-in filer's, for a test that does not look at the commit.
+    // A filing of `id` that names no file it wrote: a stand-in filer's, for a test that does not look at the commit.
     #[must_use]
     pub fn bare(id: &str) -> Self {
         Self {

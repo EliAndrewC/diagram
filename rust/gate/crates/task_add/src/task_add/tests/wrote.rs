@@ -24,7 +24,7 @@ fn a_kept_filing_names_the_file_it_wrote_and_a_refused_one_none() {
         before: None,
         after,
     };
-    assert_eq!((wrote.moved, wrote.inserted), (vec![moved], Vec::new()));
+    assert_eq!(wrote.moved, vec![moved]);
     let (usage, nothing) = super::super::cli_wrote(&[], &root, "");
     assert_eq!((usage.code, nothing), (2, Wrote::default()));
 }

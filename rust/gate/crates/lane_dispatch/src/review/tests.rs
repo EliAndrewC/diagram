@@ -607,18 +607,18 @@ fn a_carried_finding_is_filed_by_task_adds_own_code_and_its_id_read_from_the_rep
         .unwrap_err()
         .why;
     assert!(why.contains("task-add: "), "{why}");
-    // a reply naming its id is a filing, with the text it wrote
+    // a reply naming its id is a filing, with the file it wrote
     let said = l7r_gate_core::Reply {
         stdout: "task-add: T7 filed in specs/464-x/tasks.md\n".to_owned(),
         stderr: String::new(),
         code: 0,
     };
     let wrote = l7r_gate_task_add::task_add::wrote::Wrote {
-        inserted: vec![(
-            std::path::PathBuf::from("tasks.md"),
-            "- [ ] T7 x\n".to_owned(),
-        )],
-        moved: Vec::new(),
+        moved: vec![l7r_gate_task_add::task_add::wrote::Moved {
+            path: std::path::PathBuf::from("T7.md"),
+            before: None,
+            after: Some("x\n".to_owned()),
+        }],
     };
     let filed = super::filing_of(&said, wrote.clone()).unwrap();
     assert_eq!((filed.id.as_str(), filed.wrote), ("T7", wrote));

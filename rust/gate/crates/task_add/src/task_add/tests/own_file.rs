@@ -295,7 +295,7 @@ fn a_feature_s_task_is_a_file_and_nothing_writes_a_line() {
     let (said, wrote) = super::super::cli_wrote_with(&nine, &root, "a carried find", &none);
     let named = "task-add: T10 filed in specs/9001-x/tasks/F9001.T10.md\n";
     assert!(said.stdout.contains(named), "{}", said.stderr);
-    assert_eq!((wrote.inserted.len(), wrote.moved.len()), (0, 1));
+    assert_eq!(wrote.moved.len(), 1);
     let before = changed(&root);
     assert_eq!(before, "?? specs/9001-x/tasks/F9001.T10.md\n");
     let bare = super::words(&["--performance"]);

@@ -514,7 +514,7 @@ fn a_filing_goes_onto_staging_at_once_from_the_coordinator_s_tree_at_staged_alon
     let (said, wrote) =
         super::super::cli_kind_wrote(&words(&["9001"]), &coordinator(&b1), "a finding");
     assert_eq!(said.code, 2, "{}", said.stdout);
-    assert!(wrote.inserted.is_empty());
+    assert!(wrote.moved.is_empty());
 }
 
 // The pool's log of `root` taken for 9001 `tasks` and never briefed, as when the session takes a close-out's tree itself.

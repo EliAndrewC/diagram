@@ -35,7 +35,6 @@ pub(super) fn file(c: &Path, gate: &Path, words: &[&str]) -> Reply {
     };
     put(c, TASK, &text);
     let wrote = Wrote {
-        inserted: Vec::new(),
         moved: vec![Moved {
             path,
             before,

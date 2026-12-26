@@ -56,17 +56,20 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
             after: Some(std::fs::read_to_string(d.join(p)).unwrap()),
         });
     }
-    put(c, &format!("{SPEC}/plan.md"), &format!("{rolled}{STUB}"));
-    let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
-    let boxed = "- [ ] T09 a finding\n".to_owned();
-    put(c, &format!("{SPEC}/tasks.md"), &format!("{tasks}{boxed}"));
-    let wrote = Wrote {
-        inserted: vec![
-            (d.join("tasks.md"), boxed),
-            (d.join("plan.md"), STUB.to_owned()),
-        ],
-        moved,
+    let mut change = |name: &str, before: String, after: String| {
+        put(c, &format!("{SPEC}/{name}"), &after);
+        moved.push(Moved {
+            path: d.join(name),
+            before: Some(before),
+            after: Some(after),
+        });
     };
+    let stubbed = format!("{rolled}{STUB}");
+    change("plan.md", rolled, stubbed);
+    let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
+    let boxed = format!("{tasks}- [ ] T09 a finding\n");
+    change("tasks.md", tasks, boxed);
+    let wrote = Wrote { moved };
     let kept = Reply {
         stdout: "task-add: T09 filed in specs/900-flow/tasks.md\n".to_owned(),
         stderr: String::new(),

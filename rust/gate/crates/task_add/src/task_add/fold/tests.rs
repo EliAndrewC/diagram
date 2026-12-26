@@ -223,7 +223,6 @@ fn a_standalone_task_takes_a_note_and_what_a_note_wrote_is_named() {
         let moved = &wrote.moved[0];
         assert_eq!((&moved.path, moved.before.as_ref()), (&s1, Some(&had)));
         assert_eq!((moved.after.as_ref(), wrote.moved.len()), (Some(&now), 1));
-        assert!(wrote.inserted.is_empty());
         had = now;
     }
     // no such task open, no id, and a feature's task with no feature named: nothing written and nothing named

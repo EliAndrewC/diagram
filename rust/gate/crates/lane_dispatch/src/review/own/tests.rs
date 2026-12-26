@@ -43,7 +43,18 @@ fn featured(dir: &Path) {
     git(dir, &["commit", "-qm", "the feature"]);
 }
 
-// A stand-in for task-add: its box before the GM's, its section at the plan's end, each text it put in named.
+// The file at `path` written as `after`, named as a filing names a change.
+fn change(path: &Path, after: String) -> Moved {
+    let before = std::fs::read_to_string(path).ok();
+    std::fs::write(path, &after).unwrap();
+    Moved {
+        path: path.to_path_buf(),
+        before,
+        after: Some(after),
+    }
+}
+
+// A stand-in for task-add that changes two files another writer may be editing: a box before the GM's, a section at the plan's end.
 #[expect(
     clippy::unnecessary_wraps,
     reason = "the carry's filer, `fixed`'s `file`, answers a Result"
@@ -56,18 +67,17 @@ fn file_box(
 ) -> Result<crate::review::Filed, crate::review::Refused> {
     let tasks = tree.join("specs/461-x/tasks.md");
     let text = std::fs::read_to_string(&tasks).unwrap();
-    let boxed = format!("- [ ] T09 {title}\n");
-    let text = text.replace("- [ ] GM review", &format!("{boxed}- [ ] GM review"));
-    std::fs::write(&tasks, text).unwrap();
+    let boxed = text.replace(
+        "- [ ] GM review",
+        &format!("- [ ] T09 {title}\n- [ ] GM review"),
+    );
     let plan = tree.join("specs/461-x/plan.md");
     let text = std::fs::read_to_string(&plan).unwrap();
-    let section = "\n## T09 its section\n".to_owned();
-    std::fs::write(&plan, format!("{text}{section}")).unwrap();
+    let section = format!("{text}\n## T09 its section\n");
     Ok(crate::review::Filed {
         id: "T09".to_owned(),
         wrote: Wrote {
-            inserted: vec![(tasks, boxed), (plan, section)],
-            moved: Vec::new(),
+            moved: vec![change(&tasks, boxed), change(&plan, section)],
         },
     })
 }
@@ -122,17 +132,11 @@ fn a_filing_that_does_not_lay_on_head_is_left_written_and_said() {
         &TASKS.replace("GM review", "GM review, moved"),
     );
     let file = |t: &Path, _: &str, _: &str, _: &[String]| {
-        let tasks = t.join("specs/461-x/tasks.md");
-        std::fs::write(
-            &tasks,
-            TASKS.replace("- [ ] GM review", "- [ ] T09 x\n- [ ] GM review, kept"),
-        )
-        .unwrap();
+        let kept = TASKS.replace("- [ ] GM review", "- [ ] T09 x\n- [ ] GM review, kept");
         Ok(crate::review::Filed {
             id: "T09".to_owned(),
             wrote: Wrote {
-                inserted: vec![(tasks, "- [ ] T09 x\n".to_owned())],
-                moved: Vec::new(),
+                moved: vec![change(&t.join("specs/461-x/tasks.md"), kept)],
             },
         })
     };
@@ -146,7 +150,9 @@ fn a_filing_that_does_not_lay_on_head_is_left_written_and_said() {
     assert_eq!(git(&dir, &["rev-parse", "HEAD"]), before);
     assert!(super::top(&common.join("nowhere")).is_none());
     let mut wrote = super::Wrote::default();
-    wrote.files.push(("x".to_owned(), vec![String::new()]));
+    wrote
+        .moves
+        .push(("x".to_owned(), vec![(None, Some(String::new()))]));
     let none = super::commit(&common, &wrote, "m");
     assert!(none.unwrap_err().contains("is in no repository"));
 }
@@ -181,7 +187,7 @@ fn a_finding_a_task_line_already_carries_is_named_and_deferred_never_filed_again
 }
 
 #[test]
-fn a_file_astray_or_a_text_gone_commits_nothing_and_none_written_commits_nothing() {
+fn a_file_astray_commits_nothing_and_none_written_commits_nothing() {
     let dir = tree("carry-own-unchanged");
     let head = git(&dir, &["rev-parse", "HEAD"]);
     // nothing written: nothing to commit, HEAD where it stood
@@ -189,23 +195,17 @@ fn a_file_astray_or_a_text_gone_commits_nothing_and_none_written_commits_nothing
     // a file outside the tree's top, and a tree in no repository: each said, nothing committed
     let elsewhere = scratch("carry-own-elsewhere");
     let mut wrote = super::Wrote::default();
-    wrote.add(&dir, &elsewhere.join("tasks.md"), "x\n".to_owned());
-    wrote.add(
-        &elsewhere.join("nowhere"),
-        &dir.join("specs/461-x/tasks.md"),
-        "x\n".to_owned(),
-    );
+    let new = |path| Moved {
+        path,
+        before: None,
+        after: Some("x\n".to_owned()),
+    };
+    wrote.moved(&dir, new(elsewhere.join("tasks.md")));
+    let tasks = dir.join("specs/461-x/tasks.md");
+    wrote.moved(&elsewhere.join("nowhere"), new(tasks));
     let why = super::commit(&dir, &wrote, "m").unwrap_err();
     let ok = why.contains("tasks.md is not under the top of ") && why.contains("; ");
     assert!(ok, "{why}");
-    // two texts of one file, one no longer in it as written: said, nothing committed
-    let mut wrote = super::Wrote::default();
-    let tasks = dir.join("specs/461-x/tasks.md");
-    wrote.add(&dir, &tasks, "- [ ] T01 a\n".to_owned());
-    wrote.add(&dir, &tasks, "- [ ] T09 gone\n".to_owned());
-    let why = super::commit(&dir, &wrote, "m").unwrap_err();
-    let gone = why.starts_with("specs/461-x/tasks.md: the carry's lines are no longer in it");
-    assert!(gone, "{why}");
     assert_eq!(git(&dir, &["rev-parse", "HEAD"]), head);
 }
 
@@ -381,7 +381,7 @@ fn what_the_filing_s_archive_step_moved_is_committed_with_it() {
         std::fs::write(&done, "- [x] T03 done\n").unwrap();
         std::fs::remove_file(&flat).unwrap();
         let mut filed = file_box(t, feature, title, &[])?;
-        filed.wrote.moved = vec![
+        let archived = [
             Moved {
                 path: tasks,
                 before: Some(before),
@@ -398,6 +398,7 @@ fn what_the_filing_s_archive_step_moved_is_committed_with_it() {
                 after: None,
             },
         ];
+        filed.wrote.moved.splice(0..0, archived);
         Ok(filed)
     };
     let (said, code) =
@@ -532,7 +533,6 @@ fn a_reply_naming_no_id_is_a_refusal_keeping_its_archive_moves() {
         after: Some("- [x] T3 done\n".to_owned()),
     }];
     let wrote = Wrote {
-        inserted: Vec::new(),
         moved: moved.clone(),
     };
     let why = super::super::filing_of(&refused, wrote).unwrap_err();

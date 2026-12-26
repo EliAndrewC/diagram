@@ -63,8 +63,8 @@ pub(crate) fn cli_kind_with(words: &[String], cwd: &Path, title: &str, env: Env)
     cli_into(words, cwd, title, env, &mut wrote::Wrote::default(), true)
 }
 
-// [`cli`], and the exact text the filing put into each file ([`wrote::Wrote`]), so that a caller can commit the filing's own lines and
-// no other change of those files. A refused filing's text may stand in it, so the caller reads the reply's code first.
+// [`cli`], and each file the filing made or changed ([`wrote::Wrote`]), so that a caller can commit the filing's own change and
+// no other of those files. A refused filing's change may stand in it, so the caller reads the reply's code first.
 #[must_use]
 pub fn cli_kind_wrote(words: &[String], cwd: &Path, title: &str) -> (Reply, wrote::Wrote) {
     let mut wrote = wrote::Wrote::default();

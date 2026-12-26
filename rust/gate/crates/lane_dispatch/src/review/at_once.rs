@@ -1,16 +1,12 @@
-// THE COORDINATOR'S FILING ONTO `staging` AT ONCE. A box and plan stub that `make task-add` leaves uncommitted in the coordinator's tree
-// wait for a later `make file-staged`, which commits a plan.md only where its sole change is the new boxes' sections (`land`'s
-// `file_staged/sections.rs`). Beside any other plan.md change the box would reach `staging` and the stub stay behind; the box's
-// builder, briefed off `staging`, would then write its section in a tree holding no stub, and the stub would land beside it later, to
-// be merged by hand.
+// THE COORDINATOR'S FILING ONTO `staging` AT ONCE. A task that `make task-add` leaves uncommitted in the coordinator's tree waits for a
+// later `make file-staged`, and until then no builder briefed off `staging` can find it.
 //
 // So at `hand-in-base` `staged` a filing kept in the coordinator's tree or a paperwork dispatch's (`task_add::coordinator::at_staged`)
-// commits what it wrote, and only that, on the tree's HEAD: its box and its stub, or a new task's own file, laid onto HEAD's text by the
-// tier review carry's [`super::own::commit`], so another writer's uncommitted edit of the same files stays in the tree. It then files
-// that HEAD onto `staging` by `land --file-staged` with `COMMITTED=1` (by ref, nothing else committed). The box and its stub reach
-// `staging` together, before any builder is briefed on the box, and the builder's section takes the stub's place (`land`'s
-// `hand_in/plan/stubs.rs`). Where the commit cannot be made, or the filing onto `staging` is refused, the reply names the command that
-// does it.
+// commits what it wrote, and only that, on the tree's HEAD: a new task's own file, or the note put in an open one's, laid onto HEAD's
+// text by the tier review carry's [`super::own::commit`], so another writer's uncommitted edit of the same file stays in the tree. It
+// then files that HEAD onto `staging` by `land --file-staged` with `COMMITTED=1` (by ref, nothing else committed). The task's file holds
+// its plan stub, so both reach `staging` before any builder is briefed on the task. Where the commit cannot be made, or the filing onto
+// `staging` is refused, the reply names the command that does it.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -45,9 +41,6 @@ pub fn filed(root: &Path, (mut said, wrote): (Reply, Wrote), staged: bool, gate:
         return said;
     }
     let mut own = own::Wrote::default();
-    for (path, text) in wrote.inserted {
-        own.add(root, &path, text);
-    }
     for m in wrote.moved {
         own.moved(root, m);
     }
