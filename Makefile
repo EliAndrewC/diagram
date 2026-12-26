@@ -1490,7 +1490,7 @@ stop-pass:      ## [project] pass the Stop hold standing now, over the lines it 
 question-miss: export MISS_WHY = $(WHY)
 question-miss: export MISS_NONE = $(NONE)
 question-miss:  ## [project] answer a correction of the GM's, as the runner's daily helper does: the question of docs/process/question-lists/ that should have caught it and why it did not, or the task that adds or rewords it, or the row whose cause it shares, or why his words correct nothing; a question's second miss files the task that rewords it (S1784, S1791)   ID=<n> LIST=<list> Q=<number> WHY="<why>" | ID=<n> TASK=<id> [LIST=<list> Q=<number>] | ID=<n> JOIN=<n> | ID=<n> NONE="<why>"
-	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation question-miss "$$root" "$(ID)" "$(LIST)" "$(Q)" "$$MISS_WHY" "$(TASK)" "$$MISS_NONE" "$(JOIN)"
+	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation question-miss "$$root" "$(ID)" "$(LIST)" "$$Q" "$$MISS_WHY" "$(TASK)" "$$MISS_NONE" "$(JOIN)"
 question-misses: ## [project] the record of what the GM had to correct: his words, the work, the question that missed it and why, and how many were no correction (S1784)
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation question-misses "$$root"
 question-day: export MISS_FAILED = $(FAILED)
