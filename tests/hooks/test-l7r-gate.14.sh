@@ -99,4 +99,34 @@ is "the first tree is served both" "" "$(built)"
 is "the second is served both" "l7r-gate-checks check,l7r-gate-measure measure," "$(run2 "$B" check),$(run2 "$B" measure),$(built)"
 is "keyed apart" "3" "$(cut -f3 "$TMP/tools/store/asks.log" | sort -u | grep -c '^l7r-gate-')"
 
+# 6. THE CRATES A COMMAND'S KEPT BUILD IS COMPARED BY ARE ALL ITS PROGRAM CALLS (S1819, `tools_crate_of`): `reviews` was compared by its one
+# crate, so a tree that edited `review_owed` ran a build without the edit, as the same code. Read from this tree's own programs: an area's
+# verb calls every crate its manifest names; a verb of `rest`, which takes the verbs of many crates, those its own arm names
+PROGRAMS="$ROOT/rust/gate/programs"
+missed() {  # verb crate...: each of the crates that `tools_command_paths` leaves out for the verb
+  local v=$1 d; shift
+  . "$ROOT/scripts/hooks/lib/tool-source.sh"
+  tools_command_paths "$ROOT" l7r-gate "$v" || { echo "no paths"; return; }
+  for d in "$@"; do printf '%s\n' "${TOOLS_PATHS[@]}" | grep -qxF "$ROOT/rust/gate/crates/$d" || printf '%s ' "$d"; done
+}
+named() { awk '/^\[/ { on = /^\[dependencies/ } on' "$PROGRAMS/$1/Cargo.toml" | sed -n 's|.*path = "\.\./\.\./crates/\([^"]*\)".*|\1|p'; }
+for v in reviews:reviews lane:lane lane-step:lane land:land tick:land backup-push:land task-add:task builder-done:task queue:task check:checks measure:measure; do
+  is "${v%%:*}: every crate its program calls is compared" "" "$( (missed "${v%%:*}" $(named "${v##*:}")) )"
+done
+# `<verb> <crate>...` a line, from `pub use l7r_gate_<crate>::{<names>}` and the arms' `"<verb>" => ...<name>::`
+arms() {
+  awk '/^pub use l7r_gate_/ { c = $3; sub(/^l7r_gate_/, "", c); sub(/[:;].*/, "", c); l = $0
+         sub(/^pub use l7r_gate_[a-z_]*(::)?/, "", l); gsub(/[{},;]| as /, " ", l); n = split(l, a, " "); for (i = 1; i <= n; i++) of[a[i]] = c; next }
+       /^fn / { on = /^fn arm_/ }
+       !on { next }
+       /^        "[a-z-]+" =>/ { verb = $1; gsub(/"/, "", verb); verbs[++k] = verb }
+       /^        _ =>/ { verb = "" }
+       verb != "" { l = $0; while (match(l, /[a-z_]+::/)) { w = substr(l, RSTART, RLENGTH - 2); if (w in of && !((verb, of[w]) in seen)) { seen[verb, of[w]]; got[verb] = got[verb] " " of[w] } l = substr(l, RSTART + RLENGTH) } }
+       END { for (i = 1; i <= k; i++) print verbs[i] got[verbs[i]] }' "$PROGRAMS/rest/src/lib.rs"
+}
+read -r _ first < <(arms | grep '^plan '); is "the arms are read: plan's crates" "plan_procedure checks" "$first"
+while read -r verb crates; do
+  is "$verb: every crate its arm calls is compared" "" "$( (missed "$verb" $crates) )"
+done < <(arms)
+
 [ "$FAILED" = 0 ] && echo "all green" || { echo "RED"; exit 1; }

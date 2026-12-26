@@ -6,6 +6,7 @@ use std::fmt::Write as _;
 
 use l7r_text::env::Rooted;
 
+use super::super::prereq::shipping;
 use super::super::readings::Readings;
 use super::super::{git, glyph, py_path, reply};
 use super::{
@@ -15,9 +16,10 @@ use crate::record::args::{parse, Spec};
 use crate::record::bundle::py_repr;
 use crate::Reply;
 
-const MODES: [&str; 8] = [
+const MODES: [&str; 9] = [
     "--why",
     "--units",
+    "--verdicts",
     "--undrawn",
     "--check-declared",
     "--check-drawn",
@@ -43,6 +45,7 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
         Spec::value("--root"),
         Spec::flag("--why"),
         Spec::flag("--units"),
+        Spec::flag("--verdicts"),
         Spec::flag("--undrawn"),
         Spec::flag("--check-declared"),
         Spec::flag("--check-drawn"),
@@ -59,7 +62,7 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
     };
     if p.on("--help") {
         return reply(
-            "usage: l7r-gate reviews owed [--root DIR] [--why | --units | --undrawn | --check-declared | --check-drawn | --glyph-gate SLUG | --glyph-dispatched SLUG | --landing-mark {on,off}] [--landing] [--escaped]\n".to_owned(),
+            "usage: l7r-gate reviews owed [--root DIR] [--why | --units | --verdicts | --undrawn | --check-declared | --check-drawn | --glyph-gate SLUG | --glyph-dispatched SLUG | --landing-mark {on,off}] [--landing] [--escaped]\n".to_owned(),
             String::new(),
             0,
         );
@@ -190,6 +193,8 @@ fn run(root: &Rooted, p: &crate::record::args::Parsed, mark: &str) -> Reply {
                 u.occasion
             );
         }
+    } else if p.on("--verdicts") {
+        out += &shipping::rows(root, &units);
     } else {
         for u in &units {
             let _ = writeln!(out, "{}", u.slug());

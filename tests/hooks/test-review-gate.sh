@@ -89,10 +89,10 @@ PY
 }
 
 check() { # label repo expected
-  local rc; ( cd "$(tree "$2")" && "$GATE" main..HEAD >/dev/null 2>&1 ); rc=$?
+  local rc out; out=$( cd "$(tree "$2")" && "$GATE" main..HEAD 2>&1 ); rc=$?
   if { [ "$3" = ok ] && [ "$rc" -eq 0 ]; } || { [ "$3" = blocked ] && [ "$rc" -ne 0 ]; }; then
     echo "  ok      $1"; PASS=$((PASS+1))
-  else echo "  FAIL    $1 (expected $3, rc=$rc)"; FAIL=$((FAIL+1)); fi
+  else echo "  FAIL    $1 (expected $3, rc=$rc)"; tail -n 15 <<<"$out"; FAIL=$((FAIL+1)); fi
 }
 
 ruling() { printf '{"trigger": "round:spec-fidelity|900-x#1@6", "kind": "round", "ruling": "%s", "why": "w", "utc": "t", "spec_sha": "%s"}\n' "$1" "${2:-$SHA}" > specs/900-x/arbiter.jsonl; }
@@ -385,6 +385,30 @@ check "...and once the sheet changes after the ruling, it is refused" r1 blocked
 mkrepo r2 withmap; echo "$NEW" > "$POOL/m.json"; drawn "$NEW"; echo "reviewed 2026-09-14" >> "$POOL/m.notes.md"; git add -A; git commit -qm reroll
 mkdir -p "$G/review-verdicts"; echo '{"map":"glyph-check--well--m","engine_key":"stale","verdict":"PASS","findings":[]}' > "$G/$V"
 check "...and a stale-key record with the notes touched is refused too (D5: no substitute on a map with a record)" r2 blocked
+# GUARD_EDIT_OK: S1819 - the owed units are asked once, whatever their number, and no program is started for each: asked again for each
+# unit, 39 asks took 65 s of a 169 s run. Two units owed, traced, first with no record and then with one each.
+TWO='{"v":2,"ink_classes":{"farmhouse":1,"well":1,"pond":1}}'
+asks() { ( cd "$(tree "$1")" && bash -x "$GATE" main..HEAD 2>&1 ) | grep -cE "^\++ [^ ]*l7r-gate\.sh ($2)"; }
+mkrepo r6 withmap; echo "$TWO" > "$POOL/m.json"; drawn "$TWO"; git add -A; git commit -qm reroll; mkdir -p "$G/review-verdicts"
+has "two units owed with no record: each refused with its own occasion" r6 'S="$(said r6)"; [ "$(grep -c "has no verdict record" <<<"$S")" = 2 ] && [ "$(grep -c "^Its occasion: ..*" <<<"$S")" = 2 ]'
+has "...the list asked once for both" r6 '[ "$(asks r6 "reviews owed .*--landing( |\$)")" = 1 ]'
+for u in well pond; do echo "{\"map\":\"glyph-check--$u--m\",\"engine_key\":\"k\",\"verdict\":\"PASS\",\"findings\":[]}" > "$G/review-verdicts/glyph-check--$u--m.json"; done
+check "...and with a record each, shipped" r6 ok
+has "...the list asked once, nothing asked for a unit alone" r6 '[ "$(asks r6 "reviews owed .*--landing( |\$)")" = 1 ] && [ "$(asks r6 "json-field|reviews prereq|pool find|arbiter unit")" = 0 ]'
+# S1819: AN ASK THAT FAILS REFUSES, each of them. The gate's script beside a launcher that fails the one ask named in ../../.git/fails, as a build
+# of the tool that does not know the flag does, and hands every other to the real one
+mkdir -p "$T/oldtool/scripts/gates"; cp "$GATE" "$T/oldtool/scripts/gates/"; ln -s "$(cd "$HERE/../../scripts/hooks" && pwd)" "$T/oldtool/scripts/hooks"
+printf '#!/bin/sh\ncase " $* " in *" $(cat ../../.git/fails) "*) echo "unrecognized arguments: $(cat ../../.git/fails)" >&2; exit 2 ;; esac\nexec "%s" "$@"\n' "$(cd "$HERE/../../scripts/gates" && pwd)/l7r-gate.sh" > "$T/oldtool/scripts/gates/l7r-gate.sh"
+chmod +x "$T/oldtool/scripts/gates/l7r-gate.sh"
+failing() { # repo, the ask that fails: refused, the ask named and its own words shown
+  local o rc; o=$(cd "$(tree "$1")" && echo "$2" > "$G/fails" && "$T/oldtool/scripts/gates/review-gate.sh" main..HEAD 2>&1); rc=$?
+  [ "$rc" != 0 ] && grep -q "reviews owed .*$2\` failed, so the reviews this push owes are unknown" <<<"$o" && grep -q "unrecognized arguments: $2" <<<"$o"
+}
+for a in --verdicts --check-declared --check-drawn; do has "a tool that fails the ask $a: refused, its own words shown" r6 "failing r6 $a"; done
+b1 r6b 'touch ../../.git/redrawn'
+has "...and --undrawn, on a push that touches a map's spec" r6b 'failing r6b --undrawn'
+has "...asked too where the tool cannot say whether a drawing is made from the change" r6b \
+  'echo drawn-from > "$G/fails"; "$T/oldtool/scripts/gates/review-gate.sh" main..HEAD > /dev/null 2>&1; [ -f "$G/redrawn" ]'
 # GUARD_EDIT_OK: feature 294 D2 - the rendering waiver is gone; drawing or placement code that moved must DECLARE its occasions
 mkrepo r3 withmap; mkdir -p .tooling specs/901-r l7r
 echo 'X = 1' > l7r/placer.py
@@ -429,7 +453,7 @@ echo '{"feature_directory":"specs/901-r"}' > .tooling/feature.json; git add -A; 
 printf 'const GAP_FT: f64 = 8.0;\n' > rust/phases/src/seat.rs; sed -i 's/^- \[ \] T05/- [x] T05/' specs/902-o/tasks.md
 printf '{"feature": "901-r", "task": "T02"}\n' > "$G/active-task"; git add -A; git commit -qm "the seat's gap"
 check "placement code under sections naming only other tasks, their lines landed: refused" r10 blocked
-has "...naming the started task a line must name" r10 'grep -q "the started task, specs/901-r T02 (\`make task-start\`), is named by no line" <<<"$(said r10)"'
+has "...naming the started task a line must name" r10 'grep -q "the started task, 901 T02 (\`make task-start\`), is named by no line" <<<"$(said r10)"'
 printf -- '- none: T02 - the gap a guess moved, no element re-placed\n' >> "$(tree r10)/specs/901-r/tasks.md"
 ( cd "$(tree r10)" && git add -A && git commit -qm declared )
 check "...and shipped once a line names the started task" r10 ok

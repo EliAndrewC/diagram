@@ -639,6 +639,10 @@ fn the_command_line_reads_as_argparse_did() {
         out(&["--landing"]).stdout,
         "settlement-review--m\nglyph-check--well--m\n"
     );
+    // what the push's review gate reads: the same units, one line each
+    let rows = out(&["--landing", "--verdicts"]).stdout;
+    let named: Vec<&str> = rows.lines().filter_map(|l| l.split('\t').next()).collect();
+    assert_eq!(named, ["settlement-review--m", "glyph-check--well--m"]);
     assert!(!out(&["--why", "--landing"]).stdout.contains("not yet due"));
 }
 

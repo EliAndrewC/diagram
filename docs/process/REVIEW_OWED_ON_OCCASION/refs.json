@@ -210,6 +210,10 @@
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },
     {
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq/shipping.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
       "file": "rust/guard/run_state/src/guards/pair_hooks.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered"
     },
@@ -353,6 +357,8 @@
     "rust/gate/crates/review_owed/src/reviews/prereq.rs",
     "rust/gate/crates/review_owed/src/reviews/prereq/scoped.rs",
     "rust/gate/crates/review_owed/src/reviews/prereq/scoped/tests.rs",
+    "rust/gate/crates/review_owed/src/reviews/prereq/shipping.rs",
+    "rust/gate/crates/review_owed/src/reviews/prereq/shipping/tests.rs",
     "rust/gate/crates/review_owed/src/reviews/prereq/tests.rs",
     "rust/guard/run_state/src/guards/pair_hooks.rs",
     "rust/guard/run_state/src/guards/pair_hooks/dropped.rs",
@@ -863,6 +869,14 @@
     },
     {
       "file": "rust/gate/crates/review_owed/src/reviews/prereq/scoped/tests.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq/shipping.rs",
+      "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/src/reviews/prereq/shipping/tests.rs",
       "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },
     {

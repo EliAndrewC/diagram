@@ -169,10 +169,24 @@ done
 # did before - one whose lines had all landed, another task's or feature's - and passed undeclared placement code.
 # PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused
 # PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable
-undeclared="$("$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" --check-declared 2>/dev/null)"
-if [ -n "$undeclared" ]; then
+# GUARD_EDIT_OK: S1819 - AN ASK THAT FAILS REFUSES. Each threw its error away and read as nothing found: an older build of the tool, which
+# did not know a new flag, shipped every owed review (the suite, 2026-12-25). `asked <flag>...` puts what `reviews owed` answers in ANSWER;
+# an exit 1 with an answer is a finding, any other but 0 a failure
+asked() {
+  local rc err
+  err="$(mktemp)"
+  ANSWER="$("$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" "$@" 2>"$err")"; rc=$?
+  if [ "$rc" -gt 1 ] || { [ "$rc" -eq 1 ] && [ -z "$ANSWER" ]; }; then
+    printf '\n\033[1mREVIEW GATE: `l7r-gate reviews owed %s` failed, so the reviews this push owes are unknown.\033[0m\n' "$*"
+    tail -n 8 "$err"
+    ANSWER=""; fail="$fail owed-units"; rules="$rules unit-list-unknown"
+  fi
+  rm -f "$err"
+}
+asked --check-declared
+if [ -n "$ANSWER" ]; then
   printf '\n\033[1mREVIEW GATE: the delta does not declare its occasions.\033[0m\n'
-  printf '%s\n' "$undeclared"
+  printf '%s\n' "$ANSWER"
   fail="$fail occasions"; rules="$rules occasions-undeclared"
 fi
 # GUARD_EDIT_OK: feature 449 T231 - A DRAWING NOT CURRENT IS REDRAWN BEFORE THE ASK. A live hamlet's elements are its Rust drawing's
@@ -200,9 +214,10 @@ fi
 port=""
 undrawn=""
 mapfile -t delta_paths <<<"$changed"
-if [ -n "$("$RG_HERE/l7r-gate.sh" pool drawn-from "${delta_paths[@]}" 2>/dev/null)" ]; then
+# (S1819: an ask that fails is taken for a yes, and the next one says what is stale)
+if ! drawn_from="$("$RG_HERE/l7r-gate.sh" pool drawn-from "${delta_paths[@]}" 2>/dev/null)" || [ -n "$drawn_from" ]; then
   # PROCESS: REVIEW_OWED_ON_OCCASION.drawn_first
-  undrawn="$("$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" --undrawn 2>/dev/null)"
+  asked --undrawn; undrawn="$ANSWER"
 fi
 # PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.failed_draw_recorded
 unknown=()   # GUARD_EDIT_OK: feature 449 T232 - the hamlets whose units are not known at rust-only, recorded with the set-aside units
@@ -225,7 +240,9 @@ if [ -n "$undrawn" ]; then
     fi
   done <<<"$undrawn"
   if [ -n "$redrawn" ]; then
+    asked --undrawn
     while IFS=$'\t' read -r kind at; do
+      [ -n "$at" ] || continue
       case " $redrawn " in *" $at "*) ;; *) continue ;; esac
       if [ "$kind" = hamlet ] && [ "$port" = "rust-only" ]; then
         printf 'review-gate: %s is still not current after its redraw - at rust-only that refuses nothing (444 FR-023); it is recorded\n' "$at"
@@ -236,7 +253,7 @@ if [ -n "$undrawn" ]; then
       printf '`make map MAP=%s` and read its REGENERATED line; drawn under another DIAGRAM_SKIP_RENDER than this push, draw it\n' "$at"
       printf 'under this one; else the cache'"'"'s currency check and its draw disagree (rust/gate/crates/pool/src/cache.rs).\n'
       fail="$fail $at"; rules="$rules map-redraw-not-current"
-    done < <("$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" --undrawn 2>/dev/null)
+    done <<<"$ANSWER"
   fi
 fi
 # GUARD_EDIT_OK: feature 449 T238 round 2 (the plan review's D9) - A DECLARED ELEMENT ITS MAP DOES NOT DRAW IS REFUSED HERE, after the
@@ -246,17 +263,21 @@ fi
 # placement code only commit `Occasion:` lines naming such elements answered is refused here as undeclared: the line owes no unit,
 # so the code would ship unreviewed. The redraw above builds the engine from this tree's sources (`make map`, measured 2026-11-20).
 # PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable
-misdrawn="$("$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" --check-drawn 2>/dev/null)"
-if [ -n "$misdrawn" ]; then
+asked --check-drawn
+if [ -n "$ANSWER" ]; then
   printf '\n\033[1mREVIEW GATE: a declaration names an element its map does not draw.\033[0m\n'
-  printf '%s\n' "$misdrawn"
+  printf '%s\n' "$ANSWER"
   fail="$fail occasions-drawn"; rules="$rules occasions-undrawn"
 fi
 # PROCESS: REVIEW_OWED_ON_OCCASION.change_detected
 # PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared
 # PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges
 # PROCESS: GLYPH_CHECK_HOURLY.landing_due
-owed_units="$("$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" --landing 2>/dev/null || true)"
+# GUARD_EDIT_OK: S1819 - THE OWED UNITS ARE ASKED ONCE, each with what it is judged by: a line a unit, its map's kind, the verdict recorded
+# (`none`: no record), the engine key it was recorded at, the sheet's content key now, whether the verdict is carried to that sheet, and
+# the occasion (`rows` in rust/gate/crates/review_owed/src/reviews/prereq/shipping.rs). Asked again for each unit, with several programs
+# started for each, about 60 owed units took most of a 169 s run (docs/records/measurements/2026-12-25/standalone-s1782-first-pass/results.md).
+asked --landing --verdicts; owed_rows="$ANSWER"
 # AT RUST-ONLY A HAMLET'S MAP REVIEWS WAIT FOR THE THROW BACK (feature 444 FR-023; the GM 2026-11-07: "You should immediately stop
 # running all of the python map generating code as well"): no hamlet map is rolled through the Python stages while the port switch
 # stands at rust-only (`make map` rolled Inashiro and Kashikawa through them in a landing's cheap refusals), so a review of one is not
@@ -281,16 +302,17 @@ record_commit() {
 # PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.moved_hamlets_recorded
 if [ "$port" = "rust-only" ]; then
   kept=""; aside=()
-  for unit in $owed_units; do
+  while IFS=$'\t' read -r unit kind rest; do
+    [ -n "$unit" ] || continue
     # GUARD_EDIT_OK: feature 449 T220 - a hamlet is what the one pool walk classifies as one (its spec), not a folder name's tier
-    if [ "$("$RG_HERE/l7r-gate.sh" pool find "${unit##*--}" 2>/dev/null | cut -f1)" = hamlet ]; then
+    if [ "$kind" = hamlet ]; then
       printf 'review-gate: %s waits for the port switch thrown back to integrated (FR-023), recorded in docs/records/deferred-reviews.jsonl\n' "$unit"
       aside+=("$unit")
     else
-      kept="$kept $unit"
+      kept+="$unit"$'\t'"$kind"$'\t'"$rest"$'\n'
     fi
-  done
-  owed_units="${kept# }"
+  done <<<"$owed_rows"
+  owed_rows="$kept"
   # GUARD_EDIT_OK: feature 449 T232 - the units set aside and the hamlets not known, recorded until the throw back owes them
   # PROCESS: PORT_DEFERRED_REVIEWS_RECORDED.units_recorded
   if ! "$RG_HERE/l7r-gate.sh" reviews deferred set-aside --root "$ROOT" --utc "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --moved "${unknown[@]}" "${aside[@]}"; then
@@ -300,38 +322,37 @@ if [ "$port" = "rust-only" ]; then
   fi
   record_commit "the review gate's set-aside hamlet reviews (444 FR-023, 449 T232)" || { fail="$fail deferred-record"; rules="$rules deferred-not-recorded"; }
 fi
-if [ -n "$owed_units" ]; then
+if [ -n "$owed_rows" ]; then
   tree_key="$( cd "$ROOT" 2>/dev/null && make -s engine-key REF=worktree 2>/dev/null | tr -d '[:space:]' )"
 fi
 passed=()   # GUARD_EDIT_OK: feature 449 T232 - the units whose review stands, so a deferred one is recorded reviewed on main
 # PROCESS: REVIEW_OWED_ON_OCCASION.ships_on_verdict
-for unit in $owed_units; do
-  # the record is the clone's: the review writes it in the COMMON git dir, which a linked worktree (a pool tree, the lane's) shares (451 T442)
-  verdict_rec="$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/review-verdicts/$unit.json"
-  if [ ! -f "$verdict_rec" ]; then
+# the record is the clone's: the review writes it in the COMMON git dir, which a linked worktree (a pool tree, the lane's) shares (451 T442)
+verdicts="$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/review-verdicts"
+while IFS=$'\t' read -r unit _ verdict rec_key now_content carried occasion <&3; do
+  [ -n "$unit" ] || continue
+  if [ "$verdict" = none ]; then
     printf '\n\033[1mREVIEW GATE: %s is owed and has no verdict record.\033[0m\n' "$unit"
-    printf 'Its occasion: %s\n' "$("$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" --landing --units 2>/dev/null | awk -F'\t' -v u="$unit" '$1 == u {print $5}')"
+    printf 'Its occasion: %s\n' "$occasion"
     printf 'Dispatch it (`make verify` writes its prompt) once the gate is green; it records the verdict as its last act.\n'
     fail="$fail $unit"; rules="$rules unit-no-review"
     continue
   fi
-  read -r verdict rec_key rec_content < <("$RG_HERE/l7r-gate.sh" json-field "$verdict_rec" verdict engine_key content_key 2>/dev/null || echo "- - -")
-  # GUARD_EDIT_OK: feature 374 batch 4, the round arbiter's tooling fix - A VERDICT STALES ON ITS OWN SHEET: one value in one
-  # generated program moved the whole-engine key and staled ten verdicts across sheets it never touched. A verdict whose sheet
-  # (drawing and notes) hashes as it did when the review read it still answers for that sheet.
-  now_content="$("$RG_HERE/l7r-gate.sh" reviews prereq content-key --clone "$ROOT" --map "$unit" 2>/dev/null)"
   if [ "$verdict" = "NOT-REVIEWABLE" ]; then
     printf '\n\033[1mREVIEW GATE: %s was last returned NOT-REVIEWABLE.\033[0m\n' "$unit"
     printf 'Its reviewer stopped at the first stage - a prerequisite was missing, so no judgment was made.\n'
-    printf 'Fix what that verdict names (%s) and dispatch the review again.\n' "$verdict_rec"
+    printf 'Fix what that verdict names (%s) and dispatch the review again.\n' "$verdicts/$unit.json"
     fail="$fail $unit"; rules="$rules map-not-reviewable"
   elif [ -n "${tree_key:-}" ] && [ "$rec_key" = "$tree_key" ] && { [ "$verdict" = "PASS" ] || [ "$verdict" = "NEEDS-WORK" ]; }; then
     passed+=("$unit")   # the reviewer's record, at this content
-  elif [ "$rec_content" != "-" ] && "$RG_HERE/l7r-gate.sh" reviews prereq answered --clone "$ROOT" --unit "$unit" --key "" 2>/dev/null; then
+  # GUARD_EDIT_OK: feature 374 batch 4, the round arbiter's tooling fix - A VERDICT STALES ON ITS OWN SHEET: one value in one
+  # generated program moved the whole-engine key and staled ten verdicts across sheets it never touched. A verdict whose sheet
+  # (drawing and notes) hashes as it did when the review read it still answers for that sheet.
+  elif [ "$carried" = yes ]; then
     # GUARD_EDIT_OK: feature 451 T199 - the content-key compare is the prereq reader's `carried`, one copy of the rule: the sheet is
     # what the reviewer read, or moved only by an edit a clean change-scoped round judged (`make review-fixed`, a nitpick fixed)
     passed+=("$unit")   # the engine moved, but this unit's sheet is what the reviewer read
-  elif [ -n "$now_content" ] && ( cd "$ROOT" && "$RG_HERE/l7r-gate.sh" arbiter unit-ruled "$unit" "$now_content" ) 2>/dev/null; then
+  elif [ "$now_content" != "-" ] && ( cd "$ROOT" && "$RG_HERE/l7r-gate.sh" arbiter unit-ruled "$unit" "$now_content" ) 2>/dev/null; then
     passed+=("$unit")   # GUARD_EDIT_OK: feature 374 batch 5 - the round arbiter ACCEPTED this unit on the sheet as it reads now: its ruling
         # stands for the verdict, as a spec review's does (an accepted sheet's last verdict was NEEDS-WORK at an older key)
   else
@@ -339,7 +360,7 @@ for unit in $owed_units; do
     printf 'The content moved again after that review: dispatch it again (`make verify`), within the two-round cap.\n'
     fail="$fail $unit"; rules="$rules map-stale-verdict"
   fi
-done
+done 3<<<"$owed_rows"
 
 # GUARD_EDIT_OK: feature 449 T232 - A SET-ASIDE UNIT'S REVIEW IS RECORDED ON MAIN: the verdict files are each clone's own, so the record
 # says it was reviewed, in the push, and no other clone owes it again; `reviews deferred reviewed` writes only the record's open units.

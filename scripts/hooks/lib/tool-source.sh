@@ -777,13 +777,19 @@ tools_paperwork() {
 # tools_crate_of <bin> <subcommand>: TOOLS_CRATE, the directory (from the tree's root) of the crate that runs <subcommand> - the
 # crate `rust/gate/src/lib.rs`'s `cli` hands it to; `l7r-rust` is the rustc crate's; an unnamed one, the binary's own `rust/gate/src`
 # - and TOOLS_ALSO, a crate the arm hands a function of its own besides (477 T74): `plan`'s lint is the checks crate's, `gm-review`'s
-# and `close-check`'s missing-claims reader the claims crate's
+# and `close-check`'s missing-claims reader the claims crate's, and the crates an area's program calls that its own does not build on
+# (S1819: `reviews` stood here as its one crate, so a tree that edited `review_owed` ran a kept build without the edit, as the same code). tests/hooks/test-l7r-gate.14.sh
+# holds this table to the programs' own sources
 tools_crate_of() {
   local c
   TOOLS_ALSO=
   if [ "$1" = l7r-rust ]; then TOOLS_CRATE=rust/gate/crates/rustc; return 0; fi
   case $2 in
-    plan|gm-review|close-check) TOOLS_ALSO=rust/gate/crates/checks; [ "$2" = plan ] || TOOLS_ALSO=rust/gate/crates/claims ;;
+    plan) TOOLS_ALSO="rust/gate/crates/checks rust/gate/crates/plan_procedure" ;;
+    gm-review|close-check) TOOLS_ALSO=rust/gate/crates/claims ;;
+    reviews) TOOLS_ALSO="rust/gate/crates/review_owed rust/gate/crates/review_ledger rust/gate/crates/wait_reply" ;;
+    lane|lane-step) TOOLS_ALSO=rust/gate/crates/task ;;
+    arbiter|push-checks) TOOLS_ALSO=rust/gate/crates/record ;;
   esac
   case $2 in
     check) c=checks ;; plan) c=plan ;; record) c=record ;; registry) c=registry ;; pool) c=pool ;; lane|lane-step) c=lane ;;

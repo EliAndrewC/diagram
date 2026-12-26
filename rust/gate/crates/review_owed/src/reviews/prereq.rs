@@ -959,6 +959,7 @@ fn check_asking(
 }
 
 pub mod scoped;
+pub mod shipping;
 mod verdict;
 use verdict::verdict_cli;
 pub mod stands;
