@@ -537,8 +537,7 @@ pub fn view(root: &Path, projects: &Path, now: f64, back_h: Option<f64>) -> Resu
     let span = (lo, now);
     let subs = columns::read_subagents(&sids, projects, span, columns::Each::default());
     let queued = &subs.enqueued;
-    let goal =
-        columns::default_goal(&std::fs::read_to_string(root.join("Makefile")).unwrap_or_default());
+    let goal = columns::default_goal(&l7r_text::makefile::text(root).unwrap_or_default());
     let read = Read {
         stream: &got.stream,
         aside: &got.aside,

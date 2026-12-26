@@ -22,10 +22,6 @@
       "citation": "<!-- PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads -->"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares"
-    },
-    {
       "file": "docs/guidance/engine/loop.md",
       "citation": "<!-- PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares, REVIEW_ON_GREEN_GATE.green_first, REVIEW_ON_GREEN_GATE.gate_as_typed -->"
     },
@@ -144,6 +140,10 @@
     {
       "file": "scripts/gates/review-tree.sh",
       "citation": "# PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares"
     }
   ],
   "named_by": [
@@ -152,7 +152,6 @@
     ".claude/agents/glyph-check.md",
     ".claude/agents/settlement-review.md",
     ".claude/agents/size-audit.md",
-    "Makefile",
     "docs/guidance/engine/loop.md",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
@@ -202,6 +201,7 @@
     "rust/guard/run_state/src/guards/pair_hooks/state/tests.rs",
     "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
     "scripts/gates/review-tree.sh",
+    "scripts/make/gate.mk",
     "tests/hooks/test-pair-hooks.sh",
     "tests/hooks/test-review-tree.sh"
   ],
@@ -343,10 +343,6 @@
     {
       "file": ".claude/agents/size-audit.md",
       "rule": "REVIEW_ON_GREEN_GATE.reviewer_rereads"
-    },
-    {
-      "file": "Makefile",
-      "rule": "REVIEW_ON_GREEN_GATE.verify_prepares"
     },
     {
       "file": "docs/guidance/engine/loop.md",
@@ -558,6 +554,10 @@
     },
     {
       "file": "scripts/gates/review-tree.sh",
+      "rule": "REVIEW_ON_GREEN_GATE.verify_prepares"
+    },
+    {
+      "file": "scripts/make/gate.mk",
       "rule": "REVIEW_ON_GREEN_GATE.verify_prepares"
     },
     {

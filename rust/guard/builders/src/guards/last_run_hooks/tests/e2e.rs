@@ -161,14 +161,16 @@ fn a_run_no_call_follows_ends_itself_once_its_code_moved() {
 }
 
 // The real Makefile's own words for a hand-in's hold, which its recipe opens by.
-fn held() -> &'static str {
-    let makefile = include_str!("../../../../../../../Makefile");
+fn held() -> String {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let makefile = l7r_text::makefile::text(&root).unwrap();
     let recipe = makefile.split("\nbuilder-done:").nth(1).unwrap();
     assert!(recipe
         .lines()
         .any(|l| l.starts_with("\t@$(HELD_HAND_IN); ")));
     let mut lines = makefile.lines();
-    lines.find(|l| l.starts_with("HELD_HAND_IN = ")).unwrap()
+    let held = lines.find(|l| l.starts_with("HELD_HAND_IN = "));
+    held.unwrap().to_owned()
 }
 
 // Kept: the words and the environment of the make above are read from `/proc`. A hand-in the guard never saw is held from its recipe,

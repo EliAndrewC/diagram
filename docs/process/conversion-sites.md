@@ -29,12 +29,12 @@ bar. It stands here and not in `procedures/`, where every page is read as a proc
   close-out: mend its table (485 T23 added TOML and YAML), never leave the site uncited.
 <!-- PROCESS: GUARD_EDIT_STATES_REASON.reason_stated -->
 - Pitfall: a site in a GUARD FILE (`l7r_paths::guard_files::named`: the `src/` of every crate under `rust/guard/`
-  but its tests, and each crate's `Cargo.toml`; any `Makefile`; a `-hooks.sh` under `scripts/`; `l7r-guard.sh`, `l7r-kept.sh` and
+  but its tests, and each crate's `Cargo.toml`; any `Makefile` and `scripts/make/*.mk`; a `-hooks.sh` under `scripts/`; `l7r-guard.sh`, `l7r-kept.sh` and
   `l7r-hook` in `scripts/hooks/`; `.claude/settings.json`; `tests/rolls.py`; `switches.json` and `work-budget.json` in
   `docs/settings/`) is refused a plain write. From a shell, end the command with a trailing comment,
   `<command>  # GUARD_EDIT_OK: PROCESS: <IDENT> citation comment lines only` (a marker inside the text written does
-  not count); with the Edit tool, run `make guard-edit FILE=<the file> WHY="<the same reason>"` first (the root `Makefile` takes
-  only this). The hand-in then carries `GUARD="<the same reason>"` on `make builder-done`, which refuses a changed guard
+  not count); with the Edit tool, run `make guard-edit FILE=<the file> WHY="<the same reason>"` first (the root `Makefile` and
+  `scripts/make/*.mk` take only this). The hand-in then carries `GUARD="<the same reason>"` on `make builder-done`, which refuses a changed guard
   file without it. 485 T33's writes to `rust/guard/` and the `Makefile` were refused twice before it took the marker (485 T37).
 <!-- PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule -->
 - Pitfall: a TEST is no site: it names the rule it asserts on a comment line of its own, `// Asserts <IDENT>.<rule>.` (`#` in a guard

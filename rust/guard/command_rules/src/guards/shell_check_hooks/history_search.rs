@@ -93,7 +93,7 @@ fn judged(words: &[String], here: &Path) -> Option<String> {
     let given = asked(words.as_slice(), &dir);
     let (option, word) = given.search?;
     let tree = dir.ancestors().find(|a| a.join(".git").exists())?;
-    let makefile = std::fs::read_to_string(tree.join("Makefile")).unwrap_or_default();
+    let makefile = l7r_text::makefile::text(tree).unwrap_or_default();
     if !makefile.contains(TARGET) || !unnarrowed(&given.paths, &dir, tree) {
         return None;
     }

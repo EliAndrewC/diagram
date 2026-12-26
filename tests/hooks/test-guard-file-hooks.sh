@@ -137,7 +137,7 @@ else echo "  FAIL    the roster's Read-time context is missing the doctrine or t
 # rendered the generic one, which sessions read most (153 times over the coordinator's builders, observed 2026-11-23)
 ctx=$(ev "$ROOT/scripts/hooks/make-only-hooks.sh" "" "Read" | "$HOOK" pretool 2>/dev/null)
 if seen ctx -q "GUARD_EDIT_OK" && seen ctx -q 'make guard-edit FILE=' \
-   && ! seen ctx -qi "root Makefile\|roll-audit\|ROSTER"; then
+   && ! seen ctx -qi "scripts/make/\|roll-audit\|ROSTER"; then
   echo "  ok      another guard's Read keeps the generic context"; PASS=$((PASS+1))
 else echo "  FAIL    the generic Read context changed: $ctx"; FAIL=$((FAIL+1)); fi
 # GUARD_EDIT_OK: feature 329 - the project Makefile is the one at the repository root; a Makefile below it is not the guard
@@ -190,14 +190,21 @@ case8 "a live permit: the same edit is accepted" ok "$FIX/Makefile" "a" "b" "$((
 case8 "a permit for another file does not stand in" blocked "$FIX/scripts/hooks/x-hooks.sh" "a" "b" "$((T0 + 60))"
 case8 "an expired permit is refused" blocked "$FIX/Makefile" "a" "b" "$((T0 + 3601))"
 case8 "a marker added to the root Makefile is refused, permit or not" blocked "$FIX/Makefile" "a" "# GUARD_EDIT_OK: a reason given in the file" "$((T0 + 60))"
-grep -q 'takes none' "$HOOK_ERR" && { echo "  ok      that refusal says why and names the command"; PASS=$((PASS+1)); } || { echo "  FAIL    the marker refusal is unhelpful"; FAIL=$((FAIL+1)); }
+grep -q 'take none' "$HOOK_ERR" && { echo "  ok      that refusal says why and names the command"; PASS=$((PASS+1)); } || { echo "  FAIL    the marker refusal is unhelpful"; FAIL=$((FAIL+1)); }
+# S1813: a file the Makefile includes is held as the Makefile is
+mkdir -p "$FIX/scripts/make"; : >"$FIX/scripts/make/x.mk"
+case8 "no permit: a piece of the Makefile is refused" blocked "$FIX/scripts/make/x.mk" "a" "b" "$T0"
+# a grant is asked of develop's guard, which may not know the rule this tree changes: the tree's own is asked by name
+L7R_GUARD_OWN_BUILD=1 L7R_PERMIT_NOW=$T0 "$HOOK" permit grant "$FIX/scripts/make/x.mk" "adding a target to a piece" >/dev/null 2>&1
+case8 "a live permit: the piece's edit is accepted" ok "$FIX/scripts/make/x.mk" "a" "b" "$((T0 + 60))"
+case8 "a marker added to a piece is refused, permit or not" blocked "$FIX/scripts/make/x.mk" "a" "# GUARD_EDIT_OK: a reason given in the file" "$((T0 + 60))"
 case8 "an edit keeping a marker it replaces is not refused for it" ok "$FIX/Makefile" "# GUARD_EDIT_OK: old reason here" "# GUARD_EDIT_OK: old reason here, reworded" "$((T0 + 60))"
 case8 "another guard file still takes the in-file marker" ok "$FIX/scripts/hooks/x-hooks.sh" "a" "# GUARD_EDIT_OK: a reason given in the file" "$T0"
 # Asserts GUARD_EDIT_STATES_REASON.reason_stated.
 case8 "a marker the replaced text already held is no reason for this edit" blocked "$FIX/scripts/hooks/x-hooks.sh" "# GUARD_EDIT_OK: an earlier reason" "# GUARD_EDIT_OK: an earlier reason
 b" "$T0"
 ctx=$(ev "$FIX/Makefile" "" "Read" | "$HOOK" pretool 2>/dev/null)
-seen ctx -q "make guard-edit FILE=Makefile" && { echo "  ok      the root Makefile's Read names make guard-edit"; PASS=$((PASS+1)); } || { echo "  FAIL    the root Makefile's Read context: $ctx"; FAIL=$((FAIL+1)); }
+seen ctx -q "make guard-edit FILE=<this file>" && { echo "  ok      the root Makefile's Read names make guard-edit"; PASS=$((PASS+1)); } || { echo "  FAIL    the root Makefile's Read context: $ctx"; FAIL=$((FAIL+1)); }
 
 echo
 echo "9. A GUARD FILE'S NAME IN SCRATCH IS NO GUARD FILE (451 T87): under /tmp or \$TMPDIR, outside every project tree"

@@ -30,14 +30,6 @@
       "citation": "<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped -->"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held"
-    },
-    {
       "file": "docs/process/procedures/process-decision-conversion.md",
       "citation": "<!-- PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE -->"
     },
@@ -260,6 +252,14 @@
     {
       "file": "rust/guard/shared/records/src/features/rulings.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_beside_its_task"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held"
+    },
+    {
+      "file": "scripts/make/plans.mk",
+      "citation": "# PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first"
     }
   ],
   "named_by": [
@@ -268,7 +268,6 @@
     ".claude/agents/round-arbiter.md",
     ".claude/agents/spec-cycle.md",
     ".settings/tested-behaviors-baseline.jsonl",
-    "Makefile",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
@@ -432,7 +431,9 @@
     "rust/guard/shared/queue/src/handout/tests.rs",
     "rust/guard/shared/records/src/features/rulings.rs",
     "rust/guard/shared/records/src/features/rulings/tests.rs",
-    "rust/guard/shared/records/src/procedure/tests.rs"
+    "rust/guard/shared/records/src/procedure/tests.rs",
+    "scripts/make/gate.mk",
+    "scripts/make/plans.mk"
   ],
   "names": [
     {
@@ -1014,14 +1015,6 @@
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
-      "file": "Makefile",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first"
-    },
-    {
-      "file": "Makefile",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held"
-    },
-    {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
     },
@@ -1376,6 +1369,14 @@
     {
       "file": "rust/guard/shared/records/src/features/rulings/tests.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_beside_its_task"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held"
+    },
+    {
+      "file": "scripts/make/plans.mk",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first"
     }
   ]
 }

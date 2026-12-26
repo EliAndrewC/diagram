@@ -10,14 +10,6 @@
       "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind"
-    },
-    {
       "file": "docs/process/audits/hook-output-cost.md",
       "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind -->"
     },
@@ -140,12 +132,19 @@
     {
       "file": "scripts/container/builder/common.md",
       "citation": "<!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->"
+    },
+    {
+      "file": "scripts/make/hooks-test.mk",
+      "citation": "# PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind"
+    },
+    {
+      "file": "scripts/make/hooks.mk",
+      "citation": "# PROCESS: GUARD_MESSAGE_TERSE.budget_by_kind"
     }
   ],
   "named_by": [
     ".claude/agents/message-check.md",
     ".settings/tested-behaviors-baseline.jsonl",
-    "Makefile",
     "docs/process/ARCHIVE_READ_BEFORE_WEB/refs.json",
     "docs/process/ARCHIVE_READ_BEFORE_WEB/why.md",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
@@ -209,7 +208,9 @@
     "rust/guard/tree_rules/src/guards/discard_hooks.rs",
     "rust/guard/tree_rules/src/guards/discard_hooks/tests.rs",
     "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
-    "scripts/container/builder/common.md"
+    "scripts/container/builder/common.md",
+    "scripts/make/hooks-test.mk",
+    "scripts/make/hooks.mk"
   ],
   "names": [
     {
@@ -539,10 +540,6 @@
       "rule": "GUARD_MESSAGE_TERSE.review_owed"
     },
     {
-      "file": "Makefile",
-      "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
-    },
-    {
       "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/why.md",
       "rule": "GUARD_MESSAGE_TERSE.list_capped"
     },
@@ -725,6 +722,14 @@
     {
       "file": "scripts/container/builder/common.md",
       "rule": "GUARD_MESSAGE_TERSE.review_owed"
+    },
+    {
+      "file": "scripts/make/hooks-test.mk",
+      "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
+    },
+    {
+      "file": "scripts/make/hooks.mk",
+      "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
     }
   ]
 }

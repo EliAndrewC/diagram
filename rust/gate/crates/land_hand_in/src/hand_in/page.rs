@@ -17,7 +17,7 @@ pub const SAID: &str =
 // is left to the checks that read the page.
 // PROCESS: LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in
 pub(super) fn regenerated(tree: &Path, staged: &[String]) -> &'static str {
-    if !staged.iter().any(|p| p == "Makefile") || make_docs::check(tree).code == 0 {
+    if !staged.iter().any(|p| l7r_text::makefile::holds(p)) || make_docs::check(tree).code == 0 {
         return "";
     }
     if make_docs::write(tree).code == 0 {

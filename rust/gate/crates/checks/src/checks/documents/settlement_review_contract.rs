@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use super::{re, read};
+use super::{makefile, re, read};
 
 const CHECKS: [&str; 3] = ["settlement-review", "fix-check", "glyph-check"];
 // The files that must stand: the three contracts and the Makefile, whose targets the contracts name.
@@ -43,7 +43,12 @@ fn load(root: &Path) -> (Vec<(String, String)>, Vec<String>) {
             let name = path
                 .trim_start_matches(".claude/agents/")
                 .trim_end_matches(".md");
-            texts.push((name.to_owned(), read(&full)));
+            let text = if path == l7r_text::makefile::ROOT {
+                makefile(root)
+            } else {
+                read(&full)
+            };
+            texts.push((name.to_owned(), text));
         } else {
             bad.push(format!(
                 "{path} is gone - the review contract lives there; restore it"
@@ -184,7 +189,8 @@ mod tests {
             ".claude/agents/glyph-check.md",
             "## Inputs\n## First stage\n## Output\n",
         );
-        crate::checks::tests::put(&dir, "Makefile", "review-verdict:\n");
+        crate::checks::tests::put(&dir, "Makefile", "include $(MAKE_PARTS)x.mk\n");
+        crate::checks::tests::put(&dir, "scripts/make/x.mk", "review-verdict:\n");
         let (texts, gone) = load(&dir);
         assert_eq!(
             gone,

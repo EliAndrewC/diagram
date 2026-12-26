@@ -2,14 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free"
-    },
-    {
       "file": "docs/guidance/engine/loop.md",
       "citation": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->"
     },
@@ -100,10 +92,17 @@
     {
       "file": "scripts/gates/last-run.sh",
       "citation": "# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/guidance/engine/loop.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/CLAUDE.md",
@@ -156,6 +155,7 @@
     "rust/guard/run_state/src/guards/measure_hooks.rs",
     "rust/guard/run_state/src/guards/measure_hooks/tests.rs",
     "scripts/gates/last-run.sh",
+    "scripts/make/gate.mk",
     "tests/hooks/test-last-run-hooks.sh",
     "tests/hooks/test-measure-hooks.sh"
   ],
@@ -359,14 +359,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
-    },
-    {
-      "file": "Makefile",
-      "rule": "EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free"
-    },
-    {
       "file": "docs/guidance/engine/loop.md",
       "rule": "EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
     },
@@ -509,6 +501,14 @@
     {
       "file": "scripts/gates/last-run.sh",
       "rule": "EXPENSIVE_RUN_NOT_REPEATED.last_output_answers"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free"
     },
     {
       "file": "tests/hooks/test-last-run-hooks.sh",

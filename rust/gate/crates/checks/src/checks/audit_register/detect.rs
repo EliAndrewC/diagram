@@ -399,6 +399,12 @@ fn file_at(root: &Path, rev: Option<&str>, path: &str) -> String {
     }
 }
 
+// The Makefile at `rev` (None: the working tree), its pieces with it.
+fn makefile_at(root: &Path, rev: Option<&str>) -> String {
+    l7r_text::makefile::text_by(|path| Ok::<_, std::convert::Infallible>(file_at(root, rev, path)))
+        .unwrap_or_default()
+}
+
 // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step
 // Where the landing steps named in one table are written, the text that opens a step's name there, and the kind: the push's checks table
 // (`Row("<name>"`) and the gate scripts the landing's first pass runs (`GATES`, every quoted name of its list, on however many lines). Its
@@ -622,9 +628,9 @@ pub(super) fn items(root: &Path, base: &str, head: &Head<'_>) -> Vec<Item> {
                 file,
             }),
     );
-    let before = chain_reach(&file_at(root, Some(base), "Makefile"));
+    let before = chain_reach(&makefile_at(root, Some(base)));
     out.extend(
-        chain_reach(&file_at(root, rev, "Makefile"))
+        chain_reach(&makefile_at(root, rev))
             .difference(&before)
             .map(|n| Item {
                 kind: "make target in the gate chain",

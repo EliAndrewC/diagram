@@ -172,3 +172,12 @@
   mentions the file would have had none.
 - **Reopens**: a root Makefile write the guard cannot place found passing on the comment; or a needed change of the file that only a
   shell command can make.
+
+## 2026-12-25: the files the Makefile includes are held as it is (S1813)
+
+- **Weighed**: when the root Makefile's targets moved into `scripts/make/*.mk`, holding those files by the permit, or leaving them to
+  the marker or free, as other files are.
+- **Taken**: the permit, for the edit and the shell write alike (`files_held`, `makefile_permit_only`): the recipes held before the move
+  are the same recipes after it.
+- **Rejected**: leaving them free, or to the marker: the move alone would have put every recipe outside the rule.
+- **Reopens**: a needed change of one of these files that the permit and the Edit tool cannot make.

@@ -218,7 +218,7 @@ echo "Y. render-sync runs the Rust only: every map, then the pool index and the 
 # the REAL Makefile's render-sync, in a throwaway repository whose gate is a stub: it writes each command it was handed, one a line,
 # and fails `pool map --all` when MAP_FAILS is set (as the driver does when one map's engine refuses it, having drawn the others).
 # Red on the recipe before T222: render-maps (since removed) was a prerequisite, so a failed map stopped make before the record site was looked at.
-local R=$T/render-sync; mkdir -p "$R/scripts/gates" "$R/docs/settings"; cp "$HERE/../../Makefile" "$R/Makefile"; echo '{}' > "$R/docs/settings/switches.json"
+local R=$T/render-sync; mkdir -p "$R/scripts/gates" "$R/docs/settings"; makefile_copy "$HERE/../.." "$R"; echo '{}' > "$R/docs/settings/switches.json"
 cat > "$R/scripts/gates/l7r-gate.sh" <<'STUB'
 #!/usr/bin/env bash
 # `switches map-skip` (477 T697): 1, silent, where the map work runs; its line and 0 where MAP_OFF stands for the switch read `off`
@@ -544,7 +544,7 @@ printf '%s %s %s\n' "\${L7R_GATE_STALE_OK:--}" "\${L7R_GATE_NO_BUILD:--}" "\$*" 
 [ "\$*" = "pool index" ] && [ -n "\${L7R_GATE_STALE_OK:-}" ] && [ -z "\${L7R_GATE_NO_BUILD:-}" ] && exit 1
 exec "$real" "\$@"
 EOF
-awk '/^pool-index-if-stale:/{p=1;print;next} p&&/^\t/{print;next} p{exit}' "$HERE/../../Makefile" > "$c/Makefile"
+awk '/^pool-index-if-stale:/{p=1;print;next} p&&/^\t/{print;next} p{exit}' <(makefile_text "$HERE/../..") > "$c/Makefile"
 ( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main ) && git -C "$D/main" fetch -q origin  # the ref as a push here leaves it
 OUT=$(cd "$c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" sync-in --hook 2>&1)
 check "the hook's sync-in" 0 $?

@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: CONFLICT_MARKERS_NEVER_STAGED.file_declares"
-    },
-    {
       "file": "rust/gate/crates/checks/src/checks/conflict.rs",
       "citation": "// PROCESS: CONFLICT_MARKERS_NEVER_STAGED.file_declares"
     },
@@ -76,10 +72,13 @@
     {
       "file": "scripts/gates/static-run.sh",
       "citation": "# PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
+    },
+    {
+      "file": "scripts/make/upkeep.mk",
+      "citation": "# PROCESS: CONFLICT_MARKERS_NEVER_STAGED.file_declares"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/history.md",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
@@ -114,6 +113,7 @@
     "rust/guard/shared/hooks/src/guards/conflict_marker_hooks/tests/e2e.rs",
     "rust/guard/shared/tree_walk/src/tree/written/acts.rs",
     "scripts/gates/static-run.sh",
+    "scripts/make/upkeep.mk",
     "tests/hooks/test-conflict-marker-hooks.sh"
   ],
   "names": [
@@ -236,10 +236,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "CONFLICT_MARKERS_NEVER_STAGED.file_declares"
-    },
-    {
       "file": "docs/process/claims-index.json",
       "rule": "CONFLICT_MARKERS_NEVER_STAGED.asked_of_git"
     },
@@ -326,6 +322,10 @@
     {
       "file": "scripts/gates/static-run.sh",
       "rule": "CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned"
+    },
+    {
+      "file": "scripts/make/upkeep.mk",
+      "rule": "CONFLICT_MARKERS_NEVER_STAGED.file_declares"
     },
     {
       "file": "tests/hooks/test-conflict-marker-hooks.sh",

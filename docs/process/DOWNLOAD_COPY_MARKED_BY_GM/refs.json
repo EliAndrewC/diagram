@@ -2,22 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.both_links"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.marks_ingested_first"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
-    },
-    {
       "file": "docs/guidance/research/research-doctrine.md",
       "citation": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.both_links -->"
     },
@@ -108,10 +92,25 @@
     {
       "file": "scripts/container/page-session-rules.md",
       "citation": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->"
+    },
+    {
+      "file": "scripts/make/sources.mk",
+      "citation": "# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.both_links"
+    },
+    {
+      "file": "scripts/make/sources.mk",
+      "citation": "# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended"
+    },
+    {
+      "file": "scripts/make/sources.mk",
+      "citation": "# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.marks_ingested_first"
+    },
+    {
+      "file": "scripts/make/sources.mk",
+      "citation": "# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/guidance/research/research-doctrine.md",
     "docs/guidance/research/research-doctrine/part-3.md",
     "docs/guidance/research/research-doctrine/part-4.md",
@@ -139,6 +138,7 @@
     "rust/guard/tree_rules/src/guards/download_copy_hooks/reach.rs",
     "rust/guard/tree_rules/src/guards/download_copy_hooks/tests.rs",
     "scripts/container/page-session-rules.md",
+    "scripts/make/sources.mk",
     "tests/hooks/test-download-copy-hooks.sh"
   ],
   "names": [
@@ -220,22 +220,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "Makefile",
-      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.both_links"
-    },
-    {
-      "file": "Makefile",
-      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.list_appended"
-    },
-    {
-      "file": "Makefile",
-      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.marks_ingested_first"
-    },
-    {
-      "file": "Makefile",
-      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
-    },
     {
       "file": "docs/guidance/research/research-doctrine.md",
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.both_links"
@@ -402,6 +386,22 @@
     },
     {
       "file": "scripts/container/page-session-rules.md",
+      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
+    },
+    {
+      "file": "scripts/make/sources.mk",
+      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.both_links"
+    },
+    {
+      "file": "scripts/make/sources.mk",
+      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.list_appended"
+    },
+    {
+      "file": "scripts/make/sources.mk",
+      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.marks_ingested_first"
+    },
+    {
+      "file": "scripts/make/sources.mk",
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
     },
     {

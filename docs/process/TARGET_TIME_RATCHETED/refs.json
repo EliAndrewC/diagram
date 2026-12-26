@@ -2,14 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: TARGET_TIME_RATCHETED.done_on_the_median"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: TARGET_TIME_RATCHETED.full_runs_only"
-    },
-    {
       "file": "docs/process/efficiency-tooling.md",
       "citation": "<!-- PROCESS: TARGET_TIME_RATCHETED.short_for_many -->"
     },
@@ -72,10 +64,17 @@
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.warm_and_cold_apart"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: TARGET_TIME_RATCHETED.done_on_the_median"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: TARGET_TIME_RATCHETED.full_runs_only"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/guidance/engine/test-cost.md",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/refs.json",
@@ -105,7 +104,8 @@
     "rust/gate/crates/measure/src/measure/gatecost.rs",
     "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
     "rust/gate/crates/tree/src/measure/ratchet.rs",
-    "rust/gate/crates/tree/src/measure/ratchet/tests.rs"
+    "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
+    "scripts/make/gate.mk"
   ],
   "names": [
     {
@@ -199,14 +199,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "TARGET_TIME_RATCHETED.done_on_the_median"
-    },
-    {
-      "file": "Makefile",
-      "rule": "TARGET_TIME_RATCHETED.full_runs_only"
-    },
-    {
       "file": "docs/process/claims-index.json",
       "rule": "TARGET_TIME_RATCHETED.baseline_pinned"
     },
@@ -349,6 +341,14 @@
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
       "rule": "TARGET_TIME_RATCHETED.warm_and_cold_apart"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "TARGET_TIME_RATCHETED.done_on_the_median"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "TARGET_TIME_RATCHETED.full_runs_only"
     }
   ]
 }

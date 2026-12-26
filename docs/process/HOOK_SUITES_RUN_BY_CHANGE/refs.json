@@ -2,30 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
-    },
-    {
       "file": "docs/guidance/engine/test-cost.md",
       "citation": "<!-- PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone -->"
     },
@@ -68,10 +44,33 @@
     {
       "file": "scripts/gates/static-run.sh",
       "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
+    },
+    {
+      "file": "scripts/make/hooks-test.mk",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
+    },
+    {
+      "file": "scripts/make/hooks-test.mk",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
+    },
+    {
+      "file": "scripts/make/hooks-test.mk",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
+    },
+    {
+      "file": "scripts/make/hooks-test.mk",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
+    },
+    {
+      "file": "scripts/make/hooks-test.mk",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
+    },
+    {
+      "file": "scripts/make/hooks.mk",
+      "citation": "# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/guidance/engine/test-cost.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
@@ -110,6 +109,8 @@
     "rust/guard/src/suite_tools/trace.rs",
     "rust/guard/src/suite_tools/trace/tests.rs",
     "scripts/gates/static-run.sh",
+    "scripts/make/hooks-test.mk",
+    "scripts/make/hooks.mk",
     "tests/hooks/hookrun.sh",
     "tests/hooks/test-parts.2.sh",
     "tests/hooks/test-parts.3.sh"
@@ -258,26 +259,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
-    },
-    {
-      "file": "Makefile",
-      "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
-    },
-    {
-      "file": "Makefile",
-      "rule": "HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
-    },
-    {
-      "file": "Makefile",
-      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
-    },
-    {
-      "file": "Makefile",
-      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
-    },
-    {
       "file": "docs/guidance/engine/test-cost.md",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
     },
@@ -384,6 +365,26 @@
     {
       "file": "scripts/gates/static-run.sh",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
+    },
+    {
+      "file": "scripts/make/hooks-test.mk",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
+    },
+    {
+      "file": "scripts/make/hooks-test.mk",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.read_when_green"
+    },
+    {
+      "file": "scripts/make/hooks-test.mk",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused"
+    },
+    {
+      "file": "scripts/make/hooks-test.mk",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.suites_in_parallel"
+    },
+    {
+      "file": "scripts/make/hooks.mk",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
     },
     {
       "file": "tests/hooks/hookrun.sh",

@@ -35,7 +35,8 @@ g init -q -b main; g commit -q --allow-empty -m root
 mkdir -p "$T/l7r/diagram" "$T/pool" "$T/scripts/gates"
 # THE LANDING COHORT REFUSES AT `integrated` ONLY (feature 444 FR-023): the fixture throws the port switch there, where these cases live
 mkdir -p "$T/docs/settings"; printf '{"port": {"state": "integrated"}}\n' > "$T/docs/settings/switches.json"
-printf 'cohort-landing:\n\t@true\n' > "$T/Makefile"
+# the target stands in a piece of the Makefile, as the project's does (S1813): a gate that read the root file alone went silent
+mkdir -p "$T/scripts/make"; printf 'include $(MAKE_PARTS)maps.mk\n' > "$T/Makefile"; printf 'cohort-landing:\n\t@true\n' > "$T/scripts/make/maps.mk"
 printf '{"x": 1}\n' > "$T/pool/rows.json"; printf 'p\n' > "$T/pool/p.txt"
 g add -A; g commit -q -m "main's engine"; base="$(git -C "$T" rev-parse --short HEAD)"
 g checkout -q -b work

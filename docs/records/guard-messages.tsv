@@ -132,6 +132,7 @@ key	verdict	chars	guard	kind	by	over	head
 3a485398144b0bfa	PASS	505	readme-hooks	refuse	aa15677f9cbf0f681		BLOCKED: writing a README (README.md').write_text). A README is not loaded into context;
 3a7aebecb09d29c8	BASELINE	162	idle-tests-hooks	notice	unreviewed - stood before 451 T170		idle-tests: ran NTNZ in Ns on N (<path>; suspends N, deferrals N):
 3bc796316759183e	PASS	331	workflow-hooks	refuse	a3f4533b308fc243f		BLOCKED: an agent() call with no agentType: agent('x', {label: 'a'}) A default
+3c4db61b4fe5be8b	PASS	582	make-only-hooks	refuse	af6e4fbe17abad75a		BLOCKED: a GUARD FILE written from a shell command. Run this instead:
 3c518d125bb41c89	PASS	165	static-runs-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: FOREGROUND_OK with no reason given. Give one where the token is,
 3c5c0ca843bd070c	BASELINE	209	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new registry file takes a RESERVED prefix, so parallel queues
 3c93c707187e6777	PASS	578	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <path> - a shell write, so not the session's small doc
@@ -179,7 +180,6 @@ key	verdict	chars	guard	kind	by	over	head
 4dec25fde06e6c29	PASS	570	guard-file-hooks	refuse	message-check abbb8075fabe88f65		BLOCKED: <path> is a GUARD, not ordinary source. If the edit is
 4ded062959695416	PASS	1079	builder-confine-hooks	refuse	message-check a0260a1e975c40de1		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, its
 4df05db7fccf3b6f	PASS	365	workflow-hooks	refuse	a3f4533b308fc243f		BLOCKED: an agent() call with no agentType: agent('summarize the file', {label: 'a',
-4f92fb478504cae2	BASELINE	331	guard-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this edit adds a GUARD_EDIT_OK comment to the root Makefile, which
 5042448837f58877	PASS	228	source-block-hooks	refuse	a85d9d798fafb5dbf		BLOCKED: SOURCE_EDIT_OK with no reason given. Only the GM may change their
 5066af996b7b7708	FAIL	808	shell-check-hooks	refuse	a04b1ee97c197148c		BLOCKED: the command does not parse: bash: -c: line N: unexpected EOF
 5161755ac800896d	PASS	167	source-block-hooks	refuse	message-check a56654f63027939e8		BLOCKED: SOURCE_EDIT_OK with no reason given. Give one where the token is,
@@ -229,6 +229,7 @@ key	verdict	chars	guard	kind	by	over	head
 6022ec466f451f2a	PASS	603	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <path> - it adds a quotation, so not the session's small
 606e60f6d203364a	PASS	874	feature-approval-hooks	refuse	a70c70a02ada6b47c		BLOCKED: this would add a feature with open work the GM has
 607e72a09a60971c	PASS	458	coordinator-hooks	refuse	af9fa528ad5ec13a0		BLOCKED: <path> - this subagent was dispatched with no BUILDER-BRIEF line and
+6100f244038fa668	PASS	300	guard-file-hooks	refuse	a411ee8389f6d09c6		BLOCKED: this edit adds a GUARD_EDIT_OK comment to the Makefile or a
 61cebcb327dd1092	PASS	398	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: `impl-drift` is not owed on this bundle. Its MANIFEST (<path>) owes:
 61da3047a0df6dc1	PASS	183	set-down-hooks	refuse	message-check a4812b3d0863881b3		BLOCKED: feature N-x has N open task(s) and nothing is running -
 62d10968512bdb83	PASS	727	builder-confine-hooks	refuse	message-check a0260a1e975c40de1		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, its
@@ -308,7 +309,6 @@ key	verdict	chars	guard	kind	by	over	head
 7f4fa8f98276b46a	PASS	316	pair-hooks	refuse	a5fda6902d5b83a52		BLOCKED: a glyph-check with no green gate for this content. A gate
 7fbbc208981224b1	PASS	516	check-bundle-hooks	refuse	message-check a2a03b47944cb58bb		BLOCKED: a tripwire is owed its ruling first: make arbiter-bundle TRIGGER="reversal:<path>", dispatch
 7ffb1b5bcf455023	PASS	448	source-block-hooks	refuse	ad71b8fd9c5a682d3		BLOCKED: a git write that may change doc.md, which holds a SOURCE
-804b4282daec41de	BASELINE	436	guard-file-hooks	notice	unreviewed - stood before 451 T170		This is the root Makefile, a GUARD file. It takes no GUARD_EDIT_OK
 80a63ae8a587e631	BASELINE	98	check-bundle-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: CHECK_BUNDLE_OK needs a REASON - two words and eight characters -
 80b5180e13d3a7ce	PASS	221	finished-run-hooks	notice	a255b5c3c054f2da4		A WAITER IS SPINNING ON A DEAD PRODUCER (nothing writes its file
 8190648da3cd469e	PASS	411	agent-stall-hooks	notice	a0fae6d6497e630f0		agent-stall: STALLED stallN: transcript unchanged for Ns, last record a tool_result with
@@ -426,6 +426,7 @@ aee0adbd9594765a	PASS	629	review-round-hooks	refuse	a936d3cdfdda0ad26		BLOCKED: 
 af8c1ac5b06fb1fc	PASS	1129	review-round-hooks	refuse	aa4e6c4a4d41dd2b7		BLOCKED: feature N-time-retro-and-efficiency still carries the OLD value of something this change
 afa3398817e176ca	PASS	165	pool-idle-hooks	refuse	a7434519940796cab		BLOCKED: TIER_CYCLE_OK with no reason given. Give one where the token is,
 afd36ec4b52ed9db	PASS	875	feature-approval-hooks	refuse	a70c70a02ada6b47c		BLOCKED: this would add a feature with open work the GM has
+b0a6cc8b5d5d447f	PASS	403	guard-file-hooks	notice	a411ee8389f6d09c6		This is the project's Makefile or a <path> file it includes, a
 b0c6da299034ff4f	PASS	161	escalation-hooks	refuse	a55c3a282f14587c2		OWED_OK: and UNFILED_OK: ARE READ NO MORE. Leave both out of this
 b2751368fbc0ba80	PASS	269	clone-sync-hooks	notice	aab0b1d9ec687e07d		clone-sync: <path> was a clean clone BEHIND develop, so develop was merged
 b285cb2d8efff9c7	PASS	353	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: cargo run outside make. Run this instead: make static (clippy, rustfmt
@@ -450,7 +451,6 @@ ba4003e5af51e83d	BASELINE	208	new-file-hooks	refuse	unreviewed - stood before 45
 ba57ec8c56dbda5c	BASELINE	1013	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a write declaring `homesteads` in <path> - a parked hamlet stage
 bac0532225b2a38f	PASS	404	builder-pool-hooks	refuse	message-check a11e6417614ff4e4d		BLOCKED (builder-pool): don't remove or move a pool tree or its build
 bbc570729c6330b7	PASS	366	builder-brief-hooks	refuse	a582c045033d2a95f		BLOCKED (builder-brief): this SendMessage sends N TN's brief to a builder that
-bc4511fd04df34e5	PASS	234	make-only-hooks	refuse	aaa09ab515e482ad6		BLOCKED: a shell write of the root Makefile, which no GUARD_EDIT_OK comment
 bc61df0d998b33bb	PASS	302	spec-commit-hooks	refuse	afbeec54b4f66fac8		BLOCKED: this git add would stage another agent's uncommitted edits, and your
 bcac26256b29dfad	PASS	811	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: a co-author trailer addressed to 'duplicate@anthropic.com'. The co-author address is <noreply@anthropic.com>.
 bd5e552ffb2d352f	PASS	479	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: this `source-applicability` dispatch points the agent at files IN the repository.
@@ -485,7 +485,6 @@ ca786f1b80ec79b2	PASS	1123	feature-approval-hooks	refuse	ae8117787125e7c4f		BLOC
 ccd49b6ba141cbc9	PASS	1087	spec-commit-hooks	refuse	a641e4d18f33a16ec		BLOCKED: a spec-cycle commit carries only its own feature's files. Outside feature
 ccde69dedbb4107d	PASS	360	clone-sync-hooks	refuse	round-arbiter ask:parked-refusal-round3		BLOCKED: <path> is PARKED - parked by `make layout-move STEP=cutover`. Work in
 ce957ca92398a887	PASS	392	workflow-hooks	refuse	aa46845e7e1fd58bd		BLOCKED (builder-brief): N TN's builder is sent as agentType "general-purpose", so it
-cf13a93a091a77fd	PASS	570	make-only-hooks	refuse	aad300a82908e5e07		BLOCKED: a GUARD FILE written from a shell command. Run this instead:
 cf26de6bd3348b80	PASS	300	escalation-hooks	refuse	adc1e032097a11c3a		OWED, DUE: <the line> Do each and close it: make owed-done ID=<n>
 cf2b8bf2b62d3c5e	BASELINE	472	engine-freeze-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine edit while a map review is still running -
 cf30f142240a9c7e	PASS	852	main-tree-hooks	notice	af2a3c05966af4e2f		Your shell was standing in <path>, inside <path> - the MIRROR, main's
@@ -544,6 +543,7 @@ e0d7b1fff5fe779c	PASS	318	builder-brief-hooks	refuse	message-check a1ec2a2aee139
 e0ee2d7eff723738	PASS	189	workflow-hooks	refuse	message-check acc689af76ea64109		BLOCKED: check-wave unit N - a guard of its type refused it:
 e1e56c45531b56e6	PASS	397	spec-commit-hooks	refuse	afbeec54b4f66fac8		BLOCKED: this git commit would include another agent's uncommitted edits. <path> (spec-cycle,
 e22747ef0c1218e8	PASS	353	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: rustfmt run outside make: it rewrites a file's `mod` children too.
+e245d6f57b85b20d	PASS	248	make-only-hooks	refuse	af6e4fbe17abad75a		BLOCKED: a shell write of the Makefile or a <path> file, which
 e309353372598056	PASS	288	builder-pool-hooks	refuse	a1123867c9f7f33c2		BLOCKED (builder-pool): this pattern also matches the lane's running gate (pid N:
 e3f3133850c8c933	PASS	195	finished-run-hooks	notice	aac8bf188da9fe140		finished-run: `make quick` finished Ns ago: no make error in its output
 e4254281cd0c10ff	PASS	602	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <path> - a whole-file Write, so not the session's small doc

@@ -47,6 +47,11 @@ fn each_id_its_citing_code_and_tests_name_and_its_history_does_not_is_listed() {
     );
     put(
         &root,
+        "scripts/make/x.mk",
+        &format!("{}# 477 T3\n", cite("#", "NEW_RULE")),
+    );
+    put(
+        &root,
         "docs/process/loop.md",
         &format!("{}477 T1\n", cite("<!--", "NEW_RULE -->")),
     );
@@ -65,7 +70,7 @@ fn each_id_its_citing_code_and_tests_name_and_its_history_does_not_is_listed() {
     assert_eq!(
         out.stdout,
         format!(
-            "check-process-idents: NEW_RULE: 5 task id(s) its citing code names that {DIR}/NEW_RULE/history.md does not, of 6 named there (1 in history.md) - weigh each that changed a rule in an entry, call the rest no change in the source notes (history_on_change); read 3 file(s), left out 2: Makefile, docs/process/loop.md\n\
+            "check-process-idents: NEW_RULE: 5 task id(s) its citing code names that {DIR}/NEW_RULE/history.md does not, of 6 named there (1 in history.md) - weigh each that changed a rule in an entry, call the rest no change in the source notes (history_on_change); read 3 file(s), left out 3: Makefile, docs/process/loop.md, scripts/make/x.mk\n\
              - 461 T148 ({GUARD}): specs/461-some-feature/tasks.md: - [x] T148 the wait widened to files\n\
              - 461 T255 ({GUARD}): specs/461-some-feature/tasks.md: - [ ] T255 open\n\
              - 464 T84 ({GUARD}, rust/guard/src/guards/some_hooks/tests.rs): no task line found\n\

@@ -189,14 +189,12 @@ mod tests {
     const ASKED: &str = "gate-asked.log";
 
     fn own_gate(root: &std::path::Path, said: &str, code: i32) {
-        use std::os::unix::fs::PermissionsExt as _;
-        let gate = root.join("scripts/gates/l7r-gate.sh");
-        put(
-            root,
-            "scripts/gates/l7r-gate.sh",
+        // written so that no other test's fork holds it open for writing as it runs (`Text file busy`)
+        std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
+        l7r_gate_core::write_executable(
+            &root.join("scripts/gates/l7r-gate.sh"),
             &format!("#!/bin/sh\nlog={}\n[ \"$L7R_GATE_AS_BUILT\" = 1 ] || echo builds >> $log\necho \"$*\" >> $log\nprintf '%s' '{said}'\nexit {code}\n", root.join(ASKED).display()),
         );
-        std::fs::set_permissions(&gate, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
 
     // Work that changes the lists' writer (a source of the `checks` crate) has them written by the tree's own tool, with `check

@@ -2,14 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: TASK_APPROACH_ANSWERED.misfiled_withdrawn"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: TASK_APPROACH_ANSWERED.set_down_waits_ruling"
-    },
-    {
       "file": "docs/process/approach-checklist.md",
       "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick -->"
     },
@@ -224,10 +216,17 @@
     {
       "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
       "citation": "// PROCESS: TASK_APPROACH_ANSWERED.where_section_owed"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "citation": "# PROCESS: TASK_APPROACH_ANSWERED.misfiled_withdrawn"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "citation": "# PROCESS: TASK_APPROACH_ANSWERED.set_down_waits_ruling"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
@@ -281,7 +280,8 @@
     "rust/gate/crates/task_tick/src/set_down/tests.rs",
     "rust/gate/crates/task_tick/src/tick/refusal.rs",
     "rust/gate/crates/task_tick/src/tick/tests.rs",
-    "rust/gate/crates/task_tick/src/tick/tests/absorbed.rs"
+    "rust/gate/crates/task_tick/src/tick/tests/absorbed.rs",
+    "scripts/make/tasks.mk"
   ],
   "names": [
     {
@@ -490,14 +490,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "Makefile",
-      "rule": "TASK_APPROACH_ANSWERED.misfiled_withdrawn"
-    },
-    {
-      "file": "Makefile",
-      "rule": "TASK_APPROACH_ANSWERED.set_down_waits_ruling"
-    },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "rule": "TASK_APPROACH_ANSWERED.tooling_asked_less"
@@ -817,6 +809,14 @@
     {
       "file": "rust/gate/crates/task_tick/src/tick/tests/absorbed.rs",
       "rule": "TASK_APPROACH_ANSWERED.where_section_owed"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "TASK_APPROACH_ANSWERED.misfiled_withdrawn"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "TASK_APPROACH_ANSWERED.set_down_waits_ruling"
     }
   ]
 }

@@ -3,7 +3,7 @@
 // leaves the page alone, even a stale one.
 
 use super::super::run;
-use super::{clear, commit, done, handed, landed, pool, CLONE};
+use super::{clear, commit, done, git, handed, landed, pool, CLONE, DONE};
 use l7r_gate_cohort::make_docs;
 use l7r_gate_core::ci::fixtures::put;
 
@@ -55,6 +55,32 @@ fn a_hand_in_that_changes_the_makefile_commits_its_page_regenerated() {
         &said.stdout,
         "docs/generated/make-targets.html regenerated: the Makefile changed (474 T39)",
     );
+}
+
+// The same for a change of a file the Makefile includes (S1813), the Makefile itself untouched.
+// Asserts LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in.
+#[test]
+fn a_hand_in_that_changes_a_file_the_makefile_includes_commits_the_page_regenerated() {
+    let (_dir, root, tree) = with_page("hand-in-page-piece");
+    let including = format!("{BASE}include $(MAKE_PARTS)x.mk\n");
+    let piece = ["scripts/make/x.mk", "Makefile"];
+    put(&root, piece[0], "old: ## [project] a target\n\t@echo old\n");
+    put(&root, piece[1], &including);
+    assert_eq!(make_docs::write(&root).code, 0);
+    commit(&root, "the file it includes", &[]);
+    super::handed_out(&root, &tree);
+    put(
+        &tree,
+        piece[0],
+        "new: ## [project] a new target\n\t@echo new\n",
+    );
+    let args = ["T01".to_owned(), "9001".to_owned()];
+    let words = ("9001 T01: the work", "the reason", "");
+    let said = run(&args, &tree, words, &CLONE, &clear);
+    landed(&said);
+    assert_eq!(done(&root).1, format!("{PAGE}\n{}", piece[0]));
+    let page = git(&root, &["show", &format!("{DONE}:{PAGE}")]);
+    assert!(page.contains("make new"), "{page}");
 }
 
 // Asserts LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in.

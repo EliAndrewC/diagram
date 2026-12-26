@@ -8,7 +8,7 @@
 
 use std::path::Path;
 
-use super::{re, read};
+use super::{makefile, re, read};
 
 // PROCESS: `GATE_PREFLIGHT_FIRST.derived_in_quick`
 // Each derived target preflight regenerates, and the line of `make quick` that checks it.
@@ -112,7 +112,7 @@ fn past_doc_checks(makefile: &str) -> Option<String> {
 
 // The scan over the Makefile and preflight's list.
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
-    let makefile = read(&root.join("Makefile"));
+    let makefile = makefile(root);
     let preflight = read(&root.join("rust/gate/crates/measure/src/preflight.rs"));
     let mut bad = problems(&makefile, &preflight);
     bad.extend(order_problems(&makefile));

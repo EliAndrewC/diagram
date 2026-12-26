@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: WORK_COMPARED_WITH_DEVELOP.landing_from_main"
-    },
-    {
       "file": "docs/process/audits/start-base.md",
       "citation": "<!-- PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop -->"
     },
@@ -74,12 +70,15 @@
       "citation": "# PROCESS: WORK_COMPARED_WITH_DEVELOP.base_from_helper"
     },
     {
+      "file": "scripts/make/lane.mk",
+      "citation": "# PROCESS: WORK_COMPARED_WITH_DEVELOP.landing_from_main"
+    },
+    {
       "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: WORK_COMPARED_WITH_DEVELOP.landing_from_main"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
@@ -119,6 +118,7 @@
     "rust/guard/shared/queue/src/builder_queue/tool_wait.rs",
     "rust/guard/shared/queue/src/builder_queue/tool_wait/tests.rs",
     "scripts/gates/work-range.sh",
+    "scripts/make/lane.mk",
     "scripts/sync-with-main.sh"
   ],
   "names": [
@@ -269,10 +269,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "WORK_COMPARED_WITH_DEVELOP.landing_from_main"
-    },
-    {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
       "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
     },
@@ -379,6 +375,10 @@
     {
       "file": "scripts/gates/work-range.sh",
       "rule": "WORK_COMPARED_WITH_DEVELOP.base_from_helper"
+    },
+    {
+      "file": "scripts/make/lane.mk",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.landing_from_main"
     },
     {
       "file": "scripts/sync-with-main.sh",

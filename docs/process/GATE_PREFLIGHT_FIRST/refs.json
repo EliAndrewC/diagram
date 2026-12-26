@@ -2,34 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.cheap_first"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.cheap_first"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.derived_in_quick"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.tree_still"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.verified_skips"
-    },
-    {
       "file": "docs/process/procedures/process-decision-conversion.md",
       "citation": "<!-- PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last -->"
     },
@@ -108,10 +80,37 @@
     {
       "file": "scripts/container/builder/common.md",
       "citation": "<!-- PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first -->"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.cheap_first"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.cheap_first"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.derived_in_quick"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.tree_still"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.verified_skips"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/generated/make-targets.html",
     "docs/process/BUILDER_STEP_WEIGHED/history.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
@@ -163,6 +162,8 @@
     "rust/guard/command_rules/src/guards/gate_write_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks/tests/shell.rs",
     "scripts/container/builder/common.md",
+    "scripts/make/builder-checks.mk",
+    "scripts/make/gate.mk",
     "tests/hooks/test-gate-write-hooks.sh",
     "tests/hooks/test-makefile-layout.sh"
   ],
@@ -530,30 +531,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
-    },
-    {
-      "file": "Makefile",
-      "rule": "GATE_PREFLIGHT_FIRST.cheap_first"
-    },
-    {
-      "file": "Makefile",
-      "rule": "GATE_PREFLIGHT_FIRST.derived_in_quick"
-    },
-    {
-      "file": "Makefile",
-      "rule": "GATE_PREFLIGHT_FIRST.quick_engine_last"
-    },
-    {
-      "file": "Makefile",
-      "rule": "GATE_PREFLIGHT_FIRST.tree_still"
-    },
-    {
-      "file": "Makefile",
-      "rule": "GATE_PREFLIGHT_FIRST.verified_skips"
-    },
-    {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
     },
@@ -652,6 +629,30 @@
     {
       "file": "scripts/container/builder/common.md",
       "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "GATE_PREFLIGHT_FIRST.cheap_first"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "GATE_PREFLIGHT_FIRST.derived_in_quick"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "GATE_PREFLIGHT_FIRST.quick_engine_last"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "GATE_PREFLIGHT_FIRST.tree_still"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "GATE_PREFLIGHT_FIRST.verified_skips"
     },
     {
       "file": "tests/hooks/test-gate-write-hooks.sh",

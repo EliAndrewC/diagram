@@ -14,14 +14,6 @@
       "citation": "<!-- PROCESS: SPEC_LINTED_BEFORE_REVIEW.unkeyed_not_reviewable -->"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: SPEC_LINTED_BEFORE_REVIEW.touched_files_whole"
-    },
-    {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/CLAUDE.md",
       "citation": "<!-- PROCESS: SPEC_LINTED_BEFORE_REVIEW -->"
     },
@@ -108,13 +100,20 @@
     {
       "file": "scripts/gates/static-run.sh",
       "citation": "# PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: SPEC_LINTED_BEFORE_REVIEW.touched_files_whole"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round"
     }
   ],
   "named_by": [
     ".claude/agents/spec-amend.md",
     ".claude/agents/spec-fidelity-verify.md",
     ".claude/agents/spec-fidelity.md",
-    "Makefile",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/why.md",
     "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
@@ -157,6 +156,8 @@
     "rust/gate/programs/rest/src/lib.rs",
     "rust/gate/programs/rest/src/tests.rs",
     "scripts/gates/static-run.sh",
+    "scripts/make/builder-checks.mk",
+    "scripts/make/gate.mk",
     "tests/hooks/test-sync-with-main.sh"
   ],
   "names": [
@@ -335,14 +336,6 @@
       "rule": "SPEC_LINTED_BEFORE_REVIEW.unkeyed_not_reviewable"
     },
     {
-      "file": "Makefile",
-      "rule": "SPEC_LINTED_BEFORE_REVIEW.run_before_round"
-    },
-    {
-      "file": "Makefile",
-      "rule": "SPEC_LINTED_BEFORE_REVIEW.touched_files_whole"
-    },
-    {
       "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/why.md",
       "rule": "SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta"
     },
@@ -512,6 +505,14 @@
     },
     {
       "file": "scripts/gates/static-run.sh",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.run_before_round"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.touched_files_whole"
+    },
+    {
+      "file": "scripts/make/gate.mk",
       "rule": "SPEC_LINTED_BEFORE_REVIEW.run_before_round"
     }
   ]

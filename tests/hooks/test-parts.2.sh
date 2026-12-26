@@ -44,7 +44,7 @@ check "a job of a swept run sweeps nothing: a gone runner's directory stays, its
 TMPDIR="$H/tmp3" bash "$H/hookrun.sh" --sweep; swept=$?
 check "the run's one sweep removes a gone runner's directory" '[ "$swept" -eq 0 ] && [ ! -e "$H/tmp3/l7r-hooks-suite-x-p99999991.abc" ]'
 check "the run's one sweep keeps a recent one, a live runner's and the form before T101" '[ -d "$H/tmp3/l7r-hooks-suite-x-p99999992.abc" ] && [ -d "$H/tmp3/l7r-hooks-suite-x-p$$.abc" ] && [ -d "$H/tmp3/l7r-hooks-suite-x.abc" ] && [ "$(ls -A "$H/tmp3" | wc -l)" -eq 3 ]'
-check "make hooks-test sweeps once, before its fan-out, and tells its jobs" 'grep -q "hookrun.sh\" --sweep \"\$\$gitdir\"; .*xargs .*hookrun.sh\" --swept \"\$\$work\"" "$(dirname "$P")/../../Makefile"'
+check "make hooks-test sweeps once, before its fan-out, and tells its jobs" 'grep -q "hookrun.sh\" --sweep \"\$\$gitdir\"; .*xargs .*hookrun.sh\" --swept \"\$\$work\"" "$(dirname "$P")/../../scripts/make/hooks-test.mk"'
 
 # feature 451 T414: A FAILED SUITE'S WHOLE LOG IS KEPT under the common git directory, `l7r-hooks-failed/<utc>-<job>-p<pid>.log`, and
 # its name (relative to that directory) is left in `<job>.kept` for the FAIL line and the event line; a green suite keeps none. The red
@@ -82,7 +82,7 @@ HOOKS_FAILED_KEEP=3 krun "$K/w" "$K/g" red red.sh sha
 check "a job run by hand bounds them itself" '[ "$(ls "$B2"/*.log | wc -l)" -eq 3 ] && [ ! -e "$B2/20200101T000001Z-old-p1.log" ] && [ -f "$K/g/$(cat "$K/w/red.kept")" ]'
 TMPDIR="$K/tmp" bash "$K/hookrun.sh" --sweep "$K/nowhere"
 check "a sweep with no kept logs makes and removes nothing" '[ ! -e "$K/nowhere" ]'
-check "make hooks-test names the kept log in the FAIL line and the event line" 'grep -q "HOOK TESTS FAILED: %s%s.*whole log kept: " "$(dirname "$P")/../../Makefile" && grep -q "suite:%s:%s:%s:%s%s" "$(dirname "$P")/../../Makefile"'
+check "make hooks-test names the kept log in the FAIL line and the event line" 'grep -q "HOOK TESTS FAILED: %s%s.*whole log kept: " "$(dirname "$P")/../../scripts/make/hooks-test.mk" && grep -q "suite:%s:%s:%s:%s%s" "$(dirname "$P")/../../scripts/make/hooks-test.mk"'
 
 # GUARD_EDIT_OK: feature 449 T205 - hookrun.sh expands a launcher's `c-tree` lines (its sources' roots, written where the run's fresh
 # binary skipped the walk) into every path under them, as the walk's reads were recorded: a directory listed and stat'ed, a file
@@ -279,7 +279,7 @@ for _ in 1 2 3; do HOOKS_SUITE_TIMEOUT_S=86397 env -u HOOKS_SHIM TMPDIR="$T9/tmp
 for _ in $(seq 20); do pgrep -fx "sleep 86397" > /dev/null || break; timeout 0.1 tail -f /dev/null; done
 check "a suite that ends under its bound leaves no watchdog sleep behind" '! pgrep -fx "sleep 86397" > /dev/null'
 pkill -KILL -fx "sleep 86397" 2>/dev/null
-check "make hooks-test bounds its user-level self-test too" 'grep -q "timeout -k [0-9]* \"\$\$bound\" bash \"\$\$uh\"" "$(dirname "$P")/../../Makefile"'
+check "make hooks-test bounds its user-level self-test too" 'grep -q "timeout -k [0-9]* \"\$\$bound\" bash \"\$\$uh\"" "$(dirname "$P")/../../scripts/make/hooks-test.mk"'
 
 # feature 468 T24: A SUITE PASSED STAYS PASSED ACROSS A LINT OR FORMAT FIX-UP. A suite green at a lane attempt (L7R_LANE_ATTEMPT) - run
 # green, or held at a kept key - is marked `<attempt> <key>` in `hooks-test/<guard>.attempts`; a fix-up's attempt told to keep `hooks`
@@ -327,7 +327,7 @@ check "a reach keep runs a suite the fix-up's paths select, and any suite where 
 own() { env -u L7R_LANE_ATTEMPT L7R_KEPT_ACROSS="abc1234 lane-1-1 $1" HOOKS_REACHED="$2" bash "$A/hookrun.sh" --across "$A/g" ac.sh; }
 check "a suite's own scope reach runs it where its fix-up's paths select it" '! own "test:untouched,hooks:reach" " ac.sh " > /dev/null && [ "$(own "test,hooks:reach,lint:reach" " held.sh ")" = "k1b abc1234 lane-1-1" ]'
 check "a bare hooks beside scoped checks stands though the paths select it" '[ "$(own "lint:reach,hooks" " ac.sh ")" = "k1b abc1234 lane-1-1" ]'
-MK="$(dirname "$P")/../../Makefile"
+MK="$(dirname "$P")/../../scripts/make/hooks-test.mk"
 check "make hooks-test reads the selection where hooks carries the scope reach" 'grep -qF "in *\"hooks:reach\"*)" "$MK"'
 check "make hooks-test reads the suites a reach keep's commit selects and hands them to --across" 'grep -q "HOOKS_REACHED=\"\$\$reached\" \"\$\$root/tests/hooks/hookrun.sh\" --across" "$MK" && grep -q "deps --own \"\$\$work/reached\"" "$MK"'
 check "make hooks-test asks --across for a suite that would run, outside HOOKS_ALL, and holds it at the kept key" 'grep -q "\[ -z \"\$(HOOKS_ALL)\" \] && \[ -n \"\$\${L7R_KEPT_ACROSS:-}\" \] && ak=\$\$(HOOKS_REACHED=\"\$\$reached\" \"\$\$root/tests/hooks/hookrun.sh\" --across \"\$\$gitdir\" \"\$\$b\") && kept_at \"\$\${ak%% \*}\"" "$MK"'

@@ -126,12 +126,28 @@ fn a_new_constant_name_is_refused_a_moved_or_local_one_is_not() {
 // Asserts MECHANISM_ARRIVES_WITH_AUDIT.chain_target.
 #[test]
 fn a_target_wired_into_the_chain_is_refused_one_beside_it_is_not() {
+    wired_in("Makefile");
+}
+
+// The same with the wired target in a file the Makefile includes (S1813), at the base and in the tree alike.
+#[test]
+fn a_target_wired_into_the_chain_in_a_file_the_makefile_includes_is_refused() {
+    wired_in("scripts/make/x.mk");
+}
+
+// The case above, the targets in `file`.
+fn wired_in(file: &str) {
     let dir = base("make");
-    put(&dir, "Makefile", &format!("{MAKE}lonely:\n\t@z\n"));
+    if file != "Makefile" {
+        put(&dir, "Makefile", "include $(MAKE_PARTS)x.mk\n");
+        put(&dir, file, MAKE);
+        commit(&dir);
+    }
+    put(&dir, file, &format!("{MAKE}lonely:\n\t@z\n"));
     assert_eq!(judged(&dir).code, 0, "{:?}", judged(&dir));
     put(
         &dir,
-        "Makefile",
+        file,
         &MAKE.replace("\t@x\n", "\t@x\n\t$(MAKE) other\n"),
     );
     let said = judged(&dir);

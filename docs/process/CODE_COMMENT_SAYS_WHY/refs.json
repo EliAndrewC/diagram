@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form"
-    },
-    {
       "file": "docs/guidance/engine/rust-code.md",
       "citation": "<!-- PROCESS: CODE_COMMENT_SAYS_WHY.why_never_history -->"
     },
@@ -28,10 +24,13 @@
     {
       "file": "scripts/container/builder/common.md",
       "citation": "<!-- PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form -->"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/guidance/engine/rust-code.md",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/FILE_LINE_CAP/refs.json",
@@ -51,7 +50,8 @@
     "rust/gate/crates/rustc/src/rustc/run.rs",
     "rust/gate/crates/rustc/src/rustc/side.rs",
     "rust/gate/crates/rustc/src/rustc/tests/side.rs",
-    "scripts/container/builder/common.md"
+    "scripts/container/builder/common.md",
+    "scripts/make/builder-checks.mk"
   ],
   "names": [
     {
@@ -105,10 +105,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "CODE_COMMENT_SAYS_WHY.one_comment_form"
-    },
-    {
       "file": "docs/guidance/engine/rust-code.md",
       "rule": "CODE_COMMENT_SAYS_WHY.why_never_history"
     },
@@ -150,6 +146,10 @@
     },
     {
       "file": "scripts/container/builder/common.md",
+      "rule": "CODE_COMMENT_SAYS_WHY.one_comment_form"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
       "rule": "CODE_COMMENT_SAYS_WHY.one_comment_form"
     }
   ]

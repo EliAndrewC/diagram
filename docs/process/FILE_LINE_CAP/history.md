@@ -76,3 +76,12 @@
   into directories. `MAX_DIR_FILES` stays 5,000, and what is refused does not change.
 - **Rejected**: a decision of its own: its card would name this check, its places and its audit entry over again for one rule.
 - **Reopens**: a directory is refused whose files carry no key to split it by, or a glob fails on a folder under 5,000 files.
+
+## The Makefile split after all (2026-12-26, S1813)
+
+- **Weighed**: the split refused under 496 T28 above, against the escape kept: its Reopens line is met, since every tool that reads
+  the targets now reads the pieces through `l7r_text::makefile`.
+- **Taken**: the split the GM asked for (2026-12-22): the targets stand in `scripts/make/`, and the root `Makefile`'s `FILE_SIZE_OK`
+  line is gone. `reason_in_file` is unchanged, with one file fewer taking it.
+- **Rejected**: the escape kept beside the split: the root file stands far under the bar.
+- **Reopens**: a tool is found that reads the root `Makefile` alone and misses a target in a piece.

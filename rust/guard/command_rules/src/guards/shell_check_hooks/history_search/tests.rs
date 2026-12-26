@@ -7,11 +7,13 @@ use super::whole_history;
 // A tree with the target and `rust/a.rs` in it, and beside it another repository without.
 fn world() -> TempDir {
     let d = TempDir::new("history-search");
-    for dir in ["tree/.git", "tree/rust", "other/.git"] {
+    for dir in ["tree/.git", "tree/rust", "tree/scripts/make", "other/.git"] {
         std::fs::create_dir_all(d.join(dir)).unwrap();
     }
     let makefile = "a:\n\nword-origin: ##\n";
-    std::fs::write(d.join("tree/Makefile"), makefile).unwrap();
+    // the target stands in a file the Makefile includes (S1813)
+    std::fs::write(d.join("tree/Makefile"), "include $(MAKE_PARTS)x.mk\n").unwrap();
+    std::fs::write(d.join("tree/scripts/make/x.mk"), makefile).unwrap();
     std::fs::write(d.join("tree/rust/a.rs"), "").unwrap();
     d
 }

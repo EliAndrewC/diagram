@@ -2,14 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: TASK_USAGE_LOGGED.filled_and_marked"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: TASK_USAGE_LOGGED.reported_from_log_alone"
-    },
-    {
       "file": "docs/process/audits/usage-log-sweep.md",
       "citation": "<!-- PROCESS: TASK_USAGE_LOGGED.later_work_its_own_line -->"
     },
@@ -88,10 +80,17 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/weeks.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.account_never_email"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: TASK_USAGE_LOGGED.filled_and_marked"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: TASK_USAGE_LOGGED.reported_from_log_alone"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
@@ -113,7 +112,8 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/sources/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/weeks.rs",
-    "rust/gate/crates/measure_usage/src/measure/usage_log/weeks/tests.rs"
+    "rust/gate/crates/measure_usage/src/measure/usage_log/weeks/tests.rs",
+    "scripts/make/measure.mk"
   ],
   "names": [
     {
@@ -174,14 +174,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "Makefile",
-      "rule": "TASK_USAGE_LOGGED.filled_and_marked"
-    },
-    {
-      "file": "Makefile",
-      "rule": "TASK_USAGE_LOGGED.reported_from_log_alone"
-    },
     {
       "file": "docs/process/audits/usage-log-sweep.md",
       "rule": "TASK_USAGE_LOGGED.later_work_its_own_line"
@@ -297,6 +289,14 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/weeks/tests.rs",
       "rule": "TASK_USAGE_LOGGED.account_never_email"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "rule": "TASK_USAGE_LOGGED.filled_and_marked"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "rule": "TASK_USAGE_LOGGED.reported_from_log_alone"
     }
   ]
 }

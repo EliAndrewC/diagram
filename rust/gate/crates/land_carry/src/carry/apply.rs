@@ -344,7 +344,7 @@ pub(in super::super) fn resolve_kept(
     let mut more = true;
     while more {
         let reads_aside = |p: &String| {
-            (p == super::PAGE && aside.iter().any(|a| a == "Makefile"))
+            (p == super::PAGE && aside.iter().any(|a| l7r_text::makefile::holds(a)))
                 || (p == super::claims_rows::BLOCKS
                     && aside.iter().any(|a| a == super::claims_rows::INDEX))
                 // an ident's refs.json reads its own directory

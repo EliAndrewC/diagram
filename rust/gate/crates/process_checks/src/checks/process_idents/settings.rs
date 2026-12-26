@@ -388,7 +388,7 @@ fn constants(
 
 // The knobs and defaults of one Makefile or script at `path`, a default read at several places one setting.
 fn shell_settings(path: &str, text: &str, out: &mut Vec<Setting>) {
-    let knob: &Regex = if path == MAKEFILE {
+    let knob: &Regex = if l7r_text::makefile::holds(path) {
         &MAKE_KNOB
     } else {
         &SCRIPT_KNOB

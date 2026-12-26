@@ -2,14 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: IDLE_SESSION_RUNS_TESTS.own_record"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: IDLE_SESSION_RUNS_TESTS.whole_gate"
-    },
-    {
       "file": "docs/gm-rulings/part-1.md",
       "citation": "<!-- PROCESS: IDLE_SESSION_RUNS_TESTS.arming_off -->"
     },
@@ -88,10 +80,17 @@
     {
       "file": "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
       "citation": "// PROCESS: `IDLE_SESSION_RUNS_TESTS`"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: IDLE_SESSION_RUNS_TESTS.own_record"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: IDLE_SESSION_RUNS_TESTS.whole_gate"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/gm-rulings/part-1.md",
     "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
     "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
@@ -110,6 +109,7 @@
     "rust/guard/shared/records/src/records.rs",
     "rust/guard/upkeep/src/guards/idle_tests_hooks.rs",
     "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
+    "scripts/make/gate.mk",
     "tests/hooks/test-idle-tests-hooks.sh"
   ],
   "names": [
@@ -179,14 +179,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "Makefile",
-      "rule": "IDLE_SESSION_RUNS_TESTS.own_record"
-    },
-    {
-      "file": "Makefile",
-      "rule": "IDLE_SESSION_RUNS_TESTS.whole_gate"
-    },
     {
       "file": "docs/gm-rulings/part-1.md",
       "rule": "IDLE_SESSION_RUNS_TESTS.arming_off"
@@ -389,6 +381,14 @@
     },
     {
       "file": "rust/guard/upkeep/src/guards/idle_tests_hooks/tests.rs",
+      "rule": "IDLE_SESSION_RUNS_TESTS.whole_gate"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "IDLE_SESSION_RUNS_TESTS.own_record"
+    },
+    {
+      "file": "scripts/make/gate.mk",
       "rule": "IDLE_SESSION_RUNS_TESTS.whole_gate"
     },
     {

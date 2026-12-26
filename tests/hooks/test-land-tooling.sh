@@ -76,6 +76,12 @@ LAND_TOOLING_DOCS_CHECK=false land Makefile; rc=$?
 ok "a stale page refuses the landing, naming make docs" '[ "$rc" -ne 0 ] && grep "make docs" "$T/out" >/dev/null && [ -z "$(on_main Makefile)" ]'
 LAND_TOOLING_DOCS_CHECK=true land Makefile; rc=$?
 ok "a current page lands beside the Makefile" '[ "$rc" -eq 0 ] && grep "docs/generated/make-targets.html lands too" "$T/out" >/dev/null && [ "$(on_main docs/generated/make-targets.html)" = "page v1" ]'
+# S1813: a target's text stands in a file the Makefile includes, so that file brings the page too
+mkdir -p "$C/scripts/make"; printf 'more:\n' > "$C/scripts/make/x.mk"; printf 'page v2\n' > "$C/docs/generated/make-targets.html"; git -C "$C" add -A; git -C "$C" commit -qm "a piece"
+LAND_TOOLING_DOCS_CHECK=false land scripts/make/x.mk; rc=$?
+ok "a stale page refuses a piece of the Makefile too" '[ "$rc" -ne 0 ] && grep "make docs" "$T/out" >/dev/null'
+LAND_TOOLING_DOCS_CHECK=true land scripts/make/x.mk; rc=$?
+ok "a current page lands beside the piece" '[ "$rc" -eq 0 ] && [ "$(on_main docs/generated/make-targets.html)" = "page v2" ]'
 setup
 
 echo "1c. the lint step (the LAND_TOOLING_LINT seam since 449 T247 deleted its ruff) stops a failed landing first (385 T52)"

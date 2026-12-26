@@ -94,7 +94,7 @@ fn called(root: &Path) -> BTreeMap<String, String> {
             rel.ends_with(".rs") && !rel.ends_with("tests.rs") && !rel.contains("/tests/")
         }));
     }
-    files.push(root.join("Makefile"));
+    files.extend(l7r_text::makefile::files(root).iter().map(|p| root.join(p)));
     files.sort();
     let mut out = BTreeMap::new();
     for path in &files {

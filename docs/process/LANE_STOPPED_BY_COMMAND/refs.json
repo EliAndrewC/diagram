@@ -2,14 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: LANE_STOPPED_BY_COMMAND.stopped_by_command"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: LANE_STOPPED_BY_COMMAND.tier_named"
-    },
-    {
       "file": "rust/gate/crates/lane/src/lane/stop.rs",
       "citation": "// PROCESS: LANE_STOPPED_BY_COMMAND.outcome_said_last"
     },
@@ -56,10 +48,17 @@
     {
       "file": "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs",
       "citation": "// PROCESS: LANE_STOPPED_BY_COMMAND.kill_refused"
+    },
+    {
+      "file": "scripts/make/lane.mk",
+      "citation": "# PROCESS: LANE_STOPPED_BY_COMMAND.stopped_by_command"
+    },
+    {
+      "file": "scripts/make/lane.mk",
+      "citation": "# PROCESS: LANE_STOPPED_BY_COMMAND.tier_named"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/BUILDER_TREES_FROM_POOL/CLAUDE.md",
     "docs/process/BUILDER_TREES_FROM_POOL/history.md",
     "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
@@ -95,6 +94,7 @@
     "rust/gate/crates/lane_runner/src/runner/tests.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks/runner.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks/runner/tests.rs",
+    "scripts/make/lane.mk",
     "tests/hooks/test-builder-pool-hooks.sh"
   ],
   "names": [
@@ -181,14 +181,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "LANE_STOPPED_BY_COMMAND.stopped_by_command"
-    },
-    {
-      "file": "Makefile",
-      "rule": "LANE_STOPPED_BY_COMMAND.tier_named"
-    },
-    {
       "file": "docs/process/claims-index.json",
       "rule": "LANE_STOPPED_BY_COMMAND.gate_pattern"
     },
@@ -271,6 +263,14 @@
     {
       "file": "rust/guard/run_state/src/guards/builder_pool_hooks/runner/tests.rs",
       "rule": "LANE_STOPPED_BY_COMMAND.kill_refused"
+    },
+    {
+      "file": "scripts/make/lane.mk",
+      "rule": "LANE_STOPPED_BY_COMMAND.stopped_by_command"
+    },
+    {
+      "file": "scripts/make/lane.mk",
+      "rule": "LANE_STOPPED_BY_COMMAND.tier_named"
     },
     {
       "file": "tests/hooks/test-builder-pool-hooks.sh",

@@ -208,7 +208,18 @@ fn tools_of_fix_in(
             .iter()
             .any(|f| !RECORDS.iter().any(|r| f.starts_with(r)))
         {
-            let diff = git(root, &["show", "-U0", "--format=", &sha, "--", "Makefile"])?;
+            let diff = git(
+                root,
+                &[
+                    "show",
+                    "-U0",
+                    "--format=",
+                    &sha,
+                    "--",
+                    "Makefile",
+                    "scripts/make",
+                ],
+            )?;
             return Ok(inventory(root, slot)?.tools(&files, &diff));
         }
     }

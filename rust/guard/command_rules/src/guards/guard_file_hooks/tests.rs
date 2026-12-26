@@ -127,10 +127,18 @@ fn the_root_makefile_takes_no_marker_and_a_permit_stands_an_hour() {
     // Asserts GUARD_EDIT_STATES_REASON.makefile_permit_only.
     // Asserts GUARD_EDIT_STATES_REASON.permit_an_hour.
     let d = world("permit");
+    std::fs::create_dir_all(d.join("scripts/make")).unwrap();
+    assert!(refused(
+        &edit(
+            &p(&d, "scripts/make/gate.mk"),
+            "GUARD_EDIT_OK: a reason here"
+        ),
+        "which take none"
+    ));
     let root = p(&d, "Makefile");
     assert!(refused(
         &edit(&root, "GUARD_EDIT_OK: a reason here"),
-        "which takes none"
+        "which take none"
     ));
     // Its refusal offers no marker, which it does not take.
     let plain = edit(&root, "x");
@@ -151,7 +159,7 @@ fn the_root_makefile_takes_no_marker_and_a_permit_stands_an_hour() {
     };
     assert!(refused(
         &judge(&write, &Session::from_input(&write.input), 1000.0),
-        "which takes none"
+        "which take none"
     ));
     assert_eq!(permit_reason("/no/such/x", 1.0), "");
     assert_eq!(permit_reason(&d.to_string_lossy(), 1.0), "");
@@ -195,7 +203,11 @@ fn a_read_of_a_guard_is_told_for_free() {
         judge(&e, &Session::from_input(&e.input), 1.0)
     };
     assert!(
-        matches!(&read(&p(&d, "Makefile"))[..], [Answer::Notice(t)] if t.contains("root Makefile"))
+        matches!(&read(&p(&d, "Makefile"))[..], [Answer::Notice(t)] if t.contains("the project's Makefile"))
+    );
+    std::fs::create_dir_all(d.join("scripts/make")).unwrap();
+    assert!(
+        matches!(&read(&p(&d, "scripts/make/gate.mk"))[..], [Answer::Notice(t)] if t.contains("the project's Makefile"))
     );
     assert!(
         matches!(&read(&p(&d, "tests/rolls.py"))[..], [Answer::Notice(t)] if t.contains("docs/guidance/engine/test-cost.md") && !t.contains("roll-audit"))
@@ -534,7 +546,7 @@ fn no_recipe_comment_in_the_repository_would_run() {
         .collect();
     assert_eq!(bad, Vec::<String>::new());
     // The scan reaches the Makefile's comments that stand after a `;`: given a backtick, each line holding one is told.
-    let text = std::fs::read_to_string(format!("{root}/Makefile")).unwrap();
+    let text = l7r_text::makefile::text(std::path::Path::new(root)).unwrap();
     let text = text.replace("; : \"", "; : \"`b` ");
     let told = recipe_hazards(&text);
     let later: Vec<&str> = text.lines().filter(|l| l.contains("; : \"`b`")).collect();

@@ -2,18 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
-    },
-    {
       "file": "rust/gate/crates/ci/src/ci/switches.rs",
       "citation": "// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
     },
@@ -40,10 +28,21 @@
     {
       "file": "rust/guard/shared/lane/src/tiers.rs",
       "citation": "// PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out"
+    },
+    {
+      "file": "scripts/make/budgets.mk",
+      "citation": "# PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
+    },
+    {
+      "file": "scripts/make/maps.mk",
+      "citation": "# PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/CLAUDE.md",
@@ -58,7 +57,10 @@
     "rust/gate/crates/rustc/src/rustc/tests/map_work.rs",
     "rust/guard/shared/lane/src/map_work.rs",
     "rust/guard/shared/lane/src/map_work/tests.rs",
-    "rust/guard/shared/lane/src/tiers.rs"
+    "rust/guard/shared/lane/src/tiers.rs",
+    "scripts/make/budgets.mk",
+    "scripts/make/gate.mk",
+    "scripts/make/maps.mk"
   ],
   "names": [
     {
@@ -124,10 +126,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
-    },
-    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
       "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out"
     },
@@ -186,6 +184,18 @@
     {
       "file": "rust/guard/shared/lane/src/tiers.rs",
       "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out"
+    },
+    {
+      "file": "scripts/make/budgets.mk",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
+    },
+    {
+      "file": "scripts/make/maps.mk",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
     }
   ]
 }

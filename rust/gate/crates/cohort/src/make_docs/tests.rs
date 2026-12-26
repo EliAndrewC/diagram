@@ -141,3 +141,49 @@ fn what_stops_the_page_before_it_is_made() {
     mode("644");
     assert!(unread.code == 1 && unread.stderr.contains("Traceback"));
 }
+
+// The rows of the index whose third column names `target`, whole or by a `<prefix>*`.
+fn rows_of<'t>(index: &'t str, target: &str) -> Vec<&'t str> {
+    let names = |word: &str| {
+        word.strip_suffix('*')
+            .map_or(word == target, |p| target.starts_with(p))
+    };
+    index
+        .lines()
+        .filter_map(|l| l.strip_prefix("| `")?.split_once("` |"))
+        .filter(|(_, rest)| {
+            rest.trim_end_matches(" |")
+                .rsplit('|')
+                .next()
+                .is_some_and(|c| c.split_whitespace().any(names))
+        })
+        .map(|(file, _)| file)
+        .collect()
+}
+
+// Catches the index gone stale: a target moved or added with no row of `scripts/make/CLAUDE.md` that sends its reader to its file, or
+// with a second row that sends them elsewhere.
+#[test]
+fn the_index_sends_each_target_to_its_own_file() {
+    use l7r_text::makefile;
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let index = std::fs::read_to_string(root.join("scripts/make/CLAUDE.md")).unwrap();
+    let pieces = &makefile::files(&root)[1..];
+    assert!(pieces.len() > 1);
+    let mut wrong = Vec::new();
+    for path in pieces {
+        let file = path.trim_start_matches(makefile::PIECES);
+        let body = std::fs::read_to_string(root.join(path)).unwrap();
+        wrong.extend(
+            body.lines()
+                .filter(|line| {
+                    let named = line.starts_with(|c: char| c.is_ascii_lowercase() || c == '_');
+                    let target = line.split_once(':').map_or("", |(name, _)| name);
+                    // a line of two targets (`static format test: | guard`) makes neither
+                    named && !target.contains([' ', '=']) && rows_of(&index, target) != [file]
+                })
+                .map(|line| format!("{file}: {line}")),
+        );
+    }
+    assert_eq!(wrong, Vec::<String>::new(), "each in its own row alone");
+}

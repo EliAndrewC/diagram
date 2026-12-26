@@ -10,8 +10,8 @@ use crate::checks::tests::{put, repo};
 #[test]
 fn the_make_target_refuses_a_parameter_it_does_not_take() {
     let root = repo("pf-recipe");
-    let makefile = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
-    std::fs::copy(&makefile, root.join("Makefile")).unwrap();
+    let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    l7r_text::makefile::copy(&tree, &root);
     put(&root, "scripts/gates/x", "");
     l7r_gate_core::write_executable(
         &root.join("scripts/gates/l7r-gate.sh"),

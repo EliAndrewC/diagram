@@ -1,0 +1,36 @@
+# scripts/make/ - the Makefile's targets, a file a subject
+
+The root `Makefile` includes each file here; `make help` and every tool read them as one. Find a target's file in the table, then read
+its recipe there (`grep -n -A12 '^<target>:' scripts/make/<file>`), never the whole set. `arbiter-*` is every target so named.
+
+- A variable that two files use stands in the root `Makefile`, as do the free-text names (`FREE_TEXT`); one that a single file uses
+  stands in it.
+- A new target goes into its subject's file and that file's row here, unless a `*` covers it; the test
+  `rust/gate/crates/cohort/src/make_docs/tests.rs` names one no row holds. A new file is a row here and an `include $(MAKE_PARTS)` line.
+- Each file is a guard file: `make guard-edit FILE=scripts/make/<file> WHY="<why>"` comes before its edit. A target's `##` line
+  changed: `make docs`.
+
+| file | what it holds | targets |
+|---|---|---|
+| `budgets.mk` | The hamlet stages' work budgets: set, changed, accepted, reviewed. | budget-* work-* |
+| `gate.mk` | The whole gate and what it runs: make done, make static, make quick, make verify, the push's conditions. | _doc-checks _quick _reference builder-status bypass-audit ci-status diff-run doc-checks done engine-key fresh-tally gated-check guard idle-tests page-check preflight quick rust-tooling static verify verify-wait |
+| `rust.mk` | The Rust crates' tests, lint, format and compile checks, and what a crate's split would save. | counters-inert crate-* format lint-* rust-changed rust-compiles rust-recheck rust-test test-times under-load |
+| `switches.mk` | The iteration switches and the validation tiers' settings; the hourly step-back turned off and on. | _switch _tiers-switch builders-set claims-clean claims-report-only port-* research-deferred research-open step-back-* switches tiers tiers-origin tiers-staged |
+| `maps.mk` | The maps drawn, rolled and read back. | building-programs cohort cohort-* compound hamlet map maps maps-moved notes-census pack-audit page-lit picture-diff placement-stages pool-index pool-index-if-stale render-sync seeds sheet-render |
+| `upkeep.mk` | The disk, the backups, the generated pages, the repository's settings and state. | agent-sync audit audits backup cache-clean disk-* docs docs-audit git-settings help land-tooling scratch-sweep state-* step-back use-feature |
+| `record.mk` | The research record: its checks, claims, pages and wording. | append apply-edits canon citations footnote-census fragment-move glossary lines money-* notes open-questions page-session question-sizes quote-verbatim record record-* research-claim research-claims research-claims-move reserve size-table source-tags-contract stale-terms style-prepass translation-owed word-origin |
+| `hooks.mk` | The guards: their messages, permits, log and timings. | context-ok guard-* guards hook-output hookbench hooks-changed |
+| `hooks-test.mk` | The hook suites' run, one recipe. | hooks-test |
+| `measure.mk` | The measurements: time, tokens, builds, builders. | agent-census callgrind census check-changes coordinator-handover cover-builds events-refile figures fix-yield fixup-* holder-peaks how-sure measure-compare parts-sweep phase-read pool-count pre-review-figures prompt-head reads review-yield sampler sampler-* screen-turns session-turns slot-tell slow-run spent subagent-cache task-progress task-time task-time-turns-and-tokens tier-counts tool-* tree-idle usage-fill wave-report where-time |
+| `tasks.mk` | The tasks and features: filed, started, moved, ticked, set down. | accept approach-withdraw check-closed claim feature-report filing-labels found-* impl-check open-features research-backlog section-sha set-down specs-move task-add task-files task-move task-start task-tag task-unstart task-withdraw tick tunables |
+| `plans.mk` | The plan sections and their review, the round arbiter, the procedures. | arbiter-* archive-split decide plan-* procedure-* request-split |
+| `lane.mk` | The landing lane: its runner, watchdog, holds, repairs, and the landing. | land land-batch land-stop lane-* repair-moot status-line watchdog watchdog-* |
+| `trees.mk` | The builder trees: taken, released, moved. | builder-tree builder-tree-* builder-trees layout-* paperwork-* |
+| `builders.mk` | A builder's brief, hand-in, steps and restarts. | builder-brief builder-done builder-step-judged builder-steps builder-steps-cost restart-* run-stop |
+| `queue.mk` | The builder queue and pool: order, holds, pauses, the next builder. | builder-next feature-rank lane open-tasks pool-hold pool-pause pool-resume pool-run prioritize queue |
+| `tiers.mk` | The tiers between staging and main: checks, reviews, carries, filings. | carry carry-stacked check-tier develop-fix file-* tier-carry tier-findings tier-review tiers-init |
+| `reviews.mk` | The reviewers' bundles, verdicts, waits and costs. | check-bundle coverage-* dispatch-dropped ledger-owed modal-* review-accept review-census review-cost review-discharge review-fixed review-paired-gate review-verdict reviewer-calibration wait-reply |
+| `gm.mk` | What waits on the GM, what the session owes, and the GM's corrections and complaints. | complaint complaint-* complaints desk gm-* owe owed owed-done promise-ruled question-day question-miss question-misses quiet-job stop-pass wait-for |
+| `process.mk` | The process decisions and the research claims in code: owed, bundled, checked; the decision quizzes and self-assessments. | claims-backfill claims-backfill-sections claims-bundle claims-carry claims-checked claims-coverage claims-known claims-owed claims-refingerprint claims-rekey claims-report claims-triage claims-triaged decision-quiz process-* rule-history self-* |
+| `sources.mk` | The research sources: archive, downloads, searches, access. | access-tags archive archive-find archive-inbox archive-sources attempts cite-uncited download-add downloads-* research-search semantic-* source-outcome source-pages sources-* uncited |
+| `builder-checks.mk` | The first tier: a builder's checks in its own tree. | builder-checks comment-form-fix |

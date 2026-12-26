@@ -2,16 +2,15 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.self_test"
-    },
-    {
       "file": "docs/process/container.md",
       "citation": "<!-- PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.sudo_reminder -->"
+    },
+    {
+      "file": "scripts/make/hooks-test.mk",
+      "citation": "# PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.self_test"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
     "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/refs.json",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
@@ -23,7 +22,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/CONTAINER_MISSING_PROGRAM_SUDO.md",
-    "docs/records/review-ledger/2026-12-102.md"
+    "docs/records/review-ledger/2026-12-102.md",
+    "scripts/make/hooks-test.mk"
   ],
   "names": [
     {
@@ -41,10 +41,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "CONTAINER_MISSING_PROGRAM_SUDO.self_test"
-    },
-    {
       "file": "docs/process/claims-index.json",
       "rule": "CONTAINER_MISSING_PROGRAM_SUDO.self_test"
     },
@@ -55,6 +51,10 @@
     {
       "file": "docs/process/container.md",
       "rule": "CONTAINER_MISSING_PROGRAM_SUDO.sudo_reminder"
+    },
+    {
+      "file": "scripts/make/hooks-test.mk",
+      "rule": "CONTAINER_MISSING_PROGRAM_SUDO.self_test"
     }
   ]
 }

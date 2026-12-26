@@ -15,7 +15,7 @@ is a check with the remedy in its message, and the remedy is a shape that lets a
   `.txt` among measurements is a record of what was run.
 - `split_into_directory`: a split without an index only moves the cost, since a reader would open every part to find the right
   one. The shape was already the project's own, in eighteen packages, when the bar was made. A shell suite keeps its runner and
-  sources its cases from files beside it, and a Makefile other than the root one includes `.mk` files. The refusal falls short
+  sources its cases from files beside it, and the root `Makefile` includes the files of `scripts/make/`. The refusal falls short
   here: the worked example it names was deleted with the old engine, and its correction is owed.
 - `split_never_trimmed`: a file trimmed to the bar meets it again at the next edit. 666 is two thirds of the bar, room to grow, and
   is a guideline no check holds. Nor can the check see a trim: a file cut to 1,000 lines passes like any other.
@@ -23,8 +23,8 @@ is a check with the remedy in its message, and the remedy is a shape that lets a
   the reason must stand where a reader of the file, of its history and of `make audit` meets it. 40 characters is a choice, not a
   measurement: it shuts out a bare word and lets in a sentence. No source explains why the first 40 lines. A marker with a shorter
   reason, or further down, is refused as if absent. A program is not a dataset because its statements run in order; split
-  it. The root `Makefile` holds the escape on a ground other than ordered data: it is a single exception, and that ground is
-  open to no other file.
+  it. The root `Makefile` once held the escape on another ground, that its readers followed no `include`; they do now, and the ground
+  went with it.
 - `repeating_list_derived`: repeated information does not shrink by being divided, and excusing it keeps the copy. The page named
   on the card owns this rule and its limits; it is named here because the length check is where such a list is usually met. The
   check cannot tell one: it refuses the file, and its message says which of the three ways applies.

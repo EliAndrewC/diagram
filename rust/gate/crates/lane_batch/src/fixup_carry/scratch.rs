@@ -23,10 +23,11 @@ pub(super) fn indexed(dir: &Path, index: &Path, args: &[&str]) -> (Option<i32>, 
     })
 }
 
-// The paths of a carried tree that its compile check reads: the Makefile's `rust-compiles`, the script it runs and the build slot
+// The paths of a carried tree that its compile check reads: the Makefile and its pieces for `rust-compiles`, the script it runs and the build slot
 // that script takes, the crates, and the pins that `rust/embed` compiles in.
-const CHECKED: [&str; 6] = [
+const CHECKED: [&str; 7] = [
     "Makefile",
+    "scripts/make",
     "rust",
     "scripts/container",
     "scripts/gates/rust-compiles.sh",

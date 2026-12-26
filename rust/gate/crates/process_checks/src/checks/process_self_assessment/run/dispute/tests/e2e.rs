@@ -47,8 +47,8 @@ fn the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it() {
 // [`the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it`], and feature 999 active.
 fn real_arbiter(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = to_cap(closed_in(repo(tag)));
-    let makefile = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
-    std::fs::copy(&makefile, root.join("Makefile")).unwrap();
+    let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    l7r_text::makefile::copy(&tree, &root);
     put(
         &root,
         ".tooling/feature.json",

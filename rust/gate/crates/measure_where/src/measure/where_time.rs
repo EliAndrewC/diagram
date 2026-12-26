@@ -703,7 +703,7 @@ fn booked(
     } else {
         ts(until)?
     };
-    let makefile = std::fs::read_to_string(root.join("Makefile")).unwrap_or_default();
+    let makefile = l7r_text::makefile::text(root).unwrap_or_default();
     let goal = columns::default_goal(&makefile);
     // an agent's tokens inside the window; a `since` the reader cannot read cuts nothing below
     let lo = if since.is_empty() {

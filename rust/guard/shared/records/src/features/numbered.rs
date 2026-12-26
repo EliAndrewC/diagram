@@ -165,7 +165,7 @@ pub fn kind(path: &str) -> Option<Kind> {
         "md" => Some(Kind::Markdown),
         "rs" | "js" | "mjs" => code("//", Reader::Code),
         "sh" => code("#", Reader::Shell("$")),
-        "Makefile" => code("#", Reader::Shell("$$")),
+        "Makefile" | "mk" => code("#", Reader::Shell("$$")),
         "py" | "toml" | "yml" | "yaml" => code("#", Reader::Code),
         // the settings' lines name features; every other list is a record's
         "json" | "jsonl" if l7r_text::settings_dir::holds(path) => code("#", Reader::Code),

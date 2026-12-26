@@ -10,50 +10,6 @@
       "citation": "<!-- PROCESS: COORDINATOR_KEPT_AWAKE.owed_dispatch_stop -->"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.slow_run_answered`"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_guarded`"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
-    },
-    {
       "file": "docs/process/question-lists/slow-run.md",
       "citation": "<!-- PROCESS: COORDINATOR_KEPT_AWAKE.slow_run_answered -->"
     },
@@ -676,6 +632,50 @@
     {
       "file": "rust/guard/shared/lane_facts/src/watch_filing.rs",
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "citation": "# PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
+    },
+    {
+      "file": "scripts/make/lane.mk",
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
+    },
+    {
+      "file": "scripts/make/lane.mk",
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
+    },
+    {
+      "file": "scripts/make/lane.mk",
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_guarded`"
+    },
+    {
+      "file": "scripts/make/lane.mk",
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
+    },
+    {
+      "file": "scripts/make/lane.mk",
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
+    },
+    {
+      "file": "scripts/make/lane.mk",
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: `COORDINATOR_KEPT_AWAKE.slow_run_answered`"
     }
   ],
   "named_by": [
@@ -683,7 +683,6 @@
     ".claude/agents/tier-cycle.md",
     ".settings/tested-behaviors-baseline.jsonl",
     "CLAUDE.md",
-    "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
@@ -914,6 +913,9 @@
     "rust/guard/shared/lane_facts/src/wait_cond/tests.rs",
     "rust/guard/shared/lane_facts/src/watch_filing.rs",
     "rust/guard/shared/lane_facts/src/watch_filing/tests.rs",
+    "scripts/make/gm.mk",
+    "scripts/make/lane.mk",
+    "scripts/make/measure.mk",
     "tests/hooks/test-escalation-hooks.sh",
     "tests/hooks/test-foreground-hooks.sh",
     "tests/hooks/test-pool-idle-hooks.sh"
@@ -1644,34 +1646,6 @@
     {
       "file": "CLAUDE.md",
       "rule": "COORDINATOR_KEPT_AWAKE.quiet_job"
-    },
-    {
-      "file": "Makefile",
-      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
-    },
-    {
-      "file": "Makefile",
-      "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
-    },
-    {
-      "file": "Makefile",
-      "rule": "COORDINATOR_KEPT_AWAKE.quiet_job"
-    },
-    {
-      "file": "Makefile",
-      "rule": "COORDINATOR_KEPT_AWAKE.slow_run_answered"
-    },
-    {
-      "file": "Makefile",
-      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
-    },
-    {
-      "file": "Makefile",
-      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_guarded"
-    },
-    {
-      "file": "Makefile",
-      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
@@ -2564,6 +2538,34 @@
     {
       "file": "rust/guard/shared/lane_facts/src/watch_filing/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "rule": "COORDINATOR_KEPT_AWAKE.quiet_job"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
+    },
+    {
+      "file": "scripts/make/lane.mk",
+      "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
+    },
+    {
+      "file": "scripts/make/lane.mk",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_guarded"
+    },
+    {
+      "file": "scripts/make/lane.mk",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "rule": "COORDINATOR_KEPT_AWAKE.slow_run_answered"
     },
     {
       "file": "tests/hooks/test-escalation-hooks.sh",

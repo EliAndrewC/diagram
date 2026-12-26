@@ -150,11 +150,13 @@ impl Tree {
         );
         files.retain(|p| !p.components().any(|c| c.as_os_str() == "__pycache__"));
         // the root Makefile too: a suite that drives make targets names it in its code, and would otherwise stay fresh and unrun after
-        // an edit of the Makefile alone
-        let makefile = root.join("Makefile");
-        if makefile.is_file() {
-            files.push(makefile);
-        }
+        // an edit of the Makefile alone; its pieces stand beside it, each reached through the Makefile's own include line
+        files.extend(
+            l7r_text::makefile::files(&root)
+                .iter()
+                .map(|p| root.join(p))
+                .filter(|p| p.is_file()),
+        );
         files.sort();
         let name_of = |p: &PathBuf| {
             p.file_name()

@@ -2,18 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: COVERAGE_FLOOR_FULL.exempt_record"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full"
-    },
-    {
       "file": "docs/guidance/engine/rust-code.md",
       "citation": "<!-- PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out -->"
     },
@@ -136,10 +124,21 @@
     {
       "file": "scripts/gates/static-run.sh",
       "citation": "# PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full"
+    },
+    {
+      "file": "scripts/make/reviews.mk",
+      "citation": "# PROCESS: COVERAGE_FLOOR_FULL.exempt_record"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/guidance/engine/rust-code.md",
     "docs/guidance/engine/rust-tooling.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
@@ -225,6 +224,9 @@
     "rust/guard/src/lib.rs",
     "scripts/container/builder/common.md",
     "scripts/gates/static-run.sh",
+    "scripts/make/builder-checks.mk",
+    "scripts/make/gate.mk",
+    "scripts/make/reviews.mk",
     "tests/hooks/test-builder-brief-hooks.sh",
     "tests/hooks/test-static-run.sh"
   ],
@@ -776,18 +778,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "COVERAGE_FLOOR_FULL.exempt_record"
-    },
-    {
-      "file": "Makefile",
-      "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
-    },
-    {
-      "file": "Makefile",
-      "rule": "COVERAGE_FLOOR_FULL.whole_gate_full"
-    },
-    {
       "file": "docs/guidance/engine/rust-code.md",
       "rule": "COVERAGE_FLOOR_FULL.nothing_marked_out"
     },
@@ -1058,6 +1048,18 @@
     {
       "file": "scripts/gates/static-run.sh",
       "rule": "COVERAGE_FLOOR_FULL.whole_gate_full"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "COVERAGE_FLOOR_FULL.whole_gate_full"
+    },
+    {
+      "file": "scripts/make/reviews.mk",
+      "rule": "COVERAGE_FLOOR_FULL.exempt_record"
     },
     {
       "file": "tests/hooks/test-builder-brief-hooks.sh",

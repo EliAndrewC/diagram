@@ -38,14 +38,6 @@
       "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges"
-    },
-    {
       "file": "docs/guidance/maps/buildings/part-2.md",
       "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->"
     },
@@ -276,6 +268,14 @@
     {
       "file": "scripts/gates/review-tree.sh",
       "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused"
+    },
+    {
+      "file": "scripts/make/reviews.mk",
+      "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    },
+    {
+      "file": "scripts/make/reviews.mk",
+      "citation": "# PROCESS: REVIEW_OWED_ON_OCCASION.ruling_discharges"
     }
   ],
   "named_by": [
@@ -284,7 +284,6 @@
     ".claude/agents/glyph-check.md",
     ".claude/agents/settlement-review.md",
     ".claude/agents/size-audit.md",
-    "Makefile",
     "docs/guidance/maps/buildings/part-2.md",
     "docs/guidance/maps/buildings/part-9.md",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
@@ -370,6 +369,7 @@
     "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
     "scripts/gates/review-gate.sh",
     "scripts/gates/review-tree.sh",
+    "scripts/make/reviews.mk",
     "tests/hooks/test-pair-hooks.sh",
     "tests/hooks/test-review-gate.sh"
   ],
@@ -591,14 +591,6 @@
     {
       "file": ".claude/agents/size-audit.md",
       "rule": "REVIEW_OWED_ON_OCCASION.occasion_declared"
-    },
-    {
-      "file": "Makefile",
-      "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
-    },
-    {
-      "file": "Makefile",
-      "rule": "REVIEW_OWED_ON_OCCASION.ruling_discharges"
     },
     {
       "file": "docs/guidance/maps/buildings/part-2.md",
@@ -955,6 +947,14 @@
     {
       "file": "scripts/gates/review-tree.sh",
       "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
+    },
+    {
+      "file": "scripts/make/reviews.mk",
+      "rule": "REVIEW_OWED_ON_OCCASION.dispatch_answered"
+    },
+    {
+      "file": "scripts/make/reviews.mk",
+      "rule": "REVIEW_OWED_ON_OCCASION.ruling_discharges"
     },
     {
       "file": "tests/hooks/test-pair-hooks.sh",

@@ -11,6 +11,7 @@
 # case can reach the real repository; every answer and log line here is made up. The gate is the repository's own (merge-answers).
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # makefile_text, makefile_copy: the Makefile with its pieces (S1813)
 REPO="$(cd "$HERE/../.." && pwd)"
 SYNC="$REPO/scripts/state-sync.sh"
 PASS=0; FAIL=0
@@ -193,7 +194,7 @@ BIG=$(rgit ls-tree -r -l coordinator | awk '$4 > 200 && $5 ~ /^l7r-events/' | wc
 [ "$BIG" = 0 ] && ok "no log segment on the branch is over the segment size" || no "a log segment is over the segment size" "$BIG"
 
 echo "14. the landings run it, and their exit is their own"
-MK=$(cat "$REPO/Makefile")
+MK=$(makefile_text "$REPO")
 seen "$(grep -A8 '^land:  ' <<< "$MK")" 'state-sync.sh" push --detach' && seen "$(grep -A3 '^land-tooling:' <<< "$MK")" 'state-sync.sh" push --detach' && ok "make land and make land-tooling push the state after their own push" || no "make land and make land-tooling push the state"
 seen "$(grep -A3 '^state-restore:' <<< "$MK")" 'state-sync.sh" restore' && ok "make state-restore restores" || no "make state-restore restores"
 seen "$(cat "$REPO/scripts/sync-with-main.sh")" 'state-sync.sh" restore --if-fresh' && ok "sync-in restores a fresh clone" || no "sync-in restores a fresh clone"

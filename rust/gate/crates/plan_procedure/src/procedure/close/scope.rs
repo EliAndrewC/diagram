@@ -307,7 +307,7 @@ fn out_of_scope_at(
 ) -> Vec<(String, String)> {
     let mut why = Vec::new();
     let files = files_of(diff);
-    let makefile = files.iter().any(|f| f.path == "Makefile");
+    let makefile = files.iter().any(|f| l7r_text::makefile::holds(&f.path));
     for f in &files {
         if scope.by_path(&f.path)
             || (session && session_record(&f.path))

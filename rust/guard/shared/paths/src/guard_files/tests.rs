@@ -8,6 +8,7 @@ fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
     for held in [
         "/Makefile",
         "/rust/x/Makefile",
+        "/scripts/make/gate.mk",
         "/scripts/gates/a-hooks.sh",
         "/scripts/hooks/a-hooks.sh",
         "/.claude/settings.json",

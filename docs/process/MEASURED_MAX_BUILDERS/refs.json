@@ -2,14 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: MEASURED_MAX_BUILDERS.count_recorded"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: MEASURED_MAX_BUILDERS.raised_quickly"
-    },
-    {
       "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs",
       "citation": "// PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler"
     },
@@ -124,10 +116,17 @@
     {
       "file": "rust/guard/shared/text/src/builder_pool.rs",
       "citation": "// PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart"
+    },
+    {
+      "file": "scripts/make/switches.mk",
+      "citation": "# PROCESS: MEASURED_MAX_BUILDERS.count_recorded"
+    },
+    {
+      "file": "scripts/make/switches.mk",
+      "citation": "# PROCESS: MEASURED_MAX_BUILDERS.raised_quickly"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/gm-rulings/part-12.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/refs.json",
@@ -217,7 +216,8 @@
     "rust/guard/shared/queue/src/handout/idle/hand/tests.rs",
     "rust/guard/shared/queue/src/handout/idle/tests.rs",
     "rust/guard/shared/queue/src/handout/tests.rs",
-    "rust/guard/shared/text/src/builder_pool.rs"
+    "rust/guard/shared/text/src/builder_pool.rs",
+    "scripts/make/switches.mk"
   ],
   "names": [
     {
@@ -807,14 +807,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "MEASURED_MAX_BUILDERS.count_recorded"
-    },
-    {
-      "file": "Makefile",
-      "rule": "MEASURED_MAX_BUILDERS.raised_quickly"
-    },
-    {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
       "rule": "MEASURED_MAX_BUILDERS.count_recorded"
     },
@@ -1033,6 +1025,14 @@
     {
       "file": "rust/guard/shared/text/src/builder_pool.rs",
       "rule": "MEASURED_MAX_BUILDERS.light_counted_apart"
+    },
+    {
+      "file": "scripts/make/switches.mk",
+      "rule": "MEASURED_MAX_BUILDERS.count_recorded"
+    },
+    {
+      "file": "scripts/make/switches.mk",
+      "rule": "MEASURED_MAX_BUILDERS.raised_quickly"
     }
   ]
 }

@@ -287,7 +287,11 @@ impl Print {
         for d in FLAT {
             walk(&clone.join(d), 1, &|_, _| true, &mut paths);
         }
-        paths.push(clone.join("Makefile"));
+        paths.extend(
+            l7r_text::makefile::files(clone)
+                .iter()
+                .map(|f| clone.join(f)),
+        );
         paths.extend(COMMON.iter().map(|f| common.join(f)));
         paths.push(super::super::tool_wait::build_file()); // a new build of the tools ends a light task's wait
         Self {

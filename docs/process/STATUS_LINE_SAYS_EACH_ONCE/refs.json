@@ -6,10 +6,6 @@
       "citation": "<!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.words_in_template -->"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: STATUS_LINE_SAYS_EACH_ONCE.busy_day_said"
-    },
-    {
       "file": "docs/process/audits/status-builders-active.md",
       "citation": "<!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed -->"
     },
@@ -76,11 +72,14 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/queued.rs",
       "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: STATUS_LINE_SAYS_EACH_ONCE.busy_day_said"
     }
   ],
   "named_by": [
     ".settings/CLAUDE.md",
-    "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
@@ -112,7 +111,8 @@
     "rust/gate/crates/lane_watch/src/turns.rs",
     "rust/gate/crates/lane_watch/src/turns/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/queued.rs",
-    "rust/guard/shared/queue/src/builder_queue/policy/tests/queued.rs"
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/queued.rs",
+    "scripts/make/measure.mk"
   ],
   "names": [
     {
@@ -250,10 +250,6 @@
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.words_in_template"
     },
     {
-      "file": "Makefile",
-      "rule": "STATUS_LINE_SAYS_EACH_ONCE.busy_day_said"
-    },
-    {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.busy_day_said"
     },
@@ -388,6 +384,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/queued.rs",
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.busy_day_said"
     }
   ]
 }

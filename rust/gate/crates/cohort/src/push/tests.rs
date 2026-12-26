@@ -643,8 +643,8 @@ fn the_push_runs_the_make_page_check_and_the_money_check() {
 
 #[test]
 fn every_makefile_line_starting_a_retained_python_check_asks_first() {
-    let makefile = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
-    let text = std::fs::read_to_string(makefile).unwrap();
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let text = l7r_text::makefile::text(&root).unwrap();
     let names = ["partial-citations"].map(|n| format!("l7r-gate.sh\" check {n} "));
     let lines: Vec<&str> = text
         .lines()

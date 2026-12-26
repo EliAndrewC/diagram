@@ -2,14 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
-    },
-    {
       "file": "docs/guidance/engine/rust-code.md",
       "citation": "<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.hundred_line_cap -->"
     },
@@ -60,10 +52,17 @@
     {
       "file": "scripts/container/builder/fixup.md",
       "citation": "<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender -->"
+    },
+    {
+      "file": "scripts/make/rust.mk",
+      "citation": "# PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
+    },
+    {
+      "file": "scripts/make/rust.mk",
+      "citation": "# PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
     }
   ],
   "named_by": [
-    "Makefile",
     "clippy.toml",
     "docs/guidance/engine/rust-code.md",
     "docs/process/FILE_LINE_CAP/CLAUDE.md",
@@ -84,7 +83,8 @@
     "rust/gate/crates/rustc/src/rustc/tests/lint.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs",
     "scripts/container/builder/common.md",
-    "scripts/container/builder/fixup.md"
+    "scripts/container/builder/fixup.md",
+    "scripts/make/rust.mk"
   ],
   "names": [
     {
@@ -153,10 +153,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "Makefile",
-      "rule": "FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
-    },
     {
       "file": "clippy.toml",
       "rule": "FUNCTION_SPLIT_BY_STEPS.hundred_line_cap"
@@ -255,6 +251,10 @@
     },
     {
       "file": "scripts/container/builder/fixup.md",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
+    },
+    {
+      "file": "scripts/make/rust.mk",
       "rule": "FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
     }
   ]

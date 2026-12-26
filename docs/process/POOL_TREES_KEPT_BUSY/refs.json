@@ -6,38 +6,6 @@
       "citation": "<!-- PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches -->"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.next_named`"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.run_list`"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
-    },
-    {
       "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.unread_wait_refused`"
     },
@@ -292,12 +260,43 @@
     {
       "file": "scripts/container/builder-brief.md",
       "citation": "<!-- PROCESS: POOL_TREES_KEPT_BUSY.queue_file -->"
+    },
+    {
+      "file": "scripts/make/builders.mk",
+      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
+    },
+    {
+      "file": "scripts/make/queue.mk",
+      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`"
+    },
+    {
+      "file": "scripts/make/queue.mk",
+      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.next_named`"
+    },
+    {
+      "file": "scripts/make/queue.mk",
+      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`"
+    },
+    {
+      "file": "scripts/make/queue.mk",
+      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.pause_silences`"
+    },
+    {
+      "file": "scripts/make/queue.mk",
+      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`"
+    },
+    {
+      "file": "scripts/make/queue.mk",
+      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.run_list`"
+    },
+    {
+      "file": "scripts/make/queue.mk",
+      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
     }
   ],
   "named_by": [
     ".claude/agents/restart-review.md",
     ".settings/tested-behaviors-baseline.jsonl",
-    "Makefile",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/refs.json",
@@ -520,7 +519,9 @@
     "rust/guard/shared/queue/src/handout/idle/stopped/tests.rs",
     "rust/guard/shared/queue/src/handout/tests.rs",
     "rust/guard/shared/records/src/features/waits.rs",
-    "scripts/container/builder-brief.md"
+    "scripts/container/builder-brief.md",
+    "scripts/make/builders.mk",
+    "scripts/make/queue.mk"
   ],
   "names": [
     {
@@ -1926,30 +1927,6 @@
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
-      "file": "Makefile",
-      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
-    },
-    {
-      "file": "Makefile",
-      "rule": "POOL_TREES_KEPT_BUSY.next_named"
-    },
-    {
-      "file": "Makefile",
-      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
-    },
-    {
-      "file": "Makefile",
-      "rule": "POOL_TREES_KEPT_BUSY.queue_file"
-    },
-    {
-      "file": "Makefile",
-      "rule": "POOL_TREES_KEPT_BUSY.run_list"
-    },
-    {
-      "file": "Makefile",
-      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
-    },
-    {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
       "rule": "POOL_TREES_KEPT_BUSY.run_list"
     },
@@ -2772,6 +2749,34 @@
     {
       "file": "scripts/container/builder-brief.md",
       "rule": "POOL_TREES_KEPT_BUSY.queue_file"
+    },
+    {
+      "file": "scripts/make/builders.mk",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "scripts/make/queue.mk",
+      "rule": "POOL_TREES_KEPT_BUSY.decision_clears"
+    },
+    {
+      "file": "scripts/make/queue.mk",
+      "rule": "POOL_TREES_KEPT_BUSY.next_named"
+    },
+    {
+      "file": "scripts/make/queue.mk",
+      "rule": "POOL_TREES_KEPT_BUSY.pause_silences"
+    },
+    {
+      "file": "scripts/make/queue.mk",
+      "rule": "POOL_TREES_KEPT_BUSY.queue_file"
+    },
+    {
+      "file": "scripts/make/queue.mk",
+      "rule": "POOL_TREES_KEPT_BUSY.run_list"
+    },
+    {
+      "file": "scripts/make/queue.mk",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     }
   ]
 }

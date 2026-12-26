@@ -3,6 +3,7 @@
 # (GUARD_EDIT_OK: the companion of a NEW guard, feature 170 - rust/guard/guide/04-writing-a-guard.md.)
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
+source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # makefile_text, makefile_copy: the Makefile with its pieces (S1813)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/finished-run-hooks.sh"
 PASS=0; FAIL=0
@@ -372,7 +373,7 @@ RULES4=$(jq -rs 'map("(" + ("\u0027" + .event + "\u0027, \u0027" + (.rule // "No
 check "...its pass logged with its own rule" yes "$(has "$RULES4" "'permitted', 'no-verdict'")"
 LISTED=$(sed -n '/^pub(crate) const VERDICT_RUNS/,/^];/s/^ *"\(.*\)",$/\1/p' "$HERE/../../rust/guard/run_state/src/guards/finished_run_hooks/runs.rs")
 check "the list of held targets is read" yes "$(has "$LISTED" 'rust-test')"
-check "...and each is a target of the Makefile, so none falls off it renamed" "" "$(for t in $LISTED; do grep -q "^$t:" "$HERE/../../Makefile" || echo "$t"; done)"
+check "...and each is a target of the Makefile, so none falls off it renamed" "" "$(for t in $LISTED; do grep -q "^$t:" <(makefile_text "$HERE/../..") || echo "$t"; done)"
 endruns "$LV"; settle '[ -z "$("$HOOK" live "$LV")" ]'
 
 echo "10. a harness named by its version tracks its run; a still-running builder's run waits on the builder (451 T85)"

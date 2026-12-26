@@ -10,7 +10,7 @@ publish = false
 
 # What the tests read of the tree at run time (feature 449 T93): a change there runs them again.
 [package.metadata.l7r]
-reads = ["Makefile", "scripts/sync-with-main.sh"]
+reads = ["Makefile", "scripts/make/", "scripts/sync-with-main.sh"]
 # The tests that read them (477 T246, `rustc/kept/readers.rs`): a test that names the tree outside them is refused by `make rust-test`
 # until it is named here.
 readers = [

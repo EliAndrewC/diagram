@@ -6,10 +6,6 @@
       "citation": "<!-- PROCESS: STALE_TERMS_SEARCHED.searched_by_hand -->"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: STALE_TERMS_SEARCHED.searched_by_hand"
-    },
-    {
       "file": "rust/gate/crates/record/src/record/stale_terms.rs",
       "citation": "// PROCESS: STALE_TERMS_SEARCHED.criterion_left_behind"
     },
@@ -68,11 +64,14 @@
     {
       "file": "rust/guard/session/src/guards/review_round_hooks/stale.rs",
       "citation": "// PROCESS: STALE_TERMS_SEARCHED.searched_before_sent"
+    },
+    {
+      "file": "scripts/make/record.mk",
+      "citation": "# PROCESS: STALE_TERMS_SEARCHED.searched_by_hand"
     }
   ],
   "named_by": [
     ".claude/agents/spec-amend.md",
-    "Makefile",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
@@ -105,6 +104,7 @@
     "rust/guard/session/src/guards/review_round_hooks/stale.rs",
     "rust/guard/session/src/guards/review_round_hooks/tests.rs",
     "rust/guard/session/src/guards/review_round_hooks/unsearched_tests.rs",
+    "scripts/make/record.mk",
     "tests/hooks/test-review-round-hooks.sh"
   ],
   "names": [
@@ -196,10 +196,6 @@
   "rules": [
     {
       "file": ".claude/agents/spec-amend.md",
-      "rule": "STALE_TERMS_SEARCHED.searched_by_hand"
-    },
-    {
-      "file": "Makefile",
       "rule": "STALE_TERMS_SEARCHED.searched_by_hand"
     },
     {
@@ -325,6 +321,10 @@
     {
       "file": "rust/guard/session/src/guards/review_round_hooks/unsearched_tests.rs",
       "rule": "STALE_TERMS_SEARCHED.searched_before_sent"
+    },
+    {
+      "file": "scripts/make/record.mk",
+      "rule": "STALE_TERMS_SEARCHED.searched_by_hand"
     },
     {
       "file": "tests/hooks/test-review-round-hooks.sh",

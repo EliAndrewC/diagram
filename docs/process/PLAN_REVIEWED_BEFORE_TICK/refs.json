@@ -18,26 +18,6 @@
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier -->"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.escape_when_held"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.tick_held"
-    },
-    {
       "file": "docs/process/feature-work/part-4.md",
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.start_not_held -->"
     },
@@ -346,6 +326,26 @@
       "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.push_held"
     },
     {
+      "file": "scripts/make/plans.mk",
+      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "scripts/make/plans.mk",
+      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.escape_when_held"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.tick_held"
+    },
+    {
       "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.push_held"
     }
@@ -355,7 +355,6 @@
     ".claude/agents/spec-fidelity.md",
     ".claude/agents/tier-cycle.md",
     ".settings/tested-behaviors-baseline.jsonl",
-    "Makefile",
     "docs/process/BUILDER_PRE_REVIEW/CLAUDE.md",
     "docs/process/BUILDER_PRE_REVIEW/ident.json",
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
@@ -506,6 +505,8 @@
     "scripts/container/builder/fix.md",
     "scripts/container/builder/measurement.md",
     "scripts/gates/plan-gate.sh",
+    "scripts/make/plans.mk",
+    "scripts/make/tasks.mk",
     "scripts/sync-with-main.sh",
     "tests/hooks/cited-idents.sh"
   ],
@@ -1689,22 +1690,6 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
     },
     {
-      "file": "Makefile",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
-    },
-    {
-      "file": "Makefile",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.escape_when_held"
-    },
-    {
-      "file": "Makefile",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
-    },
-    {
-      "file": "Makefile",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
-    },
-    {
       "file": "docs/process/BUILDER_PRE_REVIEW/CLAUDE.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
     },
@@ -2263,6 +2248,22 @@
     {
       "file": "scripts/gates/plan-gate.sh",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.push_held"
+    },
+    {
+      "file": "scripts/make/plans.mk",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.escape_when_held"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
     {
       "file": "scripts/sync-with-main.sh",

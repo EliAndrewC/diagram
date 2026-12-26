@@ -2,14 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed"
-    },
-    {
       "file": "docs/process/process-decisions/part-1.md",
       "citation": "<!-- PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing -->"
     },
@@ -132,10 +124,17 @@
     {
       "file": "scripts/gates/static-run.sh",
       "citation": "# PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
+    },
+    {
+      "file": "scripts/make/upkeep.mk",
+      "citation": "# PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
@@ -174,7 +173,9 @@
     "rust/gate/crates/lane/src/flow/tests/promotion.rs",
     "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct/audited.rs",
-    "scripts/gates/static-run.sh"
+    "scripts/gates/static-run.sh",
+    "scripts/make/builder-checks.mk",
+    "scripts/make/upkeep.mk"
   ],
   "names": [
     {
@@ -388,14 +389,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
-    },
-    {
-      "file": "Makefile",
-      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed"
-    },
-    {
       "file": "docs/process/claims-index.json",
       "rule": "MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last"
     },
@@ -594,6 +587,14 @@
     {
       "file": "scripts/gates/static-run.sh",
       "rule": "MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing"
+    },
+    {
+      "file": "scripts/make/upkeep.mk",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.overdue_listed"
     }
   ]
 }

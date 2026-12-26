@@ -129,13 +129,22 @@ pub fn targets_of(make: &str) -> BTreeSet<String> {
         .collect()
 }
 
+// The Makefile with its pieces, each read as [`read_text`] reads.
+//
+// # Errors
+//
+// The Makefile or a piece cannot be read.
+pub fn makefile(root: &Path) -> Result<String, String> {
+    l7r_text::makefile::text_by(|path| read_text(&root.join(path)))
+}
+
 // Every target the Makefile defines.
 //
 // # Errors
 //
 // The Makefile cannot be read.
 pub fn targets(root: &Path) -> Result<BTreeSet<String>, String> {
-    Ok(targets_of(&read_text(&root.join("Makefile"))?))
+    Ok(targets_of(&makefile(root)?))
 }
 
 // What stands after `<target>:` in a text that opens with that target's rule, `:=` being none.
@@ -222,7 +231,7 @@ pub fn check_paths(root: &Path) -> Result<BTreeSet<PathBuf>, String> {
         }
     }
     out.extend(ending(&gates, ".sh"));
-    let make = read_text(&root.join("Makefile"))?;
+    let make = makefile(root)?;
     let mut texts: Vec<String> = reached(&make).iter().map(|t| recipe(&make, t)).collect();
     for s in ENTRY_SCRIPTS {
         let path = root.join(s);

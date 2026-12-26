@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required"
-    },
-    {
       "file": "docs/process/approach-checklist.md",
       "citation": "<!-- PROCESS: NO_KNOWN_REGRESSION_LANDS.regression_asked -->"
     },
@@ -54,12 +50,15 @@
       "citation": "# PROCESS: NO_KNOWN_REGRESSION_LANDS.off_at_rust_only"
     },
     {
+      "file": "scripts/make/maps.mk",
+      "citation": "# PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required"
+    },
+    {
       "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: NO_KNOWN_REGRESSION_LANDS.cohort_required"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
     "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
     "docs/process/DEVELOP_KEEPS_TICKED_WORK/history.md",
@@ -73,6 +72,7 @@
     "rust/gate/crates/cohort/src/cohort.rs",
     "rust/gate/crates/cohort/src/cohort/tests.rs",
     "scripts/gates/cohort-gate.sh",
+    "scripts/make/maps.mk",
     "scripts/sync-with-main.sh"
   ],
   "names": [
@@ -143,10 +143,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "NO_KNOWN_REGRESSION_LANDS.cohort_required"
-    },
-    {
       "file": "docs/process/approach-checklist.md",
       "rule": "NO_KNOWN_REGRESSION_LANDS.regression_asked"
     },
@@ -205,6 +201,10 @@
     {
       "file": "scripts/gates/cohort-gate.sh",
       "rule": "NO_KNOWN_REGRESSION_LANDS.off_at_rust_only"
+    },
+    {
+      "file": "scripts/make/maps.mk",
+      "rule": "NO_KNOWN_REGRESSION_LANDS.cohort_required"
     },
     {
       "file": "scripts/sync-with-main.sh",

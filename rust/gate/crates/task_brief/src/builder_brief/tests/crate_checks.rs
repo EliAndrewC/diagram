@@ -48,8 +48,8 @@ fn made(root: &Path, red: &str, goal: &[&str]) -> (Option<i32>, Vec<String>) {
 fn with_makefile(tag: &str) -> l7r_os::tempdir::TempDir {
     let dir = l7r_os::tempdir::TempDir::new(tag);
     git(dir.path(), &["init", "-q", "."]);
-    let makefile = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
-    std::fs::copy(&makefile, dir.path().join("Makefile")).unwrap();
+    let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    l7r_text::makefile::copy(&tree, dir.path());
     std::fs::create_dir_all(dir.path().join("scripts/gates")).unwrap();
     // the recipes keep their green by it; what it keeps is its own tests' (`land_hand_in`'s `confirmed`)
     write_executable(

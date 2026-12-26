@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: COMPILER_RUNS_SUPERVISED.load_bounded"
-    },
-    {
       "file": "docs/process/audits/test-run-ceiling.md",
       "citation": "<!-- PROCESS: COMPILER_RUNS_SUPERVISED.overlong_run_killed -->"
     },
@@ -76,10 +72,13 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/under_load/warden.rs",
       "citation": "// PROCESS: `COMPILER_RUNS_SUPERVISED.load_bounded`"
+    },
+    {
+      "file": "scripts/make/rust.mk",
+      "citation": "# PROCESS: COMPILER_RUNS_SUPERVISED.load_bounded"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/COMPILER_PLACES_SHARED/history.md",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/ident.json",
@@ -125,7 +124,8 @@
     "rust/gate/crates/rustc/src/rustc/tests/left/e2e.rs",
     "rust/gate/crates/rustc/src/rustc/tests/under_load.rs",
     "rust/gate/crates/rustc/src/rustc/under_load.rs",
-    "rust/gate/crates/rustc/src/rustc/under_load/warden.rs"
+    "rust/gate/crates/rustc/src/rustc/under_load/warden.rs",
+    "scripts/make/rust.mk"
   ],
   "names": [
     {
@@ -575,10 +575,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "COMPILER_RUNS_SUPERVISED.load_bounded"
-    },
-    {
       "file": "docs/process/POOL_TREE_PREWARMED/why.md",
       "rule": "COMPILER_RUNS_SUPERVISED.heal_lock_bounded"
     },
@@ -680,6 +676,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/under_load/warden.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.load_bounded"
+    },
+    {
+      "file": "scripts/make/rust.mk",
       "rule": "COMPILER_RUNS_SUPERVISED.load_bounded"
     }
   ]

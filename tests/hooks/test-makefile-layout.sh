@@ -19,6 +19,7 @@
 # once 476 T72 drops it): since 476 T96 the guard asks main-checkout alone, red before it, when the guard refused nothing here.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # makefile_text, makefile_copy: the Makefile with its pieces (S1813)
 SRC="$HERE/../.."
 PASS=0; FAIL=0
 T=$(cd "$(mktemp -d)" && pwd -P); trap 'rm -rf "$T"' EXIT
@@ -31,7 +32,7 @@ g() { git -c user.name=t -c user.email=t@example.invalid -c init.defaultBranch=m
 M="$T/diagram" C="$T/diagram/.worktrees/coordinator"
 g init -q "$M"
 mkdir -p "$M/scripts/gates" "$M/docs/settings" "$M/.clones/.tools"
-cp "$SRC/Makefile" "$M/"
+makefile_copy "$SRC" "$M"
 cp "$SRC/scripts/gates/last-run.sh" "$M/scripts/gates/"  # a hand-in puts itself under it (500 T89)
 cat > "$M/scripts/gates/l7r-gate.sh" <<EOF
 #!/usr/bin/env bash
@@ -114,13 +115,13 @@ unbuilt "research-claims query 0060" research-claims Q=0060
 unbuilt "research-claims claim 0060" research-claim Q=0060 FEATURE=1
 # every other such line of the Makefile: a new one is unbuilt, or is named here as a judge, a writer of a file a check compares, or the one-time move
 built='arbiter gate-held|record (check |\$\(if \$\(CHECK\),check|sources mark-filled|money-|source-tags-contract)|research-claims move'
-OUT=$(grep -nE 'l7r-gate\.sh"? (arbiter|record|research-[a-z]+) ' "$SRC/Makefile" | grep -vF '$(UNBUILT)' | grep -vE "l7r-gate\\.sh\"? ($built)")
+OUT=$(grep -nE 'l7r-gate\.sh"? (arbiter|record|research-[a-z]+) ' <(makefile_text "$SRC") | grep -vF '$(UNBUILT)' | grep -vE "l7r-gate\\.sh\"? ($built)")
 RC=0; ok "no other arbiter or record recipe runs a tree's own build" '[ -z "$OUT" ]'
 
 echo "case 8: make builder-checks asks process-idents of the l7r-gate there is and builds none (516 T21: a median 92 s each, 78 in two days)"
 # the real launcher over a fake cargo, whose build would be a fresh one; each answer is logged to $T/asked
 B="$T/b" D="$T/target/tool"; mkdir -p "$B/scripts/gates" "$B/scripts/hooks/lib" "$B/rust/gate" "$B/rust/guard" "$D"
-cp "$SRC/Makefile" "$B/"; cp "$SRC/scripts/gates/"{l7r-gate,builder-green,meets-staging}.sh "$B/scripts/gates/"
+makefile_copy "$SRC" "$B"; cp "$SRC/scripts/gates/"{l7r-gate,builder-green,meets-staging}.sh "$B/scripts/gates/"
 cp "$SRC/scripts/hooks/lib/"tool-{source,refresh,command}.sh "$SRC/scripts/hooks/lib/lld-path.sh" "$SRC/scripts/hooks/lib/"build-slot{,-pool}.sh "$SRC/scripts/hooks/lib/tool-store.sh" "$B/scripts/hooks/lib/"
 : > "$B/rust/Cargo.toml"; : > "$B/rust/Cargo.lock"; echo a > "$B/rust/gate/lib.rs"; echo a > "$B/rust/guard/lib.rs"
 g init -q "$B" && g -C "$B" add -A && g -C "$B" commit -qm base
@@ -162,7 +163,7 @@ ok "...and a green is a green" '[ "$RC" = 0 ] && [ "$ASKED" = old ] && ! uncount
 echo "case 9: make builder-checks compiles nothing past a quick check's red (497 T36: a red known after 20 min of builds)"
 # Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
 # a stub launcher logs each step to $T/steps, gives the delta's kind from $T/kind, and exits as $T/exits says, a `<code> <step>` a line
-Q="$T/q"; mkdir -p "$Q/scripts/gates"; cp "$SRC/Makefile" "$Q/"; cp "$SRC/scripts/gates/"{builder-green,meets-staging}.sh "$Q/scripts/gates/"
+Q="$T/q"; mkdir -p "$Q/scripts/gates"; makefile_copy "$SRC" "$Q"; cp "$SRC/scripts/gates/"{builder-green,meets-staging}.sh "$Q/scripts/gates/"
 cat > "$Q/scripts/gates/l7r-gate.sh" <<EOF
 #!/usr/bin/env bash
 [ -z "\${L7R_GATE_PRINT_FRESH:-}" ] || exit 0
@@ -319,7 +320,7 @@ g -C "$Q" worktree remove --force "$T/linked"
 rm -f "$T/meets"
 
 echo "case: a feature's number is asked of the one lookup (498 T05): found-list, found-close and use-feature in the new layout"
-N="$T/number"; mkdir -p "$N/scripts/gates"; cp "$SRC/Makefile" "$N/"
+N="$T/number"; mkdir -p "$N/scripts/gates"; makefile_copy "$SRC" "$N"
 cat > "$N/scripts/gates/l7r-gate.sh" <<EOF
 #!/usr/bin/env bash
 case "\$1" in

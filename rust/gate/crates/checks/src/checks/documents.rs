@@ -32,6 +32,11 @@ fn read(path: &Path) -> String {
     l7r_records::features::read_text(path).unwrap_or_default()
 }
 
+// The Makefile of the tree at `root` with its pieces, "" where one cannot be read.
+fn makefile(root: &Path) -> String {
+    l7r_text::makefile::text(root).unwrap_or_default()
+}
+
 // `path` relative to `root`, or whole where it does not stand under it.
 fn rel(path: &Path, root: &Path) -> String {
     path.strip_prefix(root)

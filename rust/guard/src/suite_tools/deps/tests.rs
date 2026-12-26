@@ -142,6 +142,13 @@ fn a_suite_that_names_the_makefile_goes_stale_when_the_makefile_changes() {
     put(&root, "Makefile", "land:\n\techo changed\n");
     assert_ne!(Tree::at(&root).key_for("make-hooks.sh"), make);
     assert_eq!(Tree::at(&root).key_for("a-hooks.sh"), other);
+    // a file the Makefile includes is reached through it (S1813)
+    put(&root, "Makefile", "include $(MAKE_PARTS)x.mk\n");
+    put(&root, "scripts/make/x.mk", "land:\n\techo\n");
+    let make = Tree::at(&root).key_for("make-hooks.sh");
+    put(&root, "scripts/make/x.mk", "land:\n\techo changed\n");
+    assert_ne!(Tree::at(&root).key_for("make-hooks.sh"), make);
+    assert_eq!(Tree::at(&root).key_for("a-hooks.sh"), other);
 }
 
 #[test]

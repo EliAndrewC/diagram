@@ -26,10 +26,6 @@
       "citation": "<!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone -->"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: CHECKS_DECIDE_THEN_FREEZE.silent_check_closed"
-    },
-    {
       "file": "docs/process/feature-work/part-3.md",
       "citation": "<!-- PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first -->"
     },
@@ -144,13 +140,16 @@
     {
       "file": "rust/guard/tree_rules/src/guards/record_edit_hooks.rs",
       "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "citation": "# PROCESS: CHECKS_DECIDE_THEN_FREEZE.silent_check_closed"
     }
   ],
   "named_by": [
     ".claude/agents/intro-check.md",
     ".claude/agents/record-style.md",
     ".claude/agents/translation-check.md",
-    "Makefile",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
@@ -209,6 +208,7 @@
     "rust/guard/tree_rules/src/guards/checks_hooks/tests.rs",
     "rust/guard/tree_rules/src/guards/record_edit_hooks.rs",
     "rust/guard/tree_rules/src/guards/record_edit_hooks/tests.rs",
+    "scripts/make/tasks.mk",
     "tests/hooks/test-check-bundle-hooks.sh",
     "tests/hooks/test-checks-hooks.sh",
     "tests/hooks/test-record-edit-hooks.sh"
@@ -437,10 +437,6 @@
       "rule": "CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
     },
     {
-      "file": "Makefile",
-      "rule": "CHECKS_DECIDE_THEN_FREEZE.silent_check_closed"
-    },
-    {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.page_frozen"
     },
@@ -659,6 +655,10 @@
     {
       "file": "rust/guard/tree_rules/src/guards/record_edit_hooks/tests.rs",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.page_frozen"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.silent_check_closed"
     },
     {
       "file": "tests/hooks/test-check-bundle-hooks.sh",

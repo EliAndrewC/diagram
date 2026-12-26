@@ -171,8 +171,8 @@ fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
     use l7r_lane_facts::knobs::knob;
     let dir = made("lane-check-tier-lint");
     let root = dir.path();
-    let makefile = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
-    std::fs::copy(&makefile, root.join("Makefile")).unwrap();
+    let tree = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    l7r_text::makefile::copy(&tree, root);
     let (stub, seen) = (root.join("scripts/gates/l7r-gate.sh"), root.join("seen"));
     std::fs::create_dir_all(stub.parent().unwrap()).unwrap();
     std::fs::write(
@@ -216,8 +216,8 @@ fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
 fn the_first_tier_s_recipes_leave_the_whole_run_only_where_their_coverage_follows() {
     let dir = made("lane-cover-next");
     let root = dir.path();
-    let makefile = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
-    std::fs::copy(&makefile, root.join("Makefile")).unwrap();
+    let tree = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    l7r_text::makefile::copy(&tree, root);
     let (stub, seen) = (root.join("scripts/gates/l7r-gate.sh"), root.join("seen"));
     std::fs::create_dir_all(stub.parent().unwrap()).unwrap();
     let noting = format!("#!/bin/sh\nprintf '%s\\n' \"$*\" >> '{}'\n", seen.display());

@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::measure::tool_inventory::{
-    check_paths, ending, hook_guards, read_lossy, read_text, recipe, registry, targets,
+    check_paths, ending, hook_guards, makefile, read_lossy, read_text, recipe, registry, targets,
 };
 use l7r_gate_core::record::args::{parse_with, Spec};
 use l7r_os::log::civil;
@@ -209,9 +209,8 @@ impl Inventory {
                 )
             })
             .collect();
-        let make_path = root.join("Makefile");
         // a missing Makefile is an error here, as it is in `targets`
-        let make = read_text(&make_path)?;
+        let make = makefile(root)?;
         let named: BTreeMap<String, String> = targets(root)?
             .into_iter()
             .map(|t| {

@@ -143,7 +143,10 @@ fn a_rust_step_that_compiles_nothing_is_no_build() {
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there.
 #[test]
 fn the_list_is_the_makefile_s() {
-    let at = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../Makefile");
+    let at = concat!(env!("CARGO_MANIFEST_DIR"), "/../../..");
     let listed: BTreeSet<String> = BUILDS.iter().map(|t| (*t).to_owned()).collect();
-    assert_eq!(built(&std::fs::read_to_string(at).unwrap()), listed);
+    assert_eq!(
+        built(&l7r_text::makefile::text(std::path::Path::new(at)).unwrap()),
+        listed
+    );
 }

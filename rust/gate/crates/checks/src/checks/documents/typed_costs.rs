@@ -11,7 +11,7 @@ use std::path::Path;
 
 use l7r_base::typed_cost::{stated, FIX};
 
-use super::{files_under, re, read, rel};
+use super::{files_under, makefile, re, read, rel};
 
 // A printing call, up to the end of its line.
 const PRINTS: &str = r"(?:(?:^|[\s;(@{])(?:echo|printf)|\$\((?:error|warning|info))\s+(.*)";
@@ -71,7 +71,7 @@ fn code(source: &str, comment: &str) -> String {
 // PROCESS: GUARD_FIRINGS_LOGGED.no_typed_duration
 // Each run time typed into a message of the Makefile, the scripts or the Rust tools, with its fix.
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
-    let prints = printed(&read(&root.join("Makefile")))
+    let prints = printed(&makefile(root))
         .into_iter()
         .map(|(target, words)| (format!("Makefile: `{target}`"), words));
     let sources = [("scripts", ".sh", "#"), ("rust", ".rs", "//")]

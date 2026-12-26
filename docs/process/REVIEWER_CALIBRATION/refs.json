@@ -6,14 +6,6 @@
       "citation": "<!-- PROCESS: REVIEWER_CALIBRATION.too_harsh -->"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: REVIEWER_CALIBRATION.remeasured"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: REVIEWER_CALIBRATION.unread_said"
-    },
-    {
       "file": "rust/gate/crates/arbiter/src/arbiter.rs",
       "citation": "// PROCESS: REVIEWER_CALIBRATION.too_harsh"
     },
@@ -80,11 +72,18 @@
     {
       "file": "rust/gate/crates/review_ledger/src/reviews/calibration.rs",
       "citation": "// PROCESS: REVIEWER_CALIBRATION.unread_said"
+    },
+    {
+      "file": "scripts/make/reviews.mk",
+      "citation": "# PROCESS: REVIEWER_CALIBRATION.remeasured"
+    },
+    {
+      "file": "scripts/make/reviews.mk",
+      "citation": "# PROCESS: REVIEWER_CALIBRATION.unread_said"
     }
   ],
   "named_by": [
     ".claude/agents/round-arbiter.md",
-    "Makefile",
     "docs/generated/make-targets.html",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -120,7 +119,8 @@
     "rust/gate/crates/plan_procedure/src/procedure/close/scope/tests.rs",
     "rust/gate/crates/review_ledger/CLAUDE.md",
     "rust/gate/crates/review_ledger/src/reviews/calibration.rs",
-    "rust/gate/crates/review_ledger/src/reviews/calibration/tests.rs"
+    "rust/gate/crates/review_ledger/src/reviews/calibration/tests.rs",
+    "scripts/make/reviews.mk"
   ],
   "names": [
     {
@@ -290,14 +290,6 @@
       "rule": "REVIEWER_CALIBRATION.too_harsh"
     },
     {
-      "file": "Makefile",
-      "rule": "REVIEWER_CALIBRATION.remeasured"
-    },
-    {
-      "file": "Makefile",
-      "rule": "REVIEWER_CALIBRATION.unread_said"
-    },
-    {
       "file": "docs/process/claims-index.json",
       "rule": "REVIEWER_CALIBRATION.remeasured"
     },
@@ -347,6 +339,14 @@
     },
     {
       "file": "rust/gate/crates/review_ledger/src/reviews/calibration/tests.rs",
+      "rule": "REVIEWER_CALIBRATION.unread_said"
+    },
+    {
+      "file": "scripts/make/reviews.mk",
+      "rule": "REVIEWER_CALIBRATION.remeasured"
+    },
+    {
+      "file": "scripts/make/reviews.mk",
       "rule": "REVIEWER_CALIBRATION.unread_said"
     }
   ]

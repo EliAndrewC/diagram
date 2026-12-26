@@ -83,7 +83,9 @@ fn a_glob_row_names_what_it_matches() {
 fn a_make_recipe_running_a_python_or_rust_tool_needs_its_row() {
     assert_eq!(tool_targets("a:\n\tpython3 -m ruff x\nb:\n\techo hi\nc := 1\nd: ## help\n\tcargo test\n\ne:\n\tfind . -name '*.py'\n"), ["a", "d", "e"]);
     let dir = repo("make");
-    put(&dir, "Makefile", "lint:\n\truff check\n");
+    // the target stands in a file the Makefile includes (S1813)
+    put(&dir, "Makefile", "include $(MAKE_PARTS)x.mk\n");
+    put(&dir, "scripts/make/x.mk", "lint:\n\truff check\n");
     commit(&dir);
     assert_eq!(say(&dir), ["make lint: its recipe runs a Python-only or Rust tool, and no row of docs/guidance/engine/rust-tooling.md names it"]);
     put(

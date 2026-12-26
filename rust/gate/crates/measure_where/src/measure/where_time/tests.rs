@@ -532,9 +532,10 @@ fn the_columns_book_make_runs_compile_and_until() {
     let d = crate::checks::scratch("measure-where-columns");
     l7r_gate_core::ci::fixtures::held(&d, &[]);
     put(&d, "specs/901-s/tasks.md", "- [ ] T05\n- [ ] T06\n");
+    put(&d, "Makefile", "include $(MAKE_PARTS)x.mk\n");
     put(
         &d,
-        "Makefile",
+        "scripts/make/x.mk",
         "# the operations\nX := 1\n.PHONY: done\ndone:   ## the gate\n\t@true\nquick:\n",
     );
     put(

@@ -47,7 +47,9 @@ const SIX: [Entry; 1] = [Entry::Subcommand("reviews census")];
 
 fn fixture(tag: &str) -> l7r_os::tempdir::TempDir {
     let dir = crate::checks::scratch(&format!("measurement-doc-{tag}"));
-    put(&dir, "Makefile", MAKEFILE);
+    // the targets stand in a file the Makefile includes (S1813)
+    put(&dir, "Makefile", "include $(MAKE_PARTS)x.mk\n");
+    put(&dir, "scripts/make/x.mk", MAKEFILE);
     put(&dir, "docs/records/measurement-ruled-out.jsonl", LIST);
     put(&dir, "docs/process/measurement.md", DOC);
     for m in ["one.rs", "two.rs", "one/sub.rs", "notes.txt"] {

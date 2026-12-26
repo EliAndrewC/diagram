@@ -39,6 +39,7 @@ fn each_class_is_named() {
         ("docs/records/review-ledger/2026-11.md", "record-log"),
         ("research/not-kept.jsonl", "record-log"),
         ("Makefile", "registry"),
+        ("scripts/make/lane.mk", "registry"),
         ("docs/process/HISTORY_NEVER_REWRITTEN/why.md", "registry"),
         (
             "docs/process/HISTORY_NEVER_REWRITTEN/ident.json",

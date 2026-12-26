@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: BUILDER_CONTEXT_CAP.cap"
-    },
-    {
       "file": "docs/process/audits/builder-read-bar.md",
       "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred -->"
     },
@@ -116,11 +112,14 @@
     {
       "file": "scripts/container/builder/common.md",
       "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band -->"
+    },
+    {
+      "file": "scripts/make/hooks.mk",
+      "citation": "# PROCESS: BUILDER_CONTEXT_CAP.cap"
     }
   ],
   "named_by": [
     ".settings/knobs.json",
-    "Makefile",
     "docs/process/AGENT_STALL_REPORTED/history.md",
     "docs/process/AGENT_STALL_REPORTED/refs.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
@@ -175,6 +174,7 @@
     "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs",
     "scripts/container/builder/common.md",
+    "scripts/make/hooks.mk",
     "tests/hooks/test-builder-confine-hooks.sh",
     "tests/hooks/test-context-cap-hooks.sh"
   ],
@@ -2814,10 +2814,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "BUILDER_CONTEXT_CAP.cap"
-    },
-    {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
       "rule": "BUILDER_CONTEXT_CAP.builders_only"
     },
@@ -3032,6 +3028,10 @@
     {
       "file": "scripts/container/builder/common.md",
       "rule": "BUILDER_CONTEXT_CAP.wrap_up_band"
+    },
+    {
+      "file": "scripts/make/hooks.mk",
+      "rule": "BUILDER_CONTEXT_CAP.cap"
     },
     {
       "file": "tests/hooks/test-builder-confine-hooks.sh",

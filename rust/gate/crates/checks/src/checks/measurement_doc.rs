@@ -239,7 +239,7 @@ pub(super) fn judge(root: &Path, named: &[Entry]) -> Verdict {
         };
     }
     let mut problems = Vec::new();
-    let make = read(MAKEFILE).map_or_else(
+    let make = l7r_text::makefile::text(root).ok().map_or_else(
         || {
             problems.push(format!(
                 "{MAKEFILE} cannot be read - the check reads its targets there"

@@ -2,14 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: HOUSE_STYLE_CORRECTED.exemption_replayed"
-    },
-    {
       "file": "rust/gate/crates/arbiter/src/arbiter.rs",
       "citation": "// PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected"
     },
@@ -176,10 +168,17 @@
     {
       "file": "rust/guard/tree_rules/src/guards/spec_commit_hooks/style.rs",
       "citation": "// PROCESS: HOUSE_STYLE_CORRECTED.spec_commit_read"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick"
+    },
+    {
+      "file": "scripts/make/hooks.mk",
+      "citation": "# PROCESS: HOUSE_STYLE_CORRECTED.exemption_replayed"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/refs.json",
@@ -225,6 +224,8 @@
     "rust/guard/tree_rules/src/guards/spec_commit_hooks/style.rs",
     "rust/guard/tree_rules/src/guards/spec_commit_hooks/style/tests.rs",
     "rust/guard/tree_rules/src/guards/spec_commit_hooks/tests.rs",
+    "scripts/make/gate.mk",
+    "scripts/make/hooks.mk",
     "tests/hooks/test-house-style-hooks.sh",
     "tests/hooks/test-spec-commit-hooks.sh"
   ],
@@ -435,14 +436,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "Makefile",
-      "rule": "HOUSE_STYLE_CORRECTED.delta_fails_quick"
-    },
-    {
-      "file": "Makefile",
-      "rule": "HOUSE_STYLE_CORRECTED.exemption_replayed"
-    },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "rule": "HOUSE_STYLE_CORRECTED.spec_commit_read"
@@ -702,6 +695,14 @@
     {
       "file": "rust/guard/tree_rules/src/guards/spec_commit_hooks/tests.rs",
       "rule": "HOUSE_STYLE_CORRECTED.spec_commit_read"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "HOUSE_STYLE_CORRECTED.delta_fails_quick"
+    },
+    {
+      "file": "scripts/make/hooks.mk",
+      "rule": "HOUSE_STYLE_CORRECTED.exemption_replayed"
     },
     {
       "file": "tests/hooks/test-house-style-hooks.sh",

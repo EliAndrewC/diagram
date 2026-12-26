@@ -9,6 +9,7 @@
 # set past any disk (L7R_DISK_FLOOR_GB) to refuse, and to 0 to pass.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # makefile_text, makefile_copy: the Makefile with its pieces (S1813)
 ROOT="$(cd "$HERE/../.." && pwd)"
 GUARD="$ROOT/scripts/hooks/l7r-guard.sh"
 PASS=0; FAIL=0
@@ -50,7 +51,7 @@ echo "2. make done and make land stop at the floor before anything else runs"
 # Asserts GATE_ASKS_FREE_DISK.asked_first.
 for target in "done" "land F=451 T=T0"; do
   # asked of the recipe first: a target that lost its floor is named here, never run
-  awk -v t="${target%% *}:" '$1 == t { r = 1; next } !/^\t/ { r = 0 } r && /^\t\$\(DISK_FLOOR\)$/ { f = 1 } END { exit !f }' "$ROOT/Makefile" \
+  awk -v t="${target%% *}:" '$1 == t { r = 1; next } !/^\t/ { r = 0 } r && /^\t\$\(DISK_FLOOR\)$/ { f = 1 } END { exit !f }' <(makefile_text "$ROOT") \
     || { no "make $target refused at the floor" "its recipe has no \$(DISK_FLOOR) line"; continue; }
   # shellcheck disable=SC2086 # the target and its arguments, word-split on purpose
   out=$(L7R_DISK_FLOOR_GB=1000000000 make -C "$ROOT" --no-print-directory $target </dev/null 2>&1); rc=$?

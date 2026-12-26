@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only"
-    },
-    {
       "file": "docs/process/worktrees/part-5.md",
       "citation": "<!-- PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only -->"
     },
@@ -56,10 +52,13 @@
     {
       "file": "scripts/container/builder-brief.md",
       "citation": "<!-- PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only -->"
+    },
+    {
+      "file": "scripts/make/lane.mk",
+      "citation": "# PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
@@ -82,7 +81,8 @@
     "rust/gate/crates/land_run/src/route/tests.rs",
     "rust/gate/crates/land_run/src/tests/tickless.rs",
     "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/held.rs",
-    "scripts/container/builder-brief.md"
+    "scripts/container/builder-brief.md",
+    "scripts/make/lane.mk"
   ],
   "names": [
     {
@@ -216,10 +216,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "LANDING_ONLY_IN_LANE.lane_tree_only"
-    },
-    {
       "file": "docs/process/claims-index.json",
       "rule": "LANDING_ONLY_IN_LANE.escape_for_lane_failure"
     },
@@ -289,6 +285,10 @@
     },
     {
       "file": "scripts/container/builder-brief.md",
+      "rule": "LANDING_ONLY_IN_LANE.lane_tree_only"
+    },
+    {
+      "file": "scripts/make/lane.mk",
       "rule": "LANDING_ONLY_IN_LANE.lane_tree_only"
     }
   ]

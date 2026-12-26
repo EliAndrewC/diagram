@@ -480,7 +480,10 @@ fn the_make_targets_page_is_in_scope_beside_the_makefile_alone() {
     let page = "docs/generated/make-targets.html";
     std::fs::create_dir_all(root.join("docs/generated")).unwrap();
     std::fs::write(root.join(page), "<p>1 documented</p>\n").unwrap();
-    std::fs::write(root.join("Makefile"), "# PROCESS: X_Y\na:\n\ttrue\n").unwrap();
+    std::fs::create_dir_all(root.join("scripts/make")).unwrap();
+    for file in ["Makefile", "scripts/make/x.mk"] {
+        std::fs::write(root.join(file), "# PROCESS: X_Y\na:\n\ttrue\n").unwrap();
+    }
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);
     git(&root, &["branch", "develop"]);
@@ -492,9 +495,12 @@ fn the_make_targets_page_is_in_scope_beside_the_makefile_alone() {
         ("T06", cited, None),
         ("T07", was, Some(page)),
         ("T08", "# PROCESS: X_Y\na:\n\tfalse\n", Some("Makefile")),
+        // a comment of a file the Makefile includes changes the page as the Makefile's does (S1813)
+        ("T09", cited, None),
     ] {
         git(&root, &["checkout", "-q", "--detach", "develop"]);
-        std::fs::write(root.join("Makefile"), makefile).unwrap();
+        let file = ["Makefile", "scripts/make/x.mk"][usize::from(task == "T09")];
+        std::fs::write(root.join(file), makefile).unwrap();
         std::fs::write(root.join(page), "<p>2 documented</p>\n").unwrap();
         let subject = format!("375 {task}: X_Y converted");
         git(&root, &["commit", "-qam", &subject]);

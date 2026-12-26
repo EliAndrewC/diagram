@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: FEATURE_TASK_CAP.moved_only_at_close, FEATURE_TASK_CAP.one_task_moved"
-    },
-    {
       "file": "docs/process/audits/feature-task-cap.md",
       "citation": "<!-- PROCESS: FEATURE_TASK_CAP.full_left_open -->"
     },
@@ -68,10 +64,13 @@
     {
       "file": "rust/guard/shared/records/src/features/moved.rs",
       "citation": "// PROCESS: FEATURE_TASK_CAP.old_reference_followed"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "citation": "# PROCESS: FEATURE_TASK_CAP.moved_only_at_close, FEATURE_TASK_CAP.one_task_moved"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
@@ -100,7 +99,8 @@
     "rust/guard/shared/records/src/features.rs",
     "rust/guard/shared/records/src/features/moved.rs",
     "rust/guard/shared/records/src/features/moved/tests.rs",
-    "rust/guard/shared/records/src/features/tests.rs"
+    "rust/guard/shared/records/src/features/tests.rs",
+    "scripts/make/tasks.mk"
   ],
   "names": [
     {
@@ -197,14 +197,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "Makefile",
-      "rule": "FEATURE_TASK_CAP.moved_only_at_close"
-    },
-    {
-      "file": "Makefile",
-      "rule": "FEATURE_TASK_CAP.one_task_moved"
-    },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
       "rule": "FEATURE_TASK_CAP.one_task_moved"
@@ -324,6 +316,14 @@
     {
       "file": "rust/guard/shared/records/src/features/tests.rs",
       "rule": "FEATURE_TASK_CAP.task_cap"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "FEATURE_TASK_CAP.moved_only_at_close"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "FEATURE_TASK_CAP.one_task_moved"
     }
   ]
 }

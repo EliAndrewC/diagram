@@ -6,14 +6,6 @@
       "citation": "<!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: BUILDER_STEP_WEIGHED.row_judged"
-    },
-    {
       "file": "docs/process/builder-step-checklist.md",
       "citation": "<!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->"
     },
@@ -48,11 +40,18 @@
     {
       "file": "rust/gate/crates/lane_runner/src/runner/check.rs",
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "scripts/make/builders.mk",
+      "citation": "# PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion"
     }
   ],
   "named_by": [
     ".claude/agents/builder-step-check.md",
-    "Makefile",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
@@ -76,7 +75,9 @@
     "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
     "rust/gate/crates/checks/src/checks/builder_steps/tests.rs",
     "rust/gate/crates/lane_runner/src/runner/check.rs",
-    "rust/gate/crates/lane_runner/src/runner/check/tests.rs"
+    "rust/gate/crates/lane_runner/src/runner/check/tests.rs",
+    "scripts/make/builder-checks.mk",
+    "scripts/make/builders.mk"
   ],
   "names": [
     {
@@ -158,14 +159,6 @@
       "rule": "BUILDER_STEP_WEIGHED.row_judged"
     },
     {
-      "file": "Makefile",
-      "rule": "BUILDER_STEP_WEIGHED.asked_at_promotion"
-    },
-    {
-      "file": "Makefile",
-      "rule": "BUILDER_STEP_WEIGHED.row_judged"
-    },
-    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
       "rule": "BUILDER_STEP_WEIGHED.asked_at_promotion"
     },
@@ -215,6 +208,14 @@
     },
     {
       "file": "rust/gate/crates/lane_runner/src/runner/check/tests.rs",
+      "rule": "BUILDER_STEP_WEIGHED.asked_at_promotion"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "scripts/make/builders.mk",
       "rule": "BUILDER_STEP_WEIGHED.asked_at_promotion"
     }
   ]

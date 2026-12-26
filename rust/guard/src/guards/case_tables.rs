@@ -438,7 +438,7 @@ fn the_make_only_rows_of_the_refusal_corpus_keep_their_verdicts() {
         .unwrap(),
     )
     .unwrap();
-    let makefile = std::fs::read_to_string(format!("{root}/Makefile")).unwrap();
+    let makefile = l7r_text::makefile::text(std::path::Path::new(root)).unwrap();
     let make_only: Vec<&Value> = rows
         .iter()
         .filter(|r| {

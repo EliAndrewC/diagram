@@ -1,7 +1,7 @@
 // PROCESS: GUARD_EDIT_STATES_REASON
 // PROCESS: RECIPE_COMMENT_NEVER_RUNS
 // `guard-file-hooks`: an edit of a file that is a guard is deliberate. It carries `GUARD_EDIT_OK` and a reason, or
-// follows `make guard-edit` within the hour; the root Makefile takes only the second. A Read of a guard file says so
+// follows `make guard-edit` within the hour; the root Makefile and its pieces take only the second. A Read of a guard file says so
 // before an edit is written, which costs less than a refused edit. A recipe comment that would run a command is refused
 // in any Makefile, with no escape: that it runs is a fact of the shell, not a policy.
 
@@ -190,26 +190,24 @@ fn real_path(file: &str) -> String {
         .map_or_else(|_| file.to_owned(), |p| p.to_string_lossy().into_owned())
 }
 
-// Whether `path` is the Makefile at the top of its checkout.
-pub(crate) fn root_makefile(path: &str) -> bool {
-    path.ends_with("/Makefile")
-        && Path::new(path)
-            .parent()
-            .is_some_and(|p| p.to_string_lossy() == git_out(path, "--show-toplevel"))
+// Whether `path` is the Makefile at the top of its checkout, or a piece of it (`scripts/make/<subject>.mk`).
+pub(crate) fn project_makefile(path: &str) -> bool {
+    l7r_text::makefile::top_of(path).is_some_and(|top| top == git_out(path, "--show-toplevel"))
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.told_on_read
 // The text a Read of a guard file is told. None for a copy in scratch, whose edit passes.
 pub(crate) fn read_context(path: &str) -> Option<&'static str> {
-    // A Makefile below the top is told nothing, though an edit of it is held: the notice speaks of the root one.
-    let makefile_below = path.ends_with("/Makefile") && !root_makefile(path);
+    // A Makefile below the top is told nothing, though an edit of it is held: the notice speaks of the project's.
+    let makefile = l7r_text::makefile::top_of(path).is_some();
+    let makefile_below = makefile && !project_makefile(path);
     if !named(path) || budget(path) || makefile_below || scratch(path) {
         return None;
     }
     Some(if path.ends_with("/tests/rolls.py") {
         "This is the ROSTER OF ROLLED HAMLETS, and it is a GUARD file: an edit to it is refused unless the edit itself contains `GUARD_EDIT_OK: <reason>`, the reason two or more words. Before adding a row, read docs/guidance/engine/test-cost.md, \"The gate rolls only what 100% coverage strictly needs\": the gate rolls a map only for engine lines no other roll reaches. Pack the assertion onto a roll already made, make it a unit test, or move the test to tests/soak/ before you add a roll."
-    } else if path.ends_with("/Makefile") {
-        "This is the root Makefile, a GUARD file. It takes no GUARD_EDIT_OK comment: before editing it, run make guard-edit FILE=Makefile WHY=\"<why this edit is legitimate>\" - the reason goes in the guard log, and belongs in the commit message. Say which you are doing: fixing a guard that fires on correct work, adding a guard or an operation, or making a guard stop blocking something you want (that last one is what the rule exists to catch)."
+    } else if makefile {
+        "This is the project's Makefile or a scripts/make/ file it includes, a GUARD file. It takes no GUARD_EDIT_OK comment: before editing it, run make guard-edit FILE=<this file> WHY=\"<why this edit is legitimate>\"; put the reason in the commit message too. Say which you are doing: fixing a guard that fires on correct work, adding a guard or an operation, or making a guard stop blocking something you want."
     } else {
         "This is a GUARD file. An edit to it is refused unless the edit itself contains GUARD_EDIT_OK and a short reason, or make guard-edit FILE=<this file> WHY=\"<reason>\" ran first. Say which: fixing a guard that fires on correct work, adding a guard or an operation, or making a guard stop blocking something you want."
     })
@@ -499,13 +497,13 @@ Two words and eight characters is the whole bar (GM 2026-08-30, feature 170).";
 
 // PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
 const MAKEFILE_MARKER: &str =
-    "BLOCKED: this edit adds a GUARD_EDIT_OK comment to the root Makefile, which takes none.
+    "BLOCKED: this edit adds a GUARD_EDIT_OK comment to the Makefile or a scripts/make/ file, which take none.
 
 Take the marker out of the text and run this first, then make the same edit:
 
-    make guard-edit FILE=Makefile WHY=\"<why this edit is legitimate>\"
+    make guard-edit FILE=<this file> WHY=\"<why this edit is legitimate>\"
 
-The reason goes in the guard log; put it in the commit message too. (feature 170 amendment 1)";
+Put the reason in the commit message too.";
 
 // PROCESS: RECIPE_COMMENT_NEVER_RUNS.no_escape
 fn hazard_text(file: &str, found: &[String]) -> String {
@@ -536,7 +534,7 @@ fn no_marker_text(file: &str) -> String {
     if budget(file) {
         return budget_text(file);
     }
-    let marker = if root_makefile(&real_path(file)) {
+    let marker = if project_makefile(&real_path(file)) {
         "."
     } else {
         ", or put a new GUARD_EDIT_OK in the edit
@@ -600,7 +598,7 @@ pub(crate) fn judge(event: &Event, session: &Session, at: f64) -> Vec<Answer> {
     if !held(file) {
         return Vec::new();
     }
-    if root_makefile(&real_path(file)) && adds_marker(input) {
+    if project_makefile(&real_path(file)) && adds_marker(input) {
         return refuse("makefile-marker", MAKEFILE_MARKER.to_owned());
     }
     // PROCESS: GUARD_EDIT_STATES_REASON.reason_stated

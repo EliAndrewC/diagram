@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused"
-    },
-    {
       "file": "rust/gate/crates/checks/src/checks/md_size.rs",
       "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.appender_rolls"
     },
@@ -100,10 +96,13 @@
     {
       "file": "rust/guard/shared/records/src/ledger/folder.rs",
       "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.appender_rolls"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
@@ -153,7 +152,8 @@
     "rust/guard/shared/records/src/features/archive/tasks_parts.rs",
     "rust/guard/shared/records/src/features/archive/tasks_parts/tests.rs",
     "rust/guard/shared/records/src/ledger/folder.rs",
-    "rust/guard/shared/records/src/ledger/folder/tests.rs"
+    "rust/guard/shared/records/src/ledger/folder/tests.rs",
+    "scripts/make/gate.mk"
   ],
   "names": [
     {
@@ -339,10 +339,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
-    },
-    {
       "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/why.md",
       "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
     },
@@ -513,6 +509,10 @@
     {
       "file": "rust/guard/shared/records/src/ledger/folder/tests.rs",
       "rule": "MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
     }
   ]
 }

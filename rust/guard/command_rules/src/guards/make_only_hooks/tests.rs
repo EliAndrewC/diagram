@@ -250,7 +250,8 @@ fn the_recipes_are_read_as_make_writes_them() {
 #[test]
 fn a_target_line_is_read_as_the_pattern_read_it() {
     let pattern = re(r"^([a-z][\w-]*):(?!=)");
-    let makefile = include_str!("../../../../../../Makefile");
+    let makefile =
+        l7r_text::makefile::text(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..")).unwrap();
     let near = [
         "a:",
         "a:=1",
@@ -296,7 +297,10 @@ fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
     l7r_os::log::quiet();
     let d = l7r_os::tempdir::TempDir::new(&format!("guard-makeonly-{tag}"));
     std::fs::write(d.join("a.py"), "x").unwrap();
-    std::fs::write(d.join("Makefile"), MAKEFILE).unwrap();
+    // the targets stand in a file the Makefile includes (S1813)
+    std::fs::create_dir_all(d.join("scripts/make")).unwrap();
+    std::fs::write(d.join("scripts/make/x.mk"), MAKEFILE).unwrap();
+    std::fs::write(d.join("Makefile"), "include $(MAKE_PARTS)x.mk\n").unwrap();
     let held = d.canonicalize().unwrap();
     // the world stands for a project tree: under the temp directory a guard file's name would be scratch
     l7r_text::env::set("CLONE_MAIN", &held);
@@ -355,7 +359,7 @@ fn the_guard_file_refusal_says_its_route_once() {
         "BLOCKED: a GUARD FILE written from a shell command.",
         "make guard-edit FILE=<the guard file> WHY=\"<reason>\", then the Edit tool",
         "<command>  # GUARD_EDIT_OK: <reason, 2+ words>",
-        "a marker INSIDE the text written does not count. The root Makefile takes the first alone.",
+        "a marker INSIDE the text written does not count. The Makefile and scripts/make/ take the first alone.",
         "docs/settings/work-budget.json takes the comment alone, and never for a figure",
         "`make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`, its arguments in `make help`)",
     ] {
@@ -436,6 +440,7 @@ fn no_comment_passes_a_shell_write_of_the_root_makefile() {
     let d = world("root-makefile");
     l7r_os::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]);
     std::fs::create_dir_all(d.join("sub")).unwrap();
+    std::fs::create_dir_all(d.join("scripts/make")).unwrap();
     std::fs::write(d.join("w.py"), "open('Makefile', 'w').write('x')\n").unwrap();
     let full = d.join("Makefile").display().to_string();
     for cmd in [
@@ -447,10 +452,13 @@ fn no_comment_passes_a_shell_write_of_the_root_makefile() {
         "bash -c 'sed -i s/a/b/ Makefile'".to_owned(),
         "perl -e 'open(F, \">\", \"Makefile\")'".to_owned(),
         "for f in a.py Makefile; do sed -i s/a/b/ $f; done".to_owned(),
+        "sed -i s/a/b/ scripts/make/gate.mk".to_owned(),
+        "cd scripts/make && printf x >> gate.mk".to_owned(),
+        "python3 -c \"open('scripts/make/gate.mk','w').write('x')\"".to_owned(),
     ] {
         for comment in ["# GUARD_EDIT_OK: a reason here", "# GUARD_EDIT_OK"] {
             let got = run(&format!("{cmd} {comment}"), &d);
-            let said = refused(&got, "a shell write of the root Makefile");
+            let said = refused(&got, "a shell write of the Makefile");
             assert!(said, "{cmd} {comment}: {got:?}");
         }
     }
@@ -459,6 +467,8 @@ fn no_comment_passes_a_shell_write_of_the_root_makefile() {
     assert!(refused(&noted, "a GUARD FILE written"), "{noted:?}");
     for cmd in [
         "sed -i s/a/b/ sub/Makefile",
+        "sed -i s/a/b/ sub/x.mk",
+        "grep -n x scripts/make/gate.mk",
         "sed -i s/a/b/ docs/settings/work-budget.json",
         "sed -i s/a/b/ scripts/x-hooks.sh",
         "grep -n x Makefile",

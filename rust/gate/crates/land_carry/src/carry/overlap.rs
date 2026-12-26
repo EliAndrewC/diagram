@@ -73,7 +73,8 @@ pub fn class(path: &str) -> &'static str {
         "generated"
     } else if ext == "jsonl" || l7r_records::ledger::folder::is_ledger(path) {
         "record-log"
-    } else if REGISTRY.contains(&path)
+    } else if l7r_text::makefile::piece(path)
+        || REGISTRY.contains(&path)
         || path
             .strip_prefix("docs/process/")
             .is_some_and(|rest| rest.contains('/'))

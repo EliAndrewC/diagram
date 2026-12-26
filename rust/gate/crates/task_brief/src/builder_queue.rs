@@ -108,7 +108,7 @@ fn boards(
 
 // The make targets of the clone's Makefile, which the mechanism test reads a `make <target>` against.
 fn known(p: &Pool) -> BTreeSet<String> {
-    targets(&std::fs::read_to_string(p.clone.join("Makefile")).unwrap_or_default())
+    targets(&l7r_text::makefile::text(&p.clone).unwrap_or_default())
 }
 
 fn word(s: &State) -> String {

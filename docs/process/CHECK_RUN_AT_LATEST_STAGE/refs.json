@@ -2,18 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation, CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.documents_moved_keep_green"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
-    },
-    {
       "file": "docs/process/audits/builder-checks-comment-skip.md",
       "citation": "<!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing -->"
     },
@@ -68,10 +56,21 @@
     {
       "file": "scripts/gates/builder-green.sh",
       "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing, CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation, CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.documents_moved_keep_green"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/CLAUDE.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
@@ -110,6 +109,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
     "scripts/container/builder/common.md",
     "scripts/gates/builder-green.sh",
+    "scripts/make/builder-checks.mk",
     "tests/hooks/test-makefile-layout.sh"
   ],
   "names": [
@@ -248,26 +248,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
-    },
-    {
-      "file": "Makefile",
-      "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
-    },
-    {
-      "file": "Makefile",
-      "rule": "CHECK_RUN_AT_LATEST_STAGE.documents_moved_keep_green"
-    },
-    {
-      "file": "Makefile",
-      "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
-    },
-    {
-      "file": "Makefile",
-      "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
-    },
-    {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/CLAUDE.md",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
     },
@@ -374,6 +354,26 @@
     {
       "file": "scripts/gates/builder-green.sh",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.documents_moved_keep_green"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
     },
     {
       "file": "tests/hooks/test-makefile-layout.sh",

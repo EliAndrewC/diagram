@@ -39,9 +39,10 @@ pub fn repo(r: &Path) {
         "if __name__ == \"__main__\":\n    pass\n",
     );
     put(r, "scripts/tools/lint.py", "");
+    put(r, "Makefile", "include $(MAKE_PARTS)x.mk\n");
     put(
         r,
-        "Makefile",
+        "scripts/make/x.mk",
         "done: lint\nlint:\n\t@python3 scripts/tools/lint.py\nbuild:\n\t@sh scripts/util.sh\n",
     );
     put(r, ".claude/agents/rev.md", "");

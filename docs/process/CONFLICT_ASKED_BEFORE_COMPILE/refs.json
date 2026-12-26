@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
-    },
-    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
       "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
     },
@@ -40,10 +36,13 @@
     {
       "file": "scripts/gates/meets-staging.sh",
       "citation": "export GIT_OPTIONAL_LOCKS=0  # PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
@@ -53,6 +52,7 @@
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
     "scripts/gates/meets-staging.sh",
+    "scripts/make/builder-checks.mk",
     "tests/hooks/test-makefile-layout.sh"
   ],
   "names": [
@@ -79,10 +79,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
-    },
-    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
     },
@@ -141,6 +137,10 @@
     {
       "file": "scripts/gates/meets-staging.sh",
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
     },
     {
       "file": "tests/hooks/test-makefile-layout.sh",

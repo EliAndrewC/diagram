@@ -14,46 +14,6 @@
       "citation": "<!-- PROCESS: GM_REVIEW_AFTER_LANDING.for_gm_asked -->"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.answer_closes"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.answer_closes"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.decisions_listed_first"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.level_given"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.overturn_moves_row"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.question_judged"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.question_judged"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.review_recorded"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.rows_by_tool"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.seen_by_his_word"
-    },
-    {
       "file": "docs/process/feature-work/part-3.md",
       "citation": "<!-- PROCESS: GM_REVIEW_AFTER_LANDING.review_recorded -->"
     },
@@ -232,12 +192,51 @@
     {
       "file": "rust/guard/shared/records/src/gm_questions/due.rs",
       "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.whole_list_on_return"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.answer_closes"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.answer_closes"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.decisions_listed_first"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.level_given"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.overturn_moves_row"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.question_judged"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.question_judged"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.review_recorded"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.seen_by_his_word"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "citation": "# PROCESS: GM_REVIEW_AFTER_LANDING.rows_by_tool"
     }
   ],
   "named_by": [
     ".claude/agents/escalation-check.md",
     ".claude/agents/round-arbiter.md",
-    "Makefile",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
@@ -302,6 +301,8 @@
     "rust/guard/shared/records/src/gm_questions.rs",
     "rust/guard/shared/records/src/gm_questions/due.rs",
     "rust/guard/shared/records/src/gm_questions/tests.rs",
+    "scripts/make/gm.mk",
+    "scripts/make/tasks.mk",
     "tests/hooks/test-escalation-hooks.sh"
   ],
   "names": [
@@ -522,38 +523,6 @@
     {
       "file": ".claude/agents/round-arbiter.md",
       "rule": "GM_REVIEW_AFTER_LANDING.for_gm_asked"
-    },
-    {
-      "file": "Makefile",
-      "rule": "GM_REVIEW_AFTER_LANDING.answer_closes"
-    },
-    {
-      "file": "Makefile",
-      "rule": "GM_REVIEW_AFTER_LANDING.decisions_listed_first"
-    },
-    {
-      "file": "Makefile",
-      "rule": "GM_REVIEW_AFTER_LANDING.level_given"
-    },
-    {
-      "file": "Makefile",
-      "rule": "GM_REVIEW_AFTER_LANDING.overturn_moves_row"
-    },
-    {
-      "file": "Makefile",
-      "rule": "GM_REVIEW_AFTER_LANDING.question_judged"
-    },
-    {
-      "file": "Makefile",
-      "rule": "GM_REVIEW_AFTER_LANDING.review_recorded"
-    },
-    {
-      "file": "Makefile",
-      "rule": "GM_REVIEW_AFTER_LANDING.rows_by_tool"
-    },
-    {
-      "file": "Makefile",
-      "rule": "GM_REVIEW_AFTER_LANDING.seen_by_his_word"
     },
     {
       "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/ident.json",
@@ -862,6 +831,38 @@
     {
       "file": "rust/guard/shared/records/src/gm_questions/tests.rs",
       "rule": "GM_REVIEW_AFTER_LANDING.whole_list_on_return"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "rule": "GM_REVIEW_AFTER_LANDING.answer_closes"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "rule": "GM_REVIEW_AFTER_LANDING.decisions_listed_first"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "rule": "GM_REVIEW_AFTER_LANDING.level_given"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "rule": "GM_REVIEW_AFTER_LANDING.overturn_moves_row"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "rule": "GM_REVIEW_AFTER_LANDING.question_judged"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "rule": "GM_REVIEW_AFTER_LANDING.review_recorded"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "rule": "GM_REVIEW_AFTER_LANDING.seen_by_his_word"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "GM_REVIEW_AFTER_LANDING.rows_by_tool"
     },
     {
       "file": "tests/hooks/test-escalation-hooks.sh",

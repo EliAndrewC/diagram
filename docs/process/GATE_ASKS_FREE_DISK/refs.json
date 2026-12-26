@@ -3,14 +3,6 @@
   "citations": [
     {
       "file": "Makefile",
-      "citation": "# PROCESS: GATE_ASKS_FREE_DISK.asked_first"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GATE_ASKS_FREE_DISK.asked_first"
-    },
-    {
-      "file": "Makefile",
       "citation": "# PROCESS: GATE_ASKS_FREE_DISK.asked_first, GATE_ASKS_FREE_DISK.floor_waits_for_guard"
     },
     {
@@ -36,6 +28,14 @@
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
       "citation": "// PROCESS: GATE_ASKS_FREE_DISK.refusal_says_what_to_clear"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: GATE_ASKS_FREE_DISK.asked_first"
+    },
+    {
+      "file": "scripts/make/lane.mk",
+      "citation": "# PROCESS: GATE_ASKS_FREE_DISK.asked_first"
     }
   ],
   "named_by": [
@@ -53,6 +53,8 @@
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk/tests.rs",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead/tests.rs",
+    "scripts/make/gate.mk",
+    "scripts/make/lane.mk",
     "tests/hooks/test-l7r-guard.sh",
     "tests/hooks/test-scratch-sweep-hooks.sh"
   ],
@@ -166,6 +168,14 @@
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/dead/tests.rs",
       "rule": "GATE_ASKS_FREE_DISK.dead_builds_first"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "GATE_ASKS_FREE_DISK.asked_first"
+    },
+    {
+      "file": "scripts/make/lane.mk",
+      "rule": "GATE_ASKS_FREE_DISK.asked_first"
     },
     {
       "file": "tests/hooks/test-l7r-guard.sh",

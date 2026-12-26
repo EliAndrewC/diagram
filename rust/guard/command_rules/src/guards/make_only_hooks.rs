@@ -13,7 +13,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::{json, Value};
 
-use crate::guards::guard_file_hooks::{held, named, root_makefile};
+use crate::guards::guard_file_hooks::{held, named, project_makefile};
 use l7r_base::escape::{enough, escape_or_refuse, reasons_used, Escape};
 use l7r_base::make::{POS, PY};
 use l7r_base::state::field;
@@ -48,11 +48,12 @@ pub const GUARD: Guard = Guard {
 // `l7r-guard.sh`, the dispatcher's own suite, `tests/hooks/test-l7r-guard.sh`, would count as a guard file. It is the name's end alone: a
 // pattern that must cross the path before it writes `[\w./-]*` itself, and one that needs no path does not, since that run, tried again
 // from each byte of a path, is most of what a search costs.
-const GUARD_FILE: &str = r"(?:Makefile|-hooks\.sh|settings\.json|tests/rolls\.py|(?:docs/|\.)settings/(?:switches|work-budget)\.json|rust/guard/(?:[a-z_]+/){0,2}src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|rust/guard/(?:[a-z_]+/){0,2}Cargo\.toml|(?<![\w-])l7r-guard\.sh|(?<![\w-])l7r-hook(?![\w.-]))";
+const GUARD_FILE: &str = r"(?:Makefile|scripts/make/[\w-]+\.mk|-hooks\.sh|settings\.json|tests/rolls\.py|(?:docs/|\.)settings/(?:switches|work-budget)\.json|rust/guard/(?:[a-z_]+/){0,2}src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|rust/guard/(?:[a-z_]+/){0,2}Cargo\.toml|(?<![\w-])l7r-guard\.sh|(?<![\w-])l7r-hook(?![\w.-]))";
 // The names a command must hold before its writes are resolved: each guard file's last part alone, so that a write after a `cd` into
 // its directory (`cd docs/settings && cat > switches.json`) still names it.
-const GUARD_NAMES: [&str; 6] = [
+const GUARD_NAMES: [&str; 7] = [
     "Makefile",
+    ".mk",
     "-hooks.sh",
     "settings.json",
     "rolls.py",
@@ -311,14 +312,17 @@ fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize) -> bool {
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
-// Whether the command writes the root Makefile of a checkout, which no trailing comment passes: a write the walk places on it, a
+// Whether the command writes the root Makefile of a checkout or a piece of it, which no trailing comment passes: a write the walk places on it, a
 // Python program that names it and writes, or either inside a shell's body or a `for` loop. Only a write placed on that very file
 // counts: one the walk cannot place (`$F/Makefile`, a `find -exec`) keeps the comment, since the refusal it answers may be a fault.
-fn writes_root_makefile(cmd: &str, here: &str, depth: usize) -> bool {
-    if !cmd.contains("Makefile") && !cmd.contains("python") {
+fn writes_project_makefile(cmd: &str, here: &str, depth: usize) -> bool {
+    if !["Makefile", ".mk", "python"]
+        .iter()
+        .any(|w| cmd.contains(w))
+    {
         return false;
     }
-    let root = |p: &str| p.ends_with("/Makefile") && held(p) && root_makefile(p);
+    let root = |p: &str| held(p) && project_makefile(p);
     let home = std::env::var("HOME").unwrap_or_default();
     let Walk { targets, .. } = walk_scripts(cmd, Some(here), "", &home);
     let placed = targets.iter().filter(|t| t.how != "read").any(|t| {
@@ -328,7 +332,7 @@ fn writes_root_makefile(cmd: &str, here: &str, depth: usize) -> bool {
             |b| interp::program_names(&interp::code(b), at, true, false, &root).is_some(),
         )
     });
-    let inner = |body: &str| writes_root_makefile(body, here, depth + 1);
+    let inner = |body: &str| writes_project_makefile(body, here, depth + 1);
     placed
         || (depth < interp::DEPTH
             && (interp::bodies(cmd).iter().any(|(shell, body)| {
@@ -384,7 +388,7 @@ fn rewrite(input: &Value, command: &str, context: String) -> Vec<Answer> {
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
-const MAKEFILE_COMMENT: &str = "BLOCKED: a shell write of the root Makefile, which no GUARD_EDIT_OK comment passes.\n\nRun this instead:  make guard-edit FILE=Makefile WHY=\"<reason>\", then the Edit tool; run the rest of the command, if any, without the Makefile write.";
+const MAKEFILE_COMMENT: &str = "BLOCKED: a shell write of the Makefile or a scripts/make/ file, which no GUARD_EDIT_OK comment passes.\n\nRun this instead:  make guard-edit FILE=<that file> WHY=\"<reason>\", then the Edit tool; run the rest of the command, if any, without that write.";
 
 // What this guard needs from outside the call.
 pub(crate) struct Ctx {
@@ -429,7 +433,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
         "guard-edit-ok" => {
             // PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
             // asked before the reason, so that a bare comment is not told to add one that is then refused
-            if writes_root_makefile(cmd, &start, 0) {
+            if writes_project_makefile(cmd, &start, 0) {
                 fire("blocked", "root-makefile-comment");
                 return vec![Answer::Refuse(MAKEFILE_COMMENT.to_owned())];
             }
@@ -465,7 +469,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
         // twice. A marker inside the text being written does not count because a guard file's text may already hold one.
         "guard-write" => {
             fire("blocked", &verdict);
-            vec![Answer::Refuse(String::from("BLOCKED: a GUARD FILE written from a shell command.\n\nRun this instead:  make guard-edit FILE=<the guard file> WHY=\"<reason>\", then the Edit tool; or the same command ending in a trailing comment:  <command>  # GUARD_EDIT_OK: <reason, 2+ words>  - a marker INSIDE the text written does not count. The root Makefile takes the first alone. docs/settings/work-budget.json takes the comment alone, and never for a figure: that is written by `make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`, its arguments in `make help`)"))]
+            vec![Answer::Refuse(String::from("BLOCKED: a GUARD FILE written from a shell command.\n\nRun this instead:  make guard-edit FILE=<the guard file> WHY=\"<reason>\", then the Edit tool; or the same command ending in a trailing comment:  <command>  # GUARD_EDIT_OK: <reason, 2+ words>  - a marker INSIDE the text written does not count. The Makefile and scripts/make/ take the first alone. docs/settings/work-budget.json takes the comment alone, and never for a figure: that is written by `make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`, its arguments in `make help`)"))]
         }
         _ => Vec::new(),
     }

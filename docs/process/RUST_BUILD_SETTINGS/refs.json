@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
-    },
-    {
       "file": "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs",
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
     },
@@ -40,11 +36,14 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/shared.rs",
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.first_build_shared"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
     }
   ],
   "named_by": [
     ".cargo/config.toml",
-    "Makefile",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
@@ -70,7 +69,8 @@
     "rust/gate/crates/rustc/src/rustc/lint/rewrite.rs",
     "rust/gate/crates/rustc/src/rustc/shared.rs",
     "rust/gate/crates/rustc/src/rustc/tests/shared.rs",
-    "rust/gate/crates/rustc/src/rustc/tests/twice.rs"
+    "rust/gate/crates/rustc/src/rustc/tests/twice.rs",
+    "scripts/make/builder-checks.mk"
   ],
   "names": [
     {
@@ -776,10 +776,6 @@
       "rule": "RUST_BUILD_SETTINGS.linked_by_lld"
     },
     {
-      "file": "Makefile",
-      "rule": "RUST_BUILD_SETTINGS.one_feature_set"
-    },
-    {
       "file": "rust/Cargo.toml",
       "rule": "RUST_BUILD_SETTINGS.few_lints_allowed"
     },
@@ -833,6 +829,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/twice.rs",
+      "rule": "RUST_BUILD_SETTINGS.one_feature_set"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
       "rule": "RUST_BUILD_SETTINGS.one_feature_set"
     }
   ]

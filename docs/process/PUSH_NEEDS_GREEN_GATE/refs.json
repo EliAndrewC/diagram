@@ -2,22 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green"
-    },
-    {
       "file": "docs/process/iteration-loop.md",
       "citation": "<!-- PROCESS: PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing -->"
     },
@@ -102,12 +86,27 @@
       "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green"
     },
     {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green"
+    },
+    {
+      "file": "scripts/make/hooks-test.mk",
+      "citation": "# PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green"
+    },
+    {
       "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: PUSH_NEEDS_GREEN_GATE.stamp_escape"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/CHECK_PROVEN_TO_FIRE/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/ident.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
@@ -152,6 +151,8 @@
     "rust/gate/crates/tree/src/stamp/tests.rs",
     "rust/gate/crates/tree/src/state.rs",
     "rust/gate/crates/tree/src/state/tests/attempt.rs",
+    "scripts/make/gate.mk",
+    "scripts/make/hooks-test.mk",
     "scripts/sync-with-main.sh",
     "tests/hooks/test-parts.3.sh"
   ],
@@ -326,14 +327,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "Makefile",
-      "rule": "PUSH_NEEDS_GREEN_GATE.hooks_test_skipped"
-    },
-    {
-      "file": "Makefile",
-      "rule": "PUSH_NEEDS_GREEN_GATE.stamped_on_green"
-    },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/CLAUDE.md",
       "rule": "PUSH_NEEDS_GREEN_GATE.hooks_test_skipped"
@@ -512,6 +505,18 @@
     },
     {
       "file": "rust/gate/crates/tree/src/state/tests/attempt.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.stamped_on_green"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "PUSH_NEEDS_GREEN_GATE.hooks_test_skipped"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "PUSH_NEEDS_GREEN_GATE.stamped_on_green"
+    },
+    {
+      "file": "scripts/make/hooks-test.mk",
       "rule": "PUSH_NEEDS_GREEN_GATE.stamped_on_green"
     },
     {

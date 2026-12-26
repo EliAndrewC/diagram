@@ -15,11 +15,12 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 . "$HERE/seen.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # makefile_text, makefile_copy: the Makefile with its pieces (S1813)
 
 # a fixture tree: $1 its directory
 fixture() {
   local d=$1; mkdir -p "$d/scripts/gates" "$d/scripts/hooks"
-  cp "$SRC/Makefile" "$d/"
+  makefile_copy "$SRC" "$d"
   [ -e "$SRC/scripts/gates/static-run.sh" ] && cp "$SRC/scripts/gates/static-run.sh" "$d/scripts/gates/"
   git -C "$d" init -q
   # the stub gate: STUB_RED holds the words of each red step's call, one a line; STUB_WAIT_<k> makes a step wait for another's start

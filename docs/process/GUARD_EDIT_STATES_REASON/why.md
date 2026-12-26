@@ -24,8 +24,9 @@ holds a shell, so this one does not try: it makes such an edit deliberate, with 
   permit: a guard file there takes the marker in the edit, and a scratch copy needs nothing.
 - `makefile_permit_only`: every session reads the root Makefile, and most of its lines had become such markers, some no longer
   true. Other guard files may keep the marker, since their comments document their code. An edit that keeps a marker
-  it replaces adds none and is not refused for it. The rule has no escape: take the marker out, run `make guard-edit
-  FILE=Makefile WHY="<reason>"` and make the edit again. The code falls short of "the file holds none": no check reads the
+  it replaces adds none and is not refused for it. The files the
+  root one includes hold the targets that stood in it, so they are held as it is. The rule has no escape: take the marker out, run `make guard-edit
+  FILE=<the file> WHY="<reason>"` and make the edit again. The code falls short of "the file holds none": no check reads the
   file for a marker a shell write put there.
 - `budget_by_its_targets`: the budgets change on a review's verdict or the GM's own words, which the targets check and an edit
   cannot. An existing figure is changed with `make budget-change PHASE=<stage> TO=<ops> WORDS="<the GM's words>"`, and a first one is

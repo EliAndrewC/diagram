@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command"
-    },
-    {
       "file": "docs/process/worktrees/part-3.md",
       "citation": "<!-- PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command -->"
     },
@@ -110,12 +106,15 @@
       "citation": "# PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.asked_first"
     },
     {
+      "file": "scripts/make/tiers.mk",
+      "citation": "# PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command"
+    },
+    {
       "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.asked_first"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/history.md",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
@@ -198,6 +197,7 @@
     "scripts/container/builder-brief.md",
     "scripts/container/setup-dev-env.sh",
     "scripts/land-tooling.sh",
+    "scripts/make/tiers.mk",
     "scripts/sync-with-main.sh",
     "tests/hooks/sync-with-main-cases.land.sh",
     "tests/hooks/test-land-tooling.sh",
@@ -1207,10 +1207,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command"
-    },
-    {
       "file": "docs/process/claims-index.json",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.asked_first"
     },
@@ -1505,6 +1501,10 @@
     {
       "file": "scripts/land-tooling.sh",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.asked_first"
+    },
+    {
+      "file": "scripts/make/tiers.mk",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command"
     },
     {
       "file": "scripts/sync-with-main.sh",

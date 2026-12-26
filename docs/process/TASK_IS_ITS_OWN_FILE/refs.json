@@ -2,22 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: TASK_IS_ITS_OWN_FILE.long_docs_apart"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: TASK_IS_ITS_OWN_FILE.one_file_a_task"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: TASK_IS_ITS_OWN_FILE.speed_up_asked"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: TASK_IS_ITS_OWN_FILE.tokens_asked"
-    },
-    {
       "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.compiler_asked"
     },
@@ -96,11 +80,26 @@
     {
       "file": "rust/guard/shared/records/src/features/work_type.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.type_owed"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "citation": "# PROCESS: TASK_IS_ITS_OWN_FILE.long_docs_apart"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "citation": "# PROCESS: TASK_IS_ITS_OWN_FILE.one_file_a_task"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "citation": "# PROCESS: TASK_IS_ITS_OWN_FILE.speed_up_asked"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "citation": "# PROCESS: TASK_IS_ITS_OWN_FILE.tokens_asked"
     }
   ],
   "named_by": [
     ".claude/workflows/close-out.js",
-    "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
@@ -144,7 +143,8 @@
     "rust/guard/shared/records/src/features/task_view.rs",
     "rust/guard/shared/records/src/features/task_view/tests.rs",
     "rust/guard/shared/records/src/features/work_type.rs",
-    "rust/guard/shared/records/src/features/work_type/tests.rs"
+    "rust/guard/shared/records/src/features/work_type/tests.rs",
+    "scripts/make/tasks.mk"
   ],
   "names": [
     {
@@ -1622,22 +1622,6 @@
       "rule": "TASK_IS_ITS_OWN_FILE.labels_looked_at"
     },
     {
-      "file": "Makefile",
-      "rule": "TASK_IS_ITS_OWN_FILE.long_docs_apart"
-    },
-    {
-      "file": "Makefile",
-      "rule": "TASK_IS_ITS_OWN_FILE.one_file_a_task"
-    },
-    {
-      "file": "Makefile",
-      "rule": "TASK_IS_ITS_OWN_FILE.speed_up_asked"
-    },
-    {
-      "file": "Makefile",
-      "rule": "TASK_IS_ITS_OWN_FILE.tokens_asked"
-    },
-    {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "rule": "TASK_IS_ITS_OWN_FILE.compiler_asked"
     },
@@ -1832,6 +1816,22 @@
     {
       "file": "rust/guard/shared/records/src/features/work_type/tests.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.type_owed"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "TASK_IS_ITS_OWN_FILE.long_docs_apart"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "TASK_IS_ITS_OWN_FILE.one_file_a_task"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "TASK_IS_ITS_OWN_FILE.speed_up_asked"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "TASK_IS_ITS_OWN_FILE.tokens_asked"
     }
   ]
 }

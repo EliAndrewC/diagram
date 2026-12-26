@@ -2,18 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: LARGE_FILE_EDITED_BY_TOOL.live_claims_printed"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: LARGE_FILE_EDITED_BY_TOOL.moved_under_lock"
-    },
-    {
       "file": "docs/process/efficiency-tooling/part-4.md",
       "citation": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.edited_by_tool -->"
     },
@@ -108,10 +96,21 @@
     {
       "file": "scripts/container/page-session-rules.md",
       "citation": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused -->"
+    },
+    {
+      "file": "scripts/make/record.mk",
+      "citation": "# PROCESS: LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
+    },
+    {
+      "file": "scripts/make/record.mk",
+      "citation": "# PROCESS: LARGE_FILE_EDITED_BY_TOOL.live_claims_printed"
+    },
+    {
+      "file": "scripts/make/record.mk",
+      "citation": "# PROCESS: LARGE_FILE_EDITED_BY_TOOL.moved_under_lock"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/audits/citation-trials/523-T05.md",
@@ -132,6 +131,7 @@
     "rust/guard/tree_rules/src/guards/claims_file_hooks/tests.rs",
     "rust/guard/tree_rules/src/guards/claims_file_hooks/touch.rs",
     "scripts/container/page-session-rules.md",
+    "scripts/make/record.mk",
     "tests/hooks/test-claims-file-hooks.sh"
   ],
   "names": [
@@ -205,18 +205,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "Makefile",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
-    },
-    {
-      "file": "Makefile",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.live_claims_printed"
-    },
-    {
-      "file": "Makefile",
-      "rule": "LARGE_FILE_EDITED_BY_TOOL.moved_under_lock"
-    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
@@ -348,6 +336,18 @@
     {
       "file": "scripts/container/page-session-rules.md",
       "rule": "LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused"
+    },
+    {
+      "file": "scripts/make/record.mk",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock"
+    },
+    {
+      "file": "scripts/make/record.mk",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.live_claims_printed"
+    },
+    {
+      "file": "scripts/make/record.mk",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.moved_under_lock"
     },
     {
       "file": "tests/hooks/test-claims-file-hooks.sh",

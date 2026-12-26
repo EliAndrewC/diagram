@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: AGENT_STALL_REPORTED.status_on_ask"
-    },
-    {
       "file": "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
       "citation": "// PROCESS: AGENT_STALL_REPORTED.ack_ends_it"
     },
@@ -96,10 +92,13 @@
     {
       "file": "scripts/hooks/agent-stall-hooks.sh",
       "citation": "# PROCESS: AGENT_STALL_REPORTED.watched_midturn"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: AGENT_STALL_REPORTED.status_on_ask"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/HEADLESS_SESSION_RESUMED/history.md",
@@ -134,6 +133,7 @@
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/live.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs",
     "scripts/hooks/agent-stall-hooks.sh",
+    "scripts/make/gate.mk",
     "tests/hooks/cited-idents.sh",
     "tests/hooks/test-agent-stall-hooks.sh"
   ],
@@ -256,10 +256,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "Makefile",
-      "rule": "AGENT_STALL_REPORTED.status_on_ask"
-    },
     {
       "file": "docs/process/SESSION_SET_DOWN_CHECKED/ident.json",
       "rule": "AGENT_STALL_REPORTED.status_on_ask"
@@ -395,6 +391,10 @@
     {
       "file": "scripts/hooks/agent-stall-hooks.sh",
       "rule": "AGENT_STALL_REPORTED.watched_midturn"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "AGENT_STALL_REPORTED.status_on_ask"
     },
     {
       "file": "tests/hooks/test-agent-stall-hooks.sh",

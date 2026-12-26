@@ -218,7 +218,11 @@ fn crate_carry(tag: &str, rule: &str, conflict: bool) -> (l7r_os::tempdir::TempD
     let dir = repo(tag);
     let p: &Path = dir.path();
     l7r_gate_core::ci::fixtures::put(p, "rust/c/Cargo.toml", "[package]\nname = \"c\"\n");
-    l7r_gate_core::ci::fixtures::put(p, "Makefile", &format!("rust-compiles:\n\t{rule}\n"));
+    // the target stands in a file the Makefile includes (S1813), which the scratch repository must hold too
+    let parts = "MAKE_PARTS := scripts/make/\ninclude $(MAKE_PARTS)x.mk\n";
+    l7r_gate_core::ci::fixtures::put(p, "Makefile", parts);
+    let piece = format!("rust-compiles:\n\t{rule}\n");
+    l7r_gate_core::ci::fixtures::put(p, "scripts/make/x.mk", &piece);
     l7r_gate_core::ci::fixtures::put(p, "scripts/gates/rust-compiles.sh", "g\n");
     l7r_gate_core::ci::fixtures::put(p, "scripts/hooks/lib/build-slot.sh", "s\n");
     l7r_gate_core::ci::fixtures::put(p, "scripts/hooks/lib/build-slot-pool.sh", "p\n");

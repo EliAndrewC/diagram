@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: NO_POLLING.waiter_backgrounded"
-    },
-    {
       "file": "docs/process/NO_POLLING/assessments/2026-12-25/assessor.md",
       "citation": "<!-- PROCESS: NO_POLLING -->"
     },
@@ -180,10 +176,13 @@
     {
       "file": "scripts/container/builder/common.md",
       "citation": "<!-- PROCESS: NO_POLLING.review_waited_by_reply -->"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "citation": "# PROCESS: NO_POLLING.waiter_backgrounded"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -269,6 +268,7 @@
     "rust/guard/shared/lane/src/wait_for.rs",
     "rust/guard/shared/paths/src/coordinator.rs",
     "scripts/container/builder/common.md",
+    "scripts/make/gm.mk",
     "tests/hooks/test-builder-confine-hooks.sh",
     "tests/hooks/test-coordinator-hooks.sh",
     "tests/hooks/test-no-poll-hooks.sh"
@@ -464,10 +464,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "Makefile",
-      "rule": "NO_POLLING.waiter_backgrounded"
-    },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-no-history.md",
       "rule": "NO_POLLING.waiter_backgrounded"
@@ -759,6 +755,10 @@
     {
       "file": "scripts/container/builder/common.md",
       "rule": "NO_POLLING.review_waited_by_reply"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "rule": "NO_POLLING.waiter_backgrounded"
     },
     {
       "file": "tests/hooks/test-builder-confine-hooks.sh",

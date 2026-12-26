@@ -197,9 +197,8 @@ pub(super) fn makefile_for(cwd: &str, tree: &Path) -> String {
         .as_deref()
         .into_iter()
         .flat_map(Path::ancestors)
-        .map(|d| d.join("Makefile"))
-        .find(|f| f.is_file());
-    std::fs::read_to_string(found.unwrap_or_else(|| tree.join("Makefile"))).unwrap_or_default()
+        .find(|d| d.join("Makefile").is_file());
+    l7r_text::makefile::text(found.unwrap_or(tree)).unwrap_or_default()
 }
 
 // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.entry_point_rewritten

@@ -179,8 +179,8 @@ fn make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_
     let root = dir.path();
     let common = root.join(".git");
     git(root, &["config", "user.name", "Tester"]);
-    let makefile = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
-    std::fs::copy(&makefile, root.join("Makefile")).unwrap();
+    let tree = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    l7r_text::makefile::copy(&tree, root);
     let stub = root.join("scripts/gates/l7r-gate.sh");
     std::fs::create_dir_all(stub.parent().unwrap()).unwrap();
     let exe = std::env::current_exe().unwrap();

@@ -7,7 +7,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use super::{file_at, landing_recipes, LANDING_SCRIPTS};
+use super::{file_at, landing_recipes, makefile_at, LANDING_SCRIPTS};
 
 // The forms a shell script names its own directory by. The Makefile's recipes are read with no own directory: `$0` there is
 // the recipe's shell, no script's.
@@ -173,7 +173,7 @@ fn script_names(text: &str, own: Option<&str>) -> BTreeSet<String> {
 // The scripts the landing's recipes and the push's scripts name at `rev` (None: the working tree), and what each named shell
 // script names in its turn, each file read once.
 pub(super) fn landing_scripts(root: &Path, rev: Option<&str>) -> BTreeSet<String> {
-    let mut out = script_names(&landing_recipes(&file_at(root, rev, "Makefile")), None);
+    let mut out = script_names(&landing_recipes(&makefile_at(root, rev)), None);
     let mut todo: Vec<String> = LANDING_SCRIPTS.iter().map(|s| (*s).to_owned()).collect();
     todo.extend(out.iter().cloned());
     let mut read = BTreeSet::new();

@@ -135,6 +135,7 @@ fn prose_lines_both_sides_added_words_to_are_merged_by_words() {
         "carry-words",
         &[
             ("Makefile", [help, &ours(help), &theirs(help)]),
+            ("scripts/make/x.mk", [help, &ours(help), &theirs(help)]),
             ("rust/gate/CLAUDE.md", [row, &ours(row), &theirs(row)]),
             ("rust/pool.rs", [doc, &ours(doc), &theirs(doc)]),
         ],
@@ -143,10 +144,11 @@ fn prose_lines_both_sides_added_words_to_are_merged_by_words() {
     assert_eq!(out.lines().count(), 1);
     has(
         &out,
-        "; resolved Makefile (by words), rust/gate/CLAUDE.md (by words), rust/pool.rs (by words)\n",
+        "; resolved Makefile (by words), rust/gate/CLAUDE.md (by words), rust/pool.rs (by words), scripts/make/x.mk (by words)\n",
     );
     for (rel, base) in [
         ("Makefile", help),
+        ("scripts/make/x.mk", help),
         ("rust/gate/CLAUDE.md", row),
         ("rust/pool.rs", doc),
     ] {

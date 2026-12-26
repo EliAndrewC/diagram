@@ -14,7 +14,9 @@ fn put(root: &Path, rel: &str, text: &str) {
 fn clean() -> l7r_os::tempdir::TempDir {
     let r = scratch("signals");
     put(&r, ".claude/settings.json", "{\"hooks\":{\"PreToolUse\":[{\"hooks\":[{\"command\":\"scripts/hooks/foo-hooks.sh pretool\"}]}]}}\n");
-    put(&r, "Makefile", "done: lint\nlint:\n\t@python3 scripts/tools/lint.py\nquick:\n\t@true\ntick:\n\t@$(MAKE) sub\nsub:\n\t@true\n");
+    // the targets stand in a file the Makefile includes (S1813)
+    put(&r, "Makefile", "include $(MAKE_PARTS)x.mk\n");
+    put(&r, "scripts/make/x.mk", "done: lint\nlint:\n\t@python3 scripts/tools/lint.py\nquick:\n\t@true\ntick:\n\t@$(MAKE) sub\nsub:\n\t@true\n");
     put(
         &r,
         "scripts/hooks/foo-hooks.sh",

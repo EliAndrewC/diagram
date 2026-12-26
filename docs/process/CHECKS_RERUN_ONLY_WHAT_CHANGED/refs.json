@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests, CHECKS_RERUN_ONLY_WHAT_CHANGED.whole_left_to_coverage"
-    },
-    {
       "file": "docs/process/process-decisions/part-2.md",
       "citation": "<!-- PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.filtered_green_kept -->"
     },
@@ -100,10 +96,13 @@
     {
       "file": "rust/gate/crates/rustc_base/src/specs.rs",
       "citation": "// PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.specs_pick_no_test"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests, CHECKS_RERUN_ONLY_WHAT_CHANGED.whole_left_to_coverage"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -154,7 +153,8 @@
     "rust/gate/crates/rustc/src/rustc/tests/specs.rs",
     "rust/gate/crates/rustc/src/rustc/tests/stood.rs",
     "rust/gate/crates/rustc_base/src/specs.rs",
-    "rust/gate/crates/rustc_base/src/specs/tests.rs"
+    "rust/gate/crates/rustc_base/src/specs/tests.rs",
+    "scripts/make/builder-checks.mk"
   ],
   "names": [
     {
@@ -340,14 +340,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
-    },
-    {
-      "file": "Makefile",
-      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.whole_left_to_coverage"
-    },
-    {
       "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/why.md",
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.specs_pick_no_test"
     },
@@ -518,6 +510,14 @@
     {
       "file": "rust/gate/crates/rustc_base/src/specs/tests.rs",
       "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.specs_pick_no_test"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.builder_runs_reached_tests"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "CHECKS_RERUN_ONLY_WHAT_CHANGED.whole_left_to_coverage"
     }
   ]
 }

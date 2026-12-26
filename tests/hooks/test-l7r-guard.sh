@@ -464,7 +464,7 @@ check "its run: a build a call of no run asked for goes on" "$(building "$W/targ
 touch "$H"; wait "$other"; settle; rm -f "$H"
 check "its run: ...and the next call runs what it built" "$(run broken v35c 2>/dev/null):$(calls)" "v35 PreToolUse:1"
 # ...the runs of suites name themselves, and a suite run by hand is found: here the outermost is this one
-for f in Makefile tests/hooks/hookrun.sh; do grep -Eq 'gfresh=.*L7R_GUARD_RUN=\$+ .*L7R_GUARD_PRINT_FRESH=1' "$ROOT/$f" && ok || bad "its run: $f names its run"; done
+for f in scripts/make/hooks-test.mk tests/hooks/hookrun.sh; do grep -Eq 'gfresh=.*L7R_GUARD_RUN=\$+ .*L7R_GUARD_PRINT_FRESH=1' "$ROOT/$f" && ok || bad "its run: $f names its run"; done
 grep -q 'L7R_GUARD_RUN=\$\$ .*deps --check' "$ROOT/scripts/gates/static-run.sh" && ok || bad "its run: static-run.sh names its run"
 by=$(unset L7R_SUITE_BUILD; TOOLS_REAL=; tools_cargo() { :; }; tools_at() { :; }; tools_clone_of() { TOOLS_CLONE=; }; tools_builder_tree() { false; }; tools_newest() { false; }
   . "$ROOT/scripts/hooks/lib/suite-build.sh"; suite_kept "$W" l7r-guard "$W/suite.stamp" "" "$T/rust"; echo "$SUITE_BY")

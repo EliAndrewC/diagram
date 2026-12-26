@@ -2,14 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
-    },
-    {
       "file": "rust/gate/crates/plan/src/plan/rule.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
     },
@@ -32,10 +24,17 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start"
+    },
+    {
+      "file": "scripts/make/process.mk",
+      "citation": "# PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "citation": "# PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
@@ -53,7 +52,9 @@
     "rust/gate/crates/task_add/src/task_add/rule.rs",
     "rust/gate/crates/task_add/src/task_add/tests/rule.rs",
     "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
-    "rust/gate/crates/task_brief/src/builder_brief/rule/tests.rs"
+    "rust/gate/crates/task_brief/src/builder_brief/rule/tests.rs",
+    "scripts/make/process.mk",
+    "scripts/make/tasks.mk"
   ],
   "names": [
     {
@@ -106,14 +107,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "Makefile",
-      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
-    },
-    {
-      "file": "Makefile",
-      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
-    },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
@@ -181,6 +174,14 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/rule/tests.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start"
+    },
+    {
+      "file": "scripts/make/process.mk",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
     }
   ]
 }

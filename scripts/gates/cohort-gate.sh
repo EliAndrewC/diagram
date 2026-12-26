@@ -18,7 +18,7 @@ CO_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # A tree with no landing cohort to roll (the guard suites' fixtures: no Makefile, or one without the target) is silent, as
 # claims-gate is on a tree with no engine. Keyed on the TARGET, not on l7r/diagram: a fixture holding l7r/diagram wakes every
 # push check that imports the engine.
-grep -qs '^cohort-landing:' "$ROOT/Makefile" || exit 0
+grep -qsh '^cohort-landing:' "$ROOT/Makefile" "$ROOT"/scripts/make/*.mk || exit 0
 # PROCESS: NO_KNOWN_REGRESSION_LANDS.off_at_rust_only
 # AT rust-only NO LANDING OWES THE COHORT (feature 444 FR-023), so the check is not run (feature 449 T223): `l7r-gate cohort check`
 # turns every refusal into a note there, at 17.7 s warm (measured 2026-11-19) on every GATED push for notes alone. The gate was silent

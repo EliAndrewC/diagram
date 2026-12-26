@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason"
-    },
-    {
       "file": "docs/guidance/research/research-doctrine.md",
       "citation": "<!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.boxes_answered -->"
     },
@@ -120,10 +116,13 @@
     {
       "file": "rust/guard/tree_rules/src/guards/research_switch_hooks.rs",
       "citation": "// PROCESS: `RESEARCH_WAITS_ON_SWITCH`"
+    },
+    {
+      "file": "scripts/make/switches.mk",
+      "citation": "# PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/guidance/research/research-doctrine.md",
     "docs/guidance/research/research-doctrine/part-4.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
@@ -177,6 +176,7 @@
     "rust/guard/shared/records/src/features/open_work/tests.rs",
     "rust/guard/tree_rules/src/guards/research_switch_hooks.rs",
     "rust/guard/tree_rules/src/guards/research_switch_hooks/tests.rs",
+    "scripts/make/switches.mk",
     "tests/hooks/test-research-switch-hooks.sh"
   ],
   "names": [
@@ -366,10 +366,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "Makefile",
-      "rule": "RESEARCH_WAITS_ON_SWITCH.thrown_with_reason"
-    },
     {
       "file": "docs/guidance/research/research-doctrine.md",
       "rule": "RESEARCH_WAITS_ON_SWITCH.boxes_answered"
@@ -593,6 +589,10 @@
     {
       "file": "rust/guard/tree_rules/src/guards/research_switch_hooks/tests.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.waiter_asked"
+    },
+    {
+      "file": "scripts/make/switches.mk",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.thrown_with_reason"
     },
     {
       "file": "tests/hooks/test-research-switch-hooks.sh",

@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: STATIC_RUNS_PER_TASK.third_run_refused"
-    },
-    {
       "file": "docs/process/feature-work/part-3.md",
       "citation": "<!-- PROCESS: STATIC_RUNS_PER_TASK.count_from_landing -->"
     },
@@ -72,10 +68,13 @@
     {
       "file": "scripts/container/builder/common.md",
       "citation": "<!-- PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused -->"
+    },
+    {
+      "file": "scripts/make/rust.mk",
+      "citation": "# PROCESS: STATIC_RUNS_PER_TASK.third_run_refused"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
@@ -107,6 +106,7 @@
     "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs",
     "rust/guard/shared/records/src/features/marks.rs",
     "scripts/container/builder/common.md",
+    "scripts/make/rust.mk",
     "tests/hooks/test-static-runs-hooks.sh"
   ],
   "names": [
@@ -232,10 +232,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "Makefile",
-      "rule": "STATIC_RUNS_PER_TASK.third_run_refused"
-    },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/CLAUDE.md",
       "rule": "STATIC_RUNS_PER_TASK.third_run_refused"
@@ -371,6 +367,10 @@
     {
       "file": "scripts/container/builder/common.md",
       "rule": "STATIC_RUNS_PER_TASK.foreground_closing_refused"
+    },
+    {
+      "file": "scripts/make/rust.mk",
+      "rule": "STATIC_RUNS_PER_TASK.third_run_refused"
     },
     {
       "file": "tests/hooks/test-static-runs-hooks.sh",

@@ -62,10 +62,6 @@
       "citation": "<!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.request_frozen -->"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: SPEC_AMENDMENT_ONE_CYCLE.earlier_reply_skipped"
-    },
-    {
       "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t390-spec-amend-rounds/rounds.sh",
       "citation": "# PROCESS: SPEC_AMENDMENT_ONE_CYCLE.one_drafter_kept"
     },
@@ -80,13 +76,16 @@
     {
       "file": "rust/guard/session/src/guards/review_round_hooks.rs",
       "citation": "// PROCESS: SPEC_AMENDMENT_ONE_CYCLE.request_frozen"
+    },
+    {
+      "file": "scripts/make/reviews.mk",
+      "citation": "# PROCESS: SPEC_AMENDMENT_ONE_CYCLE.earlier_reply_skipped"
     }
   ],
   "named_by": [
     ".claude/agents/spec-amend.md",
     ".claude/agents/spec-cycle.md",
     ".claude/agents/spec-fidelity-verify.md",
-    "Makefile",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t390-spec-amend-rounds/rounds.sh",
@@ -99,7 +98,8 @@
     "rust/gate/crates/wait_reply/src/wait_reply.rs",
     "rust/gate/crates/wait_reply/src/wait_reply/tests.rs",
     "rust/guard/session/src/guards/review_round_hooks.rs",
-    "rust/guard/session/src/guards/review_round_hooks/frozen_tests.rs"
+    "rust/guard/session/src/guards/review_round_hooks/frozen_tests.rs",
+    "scripts/make/reviews.mk"
   ],
   "names": [
     {
@@ -257,10 +257,6 @@
       "rule": "SPEC_AMENDMENT_ONE_CYCLE.request_frozen"
     },
     {
-      "file": "Makefile",
-      "rule": "SPEC_AMENDMENT_ONE_CYCLE.earlier_reply_skipped"
-    },
-    {
       "file": "docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t390-spec-amend-rounds/rounds.sh",
       "rule": "SPEC_AMENDMENT_ONE_CYCLE.one_drafter_kept"
     },
@@ -291,6 +287,10 @@
     {
       "file": "rust/guard/session/src/guards/review_round_hooks/frozen_tests.rs",
       "rule": "SPEC_AMENDMENT_ONE_CYCLE.request_frozen"
+    },
+    {
+      "file": "scripts/make/reviews.mk",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.earlier_reply_skipped"
     }
   ]
 }

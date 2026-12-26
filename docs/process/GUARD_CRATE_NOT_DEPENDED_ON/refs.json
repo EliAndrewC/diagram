@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
-    },
-    {
       "file": "rust/gate/crates/checks/src/checks/guard_deps.rs",
       "citation": "// PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.every_manifest_read"
     },
@@ -56,10 +52,13 @@
     {
       "file": "scripts/gates/static-run.sh",
       "citation": "# PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
     "docs/process/CRATE_SPLIT_BY_ITS_USERS/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -79,7 +78,8 @@
     "rust/gate/crates/review_ledger/src/reviews/ledger_passes/left/whose.rs",
     "rust/guard/CLAUDE.md",
     "rust/guard/Cargo.toml",
-    "scripts/gates/static-run.sh"
+    "scripts/gates/static-run.sh",
+    "scripts/make/gate.mk"
   ],
   "names": [
     {
@@ -173,10 +173,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
-    },
-    {
       "file": "docs/process/claims-index.json",
       "rule": "GUARD_CRATE_NOT_DEPENDED_ON.every_manifest_read"
     },
@@ -250,6 +246,10 @@
     },
     {
       "file": "scripts/gates/static-run.sh",
+      "rule": "GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
+    },
+    {
+      "file": "scripts/make/gate.mk",
       "rule": "GUARD_CRATE_NOT_DEPENDED_ON.no_dependent"
     }
   ]

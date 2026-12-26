@@ -44,6 +44,7 @@ without the root CLAUDE.md (`docs/process/audits/builder-agent.md`). What it nee
   no bare `cd`; nothing against `/host-l7r-repo`. Never append `; echo $?` to a backgrounded command or pipe a gate into `tail`
   before `&&` - both report success on failure; log to a file and read its tail.
 - Indexes: a folder's own `CLAUDE.md` (`rust/guard/`, `l7r/diagram/`, `research/`) is attached when you read a file under it.
+  A make target's recipe is in `scripts/make/`, not the root `Makefile`: `grep -n -A12 '^<target>:' scripts/make/*.mk` finds it.
 
 <!-- PROCESS: BUILDER_CONTEXT_CAP.stop_point_split -->
 <!-- PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band -->

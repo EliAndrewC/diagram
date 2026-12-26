@@ -42,8 +42,8 @@ mod e2e {
         let dir = l7r_os::tempdir::TempDir::new("ledger-owed-recipe");
         let root = dir.path();
         git(root, &["init", "-q", "."]);
-        let makefile = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
-        std::fs::copy(&makefile, root.join("Makefile")).unwrap();
+        let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+        l7r_text::makefile::copy(&tree, root);
         std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
         write_executable(
             &root.join("scripts/gates/l7r-gate.sh"),

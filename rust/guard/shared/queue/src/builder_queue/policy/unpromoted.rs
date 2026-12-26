@@ -79,7 +79,10 @@ pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed
 fn targets_at(clone: &Path, rev: &str) -> BTreeSet<String> {
     super::super::memo::kept("makefile-targets", &clone.join(rev), || {
         l7r_lane_facts::builder_brief::targets(
-            &git_ok(clone, &["show", &format!("{rev}:Makefile")]).unwrap_or_default(),
+            &l7r_text::makefile::text_by(|path| {
+                git_ok(clone, &["show", &format!("{rev}:{path}")]).ok_or(())
+            })
+            .unwrap_or_default(),
         )
     })
 }
@@ -90,7 +93,7 @@ fn targets_at(clone: &Path, rev: &str) -> BTreeSet<String> {
 #[must_use]
 pub fn known(clone: &Path, develop: bool) -> BTreeSet<String> {
     let mut known = l7r_lane_facts::builder_brief::targets(
-        &std::fs::read_to_string(clone.join("Makefile")).unwrap_or_default(),
+        &l7r_text::makefile::text(clone).unwrap_or_default(),
     );
     if develop {
         known.extend(targets_at(clone, DEVELOP));
@@ -169,6 +172,7 @@ impl Staged {
                 &range,
                 "--",
                 "Makefile",
+                "scripts/make",
             ],
         )
         .unwrap_or_default();

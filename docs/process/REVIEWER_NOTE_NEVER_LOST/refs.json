@@ -6,10 +6,6 @@
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
-    },
-    {
       "file": "docs/process/process-idents/part-1.md",
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.one_place_for_notes -->"
     },
@@ -68,11 +64,14 @@
     {
       "file": "rust/gate/crates/review_owed/src/reviews/coverage.rs",
       "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.measurement_units_named"
+    },
+    {
+      "file": "scripts/make/reviews.mk",
+      "citation": "# PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
     }
   ],
   "named_by": [
     ".claude/agents/coverage-check.md",
-    "Makefile",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
@@ -91,7 +90,8 @@
     "rust/gate/crates/process_checks/src/checks/process_coverage/ratchet.rs",
     "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs",
     "rust/gate/crates/review_owed/src/reviews/coverage.rs",
-    "rust/gate/crates/review_owed/src/reviews/coverage/tests.rs"
+    "rust/gate/crates/review_owed/src/reviews/coverage/tests.rs",
+    "scripts/make/reviews.mk"
   ],
   "names": [
     {
@@ -181,10 +181,6 @@
       "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
     },
     {
-      "file": "Makefile",
-      "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
-    },
-    {
       "file": "docs/process/process-idents/part-1.md",
       "rule": "REVIEWER_NOTE_NEVER_LOST.one_place_for_notes"
     },
@@ -267,6 +263,10 @@
     {
       "file": "rust/gate/crates/review_owed/src/reviews/coverage/tests.rs",
       "rule": "REVIEWER_NOTE_NEVER_LOST.measurement_units_named"
+    },
+    {
+      "file": "scripts/make/reviews.mk",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
     }
   ]
 }

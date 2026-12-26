@@ -62,7 +62,8 @@ fn the_inventory_of_a_scratch_repository() {
         ".claude/settings.json",
         r#"{"hooks":{"PreToolUse":[{"hooks":[{"command":"scripts/hooks/foo-hooks.sh x"}]}],"Stop":[]}}"#,
     );
-    put(&r, "Makefile", "done: lint\n\t@true\nlint:\n\t@python3 scripts/tools/lint.py scripts/hooks/h.py scripts/./tools/gone.py\n");
+    put(&r, "Makefile", "include $(MAKE_PARTS)x.mk\n");
+    put(&r, "scripts/make/x.mk", "done: lint\n\t@true\nlint:\n\t@python3 scripts/tools/lint.py scripts/hooks/h.py scripts/./tools/gone.py\n");
     put(
         &r,
         "scripts/gates/a.py",

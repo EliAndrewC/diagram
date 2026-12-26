@@ -9,6 +9,7 @@
 # feature that motivated this one. A false positive here is a worse outcome than a false negative.
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
+source "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"  # makefile_text, makefile_copy: the Makefile with its pieces (S1813)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/make-only-hooks.sh"
 # GUARD_EDIT_OK: feature 164 - this guard RECORDS its firings now (feature 162's log), so the suite
@@ -151,7 +152,8 @@ check "the escape, with a reason"             ok      "sed -i 's/a/b/' scripts/h
 # text written (a whole-file rewrite carries the file's old markers), and the refusal says so
 check "an append marked as a trailing comment"  ok      "printf 'x' >> scripts/hooks/gate-hooks.sh  # GUARD_EDIT_OK: a measurement probe line"
 check "...but not on the root Makefile (522 T22)" blocked "printf 'x' >> Makefile  # GUARD_EDIT_OK: a measurement probe line"
-if grep -q "a shell write of the root Makefile" "$HOOK_ERR"; then echo "  ok      ...and the refusal says the comment does not pass it"; PASS=$((PASS+1)); else echo "  FAIL    ...the refusal does not say the comment does not pass it"; FAIL=$((FAIL+1)); fi
+check "...nor on a file it includes (S1813)" blocked "printf 'x' >> scripts/make/tasks.mk  # GUARD_EDIT_OK: a measurement probe line"
+if grep -q "a shell write of the Makefile or a scripts/make/ file" "$HOOK_ERR"; then echo "  ok      ...and the refusal says the comment does not pass it"; PASS=$((PASS+1)); else echo "  FAIL    ...the refusal does not say the comment does not pass it"; FAIL=$((FAIL+1)); fi
 check "an append marked in the text it writes"  blocked "printf '# GUARD_EDIT_OK: a measurement probe line' >> Makefile"
 if grep -q "a marker INSIDE the text written does not count" "$HOOK_ERR"; then echo "  ok      ...and the refusal names the trailing-comment form"; PASS=$((PASS+1)); else echo "  FAIL    ...the refusal does not name the trailing-comment form"; FAIL=$((FAIL+1)); fi  # GUARD_EDIT_OK: hour:383@4
 check "...and the bare append"                  blocked "printf 'x' >> Makefile"
@@ -374,7 +376,7 @@ echo "6. FREE TEXT REACHES A RECIPE'S TOOL UNCHANGED, THE SHELL NEVER READING IT
 # `make claims-bundle UNITS="...the required item is \`well\`"` ran `well`: the recipe put $(UNITS) inside a double-quoted shell
 # word. The real Makefile (MAKEFILE_UNDER_TEST= runs this section on another copy, which is how its red was shown) is driven in a
 # throwaway repository whose gate is a stub that writes the arguments and environment it was handed, one a line.
-MK=${MAKEFILE_UNDER_TEST:-$HERE/../../Makefile}
+MK=${MAKEFILE_UNDER_TEST:-}; [ -n "$MK" ] || { MK="$GUARD_LOG_ROOT/makefile-whole"; makefile_text "$HERE/../.." > "$MK"; }
 FX="$GUARD_LOG_ROOT/make-fixture"; mkdir -p "$FX/scripts/gates" "$FX/docs/settings"; cp "$MK" "$FX/Makefile"; echo '{}' > "$FX/docs/settings/switches.json"
 cat > "$FX/scripts/gates/l7r-gate.sh" <<'STUB'
 #!/usr/bin/env bash
@@ -487,7 +489,7 @@ ruleless=$(comm -23 <(printf '%s\n' $phony) <(printf '%s\n' $rules) | tr '\n' ' 
 dead_make_names() {   # dead_make_names ROOT: "file:line: make NAME" for each name ROOT's Makefile has no rule for
   local r=$1 rl
   rl=$(awk '!/^[\t#.]/ && /^[^=]*[^:=]:([^=]|$)/ { s = $0; sub(/[ \t]*##.*/, "", s); i = index(s, ":")
-    if (substr(s, i + 1) ~ /=/) next; n = split(substr(s, 1, i - 1), w, /[ \t]+/); for (j = 1; j <= n; j++) if (w[j] != "") print w[j] }' "$r/Makefile" | sort -u)
+    if (substr(s, i + 1) ~ /=/) next; n = split(substr(s, 1, i - 1), w, /[ \t]+/); for (j = 1; j <= n; j++) if (w[j] != "") print w[j] }' <(makefile_text "$r") | sort -u)
   {
     ( cd "$r" && find rust/guard/src rust/gate/crates -name '*.rs' ! -name tests.rs ! -path '*/tests/*' ! -path '*/target/*' | sort ) | while read -r f; do
       awk -v F="$f" '/^[ \t]*#\[cfg\(test\)\]/ { exit } /^[ \t]*\/\// { next } { print F ":" NR ": " $0 }' "$r/$f"

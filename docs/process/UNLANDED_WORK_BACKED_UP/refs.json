@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP.saved_without_landing"
-    },
-    {
       "file": "docs/process/worktrees/part-3.md",
       "citation": "<!-- PROCESS: UNLANDED_WORK_BACKED_UP.backed_up_at_stop -->"
     },
@@ -56,6 +52,10 @@
     {
       "file": "scripts/land-tooling.sh",
       "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP.off_in_tool_trees"
+    },
+    {
+      "file": "scripts/make/upkeep.mk",
+      "citation": "# PROCESS: UNLANDED_WORK_BACKED_UP.saved_without_landing"
     },
     {
       "file": "scripts/sync-with-main.sh",
@@ -111,7 +111,6 @@
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/HISTORY_NEVER_REWRITTEN/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
     "docs/process/NO_LOCAL_BRANCHES/CLAUDE.md",
@@ -146,6 +145,7 @@
     "rust/guard/tree_rules/src/guards/no_branch_hooks/tests.rs",
     "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites.rs",
     "scripts/land-tooling.sh",
+    "scripts/make/upkeep.mk",
     "scripts/sync-with-main.sh",
     "tests/hooks/sync-with-main-cases.land.sh",
     "tests/hooks/test-land-tooling.sh",
@@ -238,10 +238,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "Makefile",
-      "rule": "UNLANDED_WORK_BACKED_UP.saved_without_landing"
-    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "UNLANDED_WORK_BACKED_UP.backed_up_at_stop"
@@ -341,6 +337,10 @@
     {
       "file": "scripts/land-tooling.sh",
       "rule": "UNLANDED_WORK_BACKED_UP.off_in_tool_trees"
+    },
+    {
+      "file": "scripts/make/upkeep.mk",
+      "rule": "UNLANDED_WORK_BACKED_UP.saved_without_landing"
     },
     {
       "file": "scripts/sync-with-main.sh",

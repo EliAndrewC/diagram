@@ -182,8 +182,16 @@ fn a_task_naming_a_target_only_staging_holds_waits_for_its_promotion_then_is_a_f
         &clone,
         &["update-ref", "refs/heads/develop", "refs/heads/staging"],
     );
-    put(&clone.join("Makefile"), "lane-eject:\n");
-    git(&clone, &["add", "Makefile"]);
+    // the target stands in a file the Makefile includes (S1813): the commit that added it to that file is the one named
+    put(&clone.join("Makefile"), "include $(MAKE_PARTS)x.mk\n");
+    put(&clone.join("scripts/make/x.mk"), "other:\n");
+    git(&clone, &["add", "Makefile", "scripts/make/x.mk"]);
+    git(
+        &clone,
+        &["commit", "-q", "-m", "477 T145: the file it includes"],
+    );
+    put(&clone.join("scripts/make/x.mk"), "other:\nlane-eject:\n");
+    git(&clone, &["add", "scripts/make/x.mk"]);
     git(&clone, &["commit", "-q", "-m", "477 T146: make lane-eject"]);
     let handed = git(&clone, &["rev-parse", "--short=10", "HEAD"]);
     git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);

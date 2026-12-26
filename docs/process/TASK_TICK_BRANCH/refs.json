@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging"
-    },
-    {
       "file": "docs/process/worktrees/part-5.md",
       "citation": "<!-- PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing -->"
     },
@@ -132,10 +128,13 @@
     {
       "file": "scripts/container/builder/measurement.md",
       "citation": "<!-- PROCESS: TASK_TICK_BRANCH.hand_in_accounts_for_tasks -->"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "citation": "# PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/gm-rulings/part-2.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
@@ -257,7 +256,8 @@
     "rust/guard/shared/queue/src/builder_queue/tests/elsewhere.rs",
     "rust/guard/shared/queue/src/builder_queue/tests/reads.rs",
     "rust/guard/shared/queue/src/builder_queue/tests/unlanded.rs",
-    "scripts/container/builder/measurement.md"
+    "scripts/container/builder/measurement.md",
+    "scripts/make/tasks.mk"
   ],
   "names": [
     {
@@ -1047,10 +1047,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
-    },
-    {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
@@ -1413,6 +1409,10 @@
     {
       "file": "scripts/container/builder/measurement.md",
       "rule": "TASK_TICK_BRANCH.hand_in_accounts_for_tasks"
+    },
+    {
+      "file": "scripts/make/tasks.mk",
+      "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
     }
   ]
 }

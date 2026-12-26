@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_history"
-    },
-    {
       "file": "rust/gate/crates/core/src/word_origin.rs",
       "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_history"
     },
@@ -120,10 +116,13 @@
     {
       "file": "rust/guard/shared/text/src/shape.rs",
       "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.executing_backtick"
+    },
+    {
+      "file": "scripts/make/record.mk",
+      "citation": "# PROCESS: SHELL_COMMAND_CHECKED_FIRST.whole_history"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/audits/citation-trials/524-T58.md",
     "docs/process/audits/history-search-bound.md",
@@ -156,7 +155,8 @@
     "rust/guard/command_rules/src/guards/shell_check_hooks/tests.rs",
     "rust/guard/shared/text/src/shape.rs",
     "rust/guard/src/guards/case_tables.rs",
-    "rust/guard/src/guards/case_tables/shell_check.rs"
+    "rust/guard/src/guards/case_tables/shell_check.rs",
+    "scripts/make/record.mk"
   ],
   "names": [
     {
@@ -285,10 +285,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "Makefile",
-      "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
-    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "SHELL_COMMAND_CHECKED_FIRST.coauthor_address"
@@ -511,6 +507,10 @@
     },
     {
       "file": "rust/guard/src/guards/case_tables/shell_check.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
+    },
+    {
+      "file": "scripts/make/record.mk",
       "rule": "SHELL_COMMAND_CHECKED_FIRST.whole_history"
     }
   ]

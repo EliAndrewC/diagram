@@ -39,7 +39,7 @@ pub fn source(file: &str) -> bool {
 // within a tree is asked with a leading `/` (`/Makefile`).
 #[must_use]
 pub fn named(file: &str) -> bool {
-    let guarded = file.ends_with("/Makefile")
+    let guarded = l7r_text::makefile::top_of(file).is_some()
         || hit(&HOOK_SCRIPT, file)
         || file.ends_with("/.claude/settings.json")
         || file.ends_with("/tests/rolls.py")

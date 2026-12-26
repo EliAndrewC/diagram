@@ -101,7 +101,7 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
 
 Full text: `docs/process/efficiency-tooling.md` ("Verification and iteration, from the root CLAUDE.md, in full").
 
-- Everything runs through `make` (each target's `##` line in the Makefile says what it takes): `make quick` while iterating,
+- Everything runs through `make` (each target's `##` line says what it takes; `scripts/make/CLAUDE.md` says which file holds it): `make quick` while iterating,
   `make done` once at the end, backgrounded, never polled; `make done` reports every failure together - fix them all, re-run once.
   A green check covers the map code (`rust/mode_a/`, `rust/phases/`) only while `make switches` shows `map-work` at `on`,
   but for the hamlet seeds `make done` rolls through `rust/phases/`.

@@ -60,7 +60,7 @@ pub(super) fn gather(
         book::lane::tag(lines, &lanes);
     })?;
     let window = (lo, got.window.1);
-    let makefile = std::fs::read_to_string(root.join("Makefile")).unwrap_or_default();
+    let makefile = l7r_text::makefile::text(root).unwrap_or_default();
     let goal = columns::default_goal(&makefile);
     // an agent's calls are asked one by one only where a warm brief splits them
     let each = columns::Each {

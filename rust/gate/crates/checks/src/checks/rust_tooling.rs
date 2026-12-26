@@ -189,7 +189,7 @@ fn problems(root: &Path) -> Vec<String> {
     {
         out.extend(inventory.as_deref().map(unproven).unwrap_or_default().into_iter().map(|r| format!("a Rust phase is in the tree, and the row `{r}` of {INVENTORY} is not proven - prove it on the phase (its check refuses a copy written to break it), then name it in the \"Proven on the fixture\" table of {PROVEN}")));
     }
-    if let Ok(makefile) = std::fs::read_to_string(root.join("Makefile")) {
+    if let Ok(makefile) = l7r_text::makefile::text(root) {
         out.extend(tool_targets(&makefile).into_iter().filter(|t| !targets.contains(t)).map(|t| format!("make {t}: its recipe runs a Python-only or Rust tool, and no row of {INVENTORY} names it")));
     }
     out

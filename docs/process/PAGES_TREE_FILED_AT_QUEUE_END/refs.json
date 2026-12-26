@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.own_door"
-    },
-    {
       "file": "rust/gate/crates/core/src/page_queue.rs",
       "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
     },
@@ -64,10 +60,13 @@
     {
       "file": "rust/gate/crates/pages/src/runner/work.rs",
       "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
+    },
+    {
+      "file": "scripts/make/tiers.mk",
+      "citation": "# PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.own_door"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
@@ -80,7 +79,8 @@
     "rust/gate/crates/land_filing/src/file_staged/tests/pages.rs",
     "rust/gate/crates/pages/src/runner.rs",
     "rust/gate/crates/pages/src/runner/work.rs",
-    "rust/gate/crates/pages/src/runner/work/tests.rs"
+    "rust/gate/crates/pages/src/runner/work/tests.rs",
+    "scripts/make/tiers.mk"
   ],
   "names": [
     {
@@ -178,10 +178,6 @@
   ],
   "rules": [
     {
-      "file": "Makefile",
-      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.own_door"
-    },
-    {
       "file": "rust/gate/crates/core/src/page_queue.rs",
       "rule": "PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
     },
@@ -260,6 +256,10 @@
     {
       "file": "rust/gate/crates/pages/src/runner/work/tests.rs",
       "rule": "PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
+    },
+    {
+      "file": "scripts/make/tiers.mk",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.own_door"
     }
   ]
 }

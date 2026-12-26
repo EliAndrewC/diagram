@@ -113,7 +113,7 @@ fi
 # GUARD_EDIT_OK: feature 385 T46 (the round arbiter's fix on hour:385-approach-checklist@17) - A LANDED MAKEFILE BRINGS ITS PAGE: the
 # worktree regenerates main's make-targets page, but the clone's own copy stayed stale, and the clone's next push refused it. So a
 # Makefile in FILES lands only with the clone's page current, and that page lands beside it.
-if grep -qx 'Makefile' <<< "$(printf '%s\n' "$@")"; then
+if grep -qxE 'Makefile|scripts/make/[^/]+\.mk' <<< "$(printf '%s\n' "$@")"; then
   ( cd "$ROOT" && eval "${LAND_TOOLING_DOCS_CHECK:-scripts/gates/l7r-gate.sh make-docs . --check}" ) >/dev/null 2>&1 \
     || die "docs/generated/make-targets.html is stale against the clone's Makefile - run \`make docs\`, commit the page, and land again"
   if ! grep -qx 'docs/generated/make-targets.html' <<< "$(printf '%s\n' "$@")" && ! git -C "$ROOT" diff --quiet "$base" "$SRC" -- docs/generated/make-targets.html 2>/dev/null; then
@@ -199,7 +199,7 @@ if ! git -C "$WT" apply --index "$patch" 2>/dev/null; then
   git -C "$WT" apply --index "$patch" 2>&1 | sed 's/^/  /' >&2
   [ "${PIPESTATUS[0]}" -eq 0 ] || die "FILES do not apply cleanly onto the latest main even after merging it - run scripts/sync-with-main.sh sync-in, then run this again"
 fi
-case " $* " in *" Makefile "*) ( cd "$WT" && make -s docs >/dev/null 2>&1 ) && git -C "$WT" add docs/generated/make-targets.html 2>/dev/null ;; esac
+case " $* " in *" Makefile "*|*" scripts/make/"*.mk" "*) ( cd "$WT" && make -s docs >/dev/null 2>&1 ) && git -C "$WT" add docs/generated/make-targets.html 2>/dev/null ;; esac
 subjects=$(git -C "$ROOT" log --format='- %s' "$base".."$SRC" -- "$@" | head -20)
 msg=$(printf 'Tooling from %s, landed alone mid-feature (make land-tooling, feature 379)\n\n%s\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n' "$(basename "$ROOT")" "$subjects")
 [ "$SRC" = HEAD ] || msg=$(printf 'Tooling from a [blocking] hand-in, landed at once by land-tooling'"'"'s route (make builder-done, feature 468 T46)\n\n%s\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n' "$subjects")

@@ -28,7 +28,7 @@ pub(super) const LINE_SHOWN: usize = 300;
 
 // Whether a citing file is left out of the scan: the Makefile and a document.
 fn left_out(file: &str) -> bool {
-    file == "Makefile"
+    l7r_text::makefile::holds(file)
         || Path::new(file)
             .extension()
             .is_some_and(|e| e.eq_ignore_ascii_case("md"))

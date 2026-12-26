@@ -85,3 +85,26 @@ fn at_staged_the_script_form_is_the_clone_s_launcher_its_stale_tool_allowed() {
         &format!("cd {t} && MSG='9001 T01: the work' GUARD='the reason' L7R_GATE_STALE_OK=1 {r}/scripts/gates/l7r-gate.sh land --hand-in T01 9001 (make cannot parse"),
     );
 }
+
+// A conflict in a file the Makefile includes (S1813) stops make as one in the Makefile does: the script's form is printed, and the
+// permit names that file.
+#[test]
+fn a_conflict_in_a_file_the_makefile_includes_prints_the_script_s_form_too() {
+    let (_dir, root, tree) = pool("hand-in-makefile-piece");
+    let piece = "scripts/make/x.mk";
+    let base = [
+        ("Makefile", "include $(MAKE_PARTS)x.mk\n"),
+        (piece, "all:\n\t@echo base\n"),
+    ];
+    commit(&root, "the Makefile", &base);
+    handed_out(&root, &tree);
+    commit(&root, "the clone's", &[(piece, "all:\n\t@echo clone\n")]);
+    put(&tree, piece, "all:\n\t@echo builder\n");
+    let args = ["T01".to_owned(), "9001".to_owned()];
+    let words = ("9001 T01: the work", "the reason", "");
+    let said = run(&args, &tree, words, &CLONE, &super::clear);
+    nothing_done(&root, &said, 2, "hand-in: STOPPED - nothing committed: ");
+    let t = tree.display();
+    has(&said.stderr, &format!("permit grant {t}/{piece} "));
+    assert!(!said.stderr.contains(MAKE), "{}", said.stderr);
+}

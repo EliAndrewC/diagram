@@ -26,10 +26,6 @@
       "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.paperwork_own_tree -->"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
-    },
-    {
       "file": "docs/process/worktrees/part-3.md",
       "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.pool_trees -->"
     },
@@ -118,6 +114,10 @@
       "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.builder_confined -->"
     },
     {
+      "file": "scripts/make/trees.mk",
+      "citation": "# PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
       "file": "scripts/sync-with-main.sh",
       "citation": "# PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
     }
@@ -127,7 +127,6 @@
     ".claude/agents/spec-cycle.md",
     ".claude/agents/verdict-apply.md",
     ".settings/tested-behaviors-baseline.jsonl",
-    "Makefile",
     "docs/process/BUILDER_CONTEXT_CAP/history.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
@@ -214,6 +213,7 @@
     "rust/guard/tree_rules/src/guards/spec_commit_hooks/tests.rs",
     "scripts/container/builder-brief.md",
     "scripts/container/builder/common.md",
+    "scripts/make/trees.mk",
     "scripts/sync-with-main.sh",
     "tests/hooks/test-builder-confine-hooks.sh",
     "tests/hooks/test-builder-pool-hooks.sh",
@@ -511,10 +511,6 @@
       "rule": "WHO_MAY_WRITE_WHERE.paperwork_own_tree"
     },
     {
-      "file": "Makefile",
-      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
-    },
-    {
       "file": "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/CLAUDE.md",
       "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
     },
@@ -669,6 +665,10 @@
     {
       "file": "scripts/container/builder/common.md",
       "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
+      "file": "scripts/make/trees.mk",
+      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
       "file": "scripts/sync-with-main.sh",

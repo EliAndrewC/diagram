@@ -2,14 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: FILE_LINE_CAP.over_bar_refused"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: FILE_LINE_CAP.reason_in_file"
-    },
-    {
       "file": "docs/guidance/engine/rust-code.md",
       "citation": "<!-- PROCESS: FILE_LINE_CAP.over_bar_refused -->"
     },
@@ -88,10 +80,17 @@
     {
       "file": "scripts/gates/static-run.sh",
       "citation": "# PROCESS: FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "scripts/make/upkeep.mk",
+      "citation": "# PROCESS: FILE_LINE_CAP.reason_in_file"
     }
   ],
   "named_by": [
-    "Makefile",
     "docs/guidance/engine/rust-code.md",
     "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
     "docs/process/CODE_COMMENT_SAYS_WHY/refs.json",
@@ -120,7 +119,9 @@
     "rust/gate/crates/checks/src/checks/file_scale/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/owed/src/record/owed/tests.rs",
-    "scripts/gates/static-run.sh"
+    "scripts/gates/static-run.sh",
+    "scripts/make/gate.mk",
+    "scripts/make/upkeep.mk"
   ],
   "names": [
     {
@@ -129,7 +130,15 @@
     },
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
       "name": "S1327"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "S1813"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
@@ -194,17 +203,13 @@
     {
       "file": "docs/process/FILE_LINE_CAP/measurements/results/2026-12-24T06-16-21Z/commands.txt",
       "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/why.md",
+      "name": "scripts/make"
     }
   ],
   "rules": [
-    {
-      "file": "Makefile",
-      "rule": "FILE_LINE_CAP.over_bar_refused"
-    },
-    {
-      "file": "Makefile",
-      "rule": "FILE_LINE_CAP.reason_in_file"
-    },
     {
       "file": "docs/guidance/engine/rust-code.md",
       "rule": "FILE_LINE_CAP.over_bar_refused"
@@ -300,6 +305,14 @@
     {
       "file": "scripts/gates/static-run.sh",
       "rule": "FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "scripts/make/upkeep.mk",
+      "rule": "FILE_LINE_CAP.reason_in_file"
     }
   ]
 }

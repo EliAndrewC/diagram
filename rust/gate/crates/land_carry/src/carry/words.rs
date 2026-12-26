@@ -29,7 +29,7 @@ pub(super) enum Prose {
 // The kind of the file at `path`, or None where its prose is not merged by words.
 pub fn kind(path: &str) -> Option<Prose> {
     let name = path.rsplit('/').next().unwrap_or(path);
-    if name == "Makefile" {
+    if name == "Makefile" || l7r_text::makefile::piece(path) {
         return Some(Prose::Makefile);
     }
     match name.rsplit_once('.').map(|(_, ext)| ext) {

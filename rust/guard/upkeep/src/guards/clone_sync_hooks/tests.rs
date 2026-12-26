@@ -729,8 +729,8 @@ fn the_entry_passes_a_command_it_has_no_word_on() {
 // The list is a cache of the Makefile's test targets, not a roster to trust: a name no target bears would notice nothing.
 #[test]
 fn every_test_target_named_is_a_target_of_the_makefile() {
-    let makefile =
-        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../Makefile")).unwrap();
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../..");
+    let makefile = l7r_text::makefile::text(std::path::Path::new(root)).unwrap();
     let missing: Vec<&&str> = super::BEHIND_TEST_TARGETS
         .iter()
         .filter(|t| !makefile.lines().any(|l| l.starts_with(&format!("{t}:"))))

@@ -143,7 +143,7 @@ measurement, or where that base is not a commit the clone holds. Pinned by `a_la
 A SETTING is a tooling knob whose value is a number: in `rust/gate/` and `rust/guard/`, outside test files, a `const` or `static`
 item whose initializer holds a numeric literal (`Duration::from_secs(160)`, an array and `256 * 1024` included; a digit in a
 string, a character or a comment is none), read by the claims crate's Rust item reader, which does not enter a function's body or
-a `mod` block; in the root `Makefile` a whole line `NAME = <number>`; under `scripts/` a whole line `NAME=<number>`; and in both a
+a `mod` block; in the root `Makefile` and the files it includes, `scripts/make/*.mk`, a whole line `NAME = <number>`; under `scripts/` a whole line `NAME=<number>`; and in both a
 default `${NAME:-<number>}` or `${NAME-<number>}` with an upper-case NAME, one setting per file, name and default however often it
 is read. A number has at most one decimal part, so a version is none.
 

@@ -146,7 +146,7 @@ tools_shell() {
   git -C "$clone" cat-file -e "$sha:scripts/hooks/l7r-kept.sh" 2>/dev/null || return 0
   main=$(git -C "$clone" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); main=${main%/.git}
   while IFS= read -r p; do paths+=("$p"); done < <(git -C "$clone" ls-tree --name-only "$sha" -- \
-    scripts/hooks scripts/container scripts/gates/l7r-gate.sh Makefile research/blocked-domains.json 2>/dev/null)
+    scripts/hooks scripts/container scripts/gates/l7r-gate.sh Makefile scripts/make research/blocked-domains.json 2>/dev/null)
   if ! git -C "$clone" archive "$sha" -- "${paths[@]}" 9>&- | tar -x -C "$to" 9>&-; then TOOLS_SHELL_WHY="could not be copied"
   elif tools_shell_passes "$to"; then printf '%s\n' "$main" > "$to/main-checkout"; return 0
   fi

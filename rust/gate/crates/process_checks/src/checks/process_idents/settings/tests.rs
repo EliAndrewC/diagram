@@ -65,6 +65,13 @@ fn a_new_uncited_setting_of_each_kind_is_refused_and_a_cited_one_passes() {
         &format!("QUICK_BUDGET = 60 {}\n", mark("#", "GUESS")),
         "QUICK_BUDGET",
     );
+    // a file the Makefile includes writes a setting as the Makefile does (S1813)
+    each_kind_refused_and_passed(
+        "scripts/make/x.mk",
+        "SIDE_BUDGET = 60\n",
+        &format!("SIDE_BUDGET = 60 {}\n", mark("#", "GUESS")),
+        "SIDE_BUDGET",
+    );
     each_kind_refused_and_passed(
         "scripts/a.sh",
         "export SLOTS=2\n",

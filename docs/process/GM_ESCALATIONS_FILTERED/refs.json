@@ -38,26 +38,6 @@
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
-    },
-    {
-      "file": "Makefile",
-      "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled"
-    },
-    {
       "file": "docs/process/feature-work/part-4.md",
       "citation": "<!-- PROCESS: GM_ESCALATIONS_FILTERED.review_filtered -->"
     },
@@ -316,6 +296,26 @@
     {
       "file": "rust/guard/shared/records/src/ledger.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.standing_change_ruled"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     }
   ],
   "named_by": [
@@ -323,7 +323,6 @@
     ".claude/agents/complaint-read.md",
     ".claude/agents/escalation-check.md",
     ".claude/agents/question-miss.md",
-    "Makefile",
     "docs/gm-rulings/part-12.md",
     "docs/guidance/research/research-doctrine/part-1.md",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
@@ -409,6 +408,8 @@
     "rust/guard/shared/lane_facts/src/shown/tests.rs",
     "rust/guard/shared/records/src/ledger.rs",
     "rust/guard/shared/records/src/ledger/tests.rs",
+    "scripts/make/gm.mk",
+    "scripts/make/measure.mk",
     "tests/hooks/test-escalation-hooks.sh"
   ],
   "names": [
@@ -795,22 +796,6 @@
       "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {
-      "file": "Makefile",
-      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
-    },
-    {
-      "file": "Makefile",
-      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
-    },
-    {
-      "file": "Makefile",
-      "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
-    },
-    {
-      "file": "Makefile",
-      "rule": "GM_ESCALATIONS_FILTERED.standing_change_ruled"
-    },
-    {
       "file": "docs/guidance/research/research-doctrine/part-1.md",
       "rule": "GM_ESCALATIONS_FILTERED.answered_question_cut"
     },
@@ -1089,6 +1074,26 @@
     {
       "file": "rust/guard/shared/records/src/ledger/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.disposed_review_passes"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
+    },
+    {
+      "file": "scripts/make/gm.mk",
+      "rule": "GM_ESCALATIONS_FILTERED.standing_change_ruled"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
       "file": "tests/hooks/test-escalation-hooks.sh",

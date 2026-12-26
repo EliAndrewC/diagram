@@ -29,9 +29,11 @@ pub fn history(r: &Path) -> String {
     put(r, "specs/009-x/notes.md", "1\n");
     put(r, ".settings/knobs.json", "1\n");
     commit(r, "records for hour:9-x@3");
+    // the changed recipe stands in a file the Makefile includes (S1813)
+    put(r, "Makefile", "include $(MAKE_PARTS)x.mk\n");
     put(
         r,
-        "Makefile",
+        "scripts/make/x.mk",
         "done: lint\nlint:\n\t@python3 scripts/tools/lint.py\nbuild:\n\t@sh scripts/util.sh x\n",
     );
     commit(r, "the build recipe for hour:9-x@7");
