@@ -62,3 +62,11 @@
   - `measurements/results/2026-12-25T05-25-00Z/` - 23 runs over 10 decisions from 2026-12-12 to 2026-12-16: 17 passed, 5 failed, 1 was before
     the bar; the reader 244 right, 38 cannot tell, 15 confidently wrong; 32.1 million tokens in the 22 runs that recorded them.
 - **Reopens**: a rule of the quiz found in the code that this card does not hold.
+
+## The files citing a decision found again (2026-12-26, S1193)
+
+- **Weighed**: how the writer's reading list finds the files citing a decision, since `make process-cite` writes the name bare (485 T54) and the
+  search still asked for backticks: it found 0 of the 23 files citing `GUARD_MESSAGE_TERSE`.
+- **Rejected**: a second search for the bare name beside the first: a form of its own had already fallen behind once.
+- **Taken**: `key_from_sources` as it stands; the citations are read by the one reader the process claims and `check process-idents` use.
+- **Reopens**: a file citing a decision whose tasks the writer's list leaves out.

@@ -104,6 +104,10 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/runs.rs",
       "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.rerun_on_change"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/trace.rs",
+      "citation": "// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources"
     }
   ],
   "named_by": [
@@ -116,6 +120,7 @@
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/DECISION_SELF_ASSESSED/history.md",
     "docs/process/DECISION_SELF_ASSESSED/refs.json",
+    "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/procedures/process-decision-conversion.md",
@@ -131,12 +136,17 @@
     "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/form.rs",
     "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/rerun.rs",
     "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/scenario.rs",
-    "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/trace.rs"
+    "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/trace.rs",
+    "rust/gate/crates/process_checks/src/checks/decision_quiz/trace.rs"
   ],
   "names": [
     {
       "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
       "name": ".claude/agents/decision-quiz-reader.md"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
+      "name": "S1193"
     },
     {
       "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
@@ -161,6 +171,10 @@
     {
       "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
       "name": "483 T58"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
+      "name": "485 T54"
     },
     {
       "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
@@ -201,6 +215,10 @@
     {
       "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/trace.rs"
+    },
+    {
+      "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/ident.json",
+      "name": "S1193"
     },
     {
       "file": "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/measurements/results/2026-12-25T05-25-00Z/commands.txt",
@@ -346,6 +364,10 @@
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/tests/trace.rs",
+      "rule": "DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/decision_quiz/trace.rs",
       "rule": "DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources"
     }
   ]

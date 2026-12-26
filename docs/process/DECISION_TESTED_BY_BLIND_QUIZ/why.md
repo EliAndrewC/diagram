@@ -6,8 +6,8 @@ what a session that has only the files takes from them. A reader who answers con
   - A history question's source is checked for `history.md` alone; that it names no other file of the decision rests on the writer's orders
     and on `writer_saw_no_file`.
   - Transcripts cost the most to read, so they come last, and only the pilot reads them freely.
-  - The writer's reading list is also meant to follow the files citing the decision to the tasks behind them. The code falls short: it
-    looks for the citation with the name in backticks, and most citations now have none, so most citing files are passed over.
+  - The writer's reading list also follows the files citing the decision to the tasks behind them, so it is wider than the decision's own
+    tasks: those files name other work too.
 - `half_scenarios`: history questions alone do not show whether the rules themselves can be applied. The 10, the half and the 2 in 5
   (`QUESTIONS`, `SHARE`) are GUESSES; the 2 in 5 is the half with some slack.
 - `writer_saw_no_file`: the harness attaches a directory's `CLAUDE.md` to a read of any file in it, so a writer can see the card

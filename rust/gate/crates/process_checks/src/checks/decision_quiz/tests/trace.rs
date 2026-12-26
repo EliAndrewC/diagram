@@ -132,3 +132,44 @@ fn a_subdirectory_s_ids_are_traced_and_a_half_id_is_not() {
         "{text}"
     );
 }
+
+// A search for the ident in backticks alone would trace nothing from code that `make process-cite` has rewritten; one for its bare
+// letters would take a longer ident that opens with it.
+// Asserts DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources.
+#[test]
+fn a_bare_citation_is_traced_in_each_form_and_a_longer_ident_s_is_not() {
+    let root = held("hq-trace-forms");
+    put(&root, &format!("{DIR}/BARE_CITED/history.md"), "- none\n");
+    let p = "PROCESS";
+    for (file, text) in [
+        (
+            "rust/guard/a.rs",
+            format!("// {p}: BARE_CITED\n// 901 T1\n"),
+        ),
+        (
+            "rust/guard/b.rs",
+            format!("// {p}: OTHER_RULE, BARE_CITED.held\n// 902 T1\n"),
+        ),
+        (
+            "scripts/c.sh",
+            format!("# {p}: BARE_CITED.held\n# 903 T1\n"),
+        ),
+        (
+            "rust/guard/d.rs",
+            format!("// {p}: `BARE_CITED`\n// 904 T1\n"),
+        ),
+        (
+            "rust/guard/e.rs",
+            format!("// {p}: BARE_CITED_LONGER\n// 905 T1\n"),
+        ),
+        ("rust/guard/f.rs", "// BARE_CITED\n// 906 T1\n".to_owned()),
+    ] {
+        put(&root, file, &text);
+    }
+    commit(&root);
+    let traced = super::super::trace::traced(&root, "BARE_CITED");
+    let want: Vec<String> = (901..=904)
+        .map(|n| format!("- {n} T1: no task box found"))
+        .collect();
+    assert_eq!(traced, want);
+}

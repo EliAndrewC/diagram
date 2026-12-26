@@ -7,6 +7,7 @@
     {"name": "SHARE's questions", "value": 5, "date": "2026-12-12", "measurement": null, "at": "rust/gate/crates/process_checks/src/checks/decision_quiz/form.rs:SHARE#2"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "S1193", "rule": "key_from_sources", "figures": {"works": {"by_hand": "the session: for one decision with a writer's bundle, the files among its refs.json citations whose NNN Tn ids are absent from the list under Before it had a name; above 0 is a miss"}, "unbroken": {"by_hand": "the session: gate runs of the week red on checks::decision_quiz::tests::trace; above 0 is a miss"}, "used": {"by_hand": "the session: writer's bundles made in the week by make decision-quiz; 0 is no miss, the quiz being run by hand"}}},
     {
       "kind": "event",
       "case": "the GM's word to quiz conversions again; or a converted decision found misunderstood by a session that had read its files"

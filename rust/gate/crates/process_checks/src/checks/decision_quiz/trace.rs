@@ -53,23 +53,15 @@ fn own(dir: &Path, base: &Path, into: &mut BTreeSet<(String, u32)>) {
     }
 }
 
+// PROCESS: DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources
 // The task ids traced for `ident`, each with the files holding its box, or `no task box found`.
 pub(super) fn traced(root: &Path, ident: &str) -> Vec<String> {
     let mut found = BTreeSet::new();
-    let citing = git(
-        root,
-        &[
-            "grep",
-            "-l",
-            "-F",
-            "--untracked",
-            "-e",
-            &format!("PROCESS: `{ident}`"),
-        ],
-    )
-    .unwrap_or_default();
-    let citing: Vec<&str> = citing
-        .lines()
+    // read as the process claims and `check process-idents` read them: bare or in backticks, alone, in a list or with a rule
+    let citing: BTreeSet<String> = l7r_gate_claims::claims::process::cite::read(root)
+        .into_iter()
+        .filter(|c| c.names.iter().any(|n| n == ident))
+        .map(|c| c.path)
         .filter(|f| !f.starts_with(&format!("{DIR}/{ident}/")))
         .collect();
     for file in &citing {
@@ -80,7 +72,7 @@ pub(super) fn traced(root: &Path, ident: &str) -> Vec<String> {
     }
     if !citing.is_empty() {
         let mut args = vec!["log", "--format=%s", "--"];
-        args.extend(&citing);
+        args.extend(citing.iter().map(String::as_str));
         ids(&git(root, &args).unwrap_or_default(), &mut found);
     }
     let dir = root.join(DIR).join(ident);
