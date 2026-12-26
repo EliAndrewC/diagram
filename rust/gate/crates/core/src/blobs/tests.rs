@@ -1,5 +1,5 @@
-use super::{at, here};
-use crate::ci::fixtures::{commit, held_repo, put};
+use super::{at, here, kept};
+use crate::ci::fixtures::{commit, held_repo, put, repo};
 use l7r_os::testkit::git::asked;
 
 // `git hash-object` of "a" and a line end
@@ -23,6 +23,39 @@ fn each_path_has_its_own_id_and_an_absent_one_none_by_one_git() {
     let (a, c) = (Some(A), Some("f2ad6c76f0115a6ba5b00456a849810e7ec0af20"));
     assert_eq!(ids(&work), [a, None, c, None]);
     assert_eq!(ids(&held), [a, None, c]);
+}
+
+// Would catch a link told as the file it leads to, or as absent where it leads to a folder or nowhere: a hand-in would hold a commit's
+// own link as lost. By real git: the one held in memory commits a link as the file it leads to.
+#[test]
+fn a_link_has_the_id_a_commit_gives_it_whatever_it_leads_to() {
+    let dir = repo("blobs-links");
+    put(&dir, "d/a.md", "a\n");
+    let links = [("file", "d/a.md"), ("folder", "d"), ("nowhere", "gone")];
+    for (name, to) in links {
+        std::os::unix::fs::symlink(to, dir.join(name)).unwrap();
+    }
+    let paths = ["file", "d/a.md", "folder", "nowhere"];
+    let work = here(&dir, &paths).unwrap();
+    assert_eq!(work[1].as_deref(), Some(A));
+    commit(&dir, "b.md", "b\n");
+    assert_eq!(at(&dir, "HEAD", &paths).unwrap(), work);
+}
+
+// Would catch a kept blob that cannot be read back, a file's or a link's.
+#[test]
+fn a_kept_blob_can_be_read_back() {
+    let dir = repo("blobs-kept");
+    put(&dir, "d/a.md", "a\n");
+    std::os::unix::fs::symlink("d", dir.join("folder")).unwrap();
+    let ids = kept(&dir, &["d/a.md", "folder"]).unwrap();
+    let read = |id: &Option<String>| {
+        let mut git = std::process::Command::new("git");
+        git.arg("-C").arg(&*dir);
+        git.args(["cat-file", "-p", id.as_deref().unwrap()]);
+        String::from_utf8(l7r_os::spawn::output(&mut git).unwrap().stdout).unwrap()
+    };
+    assert_eq!(ids.iter().map(read).collect::<Vec<_>>(), ["a\n", "d"]);
 }
 
 #[test]

@@ -127,7 +127,12 @@ hashed() (
     git diff HEAD --binary --full-index --no-ext-diff --no-textconv -- "$@" || exit 1
     among "$@" <<< "$new" | { grep -vE '^([^r]|r[^u]|ru[^s]|rus[^t]|rust[^/]).*\.log$' || true; } | while IFS= read -r f; do
       [ -n "$f" ] || continue
-      h=$(git hash-object -- "$f") || exit 1
+      # a link's id is of the path it holds: git would read what it leads to, and fails where that is a folder (S1821)
+      if [ -L "$f" ]; then
+        h="link $(readlink -n -- "$f" | git hash-object --stdin)" || exit 1
+      else
+        h=$(git hash-object -- "$f") || exit 1
+      fi
       printf '%s %s\n' "$f" "$h"
     done || exit 1
   } | sha256sum | cut -c1-32

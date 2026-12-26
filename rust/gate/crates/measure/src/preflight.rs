@@ -17,6 +17,7 @@ use std::time::Instant;
 
 use serde_json::Value;
 
+use l7r_gate_core::blobs;
 use l7r_os::tool::ask_git_private;
 
 use crate::cohort::git as git_said;
@@ -63,20 +64,6 @@ fn git(root: &Path, args: &[&str]) -> String {
     }
 }
 
-fn hash_paths(root: &Path, paths: &[String]) -> Option<Vec<String>> {
-    let mut ask = Command::new("git");
-    ask.arg("-C")
-        .arg(root)
-        .args(["hash-object", "-w", "--stdin-paths"]);
-    let done = l7r_os::spawn::fed(&mut ask, paths.join("\n")).ok()?;
-    done.status.success().then(|| {
-        String::from_utf8_lossy(&done.stdout)
-            .split_whitespace()
-            .map(str::to_owned)
-            .collect()
-    })
-}
-
 // PROCESS: `GATE_PREFLIGHT_FIRST.tree_still`
 // HEAD and every tracked file that differs from it, but for `GATE_WRITES`, by content hash; each blob is kept, so a later check can read
 // what the file held.
@@ -96,8 +83,13 @@ pub fn tree(root: &Path) -> BTreeMap<String, String> {
         .map(str::to_owned)
         .collect();
     if !paths.is_empty() {
-        let hashes = hash_paths(root, &paths).unwrap_or_else(|| vec!["?".to_owned(); paths.len()]);
-        out.extend(paths.into_iter().zip(hashes));
+        // a path with no blob, a deleted one, is "?" alone: the edits of the others are still seen (S1821)
+        let asks: Vec<&str> = paths.iter().map(String::as_str).collect();
+        let ids = blobs::kept(root, &asks).unwrap_or_else(|_| vec![None; asks.len()]);
+        let ids = ids
+            .into_iter()
+            .map(|id| id.unwrap_or_else(|| "?".to_owned()));
+        out.extend(paths.into_iter().zip(ids));
     }
     out
 }

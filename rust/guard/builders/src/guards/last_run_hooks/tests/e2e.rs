@@ -247,6 +247,10 @@ fn what_git_says_moves_the_code_or_what_stands_beside_it() {
         g config core.abbrev 14; moved 'names spelled longer'
         echo c > rust/a/old.rs; moved 'a file edited'
         echo n > rust/a/new.rs; moved 'a file added'
+        ln -s rust/a way; moved 'a link to a folder added'
+        moved 'the link again'
+        ln -sfn specs way; moved 'the link led elsewhere'
+        ln -sfn gone way; moved 'the link led nowhere'
         echo n > out.log; moved 'a log added'
         echo n > docs/settings/x.json; moved 'a setting'
         echo figure > specs/plan.md; moved 'a plan'
@@ -264,6 +268,10 @@ fn what_git_says_moves_the_code_or_what_stands_beside_it() {
         "names spelled longer: nothing",
         "a file edited: code",
         "a file added: code",
+        "a link to a folder added: code",
+        "the link again: nothing",
+        "the link led elsewhere: code",
+        "the link led nowhere: code",
         "a log added: nothing",
         "a setting: code",
         "a plan: beside",

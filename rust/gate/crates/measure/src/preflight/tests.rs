@@ -162,6 +162,27 @@ fn a_head_that_cannot_be_read_stays_and_the_map_arithmetic_holds() {
     assert_eq!(tree_moved(&a, &b), ["x", "y"]);
 }
 
+// Would catch one path git cannot hash, a deleted file or a new link to a folder, hiding an edit of any other made during the gate.
+// Asserts GATE_PREFLIGHT_FIRST.tree_still.
+#[test]
+fn an_edit_is_seen_beside_a_deleted_file_and_a_link_to_a_folder() {
+    let root = repo("pf-beside");
+    std::fs::create_dir_all(root.join("d")).unwrap();
+    for name in ["a.md", "b.md", "d/c.md"] {
+        std::fs::write(root.join(name), "1\n").unwrap();
+    }
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "files"]);
+    std::fs::remove_file(root.join("a.md")).unwrap();
+    std::os::unix::fs::symlink("d", root.join("folder")).unwrap();
+    git(&root, &["add", "folder"]);
+    std::fs::write(root.join("b.md"), "2\n").unwrap();
+    let before = tree(&root);
+    std::fs::write(root.join("b.md"), "3\n").unwrap();
+    assert_eq!(seen_moves(&root, &before, &tree(&root)), ["b.md"]);
+    assert!(before["folder"].len() == 40 && before["a.md"] == "?");
+}
+
 // Asserts GATE_PREFLIGHT_FIRST.tree_still.
 #[test]
 fn the_tree_records_what_differs_and_not_what_the_gate_writes() {
