@@ -14,10 +14,10 @@ use crate::builder_brief::handoffs::{earlier, go_on};
 const WORD: &str = "\nGO ON FROM IT: ";
 
 // The file `name` of the handoffs under `common` holding `text`, last written `secs` after the hold of 12:00:00Z.
-fn handoff(common: &Path, name: &str, text: &str, secs: i32) {
+fn handoff(common: &Path, name: &str, text: &str, secs: impl Into<f64>) {
     let file = format!("l7r-handoffs/{name}");
     put(common, &file, text);
-    let at = l7r_os::iso::parse("2026-11-26T12:00:00Z").unwrap() + f64::from(secs);
+    let at = l7r_os::iso::parse("2026-11-26T12:00:00Z").unwrap() + secs.into();
     let f = std::fs::File::options()
         .append(true)
         .open(common.join(file))
@@ -130,4 +130,22 @@ fn a_fix_up_s_hold_finds_the_handoff_its_session_named() {
     );
     handoff(common, "50703cc0.md", &text, 60);
     assert!(go_on(common, &hold).contains("50703cc0.md. Go on"));
+}
+
+// Catches a handoff missed for the file clock's lag: written just after the second its hold began in, its last write can read a tick
+// before it. One written well before the hold stays another's.
+#[test]
+fn a_handoff_written_as_its_hold_s_second_turned_is_named() {
+    let dir = l7r_os::tempdir::TempDir::new("brief-again-tick");
+    let common = dir.path();
+    let hold = Tree {
+        tree: common.join("b11"),
+        feature: "491".to_owned(),
+        tasks: vec!["T19".to_owned()],
+        since: "2026-11-26T12:00:00Z".to_owned(),
+    };
+    handoff(common, "491-T19-late.md", "what is left\n", -0.01);
+    handoff(common, "491-T19-old.md", "what is left\n", -1);
+    let said = go_on(common, &hold);
+    assert!(said.contains("491-T19-late.md. Go on"), "{said}");
 }

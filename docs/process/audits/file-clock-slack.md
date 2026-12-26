@@ -14,5 +14,6 @@ covers: CLOCK_SLACK_S
 ---
 
 `CLOCK_SLACK_S` (`rust/gate/crates/task_base/src/run_held.rs`, `not_before`) is asked by the seven comparisons of a file's last write with a
-log line's stamp that 499 T43 found in the lane's dispatch and watchdog and in `run_held.rs`. No builder's start follows another's last
+log line's stamp that 499 T43 found in the lane's dispatch and watchdog and in `run_held.rs`, and since 2026-12-26 (S1171)
+by the brief's search for the handoffs a stopped builder left (`builder_brief/handoffs.rs`), written after those seven. No builder's start follows another's last
 write as closely as the slack.

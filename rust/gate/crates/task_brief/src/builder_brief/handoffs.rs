@@ -5,6 +5,8 @@ use std::path::{Path, PathBuf};
 
 use l7r_text::builder_pool::{self, Tree};
 
+use crate::run_held;
+
 // The build half's handoff for feature `key`'s `bundle`: `<key>-<tasks>-build.md`, the feature in it so that two features'
 // same-numbered tasks never write over each other's. A handoff left under the older name without the feature, `<tasks>-build.md`,
 // still reaches its closing half: it is read where the new one is not written, and only if it names this feature's task (`483
@@ -113,7 +115,7 @@ fn left(common: &Path, held: &Tree) -> Vec<PathBuf> {
                 .into_owned();
             let notes = ["-sources.md", super::rule::ENDS];
             let kind = name.ends_with(".md") && !notes.iter().any(|end| name.ends_with(end));
-            *at >= since && kind && (ours(&name) || opens(p))
+            run_held::not_before(*at, since) && kind && (ours(&name) || opens(p))
         })
         .collect();
     found.sort_by(|a, b| b.0.total_cmp(&a.0));
