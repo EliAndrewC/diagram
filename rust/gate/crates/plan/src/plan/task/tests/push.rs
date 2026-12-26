@@ -190,3 +190,31 @@ fn the_push_of_a_move_answers_for_no_moved_task_s_section() {
     let found = moved("375 T09\t376 T02\t2026-12-17\n");
     assert!(found.len() == 1 && found[0].contains("T06"), "{found:?}");
 }
+
+// A push that takes a ticked task's section out whole, its record left as it was, is refused on the block it removed; one that moves the
+// section to the archive and one that takes an open task's out are asked nothing.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.push_scope.
+#[test]
+fn the_push_asks_a_ticked_task_s_section_it_removes_whole() {
+    let removed = |cut: &str, archived: Option<&str>| {
+        let (root, dir, base) = base_of(T05);
+        if let Some(text) = archived {
+            std::fs::write(dir.join("plan-done.md"), format!("# done\n\n{text}")).unwrap();
+        }
+        landed(&root, &dir, &base, |p| {
+            assert!(p.contains(cut));
+            p.replace(cut, "")
+        })
+    };
+    let drain = "## T04 the drain\n\n- one drain a tub\n\n";
+    let found = removed(drain, None);
+    assert!(
+        found.len() == 1 && found[0].contains("(removed) ## T04 the drain"),
+        "{found:?}"
+    );
+    let found = removed(drain, Some(drain));
+    assert!(found.is_empty(), "{found:?}");
+    let wells = "## T06 the wells\n\n- a well by the kitchen, its depth to be measured\n";
+    let found = removed(wells, None);
+    assert!(found.is_empty(), "{found:?}");
+}

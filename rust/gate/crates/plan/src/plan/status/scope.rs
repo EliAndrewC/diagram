@@ -159,6 +159,13 @@ pub(in super::super) fn push_scope(
             .filter(|(t, s)| wide.tasks.contains(*t) && then.get(*t) != Some(*s))
             .map(|(t, _)| t.clone()),
     );
+    // a ticked task's section the push takes out whole is in `then` alone; one the archive holds has only moved
+    let archived = super::archived_tasks(done);
+    let gone = |t: &String| !sections.contains_key(t) && !archived.contains(t);
+    scope.tasks.extend(
+        then.into_keys()
+            .filter(|t| wide.tasks.contains(t) && gone(t)),
+    );
     let digests = |text: &str| -> BTreeMap<String, String> {
         blocks(text)
             .into_iter()
