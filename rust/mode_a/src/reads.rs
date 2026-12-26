@@ -33,8 +33,8 @@ pub fn asset(tree: &Path, name: &str) {
     note(&tree.join(crate::page::ASSETS).join(name));
 }
 
-// Held by a test whose command takes the log: the tests run side by side in one process, and one run's [`take`] would drain another's
-// notes.
+// Held by a test whose command takes the log, and by one that asks after a note it made ([`noted`]): the tests run side by side in one
+// process, and one run's [`take`] would drain another's notes.
 #[cfg(test)]
 pub static TAKERS: Mutex<()> = Mutex::new(());
 
@@ -88,6 +88,7 @@ mod tests {
     // regenerates the sheet. A directory is no file the writer reads, and is not noted.
     #[test]
     fn a_file_and_a_missing_one_are_noted_and_a_directory_is_not() {
+        let _log = super::taker(); // no other test's run drains the log between the notes and the asking
         let dir = l7r_os::tempdir::TempDir::new("reads");
         let (here, gone) = (dir.path().join("here.css"), dir.path().join("gone.css"));
         std::fs::write(&here, "x").unwrap();
