@@ -1,4 +1,4 @@
-# 498's spec: its review rounds of 2026-12-19, and of 2026-12-25
+# 498's spec: its review rounds of 2026-12-19, 2026-12-25 and 2026-12-26
 
 Moved out of `spec.md` as they stood, to keep it within the size bar.
 
@@ -18,3 +18,4 @@ Moved out of `spec.md` as they stood, to keep it within the size bar.
 - 2026-12-25, edits onto `develop` (FR-014), round 2: FAITHFUL.
 - 2026-12-25, FR-010, round 1: CHANGES REQUIRED, 2 items (US2's exception; T14's title), applied.
 - 2026-12-25, FR-010, round 2: FAITHFUL.
+- 2026-12-26, a feature's close at once (FR-014, S1644), round 1: CHANGES REQUIRED, 1 item (plan D3 on moves), applied.

@@ -40,8 +40,10 @@ file of the same name, which git stops on and never merges into one.
 **D3 - the way onto `develop`** (FR-014). `make file-staged` puts every filing onto `staging`, and `fast_track.rs` (468 T192) lays a
 spec-only one onto `develop` too. It first asks: is every file the filing changes under `specs/`, the idents' `refs.json` aside, and
 does it meet none of FR-014's grounds for waiting? Yes: onto `develop` at once, new files and clean edits alike, `staging` taking it by
-a merge. No: through `staging`, whole. 497 T45, which puts a filing's additions into `develop`'s own copy of the shared files, is the
-stopgap until then, and this change removes it. The change waits until the tools work a feature's task from its file (T07).
+a merge. No: through `staging`, whole. A feature that a filing or a hand-in closes or reopens is judged apart from the rest, by
+FR-014's Moves: neither holds the other back (S1644). 497 T45, which puts a filing's additions into `develop`'s own copy of the shared
+files, is the stopgap until then, and this change removes it. The change waits until the tools work a feature's task from its file
+(T07).
 
 **D4 - the order**. New tasks of a feature are files once T07 stands, before the move, so this part does not wait for the GM's
 review of the types of work (495 T43), which holds T13. The open lines of real features become files in the move itself (T12, T13), and
