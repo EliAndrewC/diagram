@@ -96,3 +96,14 @@
   loads of 29 to 76, the same answers every time. Of 2,345 files standing and 1,860 gone: the median ask 15.3 s before and 4.6 s after, 13 of 21
   past 10 s before and none of 11 after. Of 860 files standing: 8.2 and 4.5 s, 5 of 20 past 10 s before and 1 of 10 after, whose 12.6 s in the write no
   call was seen to cause. S1956 times the optimized program.
+
+## The optimized program timed on a move of many files (2026-12-26, S1956)
+
+- **Weighed**: whether S1924's program, optimized as the checks run it, still needs work on a move of 900 files or more, and what its one slow ask
+  waited for.
+- **Rejected**: the ask's first reads side by side: 0.2 s of some 5.
+- **Taken**: nothing changes. The time is the processor's, used and waited for, and nearly all of it git's; the slow write did not come back in 160 asks and
+  its cause is not known. S1924's target of 3 s, a GUESS, is not met. No rule's behavior changed.
+- **Reopens**: a builder's ask unanswered in 10 s on work of any size.
+- **Measurements**: observed 2026-12-26 at loads of 42 to 83, the same answers every time: the median ask 4.2 to 6.3 s, 1 of 100 past 10 s, at 10.1 s
+  (`measurements/2026-12-26/standalone-s1956-kept-program/results.md`).
