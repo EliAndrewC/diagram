@@ -41,7 +41,7 @@ use crate::guards::guard_file_hooks::permit_reason;
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::state::field;
 use l7r_event_log::guards::event_log_hooks::filed_at;
-use l7r_event_log::guards::event_log_hooks::read::read_jsonl;
+use l7r_event_log::guards::event_log_hooks::read::pick_jsonl;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane_facts::{agent::headless_by, agent::ENV as LANE_ENV};
 use l7r_lane_facts::{context::builder_transcript, context::context, context::own_transcript};
@@ -474,12 +474,12 @@ fn task_landed(
     transcript: &Path,
 ) -> bool {
     let feature = own::feature_dir(root, &own.feature);
-    let lines = read_jsonl(&log_path_in(root, &feature, env)).unwrap_or_default();
+    let call = field(meta, "toolUseId");
+    let lines = rows(&log_path_in(root, &feature, env), agent, call);
     // The builder's own lines name it in `by`; its SubagentStart and its Agent call's PostToolUse name it in `aid`.
     let first = lines
         .iter()
         .find(|l| text(l, "by") == agent || text(l, "aid") == agent);
-    let call = field(meta, "toolUseId");
     let dispatch = lines
         .iter()
         .find(|l| {
@@ -510,6 +510,25 @@ fn task_landed(
                     .is_some_and(|ts| ts.iter().any(|t| t.as_str() == Some(task)))
         }) || archived(&ticked, task)
     })
+}
+
+// The rows of the event log `log` that [`task_landed`] asks, the others never held (S1870): each `end` line, the line of the Agent call
+// `call`, and the first that names `agent`.
+fn rows(log: &Path, agent: &str, call: &str) -> Vec<Value> {
+    let mut named = false;
+    let kept = pick_jsonl(log, &mut |line| {
+        let words = ["\"end\"", agent, call];
+        if !words.iter().any(|w| !w.is_empty() && line.contains(w)) {
+            return None;
+        }
+        let row: Value = serde_json::from_str(line).ok()?;
+        let first = !named && (text(&row, "by") == agent || text(&row, "aid") == agent);
+        named |= first;
+        let ended = text(&row, "ev") == "Phase" && text(&row, "step") == "end";
+        let called = !call.is_empty() && text(&row, "id") == call;
+        (first || ended || called).then_some(row)
+    });
+    kept.unwrap_or_default()
 }
 
 fn text<'a>(line: &'a Value, k: &str) -> &'a str {

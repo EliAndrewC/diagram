@@ -2,7 +2,7 @@
 
 use serde_json::{json, Value};
 
-use super::{from_transcript, read_jsonl, reversals, universal};
+use super::{from_transcript, pick_jsonl, read_jsonl, reversals, universal};
 
 fn evs(rows: &[Value]) -> Vec<Value> {
     from_transcript(rows)
@@ -150,4 +150,20 @@ fn a_put_back_passage_is_a_reversal() {
     ];
     let maps: Vec<_> = events.iter().filter_map(Value::as_object).collect();
     assert_eq!(reversals(&maps), [("a.md".to_owned(), "2".to_owned())]);
+}
+
+// Catches a line held that its reader did not take, and one handed over otherwise than `read_jsonl` parses it.
+// Asserts HOOK_EVENTS_LOGGED.report_reads_log.
+#[test]
+fn a_reader_is_handed_each_line_and_keeps_only_what_it_takes() {
+    let d = l7r_os::tempdir::TempDir::new("guard-events-pick");
+    let p = d.join("log.jsonl");
+    std::fs::write(&p, b"{\"a\":1}\r\n\n {\"b\":2} \r{\"a\":3}").unwrap();
+    let mut seen = Vec::new();
+    let rows = pick_jsonl(&p, &mut |line| {
+        seen.push(line.to_owned());
+        line.contains('a').then(|| json!(line.len()))
+    });
+    assert_eq!(rows.unwrap(), vec![json!(7), json!(7)]);
+    assert_eq!(seen, [r#"{"a":1}"#, r#"{"b":2}"#, r#"{"a":3}"#]);
 }

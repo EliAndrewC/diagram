@@ -28,7 +28,7 @@ use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::make::invoked;
 use l7r_base::state::field;
 use l7r_check_rounds::checks::git_stdout;
-use l7r_event_log::guards::event_log_hooks::read::read_jsonl;
+use l7r_event_log::guards::event_log_hooks::read::pick_jsonl;
 use l7r_event_log::guards::event_log_hooks::{filed_at, own_task};
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_os::log::fire;
@@ -167,7 +167,7 @@ fn order_answer(
     let filed = std::cell::OnceCell::new();
     let at = || filed.get_or_init(|| filed_at(input, here, env)).clone();
     let read = || {
-        at().and_then(|(_, _, log, _)| read_jsonl(&log).ok())
+        at().map(|(_, _, log, _)| order::rows(input, &log))
             .unwrap_or_default()
     };
     let root = || {
@@ -298,7 +298,7 @@ fn judge(
     let Some(task) = task else {
         return Some(Said::NoTask);
     };
-    let lines = read_jsonl(&log).unwrap_or_default();
+    let lines = rows(&log, &task);
     // The raw log is read, every start as written: `marks::live_starts`, the view with undone starts taken out, would date the count
     // from the start made after an undo, which would make `make task-unstart` an escape with no reason recorded. An `unstart` row
     // names its feature and task under `unstart`, so `runs` reads it as no start of any task.
@@ -355,6 +355,31 @@ fn stamp(t: &str) -> String {
         Some(head) if !head.contains('.') => format!("{head}.000Z"),
         _ => t.to_owned(),
     }
+}
+
+// The rows of the event log `log` that [`runs`] asks of `task`, the others never held (S1870): its landings, its launch lines, and its
+// runs with the lines that say they ran.
+fn rows(log: &Path, task: &str) -> Vec<Value> {
+    let mut ran: HashSet<String> = HashSet::new();
+    let kept = pick_jsonl(log, &mut |line| {
+        if !line.contains(task) && !ran.iter().any(|id| line.contains(id.as_str())) {
+            return None;
+        }
+        let row: Value = serde_json::from_str(line).ok()?;
+        let id = text(&row, "id");
+        let asked = match text(&row, "ev") {
+            "Phase" => ["end", REACHED.1].contains(&text(&row, "step")),
+            "PreToolUse" if text(&row, "task") == task => {
+                let makes = row.get("makes").and_then(Value::as_array);
+                let mut makes = makes.into_iter().flatten().filter_map(Value::as_str);
+                (is_run(text(&row, "make")) || makes.any(is_run)) && ran.insert(id.to_owned())
+            }
+            "PostToolUse" | "PostToolUseFailure" => ran.contains(id),
+            _ => false,
+        };
+        asked.then_some(row)
+    });
+    kept.unwrap_or_default()
 }
 
 // The task's `make static` runs the log records since its last landing, else its first start for `feature`, else ever; `own` is the

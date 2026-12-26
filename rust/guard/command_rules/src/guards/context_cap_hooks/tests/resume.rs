@@ -413,3 +413,24 @@ fn a_call_from_the_main_checkout_names_the_handoff_of_the_sessions_tree() {
         [Answer::Refuse(_)]
     ));
 }
+
+// Catches a reading that holds rows no answer asks, every row of a log once held (S1870).
+// Asserts BUILDER_CONTEXT_CAP.resume_refused.
+#[test]
+fn a_resume_holds_only_the_dispatch_the_first_line_and_the_landings() {
+    let d = l7r_os::tempdir::TempDir::new("guard-cap-held");
+    let log = d.join("log.jsonl");
+    let lines = [
+        json!({"ev": "PreToolUse", "tool": "Agent", "id": "call"}),
+        json!({"ev": "SubagentStart", "aid": "a1"}),
+        json!({"ev": "PreToolUse", "tool": "Bash", "id": "x", "by": "a1"}),
+        json!({"ev": "PreToolUse", "tool": "Bash", "id": "y", "by": "a2"}),
+        end("T05", true, "2026-11-20T10:07:00.000Z"),
+        json!({"ev": "Phase", "step": "build", "by": "a1"}),
+    ];
+    let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
+    std::fs::write(&log, text).unwrap();
+    let kept = |call| super::super::rows(&log, "a1", call);
+    assert_eq!(kept("call"), [0, 1, 4].map(|i| lines[i].clone()));
+    assert_eq!(kept(""), [1, 4].map(|i| lines[i].clone()));
+}

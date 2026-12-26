@@ -3,6 +3,8 @@
 // for the guards and for the gate's reports and the round arbiter's bundle, since the guards cannot build on the gate's crates.
 
 use std::collections::{HashMap, HashSet};
+use std::fs::File;
+use std::io::{BufRead, BufReader};
 use std::path::Path;
 use std::sync::LazyLock;
 
@@ -30,13 +32,29 @@ pub fn universal(text: &str) -> String {
 //
 // Where the file cannot be read.
 pub fn read_jsonl(path: &Path) -> std::io::Result<Vec<Value>> {
-    let bytes = std::fs::read(path)?;
-    Ok(universal(&String::from_utf8_lossy(&bytes))
-        .split('\n')
-        .map(strip)
-        .filter(|l| !l.is_empty())
-        .filter_map(|l| serde_json::from_str(l).ok())
-        .collect())
+    pick_jsonl(path, &mut |l| serde_json::from_str(l).ok())
+}
+
+// The rows `pick` takes of a JSONL file, handed each line's text as [`read_jsonl`] reads it, one line held at a time. A hook reads an
+// event log by this and keeps the rows it asks alone: a feature's log passes 100 MB, and all its rows parsed hold nine times its bytes,
+// past the guard's own bound (S1870).
+//
+// # Errors
+//
+// Where the file cannot be read.
+pub fn pick_jsonl(
+    path: &Path,
+    pick: &mut dyn FnMut(&str) -> Option<Value>,
+) -> std::io::Result<Vec<Value>> {
+    let mut from = BufReader::new(File::open(path)?);
+    let (mut rows, mut line) = (Vec::new(), Vec::new());
+    while from.read_until(b'\n', &mut line)? > 0 {
+        let text = String::from_utf8_lossy(&line);
+        let texts = text.split(['\r', '\n']).map(strip);
+        rows.extend(texts.filter(|l| !l.is_empty()).filter_map(&mut *pick));
+        line.clear();
+    }
+    Ok(rows)
 }
 
 // A value as text, "" where it does not count as given ([`truthy`]).

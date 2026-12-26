@@ -6,7 +6,8 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{
-    answer, crates_of, delta_crates, judge, refusal, runs, stamp, Said, STATIC_RUNS_A_TASK,
+    answer, crates_of, delta_crates, judge, order, refusal, rows, runs, stamp, Said,
+    STATIC_RUNS_A_TASK,
 };
 use l7r_event_log::guards::event_log_hooks;
 use l7r_hooks::protocol::{run, Answer, Event};
@@ -900,5 +901,61 @@ mod e2e {
         let before = index();
         assert_eq!(delta_crates(&d), Vec::<String>::new());
         assert!(index() == before, "the delta's read rewrote the index");
+    }
+}
+
+// The places in `lines` of the rows the reader `rows` holds of a log of them.
+fn held(tag: &str, lines: &[Value], rows: &dyn Fn(&Path) -> Vec<Value>) -> Vec<usize> {
+    let d = clone(tag, &[], lines);
+    let kept = rows(&d.join(".git/l7r-events").join(format!("{F}.jsonl")));
+    let at = |row: &Value| lines.iter().position(|l| l == row).unwrap();
+    kept.iter().map(at).collect()
+}
+
+// Catches a reading that holds rows no answer asks: every row of a 62 MB log was held in 560 MB, past the guard's bound (S1870).
+// Asserts STATIC_RUNS_PER_TASK.count_from_landing.
+#[test]
+fn a_run_count_holds_only_the_tasks_runs_and_landings() {
+    let t = "2026-11-20T10:01:00.000Z";
+    let mut lines = ran("a", t, "T06").to_vec();
+    // a run's end line is found by its call's id, whatever task it is filed under
+    lines[1]["task"] = json!("T09");
+    lines.extend(ran("b", t, "T07"));
+    lines.push(end(t, &["T06"], true, 0));
+    lines.push(reached(t, "T06"));
+    lines.push(json!({"ev": "Phase", "step": "build", "task": "T06"}));
+    lines.push(json!({"ev": "PreToolUse", "id": "c", "makes": ["fmt", "static"], "task": "T06"}));
+    lines.push(json!({"ev": "PostToolUseFailure", "id": "c"}));
+    lines.push(json!({"ev": "PreToolUse", "id": "d", "make": "fmt", "task": "T06"}));
+    lines.push(json!({"ev": "Stop", "task": "T06"}));
+    let kept = held("held-runs", &lines, &|log| rows(log, "T06"));
+    assert_eq!(kept, [0, 1, 4, 5, 7, 8]);
+    assert!(rows(Path::new("/nowhere/x.jsonl"), "T06").is_empty());
+}
+
+// Catches the same at a `make decide`, the call S1870 saw pass its bound, for a builder by its `agent_id` and a session by its own.
+// Asserts STATIC_RUNS_PER_TASK.closing_order_told.
+#[test]
+fn a_decide_holds_only_its_callers_edits_and_runs_and_the_landings() {
+    let row = |ev: &str, tool: &str, id: &str, make: &str| json!({"ev": ev, "tool": tool, "id": id, "make": make, "sid": "s1", "by": "b1"});
+    let mut lines = vec![
+        row("PostToolUse", "Edit", "e", ""),
+        row("PreToolUse", "Bash", "a", "builder-checks"),
+        row("PostToolUse", "Bash", "a", "builder-checks"),
+        row("PreToolUse", "Bash", "b", "fmt"),
+        row("PostToolUse", "Bash", "b", "fmt"),
+        row("Stop", "", "", ""),
+        end("2026-11-20T10:01:00.000Z", &["T06"], true, 0),
+        json!({"ev": "Phase", "step": "build", "sid": "s1", "by": "b1"}),
+    ];
+    let mut other = row("PostToolUse", "Edit", "o", "");
+    (other["sid"], other["by"]) = (json!("s2"), json!("b2"));
+    lines.push(other);
+    for caller in [
+        json!({"session_id": "s1"}),
+        json!({"session_id": "s9", "agent_id": "b1"}),
+    ] {
+        let kept = held("held-decide", &lines, &|log| order::rows(&caller, log));
+        assert_eq!(kept, [0, 1, 2, 6], "{caller}");
     }
 }

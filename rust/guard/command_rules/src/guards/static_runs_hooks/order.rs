@@ -40,13 +40,15 @@
 //   told nothing while a landing it started since the edit runs ([`landing_runs`]). Otherwise, after each small repair of a red batch
 //   gate, it would be sent to run the full checks a second time on a tree whose gate is about to run or is running.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
+use std::path::Path;
 
 use serde_json::Value;
 
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::make::invoked;
 use l7r_base::state::field;
+use l7r_event_log::guards::event_log_hooks::read::pick_jsonl;
 
 // The foreground rule's escape: its own token, not the run count's `STATIC_OK`.
 // PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused
@@ -71,6 +73,39 @@ const CLOSING: [&str; 3] = ["static", "hooks-test", "closing-checks"];
 // landing. It counts as the start because a first-tier builder's brief forbids `make closing-checks`: otherwise the notice would tell
 // it at every `make decide` to start a run it may not start.
 const FIRST_TIER: &str = "builder-checks";
+
+// The tools that edit a file.
+const EDITS: [&str; 3] = ["Edit", "Write", "NotebookEdit"];
+
+// The rows of the event log `log` that [`decide`] asks of the caller of `input`, the others never held (S1870): each `end` line, the
+// caller's edits, and its runs of the targets asked for with the lines that say they ran.
+pub(super) fn rows(input: &Value, log: &Path) -> Vec<Value> {
+    let by = field(input, "agent_id");
+    let me = if by.is_empty() {
+        field(input, "session_id")
+    } else {
+        by
+    };
+    let mut ran = HashSet::new();
+    let kept = pick_jsonl(log, &mut |line| {
+        if !line.contains(me) && !line.contains("\"end\"") {
+            return None;
+        }
+        let row: Value = serde_json::from_str(line).ok()?;
+        let id = text(&row, "id");
+        let asked = match text(&row, "ev") {
+            "Phase" => text(&row, "step") == "end",
+            "PreToolUse" => {
+                let asked = ["closing-checks", FIRST_TIER, "land", "carry"];
+                asked.iter().any(|t| names(&row, t)) && ran.insert(id.to_owned())
+            }
+            "PostToolUse" => EDITS.contains(&text(&row, "tool")) || ran.contains(id),
+            _ => false,
+        };
+        asked.then_some(row)
+    });
+    kept.unwrap_or_default()
+}
 
 // Is `path` code a closing check checks: inside the clone `root`, and not its plan or tasks (`specs/`), a Markdown document or
 // anything under `.git/` (a handoff file)?
@@ -150,7 +185,7 @@ fn decide(
     let landed = landings(lines);
     let (at, edit) = lines.iter().enumerate().rev().find(|(at, l)| {
         text(l, "ev") == "PostToolUse"
-            && ["Edit", "Write", "NotebookEdit"].contains(&text(l, "tool"))
+            && EDITS.contains(&text(l, "tool"))
             && mine(l)
             && code_path(text(l, "path"), root)
             && landed.get(text(l, "task")).is_none_or(|went| went < at)

@@ -13,7 +13,17 @@ cadence-days: 30
 covers: rust/guard/src/bounded.rs
 covers: rust/guard/shared/text/src/room.rs
 covers: rust/guard/shared/text/src/braces.rs
+covers: rust/guard/shared/event_log/src/guards/event_log_hooks/read.rs
 ---
 
 S1833. The rule is `HOOK_AND_GUARD_BRANCH.over_bound_passes`, which says why the call goes through and why no second copy is asked. The
 bounds beside it, on a word's braces and on the values put into a text, take away the growth that was seen.
+
+## The first calls it ended (S1870, 2026-12-26)
+
+Four `past-bound` entries between 06:14:11Z and 06:36:21Z, each a command ending in `make decide`. The first was taken for a fault
+in reading its long heredoc, which was not the cause. At a `make decide`,
+`static-runs-hooks` parsed every row of the feature's event log, 62 MB on disk and 557,764 kB held, measured 2026-12-26 (`/usr/bin/time -v`).
+That guard and the two other readings like it now go through `pick_jsonl`, which holds one line at a time and the rows asked. The bound did
+its work: the entries named a reading at fault, and the calls were let through. Until S1870 is promoted a
+`make decide` can add more of the same; an entry logged after that is a new reading to mend.
