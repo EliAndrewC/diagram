@@ -76,4 +76,6 @@
 - **Rejected**: released: a tree with a living builder is handed to nobody, so the builder would get another one.
 - **Taken**: `taken_up_in_place`, by the way `grown_for_joined_change` already carries work. The builder is known by its process, which runs under
   the one the runner's launch record names for the tree. A merge or a revert is left out, since neither is made over a builder's work.
+- **Taken**: the work is kept under a ref of the tree until the carry has ended. Before, a brief killed between the move to `staging` and
+  the work's return left the tree without it, and the next brief carried nothing. Found by reading the code for the question lists.
 - **Reopens**: work or the change missing from a hand-in made this way.

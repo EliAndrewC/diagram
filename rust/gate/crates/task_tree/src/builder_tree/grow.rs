@@ -20,6 +20,9 @@
 // A repair taken up by the builder already at work in its task's tree goes the same way, its hold already whole (`rehand.rs`'s
 // `taken_up`): nothing may be released under it, and its work and the ejected change must stand in one tree at the start.
 //
+// The work is kept under a ref of the tree from before it is moved until the carry has ended, so a run cut short loses none of it: the
+// next take starts over from there (`cut.rs`).
+//
 // The task branch stays where it stood: the tree is detached before it is moved, since a move on the branch would take it onto
 // `staging`'s tip, and the hand-in would read that commit as the task's own done commit and refuse. Once the grow holds, the branch is
 // dropped if it still stands at the hold's recorded base (`task_branch::dropped`); where the grow is refused the tree stands on it again.
@@ -36,6 +39,9 @@ use super::{
 };
 use crate::dones::{apply_one, builds_on, built_on, rest};
 use crate::reply;
+use cut::Before;
+
+pub(super) mod cut;
 
 // The tree of `trees` a take of `tasks` of `feature` with `keep` grows: one held by some of the tasks but not all, where the take
 // applies a repair's ejected changes (`keep=pick:...`); none otherwise, the take then going on as any other.
@@ -79,6 +85,10 @@ pub(super) fn grow(
         }
     }
     let holder = grown.holder();
+    let resumed = match cut::resumed(&trees[i]) {
+        Ok(resumed) => resumed,
+        Err(why) => return refused(why),
+    };
     let unmerged = keep::unmerged_of(crate::git_out(
         &tree,
         &["diff", "--name-only", "--diff-filter=U"],
@@ -86,7 +96,17 @@ pub(super) fn grow(
     if let Some(why) = unmerged_refusal(unmerged, &tree, &was, &holder) {
         return refused(why);
     }
-    let before = built_on(p, &tree, &was);
+    let (stood, again) = resumed.unwrap_or_else(|| {
+        let built_on = built_on(p, &tree, &was);
+        (
+            Before {
+                built_on,
+                branch: None,
+            },
+            String::new(),
+        )
+    });
+    let before = stood.built_on;
     let shas = keep.strip_prefix(PICK).unwrap_or_default();
     let new: Vec<&str> = shas
         .trim_start_matches(':')
@@ -100,19 +120,23 @@ pub(super) fn grow(
         builds_on(p, &tree, &holder, sha, env);
     }
     // off its task branch before the move to the start, which would take the branch with it onto `staging`'s tip
-    let stood = super::task_branch::detached(&tree);
-    let said = match carried(p, &tree, start, &holder, &new, env) {
+    let stood = Before {
+        branch: super::task_branch::detached(&tree).or(stood.branch),
+        built_on: before.clone(),
+    };
+    let said = match carried(p, (&trees[i], &stood), start, &holder, &new, env) {
         Ok(said) => {
             super::task_branch::dropped(
                 (&p.common, &p.clone),
                 &tree,
                 (&trees[i].tasks, feature),
-                stood,
+                stood.branch,
             );
+            cut::ended(&tree);
             said
         }
         Err(why) => {
-            if let Some(branch) = &stood {
+            if let Some(branch) = &stood.branch {
                 git(&tree, &["symbolic-ref", "HEAD", branch]);
             }
             grown_take(p, env, &tree, &was);
@@ -133,7 +157,7 @@ pub(super) fn grow(
         format!("grown from {was} to {holder} (468 T201: a later ejection joined its repair)")
     };
     let mut notes = format!(
-        "builder-tree: {} {how}, its edits carried onto {}\n{said}",
+        "builder-tree: {} {how}, its edits carried onto {}\n{again}{said}",
         tree.display(),
         short(start)
     );
@@ -164,41 +188,22 @@ fn committed(tree: &Path, sha: &str) -> bool {
 // or the refusal with the tree put back at its HEAD with its edits.
 fn carried(
     p: &Pool,
-    tree: &Path,
+    (held, stood): (&Tree, &Before),
     start: &str,
     holder: &str,
     new: &[&str],
     env: &Env,
 ) -> Result<String, String> {
-    let old = text(&git(tree, &["rev-parse", "HEAD"]).1);
-    git(tree, &["add", "-A"]);
-    let edited = git(tree, &["diff", "--cached", "--quiet"]).0 == Some(1);
-    let index = text(&git(tree, &["write-tree"]).1);
+    let tree = &held.tree;
     let msg = format!("468 T201: {holder}'s uncommitted work, carried onto {start}");
-    let made = git(
-        tree,
-        &[
-            "-c",
-            "user.name=l7r-gate",
-            "-c",
-            "user.email=l7r-gate@localhost",
-            "commit-tree",
-            &index,
-            "-p",
-            &old,
-            "-m",
-            &msg,
-        ],
-    );
-    let work = text(&made.1);
-    if made.0 != Some(0) || work.is_empty() {
-        git(tree, &["reset", "-q"]);
+    let Some(cut::Kept { work, old, edited }) = cut::begun(held, stood, &msg) else {
         return Err(format!("builder-tree: refused - {}'s uncommitted work could not be kept (git commit-tree failed), so it was not grown to {holder}\n", tree.display()));
-    }
-    // the work's new files still staged, so the move to the start takes them away with the rest (they are in `work`)
+    };
+    // where the tree could not be put back, the ref stands and the next take puts it back
     let back = || {
-        git(tree, &["reset", "-q", "--hard", &work]);
-        git(tree, &["reset", "-q", &old]);
+        if cut::put_back(tree, &work, &old).is_ok() {
+            cut::ended(tree);
+        }
     };
     git(tree, &["reset", "-q", "--hard", start]);
     let mut said = String::new();

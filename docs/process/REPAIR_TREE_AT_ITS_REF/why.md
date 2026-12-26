@@ -23,3 +23,4 @@ goes in with its fix or the fix goes in alone.
 - `taken_up_in_place`: that builder is the repair's one builder already, and the hand-in's refusal tells it to brief the repair on its tree.
   - Released, the tree would be handed to nobody while its builder lives, and the builder would be given another.
   - A commit of its own would be left behind by the move, and a merge or a revert is not made over a builder's work.
+  - A brief can be killed at any moment, and between the move and the work's return the tree is empty of it.

@@ -15,7 +15,7 @@ use l7r_text::builder_pool;
 
 use crate::run_held;
 
-use super::{freed, git, holds, occupied, refused, start, stopped_merge, text, Env, Pool};
+use super::{freed, git, grow, holds, occupied, refused, start, stopped_merge, text, Env, Pool};
 
 // The starts that only a take with no `at` records (`base.rs`): `develop`'s tip, or `staging`'s in its place. `origin` is left
 // out, because a take at a ref records it too.
@@ -87,9 +87,10 @@ pub(super) fn taken_up(
         && at.is_some_and(|a| !a.starts_with(start::BATCH))
         && keep.is_none_or(|k| k.starts_with(super::keep::PICK))
         && run_held::works_here(&p.common, &env.proc, &t.tree)
-        && ["refs/heads/staging", "refs/heads/develop"]
-            .into_iter()
-            .any(held)
+        && (grow::cut::at_work(&t.tree)
+            || ["refs/heads/staging", "refs/heads/develop"]
+                .into_iter()
+                .any(held))
 }
 
 // Whether the held tree `tree` stands from a plain handout, its recorded start one of [`PLAIN`].

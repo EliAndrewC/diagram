@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 
-use crate::builder_tree::Env;
+use crate::builder_tree::{grow::cut, Env};
 use crate::told::{self, staged};
 use crate::world::{common_of, pool_of, words};
 
@@ -225,3 +225,113 @@ fn a_change_the_tree_builds_on_and_now_holds_committed_is_applied_again() {
 }
 
 mod e2e;
+
+// How a take-up looks at each point a kill can leave it, once the work is kept: `begun` alone; the tree moved to the start; the work's
+// apply stopped halfway; the work and the ejected change applied and logged, the ref not yet gone; and a
+// tree being put back, its HEAD on the kept work.
+const CUTS: [&str; 5] = ["kept", "moved", "halfway", "applied", "put back"];
+
+// The take-up of `held`'s tree, its work kept, left as a kill at `at` of [`CUTS`] leaves it, `c1` the ejected change and `s1` the start.
+fn cut_at(root: &Path, held: &l7r_text::builder_pool::Tree, at: &str, (c1, s1): (&str, &str)) {
+    let before = cut::Before::default();
+    let kept = cut::begun(held, &before, "the work").unwrap();
+    assert!(kept.edited);
+    if at == "kept" {
+        return;
+    }
+    git(&held.tree, &["reset", "-q", "--hard", s1]);
+    if at == "moved" {
+        return;
+    }
+    if at == "put back" {
+        git(&held.tree, &["reset", "-q", "--hard", &kept.work]);
+        return;
+    }
+    std::fs::write(held.tree.join("scripts/new.py"), "ne").unwrap();
+    if at == "halfway" {
+        return;
+    }
+    std::fs::write(held.tree.join("scripts/new.py"), "new\n").unwrap();
+    std::fs::write(held.tree.join("scripts/n.py"), "n = 1\n").unwrap();
+    let log = common_of(root).join("builder-pool.log");
+    let on = format!("{{\"utc\":\"2026-12-26T07:07:23Z\",\"event\":\"builds-on\",\"tree\":\"{}\",\"detail\":\"9001 T01\",\"commit\":\"{c1}\"}}\n", held.tree.display());
+    std::fs::write(&log, std::fs::read_to_string(&log).unwrap() + &on).unwrap();
+}
+
+// Would catch: a builder's finished work gone from its tree, or the ejected change missing, where the run that carried them was killed
+// partway and the brief is asked again.
+// Asserts REPAIR_TREE_AT_ITS_REF.taken_up_in_place.
+#[test]
+fn a_take_up_cut_short_at_any_point_starts_over_with_the_work_and_the_change_whole() {
+    for at in CUTS {
+        let (dir, root) =
+            told::layout_world(&format!("pool-taken-up-cut-{}", at.replace(' ', "-")));
+        let e = staged(&dir);
+        let (tree, [c1, s1]) = plain_first(&root, &e);
+        launched_here(&root, &e, &tree);
+        std::fs::write(tree.join("scripts/new.py"), "new\n").unwrap();
+        let held = pool_of(&root).into_iter().find(|t| t.tree == tree).unwrap();
+        cut_at(&root, &held, at, (&c1, &s1));
+        let r = brief(&root, "r1", &e);
+        assert_eq!(r.code, 0, "{at}: {}", r.stderr);
+        assert!(r.stderr.contains("was cut short"), "{at}: {}", r.stderr);
+        assert_eq!(git(&tree, &["rev-parse", "HEAD"]), s1, "{at}");
+        let read = |f: &str| std::fs::read_to_string(tree.join(f)).unwrap();
+        assert_eq!(read("scripts/new.py"), "new\n", "{at}");
+        assert_eq!(read("scripts/n.py"), "n = 1\n", "{at}");
+        assert_eq!(git(&tree, &["for-each-ref", cut::REF]), "", "{at}");
+    }
+}
+
+// Would catch: the take going on over a tree whose work git would not put back, or an earlier hold's work laid over a later one's.
+// Asserts REPAIR_TREE_AT_ITS_REF.taken_up_in_place.
+#[test]
+fn a_cut_take_up_that_cannot_be_put_back_is_refused_and_an_earlier_hold_s_is_passed_over() {
+    let (dir, root) = told::layout_world("pool-taken-up-cut-not");
+    let e = staged(&dir);
+    let (tree, [c1, s1]) = plain_first(&root, &e);
+    launched_here(&root, &e, &tree);
+    std::fs::write(tree.join("scripts/new.py"), "new\n").unwrap();
+    let mut held = pool_of(&root).into_iter().find(|t| t.tree == tree).unwrap();
+    cut_at(&root, &held, "moved", (&c1, &s1));
+    let work = git(&tree, &["rev-parse", cut::REF]);
+    let lock = PathBuf::from(git(&tree, &["rev-parse", "--absolute-git-dir"])).join("index.lock");
+    std::fs::write(&lock, "").unwrap();
+    let r = brief(&root, "r1", &e);
+    let put = cut::put_back(&tree, &work, &s1).unwrap_err();
+    std::fs::remove_file(&lock).unwrap();
+    assert_eq!(r.code, 2, "{}", r.stderr);
+    assert!(r.stderr.contains("could not be put back"), "{}", r.stderr);
+    assert!(put.starts_with("git reset -q --hard "), "{put}");
+    assert_eq!(git(&tree, &["rev-parse", cut::REF]), work);
+    held.since = "2026-12-27T00:00:00Z".to_owned();
+    assert!(cut::resumed(&held).unwrap().is_none());
+    assert!(!tree.join("scripts/new.py").exists());
+}
+
+// Would catch: a later change of a repair of two dropped at a take-up, or the first applied twice where the run was cut between them.
+// Asserts REPAIR_TREE_AT_ITS_REF.taken_up_in_place.
+#[test]
+fn a_take_up_of_two_changes_cut_after_the_first_ends_with_both_and_the_work() {
+    let (dir, root) = told::layout_world("pool-taken-up-two");
+    let e = staged(&dir);
+    let (tree, [c1, s1]) = plain_first(&root, &e);
+    launched_here(&root, &e, &tree);
+    let back = git(&root, &["rev-parse", "--abbrev-ref", "HEAD"]);
+    git(&root, &["checkout", "-q", "--detach", &c1]);
+    commit(&root, "scripts/m.py", "m = 1\n");
+    let c2 = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["checkout", "-q", &back]);
+    std::fs::write(tree.join("scripts/new.py"), "new\n").unwrap();
+    let held = pool_of(&root).into_iter().find(|t| t.tree == tree).unwrap();
+    cut_at(&root, &held, "applied", (&c1, &s1));
+    let keep = format!("keep=pick:{c1},{c2}");
+    let ask = words(&["take", "T01", "9001", "at=refs/heads/staging", &keep]);
+    let r = super::run(&ask, &root, &e);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let changed = git(&tree, &["status", "--porcelain", "-uall"]);
+    assert_eq!(changed.lines().count(), 3, "{changed}");
+    let read = |f: &str| std::fs::read_to_string(tree.join(f)).unwrap();
+    let all = ["scripts/n.py", "scripts/m.py", "scripts/new.py"].map(read);
+    assert_eq!(all, ["n = 1\n", "m = 1\n", "new\n"]);
+}

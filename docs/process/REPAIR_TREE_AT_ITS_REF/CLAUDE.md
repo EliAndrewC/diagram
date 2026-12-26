@@ -16,6 +16,8 @@ A lane repair's builder starts in a tree that holds what is to be mended, whatev
 - `taken_up_in_place`: where the task is thrown out while the builder the lane's runner started still works in that tree, that builder's own
   brief of the repair keeps the tree, with work in it or none. It moves to `staging`'s tip, the work is carried there uncommitted, and the
   repair's change is applied after it. Not so for a repair that merges or reverts, nor over a commit of the builder's own.
+  A brief killed while it carries the work, here or for `grown_for_joined_change`, loses none of it: asked again, it puts the tree back as it
+  stood and starts over.
 
 No escape. Instead, where an apply or a tool failed outright: mend what the refusal names, then brief the repair again. For
 `plain_hold_handed_out_again`, a hold that carries work: hand it in with `make builder-done`, or let it go with `make builder-tree-release`, then
