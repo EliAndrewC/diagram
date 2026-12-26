@@ -23,7 +23,7 @@ fn a_feature_less_repair_is_briefed_by_repair_alone() {
     let nowhere = dir.join("nowhere");
     std::fs::create_dir_all(&nowhere).unwrap();
     let lost = run(
-        &words(&["", "", "", "", "", "", "", "", "", "r329"]),
+        &words(&["", "", "", "", "", "", "", "", "r329"]),
         &nowhere,
         &e,
         "",
@@ -32,7 +32,7 @@ fn a_feature_less_repair_is_briefed_by_repair_alone() {
     assert!(lost.stderr.starts_with("builder-brief: "));
     // an id no open entry holds is refused as one
     let none = run(
-        &words(&["", "", "", "", "", "", "", "", "", "r9"]),
+        &words(&["", "", "", "", "", "", "", "", "r9"]),
         &root,
         &e,
         "",
@@ -40,7 +40,7 @@ fn a_feature_less_repair_is_briefed_by_repair_alone() {
     assert_eq!(none.code, 2, "{}", none.stdout);
     assert!(none.stderr.contains("REPAIR=r9 is no open repair entry"));
     let r = run(
-        &words(&["", "", "", "", "", "", "", "", "", "r329"]),
+        &words(&["", "", "", "", "", "", "", "", "r329"]),
         &root,
         &e,
         "",
@@ -90,7 +90,7 @@ fn a_repair_joined_by_a_lane_repair_s_hand_in_is_briefed_by_repair_alone() {
         ),
     );
     let r = run(
-        &words(&["", "", "", "", "", "", "", "", "", "r1"]),
+        &words(&["", "", "", "", "", "", "", "", "r1"]),
         &root,
         &env(&dir),
         "",

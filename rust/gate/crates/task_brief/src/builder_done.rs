@@ -53,8 +53,8 @@ use crate::builder_tree::{self, every_path, refused, text, Env, Pool};
 use crate::reply;
 use l7r_gate_task_base::held::{git, REFS};
 use l7r_gate_task_tree::dones::{
-    briefs, build_on, built_on, carry_command, dones, entry_of, kind_of, name_now, off_staging,
-    pool_log, rest, uncarried, whole, Done,
+    briefs, build_on, built_on, carry_command, dones, kind_of, name_now, off_staging, pool_log,
+    rest, uncarried, whole, Done,
 };
 
 const USAGE: &str = "usage: make builder-done T=<task(s)> F=<n> MSG=\"<the commit's subject>\" [GUARD=\"<guard-edit reason>\"]\n";
@@ -621,9 +621,6 @@ impl Found {
     fn done_line(&self, sha: &str, handed_in: Option<&str>, env: &Env) -> serde_json::Value {
         let (p, tree) = (&self.p, &self.tree);
         let mut line = json!({"utc": env.now, "event": "done", "tree": tree, "detail": self.detail(), "commit": sha});
-        if let Some(k) = entry_of(p, tree, &self.holder()) {
-            line["entry"] = json!(k);
-        }
         // the lane's repair entry the brief named, which this done answers
         if let Some(r) = self.repair() {
             line["repair_of"] = json!(r);

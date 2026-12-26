@@ -215,7 +215,7 @@ fn a_builder_whose_task_is_ejected_takes_up_the_repair_in_its_tree_and_hands_it_
         &format!("{me}/stat"),
         &format!("{me} (l7r-gate) S 4242 1\n"),
     );
-    let ask = ["T01", FEATURE, "fix", "", "", "", "", "", "", &repair].map(str::to_owned);
+    let ask = ["T01", FEATURE, "fix", "", "", "", "", "", &repair].map(str::to_owned);
     let briefed = l7r_gate_task_brief::builder_brief::hinted(&ask, &w.tree, &env, "", false);
     assert_eq!(briefed.code, 0, "{}", briefed.stderr);
     handed(&hand_in_as(&w, "T01", FEATURE));
@@ -263,7 +263,7 @@ fn an_ejected_task_s_repair_takes_up_the_tree_its_ended_builder_left_and_hands_i
     );
     assert!(ready());
     let env = l7r_gate_task_tree::world::staged(w.root.parent().unwrap());
-    let ask = ["T01", FEATURE, "fix", "", "", "", "", "", "", &repair].map(str::to_owned);
+    let ask = ["T01", FEATURE, "fix", "", "", "", "", "", &repair].map(str::to_owned);
     let briefed = l7r_gate_task_brief::builder_brief::hinted(&ask, &w.tree, &env, "", false);
     assert_eq!(briefed.code, 0, "{}", briefed.stderr);
     handed(&hand_in_as(&w, "T01", FEATURE));

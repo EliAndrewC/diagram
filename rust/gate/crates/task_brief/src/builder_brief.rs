@@ -65,7 +65,7 @@ use crate::reply;
 use crate::run_held;
 use crate::tasks_of::{feature_dir, spec_of, task_line};
 
-const USAGE: &str = "usage: make builder-brief T=<task(s)> F=<feature> KIND=fix|measurement|build-half|closing-half|fixup [JOBS=<1-3>] [MEASURES=<things measured>] [CRATE=\"<crate dirs>\"] [BLOCKS=\"<feature> T<n>\"] [LOAD=1] [ENTRY=<the queue entry, as make builder-next prints it>] [REPAIR=<the lane's repair entry, as make builder-next prints it>]\n";
+const USAGE: &str = "usage: make builder-brief T=<task(s)> F=<feature> KIND=fix|measurement|build-half|closing-half|fixup [JOBS=<1-3>] [MEASURES=<things measured>] [CRATE=\"<crate dirs>\"] [BLOCKS=\"<feature> T<n>\"] [LOAD=1] [REPAIR=<the lane's repair entry, as make builder-next prints it>]\n";
 
 // What a caller says of the brief it is writing.
 struct Ask<'a> {
@@ -79,8 +79,6 @@ struct Ask<'a> {
     crates: &'a str,
     blocks: &'a str,
     load: bool,
-    // The queue entry it serves, `ENTRY=` as `make builder-next` prints it: its ordinal among its first task's lines.
-    entry: &'a str,
     // The lane's repair entry it serves, `REPAIR=` as `make builder-next` prints it: `r<n>`, or empty.
     repair: &'a str,
     // `CLOSE_OUT=`, the procedure task whose close-out briefs this fix round (`close_out.rs`), or empty.
@@ -108,12 +106,7 @@ fn command(a: &Ask, key: &str, kind: &str) -> String {
     format!("make builder-brief T={} F={key} KIND={kind}", a.task)
 }
 
-// `ENTRY=` as the queue entry's ordinal; none where it is not given or is no number above 0.
-fn entry(a: &Ask) -> Option<u64> {
-    a.entry.parse::<u64>().ok().filter(|k| *k > 0)
-}
-
-// The arguments of `a` as `make builder-brief` reads them, beside its task, feature, kind, entry and repair, which the log line has
+// The arguments of `a` as `make builder-brief` reads them, beside its task, feature, kind and repair, which the log line has
 // as fields: empty for a plain one. A value a shell would read as more than a word in quotes is left out.
 fn args_of(a: &Ask) -> String {
     let jobs = if a.jobs == 1 {
@@ -147,8 +140,7 @@ fn args_of(a: &Ask) -> String {
 // the repair the line names (`l7r_lane::lane_log::DoneLines::repair_briefed`); this mark says so to a reader of the log.
 const OUTSIDE: &str = "outside";
 
-// The brief's line of the pool's log, beside the take. It names the entry it serves, for `make builder-done`'s done line; a brief
-// with none names none. Its `reuse` is the builder reuse it was briefed under, which `make task-time` counts each task's figures
+// The brief's line of the pool's log, beside the take. Its `reuse` is the builder reuse it was briefed under, which `make task-time` counts each task's figures
 // under: a line with none was fresh.
 fn logged(
     a: &Ask,
@@ -160,9 +152,6 @@ fn logged(
 ) {
     let mut line =
         json!({"utc": env.now, "event": "brief", "tree": tree, "detail": holder, "kind": a.kind});
-    if let Some(k) = entry(a) {
-        line["entry"] = json!(k);
-    }
     if !a.repair.is_empty() {
         line["repair"] = json!(a.repair);
         // a repair's or fix-up's tree stands outside the builder count, by hand or by the runner
@@ -196,9 +185,6 @@ fn logged(
 // The sizing refusal `a` earns from its own words, before any file is read; none where it is sized.
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first
 fn sizing(a: &Ask, key: &str, most: usize) -> Option<String> {
-    if !a.entry.is_empty() && entry(a).is_none() {
-        return Some(format!("builder-brief: refused - ENTRY={} is no entry's number: give it as make builder-next prints it (ENTRY=1 is the task's first line of the queue), or leave it out\n{USAGE}", a.entry));
-    }
     if a.kind == repairs::INTEGRATE {
         return Some(format!("builder-brief: refused - KIND=integrate is a lane repair's kind, briefed only for its entry: give REPAIR=<r<n>> as make builder-next prints the command whole (an integrate entry is briefed KIND=fix)\n{USAGE}"));
     }
@@ -544,7 +530,7 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
         task: &joined,
         feature: arg(1),
         // `KIND=integrate`, the entry's own kind, names its brief - a fix - where `REPAIR=` names the entry
-        kind: if arg(2) == repairs::INTEGRATE && !arg(9).is_empty() {
+        kind: if arg(2) == repairs::INTEGRATE && !arg(8).is_empty() {
             "fix"
         } else {
             arg(2)
@@ -556,9 +542,8 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
         crates: arg(5),
         blocks: arg(6),
         load: !arg(7).is_empty(),
-        entry: arg(8),
-        repair: arg(9),
-        close_out: arg(10),
+        repair: arg(8),
+        close_out: arg(9),
         sweep,
         procedure: None,
         plan: None,

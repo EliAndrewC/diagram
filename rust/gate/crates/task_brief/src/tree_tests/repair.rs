@@ -39,7 +39,7 @@ fn a_staged_repair_s_tree_stands_at_staging_with_the_ejected_change_applied_unco
     let (change, staging) = ejected_on_staging(&root);
     let e = staged(&dir);
     let r = crate::builder_brief::run(
-        &words(&["T01", "9001", "fix", "", "", "", "", "", "", "r1"]),
+        &words(&["T01", "9001", "fix", "", "", "", "", "", "r1"]),
         &root,
         &e,
         "",
@@ -82,7 +82,7 @@ fn a_staged_repair_s_tree_stands_at_staging_with_the_ejected_change_applied_unco
         ..staged(&dir)
     };
     let no = crate::builder_brief::run(
-        &words(&["T01", "9001", "fix", "", "", "", "", "", "", "r1"]),
+        &words(&["T01", "9001", "fix", "", "", "", "", "", "r1"]),
         &root,
         &failing,
         "",
@@ -116,7 +116,7 @@ fn a_repair_outside_staged_is_handed_out_at_its_start_as_before() {
         ..staged(&dir)
     };
     let r = crate::builder_brief::run(
-        &words(&["T01", "9001", "fix", "", "", "", "", "", "", "r1"]),
+        &words(&["T01", "9001", "fix", "", "", "", "", "", "r1"]),
         &root,
         &e,
         "",
@@ -170,7 +170,7 @@ fn ejected_then_moved(root: &Path, script: bool, then: bool) -> (Vec<String>, St
 // r1's brief asked in `root` under `e`: the reply and the tree T01 holds, if any.
 fn briefed(root: &Path, e: &Env) -> (l7r_gate_core::Reply, Option<PathBuf>) {
     let r = crate::builder_brief::run(
-        &words(&["T01", "9001", "fix", "", "", "", "", "", "", "r1"]),
+        &words(&["T01", "9001", "fix", "", "", "", "", "", "r1"]),
         root,
         e,
         "",

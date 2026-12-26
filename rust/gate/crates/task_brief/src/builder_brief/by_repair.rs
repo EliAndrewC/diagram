@@ -14,7 +14,7 @@ use crate::builder_tree;
 // given); `args` as they are otherwise. Refused where no open entry has that id, or no pool is found.
 pub(super) fn filled(args: &[String], cwd: &Path) -> Result<Vec<String>, String> {
     let arg = |i: usize| args.get(i).map_or("", |s| s.trim());
-    let id = arg(9);
+    let id = arg(8);
     if !arg(0).is_empty() || id.is_empty() {
         return Ok(args.to_vec());
     }
@@ -25,7 +25,7 @@ pub(super) fn filled(args: &[String], cwd: &Path) -> Result<Vec<String>, String>
         return Err(format!("builder-brief: refused - REPAIR={id} is no open repair entry of the lane: answered, superseded or never ejected. make builder-next names the open ones\n"));
     };
     let mut out = args.to_vec();
-    out.resize(out.len().max(10), String::new());
+    out.resize(out.len().max(9), String::new());
     out[0] = r.tasks.join(",");
     out[1].clone_from(&r.key);
     if out[2].is_empty() {

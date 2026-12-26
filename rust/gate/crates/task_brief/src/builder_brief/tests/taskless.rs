@@ -25,7 +25,7 @@ fn a_taskless_repair_is_briefed_under_main_with_its_id_its_task() {
     );
     let e = env(&dir);
     let r = run(
-        &words(&["r1", "main", "fix", "", "", "", "", "", "", "r1"]),
+        &words(&["r1", "main", "fix", "", "", "", "", "", "r1"]),
         &root,
         &e,
         "",
@@ -74,7 +74,7 @@ fn kind_integrate_briefs_an_integrate_repair_as_its_fix() {
         .iter()
         .all(l7r_text::builder_pool::Tree::free));
     let r = run(
-        &words(&["r2", "main", "integrate", "", "", "", "", "", "", "r2"]),
+        &words(&["r2", "main", "integrate", "", "", "", "", "", "r2"]),
         &root,
         &e,
         "",
@@ -202,7 +202,7 @@ fn a_develop_red_s_repair_stands_at_staging_with_no_merge_of_main_onto_develop()
             ..env(&dir)
         };
         let r = run(
-            &words(&["r1", "main", "fix", "", "", "", "", "", "", "r1"]),
+            &words(&["r1", "main", "fix", "", "", "", "", "", "r1"]),
             &root,
             &e,
             "",

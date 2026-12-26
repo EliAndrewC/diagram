@@ -30,7 +30,7 @@ fn closing(root: &std::path::Path) {
 }
 
 fn ask<'a>(task: &'a str, kind: &'a str, close: &'a str) -> Vec<String> {
-    words(&[task, "9001", kind, "", "", "", "", "", "", "", close])
+    words(&[task, "9001", kind, "", "", "", "", "", "", close])
 }
 
 #[test]
@@ -120,7 +120,7 @@ fn a_fix_round_filed_in_a_successor_names_its_close_out_by_feature() {
     );
     let e = env(&dir);
     let ask = |task: &str, close: &str| {
-        let asked = words(&[task, "9002", "fix", "", "", "", "", "", "", "", close]);
+        let asked = words(&[task, "9002", "fix", "", "", "", "", "", "", close]);
         run(&asked, &root, &e, "")
     };
     for (task, close, said) in [

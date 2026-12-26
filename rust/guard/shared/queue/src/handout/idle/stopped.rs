@@ -85,9 +85,6 @@ impl Stopped {
                 out.push_str(word(k));
             }
         }
-        if let Some(entry) = self.brief["entry"].as_u64() {
-            out.push_str(&format!(" ENTRY={entry}"));
-        }
         out
     }
 

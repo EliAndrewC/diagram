@@ -47,7 +47,7 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
         &serde_json::json!({"builder-reuse": {"state": "warm"}, "review-tier": {"state": "builder"}}).to_string(),
     );
     let ask = |repair: &str| {
-        let a = [tasks, "9001", "fixup", "", "", "rust/x", "", "", "", repair];
+        let a = [tasks, "9001", "fixup", "", "", "rust/x", "", "", repair];
         run(&words(&a), &root, &e, "")
     };
     // no entry named: refused before any tree is taken
@@ -223,7 +223,7 @@ fn a_staged_integrate_repair_is_briefed_at_staging_with_its_conflict_kept() {
         ..env(&dir)
     };
     let r = run(
-        &words(&["r1", "main", "fix", "", "", "", "", "", "", "r1"]),
+        &words(&["r1", "main", "fix", "", "", "", "", "", "r1"]),
         &root,
         &e,
         "",

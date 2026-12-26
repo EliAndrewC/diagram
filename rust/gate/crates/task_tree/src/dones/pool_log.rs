@@ -170,17 +170,6 @@ pub fn built_on(p: &Pool, tree: &Path, holder: &str) -> Vec<String> {
         .collect()
 }
 
-// The queue entry that the tree's builder served: the last of its [`briefs`] that names one. A successor briefed on the tree it
-// already held writes a `brief` line and no take, so it inherits the entry its tree was briefed for. None for a tree briefed for no
-// entry.
-#[must_use]
-pub fn entry_of(p: &Pool, tree: &Path, holder: &str) -> Option<u64> {
-    briefs(p, tree, holder)
-        .iter()
-        .filter_map(|e| e["entry"].as_u64())
-        .next_back()
-}
-
 // The kind that the tree's builder was briefed as: the last of its [`briefs`] that names one. `make builder-brief` writes it, so no
 // builder can choose the hand-in's milder mode for itself. None for a tree briefed by no command.
 #[must_use]

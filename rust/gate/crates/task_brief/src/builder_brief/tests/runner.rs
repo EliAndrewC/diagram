@@ -29,7 +29,7 @@ fn owned(root: &std::path::Path) {
     );
 }
 
-const ASK: [&str; 10] = ["r213", "main", "fix", "", "", "", "", "", "", "r213"];
+const ASK: [&str; 9] = ["r213", "main", "fix", "", "", "", "", "", "r213"];
 
 #[test]
 fn a_hand_brief_of_a_repair_the_runner_owns_is_refused_and_the_runner_s_brief_of_a_hand_held_tree_too(

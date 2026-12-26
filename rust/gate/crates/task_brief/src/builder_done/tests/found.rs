@@ -107,7 +107,7 @@ fn the_kind_is_the_tree_s_last_brief_since_its_take() {
     let w = world("done-kind", "T01");
     let f = || w.found("T01", "s").ok().unwrap();
     assert_eq!(f().kind(), None);
-    w.log("brief", "9001 T01", &json!({"kind": "fix", "entry": 3}));
+    w.log("brief", "9001 T01", &json!({"kind": "fix"}));
     w.log("brief", "9001 T01", &json!({"kind": "build-half"}));
     w.log("brief", "9001 T09", &json!({"kind": "measurement"}));
     assert_eq!(f().kind().as_deref(), Some("build-half"));
@@ -120,10 +120,6 @@ fn the_kind_is_the_tree_s_last_brief_since_its_take() {
     // a take since: the briefs before it were another hold's
     w.log("take", "9001 T01", &json!({}));
     assert_eq!(f().kind(), None);
-    // the queue's entry its brief served, on the `done` line
-    w.log("brief", "9001 T01", &json!({"kind": "fix", "entry": 3}));
-    f().kept(SHA, None);
-    assert_eq!(w.last("done")["entry"], 3);
 }
 
 // A hand-in's `done` line names the commit its start base stood at (`base_at`), so that the correctness tier can hold it while a change the

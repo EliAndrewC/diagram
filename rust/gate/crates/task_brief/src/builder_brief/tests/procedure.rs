@@ -235,7 +235,7 @@ fn a_repair_of_a_conversion_carries_its_procedure() {
     );
     let ask = |t: &str, r: &str| {
         run(
-            &words(&[t, "9001", "fix", "", "", "", "", "", "", r]),
+            &words(&[t, "9001", "fix", "", "", "", "", "", r]),
             &root,
             &e,
             "",
@@ -298,7 +298,7 @@ fn a_fix_up_of_a_batch_holding_a_conversion_names_its_procedure() {
         &format!("{{\"event\": \"batch\", \"batch\": \"9001-1\", \"changes\": [\"aaa\"]}}\n{{\"event\": \"fixup\", \"batch\": \"9001-1\", \"n\": 1, \"repair\": \"r1\", \"base\": \"{base}\", \"ref\": \"{at}\", \"carried\": [\"aaa\"]}}\n"),
     );
     let tasks = "9001:T20,9001:T25";
-    let a = [tasks, "9001", "fixup", "", "", "rust/x", "", "", "", "r1"];
+    let a = [tasks, "9001", "fixup", "", "", "rust/x", "", "", "r1"];
     let r = past(&words(&a), &root, &e, "");
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(

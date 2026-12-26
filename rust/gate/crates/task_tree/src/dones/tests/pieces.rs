@@ -73,7 +73,7 @@ fn a_hold_older_than_the_log_s_end_is_read_from_where_it_began() {
 // Catches a hold's reading that loses a task handed in before a grow, counts one from an earlier hold, or names the wrong entry or
 // kind; and a carry named from a tree other than the one its done line names.
 #[test]
-fn a_hold_s_hand_ins_entry_and_kind_are_read_from_the_pool_s_log() {
+fn a_hold_s_hand_ins_and_kind_are_read_from_the_pool_s_log() {
     let (_dir, root) = layout_world("pool-log-hold");
     let p = pool(&root);
     let (a, b) = (Path::new("/trees/b1"), Path::new("/trees/b2"));
@@ -94,14 +94,12 @@ fn a_hold_s_hand_ins_entry_and_kind_are_read_from_the_pool_s_log() {
     assert_eq!(pool_log::handed(&p, a), ["T01", "T02", "T03"]);
     at(a, "take", json!({}));
     assert!(pool_log::handed(&p, a).is_empty());
-    // b2: briefed twice under its hold, the last entry and kind named
-    at(b, "brief", json!({"entry": 2, "kind": "fix"}));
+    // b2: briefed twice under its hold, the last kind named
+    at(b, "brief", json!({"kind": "fix"}));
     at(b, "take", json!({}));
-    assert_eq!(pool_log::entry_of(&p, b, holder), None);
     assert_eq!(pool_log::kind_of(&p, b, holder), None);
-    at(b, "brief", json!({"entry": 3, "kind": "fix"}));
+    at(b, "brief", json!({"kind": "fix"}));
     at(b, "brief", json!({"kind": "build-half"}));
-    assert_eq!(pool_log::entry_of(&p, b, holder), Some(3));
     assert_eq!(
         pool_log::kind_of(&p, b, holder),
         Some("build-half".to_owned())

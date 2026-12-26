@@ -251,14 +251,14 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
     assert!(said.stdout.contains(&first), "{}", said.stdout);
     let brief = |a: &[&str]| crate::builder_brief::run(&words(a), &root, &e, "");
     // a repair no open entry has, or briefed as another task's, is refused before any tree is taken
-    let none = brief(&["T01", "9001", "fix", "", "", "", "", "", "", "r9"]);
+    let none = brief(&["T01", "9001", "fix", "", "", "", "", "", "r9"]);
     assert!(
         none.stderr
             .starts_with("builder-brief: refused - REPAIR=r9 is no open repair entry of the lane"),
         "{}",
         none.stderr
     );
-    let other = brief(&["T03", "9001", "fix", "", "", "", "", "", "", "r1"]);
+    let other = brief(&["T03", "9001", "fix", "", "", "", "", "", "r1"]);
     assert!(other.stderr.contains("REPAIR=r1 is 9001 T01 (repair r1) of kind fix, not this brief's: brief it as filed\n  make builder-brief T=T01 F=9001 KIND=fix CRATE=\"rust/x\" REPAIR=r1\n"), "{}", other.stderr);
     // the repair's task briefed with no REPAIR=, alone or in a bundle, is refused with the entry's command; a task no open entry names
     // is not held by it
@@ -281,7 +281,7 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
     .is_some());
     assert_eq!(pool_of(&root).iter().filter(|t| !t.free()).count(), 0);
     // the repair's brief: the gate's output and the change named, the ejected commit applied in the tree uncommitted
-    let r = brief(&["T01", "9001", "fix", "", "", "rust/x", "", "", "", "r1"]);
+    let r = brief(&["T01", "9001", "fix", "", "", "rust/x", "", "", "r1"]);
     assert_eq!(r.code, 0, "{}", r.stderr);
     let line = format!("REPAIR r1 (batch 9001-1, red): the lane ejected {}, applied in your tree uncommitted - fix it on top. Read first: the gate's output /c/.git/l7r-lane/attempts/9001-1-1.log\n", &sha[..10]);
     assert!(r.stdout.contains(&line), "{}", r.stdout);

@@ -199,7 +199,7 @@ fn a_run_list_builder_is_the_runner_s_and_its_repair_builder_is_not() {
     assert!(w.names().is_empty());
     w.hold("b2", "T19", "2026-12-22T01:00:00Z");
     w.line(
-        json!({"event": "brief", "kind": "fixup", "repair": "r692", "runner": true, "entry": 2, "args": "CRATE=\"rust/x\""}),
+        json!({"event": "brief", "kind": "fixup", "repair": "r692", "runner": true, "args": "CRATE=\"rust/x\""}),
         "b2",
         "2026-12-22T01:00:01Z",
     );
@@ -208,7 +208,7 @@ fn a_run_list_builder_is_the_runner_s_and_its_repair_builder_is_not() {
     assert_eq!(found[0].short(), "repair r692");
     assert_eq!(
         found[0].command(),
-        "make builder-brief T=T19 F=491 KIND=fixup REPAIR=r692 CRATE=\"rust/x\" ENTRY=2"
+        "make builder-brief T=T19 F=491 KIND=fixup REPAIR=r692 CRATE=\"rust/x\""
     );
 }
 

@@ -43,7 +43,7 @@ on "Two code builders at once" above, which stands as decided and "to be re-meas
 whatever count is set; it settles none.
 
 **Accepted limitations**, chosen by T313's builders (the audit entry has each with its cost): an entry is told built by the
-`make builder-done` line that NAMES it (`ENTRY=` from `make builder-next`, logged by `make builder-brief`), a done line naming
+`make builder-done` line that NAMES it (`ENTRY=` from `make builder-next`, logged by `make builder-brief`; the option went with S1893, 2026-12-26, no queue file being read since S1872), a done line naming
 none counted as before - T416's misfires, built here after the plan review's first round; the next entry is an open performance
 task's first (FR-013), then the queue's order; a carry finished by hand
 reads as waiting until the next `make builder-done`; a held tree whose task the queue does not list is named and holds

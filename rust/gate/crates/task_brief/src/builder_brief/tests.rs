@@ -566,66 +566,6 @@ fn a_task_whose_time_has_not_come_is_refused_naming_the_time() {
     assert_eq!(come.code, 0, "{}", come.stderr);
 }
 
-// THE ENTRY A BUILDER SERVES IS NAMED: `ENTRY=` is written on a `brief` line of the pool's log beside the take, a successor briefed
-// by hand without it inherits the entry its tree was briefed for, and `make builder-done` writes that entry on its `done` line; a
-// word that is no entry's number is refused before any tree is taken.
-#[test]
-fn the_entry_a_brief_serves_is_on_the_log_and_on_its_done_line() {
-    let (dir, root) = world("brief-entry");
-    let e = env(&dir);
-    let at = |entry: &str| words(&["T01", "9001", "closing-half", "", "", "", "", "", entry]);
-    let bad = run(&at("two"), &root, &e, "");
-    assert_eq!(bad.code, 2);
-    assert!(
-        bad.stderr.contains("ENTRY=two is no entry's number"),
-        "{}",
-        bad.stderr
-    );
-    assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
-    let took = run(&at("2"), &root, &e, "");
-    assert_eq!(took.code, 0, "{}", took.stderr);
-    let tree = root.with_file_name("b1");
-    let log = || std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
-    let brief = format!("{{\"utc\":\"2026-11-26T12:00:00Z\",\"event\":\"brief\",\"tree\":\"{}\",\"detail\":\"9001 T01\",\"kind\":\"closing-half\",\"entry\":2,\"reuse\":\"fresh\",\"tier\":\"builder\",\"hand\":true}}", tree.display());
-    assert!(log().contains(&brief), "{}", log());
-    // the successor at its cap, briefed by hand with no ENTRY=: its brief line names none, and its done line still names 2
-    let again = run(&at(""), &root, &e, "");
-    assert_eq!(again.code, 0, "{}", again.stderr);
-    put(&tree, "notes/a.md", "one\n");
-    let done = crate::builder_done::run(
-        &words(&["T01", "9001"]),
-        &root,
-        &e,
-        "9001 T01: the closing half",
-        "",
-    );
-    assert_eq!(done.code, 0, "{}", done.stderr);
-    let last = log()
-        .lines()
-        .rfind(|l| l.contains("\"event\":\"done\""))
-        .unwrap()
-        .to_owned();
-    assert!(last.contains("\"entry\":2"), "{last}");
-    // the next take of the tree, briefed for no entry at all: its done line names none (T01's entry is not inherited past the
-    // take), and the count reads it
-    let plain = run(
-        &words(&["T02", "9001", "build-half", "", "", "", "", "", ""]),
-        &root,
-        &e,
-        "",
-    );
-    assert_eq!(plain.code, 0, "{}", plain.stderr);
-    put(&tree, "notes/b.md", "two\n");
-    let done = crate::builder_done::run(&words(&["T02", "9001"]), &root, &e, "9001 T02: plain", "");
-    assert_eq!(done.code, 0, "{}", done.stderr);
-    let last = log()
-        .lines()
-        .rfind(|l| l.contains("\"event\":\"done\""))
-        .unwrap()
-        .to_owned();
-    assert!(!last.contains("\"entry\""), "{last}");
-}
-
 // An integrate entry's REPAIR line says how the lane could not land it - its push, its carry - and its several changes stand one
 // over the other, handed in as one commit.
 #[test]
@@ -807,7 +747,6 @@ fn ask_of(t: &str) -> super::Ask<'_> {
         crates: "",
         blocks: "",
         load: false,
-        entry: "",
         repair: "r3",
         close_out: "",
         sweep: false,

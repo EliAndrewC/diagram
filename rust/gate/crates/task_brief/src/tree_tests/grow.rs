@@ -17,7 +17,7 @@ const STAGING: &str = "refs/heads/staging";
 // `make builder-brief T=<tasks> F=9001 KIND=fix REPAIR=r1` in `root` under `e`.
 fn brief(root: &Path, tasks: &str, e: &Env) -> l7r_gate_core::Reply {
     crate::builder_brief::run(
-        &words(&[tasks, "9001", "fix", "", "", "", "", "", "", "r1"]),
+        &words(&[tasks, "9001", "fix", "", "", "", "", "", "r1"]),
         root,
         e,
         "",

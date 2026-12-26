@@ -39,9 +39,7 @@ fn an_owed_repair_s_brief_is_no_departure_and_other_work_departs_from_it() {
     assert!(blocked.stderr.contains(said), "{}", blocked.stderr);
     // the fix-up, second of the two, is taken with no SCHED_OK ground
     let fixup = run(
-        &words(&[
-            "9001:T01", "9001", "fixup", "", "", "rust/x", "", "", "", "r2",
-        ]),
+        &words(&["9001:T01", "9001", "fixup", "", "", "rust/x", "", "", "r2"]),
         &root,
         &e,
         "",
@@ -84,7 +82,7 @@ fn a_repair_spanning_features_is_briefed_with_the_other_feature_s_task_qualified
     let e = env(&dir);
     let ask = |tasks: &str| {
         run(
-            &words(&[tasks, "9001", "fix", "", "", "", "", "", "", "r1"]),
+            &words(&[tasks, "9001", "fix", "", "", "", "", "", "r1"]),
             &root,
             &e,
             "",

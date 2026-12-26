@@ -39,7 +39,7 @@ fn briefed(tag: &str, subject: &str, path: &str, unit: &str) -> (String, String)
         &format!("{{\"utc\":\"2026-12-12T13:14:15Z\",\"repair\":\"r1\",\"feature\":\"464-develop-to-main-tier\",\"tasks\":[],\"kind\":\"integrate\",\"ejected\":[],\"batch\":\"lane-421\",\"why\":\"red\",\"units\":[\"{unit}\"],\"attempt\":\"/l/lane-421-1.log\"}}\n"),
     );
     let r = run(
-        &words(&["", "", "", "", "", "", "", "", "", "r1"]),
+        &words(&["", "", "", "", "", "", "", "", "r1"]),
         &root,
         &env(&dir),
         "",
