@@ -14,7 +14,7 @@ use serde_json::{json, Value};
 
 use super::super::{base, Snap};
 use super::gate::{alone, Prefix};
-use super::step::{cuts, inside, Desc};
+use super::step::{cuts, inside, Desc, Span};
 use super::{laid, read};
 use crate::attribute::{self, Red, Rerun};
 use crate::log;
@@ -55,7 +55,7 @@ pub(in crate::run::snapshot::red) fn stands(
         if !part.is_empty() {
             *runs += 1;
             let on = (&d, k, *runs);
-            stood.extend(shown(l, s, todo, r, on, (part, afresh))?);
+            stood.extend(shown(l, s, todo, r, on, (part, afresh), &alone)?);
         }
     }
     if !stood.is_empty() {
@@ -91,7 +91,7 @@ pub(super) fn before(d: &Desc, change: &str) -> Option<usize> {
 }
 
 // Those of `units` that the prefix of length `k`, as it lies in the tree, shows in its run `n`: `afresh`, by the failing case each
-// names (`attribute::shown`), else by the units the gate's `run` line says.
+// names (`attribute::shown`), else by the units the gate's `run` line says. `gated` runs it ([`alone`]), and is the caller's.
 fn shown(
     l: &Lane,
     s: &Snap,
@@ -99,6 +99,7 @@ fn shown(
     r: &Redden,
     (d, k, n): (&Desc, usize, usize),
     (mut units, afresh): (Vec<String>, bool),
+    gated: &dyn Fn(&Lane, &Prefix, &[Span]) -> Result<bool, String>,
 ) -> Result<Vec<String>, String> {
     let p = Prefix {
         id: s.id,
@@ -111,7 +112,7 @@ fn shown(
         red: &base::over(r, &units),
         afresh,
     };
-    if alone(l, &p, &inside(&d.spans, k))? {
+    if gated(l, &p, &inside(&d.spans, k))? {
         return Ok(Vec::new());
     }
     // no line where a span's revert could not be applied, so nothing ran

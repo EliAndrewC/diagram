@@ -158,19 +158,23 @@ fn the_base_is_asked_for_the_batch_s_red_afresh_and_a_prefix_for_its_gate() {
 // Every target runs though one before it is red, and the first red's exit is kept; `make done` runs only after greens.
 #[test]
 fn each_fresh_run_is_made_and_the_gate_only_after_greens() {
-    let dir = l7r_os::tempdir::TempDir::new("lane-gate-made");
-    let makefile =
-        "red:\n\t@echo red ran; exit 1\ngreen:\n\t@echo green ran\ndone:\n\t@echo done ran\n";
-    std::fs::write(dir.join("Makefile"), makefile).unwrap();
+    // each target ends by its name: `red` 2, `worse` 3, any other 0
     let ran = |all: &[&str]| {
-        let at = dir.join("out.log");
-        let file = File::create(&at).unwrap();
-        let all: Vec<String> = all.iter().map(|t| (*t).to_owned()).collect();
-        let code = made(dir.path(), &all, &[], (&file, &file)).unwrap();
-        let text = std::fs::read_to_string(&at).unwrap();
-        let ran = text.lines().filter_map(|l| l.strip_suffix(" ran"));
-        (code, ran.collect::<Vec<_>>().join(" "))
+        let mut ran = Vec::new();
+        let code = made(&crate::run::bare::strings(all), |target| {
+            ran.push(target.to_owned());
+            Ok(match target {
+                "red" => 2,
+                "worse" => 3,
+                _ => 0,
+            })
+        });
+        (code, ran.join(" "))
     };
-    assert_eq!(ran(&["red", "green", DONE]), (2, "red green".to_owned()));
-    assert_eq!(ran(&["green", DONE]), (0, "green done".to_owned()));
+    let all = ["red", "worse", "green", DONE];
+    assert_eq!(ran(&all), (Ok(2), "red worse green".to_owned()));
+    assert_eq!(ran(&["green", DONE]), (Ok(0), "green done".to_owned()));
+    // a target whose output has no file to go to ends the run
+    let none = made(&[DONE.to_owned()], |_| Err("no file".to_owned()));
+    assert_eq!(none, Err("no file".to_owned()));
 }

@@ -27,6 +27,37 @@ fn snap(b: &Bare) -> Snap<'_> {
     }
 }
 
+// A repair whose red no open repair has and whose builder is not asked for.
+pub(super) const ALONE: Asks = Asks {
+    same_red: |_, _, _| Ok(None),
+    owe: |_, _, _| unreachable!(),
+};
+
+// [`ALONE`], its builder asked for and not started, or started: the line `tier::owe` writes for each, unmoved or moved.
+const UNSTARTED: Asks = Asks {
+    owe: |common, _, fields| {
+        log::append(common, "2026-12-04T00:00:00Z", "owed", fields)?;
+        Ok(None)
+    },
+    ..ALONE
+};
+const BUILDS: Asks = Asks {
+    owe: |common, _, fields| {
+        let mut moved = fields.clone();
+        moved["moved"] = json!(true);
+        log::append(common, "2026-12-04T00:00:00Z", "owed", &moved)?;
+        let sent = crate::dispatch::Sent {
+            pid: 1,
+            log: common.join("agent.log"),
+        };
+        Ok(Some(Built {
+            sent,
+            tree: common.join("pool-r1"),
+        }))
+    },
+    ..ALONE
+};
+
 fn hand_in(commit: &str) -> HandIn {
     HandIn {
         feature: "461".to_owned(),
@@ -82,60 +113,45 @@ fn a_merge_that_took_main_found_red_files_one_integrate_entry() {
     let l = b.lane();
     let h = hand_in(&sha("e"));
     let red = red_of(&["lib/two test"]);
-    let said = main_red(&l, &snap(&b), &[&h], &sha("y"), &red).unwrap();
+    let said = main_red(&l, &snap(&b), &[&h], &sha("y"), &red, &ALONE).unwrap();
     assert!(said.contains("the merge that took main"), "{said}");
     let entry = &crate::repairs::read(&b.common)[0];
     assert_eq!(entry["why"], "main");
     assert_eq!(entry["batch"], format!("main-{}", sha("y")).as_str());
-    // a second red merge while that repair is open is its duplicate - filed, mooted at once, said as owing nothing
-    let again = main_red(&l, &snap(&b), &[&h], &sha("e"), &red).unwrap();
-    assert!(again.contains(crate::moot::duplicate::SAID), "{again}");
-    let pool = l7r_lane::lane_log::lines_of(&b.common.join(l7r_text::names::POOL_LOG));
-    assert_eq!(pool.last().unwrap()["duplicate_of"], entry["repair"]);
+    // a second red merge while that repair is open is its duplicate - filed, said as owing nothing, no builder asked for; its moot line
+    // is `moot::duplicate`'s own
+    runner_dispatches(&b);
+    let same = Asks {
+        same_red: |_, repair, _| {
+            assert_eq!(repair, "r2");
+            Ok(Some("r1".to_owned()))
+        },
+        ..ALONE
+    };
+    let again = main_red(&l, &snap(&b), &[&h], &sha("e"), &red, &same).unwrap();
+    let words = format!(
+        "the same red as open repair r1: repair r2 {}",
+        crate::moot::duplicate::SAID
+    );
+    assert!(again.contains(&words), "{again}");
 }
 
+// The runner asked to start the repair's builder, by a line that names the repair, its why and the batch's end; the builder's brief,
+// its start and its end with nothing handed in are `tier::tests`'.
 #[test]
 fn a_red_merge_s_repair_is_started_by_the_runner_and_its_batch_end_line_is_moved() {
-    use crate::dispatch::builder::{tier::BRIEF, FIELD, SHELL};
     let b = bare("lane-red-main-runner");
-    let pool = b.dir.path().join("pool-r1");
-    std::fs::create_dir_all(&pool).unwrap();
-    let asked = b.dir.path().join("asked");
-    // the stand-ins of `make builder-brief` (a block naming the pool tree) and `claude` (one that ends at once)
-    let sh = b.dir.path().join("shell");
-    let body = format!("#!/bin/sh\nprintf '%s' \"$2\" > {}\nprintf 'BUILDER-BRIEF main r1 KIND=fix JOBS=1 TREE={}\\nSTOP POINT (fix): x\\n'\n", asked.display(), pool.display());
-    l7r_gate_core::write_executable(&sh, &body);
-    let claude = b.dir.path().join("claude");
-    l7r_gate_core::write_executable(&claude, "#!/bin/sh\nexit 0\n");
-    let (sh, claude) = (
-        sh.to_string_lossy().into_owned(),
-        claude.to_string_lossy().into_owned(),
-    );
-    let env = move |k: &str| match k {
-        crate::dispatch::PROGRAM => Some(claude.clone()),
-        SHELL => Some(sh.clone()),
-        _ => None,
-    };
-    assert_eq!(env("OTHER"), None);
-    let l = Lane {
-        env: &env,
-        ..b.lane()
-    };
-    let h = hand_in(&sha("e"));
     runner_dispatches(&b);
-    let said = main_red(&l, &snap(&b), &[&h], &sha("y"), &red_of(&["lib/two test"])).unwrap();
-    // the runner briefed the repair's builder through the tier's owe: its line moved, naming the tree and the brief
-    let brief = std::fs::read_to_string(&asked).unwrap();
-    assert!(brief.ends_with("REPAIR=r1"), "{brief}");
-    let lines = b.lines();
-    let owed = lines.iter().rev().find(|x| x["event"] == "owed").unwrap();
-    assert_eq!(
-        (&owed["repair"], &owed["moved"]),
-        (&json!("r1"), &json!(true))
-    );
-    assert_eq!(owed[FIELD], pool.to_string_lossy().as_ref());
-    assert_eq!(owed[BRIEF], brief.as_str());
+    let l = b.lane();
+    let h = hand_in(&sha("e"));
+    let red = red_of(&["lib/two test"]);
+    let said = main_red(&l, &snap(&b), &[&h], &sha("y"), &red, &BUILDS).unwrap();
     assert!(said.contains(STARTED), "{said}");
+    let owed = b.lines().pop().unwrap();
+    let of = ["id", "snapshot", "why", "repair"].map(|k| owed[k].as_str().unwrap());
+    assert_eq!(of, [ID, D, "main", "r1"]);
+    let line = owed["line"].as_str().unwrap();
+    assert!(line.contains("filed as integrate repair r1; "), "{line}");
     // the batch's end line moved: the session is woken by neither
     super::super::super::landed::ended_batch(&l, ID, &[h.clone()], &[], Some(said), 1, None)
         .unwrap();
@@ -145,28 +161,6 @@ fn a_red_merge_s_repair_is_started_by_the_runner_and_its_batch_end_line_is_moved
         (&json!(ID), &json!(true))
     );
     assert!(l7r_lane::lane_wake::take_unread(&b.common).is_empty());
-    assert_eq!(
-        l7r_queue::builder_queue::repairs::runner_owned(&b.common),
-        ["r1"]
-    );
-    // its builder ended with nothing handed in: the sweep of ends wakes the session for it
-    let stranded =
-        || !crate::dispatch::builder::tier::stranded(&b.common, Path::new("/proc")).is_empty();
-    assert!((0..250).any(|_| {
-        std::thread::sleep(std::time::Duration::from_millis(20));
-        stranded()
-    }));
-    let made = crate::moves::ended(
-        &b.common,
-        &|_| None,
-        "2026-12-04T00:01:00Z",
-        Path::new("/proc"),
-    );
-    let woke = made
-        .iter()
-        .any(|m| m["move"] == "woke" && m["repair"] == "r1");
-    assert!(woke);
-    assert!(l7r_queue::builder_queue::repairs::runner_owned(&b.common).is_empty());
 }
 
 #[test]
@@ -175,8 +169,9 @@ fn a_red_merge_s_builder_that_does_not_start_leaves_one_line_the_session_s() {
     runner_dispatches(&b);
     let l = b.lane();
     let h = hand_in(&sha("e"));
-    // no shell to brief with: the tier's owed line written unmoved, the session's; the end line owes nothing beside it
-    let said = main_red(&l, &snap(&b), &[&h], &sha("y"), &red_of(&["lib/two test"])).unwrap();
+    let red = red_of(&["lib/two test"]);
+    // the builder not started: the tier's owed line written unmoved, the session's; the end line owes nothing beside it
+    let said = main_red(&l, &snap(&b), &[&h], &sha("y"), &red, &UNSTARTED).unwrap();
     assert!(said.contains(APART), "{said}");
     super::super::super::landed::ended_batch(&l, ID, &[h.clone()], &[], Some(said), 1, None)
         .unwrap();

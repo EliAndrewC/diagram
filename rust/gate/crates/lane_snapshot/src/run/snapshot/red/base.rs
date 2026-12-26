@@ -10,7 +10,7 @@
 use l7r_gate_lane_batch::run::fixup::head::Lint;
 
 use super::bisect::{base_red, gate};
-use super::{head, Snap};
+use super::{head, Snap, ASKS};
 use crate::ask::ATTEMPTS;
 use crate::attribute::afresh::Afresh;
 use crate::attribute::{self, Verdict};
@@ -60,13 +60,26 @@ pub(super) fn asked(
     (main, units): (&str, &[String]),
     runs: &mut usize,
 ) -> Result<Vec<String>, String> {
+    let run = |red: &Redden, n: usize| gate(l, s.id, s.tree, todo, &[], main, (0, n), (&[], red));
+    asked_by(l, s, r, units, runs, &run)
+}
+
+// [`asked`], its run made by `run`, the caller's: whether the base is green in the red it is given, as the run of that number,
+// whose output is that run's attempt file.
+fn asked_by(
+    l: &Lane,
+    s: &Snap,
+    r: &Redden,
+    units: &[String],
+    runs: &mut usize,
+    run: &dyn Fn(&Redden, usize) -> Result<bool, String>,
+) -> Result<Vec<String>, String> {
     let mut of = answered(r, units, s.tree);
     if of.is_empty() {
         return Ok(of);
     }
     *runs += 1;
-    let red = over(r, &of);
-    if gate(l, s.id, s.tree, todo, &[], main, (0, *runs), (&[], &red))? {
+    if run(&over(r, &of), *runs)? {
         return Ok(Vec::new());
     }
     let read = |p: &Path| std::fs::read_to_string(p).unwrap_or_default();
@@ -85,7 +98,7 @@ pub(super) fn filed(
     r: &Redden,
     (main, units): (&str, &[String]),
 ) -> Result<String, String> {
-    base_red(l, s, todo, main, &over(r, units))
+    base_red(l, s, todo, main, &over(r, units), &ASKS)
 }
 
 #[cfg(test)]

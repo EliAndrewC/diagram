@@ -11,7 +11,7 @@ fn a_red_that_names_no_unit_files_one_develop_repair_on_the_whole_candidate() {
     let b = bare("lane-red-whole");
     let l = b.lane();
     let h = hand_in(&sha("e"));
-    let said = whole(&l, &snap(&b), &[&h], &red_of(&[])).unwrap();
+    let said = whole(&l, &snap(&b), &[&h], &red_of(&[]), &ALONE).unwrap();
     assert!(said.contains("red in no unit"), "{said}");
     assert!(
         said.contains("filed as ONE integrate repair r1 on the whole candidate, nothing ejected"),
@@ -36,8 +36,8 @@ fn a_red_that_names_no_unit_files_one_develop_repair_on_the_whole_candidate() {
     assert_eq!(end["snapshot"], D);
 }
 
-// a preflight's red, no unit read: the line names its check and first refusal, and at `lane-dispatch=runner` with no shell to
-// brief, its builder is left to the session's line
+// a preflight's red, no unit read: the line names its check and first refusal, and at `lane-dispatch=runner` with its
+// builder not started, it is left to the session's line
 // Asserts RED_BATCH_SEARCH.unnamed_red_not_split.
 #[test]
 fn a_preflight_red_s_repair_names_its_refusal_and_a_builder_not_started_is_the_session_s() {
@@ -51,7 +51,7 @@ fn a_preflight_red_s_repair_names_its_refusal_and_a_builder_not_started_is_the_s
         attempt: attempt.to_string_lossy().into_owned(),
         ..red_of(&[])
     };
-    let said = whole(&l, &snap(&b), &[&h], &red).unwrap();
+    let said = whole(&l, &snap(&b), &[&h], &red, &UNSTARTED).unwrap();
     assert!(
         said.contains("red in preflight check-procedures ("),
         "{said}"

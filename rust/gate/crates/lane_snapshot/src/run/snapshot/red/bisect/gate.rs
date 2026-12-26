@@ -200,36 +200,40 @@ fn targets(afresh: bool, tree: &Path, red: &Redden) -> Vec<String> {
     out
 }
 
-// Each of `targets` run in `tree` under `env`, its output on `file` and `err`: the first exit that is not 0, else 0. `make done`
-// is not run after a red.
+// Each of `targets` run by `one`, the caller's ([`make`]): the first exit that is not 0, else 0. `make done` is not run after a red.
 fn made(
-    tree: &Path,
     targets: &[String],
-    env: &[(&str, &str)],
-    (file, err): (&File, &File),
+    mut one: impl FnMut(&str) -> Result<i32, String>,
 ) -> Result<i32, String> {
     let mut code = 0;
     for target in targets {
         if code != 0 && target == DONE {
             break;
         }
-        let words: Vec<&str> = std::iter::once("--no-print-directory")
-            .chain(target.split(' '))
-            .collect();
-        let (file, err) = file
-            .try_clone()
-            .and_then(|f| Ok((f, err.try_clone()?)))
-            .map_err(|e| format!("lane: the attempt's file for {target}: {e}"))?;
-        let came = in_tree(tree, &words, env)
-            .stdout(file)
-            .stderr(err)
-            .status()
-            .map_or(-1, |s| s.code().unwrap_or(-1));
+        let came = one(target)?;
         if code == 0 {
             code = came;
         }
     }
     Ok(code)
+}
+
+// `make <target>` run in `tree` under `env`, its output on `file` and `err`: its exit.
+fn make(
+    tree: &Path,
+    target: &str,
+    env: &[(&str, &str)],
+    (file, err): (&File, &File),
+) -> Result<i32, String> {
+    let words: Vec<&str> = std::iter::once("--no-print-directory")
+        .chain(target.split(' '))
+        .collect();
+    let (file, err) = file
+        .try_clone()
+        .and_then(|f| Ok((f, err.try_clone()?)))
+        .map_err(|e| format!("lane: the attempt's file for {target}: {e}"))?;
+    let came = in_tree(tree, &words, env).stdout(file).stderr(err).status();
+    Ok(came.map_or(-1, |s| s.code().unwrap_or(-1)))
 }
 
 // The prefix's [`targets`] run once in its tree, `applied` the reverts it holds uncommitted: the tree cleaned after, its red units
@@ -247,7 +251,7 @@ fn run(l: &Lane, p: &Prefix, began: f64, applied: &[String]) -> Result<Outcome, 
     ];
     let t0 = now_stamp(std::time::SystemTime::now());
     let targets = targets(p.afresh, tree, p.red);
-    let code = made(tree, &targets, &env, (&file, &err))?;
+    let code = made(&targets, |target| make(tree, target, &env, (&file, &err)))?;
     let t1 = now_stamp(std::time::SystemTime::now());
     clean(tree);
     let minutes = (((l.now)() - began) / 6.0).round() / 10.0;

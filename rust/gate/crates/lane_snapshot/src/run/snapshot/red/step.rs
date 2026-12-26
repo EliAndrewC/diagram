@@ -32,7 +32,7 @@ use super::super::super::unowned::foreign;
 use super::super::super::{flaky, Attempt, HandIn, Lane, Redden};
 use super::super::{recheck, review};
 use super::bisect::ahead;
-use super::{base, bisect, placed, reform, whole, Out, Snap};
+use super::{base, bisect, placed, reform, whole, Out, Snap, ASKS};
 use crate::attribute::Verdict;
 use crate::run::seam::{drive, Action};
 
@@ -304,7 +304,7 @@ pub(super) fn act(
         Do::Main { main, units } => Outcome::Main(base::filed(l, s, set, r, (&main, &units))?),
         Do::Eject(on) => Outcome::Out(placed(l, s, set, r, &on, "red")?),
         Do::Foreign => Outcome::Foreign(foreign::ended(l, (s.id, s.d), s.tree, r)?),
-        Do::Whole => Outcome::Whole(whole(l, s, set, r)?),
+        Do::Whole => Outcome::Whole(whole(l, s, set, r, &ASKS)?),
         Do::Bisect => Outcome::Out(bisect(l, s, set, r, fix.commit.as_deref(), runs)?),
     })
 }

@@ -1,8 +1,8 @@
-// Which placed units the base is asked of, on a directory with no repository, and what its run comes to with a stand-in `make`; the
-// bringing and the whole step on real git are `run::tests::snapshot::red`'s.
+// Which placed units the base is asked of, on a directory with no repository, and what its run comes to, the run handed in; the
+// bringing, the run and the whole step on real git are `run::tests::snapshot::red`'s.
 
 use super::*;
-use crate::run::bare::{bare, gap, hand_ins, phase, redden, reds, strings, Bare, ID};
+use crate::run::bare::{bare, gap, phase, redden, reds, strings, Bare, ID};
 
 const TEST: &str = "lib/two test";
 
@@ -33,7 +33,8 @@ fn only_what_a_crate_s_or_a_suite_s_run_answers_is_asked() {
     assert_eq!(answered(&r, &units, &b.tree), strings(&[TEST]));
     let mut runs = 4;
     let none = strings(&["a finding"]);
-    let came = asked(&b.lane(), &snap(&b), &[], &r, ("m", &none), &mut runs);
+    let run = |_: &Redden, _: usize| unreachable!();
+    let came = asked_by(&b.lane(), &snap(&b), &r, &none, &mut runs, &run);
     assert_eq!((came, runs), (Ok(Vec::new()), 4));
 }
 
@@ -47,25 +48,27 @@ fn a_red_run_of_the_base_is_read_by_its_failing_case() {
     let whole = b.dir.path().join("whole.log");
     // cargo's paths are from the workspace's root, the unit's from the tree's
     let crate_dir = "rust/lib/two";
-    std::fs::create_dir_all(b.tree.join(crate_dir)).unwrap();
+    let kept = b.common.join(log::DIR).join(ATTEMPTS);
+    for d in [&b.tree.join(crate_dir), &kept] {
+        std::fs::create_dir_all(d).unwrap();
+    }
     std::fs::write(&whole, format!("{}\n", said("one"))).unwrap();
     r.attempt = whole.to_string_lossy().into_owned();
     r.reds = reds(&[phase("test", crate_dir)], "");
     let units = strings(&[&format!("{crate_dir} test")]);
-    let all = hand_ins("a");
-    let todo: Vec<&HandIn> = all.iter().collect();
     let mut runs = 1;
-    let mut ask = |recipe: &str| {
-        let makefile = format!("rust-test:\n\t@{recipe}\n");
-        std::fs::write(b.tree.join("Makefile"), makefile).unwrap();
-        asked(&b.lane(), &snap(&b), &todo, &r, ("m", &units), &mut runs).unwrap()
+    // the base's run ends `green`, its output `text`
+    let mut ask = |green: bool, text: &str| {
+        let run = |red: &Redden, n: usize| {
+            assert_eq!(red.units, units);
+            std::fs::write(kept.join(format!("{ID}-{n}.log")), text).unwrap();
+            Ok(green)
+        };
+        asked_by(&b.lane(), &snap(&b), &r, &units, &mut runs, &run).unwrap()
     };
-    let red = |test: &str| format!("echo \"{}\"; exit 1", said(test));
-    assert_eq!(ask("true"), Vec::<String>::new());
-    assert_eq!(ask(&red("one")), units);
-    assert_eq!(ask(&red("two")), Vec::<String>::new());
-    assert_eq!(ask("echo no build; exit 1"), units);
+    assert_eq!(ask(true, ""), Vec::<String>::new());
+    assert_eq!(ask(false, &said("one")), units);
+    assert_eq!(ask(false, &said("two")), Vec::<String>::new());
+    assert_eq!(ask(false, "no build"), units);
     assert_eq!(runs, 5);
-    let lines = b.lines();
-    assert!(lines.iter().all(|x| x["k"] == 0 && x["prefix"] == "m"));
 }

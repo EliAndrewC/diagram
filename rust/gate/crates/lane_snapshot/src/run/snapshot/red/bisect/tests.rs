@@ -1,11 +1,12 @@
-// The bisection's reading of a chain, and its actor on a bare directory, where the line written is the case: the tree's put-back and
-// a refusal's answer are handed in, so none starts git.
+// The bisection's reading of a chain, and its actor on a bare directory, where the line written is the case: the tree's put-back, a
+// refusal's answer and what a filed repair asks are handed in, so none starts git.
 
 use serde_json::json;
 
 use super::*;
 use crate::run::bare::{bare, hand_ins, sha, Bare, ID};
 use crate::run::bare::{changes, gap, redden, reds, strings};
+use crate::run::snapshot::red::tests::ALONE;
 
 fn snap(b: &Bare) -> Snap<'_> {
     Snap {
@@ -30,6 +31,7 @@ fn call(b: &Bare, red: &Redden, ask: Do) -> Result<Outcome, String> {
         r: red,
         fix: None,
         clean: |_| {},
+        asks: &ALONE,
     };
     let mut at = Moving {
         runs: &mut 1,

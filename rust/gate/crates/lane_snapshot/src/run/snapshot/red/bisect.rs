@@ -7,7 +7,8 @@ use l7r_gate_land_base::branches::short;
 use serde_json::Value;
 
 use super::{
-    clean, eject_twice, holds, hunks, main_red, main_repair, onto_main, red_in, ref_of, Out, Snap,
+    clean, eject_twice, holds, hunks, main_red, main_repair, onto_main, red_in, ref_of, Asks, Out,
+    Snap, ASKS,
 };
 use crate::attribute::{self, Verdict};
 use crate::log;
@@ -52,6 +53,7 @@ pub(in crate::run) fn bisect(
         r,
         fix,
         clean,
+        asks: &ASKS,
     };
     let mut at = Moving {
         runs,
@@ -132,6 +134,8 @@ struct On<'a> {
     fix: Option<&'a str>,
     // The tree put back before a re-check ([`clean`]): the caller's, so the actor runs on a bare directory.
     clean: fn(&Path),
+    // What main's repair asks once filed ([`Asks`]): the caller's too.
+    asks: &'a Asks,
 }
 
 // What the calls change: the batch's count of runs, and `origin/main`'s tip as it was read when the base was brought.
@@ -179,8 +183,8 @@ fn act(l: &Lane, on: &On, d: &Desc, at: &mut Moving, call: Do) -> Result<Outcome
             (on.clean)(s.tree);
             Outcome::Recheck(recheck::dropped(l, s.id, s.d, s.tree, todo, red)?)
         }
-        Do::Merge(sha) => Outcome::Said(main_red(l, s, todo, &sha, red)?),
-        Do::Base => Outcome::Said(base_red(l, s, todo, &at.main, red)?),
+        Do::Merge(sha) => Outcome::Said(main_red(l, s, todo, &sha, red, on.asks)?),
+        Do::Base => Outcome::Said(base_red(l, s, todo, &at.main, red, on.asks)?),
         Do::Eject(change) => {
             let h = todo.iter().find(|h| h.commit == change);
             let none = || format!("lane: batch {}: no change {change} to eject", s.id);
@@ -237,13 +241,14 @@ pub(super) fn base_red(
     todo: &[&HandIn],
     main: &str,
     r: &Redden,
+    asks: &Asks,
 ) -> Result<String, String> {
     let what = format!(
         "red in {}, and origin/main {} alone is red in it: the red is the base's, no change of the batch blamed or ejected",
         red_in(&r.units, &r.attempt),
         short(main)
     );
-    main_repair(l, s, todo, main, r, &what)
+    main_repair(l, s, todo, main, (r, &what), asks)
 }
 
 // The spans of `chain`: each `revert` line, of `staging` or a candidate, whose reverted commit and revert both lie on it. Each

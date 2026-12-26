@@ -59,7 +59,8 @@ fn a_row_and_a_review_s_finding_are_not_asked() {
     assert!(of(&rows).iter().all(|x| !x.0), "{:?}", rows.units);
 }
 
-// A span's revert that cannot be applied leaves the prefix red with nothing run, which shows no unit.
+// A span's revert that cannot be applied leaves the prefix red with nothing run, which shows no unit; one that ran shows the units its
+// own `run` line says, and a green one none. The gate is handed in: a revert that does not apply is `gate::tests`'.
 // Asserts RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked.
 #[test]
 fn a_prefix_that_ran_nothing_shows_nothing() {
@@ -72,8 +73,21 @@ fn a_prefix_that_ran_nothing_shows_nothing() {
     };
     let all = hand_ins("ab");
     let todo: Vec<&HandIn> = all.iter().collect();
-    let part = (strings(&["a.txt"]), false);
-    let came = shown(&b.lane(), &snap(&b), &todo, &r, (&d, 1, 1), part);
-    assert_eq!(came, Ok(Vec::new()));
-    assert!(b.lines().is_empty(), "{:?}", b.lines());
+    let of = |green: bool| {
+        let part = (strings(&["a.txt", "b.txt"]), false);
+        let gated = |_: &Lane, p: &Prefix, inside: &[Span]| {
+            assert_eq!((p.prefix, p.k, p.n, p.afresh), ("a", 1, 7, false));
+            // the span ends past this prefix, so its revert is owed on it
+            assert_eq!(inside, d.spans);
+            Ok(green)
+        };
+        shown(&b.lane(), &snap(&b), &todo, &r, (&d, 1, 7), part, &gated)
+    };
+    assert_eq!(of(false), Ok(Vec::new()));
+    // another attempt's line is not this run's
+    b.append("run", &json!({"batch": ID, "n": 6, "red": ["b.txt"]}));
+    assert_eq!(of(false), Ok(Vec::new()));
+    b.append("run", &json!({"batch": ID, "n": 7, "red": ["a.txt"]}));
+    assert_eq!(of(false), Ok(strings(&["a.txt"])));
+    assert_eq!(of(true), Ok(Vec::new()));
 }

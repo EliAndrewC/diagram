@@ -42,6 +42,7 @@ use serde_json::{json, Value};
 
 use super::super::{git, spec_of, HandIn, Lane, Redden};
 use super::out::HeldOut;
+use crate::dispatch::builder::Built;
 use crate::log;
 use crate::tripwire;
 
@@ -381,6 +382,19 @@ pub(in crate::run) fn hand_ins_built_on(common: &Path) -> Result<(), String> {
     owed.iter().try_for_each(|x| pool_line(common, x))
 }
 
+// What a filed repair asks beyond its entry, each the caller's, so that [`main_repair`] and [`whole`] run on a bare directory: the
+// earlier open repair of the same red, read from git's branches, and the start of its builder, which runs `make builder-brief`.
+pub(in crate::run) struct Asks {
+    same_red: fn(&Path, &str, &str) -> Result<Option<String>, String>,
+    owe: fn(&Path, &dyn Fn(&str) -> Option<String>, &Value) -> Result<Option<Built>, String>,
+}
+
+// The lane's own.
+pub(in crate::run) const ASKS: Asks = Asks {
+    same_red: crate::moot::duplicate::same_red,
+    owe: crate::dispatch::builder::tier::owe,
+};
+
 // A merge that took main found red: one `integrate` repair, `why` `main`, and the batch's end line.
 fn main_red(
     l: &Lane,
@@ -388,13 +402,14 @@ fn main_red(
     todo: &[&HandIn],
     merge: &str,
     r: &Redden,
+    asks: &Asks,
 ) -> Result<String, String> {
     let what = format!(
         "turns red at {}, the merge that took main, in {}",
         short(merge),
         red_in(&r.units, &r.attempt)
     );
-    main_repair(l, s, todo, merge, r, &what)
+    main_repair(l, s, todo, merge, (r, &what), asks)
 }
 
 // The one `integrate` repair, `why` `main`, keyed `main-<merge>`, of a red merge ([`main_red`]) or of a red base ([`base_red`]);
@@ -408,8 +423,8 @@ fn main_repair(
     s: &Snap,
     todo: &[&HandIn],
     merge: &str,
-    r: &Redden,
-    what: &str,
+    (r, what): (&Redden, &str),
+    asks: &Asks,
 ) -> Result<String, String> {
     let first = todo.first().map_or("", |h| h.feature.as_str());
     let entry = crate::repairs::Entry {
@@ -425,7 +440,7 @@ fn main_repair(
     let now = l7r_gate_core::record::repo::utc_now();
     let repair = crate::repairs::file(l.common, &now, &entry)?;
     // the same red as that of an earlier repair still open: this repair is withdrawn, and the batch's end line asks for nothing
-    if let Some(first) = crate::moot::duplicate::same_red(l.common, &repair, &now)? {
+    if let Some(first) = (asks.same_red)(l.common, &repair, &now)? {
         return Ok(format!("lane: batch {} (develop's snapshot {}) {what} - the same red as open repair {first}: repair {repair} {}; the batch ends with what landed: {}", s.id, short(s.d), crate::moot::duplicate::SAID, r.attempt));
     }
     let said = |how: &str| {
@@ -437,7 +452,7 @@ fn main_repair(
     }
     let fields =
         json!({"id": s.id, "snapshot": s.d, "why": "main", "repair": repair, "line": said("")});
-    let built = crate::dispatch::builder::tier::owe(l.common, l.env, &fields)?;
+    let built = (asks.owe)(l.common, l.env, &fields)?;
     Ok(said(&format!(
         ", {}",
         if built.is_some() { STARTED } else { APART }
@@ -480,6 +495,7 @@ pub(in crate::run) fn whole(
     s: &Snap,
     todo: &[&HandIn],
     r: &Redden,
+    asks: &Asks,
 ) -> Result<String, String> {
     let first = todo.first().map_or("", |h| h.feature.as_str());
     let entry = crate::repairs::Entry {
@@ -510,7 +526,7 @@ pub(in crate::run) fn whole(
     let why = l7r_queue::builder_queue::repairs::staged::WHY_DEVELOP;
     let fields =
         json!({"id": s.id, "snapshot": s.d, "why": why, "repair": repair, "line": said("")});
-    let built = crate::dispatch::builder::tier::owe(l.common, l.env, &fields)?;
+    let built = (asks.owe)(l.common, l.env, &fields)?;
     Ok(said(&format!(
         ", {}",
         if built.is_some() { STARTED } else { APART }

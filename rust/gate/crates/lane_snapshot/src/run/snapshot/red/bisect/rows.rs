@@ -16,7 +16,7 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::super::{base, main_red, placed_at, Out, Snap};
+use super::super::{base, main_red, placed_at, Out, Snap, ASKS};
 use super::ahead::before;
 use super::step::{blamed, cuts, Desc};
 use super::{cannot, laid, read};
@@ -76,7 +76,9 @@ pub(in crate::run) fn refused(
     if let Some((at, rows)) = stuck.filter(|_| on.is_empty()) {
         let bad = &asked.d.chain[at];
         let red = base::over(r, &rows);
-        let filed = bad.merge.then(|| main_red(l, s, todo, &bad.sha, &red));
+        let filed = bad
+            .merge
+            .then(|| main_red(l, s, todo, &bad.sha, &red, &ASKS));
         return Ok(Out {
             end: Some(filed.unwrap_or_else(|| Ok(cannot(s, &red, &bad.sha)))?),
             ..Out::default()
