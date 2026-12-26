@@ -103,6 +103,25 @@ fn a_heredoc_landing_outside_the_project_is_held_whole() {
         run(&c).0,
         format!("make x && cat > /tmp/r.txt <<'EOF'\nthe {WORD}\nEOF\necho the {WORD_FIXED}")
     );
+    for (opener, end) in [
+        ("'END-MSG'", "END-MSG"),
+        ("EOF.1", "EOF.1"),
+        ("\\EOF", "EOF"),
+    ] {
+        for to in [
+            format!("cat > /tmp/r.txt <<{opener}"),
+            format!("cat <<{opener} > /tmp/r.txt"),
+        ] {
+            let held = format!("{to}\nthe {WORD}\n{end}\necho the ");
+            assert_eq!(
+                run(&format!("{held}{WORD}")).0,
+                format!("{held}{WORD_FIXED}")
+            );
+        }
+        // a body's line is text, never a search that names the word
+        let body = |word: &str| format!("cat > a.md <<{opener}\nit\ngrep the {word}\n{end}");
+        assert_eq!(run(&body(WORD)).0, body(WORD_FIXED));
+    }
     let unclosed = format!("cat <<'EOF' > /tmp/r.txt\nthe {WORD}");
     assert!(run(&unclosed).1.is_empty());
     let project = format!("cat > /repo/a.md <<'EOF'\nthe {WORD}\nEOF");
@@ -424,13 +443,10 @@ fn within<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> T {
     }
 }
 
-// A heredoc body this guard leaves unblanked (`<<\EOF`, which `HEREDOC_BODY` does not read and the walk carries out). It holds
+// A heredoc body this guard leaves unblanked, since no line ends it. It holds
 // `text`, then a quote that nothing closes, then forty escapes: a backtracking search for a quoted string would make 2^40 tries.
 fn unclosed_in_body(text: &str) -> String {
-    format!(
-        "cat <<\\EOF > f.md\n{WORD} {text}'{}\nEOF",
-        "\\n".repeat(40)
-    )
+    format!("cat <<\\EOF > f.md\n{WORD} {text}'{}", "\\n".repeat(40))
 }
 
 // The mask of the separators finds the command's quoted strings without a backtracking search, which would never answer on this

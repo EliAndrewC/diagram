@@ -23,13 +23,18 @@ fn could_end_at_dash_c(text: &str) -> bool {
     bare.len() < text.len() && bare.ends_with('c')
 }
 
+// A heredoc's delimiter, as every guard's pattern of one reads it: any word (`END-MSG`, `EOF.1`), or whatever its quotes hold, taken
+// whole, so that a body's line `END` does not end `END-MSG`. It stands in a pattern between `['"\\]?` and `['"]?`.
+pub const DELIMITER: &str = r#"(?>(?<=')[^'\n]+|(?<=")[^"\n]+|[^\s'"\\;&|<>()`]+)"#;
+// What stands after the delimiter on the line that ends a body: nothing that would make it a longer word.
+pub const DELIMITER_END: &str = r#"(?![^\s'"\\;&|<>()`])"#;
+
 // A heredoc: its opener's words after the delimiter (`cat <<'EOF' > f`, `python3 - <<'PY' | tee o`) kept as group 2, since they are
 // the command's own; a newline a backslash continues is among them, the body beginning at the line's own end.
-// A delimiter is any word (`END-MSG`, `EOF.1`), taken whole, so that a body's line `END` does not end `END-MSG`.
 static HEREDOC: Lazy = Lazy::new(could_heredoc, || {
-    crate::regex::build(
-        r#"(?sm)<<-?[ \t]*['"\\]?((?>(?<=')[^'\n]+|(?<=")[^"\n]+|[^\s'"\\;&|<>()`]+))['"]?([^\n\\]*(?:\\.[^\n\\]*)*)\n.*?^[ \t]*\1(?![^\s'"\\;&|<>()`])"#,
-    )
+    crate::regex::build(&format!(
+        r#"(?sm)<<-?[ \t]*['"\\]?({DELIMITER})['"]?([^\n\\]*(?:\\.[^\n\\]*)*)\n.*?^[ \t]*\1{DELIMITER_END}"#
+    ))
     .expect("the heredoc pattern")
 });
 static QUOTED_HEREDOC: Lazy = Lazy::new(could_heredoc, || {

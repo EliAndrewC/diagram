@@ -678,12 +678,21 @@ fn cargo_is_read_however_it_is_spelled() {
     assert_eq!(v("/tmp/mycargo test"), "ok");
 }
 
-// A heredoc, its delimiters and its body, is blanked at its own length; the command around it stands.
+// A heredoc, its delimiters and its body, is blanked at its own length, whatever word its delimiter is; the command around it, the
+// opener's own words with it, stands.
 #[test]
 fn the_mask_blanks_a_heredoc_at_its_length() {
-    let doc = "<<'EOF'\npython3 -m x\nEOF";
-    let masked = super::masked(&format!("cat {doc}\nls"));
-    assert_eq!(masked, format!("cat {}\nls", " ".repeat(doc.len())));
+    for (opener, end) in [
+        ("'EOF'", "EOF"),
+        ("'END-MSG'", "END-MSG"),
+        ("EOF.1", "EOF.1"),
+        ("\\EOF", "EOF"),
+    ] {
+        let body = format!("python3 -m x\n{end}");
+        let masked = super::masked(&format!("cat <<{opener} > f\n{body}\nls"));
+        let (at, rest) = (" ".repeat(2 + opener.len()), " ".repeat(body.len()));
+        assert_eq!(masked, format!("cat {at} > f\n{rest}\nls"));
+    }
 }
 
 // Every pattern here on the command position is built as one engine: a boundary or a lookaround in it makes it over a hundred, at every

@@ -8,6 +8,7 @@ use fancy_regex::Captures;
 
 use super::{program, py_c, re, resolve, words, Env};
 use l7r_text::regex::Lazy;
+use l7r_text::shape::{DELIMITER, DELIMITER_END};
 
 // Each pattern is built only for a text that could match it (`Lazy`): its gate is a literal every match holds.
 // The interpreter's name, a minor version included (`python3.12`).
@@ -33,9 +34,9 @@ static PROGRAM: Lazy = Lazy::new(|t| t.starts_with("__py_c_"), || re(r"^__py_c_(
 static HEREDOC: Lazy = Lazy::new(
     |t| t.contains("<<"),
     || {
-        re(
-            r#"(?sm)<<-?[ \t]*(['"\\]?)((?>(?<=')[^'\n]+|(?<=")[^"\n]+|[^\s'"\\;&|<>()`]+))['"]?([^\n\\]*(?:\\.[^\n\\]*)*)\n(.*?)^[ \t]*\2(?![^\s'"\\;&|<>()`])"#,
-        )
+        re(&format!(
+            r#"(?sm)<<-?[ \t]*(['"\\]?)({DELIMITER})['"]?([^\n\\]*(?:\\.[^\n\\]*)*)\n(.*?)^[ \t]*\2{DELIMITER_END}"#
+        ))
     },
 );
 // The word a heredoc's body is carried as (`<<__py_h_<n>__`, its index among the walk's programs); a target's segment shows it as

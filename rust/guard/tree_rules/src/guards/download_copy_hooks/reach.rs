@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 
 use l7r_text::braces::spread;
-use l7r_text::shape::shlex;
+use l7r_text::shape::{shlex, DELIMITER};
 use l7r_text::spelled::name_of;
 use l7r_tree_walk::tree::written::written;
 use l7r_tree_walk::tree::{glob_is, walk_judged, Target};
@@ -47,7 +47,7 @@ static HERE_STRING: LazyLock<Regex> =
 // A heredoc, the shell's own or piped to it by a `cat`: its marker, the rest of its line, its body.
 static HEREDOC: LazyLock<Regex> = LazyLock::new(|| {
     super::re(&format!(
-        r#"(?:{SHELL}{ARGS}[ \t]*<<-?[ \t]*['"]?(\w+)['"]?|(?<![\w./-])cat[ \t]*<<-?[ \t]*['"]?(\w+)['"]?[ \t]*\|[ \t]*{WRAPPED}{SHELL}{ARGS})([^\n]*)\n((?s:.*?))\n[ \t]*(?:\2|\3)(?=\s|$)"#
+        r#"(?:{SHELL}{ARGS}[ \t]*<<-?[ \t]*['"\\]?({DELIMITER})['"]?|(?<![\w./-])cat[ \t]*<<-?[ \t]*['"\\]?({DELIMITER})['"]?[ \t]*\|[ \t]*{WRAPPED}{SHELL}{ARGS})([^\n]*)\n((?s:.*?))\n[ \t]*(?:\2|\3)(?=\s|$)"#
     ))
 });
 // An inner script's own arguments: `$1`, `${1}`, `$@`, `$*`.

@@ -66,6 +66,21 @@ fn the_storing_target_is_a_plain_word_and_the_terminator_is_as_bash_reads_it() {
         "guard-write"
     );
     assert_eq!(v(&format!("tee -a /tmp/a $S/b <<'EOF'\n{body}\nEOF")), "ok");
+    for (opener, end) in [
+        ("'END-MSG'", "END-MSG"),
+        ("\"END MSG\"", "END MSG"),
+        ("\\EOF.1", "EOF.1"),
+    ] {
+        let stored = format!("cat > /tmp/x <<{opener}\n{body}\n{end}");
+        assert_eq!(v(&stored), "ok", "{stored}");
+        let run_on = format!("cat > /tmp/x <<{opener}\na\n{end}\n{body}\n{end}");
+        assert_eq!(v(&run_on), "guard-write", "{run_on}");
+    }
+    // bash takes a backslash out of this delimiter, so the text may end sooner than its spelling says
+    assert_eq!(
+        v(&format!("cat > /tmp/x <<\"E\\\\F\"\n{body}\nE\\\\F")),
+        "guard-write"
+    );
     assert_eq!(
         v(&format!("PATH=/x; cat > /tmp/f <<'EOF'\n{body}\nEOF")),
         "guard-write"

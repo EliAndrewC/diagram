@@ -46,7 +46,7 @@ const HELD: [(&str, &str, &str); 13] = [
 ];
 
 // Every form a session writes a file with from the shell, `{F}` the guard file, `{D}` and `{B}` its directory and name.
-const WRITE_FORMS: [&str; 55] = [
+const WRITE_FORMS: [&str; 58] = [
     "cat > {F} <<'EOF'\nx\nEOF",
     "cat <<'EOF' > {F}\nx\nEOF",
     "cat <<EOF >{F}\nx\nEOF",
@@ -92,6 +92,10 @@ const WRITE_FORMS: [&str; 55] = [
     "python3 <<'EOF'\nopen('{F}','w').write('x')\nEOF",
     "cat <<'EOF' | python3\nopen('{F}','w').write('x')\nEOF",
     "bash <<'EOF'\nsed -i s/a/b/ {F}\nEOF",
+    // a delimiter is any word: its body is read whole, past a line that only begins as it does
+    "bash <<'END-MSG'\nEND\nsed -i s/a/b/ {F}\nEND-MSG",
+    "bash <<EOF.1\nEOF\nsed -i s/a/b/ {F}\nEOF.1",
+    "cat <<\"END MSG\" | bash\necho x >> {F}\nEND MSG",
     "bash -c 'sed -i s/a/b/ {F}'",
     "sh -c \"echo x > {F}\"",
     "cat <<'EOF' | bash\necho x >> {F}\nEOF",

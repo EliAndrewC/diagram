@@ -95,6 +95,11 @@ fn every_shell_form_that_writes_the_copy_is_a_hit() {
         format!("printf 'rm {F}' extra | sh"),
         format!("cat <<'EOF' | bash\ntruncate -s 0 {F}\nEOF"),
         format!("cat <<EOF | bash -s {F}\nrm $1\nEOF"),
+        // a delimiter is any word, its body read past a line that only begins as it does
+        format!("bash <<'END-MSG'\nEND\nrm {F}\nEND-MSG"),
+        format!("bash <<EOF.1\nEOF\nrm {F}\nEOF.1"),
+        format!("bash <<\\EOF\nrm {F}\nEOF"),
+        format!("cat <<\"END MSG\" | bash\nrm {F}\nEND MSG"),
         format!("bash <<< 'rm {F}'"),
         format!("eval rm {F}"),
         // a name the shell makes

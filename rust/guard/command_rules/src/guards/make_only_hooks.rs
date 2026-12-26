@@ -21,7 +21,7 @@ use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_text::regex::Lazy;
-use l7r_text::shape::{quoted_spans, strip_heredocs, strip_quotes};
+use l7r_text::shape::{blank, blank_heredocs, quoted_spans, strip_heredocs, strip_quotes};
 use l7r_tree_walk::tree::{uncommented, walk_scripts, Target, Walk};
 
 mod own_build;
@@ -100,7 +100,7 @@ const STORED_WORD: &str = r"(?:[\w./~+,:@%=-]|\$[A-Za-z_]\w*|\$\{[A-Za-z_]\w*\})
 lazy!(
     STORED_HEREDOC,
     format!(
-        r#"(?s)^\s*(?:(?:[A-Za-z]|[a-z_][a-z0-9_]*)=[\w./~:@%+,=-]*\s*;\s*)*(?:cat(?:[ \t]*>>?[ \t]*{STORED_WORD})?|tee(?:[ \t]+-a)?(?:[ \t]+{STORED_WORD})+)[ \t]*<<(-?)[ \t]*(?:'(\w+)'|"(\w+)"|\\(\w+))[ \t]*(?:>>?[ \t]*{STORED_WORD})?[ \t]*\n(.*?)\n(\t*)(?:\2|\3|\4)\n*$"#
+        r#"(?s)^\s*(?:(?:[A-Za-z]|[a-z_][a-z0-9_]*)=[\w./~:@%+,=-]*\s*;\s*)*(?:cat(?:[ \t]*>>?[ \t]*{STORED_WORD})?|tee(?:[ \t]+-a)?(?:[ \t]+{STORED_WORD})+)[ \t]*<<(-?)[ \t]*(?:'([^'\n]+)'|"([^"\\\n]+)"|\\([^\s'"\\;&|<>()`]+))[ \t]*(?:>>?[ \t]*{STORED_WORD})?[ \t]*\n(.*?)\n(\t*)(?:\2|\3|\4)\n*$"#
     )
 );
 lazy!(
@@ -154,7 +154,6 @@ lazy!(AT_MAKE, format!(r"{POS}make(?:\W|$)"));
 lazy!(AT_OVERRIDE, format!(r"{POS}(?:REF_WHY|REF_OK|GATE_OK)="));
 lazy!(SUITE, r"[\w./-]*tests/hooks/test-[\w-]*-hooks\.sh");
 lazy!(REDIR, r"^(?:\d?>>?&?\S+|\d?<\S+)$");
-lazy!(MASK_HEREDOC, r#"(?s)<<-?\s*['"]?(\w+)['"]?\n.*?\n\s*\1\b"#);
 lazy!(
     ENTRY_RUN,
     r"(?:\S*/)?python3?\s+(?:-\S+\s+)*-m\s+l7r\.diagram\.([\w.]+)"
@@ -343,24 +342,12 @@ fn writes_root_makefile(cmd: &str, here: &str, depth: usize) -> bool {
 
 // `cmd` with heredoc bodies and quoted strings replaced by spaces of the same length, so a match in it sits at the same offset in the raw text.
 fn masked(cmd: &str) -> String {
-    let blank = |text: &str, spans: Vec<(usize, usize)>| {
-        let mut bytes = text.as_bytes().to_vec();
-        for (at, end) in spans {
-            bytes[at..end].fill(b' ');
-        }
-        String::from_utf8_lossy(&bytes).into_owned()
-    };
-    let heredocs = MASK_HEREDOC
-        .find_iter(cmd)
-        .map_while(Result::ok)
-        .map(|m| (m.start(), m.end()))
-        .collect();
-    let text = blank(cmd, heredocs);
-    let quotes = mask_quotes(&text)
+    let text = blank_heredocs(cmd);
+    let quotes: Vec<_> = mask_quotes(&text)
         .into_iter()
         .map(|(at, end)| (at, end + 1))
         .collect();
-    blank(&text, quotes)
+    blank(&text, &quotes, ' ')
 }
 
 // The quoted strings `masked` blanks, each as the bytes of its opening and its closing quote: shape's `quoted_spans`, but a quote just

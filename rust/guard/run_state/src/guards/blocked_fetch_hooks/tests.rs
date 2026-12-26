@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::{archived, clone_of, decide, fetch_of, judge, sans_heredocs, Ctx};
+use super::{archived, clone_of, decide, fetch_of, judge, Ctx};
 use l7r_base::sha256;
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::blocked::host;
@@ -186,6 +186,10 @@ fn what_the_guard_does_not_record() {
         "python3 - <<'EOF'\ns = \" curl -sL https://a.org/h\"\nEOF",
         &at,
     );
+    for (opener, end) in [("'END-MSG'", "END-MSG"), ("EOF.1", "EOF.1")] {
+        let stored = format!("cat > /tmp/f <<{opener}\nx; curl -sL https://a.org/h\n{end}");
+        bash(&d, &stored, &at);
+    }
     bash(
         &d,
         "for n in 3 9; do curl -sL https://a.org/p-$n.pdf; done",
@@ -254,7 +258,6 @@ fn the_small_readers() {
     );
     assert_eq!(host("bad.example/x"), "bad.example");
     assert_eq!(host("http://[::1]:80/x"), "::1");
-    assert_eq!(sans_heredocs("a <<EOF | b\nc\nEOF\nd"), "a \nd");
     assert_eq!(clone_of("/no/such", Path::new("/")), None);
     let call = |c: &str| fetch_of(&event("Bash", &json!({"command": c}), "/"));
     assert!(

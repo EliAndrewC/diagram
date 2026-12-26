@@ -23,6 +23,7 @@ use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_records::attempts;
 use l7r_text::layout::{Layout, Shape};
+use l7r_text::shape::strip_heredocs;
 
 pub const GUARD: Guard = Guard {
     name: "blocked-fetch-hooks",
@@ -53,8 +54,6 @@ const MAKE_FETCH: [&str; 6] = [
 ];
 static URL: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?i)(?:https?://)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:/[^\s'"<>)]*)?"#));
-static HEREDOC: LazyLock<Regex> =
-    LazyLock::new(|| re(r#"(?ms)<<-?\s*(['"]?)(\w+)\1[^\n]*\n.*?^\s*\2\s*$"#));
 static HTTP_URL: LazyLock<Regex> = LazyLock::new(|| re(r#"(?i)https?://[^\s'"<>)]+"#));
 
 // What this guard needs from outside the call.
@@ -67,16 +66,6 @@ pub(crate) struct Ctx {
 // None, and every fetch then passes here; the record's commands are the ones that refuse on it.
 fn rules(tree: &Path) -> Option<Vec<Rule>> {
     domains(&tree.join("research")).ok()
-}
-
-// `cmd` with each heredoc gone: a fetch named only in a body is a script's text, refused if blocked yet never logged as an attempt.
-fn sans_heredocs(cmd: &str) -> String {
-    let (mut out, mut from) = (String::new(), 0);
-    for m in HEREDOC.find_iter(cmd).map_while(Result::ok) {
-        out.push_str(&cmd[from..m.start()]);
-        from = m.end();
-    }
-    out + &cmd[from..]
 }
 
 fn all(pattern: &Regex, cmd: &str) -> Vec<String> {
@@ -135,7 +124,8 @@ fn fetch_of(event: &Event) -> Option<Fetch> {
     Some(Fetch {
         urls,
         sought: cmd.trim().to_owned(),
-        record: fetcher && !maker && found(&FETCHER, &sans_heredocs(cmd)),
+        // a fetch named only in a heredoc's body is a script's text, refused if blocked yet never logged as an attempt
+        record: fetcher && !maker && found(&FETCHER, &strip_heredocs(cmd)),
     })
 }
 

@@ -16,6 +16,7 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 
 use crate::guards::guard_file_hooks::{held, named};
+use l7r_text::shape::{DELIMITER, DELIMITER_END};
 pub(crate) use l7r_tree_walk::tree::program::{code, program_names};
 
 fn re(pattern: &str) -> Regex {
@@ -35,8 +36,11 @@ static OTHER_E: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 // A heredoc, its groups 1 the delimiter, 2 the opener's words after it, 3 the body (`l7r_tree_walk::tree::python`'s shape).
-static HEREDOC: LazyLock<Regex> =
-    LazyLock::new(|| re(r#"(?sm)<<-?[ \t]*['"\\]?(\w+)['"]?([^\n]*)\n(.*?)^[ \t]*\1\b"#));
+static HEREDOC: LazyLock<Regex> = LazyLock::new(|| {
+    re(&format!(
+        r#"(?sm)<<-?[ \t]*['"\\]?({DELIMITER})['"]?([^\n]*)\n(.*?)^[ \t]*\1{DELIMITER_END}"#
+    ))
+});
 // An interpreter a heredoc's text is piped to (`cat <<EOF | bash`).
 static PIPED_TO: LazyLock<Regex> =
     LazyLock::new(|| re(r"\|\s*(?:\S*/)?(bash|sh|dash|zsh|perl|ruby|node)\b"));

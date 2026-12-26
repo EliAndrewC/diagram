@@ -22,7 +22,7 @@ use l7r_base::state::field;
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_text::regex::Lazy;
-use l7r_text::shape::quoted_spans;
+use l7r_text::shape::{blank, blank_heredocs, quoted_spans, DELIMITER};
 use l7r_tree_walk::tree::walk;
 
 // PROCESS: HOUSE_STYLE_CORRECTED.corrected_not_refused
@@ -157,18 +157,14 @@ static RE_CALL: Lazy = Lazy::new(
         )
     },
 );
-static HEREDOC_BODY: Lazy = Lazy::new(
-    |c| c.contains("<<"),
-    || re(r#"(?s)<<-?\s*(['"]?)(\w+)\1[^\n]*\n(.*?)\n[ \t]*\2\b"#),
-);
 static SEPARATOR: LazyLock<Regex> = LazyLock::new(|| re(r"&&|\|\||;|\||\n"));
 static SED_EXEC: LazyLock<Regex> = LazyLock::new(|| re(r"-exec\s+sed\b"));
 static HEREDOC_TO: Lazy = Lazy::new(
     |c| c.contains("<<"),
     || {
-        re(
-            r#"(?:\b(?:cat|tee)\s+(?:-a\s+)?(?:>>?\s*)?(?P<p1>/\S+)\s*<<-?\s*(?P<q1>['"]?)(?P<t1>\w+)\k<q1>|\bcat\s*<<-?\s*(?P<q2>['"]?)(?P<t2>\w+)\k<q2>\s*>>?\s*(?P<p2>/\S+))[^\n]*\n"#,
-        )
+        re(&format!(
+            r#"(?:\b(?:cat|tee)\s+(?:-a\s+)?(?:>>?\s*)?(?P<p1>/\S+)\s*<<-?\s*['"\\]?(?P<t1>{DELIMITER})['"]?|\bcat\s*<<-?\s*['"\\]?(?P<t2>{DELIMITER})['"]?\s*>>?\s*(?P<p2>/\S+))[^\n]*\n"#
+        ))
     },
 );
 // A name is a file, never a directory on the way to one: in `/tmp/t42/run.py8Q/diagram/...` the letters `.py` are part of a
@@ -354,18 +350,13 @@ pub fn americanize_json(value: &Value) -> Value {
 // `cmd` with heredoc bodies and the insides of quoted strings blanked, at the same length, so that a separator inside quotes is not
 // taken for one.
 fn masked(cmd: &str) -> String {
-    let mut bytes = cmd.as_bytes().to_vec();
-    for m in HEREDOC_BODY.captures_iter(cmd).map_while(Result::ok) {
-        if let Some(body) = m.get(3) {
-            bytes[body.start()..body.end()].fill(b' ');
-        }
-    }
-    let blanked = String::from_utf8_lossy(&bytes).into_owned();
+    let blanked = blank_heredocs(cmd);
     // read by a scan and not a pattern, which backtracks for tens of seconds on a quote that nothing closes (`RE_CALL`)
-    for (at, end) in quoted_spans(&blanked) {
-        bytes[at + 1..end].fill(b' ');
-    }
-    String::from_utf8_lossy(&bytes).into_owned()
+    let quotes: Vec<_> = quoted_spans(&blanked)
+        .into_iter()
+        .map(|(at, end)| (at + 1, end))
+        .collect();
+    blank(&blanked, &quotes, ' ')
 }
 
 fn split_segments(cmd: &str) -> Vec<(usize, usize)> {
