@@ -43,7 +43,7 @@ pub struct Row {
     pub crates: BTreeSet<String>,
 }
 
-// The gate crates a paperwork make lives in, from `tools_paperwork` in `scripts/hooks/lib/tool-source.sh`.
+// The gate crates a paperwork make lives in, from `tools_paperwork` in `scripts/hooks/lib/tool-command.sh`.
 #[must_use]
 pub fn paper_own(make: &str) -> &'static [&'static str] {
     match make {

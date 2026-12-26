@@ -85,7 +85,7 @@ command found running a tool that lacks an edit of the tool's own sources.
 T64 adopted 2026-12-19: in a builder's tree a command runs any kept build that holds the command's own crates and all they build on,
 whatever other crate the tree edited (cause B of the record: 23 builds, 1,857 s, and 1,024 s of slot wait in 18.3 h). The code is the
 same, so 451 T41's rule stands and nothing is said. Price: the crates a command runs are named by hand (`tools_command_paths` in
-`scripts/hooks/lib/tool-source.sh`), so a dispatch that gains a crate no list names would run without the builder's edit of it.
+`scripts/hooks/lib/tool-command.sh`), so a dispatch that gains a crate no list names would run without the builder's edit of it.
 Falsifier: such a command found, or cause B's builds no fewer in the next like reading.
 
 T66 adopted 2026-12-19 on ruling `ask:t65-t66-kept-tool-build` (451 T41's rule relaxed within a bound): in a builder's tree - on its
@@ -97,7 +97,7 @@ and E counted again after a day; where the promotion reds the kept build caused 
 
 T65 adopted 2026-12-19 on the same ruling, for `l7r-gate`: in such a tree the paperwork commands - `make decide`, `plan-delta`,
 `plan-verdict`, `process-refs`, `task-time`, `task-withdraw`, `claims-triage` (`tools_paperwork` in
-`scripts/hooks/lib/tool-source.sh`) - run that commit's kept build unless the crate the command lives in, the dispatch or a
+`scripts/hooks/lib/tool-command.sh`) - run that commit's kept build unless the crate the command lives in, the dispatch or a
 workspace file is edited (cause D of the record: 33 builds, 2,879 s, and 678 s of slot wait in 18.3 h). `tiers` and `help` ran unbuilt
 already (470 T83). The line, the setting and the falsifier are T66's; the count after a day is 497 T17's. Price: these commands
 answer without the builder's edit beneath them, so a fault it puts into them is first met on staging.

@@ -9,7 +9,7 @@ use std::fmt::Write as _;
 use l7r_check_rounds::checks::arbiter::epoch_iso;
 use serde_json::Value;
 
-// The makes whose command a builder's tree can run from a kept build (`tools_paperwork` in `scripts/hooks/lib/tool-source.sh`). `tiers`
+// The makes whose command a builder's tree can run from a kept build (`tools_paperwork` in `scripts/hooks/lib/tool-command.sh`). `tiers`
 // and `help` build nothing, so neither is a candidate.
 pub const PAPER: [&str; 7] = [
     "claims-triage",

@@ -40,6 +40,7 @@ covers: landing script scripts/hooks/lib/lld-path.sh
 covers: landing script scripts/take-tip.sh
 covers: landing script scripts/hooks/lib/tool-source.sh
 covers: landing script scripts/hooks/lib/tool-refresh.sh
+covers: landing script scripts/hooks/lib/tool-command.sh
 covers: landing script scripts/hooks/l7r-kept.sh
 covers: landing script scripts/hooks/lib/build-slot.sh
 covers: landing script scripts/hooks/lib/tool-store.sh
