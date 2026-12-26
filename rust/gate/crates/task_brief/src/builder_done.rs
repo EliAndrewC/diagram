@@ -187,6 +187,21 @@ fn unfit(tree: &Path, a: &Ask, doors: &Doors) -> Option<String> {
     }
 }
 
+// The refusal of a hand-in from `tree`, which holds nothing to commit. A light builder's names the report's step too: that alone gives
+// its task to a Rust builder, where a release by hand records nothing and the task goes to a light tree again.
+fn uncommitted(tree: &Path, a: &Ask) -> String {
+    let (at, tasks) = (tree.display(), a.tasks.join(","));
+    let head = format!("builder-done: refused - nothing to commit in {at}: the builder's work is not there (committed already, or in another tree)");
+    let free = format!(
+        "make builder-tree-release T={tasks} F={} frees the tree",
+        a.feature
+    );
+    if l7r_text::builder_pool::is_light(tree) {
+        return format!("{head}. A task that needs code: run no hand-in and no release, and write `RUNNER: a Rust builder takes it` under FOR THE SESSION in the report, which frees this light tree and gives the task to a Rust builder. Otherwise {free}\n");
+    }
+    format!("{head}; {free}\n")
+}
+
 // [`unfit`], judged from what was read of `tree`.
 fn unfit_of(tree: &Path, s: &Stands, a: &Ask) -> Option<String> {
     let at = tree.display();
@@ -198,7 +213,7 @@ fn unfit_of(tree: &Path, s: &Stands, a: &Ask) -> Option<String> {
         return Some(format!("builder-done: refused - nothing done: in {at} an unmerged path stands: {path}; resolve it and git add it, then run this again\n"));
     }
     if s.paths.is_empty() {
-        return Some(format!("builder-done: refused - nothing to commit in {at}: the builder's work is not there (committed already, or in another tree); make builder-tree-release T={} F={} frees the tree\n", a.tasks.join(","), a.feature));
+        return Some(uncommitted(tree, a));
     }
     if let Some(path) = &s.marked {
         return Some(format!("builder-done: refused - nothing done: a conflict's markers stand in {path} of {at}; resolve them, then run this again\n"));

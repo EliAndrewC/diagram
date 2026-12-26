@@ -4,7 +4,7 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::super::Words;
+use super::super::{uncommitted, Ask, Words};
 use super::bare::HEAD;
 use super::{trailer, world, FREED, OLD, SHA};
 
@@ -198,4 +198,27 @@ fn the_commit_names_the_model_the_caller_hands_in() {
     let by = |name: &str| format!("m\n\nCo-Authored-By: {name} <noreply@anthropic.com>\n");
     assert_eq!(trailed("claude-opus-5-5"), by("Claude Opus 5.5"));
     assert_eq!(trailed(""), by("Claude"));
+}
+
+// Catches a light builder with nothing to hand in sent to a release alone, which records no turn-back, so its task goes to a light tree
+// again; and a Rust builder told the light builder's step.
+#[test]
+fn a_light_tree_with_nothing_to_commit_is_told_the_step_that_turns_its_task_back() {
+    let tasks = ["T01".to_owned()];
+    let ask = Ask {
+        tasks: &tasks,
+        feature: "9001",
+        subject: "m",
+        body: "",
+        guard: "",
+    };
+    let said = |tree: &str| uncommitted(Path::new(tree), &ask);
+    let step = "`RUNNER: a Rust builder takes it` under FOR THE SESSION";
+    let release = "make builder-tree-release T=T01 F=9001 frees the tree\n";
+    let (light, rust) = (said("/x/.worktrees/light1"), said("/x/.worktrees/b1"));
+    assert!(light.contains(step) && light.ends_with(release), "{light}");
+    assert!(
+        !rust.contains("RUNNER") && rust.ends_with(release),
+        "{rust}"
+    );
 }
