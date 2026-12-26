@@ -1,0 +1,24 @@
+## A process change names its rule (2026-12-25, 529 plan D2 and D4; built 2026-12-26, 529 T01)
+
+- **Weighed**: whose rule this is, by `docs/process/placement-checklist.md`: `DECISION_RECORDED_WHERE_MADE`, `TASK_IS_ITS_OWN_FILE`,
+  `TASK_APPROACH_ANSWERED`, or a decision of its own.
+- **Rejected**: the first: it is about what is written when a decision is made, and its reason is that the record is lost otherwise; this
+  is about what is read before. The second: it is about the form of a task's file, and any field could change with nothing here to weigh.
+  The third: it asks how a task is approached, whatever the task; the block to come will stand on its page, and point here.
+- **Taken**: a decision of its own.
+- **Weighed**: the rule named in the title by the marker `changes`, which stood already, or in a field.
+- **Rejected**: the marker alone: 4 task files held one on 2026-12-25 (529 plan D10), since only whoever thought of it wrote it.
+- **Taken**: `rule_named_at_filing`, with the marker still read in a line.
+- **Weighed**: whether a finished task that only serves a rule owes a history entry now.
+- **Rejected**: owed now: 529 plan D5 puts that in force with the block, once the block has been tried.
+- **Weighed**: what stood at the filing: a commit written into the task's file, or the commit that added the file.
+- **Rejected**: a commit written in: the tasks filed before it have none, and git tells it in under a tenth of a second.
+- **Weighed**: the rule in the brief itself, or in a file it names.
+- **Rejected**: in the brief: the longest kind's block is within a few lines of its cap.
+- **Weighed**: an entry's sources read from its whole text, or from its heading.
+- **Taken**: its heading, which says what it came from.
+- **Rejected**: the whole text, built first: it brought in entries by tasks they name only in passing (the figures are the run's below).
+- **Measurements**:
+  - `2026-12-26T06-51-51Z` - what `make rule-history` prints for `COORDINATOR_KEPT_AWAKE.woken_only_to_act`, and the task files that name a rule.
+- **Reopens**: a further attempt at a rule whose earlier attempts `make rule-history` did not print, or a rule changed while its task waited
+  that the brief did not tell.

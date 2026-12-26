@@ -1,0 +1,19 @@
+---
+kind: adopted
+title: a change to our process names its rule, and is read beside the attempts before it
+for: fewer rounds at the same trouble
+measured: 2026-12-25
+measurement: before - nothing recorded which changes were further attempts, so there is no share to give; in the week it began, three tasks were on one rule and none asked why the one before fell short
+command: make rule-history RULE=COORDINATOR_KEPT_AWAKE.woken_only_to_act
+falsifier: of the process changes landed since, those that a later one calls a further attempt
+threshold: 1 in 10 (GUESS)
+cost: at a filing, one field and a line told; at a start, one short file read
+last-audited: 2026-12-26
+cadence-days: 14
+---
+
+`PROCESS_CHANGE_NAMES_ITS_RULE` (529 T01). Begun with the first part alone: the rule named at the filing, confirmed at the start, and its
+earlier attempts printed. The questions, the reviewer's own search, the refusals and the looks come with 529 T02 to T07, and T05's command
+takes the three figures of 529 plan D10, so until then a look can read only how many tasks name a rule:
+`git grep -lE '^rule: (serves|changes|adds|none)' -- specs/`. Few of them among the new tooling tasks means that being told is not enough,
+and T05's refusal should not wait.

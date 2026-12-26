@@ -1,0 +1,186 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
+    },
+    {
+      "file": "Makefile",
+      "citation": "# PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_on_a_card"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/capture.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/rule_history.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/rule.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing, PROCESS_CHANGE_NAMES_ITS_RULE.rule_on_a_card"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start"
+    }
+  ],
+  "named_by": [
+    "Makefile",
+    "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+    "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
+    "docs/process/TASK_APPROACH_ANSWERED/refs.json",
+    "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
+    "docs/process/audits/process-changes-learn.md",
+    "docs/process/feature-work/part-1.md",
+    "rust/gate/crates/plan/src/plan/rule.rs",
+    "rust/gate/crates/plan/src/plan/rule/tests.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/capture.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/rule_history.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/rule_history/tests.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/capture.rs",
+    "rust/gate/crates/task_add/src/task_add/rule.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/rule.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/rule/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
+      "name": "docs/process/placement-checklist.md"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "docs/process/placement-checklist.md"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "529 T01"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/rule.rs"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/capture.rs"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/rule_history.rs"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/capture.rs"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/rule.rs"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/rule.rs"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T06-51-51Z/commands.txt",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T06-51-51Z/commands.txt",
+      "name": "524 T13"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T06-51-51Z/commands.txt",
+      "name": "529 T01"
+    }
+  ],
+  "rules": [
+    {
+      "file": "Makefile",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
+    },
+    {
+      "file": "Makefile",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_on_a_card"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule/tests.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule/tests.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule/tests.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule/tests.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_on_a_card"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/capture.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/rule_history.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/rule_history/tests.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/capture.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/rule.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/rule.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_on_a_card"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/rule.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/rule.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_on_a_card"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/rule/tests.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start"
+    }
+  ]
+}

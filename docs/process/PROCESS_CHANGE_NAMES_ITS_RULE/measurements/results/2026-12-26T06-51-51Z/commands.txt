@@ -1,0 +1,10 @@
+# Run 2026-12-26T06-51-51Z (529 T01): what make rule-history prints for one rule with known attempts, and the task files that name a rule.
+# On the tree of 529 T01 before its hand-in, with its own build of the command: the kept build has the command once it lands.
+make rule-history RULE=COORDINATOR_KEPT_AWAKE.woken_only_to_act
+#   to read first: 14 (5 name the rule, 9 share a note or a task); near: 56. One of the 5 is this decision's own entry, which names the
+#   rule as its measurement. The other 13 are as many as 529 plan D4 counted on 2026-12-25, 524 T13's among them.
+#   with an entry's sources read from its whole text and not its heading: to read first 24, near 55.
+git grep -lE '^rule: (serves|changes|adds|none)' -- specs/
+#   1 task file (529 T01's own), of the open tooling tasks that are files of their own:
+git grep -lE '^kind: [a-z]+/tooling' -- specs/open
+#   787

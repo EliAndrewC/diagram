@@ -138,7 +138,7 @@ each says what breaks it.
 - `history_on_change` (judged): every change to a rule's behavior adds a `history.md` entry weighing it, naming the task that
   made it. Two parts are mechanical: a changed exit names its rule, and the hand-in asks for the entry (483 T19, below); and
   `check process-idents` refuses a ticked task line of a `specs/open/features/*/tasks.md`, `tasks-done.md` or its `archive/tasks-done/` parts
-  that carries the marker `` changes `<IDENT>.<rule>` `` of a new-layout ident unless that ident's `history.md` names its
+  that carries the marker `` changes `<IDENT>.<rule>` `` of a new-layout ident, or whose file's `rule` field changes or adds one, unless that ident's `history.md` names its
   `<feature> T<n>`, the refusal naming this rule. A task line changing a rule carries the marker; a line that only mentions a
   rule owes no entry, since `history.md` records decisions weighed, never what was done. Scenario: a task widens a rule's exit
   to a new path and its entry is never written; the agent names the rule whose behavior the files and the code no longer share (US8 scenario 5).

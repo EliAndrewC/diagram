@@ -74,7 +74,8 @@ pub(super) fn go_on(common: &Path, held: &Tree) -> String {
 const HEAD: usize = 1_500;
 
 // The handoffs the builders of the hold `held` left, newest first: each `.md` of `l7r-handoffs/` written since it was taken, but a
-// conversion's source notes, named for one of its tasks (`<feature>-<task>-...`) or naming its tree in its opening ([`HEAD`]). The
+// conversion's source notes and the brief's own file on the task's rule, named for one of its tasks (`<feature>-<task>-...`) or naming its
+// tree in its opening ([`HEAD`]). The
 // opening is read because a context cap's exit is named by its session or by the task alone (`T<n>-<session>.md`), which another
 // feature's task of the same number shares.
 fn left(common: &Path, held: &Tree) -> Vec<PathBuf> {
@@ -106,7 +107,8 @@ fn left(common: &Path, held: &Tree) -> Vec<PathBuf> {
                 .unwrap_or_default()
                 .to_string_lossy()
                 .into_owned();
-            let kind = name.ends_with(".md") && !name.ends_with("-sources.md");
+            let notes = ["-sources.md", super::rule::ENDS];
+            let kind = name.ends_with(".md") && !notes.iter().any(|end| name.ends_with(end));
             *at >= since && kind && (ours(&name) || opens(p))
         })
         .collect();

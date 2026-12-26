@@ -1,0 +1,22 @@
+The same trouble was mended several times over, each time as though it were the first. The histories held the earlier attempts, but nothing
+led whoever took up the next one to them, and an attempt often stood in the history of another decision than the one at hand.
+
+A rule's name is what joins the attempts, so `rule_named_at_filing` asks for it where the task begins, while whoever files it still has the
+complaint before them. It is a field of the task's file and not words of its title, so that a tool can read it and a later session can
+mend it. A filing that names none passes, since the questions that make use of the name are not in force yet, and a filing held up for a
+name nobody reads would be a cost for nothing.
+
+`rule_on_a_card` refuses from the first day all the same: a name that stands nowhere leads to no history, and whoever wrote it believes it
+does.
+
+A task can wait days for its builder, and the rule it names may be reworded, taken away or joined by a closer one meanwhile. That is what
+`confirmed_at_the_start` looks for. It is quiet where nothing moved, so that the question is asked only when there is something to
+decide. It compares the decision's whole history and not the entries of the one rule, because an entry that bears on a rule does not always
+name it. A new entry is known by its heading, so one whose words alone were changed is not seen. The commit that added the task's
+file is what "at the filing" means; a task moved to another feature is compared from its move. The rule stands in a file beside the brief,
+for the brief itself has to stay under the 2,000 characters past which a repeated block is refused.
+
+`earlier_attempts_printed` goes by shared notes and tasks because an attempt under another decision seldom names this rule. It takes
+one such step and no more: a second reaches entries that have nothing to do with the trouble. It prints headings and `Reopens` lines alone,
+which are enough to choose what to read, and says of each why it is there. It judges nothing: whether an entry's `Reopens` case has come
+true is for the reader.

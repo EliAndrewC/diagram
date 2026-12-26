@@ -25,6 +25,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_plan::plan::questions::FIELD;
+use l7r_gate_plan::plan::rule;
 use l7r_records::features::archive::tasks_parts;
 use l7r_records::features::lookup::{self, At, Kind};
 use l7r_records::features::open_work::RESEARCH;
@@ -238,7 +239,8 @@ fn composed(said: &Said, (own, id): (&str, &str), env: Env) -> Result<(String, S
     }
     fields.extend(&drafted);
     let mut warned = said.warned.clone();
-    for (key, _) in &drafted {
+    let ours = |key: &str| key == rule::FIELD || key == rule::CONFIRMED;
+    for (key, _) in drafted.iter().filter(|(key, _)| !ours(key)) {
         if let Some(like) = task_file::misspelled(key, &known()) {
             let _ = writeln!(warned, "task-add: no tool reads the field `{key}` of SECTION={}: `{like}` misspelled? Filed as written, and ignored", said.section);
         }
@@ -460,10 +462,17 @@ pub(super) fn cli(
     let header = task_file::split(&text).map_or(Vec::new(), |(fields, _)| fields);
     let own = header.iter().any(|(k, _)| *k == RESEARCH);
     let research = super::researched((own, physical), asks);
+    let drafted = header.iter().find(|(k, _)| *k == rule::FIELD);
+    let named = super::rule::asked(&root, &line, drafted.map(|(_, v)| *v), asks.who());
+    let named = named.map_err(|why| refusal(&why));
+    let named = asks.or(named, &["RULE"], super::rule::Asked::default);
     asks.end()?;
     text += &asked.blocks;
     if !asked.lists.is_empty() {
         tags.push((FIELD.to_owned(), asked.lists));
+    }
+    if !named.field.is_empty() {
+        tags.push((rule::FIELD.to_owned(), named.field));
     }
     // a filer who has said that it is no speed-up, or saves no tokens, is not told that it looks like one
     let mut settled = types.clone();
@@ -490,6 +499,7 @@ pub(super) fn cli(
     drop(tree);
     if done.code == 0 {
         done.stderr.insert_str(0, &also);
+        done.stderr.push_str(&named.told);
         for (ask, answer) in [&speed_up::SPEED_UP, &speed_up::TOKENS].iter().zip(answers) {
             answer.counted(ask, &said.title);
         }

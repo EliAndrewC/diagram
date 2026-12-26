@@ -30,6 +30,7 @@ mod once;
 mod procedure;
 pub mod questions;
 mod record;
+pub mod rule;
 pub use {
     bundle::rounds_of,
     record::{feature_task, task_ids, Accepted},

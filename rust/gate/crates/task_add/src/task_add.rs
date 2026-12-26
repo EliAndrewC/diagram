@@ -42,7 +42,7 @@ use parents::parents;
 pub use parents::{cli_wrote_by, PARENTS};
 
 // The usage line, said where `F=` is not one word or the title is empty.
-const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] RESEARCH=sources|physical|rendering [PERF=1] [BUGFIX=1] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FIGURES= POPULATION= BEFORE=, asked of a measurement or docs task] [LANDS_CODE=<what needs a compiler, or none> DOCS_MINUTES=<n>, asked of any other] [FILES=\"<paths>\"] [TYPE=<type>] [SPEEDUP=no:<why>, asked where its words speak of time or memory] [WAITS=\"S118 F123.T118\"] [FOLD_INTO=T<n>, or S<n> with no F=]\n  the task is a file of its own (498 T33), its SECTION= a text or a draft with a header; a standalone task: FORM=file and no F=\n";
+const USAGE: &str = "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] RESEARCH=sources|physical|rendering [PERF=1] [BUGFIX=1] [BLOCKING=1] [DETECTION=1] [REGRESSES=<commit or task>] [KIND=<kind>/<domain>] [FIGURES= POPULATION= BEFORE=, asked of a measurement or docs task] [LANDS_CODE=<what needs a compiler, or none> DOCS_MINUTES=<n>, asked of any other] [FILES=\"<paths>\"] [TYPE=<type>] [SPEEDUP=no:<why>, asked where its words speak of time or memory] [RULE=\"serves|changes <IDENT>.<rule>\"] [WAITS=\"S118 F123.T118\"] [FOLD_INTO=T<n>, or S<n> with no F=]\n  the task is a file of its own (498 T33), its SECTION= a text or a draft with a header; a standalone task: FORM=file and no F=\n";
 
 // Whether a section's approach block routes a red result (its item 6) through neither `make arbiter-ask` nor `make budget-change`. It
 // asks the plan lint's own rule, so that no section is warned of here which `make decide` and `make plan-delta` would pass.
@@ -588,6 +588,7 @@ mod quick;
 mod rank;
 mod released;
 mod research;
+mod rule;
 mod speed_up;
 mod subject;
 pub mod task_move;

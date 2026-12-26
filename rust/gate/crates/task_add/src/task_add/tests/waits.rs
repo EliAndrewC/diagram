@@ -34,7 +34,8 @@ fn a_waits_clause_no_tool_can_read_is_refused_with_the_forms_and_a_list_is_filed
     assert!(!tasks().contains("the third"), "{}", tasks());
     let r = add("(waits: T01, T02 land) the third");
     assert_eq!(r.code, 0, "{}", r.stderr);
-    let filed = "- [ ] T03 [kind: local/tooling] (waits: T01, T02 land) the third\n";
+    let filed =
+        "- [ ] T03 [kind: local/tooling] [rule: unsettled] (waits: T01, T02 land) the third\n";
     assert!(tasks().contains(filed), "{}", tasks());
 }
 
@@ -97,6 +98,6 @@ fn a_wait_until_a_time_is_filed_and_one_past_or_on_a_performance_task_is_refused
     );
     assert_eq!(filed.code, 0, "{}", filed.stderr);
     let tasks = super::listed(&root);
-    let line = format!("- [ ] T02 [kind: local/tooling] {far}\n");
+    let line = format!("- [ ] T02 [kind: local/tooling] [rule: unsettled] {far}\n");
     assert!(tasks.contains(&line), "{tasks}");
 }

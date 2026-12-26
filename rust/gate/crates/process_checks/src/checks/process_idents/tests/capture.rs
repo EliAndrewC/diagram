@@ -23,6 +23,33 @@ fn history(root: &std::path::Path) {
     assert_eq!(run(root, &["--refs", "NEW_RULE"]).code, 0);
 }
 
+// Would catch the `rule` field of a task's own file passed over, for a rule it changes or adds, and a rule it only serves refused.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing.
+#[test]
+fn a_finished_task_s_field_is_read_as_the_marker_is() {
+    let root = repo("pi-capture-field");
+    new_ident(&root, "NEW_RULE");
+    history(&root);
+    let file = |n: u32, rule: &str| {
+        let text = format!("---\nid: F483.T{n}\ntitle: t\nrule: {rule}\n---\n");
+        let at = format!("specs/483-some-feature/tasks/closed/F483.T{n}.md");
+        put(&root, &at, &text);
+    };
+    put(&root, "specs/483-some-feature/tasks.md", "# Tasks\n");
+    file(30, "serves NEW_RULE.the_rule");
+    file(31, "adds COMING.a_rule: of no decision yet");
+    file(32, "none: nothing of it moves");
+    file(12, "adds NEW_RULE.the_rule: named in the history");
+    let out = run(&root, &[]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    file(33, "serves NEW_RULE.the_rule; changes NEW_RULE.other_rule");
+    file(34, "adds NEW_RULE.the_rule: a rule in a sentence");
+    let out = run(&root, &[]);
+    refused(&out, "483 T33 changes NEW_RULE.other_rule, and");
+    refused(&out, "483 T34 changes NEW_RULE.the_rule, and");
+    assert!(!out.stderr.contains("T33 changes NEW_RULE.the_rule"));
+}
+
 #[test]
 fn a_ticked_line_changing_a_rule_wants_its_task_in_the_ident_s_history() {
     let root = repo("pi-capture-line");

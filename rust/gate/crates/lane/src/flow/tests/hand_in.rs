@@ -88,7 +88,8 @@ fn a_reviewed_task_s_hand_in_carries_no_verdict() {
 
 // A task a builder files in its tree with no form asked for is a file, which its hand-in carries: the feature's list is changed by the
 // tick alone, and the task stands open once promoted. A question for the GM that escalation-check has not judged holds neither the filing
-// nor the hand-in (S1530): it stands in the list outside git, and in an old row of the tree's record.
+// nor the hand-in (S1530): it stands in the list outside git, and in an old row of the tree's record. Its field on the process rule it
+// serves is carried with it (529 T01).
 #[test]
 fn a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries() {
     let w = World::new("flow-hand-in-filing");
@@ -118,7 +119,9 @@ fn a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries() {
     assert!(line.code == 2 && said, "{}", line.stderr);
     let after = git(&w.tree, &["status", "--porcelain", "-uall"]);
     assert_eq!(after, before);
-    let (said, _) = l7r_gate_task_add::task_add::cli_wrote(&words, &w.tree, title);
+    // a program's filing of tooling work has nobody to ask which process rule it serves, so its file says that is unsettled
+    let tagged = format!("[kind: local/tooling] {title}");
+    let (said, _) = l7r_gate_task_add::task_add::cli_wrote(&words, &w.tree, &tagged);
     std::fs::remove_file(w.tree.join("Makefile")).unwrap();
     assert_eq!(said.code, 0, "{}", said.stderr);
     let id = said.stdout["task-add: ".len()..].split_once(' ').unwrap().0;
@@ -129,6 +132,7 @@ fn a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries() {
     for tip in [w.tip(STAGING), w.tip(DEVELOP)] {
         let text = git(&w.root, &["show", &format!("{tip}:{rel}")]);
         assert!(text.contains(&format!("title: {title}\n")), "{text}");
+        assert!(text.contains("\nrule: unsettled\n"), "{text}");
         let list = git(&w.root, &["show", &format!("{tip}:{SPEC}/tasks.md")]);
         assert!(!list.contains(title), "{list}");
         assert!(w.ticked_at(&tip, "T01") && !w.ticked_at(&tip, id));

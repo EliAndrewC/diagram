@@ -79,7 +79,8 @@ aim it is names the tag `token-efficiency` in its spec's `**Affects**:` line.
 | its file | in the feature's `tasks/` | in `specs/open/standalone-tasks/` |
 
 The file opens with a header between two `---` lines: `id`, `title`, `kind`, `research` (`RESEARCH=`), and where they apply `type` (`TYPE=`), `waits-on` (`WAITS=`)
-and `touches` (`FILES=`). Its plan section stands under the header. `make task-files` lists every such file, a malformed one with what is wrong.
+`touches` (`FILES=`) and `rule` (`RULE=`), the process rule that a tooling task serves, changes or adds
+(`docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/`). Its plan section stands under the header. `make task-files` lists every such file, a malformed one with what is wrong.
 
 **Working one.** The same commands work both, given the id: `make builder-brief`, `make plan-section`, `make decide`, `make builder-done`,
 `make tick`, `make task-withdraw`. For a standalone task give `T=S118` and no `F=`. Closing moves the file to its `closed/` folder in the same

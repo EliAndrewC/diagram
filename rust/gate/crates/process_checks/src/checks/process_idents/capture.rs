@@ -4,7 +4,7 @@
 // the text it came from.
 //
 // The check: a ticked line of a `specs/open/features/*/tasks.md`, of a part of it under `tasks/`, of `tasks-done.md` or of a part of that under
-// `archive/tasks-done/`, that declares a change to a new-layout ident's rule by the marker `changes <IDENT>.<rule>`, is refused
+// `archive/tasks-done/`, that declares a change to a new-layout ident's rule by the marker `changes <IDENT>.<rule>`, or adds one by its `rule` field, is refused
 // unless that ident's history.md names its `<feature> T<n>`. An open line has made no change yet; a line naming a rule without the
 // marker owes no entry (history.md records decisions weighed, never what was done); an old-layout ident is not read, having no such
 // rules. The archive's parts are read because a landing moves its ticked lines there.
@@ -15,6 +15,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_gate_plan::plan::rule::{self, Said, Way};
 use l7r_records::features::{rulings, task_view};
 use l7r_text::names::STANDALONE;
 
@@ -38,6 +39,22 @@ static MARKER: LazyLock<Regex> = LazyLock::new(|| {
     l7r_text::regex::build(r"\bchanges `?([A-Z][A-Z0-9_]*)\.([a-z][a-z0-9_]*)")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
+
+// The rules that a task's `line` says it changes: each after the marker, in its words or in its file's `rule` field, which stands on the
+// line as the tag `[rule: ...]`; and each that the field says it adds. One it only serves is not among them.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing
+fn marked(line: &str) -> Vec<(String, String)> {
+    let mut out: Vec<(String, String)> = Vec::new();
+    for c in MARKER.captures_iter(line).map_while(Result::ok) {
+        let group = |i: usize| c.get(i).map_or("", |m| m.as_str()).to_owned();
+        out.push((group(1), group(2)));
+    }
+    if let Some(Ok(Said::Rules(named))) = rule::of_line(line).map(rule::read) {
+        let new = named.into_iter().filter(|n| n.way == Way::Adds);
+        out.extend(new.map(|n| (n.ident, n.rule)));
+    }
+    out
+}
 
 // One id `ids` reads: the feature, the number and the id as written.
 type HistoryRow = (String, u32, String);
@@ -169,19 +186,17 @@ pub(super) fn check(root: &Path, problems: &mut Vec<String>) {
     let mut histories: BTreeMap<String, Option<Vec<HistoryRow>>> = BTreeMap::new();
     for (feature, dir) in features(root) {
         for (file, text) in task_files(root, &dir) {
-            if !text.contains("changes ") {
+            if !text.contains("changes ") && !text.contains("[rule: ") {
                 continue;
             }
             for (n, line) in text.lines().enumerate() {
                 let Some((task, true, written)) = task_box(line) else {
                     continue;
                 };
-                for c in MARKER.captures_iter(line).map_while(Result::ok) {
-                    let group = |i: usize| c.get(i).map_or("", |m| m.as_str());
-                    let (ident, rule) = (group(1), group(2));
-                    let named = histories.entry(ident.to_owned()).or_insert_with(|| {
-                        review::new_layout(root, ident)
-                            .then(|| ids(&super::history::text(&root.join(DIR).join(ident))))
+                for (ident, rule) in marked(line) {
+                    let named = histories.entry(ident.clone()).or_insert_with(|| {
+                        review::new_layout(root, &ident)
+                            .then(|| ids(&super::history::text(&root.join(DIR).join(&ident))))
                     });
                     let Some(named) = named else {
                         continue;
@@ -190,9 +205,8 @@ pub(super) fn check(root: &Path, problems: &mut Vec<String>) {
                         continue;
                     }
                     problems.push(format!(
-                        "{file}:{}: {feature} {written} changes {ident}.{}, and {DIR}/{ident}/history.md names no {feature} {written} - add the entry that weighs the change (Weighed, Taken, Rejected, Reopens), naming {feature} {written} {}",
+                        "{file}:{}: {feature} {written} changes {ident}.{rule}, and {DIR}/{ident}/history.md names no {feature} {written} - add the entry that weighs the change (Weighed, Taken, Rejected, Reopens), naming {feature} {written} {}",
                         n + 1,
-                        rule,
                         format::rule("history_on_change")
                     ));
                 }

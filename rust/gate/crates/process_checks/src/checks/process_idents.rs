@@ -61,6 +61,7 @@ mod refs;
 mod replaced;
 mod review;
 mod rewrite;
+mod rule_history;
 mod rules;
 mod settings;
 mod specs_alone;
@@ -550,6 +551,9 @@ const NAMED: [&str; 8] = [
 pub fn cli(args: &[String]) -> Outcome {
     if let Some(m @ ("--format-owed" | "--format-bundle")) = args.first().map(String::as_str) {
         return review::cli(m, &args[1..]);
+    }
+    if args.first().is_some_and(|a| a == "--rule-history") {
+        return rule_history::cli(&args[1..]);
     }
     let (mode, cited, root) = match parsed(args) {
         Ok(p) => p,

@@ -59,7 +59,7 @@ fn kind_is_written_after_the_leading_tags_and_a_bad_form_is_refused() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
         tasks().contains(
-            "- [ ] T02 [bugfix] [regresses: T01] [kind: local/tooling] the gate refuses\n"
+            "- [ ] T02 [bugfix] [regresses: T01] [kind: local/tooling] [rule: unsettled] the gate refuses\n"
         ),
         "{}",
         tasks()

@@ -553,6 +553,7 @@ mod rank;
 mod regresses;
 mod released;
 mod research;
+mod rule;
 mod speed_up;
 mod waits;
 mod wrote;

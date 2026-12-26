@@ -166,7 +166,8 @@ fn counted(of: &str) -> Vec<String> {
 fn nothing_is_written_until_it_is_told_and_each_answer_is_counted() {
     let (_dir, root) = world("speed-up-asked");
     put_lists(&root);
-    let lane = [KIND, ("TASK_TYPE", "Lane"), ("TASK_SORT", "changed")];
+    let rule = ("TASK_RULE", "none: a test's own filing");
+    let lane = [KIND, ("TASK_TYPE", "Lane"), ("TASK_SORT", "changed"), rule];
     // no other test's, nor an earlier run's
     let title = format!("the page of run {} opens in 40 seconds", std::process::id());
     let title = title.as_str();
@@ -187,6 +188,7 @@ fn nothing_is_written_until_it_is_told_and_each_answer_is_counted() {
         ("TASK_BENEFIT", "2 min/day, GUESS"),
         ("TASK_TYPE", "Lane, Speed-up"),
         ("TASK_SORT", "changed"),
+        rule,
     ];
     let (said, _) = file(&root, &[], title, &both);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -220,7 +222,8 @@ fn a_filing_on_time_and_tokens_is_asked_both_and_given_the_questions_on_tokens()
     put_lists(&root);
     let title = format!("run {} of 40 seconds reads 9k tokens", std::process::id());
     let title = title.as_str();
-    let lane = [KIND, ("TASK_TYPE", "Lane"), ("TASK_SORT", "changed")];
+    let rule = ("TASK_RULE", "none: a test's own filing");
+    let lane = [KIND, rule, ("TASK_TYPE", "Lane"), ("TASK_SORT", "changed")];
     for asked in ["No: SPEEDUP=no:", "No: TOKENS=no:"] {
         refused(&root, &[], title, &lane, asked);
     }
@@ -232,6 +235,7 @@ fn a_filing_on_time_and_tokens_is_asked_both_and_given_the_questions_on_tokens()
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     let yes = [
         KIND,
+        rule,
         ("TASK_TYPE", "Lane, Token-efficiency"),
         ("TASK_SORT", "changed"),
         noes[0],

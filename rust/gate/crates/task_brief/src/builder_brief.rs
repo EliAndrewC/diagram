@@ -850,6 +850,12 @@ pub(crate) fn hinted(
         let _ = writeln!(notes, "builder-brief: NOTE - the build half's handoff {} is not written yet; the closing half reads it first", handoff.display());
     }
     let sources = sources_of(&common, &key, &bundle);
+    // a repair's builder mends a red, and a close-out's round what its reviewer found: neither chooses a rule
+    let ruled = if repair.is_some() || closing {
+        String::new()
+    } else {
+        rule::line((&tree, &common), (&key, &bundle), &lines)
+    };
     // the block's first line stays its marker
     let resumed = |block: String| {
         let block = if repair.is_some() {
@@ -857,10 +863,9 @@ pub(crate) fn hinted(
         } else {
             block
         };
-        match &earlier {
-            Some(t) => block.replacen('\n', &format!("\n{}", handoffs::go_on(&common, t)), 1),
-            None => block,
-        }
+        let went = earlier.as_ref().map(|t| handoffs::go_on(&common, t));
+        let after = went.unwrap_or_default() + &ruled;
+        block.replacen('\n', &format!("\n{after}"), 1)
     };
     reply(
         resumed(block(
@@ -911,6 +916,7 @@ pub mod procedure;
 mod repair_fit;
 mod repair_lines;
 pub(crate) mod repair_of;
+mod rule;
 mod taking;
 #[cfg(test)]
 mod tests;

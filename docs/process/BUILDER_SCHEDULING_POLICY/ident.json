@@ -437,6 +437,7 @@
     {"tests": "rust/gate/crates/ci/src/ci/switches/tests.rs", "why": "the switches' own throws, reads and show; the line of tasks that wait, which this card's rule makes, is asserted as the research switch's"},
     {"tests": "rust/gate/crates/lane_tier/src/tiers/tests.rs", "why": "the tiers' record, its refusals and its places; the line a set of map-work says of its tasks names its rule"},
     {"tests": "rust/gate/crates/task_add/src/task_add/tests/research.rs", "why": "what research a filing says its task does, RESEARCH_WAITS_ON_SWITCH.asked_at_filing's"},
-    {"tests": "rust/guard/shared/lane/src/pool_hold/tests.rs", "why": "the single holds and the pool's pause, POOL_TREES_KEPT_BUSY's; a category's are asserted in pool_hold/category/tests.rs"}
+    {"tests": "rust/guard/shared/lane/src/pool_hold/tests.rs", "why": "the single holds and the pool's pause, POOL_TREES_KEPT_BUSY's; a category's are asserted in pool_hold/category/tests.rs"},
+    {"tests": "rust/gate/crates/task_add/src/task_add/tests/rule.rs", "why": "which process rule a filing names, PROCESS_CHANGE_NAMES_ITS_RULE.rule_named_at_filing's"}
   ]
 }

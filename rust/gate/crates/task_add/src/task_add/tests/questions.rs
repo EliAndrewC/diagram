@@ -43,6 +43,7 @@ fn a_filing_writes_the_questions_its_sort_of_work_is_asked() {
         KIND,
         ("TASK_TYPE", "Hook, Measurement"),
         ("TASK_SORT", "quick count,\nsmall change: 10"),
+        ("TASK_RULE", "none: a test's own filing"),
     ];
     let (said, _) = file(&root, &[], "t", &both);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
@@ -225,7 +226,8 @@ fn a_speed_task_is_asked_the_speed_up_list_and_never_the_old_checklist() {
     .into_iter()
     .enumerate()
     {
-        let kinds = [("TASK_TYPE", types), ("TASK_SORT", sort)];
+        let rule = ("TASK_RULE", "none: a test's own filing");
+        let kinds = [("TASK_TYPE", types), ("TASK_SORT", sort), rule];
         let env = [&[KIND, gain, ("TASK_SPEEDUP", no)][..], &kinds].concat();
         let (said, _) = file(&root, words, "t", &env);
         assert_eq!((said.code, said.stderr.as_str()), (0, ""), "{types}");

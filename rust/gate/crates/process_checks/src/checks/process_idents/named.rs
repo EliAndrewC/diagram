@@ -120,7 +120,7 @@ fn brief(root: &Path, feature: &str, task: &str) -> Option<(String, String)> {
 }
 
 // The item `id` of the reviewer's notes: its `<!-- item: RN-<n> -->` line to the next item's.
-fn note(root: &Path, id: &str) -> Option<(String, String)> {
+pub(super) fn note(root: &Path, id: &str) -> Option<(String, String)> {
     let mark = format!("<!-- item: {id} -->");
     capture::md_files(root, NOTES).into_iter().find_map(|file| {
         let text = std::fs::read_to_string(root.join(&file)).ok()?;

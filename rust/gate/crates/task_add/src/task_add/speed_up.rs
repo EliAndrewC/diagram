@@ -113,6 +113,12 @@ impl Answer {
     }
 }
 
+// Is the filing a program's own, told by the no it carries ([`CLOSE_OUT`], [`FAILED_TEST`])?
+pub(super) fn by_program(env: Env) -> bool {
+    let given = env(SPOKEN).unwrap_or_default();
+    [CLOSE_OUT, FAILED_TEST].contains(&one_line(&given).trim())
+}
+
 // Does an ask's field say no, with a reason?
 fn said_no(given: &str) -> bool {
     let no = given.get(..2).filter(|w| w.eq_ignore_ascii_case("no"));
@@ -143,11 +149,10 @@ pub(super) fn asked(
     {
         return Ok(Answer::Yes);
     }
-    let given = |var| one_line(&env(var).unwrap_or_default()).into_owned();
-    if [CLOSE_OUT, FAILED_TEST].contains(&given(SPOKEN).trim()) {
+    if by_program(env) {
         return Ok(Answer::Program);
     }
-    let given = given(ask.var);
+    let given = one_line(&env(ask.var).unwrap_or_default()).into_owned();
     if said_no(given.trim()) {
         return Ok(Answer::No);
     }
