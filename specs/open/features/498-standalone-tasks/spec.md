@@ -1,6 +1,6 @@
 # Feature 498: standalone tasks - every task one file, specs/ split into open and closed, and everything in it referred to by number
 
-**Feature Branch**: none (main, in the coordinator's tree)
+**Feature Branch**: none (main)
 
 **Created**: 2026-12-19
 
@@ -11,8 +11,8 @@
 **Approved**: the GM, 2026-12-19, "yes, I do want you to file that feature"
 
 **Input**: `request.md` as it stood at c0414ff3a1, every section of 2026-12-19, and the two sections added since, as of
-3c336e469e; and those of 2026-12-25, for FR-014 and for closed features' old tasks (FR-008). Each requirement says which of these
-it rests on:
+3c336e469e; and those of 2026-12-25, for FR-014 and closed features' old tasks (FR-008); and S1644's title. Each requirement
+says which it rests on:
 
 - **His words**: the quoted passages, of 2026-12-19 unless dated.
 - **The proposal**: the section "The session's proposal he answered", and the session's summary in the first section. The session's
@@ -22,28 +22,21 @@ it rests on:
 
 ## Why
 
-General improvements are filed today in features that have no end of their own: the lane follow-ups and the task procedures ("the
-general features" below), each with a spec, a task cap and successors. The GM wants them in a backlog where "each task is just an individual file", so that "there's
-no overhead and it doesn't matter how large the backlog gets" (his words, put as a question about the proposal's shape, and then
-built on). He named such a task: "Let's go with `standalone task` because `ticket` feels like it could refer to either a feature or a
-task."
-
-He saw that a path breaks when a file moves from open to closed, and that "in general, we probably shouldn't be doing that". The
-proposal in `request.md` counts what the move touches.
+General improvements are filed today in features with no end of their own: the lane follow-ups and the task procedures ("the
+general features" below). The GM wants a backlog where "each task is just an individual file", so that "there's no overhead and it
+doesn't matter how large the backlog gets" (put as a question, then built on). He named such a task: "Let's go with `standalone
+task`". And a path breaks when a file moves from open to closed (FR-006).
 
 ## Scope
 
-In: the task's file, a standalone one's and a feature's (US1); finding a feature or a task by number, and a check against new path
-references (US2); the one move to the new layout (US3); closing as a move (US4); filings straight onto `develop` (US5);
-fast-changing status kept out of git (FR-013).
+In: US1 to US5, with a check against new path references (FR-007) and fast-changing status kept out of git (FR-013).
 
 Out:
 
-- Taking `specs/` out of the process decisions' reference files: 495 T45's, done before any task here is worked.
-- Settling the types of work: 495 T43's, the GM's review.
+- Taking `specs/` out of the process decisions' reference files: 495 T45's (FR-011).
+- Settling the types of work: 495 T43's (FR-011).
 - Features themselves: a feature keeps its number, directory name, spec, plan, reviews and task cap, and its tasks their ids.
-- Subfolders in `closed/standalone-tasks/`: the proposal allowed for them later, and the GM is "not that worried about the closed
-  standalone tasks folder". It stays flat.
+- Subfolders in `closed/standalone-tasks/`: the GM is "not that worried about the closed standalone tasks folder".
 
 ## User Scenarios & Testing
 
@@ -106,8 +99,8 @@ Out:
   apart. Neither is renumbered (a choice).
 - A feature done but for the GM's review is open, as it is today.
 - A general feature whose open tasks have all moved closes by its usual route; a moved task holds it no more (a choice).
-- A feature its Status closes takes no task, as today (489 FR-010). A task filed on one closed by its ticks alone reopens it, which
-  moves files, so it goes through `staging` (FR-014).
+- A feature its Status closes takes no task, as today (489 FR-010). A task filed on one closed by its ticks alone reopens it, and
+  goes onto `develop` with its folder (FR-014, Moves).
 - `specs/task-map.tsv`, which belongs to no feature, stays where it is (a choice).
 - A file in the wrong folder for its state: the lookup still finds it, and the check names it (a choice).
 
@@ -186,10 +179,15 @@ Out:
   task's or in a new feature's directory (a choice, on his "entirely about new files"); its checks run as today (a choice).
   - **Edits** (a choice, as S1524 built it): any other filing under `specs/` alone goes there at once too, where it merges cleanly.
     He thought a change of a feature "probably does need to go through staging", which was there "to prevent merge conflicts"; an edit
-    that merges cleanly brings none. His words of 2026-12-25 are about tests, not about which branch an edit goes to.
-  - **What waits**: a filing goes through `staging`, whole, where it moves or deletes a file, changes one outside `specs/` (generated
-    `refs.json` aside), conflicts, finishes or ticks a task, or meets another ground of
-    `FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break`.
+    that merges cleanly brings none. His words on tests, below, name no branch.
+  - **Moves** (a choice, as S1644 built it): a feature closed or reopened, by a filing or a hand-in, goes there at once too, its folder
+    whole as `staging` has it, with the standalone tasks its earlier commits filed. He asked of closes that waited, "What's the
+    hold-up with that?" (2026-12-25, in S1644's title); a folder laid whole merges with nothing. A move waits only on a ground of
+    `FILING_STRAIGHT_TO_DEVELOP.move_laid_whole`, as where a commit `develop` lacks changed the folder together with code, and then
+    alone: it holds nothing else back.
+  - **What waits**: but for such moves, a filing goes through `staging`, whole, where it moves or deletes a file, changes one outside
+    `specs/` (generated `refs.json` aside), conflicts, finishes or ticks a task, or meets another ground of that decision's
+    `waits_where_it_would_break`.
   - **No tests**: files under `specs/`, new or edited, set off no compiling and no test at the promotion (his words, 2026-12-25:
     "Surely that shouldn't be a thing that we do").
   - 497 T45, the stopgap on today's shared files, is removed when this stands (the dispatch).
@@ -227,12 +225,10 @@ Out:
   git tracks, tested on a feature's task and on a standalone one.
 - **SC-010** (FR-014): a test files each pair of the three kinds side by side from one `develop` commit, two tasks of one feature
   among them: both reach `develop` with no promotion, each adding files alone, and neither they nor the next promotion meet a
-  conflict. A changed spec, plan and existing task that merge cleanly reach `develop` as they are filed; the rest goes through
-  `staging`. A promotion whose changed files are all under `specs/` compiles nothing and runs no crate's tests. Nothing of 497 T45 is
-  left.
+  conflict. A changed spec, plan and existing task that merge cleanly reach `develop` as they are filed, and so do a close and a
+  reopening that no ground of FR-014's Moves holds; the rest goes through `staging`. A promotion whose changed files are all under
+  `specs/` compiles nothing and runs no crate's tests. Nothing of 497 T45 is left.
 
 ## Review history
 
 Earlier rounds: `spec-history.md`.
-
-- 2026-12-25, FR-010, round 2: FAITHFUL.
