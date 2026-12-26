@@ -98,3 +98,12 @@
   searches for new academic papers and wikipedia articles"; the rest is documentation, and runs while research is off.
 - **Reopens**: a task that holds a check closed with the check still owed; or more than 20 such tasks open at once (a GUESS), which
   would say that they are filed and not done.
+
+## A hand tick lets the lookups go too (2026-12-25, S1611)
+
+- **Weighed**: `make tick` moving the lookups first and putting the tree back where the tick refuses, as a hand-in does, against judging
+  the feature without them and moving them after the tick.
+- **Taken**: `lookup_let_go` at `make tick` and at `ALREADY_BUILT=` as at a hand-in, the lookups judged as gone and moved after the tick;
+  and a lookup that a builder holds left where it is, at every route.
+- **Rejected**: the put-back: the coordinator's tree may hold the session's own uncommitted edits, which it would take away.
+- **Reopens**: a lookup lost by a tick, or renamed while a builder had it.

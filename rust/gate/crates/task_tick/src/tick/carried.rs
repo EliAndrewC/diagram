@@ -8,22 +8,14 @@
 // conversion's, so nothing is left for a builder to do.
 // PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
 
-use std::fmt::Write as _;
-use std::path::Path;
-
-use super::refusal::{Ask, Env};
+use super::refusal::Ask;
 use crate::Reply;
+use std::fmt::Write as _;
 
-// `said`, the host's own tick of `host` in `dir` of `root` (passed through untouched where it refused), with each open task its
-// hand-ins carried ticked after it under `note`: their words appended, the first refusal ending it with its words and exit 2.
-pub(super) fn after(
-    root: &Path,
-    dir: &Path,
-    host: &str,
-    note: &str,
-    env: Env,
-    said: Reply,
-) -> Reply {
+// `said`, the host's own tick as `ask` asked it (passed through untouched where it refused), with each open task its
+// hand-ins carried ticked after it under its note: their words appended, the first refusal ending it with its words and exit 2.
+pub(super) fn after(ask: &Ask, said: Reply) -> Reply {
+    let (root, dir, host, note) = (ask.root, ask.dir, ask.task, ask.note);
     if said.code != 0 {
         return said;
     }
@@ -46,7 +38,9 @@ pub(super) fn after(
         } else {
             format!("built in full by {host}'s hand-in (make builder-done ALSO=), ticked after it: {note}")
         };
-        let got = super::tick(&Ask::with_env(root, &dir, &task, &why, env), false, false);
+        let mut own = Ask::with_env(root, &dir, &task, &why, ask.env);
+        own.lookups = ask.lookups;
+        let got = super::tick(&own, false, false);
         out.stdout.push_str(&got.stdout);
         out.stderr.push_str(&got.stderr);
         if got.code != 0 {

@@ -20,9 +20,11 @@ No route closes a feature without its report and the measurements other specs ca
   holds it, by a line ``- Holds: `F<feature> question <NNNN>` - <what is owed>``. A hand-in, `make tick` and `make gm-reviewed`, where nothing
   else refuses the close, file that task themselves, one documentation task a feature. The push, promotion and `make file-staged` only
   read, and refuse a check no task holds: run `make impl-check F=<n> FILE=1`, which files it.
-- `lookup_let_go`: a hand-in whose ticks leave nothing open in its feature but tasks that only look something up makes each of those
-  a standalone task, and the feature closes. Such a task has `Research` as its one type, a kind of `docs/` or none, and `physical` or
+- `lookup_let_go`: a hand-in or a `make tick` that leaves nothing open in its feature but tasks that only look something up makes each
+  of those a standalone task, and the feature closes. Such a task has `Research` as its one type, a kind of `docs/` or none, and `physical` or
   `sources` in its `research` field. A move that is refused refuses the hand-in, with no escape: mend what it names and hand in again.
+  After a `make tick` it leaves the box ticked and names the commands that finish it. A lookup that a builder's tree or a waiting
+  hand-in holds keeps them all in the feature, which is said: its own tick or hand-in lets the rest go.
 
 The same check gives one more reason, which no task can hold: an open tooling fix
 (`docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/`, `fix_held`).

@@ -38,6 +38,10 @@
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tick/lookups.rs",
+      "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.lookup_let_go"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/closing_report.rs",
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report"
     },
@@ -96,6 +100,10 @@
     {
       "file": "rust/gate/crates/task_tick/src/tick.rs",
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/leaving.rs",
+      "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.lookup_let_go"
     },
     {
       "file": "rust/guard/shared/records/src/features.rs",
@@ -160,13 +168,17 @@
     "rust/gate/crates/cohort/src/push/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/held/closing.rs",
     "rust/gate/crates/land_filing/src/file_staged/held/tests.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/tick_lookups.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tick/lookups.rs",
     "rust/gate/crates/land_hand_in/src/closing_report.rs",
     "rust/gate/crates/land_hand_in/src/closing_report/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/lookups.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs",
     "rust/gate/crates/land_run/src/cheap.rs",
     "rust/gate/crates/land_run/src/cheap/tests.rs",
     "rust/gate/crates/lane/src/flow/tests/promotion.rs",
     "rust/gate/crates/lane/src/flow/tests/shelved.rs",
+    "rust/gate/crates/lane/src/flow/tests/tick_lookup.rs",
     "rust/gate/crates/lane_tier/src/snapshot/closes.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/closes.rs",
     "rust/gate/crates/reviews/src/reviews/closing.rs",
@@ -178,8 +190,10 @@
     "rust/gate/crates/task_add/src/task_add/lookups.rs",
     "rust/gate/crates/task_add/src/task_add/lookups/tests.rs",
     "rust/gate/crates/task_tick/src/tick.rs",
+    "rust/gate/crates/task_tick/src/tick/leaving.rs",
     "rust/gate/crates/task_tick/src/tick/tests.rs",
     "rust/gate/crates/task_tick/src/tick/tests/gm_box.rs",
+    "rust/gate/crates/task_tick/src/tick/tests/leaving.rs",
     "rust/guard/shared/records/src/features.rs",
     "rust/guard/shared/records/src/features/archive/report.rs",
     "rust/guard/shared/records/src/features/archive/report/tests.rs",
@@ -206,6 +220,10 @@
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
       "name": "S1579"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
+      "name": "S1611"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
@@ -482,12 +500,24 @@
       "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/tick_lookups.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.lookup_let_go"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tick/lookups.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.lookup_let_go"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/closing_report.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/closing_report/tests.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/lookups.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.lookup_let_go"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs",
@@ -507,6 +537,10 @@
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/shelved.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.lookup_let_go"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/tick_lookup.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.lookup_let_go"
     },
     {
@@ -586,6 +620,10 @@
       "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
     {
+      "file": "rust/gate/crates/task_tick/src/tick/leaving.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.lookup_let_go"
+    },
+    {
       "file": "rust/gate/crates/task_tick/src/tick/tests.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
@@ -596,6 +634,10 @@
     {
       "file": "rust/gate/crates/task_tick/src/tick/tests/gm_box.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.follow_up_held"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/tests/leaving.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.lookup_let_go"
     },
     {
       "file": "rust/guard/shared/records/src/features.rs",

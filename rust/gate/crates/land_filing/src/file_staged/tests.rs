@@ -679,6 +679,7 @@ mod request;
 mod settled_alone;
 mod shelf;
 mod tick;
+mod tick_lookups;
 mod uncommitted;
 mod verified;
 

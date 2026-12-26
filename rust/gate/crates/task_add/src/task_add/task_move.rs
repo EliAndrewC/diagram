@@ -676,7 +676,7 @@ fn unreviewed(d: &Path, moved: &Moved) -> Result<(), String> {
 //
 // The keys of the tasks of feature `num` that a builder's tree of the pool or a hand-in waiting on the lane holds, by the git common
 // directory `common`: another feature's task is named `<feature>:T<n>` there.
-fn held(common: &Path, num: &str) -> BTreeSet<String> {
+pub(super) fn held(common: &Path, num: &str) -> BTreeSet<String> {
     let trees = l7r_text::builder_pool::read(common);
     let lane = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
     let trees = trees.iter().map(|t| (&t.feature, &t.tasks));

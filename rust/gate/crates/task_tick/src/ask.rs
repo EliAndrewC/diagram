@@ -21,6 +21,7 @@ pub(crate) fn ask<'a>(root: &'a Path, dir: &'a Path, task: &'a str, note: &'a st
         section: crate::tick::Section::Owed,
         changed: None,
         repair: None,
+        lookups: None,
     }
 }
 

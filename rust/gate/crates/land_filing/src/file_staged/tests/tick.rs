@@ -28,7 +28,7 @@ fn words(list: &[&str]) -> Vec<String> {
 }
 
 // `make tick F=451 T=<task>` in `tree`, its note from the environment.
-fn tick(tree: &Path, task: &str) -> Reply {
+pub(super) fn tick(tree: &Path, task: &str) -> Reply {
     let env = |k: &str| (k == "TICK_NOTE").then(|| "verified by the test".to_owned());
     tick_with(&words(&["451", task, "--note-from-env"]), tree, &env)
 }

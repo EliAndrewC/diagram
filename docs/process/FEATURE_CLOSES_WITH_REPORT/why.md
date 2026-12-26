@@ -52,5 +52,7 @@ is off. The other reasons are not follow-ups: a report and a carried key are the
 
 `lookup_let_go`: a feature's own open lookup keeps it open merely by standing in its task list. It goes only when all else is done,
 so that a lookup the feature still means to use stays beside the work that uses it. A fix of a research tool is of the type Research
-too, and its `research` field, `rendering`, keeps it in its feature. A `make tick` run by hand lets nothing go: its crate is below the
-one that moves tasks, and a refused tick there puts nothing back.
+too, and its `research` field, `rendering`, keeps it in its feature. A hand-in moves the
+lookups before its ticks, since a refused one has its tree put back whole. `make tick` works in the coordinator's tree, which may hold
+uncommitted edits that a put-back would lose, so it judges the feature with the lookups counted as gone and moves them after. A lookup
+under a builder's hands is not renamed, because its hand-in would name a task that is no longer there.

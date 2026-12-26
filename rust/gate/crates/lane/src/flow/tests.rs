@@ -80,6 +80,7 @@ mod stood_before;
 mod stopped;
 mod stray;
 mod tick;
+mod tick_lookup;
 mod waits;
 mod withdrawn;
 

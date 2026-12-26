@@ -22,6 +22,7 @@
 pub mod briefed;
 mod carried;
 mod late;
+pub mod leaving;
 pub mod refusal;
 pub mod text;
 
@@ -340,6 +341,11 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     };
     // a task built inside another's section, its refusals asked above: its box says so, and its stub goes
     let (new, host) = inside_box(dir, task, new, &line);
+    // the tasks that only look something up, where they are all else left, are judged as gone: they go once the tick is written
+    let (new, leaving) = match leaving::judged(ask, &new) {
+        Ok(judged) => judged,
+        Err(why) => return raised("tick", out, &err, &why),
+    };
     // the GM's box, where it is the one left open, is ticked with the task if his review is owed nothing and the close check passes
     let (new, gm_said) = match gm_box(ask, new) {
         Ok(done) => done,
@@ -359,25 +365,13 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
             Err(why) => return raised("tick", out, &err, &why),
         }
     }
-    let written = crate::open_tasks::write(dir, crate::open_tasks::lists(&new))
-        .and_then(|()| late.write(dir))
-        .and_then(|()| file_closed(dir, task, note, host.as_ref()))
-        .and_then(|()| l7r_lane::queue_line::take_out(dir, &[task]));
-    let unqueued = match written {
+    let unqueued = match written(ask, &new, &late, host.as_ref()) {
         Ok(unqueued) => unqueued,
         Err(why) => return raised("tick", out, &err, &why),
     };
-    let Ok(rel) = path.strip_prefix(root) else {
-        return raised(
-            "tick",
-            out,
-            &err,
-            &format!(
-                "ValueError: {} is not in the subpath of {}",
-                path.display(),
-                root.display()
-            ),
-        );
+    let rel = match from_root(&path, root) {
+        Ok(rel) => rel,
+        Err(why) => return raised("tick", out, &err, &why),
     };
     let shown: String = line.chars().take(90).collect();
     let _ = writeln!(
@@ -399,6 +393,9 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
             Ok(said) => out.push_str(&said),
             Err(why) => return raised("tick", out, &err, &why),
         }
+    }
+    if let Err(why) = leaving.go(ask, &mut out) {
+        return reply(out, err + &why, 1);
     }
     // where the tick's commit is filed onto `staging`, the archive move is that filing's ([`ARCHIVED_AT_FILING`])
     if (ask.env)(ARCHIVED_AT_FILING).is_some() {
@@ -485,6 +482,32 @@ pub fn archived(dir: &Path, tool: &str, plan: bool, out: &mut String, err: &mut 
         );
     }
     !(moved.is_empty() && archived.is_empty())
+}
+
+// What a tick writes, every refusal asked: the lists as `new` has them, the late notes kept open, the task's own file closed and its queue
+// line taken out; whether there was one.
+fn written(
+    ask: &Ask,
+    new: &str,
+    late: &late::Split,
+    host: Option<&l7r_gate_plan::plan::Host>,
+) -> Raise<bool> {
+    crate::open_tasks::write(ask.dir, crate::open_tasks::lists(new))?;
+    late.write(ask.dir)?;
+    file_closed(ask.dir, ask.task, ask.note, host)?;
+    l7r_lane::queue_line::take_out(ask.dir, &[ask.task])
+}
+
+// `path` from `root`.
+fn from_root<'p>(path: &'p Path, root: &Path) -> Raise<&'p Path> {
+    let outside = |_| {
+        format!(
+            "ValueError: {} is not in the subpath of {}",
+            path.display(),
+            root.display()
+        )
+    };
+    path.strip_prefix(root).map_err(outside)
 }
 
 // The GM's box ticked with the last task. Where the tick leaves the GM-review box the one open box, no row of gm-review.jsonl waits on the
@@ -653,6 +676,16 @@ pub fn cli(words: &[String], cwd: &Path) -> Reply {
 
 // `l7r-gate tick ...` from `cwd`, `env` what the environment says.
 pub fn cli_with(words: &[String], cwd: &Path, env: Env) -> Reply {
+    cli_letting(words, cwd, env, None)
+}
+
+// [`cli_with`], a tick that leaves its feature only `lookups` letting them go ([`leaving`]).
+pub fn cli_letting(
+    words: &[String],
+    cwd: &Path,
+    env: Env,
+    lookups: Option<&dyn leaving::Lookups>,
+) -> Reply {
     match words.first().map(String::as_str) {
         Some("--land-check") => return land_check_cli(&words[1..], cwd, env),
         Some("--resolve") => return resolve_cli(&words[1..], cwd),
@@ -692,11 +725,13 @@ pub fn cli_with(words: &[String], cwd: &Path, env: Env) -> Reply {
     }
     // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing
     // no hand tick waits on the lane, because the lane ticks nothing
-    let mut said = tick(&Ask::with_env(&root, &dir, task, note, env), boxes, landing);
+    let mut ask = Ask::with_env(&root, &dir, task, note, env);
+    ask.lookups = lookups;
+    let mut said = tick(&ask, boxes, landing);
     // what the task's hand-ins built with it under `ALSO=` was left open for this tick, and is ticked after it (`make land` ticks its own
     // list)
     if !landing {
-        said = carried::after(&root, &dir, task, note, env, said);
+        said = carried::after(&ask, said);
     }
     // a feature the ticks closed goes to the closed ones; a tick that `staging` takes leaves that to its filing, as it does the archive
     if said.code == 0 && env(ARCHIVED_AT_FILING).is_none() {

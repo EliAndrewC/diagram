@@ -31,6 +31,7 @@
 use std::path::Path;
 
 use l7r_gate_core::Reply;
+use l7r_gate_task_add::task_add::lookups;
 use l7r_gate_task_add::task_withdraw::{self, in_own_tree, last_boxes, Built};
 use l7r_gate_task_brief::builder_done::{self, Found, Words};
 use l7r_gate_task_tick::tick;
@@ -137,6 +138,11 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
         return Ok(said(format!("builder-done: refused - nothing done: ALREADY_BUILT files the withdrawal onto {STAGING}, and hand-in-base is {} for {} - close it by hand: make builder-tree-release T={tasks} F={feature}, then make task-withdraw F={feature} T={tasks} WHY=\"already built - {evidence}\" and scripts/sync-with-main.sh done in the clone\n", staged::word(base), tree.display()), 2));
     }
     let write = |tree: &Path| {
+        // the feature's lookups go first where these tasks are all else it has open, so that they are its last boxes
+        let env = |k: &str| std::env::var(k).ok();
+        let went = lookups::let_go(tree, feature, f.tasks(), &env).map_err(|e| {
+            format!("builder-done: refused - nothing done: {feature}'s last open tasks only look something up, and could not be made standalone:\n{e}")
+        })?;
         // the task's line is read at staging's tip, so whether it is the feature's last box is asked there
         let last = last_boxes(tree, feature, f.tasks());
         let all = task_withdraw::built(tree, feature, f.tasks(), &why)?;
@@ -165,6 +171,9 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
         } else {
             format!(", {STAGING} moved to it")
         };
+        // a lookup a builder has keeps the feature open, which is said; the move's own words are its commit's
+        let stays = went.filter(|s| s.contains(" stays open: "));
+        let moved = moved + &stays.map_or_else(String::new, |s| format!("; {}", s.trim_end()));
         Ok(Some((subject(f.message(), rest.is_empty()), moved)))
     };
     Ok(match onto_staging(f, &write)? {

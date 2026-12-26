@@ -190,6 +190,7 @@
     "rust/gate/crates/land_carry/src/eject_revert/tests/untick_plan.rs",
     "rust/gate/crates/land_carry/src/eject_revert/untick.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/tick.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/tick_lookups.rs",
     "rust/gate/crates/land_filing/src/file_staged/tick.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/completes.rs",
@@ -234,6 +235,7 @@
     "rust/gate/crates/task_tick/src/tick/carried.rs",
     "rust/gate/crates/task_tick/src/tick/tests.rs",
     "rust/gate/crates/task_tick/src/tick/tests/at_filing.rs",
+    "rust/gate/crates/task_tick/src/tick/tests/leaving.rs",
     "rust/gate/crates/task_tick/src/tick/tests/owed.rs",
     "rust/guard/questions/src/guards/escalation_hooks/owed/built_inside.rs",
     "rust/guard/questions/src/guards/escalation_hooks/owed/built_inside/tests.rs",
@@ -1156,6 +1158,10 @@
       "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/tick_lookups.rs",
+      "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged/tick.rs",
       "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
     },
@@ -1329,6 +1335,10 @@
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick/tests/at_filing.rs",
+      "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/tests/leaving.rs",
       "rule": "TASK_TICK_BRANCH.tick_filed_to_staging"
     },
     {

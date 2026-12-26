@@ -10,7 +10,7 @@ use l7r_gate_core::Reply;
 use super::{World, DEVELOP, SPEC, STAGING};
 
 // `make tick F=900 T=<task> NOTE=...` run in `tree` (`l7r-gate land --tick`), its note given on the line.
-fn tick(tree: &Path, task: &str) -> Reply {
+pub(super) fn tick(tree: &Path, task: &str) -> Reply {
     let words = [
         "900".to_owned(),
         task.to_owned(),

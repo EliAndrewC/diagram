@@ -57,6 +57,9 @@ pub struct Ask<'a> {
     // task whose repair it is passes [`ejected_refusal`], the hand-in being that repair's. None for a tick, a landing and a hand-in briefed
     // for no repair.
     pub repair: Option<String>,
+    // What lets a feature's last open lookups go with the tick ([`super::leaving`]). None lets nothing go: a hand-in's tick, which let them go
+    // before it, and a first pass, which only asks.
+    pub lookups: Option<&'a dyn super::leaving::Lookups>,
 }
 
 // Whether a task's plan section is owed where it is asked. A build half's section is its closing half's to write, so at its hand-in the
@@ -106,6 +109,7 @@ impl<'a> Ask<'a> {
             section: Section::Owed,
             changed: None,
             repair: None,
+            lookups: None,
         }
     }
 }

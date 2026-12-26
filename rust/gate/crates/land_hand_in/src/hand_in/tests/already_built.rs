@@ -47,6 +47,7 @@ const CLOSE: Close = Close {
 };
 
 mod e2e;
+mod lookups;
 
 fn ran(tree: &Path, evidence: &str, knob: Base) -> Reply {
     ran_with(tree, evidence, knob, &CLOSE)

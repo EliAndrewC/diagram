@@ -9,6 +9,9 @@
 // It is the tick alone, nothing committed or filed, at any other `hand-in-base`; for `--land-check` and `--resolve`, which print JSON and
 // write no tracked file; for `--landing`, the form of a tick made by a landing, which is never filed from here; and for a command line too
 // short to name a task, which the tick answers with its usage.
+//
+// A tick that leaves its feature nothing open but tasks that only look something up makes those standalone (`task_add::lookups`), at every
+// `hand-in-base`; where the tick is filed, its one commit takes what that move wrote ([`Moving`]).
 // PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging
 
 use std::fmt::Write as _;
@@ -16,12 +19,17 @@ use std::path::Path;
 
 use l7r_gate_core::Reply;
 use l7r_gate_reviews::reviews::clone_kept;
+use l7r_gate_task_add::task_add::lookups::Letting;
 use l7r_gate_task_tick::tick::{self, Env};
 use l7r_records::features::archive;
 use l7r_text::builder_pool::{self, Base};
 use l7r_text::names::QUEUE_FILE;
 
+use lookups::Moving;
+
 use super::{common_dir, git, ground, lines, must, said, Door};
+
+mod lookups;
 
 // The tick's forms that are never filed from here: the one for a landing, and two that write no file, its first pass's question and the
 // resolve.
@@ -71,8 +79,9 @@ fn run(words: &[String], cwd: &Path, env: Env) -> Result<Reply, String> {
     if let Some(why) = pool_tree(&root, &common, feature, task) {
         return Ok(said(String::new(), format!("{why}\n"), 2));
     }
+    let letting = Letting { tree: &root, env };
     if l7r_lane_facts::knobs::hand_in_base(&common) != Ok(Base::Staged) {
-        return Ok(tick::cli_with(words, cwd, env));
+        return Ok(tick::cli_letting(words, cwd, env, Some(&letting)));
     }
     if let Some(why) = ground(&root, Door::Clone)? {
         return Ok(said(
@@ -95,7 +104,8 @@ fn run(words: &[String], cwd: &Path, env: Env) -> Result<Reply, String> {
             env(k)
         }
     };
-    let ticked = tick::cli_with(words, cwd, &at_filing);
+    let moving = Moving::new(letting);
+    let ticked = tick::cli_letting(words, cwd, &at_filing, Some(&moving));
     if ticked.code != 0 {
         return Ok(ticked);
     }
@@ -108,7 +118,7 @@ fn run(words: &[String], cwd: &Path, env: Env) -> Result<Reply, String> {
     } else {
         subject(feature, task, &note)
     };
-    let filed = filed(&root, &dir, &msg)?;
+    let filed = filed(&root, &dir, &moving.wrote(), &msg)?;
     Ok(said(
         ticked.stdout + &filed.stdout,
         ticked.stderr + &filed.stderr,
@@ -145,10 +155,15 @@ fn subject(feature: &str, task: &str, note: &str) -> String {
         .to_owned()
 }
 
+// Whether `at` is a file, or a directory holding anything: git takes no path of an empty one, as `tasks/` is once its last lookup went.
+fn stands(at: &Path) -> bool {
+    at.is_file() || std::fs::read_dir(at).is_ok_and(|mut inside| inside.next().is_some())
+}
+
 // PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time
-// What the tick wrote in `dir` committed on HEAD as `msg` and that commit filed onto `staging` by ref, under the tree's commit lock;
+// What the tick wrote in `dir`, and the paths `moved` a move with it wrote, committed on HEAD as `msg` and that commit filed onto `staging` by ref, under the tree's commit lock;
 // a change the commit does not take left as it stands, named.
-fn filed(root: &Path, dir: &Path, msg: &str) -> Result<Reply, String> {
+fn filed(root: &Path, dir: &Path, moved: &[String], msg: &str) -> Result<Reply, String> {
     let _lock = l7r_gate_reviews::reviews::clone_lock::held(
         root,
         "make tick",
@@ -160,7 +175,7 @@ fn filed(root: &Path, dir: &Path, msg: &str) -> Result<Reply, String> {
         .chain(archive::WRITTEN.iter())
         .copied()
         .filter(|p| {
-            dir.join(p).exists()
+            stands(&dir.join(p))
                 || tracked
                     .lines()
                     .any(|l| l == *p || l.starts_with(&format!("{p}/")))
@@ -169,6 +184,13 @@ fn filed(root: &Path, dir: &Path, msg: &str) -> Result<Reply, String> {
     let mut add = vec!["add", "-A", "--"];
     add.extend(&paths);
     must(dir, &add)?;
+    // a file the move took away is out of the index already
+    let stand = moved.iter().filter(|p| root.join(p).exists());
+    let mut add = vec!["add", "--"];
+    add.extend(stand.map(String::as_str));
+    if add.len() > 2 {
+        must(root, &add)?;
+    }
     let staged = git(root, &["diff", "--cached", "--quiet"])?.0 != 0;
     if staged {
         must(root, &["commit", "-q", "-m", msg])?;

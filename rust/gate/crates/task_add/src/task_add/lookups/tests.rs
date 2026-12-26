@@ -1,9 +1,11 @@
 // What a closing feature lets go: its open tasks that only look something up, where nothing else stands open.
 
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use super::let_go;
+use super::{let_go, Letting};
 use crate::tests::{env_of, root_of};
+use crate::tick::leaving::{Leaving, Lookups};
 use l7r_gate_core::ci::fixtures::put;
 
 // A feature 9001 whose tasks are the files `(id, header)`, with the GM's box open.
@@ -89,4 +91,56 @@ fn a_box_with_no_id_keeps_them_all() {
     put(&d, "tasks.md", "# Tasks\n\n- [ ] a step by hand\n");
     let went = let_go(&root, "9001", &["T07".to_owned()], &env_of(&[]));
     assert_eq!(went, Ok(None));
+}
+
+// A lookup that a builder's tree holds is not renamed under its builder: it keeps the feature open, and so do the others beside it.
+// Asserts FEATURE_CLOSES_WITH_REPORT.lookup_let_go.
+#[test]
+fn a_lookup_a_builder_is_at_work_on_keeps_them_all_and_is_said() {
+    let dir = crate::held::repo("lookups-taken");
+    let root = root_of(&dir);
+    let d = feature(&root, &[("T07", BUILD), ("T08", LOOKUP), ("T09", LOOKUP)]);
+    let common = root.join(".git");
+    let at_work = |tasks: &[&str]| {
+        let tree = l7r_text::builder_pool::Tree {
+            tree: root.join("pool"),
+            feature: "9001".to_owned(),
+            tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
+            since: String::new(),
+        };
+        l7r_text::builder_pool::write(&common, &[tree]).unwrap();
+    };
+    let env = env_of(&[]);
+    let ask = || let_go(&root, "9001", &["T07".to_owned()], &env).unwrap();
+    at_work(&["T08"]);
+    let said = ask().unwrap();
+    assert_eq!(said, "9001-x stays open: all it has left only looks something up, and a builder has T8 - its tick or hand-in lets the rest go; if it is set down unticked: make task-move F=9001 TO=standalone\n");
+    assert!(d.join("tasks/F9001.T09.md").is_file());
+    // the task being ticked is its own builder's, and holds nothing back
+    at_work(&["T07"]);
+    assert!(ask().unwrap().contains("9001 T08 -> S1"));
+}
+
+// What `make tick` hands its tick: the lookups named before the tick, moved after it; none for the standalone tasks' home.
+// Asserts FEATURE_CLOSES_WITH_REPORT.lookup_let_go.
+#[test]
+fn a_tick_is_told_which_go_and_moves_them_when_it_asks() {
+    let dir = crate::held::repo("lookups-letting");
+    let root = root_of(&dir);
+    let env = env_of(&[]);
+    let d = feature(&root, &[("T07", BUILD), ("T08", LOOKUP)]);
+    let letting = Letting {
+        tree: &root,
+        env: &env,
+    };
+    let going = |task: &str| letting.leaving(&d, task).unwrap().going;
+    assert_eq!(going("T07"), BTreeSet::from(["T8".to_owned()]));
+    assert_eq!(going("T08"), BTreeSet::new());
+    let home = root.join("specs/open/standalone-tasks");
+    assert_eq!(letting.leaving(&home, "S1"), Ok(Leaving::default()));
+    // asked with a task left that builds, the move moves nothing
+    assert_eq!(letting.let_go(&d, "T08"), Ok(String::new()));
+    let said = letting.let_go(&d, "T07").unwrap();
+    assert!(said.contains("9001 T08 -> S1"), "{said}");
+    assert!(home.join("S1.md").is_file());
 }
