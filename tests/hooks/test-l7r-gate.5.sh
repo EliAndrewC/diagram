@@ -41,6 +41,9 @@ if [ -n "${PROBE_GROW:-}" ] && [[ ${CARGO_MAKEFLAGS:-} == *fifo:* ]] && exec 7<>
 fi
 # PROBE_JSON: one artifact compiled, in cargo's JSON on stdout (499 T55)
 [ -n "${PROBE_JSON:-}" ] && printf '%s\n' '{"reason":"compiler-artifact","target":{"kind":["lib"],"name":"l7r_probe"},"fresh":false}'
+# PROBE_LOG: cargo's log of why it compiles a crate among its own words on stderr, only where it is asked (S1750)
+[ -n "${PROBE_LOG:-}" ] && [ -n "${CARGO_LOG:-}" ] && { at="  0.1s  INFO x{target=\"p\"}: $CARGO_LOG"; at="${at%=info}: "
+  printf '%s\n' 'warning: before' "${at}fingerprint error for p" "$at    err: no \`x\`" '' 'Caused by:' '    No such file' 'warning: after' '    kept' >&2; }
 mkdir -p "$CARGO_TARGET_DIR/tool"
 for b in l7r-gate l7r-rust l7r-guard; do
   printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit 0\necho "tool-jobs=${CARGO_BUILD_JOBS-unset}" >> "$JOBSLOG"\necho "tool-flags=${CARGO_MAKEFLAGS-unset}" >> "$JOBSLOG"\ns=; for f in small-0 slot-0 slot-1; do flock -n "$SLOTS/$f" true 2>/dev/null && s+=" $f:free" || s+=" $f:held"; done\necho "ran$s"\n' > "$CARGO_TARGET_DIR/tool/$b"
@@ -153,6 +156,15 @@ L7R_BUILD_SLOTS=0 gate x > /dev/null
 is "no slots: built without the mark" "mark= small-0:free slot-0:free slot-1:free" "$(last "$CALLS")"
 has "no slots: the build still booked" "tool-build:" "$(last "$PHASES")"
 
+# cargo's log of why it compiled each crate is on the file its Phase writer is named, and cargo's own words alone where they are read (S1750)
+# Asserts GATE_TIME_ATTRIBUTED.units_named. Catches a launcher that never asks, or that leaves the log among the words of a red build
+said_why() { grep -c 'fingerprint: \(fingerprint error for p\|    err: no\)' "$PHASES.json" 2>/dev/null; }
+words() { grep -A3 '^warning: before$' "$1" | paste -sd'|' -; }
+fresh; rm -f "$PHASES.json"
+PROBE_LOG=1 PROBE_JSON=1 gate x > /dev/null
+is "gate build: cargo's reasons named to the Phase writer" 2 "$(said_why)"
+is "gate build: cargo's own words alone printed" "warning: before|warning: after|    kept" "$(words "$TMP/err" | cut -d'|' -f1-3)"
+
 # 9. the guard's detached build: under a slot, its line named l7r-guard; the call's limit is its own whatever the slots
 G="$TMP/gtarget"
 guard() { L7R_GUARD_TARGET="$G" L7R_GUARD_CARGO="$TMP/cargo" "$C/scripts/hooks/l7r-guard.sh" "$@"; }
@@ -164,9 +176,11 @@ has "guard build: its Phase line names l7r-guard" ":0:l7r-guard" "$(last "$PHASE
 has "guard build: its line says it is never told" "--wide the guard's build is never told" "$(last "$PHASES")"
 # what cargo compiled, named as a gate build names it (section 23), by the guard's build and the refresh (499 T62)
 fresh; rm -rf "$G"; rm -f "$PHASES.json"
-echo '{}' | PROBE_JSON=1 L7R_GUARD_BUILD_SECS=20 guard Stop > /dev/null 2>&1
+echo '{}' | PROBE_LOG=1 PROBE_JSON=1 L7R_GUARD_BUILD_SECS=20 guard Stop > /dev/null 2>&1
 has "guard build: cargo's JSON named to the Phase writer" '"name":"l7r_probe"},"fresh":false}' "$(cat "$PHASES.json" 2>/dev/null)"
-is "guard build: the file gone after" "" "$(ls "$G" | grep cargo.json)"
+is "guard build: the file gone after" "" "$(ls "$G" | grep 'cargo\.\(json\|err\)')"
+is "guard build: cargo's reasons named to the Phase writer" 2 "$(said_why)"
+is "guard build: cargo's own words alone in its log" "warning: before|warning: after|    kept" "$(words "$G/build.log" | cut -d'|' -f1-3)"
 has "guard build: its start mark, rooted at the tree and named l7r-guard" '"step":"tool-build","name":"l7r-guard"' "$(lasthold "$SLOTS/holds.jsonl")"
 # every slot held: a call with a good binary waits its own limit (1 s), not the slot's, and the build carries on detached
 touch "$C/rust/guard/lib.rs"; sleep 1.1; touch "$C/rust/guard/lib.rs"
@@ -196,9 +210,11 @@ has "tools refresh: filed under its owner, 464 T62" "--feature 464 --task T62 " 
 has "tools refresh: the owner a knob" "--feature 999 --task T9 " "$(rm -rf "$TMP/tools/failed" "$TMP"/tools/good*; L7R_TOOLS_OWNER="999 T9" L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" > /dev/null 2>&1; last "$PHASES")"
 has "tools refresh: its start mark, rooted at the coordinator's tree and named for the tools" "\"clone\":\"$R\"" "$(grep '"name":"l7r-tools"' "$SLOTS/holds.jsonl" | tail -n 1)"
 rm -rf "$TMP/tools/failed" "$TMP"/tools/good*; rm -f "$PHASES.json"
-PROBE_JSON=1 L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" > /dev/null 2>&1
+PROBE_LOG=1 PROBE_JSON=1 L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" > "$TMP/refresh.log" 2>&1
 has "tools refresh: cargo's JSON named to the Phase writer" '"name":"l7r_probe"},"fresh":false}' "$(cat "$PHASES.json" 2>/dev/null)"
-is "tools refresh: the file gone after" "" "$(ls "$TMP/tools/target" | grep cargo.json)"
+is "tools refresh: the file gone after" "" "$(ls "$TMP/tools/target" | grep 'cargo\.\(json\|err\)')"
+is "tools refresh: cargo's reasons named to the Phase writer" 2 "$(said_why)"
+is "tools refresh: cargo's own words alone in its log" "warning: before|warning: after|    kept" "$(words "$TMP/refresh.log" | cut -d'|' -f1-3)"
 has "tools refresh: build.log names the cargo that ran" "with cargo $TMP/cargo" "$out10"
 # told by the three binaries' lists (489 T47): none of their sources moved since the last green refresh, so no slot; one that did, the critical one
 again10() { rm -f "$SLOTS/holds.jsonl"; rm -rf "$TMP/tools/failed" "$TMP/tools/good" "$TMP/tools/good."*; : > "$CALLS"; L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" > /dev/null 2>&1; }

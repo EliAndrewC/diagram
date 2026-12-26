@@ -212,14 +212,20 @@ tools_slot() {
 
 # tools_cargo_build <word>...: cargo's build of the crates <word>... in its caller's `src` and `tgt`, by its `cargo` and with its `yields`, in the
 # gate's build environment (l7r-gate.sh's `plain`, 451 T247): no coverage flag or wrapper a caller's cover run set reaches it. What cargo
-# compiled goes to <tgt>/cargo.json, which `tools_phase` reads; the diagnostics are still rendered to the log (499 T62)
+# compiled, and why (`cargo_log_apart`, S1750), goes to <tgt>/cargo.json, which `tools_phase` reads; the diagnostics are still rendered to
+# the log (499 T62), when cargo ends
 tools_cargo_build() {
+  local rc
   mkdir -p "$tgt"
   ( cd "$src" && env -u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u CARGO_BUILD_RUSTFLAGS -u RUSTDOCFLAGS -u CARGO_ENCODED_RUSTDOCFLAGS \
     -u RUSTC_WORKSPACE_WRAPPER -u RUSTC_WRAPPER -u LLVM_PROFILE_FILE -u CARGO_LLVM_COV -u CARGO_LLVM_COV_SHOW_ENV \
     -u CARGO_LLVM_COV_TARGET_DIR -u CARGO_LLVM_COV_BUILD_DIR RUSTUP_HOME="${RUSTUP_HOME:-$TOOLS_REAL/.rustup}" \
-    CARGO_HOME="${CARGO_HOME:-$TOOLS_REAL/.cargo}" CARGO_TARGET_DIR="$tgt" "${yields[@]}" \
-    "$cargo" build --profile tool --quiet --message-format=json-render-diagnostics --manifest-path "$src/rust/Cargo.toml" "$@" ) > "$tgt/cargo.json" 9>&-
+    CARGO_HOME="${CARGO_HOME:-$TOOLS_REAL/.cargo}" CARGO_TARGET_DIR="$tgt" CARGO_LOG="$CARGO_WHY" "${yields[@]}" \
+    "$cargo" build --profile tool --quiet --message-format=json-render-diagnostics --manifest-path "$src/rust/Cargo.toml" "$@" ) > "$tgt/cargo.json" 2> "$tgt/cargo.err" 9>&-
+  rc=$?
+  cargo_log_apart "$tgt/cargo.err" "$tgt/cargo.json"
+  cat "$tgt/cargo.err" >&2; rm -f "$tgt/cargo.err"
+  return "$rc"
 }
 
 # tools_phase <name>: the build's Phase line, in its caller's `gate`, `clone`, `t0`, `rc`, `owner` and `tgt`, naming what cargo compiled

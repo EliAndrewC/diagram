@@ -23,7 +23,9 @@
 // - `--cargo-json <file>` becomes `rebuilt`, the targets cargo compiled, so that what a build cost can be read against what it had to
 //   compile. It reads the `compiler-artifact` lines with `"fresh": false` of cargo's `--message-format=json-render-diagnostics` output,
 //   in order, once each (a build script named `<its package's directory>/build`). There is no key where the file cannot be read, and `[]`
-//   where nothing compiled.
+//   where nothing compiled. The same file gives `units`, each crate compiled with its seconds, features, content and cargo's reason, as a
+//   test build's line has them (`l7r_gate_rustc_base::why`): the launchers put cargo's log lines after its messages (S1750). No key
+//   where there is none.
 // - `--tokens-lent <n>` becomes `tokens_lent`: the most compiler tokens the build's jobserver broker lent at once, past its first.
 // - `--kept-why <why>` becomes `kept_why`: why the launcher ran no kept build in place of this one (`tools_beside` in `tool-source.sh`),
 //   by which `make tool-builds` classes such builds.
@@ -143,12 +145,16 @@ pub fn cli(args: &[String], env: &Reader) -> Reply {
     reply(String::new(), String::new(), 0)
 }
 
-// The build's own fields: `rebuilt` from cargo's JSON file, where it can be read, and `tokens_lent`; None where the count is not a whole
+// The build's own fields: `rebuilt` and `units` from cargo's JSON file, where it can be read, and `tokens_lent`; None where the count is not a whole
 // number.
 fn build_fields(cargo_json: Option<&str>, lent: Option<&str>) -> Option<Vec<(String, Value)>> {
     let mut out = Vec::new();
     if let Some(text) = cargo_json.and_then(|p| std::fs::read_to_string(p).ok()) {
         out.push(("rebuilt".to_owned(), Value::from(rebuilt(&text))));
+        let units = l7r_gate_rustc_base::why::of_file(&text);
+        if !units.is_empty() {
+            out.push(("units".to_owned(), Value::Array(units)));
+        }
     }
     if let Some(n) = lent {
         out.push((

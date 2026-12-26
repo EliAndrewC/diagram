@@ -1,27 +1,17 @@
 // What a compile's line says of each crate it compiled (`why.rs`): cargo's log as cargo 1.87 writes it, and a build directory made by
-// hand. The real cargo's log is read in `tests.rs`, `the_real_cargo_tests_a_real_crate`.
+// hand. The real cargo's log is read in `rustc`'s `tests.rs`, `the_real_cargo_tests_a_real_crate`.
 
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
+use l7r_gate_core::checks::scratch;
 use serde_json::{json, Value};
 
-use super::super::why::{ask, taken, units, ASK};
-use super::super::Ran;
-use super::{fakes, kept_crates, phases::phases, scratch};
-use crate::rustc::answer;
+use super::{ask, of_file, taken, units, ASK};
 
 fn log(package: &str, mode: &str, state: &str, words: &str) -> String {
     let head = format!("   0.1s  INFO prepare_target{{force=false package_id={package} v0.1.0 (/w/{package}) target=\"{package}\"}}: cargo::core::compiler::fingerprint: ");
     format!("{head}fingerprint {state} for {package} v0.1.0 (/w/{package})/{mode}/TargetInner {{ .. }}\n{head}    {words}\n")
-}
-
-fn ran(stdout: &str, stderr: &str) -> Ran {
-    Ran {
-        code: 0,
-        stdout: stdout.to_owned(),
-        stderr: stderr.to_owned(),
-    }
 }
 
 // Asserts GATE_TIME_ATTRIBUTED.units_named.
@@ -46,9 +36,9 @@ fn cargo_s_log_is_taken_out_of_its_words_and_each_reason_said() {
         log("d", "Build", "dirty", "stale: a line that is no reason"),
     ]
     .concat();
-    let got = taken(ran("plain", &stderr));
-    assert_eq!(got.stderr, "warning: x\nerror: y\n\n    kept\n");
-    let (plain, rest) = got.stdout.split_once('\n').unwrap();
+    let (stdout, words) = taken("plain".to_owned(), &stderr);
+    assert_eq!(words, "warning: x\nerror: y\n\n    kept\n");
+    let (plain, rest) = stdout.split_once('\n').unwrap();
     assert_eq!(plain, "plain");
     let said: Vec<Value> = units(rest);
     let whys: Vec<(&str, &str, &str)> = said
@@ -72,8 +62,8 @@ fn cargo_s_log_is_taken_out_of_its_words_and_each_reason_said() {
         ]
     );
     // a run with no log is as it was
-    let quiet = taken(ran("out", "err\n"));
-    assert_eq!((&*quiet.stdout, &*quiet.stderr), ("out", "err\n"));
+    let quiet = taken("out".to_owned(), "err\n");
+    assert_eq!(quiet, ("out".to_owned(), "err\n".to_owned()));
 }
 
 // Asserts GATE_TIME_ATTRIBUTED.units_named.
@@ -86,7 +76,7 @@ fn only_a_call_that_reads_cargo_s_messages_asks_why() {
         env.contains_key(ASK.0)
     };
     assert!(asked("--message-format=json"));
-    assert!(asked(super::super::phase::JSON));
+    assert!(asked("--message-format=json-render-diagnostics"));
     assert!(!asked("--quiet"));
 }
 
@@ -235,31 +225,23 @@ fn a_unit_says_its_time_its_content_and_what_stands_beside_it() {
     assert!(outside.get("content").is_none());
 }
 
-// Asserts GATE_TIME_ATTRIBUTED.units_named. Catches a red build's units left out of its line, and a line that names none given a field.
+// Asserts GATE_TIME_ATTRIBUTED.units_named.
+// Catches a tool build's file, its messages and its log in one, read for its messages alone, and a build run twice losing the first run's.
 #[test]
-fn a_build_line_names_its_units_a_red_one_s_too() {
-    let (root, ..) = kept_crates();
-    let why =
-        json!({"reason": "l7r-why", "package": "a", "target": "a", "test": true, "why": "dep b"});
-    let world = fakes::world_of(&root, move |c| {
-        let said = if c.is("", &["message-format=json"]) {
-            why.to_string()
-        } else {
-            String::new()
-        };
-        fakes::says(101, &said)
-    });
-    assert_ne!(
-        answer(&world, "test", &["rust/a".to_owned()], false).code,
-        0
-    );
-    let line = phases(&root)
-        .into_iter()
-        .find(|l| l["step"] == "build")
-        .unwrap();
+fn a_file_of_messages_and_log_together_gives_the_units_of_both() {
+    let lib = Path::new("/nowhere/t/tool/deps/liba.rlib");
+    let one = artifact(Path::new("/nowhere/a"), "a", lib, false);
+    let forced = log("a", "Build", "dirty", "dirty: Forced");
+    let left = log("b", "Build", "dirty", "dirty: RustflagsChanged { old: [] }");
+    let got = of_file(&[&*one, &forced, &one, &left].concat());
+    let whys: Vec<(&Value, &Value)> = got.iter().map(|u| (&u["crate"], &u["why"])).collect();
     assert_eq!(
-        line["units"],
-        json!([{"crate": "a", "kind": "test", "why": "dep b", "made": false}])
+        whys,
+        [
+            (&json!("a"), &json!("Forced")),
+            (&json!("a"), &Value::Null),
+            (&json!("b"), &json!("RustflagsChanged")),
+        ]
     );
-    assert!(line.get("compiled").is_none());
+    assert_eq!(of_file("not cargo's\n"), Vec::<Value>::new());
 }

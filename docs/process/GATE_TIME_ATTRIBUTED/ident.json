@@ -31,7 +31,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/rustc/src/rustc/why.rs cites it: each crate compiled and cargo's reason, written on the same line"
+      "what": "rust/gate/crates/rustc_base/src/why.rs cites it: each crate compiled and cargo's reason, written on the same line"
     },
     {
       "kind": "tool",

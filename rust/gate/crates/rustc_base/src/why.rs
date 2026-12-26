@@ -1,5 +1,5 @@
-// WHICH CRATES A COMPILE COMPILED, AND WHY EACH: the `units` of a `build`, `check`, `cover-build` or `lint` line. Its `compiled` is a
-// count alone, so a day's minutes could not be laid to a lost build, to other features, to a file's time or to an edit
+// WHICH CRATES A COMPILE COMPILED, AND WHY EACH: the `units` of a `build`, `check`, `cover-build` or `lint` line, and of a tool build's
+// (`tool-build`, S1750), whose writer is `measure event-log phase`. A line's `compiled` is a count alone and `rebuilt` names alone, so a day's minutes could not be laid to a lost build, to other features, to a file's time or to an edit
 // (S1590).
 //
 // Each unit holds:
@@ -16,7 +16,8 @@
 //
 // HOW: cargo tells its reasons only in its log ([`ASK`]), on stderr. [`taken`] takes those lines out, so that a red build reads in
 // cargo's own words, and adds each reason to stdout as a line of JSON beside cargo's messages, whose readers pass by a `reason` they do
-// not know. A cargo that words its log otherwise gives no `why`, and nothing else changes.
+// not know. The shell launchers of the tool builds put the log's lines after cargo's messages in one file instead (`cargo_log_apart` in
+// `scripts/hooks/lib/build-slot.sh`), which [`of_file`] reads. A cargo that words its log otherwise gives no `why`, and nothing else changes.
 // PROCESS: GATE_TIME_ATTRIBUTED.units_named
 
 use std::collections::BTreeMap;
@@ -26,30 +27,30 @@ use std::time::SystemTime;
 use l7r_base::sha256;
 use serde_json::{json, Value};
 
-use super::kept::same_code::time;
-use super::Ran;
+#[cfg(test)]
+mod tests;
 
 // The variable, and its value, by which cargo says why it compiles a unit. Cargo counts neither as a change.
-pub(super) const ASK: (&str, &str) = ("CARGO_LOG", "cargo::core::compiler::fingerprint=info");
+pub const ASK: (&str, &str) = ("CARGO_LOG", "cargo::core::compiler::fingerprint=info");
 // The module every line of that log names.
 const LOG: &str = " cargo::core::compiler::fingerprint: ";
 // The `reason` of the lines added to stdout.
 const REASON: &str = "l7r-why";
 
 // Asks cargo for its reasons where a call reads cargo's messages: a run that starts tests is not asked, since they inherit the variable.
-pub(super) fn ask(args: &[String], env: &mut BTreeMap<String, String>) {
+pub fn ask(args: &[String], env: &mut BTreeMap<String, String>) {
     if args.iter().any(|a| a.starts_with("--message-format=json")) {
         env.insert(ASK.0.to_owned(), ASK.1.to_owned());
     }
 }
 
-// `ran`, cargo's log lines taken out of its stderr and its reasons added to its stdout.
-pub(super) fn taken(mut ran: Ran) -> Ran {
+// A run's stdout and stderr, cargo's log lines taken out of its stderr and its reasons added to its stdout.
+pub fn taken(mut stdout: String, stderr: &str) -> (String, String) {
     let (mut kept, mut said) = (String::new(), String::new());
     let mut of: Option<(String, String, bool)> = None;
     // an error's causes follow its line, with no mark of the log's own
     let mut causes = false;
-    for line in ran.stderr.split_inclusive('\n') {
+    for line in stderr.split_inclusive('\n') {
         if let Some((head, words)) = line.split_once(LOG) {
             causes = words.trim_start().starts_with("err: ");
             if let Some(unit) = unit_of(head, words) {
@@ -66,12 +67,19 @@ pub(super) fn taken(mut ran: Ran) -> Ran {
             kept.push_str(line);
         }
     }
-    ran.stderr = kept;
-    if !said.is_empty() && !ran.stdout.is_empty() && !ran.stdout.ends_with('\n') {
-        ran.stdout.push('\n');
+    if !said.is_empty() && !stdout.is_empty() && !stdout.ends_with('\n') {
+        stdout.push('\n');
     }
-    ran.stdout.push_str(&said);
-    ran
+    stdout.push_str(&said);
+    (stdout, kept)
+}
+
+// The units of a file that holds cargo's messages and, among them, the lines of its log.
+pub fn of_file(text: &str) -> Vec<Value> {
+    let (messages, log): (Vec<&str>, Vec<&str>) = text
+        .split_inclusive('\n')
+        .partition(|line| line.starts_with('{'));
+    units(&taken(messages.concat(), &log.concat()).0)
 }
 
 // The unit a line opens a reason for: its package, its target and whether it is a test build. A build script's run is no compile.
@@ -108,7 +116,7 @@ fn reason(words: &str) -> Option<String> {
 }
 
 // The units a compile's `stdout` says cargo built afresh, then those its log gave a reason for and that were not built.
-pub(super) fn units(stdout: &str) -> Vec<Value> {
+pub fn units(stdout: &str) -> Vec<Value> {
     let lines: Vec<Value> = stdout
         .lines()
         .filter(|l| l.starts_with('{'))
@@ -300,4 +308,8 @@ fn same<'a>(prints: &Path, package: &'a str, kind: &'a str) -> impl Iterator<Ite
         })
         .map(|e| e.path())
         .filter(move |d| d.join(format!("{kind}.json")).is_file())
+}
+
+fn time(path: &Path) -> Option<SystemTime> {
+    std::fs::metadata(path).and_then(|m| m.modified()).ok()
 }

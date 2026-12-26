@@ -691,10 +691,6 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/tests/why.rs"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "rust/gate/crates/rustc_base/src/tests.rs"
     },
     {

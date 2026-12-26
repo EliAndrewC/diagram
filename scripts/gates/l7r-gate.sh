@@ -592,7 +592,8 @@ elif stale; then
   # flags come from `.cargo/config.toml`, as outside a cover run.
   plain=(-u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u CARGO_BUILD_RUSTFLAGS -u RUSTDOCFLAGS -u CARGO_ENCODED_RUSTDOCFLAGS -u RUSTC_WORKSPACE_WRAPPER
     -u RUSTC_WRAPPER -u LLVM_PROFILE_FILE -u CARGO_LLVM_COV -u CARGO_LLVM_COV_SHOW_ENV -u CARGO_LLVM_COV_TARGET_DIR -u CARGO_LLVM_COV_BUILD_DIR)
-  build() { ( cd "$TREE" && env "${plain[@]}" RUSTUP_HOME="${RUSTUP_HOME:-$real/.rustup}" CARGO_HOME="${CARGO_HOME:-$real/.cargo}" CARGO_TARGET_DIR="$TARGET" "$cargo" build --profile "$PROFILE" --quiet --message-format=json-render-diagnostics --manifest-path "$TREE/rust/Cargo.toml" "${PKG[@]}" ) 2> "$err" >> "$json"; }
+  # cargo is asked why it compiles each crate, and its log goes from its words to the file of its messages (`cargo_log_apart`, S1750)
+  build() { local rc; ( cd "$TREE" && env "${plain[@]}" CARGO_LOG="$CARGO_WHY" RUSTUP_HOME="${RUSTUP_HOME:-$real/.rustup}" CARGO_HOME="${CARGO_HOME:-$real/.cargo}" CARGO_TARGET_DIR="$TARGET" "$cargo" build --profile "$PROFILE" --quiet --message-format=json-render-diagnostics --manifest-path "$TREE/rust/Cargo.toml" "${PKG[@]}" ) 2> "$err" >> "$json"; rc=$?; cargo_log_apart "$err" "$json"; return "$rc"; }
   # A BUILD SLOT AND A PHASE LINE (feature 461 T207, `../hooks/lib/build-slot.sh`): the build holds a wide slot, as
   # a check's build does (its census peak 2.54 GiB, past the small lane's class), and is booked as `tool-build` - a test's stand-in cargo (`build_slot_cargo`) takes the machine's slots
   # and writes a line only where it names its own (`L7R_BUILD_SLOT_DIR`, `L7R_TOOL_PHASE_GATE`)

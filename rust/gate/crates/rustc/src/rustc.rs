@@ -55,7 +55,6 @@ mod target_lock;
 mod times;
 mod tmpfs;
 mod under_load;
-mod why;
 mod words;
 use cover::{covered_each, uncovered_each};
 use dead::dead_public;

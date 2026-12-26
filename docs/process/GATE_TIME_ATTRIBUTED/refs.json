@@ -58,13 +58,16 @@
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.noop_told"
     },
     {
-      "file": "rust/gate/crates/rustc/src/rustc/why.rs",
+      "file": "rust/gate/crates/rustc_base/src/why.rs",
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.units_named"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: GATE_TIME_ATTRIBUTED.units_named"
     }
   ],
   "named_by": [
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
-    "docs/process/COVERAGE_FLOOR_FULL/ident.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
     "docs/process/MEASURING_DESCRIBED_ONCE/refs.json",
@@ -99,8 +102,10 @@
     "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
     "rust/gate/crates/rustc/src/rustc/phase.rs",
     "rust/gate/crates/rustc/src/rustc/tests/compiled.rs",
-    "rust/gate/crates/rustc/src/rustc/tests/why.rs",
-    "rust/gate/crates/rustc/src/rustc/why.rs"
+    "rust/gate/crates/rustc_base/src/why.rs",
+    "rust/gate/crates/rustc_base/src/why/tests.rs",
+    "scripts/hooks/lib/build-slot.sh",
+    "tests/hooks/test-l7r-gate.5.sh"
   ],
   "names": [
     {
@@ -122,6 +127,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "S1590"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "S1750"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
@@ -225,7 +234,7 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
-      "name": "rust/gate/crates/rustc/src/rustc/why.rs"
+      "name": "rust/gate/crates/rustc_base/src/why.rs"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements.jsonl",
@@ -362,11 +371,23 @@
       "rule": "GATE_TIME_ATTRIBUTED.noop_told"
     },
     {
-      "file": "rust/gate/crates/rustc/src/rustc/tests/why.rs",
+      "file": "rust/gate/crates/rustc/src/rustc/tests/compiled.rs",
       "rule": "GATE_TIME_ATTRIBUTED.units_named"
     },
     {
-      "file": "rust/gate/crates/rustc/src/rustc/why.rs",
+      "file": "rust/gate/crates/rustc_base/src/why.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.units_named"
+    },
+    {
+      "file": "rust/gate/crates/rustc_base/src/why/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.units_named"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "rule": "GATE_TIME_ATTRIBUTED.units_named"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.5.sh",
       "rule": "GATE_TIME_ATTRIBUTED.units_named"
     }
   ]

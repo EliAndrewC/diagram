@@ -120,3 +120,12 @@
 - **Rejected**: the timings report: a page for a reader, with no reason beside a crate.
 - **Rejected**: a wrapper around the compiler: it knows the crate and the time, never why cargo asked for it.
 - **Reopens**: a compiler release after which the lines carry units with no `why` (the one test that runs the real cargo fails).
+
+## A tool build's line says it too (2026-12-25, S1750)
+
+- **Weighed**: cargo's log handed to the line's writer in a file of its own, against its lines put after cargo's messages in the file
+  handed over already.
+- **Taken**: `units_named` holds for the tool builds, by the one reader of the checks, and the log goes in the file handed over already: a
+  gate program built before the change passes its lines by.
+- **Rejected**: a file of its own: a new word on the call, which an older gate program refuses whole, so the call would be made again without it.
+- **Reopens**: a tool build's line with `rebuilt` and no `units` after a compiler release.

@@ -2,7 +2,7 @@
 // names built afresh, so `make task-time` tells a no-op check from real work by cargo's word and not by its span (`NOOP_BELOW_S`, a
 // GUESS knob). A cargo that names no artifact, or exits non-zero, leaves the field out.
 
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use super::super::phase::{compiled, counted};
 use super::super::run::Ran;
@@ -110,4 +110,33 @@ fn a_test_build_and_a_lint_write_the_crates_cargo_compiled() {
     });
     assert_eq!(answer(&red, "lint", &["rust/a".to_owned()], false).code, 1);
     assert_eq!(counts(&root, "lint")[1..], [Value::Null, Value::Null]);
+}
+
+// Asserts GATE_TIME_ATTRIBUTED.units_named. Catches a red build's units left out of its line, and a line that names none given a field.
+#[test]
+fn a_build_line_names_its_units_a_red_one_s_too() {
+    let (root, ..) = kept_crates();
+    let why =
+        json!({"reason": "l7r-why", "package": "a", "target": "a", "test": true, "why": "dep b"});
+    let world = fakes::world_of(&root, move |c| {
+        let said = if c.is("", &["message-format=json"]) {
+            why.to_string()
+        } else {
+            String::new()
+        };
+        fakes::says(101, &said)
+    });
+    assert_ne!(
+        answer(&world, "test", &["rust/a".to_owned()], false).code,
+        0
+    );
+    let line = phases(&root)
+        .into_iter()
+        .find(|l| l["step"] == "build")
+        .unwrap();
+    assert_eq!(
+        line["units"],
+        json!([{"crate": "a", "kind": "test", "why": "dep b", "made": false}])
+    );
+    assert!(line.get("compiled").is_none());
 }

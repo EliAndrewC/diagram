@@ -489,6 +489,22 @@ _build_slot_word() {
   _BUILD_SLOT_WORD=${word//[[:space:]]/}
 }
 
+# WHY CARGO COMPILES EACH CRATE (S1750): cargo says so only in its log, on stderr, asked by CARGO_LOG="$CARGO_WHY" on the build's own call;
+# it counts neither as a change. The same words as `ASK` in `rust/gate/crates/rustc_base/src/why.rs`, whose `of_file` reads the lines.
+CARGO_WHY=cargo::core::compiler::fingerprint=info
+# cargo_log_apart <stderr file> <json file>: that log's lines moved out of a build's stderr onto the end of its file of cargo's messages,
+# which `--cargo-json` names, and the causes cargo gives under an error line of the log dropped: what is left is cargo's own words. A gate
+# binary built before this passes the lines by.
+# PROCESS: GATE_TIME_ATTRIBUTED.units_named
+cargo_log_apart() {
+  [ -s "$1" ] || return 0
+  awk -v mark=' cargo::core::compiler::fingerprint: ' -v to="$2" '
+    (i = index($0, mark)) { said = substr($0, i + length(mark)); sub(/^ +/, "", said); causes = index(said, "err: ") == 1; print >> to; next }
+    causes && ($0 == "" || $0 == "Caused by:" || /^    /) { next }
+    { causes = 0; print }' "$1" > "$1.words" && cat "$1.words" > "$1"
+  rm -f "$1.words"
+}
+
 # build_slot_phase <gate binary> <root> <t0> <code> <name> [feature] [task] [step]: the build's `Phase` line (src rust, step <step>, default
 # `tool-build` - `guard-cases` for `tests/hooks/guard-cases.sh`, 470 T78, the step its start mark names - its `name` the binary
 # built, its span <t0> to now), after its `slot-wait` line where it waited (code 1 where it ran without a slot) - written through the gate's

@@ -1451,6 +1451,7 @@ dependencies = [
  "l7r_gate_review_ledger",
  "l7r_gate_review_owed",
  "l7r_gate_reviews",
+ "l7r_gate_rustc_base",
  "l7r_gate_tree",
  "l7r_gate_trials",
  "l7r_lane",
@@ -1920,9 +1921,11 @@ name = "l7r_gate_rustc_base"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
+ "l7r_base",
  "l7r_gate_core",
  "l7r_os",
  "l7r_text",
+ "serde_json",
 ]
 
 [[package]]

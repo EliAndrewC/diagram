@@ -27,7 +27,7 @@
 // reader goes by the span for those. WHY JSON and not the `Checking` lines: every pass runs `--quiet`, which prints none. The JSON
 // build leaves the run after it fresh, and a red pass's diagnostics stay rendered on stderr.
 //
-// WHICH CRATES, AND WHY EACH: the same lines carry `units` (`why.rs`), a red build's too.
+// WHICH CRATES, AND WHY EACH: the same lines carry `units` (`rustc_base`'s `why.rs`), a red build's too.
 //
 // WHICH LINTS A RED LINT NAMED: a `lint` line whose code is not 0 carries `lints`, the clippy lints its red pass named, each with its
 // count (`{"similar_names": 2}`; read from the rendered diagnostics by `lint::named`, which says why and what it misses). It is empty
@@ -42,7 +42,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
 use serde_json::{json, Value};
 
-use super::{shown, slot, why, Ran, World};
+use super::{shown, slot, Ran, World};
 
 // The span under which a run's own reading or lock wait ([`wrote_long`]) writes no line: each check of a run reads, most in well under it.
 // PROCESS: GUESS - a second, the bar under which a compile's span is read as nothing compiled too
@@ -71,7 +71,7 @@ pub(super) fn compiled(stdout: &str) -> Option<usize> {
     seen.then_some(built.len())
 }
 
-// What a compile's line says it compiled: the crates' count, none where cargo gave none, and each unit (`why.rs`).
+// What a compile's line says it compiled: the crates' count, none where cargo gave none, and each unit (`rustc_base`'s `why.rs`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(super) struct Compiled {
     pub(super) count: Option<usize>,
@@ -82,7 +82,7 @@ impl Compiled {
     pub(super) fn of(ran: &Ran) -> Self {
         Self {
             count: compiled(&ran.stdout).filter(|_| ran.code == 0),
-            units: why::units(&ran.stdout),
+            units: l7r_gate_rustc_base::why::units(&ran.stdout),
         }
     }
 

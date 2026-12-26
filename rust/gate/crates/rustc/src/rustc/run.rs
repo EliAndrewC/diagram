@@ -7,10 +7,11 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+use l7r_gate_rustc_base::why;
 use l7r_os::tempdir::TempDir;
 
 use super::tmpfs::{self, Tmpfs};
-use super::{again, alive, drain, left, own, own_writes, shown, slot, test_args, why, World};
+use super::{again, alive, drain, left, own, own_writes, shown, slot, test_args, World};
 
 pub(super) struct Ran {
     pub(super) code: i32,
@@ -83,7 +84,7 @@ pub(super) fn run_seen(
             let watch = bound.map(|b| b.watch(child.id(), program, out.seen()));
             let status = child.wait();
             let caught = watch.map(alive::Watch::ended).unwrap_or_default();
-            let (stdout, mut stderr) = drain::ended(program, &out, &err);
+            let (mut stdout, mut stderr) = drain::ended(program, &out, &err);
             let mut code = status.ok().and_then(|s| s.code()).unwrap_or(1);
             // a run past its bound names what it stood in, in the check's output
             if let Some(line) = caught.slow {
@@ -94,13 +95,15 @@ pub(super) fn run_seen(
                 code = 1;
                 stderr.push_str(&line);
             }
+            if env.contains_key(why::ASK.0) {
+                (stdout, stderr) = why::taken(stdout, &stderr);
+            }
             let ran = Ran {
                 code,
                 stdout,
                 stderr,
             };
-            let asked = env.contains_key(why::ASK.0);
-            (if asked { why::taken(ran) } else { ran }, caught.record)
+            (ran, caught.record)
         }
         Err(e) => (
             Ran {

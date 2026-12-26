@@ -345,6 +345,48 @@ fn the_build_line_names_what_cargo_compiled_and_the_tokens_lent() {
     );
 }
 
+// Catches a tool build's line that names its crates and not why each was compiled, though its launcher handed over cargo's log.
+#[test]
+fn the_build_line_says_why_each_crate_was_compiled() {
+    let d = crate::checks::scratch("measure-phase-door-units");
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    let root = d.display().to_string();
+    let json = d.join("cargo.json");
+    let head = "  0.1s  INFO prepare_target{force=false package_id=a v0.1.0 (/w/a) target=\"a\"}: cargo::core::compiler::fingerprint: ";
+    let text = [
+        r#"{"reason":"compiler-artifact","package_id":"path+file:///w/a#0.1.0","target":{"kind":["lib"],"name":"a"},"profile":{"opt_level":"3","test":false},"features":[],"filenames":[],"fresh":false}"#.to_owned(),
+        format!("{head}fingerprint dirty for a v0.1.0 (/w/a)/Build/TargetInner {{ .. }}"),
+        format!("{head}    dirty: FsStatusOutdated(StaleDepFingerprint {{ name: \"b\" }})"),
+    ]
+    .join("\n");
+    std::fs::write(&json, text).unwrap();
+    let env = Rooted::with(".", &[]);
+    let json = json.display().to_string();
+    let words = [
+        "--root",
+        &root,
+        "--src",
+        "rust",
+        "--make",
+        "x",
+        "--cargo-json",
+        &json,
+        "slot-wait:1:2:0",
+        "tool-build:2:3:0:l7r-gate",
+    ];
+    assert_eq!(super::cli(&args(&words), env.reader()).code, 0);
+    let got = lines(&d);
+    let of = |step: &str| got.iter().find(|l| l["step"] == step).unwrap();
+    assert!(of("slot-wait").get("units").is_none());
+    let built = of("tool-build");
+    assert_eq!(built["rebuilt"], serde_json::json!(["a"]));
+    let unit = &built["units"][0];
+    assert_eq!(
+        (&unit["crate"], &unit["why"], &unit["profile"]),
+        (&"a".into(), &"dep b".into(), &"opt 3".into())
+    );
+}
+
 // A JSON file that cannot be read writes no `rebuilt`, one with nothing compiled an empty list; a count that is not one is refused whole,
 // nothing written.
 #[test]

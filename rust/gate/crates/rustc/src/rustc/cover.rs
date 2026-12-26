@@ -227,7 +227,7 @@ fn build(
     // `L7R_COVER_EVERY_SLOT`
     let every = workspace && knob(world, EVERY_SLOT, EVERY_SLOT_DEFAULT) > 0;
     let mut env = env.clone();
-    super::why::ask(&args, &mut env);
+    l7r_gate_rustc_base::why::ask(&args, &mut env);
     let slot = if every {
         super::slot::around_every(world, "cover-build", group, &args, &mut env)
     } else {

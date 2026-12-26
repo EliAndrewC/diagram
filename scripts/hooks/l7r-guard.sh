@@ -255,22 +255,24 @@ build() {
 # writes as it goes. WHY: one clock over the waits and the build together cut 13 of 32 builds from 03:00Z to 06:10Z on 2026-12-25, each
 # cut crate begun again by the next call. FILES, NOT CPU: a compiler that loops uses CPU for ever and would hold its token for ever.
 # NOT CAUGHT: a hang while another build writes in the same directory, until that build ends. Exits 124 where it cut. What cargo compiled
-# goes to its caller's <json>, a heal's second run after the first's; the diagnostics are still rendered to the log (499 T62)
+# goes to its caller's <json>, a heal's second run after the first's, with cargo's reason for each crate (`cargo_log_apart`, S1750); the
+# diagnostics are still rendered to the log (499 T62), when cargo ends. A build killed whole leaves them in guard.cargo.err
 # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap
 # A BUILDER'S OWN GUARD IS MADE FROM ITS TREE'S TEST BUILD (S160, as S134 has the gate's programs): `--examples`, of which the guard has none,
 # makes cargo count the dev-dependencies' features (`test-env`), the set the tests compiled every guard crate with. Without it the family is
 # compiled again. Which of the two runs, a test or the guard: `rust/guard/shared/text/src/env.rs`
 cargo_run() {
-  local pid watch rc cut="$TARGET/guard.cut"
+  local pid watch rc cut="$TARGET/guard.cut" err="$TARGET/guard.cargo.err"
   rm -f "$cut"
   # `timeout` is no limit here, 30 days: it hands the watcher's signal on to cargo and its compilers, as it did at the ceiling. Never
   # `timeout 0`: this machine's (uutils 0.10.0) then takes the signal and does nothing
-  CARGO_TARGET_DIR="$TARGET" timeout 30d "$cargo" build --profile "$PROFILE" --quiet --message-format=json-render-diagnostics --manifest-path "$TREE/rust/Cargo.toml" -p l7r_guard ${CHEAP:+--bin l7r-guard --examples} >> "$json" 9>&- &
+  CARGO_LOG="$CARGO_WHY" CARGO_TARGET_DIR="$TARGET" timeout 30d "$cargo" build --profile "$PROFILE" --quiet --message-format=json-render-diagnostics --manifest-path "$TREE/rust/Cargo.toml" -p l7r_guard ${CHEAP:+--bin l7r-guard --examples} >> "$json" 2> "$err" 9>&- &
   pid=$!
   hung_watch "$pid" "$secs" "$cut" &
   watch=$!
   wait "$pid"; rc=$?
   kill "$watch" 2>/dev/null; wait "$watch" 2>/dev/null
+  cargo_log_apart "$err" "$json"; cat "$err" >&2; rm -f "$err"
   [ "$rc" -eq 0 ] || [ ! -e "$cut" ] || rc=124
   return "$rc"
 }
