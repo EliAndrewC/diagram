@@ -339,12 +339,9 @@ impl Live<'_> {
         ceiling: f64,
         proc: &Path,
     ) -> Vec<l7r_text::builder_pool::Tree> {
-        let gone = self.gone(
-            now,
-            ceiling,
-            proc,
-            &super::orphan::said(&super::lines(self.common), now - super::stall::AGAIN_S),
-        );
+        let hour = now - super::stall::AGAIN_S;
+        let said = super::orphan::said(&super::state::since(self.common, hour), hour);
+        let gone = self.gone(now, ceiling, proc, &said);
         // most checks find none gone, and then neither log is parsed
         if gone.is_empty() {
             return gone;

@@ -13,13 +13,13 @@ use crate::locks;
 
 pub const KIND: &str = "gm-urgent";
 
-// The finding at `now`: the urgent questions of the list under `common` unsaid too long, less those that a wake of the watchdog's `log`
-// named within that same time. None where the prompt hook has recorded no message of the GM's.
+// The finding at `now`: the urgent questions of the list under `common` unsaid too long, less those that a wake of the watchdog's `log`,
+// its lines from a time on, named within that same time. None where the prompt hook has recorded no message of the GM's.
 #[must_use]
 pub fn found(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
-    log: &[Value],
+    log: &dyn Fn(f64) -> Vec<Value>,
     now: f64,
 ) -> Option<Finding> {
     let knob = |name, default| locks::knob(env, name, default).unwrap_or(default);
@@ -31,6 +31,7 @@ pub fn found(
         back_s: knob("L7R_GM_BACK_S", list::BACK_S),
         urgent_s: knob("L7R_GM_URGENT_S", list::URGENT_S),
     };
+    let log = log(now - turn.urgent_s);
     let told: Vec<&Value> = log
         .iter()
         .filter(|l| {

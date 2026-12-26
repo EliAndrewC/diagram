@@ -9,6 +9,7 @@
 // asks ([`ATTEND`]). It is no wake source: [`attended`] is what the Stop rules read.
 
 use std::io::Write as _;
+use std::os::unix::fs::FileExt as _;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -48,7 +49,7 @@ pub fn log_path(common: &Path) -> PathBuf {
     lane_dir(common).join(LOG)
 }
 
-// The log's lines, a torn one skipped.
+// The log's lines, a torn one skipped: the whole log, for a short-lived reader. The watch reads by [`newest`], [`tail`] and [`since`].
 #[must_use]
 pub fn lines(common: &Path) -> Vec<Value> {
     let text = std::fs::read_to_string(log_path(common)).unwrap_or_default();
@@ -57,28 +58,75 @@ pub fn lines(common: &Path) -> Vec<Value> {
         .collect()
 }
 
-// The log's newest line that `is`, read from its end: some 170 lines are written a day, and only the last ones are asked for.
+// How much of the log is read at a time from its end. An hour's lines are about 31 KB.
+// PROCESS: GUESS
+const BLOCK: u64 = 64 * 1024;
+
+// The log's lines from its last back, one at a time and a torn one skipped, until `each` says it wants no more: what a reader does not ask
+// for is neither read nor kept, so a long log costs the watch, which reads it at every poll, no more than a short one.
+fn back(common: &Path, each: &mut dyn FnMut(Value) -> bool) {
+    let Ok(f) = std::fs::File::open(log_path(common)) else {
+        return;
+    };
+    let mut at = f.metadata().map_or(0, |m| m.len());
+    // the bytes read of a line whose beginning is still to be read
+    let mut rest = Vec::new();
+    while let Some(mut bytes) = block(&f, &mut at) {
+        bytes.append(&mut rest);
+        let end = bytes.iter().position(|b| *b == b'\n');
+        let whole = if at == 0 {
+            0
+        } else {
+            end.unwrap_or(bytes.len())
+        };
+        for line in bytes[whole..].rsplit(|b| *b == b'\n') {
+            if serde_json::from_slice(line).is_ok_and(|l| !each(l)) {
+                return;
+            }
+        }
+        bytes.truncate(whole);
+        rest = bytes;
+    }
+}
+
+// The block of `f` that ends at `at`, which moves to its beginning; none at the file's start, or where it cannot be read.
+fn block(f: &std::fs::File, at: &mut u64) -> Option<Vec<u8>> {
+    let from = at.saturating_sub(BLOCK);
+    let mut bytes = vec![0; usize::try_from(*at - from).unwrap_or_default()];
+    f.read_exact_at(&mut bytes, from).ok()?;
+    *at = from;
+    (!bytes.is_empty()).then_some(bytes)
+}
+
+// The log's newest line that `is`: some 170 lines are written a day, and only the last ones are asked for.
 #[must_use]
 pub fn newest(common: &Path, is: &dyn Fn(&Value) -> bool) -> Option<Value> {
-    let text = std::fs::read_to_string(log_path(common)).unwrap_or_default();
-    text.lines()
-        .rev()
-        .filter_map(|l| serde_json::from_str(l).ok())
-        .find(|l| is(l))
+    let mut found = None;
+    back(common, &mut |l| {
+        found = Some(l).filter(|l| is(l));
+        found.is_none()
+    });
+    found
 }
 
 // The log's last lines, in its order, back to the first that is not one of `these`.
 #[must_use]
 pub fn tail(common: &Path, these: &dyn Fn(&Value) -> bool) -> Vec<Value> {
-    let text = std::fs::read_to_string(log_path(common)).unwrap_or_default();
-    let mut out: Vec<Value> = text
-        .lines()
-        .rev()
-        .filter_map(|l| serde_json::from_str(l).ok())
-        .take_while(|l| these(l))
-        .collect();
+    let mut out = Vec::new();
+    back(common, &mut |l| {
+        let one = these(&l);
+        out.extend(one.then_some(l));
+        one
+    });
     out.reverse();
     out
+}
+
+// The log's lines from `t` on, in its order, which is that of their times: none of the 2,524 lines of 2026-12-13 to 2026-12-26 stood
+// before an older one.
+#[must_use]
+pub fn since(common: &Path, t: f64) -> Vec<Value> {
+    tail(common, &|l| l["t"].as_f64().is_none_or(|at| at >= t))
 }
 
 // One line appended to the log.

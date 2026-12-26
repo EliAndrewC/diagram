@@ -94,10 +94,7 @@ pub(super) fn stand_by(common: &Path, wait: f64, clock: Clock) -> bool {
         (clock.pause)(STANDBY_POLL);
     }
     // what went to the desk's helper woke nobody
-    watchdog::lines(common)
-        .iter()
-        .rfind(|l| l[watchdog::DESK] != true)
-        .is_some_and(|l| l["event"] == "wake")
+    watchdog::newest(common, &|l| l[watchdog::DESK] != true).is_some_and(|l| l["event"] == "wake")
 }
 
 // A WATCHDOG KILLED IS STARTED AGAIN: whether the run of the gate that ended with `code` was ended by a signal - there is no exit code,

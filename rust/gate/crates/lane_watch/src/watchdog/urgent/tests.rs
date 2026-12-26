@@ -5,7 +5,17 @@ use l7r_os::tempdir::TempDir;
 use l7r_records::gm_questions::{self as list, Level, New};
 use serde_json::json;
 
-use super::{found, KIND};
+use super::{Finding, KIND};
+
+// [`super::found`] on the lines `log`, whatever time it asks them from.
+fn found(
+    common: &std::path::Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    log: &[serde_json::Value],
+    now: f64,
+) -> Option<Finding> {
+    super::found(common, env, &|_| log.to_vec(), now)
+}
 
 const ASKED: &str = "2026-12-25T12:00:00Z";
 

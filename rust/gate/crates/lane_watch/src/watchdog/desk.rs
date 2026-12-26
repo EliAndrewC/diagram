@@ -317,7 +317,7 @@ pub fn step(d: &Desk, now: f64, found: Vec<Finding>) -> Result<Vec<Finding>, Str
     let (mut out, mut asks): (Vec<_>, Vec<_>) =
         found.into_iter().partition(|f| AT_ONCE.contains(&f.kind));
     if !asks.is_empty() {
-        let log = super::lines(d.common);
+        let log = state::since(d.common, now - super::stall::AGAIN_S);
         asks.retain(|f| !laid(&log, now, f));
     }
     if !asks.is_empty() {

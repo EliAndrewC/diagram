@@ -412,7 +412,9 @@ fn unsaid<'a>(common: &Path, seen: &'a Seen) -> Vec<Due<'a>> {
     if due.is_empty() {
         return due;
     }
-    let log = super::lines(common);
+    // a cause is named only once it has begun
+    let began = due.iter().map(|d| d.1.since).fold(f64::MAX, f64::min);
+    let log = l7r_lane::lane_wake::watchdog::since(common, began - 1.0);
     let named: Vec<(&str, f64)> = log
         .iter()
         .flat_map(|l| l["found"].as_array().into_iter().flatten())

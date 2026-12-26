@@ -130,17 +130,17 @@ pub fn stamp(t: f64) -> String {
 
 // The reason of a stop recorded at or after `since`, where one is.
 fn stopped_since(common: &Path, since: f64) -> Option<String> {
-    lines(common)
+    state::since(common, since)
         .into_iter()
-        .filter(|l| l["event"] == "stop" && l["t"].as_f64().is_some_and(|t| t >= since))
+        .filter(|l| l["event"] == "stop")
         .find_map(|l| l["reason"].as_str().map(str::to_owned))
 }
 
 // Whether a session's own watchdog has asked the stand-in started at `since` for its lock ([`state::ATTEND`]).
 fn asked_since(common: &Path, since: f64) -> bool {
-    lines(common)
+    state::since(common, since)
         .iter()
-        .any(|l| l["event"] == state::ATTEND && l["t"].as_f64().is_some_and(|t| t >= since))
+        .any(|l| l["event"] == state::ATTEND)
 }
 
 // Hands on what the stand-in found at `now`. The watchdog's log gets a wake line marked as the stand-in's, from which the hourly
@@ -275,19 +275,16 @@ fn woken(
 // watchdog started again after waking on the line would otherwise wake the session for it twice. A stop whose line only the
 // prompt has shown is still said, since no wake holds it.
 fn unsaid(common: &Path, got: Vec<String>) -> Vec<String> {
-    let log = lines(common);
+    let says = |f: &Value, owed: &str| {
+        let line = f["line"].as_str().unwrap_or_default();
+        f["kind"] == find::LANE && line.lines().any(|x| x == owed)
+    };
     let said = |owed: &str| {
-        log.iter()
-            .filter(|l| l["event"] == "wake")
-            .flat_map(|l| l["found"].as_array().into_iter().flatten())
-            .filter(|f| f["kind"] == find::LANE)
-            .any(|f| {
-                f["line"]
-                    .as_str()
-                    .unwrap_or_default()
-                    .lines()
-                    .any(|x| x == owed)
-            })
+        let wake = |l: &Value| {
+            let mut found = l["found"].as_array().into_iter().flatten();
+            l["event"] == "wake" && found.any(|f| says(f, owed))
+        };
+        state::newest(common, &wake).is_some()
     };
     got.into_iter()
         .filter(|l| !crate::wake::step::restated(l).is_some_and(said))
@@ -456,7 +453,9 @@ fn stood_still(
     bound: f64,
 ) -> Vec<Finding> {
     let home = env("HOME");
-    still::still(common, &real::proc(), (at, bound), &lines(common), &|sid| {
+    // a key names its hour, so only that hour's lines can hold it
+    let log = state::since(common, at - stall::AGAIN_S);
+    still::still(common, &real::proc(), (at, bound), &log, &|sid| {
         find::transcript(home.as_deref(), Some(sid))
     })
 }
@@ -558,7 +557,9 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, ask: &apart::Ask
         line: &|| asked.findings(apart::LINE),
         stray: &|| {
             let at = (common, proc.as_path(), tools.as_path());
-            stray::found(at, &mut seen.borrow_mut(), &lines, now(), &k.strayed)
+            let t = now();
+            let log = |c: &Path| state::since(c, t - k.strayed.again_s);
+            stray::found(at, &mut seen.borrow_mut(), &log, t, &k.strayed)
         },
         hooks: &|| {
             let places = hooks::Places {
@@ -618,12 +619,18 @@ fn watched(
                     let mut found = find::find(readers);
                     let active = find::last_write(live.transcript);
                     found.extend(guard::gone(common, &guarded, now(), active));
-                    found.extend(urgent::found(common, env, &lines(common), now()));
+                    found.extend(urgent::found(
+                        common,
+                        env,
+                        &|t| state::since(common, t),
+                        now(),
+                    ));
                     found
                 };
                 // it finds nothing: the counts it keeps are the status line's
                 found.extend(asked.findings(apart::TURNS));
-                found.extend(asked.failed(&lines(common), now()));
+                let hour = state::since(common, now() - stall::AGAIN_S);
+                found.extend(asked.failed(&hour, now()));
                 found
             },
             active: &|| find::last_write(live.transcript),

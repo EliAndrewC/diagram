@@ -5,7 +5,8 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use super::{
-    attended, down, lane_runs, lines, log_path, record, see, seen, stop_standing, unattended, Down,
+    attended, back, down, lane_runs, lines, log_path, newest, record, see, seen, since,
+    stop_standing, unattended, Down, BLOCK,
 };
 use crate::{lane_wake::CHECK_LOCK, lane_wake::WATCHDOG_LOCK};
 use l7r_lane_facts::runner::RUNNER_LOCK;
@@ -89,4 +90,46 @@ fn a_stand_in_holds_the_lock_and_is_no_wake_source() {
     let said = record(&gone, &json!({})).unwrap_err();
     let path = log_path(&gone).display().to_string();
     assert!(said.contains(&path), "{said}");
+}
+
+// Catches the watch parsing its whole log at each poll, as it did at 1.5 MB, a line lost or cut where two blocks meet, and one longer than a
+// block.
+//
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn the_log_is_read_from_its_end_back_to_what_is_asked_and_no_further() {
+    let (_t, common) = lane("back");
+    let all = |common: &Path| {
+        let mut out = Vec::new();
+        back(common, &mut |l| {
+            out.push(l);
+            true
+        });
+        out.reverse();
+        out
+    };
+    assert_eq!(all(&common), lines(&common));
+    let size = usize::try_from(BLOCK).unwrap();
+    for i in 0..300_u32 {
+        let pad = if i == 150 { 3 * size } else { 700 };
+        let line = json!({"t": f64::from(i), "event": "wake", "pad": "x".repeat(pad)});
+        record(&common, &line).unwrap();
+    }
+    // a line another writer has only begun
+    let mut text = std::fs::read(log_path(&common)).unwrap();
+    text.extend(b"{\"t\": 300");
+    std::fs::write(log_path(&common), text).unwrap();
+    let whole = lines(&common);
+    assert_eq!(whole.len(), 300);
+    assert_eq!(all(&common), whole);
+    assert_eq!(since(&common, 100.0), whole[100..]);
+    assert_eq!(since(&common, 400.0), Vec::<serde_json::Value>::new());
+    let mut read = 0;
+    back(&common, &mut |l| {
+        read += 1;
+        l["t"] != 295.0
+    });
+    assert_eq!(read, 5);
+    assert_eq!(newest(&common, &|l| l["t"] == 7.0), Some(whole[7].clone()));
+    assert_eq!(newest(&common, &|l| l["t"] == 900.0), None);
 }
