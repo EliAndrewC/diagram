@@ -1,0 +1,6 @@
+# the number, for each stretch of results.md's first table
+make screen-turns SINCE=<from> UNTIL=<to>
+# the messages: each record of a human origin in ~/.claude/projects/-diagram/dee7e504-e8dc-424a-812b-0370fcfbf1fd.jsonl from 2026-12-24T12:00Z
+# to 2026-12-26T04:30Z, with the session's last finished message before it; a second read where the first holds
+claude -p "THE COMPLAINTS ON RECORD: none, THE SESSION WROTE: <last 3,000 characters>, THE GM WROTE: <the same>" --model opus --effort medium --tools "" --setting-sources "" --settings '{"disableAllHooks":true}' --no-session-persistence --strict-mcp-config --output-format json --system-prompt "<complaint/complained.txt>"
+# said again: the held ones in order, once each, THE COMPLAINTS ON RECORD: those found new before it, as "#1 <words>"

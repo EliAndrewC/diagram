@@ -37,6 +37,14 @@ Findings, questions and offers reach the GM only after an independent check has 
   why his words correct nothing. A row open two days files a task, helper or none. The answers are one page, its path told to the
   session once. The same correction said again within a day joins its row. The second miss of a question files the task that rewords it, and its
   count starts again.
+- `complaint_proved`: a complaint of the GM's is closed by a test of what they see, never by its fixes landing. Where two reads of their words
+  agree that they complain of what they see again and again, a row opens in a kept record (`make complaints`), or the one on record is raised
+  again. Its number is chosen before any fix, runs at each moment they complained, and is refused where it calls one good; a reader who did
+  not choose it then looks for the cheapest change that would pass it and leave them as annoyed. Only then are its sources counted, each with its
+  task or why it is left. Once every task is ticked on `develop` the number is taken again by itself; past its bar the row goes back to its
+  sources, and within it a reader who built none of it sets out to prove the thing not done. Only that reader's `DONE` closes it, or the GM's own
+  word drops it. Raised again after its number passed, it starts over, and that number is refused. The lane's runner starts the two agents
+  (`complaint-count`, `complaint-read`) and wakes nobody. A final message that calls an open one done is refused, once a message; no escape.
 - `unasked_turn_quiet`: in a turn the GM did not start (a job's end, a hook's wake, a timer, another session's message), the screen shows
   only a message that opens with a mark: `ANSWER:`, `CHANGED:`, `FAULT:` or `QUESTION:` (a question put to them, by its id). The mark is
   taken off, the transcript keeps every text, and the prompt hook says so where the turn opens. The Stop rules here judge only what was

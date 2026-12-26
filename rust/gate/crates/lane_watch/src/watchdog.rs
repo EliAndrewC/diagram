@@ -714,5 +714,13 @@ pub fn turns_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     )
 }
 
+// `l7r-gate lane watchdog screen-turns` (`make screen-turns SINCE= [UNTIL=]`): the turns that drew a line with no news in it
+// ([`turns::screen`]).
+#[must_use]
+pub fn screen_turns_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Reply {
+    let of = |k: &str| env(k).unwrap_or_default().trim().to_owned();
+    turns::screen::cli(common, (&of("SINCE"), &of("UNTIL")), now)
+}
+
 #[cfg(test)]
 mod tests;

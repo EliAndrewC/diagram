@@ -581,6 +581,7 @@ fn the_pick_is_none_with_no_run_list_no_free_tree_or_no_idle_verdict() {
 }
 
 mod built;
+mod complaints;
 mod draft;
 mod dry;
 mod early;

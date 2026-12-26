@@ -297,6 +297,7 @@ key	verdict	chars	guard	kind	by	over	head
 7a975569fc500745	PASS	484	finished-run-hooks	refuse	message-check a22b8a318149086fa		A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE
 7abdf6645218ee21	PASS	91	pair-hooks	refuse	a0948a2f951d56b92		BLOCKED: PAIR_OK needs a REASON: PAIR_OK="<at least two words, eight characters>"
 7b196e5b010f69ec	PASS	586	agent-prefix-hooks	refuse	message-check ad036383878de34fe		BLOCKED: N characters of this prompt repeat an earlier `record-format` dispatch's, from
+7b6ab3aaedf646fa	PASS	375	escalation-hooks	refuse	a94f870e4586e9fbf		COMPLAINT NOT PROVED DONE: your message calls the GM's complaint #N ("still
 7bc52dbbb931e353	PASS	583	escalation-hooks	refuse	aa4dd0a9a8a5f4ad9		STANDING PROMISE, RULED WITHOUT ITS CHECK: a ruling was recorded without an
 7c387d0ee5d9c53d	PASS	167	shell-check-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: SHELL_CHECK_OK with no reason given. Give one where the token is,
 7c69582df7a5b860	PASS	961	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:

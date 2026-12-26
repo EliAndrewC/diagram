@@ -1241,6 +1241,10 @@ slow-run:       ## [project] a slow run's flag gone through: a figure for each q
 session-turns:  ## [project] the coordinating session's turns, a row a day: what started each (the GM, a command's end, an agent's, a hook, the watchdog, another session, its own check), the tokens read and the words and lines written to the GM in turns they did not start, a day past the bar marked; then those of these turns that ended with nothing to tell, by what woke them, and how many ended in a lone mark   [DAYS=<n>, 14]
 	@DAYS="$(DAYS)" "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog turns
 
+# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+screen-turns:  ## [project] the coordinating session's turns that the GM did not start and that drew a line on their screen with no news in it, one a line, then `NUMBER <so many an hour> WORK <jobs and agents that ended>`: the number of the complaint that the session is chatty (S1842)   SINCE=<utc> [UNTIL=<utc>, now]
+	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog screen-turns
+
 lane-hold:      ## [project] HOLD the landing lane for a landing by hand, recorded (l7r-lane/hold.json in the git common directory: utc, reason, who; a hold line of the lane's log): while it stands a builder's hand-in still commits and queues but starts no runner (it prints one line saying so), make lane-start starts the correctness tier's runner alone (the hold does not hold it) and says the lane's is not started (461 T184), a running runner ends after its batch in flight - the hold asks that stop itself, no make lane-stop beside it (NOW=1 there still ends the batch at once) - make lane shows it first, make lane-wait calls nothing of it a fault and wakes once where a hand-in or an open batch has waited under it LANE_HOLD_STALE_S, the coordinator's next prompt names it in one line, once until another hold stands, it is released or the context is compacted (clone-sync, 468 T107), and the pool-idle Stop guard holds the coordinator's first Stop once the hold is due - hand-ins waiting under it LANE_HOLD_STALE_S (1800) or it DELIBERATE_STOP_REMIND_S old (7200), both GUESS knobs - said once a hold, no escape (477 T750); a second hold is refused and the first stands (feature 461 T152); WIND_DOWN=1 WINDS THE LANE DOWN (477 T751), as does any hold standing under make pool-pause: the runner parks its batch in flight before its next gate attempt (a park line, the batch left open, its stop the hold's) and starts no fix-up or run-list builder (the fix-up's owed line names the brief to run after the release), and make lane-release resumes it   REASON="<why, two words or more>" [WHO="<who holds it; default the tree it is run in>"] [WIND_DOWN=1]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane hold
 
@@ -1498,6 +1502,23 @@ question-misses: ## [project] the record of what the GM had to correct: his word
 question-day: export MISS_FAILED = $(FAILED)
 question-day: ## [project] {internal} the lane's runner closes a day of the GM's corrections: the rows open two days file one task, and the page of what was answered is written and named (S1791)   SINCE=<utc> [FAILED="<why the helper did not finish>"]
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation question-day "$$root" "$(SINCE)" "$$MISS_FAILED"
+
+# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+COMPLAINT_ASK = @root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation $@ "$$root" "ID=$$ID" "WORDS=$$WORDS" "CALLED=$$CALLED" "GONE=$$GONE" "AT=$$AT" "RUN=$$RUN" "MOST=$$MOST" "LEAST=$$LEAST" "HOURS=$$HOURS" "WORK=$$WORK" "COUNTS=$$COUNTS" "STANDIN=$$STANDIN" "BESIDE=$$BESIDE" "CHEAT=$$CHEAT" "PASSES=$$PASSES" "GOOD=$$GOOD" "NOGOOD=$$NOGOOD" "SOURCES=$$SOURCES" "VERDICT=$$VERDICT" "WHY=$$WHY"
+complaint:  ## [project] put a complaint of the GM's on record by hand, in their words, or raise one again (what they write is read for it unasked): it stays open until a number that counts what they see passes after its fixes and a reader who built none of it cannot prove it undone (S1842)   WORDS="<theirs>" CALLED="<the words it goes by, with commas>" GONE="<what they would see if it were gone>" [AT=<utc>] | ID=<n> WORDS="<theirs>" [AT=<utc>]
+	$(COMPLAINT_ASK)
+complaint-number:  ## [project] the number a complaint is judged by, run over the hours before each moment the GM complained and refused where it calls one good (S1842)   ID=<n> RUN="make <target>" MOST=<bar>|LEAST=<bar> HOURS=<n> WORK=<n> COUNTS="<what of theirs it counts>" [STANDIN="<why the thing itself cannot be counted>"] [BESIDE=1, a second number]
+	$(COMPLAINT_ASK)
+complaint-tried:  ## [project] a complaint's number tried by one who did not choose it: the cheapest change that would pass it and leave the GM as annoyed, and a stretch they did not mind, which it must pass (S1842)   ID=<n> CHEAT="<the change>" PASSES=yes|no GOOD=<utc>/<utc>|NOGOOD="<why none is on record>"
+	$(COMPLAINT_ASK)
+complaint-sources:  ## [project] all that makes a complaint up, counted, each with the task that mends it or why it is left; refused before its number was tried (S1842)   ID=<n> SOURCES="<name>=<count> <task>; <name>=<count> left: <why>"
+	$(COMPLAINT_ASK)
+complaint-verdict:  ## [project] what the reader found who set out to prove a complaint not done: DONE closes it, NOT-DONE sends it back to its sources; DROPPED is the GM's own word (S1842)   ID=<n> VERDICT=DONE|NOT-DONE|DROPPED WHY="<what was seen>"
+	$(COMPLAINT_ASK)
+complaint-tick:  ## [project] {internal} the lane's runner, each hour: the number of each complaint whose fixes are live taken again, and what stands too long said (S1842)
+	$(COMPLAINT_ASK)
+complaints:  ## [project] the GM's complaints: their words each time, whose turn each is and why, its numbers, the wrong ones, and its sources (S1842)
+	$(COMPLAINT_ASK)
 
 promise-ruled:  ## [project] record escalation-check's ruling (MODE PROMISE) on a standing change in how the session works, counted by make audit (461 T143); a FILE ruling names `<feature> T<n>` and tags its open box [bugfix], the policy's class, a title or a task with no open box refused naming make task-add BUGFIX=1 (461 T224)   RULING=ALREADY-ENFORCED|EXTEND|FILE|NOT-ENFORCED PROMISE="<its words>" NAMED="<the guard, or the task filed>"
 	@root="$$(git rev-parse --show-toplevel)" && "$$root/scripts/hooks/l7r-guard.sh" --escalation promise-ruled "$$root" "$(RULING)" "$$PROMISE" "$$NAMED"

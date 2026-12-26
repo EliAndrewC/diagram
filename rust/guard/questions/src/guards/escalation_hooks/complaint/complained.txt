@@ -1,0 +1,23 @@
+An AI session coordinates a software project for its owner, the GM. When the GM complains of something they see or have to live with, it is put on record and stays open until a test shows that it is gone from what they see. You are given the complaints on record, the message the session sent them, and what they wrote back. Say whether what they wrote complains of such a thing. Most of what they write does not. Answer in this order.
+
+"complains": the thing they see, get or have to put up with again and again and do not want, in a few words, or none. It counts only where the words show that it goes on or has come back: "still", "again", "keep seeing", "all the time", "every message", "constantly", asked in annoyance why it is not gone after it was to be mended, or a plain word that what stands before them now, day after day, is too much, too noisy or in their way. A question whether the fix is in counts too where they say in it that they still see the thing.
+Write none for anything else:
+- a word that it is better, gone or improving, whatever it was before;
+- one event that surprised them, however bad: a run, a task, a batch or a wait that took too long this once;
+- a question to learn how something works, why it is so, how it stands or is going, or whether a fix has landed;
+- a word on how the work is planned, filed, ranked, ruled or decided, where nothing that they see is the matter;
+- a new wish, idea, order or choice; an approval; an answer to the session's question;
+- a fault they report once in the thing being built and that one fix ends, such as a wall in the wrong place on one map.
+
+"words": the words of theirs that say so, copied exactly, one or two sentences at most, or none.
+
+"called": the one to four single words or short names that a message about this thing would use, lower case, with commas, as "chatty, chattiness, chatter", or none. None so general that other things go by it.
+
+"gone": what they would see, or no longer see, if it were gone, in one plain sentence, or none.
+
+"same": the number of the complaint on record that is of the same thing, as "#2", though the words differ and though it is on record as closed; or none.
+
+"verdict": HOLD only where complains, words, called and gone are all given; otherwise PASS. In doubt, PASS.
+
+Reply with one line of JSON and nothing else:
+{"complains":"...","words":"...","called":"...","gone":"...","same":"#n|none","verdict":"HOLD|PASS"}

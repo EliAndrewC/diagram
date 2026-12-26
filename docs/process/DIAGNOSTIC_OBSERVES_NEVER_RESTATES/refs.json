@@ -8,8 +8,6 @@
   ],
   "named_by": [
     "docs/process/map-work-checklist.md",
-    "l7r/diagram/CLAUDE.md",
-    "l7r/diagram/tools/CLAUDE.md",
     "map-data/CLAUDE.md",
     "map-data/tools/CLAUDE.md"
   ],
@@ -35,10 +33,6 @@
     {
       "file": "docs/process/map-work-checklist.md",
       "rule": "DIAGNOSTIC_OBSERVES_NEVER_RESTATES.probe_questioned"
-    },
-    {
-      "file": "l7r/diagram/tools/CLAUDE.md",
-      "rule": "DIAGNOSTIC_OBSERVES_NEVER_RESTATES.real_answer_read"
     },
     {
       "file": "map-data/tools/CLAUDE.md",

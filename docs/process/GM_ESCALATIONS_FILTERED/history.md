@@ -188,3 +188,15 @@
 - **Measurements**: one throwaway session of 2.1.358 on 2026-12-25, its screen read: the prompt hook's line stood under the label, the waking
   hook's nowhere. Of 8 watchdog wakes from 9:40 to 10:55 PM ET, 4 needed nobody (the coordinating session's count).
 - **Reopens**: a wake with no `Woken:` line; a verdict missing from 1 in 5 (a GUESS) of the wakes that opened a turn; or a later Claude Code that shows a wake's text itself.
+
+## A complaint is closed by what the GM sees (2026-12-26, S1842)
+
+- **Weighed**: a rule that the session look before it says done, against a record that a number and a fresh reader close; a complaint read by its own
+  prompt, against one more answer of the read for corrections.
+- **Taken**: `complaint_proved`. Its own prompt, so that the measured one for corrections stands. Two agents, so that who tries a number did not choose it.
+- **Rejected**: the prompt's first wording, which held 53 of 231 messages, one of them praise ("it looks already much improved!"); asking the GM whether
+  it is gone, which is the asking they complained of; a wake or a held Stop for the steps, which would add to the chatter.
+- **Measurements**:
+  - `measurements/results/2026-12-26T06-00-00Z/results.md`: turns an hour that drew a line answers not done on all ten times the chattiness was called
+    done; 31 of 231 messages held as complaints, and each of the 11 said again of the chattiness joined to its first.
+- **Reopens**: 1 of the first 5 closed raised again, or none closed by 2027-01-08 (each a GUESS; `docs/process/audits/complaints.md`).

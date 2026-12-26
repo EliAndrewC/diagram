@@ -94,8 +94,9 @@ fn an_admitted_lapse_with_no_fix_is_held_once() {
     assert!(said.contains(&format!("\n  {SLOW}\n")), "{said}");
     assert_eq!(unmended(&input), None);
     let calls = calls.borrow();
-    // and one of the GM's own words
-    assert_eq!(calls.len(), 4);
+    // and two of the GM's own words
+    assert_eq!(calls.len(), 5);
+    assert!(calls[4][1].starts_with("THE COMPLAINTS ON RECORD:\nnone\n"));
     assert!(calls[3][1].ends_with("\n\nTHE GM WROTE:\nwhy was it empty?"));
     let given = format!("THE GM WROTE:\nwhy was it empty?\n\nTHE MESSAGE:\n{words}");
     assert_eq!(calls[0][1], given);

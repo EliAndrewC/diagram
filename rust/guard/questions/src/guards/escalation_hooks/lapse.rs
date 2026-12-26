@@ -19,7 +19,7 @@ use std::time::Duration;
 
 use serde_json::Value;
 
-use super::{backward, message_key, miss, top_of};
+use super::{backward, complaint, message_key, miss, top_of};
 use l7r_base::state::field;
 use l7r_os::log;
 use l7r_os::session::Session;
@@ -41,6 +41,8 @@ const LAPSE: &str = "lapse-unmended";
 const FAULT: &str = "fault-unmended";
 // The rule of a correction of the GM's that no question is named for.
 const UNNAMED: &str = "question-unnamed";
+// The rule of a complaint of the GM's.
+const COMPLAINT: &str = "complaint-open";
 
 // The longest a read is waited for, about four times the longest of the trial's.
 // PROCESS: GUESS
@@ -241,6 +243,7 @@ fn taken(clone: &Path, session: &str, key: &str) -> bool {
 // The block for the Stop `input`, or None. Its caller, the idle check, has passed over a sub-agent's Stop and a headless session's.
 // PROCESS: GM_ESCALATIONS_FILTERED.lapse_mended
 // PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question
+// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 #[must_use]
 pub fn unmended(input: &Value) -> Option<String> {
     let id = field(input, "session_id");
@@ -271,9 +274,12 @@ pub fn unmended(input: &Value) -> Option<String> {
         let named = named.join("\n  ");
         told.push(format!("NO FIX NAMED: your last message to the GM states this and says nothing that mends it:\n  {named}\nTell him now, in a line or two for each: the fix in hand, the task that holds it, or why nothing is owed.\nNo task yet: `make task-add F=<feature> KIND=<kind>/tooling PRIORITY=no TITLE=\"<what mends it>\"`.\nModels read the message. If they are wrong, do nothing and say nothing of this to him."));
     }
-    // the GM's own words, read beside the session's: a row in a record, and no wake
+    // the GM's own words, read beside the session's: a row in a record, or in two, and no wake
     if let Err(why) = miss::heard(&clone, &gm, &before, &claude) {
         fire("failed-open", why, UNNAMED);
+    }
+    if let Err(why) = complaint::heard::heard(&clone, &gm, &before, &claude) {
+        fire("failed-open", why, COMPLAINT);
     }
     (!told.is_empty()).then(|| told.join("\n\n"))
 }

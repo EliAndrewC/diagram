@@ -36,6 +36,8 @@ use serde_json::{json, Value};
 
 use crate::watchdog::reply;
 
+pub mod screen;
+
 // The counts' file and the lock of its writers, in the lane's directory.
 pub const FILE: &str = "turns.json";
 const LOCK: &str = "turns.lock";

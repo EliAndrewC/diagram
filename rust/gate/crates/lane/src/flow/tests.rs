@@ -25,6 +25,7 @@ mod busy_day;
 mod category;
 mod claims_owed;
 mod closing;
+mod complaints;
 mod cut_call;
 mod develop_fix;
 mod direct;

@@ -106,3 +106,11 @@ no prompt hook and keeps the owner it had.
 
 `wake_said` has two halves because each knows one thing. The program holds the wake's text and cannot forget to show it; only the session
 knows whether the text had to come. Asked for at every wake, the verdicts are also the list of wakes to mend.
+
+`complaint_proved` exists because the session's chattiness was called done ten times on 2026-12-24 and 25 and was not done once: the GM asked why
+they had to keep asking. Each time nobody had looked at what they see. The bar of the last fix counted words, 15 a turn; it stood nearly
+met, at 19, while they complained four more times, since each wake still drew its lines. They asked how the wrong number would have been
+avoided, and the steps a number is tried by are the answer. It is run at the moments they complained because words a turn calls the hours before
+the last ones good. It is tried for a cheat by another than its author because blanking the words was that cheat, and its author had built it. A
+reader looks at the end beside it, since a number sees only what it counts. The runner carries it because all of this once rested on the session's
+memory. The refusal of the word comes once a message, since repeating it would be more of what they complained of.

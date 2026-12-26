@@ -56,7 +56,7 @@ fn file(clone: &Path) -> PathBuf {
     dir(clone).join("l7r-question-misses.jsonl")
 }
 
-fn tail(text: &str, most: usize) -> String {
+pub(super) fn tail(text: &str, most: usize) -> String {
     let skip = text.chars().count().saturating_sub(most);
     text.chars().skip(skip).collect()
 }
@@ -175,7 +175,7 @@ fn known_question(clone: &Path, list: &str, q: &str) -> Result<(), String> {
     Err(format!("LIST=\"{list}\" Q=\"{q}\" is no question of {LISTS}/: LIST= is a page's name there, as hooks, and Q= the number of its question"))
 }
 
-fn known_task(clone: &Path, task: &str) -> Result<(), String> {
+pub(super) fn known_task(clone: &Path, task: &str) -> Result<(), String> {
     let place = if is_standalone(task) {
         Some((STANDALONE, task))
     } else {

@@ -13,7 +13,14 @@
     {"name": "TWICE", "value": 2, "date": "2026-12-25", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/miss.rs:TWICE"},
     {"name": "DAY", "value": 86400, "date": "2026-12-25", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/miss.rs:DAY"},
     {"name": "LEFT_DAYS", "value": 2, "date": "2026-12-25", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/miss/day.rs:LEFT_DAYS"},
-    {"name": "DAY_S", "value": 86400, "date": "2026-12-25", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/run/misses.rs:DAY_S"}
+    {"name": "DAY_S", "value": 86400, "date": "2026-12-25", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/run/misses.rs:DAY_S"},
+    {"name": "READ_CHARS", "value": 3000, "date": "2026-12-26", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/complaint/heard.rs:READ_CHARS"},
+    {"name": "SHOWN", "value": 100, "date": "2026-12-26", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/complaint/heard.rs:SHOWN"},
+    {"name": "TAKEN", "value": 3600, "date": "2026-12-26", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/complaint/tick.rs:TAKEN"},
+    {"name": "LEFT", "value": 172800, "date": "2026-12-26", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/complaint/tick.rs:LEFT"},
+    {"name": "WEEK", "value": 604800, "date": "2026-12-26", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/complaint/tick.rs:WEEK"},
+    {"name": "TICK_S", "value": 3600, "date": "2026-12-26", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/run/complaints.rs:TICK_S"},
+    {"name": "AGAIN_S", "value": 21600, "date": "2026-12-26", "measurement": null, "at": "rust/gate/crates/lane_dispatch/src/dispatch/run/complaints.rs:AGAIN_S"}
   ],
   "triggers": [
     {"kind": "event", "case": "an item sent to the GM that he calls no problem, or `ESCALATION_OK` (make guard-log GUARD=escalation EVENT=escaped) in the span of more than 10% of the last 50 landed tasks (a GUESS; a bound, each escape taken as a task)"}
@@ -23,6 +30,9 @@
     {"kind": "tool", "what": "rust/guard/questions/src/guards/escalation_hooks/promise.rs and owed.rs cite it: the Stop held over a one-off put off and a standing change promised"},
     {"kind": "tool", "what": "rust/guard/questions/src/guards/escalation_hooks/lapse.rs cites it: the message that admits a lapse and names nothing that mends it, read from l7r-guard --idle-check"},
     {"kind": "tool", "what": "rust/guard/questions/src/guards/escalation_hooks/miss.rs cites it: the GM's own words read for a correction, the record of them, the command that answers one, and (miss/day.rs) the day's close and its page"},
+    {"kind": "tool", "what": "rust/guard/questions/src/guards/escalation_hooks/complaint.rs cites it: the record of the GM's complaints and its commands, the read that opens one (complaint/heard.rs), the number run and tried (complaint/number.rs) and the hour's tick (complaint/tick.rs)"},
+    {"kind": "tool", "what": "rust/gate/crates/lane_dispatch/src/dispatch/run/complaints.rs cites it: the two agents started, and the tick"},
+    {"kind": "tool", "what": "rust/gate/crates/lane_watch/src/turns/screen.rs cites it: the turns that drew a line with no news in it"},
     {"kind": "tool", "what": "rust/gate/crates/lane_dispatch/src/dispatch/run/misses.rs cites it: the daily helper started, and a row two days old filed with none"},
     {"kind": "tool", "what": ".claude/agents/question-miss.md cites it: how the helper finds the question"},
     {"kind": "tool", "what": "rust/guard/shared/records/src/ledger.rs cites it: whether a review's rows dispose of its findings"},

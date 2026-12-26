@@ -576,6 +576,30 @@ out=$(owe_cmd question-day "$FIX" 2026-01-01T00:00:00Z ""); [ -f "$out" ] && gre
 out=$(prompt_call); seen out -q "What the GM corrected of late" && ok "...whose path the next prompt gives the session" || no "the page was not told of" "$out"
 out=$(prompt_call); seen out -q "What the GM corrected of late" && no "the page was told of twice" "$out" || ok "...once"
 
+echo "7d. a complaint of the GM's is not called done before its test passes (S1842)"
+# Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
+cat > "$BIN/claude" <<'EOS'
+#!/bin/sh
+case "$*" in
+  *'"problems"'*) r='{"problems":[]}' ;;
+  *'"complains"'*) r='{"complains":"the lines","words":"still super chatty","called":"chatty, chattiness","gone":"no line with no news","same":"none","verdict":"HOLD"}' ;;
+  *) r='{"work":"none","wrong":"none","words":"none","verdict":"PASS"}' ;;
+esac
+jq -nc '{result:$ARGS.positional[0]}' --args -- "$r"
+EOS
+printf '{"type":"user","origin":{"kind":"human"},"message":{"content":"This is still super chatty."}}\n' > "$BIN/tr.jsonl"
+rc=0; lapse complaint-1 none || rc=$?
+[ "$rc" -eq 0 ] && [ ! -s "$HOOK_ERR" ] && ok "a complaint of the GM's wakes nobody" || no "a complaint woke the session" "(rc=$rc) $(cat "$HOOK_ERR")"
+out=$(owe_cmd complaints "$FIX"); seen out -q '#1 open since .*"still super chatty"' && ok "...and is on record in their words" || no "a complaint left no row" "$out"
+rc=0; final_stop "The chattiness is fixed." || rc=$?
+[ "$rc" -eq 2 ] && grep -q "COMPLAINT NOT PROVED DONE" "$HOOK_ERR" && ok "...a message that calls it done is refused" || no "an open complaint was called done" "(rc=$rc) $(cat "$HOOK_ERR")"
+rc=0; final_stop "The chattiness is not fixed yet." || rc=$?
+[ "$rc" -eq 0 ] && ok "...and one that says how it stands passes" || no "a true word on a complaint was refused" "(rc=$rc) $(cat "$HOOK_ERR")"
+out=$(owe_cmd complaint-sources "$FIX" ID=1 "SOURCES=notices=9 S7"); seen out -q "is for one that is tried" && ok "...no fix is chosen before its number stands" || no "a fix was chosen with no number" "$out"
+owe_cmd complaint-verdict "$FIX" ID=1 VERDICT=DROPPED "WHY=the GM said to leave it" > /dev/null
+rc=0; final_stop "So the chattiness is gone." || rc=$?
+[ "$rc" -eq 0 ] && ok "...nor is one the GM dropped held" || no "a dropped complaint held the Stop" "(rc=$rc) $(cat "$HOOK_ERR")"
+
 echo "7z. a turn that the GM did not start opens with the line on what to tell them (S153)"
 # Asserts GM_ESCALATIONS_FILTERED.unasked_turn_quiet.
 # the owed list of the sections above is set aside, so that the line is judged alone

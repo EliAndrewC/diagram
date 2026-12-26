@@ -816,6 +816,9 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         let event = blank.as_ref().unwrap_or(event);
         let mut answers = part("filter", || stop(event, session, &clone));
         answers.extend(part("gm-ready", || gm_ready::stop(event, session, &clone)));
+        answers.extend(part("complaint", || {
+            complaint::heard::stop(event, session, &clone)
+        }));
         if let Some(Answer::Refuse(why)) = answers.last_mut().filter(|_| quiet) {
             why.push('\n');
             why.push_str(unasked::MARKED);
@@ -867,6 +870,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
             unasked::listed(&held),
             day,
             miss::day::page_said(&common),
+            his.then(|| complaint::said(&common)).flatten(),
         ]
         .into_iter()
         .flatten()
@@ -901,7 +905,10 @@ fn run_cli(args: &[String], here: &Path) -> Reply {
         code,
     };
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
-    if let Some(reply) = owed::cli(args).or_else(|| miss::cli(args)) {
+    if let Some(reply) = owed::cli(args)
+        .or_else(|| miss::cli(args))
+        .or_else(|| complaint::cli(args))
+    {
         return reply;
     }
     match arg(0) {
@@ -953,6 +960,7 @@ fn run_cli(args: &[String], here: &Path) -> Reply {
     }
 }
 
+mod complaint;
 mod gm_ready;
 pub mod lapse;
 mod miss;
