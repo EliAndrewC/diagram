@@ -5,7 +5,7 @@ Paths are under `src/`.
 
 | file | look here when |
 |---|---|
-| `measure/where_time.rs`, `where_time/` | `make where-time`: one feature's time by task; `columns.rs` pairs the runs, `spent.rs` their tokens |
+| `measure/where_time.rs`, `where_time/` | `make where-time`: one feature's time by task; `columns.rs` pairs the runs, `spent.rs` their tokens, `kept_rows.rs` what is read of a transcript and kept beside it |
 | `measure/feature_report.rs`, `task_phases.rs` | `make feature-report` |
 | `measure/regressions.rs` | defects filed for each task landed |
 | `measure/filing_labels.rs`, `filing_look.rs` | `make filing-labels`: how rightly new tasks are typed; when the next look is due |

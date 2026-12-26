@@ -23,4 +23,5 @@ did not fall: files are still being read until 205 of its 226 s, so the steps cu
 looked at every second). Its 166 MB are the event lines, 108, what the transcripts add, 27, and the runs and batches, 31.
 
 Turned down here, with its figure: a stream of lines, or each finished day's totals kept in a file, which would bring the week's 314 MB to about 40
-(GUESS, from what the report prints). It changes how the booking reads a session, so it is a task of its own, S1729.
+(GUESS, from what the report prints). It changes how the booking reads a session, so it is a task of its own, S1763. S1729 took the transcripts
+(transcript-rows-kept.md).

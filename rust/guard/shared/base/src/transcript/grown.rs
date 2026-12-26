@@ -81,14 +81,6 @@ pub fn folded<F: Kept, R>(
     step: &mut dyn FnMut(&mut F, &[u8]),
     answer: impl FnOnce(&F) -> R,
 ) -> io::Result<(R, u64)> {
-    let mut file = File::open(transcript)?;
-    let meta = file.metadata()?;
-    let valid = |h: &Head| {
-        h.dev == meta.dev()
-            && h.ino == meta.ino()
-            && h.len <= meta.len()
-            && tail_of(&file, h.len) == h.tail
-    };
     let memo_key = kept.map_or_else(
         || transcript.with_extension(format!("memo-{stamp}")),
         Path::to_path_buf,
@@ -96,25 +88,71 @@ pub fn folded<F: Kept, R>(
     let memo = MEMO
         .with_borrow_mut(|m| m.remove(&memo_key))
         .and_then(|b| b.downcast::<Entry<F>>().ok())
-        .map(|b| *b)
-        .filter(|e| valid(&e.head));
-    let (mut entry, mut write) = match memo {
-        Some(e) => (e, false),
-        None => match kept.and_then(|k| read_kept::<F>(k, stamp)) {
-            Some(e) if valid(&e.head) => (e, false),
-            _ => (
-                Entry {
-                    head: Head {
-                        dev: meta.dev(),
-                        ino: meta.ino(),
-                        ..Head::default()
-                    },
-                    facts: F::default(),
-                },
-                true,
-            ),
-        },
+        .map(|b| *b);
+    let mut lines = |f: &mut F, block: &[u8]| {
+        for raw in block.split(|b| *b == b'\n').filter(|l| !l.is_empty()) {
+            step(f, raw);
+        }
     };
+    let (entry, carry, read) = grown(transcript, (kept, stamp), memo, &mut lines)?;
+    let out = if carry.is_empty() {
+        answer(&entry.facts)
+    } else {
+        let mut now = entry.facts.clone();
+        lines(&mut now, &carry);
+        answer(&now)
+    };
+    MEMO.with_borrow_mut(|m| m.insert(memo_key, Box::new(entry)));
+    Ok((out, read))
+}
+
+// [`folded`] for a reader of many transcripts, each once: nothing is held in memory after the call, the facts are given whole, and
+// `step` takes a block of whole lines at a time, the `\n` between them left in, so that a search passes over a block and not a line.
+//
+// # Errors
+// The transcript cannot be opened, or a read of it fails.
+pub fn folded_once<F: Kept>(
+    transcript: &Path,
+    kept: Option<&Path>,
+    stamp: &str,
+    step: &mut dyn FnMut(&mut F, &[u8]),
+) -> io::Result<(F, u64)> {
+    let (mut entry, carry, read) = grown(transcript, (kept, stamp), None, step)?;
+    if !carry.is_empty() {
+        step(&mut entry.facts, &carry);
+    }
+    Ok((entry.facts, read))
+}
+
+// The facts of `transcript` folded to its last whole line, from `memo`, else from those kept, else afresh, and kept again where they
+// grew; the bytes after that line; and the bytes read.
+fn grown<F: Kept>(
+    transcript: &Path,
+    (kept, stamp): (Option<&Path>, &str),
+    memo: Option<Entry<F>>,
+    step: &mut dyn FnMut(&mut F, &[u8]),
+) -> io::Result<(Entry<F>, Vec<u8>, u64)> {
+    let mut file = File::open(transcript)?;
+    let meta = file.metadata()?;
+    let valid = |e: &Entry<F>| {
+        let h = &e.head;
+        h.dev == meta.dev()
+            && h.ino == meta.ino()
+            && h.len <= meta.len()
+            && tail_of(&file, h.len) == h.tail
+    };
+    let held = memo
+        .filter(valid)
+        .or_else(|| kept.and_then(|k| read_kept::<F>(k, stamp)).filter(valid));
+    let mut write = held.is_none();
+    let mut entry = held.unwrap_or_else(|| Entry {
+        head: Head {
+            dev: meta.dev(),
+            ino: meta.ino(),
+            ..Head::default()
+        },
+        facts: F::default(),
+    });
     file.seek(SeekFrom::Start(entry.head.len))?;
     let (mut carry, mut chunk, mut read) = (Vec::new(), vec![0; CHUNK], 0u64);
     loop {
@@ -127,11 +165,7 @@ pub fn folded<F: Kept, R>(
         let Some(last) = memchr::memrchr(b'\n', &carry) else {
             continue;
         };
-        for raw in carry[..last].split(|b| *b == b'\n') {
-            if !raw.is_empty() {
-                step(&mut entry.facts, raw);
-            }
-        }
+        step(&mut entry.facts, &carry[..last]);
         entry.head.len += last as u64 + 1;
         carry.drain(..=last);
         write = true;
@@ -142,15 +176,7 @@ pub fn folded<F: Kept, R>(
             write_kept(k, stamp, &entry);
         }
     }
-    let out = if carry.is_empty() {
-        answer(&entry.facts)
-    } else {
-        let mut now = entry.facts.clone();
-        step(&mut now, &carry);
-        answer(&now)
-    };
-    MEMO.with_borrow_mut(|m| m.insert(memo_key, Box::new(entry)));
-    Ok((out, read))
+    Ok((entry, carry, read))
 }
 
 // The entry kept at `at` if it is whole and of `stamp`: a first line `<stamp> <dev> <ino> <len> <tail>`, the facts' lines, and a

@@ -47,7 +47,7 @@ fn fixture(name: &str, now: SystemTime) -> l7r_os::tempdir::TempDir {
     d
 }
 
-fn reads() -> HashMap<String, usize> {
+fn reads() -> HashMap<String, u64> {
     READS.with(|r| {
         r.borrow()
             .iter()
@@ -64,8 +64,12 @@ fn each_transcript_is_read_once_and_an_old_one_not_at_all() {
     let window = (secs(now) - 3600.0, secs(now) + 60.0);
     let got = read_subagents(&["s".to_owned()], &d, window);
     let n = reads();
-    assert_eq!(n.get("s.jsonl"), Some(&1), "{n:?}");
-    assert_eq!(n.get("agent-new.jsonl"), Some(&1), "{n:?}");
+    let len = |p: &str| std::fs::metadata(d.join("p").join(p)).unwrap().len();
+    assert_eq!(n.get("s.jsonl"), Some(&len("s.jsonl")), "{n:?}");
+    assert_eq!(
+        n.get("agent-new.jsonl"),
+        Some(&len("s/subagents/agent-new.jsonl"))
+    );
     assert_eq!(n.get("agent-old.jsonl"), None, "{n:?}");
     // the one pass reads the enqueue rows, the calls and the usage alike
     assert!(got.enqueued.contains_key("toolu_q"), "{:?}", got.enqueued);
@@ -84,25 +88,6 @@ fn an_unbounded_window_reads_an_old_transcript() {
     READS.with(|r| r.borrow_mut().clear());
     let got = read_subagents(&["s".to_owned()], &d, (f64::MIN, f64::MAX));
     let n = reads();
-    assert_eq!(n.get("agent-old.jsonl"), Some(&1), "{n:?}");
+    assert!(n["agent-old.jsonl"] > 0, "{n:?}");
     assert_eq!(got.calls["old"], 1);
-}
-
-// Red if a piece were cut inside a line, or a row longer than a piece dropped: a call's command or its tokens would be lost there.
-#[test]
-fn a_transcript_is_given_in_pieces_that_end_where_a_line_does() {
-    let d = crate::checks::scratch("where-pieces");
-    let p = d.join("s.jsonl");
-    std::fs::write(&p, b"ab\ncd\n0123456789\ne\xff").unwrap();
-    let of = |piece: usize, p: &std::path::Path| {
-        let mut out = Vec::new();
-        pieces(p, piece, &mut |t| out.push(t.to_owned()));
-        out
-    };
-    assert_eq!(of(5, &p), ["ab\ncd\n", "0123456789\n", "e\u{fffd}"]);
-    assert_eq!(of(100, &p), ["ab\ncd\n0123456789\ne\u{fffd}"]);
-    // an empty one is given once, so its session is named with no calls, and one that is not there is not given
-    std::fs::write(&p, "").unwrap();
-    assert_eq!(of(5, &p), [""]);
-    assert_eq!(of(5, &d.join("none")), Vec::<String>::new());
 }

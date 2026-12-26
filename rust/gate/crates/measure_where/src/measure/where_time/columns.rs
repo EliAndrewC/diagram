@@ -28,7 +28,6 @@
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
-use std::io::{BufRead, BufReader};
 use std::path::Path;
 use std::sync::LazyLock;
 
@@ -41,9 +40,8 @@ use super::super::events::{
     cmp_f, fixed, get, is, names, or_s, re, t_of, ts, Event, Raised, Tally, Word,
 };
 use super::super::feature_report::tables::OLD_FEATURE_STEP;
-use super::super::lean;
-use super::super::shared::program;
 use super::task_at;
+use kept_rows::Said;
 
 // The runs table's buckets, in the guard's table's order, compile after tests, the hook suites and map generation after it.
 pub const RUN_COLUMNS: [&str; 11] = [
@@ -161,28 +159,6 @@ pub fn default_goal(makefile: &str) -> String {
     first
 }
 
-// A main transcript's `queue-operation` `enqueue` rows naming a `<tool-use-id>` into `out`: tool-use id -> when it queued its run's
-// notice, the first kept. A row that is no JSON, or names no time, is skipped: a transcript the session is still writing can end on
-// half a row. `lines` are those [`marked::lines`] marks; the rows wanted are marked [`marked::ENQUEUE`].
-fn enqueue_rows(lines: &[(&str, u8)], out: &mut HashMap<String, f64>) {
-    for line in marked::of(lines, marked::ENQUEUE) {
-        let Ok(Value::Object(row)) = serde_json::from_str::<Value>(line) else {
-            continue;
-        };
-        let of = |k: &str| row.get(k).and_then(Value::as_str);
-        let (Some(content), Some(at)) = (of("content"), of("timestamp").and_then(|t| ts(t).ok()))
-        else {
-            continue;
-        };
-        if of("type") != Some("queue-operation") {
-            continue;
-        }
-        if let Ok(Some(c)) = TOOL_USE.captures(content) {
-            out.entry(c[1].to_owned()).or_insert(at);
-        }
-    }
-}
-
 // `TaskStop` call id -> the background task it stopped, from each session's transcript and its subagents'
 // (`<projects>/*/<sid>.jsonl`, `<projects>/*/<sid>/subagents/*.jsonl`). A stopped run sends no notice, so without this it would be
 // booked open to the window's end. `KillShell` is another name of the tool.
@@ -193,8 +169,8 @@ pub fn stopped(sids: &[String], projects: &Path) -> HashMap<String, String> {
 
 #[cfg(test)]
 thread_local! {
-    // Each transcript's reads in this thread, a test's count of what the readers re-read.
-    pub static READS: std::cell::RefCell<HashMap<std::path::PathBuf, usize>> = std::cell::RefCell::default();
+    // The bytes read of each transcript in this thread, a test's count of what the readers re-read; the rows kept of it are not counted.
+    pub static READS: std::cell::RefCell<HashMap<std::path::PathBuf, u64>> = std::cell::RefCell::default();
 }
 
 // The slack before the window, seconds. A transcript last written more than this before the window's start is not read, since those
@@ -212,37 +188,10 @@ fn before(path: &Path, lo: f64) -> bool {
     lo > f64::MIN && modified.is_some_and(|d| d.as_secs_f64() < lo - SLACK_S)
 }
 
-// How much of a transcript is held at once. The longest are hundreds of megabytes and a row a few kilobytes; a row longer than this is
-// held whole all the same. GUESS, a knob.
-// PROCESS: NONE
-const PIECE: usize = 1 << 20;
-
-// The text of the transcript at `path` given to `each` in pieces of about `piece` bytes, each ending where a line does; an empty one is
-// given once, as an empty text. One that cannot be opened is not given at all, and one that cannot be read on ends there; invalid UTF-8
-// is replaced. Each transcript read is counted in a test ([`READS`]).
-fn pieces(path: &Path, piece: usize, each: &mut dyn FnMut(&str)) {
-    let Ok(mut file) = std::fs::File::open(path).map(BufReader::new) else {
-        return;
-    };
-    #[cfg(test)]
-    READS.with(|r| *r.borrow_mut().entry(path.to_path_buf()).or_default() += 1);
-    let mut held = Vec::with_capacity(piece);
-    loop {
-        let more = file.read_until(b'\n', &mut held).unwrap_or(0) > 0;
-        if !more || held.len() >= piece {
-            each(&String::from_utf8_lossy(&held));
-            held.clear();
-        }
-        if !more {
-            return;
-        }
-    }
-}
-
 // What [`read_subagents`] reads of the transcripts.
 #[derive(Debug, Default)]
 pub struct Subagents {
-    // tool-use id -> when the main transcript queued its run's notice ([`enqueue_rows`]).
+    // tool-use id -> when the main transcript queued its run's notice ([`Said::Enqueued`]).
     pub enqueued: HashMap<String, f64>,
     // [`stopped`]'s map.
     pub stopped: HashMap<String, String>,
@@ -263,38 +212,9 @@ pub struct Subagents {
     pub commands: HashMap<Word, Word>,
 }
 
-// What one line of a transcript that names a tool says: when a background run's notice was queued, a `Bash` call's command, and the
-// background task that a `TaskStop` stopped. It is read for these fields alone, because a tool result's text is long: it is scanned, never
-// built.
-fn tool_line(
-    line: &str,
-    queued: &mut HashMap<String, f64>,
-    commands: &mut HashMap<Word, Word>,
-    stopped: &mut HashMap<String, String>,
-) {
-    let Some(row) = lean::tool_row(line) else {
-        return;
-    };
-    if let (Some("queued_command"), Some(prompt), Some(Ok(at))) =
-        (row.kind.get(), row.prompt.get(), row.at.get().map(ts))
-    {
-        if let Ok(Some(c)) = TOOL_USE.captures(prompt) {
-            queued.entry(c[1].to_owned()).or_insert(at);
-        }
-    }
-    for b in &row.blocks {
-        if let (Some("Bash"), Some(id), Some(cmd)) = (b.name.get(), b.id.get(), b.command.get()) {
-            commands.insert(id.into(), program::kept(cmd).into());
-            continue;
-        }
-        if let (Some(id), Some(task)) = (b.id.get(), b.task_id.get().or_else(|| b.shell_id.get())) {
-            stopped.insert(id.to_owned(), task.to_owned());
-        }
-    }
-}
-
 // Everything the reports read of the transcripts, in one pass, so that each is read once a report; one last written before `window`
-// is not read at all ([`SLACK_S`]).
+// is not read at all ([`SLACK_S`]). What a transcript says is kept beside it, so a later report reads only what was added since
+// ([`kept_rows`]).
 //
 // A subagent's background run is ended by `queued`: the `queued_command` attachment of its transcript naming its `<tool-use-id>`,
 // the first kept. A subagent has no prompt line and its session's transcript no enqueue row for it, so without this a builder's
@@ -316,18 +236,27 @@ pub fn read_subagents(sids: &[String], projects: &Path, window: (f64, f64)) -> S
                     tokens.read(&path, "", window);
                     continue;
                 }
-                // a piece at a time: what one piece says of a call or a message is kept in the maps the next adds to
-                pieces(&path, PIECE, &mut |text| {
-                    // each line holding a word read for, found in one pass and cut once
-                    let lines = marked::lines(text);
-                    tokens.read_marked(&path, &lines, window);
-                    if i == 0 {
-                        enqueue_rows(&lines, &mut enqueued);
+                let Some(rows) = kept_rows::of_file(&path, &dir.join(sid), i == 0) else {
+                    continue;
+                };
+                tokens.add(&path, &rows, window);
+                for row in rows.each() {
+                    match row {
+                        Said::Enqueued(id, at) => {
+                            enqueued.entry(id).or_insert(at);
+                        }
+                        Said::Queued(id, at) => {
+                            queued.entry(id).or_insert(at);
+                        }
+                        Said::Command(id, kept) => {
+                            commands.insert(id.as_str().into(), kept.into());
+                        }
+                        Said::Stopped(id, task) => {
+                            out.insert(id, task);
+                        }
+                        Said::Usage(_) => {}
                     }
-                    for line in marked::of(&lines, marked::TOOL) {
-                        tool_line(line, &mut queued, &mut commands, &mut out);
-                    }
-                });
+                }
             }
         }
     }
@@ -900,6 +829,7 @@ pub fn scratch_note(spans: &[(f64, f64)], from: f64) -> String {
 }
 
 mod flight;
+mod kept_rows;
 pub mod marked;
 pub mod ran;
 pub mod spent;

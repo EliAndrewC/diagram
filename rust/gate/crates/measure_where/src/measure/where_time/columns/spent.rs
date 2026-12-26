@@ -30,19 +30,14 @@
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
-use std::sync::LazyLock;
 
-use l7r_event_log::guards::event_log_hooks::session_names;
 use serde_json::Value;
 
-use super::super::super::events::{fixed, get, hhmm, is, or_s, t_of, ts, Event, Raised, Word};
+use super::super::super::events::{fixed, get, hhmm, is, or_s, t_of, Event, Raised, Word};
 use super::super::super::feature_report::tables::round_key;
-use super::super::super::lean::{
-    self,
-    raw::{Key, Raw},
-};
 use super::super::task_at;
-use super::{marked, Agent};
+use super::kept_rows::{self, Said};
+use super::Agent;
 
 // An agent's tokens: fresh input, cache read, cache written, and output - its own model calls', the top level of each call's usage -
 // and apart from them its advisor calls'.
@@ -90,7 +85,7 @@ impl Tok {
     }
 
     // A transcript row's `message.usage`: its top level, and its `advisor_message` iterations apart.
-    fn of_usage(u: &Value) -> Self {
+    pub(super) fn of_usage(u: &Value) -> Self {
         let n = |v: &Value, k: &str| v.get(k).and_then(Value::as_f64).unwrap_or(0.0);
         let adv = u
             .get("iterations")
@@ -182,104 +177,41 @@ pub struct Call {
     pub model: Word,
 }
 
-// A transcript row's tool calls, from its `message.content`: (tool-use id, the tasks its input names), in order.
-fn uses_of(content: Option<&Value>) -> Vec<(Word, Vec<String>)> {
-    let blocks = content.and_then(Value::as_array);
-    blocks
-        .into_iter()
-        .flatten()
-        .filter(|b| b.get("type").and_then(Value::as_str) == Some("tool_use"))
-        .filter_map(|b| {
-            let id = b.get("id").and_then(Value::as_str)?;
-            let name = b.get("name").and_then(Value::as_str).unwrap_or_default();
-            let input = b.get("input").cloned().unwrap_or(Value::Null);
-            Some((id.into(), session_names(name, &input)))
-        })
-        .collect()
-}
-
-// One usage row inside the window: its message id, time, tokens, the model it names ([`NO_MODEL`] none) and, where asked, its
-// `message.content`.
-struct Usage {
-    id: String,
-    at: f64,
-    tok: Tok,
-    model: Word,
-    content: Option<Value>,
-}
-
-// A row's `"timestamp":`, its finder built once.
-static TIMESTAMP: LazyLock<Key> = LazyLock::new(|| Key::new("timestamp"));
-
-// A transcript's usage rows inside the window, each `message.content` read where `content` (a session's own transcript: its tool
-// calls). Each row is read for those fields alone ([`lean::usage_row`]): a subagent's content, its longest part, is scanned and never
-// built. Its lines are those [`marked::lines`] marks [`marked::USAGE`]: every line writing `"usage"`.
-fn usage_rows(lines: &[(&str, u8)], (lo, hi): (f64, f64), content: bool) -> Vec<Usage> {
-    let mut out = Vec::new();
-    // a row's time read raw first: a row every `"timestamp":` of which is outside the window, no time or no text is one the reading
-    // below drops, so it is never scanned (`lean::raw`'s doc says why its top-level time is among them)
-    let outside = |r: Raw<'_>| match r {
-        Raw::Text(t) => ts(t).map_or(true, |at| !(lo..=hi).contains(&at)),
-        Raw::Other => true,
-        Raw::Escaped => false,
-    };
-    for line in
-        marked::of(lines, marked::USAGE).filter(|l| !lean::raw::every(l, &TIMESTAMP, outside))
-    {
-        let Some(row) = lean::usage_row(line, content) else {
-            continue;
-        };
-        let (Some(id), Some(u), Some(Ok(at))) = (
-            row.id.get(),
-            row.usage.as_ref(),
-            row.timestamp.get().map(ts),
-        ) else {
-            continue;
-        };
-        if (lo..=hi).contains(&at) {
-            out.push(Usage {
-                id: id.to_owned(),
-                at,
-                tok: Tok::of_usage(u),
-                model: row.model.get().unwrap_or(NO_MODEL).into(),
-                content: row.content,
-            });
-        }
-    }
-    out
-}
-
 impl Tokens {
     // The rows of `text`, `path`'s, inside `window`: a subagent's transcript (`subagents/agent-<aid>.jsonl`) under its agent, a
     // session's own (`<sid>.jsonl`) under its session.
     pub fn read(&mut self, path: &Path, text: &str, window: (f64, f64)) {
-        self.read_marked(path, &marked::lines(text), window);
+        let mut rows = kept_rows::Rows::default();
+        rows.read(text, kept_rows::reads(path, false));
+        self.add(path, &rows, window);
     }
 
-    // [`Self::read`] over `text`'s lines as [`marked::lines`] gave them, so a reader of the other words cuts the text once.
-    pub fn read_marked(&mut self, path: &Path, lines: &[(&str, u8)], window: (f64, f64)) {
-        let name = path
-            .file_name()
-            .and_then(|n| n.to_str())
-            .unwrap_or_default();
-        let Some(stem) = name.strip_suffix(".jsonl") else {
+    // [`Self::read`] of rows already read of `path`.
+    pub(super) fn add(&mut self, path: &Path, rows: &kept_rows::Rows, (lo, hi): (f64, f64)) {
+        let Some(stem) = kept_rows::stem(path) else {
             return;
         };
+        let inside = rows.each().filter_map(|r| match r {
+            Said::Usage(u) if (lo..=hi).contains(&u.at) => Some(u),
+            _ => None,
+        });
         if let Some(aid) = stem.strip_prefix("agent-") {
             let msgs = self.by_aid.entry(aid.to_owned()).or_default();
-            for u in usage_rows(lines, window, false) {
-                msgs.entry(u.id).or_insert((u.tok, u.model, u.at));
+            for u in inside {
+                msgs.entry(u.id)
+                    .or_insert_with(|| (u.tok, u.model.as_str().into(), u.at));
             }
         } else {
             let msgs = self.by_sid.entry(stem.to_owned()).or_default();
-            for u in usage_rows(lines, window, true) {
+            for u in inside {
                 let call = msgs.entry(u.id).or_insert_with(|| Call {
                     at: u.at,
                     tok: u.tok,
                     uses: Vec::new(),
-                    model: u.model,
+                    model: u.model.as_str().into(),
                 });
-                call.uses.extend(uses_of(u.content.as_ref()));
+                let uses = u.uses.into_iter();
+                call.uses.extend(uses.map(|(id, named)| (id.into(), named)));
                 // most calls use one tool, and a list grown for one holds room for four
                 call.uses.shrink_to_fit();
             }

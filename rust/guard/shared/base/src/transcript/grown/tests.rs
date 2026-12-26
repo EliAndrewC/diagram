@@ -1,7 +1,7 @@
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use super::{folded, forget, kept_at, stamp, Kept};
+use super::{folded, folded_once, forget, kept_at, stamp, Kept};
 
 // A test's facts: every line, in order.
 #[derive(Clone, Default, Debug, PartialEq)]
@@ -152,4 +152,29 @@ fn a_rewrite_or_a_torn_kept_file_is_folded_afresh() {
     let line = super::finder(b"line");
     assert!(line.find(b"a \xff line").is_some() && line.find(b"a lane").is_none());
     assert!(fold(&d.join("gone.jsonl")).is_err());
+}
+
+// A reader of many transcripts gets the same facts as `folded`, reads only what was appended, and leaves nothing in the process's memory:
+// red if its kept file were not the one read back, a block were cut inside a line, or a line not ended yet were kept.
+#[test]
+fn a_fold_of_many_transcripts_holds_none_of_them() {
+    let (_d, t) = world("once");
+    let once = |t: &Path| {
+        let step = &mut |f: &mut Lines, block: &[u8]| {
+            let text = String::from_utf8_lossy(block).into_owned();
+            f.0.extend(text.lines().map(String::from));
+        };
+        let (facts, n) = folded_once(t, kept_at(t, "once").as_deref(), &stamp(&["v1"]), step)?;
+        std::io::Result::Ok((facts.0.len(), n))
+    };
+    grow(&t, &format!("{}line 3", lines(0..3)));
+    assert_eq!(once(&t).unwrap(), (4, 27));
+    assert_eq!(once(&t).unwrap(), (4, 6));
+    grow(&t, "\n");
+    assert_eq!(once(&t).unwrap(), (4, 7));
+    assert_eq!(once(&t).unwrap(), (4, 0));
+    // the kept file alone remembers it
+    std::fs::remove_file(kept_at(&t, "once").unwrap()).unwrap();
+    assert_eq!(once(&t).unwrap(), (4, 28));
+    assert!(once(&t.with_file_name("gone.jsonl")).is_err());
 }
