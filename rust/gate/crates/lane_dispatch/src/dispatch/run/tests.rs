@@ -455,6 +455,34 @@ fn the_run_list_ticked_whole_is_said_once_on_develop_and_once_on_main() {
     assert!(landed(&common, now).is_empty());
 }
 
+// Catches a run list of tasks with files of their own never said to have landed (S1817).
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
+#[test]
+fn a_finished_task_with_a_file_of_its_own_counts_as_ticked() {
+    let (t, common) = repo("s1817-landed");
+    for (dir, id) in [
+        ("open/features/477-lane/tasks", "F477.T1"),
+        ("open/features/477-lane/tasks/closed", "F477.T2"),
+        ("open/standalone-tasks", "S3"),
+        ("closed/standalone-tasks", "S4"),
+    ] {
+        let dir = t.path().join("specs").join(dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let text = format!("---\nid: {id}\ntitle: a\n---\n");
+        std::fs::write(dir.join(format!("{id}.md")), text).unwrap();
+    }
+    git(t.path(), &["add", "-A"]);
+    git(t.path(), &["commit", "-q", "-m", "tasks"]);
+    git(t.path(), &["branch", "develop"]);
+    let on = |key: &str, id: &str| ticked_on(&common, "develop", key, &[id.to_owned()]);
+    assert!(on("477", "T2"));
+    assert!(on("standalone", "S4"));
+    assert!(!on("477", "T1"));
+    assert!(!on("standalone", "S3"));
+    run_list(&common, &["standalone S4", "477 T2"], "u1");
+    assert_eq!(landed(&common, "2026-12-25T23:00:00Z").len(), 2);
+}
+
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
 #[test]
 fn a_list_set_again_before_it_lands_keeps_its_landing_owed() {

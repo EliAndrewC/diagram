@@ -23,6 +23,7 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_records::features::task_view;
 use serde_json::{json, Value};
 
 use super::{resume, said, DISPATCHED, ENDED, RESUMES, WHY};
@@ -240,8 +241,9 @@ fn bundle(at: At<'_>, lines: &[Value], tries: &[&Value], mark: &str) -> Result<P
     Ok(file)
 }
 
-// The lines that brief the task `name`: each of its ids' box in `tree`'s `specs/open/features/<feature>-*` tasks files, and its repair's entry.
-fn task_lines(common: &Path, tree: &Path, name: &str) -> String {
+// The lines that brief the task `name`: each of its ids' box in `tree`'s `specs/open/features/<feature>-*` tasks files, or the line
+// that its own file stands for, and its repair's entry.
+pub(super) fn task_lines(common: &Path, tree: &Path, name: &str) -> String {
     let (feature, ids) = feature_ids(name);
     let files = |dir: &Path| -> Vec<PathBuf> {
         let all = std::fs::read_dir(dir).into_iter().flatten().flatten();
@@ -251,14 +253,19 @@ fn task_lines(common: &Path, tree: &Path, name: &str) -> String {
     };
     let opening = format!("{feature}-");
     let mut texts = String::new();
-    // in either layout of `specs/`
-    for spec in l7r_gate_core::spec_dir::all(tree) {
+    // in either layout of `specs/`, the standalone tasks' home among them
+    let home = l7r_gate_core::spec_dir::dir(tree, l7r_text::names::STANDALONE);
+    let specs = l7r_gate_core::spec_dir::all(tree).into_iter();
+    for spec in specs.chain([home]) {
         let ours = l7r_gate_core::spec_dir::name(&spec).starts_with(&opening);
         if ours {
             for f in std::iter::once(spec.join("tasks.md")).chain(files(&spec.join("tasks"))) {
                 texts.push_str(&std::fs::read_to_string(f).unwrap_or_default());
                 texts.push('\n');
             }
+            // a task with a file of its own, as the line it stands for
+            let own = task_view::of_dir(&spec);
+            texts.extend(own.iter().map(task_view::line));
         }
     }
     let mut out: Vec<String> = ids

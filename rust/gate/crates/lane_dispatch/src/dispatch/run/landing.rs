@@ -6,6 +6,7 @@ use std::path::Path;
 
 use l7r_lane::lane_wake::INFO;
 use l7r_lane::pool_hold::run::Run;
+use l7r_records::features::{lookup, task_view};
 use serde_json::{json, Value};
 
 use super::{said, BRANCHES, LANDED, LISTED, WHY};
@@ -35,7 +36,7 @@ fn by_feature(names: &[String]) -> Vec<(String, Vec<String>)> {
 }
 
 // The ids ticked in feature `feature`'s `specs/open/features/<feature>-*` files (its tasks.md, its parts and its archive) on `branch` under
-// `common`, by one `git grep`; none where git cannot run.
+// `common`, by one `git grep`, and those of its finished tasks with a file of their own ([`filed`]); none where git cannot run.
 fn ticked_ids(common: &Path, branch: &str, feature: &str) -> Vec<String> {
     // the feature's directory in either layout of `specs/`
     let specs = l7r_gate_core::spec_dir::pathspecs_of(feature);
@@ -45,10 +46,21 @@ fn ticked_ids(common: &Path, branch: &str, feature: &str) -> Vec<String> {
     ask.args([branch, "--"]).args(&specs);
     let out = l7r_gate_core::spawn::output(&mut ask);
     let Ok(out) = out else { return Vec::new() };
-    String::from_utf8_lossy(&out.stdout)
-        .lines()
-        .filter_map(|l| l.split_once(']').map(|(_, id)| id.trim().to_owned()))
-        .collect()
+    let mut ids = filed(common, branch, feature);
+    let lines = String::from_utf8_lossy(&out.stdout);
+    let boxes = lines.lines().filter_map(|l| l.split_once(']'));
+    ids.extend(boxes.map(|(_, id)| id.trim().to_owned()));
+    ids
+}
+
+// The ids of the finished tasks of feature `feature` that have a file of their own on `branch`; the standalone ones, for their key.
+fn filed(common: &Path, branch: &str, feature: &str) -> Vec<String> {
+    let Ok(home) = lookup::feature(lookup::At::Rev(common, branch), feature) else {
+        return Vec::new();
+    };
+    let files = task_view::of_named(common, branch, &home.name);
+    let done = files.iter().filter(|f| !f.open);
+    done.map(|f| task_view::own_id(f).to_owned()).collect()
 }
 
 // The ids ticked ([`ticked_ids`]) by branch and feature, as the branches stood at `tips`: kept from one sweep to the next, since lists set

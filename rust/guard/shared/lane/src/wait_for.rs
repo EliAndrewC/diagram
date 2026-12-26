@@ -20,6 +20,8 @@ use serde_json::Value;
 
 use l7r_base::state::field;
 use l7r_lane_facts::wait_cond::{parse, Cond};
+use l7r_records::features::lookup;
+use l7r_text::py_text::is_standalone;
 
 // The branch a task's line is filed onto.
 pub const DEVELOP: &str = "develop";
@@ -108,6 +110,15 @@ fn on_develop(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<S
     if !matches!(code, Some(0 | 1)) {
         return Err(format!("{DEVELOP}'s task lines cannot be read: {err}"));
     }
+    // a task with no box there may be a file of its own
+    let filed = |t: &String| {
+        let word = if is_standalone(t) {
+            t.clone()
+        } else {
+            format!("F{feature}.{t}")
+        };
+        lookup::task(lookup::At::Rev(common, DEVELOP), &word).is_ok()
+    };
     let found = |t: &String| {
         out.lines()
             // the id is the first word past the box's `]`, whether `[ ]` or `[x]`
@@ -116,6 +127,7 @@ fn on_develop(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<S
                     .and_then(|(_, id)| id.split_whitespace().next())
                     == Some(t.as_str())
             })
+            || filed(t)
     };
     let (_, tip, _) = git(common, &["rev-parse", DEVELOP]);
     Ok(tasks.iter().all(found).then(|| {

@@ -6,9 +6,10 @@
 //
 // - a pages tree with nobody in it that holds work `staging` lacks, commits or changed files (`l7r_gate_pages::trees::filed`): the
 //   work is nearly done, and nothing else would finish it;
-// - an open research task, in the policy's order (`policy::rank`, the names of `make prioritize` first): one whose line on `staging`
-//   carries `[kind: docs/map]`, that no hold names, whose waits are met ([`waits`], and the queue's own `readings::waits_on`), and that
-//   nobody has taken ([`taken`]). Work on the drawings or the engine carries another kind, so it is never offered here.
+// - an open research task, in the policy's order (`policy::rank`, the names of `make prioritize` first): one whose line on `staging`,
+//   or the line that its own file stands for ([`tasks`]), carries `[kind: docs/map]`, that no hold names, whose waits are met ([`waits`],
+//   and the queue's own `readings::waits_on`), and that nobody has taken ([`taken`]). Work on the drawings or the engine carries another
+//   kind, so it is never offered here.
 //
 // While the research switch reads `deferred`, a task that searches the internet for new sources is passed over as any held one is
 // (`pool_hold::category`); work on the record goes on. Nothing is looked for under a pause of the pool or with every place filled.
@@ -20,7 +21,8 @@ use l7r_gate_core::page_queue::occupied;
 use l7r_gate_pages::trees;
 use l7r_lane::pool_hold;
 use l7r_queue::builder_queue::{light::RESEARCH, policy, readings};
-use l7r_records::features::lookup::task_file;
+use l7r_records::features::lookup::{features, task_file, At, Which};
+use l7r_records::features::task_view;
 use l7r_text::layout::Layout;
 use l7r_text::names::STANDALONE;
 use l7r_text::py_text::is_standalone;
@@ -126,6 +128,24 @@ fn boxes(clone: &Path) -> BTreeMap<String, String> {
     features
 }
 
+// The folder of the standalone tasks, which no listing of the features holds.
+const HOME: &str = "standalone-tasks";
+
+// [`boxes`] with the open tasks that have a file of their own, each as the line it stands for: the features' and the standalone ones, the
+// way the builders' ranking reads them (`task_view`).
+fn tasks(clone: &Path) -> BTreeMap<String, String> {
+    let mut all = boxes(clone);
+    let open = features(At::Rev(clone, STAGING), Which::Open).unwrap_or_default();
+    let mut names: Vec<&str> = open.iter().map(|f| f.name.as_str()).collect();
+    names.push(HOME);
+    let files = task_view::of_names(clone, STAGING, &names);
+    for (name, own) in names.into_iter().zip(files) {
+        let lines = task_view::lines(&own, true);
+        all.entry(name.to_owned()).or_default().push_str(&lines);
+    }
+    all
+}
+
 // The open task that waits on `task` (`507 T02`), as a brief's `Blocks:` line names it: the first task file on `staging` whose `waits-on:`
 // field has it, else the first open box of its own feature whose words wait on it. None where nobody waits.
 #[must_use]
@@ -182,7 +202,7 @@ fn open(common: &Path, taken: &BTreeSet<String>) -> Vec<String> {
     let holds = pool_hold::read(common);
     let mut lands = readings::Lands::new();
     let mut work = Vec::new();
-    for (dir, text) in boxes(&clone) {
+    for (dir, text) in tasks(&clone) {
         let dir = dir.as_str();
         let boxes = readings::open_boxes(&text);
         let spec = l7r_records::features::spec_dir::dir(&clone, dir);

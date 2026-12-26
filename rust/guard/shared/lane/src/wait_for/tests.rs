@@ -396,4 +396,24 @@ mod e2e {
         assert!(held("on-develop:484 T40").is_some());
         assert_eq!(held("on-develop:483 T40"), None);
     }
+
+    // Catches a wait on a task that is a file of its own running to its ceiling though develop holds the file (S1817).
+    // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+    #[test]
+    fn a_task_with_a_file_of_its_own_is_found_on_develop() {
+        let t = TempDir::new("wait-for-on-develop-file");
+        let (tree, common) = real(&t);
+        let files = [
+            ("specs/open/features/483-x/tasks/F483.T38.md", "x\n"),
+            ("specs/open/standalone-tasks/S7.md", "x\n"),
+            ("specs/closed/standalone-tasks/S8.md", "x\n"),
+        ];
+        let sha = commit(&tree, &files, "files");
+        set(&tree, "refs/heads/develop", &sha);
+        let held = |cond: &str| holds(&common, &parse(cond).unwrap().unwrap()).unwrap();
+        assert!(held("on-develop:483 T38").is_some());
+        assert!(held("on-develop:standalone S7 S8").is_some());
+        assert_eq!(held("on-develop:standalone S7 S9"), None);
+        assert_eq!(held("on-develop:483 T39"), None);
+    }
 }

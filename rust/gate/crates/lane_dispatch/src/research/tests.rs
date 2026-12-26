@@ -247,3 +247,54 @@ fn a_line_waits_on_the_tasks_and_queues_its_words_name_while_they_are_open() {
     assert_eq!(queue("P1+S1+C1, queue A, a day"), Some("A"));
     assert_eq!(queue("What queue B left"), None);
 }
+
+// Catches a research task that has a file of its own passed over, so that a free place stood empty and nothing said so (S1817).
+// Asserts COORDINATOR_KEPT_AWAKE.research_idle.
+#[test]
+fn a_task_with_a_file_of_its_own_is_offered_as_a_line_is() {
+    let s = Site::new("research-files", &[("507-dues", DUES)]);
+    let file = |at: &str, id: &str, fields: &str| {
+        let text =
+            format!("---\nid: {id}\ntitle: what the record lacks\ntype: Research\n{fields}---\n");
+        put(&s.main, &format!("specs/open/{at}/{id}.md"), &text);
+    };
+    let alone = "standalone-tasks";
+    file(alone, "S2", "kind: docs/map\nresearch: sources\n");
+    file(alone, "S3", "kind: local/map\n");
+    file(alone, "S4", "kind: docs/map\nwaits-on: S3\n");
+    file(alone, "S10", "kind: docs/map\nresearch: rendering\n");
+    file("features/508-x/tasks", "F508.T01", "kind: docs/map\n");
+    file(
+        "features/508-x/tasks",
+        "F508.T02",
+        "kind: docs/map\nwaits-on: F508.T01\n",
+    );
+    file(
+        "features/508-x/tasks/closed",
+        "F508.T03",
+        "kind: docs/map\n",
+    );
+    git(&s.main, &["add", "-A"]);
+    git(&s.main, &["commit", "-qm", "files"]);
+    git(&s.main, &["branch", "-f", "staging"]);
+    let mut offered = s.tasks();
+    offered.sort();
+    let all = [
+        "507 T02",
+        "507 T05",
+        "508 T01",
+        "standalone S10",
+        "standalone S2",
+    ];
+    assert_eq!(offered, all);
+    // a claim takes one, and the research switch holds the one that searches
+    let pages = s.made("pages");
+    commit(&pages);
+    s.takes("standalone S10 pages x\n");
+    assert!(!s.tasks().contains(&"standalone S10".to_owned()));
+    s.takes("");
+    s.set(r#"{"research": {"state": "deferred", "why": "w", "who": "E", "utc": "u"}}"#);
+    let held = s.tasks();
+    assert!(!held.contains(&"standalone S2".to_owned()));
+    assert!(held.contains(&"standalone S10".to_owned()));
+}

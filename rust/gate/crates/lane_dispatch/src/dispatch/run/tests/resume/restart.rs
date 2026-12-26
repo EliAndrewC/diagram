@@ -451,6 +451,31 @@ fn a_reviewer_that_does_not_end_is_ended_and_wakes_the_session() {
     hung("", "NONE");
 }
 
+// Catches a restart judged without the words of a task that has a file of its own (S1817; S128's restart review, 2026-12-25).
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_bundle_says_the_line_of_a_task_with_a_file_of_its_own() {
+    let h = spent("s1817-own-file");
+    for (dir, id) in [
+        ("open/features/478-lane/tasks", "F478.T2"),
+        ("open/standalone-tasks", "S3"),
+        ("closed/standalone-tasks", "S4"),
+    ] {
+        let dir = h.tree.join("specs").join(dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let text = format!("---\nid: {id}\ntitle: the words of {id}\ntype: Lane\n---\n");
+        std::fs::write(dir.join(format!("{id}.md")), text).unwrap();
+    }
+    let said = |name: &str| super::super::super::restart::task_lines(&h.common, &h.tree, name);
+    assert!(said("478 T2").ends_with("the words of F478.T2"));
+    assert!(said("standalone S3").ends_with("the words of S3"));
+    assert!(said("standalone S4").ends_with("the words of S4"));
+    // and one that is a line of a list still is
+    assert!(said("477 T16").contains("T16"));
+    assert!(!said("477 T16").contains("was not found"));
+    assert!(said("standalone S5").contains("was not found"));
+}
+
 // The bundle of a task whose line its tree does not hold says so, another feature's tasks never read for it, and an attempt the
 // runner ended says why.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.

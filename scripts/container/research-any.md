@@ -7,7 +7,9 @@ of this file opens `YOUR WORK:`, that is your work. Otherwise choose it yourself
 1. FINISHED WORK NOT ON STAGING IN THIS TREE: commits or changed files of an earlier session (`git log refs/heads/staging..HEAD`, `git
    status`). Merge staging in, finish what its last handoff or checks file says is left, and commit; then, where that completes the queues
    of a GitHub issue, draft the reply (below).
-2. AN OPEN RESEARCH TASK: `git grep -hE "^- \[ \] .*docs/map" refs/heads/staging -- specs`. The first that is free, in this order: a reply or
+2. AN OPEN RESEARCH TASK: `git grep -hE "^- \[ \] .*docs/map" refs/heads/staging -- specs`, and the
+   tasks with a file of their own, `git grep -lE "^kind: docs/map" refs/heads/staging -- specs/open` (one under `closed/` is done; its header's
+   `waits-on:` is its waits; `S<n>` is written `standalone S<n>` in the record below). The first that is free, in this order: a reply or
    follow-up whose queues are done, a correction, a queue, a feature's close. FREE is: its waits are met, no hold of `make pool-hold` names
    it or its category, it is no drawing or engine task (the GM holds those), and no line of `/diagram/.git/l7r-lane/research-taken.txt` names it with a tree
    where a session stands or work is unfiled. Take it before you start: `flock /diagram/.git/l7r-lane/research-taken.lock -c 'echo "<feature>
@@ -22,7 +24,8 @@ Doing it:
 - Before the last commit: `make record`, `make money-candidates CHECK=1`, `make question-sizes`, `make record-owed`, and the owed checks on
   what you changed, by this repository's agents, at most three at once. A round past its cap is not run again and goes to no arbiter: mend
   its open findings against the source and name the page.
-- Tick the task as its feature's done ones are, and commit. The end of your session files this tree onto staging; do not push.
+- Tick the task as its feature's done ones are, and commit. `make tick` does not take a standalone task, `S<n>`, yet (S1759): add
+  `verify: <what was verified>` to its file's header and `git mv` the file to `specs/closed/standalone-tasks/`. The end of your session files this tree onto staging; do not push.
 - A page image you rely on is cited by its one frame, `https://dl.ndl.go.jp/pid/<work>/1/<frame>`: `make archive URL=` then archives the
   frame's picture. A picture the archive cannot take (its row says `partial`: a whole work, an archive.org page, a crop read closer) is
   copied to `/diagram/.git/l7r-handoffs/kept/sources/<registry key>/`.
