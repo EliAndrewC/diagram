@@ -181,6 +181,7 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
   starting git dated; `kept-slow/` lists named), applied.
 - 2026-12-26, round 2 (the close): CHANGES REQUIRED, 2 items (S1483 holds two sixth tests; a dated note in `plan/m1-runner-run.md`),
   applied.
+- 2026-12-26, round 3 (the close): FAITHFUL.
 
 ## Assumptions
 
