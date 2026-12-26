@@ -233,6 +233,30 @@ fn a_search_waits_while_research_is_put_off_and_nothing_is_looked_for_under_a_pa
     assert_eq!(Site::new("research-none", &[]).look(), None);
 }
 
+// Catches a finished answer kept from the reader of its issue while other research takes the free places (S1428): the reply is ready the
+// moment its queues land, and then goes ahead of every other task but one of the priority's.
+// Asserts COORDINATOR_KEPT_AWAKE.research_idle.
+#[test]
+fn a_reply_whose_queues_have_landed_is_offered_before_other_research() {
+    // the fixtures' T90 is done, and T01 open where it is given
+    let reply = |on: &str| format!("T02 [kind: docs/map] The reply on diagram#50, after {on}");
+    let site = |tag: &str, debts: &[&str]| {
+        let other = [
+            "T01 [bugfix] [kind: docs/map] a correction",
+            "T02 [kind: docs/map] what the reply on dues left",
+        ];
+        Site::new(tag, &[("507-dues", &other), ("514-debts", debts)])
+    };
+    let landed = site("research-reply", &[&reply("T90")]);
+    assert_eq!(landed.tasks(), ["514 T02", "507 T01", "507 T02"]);
+    l7r_lane::pool_hold::run::write_priority(&landed.common(), &["507 T02".to_owned()], "u")
+        .unwrap();
+    assert_eq!(landed.tasks(), ["507 T02", "514 T02", "507 T01"]);
+    let writing = "T01 [kind: docs/map] S1+C1, queue A: interest";
+    let waiting = site("research-reply-waits", &[writing, &reply("T01")]);
+    assert_eq!(waiting.tasks(), ["507 T01", "507 T02", "514 T01"]);
+}
+
 // The forms the money features' lines are written in, each against the boxes open beside it.
 // Asserts COORDINATOR_KEPT_AWAKE.research_idle.
 #[test]

@@ -6,8 +6,8 @@
 //
 // - a pages tree with nobody in it that holds work `staging` lacks, commits or changed files (`l7r_gate_pages::trees::filed`): the
 //   work is nearly done, and nothing else would finish it;
-// - an open research task, in the policy's order (`policy::rank`, the names of `make prioritize` first): one whose line on `staging`,
-//   or the line that its own file stands for ([`tasks`]), carries `[kind: docs/map]`, that no hold names, whose waits are met ([`waits`],
+// - an open research task: the names of `make prioritize`, then each reply on an issue, then the rest in the policy's order
+//   (`policy::rank`). It is one whose line on `staging`, or the line that its own file stands for ([`tasks`]), carries `[kind: docs/map]`, that no hold names, whose waits are met ([`waits`],
 //   and the queue's own `readings::waits_on`), and that nobody has taken ([`taken`]). Work on the drawings or the engine carries another
 //   kind, so it is never offered here.
 //
@@ -198,6 +198,7 @@ fn open(common: &Path, taken: &BTreeSet<String>) -> Vec<String> {
     let holds = pool_hold::read(common);
     let mut lands = readings::Lands::new();
     let mut work = Vec::new();
+    let mut replies = BTreeSet::new();
     for (dir, text) in tasks(&clone) {
         let dir = dir.as_str();
         let boxes = readings::open_boxes(&text);
@@ -220,6 +221,9 @@ fn open(common: &Path, taken: &BTreeSet<String>) -> Vec<String> {
             {
                 continue;
             }
+            if reply(title) {
+                replies.insert(name);
+            }
             work.push(policy::Work {
                 key: key.clone(),
                 tasks: vec![id.clone()],
@@ -235,13 +239,24 @@ fn open(common: &Path, taken: &BTreeSet<String>) -> Vec<String> {
         }
     }
     let mut ranked = policy::rank(&policy::read(&clone).policy, work, &[], "");
-    policy::run::prioritized(&mut ranked, &pool_hold::run::standing_priority(common));
+    let first = pool_hold::run::standing_priority(common);
+    policy::run::prioritized(&mut ranked, &first);
+    // a stable sort, so the priority's names stay ahead of the replies
+    ranked.sort_by_key(|r| {
+        let name = r.work.name();
+        !(first.contains(&name) || replies.contains(&name))
+    });
     ranked.into_iter().map(|r| r.work.name()).collect()
 }
 
 // Whether a task's `title` says it is research: its kind tag ([`RESEARCH`]).
 fn research(title: &str) -> bool {
     matches!(l7r_os::change_kind::of(title), Some(Ok(t)) if t.written() == RESEARCH)
+}
+
+// Whether a task's `title` is the reply on a GitHub issue, in the words every research feature's line has for it.
+fn reply(title: &str) -> bool {
+    title.contains("The reply on diagram#")
 }
 
 // The words of `text`, each run of letters and digits.

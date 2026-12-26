@@ -1,6 +1,7 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 // THE RESEARCH PLACES KEPT FULL BY THE RUNNER. Beside its handouts of the pool's builders, where the `run-dispatch` knob is `runner`,
-// the runner gives a free research place what [`super::look`] names first: one start a sweep, so the next look sees the last one's tree.
+// the runner gives a free research place what [`super::look`] names first - unfiled work, then the priority's names, then a
+// reply on an issue, then the rest: one start a sweep, so the next look sees the last one's tree.
 //
 // - The start is `make page-session` in the coordinator's tree, on the general brief ([`super::BRIEF`]) with a last line that names the
 //   work, `YOUR WORK: ...`, its `Blocks:` line naming the open task that waits on that work ([`waited`]). The start claims the task it names (`l7r_gate_pages::taken`), as a start by hand does, so that no other session

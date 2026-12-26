@@ -220,3 +220,13 @@
 - **Taken**: `run_list` as it now reads: a line of the event `priority` in `builder-pool.log`, and no change where
   the line cannot be written.
 - **Reopens**: a priority lost that the log cannot give back.
+
+## A reply to an issue goes ahead of other research (2026-12-26, S1428)
+
+- **Weighed**: a further attempt after the hand-out of 2026-12-24 (in no task), not enough because it ranks a reply as any research task is: that order kept,
+  against a reply put first of the open tasks as soon as its queues have landed.
+- **Rejected**: ranked as any: the places can all be filled with queues, each longer than a reply, while a finished answer waits. On 2026-12-24
+  the pages for issues 50, 59 and 61 stood on `staging` by 10:07 AM ET and the replies were written at 3:25 PM, no program handing out
+  research until that evening.
+- **Taken**: `runner_dispatches` as it now reads; a name of `make prioritize` still goes before it.
+- **Reopens**: a reply whose waits are met that stands an hour (a GUESS) while another open task is given a research place.

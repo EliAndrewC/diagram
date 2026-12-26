@@ -588,6 +588,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S1428"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S1442"
     },
     {
@@ -1429,6 +1433,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "tests/hooks/test-pool-idle-hooks.sh"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S1428"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",

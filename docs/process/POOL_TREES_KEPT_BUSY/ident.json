@@ -3,6 +3,7 @@
   "summary": "A free pool tree is not left idle while a task is ready: the lane's runner or the watchdog's wake fills it",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S1428", "rule": "runner_dispatches", "figures": {"works": {"by_hand": "the session: over the last 7 days, reply tasks (a title with `The reply on diagram#`) whose last wait closed on staging and which got no research-started line in .git/l7r-lane/lane.jsonl within an hour (a GUESS) while another open task outside the priority got one; above 0 is a miss"}, "unbroken": {"by_hand": "the session: over the last 7 days, research-started lines naming a reply written while a pages tree with nobody in it held unfiled work with a try left, or a name of make prioritize was free to start; above 0 is a miss"}, "used": {"by_hand": "the session: over the last 7 days, research-started lines naming a reply task; none is a miss only where a reply task stood open with its waits met and research was not paused"}}},
     {
       "kind": "event",
       "case": "the pool trees idle more than 15% of the tree-minutes spanned by the last 50 landed tasks with the queue never short, or a free tree's pick left unbriefed past the watchdog's wake (GUESS)"
