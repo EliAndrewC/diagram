@@ -98,6 +98,11 @@ task under `PERF_OVER_BUGFIX_MIN` after class bugfix; the form's task is filed f
 stays past the test work's stop (FR-007) while compilation's amendment follows, and the session removes it when the GM says
 otherwise (FR-008), his words recorded: a change he directs changes the file.
 
+*Note, 2026-12-26 (the close; spec FR-007, FR-008, SC-006)*: the GM's word to stop is given, with no module in work. Compilation's
+amendment is not drafted here: he moved compiling into standalone tasks, which FR-008 names. So the `491 first` rank does not stay
+past the stop: the session takes it out when it closes the feature, from the record outside git that has held feature ranks since
+498 T08.
+
 ## Review history
 
 - 2026-12-16, round 1: CHANGES REQUIRED, 3 items (D5 branch coverage measured, fallback; D11 builder clause as he said;

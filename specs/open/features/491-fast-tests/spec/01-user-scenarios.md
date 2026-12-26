@@ -33,6 +33,8 @@ low-hanging fruit or the biggest intervention is clearly still the unit tests, b
    `hand_in` 268 s, `sync-with-main` 235 s, `review-gate` 183 s, land `file_staged` 130 s, `land-tooling` 103 s, lane `snapshot`
    92 s. Scenarios 1-3's design is a Rust module's; how a suite is refactored is the plan's, scenario 4 holding for it alike.
 
+At the close, 2026-12-26: what of scenarios 1 to 5 is met, and which standalone task holds the rest, is under FR-001 to FR-005.
+
 ### User Story 2 - Each landing measured before and after (Priority: P1)
 
 The GM: "that will be based on our measurements, presumably" (the focus).
@@ -59,6 +61,9 @@ The GM: "that will be based on our measurements, presumably" (the focus).
    `--test-threads=1`, the record's environment) summed by module, and each suite serially (`suite-cases.sh`), the host's load
    written beside it, in the same record directory.
 
+At the close, 2026-12-26: scenarios 2 and 4 are not yet met. The after figures standing are interim, and S1932 takes the last
+reading, not before 2026-12-28T10:44Z (FR-006).
+
 ### User Story 3 - The stop is the GM's, at his check-ins (Priority: P1)
 
 The GM: "once we get the tests down to something that makes them less of a bottleneck, then that might be the point at which we
@@ -75,6 +80,9 @@ check-ins).
 2. **Given** the GM's word to stop the test work, **Then** no further module's refactor is begun, and his word is recorded in
    request.md; the record names any module in work and how far it has got, and whether it is finished is his to say at that
    check-in.
+   - At the close: the word is given, 2026-12-26, "and yes 491 can close in the manner you describe" (`request.md`, "2026-12-26:
+     compiling moves out, the test work stops, 491 closes"). No further module is begun, and no module is in work. The leftover test
+     work and the last measurement stand in S1903, S1905, S1932, S1933 and S1723, as the question he answered said they would.
 3. **Given** no such word, **Then** the work goes on module by module (US1 scenario 5).
 
 ### User Story 4 - Then compilation, a cheap win early, ranked ahead of other features' work (Priority: P2)
@@ -92,16 +100,22 @@ check-ins).
    amendment drafted from 477 T655's measurement and measured landing by landing as US2's are; whether tests and compilation are
    "under control" is his judgment at his check-ins, informed by each landing's measured before and after (the session's
    settlement); this spec names none of compilation's levers.
+   - At the close: compilation is not this feature's next work. The GM, 2026-12-26: "For 491 we can move compiling out of the
+     feature into standalone tasks." No amendment is drafted here. S1934 measures the promotion's own build minutes and peak memory
+     for his judgment whether compiling is under control; FR-008 names the other tasks.
 2. **Given** a lever from the suggested list (489 `request.md`, "Rust build suggestions from another system") with a measured
    saving, measured by 477 T655 or by a measurement task filed for it, and a change that does "not require much in the way of
    code changes" (the check-ins; a newer Rust toolchain his example), **Then** it may land before the test work stops, whatever
    the current bottleneck, by an amendment naming it, its measured saving and why its change is small (T655 itself changes
    nothing); its landing is measured before and after as US2's are. No size bar is set: the amendment states why the change is
    small and its review rules it (the session's choice).
+   - At the close: this leaves the feature with scenario 1. A lever is now a standalone task's, and none landed by an amendment here
+     (FR-009).
 3. **Given** this feature open, **Then**, until the GM says otherwise, its tasks rank after the scheduling policy's measurement
    class (477 T649, open at this writing: every `KIND=measurement` task and any box tagged `[measurement]`) and ahead of other
    features' work, which is not stopped outright (the session's settlement of "before we move forward on other stuff", tests then
    compilation, and "that should be our primary focus at the moment", the focus; how they rank is the plan's).
+   - At the close: the rank ends with the feature (FR-008, SC-006).
 
 ### Edge Cases
 

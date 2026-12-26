@@ -70,6 +70,9 @@ being a Rust module's), run where they run today until the GM rules where they r
 A suite's own section - its cases, where each decision goes, its kept cases - is added to this plan by an amendment when a census picks it, before it is begun (the plan's
 choice: the four Rust modules are planned now, the suites' code read when their turn comes).
 
+*Note, 2026-12-26 (the close; spec FR-005)*: no census picked a suite before the GM's word to stop, so none was refactored and no
+suite's section is added here. S1933 holds the suites, from a new census of its own.
+
 **D11 - compile levers, early where cheap (US4 scenario 2, FR-009).** 477 T655 (open) measures each lever's compile minutes and
 peak memory, test builds apart from tool builds: the workspace's own crates' opt-level (2, 1, 0; dependencies kept at 2), the
 newest stable toolchain against 1.87, the two `build.rs` files' rerun directives (observed 2026-12-16, method:
@@ -87,4 +90,8 @@ that we use in the project"), a landing on main optimized only when nothing else
 RN-205 gives the reviewer. As modules land, test run time falls, so an unoptimized test build's slower run costs less; its
 amendment reads T655's figures against the latest census. A crate split for peak memory is compilation's later amendment (US4
 scenario 1), not an early lever unless measured small.
+
+*Note, 2026-12-26 (the close; spec FR-009)*: compile levers have left the feature. 477 T655 reported and is done; no lever gets an
+amendment or a task here any more, and compilation's later amendment is not written. The standalone tasks FR-008 names hold what is
+open.
 

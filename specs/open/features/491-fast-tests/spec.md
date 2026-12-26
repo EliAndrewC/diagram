@@ -32,6 +32,13 @@ after; until he says otherwise this feature's tasks rank after the scheduling po
 features' work, not stopping it outright; and a cheap compile win from the suggested list, its saving measured by 477 T655 or a
 measurement task filed for it, may land early whatever the current bottleneck.
 
+**The close, 2026-12-26**: `request.md`, "2026-12-26: compiling moves out, the test work stops, 491 closes" (cited as "the
+close"). His words: "For 491 we can move compiling out of the feature into standalone tasks", and "and yes 491 can close in the
+manner you describe", his answer to the session's question whether to stop reworking tests here, which said that the last
+measurement and the leftover test work move out into standalone tasks. Each requirement below keeps its wording as written on
+2026-12-16; an "At the close" line under it says what became of it. Which task holds what is the session's choice.
+The files `t09-results.md`, `t10-results.md` and `t79-results.md` named there are in `docs/records/measurements/2026-12-17/491-runner-run/`.
+
 ## Why
 
 The GM: "every single change that we make is essentially bottlenecked today on our tests being slow", and "making our tests
@@ -62,6 +69,7 @@ lines), their slow cases "the git-world cost of the Rust tests, in shell" (the r
 In: the slowest test modules and hook suites refactored first, in the order of their serial seconds (US1); each module's landing
 measured before and after and reported to the GM (US2); the stop at the GM's word, at his check-ins (US3); compilation after the
 tests, a cheap compile win early, this feature's tasks ranked ahead of other features' work (US4).
+At the close, compilation is out of scope: standalone tasks hold it (FR-008, FR-009).
 
 Out: the thresholds the GM proposed (a test's norm under 1 ms, 10 ms already slow, a one-time review of a test over 1 ms when it
 is written) and the write-time check of a test's time - the process reviewer's to weigh (RN-195, RN-201), as the GM asked ("this
@@ -82,41 +90,82 @@ In its own part: [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md) (split
 
 - **FR-001**: Each refactored Rust module makes its decisions on a description of the repository's state, and its unit tests run no
   `git` or `make` subprocess (US1 scenarios 1-2).
+  - At the close: not met in full for lane `runner::run`. Five of its 661 unit tests still start `git` or `make` (491 T09,
+    `t09-results.md`); S1903 holds them. The tests of the two map crates (`rust/building_maps`, `rust/phases`) were not begun;
+    S1723 holds them.
 - **FR-002**: A refactored Rust module's unit tests cover every branch of its decision code, measured (US1 scenario 2).
+  - At the close: not met. In lane `runner::run` 187 of 1,772 branch arms are reached by no unit test, 129 in `lane_snapshot` and
+    58 in `lane_batch` (`t09-results.md`); S1905 holds them. For the modules of T27 to T72 the figure is not measured, but for
+    T58's (T79, `t79-results.md`); S1932 takes it, not before 2026-12-28T10:44Z.
+    T25's module, `last_run_hooks`, has no figure, and S1932's line does not name it.
 - **FR-003**: A refactored Rust module keeps at most `KEPT_E2E` real-git end-to-end tests, each named with its reason, run where its
   tests run today (US1 scenario 3).
+  - At the close: not met in full. Lane `runner::run` keeps its five, and 17 more real-git tests stand outside them; S1903 holds
+    those. Six `e2e` test modules hold more than five tests (observed 2026-12-26, method: `#[test]` lines counted by `e2e` module):
+    `held_git` 26, `land_hand_in`'s `confirmed` 7, and 6 each in `task_add`, `land_carry`'s `carry`, `lane_snapshot`'s
+    `snapshot::red` and `lane_batch`'s `fixup_carry`. No task holds these six.
 - **FR-004**: Each git-world test a refactor removes is named against the test that now checks its decision; the module's
   behavior is unchanged (US1 scenario 4).
+  - At the close: lane `runner::run`'s map is complete (491 T09, `plan/map-runner-run.tsv`). The later tasks' own lists, in their
+    plan sections, were not read again for the close, so nothing is claimed of them here.
 - **FR-005**: Modules - Rust test modules and hook suites - are begun one at a time, each the slowest not yet refactored by serial
   seconds in a whole-workspace census taken before it, until the GM stops the work (US1 scenario 5, US2 scenario 5).
+  - At the close: kept for the first module, lane `runner::run`, alone. T24's census then filed every other Rust test over the
+    GM's bar, the map crates' left out, as T25 and T27 to T72, on his words of 2026-12-21 ("I wouldn't limit it to the slowest 20", and
+    his bar in `request.md`'s section marked RN-223), and no census was taken between them. No hook suite was
+    refactored; S1933 holds the suites.
 - **FR-006**: Each module's landing is measured before and after - its tests' serial seconds and the tier's test minutes, with
   the tier's split by the steps its `Phase` lines carry, test-side and build-side - and a baseline split is measured before the
   first, each written in a record (US2).
+  - At the close: the baseline was measured, and lane `runner::run`'s tests one at a time took 488.5 s before and 319.5 s after
+    (observed 2026-12-26, method: `t10-results.md`, each test alone, the before 2026-12-17's). The tier's after is not
+    measured. The figures standing now are interim, from the two days that end at the module's last landing: test-side 572 to 222
+    minutes, build-side 958 to 1,771 (observed 2026-12-26, method: `t10-sides.py` over the check tier's `Phase` lines).
+    S1932 takes the last reading, for `runner::run` and for T27 to T72, not before 2026-12-28T10:44Z.
 - **FR-007**: The test work stops at the GM's word, at his check-ins, each landing's record reported to him; no measured figure
   stops or continues it on its own; once he stops it no further module is begun, and a module in work is his to rule on (US3).
+  - At the close: his word is given, "and yes 491 can close in the manner you describe" (the close). This feature begins no further
+    module, and none is in work.
 - **FR-008**: Compilation follows the test work by a later amendment from 477 T655's measurement, until the GM judges both under
   control; until he says otherwise this feature's tasks rank after the scheduling policy's measurement class and ahead of other
   features' work, not stopping it (US4 scenarios 1 and 3).
+  - At the close: compilation has left the feature, on the GM's words ("we can move compiling out of the feature into standalone
+    tasks", the close), and no amendment follows here. S1934 holds the promotion's own build minutes and their peak memory; its
+    table goes to the GM, who judges whether compiling is under control. S1516, S1749, S1811, S1721 and S1917 hold the open readings
+    of what is compiled again, the shared cache and the waits for a compiler place; S1927 holds the look every four hours. S148 and
+    S1906 are done. The feature's rank ends with the feature.
 - **FR-009**: A compile lever from the suggested list, its saving measured by 477 T655 or a measurement task filed for it, whose
   change is small, may land before the test work stops, by an amendment naming
   its measured saving, its landing measured before and after (US4 scenario 2).
+  - At the close: it leaves with FR-008, to the same standalone tasks. No lever landed under it: those that landed meanwhile, 477
+    T691's opt-level 0 among them, were other features' and standalone tasks, so no amendment was written here.
 
 ## Success Criteria
 
 - **SC-001** (FR-001, FR-002): each refactored Rust module's unit tests, its kept end-to-end tests left out, pass with `git` and
   `make` absent from `PATH`, and its decision code is shown covered at every branch.
+  - At the close: not met. Of lane `runner::run`'s 661 unit tests 656 pass so, and 187 of its branch arms are not reached; S1903 and
+    S1905 hold these, S1932 the other modules' branch figures.
 - **SC-002** (FR-003, FR-004): the plan's section for each module names each kept end-to-end test (a Rust module's) with its
   reason and each removed test or suite case with the test that now checks its decision.
+  - At the close: met for lane `runner::run`'s map and its five kept tests; the rest as FR-003 and FR-004 say.
 - **SC-003** (FR-006): each module's landing has its record of before and after - serial seconds, the tier's test-side minutes
   and its split by the steps its `Phase` lines carry, test-side beside build-side, each with its load - and the baseline's split
   is recorded before the first refactor lands; no target is set.
+  - At the close: the baseline's split is recorded; the after is interim, and S1932 takes the last reading (FR-006).
 - **SC-004** (FR-005, FR-007): each module begun, Rust module or hook suite, was the slowest not yet refactored in the census taken
   before it, none is begun after the GM's word to stop, and each landing's record was reported to him at a check-in.
+  - At the close: the census order held for the first module alone (FR-005). None is begun here after his word. The figures put to
+    him were FR-006's interim ones, not a record for each landing.
 - **SC-005** (FR-008, FR-009): once the GM stops the test work, the compilation amendment is drafted from 477 T655's measurement;
   a compile lever from the suggested list landed before then has its amendment, naming its measured saving (T655's or a
   measurement task's filed for it), and its record of before and after.
+  - At the close: no longer this feature's to meet, and not claimed as met. The amendment is not drafted; the standalone tasks
+    FR-008 names hold compilation.
 - **SC-006** (FR-008): once 477 T649's measurement class stands, `make builder-next` offers this feature's open tasks after that
   class's and before other features'; until then, ahead of other features'.
+  - At the close: it ends with the feature. The session takes the feature's rank out when it closes, and the standalone tasks rank by
+    the scheduling policy as any other.
 
 ## Review history
 
