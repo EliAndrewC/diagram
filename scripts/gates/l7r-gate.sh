@@ -657,15 +657,12 @@ elif stale; then
   fi
   build_slot_ended "$BIN.began" "$rc"
   build_slot_drop
-  phase_gate=${L7R_TOOL_PHASE_GATE:-}
-  if [ -z "$phase_gate" ] && [ -n "$BUILD_SLOT_REAL" ]; then
-    phase_gate=$TARGET/tool/l7r-gate; [ -x "$phase_gate" ] || phase_gate=${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}/good/l7r-gate
-  fi
+  phase_gate=$(build_slot_writer "$TARGET" "${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}")
   # what cargo compiled, its JSON lines on stdout (the
   # diagnostics still rendered to stderr), on the Phase line as `rebuilt` (499 T55)
-  # (a build of a tool its task did not change says so there: `make tool-builds` and the watchdog count it)
+  # (a build of a tool its task did not change says so there, with its builder's reason: `make tool-builds` and the watchdog read it)
   why=${TOOLS_BESIDE_WHY:-}
-  ! declare -F tools_spare_build > /dev/null || [ -z "${TOOLS_CLONE:-}" ] || ! tools_spare_build "$TREE" "$SHARED" || why="${why:-no kept build} (tool unchanged)"
+  ! declare -F tools_spare_build > /dev/null || [ -z "${TOOLS_CLONE:-}" ] || ! tools_spare_build "$TREE" "$SHARED" || why=$(tools_unchanged_why "${why:-no kept build}")
   BUILD_SLOT_KEPT_WHY=$why BUILD_SLOT_CARGO_JSON=$json build_slot_phase "$phase_gate" "$TREE" "$t0" "$rc" "${BIN##*/}"; rm -f "$json"
   cat "$err" >&2
   if [ "$rc" -ne 0 ]; then

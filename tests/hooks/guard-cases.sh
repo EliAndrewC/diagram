@@ -28,9 +28,6 @@ BUILD_SLOT_TARGET=$CARGO_TARGET_DIR/debug HOME=$BUILD_SLOT_HOME build_slot_take 
 "$cargo" test -q --manifest-path "$tree/rust/Cargo.toml" -p l7r_guard --lib -- "$@"
 rc=$?
 build_slot_drop
-gate=${L7R_TOOL_PHASE_GATE:-}
-if [ -z "$gate" ] && [ -n "$BUILD_SLOT_REAL" ]; then
-  gate=$CARGO_TARGET_DIR/tool/l7r-gate; [ -x "$gate" ] || gate=${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}/good/l7r-gate
-fi
+gate=$(build_slot_writer "$CARGO_TARGET_DIR" "${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}")
 build_slot_phase "$gate" "$tree" "$(_build_slot_s "${t0/./}")" "$rc" l7r_guard "" "" guard-cases
 exit "$rc"

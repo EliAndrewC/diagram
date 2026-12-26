@@ -5,7 +5,8 @@
 //
 // - The builds (`count.rs`): each builder tree's `tool-build` `Phase` line starting in the window and its slot wait, by binary and
 //   make.
-// - The builds of a tool the task had not changed (`count.rs`), a day and reason, which are to be none.
+// - The builds of a tool the task had not changed (`count.rs`), a day and reason, which are to be none, and apart from them those a
+//   builder gave a reason for, by task and reason.
 // - Rows D and E (`classify.rs`): each classed by its task's edited crates and its tree's HEAD on develop.
 // - Why each "only a crate it builds on edited" build still built (`leftover.rs`): the tools' build log's kept builds against its
 //   HEAD's tool sources.
@@ -124,7 +125,7 @@ pub fn tsv(rows: &[Row], left: &[(&Row, &'static str, Option<f64>)]) -> String {
     out
 }
 
-// The report's five sections, and the rows' table.
+// The report's six sections, and the rows' table.
 #[must_use]
 pub fn report(
     input: &Inputs,
@@ -137,9 +138,10 @@ pub fn report(
     let left = leftovers(input, &rows, trees);
     let runs = kept::read(&input.projects, window);
     let out = format!(
-        "== the builder trees' tool builds\n{}== builds of a tool the task had not changed (the bar: none)\n{}== rows D and E by class\n{}== why each '{LEFT}' build found no kept build\n{}== the kept-build runs the transcripts carry\n{}",
+        "== the builder trees' tool builds\n{}== builds of a tool the task had not changed (the bar: none)\n{}== such builds a builder gave a reason for (OWN_BUILD_OK)\n{}== rows D and E by class\n{}== why each '{LEFT}' build found no kept build\n{}== the kept-build runs the transcripts carry\n{}",
         count::table(&builds),
         count::needless(&builds),
+        count::reasoned(&builds),
         classify::table(&rows),
         leftover::table(&left),
         kept::table(&runs)

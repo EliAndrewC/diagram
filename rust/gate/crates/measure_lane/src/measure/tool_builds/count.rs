@@ -46,10 +46,25 @@ pub struct Build {
     pub kept_why: String,
     // The task had not changed the tool's code, so no builder was to build it.
     pub unchanged: bool,
+    // The reason its builder gave for such a build (`OWN_BUILD_OK=`); empty where none was given.
+    pub reason: String,
 }
 
-// How the launchers end `kept_why` for such a build (`tools_spare_build` in `scripts/hooks/lib/tool-source.sh`).
+// How the launchers end `kept_why` for such a build (`tools_unchanged_why` in `scripts/hooks/lib/tool-source.sh`): with no reason given,
+// or with one, a bracket after it.
 const UNCHANGED: &str = " (tool unchanged)";
+const BUILT_FOR: &str = " (tool unchanged, built for: ";
+
+// A `kept_why` as written: why no kept build ran, whether the tool was unchanged, and the builder's reason.
+fn unchanged(said: &str) -> (&str, bool, &str) {
+    if let Some((why, reason)) = said.split_once(BUILT_FOR) {
+        return (why, true, reason.strip_suffix(')').unwrap_or(reason));
+    }
+    match said.strip_suffix(UNCHANGED) {
+        Some(why) => (why, true, ""),
+        None => (said, false, ""),
+    }
+}
 
 impl Build {
     // How long it built.
@@ -136,8 +151,7 @@ pub fn read(logs: &[(String, String)], (lo, hi): (f64, f64)) -> Vec<Build> {
                     b,
                 });
             } else {
-                let said = text(&r, "kept_why");
-                let why = said.strip_suffix(UNCHANGED);
+                let (why, unchanged, reason) = unchanged(text(&r, "kept_why"));
                 builds.push(Build {
                     t0: text(&r, "t0").to_owned(),
                     a,
@@ -150,8 +164,9 @@ pub fn read(logs: &[(String, String)], (lo, hi): (f64, f64)) -> Vec<Build> {
                     task: text(&r, "task").to_owned(),
                     code: r["code"].as_i64(),
                     wait: 0.0,
-                    kept_why: why.unwrap_or(said).to_owned(),
-                    unchanged: why.is_some(),
+                    kept_why: why.to_owned(),
+                    unchanged,
+                    reason: reason.to_owned(),
                 });
             }
         }
@@ -180,11 +195,12 @@ fn pair(builds: &mut [Build], waits: &[Wait]) {
     }
 }
 
-// The builds of a tool the task had not changed, one row a day (UTC) and reason; the bar is none.
+// The builds of a tool the task had not changed that no reason was given for, one row a day (UTC) and why no kept build ran; the bar is
+// none.
 #[must_use]
 pub fn needless(builds: &[Build]) -> String {
     let mut days: BTreeMap<(&str, &str), Vec<&Build>> = BTreeMap::new();
-    for b in builds.iter().filter(|b| b.unchanged) {
+    for b in builds.iter().filter(|b| b.unchanged && b.reason.is_empty()) {
         let day = b.t0.get(..10).unwrap_or_default();
         days.entry((day, &b.kept_why)).or_default().push(b);
     }
@@ -194,6 +210,32 @@ pub fn needless(builds: &[Build]) -> String {
     let mut out = String::new();
     for ((day, why), rs) in days {
         row(&mut out, &format!("{day} {why}"), rs.into_iter());
+    }
+    out
+}
+
+// Such builds that their builders gave a reason for: a row a day (UTC), so that too many show, and under it a row for each task and reason.
+#[must_use]
+pub fn reasoned(builds: &[Build]) -> String {
+    let mut days: BTreeMap<&str, BTreeMap<(&str, &str), Vec<&Build>>> = BTreeMap::new();
+    for b in builds.iter().filter(|b| !b.reason.is_empty()) {
+        let day = days.entry(b.t0.get(..10).unwrap_or_default()).or_default();
+        day.entry((&b.task, &b.reason)).or_default().push(b);
+    }
+    if days.is_empty() {
+        return "none\n".to_owned();
+    }
+    let mut out = String::new();
+    for (day, reasons) in days {
+        row(&mut out, day, reasons.values().flatten().copied());
+        for ((task, reason), rs) in reasons {
+            let task = if task.is_empty() {
+                "no task named"
+            } else {
+                task
+            };
+            row(&mut out, &format!("  {task}: {reason}"), rs.into_iter());
+        }
     }
     out
 }

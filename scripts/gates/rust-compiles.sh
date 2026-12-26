@@ -26,9 +26,6 @@ for c in "$@"; do
     "$cargo" check --all-targets --quiet --manifest-path "$top/$c/Cargo.toml" || { rc=$?; break; }
 done
 build_slot_drop
-gate=${L7R_TOOL_PHASE_GATE:-}
-if [ -z "$gate" ] && [ -n "$BUILD_SLOT_REAL" ]; then
-  gate=$target/tool/l7r-gate; [ -x "$gate" ] || gate=${L7R_TOOLS_DIR:-$home/.cache/l7r-tools}/good/l7r-gate
-fi
+gate=$(build_slot_writer "$target" "${L7R_TOOLS_DIR:-$home/.cache/l7r-tools}")
 build_slot_phase "$gate" "$root" "$t0" "$rc" rust-compiles "" "" check
 exit "$rc"

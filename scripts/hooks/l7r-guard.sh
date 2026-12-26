@@ -357,7 +357,7 @@ detached_build() {
   . "$HERE/lib/lld-path.sh"
   if lld_missing "$TREE"; then touch -r "$started" "$FAILED"; return 0; fi
   # the tool profile (T95): incremental release, shared with l7r-gate, so a guard edit rebuilds in about 1.5 s, not 15 s
-  local t0=${EPOCHREALTIME/,/.} rc gate=${L7R_TOOL_PHASE_GATE:-}
+  local t0=${EPOCHREALTIME/,/.} rc gate
   # A BUILD SLOT AND A PHASE LINE (feature 461 T207, `lib/build-slot.sh`): a wide slot, whose wait is no part of
   # the build's clock (the call that started it waits only its limit, detached as ever) - a test's stand-in cargo
   # (`build_slot_cargo`) takes one only where it names its own directory; a real one always does, though its target is named (497 T54)
@@ -412,9 +412,7 @@ detached_build() {
     fi
   fi
   build_slot_drop
-  if [ -z "$gate" ] && [ -n "$BUILD_SLOT_REAL" ]; then
-    gate=$TARGET/tool/l7r-gate; [ -x "$gate" ] || gate=${L7R_TOOLS_DIR:-$BUILD_SLOT_HOME/.cache/l7r-tools}/good/l7r-gate
-  fi
+  gate=$(build_slot_writer "$TARGET" "${L7R_TOOLS_DIR:-$BUILD_SLOT_HOME/.cache/l7r-tools}")
   [ -n "$served" ] || BUILD_SLOT_KEPT_WHY=${L7R_GUARD_WHY:-} BUILD_SLOT_CARGO_JSON=$json build_slot_phase "$gate" "$TREE" "$(_build_slot_s "${t0/./}")" "$rc" l7r-guard
   rm -f "$json"
   # the store's log says which (499 T29): the hung build's limit, or cargo's exit
@@ -479,7 +477,7 @@ elif stale || failed_builder; then
         :*|spare:*) tools_kept_any "$TREE" l7r-guard "$TOOLS_CLONE" "$@" && kept=${TOOLS_BIN%/*} GOOD=$TOOLS_BIN; why=${TOOLS_BESIDE_WHY:-no kept build} ;;
         *) why="own build asked"; [ -n "$OWN" ] || why="a suite's call" ;;
       esac
-      [ -z "$spare" ] || why+=" (tool unchanged)"
+      [ -z "$spare" ] || why=$(tools_unchanged_why "$why")
       if [ -n "$kept" ] && [ -n "$spare" ]; then
         [ -z "$OWN" ] || echo "l7r-guard: L7R_GUARD_OWN_BUILD is passed over: this task has not changed the guard's own code, so a kept build runs; make rust-test CRATE=<dir> tries a changed library" >&2
         [ -z "$was" ] || [ -z "${L7R_SUITE_OTHER:-}" ] || tools_unedited "$TREE" "$(cat "$kept/commit")" "${SOURCES[@]}" || : > "$L7R_SUITE_OTHER"

@@ -98,6 +98,10 @@
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
+      "file": "scripts/hooks/lib/tool-source.sh",
+      "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
+    },
+    {
       "file": "scripts/hooks/lib/tool-store.sh",
       "citation": "# PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.kept_by_last_use"
     },
@@ -164,6 +168,14 @@
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
       "name": "S1591"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "S1736"
+    },
+    {
+      "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
+      "name": "S1771"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",

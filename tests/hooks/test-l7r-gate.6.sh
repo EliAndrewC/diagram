@@ -425,7 +425,9 @@ pooled; tree; hide; git -C "$C" rev-parse develop > "$TOOLS/failed"
 is "none kept and none to come, the Phase line: a command with no kept-build rule, the tool unchanged" "no kept-build rule (tool unchanged)" "$(why x)"
 unhide; rm "$TOOLS/failed"
 btree; shared_edit
-is "the Phase line: the tool unchanged, its build asked with a reason" "own build asked (tool unchanged)" "$(OWN_BUILD_OK="a reason here" L7R_GATE_OWN_BUILD=1 why rust y)"
+is "the Phase line: the tool unchanged, its build asked with a reason" "own build asked (tool unchanged, built for: a reason here)" "$(OWN_BUILD_OK="a reason here" L7R_GATE_OWN_BUILD=1 why rust y)"
+btree; shared_edit
+is "...a blank reason is none" "own build asked (tool unchanged)" "$(OWN_BUILD_OK=" " L7R_GATE_OWN_BUILD=1 why rust y)"
 btree; mkdir -p "$L/rust/gate/crates/rustc"; echo n > "$L/rust/gate/crates/rustc/new.rs"
 is "the Phase line: the tree's own build asked" "own build asked" "$(L7R_GATE_OWN_BUILD=1 why rust y)"
 # 12. A COMMAND WHOSE CRATES THE BUILDER DID NOT EDIT (489 T64): a builder's tree that edited another crate runs a kept build that holds

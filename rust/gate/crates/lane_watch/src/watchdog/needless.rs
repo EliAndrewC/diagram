@@ -2,6 +2,8 @@
 // `scripts/hooks/lib/tool-source.sh`), so such a build is a path past that rule, and the bar is none. On 2026-12-25 there were 52 in eight
 // hours, and nobody saw them until the GM asked. Each build's `Phase` line in the event logs says it, by the end of its `kept_why`.
 //
+// A build its builder gave a reason for (`OWN_BUILD_OK=`) ends otherwise and is never said: `make tool-builds` counts those apart.
+//
 // Said once: a check reads the builds that ended since the last wake that said any, and [`WINDOW_S`] back at most.
 //
 // PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
@@ -16,7 +18,7 @@ use super::Finding;
 
 // The finding's kind in the watchdog's log.
 pub const KIND: &str = "needless-tool-build";
-// How the launchers end the reason; `make tool-builds` reads the same words.
+// How the launchers end the `kept_why` of a build no reason was given for (`tools_unchanged_why` in `scripts/hooks/lib/tool-source.sh`); `make tool-builds` reads the same words.
 const UNCHANGED: &str = " (tool unchanged)";
 // GUESS: how far back the first check reads: two hours, past any gap between two watches of a working day.
 // PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built

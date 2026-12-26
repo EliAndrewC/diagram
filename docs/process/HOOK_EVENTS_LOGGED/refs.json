@@ -120,6 +120,10 @@
     {
       "file": "rust/guard/shared/tree_walk/src/tree/program.rs",
       "citation": "// PROCESS: HOOK_EVENTS_LOGGED.program_writes_named"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "citation": "# PROCESS: HOOK_EVENTS_LOGGED.own_task_filed"
     }
   ],
   "named_by": [
@@ -176,6 +180,7 @@
     "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/writes.rs",
     "rust/guard/shared/tree_walk/src/tree/program.rs",
     "rust/guard/shared/tree_walk/src/tree/program/tests.rs",
+    "scripts/hooks/lib/build-slot.sh",
     "tests/hooks/test-event-log-hooks.sh"
   ],
   "names": [
@@ -608,6 +613,10 @@
     {
       "file": "rust/guard/shared/tree_walk/src/tree/program/tests.rs",
       "rule": "HOOK_EVENTS_LOGGED.program_writes_named"
+    },
+    {
+      "file": "scripts/hooks/lib/build-slot.sh",
+      "rule": "HOOK_EVENTS_LOGGED.own_task_filed"
     },
     {
       "file": "tests/hooks/test-event-log-hooks.sh",

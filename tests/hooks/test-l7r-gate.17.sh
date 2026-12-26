@@ -98,7 +98,7 @@ is "...bench: the kept guard, none built" "kept l7r-guard bench," "$(guard bench
 is "...a suite's run: the kept guard said after, promotion the judge of it, whatever the run asked" \
   "|the suite of b-hooks ran the kept guard, so a|  promotion judges it: a change of rust/guard" "$(told "$B" b-hooks before)|$(L7R_SUITE_BUILD=own told "$B" b-hooks after)"
 printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$@" > "%s/phase-args"\n' "$TMP" > "$TMP/phase-gate"; chmod +x "$TMP/phase-gate"
-is "...the setting with a reason: the tree's own, its Phase line saying why" "cheap w,own build asked (tool unchanged)" \
+is "...the setting with a reason: the tree's own, its Phase line saying why" "cheap w,own build asked (tool unchanged, built for: a reason here)" \
   "$(OWN_BUILD_OK="a reason here" L7R_GUARD_OWN_BUILD=1 L7R_TOOL_PHASE_GATE="$TMP/phase-gate" L7R_GUARD_CARGO="$TMP/cargo-ok" guard w),$(grep -A1 -e '--kept-why' "$TMP/phase-args" | tail -n 1)"
 rm -r "$B/rust/guard/shared"; rm -rf "$TMP/target"
 echo 'fn w() {}' >> "$B/rust/guard/src/lib.rs"

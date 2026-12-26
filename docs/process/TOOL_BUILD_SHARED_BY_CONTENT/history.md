@@ -156,3 +156,12 @@
   changes a tool must be able to run it.
 - **Taken**: `unchanged_tool_not_built` in both launchers, with the typed setting refused by `EVERYTHING_RUNS_THROUGH_MAKE.own_build_refused`.
 - **Reopens**: a build so counted, or a kept build that misled a builder whose change lay in a library.
+
+## A build with a reason is not said (2026-12-25, S1771)
+
+- **Weighed**: the watchdog saying every build of an unchanged tool, as it did, or only one its builder gave no reason for. On 2026-12-25 it
+  woke the session for a guard S1736 had built to time a changed library, `OWN_BUILD_OK=` naming that.
+- **Rejected**: such builds left out of the count too: nobody would see a reason given out of habit.
+- **Taken**: `unchanged_tool_not_built`: the build's row holds the reason, and `make tool-builds` gives those builds a table by day, task and
+  reason. The row is written by the kept gate, since the old one a builder's tree still held filed it under no task.
+- **Reopens**: many such builds in a day, or a reason that names no need of the tree's own tool.

@@ -150,6 +150,15 @@ fresh
 is "seam without a slot dir: no slot" "mark= small-0:free slot-0:free slot-1:free" "$(last "$CALLS")"
 is "seam without a phase gate: no line" "" "$(cat "$PHASES" 2>/dev/null)"
 
+# 7b. who writes a real cargo's line: the kept gate, whatever old one the target directory holds, which would name no task or the wrong one
+W="$TMP/writer"; mkdir -p "$W/target/tool" "$W/tools/good"
+for f in "$W/target/tool/l7r-gate" "$W/tools/good/l7r-gate"; do printf '#!/bin/sh\n' > "$f"; chmod +x "$f"; done
+writer() { (unset L7R_TOOL_PHASE_GATE; . "$C/scripts/hooks/lib/build-slot.sh"; BUILD_SLOT_REAL=$1; build_slot_writer "$W/target" "$W/tools"); }
+is "the line's writer: the kept gate before the tree's old one" "$W/tools/good/l7r-gate" "$(writer 1)"
+is "the line's writer: a test's stand-in cargo has none" "" "$(writer "")"
+rm "$W/tools/good/l7r-gate"
+is "the line's writer: none kept, the tree's own" "$W/target/tool/l7r-gate" "$(writer 1)"
+
 # 8. L7R_BUILD_SLOTS=0: no slot and no lane, but the line still written
 fresh
 L7R_BUILD_SLOTS=0 gate x > /dev/null

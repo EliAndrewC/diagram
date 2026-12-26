@@ -849,6 +849,39 @@ fn a_build_of_an_unchanged_tool_is_counted_by_day_and_reason() {
     holds(&table, "1 builds     120 s building");
 }
 
+// A build its builder gave a reason for is left out of the count whose bar is none, and stands in its own by day, task and reason.
+// Asserts TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built.
+#[test]
+fn a_build_with_a_reason_is_counted_apart() {
+    let said = |t0: &str, t1: &str, task: &str, why: &str| {
+        let more = format!(
+            r#","name":"l7r-guard","kept_why":"own build asked (tool unchanged, built for: {why})"{task}"#
+        );
+        phase("tool-build", B1, t0, t1, &more)
+    };
+    let timing = "the timing (tool unchanged) of both";
+    let lines = [
+        said("10:00:00", "10:01:00", r#","task":"S9""#, timing),
+        said("11:00:00", "11:02:00", r#","task":"S9""#, timing),
+        said("12:00:00", "12:01:00", "", "a trial"),
+    ];
+    let builds = count::read(&[("499".to_owned(), lines.join("\n"))], (0.0, f64::MAX));
+    let first = &builds[0];
+    assert_eq!(
+        (first.unchanged, &*first.kept_why, &*first.reason),
+        (true, "own build asked", timing)
+    );
+    assert_eq!(count::needless(&builds), "none\n");
+    let table = count::reasoned(&builds);
+    let rows: Vec<&str> = table.lines().collect();
+    assert_eq!(rows.len(), 3, "{table}");
+    holds(rows[0], "3 builds     240 s building");
+    holds(rows[1], "  no task named: a trial");
+    holds(rows[2], &format!("  S9: {timing}"));
+    holds(rows[2], "2 builds     180 s building");
+    assert_eq!(count::reasoned(&[]), "none\n");
+}
+
 // A Phase line of another step that names a tool build in its text is neither a build nor a wait.
 #[test]
 fn a_line_of_another_step_is_no_build() {

@@ -32,7 +32,14 @@ fn a_needless_build_is_said_once_and_a_needed_one_never() {
     let torn = r#"{"ev":"Phase","t0":"x","kept_why":"a (tool unchanged)"}"#.to_owned();
     let told = line("17:31:00", "(tool unchanged) told of", &json!("S1"));
     let old = line("15:00:00", spare, &json!("S1"));
-    write(&[needed.clone(), torn, told, old]);
+    // one its builder gave a reason for, a reason that ends as an unreasoned line does among them
+    let because = |why: &str| {
+        let kept = format!("own build asked (tool unchanged, built for: {why})");
+        line("17:32:00", &kept, &json!("S1736"))
+    };
+    let given = because("the timing needs the changed guard beside the old one");
+    let odd = because("a line saying (tool unchanged)");
+    write(&[needed.clone(), torn, told, old, given, odd]);
     assert_eq!(found(&events, &[], now), None);
     write(&[needed, line("17:40:00", spare, &json!("S9"))]);
     let one = found(&events, &[], now).unwrap();

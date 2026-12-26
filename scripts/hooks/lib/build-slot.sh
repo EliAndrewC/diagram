@@ -505,6 +505,19 @@ cargo_log_apart() {
   rm -f "$1.words"
 }
 
+# build_slot_writer <target directory> <the tools' directory>: the gate binary that writes a build's `Phase` line: a test's own
+# (L7R_TOOL_PHASE_GATE), else, for a real cargo, the kept one, and the target directory's only where none is kept; none for a test's
+# stand-in cargo. The kept one comes first because a builder's tree makes no `tool/l7r-gate` any more, and the one an old build left there
+# files by the rules of its day: a line it wrote for a standalone task named no task, and lay in no feature's log.
+# PROCESS: HOOK_EVENTS_LOGGED.own_task_filed
+build_slot_writer() {
+  local gate=${L7R_TOOL_PHASE_GATE:-}
+  if [ -z "$gate" ] && [ -n "$BUILD_SLOT_REAL" ]; then
+    gate=$2/good/l7r-gate; [ -x "$gate" ] || gate=$1/tool/l7r-gate
+  fi
+  printf '%s\n' "$gate"
+}
+
 # build_slot_phase <gate binary> <root> <t0> <code> <name> [feature] [task] [step]: the build's `Phase` line (src rust, step <step>, default
 # `tool-build` - `guard-cases` for `tests/hooks/guard-cases.sh`, 470 T78, the step its start mark names - its `name` the binary
 # built, its span <t0> to now), after its `slot-wait` line where it waited (code 1 where it ran without a slot) - written through the gate's
