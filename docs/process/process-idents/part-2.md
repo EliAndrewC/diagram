@@ -122,6 +122,7 @@ refuses nothing (an ident with no directory or an `ident.json` that does not par
 
 <!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.landing_is_a_ticked_box -->
 <!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.counted_from_last_measurement -->
+<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.base_named_where_counted -->
 THE LANDINGS READER (490 T14): the count is of the tasks whose box was ticked on `develop`, read from its task files'
 diff (`git log -p -U0` over each feature's `tasks.md`, its parts and its done archive, from the trigger's day): a task's open
 box left its `tasks.md` or a part of it with no open box of that id added back, and a ticked box of that id was added under the
@@ -136,7 +137,8 @@ reader is `landed.rs` in `rust/gate/crates/process_checks/src/checks/process_ide
 `landings_are_counted_from_main_s_ticked_boxes`. Once the ident is measured, the count runs from the `base` commit of its
 `measurements.jsonl`'s last line (`git log <base>..develop`), exact to the landing, so a measurement taken again clears the
 trigger on any day and its `since` stays the day it was measured (479 T40); the `since` day counts only before the first
-measurement, or where that base is not a commit the clone holds. Pinned by `a_landings_trigger_counts_from_its_last_measurement_s_base`.
+measurement, or where the clone lacks that commit, which the owed line says. A last line with no hex `base` is refused under a
+landings trigger (S12). Pinned by `a_landings_trigger_counts_from_its_last_measurement_s_base` and the test after it.
 
 ## Settings and their baseline (plan D13, feature 479 T06)
 

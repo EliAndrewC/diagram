@@ -7,7 +7,7 @@ use std::path::Path;
 
 use super::super::landed::{args, landed};
 use super::super::{judge, DIR};
-use super::{ident, with};
+use super::{ident, with, GOOD};
 use crate::checks::tests::{based, commit, git, held as repo, put};
 
 // One commit of a hand-written log: its day, then each file's diff, `(path, its -/+ lines)`.
@@ -158,7 +158,7 @@ fn head(root: &Path) -> String {
 }
 
 // Catches a re-measure that leaves its trigger owed: a landings trigger counts from its ident's last measurement's base
-// commit whatever the day; with no base this clone holds, from its `since` day.
+// commit whatever the day; with no base this clone holds, from its `since` day, and the owed line says so.
 // Asserts DECISION_REMEASURED_AT_TRIGGER.counted_from_last_measurement.
 #[test]
 fn a_landings_trigger_counts_from_its_last_measurement_s_base() {
@@ -190,7 +190,7 @@ fn a_landings_trigger_counts_from_its_last_measurement_s_base() {
     boxes(&root, "480-x", &["T01"], true);
     based(&root);
     let since = |name: &str| {
-        format!("{name}: 3 task(s) landed on origin/main since 2000-01-01, its trigger 2 - measure it again")
+        format!("{name}: 3 task(s) landed on origin/main since 2000-01-01 (its last measurement names no base held here), its trigger 2 - measure it again")
     };
     let one = judge(&root, "2026-12-07", None);
     // SOME_RULE measured after the first ticks: 1 landed since its base, under its 2
@@ -202,6 +202,56 @@ fn a_landings_trigger_counts_from_its_last_measurement_s_base() {
     based(&root);
     let two = judge(&root, "2026-12-07", None);
     assert!(two.owed.contains(&format!("SOME_RULE: 2 task(s) landed on origin/main since {base}, its last measurement's base, its trigger 2 - measure it again")), "{:?}", two.owed);
+}
+
+// Catches a measurement recorded with no base where a landings trigger counts from it (2026-12-25): the trigger stayed owed and nothing
+// said why. The last line alone counts; a base this clone lacks, a decision with no landings trigger, one with no measurement and a
+// retired one are no fault.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.base_named_where_counted.
+#[test]
+fn a_last_measurement_naming_no_base_is_refused_under_a_landings_trigger() {
+    let root = repo("pi-unbased");
+    let landings = with(
+        "triggers",
+        "[{\"kind\": \"landings\", \"count\": 2, \"since\": \"2000-01-01\"}]",
+    );
+    let none = "{\"date\": \"2026-12-07\", \"command\": \"make x\"}\n";
+    let odd = none.replace('}', ", \"base\": \"--all\"}");
+    let empty = none.replace('}', ", \"base\": \"\"}");
+    let unheld = none.replace('}', ", \"base\": \"0000000000\"}");
+    let measured =
+        |name: &str, text: &str| put(&root, &format!("{DIR}/{name}/measurements.jsonl"), text);
+    for (name, text) in [
+        ("NO_BASE", format!("{unheld}{none}\n")),
+        ("ODD_BASE", odd),
+        ("EMPTY_BASE", empty),
+        ("NO_JSON", "not json\n".to_owned()),
+        ("UNHELD_BASE", format!("{none}{unheld}")),
+        ("RETIRED_RULE", none.to_owned()),
+    ] {
+        ident(&root, name, &landings);
+        measured(name, &text);
+    }
+    ident(&root, "NEVER_MEASURED", &landings);
+    ident(&root, "SOME_RULE", GOOD);
+    measured("SOME_RULE", none);
+    let mut retired: serde_json::Value = serde_json::from_str(&landings).unwrap();
+    retired["retired"] =
+        serde_json::json!({"date": "2026-12-01", "replaced_by": "SOME_RULE", "why": "merged"});
+    ident(&root, "RETIRED_RULE", &retired.to_string());
+    commit(&root);
+    let found: Vec<String> = judge(&root, "2026-12-07", None)
+        .problems
+        .into_iter()
+        .filter(|p| p.contains("names no base"))
+        .collect();
+    let refused = |name: &str| {
+        format!("{DIR}/{name}/measurements.jsonl's last line names no base, so {name}'s landings trigger stays owed - add \"base\": \"<the commit of develop it was measured at, in hex>\" to it")
+    };
+    assert_eq!(
+        found,
+        ["EMPTY_BASE", "NO_BASE", "NO_JSON", "ODD_BASE"].map(refused)
+    );
 }
 
 // A task that is a file of its own lands where its file moves to `closed/`, read from git itself in both layouts, and a standalone task

@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs refuses a missing or malformed trigger, and owed.rs beside it lists what is due, in l7r-gate check process-idents"
+      "what": "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs refuses a missing or malformed trigger, and owed.rs beside it refuses a last measurement with no base under a landings trigger and lists what is due, in l7r-gate check process-idents"
     }
   ],
   "self_assessment": [

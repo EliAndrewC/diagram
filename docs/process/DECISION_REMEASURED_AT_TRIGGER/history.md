@@ -50,3 +50,13 @@
 - **Measurements**: the first run of its self-assessment.
   - `measurements/results/2026-12-25T08-09-32Z/` - 188 live decisions, 184 of them with event triggers alone; two owed, for five triggers.
 - **Reopens**: a rule on when a decision is measured again that this card does not hold.
+
+## A measurement with no base is refused (2026-12-26, S12)
+
+- **Weighed**: what to do with a last measurement that names no `base` under a landings trigger, which left the trigger owed in silence:
+  refuse it; say so in the `owed` line alone; or ask a `base` of every decision's measurements.
+- **Rejected**: the `owed` line alone: it is read only once the count is due, long after the measurement was written.
+- **Rejected**: a `base` of every decision: only a landings trigger reads it, and one live decision has such a trigger (counted over every
+  `ident.json`, 2026-12-26).
+- **Taken**: `base_named_where_counted`, and `counted_from_last_measurement` now says in the `owed` line that a commit is not held here.
+- **Reopens**: a measurement whose commit nobody can name.

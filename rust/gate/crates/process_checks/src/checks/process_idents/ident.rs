@@ -168,6 +168,10 @@ fn judged(
         .and_then(Value::as_array)
         .cloned()
         .unwrap_or_default();
+    // a retired decision's triggers are not read
+    if retired.is_none() {
+        super::owed::unbased(root, name, &triggers, problems);
+    }
     Ident {
         triggers,
         retired,

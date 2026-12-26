@@ -7,6 +7,10 @@
     },
     {
       "file": "docs/process/process-idents/part-2.md",
+      "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.base_named_where_counted -->"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
       "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.counted_from_last_measurement -->"
     },
     {
@@ -24,6 +28,10 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/landed.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.landing_is_a_ticked_box"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/owed.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.base_named_where_counted"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/owed.rs",
@@ -55,6 +63,10 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/landings.rs"
   ],
   "names": [
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S12"
+    },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "479 T05"
@@ -111,6 +123,10 @@
     },
     {
       "file": "docs/process/process-idents/part-2.md",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.base_named_where_counted"
+    },
+    {
+      "file": "docs/process/process-idents/part-2.md",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.counted_from_last_measurement"
     },
     {
@@ -131,6 +147,10 @@
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/owed.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.base_named_where_counted"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/owed.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.counted_from_last_measurement"
     },
     {
@@ -148,6 +168,10 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/landings.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.base_named_where_counted"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/landings.rs",

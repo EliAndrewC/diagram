@@ -14,7 +14,10 @@ the measurement old lets a tool say so, where before someone had to remember.
 - `counted_from_last_measurement`: the commit a measurement was taken at divides the landings before it from those after it exactly, on
   any day.
   - A `base` is read only when it is hexadecimal, so that it is never taken for an option of git's.
-  - A measurement recorded with no `base` does not clear a landings trigger. No tool says that the `base` is missing.
+- `base_named_where_counted`: a measurement recorded with no `base` does not clear a landings trigger, so the decision would go on being
+  listed as due though it had just been measured.
+  - It is refused, not listed, because whoever writes the line knows the commit then, and has only to add it.
+  - A commit not held here is no fault of the line: the same record would pass in one copy of the repository and be refused in another.
 - `landing_is_a_ticked_box`: a box can be ticked by several commands, each with a commit subject of its own, and the change of the box is
   the one thing they all write.
   - A file's move to the closed folder counts because that move is the tick of a task that is a file of its own, which has no box to tick.

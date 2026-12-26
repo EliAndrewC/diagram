@@ -7,8 +7,8 @@
 //
 // Once the decision is measured, a landings trigger counts the tasks in `<base>..develop`, where `base` is the commit that the last
 // line of its ident's `measurements.jsonl` names. Counted by day, a decision measured again on its `since` day would still owe that
-// day's earlier landings. Its `since` day is used only before the first measurement, or where the last line names no base that
-// this clone holds.
+// day's earlier landings. Its `since` day is used only before the first measurement, or where this clone does not hold the base, which
+// the owed line then says. A last line that names no base at all is refused (`unbased`), since it would leave the trigger owed.
 
 use std::path::Path;
 
@@ -23,24 +23,56 @@ fn log(root: &Path, args: &[String]) -> String {
     git_text(root, &args.iter().map(String::as_str).collect::<Vec<_>>())
 }
 
-// PROCESS: DECISION_REMEASURED_AT_TRIGGER.counted_from_last_measurement
-// The base commit of `name`'s last `measurements.jsonl` line, where it names one in hex that this clone holds.
-fn last_base(root: &Path, name: &str) -> Option<String> {
+// `name`'s last measurement, the last written line of its `measurements.jsonl`: null where it does not parse, none where there is none.
+fn last_measurement(root: &Path, name: &str) -> Option<Value> {
     let path = root.join(super::DIR).join(name).join("measurements.jsonl");
     let text = std::fs::read_to_string(path).ok()?;
     let line = text.lines().rev().find(|l| !l.trim().is_empty())?;
-    let row = serde_json::from_str::<Value>(line).ok()?;
+    Some(serde_json::from_str::<Value>(line).unwrap_or(Value::Null))
+}
+
+// The base a measurement names: in hex alone, so it is never read as an option of git's.
+fn base(row: &Value) -> Option<&str> {
     let base = row.get("base").and_then(Value::as_str)?;
-    // in hex alone, so it is never read as an option of git's
-    let hex = !base.is_empty() && base.chars().all(|c| c.is_ascii_hexdigit());
-    let held = hex
-        && !git_text(
-            root,
-            &["rev-parse", "--verify", "-q", &format!("{base}^{{commit}}")],
-        )
-        .trim()
-        .is_empty();
-    held.then(|| base.to_owned())
+    (!base.is_empty() && base.chars().all(|c| c.is_ascii_hexdigit())).then_some(base)
+}
+
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.base_named_where_counted
+// A last measurement that names no base, where a landings trigger counts from it: refused as it is recorded, for the count would
+// go on from the trigger's `since` day and the measurement would clear nothing. Whether this clone holds the commit is not asked
+// here, since the same record would then pass in one clone and be refused in another.
+pub(super) fn unbased(root: &Path, name: &str, triggers: &[Value], problems: &mut Vec<String>) {
+    if !triggers.iter().any(|t| words(t, "kind") == "landings") {
+        return;
+    }
+    if last_measurement(root, name).is_some_and(|row| base(&row).is_none()) {
+        problems.push(format!("{}/{name}/measurements.jsonl's last line names no base, so {name}'s landings trigger stays owed - add \"base\": \"<the commit of develop it was measured at, in hex>\" to it", super::DIR));
+    }
+}
+
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.counted_from_last_measurement
+// The tasks landed for `name`'s landings trigger, and where the count starts, in words: its last measurement's base, so measuring
+// again clears the trigger on any day, or its `since` day where there is no measurement or no such commit here.
+fn counted(main: &Main<'_>, name: &str, since: &str) -> (usize, String) {
+    let Some(row) = last_measurement(main.root, name) else {
+        return (landed_since(main, since), since.to_owned());
+    };
+    let held = base(&row).filter(|b| {
+        let commit = format!("{b}^{{commit}}");
+        !git_text(main.root, &["rev-parse", "--verify", "-q", &commit])
+            .trim()
+            .is_empty()
+    });
+    match held {
+        Some(b) => (
+            landed_after(main.root, b),
+            format!("{b}, its last measurement's base"),
+        ),
+        None => (
+            landed_since(main, since),
+            format!("{since} (its last measurement names no base held here)"),
+        ),
+    }
 }
 
 // The tasks landed on `develop` (`l7r_os::work_base`) since `base`: in its range, exact to the landing whatever the day.
@@ -149,14 +181,7 @@ pub(super) fn due(
                 else {
                     continue;
                 };
-                // counted from the last measurement's base where there is one, so measuring again clears the trigger on any day
-                let (n, from) = match last_base(main.root, name) {
-                    Some(base) => (
-                        landed_after(main.root, &base),
-                        format!("{base}, its last measurement's base"),
-                    ),
-                    None => (landed_since(main, since), since.to_owned()),
-                };
+                let (n, from) = counted(main, name, since);
                 #[allow(
                     clippy::cast_precision_loss,
                     reason = "a count of tasks, far below 2^52"
