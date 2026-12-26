@@ -96,7 +96,8 @@ thing, one answer serves both: write it once and name it in the other (`as quest
 | a reviewer did not see it | the criterion or the bundle that would have shown it |
 
 The entry the work writes in the rule's `history.md` says it in fixed words, so that a tool can count them. Its `Weighed` bullet opens:
-"a further attempt after <tasks>, not enough because <reason>".
+"a further attempt after <tasks>, not enough because <reason>". An earlier task found to have been one that did not say so is named there as
+well: "<task> was a further attempt after <tasks>" (`make process-changes` counts both).
 
 ## 4. Which three figures will show how it went?
 

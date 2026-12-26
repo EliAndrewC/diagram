@@ -20,13 +20,13 @@ use l7r_records::features::task_view;
 
 use super::super::{once, sections::re};
 use super::{
-    every, has, headed, titled, AFTER, AIM, ANSWER, BOTH, CHANGE, COST, FIELD, LATER, MEASUREMENT,
-    NOT_SAID, RULES, SPEED, TRIAL,
+    every, has, headed, titled, AFTER, AIM, ANSWER, BOTH, CHANGE, CHANGED, COST, FIELD, LATER,
+    MEASUREMENT, NOT_SAID, RULES, SPEED, TRIAL,
 };
 
 mod change;
 mod unfinished;
-pub use change::change_refusal;
+pub use change::{change_refusal, six_answered};
 
 // What an answer names that can be looked up: code in backquotes, a link, a path, a file, a task, a ruling, a decision or a requirement by
 // its id, a commit, a date, a make target, a quotation, or the question whose answer serves this one.
@@ -46,7 +46,7 @@ static AIMS: LazyLock<Regex> =
 const AIM_QUESTIONS: usize = 3;
 
 // The places of a list's block, by the words that open each.
-const PLACES: [&str; 4] = [ANSWER, AFTER, TRIAL, COST];
+const PLACES: [&str; 5] = [ANSWER, AFTER, TRIAL, COST, CHANGED];
 
 // One question as a block holds it: its number, its title's line and what stands in its places.
 struct Asked<'t> {
@@ -64,6 +64,8 @@ struct Block<'t> {
     filed: Vec<usize>,
     asked: Vec<Asked<'t>>,
     cost: Option<Range<usize>>,
+    // which of the six on a process change altered the work
+    changed: Option<Range<usize>>,
 }
 
 // `line`, a list's heading, as an empty block.
@@ -78,6 +80,7 @@ fn opened(line: &str) -> Option<Block<'_>> {
         filed: Vec::new(),
         asked: Vec::new(),
         cost: None,
+        changed: None,
     })
 }
 
@@ -121,6 +124,7 @@ fn read(text: &str) -> Vec<Block<'_>> {
             open = Some(place);
             match block.asked.last_mut() {
                 _ if place == COST => block.cost = Some(from..at),
+                _ if place == CHANGED => block.changed = Some(from..at),
                 Some(q) => q.places.push((place, from..at)),
                 None => open = None,
             }
@@ -130,10 +134,10 @@ fn read(text: &str) -> Vec<Block<'_>> {
             open = None;
         } else if let Some(place) = open {
             let last = block.asked.last_mut().and_then(|q| q.places.last_mut());
-            let running = if place == COST {
-                block.cost.as_mut()
-            } else {
-                last.map(|(_, place)| place)
+            let running = match place {
+                COST => block.cost.as_mut(),
+                CHANGED => block.changed.as_mut(),
+                _ => last.map(|(_, place)| place),
             };
             running.into_iter().for_each(|p| p.end = at);
         }
@@ -443,7 +447,8 @@ pub(in crate::plan) fn with_later(was: &str, now: &str) -> String {
                 let places = q.places.into_iter().filter(|(p, _)| due || *p != ANSWER);
                 out.extend(places.map(|(p, at)| ((list.clone(), q.n, p), at)));
             }
-            out.extend(b.cost.map(|at| ((list, 0, COST), at)));
+            out.extend(b.cost.map(|at| ((list.clone(), 0, COST), at)));
+            out.extend(b.changed.map(|at| ((list, 0, CHANGED), at)));
         }
         out
     };

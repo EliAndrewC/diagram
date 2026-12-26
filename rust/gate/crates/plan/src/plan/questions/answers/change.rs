@@ -12,8 +12,8 @@ use super::super::super::approach::tooling_line;
 use super::super::super::lint::task_line::line_of;
 use super::super::super::once;
 use super::super::super::rule::{self, Said, FIELD, FORM};
-use super::super::{ANSWER, CHANGE};
-use super::{fault, read, said_in, Asked};
+use super::super::{noted_wanted, ANSWER, CHANGE, CHANGED, CHANGED_PROMPT};
+use super::{fault, read, said_in, Asked, Block};
 
 // The six, and those of them whose answer names something that can be looked up: the rest are answered in words (`a minor miss`).
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked
@@ -39,6 +39,42 @@ fn wrong(section: &str, asked: &[Asked], n: usize) -> Option<String> {
     fault(said).map(|why| format!("{n} {why}"))
 }
 
+// Which of the six altered the work, as `said` under them: numbers parted by commas, or `none`; nothing where it is neither.
+fn altered(said: &str) -> Option<Vec<usize>> {
+    let said = said.trim().trim_end_matches('.');
+    if said.eq_ignore_ascii_case("none") {
+        return Some(Vec::new());
+    }
+    let numbers = said.split(',').map(|n| n.trim().parse().ok());
+    let numbers: Option<Vec<usize>> = numbers.collect();
+    numbers.filter(|all| all.iter().all(|n| (1..=QUESTIONS).contains(n)))
+}
+
+// Of a task file's `text`: None where it does not hold the six with their first question answered, else which of them it says altered the
+// work, None again where it does not say.
+#[must_use]
+pub fn six_answered(text: &str) -> Option<Option<Vec<usize>>> {
+    let blocks = read(text);
+    let block = blocks.iter().find(|b| b.of == CHANGE.of)?;
+    let first = block.asked.iter().find(|q| q.n == 1)?;
+    let said = said_in(text, first, ANSWER).trim();
+    let answered = !said.is_empty() && !said.starts_with('<');
+    let line = block.changed.clone();
+    answered.then(|| line.and_then(|at| altered(&text[at])))
+}
+
+// What is wrong with the line under the six of `block`, which the first tasks fill in; None where it is whole or no longer asked.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.first_tasks_say_what_changed
+fn unsaid(root: &Path, section: &str, block: &Block) -> Option<String> {
+    let whole = match &block.changed {
+        Some(at) => altered(&section[at.clone()]).is_some(),
+        None => !noted_wanted(root),
+    };
+    (!whole).then(|| {
+        format!("under the six, the line `{CHANGED}{CHANGED_PROMPT}`, as `2, 4` or `none`")
+    })
+}
+
 // Why `task` of the feature at `dir`, in the tree at `root`, is not ready for its plan check, None where it is. `host` is the task whose
 // section it was built inside, where its questions are then answered.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.unnamed_refused, PROCESS_CHANGE_NAMES_ITS_RULE.block_asked
@@ -62,7 +98,9 @@ pub fn change_refusal(root: &Path, dir: &Path, task: &str, host: Option<&str>) -
         .iter()
         .find(|b| b.of == CHANGE.of && b.whose == whose)
     else {
-        let asked = CHANGE.attached(root, ("", &[]), false).unwrap_or_default();
+        let asked = CHANGE
+            .attached(root, ("", &[]), noted_wanted(root))
+            .unwrap_or_default();
         let ends = host.map_or(String::new(), |_| format!(", for {task}"));
         let page = CHANGE.page();
         let asked =
@@ -73,6 +111,7 @@ pub fn change_refusal(root: &Path, dir: &Path, task: &str, host: Option<&str>) -
     };
     let whys: Vec<String> = (1..=QUESTIONS)
         .filter_map(|n| wrong(&section, &block.asked, n))
+        .chain(unsaid(root, &section, block))
         .collect();
     (!whys.is_empty()).then(|| {
         format!(

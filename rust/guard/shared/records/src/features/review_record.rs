@@ -27,8 +27,10 @@ pub const KEYED: &[(&str, &str)] = &[
     ("tasks", "section_sha256"),
     (RULES, "answers_sha256"),
 ];
-// The log of rounds, each row kept.
-const ROWS: &str = "block_reviews";
+// The log of the verdicts on a process rule, a row a task and verdict: what a later verdict on the same answers would have replaced.
+pub const RULE_ROUNDS: &str = "rule_rounds";
+// The logs, each row kept.
+const LOGS: [&str; 2] = ["block_reviews", RULE_ROUNDS];
 // The fields of a round that say which review wrote it, by its agent's id, and which text it judged, one digest of its blocks.
 pub const REVIEWER: &str = "reviewer";
 pub const TEXT: &str = "text_sha256";
@@ -108,7 +110,7 @@ fn object(v: &Value, key: &str) -> Map<String, Value> {
 fn changed(stands: &mut Value, was: &Value, now: &Value) {
     let of = |v: &Value| v.as_object().cloned().unwrap_or_default();
     let (before, after) = (of(was), of(now));
-    let apart = |k: &str| k == ROWS || KEYED.iter().any(|(map, _)| *map == k);
+    let apart = |k: &str| LOGS.contains(&k) || KEYED.iter().any(|(map, _)| *map == k);
     for (key, value) in after.iter().filter(|(k, _)| !apart(k)) {
         if before.get(key) != Some(value) {
             stands[key.as_str()] = value.clone();
@@ -126,8 +128,15 @@ fn changed(stands: &mut Value, was: &Value, now: &Value) {
             drop_kept(stands, (map, field), key);
         }
     }
+    for log in LOGS {
+        logged(stands, was, now, log);
+    }
+}
+
+// The rows of `log` that `now` holds past those of `was`, put into `stands`.
+fn logged(stands: &mut Value, was: &Value, now: &Value, log: &str) {
     let rows = |v: &Value| {
-        let all = v.get(ROWS).and_then(Value::as_array).cloned();
+        let all = v.get(log).and_then(Value::as_array).cloned();
         all.unwrap_or_default()
     };
     // the rounds are a log: a row past those the caller read is its own, the same words twice being two rounds
@@ -138,7 +147,7 @@ fn changed(stands: &mut Value, was: &Value, now: &Value) {
         for row in own {
             put_round(&mut all, row);
         }
-        stands[ROWS] = Value::Array(all);
+        stands[log] = Value::Array(all);
     }
 }
 

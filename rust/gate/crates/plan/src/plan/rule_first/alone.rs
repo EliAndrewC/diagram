@@ -23,10 +23,10 @@ use super::super::rule::{self, Said};
 use super::super::sections::{digest, re};
 use super::super::status::text_of;
 use super::super::{bundle, checklist, procedure, today};
-use super::{findings, marked, split, FOUND};
+use super::{findings, marked, rounds, split, FOUND};
 
 // What is judged of `task`, by its `line` and its `section`: the rule it names and its answers, in one digest.
-fn answers_sha(line: &str, section: &str) -> String {
+pub(super) fn answers_sha(line: &str, section: &str) -> String {
     let field = rule::of_line(line).unwrap_or_default();
     digest(format!("{field}\n{}", split(section).1).as_bytes())
 }
@@ -146,6 +146,7 @@ pub(in crate::plan) fn record(
     let row = json!({"answers_sha256": sha, "reviewed": today(), "declared": declared, FOUND: found, "decisions": decisions, "verdict": verdict});
     let (was, mut out) = starting_record(spec_dir);
     out[RULES][task] = row.clone();
+    rounds::keep(&mut out, spec_dir, &row, (declared, &today()));
     store(spec_dir, &was, &out)?;
     Ok(row)
 }

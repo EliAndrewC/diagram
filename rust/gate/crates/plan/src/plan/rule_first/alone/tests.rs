@@ -19,7 +19,7 @@ fn answers() -> String {
     let one = |n: usize| format!("{n}. **q**\n   - **Answer**: `make rule-history` shows it\n");
     let all: String = (1..7).map(one).collect();
     format!(
-        "\n### T01 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n{all}"
+        "\n### T01 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n{all}\n**Changed what was done**: none\n"
     )
 }
 

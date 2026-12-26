@@ -199,6 +199,10 @@ pub const REPORTS: &[Report] = &[
         )],
     ),
     ("review-yield", &[(Unmeasured, "each check's hours")]),
+    (
+        "process-changes",
+        &[(Unmeasured, "the minutes of the reviews")],
+    ),
     ("fix-yield", &[(Unmeasured, "the cost ruled")]),
     (
         "push-check-times",

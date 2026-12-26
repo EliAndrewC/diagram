@@ -7,6 +7,8 @@
 // - `activity`: the turns and tokens by what each turn was for ([`super::activity`]).
 // - `minutes`: the clock by the categories `make task-time` prints, and `unattributed`, summing to `wall`.
 // - `builds`: the compiles its runs held.
+// - `rule_block`: the turns its builders spent on the six questions on a process change, and the tokens, a turn's by the part of its calls
+//   that was for them. A reviewer's are the review's cost and no part of it.
 //
 // THE CLOCK IS BOOKED ONCE, unlike `make task-time`'s minutes, which overlap: each second goes to the first of a builder's own turn, a
 // build step its run held, the run itself, another agent at work, and a builder's wait. So a plan review is the minutes its builder
@@ -24,6 +26,7 @@ use super::super::where_time::columns::{minus, overlap, union, Run, Split};
 use super::activity;
 use super::phases::Phase;
 use super::read::{Agent, Call, Head, Tok};
+use super::rule_block;
 
 type Spans = Vec<(f64, f64)>;
 
@@ -80,6 +83,7 @@ pub fn fields(
     let (minutes, builds) = clock(&agents, phases);
     let row = json!({
         "turns": turns, "tokens": tokens(all), "parts": parts, "activity": activity, "minutes": minutes, "builds": builds,
+        "rule_block": rule_block::spent(&agents),
     });
     row.as_object().cloned()
 }

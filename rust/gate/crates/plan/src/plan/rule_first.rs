@@ -27,6 +27,7 @@ use super::sections::re;
 pub(super) mod alone;
 pub(super) mod bundle;
 pub(super) mod cut;
+pub(super) mod rounds;
 
 // The bundle's file that is opened last.
 pub(super) const LAST: &str = "open-last.md";

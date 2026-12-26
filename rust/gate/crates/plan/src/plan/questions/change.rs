@@ -1,4 +1,6 @@
-use super::{List, Shown};
+use std::path::Path;
+
+use super::{fewer, List, Shown, CHANGED, CHANGED_PROMPT};
 
 // The block on a process change, of the tooling checklist's own page: which rule the work serves, what was tried before and the figures that
 // will show how it went. Every tooling task filed carries it, whatever its types ([`List::attached`]), and one that serves no rule answers
@@ -15,6 +17,20 @@ pub const CHANGE: List = List {
         without: "any work",
     }),
 };
+
+// How many tasks note which of the six questions on a process change altered the work: 20, a GUESS (529 FR-017).
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.first_tasks_say_what_changed
+const NOTED_TASKS: usize = 20;
+
+// Is a process change still to say which of its six questions altered the work? Counted over the task files as [`trial_wanted`] counts.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.first_tasks_say_what_changed
+#[must_use]
+pub fn noted_wanted(root: &Path) -> bool {
+    fewer(root, NOTED_TASKS, &|text| {
+        text.lines()
+            .any(|l| l.starts_with(CHANGED) && !l.contains(CHANGED_PROMPT))
+    })
+}
 
 #[cfg(test)]
 mod tests;

@@ -172,5 +172,10 @@ subagent-cache:  ## [project] what subagents write to the prompt cache fresh, pe
 wave-report:     ## [project] a workflow wave's cost - each agent's first-request cache read and write, the main session's wakes - against the last hand-launched wave (feature 383 amendment 7)   [WF=<.../workflows/wf_*>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure wave-report $(if $(WF),--run $(WF),)
 
+.PHONY: process-changes
+# PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted
+process-changes:  ## [project] how the changes to our process went: how many answered the six questions, how many were tried again and why, the share of their tokens the questions took and which answers changed the work, and what the plan reviewer's blocks on the rule were worth and cost (529 T15)
+	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure process-changes
+
 review-yield:     ## [performance] each review check's passes, findings acted on / dismissed / deferred, author-missed, hours and tokens, from the ledger   [SINCE=2026-09-26]
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure review-yield $(if $(SINCE),--since $(SINCE),)

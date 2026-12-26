@@ -172,13 +172,15 @@ fn a_finished_task_logs_the_percentage_its_account_and_its_own_tokens_its_agents
     assert!(!text.contains('@') && !text.contains("d792e885fba0"));
     let mut lines = logged(&common);
     let line = lines[0].as_object_mut().unwrap();
-    let went = ["parts", "activity", "minutes", "builds"].map(|k| line.remove(k).unwrap());
+    let went =
+        ["parts", "activity", "minutes", "builds", "rule_block"].map(|k| line.remove(k).unwrap());
     let parts: Vec<_> = went[0].as_array().unwrap().iter().collect();
     let of = |k: &str| parts.iter().filter(|p| p["agent"] == k).count();
     assert_eq!((parts.len(), of("builder"), of("unknown")), (5, 2, 3));
     assert_eq!(went[1]["words alone"]["turns"], 5);
     assert_eq!(went[2]["wall"], 0.0);
     assert_eq!(went[3], 0);
+    assert_eq!(went[4], json!({"turns": 0, "tokens": 0}));
     assert_eq!(
         lines,
         [json!({

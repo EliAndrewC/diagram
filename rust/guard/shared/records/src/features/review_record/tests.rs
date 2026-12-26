@@ -52,11 +52,12 @@ fn a_checked_in_record_is_not_read() {
 #[test]
 fn two_writers_who_read_the_same_record_both_stand() {
     let (_root, dir) = world("two");
-    let read = json!({"blocks": {"gone": entry("g", "CLEAR")}, "plan_text": "x", "block_reviews": [{"n": 0}]});
+    let read = json!({"blocks": {"gone": entry("g", "CLEAR")}, "plan_text": "x", "block_reviews": [{"n": 0}], "rule_rounds": [{"n": 5}]});
     store(&dir, &json!({}), &read).unwrap();
     let mut one = read.clone();
     one["blocks"]["### T1"] = entry("a", "CLEAR");
     one["block_reviews"] = json!([{"n": 0}, {"n": 1}]);
+    one["rule_rounds"] = json!([{"n": 5}, {"n": 6}]);
     let two =
         json!({"blocks": {"### T2": entry("b", "BLOCKED")}, "block_reviews": [{"n": 0}, {"n": 2}]});
     store(&dir, &read, &one).unwrap();
@@ -64,6 +65,7 @@ fn two_writers_who_read_the_same_record_both_stand() {
     let want = json!({
         "blocks": {"### T1": entry("a", "CLEAR"), "### T2": entry("b", "BLOCKED")},
         "block_reviews": [{"n": 0}, {"n": 1}, {"n": 2}],
+        "rule_rounds": [{"n": 5}, {"n": 6}],
         "earlier": {"blocks": {"gone": [entry("g", "CLEAR")]}},
     });
     assert_eq!(value(&dir), Some(want));

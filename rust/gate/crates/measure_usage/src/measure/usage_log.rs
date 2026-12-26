@@ -36,6 +36,7 @@ mod parts;
 mod phases;
 mod read;
 pub mod report;
+mod rule_block;
 mod sources;
 mod weeks;
 

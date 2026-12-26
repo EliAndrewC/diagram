@@ -21,6 +21,16 @@ A process change is any change to how our process behaves or what it asks: a rul
   could look good while the trouble goes on; which would mean damage that goes on. "No rule" and why ends them, and so does
   `none: <why>` in the field. `make decide` refuses a process change with one open, a small change too, and prints them for a task filed before
   they were asked. What is answered, the plan's reviewer judges.
+- `first_tasks_say_what_changed`: under the six, the first twenty tasks say which answers changed what was done, by number, or `none`.
+  `make decide` asks for the line until twenty have it.
+- `block_cost_logged`: a finished task's line in the usage log says how many of its builders' turns and tokens the six questions took: a call
+  that reads their page or the earlier attempts whole, one that writes by the part of its text that is theirs. A reviewer's are not in it.
+- `rule_verdicts_kept`: each verdict on a task's process rule is a row of its own in the plan review's record, `rule_rounds`: the rule named, a digest
+  of the answers judged, and which of the criterion's four it blocked on. A block then cleared on other answers was borne out; one
+  cleared on the same answers was withdrawn, or overruled by the round arbiter.
+- `changes_counted`: `make process-changes` prints, of the finished changes that answered the six, how many were tried again and why, what the
+  questions took and which changed the work; then what became of the reviewer's blocks, and their cost. A repeat that its task did not call
+  one is counted beside them.
 - `reviewer_finds_the_rule_first`: the bundle of a tooling task, or of any that names a rule, takes the rule and the answers out of its files
   and holds them in `open-last.md`, with the rule's card and its earlier attempts. The reviewer finds the rule that fits, runs its history
   and searches the histories in its own words, writes that down, and only then opens that file and rules by `criteria.md`.

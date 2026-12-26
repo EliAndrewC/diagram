@@ -138,3 +138,16 @@
   2026-12-26, method: the plan review's count over the `refs.json` files), so neither half would have been asked.
 - **Weighed**: a rule only served owing the entry and the looks too. **Taken**: owed: 529 FR-008 and FR-012 say every process change.
 - **Reopens**: `none: <why>` on work that a reviewer or a later task calls a process change, or a history entry written only to pass.
+
+## What the changes and their reviewer's blocks came to, counted (2026-12-26, 529 T15)
+
+- **Weighed**: a first attempt: 529 T05 left the count aside and said so.
+- **Weighed**: what the six questions took, told by the builder, or read from its transcript. **Taken**: read, `block_cost_logged`: no builder can see
+  its own tokens. What the answers changed only the builder can say, so that is asked: `first_tasks_say_what_changed`.
+- **Rejected**: a whole turn booked to the questions for one call of several, or for one section of a longer text.
+- **Weighed**: the plan review's record read back. **Rejected**: a verdict on the same answers replaces the one before it, so a block that was
+  withdrawn is gone. **Taken**: a row a verdict, `rule_verdicts_kept`.
+- **Taken**: a repeat that its own task did not call one is told by a later entry's words, "<task> was a further attempt after <tasks>":
+  `changes_counted`.
+- **Reopens**: a block counted as borne out whose answers changed for another reason, or a cost of the questions that is mostly turns that built
+  their own page.

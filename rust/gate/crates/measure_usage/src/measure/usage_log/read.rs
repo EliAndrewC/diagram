@@ -14,6 +14,7 @@ use l7r_lane_facts::{builder_brief, builder_brief::Marker};
 use serde_json::{json, Value};
 
 use super::super::events::ts;
+use super::rule_block::on_block;
 
 // How many of a transcript's rows are read for its prompt. GUESS, a margin: a headless session's prompt comes after six rows, and a
 // workflow agent's second text follows its first.
@@ -61,6 +62,8 @@ pub struct Turn {
     pub tok: Tok,
     // Its tool calls: the name, and the command, the path or nothing.
     pub uses: Vec<(String, String)>,
+    // How many of its calls were for the six questions on a process change, one that wrote more counted by its part ([`super::rule_block::on_block`]).
+    pub block: f64,
     // Whether a result it answered was a refused or failed call's.
     pub after_red: bool,
 }
@@ -483,6 +486,7 @@ pub fn read((path, head): &(PathBuf, Head)) -> Agent {
             for b in blocks().filter(|b| b["type"] == "tool_use") {
                 let text = |k: &str| b[k].as_str().unwrap_or_default().to_owned();
                 let (tool, command) = (text("name"), said(&b["input"]));
+                turn.block += on_block(&said(&b["input"]), &b["input"]);
                 turn.uses.push((tool.clone(), command.clone()));
                 if asks(&command) {
                     asked = Some(agent.calls.len());

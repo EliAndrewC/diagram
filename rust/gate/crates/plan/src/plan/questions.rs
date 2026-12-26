@@ -27,9 +27,9 @@ use l7r_records::features::task_file::listed;
 
 mod answers;
 mod change;
-pub use answers::{aims_refusal, change_refusal, refusal};
+pub use answers::{aims_refusal, change_refusal, refusal, six_answered};
 pub(super) use answers::{measured, with_later};
-pub use change::CHANGE;
+pub use change::{noted_wanted, CHANGE};
 
 // A list's lighter way for small work: its name, the questions it asks, and whether it asks those the change touches as well, which its
 // filing names.
@@ -165,10 +165,14 @@ const AFTER: &str = "   - **After the work**: ";
 const TRIAL: &str = "   - **Trial**: ";
 // The place under a list, the trial's too.
 const COST: &str = "**What this list cost**: ";
+// The place under the process change's six, for the first tasks that answer them.
+const CHANGED: &str = "**Changed what was done**: ";
 const PROMPT: &str = "<one or two sentences naming what you saw>";
 const AFTER_PROMPT: &str = "<what it shows now, or unchanged and what shows it>";
 const TRIAL_PROMPT: &str = "<cheap look settled it: yes or no; changed what was done: yes or no>";
 const COST_PROMPT: &str = "<minutes and tokens, counted or a GUESS>";
+const CHANGED_PROMPT: &str =
+    "<the questions whose answer changed what was done, by number, or none>";
 // How a list of a filing that named no sort is headed.
 const NOT_SAID: &str = "sort not said";
 
@@ -187,14 +191,19 @@ pub fn trial_wanted(root: &Path) -> bool {
                 .iter()
                 .any(|of| text.contains(&format!(" Questions: {of},")))
     };
+    fewer(root, TRIAL_TASKS, &counted)
+}
+
+// Do fewer than `most` task files of the tree at `root`, open and closed, hold what `counted` asks of a text?
+fn fewer(root: &Path, most: usize, counted: &dyn Fn(&str) -> bool) -> bool {
     let homes = features(At::Tree(root), Which::All).unwrap_or_default();
     let homes = std::iter::once(None).chain(homes.iter().map(Some));
     homes
         .flat_map(|home| listed(At::Tree(root), home).unwrap_or_default())
         .filter(|f| f.task.as_ref().is_ok_and(|t| counted(&t.text)))
-        .take(TRIAL_TASKS)
+        .take(most)
         .count()
-        < TRIAL_TASKS
+        < most
 }
 
 // Does `types`, a task's types parted by commas, name `of`?
@@ -425,7 +434,7 @@ impl List {
 
     // The block of this list's questions that a task of the types `types` is asked as work of `sorts`, or of the sort those types show, `{T}`
     // for its id; with no sort, every question, each with the sorts that are asked it. `trial`: each answer has a place for the trial's note,
-    // but for the aim's and the process change's, which the trial does not count.
+    // but for the aim's, which the trial does not count; the process change's block has one place under it, for all six.
     //
     // # Errors
     // The page that cannot be read, or whose table lacks the column the types show.
@@ -435,6 +444,7 @@ impl List {
         (types, sorts): (&str, &[&str]),
         trial: bool,
     ) -> Result<String, String> {
+        let changed = trial && self.of == CHANGE.of;
         let trial = trial && ![AIM.of, CHANGE.of].contains(&self.of);
         let page = self.read(root)?;
         let shown = self.shown.as_ref();
@@ -485,6 +495,9 @@ impl List {
         if trial {
             let _ = writeln!(out, "\n{COST}{COST_PROMPT}");
         }
+        if changed {
+            let _ = writeln!(out, "\n{CHANGED}{CHANGED_PROMPT}");
+        }
         Ok(out)
     }
 
@@ -520,6 +533,7 @@ pub(super) fn filed(block: &str, task: &str) -> bool {
         (AFTER, AFTER_PROMPT),
         (TRIAL, TRIAL_PROMPT),
         (COST, COST_PROMPT),
+        (CHANGED, CHANGED_PROMPT),
     ];
     let own = |line: &str| {
         line.trim().is_empty()
@@ -580,7 +594,7 @@ pub(super) fn unasked(section: &str) -> String {
         if line.starts_with('#') {
             inside = headed(line);
         }
-        let own = ["#", "How to answer: ", TRIAL, COST];
+        let own = ["#", "How to answer: ", TRIAL, COST, CHANGED];
         // a place still empty holds the form's words
         let empty = [PROMPT, AFTER_PROMPT]
             .iter()

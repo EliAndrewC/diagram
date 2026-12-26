@@ -222,6 +222,7 @@ pub(super) fn record_task(
     if let Some(found) = found {
         entry[rule_first::FOUND] = found;
     }
+    rule_first::rounds::keep(&mut out, spec_dir, &entry, (declared, &day));
     let inside: Map<String, Value> = blocks(&plan)
         .into_iter()
         .filter(|(_, b, _)| !b.trim().is_empty() && section.contains(b.trim()))
@@ -537,6 +538,7 @@ fn judged_blocks(
         .map(|(_, b, _)| (block_digest(b), b.clone()))
         .collect();
     keep(&plan, &pairs);
+    rule_first::rounds::keep(&mut out, spec_dir, review, (declared, &day));
     store(spec_dir, &was, &out)?;
     let root = &l7r_records::features::lookup::place_of(spec_dir).0;
     let owed: Vec<String> = if checklist(root, None).is_some() {
@@ -863,6 +865,7 @@ pub(super) fn arbiter_accept(
         .unwrap_or_else(|| unreachable!("a list"))
         .push(row);
     write_task_verdicts(map, &tasks, &text, &decision, &day);
+    rule_first::rounds::accepted(&mut out, spec_dir, &tasks, &day);
     store(spec_dir, &was, &out)?;
     Ok(Accepted {
         blocks: sorted,

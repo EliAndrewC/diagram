@@ -1,7 +1,11 @@
 use super::super::super::template::stub_block;
 use super::super::tests::{numbers, root};
-use super::super::{held, holds_any, refusal, shown, COST, PROMPT, TRIAL};
+use l7r_os::tempdir::TempDir;
+use l7r_records::features::change_block::{PAGE, TITLES};
+
+use super::super::{held, holds_any, refusal, shown, CHANGED, COST, PROMPT, TRIAL};
 use super::CHANGE;
+use super::{noted_wanted, NOTED_TASKS};
 
 // Would catch: the process change's block unread by the code that reads the lists, asked for at the tick, where only
 // `make decide` asks it, or put to the reviewer.
@@ -28,4 +32,38 @@ fn the_block_on_a_process_change_is_shown_and_not_yet_asked_for() {
     for done in [false, true] {
         assert_eq!(refusal(dir.path(), "T07", None, done), None);
     }
+}
+
+// Would catch a question reworded on its page while the usage log still looks for the old words, and so counts none of its cost.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.block_asked.
+#[test]
+fn the_usage_log_knows_the_six_by_their_titles() {
+    let block = CHANGE.attached(&root(), ("", &[]), false).unwrap();
+    assert_eq!(PAGE, CHANGE.page());
+    assert_eq!(block.matches(". **").count(), TITLES.len());
+    assert!(TITLES.iter().all(|t| block.contains(t)));
+}
+
+// Would catch the six questions asked for ever what they altered, or no longer asked once twenty tasks were filed and none had said it.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.first_tasks_say_what_changed.
+#[test]
+fn what_the_six_altered_is_asked_until_twenty_have_said_it() {
+    let dir = TempDir::new("questions-noted");
+    let home = dir.path().join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    let asked = CHANGE.attached(&root(), ("", &[]), true).unwrap();
+    assert_eq!(asked.matches(CHANGED).count(), 1);
+    assert!(!asked.contains(COST));
+    let filled = format!("{CHANGED}none\n");
+    let put = |n: usize, text: &str| {
+        let file = format!("---\nid: S{n}\ntitle: a task\ntype: Lane\n---\n\n{text}");
+        std::fs::write(home.join(format!("S{n}.md")), file).unwrap();
+    };
+    for n in 1..=NOTED_TASKS {
+        put(n, &asked);
+        put(100 + n, if n == 1 { "" } else { &filled });
+    }
+    assert!(noted_wanted(dir.path()));
+    put(101, &filled);
+    assert!(!noted_wanted(dir.path()));
 }
