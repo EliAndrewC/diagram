@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# test-l7r-gate.21.sh - A SOURCE PUT BACK WITH ITS OLD FILE TIME IS BUILT (S1880; scripts/hooks/lib/put-back.sh): the launchers over a fake
+# cargo that, as cargo does, compiles only where a source's own time is newer than its last build. A program says the text it was built of.
+# Asserts BUILDER_TREES_FROM_POOL.put_back_file_compiled.
+set -uo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+TMP=$(cd "$(mktemp -d)" && pwd -P); trap 'rm -rf "$TMP"' EXIT
+FAILED=0
+is() { if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1; fi; }
+for v in $(compgen -e | grep -E '^L7R_|^CARGO_|^RUST|^MAKE|^MFLAGS$'); do unset "$v"; done
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+cd "$TMP" || exit 1
+
+# a linked worktree, whose git directory its `.git` file names, every source two hours old
+M="$TMP/main" A="$TMP/a"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks" "$M/scripts/container" "$M/.cargo" "$M/rust"
+cp "$ROOT/scripts/gates/l7r-gate.sh" "$M/scripts/gates/"; cp "$ROOT/scripts/hooks/l7r-guard.sh" "$M/scripts/hooks/"; cp -r "$ROOT/scripts/hooks/lib" "$M/scripts/hooks/"
+: > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; : > "$M/.cargo/config.toml"; echo pin > "$M/scripts/container/sccache.pin"
+for c in gate guard; do mkdir -p "$M/rust/$c/src"; echo one > "$M/rust/$c/src/main.rs"; : > "$M/rust/$c/Cargo.toml"; done
+git init -q "$M" && git -C "$M" add -A && git -C "$M" commit -qm base && git -C "$M" worktree add -q --detach "$A"
+find "$A/rust" "$A/.cargo" "$A/scripts" -exec touch -d '2 hours ago' {} +
+S="$A/rust/gate/src/main.rs" G="$A/rust/guard/src/main.rs" GIVEN="$M/.git/worktrees/a/given-times"
+cat > "$TMP/cargo" <<'EOS'
+#!/usr/bin/env bash
+case "$* " in *"-p l7r_guard "*) n=l7r-guard c=guard ;; *) n=l7r-gate c=gate ;; esac
+echo "$n" >> "$CALLS"; mkdir -p "$CARGO_TARGET_DIR/tool"; cd "$CARGO_TARGET_DIR/tool" || exit 1
+[ -x "$n" ] && [ -z "$(find "$TREE_A/rust/$c" -type f -newer "$n.unit")" ] && exit 0
+: > "$n.unit"
+printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit 0\necho "%s"\n' "$(cat "$TREE_A/rust/$c/src/main.rs")" > "$n"; chmod +x "$n"
+echo "$PWD/$n: $TREE_A/rust/$c/src/main.rs" > "$n.d"
+EOS
+chmod +x "$TMP/cargo"
+export CALLS="$TMP/calls" TREE_A="$A" L7R_TOOLS_HOME="$TMP/home" L7R_GATE_CARGO="$TMP/cargo" L7R_GUARD_CARGO="$TMP/cargo" L7R_TOOL_PHASE_GATE=/bin/true
+export L7R_GATE_TARGET="$TMP/t" L7R_GUARD_TARGET="$TMP/t" L7R_GUARD_BUILD_SECS=60; mkdir -p "$TMP/home"
+gate() { "$A/scripts/gates/l7r-gate.sh" x 2> "$TMP/err"; }
+guard() { "$A/scripts/hooks/l7r-guard.sh" x 2> "$TMP/err" < /dev/null; }
+built() { local n; n=$(wc -l < "$CALLS" 2>/dev/null || echo 0); : > "$CALLS"; echo "$n"; }
+tick() { sleep 0.03; }  # past the hundredth of a second a build's start is stamped early
+
+# 1. each launcher: a source saved, edited, built, and put back by a command that keeps its time
+for of in "gate $S" "guard $G"; do
+  read -r run src <<< "$of"
+  is "$run: the first text" one "$($run)"; cp -p "$src" "$TMP/saved"
+  tick; echo two > "$src"; is "$run: the edit" two "$($run)"; tick
+  cp -p "$TMP/saved" "$src"; is "$run: put back by cp -p: its program is built" one "$($run)"; built > /dev/null
+  is "$run: ...once" "one 0" "$($run) $(built)"
+  tick; echo three > "$src"; is "$run: another edit" three "$($run)"; tick
+  tar -C "$TMP" -cf "$TMP/s.tar" --transform 's/saved/main.rs/' saved; touch -d '2 hours ago' "$TMP/saved"
+  tar -C "${src%/*}" -xf "$TMP/s.tar"; is "$run: put back by tar" one "$($run)"
+  tick; echo four > "$src"; is "$run: a third edit" four "$($run)"; tick
+  mv "$TMP/saved" "$src"; is "$run: put back by mv" one "$($run)"
+  tick; cp -rp "${src%/*}" "$TMP/dir"; echo five > "$src"; is "$run: a fourth edit" five "$($run)"; tick
+  rm -r "${src%/*}"; mv "$TMP/dir" "${src%/*}"; is "$run: its directory put back by mv" one "$($run)"; built > /dev/null
+  is "$run: ...once" "one 0" "$($run) $(built)"
+  tick; : > "${src%/*}/new.rs"; rm "${src%/*}/new.rs"; was=$(stat -c %Y "$src"); $run > /dev/null
+  is "$run: an entry added and removed: no other file made new" "$was" "$(stat -c %Y "$src")"; built > /dev/null
+done
+
+# 2. a file the gate gave its old time on purpose keeps it, and nothing is built; changed again under that time, it is made new
+tick; touch -d '2 hours ago' "$S"; stat -c '%.9Y %.9Z rust/gate/src/main.rs' "$S" > "$GIVEN"; was=$(stat -c %Y "$S")
+is "a time the gate gave: left, nothing built" "one 0 $was" "$(gate) $(built) $(stat -c %Y "$S")"
+tick; echo five > "$S"; touch -d "@$was" "$S"; is "the same time given by hand to another text: built" "five 1" "$(gate) $(built)"
+tick; chmod +x "$S"; is "a mode changed within a second of the writing: nothing built" "five 0" "$(gate) $(built)"
+
+# 3. the look itself: a kept answer's stamp, and one whose paths cannot be read
+. "$ROOT/scripts/hooks/lib/tool-source.sh"
+tick; : > "$TMP/stamp"; sources=("$A/rust/guard"); _tools_moved "$A" "$TMP/stamp" "${sources[@]}"; is "a kept answer stands while nothing moves" 1 $?
+tick; touch -d '2 hours ago' "$G"; _tools_moved "$A" "$TMP/stamp" "${sources[@]}"; is "...and not past a file put back" 0 $?
+sources_moved "$A" "$TMP/none" "${sources[@]}"; is "no stamp: moved" 0 $?
+sources_moved "$A" "$TMP/stamp" "$TMP/none"; is "no path to read: neither" 2 $?
+
+# 4. the tool store: a source edited and put back while the compile ran is seen
+. "$ROOT/scripts/hooks/lib/tool-store.sh"
+declare -A STORE_LISTS=([b]=$'rust/gate/src/main.rs\nrust/guard/src/main.rs'); STORE_TREE=$A STORE_LOOK=$TMP/look
+tick; : > "$STORE_LOOK"; is "nothing written since the look" "" "$(tool_store_newer b)"
+tick; touch -d '2 hours ago' "$G"; is "put back since the look" rust/guard/src/main.rs "$(tool_store_newer b)"
+[ "$FAILED" -eq 0 ] && echo "$(basename "$0"): all passed"
+exit "$FAILED"

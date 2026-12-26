@@ -37,7 +37,7 @@ use std::process::Command;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use l7r_os::os_lock::{asked, LOCK_NB, LOCK_SH};
-use l7r_text::{builder_pool, layout};
+use l7r_text::{builder_pool, given_times, layout};
 
 use super::super::{rust_sources, World};
 use super::code::{compiled, compiled_in};
@@ -325,12 +325,14 @@ fn put_back_same(root: &Path, target: &Path, record: &Record) {
     let read = |p: &String| Some((p.clone(), read_to_string(root.join(p)).ok()?));
     let texts: Vec<(String, String)> = found.iter().filter_map(read).collect();
     let ids = content_ids(root);
+    let mut given = Vec::new();
     for (path, text) in texts {
         let seen = &record.files[&path];
         if ids.get(&path) == Some(&seen.id) {
-            give_back(&root.join(&path), seen.at, &text);
+            given.extend(give_back(&root.join(&path), seen.at, &text));
         }
     }
+    given_times::note(root, &given);
 }
 
 // The files of `root` that hold again the code the record knows, each given its time of then.
@@ -346,13 +348,15 @@ fn put_back(root: &Path, target: &Path, record: &Record) {
     }
     let texts = Texts::of(root);
     found.retain(|path| !texts.hold(path));
+    let mut given = Vec::new();
     for (path, code) in record.codes(root, &found) {
         let file = root.join(&path);
         let text = read_to_string(&file).unwrap_or_default();
         if compiled(&text) == code {
-            give_back(&file, record.files[&path].at, &text);
+            given.extend(give_back(&file, record.files[&path].at, &text));
         }
     }
+    given_times::note(root, &given);
 }
 
 // Whether the file at `path` was given the time `at` well after `at`: the system's own time of the file's last change, which no command
@@ -388,11 +392,16 @@ fn renew(root: &Path, record: &Record) {
 }
 
 // The file at `path`, just read as `text`, given its old time `at`. An edit made between the reading and the time would stand under an old
-// one, so a file that holds another text by then is given a new time.
-pub(in crate::rustc) fn give_back(path: &Path, at: SystemTime, text: &str) {
-    if give(path, at) && read_to_string(path).ok().as_deref() != Some(text) {
-        give(path, SystemTime::now());
+// one, so a file that holds another text by then is given a new time. The path of one that keeps the old.
+pub(in crate::rustc) fn give_back(path: &Path, at: SystemTime, text: &str) -> Option<PathBuf> {
+    if !give(path, at) {
+        return None;
     }
+    if read_to_string(path).ok().as_deref() == Some(text) {
+        return Some(path.to_owned());
+    }
+    give(path, SystemTime::now());
+    None
 }
 
 // The files that others of a tree compile in as text: by their paths; by the strings a path built at compile time is made of; and the

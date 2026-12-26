@@ -177,12 +177,13 @@ fi
 # may be absent, and find fails on a missing start path). A find that fails falls back to the walk, never to "fresh". No kept stamp
 # replaces the walk: an edit moves only its file's time, so any stamp must still look at every file - or trust a signal that an edit
 # made through Bash, a git fast-forward or another session never gives.
+# A source put back at a time from before the build is made new and seen (`lib/put-back.sh`, S1880)
 shopt -s globstar nullglob
 newer() {
   [ -e "$1" ] || return 0
   local f src=()
   for f in "${SOURCES[@]}"; do [ -e "$f" ] && src+=("$f"); done
-  if f=$(find "${src[@]}" -newer "$1" -print -quit 2>/dev/null); then [ -n "$f" ]; return; fi
+  if [ -r "$HERE/lib/put-back.sh" ] && . "$HERE/lib/put-back.sh"; then sources_moved "$TREE" "$1" "${src[@]}"; f=$?; [ "$f" -gt 1 ] || return "$f"; fi
   for f in "${SOURCES[@]}" "$TREE"/rust/guard/**; do [ "$f" -nt "$1" ] && return 0; done
   return 1
 }

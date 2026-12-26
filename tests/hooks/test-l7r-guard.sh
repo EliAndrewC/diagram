@@ -28,7 +28,7 @@ W=$(mktemp -d); trap 'settle; rm -rf "$W"' EXIT
 settle() { local n=0; while pgrep -f -- "$W/tree/scripts/hooks/l7r-guard.sh" > /dev/null && [ "$n" -lt 600 ]; do sleep 0.05; n=$((n+1)); done; }
 T="$W/tree"; mkdir -p "$T/scripts/hooks/lib" "$T/rust/guard/src"
 cp "$ROOT/scripts/hooks/l7r-guard.sh" "$T/scripts/hooks/"
-cp "$ROOT/scripts/hooks/lib/guardlog.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-slot{,-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/"tool-{source,refresh,command}.sh "$T/scripts/hooks/lib/"
+cp "$ROOT/scripts/hooks/lib/guardlog.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-slot{,-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$ROOT/scripts/hooks/lib/"tool-{source,refresh,command}.sh "$T/scripts/hooks/lib/"
 # the guard log's entry is the gate's `log guard` (feature 449 T143), reached through the tree's `l7r-gate.sh`: here the real one, as the
 # other suites' fixture trees stand it in, with this machine's tools and never a case's (L7R_TOOLS_DIR), which hold no gate
 mkdir -p "$T/scripts/gates"

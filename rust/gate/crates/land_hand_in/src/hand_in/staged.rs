@@ -131,7 +131,7 @@ pub fn carried(hand: &mut Hand, sha: &str, tip: String, first: FirstPass) -> Res
     // the work's sources keep their times across it, so a build of the work stands (`kept_times.rs`)
     let times = kept_times::read_kept(&hand.tree, sha)?;
     let applied = placed(hand);
-    kept_times::put_back(&times);
+    kept_times::put_back(&hand.tree, &times);
     stopped(hand.f, &applied);
     let unverified = !matches!(applied, Ok(Applied::Verified { .. }));
     super::stepped(hand.f, "carry", began, i32::from(unverified));

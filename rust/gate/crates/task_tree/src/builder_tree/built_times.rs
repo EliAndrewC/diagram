@@ -22,6 +22,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use l7r_os::os_lock::{asked, LOCK_NB, LOCK_SH};
+use l7r_text::given_times;
 
 use super::{git, tree_git_dir};
 
@@ -82,7 +83,9 @@ impl Cache {
 fn idle(name: &str) -> bool {
     name == ".l7r-turn"
         || name.starts_with(".store-look")
-        || [".lock", ".log"].iter().any(|end| name.ends_with(end))
+        || [".lock", ".log", ".looked"]
+            .iter()
+            .any(|end| name.ends_with(end))
 }
 
 // When cargo began each unit under `fingerprint`.
@@ -222,10 +225,13 @@ pub fn put_back(tree: &Path, cache: &Path) -> usize {
         return 0;
     }
     let again = moved.into_iter().filter(|(p, _)| !other.contains(*p));
-    again
-        .filter(|(p, t)| {
-            let open = File::options().append(true).open(tree.join(p));
-            open.and_then(|f| f.set_modified(**t)).is_ok()
+    let given: Vec<PathBuf> = again
+        .filter_map(|(p, t)| {
+            let path = tree.join(p);
+            let open = File::options().append(true).open(&path);
+            open.and_then(|f| f.set_modified(*t)).ok().map(|()| path)
         })
-        .count()
+        .collect();
+    given_times::note(tree, &given);
+    given.len()
 }

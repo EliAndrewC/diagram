@@ -82,6 +82,12 @@ impl Pool {
         self.at()
     }
 
+    // How many files the launchers are told were given an old time.
+    fn told(&self) -> usize {
+        let list = l7r_text::layout::own_git_dir(&self.root).join(l7r_text::given_times::LIST);
+        std::fs::read_to_string(list).unwrap().lines().count()
+    }
+
     fn at(&self) -> SystemTime {
         time(&self.lib()).unwrap()
     }
@@ -125,6 +131,7 @@ fn a_change_of_comments_keeps_the_time_and_one_of_code_does_not() {
     for text in [REWORDED, CODE, "fn f() {}\n"] {
         pool.put(text, 50);
         assert_eq!(pool.run("test"), first, "{text}");
+        assert_eq!(pool.told(), 1, "{text}");
     }
     pool.put(OTHER, 40);
     let other = pool.anew("check");
@@ -187,10 +194,11 @@ fn an_edit_during_a_run_is_recorded_as_it_stands() {
 fn an_edit_made_as_the_time_is_given_has_a_new_one() {
     let pool = Pool::new();
     let old = ago(500);
-    give_back(&pool.lib(), old, CODE);
+    assert_eq!(give_back(&pool.lib(), old, CODE), Some(pool.lib()));
     assert_eq!(pool.at(), old);
-    give_back(&pool.lib(), old, OTHER);
+    assert_eq!(give_back(&pool.lib(), old, OTHER), None);
     assert!(pool.at() > ago(400));
+    assert_eq!(give_back(&pool.root.join("gone.rs"), old, CODE), None);
 }
 
 // Catches a coverage run or a lint that reads lines of a text the file no longer has, and a fresh run that is not.
@@ -255,6 +263,7 @@ fn in_any_other_tree_the_same_bytes_alone_keep_their_time() {
         pool.put(OTHER, 60);
         pool.put(CODE, 50);
         assert_eq!(pool.run(cmd), first, "{cmd}");
+        assert_eq!(pool.told(), 1, "{cmd}");
     }
     pool.put(REWORDED, 40);
     pool.anew("test");

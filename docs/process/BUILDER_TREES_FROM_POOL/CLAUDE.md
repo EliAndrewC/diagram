@@ -27,7 +27,8 @@ A builder's worktree comes from the standing pool alone, so its cache is warm, a
   bytes the last run of the checks found has its time of then back, so a checkout away and back compiles nothing. A changed comment compiles
   there; anything built since, or a run with `FRESH=1`, leaves every new time.
 - `put_back_file_compiled`: in every tree, as a run of the crates' checks begins, a source that is not as the last run knew it and stands at
-  a time older than its writing (`tar`, `cp -p`, `mv`) is given a new time, so cargo compiles it.
+  a time older than its writing (`tar`, `cp -p`, `mv`) is given a new time, so cargo compiles it. A launcher of the tools does the same
+  before it runs a build, but for a file the gate gave its old time, which the tree's `given-times` list names.
 
 - `made_beside_busy`: a take that finds each free tree's launched builder still alive makes one more tree, up to the pool's cap; at the cap it
   is refused and the runner's next pass asks again. A repair's take is held to that cap here too.

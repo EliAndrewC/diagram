@@ -107,6 +107,7 @@ is "no record of what they said: built" "ran x, 1 built" "$(said x)"
 built; put rust/Cargo.toml 'b\n'; BREAK=1 gate x > /dev/null; put rust/Cargo.toml 'a\n'
 is "a word that built red, put back: built" "ran x, 1 built" "$(said x)"
 built; put rust/Cargo.toml '# why\na\n'; edit gate/src/main.rs; BREAK=1 gate x > /dev/null; touch -d '-1 hour' "$C/rust/gate/src/main.rs"
+mkdir -p "$C/.git"; (cd "$C" && stat -c '%.9Y %.9Z %n' rust/gate/src/main.rs) > "$C/.git/given-times"  # the case's own old time, no file put back
 is "a comment beside a source that built red: the record stands" "ran x, 0 built" "$(said x)"
 
 # 3. a list that cannot vouch for the binary: built

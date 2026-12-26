@@ -149,6 +149,6 @@ tools_command_same() {
   tools_builder_tree "$tree" && tools_command_paths "$tree" "$bin" "$3" || { TOOLS_BIN=; return 1; }
   stamp=$4/.tools-closure.$bin.${TOOLS_CRATE##*/}${TOOLS_ALSO:+-${TOOLS_ALSO##*/}}
   case $3 in push-*) stamp=$stamp-push ;; esac
-  if [ -n "${5:-}" ]; then tools_same_kept "$bin" "$stamp" "${TOOLS_PATHS[@]}"
+  if [ -n "${5:-}" ]; then tools_same_kept "$tree" "$bin" "$stamp" "${TOOLS_PATHS[@]}"
   else tools_same "$tree" "$bin" "$stamp" "${TOOLS_PATHS[@]}"; fi
 }

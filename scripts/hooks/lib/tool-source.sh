@@ -360,16 +360,22 @@ tools_ahead() {
   return 0
 }
 
-# tools_same_kept <name> <stamp> <path>...: TOOLS_BIN, the binary of the build `tools_same` matched before, true while the tools are on,
+# _tools_moved <tree> <stamp> <path>...: whether a <path> moved since <stamp>, one put back at an old time among them (`put-back.sh`, S1880)
+_tools_moved() {
+  declare -F sources_moved > /dev/null || . "${BASH_SOURCE[0]%/*}/put-back.sh"
+  sources_moved "$@"
+}
+
+# tools_same_kept <tree> <name> <stamp> <path>...: TOOLS_BIN, the binary of the build `tools_same` matched before, true while the tools are on,
 # that build stands and no <path> is newer than the stamp (an edit, a new or removed file, a checkout)
 tools_same_kept() {
-  local name=$1 stamp=$2
-  shift 2
+  local tree=$1 name=$2 stamp=$3
+  shift 3
   TOOLS_BIN=
   tools_first "$TOOLS/on"; [ -n "$TOOLS_LINE" ] || return 1
   tools_first "$stamp"
   [ -n "$TOOLS_LINE" ] && [ -x "$TOOLS/good.$TOOLS_LINE/$name" ] \
-    && [ -z "$(find "$@" -newer "$stamp" -print -quit 2>/dev/null)" ] || return 1
+    && ! _tools_moved "$tree" "$stamp" "$@" || return 1
   TOOLS_BIN=$TOOLS/good.$TOOLS_LINE/$name
 }
 
@@ -384,7 +390,7 @@ tools_same_kept() {
 tools_same() {
   local tree=$1 name=$2 stamp=$3 sha
   shift 3
-  tools_same_kept "$name" "$stamp" "$@" && return 0
+  tools_same_kept "$tree" "$name" "$stamp" "$@" && return 0
   tools_first "$TOOLS/on"; [ -n "$TOOLS_LINE" ] || return 1
   # the stamp's time is taken BEFORE the compare, so an edit made during it is newer than the stamp
   mkdir -p "${stamp%/*}" 2>/dev/null && : > "$stamp.new" 2>/dev/null || return 1
@@ -692,7 +698,7 @@ tools_beside_kept() {
   TOOLS_BIN= TOOLS_OLDER=
   [ -r "$stamp" ] && { read -r sha; read -r head; read -r TOOLS_OLDER; } < "$stamp"
   [ -n "$sha" ] && [ -x "$TOOLS/good.$sha/$name" ] && [ "$(git -C "$tree" rev-parse HEAD 2>/dev/null)" = "$head" ] \
-    && [ -z "$(find "$@" -newer "$stamp" -print -quit 2>/dev/null)" ] || return 1
+    && ! _tools_moved "$tree" "$stamp" "$@" || return 1
   TOOLS_BIN=$TOOLS/good.$sha/$name
 }
 

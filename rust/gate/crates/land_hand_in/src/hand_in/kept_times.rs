@@ -11,6 +11,8 @@ use std::fs::{read, File};
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
+use l7r_text::given_times;
+
 use super::super::unfinished::lines;
 use super::must;
 
@@ -46,13 +48,14 @@ pub fn read_kept(tree: &Path, sha: &str) -> Result<Vec<Kept>, String> {
 }
 
 // Each of `kept` that holds the same bytes given its time again; one that cannot be is left newer, and owes its build.
-pub fn put_back(kept: &[Kept]) {
-    for k in kept {
-        if read(&k.path).is_ok_and(|now| now == k.bytes) {
-            let file = File::options().append(true).open(&k.path);
-            let _ = file.and_then(|f| f.set_modified(k.time));
-        }
-    }
+pub fn put_back(tree: &Path, kept: &[Kept]) {
+    let again = |k: &&Kept| {
+        let file = File::options().append(true).open(&k.path);
+        read(&k.path).is_ok_and(|now| now == k.bytes)
+            && file.and_then(|f| f.set_modified(k.time)).is_ok()
+    };
+    let given = kept.iter().filter(again).map(|k| k.path.clone());
+    given_times::note(tree, &given.collect::<Vec<_>>());
 }
 
 #[cfg(test)]
@@ -60,6 +63,7 @@ mod tests {
     use std::time::{Duration, SystemTime};
 
     use l7r_gate_core::ci::fixtures::{git, held_repo, put};
+    use l7r_text::given_times::LIST;
 
     // Would catch a carry that leaves the work's sources newer than the build made of them, and one that hides a change from it: a
     // source written again with its own bytes has its time back; one the new tip changed too, one gone and one outside `rust/` have
@@ -87,9 +91,12 @@ mod tests {
         }
         put(&root, "rust/changed.rs", "two\n");
         std::fs::remove_file(root.join("rust/gone.rs")).unwrap();
-        super::put_back(&kept);
+        super::put_back(&root, &kept);
         let time = |rel: &str| root.join(rel).metadata().unwrap().modified().unwrap();
         assert_eq!(time("rust/same.rs"), old);
+        // the launchers are told of it, and of no other
+        let given = std::fs::read_to_string(root.join(".git").join(LIST)).unwrap();
+        assert!(given.ends_with(" rust/same.rs\n") && given.lines().count() == 1);
         assert!(time("rust/changed.rs") > old);
         assert!(time("docs/a.md") > old);
         assert!(!root.join("rust/gone.rs").exists());

@@ -874,7 +874,9 @@ L7R_BUILD_TOKENS_EXPRESS=1 gate x > /dev/null
 has "express: a wide build never takes it: it waits" "slot-wait:" "$(last "$PHASES")"
 # under a lowered memory limit (four tokens) the lane keeps one of its own and the long builds one
 release; limit 8; hold token-3; : > "$JOBSLOG"
-aged() { touch -d '-1 hour' "$C/rust/guard/lib.rs"; later "$C/rust/gate/src/main.rs"; }  # the last case's source, put ahead of the clock, reads old
+# an old time that the case gives is no file put back: named as the gate names those it gives (`given-times`, scripts/hooks/lib/put-back.sh)
+old() { touch -d '-1 hour' "$@"; mkdir -p "$C/.git"; (cd "$C" && stat -c '%.9Y %.9Z %n' "${@#"$C/"}") >> "$C/.git/given-times"; }
+aged() { old "$C/rust/guard/lib.rs"; later "$C/rust/gate/src/main.rs"; }  # the last case's source, put ahead of the clock, reads old
 aged
 L7R_BUILD_TOKENS_EXPRESS=2 gate x > /dev/null
 is "express: the limit lowered to 8: the lane's own still" "token-2=held" "$(grep -m1 token-2 "$JOBSLOG")"
@@ -925,17 +927,17 @@ printf '#!/usr/bin/env bash\ncase "$*" in *--wide*) exit 2 ;; esac\necho "$*" >>
 : > "$PHASES"; later "$C/rust/guard/lib.rs"
 L7R_TOOL_PHASE_GATE="$TMP/old-gate" gate x > /dev/null
 has "express: an older phase writer: the line still written" ":0:l7r-gate" "$(last "$PHASES")"
-touch -d '-1 hour' "$C/rust/guard/lib.rs" "$C/rust/gate/src/main.rs"; later "$C/rust/Cargo.lock"
+old "$C/rust/guard/lib.rs" "$C/rust/gate/src/main.rs"; later "$C/rust/Cargo.lock"
 gate x > /dev/null
 is "express: a lockfile newer: wide" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
-touch -d '-1 hour' "$C/rust/Cargo.lock"
+old "$C/rust/Cargo.lock"
 has "express: a lockfile newer: named" "--wide newer: rust/Cargo.lock" "$(last "$PHASES")"
 echo '[workspace]' > "$C/rust/Cargo.toml"; later "$C/rust/Cargo.toml"; gate x > /dev/null
 has "express: a manifest newer: named" "--wide newer: rust/Cargo.toml" "$(last "$PHASES")"
 # a comment beside a source edit is no compile of its own (S161): the lane, where the time alone sent it to a wide slot
 echo '# why' >> "$C/rust/Cargo.toml"; later "$C/rust/Cargo.toml" "$C/rust/gate/src/main.rs"; gate x > /dev/null
 is "express: a manifest's comment beside the binary's own crate: the lane" "mark=1 small-0:held slot-0:free slot-1:free" "$(last "$CALLS")"
-touch -d '-1 hour' "$C/rust/Cargo.toml" "$C/rust/gate/src/main.rs"
+old "$C/rust/Cargo.toml" "$C/rust/gate/src/main.rs"
 # a list that cannot be read whole tells nothing: a path with a space (escaped in it), a source that is gone
 whys=("no list of its sources that can be read" "a listed source is gone")
 for listed in "$C/rust/a\\ b.rs" "$C/rust/gone.rs"; do

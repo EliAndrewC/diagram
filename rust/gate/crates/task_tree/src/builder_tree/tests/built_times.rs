@@ -7,6 +7,8 @@ use std::time::{Duration, SystemTime};
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
 use l7r_os::os_lock::{asked, LOCK_EX, LOCK_UN};
+use l7r_text::given_times::LIST;
+use l7r_text::layout::own_git_dir;
 
 use super::{env, words};
 use crate::builder_tree::built_times::{note, put_back};
@@ -147,6 +149,7 @@ fn a_launcher_s_stamp_written_since_the_note_goes_and_an_older_one_stays() {
         "tool/.tools-same.l7r-gate",
         ".suite.l7r-guard",
         "build.log",
+        "tool/l7r-gate.looked",
         "guard.lock",
         "tool/.store-look.l7r-gate",
         "debug/.l7r-turn",
@@ -155,7 +158,10 @@ fn a_launcher_s_stamp_written_since_the_note_goes_and_an_older_one_stays() {
     let put_back = b.round(|| new.iter().for_each(|f| put(&b.cache, f, "")));
     assert_eq!(put_back, 1);
     let there: Vec<bool> = new.iter().map(|f| b.cache.join(f).exists()).collect();
-    assert_eq!(there, [false, false, true, true, true, true, true]);
+    assert_eq!(there, [false, false, true, true, true, true, true, true]);
+    // the launchers are told whose time was given back
+    let given = std::fs::read_to_string(own_git_dir(&b.root).join(LIST)).unwrap();
+    assert!(given.ends_with(" rust/a.rs\n") && given.lines().count() == 1);
     assert!(b.cache.join("tool/.tools-same.old").exists());
     assert!(b.cache.join(".suite.old").exists());
 }

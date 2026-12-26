@@ -1,80 +1,3 @@
-## A fresh worktree for each builder, or a standing pool (2026-11-26, 451 T285)
-
-- **Weighed**: the coordinating session making each builder's worktree by hand under a written rule to reuse them, against a pool
-  that one tool hands out and frees, with a guard refusing the hand forms; from the day the session broke that rule with each
-  builder, and the GM's words of 2026-11-26 (451 request.md, "builder worktrees (451 T285)"), which ask that the tooling do it.
-- **Taken**: the pool and the guard (commit 7af8a39d52), `made_by_pool` and `removed_by_pool`, for the reasons why.md gives.
-- **Rejected**: the three trees of that day renamed to the pool's own names: the rename chills the cache (451 T285's plan; the
-  guard's test build 41.7 s against 0.08 s), so they joined under their own.
-- **Rejected**: the landing's, the tooling landing's and the review's trees passed by name: a hand command could take the name
-  (docs/process/audits/builder-pool.md).
-- **Rejected**: a new cold tree where a free one holds uncommitted work: the cold tree is the failure the pool exists to end
-  (451 T285's plan).
-- **Reopens**: a builder's first closing checks past five minutes (a GUESS) in a tree the pool called warm, on more than 5 (a GUESS)
-  of the last 50 landed tasks (the audit entry's falsifier, given a share).
-
-## The programs the guard reads: their bare names, or any spelling (2026-11-26 and -27, 451 T295, 451 T306)
-
-- **Weighed**: `git` read by its bare name alone, as every guard on the shared walk did, against one reader of a program's name
-  however it is spelled; from `/usr/bin/git worktree add` passing this guard (451 T285's plan, its found-and-left item).
-- **Taken**: the one reader (451 T295, commit fad80877be), and a program `xargs` runs read too (451 T306, commit 083959304c).
-- **Reopens**: a hand-made or removed pool tree by a spelling neither reads.
-
-## The registry's builders' trees, or the whole registry (2026-11-27, 461 T45)
-
-- **Weighed**: `removed_by_pool` protecting the trees a builder may be handed, against every tree the registry names; from the
-  lane's tree, which the builders' reading leaves out, so that a hand removal of it or of its 39 GB cache passed.
-- **Taken**: the whole registry (commit f2579d2b4f), the builders' reading kept for what counts builders' trees.
-- **Reopens**: a tree in the registry that a session rightly removes by hand.
-
-## The lane's tree: no drop at all, or the drop once its lane is at rest (2026-11-27, 461 T49)
-
-- **Weighed**: `make builder-tree-drop` refusing the lane's tree as a held one, whose release is refused too, against taking it;
-  the refusal left the escape by hand as the one way to retire the tree and its 39 GB cache, while the guard named the drop.
-- **Taken**: the drop takes it once no runner of the lane lives and no batch is open, as why.md's `removed_by_pool` says.
-- **Reopens**: a lane's tree dropped under a batch, or one that no drop will take.
-
-## The correctness tier's tree: its own in the registry, or one already there (2026-11-28, 461 T135)
-
-- **Weighed**: the correctness tier running in a tree of its own, held in the registry by a reserved word as the lane's is, against
-  the lane's tree or a builder's (461 plan D20). What the drop does with that tree was weighed in no source: 461 T135's commit only
-  states it.
-- **Rejected**: the lane's tree: the lane and the tier would reset one another's tree.
-- **Rejected**: a builder's tree: it takes a builder's place.
-- **Taken**: its own tree, in the registry and so under `removed_by_pool`, which the drop takes only while the tier's runner does
-  not live (commit bb7fb7c5c7).
-- **Reopens**: the correctness tier no longer running beside the lane, so that the two could share a tree; or the tier's tree
-  dropped under a live runner (this entry's own trigger, no source's).
-
-## The coordinator's tree: a reserved word in the registry, or a test of its name or path (2026-12-01, 463 T002)
-
-- **Weighed**: how the tooling knows the coordinator's tree: held in the registry by a reserved word, as the lane's and the
-  correctness tier's are, against a test of its name or path (463 T002's commit). What the drop does with that tree was weighed in
-  no source: the drop takes a held tree only where it is the lane's or the tier's, and 463 T40, which had a handout naming the word
-  refused as the other two are, does not mention the drop.
-- **Rejected**: a name or path test: the commit calls the registry's word the easier route and gives no other reason.
-- **Taken**: the reserved word `coordinator` (463 plan D3; commit 6dcafc0400), its tree never free nor handed out, and so under
-  `removed_by_pool`.
-- **Reopens**: the coordinator's tree to be retired or moved by the pool's commands (this entry's own trigger, no source's).
-
-## The develop branch layout's directory beside the old one (2026-12-01, 463 T013)
-
-- **Weighed**: `made_by_pool` reading the old `.clones/` alone, against the main checkout's `.worktrees/` as well.
-- **Taken**: both, `.worktrees/` only where the layout resolver reads the new layout, so the answers before the cutover stayed
-  as they were (commit a45a6bf34a).
-- **Reopens**: the old directory gone for good, when its half goes too (476 T100).
-
-## The guard's refusal of a lane runner's kill: a rule here, or its own decision's (2026-12-18, 490 T81)
-
-- **Weighed**: the kill half of the guard's one table row, which 481 T09 moved whole into this ident and
-  `LANE_STOPPED_BY_COMMAND` alike, kept here as a rule, against this ident holding the two rules on trees alone.
-- **Rejected**: a rule here: it would record `LANE_STOPPED_BY_COMMAND`'s decision a second time.
-- **Taken**: the two rules on trees, the card naming the owner of the third.
-- **Reopens**: `LANE_STOPPED_BY_COMMAND` retired while the guard still refuses the kill.
-- **Measurements**:
-  - `results/2026-12-19T01-00-39Z/` - the guard's firings since it was made: one refusal of `made_by_pool` and one escape, seconds apart on
-    2026-12-05, none of `removed_by_pool`, and none over the last 50 landed tasks; the pool's log holds no drop.
-
 ## Where the code and the text disagreed at the close-out (2026-12-18, 490 T84)
 
 - **Weighed**: the text brought to the code, against the code to the text, for the two disagreements process-drift found in 490
@@ -234,3 +157,14 @@
 - **Taken**: `put_back_file_compiled`, by the time: older than the record's close, or a second (a GUESS) before the system's own time of its change.
   Not seen: a file put back at the very time the record knows, after a build no run recorded.
 - **Reopens**: a tree found testing a text that is gone, or crates compiled for files a handout only gave their times back.
+
+## The launchers and a file put back with its old time: made new, or only seen (2026-12-26, standalone S1880)
+
+- **Weighed**: `find -cnewer` beside `-newer`, as S1880's title asked, against a new time for the file as well. Seen alone it starts a cargo
+  that compiles nothing, cargo reading the same old time.
+- **Taken**: `put_back_file_compiled` for the launchers too, the time made new (`scripts/hooks/lib/put-back.sh`). The files the gate gives an old
+  time on purpose are named with both their times in `given-times`, so none of them compiles again.
+  Not seen: a directory put back by `mv` and added to before the next look, or one above the paths a tool is built from.
+- **Rejected**: the record of the last run asked in place of that list: it knows a file by its time alone, and one put back after a launcher's
+  build stands at the very time it knows.
+- **Reopens**: a launcher found running the program of a text that is gone, or tools built again for files a handout gave their times back.

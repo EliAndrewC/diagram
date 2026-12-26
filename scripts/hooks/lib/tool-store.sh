@@ -168,7 +168,7 @@ tool_store_serve() {
     # what the manifests say goes beside the look's time (S161), but where one was written since the look: the kept build is not of it
     declare -F build_slot_said > /dev/null || . "${BASH_SOURCE[0]%/*}/build-slot.sh"
     build_slot_said "$to.began" "$STORE_TREE"
-    [ -z "$(_build_slot_manifests "$STORE_TREE" -newer "$STORE_LOOK")" ] || rm -f "$to.began.said"
+    [ -z "$(_build_slot_manifests "$STORE_TREE" -cnewer "$STORE_LOOK")" ] || rm -f "$to.began.said"
     touch "$STORE_AT" 2>/dev/null  # the last use, by which `tool_store_prune` keeps
     tool_store_log "$b" "${STORE_WAITED:-served}"
     return 0
@@ -283,10 +283,12 @@ tool_store_why() {
 }
 
 # tool_store_newer <binary>: the first keyed file written since the look, if any: the key was read before the compile, and a file edited
-# and put back while it ran would hash the same
+# and put back while it ran would hash the same. By the time of its last change, which `cp -p` cannot set back (S1880)
 tool_store_newer() {
-  local f
-  while IFS= read -r f; do [ "$STORE_TREE/$f" -nt "$STORE_LOOK" ] && { printf '%s\n' "$f"; return 0; }; done <<< "${STORE_LISTS[$1]}"
+  local f files
+  mapfile -t files <<< "${STORE_LISTS[$1]}"
+  f=$(find "${files[@]/#/$STORE_TREE/}" -cnewer "$STORE_LOOK" -print -quit 2>/dev/null)
+  [ -z "$f" ] || printf '%s\n' "${f#"$STORE_TREE/"}"
   return 0
 }
 

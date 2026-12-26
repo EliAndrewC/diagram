@@ -98,8 +98,16 @@
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.shed_past_count"
     },
     {
+      "file": "rust/guard/shared/text/src/given_times.rs",
+      "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.put_back_file_compiled"
+    },
+    {
       "file": "scripts/container/builder-brief.md",
       "citation": "<!-- PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool -->"
+    },
+    {
+      "file": "scripts/hooks/lib/put-back.sh",
+      "citation": "# PROCESS: BUILDER_TREES_FROM_POOL.put_back_file_compiled"
     },
     {
       "file": "scripts/make/plans.mk",
@@ -223,20 +231,19 @@
     "rust/guard/run_state/src/guards/builder_pool_hooks/chill.rs",
     "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs",
     "rust/guard/shared/text/src/builder_pool.rs",
+    "rust/guard/shared/text/src/given_times.rs",
     "scripts/container/builder-brief.md",
+    "scripts/hooks/lib/put-back.sh",
     "scripts/make/plans.mk",
     "scripts/make/trees.mk",
     "scripts/sync-with-main.sh",
-    "tests/hooks/test-builder-pool-hooks.sh"
+    "tests/hooks/test-builder-pool-hooks.sh",
+    "tests/hooks/test-l7r-gate.21.sh"
   ],
   "names": [
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/CLAUDE.md",
       "name": "rust/guard/run_state/src/guards/builder_pool_hooks.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "docs/process/audits/builder-pool.md"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
@@ -249,6 +256,10 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "docs/records/measurements/2026-12-25/s167-times-put-back/results.md"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "scripts/hooks/lib/put-back.sh"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
@@ -276,47 +287,15 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "S1880"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "451 T285"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "451 T295"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "451 T306"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "461 T45"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "461 T49"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "461 T135"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "463 T002"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "463 T013"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "463 T40"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "463 T140"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "476 T100"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
@@ -329,10 +308,6 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "477 T582"
-    },
-    {
-      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
-      "name": "481 T09"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
@@ -393,6 +368,58 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "528 T56"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/01.md",
+      "name": "docs/process/audits/builder-pool.md"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/01.md",
+      "name": "451 T285"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/01.md",
+      "name": "451 T295"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/01.md",
+      "name": "451 T306"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/01.md",
+      "name": "461 T45"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/01.md",
+      "name": "461 T49"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/01.md",
+      "name": "461 T135"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/01.md",
+      "name": "463 T002"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/01.md",
+      "name": "463 T013"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/01.md",
+      "name": "463 T40"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/01.md",
+      "name": "476 T100"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/01.md",
+      "name": "481 T09"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history/01.md",
+      "name": "490 T81"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
@@ -837,8 +864,16 @@
       "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
     },
     {
+      "file": "rust/guard/shared/text/src/given_times.rs",
+      "rule": "BUILDER_TREES_FROM_POOL.put_back_file_compiled"
+    },
+    {
       "file": "scripts/container/builder-brief.md",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
+    },
+    {
+      "file": "scripts/hooks/lib/put-back.sh",
+      "rule": "BUILDER_TREES_FROM_POOL.put_back_file_compiled"
     },
     {
       "file": "scripts/make/plans.mk",
@@ -867,6 +902,10 @@
     {
       "file": "tests/hooks/test-builder-pool-hooks.sh",
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.21.sh",
+      "rule": "BUILDER_TREES_FROM_POOL.put_back_file_compiled"
     }
   ]
 }

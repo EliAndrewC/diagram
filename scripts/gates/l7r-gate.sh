@@ -333,7 +333,7 @@ build_id() {
   fi
 }
 # every source the binary builds from: the guard crate's too, which all but the hamlet driver build on - before T93 a guard edit left `l7r-gate` stale
-# - one find, stopping at the first newer path, where a bash glob walk of the same 835 paths cost about 1.5 ms more a call (feature 449,
+# - one find, where a bash glob walk of the same 835 paths cost about 1.5 ms more a call (feature 449,
 # observed 2026-11-12); it also sees dot files, which the glob skipped, so it errs toward a rebuild
 # A FILE THE BINARY WAS NOT BUILT FROM OWES NO BUILD (489 T63): where the walk finds a path newer, cargo's own list of the binary's
 # sources (`<binary>.d`) is asked against its last green build's start (`build_slot_tell`, which looks at the lockfile, the toolchain
@@ -345,8 +345,10 @@ build_id() {
 stale() {
   local us line
   [ -x "$BIN" ] || return 0
-  [ -n "$(find "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" \
-    -newer "$BIN" -print -quit 2>/dev/null)" ] || return 1
+  # a source put back at a time from before the build is made new and seen (S1880)
+  . "$HERE/../hooks/lib/put-back.sh"
+  sources_moved "$TREE" "$BIN" "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml"
+  [ $? -eq 0 ] || return 1
   [ -r "$BIN.d" ] && read -r line < "$BIN.d" && [[ ${line#*: } == "$TREE"/* ]] || return 0
   . "$HERE/../hooks/lib/build-slot.sh"
   # a hundredth of a second early, as a build's start is stamped: a file written from here on reads newer
