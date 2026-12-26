@@ -344,12 +344,11 @@ build_id() {
 # list that cannot tell, or that names another tree's sources (two trees of one name share a target), owes the build.
 stale() {
   local us line
-  [ -x "$BIN" ] || return 0
-  # a source put back at a time from before the build is made new and seen (S1880)
+  # a source put back at a time from before the build is made new and seen (S1880); asked with no build too, for its list (S1889)
   . "$HERE/../hooks/lib/put-back.sh"
   sources_moved "$TREE" "$BIN" "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml"
-  [ $? -eq 0 ] || return 1
-  [ -r "$BIN.d" ] && read -r line < "$BIN.d" && [[ ${line#*: } == "$TREE"/* ]] || return 0
+  [ $? -eq 0 ] || [ ! -x "$BIN" ] || return 1
+  [ -x "$BIN" ] && [ -r "$BIN.d" ] && read -r line < "$BIN.d" && [[ ${line#*: } == "$TREE"/* ]] || return 0
   . "$HERE/../hooks/lib/build-slot.sh"
   # a hundredth of a second early, as a build's start is stamped: a file written from here on reads newer
   us=$((${EPOCHREALTIME/[.,]/} - 10000))

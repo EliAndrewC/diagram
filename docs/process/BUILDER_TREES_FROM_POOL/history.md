@@ -164,7 +164,16 @@
   that compiles nothing, cargo reading the same old time.
 - **Taken**: `put_back_file_compiled` for the launchers too, the time made new (`scripts/hooks/lib/put-back.sh`). The files the gate gives an old
   time on purpose are named with both their times in `given-times`, so none of them compiles again.
-  Not seen: a directory put back by `mv` and added to before the next look, or one above the paths a tool is built from.
+  Not seen: a directory put back by `mv` and added to before the next look, or one above the paths a tool is built from (both seen since S1889, below).
 - **Rejected**: the record of the last run asked in place of that list: it knows a file by its time alone, and one put back after a launcher's
   build stands at the very time it knows.
 - **Reopens**: a launcher found running the program of a text that is gone, or tools built again for files a handout gave their times back.
+
+## A directory put back by `mv`, told by its inode (2026-12-26, standalone S1889)
+
+- **Taken**: `put_back_file_compiled` for a directory with an entry added since, and for one above a tool's paths up to the tree: each look keeps
+  the inode of every directory it met (`<stamp>.looked`), and a directory that is another one, made before that look, was moved in.
+  Not seen: a move before the first look that keeps such a list.
+- **Rejected**: every file under a directory whose entries changed made new: each file added would compile its whole crate again.
+- **Rejected**: the inode alone: a checkout that makes a directory again gives it a new one, and the files in it tell their own change.
+- **Reopens**: a launcher found running the program of a text that is gone, or a crate built again for a directory nobody moved.

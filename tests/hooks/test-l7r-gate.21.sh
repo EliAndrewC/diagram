@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # test-l7r-gate.21.sh - A SOURCE PUT BACK WITH ITS OLD FILE TIME IS BUILT (S1880; scripts/hooks/lib/put-back.sh): the launchers over a fake
-# cargo that, as cargo does, compiles only where a source's own time is newer than its last build. A program says the text it was built of.
+# cargo that, as cargo does, compiles only where the time of a source the program is built from is newer than its last build. A program says the text it was built of.
 # Asserts BUILDER_TREES_FROM_POOL.put_back_file_compiled.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -23,7 +23,7 @@ cat > "$TMP/cargo" <<'EOS'
 #!/usr/bin/env bash
 case "$* " in *"-p l7r_guard "*) n=l7r-guard c=guard ;; *) n=l7r-gate c=gate ;; esac
 echo "$n" >> "$CALLS"; mkdir -p "$CARGO_TARGET_DIR/tool"; cd "$CARGO_TARGET_DIR/tool" || exit 1
-[ -x "$n" ] && [ -z "$(find "$TREE_A/rust/$c" -type f -newer "$n.unit")" ] && exit 0
+[ -x "$n" ] && [ -z "$(find "$TREE_A/rust/$c/src/main.rs" -newer "$n.unit")" ] && exit 0
 : > "$n.unit"
 printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit 0\necho "%s"\n' "$(cat "$TREE_A/rust/$c/src/main.rs")" > "$n"; chmod +x "$n"
 echo "$PWD/$n: $TREE_A/rust/$c/src/main.rs" > "$n.d"
@@ -39,6 +39,7 @@ tick() { sleep 0.03; }  # past the hundredth of a second a build's start is stam
 # 1. each launcher: a source saved, edited, built, and put back by a command that keeps its time
 for of in "gate $S" "guard $G"; do
   read -r run src <<< "$of"
+  touch -d '2 hours ago' "$src"  # the round before moved the whole tree, and a file put back within a second of its time is not seen
   is "$run: the first text" one "$($run)"; cp -p "$src" "$TMP/saved"
   tick; echo two > "$src"; is "$run: the edit" two "$($run)"; tick
   cp -p "$TMP/saved" "$src"; is "$run: put back by cp -p: its program is built" one "$($run)"; built > /dev/null
@@ -53,13 +54,34 @@ for of in "gate $S" "guard $G"; do
   is "$run: ...once" "one 0" "$($run) $(built)"
   tick; : > "${src%/*}/new.rs"; rm "${src%/*}/new.rs"; was=$(stat -c %Y "$src"); $run > /dev/null
   is "$run: an entry added and removed: no other file made new" "$was" "$(stat -c %Y "$src")"; built > /dev/null
+  # S1889: the directory's two times stand alike once an entry is added to it, and one above the tool's paths is in no walk of them
+  dir=${src%/*}
+  tick; cp -rp "$dir" "$TMP/dir"; echo six > "$src"; is "$run: a fifth edit" six "$($run)"; tick
+  rm -r "$dir"; mv "$TMP/dir" "$dir"; : > "$dir/new.rs"; is "$run: its directory put back by mv, an entry added" one "$($run)"
+  tick; cp -rp "$dir" "$TMP/dir"; echo seven > "$src"; is "$run: a sixth edit" seven "$($run)"; tick
+  rm -r "$dir"; mv "$TMP/dir" "$dir"; rm "$dir/new.rs"; is "$run: ...an entry removed" one "$($run)"
+  for above in "$A/rust" "$A"; do
+    tick; cp -rp "$above" "$TMP/above"; echo eight > "$src"; is "$run: an edit before ${above##*/} is moved" eight "$($run)"; tick
+    mv "$above" "$TMP/gone"; mv "$TMP/above" "$above"; is "$run: ${above##*/} put back whole by mv" one "$($run)"; built > /dev/null
+    is "$run: ...once" "one 0" "$($run) $(built)"; rm -rf "$TMP/gone"
+  done
+  tick; mkdir "$dir/made"; : > "$dir/made/a.rs"; tick; $run > /dev/null; tick; : > "$dir/made/b.rs"; was=$(stat -c %Y.%y "$dir/made/a.rs" "$src"); $run > /dev/null
+  is "$run: a directory made since: its other files not made new" "$was" "$(stat -c %Y.%y "$dir/made/a.rs" "$src")"
+  tick; : > "$A/rust/other"; built > /dev/null; is "$run: an entry added above the paths: nothing built" "one 0" "$($run) $(built)"
+  rm -r "$dir/made" "$A/rust/other"; $run > /dev/null; built > /dev/null
 done
 
 # 2. a file the gate gave its old time on purpose keeps it, and nothing is built; changed again under that time, it is made new
+gate > /dev/null; built > /dev/null  # the guard's round moved the whole tree
 tick; touch -d '2 hours ago' "$S"; stat -c '%.9Y %.9Z rust/gate/src/main.rs' "$S" > "$GIVEN"; was=$(stat -c %Y "$S")
 is "a time the gate gave: left, nothing built" "one 0 $was" "$(gate) $(built) $(stat -c %Y "$S")"
 tick; echo five > "$S"; touch -d "@$was" "$S"; is "the same time given by hand to another text: built" "five 1" "$(gate) $(built)"
-tick; chmod +x "$S"; is "a mode changed within a second of the writing: nothing built" "five 0" "$(gate) $(built)"
+# asked of a round whose build left it inside the second: a busy machine's may not (1 run in 6 to 8, 2026-12-26)
+for _ in $(seq 20); do
+  tick; echo five > "$S"; gate > /dev/null; built > /dev/null; tick; chmod +x "$S"
+  ! stat -c '%.9Y %.9Z' "$S" | awk '{ exit !($2 - $1 < 0.9) }' || break
+done
+is "a mode changed within a second of the writing: nothing built" "five 0" "$(gate) $(built)"
 
 # 3. the look itself: a kept answer's stamp, and one whose paths cannot be read
 . "$ROOT/scripts/hooks/lib/tool-source.sh"
@@ -73,5 +95,6 @@ sources_moved "$A" "$TMP/stamp" "$TMP/none"; is "no path to read: neither" 2 $?
 declare -A STORE_LISTS=([b]=$'rust/gate/src/main.rs\nrust/guard/src/main.rs'); STORE_TREE=$A STORE_LOOK=$TMP/look
 tick; : > "$STORE_LOOK"; is "nothing written since the look" "" "$(tool_store_newer b)"
 tick; touch -d '2 hours ago' "$G"; is "put back since the look" rust/guard/src/main.rs "$(tool_store_newer b)"
+tick; : > "$STORE_LOOK"; mv "$A/rust/guard" "$TMP/away"; mv "$TMP/away" "$A/rust/guard"; is "its directory away and back" rust/guard "$(tool_store_newer b)"
 [ "$FAILED" -eq 0 ] && echo "$(basename "$0"): all passed"
 exit "$FAILED"

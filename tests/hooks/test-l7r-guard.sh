@@ -661,6 +661,8 @@ frun() { : > "$W/find.calls"; PATH="$FB:$PATH" run "$@"; }
 mkdir -p "$T/rust/guard/shared/records/src/checks/deep"; printf 'x\n' > "$T/rust/guard/shared/records/src/checks/deep/a.rs"; sleep 0.01
 check "find: a nested source added, rebuilt" "$(frun ok v20)" "v20 PreToolUse"
 check "find: fresh, run without building" "$(frun ok v20)" "v20 PreToolUse"
+check "find: the first look after a build lists the directories too (S1889)" "$(cat "$W/find.calls")" $'find 0\nfind 0'
+check "find: fresh again" "$(frun ok v20)" "v20 PreToolUse"
 check "find: fresh, one find and it succeeded" "$(cat "$W/find.calls")" "find 0"
 b=$(calls); sleep 0.01; printf 'y\n' >> "$T/rust/guard/shared/records/src/checks/deep/a.rs"
 check "find: a nested source edited (its directory's time unmoved), rebuilt" "$(frun ok v21)" "v21 PreToolUse"

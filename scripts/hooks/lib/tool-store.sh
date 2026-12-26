@@ -283,10 +283,15 @@ tool_store_why() {
 }
 
 # tool_store_newer <binary>: the first keyed file written since the look, if any: the key was read before the compile, and a file edited
-# and put back while it ran would hash the same. By the time of its last change, which `cp -p` cannot set back (S1880)
+# and put back while it ran would hash the same. By the time of its last change, which `cp -p` cannot set back (S1880); and by that of each
+# directory above it, which `mv` changes alone (S1889). An entry added there meanwhile reads the same: that build is only not kept
 tool_store_newer() {
-  local f files
+  local f d files; local -A dirs=()
   mapfile -t files <<< "${STORE_LISTS[$1]}"
+  for f in "${files[@]}"; do
+    d=$f; while [[ $d == */* ]]; do d=${d%/*}; [ -z "${dirs[$d]:-}" ] || break; dirs[$d]=1; done
+  done
+  files+=("${!dirs[@]}")
   f=$(find "${files[@]/#/$STORE_TREE/}" -cnewer "$STORE_LOOK" -print -quit 2>/dev/null)
   [ -z "$f" ] || printf '%s\n' "${f#"$STORE_TREE/"}"
   return 0
