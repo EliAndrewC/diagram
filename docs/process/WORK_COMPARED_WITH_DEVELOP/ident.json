@@ -6,7 +6,8 @@
     {
       "kind": "event",
       "case": "a place found comparing work with main that the scan passes; or a builder that lays staging's work into its tree by hand"
-    }
+    },
+    {"kind": "looks", "task": "S2048", "rule": "staging_start", "figures": {"works": {"by_hand": "the session: tasks among the first 8 of make prioritize started at staging though develop held their line and nothing else in the rule asked it, by measurements/2026-12-26/standalone-s2048-prioritized-starts/results.md; 6 of 10 starts before it, above 0 is a miss"}, "unbroken": {"by_hand": "the session: prioritized tasks that make builder-next passes over as waiting for the correctness tier to promote staging; none known before it, above 0 is a miss"}, "used": {"by_hand": "the session: tasks among the first 8 started at develop's tip, by the same results.md; below 1 is a miss"}}}
   ],
   "enforcement": [
     {

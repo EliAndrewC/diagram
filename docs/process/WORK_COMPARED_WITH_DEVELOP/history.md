@@ -103,3 +103,17 @@
 - **Taken**: `staging_start` without it. A task that builds on such work names its task or its commit.
 - **Reopens**: a hand-in in conflict with its own feature's work on `staging` in the same crate, on more than 2 of the last 50 landed
   tasks (a GUESS).
+
+## A place on the priority alone starts nothing at `staging` (2026-12-26, S2048)
+
+- **Weighed**: a further attempt after S2034, S2045, 511 T22, not enough because the rule was too loose: S2034 stopped one of the ways a tree is moved
+  onto `staging`'s newer text before it compiles, and left this one; S2045 keeps
+  `develop`'s libraries in the cache, not `staging`'s; 511 T22 let a first name start at `staging` wherever its line stood.
+- **Rejected**: the case dropped whole: a filing that `develop` cannot take at once would again hold a prioritized task until the promotion.
+- **Rejected**: the case kept for a line that names a make target `staging` alone holds: such a line can name the task that built it, or its
+  brief say `WAITS=`, and either starts it there.
+- **Taken**: `staging_start` asks of a first name that `develop` lack its line. Filings under `specs/` alone reach `develop` at once
+  (`FILING_STRAIGHT_TO_DEVELOP`), so from 17:00Z to 21:35Z 9 of 10 such starts had their line there, 6 of them with no other need of `staging`;
+  S1419 compiled 23 libraries, 456 s, for it.
+- **Measurements**: `measurements/2026-12-26/standalone-s2048-prioritized-starts/results.md`.
+- **Reopens**: a prioritized task held for a promotion, or one whose builder laid `staging`'s work into its tree by hand.

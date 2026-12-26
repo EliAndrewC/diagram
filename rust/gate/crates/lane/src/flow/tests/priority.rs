@@ -1,5 +1,6 @@
 // A TASK PUT FIRST AS IT IS FILED WAITS FOR NO PROMOTION: filed onto `staging` alone, it starts at `staging`'s tip, where one off the
-// list waits for `develop` to take its line. A hand-in that ticks a task gives its place on the list to the next.
+// list waits for `develop` to take its line. One whose line `develop` holds starts there, first or not. A hand-in that ticks a task gives
+// its place on the list to the next.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_task_brief::pool_hold::run::prioritize;
@@ -27,6 +28,8 @@ fn a_task_put_first_as_it_is_filed_starts_at_staging_and_a_hand_in_takes_its_own
         handed(&said);
     }
     assert!(start("T09").is_some() && start("T08").is_none());
+    // first too, its line on `develop`
+    assert_eq!(start("T01"), None);
     assert_eq!(first::names(&w.common), ["900 T09", "900 T01"]);
     handed(&w.hand_in());
     assert_eq!(first::names(&w.common), ["900 T09"]);

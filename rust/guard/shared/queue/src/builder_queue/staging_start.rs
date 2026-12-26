@@ -12,7 +12,9 @@
 // - it names another task (`T27`, `468 T58`, `468-T58`) whose done commit is so held ([`staging_task`]), found by its done ref, a task
 //   branch, or its hand-in's subject (`<feature> T<n>[, T<m>]: ...`).
 // Or where something beside its line does:
-// - it is one of the first names of the priority (`l7r_lane::pool_hold::first`): it waits for no promotion of its own filing;
+// - it is one of the first names of the priority (`l7r_lane::pool_hold::first`) and `develop` lacks its line ([`first_unfiled`]): it waits
+//   for no promotion of its own filing. Where `develop` holds the line it starts there as any other, since a tree on `staging`'s text
+//   compiles libraries the shared build cache lacks (S2048);
 // - its brief's `WAITS=` names such a task ([`staging_start_waiting`]), the only place beside its line that can say it;
 // - an earlier hand-in of its own is so held ([`own_part`]): a closing half changes its build half's code, which goes onto `staging` alone
 //   at that half's hand-in (S1717, S1881).
@@ -86,8 +88,10 @@ pub fn staging_start_waiting(
         if line.contains("[blocking]") {
             return Some(format!("{t}'s line is [blocking]"));
         }
-        if l7r_lane::pool_hold::first::holds(&super::common_of(clone), f, id) {
-            return Some(format!("{t} is among the first of the priority, make prioritize"));
+        if first_unfiled(clone, f, id) {
+            return Some(format!(
+                "{t} is among the first of the priority, make prioritize, and develop lacks its line"
+            ));
         }
         staging_only(clone, &line)
             .map(|sha| format!("{t}'s line names {sha}, which staging holds and develop lacks"))
@@ -107,6 +111,15 @@ pub fn staging_start_waiting(
                 })
             })
     })
+}
+
+// Whether task `id` of `key` is among the first of the priority and `develop` lacks its line, by its id as the ranking reads it
+// (`policy::unpromoted`).
+fn first_unfiled(clone: &Path, key: &str, id: &str) -> bool {
+    l7r_lane::pool_hold::first::holds(&super::common_of(clone), key, id) && {
+        let on = l7r_records::features::tasks::all_text_at(clone, DEVELOP, key);
+        task_line(&on, id).is_none()
+    }
 }
 
 // The short sha of the newest hand-in of task `id` (feature `key`) on `develop..staging`, by the commit's subject alone ([`handed_in`]): a

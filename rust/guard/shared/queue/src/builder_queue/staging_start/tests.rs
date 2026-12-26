@@ -314,7 +314,9 @@ fn a_task_briefed_with_waits_on_a_task_only_staging_holds_starts_at_staging_s_ti
     assert_eq!(staging_start_waiting(&root, "9001", &tasks, "T11"), None);
 }
 
-// A task filed onto `staging` alone and put first waits for no promotion; one past the first of the list, or off it, does.
+// A task filed onto `staging` alone and put first waits for no promotion; one past the first of the list, or off it, does. Would catch: a
+// prioritized task whose line `develop` holds started at `staging`'s tip for its place alone, to compile what the cache lacks (S1419,
+// 2026-12-26); or one that names work only `staging` holds started without it.
 // Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
 #[test]
 fn a_prioritized_task_starts_at_staging_and_one_not_among_the_first_does_not() {
@@ -330,6 +332,15 @@ fn a_prioritized_task_starts_at_staging_and_one_not_among_the_first_does_not() {
     let first = why.starts_with("T01 is among the first of the priority");
     assert!(first, "{why}");
     assert_eq!(start("T02"), None);
+    // `develop` takes the filing: the list alone is no reason any more, a commit the line names still is
+    let staging = git(&root, &["rev-parse", STAGING]);
+    git(&root, &["update-ref", DEVELOP, &staging]);
+    assert_eq!(start("T01"), None);
+    let code = on_staging(&root, "9001 T09: code");
+    let line = format!("- [ ] T01 after {}\n- [ ] T02 plain\n", &code[..10]);
+    filed(&root, &code, &line);
+    let why = start("T01").unwrap();
+    assert!(why.starts_with("T01's line names"), "{why}");
 }
 
 // Would catch: a line indexed under another task than the one that asks for it alone, or the last of two in place of the first.

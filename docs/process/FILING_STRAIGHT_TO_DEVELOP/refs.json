@@ -70,6 +70,8 @@
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/why.md",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/feature-work/part-1.md",
     "rust/gate/crates/land_filing/src/fast_track.rs",
     "rust/gate/crates/land_filing/src/fast_track/judged.rs",
