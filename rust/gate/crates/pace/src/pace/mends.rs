@@ -15,7 +15,7 @@ use serde_json::{json, Value};
 
 use super::answers::is_id;
 use super::limits::Limit;
-use super::turns;
+use super::{promotion, turns};
 
 // The looks after a task is closed that its figure is judged by: a day of them.
 // PROCESS: GUESS
@@ -33,17 +33,23 @@ const FALLEN: f64 = 0.9;
 // PROCESS: TASK_IS_ITS_OWN_FILE.header_fields_read
 const HEADER: usize = 40;
 
-// `figure` in the look `row`: its sum over the tasks finished and how many those were, or the session's turns an hour, and one.
+// `figure` in the look `row`: its sum over the tasks finished and how many those were; the session's turns an hour, and one; or one of
+// promotion's two over all its changes and how many those were, so that a look with few changes weighs little.
 #[must_use]
 pub fn of(row: &Value, figure: &str) -> Option<(f64, f64)> {
     if figure == turns::NAME {
         return Some((row["turns"]["rate"].as_f64()?, 1.0));
     }
+    if let Some(changes) = promotion::over(figure) {
+        let (each, n) = (&row["promotion"][figure], &row["promotion"][changes]);
+        let n = n.as_f64()?;
+        return Some((each.as_f64()? * n, n));
+    }
     let n = u32::try_from(row["tasks"].as_array()?.len()).ok()?;
     Some((row["totals"][figure].as_f64()?, f64::from(n)))
 }
 
-// `figure` a task, or an hour, over all of `looks`; none where no one of them has it.
+// `figure` a task, an hour or a change, over all of `looks`; none where no one of them has it.
 fn mean<'a>(looks: impl Iterator<Item = &'a Value>, figure: &str) -> Option<f64> {
     let (sum, n) = looks
         .filter_map(|r| of(r, figure))
@@ -148,6 +154,8 @@ pub fn said(row: &Value, task: &str) -> String {
     };
     let unit = if figure == turns::NAME {
         "an hour"
+    } else if promotion::over(figure).is_some() {
+        "a change"
     } else {
         "a task"
     };

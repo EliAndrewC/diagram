@@ -139,12 +139,17 @@ pub fn commits(common: &Path, rev: &str, since: &str) -> Result<Vec<Commit>, Str
         "--format=%x01%h %s",
         "--name-only",
     ];
-    let said = git(common, &words)?;
+    Ok(parsed(&git(common, &words)?))
+}
+
+// The commits of git's log `said`, each opened by the byte 1, its hash and a space.
+#[must_use]
+pub fn parsed(said: &str) -> Vec<Commit> {
     let one = |c: &str| {
         let (head, files) = c.split_once('\n').unwrap_or((c, ""));
         let (hash, subject) = head.split_once(' ').unwrap_or((head, ""));
         let files = files.lines().filter(|f| !f.is_empty()).map(str::to_owned);
         (hash.to_owned(), subject.to_owned(), files.collect())
     };
-    Ok(said.split('\u{1}').skip(1).map(one).collect())
+    said.split('\u{1}').skip(1).map(one).collect()
 }

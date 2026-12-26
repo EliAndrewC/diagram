@@ -56,7 +56,11 @@ fn answer(said: &str, figure: &str) -> Option<String> {
 
 fn filing(look: &Value, figure: &str, page: &Path) -> Filing {
     let utc = look["utc"].as_str().unwrap_or_default();
-    let n = &look["past"][figure];
+    // a figure of the whole look is past its limit in no task
+    let of = match look["past"][figure].as_u64() {
+        Some(n) if n > 0 => format!(" in {n} tasks"),
+        _ => String::new(),
+    };
     let page = page.display();
     let unmended = mends::said(look, figure);
     if !unmended.is_empty() {
@@ -73,7 +77,7 @@ fn filing(look: &Value, figure: &str, page: &Path) -> Filing {
         key: format!("pace-{figure}-{utc}"),
         mark: format!("the look at finished tasks, {figure}"),
         title: format!("{figure} was past its limit in the look of {utc} and its reader gave no answer: find the cause and mend it ({page})"),
-        note: format!("{figure} past its limit in {n} tasks at {utc}, unanswered: {page}"),
+        note: format!("{figure} past its limit{of} at {utc}, unanswered: {page}"),
         asks: "Read the page as `.claude/agents/pace-look.md` says and mend the cause. It is done when a look after it no longer names the figure.".to_owned(),
         ..Filing::default()
     }

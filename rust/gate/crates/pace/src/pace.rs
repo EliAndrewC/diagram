@@ -5,7 +5,8 @@
 // It builds nothing and starts no builder (the GM, 2026-12-26, of a standard change timed over and over: "That sounds really heavy ... we
 // might overfit to that same 4-line change"). It reads what is written down already: the log of finished tasks ([`finished`]), their commits
 // and the crates' manifests ([`crates`]), the build lines ([`lines`]) and the session's turns ([`turns`]). Each task's figures ([`figures`])
-// are held to the limits of `docs/settings/pace.json` ([`limits`]).
+// are held to the limits of `docs/settings/pace.json` ([`limits`]), and so are the turns and promotion's two ([`promotion`]), which are of no task
+// but of the whole look ([`whole`]).
 //
 // A look is a row of `l7r-lane/pace.jsonl`. Where a figure is past its limit the row names it, and a page for one reader is written ([`page`]);
 // the lane's runner (`lane_dispatch`'s `dispatch/run/pace.rs`) starts that reader, `.claude/agents/pace-look.md`, and hands its last message to
@@ -32,6 +33,7 @@ pub mod limits;
 pub mod lines;
 pub mod mends;
 pub mod page;
+pub mod promotion;
 pub mod turns;
 
 use limits::Limit;
@@ -95,6 +97,36 @@ pub fn page_of(common: &Path, utc: &str) -> PathBuf {
     lane_dir(common).join(format!("pace-{}.md", utc.replace(':', "")))
 }
 
+// The figures of the whole look, which no task has.
+const WHOLE: [&str; 3] = [turns::NAME, promotion::COMPILE, promotion::WAIT];
+
+// The figure `name` of the whole look `row`, where it is one and the look has it.
+#[must_use]
+pub fn whole(row: &Value, name: &str) -> Option<f64> {
+    if name == turns::NAME {
+        row["turns"]["rate"].as_f64()
+    } else {
+        row["promotion"][name].as_f64()
+    }
+}
+
+// The figures past their limits in the look `row`, each with the tasks it was past in: none for one of the whole look.
+fn past_in(row: &Value, limits: &[Limit]) -> BTreeMap<String, usize> {
+    let mut past = BTreeMap::new();
+    let tasks = row["tasks"].as_array().map_or(&[][..], Vec::as_slice);
+    for l in limits {
+        let is = |t: &&Value| {
+            let of = t["past"].as_array();
+            of.is_some_and(|p| p.contains(&json!(l.name)))
+        };
+        let n = tasks.iter().filter(is).count();
+        if n > 0 || whole(row, &l.name).is_some_and(|v| v > l.at(0)) {
+            past.insert(l.name.clone(), n);
+        }
+    }
+    past
+}
+
 // The sum of each figure over `tasks`, those that have it.
 fn totals(tasks: &[Value], limits: &[Limit]) -> Value {
     let mut out = serde_json::Map::new();
@@ -144,21 +176,7 @@ fn look(
         tasks.push(json!({"task": d.name(), "commit": commit, "files": code, "crates": own.len(), "figures": of, "past": past}));
     }
     let talk = turns::read(&place.make, &place.tree, (&from.0, &from.1));
-    let mut past: BTreeMap<&str, usize> = BTreeMap::new();
-    for l in limits {
-        let n = tasks
-            .iter()
-            .filter(|t| {
-                t["past"]
-                    .as_array()
-                    .is_some_and(|p| p.contains(&json!(l.name)))
-            })
-            .count();
-        let loud = l.name == turns::NAME && talk["rate"].as_f64().is_some_and(|r| r > l.at(0));
-        if n > 0 || loud {
-            past.insert(&l.name, n);
-        }
-    }
+    let (promoted, gone) = promotion::read(&place.common, &read, (since, now), &mut spent);
     let totals = totals(&tasks, limits);
     let worked = read.iter().any(|l| l.from >= since && l.in_pool());
     // each input is there, or quiet - read, with nothing in it for these hours -, or gone
@@ -178,8 +196,10 @@ fn look(
             !tasks.is_empty() && tasks.iter().all(|t| t["commit"] == ""),
         ),
     ];
-    let lacks: Vec<&str> = lacks.iter().filter(|(_, l)| *l).map(|(n, _)| *n).collect();
-    let row = json!({"utc": from.1, "since": from.0, "tasks": tasks, "totals": totals, "turns": talk, "past": past, "lacks": lacks});
+    let lacks = lacks.iter().filter(|(_, l)| *l).map(|(n, _)| *n);
+    let lacks: Vec<&str> = lacks.chain(gone).collect();
+    let mut row = json!({"utc": from.1, "since": from.0, "tasks": tasks, "totals": totals, "turns": talk, "promotion": promoted, "lacks": lacks});
+    row["past"] = json!(past_in(&row, limits));
     Ok((row, spent))
 }
 
@@ -258,8 +278,18 @@ fn line(row: &Value) -> String {
         };
         let _ = write!(out, "  {k} {:.0}{up}", v.as_f64().unwrap_or_default());
     }
-    if let Some(rate) = row["turns"]["rate"].as_f64() {
-        let _ = write!(out, "  {} {rate:.1}", turns::NAME);
+    for name in WHOLE {
+        if let Some(v) = whole(row, name) {
+            let up = if row["past"][name].is_null() {
+                ""
+            } else {
+                " (past its limit)"
+            };
+            let _ = write!(out, "  {name} {v:.1}{up}");
+        }
+    }
+    if let Some(said) = promotion::said(row) {
+        let _ = write!(out, "  {said}");
     }
     for task in row["mends"].as_object().into_iter().flatten() {
         let _ = write!(out, "  {}", mends::said(row, task.0));

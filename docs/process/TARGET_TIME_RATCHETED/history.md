@@ -142,3 +142,12 @@
 - **Rejected**: judging it at every look, which would name one task every four hours for good.
 - **Rejected**: the closed task's file opened again. A new task that names it keeps what landed as it landed.
 - **Reopens**: of the first ten tasks named, eight answered as chance (a GUESS).
+
+## 2026-12-26: promotion judged by the changes it carries (S1957)
+
+- **Weighed**: by what the four-hourly look should judge promotion: the length of a run, its minutes in all, or what each change it carried cost and waited.
+- **Taken**: `finished_tasks_looked_at` takes in two figures, compile minutes a change with Rust in it and the mean wait from `staging` to `develop`,
+  with the finished tasks landed an hour beside them. In the 48 hours to 2026-12-26T14:30Z they stood at 3.1 minutes and, by four-hour looks, 7 to 60.
+- **Rejected**: the length of a run and the minutes in all: both rise when builders do more, and the GM wants no one led to "make builders less
+  efficient to "improve" promotion performance".
+- **Reopens**: thirty days of looks in which neither figure fell after a task that a look had named landed (a GUESS).

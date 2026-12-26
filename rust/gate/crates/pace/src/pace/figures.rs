@@ -46,7 +46,8 @@ pub struct Of {
 pub struct Spent(pub BTreeMap<&'static str, BTreeMap<String, Of>>);
 
 impl Spent {
-    fn add(&mut self, figure: &'static str, u: &Value, secs: f64, task: &str) {
+    // Adds `secs` of the compiled crate `u` to `figure`; `task` is whose they were, for promotion the run.
+    pub fn add(&mut self, figure: &'static str, u: &Value, secs: f64, task: &str) {
         let name = u["crate"].as_str().unwrap_or_default().to_owned();
         let of = self.0.entry(figure).or_default().entry(name).or_default();
         of.secs += secs;

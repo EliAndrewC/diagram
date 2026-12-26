@@ -547,8 +547,14 @@ fn a_green_is_promoted_over_a_plan_stub_repeated_on_both_sides() {
         to
     };
     staged("");
+    let before = w.tip(DEVELOP);
     assert!(w.promote());
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING), "the repeats on both");
+    // what the look at finished tasks reads of a move (`pace/promotion.rs`)
+    let lines = crate::log::read(&w.common);
+    let moved = lines.iter().rfind(|l| l["event"] == "moved").unwrap();
+    let ends = (moved["from"].as_str(), moved["snapshot"].as_str());
+    assert_eq!(ends, (Some(&*before), Some(&*w.tip(STAGING))));
     let three = "\n### T03 (three)\n\n- the snapshot's\n";
     let snapshot = staged(three);
     assert!(w.promote_during(&|| {

@@ -41,6 +41,12 @@ impl Line {
         number.is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
     }
 
+    // Whether promotion's own test of `staging` ran it.
+    #[must_use]
+    pub fn in_promotion(&self) -> bool {
+        self.v["make"] == "check-tier"
+    }
+
     // The crates it compiled, each with its seconds.
     pub fn units(&self) -> impl Iterator<Item = (&Value, f64)> {
         let all = self.v["units"].as_array().into_iter().flatten();

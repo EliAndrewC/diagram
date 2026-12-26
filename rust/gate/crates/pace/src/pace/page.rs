@@ -11,7 +11,7 @@ use serde_json::Value;
 use super::answers::is_id;
 use super::figures::{Of, Spent};
 use super::limits::Limit;
-use super::{git, mends, turns};
+use super::{git, mends, promotion, turns};
 
 // The tasks, and the crates, named under a figure, the most first; how many more there are is said.
 // PROCESS: GUESS
@@ -34,7 +34,8 @@ fn closed(common: &Path, said: &str) -> bool {
     files.is_ok_and(|f| f.lines().any(is))
 }
 
-fn of_crate((name, of): (&String, &Of)) -> String {
+// A crate and the seconds it took, in how many of `unit`.
+fn of_crate((name, of): (&String, &Of), unit: &str) -> String {
     let mut why: Vec<(&String, &usize)> = of.why.iter().collect();
     why.sort_by_key(|(_, n)| std::cmp::Reverse(**n));
     let why: Vec<String> = why
@@ -44,62 +45,109 @@ fn of_crate((name, of): (&String, &Of)) -> String {
         .collect();
     let tasks = of.tasks.len();
     format!(
-        "- {name}: {:.0} s in {tasks} tasks; cargo's reasons: {}",
+        "- {name}: {:.0} s in {tasks} {unit}; cargo's reasons: {}",
         of.secs,
         why.join(", ")
     )
 }
 
+// The crates that the seconds of `name` went to, the most first.
+fn crates(spent: &Spent, name: &str, unit: &str) -> String {
+    let mut crates: Vec<(&String, &Of)> = spent.0.get(name).into_iter().flatten().collect();
+    crates.sort_by(|a, b| b.1.secs.total_cmp(&a.1.secs));
+    let mut out = String::new();
+    if !crates.is_empty() {
+        let _ = writeln!(out, "\nWhere it went, of {} crates:\n", crates.len());
+    }
+    for c in crates.into_iter().take(NAMED) {
+        let _ = writeln!(out, "{}", of_crate(c, unit));
+    }
+    out
+}
+
+// The session's turns, a line each.
+fn of_turns(t: &Value) -> String {
+    let mut out = format!(
+        "\n{} an hour. By the session's own word {} wakes were right and {} needless; it said nothing of {}.\n\n",
+        t["rate"], t["right"], t["needless"], t["unsaid"]
+    );
+    for line in t["lines"].as_array().into_iter().flatten() {
+        let _ = writeln!(out, "- {}", line.as_str().unwrap_or_default());
+    }
+    out
+}
+
+// What promotion carried, and where its minutes went or which changes waited longest.
+fn of_promotion((row, spent): (&Value, &Spent), name: &str, before: &[Value]) -> String {
+    let p = &row["promotion"];
+    let number = |r: &Value, k: &str| r["promotion"][k].as_f64();
+    let rates: Vec<String> = before
+        .iter()
+        .filter_map(|r| number(r, "tasks_an_hour").map(|v| format!("{v:.1}")))
+        .collect();
+    let mut out = format!(
+        "\n{}; the looks before, the oldest first: {}. {} changes wait on staging, the longest for {:.0} min.\n",
+        promotion::said(row).unwrap_or_default(),
+        if rates.is_empty() { "none yet".to_owned() } else { rates[rates.len().saturating_sub(BEFORE)..].join(", ") },
+        p["waiting"],
+        number(row, "waiting_longest").unwrap_or_default()
+    );
+    if name == promotion::COMPILE {
+        let _ = writeln!(
+            out,
+            "\n{:.0} min of compiling in {} builds.",
+            number(row, "compile_min").unwrap_or_default(),
+            p["builds"]
+        );
+        return out + &crates(spent, name, "builds");
+    }
+    out += "\nThe longest waits:\n\n";
+    for l in p["longest"].as_array().into_iter().flatten() {
+        let _ = writeln!(out, "- {}", l.as_str().unwrap_or_default());
+    }
+    out
+}
+
+// The tasks past the figure `name`, and the crates its seconds went to.
+fn of_tasks((row, spent): (&Value, &Spent), name: &str) -> String {
+    let all = row["tasks"].as_array().map_or(&[][..], Vec::as_slice);
+    let value = |t: &Value| t["figures"][name].as_f64().unwrap_or_default();
+    let is_past = |t: &&Value| {
+        t["past"]
+            .as_array()
+            .is_some_and(|p| p.iter().any(|f| f == name))
+    };
+    let mut past: Vec<&Value> = all.iter().filter(is_past).collect();
+    past.sort_by(|a, b| value(b).total_cmp(&value(a)));
+    let mut out = format!("\nPast it: {} of {} tasks.\n\n", past.len(), all.len());
+    for t in past.iter().take(NAMED) {
+        let _ = writeln!(
+            out,
+            "- {} ({}): {:.0}; {} files, {} crates changed",
+            t["task"].as_str().unwrap_or_default(),
+            t["commit"].as_str().unwrap_or_default(),
+            value(t),
+            t["files"],
+            t["crates"]
+        );
+    }
+    out + &crates(spent, name, "tasks")
+}
+
 // The part of the page on `l`.
-fn figure(common: &Path, (row, spent): (&Value, &Spent), l: &Limit, before: &[Value]) -> String {
-    let name = l.name.as_str();
+fn figure(common: &Path, seen: (&Value, &Spent), l: &Limit, before: &[Value]) -> String {
+    let (row, name) = (seen.0, l.name.as_str());
     let mut out = format!(
         "\n## {name}\n\n{}. {}.\nWhy that limit: {}\n",
         l.says,
         l.words(),
         l.reason
     );
-    let all = row["tasks"].as_array().map_or(&[][..], Vec::as_slice);
-    if name == turns::NAME {
-        let t = &row["turns"];
-        let _ = writeln!(
-            out,
-            "\n{} an hour. By the session's own word {} wakes were right and {} needless; it said nothing of {}.\n",
-            t["rate"], t["right"], t["needless"], t["unsaid"]
-        );
-        for line in t["lines"].as_array().into_iter().flatten() {
-            let _ = writeln!(out, "- {}", line.as_str().unwrap_or_default());
-        }
-    } else {
-        let value = |t: &Value| t["figures"][name].as_f64().unwrap_or_default();
-        let is_past = |t: &&Value| {
-            t["past"]
-                .as_array()
-                .is_some_and(|p| p.iter().any(|f| f == name))
-        };
-        let mut past: Vec<&Value> = all.iter().filter(is_past).collect();
-        past.sort_by(|a, b| value(b).total_cmp(&value(a)));
-        let _ = writeln!(out, "\nPast it: {} of {} tasks.\n", past.len(), all.len());
-        for t in past.iter().take(NAMED) {
-            let _ = writeln!(
-                out,
-                "- {} ({}): {:.0}; {} files, {} crates changed",
-                t["task"].as_str().unwrap_or_default(),
-                t["commit"].as_str().unwrap_or_default(),
-                value(t),
-                t["files"],
-                t["crates"]
-            );
-        }
-        let mut crates: Vec<(&String, &Of)> = spent.0.get(name).into_iter().flatten().collect();
-        crates.sort_by(|a, b| b.1.secs.total_cmp(&a.1.secs));
-        if !crates.is_empty() {
-            let _ = writeln!(out, "\nWhere it went, of {} crates:\n", crates.len());
-        }
-        for c in crates.into_iter().take(NAMED) {
-            let _ = writeln!(out, "{}", of_crate(c));
-        }
-    }
+    out += &match name {
+        turns::NAME => of_turns(&row["turns"]),
+        promotion::COMPILE | promotion::WAIT => of_promotion(seen, name, before),
+        _ => of_tasks(seen, name),
+    };
     let then = |r: &Value| mends::of(r, name).map(|(sum, n)| format!("{:.1}", sum / n));
     let looks: Vec<&Value> = before.iter().filter(|r| r["utc"].is_string()).collect();
     let was: Vec<String> = looks[looks.len().saturating_sub(BEFORE)..]
@@ -107,10 +155,10 @@ fn figure(common: &Path, (row, spent): (&Value, &Spent), l: &Limit, before: &[Va
         .filter_map(|r| then(r))
         .collect();
     let now = then(row).unwrap_or_else(|| "none".to_owned());
-    let unit = if name == turns::NAME {
-        "An hour"
-    } else {
-        "A task, over all that finished"
+    let unit = match name {
+        turns::NAME => "An hour",
+        promotion::COMPILE | promotion::WAIT => "A change",
+        _ => "A task, over all that finished",
     };
     let was = if was.is_empty() {
         "none yet".to_owned()

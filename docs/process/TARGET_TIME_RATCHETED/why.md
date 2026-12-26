@@ -53,7 +53,10 @@ one with another. Each step up was small, so no single run looked wrong.
   machines. So `test-full` has its row, switched off. A row needs a measured baseline before it is armed.
 - `finished_tasks_looked_at`: the ratchet judges a target by its own time, and a builder's work is not one target: its minutes differ with the task,
   which hid a rise of 3.6 times. So each task is held to what its own change needed: a crate it neither changed nor stands on a change of was
-  compiled for nothing, however large the task. It covers a task that a builder of the pool finished, and not promotion's builds or the hand-in's own time.
+  compiled for nothing, however large the task. It covers a task that a builder of the pool finished, and not the hand-in's own time.
+  Promotion's figures are each a change's, for the GM's reason of 2026-12-26: "greater build efficiency means more changes in each promotion,
+  so theoretically promotion might get "worse" in terms of taking longer because of greater efficiency", and builders must not be made less
+  efficient to "improve" it.
   The limits come from what the work should take, for a bar that follows the runs is carried upward with them.
 - `turns_counted_in_two`: the GM's words: with other faults about, the session may rightly be woken more often than he wants, "in which case those other
   bugs need fixing but the chattiness is correct". One count would press on the waking and hide them. 2 an hour is his "compromise we can live with

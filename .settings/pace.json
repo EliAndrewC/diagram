@@ -92,5 +92,19 @@
     "needs": "none",
     "limit": 2,
     "reason": "the GM, 2026-12-26: 0 in a perfect system, and 1 to 2 an hour 'a compromise we can live with given the current brittleness of the system'. It goes down as the faults behind the right wakes are mended, and never up"
+  },
+  {
+    "name": "compile-min-a-change",
+    "says": "Minutes of promotion's own builds (make check-tier), its red runs and searches with them and its waits and tools without, over the changes with Rust in them that reached develop in the same hours. A longer run that holds more changes is no finding",
+    "needs": "about 0.7",
+    "limit": 1.4,
+    "reason": "twice what is needed (a GUESS). S1934 reckoned that 90 of every 396 minutes of promotion's compiling have to be (measured 2026-12-26, standalone-s1934-tier-builds), and the 48 hours to 2026-12-26T14:30Z took 1,622 minutes for 515 such changes, 3.1 each (measured 2026-12-26, S1957)"
+  },
+  {
+    "name": "wait-to-develop-min",
+    "says": "Minutes from a change's landing on staging to its reaching develop, the mean of all that arrived in these hours; filings under specs/ alone, and changes taken out again, are not counted",
+    "needs": "about 5",
+    "limit": 15,
+    "reason": "a change meets a run half done and then has its own, and a run takes 3.3 minutes at the median (measured 2026-12-26, 480 runs, S1957); three times that lets a red run and the search after it pass (a GUESS)"
   }
 ]

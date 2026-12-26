@@ -62,6 +62,10 @@
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/promotion.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/turns.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.turns_counted_in_two"
     },
@@ -180,6 +184,7 @@
     "rust/gate/crates/pace/src/pace/limits.rs",
     "rust/gate/crates/pace/src/pace/mends.rs",
     "rust/gate/crates/pace/src/pace/page.rs",
+    "rust/gate/crates/pace/src/pace/promotion.rs",
     "rust/gate/crates/pace/src/pace/tests.rs",
     "rust/gate/crates/pace/src/pace/turns.rs",
     "rust/gate/crates/task_add/src/task_add/figure.rs",
@@ -227,6 +232,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S1939"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S1957"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -424,6 +433,10 @@
     },
     {
       "file": "rust/gate/crates/pace/src/pace/page.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/promotion.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {

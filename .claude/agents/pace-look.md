@@ -33,8 +33,14 @@ Your prompt names the page. Read it whole. For each figure on it, ask in this or
 5. **Is there a task for it already?** `make task-files`, and what the page says was last answered. Where that task is closed and the figure has not
    fallen, the mend did not work: file it anew, with the closed task's id and both figures in its title.
 
+Two figures are promotion's, from `staging` to `develop`, and are of no task: `compile-min-a-change` and `wait-to-develop-min`. Each is a change's
+already, so a longer run that carried more is not on the page. In question 1, read two of the changes or crates the page names, and the lines
+`run`, `eject` and `moved` of `/diagram/.git/l7r-lane/lane.jsonl` for their hours; in question 2, ask whether one red run or one crate held most of it.
+Few changes with Rust in them make a change dear with nothing wrong: say so as a chance where the minutes themselves did not rise.
+
 A figure that worsens down the line is first divided by what came in: a longer promotion that holds more changes is no finding. Call no change
-good for one stage before you have looked at the whole way, from a task's start to `develop`, and at the tasks landed an hour.
+good for one stage before you have looked at the whole way, from a task's start to `develop`, and at the finished tasks an hour, which the page gives beside
+promotion's figures. Never answer one of those with builders made slower or fewer changes let through.
 
 Never answer by raising a limit because today's figures stand above it, and never by hiding or putting off what is counted.
 
