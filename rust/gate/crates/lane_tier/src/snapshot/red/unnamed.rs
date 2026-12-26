@@ -5,21 +5,28 @@
 
 use serde_json::json;
 
-use super::{line, short, Snap, Tier, RED};
+use super::{line, short, tip, Snap, Tier, RED};
 
 // The line of the red snapshot `snap`, about to be bisected.
 pub(super) fn said(t: &Tier, snap: &Snap) -> Result<(), String> {
     if snap.chain.len() < 2 {
         return Ok(());
     }
+    // no more is promised than `tip.rs` can ask
+    let ends = if tip::askable(t, snap) {
+        "ends the wait sooner"
+    } else {
+        "ends the wait sooner only where its subject names the snapshot, since no short run answers this red; one that touches the files of the change at fault is tried with it before it is ejected"
+    };
     let text = format!(
-        "lane: the correctness tier's snapshot {} ({}) is red in {} and its output names no change - bisecting its {} changes now, a prefix at a time, develop held at {} until then; where its output {} shows the cause, its fix handed in on staging ends the wait sooner",
+        "lane: the correctness tier's snapshot {} ({}) is red in {} and its output names no change - bisecting its {} changes now, a prefix at a time, develop held at {} until then; where its output {} shows the cause, its fix handed in on staging {}",
         snap.id,
         short(snap.s),
         snap.red.join(", "),
         snap.chain.len(),
         short(snap.d),
-        snap.attempt.display()
+        snap.attempt.display(),
+        ends
     );
     line(
         t.common,

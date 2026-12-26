@@ -116,7 +116,7 @@ fn a_repair_s_reds_are_run_by_crate_and_by_suite_each_once() {
     let hooks = "hooks-test HOOKS_OWN=HEAD HOOKS_NAMED=l7r-gate.sh";
     let both = words(&["rust-changed", "hooks-changed"]);
     let of = |red: &[String], units: &[&str]| {
-        afresh(&w.common(), &w.snap(red), &words(units)).map(|a| a.targets())
+        afresh(&w.common(), &w.snap(red), &words(units), &[]).map(|a| a.targets())
     };
     // a unit of its own, then a whole target: every red read of the snapshot
     assert_eq!(of(&both, &[TEST]), Some(words(&[RUN])));
@@ -136,7 +136,7 @@ fn a_target_none_of_whose_reds_was_read_or_a_red_no_run_answers_runs_nothing() {
     let w = world("tip-unread", PANIC);
     let red = words(&["rust-changed", "hooks-changed"]);
     let of = |w: &World, units: &[&str]| {
-        afresh(&w.common(), &w.snap(&red), &words(units)).map(|a| a.targets())
+        afresh(&w.common(), &w.snap(&red), &words(units), &[]).map(|a| a.targets())
     };
     // the suites were red and none is named
     assert_eq!(of(&w, &["hooks-changed"]), None);

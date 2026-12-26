@@ -140,3 +140,15 @@
   (`GATE_PREFLIGHT_FIRST`), so a change that does not compile would else be put out for the quick check another one fails.
 - **Rejected**: only for the checks the batch never asked: one that it passed was mended by a later change, which is this rule's own reason.
 - **Reopens**: a check whose red hides the one the search is for.
+
+## The change at fault tried with its mend before it is put out (2026-12-26, S120)
+
+- **Weighed**: a mend on `staging` asked for by crates' tests and hook suites alone, as before; by the quick checks too; and once more for the
+  change at fault alone, just before it is put out.
+- **Rejected**: as before: `check-3953` was red in `builder-steps`, its mend stood on `staging` 5 minutes after the search began, and 15
+  minutes later the change and the mend were both put out, as repair r715. `check-3795` put out a change that was not at fault (S1303).
+- **Rejected**: the line that tells of a search promising less, with nothing more asked: the ejection is the cost.
+- **Rejected**: a red's whole check asked at every move of `staging`: it takes minutes, so only a commit that touches the change's files asks it.
+- **Taken**: `mend_tried_before_ejection`, and quick checks in `mended_red_ends_search` and `mended_red_starts_no_builder`. The line of a search
+  now says where no short run answers its red.
+- **Reopens**: a change kept this way whose own red the next set shows.

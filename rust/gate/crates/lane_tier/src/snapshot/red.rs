@@ -431,6 +431,11 @@ fn charge(
                 fixed::said(t, snap, &f)?;
                 return Ok((false, Vec::new()));
             }
+            // its own mend on `staging` goes on with it: the other changes are asked still
+            if let Some(f) = tip::beside(t, snap, &snap.chain[i], &units)? {
+                fixed::said(t, snap, &f)?;
+                continue;
+            }
             moved |= one(t, snap, ctx.1, &snap.chain[i], &units, snap.d)?;
         }
     }

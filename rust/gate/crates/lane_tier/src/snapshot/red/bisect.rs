@@ -134,6 +134,9 @@ pub(super) fn bisect(
     if !ejectable(snap.tree, sha, lane) {
         return stuck::first(t, snap, hand_ins, sha, d).map(|()| false);
     }
+    if let Some(f) = tip::beside(t, snap, sha, snap.red)? {
+        return fixed::said(t, snap, &f).map(|()| false);
+    }
     one(t, snap, hand_ins, sha, snap.red, d)
 }
 

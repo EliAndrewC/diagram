@@ -8,7 +8,7 @@ use crate::snapshot::REVERTS;
 
 impl World {
     // A commit on `staging`'s tip writing `files` (a `None` text removes the file) under `msg`, `staging` moved to it.
-    fn on_staging(&self, files: &[(&str, Option<&str>)], msg: &str) -> String {
+    pub(super) fn on_staging(&self, files: &[(&str, Option<&str>)], msg: &str) -> String {
         let side = self.root.with_file_name("hand");
         if !side.is_dir() {
             let at = side.to_string_lossy();

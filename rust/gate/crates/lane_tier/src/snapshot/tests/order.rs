@@ -44,7 +44,7 @@ fn world_with(tag: &str, more: &[(&str, &str)]) -> World {
     w
 }
 
-fn world(tag: &str) -> World {
+pub(super) fn world(tag: &str) -> World {
     world_with(tag, &[])
 }
 
@@ -73,7 +73,11 @@ fn tier<'a>(
 }
 
 // One step of the tier over `checks`, `make` its stand-in.
-fn stepped(w: &World, checks: &[&str], make: &dyn Fn(&Path, &str, &Path) -> i32) -> bool {
+pub(super) fn stepped(
+    w: &World,
+    checks: &[&str],
+    make: &dyn Fn(&Path, &str, &Path) -> i32,
+) -> bool {
     let checks = named(checks);
     let t = |c: &str| brought(&w.common, c);
     step(&tier(w, &checks, &t, make), &mut None).unwrap()

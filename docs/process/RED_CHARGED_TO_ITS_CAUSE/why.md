@@ -41,6 +41,9 @@ What a check prints says where it is red, and the record says who edited the fil
   - A check under way is not stopped, since it would outlive a stop of the lane in a process group of its own.
   - The next snapshot reaches past the mend and judges it. A hand-in that names the red and does not mend it costs that one more snapshot, a
     price accepted.
+- `mend_tried_before_ejection`: taking a change out takes out what was built on it, its mend too. The search asks for the whole red's mend, and
+  a set may be red for two changes with one of them mended. A red that no short run answers is asked by its whole check: one more
+  prefix's time, against a repair.
 - `mended_red_starts_no_builder`: `staging` moves on while a set is checked. The re-run costs less than the builder that would find nothing.
   - A change its revert took out is not asked: its tests pass because it is gone, so closing its repair would lose the work.
   - A red merge of `main` is not asked either: its repair is filed once only, and a red that came back would have none.

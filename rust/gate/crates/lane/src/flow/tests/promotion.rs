@@ -297,6 +297,35 @@ fn a_red_mended_by_a_hand_in_during_its_bisection_ejects_nothing_and_the_next_sn
     assert!(l7r_lane::lane_log::write::repairs(&w.common).is_empty());
 }
 
+// A CHANGE AT FAULT GOES ON WITH ITS MEND: a commit that names nothing rewrites the red change's file during the last prefix. The change is
+// tried with it before it is ejected, so both stand on `staging` and reach `develop` by the next snapshot.
+#[test]
+fn a_change_at_fault_is_tried_with_a_later_mend_of_its_file_before_it_is_ejected() {
+    let w = World::new("flow-promotion-beside");
+    handed(&w.hand_in());
+    let lane = w.lane();
+    let put = |file: &str, text: &str| {
+        git(&lane, &["checkout", "-q", "--detach", STAGING]);
+        l7r_gate_core::ci::fixtures::put(&lane, file, text);
+        git(&lane, &["add", "-A"]);
+        git(&lane, &["commit", "-qm", "900: a later change"]);
+        git(&lane, &["update-ref", STAGING, "HEAD"]);
+    };
+    put("notes/two.txt", "bad\n");
+    let mended = std::cell::Cell::new(false);
+    let red = |tree: &Path, _: &str| {
+        if !mended.replace(true) {
+            put("notes/two.txt", "good\n");
+        }
+        let text = std::fs::read_to_string(tree.join("notes/two.txt"));
+        i32::from(text.is_ok_and(|t| t == "bad\n"))
+    };
+    assert!(!w.promote_by(&red) || w.tip(DEVELOP) != w.tip(STAGING));
+    assert!(l7r_lane::lane_log::write::repairs(&w.common).is_empty());
+    assert!(w.promote_by(&red));
+    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
+}
+
 // A HAND-IN WHOSE OWN RED A LATER CHANGE CURES: T01's work fails one test until a later change mends it, and the change between them fails
 // another, the snapshot's. The bisection goes past T01, the other change is ejected, and T01 is promoted.
 #[test]
