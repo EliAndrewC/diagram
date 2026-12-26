@@ -60,8 +60,6 @@ l7r_gate_process_checks = { path = "../process_checks" }
 # the claims round recorded in process by the flow test's owed-claims case (497 T59)
 l7r_gate_claims = { path = "../claims" }
 l7r_gate_core = { path = "../core", features = ["testkit"] }
-# one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
-l7r_gate_owed = { path = "../owed", features = ["testkit"] }
 # the push's plan gate (`plan push`) asked in process by the flow test's moved-task case (489 T36)
 l7r_gate_plan = { path = "../plan" }
 l7r_gate_registry = { path = "../registry", features = ["testkit"] }

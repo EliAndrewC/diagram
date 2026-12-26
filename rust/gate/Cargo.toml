@@ -33,7 +33,6 @@ l7r_gate_lane_batch = { path = "crates/lane_batch", features = ["testkit"] }
 l7r_gate_core = { path = "crates/core", features = ["testkit"] }
 # one feature set a library in every test build (feature 451 T325, `checks`' `guard_deps/feature_sets.rs`): named for `testkit` alone
 l7r_gate_archive = { path = "crates/archive", features = ["testkit"] }
-l7r_gate_owed = { path = "crates/owed", features = ["testkit"] }
 l7r_gate_registry = { path = "crates/registry", features = ["testkit"] }
 l7r_gate_research = { path = "crates/research", features = ["testkit"] }
 l7r_gate_land_base = { path = "crates/land_base", features = ["testkit"] }
