@@ -12,7 +12,7 @@ use super::figures::{
     AFTER_RED, EACH, IDLE, KNOWN, MOVED, OPTIMIZED, PAPER, REDS, TOOLS, TURNS, TWICE, WAIT,
 };
 use super::promotion::{COMPILE, WAIT as TO_DEVELOP};
-use super::{cli, git, keep, limits, line, page_of, rows, run, turns, Place};
+use super::{cli, finished, git, keep, limits, line, lines, page_of, rows, run, turns, Place};
 
 struct World {
     t: TempDir,
@@ -254,6 +254,7 @@ fn the_night_s_two_causes_are_named_and_the_change_s_own_crates_are_not() {
     let page = w.page(T0);
     for has in [
         "## optimized-s",
+        "What it is; a change needs none, its limit is 30.",
         "- l7r_guard: 90 s in 1 tasks; cargo's reasons: none: same 1",
         "- l7r_text: 70 s in 1 tasks; cargo's reasons: DeclaredFeaturesChanged 1",
         "160; 1 files, 1 crates changed",
@@ -598,11 +599,12 @@ fn the_limits_are_the_settings_and_a_row_cut_short_is_refused() {
     assert_eq!(w.cli(&["look"]).1, 1);
 }
 
+// Catches a figure's sum printed where its mean a task is meant.
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
 #[test]
 fn the_report_says_the_last_looks_and_an_unknown_word_the_usage() {
     let w = World::new("pace-report");
-    let look = |n: u32| json!({"utc": format!("2026-12-{n:02}T00:00:00Z"), "since": "x", "tasks": [], "totals": {MOVED: 61.0}, "past": {MOVED: 1}, "turns": {"rate": 1.0}});
+    let look = |n: u32| json!({"utc": format!("2026-12-{n:02}T00:00:00Z"), "since": "x", "tasks": [{}, {}], "totals": {MOVED: 61.0, WAIT: 8.0}, "past": {MOVED: 1}, "turns": {"rate": 1.0}});
     for n in 1..=13 {
         keep(&w.place.common, &look(n)).unwrap();
     }
@@ -610,7 +612,7 @@ fn the_report_says_the_last_looks_and_an_unknown_word_the_usage() {
     assert!(said.starts_with("x to 2026-12-02"), "{said}");
     assert_eq!(
         line(&look(3)),
-        "x to 2026-12-03T00:00:00Z: 0 tasks  moved-s 61 (past its limit in 1)  turns-an-hour 1.0"
+        "x to 2026-12-03T00:00:00Z: 2 tasks; a task, moved-s 30.5 (past its limit in 1)  wait-s 4.0  turns-an-hour 1.0"
     );
     let (said, code) = w.cli(&["look"]);
     assert!(code == 0 && said.contains("0 tasks"), "{said}");
@@ -765,4 +767,58 @@ fn promotion_s_figures_are_weighed_by_their_changes_and_named_a_change() {
     );
     let row = json!({"mends": {"S1": {"figure": TO_DEVELOP, "before": 20.0, "after": 19.0}}});
     assert!(super::mends::said(&row, "S1").contains("20.0 a change up to its landing"));
+}
+
+// A log of nine thousand lines of days before the window, `last`, and then a build within it: the log's path, and where `last` stands.
+fn long_log(w: &World, last: &[&str]) -> (PathBuf, u64) {
+    let at = w.place.common.join("l7r-events/standalone-tasks.jsonl");
+    let line = |t: &str| {
+        let more = "x".repeat(1000);
+        format!("{{\"src\":\"rust\",\"step\":\"test\",\"t0\":\"{t}\",\"t1\":\"{t}\",\"t\":\"{t}\",\"only\":\"{more}\"}}\n")
+    };
+    let mut text = line("2026-12-20T00:00:00.000Z").repeat(9000);
+    let before = text.len() as u64;
+    for t in last {
+        text += &line(t);
+    }
+    std::fs::write(&at, text).unwrap();
+    w.line(("S1", "b2"), "build", 10, &json!({"units": []}));
+    (at, before)
+}
+
+// Catches a log read from its beginning for the lines at its end, and a line of the window missed.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_long_log_is_read_from_where_its_lines_are_old() {
+    let w = World::new("pace-long");
+    let day = "2026-12-25T08:00:00Z";
+    let (at, before) = long_log(&w, &[]);
+    let from = lines::start(&mut std::fs::File::open(&at).unwrap(), day).unwrap();
+    assert!(from > 1 << 20 && from < before, "{from} of {before}");
+    let window = (time(day), time(T0));
+    let read = lines::read(&w.place.common, window);
+    assert!(read.len() == 1 && read[0].is("build"));
+    // an old line put in late, or a stretch whose first whole line is one, is no reason to stop there
+    let late = ["2026-12-26T06:00:00.000Z", "2026-12-20T00:00:00.000Z"].repeat(4500);
+    let (at, before) = long_log(&w, &late);
+    let from = lines::start(&mut std::fs::File::open(&at).unwrap(), day).unwrap();
+    assert!(from < before, "{from} of {before}");
+    assert_eq!(lines::read(&w.place.common, window).len(), 4501);
+}
+
+// Catches git asked for the files of commits that are none of the finished tasks'.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn only_the_finished_tasks_commits_are_read() {
+    let w = World::new("pace-commits");
+    w.file("a", "1");
+    w.commit("S2: another's");
+    w.file("b", "1");
+    let own = w.commit("S1: its own");
+    w.finished("standalone", "S1", "2026-12-26T07:50:00Z", 20);
+    let done = finished::between(&w.place.common, ("2026-12-26T07:00:00Z", T0));
+    let of = |done| finished::commits(&w.place.common, ("develop", "2000-01-01T00:00:00Z"), done);
+    let subject = "S1: its own".to_owned();
+    assert_eq!(of(&done), Ok(vec![(own, subject, vec!["b".to_owned()])]));
+    assert_eq!(of(&[]), Ok(vec![]));
 }

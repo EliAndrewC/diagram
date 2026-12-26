@@ -151,3 +151,17 @@
 - **Rejected**: the length of a run and the minutes in all: both rise when builders do more, and the GM wants no one led to "make builders less
   efficient to "improve" promotion performance".
 - **Reopens**: thirty days of looks in which neither figure fell after a task that a look had named landed (a GUESS).
+
+## 2026-12-26: the look reads the end of each log (S1961)
+
+- **Weighed**: how the look of every four hours costs less. Over the four hours to 15:18Z it took 11.9 processor seconds and 211 MB where it needs
+  about 1 and 30 (measured 2026-12-26, `/usr/bin/time` on the look's program): it read 914 MB of logs for the 119 that could matter, kept fields no
+  figure reads, and had git compare the files of every commit of two days for those of some seventy tasks.
+- **Taken**: each log read from where its lines are as old as the window, only the needed fields kept, and git asked for the tasks' own commits. 4.7
+  seconds and 60 MB, with the same figures (four runs each, by turns); 156 MB of the logs is read.
+- **Rejected**: the look's program built with optimization. It would lower the 2.9 seconds that are the program's own, but every tree that builds the
+  measurements' program would pay the longer compile, for 17 processor seconds a day at most.
+- **Rejected**: S1939's reading of every closed task's header made narrower, 2.1 seconds a look or 13 a day: asked of the lately closed alone, a task
+  that a look had missed would never be judged.
+- **Reopens**: a look that takes 10 processor seconds again (`time make pace SINCE= UNTIL=` over the last four hours), or a look that lacks its build
+  lines while the logs hold them.

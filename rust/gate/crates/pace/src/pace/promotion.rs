@@ -135,7 +135,7 @@ pub fn read(
         compiled += l.took() / 60.0;
         builds += 1;
         for (u, secs) in l.units() {
-            spent.add(COMPILE, u, secs, &l.v["run"].to_string());
+            spent.add(COMPILE, u, secs, &l.run.unwrap_or_default().to_string());
         }
     }
     let Some((moves, out)) = log(common, now) else {

@@ -1,28 +1,80 @@
 // THE BUILD LINES of the event logs (`l7r-events/*.jsonl`), read once a look: what each build compiled and why, each wait for a place at the
 // compiler, each tool built and each test run.
 
-use std::io::{BufRead as _, BufReader};
+use std::fs::File;
+use std::io::{BufRead as _, BufReader, Read as _, Seek as _, SeekFrom};
 use std::path::Path;
 
-use serde_json::Value;
+use serde::Deserialize;
 
 // How far before the last look a line is still read: a task finished since may have begun before it, and whether a crate had been compiled
 // elsewhere is asked of the day before.
 // PROCESS: GUESS
 pub const BACK_S: f64 = 86_400.0;
 
-// One line of the Rust builds: the log it stands in, whose name opens with the feature's, and its start and end.
+// One line of the Rust builds: the log it stands in, whose name opens with the feature's, its start and end, and the fields a figure is read
+// from. The rest of a line is passed over unkept: of 30 MB of these lines, 22 were a test run's `only` (measured 2026-12-26).
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
 pub struct Line {
+    #[serde(skip)]
     pub log: String,
+    #[serde(skip)]
     pub from: f64,
+    #[serde(skip)]
     pub to: f64,
-    pub v: Value,
+    t0: String,
+    t1: String,
+    step: String,
+    clone: String,
+    make: Option<String>,
+    // the process that ran it
+    pub run: Option<u64>,
+    pub task: Option<String>,
+    pub code: Option<i64>,
+    pub rebuilt: Vec<String>,
+    units: Vec<Unit>,
+}
+
+// A crate that a build compiled.
+#[derive(Debug, Default, Deserialize)]
+#[serde(default)]
+pub struct Unit {
+    #[serde(rename = "crate")]
+    pub name: String,
+    kind: String,
+    pub profile: String,
+    features: Vec<String>,
+    content: Option<String>,
+    secs: Option<f64>,
+    pub why: Option<String>,
+}
+
+// A crate as it was compiled: the crate, its kind, its profile, its features and its text.
+pub type Built<'a> = (&'a str, &'a str, &'a str, &'a [String], Option<&'a str>);
+
+impl Unit {
+    #[must_use]
+    pub fn built(&self) -> Built<'_> {
+        let (name, kind) = (&self.name, &self.kind);
+        (name, kind, &self.profile, &self.features, self.content())
+    }
+
+    // Its text's hash.
+    #[must_use]
+    pub fn content(&self) -> Option<&str> {
+        self.content.as_deref()
+    }
+
+    fn secs(&self) -> Option<f64> {
+        self.secs.filter(|s| *s > 0.0)
+    }
 }
 
 impl Line {
     #[must_use]
     pub fn is(&self, step: &str) -> bool {
-        self.v["step"] == step
+        self.step == step
     }
 
     #[must_use]
@@ -33,8 +85,10 @@ impl Line {
     // Whether it was run in a tree of the pool: `b<n>`, or `light<n>`.
     #[must_use]
     pub fn in_pool(&self) -> bool {
-        let clone = self.v["clone"].as_str().unwrap_or_default();
-        let tree = clone.rsplit_once("/.worktrees/").map_or("", |(_, t)| t);
+        let tree = self
+            .clone
+            .rsplit_once("/.worktrees/")
+            .map_or("", |(_, t)| t);
         let number = tree
             .strip_prefix("light")
             .or_else(|| tree.strip_prefix('b'));
@@ -44,13 +98,13 @@ impl Line {
     // Whether promotion's own test of `staging` ran it.
     #[must_use]
     pub fn in_promotion(&self) -> bool {
-        self.v["make"] == "check-tier"
+        self.make.as_deref() == Some("check-tier")
     }
 
     // The crates it compiled, each with its seconds.
-    pub fn units(&self) -> impl Iterator<Item = (&Value, f64)> {
-        let all = self.v["units"].as_array().into_iter().flatten();
-        all.filter_map(|u| Some((u, u["secs"].as_f64().filter(|s| *s > 0.0)?)))
+    pub fn units(&self) -> impl Iterator<Item = (&Unit, f64)> {
+        let timed = |u| Some((u, Unit::secs(u)?));
+        self.units.iter().filter_map(timed)
     }
 }
 
@@ -65,7 +119,7 @@ pub fn readable(common: &Path) -> bool {
 // The steps a figure is read from.
 const STEPS: [&str; 4] = ["build", "test", "slot-wait", "tool-build"];
 
-// Whether `line` may be one of [`STEPS`] begun at `day` or later, told by its text: a parse of each line took most of a look's time.
+// Whether `line` may be one of [`STEPS`] begun at `day` or later, told by its text.
 fn wanted(line: &[u8], day: &str) -> bool {
     // the fields stand first, and a line's tail may be long
     let head = String::from_utf8_lossy(&line[..line.len().min(400)]);
@@ -76,12 +130,63 @@ fn wanted(line: &[u8], day: &str) -> bool {
         && after("\"t0\":\"").is_some_and(|r| r >= day.trim_end_matches('Z'))
 }
 
-// The lines of `common` that began from `since` to `until`, the oldest first. A log untouched since then is not opened, and a line of anything
-// else is passed over by its text, unread: the logs hold over a gigabyte.
+// How far back from a log's end the start of a reading is sought at a time: some sixty logs are read a look, and up to this much of each is read past need.
+// PROCESS: GUESS
+const STEP: u64 = 512 << 10;
+// How much is read there to tell its age.
+// PROCESS: GUESS
+const PROBE: u64 = 64 << 10;
+
+// Where in `log` to begin, so that no line written at `day` or later is missed: a log is written in order of time, so what stands before a
+// stretch of older lines is older still. The whole stretch is asked, since one old line may be put in late.
+pub(super) fn start(log: &mut File, day: &str) -> std::io::Result<u64> {
+    let mut at = log.metadata()?.len();
+    while at > 0 {
+        at = at.saturating_sub(STEP);
+        log.seek(SeekFrom::Start(at))?;
+        let mut bytes = Vec::new();
+        log.by_ref().take(PROBE).read_to_end(&mut bytes)?;
+        let text = String::from_utf8_lossy(&bytes);
+        // the first line is cut
+        let whole = text.lines().skip(1);
+        let mut times = whole.filter_map(|l| Some(l.split_once("\"t\":\"")?.1));
+        if times.next().is_some_and(|t| t < day) && times.all(|t| t < day) {
+            return Ok(at);
+        }
+    }
+    Ok(0)
+}
+
+// The lines of `at` that began from `since` to `until`, added to `out`.
+fn one(at: &Path, (since, until): (f64, f64), out: &mut Vec<Line>) -> std::io::Result<()> {
+    let day = super::utc(since);
+    let mut file = File::open(at)?;
+    let from = start(&mut file, &day)?;
+    file.seek(SeekFrom::Start(from))?;
+    let log = at.file_name().unwrap_or_default().to_string_lossy();
+    let mut lines = BufReader::with_capacity(1 << 20, file);
+    let mut line = Vec::new();
+    while lines.read_until(b'\n', &mut line)? > 0 {
+        let read = wanted(&line, &day).then(|| serde_json::from_slice::<Line>(&line));
+        line.clear();
+        let Some(Ok(mut l)) = read else {
+            continue;
+        };
+        if let (Some(from), Some(to)) = (l7r_os::iso::parse(&l.t0), l7r_os::iso::parse(&l.t1)) {
+            if since <= from && from < until {
+                (l.log, l.from, l.to) = (log.clone().into_owned(), from, to);
+                out.push(l);
+            }
+        }
+    }
+    Ok(())
+}
+
+// The lines of `common` that began from `since` to `until`, the oldest first. A log untouched since then is not opened, one touched is read
+// from [`start`] on, and a line of anything else is passed over by its text, unread: the logs hold over a gigabyte.
 #[must_use]
 pub fn read(common: &Path, (since, until): (f64, f64)) -> Vec<Line> {
     let mut out = Vec::new();
-    let day = super::utc(since);
     let dir = std::fs::read_dir(common.join("l7r-events"));
     for file in dir.into_iter().flatten().flatten() {
         let at = file.path();
@@ -92,29 +197,9 @@ pub fn read(common: &Path, (since, until): (f64, f64)) -> Vec<Line> {
                 .as_secs_f64()
                 < since
         });
-        if old || at.extension().is_none_or(|e| e != "jsonl") {
-            continue;
-        }
-        let log = file.file_name().to_string_lossy().into_owned();
-        let Ok(open) = std::fs::File::open(&at) else {
-            continue;
-        };
-        for line in BufReader::new(open).split(b'\n').map_while(Result::ok) {
-            if !wanted(&line, &day) {
-                continue;
-            }
-            let v: Value = serde_json::from_slice(&line).unwrap_or_default();
-            let time = |k: &str| v[k].as_str().and_then(l7r_os::iso::parse);
-            if let (Some(from), Some(to)) = (time("t0"), time("t1")) {
-                if since <= from && from < until {
-                    out.push(Line {
-                        log: log.clone(),
-                        from,
-                        to,
-                        v,
-                    });
-                }
-            }
+        if !old && at.extension().is_some_and(|e| e == "jsonl") {
+            // a log that cannot be opened, or read on, gives what was read of it
+            let _ = one(&at, (since, until), &mut out);
         }
     }
     out.sort_by(|a, b| a.from.total_cmp(&b.from));

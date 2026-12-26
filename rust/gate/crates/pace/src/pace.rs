@@ -151,7 +151,7 @@ fn look(
     let from = (utc(since), utc(now));
     let done = finished::between(&place.common, (&from.0, &from.1));
     let rev = finished::branch(&place.common);
-    let commits = finished::commits(&place.common, &rev, &utc(since - lines::BACK_S))?;
+    let commits = finished::commits(&place.common, (&rev, &utc(since - lines::BACK_S)), &done)?;
     let tree = crates::Crates::at(&place.common, &rev)?;
     let read = lines::read(&place.common, (since - lines::BACK_S, now));
     let seen = figures::first_seen(&read);
@@ -265,18 +265,21 @@ fn past(place: &Place, from: &str, to: &str) -> Result<String, String> {
     Ok(format!("{}\n\n{page}", line(&row)))
 }
 
-// A look on one line.
+// A look on one line, each figure as its mean a task.
 fn line(row: &Value) -> String {
     let word = |k: &str| row[k].as_str().unwrap_or_default();
     let n = row["tasks"].as_array().map_or(0, Vec::len);
     let mut out = format!("{} to {}: {n} tasks", word("since"), word("utc"));
-    for (k, v) in row["totals"].as_object().into_iter().flatten() {
+    let totals = row["totals"].as_object().into_iter().flatten();
+    for (i, (k, _)) in totals.enumerate() {
+        let lead = if i == 0 { "; a task, " } else { "  " };
         let up = if row["past"][k].is_null() {
             String::new()
         } else {
             format!(" (past its limit in {})", row["past"][k])
         };
-        let _ = write!(out, "  {k} {:.0}{up}", v.as_f64().unwrap_or_default());
+        let mean = mends::of(row, k).map_or(0.0, |(sum, n)| sum / n);
+        let _ = write!(out, "{lead}{k} {mean:.1}{up}");
     }
     for name in WHOLE {
         if let Some(v) = whole(row, name) {
@@ -300,7 +303,7 @@ fn line(row: &Value) -> String {
     out
 }
 
-// `make pace-report`: the last looks and what was answered to them, and each figure's limit.
+// `make pace-report`: the last looks, each figure a task, what was answered to them, and each figure's limit.
 fn report(place: &Place) -> Result<String, String> {
     let all = rows(&place.common);
     let mut out = String::new();

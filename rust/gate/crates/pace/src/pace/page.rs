@@ -138,7 +138,7 @@ fn of_tasks((row, spent): (&Value, &Spent), name: &str) -> String {
 fn figure(common: &Path, seen: (&Value, &Spent), l: &Limit, before: &[Value]) -> String {
     let (row, name) = (seen.0, l.name.as_str());
     let mut out = format!(
-        "\n## {name}\n\n{}. {}.\nWhy that limit: {}\n",
+        "\n## {name}\n\n{}; {}.\nWhy that limit: {}\n",
         l.says,
         l.words(),
         l.reason

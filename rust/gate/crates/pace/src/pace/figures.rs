@@ -7,26 +7,17 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-use serde_json::Value;
-
 use super::crates::Crates;
 use super::finished::Done;
-use super::lines::Line;
-
-// A crate as it was compiled: the crate, its kind, its profile, its features and its text.
-type Built = [String; 5];
-
-fn built(u: &Value) -> Built {
-    ["crate", "kind", "profile", "features", "content"].map(|k| u[k].to_string())
-}
+use super::lines::{Built, Line, Unit};
 
 // When each crate, as it was compiled, was first done, in any tree and by anyone.
 #[must_use]
-pub fn first_seen(lines: &[Line]) -> HashMap<Built, f64> {
+pub fn first_seen(lines: &[Line]) -> HashMap<Built<'_>, f64> {
     let mut seen = HashMap::new();
     for l in lines.iter().filter(|l| l.is("build")) {
         for (u, _) in l.units() {
-            let at = seen.entry(built(u)).or_insert(l.to);
+            let at = seen.entry(u.built()).or_insert(l.to);
             *at = l.to.min(*at);
         }
     }
@@ -47,13 +38,13 @@ pub struct Spent(pub BTreeMap<&'static str, BTreeMap<String, Of>>);
 
 impl Spent {
     // Adds `secs` of the compiled crate `u` to `figure`; `task` is whose they were, for promotion the run.
-    pub fn add(&mut self, figure: &'static str, u: &Value, secs: f64, task: &str) {
-        let name = u["crate"].as_str().unwrap_or_default().to_owned();
-        let of = self.0.entry(figure).or_default().entry(name).or_default();
+    pub fn add(&mut self, figure: &'static str, u: &Unit, secs: f64, task: &str) {
+        let of = self.0.entry(figure).or_default();
+        let of = of.entry(u.name.clone()).or_default();
         of.secs += secs;
         of.tasks.insert(task.to_owned());
         // `file /a/tree/src/x.rs` is a reason of its own for every tree
-        let why = u["why"].as_str().unwrap_or("none");
+        let why = u.why.as_deref().unwrap_or("none");
         let why = why.split('/').next().unwrap_or_default().trim();
         *of.why.entry(why.to_owned()).or_default() += 1;
     }
@@ -78,13 +69,13 @@ pub struct Work<'a> {
     // the crates it changed
     pub own: &'a BTreeSet<String>,
     pub tree: &'a Crates,
-    pub seen: &'a HashMap<Built, f64>,
+    pub seen: &'a HashMap<Built<'a>, f64>,
 }
 
 impl Work<'_> {
     // Whether `l` is a line of this task: run in a tree of the pool, before its hand-in, in its feature's log.
     fn has(&self, l: &Line) -> bool {
-        let task = l.v["task"].as_str().unwrap_or_default();
+        let task = l.task.as_deref().unwrap_or_default();
         let number = self.done.feature.split('-').next().unwrap_or_default();
         self.done.tasks.iter().any(|t| t == task) && l.log.starts_with(number) && l.in_pool()
     }
@@ -103,7 +94,7 @@ impl Work<'_> {
         }
         self.compiled(&mine, &mut of, spent);
         let count = |n: usize| f64::from(u32::try_from(n).unwrap_or(u32::MAX));
-        let red = |l: &&&Line| (l.is("build") || l.is("test")) && l.v["code"] != 0;
+        let red = |l: &&&Line| (l.is("build") || l.is("test")) && l.code != Some(0);
         of.insert(REDS, count(mine.iter().filter(red).count()));
         let waits = mine.iter().filter(|l| l.is("slot-wait"));
         of.insert(WAIT, waits.map(|l| l.took()).sum());
@@ -114,9 +105,8 @@ impl Work<'_> {
 
     // Whether `l` built a tool again though nothing the task changed is in it.
     fn needless_tool(&self, l: &Line) -> bool {
-        let made = l.v["rebuilt"].as_array().into_iter().flatten();
         // a program's own name has dashes where its crate has none
-        let mut made = made.filter_map(|c| c.as_str().map(|c| c.replace('-', "_")));
+        let mut made = l.rebuilt.iter().map(|c| c.replace('-', "_"));
         l.is("tool-build") && !made.any(|c| self.own.contains(&c))
     }
 
@@ -124,15 +114,15 @@ impl Work<'_> {
     fn compiled(&self, mine: &[&Line], of: &mut BTreeMap<&'static str, f64>, spent: &mut Spent) {
         let task = self.done.name();
         let (mut all, mut crates) = (0.0, 0.0);
-        let mut had: BTreeSet<Built> = BTreeSet::new();
-        let mut texts: BTreeSet<(String, String)> = BTreeSet::new();
+        let mut had: BTreeSet<Built<'_>> = BTreeSet::new();
+        let mut texts: BTreeSet<(&str, Option<&str>)> = BTreeSet::new();
         for k in [MOVED, KNOWN, OPTIMIZED, TWICE, IDLE] {
             of.insert(k, 0.0);
         }
         for l in mine.iter().filter(|l| l.is("build")) {
             let (first, mut edited, mut any) = (had.is_empty(), false, false);
             for (u, secs) in l.units() {
-                let name = u["crate"].as_str().unwrap_or_default();
+                let name = u.name.as_str();
                 let mut past = |figure: &'static str, by: f64| {
                     *of.entry(figure).or_default() += by;
                     spent.add(figure, u, secs, &task);
@@ -140,19 +130,19 @@ impl Work<'_> {
                 any = true;
                 all += secs;
                 crates += 1.0;
-                if u["profile"].as_str().is_some_and(|p| p != "opt 0") {
+                if !["", "opt 0"].contains(&u.profile.as_str()) {
                     past(OPTIMIZED, secs);
                 }
                 let own = self.own.contains(name);
                 if own {
-                    edited |= texts.insert((name.to_owned(), u["content"].to_string()));
+                    edited |= texts.insert((name, u.content()));
                 } else if self.tree.ours(name) && !self.tree.stands_on(name, self.own) {
                     past(MOVED, secs);
-                    if self.seen.get(&built(u)).is_some_and(|t| *t < l.from) {
+                    if self.seen.get(&u.built()).is_some_and(|t| *t < l.from) {
                         past(KNOWN, secs);
                     }
                 }
-                if !had.insert(built(u)) && own {
+                if !had.insert(u.built()) && own {
                     past(TWICE, 1.0);
                 }
             }
