@@ -53,8 +53,8 @@ each task that deletes one looks for that itself. Since 2026-12-25 it also takes
 | folder | 1. taught both paths | 2. moved, its link | 3 and 4. readers, then the link's end |
 |---|---|---|---|
 | `legacy-hand-authored-pool` | T100 | T54, after T100 | T107, after T54 |
-| `l7r/diagram` | T102 | T57, after T102 | T108, after T57 and T55 |
-| `docs/settings` | T101 | T106, after T101 | T70, after T106 and T55; T71, after T70 |
+| `l7r/diagram` | T102 | T57, after T102 | T108, after T57 |
+| `docs/settings` | T101 | T106, after T101 | T70, after T106; T71, after T70 |
 
 - **Filed on 2026-12-25**: T100 before this amendment's review; T101, T102, T106 to T108, and T103 to T105 of the deletions below, after it,
   each with the wait the tables give, and named on the waits of the tasks that follow it.
@@ -69,8 +69,9 @@ each task that deletes one looks for that itself. Since 2026-12-25 it also takes
   Each fails unseen or stops a daily command, so step 1 comes first.
 - **A clean merge needs** git's `merge.directoryRenames=true`, set by `setup-dev-env.sh` and passed by `sync-with-main.sh`. At git's own
   default an added file conflicts (tried 2026-12-25).
-- **Waits that go**: T57's on T55 and T56; the folder half of T70's on T55; and the low-priority hold on T54 and T57. What edits many
-  lines of the Makefile still waits on T55: the readers of `l7r/diagram`, T62 and T70. T56 deletes `knobs.json` wherever it then is.
+- **Waits that go**: T57's on T56, and the low-priority hold on T54 and T57. No task waits on the Makefile's split, now S1813, nor it on
+  them: T62, T70 and T108 edit a few of the Makefile's lines, and whichever goes in second puts them where the split has them.
+  T56 deletes `knobs.json` wherever it then is.
 - **Tasks no link fits**:
   - T53: `.clones/` is untracked and one file of it is wanted, which its task reads at the old place while the new is absent.
   - T58: the Markdown leaves `scripts/container/`, which stays, and a link for each file conflicted.
@@ -126,7 +127,7 @@ A wait clause takes this feature's own tasks. These stand on another feature's, 
 
 The documentation tasks that could (T01 to T08, T15 to T27, T29 to T32, T37 to T41) are all closed; their table stood here until `87962e8142`.
 
-The other documentation tasks each name what they wait for. Of the compiled tasks T53, T55 and T56 wait on nothing.
+The other documentation tasks each name what they wait for. Of the compiled tasks T53 and T56 wait on nothing.
 T100 to T102 and the deletions T103 to T105 are closed.
 
 ## Every requirement and its tasks
@@ -145,7 +146,7 @@ requirements stand in its parts.
 | FR-007 leftovers | T52 |
 | FR-008 `.clones` | T53 |
 | FR-009 legacy maps | T100, T54, T107 |
-| FR-010 Makefile | T55 |
+| FR-010 moved out | none: S1813 |
 | FR-011 `map-data/` | T56, T57, T102, T108 |
 | FR-012 the scripts' Markdown | T58 |
 | FR-013 scripts reviewed | T23, T24, T59, T60, T61, T105, T109, S1710, S1767 |
@@ -163,7 +164,7 @@ requirements stand in its parts.
 | FR-025 agents | T20 to T22, T72 |
 | FR-026 dot files | T19, T41, T52, T67 |
 | FR-027 links | T54, T57, T70, T71, T100 to T102, T106 to T108 |
-| SC-001 to SC-013 | T77, each first by the tasks that bring it about |
+| SC-001 to SC-013, but SC-005, moved to S1813 | T77, each first by the tasks that bring it about |
 
 ## Task sections
 

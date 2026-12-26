@@ -4,7 +4,8 @@ Part 1 of [`spec.md`](../spec.md), which lists every part.
 
 ### User Story 1 - The GM browses the repository and sees only what is used (Priority: P1)
 
-He lists the root, `docs/` and `scripts/` and finds no leftover, each folder named for what it holds (FR-005 to FR-013, FR-022, FR-023).
+He lists the root, `docs/` and `scripts/` and finds no leftover, each folder named for what it holds (FR-005 to FR-009, FR-011 to
+FR-013, FR-022, FR-023).
 
 **Why this priority**: it is what he asked for first, "easier for me to navigate".
 
@@ -85,16 +86,9 @@ the folder moves FR-001 excepts.
 3. **Given** a Rust source file that no `mod` line names, **When** a documentation tree deletes it with the reason it is safe, **Then** its
    hand-in is accepted and promotion confirms it; where the hand-in also adds or rewrites code, it is turned back.
 
-### User Story 6 - A Makefile change costs less to read (Priority: P3)
+### User Story 6 - moved out of this feature
 
-An agent changing one target finds its piece by the index and reads that piece alone (FR-010).
-
-**Independent Test**: SC-005's measure, before and after.
-
-**Acceptance Scenarios**:
-
-1. **Given** the split, **When** anyone runs a target that existed before it, **Then** the same name does the same thing.
-2. **Given** a target's name or subject, **When** an agent reads the index, **Then** it names the file that holds the target.
+Moved to the standalone task S1813 with FR-010, on the GM's word of 2026-12-25, 9:42 PM.
 
 ### Edge Cases
 

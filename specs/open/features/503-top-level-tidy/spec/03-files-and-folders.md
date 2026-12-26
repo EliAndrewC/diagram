@@ -47,17 +47,8 @@ pool/legacy/ directory" (9:55).
   matching, stands outside the old folder before the move is handed in, since the link that takes the folder's place removes them (FR-027). The old copies are not deleted on the strength of another archive: the one `.gitignore` names
   (`/host-l7r-repo/diagram-render-archive/`) is not to be found from this container.
 
-**FR-010 - The Makefile is split into includes, as its own separate task.** It "should be its own separate, like, task"; "Makefile includes
-that could maybe be in a subdirectory", split "the same way we split up our Rust files or our tests", with "an index saying where things
-live" (9:55).
-
-- It is 2,015 lines and 331,795 bytes. The includes stand in `scripts/make/`, their index in that folder's `CLAUDE.md`: both are choices,
-  since a folder at the root would add to what this feature tidies.
-- No target changes its name or what it does.
-- Every reader of the Makefile reads the includes too, or is shown not to need them, in the same task: 36 `.rs` files outside the tests
-  hold the literal `"Makefile"`, and some scripts and agent files name it. A reader that opened the root file alone would miss each moved
-  target and say nothing.
-- The Makefile's `FILE_SIZE_OK` line goes with its reason, and the root file and each include stand under the project's 1,000-line bar.
+**FR-010 - Moved to the standalone task S1813, the Makefile's split.** "splitting our `Makefile` can probably move out of feature 503"
+(2026-12-25, 9:42 PM).
 
 **FR-011 - `l7r/` becomes `map-data/`.** "moving L7R into map data does seem like a good idea"; "I don't think we need a diagram subfolder";
 "map data (map data -> map-data/) is a good name" (10:15).

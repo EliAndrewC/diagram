@@ -13,20 +13,19 @@
 **Form**: an overhaul ("This is an overhaul feature, I guess"), so it carries adversarial checks of its own (FR-016, FR-021).
 
 **Input**: `request.md` and its two `request/` parts: every section of 2026-12-22, 9:49 AM to 11:15 AM Eastern, cited here by their
-times, and that of 2026-12-25, about 5:34 and 5:41 PM, cited with its date. Quoted words are his, dictated. What stands outside
-quotation marks there is the session's note, and is cited here as such. His 11:10 words close the list and lift the hold ("I'm done with
+times, and those of 2026-12-25, about 5:34 and 5:41 PM and 9:42 PM, cited with their date. Quoted words are his, dictated. What stands
+outside quotation marks there is the session's note, and is cited here as such. His 11:10 words close the list and lift the hold ("I'm done with
 the things that I would like to see touched"), so the line "NOT TO BE WORKED YET" that opens `request.md` is out of date.
 
 ## Why
 
 "I'd like to clean up the repo and get rid of older files we don't need or use anymore and reorganize it to be easier for me to
-navigate" (9:49). "There's like a cognitive overhead to keeping stuff around, you know?" (10:30). Two items have a second reason, tokens:
-the Makefile's split ("less about ease of browsing and that's more about, like, token efficiency", 9:55) and the `CLAUDE.md` files
-("when you should open one file or another in order to save tokens", 10:37).
+navigate" (9:49). "There's like a cognitive overhead to keeping stuff around, you know?" (10:30). One item has a second reason, tokens:
+the `CLAUDE.md` files ("when you should open one file or another in order to save tokens", 10:37).
 
 ## Scope
 
-In: FR-001 to FR-027, in the parts below.
+In: FR-001 to FR-027, in the parts below, but FR-010, the Makefile's split, which is now the standalone task S1813.
 
 Out:
 
@@ -47,8 +46,8 @@ Each is under the 20,000-byte bar; a reader of the whole spec reads them in orde
 - [`spec/01-user-scenarios.md`](spec/01-user-scenarios.md): the user stories and the edge cases.
 - [`spec/02-order-and-safety.md`](spec/02-order-and-safety.md): FR-001 to FR-004 and FR-027 - the two phases, deleting in a documentation
   tree, what must not be lost, comments in code, the links in place of moved folders. Every other requirement is held to these.
-- [`spec/03-files-and-folders.md`](spec/03-files-and-folders.md): FR-005 to FR-013 - the root's files, `.clones`, `pool/legacy/`, the
-  Makefile, `map-data/`, `scripts/`.
+- [`spec/03-files-and-folders.md`](spec/03-files-and-folders.md): FR-005 to FR-013 - the root's files, `.clones`, `pool/legacy/`,
+  `map-data/`, `scripts/`.
 - [`spec/04-documents.md`](spec/04-documents.md): FR-014 to FR-021 - the `CLAUDE.md` files, "Mode A" and "Mode B", the GM's rulings, the
   guidance, and the two adversarial checks.
 - [`spec/05-records-settings-dotfiles.md`](spec/05-records-settings-dotfiles.md): FR-022 to FR-026 - `docs/records/`, `.settings/`, the
@@ -59,17 +58,14 @@ Each is under the 20,000-byte bar; a reader of the whole spec reads them in orde
 - **SC-001**: `/diagram`'s root, hidden entries included, holds none of `development-secrets.ini.example`, `l7r-guard-permits.jsonl`,
   `.ruff_cache`, `.rust-ext`, `.clones`, `legacy-hand-authored-pool` and `l7r`; and `docs/` holds none of `gm-rulings.md`, `gm-rulings/`,
   `guidance/`, `records/` and `settings/`. A link standing at one of these names counts as the folder it replaced until the link is gone
-  (FR-005 to FR-011, FR-018, FR-020, FR-022, FR-023, FR-027).
+  (FR-005 to FR-009, FR-011, FR-018, FR-020, FR-022, FR-023, FR-027).
 - **SC-002**: `git grep` finds no live code, current document or agent file that sends a reader to a path this feature moved or deleted
   (FR-003).
 - **SC-003**: every passage of the GM's words that stood in a moved or deleted file is found, character for character, in the place the
   move's record names, a ruling's in `specs/` (FR-003, FR-018).
 - **SC-004**: the 39 untracked legacy renders stand under `/diagram/pool/legacy/`, each with the checksum taken before the move, and
   `l7r-gate pool list` gives the same maps of the same kinds, only the legacy paths differing (FR-009).
-- **SC-005**: `make` has the same targets before and after the split, and builders read fewer bytes of Makefile text. The measure is
-  `make reads NAME='Makefile' DAY=2026-12-18,2026-12-19,2026-12-20`, its line-matched mean a builder, which is a
-  lower bound: `9,771` bytes for the 26 builders who started on those days (run 2026-12-22). It is taken again just before the split and
-  over a like window after it, the includes and their index counted (FR-010).
+- **SC-005**: moved to the standalone task S1813 with FR-010, on the GM's word of 2026-12-25, 9:42 PM.
 - **SC-006**: both adversarial readers' last verdicts are clean, each by a reader who wrote none of what it judged. The sweep's reader
   judged every file of FR-014's sweep by that requirement's standards, and by FR-015's the files that were added and the list of folders
   passed over, a reason each (FR-014, FR-015, FR-016, FR-021).
