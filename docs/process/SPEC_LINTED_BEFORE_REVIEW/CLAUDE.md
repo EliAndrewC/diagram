@@ -3,7 +3,7 @@ What a script can find in a spec is found by it before a review round is paid fo
 <!-- PROCESS: SPEC_LINTED_BEFORE_REVIEW -->
 
 The lint is `l7r-gate check spec-lint`. Any finding fails it, and it has no escape but the skip `why.md` gives under
-`run_before_round`: mend the text it names.
+`run_before_round`: mend the text it names. A spec is `spec.md` and the parts in its `spec/` folder.
 
 - `figure_pointed`: a measured figure in an operative section has a research pointer in its paragraph. Needs a `tasks.md`.
 - `withdrawn_gone`: text a `research.md` marks `WITHDRAWN:` stands nowhere else in the tree but where a reversal is narrated.

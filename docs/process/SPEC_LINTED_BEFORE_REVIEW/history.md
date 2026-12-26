@@ -155,3 +155,12 @@
 - **Taken**: the feature found at the base by its name, and the base's copy laid at the new path, so both runs name a file alike.
 - **Rejected**: git's own pairing of renamed files. It pairs no edited file once a change passes `diff.renameLimit`, as this one does.
 - **Reopens**: a finding a change did not add, refused in a feature that moved.
+
+## A split spec is linted whole (2026-12-25, S1762)
+
+- **Weighed**: which text of a part, a file in the spec's `spec/` folder, `figure_pointed`, `figure_keyed` and `requirements_matched` read. They
+  read `spec.md` alone, so a fault in a part passed unseen.
+- **Taken**: the sections they read in `spec.md`, and any stretch of a part that defines a requirement or a criterion, since a part may put
+  its requirements straight under its title. Requirements and criteria are matched over all the files as one spec.
+- **Rejected**: every line of a part. A user story or a reason in a part would be refused for a figure that passes in `spec.md`.
+- **Reopens**: a figure in a part that passes though it would be refused in `spec.md`, or the reverse.

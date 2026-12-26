@@ -24,6 +24,13 @@ pub fn files(d: &Path) -> Vec<PathBuf> {
     parts
 }
 
+// Is `rel`, a path relative to its feature's directory, one of [`files`]?
+#[must_use]
+pub fn is_file(rel: &str) -> bool {
+    let part = rel.strip_prefix(DIR).and_then(|r| r.strip_prefix('/'));
+    rel == SPEC || part.is_some_and(|p| p.ends_with(".md") && !p.contains('/'))
+}
+
 // The whole spec of `d`, each file read by `read` and a blank line between two.
 #[must_use]
 pub fn full_with(d: &Path, read: &dyn Fn(&Path) -> String) -> String {

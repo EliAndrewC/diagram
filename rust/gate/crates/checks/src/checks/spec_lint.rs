@@ -15,6 +15,8 @@
 // - Check 11: a research line carrying text past its value, the mark of a sentence appended to every line (`appended.rs`).
 // - Check 12: a plan stub's heading with nothing under it (`plan_gutted.rs`).
 //
+// Checks 1, 3, 4 and 5 read `spec.md` and the parts in its `spec/` folder.
+//
 // Checks 1, 3, 4, 7, 10 and 11 need a `tasks.md`: a freshly claimed spec has none, and it must be pushed in that shape.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -127,12 +129,13 @@ fn sections(text: &str) -> Vec<(String, usize, &str)> {
     out
 }
 
-// Check 1: a measured figure whose method the reader cannot reach; `text` is the spec's.
+// Check 1: a measured figure whose method the reader cannot reach; `text` is that of `spec`, `spec.md` or a `part` of it.
 // PROCESS: SPEC_LINTED_BEFORE_REVIEW.figure_pointed
-fn check_figures(spec: &Path, text: &str) -> Vec<String> {
+fn check_figures(spec: &Path, text: &str, part: bool) -> Vec<String> {
     let mut bad = Vec::new();
-    for (name, start, body) in sections(text) {
-        if !FIGURE_SECTIONS.iter().any(|s| name.starts_with(s)) {
+    for (name, start, body) in stretches(text) {
+        let operative = FIGURE_SECTIONS.iter().any(|s| name.starts_with(s));
+        if !operative && !(part && defines(&name, body)) {
             continue;
         }
         let mut line = start;
@@ -262,106 +265,6 @@ fn check_withdrawn(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
     bad
 }
 
-// Check 3: a requirement no criterion covers, or a criterion covering nothing; `text` is the spec's.
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW.requirements_matched
-fn check_orphans(spec: &Path, text: &str) -> Vec<String> {
-    let frs: BTreeSet<String> = DEF
-        .captures_iter(text)
-        .map_while(Result::ok)
-        .filter(|c| &c[1] == "FR")
-        .map(|c| def_id(&c))
-        .collect();
-    let mut bad = Vec::new();
-    let mut covered: BTreeSet<String> = BTreeSet::new();
-    for (name, start, body) in sections(text) {
-        if !name.starts_with("success criteria") {
-            continue;
-        }
-        let mut line = start;
-        for para in body.split("\n\n") {
-            for (sc, said) in criteria(para) {
-                let mut named: BTreeSet<String> = ID
-                    .captures_iter(said)
-                    .map_while(Result::ok)
-                    .filter(|c| &c[1] == "FR")
-                    .map(|c| def_id(&c))
-                    .collect();
-                for range in RANGE.captures_iter(said).map_while(Result::ok) {
-                    let (lo, hi): (u32, u32) =
-                        (range[1].parse().unwrap_or(0), range[2].parse().unwrap_or(0));
-                    named.extend(
-                        frs.iter()
-                            .filter(|fr| (lo..=hi).contains(&fr[3..6].parse().unwrap_or(0)))
-                            .cloned(),
-                    );
-                }
-                if named.is_empty() && !said.contains("(spec-wide)") {
-                    let n = line
-                        + para[..sc.get(0).map_or(0, |g| g.start())]
-                            .matches('\n')
-                            .count();
-                    bad.push(format!(
-                        "{}:{n}: {} names no FR and is not marked `(spec-wide)`",
-                        spec.display(),
-                        &sc[1]
-                    ));
-                }
-                covered.extend(named);
-            }
-            line += para.matches('\n').count() + 2;
-        }
-    }
-    let defs: BTreeMap<String, usize> = DEF.captures_iter(text).map_while(Result::ok).rev_first();
-    for fr in frs.difference(&covered) {
-        bad.push(format!(
-            "{}:{}: {fr} is named by no success criterion",
-            spec.display(),
-            line_at(text, defs[fr])
-        ));
-    }
-    bad
-}
-
-// Each success criterion of a paragraph with its text: from its bold span to the next criterion or the paragraph's end, so a
-// criterion wrapped onto further lines names what they name.
-// PROCESS: SPEC_LINTED_BEFORE_REVIEW.requirements_matched
-fn criteria(para: &str) -> Vec<(Captures<'_>, &str)> {
-    let found: Vec<Captures<'_>> = CRITERION
-        .captures_iter(para)
-        .map_while(Result::ok)
-        .collect();
-    let ends: Vec<usize> = found
-        .iter()
-        .skip(1)
-        .map(|n| n.get(0).map_or(para.len(), |g| g.start()))
-        .chain([para.len()])
-        .collect();
-    found
-        .into_iter()
-        .zip(ends)
-        .map(|(sc, to)| {
-            let from = sc.get(2).map_or(to, |g| g.start());
-            (sc, &para[from..to])
-        })
-        .collect()
-}
-
-// The first offset of each id a spec declares.
-trait RevFirst {
-    fn rev_first(self) -> BTreeMap<String, usize>;
-}
-
-impl<'t, I: Iterator<Item = Captures<'t>>> RevFirst for I {
-    fn rev_first(self) -> BTreeMap<String, usize> {
-        let mut out = BTreeMap::new();
-        for c in self {
-            out.entry(def_id(&c))
-                .or_insert(c.get(0).map_or(0, |g| g.start()));
-        }
-        out
-    }
-}
-
 // The sixteen characters before `at`.
 fn before(body: &str, at: usize) -> &str {
     let from = body[..at]
@@ -372,7 +275,7 @@ fn before(body: &str, at: usize) -> &str {
     &body[from..at]
 }
 
-// The ids a spec's text, its parts' too, defines, for [`check_stale_tasks`].
+// The ids the text of a spec's file defines, for [`check_stale_tasks`].
 fn defined(spec_text: &str) -> BTreeSet<String> {
     DEF.captures_iter(spec_text)
         .map_while(Result::ok)
@@ -595,7 +498,11 @@ fn lint_held(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
                 .filter(|p| p.starts_with("archive/tasks-done/"))
                 .map(|p| spec_dir.join(p)),
         );
-        let spec_text = read(&spec);
+        // `spec.md`, then its parts
+        let specs: Vec<(PathBuf, String)> = spec_parts::files(spec_dir)
+            .into_iter()
+            .map(|f| (f.clone(), read(&f)))
+            .collect();
         let texts: Vec<(PathBuf, String)> = files
             .into_iter()
             .map(|f| {
@@ -603,9 +510,11 @@ fn lint_held(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
                 (f, text)
             })
             .collect();
-        bad.extend(check_figures(&spec, &spec_text));
-        bad.extend(check_orphans(&spec, &spec_text));
-        let have = defined(&spec_parts::full_with(spec_dir, &|f| read(f)));
+        for (f, text) in &specs {
+            bad.extend(check_figures(f, text, *f != spec));
+        }
+        bad.extend(check_orphans(&specs));
+        let have: BTreeSet<String> = specs.iter().flat_map(|(_, text)| defined(text)).collect();
         for (f, body) in &texts {
             bad.extend(check_stale_tasks(&spec, &have, f, body));
             bad.extend(check_waits(f, body));
@@ -946,6 +855,9 @@ fn said(bad: &[String]) -> Outcome {
 
 mod appended;
 use appended::check_appended;
+mod matched;
+pub(super) use matched::defining_lines;
+use matched::{check_orphans, defines, stretches};
 mod plan_gutted;
 use plan_gutted::check_plan_gutted;
 mod plan_twice;

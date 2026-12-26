@@ -168,7 +168,9 @@ fn gm_question(d: &Path, question: &str, source: &str, when: &str) -> Result<(),
         .map_err(|why| Stop::Refused(format!("gm-review said: {why}")))
 }
 
-// sha256 of what a review of feature `d`'s spec judged: spec.md above its Review history, title and body.
+// sha256 of what a review of feature `d`'s spec judged: spec.md above its Review history, title and body, then each part in its `spec/`
+// folder, by its name and its text above a Review history of its own. A spec with no part hashes as it did before parts were read, so
+// every ruling recorded on one stands.
 // PROCESS: SPEC_VERDICT_READ_ONCE.ruling_stands
 #[must_use]
 pub fn spec_body_sha(d: &Path) -> String {
@@ -177,7 +179,17 @@ pub fn spec_body_sha(d: &Path) -> String {
     let (head, rest) = top.split_once("\n## ").unwrap_or((top, ""));
     let sep = if top.contains("\n## ") { "\n## " } else { "" };
     let first = head.split('\n').next().unwrap_or("");
-    sha256::hex(format!("{first}{sep}{rest}").as_bytes())
+    let mut judged = format!("{first}{sep}{rest}");
+    for part in l7r_records::features::archive::spec_parts::files(d)
+        .iter()
+        .skip(1)
+    {
+        let name = part.file_name().unwrap_or_default().to_string_lossy();
+        let text = format!("\n{}", std::fs::read_to_string(part).unwrap_or_default());
+        let above = text.split("\n## Review history").next().unwrap_or("");
+        judged += &format!("\n\n[{name}]{above}");
+    }
+    sha256::hex(judged.as_bytes())
 }
 
 // The trigger of the arbiter's accept or process-fault that stands for feature `d`'s spec verdict, or "".

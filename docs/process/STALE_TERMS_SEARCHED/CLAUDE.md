@@ -8,7 +8,8 @@ Before a later spec round, the old value of a change is searched for
   still carries a word or number the change dropped. A replaced line with no such term yields none.
 - `subject_in_its_sense`: a plain word is named only as its code span; any other term bare or in a span, never inside a longer word.
 - `touched_words_alone`: an old value is a word the change touched, never one only wrapped onto another line.
-- `criterion_left_behind`: a success criterion citing a requirement the change rewrote, itself untouched, is a candidate.
+- `criterion_left_behind`: a success criterion citing a requirement the change rewrote, itself untouched, is a candidate, in
+  `spec.md` or a part in its `spec/` folder.
 - `rewritten_line_spared`: a line the same change rewrote from one already about the subject is none.
 - `records_not_searched`: the GM's request files, `research.md`, `measurements.json`, a plan review's archived parts,
   `measure/`, the Review history and a `verify:` note yield none. Every other text file is searched.

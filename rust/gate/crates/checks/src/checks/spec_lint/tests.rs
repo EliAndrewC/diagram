@@ -250,7 +250,7 @@ fn a_criterion_under_a_sub_heading_counts() {
     let spec = "## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n### Measurable outcomes\n\n**SC-001** (FR-001) It holds.\n";
     let (_dir, dir) = feature(spec, Some(TASK), None);
     let spec = dir.join("spec.md");
-    assert_eq!(check_orphans(&spec, &read(&spec)), Vec::<String>::new());
+    assert_eq!(check_orphans(&texts(&[spec])), Vec::<String>::new());
 }
 
 // Asserts SPEC_LINTED_BEFORE_REVIEW.task_ids_defined.
@@ -261,21 +261,6 @@ fn check_4_a_task_citing_a_lost_id_and_another_feature_s_requirement() {
     let got = check_stale_tasks(&spec, &defined(&read(&spec)), &tasks, &read(&tasks));
     assert_eq!(got.len(), 1);
     assert!(got[0].contains(":2: cites FR-013") && got[0].contains("spec.md does not define"));
-}
-
-// A task may cite a requirement that stands in a part of the spec (`spec/`, 503's); one that no part defines is still named.
-// Asserts SPEC_LINTED_BEFORE_REVIEW.task_ids_defined.
-#[test]
-fn check_4_reads_the_spec_s_parts() {
-    let (_dir, dir) = feature("# Spec\n", Some("- [ ] T01 by FR-002 and FR-013\n"), None);
-    put(
-        &dir,
-        "spec/02-order.md",
-        "# Part 2\n\n**FR-002 - Kept.** x\n",
-    );
-    let got = lint(&dir, &dir);
-    let cites: Vec<&String> = got.iter().filter(|b| b.contains(": cites ")).collect();
-    assert!(cites.len() == 1 && cites[0].contains("cites FR-013"));
 }
 
 // A line and a task's own file of one id are two tasks to every reader, the file open or closed: 528's T92 stood so and no check named it.
@@ -298,10 +283,10 @@ fn check_7_a_line_and_a_task_s_own_file_of_one_id() {
         let file = dir.join(at).join(format!("F{number}.T92.md"));
         std::fs::write(&file, text("T92")).unwrap();
         let said = named();
-        assert_eq!(said.len(), 1, "{said:?}");
+        assert_eq!(said.len(), 1);
         let says =
             format!("{at}/F{number}.T92.md:1: task id T92 is taken (tasks.md:1) -file a task");
-        assert!(said[0].contains(&says), "{said:?}");
+        assert!(said[0].contains(&says));
         std::fs::remove_file(&file).unwrap();
     }
 }
@@ -411,10 +396,11 @@ fn a_freshly_claimed_spec_and_an_empty_directory_pass() {
 #[test]
 fn a_sound_spec_passes_checks_1_and_3_and_one_requirement_unmatched_does_not() {
     let own = Path::new("specs/999-a-feature/spec.md");
-    assert_eq!(check_figures(own, GOOD), Vec::<String>::new());
-    assert_eq!(check_orphans(own, GOOD), Vec::<String>::new());
+    assert_eq!(check_figures(own, GOOD, false), Vec::<String>::new());
+    let one = |text: &str| check_orphans(&[(own.to_owned(), text.to_owned())]);
+    assert_eq!(one(GOOD), Vec::<String>::new());
     let unmatched = GOOD.replace("(FR-001, FR-001a)", "(FR-001)");
-    assert_eq!(check_orphans(own, &unmatched).len(), 1);
+    assert_eq!(one(&unmatched).len(), 1);
 }
 
 #[test]
@@ -934,6 +920,7 @@ fn the_touched_features_are_found_in_either_layout() {
 
 // Five ways the lint could fall short of its process decision.
 mod drift;
+mod parts;
 
 // Asserts SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone.
 // A feature of the new layout has the whole tree read for its withdrawn text, not `specs/open` alone.

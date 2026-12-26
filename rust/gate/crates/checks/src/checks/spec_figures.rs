@@ -1,6 +1,7 @@
 // spec-lint's check 5: a measured figure is derived, not typed. A figure with a unit carries `m:<key>` in its paragraph, the key is in
 // the feature's `measurements.json`, and the recorded value appears in that paragraph as a number. It reads the spec's operative
-// sections, its Review history and all of `research.md`, because stale figures have stood in each.
+// sections, those of the parts in its `spec/` folder too, its Review history and all of `research.md`, because stale figures have stood
+// in each.
 //
 // What passes without a key: a figure in a backtick span, which is named and not asserted; a one-shot observation that gives its date
 // and method, since no command can produce it again; and, in the Review history, a round's own run. In `measurements.json`, only a
@@ -13,8 +14,10 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
+use l7r_records::features::archive::spec_parts;
 use serde_json::Value;
 
+use super::spec_lint::defining_lines;
 use super::{blank_matches, clauses, mask_spans, py_repr};
 pub(super) use super::{figure_source, FIGURE};
 
@@ -80,10 +83,20 @@ fn appears(value: &Value, paragraph: &str) -> bool {
 // (file, first line, paragraph, section kind) of every paragraph this check reads.
 fn paragraphs_in_scope(spec_dir: &Path) -> Vec<(PathBuf, usize, String, &'static str)> {
     let mut out = Vec::new();
-    for (name, whole_file) in [("spec.md", false), ("research.md", true)] {
-        let path = spec_dir.join(name);
+    let mut files: Vec<(PathBuf, bool)> = spec_parts::files(spec_dir)
+        .into_iter()
+        .map(|f| (f, false))
+        .collect();
+    files.push((spec_dir.join("research.md"), true));
+    for (at, (path, whole_file)) in files.into_iter().enumerate() {
         let Some(text) = l7r_base::held::read(&path) else {
             continue;
+        };
+        // a part's own headings need not name an operative section, so what defines a requirement in it is read as one
+        let defining = if at > 0 && !whole_file {
+            defining_lines(&text)
+        } else {
+            Vec::new()
         };
         let mut blocks: Vec<&str> = Vec::new();
         let mut at = 0;
@@ -103,7 +116,10 @@ fn paragraphs_in_scope(spec_dir: &Path) -> Vec<(PathBuf, usize, String, &'static
                     sub = title;
                 }
             }
-            let kind = section_kind(whole_file, &top, &sub);
+            let mut kind = section_kind(whole_file, &top, &sub);
+            if kind.is_empty() && defining.iter().any(|lines| lines.contains(&line)) {
+                kind = "operative";
+            }
             if !kind.is_empty() && !block.trim().is_empty() {
                 out.push((path.clone(), line, block.to_owned(), kind));
             }

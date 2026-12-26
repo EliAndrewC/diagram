@@ -7,6 +7,8 @@ fn own(root: &std::path::Path) -> l7r_text::env::Rooted {
 
 use serde_json::{json, Value};
 
+use l7r_base::sha256;
+
 use super::{
     batch_plan, cli_in, fix_hold, load_ruling, open_fixes, py_repr, record_batch, record_ruling,
     spec_body_sha, spec_owes, spec_ruled, spec_verdict, unit_ruled, Stop,
@@ -298,6 +300,40 @@ fn a_batch_fix_lands_on_one_row() {
     let bare = json!({"ruling": "c", "why": "w"});
     let p = batch_plan(&bare, &["t1".to_owned()]).unwrap();
     assert!(p[0].1.get("tooling_fix_on").is_none() && p[0].1.get("tooling_fix").is_none());
+}
+
+// Catches a ruling kept though a part it judged was rewritten, added or taken away, and one lost where a spec has no part.
+// Asserts SPEC_VERDICT_READ_ONCE.ruling_stands.
+#[test]
+fn a_ruling_on_a_split_spec_lapses_when_a_part_changes() {
+    let root = clone_at("verdict-parts");
+    let d = root.join("specs/999-x");
+    std::fs::write(
+        d.join("spec.md"),
+        "# t\n\nstatus\n\n## Body\n\ntext\n\n## Review history\n\nr1\n",
+    )
+    .unwrap();
+    let whole = spec_body_sha(&d);
+    assert_eq!(whole, sha256::hex(b"# t\n## Body\n\ntext\n"));
+    std::fs::create_dir(d.join("spec")).unwrap();
+    assert_eq!(spec_body_sha(&d), whole);
+    let part = d.join("spec/01-a.md");
+    std::fs::write(&part, "# Part\n\n**FR-001** A thing.\n").unwrap();
+    let sha = spec_body_sha(&d);
+    assert_ne!(sha, whole);
+    let ruling = json!({"trigger": "ask:1", "review": "spec", "ruling": "accept", "spec_sha": sha});
+    std::fs::write(d.join("arbiter.jsonl"), format!("{ruling}\n")).unwrap();
+    assert_eq!(spec_verdict(&d), "ask:1");
+    std::fs::write(
+        &part,
+        "# Part\n\n**FR-001** A thing.\n\n## Review history\n\nr2\n",
+    )
+    .unwrap();
+    assert_eq!(spec_verdict(&d), "ask:1");
+    std::fs::write(&part, "# Part\n\n**FR-001** Another thing.\n").unwrap();
+    assert_eq!(spec_verdict(&d), "");
+    std::fs::rename(&part, d.join("spec/02-a.md")).unwrap();
+    assert_ne!(spec_body_sha(&d), sha);
 }
 
 // Asserts REVIEW_OWED_ON_OCCASION.ships_on_verdict.

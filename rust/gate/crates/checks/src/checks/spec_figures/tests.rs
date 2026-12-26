@@ -46,6 +46,35 @@ fn a_figure_with_no_key_fails_and_the_keyed_form_matches_numerically() {
     assert_eq!(check("## Summary\n\nIt costs 144 ms (`m:spawn`) against 7 ms (`m:in-process`) over 1,034 commands (`m:window`).\n"), Vec::<String>::new());
 }
 
+// Catches a figure passed unseen in a part, whether its heading is operative or it only stands with a requirement; and one named in a
+// part that states no requirement, a user story, which is passed in an unsplit spec too.
+// Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
+#[test]
+fn a_figure_in_a_part_is_read_as_the_spec_s() {
+    let dir = measured("# S\n", &entries(), None, 239);
+    std::fs::create_dir(dir.join("spec")).unwrap();
+    let part = |text: &str| {
+        std::fs::write(dir.join("spec/01-a.md"), text).unwrap();
+        check_measured_figures(&dir)
+    };
+    let got =
+        part("# Part\n\n**FR-001 - Fast.** Soon.\n\nIt costs 144 ms.\n\n## Why\n\nIt cost 9 ms.\n");
+    assert_eq!(got.len(), 1);
+    assert!(got[0].contains("spec/01-a.md:5: the figure '144 ms' carries no"));
+    assert_eq!(
+        part("# Part\n\n## Success criteria\n\nIt costs 144 ms.\n").len(),
+        1
+    );
+    assert_eq!(
+        part("# Part\n\n**FR-001 - Fast.** It costs 144 ms (`m:spawn`).\n"),
+        Vec::<String>::new()
+    );
+    assert_eq!(
+        part("# User scenarios\n\nIt costs 144 ms.\n"),
+        Vec::<String>::new()
+    );
+}
+
 // Asserts SPEC_LINTED_BEFORE_REVIEW.figure_keyed.
 #[test]
 fn a_key_whose_value_is_not_stated_and_an_unknown_key_fail() {

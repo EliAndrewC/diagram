@@ -14,6 +14,7 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_records::features::archive::spec_parts;
 
 use super::{first_chars, py_lines, reply};
 use crate::difflib::{opcodes, Tag};
@@ -37,10 +38,18 @@ fn compiled(p: &str) -> Regex {
 
 static TOKEN: LazyLock<Regex> =
     LazyLock::new(|| compiled(r"[A-Za-z][A-Za-z-]{2,}|\d+(?:[.,]\d+)*%?"));
-static REQ: LazyLock<Regex> = LazyLock::new(|| compiled(r"^- \*\*(FR-\d{3}[a-z]?)\*\*"));
+// The first line of a requirement or a criterion, in each form a spec writes it: `- **FR-001**: ...`, `- **FR-001 (US1)** ...` and
+// `**FR-001 - Title.** ...`, whose bold may run on to the next line.
+static REQ: LazyLock<Regex> =
+    LazyLock::new(|| compiled(r"^(?:[-*+] )?\*\*(FR-\d{3}[a-z]?)(?=\*\*|[ .:])"));
 static CRIT: LazyLock<Regex> =
-    LazyLock::new(|| compiled(r"^- \*\*(SC-\d{3}[a-z]?)\*\*\s*\(([^)]*)\)"));
+    LazyLock::new(|| compiled(r"^(?:[-*+] )?\*\*(SC-\d{3}[a-z]?)(?=\*\*|[ .:])"));
+// The list straight after a criterion's id.
+static CITED: LazyLock<Regex> =
+    LazyLock::new(|| compiled(r"^(?:[-*+] )?\*\*[^*]*\*\*\s*\(([^)]*FR-[^)]*)\)"));
 static FR: LazyLock<Regex> = LazyLock::new(|| compiled(r"FR-\d{3}[a-z]?"));
+static FR_RANGE: LazyLock<Regex> =
+    LazyLock::new(|| compiled(r"\bFR-(\d{3})[a-z]?\s*(?:-|to)\s*FR-(\d{3})[a-z]?\b"));
 static COMMON_SET: LazyLock<HashSet<&'static str>> = LazyLock::new(|| COMMON.split(' ').collect());
 
 // The files of a feature directory, by path relative to it.
@@ -303,75 +312,116 @@ fn tokens_all(line: &str) -> BTreeSet<String> {
         .collect()
 }
 
-// `{id: (line number, the item's whole text, its cited list)}`.
-fn items(text: &str, pattern: &Regex) -> BTreeMap<String, (usize, String, String)> {
-    let lines = py_lines(text);
-    let mut out = BTreeMap::new();
-    for (i, line) in lines.iter().enumerate() {
-        if let Ok(Some(c)) = pattern.captures(line) {
-            let more = lines[i + 1..]
-                .iter()
-                .take_while(|m| m.starts_with("  ") && !m.trim_start().starts_with("- **"));
-            let body: Vec<&str> = std::iter::once(*line).chain(more.copied()).collect();
-            out.insert(
-                c[1].to_owned(),
-                (
-                    i + 1,
-                    body.join("\n"),
-                    c.get(2).map_or("", |m| m.as_str()).to_owned(),
-                ),
-            );
+// A requirement or a criterion where the spec states it.
+struct Item<'f> {
+    file: &'f str,
+    line: usize,
+    text: String,
+}
+
+// `{id: item}` over a feature's spec, `spec.md` and the parts in its `spec/` folder. An id in two of them has its longer text: a split
+// `spec.md` keeps a line of its own for a requirement whose whole text is in a part.
+fn items<'f>(files: &'f Files, pattern: &Regex) -> BTreeMap<String, Item<'f>> {
+    let mut out: BTreeMap<String, Item<'f>> = BTreeMap::new();
+    for (file, text) in files.iter().filter(|(name, _)| spec_parts::is_file(name)) {
+        let lines = py_lines(text);
+        for (i, line) in lines.iter().enumerate() {
+            let Ok(Some(c)) = pattern.captures(line) else {
+                continue;
+            };
+            let item = Item {
+                file,
+                line: i + 1,
+                text: item_text(&lines[i..]),
+            };
+            if out
+                .get(&c[1])
+                .is_none_or(|had| had.text.len() < item.text.len())
+            {
+                out.insert(c[1].to_owned(), item);
+            }
         }
     }
     out
 }
 
-// Each success criterion that cites a requirement the change rewrote and was not itself touched.
+// The item that opens `lines`: a list item with its indented lines, or a bold paragraph with all that follows it up to the next
+// requirement, criterion or heading.
+fn item_text(lines: &[&str]) -> String {
+    let opens = |l: &str| {
+        l.starts_with('#') || [&REQ, &CRIT].iter().any(|p| p.is_match(l).unwrap_or(false))
+    };
+    let listed = !lines[0].starts_with("**");
+    let more = lines[1..].iter().take_while(|l| {
+        if listed {
+            l.starts_with("  ") && !l.trim_start().starts_with("- **")
+        } else {
+            !opens(l)
+        }
+    });
+    let body: Vec<&str> = lines[..1].iter().chain(more).copied().collect();
+    body.join("\n").trim_end().to_owned()
+}
+
+// Those of `rewritten` that a criterion cites, alone or in a range: in the list straight after its id, else anywhere in its text.
+fn cited_of(criterion: &str, rewritten: &BTreeSet<&String>) -> Vec<String> {
+    let list = CITED.captures(criterion).ok().flatten();
+    let said = list
+        .as_ref()
+        .and_then(|c| c.get(1))
+        .map_or(criterion, |m| m.as_str());
+    let alone: BTreeSet<&str> = FR
+        .find_iter(said)
+        .map_while(Result::ok)
+        .map(|m| m.as_str())
+        .collect();
+    let ranges: Vec<(String, String)> = FR_RANGE
+        .captures_iter(said)
+        .map_while(Result::ok)
+        .map(|c| (c[1].to_owned(), c[2].to_owned()))
+        .collect();
+    let in_range = |id: &str| {
+        ranges
+            .iter()
+            .any(|(lo, hi)| (lo.as_str()..=hi.as_str()).contains(&&id[3..6]))
+    };
+    rewritten
+        .iter()
+        .filter(|id| alone.contains(id.as_str()) || in_range(id))
+        .map(|id| (*id).clone())
+        .collect()
+}
+
+// Each success criterion that cites a requirement the change rewrote and was not itself touched. The spec is read whole, so a
+// criterion in `spec.md` is found where the requirement was rewritten in a part, and one only moved to a part is not rewritten.
 // PROCESS: STALE_TERMS_SEARCHED.criterion_left_behind
 pub fn criteria_left_behind(old: &Files, new: &Files) -> Vec<Candidate> {
+    let (old_req, new_req) = (items(old, &REQ), items(new, &REQ));
+    let rewritten: BTreeSet<&String> = new_req
+        .iter()
+        .filter(|(k, v)| old_req.get(*k).is_some_and(|o| o.text != v.text))
+        .map(|(k, _)| k)
+        .collect();
+    let old_crit = items(old, &CRIT);
     let mut found = Vec::new();
-    for (name, text) in new {
-        let Some(before) = old
-            .get(name)
-            .filter(|_| Path::new(name).file_name().is_some_and(|n| n == "spec.md"))
-        else {
+    for (sc, item) in items(new, &CRIT) {
+        let cited = cited_of(&item.text, &rewritten);
+        let untouched = old_crit.get(&sc).is_some_and(|o| o.text == item.text);
+        let Some(first) = cited.first().filter(|_| untouched) else {
             continue;
         };
-        let (old_req, new_req) = (items(before, &REQ), items(text, &REQ));
-        let rewritten: BTreeSet<&String> = new_req
-            .iter()
-            .filter(|(k, v)| old_req.get(*k).is_some_and(|o| o.1 != v.1))
-            .map(|(k, _)| k)
-            .collect();
-        let old_crit = items(before, &CRIT);
-        for (sc, (n, body, cites)) in items(text, &CRIT) {
-            let cited: BTreeSet<String> = FR
-                .find_iter(&cites)
-                .map_while(Result::ok)
-                .map(|m| m.as_str().to_owned())
-                .filter(|f| rewritten.contains(f))
-                .collect();
-            let Some(first) = cited
-                .iter()
-                .next()
-                .cloned()
-                .filter(|_| old_crit.get(&sc).is_some_and(|o| o.1 == body))
-            else {
-                continue;
-            };
-            found.push(Candidate {
-                file: name.clone(),
-                line: n,
-                subject: sc,
-                old_values: cited.into_iter().collect(),
-                text: first_chars(body.split('\n').next().unwrap_or("").trim(), 200),
-                changed_in: name.clone(),
-                changed_to: format!(
-                    "{first} rewritten; this criterion untouched - does it still measure it?"
-                ),
-                criterion: true,
-            });
-        }
+        found.push(Candidate {
+            file: item.file.to_owned(),
+            line: item.line,
+            subject: sc,
+            text: first_chars(item.text.split('\n').next().unwrap_or("").trim(), 200),
+            changed_in: new_req[first].file.to_owned(),
+            changed_to: format!(
+                "{first} rewritten; this criterion untouched - does it still measure it?"
+            ),
+            old_values: cited,
+            criterion: true,
+        });
     }
     found
 }

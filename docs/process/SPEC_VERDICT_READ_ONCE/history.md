@@ -64,3 +64,12 @@
 - **Rejected**: the one pattern alone. The builder queue took a last line `NOT FAITHFUL`, bolded or not, as FAITHFUL and would have handed
   out a refused spec's tasks; the round counter took it as the end of a pass; the event log logged the bolded form as FAITHFUL.
 - **Reopens**: a refusal written with other words between the two, such as `NOT yet FAITHFUL`, found counted as a verdict.
+
+## A ruling covers the spec's parts (2026-12-25, S1762)
+
+- **Weighed**: the hash `ruling_stands` ties a ruling to, taken of `spec.md` alone or of the parts in its `spec/` folder too.
+- **Taken**: the parts too, each by its name and its text above any Review history of its own. A spec with no part hashes as before, so
+  every ruling recorded on one stands; no split spec, of 22, held a ruling on its review (observed 2026-12-25, method: a search of each
+  one's `arbiter.jsonl`).
+- **Rejected**: the old hash accepted beside the new for a split spec: a ruling would go on standing through a changed part.
+- **Reopens**: a ruling lost when a spec is split and no word of it changed.

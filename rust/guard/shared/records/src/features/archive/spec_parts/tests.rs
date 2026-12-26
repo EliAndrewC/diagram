@@ -17,3 +17,18 @@ fn the_spec_is_read_with_every_part_in_order() {
     }
     assert_eq!(full_with(&d, &read), "head\n\none\n\ntwo\n");
 }
+
+// Catches a path of another file taken for the spec's: a plan's part, a file deeper down, a table.
+#[test]
+fn a_path_is_the_spec_s_or_not() {
+    assert!(["spec.md", "spec/01-a.md"].iter().all(|p| is_file(p)));
+    let others = [
+        "plan.md",
+        "spec",
+        "spec/map.tsv",
+        "spec/old/01-a.md",
+        "specs/a.md",
+        "plan/spec.md",
+    ];
+    assert!(!others.iter().any(|p| is_file(p)));
+}

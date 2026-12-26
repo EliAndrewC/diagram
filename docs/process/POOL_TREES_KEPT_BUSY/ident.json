@@ -282,6 +282,10 @@
       "why": "spec-lint's checks of ids and withdrawn text; the card is cited there for check 10's wait clause alone"
     },
     {
+      "tests": "rust/gate/crates/checks/src/checks/spec_lint/tests/parts.rs",
+      "why": "the lint's checks 1, 3 and 4 over a split spec, no rule of this card"
+    },
+    {
       "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/filed.rs::a_develop_start_off_staged_files_nothing_onto_staging",
       "why": "a handout off hand-in-base staged, where nothing is filed for the coordinator; no rule of this card"
     },

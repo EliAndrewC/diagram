@@ -58,7 +58,7 @@ fn a_wrapped_criterion_names_its_requirement_on_its_next_line() {
     let spec = "## Functional requirements\n\n**FR-001** A thing.\n\n**FR-002** Another.\n\n## Success criteria\n\n- **SC-001** It holds, as\n  FR-001 asks.\n- **SC-002** The gate is green\n  (spec-wide).\n- **SC-003** Names nothing.\n- **SC-004** It holds too, as\n  FR-002 asks.\n";
     let (_dir, dir) = feature(spec, Some(TASK), None);
     let spec = dir.join("spec.md");
-    let got = check_orphans(&spec, &read(&spec));
+    let got = check_orphans(&[(spec.clone(), read(&spec))]);
     assert_eq!(got.len(), 1, "{got:?}");
     assert!(got[0].contains(":13: SC-003 names no FR"), "{got:?}");
 }

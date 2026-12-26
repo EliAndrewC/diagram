@@ -250,6 +250,10 @@
     },
     {
       "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/spec_lint/tests/parts.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/ident.json",
       "name": "rust/guard/shared/hooks/src/guards/feature_approval_hooks.rs"
     },
     {

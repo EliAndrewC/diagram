@@ -51,14 +51,6 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
-      "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.requirements_matched"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
-      "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.requirements_matched"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
       "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.task_ids_defined"
     },
     {
@@ -80,6 +72,18 @@
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
       "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/matched.rs",
+      "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.figure_keyed"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/matched.rs",
+      "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.requirements_matched"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/matched.rs",
+      "citation": "// PROCESS: SPEC_LINTED_BEFORE_REVIEW.requirements_matched"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint/tree.rs",
@@ -138,8 +142,10 @@
     "rust/gate/crates/checks/src/checks/spec_figures.rs",
     "rust/gate/crates/checks/src/checks/spec_figures/tests.rs",
     "rust/gate/crates/checks/src/checks/spec_lint.rs",
+    "rust/gate/crates/checks/src/checks/spec_lint/matched.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/tests.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/tests/drift.rs",
+    "rust/gate/crates/checks/src/checks/spec_lint/tests/parts.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/tree.rs",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/core/src/checks/one_shot.rs",
@@ -159,6 +165,10 @@
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
       "name": "docs/records/measurements/2026-12-23/516-t01-hand-in-steps/results.md"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
+      "name": "S1762"
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
@@ -388,10 +398,6 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
-      "rule": "SPEC_LINTED_BEFORE_REVIEW.requirements_matched"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
       "rule": "SPEC_LINTED_BEFORE_REVIEW.task_ids_defined"
     },
     {
@@ -401,6 +407,14 @@
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
       "rule": "SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/matched.rs",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.figure_keyed"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/matched.rs",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.requirements_matched"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs",
@@ -445,6 +459,18 @@
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint/tests/drift.rs",
       "rule": "SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/tests/parts.rs",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.figure_pointed"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/tests/parts.rs",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.requirements_matched"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/tests/parts.rs",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.task_ids_defined"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint/tree.rs",

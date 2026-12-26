@@ -94,3 +94,12 @@
 - **Taken**: `searched_before_sent` - the round goes out and its dispatch says that it was not searched, on the words
   of 526 T57's line. It is logged as `mode-3-preamble-unsearched`, apart from the clean rounds and from the escapes that the trigger counts.
 - **Reopens**: a later round that went out unsearched finds a value left beside its subject, its notice not acted on.
+
+## A criterion is found where its requirement stands in a part (2026-12-25, S1762)
+
+- **Weighed**: `criterion_left_behind` read each `spec.md` alone, and requirements written `- **FR-001**` alone. A requirement in a part, or
+  written `**FR-001 - Title.**` as in 503, could be rewritten and its criterion never named.
+- **Taken**: `spec.md` and its parts read as one spec, in every form the spec lint takes, a citation anywhere in the criterion and a range
+  counted. Of an id in two files the longer text is the requirement, so a section moved whole to a part is not rewritten.
+- **Rejected**: each file compared with itself alone: the criteria stand in `spec.md` and the requirements in the parts.
+- **Reopens**: criteria named for a requirement only moved or wrapped again.

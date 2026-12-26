@@ -136,6 +136,10 @@
     },
     {
       "file": "docs/process/SPEC_VERDICT_READ_ONCE/history.md",
+      "name": "S1762"
+    },
+    {
+      "file": "docs/process/SPEC_VERDICT_READ_ONCE/history.md",
       "name": "156 T25"
     },
     {

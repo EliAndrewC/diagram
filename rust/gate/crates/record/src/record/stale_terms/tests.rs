@@ -142,6 +142,38 @@ fn a_criterion_citing_a_rewritten_requirement_and_left_untouched_is_named() {
     .is_empty());
 }
 
+// Catches a criterion missed where the requirement it cites was rewritten in a part of the spec, in the form 503 writes: a title in the
+// bold, the text in the paragraphs under it, the citation at the criterion's end, a range among them.
+// Asserts STALE_TERMS_SEARCHED.criterion_left_behind.
+#[test]
+fn a_requirement_rewritten_in_a_part_names_its_criterion() {
+    let head = "## Success Criteria\n\n- **SC-001**: one\n  holds (FR-001 to FR-002).\n- **SC-002**: two (FR-003).\n- **SC-003** (US1): three (FR-002)\n";
+    let part = |two: &str, three: &str| {
+        format!("# Part\n\n**FR-002 - A folder\nmoves.** Said.\n\n- {two}\n\n**FR-003 - Kept.** {three}\n\n## Next\n\nx\n")
+    };
+    let spec = |part: &str| files(&[("spec.md", head), ("spec/02-b.md", part)]);
+    let old = spec(&part("one day", "a"));
+    assert!(criteria_left_behind(&old, &old).is_empty());
+    let found = criteria_left_behind(&old, &spec(&part("two days", "a")));
+    let named: Vec<(&str, usize, &str)> = found
+        .iter()
+        .map(|c| (c.subject.as_str(), c.line, c.file.as_str()))
+        .collect();
+    assert_eq!(named, [("SC-001", 3, "spec.md"), ("SC-003", 6, "spec.md")]);
+    assert_eq!(found[0].old_values, ["FR-002"]);
+    assert_eq!(found[0].changed_in, "spec/02-b.md");
+}
+
+// A section moved whole to a part, `spec.md` keeping a short line of its requirement, rewrites nothing.
+// Asserts STALE_TERMS_SEARCHED.criterion_left_behind.
+#[test]
+fn a_requirement_moved_whole_to_a_part_is_not_rewritten() {
+    let short = "- **FR-001**: one\n- **SC-001** (FR-001, FR-002): holds\n";
+    let moved = "# Part\n\n- **FR-001**: must do one\n  and more\n";
+    let new = files(&[("spec.md", short), ("spec/01-a.md", moved)]);
+    assert!(criteria_left_behind(&files(&[("spec.md", SPEC_A)]), &new).is_empty());
+}
+
 fn lines(one: impl Fn(usize) -> String) -> String {
     (0..30).map(one).collect::<Vec<_>>().join("\n") + "\n"
 }

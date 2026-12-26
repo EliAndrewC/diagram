@@ -12,7 +12,7 @@ Whether a feature's spec carries its review verdict has one answer, whichever ga
   line in the `## Review history`: `- spec-fidelity round 2: FAITHFUL`.
 - `ruling_stands`: with no such line, the round arbiter's `accept` or `process-fault` on the spec's review, at the review's round cap (five
   rounds, the GM's ruling of 2026-09-12; `ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped` sets it) or on a question asked with
-  `make arbiter-ask ... REVIEW=spec`, while the spec reads as it did when ruled on. A `continue` is no verdict. Once the spec is
+  `make arbiter-ask ... REVIEW=spec`, while the spec, the parts in its `spec/` folder too, reads as it did when ruled on. A `continue` is no verdict. Once the spec is
   amended the ruling lapses: have it reviewed again.
 
 None of the three has an escape. What a gate refuses for want of a verdict, and any way past that, is the gate's own decision's:
