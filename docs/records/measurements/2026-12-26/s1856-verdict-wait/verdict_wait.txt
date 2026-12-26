@@ -1,0 +1,13 @@
+2026-12-23T20:00:00 to 2026-12-26T05:00:00, 2.38 days: 480 reviews of 295 hand-ins, 146 blocked
+waited on: 175 verdicts, 142 min, 60 a day, 29 s a hand-in, 49 s a verdict
+blocked of those: 60 (34%), 25.3 a day; the wait saved for each: 2.4 min
+mended by its own builder, block to next review: median 3.1 min, of 44
+a new builder, take to hand-in, under 10 code lines: quickest tenth 9.4 min, median 21.9, of 223
+a new builder, take to hand-in, no code: quickest tenth 5.6 min, median 12.9, of 266
+
+2026-12-18T05:00:00 to 2026-12-26T05:00:00, 8.00 days: 836 reviews of 562 hand-ins, 218 blocked
+waited on: 322 verdicts, 355 min, 44 a day, 38 s a hand-in, 66 s a verdict
+blocked of those: 94 (29%), 11.8 a day; the wait saved for each: 3.8 min
+mended by its own builder, block to next review: median 4.8 min, of 68
+a new builder, take to hand-in, under 10 code lines: quickest tenth 11.0 min, median 23.7, of 464
+a new builder, take to hand-in, no code: quickest tenth 5.8 min, median 13.6, of 405

@@ -214,3 +214,14 @@
 - **Rejected**: the rule as 494 T14 left it, no kind of task let off: that measurement had no split by size.
 - **Reopens**: the look of 2027-01-02, a `date` trigger: the changes landed with the line are read for what later turned out wrong. A serious
   fault in 5% of them, or an edge case in 20%, puts the review back. The date is taken out once it is done.
+
+## A larger change's hand-in: with its verdict, or before it (2026-12-26, S1856)
+
+- **Weighed**: a change of 50 code lines or more handed in only on its CLEAR verdict, against handed in without waiting, a BLOCKED verdict
+  then filed as the repair of that change before `develop` takes it.
+- **Rejected**: not waiting. Since the review runs beside the work a builder waits 29 s a hand-in for it, 60 minutes a day in all, and 34% of
+  the verdicts waited for are BLOCKED, 25 a day. Its own builder mends one in 3.1 minutes; a new builder's change under ten lines takes
+  21.9, and `develop` would stop short of each until its repair (`docs/records/measurements/2026-12-26/s1856-verdict-wait/results.md`).
+- **Rejected**: handing in first with the builder staying for the verdict: it waits as long.
+- **Taken**: `tick_held` as it stood.
+- **Reopens**: a new builder that mends a block in under 5.5 minutes, or under 4% of the verdicts waited for BLOCKED.
