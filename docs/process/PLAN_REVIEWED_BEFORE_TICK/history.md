@@ -136,6 +136,15 @@
 - **Taken**: the task's own, in `blocks_judged`.
 - **Reopens**: a rewritten archived section that reached `develop` with no judgment having asked for it.
 
+## Another open task's section: judged by every builder's `make plan-delta`, or by its own task's (2026-12-26, S1835)
+
+- **Weighed**: every owed section judged wherever the command runs, against a held tree's own tasks' beside the ticked ones.
+- **Rejected**: every section: all standalone tasks share one home, so 45 of 82 refusals in 23 hours named other tasks' files alone (S1831's
+  `results.md`), faults the refused builder may not mend. Only the standalone home narrowed: a feature's plan has the same fault.
+- **Taken**: `blocks_judged`, the held tasks' and the ticked ones'; `block_owed` and `TASK_APPROACH_ANSWERED.stamp_not_ahead` are asked of
+  the same tasks. A tree held for a repair, and one held by no builder, still judges all.
+- **Reopens**: a section that reached its tick with no review of its own having been asked.
+
 ## A new feature's first task: begun after its plan review, or while it runs (2026-11-25, 451)
 
 - **Weighed**: no code before the plan review returns, as it was, against building the first task meanwhile.

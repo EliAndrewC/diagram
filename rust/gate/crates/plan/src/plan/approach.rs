@@ -205,22 +205,33 @@ fn unanswered(body: &str, items: &[u32]) -> Vec<u32> {
     items.iter().copied().filter(|n| !got.contains(n)).collect()
 }
 
-fn future_stamps(plan: &str, now: &str) -> Vec<String> {
+// The headings of `plan` stamped after `now`, of those that list a task `whose` answers true for.
+fn future_stamps(plan: &str, now: &str, whose: &dyn Fn(&str) -> bool) -> Vec<String> {
     let clock = parse_utc(&minute_of(now)).unwrap_or(0);
     STAMPED_HEAD
         .find_iter(plan)
         .map_while(Result::ok)
         .filter(|m| parse_utc(m.as_str()).is_some_and(|t| t > clock))
+        .filter(|m| {
+            let title = m.as_str().trim_start_matches('#').trim();
+            l7r_os::plan_text::leading_tasks(title)
+                .into_iter()
+                .any(whose)
+        })
         .map(|m| m.as_str().to_owned())
         .collect()
 }
 
 // The refusal for a plan with a heading stamped in the future, or None: a stamp typed ahead of the clock would let "written after its
-// trigger" pass without being so.
+// trigger" pass without being so. Only a heading of a task `whose` answers true for is read: another task's stamp is its own builder's.
 // PROCESS: TASK_APPROACH_ANSWERED.stamp_not_ahead
-pub(super) fn future_refusal(plan: &str, now: Option<&str>) -> Option<String> {
+pub(super) fn future_refusal(
+    plan: &str,
+    now: Option<&str>,
+    whose: &dyn Fn(&str) -> bool,
+) -> Option<String> {
     let clock = now.map_or_else(rfc3339_now, str::to_owned);
-    let ahead = future_stamps(plan, &clock);
+    let ahead = future_stamps(plan, &clock, whose);
     if ahead.is_empty() {
         return None;
     }
@@ -430,7 +441,7 @@ pub(super) fn refusal_of(
 ) -> Option<String> {
     let text = super::once::text(&spec_dir.join("plan.md"));
     let path = checklist(root)?;
-    if let Some(ahead) = future_refusal(&text, None) {
+    if let Some(ahead) = future_refusal(&text, None, &|t| t == task || Some(t) == host) {
         return Some(ahead);
     }
     let lines = std::fs::read_to_string(path).unwrap_or_default();

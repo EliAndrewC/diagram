@@ -563,7 +563,9 @@ fn procedure_block(key: &str, layout: &Layout, tasks: &BTreeMap<String, String>)
 }
 
 // The blocks `make plan-delta` owes a review: the whole plan's owed and BLOCKED keys, but an unwritten section's, read through [`in_scope`]
-// with every task in scope.
+// with every task in scope - or, in a builder's tree held for tasks of this feature ([`decided_here`]), those tasks and the ticked ones: an
+// open task's section is asked by its own builder. WHY: every standalone task's section stands in one home, so a builder was refused for
+// faults in sections it may not edit.
 //
 // ONE READER: it reads the plan, its record and plan-done.md through the tick's own [`read_base`] and [`owed_in`], a missing or unparsed
 // record read as empty (a first review owes every block). Two readers of one record would come to disagree: a tick refused on a block
@@ -587,19 +589,21 @@ pub(super) fn delta_keys(spec_dir: &Path, history: &History) -> Vec<String> {
         &super::once::tasks_done(spec_dir),
     );
     let mut every = scope_of(&tasks, &[]);
-    every.tasks.extend(sections.keys().cloned());
-    for key in owed.iter().chain(blocked) {
-        let title = heading_text(key.strip_prefix(REMOVED).unwrap_or(key));
-        every
-            .tasks
-            .extend(leading_tasks(&title).into_iter().map(str::to_owned));
+    if let Some(own) = decided_here(spec_dir) {
+        every.tasks.extend(own);
+    } else {
+        every.tasks.extend(sections.keys().cloned());
+        for key in owed.iter().chain(blocked) {
+            let title = heading_text(key.strip_prefix(REMOVED).unwrap_or(key));
+            every
+                .tasks
+                .extend(leading_tasks(&title).into_iter().map(str::to_owned));
+        }
     }
     // a section still the `make task-add` template rides in no bundle: no reviewer judges it, no round is counted for it; nor does a task
     // whose procedure replaces the plan review: its close-out record stands for it
     every.procedures = super::procedure::replacing_in(spec_dir);
-    let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
-    let number = name.split('-').next().unwrap_or_default();
-    every.deciding = scope::held_here(&super::procedure::root_of(spec_dir), number);
+    every.deciding = held_of(spec_dir);
     let (mut keys, blocked) = owed_in(&base, Some(history), Some(&every), &BTreeSet::new());
     for key in blocked {
         if !keys.contains(&key) {
@@ -617,6 +621,20 @@ pub(super) fn delta_keys(spec_dir: &Path, history: &History) -> Vec<String> {
         })
     });
     keys
+}
+
+// [`scope::held_here`] of the feature whose directory is `spec_dir`.
+fn held_of(spec_dir: &Path) -> Option<BTreeSet<String>> {
+    let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
+    let number = name.split('-').next().unwrap_or_default();
+    scope::held_here(&super::procedure::root_of(spec_dir), number)
+}
+
+// The tasks of `spec_dir`'s feature that the builder's tree it stands in decides, whose sections alone of the open tasks' `make plan-delta`
+// judges there. None - every task's - in any other tree, one held for a repair, and one that holds no task of this feature.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
+pub(super) fn decided_here(spec_dir: &Path) -> Option<BTreeSet<String>> {
+    held_of(spec_dir).filter(|own| !own.is_empty())
 }
 
 // [`base`] of `spec_dir`'s whole plan, review record and plan-done.md, each read through [`super::once`]: the tick's and plan-delta's one

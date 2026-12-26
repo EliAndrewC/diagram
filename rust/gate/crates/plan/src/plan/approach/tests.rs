@@ -238,25 +238,47 @@ fn the_heading_owe_asks_for_passes_at_a_trigger_with_seconds() {
     assert!(why(&dir, &root, "T01").contains("no block stamped after it"));
 }
 
+// Every task's stamp is read.
+fn every(_: &str) -> bool {
+    true
+}
+
+// Catches a task's `make decide` refused for the stamp of a section that is another builder's.
+// Asserts TASK_APPROACH_ANSWERED.stamp_not_ahead.
+#[test]
+fn a_stamp_ahead_is_asked_of_its_own_tasks_alone() {
+    let plan = "### T08, T09 part B (2099-01-01T00:00Z)\n\n1. x\n";
+    assert_eq!(future_refusal(plan, None, &|t| t == "T46"), None);
+    assert!(future_refusal(plan, None, &|t| t == "T09").is_some());
+    let (root, dir) = feature();
+    std::fs::write(dir.join("plan.md"), plan).unwrap();
+    assert!(!why(&dir, &root, "T01").contains("stamped after the clock"));
+    assert!(why(&dir, &root, "T08").contains("stamped after the clock"));
+}
+
 // Asserts TASK_APPROACH_ANSWERED.stamp_not_ahead.
 #[test]
 fn a_part_b_stamped_after_the_clock_is_refused() {
     let plan = "### T08 part B (2026-10-18T16:40Z)\n\n1. x\n\n### T46 part B (2026-10-18T16:31Z)\n\n1. y\n";
     assert_eq!(
-        future_stamps(plan, "2026-10-18T16:31:59Z"),
+        future_stamps(plan, "2026-10-18T16:31:59Z", &every),
         ["### T08 part B (2026-10-18T16:40Z)"]
     );
-    let told = future_refusal(plan, Some("2026-10-18T16:31:59Z")).unwrap();
+    let told = future_refusal(plan, Some("2026-10-18T16:31:59Z"), &every).unwrap();
     assert!(told.contains("16:31Z") && told.contains("T08 part B (2026-10-18T16:40Z)"));
-    assert_eq!(future_refusal(plan, Some("2026-10-18T16:40:00Z")), None);
+    assert_eq!(
+        future_refusal(plan, Some("2026-10-18T16:40:00Z"), &every),
+        None
+    );
     assert_eq!(
         future_refusal(
             "### T08 Approach (checklist part A)\n",
-            Some("2026-10-18T16:31:00Z")
+            Some("2026-10-18T16:31:00Z"),
+            &every
         ),
         None
     );
-    assert_eq!(future_refusal("", None), None);
+    assert_eq!(future_refusal("", None, &every), None);
     let (root, dir) = feature();
     std::fs::write(dir.join("plan.md"), "### T01 part B (2099-01-01T00:00Z)\n").unwrap();
     assert!(why(&dir, &root, "T01").contains("stamped after the clock"));

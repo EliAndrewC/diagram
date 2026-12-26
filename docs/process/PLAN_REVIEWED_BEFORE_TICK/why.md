@@ -62,7 +62,8 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   `stub_removal_owes_nothing` passes it. A filled block removed is owed whatever its box says. A section rewritten after its CLEAR and
   then archived reads as removed too, since the archive holds no reviewed text of it. It is owed where its own task is decided alone:
   that task's tick, the push that lands it, and `make plan-delta` in a tree held for it, for a repair, or by no builder. A sibling's
-  reviewer handed it has nothing to judge it by.
+  reviewer handed it has nothing to judge it by. In a tree held for a task, `make plan-delta` asks no other open task's section either:
+  its own builder's tick asks it, and a builder refused for its faults may not mend them. Any other tree is asked every section.
 - **`stub_removal_owes_nothing`: the template's words decide nothing**, so a reviewer asked again about their removal has nothing
   to rule on. It stops where the removal may take a decision with it, and the block is then owed as any removed block is: no
   block somebody wrote under the task's heading stands, the stub's round was BLOCKED (that round's to answer), its reviewed text

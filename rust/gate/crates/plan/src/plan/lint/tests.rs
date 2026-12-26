@@ -19,6 +19,11 @@ fn first(found: Vec<((usize, usize), String)>) -> String {
         .map_or_else(String::new, |(_, t)| t)
 }
 
+// Every task is the tree's to decide.
+fn every(_: &str) -> bool {
+    true
+}
+
 // No block's deferral finding excused (`make plan-delta` with no escape and none recorded).
 fn never(_: &str) -> bool {
     false
@@ -191,7 +196,7 @@ fn an_open_task_with_no_section_of_its_own_owes_no_approach_block_yet() {
     );
     assert_eq!(tasks_without_approach(&dir, &plan), ["T02"]);
     std::fs::write(dir.join("tasks.md"), "- [ ] T01 a\n- [ ] T04 d\n").unwrap();
-    assert_eq!(plan_refusal(&dir, &plan, &[], &never), "");
+    assert_eq!(plan_refusal(&dir, &plan, &[], &never, &every), "");
 }
 
 // Asserts PLAN_LINTED_BEFORE_REVIEW.block_owed.
@@ -238,16 +243,20 @@ fn each_refusal_is_named_in_its_own_words() {
     assert_eq!(refusal(&dir, "plain\n"), "");
     std::fs::write(dir.join("tasks.md"), "- [ ] T02 b\n").unwrap();
     let text = format!("# p\n\n{}\n### T02 (why)\n", approach("T01", RED));
-    let told = plan_refusal(&dir, &text, &[], &never);
+    let told = plan_refusal(&dir, &text, &[], &never, &every);
     assert!(told.contains("open tasks with no") && told.contains("T02"));
     assert_eq!(
-        plan_refusal(&dir, "# p\n", &[("plain\n".to_owned(), 4)], &never),
+        plan_refusal(&dir, "# p\n", &[("plain\n".to_owned(), 4)], &never, &every),
         ""
     );
-    assert!(
-        plan_refusal(&dir, "# p\n", &[("It takes 48 s.\n".to_owned(), 4)], &never)
-            .contains("a figure with a unit")
-    );
+    assert!(plan_refusal(
+        &dir,
+        "# p\n",
+        &[("It takes 48 s.\n".to_owned(), 4)],
+        &never,
+        &every
+    )
+    .contains("a figure with a unit"));
 }
 
 // Asserts PLAN_LINTED_BEFORE_REVIEW.gm_words_held.
@@ -546,6 +555,7 @@ fn a_finding_is_placed_by_its_plan_line() {
             plan.find("It takes 9").unwrap(),
         )],
         &never,
+        &every,
     );
     assert!(delta.contains("plan.md:9: It takes 9 s."), "{delta}");
 }
@@ -581,7 +591,7 @@ fn a_blocks_deferral_is_excused_by_its_task() {
     let dir = scratch("t17-excused");
     std::fs::write(dir.join("tasks.md"), "- [ ] T05 a\n").unwrap();
     let block = "## T05 x\n\n**Found and left?**\n- The wells break.\n- Every writer drops a line; fixed here.\n".to_owned();
-    let told = plan_refusal(&dir, &block, &[(block.clone(), 0)], &never);
+    let told = plan_refusal(&dir, &block, &[(block.clone(), 0)], &never, &every);
     holds(
         &told,
         &[
@@ -592,17 +602,20 @@ fn a_blocks_deferral_is_excused_by_its_task() {
         ],
     );
     assert_eq!(
-        plan_refusal(&dir, &block, &[(block.clone(), 0)], &|t| t == "T05"),
+        plan_refusal(&dir, &block, &[(block.clone(), 0)], &|t| t == "T05", &every),
         ""
     );
     let other = block.replace("T05", "T06");
-    assert!(!plan_refusal(&dir, &other, &[(other.clone(), 0)], &|t| t == "T05").is_empty());
+    assert!(!plan_refusal(&dir, &other, &[(other.clone(), 0)], &|t| t == "T05", &every).is_empty());
     let untitled = "plain\n\n**Found and left?** The wells break.\n".to_owned();
-    assert!(
-        !plan_refusal(&dir, &untitled, &[(untitled.clone(), 0)], &|t| !t
-            .is_empty())
-        .is_empty()
-    );
+    assert!(!plan_refusal(
+        &dir,
+        &untitled,
+        &[(untitled.clone(), 0)],
+        &|t| !t.is_empty(),
+        &every
+    )
+    .is_empty());
 }
 
 // A multiple is a figure with a unit, in a heading as in the Approach.
@@ -888,7 +901,7 @@ fn a_finding_in_a_rolled_over_plan_is_placed_by_its_file_and_line() {
             whole.find("It takes 9").unwrap(),
         ),
     ];
-    let told = plan_refusal(&dir, &whole, &bodies, &never);
+    let told = plan_refusal(&dir, &whole, &bodies, &never, &every);
     holds(
         &told,
         &[

@@ -847,7 +847,8 @@ pub(super) fn refusal(spec_dir: &Path, section: &str) -> String {
 // changed block, each placed by its plan.md line, and the open tasks with no approach block, in one report. `bodies` are the blocks
 // with their offsets in `plan`. A block's deferral findings are dropped where `excused` answers true for its task (the id its heading
 // opens with, or ""): asked only of a block that has one, since its answer reads the guard log. The tasks whose work is a small
-// change ([`super::small`]) owe no label and no approach block.
+// change ([`super::small`]) owe no label and no approach block, and an open task is asked its approach block only where `decides`
+// answers true for it.
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.before_review`
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.escape_kept`
 pub(super) fn plan_refusal(
@@ -855,6 +856,7 @@ pub(super) fn plan_refusal(
     plan: &str,
     bodies: &[(String, usize)],
     excused: &dyn Fn(&str) -> bool,
+    decides: &dyn Fn(&str) -> bool,
 ) -> String {
     let small = super::small::tasks(&l7r_records::features::lookup::place_of(spec_dir).0);
     let mut found = Vec::new();
@@ -873,7 +875,7 @@ pub(super) fn plan_refusal(
         }));
     }
     let mut missing = tasks_without_approach(spec_dir, plan);
-    missing.retain(|t| !small.contains(t));
+    missing.retain(|t| decides(t) && !small.contains(t));
     let more: Vec<String> = if missing.is_empty() {
         Vec::new()
     } else {

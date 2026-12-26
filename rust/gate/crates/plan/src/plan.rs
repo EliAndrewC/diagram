@@ -421,7 +421,9 @@ fn plan_delta(dir: &Path, out_root: &Path, env: defer::Env<'_>) -> crate::Reply 
     let plan = dir.join("plan.md");
     let text = once::text(&plan);
     // PROCESS: TASK_APPROACH_ANSWERED.stamp_not_ahead
-    if let Some(ahead) = approach::future_refusal(&text, None) {
+    let own = status::decided_here(dir);
+    let decides = |t: &str| own.as_ref().is_none_or(|own| own.contains(t));
+    if let Some(ahead) = approach::future_refusal(&text, None, &decides) {
         return fail(format!("plan-delta: {ahead}\n"), 1);
     }
     let history = History::new(&plan, "HEAD");
@@ -455,7 +457,7 @@ fn plan_delta(dir: &Path, out_root: &Path, env: defer::Env<'_>) -> crate::Reply 
                     .contains(task))
     };
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.before_review`
-    let why = lint::plan_refusal(dir, &text, &bodies, &excused);
+    let why = lint::plan_refusal(dir, &text, &bodies, &excused, &decides);
     if !why.is_empty() {
         return fail(
             format!("plan-delta: refused, no bundle written - {why}\n"),

@@ -731,7 +731,8 @@ fn an_archived_task_s_rewritten_block_is_owed_by_its_own_task_alone() {
     assert_eq!(super::delta_keys(&dir, &history), both);
     assert_eq!(held("511-x", &["T15"]), vec![own.clone()]);
     assert_eq!(held("519-y", &["T21"]), vec![own.clone()]);
-    assert_eq!(held("519-y", &["511:T23"]), both);
+    // T15 is open and another builder's: its section waits for its own tick, whatever tree is asked
+    assert_eq!(held("519-y", &["511:T23"]), vec![gone.clone()]);
     assert_eq!(held("511-x", &["r12"]), both);
     let asked = |t: &str| super::held_for(&dir, &[t]).unwrap().2;
     assert_eq!(asked("T15"), vec![own]);

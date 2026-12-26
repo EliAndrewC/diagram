@@ -182,3 +182,11 @@
 - **Weighed**: the four questions of `tooling_asked_less` for every tooling task, against none for a change its reviewer reads whole.
 - **Taken**: `small_change_not_asked`: the section says what changed and why, in words of its own.
 - **Reopens**: small changes reworked for a constraint that part A would have asked of.
+
+## Whose stamp is read: every task's, or those being decided (2026-12-26, S1835)
+
+- **Weighed**: a stamp ahead of the clock anywhere in the plan refusing every command, against one of the tasks being decided alone.
+- **Rejected**: anywhere: the standalone tasks share one home, so one builder's mistyped stamp would refuse every other's `make decide`, and
+  none of them may mend it.
+- **Taken**: `stamp_not_ahead`, of the task `make decide` or the tick is asked, and of a held tree's own at `make plan-delta`.
+- **Reopens**: a stamp ahead of the clock found in a section whose task was ticked.

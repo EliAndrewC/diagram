@@ -35,8 +35,9 @@ can make the session ask in time where each constraint comes from, and whether i
   answer is read in the plan's archive too, where the first task's tick may have moved it before the others are ticked. What is owed is
   kept in the repository's common git directory: a task is built in one tree and landed from another. The rule holds at every review
   tier, and for a task under a procedure: they owe no plan section, but work that resisted them resisted all the same.
-- **`stamp_not_ahead`: a stamp typed ahead of the clock would pass as written after a trigger that had not yet come.** Any task's block
-  of the plan is read, to the minute. Instead, stamp the block with the time it is written.
+- **`stamp_not_ahead`: a stamp typed ahead of the clock would pass as written after a trigger that had not yet come.** The blocks
+  of the tasks being decided are read, to the minute, since a builder cannot mend another task's; `make plan-delta` outside a held
+  tree reads every block. Instead, stamp the block with the time it is written.
 - **`beside_its_task`: a section added at the plan's end can stop a merge that no later edit can mend.** Only the tasks being
   decided are read, since a builder cannot move another task's section; a bundle's part B stands with its first task's. A `####`
   heading or a lettered task id (`T12a`) is not read, so such a part B standing apart is not refused. That limit is unexplained: no

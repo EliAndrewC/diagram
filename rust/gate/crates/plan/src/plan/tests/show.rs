@@ -468,3 +468,58 @@ fn a_standalone_task_s_review_is_asked_and_recorded_at_its_home() {
     let left = delta();
     assert!(left.stdout.contains("-blocks-S3-"), "{}", left.stdout);
 }
+
+// Catches a builder refused for the faults of a section that is another builder's: every standalone task's stands in one home, so S3's
+// unheld quotation, stamp ahead of the clock and missing Approach block refused the review of S2 in the tree held for S2.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn plan_delta_in_a_held_tree_judges_its_own_standalone_tasks_alone() {
+    let root = repo();
+    let home = root.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    let own = |id: &str, section: &str| {
+        let text = format!("---\nid: {id}\ntitle: {id}'s bath\nkind: local/tooling\n---\n\n### {id} ({id}'s bath)\n\n{section}\n");
+        std::fs::write(home.join(format!("{id}.md")), text).unwrap();
+    };
+    own("S2", "- **Approach**: the bath moves.\n\n### S2 Approach (checklist part A)\n\n1. **The goal.** a bath");
+    let quote = "the GM said \"words nobody said\".";
+    own("S3", quote);
+    own("S4", "a well.\n\n### S4 part B (2099-01-01T00:00Z)\n\nx");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "S2, S3, S4: filed"]);
+    let held = |tasks: &[&str]| {
+        let tree = l7r_text::builder_pool::Tree {
+            tree: root.to_path_buf(),
+            feature: "standalone".to_owned(),
+            tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
+            since: String::new(),
+        };
+        l7r_text::builder_pool::write(&root.join(".git"), &[tree]).unwrap();
+        run(&root, &["delta", "standalone"])
+    };
+    // a tree held for nothing of the home judges every section, as the coordinating session's does
+    let whole = run(&root, &["delta", "standalone"]);
+    assert!(
+        whole.stderr.contains("stamped after the clock"),
+        "{}",
+        whole.stderr
+    );
+    let mine = held(&["S2"]);
+    assert_eq!(mine.code, 0, "{}", mine.stderr);
+    assert!(mine.stdout.contains("-blocks-S2-"), "{}", mine.stdout);
+    let theirs = held(&["S3"]);
+    assert_eq!(theirs.code, 1);
+    let (quoted, missing) = (
+        theirs.stderr.contains("S3.md:"),
+        theirs.stderr.contains("no `### Txx Approach"),
+    );
+    assert!(
+        quoted && missing && !theirs.stderr.contains("S4"),
+        "{}",
+        theirs.stderr
+    );
+    let ahead = held(&["S2", "S4"]);
+    assert!(ahead.stderr.contains("S4 part B"), "{}", ahead.stderr);
+    // a repair's id names no task, so its tree judges every section
+    assert!(held(&["r12"]).stderr.contains("S4 part B"));
+}
