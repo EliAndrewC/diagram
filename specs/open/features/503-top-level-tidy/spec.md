@@ -58,7 +58,8 @@ Each is under the 20,000-byte bar; a reader of the whole spec reads them in orde
 
 - **SC-001**: `/diagram`'s root, hidden entries included, holds none of `development-secrets.ini.example`, `l7r-guard-permits.jsonl`,
   `.ruff_cache`, `.rust-ext`, `.clones`, `legacy-hand-authored-pool` and `l7r`; and `docs/` holds none of `gm-rulings.md`, `gm-rulings/`,
-  `guidance/`, `records/` and `settings/` (FR-005 to FR-011, FR-018, FR-020, FR-022, FR-023).
+  `guidance/`, `records/` and `settings/`. A link standing at one of these names counts as the folder it replaced until the link is gone
+  (FR-005 to FR-011, FR-018, FR-020, FR-022, FR-023, FR-027).
 - **SC-002**: `git grep` finds no live code, current document or agent file that sends a reader to a path this feature moved or deleted
   (FR-003).
 - **SC-003**: every passage of the GM's words that stood in a moved or deleted file is found, character for character, in the place the
@@ -69,11 +70,25 @@ Each is under the 20,000-byte bar; a reader of the whole spec reads them in orde
   `make reads NAME='Makefile' DAY=2026-12-18,2026-12-19,2026-12-20`, its line-matched mean a builder, which is a
   lower bound: `9,771` bytes for the 26 builders who started on those days (run 2026-12-22). It is taken again just before the split and
   over a like window after it, the includes and their index counted (FR-010).
-- **SC-006**: both adversarial readers' last verdicts are clean, each by a reader who wrote none of what it judged (FR-016, FR-021).
+- **SC-006**: both adversarial readers' last verdicts are clean, each by a reader who wrote none of what it judged. The sweep's reader
+  judged every file of FR-014's sweep by that requirement's standards, and by FR-015's the files that were added and the list of folders
+  passed over, a reason each (FR-014, FR-015, FR-016, FR-021).
 - **SC-007**: every tracked file under `scripts/`, every agent and every file of `docs/settings/` has a recorded verdict - kept, moved or
   deleted, with what still uses it - and the tree agrees with it (FR-013, FR-023, FR-024, FR-025).
 - **SC-008**: no document or code comment uses "Mode A" or "Mode B" but in a quotation, a record of the past, or beside the code name
   where that name must be given; once the rename lands, no crate, command or string does (FR-004, FR-017).
+- **SC-009**: the builder pool's log (`builder-pool.log` in the git common directory: each task handed out, its tree and the time) shows
+  each task that was phase 1 when handed out given a documentation tree first; and it shows no phase 2 task handed out while a real fix
+  stood ready, the whole-folder moves and what must come before each left out. "Ready" is read as filed, waiting on no open task and not
+  held (a choice) (FR-001).
+- **SC-010**: user story 5's second and third scenarios hold, each by a test of the hand-in; and each deletion of code this feature handed in
+  from a documentation tree has its `Deletion safe:` line in the landed message, and was confirmed by promotion or, where promotion
+  ejected it, was repaired (FR-002).
+- **SC-011**: `git ls-files 'scripts/*.md'` lists files named `CLAUDE.md` and no other (FR-012).
+- **SC-012**: true size stands as a process decision that a check or a checklist question enforces and the code that applies it cites; and,
+  the list of process decisions read through, each one about how maps are drawn carries the mark the plan chose (FR-019).
+- **SC-013**: each rule of `.gitignore`, each line of `.gitattributes` and each file of `.tooling` that git tracks passes FR-026's own test for
+  being kept; and the comments of `.cargo/config.toml` and `clippy.toml` are shorter than on 2026-12-22 (FR-026).
 
 ## Choices of this spec, not the GM's rulings
 

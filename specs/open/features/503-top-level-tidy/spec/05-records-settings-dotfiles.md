@@ -3,7 +3,8 @@
 Part 5 of [`spec.md`](../spec.md), which lists every part. FR-003 (what must not be lost) binds each of these.
 
 **FR-022 - `docs/records/` goes.** "it is all right to remove the records folder, moving what's still useful and deleting the rest" (11:10).
-The session counted 2,206 files, 52.6 MB, 1,756 of the files in 237 units of measurements.
+It held 2,206 files, 53.9 MB (observed 2026-12-22, method: `git ls-tree -r -l c6262e7c78 docs/records`, sizes summed), 1,756 of the files
+in what the session counted as 237 units of measurements.
 
 - **A measurement** moves to what it was made for: "under, like, a process decision measurement or something, or maybe under, like, an actual
   feature or standalone measurement task subdirectory" (10:44). One that serves several stays with the first, the others pointing to it.

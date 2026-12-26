@@ -162,7 +162,7 @@ requirements stand in its parts.
 | FR-025 agents | T20 to T22, T72, draft `agents-deleted` |
 | FR-026 dot files | T19, T41, T52, T67 |
 | FR-027 links | T54, T57, T70, T71, T100 to T102, T106 to T108 |
-| SC-001 to SC-008 | T77, each first by the tasks that bring it about |
+| SC-001 to SC-013 | T77, each first by the tasks that bring it about |
 
 ## Task sections
 
@@ -235,7 +235,7 @@ requirements stand in its parts.
 
 ### T77 (the criteria checked)
 
-- **Serves**: SC-001 to SC-008.
+- **Serves**: SC-001 to SC-013.
 - **What it does**: `readings/criteria.md`, a section a criterion: the command run and what it gave. US3's sample: ten entries and ten rules (GUESS, the spec's) drawn by a script. SC-005's measure over three whole days after the split.
 - **Done**: each criterion met, or a task filed for what fails it.
 
