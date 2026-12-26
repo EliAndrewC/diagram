@@ -12,6 +12,7 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+use l7r_gate_rustc_base::RUN_REFUSED;
 use serde_json::{json, Value};
 
 use super::World;
@@ -330,7 +331,7 @@ pub(super) fn take<'a>(
     // PROCESS: ONE_RUN_IN_A_TARGET_DIRECTORY.second_same_run_refused
     if let Some(first) = first_twin(&taker.proc_root, &taker.run, &taker.run_what) {
         return Err(format!(
-            "rust-checks: REFUSED - `{}` (pid {}) is already running in this tree as pid {}, started first; a second run of it only takes turns with the first's checks (477 T402). Wait for it to end (`timeout 170 tail --pid={} -f /dev/null`, repeated) and read its output, or stop it (`kill {}`) and run again.\n",
+            "{RUN_REFUSED}`{}` (pid {}) is already running in this tree as pid {}, started first; a second run of it only takes turns with the first's checks (477 T402). Wait for it to end (`timeout 170 tail --pid={} -f /dev/null`, repeated) and read its output, or stop it (`kill {}`) and run again.\n",
             taker.run_what, taker.run.pid, first.pid, first.pid, first.pid
         ));
     }
@@ -356,7 +357,7 @@ pub(super) fn take<'a>(
             // PROCESS: ONE_RUN_IN_A_TARGET_DIRECTORY.wait_bounded
             if at.saturating_sub(began) >= taker.ceiling {
                 return Err(format!(
-                    "rust-checks: REFUSED - {} is still held after {waited} s by {}. Two runs in one target directory corrupt each other's coverage profiles (feature 451 T23). Wait for that run to end, or stop it (`kill {}`); the ceiling is L7R_RUST_LOCK_CEILING seconds ({}).\n",
+                    "{RUN_REFUSED}{} is still held after {waited} s by {}. Two runs in one target directory corrupt each other's coverage profiles (feature 451 T23). Wait for that run to end, or stop it (`kill {}`); the ceiling is L7R_RUST_LOCK_CEILING seconds ({}).\n",
                     dir.display(),
                     holder(&other),
                     other["run"]["pid"],

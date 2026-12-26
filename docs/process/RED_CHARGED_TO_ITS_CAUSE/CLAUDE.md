@@ -21,6 +21,9 @@ set by running prefixes of it.
 - `failed_test_run_again_alone`: in promotion a Rust test that fails is run once more at once, by name and alone, in the program already
   built. Where every failed test of a program passes, the program counts as passed, its crate keeps no green, and each test is filed as a
   task or noted in its open one, put first if it was reported within 7 days (a GUESS). One that fails again is a red like any other.
+- `unrun_check_is_no_red`: a check of promotion's, or of `make develop-fix`, that another live run's lock refuses judged nothing: once that run has ended it is asked
+  again. Promotion's runner first ends what a killed runner's check left running, before it moves the tree. A refusal naming no live run
+  three times in a row (a GUESS) is the check's own red.
 - `known_red_charged_once`: a case that a red change still on `staging` already failed is charged to no other. Snapshots are cut short of
   that change until its repair is on `staging`.
 - `failing_line_names_change`: a refusal naming a failing line blames the change that last wrote that file, never one holding a document it

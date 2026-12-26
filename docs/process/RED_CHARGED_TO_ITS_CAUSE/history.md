@@ -168,3 +168,19 @@
 - **Taken**: `develop_asked_first`, widened, and `known_red_not_run_again`.
 - **Reopens**: a snapshot red in a unit that the one before it was red in, with no ejection, repair or mend of it between; or promotion held an
   hour by a red that a snapshot then does not show.
+
+## A check refused by a killed runner's leftover (2026-12-26, S1304)
+
+- **Weighed**: a further attempt after 464 T88 and 464 T89, not enough because the rule was too loose: the one read a lock's refusal as no red
+  in validation alone, the other ended a runner's gate with it on a TERM alone, and a KILL reaches the runner's pid only. The leftover waited
+  out, as validation waits out a gate, or ended; how it is known; and what a refusal is read as where another run holds the tree all the same.
+- **Weighed**: which decision states it: `FOREIGN_RED_EJECTS_NOTHING`, whose entry of 464 T88 rejected this one ("it says whose a red is, and
+  here there is none"), or this one.
+- **Rejected**: `FOREIGN_RED_EJECTS_NOTHING`: its rules begin at a batch of validation's, and a reader of promotion's reds comes here.
+- **Rejected**: waited out: promotion reads nothing of its result, and the GM, 2026-12-23: "yes you can kill the leftover test run though I
+  have no idea why you thought you needed my permission".
+- **Rejected**: any `make` found in the tree ended: one that a session runs there by hand is not promotion's to end. It is waited for.
+- **Taken**: `unrun_check_is_no_red`. Each check is recorded while it runs, and a record that stands at a runner's step is a dead runner's.
+  At `check-3797`, 2026-12-24, six runs were red in `rust-changed` by this refusal alone, 63 changes were searched, and one,
+  37f1ebb5b2, was put out.
+- **Reopens**: a change put out for a check that a lock refused, or a run of someone else's ended as promotion's own.

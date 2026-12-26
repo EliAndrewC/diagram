@@ -162,3 +162,17 @@ fn a_crate_whose_unit_tests_are_its_whole_cargo_test() {
         assert_eq!(unit_tests_only(&a), alone, "{text}");
     }
 }
+
+#[test]
+fn a_run_s_refusal_names_the_run_it_waits_for_and_no_other_line_does() {
+    let line = "rust-checks: REFUSED - `make x` (pid 5) is already running, or stop it (`kill 41`) and run again.";
+    assert_eq!(refused_by(&format!("== make x ==\n{line}\n")), Some(41));
+    for other in [
+        "",
+        "rust-checks: REFUSED - no pid",
+        "rust-checks: REFUSED - (`kill 41",
+        "said: rust-checks: REFUSED - (`kill 41`)",
+    ] {
+        assert_eq!(refused_by(other), None, "{other}");
+    }
+}

@@ -67,6 +67,9 @@
 //    checks run beside it. Green checks are held until the review is green, a red review ejects the changes its findings name,
 //    and no green prefix of a bisection moves `develop`.
 //
+// 7. Before the tree is first brought, what a killed runner's check left running is ended, and a check that another live run's lock
+//    refused is asked again once that run has ended, never read as a red (`leftover.rs`).
+//
 // Every line carries `"tier": "check"`, by which the lane's own readers tell it from the lane runner's lines. The tier's `owed`
 // lines still wake the session.
 
@@ -94,6 +97,7 @@ mod early;
 mod first;
 mod kept;
 mod later;
+mod leftover;
 mod look;
 mod mended;
 mod order;
@@ -108,6 +112,8 @@ mod untested;
 mod waits;
 mod watched;
 
+pub(crate) use leftover::asked;
+pub use leftover::recorded;
 pub use rest::{polled, Rest};
 pub use reverts::REVERTS;
 
@@ -202,6 +208,7 @@ fn fetch(t: &Tier) {
 
 // [`step`] over the `origin/main` last fetched, the filings going `way` beside each run (`beside.rs`).
 fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, String> {
+    leftover::ended(t.common)?;
     let tree = (t.tree)("")?;
     let now = l7r_gate_core::record::repo::utc_now();
     match take_main(&tree, &now) {
@@ -517,7 +524,9 @@ pub(crate) fn timed(t: &Tier, tree: &Path, target: &str, attempt: &Path) -> (i32
 pub(crate) fn waited(t: &Tier, tree: &Path, target: &str, attempt: &Path) -> i32 {
     l7r_lane::lane_log::tail::release(t.common);
     l7r_os::arena::settle();
-    (t.make)(tree, target, attempt)
+    asked(t.common, target, attempt, &|| {
+        (t.make)(tree, target, attempt)
+    })
 }
 
 // The minutes from `began` to the tier's clock now, to the hundredth.
@@ -530,6 +539,11 @@ pub(crate) fn minutes_since(t: &Tier, began: f64) -> f64 {
 // make that cannot start is -1.
 #[must_use]
 pub fn make(tree: &Path, target: &str, attempt: &Path) -> i32 {
+    run_make(tree, target, attempt, &|_| {})
+}
+
+// [`make`], its pid given to `began` once it runs.
+fn run_make(tree: &Path, target: &str, attempt: &Path, began: &dyn Fn(u32)) -> i32 {
     let open = || {
         std::fs::OpenOptions::new()
             .create(true)
@@ -543,7 +557,11 @@ pub fn make(tree: &Path, target: &str, attempt: &Path) -> i32 {
     let _ = writeln!(out, "== make {GOAL} {target} ==");
     let mut c = command(tree, target);
     c.stdout(out).stderr(err);
-    c.status().map_or(-1, |s| s.code().unwrap_or(-1))
+    let Ok(mut child) = c.spawn() else {
+        return -1;
+    };
+    began(child.id());
+    child.wait().map_or(-1, |s| s.code().unwrap_or(-1))
 }
 
 // The check run's `make` in `tree`, its streams the caller's to set.

@@ -200,6 +200,11 @@ pub const EVENTS: &[&str] = &[
     // `develop` asked that check at once: `id`, `snapshot`, `develop`, `check`, `code`, `same` (whether every finding of the snapshot's
     // stands there too), `minutes`, `attempt`
     "asked-develop",
+    // what a killed runner's check left running, ended by the correctness tier's next runner before it moves the tree
+    // (`lane_tier/src/snapshot/leftover.rs`): `target`, `tree`, `pids`
+    "leftover",
+    // a check of that tier that another live run's lock refused, asked again once that run has ended: `target`, `pid` (the run's), `attempt`
+    "check-refused",
 ];
 
 // The repairs' file, in the lane's directory.

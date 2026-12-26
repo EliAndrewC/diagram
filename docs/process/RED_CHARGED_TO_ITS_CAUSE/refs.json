@@ -50,6 +50,14 @@
       "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/leftover.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/leftover.rs",
+      "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/mended.rs",
       "citation": "// PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search"
     },
@@ -140,6 +148,7 @@
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/refs.json",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
+    "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/why.md",
@@ -151,6 +160,7 @@
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "rust/gate/crates/lane/src/flow/tests/again.rs",
     "rust/gate/crates/lane/src/flow/tests/own_red.rs",
+    "rust/gate/crates/lane/src/flow/tests/refused.rs",
     "rust/gate/crates/lane/src/flow/tests/rows_again.rs",
     "rust/gate/crates/lane/src/flow/tests/stood_before.rs",
     "rust/gate/crates/lane_base/src/attribute/afresh.rs",
@@ -175,7 +185,9 @@
     "rust/gate/crates/lane_snapshot/src/run/snapshot/red/step/tests.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/rows_again/tests.rs",
+    "rust/gate/crates/lane_tier/src/develop_fix/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/again.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/leftover.rs",
     "rust/gate/crates/lane_tier/src/snapshot/mended.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red/bisect.rs",
@@ -201,6 +213,7 @@
     "rust/gate/crates/lane_tier/src/snapshot/tests/beyond.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/cures.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/develop.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/leftover.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/mended.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/mends.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/on_top.rs",
@@ -231,11 +244,23 @@
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "S1304"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
       "name": "S1788"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
       "name": "S2032"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "464 T88"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "464 T89"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
@@ -395,7 +420,15 @@
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/again.rs"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/leftover.rs"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
@@ -428,6 +461,10 @@
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/again.rs"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
+      "name": "S1304"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
@@ -508,12 +545,20 @@
   ],
   "rules": [
     {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red"
+    },
+    {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.mend_tried_before_ejection"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red"
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/again.rs",
@@ -526,6 +571,10 @@
     {
       "file": "rust/gate/crates/lane/src/flow/tests/own_red.rs",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.known_red_not_run_again"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/refused.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red"
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/rows_again.rs",
@@ -644,8 +693,16 @@
       "rule": "RED_CHARGED_TO_ITS_CAUSE.refused_changes_ejected_together"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/again.rs",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/leftover.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/mended.rs",
@@ -778,6 +835,10 @@
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/develop.rs",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/leftover.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/mended.rs",

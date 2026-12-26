@@ -176,7 +176,8 @@ fn another_runs_holder_is_waited_for_named_and_past_the_ceiling_refused() {
     assert!(said[0].contains(&named), "{}", said[0]);
     assert!(why.starts_with("rust-checks: REFUSED - "), "{why}");
     assert!(
-        why.contains("still held after 0 s by pid") && why.contains("`kill 900004`"),
+        why.contains("still held after 0 s by pid")
+            && l7r_gate_rustc_base::refused_by(&why) == Some(900_004),
         "{why}"
     );
 }
@@ -408,7 +409,7 @@ fn a_second_run_of_the_same_make_in_one_tree_is_refused_naming_the_first() {
         why.contains("`make builder-checks 'CRATE=rust/guard rust/guard/shared'`")
             && why.contains("pid 30")
             && why.contains("`timeout 170 tail --pid=30 -f /dev/null`")
-            && why.contains("`kill 30`"),
+            && l7r_gate_rustc_base::refused_by(&why) == Some(30),
         "{why}"
     );
     assert!(!dir.join(RECORD).exists(), "nothing joined");

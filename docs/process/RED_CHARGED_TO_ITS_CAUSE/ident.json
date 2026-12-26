@@ -4,6 +4,7 @@
   "values": [],
   "triggers": [
     {"kind": "looks", "task": "S2032", "rule": "known_red_not_run_again", "figures": {"works": {"by_hand": "the session: red snapshots of l7r-lane/lane.jsonl since the last look that are red in a crate the snapshot before was red in, no eject, repair or green recheck of that crate between; 1 on 2026-12-26 (check-4204 after check-4203), above 0 is a miss"}, "unbroken": {"by_hand": "the session: wait-to-develop-min of make pace-report, 31.5 at the look of 2026-12-26T20:39Z, above 31.5 is a miss", "ongoing": true}, "used": {"by_hand": "the session: recheck lines of l7r-lane/lane.jsonl with part true, and owed lines with holds; 0 before S2032, below 1 at the third look is a miss"}}},
+    {"kind": "looks", "task": "S1304", "rule": "unrun_check_is_no_red", "figures": {"works": {"by_hand": "the session: red run lines of the tier check in l7r-lane/lane.jsonl since the landing whose attempt file holds a line opening 'rust-checks: REFUSED - '; 6 of check-3797's on 2026-12-24, above 0 is a miss"}, "unbroken": {"by_hand": "the session: stop lines of the tier check in l7r-lane/lane.jsonl whose why says 'left running'; 0 before the landing, above 0 is a miss: promotion stands still"}, "used": {"by_hand": "the session: leftover and check-refused lines in l7r-lane/lane.jsonl; 0 before the landing, 0 at the third look says no runner was killed in a check meanwhile, or that the rule is not reached"}}},
     {
       "kind": "event",
       "case": "a change put out for a red that develop, a lack of the prefix, the machine or another change explains, or with its mend on staging"
@@ -12,7 +13,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "promotion's reading and search of a red (rust/gate/crates/lane_tier/src/snapshot/red.rs and red/)"
+      "what": "promotion's reading and search of a red (rust/gate/crates/lane_tier/src/snapshot/red.rs and red/), and the check a lock refused or a killed runner left (rust/gate/crates/lane_tier/src/snapshot/leftover.rs)"
     },
     {
       "kind": "tool",
@@ -30,6 +31,13 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs::the_fix_alone_reaches_develop_after_its_tests_and_staging_holds_it", "why": "a fix put onto develop, EXPEDITE_BYPASSES_FULL_GATE's rules; no refused check"},
+    {"tests": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs::an_ask_the_command_is_not_for_is_refused_before_anything_runs", "why": "a fix put onto develop, EXPEDITE_BYPASSES_FULL_GATE's rules; no refused check"},
+    {"tests": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs::a_red_check_moves_nothing_and_leaves_promotion_running", "why": "a fix put onto develop, EXPEDITE_BYPASSES_FULL_GATE's rules; no refused check"},
+    {"tests": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs::a_fix_built_on_a_change_that_waits_or_that_changes_nothing_is_refused", "why": "a fix put onto develop, EXPEDITE_BYPASSES_FULL_GATE's rules; no refused check"},
+    {"tests": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs::code_develop_took_during_the_tests_has_them_run_again_and_a_filing_does_not", "why": "a fix put onto develop, EXPEDITE_BYPASSES_FULL_GATE's rules; no refused check"},
+    {"tests": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs::promotion_is_started_again_whatever_came_of_the_move_and_only_where_it_ran", "why": "a fix put onto develop, EXPEDITE_BYPASSES_FULL_GATE's rules; no refused check"},
+    {"tests": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs::a_scratch_tree_that_cannot_be_brought_to_develop_is_said", "why": "a fix put onto develop, EXPEDITE_BYPASSES_FULL_GATE's rules; no refused check"},
     {
       "tests": "rust/gate/crates/lane_base/src/attribute/another/tests.rs::an_output_of_failing_tests_alone_is_told_from_a_suite_s_and_from_none",
       "why": "how an output is read as failing tests alone, before the rule is asked"

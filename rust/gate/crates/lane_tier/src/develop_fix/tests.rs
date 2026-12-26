@@ -337,6 +337,35 @@ fn a_red_check_moves_nothing_and_leaves_promotion_running() {
     assert_eq!(w.tip(STAGING), staging);
 }
 
+// Asserts RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red.
+// Asserts EXPEDITE_BYPASSES_FULL_GATE.develop_tests_first.
+#[test]
+fn a_check_another_run_s_lock_refused_is_asked_again_and_the_fix_goes_on() {
+    let w = World::new("develop-fix-refused");
+    let mut holder = std::process::Command::new("sleep")
+        .arg("0.3")
+        .spawn()
+        .unwrap();
+    let (pid, first) = (holder.id(), Cell::new(true));
+    let dir = w.common.join(crate::log::DIR).join(crate::ask::ATTEMPTS);
+    let refused = |_: &Path, target: &str| {
+        if target != "rust-changed" || !first.replace(false) {
+            return 0;
+        }
+        let attempt = std::fs::read_dir(&dir).unwrap().next().unwrap().unwrap();
+        let said = format!(
+            "{}held, or stop it (`kill {pid}`)\n",
+            l7r_gate_rustc_base::RUN_REFUSED
+        );
+        std::fs::write(attempt.path(), said).unwrap();
+        2
+    };
+    let (r, did) = w.run_with(&w.ask(), &refused, &|| Ok(true));
+    holder.wait().unwrap();
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert_eq!(did.iter().filter(|d| *d == "rust-changed").count(), 2);
+}
+
 #[test]
 fn a_fix_built_on_a_change_that_waits_or_that_changes_nothing_is_refused() {
     let w = World::new("develop-fix-apply");

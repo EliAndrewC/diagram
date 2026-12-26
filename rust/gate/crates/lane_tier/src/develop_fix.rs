@@ -7,7 +7,8 @@
 // 2. The fix is picked alone onto `develop`'s tip in a standing scratch tree, promotion going on meanwhile.
 // 3. Its tests run there on the critical path: each crate `CRATE=` names, afresh, since a kept green says nothing of a chance test, then
 //    promotion's own checks. `rust-changed` among those tests every crate whose own files the fix changed, so a crate left out of
-//    `CRATE=` is tested too. The first red ends the command with nothing moved. Where `develop` took code meanwhile the fix is picked
+//    `CRATE=` is tested too. The first red ends the command with nothing moved; a check another live run's lock refused is none, and is
+//    asked again (`snapshot/leftover.rs`). Where `develop` took code meanwhile the fix is picked
 //    and tested again on the new tip ([`TRIES`]).
 // 4. Promotion's runner is stopped at once, since it takes another writer's move of `develop` under its snapshot as an error, and the
 //    snapshot in flight lacks the fix. `staging` takes the new commit, `develop` is moved to it (`fast_track::put`), and the runner is
@@ -25,7 +26,7 @@ use serde_json::json;
 
 use crate::git::git;
 use crate::log;
-use crate::snapshot::REPORTED;
+use crate::snapshot::{asked as run_held, REPORTED};
 use crate::tier::{at, line, lines};
 
 // The lane log's event of a fix put onto `develop`.
@@ -239,7 +240,8 @@ fn tested(f: &Fix, read: &Read, aside: &Path, attempt: &Path) -> Result<(String,
     for _ in 0..TRIES {
         let d = tip(f, DEVELOP)?;
         let c = picked(aside, &read.sha, &d)?;
-        let red = targets.iter().find(|t| (f.make)(aside, t, attempt) != 0);
+        let exit = |t: &str| run_held(f.common, t, attempt, &|| (f.make)(aside, t, attempt));
+        let red = targets.iter().find(|t| exit(t) != 0);
         if let Some(target) = red {
             return Err(No(
                 1,

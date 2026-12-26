@@ -31,6 +31,18 @@ fn re(pattern: &str) -> Regex {
 // promotion waits for as if it were set. Develop's tool refresh takes the slot without it, by `build_slot_take`'s own argument.
 pub const BUILD_CRITICAL: &str = "L7R_BUILD_CRITICAL";
 
+// What opens the refusal of a check that another live run holds the tree of (`rustc`'s `runlock.rs`).
+pub const RUN_REFUSED: &str = "rust-checks: REFUSED - ";
+
+// The pid of the run that such a refusal in `output` names to be stopped; none where no line is one.
+#[must_use]
+pub fn refused_by(output: &str) -> Option<u32> {
+    output.lines().find_map(|l| {
+        let (_, named) = l.strip_prefix(RUN_REFUSED)?.rsplit_once("`kill ")?;
+        named.split_once('`')?.0.parse().ok()
+    })
+}
+
 // The compiler-token pool's size, a shell's word (`rustc`'s `slot/pool.rs` reads it). The runner's start drops it with
 // them; a check's cargo keeps it, for `lane_watch`'s token split reads each cargo's beside its `make`'s.
 pub const BUILD_TOKENS: &str = "L7R_BUILD_TOKENS";

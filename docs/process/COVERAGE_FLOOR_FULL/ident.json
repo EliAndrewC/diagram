@@ -67,6 +67,7 @@
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/lint_rewrite.rs", "why": "the lint, format, dead-code, function-length and comment-form checks, which read no coverage"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/lint_undo.rs", "why": "the lint, format, dead-code, function-length and comment-form checks, which read no coverage"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/lint_wide.rs", "why": "the lint, format, dead-code, function-length and comment-form checks, which read no coverage"},
+    {"tests": "rust/gate/crates/rustc_base/src/tests.rs::a_run_s_refusal_names_the_run_it_waits_for_and_no_other_line_does", "why": "how the run lock's refusal is read, RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red, asserted there; no coverage is asked"},
     {"tests": "rust/gate/crates/rustc_base/src/tests.rs::a_directory_s_rust_text_is_its_rs_files_in_path_order", "why": "how a crate's sources are read; no coverage is asked"},
     {"tests": "rust/gate/crates/rustc_base/src/tests.rs::blanked_text_is_the_code_alone_on_its_own_lines", "why": "how a source's comments and strings are blanked; no coverage is asked"},
     {"tests": "rust/gate/crates/rustc_base/src/tests.rs::a_path_is_declared_by_the_crate_that_names_it_and_by_no_whole_tree", "why": "which crate declares it reads a path; no coverage is asked"},

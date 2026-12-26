@@ -439,6 +439,9 @@ fn work_cli_with(
         .and_then(|()| lock.rewind())
         .and_then(|()| lock.write_all(pid.to_string().as_bytes()));
     let tree = |commit: &str| snapshot::tree(common, commit);
+    let make = |tree: &Path, target: &str, attempt: &Path| {
+        snapshot::recorded(common, tree, target, attempt)
+    };
     let mut seen: Option<Seen> = None;
     let mut rest = snapshot::Rest::default();
     let mut step = || {
@@ -449,7 +452,7 @@ fn work_cli_with(
             wait_s,
             checks: &checks,
             tree: &tree,
-            make: &snapshot::make,
+            make: &make,
             push: &snapshot::direct::push,
             mirror: &snapshot::direct::mirror,
             refresh: &snapshot::tools,
