@@ -40,6 +40,10 @@
     {
       "tests": "rust/gate/crates/lane_runner/src/runner/check/tests.rs",
       "why": "the correctness tier's runner's start, lock, loop and dispatches; asserts no rule of this card but those its tests name"
+    },
+    {
+      "tests": "rust/gate/crates/lane_runner/src/runner/check/tests/e2e.rs",
+      "why": "the tier's runner kept from idling out while it starts builders, no stop by command"
     }
   ]
 }

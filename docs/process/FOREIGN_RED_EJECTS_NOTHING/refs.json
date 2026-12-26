@@ -118,8 +118,9 @@
     "rust/gate/crates/lane_batch/src/run/unowned/past.rs",
     "rust/gate/crates/lane_batch/src/run/unowned/past/tests.rs",
     "rust/gate/crates/lane_batch/src/run/unowned/tests.rs",
-    "rust/gate/crates/lane_snapshot/src/run/snapshot/review/gate/tests.rs",
-    "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/seams.rs"
+    "rust/gate/crates/lane_batch/src/tests/e2e.rs",
+    "rust/gate/crates/lane_snapshot/src/run/resumed.rs",
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/review/gate/tests.rs"
   ],
   "names": [
     {
@@ -212,11 +213,15 @@
     },
     {
       "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/ident.json",
-      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/review/gate/tests.rs"
+      "name": "rust/gate/crates/lane_batch/src/tests/e2e.rs"
     },
     {
       "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/ident.json",
-      "name": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/seams.rs"
+      "name": "rust/gate/crates/lane_snapshot/src/run/resumed.rs"
+    },
+    {
+      "file": "docs/process/FOREIGN_RED_EJECTS_NOTHING/ident.json",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/review/gate/tests.rs"
     }
   ],
   "rules": [
@@ -365,32 +370,36 @@
       "rule": "FOREIGN_RED_EJECTS_NOTHING.tip_asked_before_batch"
     },
     {
-      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/review/gate/tests.rs",
-      "rule": "FOREIGN_RED_EJECTS_NOTHING.unrun_gate_is_no_red"
-    },
-    {
-      "file": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/seams.rs",
-      "rule": "FOREIGN_RED_EJECTS_NOTHING.foreign_row_ejects_nothing"
-    },
-    {
-      "file": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/seams.rs",
+      "file": "rust/gate/crates/lane_batch/src/tests/e2e.rs",
       "rule": "FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch"
     },
     {
-      "file": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/seams.rs",
+      "file": "rust/gate/crates/lane_batch/src/tests/e2e.rs",
       "rule": "FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop"
     },
     {
-      "file": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/seams.rs",
+      "file": "rust/gate/crates/lane_batch/src/tests/e2e.rs",
       "rule": "FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms"
     },
     {
-      "file": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/seams.rs",
+      "file": "rust/gate/crates/lane_batch/src/tests/e2e.rs",
       "rule": "FOREIGN_RED_EJECTS_NOTHING.tip_asked_before_batch"
     },
     {
-      "file": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/seams.rs",
+      "file": "rust/gate/crates/lane_batch/src/tests/e2e.rs",
       "rule": "FOREIGN_RED_EJECTS_NOTHING.whole_red_reforms"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/resumed.rs",
+      "rule": "FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/resumed.rs",
+      "rule": "FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/review/gate/tests.rs",
+      "rule": "FOREIGN_RED_EJECTS_NOTHING.unrun_gate_is_no_red"
     }
   ]
 }

@@ -94,7 +94,7 @@ fn the_hand_in_is_told_a_git_that_never_answered_and_no_clone_only_where_asked()
 // path in no repository is no clone, and said.
 #[test]
 fn every_tree_s_clone_is_the_shared_common_directory_and_none_outside_one() {
-    let dir = l7r_gate_core::ci::fixtures::repo("clone-of-layout");
+    let dir = l7r_gate_core::ci::fixtures::held_repo("clone-of-layout");
     let common = dir.path().join(".git");
     let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(dir.path());
     let shared = l7r_text::layout::common_dir(&coordinator).unwrap();

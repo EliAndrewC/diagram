@@ -193,3 +193,11 @@ fn a_hold_names_the_batch_that_ended_on_the_tip_only_where_one_did() {
     assert_eq!(lines[1]["batch"], "lane-1");
     assert!(said(&lines, D, 1000.0));
 }
+
+// Catches a batch of filings formed and pushed by a runner that is no longer its tree's build.
+#[test]
+fn a_runner_whose_tree_s_tool_moved_forms_no_batch_of_filings() {
+    let b = bare("lane-filings-moved");
+    assert_eq!(form(&b.lane(), D, ("lane-1", 1), true), Ok(false));
+    assert!(b.lines().is_empty());
+}

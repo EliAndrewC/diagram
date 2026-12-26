@@ -1,5 +1,6 @@
 // The lane's tree's one lock: tried, waited for, named for its waiter, let go when dropped.
 
+use std::os::unix::fs::MetadataExt as _;
 use std::time::Duration;
 
 use l7r_gate_core::ci::fixtures::scratch;
@@ -28,7 +29,18 @@ fn a_wait_lasts_while_another_holds_it_and_takes_it_when_let_go() {
         .unwrap();
     let c = common.clone();
     let waiter = std::thread::spawn(move || wait(&c, "the lane's batch 461-7, resumed"));
-    std::thread::sleep(Duration::from_millis(300));
+    // its `flock` stands in the kernel's list of those that wait for this file
+    let inode = std::fs::metadata(path(&common)).unwrap().ino();
+    let waits = || {
+        let locks = std::fs::read_to_string("/proc/locks").unwrap();
+        let on = format!(":{inode} ");
+        locks.lines().any(|l| l.contains("->") && l.contains(&on))
+    };
+    assert!(l7r_base::poll::until(
+        Duration::from_secs(20),
+        Duration::from_millis(2),
+        waits
+    ));
     assert!(!waiter.is_finished());
     assert_eq!(holder(&common), "a hand landing of 462 T563 (pid 2)");
     drop(first);

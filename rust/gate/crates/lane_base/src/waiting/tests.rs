@@ -1,13 +1,13 @@
 // What waits: the hand-ins no batch took and `origin/main` lacks, and the changes `staging` holds ahead of `develop`.
 
-use l7r_gate_core::ci::fixtures::{commit, git as run, repo};
+use l7r_gate_core::ci::fixtures::{commit, git as run, held_repo};
 use serde_json::json;
 
 use super::*;
 
 #[test]
 fn a_hand_in_waits_until_a_batch_takes_it_or_main_holds_it() {
-    let dir = repo("lane-waiting");
+    let dir = held_repo("lane-waiting");
     let common = dir.path().join(".git");
     assert_eq!(waiting_on(&common), []);
     run(&dir, &["commit", "--allow-empty", "-qm", "one"]);
@@ -31,7 +31,7 @@ fn a_hand_in_waits_until_a_batch_takes_it_or_main_holds_it() {
 
 #[test]
 fn staging_s_changes_ahead_of_develop_are_read_oldest_first() {
-    let dir = repo("lane-ahead");
+    let dir = held_repo("lane-ahead");
     let common = dir.path().join(".git");
     assert_eq!(ahead(&common), None);
     let base = run(&dir, &["rev-parse", "HEAD"]);

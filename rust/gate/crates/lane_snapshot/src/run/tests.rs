@@ -16,18 +16,18 @@ use super::{resume, step, Lane};
 use l7r_gate_lane_base::log::{self, Batch};
 use l7r_gate_lane_base::repairs;
 
-mod world;
+pub(super) mod world;
 
 use world::*;
 
-struct World {
+pub(super) struct World {
     dir: TempDir,
     // The coordinator's tree, on `main`: where a test writes the clone's files (specs, rulings, the switch record) and commits and
     // pushes them, as the session does in the develop branch layout.
-    clone: PathBuf,
+    pub(super) clone: PathBuf,
     // The main checkout, holding the git common directory, detached once the world is made; the trees under its `.worktrees/`.
     checkout: PathBuf,
-    common: PathBuf,
+    pub(super) common: PathBuf,
 }
 
 impl World {
@@ -72,7 +72,7 @@ impl World {
         sha
     }
 
-    fn lane(&self) -> Vec<Value> {
+    pub(super) fn lane(&self) -> Vec<Value> {
         log::read(&self.common).to_vec()
     }
 
@@ -112,7 +112,7 @@ fn unmoved() -> &'static std::cell::RefCell<Option<l7r_gate_lane_batch::built::M
     Box::leak(Box::default())
 }
 
-fn lane_of(w: &World) -> Lane<'_> {
+pub(super) fn lane_of(w: &World) -> Lane<'_> {
     Lane {
         common: &w.common,
         now: &now,
@@ -121,10 +121,9 @@ fn lane_of(w: &World) -> Lane<'_> {
     }
 }
 
-fn open(w: &World) -> Batch {
+pub(super) fn open(w: &World) -> Batch {
     log::batches(&w.lane()).pop().filter(Batch::open).unwrap()
 }
 
 mod e2e;
-mod outrun;
 mod snapshot;

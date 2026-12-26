@@ -1,7 +1,7 @@
 // The lane's log: its write, its reading of a torn line and the repairs open. The computed states are tested in
 // `l7r_lane::lane_log`.
 
-use l7r_gate_core::ci::fixtures::{commit, git, repo};
+use l7r_gate_core::ci::fixtures::{commit, git, held_repo};
 use serde_json::{json, Value};
 
 use super::{append, path, pool, pool_holding, pool_lean, read, repairs_open, written};
@@ -81,7 +81,7 @@ fn a_line_is_appended_whole_and_a_torn_or_foreign_line_is_skipped_on_reading() {
 // until a done line answers it by `repair_of`; an entry no `eject` line names is not yet open.
 #[test]
 fn a_repair_is_open_until_a_hand_in_names_it_and_is_listed_once() {
-    let dir = l7r_gate_core::ci::fixtures::scratch("lane-log-repairs");
+    let dir = l7r_gate_core::ci::fixtures::no_repo("lane-log-repairs");
     let common = dir.path();
     for (change, task) in [(A, "T01"), (B, "T02"), (C, "T03")] {
         let entry = crate::repairs::Entry {
@@ -116,7 +116,7 @@ fn a_repair_is_open_until_a_hand_in_names_it_and_is_listed_once() {
 // rev holds is read by that repair.
 #[test]
 fn a_hand_in_is_landed_by_its_commit_its_ticks_or_its_repair_s_commit() {
-    let dir = repo("lane-log-landed");
+    let dir = held_repo("lane-log-landed");
     let root = dir.path();
     commit(
         root,

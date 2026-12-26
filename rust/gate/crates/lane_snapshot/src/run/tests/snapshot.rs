@@ -7,7 +7,7 @@ use super::*;
 impl World {
     // The staged setting: the clone's record's `hand-in-base` `staged`, and `staging` and `develop` made at `origin/main` - its
     // `review-tier` `builder`, so no tier review is asked (the tests of one are in `e2e/review.rs`, [`Self::reviewed`]).
-    pub(super) fn staged(&self) {
+    pub(in super::super) fn staged(&self) {
         self.switches(
             r#"{"hand-in-base": {"state": "staged"}, "review-tier": {"state": "builder"}}"#,
         );
@@ -27,7 +27,7 @@ impl World {
 
     // A staged hand-in of `task` that has passed the correctness tier: committed on `develop`'s tip, `staging` and `develop`
     // moved to it, kept under its done ref and on the pool's log with `"base": "staged"`.
-    pub(super) fn on_develop(&self, task: &str, file: &str, text: &str) -> String {
+    pub(in super::super) fn on_develop(&self, task: &str, file: &str, text: &str) -> String {
         self.on_develop_all(task, &[(file, text)])
     }
 
@@ -71,7 +71,7 @@ impl World {
         sha
     }
 
-    pub(super) fn owed(&self) -> Vec<String> {
+    pub(in super::super) fn owed(&self) -> Vec<String> {
         self.lane()
             .iter()
             .filter(|x| x["event"] == "owed")
@@ -87,7 +87,7 @@ impl World {
     }
 
     // A coordinator's filing on `develop`: `file` written in one commit there, `staging` and `develop` moved to it, no hand-in.
-    pub(super) fn filing(&self, file: &str, text: &str) -> String {
+    pub(in super::super) fn filing(&self, file: &str, text: &str) -> String {
         let tree = self
             .dir
             .path()
@@ -115,7 +115,7 @@ impl World {
     }
 
     // The session's fix on `develop`: `file` removed in one filing commit, `staging` and `develop` moved to it.
-    pub(super) fn removed_on_develop(&self, file: &str) -> String {
+    pub(in super::super) fn removed_on_develop(&self, file: &str) -> String {
         let tree = self.dir.path().join("fix-on-develop");
         let tip = git(&self.clone, &["rev-parse", "refs/heads/develop"]);
         let at = tree.to_string_lossy().into_owned();
@@ -150,4 +150,3 @@ impl World {
 mod ahead;
 mod held_out;
 mod rows_again;
-mod seams;

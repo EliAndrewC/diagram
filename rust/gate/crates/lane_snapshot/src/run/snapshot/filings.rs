@@ -183,7 +183,13 @@ fn act(
 // The filings batch over `d`, `n` commits ahead: its `batch` line, the push, the mirror refreshed where the push went, its end.
 fn batch(l: &Lane, d: &str, lane: &[Value], n: usize, current: bool) -> Result<bool, String> {
     let id = batch::next_id(lane);
-    if super::outrun(l, &id, current)? {
+    let moved = super::outrun(l, &id, current)?;
+    form(l, d, (&id, n), moved)
+}
+
+// [`batch`]'s forming and push of batch `id`, none where the runner's tree's tool has `moved` under it.
+fn form(l: &Lane, d: &str, (id, n): (&str, usize), moved: bool) -> Result<bool, String> {
+    if moved {
         return Ok(false);
     }
     l.append(
@@ -198,7 +204,7 @@ fn batch(l: &Lane, d: &str, lane: &[Value], n: usize, current: bool) -> Result<b
     )?;
     // PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout
     let mirror = pushed.map(|()| crate::snapshot::direct::mirror(&coordinator));
-    ended(l, d, &id, n, mirror).map(|()| true)
+    ended(l, d, id, n, mirror).map(|()| true)
 }
 
 // Batch `id`'s end: its `landed` line and its one `owed` line. `pushed` is the push's failure, or else how the mirror's refresh

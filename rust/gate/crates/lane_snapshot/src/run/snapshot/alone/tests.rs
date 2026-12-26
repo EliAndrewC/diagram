@@ -228,3 +228,13 @@ fn a_batch_formed_alone_names_its_engine_paths_and_changes_none() {
     );
     assert_eq!(line["snapshot"], D);
 }
+
+// Catches develop's own code gated by a runner that is no longer its tree's build.
+#[test]
+fn a_runner_whose_tree_s_tool_moved_forms_no_batch_alone() {
+    let (_dir, common) = home("lane-alone-moved", "builder");
+    let l = lane(&common);
+    let code = strings(&["rust/x/src/lib.rs"]);
+    assert_eq!(form(&l, D, "lane-1", (&[], &code), true), Ok(false));
+    assert!(log::read(&common).is_empty());
+}

@@ -61,6 +61,10 @@
     {
       "tests": "rust/gate/crates/lane_runner/src/runner/check/tests.rs",
       "why": "how the promotion's runner starts, stops and is held; asserts no rule of this card but the one its last test names"
+    },
+    {
+      "tests": "rust/gate/crates/lane_runner/src/runner/check/tests/e2e.rs",
+      "why": "the promotion's runner kept from idling out while it starts builders; no step of a builder is asked there"
     }
   ]
 }

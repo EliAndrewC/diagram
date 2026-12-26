@@ -166,6 +166,10 @@
     },
     {
       "file": "docs/process/LANE_STOPPED_BY_COMMAND/ident.json",
+      "name": "rust/gate/crates/lane_runner/src/runner/check/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/ident.json",
       "name": "rust/gate/crates/lane_runner/src/runner/term.rs"
     },
     {

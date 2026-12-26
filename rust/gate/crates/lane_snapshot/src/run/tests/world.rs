@@ -81,7 +81,7 @@ pub(super) const ASK: &str = concat!(
 // checkout `repo` and the coordinator's tree `repo/.worktrees/coordinator` named in the pool's registry beside the lane's tree, so
 // the runner reads its `specs/`, rulings and `origin/main` where the session keeps them. The coordinator's tree is
 // `l7r_gate_core::ci::layout_world::coordinator_tree`'s, then put on `main`, which the checkout left.
-pub(super) fn world(tag: &str) -> World {
+pub(in super::super) fn world(tag: &str) -> World {
     let dir = scratch(tag);
     let origin = dir.path().join("origin.git");
     let clone = dir.path().join("repo");

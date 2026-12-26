@@ -85,6 +85,7 @@ fn a_taking_is_stalled_once_its_decline_has_stood_the_bound() {
 // Asserts LANE_CARRIED_PAST_A_STICK.stalled_main_owned.
 #[test]
 fn a_stalled_taking_no_repair_names_files_one_said_once_a_spell_and_never_filed_again() {
+    let _git = l7r_gate_task_tree::told::dir("lane-stalled-file-git");
     let dir = TempDir::new("lane-stalled-file");
     let common = dir.path();
     let l = lane(common);
@@ -198,6 +199,7 @@ fn a_repair_stands_said_by_its_own_lines_alone() {
 // Asserts LANE_CARRIED_PAST_A_STICK.stalled_main_owned.
 #[test]
 fn of_two_open_takings_the_held_one_alone_is_marked_and_said_again() {
+    let _git = l7r_gate_task_tree::told::dir("lane-stalled-two-git");
     let dir = TempDir::new("lane-stalled-two");
     let common = dir.path();
     let l = lane(common);

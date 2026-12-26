@@ -480,3 +480,28 @@ fn a_push_that_failed_again_is_filed_as_one_repair_of_the_batch_s_changes() {
     assert_eq!(entries.len(), 1);
     assert_eq!(entries[0]["tasks"], json!(["T01", "T02"]));
 }
+
+// A batch the same files refused again ends on its `landed` line alone, the session told nothing more.
+#[test]
+fn a_batch_the_same_files_refuse_again_ends_saying_nothing() {
+    let b = bare("lane-quiet-end");
+    b.append("batch", &json!({"batch": ID, "mode": MODE, "snapshot": D}));
+    let of = hand_ins("a");
+    let r = Rounds::new(&of, 1, 0);
+    super::ended(&b.lane(), (ID, D, &b.tree), &of, r, Fin::Unowned(None)).unwrap();
+    assert_eq!(b.events(), ["batch", "landed"]);
+    assert_eq!(b.lines()[1]["landed"], json!([]));
+}
+
+// A resume of a batch of develop's own code takes the road of one: it stops where that road does, no change of its own looked for.
+#[test]
+fn a_batch_formed_alone_is_taken_up_as_one() {
+    let b = bare("lane-again-alone");
+    b.append(
+        "batch",
+        &json!({"batch": ID, "mode": MODE, "snapshot": D, "changes": [], ALONE: true}),
+    );
+    let batch = log::batches(&b.lines()).pop().unwrap();
+    let l = b.lane();
+    assert_eq!(again(&l, &batch, &[]), alone::run(&l, ID, D));
+}

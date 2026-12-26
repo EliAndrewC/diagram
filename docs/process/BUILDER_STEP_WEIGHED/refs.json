@@ -169,6 +169,10 @@
       "name": "rust/gate/crates/lane_runner/src/runner/check/tests.rs"
     },
     {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "rust/gate/crates/lane_runner/src/runner/check/tests/e2e.rs"
+    },
+    {
       "file": "docs/process/BUILDER_STEP_WEIGHED/why.md",
       "name": "docs/process/reviewer-notes/part-10.md"
     }

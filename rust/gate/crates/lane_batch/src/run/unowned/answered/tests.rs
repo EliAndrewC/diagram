@@ -1,4 +1,4 @@
-// What the wait on a check reads, on given lines. The tip asked for real is in `run/tests/snapshot/seams.rs`.
+// What the wait on a check reads, on given lines. The tip asked for real is in `src/tests/e2e.rs`.
 
 use super::*;
 use crate::lines::MODE;

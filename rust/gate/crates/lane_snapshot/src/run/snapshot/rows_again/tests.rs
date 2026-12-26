@@ -12,8 +12,7 @@ use crate::run::bare::lane;
 fn a_row_over_the_fix_up_s_own_delta_ejects_no_change() {
     let dir = l7r_os::tempdir::TempDir::new("rows-again-own");
     let root = dir.join("clone");
-    std::fs::create_dir_all(&root).unwrap();
-    git(&root, &["init", "-q", "-b", "main"]);
+    let _told = l7r_gate_task_tree::told::empty(dir, &root);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
     commit(&root, "specs/461-x/tasks.md", "- [ ] T01 one\n");

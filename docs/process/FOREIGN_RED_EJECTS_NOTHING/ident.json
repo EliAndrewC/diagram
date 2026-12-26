@@ -37,8 +37,12 @@
       "why": "the mark a bisection of such a red would read, a search the lane no longer makes"
     },
     {
-      "tests": "rust/gate/crates/lane_snapshot/src/run/tests/snapshot/seams.rs",
-      "why": "the snapshot batch's other seams, an ejection, a tick, a tier review or a missing tip; the rules of the card are stated where they are asserted"
+      "tests": "rust/gate/crates/lane_batch/src/tests/e2e.rs",
+      "why": "a spec row that staging has fixed, taken from it; the rules of the card are stated where they are asserted"
+    },
+    {
+      "tests": "rust/gate/crates/lane_snapshot/src/run/resumed.rs::a_resume_whose_runner_s_tool_moved_runs_nothing_and_leaves_the_batch_open",
+      "why": "a runner whose build is behind its tree's tool, no batch stopped by a row"
     }
   ]
 }

@@ -111,7 +111,19 @@ pub(in crate::run) fn step(
         return filings::hold(l, d, Some(&id), &why).map(|()| true);
     }
     let id = batch::next_id(lane);
-    if super::outrun(l, &id, current)? {
+    let moved = super::outrun(l, &id, current)?;
+    form(l, d, &id, (review, code), moved)
+}
+
+// [`step`]'s forming and run of batch `id`, none where the runner's tree's tool has `moved` under it.
+fn form(
+    l: &Lane,
+    d: &str,
+    id: &str,
+    (review, code): (&[String], &[String]),
+    moved: bool,
+) -> Result<bool, String> {
+    if moved {
         return Ok(false);
     }
     let commits = own_commits(&l.coordinator_tree(), d, review);
@@ -119,7 +131,7 @@ pub(in crate::run) fn step(
         "batch",
         &json!({"batch": id, "mode": MODE, "snapshot": d, "changes": [], ALONE: true, "engine": code, REVIEW_ONLY: commits}),
     )?;
-    run(l, &id, d).map(|()| true)
+    run(l, id, d).map(|()| true)
 }
 
 // The feature that batch `id`'s gate and repair are filed under, as the name of its spec directory in `tree` where one is there.
