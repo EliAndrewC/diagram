@@ -436,6 +436,48 @@ fn a_dependent_is_promoted_once_the_repair_of_an_ejected_repair_is_on_staging() 
     assert_eq!(w.tip(DEVELOP), mend);
 }
 
+// A CHANGE HELD FOR THE ROUND ARBITER WHOSE REVERT CANNOT BE MADE stays on `staging`: nothing behind it is promoted until the repair that
+// its ruling files is in, and then all of it is.
+#[test]
+fn a_held_change_whose_revert_cannot_be_made_is_promoted_with_its_ruling_s_repair() {
+    use l7r_gate_core::ci::fixtures::put;
+
+    let w = World::new("flow-repair-held-stands");
+    let lane = w.lane();
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    put(&lane, "notes/flow.txt", "red\n");
+    git(&lane, &["add", "-A"]);
+    git(&lane, &["commit", "-qm", "900 T01: red"]);
+    let change = git(&lane, &["rev-parse", "HEAD"]);
+    put(&lane, "notes/flow.txt", "main's own\n");
+    git(&lane, &["commit", "-qam", "main's own"]);
+    let own = git(&lane, &["rev-parse", "HEAD"]);
+    git(&lane, &["checkout", "-q", "--detach", &change]);
+    git(&lane, &["merge", "-q", "--no-ff", "-m", "take main", &own]);
+    git(&lane, &["update-ref", STAGING, "HEAD"]);
+    let before = w.tip(DEVELOP);
+    let e = Ejection {
+        hold: Some("ask:lane-900-T01".to_owned()),
+        ..red(&change, "check-2")
+    };
+    let out = eject(&lane, "2026-12-24T16:43:49Z", &e).unwrap();
+    assert!(matches!(out, Ejected::Held { .. }), "{out:?}");
+    assert!(l7r_lane::lane_log::write::repairs(&w.common).is_empty());
+    onto_staging(&w, "notes/behind.txt");
+    w.promote();
+    assert_eq!(w.tip(DEVELOP), before);
+    // the ruling's repair filed, as the lane's step does, and handed in
+    let ruled = json!({"of_batch": "check-2", "change": change, "repair": "r9", "why": "arbiter"});
+    l7r_lane::lane_log::write::append(&w.common, "2026-12-24T16:45:00Z", "eject", &ruled).unwrap();
+    onto_staging(&w, "notes/mend.txt");
+    let mend = w.tip(STAGING);
+    let done = json!({"utc": "2026-12-24T16:50:00Z", "event": "done", "base": "staged", "detail": "main r9", "repair_of": "r9",
+        "commit": mend});
+    pool_line(&w, &done);
+    assert!(w.promote());
+    assert_eq!(w.tip(DEVELOP), mend);
+}
+
 // A REPAIR THE SESSION BUILT ON `staging` ON THE ARBITER'S WORD (S1181): its commit names the repair and cites the ruling, and the repair's
 // builder answers it already built. The repair closes and the tree is freed, and T01 stays open, its change being on no `origin/main` yet.
 // Catches T01 ticked as standing on origin/main.

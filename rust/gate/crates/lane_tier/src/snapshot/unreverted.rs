@@ -7,6 +7,9 @@
 // - `red.rs`: a bisection's prefix between them runs with the repair applied, and a failing case the entry names is charged to no
 //   other change (`red/on_top.rs`).
 //
+// A change held for the round arbiter with nothing reverted (an `eject` line marked `on_top` that names the `arbiter`'s trigger) stands
+// the same way, with no entry of its own ([`held`]). Its repair is the one the ruling files, and until then the trigger is named for it.
+//
 // Without this a snapshot cut between the two is red in the case already filed, and an innocent change behind it is ejected for it.
 //
 // The repair is the hand-in whose `done` line names the entry (`repair_of`); one ejected in its turn is answered by its own repair.
@@ -17,8 +20,9 @@
 use std::path::Path;
 
 use l7r_lane::lane_log::{ejected, mooted, names};
+use l7r_lane::repair_type::ON_TOP;
 use l7r_queue::builder_queue::repairs::{staged::WHY_ON_TOP, INTEGRATE};
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use super::waits::repair_of;
 
@@ -31,7 +35,7 @@ pub(super) struct Unreverted {
     // Its chain index and commit.
     pub at: usize,
     pub change: String,
-    // Its repair entry, whole, and that entry's id.
+    // Its repair entry, whole, and that entry's id; for a held change what its `eject` line gives of one ([`held`]).
     pub entry: Value,
     pub repair: String,
     // The repair the chain holds: its index and commit.
@@ -72,10 +76,9 @@ pub(super) fn entries(
         .into_iter()
         .filter(|e| {
             let is = |k: &str, v: &str| e[k] == v;
-            is("kind", INTEGRATE)
-                && (is("why", WHY_ON_TOP) || is("why", WHY_REVERT))
-                && e["batch"].as_str().is_some_and(|b| b.starts_with("check-"))
+            is("kind", INTEGRATE) && (is("why", WHY_ON_TOP) || is("why", WHY_REVERT)) && of_tier(e)
         })
+        .chain(held(lane))
         .filter_map(|entry| {
             let repair = entry["repair"].as_str()?.to_owned();
             let named = entry["ejected"][0].as_str()?;
@@ -95,6 +98,30 @@ pub(super) fn entries(
             })
         })
         .collect()
+}
+
+// Whether an entry or an `eject` line is of a tier snapshot.
+fn of_tier(e: &Value) -> bool {
+    e["batch"].as_str().is_some_and(|b| b.starts_with("check-"))
+}
+
+// The changes of `lane` held for the round arbiter with nothing reverted, each as an entry: its change, batch and red units, and as its
+// `repair` the one its ruling filed (the `why` `arbiter` line of its batch), or the arbiter's trigger until then.
+fn held(lane: &[Value]) -> impl Iterator<Item = Value> + '_ {
+    lane.iter()
+        .filter(|l| {
+            l["event"] == "eject" && l[ON_TOP] == true && l["arbiter"].is_string() && of_tier(l)
+        })
+        .map(|l| {
+            let ruled = lane.iter().rfind(|r| {
+                r["event"] == "eject"
+                    && r["why"] == "arbiter"
+                    && r["of_batch"] == l["batch"]
+                    && r["change"] == l["change"]
+            });
+            let repair = ruled.map_or(&l["arbiter"], |r| &r["repair"]);
+            json!({"repair": repair, "ejected": [l["change"]], "batch": l["batch"], "units": l["units"]})
+        })
 }
 
 // What answers the red change at index `at` of `chain`, whose repair is `repair` (empty where its ejection filed none): a moot of

@@ -162,3 +162,58 @@ fn a_held_change_whose_revert_reaches_too_far_is_said_to_stand_on_staging() {
     let awaited = crate::tripwire::awaiting(&crate::log::read(&w.common).to_vec());
     assert_eq!(awaited[0].changes, [again]);
 }
+
+// A second pin whose revert cannot be made: the round arbiter is asked as for one reverted, and the owed line does not say it was. The
+// change stands on `staging`, so the tier's snapshots stop short of it until the ruling's repair is in.
+#[test]
+fn a_second_pin_whose_revert_cannot_be_made_is_held_for_the_arbiter_where_it_stands() {
+    let w = world("check-pin-cannot");
+    let m = ByFile::new(&["bad.txt", "bad2.txt"]);
+    hand_in_as(&w, "T02", "bad.txt");
+    assert!(step_by(&w, &m, &mut None));
+    let again = hand_in_as(&w, "T02", "bad2.txt");
+    // main's own change to the same file, merged after it: no revert of the change can be made
+    let side = w.root.with_file_name("side");
+    let path = side.to_string_lossy().into_owned();
+    git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &path, &again],
+    );
+    commit(&side, "bad2.txt", "main's own\n");
+    let own = git(&side, &["rev-parse", "HEAD"]);
+    git(&side, &["checkout", "-q", "--detach", &again]);
+    git(&side, &["merge", "-q", "--no-ff", "-m", "take main", &own]);
+    git(&side, &["update-ref", STAGING, "HEAD"]);
+    let tip = w.tip(STAGING);
+    step_by(&w, &m, &mut None);
+    assert_eq!(w.tip(STAGING), tip);
+    assert_eq!(crate::repairs::read(&w.common).len(), 1);
+    let ejects = of(&w, "eject");
+    let held = ejects
+        .iter()
+        .find(|l| l["change"] == again.as_str())
+        .unwrap();
+    assert_eq!(held["arbiter"], "ask:lane-461-T02", "{held}");
+    assert_eq!(
+        crate::tripwire::awaiting(&crate::log::read(&w.common))[0].changes,
+        [again.clone()]
+    );
+    assert!(w.common.join("asked").exists());
+    let owed = lines(&w.common);
+    let said = owed
+        .iter()
+        .find(|l| l["event"] == "owed" && l["change"] == again.as_str())
+        .unwrap();
+    let said = said["line"].as_str().unwrap();
+    assert!(
+        said.contains("nothing reverted: it stands on staging"),
+        "{said}"
+    );
+    assert!(!said.contains("by the revert"), "{said}");
+    // a later hand-in is not charged and does not take develop past the change
+    let before = w.tip(DEVELOP);
+    hand_in_as(&w, "T03", "good.txt");
+    step_by(&w, &m, &mut None);
+    assert_eq!(of(&w, "eject").len(), ejects.len());
+    assert_eq!(w.tip(DEVELOP), before);
+}

@@ -481,6 +481,40 @@ fn a_revert_no_later_hand_in_explains_is_an_integrate_entry() {
     assert_eq!(git(&w.tree, &["rev-parse", "HEAD"]), tip);
 }
 
+// The tripwire's hold of a change whose revert cannot be made is kept: no repair is filed that a second builder would take before the
+// round arbiter rules, and the line gives the red's units with no `revert`, so the change is known to stand.
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.stopped_revert_repaired.
+#[test]
+fn a_held_change_whose_revert_cannot_be_made_is_held_for_the_round_arbiter_with_no_repair() {
+    let w = World::new("eject-cannot-held", &[("rust/m.rs", "fn m() {}\n")]);
+    let c = w.on_staging("451 T2: c", &[("rust/m.rs", "fn m() { 1 }\n")]);
+    git(&w.root, &["checkout", "-q", "-b", "side", &c]);
+    put(&w.root, "rust/m.rs", "fn m() { 9 }\n");
+    git(&w.root, &["commit", "-qam", "main's own"]);
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    let merge = ["merge", "-q", "--no-ff", "-m", "take main", "side"];
+    git(&w.tree, &merge);
+    git(&w.tree, &["update-ref", STAGING, "HEAD"]);
+    let tip = w.staging();
+    let mut e = w.ejection(&c);
+    e.hold = Some("ask:lane-451-T2".to_owned());
+    let held = Ejected::Held {
+        revert: String::new(),
+        trigger: "ask:lane-451-T2".to_owned(),
+        with: Vec::new(),
+    };
+    assert_eq!(eject(&w.tree, NOW, &e), Ok(held));
+    assert!(w.repairs().is_empty());
+    assert_eq!(events(&w), ["eject"]);
+    let line = &w.log()[0];
+    assert_eq!(line["arbiter"], "ask:lane-451-T2");
+    assert_eq!(line["why"], "red");
+    assert_eq!(line["units"], serde_json::json!(["rust/c.rs test"]));
+    assert!(line["repair"].is_null() && line["revert"].is_null());
+    assert_eq!(w.staging(), tip);
+    assert!(git(&w.tree, &["status", "--porcelain"]).is_empty());
+}
+
 #[test]
 fn refusals_move_nothing() {
     let w = World::new("eject-refused", &[]);

@@ -5,6 +5,23 @@
   "triggers": [
     {
       "kind": "looks",
+      "task": "S1245",
+      "rule": "stopped_revert_repaired",
+      "figures": {
+        "works": {
+          "by_hand": "the session: in lane.jsonl, eject lines of a check- batch with why revert, for a task the tripwire already held a pin of, none since S1245 reached develop"
+        },
+        "unbroken": {
+          "by_hand": "the session: in lane.jsonl, red eject lines of a check- batch for a change behind one marked on_top with an arbiter trigger, in the same units and before its ruling's repair, none",
+          "ongoing": true
+        },
+        "used": {
+          "by_hand": "the session: eject lines in lane.jsonl marked on_top that name an arbiter trigger, one or more"
+        }
+      }
+    },
+    {
+      "kind": "looks",
       "task": "S1252",
       "rule": "fixed_on_top_instead",
       "figures": {

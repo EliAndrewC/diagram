@@ -13,8 +13,9 @@ out (`built_on_leaves_too`).
 - `fixed_on_top_instead`: an ejection from `staging` reverts nothing where `develop` holds the change, and none reverts where it would touch
   a file the change never touched. One integrate repair is filed, and it fixes the red on top of `staging`. Only an ejection asked of
   `develop` itself reverts a change that `develop` holds.
-- `stopped_revert_repaired`: a revert that stops where no later hand-in explains it moves nothing, and one integrate repair is filed. A
-  Rust file that stops it only by the form of its comments is merged instead, and the revert goes on.
+- `stopped_revert_repaired`: a revert that stops where no later hand-in explains it moves nothing, and one integrate repair is filed, or
+  none where the change is held for the round arbiter, whose ruling files it. A Rust file that stops it only by the form of its comments is
+  merged instead, and the revert goes on.
 - `built_on_leaves_too`: a change held out of a validation batch takes with it each later commit whose pick stops without it, or that
   touches a path it added or a path under a directory it made. The batch's own fix-up stays, without its changes on those paths.
 

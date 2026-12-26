@@ -46,6 +46,7 @@
 // - Where the caller's tripwire holds the change ([`Ejection::hold`]), no repair is filed. The `eject` line has a null `repair` and
 //   the trigger that the round arbiter is owed (`arbiter`). The line of each change that could not be carried back is written the same
 //   way, and the caller holds those with the failing one ([`resting`]), so that the one repair the ruling files names them all.
+//   A held change that is not reverted, for either reason above, has no `revert` on its line and the mark `on_top` ([`held_unreverted`]).
 // - Tasks that the tip holds ticked are named as `ticked` on the `eject` line and in the new repair entry ([`ticked_at`]). The repair
 //   queue takes a repair whose tasks are ticked as answered, unless the entry names them so.
 // - Where the tick is in the change or came after it, the revert commit also takes it back ([`untick`]) and reopens the arbiter fix
@@ -104,8 +105,8 @@ pub struct Ejection {
     pub attempt: String,
     // The record's files that a first-pass red was placed on. They are reverted with the code and not put back.
     pub record_red: Vec<String>,
-    // The trigger that the round arbiter is owed, where the tripwire holds the change. The change is reverted all the same, or fixed
-    // on top with nothing reverted ([`on_top`]), but no repair is filed, and its `eject` line names this trigger.
+    // The trigger that the round arbiter is owed, where the tripwire holds the change. The change is reverted all the same, or stands
+    // where nothing can be reverted ([`held_unreverted`]). No repair is filed, and its `eject` line names this trigger.
     pub hold: Option<String>,
     // An entry the caller has filed already. An ejection that reverts the change is made under it and files no other, so that one repair
     // names every change ejected for one red. A revert that is not made files an `integrate` entry of its own.
@@ -148,8 +149,8 @@ pub enum Ejected {
         stops: Vec<String>,
     },
     // The change is held for the round arbiter's `trigger` ([`Ejection::hold`]), and no repair is filed. The branch moved to `revert`,
-    // with each change of `with` reverted too. `revert` and `with` are empty where the hold met a fix on top ([`on_top`]), which
-    // reverts nothing.
+    // with each change of `with` reverted too. `revert` and `with` are empty where the hold met a fix on top ([`on_top`]) or a revert
+    // that cannot be made ([`cannot`]), since nothing is then reverted.
     Held {
         revert: String,
         trigger: String,
@@ -680,6 +681,29 @@ fn carried_back(
     ))
 }
 
+// Holds a change that is not reverted for the round arbiter's `trigger`: no repair is filed, since the ruling files its one. The `eject`
+// line keeps the red's `why`, by which the tripwire counts it, and has the mark [`ON_TOP`] and the red's units, by which the correctness
+// tier knows a change that still stands on `staging` (`rust/gate/crates/lane_tier/src/snapshot/unreverted.rs`).
+fn held_unreverted(
+    common: &Path,
+    now: &str,
+    e: &Ejection,
+    trigger: &str,
+) -> Result<Ejected, String> {
+    write::append(
+        common,
+        now,
+        "eject",
+        &json!({"batch": e.batch, "change": e.change, "repair": null, "why": e.why, "arbiter": trigger,
+                "attempt": e.attempt, "units": e.units, ON_TOP: true}),
+    )?;
+    Ok(Ejected::Held {
+        revert: String::new(),
+        trigger: trigger.to_owned(),
+        with: Vec::new(),
+    })
+}
+
 // Files the `integrate` entry of a revert that could not be made. Its units are the paths its repair's tree holds unmerged, which the
 // repair's brief lists as in conflict. Its attempt is the stopping paths with why, as [`stop_list`] words them.
 // PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.stopped_revert_repaired
@@ -689,6 +713,9 @@ fn cannot(
     e: &Ejection,
     (unmerged, stops): Cannot,
 ) -> Result<Ejected, String> {
+    if let Some(trigger) = &e.hold {
+        return held_unreverted(common, now, e, trigger);
+    }
     let repair = write::file(
         common,
         now,
@@ -720,7 +747,7 @@ fn cannot(
 // Files a red as a fix on top of the branch, with nothing reverted, because of `cause`: the revert would reach past its change's own
 // files, or `develop` holds the change. The one `integrate` entry has `why` [`WHY_ON_TOP`], the red's units, and as its attempt the
 // red's output with `stops`. Its repair starts at `staging`'s tip. The `eject` line has the `why` that is given, and the mark
-// [`ON_TOP`]: a held change keeps the red's own `why`, by which the tripwire counts it, so the `why` cannot say that nothing was reverted.
+// [`ON_TOP`]. A held change's line is [`held_unreverted`]'s.
 // PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead
 fn on_top(
     common: &Path,
@@ -728,20 +755,8 @@ fn on_top(
     e: &Ejection,
     (cause, why, stops): (&str, &str, Vec<String>),
 ) -> Result<Ejected, String> {
-    // a change that the tripwire holds is held here too, and no repair is filed for it
     if let Some(trigger) = &e.hold {
-        write::append(
-            common,
-            now,
-            "eject",
-            &json!({"batch": e.batch, "change": e.change, "repair": null, "why": e.why, "arbiter": trigger,
-                    "attempt": e.attempt, ON_TOP: true}),
-        )?;
-        return Ok(Ejected::Held {
-            revert: String::new(),
-            trigger: trigger.clone(),
-            with: Vec::new(),
-        });
+        return held_unreverted(common, now, e, trigger);
     }
     let repair = write::file(
         common,

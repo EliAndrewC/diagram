@@ -70,6 +70,10 @@
     },
     {
       "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/history.md",
+      "name": "S1245"
+    },
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/history.md",
       "name": "470 T36"
     },
     {
@@ -83,6 +87,10 @@
     {
       "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/history.md",
       "name": "494 T52"
+    },
+    {
+      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/history.md",
+      "name": "497 T44"
     },
     {
       "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/history.md",

@@ -94,3 +94,16 @@
   empty revert read "ejected from staging by the revert ,", and one that `develop` holds read `rechecking` with nothing rechecked, as
   check-3874 did on 2026-12-24.
 - **Reopens**: a red left on `staging` that the status line or the tier's words call ejected.
+
+## A held change whose revert cannot be made waits for its ruling (2026-12-26, S1245)
+
+- **Weighed**: a first attempt: the integrate repair filed all the same with the arbiter asked beside it, or the hold kept as for a change
+  fixed on top.
+- **Rejected**: both at once: the repair's builder starts before the ruling, and the ruling files a second repair of the same change.
+- **Weighed**: the hold alone, or later snapshots told of it too.
+- **Rejected**: the hold alone: later snapshots wait by the integrate repair, so with none filed they would run past the change and charge
+  its red to one behind it.
+- **Taken**: `stopped_revert_repaired` with the hold in it. The `eject` line has the mark `on_top` and the red's
+  units, and the tier waits on that line until the ruling's repair is in. The status line says `red left on staging` for either hold.
+- **Measurements**: the fault shown by a test on the old code (2026-12-26): it filed `r1` for a held change.
+- **Reopens**: a held change left on `staging` with a repair filed before its ruling, or another change ejected for its red.

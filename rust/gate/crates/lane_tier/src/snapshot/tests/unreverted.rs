@@ -82,3 +82,35 @@ fn an_ejected_repair_that_filed_none_is_answered_by_its_change_alone() {
     let mooted = [&pool[..], &[moot("change_of", "bbbbbbb")]].concat();
     assert_eq!(standing(&mooted, &lane), Err(()));
 }
+
+// A change held for the round arbiter with nothing reverted stands as one with a repair filed does: open under its trigger, then answered
+// by the ruling's repair. Without it a change behind it would be ejected for its red.
+// Asserts DEPENDENT_WAITS_FOR_REPAIR.unreverted_waits_too.
+#[test]
+fn a_held_change_nothing_reverted_stands_until_the_ruling_s_repair_is_in() {
+    let dir = l7r_os::tempdir::TempDir::new("unreverted-held");
+    let chain = [X, "bbbbbbb"].map(str::to_owned);
+    let held = |batch: &str, on_top: bool| {
+        json!({"event": "eject", "change": X, "batch": batch, "repair": null, "why": "red",
+            "arbiter": "ask:lane-1-T1", "units": ["rust-test"], "on_top": on_top})
+    };
+    let ask = |pool: &[Value], lane: &[Value]| {
+        let mut all = unreverted::standing(&dir, &chain, pool, lane);
+        assert!(all.len() < 2);
+        all.pop().map(|u| (u.repair, u.fixed.map(|f| f.1)))
+    };
+    let open = held("check-2", true);
+    let trigger = "ask:lane-1-T1".to_owned();
+    assert_eq!(ask(&[], std::slice::from_ref(&open)), Some((trigger, None)));
+    // one that was reverted is off the branch, and a landing batch's is no snapshot's
+    assert_eq!(ask(&[], &[held("check-2", false)]), None);
+    assert_eq!(ask(&[], &[held("lane-2", true)]), None);
+    // the ruling's repair filed, then handed in
+    let ruled = json!({"event": "eject", "of_batch": "check-2", "change": X, "repair": "r7", "why": "arbiter"});
+    let lane = [open, ruled];
+    assert_eq!(ask(&[], &lane), Some(("r7".to_owned(), None)));
+    let mend = Some("bbbbbbb".to_owned());
+    let pool = [done("bbbbbbb", "r7")];
+    assert_eq!(ask(&pool, &lane), Some(("r7".to_owned(), mend)));
+    assert_eq!(ask(&[moot("repair_of", "r7")], &lane), None);
+}

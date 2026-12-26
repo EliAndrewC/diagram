@@ -48,7 +48,7 @@ fn a_red_kept_on_staging_under_the_red_s_own_why_is_no_recheck() {
         segment(root)
     };
     let held = reads(json!(null), json!("ask:lane-451-T2"));
-    let says = "stuck - revert too wide, fix on top: arbiter asked";
+    let says = "stuck - red left on staging: arbiter asked";
     assert!(held.starts_with(&reads5(says)), "{held}");
     let filed = reads(json!("r5"), json!(null));
     let says = "stuck - revert too wide, fix on top: r5 queued";

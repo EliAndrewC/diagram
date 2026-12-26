@@ -55,3 +55,13 @@
     its own repair; the hand-in reached `develop` a median 80 minutes after its wait was said, the longest 1,225; 2 were ejected
     meanwhile, both by a batch for `main` and neither by promotion.
 - **Reopens**: a rule about work built on an ejected change found in the code that this card does not hold.
+
+## The wait covers a change held for the round arbiter (2026-12-26, S1245)
+
+- **Weighed**: a further attempt after 497 T44 and 497 T61, not enough because both know a red change left on `staging` by its repair entry
+  alone: the wait read from those entries, or from the `eject` line of a held change too.
+- **Rejected**: the entries alone: a held change files none until its ruling, so promotion would run past it and charge its red to a change
+  behind it.
+- **Taken**: `unreverted_waits_too`, for a held change that nothing reverted as well: until the ruling its repair is named by the arbiter's
+  trigger, then by the repair the ruling files.
+- **Reopens**: a wait on a held change that stands though its ruling's repair is on `staging`.

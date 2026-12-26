@@ -787,7 +787,7 @@ fn a_held_red_change_that_nothing_reverted_reads_as_stuck_on_the_arbiter() {
     assert!(l7r_lane::lane_log::write::repairs(&w.common).is_empty());
     let line = crate::segment::line(&w.common, &w.root, &crate::asks::Programs(&w.root));
     assert!(
-        line.contains("stuck - revert too wide, fix on top: arbiter asked"),
+        line.contains("stuck - red left on staging: arbiter asked"),
         "{line}"
     );
 }
