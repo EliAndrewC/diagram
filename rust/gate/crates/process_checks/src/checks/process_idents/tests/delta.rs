@@ -289,3 +289,37 @@ fn a_base_git_cannot_read_is_refused() {
         out.stderr
     );
 }
+
+// A page under `docs/process/process-idents/` lays no other problem to the delta: that folder's name stands in the fix command of
+// another task's stale row, and in the page many problems point to. A misnamed ident's own problem is still the delta's.
+#[test]
+fn a_folder_of_pages_is_no_ident_its_problems_name() {
+    let root = repo("pi-delta-pages");
+    ident(&root, "SOME_RULE", GOOD);
+    put(
+        &root,
+        BASELINE,
+        "{\"file\":\"rust/gate/gone.rs\",\"name\":\"GONE\",\"kind\":\"rust\",\"init\":\"5\"}\n",
+    );
+    commit(&root);
+    based(&root);
+    put(&root, "docs/process/process-idents/part-1.md", "a page\n");
+    let page = run(&root, &["--delta"]);
+    assert_eq!(
+        (page.code, page.stdout.as_str()),
+        (0, "check-process-idents: no problem in the delta's 1 file(s); 1 elsewhere, the landing's\n"),
+        "{}",
+        page.stderr
+    );
+    put(&root, "docs/process/Misnamed/ident.json", GOOD);
+    let misnamed = run(&root, &["--delta"]);
+    assert!(
+        misnamed.code == 1
+            && misnamed
+                .stderr
+                .contains("docs/process/Misnamed/ holds an ident.json but its name"),
+        "{}",
+        misnamed.stderr
+    );
+    assert!(!misnamed.stderr.contains("GONE"), "{}", misnamed.stderr);
+}

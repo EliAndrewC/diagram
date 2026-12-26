@@ -410,7 +410,8 @@ fn run_target(root: &Path, target: &str) -> Option<String> {
 // Whether `problem` names one of `delta`'s files whole, or the ident whose directory `docs/process/<IDENT>/` holds one: an ident's
 // own problems name it, not its file (`SOME_RULE's summary is empty`). Its `refs.json` alone in the delta names only itself, not
 // the ident: the hand-in writes it wherever the work names the ident, so another task's red of that ident would otherwise be laid
-// to this work.
+// to this work. A directory there of no ident's form (`process-idents/`, `measurement/`) holds pages, and its name is a common word of
+// the problems' own fix commands (`check process-idents --prune`): it is named by its path alone, as a misnamed ident's problem does.
 #[must_use]
 pub fn named(problem: &str, delta: &[String]) -> bool {
     // a match whole: no part of a longer name on either side - a sentence's closing period is no part of a path (`rust/a.rs.`),
@@ -429,7 +430,11 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
         whole(f, path)
             || f.strip_prefix(&format!("{DIR}/"))
                 .and_then(|rest| rest.split_once('/'))
-                .is_some_and(|(id, file)| file != refs::FILE && whole(id, word))
+                .is_some_and(|(id, file)| {
+                    let ident = super::process_coverage::ledger::ident_form(id);
+                    file != refs::FILE
+                        && (ident && whole(id, word) || whole(&format!("{DIR}/{id}/"), path))
+                })
     })
 }
 
