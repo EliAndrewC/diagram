@@ -23,6 +23,8 @@ pub(in crate::plan) struct Subject<'s> {
     // the rules that a marker of the judged text names
     pub marks: BTreeSet<String>,
     pub earlier: String,
+    // is this a look at the answers to the verdict in `earlier` alone?
+    pub later: bool,
     pub own: Own,
 }
 
@@ -101,10 +103,19 @@ fn last(s: &Subject<'_>, place: &Path) -> String {
     md
 }
 
+// The words of the MANIFEST on a later round: the answers to the verdict before, and no new search.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review
+fn again(ids: &str) -> String {
+    format!("THE PROCESS RULE OF {ids} WAS JUDGED BEFORE, whatever `earlier.md` says: this round judges what was done about that verdict, and nothing else.\n1. Read `{CRITERION}`, its part on a later round above all, then `{LAST}`: it holds the answers as they stand, the verdict before and the section that verdict judged.\n2. For each point that verdict blocked on: is it answered? The history entry a point or a new answer names is open to you, in the tree's `{HOME}/`. Search for nothing more.\n3. For each answer changed since: is it wrong by the criterion?\nThe search of the round before stands, so the verdict's JSON holds none.\n\n")
+}
+
 // The words of the MANIFEST: the order of work, the one place outside the bundle that is open, and what the verdict must hold.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.histories_open_to_the_reviewer
 fn order(s: &Subject<'_>, place: &Path) -> String {
     let ids: Vec<&str> = s.tasks.iter().map(|(t, _)| t.as_str()).collect();
+    if s.later {
+        return again(&ids.join(", "));
+    }
     let (tree, cards) = (s.tree.display(), place.join(HOME));
     let from = if place == s.tree {
         String::new()
@@ -122,7 +133,7 @@ fn order(s: &Subject<'_>, place: &Path) -> String {
     } else {
         " (a copy: what this same change wrote there is left out, and nothing else)"
     };
-    format!("THE PROCESS RULE COMES FIRST, for {}. Keep to this order:\n1. Read `{CRITERION}`, the criterion, and what this bundle says the work changes. Leave `{LAST}` closed, and `change.diff` where there is one: they hold the answers.\n2. Find the rule the work serves, changes or adds to, or that none does. Run `make -C {tree} rule-history RULE=<IDENT>.<rule>{beside}{from}` on it, and search the cards and histories under `{}`{copied} in your own words. This is the one thing outside the bundle that is open to you: the task's own file and `plan.md` stay closed, for they hold the answers.\n3. Write down the rule, the words you searched for and the earlier attempts you found.\n4. Only then open `{LAST}`, compare, and rule as the criterion says.\nThe verdict's JSON holds step 3 as it stood before step 4, or it is refused: {}\n\n", ids.join(", "), cards.display(), form(s.tasks))
+    format!("THE PROCESS RULE COMES FIRST, for {}. Keep to this order:\n1. Read `{CRITERION}`, the criterion, and what this bundle says the work changes. Leave `{LAST}` closed, and `change.diff` where there is one: they hold the answers.\n2. Find the rule the work serves, changes or adds to, or that none does. Run `make -C {tree} rule-history RULE=<IDENT>.<rule>{beside}{from}` on it, and on each further rule you will ask the task to name, and search the cards and histories under `{}`{copied} in your own words. This is the one thing outside the bundle that is open to you: the task's own file and `plan.md` stay closed, for they hold the answers.\n3. Write down the rule, the words you searched for and the earlier attempts you found.\n4. Only then open `{LAST}`, compare, and rule as the criterion says, on every entry it prints under TO READ FIRST. Name all that blocks in this one verdict: the next round judges the answers to it alone.\nThe verdict's JSON holds step 3 as it stood before step 4, or it is refused: {}\n\n", ids.join(", "), cards.display(), form(s.tasks))
 }
 
 // Write the criterion and the file opened last into the bundle `out`, and return the MANIFEST's words on them.
