@@ -4,6 +4,7 @@
 //     the binary - NONE: prints the command's reply
 
 fn main() {
+    l7r_gate_core::program::started();
     let args: Vec<String> = std::env::args().skip(1).collect();
     let tree = std::env::var("L7R_GATE_TREE").unwrap_or_else(|_| ".".to_owned());
     let reply = l7r_building_maps::cli_in(

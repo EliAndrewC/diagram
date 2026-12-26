@@ -13,7 +13,7 @@ changed on a timed trial of both sides, the compile and the run.
 - `one_feature_set`: a library is compiled with the same features whichever crate's test build asks for it. A crate names an outside
   library only as `{ workspace = true }`. A scan of `l7r-gate check tree-scans` fails on a split and names the mend, and
   on code compiled only where `testkit` is off: a builder's own program has it on. The guard's shared crates tell a test from a
-  program by the file the process runs, and by no feature, so one build of them serves the guard and the gate. Apart on purpose: the
+  program by what its `main` says first, and by no feature, so one build of them serves the guard and the gate. Apart on purpose: the
   outside libraries of `embed` and `building_maps`, not judged. The gate's (its programs' too) and the guard's are judged, each within its own
   family.
   Where work changes a `Cargo.toml` under `rust/`, `make builder-checks` asks it of our own crates before anything compiles

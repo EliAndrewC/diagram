@@ -22,8 +22,9 @@ thread_local! {
     static AS_PROGRAM: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-// Said first by the `main` of every program of the gate: this process is one, and no test.
+// Said first by the `main` of every program of the gate: this process is one, and no test. The guard's shared crates are told too.
 pub fn started() {
+    l7r_text::env::started();
     #[cfg(any(test, feature = "testkit"))]
     STARTED.store(true, std::sync::atomic::Ordering::Relaxed);
 }

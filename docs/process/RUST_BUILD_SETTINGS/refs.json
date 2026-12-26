@@ -64,6 +64,8 @@
     "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
     "docs/process/FUNCTION_SPLIT_BY_STEPS/refs.json",
     "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/refs.json",
+    "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+    "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/refs.json",
     "docs/process/POOL_TREE_PREWARMED/CLAUDE.md",
@@ -131,6 +133,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S164"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S1123"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -1269,6 +1275,10 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "rule": "RUST_BUILD_SETTINGS.one_feature_set"
     },
     {
       "file": "docs/process/POOL_TREE_PREWARMED/CLAUDE.md",

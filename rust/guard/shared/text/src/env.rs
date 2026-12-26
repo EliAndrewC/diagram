@@ -5,15 +5,15 @@
 // `GUARD_LOG_DIR` falls back to the process's, the crate's shared log (`log::dir`); and `CLONE_SESSIONS_DIR` is a directory that
 // does not exist where the test names neither it nor `HOME` ([`NO_SESSIONS`]).
 //
-// TOLD AT RUN TIME, BY NO FEATURE (S1867): [`real`] tells a program from a test by the file the process runs, so one build of the shared
-// crates serves the guard's tests, the gate's and every program. A process it cannot place is a program: one that read an empty
-// environment would judge by none of its settings and say nothing.
+// TOLD AT RUN TIME, BY NO FEATURE (S1867): a program's `main` says first that it is one ([`started`]), and [`real`] takes any other
+// process for a test, so one build of the shared crates serves the guard's tests, the gate's and every program. Where the file stands
+// says nothing: a test program copied out of cargo's `deps/` was taken for a program and wrote its fixtures to the live guard log
+// (S1123). A program that did not say so would read an empty environment and judge by none of its settings, so `check tree-scans`
+// (`feature-sets`) refuses one.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
-use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::OnceLock;
 
 thread_local! {
     // The tests' environment: each test thread its own, so a test that names a variable never races another.
@@ -23,7 +23,8 @@ thread_local! {
 
 static STARTED: AtomicBool = AtomicBool::new(false);
 
-// Said first by the guard's `main`: this process is a program, whatever file it runs.
+// Said first by the `main` of every program that links this crate (the gate's by `l7r_gate_core::program::started`): this process is no
+// test.
 pub fn started() {
     STARTED.store(true, Ordering::Relaxed);
 }
@@ -31,21 +32,7 @@ pub fn started() {
 // Whether this process is a program, and no test.
 #[must_use]
 pub fn real() -> bool {
-    static HARNESS: OnceLock<bool> = OnceLock::new();
-    STARTED.load(Ordering::Relaxed)
-        || AS_PROGRAM.with(Cell::get)
-        || !*HARNESS.get_or_init(|| std::env::current_exe().is_ok_and(|exe| harness(&exe)))
-}
-
-// Whether `exe` is a test harness as cargo names one: `deps/<crate>-<16 hex digits>`. A program is run by the name cargo or a launcher
-// gives it outside `deps`. The kernel adds ` (deleted)` once a newer build has taken the file's place.
-fn harness(exe: &Path) -> bool {
-    let name = exe.file_name().unwrap_or_default().to_string_lossy();
-    let name = name.strip_suffix(" (deleted)").unwrap_or(&name);
-    exe.parent().is_some_and(|d| d.ends_with("deps"))
-        && name.rsplit_once('-').is_some_and(|(_, hash)| {
-            hash.len() == 16 && hash.bytes().all(|b| b.is_ascii_hexdigit())
-        })
+    STARTED.load(Ordering::Relaxed) || AS_PROGRAM.with(Cell::get)
 }
 
 // `f` run as a program runs it, on this thread only.
@@ -194,7 +181,7 @@ impl std::fmt::Debug for Rooted {
 
 #[cfg(test)]
 mod tests {
-    use super::{as_program, harness, opt, real, set, started, unset, var, Rooted, NO_SESSIONS};
+    use super::{as_program, opt, real, set, started, unset, var, Rooted, NO_SESSIONS};
     use std::path::Path;
 
     // The sessions directory of a test that names none is one that does not exist, never the real home's; a test that names a home,
@@ -254,25 +241,6 @@ mod tests {
         assert_eq!(proc.var("L7R_EVENTS_DIR"), "/e");
         unset("L7R_EVENTS_DIR");
         assert_eq!(proc.opt("L7R_EVENTS_DIR"), None);
-    }
-
-    // Would catch a program told for a test, which would read an empty environment and judge by none of its settings, and a test told
-    // for a program, which would read what the session exported: each name a build, a launcher or the kernel gives an executable.
-    #[test]
-    fn a_harness_is_told_by_the_name_cargo_gives_it() {
-        for (exe, test) in [
-            ("/t/debug/deps/l7r_gate_lane-0123456789abcdef", true),
-            ("/t/debug/deps/l7r_text-0123456789abcdef (deleted)", true),
-            ("/t/debug/l7r-gate", false),
-            ("/t/debug/deps/l7r-gate", false),
-            ("/t/debug/deps/l7r_gate-0123456789abcdeg", false),
-            ("/t/debug/deps/l7r_gate-0123", false),
-            ("/kept/l7r_gate-0123456789abcdef", false),
-            ("/kept/l7r-gate (deleted)", false),
-            ("/", false),
-        ] {
-            assert_eq!(harness(Path::new(exe)), test, "{exe}");
-        }
     }
 
     // A program reads the process's environment, never the thread's map.

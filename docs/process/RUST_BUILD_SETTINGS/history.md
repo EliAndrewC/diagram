@@ -174,7 +174,8 @@
 - **Rejected**: the gate's tests left on the process's environment: that needs a list of whose tests are whose, and a session's exports
   would go on reaching them.
 - **Taken**: `one_feature_set`, its held-apart rows (`APART`) and the refusal of the feature outside the guard (S1628) gone with the
-  feature. A test harness is known by the name cargo gives it, `deps/<crate>-<hash>`; anything else is a program.
+  feature. A test was known by its file, `deps/<crate>-<hash>`; since S1123 a program is what its `main` says is one,
+  and the scan refuses a silent one.
 - **Reopens**: a test that reads what the session exported, or a program that reads an empty environment.
 
 ## The guard joins the coverage build of the other families (2026-12-26, S1869)

@@ -4,6 +4,7 @@
 // Research: plumbing - NONE: prints the command's reply
 
 fn main() {
+    l7r_text::env::started();
     let args: Vec<String> = std::env::args().skip(1).collect();
     let tree = std::env::var("L7R_GATE_TREE").unwrap_or_else(|_| ".".to_owned());
     let (out, err, code) = l7r_gate_pool::cli(&args, std::path::Path::new(&tree));

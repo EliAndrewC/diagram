@@ -107,3 +107,11 @@
   16:57Z. Six test helpers had each been written after such a find.
 - **Taken**: `suites_log_apart`, met by `l7r_os::log::dir`.
 - **Reopens**: a fixture's row in the live log from a test program run where cargo built it (one run elsewhere: S1123).
+
+## A test program copied and run elsewhere: known by its path, or by what no `main` said (2026-12-26, S1123)
+
+- **Weighed**: a test known by the file it runs, in any directory, against one known because no program's `main` has spoken.
+- **Rejected**: the file: a copy bears any name. One run out of cargo's `deps/` wrote 348 rows of fixtures to the live log at 12:13Z.
+  S1867 had refused the other way for the programs that would each have to say it; all but two that link the shared crates did.
+- **Taken**: `suites_log_apart`; `RUST_BUILD_SETTINGS.one_feature_set` holds how the two are told apart.
+- **Reopens**: a fixture's row in the live log from a test program built after this landed.

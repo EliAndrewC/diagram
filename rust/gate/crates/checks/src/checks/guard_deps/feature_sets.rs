@@ -223,11 +223,55 @@ fn asked_of_the_compiler(root: &Path) -> Vec<String> {
     bad
 }
 
+// The crate whose `env` tells a program from a test by what its `main` said, and the two ways a `main` says it: itself, or by the gate
+// programs' common `main`, which does.
+const TOLD_BY: &str = "l7r_text";
+const SAYS: [&str; 2] = ["::started();", "l7r_gate_program::main("];
+
+// Each program that links [`TOLD_BY`] and does not say that it is one: it would read a test's empty environment (S1123).
+fn unsaid(root: &Path, crates: &BTreeMap<String, Crate>) -> Vec<String> {
+    let mut bad = Vec::new();
+    for dir in crates.keys().filter(|d| links(crates, d, TOLD_BY)) {
+        let src = root.join(dir).join("src");
+        let mut mains = files_under(&src.join("bin"), ".rs");
+        mains.push(src.join("main.rs"));
+        for main in mains {
+            let text = std::fs::read_to_string(&main).unwrap_or_default();
+            if !text.contains("fn main()") || SAYS.iter().any(|s| text.contains(s)) {
+                continue;
+            }
+            bad.push(format!(
+                "{}: a program that links `{TOLD_BY}` and never says it is one is taken for a test, and reads none of its environment - open its `main` with `{TOLD_BY}::env::started();` (a gate program: `l7r_gate_core::program::started();`)",
+                main.strip_prefix(root).unwrap_or(&main).display()
+            ));
+        }
+    }
+    bad
+}
+
+// Whether a program of the crate at `root` links the crate named `name`: by `[dependencies]` alone, no program linking the others.
+fn links(crates: &BTreeMap<String, Crate>, root: &str, name: &str) -> bool {
+    let mut seen = BTreeSet::new();
+    let mut todo = vec![root];
+    while let Some(dir) = todo.pop() {
+        let Some(krate) = crates.get(dir).filter(|_| seen.insert(dir)) else {
+            continue;
+        };
+        if krate.name == name {
+            return true;
+        }
+        let plain = krate.deps.iter().filter(|(_, _, dev)| !dev);
+        todo.extend(plain.map(|(d, _, _)| d.as_str()));
+    }
+    false
+}
+
 // The scan over every manifest under `root/rust`, and over the sources beside them.
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let crates = read_all(root);
     let mut bad = problems(&crates);
     bad.extend(asked_of_the_compiler(root));
+    bad.extend(unsaid(root, &crates));
     bad.extend(too_few(&crates));
     bad
 }
@@ -487,6 +531,47 @@ mod tests {
         }
         let got = asked(&dir);
         assert_eq!(got.stderr, "check-feature-sets: only 30 crates found under rust/ - the repository's root resolved wrong\n");
+    }
+
+    // Would catch a program that forgets to say it is one, which would read none of its settings; and one refused that links the crate for
+    // its tests alone, or that says so by the common `main`.
+    // Asserts RUST_BUILD_SETTINGS.one_feature_set.
+    #[test]
+    fn a_program_that_never_says_it_is_one_is_refused() {
+        let dir = repo("feature-sets-unsaid");
+        let on = |name: &str, section: &str, to: &str| {
+            let text = format!(
+                "[package]\nname = \"{name}\"\n[{section}]\n{to} = {{ path = \"../{to}\" }}\n"
+            );
+            put(&dir, &format!("rust/{name}/Cargo.toml"), &text);
+        };
+        put(
+            &dir,
+            "rust/l7r_text/Cargo.toml",
+            "[package]\nname = \"l7r_text\"\n",
+        );
+        on("mid", "dependencies", "l7r_text");
+        for name in ["mute", "says", "common"] {
+            on(name, "dependencies", "mid");
+        }
+        on("tests_only", "dev-dependencies", "mid");
+        let mute = "fn main() {}\n";
+        put(&dir, "rust/mute/src/main.rs", mute);
+        put(&dir, "rust/mute/src/bin/two.rs", mute);
+        put(&dir, "rust/tests_only/src/main.rs", mute);
+        put(
+            &dir,
+            "rust/says/src/main.rs",
+            "fn main() {\n    l7r_text::env::started();\n}\n",
+        );
+        put(
+            &dir,
+            "rust/common/src/main.rs",
+            "fn main() {\n    l7r_gate_program::main(\n    );\n}\n",
+        );
+        let got = unsaid(&dir, &read_all(&dir));
+        let named: Vec<_> = got.iter().filter_map(|l| l.split(':').next()).collect();
+        assert_eq!(named, ["rust/mute/src/bin/two.rs", "rust/mute/src/main.rs"]);
     }
 
     // Would catch a change git could not read passed as one that splits nothing.
