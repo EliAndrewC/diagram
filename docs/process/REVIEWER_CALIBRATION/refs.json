@@ -280,6 +280,26 @@
     {
       "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-25T08-25-49Z/calibration.txt",
       "name": "490 T52"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-26T14-54-25Z/calibration.txt",
+      "name": "477 T358"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-26T14-54-25Z/calibration.txt",
+      "name": "479 T14"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-26T14-54-25Z/calibration.txt",
+      "name": "479 T29"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-26T14-54-25Z/calibration.txt",
+      "name": "483 T26"
+    },
+    {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-26T14-54-25Z/commands.txt",
+      "name": "S22"
     }
   ],
   "rules": [

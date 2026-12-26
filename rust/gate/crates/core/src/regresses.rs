@@ -77,29 +77,34 @@ fn refused(given: &str) -> String {
     format!("`{given}` names no commit and no task: give {FORM}")
 }
 
-// The tag a line carries, read: `None` where it has none, `Some(Err)` where its inside is no [`parse`] form.
+// `title` past its first bracketed tag, `None` where it opens with none.
+fn past_tag(title: &str) -> Option<&str> {
+    let (_, after) = title.strip_prefix('[')?.split_once(']')?;
+    (after.is_empty() || after.starts_with(' ')).then(|| after.trim_start_matches(' '))
+}
+
+// The tag among the leading tags of `title` (what follows a task line's id), where [`tagged`] writes it: `None` where it has none,
+// `Some(Err)` where its inside is no [`parse`] form. One that stands later is the title's own words about a tag, and marks nothing.
 #[must_use]
-pub fn of(line: &str) -> Option<Result<Target, String>> {
-    let (_, rest) = line.split_once(OPEN)?;
-    Some(match rest.split_once(']') {
-        Some((inside, _)) => parse(inside),
-        None => Err(format!("the tag {OPEN}...] has no closing `]`")),
-    })
+pub fn of(title: &str) -> Option<Result<Target, String>> {
+    let mut rest = title;
+    loop {
+        if let Some(tag) = rest.strip_prefix(OPEN) {
+            return Some(match tag.split_once(']') {
+                Some((inside, _)) => parse(inside),
+                None => Err(format!("the tag {OPEN}...] has no closing `]`")),
+            });
+        }
+        rest = past_tag(rest)?;
+    }
 }
 
 // `title` with the tag of `target` written after its leading bracketed tags.
 #[must_use]
 pub fn tagged(title: &str, target: &Target) -> String {
     let mut rest = title;
-    while let Some(after) = rest
-        .strip_prefix('[')
-        .and_then(|r| r.split_once(']'))
-        .map(|(_, a)| a)
-    {
-        if !(after.is_empty() || after.starts_with(' ')) {
-            break;
-        }
-        rest = after.trim_start_matches(' ');
+    while let Some(after) = past_tag(rest) {
+        rest = after;
     }
     let head = title[..title.len() - rest.len()].trim_end();
     let tag = format!("{OPEN}{}]", target.written());
@@ -161,6 +166,9 @@ mod tests {
             .unwrap()
             .unwrap_err()
             .contains("no closing"));
+        // a tag the title only quotes, a real one or a placeholder, is no mark
+        assert_eq!(of("[kind: docs/tooling] The [regresses: <ref>] tag"), None);
+        assert_eq!(of("483 T26's [regresses: 477 T358] goes unread"), None);
         let t = Target::Commit("abc1234".to_owned());
         assert_eq!(
             tagged("[blocking] [bugfix] a slip", &t),

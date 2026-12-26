@@ -115,3 +115,18 @@
   - `measurements/results/2026-12-25T08-25-49Z/` (`measurements.jsonl` line 4, base `39d8ccdbe8`): 24 reviewers, none too harsh
     or too lenient, four under 20 runs (`process-format` now at 424, `process-drift` new at 206); 1 of 282 capped-round rulings
     that say read `overturned`, the first, `spec-fidelity`'s; 194 accepts silent, 663 `ask` rulings unread.
+
+## The marks read: two files a feature, or every task's line (2026-12-26, S22)
+
+- **Weighed**: `too_lenient` reading the marks of each feature's `tasks.md` and `tasks-done.md`, reopened by the entry
+  above, against the shared reader of a whole task list; and a tag anywhere in a line, against one at its head.
+- **Taken**: every task's line, a standalone one's too, and the tag at its head alone, for the reasons why.md gives. Both faults had
+  one cause: the command kept its own idea of where a task's line stands and where its tag does.
+- **Rejected**: leaving out a tag whose inside is `<ref>` alone: a title that quotes a real mark, as S22's own does, would still count.
+- **Rejected**: moving a line on this run: every reviewer over 20 runs reads within, and the one mark, 483 T26's, is tied to no
+  passing run.
+- **Reopens**: a mark tied to a reviewer, the first that `too_lenient` could read.
+- **Measurements**:
+  - `measurements/results/2026-12-26T14-54-25Z/` (`measurements.jsonl` line 5, base `77a4fb406c`): 24 reviewers, none too harsh or
+    too lenient, four under 20 runs; 1 mark, untied; 3 of 341 capped-round rulings that say read `overturned`, all
+    `spec-fidelity`'s; 194 accepts silent, 695 `ask` rulings unread.

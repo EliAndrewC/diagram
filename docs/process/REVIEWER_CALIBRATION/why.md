@@ -29,10 +29,10 @@ is a GUESS: no measurement has set one, and `ident.json` holds each with its `me
   change that a passing run's subject names: a task by its `<feature> T<n>` words, a commit by a word of 7 or more hex digits
   (git's default short sha; a GUESS against false matches) that is a prefix of its sha or has it as one. The side needs both, a
   high pass rate while problems surface later in what it passed. `LENIENT_PASS`, 0.9, and `LENIENT_REGRESSIONS`, 1, are GUESSes.
-  Its limit: the marks read are those of each feature's `tasks.md` and `tasks-done.md`. One on a task archived under
-  `archive/tasks-done/` is not read, and a placeholder quoted in a task line is counted as a mark; both are faults of the reader,
-  already filed, not a line drawn on purpose. No run of the command has tied a mark to a reviewer, so the side has never been able
-  to read a reviewer lenient.
+  The marks of every task are read, a feature's or a standalone one, open, closed or archived, by the reader that every
+  other count of the task lines uses. A mark is a tag at the head of the line, where `make task-add REGRESSES=` writes it, so one
+  that a title only quotes is none. No run of the command has tied a mark to a reviewer, so the side has never been able to read
+  a reviewer lenient.
 - **`min_runs`: a share is read only over enough runs.** `MIN_RUNS`, 20, is a GUESS no source sizes; under it a reviewer's
   figures are printed and its reading is `too few runs (under 20)`.
 - **`unread_said`: a gap is printed, never filled.** A figure the records cannot give, guessed, would move a reading; so what

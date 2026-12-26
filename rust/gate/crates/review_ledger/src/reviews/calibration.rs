@@ -9,7 +9,8 @@
 //   ruling `accept` itself, which closes the unit both where the reviewer was right and where its standing finding is waived. An
 //   accept without the field is counted apart, as silent.
 // - Too lenient: it passes most of what it reads while problems surface later in what it passed, by a task line's
-//   `[regresses: <ref>]` mark (`l7r_gate_core::regresses`) that names a change a passing run also names.
+//   `[regresses: <ref>]` mark (`l7r_gate_core::regresses`) that names a change a passing run also names. Every task's line is read,
+//   open or closed, wherever its list keeps it, and a mark is a tag at the line's head: one quoted in its words is none.
 //
 // How each is read:
 // - A run is what the census counts as one (`census::tally`): the rows of one (date, check, subject, wall), each finding read once
@@ -27,12 +28,13 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fmt::Write as _;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_gate_core::regresses::{self, Target};
 use l7r_records::ledger::{measured_rows, COLUMNS};
+use l7r_text::names::key_for;
 use serde_json::{json, Value};
 
 use super::census::{class_of, finding_key, FILLED};
@@ -311,21 +313,22 @@ fn number(feature: &str) -> &str {
 // PROCESS: REVIEWER_CALIBRATION.too_lenient
 // PROCESS: REVIEWER_CALIBRATION.unread_said
 fn mark(feature: &str, line: &str, runs: &[Run], c: &mut Calibration) {
-    let Some(tag) = regresses::of(line) else {
+    let (_, task) = line.split_once("] ").unwrap_or_default();
+    let (id, title) = task.split_once(' ').unwrap_or_default();
+    let Some(tag) = regresses::of(title) else {
         return;
     };
     c.marks += 1;
-    let id = line
-        .split_once("] ")
-        .and_then(|(_, rest)| rest.split_whitespace().next())
-        .unwrap_or_default();
     let own = format!("{} {id}", number(feature));
     let Ok(target) = tag else {
         return c.unread.push(own);
     };
     let change = match &target {
         Target::Commit(sha) => sha.clone(),
-        Target::Task(f, t) => format!("{} {t}", f.as_deref().unwrap_or(number(feature))),
+        Target::Task(f, t) => {
+            let given = f.as_deref().unwrap_or(number(feature));
+            format!("{} {t}", key_for(given, t))
+        }
     };
     let label = format!("{own} ({change})");
     let tied: BTreeSet<&String> = runs
@@ -349,18 +352,12 @@ fn mark(feature: &str, line: &str, runs: &[Run], c: &mut Calibration) {
     }
 }
 
-// The feature directories, open and archived, in name order.
-fn features(root: &Path) -> Vec<PathBuf> {
-    let mut out = l7r_gate_core::spec_dir::all(root);
-    out.sort_by_key(|d| l7r_gate_core::spec_dir::name(d));
-    out
-}
-
-// The clone at `root` read: its ledger, every feature's arbiter rulings, then every task line's regression mark.
+// The clone at `root` read: its ledger, then the arbiter rulings and the regression marks of every feature's tasks, open and closed,
+// and of the standalone ones.
 //
 // # Errors
 //
-// An unreadable ledger, named.
+// An unreadable ledger, or a task list that cannot be read.
 // PROCESS: REVIEWER_CALIBRATION.one_ident
 pub fn read(root: &Path) -> Result<Calibration, String> {
     // the ledger is a file a month, read here as one text
@@ -373,22 +370,13 @@ pub fn read(root: &Path) -> Result<Calibration, String> {
         ..Calibration::default()
     };
     let runs = ledger(&text, &mut c.by);
-    let dirs = features(root);
-    let read = |p: PathBuf| std::fs::read_to_string(p).unwrap_or_default();
     for d in l7r_records::features::rulings::homes(root) {
         arbiter(&l7r_records::features::rulings::text(&d), &mut c);
-    }
-    for d in &dirs {
-        let feature = d
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        // a tasks.md that has been rolled over continues in part files, which are read with it
-        let open = l7r_records::features::task_view::open_tasks(d);
-        for text in [open, read(d.join("tasks-done.md"))] {
-            for line in text.lines().filter(|l| l.starts_with("- [")) {
-                mark(&feature, line, &runs, &mut c);
-            }
+        let feature = l7r_gate_core::spec_dir::name(&d);
+        // the shared reader of a whole task list, so that no place a list is kept in is known here and missed
+        let tasks = l7r_records::features::tasks::all_text(&d)?;
+        for line in tasks.lines().filter(|l| l.starts_with("- [")) {
+            mark(&feature, line, &runs, &mut c);
         }
     }
     Ok(c)

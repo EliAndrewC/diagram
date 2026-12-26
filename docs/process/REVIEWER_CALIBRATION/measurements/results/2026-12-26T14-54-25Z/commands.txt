@@ -1,0 +1,2 @@
+make reviewer-calibration JSON=1 > calibration.json   (its gate command, `l7r-gate reviews calibration --json`, built from S22's tree with the marks' reader mended, over develop's records at 77a4fb406c, 2026-12-26T14-54-25Z)
+make reviewer-calibration > calibration.txt   (the same build and records)

@@ -209,6 +209,62 @@ fn a_ruling_filed_with_the_standalone_tasks_is_counted() {
     assert_eq!(read(&d).unwrap().by["quote-check"].accepts, 2);
 }
 
+// Catches a mark missed because its task's line left `tasks.md` and `tasks-done.md` (rolled over into the archive's parts, or filed as a
+// task of no feature), as 483 T26's was, and a tag that a title only quotes counted as a mark, as 490 T52's placeholder was.
+// Asserts REVIEWER_CALIBRATION.too_lenient.
+#[test]
+fn a_mark_is_read_wherever_its_task_stands_and_a_quoted_tag_is_none() {
+    let d = clone("calibration-archived");
+    let archive = "specs/closed/features/472-z/archive";
+    put(
+        &d,
+        &format!("{archive}/index.json"),
+        "{\"parts\": {\"tasks-done.md\": [\"tasks-done/1-T26-T27.md\"]}}",
+    );
+    put(
+        &d,
+        &format!("{archive}/tasks-done/1-T26-T27.md"),
+        "- [x] T26 [blocking] [regresses: 470 T5] rolled over\n\
+         - [x] T27 [kind: docs/tooling] The [regresses: <ref>] tag has no ident\n\
+         - [x] T28 [regresses: S9] a feature's task that names a standalone one\n",
+    );
+    let task = |title: &str, id: &str| {
+        format!("---\nid: {id}\ntitle: {title}\ntouches: none\nregresses: 470 T5\nkind: local/tooling\nresearch: rendering\ntype: Review\n---\n")
+    };
+    put(
+        &d,
+        "specs/open/standalone-tasks/S3.md",
+        &task("an open one", "S3"),
+    );
+    put(
+        &d,
+        "specs/closed/standalone-tasks/S4.md",
+        &task("a closed one", "S4"),
+    );
+    let c = read(&d).unwrap();
+    let mut tied = c.by["glyph-check"].regressions.clone();
+    tied.sort();
+    assert_eq!(
+        tied,
+        [
+            "471 T1 (470 T5)",
+            "471 T2 (3f2a9c1d4e)",
+            "472 T26 (470 T5)",
+            "standalone S3 (470 T5)",
+            "standalone S4 (470 T5)"
+        ]
+    );
+    assert_eq!(
+        c.untied,
+        [
+            "470 T7 (470 T50)",
+            "471 T3 (471 T9)",
+            "472 T28 (standalone S9)"
+        ]
+    );
+    assert_eq!((c.marks, c.unread), (9, vec!["471 T4".to_owned()]));
+}
+
 // Two real rulings (guest-quarters' capped rounds), each an `accept` that upheld its reviewer: one's last round came back
 // clean, the other's edits were applied and the rest filed. Closing a unit is not overturning its reviewer, and these carry no
 // `reviewer` field, so each is counted silent and never as an overturn.
