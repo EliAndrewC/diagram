@@ -1,7 +1,7 @@
 // A red snapshot: what the correctness tier does where a snapshot's checks end red.
 //
 // 1. Placed from the record, as the lane places a batch's red (`crate::attribute`). The red Phase lines of the run's span in the
-//    tier's tree (from every event log of the clone's `l7r-events/`, since the checks run under no feature of their own) and the
+//    tier's tree (from the event logs written since the run began, `red/red_lines.rs`, since the checks run under no feature of their own) and the
 //    attempt file's own red lines are read against the chain's hand-ins: a change's paths are its commit's against its first
 //    parent, its tasks its hand-in's (the pool log's `done` line). A merge that took main, a change already ejected and a revert
 //    the tier made are given no paths, so no red is placed on them. Every placed change is ejected (`why` `red`, its units).
@@ -113,6 +113,8 @@ use l7r_gate_land_carry::eject_revert::{eject, resting, stop_list, Ejected, Ejec
 use l7r_lane::lane_log::{ejected, write};
 use serde_json::{json, Value};
 
+use red_lines::events;
+
 use super::waits::{self, Repair};
 use super::{unreverted, Tier, RED, REPORTED, REPORTED_STEPS};
 use crate::attribute::afresh::probe;
@@ -121,9 +123,6 @@ use crate::log;
 use crate::place::Place;
 use crate::tier::{line, DEVELOP_RED};
 use crate::tripwire::{self, Trip};
-
-// The events directory of the clone's common git directory (`event_log_hooks::log_path_in` with no `L7R_EVENTS_DIR`).
-const EVENTS_DIR: &str = "l7r-events";
 
 // A red snapshot as its run left it.
 pub(super) struct Snap<'a> {
@@ -234,41 +233,6 @@ fn named(
 
 fn hand_in<'a>(hand_ins: &'a [log::HandIn], sha: &str) -> Option<&'a log::HandIn> {
     hand_ins.iter().rev().find(|h| log::names(&h.commit, sha))
-}
-
-// The red Phase lines of the clone's event logs inside `span` (the module's doc, step 1), the only lines of them that
-// [`attribute::reds`] reads. The logs are read a line at a time and every other line is dropped as it is read: they run to
-// hundreds of megabytes, and all of them parsed and held at once takes the tier's runner past a gigabyte, which the allocator
-// keeps until the runner's next exec.
-fn events(common: &Path, span: (&str, &str)) -> Vec<Value> {
-    let Ok(dir) = std::fs::read_dir(common.join(EVENTS_DIR)) else {
-        return Vec::new();
-    };
-    let mut files: Vec<PathBuf> = dir
-        .filter_map(Result::ok)
-        .map(|e| e.path())
-        .filter(|p| p.extension().is_some_and(|x| x == "jsonl"))
-        .collect();
-    files.sort();
-    files
-        .iter()
-        .filter_map(|f| std::fs::File::open(f).ok())
-        .flat_map(|f| std::io::BufRead::lines(std::io::BufReader::new(f)).map_while(Result::ok))
-        // a cheap test first: most lines are no Phase line, and are never parsed
-        .filter(|l| l.contains("Phase"))
-        .filter_map(|l| serde_json::from_str::<Value>(&l).ok())
-        .filter(|e| red_in(e, span))
-        .collect()
-}
-
-// A red Phase line whose `t0` and `t1` lie inside `span` (`attribute`'s own test of a span, its tree's left to it).
-fn red_in(e: &Value, span: (&str, &str)) -> bool {
-    let t1 = e["t1"].as_str().unwrap_or_default();
-    e["ev"] == "Phase"
-        && e["code"] != 0
-        && e["t0"].as_str().unwrap_or_default() >= span.0
-        && !t1.is_empty()
-        && t1 <= span.1
 }
 
 // The red snapshot `snap` read, placed or bisected, and its change ejected (the module's doc): true where `staging` moved by an
@@ -946,6 +910,7 @@ mod hand_ins;
 mod known;
 mod named;
 mod on_top;
+mod red_lines;
 mod stands;
 mod stray;
 pub(crate) mod stuck;

@@ -128,3 +128,13 @@ project; or if filings still meet conflicts often once each only adds a file.
 **Weighed**: letting unrelated changes pass a change that waits for a repair, which was 19.2 of the 23.8 minutes of the gap the GM named. Such waits
 are 1.7% of the whole, so it is left, and `DEPENDENT_WAITS_FOR_REPAIR.nothing_passes_it` stands.
 **Reopens** if such waits pass 5% of that time.
+
+### A failed run's red lines are read from the logs written since it began (525 T08, measured by its builder, 2026-12-26)
+
+**Decided**: after a failed run of promotion's, the event logs not written since the run began are not opened, and a line that ended before it
+is not parsed (`rust/gate/crates/lane_tier/src/snapshot/red/red_lines.rs`).
+**Why**: `docs/records/measurements/2026-12-26/525-t08-red-lines-read/results.md`: 0.5 to 3.5 s where every log read whole took 16.2 to 33.9, and the same lines for all 110 failed runs since 2026-12-21. The runner
+reads them once for each failure and again for each red part.
+**Weighed**: reading a log from its end and stopping at older lines, turned down because late lines stand out of order.
+**Reopens** if a red line that a log holds was not read, or if a run's end to its `attribute` row is a median over 5 seconds (GUESS) once 20 more
+runs have failed. It is looked at then, or on 2027-01-26.
