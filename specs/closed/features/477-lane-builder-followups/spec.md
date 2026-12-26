@@ -4,9 +4,9 @@
 
 **Created**: 2026-12-06
 
-**Status**: Open - the follow-ups of features 468 and 470, filed at the GM's asking (2026-12-06)
+**Status**: Done 2026-12-18 - closed at the GM's asking (489's `request.md`, 2026-12-16: "I think that we should close out the feature entirely as a preference"); its 147 open tasks moved to 489, 492, 493 and 494 (489 T07, `specs/task-map.tsv`). Was: Open - the follow-ups of features 468 and 470, filed at the GM's asking (2026-12-06)
 
-**Successors**: 489
+**Successors**: 489, 492, 493, 494
 
 **Affects**: tooling
 

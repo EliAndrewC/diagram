@@ -4,9 +4,9 @@
 
 **Created**: 2026-12-12
 
-**Status**: Open
+**Status**: Done 2026-12-18 - closed at the GM's asking (489's `request.md`, 2026-12-16: "I think that we should close out the feature entirely as a preference"); its 65 open tasks moved to 490 and 495 (489 T07, `specs/task-map.tsv`). Was: Open
 
-**Successors**: 490
+**Successors**: 490, 495
 
 **Affects**: tooling, review process
 
