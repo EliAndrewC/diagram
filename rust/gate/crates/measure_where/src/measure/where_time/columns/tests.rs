@@ -105,6 +105,7 @@ fn the_enqueue_row_names_a_runs_end() {
         &["s".to_owned(), "gone".to_owned()],
         &d,
         (f64::MIN, f64::MAX),
+        Each::default(),
     )
     .enqueued;
     assert_eq!(got.len(), 2, "{got:?}");

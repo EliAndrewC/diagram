@@ -21,6 +21,7 @@
 // its own check wrote inside its span are taken out of it ([`SlotWaits`]), as the minutes by category do.
 
 use std::collections::HashMap;
+use std::rc::Rc;
 
 use serde_json::Value;
 
@@ -299,7 +300,7 @@ pub(super) fn tie(
     end: f64,
 ) -> Result<(), Raised> {
     let mut held: Vec<Parts> = vec![Vec::new(); out.runs.len()];
-    let mut rans: Vec<Vec<Ran>> = vec![Vec::new(); out.runs.len()];
+    let mut rans: Vec<Vec<Rc<Ran>>> = vec![Vec::new(); out.runs.len()];
     // each session's runs by spell, in the runs' order, so a line weighs only its own session's runs that meet its time ([`SPELL_S`]):
     // weighed against every run, the ties were a fifth of a short window's whole work
     let mut by_sid: HashMap<(&str, i64), Vec<usize>> = HashMap::new();
@@ -344,9 +345,11 @@ pub(super) fn tie(
             out.detached.push((task, col, b.min(end) - a));
             continue;
         }
-        let ran = counted.map(|k| Ran {
-            waited: slot_waits.inside(p, (a, b)),
-            ..Ran::of(p, k, (a, b))
+        let ran = counted.map(|k| {
+            Rc::new(Ran {
+                waited: slot_waits.inside(p, (a, b)),
+                ..Ran::of(p, k, (a, b))
+            })
         });
         let holders: Option<Vec<String>> = match get(p, "held_for") {
             Value::Array(t) => Some(
@@ -423,7 +426,8 @@ pub(super) fn tie(
             _ => {}
         }
     }
-    for ((r, spans), ran) in out.runs.iter_mut().zip(held).zip(rans) {
+    for ((r, spans), mut ran) in out.runs.iter_mut().zip(held).zip(rans) {
+        ran.shrink_to_fit();
         r.split = Split {
             ran,
             ..Split::of(&spans)

@@ -7,7 +7,7 @@ use std::fmt::Write as _;
 
 use super::super::events::hhmm;
 use super::book::tier::{CHECK_TIER, TIER};
-use super::book::{is_tier, Batch, Cell, Key, Ledger};
+use super::book::{is_tier, Batch, Cell, Key, Ledger, Pick};
 use super::cross::{self, Cross};
 use super::{is_gm, landing_side, m, pct, sums, tables, total, Sides};
 
@@ -137,7 +137,7 @@ pub(super) fn task_lines(
         "## The landed tasks, one line each\n\n| task | landed | builders | builder minutes | minutes | blocking | its own table ends at |\n|---|---|---|---|---|---|---|\n",
     );
     for (t, k) in landed {
-        let all = total(&sums(whole, &|x| x == k).0);
+        let all = total(&sums(whole, Pick::Key(k)).0);
         let (secs, n) = whole.builders.get(k).copied().unwrap_or_default();
         let _ = writeln!(
             out,
@@ -207,7 +207,7 @@ pub(super) fn second_tier(
     {
         let key = b.key();
         listed.push(key.clone());
-        let c = total(&sums(l, &|x| *x == key).0);
+        let c = total(&sums(l, Pick::Key(&key)).0);
         let n = b.attempts.len();
         let _ = writeln!(
             out,
@@ -244,7 +244,7 @@ pub(super) fn second_tier(
     rest.sort();
     rest.dedup();
     for k in rest {
-        let c = total(&sums(l, &|x| *x == k).0);
+        let c = total(&sums(l, Pick::Key(&k)).0);
         let name = match batches.iter().find(|b| b.key() == k) {
             Some(b) => format!(
                 "{} {} (no attempt in the window: its carries, or its repairs, inside it)",
@@ -266,7 +266,7 @@ pub(super) fn second_tier(
             m(c.block)
         );
     }
-    let (cats, targets) = sums(l, &is_tier);
+    let (cats, targets) = sums(l, Pick::Where(&is_tier));
     let tier = total(&cats);
     let _ = writeln!(
         out,

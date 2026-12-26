@@ -348,10 +348,10 @@ fn a_builds_seconds_are_less_its_own_checks_slot_waits() {
     };
     let r = runs(&stream, &aside, &[], &w).unwrap();
     let rans = &r.runs[0].split.ran;
-    let secs: Vec<f64> = rans.iter().map(Ran::secs).collect();
+    let secs: Vec<f64> = rans.iter().map(|r| r.secs()).collect();
     let near = |x: f64, want: f64| (x - want).abs() < 1e-3;
     assert!(near(secs[0], 330.0) && near(secs[1], 0.5), "{secs:?}");
-    let c = counts(rans);
+    let c = counts(rans.iter().map(|r| &**r));
     assert_eq!((c.compile.0, c.worked), (2, 1));
     assert!((c.compile.1 - 330.5).abs() < 1e-3, "{c:?}");
 }
@@ -399,7 +399,7 @@ fn a_build_across_calls_is_compile_in_each_of_them_less_its_wait() {
     ];
     assert_eq!(whole("c2"), second);
     assert_eq!(whole("o"), []);
-    let counted: Vec<f64> = split("c1").ran.iter().map(Ran::secs).collect();
+    let counted: Vec<f64> = split("c1").ran.iter().map(|r| r.secs()).collect();
     let one = counted.len() == 1 && (counted[0] - 90.0).abs() < 1e-3;
     assert!(one, "{counted:?}");
     assert!(split("c2").ran.is_empty());

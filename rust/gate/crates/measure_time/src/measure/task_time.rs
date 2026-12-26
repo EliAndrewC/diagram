@@ -51,7 +51,7 @@ pub mod turns;
 pub mod wakes;
 pub mod warm;
 
-use book::{is_tier, Batch, Cell, Key, Ledger, Page, CARRY};
+use book::{is_tier, Batch, Cell, Key, Ledger, Page, Pick, CARRY};
 pub use gathered::waited;
 use gathered::{booked, flown, gather, waited_in};
 use prepared::Prepared;
@@ -301,26 +301,26 @@ type CatRows = Vec<(String, Cell)>;
 type TargetRows = Vec<(String, String, usize, Cell)>;
 
 // The sums by category and by target, over the keys that `pick` takes.
-fn sums(l: &Ledger, pick: &dyn Fn(&Key) -> bool) -> (CatRows, TargetRows) {
+fn sums(l: &Ledger, pick: Pick) -> (CatRows, TargetRows) {
     let mut cats: HashMap<&str, Cell> = HashMap::new();
     let mut targets: HashMap<&str, (String, usize, Cell)> = HashMap::new();
-    for ((_, cat, target), c) in l.cells.iter().filter(|((k, _, _), _)| pick(k)) {
+    for (cat, target, c) in book::picked(&l.cells, pick) {
         let e = cats.entry(cat).or_default();
         e.min += c.min;
         e.block += c.block;
         e.fg += c.fg;
         if !target.is_empty() {
             // A run's phases are booked to categories of their own, so a target shows the category that the rest of its run is booked to.
-            let to = l.books_to.get(target).unwrap_or(cat);
+            let to = l.books_to.get(target).map_or(cat, String::as_str);
             let t = targets
                 .entry(target)
-                .or_insert_with(|| (to.clone(), 0, Cell::default()));
+                .or_insert_with(|| (to.to_owned(), 0, Cell::default()));
             t.2.min += c.min;
             t.2.block += c.block;
         }
     }
-    for ((_, target), n) in l.runs.iter().filter(|((k, _), _)| pick(k)) {
-        if let Some(t) = targets.get_mut(target.as_str()) {
+    for (target, n) in l.runs_of(pick) {
+        if let Some(t) = targets.get_mut(target) {
             t.1 += n;
         }
     }
@@ -525,7 +525,7 @@ fn biggest(out: &mut String, l: &Ledger, d: &Sides) {
     out.push_str(
         "## The biggest blocking on the tasks' side, and whether it could run in parallel\n\n",
     );
-    let mut by_block = sums(l, &|x| !is_tier(x)).0;
+    let mut by_block = sums(l, Pick::Where(&|x| !is_tier(x))).0;
     by_block.sort_by(|a, b| b.1.block.total_cmp(&a.1.block));
     for (cat, c) in by_block
         .iter()
@@ -561,7 +561,7 @@ pub fn render(
     (runs, cross): (&columns::Runs, &cross::Cross),
     more: &beside::Extra,
 ) -> String {
-    let all_c = sums(l, &|_| true).0;
+    let all_c = sums(l, Pick::Where(&|_| true)).0;
     let (all, work) = (total(&all_c), working(&all_c));
     let capped = total(
         &all_c
@@ -572,7 +572,7 @@ pub fn render(
     );
     let d = sides(l, cross.both);
     let keys: Vec<&Key> = landed.iter().map(|(_, k)| k).collect();
-    let landed_block = total(&sums(l, &|x| keys.contains(&x)).0).block;
+    let landed_block = total(&sums(l, Pick::Where(&|x| keys.contains(&x))).0).block;
     let mut out = format!(
         "# The task time breakdown, {} to {} UTC ({} tasks landed)\n\nminutes {} (machine, overlapping), blocking {} (by task and dependency: \
          each task's own turns and what its next step waited on, summed over tasks, so it passes the clock where tasks ran side by side, in one session or across clones; \
@@ -623,8 +623,8 @@ pub fn render(
             cut_note(starts.get(k).copied(), from)
         );
         // The task's WHOLE time, read back to `from`: the window decides which tasks are listed, not how much of their time.
-        let (c, tg) = sums(whole, &|x| x == k);
-        let (w, inside) = (total(&c), total(&sums(l, &|x| x == k).0));
+        let (c, tg) = sums(whole, Pick::Key(k));
+        let (w, inside) = (total(&c), total(&sums(l, Pick::Key(k)).0));
         let _ = writeln!(
             out,
             "Its whole time, from {}: {} min, {} min blocking; inside the window {} min ({} of it), {} min blocking ({}); its % of window is its whole time against its side's totals, so it can pass 100%.\n",
@@ -645,10 +645,10 @@ pub fn render(
     out.push_str(
         "## The rest of the window: tasks not landed in it, and time under no task (`-`); the second tier's is in its own section\n\n",
     );
-    let (c, tg) = sums(l, &|x| !keys.contains(&x) && !is_tier(x));
+    let (c, tg) = sums(l, Pick::Where(&|x| !keys.contains(&x) && !is_tier(x)));
     tables(&mut out, &c, &tg, &d, false);
     out.push_str("## The whole window, the tasks' side (a carry's rows of the landings' side, its % of window of that side's)\n\n");
-    let (c, tg) = sums(l, &|x| !is_tier(x));
+    let (c, tg) = sums(l, Pick::Where(&|x| !is_tier(x)));
     tables(&mut out, &c, &tg, &d, false);
     footnote(&mut out, landed, (from, starts), runs, window.0);
     let waited: f64 = l
@@ -728,7 +728,7 @@ pub fn figures(
     only: &str,
     projects: &Path,
 ) -> Result<compare::Figures, Raised> {
-    let mut g = gather(root, (since, until, back_h), projects)?;
+    let mut g = gather(root, (since, until, back_h), projects, false)?;
     let flown = flown(&g)?;
     let (l, _) = booked(&mut g, &flown)?;
     let cross = waited_in(&g, g.window);
@@ -740,8 +740,8 @@ pub fn figures(
         g.window.0,
     )
     .len();
-    let all = total(&sums(&l, &|_| true).0);
-    let work = working(&sums(&l, &|_| true).0);
+    let all = total(&sums(&l, Pick::Where(&|_| true)).0);
+    let work = working(&sums(&l, Pick::Where(&|_| true)).0);
     Ok(compare::Figures {
         window: g.window,
         landed,
@@ -764,7 +764,7 @@ pub fn run(
     only: &str,
     projects: &Path,
 ) -> Result<(String, f64), Raised> {
-    let mut g = gather(root, (since, until, back_h), projects)?;
+    let mut g = gather(root, (since, until, back_h), projects, true)?;
     let flown = flown(&g)?;
     let landed = ticked::with(
         landed(&g.got.aside, g.window, only)?,

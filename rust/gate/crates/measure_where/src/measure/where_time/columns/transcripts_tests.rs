@@ -7,6 +7,11 @@ use serde_json::json;
 
 use super::*;
 
+const SESSIONS: Each = Each {
+    sessions: true,
+    agents: false,
+};
+
 fn iso(when: SystemTime) -> String {
     let epoch = when.duration_since(UNIX_EPOCH).unwrap().as_secs();
     let (year, mo, day, hour, mi, sec) = l7r_os::log::civil(epoch);
@@ -62,7 +67,7 @@ fn each_transcript_is_read_once_and_an_old_one_not_at_all() {
     let d = fixture("measure-columns-read-once", now);
     READS.with(|r| r.borrow_mut().clear());
     let window = (secs(now) - 3600.0, secs(now) + 60.0);
-    let got = read_subagents(&["s".to_owned()], &d, window);
+    let got = read_subagents(&["s".to_owned()], &d, window, SESSIONS);
     let n = reads();
     let len = |p: &str| std::fs::metadata(d.join("p").join(p)).unwrap().len();
     assert_eq!(n.get("s.jsonl"), Some(&len("s.jsonl")), "{n:?}");
@@ -86,8 +91,30 @@ fn an_unbounded_window_reads_an_old_transcript() {
     let now = SystemTime::now();
     let d = fixture("measure-columns-read-unbounded", now);
     READS.with(|r| r.borrow_mut().clear());
-    let got = read_subagents(&["s".to_owned()], &d, (f64::MIN, f64::MAX));
+    let got = read_subagents(&["s".to_owned()], &d, (f64::MIN, f64::MAX), SESSIONS);
     let n = reads();
     assert!(n["agent-old.jsonl"] > 0, "{n:?}");
     assert_eq!(got.calls["old"], 1);
+}
+
+// Red if a session's call that its files in two projects both hold were counted twice, now that each transcript's calls are summed as soon
+// as it is read, or if a reader were given the calls one by one unasked.
+#[test]
+fn a_call_in_two_projects_is_one_and_calls_are_given_only_where_asked() {
+    let now = SystemTime::now();
+    let d = fixture("measure-columns-two-projects", now);
+    std::fs::create_dir_all(d.join("q/s/subagents")).unwrap();
+    for file in ["s.jsonl", "s/subagents/agent-new.jsonl"] {
+        std::fs::copy(d.join("p").join(file), d.join("q").join(file)).unwrap();
+    }
+    let ask = |each| read_subagents(&["s".to_owned()], &d, (f64::MIN, f64::MAX), each);
+    let sums = ask(Each::default());
+    assert_eq!(sums.calls["new"], 1);
+    assert!(sums.session.is_empty() && sums.timed.is_empty());
+    let every = ask(Each {
+        sessions: true,
+        agents: true,
+    });
+    assert_eq!((every.session["s"].len(), every.timed["new"].len()), (1, 1));
+    assert_eq!((every.calls, every.tokens), (sums.calls, sums.tokens));
 }

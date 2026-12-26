@@ -22,17 +22,18 @@ use serde_json::Value;
 use super::super::super::events::ts;
 use super::super::super::lean;
 use super::super::super::shared::program;
+use super::marked::{self, TOOL_USE};
 use super::spent::{Adv, Tok, NO_MODEL};
-use super::{marked, TOOL_USE};
 
 // The source of every definition that decides a row, this crate's and the guards'. A test holds each definition to be in one of them
 // (`every_definition_that_decides_a_row_is_stamped`), so one that moves to another file brings that file here.
+// An edit of one of these files has every transcript read whole again, 9 GB for a week's report, so a file edited for other reasons
+// (`columns.rs`) holds none of them.
 // PROCESS: NONE
-const SOURCES: [&str; 16] = [
+const SOURCES: [&str; 15] = [
     include_str!("kept_rows.rs"),
     include_str!("marked.rs"),
     include_str!("spent.rs"),
-    include_str!("../columns.rs"),
     include_str!("../../lean.rs"),
     include_str!("../../events.rs"),
     include_str!("../../shared/program.rs"),

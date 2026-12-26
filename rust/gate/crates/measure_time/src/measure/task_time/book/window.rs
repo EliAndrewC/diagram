@@ -4,7 +4,7 @@
 use std::collections::{HashMap, HashSet};
 
 use super::super::super::where_time::columns::SLOT_WAIT;
-use super::{review_cat, Cell, Ix, Key, Ledger, What, PAGES};
+use super::{review_cat, Cell, Ix, Key, Ledger, Rows, What, PAGES};
 
 // The window's seconds by how many actors worked at once: a main session in its own turn or run (never a wait, the GM's or idle),
 // an agent inside one of its spans, a page session in one of its phases.
@@ -146,7 +146,7 @@ pub(super) fn headless_seconds(ix: &Ix, (lo, hi): (f64, f64)) -> HashMap<String,
 }
 
 // (key, category, target) -> seconds.
-type Own = HashMap<(Key, String, String), f64>;
+type Own = Rows<f64>;
 
 // The own path: the own clock of each builder that is a subagent, descended as a main session's is (`Ix::book_seg`) into a
 // ledger of its own, and its blocking seconds read back. A review agent's span is no builder's, and a headless builder has no

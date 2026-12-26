@@ -60,6 +60,19 @@ fn each_refusal_holds_its_task_to_that_task_s_next_handout() {
     assert_eq!(span("474", "08:23:00"), Some(t("08:23:00")));
     assert_eq!(span("486", "08:24:00"), Some(t("08:24:30")));
     assert_eq!(span("486", "08:26:00"), Some(t("08:27:00")));
+    // a bundle ends at the first handout of any of its tasks, else at the last refusal of any; a row out of time order is none after it
+    let of = |rows: &[String]| holds_in(&[rows.join("\n")]).remove(0).until;
+    let two = row("08:10:00", "memory-refused", "472 T1 T2");
+    let (one, other) = (
+        row("08:14:00", "take", "472 T1"),
+        row("08:12:00", "make", "472 T2"),
+    );
+    assert_eq!(of(&[two.clone(), other, one]), t("08:12:00"));
+    let again = |hms: &str, task: &str| row(hms, "memory-refused", &format!("472 {task}"));
+    let retried = [two, again("08:13:00", "T2"), again("08:15:00", "T1")];
+    assert_eq!(of(&retried), t("08:15:00"));
+    let early = [again("08:10:00", "T1"), row("08:09:00", "take", "472 T1")];
+    assert_eq!(of(&early), t("08:10:00"));
 }
 
 #[test]

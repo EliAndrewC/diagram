@@ -41,20 +41,21 @@ fn a_tasks_counted_lines_are_listed_by_start() {
     let mut l = book(&world).unwrap();
     let key = ("451-x".to_owned(), "T1".to_owned());
     let booked = l.ran.entry(key.clone()).or_default();
-    booked.push(ran(Kind::Compile, "lint", (5.0, 5.5), "T1"));
-    booked.push(ran(Kind::Coverage, "cover-run", (2.0, 3.0), "T1"));
-    booked.push(ran(Kind::UnitTest, "test", (1.0, 2.0), "T1"));
+    booked.push(ran(Kind::Compile, "lint", (5.0, 5.5), "T1").into());
+    booked.push(ran(Kind::Coverage, "cover-run", (2.0, 3.0), "T1").into());
+    booked.push(ran(Kind::UnitTest, "test", (1.0, 2.0), "T1").into());
     // cargo's word stands over the span: a slow build that compiled nothing, a fast one that compiled
     let said = |t0: f64, t1: f64, n: bool| Ran {
         said: Some(n),
         ..ran(Kind::Compile, "build", (t0, t1), "T1")
     };
     // two of its nine seconds waited on a build slot
-    booked.push(Ran {
+    let waited = Ran {
         waited: 2.0,
         ..said(6.0, 15.0, false)
-    });
-    booked.push(said(7.0, 7.2, true));
+    };
+    booked.push(waited.into());
+    booked.push(said(7.0, 7.2, true).into());
     let mut out = String::new();
     listing(&mut out, &l, &key);
     let rows: Vec<&str> = out.lines().filter(|r| r.starts_with("| 01-01")).collect();

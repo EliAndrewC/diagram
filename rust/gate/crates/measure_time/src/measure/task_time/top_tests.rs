@@ -3,7 +3,7 @@
 
 use super::super::super::events::ts;
 use super::super::book::tier::{Attempt, CHECK_TIER, TIER};
-use super::super::book::{Batch, Cell, Key, Ledger};
+use super::super::book::{Batch, Cell, Key, Ledger, Pick};
 use super::super::Sides;
 use super::second_tier;
 
@@ -95,7 +95,7 @@ fn rows_go_by_blocking_and_then_by_minutes() {
         |rows: Vec<(String, Cell)>| -> Vec<String> { rows.into_iter().map(|r| r.0).collect() };
     let want = ["held", "idle", "beside"];
     assert_eq!(names(super::folded(&l, &|_, _| true)), want);
-    let (cats, targets) = super::super::sums(&l, &|_| true);
+    let (cats, targets) = super::super::sums(&l, Pick::Where(&|_| true));
     assert_eq!(names(cats), want);
     let targets: Vec<String> = targets.into_iter().map(|t| t.0).collect();
     assert_eq!(targets, want.map(|c| format!("make {c}")));

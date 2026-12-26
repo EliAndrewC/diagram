@@ -312,7 +312,7 @@ fn a_segment_across_a_spans_start_is_stopped_before_it() {
     );
     let key = ("451-x".to_owned(), "T1".to_owned());
     assert_eq!(l.builders[&key], (109.0, 1));
-    let sum = |m: &HashMap<(Key, String, String), f64>| {
+    let sum = |m: &Rows<f64>| {
         let mut by: HashMap<String, f64> = HashMap::new();
         for ((k, cat, _), s) in m {
             assert_eq!(k, &key);

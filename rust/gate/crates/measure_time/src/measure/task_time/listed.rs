@@ -25,7 +25,7 @@ pub fn listing(out: &mut String, whole: &Ledger, key: &Key) {
     let Some(rans) = whole.ran.get(key).filter(|r| !r.is_empty()) else {
         return;
     };
-    let mut rows: Vec<&Ran> = rans.iter().collect();
+    let mut rows: Vec<&Ran> = rans.iter().map(|r| &**r).collect();
     rows.sort_by(|a, b| {
         a.t0.total_cmp(&b.t0)
             .then(a.tree.as_str().cmp(b.tree.as_str()))

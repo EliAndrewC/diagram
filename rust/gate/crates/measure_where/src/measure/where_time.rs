@@ -711,7 +711,7 @@ fn booked(
     } else {
         ts(since).unwrap_or(f64::MIN)
     };
-    let subs = columns::read_subagents(&sids, projects, (lo, end));
+    let subs = columns::read_subagents(&sids, projects, (lo, end), columns::Each::default());
     let window = columns::Window {
         end,
         enqueued: &subs.enqueued,

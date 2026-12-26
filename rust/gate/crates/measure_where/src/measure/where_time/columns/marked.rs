@@ -10,7 +10,10 @@
 
 use std::sync::LazyLock;
 
+use fancy_regex::Regex;
 use memchr::memmem::Finder;
+
+use super::super::super::events::re;
 
 // A line writes `"usage"`: a model call's row ([`super::spent`]'s usage rows).
 pub const USAGE: u8 = 1;
@@ -18,6 +21,10 @@ pub const USAGE: u8 = 1;
 pub const ENQUEUE: u8 = 2;
 // A line writes `"TaskStop"`, `"KillShell"`, `"queued_command"` or `"Bash"`: a tool row (`lean::tool_row`).
 pub const TOOL: u8 = 4;
+
+// The call a notice of a background run names.
+pub static TOOL_USE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"<tool-use-id>(toolu_[A-Za-z0-9_-]+)</tool-use-id>"));
 
 // Each word, quoted as a line writes it, with its mark.
 const WORDS: [(&str, u8); 6] = [

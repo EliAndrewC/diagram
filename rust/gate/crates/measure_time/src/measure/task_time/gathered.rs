@@ -10,7 +10,7 @@ use super::super::events::{is, or_s, ts, Event, Lines, Raised};
 use super::super::where_time::columns::{self, spent};
 use super::book::{self, Batch, Ledger, Page};
 use super::prepared::{self, Prepared};
-use super::{all_logs, bases, cross, headless, held, iso_of, pages, tiers};
+use super::{all_logs, bases, cross, headless, held, iso_of, pages, tiers, warm};
 
 // What the report and [`waited`] both read: the window's lines, the pool's logs and holds, the transcripts' subagents, the
 // runs, the handouts, the carries, the landings' batches and the lane's runs.
@@ -32,11 +32,13 @@ pub(super) struct Gathered {
     pub(super) caps: Vec<(f64, f64)>,
 }
 
-// The reading [`Gathered`] names, over the window from `since` to `until`, `back_h` hours read before it.
+// The reading [`Gathered`] names, over the window from `since` to `until`, `back_h` hours read before it; the model calls one by one only
+// where `calls` asks for them.
 pub(super) fn gather(
     root: &Path,
     (since, until, back_h): (&str, &str, f64),
     projects: &Path,
+    calls: bool,
 ) -> Result<Gathered, Raised> {
     let logs = all_logs(root);
     // read `back_h` hours before the window, so a landed task's tables carry its time before it (a knob: `BACK=`)
@@ -60,7 +62,12 @@ pub(super) fn gather(
     let window = (lo, got.window.1);
     let makefile = std::fs::read_to_string(root.join("Makefile")).unwrap_or_default();
     let goal = columns::default_goal(&makefile);
-    let subs = columns::read_subagents(&sids, projects, got.window);
+    // an agent's calls are asked one by one only where a warm brief splits them
+    let each = columns::Each {
+        sessions: calls,
+        agents: calls && warm::any(&pools),
+    };
+    let subs = columns::read_subagents(&sids, projects, got.window, each);
     let w = columns::Window {
         end: got.window.1,
         enqueued: &subs.enqueued,
@@ -135,7 +142,7 @@ pub fn waited(
     ) else {
         return Ok(Vec::new());
     };
-    let g = gather(root, (&iso_of(lo), &iso_of(hi), back_h), projects)?;
+    let g = gather(root, (&iso_of(lo), &iso_of(hi), back_h), projects, false)?;
     let out = pieces.iter().map(|p| waited_in(&g, *p)).collect();
     g.got.stream.whole()?;
     Ok(out)
@@ -199,10 +206,11 @@ pub(super) fn booked(g: &mut Gathered, flown: &Flown) -> Result<(Ledger, Ledger)
     book::lane::book(&mut l, &got.aside, &g.lanes, batches, window);
     // a handout held past the memory line blocks its task from the refusal to its next handout
     let held = book::memheld::holds_in(&g.pools);
-    let once: BTreeSet<String> = Lines::from(&got.stream)
-        .each()
-        .map(|e| or_s(&e, "feature"))
-        .collect();
+    let mut once: BTreeSet<String> = BTreeSet::new();
+    // put in one by one: a set collected holds every line's in a list first, 28 MB of a week's
+    for e in Lines::from(&got.stream).each() {
+        once.insert(or_s(&e, "feature"));
+    }
     let features: Vec<String> = once.into_iter().collect();
     book::memheld::book(&mut whole, &held, &features, got.window);
     book::memheld::book(&mut l, &held, &features, window);

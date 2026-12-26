@@ -11,7 +11,7 @@ use std::fmt::Write as _;
 use super::super::where_time::columns::ran::{self, Counts};
 use super::super::where_time::columns::spent::Tok;
 use super::super::where_time::columns::SLOT_WAIT;
-use super::book::{Cell, Key, Ledger};
+use super::book::{self, Cell, Key, Ledger, Pick};
 use super::sized::{Lines, Size};
 use super::turns::{Turns, Unbooked};
 use super::{is_gm, m, pct, CARRY};
@@ -166,13 +166,14 @@ fn all(t: &Tok) -> f64 {
 
 // The compiles, test runs and other steps that the runs of the tasks `keys` held, counted by kind, and the number of their make runs.
 fn counts_of(l: &Ledger, keys: &[Key]) -> (Counts, usize) {
-    let makes = l
-        .runs
+    let makes = keys
         .iter()
-        .filter(|((k, t), _)| keys.contains(k) && t.starts_with("make "))
+        .flat_map(|k| l.runs_of(Pick::Key(k)))
+        .filter(|(t, _)| t.starts_with("make "))
         .map(|(_, n)| n)
         .sum();
     let rans = keys.iter().filter_map(|k| l.ran.get(k)).flatten();
+    let rans = rans.map(|r| &**r);
     (ran::counts(rans), makes)
 }
 
@@ -379,22 +380,19 @@ fn grouped(cats: &[(String, Cell)]) -> String {
 
 // The seconds of the builders' OWN PATH by category, the largest first, over the keys that `pick` takes. They stand in the cells' `min`.
 #[must_use]
-pub fn own_cats(l: &Ledger, pick: &dyn Fn(&Key) -> bool) -> Vec<(String, Cell)> {
+pub fn own_cats(l: &Ledger, pick: Pick) -> Vec<(String, Cell)> {
     cats_of(&l.own, pick)
 }
 
 // The same of the stretches in which the builders were stopped.
-pub fn stopped_cats(l: &Ledger, pick: &dyn Fn(&Key) -> bool) -> Vec<(String, Cell)> {
+pub fn stopped_cats(l: &Ledger, pick: Pick) -> Vec<(String, Cell)> {
     cats_of(&l.stopped, pick)
 }
 
 // The rows of either of those two maps.
-fn cats_of(
-    map: &HashMap<(Key, String, String), f64>,
-    pick: &dyn Fn(&Key) -> bool,
-) -> Vec<(String, Cell)> {
+fn cats_of(map: &book::Rows<f64>, pick: Pick) -> Vec<(String, Cell)> {
     let mut by: HashMap<&str, f64> = HashMap::new();
-    for ((_, cat, _), s) in map.iter().filter(|((k, _, _), _)| pick(k)) {
+    for (cat, _, s) in book::picked(map, pick) {
         *by.entry(cat).or_default() += s;
     }
     let mut rows: Vec<(String, Cell)> = by
@@ -413,7 +411,7 @@ fn cats_of(
 }
 
 // A way to read category rows from a ledger, for the keys that a pick takes.
-type Rows = dyn Fn(&Ledger, &dyn Fn(&Key) -> bool) -> Vec<(String, Cell)>;
+type Rows = dyn Fn(&Ledger, Pick) -> Vec<(String, Cell)>;
 
 // Writes one table by group: a row for each landed task over its whole time, and last the window's tasks' side.
 fn grouped_table(
@@ -433,10 +431,10 @@ fn grouped_table(
             "| {} {} | {}",
             k.0,
             k.1,
-            grouped(&rows(whole, &|x| x == k))
+            grouped(&rows(whole, Pick::Key(k)))
         );
     }
-    let side = rows(l, &|x| !super::is_tier(x));
+    let side = rows(l, Pick::Where(&|x| !super::is_tier(x)));
     let _ = writeln!(out, "| the window, the tasks' side | {}\n", grouped(&side));
 }
 
@@ -447,7 +445,7 @@ pub fn groups(out: &mut String, ledgers: (&Ledger, &Ledger), landed: &[(f64, Key
         out,
         "## Each landed task's minutes by group, each its % of the task (451 T512)\n\n{GROUPING}\n\nMachine minutes (overlapping):\n\n"
     );
-    let machine = |l: &Ledger, pick: &dyn Fn(&Key) -> bool| super::sums(l, pick).0;
+    let machine = |l: &Ledger, pick: Pick| super::sums(l, pick).0;
     grouped_table(out, ledgers, landed, ("working minutes", &machine));
     out.push_str(OWN_PATH);
     grouped_table(out, ledgers, landed, ("own-path minutes", &own_cats));
@@ -471,7 +469,7 @@ pub const OWN_PATH: &str = "On its own path: each builder's own clock, each seco
 
 // Writes a landed task's own path by category, and how long its builders were stopped.
 pub fn own_table(out: &mut String, whole: &Ledger, key: &Key) {
-    let rows = own_cats(whole, &|x| x == key);
+    let rows = own_cats(whole, Pick::Key(key));
     let all = rows.iter().fold(0.0, |a, (_, c)| a + c.min);
     let _ = write!(
         out,
@@ -481,7 +479,7 @@ pub fn own_table(out: &mut String, whole: &Ledger, key: &Key) {
     for (cat, c) in &rows {
         let _ = writeln!(out, "| {cat} | {} | {} |", m(c.min), pct(c.min, all));
     }
-    let stopped = stopped_cats(whole, &|x| x == key);
+    let stopped = stopped_cats(whole, Pick::Key(key));
     let each: Vec<String> = stopped
         .iter()
         .map(|(c, v)| format!("{c} {}", m(v.min)))
@@ -504,6 +502,7 @@ pub fn line(whole: &Ledger, key: &Key, cats: &[(String, Cell)], x: &Extra) -> St
         .iter()
         .filter_map(|k| whole.ran.get(k))
         .flatten()
+        .map(|r| &**r)
         .collect();
     let step = |s: &str| rans.iter().filter(|r| r.step == s).count();
     let c = cells(whole, key, x);

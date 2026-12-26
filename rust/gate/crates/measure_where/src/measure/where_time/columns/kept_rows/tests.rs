@@ -3,7 +3,7 @@ use std::io::Write as _;
 use serde_json::json;
 
 use super::super::spent::Tokens;
-use super::super::{read_subagents, READS};
+use super::super::{read_subagents, Each, READS};
 use super::*;
 
 fn usage(id: &str, sec: u32, out: u32, content: &Value) -> String {
@@ -134,9 +134,13 @@ fn a_second_report_reads_only_what_was_added() {
     std::fs::write(&main, every_kind() + "\n").unwrap();
     std::fs::write(&agent, usage("n1", 1, 3, &json!([])) + "\n").unwrap();
     std::fs::write(d.join("p/s/subagents/agent-a.meta.json"), "{}").unwrap();
+    let each = Each {
+        sessions: true,
+        agents: true,
+    };
     let ask = || {
         READS.with(|r| r.borrow_mut().clear());
-        let got = read_subagents(&["s".to_owned()], &d, (0.0, f64::MAX));
+        let got = read_subagents(&["s".to_owned()], &d, (0.0, f64::MAX), each);
         let read = |p: &Path| READS.with(|r| r.borrow()[p]);
         (got, read(&main), read(&agent))
     };

@@ -7,7 +7,7 @@ use serde_json::json;
 
 use super::super::book::Key;
 use super::super::turns::{self, Turns};
-use super::{key_at, segments, Timed, Warm};
+use super::{any, key_at, segments, Timed, Warm};
 use crate::measure::events::{ts, Event, Word};
 use crate::measure::where_time::columns::spent::Tok;
 use crate::measure::where_time::columns::Agent;
@@ -185,6 +185,8 @@ fn a_pool_log_with_no_warm_brief_splits_nothing() {
         landed: &[],
     };
     assert!(segments(&w, &agents(), &feature()).is_empty());
+    // so the report asks no agent's calls one by one, where a warm brief has it ask for them
+    assert!(!any(&[POOL.replace("warm", "fresh")]) && any(&[POOL.to_owned()]));
 }
 
 // A builder with no call, no feature or no brief naming its task is no chain's root; a bundle brief none of whose tasks landed

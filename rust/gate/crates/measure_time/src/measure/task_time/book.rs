@@ -33,83 +33,8 @@ use std::rc::Rc;
 
 use super::super::events::{get, is, or_s, Event, Lines, Raised, Word, IDLE_CAP_S};
 
-use super::super::where_time::columns::{Agent, Ran, Runs, SLOT_WAIT};
+use super::super::where_time::columns::{Agent, Runs, SLOT_WAIT};
 use super::program;
-
-// The time booked to one (key, category, target).
-#[derive(Debug, Default, Clone, Copy, PartialEq)]
-pub struct Cell {
-    // Machine seconds.
-    pub min: f64,
-    // Blocking seconds.
-    pub block: f64,
-    // The part of the blocking that was a foreground run in its actor, which could have run in the background.
-    pub fg: f64,
-}
-
-// What the booking found.
-#[derive(Debug, Default)]
-pub struct Ledger {
-    // By (key, category, target), the target empty where there is none.
-    pub cells: HashMap<(Key, String, String), Cell>,
-    // The number of runs by (key, target).
-    pub runs: HashMap<(Key, String), usize>,
-    // The category that a target's runs are booked to, their phases left out.
-    pub books_to: HashMap<String, String>,
-    // Seconds a wait was held by work that blocked no task, by that work's category.
-    pub free: HashMap<String, f64>,
-    // The seconds of the window in which 0, 1, 2 and 3 or more actors worked at once. The minutes overlap, and this says how much.
-    pub at_once: [f64; 4],
-    // Each task's builders: their seconds in the window and how many they were. The seconds are those of the spans between a builder's
-    // start and stop lines, without the time it was stopped, and never what the builder's own report says, which has been far off. A
-    // builder that runs as a session of its own has no such lines; its seconds are its session's, without waits on the GM and idle hours.
-    pub builders: HashMap<Key, (f64, usize)>,
-    // The builds, tests and other counted steps that each key's runs held.
-    pub ran: HashMap<Key, Vec<Ran>>,
-    // Seconds of the builders' OWN PATH by (key, category, target): each second of a builder's clock is booked once, to what its next
-    // step waited on. Its background work is not on the path, and a builder that runs as a session of its own has none here.
-    pub own: HashMap<(Key, String, String), f64>,
-    // The same for the stretches in which a builder was stopped, which are not on its path.
-    pub stopped: HashMap<(Key, String, String), f64>,
-    // By run id, each wait loop that blocked a task, or was still in flight in a wait after its builder had reported ([`loops`]).
-    pub loops: HashMap<String, Loop>,
-}
-
-impl Ledger {
-    fn add(&mut self, key: &Key, cat: &str, target: &str, c: Cell) {
-        let e = self
-            .cells
-            .entry((key.clone(), cat.to_owned(), target.to_owned()))
-            .or_default();
-        e.min += c.min;
-        e.block += c.block;
-        e.fg += c.fg;
-    }
-
-    // Adds the time of `o`, another stretch of the same window. What is counted is no part of it (`days`).
-    fn add_time(&mut self, o: &Self) {
-        for ((key, cat, target), c) in &o.cells {
-            self.add(key, cat, target, *c);
-        }
-        for (cat, secs) in &o.free {
-            *self.free.entry(cat.clone()).or_default() += secs;
-        }
-        for (n, secs) in self.at_once.iter_mut().zip(o.at_once) {
-            *n += secs;
-        }
-        for (own, more) in [(&mut self.own, &o.own), (&mut self.stopped, &o.stopped)] {
-            for (k, secs) in more {
-                *own.entry(k.clone()).or_default() += secs;
-            }
-        }
-        for (id, more) in &o.loops {
-            match self.loops.get_mut(id) {
-                Some(row) => row.add(more),
-                None => drop(self.loops.insert(id.clone(), more.clone())),
-            }
-        }
-    }
-}
 
 // A phase of a page session. A detached runner starts it, so no Bash run holds it.
 #[derive(Debug, Clone, PartialEq)]
@@ -921,6 +846,7 @@ fn counted(ix: &Ix, (lo, hi): (f64, f64), headless: &HashMap<String, f64>, l: &m
             ran.extend(r.split.ran.iter().cloned());
         }
     }
+    l.ran.values_mut().for_each(Vec::shrink_to_fit);
     builder_minutes(ix, (lo, hi), headless, l);
 }
 
@@ -929,6 +855,8 @@ mod clue;
 mod days;
 pub use days::book_from;
 mod gates;
+mod ledger;
+pub use ledger::{picked, Cell, Ledger, Pick, Rows};
 pub mod loops;
 pub use loops::Loop;
 pub mod lane;

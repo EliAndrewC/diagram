@@ -40,7 +40,7 @@ use l7r_text::layout::common_git_dir;
 use super::super::events::{is, names, or_s, t_of, ts, Event, Raised};
 use super::super::reply;
 use super::super::where_time::columns::{self, spent, Run, Runs, Subagents};
-use super::book::{self, actor, ran, review_cat, run_cat};
+use super::book::{self, actor, ran, review_cat, run_cat, Pick};
 use super::{all_logs, bases, held, iso_of, load, sums, tiers};
 use crate::Reply;
 
@@ -185,7 +185,7 @@ impl Read<'_> {
             carried: &HashMap::new(),
             lanes: &[],
         })?;
-        let mut rows: Vec<(String, f64)> = sums(&ledger, &|_| true)
+        let mut rows: Vec<(String, f64)> = sums(&ledger, Pick::Where(&|_| true))
             .0
             .into_iter()
             .map(|(cat, c)| (cat, c.min))
@@ -535,7 +535,7 @@ pub fn view(root: &Path, projects: &Path, now: f64, back_h: Option<f64>) -> Resu
     sids.sort();
     sids.dedup();
     let span = (lo, now);
-    let subs = columns::read_subagents(&sids, projects, span);
+    let subs = columns::read_subagents(&sids, projects, span, columns::Each::default());
     let queued = &subs.enqueued;
     let goal =
         columns::default_goal(&std::fs::read_to_string(root.join("Makefile")).unwrap_or_default());

@@ -28,16 +28,15 @@
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
-use std::path::Path;
-use std::sync::LazyLock;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
-use fancy_regex::Regex;
 use l7r_base::make::DEFAULT_GOAL;
 use l7r_event_log::guards::event_log_hooks::bucket_of;
 use serde_json::Value;
 
 use super::super::events::{
-    cmp_f, fixed, get, is, names, or_s, re, t_of, ts, Event, Lines, Raised, Tally, Word,
+    cmp_f, fixed, get, is, names, or_s, t_of, ts, Event, Lines, Raised, Tally, Word,
 };
 use super::super::feature_report::tables::OLD_FEATURE_STEP;
 use super::task_at;
@@ -61,9 +60,6 @@ pub const RUN_COLUMNS: [&str; 11] = [
 ];
 // The runs table's column of the background minutes, already in their buckets.
 pub const BACKGROUND: &str = "in the background";
-
-static TOOL_USE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"<tool-use-id>(toolu_[A-Za-z0-9_-]+)</tool-use-id>"));
 
 // A line's frozen `cat` read as a table bucket, for a line with no `make`: a past log's `quick test` and `test file` are tests.
 #[must_use]
@@ -164,7 +160,7 @@ pub fn default_goal(makefile: &str) -> String {
 // booked open to the window's end. `KillShell` is another name of the tool.
 #[must_use]
 pub fn stopped(sids: &[String], projects: &Path) -> HashMap<String, String> {
-    read_subagents(sids, projects, (f64::MIN, f64::MAX)).stopped
+    read_subagents(sids, projects, (f64::MIN, f64::MAX), Each::default()).stopped
 }
 
 #[cfg(test)]
@@ -212,64 +208,111 @@ pub struct Subagents {
     pub commands: HashMap<Word, Word>,
 }
 
+// Which model calls [`read_subagents`] gives one by one, beside their sums: a week's are tens of megabytes, so each reader names what it reads.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Each {
+    // Each main session's: [`Subagents::session`].
+    pub sessions: bool,
+    // Each agent's: [`Subagents::timed`].
+    pub agents: bool,
+}
+
+impl Subagents {
+    // One transcript's calls, read whole, added as sums and, where `each` asks for them, one by one.
+    fn fold(&mut self, mut read: spent::Tokens, each: Each) {
+        self.calls.extend(read.calls());
+        self.models.extend(read.models());
+        self.tokens.extend(read.sums());
+        if each.sessions {
+            self.session.extend(read.session());
+        }
+        if each.agents {
+            self.timed.extend(read.timed());
+        }
+    }
+}
+
 // Everything the reports read of the transcripts, in one pass, so that each is read once a report; one last written before `window`
 // is not read at all ([`SLACK_S`]). What a transcript says is kept beside it, so a later report reads only what was added since
-// ([`kept_rows`]).
+// ([`kept_rows`]). Its calls are folded into sums as soon as the last file of its name is read, so no more than one's are held by their
+// messages; `each` says which are given one by one too.
 //
 // A subagent's background run is ended by `queued`: the `queued_command` attachment of its transcript naming its `<tool-use-id>`,
 // the first kept. A subagent has no prompt line and its session's transcript no enqueue row for it, so without this a builder's
 // background run would be open to the window's end. The attachment's time was measured to be within 30 ms of the run's end.
 #[must_use]
-pub fn read_subagents(sids: &[String], projects: &Path, window: (f64, f64)) -> Subagents {
-    let (mut out, mut queued, mut commands) = (HashMap::new(), HashMap::new(), HashMap::new());
-    let mut enqueued = HashMap::new();
-    let mut tokens = spent::Tokens::default();
-    for sid in sids {
-        for project in names(projects) {
-            let dir = projects.join(&project);
-            let subs = dir.join(sid).join("subagents");
-            let mut files = vec![dir.join(format!("{sid}.jsonl"))];
-            files.extend(names(&subs).into_iter().map(|n| subs.join(n)));
-            for (i, path) in files.into_iter().enumerate() {
-                // a transcript last written before the window is not read, its agent or session still named with no calls
-                if before(&path, window.0) {
-                    tokens.read(&path, "", window);
-                    continue;
-                }
-                let Some(rows) = kept_rows::of_file(&path, &dir.join(sid), i == 0) else {
-                    continue;
-                };
-                tokens.add(&path, &rows, window);
-                for row in rows.each() {
-                    match row {
-                        Said::Enqueued(id, at) => {
-                            enqueued.entry(id).or_insert(at);
-                        }
-                        Said::Queued(id, at) => {
-                            queued.entry(id).or_insert(at);
-                        }
-                        Said::Command(id, kept) => {
-                            commands.insert(id.as_str().into(), kept.into());
-                        }
-                        Said::Stopped(id, task) => {
-                            out.insert(id, task);
-                        }
-                        Said::Usage(_) => {}
-                    }
-                }
-            }
+pub fn read_subagents(
+    sids: &[String],
+    projects: &Path,
+    window: (f64, f64),
+    each: Each,
+) -> Subagents {
+    let mut out = Subagents::default();
+    let files = transcripts(sids, projects);
+    // a session or an agent may have a file in two projects, and a message that both hold is one call: how many are left to read of each
+    let mut left: HashMap<String, usize> = HashMap::new();
+    let name = |path: &Path| kept_rows::stem(path).unwrap_or_default().to_owned();
+    for (path, _) in &files {
+        *left.entry(name(path)).or_default() += 1;
+    }
+    let mut open: HashMap<String, spent::Tokens> = HashMap::new();
+    for (path, session) in files {
+        let whose = name(&path);
+        let tokens = open.entry(whose.clone()).or_default();
+        // a transcript last written before the window is not read, its agent or session still named with no calls
+        if before(&path, window.0) {
+            tokens.read(&path, "", window);
+        } else if let Some(rows) =
+            kept_rows::of_file(&path, &session, path.parent() == session.parent())
+        {
+            tokens.add(&path, &rows, window);
+            out.take(&rows);
+        }
+        let n = left.entry(whose.clone()).or_default();
+        *n -= 1;
+        if *n == 0 {
+            out.fold(open.remove(&whose).unwrap_or_default(), each);
         }
     }
-    Subagents {
-        enqueued,
-        stopped: out,
-        queued,
-        calls: tokens.calls(),
-        session: tokens.session(),
-        models: tokens.models(),
-        tokens: tokens.sums(),
-        timed: tokens.timed(),
-        commands,
+    out
+}
+
+// The files of the sessions `sids` under `projects`, each with its session's directory: a session's own transcript, then its agents'.
+fn transcripts(sids: &[String], projects: &Path) -> Vec<(PathBuf, PathBuf)> {
+    let projects: Vec<PathBuf> = names(projects).iter().map(|p| projects.join(p)).collect();
+    let mut out = Vec::new();
+    for sid in sids {
+        for dir in &projects {
+            let session = dir.join(sid);
+            let subs = session.join("subagents");
+            out.push((dir.join(format!("{sid}.jsonl")), session.clone()));
+            let agents = names(&subs).into_iter();
+            out.extend(agents.map(|n| (subs.join(n), session.clone())));
+        }
+    }
+    out
+}
+
+impl Subagents {
+    // What the rows of one transcript say of its runs.
+    fn take(&mut self, rows: &kept_rows::Rows) {
+        for row in rows.each() {
+            match row {
+                Said::Enqueued(id, at) => {
+                    self.enqueued.entry(id).or_insert(at);
+                }
+                Said::Queued(id, at) => {
+                    self.queued.entry(id).or_insert(at);
+                }
+                Said::Command(id, kept) => {
+                    self.commands.insert(id.as_str().into(), kept.into());
+                }
+                Said::Stopped(id, task) => {
+                    self.stopped.insert(id, task);
+                }
+                Said::Usage(_) => {}
+            }
+        }
     }
 }
 
@@ -403,8 +446,8 @@ pub struct Split {
     // (category, its spans), in [`PHASE_COLUMNS`]' order.
     pub parts: Parts,
     // Its counted lines ([`ran::kind`]: every compile, unit-test run, coverage run and link heal), a `make task-time` count and
-    // listing beside its minutes.
-    pub ran: Vec<Ran>,
+    // listing beside its minutes. Shared with the ledgers that list them: a week's copied into two were most of what the booking added.
+    pub ran: Vec<Rc<Ran>>,
 }
 
 impl Split {
@@ -425,13 +468,16 @@ impl Split {
                 .filter(|(c, _)| *c == col)
                 .flat_map(|(_, s)| s.iter().copied())
                 .collect();
-            let own = minus(&union(spans), &taken);
+            let mut own = minus(&union(spans), &taken);
             if own.is_empty() {
                 continue;
             }
             taken = union(taken.into_iter().chain(own.iter().copied()).collect());
+            // a list grown for one holds room for four
+            own.shrink_to_fit();
             parts.push((col, own));
         }
+        parts.shrink_to_fit();
         Self {
             parts,
             ran: Vec::new(),
@@ -643,20 +689,23 @@ pub fn runs<'l>(
 //
 // A carry line's `t0` or `t1` that cannot be read.
 fn carry_trees(out: &mut Runs, aside: Lines) -> Result<(), Raised> {
+    // each session's carries, in the runs' order: a week has a few of them among 197 thousand runs
+    let mut carries: HashMap<String, Vec<usize>> = HashMap::new();
+    for (i, r) in out.runs.iter().enumerate() {
+        if r.makes.iter().any(|m| m == "carry") {
+            carries.entry(r.sid.to_string()).or_default().push(i);
+        }
+    }
     for p in aside
         .each()
         .filter(|p| is(p, "ev", "Phase") && is(p, "src", "overlap") && is(p, "step", "carry"))
     {
         let p = &*p;
         let (a, b) = (ts(&or_s(p, "t0"))?, ts(&or_s(p, "t1"))?);
-        let sid = or_s(p, "sid");
-        if let Some(r) = out.runs.iter_mut().find(|r| {
-            r.sid == sid
-                && r.tree.is_empty()
-                && r.makes.iter().any(|m| m == "carry")
-                && r.t0 <= a
-                && b <= r.t1
-        }) {
+        let own = carries.get(&or_s(p, "sid")).into_iter().flatten();
+        let held = |r: &Run| r.tree.is_empty() && r.t0 <= a && b <= r.t1;
+        if let Some(r) = own.copied().find(|i| held(&out.runs[*i])) {
+            let r = &mut out.runs[r];
             let clone = or_s(p, "clone");
             let name = clone.trim_end_matches('/').rsplit('/').next();
             r.tree = name.unwrap_or("").into();
