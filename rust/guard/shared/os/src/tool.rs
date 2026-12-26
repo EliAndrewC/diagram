@@ -6,7 +6,8 @@ use std::fs::File;
 use std::io::{Read, Write};
 use std::os::unix::process::CommandExt;
 use std::path::Path;
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Stdio};
+use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 // What a tool answered.
@@ -292,8 +293,13 @@ fn asked(mut program: Command, dir: &Path, args: &[&str], stdin: &str) -> std::i
     ))
 }
 
+// How long past its limit a program is still waited for: to end on its TERM ([`within`]), or its output to close ([`ask_within`]).
+// PROCESS: NONE (a guess, long enough for git to take its lock files away on TERM and short beside every limit asked)
+const GRACE: Duration = Duration::from_millis(500);
+
 // Whether `program args`, run quiet in `dir`, exits 0 within `limit`. At the limit its own process group is sent TERM, as `timeout`
-// would send it; `timeout` itself is not used, since starting it costs about 100 ms a call.
+// would send it, and KILL where the program still runs [`GRACE`] later, so one that ignores TERM cannot hold the caller. `timeout`
+// itself is not used, since starting it costs about 100 ms a call.
 #[must_use]
 pub fn within(dir: &Path, program: &str, args: &[&str], limit: Duration) -> bool {
     #[cfg(any(test, feature = "testkit"))]
@@ -311,26 +317,37 @@ pub fn within(dir: &Path, program: &str, args: &[&str], limit: Duration) -> bool
     ) else {
         return false;
     };
+    if let Some(done) = ended(&mut child, limit) {
+        return done.success();
+    }
+    // the group it leads, by kill(2): no `kill` program to fail at the process limit, never group 0 or 1
+    let group = crate::signal::Target::Group(child.id());
+    crate::signal::send(group, crate::signal::SIGTERM);
+    if ended(&mut child, GRACE).is_none() {
+        // not yet waited for, so its pid, and the group's, is still its own
+        crate::signal::send(group, crate::signal::SIGKILL);
+        let _ = child.wait();
+    }
+    false
+}
+
+// How `child` ended, looked at every millisecond for `limit`; none where it still runs then.
+fn ended(child: &mut Child, limit: Duration) -> Option<std::process::ExitStatus> {
     let start = Instant::now();
     loop {
         if let Ok(Some(done)) = child.try_wait() {
-            return done.success();
+            return Some(done);
         }
         if start.elapsed() >= limit {
-            // the group it leads, by kill(2): no `kill` program to fail at the process limit, never group 0 or 1
-            crate::signal::send(
-                crate::signal::Target::Group(child.id()),
-                crate::signal::SIGTERM,
-            );
-            let _ = child.wait();
-            return false;
+            return None;
         }
         std::thread::sleep(Duration::from_millis(1));
     }
 }
 
 // [`ask`] with no stdin and a limit, past which the program is killed and what it said so far is its answer, its code -1. `timeout` is
-// not used, for the reason [`within`] gives.
+// not used, for the reason [`within`] gives. A process the program left behind with its output open is waited for to the limit and
+// [`GRACE`] at most, and not killed: the answer is then what was said by that time, under the program's own code where it had ended.
 #[must_use]
 pub fn ask_within(dir: &Path, program: &str, args: &[&str], limit: Duration) -> Said {
     said_within(command(program), dir, args, limit)
@@ -358,35 +375,62 @@ fn said_within(mut program: Command, dir: &Path, args: &[&str], limit: Duration)
     let out = collect(child.stdout.take());
     let err = collect(child.stderr.take());
     let start = Instant::now();
-    let code = loop {
-        if let Ok(Some(done)) = child.try_wait() {
-            break done.code().unwrap_or(-1);
-        }
-        if start.elapsed() >= limit {
+    let code = ended(&mut child, limit).map_or_else(
+        || {
             let _ = child.kill();
             let _ = child.wait();
-            break -1;
-        }
-        std::thread::sleep(Duration::from_millis(1));
-    };
+            -1
+        },
+        |done| done.code().unwrap_or(-1),
+    );
+    let left = limit.saturating_sub(start.elapsed()) + GRACE;
+    let closing = Instant::now();
     Said {
         code,
-        out: out.join().unwrap_or_default(),
-        err: err.join().unwrap_or_default(),
+        out: out.text(closing, left),
+        err: err.text(closing, left),
+    }
+}
+
+// A pipe being read on a thread of its own, and what it has given so far.
+struct Collected {
+    said: Arc<Mutex<Vec<u8>>>,
+    reader: std::thread::JoinHandle<()>,
+}
+
+impl Collected {
+    // What the pipe gave, once it is read to its end or `left` has passed since `from`, whichever is first.
+    fn text(self, from: Instant, left: Duration) -> String {
+        while !self.reader.is_finished() && from.elapsed() < left {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        let said = self.said.lock().unwrap_or_else(PoisonError::into_inner);
+        String::from_utf8_lossy(&said)
+            .trim_end_matches('\n')
+            .to_owned()
     }
 }
 
 // A pipe read to its end on a thread of its own, so that a full pipe cannot stall the wait on its writer.
-fn collect<P: Read + Send + 'static>(pipe: Option<P>) -> std::thread::JoinHandle<String> {
-    std::thread::spawn(move || {
-        let mut out = Vec::new();
+fn collect<P: Read + Send + 'static>(pipe: Option<P>) -> Collected {
+    let said = Arc::new(Mutex::new(Vec::new()));
+    let kept = Arc::clone(&said);
+    let reader = std::thread::spawn(move || {
+        let mut chunk = [0; 8192];
         if let Some(mut p) = pipe {
-            let _ = p.read_to_end(&mut out);
+            loop {
+                let read = p.read(&mut chunk);
+                let again = matches!(&read, Err(e) if e.kind() == std::io::ErrorKind::Interrupted);
+                let n = read.unwrap_or(0);
+                let mut kept = kept.lock().unwrap_or_else(PoisonError::into_inner);
+                kept.extend_from_slice(&chunk[..n]);
+                if n == 0 && !again {
+                    break;
+                }
+            }
         }
-        String::from_utf8_lossy(&out)
-            .trim_end_matches('\n')
-            .to_owned()
-    })
+    });
+    Collected { said, reader }
 }
 
 // `flock(1)`'s `mode` on an open file: the lock belongs to that open file, which the caller holds. It is asked in this process, and a
@@ -709,6 +753,42 @@ mod tests {
             &["5"],
             Duration::from_millis(20)
         ));
+    }
+
+    // Catches a hook held for as long as its program runs, where the program ignores the TERM it is sent at its limit.
+    #[test]
+    fn a_quiet_tool_that_ignores_term_is_killed_after_the_grace() {
+        let d = crate::tempdir::TempDir::new("ignores-term");
+        let script = "trap '' TERM; : > trapped; sleep 8; : > lived";
+        let start = std::time::Instant::now();
+        // a limit a loaded host's `sh` sets its trap well within
+        assert!(!within(
+            d.path(),
+            "sh",
+            &["-c", script],
+            Duration::from_secs(2)
+        ));
+        assert!(start.elapsed() < Duration::from_secs(6));
+        assert!(d.path().join("trapped").exists() && !d.path().join("lived").exists());
+    }
+
+    // Catches a hook held by a process its program left behind with the output pipe open: past the limit what was said is the answer,
+    // whether the program was killed there or had ended by itself.
+    #[test]
+    fn a_tool_whose_child_keeps_its_output_open_is_waited_for_no_longer_than_its_limit() {
+        let d = crate::tempdir::TempDir::new("output-open");
+        for (last, code) in [("wait", -1), ("exit 3", 3)] {
+            let script = format!("sleep 8 & echo $! > left; echo out; {last}");
+            let start = std::time::Instant::now();
+            let said = ask_within(d.path(), "sh", &["-c", &script], Duration::from_secs(2));
+            let took = start.elapsed();
+            let left = std::fs::read_to_string(d.path().join("left")).unwrap();
+            let left = crate::signal::Target::Process(left.trim().parse().unwrap());
+            // still running: neither its end nor a kill of it is what closed the wait
+            assert!(crate::signal::send(left, crate::signal::SIGKILL));
+            assert!(took < Duration::from_secs(6));
+            assert_eq!((said.code, said.out.as_str()), (code, "out"));
+        }
     }
 
     #[test]

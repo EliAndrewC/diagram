@@ -344,7 +344,8 @@ Work in {work}. `make layout-restore STEP=cutover` unparks it.",
 }
 
 // The seconds an edit's automatic sync-in may take in all, a GUESS: past them it is ended and the edit refused as on a stale base. The
-// script's own waits under `--hook`, `SYNC_FETCH_SECS` and `SYNC_HOOK_LOCK_WAIT`, must end inside it with room for the merge.
+// script's own waits under `--hook`, `SYNC_FETCH_SECS` and `SYNC_HOOK_LOCK_WAIT`, must end inside it with room for the merge. One that
+// does not end on the TERM it is sent then is killed half a second later (`l7r_os::tool::within`).
 // PROCESS: SYNC_IN_LOCK_BOUNDED.stale_base_synced_first
 const SYNC_BOUND_S: u64 = 25;
 

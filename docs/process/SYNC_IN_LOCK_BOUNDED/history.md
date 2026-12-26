@@ -136,3 +136,14 @@
 - **Rejected**: the checkout standing on the branch `develop`: each swap of the branch would leave it reading as changed.
 - **Rejected**: the promotion moving the checkout itself: it would wait on the lock for as long as a render draws.
 - **Reopens**: `.render-sync.status` reading `HELD` across two promotions running, or a session's guard broken by a script `develop` took.
+
+## 2026-12-26: a sync that ignores its end is killed (S1233)
+
+- **Weighed**: a further attempt after commit 8da94f7ad4, 477 T184, 477 T188, 477 T189 and 494 T45, not enough because a plain
+  bug: each dealt with one step of the sync, the lock, the gate's build or the fetch, while the 25 s around the whole sent TERM and
+  then waited with no bound, so a sync that ignored TERM would have held the edit for as long as it ran. Found by reading (505 T58)
+  and shown by a test; no such run is known.
+- **Taken**: `stale_base_synced_first`, its words and its 25 s unchanged; what still runs 500 ms after the TERM (a GUESS, `GRACE`) is
+  sent KILL.
+- **Rejected**: KILL at once: git takes its lock files away on TERM, and a lock file left behind stops the next sync.
+- **Reopens**: a lock file of git's found left in the coordinator's tree by a sync ended at its bound.

@@ -234,6 +234,10 @@
     },
     {
       "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "S1233"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
       "name": "S1497"
     },
     {
@@ -259,6 +263,14 @@
     {
       "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
       "name": "477 T184"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "477 T188"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "477 T189"
     },
     {
       "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
@@ -295,6 +307,10 @@
     {
       "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
       "name": "500 T92"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "505 T58"
     },
     {
       "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
@@ -339,6 +355,10 @@
     {
       "file": "docs/process/SYNC_IN_LOCK_BOUNDED/ident.json",
       "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/ident.json",
+      "name": "S1233"
     },
     {
       "file": "docs/process/SYNC_IN_LOCK_BOUNDED/measurements.jsonl",
