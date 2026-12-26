@@ -409,6 +409,7 @@
     "docs/process/PROCEDURE_BY_TASK_KIND/why.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
@@ -2418,6 +2419,14 @@
       "name": "S1856"
     },
     {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",
+      "name": "S1839"
+    },
+    {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/quiz/2026-12-12T16-15-08Z/answers-no-history.md",
       "name": "451 T84"
     },
@@ -2749,6 +2758,10 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
     },
     {

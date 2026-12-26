@@ -330,6 +330,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "S1992"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
+      "name": "S1992"
     }
   ],
   "rules": [

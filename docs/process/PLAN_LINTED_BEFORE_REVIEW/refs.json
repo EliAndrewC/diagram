@@ -537,6 +537,10 @@
       "name": "451 T337"
     },
     {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
+      "name": "S2002"
+    },
+    {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/why.md",
       "name": "docs/process/BUILDER_STOPS_READY_TO_LAND"
     },

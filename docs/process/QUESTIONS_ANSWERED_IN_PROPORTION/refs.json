@@ -210,6 +210,7 @@
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/CLAUDE.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/TASK_APPROACH_ANSWERED/CLAUDE.md",
@@ -483,6 +484,14 @@
       "name": "S1839"
     },
     {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",
+      "name": "S1839"
+    },
+    {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/results/2026-12-25T06-56-00Z/commands.txt",
       "name": "docs/process/question-lists"
     },
@@ -523,6 +532,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/CLAUDE.md",
