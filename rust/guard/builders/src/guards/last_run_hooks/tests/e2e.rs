@@ -22,7 +22,7 @@ fn gated(tag: &str, goals: &str, first: &str, then: &str) -> World {
         let to = w.tree.join("scripts/gates").join(f);
         std::fs::create_dir_all(to.parent().unwrap()).unwrap();
         // written by a child, never this process: the call starts `make` itself, and a parallel test's fork can hold a file this
-        // process wrote open, its start then "Text file busy" and the call ended with nothing said (check-3953)
+        // process wrote open, its start then "Text file busy" and the call ended with no `one` said (the likely cause of check-3953, not seen there)
         let text = std::fs::read_to_string(here.join(f)).unwrap();
         write_executable(&to, &text);
     }
@@ -57,7 +57,7 @@ fn begun(w: &World, cmd: &str) -> Child {
     let mut lines = BufReader::new(child.stdout.as_mut().unwrap()).lines();
     // a make asked with -C says first which directory it enters
     let stands = lines.any(|l| l.unwrap() == "one");
-    assert!(stands, "{}", said(&mut child));
+    assert!(stands, "{}{}", said(&mut child), child.wait().unwrap());
     child
 }
 
