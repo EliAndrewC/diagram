@@ -27,11 +27,11 @@ pub(super) fn executable(path: &Path, text: &str) {
 pub(super) fn tree(d: &Path) -> String {
     let (_, root) = crate::tests::layout_tree(d, "me");
     put(
-        &root.join("docs/instructions/append-system-prompt.md"),
+        &root.join("scripts/container/append-system-prompt.md"),
         "the standing authorization\n",
     );
     put(
-        &root.join("docs/instructions/page-session-rules.md"),
+        &root.join("scripts/container/page-session-rules.md"),
         "  the rules  \n",
     );
     for n in ["0001", "0002", "0003"] {
@@ -96,11 +96,6 @@ fn the_floor_s_flags_exclude_both_root_files_and_append_the_rules() {
             "the standing authorization\n\nthe rules".to_owned()
         ]
     );
-    // a tree of before the files moved gives them from their old place
-    let at = Path::new(&root);
-    std::fs::create_dir(at.join("scripts")).unwrap();
-    std::fs::rename(at.join("docs/instructions"), at.join("scripts/container")).unwrap();
-    assert_eq!(floor_flags(&root)[6..], flags[6..]);
     assert_eq!(floor_flags("/plain").len(), 6);
     assert_eq!(
         floor_flags("/plain")[5],

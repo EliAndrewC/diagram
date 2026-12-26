@@ -14,7 +14,7 @@
 // THE FLOOR. Every turn of a session carries what it was launched with, so a page session is launched with only the tools research uses,
 // no MCP servers, no skill listing, and neither root CLAUDE.md: the main checkout's, which sits above every tree and otherwise loads
 // beside the tree's own, and the tree's, most of which (the feature workflow, the gate, the guard table) a research session never uses.
-// The rules it does act on, `docs/instructions/page-session-rules.md`, are appended after the standing authorizations in one
+// The rules it does act on, `scripts/container/page-session-rules.md`, are appended after the standing authorizations in one
 // `--append-system-prompt`.
 //
 // THE WRITE CAP ([`crate::brief_load`] says why). Every new brief is counted before its session starts - the ones listed at launch before
@@ -50,10 +50,10 @@ const PROMPT: &str = "You are a fresh session started to do the work ONE brief d
 const TOOLS: &str = "Bash,Read,Edit,Write,Grep,Glob,Agent,WebFetch,WebSearch";
 // New registry keys a write session may reserve (`l7r-gate record reserve` enforces it).
 pub const KEY_CAP: u32 = 10;
-const PROMPT_FILES: [&str; 2] = ["append-system-prompt.md", "page-session-rules.md"];
-// Where the tree holds them, the first that has the file: a pages tree that holds unfiled work is not brought to the tip, so one of before
-// 2026-12-26 has them at the second, and read at the first alone its session would start without them and nothing would say so.
-const PROMPT_DIRS: [&str; 2] = ["docs/instructions", "scripts/container"];
+const PROMPT_FILES: [&str; 2] = [
+    "scripts/container/append-system-prompt.md",
+    "scripts/container/page-session-rules.md",
+];
 // The wait the launch prints, with its escape as an invocation, without which the no-poll guard refuses it. `{run_log}` is the run log's
 // path; `tests/hooks/test-no-poll-hooks.sh` reads this line from here and fills it.
 // PROCESS: `NO_POLLING.busy_waits`
@@ -163,13 +163,8 @@ pub fn floor_flags(root: &str) -> Vec<String> {
     ));
     let appended: Vec<String> = PROMPT_FILES
         .iter()
-        .filter_map(|f| {
-            PROMPT_DIRS
-                .iter()
-                .map(|dir| read_lossy(Path::new(&py_join(root, &format!("{dir}/{f}")))))
-                .map(|t| l7r_text::py_text::strip(&t).to_owned())
-                .find(|t| !t.is_empty())
-        })
+        .map(|f| l7r_text::py_text::strip(&read_lossy(Path::new(&py_join(root, f)))).to_owned())
+        .filter(|t| !t.is_empty())
         .collect();
     if !appended.is_empty() {
         flags.push("--append-system-prompt".to_owned());

@@ -32,7 +32,7 @@
 // The prompt is a list of what to mend ([`prompt`]'s `mend`, made by [`mend`]): the `owed` line, then each tier review finding
 // the batch has open, its text whole. The builder fixes the small ones in its one commit, a small behavior fix with its test
 // among them, and says in its Decisions list why one pass cannot fix any it leaves. The fix-up check reviews both, and only what
-// it leaves open is filed, by `make tier-review DO=fixed` (`docs/instructions/builder/fixup.md`).
+// it leaves open is filed, by `make tier-review DO=fixed` (`scripts/container/builder/fixup.md`).
 
 use std::fmt::Write as _;
 use std::os::unix::process::CommandExt as _;

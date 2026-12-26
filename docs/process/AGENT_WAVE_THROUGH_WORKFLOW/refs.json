@@ -14,14 +14,6 @@
       "citation": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave -->"
     },
     {
-      "file": "docs/instructions/append-system-prompt.md",
-      "citation": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized -->"
-    },
-    {
-      "file": "docs/instructions/append-system-prompt.md",
-      "citation": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave -->"
-    },
-    {
       "file": "docs/process/reviews/part-1.md",
       "citation": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave -->"
     },
@@ -120,12 +112,19 @@
     {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
       "citation": "// PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits"
+    },
+    {
+      "file": "scripts/container/append-system-prompt.md",
+      "citation": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized -->"
+    },
+    {
+      "file": "scripts/container/append-system-prompt.md",
+      "citation": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave -->"
     }
   ],
   "named_by": [
     ".claude/agents/coverage-check.md",
     ".claude/agents/process-format.md",
-    "docs/instructions/append-system-prompt.md",
     "docs/process/AGENT_MODEL_BY_WORK_KIND/refs.json",
     "docs/process/AGENT_MODEL_BY_WORK_KIND/why.md",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
@@ -166,13 +165,14 @@
     "rust/guard/session/src/guards/workflow_hooks/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs",
+    "scripts/container/append-system-prompt.md",
     "tests/hooks/test-agent-prefix-hooks.sh",
     "tests/hooks/test-workflow-hooks.sh"
   ],
   "names": [
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
-      "name": "docs/instructions/append-system-prompt.md"
+      "name": "scripts/container/append-system-prompt.md"
     },
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
@@ -201,6 +201,10 @@
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
       "name": "docs/process/audits/close-out.md"
+    },
+    {
+      "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
+      "name": "scripts/container/append-system-prompt.md"
     },
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
@@ -334,14 +338,6 @@
     },
     {
       "file": ".claude/agents/process-format.md",
-      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave"
-    },
-    {
-      "file": "docs/instructions/append-system-prompt.md",
-      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized"
-    },
-    {
-      "file": "docs/instructions/append-system-prompt.md",
       "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave"
     },
     {
@@ -479,6 +475,14 @@
     {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs",
       "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_dispatch_waits"
+    },
+    {
+      "file": "scripts/container/append-system-prompt.md",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized"
+    },
+    {
+      "file": "scripts/container/append-system-prompt.md",
+      "rule": "AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave"
     },
     {
       "file": "tests/hooks/test-agent-prefix-hooks.sh",

@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early -->"
-    },
-    {
       "file": "rust/gate/crates/pages/src/runner.rs",
       "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.reports_handed"
     },
@@ -124,10 +120,13 @@
     {
       "file": "rust/gate/crates/pages/src/runner/work.rs",
       "citation": "// PROCESS: HEADLESS_SESSION_RESUMED.stall_resumed"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early -->"
     }
   ],
   "named_by": [
-    "docs/instructions/page-session-rules.md",
     "docs/process/AGENT_STALL_REPORTED/refs.json",
     "docs/process/FINISHED_RUN_REPORTED/history.md",
     "docs/process/FINISHED_RUN_REPORTED/refs.json",
@@ -155,7 +154,8 @@
     "rust/gate/crates/pages/src/runner/watch.rs",
     "rust/gate/crates/pages/src/runner/watch/tests.rs",
     "rust/gate/crates/pages/src/runner/work.rs",
-    "rust/gate/crates/pages/src/runner/work/tests.rs"
+    "rust/gate/crates/pages/src/runner/work/tests.rs",
+    "scripts/container/page-session-rules.md"
   ],
   "names": [
     {
@@ -208,10 +208,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "rule": "HEADLESS_SESSION_RESUMED.returned_resumed_early"
-    },
     {
       "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/why.md",
       "rule": "HEADLESS_SESSION_RESUMED.far_reset_stops"
@@ -327,6 +323,10 @@
     {
       "file": "rust/gate/crates/pages/src/runner/work/tests.rs",
       "rule": "HEADLESS_SESSION_RESUMED.stall_resumed"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "HEADLESS_SESSION_RESUMED.returned_resumed_early"
     }
   ]
 }

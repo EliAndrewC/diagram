@@ -10,10 +10,6 @@
       "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges -->"
     },
     {
-      "file": "docs/instructions/builder/fix.md",
-      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none -->"
-    },
-    {
       "file": "docs/process/question-lists/answering.md",
       "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.agent_only_where_asked -->"
     },
@@ -180,11 +176,14 @@
     {
       "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
+    },
+    {
+      "file": "scripts/container/builder/fix.md",
+      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none -->"
     }
   ],
   "named_by": [
     ".claude/agents/spec-fidelity.md",
-    "docs/instructions/builder/fix.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
@@ -229,7 +228,8 @@
     "rust/gate/crates/task_add/src/task_add/questions.rs",
     "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
     "rust/gate/crates/task_tick/src/tick/refusal.rs",
-    "rust/gate/crates/task_tick/src/tick/tests/procedure.rs"
+    "rust/gate/crates/task_tick/src/tick/tests/procedure.rs",
+    "scripts/container/builder/fix.md"
   ],
   "names": [
     {
@@ -445,10 +445,6 @@
     {
       "file": ".claude/agents/spec-fidelity.md",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges"
-    },
-    {
-      "file": "docs/instructions/builder/fix.md",
-      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -705,6 +701,10 @@
     {
       "file": "rust/gate/crates/task_tick/src/tick/tests/procedure.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
+    },
+    {
+      "file": "scripts/container/builder/fix.md",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
     }
   ]
 }

@@ -2,18 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/builder/common.md",
-      "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.no_sub_agent -->"
-    },
-    {
-      "file": "docs/instructions/builder/common.md",
-      "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.stop_point_split -->"
-    },
-    {
-      "file": "docs/instructions/builder/common.md",
-      "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band -->"
-    },
-    {
       "file": "docs/process/audits/builder-read-bar.md",
       "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred -->"
     },
@@ -114,13 +102,24 @@
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.idle_shared"
     },
     {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.no_sub_agent -->"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.stop_point_split -->"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: BUILDER_CONTEXT_CAP.wrap_up_band -->"
+    },
+    {
       "file": "scripts/make/hooks.mk",
       "citation": "# PROCESS: BUILDER_CONTEXT_CAP.cap"
     }
   ],
   "named_by": [
     ".settings/knobs.json",
-    "docs/instructions/builder/common.md",
     "docs/process/AGENT_STALL_REPORTED/history.md",
     "docs/process/AGENT_STALL_REPORTED/refs.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
@@ -174,6 +173,7 @@
     "rust/guard/shared/lane_facts/src/knobs/tests.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/stalls.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs",
+    "scripts/container/builder/common.md",
     "scripts/make/hooks.mk",
     "tests/hooks/test-builder-confine-hooks.sh",
     "tests/hooks/test-context-cap-hooks.sh"
@@ -989,7 +989,15 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/measure.py",
+      "name": "scripts/container/builder"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/measure.py",
       "name": "499 T15"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/results.md",
+      "name": "scripts/container/builder"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-20/499-t15-builder-context/results.md",
@@ -2793,30 +2801,18 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/why.md",
-      "name": "docs/instructions/builder/common.md"
-    },
-    {
-      "file": "docs/process/BUILDER_CONTEXT_CAP/why.md",
       "name": "docs/process/audits/builder-read-bar.md"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/why.md",
       "name": "docs/process/process-format.md"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/why.md",
+      "name": "scripts/container/builder/common.md"
     }
   ],
   "rules": [
-    {
-      "file": "docs/instructions/builder/common.md",
-      "rule": "BUILDER_CONTEXT_CAP.no_sub_agent"
-    },
-    {
-      "file": "docs/instructions/builder/common.md",
-      "rule": "BUILDER_CONTEXT_CAP.stop_point_split"
-    },
-    {
-      "file": "docs/instructions/builder/common.md",
-      "rule": "BUILDER_CONTEXT_CAP.wrap_up_band"
-    },
     {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
       "rule": "BUILDER_CONTEXT_CAP.builders_only"
@@ -3020,6 +3016,18 @@
     {
       "file": "rust/guard/shared/set_down/src/guards/set_down_hooks/tests/stalls.rs",
       "rule": "BUILDER_CONTEXT_CAP.idle_shared"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "BUILDER_CONTEXT_CAP.no_sub_agent"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "BUILDER_CONTEXT_CAP.stop_point_split"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "BUILDER_CONTEXT_CAP.wrap_up_band"
     },
     {
       "file": "scripts/make/hooks.mk",

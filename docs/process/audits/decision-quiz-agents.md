@@ -26,4 +26,4 @@ what its reader may read, and the tools and tier are the same.
 Weighed and not taken: a type for each reader role (three files for one contract, the bundle already telling them apart); Grep
 and Glob for the readers (a blind reader could search the repository for the key); a pinned opus tier for the writer and grader
 (the GM's 2026-11-24 ruling, 451 T216: judging inherits the session's model). Not yet on the coordinating session's standing
-dispatch list (`docs/instructions/append-system-prompt.md`): that list is the GM's to add to.
+dispatch list (`scripts/container/append-system-prompt.md`): that list is the GM's to add to.

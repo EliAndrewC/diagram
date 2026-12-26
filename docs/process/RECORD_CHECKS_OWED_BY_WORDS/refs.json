@@ -70,26 +70,6 @@
       "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.change_owes -->"
     },
     {
-      "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read -->"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.push_refuses -->"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused -->"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.words_compared -->"
-    },
-    {
       "file": "docs/process/audits/record-owed-notes-store.md",
       "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS -->"
     },
@@ -258,6 +238,26 @@
       "citation": "// PROCESS: RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused"
     },
     {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.push_refuses -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.words_compared -->"
+    },
+    {
       "file": "scripts/gates/entry-gate.sh",
       "citation": "# PROCESS: RECORD_CHECKS_OWED_BY_WORDS.push_refuses"
     },
@@ -278,7 +278,6 @@
     ".claude/agents/source-applicability.md",
     ".claude/agents/source-reader.md",
     ".claude/agents/translation-check.md",
-    "docs/instructions/page-session-rules.md",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
@@ -357,6 +356,7 @@
     "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs",
     "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
     "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs",
+    "scripts/container/page-session-rules.md",
     "scripts/gates/entry-gate.sh",
     "tests/hooks/test-check-bundle-hooks.sh",
     "tests/hooks/test-entry-gate.sh"
@@ -635,26 +635,6 @@
     {
       "file": ".claude/agents/translation-check.md",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.change_owes"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "rule": "RECORD_CHECKS_OWED_BY_WORDS.push_refuses"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "rule": "RECORD_CHECKS_OWED_BY_WORDS.words_compared"
     },
     {
       "file": "docs/process/claims-index.json",
@@ -1015,6 +995,26 @@
     {
       "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs",
       "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.push_refuses"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "RECORD_CHECKS_OWED_BY_WORDS.words_compared"
     },
     {
       "file": "scripts/gates/entry-gate.sh",

@@ -2,14 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/builder/common-end.md",
-      "citation": "<!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.built_here_stands -->"
-    },
-    {
-      "file": "docs/instructions/builder/common-end.md",
-      "citation": "<!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.deferral_formed -->"
-    },
-    {
       "file": "docs/process/diff-run.md",
       "citation": "<!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.differential_cited -->"
     },
@@ -216,10 +208,17 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add.rs",
       "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.red_exit_routed`"
+    },
+    {
+      "file": "scripts/container/builder/common-end.md",
+      "citation": "<!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.built_here_stands -->"
+    },
+    {
+      "file": "scripts/container/builder/common-end.md",
+      "citation": "<!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.deferral_formed -->"
     }
   ],
   "named_by": [
-    "docs/instructions/builder/common-end.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
@@ -269,7 +268,8 @@
     "rust/gate/crates/plan/src/plan/template.rs",
     "rust/gate/crates/plan/src/plan/tests.rs",
     "rust/gate/crates/task_add/src/task_add.rs",
-    "rust/gate/crates/task_add/src/task_add/tests.rs"
+    "rust/gate/crates/task_add/src/task_add/tests.rs",
+    "scripts/container/builder/common-end.md"
   ],
   "names": [
     {
@@ -498,14 +498,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/instructions/builder/common-end.md",
-      "rule": "PLAN_LINTED_BEFORE_REVIEW.built_here_stands"
-    },
-    {
-      "file": "docs/instructions/builder/common-end.md",
-      "rule": "PLAN_LINTED_BEFORE_REVIEW.deferral_formed"
-    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.all_at_once"
@@ -809,6 +801,14 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests.rs",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.red_exit_routed"
+    },
+    {
+      "file": "scripts/container/builder/common-end.md",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.built_here_stands"
+    },
+    {
+      "file": "scripts/container/builder/common-end.md",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.deferral_formed"
     }
   ]
 }

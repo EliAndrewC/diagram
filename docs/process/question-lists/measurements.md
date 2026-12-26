@@ -145,7 +145,7 @@ counted?
 - **What happened**: two tasks were marked done by measurements that had finished neither. Three ideas were measured and
   dropped, with no record until the GM asked.
 - **It would have caught**: all five.
-- **From**: 461 T83 and T148 (`docs/instructions/builder/measurement.md`); RN-136; the filing checklist's first and fourth items.
+- **From**: 461 T83 and T148 (`scripts/container/builder/measurement.md`); RN-136; the filing checklist's first and fourth items.
 
 <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->
 

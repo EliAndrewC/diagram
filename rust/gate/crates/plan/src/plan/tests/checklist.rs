@@ -123,9 +123,6 @@ fn the_attempts_log_a_fetch_writes_is_no_code() {
     assert!(lands_code("research/not-kept.jsonl"));
     assert!(lands_code(".settings/knobs.json") && lands_code(".settings/CLAUDE.md"));
     assert!(lands_code("rust/research/source-attempts.jsonl"));
-    // the builders' rules are run on wherever they stand; the documents beside them are none
-    assert!(lands_code("docs/instructions/builder/common.md"));
-    assert!(!lands_code("docs/guidance/engine/rust-code.md"));
     // a glossary entry is none, in its number folder too
     for term in ["w.json", "20000/20700-w.json"] {
         for folder in ["l7r/diagram", "map-data"] {

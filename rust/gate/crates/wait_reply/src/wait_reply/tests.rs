@@ -342,7 +342,7 @@ fn a_plan_reviews_verdict_ends_the_wait_the_moment_it_lands() {
 #[test]
 fn a_builder_waits_on_its_plan_review_by_its_reply_never_a_fixed_sleep() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let rules = std::fs::read_to_string(root.join("docs/instructions/builder/common.md")).unwrap();
+    let rules = std::fs::read_to_string(root.join("scripts/container/builder/common.md")).unwrap();
     let wait = rules.contains("make wait-reply FORM=plan-review OUTPUT=");
     assert!(wait, "common.md lost the plan review's wait (477 T407)");
     let sleep = rules.contains("never a fixed sleep");

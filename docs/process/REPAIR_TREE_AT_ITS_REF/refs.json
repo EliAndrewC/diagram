@@ -129,7 +129,7 @@
     },
     {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/why.md",
-      "name": "docs/instructions/builder/fixup.md"
+      "name": "scripts/container/builder/fixup.md"
     }
   ],
   "rules": [

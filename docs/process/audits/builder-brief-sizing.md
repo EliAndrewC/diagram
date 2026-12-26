@@ -10,19 +10,19 @@ threshold: the handoff rate of builders briefed under the rule not falling below
 cost: make task-time's builder rows (a split task's extra dispatches: each brief written and each report read, about 0.06-0.09M tokens a builder) and the coordinator's own one-turn edits
 last-audited: 2026-11-25
 cadence-days: 7
-covers: rule of docs/instructions/builder-brief.md: one task a builder, a bundle (T=a,b) briefed as one
-covers: rule of docs/instructions/builder-brief.md: at most three jobs in a brief, a measurement, a build, a found defect's fix and written content each one
-covers: rule of docs/instructions/builder-brief.md: a new guard (with its suite) or a new command a builder of its own
-covers: rule of docs/instructions/builder-brief.md: a new mechanism two builders from the start, a build half and a closing half
-covers: rule of docs/instructions/builder-brief.md: a measurement at most six things measured (MEASURES=), past that two measurement builders
-covers: rule of docs/instructions/builder-brief.md: a task that must load the machine alone in its batch (LOAD=1)
-covers: rule of docs/instructions/builder-brief.md: a brief of more than one job names the order and the stop
-covers: rule of docs/instructions/builder-brief.md: a task past about three files or opening on a measurement split, a measuring agent first
-covers: rule of docs/instructions/builder-brief.md: a one-turn edit the coordinating session's, not a builder's
+covers: rule of scripts/container/builder-brief.md: one task a builder, a bundle (T=a,b) briefed as one
+covers: rule of scripts/container/builder-brief.md: at most three jobs in a brief, a measurement, a build, a found defect's fix and written content each one
+covers: rule of scripts/container/builder-brief.md: a new guard (with its suite) or a new command a builder of its own
+covers: rule of scripts/container/builder-brief.md: a new mechanism two builders from the start, a build half and a closing half
+covers: rule of scripts/container/builder-brief.md: a measurement at most six things measured (MEASURES=), past that two measurement builders
+covers: rule of scripts/container/builder-brief.md: a task that must load the machine alone in its batch (LOAD=1)
+covers: rule of scripts/container/builder-brief.md: a brief of more than one job names the order and the stop
+covers: rule of scripts/container/builder-brief.md: a task past about three files or opening on a measurement split, a measuring agent first
+covers: rule of scripts/container/builder-brief.md: a one-turn edit the coordinating session's, not a builder's
 ---
 
 Decided by the GM, 2026-11-25 (pre-approved on its measurement; `docs/process/process-decisions.md`, "The builders' context cap stays at
-300k, builders stay, and briefs are sized"). The rule is the SIZING paragraph of `docs/instructions/builder-brief.md`, with one line
+300k, builders stay, and briefs are sized"). The rule is the SIZING paragraph of `scripts/container/builder-brief.md`, with one line
 in the root `CLAUDE.md`. Until 451 T334 no guard enforced it, a task's size being the coordinating session's judgment; since then
 `make builder-brief` refuses a brief its caller's own words size past the rule, and a guard refuses a builder's dispatch without
 the command's block (`docs/process/audits/builder-brief-command.md`) - the judgment of what a job is stays the session's.
@@ -34,4 +34,4 @@ unmeasured. The cap itself is `builders-context-cap.md`.
 Tightened 2026-11-26 (a new guard or command is a builder of its own; a several-job brief names its order and stop), a GUESS
 from two cases; trial `F457` re-measures the handoff rate. The audit re-runs `m1.py` and `m1b.py` over the builders dispatched since the rule (2026-11-25) and compares the handoff rate with 28%.
 
-474 T24 read docs/instructions/builder-brief.md whole on 2026-12-02: its rules this entry holds are the `rule of docs/instructions/builder-brief.md` covers lines.
+474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rules this entry holds are the `rule of scripts/container/builder-brief.md` covers lines.

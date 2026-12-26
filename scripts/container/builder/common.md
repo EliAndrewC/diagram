@@ -2,7 +2,7 @@
 
 Load this file when: you are a builder, sent here by your brief's `Read first` line, beside your kind's own file in this directory
 (`fix.md`, `measurement.md`, `build-half.md`, `closing-half.md`, `fixup.md`). The coordinating session's rules are
-`docs/instructions/builder-brief.md`, which a builder need not read (472 T22). Every builder launch reads this file (877 in a
+`scripts/container/builder-brief.md`, which a builder need not read (472 T22). Every builder launch reads this file (877 in a
 week, 477 T102), so a rule one kind alone needs goes in that kind's file, and a detail a command prints when it refuses is left to
 that command (477 T112). Its second part, `common-end.md` beside it, holds the rules of a builder's end - the report, the hand-in, a
 task found already built, one absorbed and what a builder files (moved there by 500 T12 at the md-size bar): read it too.

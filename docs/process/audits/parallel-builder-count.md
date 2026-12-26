@@ -10,7 +10,7 @@ threshold: down to one - over the next 20 code tasks at two in warm trees, lande
 cost: make task-time's builder and closing-checks rows by concurrency; a cold worktree's first build (13-14 GB and 142 s of closing checks)
 last-audited: 2026-11-26
 cadence-days: 14
-covers: rule of docs/instructions/builder-brief.md: two code builders at once in reused trees, three or four only for batches that compile nothing
+covers: rule of scripts/container/builder-brief.md: two code builders at once in reused trees, three or four only for batches that compile nothing
 ---
 
 Decided under the GM's pre-approval of 2026-11-25, both halves of its condition measured (total time; memory - two builders
@@ -20,10 +20,10 @@ peak 94 on 22 cores). The three-or-four rule for work that compiles nothing is c
 pre-approval (the GM, 2026-11-26, `F503/rulings-2026-11-26/part-2.md`, "The parallel builders the measurements support are pre-approved (2026-11-26)"), on weak
 measurement - 52 wall minutes of comment batches, 2.44 landed per wall hour, memory unsampled - and is re-measured at the next
 such batch. Recorded (`docs/process/process-decisions.md`, "Two code builders at once, in
-reused worktrees; three or four only for work that compiles nothing"). The rule is in `docs/instructions/builder-brief.md`'s SIZING
+reused worktrees; three or four only for work that compiles nothing"). The rule is in `scripts/container/builder-brief.md`'s SIZING
 paragraph; no guard enforces it.
 
 Not measured: three and four code builders in WARM trees with the build slot (451 T284, T285) - the re-measurement that sets
 the number; one builder in a fresh worktree against one in a warm tree. The audit re-runs the command over the builders dispatched since 2026-11-26.
 
-474 T24 read docs/instructions/builder-brief.md whole on 2026-12-02: its rules this entry holds are the `rule of docs/instructions/builder-brief.md` covers lines.
+474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rules this entry holds are the `rule of scripts/container/builder-brief.md` covers lines.

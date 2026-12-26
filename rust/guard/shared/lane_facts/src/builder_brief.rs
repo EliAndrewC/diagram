@@ -23,7 +23,7 @@ pub const KINDS: [&str; 5] = ["fix", "measurement", "build-half", "closing-half"
 // KIND=fixup REPAIR=r<n>`). Its tree is handed out at the batch as carried (`refs/l7r/batch/<id>`), and its hand-in is one commit moved
 // onto that ref.
 pub const FIXUP: &str = "fixup";
-// The most jobs one brief holds (`docs/instructions/builder-brief.md`, SIZING). GUESS: set where the measured rate of builders that hand
+// The most jobs one brief holds (`scripts/container/builder-brief.md`, SIZING). GUESS: set where the measured rate of builders that hand
 // off unfinished steps up, 52% at four or more jobs against 16 to 22% at one to three. The default of the setting `brief-jobs`
 // (`knobs::jobs_max_at`).
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first

@@ -830,7 +830,7 @@
       ]
     },
     {
-      "step": "read: docs/instructions/builder/common.md",
+      "step": "read: scripts/container/builder/common.md",
       "does": "read by each builder it is for, with the commands it names",
       "catches": "a builder that does not know the rule it holds",
       "seen": "not counted: the step stood before this list",
@@ -862,7 +862,7 @@
       "bytes": 14810
     },
     {
-      "step": "read: docs/instructions/builder/common-end.md",
+      "step": "read: scripts/container/builder/common-end.md",
       "does": "read by each builder it is for, with the commands it names",
       "catches": "a builder that does not know the rule it holds",
       "seen": "not counted: the step stood before this list",
@@ -883,7 +883,7 @@
       "bytes": 7397
     },
     {
-      "step": "read: docs/instructions/builder/fix.md",
+      "step": "read: scripts/container/builder/fix.md",
       "does": "read by each builder it is for, with the commands it names",
       "catches": "a builder that does not know the rule it holds",
       "seen": "not counted: the step stood before this list",
@@ -906,7 +906,7 @@
       "bytes": 5376
     },
     {
-      "step": "read: docs/instructions/builder/measurement.md",
+      "step": "read: scripts/container/builder/measurement.md",
       "does": "read by each builder it is for, with the commands it names",
       "catches": "a builder that does not know the rule it holds",
       "seen": "not counted: the step stood before this list",
@@ -924,7 +924,7 @@
       "bytes": 3738
     },
     {
-      "step": "read: docs/instructions/builder/build-half.md",
+      "step": "read: scripts/container/builder/build-half.md",
       "does": "read by each builder it is for, with the commands it names",
       "catches": "a builder that does not know the rule it holds",
       "seen": "not counted: the step stood before this list",
@@ -939,7 +939,7 @@
       "bytes": 1611
     },
     {
-      "step": "read: docs/instructions/builder/closing-half.md",
+      "step": "read: scripts/container/builder/closing-half.md",
       "does": "read by each builder it is for, with the commands it names",
       "catches": "a builder that does not know the rule it holds",
       "seen": "not counted: the step stood before this list",
@@ -958,7 +958,7 @@
       "bytes": 1144
     },
     {
-      "step": "read: docs/instructions/builder/fixup.md",
+      "step": "read: scripts/container/builder/fixup.md",
       "does": "read by each builder it is for, with the commands it names",
       "catches": "a builder that does not know the rule it holds",
       "seen": "not counted: the step stood before this list",
@@ -980,7 +980,7 @@
       "bytes": 6401
     },
     {
-      "step": "read: docs/instructions/builder-report-format.md",
+      "step": "read: scripts/container/builder-report-format.md",
       "does": "read by each builder it is for, with the commands it names",
       "catches": "a builder that does not know the rule it holds",
       "seen": "not counted: the step stood before this list",

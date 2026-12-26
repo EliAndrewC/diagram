@@ -50,14 +50,6 @@
       "citation": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->"
     },
     {
-      "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->"
-    },
-    {
       "file": "rust/gate/crates/cohort/src/push.rs",
       "citation": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended"
     },
@@ -94,6 +86,14 @@
       "citation": "// PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
     },
     {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->"
+    },
+    {
       "file": "scripts/make/sources.mk",
       "citation": "# PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.both_links"
     },
@@ -115,7 +115,6 @@
     "docs/guidance/research/research-doctrine/part-3.md",
     "docs/guidance/research/research-doctrine/part-4.md",
     "docs/guidance/research/research-record-rules/part-2.md",
-    "docs/instructions/page-session-rules.md",
     "docs/process/CITATION_QUOTES_ITS_SOURCE/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/audits/citation-trials/519-T92.md",
@@ -138,6 +137,7 @@
     "rust/guard/tree_rules/src/guards/download_copy_hooks.rs",
     "rust/guard/tree_rules/src/guards/download_copy_hooks/reach.rs",
     "rust/guard/tree_rules/src/guards/download_copy_hooks/tests.rs",
+    "scripts/container/page-session-rules.md",
     "scripts/make/sources.mk",
     "tests/hooks/test-download-copy-hooks.sh"
   ],
@@ -269,14 +269,6 @@
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
     },
     {
-      "file": "docs/instructions/page-session-rules.md",
-      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.list_appended"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
-    },
-    {
       "file": "docs/process/claims-index.json",
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.list_appended"
     },
@@ -386,6 +378,14 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/download_copy_hooks/tests.rs",
+      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "DOWNLOAD_COPY_MARKED_BY_GM.list_appended"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
       "rule": "DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes"
     },
     {

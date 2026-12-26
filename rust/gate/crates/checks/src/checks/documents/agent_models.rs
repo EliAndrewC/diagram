@@ -245,7 +245,6 @@ fn ttl_sources(root: &Path) -> Vec<std::path::PathBuf> {
         .collect();
     out.extend(files_in(&root.join(".claude/agents"), ".md"));
     out.extend(files_in(&root.join("scripts/container"), ""));
-    out.extend(files_in(&root.join("docs/instructions"), ".md"));
     out
 }
 
@@ -344,12 +343,7 @@ mod tests {
             r#"{"env": {"CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL": "1h"}, "experimental": {"cacheTtl": "1h"}}"#,
         );
         crate::checks::tests::put(&dir, "scripts/container/x.sh", "cacheTtl: 5m\n");
-        crate::checks::tests::put(&dir, "docs/instructions/x.md", "cacheTtl: 1h\n");
         let got = hour_ttl(&ttl_sources(&dir), &dir);
-        let said = "a 1-hour subagent cache doubles every write a subagent makes - remove it (feature 383 FR-038)";
-        assert_eq!(
-            got,
-            [".claude/settings.json", "docs/instructions/x.md"].map(|p| format!("{p}: {said}"))
-        );
+        assert_eq!(got, [".claude/settings.json: a 1-hour subagent cache doubles every write a subagent makes - remove it (feature 383 FR-038)"]);
     }
 }

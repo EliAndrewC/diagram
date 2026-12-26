@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "checklist",
-      "what": "docs/instructions/builder/common.md, THE FLOW TEST, asks every builder for the case"
+      "what": "scripts/container/builder/common.md, THE FLOW TEST, asks every builder for the case"
     }
   ],
   "self_assessment": [

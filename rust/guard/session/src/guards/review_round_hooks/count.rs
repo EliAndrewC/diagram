@@ -106,7 +106,7 @@ pub(crate) fn plan_rounds(feature_dir: &Path, task: &str) -> u64 {
 
 // The heading of `task`'s newest repair section in the open plan of the feature directory `d`, its parts read too -
 // `T295 repair r437`, the highest repair id under that task - or none. A repair of a ticked task writes its own section there,
-// headed `### T<n> repair r<m> (<why>)` (`docs/instructions/builder/fix.md`), and is reviewed as its own subject.
+// headed `### T<n> repair r<m> (<why>)` (`scripts/container/builder/fix.md`), and is reviewed as its own subject.
 pub(super) fn repair_of(d: &Path, task: &str) -> Option<String> {
     let heads = re(&format!(
         r"(?m)^#{{2,4}}\s+{} repair r(\d+)\b",

@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/builder/measurement.md",
-      "citation": "<!-- PROCESS: TASK_TICK_BRANCH.hand_in_accounts_for_tasks -->"
-    },
-    {
       "file": "docs/process/worktrees/part-5.md",
       "citation": "<!-- PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing -->"
     },
@@ -122,13 +118,16 @@
       "citation": "// PROCESS: TASK_TICK_BRANCH.done_on_develop"
     },
     {
+      "file": "scripts/container/builder/measurement.md",
+      "citation": "<!-- PROCESS: TASK_TICK_BRANCH.hand_in_accounts_for_tasks -->"
+    },
+    {
       "file": "scripts/make/tasks.mk",
       "citation": "# PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging"
     }
   ],
   "named_by": [
     "docs/gm-rulings/part-2.md",
-    "docs/instructions/builder/measurement.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
@@ -242,6 +241,7 @@
     "rust/guard/shared/queue/src/builder_queue/policy/tests/run.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/tick_only.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/unpromoted.rs",
+    "scripts/container/builder/measurement.md",
     "scripts/make/tasks.mk"
   ],
   "names": [
@@ -984,10 +984,6 @@
   ],
   "rules": [
     {
-      "file": "docs/instructions/builder/measurement.md",
-      "rule": "TASK_TICK_BRANCH.hand_in_accounts_for_tasks"
-    },
-    {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
     },
@@ -1318,6 +1314,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/unpromoted.rs",
       "rule": "TASK_TICK_BRANCH.waits_read_develop"
+    },
+    {
+      "file": "scripts/container/builder/measurement.md",
+      "rule": "TASK_TICK_BRANCH.hand_in_accounts_for_tasks"
     },
     {
       "file": "scripts/make/tasks.mk",

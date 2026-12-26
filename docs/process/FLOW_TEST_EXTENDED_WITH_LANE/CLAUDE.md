@@ -10,7 +10,7 @@ folder's `CLAUDE.md`.
   only of the gate's tools and long runs, the push to `main` and the programs a runner starts, such as a builder. Nothing refuses a
   case that stubs more: its writer runs the real step instead.
 - `lane_change_extends_flow`: a change to the lane or to one of those steps changes the case it alters, or adds one, in the same
-  commit. `docs/instructions/builder/common.md` asks it of every builder. A change that alters nothing a case could show, such as a
+  commit. `scripts/container/builder/common.md` asks it of every builder. A change that alters nothing a case could show, such as a
   comment, a renamed item or a crate split, owes none.
 - `red_case_names_its_fix`: a case that is red on the code as it stands lands under `#[ignore]`, naming the task that will fix it, and that
   task takes the line out. A case is never left out for being red.

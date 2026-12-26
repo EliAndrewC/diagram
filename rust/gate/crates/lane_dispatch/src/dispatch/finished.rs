@@ -7,7 +7,7 @@
 // its output file only as it exits.
 //
 // The final message ([`last_word`]) is the last line of a turn in the session's transcript, where that line is the assistant's
-// and closes its turn (`end_turn`). It must say `STATE:` at a line's start, as `docs/instructions/builder-report-format.md` asks,
+// and closes its turn (`end_turn`). It must say `STATE:` at a line's start, as `scripts/container/builder-report-format.md` asks,
 // or else say anything where that session's handoff (`l7r-handoffs/*<session id>.md`, the context cap's exit) is on file. A hook
 // that sends the builder back to work writes a `user` line after the message, so it is no longer the last. A builder with a
 // hand-in under it ([`handing_in`]) is left until that ends.

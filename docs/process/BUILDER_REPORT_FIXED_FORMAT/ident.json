@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "checklist",
-      "what": "docs/instructions/builder-report-format.md, read by each builder at its stop point"
+      "what": "scripts/container/builder-report-format.md, read by each builder at its stop point"
     }
   ],
   "self_assessment": [

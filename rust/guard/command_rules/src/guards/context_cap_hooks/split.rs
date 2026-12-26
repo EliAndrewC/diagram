@@ -1,7 +1,7 @@
 // The builder split: a code builder stops at its stop point and does not run the claims round, the agents that check
 // the research claims a change touched, which the coordinating session dispatches itself. That round's agents, replies
 // and re-bundles are what fill a builder's context to the cap. The brief says the same
-// (`docs/instructions/builder/common.md`); this is its backstop.
+// (`scripts/container/builder/common.md`); this is its backstop.
 //
 // A code builder is a builder whose brief, the prompt it was dispatched with, holds a line opening `STOP POINT` and
 // does not itself open `Run the claims round`: that is the claims round's own dispatch, which may quote a brief. Any

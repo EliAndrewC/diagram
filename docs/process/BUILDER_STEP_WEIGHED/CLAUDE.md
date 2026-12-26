@@ -1,7 +1,7 @@
 A step is added to every builder only when its cost has been weighed by someone other than its author
 
 A step is what every builder runs, waits for or is told to read: `make builder-checks`, `make builder-done`, the brief, the files of
-`docs/instructions/builder/`. Each has a row in `docs/settings/builder-steps.json`.
+`scripts/container/builder/`. Each has a row in `docs/settings/builder-steps.json`.
 
 - `row_judged`: a step with no row is refused, and so is a row added, or asking more minutes, commands or bytes than it did, until the
   `builder-step-check` agent has adopted the answers it holds. An answer changed afterward asks again. A file grown more than

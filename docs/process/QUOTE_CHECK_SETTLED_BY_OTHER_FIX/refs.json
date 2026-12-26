@@ -2,14 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared -->"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles -->"
-    },
-    {
       "file": "rust/gate/crates/core/src/record/units.rs",
       "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
     },
@@ -54,12 +46,19 @@
       "citation": "// PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles"
     },
     {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles -->"
+    },
+    {
       "file": "scripts/make/record.mk",
       "citation": "# PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
     }
   ],
   "named_by": [
-    "docs/instructions/page-session-rules.md",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/why.md",
@@ -88,6 +87,7 @@
     "rust/gate/crates/record/src/record/apply_edits/tests/rare.rs",
     "rust/gate/crates/record/src/record/apply_edits/tests/rounds.rs",
     "rust/gate/crates/record/src/record/apply_edits/tests/variants.rs",
+    "scripts/container/page-session-rules.md",
     "scripts/make/record.mk"
   ],
   "names": [
@@ -169,14 +169,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles"
-    },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/why.md",
       "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.quotation_and_claim"
@@ -260,6 +252,14 @@
     {
       "file": "rust/gate/crates/record/src/record/apply_edits/tests/variants.rs",
       "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.variant_settles"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles"
     },
     {
       "file": "scripts/make/record.mk",

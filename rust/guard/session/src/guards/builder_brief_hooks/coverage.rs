@@ -1,6 +1,6 @@
 // PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only
 // A note that asks a builder for a coverage run. A builder runs none, since the landing tier measures coverage
-// (`docs/instructions/builder/common.md`, TWO TIERS), and one that is asked to prove it spends its run on that.
+// (`scripts/container/builder/common.md`, TWO TIERS), and one that is asked to prove it spends its run on that.
 //
 // What is read: the coordinating session's notes, which are every line outside the block, above its marker or after its last line, the
 // `REPORT to` one. The block itself names coverage and `make crate-checks` in its CHECKS line and is never refused. With no `REPORT to`

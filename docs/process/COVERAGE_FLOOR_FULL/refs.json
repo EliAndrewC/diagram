@@ -10,18 +10,6 @@
       "citation": "<!-- PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full -->"
     },
     {
-      "file": "docs/instructions/builder/common.md",
-      "citation": "<!-- PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only -->"
-    },
-    {
-      "file": "docs/instructions/builder/common.md",
-      "citation": "<!-- PROCESS: COVERAGE_FLOOR_FULL.unrun_message_named -->"
-    },
-    {
-      "file": "docs/instructions/builder/common.md",
-      "citation": "<!-- PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full -->"
-    },
-    {
       "file": "docs/process/efficiency-tooling/part-3.md",
       "citation": "<!-- PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out -->"
     },
@@ -118,6 +106,18 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out"
     },
     {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only -->"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: COVERAGE_FLOOR_FULL.unrun_message_named -->"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full -->"
+    },
+    {
       "file": "scripts/gates/static-run.sh",
       "citation": "# PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out"
     },
@@ -141,7 +141,6 @@
   "named_by": [
     "docs/guidance/engine/rust-code.md",
     "docs/guidance/engine/rust-tooling.md",
-    "docs/instructions/builder/common.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
@@ -223,6 +222,7 @@
     "rust/guard/session/src/guards/builder_brief_hooks/coverage/negation/tests.rs",
     "rust/guard/session/src/guards/builder_brief_hooks/tests/coverage.rs",
     "rust/guard/src/lib.rs",
+    "scripts/container/builder/common.md",
     "scripts/gates/static-run.sh",
     "scripts/make/builder-checks.mk",
     "scripts/make/gate.mk",
@@ -790,18 +790,6 @@
       "rule": "COVERAGE_FLOOR_FULL.nothing_marked_out"
     },
     {
-      "file": "docs/instructions/builder/common.md",
-      "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
-    },
-    {
-      "file": "docs/instructions/builder/common.md",
-      "rule": "COVERAGE_FLOOR_FULL.unrun_message_named"
-    },
-    {
-      "file": "docs/instructions/builder/common.md",
-      "rule": "COVERAGE_FLOOR_FULL.whole_gate_full"
-    },
-    {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/CLAUDE.md",
       "rule": "COVERAGE_FLOOR_FULL.clean_result_stands"
     },
@@ -1040,6 +1028,18 @@
     {
       "file": "rust/guard/src/lib.rs",
       "rule": "COVERAGE_FLOOR_FULL.nothing_marked_out"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "COVERAGE_FLOOR_FULL.unrun_message_named"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "COVERAGE_FLOOR_FULL.whole_gate_full"
     },
     {
       "file": "scripts/gates/static-run.sh",

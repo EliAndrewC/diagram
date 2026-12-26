@@ -290,7 +290,7 @@ fi
 # requested it" outranks this project's own mandate to run a review subagent before declaring work
 # done. On 2026-07-27 that silently suppressed the required settlement-review pass on three city
 # maps - nothing broke and nothing warned, the mandate just lost. --append-system-prompt lands
-# after that line with the same authority. The TEXT lives in docs/instructions/append-system-prompt.md
+# after that line with the same authority. The TEXT lives in scripts/container/append-system-prompt.md
 # (version-controlled and reviewable); this only installs the loader.
 echo "==> claude() system-prompt wrapper"
 # rewrite rather than append-if-absent, so editing the block below actually reaches an existing container
@@ -305,14 +305,11 @@ done
 cat >> "$HOME/.bashrc" <<'BASHRC_BLOCK'
 # >>> diagram append-system-prompt >>>
 # Appends this repo's standing authorizations to every session's system prompt.
-# Edit the text in docs/instructions/append-system-prompt.md - this only loads it.
+# Edit the text in scripts/container/append-system-prompt.md - this only loads it.
 claude() {
     # THIS repo's copy, wherever the repo is mounted (feature 131): the wrapper is per container,
     # and each repository's container mounts it at its own workdir.
-    local _top="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
-    local _asp="$_top/docs/instructions/append-system-prompt.md"
-    # a checkout of before 2026-12-26 has it here; without this its session would start bare and nothing would say so
-    [ -r "$_asp" ] || _asp="$_top/scripts/container/append-system-prompt.md"
+    local _asp="$(git rev-parse --show-toplevel 2>/dev/null || pwd)/scripts/container/append-system-prompt.md"
     if [ -r "$_asp" ]; then
         command claude --append-system-prompt "$(cat "$_asp")" "$@"
     else

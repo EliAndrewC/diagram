@@ -10,14 +10,6 @@
       "citation": "<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps -->"
     },
     {
-      "file": "docs/instructions/builder/common.md",
-      "citation": "<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps -->"
-    },
-    {
-      "file": "docs/instructions/builder/fixup.md",
-      "citation": "<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender -->"
-    },
-    {
       "file": "rust/gate/crates/rustc/src/rustc/fn_length.rs",
       "citation": "// PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
     },
@@ -54,6 +46,14 @@
       "citation": "// PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps"
     },
     {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps -->"
+    },
+    {
+      "file": "scripts/container/builder/fixup.md",
+      "citation": "<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender -->"
+    },
+    {
       "file": "scripts/make/rust.mk",
       "citation": "# PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
     },
@@ -65,8 +65,6 @@
   "named_by": [
     "clippy.toml",
     "docs/guidance/engine/rust-code.md",
-    "docs/instructions/builder/common.md",
-    "docs/instructions/builder/fixup.md",
     "docs/process/FILE_LINE_CAP/CLAUDE.md",
     "docs/process/FILE_LINE_CAP/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
@@ -84,6 +82,8 @@
     "rust/gate/crates/rustc/src/rustc/tests/fn_split.rs",
     "rust/gate/crates/rustc/src/rustc/tests/lint.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs",
+    "scripts/container/builder/common.md",
+    "scripts/container/builder/fixup.md",
     "scripts/make/rust.mk"
   ],
   "names": [
@@ -166,14 +166,6 @@
       "rule": "FUNCTION_SPLIT_BY_STEPS.split_by_steps"
     },
     {
-      "file": "docs/instructions/builder/common.md",
-      "rule": "FUNCTION_SPLIT_BY_STEPS.split_by_steps"
-    },
-    {
-      "file": "docs/instructions/builder/fixup.md",
-      "rule": "FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
-    },
-    {
       "file": "docs/process/FILE_LINE_CAP/CLAUDE.md",
       "rule": "FUNCTION_SPLIT_BY_STEPS.hundred_line_cap"
     },
@@ -251,6 +243,14 @@
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/tests/crate_checks.rs",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.split_by_steps"
+    },
+    {
+      "file": "scripts/container/builder/fixup.md",
       "rule": "FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender"
     },
     {

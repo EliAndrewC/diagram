@@ -112,7 +112,7 @@ will act on the words. A comment in code is not this, unless it names a process 
 Documentation in the research record is here too: a page reworded, joined or corrected, a finding written down from a source we already
 hold, a figure looked up in our own archive. Nothing new is searched for, so it is not Research.
 
-- **Signs**: `docs/process/`, `docs/guidance/`, `docs/gm-rulings`, `CLAUDE.md`, `docs/instructions/`, `process-format`, a kind that is
+- **Signs**: `docs/process/`, `docs/guidance/`, `docs/gm-rulings`, `CLAUDE.md`, `scripts/container/`, `process-format`, a kind that is
   `docs`. In the record: `research/questions/`, `research/sources/`, a brief named `briefs/c<n>`, where the line asks for no new search.
   No sign: the name of a process decision, or the path of its folder or of an audit. Most lines that hold one only say which rule the
   code serves.

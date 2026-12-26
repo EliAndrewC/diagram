@@ -6,10 +6,6 @@
       "citation": "<!-- PROCESS: GATE_RUNS_WHOLE_SUITE.whole_before_gate -->"
     },
     {
-      "file": "docs/instructions/builder/common.md",
-      "citation": "<!-- PROCESS: GATE_RUNS_WHOLE_SUITE.whole_before_gate -->"
-    },
-    {
       "file": "docs/process/iteration-loop.md",
       "citation": "<!-- PROCESS: GATE_RUNS_WHOLE_SUITE.whole_before_gate -->"
     },
@@ -44,11 +40,14 @@
     {
       "file": "rust/guard/shared/base/src/make.rs",
       "citation": "// PROCESS: GATE_RUNS_WHOLE_SUITE.unsure_left_alone"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: GATE_RUNS_WHOLE_SUITE.whole_before_gate -->"
     }
   ],
   "named_by": [
     "docs/guidance/engine/loop.md",
-    "docs/instructions/builder/common.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -78,6 +77,7 @@
     "rust/guard/command_rules/src/guards/gate_hooks/tests.rs",
     "rust/guard/shared/base/src/make.rs",
     "rust/guard/shared/base/src/make/tests.rs",
+    "scripts/container/builder/common.md",
     "tests/hooks/test-gate-hooks.sh"
   ],
   "names": [
@@ -176,10 +176,6 @@
       "rule": "GATE_RUNS_WHOLE_SUITE.whole_before_gate"
     },
     {
-      "file": "docs/instructions/builder/common.md",
-      "rule": "GATE_RUNS_WHOLE_SUITE.whole_before_gate"
-    },
-    {
       "file": "docs/process/claims-index.json",
       "rule": "GATE_RUNS_WHOLE_SUITE.quick_folded"
     },
@@ -238,6 +234,10 @@
     {
       "file": "rust/guard/shared/base/src/make/tests.rs",
       "rule": "GATE_RUNS_WHOLE_SUITE.unsure_left_alone"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "GATE_RUNS_WHOLE_SUITE.whole_before_gate"
     },
     {
       "file": "tests/hooks/test-gate-hooks.sh",

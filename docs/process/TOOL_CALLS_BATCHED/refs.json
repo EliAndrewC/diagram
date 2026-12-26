@@ -62,14 +62,6 @@
       "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.regions_together -->"
     },
     {
-      "file": "docs/instructions/builder/common.md",
-      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
-    },
-    {
       "file": "docs/process/efficiency-tooling/part-4.md",
       "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
     },
@@ -132,6 +124,14 @@
     {
       "file": "rust/guard/tree_rules/src/guards/batching_hooks.rs",
       "citation": "// PROCESS: TOOL_CALLS_BATCHED.window_per_session"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
     }
   ],
   "named_by": [
@@ -150,8 +150,6 @@
     ".claude/agents/spec-fidelity.md",
     ".claude/agents/verdict-apply.md",
     "docs/guidance/engine/diagnostics.md",
-    "docs/instructions/builder/common.md",
-    "docs/instructions/page-session-rules.md",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/ident.json",
@@ -177,6 +175,8 @@
     "rust/guard/questions/src/guards/wake_calls_hooks/tests.rs",
     "rust/guard/tree_rules/src/guards/batching_hooks.rs",
     "rust/guard/tree_rules/src/guards/batching_hooks/tests.rs",
+    "scripts/container/builder/common.md",
+    "scripts/container/page-session-rules.md",
     "tests/hooks/test-batching-hooks.sh",
     "tests/hooks/test-wake-calls-hooks.sh"
   ],
@@ -312,14 +312,6 @@
       "rule": "TOOL_CALLS_BATCHED.regions_together"
     },
     {
-      "file": "docs/instructions/builder/common.md",
-      "rule": "TOOL_CALLS_BATCHED.lookups_together"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "rule": "TOOL_CALLS_BATCHED.lookups_together"
-    },
-    {
       "file": "docs/process/GM_MESSAGE_ACKNOWLEDGED/CLAUDE.md",
       "rule": "TOOL_CALLS_BATCHED.wake_turns_noticed"
     },
@@ -438,6 +430,14 @@
     {
       "file": "rust/guard/tree_rules/src/guards/batching_hooks/tests.rs",
       "rule": "TOOL_CALLS_BATCHED.window_per_session"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "TOOL_CALLS_BATCHED.lookups_together"
     },
     {
       "file": "tests/hooks/test-batching-hooks.sh",

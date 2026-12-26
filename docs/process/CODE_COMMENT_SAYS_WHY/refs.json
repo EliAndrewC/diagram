@@ -6,10 +6,6 @@
       "citation": "<!-- PROCESS: CODE_COMMENT_SAYS_WHY.why_never_history -->"
     },
     {
-      "file": "docs/instructions/builder/common.md",
-      "citation": "<!-- PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form -->"
-    },
-    {
       "file": "rust/gate/crates/checks/src/checks/comment_form.rs",
       "citation": "// PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form"
     },
@@ -26,13 +22,16 @@
       "citation": "// PROCESS: CODE_COMMENT_SAYS_WHY.no_doctest"
     },
     {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form -->"
+    },
+    {
       "file": "scripts/make/builder-checks.mk",
       "citation": "# PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form"
     }
   ],
   "named_by": [
     "docs/guidance/engine/rust-code.md",
-    "docs/instructions/builder/common.md",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/FILE_LINE_CAP/refs.json",
     "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
@@ -51,6 +50,7 @@
     "rust/gate/crates/rustc/src/rustc/run.rs",
     "rust/gate/crates/rustc/src/rustc/side.rs",
     "rust/gate/crates/rustc/src/rustc/tests/side.rs",
+    "scripts/container/builder/common.md",
     "scripts/make/builder-checks.mk"
   ],
   "names": [
@@ -109,10 +109,6 @@
       "rule": "CODE_COMMENT_SAYS_WHY.why_never_history"
     },
     {
-      "file": "docs/instructions/builder/common.md",
-      "rule": "CODE_COMMENT_SAYS_WHY.one_comment_form"
-    },
-    {
       "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/why.md",
       "rule": "CODE_COMMENT_SAYS_WHY.why_never_history"
     },
@@ -147,6 +143,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/side.rs",
       "rule": "CODE_COMMENT_SAYS_WHY.no_doctest"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "CODE_COMMENT_SAYS_WHY.one_comment_form"
     },
     {
       "file": "scripts/make/builder-checks.mk",

@@ -1,5 +1,5 @@
 // `make builder-brief` (`l7r-gate builder-brief`): the standing part of a builder's brief, made by the tooling, because sizing
-// rules that stand only in a file the coordinating session must load and remember (`docs/instructions/builder-brief.md`) are broken
+// rules that stand only in a file the coordinating session must load and remember (`scripts/container/builder-brief.md`) are broken
 // with nothing refusing. It sizes the brief FIRST, then takes the task's tree from the pool (`builder_tree`, whose refusals are
 // this command's) and prints the block for the brief's kind, ready to paste at the head of a brief. The block's first line is the
 // marker `builder-brief-hooks` holds a builder's dispatch to (`l7r_lane_facts::builder_brief`).
@@ -382,7 +382,7 @@ fn block(
     // PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
     // PROCESS: WHO_MAY_WRITE_WHERE.pool_trees
     let mut out = format!(
-        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` into it in every command, work ONLY there, make or remove no worktree.{}\nRead first: docs/instructions/builder/common.md, {}.md. Scratch files: `{}*`.\n{}",
+        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` into it in every command, work ONLY there, make or remove no worktree.{}\nRead first: scripts/container/builder/common.md, {}.md. Scratch files: `{}*`.\n{}",
         marker.line(),
         if a.blocks.is_empty() { "none" } else { a.blocks },
         named.held,
@@ -489,7 +489,7 @@ fn block(
     // PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused
     // the full report goes to a file beside the handoffs and the final message is a three-line headline, so that the coordinating
     // session, which is for orchestration, is not filled with reports
-    let _ = writeln!(out, "REPORT to <git common dir>/l7r-reports/{}.md as docs/instructions/builder-report-format.md says; final message its 3-line headline. Never land or push; never rewrite history.", report_name(key, first, a.repair));
+    let _ = writeln!(out, "REPORT to <git common dir>/l7r-reports/{}.md as scripts/container/builder-report-format.md says; final message its 3-line headline. Never land or push; never rewrite history.", report_name(key, first, a.repair));
     match fixing {
         Some(r) => repair_fit::fitted(out, r),
         None => out,

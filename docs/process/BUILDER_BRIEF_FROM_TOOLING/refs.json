@@ -6,26 +6,6 @@
       "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent -->"
     },
     {
-      "file": "docs/instructions/builder-brief.md",
-      "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_required -->"
-    },
-    {
-      "file": "docs/instructions/builder-brief.md",
-      "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent -->"
-    },
-    {
-      "file": "docs/instructions/builder-brief.md",
-      "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.bundle_whole -->"
-    },
-    {
-      "file": "docs/instructions/builder-brief.md",
-      "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split -->"
-    },
-    {
-      "file": "docs/instructions/builder-brief.md",
-      "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first -->"
-    },
-    {
       "file": "docs/process/feature-work/part-4.md",
       "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_required -->"
     },
@@ -174,6 +154,26 @@
       "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first"
     },
     {
+      "file": "scripts/container/builder-brief.md",
+      "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_required -->"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent -->"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.bundle_whole -->"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split -->"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "citation": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first -->"
+    },
+    {
       "file": "scripts/make/builders.mk",
       "citation": "# PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
     },
@@ -184,7 +184,6 @@
   ],
   "named_by": [
     ".claude/agents/builder.md",
-    "docs/instructions/builder-brief.md",
     "docs/process/AGENT_MODEL_BY_WORK_KIND/refs.json",
     "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/CLAUDE.md",
     "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/refs.json",
@@ -264,6 +263,7 @@
     "rust/guard/shared/queue/src/builder_queue/policy/passed.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/tests/sized.rs",
+    "scripts/container/builder-brief.md",
     "scripts/make/builders.mk",
     "tests/hooks/test-builder-brief-hooks.sh"
   ],
@@ -283,6 +283,10 @@
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
       "name": "rust/gate/crates/task_brief/src/builder_brief.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
+      "name": "scripts/container/builder-brief.md"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
@@ -1842,41 +1846,21 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",
-      "name": "docs/instructions/builder"
-    },
-    {
-      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",
       "name": "docs/process/process-format.md"
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",
       "name": "docs/records/guard-messages.tsv"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",
+      "name": "scripts/container/builder"
     }
   ],
   "rules": [
     {
       "file": ".claude/agents/builder.md",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.builder_agent"
-    },
-    {
-      "file": "docs/instructions/builder-brief.md",
-      "rule": "BUILDER_BRIEF_FROM_TOOLING.block_required"
-    },
-    {
-      "file": "docs/instructions/builder-brief.md",
-      "rule": "BUILDER_BRIEF_FROM_TOOLING.builder_agent"
-    },
-    {
-      "file": "docs/instructions/builder-brief.md",
-      "rule": "BUILDER_BRIEF_FROM_TOOLING.bundle_whole"
-    },
-    {
-      "file": "docs/instructions/builder-brief.md",
-      "rule": "BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
-    },
-    {
-      "file": "docs/instructions/builder-brief.md",
-      "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
     },
     {
       "file": "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/CLAUDE.md",
@@ -2156,6 +2140,26 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/sized.rs",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.block_required"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.builder_agent"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.bundle_whole"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "rule": "BUILDER_BRIEF_FROM_TOOLING.mechanism_split"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
       "rule": "BUILDER_BRIEF_FROM_TOOLING.sized_first"
     },
     {

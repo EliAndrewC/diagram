@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: GATE_TIME_ATTRIBUTED.research_waiter_named -->"
-    },
-    {
       "file": "docs/process/iteration-loop/part-2.md",
       "citation": "<!-- PROCESS: GATE_TIME_ATTRIBUTED.clock_read -->"
     },
@@ -70,12 +66,15 @@
       "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.research_waiter_named"
     },
     {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: GATE_TIME_ATTRIBUTED.research_waiter_named -->"
+    },
+    {
       "file": "scripts/hooks/lib/build-slot.sh",
       "citation": "# PROCESS: GATE_TIME_ATTRIBUTED.units_named"
     }
   ],
   "named_by": [
-    "docs/instructions/page-session-rules.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
@@ -117,6 +116,7 @@
     "rust/gate/crates/rustc_base/src/why/tests.rs",
     "rust/guard/shared/event_log/src/waiter.rs",
     "rust/guard/shared/event_log/src/waiter/tests.rs",
+    "scripts/container/page-session-rules.md",
     "scripts/hooks/lib/build-slot.sh",
     "tests/hooks/test-l7r-gate.5.sh"
   ],
@@ -280,10 +280,6 @@
   ],
   "rules": [
     {
-      "file": "docs/instructions/page-session-rules.md",
-      "rule": "GATE_TIME_ATTRIBUTED.research_waiter_named"
-    },
-    {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/CLAUDE.md",
       "rule": "GATE_TIME_ATTRIBUTED.research_waiter_named"
     },
@@ -417,6 +413,10 @@
     },
     {
       "file": "rust/guard/shared/event_log/src/waiter/tests.rs",
+      "rule": "GATE_TIME_ATTRIBUTED.research_waiter_named"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
       "rule": "GATE_TIME_ATTRIBUTED.research_waiter_named"
     },
     {

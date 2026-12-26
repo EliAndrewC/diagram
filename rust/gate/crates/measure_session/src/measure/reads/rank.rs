@@ -83,9 +83,8 @@ const CLASSES: [(&str, &[&str]); 8] = [
     ),
     ("folder CLAUDE.md files", &[r"(^|/)CLAUDE\.md$"]),
     (
-        "docs/instructions/**.md (builder rules)",
-        // a transcript of before 2026-12-26 names them in `scripts/container/`
-        &[r"^(?:docs/instructions|scripts/container)/"],
+        "scripts/container/**.md (builder rules)",
+        &[r"^scripts/container/"],
     ),
 ];
 

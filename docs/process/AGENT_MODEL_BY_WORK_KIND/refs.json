@@ -2,18 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session -->"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.line_on_measured_types -->"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "citation": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet -->"
-    },
-    {
       "file": "docs/process/feature-work/part-4.md",
       "citation": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session -->"
     },
@@ -108,10 +96,21 @@
     {
       "file": "rust/guard/session/src/guards/workflow_hooks.rs",
       "citation": "// PROCESS: AGENT_MODEL_BY_WORK_KIND.scripts_held_alike"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.line_on_measured_types -->"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "citation": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet -->"
     }
   ],
   "named_by": [
-    "docs/instructions/page-session-rules.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
@@ -133,6 +132,7 @@
     "rust/guard/session/src/guards/agent_model_hooks/tests.rs",
     "rust/guard/session/src/guards/workflow_hooks.rs",
     "rust/guard/session/src/guards/workflow_hooks/tests.rs",
+    "scripts/container/page-session-rules.md",
     "tests/hooks/test-agent-model-hooks.sh",
     "tests/hooks/test-workflow-hooks.sh"
   ],
@@ -187,18 +187,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "rule": "AGENT_MODEL_BY_WORK_KIND.judging_inherits_session"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "rule": "AGENT_MODEL_BY_WORK_KIND.line_on_measured_types"
-    },
-    {
-      "file": "docs/instructions/page-session-rules.md",
-      "rule": "AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet"
-    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "AGENT_MODEL_BY_WORK_KIND.file_decides_defined_type"
@@ -318,6 +306,18 @@
     {
       "file": "rust/guard/session/src/guards/workflow_hooks/tests.rs",
       "rule": "AGENT_MODEL_BY_WORK_KIND.scripts_held_alike"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.judging_inherits_session"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.line_on_measured_types"
+    },
+    {
+      "file": "scripts/container/page-session-rules.md",
+      "rule": "AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet"
     },
     {
       "file": "tests/hooks/test-agent-model-hooks.sh",

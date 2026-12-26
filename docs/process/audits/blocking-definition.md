@@ -10,7 +10,7 @@ threshold: more than about one task in ten disagreeing (the GM: "it doesn't have
 cost: the Blocks: line in every dispatch brief and L7R_BLOCKS on a make run (words, no minutes); make task-time's own run
 last-audited: 2026-11-25
 cadence-days: 30
-covers: rule of docs/instructions/builder-brief.md: the block's Blocks: line names the task the builder's time blocks
+covers: rule of scripts/container/builder-brief.md: the block's Blocks: line names the task the builder's time blocks
 ---
 
 Decided by the GM, 2026-11-25, recorded in full in `docs/process/process-decisions.md` ("What counts as blocking time"), `F451/request.md`, "2026-11-25: the task time breakdown (451 T243)". Blocking is a dependency: the data
@@ -21,4 +21,4 @@ on it; a page session or research pass blocks nothing unless its brief names a t
 The audit is a hand reading: pick ten landed tasks from `make task-time`, read their transcripts for what actually waited, and count
 the disagreements.
 
-474 T24 read docs/instructions/builder-brief.md whole on 2026-12-02: its rules this entry holds are the `rule of docs/instructions/builder-brief.md` covers lines.
+474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rules this entry holds are the `rule of scripts/container/builder-brief.md` covers lines.

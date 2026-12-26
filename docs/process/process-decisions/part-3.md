@@ -132,7 +132,7 @@ small; and whether builders beat no builders PER LANDED TASK - the condition in 
 such (`docs/process/audits/delegating-to-builders.md` stays open, its three-way comparison owed), builders staying on the one-turn
 figures alone.
 
-**What followed.** `docs/instructions/builder-brief.md` gained its SIZING rule, read before a brief is written, and the root
+**What followed.** `scripts/container/builder-brief.md` gained its SIZING rule, read before a brief is written, and the root
 `CLAUDE.md` one line pointing at it. No guard: the rule is the coordinating session's judgment of a task's size, which a hook
 cannot count without firing on correct work. Tightened 2026-11-26 on the GM's word to make whatever hand-off tweaks the measurements call for (`F457/request.md`, "The GM's request (verbatim)"): a new guard or a new command is a builder of its own, and a brief of more than one job names the order and where to
 stop. The day's figures: one of about fifteen builders reached the cap (the pool task, 307k, three jobs of that size) and one

@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/builder/common-end.md",
-      "citation": "<!-- PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too, CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told -->"
-    },
-    {
       "file": "rust/gate/crates/claims/src/claims/flight.rs",
       "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
     },
@@ -80,10 +76,13 @@
     {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs",
       "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out"
+    },
+    {
+      "file": "scripts/container/builder/common-end.md",
+      "citation": "<!-- PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too, CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told -->"
     }
   ],
   "named_by": [
-    "docs/instructions/builder/common-end.md",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
@@ -122,7 +121,8 @@
     "rust/gate/crates/lane/src/flow/tests/claims_owed.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs",
-    "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed/tests.rs"
+    "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed/tests.rs",
+    "scripts/container/builder/common-end.md"
   ],
   "names": [
     {
@@ -316,14 +316,6 @@
   ],
   "rules": [
     {
-      "file": "docs/instructions/builder/common-end.md",
-      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too"
-    },
-    {
-      "file": "docs/instructions/builder/common-end.md",
-      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"
-    },
-    {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
       "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"
     },
@@ -502,6 +494,14 @@
     {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed/tests.rs",
       "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out"
+    },
+    {
+      "file": "scripts/container/builder/common-end.md",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too"
+    },
+    {
+      "file": "scripts/container/builder/common-end.md",
+      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"
     }
   ]
 }

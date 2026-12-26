@@ -11,7 +11,7 @@ cost: one command at each builder's end, in place of the hand git add and git co
 last-audited: 2026-12-02
 cadence-days: 7
 covers: rust/gate/crates/task_brief/src/builder_done.rs
-covers: rule of docs/instructions/builder-brief.md: at a builder's end the hand-in, then the next dispatch, the carry never before it
+covers: rule of scripts/container/builder-brief.md: at a builder's end the hand-in, then the next dispatch, the carry never before it
 ---
 
 451 T394 (`rust/gate/crates/task_brief/src/builder_done.rs`). The GM, 2026-11-27, on `make task-time`'s 123.3 blocking minutes for the
@@ -31,4 +31,4 @@ turn's end while a tree is free (451 T313).
 
 472 T17 restated the falsifier (a claim restated, `docs/process/feature-work/part-2.md`: the warm trees' 12.2% on 2026-12-01 was a builder placed on b1 to b3, not a place left empty) and weighed whether `make builder-tree` should hand out a free t269 to t271 before b1 to b3. Not taken: the warm/overflow split is gone - 463's cutover replaced both sets with `.worktrees/b1` to `b6`, made together, and a handout takes the first free tree in the registry's order (`take` in `rust/gate/crates/task_tree/src/builder_tree.rs`), already the lowest-numbered - and under the restated falsifier which tree a builder stands on counts for nothing; the one cost a preference would save, a colder cache, is the pre-warm's (470 T08). What would reopen it: trees of unlike warmth in one pool again, measured as a slower first check on the colder.
 
-474 T24 read docs/instructions/builder-brief.md whole on 2026-12-02: its rules this entry holds are the `rule of docs/instructions/builder-brief.md` covers lines.
+474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rules this entry holds are the `rule of scripts/container/builder-brief.md` covers lines.

@@ -296,7 +296,7 @@ fn validation_skips_hooks_test_when_no_hook_path_changed() {
         "scripts/statusline-segment",
         "scripts/gates/room_table.json",
         "scripts/gates/closed-before-375.txt",
-        "scripts/container/chromium.pin",
+        "scripts/container/builder/common.md",
         "rust/gate/crates/archive/src/mimetypes.tsv",
         "Makefile",
         "rust/Cargo.toml",

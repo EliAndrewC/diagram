@@ -19,7 +19,7 @@
     },
     {
       "kind": "checklist",
-      "what": ".claude/agents/research-pass.md, research/downloads.md and docs/instructions/page-session-rules.md put the local search first in a pass"
+      "what": ".claude/agents/research-pass.md, research/downloads.md and scripts/container/page-session-rules.md put the local search first in a pass"
     }
   ],
   "self_assessment": [

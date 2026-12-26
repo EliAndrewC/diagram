@@ -1,7 +1,7 @@
 # A builder's brief, hand-in, steps and restarts.
 
 # THE STANDING PART OF A BUILDER'S BRIEF COMES FROM THE TOOLING (feature 451 T334, the GM 2026-11-26: "I just want to make sure that
-# we're putting the instructions in the right place"): the sizing rules of docs/instructions/builder-brief.md were broken five times
+# we're putting the instructions in the right place"): the sizing rules of scripts/container/builder-brief.md were broken five times
 # on 2026-11-26 with nothing refusing. `rust/gate/crates/task_brief/src/builder_brief.rs` sizes the brief, takes the pool tree and prints the
 # block; `builder_brief_hooks` refuses a builder's dispatch without the block's marker.
 # PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first

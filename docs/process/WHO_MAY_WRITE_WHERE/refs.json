@@ -26,14 +26,6 @@
       "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.paperwork_own_tree -->"
     },
     {
-      "file": "docs/instructions/builder-brief.md",
-      "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.pool_trees -->"
-    },
-    {
-      "file": "docs/instructions/builder/common.md",
-      "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.builder_confined -->"
-    },
-    {
       "file": "docs/process/worktrees/part-3.md",
       "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.pool_trees -->"
     },
@@ -114,6 +106,14 @@
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.agent_edits_not_swept"
     },
     {
+      "file": "scripts/container/builder-brief.md",
+      "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.pool_trees -->"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.builder_confined -->"
+    },
+    {
       "file": "scripts/make/trees.mk",
       "citation": "# PROCESS: WHO_MAY_WRITE_WHERE.pool_trees"
     },
@@ -127,8 +127,6 @@
     ".claude/agents/spec-cycle.md",
     ".claude/agents/verdict-apply.md",
     ".settings/tested-behaviors-baseline.jsonl",
-    "docs/instructions/builder-brief.md",
-    "docs/instructions/builder/common.md",
     "docs/process/BUILDER_CONTEXT_CAP/history.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
@@ -213,6 +211,8 @@
     "rust/guard/tree_rules/src/guards/spec_commit_hooks/swept.rs",
     "rust/guard/tree_rules/src/guards/spec_commit_hooks/swept/tests.rs",
     "rust/guard/tree_rules/src/guards/spec_commit_hooks/tests.rs",
+    "scripts/container/builder-brief.md",
+    "scripts/container/builder/common.md",
     "scripts/make/trees.mk",
     "scripts/sync-with-main.sh",
     "tests/hooks/test-builder-confine-hooks.sh",
@@ -235,6 +235,10 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
       "name": "docs/records/measurements/2026-12-25/standalone-s894-paperwork-trees/results.md"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "scripts/container/builder/common.md"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
@@ -507,14 +511,6 @@
       "rule": "WHO_MAY_WRITE_WHERE.paperwork_own_tree"
     },
     {
-      "file": "docs/instructions/builder-brief.md",
-      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
-    },
-    {
-      "file": "docs/instructions/builder/common.md",
-      "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
-    },
-    {
       "file": "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/CLAUDE.md",
       "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
     },
@@ -661,6 +657,14 @@
     {
       "file": "rust/guard/tree_rules/src/guards/spec_commit_hooks/tests.rs",
       "rule": "WHO_MAY_WRITE_WHERE.spec_commits_own_feature"
+    },
+    {
+      "file": "scripts/container/builder-brief.md",
+      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "scripts/container/builder/common.md",
+      "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {
       "file": "scripts/make/trees.mk",

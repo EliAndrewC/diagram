@@ -15,7 +15,7 @@
   "enforcement": [
     {
       "kind": "checklist",
-      "what": "docs/instructions/builder/common.md's Code item and fix.md, which every fix builder reads; the brief's STOP POINT line says it again"
+      "what": "scripts/container/builder/common.md's Code item and fix.md, which every fix builder reads; the brief's STOP POINT line says it again"
     }
   ],
   "self_assessment": [

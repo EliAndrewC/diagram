@@ -79,7 +79,7 @@ block 1,800, both a GUESS set from the longest of the 279 wordings measured afte
 suite renders newly, whose review would not repay itself - T177's break-even, 31,680 characters a key - recorded with its measured
 figure, `make guard-messages KEY=<key> VERDICT=BASELINE BY="<its characters a session>"`, 451 T174). A wording whose
 only change is a name or a path carries the verdict of the one it replaces, with no review (S1282; the command:
-`docs/instructions/builder/common.md`). A new or changed wording fails it,
+`scripts/container/builder/common.md`). A new or changed wording fails it,
 printing the message, its length, its budget and the fix: `make guard-messages BUNDLE=1`, one `message-check` dispatch on the bundle,
 `make guard-messages KEY=<key> VERDICT=PASS BY="<agent id>"` (past the budget, only with `OVER="<why every word is needed>"`
 from the check). Writing one: say what was refused or done and what to do; keep the fix command and the escape in full the first

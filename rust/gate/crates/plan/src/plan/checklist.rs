@@ -67,11 +67,11 @@ static ANSWER_END: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(?:\d+\.\s|<!--)
 static LEFT: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\bnothing (?:is )?left\b|\b[ST]\d+[a-z]?\b"));
 // What lands no code: the specs, the run records, a glossary entry, the documents but the settings a tool reads, and any other prose but
-// that of `.claude/`, `scripts/` and `docs/instructions/`, which agents run on, and `rust/`'s, which the count behind this exemption took as code. A file of no
+// that of `.claude/` and `scripts/`, which agents run on, and `rust/`'s, which the count behind this exemption took as code. A file of no
 // kind here is code, so one not foreseen owes the review.
 static NO_CODE: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"^(?:specs/|dev/|docs/(?!settings/|instructions/)|(?:l7r/diagram|map-data)/interactive/assets/glossary/(?:\d+/)?[^/]+\.json$|(?!\.claude/|\.settings/|docs/settings/|docs/instructions/|rust/|scripts/).*\.md$)",
+        r"^(?:specs/|dev/|docs/(?!settings/)|(?:l7r/diagram|map-data)/interactive/assets/glossary/(?:\d+/)?[^/]+\.json$|(?!\.claude/|\.settings/|docs/settings/|rust/|scripts/).*\.md$)",
     )
 });
 
