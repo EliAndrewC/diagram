@@ -69,7 +69,7 @@ pub(super) enum Entry {
 
 // PROCESS: MEASURING_DESCRIBED_ONCE.report_named, MEASURING_DESCRIBED_ONCE.lists_kept_true
 // Rule 2's entries: the reports that rule 1's pattern misses.
-pub(super) const NAMED: [Entry; 10] = [
+pub(super) const NAMED: [Entry; 17] = [
     Entry::Subcommand("record agent-census"),
     Entry::Subcommand("budget-change sheets"),
     Entry::Subcommand("reviews census"),
@@ -82,6 +82,19 @@ pub(super) const NAMED: [Entry; 10] = [
     Entry::Subcommand("lane watchdog report"),
     // the restart reviews by verdict, and how many the session overrode
     Entry::Subcommand("lane restart-reviews"),
+    // the session's turns by day and cause, and those that drew a line with no news in it
+    Entry::Subcommand("lane watchdog turns"),
+    Entry::Subcommand("lane watchdog screen-turns"),
+    // a slow run's figures, one for each question asked of it
+    Entry::Subcommand("lane watchdog slow-run"),
+    // the open tasks counted, by category on hold
+    Entry::Subcommand("open-tasks"),
+    // the GM's complaints with their numbers, asked of the guard by a recipe that names no verb
+    Entry::Name("complaints"),
+    // the figures of a process change's looks, its recipe's flag chosen by `COUNT=`
+    Entry::Name("process-looks"),
+    // a setting's trial judged by its figures, its recipe running the gate from a shell variable
+    Entry::Name("trial-look"),
     // a gate tool's total instructions at a commit
     Entry::Script("scripts/gates/callgrind.sh"),
 ];

@@ -19,6 +19,8 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 | `make tool-yield` | every tool of the project (guard, check, target, review, step): how often it runs, how often it changed something, its likely misfires | `rust/gate/crates/measure_session/src/measure/tool_yield.rs` |
 | `make guard-log` | the guard firings, listed and filtered | `rust/gate/crates/measure_session/src/measure/guard_log.rs` |
 | `make watchdog-report` | does the coordinator watchdog wake the session when it should: the share of its wakes the session acted on within `LANE_WATCHDOG_ACT_S` (an owed item closed, a builder briefed, a filing, or the owed dispatch made), by condition (477 T398) | `rust/gate/crates/lane_watch/src/watchdog/judge.rs` |
+| `make session-turns` | the coordinating session's turns, a row a day: what started each, the tokens read, and the words and lines written to the GM in turns they did not start | `rust/gate/crates/lane_watch/src/turns.rs` |
+| `make screen-turns` | how many turns an hour drew a line on the GM's screen with no news in it, the number of the complaint that the session is chatty (S1842) | `rust/gate/crates/lane_watch/src/turns/screen.rs` |
 | `make builder-steps-cost DAY=` | what did each step every builder pays for take on a day, all builders together, against what its row states (516 T08) | `rust/gate/crates/checks/src/checks/builder_steps/cost.rs` |
 | `make restart-reviews` | does the restart reviewer stop the right tasks: how many reviews of a run-list task's restart gave each verdict, how many the session overrode, and each one's reasons (489 T98) | `rust/gate/crates/lane_dispatch/src/dispatch/run/restart/over.rs` |
 | `make audit` | how the gate has actually been used: every gate run and bypass, the guard firings with their escape rates, the claimed feature numbers | `rust/gate/crates/measure/src/measure/audit.rs` |
@@ -34,11 +36,18 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 | `make bug-origins` | which commit brought each bug that was mended, and whether that change had a plan review: a small file a mend, caught up from the last run (`SINCE=<day>` the first time) | `rust/gate/crates/measure/src/measure/bug_origins.rs` |
 | `make pre-review-figures` | the builder pre-review trial's five figures over a window: follow-up tasks filed and tier-review findings a landed change, changes reaching main an hour, builder wall minutes and tokens a task | `rust/gate/crates/measure_session/src/measure/pre_review.rs` |
 | `make fix-yield` | is each tooling fix doing anything: its tools' uses, interventions and likely misfires since the fix was made, read as too new to say, doing something, no outcome record, record too new, or doing nothing | `rust/gate/crates/measure_session/src/measure/fix_yield.rs` |
+| `make process-looks` | did a process change do what it was for: each look's figures run when it is due and recorded in its decision's `measurements/looks.jsonl`; `COUNT=1` prints the looks on record (529 T06) | `rust/gate/crates/process_checks/src/checks/process_idents/looks.rs` |
+| `make trials`, `make trial-figures`, `make trial-look` | did a setting's new value do what it was set for: its figures of the hours before and after, judged by the setting's sheet (529 T11) | `rust/gate/crates/trials/src/measure/setting_trials.rs` |
+| `make complaints` | the GM's complaints, each with the numbers it is judged by and what makes it up (S1842) | `rust/guard/questions/src/guards/escalation_hooks/complaint.rs` |
+| `make filing-labels` | how rightly new tasks are typed: a sample typed again by a reader who sees no label, and the shares that differ (S1711) | `rust/gate/crates/measure_where/src/measure/filing_labels.rs`; the looks kept, `rust/gate/crates/measure_where/src/measure/filing_look.rs` |
+| `make open-tasks` | how many tasks are open, and for each category on hold how many wait, why and what lifts it (S1565) | `rust/gate/crates/task_brief/src/pool_hold/category.rs` |
 
 **Builds, tests, memory and the machine**
 
 | report | the question it answers | code |
 |---|---|---|
+| `make pace`, `make pace-report`, `make pace-answered` | what each finished task compiled, waited and turned beyond what its own change needed, with promotion's minutes, each figure held to its limit; the last looks and what was answered to them (S1927) | `rust/gate/crates/pace/src/pace.rs` |
+| `make slow-run` | why a flagged slow run was slow: a figure for each question of `docs/process/question-lists/slow-run.md` (S1639) | `rust/gate/crates/lane_watch/src/watchdog/flag/figures.rs` |
 | `make test-times` | each test of a crate timed alone, those over a tenth of a second listed | `rust/gate/crates/rustc/src/rustc/times.rs` |
 | `make cover-builds` | the workspace coverage builds of a window, each with its wall time, peak memory and tree, and the kills | `rust/gate/crates/measure_lane/src/measure/cover_builds.rs` |
 | `make tool-builds` | the builder trees' tool builds of a window and their slot waits by binary and make, the paperwork and `l7r-rust` builds (rows D and E) classed by the task's edited crates, why each build with only a built-on crate edited found no kept build, and the kept-build runs the transcripts carry (499 T79) | `rust/gate/crates/measure_lane/src/measure/tool_builds.rs` |

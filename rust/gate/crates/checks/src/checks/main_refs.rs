@@ -92,8 +92,12 @@ const LISTED: &[(&str, &str)] = &[
         "rust/gate/crates/plan_procedure/src/procedure/close/scope.rs",
         BESIDE,
     ),
+    ("rust/gate/crates/review_worlds/src/lib.rs", TESTS),
+    (
+        "rust/gate/crates/reviews/src/reviews/closing/follow_ups.rs",
+        BESIDE,
+    ),
     ("rust/gate/crates/task_add/src/held.rs", TESTS),
-    ("rust/gate/crates/task_add/src/task_add/id.rs", BESIDE),
     ("rust/gate/crates/task_base/src/history.rs", BESIDE),
     (
         "rust/gate/crates/task_brief/src/builder_brief/built.rs",
@@ -128,7 +132,6 @@ const LISTED: &[(&str, &str)] = &[
         "rust/guard/shared/lane/src/wait_for.rs",
         "its `landed:` form waits for main itself",
     ),
-    ("rust/guard/shared/queue/src/builder_queue.rs", TIERS_OFF),
     (
         "rust/guard/shared/queue/src/builder_queue/branches.rs",
         "the name the queue reads beside develop",

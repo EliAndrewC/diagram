@@ -172,7 +172,6 @@
 {"target":"promise-ruled","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"question-sizes","reason":"a count of the research record's or a map's contents, or of what the engine's seeds find, not a figure of work"}
 {"target":"queue","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
-{"target":"queue-add","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"quick","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"quote-verbatim","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
 {"target":"record","reason":"its help line names no figure: it acts on the tree, the queue, the lane, the record or the pool, or bundles and records an agent's work"}
@@ -282,3 +281,15 @@
 {"target":"question-miss","reason":"answers one correction of the GM's with the question that missed it (S1784), an act and no figure of work"}
 {"target":"question-misses","reason":"prints the record of the GM's corrections and their answers (S1784), a list, no figure of the project's work"}
 {"target":"question-day","reason":"closes a day of the GM's corrections and writes its page (S1791), an act and no figure of work"}
+{"target":"complaint","reason":"puts a complaint of the GM's on record or raises one again (S1842), an act and no figure of work"}
+{"target":"complaint-number","reason":"chooses the number a complaint is judged by and refuses a wrong one (S1842), an act; the number is another target's figure"}
+{"target":"complaint-tried","reason":"records the trial of a complaint's number (S1842), an act and no figure of work"}
+{"target":"complaint-sources","reason":"records what makes a complaint up, each count given to it by its caller (S1842), an act"}
+{"target":"complaint-verdict","reason":"records a reader's verdict on a complaint (S1842), an act and no figure of work"}
+{"target":"complaint-tick","reason":"the runner's hourly step over the open complaints (S1842), an act; make complaints prints the numbers"}
+{"target":"desk","reason":"lays an ask for the coordinating session's helper (S1844), an act and no figure of work"}
+{"target":"gm-answered","reason":"closes a question the GM answered (S1530), an act and no figure of work"}
+{"target":"gm-overtaken","reason":"closes a question that events settled (S1530), an act and no figure of work"}
+{"target":"gm-seen","reason":"closes the questions the GM said they have seen (S1530), an act and no figure of work"}
+{"target":"hand-fix","reason":"keeps the checked answers of a fix made by hand (529 T03), an act and no figure of work"}
+{"target":"rule-history","reason":"prints what was tried before at a process rule (529 T01), a list, no figure of the project's work"}
