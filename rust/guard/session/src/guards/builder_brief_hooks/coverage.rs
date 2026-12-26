@@ -33,12 +33,16 @@ use l7r_lane_facts::{builder_brief::Marker, builder_brief::MARKER};
 
 mod negation;
 
-// What names a coverage run: `make crate-checks`, `make coverage`, `llvm-cov`, a coverage step's name, or the word `coverage` alone.
+// The opt-in that has `make builder-checks` measure coverage, by its name alone or set to 1. Any other value leaves coverage off
+// (`scripts/make/builder-checks.mk`), so it names no run.
+const OPT_IN: &str = r#"\bBUILDER_COVER\b(?:="?1\b"?|(?!=))"#;
+// What names a coverage run: `make crate-checks`, `make coverage`, `llvm-cov`, a coverage step's name, the opt-in (`OPT_IN`), or the word
+// `coverage` alone.
 // Inside a hyphenated or underscored name, as in `check-process-coverage`, the word is no coverage run.
 static TERM: LazyLock<Regex> = LazyLock::new(|| {
-    re(
-        r"(?i)\bmake[ \t]+(?:crate-checks|coverage)\b|\bllvm-cov\b|\bcover-(?:run|build)\b|(?<![\w-])coverage(?![\w-])",
-    )
+    re(&format!(
+        r"(?i)\bmake[ \t]+(?:crate-checks|coverage)\b|\bllvm-cov\b|\bcover-(?:run|build)\b|{OPT_IN}|(?<![\w-])coverage(?![\w-])"
+    ))
 });
 // A refusal named, where a sentence turns to telling what is refused.
 static REFUSAL: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\brefus\w*"));
@@ -66,8 +70,11 @@ static ASK: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?i)\b(?:run|rerun|prove|show|reach|confirm|verify|measure|ensure|check|keep)\b")
 });
 // A sentence opening with the command, an imperative.
-static OPENS: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?i)^[\s\-*`(]*(?:then[ \t]+)?`?make[ \t]+(?:crate-checks|coverage)\b"));
+static OPENS: LazyLock<Regex> = LazyLock::new(|| {
+    re(&format!(
+        r"(?i)^[\s\-*`(]*(?:then[ \t]+)?`?make[ \t]+(?:(?:crate-checks|coverage)\b|builder-checks\b.*{OPT_IN})"
+    ))
+});
 // The escape on a line of its own, its reason captured.
 static ESCAPE: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^[ \t]*COVERAGE_ASK_OK[ \t]*[=:][ \t]*(.*)$"));

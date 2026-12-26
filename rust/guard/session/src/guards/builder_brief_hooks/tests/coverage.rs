@@ -26,6 +26,9 @@ fn a_note_under_the_block_that_asks_a_coverage_run_is_refused() {
             "Tests first. Run make coverage CRATE=rust/gate/crates/task.",
             "make crate-checks CRATE=rust/guard before the hand-in",
             "- `make crate-checks CRATE=rust/guard`, then the hand-in",
+            "Run `make builder-checks CRATE=rust/guard BUILDER_COVER=1` before the hand-in.",
+            "make builder-checks CRATE=rust/guard BUILDER_COVER=1 before the hand-in",
+            "Set BUILDER_COVER and run the first tier.",
             "Check the line coverage of each new file; reach 100% on every one.",
         ] {
             let (got, want) = (
@@ -49,6 +52,11 @@ fn the_block_a_mention_and_a_coverage_repair_pass() {
         "Run the first tier only; do not run make crate-checks.",
         "Coverage is the landing tier's; run make builder-checks and hand in.",
         "Never run coverage here.",
+        // the opt-in turned off, declined or only named
+        "Run make builder-checks CRATE=rust/guard BUILDER_COVER=0.",
+        "Run the first tier only, without BUILDER_COVER=1.",
+        "BUILDER_COVER=1 is not yours to run.",
+        "BUILDER_COVER=1 is the opt-in no brief names.",
         "Add a test for each new branch.",
     ] {
         assert_eq!(said(&block("fix", "", notes)), Said::Pass, "{notes}");
