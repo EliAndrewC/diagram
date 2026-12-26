@@ -1,8 +1,9 @@
 // An item's original words, as the coverage bundle gives them to its agent:
 //
 // - a passage of the notes (its id line immediately before a `<!-- SOURCE: GM NOTES -->` opening): from the line after its id line to
-//   the next item's id line or the next `##`/`###` heading, whichever comes first, so its block and the session's text after it. A
-//   section's first passage begins at the line after the section's heading, so the session's text before the block joins it;
+//   the next item's id line or the next heading (`#` to `###`), whichever comes first, so its block and the session's text after it. A
+//   section's first passage begins at the line after the section's heading, so the session's text before the block joins it; so does
+//   the first passage of a part of the notes, after the part's `#` title;
 // - a section of the notes (its id line immediately after a heading, no block after it): its heading to the next heading;
 // - a split child (`split_from`): its anchor, which quotes the words of its concern whole;
 // - an item outside the notes: its anchor read in its source. `line N: "..."` is the paragraph holding line N in a Markdown file, that
@@ -43,6 +44,11 @@ fn section_heading(line: &str) -> bool {
     heading(line).is_some_and(|(level, _)| level == 2 || level == 3)
 }
 
+// A line no item's words run past: a section's heading, or the `#` title a part of the notes opens with.
+fn bounds_words(line: &str) -> bool {
+    heading(line).is_some_and(|(level, _)| level <= 3)
+}
+
 // The lines `from..to` joined, id lines left out and blank lines trimmed off both ends.
 fn joined(lines: &[&str], from: usize, to: usize) -> String {
     let kept: Vec<&str> = lines[from..to]
@@ -74,7 +80,7 @@ pub(super) fn of_notes(notes: &str, id: &str, read: &dyn Fn(&str) -> Option<Stri
     let next_heading = |from: usize| {
         lines[from..]
             .iter()
-            .position(|l| section_heading(l))
+            .position(|l| bounds_words(l))
             .map_or(lines.len(), |p| from + p)
     };
     let opens_block = lines.get(at + 1).is_some_and(|l| {
@@ -101,7 +107,10 @@ pub(super) fn of_notes(notes: &str, id: &str, read: &dyn Fn(&str) -> Option<Stri
         },
         None => None,
     };
-    let first = head.map_or(0, |h| h + 1);
+    let first = lines[..at]
+        .iter()
+        .rposition(|l| bounds_words(l))
+        .map_or(0, |b| b + 1);
     let start = if lines[first..at].iter().any(|l| id_line(l).is_some()) {
         at + 1
     } else {
@@ -109,7 +118,7 @@ pub(super) fn of_notes(notes: &str, id: &str, read: &dyn Fn(&str) -> Option<Stri
     };
     let end = lines[at + 1..]
         .iter()
-        .position(|l| section_heading(l) || id_line(l).is_some())
+        .position(|l| bounds_words(l) || id_line(l).is_some())
         .map_or(lines.len(), |p| at + 1 + p);
     let text = joined(&lines, start, end);
     Words {

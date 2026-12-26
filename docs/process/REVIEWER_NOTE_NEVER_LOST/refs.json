@@ -108,6 +108,10 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "S1197"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
       "name": "477 T415"
     },
     {
@@ -148,6 +152,10 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
+      "name": "docs/process/coverage.jsonl"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
       "name": "rust/gate/crates/cohort/src/push/tests.rs"
     },
     {
@@ -160,11 +168,19 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
+      "name": "rust/gate/crates/review_owed"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
       "name": "rust/gate/crates/review_owed/src/reviews/coverage.rs"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
       "name": "rust/gate/crates/review_owed/src/reviews/coverage/tests.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
+      "name": "S1197"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/results/2026-12-25T06-38-00Z/commands.txt",

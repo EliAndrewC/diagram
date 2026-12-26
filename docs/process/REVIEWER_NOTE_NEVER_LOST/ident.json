@@ -5,6 +5,7 @@
     {"name": "BUNDLE_ITEMS", "value": 8, "date": "2026-12-07", "measurement": null, "at": "rust/gate/crates/review_owed/src/reviews/coverage.rs:BUNDLE_ITEMS"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "S1197", "rule": "coverage_judged_when_asked", "figures": {"works": {"by_hand": "the session: items of a bundle make coverage-bundle wrote whose words hold a line opening with one # and a space, a part's title; above 0 is a miss"}, "unbroken": {"by_hand": "the session: failing tests of reviews::coverage under make rust-test CRATE=rust/gate/crates/review_owed; 0 on 2026-12-26, above 0 is a miss"}, "used": {"by_hand": "the session: the COVERED items make coverage-bundle says it bundled; 0 on 2026-12-26, since docs/process/coverage.jsonl holds none"}}},
     {"kind": "event", "case": "a note for the reviewer found with no row or written outside the notes, or the coverage-check agent's first 30 rulings recorded"}
   ],
   "enforcement": [

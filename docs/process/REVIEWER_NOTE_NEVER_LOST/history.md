@@ -75,3 +75,12 @@
 - **Rejected**: whole: two units of `BUILDER_CONTEXT_CAP` were 274,776 bytes of one bundle (commit e55b60ee7c).
 - **Rejected**: a cap in bytes, which would cut a unit in the middle of its figures.
 - **Reopens**: a ruling found wrong because a unit's figures, absent from the decision and `measurements.jsonl`, would have changed it.
+
+## An item's words end with its part of the notes (2026-12-26, S1197)
+
+- **Weighed**: a part's `#` title counted as a heading that ends an item's words, or each part read apart from the others.
+- **Taken**: the title counted, under `coverage_judged_when_asked`, whose words do not change. The parts are joined into one text, and only
+  `##` and `###` ended an item, so the last item of a part took the next part's title and opening text for its own
+  (`an_items_words_end_with_its_part`). That opening text now goes to the part's own first item.
+- **Rejected**: each part read apart: a section that runs on into the next part would lose the heading its items are shown under.
+- **Reopens**: a bundled item whose words hold text of another item's part.

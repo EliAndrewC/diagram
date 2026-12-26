@@ -279,6 +279,50 @@ fn an_item_in_a_part_of_the_notes_is_bundled_with_its_words() {
     assert!(md.contains("UNDER: ### Third message"), "{md}");
 }
 
+// Catches a part's last item running on into the next part: its words end with its part, whether it is a passage or a section, and the
+// text a part opens with goes to that part's first item, without the part's title.
+#[test]
+fn an_items_words_end_with_its_part() {
+    let d = dir("cov-part-end");
+    let block = |id: &str, words: &str| {
+        format!("<!-- item: {id} -->\n<!-- SOURCE: GM NOTES -->\n> {words}\n<!-- END SOURCE -->\n")
+    };
+    put(
+        &d,
+        NOTES,
+        &format!("# Notes\n\n### A message\n\n{}", block("RN-001", "One.")),
+    );
+    put(
+        &d,
+        "docs/process/reviewer-notes/part-1.md",
+        &format!(
+            "# Notes, part 1\n\nA lead-in:\n\n{}\nText after.\n\n### A section\n<!-- item: RN-003 -->\nThe section's text.\n",
+            block("RN-002", "Two.")
+        ),
+    );
+    put(
+        &d,
+        "docs/process/reviewer-notes/part-2.md",
+        &format!("# Notes, part 2\n\n{}", block("RN-004", "Four.")),
+    );
+    let notes = notes_text(&d);
+    let of = |id: &str| words::of_notes(&notes, id, &unread);
+    let passage =
+        |words: &str| format!("<!-- SOURCE: GM NOTES -->\n> {words}\n<!-- END SOURCE -->");
+    assert_eq!(of("RN-001").text.unwrap(), passage("One."));
+    let second = of("RN-002");
+    assert_eq!(second.under.as_deref(), Some("### A message"));
+    assert_eq!(
+        second.text.unwrap(),
+        format!("A lead-in:\n\n{}\n\nText after.", passage("Two."))
+    );
+    assert_eq!(
+        of("RN-003").text.unwrap(),
+        "### A section\nThe section's text."
+    );
+    assert_eq!(of("RN-004").text.unwrap(), passage("Four."));
+}
+
 // Asserts REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked.
 #[test]
 fn items_past_a_bundles_size_go_to_the_next_bundle() {

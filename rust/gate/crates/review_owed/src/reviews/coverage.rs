@@ -139,7 +139,7 @@ pub fn chosen(rows: &[Row], ids: Option<&[String]>) -> Result<Vec<Row>, String> 
 }
 
 // The notes' text in `root`: the head, then each of its [`PARTS`] in order, as one text - an item's words end at the next id line
-// or heading, and each part opens with its title, so no item runs from one file into the next.
+// or heading, and each part opens with its `#` title, one of those headings, so no item runs from one file into the next.
 fn notes_text(root: &Path) -> String {
     let read = |p: String| std::fs::read_to_string(root.join(p)).ok();
     let parts = (1..).map_while(|n| read(format!("{PARTS}/part-{n}.md")));
