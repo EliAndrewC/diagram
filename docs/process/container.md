@@ -81,7 +81,8 @@ two counts.
 
 **What the coordinating session does.** `make lane-wait` ends with a line opening `lane: the memory limit changed`, with the old limit,
 the new one and what was stepped. Tell the GM what it says. Nothing else: stop no builder, set no count by hand, hold nothing. The same
-line comes when the limit is raised.
+line comes when the limit is raised. The change the host makes each day, 10 to 12 GiB at 1 AM ET and back at 6, is no news: its line is recorded
+and wakes nobody.
 
 **What steps by itself** (489 T76, `rust/gate/crates/memory/src/mem_limit.rs`):
 

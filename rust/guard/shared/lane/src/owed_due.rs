@@ -113,7 +113,32 @@ pub fn due_idle(common: &Path, now: u64, briefs: &dyn Fn() -> Vec<String>) -> Ve
     out.into_iter().map(|(id, r)| (id, said(id, &r))).collect()
 }
 
-// The work that runs now, by its words: the scripts of the quiet jobs and the `briefs` of the session's agents. Its own end tells the
+// The desk's directory in the lane's, and the endings of its files that hold asks: one laid for a helper, one laid for the reader that
+// judges the desk, and a helper at work with its asks (the lane's watchdog writes them, `watchdog/desk.rs`).
+pub const DESK: &str = "desk";
+pub const DESK_ASKS: [&str; 3] = ["ask", "judge", "run"];
+
+// The asks that a helper of the session's desk works on or that wait there for one, each file's text: laid within [`crate::quiet_job::KEEPS`],
+// since a file older than that is one no watchdog has read.
+fn desk_asks(common: &Path) -> Vec<String> {
+    let dir = l7r_text::names::lane_dir(common).join(DESK);
+    let files = std::fs::read_dir(dir).into_iter().flatten().flatten();
+    let young = |f: &std::fs::DirEntry| {
+        let at = f.metadata().and_then(|m| m.modified());
+        at.is_ok_and(|t| t.elapsed().map_or(true, |e| e < crate::quiet_job::KEEPS))
+    };
+    let asks = |f: &std::fs::DirEntry| {
+        let path = f.path();
+        let kind = path.extension().and_then(|x| x.to_str());
+        kind.is_some_and(|x| DESK_ASKS.contains(&x))
+    };
+    files
+        .filter(|f| asks(f) && young(f))
+        .filter_map(|f| std::fs::read_to_string(f.path()).ok())
+        .collect()
+}
+
+// The work that runs now, by its words: the scripts of the quiet jobs, the `briefs` of the session's agents and the asks of its desk. Its own end tells the
 // session, so a reminder of an item it takes on asks for nothing. Neither holds work that has run for [`crate::quiet_job::KEEPS`], which
 // hangs perhaps.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.reminder_taken_on`
@@ -124,7 +149,8 @@ pub struct AtWork {
 
 impl AtWork {
     #[must_use]
-    pub fn of(common: &Path, briefs: Vec<String>) -> Self {
+    pub fn of(common: &Path, mut briefs: Vec<String>) -> Self {
+        briefs.extend(desk_asks(common));
         let scripts = crate::quiet_job::scripts(common, Path::new(PROC));
         Self { scripts, briefs }
     }

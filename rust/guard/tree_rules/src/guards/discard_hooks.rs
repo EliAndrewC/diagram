@@ -5,7 +5,8 @@
 // a PATH, and only one git says is actually modified, and a forced branch switch; a clean file, a plain branch switch and a
 // `--staged`-only restore pass. While `MERGE_HEAD` exists `--ours`/`--theirs` on a file in conflict is resolution, not a discard. A
 // `git worktree remove` of a tree holding modified or untracked files is refused too, forced or not; a clean tree, or one holding
-// only ignored files, passes. `DISCARD_OK` with a reason is the escape.
+// only ignored files, passes. `DISCARD_OK` with a reason is the escape. A helper of the coordinating session's desk is refused every
+// deletion besides, with no escape (`desk`).
 
 use std::path::Path;
 use std::time::Duration;
@@ -18,6 +19,8 @@ use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_os::tool::{ask, ask_within, Said};
 use l7r_text::spelled::{command_at, names};
+
+mod desk;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -314,6 +317,14 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
         return Vec::new();
     }
     let shown: String = cmd.chars().take(200).collect();
+    // before the escape, which is not a helper's to take
+    if l7r_lane_facts::agent::desk::of_desk() {
+        if let Some(what) = desk::deletes(cmd, base) {
+            let input = &event.input;
+            log::fire("discard", "blocked", &shown, "desk-deletes", input, session);
+            return vec![Answer::Refuse(desk::refusal(&what))];
+        }
+    }
     // PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason
     match escape_or_refuse(cmd, "DISCARD_OK") {
         Escape::Escaped(why) => {

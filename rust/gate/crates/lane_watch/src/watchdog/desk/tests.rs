@@ -1,5 +1,5 @@
 // What the watchdog finds goes to a helper and not to the session, and comes back as news, as the session's own, or as it stood where no
-// helper answered it. Nothing is lost between the two, and nothing waits on another ask's helper.
+// helper answered it. Nothing is lost between the two, and an ask waits for a helper only so long.
 
 use std::cell::{Cell, RefCell};
 use std::path::Path;
@@ -7,7 +7,9 @@ use std::path::Path;
 use l7r_gate_task_tree::told;
 use serde_json::json;
 
-use super::{cli, live, news, step, Desk, AGENT, BOUND_S, MOST, STANDING_S};
+use super::{
+    cli, judges, live, news, step, Desk, AGENT, BOUND_S, MOST, READER, STANDING_S, WAIT_S,
+};
 use crate::dispatch::Sent;
 use crate::watchdog::{find, lines, Finding};
 
@@ -19,16 +21,16 @@ fn finding(kind: &'static str, line: &str) -> Finding {
     }
 }
 
-// A `/proc` in which the process `pid` is a helper at work, or gone.
-fn process(proc: &Path, pid: u32, works: bool) {
+// A `/proc` in which the process `pid` is the `agent` at work, or, with none, gone.
+fn process(proc: &Path, pid: u32, agent: Option<&str>) {
     let at = proc.join(pid.to_string());
-    if !works {
+    let Some(agent) = agent else {
         std::fs::remove_dir_all(at).unwrap();
         return;
-    }
+    };
     std::fs::create_dir_all(&at).unwrap();
     std::fs::write(at.join("stat"), format!("{pid} (claude) S 1")).unwrap();
-    let env = format!("{}={AGENT}\0", l7r_lane_facts::agent::ENV);
+    let env = format!("{}={agent}\0", l7r_lane_facts::agent::ENV);
     std::fs::write(at.join("environ"), env).unwrap();
 }
 
@@ -36,6 +38,7 @@ fn process(proc: &Path, pid: u32, works: bool) {
 struct World {
     dir: told::Told,
     prompts: RefCell<Vec<String>>,
+    agents: RefCell<Vec<String>>,
     refused: Cell<bool>,
 }
 
@@ -48,6 +51,7 @@ impl World {
         Self {
             dir,
             prompts: RefCell::default(),
+            agents: RefCell::default(),
             refused: Cell::new(false),
         }
     }
@@ -63,13 +67,14 @@ impl World {
     // One step at `now` on `found`: the lines that wake the session.
     fn step(&self, now: f64, found: Vec<Finding>) -> Vec<String> {
         let proc = self.dir.path().join("proc");
-        let start = |prompt: &str| {
+        let start = |agent: &str, prompt: &str| {
             if self.refused.get() {
                 return Err("no room".to_owned());
             }
             let n = self.prompts.borrow().len();
             self.prompts.borrow_mut().push(prompt.to_owned());
-            process(&proc, Self::pid(n), true);
+            self.agents.borrow_mut().push(agent.to_owned());
+            process(&proc, Self::pid(n), Some(agent));
             Ok(Sent {
                 pid: Self::pid(n),
                 log: self.log(n),
@@ -87,7 +92,7 @@ impl World {
     // The helper `n` ends with `said`.
     fn end(&self, n: usize, said: &str) {
         std::fs::write(self.log(n), said).unwrap();
-        process(&self.dir.path().join("proc"), Self::pid(n), false);
+        process(&self.dir.path().join("proc"), Self::pid(n), None);
     }
 }
 
@@ -127,7 +132,7 @@ fn a_finding_goes_to_a_helper_and_only_its_news_wakes_the_session() {
 
 // Asserts COORDINATOR_KEPT_AWAKE.desk_answers_first.
 #[test]
-fn nothing_waits_on_another_ask_s_helper_and_what_cannot_wait_skips_it() {
+fn an_ask_past_three_helpers_waits_for_a_place_and_what_cannot_wait_skips_it() {
     let w = World::new("desk-many");
     assert_eq!(
         w.step(1.0, vec![finding("dispatch", "start it")]),
@@ -140,10 +145,60 @@ fn nothing_waits_on_another_ask_s_helper_and_what_cannot_wait_skips_it() {
         assert!(w.step(10.0, vec![finding("pick", &ask)]).is_empty());
         assert!(w.prompts.borrow()[n].ends_with(&ask));
     }
-    // past the most there may be, the session is woken at once
-    let woke = w.step(10.0, vec![finding("pick", "one more")]);
+    // past the most there may be, an ask waits, and goes to the first place that is free
+    let more = |at: f64, line: &str| w.step(at, vec![finding("pick", line)]);
+    assert!(more(11.0, "one more").is_empty());
+    assert_eq!(w.prompts.borrow().len(), MOST);
+    w.end(1, "Done.");
+    assert!(w.step(20.0, Vec::new()).is_empty());
+    assert!(w.prompts.borrow()[MOST].ends_with("\n\none more"));
+    // and one that found no place in its time wakes the session, while a later one still waits
+    assert!(more(30.0, "too long").is_empty() && more(100.0, "later").is_empty());
+    assert!(w.step(29.0 + WAIT_S, Vec::new()).is_empty());
+    let woke = w.step(30.0 + WAIT_S, Vec::new());
     assert_eq!(woke.len(), 1);
-    assert!(woke[0].contains("3 are at work") && woke[0].ends_with("\none more"),);
+    assert!(woke[0].contains("3 have been at work") && woke[0].ends_with("\ntoo long"));
+    assert_eq!(w.prompts.borrow().len(), MOST + 1);
+}
+
+// Would catch the desk judged by its own helpers, as #587 was on 2026-12-26, which called their work whole where two items were not.
+// Asserts COORDINATOR_KEPT_AWAKE.desk_answers_first.
+#[test]
+fn an_ask_that_judges_the_desk_goes_to_a_reader_of_its_own() {
+    let w = World::new("desk-judged");
+    let judged = crate::wake::due_line(587, "#587 S1844's desk is live: read its first reports");
+    let both = format!("lane: T1 ended\n{judged}");
+    assert!(w.step(1.0, vec![finding(find::LANE, &both)]).is_empty());
+    assert_eq!(*w.agents.borrow(), [AGENT, READER]);
+    let prompts = w.prompts.borrow().clone();
+    assert!(prompts[0].ends_with("\n\nlane: T1 ended") && prompts[1].ends_with(&judged));
+    // the reader is known at work by its own name, and its word wakes the session as a helper's does
+    assert!(w.step(2.0, Vec::new()).is_empty());
+    w.end(1, "SESSION: two items were lost");
+    let woke = w.step(3.0, Vec::new());
+    assert_eq!(
+        woke,
+        ["watchdog: its helper leaves to this session: two items were lost"]
+    );
+    assert_eq!(
+        cli(
+            w.dir.path(),
+            w.dir.path(),
+            [Some("audit the desk".to_owned()), None],
+            4.0
+        )
+        .code,
+        0
+    );
+    let _ = w.step(5.0, Vec::new());
+    assert_eq!(w.agents.borrow().last().unwrap(), READER);
+    for ask in [
+        "lane: the builder of S1925 ended - read the desk's report",
+        "owed: #5 tell the GM the desk is live",
+        "owed: #5 read the desktop's log",
+    ] {
+        assert!(!judges(ask), "{ask}");
+    }
 }
 
 // A condition that holds is found at each check: it is asked once an hour, not once a minute.
@@ -195,7 +250,7 @@ fn an_ask_no_helper_answered_wakes_the_session_as_it_stands() {
     w.refused.set(false);
     // one dead with no report
     assert!(w.step(2.0, one("lane: a")).is_empty());
-    process(&w.dir.path().join("proc"), World::pid(0), false);
+    process(&w.dir.path().join("proc"), World::pid(0), None);
     let woke = w.step(3.0, Vec::new());
     assert!(woke[0].contains("it ended with no report") && woke[0].ends_with("\nlane: a"),);
     super::told(w.dir.path());
@@ -245,7 +300,7 @@ fn the_helper_is_started_by_the_runner_s_program_or_not_at_all() {
     l7r_gate_core::write_executable(&stub, "#!/bin/sh\necho \"$2 $4\"\n");
     let env =
         |k: &str| (k == crate::dispatch::PROGRAM).then(|| stub.to_string_lossy().into_owned());
-    let none = live(&common, &|_| None, "x");
+    let none = live(&common, &|_| None, AGENT, "x");
     assert!(none.is_err_and(|e| e.contains("run-dispatch")));
     let by = l7r_lane::tiers::By {
         why: "the desk's test",
@@ -253,7 +308,7 @@ fn the_helper_is_started_by_the_runner_s_program_or_not_at_all() {
         utc: "2026-12-26T00:00:00Z",
     };
     l7r_lane::tiers::set(&tree, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
-    let sent = live(&common, &env, "look").unwrap();
+    let sent = live(&common, &env, AGENT, "look").unwrap();
     let until = std::time::Instant::now() + std::time::Duration::from_secs(20);
     let said = || std::fs::read_to_string(&sent.log).unwrap_or_default();
     while !said().ends_with('\n') && std::time::Instant::now() < until {
@@ -287,7 +342,7 @@ fn news_for_the_gm_is_on_the_owed_list_before_the_session_is_woken() {
     let d = Desk {
         common,
         proc: common,
-        start: &|_| Err(String::new()),
+        start: &|_, _| Err(String::new()),
     };
     assert!(step(&d, 2.0, Vec::new()).is_err());
     std::fs::remove_dir(common.join(l7r_lane::owed_due::FILE)).unwrap();

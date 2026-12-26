@@ -35,7 +35,7 @@ fn a_word_to_the_session_is_answered_by_a_helper_whose_news_alone_wakes_it() {
     let d = Desk {
         common: &w.common,
         proc: std::path::Path::new("/proc"),
-        start: &|prompt| live(&w.common, &env, prompt),
+        start: &|agent, prompt| live(&w.common, &env, agent, prompt),
     };
     let until = Instant::now() + Duration::from_secs(20);
     let mut woke = Vec::new();

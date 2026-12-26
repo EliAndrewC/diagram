@@ -4,8 +4,10 @@
 //
 // - An ask is a file of the desk's directory ([`dir`]): the lane's owed lines and the watchdog's findings ([`step`]), the standing ask
 //   ([`STANDING`]) each [`STANDING_S`], and what the session or a builder lays there itself (`make desk ASK=`, [`cli`]).
-// - Nothing waits on another ask's helper: each step starts one ([`AGENT`], `.claude/agents/session-desk.md`) with all that came since the
-//   last, up to [`MOST`] at work together, each with a file that names it and its asks ([`RUN`]). Past that many the session is woken.
+// - Each step starts a helper ([`AGENT`], `.claude/agents/session-desk.md`) with all that came since the last, up to [`MOST`] at work
+//   together, each with a file that names it and its asks ([`RUN`]). Past that many an ask waits for a place, and wakes the session once it
+//   has waited [`WAIT_S`].
+// - An ask that judges the desk itself ([`judges`]) goes to a reader that did none of its work ([`READER`], `.claude/agents/desk-read.md`).
 // - Its final message is its report ([`news`]). A line that opens [`GM`] or [`SESSION`] wakes the session with its words; a report with
 //   neither wakes nobody. News for the GM is on the owed list before the session is woken with it
 //   (`l7r_lane::owed_due::keep_news`), since a session that thinks it can wait would else be the only one to know of it. Either way the watchdog's log keeps it, as an [`EVENT`] line. What is to wake it stands in a file ([`TOLD`]) until
@@ -21,6 +23,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::Reply;
 use l7r_lane::lane_wake::watchdog as state;
 use l7r_lane::owed_due;
+use l7r_lane_facts::agent::desk::{DESK as AGENT, DESK_READER as READER};
 use l7r_lane_facts::agent::lives;
 use l7r_os::signal::{send, Target, SIGTERM};
 use serde_json::{json, Value};
@@ -29,8 +32,6 @@ use super::{record, reply, stamp, Finding};
 use crate::dispatch;
 use crate::dispatch::run::restart::{agent_command, At};
 
-// The helper's agent type, and its marker.
-pub const AGENT: &str = "session-desk";
 // The log's line of a helper's end: its asks and its report.
 pub const EVENT: &str = "desk";
 // What opens a line of a report that the GM is to be told, and one that only their session can act on.
@@ -49,9 +50,17 @@ pub const AT_ONCE: [&str; 3] = ["dispatch", "gm-urgent", "priority-gone"];
 // How many helpers may work together: each holds a session's memory, and a day's wakes came three at a time only in its busiest minutes.
 // PROCESS: GUESS
 pub const MOST: usize = 3;
-// The endings of an ask's file, a helper's at work, and one of what the session is still to be woken with.
-const ASK: &str = "ask";
-const RUN: &str = "run";
+// How long an ask may wait for a place while that many work. Half of the first 34 helpers were done in 6 minutes (2026-12-26,
+// `watchdog.jsonl`), so with three at work a place is free sooner; what cannot wait even this skips the desk ([`AT_ONCE`]).
+// PROCESS: GUESS
+pub const WAIT_S: f64 = 600.0;
+// The endings of an ask's file, of one for the reader, a helper's at work, and one of what the session is still to be woken with.
+// PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first
+const ASK: &str = owed_due::DESK_ASKS[0];
+// PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first
+const JUDGE: &str = owed_due::DESK_ASKS[1];
+// PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first
+const RUN: &str = owed_due::DESK_ASKS[2];
 const TOLD: &str = "told";
 // The standing ask, and the time it was last laid.
 const STANDING: &str = "standing.md";
@@ -61,14 +70,14 @@ const LAID: &str = "standing-laid";
 pub struct Desk<'a> {
     pub common: &'a Path,
     pub proc: &'a Path,
-    // Starts the helper on a prompt: its process and its output file.
-    pub start: &'a dyn Fn(&str) -> Result<dispatch::Sent, String>,
+    // Starts an agent of this type on a prompt: its process and its output file.
+    pub start: &'a dyn Fn(&str, &str) -> Result<dispatch::Sent, String>,
 }
 
 // The desk's directory.
 #[must_use]
 pub fn dir(common: &Path) -> PathBuf {
-    l7r_text::names::lane_dir(common).join("desk")
+    l7r_text::names::lane_dir(common).join(owed_due::DESK)
 }
 
 // Writes `text` at `now` as a file of the desk's that ends in `kind`, under a name no other has.
@@ -139,7 +148,7 @@ fn helpers(d: &Desk, now: f64) -> Result<usize, String> {
         let r: Value = serde_json::from_str(&text).unwrap_or_default();
         let pid = r["pid"].as_u64().unwrap_or(0);
         let over = now - r["t"].as_f64().unwrap_or(0.0) > BOUND_S;
-        if lives(d.proc, pid, AGENT) {
+        if lives(d.proc, pid, r["agent"].as_str().unwrap_or(AGENT)) {
             if !over {
                 busy += 1;
                 continue;
@@ -204,28 +213,79 @@ fn prompt(asks: &str) -> String {
     format!("What waits on the coordinating session's desk is below. Answer all of it as your instructions say, then report once.\n\n{asks}")
 }
 
-// Starts a helper on all that was laid, `busy` others at work: its record written, or, where none starts, the asks kept to be told.
+// Whether the line `ask` asks for a judgment of the desk itself: a reminder or a word by hand that names the desk and says to judge it. A
+// helper would judge its own kind's work, and the session what it set up. One read wrongly loses nothing: the reader hands back what is
+// no judgment, and a helper hands back a judgment of the desk (each agent's file).
+fn judges(ask: &str) -> bool {
+    let low = ask.to_lowercase();
+    let has = |all: &[&str]| {
+        let mut words = low.split(|c: char| !c.is_ascii_alphanumeric());
+        words.any(|w| all.contains(&w))
+    };
+    let asked = ["owed: #", "watchdog: owed item due", BY_HAND];
+    asked.iter().any(|a| low.starts_with(a))
+        && has(&["desk"])
+        && has(&[
+            "judge", "audit", "review", "read", "count", "measure", "check",
+        ])
+}
+
+// How a word laid by hand opens.
+const BY_HAND: &str = "asked by hand:";
+
+// Lays `lines` at `now`, those that judge the desk apart from the rest.
+fn lay(common: &Path, now: f64, lines: &str) -> Result<(), String> {
+    let (judged, rest): (Vec<&str>, Vec<&str>) = lines.lines().partition(|l| judges(l));
+    for (kind, lines) in [(ASK, rest), (JUDGE, judged)] {
+        if !lines.is_empty() {
+            put(common, now, kind, &lines.join("\n"))?;
+        }
+    }
+    Ok(())
+}
+
+// Whether the ask of the file `f`, whose name opens with its time ([`put`]), has waited [`WAIT_S`] at `now`.
+fn waited(f: &Path, now: f64) -> bool {
+    let name = f.file_name().unwrap_or_default().to_string_lossy();
+    let laid = name.split('-').next().and_then(|t| t.parse::<f64>().ok());
+    now - laid.unwrap_or(0.0) >= WAIT_S
+}
+
+// Starts a helper on all that was laid for one, and the reader on what judges the desk, `busy` at work already.
 fn start(d: &Desk, now: f64, busy: usize) -> Result<(), String> {
-    let asks = files(d.common, ASK);
+    let first = usize::from(start_on(d, now, busy, (ASK, AGENT))?);
+    start_on(d, now, busy + first, (JUDGE, READER)).map(|_| ())
+}
+
+// Starts `agent` on the asks that end in `kind`: its record written, or, where none starts, the asks kept to be told. With no place free
+// they wait, but for those that have waited their time. Whether one started.
+fn start_on(d: &Desk, now: f64, busy: usize, (kind, agent): (&str, &str)) -> Result<bool, String> {
+    let mut asks = files(d.common, kind);
+    let full = busy >= MOST;
+    asks.retain(|(f, _)| !full || waited(f, now));
     if asks.is_empty() {
-        return Ok(());
+        return Ok(false);
     }
     let text: Vec<&str> = asks.iter().map(|(_, t)| t.trim()).collect();
     let text = text.join("\n\n");
-    let sent = if busy < MOST {
-        (d.start)(&prompt(&text))
+    let sent = if full {
+        let min = WAIT_S / 60.0;
+        Err(format!(
+            "{MOST} have been at work, the most there may be, for the {min} minutes it waited"
+        ))
     } else {
-        Err(format!("{MOST} are at work, the most there may be"))
+        (d.start)(agent, &prompt(&text))
     };
+    let started = sent.is_ok();
     match sent {
         Ok(s) => {
-            let r = json!({"pid": s.pid, "t": now, "log": s.log.to_string_lossy(), "asks": text});
+            let r = json!({"pid": s.pid, "agent": agent, "t": now, "log": s.log.to_string_lossy(), "asks": text});
             put(d.common, now, RUN, &r.to_string())?;
         }
         Err(why) => put(d.common, now, TOLD, &unanswered(&text, &why))?,
     }
     remove(asks);
-    Ok(())
+    Ok(started)
 }
 
 // Whether `f` was laid on the desk in these words in the hour before `now`. A condition that holds is found at every check, and one that
@@ -262,7 +322,7 @@ pub fn step(d: &Desk, now: f64, found: Vec<Finding>) -> Result<Vec<Finding>, Str
     }
     if !asks.is_empty() {
         let lines: Vec<&str> = asks.iter().map(|f| f.line.as_str()).collect();
-        put(d.common, now, ASK, &lines.join("\n"))?;
+        lay(d.common, now, &lines.join("\n"))?;
         // as a wake's line, marked: what was found is then not found again before its time
         let line = json!({"utc": stamp(now), "t": now, "event": "wake", (state::DESK): true, "found": super::said(&asks)});
         record(d.common, &line)?;
@@ -278,13 +338,14 @@ pub fn step(d: &Desk, now: f64, found: Vec<Finding>) -> Result<Vec<Finding>, Str
     Ok(out)
 }
 
-// Starts the helper for the clone of `common` in the coordinator's tree, whose filings then go the way the session's do.
+// Starts `agent`, the helper or the reader, for the clone of `common` in the coordinator's tree, whose filings then go the way the session's do.
 //
 // # Errors
 // Why none starts: the runner starts no agents (`run-dispatch`), the container has no room, or the program did not start.
 pub fn live(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
+    agent: &str,
     prompt: &str,
 ) -> Result<dispatch::Sent, String> {
     let program = dispatch::program(env, crate::gate::exe().is_none())
@@ -296,8 +357,8 @@ pub fn live(
         env,
         now: "",
     };
-    let cmd = agent_command(at, &tree, (&program, AGENT), prompt);
-    dispatch::start_said(common, &tree, AGENT, &cmd)
+    let cmd = agent_command(at, &tree, (&program, agent), prompt);
+    dispatch::start_said(common, &tree, agent, &cmd)
 }
 
 // `l7r-gate lane desk` (`make desk ASK="<what>" | EVERY=<file>|none`): an ask laid on the desk at `now` for the next step to hand to a
@@ -307,7 +368,7 @@ pub fn cli(common: &Path, cwd: &Path, asked: [Option<String>; 2], now: f64) -> R
     let [ask, every] = asked.map(|a| a.map(|a| a.trim().to_owned()).filter(|a| !a.is_empty()));
     let kept = dir(common).join(STANDING);
     let done = match (ask, every.as_deref()) {
-        (Some(ask), None) => put(common, now, ASK, &format!("asked by hand: {ask}")).map(|()| {
+        (Some(ask), None) => lay(common, now, &format!("{BY_HAND} {ask}")).map(|()| {
             "desk: laid - a helper takes it within the minute; it wakes the session only with news for the GM or what the session alone can do\n"
         }),
         (None, Some("none")) => {

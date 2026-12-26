@@ -197,3 +197,15 @@
 - **Rejected**: every builder told to write to the desk, not the session: in the week to 2026-12-26, 3 of 2,297 builders wrote to it unasked (S1844's repair).
 - **Taken**: `desk_answers_first`.
 - **Reopens**: news a helper kept to itself, or over 4 wakes an hour besides news (`docs/process/audits/session-desk.md`).
+
+## What the desk still let through (2026-12-26, S1925)
+
+- **Measurements**: 15 turns the GM did not start from 09:41Z to 13:20Z on 2026-12-26, 4.1 an hour (`make screen-turns`). 10 came of asks past three helpers at work: 4
+  wakes, 5 ends of agents the session then started, 1 word about one of them. 1 was the memory limit's daily change; the first 34 helpers took 6 minutes at the median, 25 at most (`watchdog.jsonl`).
+- **Weighed**: a fourth helper, or an ask that waits for a place.
+- **Rejected**: a fourth: each holds a session's memory, and a place came free within 5 minutes in all four cases.
+- **Taken**: the wait in `desk_answers_first`, 10 minutes at most, with the reader for an ask that judges the desk: three helpers judged #587 and called
+  whole what a reader of the session's found wanting in two places.
+- **Weighed**: the words of `session-desk.md` alone against a deletion, or a guard.
+- **Taken**: `desk_deletes_nothing`: the words were added after 28 GB of kept scratch was deleted, and nothing held them.
+- **Reopens**: an ask that waited and should not have, or a helper refused what it had to delete.

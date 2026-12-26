@@ -643,7 +643,7 @@ fn watched(
                 let desk = desk::Desk {
                     common,
                     proc: proc.as_path(),
-                    start: &|prompt| desk::live(common, env, prompt),
+                    start: &|agent, prompt| desk::live(common, env, agent, prompt),
                 };
                 desk::step(&desk, at, found)
             },

@@ -135,6 +135,38 @@ fn an_agent_s_item_waits_for_it() {
     assert!(super::due_idle(t.path(), 1, &|| unreachable!()).is_empty());
 }
 
+// Would catch an item said to the session while a helper of its desk works on it or it waits there for one, as #587 was on 2026-12-26: three
+// helpers and an agent of the session's judged it at once.
+// Asserts COORDINATOR_KEPT_AWAKE.reminder_taken_on.
+#[test]
+fn an_item_on_the_desk_is_not_said_to_the_session() {
+    let t = TempDir::new("owed-due-desk");
+    let row = json!({"note": "a", "when": "1970-01-01T00:10", "state": "open"}).to_string();
+    std::fs::write(t.path().join(FILE), row + "\n").unwrap();
+    let desk = l7r_text::names::lane_dir(t.path()).join(super::DESK);
+    std::fs::create_dir_all(&desk).unwrap();
+    let said = || super::held_open(t.path(), 700, &Vec::new).len();
+    for (file, text, left) in [
+        ("1.run", r#"{"pid": 7, "asks": "owed: #1 a is due"}"#, 0),
+        ("1.ask", "owed: #1 a is due", 0),
+        ("1.judge", "owed: #1 a is due", 0),
+        ("1.ask", "owed: #10 b is due", 1),
+        ("1.told", "owed: #1 a is due", 1),
+    ] {
+        std::fs::write(desk.join(file), text).unwrap();
+        assert_eq!(said(), left, "{file}: {text}");
+        std::fs::remove_file(desk.join(file)).unwrap();
+    }
+    // one that no watchdog has read for hours holds nothing back
+    std::fs::write(desk.join("1.ask"), "owed: #1 a").unwrap();
+    let old = std::time::SystemTime::now() - crate::quiet_job::KEEPS * 2;
+    let file = std::fs::File::options()
+        .write(true)
+        .open(desk.join("1.ask"));
+    file.unwrap().set_modified(old).unwrap();
+    assert_eq!(said(), 1);
+}
+
 // Would catch news for the GM written twice by a runner cut short, or waking the session, or handed to a helper, who can only hand it back.
 // Asserts GM_ESCALATIONS_FILTERED.gm_news_kept.
 #[test]

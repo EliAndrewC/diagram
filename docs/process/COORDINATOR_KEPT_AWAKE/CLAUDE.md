@@ -5,7 +5,7 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `lane_wait_running`: a Stop is held over an open batch, a waiting hand-in or lane work an hour (GUESS) short of `develop`, with no
   lane-wait or watchdog running.
 - `woken_only_to_act`: the lane's wait ends only on a line that asks something of the session, or one of an unknown kind. A line marked
-  `info`, naming a repair the runner's builder takes, or telling of a builder's report whose FOR THE SESSION holds `NOTE:` items alone or
+  `info`, as the memory limit's change of each night and morning is, naming a repair the runner's builder takes, or telling of a builder's report whose FOR THE SESSION holds `NOTE:` items alone or
   of a priority that waits on a task still open, goes in no
   wake and no prompt: it stands in the lane's log. Held till it asks something: claims owed while validation is stopped, and a red
   whose cause a live runner still searches. No escape.
@@ -17,7 +17,7 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   a failed filing its script passed over wakes. A hook runs the session's filings, hand-ins and landings so, sent in the background or not,
   but one beside another make, a `sleep` or what it cannot read. `WAKE_OK="<why>"` in the command keeps one whose result is needed next.
 - `reminder_taken_on`: an owed item come due wakes nobody, and no Stop or prompt names it, while work that names it runs: the brief of an
-  agent of the session's with its number (`#<id>`, `ID=<id>`), or a quiet job's script with that, or with `owed-done` and the task its words
+  agent of the session's, or an ask its desk has or holds, with its number (`#<id>`, `ID=<id>`), or a quiet job's script with that, or with `owed-done` and the task its words
   open with. The work's end ends that, and so do three hours (GUESS) of its run. A `make lane-wait` run by
   hand does not see the agents.
 - `decline_said`: a runner's step that forms no batch while hand-ins wait writes why, once a state, and wakes the session once that
@@ -68,9 +68,12 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `desk_answers_first`: what would wake the session, the lane's lines and the watchdog's findings, goes at once to a headless helper
   (`session-desk`) that does it and reports once. A report's `GM:` or `SESSION:` line wakes the session; any other wakes nobody. A `GM:` line stays owed
   till the GM is shown it (`GM_ESCALATIONS_FILTERED.gm_news_kept`). An ask no helper
-  answered, for want of one, by its death or past 30 minutes (GUESS), wakes it as it stood, and so does one past three helpers at work (GUESS).
+  answered, for want of one, by its death or past 30 minutes (GUESS), wakes it as it stood. With three helpers at work (GUESS) an ask waits for
+  one, 10 minutes at most (GUESS), then wakes it. An ask that judges the desk goes to a reader that did none of its work (`desk-read`).
   A thing goes to one helper, and to another only if it still stands an hour later or its words change. An owed agent's start, a question of the GM's not put to them and a lost priority of theirs skip the desk. `make desk ASK=` lays an ask, `EVERY=<file>` one
   each 30 minutes. No escape: `run-dispatch` at `session` turns it off.
+- `desk_deletes_nothing`: a helper's command that deletes what cannot be brought back is refused: a file, folder, branch, stash or worktree, or a disk
+  sweep at ages it set. Its own scratch, `/tmp/desk-<name>`, passes. No escape: the helper says it in a `SESSION:` line.
 - `watchdog_guarded`: a second waiter of the coordinator's hooks, one by its lock, wakes the session once no watchdog has run for 3
   minutes, whatever the reason, then every 10, till one runs. A stop is quiet for its `FOR=<minutes>` alone: 10 by default (GUESS),
   120 at most (GUESS). New code is taken up by `make watchdog-restart`, never by a stop. No escape: a new stop names a new time.

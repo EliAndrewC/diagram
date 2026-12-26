@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".claude/agents/desk-read.md",
+      "citation": "<!-- PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first -->"
+    },
+    {
       "file": ".claude/agents/session-desk.md",
       "citation": "<!-- PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first -->"
     },
@@ -132,6 +136,18 @@
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/apart.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
@@ -344,6 +360,10 @@
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/twice.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.compiled_twice_said`"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit/daily.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`"
     },
     {
       "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
@@ -638,8 +658,20 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.wait_for_conditions`"
     },
     {
+      "file": "rust/guard/shared/lane_facts/src/agent/desk.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.desk_answers_first`"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/agent/desk.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.desk_deletes_nothing`"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/watch_filing.rs",
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks/desk.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.desk_deletes_nothing`"
     },
     {
       "file": "scripts/make/gm.mk",
@@ -687,6 +719,7 @@
     }
   ],
   "named_by": [
+    ".claude/agents/desk-read.md",
     ".claude/agents/session-desk.md",
     ".claude/agents/tier-cycle.md",
     ".settings/tested-behaviors-baseline.jsonl",
@@ -769,6 +802,8 @@
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/CLAUDE.md",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
+    "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/ident.json",
+    "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
     "docs/process/VALIDATION_STOPS_APART/history.md",
     "docs/process/VALIDATION_STOPS_APART/refs.json",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
@@ -870,6 +905,8 @@
     "rust/gate/crates/lane_watch/src/watchdog/twice.rs",
     "rust/gate/crates/lane_watch/src/watchdog/twice/live/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/twice/tests.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit/daily.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit/daily/tests.rs",
     "rust/guard/builders/src/guards/pool_idle_hooks.rs",
     "rust/guard/builders/src/guards/pool_idle_hooks/again.rs",
     "rust/guard/builders/src/guards/pool_idle_hooks/again/tests.rs",
@@ -923,12 +960,17 @@
     "rust/guard/shared/lane/src/tiers/tests.rs",
     "rust/guard/shared/lane/src/wait_for.rs",
     "rust/guard/shared/lane/src/wait_for/tests.rs",
+    "rust/guard/shared/lane_facts/src/agent/desk.rs",
+    "rust/guard/shared/lane_facts/src/agent/desk/tests.rs",
     "rust/guard/shared/lane_facts/src/wait_cond/tests.rs",
     "rust/guard/shared/lane_facts/src/watch_filing.rs",
     "rust/guard/shared/lane_facts/src/watch_filing/tests.rs",
+    "rust/guard/tree_rules/src/guards/discard_hooks/desk.rs",
+    "rust/guard/tree_rules/src/guards/discard_hooks/desk/tests.rs",
     "scripts/make/gm.mk",
     "scripts/make/lane.mk",
     "scripts/make/measure.mk",
+    "tests/hooks/test-discard-hooks.sh",
     "tests/hooks/test-escalation-hooks.sh",
     "tests/hooks/test-foreground-hooks.sh",
     "tests/hooks/test-pool-idle-hooks.sh"
@@ -973,6 +1015,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S1886"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S1925"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1444,6 +1490,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "tests/hooks/test-discard-hooks.sh"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "tests/hooks/test-escalation-hooks.sh"
     },
     {
@@ -1657,6 +1707,10 @@
   ],
   "rules": [
     {
+      "file": ".claude/agents/desk-read.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
+    },
+    {
       "file": ".claude/agents/session-desk.md",
       "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
     },
@@ -1775,6 +1829,10 @@
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/CLAUDE.md",
       "rule": "COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
+    },
+    {
+      "file": "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/ident.json",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_deletes_nothing"
     },
     {
       "file": "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
@@ -2233,6 +2291,14 @@
       "rule": "COORDINATOR_KEPT_AWAKE.compiled_twice_said"
     },
     {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit/daily.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
+    },
+    {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit/daily/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
+    },
+    {
       "file": "rust/guard/builders/src/guards/pool_idle_hooks.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.coordinator_alone"
     },
@@ -2569,6 +2635,18 @@
       "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
     },
     {
+      "file": "rust/guard/shared/lane_facts/src/agent/desk.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/agent/desk.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_deletes_nothing"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/agent/desk/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_deletes_nothing"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/wait_cond/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.wait_for_conditions"
     },
@@ -2579,6 +2657,14 @@
     {
       "file": "rust/guard/shared/lane_facts/src/watch_filing/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks/desk.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_deletes_nothing"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks/desk/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_deletes_nothing"
     },
     {
       "file": "scripts/make/gm.mk",
@@ -2607,6 +2693,10 @@
     {
       "file": "scripts/make/measure.mk",
       "rule": "COORDINATOR_KEPT_AWAKE.slow_run_answered"
+    },
+    {
+      "file": "tests/hooks/test-discard-hooks.sh",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_deletes_nothing"
     },
     {
       "file": "tests/hooks/test-escalation-hooks.sh",

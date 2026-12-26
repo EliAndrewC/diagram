@@ -220,6 +220,7 @@ key	verdict	chars	guard	kind	by	over	head
 5c6b87e3938263c1	BASELINE	105	shell-check-hooks	notice	unreviewed - shell-check's -m moved notice: 21 shown a session, 2,205 characters - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		shell-check: the commit message was moved from -m into a quoted -F
 5cd5027f6fc4cf58	PASS	346	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): `git -C <path> update-ref <path> abcN` writes `develop`. staging and
 5dd0cdbbaecbc32a	PASS	450	clone-sync-hooks	notice	message-check ad6c07558dd8a7841		clone-sync: <path> is TRACKED again in <path>, so a merge can bring
+5e0d2f4c6ebf4874	PASS	445	discard-hooks	refuse	name alone, from 148a016bbf6544b8: 445 characters: dirty.py -> clean.py		BLOCKED (discard): this command would throw away UNCOMMITTED work in: clean.py A
 5e538283355da446	PASS	318	builder-brief-hooks	refuse	a3900cbb5068a6ab1		BLOCKED (builder-brief): N TN's builder is sent with no subagent_type, so it
 5e7dc13c66131f61	BASELINE	380	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this settlement-review would spend its round on work that has not
 5eba7c085b606d3b	PASS	1095	clone-sync-hooks	refuse	af7bb30dc15851966		BLOCKED: this session's clone is <path> (resolved from its session name); the
@@ -301,6 +302,7 @@ key	verdict	chars	guard	kind	by	over	head
 7a975569fc500745	PASS	484	finished-run-hooks	refuse	message-check a22b8a318149086fa		A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE
 7abdf6645218ee21	PASS	91	pair-hooks	refuse	a0948a2f951d56b92		BLOCKED: PAIR_OK needs a REASON: PAIR_OK="<at least two words, eight characters>"
 7b196e5b010f69ec	PASS	586	agent-prefix-hooks	refuse	message-check ad036383878de34fe		BLOCKED: N characters of this prompt repeat an earlier `record-format` dispatch's, from
+7b452148cc70938f	PASS	364	discard-hooks	refuse	message-check a2595e7f0c7b2909d		BLOCKED (discard): a helper of the desk deletes nothing that cannot be
 7b6ab3aaedf646fa	PASS	375	escalation-hooks	refuse	a94f870e4586e9fbf		COMPLAINT NOT PROVED DONE: your message calls the GM's complaint #N ("still
 7bc52dbbb931e353	PASS	583	escalation-hooks	refuse	aa4dd0a9a8a5f4ad9		STANDING PROMISE, RULED WITHOUT ITS CHECK: a ruling was recorded without an
 7c387d0ee5d9c53d	PASS	167	shell-check-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: SHELL_CHECK_OK with no reason given. Give one where the token is,
@@ -333,6 +335,7 @@ key	verdict	chars	guard	kind	by	over	head
 8667e4e74c5ac370	PASS	383	static-runs-hooks	notice	ab4ce3468df812919		TN order: your last code edit not landed (<path>, N-N-NTN:N:N.NZ) has no
 86c46dca9d725511	PASS	539	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): deleting `staging` drops its tip N. Move it forward instead,
 8707d700fc8f02f3	PASS	629	review-round-hooks	refuse	a936d3cdfdda0ad26		BLOCKED: round N of TN's plan review. Nothing was dispatched. a tripwire
+870e3ed16355c73c	PASS	470	discard-hooks	refuse	name alone, from 545fe34f09454cb7: 459 characters: dirty.py and a path -> Makefile, dirty.py and a path		BLOCKED (discard): this command would throw away UNCOMMITTED work in: Makefile dirty.py
 87b4b16fac2e6518	BASELINE	124	blocked-fetch-hooks	notice	unreviewed - stood before 451 T170		archive: a copy of https:/<path> is archived - read it with
 8a5a3fd425ba8f54	PASS	144	escalation-hooks	notice	a69ec4127820996d5		OWED, DUE - do each, then `make owed-done ID=<n>`: <the line>
 8b13cace90b4e733	PASS	363	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): a git commit or add of a change the gate
@@ -435,6 +438,7 @@ b56f0b10336b8ef7	BASELINE	100	check-bundle-hooks	refuse	unreviewed - stood befor
 b5777f6fd9c08950	BASELINE	494	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this settlement-review would spend its round on work that has not
 b64312f452c9671f	PASS	927	checks-hooks	refuse	ace1afc5bc6430da1		a tripwire is owed its ruling first (reversal:<path>, reversal:<path>, and N more:
 b65a5fccfea2c3a7	PASS	535	spec-commit-hooks	refuse	a641e4d18f33a16ec		BLOCKED: a spec-amend commit carries only its own feature's files. Outside feature
+b69b659af00e7b0f	PASS	445	discard-hooks	refuse	name alone, from 148a016bbf6544b8: 445 characters: dirty.py -> Makefile		BLOCKED (discard): this command would throw away UNCOMMITTED work in: Makefile A
 b8255dc537a79699	PASS	161	last-run-hooks	refuse	message-check a4c31d7946cd192cf		BLOCKED: LAST_RUN_OK with no reason given. Give one where the token is,
 b8816e328019a07b	BASELINE	436	review-round-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: REVIEW_ROUND_OK with no reason given. An escape is a workaround, and
 b885e5060beb565b	PASS	1069	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:

@@ -17,6 +17,8 @@
 
 use std::path::Path;
 
+pub mod desk;
+
 // The environment marker of a session the lane's runner started: the batch's id.
 pub const ENV: &str = "L7R_LANE_AGENT";
 

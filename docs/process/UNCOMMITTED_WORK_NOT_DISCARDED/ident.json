@@ -15,6 +15,9 @@
   "untested_by_design": [
     {"tests": "rust/gate/crates/land_hand_in/src/hand_in/kept_work/tests.rs::the_work_written_from_its_paths_alone_is_the_whole_works_tree", "why": "a quicker way to write the same git tree, a reading's cost and no rule of the card"},
     {"tests": "tests/hooks/test-discard-hooks.sh::posttool mode should be a no-op", "why": "the hook's call before a command alone is judged: the hook event, no rule of the card"},
-    {"tests": "tests/hooks/test-discard-hooks.sh::empty input should be a no-op", "why": "a call holding no command: the hook's input, no rule of the card"}
+    {"tests": "tests/hooks/test-discard-hooks.sh::empty input should be a no-op", "why": "a call holding no command: the hook's input, no rule of the card"},
+    {"tests": "tests/hooks/test-discard-hooks.sh::rm -r /diagram/.git/l7r-tmp-kept/top   # DISCARD_OK it frees the disk", "why": "a helper of the desk refused a deletion, COORDINATOR_KEPT_AWAKE.desk_deletes_nothing's; no rule of this card"},
+    {"tests": "tests/hooks/test-discard-hooks.sh::rm -r /tmp/desk-look", "why": "a helper of the desk refused a deletion, COORDINATOR_KEPT_AWAKE.desk_deletes_nothing's; no rule of this card"},
+    {"tests": "tests/hooks/test-discard-hooks.sh::rm -r /diagram/.git/l7r-tmp-kept/top", "why": "a helper of the desk refused a deletion, COORDINATOR_KEPT_AWAKE.desk_deletes_nothing's; no rule of this card"}
   ]
 }
