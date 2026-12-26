@@ -66,3 +66,14 @@
   tasks' folder; four that nothing in force rests on were deleted. The old folder is refused.
 - **Rejected**: the figures of standalone tasks in the closed tasks' folder: a path that changes as a task closes would break each citation.
 - **Reopens**: a measurement made for none of the three, or units found in the wrong place more often than they are looked for.
+
+## No folder of records (2026-12-26, 503 T69; F503 FR-022, 503 request.md, 10:44 and 11:10)
+
+- **Weighed**: a further attempt after 484 T10, 484 T12, 503 T67 and 503 T68, not enough because one folder for every cited record filled
+  with whatever had no other home, and the last two each took one part. Where the last of `docs/records/` goes: the map of the commits main's rewrite replaced, two notes on the triage of the
+  pop-ups, and notes on work long done.
+- **Rejected**: the map deleted, as the sorting of 2026-12-22 had it: since 526 T70 the sync and the landing read it to refuse a tree on
+  the old history.
+- **Taken**: `one_tree_nested_by_kind` loses the kind `records/`, and `record_placed_by_who_cites_it` places a cited record with what it was
+  made for. The map is in `.tooling/logs/`, the two notes with `MODAL_ENTRY_DRIFT_CHECKED`; the rest is in git history.
+- **Reopens**: a record something cites that was made for no decision, feature or task.

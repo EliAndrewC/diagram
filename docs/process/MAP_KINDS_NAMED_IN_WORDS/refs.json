@@ -11,7 +11,7 @@
   "names": [
     {
       "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/CLAUDE.md",
-      "name": "docs/records"
+      "name": ".tooling/logs"
     },
     {
       "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/history.md",
@@ -44,14 +44,6 @@
     {
       "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/measurements/CLAUDE.md",
       "name": "503 T62"
-    },
-    {
-      "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/measurements/results/2026-12-25T06-37-10Z/commands.txt",
-      "name": "docs/records"
-    },
-    {
-      "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
-      "name": "docs/records"
     }
   ],
   "rules": [

@@ -4,6 +4,23 @@
   "values": [],
   "triggers": [
     {
+      "kind": "looks",
+      "task": "F503.T69",
+      "rule": "record_placed_by_who_cites_it",
+      "figures": {
+        "works": {
+          "by_hand": "the session: git ls-files docs/records | wc -l on origin/main, 2,090 on 2026-12-26 before it landed, above 0 is a miss"
+        },
+        "unbroken": {
+          "by_hand": "the session: rows of two different ids that git grep -h -E '^ +[0-9a-f]{40} [0-9a-f]{40}$' origin/main -- '.tooling/logs/history-rewrite-*' prints, below 3204 is a miss",
+          "ongoing": true
+        },
+        "used": {
+          "by_hand": "the session: measurement folders added since the landing under docs/process/*/measurements/, specs/open/features/*/measurements/ and specs/open/standalone-tasks/measurements/, below 1 a week is a miss"
+        }
+      }
+    },
+    {
       "kind": "event",
       "case": "a kind of document that fits no folder of docs/, or a reason put forward for a documentation directory beside it"
     }
@@ -11,7 +28,7 @@
   "enforcement": [
     {
       "kind": "checklist",
-      "what": "docs/CLAUDE.md and docs/records/CLAUDE.md, the indexes read before a file is added there, and docs/process/process-idents/part-1.md, which lists what a decision's folder holds"
+      "what": "docs/CLAUDE.md and .tooling/logs/CLAUDE.md, the indexes read before a file is added there, and docs/process/process-idents/part-1.md, which lists what a decision's folder holds"
     }
   ],
   "self_assessment": [

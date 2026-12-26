@@ -220,7 +220,7 @@ fn another_tree_or_base_is_not_judged() {
     assert!(!got.contains("main's own"), "{got}");
 }
 
-// An agent that commits in the tree passes what its own work writes - its feature's directory, the records under `docs/records/`, a
+// An agent that commits in the tree passes what its own work writes - its feature's directory, the logs under `.tooling/logs/`, a
 // verdict-apply's decision directories - and nothing beside it.
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]

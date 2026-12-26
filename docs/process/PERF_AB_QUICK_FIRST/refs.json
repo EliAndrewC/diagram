@@ -44,10 +44,6 @@
       "name": "docs/generated"
     },
     {
-      "file": "docs/process/PERF_AB_QUICK_FIRST/measurements/results/2026-12-24T14-35-43Z/commands.txt",
-      "name": "docs/records"
-    },
-    {
       "file": "docs/process/PERF_AB_QUICK_FIRST/measurements/results/2026-12-24T14-35-43Z/found.txt",
       "name": "docs/process/performance-checklist.md"
     },

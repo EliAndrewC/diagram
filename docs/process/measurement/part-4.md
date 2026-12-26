@@ -72,7 +72,7 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 
 | report | the question it answers | code |
 |---|---|---|
-| `make docs-audit` | is each `docs/` path still live: one keep or delete verdict a path (a measurement unit or process ident folder as one), with its evidence - code, the Makefile, an agent, a reviewed doc or an open task's line naming it; a closed task's files and `docs/records/` are history | `rust/gate/crates/measure/src/measure/docs_audit.rs` |
+| `make docs-audit` | is each `docs/` path still live: one keep or delete verdict a path (a measurement unit or process ident folder as one), with its evidence - code, the Makefile, an agent, a reviewed doc or an open task's line naming it; a closed task's files, `.tooling/logs/` and saved measurements are history | `rust/gate/crates/measure/src/measure/docs_audit.rs` |
 
 The report that re-runs recorded measurements, the targets that measure only beside their own work, and the helpers the reports share, are in [part-4.md](part-4.md).
 

@@ -34,9 +34,6 @@ fn every_section_reads_its_paths_by_their_live_citations() {
     let root: &Path = &dir;
     l7r_gate_core::ci::fixtures::held(root, &[]);
     for (path, text) in [
-        ("docs/records/session-records/s1/a.md", "x"),
-        ("docs/records/session-records/s1/b.md", "x"),
-        ("docs/records/session-records/s1/briefs/INDEX.md", "x"),
         ("docs/generated/placement-stages-frozen/p.png", "x"),
         ("docs/generated/placement-stages-frozen/stage.json", "x"),
         ("docs/generated/gen.html", "x"),
@@ -54,19 +51,15 @@ fn every_section_reads_its_paths_by_their_live_citations() {
         ("docs/process/ABC/ident.json", "{\"retired\": true}"),
         ("docs/process/DEF/ident.json", "{\"retired\": false}"),
         ("docs/process/Low/page.md", "x"),
-        ("docs/records/phase-1-close.md", "x"),
-        ("docs/records/run-log.md", "x"),
-        ("docs/records/bypass-log.md", "see [the runs](run-log.md)\n"),
+        ("docs/upkeep/runs.md", "x"),
+        ("docs/upkeep/a-notes.md", "see [the runs](runs.md)\n"),
         ("docs/guide.md", "guide.md names itself\n"),
         ("docs/process/DEF/measurements/2026-01-01/a.md", "old.md\n"),
         ("specs/001-x/measurements/2026-01-01/a.md", "old.md\n"),
         ("docs/old.md", "x"),
         ("docs/linked.md", "x"),
         ("docs/gone.md", "x"),
-        (
-            "src/code.rs",
-            "// a.md and docs/process/audits/e.md, part-2.md\n",
-        ),
+        ("src/code.rs", "// docs/process/audits/e.md, part-2.md\n"),
         ("specs/open/features/001-x/tasks.md", TASKS),
         (
             "specs/open/features/001-x/plan-done.md",
@@ -76,16 +69,13 @@ fn every_section_reads_its_paths_by_their_live_citations() {
     ] {
         put(root, path, text.as_bytes());
     }
-    put(root, "docs/records/m.pkl", b"\0guide.md old.md");
+    put(root, ".tooling/logs/m.pkl", b"\0guide.md old.md");
     std::os::unix::fs::symlink("docs/linked.md", root.join("cite-link")).unwrap();
     git(root, &["add", "-A"]);
     std::fs::remove_file(root.join("docs/gone.md")).unwrap();
     let got = cli(&[], root);
     assert_eq!(got.code, 0, "{got:?}");
     let want = "path\tfiles\tverdict\tevidence
-docs/records/session-records/s1/a.md\t1\tkeep\tnamed by src/code.rs
-docs/records/session-records/s1/b.md\t1\tdelete\tsession c6fd72d1 2026-11-25; cited only by closed tasks, old measurements or the review ledger
-docs/records/session-records/s1/briefs/INDEX.md\t1\tdelete\tsession c6fd72d1 2026-11-25; cited only by closed tasks, old measurements or the review ledger
 docs/generated/gen.html\t1\tkeep\tnamed by\x20
 docs/generated/placement-stages-frozen/p.png\t1\tkeep\tloaded by hamlet-placement.html
 docs/generated/placement-stages-frozen/stage.json\t1\tkeep\tnamed by\x20
@@ -101,10 +91,8 @@ docs/old.md\t1\tdelete\tnamed by no live file
 docs/process/Low/page.md\t1\tdelete\tnamed by no live file
 docs/process/audits/g/part-1.md\t1\tkeep\tnamed by docs/process/audits/g.md
 docs/process/audits/g/part-2.md\t1\tdelete\tnamed by no live file
-docs/records/bypass-log.md\t1\tdelete\tnamed by no live file
-docs/records/m.pkl\t1\tdelete\tnamed by no live file
-docs/records/phase-1-close.md\t1\tkeep\tnamed by F449/spec.md FR-010 (449 GM review open)
-docs/records/run-log.md\t1\tkeep\tnamed by docs/records/bypass-log.md
+docs/upkeep/a-notes.md\t1\tdelete\tnamed by no live file
+docs/upkeep/runs.md\t1\tkeep\tnamed by docs/upkeep/a-notes.md
 ";
     assert_eq!(got.stdout, want);
 }

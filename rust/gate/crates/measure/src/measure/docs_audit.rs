@@ -3,23 +3,21 @@
 //
 // A path is live where a tracked file names it - code, the Makefile, an agent, a reviewed doc - or where the line of an open task
 // does (its `- [ ]` line in a `specs/open/features/<feature>/tasks.md` and the lines under it, to the next box or heading). A citation from a
-// closed task's files, a feature's `moved.md`, `docs/records/` or the generated make-target page is history and keeps nothing
-// ([`HISTORY`]), but for a sibling page's relative link, which keeps a file of section 6 wherever it stands. The citers are named,
+// closed task's files, a feature's `moved.md`, a log, a saved measurement or the generated make-target page is history and keeps
+// nothing ([`HISTORY`]), but for a sibling page's relative link, which keeps a file of section 4 wherever it stands. The citers are named,
 // `(open)` after an open task's file, at most four in byte order.
 //
 // The sections, in the order they print:
 //
-// - 1. each session record, by its basename, since some open tasks cite one by that alone;
-// - 2. each `docs/generated` file, always kept;
-// - 3. each entry of the audit register, by its `kind:`, always kept;
-// - 4. each measurement unit (a `<date>/<name>/` directory or a loose file), by its path under `docs/records/`;
-// - 5. each process ident's folder, always kept;
-// - 6. every other `docs/` file, by its basename or by a sibling page's relative link to it. A part of an audit entry goes by its
+// - 1. each `docs/generated` file, always kept;
+// - 2. each entry of the audit register, by its `kind:`, always kept;
+// - 3. each process ident's folder, its saved measurements with it, always kept;
+// - 4. every other `docs/` file, by its basename or by a sibling page's relative link to it. A part of an audit entry goes by its
 //   `<stem>/part-N.md`, as its head links it.
 //
 // Every tracked file is read once, and every key is found by one Aho-Corasick automaton: a `git grep` for each of the 1,900 keys
 // took over four minutes. The search is an overlapping one, since one key can hold another. A binary file is searched like any
-// other and cited by its path, so one under `docs/records/` is history too.
+// other and cited by its path, so one among the saved measurements is history too.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
@@ -42,7 +40,6 @@ const HISTORY: &[&str] = &[
     concat!("specs", "/*/found.jsonl"),
     concat!("specs", "/*/report/*"),
     concat!("specs", "/*/moved.md"),
-    "docs/records/*",
     ".tooling/logs/*",
     // a saved measurement, wherever it stands
     "docs/process/*/measurements/*",
@@ -50,12 +47,12 @@ const HISTORY: &[&str] = &[
     "docs/generated/make-targets.html",
 ];
 
-// The folders section 6 leaves out, since each is audited by a section of its own. It leaves out the files directly in [`AUDITS`]
-// too, which are section 3's.
-const OWN_SECTION: [&str; 2] = ["docs/records/session-records/", "docs/generated/"];
+// The folder section 4 leaves out, since a section of its own audits it. It leaves out the files directly in [`AUDITS`] too, which are
+// section 2's.
+const GENERATED: &str = "docs/generated/";
 
-// The audit register's folder. Section 3 takes the files directly in it, which are the register's entries (`l7r-gate check
-// audit-register` reads its top level alone); a file in a subfolder, an entry's `<stem>/part-N.md`, is section 6's.
+// The audit register's folder. Section 2 takes the files directly in it, which are the register's entries (`l7r-gate check
+// audit-register` reads its top level alone); a file in a subfolder, an entry's `<stem>/part-N.md`, is section 4's.
 const AUDITS: &str = "docs/process/audits/";
 
 // A register entry: a file directly under [`AUDITS`].
@@ -286,10 +283,10 @@ fn ident(path: &str) -> Option<&str> {
     (!name.is_empty() && name.bytes().all(|b| b.is_ascii_uppercase() || b == b'_')).then_some(name)
 }
 
-// Section 6's files: every `docs/` file no other section audits.
+// Section 4's files: every `docs/` file no other section audits.
 fn rest(path: &str) -> bool {
     path.starts_with("docs/")
-        && !OWN_SECTION.iter().any(|d| path.starts_with(d))
+        && !path.starts_with(GENERATED)
         && !entry(path)
         && ident(path).is_none()
 }
@@ -313,22 +310,8 @@ fn audit(root: &Path, tracked: &[String]) -> String {
     let row = |out: &mut String, path: &str, n: usize, verdict: &str, evidence: &str| {
         let _ = writeln!(out, "{path}\t{n}\t{verdict}\t{evidence}");
     };
-    // 1. session records. Two names are not searched for, since a match would be of something else: every feature's archive has an
-    // `INDEX.md`, and a landing test's fixture quotes `gap-audit.md` as plan text.
-    for f in under("docs/records/session-records/") {
-        let named = if f.ends_with("/briefs/INDEX.md") || f.ends_with("/gap-audit.md") {
-            String::new()
-        } else {
-            cite.live(base(f), "docs/records/session-records")
-        };
-        if named.is_empty() {
-            row(&mut out, f, 1, "delete", "session c6fd72d1 2026-11-25; cited only by closed tasks, old measurements or the review ledger");
-        } else {
-            row(&mut out, f, 1, "keep", &format!("named by {named}"));
-        }
-    }
-    // 2. docs/generated, each file kept.
-    for f in under("docs/generated/") {
+    // 1. docs/generated, each file kept.
+    for f in under(GENERATED) {
         let frozen = f.strip_prefix("docs/generated/placement-stages-frozen/");
         if frozen.is_some_and(|n| {
             Path::new(n)
@@ -351,7 +334,7 @@ fn audit(root: &Path, tracked: &[String]) -> String {
             &format!("named by {}", cite.live(key, f)),
         );
     }
-    // 3. the audit register's entries.
+    // 2. the audit register's entries.
     for f in docs.iter().copied().filter(|p| entry(p)) {
         let text = std::fs::read_to_string(root.join(f)).unwrap_or_default();
         let kind = text
@@ -370,12 +353,12 @@ fn audit(root: &Path, tracked: &[String]) -> String {
     out
 }
 
-// The audit's sections 5 (the process idents' folders) and 6 (the rest), written to `out`.
+// The audit's sections 3 (the process idents' folders) and 4 (the rest), written to `out`.
 fn idents_and_rest(root: &Path, docs: &[&String], cite: &Citations, out: &mut String) {
     let row = |out: &mut String, path: &str, n: usize, verdict: &str, evidence: &str| {
         let _ = writeln!(out, "{path}\t{n}\t{verdict}\t{evidence}");
     };
-    // 5. the process idents' folders (a retired ident keeps its record).
+    // 3. the process idents' folders (a retired ident keeps its record).
     let idents: BTreeSet<&str> = docs.iter().filter_map(|p| ident(p)).collect();
     for d in idents {
         let dir = format!("docs/process/{d}/");
@@ -397,16 +380,9 @@ fn idents_and_rest(root: &Path, docs: &[&String], cite: &Citations, out: &mut St
             &format!("{kind}, read by l7r-gate check process-idents"),
         );
     }
-    // 6. the rest. The two phase-close records are kept though no live file names them: the spec that asks for each phase's close
-    // to be recorded names only a folder. A sibling page's relative link counts as a live citation, because the md-links test
-    // refuses a dangling one.
+    // 4. the rest. A sibling page's relative link counts as a live citation, because the md-links test refuses a dangling one.
     for f in docs.iter().copied().filter(|p| rest(p)) {
-        let mut named =
-            if f == "docs/records/phase-1-close.md" || f == "docs/records/phase-2-close.md" {
-                "F449/spec.md FR-010 (449 GM review open)".to_owned()
-            } else {
-                cite.live(name(f), f)
-            };
+        let mut named = cite.live(name(f), f);
         if named.is_empty() {
             named = cite.linked(f);
         }

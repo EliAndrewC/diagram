@@ -20,10 +20,6 @@ const NO_RULE_NEEDED: &[(&str, &str)] = &[
         "nothing rebuilds it",
     ),
     (
-        "docs/records/session-records/",
-        "one session's own files, written once",
-    ),
-    (
         ".tooling/logs/work-budget/",
         "one run's own file, named by its time",
     ),
@@ -135,7 +131,9 @@ fn unruled(paths: &str) -> Vec<&str> {
 #[test]
 fn every_file_has_a_rule_or_a_reason() {
     let paths = git(&root(), &["-c", "core.quotePath=false", "ls-files"]);
-    let left = unruled(&paths);
+    let mut left = unruled(&paths);
+    // a file the tree has deleted and git's index still holds, as a hand-in's work stands on `staging`, needs no rule
+    left.retain(|p| root().join(p).symlink_metadata().is_ok());
     assert_eq!(
         left,
         Vec::<&str>::new(),
@@ -145,7 +143,7 @@ fn every_file_has_a_rule_or_a_reason() {
     for new in [
         "docs/generated/new.json",
         "docs/process/new.json",
-        "docs/records/new.tsv",
+        ".tooling/logs/new.tsv",
         "research/new.js",
         "scripts/new.bin",
     ] {

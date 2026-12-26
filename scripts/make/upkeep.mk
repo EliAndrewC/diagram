@@ -70,7 +70,7 @@ help:           ## [project] list every target with its one-line purpose
 	 printf '\n'
 
 .PHONY: docs-audit
-docs-audit:     ## [project] the per-file docs audit: one keep / delete verdict for every docs/ path, or each measurement unit and process ident folder, a TSV to stdout (path, files, verdict, evidence) - live where code, the Makefile, an agent, a reviewed doc or an open task's line names it; a closed task's files and docs/records/ are history (484 T30, 484 T29's t29-audit.sh promoted)
+docs-audit:     ## [project] the per-file docs audit: one keep / delete verdict for every docs/ path, or each measurement unit and process ident folder, a TSV to stdout (path, files, verdict, evidence) - live where code, the Makefile, an agent, a reviewed doc or an open task's line names it; a closed task's files, .tooling/logs/ and saved measurements are history (484 T30, 484 T29's t29-audit.sh promoted)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure docs-audit
 
 use-feature:  ## [project] make F this tree's active feature for the hooks (.tooling/feature.json) - instead of writing the file by hand (the round arbiter on hour:396@1)   F=<feature number>

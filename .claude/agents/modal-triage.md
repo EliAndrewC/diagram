@@ -53,7 +53,7 @@ pop-up only when it:
 
 Anything else cannot change what the checks would find: name nothing for it. Apply the rule literally; a block on a topic the
 pop-up never mentions is none of (A)-(C), and so is new material on a topic the pop-up is silent on: a gap filled is a
-completion, not a correction (the GM 2026-11-23, `docs/records/session-records/c6fd72d1/needed.md`). The page decides which checks are owed - a question page its research checks, a
+completion, not a correction (the GM 2026-11-23, `docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/2026-11-23/triage-echo-rule/needed.md`). The page decides which checks are owed - a question page its research checks, a
 `.drawing.html` page its depiction check - so name the page the block stands on, and a block standing on two pages on both. When unsure whether a block meets (A)-(D), name it - a pop-up you clear is not checked, and one you name only costs its checks.
 
 ## Your reply

@@ -616,7 +616,6 @@ fn line_of(dir: &Path, task: &str) -> String {
 // they write too stands with the tools' logs.
 const CLOSE_OUT_WRITES: &[&str] = &[
     "specs/",
-    "docs/records/",
     "docs/process/audits/",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/",
 ];

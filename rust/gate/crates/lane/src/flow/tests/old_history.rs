@@ -25,7 +25,7 @@ fn a_develop_holding_a_commit_main_s_rewrite_replaced_is_not_landed() {
     git(&w.root, &["update-ref", DEVELOP, &old]);
     // main records the rewrite's new id of the old commit, and `develop` takes main in
     let recorded = |new: &str| {
-        let part = "docs/records/history-rewrite-301/00-ff.md";
+        let part = ".tooling/logs/history-rewrite-301/00-ff.md";
         let main = commit("origin/main", part, &format!("    {old} {new}\n"));
         git(&lane, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
         git(&lane, &["fetch", "-q", "origin"]);

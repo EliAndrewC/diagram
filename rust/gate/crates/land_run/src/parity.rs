@@ -22,7 +22,7 @@ use l7r_text::py_text::strip;
 use super::{name_of, rel_of, Land};
 
 // The records of main's history rewrites, a row an old commit id and its new one.
-const RECORDS: &str = "docs/records/history-rewrite-*";
+const RECORDS: &str = ".tooling/logs/history-rewrite-*";
 
 impl Land {
     // The push's `refuse_unrelated_history`, after the pass's fetch: '' where HEAD or origin/main is missing, or they
@@ -67,7 +67,7 @@ impl Land {
         // PROCESS: UNRELATED_HISTORY_REFUSED.remade_never_merged
         // the remedy is a fresh worktree of the main checkout from origin/main, never a clone: every tree of the project is a
         // worktree
-        Ok(format!("{why} - main's history was rewritten (feature 301's scrub, docs/records/history-rewrite-301/). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/process/worktrees.md):
+        Ok(format!("{why} - main's history was rewritten (feature 301's scrub, .tooling/logs/history-rewrite-301/). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/process/worktrees.md):
   git -C {main} worktree add --detach {root}.new origin/main  # BUILDER_TREE_OK: unrelated history remade
 then cherry-pick into it any unpushed commits that record does not list (git -C {root} log --oneline HEAD --not --remotes) and retire {root} - a pool tree by make builder-tree-drop TREE={root} REASON=\"unrelated history\", then make builder-tree-adopt TREE={root}.new"))
     }

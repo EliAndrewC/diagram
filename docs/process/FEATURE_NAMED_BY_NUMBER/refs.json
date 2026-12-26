@@ -61,11 +61,11 @@
   "names": [
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/CLAUDE.md",
-      "name": "docs/generated"
+      "name": ".tooling/logs"
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/CLAUDE.md",
-      "name": "docs/records"
+      "name": "docs/generated"
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/CLAUDE.md",

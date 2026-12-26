@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/records/perf-log.md",
-      "citation": "<!-- PROCESS: LOG_ENTRY_IN_ITS_OWN_FILE.one_file_an_entry -->"
-    },
-    {
       "file": "rust/gate/crates/land_carry/src/carry/ledger.rs",
       "citation": "// PROCESS: LOG_ENTRY_IN_ITS_OWN_FILE.committed_log_merges_by_union"
     },
@@ -44,7 +40,6 @@
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/claims-blocks.json",
-    "docs/records/perf-log.md",
     "rust/gate/crates/land_carry/src/carry/ledger.rs",
     "rust/gate/crates/land_carry/src/carry/ledger/tests.rs",
     "rust/gate/crates/land_carry/src/carry/tests/appended.rs",
@@ -104,10 +99,6 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.committed_log_merges_by_union"
-    },
-    {
-      "file": "docs/records/perf-log.md",
-      "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.one_file_an_entry"
     },
     {
       "file": "rust/gate/crates/land_carry/src/carry/ledger.rs",

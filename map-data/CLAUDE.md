@@ -47,7 +47,7 @@ history, and nothing here is Python.
 
 Deferred engineering is filed as features; `make open-features` lists the open ones. The append-only run
 records (run, perf, bypass and cohort logs) are the repository's store, `<git common dir>/l7r-records/`
-(`/diagram/.git/l7r-records/`, which every tree shares), outside the tree (462 T595); their documentation is `docs/records/`.
+(`/diagram/.git/l7r-records/`, which every tree shares), outside the tree (462 T595); what they are is in the header of `rust/guard/shared/records/src/records.rs`.
 
 ## Drawing a map
 

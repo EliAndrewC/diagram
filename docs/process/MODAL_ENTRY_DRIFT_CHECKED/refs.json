@@ -95,6 +95,8 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
+    "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+    "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/MAP_DECISIONS_MARKED_APART/measurements/results/2026-12-25T07-29-31Z/counts.tsv",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
@@ -188,6 +190,10 @@
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
+      "name": "503 T69"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
       "name": "503 T72"
     },
     {
@@ -253,6 +259,10 @@
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/ident.json",
       "name": "scripts/gates/entry-gate.sh"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/2026-11-23/triage-echo-rule/reclassify.md",
+      "name": "research/questions"
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/results/2026-12-24T12-52-25Z/commands.txt",

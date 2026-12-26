@@ -122,3 +122,12 @@
   `ENTRY_DRIFT_OK` answers each modal unit of the delta, where it had answered the older form's alone and so nothing (the fault filed as
   524 T16, then S1385).
 - **Reopens**: a modal form other than the About form.
+
+## The evidence for the triage's echo rule stands here (2026-12-26, 503 T69)
+
+- **Weighed**: where the two readings of 2026-11-23 behind `moved_page_triaged` stand once `docs/records/` goes.
+- **Taken**: with this decision; no rule changed.
+- **Reopens**: `moved_page_triaged` is changed.
+- **Measurements**:
+  - `measurements/2026-11-23/triage-echo-rule`: whether each of 30 edits corrected its pop-up or only completed it, and the triage's rule
+    tried on 449's record bundles.

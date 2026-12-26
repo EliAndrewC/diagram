@@ -13,5 +13,7 @@ that nothing reviewed cites is not committed: it lives in `<git common dir>/l7r-
 - `claims-section-words.jsonl`, `claims-triage-skips.jsonl`, `claims-refingerprint.jsonl` - the claims round's logs: a
   section's words, a triage skipped, an index row carried to a new fingerprint.
 - `work-budget-changes.jsonl` - each change of a hamlet stage's budget, with the GM's words behind it.
+- `history-rewrite-301.md`, `history-rewrite-301/` - each commit's old and new id from the 2026-10-01 rewrite of main. The sync and the
+  landing read it on `origin/main` to refuse a tree on the old history (`UNRELATED_HISTORY_REFUSED`), so its place and form are theirs.
 - `work-budget/` - the newest runs of `make work-budget WRITE=1`, one file a run. The view of the budgets reads the two newest, the
   audit bundle the newest; an older one may be deleted.

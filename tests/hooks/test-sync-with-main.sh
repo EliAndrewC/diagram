@@ -51,7 +51,7 @@ expect_out() { case "$OUT" in *"$1"*) : ;; *) echo "FAIL  output lacks '$1': $OU
 template_build() { # $1 = dir; builds $1/{github.git,seed,main,main/.worktrees/c}
   local d=$1; rm -rf "$d"; mkdir -p "$d"
   git init -q --bare -b main "$d/github.git"
-  git init -q -b main "$d/seed"; ( cd "$d/seed" && mkdir -p scripts pool/x docs/settings docs/records .tooling/logs/review-ledger specs/open/features && : > docs/records/.gitkeep && : > .tooling/logs/review-ledger/.gitkeep && : > specs/open/features/.gitkeep && echo base > f && printf '.worktrees/\n.tooling/feature.json\n' > .gitignore && echo 'def a(): return 1' > pool/x/a.py && echo '{}' > docs/settings/switches.json && uncited_scripts . && printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > scripts/gates/l7r-gate.sh && git add -A && git commit -qm base && git push -q "$d/github.git" HEAD:main )
+  git init -q -b main "$d/seed"; ( cd "$d/seed" && mkdir -p scripts pool/x docs/settings .tooling/logs/review-ledger specs/open/features && : > .tooling/logs/review-ledger/.gitkeep && : > specs/open/features/.gitkeep && echo base > f && printf '.worktrees/\n.tooling/feature.json\n' > .gitignore && echo 'def a(): return 1' > pool/x/a.py && echo '{}' > docs/settings/switches.json && uncited_scripts . && printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh" > scripts/gates/l7r-gate.sh && git add -A && git commit -qm base && git push -q "$d/github.git" HEAD:main )
   git clone -q "$d/github.git" "$d/main"
   git -C "$d/main" config receive.denyCurrentBranch updateInstead
   git -C "$d/main" worktree add -q --detach "$d/main/.worktrees/c" origin/main

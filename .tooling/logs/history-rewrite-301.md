@@ -10,7 +10,7 @@ rewritten repository after `git gc --aggressive --prune=now`: 89 MB, against 236
 repacked without the rewrite (`specs/301-record-site/research.md` R6).
 
 An id in a spec, a ledger, the run log or a memory note that names a commit from before the rewrite is found in
-`docs/records/history-rewrite-301/`: `grep -r <old id prefix> docs/records/history-rewrite-301/`.
+`.tooling/logs/history-rewrite-301/`: `grep -r <old id prefix> .tooling/logs/history-rewrite-301/`.
 
 ---
 

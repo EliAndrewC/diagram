@@ -294,10 +294,6 @@
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
-      "name": "docs/records/perf-log.md"
-    },
-    {
-      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
       "name": "rust/gate/CLAUDE.md"
     },
     {

@@ -97,7 +97,7 @@ D=$(topology replaced526); C=$D/main/.worktrees/c
 ( cd "$C" && echo dropped > dropped && git add -A && git commit -qm "the old history" )
 before=$(git -C "$C" rev-parse HEAD)
 record() { # $1 = the new id of the tree's commit
-  ( cd "$D/seed" && mkdir -p docs/records/history-rewrite-301 && printf '    %s %s\n' "$before" "$1" > docs/records/history-rewrite-301/00-ff.md \
+  ( cd "$D/seed" && mkdir -p .tooling/logs/history-rewrite-301 && printf '    %s %s\n' "$before" "$1" > .tooling/logs/history-rewrite-301/00-ff.md \
     && git add -A && git commit -qm "the record" && git push -q "$D/github.git" HEAD:main )
 }
 record "$(git -C "$D/seed" rev-parse HEAD)"

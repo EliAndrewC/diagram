@@ -37,7 +37,7 @@ fn a_tree_whose_history_shares_no_commit_with_main_s_is_refused_before_anything_
     // parent, the coordinator's tree its registry names; the whole refusal pinned, its words the shell's
     let (main, root) = (fx.root.canonicalize().unwrap(), fx.root.display());
     let main = main.display();
-    let words = format!("this tree's history shares no commit with main's - main's history was rewritten (feature 301's scrub, docs/records/history-rewrite-301/). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/process/worktrees.md):
+    let words = format!("this tree's history shares no commit with main's - main's history was rewritten (feature 301's scrub, .tooling/logs/history-rewrite-301/). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/process/worktrees.md):
   git -C {main} worktree add --detach {root}.new origin/main  # BUILDER_TREE_OK: unrelated history remade
 then cherry-pick into it any unpushed commits that record does not list (git -C {root} log --oneline HEAD --not --remotes) and retire {root} - a pool tree by make builder-tree-drop TREE={root} REASON=\"unrelated history\", then make builder-tree-adopt TREE={root}.new");
     assert_eq!(stops[0], words);
@@ -83,7 +83,7 @@ fn a_tree_holding_a_commit_main_s_rewrite_replaced_is_refused_though_they_share_
         let head = "    old commit                               new commit\n";
         put(
             &fx.root,
-            "docs/records/history-rewrite-301/00-ff.md",
+            ".tooling/logs/history-rewrite-301/00-ff.md",
             &(head.to_owned() + &rows),
         );
         git(&fx.root, &["add", "-A"]);
@@ -99,7 +99,7 @@ fn a_tree_holding_a_commit_main_s_rewrite_replaced_is_refused_though_they_share_
     record(&[(&old, &tip), (&newer, &tip)]);
     let stops = first_pass(&fx, &["T1"]);
     assert_eq!(stops.len(), 1, "{stops:?}");
-    has(&stops[0], &format!("this tree is on the history that main's rewrite replaced (2 of its commits, the newest {newer}) - main's history was rewritten (feature 301's scrub, docs/records/history-rewrite-301/)."));
+    has(&stops[0], &format!("this tree is on the history that main's rewrite replaced (2 of its commits, the newest {newer}) - main's history was rewritten (feature 301's scrub, .tooling/logs/history-rewrite-301/)."));
     has(
         &stops[0],
         "then cherry-pick into it any unpushed commits that record does not list (git -C ",
@@ -153,7 +153,7 @@ fn ids(line: &str) -> Option<(&str, &str)> {
 #[test]
 fn the_record_of_main_s_rewrite_is_where_the_question_reads_it() {
     let at =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../docs/records/history-rewrite-301");
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../.tooling/logs/history-rewrite-301");
     let mut replaced = 0;
     for part in std::fs::read_dir(at).unwrap() {
         let text = std::fs::read_to_string(part.unwrap().path()).unwrap();

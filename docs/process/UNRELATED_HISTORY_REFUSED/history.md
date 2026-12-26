@@ -90,3 +90,11 @@
   `staging` nor any of the project's trees held one of the 3,204 replaced commits, so no tree in use is refused.
 - **Rejected**: the dropped files, since commits both histories share hold them too.
 - **Reopens**: main is rewritten and its record is not on main, or is in another form.
+
+## The record of the rewrite moves (2026-12-26, 503 T69)
+
+- **Weighed**: the record deleted with `docs/records/`, as 503's sorting had it before 526 T70 made the refusal read it, or moved.
+- **Taken**: moved to `.tooling/logs/`, both copies of the question reading it there; `unrelated_tree_refused` refuses what it did. A tree
+  whose tools are older than the move finds no record on main and is asked the first question alone. On 2026-12-26 none of the 9,250
+  commits that the project's trees hold and main does not was a replaced one.
+- **Reopens**: a tree on the old history is found to have been let through.

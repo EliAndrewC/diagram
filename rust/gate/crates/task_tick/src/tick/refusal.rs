@@ -381,7 +381,7 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
         let mut off: Vec<&str> = split(&ahead)
             .into_iter()
             .filter(|f| {
-                // records need no landing of their own; an older commit may hold them under `dev/`
+                // records need no landing of their own; an older commit may hold them under `dev/` or `docs/records/`
                 !f.starts_with("specs/")
                     && !f.starts_with("dev/")
                     && !f.starts_with("docs/process/")

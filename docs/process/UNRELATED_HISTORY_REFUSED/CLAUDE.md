@@ -2,7 +2,7 @@ A tree left on a history main no longer has is refused at its sync and its push,
 
 - `unrelated_tree_refused`: `scripts/sync-with-main.sh sync-in` and its push stop before anything is merged or pushed where a tree's
   HEAD and `origin/main` have no commit in common, or where HEAD holds a commit that a rewrite of main replaced: one that
-  `origin/main` does not hold and that a row of the records on `origin/main`, `docs/records/history-rewrite-*`, gives another id. A
+  `origin/main` does not hold and that a row of the records on `origin/main`, `.tooling/logs/history-rewrite-*`, gives another id. A
   record that cannot be read stops them too; a main with no record is asked the first question alone. A tree with no HEAD or no
   `origin/main` is not judged. A rewrite of main is seen only once its record is on main in that form, `<old id> <new id>` a row.
 - `remade_never_merged`: no token passes the refusal. Instead run the commands it prints: a fresh worktree from `origin/main`, the

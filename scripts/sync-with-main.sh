@@ -279,7 +279,7 @@ replaced_commits() {
   local ours rows rc=0
   ours=$(git rev-list origin/main..HEAD) || return 1
   [ -n "$ours" ] || return 0
-  rows=$(git grep -h -E '^ +[0-9a-f]{40} [0-9a-f]{40}$' origin/main -- ':(top)docs/records/history-rewrite-*') || rc=$?
+  rows=$(git grep -h -E '^ +[0-9a-f]{40} [0-9a-f]{40}$' origin/main -- ':(top).tooling/logs/history-rewrite-*') || rc=$?
   [ "$rc" -le 1 ] || return 1   # 1: no record there
   printf '%s\n' "$rows" "$ours" | awk 'NF == 2 && $1 != $2 { old[$1] = 1 } NF == 1 && $1 in old { n++; if (n == 1) newest = $1 } END { if (n) print n, newest }'
 }
@@ -305,7 +305,7 @@ refuse_unrelated_history() {
   else
     why="this tree's history shares no commit with main's"
   fi
-  die "$why - main's history was rewritten (feature 301's scrub, docs/records/history-rewrite-301/). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/process/worktrees.md):
+  die "$why - main's history was rewritten (feature 301's scrub, .tooling/logs/history-rewrite-301/). A pull would merge the old history back in. Remake it as a fresh worktree from origin/main, never a clone (docs/process/worktrees.md):
   git -C $MAIN worktree add --detach $ROOT.new origin/main  # BUILDER_TREE_OK: unrelated history remade
 then cherry-pick into it any unpushed commits that record does not list (git -C $ROOT log --oneline HEAD --not --remotes) and retire $ROOT - a pool tree by make builder-tree-drop TREE=$ROOT REASON=\"unrelated history\", then make builder-tree-adopt TREE=$ROOT.new"
 }

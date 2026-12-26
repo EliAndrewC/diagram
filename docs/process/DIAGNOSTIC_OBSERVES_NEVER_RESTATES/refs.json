@@ -23,10 +23,6 @@
     {
       "file": "docs/process/DIAGNOSTIC_OBSERVES_NEVER_RESTATES/ident.json",
       "name": "map-data/tools/CLAUDE.md"
-    },
-    {
-      "file": "docs/process/DIAGNOSTIC_OBSERVES_NEVER_RESTATES/measurements/results/2026-12-23T18-22-17Z/commands.txt",
-      "name": "docs/records"
     }
   ],
   "rules": [

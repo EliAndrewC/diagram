@@ -1,11 +1,11 @@
 The project's documentation is one tree, docs/, divided by kind, and a record is placed by what cites it
 
 - `one_tree_nested_by_kind`: how the project is worked on, and the records of it, stand in `docs/`, in a folder a kind: `guidance/`,
-  `instructions/`, `process/`, `records/`, `settings/`, `generated/`. A new kind is a folder inside `docs/`, never a second documentation directory
+  `instructions/`, `process/`, `settings/`, `generated/`. A new kind is a folder inside `docs/`, never a second documentation directory
   beside it, unless a compelling reason is put to the GM. All process documents are under `process/` alone.
 - `record_placed_by_who_cites_it`: a record that something reviewed cites (a decision, a rule, a code comment, a feature's spec or plan, an
-  open task) stays in the repository, under `docs/records/`; one that is a log a tool writes or reads stands in
-  `.tooling/logs/`. A log that nothing reviewed cites is kept in `<git common dir>/l7r-records/` and never committed.
+  open task) stays in the repository, in `measurements/` of what it was made for; one that is a log or a list a tool writes or reads
+  stands in `.tooling/logs/`. A log that nothing reviewed cites is kept in `<git common dir>/l7r-records/` and never committed.
 
 Whoever adds a file places it by these. Nothing checks the first; of the second, a log at its old path is refused: `make builder-done` stops,
 nothing committed, on a log written at the path in `docs/records/` it had before 2026-12-26, and names the file its rows go to. It has no escape.

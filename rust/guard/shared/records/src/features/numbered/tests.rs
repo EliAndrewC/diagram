@@ -171,7 +171,7 @@ fn a_line_the_caller_keeps_stays() {
 #[test]
 fn a_record_is_no_kind() {
     for path in [
-        "docs/records/a.md",
+        ".tooling/logs/a.md",
         "docs/process/X/history.md",
         "docs/process/X/measurements/a.md",
         "specs/498-x/request.md",

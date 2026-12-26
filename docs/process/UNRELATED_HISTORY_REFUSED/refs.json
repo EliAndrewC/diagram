@@ -39,6 +39,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/CLAUDE.md",
     ".tooling/logs/review-ledger/2026-12-134.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/UNRELATED_HISTORY_REFUSED.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
@@ -69,7 +70,7 @@
     },
     {
       "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
-      "name": "docs/records/history-rewrite-301.md"
+      "name": ".tooling/logs"
     },
     {
       "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
@@ -98,6 +99,10 @@
     {
       "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
       "name": "494 T45"
+    },
+    {
+      "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
+      "name": "503 T69"
     },
     {
       "file": "docs/process/UNRELATED_HISTORY_REFUSED/history.md",
@@ -130,10 +135,6 @@
     {
       "file": "docs/process/UNRELATED_HISTORY_REFUSED/ident.json",
       "name": "scripts/sync-with-main.sh"
-    },
-    {
-      "file": "docs/process/UNRELATED_HISTORY_REFUSED/measurements/results/2026-12-24T20-49-52Z/commands.txt",
-      "name": "docs/records/history-rewrite-301"
     },
     {
       "file": "docs/process/UNRELATED_HISTORY_REFUSED/why.md",

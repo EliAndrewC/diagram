@@ -300,6 +300,10 @@
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",
+      "name": ".tooling/logs"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",
       "name": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL"
     },
     {
@@ -309,10 +313,6 @@
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",
       "name": "docs/process/SPEC_WORKING_FILES_WHOLE"
-    },
-    {
-      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",
-      "name": "docs/records"
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",
