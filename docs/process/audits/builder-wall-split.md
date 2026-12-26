@@ -16,3 +16,7 @@ The faster compiles of 2026-12-17 (the token pool, opt-level 0, the pre-warm) di
 was 25.6 minutes the day before and 40.5 the day after. What followed: S148, on the few long builds that hold half of the compile minutes;
 and 502 T35, already open, on the process-ident check. Weighed and not taken: more compiler places, since the one look at the cores found
 21.3 of 22 busy.
+
+S148 read those long builds on 2026-12-26 (`docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s148-long-builds/results.md`):
+an edit under some 50 crates and crates built from nothing share them about evenly, and the guard's crates, optimized in test builds, are
+30% of their compiler time. S1594 and S1906 take the optimizing out; S1917 reads the day after.
