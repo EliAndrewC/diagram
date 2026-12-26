@@ -66,7 +66,3 @@ search that wants every commit that touched the word, or a pattern, which `word-
 
 **`escape`.** One token passes every rule; why there is not one for each is unexplained. What counts as a reason is
 `docs/process/GUARD_ESCAPE_STATES_REASON/`'s.
-
-**Where the code falls short of the card.** Each is a fault of the code; the rules stand as the card states them.
-
-- `commit_dash_m` and `sed_address` miss a command behind `then`, `do`, `else`, `{` or `(`.

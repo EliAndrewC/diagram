@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 use l7r_text::spelled;
 use l7r_tree_walk::tree::{printed, steps, Step};
 
-use super::disk_walk::{command_words, KEYWORDS};
+use super::disk_walk::command_words;
 use super::{commit_at, segments, Word};
 
 // PROCESS: SHELL_COMMAND_CHECKED_FIRST.coauthor_address
@@ -129,8 +129,6 @@ fn of_file(file: &str, there: &Path, feeds: &[Fed]) -> Vec<String> {
 
 // The texts that the commit `words`, run in `dir` with `fed` on its stdin, takes its message from; `feeds` are the commands before it.
 fn of_commit(words: &[Word], dir: &Path, fed: Option<&str>, feeds: &[Fed]) -> Vec<String> {
-    let grammar = |w: &&Word| KEYWORDS.contains(&w.value.as_str());
-    let words = &words[words.iter().take_while(grammar).count()..];
     let Some((at, moves)) = commit_at(words) else {
         return Vec::new();
     };

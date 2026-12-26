@@ -39,6 +39,10 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.commit_dash_m"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
       "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.escape"
     },
     {
@@ -72,6 +76,10 @@
     {
       "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
       "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.parse"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "citation": "// PROCESS: SHELL_COMMAND_CHECKED_FIRST.sed_address"
     },
     {
       "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
@@ -162,6 +170,10 @@
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
       "name": "specs/open/standalone-tasks/measurements/2026-12-25/standalone-s1719-escape-triggers"
+    },
+    {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
+      "name": "S1414"
     },
     {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/history.md",
@@ -272,6 +284,10 @@
       "name": "rust/guard/src/guards/case_tables.rs"
     },
     {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/ident.json",
+      "name": "S1414"
+    },
+    {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/2026-12-24/word-origin/run.sh",
       "name": "rust/gate/crates/pages/src/runner/retry.rs"
     },
@@ -368,6 +384,10 @@
     {
       "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
       "rule": "SHELL_COMMAND_CHECKED_FIRST.parse"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.sed_address"
     },
     {
       "file": "rust/guard/command_rules/src/guards/shell_check_hooks.rs",

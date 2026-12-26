@@ -174,3 +174,13 @@
   - 6 escapes in the seven days to 2026-12-25T22:00Z over 1,510 landed tasks, all 6 in the newest 500. Of the guard's refusals
     that week none was read for whether the command was right.
 - **Reopens**: a reading of the refusals that finds the wrong ones alone past the line.
+
+## 2026-12-26: a command behind the script's own words is read (S1414)
+
+- **Weighed**: a further attempt after 451 T453, 527 T22, T26 and T30, not enough because each mended the one form it was shown.
+  `if a; then git commit -m "one" -m "two"; fi` and `(sed -i ${n}d f)` passed `commit_dash_m` and `sed_address`, which took
+  `then` or `(sed` for the command.
+- **Taken**: the text stands and the code follows it: both rules read past `if`, `then`, `else`, `do`, `{`, `!` and the like, a `(`, a
+  function's `f()` and a `case` with its pattern; `message_moved` moves a message found there too, where that is exact.
+- **Rejected**: ending a command at each `(` as at a `;`: it would cut a `$(...)` in two, and `sed_address` reads that whole.
+- **Reopens**: a commit or a `sed -i` inside a compound command found judged otherwise than the same one alone.

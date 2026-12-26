@@ -434,6 +434,56 @@ fn a_commit_is_read_however_git_is_spelled() {
     );
 }
 
+// Would catch a commit passed because the script's own words (`then`, `do`, `{`), a `(` or a `case` pattern stand before its git, and
+// a word of those that is only text read as one.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.commit_dash_m.
+#[test]
+fn a_commit_behind_the_scripts_own_words_is_read() {
+    for (before, after) in [
+        ("if a; then ", "; fi"),
+        ("if a; then b; else ", "; fi"),
+        ("if ", "; then b; fi"),
+        ("for x in a b; do ", "; done"),
+        ("{ ", "; }"),
+        ("(", ")"),
+        ("( ", " )"),
+        ("((", ") )"),
+        ("if a; then (X=1 nice ", "); fi"),
+        ("! ", ""),
+        ("f() { ", "; }"),
+        ("case $x in a) ", ";; esac"),
+        ("case $x in a) b;; c) ", ";; esac"),
+    ] {
+        let cmd = format!("{before}git commit -m \"one\" -m \"two\"{after}");
+        assert!(commit_dash_m_problem(&cmd).is_some(), "{cmd}");
+    }
+    for cmd in [
+        "echo then git commit -m \"one\" -m \"two\"",
+        "\"then\" git commit -m \"one\" -m \"two\"",
+        "\"(git\" commit -m \"one\" -m \"two\"",
+        "if a; then git commit -m \"one\"; fi",
+        "case",
+        "(",
+    ] {
+        assert_eq!(commit_dash_m_problem(cmd), None, "{cmd}");
+    }
+}
+
+// Would catch a message behind `then` or in a group moved to where bash does not read it, or moved past a `)` that closes on it.
+// Asserts SHELL_COMMAND_CHECKED_FIRST.message_moved.
+#[test]
+fn a_message_behind_the_scripts_own_words_is_moved() {
+    assert_eq!(
+        commit_dash_m_rewrite("if a; then git commit -m \"a\nb\"; fi").as_deref(),
+        Some("if a; then git commit -F - <<'EOF'; fi\na\nb\nEOF")
+    );
+    assert_eq!(
+        commit_dash_m_rewrite("{ git commit -m \"a\nb\"; }").as_deref(),
+        Some("{ git commit -F - <<'EOF'; }\na\nb\nEOF")
+    );
+    assert_eq!(commit_dash_m_rewrite("(git commit -m \"a\nb\")"), None);
+}
+
 // Would catch a foreign address passed by a route the reader of messages misses: words after a heredoc's opener, a one-word line in its
 // body, a bundled or glued `-F`, git's `-C`, an earlier `cd`, and `--file=` beside the call's directory.
 // Asserts SHELL_COMMAND_CHECKED_FIRST.coauthor_address.

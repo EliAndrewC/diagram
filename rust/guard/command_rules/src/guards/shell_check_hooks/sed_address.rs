@@ -8,7 +8,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_text::spelled::{command_at, names};
 
-use super::{segments, Word};
+use super::{script_words_past, segments, Word};
 
 // A script's raw text opening on an expansion that may be empty: `$n`, `${n}` or `$(...)`, quoted or not. `${n:?}`, `${n:-1}` and
 // `$((...))` (arithmetic, never empty) are none.
@@ -114,12 +114,12 @@ fn in_place_scripts(seg: &[Word], at: usize) -> Vec<String> {
     scripts
 }
 
-// Where `seg` runs sed: its command word, past the variables it sets and its wrappers, each with its own options (`xargs -0`,
+// Where `seg` runs sed: its command word, past the script's own words, the variables it sets and its wrappers, each with its own options (`xargs -0`,
 // `sudo -u x`).
 fn runs_sed(seg: &[Word]) -> Option<usize> {
-    let words: Vec<&str> = seg.iter().map(|w| w.value.as_str()).collect();
+    let (past, words) = script_words_past(seg);
     let at = command_at(&words);
-    names(words.get(at)?, "sed").then_some(at)
+    names(words.get(at)?, "sed").then_some(past + at)
 }
 
 // The rule's problem with `cmd`, or None.

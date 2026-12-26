@@ -219,11 +219,35 @@ fn is_git_commit(seg: &[Word]) -> bool {
     commit_at(seg).is_some()
 }
 
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.commit_dash_m
+// PROCESS: SHELL_COMMAND_CHECKED_FIRST.sed_address
+// Where the command of `seg` stands, and its words from there: past the script's own words (`then`, `do`, `{`), a function's `f()`, a
+// `case` with its pattern (`case $x in a)`, `b)`) and each `(` that opens a subshell, glued to the command (`(git`) or not. Read as
+// written, so that a quoted `"then"` is a command's name.
+fn script_words_past(seg: &[Word]) -> (usize, Vec<&str>) {
+    let mut at = 0;
+    if seg.first().is_some_and(|w| w.raw == "case") {
+        at = seg.iter().position(|w| w.raw == "in").map_or(1, |i| i + 1);
+    }
+    while let Some(w) = seg.get(at) {
+        let raw = w.raw.trim_start_matches('(');
+        if !(raw.is_empty() || raw.ends_with(')') || disk_walk::KEYWORDS.contains(&raw)) {
+            break;
+        }
+        at += 1;
+    }
+    let mut words: Vec<&str> = seg[at..].iter().map(|w| w.value.as_str()).collect();
+    if let Some(first) = words.first_mut().filter(|_| seg[at].raw.starts_with('(')) {
+        *first = first.trim_start_matches('(');
+    }
+    (at, words)
+}
+
 // Where the word `commit` of a `git commit` stands in `seg`, and the directories git's own `-C`s move it to first; None for another
-// command. git is known by its name behind any wrapper, and its subcommand past git's own options with their values, so that
-// `nice git commit` and `git -C <dir> commit` are commits too.
+// command. git is known by its name behind the script's own words and any wrapper, and its subcommand past git's own options with
+// their values, so that `then git commit`, `nice git commit` and `git -C <dir> commit` are commits too.
 fn commit_at(seg: &[Word]) -> Option<(usize, Vec<&str>)> {
-    let words: Vec<&str> = seg.iter().map(|w| w.value.as_str()).collect();
+    let (past, words) = script_words_past(seg);
     let mut at = l7r_text::spelled::command_at(&words);
     if !l7r_text::spelled::names(words.get(at)?, "git") {
         return None;
@@ -236,7 +260,7 @@ fn commit_at(seg: &[Word]) -> Option<(usize, Vec<&str>)> {
         }
         at += if GIT_VALUED.contains(w) { 2 } else { 1 };
     }
-    (words.get(at) == Some(&"commit")).then_some((at, moves))
+    (words.get(at) == Some(&"commit")).then_some((past + at, moves))
 }
 
 // git's own options that take the next word as their value.

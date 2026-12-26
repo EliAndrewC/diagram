@@ -37,6 +37,14 @@ fn a_script_opening_on_a_variable_that_may_be_empty_is_refused() {
         "nice -n 5 sed -i ${n}d f",
         "command sed -i ${n}d f",
         "flock -w 5 /tmp/l sed -i ${n}d f",
+        // behind the script's own words, a `(` or a `case` pattern
+        "if a; then sed -i ${n}d f; fi",
+        "if a; then b; else sed -i \"${n}d\" f; fi",
+        "for f in a b; do sed -i ${n}d $f; done",
+        "{ sed -i ${n}d f; }",
+        "(sed -i ${n}d f)",
+        "( sudo -u x sed -i ${n}d f )",
+        "case $x in a) sed -i ${n}d f;; esac",
     ] {
         let said = empty_address(cmd).unwrap_or_default();
         assert!(said.contains("`${n:?}`"), "{cmd}");
