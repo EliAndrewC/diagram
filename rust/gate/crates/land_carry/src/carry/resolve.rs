@@ -57,7 +57,8 @@ pub(super) fn resolve_parts(
     // a feature's archive index and note first, by the archive's own merge rule: two ticks can number their parts alike
     let ruled: &[String] = if left.is_empty() { unmerged } else { &[] };
     let archived = match l7r_records::features::archive::merge::resolve(root, ruled) {
-        Ok(archived) => archived,
+        // ...and the ledger's month files a tree wrote at the path they left
+        Ok(archived) => [archived, super::ledger::followed(root, ruled)?].concat(),
         Err(why) => return Ok((Vec::new(), Err(vec![why]))),
     };
     let merged: Vec<&String> = unmerged

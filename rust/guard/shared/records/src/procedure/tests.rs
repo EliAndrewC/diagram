@@ -27,8 +27,8 @@ fn a_conversion_s_own_records_are_its_feature_s_and_the_two_triages() {
             "docs/process/claims-blocks.json",
             "docs/generated/claims-index.json",
             "docs/generated/claims-pages.json",
-            "docs/records/claims-section-words.jsonl",
-            "docs/records/claims-triage-skips.jsonl",
+            ".tooling/logs/claims-section-words.jsonl",
+            ".tooling/logs/claims-triage-skips.jsonl",
         ]
     );
     // each listed where the feature stands, and each known as its record there

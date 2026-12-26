@@ -59,6 +59,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/LANE_HOLD_RELEASED/refs.json",
@@ -66,7 +67,6 @@
     "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/audits/coordinator-handover.md",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/measure_session/src/measure/handover.rs",
     "rust/gate/crates/measure_session/src/measure/handover/tests.rs",
     "rust/guard/builders/src/guards/pool_idle_hooks.rs",

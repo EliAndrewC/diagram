@@ -100,6 +100,7 @@
   ],
   "named_by": [
     ".claude/workflows/close-out.js",
+    ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
@@ -117,7 +118,6 @@
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
-    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/lane/src/flow/tests/look.rs",
     "rust/gate/crates/lane_dispatch/src/review/carry.rs",
     "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",

@@ -48,3 +48,12 @@
   the program that starts it, so a change to them is reviewed as code is, and one folder lets that rule name them.
 - **Taken**: `one_tree_nested_by_kind` gains the kind `instructions/`.
 - **Reopens**: the GM's word on where these files stand.
+
+## The tools' logs in one folder of their own (2026-12-26, 503 T67; 503 FR-022)
+
+- **Weighed**: where the logs that tools write and read stand once `docs/records/` goes: at the root, in `.tooling/`, or in the store
+  outside the repository.
+- **Rejected**: the root: 503 FR-022 rules it out.
+- **Rejected**: the store: reviews and decisions cite these logs, and a review of a change reads them with it.
+- **Taken**: `record_placed_by_who_cites_it` names `.tooling/logs/` for them. The old path is refused at the hand-in, since nothing reads it.
+- **Reopens**: a log whose reader cannot find it there.

@@ -169,7 +169,7 @@ pub fn ledger_rows(run: &Run, item: &Value) {
     };
     let args = [
         "--ledger".to_owned(),
-        py_join(&py_join(&py_join(root, "docs"), "records"), "review-ledger"),
+        py_join(root, l7r_records::ledger::folder::DIR),
         "--log".to_owned(),
         log,
         "--write".to_owned(),
@@ -602,7 +602,7 @@ fn ruled(run: &Run, log: &mut File, began_at: f64) -> Result<(), String> {
 // as unfiled (`trees::filed`), so the runner started a further session in each tree a session had just finished and filed (2026-12-24).
 // A tree with no such rows, or a commit refused, is left as it stands and says nothing.
 fn rows_committed(run: &Run) {
-    const ROWS: &str = "docs/records/review-ledger";
+    const ROWS: &str = l7r_records::ledger::folder::DIR;
     const SAID: &str = "page-session: the queue's check passes on the review ledger";
     let git = |args: &[&str]| {
         let mut cmd = Command::new("git");

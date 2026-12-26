@@ -234,8 +234,8 @@ pub const PROCESS_RECORDS: [&str; 6] = [
     "docs/process/claims-blocks.json",
     "docs/generated/claims-index.json",
     "docs/generated/claims-pages.json",
-    "docs/records/claims-section-words.jsonl",
-    "docs/records/claims-triage-skips.jsonl",
+    l7r_text::logs_dir::SECTION_WORDS,
+    l7r_text::logs_dir::TRIAGE_SKIPS,
 ];
 
 // Every own record of a conversion whose feature's directory is `dir`, that directory's path from the tree's root where it stands
@@ -271,7 +271,7 @@ pub fn file_in<'a>(feature: &str, path: &'a str) -> Option<&'a str> {
 #[must_use]
 pub fn is_conversion_record(feature: &str, path: &str) -> bool {
     let path = path.trim_end_matches('/');
-    if PROCESS_RECORDS.contains(&path) {
+    if PROCESS_RECORDS.contains(&&*l7r_text::logs_dir::today(path)) {
         return true;
     }
     let task = |r: lookup::PathRead| matches!(r.unit, lookup::Unit::Standalone(_));

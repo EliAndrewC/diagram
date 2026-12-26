@@ -143,6 +143,10 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-148.md",
+    ".tooling/logs/review-ledger/2026-12-149.md",
+    ".tooling/logs/review-ledger/2026-12-150.md",
+    ".tooling/logs/review-ledger/2026-12-51.md",
     "docs/instructions/builder/common.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
@@ -188,10 +192,6 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-22/citation-trials/COVERAGE_FLOOR_FULL.md",
     "docs/records/measurements/2026-12-24/citation-trials/PUSH_NEEDS_GREEN_GATE.md",
-    "docs/records/review-ledger/2026-12-148.md",
-    "docs/records/review-ledger/2026-12-149.md",
-    "docs/records/review-ledger/2026-12-150.md",
-    "docs/records/review-ledger/2026-12-51.md",
     "map-data/tools/CLAUDE.md",
     "rust/Cargo.toml",
     "rust/gate/crates/checks/rust-tooling.md",

@@ -21,14 +21,14 @@ fn the_table_is_the_pythons_for_the_same_files() {
     let d = dir("census-table");
     put(
         &d,
-        "docs/records/review-ledger-r0.json",
+        ".tooling/logs/review-ledger-r0.json",
         r#"[{"agent": "size-audit", "runs": 2, "not_reviewable_runs": 1, "findings": {"geometric": 5, "judgment": "1_0"}, "author_missed_fixed": true, "wall_min": 1.5},
  {"runs": " 3 ", "findings": null, "wall_min": 2.5},
  {"agent": 7, "runs": 0, "findings": {}, "wall_min": 0.5}]"#,
     );
     put(
         &d,
-        "docs/records/review-ledger/2026-11.md",
+        ".tooling/logs/review-ledger/2026-11.md",
         &format!(
             "{HEAD}| 2026-10-02 | glyph-check | privy | not-reviewable | reads | nothing | yes | - | 90 s | 3100k in (2900k cached) / 4.2k out |\n\
              | 2026-10-02 | glyph-check | privy | not-reviewable | second | judgment | no | - | 90 s | 3100k in (2900k cached) / 4.2k out |\r\n\
@@ -51,8 +51,8 @@ fn the_table_is_the_pythons_for_the_same_files() {
         )
     );
     // the default clone is the gate's tree; no r0 file (or a directory in its place) is no old rows
-    std::fs::remove_file(d.join("docs/records/review-ledger-r0.json")).unwrap();
-    std::fs::create_dir(d.join("docs/records/review-ledger-r0.json")).unwrap();
+    std::fs::remove_file(d.join(".tooling/logs/review-ledger-r0.json")).unwrap();
+    std::fs::create_dir(d.join(".tooling/logs/review-ledger-r0.json")).unwrap();
     let own = cli(&[], &d);
     assert!(own
         .stdout
@@ -63,13 +63,13 @@ fn the_table_is_the_pythons_for_the_same_files() {
 fn each_raise_of_the_python_is_exit_one_and_nothing_printed() {
     let d = dir("census-raise");
     let raises = |r0: Option<&str>, ledger: Option<&str>| {
-        let _ = std::fs::remove_file(d.join("docs/records/review-ledger-r0.json"));
-        let _ = std::fs::remove_dir_all(d.join("docs/records/review-ledger"));
+        let _ = std::fs::remove_file(d.join(".tooling/logs/review-ledger-r0.json"));
+        let _ = std::fs::remove_dir_all(d.join(".tooling/logs/review-ledger"));
         if let Some(r0) = r0 {
-            put(&d, "docs/records/review-ledger-r0.json", r0);
+            put(&d, ".tooling/logs/review-ledger-r0.json", r0);
         }
         if let Some(l) = ledger {
-            put(&d, "docs/records/review-ledger/2026-11.md", l);
+            put(&d, ".tooling/logs/review-ledger/2026-11.md", l);
         }
         let got = cli(&args(&["--root", &d.to_string_lossy()]), &d);
         (
@@ -94,11 +94,11 @@ fn each_raise_of_the_python_is_exit_one_and_nothing_printed() {
         assert_eq!(raises(Some(r0), Some(&good)), (1, true, true), "{r0}");
     }
     assert_eq!(raises(None, None), (1, true, true));
-    std::fs::write(d.join("docs/records/review-ledger-r0.json"), [0xff_u8]).unwrap();
-    put(&d, "docs/records/review-ledger/2026-11.md", &good);
+    std::fs::write(d.join(".tooling/logs/review-ledger-r0.json"), [0xff_u8]).unwrap();
+    put(&d, ".tooling/logs/review-ledger/2026-11.md", &good);
     assert!(census(&d).is_err());
-    std::fs::remove_file(d.join("docs/records/review-ledger-r0.json")).unwrap();
-    std::fs::write(d.join("docs/records/review-ledger/2026-11.md"), [0xff_u8]).unwrap();
+    std::fs::remove_file(d.join(".tooling/logs/review-ledger-r0.json")).unwrap();
+    std::fs::write(d.join(".tooling/logs/review-ledger/2026-11.md"), [0xff_u8]).unwrap();
     assert!(census(&d).is_err());
     // an empty wall cell
     let empty_wall = format!(
@@ -131,7 +131,7 @@ fn any_scripts_decimal_digits_are_read_as_python_reads_them() {
             "| 2026-10-02 | glyph-check | {s} | PASS | f | nothing | - | - | {w} | {k} |"
         );
     }
-    put(&d, "docs/records/review-ledger/2026-11.md", &ledger);
+    put(&d, ".tooling/logs/review-ledger/2026-11.md", &ledger);
     assert_eq!(
         census(&d).unwrap(),
         "check | runs | not-reviewable | geometric | judgment | paperwork | nothing | author missed | wall (min) | tokens (M)\n\
@@ -173,7 +173,7 @@ fn a_pass_written_twice_counts_its_finding_once() {
     let text = format!(
         "{HEAD}{}{}",
         row("applied or filed as the plan-verdict record records"),
-        row("applied or filed as docs/records/guard-messages.tsv records")
+        row("applied or filed as .tooling/logs/guard-messages.tsv records")
     );
     let t = tally(&json!([]), &text).unwrap();
     assert!(report(&t).ends_with("\nspec-fidelity | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 1 | 0.0"));

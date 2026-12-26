@@ -15,12 +15,12 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/guidance/maps/usage/part-1.md",
     "docs/process/HOMESTEADS_PLACED_BEFORE_LANES/refs.json",
     "docs/process/HOMESTEADS_PLACED_BEFORE_LANES/why.md",
     "docs/process/HOMESTEAD_PLACED_WHOLE/refs.json",
     "docs/process/map-work-checklist.md",
-    "docs/records/review-ledger/2026-12-148.md",
     "map-data/CLAUDE.md",
     "research/questions/0246-how-our-maps-lay-a-clustered-settlements-lanes.drawing.html",
     "rust/phases/CLAUDE.md",

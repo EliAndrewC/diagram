@@ -15,7 +15,7 @@ use super::super::{change_held, holds_change, missing, Form};
 use super::{carried, commit, git};
 use crate::held::repo;
 
-const LEDGER: &str = "docs/records/review-ledger/2026-11.md";
+const LEDGER: &str = ".tooling/logs/review-ledger/2026-11.md";
 
 // A clone whose ledger holds rows a and b under the union driver; a builder's commit that adds x, y and `rust/held.rs`; and the clone
 // then given x and y with w after them. Returns the clone, the builder and the builder's sha.
@@ -27,7 +27,7 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf, String) {
         &[
             (
                 ".gitattributes",
-                "docs/records/review-ledger/*.md merge=union\n",
+                ".tooling/logs/review-ledger/*.md merge=union\n",
             ),
             (LEDGER, "| a |\n| b |\n"),
         ],
@@ -78,7 +78,7 @@ fn a_file_whose_change_head_holds_is_held_and_one_head_lacks_still_is_not() {
     commit(&root, "rows gone", &[(LEDGER, "| a |\n| b |\n| w |\n")]);
     let head = git(&root, &["rev-parse", "HEAD"]);
     let both = vec![
-        "docs/records/review-ledger/2026-11.md".to_owned(),
+        ".tooling/logs/review-ledger/2026-11.md".to_owned(),
         "rust/held.rs".to_owned(),
     ];
     assert_eq!(

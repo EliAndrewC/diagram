@@ -43,7 +43,7 @@ fn a_pick_the_brief_refuses_as_built_is_passed_over_by_the_offer_and_the_departu
     );
     put(
         &root,
-        "docs/records/guard-messages.tsv",
+        ".tooling/logs/guard-messages.tsv",
         &format!("key\tverdict\tchars\tguard\tkind\tby\tover\thead\n{KEY}\tPASS\t387\tx\trefuse\tad2f28\t\tBLOCKED\n"),
     );
     let next = crate::builder_queue::run("builder-next", &[], &root, 3).stdout;
@@ -52,7 +52,7 @@ fn a_pick_the_brief_refuses_as_built_is_passed_over_by_the_offer_and_the_departu
         Some("make builder-brief T=T06 F=9002 KIND=fix"),
         "{next}"
     );
-    let said = format!("  passed over: 9002 T05 - make builder-brief refuses it as built already (9002 T05: its line names guard message key {KEY}, which docs/records/guard-messages.tsv records PASS); withdraw it (make task-withdraw F=9002 T=T05) or brief it on BUILT_OK\n");
+    let said = format!("  passed over: 9002 T05 - make builder-brief refuses it as built already (9002 T05: its line names guard message key {KEY}, which .tooling/logs/guard-messages.tsv records PASS); withdraw it (make task-withdraw F=9002 T=T05) or brief it on BUILT_OK\n");
     assert!(next.contains(&said), "{next}");
     // the brief of the offered pick departs from nothing
     let taken = run(&words(&["T06", "9002", "fix"]), &root, &e, "");
@@ -140,7 +140,7 @@ fn a_run_list_pick_the_brief_refuses_as_built_is_said_so_not_as_the_runner_s() {
     l7r_lane::tiers::set(&root, l7r_lane::tiers::RUN_DISPATCH, "runner", by).unwrap();
     put(
         &root,
-        "docs/records/guard-messages.tsv",
+        ".tooling/logs/guard-messages.tsv",
         &format!("key\tverdict\tchars\tguard\tkind\tby\tover\thead\n{KEY}\tPASS\t387\tx\trefuse\tad2f28\t\tBLOCKED\n"),
     );
     let lane = l7r_text::names::lane_dir(&common);

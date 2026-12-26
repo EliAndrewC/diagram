@@ -25,7 +25,7 @@ const TAKEN: Sides = Sides {
 const NOW: &str = "2026-11-28T21:00:00Z";
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 const PLAN: &str = "specs/451-x/plan.md";
-const LEDGER: &str = "docs/records/review-ledger/2026-11.md";
+const LEDGER: &str = ".tooling/logs/review-ledger/2026-11.md";
 const MAIN_REF: &str = "refs/remotes/origin/main";
 
 // The scratch world: the clone (`main` checked out, `origin/main` at its HEAD), and a tool-owned tree detached beside it.
@@ -424,7 +424,7 @@ fn the_review_ledger_is_merged_by_its_rows_each_kept_once() {
         &[
             (
                 ".gitattributes",
-                "docs/records/review-ledger/*.md merge=union\n",
+                ".tooling/logs/review-ledger/*.md merge=union\n",
             ),
             (LEDGER, BASE),
         ],

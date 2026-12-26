@@ -39,6 +39,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-134.md",
     "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
     "docs/process/UNLANDED_WORK_BACKED_UP/refs.json",
     "docs/process/audits/citation-trials/526-T55.md",
@@ -50,7 +51,6 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
     "docs/records/measurements/2026-12-25/citation-trials/UNRELATED_HISTORY_REFUSED.md",
-    "docs/records/review-ledger/2026-12-134.md",
     "rust/gate/crates/land_run/src/cheap.rs",
     "rust/gate/crates/land_run/src/cheap/tests.rs",
     "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs",

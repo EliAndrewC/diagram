@@ -1,4 +1,4 @@
-{"file": "docs/records/review-ledger/*.md", "rolls": true, "task": "484 T04"}
+{"file": ".tooling/logs/review-ledger/*.md", "rolls": true, "task": "484 T04"}
 {"file": "specs/?*/features/*/tasks-done.md", "rolls": true, "task": "477 T201"}
 {"file": "specs/?*/features/*/plan-done.md", "rolls": true, "task": "477 T201"}
 {"file": "specs/?*/features/*/archive/tasks-done/*.md", "rolls": true, "task": "477 T201"}

@@ -34,7 +34,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "of the last 50 commits on develop changing docs/records/guard-messages.tsv, more than 5 (10%, a GUESS) adding a wording past its budget with an OVER reason (0 of 50 measured 2026-12-15); or more than 0 of them (a GUESS) cutting a list-growing message no worst case held or the pop-ups' batch refusal, or recording a worst case the full check owed after its guard's own check passed"
+      "case": "of the last 50 commits on develop changing .tooling/logs/guard-messages.tsv, more than 5 (10%, a GUESS) adding a wording past its budget with an OVER reason (0 of 50 measured 2026-12-15); or more than 0 of them (a GUESS) cutting a list-growing message no worst case held or the pop-ups' batch refusal, or recording a worst case the full check owed after its guard's own check passed"
     },
     {
       "kind": "event",
@@ -59,7 +59,7 @@
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "awk over docs/records/guard-messages.tsv (each kind's longest, 90th percentile and wordings past the budget) and git log over develop's last 50 commits changing it (rows added past the budget or with an OVER reason), measurements/results/<run>/commands.sh, recorded under measurements/results/"
+      "what": "awk over .tooling/logs/guard-messages.tsv (each kind's longest, 90th percentile and wordings past the budget) and git log over develop's last 50 commits changing it (rows added past the budget or with an OVER reason), measurements/results/<run>/commands.sh, recorded under measurements/results/"
     }
   ],
   "untested_by_design": [

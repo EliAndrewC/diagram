@@ -5,12 +5,12 @@ research/not-kept.jsonl merge=union
 # sides' rows - its merges were unioned by hand at least four times (157, 159, and two in 2026-10-10's landings)
 # (a carry's and a hand-in's pick fail this driver and merge the ledger by row, a row both sides hold kept once: 461 T149,
 # rust/gate/crates/land_carry/src/carry/ledger.rs - union writes such a row twice)
-docs/records/review-ledger/*.md merge=union
+.tooling/logs/review-ledger/*.md merge=union
 # the review gate's record of the hamlet reviews it sets aside at rust-only (449 T232): every clone appends, so union keeps both sides' rows
-docs/records/deferred-reviews.jsonl merge=union
+.tooling/logs/deferred-reviews.jsonl merge=union
 # a procedure section's kept words (451 T215): one line a block, its digest and words, so a line is its block's alone; every clone
 # that records a section check rewrites the file sorted and pruned, so union keeps both sides' lines and the next write re-sorts
-docs/records/claims-section-words.jsonl merge=union
+.tooling/logs/claims-section-words.jsonl merge=union
 # A FEATURE'S FILES BELOW ARE NAMED WITHOUT THEIR DIRECTORY (498 T05): a name alone matches at any depth, so a feature's file keeps its
 # rule in either layout, specs/<feature>/ or specs/open/features/<feature>/, and no file outside specs/ has one of these names
 # the notes a check listed and did not file (451 T229): every clone's recording command appends, so union keeps both sides' lines
@@ -38,7 +38,7 @@ docs/process/claims-index.json merge=keyed
 docs/process/claims-blocks.json merge=keyed
 docs/generated/claims-index.json merge=keyed
 docs/generated/claims-pages.json merge=keyed
-docs/records/guard-messages.tsv merge=keyed
+.tooling/logs/guard-messages.tsv merge=keyed
 l7r/diagram/interactive/assets/glossary.json merge=keyed
 map-data/interactive/assets/glossary.json merge=keyed
 research/assets/glossary-variants.txt merge=keyed

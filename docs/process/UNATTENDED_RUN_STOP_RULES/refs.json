@@ -7,12 +7,12 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
     "docs/process/NEW_TASKS_COUNTED_BY_KIND/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
-    "docs/process/process-decisions/part-9.md",
-    "docs/records/review-ledger/2026-12-146.md"
+    "docs/process/process-decisions/part-9.md"
   ],
   "names": [
     {

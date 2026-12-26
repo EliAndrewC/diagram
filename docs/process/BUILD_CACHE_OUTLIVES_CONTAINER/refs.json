@@ -12,13 +12,13 @@
   ],
   "named_by": [
     ".gitignore",
+    ".tooling/logs/review-ledger/2026-12-148.md",
     "CLAUDE.md",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/refs.json",
     "docs/process/DISK_SWEPT_BY_AGE/refs.json",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
     "docs/process/container.md",
-    "docs/records/review-ledger/2026-12-148.md",
     "scripts/container/setup-dev-env.sh"
   ],
   "names": [

@@ -27,7 +27,7 @@ const LANDINGS: [(&str, [&str; 4]); 3] = [
     ("specs/196-x/plan.md", sides!("t196-take/plan.md")),
 ];
 
-const LEDGER: &str = "docs/records/review-ledger/2026-11.md";
+const LEDGER: &str = ".tooling/logs/review-ledger/2026-11.md";
 const LOG: &str = "specs/451-x/arbiter.jsonl";
 
 // The ledger rows of the tree and of the tip over the base's one: the session's `make ledger-owed` and the landing wrote rows for the

@@ -155,7 +155,7 @@ fn the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base() {
     let fx = fx("hand-in-records");
     // the ledger's rows are no first-pass record: the hand-in writes them before its first pass (`hand_in/rows.rs`)
     *fx.answers.ledger_writes.borrow_mut() =
-        Some(fx.root.join("docs/records/review-ledger/2026-11.md"));
+        Some(fx.root.join(".tooling/logs/review-ledger/2026-11.md"));
     // nor are the make-targets page, `refs.json` and the claims' moved rows, which the hand-in writes before it too
     // (`hand_in/page.rs`, `hand_in/generated.rs`)
     fx.answers.claims.borrow_mut().insert(

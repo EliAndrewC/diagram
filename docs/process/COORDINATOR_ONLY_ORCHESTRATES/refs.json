@@ -351,6 +351,10 @@
     ".claude/agents/spec-amend.md",
     ".claude/agents/spec-cycle.md",
     ".claude/workflows/close-out.js",
+    ".tooling/logs/review-ledger/2026-12-122.md",
+    ".tooling/logs/review-ledger/2026-12-146.md",
+    ".tooling/logs/review-ledger/2026-12-149.md",
+    ".tooling/logs/review-ledger/2026-12-34.md",
     "CLAUDE.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/history.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
@@ -449,10 +453,6 @@
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
     "docs/records/measurements/2026-12-25/standalone-s920-archive-stop-route/results.md",
-    "docs/records/review-ledger/2026-12-122.md",
-    "docs/records/review-ledger/2026-12-146.md",
-    "docs/records/review-ledger/2026-12-149.md",
-    "docs/records/review-ledger/2026-12-34.md",
     "rust/gate/crates/land_filing/src/file_staged/archive_stop.rs",
     "rust/gate/crates/land_filing/src/file_staged/gathered.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests.rs",
@@ -1225,10 +1225,6 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-26-14Z/answers-reader.md",
-      "name": "docs/records/guard-messages.tsv"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-26-14Z/answers-reader.md",
       "name": "rust/gate/crates/task_brief/src/builder_brief.rs"
     },
     {
@@ -1250,10 +1246,6 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-26-14Z/grades.md",
       "name": "477 T334"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-40-14Z/answers-reader.md",
-      "name": "docs/records/guard-messages.tsv"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-15T12-40-14Z/answers-reader.md",
@@ -1290,10 +1282,6 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
       "name": "docs/process/audits/coordinator-guard.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
-      "name": "docs/records/guard-messages.tsv"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
@@ -1410,10 +1398,6 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/questions.md",
       "name": "483 T15"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",
-      "name": "docs/records/guard-messages.tsv"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/results/2026-11-29T17-29-52Z/git-writes.tsv",

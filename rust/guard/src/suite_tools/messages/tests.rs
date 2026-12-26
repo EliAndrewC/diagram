@@ -594,8 +594,8 @@ fn the_worst_cases_are_checked_in_the_tree_holding_the_record() {
     std::fs::write(d.join("rust/x/Cargo.toml"), "[package]\nname = \"x\"\n").unwrap();
     std::fs::write(d.join("rust/x/src/lib.rs"), "").unwrap();
     git(&["add", "."]);
-    std::fs::create_dir_all(d.join("docs/records")).unwrap();
-    let (c, r) = (d.join("c"), d.join("docs/records/guard-messages.tsv"));
+    std::fs::create_dir_all(d.join(".tooling/logs")).unwrap();
+    let (c, r) = (d.join("c"), d.join(".tooling/logs/guard-messages.tsv"));
     std::fs::create_dir_all(&c).unwrap();
     let (c, r) = (
         c.to_string_lossy().into_owned(),
@@ -689,8 +689,8 @@ fn a_stored_head_masks_a_relative_path_and_its_key_does_not_move() {
 fn a_check_of_one_guard_holds_that_guard_s_worst_cases_alone() {
     let d = TempDir::new("messages-only");
     assert!(l7r_os::testkit::git::run(&d.to_string_lossy(), &["init", "-q"]).ok());
-    std::fs::create_dir_all(d.join("docs/records")).unwrap();
-    let (c, r) = (d.join("c"), d.join("docs/records/guard-messages.tsv"));
+    std::fs::create_dir_all(d.join(".tooling/logs")).unwrap();
+    let (c, r) = (d.join("c"), d.join(".tooling/logs/guard-messages.tsv"));
     put(
         &c,
         "fx-hooks.sh.jsonl",

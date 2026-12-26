@@ -119,6 +119,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/process/COVERAGE_FLOOR_FULL/ident.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/refs.json",
@@ -132,7 +133,6 @@
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/records/measurements/2026-12-25/525-t06-after-a-failure/results.md",
-    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/lane/src/flow/tests/again.rs",
     "rust/gate/crates/lane/src/flow/tests/rows_again.rs",
     "rust/gate/crates/lane/src/flow/tests/stood_before.rs",
@@ -389,10 +389,6 @@
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/again.rs"
-    },
-    {
-      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",
-      "name": "docs/records/measurement-ruled-out.jsonl"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/measurements/results/2026-12-25T07-15-51Z/charged.tsv",

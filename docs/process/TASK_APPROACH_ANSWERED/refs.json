@@ -227,6 +227,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-135.md",
     "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
@@ -260,7 +261,6 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-25/citation-trials/TASK_APPROACH_ANSWERED.md",
-    "docs/records/review-ledger/2026-12-135.md",
     "map-data/CLAUDE.md",
     "rust/gate/crates/arbiter/src/arbiter/commands.rs",
     "rust/gate/crates/cohort/src/cohort/known.rs",

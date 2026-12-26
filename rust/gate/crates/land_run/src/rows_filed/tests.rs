@@ -19,7 +19,7 @@ const OTHER_ROW: &str =
 const TRACED_ROW: &str =
     "| 2026-12-14 | impl-drift | Check the claims of feature 449-x, task T1 | IN-STEP |";
 const FEATURE_ROW: &str = "| 2026-12-14 | impl-drift | Check the claims of 449-x | IN-STEP |";
-const LEDGER: &str = "docs/records/review-ledger/2026-12.md";
+const LEDGER: &str = ".tooling/logs/review-ledger/2026-12.md";
 
 // T1 handed in without the mark, T2 with it.
 fn tasks() -> Vec<String> {
@@ -117,7 +117,7 @@ fn an_earlier_hand_in_s_owed_rows_go_onto_staging_by_the_filing_and_a_later_one_
     let asked = asked(&fx);
     has(
         &asked,
-        "/docs/records/review-ledger --refuse --landing 449-x --tasks T1 T2",
+        "/.tooling/logs/review-ledger --refuse --landing 449-x --tasks T1 T2",
     );
     has(&asked, "ledger --write-plan-reviews --ledger ");
     has(
@@ -126,7 +126,7 @@ fn an_earlier_hand_in_s_owed_rows_go_onto_staging_by_the_filing_and_a_later_one_
     );
     let scratch_writes = asked.lines().filter(|l| {
         l.starts_with("ledger --write")
-            && l.ends_with("l7r-rows-filed/docs/records/review-ledger --landing 449-x --tasks T1")
+            && l.ends_with("l7r-rows-filed/.tooling/logs/review-ledger --landing 449-x --tasks T1")
     });
     assert_eq!(scratch_writes.count(), 2, "{asked}");
     let all = asked.lines().filter(|l| l.starts_with("ledger --write"));

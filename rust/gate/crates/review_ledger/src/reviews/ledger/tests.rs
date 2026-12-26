@@ -28,7 +28,7 @@ fn the_lint_names_each_short_row_and_reads_the_trees_ledger_by_default() {
     let d = dir("ledger-lint");
     put(
         &d,
-        "docs/records/review-ledger/2026-10.md",
+        ".tooling/logs/review-ledger/2026-10.md",
         &format!("{HEAD}{GOOD}"),
     );
     put(

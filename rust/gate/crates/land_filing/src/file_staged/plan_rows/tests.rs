@@ -44,7 +44,7 @@ fn a_recorded_plan_review_of_no_open_task_is_written_into_the_clone_s_ledger() {
 fn a_write_that_cannot_run_is_said() {
     let dir = TempDir::new("file-staged-plan-rows-unread");
     crate::held::init(&dir);
-    std::fs::create_dir_all(dir.join("docs/records")).unwrap();
+    std::fs::create_dir_all(dir.join(".tooling/logs")).unwrap();
     std::fs::write(dir.join(l7r_records::ledger::folder::DIR), [0xff, 0xfe]).unwrap();
     let said = written(&dir, &home_of(&dir, "flow-t01"));
     has(

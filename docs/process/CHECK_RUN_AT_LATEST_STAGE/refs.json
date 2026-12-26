@@ -71,6 +71,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/instructions/builder/common.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/CLAUDE.md",
@@ -96,7 +97,6 @@
     "docs/process/audits/hand-in-tries.md",
     "docs/process/audits/land-tier-checks.md",
     "docs/process/question-lists/checks.md",
-    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",

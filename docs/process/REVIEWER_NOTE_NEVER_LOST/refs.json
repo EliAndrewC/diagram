@@ -72,6 +72,7 @@
   ],
   "named_by": [
     ".claude/agents/coverage-check.md",
+    ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
@@ -80,7 +81,6 @@
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
     "docs/process/process-idents/part-1.md",
     "docs/process/reviewer-notes.md",
-    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/land_filing/src/file_staged/coverage.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/coverage.rs",

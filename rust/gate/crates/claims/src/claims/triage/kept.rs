@@ -100,7 +100,7 @@ pub fn section_texts(cur: &Cur, keys: &[String]) -> Map<String, Value> {
 // it can be the only copy of what was judged - a snapshot of words that never reached a commit - and a clone that found none would force
 // the section's claims. It is one line a block so that a regenerated row adds its new block's line and drops its old one, and two clones'
 // lines never conflict (`merge=union` in `.gitattributes`; a line is its block's alone).
-pub const SECTION_WORDS: &str = "docs/records/claims-section-words.jsonl";
+pub const SECTION_WORDS: &str = l7r_text::logs_dir::SECTION_WORDS;
 
 // The kept words of each block [`SECTION_WORDS`] holds, by digest; a line that does not parse, or whose words do not hash to its
 // digest (a hand edit), is not read, so its words are sought in the history.
@@ -237,8 +237,13 @@ pub fn section_words(
             return found;
         }
     }
-    for sha in git(root, &["log", "--format=%H", "-60", "--", SECTION_WORDS]).split_whitespace() {
-        let then = blocks_of(&git(root, &["show", &format!("{sha}:{SECTION_WORDS}")]));
+    // git's log follows no rename, so a commit made before the logs moved is asked for the words by their old path
+    let old = l7r_text::logs_dir::before(SECTION_WORDS).unwrap_or_default();
+    let log = ["log", "--format=%H", "-60", "--", SECTION_WORDS, &old];
+    for sha in git(root, &log).split_whitespace() {
+        let at = |path: &str| blocks_of(&git(root, &["show", &format!("{sha}:{path}")]));
+        let mut then = at(SECTION_WORDS);
+        then.extend(at(&old));
         found.extend(then.into_iter().filter(|(d, _)| digests.contains(d)));
         if found.len() == digests.len() {
             break;

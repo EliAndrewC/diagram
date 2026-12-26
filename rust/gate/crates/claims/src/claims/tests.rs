@@ -289,7 +289,7 @@ pub const RECORDED_PAGES: &str = r#"{"5a446aed967da80f": ["7d5a07ee41496c5d", "2
 pub const RECORDED_BLOBS: &str =
     r#"{"d8de3199da52b188": "3b949ddad95e20557cee0f406ee7ff635fd4b75d"}"#;
 
-// The Walls section's words as [`record_all`] keeps them in the repository (`docs/records/claims-section-words.jsonl`), one line a
+// The Walls section's words as [`record_all`] keeps them in the repository (`.tooling/logs/claims-section-words.jsonl`), one line a
 // block, sorted by digest.
 pub const RECORDED_SECTION: &str = concat!(
     "{\"block\": \"25080c5fca325e96\", \"words\": \"- a list item continued\"}\n",
@@ -325,7 +325,7 @@ pub fn write_recorded(root: &Path, units: &str, pages: &str) {
     put(root, ".git/claims-page-blobs.json", RECORDED_BLOBS);
     put(
         root,
-        "docs/records/claims-section-words.jsonl",
+        ".tooling/logs/claims-section-words.jsonl",
         RECORDED_SECTION,
     );
 }
@@ -341,7 +341,7 @@ fn recorded_files(root: &Path) -> Vec<serde_json::Value> {
     .map(|f| serde_json::from_str(&std::fs::read_to_string(root.join(f)).unwrap()).unwrap())
     .collect();
     let words =
-        std::fs::read_to_string(root.join("docs/records/claims-section-words.jsonl")).unwrap();
+        std::fs::read_to_string(root.join(".tooling/logs/claims-section-words.jsonl")).unwrap();
     files.push(serde_json::json!(words));
     files
 }

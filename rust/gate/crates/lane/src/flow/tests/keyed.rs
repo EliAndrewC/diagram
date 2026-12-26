@@ -12,7 +12,7 @@ use super::{handed, World, DEVELOP, SPEC, STAGING};
 #[test]
 fn a_hand_in_and_a_filing_that_add_records_at_one_place_of_a_file_keep_both() {
     let w = World::new("flow-hand-in-keyed");
-    let (messages, map) = ("docs/records/guard-messages.tsv", "specs/task-map.tsv");
+    let (messages, map) = (".tooling/logs/guard-messages.tsv", "specs/task-map.tsv");
     let files = |row: &str, entry: &str| {
         (
             format!("key\tverdict\na1\tPASS\n{row}"),

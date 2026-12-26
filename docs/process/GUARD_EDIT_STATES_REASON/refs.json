@@ -112,6 +112,7 @@
   ],
   "named_by": [
     ".claude/agents/verdict-apply.md",
+    ".tooling/logs/review-ledger/2026-12-100.md",
     "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
     "docs/process/CODE_COMMENT_SAYS_WHY/refs.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/CLAUDE.md",
@@ -133,7 +134,6 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/GUARD_EDIT_STATES_REASON.md",
-    "docs/records/review-ledger/2026-12-100.md",
     "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
     "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks.rs",

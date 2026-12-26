@@ -161,6 +161,8 @@
   "named_by": [
     ".claude/agents/spec-amend.md",
     ".claude/agents/spec-cycle.md",
+    ".tooling/logs/review-ledger/2026-12-148.md",
+    ".tooling/logs/review-ledger/2026-12-50.md",
     "docs/process/FEATURE_TASK_CAP/history.md",
     "docs/process/FEATURE_TASK_CAP/refs.json",
     "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
@@ -188,8 +190,6 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
     "docs/records/measurements/2026-12-22/citation-trials/FEATURE_FILED_WITH_GM_APPROVAL.md",
-    "docs/records/review-ledger/2026-12-148.md",
-    "docs/records/review-ledger/2026-12-50.md",
     "rust/gate/crates/author/src/claim.rs",
     "rust/gate/crates/author/src/claim/tests.rs",
     "rust/gate/crates/checks/src/checks/spec_lint.rs",

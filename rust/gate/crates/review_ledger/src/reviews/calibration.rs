@@ -2,7 +2,7 @@
 // measured the same way for every one, so that it can be tuned on evidence. `docs/process/REVIEWER_CALIBRATION/` is the decision, and
 // each choice below of how a figure is read is pinned by `calibration/tests.rs`.
 //
-// A reviewer is a `check` of the review ledger's measured table (`docs/records/review-ledger/`), or the one a round arbiter's ruling
+// A reviewer is a `check` of the review ledger's measured table (`.tooling/logs/review-ledger/`), or the one a round arbiter's ruling
 // names. Two things are measured:
 // - Too harsh: its findings are often overturned by the round arbiter, or fixed with no visible change. An overturn is read from the
 //   `reviewer` field (`upheld` or `overturned`) of a capped round's ruling (`kind` `round`) and never from the

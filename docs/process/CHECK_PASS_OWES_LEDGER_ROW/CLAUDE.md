@@ -2,7 +2,7 @@ Every pass of a check owes a measured row in the review ledger, so how often the
 
 - `return_logged`: each return of a check (`CHECKS`, `rust/guard/shared/records/src/ledger.rs`) is logged with its cost in `<git
   common dir>/check-passes.jsonl`: a resumed agent's every return, the same return seen twice once.
-- `row_answers_pass`: a pass is answered by a measured row (`docs/records/review-ledger/`) of its check carrying its wall and
+- `row_answers_pass`: a pass is answered by a measured row (`.tooling/logs/review-ledger/`) of its check carrying its wall and
   tokens cells; one row answers one pass.
 - `row_from_reply`: `make ledger-owed WRITE="<where you recorded what you did>"` writes the rows from the agents' replies, `SUBJECT=`
   or `AGENT=` only the passes named, `BEFORE=<day>` every session's of before that day. A recorded plan review's row is written by its hand-in, `make file-staged`

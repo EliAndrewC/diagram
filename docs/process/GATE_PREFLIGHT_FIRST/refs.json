@@ -111,6 +111,9 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-148.md",
+    ".tooling/logs/review-ledger/2026-12-149.md",
+    ".tooling/logs/review-ledger/2026-12-33.md",
     "docs/generated/make-targets.html",
     "docs/instructions/builder/common.md",
     "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -146,9 +149,6 @@
     "docs/records/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
-    "docs/records/review-ledger/2026-12-148.md",
-    "docs/records/review-ledger/2026-12-149.md",
-    "docs/records/review-ledger/2026-12-33.md",
     "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
     "rust/gate/crates/lane/src/flow/tests/order.rs",
     "rust/gate/crates/lane_base/src/attribute/alike.rs",
@@ -362,10 +362,6 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-13T12-11-49Z/answers-reader.md",
-      "name": "docs/records/claims-section-words.jsonl"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-13T12-11-49Z/answers-reader.md",
       "name": "405 T41"
     },
     {
@@ -426,10 +422,6 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-57-44Z/answers-reader.md",
-      "name": "docs/records/claims-section-words.jsonl"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-57-44Z/answers-reader.md",
       "name": "405 T41"
     },
     {
@@ -451,10 +443,6 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
       "name": "docs/generated/claims-index.json"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
-      "name": "docs/records/claims-section-words.jsonl"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",

@@ -143,9 +143,12 @@ fn indexed(tree: &Path, rows: &str) -> Result<(), String> {
 }
 
 // What `path`'s rule reads beside the path itself, each a file or a directory: its feature's directory, its process ident's, or the other
-// file of the process claims.
+// file of the process claims, or a log's new path where this is the one it left.
 #[must_use]
 pub fn beside(path: &str) -> Vec<String> {
+    if let Some(to) = l7r_text::logs_dir::moved(path) {
+        return vec![to];
+    }
     if path == claims_rows::INDEX || path == claims_rows::BLOCKS {
         return [claims_rows::INDEX, claims_rows::BLOCKS]
             .map(str::to_owned)

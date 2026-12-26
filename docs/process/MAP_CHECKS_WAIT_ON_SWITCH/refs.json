@@ -43,6 +43,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/CLAUDE.md",
@@ -50,7 +51,6 @@
     "docs/process/COVERAGE_FLOOR_FULL/why.md",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/VALIDATION_STOPS_APART/refs.json",
-    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/ci/src/ci/switches.rs",
     "rust/gate/crates/ci/src/ci/switches/tests.rs",
     "rust/gate/crates/rustc/src/rustc/map_work.rs",

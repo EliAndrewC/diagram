@@ -38,7 +38,7 @@
 //   also in a file no other rule names. Comment lines that each only name a process rule are kept from both sides, each once.
 // - a `.jsonl`, by record ([`records`]): each side's appended records kept, what either pruned dropped.
 // - a file `.gitattributes` gives git's `union` merge ([`ledger`]): the pick runs with that driver failing too, so the file stops where
-//   both sides changed it. A month file of the review ledger (`docs/records/review-ledger/`) is merged by its rows, a row the clone
+//   both sides changed it. A month file of the review ledger (`.tooling/logs/review-ledger/`) is merged by its rows, a row the clone
 //   gained since the base never added again; any other, and the ledger where that rule does not apply, by git's own union.
 // - a part of the process reviewer's notes, by item ([`notes`]).
 // - `docs/process/<IDENT>/ident.json` ([`ident_json`]): its `untested_by_design` list by whole entry, as a set, the rest as text. The

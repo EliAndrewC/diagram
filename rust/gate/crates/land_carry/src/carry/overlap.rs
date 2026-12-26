@@ -44,7 +44,7 @@ const GENERATED: [&str; 3] = [
 // The registries every task adds an entry to that are named by their whole path; [`class`] reads the others by name or by folder.
 const REGISTRY: [&str; 15] = [
     "Makefile",
-    "docs/records/guard-messages.tsv",
+    l7r_text::logs_dir::GUARD_MESSAGES,
     "rust/gate/src/lib.rs",
     "rust/gate/src/main.rs",
     "rust/guard/src/lib.rs",

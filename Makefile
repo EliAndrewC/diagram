@@ -43,6 +43,9 @@ done: export L7R_RUST_FRESH := $(if $(FULL),1,)
 
 STATE = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" state write
 
+# the logs the tools write and read, from the tree's top (`rust/guard/shared/text/src/logs_dir.rs` names each)
+LOGS = .tooling/logs
+
 COHORT_FRESH = 4
 
 # ---- iteration switches (docs/settings/switches.json) ----

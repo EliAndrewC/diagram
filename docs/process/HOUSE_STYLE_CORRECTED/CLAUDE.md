@@ -27,7 +27,7 @@ A dash or a British spelling is corrected where written; `make quick` fails on a
 - `fix_warned`: a command that is the sed shape (`sed`, or one run by `xargs`, `find -exec` or another wrapper, its options with it) or carries both spellings of a word runs
   as typed, a notice naming the words.
 - `tool_writes_corrected`: text a tool writes from an agent's reply or into a record takes `hyphens_only` and
-  `american_spellings`, the spans of `quotations_held` kept; in a row of the review ledger (`docs/records/review-ledger/`)
+  `american_spellings`, the spans of `quotations_held` kept; in a row of the review ledger (`.tooling/logs/review-ledger/`)
   written from an agent's reply, the verdict cell is written as it is; a JSON record's strings, at any depth and keys as
   written, lose the straight-quoted span's hold where the writer uses `americanize_record` or `americanize_json`, and `record
   americanize` keeps it; a range written into a file is corrected alone, its quotations read over the whole file.

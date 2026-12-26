@@ -91,12 +91,12 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
     "docs/process/audits/usage-log-sweep.md",
     "docs/process/measurement/part-2.md",
-    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/used.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/tests.rs",

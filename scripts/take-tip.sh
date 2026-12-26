@@ -3,7 +3,7 @@
 # of the retired `land-alone.sh` (451 T88, its step 7) the coordinator's tree still needs, because it takes main after every lane push
 # while its plan.md, tasks.md and review ledger hold uncommitted text - where `git pull` stops ("Your local changes
 # would be overwritten"). `scripts/sync-with-main.sh sync-in` runs it in place of the pull where `--owed` names a file: a sectioned
-# file (`specs/<feature>/plan.md`, `tasks.md`, a month file of `docs/records/review-ledger/`) the tree holds edited that the tip changed.
+# file (`specs/<feature>/plan.md`, `tasks.md`, a month file of `.tooling/logs/review-ledger/`) the tree holds edited that the tip changed.
 #
 # The take: HEAD moved to the tip (or, the tree holding commits the tip lacks, to a merge of the two built without touching its files);
 # each changed file the tree holds no work in written from the tip, or removed with the directories that empties; each one it does merged three ways with its uncommitted edit kept
@@ -30,7 +30,7 @@ import os, re, shutil, subprocess, sys, tempfile
 # a feature's sectioned files, by their names in it (`in_features` below): merged piece by piece where the line merge conflicts
 SECTIONED = re.compile(r'(plan\.md|plan/[^/]+\.md|tasks\.md|tasks/[^/]+\.md)$')
 # the review ledger's month files (484 T04), merged at the take by line (451 T105): the tree's `make ledger-owed` rows and the tip's beside them
-LEDGER = (re.compile(r'docs/records/review-ledger/[0-9]{4}-[0-9]{2}(-[0-9]+)?\.md$'), 'review-ledger.md')
+LEDGER = (re.compile(r'.tooling/logs/review-ledger/[0-9]{4}-[0-9]{2}(-[0-9]+)?\.md$'), 'review-ledger.md')
 # a feature's archive - its index, its note (464 T133) and a part (465 T06) - and its flat done files (465 T13): a merge of commits
 # conflicting only here is finished by the archive's rule and the done files' beside it
 ARCHIVE = re.compile(r'(archive/.+|tasks-done\.md|plan-done\.md)$')

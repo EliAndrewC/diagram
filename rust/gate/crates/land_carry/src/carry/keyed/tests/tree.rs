@@ -28,10 +28,10 @@ const NO_RULE_NEEDED: [(&str, &str); 15] = [
         "one session's own files, written once",
     ),
     (
-        "docs/records/work-budget/",
+        ".tooling/logs/work-budget/",
         "one run's own file, named by its time",
     ),
-    ("docs/records/review-ledger-r0.json", "a frozen record"),
+    (".tooling/logs/review-ledger-r0.json", "a frozen record"),
     (
         ".settings/",
         "a person's decisions: two that differ must stop",

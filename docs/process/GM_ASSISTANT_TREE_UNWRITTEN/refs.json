@@ -31,6 +31,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-108.md",
     "docs/process/HOST_REPO_NO_GIT_WRITES/history.md",
     "docs/process/HOST_REPO_NO_GIT_WRITES/refs.json",
     "docs/process/HOST_REPO_NO_GIT_WRITES/why.md",
@@ -47,7 +48,6 @@
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
-    "docs/records/review-ledger/2026-12-108.md",
     "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs",
     "rust/guard/tree_rules/src/guards/gm_tree_hooks/tests.rs",
     "tests/hooks/test-gm-tree-hooks.sh"

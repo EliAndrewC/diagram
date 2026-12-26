@@ -42,7 +42,7 @@ fn the_hand_in_s_own_plan_review_row_is_written_into_its_tree() {
 fn a_write_that_cannot_run_is_said() {
     let dir = tree("hand-in-rows-unread");
     // a ledger that is no text: the write raises on reading it
-    std::fs::create_dir_all(dir.join("docs/records")).unwrap();
+    std::fs::create_dir_all(dir.join(".tooling/logs")).unwrap();
     std::fs::write(dir.join(l7r_records::ledger::folder::DIR), [0xff, 0xfe]).unwrap();
     let said = written(&dir, "900", &["T01".to_owned()], "");
     has(&said, "hand-in: the ledger's rows could not be written: ");

@@ -321,7 +321,7 @@ fn a_free_tree_is_offered_no_pick_the_brief_refuses_as_built() {
     );
     put(
         &repo,
-        "docs/records/guard-messages.tsv",
+        ".tooling/logs/guard-messages.tsv",
         "key\tverdict\nff8983905809d86d\tPASS\n",
     );
     assert_eq!(

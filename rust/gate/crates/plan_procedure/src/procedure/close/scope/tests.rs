@@ -115,7 +115,8 @@ fn the_records_in_scope_by_path_are_the_shared_list() {
             assert!(scope.by_path(&r), "{r}");
         }
         for r in l7r_records::procedure::conversion_records(&format!("{at}/999-g")) {
-            assert!(r.starts_with("docs/") || !scope.by_path(&r), "{r}");
+            let shared = r.starts_with("docs/") || l7r_text::logs_dir::holds(&r);
+            assert!(shared || !scope.by_path(&r), "{r}");
         }
     }
 }
@@ -378,8 +379,8 @@ fn a_session_commit_about_a_task_is_not_the_task_s_own() {
     let root = repo();
     let dir = feature_at(&root, None, "375-x");
     std::fs::create_dir_all(root.join("docs/process/X_Y")).unwrap();
-    let ledger = "docs/records/review-ledger/2026-12-37.md";
-    std::fs::create_dir_all(root.join("docs/records/review-ledger")).unwrap();
+    let ledger = ".tooling/logs/review-ledger/2026-12-37.md";
+    std::fs::create_dir_all(root.join(".tooling/logs/review-ledger")).unwrap();
     std::fs::write(root.join("docs/process/X_Y/why.md"), "a\n").unwrap();
     std::fs::write(root.join(ledger), "a\n").unwrap();
     git(&root, &["add", "-A"]);

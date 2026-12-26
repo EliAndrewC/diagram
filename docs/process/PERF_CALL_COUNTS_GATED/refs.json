@@ -2,6 +2,9 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-120.md",
+    ".tooling/logs/review-ledger/2026-12-125.md",
+    ".tooling/logs/review-ledger/2026-12-139.md",
     "docs/process/PERF_AB_QUICK_FIRST/measurements/results/2026-12-24T14-35-43Z/found.txt",
     "docs/process/PERF_AB_QUICK_FIRST/refs.json",
     "docs/process/PERF_BOOKENDS_REQUIRED/refs.json",
@@ -12,10 +15,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/PERF_AB_QUICK_FIRST.md",
-    "docs/records/measurements/2026-12-24/citation-trials/PERF_CALL_COUNTS_GATED.md",
-    "docs/records/review-ledger/2026-12-120.md",
-    "docs/records/review-ledger/2026-12-125.md",
-    "docs/records/review-ledger/2026-12-139.md"
+    "docs/records/measurements/2026-12-24/citation-trials/PERF_CALL_COUNTS_GATED.md"
   ],
   "names": [
     {

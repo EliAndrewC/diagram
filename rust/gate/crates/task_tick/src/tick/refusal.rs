@@ -386,6 +386,7 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
                     && !f.starts_with("dev/")
                     && !f.starts_with("docs/process/")
                     && !f.starts_with("docs/records/")
+                    && !l7r_text::logs_dir::holds(f)
                     && unlanded(root, f)
             })
             .collect();

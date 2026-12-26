@@ -100,6 +100,7 @@
   ],
   "named_by": [
     ".settings/tested-behaviors-baseline.jsonl",
+    ".tooling/logs/review-ledger/2026-12-30.md",
     "docs/process/AGENT_STALL_REPORTED/history.md",
     "docs/process/AGENT_STALL_REPORTED/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
@@ -135,7 +136,6 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md",
     "docs/records/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
-    "docs/records/review-ledger/2026-12-30.md",
     "rust/guard/command_rules/src/guards/no_poll_hooks.rs",
     "rust/guard/command_rules/src/guards/no_poll_hooks/tests.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs",

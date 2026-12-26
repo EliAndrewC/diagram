@@ -23,7 +23,7 @@ process-format-owed` lists them: one agent an ident. A conversion's runs are dis
 process-format-bundle [IDENTS=<A,B>]` writes one bundle an ident and prints the dispatch lines. A fresh agent a bundle, never the
 session or builder that wrote the ident: the author reads what it meant, not what it wrote. Opus at medium effort, as
 `record-format` (a GUESS: no other tier tried). Each pass is logged as a check pass, and its findings are rows of the review ledger
-(`docs/records/review-ledger/`), one a finding or one "caught nothing", written as for every reviewer (`make ledger-owed WRITE=`);
+(`.tooling/logs/review-ledger/`), one a finding or one "caught nothing", written as for every reviewer (`make ledger-owed WRITE=`);
 the verdict is kept nowhere under the ident's `measurements/results/` and never in its `history.md` (a review done is no decision
 weighed).
 

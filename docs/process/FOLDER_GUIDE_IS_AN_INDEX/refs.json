@@ -15,6 +15,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-147.md",
     "CLAUDE.md",
     "docs/CLAUDE.md",
     "docs/process/AGENT_OMITS_ROOT_CLAUDE_MD/refs.json",
@@ -22,7 +23,6 @@
     "docs/process/MAP_KINDS_NAMED_IN_WORDS/history.md",
     "docs/process/MAP_KINDS_NAMED_IN_WORDS/refs.json",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/CLAUDE.md"
   ],
   "names": [

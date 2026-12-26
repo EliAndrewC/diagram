@@ -14,7 +14,7 @@ fn the_readers_take_what_the_python_took() {
     put(&r, "a.jsonl", "{\"a\": 1}\n[2]\nnope\n");
     assert_eq!(jsonl(&r.join("a.jsonl")).len(), 1);
     assert!(ledger_rows(&r).unwrap().is_empty());
-    put(&r, "docs/records/review-ledger/2026-10.md", "no table\n");
+    put(&r, ".tooling/logs/review-ledger/2026-10.md", "no table\n");
     assert!(ledger_rows(&r).unwrap().is_empty());
     let mut t = Tools::new();
     tally_guards(&mut t, &r.join("nowhere"));

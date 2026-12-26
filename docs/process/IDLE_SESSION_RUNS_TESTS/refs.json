@@ -91,6 +91,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-110.md",
     "docs/gm-rulings/part-1.md",
     "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
     "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
@@ -103,7 +104,6 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/IDLE_SESSION_RUNS_TESTS.md",
-    "docs/records/review-ledger/2026-12-110.md",
     "rust/gate/crates/ci/src/ci/switches.rs",
     "rust/gate/crates/ci/src/ci/switches/tests.rs",
     "rust/guard/shared/records/src/records.rs",

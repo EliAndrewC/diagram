@@ -231,7 +231,7 @@ fn keep(dir: &Path, guard: &str, event: &str, answer: &Answer) {
 
 // Keeps an answer said outside [`run`] as [`keep`] keeps a hook's. The background idle check of the Stop (`l7r-guard
 // --idle-check`) speaks the block of set-down-hooks with no hook run, so without this its messages could be neither judged nor
-// pruned in `docs/records/guard-messages.tsv`.
+// pruned in `.tooling/logs/guard-messages.tsv`.
 pub fn keep_said(guard: &str, event: &str, answer: &Answer) {
     if let Some(dir) = l7r_text::env::opt("L7R_MESSAGE_CORPUS") {
         keep(Path::new(&dir), guard, event, answer);

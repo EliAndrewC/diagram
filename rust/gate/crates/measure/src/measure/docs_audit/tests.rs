@@ -55,7 +55,6 @@ fn every_section_reads_its_paths_by_their_live_citations() {
         ("docs/records/measurements/2026-01-01/run/deep/r2.md", "x"),
         ("docs/records/measurements/2026-01-01/loose.md", "x"),
         ("docs/records/measurements/top.md", "x"),
-        ("docs/records/work-budget/w.json", "{}"),
         ("docs/process/ABC/ident.json", "{\"retired\": true}"),
         ("docs/process/DEF/ident.json", "{\"retired\": false}"),
         ("docs/process/Low/page.md", "x"),
@@ -95,7 +94,6 @@ docs/process/audits/g.md\t1\tkeep\thead entry, read by l7r-gate check audit-regi
 docs/records/measurements/2026-01-01/loose.md\t1\tdelete\tnamed by no live file
 docs/records/measurements/2026-01-01/run/\t2\tkeep\tnamed by src/code.rs
 docs/records/measurements/top.md/\t1\tdelete\tnamed by no live file
-docs/records/work-budget/\t1\tkeep\tread by rust/gate/crates/cohort/src/open_features/work_budget_view.rs
 docs/process/ABC/\t1\tkeep\tretired ident, read by l7r-gate check process-idents
 docs/process/DEF/\t1\tkeep\tident, read by l7r-gate check process-idents
 docs/gone.md\t1\tdelete\tnamed by no live file

@@ -95,6 +95,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/gm-rulings/part-12.md",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
@@ -107,7 +108,6 @@
     "docs/process/process-decisions.md",
     "docs/process/process-decisions/part-10.md",
     "docs/process/reviewer-notes/part-15.md",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/tools_red.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tools_red.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/untested.rs",

@@ -72,6 +72,7 @@
   ],
   "named_by": [
     ".claude/agents/spec-amend.md",
+    ".tooling/logs/review-ledger/2026-12-134.md",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
@@ -97,7 +98,6 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-25/citation-trials/STALE_TERMS_SEARCHED.md",
-    "docs/records/review-ledger/2026-12-134.md",
     "rust/gate/crates/record/src/record/stale_terms.rs",
     "rust/gate/crates/record/src/record/stale_terms/tests.rs",
     "rust/guard/session/src/guards/review_round_hooks.rs",

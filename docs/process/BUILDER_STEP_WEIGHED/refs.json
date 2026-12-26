@@ -56,6 +56,7 @@
   ],
   "named_by": [
     ".claude/agents/builder-step-check.md",
+    ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
@@ -73,7 +74,6 @@
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/audits/builder-steps.md",
     "docs/process/builder-step-checklist.md",
-    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/checks/src/checks/builder_steps.rs",
     "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
     "rust/gate/crates/checks/src/checks/builder_steps/list.rs",

@@ -41,7 +41,7 @@ fn the_tree_keeps_the_other_rows_after_the_committed_text() {
 #[test]
 fn a_ledger_in_no_repository_or_with_no_head_is_refused() {
     let d = dir("own-commit-refused");
-    let ledger = d.join("docs/records/review-ledger.md");
+    let ledger = d.join(".tooling/logs/review-ledger.md");
     let _in_memory = l7r_os::testkit::git::elsewhere();
     std::fs::create_dir_all(ledger.parent().unwrap()).unwrap();
     std::fs::write(&ledger, "h\n").unwrap();
@@ -102,7 +102,7 @@ fn each_month_files_rows_are_committed_and_a_new_one_opens_with_its_head() {
 
 // The rows of two month files committed in the repository `d`, the one file standing at HEAD and the other new.
 fn month_files_committed(d: &Path) {
-    let folder = d.join("docs/records/review-ledger");
+    let folder = d.join(".tooling/logs/review-ledger");
     std::fs::create_dir_all(&folder).unwrap();
     let (old, new) = (folder.join("2026-11.md"), folder.join("2026-12-2.md"));
     std::fs::write(&old, "h\n").unwrap();
@@ -117,9 +117,9 @@ fn month_files_committed(d: &Path) {
     let made = commit_each(&written, "rows").unwrap();
     assert_eq!(made.split(", ").count(), 2, "{made}");
     let shown = |rel: &str| git(d, &["show", &format!("HEAD:{rel}")]).unwrap() + "\n";
-    assert_eq!(shown("docs/records/review-ledger/2026-11.md"), "h\nmine\n");
+    assert_eq!(shown(".tooling/logs/review-ledger/2026-11.md"), "h\nmine\n");
     assert_eq!(
-        shown("docs/records/review-ledger/2026-12-2.md"),
+        shown(".tooling/logs/review-ledger/2026-12-2.md"),
         format!("{opening}late\n")
     );
     assert_eq!(std::fs::read_to_string(&old).unwrap(), "h\nmine\nother\n");

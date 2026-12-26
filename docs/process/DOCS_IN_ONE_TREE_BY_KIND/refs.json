@@ -20,9 +20,15 @@
     {
       "file": "docs/records/CLAUDE.md",
       "citation": "<!-- PROCESS: DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it -->"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
+      "citation": "// PROCESS: DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it"
     }
   ],
   "named_by": [
+    ".tooling/logs/CLAUDE.md",
+    ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/CLAUDE.md",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/DOCUMENT_LINKS_RESOLVE/history.md",
@@ -37,15 +43,27 @@
     "docs/process/measurement/part-3.md",
     "docs/process/process-idents/part-1.md",
     "docs/records/CLAUDE.md",
-    "docs/records/review-ledger/2026-12-147.md"
+    "rust/gate/crates/land_hand_in/src/hand_in/committed.rs"
   ],
   "names": [
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/CLAUDE.md",
+      "name": ".tooling/logs"
+    },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/CLAUDE.md",
       "name": "docs/process"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/CLAUDE.md",
+      "name": "docs/records"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": ".tooling/logs"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
       "name": "docs/records"
     },
     {
@@ -67,6 +85,10 @@
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
       "name": "503 T58"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": "503 T67"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
@@ -119,6 +141,10 @@
   ],
   "rules": [
     {
+      "file": ".tooling/logs/CLAUDE.md",
+      "rule": "DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it"
+    },
+    {
       "file": "docs/CLAUDE.md",
       "rule": "DOCS_IN_ONE_TREE_BY_KIND.one_tree_nested_by_kind"
     },
@@ -140,6 +166,10 @@
     },
     {
       "file": "docs/records/CLAUDE.md",
+      "rule": "DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
       "rule": "DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it"
     }
   ]

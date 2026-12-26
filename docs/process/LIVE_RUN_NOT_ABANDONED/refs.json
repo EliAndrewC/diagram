@@ -115,6 +115,8 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-45.md",
+    ".tooling/logs/review-ledger/2026-12-46.md",
     "docs/process/AGENT_STALL_REPORTED/history.md",
     "docs/process/AGENT_STALL_REPORTED/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
@@ -146,8 +148,6 @@
     "docs/records/measurements/2026-12-19/citation-trials/PLAN_LINTED_BEFORE_REVIEW.md",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/citation-trials/RUST_FORMATTED_ON_COMMIT.md",
-    "docs/records/review-ledger/2026-12-45.md",
-    "docs/records/review-ledger/2026-12-46.md",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks/runs/tests.rs",

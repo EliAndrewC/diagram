@@ -91,6 +91,8 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-100.md",
+    ".tooling/logs/review-ledger/2026-12-102.md",
     "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
     "docs/process/CODE_COMMENT_SAYS_WHY/refs.json",
     "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
@@ -113,8 +115,6 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
     "docs/records/measurements/2026-12-24/citation-trials/FILE_LINE_CAP.md",
-    "docs/records/review-ledger/2026-12-100.md",
-    "docs/records/review-ledger/2026-12-102.md",
     "rust/gate/crates/checks/src/checks/file_scale.rs",
     "rust/gate/crates/checks/src/checks/file_scale/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",

@@ -83,6 +83,8 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-146.md",
+    ".tooling/logs/review-ledger/2026-12-61.md",
     "docs/instructions/builder-brief.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/ident.json",
@@ -104,8 +106,6 @@
     "docs/records/measurements/2026-12-23/citation-trials/AGENT_SHARED_PROMPT_IN_FILE.md",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
-    "docs/records/review-ledger/2026-12-146.md",
-    "docs/records/review-ledger/2026-12-61.md",
     "rust/gate/crates/lane_dispatch/src/dispatch.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/tests.rs",
     "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs",

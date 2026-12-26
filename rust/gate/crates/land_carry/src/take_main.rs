@@ -13,7 +13,7 @@
 // - [`carry::resolve_all`] resolves from the index's three stages, which a merge has as a pick does. The sha it is given is the merged
 //   commit, `origin/main`'s tip.
 // - Git's own `union` driver is made to fail (`carry::ledger::NO_UNION`), as in a pick, because it writes a row that both sides hold
-//   twice. The review ledger's month files (`docs/records/review-ledger/`) are merged by their rows.
+//   twice. The review ledger's month files (`.tooling/logs/review-ledger/`) are merged by their rows.
 // - [`carry::missing`] names a file of main's tip that the merge dropped, but it reads that tip's own files only. So the end of a merge
 //   asks more ([`verified`]): nothing in progress, unmerged or staged, the merge's first parent the tip `staging` held, and
 //   `origin/main` an ancestor of the merge.

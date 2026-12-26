@@ -123,7 +123,7 @@ const BOTH: [&str; 3] = [
 #[test]
 fn the_pulls_driver_keeps_a_row_both_sides_appended_once() {
     let (_dir, files) = sides("t187-row", BOTH);
-    let got = drive(&files, "docs/records/review-ledger/2026-11.md");
+    let got = drive(&files, ".tooling/logs/review-ledger/2026-11.md");
     assert_eq!((got.code, got.stderr.as_str()), (0, ""));
     assert_eq!(
         std::fs::read_to_string(&files[1]).unwrap(),
@@ -151,7 +151,7 @@ fn the_pulls_driver_falls_back_to_union_where_the_rule_does_not_apply() {
         "t187-prose",
         ["# h\n| r0 |\n", "# h\n| r0 |\n| a |\n", "# H\n| r0 |\n"],
     );
-    let got = drive(&files, "docs/records/review-ledger/2026-11.md");
+    let got = drive(&files, ".tooling/logs/review-ledger/2026-11.md");
     assert_eq!(got.code, 0);
     let text = std::fs::read_to_string(&files[1]).unwrap();
     assert!(text.contains("| a |") && text.contains("# H"), "{text}");
@@ -170,11 +170,11 @@ fn the_pulls_driver_refuses_a_wrong_call_and_a_failed_merge() {
         "/nonexistent/t187/a".to_owned(),
         "/nonexistent/t187/b".to_owned(),
     ];
-    let got = drive(&gone, "docs/records/claims-section-words.jsonl");
+    let got = drive(&gone, ".tooling/logs/claims-section-words.jsonl");
     assert_eq!(got.code, 1);
     assert!(
         got.stderr.starts_with(
-            "land --merge-union: git merge-file --union of docs/records/claims-section-words.jsonl failed: "
+            "land --merge-union: git merge-file --union of .tooling/logs/claims-section-words.jsonl failed: "
         ),
         "{}",
         got.stderr
@@ -186,7 +186,7 @@ fn the_pulls_driver_reports_a_ledger_it_cannot_write() {
     use std::os::unix::fs::PermissionsExt as _;
     let (_dir, files) = sides("t187-ro", BOTH);
     std::fs::set_permissions(&files[1], std::fs::Permissions::from_mode(0o444)).unwrap();
-    let got = drive(&files, "docs/records/review-ledger/2026-11.md");
+    let got = drive(&files, ".tooling/logs/review-ledger/2026-11.md");
     assert_eq!(got.code, 1);
     assert!(
         got.stderr

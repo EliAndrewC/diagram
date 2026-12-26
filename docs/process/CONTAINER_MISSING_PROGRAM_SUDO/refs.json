@@ -11,6 +11,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-102.md",
     "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
     "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/refs.json",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
@@ -22,7 +23,6 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/CONTAINER_MISSING_PROGRAM_SUDO.md",
-    "docs/records/review-ledger/2026-12-102.md",
     "scripts/make/hooks-test.mk"
   ],
   "names": [

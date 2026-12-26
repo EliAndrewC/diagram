@@ -162,6 +162,46 @@ pub fn merged(base: &str, ours: &str, theirs: &str) -> Result<String, String> {
     Ok(out)
 }
 
+// The commit's rows of a month file it wrote at the path the logs left, where the clone holds that file at its new path alone: the new path
+// and the clone's text with those rows ([`merged`]). None for any other path, and where the row rule does not apply, which is a hand's. Git
+// follows the move by itself while the two texts are half alike, but the month's open part soon grows past twice what it was at the move,
+// and then stops as a file changed on one side and deleted on the other.
+pub(super) fn follows(root: &Path, path: &str) -> Option<(String, String)> {
+    let to =
+        l7r_text::logs_dir::moved(path).filter(|to| l7r_records::ledger::folder::is_ledger(to))?;
+    let names = [
+        format!(":1:{path}"),
+        format!(":0:{to}"),
+        format!(":3:{path}"),
+        format!(":2:{path}"),
+    ];
+    let texts = l7r_gate_plan::plan::blobs(root, &names);
+    let [Some(base), Some(ours), Some(theirs), None] = &texts[..] else {
+        return None;
+    };
+    Some((to, merged(base, ours, theirs).ok()?))
+}
+
+// Each of `unmerged` that [`follows`] the ledger's move, its rows written into the file at the new path and the old path taken away: each
+// path settled, with how, and each part the new file rolled over into.
+pub(super) fn followed(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>, String> {
+    let mut done = Vec::new();
+    for path in unmerged {
+        let Some((to, text)) = follows(root, path) else {
+            continue;
+        };
+        std::fs::write(root.join(&to), text).map_err(super::super::io)?;
+        git(root, &["add", "--", &to])?;
+        git(root, &["rm", "-q", "-f", "--", path])?;
+        done.push((path.clone(), format!("its rows laid into {to}, {BY_ROW}")));
+        for part in rolled(root, &[&to])? {
+            let (at, why) = part.split_once(" (").unwrap_or((&part, ""));
+            done.push((at.to_owned(), why.trim_end_matches(')').to_owned()));
+        }
+    }
+    Ok(done)
+}
+
 // Each month file of the ledger among `paths` that a merge left past the size bar, rolled over ([`l7r_records::ledger::folder::roll`]) and
 // staged; each part written, with why. The carry's rules ask it once every conflict is resolved, and the filing's one writer
 // (`rust/gate/crates/land_filing/src/file_staged/settled.rs`) asks it for a merge a pull made: a driver ([`driver`]) may write its own path

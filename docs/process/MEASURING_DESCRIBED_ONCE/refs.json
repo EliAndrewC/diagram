@@ -39,6 +39,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/DISAGREEING_DOCUMENTS_SETTLED/refs.json",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
@@ -46,7 +47,6 @@
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/measurement.md",
     "docs/process/measurement/part-3.md",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/checks/src/checks/measurement_doc.rs",
     "rust/gate/crates/checks/src/checks/measurement_doc/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_self_assessment/run.rs",
@@ -55,15 +55,15 @@
   "names": [
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/CLAUDE.md",
+      "name": ".tooling/logs/measurement-ruled-out.jsonl"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/CLAUDE.md",
       "name": "docs/process/measurement"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/CLAUDE.md",
       "name": "docs/process/measurement.md"
-    },
-    {
-      "file": "docs/process/MEASURING_DESCRIBED_ONCE/CLAUDE.md",
-      "name": "docs/records/measurement-ruled-out.jsonl"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/CLAUDE.md",
@@ -136,10 +136,6 @@
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/results/2026-12-25T07-48-43Z/commands.txt",
       "name": "docs/process/measurement.md"
-    },
-    {
-      "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/results/2026-12-25T07-48-43Z/commands.txt",
-      "name": "docs/records/measurement-ruled-out.jsonl"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/results/2026-12-25T07-48-43Z/commands.txt",

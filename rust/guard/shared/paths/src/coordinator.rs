@@ -16,7 +16,7 @@ pub const PATHSPECS: [&str; 15] = [
     ":(glob)specs/**/tasks/*.md",
     ":(glob)specs/**/request/*.md",
     ":(glob)specs/*/standalone-tasks/S*.md",
-    "docs/records/review-ledger",
+    l7r_text::logs_dir::LEDGER,
     ":(glob)docs/records/measurements/*/citation-trials/*.md",
     "docs/process/reviewer-notes",
     "docs/process/reviewer-notes.md",
@@ -35,11 +35,12 @@ pub fn kept(parts: &[&str]) -> bool {
     // a feature's file is known by its place in the feature, wherever the feature's directory stands
     let path = l7r_records::features::spec_dir::as_today(&parts.join("/"));
     let path = l7r_text::settings_dir::named(&path);
+    let path = l7r_text::logs_dir::today(&path);
     let parts: Vec<&str> = path.split('/').collect();
     let parts = &parts[..];
     match parts {
         // the review ledger's month files
-        ["docs", "records", "review-ledger", name] => {
+        [".tooling", "logs", "review-ledger", name] => {
             l7r_records::ledger::folder::part(name).is_some()
         }
         // the reviewer notes' parts
@@ -170,7 +171,7 @@ mod tests {
             "docs/process/reviewer-notes.md",
             "docs/process/reviewer-notes/part-1.md",
             "docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md",
-            "docs/records/review-ledger/2026-12.md",
+            ".tooling/logs/review-ledger/2026-12.md",
             "docs/settings/status-line.jinja",
             ".settings/status-line.jinja",
             "specs/open/standalone-tasks/S12.md",
@@ -259,8 +260,8 @@ mod tests {
             "specs/462-x/tasks.md",
             "specs/346-y/request.md",
             "docs/process/reviewer-notes.md",
-            "docs/records/review-ledger/2026-12.md",
-            "docs/records/review-ledger/2026-12-2.md",
+            ".tooling/logs/review-ledger/2026-12.md",
+            ".tooling/logs/review-ledger/2026-12-2.md",
             "docs/process/coverage.jsonl",
             "docs/process/coverage-rulings.jsonl",
             "docs/process/reviewer-notes/part-1.md",
@@ -287,8 +288,8 @@ mod tests {
             "dev/reviewer-notes.md",
             "tasks.md",
             "docs/process/audits/review-ledger.md",
-            "docs/records/review-ledger.md",
-            "docs/records/review-ledger/CLAUDE.md",
+            ".tooling/logs/review-ledger.md",
+            ".tooling/logs/review-ledger/CLAUDE.md",
             "rust/lib.rs",
         ] {
             assert!(!kept_path(rel), "{rel}");

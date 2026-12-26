@@ -67,6 +67,8 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-108.md",
+    ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/CHECK_PROVEN_TO_FIRE/refs.json",
@@ -92,8 +94,6 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/HOOK_SUITES_RUN_BY_CHANGE.md",
-    "docs/records/review-ledger/2026-12-108.md",
-    "docs/records/review-ledger/2026-12-146.md",
     "rust/guard/guide/04-writing-a-guard.md",
     "rust/guard/src/lib.rs",
     "rust/guard/src/suite_tools/deps.rs",

@@ -1,4 +1,4 @@
-// A line-per-record file (`.jsonl`) that both sides appended to or pruned, such as `docs/records/claims-triage-skips.jsonl`, merged from
+// A line-per-record file (`.jsonl`) that both sides appended to or pruned, such as `.tooling/logs/claims-triage-skips.jsonl`, merged from
 // its three whole sides: the base's records neither side removed, in the base's order, then the records the clone appended, then the
 // builder's.
 //

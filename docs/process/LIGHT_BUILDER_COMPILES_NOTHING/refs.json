@@ -71,6 +71,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/instructions/builder/common.md",
     "docs/process/BUILDER_MEMORY_WARNED/CLAUDE.md",
     "docs/process/BUILDER_MEMORY_WARNED/refs.json",
@@ -83,7 +84,6 @@
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/comments/src/comment_form/deletes.rs",
     "rust/gate/crates/comments/src/comment_form/deletes/named.rs",
     "rust/gate/crates/comments/src/comment_form/deletes/tests.rs",

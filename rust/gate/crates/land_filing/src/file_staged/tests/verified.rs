@@ -9,7 +9,7 @@ use super::super::super::branches::STAGING;
 use super::super::file_committed;
 use super::{World, STAGED};
 
-const LEDGER: &str = "docs/records/review-ledger/2026-11.md";
+const LEDGER: &str = ".tooling/logs/review-ledger/2026-11.md";
 
 // A commit made in the clone while a filing runs aside of another agent's draft stays at the clone's HEAD, the reply saying so: the filing
 // takes the clone by ref, and moves it onto the tip only where its HEAD still stands where the filing read it. A checkout made without

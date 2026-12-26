@@ -12,7 +12,7 @@ What is not told by a file's name:
 | `spec_lint.rs` | a spec or task file refused: its thirteen checks are numbered at the top; check 5 is `spec_figures.rs`, 9 `spec_lint/plan_twice.rs`, 11 `spec_lint/appended.rs` |
 | `spec_paths.rs` | a new reference to a feature or a task by its path refused at the push: what it reads, and what is left as written |
 | `md_size.rs` | a `.md` refused as too long: a file's own cap is a row of `docs/settings/md-size-baseline.jsonl`, a file that rolls into parts one of `docs/settings/md-rolling.jsonl` |
-| `measurement_doc.rs` | a new make target refused: it must be named in `docs/process/measurement.md`, or ruled out in `docs/records/measurement-ruled-out.jsonl` |
+| `measurement_doc.rs` | a new make target refused: it must be named in `docs/process/measurement.md`, or ruled out in `.tooling/logs/measurement-ruled-out.jsonl` |
 | `gm_attributions.rs` | a line that names a ruling of the GM's and does not point at the record of his words |
 | `audit_register.rs`, `audit_register/` | a new mechanism or measurement refused for having no audit entry or decision |
 | `builder_steps.rs`, `builder_steps/` | a promotion refused for a step every builder pays for, or the day's costs of those steps |

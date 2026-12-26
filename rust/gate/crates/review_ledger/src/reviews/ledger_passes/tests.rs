@@ -58,7 +58,7 @@ pub(super) fn world(tag: &str, log: &[String]) -> (l7r_os::tempdir::Held<PathBuf
         std::fs::create_dir_all(r).unwrap();
         held(r);
     }
-    put(&repo, "docs/records/review-ledger.md", HEAD);
+    put(&repo, ".tooling/logs/review-ledger.md", HEAD);
     l7r_records::features::testkit::review(&repo.join("specs/449-x"), &json!({"tasks": {"T6": {"reviewed": "2026-11-01"}}, "blocks": {"b": {"reviewed": "2026-11-02"}, "c": 1}}).to_string());
     put(
         &repo,
@@ -120,14 +120,14 @@ pub(super) fn world(tag: &str, log: &[String]) -> (l7r_os::tempdir::Held<PathBuf
 }
 
 fn ledger(env: &Env) -> String {
-    std::fs::read_to_string(env.cwd.join("docs/records/review-ledger.md")).unwrap()
+    std::fs::read_to_string(env.cwd.join(".tooling/logs/review-ledger.md")).unwrap()
 }
 
 fn usage_lines(env: &Env) -> String {
     std::fs::read_to_string(env.tree.join(".git/tool-usage.jsonl")).unwrap_or_default()
 }
 
-const L: [&str; 2] = ["--ledger", "docs/records/review-ledger.md"];
+const L: [&str; 2] = ["--ledger", ".tooling/logs/review-ledger.md"];
 
 #[test]
 fn the_owed_passes_are_reported_refused_and_kept() {
@@ -175,7 +175,7 @@ fn the_owed_passes_are_reported_refused_and_kept() {
     let refused = cli(&args(&[&L[..], &["--refuse"]].concat()), &env);
     assert_eq!((refused.code, refused.stdout.as_str()), (1, ""));
     assert!(refused.stderr.contains("LEDGER_ROWS_OK"));
-    put(&env.cwd, "docs/records/review-ledger.md", &format!("{HEAD}| 2026-11-01 | quote-check | s | PASS | - | nothing | - | nothing | 12 s | 1k in (0k cached) / 1.6k out |\n| 2026-11-01 | glyph-check | s | PASS | - | nothing | - | nothing | 5 s | 1k in (0k cached) / 0.5k out |\n"));
+    put(&env.cwd, ".tooling/logs/review-ledger.md", &format!("{HEAD}| 2026-11-01 | quote-check | s | PASS | - | nothing | - | nothing | 12 s | 1k in (0k cached) / 1.6k out |\n| 2026-11-01 | glyph-check | s | PASS | - | nothing | - | nothing | 5 s | 1k in (0k cached) / 0.5k out |\n"));
     assert_eq!(cli(&args(&L), &env).stdout, "");
     let passes: serde_json::Value = serde_json::from_str(&passes_cli(&[], &env).stdout).unwrap();
     assert_eq!(passes[0]["wall"], json!("12 s"));
@@ -492,7 +492,7 @@ fn what_the_python_raised_fails_the_run() {
         cli(&args(&["--ledger", "no/dir/l.md", "--write", "x"]), &env).code,
         1
     );
-    std::fs::write(env.cwd.join("docs/records/review-ledger.md"), [0xff_u8]).unwrap();
+    std::fs::write(env.cwd.join(".tooling/logs/review-ledger.md"), [0xff_u8]).unwrap();
     assert_eq!(cli(&args(&L), &env).code, 1);
     std::fs::write(env.cwd.join(".git/check-passes.jsonl"), [0xff_u8]).unwrap();
     assert_eq!(passes_cli(&[], &env).code, 1);
@@ -539,7 +539,7 @@ fn the_log_and_the_kept_costs_follow_the_working_directory() {
     let log = d.join("log.jsonl").to_string_lossy().into_owned();
     let ledger = env
         .cwd
-        .join("docs/records/review-ledger.md")
+        .join(".tooling/logs/review-ledger.md")
         .to_string_lossy()
         .into_owned();
     let got = cli(
@@ -736,7 +736,7 @@ fn a_commit_carries_only_its_own_rows() {
     let repo = env.cwd.clone();
     gits(
         &repo,
-        "git add docs/records/review-ledger.md && git commit -qm base",
+        "git add .tooling/logs/review-ledger.md && git commit -qm base",
     );
     let other = cli(
         &args(
@@ -770,7 +770,7 @@ fn a_commit_carries_only_its_own_rows() {
     assert_eq!(got.code, 0, "{}", got.stderr);
     let said = got.stdout.contains("1 row(s) written") && got.stdout.contains("committed as ");
     assert!(said, "{}", got.stdout);
-    let committed = git_out(&repo, &["show", "HEAD:docs/records/review-ledger.md"]);
+    let committed = git_out(&repo, &["show", "HEAD:.tooling/logs/review-ledger.md"]);
     let mine = committed.contains("| applied or filed as mine");
     assert!(mine, "{committed}");
     assert!(!committed.contains("the other's"), "{committed}");
@@ -786,7 +786,7 @@ fn a_commit_carries_only_its_own_rows() {
     assert_eq!(git_out(&repo, &["diff", "--cached", "--name-only"]), "");
     assert_eq!(
         git_out(&repo, &["diff", "--name-only"]),
-        "docs/records/review-ledger.md\n"
+        ".tooling/logs/review-ledger.md\n"
     );
     // nothing owed: nothing committed
     let none = cli(
@@ -836,10 +836,10 @@ fn the_default_ledger_is_the_folder_of_month_files() {
         &json!({}),
     )];
     let (_d, env) = world("folder", &log);
-    std::fs::remove_file(env.cwd.join("docs/records/review-ledger.md")).unwrap();
+    std::fs::remove_file(env.cwd.join(".tooling/logs/review-ledger.md")).unwrap();
     let got = cli(&args(&["--write", "the folder"]), &env);
     assert_eq!(got.code, 0, "{}", got.stderr);
-    let month = env.cwd.join("docs/records/review-ledger/2026-11.md");
+    let month = env.cwd.join(".tooling/logs/review-ledger/2026-11.md");
     let text = std::fs::read_to_string(&month).unwrap();
     let opened = text.starts_with(&l7r_records::ledger::folder::head("2026-11", 1));
     assert!(opened, "{text}");
@@ -866,7 +866,7 @@ fn a_day_filters_the_passes_listed_refused_and_written() {
     ];
     let (_d, env) = world("before", &log);
     let asked = |more: &[&str]| {
-        let ledger = ["--ledger", "docs/records/review-ledger.md"];
+        let ledger = ["--ledger", ".tooling/logs/review-ledger.md"];
         cli(
             &args(&[&ledger[..], &["--before", "2026-11-03"], more].concat()),
             &env,
@@ -880,7 +880,7 @@ fn a_day_filters_the_passes_listed_refused_and_written() {
     let wrote = asked(&["--write", "a note", "--by-hand"]);
     assert_eq!(wrote.code, 0, "{}", wrote.stderr);
     assert_eq!(asked(&["--refuse", "--filing"]).code, 0);
-    let rows = std::fs::read_to_string(env.cwd.join("docs/records/review-ledger.md")).unwrap();
+    let rows = std::fs::read_to_string(env.cwd.join(".tooling/logs/review-ledger.md")).unwrap();
     let has = |day: &str| rows.contains(&format!("of {day}"));
     assert_eq!(
         ["2026-11-01", "2026-11-02", "2026-11-03"].map(has),

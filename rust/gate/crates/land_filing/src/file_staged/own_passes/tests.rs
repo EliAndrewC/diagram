@@ -66,7 +66,7 @@ fn an_old_pass_of_the_session_s_stops_its_filing_until_the_same_filing_carries_i
     );
     put(
         &w.root,
-        "docs/records/review-ledger/2026-11.md",
+        ".tooling/logs/review-ledger/2026-11.md",
         &format!("## Review checks, measured (feature 294 on)\n\n| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n{row}"),
     );
     let said = file(&w.root, "a filing", &[], None);
@@ -76,7 +76,7 @@ fn an_old_pass_of_the_session_s_stops_its_filing_until_the_same_filing_carries_i
         &w.root,
         &[
             "show",
-            "refs/heads/staging:docs/records/review-ledger/2026-11.md",
+            "refs/heads/staging:.tooling/logs/review-ledger/2026-11.md",
         ],
     );
     has(&filed, COST);

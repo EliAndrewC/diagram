@@ -101,7 +101,7 @@ fn a_close_goes_at_once_with_the_earlier_commits_of_its_folder_and_so_does_a_reo
     let start = git(&root, &["rev-parse", DEVELOP]);
     let (home, shut) = (open("460-a"), closed("460-a"));
     let (new, old) = (format!("{home}/report.md"), format!("{home}/notes.md"));
-    let ledger = "docs/records/review-ledger/2026-12.md";
+    let ledger = ".tooling/logs/review-ledger/2026-12.md";
     let one = commit(
         &root,
         &start,
@@ -404,7 +404,7 @@ fn a_hand_in_with_no_code_that_closes_a_feature_puts_it_on_develop_with_the_task
     let plan = format!("{}/plan.md", open(X));
     let files = [
         (S7, seven.as_str()),
-        ("docs/records/review-ledger/2026-12.md", "| a row |\n"),
+        (".tooling/logs/review-ledger/2026-12.md", "| a row |\n"),
         (plan.as_str(), "# Plan\n\nwords\n"),
     ];
     let to = commit(&root, &start, "S5: 460 closes", &files, &[homes]);

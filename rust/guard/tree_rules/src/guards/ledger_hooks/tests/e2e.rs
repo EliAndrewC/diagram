@@ -27,7 +27,7 @@ fn what_a_commit_stages_is_read_without_rewriting_the_index() {
     let (_d, at, tree) = world_by("stale", git);
     l7r_os::tool::stale(&Path::new(&at).join("other.md"));
     std::fs::write(
-        format!("{at}/docs/records/review-ledger/2026-10.md"),
+        format!("{at}/.tooling/logs/review-ledger/2026-10.md"),
         format!("{HEAD}{GOOD}\n{GOOD}\n"),
     )
     .unwrap();

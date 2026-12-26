@@ -75,6 +75,8 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-133.md",
+    ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/instructions/builder/common.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
@@ -95,8 +97,6 @@
     "docs/records/measurements/2026-12-25/citation-trials/STATIC_RUNS_PER_TASK.md",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
-    "docs/records/review-ledger/2026-12-133.md",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/task_tick/src/task_start/bundle.rs",
     "rust/gate/crates/task_tick/src/task_start/bundle/tests.rs",
     "rust/guard/command_rules/src/guards/static_runs_hooks.rs",

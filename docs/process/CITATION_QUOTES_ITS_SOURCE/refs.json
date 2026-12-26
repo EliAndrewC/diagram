@@ -36,6 +36,7 @@
   ],
   "named_by": [
     ".claude/agents/quote-check.md",
+    ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/guidance/research/research-doctrine.md",
     "docs/guidance/research/research-record-rules/part-2.md",
     "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/refs.json",
@@ -44,7 +45,6 @@
     "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/history.md",
     "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/ident.json",
     "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/refs.json",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/research/src/record/rules.rs",
     "rust/gate/crates/research/src/record/rules/tests.rs"
   ],

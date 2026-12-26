@@ -131,6 +131,10 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-118.md",
+    ".tooling/logs/review-ledger/2026-12-147.md",
+    ".tooling/logs/review-ledger/2026-12-149.md",
+    ".tooling/logs/review-ledger/2026-12-150.md",
     "docs/gm-rulings/part-12.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/refs.json",
@@ -185,10 +189,6 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
     "docs/records/measurements/2026-12-24/citation-trials/MEASURED_MAX_BUILDERS.md",
-    "docs/records/review-ledger/2026-12-118.md",
-    "docs/records/review-ledger/2026-12-147.md",
-    "docs/records/review-ledger/2026-12-149.md",
-    "docs/records/review-ledger/2026-12-150.md",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/lines.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests.rs",

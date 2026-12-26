@@ -92,7 +92,7 @@ fn spec_only_is_the_record_of_the_work_and_nothing_beside_it() {
         "specs/451-x/tasks.md",
         "specs/451-x/plan.md",
         "docs/process/audits/x.md",
-        "docs/records/review-ledger/2026-11.md",
+        ".tooling/logs/review-ledger/2026-11.md",
     ] {
         assert!(spec_only(p), "{p}");
     }
@@ -239,7 +239,7 @@ fn a_filing_that_is_not_specs_alone_or_does_not_lay_cleanly_waits_whole_and_says
     let done =
         l7r_records::features::task_file::with_field(&ahead, "verify", "DONE. built").unwrap();
     let retitled = ahead.replace("title: handed in", "title: filed again");
-    let ledger = "docs/records/review-ledger/2026-12.md";
+    let ledger = ".tooling/logs/review-ledger/2026-12.md";
     let carries = |p: &str| format!("it carries {p}, and only files under specs/");
     let cases = [
         (ledger, "| a row |\n", carries(ledger)),

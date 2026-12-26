@@ -95,6 +95,8 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-139.md",
+    ".tooling/logs/review-ledger/2026-12-140.md",
     "docs/guidance/maps/modals/page-moved.md",
     "docs/guidance/research/research-doctrine/part-4.md",
     "docs/guidance/research/research-record-rules/part-4.md",
@@ -112,8 +114,6 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/RESEARCH_POINTER_NAMES_FRAGMENT.md",
-    "docs/records/review-ledger/2026-12-139.md",
-    "docs/records/review-ledger/2026-12-140.md",
     "map-data/interactive/CLAUDE.md",
     "research/CLAUDE.md",
     "research/editing-the-record.md",

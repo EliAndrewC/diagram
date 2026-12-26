@@ -172,14 +172,14 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     // T77, never filed, refuses the whole run, so that nothing is written
     put(&root, "specs/9001-x/request.md", "moved\n");
     put(&root, "docs/process/audits/x.md", "audit\n");
-    put(&root, "docs/records/review-ledger/2026-11.md", "row\n");
+    put(&root, ".tooling/logs/review-ledger/2026-11.md", "row\n");
     git(
         &root,
         &[
             "add",
             "specs/9001-x/request.md",
             "docs/process/audits/x.md",
-            "docs/records/review-ledger/2026-11.md",
+            ".tooling/logs/review-ledger/2026-11.md",
         ],
     );
     git(
@@ -423,7 +423,7 @@ fn a_subject_names_its_task_and_a_stub_is_the_template_alone() {
     assert!(!names("the sampler's log, and T359 filed", "451", "T359"));
     assert!(!names("451 T1: it mentions T359 after", "451", "T359"));
     // a commit counts as code only by a path outside specs/, docs/process/audits/ and the ledger; a merge lists none
-    let log = "\u{1}a1 451 T359: built\n\nspecs/451-x/tasks.md\nrust/a.rs\n\u{1}a2 451 T359 moved to 462 T1\n\nspecs/451-x/tasks.md\nspecs/451-x/request.md\n\u{1}a3 451 T359: audited\n\ndocs/process/audits/a.md\ndocs/records/review-ledger/2026-11.md\n\u{1}a4 Merge main\n\u{1}a5 451 T359: the ledger's neighbor\n\ndocs/records/review-ledger/2026-11.md.bak\n";
+    let log = "\u{1}a1 451 T359: built\n\nspecs/451-x/tasks.md\nrust/a.rs\n\u{1}a2 451 T359 moved to 462 T1\n\nspecs/451-x/tasks.md\nspecs/451-x/request.md\n\u{1}a3 451 T359: audited\n\ndocs/process/audits/a.md\n.tooling/logs/review-ledger/2026-11.md\n\u{1}a4 Merge main\n\u{1}a5 451 T359: the ledger's neighbor\n\n.tooling/logs/review-ledger/2026-11.md.bak\n";
     let read: Vec<(String, String)> = code_commits(log)
         .into_iter()
         .map(|c| (c.sha, c.subject))

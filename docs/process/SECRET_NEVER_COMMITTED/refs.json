@@ -31,12 +31,12 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-146.md",
     "CLAUDE.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/refs.json",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/refs.json",
     "docs/process/UNLANDED_WORK_BACKED_UP/refs.json",
     "docs/process/container.md",
-    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/archive/src/store.rs",
     "rust/gate/crates/archive/src/store/tests.rs",
     "rust/gate/crates/ci/src/ci/config.rs",

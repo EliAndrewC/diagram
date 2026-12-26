@@ -9,7 +9,7 @@ use super::super::super::tests::put;
 use super::super::cli;
 use super::super::tests::{args, pass, transcript, world};
 
-const L: [&str; 2] = ["--ledger", "docs/records/review-ledger.md"];
+const L: [&str; 2] = ["--ledger", ".tooling/logs/review-ledger.md"];
 
 // A plan review of `task` by agent `agent`, whose reply quotes no recorded verdict and whose record holds none.
 fn review(agent: &str, subject: &str) -> String {
@@ -63,7 +63,7 @@ fn a_landing_of_t1_leaves_t2_s_open_plan_review_and_writes_its_own() {
     assert_eq!(wrote.code, 0);
     let after = cli(&args(&landing), &env);
     assert_eq!((after.code, after.stderr.as_str()), (0, ""));
-    let rows = std::fs::read_to_string(env.cwd.join("docs/records/review-ledger.md")).unwrap();
+    let rows = std::fs::read_to_string(env.cwd.join(".tooling/logs/review-ledger.md")).unwrap();
     let own_row = rows
         .lines()
         .filter(|r| {
@@ -454,7 +454,7 @@ fn an_open_task_s_recorded_plan_review_is_its_own_landing_s_and_no_other_push_s(
         push.stdout,
         format!("ledger-owed: 1 plan review row(s) written\n{left}")
     );
-    let rows = std::fs::read_to_string(env.cwd.join("docs/records/review-ledger.md")).unwrap();
+    let rows = std::fs::read_to_string(env.cwd.join(".tooling/logs/review-ledger.md")).unwrap();
     assert!(rows.contains("CLEAR recorded for T7") && !rows.contains("CLEAR recorded for T2"));
     // the listing and the commit's notice: T2's review is left, never offered to WRITE=
     for brief in [&[][..], &["--brief"][..]] {
@@ -483,7 +483,7 @@ fn an_open_task_s_recorded_plan_review_is_its_own_landing_s_and_no_other_push_s(
     .concat();
     let own = cli(&args(&landing), &env);
     assert_eq!(own.stdout, "ledger-owed: 1 plan review row(s) written\n");
-    let rows = std::fs::read_to_string(env.cwd.join("docs/records/review-ledger.md")).unwrap();
+    let rows = std::fs::read_to_string(env.cwd.join(".tooling/logs/review-ledger.md")).unwrap();
     assert_eq!(rows.matches("CLEAR recorded for T2").count(), 1);
 }
 
@@ -578,7 +578,7 @@ fn a_write_by_hand_leaves_another_open_task_s_plan_review() {
     );
     let by_hand = [
         &L[..],
-        &["--write", "docs/records/guard-messages.tsv", "--by-hand"],
+        &["--write", ".tooling/logs/guard-messages.tsv", "--by-hand"],
     ]
     .concat();
     let wrote = cli(&args(&by_hand), &env);
@@ -586,7 +586,7 @@ fn a_write_by_hand_leaves_another_open_task_s_plan_review() {
     assert!(wrote
         .stdout
         .contains("1 pass(es) left to their own landings and sessions (449-x T2)"));
-    let rows = std::fs::read_to_string(env.cwd.join("docs/records/review-ledger.md")).unwrap();
+    let rows = std::fs::read_to_string(env.cwd.join(".tooling/logs/review-ledger.md")).unwrap();
     assert!(rows.contains("| message-check | guard-messages |") && !rows.contains("task T2"));
 }
 

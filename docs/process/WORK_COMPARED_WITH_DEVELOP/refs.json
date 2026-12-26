@@ -79,6 +79,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
@@ -97,7 +98,6 @@
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/audits/start-base.md",
     "docs/process/hand-edit-checklist.md",
-    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/checks/src/checks/main_refs.rs",
     "rust/gate/crates/checks/src/checks/main_refs/tests.rs",
     "rust/gate/crates/core/src/delta_base.rs",

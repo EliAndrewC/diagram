@@ -11,6 +11,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
@@ -19,8 +20,7 @@
     "docs/process/REVIEWED_TREE_FROZEN/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/process-idents.md",
-    "docs/process/process-idents/part-1.md",
-    "docs/records/review-ledger/2026-12-146.md"
+    "docs/process/process-idents/part-1.md"
   ],
   "names": [
     {

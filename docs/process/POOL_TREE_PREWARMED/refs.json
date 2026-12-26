@@ -2,6 +2,8 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-120.md",
+    ".tooling/logs/review-ledger/2026-12-139.md",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
@@ -11,9 +13,7 @@
     "docs/process/audits/citation-trials/523-T79.md",
     "docs/process/process-decisions/part-7.md",
     "docs/process/process-decisions/part-8.md",
-    "docs/records/measurements/2026-12-24/citation-trials/POOL_TREE_PREWARMED.md",
-    "docs/records/review-ledger/2026-12-120.md",
-    "docs/records/review-ledger/2026-12-139.md"
+    "docs/records/measurements/2026-12-24/citation-trials/POOL_TREE_PREWARMED.md"
   ],
   "names": [
     {

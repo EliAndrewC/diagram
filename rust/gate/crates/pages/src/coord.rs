@@ -131,14 +131,20 @@ pub fn append(path: &Path, line: &str) -> Result<(), String> {
         .map_err(fail)
 }
 
-// Whether `path` names the review ledger: its folder `docs/records/review-ledger`, or `review-ledger.md` beside it, a name an append
-// routes into the folder.
+// The tree's top where `path` names the review ledger in it: its folder `.tooling/logs/review-ledger`, `docs/records/review-ledger`
+// where the folder stood before 503 T67, or `review-ledger.md` beside either, names an append routes into the folder.
+fn ledger_root(path: &Path) -> Option<PathBuf> {
+    let logs = py_parent(path);
+    let above = py_parent(&logs);
+    let within = [(".tooling", "logs"), ("docs", "records")]
+        .contains(&(py_name(&above).as_str(), py_name(&logs).as_str()));
+    (within && matches!(py_name(path).as_str(), "review-ledger" | "review-ledger.md"))
+        .then(|| py_parent(&above))
+}
+
 #[must_use]
 pub fn is_ledger(path: &Path) -> bool {
-    let records = py_parent(path);
-    matches!(py_name(path).as_str(), "review-ledger" | "review-ledger.md")
-        && py_name(&records) == "records"
-        && py_name(&py_parent(&records)) == "docs"
+    ledger_root(path).is_some()
 }
 
 // A review-ledger row judged by the ledger's own lint BEFORE it is appended: in `make append ... && git commit` the commit's ledger hook
@@ -258,8 +264,8 @@ fn append_cli(file: &str, env: &Env) -> Reply {
         );
     }
     // the review ledger's row goes to the last file of its month (`l7r_records::ledger::folder`)
-    let written = if is_ledger(&path) {
-        let dir = py_parent(&path).join("review-ledger");
+    let written = if let Some(root) = ledger_root(&path) {
+        let dir = root.join(l7r_records::ledger::folder::DIR);
         l7r_records::ledger::folder::append(&dir, &line, &l7r_records::attempts::today())
             .map_err(|e| format!("{}: {e}", dir.display()))
             .map(|to| (to, String::new()))

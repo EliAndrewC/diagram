@@ -71,6 +71,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/instructions/builder/common.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
@@ -93,7 +94,6 @@
     "docs/process/audits/build-slot.md",
     "docs/process/audits/last-run-output.md",
     "docs/records/measurements/2026-12-26/standalone-s1276-arrival-order-after/results.md",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/lane/src/flow/tests/cut_call.rs",
     "rust/gate/crates/lane/src/flow/tests/last_check.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/resume/last_check.rs",

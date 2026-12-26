@@ -20,7 +20,7 @@ fn world(tag: &str) -> (Stand, PathBuf) {
     put(t.path(), "specs/451-x/tasks.md", &tasks);
     put(
         t.path(),
-        "docs/records/guard-messages.tsv",
+        ".tooling/logs/guard-messages.tsv",
         &format!("key\tverdict\tchars\tguard\tkind\tby\tover\thead\n{KEY}\tPASS\t387\tx\trefuse\tad2f28\t\tBLOCKED\n"),
     );
     git(t.path(), &["add", "-A"]);

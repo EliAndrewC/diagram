@@ -127,8 +127,9 @@ pub enum Kind {
 }
 
 // Paths of records, whose text stays as it was written: a folder's, wherever it stands, and a file's name.
-const RECORD_DIRS: [&str; 6] = [
+const RECORD_DIRS: [&str; 7] = [
     "/docs/records/",
+    "/.tooling/logs/",
     "/docs/generated/",
     "/measurements/",
     "/fixtures/",

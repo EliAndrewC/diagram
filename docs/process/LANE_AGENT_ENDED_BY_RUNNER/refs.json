@@ -91,6 +91,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/AGENT_STALL_REPORTED/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/HEADLESS_SESSION_RESUMED/refs.json",
@@ -102,7 +103,6 @@
     "docs/process/STALLED_SESSION_MARKED/refs.json",
     "docs/process/audits/lane-agent-reap.md",
     "docs/process/audits/silent-builder.md",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/finished.rs",

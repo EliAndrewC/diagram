@@ -111,6 +111,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-109.md",
     "docs/instructions/page-session-rules.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
@@ -123,7 +124,6 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/LARGE_FILE_EDITED_BY_TOOL.md",
-    "docs/records/review-ledger/2026-12-109.md",
     "rust/gate/crates/pages/src/research_claims.rs",
     "rust/gate/crates/pages/src/research_claims/moving.rs",
     "rust/gate/crates/pages/src/research_claims/moving/tests.rs",

@@ -87,6 +87,8 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-108.md",
+    ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/CLAUDE.md",
@@ -115,8 +117,6 @@
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
-    "docs/records/review-ledger/2026-12-108.md",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/checks/src/checks/documents/typed_costs.rs",
     "rust/gate/crates/core/src/logs/guard.rs",
     "rust/gate/crates/core/src/logs/guard/tests.rs",

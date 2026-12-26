@@ -36,7 +36,7 @@ claims-backfill: ## [project] give every index row checked at today's research t
 claims-rekey:   ## [project] carry each claim's index row to the file its unit moved to with its code intact - a file split at the 1,000-line bar (405 T58) - and onto its port where docs/settings/claims-ports.json maps a deleted .py unit to the unit it became, owed a full check (449 T166), and drops the rows of a deleted .py unit its `retired` map names (449 T184) or of a deleted .py file its `rebuilt` map names (449 T152); make land runs it
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" claims --root "$$(git rev-parse --show-toplevel)" rekey
 
-claims-refingerprint: ## [project] carry each claim's index row to the current fingerprint - the star re-exports (417 T54), a Rust unit's constant reads (449 T166) - where its code is otherwise unchanged, recorded in docs/records/claims-refingerprint.jsonl - run once, at the change
+claims-refingerprint: ## [project] carry each claim's index row to the current fingerprint - the star re-exports (417 T54), a Rust unit's constant reads (449 T166) - where its code is otherwise unchanged, recorded in .tooling/logs/claims-refingerprint.jsonl - run once, at the change
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" claims --root "$$(git rev-parse --show-toplevel)" refingerprint
 
 claims-backfill-sections: ## [project] re-key every procedure-section claim to its own line (feature 375), owing nothing that was not owed: run once, at the change

@@ -1,4 +1,4 @@
-// The review ledger is a folder of month files, `docs/records/review-ledger/<YYYY-MM>.md`, then `<YYYY-MM>-2.md` and on where the next
+// The review ledger is a folder of month files, `.tooling/logs/review-ledger/<YYYY-MM>.md`, then `<YYYY-MM>-2.md` and on where the next
 // row would cross the bar, so that no file grows past what a session can read; `CLAUDE.md` beside them says what the columns mean and who
 // writes them. A writer appends a row to the last file of the row's own month ([`append`]). A reader reads the folder ([`read`]), the
 // month files joined in order, so the measured table's rows run on across them ([`super::measured_rows`] reads past a later file's own
@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use super::MEASURED_HEADING;
 
 // The folder, from the clone's root.
-pub const DIR: &str = "docs/records/review-ledger";
+pub const DIR: &str = l7r_text::logs_dir::LEDGER;
 // The bar a file stays within, in bytes, the one `check md-size` holds documents to.
 // PROCESS: MARKDOWN_SIZE_CAPPED.appender_rolls
 pub const CAP: usize = 20_000;
@@ -46,10 +46,12 @@ pub fn name(month: &str, n: u32) -> String {
     }
 }
 
-// Whether `rel`, a path from the clone's root as git names it, is one of the ledger's month files.
+// Whether `rel`, a path from the clone's root as git names it, is one of the ledger's month files, by its path today or the one it had
+// in a commit made before the folder moved.
 #[must_use]
 pub fn is_ledger(rel: &str) -> bool {
-    rel.strip_prefix(DIR)
+    l7r_text::logs_dir::today(rel)
+        .strip_prefix(DIR)
         .and_then(|r| r.strip_prefix('/'))
         .is_some_and(|n| part(n).is_some())
 }

@@ -2,7 +2,7 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [],
   "named_by": [
-    "docs/records/claims-section-words.jsonl",
+    ".tooling/logs/claims-section-words.jsonl",
     "map-data/buildings/checklist.md",
     "map-data/buildings/drawing/part-1.md",
     "map-data/buildings/drawing/part-3.md",
@@ -39,11 +39,11 @@
   ],
   "rules": [
     {
-      "file": "docs/records/claims-section-words.jsonl",
+      "file": ".tooling/logs/claims-section-words.jsonl",
       "rule": "BUILDINGS_SIZED_FROM_RECORD.order_of_sizes"
     },
     {
-      "file": "docs/records/claims-section-words.jsonl",
+      "file": ".tooling/logs/claims-section-words.jsonl",
       "rule": "BUILDINGS_SIZED_FROM_RECORD.own_size"
     },
     {

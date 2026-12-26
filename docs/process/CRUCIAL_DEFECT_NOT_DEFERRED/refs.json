@@ -15,6 +15,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
     "docs/process/ESTIMATE_LISTS_WHAT_REMAINS/history.md",
@@ -24,7 +25,6 @@
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
-    "docs/records/review-ledger/2026-12-148.md",
     "rust/guard/questions/src/guards/escalation_hooks/promise/defer.rs",
     "rust/guard/questions/src/guards/escalation_hooks/promise/defer/tests.rs"
   ],

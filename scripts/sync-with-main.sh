@@ -117,7 +117,7 @@ settings_missing() {
       || echo "sync-with-main: git setting $key is missing on $MAIN - set it: make -C $MAIN git-settings" >&2
   done
 }
-# THE PULLS MERGE THE REVIEW LEDGER BY ROW (461 T187): `.gitattributes` gives the review ledger's month files (docs/records/review-ledger/*.md, 484 T04) git's union, which writes a row both
+# THE PULLS MERGE THE REVIEW LEDGER BY ROW (461 T187): `.gitattributes` gives the review ledger's month files (.tooling/logs/review-ledger/*.md, 484 T04) git's union, which writes a row both
 # sides appended in one hunk twice (2026-11-28's 65ebf1d46b, a pull of dfdb115a6d, doubled three block-review rows) - so both pulls of
 # main below (sync-in's, take-tip's merge in its place, and the push's locked pull) name union's driver (git asks a driver of that name
 # in its config before its built-in): the ledger by row, every other union file git's union, as the carry, the hand-in and take-main

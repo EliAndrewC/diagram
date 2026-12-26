@@ -219,6 +219,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-46.md",
     "docs/instructions/builder/common-end.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
@@ -250,7 +251,6 @@
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
-    "docs/records/review-ledger/2026-12-46.md",
     "map-data/CLAUDE.md",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/defer.rs",

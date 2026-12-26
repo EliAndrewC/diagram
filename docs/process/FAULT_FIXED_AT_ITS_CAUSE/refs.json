@@ -40,6 +40,7 @@
   ],
   "named_by": [
     ".settings/sheets/general.md",
+    ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/instructions/builder/fix.md",
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/CLAUDE.md",
@@ -50,8 +51,7 @@
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/hand-edit-checklist.md",
-    "docs/process/question-lists/checks.md",
-    "docs/records/review-ledger/2026-12-147.md"
+    "docs/process/question-lists/checks.md"
   ],
   "names": [
     {

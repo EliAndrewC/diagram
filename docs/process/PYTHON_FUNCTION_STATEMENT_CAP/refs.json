@@ -2,6 +2,7 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-120.md",
     "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
     "docs/process/FUNCTION_SPLIT_BY_STEPS/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
@@ -10,8 +11,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-24/citation-trials/PYTHON_FUNCTION_STATEMENT_CAP.md",
-    "docs/records/review-ledger/2026-12-120.md"
+    "docs/records/measurements/2026-12-24/citation-trials/PYTHON_FUNCTION_STATEMENT_CAP.md"
   ],
   "names": [
     {

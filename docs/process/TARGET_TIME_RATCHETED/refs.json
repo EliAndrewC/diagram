@@ -75,6 +75,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-134.md",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/refs.json",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
@@ -101,7 +102,6 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-25/citation-trials/STALE_TERMS_SEARCHED.md",
     "docs/records/measurements/2026-12-25/citation-trials/TARGET_TIME_RATCHETED.md",
-    "docs/records/review-ledger/2026-12-134.md",
     "rust/gate/crates/measure/src/measure/gatecost.rs",
     "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
     "rust/gate/crates/tree/src/measure/ratchet.rs",

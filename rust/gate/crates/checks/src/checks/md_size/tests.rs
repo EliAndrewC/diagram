@@ -153,31 +153,31 @@ fn each_file_of_a_rolling_series_is_held_within_the_bar() {
 #[test]
 fn a_rolling_part_a_merge_took_past_the_bar_is_let_through_once() {
     let rows =
-        "{\"file\":\"docs/records/review-ledger/*.md\",\"rolls\":true,\"task\":\"484 T04\"}\n";
+        "{\"file\":\".tooling/logs/review-ledger/*.md\",\"rolls\":true,\"task\":\"484 T04\"}\n";
     let dir = at_base(
         "merged",
         &[
-            ("docs/records/review-ledger/2026-12.md", &bytes(CAP - 300)),
-            ("docs/records/review-ledger/2026-12-2.md", "the next part"),
+            (".tooling/logs/review-ledger/2026-12.md", &bytes(CAP - 300)),
+            (".tooling/logs/review-ledger/2026-12-2.md", "the next part"),
             (ROLLING, rows),
         ],
     );
     // the merged part 1, past the bar though part 2 stands, and part 2 likewise: each crossed it in this change
     put(
         &dir,
-        "docs/records/review-ledger/2026-12.md",
+        ".tooling/logs/review-ledger/2026-12.md",
         &bytes(CAP + 400),
     );
     put(
         &dir,
-        "docs/records/review-ledger/2026-12-2.md",
+        ".tooling/logs/review-ledger/2026-12-2.md",
         &bytes(2 * CAP),
     );
     assert_eq!(run(&dir).code, 0, "{}", run(&dir).stderr);
     // past what two sides within the bar merge to
     put(
         &dir,
-        "docs/records/review-ledger/2026-12-2.md",
+        ".tooling/logs/review-ledger/2026-12-2.md",
         &bytes(2 * CAP + 1),
     );
     let refused = run(&dir);
@@ -193,12 +193,12 @@ fn a_rolling_part_a_merge_took_past_the_bar_is_let_through_once() {
     based(&dir);
     put(
         &dir,
-        "docs/records/review-ledger/2026-12-2.md",
+        ".tooling/logs/review-ledger/2026-12-2.md",
         "the next part",
     );
     put(
         &dir,
-        "docs/records/review-ledger/2026-12.md",
+        ".tooling/logs/review-ledger/2026-12.md",
         &bytes(CAP + 401),
     );
     let refused = run(&dir);

@@ -22,7 +22,7 @@ fn a_phase_is_accepted_on_its_audit_within_its_budget() {
     let accept = |audit: &str, per: &serde_json::Value, extra: &[&str]| {
         put(
             &d,
-            "docs/records/work-budget/20261110T000000Z-x.json",
+            ".tooling/logs/work-budget/20261110T000000Z-x.json",
             json!({"summary": {"stages": {"seat": {"per": per}}}})
                 .to_string()
                 .as_bytes(),
@@ -86,7 +86,7 @@ fn a_phase_is_accepted_on_its_audit_within_its_budget() {
         1
     );
     assert_eq!(accept("leeway.txt", &per(100, 150, 100), &[]).code, 0);
-    let row = std::fs::read_to_string(d.join("docs/records/work-budget-changes.jsonl")).unwrap();
+    let row = std::fs::read_to_string(d.join(".tooling/logs/work-budget-changes.jsonl")).unwrap();
     assert!(row.lines().last().unwrap().ends_with("\"what\": \"accepted\", \"phase\": \"seat\", \"accepted\": {\"40\": 150.0, \"80\": 100.0}, \"audit\": \"leeway.txt\", \"run\": \"20261110T000000Z-x.json\"}"), "{row}");
     // the raise's caps: twice the first on one SOUND, ten times it on two
     edit(&d, |t| {
@@ -110,7 +110,7 @@ fn a_phase_is_accepted_on_its_audit_within_its_budget() {
         .stderr
         .contains("has no count at 40 households for `seat`"));
     edit(&d, |t| t["stages"]["seat"]["per_thing"] = json!(1.0));
-    assert_eq!(accept("within.txt", &per(1, 1, 1), &[]).stdout, "budget-accept: `seat` accepted at its counted operations at 40 and 80 households, logged in docs/records/work-budget-changes.jsonl\n");
+    assert_eq!(accept("within.txt", &per(1, 1, 1), &[]).stdout, "budget-accept: `seat` accepted at its counted operations at 40 and 80 households, logged in .tooling/logs/work-budget-changes.jsonl\n");
     edit(&d, |t| {
         t["stages"]["seat"] = json!({"status": "unbudgeted"});
     });
@@ -121,7 +121,7 @@ fn a_phase_is_accepted_on_its_audit_within_its_budget() {
     assert!(run(&d, &["accept", "nosuch", "within.txt"])
         .stderr
         .starts_with("budget-accept: no stage `nosuch`"));
-    std::fs::remove_dir_all(d.join("docs/records/work-budget")).unwrap();
+    std::fs::remove_dir_all(d.join(".tooling/logs/work-budget")).unwrap();
     edit(
         &d,
         |t| t["stages"]["seat"] = json!({"status": "budgeted", "per_thing": 1.0, "items_at_20": 1, "items_at_40": 1, "items_at_80": 1}),
@@ -138,16 +138,16 @@ fn the_arbiters_accept_stands_in_for_a_within_never_a_leeway() {
         "specs/x/arbiter.jsonl",
         b"{\"trigger\": \"ask:a\", \"ruling\": \"accept\", \"what\": \"accept web\"}\n",
     );
-    put(&d, "docs/records/work-budget/20261110T000000Z-x.json", json!({"summary": {"stages": {"web": {"per": {"20": {"ops": 100}, "40": {"ops": 100}, "80": {"ops": 100}}}}}}).to_string().as_bytes());
+    put(&d, ".tooling/logs/work-budget/20261110T000000Z-x.json", json!({"summary": {"stages": {"web": {"per": {"20": {"ops": 100}, "40": {"ops": 100}, "80": {"ops": 100}}}}}}).to_string().as_bytes());
     assert_eq!(run(&d, &["accept", "web", "x", "--arbiter", "ask:none"]).stderr, "budget-accept: the round arbiter's log holds no accept at ask:none naming `web` - a phase is accepted on its MODE AUDIT's WITHIN or that accept\n");
     assert_eq!(
         run(&d, &["accept", "web", "x", "--arbiter", "ask:a"]).code,
         0
     );
     assert_eq!(table(&d)["stages"]["web"]["accept"], json!("ask:a"));
-    let row = std::fs::read_to_string(d.join("docs/records/work-budget-changes.jsonl")).unwrap();
+    let row = std::fs::read_to_string(d.join(".tooling/logs/work-budget-changes.jsonl")).unwrap();
     assert!(row.trim_end().ends_with("\"accept\": \"ask:a\"}"));
-    put(&d, "docs/records/work-budget/20261111T000000Z-x.json", json!({"summary": {"stages": {"web": {"per": {"20": {"ops": 100}, "40": {"ops": 101}, "80": {"ops": 100}}}}}}).to_string().as_bytes());
+    put(&d, ".tooling/logs/work-budget/20261111T000000Z-x.json", json!({"summary": {"stages": {"web": {"per": {"20": {"ops": 100}, "40": {"ops": 101}, "80": {"ops": 100}}}}}}).to_string().as_bytes());
     assert!(run(&d, &["accept", "web", "x", "--arbiter", "ask:a"])
         .stderr
         .contains("1.01 times its budget 100 - over it"));
@@ -161,7 +161,7 @@ fn a_form_is_accepted_on_the_newest_run_by_its_own_name() {
     assert_eq!(run(&d, &["accept", "field.polder", "within.txt"]).stderr, "budget-accept: no `make work-budget` run counts `field.polder` - run `make work-budget`, which counts it at 10 and 20 households, first\n");
     put(
         &d,
-        "docs/records/work-budget/20261110T000000Z-x-rust-a.json",
+        ".tooling/logs/work-budget/20261110T000000Z-x-rust-a.json",
         json!({"summary": {"stages": {"field.polder": {"per": {"10": {"ops": 5}, "20": {"ops": 5}}}}}})
             .to_string()
             .as_bytes(),
@@ -195,7 +195,7 @@ fn the_newest_run_holds_a_forms_counts_at_its_own_sizes() {
     let zeros = json!({"10": {"calls": 0.0, "ops": 0.0}, "20": {"calls": 0.0, "ops": 0.0}, "40": {"ops": 0.0}, "80": {"ops": 0.0}});
     put(
         &d,
-        "docs/records/work-budget/20261106T073003Z-ab150ef58e21-spec.json",
+        ".tooling/logs/work-budget/20261106T073003Z-ab150ef58e21-spec.json",
         json!({"summary": {"stages": {"field": {"per": zeros}}}})
             .to_string()
             .as_bytes(),
@@ -204,7 +204,7 @@ fn the_newest_run_holds_a_forms_counts_at_its_own_sizes() {
     let rust = |per: serde_json::Value| {
         put(
             &d,
-            &format!("docs/records/work-budget/{newest}"),
+            &format!(".tooling/logs/work-budget/{newest}"),
             json!({"meta": {"driver": "rust"}, "summary": {"stages": {"field.polder": {"per": per}}}})
                 .to_string()
                 .as_bytes(),
@@ -216,8 +216,8 @@ fn the_newest_run_holds_a_forms_counts_at_its_own_sizes() {
         table(&d)["stages"]["field.polder"]["accepted"],
         json!({"10": 5.0, "20": 6.0})
     );
-    assert_eq!(done.stdout, "budget-accept: `field.polder` accepted at its counted operations at 10 and 20 households, logged in docs/records/work-budget-changes.jsonl\n");
-    let row = std::fs::read_to_string(d.join("docs/records/work-budget-changes.jsonl")).unwrap();
+    assert_eq!(done.stdout, "budget-accept: `field.polder` accepted at its counted operations at 10 and 20 households, logged in .tooling/logs/work-budget-changes.jsonl\n");
+    let row = std::fs::read_to_string(d.join(".tooling/logs/work-budget-changes.jsonl")).unwrap();
     assert!(
         row.trim_end()
             .ends_with(&format!("\"run\": \"{newest}\"}}")),
@@ -242,7 +242,7 @@ fn the_newest_run_holds_a_forms_counts_at_its_own_sizes() {
     // a newer run that does not count the stage is the newest run, and counts nothing for it
     put(
         &d,
-        "docs/records/work-budget/20261121T000000Z-rust-f.json",
+        ".tooling/logs/work-budget/20261121T000000Z-rust-f.json",
         br#"{"summary": {"stages": {"field": {"per": {}}}}}"#,
     );
     assert_eq!(run(&d, &["accept", "field.polder", "within.txt"]).stderr, "budget-accept: no `make work-budget` run counts `field.polder` - run `make work-budget`, which counts it at 10 and 20 households, first\n");
@@ -256,7 +256,7 @@ fn an_audit_outside_the_repository_is_refused() {
     put(&d, "within.txt", b"WITHIN\n");
     put(
         &d,
-        "docs/records/work-budget/20261120T053709Z-rust-e.json",
+        ".tooling/logs/work-budget/20261120T053709Z-rust-e.json",
         json!({"summary": {"stages": {"field.polder": {"per": {"10": {"ops": 5}, "20": {"ops": 5}}}}}})
             .to_string()
             .as_bytes(),
@@ -264,7 +264,7 @@ fn an_audit_outside_the_repository_is_refused() {
     // an older run that holds the counts under the stage's name, which the accept does not read
     put(
         &d,
-        "docs/records/work-budget/20261106T000000Z-x-spec.json",
+        ".tooling/logs/work-budget/20261106T000000Z-x-spec.json",
         json!({"summary": {"stages": {"field": {"per": {"10": {"ops": 5}, "20": {"ops": 5}}}}}})
             .to_string()
             .as_bytes(),
@@ -317,7 +317,7 @@ fn accepted_on(tag: &str, per: &serde_json::Value) -> (crate::Reply, serde_json:
     put(&d, "within.txt", b"WITHIN\n");
     put(
         &d,
-        "docs/records/work-budget/20261120T000000Z-rust-e.json",
+        ".tooling/logs/work-budget/20261120T000000Z-rust-e.json",
         json!({"summary": {"stages": {"web": {"per": per}}}})
             .to_string()
             .as_bytes(),

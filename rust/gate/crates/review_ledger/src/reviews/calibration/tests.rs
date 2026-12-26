@@ -122,7 +122,7 @@ fn clone(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
     );
     put(
         &d,
-        "docs/records/review-ledger/2026-11.md",
+        ".tooling/logs/review-ledger/2026-11.md",
         &format!("# ledger\n\n{OLD}\n{HEAD}{ledger}{repeat}\n## after\n"),
     );
     put(
@@ -300,7 +300,7 @@ fn ledger_of(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
         .collect();
     put(
         &d,
-        "docs/records/review-ledger/2026-11.md",
+        ".tooling/logs/review-ledger/2026-11.md",
         &format!("{HEAD}{ledger}"),
     );
     d
@@ -373,7 +373,7 @@ fn the_report_names_what_the_records_cannot_give() {
 #[test]
 fn a_reviewer_with_no_runs_and_no_marks() {
     let d = dir("calibration-empty");
-    put(&d, "docs/records/review-ledger/2026-11.md", "# ledger\n");
+    put(&d, ".tooling/logs/review-ledger/2026-11.md", "# ledger\n");
     put(
         &d,
         "specs/470-x/arbiter.jsonl",
@@ -464,7 +464,7 @@ fn a_clear_row_written_as_judgment_is_a_run_passed() {
     let line = "| 2026-12-10 | spec-fidelity | plan | CLEAR | words | judgment | - | applied or filed as x records | 9 s | 1k in (0k cached) / 1k out |\n";
     put(
         &d,
-        "docs/records/review-ledger/2026-12.md",
+        ".tooling/logs/review-ledger/2026-12.md",
         &format!("# ledger\n\n{HEAD}{line}"),
     );
     let spec = read(&d).unwrap().by["spec-fidelity"].clone();

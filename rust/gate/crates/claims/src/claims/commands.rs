@@ -35,7 +35,7 @@ use crate::record::repo::{fail, Fail};
 // PROCESS: RESEARCH_CLAIMS_CHECKED.recheck_scoped
 const TRIAGE_SKIP_MAX: usize = 3;
 // Where each skipped triage is recorded.
-const SKIPS: &str = "docs/records/claims-triage-skips.jsonl";
+const SKIPS: &str = l7r_text::logs_dir::TRIAGE_SKIPS;
 
 // What a command printed: its stdout and its stderr, in order.
 #[derive(Default)]

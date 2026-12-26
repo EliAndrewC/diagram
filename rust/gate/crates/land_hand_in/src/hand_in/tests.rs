@@ -617,19 +617,49 @@ fn a_resolution_added_with_its_markers_standing_is_refused() {
     assert!(holds(&root, SCRATCH));
 }
 
+// Would catch a row handed in at a log's old path, where no reader looks for it, or a file of `docs/records/` that is no log refused.
+#[test]
+fn a_log_written_at_its_old_path_is_refused_with_its_new_one() {
+    let (_dir, root, tree) = pool("hand-in-old-log");
+    put(&tree, "docs/records/other.md", "a record\n");
+    put(&tree, "docs/records/review-ledger/2026-11.md", "a row\n");
+    let said = handed(&tree, "clone", &clear);
+    nothing_done(&root, &said, 2, "holds a log at its old path");
+    let moved = "docs/records/review-ledger/2026-11.md=.tooling/logs/review-ledger/2026-11.md";
+    has(
+        &said.stderr,
+        &format!("run it again with MOVED=\"{moved}\" added: make builder-done"),
+    );
+    // what the refusal asks, done as it says, hands the work in
+    std::fs::remove_file(tree.join("docs/records/review-ledger/2026-11.md")).unwrap();
+    put(&tree, ".tooling/logs/review-ledger/2026-11.md", "a row\n");
+    let args = ["T01".to_owned(), "9001".to_owned()];
+    landed(&run(
+        &args,
+        &tree,
+        ("9001 T01: the work", "", moved),
+        &CLONE,
+        &clear,
+    ));
+    assert_eq!(
+        done(&root).1,
+        ".tooling/logs/review-ledger/2026-11.md\ndocs/records/other.md"
+    );
+}
+
 #[test]
 fn the_records_a_clear_first_pass_writes_are_committed_with_the_work() {
     // the first pass writes its records into the tree uncommitted, so the hand-in's commit carries them with the work
     let (_dir, root, tree) = pool("hand-in-records");
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let records = |at: &Asked| {
-        put(at.tree, "docs/records/review-ledger/2026-11.md", "a row\n");
+        put(at.tree, ".tooling/logs/review-ledger/2026-11.md", "a row\n");
         Vec::new()
     };
     landed(&handed(&tree, "clone", &records));
     assert_eq!(
         done(&root).1,
-        "docs/records/review-ledger/2026-11.md\nrust/held.rs"
+        ".tooling/logs/review-ledger/2026-11.md\nrust/held.rs"
     );
     assert_eq!(git(&tree, &["status", "--porcelain"]), "");
 }

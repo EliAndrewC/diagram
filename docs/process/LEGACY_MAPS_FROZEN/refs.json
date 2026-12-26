@@ -23,12 +23,12 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/guidance/maps/migration-plan/part-1.md",
     "docs/process/NEW_RULE_LANDS_IN_GENERATOR/CLAUDE.md",
     "docs/process/NEW_RULE_LANDS_IN_GENERATOR/refs.json",
     "docs/process/NEW_RULE_LANDS_IN_GENERATOR/why.md",
     "docs/process/map-work-checklist.md",
-    "docs/records/review-ledger/2026-12-146.md",
     "map-data/CLAUDE.md",
     "pool/CLAUDE.md",
     "pool/country-shrines/hoshigaoka-shrine/hoshigaoka-shrine.notes.md",

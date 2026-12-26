@@ -95,6 +95,7 @@ impl Agent {
         let own = |f: &String| within.is_some_and(|(name, _)| name.starts_with(f));
         self.feature.as_ref().is_some_and(own)
             || path.starts_with("docs/records/")
+            || l7r_text::logs_dir::holds(path)
             || (self.kind == "verdict-apply" && decision)
     }
 }

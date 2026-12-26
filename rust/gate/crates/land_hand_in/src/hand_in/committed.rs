@@ -1,18 +1,20 @@
 // Steps 6 to 8 of the hand-in (`hand_in.rs`'s doc): the markers, the first pass, the hand-in's own tick (`own_tick.rs`), the commit
 // on the base, the swap onto `staging` and the keep.
 
+use std::path::Path;
 use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
 use l7r_gate_land_filing::fast_track::{self, Track};
 use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
 use l7r_text::builder_pool::Base;
+use l7r_text::logs_dir;
 
 use super::super::unfinished::lines;
 use super::{
     claims_owed, copied, decisions, direct, generated, late, must, own_tick, page, past_filing,
-    plan, rerun, rows, said, settled, staged, staging, stepped, unclosed, unreviewed, Asked,
-    FirstPass, Hand,
+    plan, relocated, rerun, rows, said, settled, staged, staging, stepped, unclosed, unreviewed,
+    Asked, FirstPass, Hand,
 };
 
 // The tree as the hand-in shows it in its lines, and the base's short sha.
@@ -89,7 +91,7 @@ pub(super) fn committed(
     Ok(reply)
 }
 
-// The work staged, its paths; refused where a conflict's markers stand in one of them. The `settle` line stepped from `began`.
+// The work staged, its paths; refused where a conflict's markers stand in one of them, or one is a log at the path it left. The `settle` line stepped from `began`.
 fn unmarked(hand: &Hand, began: SystemTime) -> Result<Result<Vec<String>, Reply>, String> {
     let (tree, again) = (hand.tree.display().to_string(), rerun(hand));
     staging::all(&hand.tree)?;
@@ -104,8 +106,22 @@ fn unmarked(hand: &Hand, began: SystemTime) -> Result<Result<Vec<String>, Reply>
     if let Some(path) = staged.iter().find(marked) {
         return Ok(Err(settled(hand.f, began, said(format!("hand-in: refused - nothing committed: a conflict's markers stand in {path} of {tree}; resolve them, then run it again: {again}\n"), 2))));
     }
+    let strays = strayed(&hand.tree, &staged).join(" ");
+    if !strays.is_empty() {
+        let moved = relocated::VAR;
+        return Ok(Err(settled(hand.f, began, said(format!("hand-in: refused - nothing committed: {tree} holds a log at its old path, which nothing reads; for each <old>=<new> below, add the old file's new rows to the new path and delete the old file, then run it again with {moved}=\"{strays}\" added: {again}\n"), 2))));
+    }
     stepped(hand.f, "settle", began, 0);
     Ok(Ok(staged))
+}
+
+// Each file of `staged` that `tree` holds at the path a log has left, as `<old path>=<new path>`, the form `MOVED=` takes. A tree taken
+// before the move may still write one there.
+// PROCESS: DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it
+fn strayed(tree: &Path, staged: &[String]) -> Vec<String> {
+    let held = staged.iter().filter(|p| tree.join(p).is_file());
+    held.filter_map(|p| Some(format!("{p}={}", logs_dir::moved(p)?)))
+        .collect()
 }
 
 // What the hand-in writes into its tree before its first pass reads it (`staged` the work's paths), and its commit's message. The

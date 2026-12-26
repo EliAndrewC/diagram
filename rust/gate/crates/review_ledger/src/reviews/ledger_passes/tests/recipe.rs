@@ -54,7 +54,7 @@ mod e2e {
             ),
         );
         let top = git(root, &["rev-parse", "--show-toplevel"]);
-        let ledger = format!("[reviews][ledger-owed][--ledger][{top}/docs/records/review-ledger]");
+        let ledger = format!("[reviews][ledger-owed][--ledger][{top}/.tooling/logs/review-ledger]");
         // no WRITE=: the listing alone
         assert_eq!(ledger_owed(root, &[]), (Some(0), vec![ledger.clone()]));
         // WRITE=: the folder and --write two words, the note whole

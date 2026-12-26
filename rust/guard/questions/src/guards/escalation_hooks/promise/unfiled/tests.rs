@@ -263,7 +263,7 @@ fn a_running_agent_passes_its_own_work_alone() {
     );
     // the same for an edit, and the cycle's ledger rows pass
     write(&d, TASKS, "- [ ] T02 two, corrected\n");
-    write(&d, "docs/records/review-ledger/2026-12.md", "| a row |\n");
+    write(&d, ".tooling/logs/review-ledger/2026-12.md", "| a row |\n");
     git(&d, &["add", "docs"]);
     assert_eq!(stop(&d, "Done.", &mine), "");
     assert!(stop(&d, "Done.", &other).contains(TASKS));

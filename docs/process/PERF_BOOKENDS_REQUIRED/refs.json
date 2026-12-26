@@ -2,6 +2,8 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-119.md",
+    ".tooling/logs/review-ledger/2026-12-139.md",
     "docs/process/PERF_CALL_COUNTS_GATED/refs.json",
     "docs/process/PERF_CALL_COUNTS_GATED/why.md",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
@@ -10,9 +12,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-24/citation-trials/PERF_BOOKENDS_REQUIRED.md",
-    "docs/records/review-ledger/2026-12-119.md",
-    "docs/records/review-ledger/2026-12-139.md"
+    "docs/records/measurements/2026-12-24/citation-trials/PERF_BOOKENDS_REQUIRED.md"
   ],
   "names": [
     {

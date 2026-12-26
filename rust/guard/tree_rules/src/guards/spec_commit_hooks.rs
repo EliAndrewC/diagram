@@ -13,7 +13,7 @@
 // carries them) and the command that unstages a path staged by mistake. Every other session's and agent's commit passes, as does
 // `SPEC_COMMIT_OK="<reason>"` in the command, which is recorded.
 //
-// Neither agent commits the review ledger (`docs/records/review-ledger/`) by git: two cycles side by side append rows to the one
+// Neither agent commits the review ledger (`.tooling/logs/review-ledger/`) by git: two cycles side by side append rows to the one
 // working-tree ledger, and a pathspec commit of it takes the other's uncommitted rows too. `spec-cycle`'s rows are committed by
 // `make ledger-owed ... COMMIT=`, its own rows alone, which the refusal names; it gives the git commands, with the escape, for
 // rows already written.

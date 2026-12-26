@@ -31,6 +31,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/history.md",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
@@ -41,7 +42,6 @@
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
-    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/task_brief/src/builder_brief/taking.rs",
     "rust/gate/crates/task_brief/src/tree_tests/rehand.rs",
     "rust/gate/crates/task_tree/src/builder_tree/grow.rs",

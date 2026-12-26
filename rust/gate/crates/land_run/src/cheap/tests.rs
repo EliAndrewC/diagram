@@ -201,7 +201,7 @@ fn the_first_pass_commits_no_record_of_its_own() {
     let fx = fx("cheap-records");
     let d = fx.root.join("specs/449-x");
     *fx.answers.ledger_writes.borrow_mut() =
-        Some(fx.root.join("docs/records/review-ledger/2026-11.md"));
+        Some(fx.root.join(".tooling/logs/review-ledger/2026-11.md"));
     // a real Makefile and a stale page, committed: a landing leaves the page as it stands, the hand-in's to write
     put(&fx.root, "Makefile", "a:   ## [tests] a target\n\techo a\n");
     put(&fx.root, "docs/generated/make-targets.html", "stale\n");

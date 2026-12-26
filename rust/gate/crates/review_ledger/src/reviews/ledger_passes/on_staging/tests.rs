@@ -7,7 +7,7 @@ use super::super::cli;
 use super::super::tests::{args, pass, world, HEAD};
 use super::still_owed;
 
-const L: [&str; 2] = ["--ledger", "docs/records/review-ledger.md"];
+const L: [&str; 2] = ["--ledger", ".tooling/logs/review-ledger.md"];
 const ROW: &str = "| 2026-11-01 | glyph-check | s | PASS | - | nothing | - | nothing | 5 s | 1k in (0k cached) / 0.5k out |\n";
 
 #[test]
@@ -26,10 +26,10 @@ fn a_row_filed_onto_staging_answers_a_landing_s_and_a_filing_s_refusal_and_not_a
     // the row stands on `staging`, the landing's own ledger still without it
     put(
         &env.cwd,
-        "docs/records/review-ledger/2026-11.md",
+        ".tooling/logs/review-ledger/2026-11.md",
         &format!("{HEAD}{ROW}"),
     );
-    gits(&env.cwd, "git add docs/records/review-ledger && git commit -qm rows && git update-ref refs/heads/staging HEAD");
+    gits(&env.cwd, "git add .tooling/logs/review-ledger && git commit -qm rows && git update-ref refs/heads/staging HEAD");
     let got = cli(&landing, &env);
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
     // the session's filing takes the row there too

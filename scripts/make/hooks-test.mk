@@ -123,18 +123,18 @@ hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each 
 	if ! "$$root/scripts/gates/l7r-gate.sh" check rust-tooling --root "$$root"; then fail="$$fail rust-tooling"; fi; \
 	: "NO SHELL FILE PIPES INTO AN EARLY-EXIT GREP (feature 451 T253): under pipefail the writer died of SIGPIPE when grep -q exited on its match, and a present line read absent - every suite and script, here where no unchanged suite skips it"; \
 	if ! "$$root/scripts/gates/l7r-gate.sh" check pipe-race --root "$$root"; then fail="$$fail pipe-race"; fi; \
-	: "EVERY GUARD MESSAGE WITHIN ITS BUDGET AND REVIEWED (feature 451 T170): the suites' renderings against docs/records/guard-messages.tsv"; \
+	: "EVERY GUARD MESSAGE WITHIN ITS BUDGET AND REVIEWED (feature 451 T170): the suites' renderings against .tooling/logs/guard-messages.tsv"; \
 	: "... IN THE FULL RUN ONLY (feature 462 T603; the GM 2026-11-29: \"Landing on main with an unchecked warning is indeed bad. I don't know whether or not we need to get it earlier than that\"): the message check is a review, asked where the task review is (461 FR-012), so the correctness tier's HOOKS_OWN run skips it and the full run - make done, the develop-to-main promotion - asks it; three of the night's correctness-tier reds were this step alone"; \
 	if [ -z "$(HOOKS_OWN)" ]; then \
 	  if ! "$$root/scripts/hooks/l7r-guard.sh" messages gather "$$work/rendered" "$$HOOKS_MESSAGES" "$$work/held"; then fail="$$fail guard-messages-store"; fi; \
-	  if ! "$$root/scripts/hooks/l7r-guard.sh" messages check "$$HOOKS_MESSAGES" "$$root/docs/records/guard-messages.tsv"; then fail="$$fail guard-messages"; fi; \
+	  if ! "$$root/scripts/hooks/l7r-guard.sh" messages check "$$HOOKS_MESSAGES" "$$root/$(LOGS)/guard-messages.tsv"; then fail="$$fail guard-messages"; fi; \
 	fi; \
 	if [ -n "$$fail" ]; then printf '\n\033[1mhooks-test FAILED:%s\033[0m\n\n' "$$fail"; exit 1; fi; \
 	: "THE CORRECTNESS TIER'S STAMP (464 T65 part 2; the session's ruling, the record silent: the algorithmically safe route): a HOOKS_OWN run writes the hooks stamp only where every suite ran green here or is unchanged at its own key, never with a changed suite unrun, and only where the guard-messages check is green too, asked without failing the run (462 T603 keeps that red to the full run); the stamp skips the full run at make done and the batch gate, the area's key naming each file by its path in the tree so the lane's tree reads the stamp the tier's tree wrote"; \
 	if [ -n "$(HOOKS_OWN)" ]; then why=""; \
 	  [ "$$unpicked" = 0 ] || why="$$unpicked suite(s) whose key moved but whose hook did not change since $(HOOKS_OWN) not run"; \
 	  [ "$$across" = 0 ] || why="$$across suite(s) kept across a fix-up, not run on the fixed code"; \
-	  if [ -z "$$why" ]; then { "$$root/scripts/hooks/l7r-guard.sh" messages gather "$$work/rendered" "$$HOOKS_MESSAGES" "$$work/held" && "$$root/scripts/hooks/l7r-guard.sh" messages check "$$HOOKS_MESSAGES" "$$root/docs/records/guard-messages.tsv"; } > "$$work/messages.log" 2>&1 || why="the guard-messages check is red here - the full make hooks-test names it"; fi; \
+	  if [ -z "$$why" ]; then { "$$root/scripts/hooks/l7r-guard.sh" messages gather "$$work/rendered" "$$HOOKS_MESSAGES" "$$work/held" && "$$root/scripts/hooks/l7r-guard.sh" messages check "$$HOOKS_MESSAGES" "$$root/$(LOGS)/guard-messages.tsv"; } > "$$work/messages.log" 2>&1 || why="the guard-messages check is red here - the full make hooks-test names it"; fi; \
 	  [ ! -e "$$work/other-build" ] || why="run on develop's kept tools, other code than this tree's"; \
 	  [ ! -e "$$work/moved" ] || why="$$moved"; \
 	  [ -n "$$why" ] || "$$root/scripts/gates/l7r-gate.sh" stamp --write hooks "$$ranat" || why="$$moved"; \

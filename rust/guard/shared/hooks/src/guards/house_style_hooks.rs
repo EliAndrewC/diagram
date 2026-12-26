@@ -363,7 +363,7 @@ fn correct_plain(text: &str) -> (String, Vec<String>) {
         }
     }
     // each word in a code span, which names it: a notice that quoted a British word bare would put it into every record that
-    // keeps the notice (`docs/records/guard-messages.tsv`), and the push's delta check reads those
+    // keeps the notice (`.tooling/logs/guard-messages.tsv`), and the push's delta check reads those
     let rows = rows(&text);
     if rows.is_empty() {
         return (text, notes);

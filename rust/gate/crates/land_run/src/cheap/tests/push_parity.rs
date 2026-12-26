@@ -286,13 +286,13 @@ fn the_landing_s_write_takes_its_own_pass_and_leaves_an_untraced_one_owed() {
     let heading = l7r_records::ledger::MEASURED_HEADING;
     put(
         &root,
-        "docs/records/review-ledger.md",
+        ".tooling/logs/review-ledger.md",
         &format!("{heading}\n\n"),
     );
     put(&root, "passes.jsonl", &[own, other].concat());
     let (log, ledger) = (
         root.join("passes.jsonl"),
-        root.join("docs/records/review-ledger.md"),
+        root.join(".tooling/logs/review-ledger.md"),
     );
     let (log, ledger) = (log.to_string_lossy(), ledger.to_string_lossy());
     let none = root.join("no-transcripts");
@@ -319,7 +319,7 @@ fn the_landing_s_write_takes_its_own_pass_and_leaves_an_untraced_one_owed() {
         &wrote.stdout,
         "ledger-owed: 1 row(s) written for feature 449",
     );
-    let rows = std::fs::read_to_string(root.join("docs/records/review-ledger.md")).unwrap();
+    let rows = std::fs::read_to_string(root.join(".tooling/logs/review-ledger.md")).unwrap();
     has(&rows, "| quote-check |");
     has(&rows, "see reply");
     let left = ask(&["--refuse"]);

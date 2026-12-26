@@ -5,7 +5,7 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "the port switch is thrown back to integrated and every row of docs/records/deferred-reviews.jsonl is reviewed"
+      "case": "the port switch is thrown back to integrated and every row of .tooling/logs/deferred-reviews.jsonl is reviewed"
     },
     {
       "kind": "event",

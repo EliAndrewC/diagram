@@ -193,7 +193,7 @@ fn a_feature_closed_while_a_batch_runs_is_on_develop_at_once_and_the_batch_is_pr
             "# Report\n\nDone.\n".to_owned(),
         ),
         (
-            "docs/records/review-ledger/2026-12.md".to_owned(),
+            ".tooling/logs/review-ledger/2026-12.md".to_owned(),
             "| a row |\n".to_owned(),
         ),
     ];

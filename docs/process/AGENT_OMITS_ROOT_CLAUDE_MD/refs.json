@@ -16,12 +16,12 @@
   ],
   "named_by": [
     ".claude/agents/builder.md",
+    ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/CLAUDE.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/why.md",
     "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
     "docs/process/FOLDER_GUIDE_IS_AN_INDEX/refs.json",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/checks/src/checks/documents/agent_models.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/builder.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/builder/tests.rs"

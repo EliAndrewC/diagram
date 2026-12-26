@@ -27,8 +27,10 @@ fn a_month_file_is_named_by_its_month_and_part() {
     assert_eq!(name("2026-11", 4), "2026-11-4.md");
     assert!(is_ledger(&format!("{DIR}/2026-12-2.md")));
     assert!(!is_ledger(&format!("{DIR}/README.md")));
-    assert!(!is_ledger("docs/records/review-ledger.md"));
-    assert!(!is_ledger("docs/records/review-ledgers/2026-12.md"));
+    // the path a commit from before the folder moved gives
+    assert!(is_ledger("docs/records/review-ledger/2026-12-2.md"));
+    assert!(!is_ledger(".tooling/logs/review-ledger.md"));
+    assert!(!is_ledger(".tooling/logs/review-ledgers/2026-12.md"));
 }
 
 #[test]

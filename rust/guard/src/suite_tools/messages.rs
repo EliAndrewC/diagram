@@ -1,7 +1,7 @@
 // Every guard message is held to a budget, and each wording is reviewed once. The text itself is read, since a comment beside a
 // message drifts from the text it describes: each refusal, block and notice a guard suite renders (`protocol::keep`, under
 // `tests/hooks/hookrun.sh`) is held to its kind's budget, and its wording - the text with its paths, ids and numbers masked, keyed by
-// the SHA-256 of guard, kind and that text - must have a verdict in `docs/records/guard-messages.tsv`: `PASS` from the `message-check`
+// the SHA-256 of guard, kind and that text - must have a verdict in `.tooling/logs/guard-messages.tsv`: `PASS` from the `message-check`
 // agent (`.claude/agents/message-check.md`), or `BASELINE`, a wording left unreviewed on purpose. A new or changed wording is owed
 // that review; past its budget it passes only where the review rules every word needed. A message that grows with a list is held at its
 // worst case too, many items, rendered by [`worst`] beside the suites' renderings. A message that types a run time is refused whatever

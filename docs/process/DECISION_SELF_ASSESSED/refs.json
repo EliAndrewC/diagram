@@ -105,6 +105,7 @@
   "named_by": [
     ".claude/agents/process-assessor.md",
     ".claude/agents/process-measurer.md",
+    ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
@@ -115,7 +116,6 @@
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/process-idents/part-1.md",
     "docs/process/process-idents/part-2.md",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/new_layout.rs",

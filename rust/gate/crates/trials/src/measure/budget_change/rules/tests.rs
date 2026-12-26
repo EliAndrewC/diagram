@@ -102,13 +102,13 @@ fn an_accept_names_the_stage_or_its_form() {
     assert!(accepted_by(Path::new("/"), "x", "web", "ask:p").is_err(),);
     put(
         &d,
-        "docs/records/work-budget/a.json",
+        ".tooling/logs/work-budget/a.json",
         br#"{"summary": {"stages": {"seat": {"per": {"40": [1]}}}}}"#,
     );
     assert_eq!(today_at_40(&d, "seat"), None);
     put(
         &d,
-        "docs/records/work-budget/b.json",
+        ".tooling/logs/work-budget/b.json",
         br#"{"summary": {"stages": {"seat": {"per": {"40": {"ops": "12"}}}}}}"#,
     );
     assert_eq!(today_at_40(&d, "seat"), Some(12.0));
@@ -258,7 +258,11 @@ fn a_first_budget_is_set_only_from_a_sound_verdict() {
         .count(),
         1
     );
-    put(&d, "docs/records/work-budget/20261109T000000Z-z.json", b"{");
+    put(
+        &d,
+        ".tooling/logs/work-budget/20261109T000000Z-z.json",
+        b"{",
+    );
     // a run that does not read counts nothing today
     assert_eq!(run(&d, &args(&SEAT, &ITEMS)).code, 0,);
 }
@@ -476,7 +480,7 @@ fn a_lowering_never_raises() {
         ),
     );
     assert_eq!(lowered.code, 0, "{lowered:?}");
-    let log = std::fs::read_to_string(d.join("docs/records/work-budget-changes.jsonl")).unwrap();
+    let log = std::fs::read_to_string(d.join(".tooling/logs/work-budget-changes.jsonl")).unwrap();
     assert!(log.lines().last().unwrap().ends_with("\"what\": \"lowered\", \"phase\": \"web\", \"from\": {\"20\": 100.0, \"40\": 100.0, \"80\": 100.0}, \"to\": {\"20\": 50.0, \"40\": 50.0, \"80\": 50.0}, \"verdict\": \"specs/x/phases/web.verdict-1.txt\"}"), "{log}");
     edit(&d, |t| {
         t["stages"]["web"]
@@ -564,7 +568,7 @@ fn a_raise_names_its_missed_work_and_its_second_sound() {
             json!("specs/x/phases/sound2.txt")
         )
     );
-    let log = std::fs::read_to_string(d.join("docs/records/work-budget-changes.jsonl")).unwrap();
+    let log = std::fs::read_to_string(d.join(".tooling/logs/work-budget-changes.jsonl")).unwrap();
     assert!(log.lines().last().unwrap().ends_with("\"verdict\": \"specs/x/phases/seat.verdict-1.txt\", \"missed\": [\"the ribbon\", \"the  crossings\"]}"), "{log}");
     // the first figure stands across raises
     assert_eq!(raise("15", &[]).code, 1, "15 is no raise on 300");
@@ -640,7 +644,7 @@ fn a_change_takes_the_gms_words_and_repoints() {
         table(&d)["stages"]["web"],
         json!({"status": "budgeted", "per_thing": 4.0, "exponent": 0.7, "derivation": "specs/x/phases/web.derivation.md", "verdict": "specs/x/phases/seat.verdict-1.txt", "items_at_20": 5, "items_at_40": 8, "items_at_80": 10})
     );
-    let log = std::fs::read_to_string(d.join("docs/records/work-budget-changes.jsonl")).unwrap();
+    let log = std::fs::read_to_string(d.join(".tooling/logs/work-budget-changes.jsonl")).unwrap();
     assert!(log.lines().last().unwrap().ends_with("\"what\": \"stage\", \"phase\": \"web\", \"from\": {\"per_thing\": 10.0, \"exponent\": 0.1, \"items_at_20\": 10, \"items_at_40\": 10}, \"to\": {\"per_thing\": 4.0, \"exponent\": 0.7, \"items_at_20\": 5, \"items_at_40\": 8}, \"words\": \"the GM said so\"}"), "{log}");
     assert_eq!(run(&d, &["change", "seat", "1", "--words", "a b c"]).stderr, "budget-change: `seat` has no budget yet - a first one is set from a SOUND verdict: make budget-set PHASE=seat PER_THING= EXPONENT= DERIVATION= VERDICT=\n");
     assert!(run(&d, &["change", "nosuch", "1", "--words", "a b c"])
@@ -704,7 +708,7 @@ fn an_arbiters_ruling_opens_an_accepted_stage_to_a_raise() {
     let st = table(&d)["stages"]["field.polder"].clone();
     let want = json!({"status": "budgeted", "per_thing": 1.0, "exponent": 0.35, "derivation": "specs/x/phases/polder.derivation.md", "verdict": "specs/x/phases/seat.verdict-1.txt", "items_at_10": 6, "items_at_20": 8, "sizes": [10, 20], "raised_on": "ask:r", "first": {"10": 5.0, "20": 5.0}});
     assert_eq!(st, want);
-    let log = std::fs::read_to_string(d.join("docs/records/work-budget-changes.jsonl")).unwrap();
+    let log = std::fs::read_to_string(d.join(".tooling/logs/work-budget-changes.jsonl")).unwrap();
     let last = log.lines().last().unwrap().to_owned();
     assert!(last.ends_with("\"what\": \"raised\", \"phase\": \"field.polder\", \"from\": {\"10\": 5.0, \"20\": 5.0}, \"to\": {\"10\": 6.0, \"20\": 8.0}, \"verdict\": \"specs/x/phases/seat.verdict-1.txt\", \"missed\": [\"the bank bands\"], \"arbiter\": \"ask:r\"}"), "{last}");
     // one raise a ruling: the stage accepted again, the same trigger opens nothing
@@ -750,7 +754,7 @@ fn a_forms_change_takes_its_items_at_10() {
     let st = table(&d)["stages"]["field.polder"].clone();
     let want = json!({"status": "budgeted", "per_thing": 1.0, "exponent": 0.35, "derivation": "specs/x/phases/polder.derivation.md", "verdict": "v", "items_at_10": 3549, "items_at_20": 4525, "sizes": [10, 20]});
     assert_eq!(st, want);
-    let log = std::fs::read_to_string(d.join("docs/records/work-budget-changes.jsonl")).unwrap();
+    let log = std::fs::read_to_string(d.join(".tooling/logs/work-budget-changes.jsonl")).unwrap();
     let last = log.lines().last().unwrap().to_owned();
     assert!(last.ends_with("\"from\": {\"per_thing\": 1.0, \"exponent\": 0.0, \"items_at_10\": 5, \"items_at_20\": 5}, \"to\": {\"per_thing\": 1.0, \"exponent\": 0.35, \"items_at_10\": 3549, \"items_at_20\": 4525}, \"words\": \"the GM said so\"}"), "{last}");
     let at_40 = change("field.polder", &["--items-at-40", "7"]).stderr;
@@ -815,8 +819,8 @@ fn the_program_and_a_broken_table() {
         "docs/settings/work-budget.json",
         b"{\"stages\": {\"seat\": {\"status\": \"unbudgeted\"}}, \"program\": {}}",
     );
-    std::fs::remove_file(d.join("docs/records/work-budget-changes.jsonl")).unwrap();
-    std::fs::create_dir_all(d.join("docs/records/work-budget-changes.jsonl")).unwrap();
+    std::fs::remove_file(d.join(".tooling/logs/work-budget-changes.jsonl")).unwrap();
+    std::fs::create_dir_all(d.join(".tooling/logs/work-budget-changes.jsonl")).unwrap();
     // a log that cannot be opened is an error
     assert_eq!(run(&d, &["program", "1", "1", "--words", "w"]).code, 1,);
 }

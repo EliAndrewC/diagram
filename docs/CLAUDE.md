@@ -11,7 +11,8 @@ another holds and does not copy it.
 - `process/` - how the work is run: the process decisions, one folder each, and the documents on worktrees, reviews, measuring and
   the container. Open it when you change how work is organized, a guard blocked you, or a check names an ident.
 - `instructions/` - what a builder, a page session and the main session are told at their start; read by the tools that start them.
-- `records/` - what happened: the review ledger, measurements, logs. Open it for the evidence a decision cites.
+- `records/` - what happened: measurements and session records. Open it for the evidence a decision cites. The logs the tools
+  write, the review ledger among them, are in `.tooling/logs/`.
 - `settings/` - the switches, policies, baselines and exemptions the tools read.
 - `generated/` - what a tool writes; never edited by hand.
 - `gm-rulings.md` - rulings of the GM's that no feature's `request.md` holds.

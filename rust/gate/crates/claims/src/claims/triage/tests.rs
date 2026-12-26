@@ -734,7 +734,7 @@ fn with_no_kept_words_a_section_s_removed_block_is_found_in_its_history() {
 }
 
 // The same hand edit put back, triaged in another clone: the snapshot's words recorded, then the clone's own `.git` blob map gone (a
-// fresh clone holds none). The words live in the repository beside the index (`docs/records/claims-section-words.jsonl`), so putting the
+// fresh clone holds none). The words live in the repository beside the index (`.tooling/logs/claims-section-words.jsonl`), so putting the
 // edit back still forces nothing; kept only in the clone, they would be lost here and both claims forced.
 #[test]
 fn a_section_snapshot_s_words_live_in_the_repository_so_another_clone_forces_nothing() {
@@ -873,6 +873,16 @@ fn a_pruned_block_s_words_are_found_in_the_kept_words_history() {
         super::section_words(&root, "map-data/buildings/drawing.md", "Walls", &one)[&digest(&[b])],
         b
     );
+    // words that only a commit from before the logs moved holds, at the path they then had
+    let c = "C row, kept at the old path.";
+    let old = l7r_text::logs_dir::before(super::kept::SECTION_WORDS).unwrap();
+    put(&root, &old, &line(c));
+    commit(&root, "kept before the move");
+    std::fs::remove_file(root.join(&old)).unwrap();
+    commit(&root, "moved");
+    let one: HashSet<String> = [digest(&[c])].into();
+    let got = super::section_words(&root, "docs/guidance/maps/buildings.md", "Walls", &one);
+    assert_eq!(got[&digest(&[c])], c);
 }
 
 // A split procedure document's removed words are found in the history of its parts: an edit that touched a part alone is read at that

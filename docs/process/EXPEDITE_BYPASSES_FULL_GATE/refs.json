@@ -15,6 +15,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/history.md",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/refs.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
@@ -28,7 +29,6 @@
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
     "docs/process/claims-blocks.json",
-    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/ci/src/ci/gated.rs",
     "rust/gate/crates/ci/src/ci/gated/tests.rs",
     "rust/gate/crates/lane_tier/src/develop_fix.rs",

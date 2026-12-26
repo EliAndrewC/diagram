@@ -111,6 +111,8 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-131.md",
+    ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/why.md",
@@ -128,8 +130,6 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-25/citation-trials/STALLED_SESSION_MARKED.md",
-    "docs/records/review-ledger/2026-12-131.md",
-    "docs/records/review-ledger/2026-12-148.md",
     "rust/guard/run_state/src/guards/stall_watchdog_hooks.rs",
     "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass.rs",
     "rust/guard/run_state/src/guards/stall_watchdog_hooks/pass/lane_watch.rs",

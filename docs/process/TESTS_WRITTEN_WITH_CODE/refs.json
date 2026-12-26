@@ -35,6 +35,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/instructions/builder-report-format.md",
     "docs/instructions/builder/common.md",
     "docs/instructions/builder/fix.md",
@@ -49,7 +50,6 @@
     "docs/process/audits/red-first-dropped.md",
     "docs/process/reviewer-notes/part-17.md",
     "docs/process/rust-code.md",
-    "docs/records/review-ledger/2026-12-146.md",
     "map-data/CLAUDE.md",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests.rs",

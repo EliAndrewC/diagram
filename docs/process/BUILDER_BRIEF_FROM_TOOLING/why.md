@@ -19,7 +19,7 @@ rules and prints the standing block, and the guard asks only that the block's ma
   and a repair is one fix of what was built from it.
 - `built_already_refused`: a task can be filed for work a repair or a fix-up has already done, and its builder would only withdraw it, the
   handout wasted. The command reads two forms of evidence, the ones the tools can check: a `repair r<n>` whose hand-in stands on
-  `staging`, `develop` or `origin/main`, and a guard message's key with a `PASS` in `docs/records/guard-messages.tsv`. A line can also
+  `staging`, `develop` or `origin/main`, and a guard message's key with a `PASS` in `.tooling/logs/guard-messages.tsv`. A line can also
   name a repair to say what went wrong, so a repair counts only where the line's opening clause names it or the line says it will `fix`
   it, and not where the line says it was left open, where the repair's commit touches none of the files the line names, where the
   feature's tasks did not name it yet as it was handed in, or where it only took main into `staging`. The marks that end the opening

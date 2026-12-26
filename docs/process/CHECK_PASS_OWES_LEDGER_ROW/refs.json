@@ -129,6 +129,9 @@
   "named_by": [
     ".claude/agents/spec-cycle.md",
     ".claude/agents/tier-cycle.md",
+    ".tooling/logs/review-ledger/2026-12-147.md",
+    ".tooling/logs/review-ledger/2026-12-149.md",
+    ".tooling/logs/review-ledger/2026-12-61.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
@@ -157,9 +160,6 @@
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
-    "docs/records/review-ledger/2026-12-147.md",
-    "docs/records/review-ledger/2026-12-149.md",
-    "docs/records/review-ledger/2026-12-61.md",
     "rust/gate/crates/checks/src/checks/ledger_readers.rs",
     "rust/gate/crates/checks/src/checks/ledger_readers/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",
@@ -206,7 +206,7 @@
   "names": [
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/CLAUDE.md",
-      "name": "docs/records/review-ledger"
+      "name": ".tooling/logs/review-ledger"
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/CLAUDE.md",
@@ -454,7 +454,7 @@
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/CLAUDE.md",
-      "name": "docs/records/review-ledger"
+      "name": ".tooling/logs/review-ledger"
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/results/2026-12-22T23-18-52Z/firings.txt",

@@ -27,6 +27,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CONFLICT_MARKERS_NEVER_STAGED/refs.json",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
@@ -44,7 +45,6 @@
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/claims-blocks.json",
     "docs/records/perf-log.md",
-    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/land_carry/src/carry/ledger.rs",
     "rust/gate/crates/land_carry/src/carry/ledger/tests.rs",
     "rust/gate/crates/land_carry/src/carry/tests/appended.rs",

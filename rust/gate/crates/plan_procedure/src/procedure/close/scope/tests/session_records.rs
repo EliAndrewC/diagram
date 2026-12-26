@@ -78,8 +78,8 @@ fn a_session_commit_s_specs_and_reviewer_notes_are_not_the_task_s_work() {
 fn the_ledger_rows_a_hand_in_writes_are_in_scope() {
     let root = repo();
     let dir = feature_at(&root, None, "375-x");
-    let ledger = "docs/records/review-ledger/2026-12-38.md";
-    let fresh = "docs/records/review-ledger/2026-12-39.md";
+    let ledger = ".tooling/logs/review-ledger/2026-12-38.md";
+    let fresh = ".tooling/logs/review-ledger/2026-12-39.md";
     let head = |n| l7r_records::ledger::folder::head("2026-12", n);
     let (a, b) = (ledger_row("T85"), ledger_row("T86"));
     let one = format!("{}{a}\n", head(38));
@@ -133,8 +133,8 @@ fn the_records_the_claims_triages_write_are_in_scope() {
         "docs/process/claims-blocks.json",
         "docs/generated/claims-index.json",
         "docs/generated/claims-pages.json",
-        "docs/records/claims-section-words.jsonl",
-        "docs/records/claims-triage-skips.jsonl",
+        ".tooling/logs/claims-section-words.jsonl",
+        ".tooling/logs/claims-triage-skips.jsonl",
     ] {
         assert!(scope.by_path(r), "{r}");
     }
@@ -148,8 +148,8 @@ fn a_ledger_row_moved_whole_to_another_month_file_is_in_scope() {
     let root = repo();
     let dir = feature_at(&root, None, "375-x");
     let (full, next) = (
-        "docs/records/review-ledger/2026-12-50.md",
-        "docs/records/review-ledger/2026-12-51.md",
+        ".tooling/logs/review-ledger/2026-12-50.md",
+        ".tooling/logs/review-ledger/2026-12-51.md",
     );
     let part = |n, rows: &[&str]| {
         let head = l7r_records::ledger::folder::head("2026-12", n);

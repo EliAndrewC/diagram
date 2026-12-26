@@ -1,7 +1,7 @@
 // A TASK WHOSE OWN LINE NAMES ITS STANDING EVIDENCE OF BEING BUILT is refused, since its builder would only withdraw it and the
 // handout would be wasted. A task can be filed for work that is already done:
 //
-// - a task asks the review of a guard message whose key a fix-up has recorded PASS in `docs/records/guard-messages.tsv`, in a tree
+// - a task asks the review of a guard message whose key a fix-up has recorded PASS in `.tooling/logs/guard-messages.tsv`, in a tree
 //   that never held the filing;
 // - a box made of a task's late note names the repair meant to build it - "T<n>'s rebuild (repair r<n>)" - which was handed in
 //   before the box was made.
@@ -33,7 +33,7 @@ use l7r_queue::builder_queue::memo;
 use crate::git;
 
 // The guard messages' record, relative to the clone's top (`make guard-messages`).
-const MESSAGES: &str = "docs/records/guard-messages.tsv";
+const MESSAGES: &str = l7r_text::logs_dir::GUARD_MESSAGES;
 // The branches a repair's done commit is looked for on, in order, as the ranking places a hand-in (`policy::on_main`).
 const BRANCHES: [(&str, &str); 3] = [
     ("refs/heads/staging", "staging"),

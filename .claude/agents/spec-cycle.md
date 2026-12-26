@@ -179,7 +179,7 @@ drafter and judge read one text (`docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.
      `AGENT=` writes only those passes and leaves the session's other owed passes to their own writes (464 T87) - by id, since a later
      round's prompt is rewritten into MODE 3 and no one prompt head names every round; never run `WRITE=` without it, which writes every
      owed pass of the session with your words. `COMMIT=` commits the rows it wrote and nothing else: another cycle's uncommitted rows in
-     the same ledger stay in the tree for that cycle (467 T42), which a `git commit -- docs/records/review-ledger/` would take whole. Never
+     the same ledger stay in the tree for that cycle (467 T42), which a `git commit -- .tooling/logs/review-ledger/` would take whole. Never
      commit the ledger by hand.
    - The task line, where `TASK` is given: read its line in `specs/open/features/<feature dir>/tasks.md` and the amendment's diff. Where the line
      names a requirement, decision or scope the amendment changed - an FR id renumbered, a scope widened or narrowed, a figure the

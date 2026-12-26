@@ -15,6 +15,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-100.md",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/CLAUDE.md",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/history.md",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
@@ -38,8 +39,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-24/citation-trials/CONCERN_NEEDS_OWN_IDENT.md",
-    "docs/records/review-ledger/2026-12-100.md"
+    "docs/records/measurements/2026-12-24/citation-trials/CONCERN_NEEDS_OWN_IDENT.md"
   ],
   "names": [
     {

@@ -37,7 +37,7 @@ const RECORDS: [&str; 3] = [
     "docs/generated/claims-index.json",
     "docs/generated/claims-pages.json",
     // a procedure section's kept words, beside its snapshot
-    "docs/records/claims-section-words.jsonl",
+    l7r_text::logs_dir::SECTION_WORDS,
 ];
 const FEATURE_RECORDS: [&str; 5] = [
     "found.jsonl",
@@ -149,7 +149,7 @@ fn is_rulings(path: &str) -> bool {
 fn plainly_unseen(change: &Change, active: &BTreeSet<String>) -> bool {
     let (path, old, new) = change;
     old == new
-        || RECORDS.contains(&path.as_str())
+        || RECORDS.contains(&&*l7r_text::logs_dir::today(path))
         // the review ledger's month files
         || l7r_records::ledger::folder::is_ledger(path)
         || active.contains(path)

@@ -333,29 +333,29 @@ echo "34. both pulls of main merge the review ledger by row: a row both sides ap
 # red first (2026-11-29): git's union of the same three files wrote the shared row twice, on both pulls (65ebf1d46b's shape)
 D=$(topology ledger)
 c="$D/main/.worktrees/c"
-( cd "$D/seed" && mkdir -p docs/settings docs/records/review-ledger && printf '# ledger\n\n| date | check |\n|---|---|\n| r0 | base |\n' > docs/records/review-ledger/2026-10.md \
-  && echo 'docs/records/review-ledger/*.md merge=union' > .gitattributes && git add -A && git commit -qm ledger && git push -q "$D/github.git" HEAD:main )
+( cd "$D/seed" && mkdir -p docs/settings .tooling/logs/review-ledger && printf '# ledger\n\n| date | check |\n|---|---|\n| r0 | base |\n' > .tooling/logs/review-ledger/2026-10.md \
+  && echo '.tooling/logs/review-ledger/*.md merge=union' > .gitattributes && git add -A && git commit -qm ledger && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "sync-in takes the ledger" 0 $?
 # sync-in's pull: the clone and main each append the same pass beside a row of their own
-printf '| a | clone |\n| s | both |\n' >> "$c/docs/records/review-ledger/2026-10.md" && git -C "$c" commit -qam "clone rows"
-( cd "$D/seed" && printf '| s | both |\n| b | main |\n' >> docs/records/review-ledger/2026-10.md && git commit -qam "main rows" && git push -q "$D/github.git" HEAD:main )
+printf '| a | clone |\n| s | both |\n' >> "$c/.tooling/logs/review-ledger/2026-10.md" && git -C "$c" commit -qam "clone rows"
+( cd "$D/seed" && printf '| s | both |\n| b | main |\n' >> .tooling/logs/review-ledger/2026-10.md && git commit -qam "main rows" && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "sync-in over both sides' rows" 0 $?
-[ "$(grep -c '^| s | both |$' "$c/docs/records/review-ledger/2026-10.md")" = 1 ] && yes_ || no_ "sync-in's pull wrote the shared row twice: $(cat "$c/docs/records/review-ledger/2026-10.md")"
-grep -q '^| a | clone |$' "$c/docs/records/review-ledger/2026-10.md" && grep -q '^| b | main |$' "$c/docs/records/review-ledger/2026-10.md" && yes_ || no_ "sync-in's pull lost a side's row"
+[ "$(grep -c '^| s | both |$' "$c/.tooling/logs/review-ledger/2026-10.md")" = 1 ] && yes_ || no_ "sync-in's pull wrote the shared row twice: $(cat "$c/.tooling/logs/review-ledger/2026-10.md")"
+grep -q '^| a | clone |$' "$c/.tooling/logs/review-ledger/2026-10.md" && grep -q '^| b | main |$' "$c/.tooling/logs/review-ledger/2026-10.md" && yes_ || no_ "sync-in's pull lost a side's row"
 # the push's locked pull: the same again, main moved between the clone's last sync and its push
-( cd "$D/seed" && git pull -q "$D/github.git" main && printf '| t | both |\n| d | main |\n' >> docs/records/review-ledger/2026-10.md && git commit -qam "main rows 2" && git push -q "$D/github.git" HEAD:main )
-printf '| e | clone |\n| t | both |\n' >> "$c/docs/records/review-ledger/2026-10.md" && git -C "$c" commit -qam "clone rows 2"
+( cd "$D/seed" && git pull -q "$D/github.git" main && printf '| t | both |\n| d | main |\n' >> .tooling/logs/review-ledger/2026-10.md && git commit -qam "main rows 2" && git push -q "$D/github.git" HEAD:main )
+printf '| e | clone |\n| t | both |\n' >> "$c/.tooling/logs/review-ledger/2026-10.md" && git -C "$c" commit -qam "clone rows 2"
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "the push over both sides' rows (3: it merged into a file it touched)" 3 $?
-[ "$(grep -c '^| t | both |$' "$c/docs/records/review-ledger/2026-10.md")" = 1 ] && yes_ || no_ "the push's pull wrote the shared row twice: $(cat "$c/docs/records/review-ledger/2026-10.md")"
-[ "$(git -C "$D/github.git" show main:docs/records/review-ledger/2026-10.md | grep -c '^| t | both |$')" = 1 ] && yes_ || no_ "GitHub main holds the shared row twice"
+[ "$(grep -c '^| t | both |$' "$c/.tooling/logs/review-ledger/2026-10.md")" = 1 ] && yes_ || no_ "the push's pull wrote the shared row twice: $(cat "$c/.tooling/logs/review-ledger/2026-10.md")"
+[ "$(git -C "$D/github.git" show main:.tooling/logs/review-ledger/2026-10.md | grep -c '^| t | both |$')" = 1 ] && yes_ || no_ "GitHub main holds the shared row twice"
 # take-tip's merge in sync-in's pull's place (461 T30): the clone's committed rows and an uncommitted one, main's beside them
-( cd "$D/seed" && git pull -q "$D/github.git" main && printf '| u | both |\n| g | main |\n' >> docs/records/review-ledger/2026-10.md && git commit -qam "main rows 3" && git push -q "$D/github.git" HEAD:main )
-printf '| h | clone |\n| u | both |\n' >> "$c/docs/records/review-ledger/2026-10.md" && git -C "$c" commit -qam "clone rows 3"
-printf '| i | uncommitted |\n' >> "$c/docs/records/review-ledger/2026-10.md"
+( cd "$D/seed" && git pull -q "$D/github.git" main && printf '| u | both |\n| g | main |\n' >> .tooling/logs/review-ledger/2026-10.md && git commit -qam "main rows 3" && git push -q "$D/github.git" HEAD:main )
+printf '| h | clone |\n| u | both |\n' >> "$c/.tooling/logs/review-ledger/2026-10.md" && git -C "$c" commit -qam "clone rows 3"
+printf '| i | uncommitted |\n' >> "$c/.tooling/logs/review-ledger/2026-10.md"
 OUT=$(syncmain "$D" sync-in); check "sync-in over the dirty ledger" 0 $?
-expect_out "a pull would stop on the clone's uncommitted docs/records/review-ledger/2026-10.md"
-[ "$(git -C "$c" show HEAD:docs/records/review-ledger/2026-10.md | grep -c '^| u | both |$')" = 1 ] && yes_ || no_ "take-tip's merge wrote the shared row twice: $(git -C "$c" show HEAD:docs/records/review-ledger/2026-10.md)"
-grep -q '^| i | uncommitted |$' "$c/docs/records/review-ledger/2026-10.md" && yes_ || no_ "take-tip lost the uncommitted row"
+expect_out "a pull would stop on the clone's uncommitted .tooling/logs/review-ledger/2026-10.md"
+[ "$(git -C "$c" show HEAD:.tooling/logs/review-ledger/2026-10.md | grep -c '^| u | both |$')" = 1 ] && yes_ || no_ "take-tip's merge wrote the shared row twice: $(git -C "$c" show HEAD:.tooling/logs/review-ledger/2026-10.md)"
+grep -q '^| i | uncommitted |$' "$c/.tooling/logs/review-ledger/2026-10.md" && yes_ || no_ "take-tip lost the uncommitted row"
 }
 
 case_36() {  # 464 T135: not yet measured (about 3 s alone)

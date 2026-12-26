@@ -99,6 +99,8 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-147.md",
+    ".tooling/logs/review-ledger/2026-12-59.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/HEADLESS_SESSION_RESUMED/history.md",
@@ -124,8 +126,6 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
     "docs/records/measurements/2026-12-23/citation-trials/AGENT_STALL_REPORTED.md",
     "docs/records/measurements/2026-12-24/citation-trials/REVIEWED_TREE_FROZEN.md",
-    "docs/records/review-ledger/2026-12-147.md",
-    "docs/records/review-ledger/2026-12-59.md",
     "rust/guard/run_state/src/guards/agent_stall_hooks.rs",
     "rust/guard/run_state/src/guards/agent_stall_hooks/tests.rs",
     "rust/guard/shared/set_down/src/guards/set_down_hooks/idle.rs",

@@ -122,12 +122,13 @@ fn answered(tree: &Path, t: &Logs, x: &str, at: &str) -> bool {
         })
 }
 
-// Whether `path` is a document by where it lies: the specs, the docs but the settings the tools read, the research record, and a
+// Whether `path` is a document by where it lies: the specs, the docs but the settings the tools read, the research record, the tools' logs, and a
 // directory's `CLAUDE.md`, never compiled in (`l7r_gate_core::build::runs_in`).
 fn document(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);
     let under = |dirs: &[&str]| dirs.iter().any(|d| path.starts_with(d));
     name == "CLAUDE.md"
+        || l7r_text::logs_dir::holds(path)
         || (under(&["specs/", "docs/", "research/"]) && !l7r_text::settings_dir::holds(path))
 }
 

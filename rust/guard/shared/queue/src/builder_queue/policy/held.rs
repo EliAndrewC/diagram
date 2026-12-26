@@ -233,14 +233,15 @@ fn crate_names(at: &str, toml: &Path) -> Vec<String> {
 
 // A word with its edge punctuation, a possessive `'s` and a `:<line>` suffix taken off, so `docs/process/container.md's` and
 // `tests/gate/test_map_vocabulary.py:44` name their files.
-fn bare(word: &str) -> &str {
+// The one dot that opens a hidden folder's name stays (`.tooling/logs/x.tsv`, `.claude/agents/y.md`).
+fn bare(whole: &str) -> &str {
     let edge = |c: char| {
         matches!(
             c,
             '(' | ')' | '`' | '\'' | '"' | ',' | ';' | ':' | '.' | '[' | ']'
         )
     };
-    let mut word = word.trim_matches(edge);
+    let mut word = whole.trim_matches(edge);
     loop {
         let before = word;
         word = word
@@ -254,7 +255,14 @@ fn bare(word: &str) -> &str {
             }
         }
         if word == before {
-            return word;
+            // the edges trimmed off the front, whose last may be that dot
+            let front = whole.len() - whole.trim_start_matches(edge).len();
+            let hidden = whole[..front].ends_with('.') && !whole[..front].ends_with("..");
+            return if hidden && !word.is_empty() {
+                &whole[front - 1..front + word.len()]
+            } else {
+                word
+            };
         }
     }
 }

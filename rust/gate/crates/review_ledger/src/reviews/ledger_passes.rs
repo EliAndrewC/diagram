@@ -1,6 +1,6 @@
 // `l7r-gate reviews ledger-owed`: every pass of every check owes its row in the review ledger.
 //
-// The ledger's measured table (`docs/records/review-ledger/`) shows how often the checks find something that needs a change. A
+// The ledger's measured table (`.tooling/logs/review-ledger/`) shows how often the checks find something that needs a change. A
 // session writes no row unless something asks for it, and a check that found nothing is the easiest to forget. So the guards log
 // every check's pass when its agent returns (`checks::passes`, into `<git common dir>/check-passes.jsonl`, with its cost cells),
 // and this command says which logged passes have no row.
@@ -365,7 +365,7 @@ struct Opts<'a> {
 // `ledger-owed`, its arguments read; what the run learned of the owed passes' transcripts is kept for the next (`facts.rs`).
 fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
     let ledger = env.at(o.ledger);
-    // the ledger is `docs/records/review-ledger/`, so the repository is three up
+    // the ledger is `.tooling/logs/review-ledger/`, so the repository is three up
     let repo = resolve(&ledger)
         .parent()
         .and_then(Path::parent)
@@ -524,7 +524,7 @@ fn to_list(
 
 // The lines that name the owed passes, their count first.
 fn owed_lines(o: &Opts, owed: &[Pass]) -> String {
-    let mut said = format!("ledger-owed: {} check pass(es) have no row in docs/records/review-ledger.md's measured table - write them from each agent's reply: make ledger-owed WRITE=\"<where you recorded what you did>\"; or add each by hand, filling the ?s:\n", owed.len());
+    let mut said = format!("ledger-owed: {} check pass(es) have no row in .tooling/logs/review-ledger/'s measured table - write them from each agent's reply: make ledger-owed WRITE=\"<where you recorded what you did>\"; or add each by hand, filling the ?s:\n", owed.len());
     // PROCESS: GUARD_MESSAGE_TERSE.list_capped
     // Under `--brief` the notice is the count, the first row and the command for the rest: a commit shows it each time, and every
     // row at once would fill the session's context.

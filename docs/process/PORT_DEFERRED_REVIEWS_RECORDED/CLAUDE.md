@@ -1,7 +1,7 @@
 A hamlet review set aside while the port switch is at rust-only is recorded, and owed until the gate finds it
 
 The port switch (`port` in `docs/settings/switches.json`, `make switches`) stands at `rust-only` or `integrated`. The record is
-`docs/records/deferred-reviews.jsonl`; `scripts/gates/review-gate.sh` writes it at the push.
+`.tooling/logs/deferred-reviews.jsonl`; `scripts/gates/review-gate.sh` writes it at the push.
 
 **At rust-only:**
 

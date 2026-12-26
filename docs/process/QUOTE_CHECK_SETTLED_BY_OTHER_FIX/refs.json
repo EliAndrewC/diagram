@@ -59,6 +59,8 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-120.md",
+    ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/instructions/page-session-rules.md",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
@@ -74,8 +76,6 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
     "docs/records/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
-    "docs/records/review-ledger/2026-12-120.md",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/core/src/record/units.rs",
     "rust/gate/crates/core/src/record/units/tests.rs",
     "rust/gate/crates/owed/src/record/owed/answers.rs",

@@ -76,7 +76,7 @@ fn the_stop_point_s_own_records_are_handed_in_from_a_light_tree() {
     for record in [
         "docs/generated/claims-index.json",
         "docs/generated/claims-pages.json",
-        "docs/records/claims-section-words.jsonl",
+        ".tooling/logs/claims-section-words.jsonl",
     ] {
         put(&tree, record, "{}\n");
     }

@@ -3,7 +3,7 @@
 // The driver's `hamlet --budget`, built with the counters on, counts the stages it runs. Each stage's mean at 10, 20, 40 and 80
 // households is set against its budget in `docs/settings/work-budget.json` (per thing, times the derivation's items at that size) and
 // against its accepted figure where it has one. `--write` replaces `docs/generated/work-budget.md`, the standing record, and files the
-// run under `docs/records/work-budget/` for the audit bundle.
+// run under `.tooling/logs/work-budget/` for the audit bundle.
 //
 // The polder form is counted beside the reference (`hamlet --budget polder`). Its stages, `<stage>.polder`, are budgeted at the form's
 // own sizes, so they stand in a table of their own and out of the whole roll's sum. They are in the run file too, since a form is audited
@@ -357,7 +357,10 @@ fn write(
         .and_then(|()| std::fs::write(root.join("docs/generated/work-budget.md"), page))
         .map_err(text_err)?;
     let stamp = when.replace(['-', ':'], "");
-    let run = format!("docs/records/work-budget/{stamp}-rust-{head}.json");
+    let run = format!(
+        "{}/{stamp}-rust-{head}.json",
+        l7r_text::logs_dir::BUDGET_RUNS
+    );
     std::fs::write(
         root.join(&run),
         pretty(&run_file(counts, rolls, &when, &head, code)),

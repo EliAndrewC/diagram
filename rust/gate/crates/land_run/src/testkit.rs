@@ -286,7 +286,7 @@ fn files() -> &'static Path {
         put(&root, "specs/449-x/plan.md", PLAN);
         put(
             &root,
-            "docs/records/review-ledger/2026-11.md",
+            ".tooling/logs/review-ledger/2026-11.md",
             "| ledger |\n",
         );
         // the builder's review tier, the process these tests are written for

@@ -35,6 +35,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
@@ -46,7 +47,6 @@
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/process-idents/part-1.md",
     "docs/process/process-idents/part-2.md",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/landed.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/owed.rs",

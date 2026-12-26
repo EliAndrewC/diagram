@@ -127,6 +127,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-107.md",
     "docs/instructions/page-session-rules.md",
     "docs/process/AGENT_STALL_REPORTED/refs.json",
     "docs/process/FINISHED_RUN_REPORTED/history.md",
@@ -148,7 +149,6 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/HEADLESS_SESSION_RESUMED.md",
-    "docs/records/review-ledger/2026-12-107.md",
     "rust/gate/crates/pages/src/runner.rs",
     "rust/gate/crates/pages/src/runner/retry.rs",
     "rust/gate/crates/pages/src/runner/retry/tests.rs",

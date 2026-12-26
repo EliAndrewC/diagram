@@ -19,6 +19,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-108.md",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/CLAUDE.md",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/CONCERN_NEEDS_OWN_IDENT/CLAUDE.md",
@@ -39,7 +40,6 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/IDENT_SPLIT_WHEN_OVERGROWN.md",
-    "docs/records/review-ledger/2026-12-108.md",
     "rust/gate/crates/process_checks/src/checks/process_idents.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs"

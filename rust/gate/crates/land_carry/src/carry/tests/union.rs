@@ -6,14 +6,15 @@ use std::path::{Path, PathBuf};
 use l7r_os::tempdir::TempDir;
 
 use super::super::super::tests::has;
+use super::super::foresee::stops;
 use super::super::ledger::tests::{BASE, OURS, RESOLVED, THEIRS};
 use super::{carried, cli, commit, git};
 use crate::held::repo;
 
-const LEDGER: &str = "docs/records/review-ledger/2026-11.md";
-const WORDS: &str = "docs/records/claims-section-words.jsonl";
+const LEDGER: &str = ".tooling/logs/review-ledger/2026-11.md";
+const WORDS: &str = ".tooling/logs/claims-section-words.jsonl";
 const ATTRIBUTES: &str =
-    "docs/records/review-ledger/*.md merge=union\ndocs/records/claims-section-words.jsonl merge=union\n";
+    ".tooling/logs/review-ledger/*.md merge=union\n.tooling/logs/claims-section-words.jsonl merge=union\n";
 
 // A clone that holds `path` as `base` under the union driver, a builder's commit of it as `theirs` with a source file, and then the
 // clone's own commit of it as `ours`.
@@ -49,7 +50,7 @@ fn the_real_pairs_carry_keeps_each_row_main_held_once() {
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     has(
         &out,
-        "; resolved docs/records/review-ledger/2026-11.md (each row kept once)",
+        "; resolved .tooling/logs/review-ledger/2026-11.md (each row kept once)",
     );
     let got = text(&root, LEDGER);
     assert_eq!(got.lines().count(), 37);
@@ -69,12 +70,12 @@ fn a_hand_ins_apply_keeps_each_row_once_too() {
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     has(
         &said.stdout,
-        "; resolved docs/records/review-ledger/2026-11.md (each row kept once)",
+        "; resolved .tooling/logs/review-ledger/2026-11.md (each row kept once)",
     );
     assert_eq!(text(&root, LEDGER), RESOLVED);
     assert_eq!(
         git(&root, &["status", "--porcelain"]),
-        "M  docs/records/review-ledger/2026-11.md\nA  rust/held.rs"
+        "M  .tooling/logs/review-ledger/2026-11.md\nA  rust/held.rs"
     );
 }
 
@@ -91,7 +92,7 @@ fn a_ledger_the_rule_does_not_fit_is_gits_union_as_before() {
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     has(
         &out,
-        "; resolved docs/records/review-ledger/2026-11.md (git's union)",
+        "; resolved .tooling/logs/review-ledger/2026-11.md (git's union)",
     );
     assert_eq!(text(&root, LEDGER), "its words\n| a |\n| w |\n| z |\n");
 }
@@ -110,7 +111,7 @@ fn another_union_file_is_carried_as_gits_union_gave_it() {
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     has(
         &out,
-        "; resolved docs/records/claims-section-words.jsonl (git's union)",
+        "; resolved .tooling/logs/claims-section-words.jsonl (git's union)",
     );
     // git's own union, by a plain `git cherry-pick` of the same commit
     let carry = git(&root, &["rev-parse", "HEAD"]);
@@ -121,4 +122,81 @@ fn another_union_file_is_carried_as_gits_union_gave_it() {
     git(&root, &["reset", "-q", "--hard", &carry]);
     assert_eq!(text(&root, WORDS), plain);
     assert_eq!(plain.lines().count(), 5);
+}
+
+// Rows that a tree wrote at the ledger's old path, on a base from before the logs moved, are carried to the file at its new path. Would
+// catch such rows lost, laid beside the file at the old path, or merged by git's union, which repeats the rows both sides hold.
+#[test]
+fn rows_written_at_the_old_path_are_carried_to_the_new_one() {
+    // the file as git follows it, unchanged since the move, and as git does not, six times as long
+    for (tag, ours, whole) in [
+        ("carry-ledger-moved", BASE, THEIRS),
+        ("carry-ledger-grown", OURS, RESOLVED),
+    ] {
+        let (_dir, root, builder) = moved_world(tag, ours);
+        let old = l7r_text::logs_dir::before(LEDGER).unwrap();
+        assert_eq!(
+            stops(&root, &sha_of(&builder), &sha_of(&root)).unwrap(),
+            [""; 0]
+        );
+        let (code, out, err) = carried(&root, &builder);
+        assert_eq!((code, err.as_str()), (0, ""), "{out}");
+        assert_eq!(text(&root, LEDGER), whole);
+        assert!(!root.join(&old).exists());
+        if ours == OURS {
+            has(
+                &out,
+                &format!("{old} (its rows laid into {LEDGER}, each row kept once)"),
+            );
+        }
+    }
+}
+
+// Would catch a month file of the old path taken by the rule where a line that is no row changed, or where the new path holds none:
+// either is a hand's.
+#[test]
+fn a_moved_month_file_the_row_rule_does_not_take_is_left_to_a_hand() {
+    let (_dir, root, builder) = moved_world("carry-ledger-prose", OURS);
+    let old = l7r_text::logs_dir::before(LEDGER).unwrap();
+    commit(
+        &builder,
+        "T101: prose",
+        &[(&old, &format!("new prose\n{THEIRS}"))],
+    );
+    let (code, _, err) = carried(&root, &builder);
+    assert_eq!(code, 2);
+    has(
+        &err,
+        &format!("a conflict this command does not resolve, in {old} ("),
+    );
+    git(&root, &["cherry-pick", "--abort"]);
+    git(&root, &["rm", "-q", LEDGER]);
+    git(&root, &["commit", "-q", "-m", "gone"]);
+    assert_eq!(carried(&root, &builder).0, 2);
+}
+
+fn sha_of(root: &Path) -> String {
+    git(root, &["rev-parse", "HEAD"])
+}
+
+// A builder's commit of `THEIRS` at the ledger's old path, and a clone that has moved the ledger since and holds it as `ours`.
+fn moved_world(tag: &str, ours: &str) -> (TempDir, PathBuf, PathBuf) {
+    let old = l7r_text::logs_dir::before(LEDGER).unwrap();
+    let (dir, root) = repo(tag);
+    let attributes = "docs/records/review-ledger/*.md merge=union\n";
+    let first = [(".gitattributes", attributes), (old.as_str(), BASE)];
+    commit(&root, "the file", &first);
+    let builder = dir.join("builder");
+    let at = builder.to_string_lossy().into_owned();
+    git(&root, &["worktree", "add", "-q", "-b", "builder", &at]);
+    commit(&builder, "T101: rows", &[(&old, THEIRS)]);
+    std::fs::create_dir_all(root.join(LEDGER).parent().unwrap()).unwrap();
+    git(&root, &["mv", &old, LEDGER]);
+    commit(&root, "the move", &[(".gitattributes", ATTRIBUTES)]);
+    commit(
+        &root,
+        "main's own",
+        &[(LEDGER, ours), ("rust/own.rs", "fn own() {}\n")],
+    );
+    (dir, root, builder)
 }

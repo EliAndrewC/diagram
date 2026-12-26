@@ -114,8 +114,17 @@ fn a_line_s_paths_are_its_crates_and_its_other_repository_paths() {
     );
     // a dated measurement is cited, never edited; any other record is a file as the rest are
     assert_eq!(
-        named("- [ ] T3 docs/records/measurements/2026-12-21/test-census/tests.tsv, docs/records/guard-messages.tsv and docs/records/measurements/*/x.md"),
-        ["docs/records/guard-messages.tsv"]
+        named("- [ ] T3 docs/records/measurements/2026-12-21/test-census/tests.tsv, .tooling/logs/guard-messages.tsv and docs/records/measurements/*/x.md"),
+        [".tooling/logs/guard-messages.tsv"]
+    );
+    // a hidden folder keeps the dot its name opens with, whatever quotes it; an ellipsis before a path is no part of it
+    assert_eq!(
+        named("- [ ] T3 (`.claude/agents/builder.md`), .tooling/affects.json's rows and ...docs/guards.md."),
+        [
+            ".claude/agents/builder.md",
+            ".tooling/affects.json",
+            "docs/guards.md"
+        ]
     );
     // a possessive and a line number are no part of a path
     assert_eq!(

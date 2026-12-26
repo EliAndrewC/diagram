@@ -237,6 +237,8 @@
   "named_by": [
     ".claude/agents/escalation-check.md",
     ".claude/agents/round-arbiter.md",
+    ".tooling/logs/review-ledger/2026-12-108.md",
+    ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
@@ -266,8 +268,6 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/GM_ESCALATIONS_FILTERED.md",
     "docs/records/measurements/2026-12-24/citation-trials/GM_REVIEW_AFTER_LANDING.md",
-    "docs/records/review-ledger/2026-12-108.md",
-    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/arbiter/src/arbiter.rs",
     "rust/gate/crates/arbiter/src/arbiter/fixes.rs",
     "rust/gate/crates/arbiter/src/arbiter/tests.rs",

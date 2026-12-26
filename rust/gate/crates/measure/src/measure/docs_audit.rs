@@ -4,7 +4,7 @@
 // A path is live where a tracked file names it - code, the Makefile, an agent, a reviewed doc - or where the line of an open task
 // does (its `- [ ]` line in a `specs/open/features/<feature>/tasks.md` and the lines under it, to the next box or heading). A citation from a
 // closed task's files, a feature's `moved.md`, `docs/records/` or the generated make-target page is history and keeps nothing
-// ([`HISTORY`]), but for a sibling page's relative link, which keeps a file of section 7 wherever it stands. The citers are named,
+// ([`HISTORY`]), but for a sibling page's relative link, which keeps a file of section 6 wherever it stands. The citers are named,
 // `(open)` after an open task's file, at most four in byte order.
 //
 // The sections, in the order they print:
@@ -13,9 +13,8 @@
 // - 2. each `docs/generated` file, always kept;
 // - 3. each entry of the audit register, by its `kind:`, always kept;
 // - 4. each measurement unit (a `<date>/<name>/` directory or a loose file), by its path under `docs/records/`;
-// - 5. `docs/records/work-budget/` as one unit, always kept;
-// - 6. each process ident's folder, always kept;
-// - 7. every other `docs/` file, by its basename or by a sibling page's relative link to it. A part of an audit entry goes by its
+// - 5. each process ident's folder, always kept;
+// - 6. every other `docs/` file, by its basename or by a sibling page's relative link to it. A part of an audit entry goes by its
 //   `<stem>/part-N.md`, as its head links it.
 //
 // Every tracked file is read once, and every key is found by one Aho-Corasick automaton: a `git grep` for each of the 1,900 keys
@@ -33,7 +32,7 @@ use crate::Reply;
 
 // The citers that are history: shell `case` patterns, `*` any run of characters, `/` included, so each reads both layouts of `specs/`. The
 // spec root is cut from each, since the move writes such a pattern for the new layout, with a `?` that these do not know.
-const HISTORY: [&str; 11] = [
+const HISTORY: [&str; 12] = [
     concat!("specs", "/*/archive/*"),
     concat!("specs", "/*/plan-done.md"),
     concat!("specs", "/*/tasks-done.md"),
@@ -44,20 +43,20 @@ const HISTORY: [&str; 11] = [
     concat!("specs", "/*/report/*"),
     concat!("specs", "/*/moved.md"),
     "docs/records/*",
+    ".tooling/logs/*",
     "docs/generated/make-targets.html",
 ];
 
-// The folders section 7 leaves out, since each is audited by a section of its own. It leaves out the files directly in [`AUDITS`]
+// The folders section 6 leaves out, since each is audited by a section of its own. It leaves out the files directly in [`AUDITS`]
 // too, which are section 3's.
-const OWN_SECTION: [&str; 4] = [
+const OWN_SECTION: [&str; 3] = [
     "docs/records/session-records/",
     "docs/records/measurements/",
-    "docs/records/work-budget/",
     "docs/generated/",
 ];
 
 // The audit register's folder. Section 3 takes the files directly in it, which are the register's entries (`l7r-gate check
-// audit-register` reads its top level alone); a file in a subfolder, an entry's `<stem>/part-N.md`, is section 7's.
+// audit-register` reads its top level alone); a file in a subfolder, an entry's `<stem>/part-N.md`, is section 6's.
 const AUDITS: &str = "docs/process/audits/";
 
 // A register entry: a file directly under [`AUDITS`].
@@ -65,7 +64,7 @@ fn entry(path: &str) -> bool {
     path.strip_prefix(AUDITS).is_some_and(|r| !r.contains('/'))
 }
 
-// The key section 7 names a file by: its basename, or for an entry's part its path under [`AUDITS`] (`<stem>/part-N.md`), as its
+// The key section 6 names a file by: its basename, or for an entry's part its path under [`AUDITS`] (`<stem>/part-N.md`), as its
 // head links it - a bare `part-N.md` is any entry's part.
 fn name(path: &str) -> &str {
     path.strip_prefix(AUDITS).unwrap_or_else(|| base(path))
@@ -303,7 +302,7 @@ fn ident(path: &str) -> Option<&str> {
     (!name.is_empty() && name.bytes().all(|b| b.is_ascii_uppercase() || b == b'_')).then_some(name)
 }
 
-// Section 7's files: every `docs/` file no other section audits.
+// Section 6's files: every `docs/` file no other section audits.
 fn rest(path: &str) -> bool {
     path.starts_with("docs/")
         && !OWN_SECTION.iter().any(|d| path.starts_with(d))
@@ -406,25 +405,16 @@ fn audit(root: &Path, tracked: &[String]) -> String {
             row(&mut out, &u, n, "keep", &format!("named by {named}"));
         }
     }
-    // 5. the work budget's records, one unit.
-    let budget = under("docs/records/work-budget/").len();
-    row(
-        &mut out,
-        "docs/records/work-budget/",
-        budget,
-        "keep",
-        "read by rust/gate/crates/cohort/src/open_features/work_budget_view.rs",
-    );
     idents_and_rest(root, &docs, &cite, &mut out);
     out
 }
 
-// The audit's sections 6 (the process idents' folders) and 7 (the rest), written to `out`.
+// The audit's sections 5 (the process idents' folders) and 6 (the rest), written to `out`.
 fn idents_and_rest(root: &Path, docs: &[&String], cite: &Citations, out: &mut String) {
     let row = |out: &mut String, path: &str, n: usize, verdict: &str, evidence: &str| {
         let _ = writeln!(out, "{path}\t{n}\t{verdict}\t{evidence}");
     };
-    // 6. the process idents' folders (a retired ident keeps its record).
+    // 5. the process idents' folders (a retired ident keeps its record).
     let idents: BTreeSet<&str> = docs.iter().filter_map(|p| ident(p)).collect();
     for d in idents {
         let dir = format!("docs/process/{d}/");
@@ -446,7 +436,7 @@ fn idents_and_rest(root: &Path, docs: &[&String], cite: &Citations, out: &mut St
             &format!("{kind}, read by l7r-gate check process-idents"),
         );
     }
-    // 7. the rest. The two phase-close records are kept though no live file names them: the spec that asks for each phase's close
+    // 6. the rest. The two phase-close records are kept though no live file names them: the spec that asks for each phase's close
     // to be recorded names only a folder. A sibling page's relative link counts as a live citation, because the md-links test
     // refuses a dangling one.
     for f in docs.iter().copied().filter(|p| rest(p)) {

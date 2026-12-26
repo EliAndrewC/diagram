@@ -53,7 +53,7 @@ what is there. The alternative weighed was the rule as it stood (no code before 
 every time to save a reversal about once in fourteen blocked rounds. What the reviews protect - nothing unreviewed is ticked or
 reaches main - does not depend on when the code was written, so the review still gates the TICK and the landing.
 
-**How it was measured.** 2026-11-25, a read-only pass over `docs/records/review-ledger.md`'s MODE 4 spec-fidelity rows since 2026-11-19,
+**How it was measured.** 2026-11-25, a read-only pass over `.tooling/logs/review-ledger/`'s MODE 4 spec-fidelity rows since 2026-11-19,
 the verdict files, the plan-done notes and the `plan.md` diffs (features 449 and 451): of 301 tasks with a task-level plan
 review, 224 (74%) were CLEAR on the first round; of the 69 blocked tasks whose first BLOCKED round could be read, 6 asked for a
 measurement, 13 for wording or form only, 45 for code that built on what was there, and 5 (about 7%; 451 T79, T186, T46, T102

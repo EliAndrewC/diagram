@@ -55,6 +55,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-102.md",
     "docs/process/GM_MESSAGE_ACKNOWLEDGED/history.md",
     "docs/process/GM_MESSAGE_ACKNOWLEDGED/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/ident.json",
@@ -79,7 +80,6 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
     "docs/records/measurements/2026-12-24/citation-trials/FINISHED_RUN_REPORTED.md",
-    "docs/records/review-ledger/2026-12-102.md",
     "rust/gate/crates/core/src/logs.rs",
     "rust/gate/crates/core/src/logs/tests.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs",

@@ -594,7 +594,9 @@ fn the_ledger_rows_are_owed_only_where_the_root_has_its_gate() {
         &run,
         &json!({"sid": "s", "brief": format!("{root}/specs/1-x/b.md")}),
     );
-    assert!(!Path::new(&root).join("docs/records/review-ledger").exists());
+    assert!(!Path::new(&root)
+        .join(".tooling/logs/review-ledger")
+        .exists());
     put(&Path::new(&root).join("scripts/gates/l7r-gate.sh"), "");
     for brief in [
         format!("{root}/specs/1-x/b.md"),
@@ -610,7 +612,9 @@ fn the_ledger_rows_are_owed_only_where_the_root_has_its_gate() {
     let c = ctx(&bare, &esc);
     let run = Run { ctx: &c, ..run };
     ledger_rows(&run, &json!({"sid": "s", "brief": "b.md"}));
-    assert!(!Path::new(&bare).join("docs/records/review-ledger").exists());
+    assert!(!Path::new(&bare)
+        .join(".tooling/logs/review-ledger")
+        .exists());
 }
 
 // Catches a tree filed and still counted as unfiled, for the ledger's rows written into it after its session's last commit.
@@ -648,7 +652,10 @@ fn the_ledger_s_rows_are_committed_and_nothing_else_is() {
     rows_committed(&run);
     assert_eq!(git(&["rev-list", "--count", "HEAD"]), "1\n");
     // rows in a file made for them, beside a page left changed
-    put(&root.join("docs/records/review-ledger/2026-12.md"), "| a |");
+    put(
+        &root.join(".tooling/logs/review-ledger/2026-12.md"),
+        "| a |",
+    );
     put(&root.join("page.html"), "two");
     rows_committed(&run);
     assert_eq!(git(&["status", "--porcelain"]), " M page.html\n");

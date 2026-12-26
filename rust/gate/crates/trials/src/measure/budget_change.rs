@@ -1,5 +1,5 @@
 // `make budget-set`, `budget-change`, `budget-accept` and `budget-program`: the one writer of `docs/settings/work-budget.json`, the
-// work budgets of the hamlet roll and of the building maps, and of its log `docs/records/work-budget-changes.jsonl`. `make
+// work budgets of the hamlet roll and of the building maps, and of its log `.tooling/logs/work-budget-changes.jsonl`. `make
 // budget-sheets` compares counts against the table and writes nothing. (`measure work-budget --write` writes
 // `docs/generated/work-budget.md` and the run files, none of these.)
 //
@@ -38,7 +38,7 @@ mod rules;
 mod sheets;
 
 const TABLE: &str = "docs/settings/work-budget.json";
-const LOG: &str = "docs/records/work-budget-changes.jsonl";
+const LOG: &str = l7r_text::logs_dir::BUDGET_CHANGES;
 const SOUND: &str = "SOUND";
 // The households a hamlet stage's items are counted at: its budget at a size is per thing times the derivation's own items there.
 const ITEM_SIZES: [i64; 3] = [20, 40, 80];

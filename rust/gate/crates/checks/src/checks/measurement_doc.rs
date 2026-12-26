@@ -3,7 +3,7 @@
 //
 // PROCESS: MEASURING_DESCRIBED_ONCE.one_document, MEASURING_DESCRIBED_ONCE.asked_late
 // WHY: the document is kept whole by this check and not by remembering. A measurement target or module added without a word in the
-// document fails here, and any other target added fails until `docs/records/measurement-ruled-out.jsonl` records why it reports no figure.
+// document fails here, and any other target added fails until `.tooling/logs/measurement-ruled-out.jsonl` records why it reports no figure.
 //
 // The sets: a Makefile target is a name a line `^[a-z][a-z0-9-]*:` defines, but a `:=` or a `: export` line. The measurement targets are
 // rule 1's, a target with a recipe line holding `l7r-gate.sh" measure `, and rule 2's, the targets [`NAMED`]'s
@@ -35,7 +35,7 @@ const DOC: &str = "docs/process/measurement.md";
 const PARTS: &str = "docs/process/measurement";
 // Where a name is looked for, as the problems say it.
 const NAMED_IN: &str = "docs/process/measurement.md or its parts under docs/process/measurement/";
-const RULED_OUT: &str = "docs/records/measurement-ruled-out.jsonl";
+const RULED_OUT: &str = l7r_text::logs_dir::RULED_OUT;
 // PROCESS: MEASURING_DESCRIBED_ONCE.measured_tree_only
 // The measure crate: a tree without it is not the measured tree, and the check stands down.
 const CRATE: &str = "rust/gate/crates/measure";

@@ -31,6 +31,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
@@ -41,8 +42,7 @@
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/approach-checklist.md",
-    "docs/process/hand-edit-checklist.md",
-    "docs/records/review-ledger/2026-12-147.md"
+    "docs/process/hand-edit-checklist.md"
   ],
   "names": [
     {

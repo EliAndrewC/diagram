@@ -39,6 +39,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-153.md",
     "Makefile",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/DISK_SWEPT_BY_AGE/ident.json",
@@ -46,7 +47,6 @@
     "docs/process/DISK_SWEPT_BY_AGE/why.md",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
-    "docs/records/review-ledger/2026-12-153.md",
     "rust/gate/crates/lane_batch/src/run/disk_floor.rs",
     "rust/gate/crates/lane_batch/src/run/disk_floor/tests.rs",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs",

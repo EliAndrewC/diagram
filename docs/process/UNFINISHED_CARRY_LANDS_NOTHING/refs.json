@@ -115,6 +115,9 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-134.md",
+    ".tooling/logs/review-ledger/2026-12-148.md",
+    ".tooling/logs/review-ledger/2026-12-149.md",
     "docs/instructions/builder-brief.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/history.md",
@@ -143,9 +146,6 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-25/citation-trials/UNFINISHED_CARRY_LANDS_NOTHING.md",
-    "docs/records/review-ledger/2026-12-134.md",
-    "docs/records/review-ledger/2026-12-148.md",
-    "docs/records/review-ledger/2026-12-149.md",
     "rust/gate/crates/land_base/src/tests.rs",
     "rust/gate/crates/land_base/src/unfinished.rs",
     "rust/gate/crates/land_base/src/unfinished/tests.rs",

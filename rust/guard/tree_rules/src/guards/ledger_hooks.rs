@@ -34,8 +34,15 @@ pub const GUARD: Guard = Guard {
 
 // The review ledger's folder of month files; a staged path under it is one of them.
 const LEDGER: &str = l7r_records::ledger::folder::DIR;
-// A path under the folder, so `docs/records/review-ledger-r0.json` beside it is no match.
-const UNDER: &str = "docs/records/review-ledger/";
+// A path under the folder, so `.tooling/logs/review-ledger-r0.json` beside it is no match.
+const UNDER: &str = ".tooling/logs/review-ledger/";
+// The other names `make append` takes for the ledger and routes into the folder: where the folder stood before 503 T67, and the single
+// file it once was.
+const ONCE: [&str; 3] = [
+    ".tooling/logs/review-ledger.md",
+    "docs/records/review-ledger",
+    "docs/records/review-ledger.md",
+];
 
 // The last words of a listing that was slow, in the git common directory, so that a commit in any tree shows them.
 const KEPT: &str = "ledger-owed.kept";
@@ -124,10 +131,7 @@ fn appended(cmd: &str, c: &Ctx) -> Option<String> {
     let value = |k: &str| args.iter().find(|(n, _)| *n == k).map_or("", |(_, v)| *v);
     let line = value("LINE");
     let file = value("FILE").trim_end_matches('/');
-    // the folder, or the name of the single file the ledger once was, which `make append` still routes into the folder
-    if line.is_empty()
-        || !(file.ends_with(LEDGER) || file.ends_with("docs/records/review-ledger.md"))
-    {
+    if line.is_empty() || !(file.ends_with(LEDGER) || ONCE.iter().any(|f| file.ends_with(f))) {
         return None;
     }
     let mut row = line.to_owned();
@@ -174,15 +178,16 @@ fn stages_ledger(cmd: &str, root: &str, row: bool, c: &Ctx) -> bool {
     }
     if spaced.contains(" add ")
         && (spaced.contains(LEDGER)
+            || has(&ONCE)
             || has(&[
                 " -A ",
                 " --all ",
                 " -u ",
                 " . ",
-                " docs ",
-                " docs/ ",
-                " docs/records ",
-                " docs/records/ ",
+                " .tooling ",
+                " .tooling/ ",
+                " .tooling/logs ",
+                " .tooling/logs/ ",
             ]))
     {
         staged.push(' ');

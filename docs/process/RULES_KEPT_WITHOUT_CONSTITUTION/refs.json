@@ -15,6 +15,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-146.md",
     "CLAUDE.md",
     "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
@@ -23,8 +24,7 @@
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
     "docs/process/HISTORY_NEVER_REWRITTEN/refs.json",
     "docs/process/feature-work/part-1.md",
-    "docs/process/process-idents.md",
-    "docs/records/review-ledger/2026-12-146.md"
+    "docs/process/process-idents.md"
   ],
   "names": [
     {

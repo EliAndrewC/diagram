@@ -59,6 +59,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
@@ -70,7 +71,6 @@
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/history.md",
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
     "docs/process/feature-work/part-1.md",
-    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/land_filing/src/fast_track.rs",
     "rust/gate/crates/land_filing/src/fast_track/judged.rs",
     "rust/gate/crates/land_filing/src/fast_track/moves.rs",

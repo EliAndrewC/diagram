@@ -3,7 +3,7 @@
 // the measured table's rows alone, since the older data holds none).
 //
 // The measured table's rows carry their class and cost in the row. The older rows of the ledger carry neither, so they were classified
-// once and what they come to is kept as data in `docs/records/review-ledger-r0.json`.
+// once and what they come to is kept as data in `.tooling/logs/review-ledger-r0.json`.
 //
 // Where a file cannot be read or decoded, the r0 data is not JSON or not a list of objects, a figure in it is no number, or a measured
 // row's wall cell is empty, the command prints a `Traceback` line and exits 1 with nothing on stdout (`ledger::raised`).
@@ -268,7 +268,7 @@ pub fn report(totals: &Tally) -> String {
 //
 // A file unreadable or undecodable, r0 data that is not JSON, and what `tally` refuses.
 pub fn census(root: &Path) -> Result<String, String> {
-    let r0_path = root.join("docs/records/review-ledger-r0.json");
+    let r0_path = root.join(l7r_text::logs_dir::LEDGER_R0);
     let r0 = if r0_path.is_file() {
         let text =
             std::fs::read_to_string(&r0_path).map_err(|e| format!("{}: {e}", r0_path.display()))?;

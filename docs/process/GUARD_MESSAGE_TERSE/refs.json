@@ -145,6 +145,7 @@
   "named_by": [
     ".claude/agents/message-check.md",
     ".settings/tested-behaviors-baseline.jsonl",
+    ".tooling/logs/review-ledger/2026-12-31.md",
     "docs/instructions/builder/common.md",
     "docs/process/ARCHIVE_READ_BEFORE_WEB/refs.json",
     "docs/process/ARCHIVE_READ_BEFORE_WEB/why.md",
@@ -181,7 +182,6 @@
     "docs/records/measurements/2026-12-15/citation-trials/GUARD_MESSAGE_TERSE.md",
     "docs/records/measurements/2026-12-24/citation-trials/GUARD_ESCAPE_STATES_REASON.md",
     "docs/records/measurements/2026-12-24/citation-trials/UNCOMMITTED_WORK_NOT_DISCARDED.md",
-    "docs/records/review-ledger/2026-12-31.md",
     "rust/gate/crates/record/src/record/stale_terms.rs",
     "rust/gate/crates/record/src/record/stale_terms/tests.rs",
     "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
@@ -216,10 +216,6 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "docs/process/process-format.md"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
-      "name": "docs/records/guard-messages.tsv"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
@@ -279,7 +275,7 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
-      "name": "docs/records/guard-messages.tsv"
+      "name": ".tooling/logs/guard-messages.tsv"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
@@ -419,23 +415,15 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/CLAUDE.md",
-      "name": "docs/records/guard-messages.tsv"
+      "name": ".tooling/logs/guard-messages.tsv"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/CLAUDE.md",
       "name": "rust/guard/src/suite_tools/messages.rs"
     },
     {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/2026-12-16T00-22-37Z/answers-reader.md",
-      "name": "docs/records/guard-messages.tsv"
-    },
-    {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
       "name": ".claude/agents/message-check.md"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
-      "name": "docs/records/guard-messages.tsv"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/quiz/questions.md",
@@ -507,15 +495,7 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/results/2026-12-15T21-05-33Z/commands.sh",
-      "name": "docs/records/guard-messages.tsv"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/results/2026-12-15T21-05-33Z/commands.sh",
       "name": "rust/guard/src/suite_tools/messages.rs"
-    },
-    {
-      "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/results/2026-12-15T21-05-33Z/output.txt",
-      "name": "docs/records/guard-messages.tsv"
     }
   ],
   "rules": [

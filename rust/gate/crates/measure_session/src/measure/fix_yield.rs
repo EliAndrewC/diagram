@@ -31,11 +31,12 @@ use crate::Reply;
 
 const DAY: f64 = 86_400.0;
 // A commit touching only these made no tool change.
-const RECORDS: [&str; 6] = [
+const RECORDS: [&str; 7] = [
     "specs/",
     "dev/",
     "docs/",
     ".settings/",
+    ".tooling/logs/",
     "research/",
     "tests/",
 ];

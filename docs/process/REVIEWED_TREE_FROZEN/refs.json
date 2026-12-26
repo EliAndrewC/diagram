@@ -35,6 +35,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-121.md",
     "docs/process/AGENT_STALL_REPORTED/refs.json",
     "docs/process/MAP_DECISIONS_MARKED_APART/measurements/results/2026-12-25T07-29-31Z/counts.tsv",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
@@ -50,7 +51,6 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-24/citation-trials/REVIEWED_TREE_FROZEN.md",
-    "docs/records/review-ledger/2026-12-121.md",
     "map-data/CLAUDE.md",
     "rust/gate/crates/plan/src/plan/engine_edit.rs",
     "rust/gate/crates/plan/src/plan/engine_edit/tests.rs",

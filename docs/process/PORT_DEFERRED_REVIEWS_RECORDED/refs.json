@@ -71,6 +71,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-120.md",
     "docs/process/GLYPH_CHECK_HOURLY/history.md",
     "docs/process/GLYPH_CHECK_HOURLY/refs.json",
     "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/refs.json",
@@ -92,7 +93,6 @@
     "docs/records/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
     "docs/records/measurements/2026-12-19/citation-trials/REVIEW_OWED_ON_OCCASION.md",
     "docs/records/measurements/2026-12-24/citation-trials/PORT_DEFERRED_REVIEWS_RECORDED.md",
-    "docs/records/review-ledger/2026-12-120.md",
     "rust/gate/crates/review_owed/src/reviews/owed.rs",
     "rust/gate/crates/review_owed/src/reviews/owed/deferred.rs",
     "rust/gate/crates/review_owed/src/reviews/owed/deferred/tests.rs",
@@ -102,7 +102,7 @@
   "names": [
     {
       "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/CLAUDE.md",
-      "name": "docs/records/deferred-reviews.jsonl"
+      "name": ".tooling/logs/deferred-reviews.jsonl"
     },
     {
       "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/CLAUDE.md",
@@ -142,7 +142,7 @@
     },
     {
       "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/ident.json",
-      "name": "docs/records/deferred-reviews.jsonl"
+      "name": ".tooling/logs/deferred-reviews.jsonl"
     },
     {
       "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/ident.json",
@@ -162,15 +162,11 @@
     },
     {
       "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/measurements/CLAUDE.md",
-      "name": "docs/records/deferred-reviews.jsonl"
+      "name": ".tooling/logs/deferred-reviews.jsonl"
     },
     {
       "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/measurements/CLAUDE.md",
       "name": "pool/hamlets"
-    },
-    {
-      "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/measurements/results/2026-12-24T14-49-33Z/commands.txt",
-      "name": "docs/records/deferred-reviews.jsonl"
     },
     {
       "file": "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/measurements/results/2026-12-24T14-49-33Z/commands.txt",

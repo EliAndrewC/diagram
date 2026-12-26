@@ -256,15 +256,15 @@ ok "a test standing alone lands" '[ "$rc" -eq 0 ] && [ -n "$(on_main tests/test_
 
 echo "4. the review ledger lands with the tooling (the push checks the tree's passes against the ledger it lands - 368, 2026-10-11)"
 setup
-mkdir -p "$C/docs/records/review-ledger"; printf '| row |\n' > "$C/docs/records/review-ledger/2026-10.md"; git -C "$C" add docs; git -C "$C" commit -qm "the checks' rows"
-land scripts/a.sh docs/records/review-ledger/2026-10.md; rc=$?
-ok "the ledger's rows land beside the guard fix" '[ "$rc" -eq 0 ] && [ "$(on_main docs/records/review-ledger/2026-10.md)" = "| row |" ]'
+mkdir -p "$C/.tooling/logs/review-ledger"; printf '| row |\n' > "$C/.tooling/logs/review-ledger/2026-10.md"; git -C "$C" add docs; git -C "$C" commit -qm "the checks' rows"
+land scripts/a.sh .tooling/logs/review-ledger/2026-10.md; rc=$?
+ok "the ledger's rows land beside the guard fix" '[ "$rc" -eq 0 ] && [ "$(on_main .tooling/logs/review-ledger/2026-10.md)" = "| row |" ]'
 # GUARD_EDIT_OK: feature 383 (the GM 2026-10-13) - and unnamed: a clone that changed its ledger lands it with any FILES
 setup
-mkdir -p "$C/docs/records/review-ledger"; printf '| row 2 |\n' > "$C/docs/records/review-ledger/2026-10.md"; git -C "$C" add docs; git -C "$C" commit -qm "the checks' rows"
+mkdir -p "$C/.tooling/logs/review-ledger"; printf '| row 2 |\n' > "$C/.tooling/logs/review-ledger/2026-10.md"; git -C "$C" add docs; git -C "$C" commit -qm "the checks' rows"
 land scripts/a.sh; rc=$?
-ok "the ledger lands unnamed when the tree changed it" '[ "$rc" -eq 0 ] && [ "$(on_main docs/records/review-ledger/2026-10.md)" = "| row 2 |" ]'
-ok "...and says so" 'grep -q "docs/records/review-ledger lands too" "$T/out"'
+ok "the ledger lands unnamed when the tree changed it" '[ "$rc" -eq 0 ] && [ "$(on_main .tooling/logs/review-ledger/2026-10.md)" = "| row 2 |" ]'
+ok "...and says so" 'grep -q ".tooling/logs/review-ledger lands too" "$T/out"'
 
 echo "5. the citation-rule inventory's parts land with the tooling (484 T37: the doctrine's rule table sits in research-doctrine/part-<n>.md)"
 setup

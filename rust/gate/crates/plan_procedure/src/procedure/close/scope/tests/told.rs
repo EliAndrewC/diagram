@@ -40,7 +40,7 @@ fn a_change_told_by_its_own_paths_and_citations_searches_no_tree() {
     for path in [
         "docs/process/X_Y/why.md",
         "docs/process/OTHER/refs.json",
-        "docs/records/review-ledger/2026-12-50.md",
+        ".tooling/logs/review-ledger/2026-12-50.md",
         "specs/375-x/tasks.md",
         "specs/376-y/plan.md",
         "rust/a.rs",

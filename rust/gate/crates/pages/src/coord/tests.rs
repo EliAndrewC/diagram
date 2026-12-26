@@ -84,7 +84,7 @@ fn append_writes_one_line_and_a_newline_only_where_owed() {
 
 #[test]
 fn a_ledger_row_is_linted_and_closed_with_its_cost() {
-    let ledger = Path::new("/r/docs/records/review-ledger.md");
+    let ledger = Path::new("/r/.tooling/logs/review-ledger.md");
     assert!(ledger_row_problems(ledger, GOOD).is_empty());
     let bad = ledger_row_problems(ledger, "| 2026-10-02 | glyph-check | privy |");
     assert_eq!(bad.len(), 1);
@@ -118,7 +118,7 @@ fn the_command_reads_its_line_from_the_environment_and_refuses_by_exit_two() {
     let d = l7r_gate_core::ci::fixtures::scratch("coord-cli");
     let cwd = std::fs::canonicalize(&*d).unwrap();
     std::fs::write(cwd.join("c.md"), "a\nb\n").unwrap();
-    std::fs::create_dir_all(cwd.join("docs/records")).unwrap();
+    std::fs::create_dir_all(cwd.join(".tooling/logs")).unwrap();
     let home = cwd.to_string_lossy().into_owned();
     let run = |a: &[&str], vars: &[(&str, &str)]| run_at(&cwd, a, vars);
     assert_eq!(run(&["lines"], &[]).code, 2);
@@ -157,7 +157,7 @@ fn the_command_reads_its_line_from_the_environment_and_refuses_by_exit_two() {
         "a\nb\nc \"$x\"\n"
     );
     let agent = run(
-        &["append", "docs/records/review-ledger.md"],
+        &["append", ".tooling/logs/review-ledger.md"],
         &[("LINE", "| x |"), ("AGENT", "none"), ("HOME", &home)],
     );
     assert_eq!(agent.code, 2);
@@ -174,12 +174,12 @@ fn the_command_reads_its_line_from_the_environment_and_refuses_by_exit_two() {
     std::fs::write(sub.join("agent-a1.jsonl"), turn).unwrap();
     let row = "| 2026-10-02 | glyph-check | privy | PASS | reads | nothing | - | - |";
     let closed = run(
-        &["append", "docs/records/review-ledger.md"],
+        &["append", ".tooling/logs/review-ledger.md"],
         &[("LINE", row), ("AGENT", "a1"), ("HOME", &home)],
     );
     assert_eq!(closed.code, 0, "{}", closed.stderr);
     assert_eq!(
-        std::fs::read_to_string(cwd.join("docs/records/review-ledger/2026-10.md")).unwrap(),
+        std::fs::read_to_string(cwd.join(".tooling/logs/review-ledger/2026-10.md")).unwrap(),
         format!(
             "{}{row} 9 s | 0k in (0k cached) / 0.1k out |\n",
             l7r_records::ledger::folder::head("2026-10", 1)
@@ -209,24 +209,24 @@ fn run_at(cwd: &Path, a: &[&str], vars: &[(&str, &str)]) -> l7r_gate_core::Reply
 fn the_ledger_row_goes_to_its_folder_and_a_folder_that_cannot_be_written_is_raised() {
     let d = l7r_gate_core::ci::fixtures::scratch("coord-cli-folder");
     let cwd = std::fs::canonicalize(&*d).unwrap();
-    std::fs::create_dir_all(cwd.join("docs/records")).unwrap();
+    std::fs::create_dir_all(cwd.join(".tooling/logs")).unwrap();
     let run = |a: &[&str], vars: &[(&str, &str)]| run_at(&cwd, a, vars);
     // the folder named is the ledger too; its row is linted and goes to its month's file
     let to_folder = run(
-        &["append", "docs/records/review-ledger"],
+        &["append", ".tooling/logs/review-ledger"],
         &[("LINE", "| 2026-11-02 | glyph-check | p | PASS | r | nothing | - | verified | 9 s | 1k in (0k cached) / 0.1k out |")],
     );
     assert_eq!(to_folder.code, 0, "{}", to_folder.stderr);
     assert!(
         to_folder
             .stdout
-            .ends_with("docs/records/review-ledger/2026-11.md\n"),
+            .ends_with(".tooling/logs/review-ledger/2026-11.md\n"),
         "{}",
         to_folder.stdout
     );
-    assert!(ledger_row_problems(Path::new("/r/docs/records/review-ledger"), "| x |").len() == 1);
+    assert!(ledger_row_problems(Path::new("/r/.tooling/logs/review-ledger"), "| x |").len() == 1);
     let lint = run(
-        &["append", "docs/records/review-ledger.md"],
+        &["append", ".tooling/logs/review-ledger.md"],
         &[("LINE", "| short |")],
     );
     assert!(lint
@@ -234,17 +234,31 @@ fn the_ledger_row_goes_to_its_folder_and_a_folder_that_cannot_be_written_is_rais
         .starts_with("make append: the ledger row was NOT appended - 1 cells"));
     std::fs::write(cwd.join("file"), "").unwrap();
     assert_eq!(run(&["append", "file/x.md"], &[("LINE", "x")]).code, 1);
+    // by either name it had before the logs moved, the ledger's row goes to the folder where it stands today
+    let row = "| 2026-11-02 | glyph-check | p | PASS | r | nothing | - | verified | 9 s | 1k in (0k cached) / 0.1k out |";
+    for once in [
+        "docs/records/review-ledger",
+        "docs/records/review-ledger.md",
+    ] {
+        let said = run(&["append", once], &[("LINE", row)]);
+        assert_eq!(said.code, 0, "{said:?}");
+    }
+    assert!(!cwd.join("docs/records").exists());
+    let month = cwd.join(".tooling/logs/review-ledger/2026-11.md");
+    let text = std::fs::read_to_string(month).unwrap();
+    // the row above and these two
+    assert_eq!(text.matches(row).count(), 3, "{text}");
     // a file standing where the folder goes: the folder's write is raised, its path named
-    let walled = cwd.join("walled/docs/records");
+    let walled = cwd.join("walled/.tooling/logs");
     std::fs::create_dir_all(&walled).unwrap();
     std::fs::write(walled.join("review-ledger"), "").unwrap();
     let raised = run(
-        &["append", "walled/docs/records/review-ledger.md"],
+        &["append", "walled/.tooling/logs/review-ledger.md"],
         &[("LINE", "| 2026-11-02 | glyph-check | p | PASS | r | nothing | - | verified | 9 s | 1k in (0k cached) / 0.1k out |")],
     );
     assert_eq!(raised.code, 1, "{raised:?}");
     assert!(
-        raised.stderr.contains("walled/docs/records/review-ledger"),
+        raised.stderr.contains("walled/.tooling/logs/review-ledger"),
         "{}",
         raised.stderr
     );

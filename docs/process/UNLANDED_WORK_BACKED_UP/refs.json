@@ -111,6 +111,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-134.md",
     "docs/process/HISTORY_NEVER_REWRITTEN/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
     "docs/process/NO_LOCAL_BRANCHES/CLAUDE.md",
@@ -134,7 +135,6 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
     "docs/records/measurements/2026-12-25/citation-trials/UNLANDED_WORK_BACKED_UP.md",
-    "docs/records/review-ledger/2026-12-134.md",
     "rust/gate/crates/land_base/src/backup.rs",
     "rust/gate/crates/land_base/src/backup/tests.rs",
     "rust/gate/crates/land_base/src/backup/tests/e2e.rs",

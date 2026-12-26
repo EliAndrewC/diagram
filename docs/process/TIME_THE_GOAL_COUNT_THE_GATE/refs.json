@@ -67,6 +67,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/GATE_TIME_ATTRIBUTED/history.md",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/CLAUDE.md",
@@ -91,7 +92,6 @@
     "docs/process/question-lists/measurements.md",
     "docs/process/question-lists/speed-ups.md",
     "docs/process/question-lists/task-handling.md",
-    "docs/records/review-ledger/2026-12-147.md",
     "map-data/CLAUDE.md",
     "rust/gate/crates/plan/src/plan/questions/answers/unfinished.rs",
     "rust/gate/crates/plan/src/plan/questions/answers/unfinished/tests.rs"

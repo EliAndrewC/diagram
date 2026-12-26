@@ -34,7 +34,7 @@ pub fn judges(gate: &str) -> Option<(&'static [&'static str], &'static str)> {
                 "docs/settings/claims-deferred.json",
                 "docs/generated/claims-pages.json",
                 // a procedure section's kept words, which the triage reads
-                "docs/records/claims-section-words.jsonl",
+                l7r_text::logs_dir::SECTION_WORDS,
                 // the port map, which carries a claim from its old file to the Rust that replaced it
                 "docs/settings/claims-ports.json",
                 "specs/",
@@ -90,6 +90,7 @@ pub fn judged(prefixes: &[&str], paths: &[String]) -> Vec<String> {
         .iter()
         .filter(|p| {
             let p = l7r_text::settings_dir::named(p);
+            let p = l7r_text::logs_dir::today(&p);
             prefixes.iter().any(|x| {
                 if x.ends_with('/') {
                     p.starts_with(x)
@@ -225,7 +226,7 @@ const CHECKS: [Row; 30] = [
     Row("file-scale", Tool::Gate, &["check", "file-scale", "{root}"], "a source file is past the ~1,000-line bar (above) - docs/process/FILE_LINE_CAP/, gated since feature 173", false, ""),
     Row("make-docs", Tool::InProcess(crate::make_docs::check), &["make-docs", "{root}", "--check"], "docs/generated/make-targets.html is stale against the Makefile (above) - run `make docs` and commit the page; feature 385 FR-017", false, "docs/generated/make-targets.html"),
     // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses
-    Row("ledger-owed", Tool::Gate, &["reviews", "ledger-owed", "--ledger", "{root}/docs/records/review-ledger", "--refuse"], "a check's pass has no row in the review ledger, docs/records/review-ledger/ (above) - write each from its reply: make ledger-owed WRITE=\"<where you recorded what you did>\" (or add the row printed, its ?s filled); features 371, 385 FR-019", false, ""),
+    Row("ledger-owed", Tool::Gate, &["reviews", "ledger-owed", "--ledger", "{root}/.tooling/logs/review-ledger", "--refuse"], "a check's pass has no row in the review ledger, .tooling/logs/review-ledger/ (above) - write each from its reply: make ledger-owed WRITE=\"<where you recorded what you did>\" (or add the row printed, its ?s filled); features 371, 385 FR-019", false, ""),
     // PROCESS: MODAL_ENTRY_DRIFT_CHECKED.selftest_first
     Row("entry-headings selftest", Tool::Gate, &["check", "entry-headings", "--selftest"], "check-entry-headings selftest failed - the guard itself is broken; fix rust/gate/crates/registry/src/headings.rs before pushing", true, "delta:entry-headings"),
     // PROCESS: MODAL_ENTRY_DRIFT_CHECKED.entry_resolves
@@ -239,7 +240,7 @@ const CHECKS: [Row; 30] = [
     // PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_lost_with_reason
     Row("process-coverage", Tool::Gate, &["check", "process-coverage", "{root}"], "the process reviewer notes or their coverage ledger are not whole, or an item lost its coverage with no reason on record (above) - feature 479 T03; each line above says the fix", false, ""),
     Row("process-idents", Tool::Gate, &["check", "process-idents", "{root}"], "a process ident's directory is incomplete or its ident.json malformed, or a PROCESS: citation or a COVERED row names no ident (above) - feature 479 T05, docs/process/process-idents.md; each line above says the fix", false, ""),
-    Row("measurement-doc", Tool::Gate, &["check", "measurement-doc", "{root}"], "a measurement make target or module is not named in docs/process/measurement.md, a rule 2 entry is stale, or a Makefile target is neither placed nor in docs/records/measurement-ruled-out.jsonl with its reason (above) - feature 479 T33; each line above says the fix", false, ""),
+    Row("measurement-doc", Tool::Gate, &["check", "measurement-doc", "{root}"], "a measurement make target or module is not named in docs/process/measurement.md, a rule 2 entry is stale, or a Makefile target is neither placed nor in .tooling/logs/measurement-ruled-out.jsonl with its reason (above) - feature 479 T33; each line above says the fix", false, ""),
     Row("downloads selftest", Tool::Gate, &["record", "downloads", "selftest"], "the download-list check's selftest failed - the guard itself is broken; fix rust/gate/crates/downloads/src/record/downloads/check.rs before pushing", true, ""),
     // PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended
     Row("downloads", Tool::Gate, &["record", "downloads", "check"], "the canonical download list is not append-only against main (above) - feature 313; `make download-add FILE=<draft.md>` appends an entry", false, ""),

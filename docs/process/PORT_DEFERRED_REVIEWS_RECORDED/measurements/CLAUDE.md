@@ -1,4 +1,4 @@
-- The record's rows, `docs/records/deferred-reviews.jsonl`: set aside and reviewed, by check, and those open - a unit with no `reviewed`
+- The record's rows, `.tooling/logs/deferred-reviews.jsonl`: set aside and reviewed, by check, and those open - a unit with no `reviewed`
   row at or after its time.
 - Each live hamlet, a folder of `pool/hamlets/`, against its open `settlement-review` row; and the rows whose hamlet is no longer there.
 - The guard log's refusals `deferred-not-recorded` of guard `review-gate`: the live days are `~/.claude/guard-log/*.json`, the older

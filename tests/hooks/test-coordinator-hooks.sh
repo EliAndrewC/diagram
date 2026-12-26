@@ -13,7 +13,7 @@ W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 W=$(cd "$W" && pwd -P)
 export GUARD_LOG_DIR="$W/log" L7R_PERMIT_NOW=1000
 C="$W/c"; T="$W/c-t1"
-mkdir -p "$C/.git" "$C/specs/461-lane" "$C/specs/449-rust-codebase" "$C/rust/guard/src" "$C/scripts" "$C/docs/settings" "$C/docs/records/review-ledger" "$T/rust/guard/src" "$W/scratch"
+mkdir -p "$C/.git" "$C/specs/461-lane" "$C/specs/449-rust-codebase" "$C/rust/guard/src" "$C/scripts" "$C/docs/settings" "$C/.tooling/logs/review-ledger" "$T/rust/guard/src" "$W/scratch"
 export COORDINATOR_ROOT="$C"
 for f in specs/461-lane/spec.md specs/461-lane/plan.md specs/461-lane/request.md specs/461-lane/tasks.md rust/guard/src/lib.rs scripts/x.sh; do echo x > "$C/$f"; done
 pool() { printf '{"trees": [{"tree": "%s", "feature": "461", "tasks": ["T1"], "since": ""}]}\n' "$T" > "$C/.git/builder-pool.json"; }
@@ -68,14 +68,14 @@ echo "4. NEVER REFUSED"
 check "Edit of request.md"               ok "$(edit_ev "$C/specs/461-lane/request.md")"
 check "Edit of tasks.md (a tag by hand)" ok "$(edit_ev "$C/specs/461-lane/tasks.md")"
 check "Edit of the reviewer notes"       ok "$(edit_ev "$C/docs/process/reviewer-notes.md")"
-check "Edit of the review ledger"        ok "$(edit_ev "$C/docs/records/review-ledger/2026-10.md")"
+check "Edit of the review ledger"        ok "$(edit_ev "$C/.tooling/logs/review-ledger/2026-10.md")"
 check "Write in the clone's git dir"     ok "$(edit_ev "$C/.git/l7r-reports/461-T1.md" Write)"
 check "Write in scratch"                 ok "$(edit_ev "$W/scratch/rust/x.rs" Write)"
 check "Edit in a pool tree"              ok "$(edit_ev "$T/rust/guard/src/lib.rs")"
 check "a heredoc append to request.md"   ok "$(bash_ev $'cat >> specs/461-lane/request.md <<\'EOF\'\n## The GM\n> edit rust/x.rs and plan.md\nEOF')"
 check "a python edit of tasks.md"        ok "$(bash_ev $'python3 - <<\'PY\'\np=\'specs/461-lane/tasks.md\'\nopen(p,\'w\').write(\'y\')\nPY')"
 check "an append to the reviewer notes" ok "$(bash_ev 'echo note >> docs/process/reviewer-notes.md')"
-check "a git discard of a dev/ file"     ok "$(bash_ev 'git checkout -- docs/records/guard-messages.tsv')"
+check "a git discard of a dev/ file"     ok "$(bash_ev 'git checkout -- .tooling/logs/guard-messages.tsv')"
 check "make task-add"                    ok "$(bash_ev 'make task-add F=461 TITLE="a guard, rust/guard/src"')"
 check "make ledger-owed"                 ok "$(bash_ev 'make ledger-owed F=461')"
 check "a build under rust/"              ok "$(bash_ev 'cd rust && cargo build 2> /tmp/t129-build.log')"
@@ -91,7 +91,7 @@ echo "4b. COORDINATOR_ONLY_ORCHESTRATES.other_writes ANY OTHER FILE OF THE CLONE
 check "Write of a docs/process/audits entry"      blocked "$(edit_ev "$C/docs/process/audits/lane-end-carry-tries.md" Write)" 'make builder-brief T=<task> F=<feature> KIND=fix'
 check "Edit of plan-done.md"             blocked "$(edit_ev "$C/specs/461-lane/plan-done.md")" 'BLOCKED: specs/461-lane/plan-done.md - a generated file, so not the session'"'"'s small doc edit.'
 check "Edit of the Makefile"             blocked "$(edit_ev "$C/Makefile")" 'a sync merge, a stale done ref.'
-check "the refusal names the kept files" blocked "$(edit_ev "$C/.gitignore")" 'a feature'"'"'s tasks.md and request.md, docs/process/reviewer-notes.md, docs/process/coverage.jsonl, docs/process/coverage-rulings.jsonl, docs/records/review-ledger/, docs/settings/status-line.jinja, a conversion'"'"'s citation-trials figures and a small Edit of a .md doc'
+check "the refusal names the kept files" blocked "$(edit_ev "$C/.gitignore")" 'a feature'"'"'s tasks.md and request.md, docs/process/reviewer-notes.md, docs/process/coverage.jsonl, docs/process/coverage-rulings.jsonl, .tooling/logs/review-ledger/, docs/settings/status-line.jinja, a conversion'"'"'s citation-trials figures and a small Edit of a .md doc'
 check "S1872 a queue.txt, which nothing reads" blocked "$(edit_ev "$C/specs/449-rust-codebase/queue.txt")" "tasks.md and request.md"
 check "483 T64 a conversion's run figures, the session's"  ok "$(edit_ev "$C/docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md" Write)"
 check "502 T02 the status line's format, the session's to edit" ok "$(edit_ev "$C/docs/settings/status-line.jinja" Write)"

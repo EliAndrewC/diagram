@@ -63,6 +63,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/CLAUDE.md",
     "docs/process/DEPENDENT_WAITS_FOR_REPAIR/refs.json",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
@@ -76,7 +77,6 @@
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
-    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/land_carry/src/eject_revert.rs",
     "rust/gate/crates/land_carry/src/eject_revert/develop.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests.rs",

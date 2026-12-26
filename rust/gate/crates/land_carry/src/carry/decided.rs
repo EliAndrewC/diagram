@@ -13,8 +13,8 @@ use std::path::Path;
 
 use super::sections::{self, archived};
 use super::{
-    claims_rows, crossed, keyed, merge_file, plan_file, resolved, tasks_md, union, Unmerged,
-    BY_SECTION, CHANGED,
+    claims_rows, crossed, keyed, ledger, merge_file, plan_file, resolved, tasks_md, union,
+    Unmerged, BY_SECTION, CHANGED,
 };
 
 // Which rules a pick's conflicts are given to.
@@ -48,6 +48,8 @@ pub(super) fn left(
         let by_rule = || resolved(root, scratch, (path, &read), sha).err();
         let why = match read.sides.get(path) {
             _ if keyed::is_keyed(path) || read.union.contains(path) => by_rule(),
+            // the ledger's rows, written at the path it left
+            None if ledger::follows(root, path).is_some() => None,
             Some(sides) if plan_file(path) => plan(root, scratch, path, sha, sides)?,
             Some(sides) if tasks_md(path) => {
                 let merged = marked(root, scratch, &union::pointed_sides(sides.clone()))?;

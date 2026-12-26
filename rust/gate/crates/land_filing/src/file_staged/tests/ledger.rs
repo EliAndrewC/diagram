@@ -44,12 +44,12 @@ fn world(tag: &str) -> (World, String) {
     put(
         &w.root,
         ".gitattributes",
-        "docs/records/review-ledger/*.md merge=union\n",
+        ".tooling/logs/review-ledger/*.md merge=union\n",
     );
     put(
         &w.root,
         "docs/settings/md-rolling.jsonl",
-        "{\"file\": \"docs/records/review-ledger/*.md\", \"rolls\": true, \"task\": \"484 T04\"}\n",
+        "{\"file\": \".tooling/logs/review-ledger/*.md\", \"rolls\": true, \"task\": \"484 T04\"}\n",
     );
     put(&w.root, &at(1), &first);
     git(&w.root, &["add", "-A"]);

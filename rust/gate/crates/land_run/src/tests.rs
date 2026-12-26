@@ -42,7 +42,7 @@ fn the_real_clock_reads_the_time_and_sleeps() {
 #[test]
 fn the_stand_in_ledger_write_dirties_its_path() {
     let dir = TempDir::new("land-fake-ledger-write");
-    let at = dir.path().join("docs/records/review-ledger/2026-11.md");
+    let at = dir.path().join(".tooling/logs/review-ledger/2026-11.md");
     let answers = Rc::new(Answers::default());
     *answers.ledger_writes.borrow_mut() = Some(at.clone());
     let said = Fake(answers).ledger(&["--write".to_owned()], dir.path());
@@ -110,7 +110,7 @@ fn every_cheap_refusal_is_said_together_and_nothing_runs_long() {
     let row = "\n  held by T9 nine  <- the active task\n      its second line - and T1 cannot land";
     assert!(err.contains(row));
     let asked = fx.answers.asked.borrow().join("\n");
-    assert!(asked.contains("/docs/records/review-ledger --refuse --landing 449-x --tasks T1"));
+    assert!(asked.contains("/.tooling/logs/review-ledger --refuse --landing 449-x --tasks T1"));
     // the landing writes no ledger row: its tasks' rows ride in their hand-ins, and with no `staging` nothing is filed there either
     // (`rows_filed.rs`)
     assert!(!asked.contains("ledger --write"), "{asked}");
@@ -306,8 +306,8 @@ pub(super) fn fx_engine_with_budget(tag: &str, run: &str) -> Fx {
         "docs/generated/work-budget.md",
         "| stage | status |\n|---|---|\n",
     );
-    put(&fx.root, "docs/records/work-budget/1.json", run);
-    put(&fx.root, "docs/records/work-budget/2.json", run);
+    put(&fx.root, ".tooling/logs/work-budget/1.json", run);
+    put(&fx.root, ".tooling/logs/work-budget/2.json", run);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "budget"]);
     fx.answer(

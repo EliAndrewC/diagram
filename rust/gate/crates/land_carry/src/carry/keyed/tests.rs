@@ -5,7 +5,7 @@ use super::{driver, kind, merged, Kind, BLOCKS, INDEX, MAP, RESEARCH, STORE};
 mod git;
 mod tree;
 
-const MESSAGES: &str = "docs/records/guard-messages.tsv";
+const MESSAGES: &str = ".tooling/logs/guard-messages.tsv";
 const VARIANTS: &str = "research/assets/glossary-variants.txt";
 const GLOSSARY: &str = "l7r/diagram/interactive/assets/glossary.json";
 const LOCK: &str = "rust/Cargo.lock";

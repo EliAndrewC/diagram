@@ -76,7 +76,7 @@ pub fn stamp(row: &mut serde_json::Map<String, serde_json::Value>, reads: Option
 }
 
 // Where `claims refingerprint` records each migration it makes, one row a run.
-pub const MIGRATIONS: &str = "docs/records/claims-refingerprint.jsonl";
+pub const MIGRATIONS: &str = l7r_text::logs_dir::REFINGERPRINT;
 
 // A row of [`MIGRATIONS`]: when, how many and which rows were carried to the current fingerprint. A carried row's code was the old
 // scheme's fingerprint of the code as it stands, so its check stands: the migration re-checks nothing and owes nothing.

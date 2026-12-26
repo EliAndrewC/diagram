@@ -43,6 +43,7 @@
     }
   ],
   "named_by": [
+    ".tooling/logs/review-ledger/2026-12-148.md",
     "docs/instructions/builder-report-format.md",
     "docs/instructions/builder/common.md",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/history.md",
@@ -61,8 +62,7 @@
     "docs/process/approach-checklist.md",
     "docs/process/feature-work/part-2.md",
     "docs/process/feature-work/part-3.md",
-    "docs/process/reviewer-notes/small-fixes.md",
-    "docs/records/review-ledger/2026-12-148.md"
+    "docs/process/reviewer-notes/small-fixes.md"
   ],
   "names": [
     {

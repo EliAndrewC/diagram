@@ -1,6 +1,6 @@
 // The work budget's standing record as the report of features shows it: the whole roll's line of `docs/generated/work-budget.md`,
 // every stage's status, and the stages whose counted operations at 40 households moved between the two newest runs in
-// `docs/records/work-budget/`. `l7r-gate land` prints it too.
+// `.tooling/logs/work-budget/`. `l7r-gate land` prints it too.
 
 use std::path::Path;
 
@@ -11,7 +11,7 @@ use serde_json::Value;
 use super::truthy;
 
 const RECORD: &str = "docs/generated/work-budget.md";
-const RUNS: &str = "docs/records/work-budget";
+const RUNS: &str = l7r_text::logs_dir::BUDGET_RUNS;
 const ROLL: &str = "| **the whole roll** |";
 
 // A file read strictly as UTF-8, every `\r\n` and `\r` a `\n`.

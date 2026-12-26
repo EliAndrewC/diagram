@@ -5,7 +5,7 @@ use std::path::Path;
 use super::super::tests::{based, commit, put, repo};
 use super::{cli, covered, LIST};
 
-const READS: &str = "const L: &str = \"docs/records/review-ledger\";\n";
+const READS: &str = "const L: &str = \".tooling/logs/review-ledger\";\n";
 
 fn line(file: &str) -> String {
     format!("{{\"file\": \"{file}\", \"reads\": \"rows counted\"}}\n")
@@ -56,7 +56,7 @@ fn a_reader_added_is_refused_with_its_line_until_it_is_listed() {
 #[test]
 fn a_comment_or_a_test_that_names_the_ledger_is_no_reader() {
     let dir = world("ledger-readers-comment");
-    put(&dir, "rust/b.rs", "    // docs/records/review-ledger\n");
+    put(&dir, "rust/b.rs", "    // .tooling/logs/review-ledger\n");
     put(&dir, "rust/c/tests.rs", READS);
     put(&dir, "docs/b.rs", READS);
     assert_eq!(refused(&dir), Vec::<String>::new());
