@@ -793,21 +793,25 @@ pub fn handouts_until(
     made.extend(soft_cap::at_cap(common, env, now));
     // a soft cap's pause holds none of the runner's builders on an API key with budget left
     let keyed = soft_cap::passes(common, env);
-    if l7r_lane::lane_hold::winding(common).is_some() {
+    if let Some(why) = l7r_lane::lane_hold::winding(common) {
+        made.extend(empty::said(common, now, &why, keyed));
         return made;
     }
     made.extend(room_said(common, env, now));
     // a stopped builder's task is briefed again before any new pick
     made.extend(stopped::again(common, env, (now, retry_s), keyed, stopping));
-    // the light builders' places too, whose trees are made as they are first taken
-    let most = l7r_text::builder_pool::read(common).len() + l7r_lane::tiers::lights(common);
-    made.extend(dispatch_all(
+    // the places whose trees are made as they are first taken too, the light builders' and those a raised count gives
+    let builders = l7r_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
+    let most =
+        l7r_text::builder_pool::read(common).len().max(builders) + l7r_lane::tiers::lights(common);
+    let filled = several::fill(
         common,
         env,
         (now, retry_s),
         &|back| (!stopping()).then(|| pick(common, &[back, &unread(common)].concat(), keyed))?,
         most,
-    ));
+    );
+    made.extend(filled.made);
     if stopping() {
         return made;
     }
@@ -822,6 +826,8 @@ pub fn handouts_until(
     ));
     // a listed task the ranking sets aside for its size, which no brief of the runner's reaches
     made.extend(sized::said(common, now, !made.is_empty()));
+    // and the places still empty, with why the sweep began no more
+    made.extend(empty::said(common, now, &filled.why, keyed));
     made
 }
 
@@ -890,6 +896,8 @@ pub mod built;
 pub mod dry;
 // a builder that stopped before building, its task held off
 pub mod early;
+// the builders' places a sweep left empty, and why
+pub mod empty;
 // an end whose builder left its handoff to the next
 pub mod handed_off;
 // a launch that started no builder: its step, its one retry, its tree released

@@ -401,9 +401,13 @@ fn a_free_tree_with_a_ready_entry_under_the_count_is_idle() {
     assert_eq!(idle(&clone, 3), Verdict::Idle(idles));
     // the count reached: one tree is held
     assert_eq!(idle(&clone, 1), Verdict::Quiet);
-    // the free tree gone from disk
+    // the free tree gone from disk: a new one while the trees named are fewer than the count, none at it
     std::fs::remove_dir(clone.join(".worktrees/b1")).unwrap();
-    assert_eq!(idle(&clone, 3), Verdict::Quiet);
+    let Verdict::Idle(made) = idle(&clone, 3) else {
+        panic!("{:?}", idle(&clone, 3))
+    };
+    assert_eq!(made.tree, std::path::PathBuf::new());
+    assert_eq!(idle(&clone, 2), Verdict::Quiet);
 }
 
 // A closing half whose build half is done, its commit still under its done ref, is what a free tree is idle over - so
@@ -447,10 +451,10 @@ fn no_pool_no_free_tree_no_ready_entry_and_an_unread_queue_are_not_idle() {
     // no pool: not this feature's coordinator
     let (_d, clone) = world("idle-none", "T3 fix files=a\n", "{}");
     assert_eq!(idle(&clone, 3), Verdict::Quiet);
-    // every tree held
+    // every tree held, as many as the count
     let full = POOL.replace("\"tasks\": []", "\"tasks\": [\"T9\"]");
     let (_d, clone) = world("idle-full", "T3 fix files=a\n", &full);
-    assert_eq!(idle(&clone, 3), Verdict::Quiet);
+    assert_eq!(idle(&clone, 2), Verdict::Quiet);
     // every builder's tree held and a tools' role tree free on disk: no tree is free, since a role tree is no builder's though the registry
     // names it free
     let roles = full.replace(
@@ -459,7 +463,7 @@ fn no_pool_no_free_tree_no_ready_entry_and_an_unread_queue_are_not_idle() {
     );
     let (_d, clone) = world("idle-role", "T3 fix files=a\n", &roles);
     std::fs::create_dir_all(clone.join(".worktrees/review")).unwrap();
-    assert_eq!(idle(&clone, 3), Verdict::Quiet);
+    assert_eq!(idle(&clone, 2), Verdict::Quiet);
     // the one open entry waits on the GM
     let (_d, clone) = world("idle-gm", "T3 fix files=a waits=GM\n", POOL);
     put(

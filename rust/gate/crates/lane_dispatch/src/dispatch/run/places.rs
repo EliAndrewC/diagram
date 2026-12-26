@@ -29,6 +29,13 @@ pub fn taken(read: &Reading, trees: &[Tree], builders: usize) -> usize {
     held_at(read, &rest, builders.saturating_sub(due.len())).map_or(0, |n| n + due.len())
 }
 
+// How many of the builders' places are filled: the trees at work, and the stopped ones the runner is to brief again.
+pub(super) fn filled(read: &Reading, trees: &[Tree]) -> usize {
+    let mut due = stopped::due(read.common());
+    due.retain(|s| !apart(s));
+    l7r_queue::builder_queue::at_work(read, &without(trees, &due)) + due.len()
+}
+
 // Whether the first of the stopped builders `rest` has a place at the recorded count. The ones after it are counted out: they have no
 // builder yet, and each asks for itself once those before it are started.
 pub(super) fn has(common: &Path, rest: &[Stopped]) -> bool {

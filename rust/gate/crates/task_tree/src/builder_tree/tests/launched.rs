@@ -29,10 +29,12 @@ fn launched(common: &Path, tree: &Path, pid: u32, marker: &str) {
     std::fs::write(file, format!("{line}\n")).unwrap();
 }
 
+// Asserts BUILDER_TREES_FROM_POOL.made_beside_busy.
 #[test]
 fn a_free_tree_a_launched_builder_still_works_in_is_passed_over() {
     let (dir, root) = layout_world("pool-launched");
-    let e = env(&dir);
+    let mut e = env(&dir);
+    e.cap = 1;
     let b1 = dir.join("repo/.worktrees/b1");
     assert_eq!(run(&words(&["take", "T01", "9001-x"]), &root, &e).code, 0);
     assert_eq!(
@@ -45,8 +47,8 @@ fn a_free_tree_a_launched_builder_still_works_in_is_passed_over() {
     let refused = run(&words(&["take", "T02", "9001-x"]), &root, &e);
     assert_eq!(refused.code, 2, "{}", refused.stdout);
     assert!(refused.stderr.contains(&format!("builder-tree: {} is free but the runner's builder pid 4242 (run-9001-T01, launched 2026-12-17T03:40:00Z) still works there - passed over (477 T693)", b1.display())), "{}", refused.stderr);
-    assert!(refused.stderr.contains("builder-tree: refused - no tree handed out: each free tree's launched builder still lives; the next sweep asks again once it ends (a new cold tree is not made while a warm one waits)"), "{}", refused.stderr);
-    // no cold tree made over it, b1 still free
+    assert!(refused.stderr.contains("builder-tree: refused - no tree handed out: each free tree's launched builder still lives and the pool is at its cap of 1 trees; the next sweep asks again once one ends"), "{}", refused.stderr);
+    // no tree made past the cap, b1 still free
     assert_eq!(pool_of(&root).len(), 1);
     assert!(pool_of(&root)[0].free());
     // its builder ended: handed out
@@ -58,6 +60,29 @@ fn a_free_tree_a_launched_builder_still_works_in_is_passed_over() {
         "{}",
         taken.stderr
     );
+}
+
+// Catches a place left empty until a builder that handed in has closed its session, with the pool below its cap; and a repair's take, which
+// the cap does not hold, making a tree past it for each busy one.
+// Asserts BUILDER_TREES_FROM_POOL.made_beside_busy.
+#[test]
+fn a_busy_tree_does_not_hold_back_a_new_one_under_the_cap() {
+    let (dir, root) = layout_world("pool-launched-cap");
+    let mut e = env(&dir);
+    e.cap = 1;
+    let b1 = dir.join("repo/.worktrees/b1");
+    assert_eq!(run(&words(&["take", "T01", "9001-x"]), &root, &e).code, 0);
+    let _ = run(&words(&["release", "T01", "9001-x"]), &root, &e);
+    launched(&common_of(&root), &b1, 4242, "run-9001-T01");
+    living(&e.proc, 4242, "run-9001-T01");
+    e.lane_agent = true;
+    assert_eq!(run(&words(&["take", "T02", "9001-x"]), &root, &e).code, 2);
+    e.lane_agent = false;
+    e.cap = 2;
+    let taken = run(&words(&["take", "T02", "9001-x"]), &root, &e);
+    let b2 = dir.join("repo/.worktrees/b2");
+    let got = (taken.code, taken.stdout);
+    assert_eq!(got, (0, format!("{}\n", b2.display())), "{}", taken.stderr);
 }
 
 // A light tree has no cache to wait for: a busy one is passed over and another is made, within the light count.

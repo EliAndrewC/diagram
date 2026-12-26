@@ -170,13 +170,18 @@ fn grounded(i: &mut Idle, above: &[&str]) {
     *command = handout::sched_ok(command, above);
 }
 
-// With no tree free, whether there is room for a new one because a repair's or fix-up's tree, or a tree held idle, stands outside the
-// count (`l7r_queue::builder_queue::fix_room`, which the pool-idle Stop's walk asks too): the pool makes a tree for each of those
-// beyond the builders' own.
+// With no tree free, whether there is room for a new one: the pool has fewer trees than the builder count, or a repair's or fix-up's
+// tree, or a tree held idle, stands outside it (`l7r_queue::builder_queue::fix_room`, which the pool-idle Stop's walk asks too).
 fn fix_room(common: &Path, trees: &[l7r_text::builder_pool::Tree]) -> bool {
     let builders = l7r_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
     let read = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
     l7r_queue::builder_queue::fix_room(&read, trees, builders)
+}
+
+// Whether a Rust builder's tree of `trees` stands free on disk, or there is room to make one ([`fix_room`]).
+pub(crate) fn rust_room(common: &Path, trees: &[l7r_text::builder_pool::Tree]) -> bool {
+    let free = |t: &l7r_text::builder_pool::Tree| t.free() && !t.light() && t.tree.is_dir();
+    trees.iter().any(free) || fix_room(common, trees)
 }
 
 // PROCESS: `BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys`
@@ -198,13 +203,9 @@ fn free_walk(
     keyed: bool,
 ) -> Option<Walk<Option<handout::Refusal>>> {
     let trees = l7r_text::builder_pool::read(common);
-    let free = trees
-        .iter()
-        .any(|t| t.free() && !t.light() && t.tree.is_dir());
     // A light builder's place is room too, its tree made where none stands.
-    let room = free
-        || l7r_queue::builder_queue::light::room(common, &trees, lights).is_some()
-        || fix_room(common, &trees);
+    let room = rust_room(common, &trees)
+        || l7r_queue::builder_queue::light::room(common, &trees, lights).is_some();
     // Under the weekly soft cap's pause the runner's walk goes on for the lane's repairs alone, every task passed over.
     let pause = runner_pause(common, keyed);
     let repairs_only = runner.is_some() && pause.as_ref().is_some_and(|z| z.soft_cap.is_some());

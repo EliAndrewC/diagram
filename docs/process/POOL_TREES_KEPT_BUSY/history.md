@@ -187,3 +187,14 @@
 - **Measurements**: with both in, one ranking takes a median 4.0 s on the kept build (S1790, 2026-12-25). Of the same median only five pairs of
   starts stood by then, 3 to 81 s apart, from the runner's log names, 01:50Z to 02:25Z on 2026-12-26: too few to say.
 - **Reopens**: by the entry of S1550 above, a median past 45 s (a GUESS) between two launches of a sweep.
+
+## A place empty with every tree held (2026-12-26, S1815)
+
+- **Weighed**: room for a new tree only where a repair's or an idle hold's tree stood outside the count, against wherever the trees are fewer
+  than the count.
+- **Rejected**: the first: the count raised from 8 to 12 on 2026-12-26 stood two builders short from 02:28:36Z to 02:32:38Z, until a hand-in
+  freed a tree, every pass between finding no room and saying nothing (S1815's plan section, from the pool's and the lane's logs).
+- **Weighed**: each pass's empty places written at every pass, against once each time the number or the reason changes.
+- **Rejected**: at every pass: one runs every few seconds, and the log is read whole.
+- **Taken**: `idle_pick` as it now reads, and `empty_place_logged`.
+- **Reopens**: a place empty past ten minutes with work ranked and memory free, or a `run-places` reason that proves not to be the cause.

@@ -74,6 +74,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/empty.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.empty_place_logged`"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/handed_off.rs",
       "citation": "// PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
@@ -399,6 +403,8 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/dry.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/early.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/early/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/empty.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/empty/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/handed_off.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/one_path.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/one_path/tests.rs",
@@ -563,6 +569,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S1790"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S1815"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -2060,6 +2070,14 @@
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/in_promotion.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.empty_place_logged"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/in_promotion.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.idle_pick"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/in_promotion.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {
@@ -2121,6 +2139,14 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/early/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.too_early_held_off"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/empty.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.empty_place_logged"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/empty/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.empty_place_logged"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/handed_off.rs",

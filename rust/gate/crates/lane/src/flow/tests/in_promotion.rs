@@ -14,6 +14,7 @@ use serde_json::{json, Value};
 
 use super::{World, SPEC, STAGING};
 use crate::dispatch::builder::SHELL;
+use crate::dispatch::run::empty::PLACES;
 use crate::dispatch::run::{
     dispatch_all, handouts, handouts_until, pick, with_beside_as, DISPATCHED, REFUSED,
 };
@@ -224,6 +225,44 @@ fn a_sweep_fills_both_trees_from_one_ranking() {
     assert_eq!(made() - before, 1);
     let _ = next(&["900 T02".to_owned()]);
     assert_eq!(made() - before, 2);
+}
+
+// Catches a raised count that fills no place while every tree is held, and a place left empty with nothing said (S1815).
+// Asserts POOL_TREES_KEPT_BUSY.idle_pick, POOL_TREES_KEPT_BUSY.empty_place_logged.
+#[test]
+fn a_raised_count_is_filled_with_every_tree_held_and_a_place_left_says_why() {
+    let p = Promoting::new("flow-promo-raised");
+    let since = "2026-12-26T02:00:00Z";
+    let registry = p.w.common.join(builder_pool::FILE);
+    // T01's brief makes its tree: the registry it puts in place holds both
+    p.trees(&[("T01", since), ("T07", since)]);
+    std::fs::copy(&registry, p.w.root.join("held-T01")).unwrap();
+    let mut trees = builder_pool::read_all(&p.w.common);
+    trees.retain(|t| t.tree != p.w.tree);
+    builder_pool::write(&p.w.common, &trees).unwrap();
+    let left = || -> Vec<Value> {
+        let lines = log::read(&p.w.common);
+        let named = lines.iter().filter(|l| l["move"] == PLACES);
+        named.cloned().collect()
+    };
+    p.knob(BUILDER_COUNT, "1");
+    p.handouts();
+    assert!(p.moved(DISPATCHED).is_empty() && left().is_empty());
+    p.knob(BUILDER_COUNT, "2");
+    p.handouts();
+    assert_eq!(p.moved(DISPATCHED), ["900 T01"]);
+    assert!(left().is_empty(), "{:?}", left());
+    // the count raised again, the next brief refused: one place empty, and why
+    std::fs::write(p.w.root.join("refuse-T02"), "").unwrap();
+    p.knob(BUILDER_COUNT, "3");
+    p.handouts();
+    let said = left();
+    assert_eq!((said.len(), &said[0]["empty"]), (1, &json!(1)));
+    let why = said[0]["why"].as_str().unwrap();
+    assert!(
+        why.starts_with("900 T02 started no builder: refused: "),
+        "{why}"
+    );
 }
 
 // Catches a runner that fills every free tree before it can go on as its new build, promotion waiting the while.

@@ -3,7 +3,7 @@
 // stands with no builder until someone launches one by hand.
 
 use l7r_gate_core::ci::fixtures::put;
-use l7r_lane::tiers::{set, By, LANE_DISPATCH, RUN_DISPATCH};
+use l7r_lane::tiers::{set, By, BUILDER_COUNT, LANE_DISPATCH, RUN_DISPATCH};
 use l7r_text::builder_pool;
 use serde_json::json;
 
@@ -65,6 +65,8 @@ fn a_stopped_builder_s_task_is_named_first_and_briefed_again_in_its_tree() {
         let all = made.into_iter().filter(|l| l["move"] == DISPATCHED);
         all.collect::<Vec<_>>()
     };
+    // one builder's place, which T01 holds
+    set(&w.coordinator, BUILDER_COUNT, "1", by).unwrap();
     // the session's to hand out: the runner briefs nothing
     set(&w.coordinator, RUN_DISPATCH, "session", by).unwrap();
     assert!(sent().is_empty());

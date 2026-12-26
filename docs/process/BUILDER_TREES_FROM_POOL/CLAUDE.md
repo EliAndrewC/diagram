@@ -24,6 +24,9 @@ A builder's worktree comes from the standing pool alone, so its cache is warm, a
   the last run back, so nothing is compiled for it; a red run names such files, whose line numbers may be off. A doc comment still compiles,
   as does any file for the coverage run and the lint. To compile them: `make rust-test CRATE=<dir> FRESH=1 REASON="<why>"`.
 
+- `made_beside_busy`: a take that finds each free tree's launched builder still alive makes one more tree, up to the pool's cap; at the cap it
+  is refused and the runner's next pass asks again. A repair's take is held to that cap here too.
+
 **Freeing a tree and holding it**, by the pool's commands:
 
 - `working_tree_not_released`: `make builder-tree-release` is refused while a process stands in the tree or a running agent's brief of

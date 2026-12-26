@@ -10,7 +10,7 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   forms and writes nothing, and by spec-lint.
 - `next_named`: `make builder-next` and `make builder-done` name the pick and its brief command, and `make builder-next` first each task
   whose builder stopped in the tree it holds, and each task of the run list or the priority left out, with why.
-- `idle_pick`: a free tree's pick stands where a builder's tree is free or may be made, its set's count, Rust or light, is
+- `idle_pick`: a free tree's pick stands where a builder's tree is free or may be made (one may while the trees are fewer than the count), its set's count, Rust or light, is
   unreached (at it, only for a pick that passes it) and a pick stands; no Stop is held over it.
 - `decision_clears`: a pick held by a recorded decision (`waits=`, `make pool-hold`, a kept `SCHED_OK` pass) is offered by no wake until
   the decision's time (`UNTIL=`, or the task line's `(waits: <time>)`) or conditions (`ON=`) are met. Every hold names one: `make
@@ -39,6 +39,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `runner_dispatches`: at `run-dispatch` = `runner` promotion's runner (validation's where hand-ins skip `staging`) briefs, while memory
   has room and several at once, promotion's red repairs, stopped tasks, then the run list, else the ranking, and starts a session in each free research place. A
   brief refused for its task alone (closed, or refused whatever the time) stops no other start; any other refusal ends the pass.
+- `empty_place_logged`: a pass that leaves a Rust builder's place empty writes a `run-places` line on the lane's log, how many and why (no
+  task to start, no tree, no memory, the refusal, a pause, a wind-down), once each time either changes; it wakes no one.
 - `research_claimed`: every `make page-session` names its tasks in `TASKS=`, claimed for its tree, or `none: <reason>`; one a tree at work
   or with unfiled work has is refused. A `resume:` alone may name none and stands by its tree's claims.
 - `wake_elsewhere`: a free tree's pick wakes the session by the watchdog alone, `COORDINATOR_KEPT_AWAKE`'s.

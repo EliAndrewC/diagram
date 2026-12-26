@@ -4,6 +4,7 @@
 // holds all. It asks the runner's pick alone, no outcome of git's, so it stands on `light.rs`'s described repository.
 
 use l7r_lane::pool_hold::{self, Pause};
+use l7r_lane::tiers;
 use l7r_queue::builder_queue::Verdict;
 use l7r_text::builder_pool::{self, Tree};
 use serde_json::json;
@@ -44,6 +45,14 @@ fn under_the_soft_cap_s_pause_the_runner_briefs_a_repair_but_no_listed_task() {
         since: String::new(),
     });
     builder_pool::write(&w.common, &trees).unwrap();
+    // two builders' places, T01's and the free tree's
+    let by = tiers::By {
+        why: "the flow's second place",
+        who: "t",
+        utc: now,
+    };
+    let clone = l7r_lane_facts::knobs::clone_of(&w.common);
+    tiers::set(&clone, tiers::BUILDER_COUNT, "2", by).unwrap();
     assert_eq!(picked(&w), Some((vec!["T08".to_owned()], false)));
     // the soft cap's pause, at a figure no cap in force passes: the listed task is not offered
     let soft = Pause {

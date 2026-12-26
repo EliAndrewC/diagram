@@ -391,6 +391,31 @@ fn with_no_tree_free_a_fix_s_tree_outside_the_count_is_room_for_a_new_one() {
     assert!(matches!(idle(&clone, 1), Verdict::Idle(_)));
 }
 
+// Catches a raised count filled only as a builder hands in: with every tree held and fewer trees than the count, the walk said nothing.
+// Asserts MEASURED_MAX_BUILDERS.filled_to_count.
+#[test]
+fn with_fewer_trees_than_the_count_there_is_room_for_a_new_one() {
+    let (_dir, clone, common) = super::coordinator_with_queue("pool-short-of-count");
+    crate::builder_queue::light::record(&common, 0);
+    let b2 = common.parent().unwrap().join(".worktrees/b2");
+    std::fs::create_dir_all(&b2).unwrap();
+    runner(&common, "session");
+    lane_with(&common, &[OWED_MOVED]);
+    super::registry(&common, &[]);
+    let mut trees = l7r_text::builder_pool::read_all(&common);
+    trees.push(held(&b2.to_string_lossy(), "461", &["T13"]));
+    l7r_text::builder_pool::write(&common, &trees).unwrap();
+    let read = l7r_lane::lane_wake::Reading::new(common.clone());
+    let pool = l7r_text::builder_pool::read(&common);
+    let room = |n| crate::builder_queue::fix_room(&read, &pool, n);
+    assert_eq!((room(1), room(2)), (false, true));
+    assert_eq!(crate::builder_queue::at_work(&read, &pool), 1);
+    assert_eq!(idle(&clone, 1), Verdict::Quiet);
+    assert!(matches!(idle(&clone, 2), Verdict::Idle(_)));
+    // a clone whose pool never made a tree offers none
+    assert!(!crate::builder_queue::fix_room(&read, &[], 2));
+}
+
 #[test]
 fn a_lint_only_early_fix_up_is_the_runner_s_while_its_head_start_runs_and_pool_idle_names_no_session_brief(
 ) {

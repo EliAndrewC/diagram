@@ -101,7 +101,7 @@ fn walk_as<R>(
         .iter()
         .find(|t| t.free() && !t.light() && t.tree.is_dir())
         .map(|t| t.tree.as_path());
-    // no Rust tree free, a new one is room where a held tree stands outside the count ([`fix_room`])
+    // no Rust tree free, a new one is room below the count, or where a held tree stands outside it ([`fix_room`])
     let rust = free.is_some() || fix_room(read, &trees, builders);
     let light = light::room(&common, &trees, lights);
     if !rust && light.is_none() {
@@ -230,11 +230,14 @@ fn unpassed<'a>(work: &'a [policy::Ranked], skip: &str) -> Vec<&'a policy::Ranke
         .collect()
 }
 
-// THE POOL MAKES A TREE FOR EACH FIX BEYOND THE BUILDERS' OWN: without it a repair's builder holding a pool tree leaves the pool one
+// ROOM FOR A NEW TREE. A pool with fewer Rust trees than the builder count has room, whoever holds them: the take makes the tree. Read as
+// no room, a raised count is filled only as a builder hands in, with nothing said (S1815: two places of twelve stood empty four minutes).
+//
+// THE POOL MAKES A TREE FOR EACH FIX BEYOND THE BUILDERS' OWN too: without it a repair's builder holding a pool tree leaves the pool one
 // builder short of its count with no tree free, and the walk quiet. Where the Rust trees of `trees` are fewer than `builders` plus
 // one for each tree outside the count - a repair's or fix-up's ([`repairs::runner_held_in`] over `read`), or one held idle with no
 // builder in it (`handout::idle`) - a new tree is room: the take makes it, its cap passing over those trees as well
-// (`builder_tree.rs`'s `over_cap`). With no such tree there is no room: a pool short of the count makes no tree here.
+// (`builder_tree.rs`'s `over_cap`). A pool that never made a Rust tree has no room: no builder of its clone is the pool's.
 #[must_use]
 pub fn fix_room(
     read: &l7r_lane::lane_wake::Reading,
@@ -242,6 +245,9 @@ pub fn fix_room(
     builders: usize,
 ) -> bool {
     let rust: Vec<_> = trees.iter().filter(|t| !t.light()).cloned().collect();
+    if !rust.is_empty() && rust.len() < builders {
+        return true;
+    }
     // the repairs, the Stop's slowest read, asked only where the trees held could make room
     let held = rust.iter().filter(|t| !t.free()).count();
     if held == 0 || rust.len() >= builders + held {
@@ -276,6 +282,15 @@ pub fn held_at(
     }
     let idle = held_idle(read, trees, &theirs);
     Some(held - idle).filter(|h| *h >= builders)
+}
+
+// How many of the builders' trees of `trees` are at work: the held ones that [`held_at`] counts, their number whatever the count is.
+#[must_use]
+pub fn at_work(
+    read: &l7r_lane::lane_wake::Reading,
+    trees: &[l7r_text::builder_pool::Tree],
+) -> usize {
+    held_at(read, trees, 0).unwrap_or(0)
 }
 
 // How many of `trees` are held idle (`handout::idle`), the repairs' and fix-ups' own `theirs` left out: each tree is passed over once.

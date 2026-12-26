@@ -2,11 +2,13 @@
 // runner's builder may live on there until it is reaped (its task handed in, or withdrawn as already built). Handed out then, the tree's
 // next launch is refused for the builder still in it, the tree is released, and the next sweep takes it again. So a free tree the
 // runner's launch record (`l7r_lane_facts::launched`, which the launch asks too) names with a builder alive is passed over and
-// said, and a take that then finds no other free tree is refused: the builder ends within its reap and the next sweep asks again.
+// said, and a take that then finds no other free tree makes one more, up to the pool's cap (the builder count and its spare trees). At
+// the cap it is refused: the builder ends within its reap and the next sweep asks again.
 //
-// Refusing over making a cold tree is a decision, unmeasured: it is the pool's rule that no new cold tree is made while a warm one waits.
-// A light tree is made all the same, under its own count: it holds no cache, so nothing is lost, and with 25 light places and 12 trees
-// on 2026-12-25 one builder closing its session kept 13 places empty.
+// Making one over waiting is a decision (S1815): each hand-in kept a place empty for the 45 s of its builder's report, and at most
+// `tree-spare` trees more are ever made for it, each kept warm from then on. A light tree is made under its own count, whatever the
+// cap: it holds no cache, so nothing is lost, and with 25 light places and 12 trees on 2026-12-25 one builder closing its session kept
+// 13 places empty.
 
 use std::path::Path;
 
@@ -26,5 +28,8 @@ pub fn working(common: &Path, proc: &Path, tree: &Path) -> Option<String> {
     ))
 }
 
-// The refusal's line where every free tree was passed over for its live launched builder.
-pub const REFUSED: &str = "builder-tree: refused - no tree handed out: each free tree's launched builder still lives; the next sweep asks again once it ends (a new cold tree is not made while a warm one waits)\n";
+// The refusal's line where every free tree was passed over for its live launched builder and the pool stands at its cap of `cap`.
+#[must_use]
+pub fn refused(cap: usize) -> String {
+    format!("builder-tree: refused - no tree handed out: each free tree's launched builder still lives and the pool is at its cap of {cap} trees; the next sweep asks again once one ends\n")
+}

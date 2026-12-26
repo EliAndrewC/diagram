@@ -354,13 +354,18 @@ fn lane_path(p: &Pool, env: &Env) -> PathBuf {
 // and a runner's brief (`env.lane_agent`) takes a new tree past a full pool, as a close-out's fix round does. A tree held idle, its
 // builder ended, is not counted either.
 fn over_cap(p: &Pool, trees: &[Tree], env: &Env) -> bool {
+    !env.lane_agent && !env.close_out && at_count(p, trees, env)
+}
+
+// Whether the builders' trees of `trees` that stand in the cap, a repair's and one held idle left out, reach it.
+fn at_count(p: &Pool, trees: &[Tree], env: &Env) -> bool {
     let theirs = l7r_queue::builder_queue::repairs::runner_held(&p.common, trees);
     let idle = l7r_queue::handout::idle::held_idle_in(&p.common, &env.proc, trees);
     let idle = idle
         .iter()
         .filter(|(t, _)| !t.light() && !theirs.contains(t));
     let outside = theirs.len() + idle.count();
-    !env.lane_agent && !env.close_out && builders(trees).saturating_sub(outside) >= env.cap
+    builders(trees).saturating_sub(outside) >= env.cap
 }
 
 // The refusal when every builder's tree is held and the pool is at its cap: each holder and since when, and how to free one.
@@ -624,9 +629,9 @@ fn take(
         notes.push_str("builder-tree: refused - no tree handed out. Carry that work to the clone, or take the tree over it: make builder-tree T=<task> DISCARD=\"<why it may go>\" (a new cold tree is not made while a warm one waits)\n");
         return refused(notes);
     }
-    // a light tree is made beside the busy ones: it has no cache to lose
-    if busy && !light {
-        notes.push_str(launched::REFUSED);
+    // beside the busy trees one more is made under the cap, a light one always: it has no cache to lose
+    if busy && !light && at_count(p, &trees, env) {
+        notes.push_str(&launched::refused(env.cap));
         return refused(notes);
     }
     if !light && over_cap(p, &trees, env) {

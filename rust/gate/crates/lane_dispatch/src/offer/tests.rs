@@ -434,20 +434,23 @@ fn a_pick_below_one_held_back_is_briefed_on_its_ground() {
 }
 
 // The offer's walk asks the queue's own rule of a fix's tree's room (`l7r_queue`'s tests hold its cases): a pool whose held tree is no
-// repair's or fix-up's has no room for a new tree, whatever the builder count.
+// repair's or fix-up's has room for a new tree only below the builder count.
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
-fn a_held_tree_no_fix_holds_makes_no_room_for_a_new_one() {
+fn a_held_tree_no_fix_holds_makes_room_only_below_the_count() {
     let t = told::dir("lane-offer-fix-room");
     let common = t.path().join("repo/.git");
     std::fs::create_dir_all(&common).unwrap();
-    let b1 = Tree {
-        tree: t.path().join("repo-b1"),
+    let held = |n: usize| Tree {
+        tree: t.path().join(format!("repo-b{n}")),
         feature: "451-x".to_owned(),
         tasks: vec!["T3".to_owned()],
         since: "2026-12-21T05:50:00Z".to_owned(),
     };
-    assert!(!super::fix_room(&common, &[b1]));
+    let builders = l7r_queue::builder_queue::builders(Some(&crate::git::pool_tree(&common)));
+    let trees: Vec<Tree> = (0..builders).map(held).collect();
+    assert!(!super::fix_room(&common, &trees));
+    assert!(super::rust_room(&common, &trees[1..]));
 }
 
 // With no run list the runner takes a documentation task where a light place is free, whatever the Rust trees hold, and leaves a research

@@ -11,6 +11,7 @@ use l7r_lane::tiers::{set, By, RUN_DISPATCH};
 use l7r_queue::builder_queue::{Idle, Unlisted, Verdict};
 use serde_json::{json, Value};
 
+use super::empty::PLACES;
 use super::launch::BRIEFING_KNOB;
 use super::{
     ended, in_flight, landed, listed, marker, next, of_verdict, owes, pick, prompt, report_of,
@@ -511,7 +512,13 @@ fn nothing_is_swept_at_the_knob_s_default_and_the_sweep_runs_at_runner() {
     let pool =
         json!({"trees": [{"tree": t.path().join("b1"), "feature": "", "tasks": [], "since": ""}]});
     std::fs::write(common.join(l7r_text::builder_pool::FILE), pool.to_string()).unwrap();
-    assert!(sweep(&common, &env, "2026-12-12T21:00:00Z", &proc).is_empty());
+    let swept = || -> Vec<Value> {
+        let made = sweep(&common, &env, "2026-12-12T21:00:00Z", &proc);
+        made.iter().map(|l| l["move"].clone()).collect()
+    };
+    // the empty places are said, once for each reason
+    assert_eq!(swept(), [PLACES]);
+    assert!(swept().is_empty());
     // a wind-down briefs no listed task: the sweep reads the ends and stops before the pick
     let hold = l7r_lane::lane_hold::Hold {
         utc: "2026-12-17T16:14:00Z".to_owned(),
@@ -520,7 +527,7 @@ fn nothing_is_swept_at_the_knob_s_default_and_the_sweep_runs_at_runner() {
         wind_down: true,
     };
     l7r_lane::lane_hold::write(&common, &hold).unwrap();
-    assert!(sweep(&common, &env, "2026-12-12T21:00:00Z", &proc).is_empty());
+    assert_eq!(swept(), [PLACES]);
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.

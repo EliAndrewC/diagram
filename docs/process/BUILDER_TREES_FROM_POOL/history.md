@@ -205,3 +205,12 @@
   changed one, each in a build slot.
 - **Rejected**: the same at promotion and validation: the GM asked it of the builders, and those trees' lines must be true.
 - **Reopens**: a builder's tree found running a program its sources do not make, or a red run's line number that misled a builder.
+
+## A free tree whose builder still lives: waited for, or another made (2026-12-26, S1815)
+
+- **Weighed**: a take refused until the builder ends, against one more tree made under the cap, against the builder ended at its hand-in.
+- **Rejected**: refused: 9 takes were in the 24 hours to 2026-12-26T03:10Z, 8 of them in its last two hours, each ending its pass's starts;
+  the next take of a freed tree came 37 to 80 s after its release (S1815's plan section).
+- **Rejected**: ended at its hand-in: it writes its report after it.
+- **Taken**: `made_beside_busy`. The price is a first build of about three minutes in at most `tree-spare` trees, each kept warm after.
+- **Reopens**: a tree so made dropped and made again within a day (a GUESS), or builds slower with the spare trees all at work.

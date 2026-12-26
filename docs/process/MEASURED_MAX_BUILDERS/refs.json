@@ -980,6 +980,10 @@
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/repairs/tests/runner.rs",
+      "rule": "MEASURED_MAX_BUILDERS.filled_to_count"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/repairs/tests/runner.rs",
       "rule": "MEASURED_MAX_BUILDERS.repair_tree_uncounted"
     },
     {

@@ -147,6 +147,7 @@ fn the_sweep_says_a_list_running_dry() {
     let env = |_: &str| None;
     assert!(handouts(&common, &env, NOW).is_empty());
     set(t.path(), RUN_DISPATCH, "runner", BY).unwrap();
-    assert_eq!(handouts(&common, &env, NOW).len(), 2);
+    // its two lines, and the empty places' own (`run/empty.rs`)
+    assert_eq!(handouts(&common, &env, NOW).len(), 3);
     assert_eq!(moves_named(&common, DRY).len(), 1);
 }

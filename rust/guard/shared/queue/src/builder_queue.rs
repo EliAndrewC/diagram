@@ -710,8 +710,8 @@ pub(crate) fn common_of(clone: &Path) -> PathBuf {
 mod idle;
 pub mod light;
 pub use idle::{
-    fix_room, held_at, idle, idle_past, idle_past_in, idle_walk_in, runner_walk_in, served, Served,
-    Walk,
+    at_work, fix_room, held_at, idle, idle_past, idle_past_in, idle_walk_in, runner_walk_in,
+    served, Served, Walk,
 };
 
 mod remember;

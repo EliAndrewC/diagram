@@ -718,8 +718,8 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
         let read = l7r_lane::lane_wake::Reading::new(common.clone());
         let walk = |v: Verdict| match v {
             Verdict::Idle(i) => {
-                let tree = i.tree.file_name().unwrap().to_string_lossy().into_owned();
-                (i.tasks, tree)
+                let tree = i.tree.file_name().unwrap_or_default();
+                (i.tasks, tree.to_string_lossy().into_owned())
             }
             _ => (String::new(), String::new()),
         };
@@ -749,13 +749,16 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
         named(&[busy(&b2), free(&b1)], 1),
         (light("c-light1"), code.clone())
     );
-    // no Rust tree free: both name the light pick, at a free light tree where one is on disk
+    // no Rust tree free, fewer than the count: a new one is room, so both name the first Rust pick, at no tree yet
+    let new = ("451 T3".to_owned(), String::new());
+    assert_eq!(named(&[busy(&b2)], 3), (new.clone(), new));
+    // as many as the count: both name the light pick, at a free light tree where one is on disk
     assert_eq!(
-        named(&[busy(&b2)], 3),
+        named(&[busy(&b2)], 1),
         (light("c-light1"), light("c-light1"))
     );
     assert_eq!(
-        named(&[busy(&b2), free(&l1)], 3),
+        named(&[busy(&b2), free(&l1)], 1),
         (light("light1"), light("light1"))
     );
     // the light set full is no place of the Rust count's: the Rust pick
@@ -766,7 +769,7 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
     assert_eq!(named(&full, 1), (quiet.clone(), quiet.clone()));
     // a light count of 0: the docs task is a Rust builder's, and a full Rust set is quiet
     crate::builder_queue::light::record(&common, 0);
-    assert_eq!(named(&[busy(&b2)], 3), (quiet.clone(), quiet.clone()));
+    assert_eq!(named(&[busy(&b2)], 1), (quiet.clone(), quiet.clone()));
     let (session, _) = named(&[busy(&b2), free(&b1)], 1);
     assert_eq!(session, quiet);
     put(

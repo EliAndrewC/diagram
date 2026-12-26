@@ -42,7 +42,10 @@ pub(super) fn world(tag: &str, lines: &str) -> World {
         who: "t",
         utc: "2026-12-13T00:00:00Z",
     };
-    tiers::set(&knobs::clone_of(&common), knobs::HAND_IN_BASE, "staged", by).unwrap();
+    let clone = knobs::clone_of(&common);
+    tiers::set(&clone, knobs::HAND_IN_BASE, "staged", by).unwrap();
+    // one Rust builder's place, which T01 holds
+    tiers::set(&clone, tiers::BUILDER_COUNT, "1", by).unwrap();
     let tree = root.join(l7r_text::layout::WORKTREES).join("t01");
     let at = tree.to_string_lossy().into_owned();
     git(
