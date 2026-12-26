@@ -29,6 +29,7 @@ pub mod item_labels;
 mod labels;
 mod landing;
 mod owed_in;
+mod own_units;
 pub use index::{map_of, INDEX as RESEARCH, STORE};
 pub use owed_in::{in_flight_keys, owed_in, Owed};
 mod pager;

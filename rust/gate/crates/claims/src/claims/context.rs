@@ -100,7 +100,7 @@ static USE: LazyLock<Regex> =
 pub(super) static WARM: [&LazyLock<Regex>; 1] = [&USE];
 
 // `rust/<crate>` of a repository path under `rust/`: the path to its second `/`, or the whole path where it has none.
-fn crate_key(path: &str) -> &str {
+pub(super) fn crate_key(path: &str) -> &str {
     path.match_indices('/')
         .nth(1)
         .map_or(path, |(i, _)| &path[..i])
@@ -112,7 +112,7 @@ fn crate_of(path: &str) -> String {
 }
 
 // Whether `name` is all capitals: it has an upper-case character and no lower-case one.
-fn caps(name: &str) -> bool {
+pub(super) fn caps(name: &str) -> bool {
     name.chars().any(char::is_uppercase) && !name.chars().any(char::is_lowercase)
 }
 

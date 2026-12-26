@@ -14,7 +14,14 @@ use crate::record::repo::Fail;
 // Where what it reads, writes or runs fails: the error says which and why.
 pub fn all_units(skill: &Path, reads: bool) -> Result<Vec<Pair>, Fail> {
     let mut out = all_rust_units(skill, "", reads)?;
-    for (doc, tops) in PROCEDURES {
+    out.extend(procedure_units(skill, &|_| true)?);
+    Ok(out)
+}
+
+// The units of each procedure document that `of` answers for.
+pub(super) fn procedure_units(skill: &Path, of: &dyn Fn(&str) -> bool) -> Result<Vec<Pair>, Fail> {
+    let mut out = Vec::new();
+    for (doc, tops) in PROCEDURES.into_iter().filter(|(doc, _)| of(doc)) {
         // a document may be split into a head and parts, and is read whole from them
         let Some(text) = procedure_text(skill, doc)? else {
             continue;

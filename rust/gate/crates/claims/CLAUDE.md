@@ -17,6 +17,7 @@ reply: `make claims-*`, `make impl-check`, `make research-backlog`, `make tunabl
 | `reply.rs`, `silent.rs` | an agent's reply read; a finding that says the pages are silent, held until the nearest pages are read |
 | `report.rs`, `carry.rs`, `carry/` | `make claims-report`; what the push refuses, and what is carried to a task instead |
 | `landing.rs`, `hand_in.rs`, `owed_in.rs`, `flight.rs`, `seam.rs` | what a landing or a hand-in owes; a check still running |
+| `own_units.rs` | the units of a few files alone, as the whole walk reads them, for `owed_in.rs` |
 | `ports.rs`, `ports/` | a claim carried when its unit moves or is rebuilt: `make claims-rekey`, `docs/settings/claims-ports.json` |
 | `stale.rs`, `tunables.rs`, `backlog.rs` | a page that states an old figure; numbers no source gives; decisions not yet researched |
 | `impl_check.rs` | `make impl-check`, and the closing check's question |

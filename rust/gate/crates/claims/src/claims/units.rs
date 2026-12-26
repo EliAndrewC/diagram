@@ -664,28 +664,87 @@ pub fn walked(inner: &str) -> bool {
 // for a caller that reads only the claims, and the older form that `claims refingerprint` needs, to carry over the rows still in
 // it.
 pub fn all_rust_units(root: &Path, repo_prefix: &str, reads: bool) -> Result<Vec<Pair>, Fail> {
-    let base = root.join("rust");
     // each file read and parsed once, for its units and its crate's table both
-    let mut files = Vec::new();
-    for p in rglob(&base, ".rs") {
-        if !walked(&rel(&p, &base)) {
-            continue;
+    let files = sources(root, &|_| true)?
+        .into_iter()
+        .map(Source::parsed)
+        .collect();
+    Ok(units_of(root, repo_prefix, files, reads, &|_| true))
+}
+
+// A walked `.rs` file as read: its path from the root, its text with its newlines made universal, and whether that is the text as it
+// stands (no `\r`).
+pub(super) struct Source {
+    pub path: String,
+    pub text: String,
+    pub as_read: bool,
+}
+
+impl Source {
+    pub(super) fn parsed(self) -> Parsed {
+        Parsed {
+            items: items(&self.text, 0, "", false),
+            path: self.path,
+            text: self.text,
+            as_read: self.as_read,
         }
-        let raw = source_text(&p).map_err(|e| format!("{}: {e}", p.display()))?;
-        let text = crate::record::repo::universal(&raw);
-        files.push(Parsed {
-            path: rel(&p, root),
-            as_read: text == raw,
-            items: items(&text, 0, "", false),
-            text,
-        });
     }
+}
+
+// The files the walk reads in each crate `of` answers for, asked by its path (`rust/<crate>`), in the walk's order. A directory the
+// walk leaves out whole is not opened: the tooling crates and their build outputs hold most of the files under `rust/`.
+pub(super) fn sources(root: &Path, of: &dyn Fn(&str) -> bool) -> Result<Vec<Source>, Fail> {
+    let base = root.join("rust");
+    let mut crates: Vec<std::path::PathBuf> = std::fs::read_dir(&base)
+        .map(|d| d.flatten().map(|e| e.path()).collect())
+        .unwrap_or_default();
+    crates.retain(|p| walked(&rel(p, &base)) && of(&rel(p, root)));
+    crates.sort();
+    let mut out = Vec::new();
+    for krate in crates {
+        for p in walked_in(&krate, &base) {
+            let raw = source_text(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+            let text = crate::record::repo::universal(&raw);
+            out.push(Source {
+                path: rel(&p, root),
+                as_read: text == raw,
+                text,
+            });
+        }
+    }
+    Ok(out)
+}
+
+// The walked `.rs` files of `entry`, a crate's directory or a file directly under `base` (`rust/`). A symlinked directory is not
+// followed, as [`rglob`] follows none.
+fn walked_in(entry: &Path, base: &Path) -> Vec<std::path::PathBuf> {
+    let kind = entry.symlink_metadata().map(|m| m.file_type());
+    let mut found = if kind.is_ok_and(|t| t.is_dir()) {
+        rglob(entry, ".rs")
+    } else if rel(entry, base).ends_with(".rs") {
+        vec![entry.to_path_buf()]
+    } else {
+        Vec::new()
+    };
+    found.retain(|p| walked(&rel(p, base)));
+    found
+}
+
+// The units, each with its file's errors, of the `files` that `wanted` answers for; the others are read only for the constants they
+// define. `reads` as [`all_rust_units`] takes it.
+pub(super) fn units_of(
+    root: &Path,
+    repo_prefix: &str,
+    files: Vec<Parsed>,
+    reads: bool,
+    wanted: &dyn Fn(&str) -> bool,
+) -> Vec<Pair> {
     let mut tables = super::context::Tables::default();
     if reads {
         tables.seed(&files);
     }
     let mut out = Vec::new();
-    for f in files {
+    for f in files.into_iter().filter(|f| wanted(&f.path)) {
         let (errors, units) =
             rust_units_with_bodies(&f.text, &format!("{repo_prefix}{}", f.path), f.items);
         for (mut u, _, raw) in units {
@@ -701,7 +760,7 @@ pub fn all_rust_units(root: &Path, repo_prefix: &str, reads: bool) -> Result<Vec
             out.push((u, errors.clone()));
         }
     }
-    Ok(out)
+    out
 }
 
 // A walked `.rs` file as the walk read it: its path from the root, its text with its newlines made universal, whether that is
