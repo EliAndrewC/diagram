@@ -314,16 +314,33 @@ fn stopping(tree: &Path, tip: &str, to: &str) -> Result<Result<String, Stop>, St
     Ok(Ok(said.told.iter().map(|l| format!("{l}\n")).collect()))
 }
 
-// What the landing's first pass would refuse of a move of `develop` from `from` to `to`, "" for nothing: the hold-back's own
-// reading ([`held::newly`]), the reviewer notes' check ([`coverage`]) and the checks of the whole tree ([`whole`]).
-pub(super) fn refused_on_develop(tree: &Path, from: &str, to: &str) -> Result<String, String> {
-    let mut why = coverage::refusals(tree, from, to)?;
-    why.extend(whole::brought_to_develop(tree, from, to)?);
-    let newly = held::newly(tree, from, to)?;
-    if !newly.is_empty() {
-        why.push(held::Held::said_all(&newly));
+// What the landing's first pass would refuse of a move of `develop`.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub(super) struct Refused {
+    // the reasons that name no one feature
+    pub(super) of_all: Vec<String>,
+    // each feature directory it would refuse
+    pub(super) of_each: Vec<Held>,
+}
+
+impl Refused {
+    // All of it as the filing says it, "" for nothing.
+    pub(super) fn said(&self) -> String {
+        let mut why = self.of_all.clone();
+        if !self.of_each.is_empty() {
+            why.push(Held::said_all(&self.of_each));
+        }
+        why.join("; ")
     }
-    Ok(why.join("; "))
+}
+
+// What that pass would refuse of a move from `from` to `to`: the hold-back's own reading ([`held::newly`]), the reviewer notes' check
+// ([`coverage`]) and the checks of the whole tree ([`whole`]).
+pub(super) fn refused_on_develop(tree: &Path, from: &str, to: &str) -> Result<Refused, String> {
+    let mut of_all = coverage::refusals(tree, from, to)?;
+    of_all.extend(whole::brought_to_develop(tree, from, to)?);
+    let of_each = held::newly(tree, from, to)?;
+    Ok(Refused { of_all, of_each })
 }
 
 // Steps 3 and 4: `head` brought under `staging`, a lost swap done again on the tip that stands; `between` the test seam between the
@@ -712,6 +729,7 @@ mod coverage;
 mod done_rows;
 mod from_held;
 mod held;
+pub(super) use held::Held;
 pub use held::{turned, Turned};
 mod kept_commits;
 mod kept_ref;

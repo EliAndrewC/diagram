@@ -29,6 +29,7 @@ use l7r_records::features::archive::size_row;
 use l7r_records::features::{feature, vocabulary, AFFECTS};
 use l7r_text::settings_dir;
 
+use super::super::tree_edit::Edits;
 use super::super::unfinished::{git, merge_tree};
 use super::{must, must_raw};
 
@@ -270,10 +271,6 @@ pub(super) fn without(
     held: &[Held],
     subject: &str,
 ) -> Result<Option<String>, String> {
-    let scratch = TempDir::new("file-staged-index");
-    let index = scratch.path().join("index");
-    let with_index = |args: &[&str]| with_index(tree, &index, args);
-    with_index(&["read-tree", to])?;
     // a directory the filing moves between the open and the closed features is held at both places: taken out of the new one, and put
     // back where `tip` has it
     let places: Vec<String> = held
@@ -284,56 +281,22 @@ pub(super) fn without(
             own.into_iter().chain([was])
         })
         .collect();
-    for dir in &places {
-        // forced: git refuses to unstage a file whose staged content neither the working file nor HEAD has, to protect staged work;
-        // the index here is a scratch one read from `to`, so there is none to protect
-        with_index(&[
-            "rm",
-            "-r",
-            "-q",
-            "-f",
-            "--cached",
-            "--ignore-unmatch",
-            "--",
-            dir,
-        ])?;
-        let at = format!("{tip}:{dir}");
-        let (rc, kind) = git(tree, &["cat-file", "-t", &at])?;
-        if rc != 0 {
-            continue; // `tip` has none: held is absent
-        }
-        if kind.trim() == "tree" {
-            with_index(&["read-tree", &format!("--prefix={dir}/"), &at])?;
-        } else {
-            // a held file: its entry as `tip` has it, `<mode> blob <sha>\t<path>`
-            let entry = must(tree, &["ls-tree", tip, "--", dir])?;
-            let mut f = entry.split_whitespace();
-            let (mode, sha) = (f.next().unwrap_or_default(), f.nth(1).unwrap_or_default());
-            with_index(&[
-                "update-index",
-                "--add",
-                "--cacheinfo",
-                &format!("{mode},{sha},{dir}"),
-            ])?;
-        }
-    }
+    let named: Vec<&str> = places.iter().map(String::as_str).collect();
+    let mut edits = Edits::default();
+    edits.out_of(tree, to, &named)?;
+    // one `tip` has not is held absent
+    edits.put_from(tree, tip, &named)?;
     if let Some(text) = size_rows(tree, tip, to, &places) {
-        let at = scratch.path().join("baseline");
-        write_at(&at, &text)?;
-        let blob = with_index(&["hash-object", "-w", "--", &at.to_string_lossy()])?;
         // by the name the commit filed holds it by
         let at = settings_dir::either(size_row::BASELINE, |p| {
             git(tree, &["cat-file", "-e", &format!("{to}:{p}")])
                 .is_ok_and(|(rc, _)| rc == 0)
                 .then(|| p.to_owned())
         });
-        let entry = format!(
-            "100644,{blob},{}",
-            at.as_deref().unwrap_or(size_row::BASELINE)
-        );
-        with_index(&["update-index", "--add", "--cacheinfo", &entry])?;
+        let at = at.unwrap_or_else(|| size_row::BASELINE.to_owned());
+        edits.put_texts(tree, &[("100644".to_owned(), at, text)])?;
     }
-    let filtered = with_index(&["write-tree"])?;
+    let filtered = edits.made(tree, to)?;
     if filtered == must(tree, &["rev-parse", &format!("{tip}^{{tree}}")])? {
         return Ok(None);
     }

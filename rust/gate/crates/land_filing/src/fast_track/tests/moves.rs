@@ -2,7 +2,10 @@
 // Would catch a close held back by a file that `develop` lacks or holds in an older state, a hand-in's words laid without its code, and
 // one close that waits holding back the others or the rest of the filing.
 
+use std::cell::Cell;
+use std::ffi::OsStr;
 use std::path::Path;
+use std::rc::Rc;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_land_base::testkit::{held, TASKS};
@@ -73,6 +76,21 @@ fn stands(root: &Path, name: &str, [from, into]: [&str; 2]) {
     let there = under(root, DEVELOP, into);
     assert!(!there.is_empty(), "{name}");
     assert_eq!(there, under(root, STAGING, into), "{name}");
+}
+
+// [`filed`], and how many times it laid the filing on `develop` to judge it.
+fn filed_in(root: &Path, tip: &str, to: &str) -> (Track, usize) {
+    let lays = Rc::new(Cell::new(0));
+    let before = l7r_os::spawn::answering(None);
+    let (count, held) = (Rc::clone(&lays), before.clone());
+    l7r_os::spawn::answering(Some(Rc::new(move |cmd, input| {
+        let laid = |a: &OsStr| a.to_string_lossy().contains(" laid onto develop ");
+        count.set(count.get() + usize::from(cmd.get_args().any(laid)));
+        held.as_ref().and_then(|h| h(cmd, input))
+    })));
+    let said = filed(root, tip, to).unwrap();
+    l7r_os::spawn::answering(before);
+    (said, lays.get())
 }
 
 // A close over a file `develop` lacks, one it holds in an older state and a row of the ledger beside them; then the feature opened again.
@@ -260,7 +278,9 @@ fn a_part_the_landing_would_refuse_waits_and_the_others_go() {
     assert_eq!(under(&root, DEVELOP, x[0]), under(&root, &start, x[0]));
     git(&root, &["update-ref", DEVELOP, &start]);
     let to = commit(&root, &start, "both closed", &[(&twice, &nine)], &[a, x]);
-    let said = filed(&root, &start, &to).unwrap();
+    let (said, lays) = filed_in(&root, &start, &to);
+    // together, each by itself, and the one that stands not laid again
+    assert_eq!(lays, 3);
     assert!(
         matches!(&said, Track::Moved { held, .. } if held.len() == 1 && held[0].contains(second)),
         "{said:?}"
@@ -284,6 +304,49 @@ fn a_part_the_landing_would_refuse_waits_and_the_others_go() {
         "{said:?}"
     );
     assert_eq!(git(&root, &["rev-parse", DEVELOP]), start);
+}
+
+// Two of three closes that the first pass refuses by name, and the rest of the filing: both wait, each with its own why, and what is left
+// is laid once more. Would catch each part laid and judged by itself again, which was most of the time of a filing of five closes.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.move_laid_whole, FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break.
+#[test]
+fn the_closes_a_refusal_names_wait_together_and_the_others_are_laid_once_more() {
+    let (_d, root) = laid("fast-track-close-named");
+    let start = git(&root, &["rev-parse", DEVELOP]);
+    let homes = ["460-a", X, "461-b"].map(|n| [open(n), closed(n)]);
+    let [a, x, b] = [&homes[0], &homes[1], &homes[2]].map(|[o, c]| [o.as_str(), c.as_str()]);
+    // two features left with no spec
+    for name in ["460-a", "461-b"] {
+        git(&root, &["rm", "-q", &format!("{}/spec.md", open(name))]);
+    }
+    git(&root, &["commit", "-qm", "their specs gone"]);
+    let gone = git(&root, &["rev-parse", "HEAD"]);
+    let to = commit(&root, &gone, "all closed", &[(S7, &task("S7"))], &[a, x, b]);
+    let (said, lays) = filed_in(&root, &start, &to);
+    let Track::Moved { held, .. } = &said else {
+        panic!("{said:?}")
+    };
+    assert_eq!((held.len(), lays), (2, 2), "{said:?}");
+    for (why, [from, into]) in held.iter().zip([a, b]) {
+        assert!(
+            why.starts_with(&format!("the move of {from} to {into}: ")),
+            "{why}"
+        );
+        assert!(why.contains(&format!("{into} (no spec.md yet")), "{why}");
+        assert_eq!(why.matches("no spec.md yet").count(), 1, "{why}");
+        assert_eq!(under(&root, DEVELOP, from), under(&root, &start, from));
+    }
+    stands(&root, X, x);
+    assert!(!git(&root, &["show", &format!("{DEVELOP}:{S7}")]).is_empty());
+    // nothing left once those named are set aside
+    git(&root, &["update-ref", DEVELOP, &start]);
+    let to = commit(&root, &gone, "two closed", &[], &[a, b]);
+    let (said, lays) = filed_in(&root, &start, &to);
+    assert!(
+        matches!(&said, Track::Waits(why) if why.matches("no spec.md yet").count() == 2),
+        "{said:?}"
+    );
+    assert_eq!((lays, git(&root, &["rev-parse", DEVELOP])), (1, start));
 }
 
 // A snapshot taken before a close, which holds the earlier commits that the close carried onto `develop` while it ran. Git reads those as

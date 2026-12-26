@@ -24,30 +24,10 @@
 // of the merge would meet the same conflict.
 
 use std::path::Path;
-use std::process::Command;
 
 use super::super::carry::{keyed, once, plan_file, rolled, sections, tasks_md, tasks_union};
+use super::super::tree_edit::Edits;
 use super::super::unfinished::{git, lines, merge_tree};
-
-// `git -C tree args` against the scratch index `index`: its stdout, or why not.
-fn indexed(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
-    let out = l7r_os::spawn::output(
-        Command::new("git")
-            .arg("-C")
-            .arg(tree)
-            .env("GIT_INDEX_FILE", index)
-            .args(args),
-    )
-    .map_err(super::super::io)?;
-    let said = String::from_utf8_lossy(&out.stdout).trim().to_owned();
-    out.status.success().then_some(said).ok_or_else(|| {
-        format!(
-            "git {} failed: {}",
-            args.join(" "),
-            String::from_utf8_lossy(&out.stderr).trim()
-        )
-    })
-}
 
 // A path's merged text, with what is still to be written into parts: a plan's sections that one side archived and the other edited, and
 // a tasks.md's box edits owed to the part the other side rolled the box into.
@@ -219,95 +199,59 @@ fn laid_once(tree: &Path, sides: [&str; 2], of: &str) -> Result<String, String> 
     written(tree, of, &fixed, &[])
 }
 
-// The tree `of` with each `(mode, path, text)` of `files` put in and each of `gone` taken out, written by a scratch index.
+// The tree `of` with each `(mode, path, text)` of `files` put in and each of `gone` taken out.
 pub fn written(
     tree: &Path,
     of: &str,
     files: &[(String, String, String)],
     gone: &[String],
 ) -> Result<String, String> {
-    let dir = l7r_os::tempdir::TempDir::new("l7r-land-under-staging");
-    let index = dir.path().join("index");
-    indexed(tree, &index, &["read-tree", of])?;
-    for (mode, path, text) in files {
-        let file = dir.path().join("blob");
-        std::fs::write(&file, text).map_err(super::super::io)?;
-        let blob = indexed(
-            tree,
-            &index,
-            &["hash-object", "-w", &file.to_string_lossy()],
-        )?;
-        let info = format!("{mode},{blob},{path}");
-        indexed(
-            tree,
-            &index,
-            &["update-index", "--add", "--cacheinfo", &info],
-        )?;
-    }
+    let mut edits = Edits::default();
+    edits.put_texts(tree, files)?;
     for path in gone {
-        indexed(
-            tree,
-            &index,
-            &["update-index", "--force-remove", "--", path],
-        )?;
+        edits.out(path);
     }
-    indexed(tree, &index, &["write-tree"])
+    edits.made(tree, of)
 }
 
-// The tree of `of` with each of `paths` put in as `at` has it, its bytes and its mode, by a scratch index.
+// The tree of `of` with each of `paths` put in as `at` has it, its bytes and its mode.
 pub(super) fn with_files(
     tree: &Path,
     of: &str,
     at: &str,
     paths: &[String],
 ) -> Result<String, String> {
-    let dir = l7r_os::tempdir::TempDir::new("l7r-land-under-staging");
-    let index = dir.path().join("index");
-    indexed(tree, &index, &["read-tree", of])?;
-    for path in paths {
-        // `<mode> blob <oid>\t<path>`
-        let entry = indexed(tree, &index, &["ls-tree", at, "--", path])?;
-        let f: Vec<&str> = entry.split_whitespace().collect();
-        let info = format!("{},{},{path}", f[0], f[2]);
-        indexed(
-            tree,
-            &index,
-            &["update-index", "--add", "--cacheinfo", &info],
-        )?;
-    }
-    indexed(tree, &index, &["write-tree"])
+    moved(tree, of, at, &[], paths)
 }
 
-// The tree `of` with each directory of `homes`, `[from, into]`, taken out at both paths and put in at `into` as `at` has it, by a scratch
-// index: directories whole, since a feature's folder holds up to 200 files.
+// The tree `of` with each directory of `homes`, `[from, into]`, taken out at both paths and put in at `into` as `at` has it, and then
+// each of `files` as `at` has it. One that `at` does not hold is an error: the tree would be made without it.
 pub(super) fn moved(
     tree: &Path,
     of: &str,
     at: &str,
     homes: &[[&str; 2]],
+    files: &[String],
 ) -> Result<String, String> {
-    let dir = l7r_os::tempdir::TempDir::new("l7r-land-under-staging");
-    let index = dir.path().join("index");
-    indexed(tree, &index, &["read-tree", of])?;
-    for [from, into] in homes {
-        // -f: the scratch index is no copy of the work tree, which git would else compare it with
-        let out = [
-            "rm",
-            "-r",
-            "-f",
-            "-q",
-            "--cached",
-            "--ignore-unmatch",
-            "--",
-            from,
-            into,
-        ];
-        indexed(tree, &index, &out)?;
-        let prefix = format!("--prefix={into}/");
-        let whole = format!("{at}:{into}");
-        indexed(tree, &index, &["read-tree", &prefix, &whole])?;
+    let mut edits = Edits::default();
+    edits.out_of(tree, of, &homes.concat())?;
+    let wanted: Vec<&str> = homes
+        .iter()
+        .map(|[_, into]| *into)
+        .chain(files.iter().map(String::as_str))
+        .collect();
+    let put = edits.put_from(tree, at, &wanted)?;
+    let stands = |w: &str| {
+        let below = |p: &String| {
+            p.strip_prefix(w)
+                .is_some_and(|r| r.is_empty() || r.starts_with('/'))
+        };
+        put.iter().any(below)
+    };
+    if let Some(lacked) = wanted.iter().find(|w| !stands(w)) {
+        return Err(format!("{at} holds no {lacked}"));
     }
-    indexed(tree, &index, &["write-tree"])
+    edits.made(tree, of)
 }
 
 // One conflicted path of a merge-tree: its mode and its stages' blobs.

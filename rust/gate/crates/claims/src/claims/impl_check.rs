@@ -35,6 +35,8 @@ use crate::reviews::closing::follow_ups;
 use crate::reviews::gm_review::name;
 use crate::Reply;
 
+mod history;
+
 const TAG: &str = "research record";
 const RECORD: &str = "implementation-check.md";
 // What is printed when no argument is given.
@@ -44,11 +46,13 @@ fn re(p: &str) -> Regex {
     l7r_text::regex::build(p).unwrap_or_else(|_| unreachable!("a pattern of the code's own"))
 }
 
-// A findings page, also under the directory where older commits have the research pages.
+// The directory where older commits have the research pages, in two halves so that no search for the old path finds it here.
+const OLD_ROOT: &str = concat!(".claude/skills", "/diagram");
+// A findings page, also under [`OLD_ROOT`].
 static FINDINGS_PAGE: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
-        r"^(?:{})?research/questions/(\d{{4}})-[a-z0-9-]+\.html$",
-        fancy_regex::escape(&[".claude/skills/", "diagram/"].concat())
+        r"^(?:{}/)?research/questions/(\d{{4}})-[a-z0-9-]+\.html$",
+        fancy_regex::escape(OLD_ROOT)
     ))
 });
 // A claim cites a question by its findings page alone. A claim on the drawing page only is fingerprinted on that page, so a rewritten
@@ -88,14 +92,6 @@ fn read_replace(path: &Path) -> Option<String> {
         .map(|b| universal(&String::from_utf8_lossy(&b)))
 }
 
-// The stdout of `git -C root args...`, whatever its exit code.
-fn git(root: &Path, args: &[&str]) -> String {
-    let mut ask = std::process::Command::new("git");
-    l7r_os::spawn::output(ask.arg("-C").arg(root).args(args))
-        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-        .unwrap_or_default()
-}
-
 fn is_research_feature(d: &Path) -> bool {
     let Some(text) = read_replace(&d.join("spec.md")) else {
         return false;
@@ -131,14 +127,12 @@ fn py_int(s: &str) -> Result<i128, String> {
 // with the number; git's own `--grep` would also match a later line of the message. A merge belongs to no feature.
 fn changed_questions(root: &Path, number: i128) -> Vec<String> {
     let rx = re(&format!(r"^(Feature )?0*{number}([: ]|$)"));
-    let log = git(root, &["log", "--no-merges", "--format=%H %s"]);
     let mut own = String::new();
-    for line in splitlines(&log) {
-        let subject = line.split_once(' ').map_or(line, |(_, s)| s);
-        if !matched(&rx, subject) {
-            continue;
-        }
-        own.push_str(line.split(' ').next().unwrap_or_default());
+    for (id, _) in history::commits(root)
+        .iter()
+        .filter(|(_, subject)| matched(&rx, subject))
+    {
+        own.push_str(id);
         own.push('\n');
     }
     if own.is_empty() {
@@ -155,7 +149,10 @@ fn changed_questions(root: &Path, number: i128) -> Vec<String> {
         "--always",
         "--name-only",
         "--no-renames",
+        "--",
     ]);
+    // the two places the pages have stood, so that git compares no other directory
+    ask.args([QUESTIONS.to_owned(), format!("{OLD_ROOT}/{QUESTIONS}")]);
     let said = l7r_os::spawn::fed(&mut ask, own).map(|o| o.stdout);
     let said = String::from_utf8_lossy(&said.unwrap_or_default()).into_owned();
     let mut found: Vec<String> = said

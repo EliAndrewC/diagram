@@ -34,6 +34,10 @@
       "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/fast_track/judged.rs",
+      "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.move_laid_whole"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/fast_track/moves.rs",
       "citation": "// PROCESS: FILING_STRAIGHT_TO_DEVELOP.move_laid_whole"
     },
@@ -68,6 +72,7 @@
     "docs/process/feature-work/part-1.md",
     "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/land_filing/src/fast_track.rs",
+    "rust/gate/crates/land_filing/src/fast_track/judged.rs",
     "rust/gate/crates/land_filing/src/fast_track/moves.rs",
     "rust/gate/crates/land_filing/src/fast_track/refs.rs",
     "rust/gate/crates/land_filing/src/fast_track/specs_alone.rs",
@@ -216,6 +221,10 @@
     {
       "file": "rust/gate/crates/land_filing/src/fast_track.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.waits_where_it_would_break"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/fast_track/judged.rs",
+      "rule": "FILING_STRAIGHT_TO_DEVELOP.move_laid_whole"
     },
     {
       "file": "rust/gate/crates/land_filing/src/fast_track/moves.rs",

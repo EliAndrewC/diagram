@@ -173,6 +173,10 @@ pub(super) fn named(
         return Ok(false);
     }
     let words = sought(paths, moved, &Files::of(tree, at)?);
+    // every path only moved and is found where it stands; and git, given no words, would look for `at` itself in the work tree
+    if words.is_empty() {
+        return Ok(false);
+    }
     let mut args = vec!["grep", "-q", "-I", "-F"];
     args.extend(words.iter().flat_map(|w| ["-e", w]));
     args.extend([at, "--"]);

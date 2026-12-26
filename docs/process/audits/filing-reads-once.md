@@ -18,9 +18,12 @@ covers: EVERY
 filing, since both that were stopped were at work. The seconds are rough, the machine being busy.
 
 The decisions' `refs.json` are told from the base's lists too, not from the whole tree (S1582): in a replay of five closed features (486 files,
-measured 2026-12-25, load 42, debug builds by turns) that step took 9.5 s, 12.6 s and over 20 s before, and 2.9, 4.5 and 3.0 s after. The built gate,
-timed then without that change, was stopped at 165 s still at work, 55 s of it making two scratch trees that stand already in the real clone; S1825
-goes on with the rest.
+measured 2026-12-25, load 42, debug builds by turns) that step took 9.5 s, 12.6 s and over 20 s before, and 2.9, 4.5 and 3.0 s after.
+
+What a filing did once for each feature it does once for all (S1825). The same replay on 2026-12-25, debug builds by turns, load 21 to 36, the scratch
+trees standing: 153 and 163 s before, 52, 63 and 28 s after; processor time 128 to 135 s, then 36 to 42 s; 884 git processes, then 550; the same trees
+filed each time. The history is walked once, a tree is made by one write of the index, and a lay that `develop` refuses is asked again without
+the features the refusal names, two rounds where there were eight. What is left, 7 to 16 times the 4 s worked out, is S1847's.
 
 Take the step line out if no filing
 passes a minute in 30 days.

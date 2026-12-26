@@ -31,7 +31,7 @@ use super::{commit, must, refs::regenerated, short, spec_files, spec_only};
 pub(super) struct Move {
     pub(super) name: String,
     from: String,
-    into: String,
+    pub(super) into: String,
     // The standalone tasks that go with it, by path.
     tasks: Vec<String>,
 }
@@ -195,9 +195,8 @@ pub(super) fn made(tree: &Path, of: &str, to: &str, moves: &[Move]) -> Result<St
         .iter()
         .map(|m| [m.from.as_str(), m.into.as_str()])
         .collect();
-    let of = spec_files::moved(tree, of, to, &homes)?;
     let tasks: Vec<String> = moves.iter().flat_map(|m| m.tasks.clone()).collect();
-    spec_files::with_files(tree, &of, to, &tasks)
+    spec_files::moved(tree, of, to, &homes, &tasks)
 }
 
 // `green`, a snapshot of `staging`, as the merge with `develop` at `now` takes it: each feature that `develop` alone moved, by a filing laid

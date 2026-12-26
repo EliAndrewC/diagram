@@ -253,33 +253,9 @@ fn tried(tree: &Path, what: What, [tip, d, to]: [&str; 3]) -> Result<Option<Trac
             Track::Waits(held.join("; "))
         }));
     }
-    let mut judged = fit(tree, [d, to], rest.as_deref(), &ready)?;
-    // refused together: each part is asked by itself, and those that stand are asked once more together
-    if judged.is_err() && ready.len() + usize::from(rest.is_some()) > 1 {
-        let mut stand = Vec::new();
-        for m in ready {
-            match fit(tree, [d, to], None, std::slice::from_ref(&m))? {
-                Ok(_) => stand.push(m),
-                Err(why) => held.push(m.waits(&why)),
-            }
-        }
-        if rest.is_some() {
-            if let Err(why) = fit(tree, [d, to], rest.as_deref(), &[])? {
-                held.push(why);
-                rest = None;
-            }
-        }
-        if rest.is_none() && stand.is_empty() {
-            return waits(held.join("; "));
-        }
-        judged = fit(tree, [d, to], rest.as_deref(), &stand)?;
-    }
-    let f = match judged {
-        Ok(f) => f,
-        Err(why) => {
-            held.push(why);
-            return waits(held.join("; "));
-        }
+    let f = match judged::judged(tree, [d, to], rest, ready, &mut held)? {
+        Some(f) => f,
+        None => return waits(held.join("; ")),
     };
     let staging = match under_staging(tree, &f, &[to])? {
         Ok(s) => s,
@@ -307,35 +283,6 @@ fn rest_of(
         Ok(files) => Ok(specs_alone::merged(tree, [tip, d, to], &files)?.map(Some)),
         Err(why) => Ok(Err(why)),
     }
-}
-
-// The commit on `d` that holds `rest` (`develop`'s own tree where none) with `ready` moved there, or why `develop` would be wrong or
-// refused with it.
-fn fit(
-    tree: &Path,
-    [d, to]: [&str; 2],
-    rest: Option<&str>,
-    ready: &[moves::Move],
-) -> Result<Result<String, String>, String> {
-    let own = format!("{d}^{{tree}}");
-    let of = moves::made(tree, rest.unwrap_or(&own), to, ready)?;
-    let f = laid(tree, d, to, &of)?;
-    let taken = super::taken_ids::introduced(tree, d, &f)?;
-    if !taken.is_empty() {
-        return Ok(Err(format!(
-            "it would put a task id on a second task line on develop: {}",
-            taken.join("; ")
-        )));
-    }
-    // what the landing's first pass would refuse of `develop` for this move, asked of the commit laid there, which `staging`'s
-    // own judgment of the filing (`file_staged/held.rs`) does not read: a review or a verdict it leaned on may stand on `staging` alone
-    let refused = super::file_staged::refused_on_develop(tree, d, &f)?;
-    if refused.is_empty() {
-        return Ok(Ok(f));
-    }
-    Ok(Err(format!(
-        "the landing's first pass would refuse develop for it: {refused}"
-    )))
 }
 
 // The commit on `d` that holds the tree `of`, the filing `to` merged there, and the idents' lists written with it.
@@ -447,6 +394,7 @@ pub fn promote(
     Ok(Err(Unmoved::Moved(now)))
 }
 
+mod judged;
 mod moves;
 mod refs;
 mod spec_files;

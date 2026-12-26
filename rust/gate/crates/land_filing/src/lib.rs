@@ -4,6 +4,7 @@ pub mod fast_track;
 pub mod file_staged;
 pub mod guides;
 pub mod process_refs;
+mod tree_edit;
 
 #[cfg(test)]
 use l7r_gate_land_base::testkit::{self as tests, held};

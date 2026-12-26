@@ -184,7 +184,10 @@ fn a_measurement_no_entry_of_develop_names_is_refused_there_alone() {
     let said = brought_to_develop(&root, &start, &to).unwrap();
     let saves = "saves the measurement `docs/records/measurements/2026-12-20/citation-trials/`";
     assert!(said.len() == 1 && said[0].contains(saves), "{said:?}");
-    assert_eq!(refused_on_develop(&root, &start, &to).unwrap(), said[0]);
+    assert_eq!(
+        refused_on_develop(&root, &start, &to).unwrap().said(),
+        said[0]
+    );
     let entry = "docs/process/audits/a-check.md";
     let bad = on(&root, &[(entry, "---\nkind: adopted\n---\nwhy\n")]);
     let said = brought_to_develop(&root, &to, &bad).unwrap();
@@ -253,4 +256,10 @@ fn a_feature_moved_whole_asks_for_its_old_directory_alone() {
         assert_eq!(asked, gone, "{text}");
     }
     assert!(!named(&root, &to, &[], Moved::ByPath, &["docs"]).unwrap());
+    // each path found where it stands now leaves no word to look for: the commit's own id, which git would else take for the word, is
+    // not looked for in the work tree
+    put(&root, "docs/id.md", &to);
+    git(&root, &["add", "docs/id.md"]);
+    let still = [format!("{SPEC}/tasks.md")];
+    assert!(!named(&root, &to, &still, Moved::ByPath, &["docs"]).unwrap());
 }
