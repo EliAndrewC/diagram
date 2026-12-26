@@ -235,7 +235,13 @@ fn a_ref_a_snapshot_and_their_absence_are_each_answered() {
     assert_eq!(got.code, 1, "{}", got.stderr);
     assert!(got.stdout.contains("plan.md:1"));
     let got = cli(&words(&["449-x", "--clone", &there]));
+    // Catches a refusal naming the gate's own `--against`, which the make target does not take.
     assert!(got.code == 2 && got.stderr.contains("no snapshot of 449-x"));
+    assert!(
+        got.stderr
+            .contains("make stale-terms F=449-x AGAINST=<git ref>")
+            && !got.stderr.contains("--against")
+    );
     write(
         &root,
         ".git/review-round/449-x/snapshot/spec.md",

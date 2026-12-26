@@ -209,7 +209,7 @@ pub fn close_rows(
     when: &str,
 ) -> Result<usize, String> {
     if task.is_empty() == why.is_empty() {
-        return Err("one of --task (filed) or --why (settled)".to_owned());
+        return Err("one of TASK=<id> (filed) or WHY=\"<reason>\" (settled) - make found-close F=<n> ROWS=3,7 TASK=<id>".to_owned());
     }
     if numbers.is_empty() {
         return Err(
@@ -218,7 +218,7 @@ pub fn close_rows(
         );
     }
     if !task.is_empty() && !is_task(task) {
-        return Err(format!("--task names a task id - T61, or 385 T12 / 405 T17 (the GM's routing names those two features only) - not '{task}'"));
+        return Err(format!("TASK= names a task id - T61, or 385 T12 / 405 T17 (the GM's routing names those two features only) - not '{task}'"));
     }
     // A finding is settled only where it no longer holds, since one that still holds is filed as a task, or where its checker
     // ruled it no defect: that one could otherwise be neither filed nor settled. The ruling is the checker's and never the
@@ -228,11 +228,11 @@ pub fn close_rows(
     let measured = lower.starts_with("no longer holds") && long;
     let no_defect = lower.starts_with("not a defect");
     if !why.is_empty() && !measured && !no_defect {
-        return Err(format!("--why starts \"no longer holds\" and records what was measured against the current file (a finding that still holds is filed as a task), or {NO_DEFECT_FORM}"));
+        return Err(format!("WHY= starts \"no longer holds\" and records what was measured against the current file (a finding that still holds is filed as a task), or {NO_DEFECT_FORM}"));
     }
     if no_defect && !(long && why.contains(RULE)) {
         return Err(format!(
-            "--why \"not a defect\" names {RULE} and the ruling: {NO_DEFECT_FORM}"
+            "WHY=\"not a defect ...\" names {RULE} and the ruling: {NO_DEFECT_FORM}"
         ));
     }
     for n in numbers {
@@ -248,7 +248,7 @@ pub fn close_rows(
         let finding = rows[n - 1]["finding"].as_str().unwrap_or("").to_lowercase();
         let ruled = RULED.iter().any(|r| finding.contains(r));
         if no_defect && !ruled {
-            return Err(format!("row {n}'s finding carries no ruling of no defect (\"no defect\", \"not a defect\", \"needs no fix\"), so it is filed as a task (--task), or settled \"no longer holds\" where it no longer holds"));
+            return Err(format!("row {n}'s finding carries no ruling of no defect (\"no defect\", \"not a defect\", \"needs no fix\"), so it is filed as a task (TASK=<id>), or settled \"no longer holds\" where it no longer holds"));
         }
     }
     for n in numbers {
@@ -339,7 +339,7 @@ fn found(args: &[String]) -> Reply {
         .collect();
     let (task, why) = (flag(args, "--task"), flag(args, "--why"));
     let closed = numbers
-        .map_err(|_| format!("--rows is a list of numbers, not {compact}"))
+        .map_err(|_| format!("ROWS= is a list of numbers, not {compact}"))
         .and_then(|n| close_rows(&mut rows, &n, task, why, &now_utc()));
     let count = match closed {
         Ok(count) => count,

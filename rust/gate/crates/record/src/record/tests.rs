@@ -151,13 +151,14 @@ fn a_row_is_filed_or_settled_and_keeps_its_fields() {
 fn a_close_that_breaks_a_rule_is_refused_and_changes_nothing() {
     let mut r = rows();
     let mut wrong = |n: &[usize], t: &str, w: &str| close_rows(&mut r, n, t, w, "W").unwrap_err();
-    assert!(wrong(&[1], "", "").starts_with("one of"));
+    // Catches a refusal naming the gate's own flags, which `make found-close` does not take.
+    assert!(wrong(&[1], "", "").starts_with("one of TASK=<id> (filed) or WHY="));
     assert!(wrong(&[1], "T1", WHY).starts_with("one of"));
     assert!(wrong(&[], "T1", "").starts_with("no rows named"));
-    assert!(wrong(&[1], "T", "").contains("names a task id"));
+    assert!(wrong(&[1], "T", "").starts_with("TASK= names a task id"));
     assert!(wrong(&[1], "406 T1", "").contains("names a task id"));
-    assert!(wrong(&[1], "", "no longer holds, short").starts_with("--why"));
-    assert!(wrong(&[1], "", "still holds but we will not file it today").starts_with("--why"));
+    assert!(wrong(&[1], "", "no longer holds, short").starts_with("WHY="));
+    assert!(wrong(&[1], "", "still holds but we will not file it today").starts_with("WHY="));
     assert!(wrong(&[9], "T1", "").starts_with("no row 9"));
     assert!(wrong(&[0], "T1", "").starts_with("no row 0"));
     assert_eq!(wrong(&[2], "T1", ""), "row 2 is already filed");
@@ -183,6 +184,7 @@ fn a_finding_ruled_no_defect_is_settled_not_a_defect_naming_its_ruling() {
         "not a defect (docs/process/feature-work/part-2.md): we judge the passage close enough",
     );
     let no_ruling = unruled.contains("row 2's finding carries no ruling of no defect");
+    assert!(unruled.contains("(TASK=<id>)"), "{unruled}");
     assert!(no_ruling, "{unruled}");
     let no_rule = wrong("not a defect: the checker said it was fine all along");
     let named = no_rule.contains("names docs/process/feature-work/part-2.md");
@@ -278,7 +280,7 @@ fn found_refuses_what_it_cannot_do() {
         "--task",
         "T1",
     ]));
-    assert!(got.code == 2 && got.stderr.contains("not x"));
+    assert!(got.code == 2 && got.stderr.contains("ROWS= is a list of numbers, not x"));
     let got = found(&words(&["close", "--feature", &name, "--rows", "1"]));
     assert!(got.code == 2 && got.stderr.starts_with("found: refused - one of"));
     std::fs::write(dir.join("found.jsonl"), "{\n").unwrap();

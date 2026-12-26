@@ -578,7 +578,7 @@ pub fn cli(args: &[String]) -> Reply {
     } else if snap.is_dir() {
         read_dir(&snap)
     } else {
-        return refused(&format!("no snapshot of {name} (no review round was dispatched yet) - name a ref with --against"));
+        return refused(&format!("no snapshot of {name} (no review round was dispatched yet) - make stale-terms F={name} AGAINST=<git ref> compares with a ref"));
     };
     let found = all_found(&old, &read_dir(&dir));
     reply(
