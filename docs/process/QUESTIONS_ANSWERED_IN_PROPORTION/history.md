@@ -158,3 +158,10 @@
 - **Rejected**: the refusal naming the filing checklist as the way: a second form to write for work that `fix.md` says owes two lines.
 - **Rejected**: small without the word: a builder who writes its documents first would be let off before its code shows how large it is.
 - **Reopens**: a change to documents alone, passed by the word, found wrong in what a dropped answer asks.
+
+## A small change that names a process rule is asked six questions (2026-12-26, S2023)
+
+- **Weighed**: `small_change_asked_none` left to say that no list but the aim's is asked, or naming the exception that
+  `PROCESS_CHANGE_NAMES_ITS_RULE.block_asked` had made the same day (529 T05).
+- **Taken**: named on the card, in `aim.md`, in `answering.md` and in `fix.md`. What the tools ask is unchanged.
+- **Reopens**: `block_asked` coming to ask less, or nothing, of a small change.

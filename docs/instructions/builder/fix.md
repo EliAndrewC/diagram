@@ -26,14 +26,27 @@ checks had run, so a wrong plan was found once it was built, and the builder the
 <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed -->
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none -->
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed -->
+<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked, PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review -->
+<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded -->
 A CHANGE UNDER 100 CODE LINES (the setting `small-change-lines`; tests, comments and blank lines not counted) OWES NO PLAN REVIEW (S1836). Make
-it FIRST, since `make decide` counts the tree's diff, then write its section: two lines of their own, a blank line between, and nothing more.
+it FIRST, since `make decide` counts the tree's diff, then write its section: two lines of their own, a blank line between, and nothing
+more but what a process rule adds (below).
 `**Small change.** <what changed and why>`
 `**Aims.** (1) <is the complaint right> (2) <is the thing counted right, and why so much> (3) <what takes the cause away>`
 The stub's Aim list holds the aims' questions, `aim.md` what settles each; the paragraph names what shows it (a log, a test, a path). Delete the
-stub's question lists and Approach block: neither they nor labels are asked (S1912). Run `make decide`; send nothing to review. At 100 lines
-the hand-in refuses: take the first line out, answer the rest and send the section. A section once ruled BLOCKED still needs its CLEAR.
-Under ten lines the report is three lines (S1839).
+stub's Approach block and its question lists, all but `Questions: Process change`: neither they nor labels are asked (S1912). Run `make decide`;
+send no plan review. At 100 lines the hand-in refuses: take the first line out, answer the rest and send the section. A section once ruled
+BLOCKED still needs its CLEAR. Under ten lines the report is three lines (S1839).
+
+A SMALL CHANGE TO OUR PROCESS OWES MORE, at any size (529 T05; `docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md`). Read the field `rule` in
+the task's file:
+- It names a rule (`serves`, `changes`, `adds`): keep the list `Questions: Process change` and answer its six, or `make decide` refuses; it prints
+  the list for a task filed without one. The hand-in wants three things more, so write them with the change: a `PROCESS: <IDENT>.<rule>`
+  line in a file you change that carries the rule, an entry in that decision's `history.md` naming the task, and a `looks` trigger with the three figures of question 4 in the `ident.json`
+  of the first rule named.
+- It says `none: <why>`: that list goes with the others.
+- Either way `make decide` prints a dispatch for the rule alone where the work changes code or a page that tells someone what to do. Send
+  it, wait as for a plan review, and hand in once it is CLEAR. Work with a filing checklist owes the same.
 
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.cause_and_sites_named -->
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.class_mended -->

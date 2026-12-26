@@ -151,3 +151,12 @@
   `changes_counted`.
 - **Reopens**: a block counted as borne out whose answers changed for another reason, or a cost of the questions that is mostly turns that built
   their own page.
+
+## The builder's page tells a small change what its rule owes (2026-12-26, S2023)
+
+- **Weighed**: a further attempt after 529 T05, not enough because the builder's page was left as it stood: `block_asked` was in force for a
+  small change, and `docs/instructions/builder/fix.md` still said two lines and nothing more, every list deleted, nothing sent to review.
+- **Taken**: the page names what such a change owes by `block_asked`, `judged_without_a_plan_review` and `finished_change_recorded`, and three
+  other places that said "no other list" name the exception. The rules stand as they were.
+- **Rejected**: a pointer to this card alone: a builder meets each demand as a refusal, one at a time, unless its own page lists them.
+- **Reopens**: a builder of a small change refused at the hand-in for a citation, an entry or a trigger that the page had told it of.
