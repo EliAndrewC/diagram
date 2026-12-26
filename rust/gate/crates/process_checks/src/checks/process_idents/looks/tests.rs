@@ -260,11 +260,10 @@ fn a_run_whose_filing_fails_is_done_over_whole() {
     );
     assert!(filed(&dir).iter().all(|f| f.first));
     // each names the other, which was to move the same figure
-    assert_eq!(
-        all[0]["figures"]["works"]["beside"],
-        json!(["T2 (SOME_RULE.one)"])
-    );
-    assert!(filed(&dir)[0].note.contains("neither is credited"));
+    assert_eq!(all[0]["figures"]["works"]["beside"], json!(["T2 (one)"]));
+    assert!(filed(&dir)[0]
+        .note
+        .contains("by T2 (SOME_RULE.one) too, so neither is credited"));
     let damage = l7r_text::names::lane_dir(&dir.join(".git")).join(DAMAGE);
     assert_eq!(std::fs::read_to_string(damage).unwrap().lines().count(), 2);
 }

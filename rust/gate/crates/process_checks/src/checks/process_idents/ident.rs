@@ -152,6 +152,7 @@ fn judged(
     if new {
         measured_by_runs(name, v, dir, problems);
         super::rules::check(root, name, scan, problems);
+        looked_at(root, name, v, problems);
         super::format::check(name, dir, v, problems);
         super::tested::check(root, name, &scan.code(name), v, problems);
         super::measurement::check(root, name, dir, v, problems);
@@ -379,6 +380,22 @@ fn triggers(name: &str, v: &Value, problems: &mut Vec<String>) {
         };
         if !ok {
             problems.push(format!("{name}'s trigger {} ({kind}) wants {wants}", n + 1));
+        }
+    }
+}
+
+// Each `looks` trigger of `v`, `name`'s `ident.json`, that serves a rule its card lacks: its record would name that rule, and the commit
+// that holds the look be refused.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed
+fn looked_at(root: &Path, name: &str, v: &Value, problems: &mut Vec<String>) {
+    let rules = super::rules::card(root, name, &mut Vec::new());
+    let mut known: Vec<&str> = rules.iter().map(|(r, _)| r.as_str()).collect();
+    known.sort_unstable();
+    let all = v["triggers"].as_array().into_iter().flatten().enumerate();
+    for (n, t) in all.filter(|(_, t)| t["kind"] == super::looks::KIND) {
+        let rule = t["rule"].as_str().unwrap_or_default();
+        if !known.contains(&rule) {
+            problems.push(format!("{name}'s trigger {} (looks) names `{rule}`, no rule of {name} - {}; name the one that holds it now, in the lines of its measurements/looks.jsonl too", n + 1, super::rules::listed(&known)));
         }
     }
 }

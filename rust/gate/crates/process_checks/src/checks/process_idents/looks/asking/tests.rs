@@ -282,6 +282,8 @@ fn the_page_names_the_task_and_the_newest_look() {
         looks.iter().map(|r| r["look"].as_u64()).collect::<Vec<_>>(),
         [Some(2), Some(2)]
     );
+    // the record holds the rule bare, and the agent is asked by its full name
+    assert!(looks.iter().all(|r| r["rule"] == "SOME_RULE.one"));
     let none = |_: &str| None;
     let common = c.common();
     let text = c.pass(73.0, &|w| {

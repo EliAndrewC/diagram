@@ -4,6 +4,9 @@
 // The triggers are read from `develop`, less those `staging` no longer holds, and the records from `staging`, where they are filed first. What
 // a miss asks for is done before the record is written, so a run cut short is done over and loses nothing: a filing kept again replaces the
 // first, and ongoing damage is said once.
+//
+// A record names a rule of its own decision bare, as every file in a decision's directory must (483 plan D11): [`bare`] writes it so, and
+// [`recorded`] puts the decision back before it, so that all else here knows a rule by its full name.
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -158,7 +161,7 @@ impl World<'_> {
                 };
                 one.records = self.at(staging, &one.path(RECORDS));
                 // the first look's record holds the start, so it is found once
-                let last = rows(&one.records).filter(|r| one.is(r)).last();
+                let last = recorded(ident, &one.records).filter(|r| one.is(r)).last();
                 one.start = match &last {
                     Some(r) => l7r_os::iso::parse(words(r, "start"))
                         .map(|t| (t, words(r, "develop").to_owned())),
@@ -199,11 +202,14 @@ impl World<'_> {
             .iter()
             .filter(|o| !one.is(&o.trigger) && o.start.is_some())
             .map(|o| o.trigger.clone());
-        let recorded = all.iter().flat_map(|o| rows(&o.records)).filter(|r| {
-            !one.is(r) && l7r_os::iso::parse(words(r, "start")).is_some_and(|t| t >= start)
-        });
+        let looked = all
+            .iter()
+            .flat_map(|o| recorded(&o.ident, &o.records))
+            .filter(|r| {
+                !one.is(r) && l7r_os::iso::parse(words(r, "start")).is_some_and(|t| t >= start)
+            });
         let mut out: Vec<String> = standing
-            .chain(recorded)
+            .chain(looked)
             .filter(|o| names(&o["figures"]))
             .map(|o| format!("{} ({})", words(&o, "task"), words(&o, "rule")))
             .collect();
@@ -336,7 +342,8 @@ impl World<'_> {
                     });
                 files[at].1 = to(std::mem::take(&mut files[at].1));
             };
-            edit(one.path(RECORDS), &|had| format!("{had}{record}\n"));
+            let own = bare(&one.ident, record);
+            edit(one.path(RECORDS), &|had| format!("{had}{own}\n"));
             if record["look"] == 3 {
                 let rule = words(record, "rule");
                 let (task, rule) = (
@@ -404,19 +411,46 @@ pub(super) fn number(out: &str, pattern: &str) -> Option<f64> {
     caps.get(1)?.as_str().trim().replace(',', "").parse().ok()
 }
 
-// The ident whose `ident.json` stands at `path`.
-fn ident_of(path: &str) -> &str {
-    path.split('/').rev().nth(1).unwrap_or_default()
+// The ident in whose directory `path` stands.
+pub(super) fn ident_of(path: &str) -> &str {
+    let own = path.strip_prefix(super::super::DIR).unwrap_or_default();
+    own.split('/').nth(1).unwrap_or_default()
+}
+
+// `v`, a trigger or a record of `ident`'s, with the decision before its rule, as every other file names it.
+fn full(ident: &str, mut v: Value) -> Value {
+    v["rule"] = Value::from(format!("{ident}.{}", words(&v, "rule")));
+    v
+}
+
+// The records in `text`, the `looks.jsonl` of `ident`, each rule in full.
+pub(super) fn recorded<'a>(ident: &'a str, text: &'a str) -> impl Iterator<Item = Value> + 'a {
+    rows(text).map(move |r| full(ident, r))
+}
+
+// `record` as the `looks.jsonl` of `ident` holds it: its rule bare, and each rule of `ident` beside a figure.
+fn bare(ident: &str, record: &Value) -> Value {
+    let mut own = record.clone();
+    let rule = words(record, "rule");
+    own["rule"] = json!(rule.rsplit('.').next().unwrap_or(rule));
+    for name in FIGURES {
+        for b in own["figures"][name]["beside"]
+            .as_array_mut()
+            .into_iter()
+            .flatten()
+        {
+            let said = b.as_str().unwrap_or_default();
+            *b = json!(said.replace(&format!("({ident}."), "("));
+        }
+    }
+    own
 }
 
 // The `looks` triggers of the `ident.json` of `ident`, each rule with its decision before it, as every other file names it.
 fn triggers<'a>(file: &'a Value, ident: &'a str) -> impl Iterator<Item = Value> + 'a {
     let all = file["triggers"].as_array().into_iter().flatten();
-    all.filter(|t| t["kind"] == KIND).map(move |t| {
-        let mut t = t.clone();
-        t["rule"] = Value::from(format!("{ident}.{}", words(&t, "rule")));
-        t
-    })
+    all.filter(|t| t["kind"] == KIND)
+        .map(move |t| full(ident, t.clone()))
 }
 
 // The looks that are due taken: what was done, in words.

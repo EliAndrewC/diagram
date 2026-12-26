@@ -78,3 +78,12 @@
 - **Taken**: `unmeasured_asked_daily`. A run that dies is not tried again the same day, and two such days running file a task (GUESS).
 - **Reopens**: twenty changes asked about with no fault ever filed (`make process-looks COUNT=1`), or a harm found by hand that a day's page
   could have shown.
+
+## A trigger names a rule its card has (2026-12-26, S2019)
+
+- **Weighed**: a look's record in `measurements/looks.jsonl` names its rule bare, or `make process-idents` lets that one file name it in full;
+  and a trigger whose rule left the card is refused when the card changes, or when the look is filed.
+- **Rejected**: the file let off: the rule that a decision's own files write a rule bare lets off no live file but the generated `refs.json`.
+- **Rejected**: at the filing: every look of that run is refused with it. No look had been kept since the looks began, on 2026-12-26, for these two causes.
+- **Taken**: `trigger_says_when_owed` asks it of the trigger. S1572's had named `first_build_shared`, which S1947 replaced by `unchanged_from_cache`.
+- **Reopens**: a look taken and refused at its filing.

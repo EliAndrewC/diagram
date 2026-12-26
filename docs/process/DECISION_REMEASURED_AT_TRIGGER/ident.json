@@ -5,6 +5,7 @@
   "triggers": [
     {"kind": "looks", "task": "F529.T06", "rule": "process_change_looked_at", "figures": {"works": {"target": "process-looks COUNT=1", "figure": "LATE ([0-9]+)", "above": 0}, "unbroken": {"target": "process-looks COUNT=1", "figure": "SLOWEST ([0-9.]+)", "above": 1200, "ongoing": true}, "used": {"target": "process-looks COUNT=1", "figure": "TAKEN ([0-9]+)", "below": 20}}},
     {"kind": "looks", "task": "F529.T07", "rule": "unmeasured_asked_daily", "figures": {"works": {"target": "process-looks COUNT=1", "figure": "UNJUDGED ([0-9]+)", "above": 0}, "unbroken": {"target": "process-looks COUNT=1", "figure": "FAILED ([0-9]+)", "above": 5}, "used": {"target": "process-looks COUNT=1", "figure": "ASKED ([0-9]+)", "below": 20}}},
+    {"kind": "looks", "task": "S2019", "rule": "process_change_looked_at", "figures": {"works": {"target": "process-looks COUNT=1", "figure": "TAKEN ([0-9]+)", "below": 10, "before": 0, "ongoing": true}, "unbroken": {"target": "process-looks COUNT=1", "figure": "FAILED ([0-9]+)", "above": 2, "before": 0}, "used": {"target": "process-looks COUNT=1", "figure": "ASKED ([0-9]+)", "below": 1, "before": 0}}},
     {
       "kind": "event",
       "case": "a decision found by hand to be out of date while no trigger of its own was due"

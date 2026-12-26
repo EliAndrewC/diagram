@@ -102,6 +102,14 @@ pub(super) fn in_line(name: &str, text: &str) -> Vec<String> {
     found
 }
 
+// The rules `known` of a card, in words.
+pub(super) fn listed(known: &[&str]) -> String {
+    if known.is_empty() {
+        return "it names none".to_owned();
+    }
+    format!("its rules are {}", known.join(", "))
+}
+
 // The recorded verdicts of the process claims, whose names of rules are not asked.
 pub(super) const VERDICTS: &str = "docs/process/claims-index.json";
 
@@ -118,11 +126,7 @@ pub(super) fn check(root: &Path, name: &str, scan: &Scan<'_>, problems: &mut Vec
         }
         let bare = r.rule.split_once('.').map_or("", |(_, b)| b);
         if !known.contains(&bare) {
-            let its = if known.is_empty() {
-                "it names none".to_owned()
-            } else {
-                format!("its rules are {}", known.join(", "))
-            };
+            let its = listed(&known);
             problems.push(format!("{}:{} names {}, no rule of {name} - {its} ({own}CLAUDE.md); name one of them, or add the rule to its card (483 plan D11)", r.file, r.line, r.rule));
         } else if r.file.starts_with(&own) && l7r_text::measurements::unit(&r.file).is_none() {
             // a saved measurement's files stay as its run wrote them, a patch among them

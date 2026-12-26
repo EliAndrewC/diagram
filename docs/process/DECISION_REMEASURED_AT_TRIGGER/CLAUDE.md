@@ -7,7 +7,8 @@ Read by `l7r-gate check process-idents` from the `triggers` of each `ident.json`
   - A `landings` is due once its count of tasks has landed.
   - A `figure` is due when the number a make target prints crosses a line. One that prints no such number is owed too, to be read by hand.
   - An `event` is a case in words, for what no tool can see. It is named and never due; someone who meets the case measures again.
-  - A `looks` stands for a process change that landed, beside a trigger of another kind (`process_change_looked_at`).
+  - A `looks` stands for a process change that landed, beside a trigger of another kind (`process_change_looked_at`). The rule it
+    names is on the decision's card, or it is refused.
 - `owed_not_refused`: what is due is listed as `owed` and stops nothing. `make quick` lists the dates and the landings. `make
   process-owed` lists the figures too, and prints each event as `never due`. A check of one change, its base named, reads no landings.
   Instead of ignoring a line, measure the decision again and add the measurement to its `measurements.jsonl`. What clears the line:

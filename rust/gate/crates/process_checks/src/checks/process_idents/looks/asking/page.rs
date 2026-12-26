@@ -9,17 +9,23 @@ use std::fmt::Write as _;
 use serde_json::Value;
 
 use super::super::reads::{GIT, MAKE};
-use super::super::take::{rows, World, RECORDS};
+use super::super::take::{ident_of, recorded, World, RECORDS};
 use super::super::{line, words, FIGURES};
 use crate::checks::process_idents::DIR;
 
-// The looks recorded on `staging` after the time `through`, the newest of each change.
+// The looks recorded on `staging` after the time `through`, the newest of each change, its rule in full.
 pub fn since(w: &World, through: &str) -> Vec<Value> {
     let staging = l7r_os::work_base::handed_in(w.tree);
     let files = format!("{DIR}/*/{RECORDS}");
-    let all = w.git(&["grep", "-h", "-F", "\"look\"", staging, "--", &files]);
+    let all = w.git(&["grep", "-F", "\"look\"", staging, "--", &files]);
+    // each line opens with the revision and the path of its file
+    let opens = format!("{staging}:");
+    let all = all
+        .lines()
+        .filter_map(|l| l.strip_prefix(&opens)?.split_once(':'))
+        .flat_map(|(path, row)| recorded(ident_of(path), row));
     let mut newest: BTreeMap<(String, String), Value> = BTreeMap::new();
-    for r in rows(&all).filter(|r| words(r, "utc") > through) {
+    for r in all.filter(|r| words(r, "utc") > through) {
         let key = (words(&r, "task").to_owned(), words(&r, "rule").to_owned());
         let older = newest
             .get(&key)

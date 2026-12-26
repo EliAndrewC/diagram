@@ -53,5 +53,6 @@ fn a_look_s_record_is_filed_onto_staging() {
         &["show", &format!("{STAGING}:{DIR}/measurements/looks.jsonl")],
     );
     assert!(kept.contains("\"look\":1"), "{kept}");
+    assert!(kept.contains("\"rule\":\"one\""), "{kept}");
     assert_eq!(git(&w.coordinator, &["status", "--porcelain"]), before);
 }
