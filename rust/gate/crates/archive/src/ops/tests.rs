@@ -488,6 +488,7 @@ fn no_browser(_: &Path) -> crate::Result<Box<dyn crate::fetch::Client>> {
 fn consulted_archives_the_kept_pages_in_lanes() {
     let w = world("ops-consulted");
     kept_three(&w);
+    waiting(&w);
     let said = std::sync::Mutex::new(Vec::new());
     let say = |l: &str| said.lock().unwrap().push(l.to_owned());
     let store = w.store();
@@ -501,6 +502,17 @@ fn consulted_archives_the_kept_pages_in_lanes() {
     assert_eq!(lines[0], "archive: 2 kept uncited URL(s) with no copy yet, in up to 2 lane(s) (feature 312: only what the filter kept)");
     assert_eq!(lines.len(), 3);
     assert!(row_files(&w.root).len() >= 3);
+    assert_eq!(waiting_outcome(&w), "archived");
+}
+
+// A row an earlier run left waiting: its copy is not on GitHub until a push goes through.
+fn waiting(w: &World) {
+    let row = json!({"url": "https://k.org/9", "outcome": "pending-upload", "held": "archived", "reason": "push failed: x"});
+    crate::manifest::write_row(&w.root, "https://k.org/9", &row).unwrap();
+}
+
+fn waiting_outcome(w: &World) -> Value {
+    crate::manifest::read_row(&w.root, "https://k.org/9").unwrap()["outcome"].clone()
 }
 
 // Three kept pages, two of them of one host.
@@ -544,7 +556,7 @@ fn consulted_with_no_limit_takes_every_page_and_a_browser_that_will_not_start_fa
 
 // Apart from the test above, on a world of its own: the pushes of both would take longer than the tenth of a second a test may.
 #[test]
-fn consulted_whose_last_push_is_refused_exits_one() {
+fn consulted_whose_last_push_is_refused_exits_one_and_settles_no_waiting_row() {
     let w = world("ops-consulted-refused");
     let said = std::sync::Mutex::new(Vec::new());
     let say = |l: &str| said.lock().unwrap().push(l.to_owned());
@@ -559,12 +571,16 @@ fn consulted_whose_last_push_is_refused_exits_one() {
         &(json!({"url": "k.org/2", "raw": "https://k.org/2"}).to_string() + "\n"),
     );
     std::fs::remove_file(crate::manifest::row_path(&w.root, "https://k.org/2")).ok();
+    waiting(&w);
     let reach = Reach {
         start: &w.joined(&browser),
         say: &say,
         store: &store,
     };
     assert_eq!(consulted(&w.root, 0, 1, &reach).unwrap(), 1);
+    assert_eq!(waiting_outcome(&w), "pending-upload");
+    let last = said.lock().unwrap().pop().unwrap();
+    assert!(last.starts_with("archive: the final push failed - "));
 }
 
 #[test]

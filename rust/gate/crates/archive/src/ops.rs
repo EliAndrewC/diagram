@@ -622,7 +622,8 @@ pub struct Reach<'a> {
 }
 
 // `make archive-sources CONSULTED=1`: archives the kept uncited pages in lanes as the backfill does, since at about 30 s a page a single
-// lane would take hours over a thousand. `limit` 0 is no limit. Exit 1 where the last push failed.
+// lane would take hours over a thousand. `limit` 0 is no limit. Where the last push fails it says so and stops with exit 1, the waiting rows
+// left waiting for the next run's push.
 //
 // # Errors
 // The lists, the lock, the first error a lane met, or a row that will not settle.
@@ -669,8 +670,15 @@ pub fn consulted(root: &Path, limit: i64, workers: i64, reach: &Reach<'_>) -> Re
         let _held = store.locked(LOCK_WAIT)?;
         store.push()?
     };
+    if !failure.is_empty() {
+        (reach.say)(&format!(
+            "archive: the final push failed - {failure}; the captures wait in {}",
+            store.dir.display()
+        ));
+        return Ok(1);
+    }
     settle(root)?;
-    Ok(i32::from(!failure.is_empty()))
+    Ok(0)
 }
 
 // Archives those of the pages that have no row, with one browser for them all and a push after each; each outcome is a line on `err`.
