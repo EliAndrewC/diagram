@@ -24,7 +24,7 @@ one missed), said once a ceiling; an unheld repair is said once a stall, the lan
 501 T71 (2026-12-23): a repair whose tree is held with no builder in it is said too, the clock runs from the last sign of a builder on the
 repair, and UNHELD_S went from 30 to 15 minutes. Of the 193 repairs filed since 2026-12-14, the first brief or the end came a median 1.3
 minutes after the filing; 21 waited 15 minutes or more, 9 waited 30 (`repairs.jsonl` against `builder-pool.log`). Asked for by
-`docs/records/measurements/2026-12-22/501-t58-repair-minutes/results.md`, whose seven repairs stood 1,073 minutes with no builder.
+`F501/measurements/2026-12-22/501-t58-repair-minutes/results.md`, whose seven repairs stood 1,073 minutes with no builder.
 
 2026-12-24: the frozen tier's line and FROZEN_S are gone, and the paragraph of 477 T104 above stands as history of them. Its clock began
 at the last snapshot's start, so a batch's testing counted as a freeze. The watchdog says it instead, on a clock of its own

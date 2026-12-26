@@ -58,7 +58,7 @@ the verdict files, the plan-done notes and the `plan.md` diffs (features 449 and
 review, 224 (74%) were CLEAR on the first round; of the 69 blocked tasks whose first BLOCKED round could be read, 6 asked for a
 measurement, 13 for wording or form only, 45 for code that built on what was there, and 5 (about 7%; 451 T79, T186, T46, T102
 and T197, each of low or medium confidence) reversed built work; 18 more could not be read, their verdict files overwritten.
-The scripts and the table are `docs/records/measurements/2026-11-25/reversals/` (`summary.txt` the counts, `table.tsv` each blocked task's class). Its limit: these are task-level plan reviews, where the code already preceded the review; a
+The scripts and the table are `docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-11-25/reversals/` (`summary.txt` the counts, `table.tsv` each blocked task's class). Its limit: these are task-level plan reviews, where the code already preceded the review; a
 feature's first plan review is taken to behave alike, and the falsifier is what tests that.
 
 **What followed.** The root `CLAUDE.md`'s "Development workflow" line and its full text in `docs/process/feature-work.md` now say
@@ -121,7 +121,7 @@ builders that hand results along, a measuring agent first; and a one-turn edit d
 **How it was measured.** 2026-11-25. The cap: across 61,271 builder turns since 2026-11-19 (634 general-purpose builder
 transcripts since 2026-11-18), time a wash at every context from 300k to 800k (within 2.5 min) and tokens favoring the handoff,
 33% fewer at 300k and 62% fewer at 800k (`docs/process/BUILDER_CONTEXT_CAP/measurements/2026-11-25/ctxcap/`). The brief (the M1 method,
-`docs/records/measurements/2026-11-25/talk-measures/` `m1.py` and `m1b.py`: the 97 general-purpose builders dispatched since 2026-11-24,
+`docs/process/BUILDER_BRIEF_FROM_TOOLING/measurements/2026-11-25/talk-measures/` `m1.py` and `m1b.py`: the 97 general-purpose builders dispatched since 2026-11-24,
 each brief's jobs counted and its transcript read for a handoff - refused at the cap, a handoff written, or context at 290k or
 more; 27 of the 97, 28%): a brief of 4 or more jobs handed off 52% of the time (12 of 23) against 16% at 1-2 jobs (4 of 25) and
 22% at 3 (11 of 49); 4 to 8 files edited 39% and 9 or more 45%, against 22% at three or fewer; a brief that began with a measurement 46%

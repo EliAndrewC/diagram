@@ -38,7 +38,7 @@ standard (untested, and unsafe to adopt blind against a 10 GiB limit).
 
 **How it was measured.** 2026-11-26, read-only, over this session's builder dispatches from 2026-11-25 12:00 to 2026-11-26
 06:10 UTC, each builder's concurrency taken from the other builders alive across its life, with the make targets' spans from the
-guard's event log: `python3 docs/records/measurements/2026-11-26/builder-count/m1-concurrency.py -v` (the table and caveats:
+guard's event log: `python3 docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-26/builder-count/m1-concurrency.py -v` (the table and caveats:
 `m1-results.md` beside it). Under load at two: hook suites 1.67x, rust lint 2.3x, rust test and coverage runs 1.27x; a
 builder worktree's first closing-checks run 142 s against 62 s (one builder) and 76 s (two) for a later run. Caveats: small
 groups; tasks differ in size; the one-builder baseline is 8 landings; both code builders at three ran a different model from
@@ -47,7 +47,7 @@ contention) was not run.
 
 Memory, measured 2026-11-26 12:39-13:19 UTC with two code builders compiling and testing the guard crate (451 T268 and
 T272) and a landing's gate beside them for part of it, sampled every 10 s from the container's cgroup (236 samples,
-`docs/records/measurements/2026-11-26/builder-count/mem-samples-two-builders.log`): anonymous memory median 1.9 GiB, 95th percentile
+`docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-26/builder-count/mem-samples-two-builders.log`): anonymous memory median 1.9 GiB, 95th percentile
 5.7, peak 6.3 GiB against the 10 GiB limit - no sample over the 7 GiB margin, no OOM kill, 4.4 s of memory stall in 40
 minutes; `memory.current` reached 9.5 GiB, which is page cache and is given back. Load median 32 and peak 67 on 22 cores. Three
 code builders were then run the same day (13:37-14:27 UTC; 451 T269, T270 and T271, each cold-compiling in a fresh worktree,
@@ -67,7 +67,7 @@ the anonymous median 1.0. A builder's first closing-checks run took 191 to 531 s
 cold run above, warm trees roughly halved memory and load.
 
 The build slot (451 T284, 2026-11-26; audited as `docs/process/audits/build-slot.md`). What coincides at those peaks was then read from
-the same samples joined with the checks' `Phase` lines (`docs/records/measurements/2026-11-26/builder-count/slot-coincide.py`): all
+the same samples joined with the checks' `Phase` lines (`docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-26/builder-count/slot-coincide.py`): all
 twelve of the highest memory samples and seven of the eight highest compiler counts fell where all three trees were in a
 COVERAGE BUILD at once, the machine ran three compiling steps at once for 1,396 of the run's 2,602 s, and one tree's own closing
 checks never ran two compiling cargo calls at once. So each cargo call of the checks that compiles (a coverage build, a test
@@ -86,7 +86,7 @@ dependencies' files and their times unmoved since the same build last passed in 
 own, `L7R_BUILD_SLOTS_SMALL` wide (1, a GUESS: 0.19 to 1.42 GiB a build against the 1.6 GiB left beside two wide builds; 2 since
 489 T57, 2026-12-18, on the GM's go-ahead, the audit's part 2), and
 never a wide slot: with both wide slots held it waited 60 s before and 1 to 2 ms after
-(`docs/records/measurements/2026-11-26/small-build-memory/lane-results.md`). Chosen by the building session; the day's `waiting on a
+(`docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-26/small-build-memory/lane-results.md`). Chosen by the building session; the day's `waiting on a
 build slot` minutes with the lane live are not yet read.
 
 The token pool (477 T700, 2026-12-17; the same audit, part 2). The GM asked why compilers were limited per builder when the total at

@@ -6,7 +6,7 @@
 //
 // A PROMOTION'S TESTS BESIDE ITS BUILDS (516 T55). A critical run joins its builds a family (`kept/joined.rs`), `rust/gate`'s then
 // `rust/guard`'s, and its tests used to start when the last had ended: 127 promotions stood 1,013 minutes between the two in two days
-// (`docs/records/measurements/2026-12-23/516-t51-promotion-tools/results.md`). So a family is built and its crates asked, and its tests
+// (`docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-23/516-t51-promotion-tools/results.md`). So a family is built and its crates asked, and its tests
 // then run while the next family builds. A crate's ask holds the tree's target lock, so all of a family's come before the next build.
 // The builds stay one after another, so no more compile places or tokens are asked, and one set of workers runs every family's tests.
 

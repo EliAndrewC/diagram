@@ -5,7 +5,7 @@
 
 **Input**: `spec.md` and `spec/01-user-scenarios.md`; `request.md` at 73d0437de5, the spec's four sections and, for D11 alone,
 "2026-12-16: optimization by what is built, and the knobs the reviewer tunes" (cited as "by what is built"), written after the
-spec's Input. The figures are 477 T624's record, `docs/records/measurements/2026-12-16/test-speed/` ("the record"). This plan
+spec's Input. The figures are 477 T624's record, `F491/measurements/2026-12-16/test-speed/` ("the record"). This plan
 names the spec's ids and quotes the GM only where a decision rests on his words. Tasks come after it (no `tasks.md` yet).
 
 ## Summary

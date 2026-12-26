@@ -111,7 +111,7 @@ of run 3's 103 fell on text there from the start).
   none does). It ends as a third run does, whatever its number: its new ground is fixed once, the rest goes to the arbiter, and no
   run follows. WHY: 5 of the 12 findings of a later check of `BUILDER_TREES_FROM_POOL` stood in text its close-out wrote after
   its last run (495 T22; measured 2026-12-19,
-  `docs/records/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md`, section 6).
+  `docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md`, section 6).
 
 ## The conversion's source notes
 

@@ -82,10 +82,15 @@
     ".tooling/logs/review-ledger/2026-12-147.md",
     ".tooling/logs/review-ledger/2026-12-149.md",
     ".tooling/logs/review-ledger/2026-12-30.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/POOL_TREE_PREWARMED.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/COMPILER_PLACES_SHARED/history.md",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/ident.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+    "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
     "docs/process/LANE_HOLD_RELEASED/refs.json",
     "docs/process/POOL_TREE_PREWARMED/history.md",
     "docs/process/POOL_TREE_PREWARMED/refs.json",
@@ -101,14 +106,6 @@
     "docs/process/claims-index.json",
     "docs/process/process-decisions/part-7.md",
     "docs/process/reviewer-notes/part-17.md",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/measurements-units.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-15/477-t577-merge-stops/results.md",
-    "docs/records/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md",
-    "docs/records/measurements/2026-12-24/citation-trials/POOL_TREE_PREWARMED.md",
     "docs/records/review-ledger/2026-12-147.md",
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-58.md",
@@ -574,6 +571,10 @@
   ],
   "rules": [
     {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/POOL_TREE_PREWARMED.md",
+      "rule": "COMPILER_RUNS_SUPERVISED.heal_lock_bounded"
+    },
+    {
       "file": "docs/process/POOL_TREE_PREWARMED/why.md",
       "rule": "COMPILER_RUNS_SUPERVISED.heal_lock_bounded"
     },
@@ -600,10 +601,6 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "COMPILER_RUNS_SUPERVISED.slow_runs_recorded"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-24/citation-trials/POOL_TREE_PREWARMED.md",
-      "rule": "COMPILER_RUNS_SUPERVISED.heal_lock_bounded"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/alive.rs",

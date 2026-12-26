@@ -1,7 +1,7 @@
 # One of the five crates `l7r_shared` was split into (494 T40, by 494 T16's module graph): the lane's log, wakes and holds, the tiers and switches, and the
 # pool's hold.
 # WHY FIVE: the one crate's test harness compiled at 1.45 GB, and a commit to it compiled 32 crates on average
-# (docs/records/measurements/2026-12-18/494-t16-shared-guard-split/results.md). A dependent names the pieces it uses, with no crate
+# (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t16-shared-guard-split/results.md). A dependent names the pieces it uses, with no crate
 # re-exporting them: one that did would be rebuilt by each of the five and rebuild every dependent in turn.
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.pieces_named
 [package]

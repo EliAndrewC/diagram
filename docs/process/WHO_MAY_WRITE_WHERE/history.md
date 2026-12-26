@@ -157,7 +157,7 @@
 - **Rejected**: a Stop hook: it would cost a turn each time it spoke, to catch about one tree in eight.
 - **Taken**: `paperwork_own_tree` as it stands, the drop the session's; the sweep of trees left standing filed as S1556. The entry
   above does not reopen: no commit was lost and no filing held up by a document agent in a shared tree after the change.
-- **Measurements**: `docs/records/measurements/2026-12-25/standalone-s894-paperwork-trees/results.md` - the session's holds, five before
+- **Measurements**: `docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-25/standalone-s894-paperwork-trees/results.md` - the session's holds, five before
   and none after; lock collisions in the coordinator's tree, 3 before and 5 after, one of those a document agent's; a tree made in 21.5
   s at the median.
 - **Reopens**: the entry above's trigger, or a paperwork tree dropped with work nobody had filed.

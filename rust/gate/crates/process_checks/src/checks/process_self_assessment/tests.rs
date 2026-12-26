@@ -11,7 +11,7 @@ const FORM: &str = "# SOME_RULE: self-assessment
 
 - [ ] The builder count stays under the machine's measured capacity.
   evidence: the latest capacity run's figure, with its command
-  origin: docs/records/measurements/2026-12-01/capacity/results.md
+  origin: docs/process/NO_POLLING/measurements/2026-12-01/capacity/results.md
 - [ ] No builder waited on a tree past ten minutes.
   evidence: make pool-waits' longest wait
   origin: CR-4
@@ -25,7 +25,7 @@ const REPLY: &str = "# SOME_RULE: self-assessment
 
 - [x] The builder count stays under the machine's measured capacity.
   evidence: the latest capacity run's figure, with its command
-  origin: docs/records/measurements/2026-12-01/capacity/results.md
+  origin: docs/process/NO_POLLING/measurements/2026-12-01/capacity/results.md
   verdict: MET
   evidence: 5 builders against a measured 6 (make capacity, 2026-12-07)
 - [x] No builder waited on a tree past ten minutes.

@@ -93,7 +93,7 @@ check "Edit of plan-done.md"             blocked "$(edit_ev "$C/specs/open/featu
 check "Edit of the Makefile"             blocked "$(edit_ev "$C/Makefile")" 'a sync merge, a stale done ref.'
 check "the refusal names the kept files" blocked "$(edit_ev "$C/.gitignore")" 'a feature'"'"'s tasks.md and request.md, docs/process/reviewer-notes.md, docs/process/coverage.jsonl, docs/process/coverage-rulings.jsonl, .tooling/logs/review-ledger/, docs/settings/status-line.jinja, a conversion'"'"'s citation-trials figures and a small Edit of a .md doc'
 check "S1872 a queue.txt, which nothing reads" blocked "$(edit_ev "$C/specs/open/features/449-rust-codebase/queue.txt")" "tasks.md and request.md"
-check "483 T64 a conversion's run figures, the session's"  ok "$(edit_ev "$C/docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md" Write)"
+check "483 T64 a conversion's run figures, the session's"  ok "$(edit_ev "$C/docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/NO_POLLING.md" Write)"
 check "502 T02 the status line's format, the session's to edit" ok "$(edit_ev "$C/docs/settings/status-line.jinja" Write)"
 check "a shell append to another note"   blocked "$(bash_ev 'echo note >> specs/open/features/449-rust-codebase/port-talk-handoff.md')" 'BLOCKED: specs/open/features/449-rust-codebase/port-talk-handoff.md - a shell write'
 check "COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits a small Edit of a note (477 T273)" ok "$(edit_ev "$C/specs/open/features/449-rust-codebase/port-talk-handoff.md")"

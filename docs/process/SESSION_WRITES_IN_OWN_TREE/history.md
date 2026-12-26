@@ -135,7 +135,7 @@
 - **Taken**: more than 10 of the last 500 landed tasks, for writes that land outside the mirror. A session's write found in the mirror,
   or put in the wrong tree, still reopens it at one: that is the harm itself, not a rate of the guard's mistakes.
 - **Rejected**: every use of the escape counted: one for a write the mirror must have is the escape used as meant.
-- **Measurements**: by the method of `docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/`.
+- **Measurements**: by the method of `specs/open/standalone-tasks/measurements/2026-12-25/standalone-s1719-escape-triggers/`.
   - 23 escapes in the seven days to 2026-12-25T22:00Z over 1,510 landed tasks; 1, 14 and 8 in its three windows of 500, newest
     first. About six of the 23 were for the mirror itself (S1719's reading). Refusals and moves were not read for this.
 - **Reopens**: the line passed by one kind of record outside the mirror, which `records_outside` should then know.

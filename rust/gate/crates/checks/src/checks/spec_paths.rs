@@ -60,6 +60,9 @@ fn exempt_path(path: &str) -> bool {
         pattern(concat!(
             // historical records, and what a command wrote
             r"^docs/(?:records|generated)/|^docs/process/(?:.*/)?(?:history\.md$|measurements/)|(?:^|/)fixtures/|^research/source-attempts\.jsonl$",
+            // a feature's or the standalone tasks' measurements, a run's own files written once
+            "|^specs",
+            r"/(?:[^/]+/)*?measurements/\d{4}-\d{2}-\d{2}/",
             // a request is the GM's words, whole or in parts
             "|^specs",
             r"/(?:.*/)?(?:gm-)?request(?:\.md$|/[^/]+\.md$)",

@@ -126,7 +126,7 @@
 ## 2026-12-23: the hand-in confirms a builder's lint and asks none itself (516 T01)
 
 - **Weighed**: the lint asked again at the hand-in, as `touched_files_whole` said, or the green of `make builder-checks` confirmed there. The
-  first passes, this lint among their checks, took 1,371 minutes over 796 hand-ins in four days (`docs/records/measurements/2026-12-23/516-t01-hand-in-steps/results.md`).
+  first passes, this lint among their checks, took 1,371 minutes over 796 hand-ins in four days (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-23/516-t01-hand-in-steps/results.md`).
 - **Taken**: the green confirmed, for exactly the files handed in, and a hand-in without one refused: the GM's ruling
   (516 `request.md`). The push still lints.
 - **Rejected**: the lint left out of the hand-in with nothing confirmed. A plan section written after the checks would reach `staging` unread.

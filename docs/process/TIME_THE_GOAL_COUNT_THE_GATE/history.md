@@ -51,7 +51,7 @@
 - **Weighed**: whether every speed-up owes a run of the old program against the new, or a small one may rest on its count. Three speed-ups under
   ten code lines were handed in from 2026-12-24T05Z to 12-26T03:46Z, and all three made the runs: S1728, S1606 and S1650.
 - **Taken**: `small_change_counted`: S1728's runs took about an hour of its 86 minutes and changed nothing
-  (`docs/records/measurements/2026-12-25/s1831-small-change/results.md`). S1606's, by turns, showed no gain past the old way's own spread.
+  (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-25/s1831-small-change/results.md`). S1606's, by turns, showed no gain past the old way's own spread.
 - **Taken**: counts of the whole program are spared with its times: S1728's hour went to counting git's starts in both programs.
 - **Rejected**: no timing for any small change: S1650 ran the same work side by side, so only its times, 24 s to 5 s, could show the gain.
 - **Rejected**: the look before the change dropped too: S1606's found that one rustfmt a file was the larger part, which became S1650.

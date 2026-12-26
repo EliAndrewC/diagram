@@ -3,7 +3,7 @@ kind: adopted
 title: what builders recover from, counted by cause, and which refusals earn a fix
 for: a refusal that stops correct work, or that names no command its builder can use, is found by counting and mended; one that names a working command stands
 measured: 2026-12-20
-measurement: 60 tasks done 2026-12-19T01:35Z to 13:35Z (docs/records/measurements/2026-12-20/494-t88-recovery-causes/results.md) - 415 of 2,560 builder turns and 73.0M of 438.9M tokens followed a true refusal or failure; the five largest causes: 103 plan reads, 93 writes outside the tree, 54 wrap-up band refusals, 31 of make decide, 26 guard files written from the shell
+measurement: 60 tasks done 2026-12-19T01:35Z to 13:35Z (F494/measurements/2026-12-20/494-t88-recovery-causes/results.md) - 415 of 2,560 builder turns and 73.0M of 438.9M tokens followed a true refusal or failure; the five largest causes: 103 plan reads, 93 writes outside the tree, 54 wrap-up band refusals, 31 of make decide, 26 guard files written from the shell
 command: python3 extract.py <out.json>, then python3 causes.py <out.json>, both in the record's directory (they read the builders' transcripts and the tb12 reader's files); make guard-log GUARD=<name> SINCE=<date> EVENT=blocked for the guards alone
 falsifier: the same causes as frequent once 497 T80, T81 and T82 are on develop
 threshold: any of the three above a quarter of its count here over a like number of tasks (GUESS)

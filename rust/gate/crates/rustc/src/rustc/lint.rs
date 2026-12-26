@@ -6,8 +6,8 @@
 // compiled its changed dependencies too ran about one thread and 0.30 GiB, and a cold one (no check units in the target directory) ran
 // 11 or 12 compilers at once but took 0.58 GiB, all under the 1.42 GiB the lane is sized for. A pass measured over that would have to
 // leave the lane. Where the lane is held, a pass takes a wide slot free at that instant, never a place in the wide queue. The
-// measurements: `docs/records/measurements/2026-11-27/lint-memory/results.md`,
-// `docs/records/measurements/2026-11-30/build-slots/results.md` and `docs/records/measurements/2026-11-30/lint-cold/results.md`.
+// measurements: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-27/lint-memory/results.md`,
+// `docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-30/build-slots/results.md` and `docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-30/lint-cold/results.md`.
 //
 // ONE KEY A PASS, of the test build's kind and never the test build's own, says whether the pass compiles its crate alone. Clippy's
 // check units have their own fingerprints, so the lint compiles a changed dependency again after a test build has; and the `--lib`
@@ -30,7 +30,7 @@
 // ON THE CRITICAL PATH, where the lane's validation runs, no pass takes the lane: it takes a critical build's place, and the run keeps
 // that one from its first pass to its last (`once.rs`'s `lints`, `slot/stay.rs`). Given back at each pass it was waited for again: over
 // 2026-12-18 to 12-22 the landing's lint stood 368 such waits after the coverage beside it had ended, 35% of its seconds there
-// (`docs/records/measurements/2026-12-25/standalone-s1781-joined-strict-lint/results.md`). An ordinary run gives its lane place back at
+// (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/standalone-s1781-joined-strict-lint/results.md`). An ordinary run gives its lane place back at
 // each pass, since the lane is two wide and other trees' short builds stand in it.
 //
 // ONE CALL FOR A WHOLE FAMILY, as `lint --fix` makes, was tried there and turned down (the same page): under one held place it was no

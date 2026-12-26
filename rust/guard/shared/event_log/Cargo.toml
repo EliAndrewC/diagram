@@ -2,7 +2,7 @@
 # The event log's guard and the agent readers it books a line by (497 T93, out of `l7r_queue`, by its module graph): the guard named
 # by 18 crates of the gate and the guard, most of which read nothing of the builders' queue. It builds on the four shared crates below
 # the queue and on no crate of the queue's, so an edit of the queue's policy no longer rebuilds what reads the event log alone
-# (docs/records/measurements/2026-12-21/497-t93-queue-split/results.md). A dependent names the pieces it uses, with no crate
+# (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-21/497-t93-queue-split/results.md). A dependent names the pieces it uses, with no crate
 # re-exporting them (494 T40).
 [package]
 name = "l7r_event_log"

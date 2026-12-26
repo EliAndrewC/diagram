@@ -20,10 +20,6 @@ const NO_RULE_NEEDED: [(&str, &str); 14] = [
         "nothing rebuilds it",
     ),
     (
-        "docs/records/measurements/",
-        "one run's own files, written once",
-    ),
-    (
         "docs/records/session-records/",
         "one session's own files, written once",
     ),

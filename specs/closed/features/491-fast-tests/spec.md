@@ -15,7 +15,7 @@ measurement" (cited here as "the focus"), "2026-12-16: how fast a test should be
 the lower-priority build suggestions kept for the reviewer; tests then compilation before other work" (cited as "tests then
 compilation"), with its closing "The measurement it starts from", and "2026-12-16: the stopping point is the GM's, and cheap wins
 come early" (cited as "the check-ins"). The figures are 477 T624's record,
-`docs/records/measurements/2026-12-16/test-speed/results.md` (cited as "the record"). The GM's words cover: test speed as the
+`F491/measurements/2026-12-16/test-speed/results.md` (cited as "the record"). The GM's words cover: test speed as the
 primary focus; measuring and refactoring the slowest modules first ("seems like a good idea"); stopping once the tests are "less
 of a bottleneck", "based on our measurements", perhaps at "20% of the refactor" for "80% of the benefit"; and tests, then
 compilation, both "under control before we move forward on other stuff"; that the stopping point is his, at his periodic
@@ -37,7 +37,7 @@ close"). His words: "For 491 we can move compiling out of the feature into stand
 manner you describe", his answer to the session's question whether to stop reworking tests here, which said that the last
 measurement and the leftover test work move out into standalone tasks. Each requirement below keeps its wording as written on
 2026-12-16; an "At the close" line under it says what became of it. Which task holds what is the session's choice.
-The files `t09-results.md`, `t10-results.md` and `t79-results.md` named there are in `docs/records/measurements/2026-12-17/491-runner-run/`.
+The files `t09-results.md`, `t10-results.md` and `t79-results.md` named there are in `F491/measurements/2026-12-17/491-runner-run/`.
 
 ## Why
 

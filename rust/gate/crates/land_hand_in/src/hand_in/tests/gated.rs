@@ -315,11 +315,11 @@ fn a_build_half_s_tree_still_owes_its_section_at_the_landing() {
 fn a_measurement_hands_in_its_record_beside_its_section() {
     let (fx, tree) = briefed_as("hand-in-measurement", "measurement");
     let said = handed_in(&fx, &tree);
-    let none = "a measurement hands in its record beside its plan section, and the work holds nothing under docs/records/measurements/";
+    let none = "a measurement hands in its record beside its plan section, and the work holds none in docs/process/<IDENT>/measurements/ or its feature's measurements/";
     refused_by_the_first_pass(&fx, &said, none);
     put(
         &tree,
-        "docs/records/measurements/2026-11-27/x/results.md",
+        "docs/process/NO_POLLING/measurements/2026-11-27/x/results.md",
         "| a | 1 s |\n",
     );
     // the record written, the stub section is still refused

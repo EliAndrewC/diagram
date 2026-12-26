@@ -734,6 +734,12 @@
     "docs/process/BUILDER_TREES_FROM_POOL/history.md",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/why.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/SESSION_SET_DOWN_CHECKED.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/STALLED_SESSION_MARKED.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
@@ -823,14 +829,6 @@
     "docs/process/process-decisions/part-6.md",
     "docs/process/question-lists/slow-run.md",
     "docs/process/tooling-checklist.md",
-    "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
-    "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
-    "docs/records/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
-    "docs/records/measurements/2026-12-25/citation-trials/SESSION_SET_DOWN_CHECKED.md",
-    "docs/records/measurements/2026-12-25/citation-trials/STALLED_SESSION_MARKED.md",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
     "docs/records/review-ledger/2026-12-146.md",
     "docs/records/review-ledger/2026-12-148.md",
     "docs/records/review-ledger/2026-12-149.md",
@@ -1535,19 +1533,147 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-13/477-t486-owed-wakes/results.md",
-      "name": "docs/records/measurements/2026-12-13/477-t421-run-dispatch-wakes/wakes.sh"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-13/477-t486-owed-wakes/results.md",
-      "name": "docs/records/measurements/2026-12-13/477-t459-run-list-wakes/results.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-13/477-t486-owed-wakes/results.md",
       "name": "477 T421"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-13/477-t486-owed-wakes/results.md",
       "name": "477 T486"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/after.sh",
+      "name": "477 T421"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/after.sh",
+      "name": "477 T486"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/after.sh",
+      "name": "492 T40"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/before-t459.txt",
+      "name": "477 T450"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/before-t459.txt",
+      "name": "483 T59"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/live.txt",
+      "name": "477 T467"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/live.txt",
+      "name": "477 T468"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/live.txt",
+      "name": "477 T494"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/live.txt",
+      "name": "477 T495"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/live.txt",
+      "name": "477 T496"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/live.txt",
+      "name": "477 T497"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/live.txt",
+      "name": "477 T498"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/live.txt",
+      "name": "477 T500"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/live.txt",
+      "name": "477 T508"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/live.txt",
+      "name": "477 T512"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/live.txt",
+      "name": "477 T515"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/live.txt",
+      "name": "477 T527"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/live.txt",
+      "name": "480 T08"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/live.txt",
+      "name": "483 T59"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/live.txt",
+      "name": "485 T21"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/live.txt",
+      "name": "486 T08"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/on-main.txt",
+      "name": "477 T515"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/on-main.txt",
+      "name": "477 T527"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/on-main.txt",
+      "name": "486 T08"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/results.md",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/launch.rs"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/results.md",
+      "name": "477 T421"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/results.md",
+      "name": "477 T459"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/results.md",
+      "name": "477 T486"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/results.md",
+      "name": "477 T494"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/results.md",
+      "name": "477 T495"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/results.md",
+      "name": "477 T498"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/results.md",
+      "name": "477 T546"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/results.md",
+      "name": "492 T40"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/results.md",
+      "name": "492 T45"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/CLAUDE.md",
@@ -1760,6 +1886,18 @@
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/SESSION_SET_DOWN_CHECKED.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.coordinator_alone"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/STALLED_SESSION_MARKED.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/CLAUDE.md",
       "rule": "COORDINATOR_KEPT_AWAKE.quiet_job"
     },
@@ -1942,18 +2080,6 @@
     {
       "file": "docs/process/tooling-checklist.md",
       "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
-      "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-25/citation-trials/SESSION_SET_DOWN_CHECKED.md",
-      "rule": "COORDINATOR_KEPT_AWAKE.coordinator_alone"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-25/citation-trials/STALLED_SESSION_MARKED.md",
-      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/desk.rs",

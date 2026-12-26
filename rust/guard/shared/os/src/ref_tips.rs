@@ -1,6 +1,6 @@
 // WHERE A BRANCH STANDS, ASKED OF GIT ONCE A READING. A ranking asks it of `staging` and `develop` at every read of their spec files,
 // each ask a git process: 61,479 of them in 30 minutes, 18% of all git calls (S1573,
-// docs/records/measurements/2026-12-25/standalone-s1573-git-processes/results.md). So while a [`Reading`] stands on a thread, git's first
+// specs/open/standalone-tasks/measurements/2026-12-25/standalone-s1573-git-processes/results.md). So while a [`Reading`] stands on a thread, git's first
 // answer for a ref serves every later ask of the repository, whichever of its trees asks.
 //
 // A READING STARTS WITH NOTHING, one inside another too: a ranking is kept under a print of the refs taken just before it

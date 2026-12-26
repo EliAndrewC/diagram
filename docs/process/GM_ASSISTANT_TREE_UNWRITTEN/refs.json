@@ -32,22 +32,15 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-108.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_ASSISTANT_TREE_UNWRITTEN.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HOST_REPO_NO_GIT_WRITES.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/HOST_REPO_NO_GIT_WRITES/history.md",
     "docs/process/HOST_REPO_NO_GIT_WRITES/refs.json",
     "docs/process/HOST_REPO_NO_GIT_WRITES/why.md",
     "docs/process/audits/citation-trials/522-T06.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
-    "docs/records/measurements/2026-12-24/citation-trials/GM_ASSISTANT_TREE_UNWRITTEN.md",
-    "docs/records/measurements/2026-12-24/citation-trials/HOST_REPO_NO_GIT_WRITES.md",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
     "docs/records/review-ledger/2026-12-122.md",
     "docs/records/review-ledger/2026-12-123.md",
     "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs",
@@ -65,7 +58,7 @@
     },
     {
       "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/history.md",
-      "name": "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers"
+      "name": "specs/open/standalone-tasks/measurements/2026-12-25/standalone-s1719-escape-triggers"
     },
     {
       "file": "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/history.md",

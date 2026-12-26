@@ -30,7 +30,7 @@ Part 8 of [process-decisions.md](../process-decisions.md), which lists every par
   claude.ai connectors takes a builder's first request from 12,967 read / 18,899 written to 20,844 / 8,126 (weighted -53%), a
   tier-cycle's to 17,917 / 7,584 (-23%): **filed** as 470 T109. A pool-tree launch loads no project CLAUDE.md at all (excludes),
   and is held ~300 s at its end by a project Stop hook: **filed** as 470 T110.
-- `docs/records/measurements/2026-12-04/470-t118-host-io-line/` - 470 T118: the host-io step-down's line (`HOST_DOWN_PCT` 5.0 on io full
+- `docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/` - 470 T118: the host-io step-down's line (`HOST_DOWN_PCT` 5.0 on io full
   avg300, a GUESS), read over the sampler's 43.5 h (2026-12-03T03:43Z to 2026-12-05T02:40Z). The io is this container's own
   (own 0.93 of host over 5%; the other containers' avg60 max 3.4%). The lane's gate and the tier drive it: pool builders' checks
   alone average 0.25% avg10, and io does not rise with builder trees at work (1.71 to 1.75 mean at 1 to 3). Over 5% for 4.0% of
@@ -42,7 +42,7 @@ Part 8 of [process-decisions.md](../process-decisions.md), which lists every par
 
 ### 2026-12-05
 
-- `docs/records/measurements/2026-12-05/468-t213-one-compile-lint-cover/` - 468 T213: clippy-driver as the cover build's workspace
+- `F468/measurements/2026-12-05/468-t213-one-compile-lint-cover/` - 468 T213: clippy-driver as the cover build's workspace
   wrapper (the GM's one compile for lint and coverage), over the 32-crate joined family, two cold and two warm runs a variant.
   - **Findings:** the same as the lint passes for the code the cover build compiles. On base 0c8b665810 both name the same two
     `lane` reds. It misses binaries, the four top crates' plain libraries, the `testkit`-off `--lib` pass, the `counters`
@@ -57,7 +57,7 @@ Part 8 of [process-decisions.md](../process-decisions.md), which lists every par
   - **Declined** as a replacement for validation's lint, on the CPU figure (more than the own-crate lint it would replace in both
     rounds), not filed. Two rounds of the three the task asked were run, the third cut at the coordinator's word; the CPU
     verdict holds in both, the wall one is open.
-- `docs/records/measurements/2026-12-05/468-t220-fixup-time/` - 468 T220: where the 27 runner fix-up builders' time went on
+- `F468/measurements/2026-12-05/468-t220-fixup-time/` - 468 T220: where the 27 runner fix-up builders' time went on
   2026-12-05, by class of red taken from each brief's `RED:` line. The sources were their transcripts and Phase events; nothing
   was built.
   - **Lint is not the cost.** The 7 lint-only fix-ups took 49.7 of the 349.6 builder minutes (median 8.0). The 11 red in both
@@ -112,7 +112,7 @@ Part 8 of [process-decisions.md](../process-decisions.md), which lists every par
 
 ### 2026-12-07
 
-- `docs/records/measurements/2026-12-07/477-t102-md-reads/` - 477 T102: the `.md` files read most over 2026-11-30 to 2026-12-07 15:00Z
+- `F477/measurements/2026-12-07/477-t102-md-reads/` - 477 T102: the `.md` files read most over 2026-11-30 to 2026-12-07 15:00Z
   (the GM's token-budget ask), read from 2,792 `-diagram*` transcripts. A read is a Read, a Grep, a Bash print, `make
   plan-section`, or a folder `CLAUDE.md` attached as a `nested_memory`. In all, `.md` reads came to 35.43M entry tokens.
   - **The cost is the folder indexes:** folder `CLAUDE.md` files took 17.88M of the 35.43M.
@@ -146,7 +146,7 @@ Round two (the 12 of owed #142/#143; 470 T59 outside it, "either way") met all f
 
 472 T25 split the lane's cover step - five family builds one after another, each in its own `cover-<family>` directory with its
 own slot take - into slot wait and compile, from the land tree's `cover-build` and `slot-wait` Phase lines (the record:
-`docs/records/measurements/2026-12-03/472-t25-cover-family-builds/results.md`, its `family_builds.py` and `out.txt`). Since 470 T76, over
+`F472/measurements/2026-12-03/472-t25-cover-family-builds/results.md`, its `family_builds.py` and `out.txt`). Since 470 T76, over
 10 five-family steps: compile 286.7 s a step at the median, slot wait 31.5 s, 10.7% of the two summed (27.5% under T48's
 every-slot hold, 9.3% before it). The five families are one workspace and compile only workspace code each step, `l7r_shared`
 in every one of the five directories. **Filed** as 472 T37: one cargo call for browser, embed, gate and mode_a (guard apart, for

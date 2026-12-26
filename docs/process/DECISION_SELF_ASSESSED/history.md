@@ -91,7 +91,7 @@
 - **Taken**: a run for the three whose escapes are many, `COORDINATOR_ONLY_ORCHESTRATES`, `BUILDER_TREES_FROM_POOL` and
   `BUILDER_BRIEF_FROM_TOOLING`; for the four, and `BUILDER_BRIEF_FROM_TOOLING` with them, a line that is a share. `NO_POLLING` has had its run.
 - **Measurements**: every live decision whose only triggers are events and name an escape.
-  - `docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/` - 36 decisions read; 8 past their line now, 7 more past it at some time
+  - `specs/open/standalone-tasks/measurements/2026-12-25/standalone-s1719-escape-triggers/` - 36 decisions read; 8 past their line now, 7 more past it at some time
     in the seven days, 18 within it all week, 3 with no line an escape count can pass. An escape is taken as a task of its own, so each share is a
     bound from above.
 - **Reopens**: a run of the three that finds nothing the count had not.

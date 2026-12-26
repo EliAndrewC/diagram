@@ -1,7 +1,7 @@
 # The record checks in flight, their rounds and replies, and the round arbiter's owed triggers, taken out of `l7r_records` by 499 T97
 # along its module graph: `checks` builds on the crate's spec files and ledger, and nothing left there names it but one test.
 # WHY: `l7r_records` was 40.9k lines with 56 crates built on it, and a commit to it recompiled them all; the checks alone are 11.1k
-# (docs/records/measurements/2026-12-21/499-t97-records-split/results.md). A dependent names the crate it uses, with no crate
+# (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-21/499-t97-records-split/results.md). A dependent names the crate it uses, with no crate
 # re-exporting another (494 T40).
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.pieces_named
 [package]

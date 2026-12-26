@@ -211,5 +211,5 @@
 
 - **Weighed**: the label asked of every section, against none where the change is under ten code lines and its reviewer reads the diff.
 - **Taken**: `small_change_unlabeled`. Of 689 refusals by `make decide` in 23 hours, 454 name a count with no label and 242 a figure
-  (`docs/records/measurements/2026-12-25/s1831-small-change/results.md`).
+  (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-25/s1831-small-change/results.md`).
 - **Reopens**: a small change decided on a figure that was wrong and that a label would have shown to be a guess.

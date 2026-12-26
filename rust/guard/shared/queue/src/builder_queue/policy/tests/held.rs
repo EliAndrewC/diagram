@@ -114,7 +114,7 @@ fn a_line_s_paths_are_its_crates_and_its_other_repository_paths() {
     );
     // a dated measurement is cited, never edited; any other record is a file as the rest are
     assert_eq!(
-        named("- [ ] T3 docs/records/measurements/2026-12-21/test-census/tests.tsv, .tooling/logs/guard-messages.tsv and docs/records/measurements/*/x.md"),
+        named("- [ ] T3 docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/tests.tsv, .tooling/logs/guard-messages.tsv and F451/measurements/2026-12-21/x.md and specs/open/features/451-x/measurements/2026-12-21/x.md"),
         [".tooling/logs/guard-messages.tsv"]
     );
     // a hidden folder keeps the dot its name opens with, whatever quotes it; an ellipsis before a path is no part of it
@@ -152,7 +152,7 @@ fn a_line_s_bracketed_labels_name_no_path() {
     for labels in [
         "[kind: docs/tooling]",
         "[bugfix] [kind: docs/map] [procedure: docs/x]",
-        "(moved from 477 T241) [benefit: 40 min/day, docs/records/measurements/2026-12-16/test-speed/]",
+        "(moved from 477 T241) [benefit: 40 min/day, F491/measurements/2026-12-16/test-speed/]",
         "a line quoting `[kind: docs/tooling]`, then",
     ] {
         assert_eq!(

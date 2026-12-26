@@ -10,7 +10,7 @@ use super::super::super::branches::STAGING;
 use super::super::file;
 use super::{with_task, World, STAGED, TASKS_MD};
 
-const FIGURES: &str = "docs/records/measurements/2026-12-18/trials/results.md";
+const FIGURES: &str = "docs/process/NO_POLLING/measurements/2026-12-18/trials/results.md";
 const ENTRY: &str = "docs/process/audits/trials.md";
 const FIELDS: &str = "kind: adopted\ntitle: t\nfor: f\nmeasured: 2026-12-18\nmeasurement: m\ncommand: c\nfalsifier: f\nthreshold: t\ncost: c\nlast-audited: never\ncadence-days: 7\n";
 
@@ -36,7 +36,7 @@ fn a_filing_of_a_measurement_no_entry_names_is_refused_and_one_with_its_entry_fi
     assert_eq!(said.code, 1, "{}", said.stdout);
     for part in [
         "file-staged: STOPPED - refs/heads/staging unmoved",
-        "saves the measurement `docs/records/measurements/2026-12-18/trials/` that no entry names",
+        "saves the measurement `docs/process/NO_POLLING/measurements/2026-12-18/trials/` that no entry names",
         "kind: <adopted (in force)",
         "the Edit tool, at most 6 lines and 1200 bytes a side",
         "make file-staged MSG=\"<subject>\" FILES=\"<the entry>\"",

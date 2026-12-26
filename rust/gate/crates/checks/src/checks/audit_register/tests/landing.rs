@@ -293,7 +293,7 @@ fn shown(said: &Outcome) -> Vec<String> {
 fn what_the_landing_shows_of_a_refusal_names_each_file_at_fault() {
     let dir = base("tries");
     let knob = "rust/gate/crates/lane_batch/src/fixup_carry.rs";
-    let saved = "docs/records/measurements/2026-12-01/levers/";
+    let saved = "docs/process/NO_POLLING/measurements/2026-12-01/levers/";
     put(&dir, knob, "// a knob\nconst TRIES: usize = 3;\n");
     let said = judged(&dir);
     assert_eq!(said.code, 1);

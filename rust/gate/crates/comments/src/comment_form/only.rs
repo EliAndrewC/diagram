@@ -126,9 +126,9 @@ pub(super) fn recorded(path: &str) -> bool {
     filed(path) || path.starts_with("research/") && path.ends_with(".jsonl")
 }
 
-// Does `path` stand under a process decision's own `measurements/` or `docs/records/measurements/`?
+// Does `path` stand under a process decision's own `measurements/`, or in a measurement saved elsewhere?
 fn measured(path: &str) -> bool {
-    path.starts_with("docs/records/measurements/")
+    l7r_text::measurements::unit(path).is_some()
         || path
             .strip_prefix("docs/process/")
             .and_then(|rest| rest.split_once('/'))

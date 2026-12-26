@@ -1,7 +1,7 @@
 # What the crates below the lane read of it (519 T36): a builder's brief and context, the lane's own sessions and its runner's lock, the
 # form of a waiting condition, a hand-in ref's names, the switches and the knobs' reading. Out of `l7r_lane`, by the items those crates name.
 # WHY: a commit to the lane's log, wakes or holds recompiled nine crates that read none of them
-# (docs/records/measurements/2026-12-24/519-t36-lane-facts/results.md). Not `l7r_paths`: that one has far fewer crates above it, and an
+# (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-24/519-t36-lane-facts/results.md). Not `l7r_paths`: that one has far fewer crates above it, and an
 # edit of a path file would recompile this one's too. A dependent names the crate it uses, with no crate re-exporting another (494 T40).
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.users_not_lines, CRATE_SPLIT_BY_ITS_USERS.pieces_named
 [package]

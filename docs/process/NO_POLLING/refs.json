@@ -190,6 +190,10 @@
     "docs/instructions/builder/common.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/NO_POLLING.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-no-history.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-reader.md",
@@ -229,30 +233,38 @@
     "docs/process/efficiency-tooling/part-4.md",
     "docs/process/iteration-loop.md",
     "docs/process/procedures/process-decision-conversion.md",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
-    "docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md",
-    "docs/records/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
-    "docs/records/measurements/2026-12-25/494-t15-hook-output-cost/rewrites.txt",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
     "docs/records/review-ledger/2026-12-147.md",
     "docs/records/review-ledger/2026-12-148.md",
     "docs/records/review-ledger/2026-12-2.md",
     "docs/records/review-ledger/2026-12-55.md",
     "docs/records/review-ledger/2026-12-58.md",
+    "rust/gate/crates/checks/src/checks/audit_register/tests.rs",
+    "rust/gate/crates/checks/src/checks/audit_register/tests/landing.rs",
+    "rust/gate/crates/checks/src/checks/audit_register/tests/measurement.rs",
     "rust/gate/crates/comments/src/comment_form/only/tests.rs",
     "rust/gate/crates/comments/src/ident_scope.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/register.rs",
     "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/copied.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/copied.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs",
+    "rust/gate/crates/lane/src/flow/tests/filing.rs",
+    "rust/gate/crates/lane/src/flow/tests/measured.rs",
+    "rust/gate/crates/measure/src/preflight/tests.rs",
     "rust/gate/crates/pages/src/runner.rs",
+    "rust/gate/crates/plan/src/plan/lint/perf_line.rs",
+    "rust/gate/crates/plan/src/plan/lint/tests.rs",
+    "rust/gate/crates/plan/src/plan/tests/checklist.rs",
     "rust/gate/crates/plan_procedure/src/procedure/apply/tests.rs",
+    "rust/gate/crates/process_checks/src/checks/process_self_assessment/tests.rs",
+    "rust/gate/crates/task_add/src/task_add/tests/benefit.rs",
     "rust/gate/crates/task_add/src/task_add/tests/procedure.rs",
     "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tools.rs",
+    "rust/gate/crates/task_tick/src/tick/refusal/tests.rs",
+    "rust/gate/crates/task_tick/src/wording/tests.rs",
     "rust/gate/crates/tree/src/lock.rs",
     "rust/gate/crates/tree/src/lock/tests.rs",
     "rust/gate/crates/wait_reply/src/wait_reply/tests.rs",
@@ -273,6 +285,8 @@
     "rust/guard/shared/base/src/wait/tests.rs",
     "rust/guard/shared/lane/src/wait_for.rs",
     "rust/guard/shared/paths/src/coordinator.rs",
+    "rust/guard/shared/queue/src/builder_queue/policy/tests/benefit.rs",
+    "rust/guard/shared/text/src/measurements.rs",
     "scripts/make/gm.mk",
     "tests/hooks/test-builder-confine-hooks.sh",
     "tests/hooks/test-coordinator-hooks.sh",
@@ -294,10 +308,6 @@
     {
       "file": "docs/process/NO_POLLING/assessments/2026-12-25/author.md",
       "name": "477 T407"
-    },
-    {
-      "file": "docs/process/NO_POLLING/assessments/2026-12-25/figures.md",
-      "name": "docs/records/measurements"
     },
     {
       "file": "docs/process/NO_POLLING/assessments/2026-12-25/figures.md",
@@ -470,6 +480,10 @@
       "rule": "NO_POLLING.review_waited_by_reply"
     },
     {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
+      "rule": "NO_POLLING.producer_elsewhere"
+    },
+    {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/measurements/quiz/2026-12-15T10-14-49Z/answers-no-history.md",
       "rule": "NO_POLLING.waiter_backgrounded"
     },
@@ -532,14 +546,6 @@
     {
       "file": "docs/process/iteration-loop.md",
       "rule": "NO_POLLING.busy_waits"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
-      "rule": "NO_POLLING.producer_elsewhere"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-25/494-t15-hook-output-cost/rewrites.txt",
-      "rule": "NO_POLLING.untracked_runs"
     },
     {
       "file": "rust/gate/crates/pages/src/runner.rs",

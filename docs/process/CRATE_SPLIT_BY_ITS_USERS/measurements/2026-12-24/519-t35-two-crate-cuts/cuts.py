@@ -1,7 +1,7 @@
 # 519 T35: the two cuts of RN-251 replayed with 519 T23's model.py and replay.py, core read as a shared crate beside its three.
 # usage, from a tree's root: python3 <this file> <tree> <git> <rev> <since>. On a tree with a cut built, its "today" is the after figure.
 import os, sys
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../../../records/measurements/2026-12-23/519-t23-shared-crate-cuts"); sys.path.insert(0, D)
+D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../2026-12-23/519-t23-shared-crate-cuts"); sys.path.insert(0, D)
 import model
 model.SHARED = ("l7r_base", "l7r_lane", "l7r_queue", "l7r_gate_core")
 tree, git, rev, since = sys.argv[1:5]; sys.argv = ["", tree, git, since, rev]

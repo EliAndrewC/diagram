@@ -108,6 +108,8 @@
     "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/refs.json",
     "docs/process/EJECTED_COMMITS_ONE_REPAIR/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
@@ -125,19 +127,13 @@
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/STATIC_RUNS_PER_TASK/refs.json",
     "docs/process/audits/citation-trials.md",
+    "docs/process/audits/last-run-output.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-2.md",
     "docs/process/efficiency-tooling/part-3.md",
     "docs/process/efficiency-tooling/part-4.md",
     "docs/process/iteration-loop.md",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
     "docs/records/review-ledger/2026-12-146.md",
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-64.md",
@@ -174,10 +170,6 @@
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/CLAUDE.md",
       "name": "scripts/gates/last-run.sh"
-    },
-    {
-      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
-      "name": "docs/records/measurements/2026-12-18/489-t86-no-edit-reruns/results.md"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/history.md",
@@ -334,6 +326,22 @@
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/ident.json",
       "name": "tests/hooks/test-measure-hooks.sh"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-18/489-t86-no-edit-reruns/results.md",
+      "name": "scripts/gates/last-run.sh"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-18/489-t86-no-edit-reruns/results.md",
+      "name": "489 T05"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-18/489-t86-no-edit-reruns/results.md",
+      "name": "489 T86"
+    },
+    {
+      "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-18/489-t86-no-edit-reruns/results.md",
+      "name": "489 T97"
     },
     {
       "file": "docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/results/2026-12-22T05-55-11Z/rows.tsv",

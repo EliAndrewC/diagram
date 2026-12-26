@@ -4,8 +4,8 @@ title: five steps taken out of a builder's work, each asked later or already don
 for: a builder spends its time on its task, not on a step that caught next to nothing or that the hand-in, the promotion or the develop-to-main gate does again
 measured: 2026-12-23
 first-audit: the promotions turned red in the three days after the coordinator's tool holds it, against the three days before, by the script below
-measurement: docs/records/measurements/2026-12-23/516-t19-builder-steps/results.md
-command: python3 -I docs/records/measurements/2026-12-23/516-t19-builder-steps/promotions.py <from> <to>
+measurement: F516/measurements/2026-12-23/516-t19-builder-steps/results.md
+command: python3 -I F516/measurements/2026-12-23/516-t19-builder-steps/promotions.py <from> <to>
 falsifier: more promotions red over a crate that does not compile, or over a missing or stale refs.json, than the time saved pays for
 threshold: more than 3 such reds in three days (GUESS)
 cost: a caller broken in a crate the promotion's own delta does not hold is met at the develop-to-main gate, not before staging

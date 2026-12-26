@@ -19,9 +19,12 @@ Part 3 of [measurement.md](../measurement.md), which lists every part; split by 
   guard, a check or a review catches enough to be worth its cost (`docs/process/efficiency-tooling.md`, section 8: does it cost less than
   what it saves).
 <!-- PROCESS: DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision -->
-- **Decisions on the record.** A measurement behind a process decision is kept in that decision's own folder,
-  `docs/process/<IDENT>/measurements/`, and one behind an entry of `docs/process/process-decisions.md`, which holds its falsifier, under
-  `docs/records/measurements/<date>/`; `make figures` re-runs the recorded ones.
+- **Decisions on the record.** A saved measurement stands in the `measurements/<YYYY-MM-DD>/<name>/` folder of what it was made for, never
+  in a folder of measurements alone: the process decision it bears on (`docs/process/<IDENT>/`); where there is none, the feature
+  (`specs/open/features/<NNN-x>/`); where there is neither, the standalone tasks (`specs/open/standalone-tasks/`). One that several
+  decisions rest on goes to the first of them, and the others name it there. A document names a feature's by its number,
+  `F451/measurements/...`, which holds when the feature closes and its folder moves. The push refuses one that no entry names
+  (`DECISION_RECORDED_WHERE_MADE.measurement_named`); `make figures` re-runs the recorded ones.
 
 
 ## 8. Known limits

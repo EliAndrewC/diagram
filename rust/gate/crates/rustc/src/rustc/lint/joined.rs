@@ -4,7 +4,7 @@
 // so a crate is judged and named by its own lint.
 //
 // WHY: fixed one crate after another, a call over many crates takes most of an hour. Six crates took 552 s joined, each crate's own
-// strict lint counted, against 935 s in turn (`docs/records/measurements/2026-12-20/497-t98-joined-lint/results.md`).
+// strict lint counted, against 935 s in turn (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t98-joined-lint/results.md`).
 //
 // A JOINED FIX THAT FAILS leaves every crate of the family as the call found it, and each is then fixed alone, so the one that broke
 // its build names itself and is rolled back alone. A JOINED STRICT LINT THAT FAILS goes on past the red crate (`--keep-going`), keeps

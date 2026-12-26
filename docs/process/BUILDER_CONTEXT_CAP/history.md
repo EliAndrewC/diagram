@@ -209,4 +209,4 @@
   replaced, so neither thing that would reopen it happened. Builders' tasks changed over the same days, so the fall is not shown to be the bar's.
 - **Rejected**: 12,000 bytes, estimated in 499 T16 to keep far fewer builders under the cap; the audit could not measure what a bar deters.
 - **Reopens**: as the entry of 2026-12-20 to 12-22 says, read again at the next audit.
-- **Measurements**: `docs/records/measurements/2026-12-25/s1048-read-bar-week/results.md`, 1,070 builder sessions under the bar.
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-25/s1048-read-bar-week/results.md`, 1,070 builder sessions under the bar.

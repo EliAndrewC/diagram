@@ -120,6 +120,11 @@
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/BUILDER_STOPS_READY_TO_LAND.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CHECKS_DECIDE_THEN_FREEZE.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/STATIC_RUNS_PER_TASK.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/history.md",
     "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/refs.json",
@@ -136,13 +141,6 @@
     "docs/process/audits/citation-trials/502-T66.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
-    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
-    "docs/records/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
-    "docs/records/measurements/2026-12-24/citation-trials/BUILDER_STOPS_READY_TO_LAND.md",
-    "docs/records/measurements/2026-12-24/citation-trials/CHECKS_DECIDE_THEN_FREEZE.md",
-    "docs/records/measurements/2026-12-25/citation-trials/STATIC_RUNS_PER_TASK.md",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
     "docs/records/review-ledger/2026-12-111.md",
     "docs/records/review-ledger/2026-12-83.md",
     "rust/gate/crates/plan/src/plan/task.rs",
@@ -271,6 +269,10 @@
       "rule": "BUILDER_STOPS_READY_TO_LAND.background_held"
     },
     {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/STATIC_RUNS_PER_TASK.md",
+      "rule": "BUILDER_STOPS_READY_TO_LAND.background_held"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "BUILDER_STOPS_READY_TO_LAND.background_held"
     },
@@ -301,10 +303,6 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "BUILDER_STOPS_READY_TO_LAND.review_replaced"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-25/citation-trials/STATIC_RUNS_PER_TASK.md",
-      "rule": "BUILDER_STOPS_READY_TO_LAND.background_held"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/task.rs",

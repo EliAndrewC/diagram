@@ -152,6 +152,12 @@ fn the_full_form_inside_its_own_files_is_refused_refs_json_aside() {
         "Why.\n\n- `NEW_RULE.carries` is the hook's.\n",
     );
     put(&root, "docs/elsewhere.md", "Held by `NEW_RULE.carries`.\n");
+    // a patch a saved measurement tried stays as it was tried
+    put(
+        &root,
+        &format!("{DIR}/NEW_RULE/measurements/2026-12-25/trial/tried.patch"),
+        "+// NEW_RULE.carries\n",
+    );
     refs(&root);
     let out = run(&root, &[]);
     refused(&out, "docs/process/NEW_RULE/why.md:3 names NEW_RULE.carries in its own decision's files - write it bare there, `carries`; the full form is for files outside docs/process/NEW_RULE/");

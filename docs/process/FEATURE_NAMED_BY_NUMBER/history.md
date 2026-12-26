@@ -67,3 +67,10 @@
 - **Taken**: `one_lookup` and `folder_follows_state` with no word of a layout. The two commands of 498's plan D4 found no work in flight
   that lacks the move.
 - **Reopens**: nothing foreseen.
+
+## A feature's saved measurements left as written (2026-12-26, 503 T68)
+
+- **Weighed**: the measurements that now stand with a feature or a standalone task judged as its other files are, against left as a
+  decision's are.
+- **Taken**: `left_as_written` covers them: they are the same runs' files, moved, and a script of one opens the path it names.
+- **Reopens**: a saved script run again and found to open a path its feature has left.

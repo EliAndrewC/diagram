@@ -145,6 +145,12 @@
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/why.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COORDINATOR_ONLY_ORCHESTRATES.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE-detail.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/SESSION_WRITES_IN_OWN_TREE.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/history.md",
     "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/refs.json",
     "docs/process/CONTAINER_KILL_REFUSED/refs.json",
@@ -179,22 +185,6 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/worktrees/part-3.md",
-    "docs/records/measurements/2026-12-07/481-t02-count/count.jsonl",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/measurements-units.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_ONLY_ORCHESTRATES.md",
-    "docs/records/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE-detail.md",
-    "docs/records/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE.md",
-    "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
-    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
-    "docs/records/measurements/2026-12-25/citation-trials/SESSION_WRITES_IN_OWN_TREE.md",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
-    "docs/records/measurements/2026-12-25/standalone-s894-paperwork-trees/results.md",
     "docs/records/review-ledger/2026-12-146.md",
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-60.md",
@@ -236,10 +226,6 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
       "name": "specs/open/features"
-    },
-    {
-      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
-      "name": "docs/records/measurements/2026-12-25/standalone-s894-paperwork-trees/results.md"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
@@ -482,6 +468,50 @@
       "name": "501 T84"
     },
     {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-25/standalone-s894-paperwork-trees/count.py",
+      "name": "S894"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-25/standalone-s894-paperwork-trees/count.py",
+      "name": "477 T656"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-25/standalone-s894-paperwork-trees/count.txt",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-25/standalone-s894-paperwork-trees/extract.py",
+      "name": "S894"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-25/standalone-s894-paperwork-trees/main.py",
+      "name": "S894"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-25/standalone-s894-paperwork-trees/results.md",
+      "name": "S894"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-25/standalone-s894-paperwork-trees/results.md",
+      "name": "S1556"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-25/standalone-s894-paperwork-trees/results.md",
+      "name": "477 T411"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-25/standalone-s894-paperwork-trees/results.md",
+      "name": "477 T656"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-25/standalone-s894-paperwork-trees/results.md",
+      "name": "501 T30"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-25/standalone-s894-paperwork-trees/trees.py",
+      "name": "S894"
+    },
+    {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/why.md",
       "name": "rust/guard/shared/tree_walk/src/tree/git.rs"
     },
@@ -528,6 +558,14 @@
       "rule": "WHO_MAY_WRITE_WHERE.ledger_by_tool"
     },
     {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/SESSION_WRITES_IN_OWN_TREE.md",
+      "rule": "WHO_MAY_WRITE_WHERE.git_writes_placed"
+    },
+    {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
       "rule": "WHO_MAY_WRITE_WHERE.paperwork_own_tree"
     },
@@ -562,14 +600,6 @@
     {
       "file": "docs/process/worktrees/part-3.md",
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
-      "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-25/citation-trials/SESSION_WRITES_IN_OWN_TREE.md",
-      "rule": "WHO_MAY_WRITE_WHERE.git_writes_placed"
     },
     {
       "file": "rust/gate/crates/land_run/src/parity.rs",

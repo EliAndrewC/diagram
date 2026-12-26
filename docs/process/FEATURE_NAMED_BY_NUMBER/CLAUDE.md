@@ -4,7 +4,7 @@ A feature or a task is referred to by its number, never by its path, so that it 
   `F498/spec.md`. The push's `spec-paths` check refuses each new reference by path, a pattern that stands for any feature among them, and
   gives the words to write in its place. One fix-up of the batch mends it; no builder's own check asks it.
 - `left_as_written`: historical records, review records, the GM's words and other quotations, a test's made-up files and the lookup's own
-  code keep the paths they have. Records are `docs/records/`, `docs/generated/`, a decision's `history.md` and `measurements/`, any
+  code keep the paths they have. Records are `docs/records/`, `docs/generated/`, a decision's `history.md`, any saved measurement, any
   `fixtures/` and `research/source-attempts.jsonl`; of a feature, its request, `plan-review`, `gm-review` and `arbiter` files. So does
   what stood before the check, and a line only moved or edited around its path.
 - `one_lookup`: every tool finds a feature or a task by its number through one lookup, in the open folder or the closed one alone. A

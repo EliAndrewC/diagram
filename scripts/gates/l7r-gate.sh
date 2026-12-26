@@ -112,7 +112,7 @@ fi
 # PROCESS: CRATE_SPLIT_BY_ITS_USERS.program_per_area
 # ONE PROGRAM PER AREA (499 T38, step 2 of the split 499 T31 measured; the GM 2026-12-20 approving 499#0): each area's verbs are a
 # program of their own, `l7r-gate-<area>` built from `rust/gate/programs/<area>` and that area's crates alone, so an edit of one area's
-# crate rebuilds that area's program and no other (docs/records/measurements/2026-12-20/499-t31-gate-split/results.md: 2,060 to 3,726 s
+# crate rebuilds that area's program and no other (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/results.md: 2,060 to 3,726 s
 # of the day's 10,380 s of l7r-gate builds); the lane's verbs (`lane`, and `lane-step`, which the task and land programs ask) are
 # `l7r-gate-lane`'s. A verb no area takes (`--version`) is l7r-gate's, which answers every verb: the run's fresh l7r-gate (hooks-test's,
 # or the shared build handed on) runs an area's verb itself. The shared
@@ -338,7 +338,7 @@ build_id() {
 # A FILE THE BINARY WAS NOT BUILT FROM OWES NO BUILD (489 T63): where the walk finds a path newer, cargo's own list of the binary's
 # sources (`<binary>.d`) is asked against its last green build's start (`build_slot_tell`, which looks at the lockfile, the toolchain
 # and what the manifests and cargo's configuration say too: a comment in one owes no build, S161). WHY: 70 of 251 builders' tool builds had nothing to compile - a test, a guide or a
-# guard source outside the binary was newer - and stood 3,181 s in line for a build slot (docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md).
+# guard source outside the binary was newer - and stood 3,181 s in line for a build slot (docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-18/489-t62-tool-builds/results.md).
 # The walk stays first: it is the cheaper look (21 ms against the list's 78, medians of 20 on a busy machine, 2026-12-19). A binary the
 # list clears is given its id again and the time of this look, as cargo's empty build gave them, so the next call's walk is clean. A
 # list that cannot tell, or that names another tree's sources (two trees of one name share a target), owes the build.

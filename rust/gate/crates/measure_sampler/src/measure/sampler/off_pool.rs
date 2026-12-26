@@ -7,7 +7,7 @@
 // and by that alone: a cargo that holds a token and compiles at its own `-j 1` is named here too, told apart by its command line.
 //
 // The count is without the pool's `token-quick`, which is given only at times: a sample one over it with every rustc in the pool
-// has no entry. The same read by hand is `docs/records/measurements/2026-12-20/497-t69-cargo-outside-pool/look.sh`.
+// has no entry. The same read by hand is `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t69-cargo-outside-pool/look.sh`.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};

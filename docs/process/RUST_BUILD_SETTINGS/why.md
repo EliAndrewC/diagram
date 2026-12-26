@@ -37,7 +37,7 @@ seems to.
   - A crate with its tree's path compiled in is never shared: a tree was once served one, and its test read another tree's files.
   - Libraries two trees compile apart held their tree's path, and a crate's key holds its libraries: 1.1% was served. With one path written
     in all, 9 of 9 were in a trial, and a replay of 22 first builds gave 33%
-    (`docs/records/measurements/2026-12-25/standalone-s1572-shared-cache-misses/results.md`).
+    (`docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s1572-shared-cache-misses/results.md`).
   - Each compile stays cargo's own descendant, on the build's own places, and ends with the build.
   - Back-out: `echo off > ~/.cache/l7r-build-slots/shared-build`.
 - `few_lints_allowed`: clippy with both sets denied took the place of the Python linter.

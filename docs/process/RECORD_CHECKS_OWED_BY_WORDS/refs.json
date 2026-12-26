@@ -286,6 +286,9 @@
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/CITATION_QUOTES_ITS_SOURCE/history.md",
     "docs/process/CITATION_QUOTES_ITS_SOURCE/refs.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/DEFECT_IS_WRONG_OUTCOME/history.md",
     "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
@@ -312,15 +315,6 @@
     "docs/process/audits/record-owed-notes-store.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
-    "docs/records/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
     "docs/records/review-ledger/2026-12-131.md",
     "docs/records/review-ledger/2026-12-132.md",
     "docs/records/review-ledger/2026-12-146.md",
@@ -368,10 +362,6 @@
     "tests/hooks/test-entry-gate.sh"
   ],
   "names": [
-    {
-      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
-      "name": "docs/records/measurements/2026-12-25/511-t56-record-owed-day/results.md"
-    },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
       "name": "S145"
@@ -571,6 +561,30 @@
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
       "name": "tests/hooks/test-check-bundle-hooks.sh"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/measurements/2026-12-25/511-t56-record-owed-day/results.md",
+      "name": "S145"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/measurements/2026-12-25/511-t56-record-owed-day/results.md",
+      "name": "S146"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/measurements/2026-12-25/511-t56-record-owed-day/results.md",
+      "name": "S147"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/measurements/2026-12-25/511-t56-record-owed-day/results.md",
+      "name": "502 T83"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/measurements/2026-12-25/511-t56-record-owed-day/results.md",
+      "name": "502 T88"
+    },
+    {
+      "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/measurements/2026-12-25/511-t56-record-owed-day/results.md",
+      "name": "511 T56"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/why.md",

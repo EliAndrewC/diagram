@@ -7,7 +7,7 @@ Part 5 of [build-slot.md](../build-slot.md), which lists every part; split by it
 Adopted 2026-12-19, beside the builders' tool builds of part 2. No tool is edited in the coordinator's tree, so a command that
 filed, briefed, reported or coordinated ran the newest kept build its HEAD held. Since 2026-12-24 every command there runs `develop`'s
 ([part-8.md](part-8.md), "One copy for every tree"). Measured: 392 builds, 29,796 s waited in seven days, briefs and
-filings 123 of them (`docs/records/measurements/2026-12-19/497-t30-coordinator-builds/results.md`).
+filings 123 of them (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-19/497-t30-coordinator-builds/results.md`).
 
 Until 2026-12-23 the matching build was made detached too; none is started now ([part-8.md](part-8.md)).
 
@@ -40,7 +40,7 @@ home's directory alike. `rust-compiles` runs under one slot for all its crates (
 Price: a suite's own guard build waits its turn, and one that outlasts its call's limit leaves that call on the last good guard.
 Falsifier: a sample over eight rustc, read again a day after this lands; a live look then at each rustc's cargo and the fifo it was named.
 
-Read 2026-12-20 (497 T69, `docs/records/measurements/2026-12-20/497-t69-cargo-outside-pool/results.md`): FALSIFIED. Of 4,807 samples in
+Read 2026-12-20 (497 T69, `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t69-cargo-outside-pool/results.md`): FALSIFIED. Of 4,807 samples in
 the 14.4 h after T54, 128 held over the pool's count (8, and 9 since 497 T96's `token-quick`), 13 rustc at the most. Seen live: 497 T26's
 crate-split measurement starts a plain `cargo -j 3` on its own pipe jobserver (filed as 499 T52). A run of 110 samples, 21:48 to
 22:45Z, ended unnamed: neither the samples nor `holds.jsonl` record a cargo outside the pool (filed as 499 T53).
@@ -54,7 +54,7 @@ tokens, each while no call that may take it waits for its first (`token-want`, `
 token is never a lent one, since it is held to the build's end. A long build's first waits while a short or critical build waits for
 its own. A pre-warm starts only with a second common token free. The pool stays at eight.
 
-Measured by a replay of 9 h (`docs/records/measurements/2026-12-20/494-t22-slots-or-tokens/results.md`): places retired alone gain nothing, a
+Measured by a replay of 9 h (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/494-t22-slots-or-tokens/results.md`): places retired alone gain nothing, a
 fifth place with a ninth token gains less than lending, and lending takes the long builds' time from asked to done down by 58 to 76%.
 The minutes are no forecast; the order of the policies held under every guess tried.
 
@@ -64,7 +64,7 @@ nothing else over 1 GiB; critical builds' slot wait over the 151 min in 9 h befo
 the express lane over the first 8 h live, both read by the same `extract.py` (every `slot-wait` line, minutes an hour): 185.9 over
 2026-12-19T01:35Z to 13:35Z. Restated by 499 T54: the 130 first written here had no recorded method.
 
-After, 8 h live from 07:06:19Z (497 T53, `docs/records/measurements/2026-12-20/497-t53-tokens-live/results.md`): no memguard kill, and
+After, 8 h live from 07:06:19Z (497 T53, `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t53-tokens-live/results.md`): no memguard kill, and
 the eight samples over 9 GiB at 7 or 8 rustc each had a 2.05 to 2.93 GiB `l7r-gate measure tool-yield` on top; critical builds waited
 125 min in 8 h; builders waited 134.8 minutes an hour (121.6 tied to a build), 27% under the figure before the express lane read the
 same way (185.9). Ruled by 499 T54: the like-for-like reading stands, since the bar names that figure and no record gives the 130 (or the
@@ -95,7 +95,7 @@ Price: an ordinary build stays at the size it has while a critical one wants mor
 of develop on the critical slot past 5.9 minutes, the second worst before it, with others building beside it; then the critical path's two
 tokens are better not lent at all.
 
-Read again 2026-12-26 (S1040, `docs/records/measurements/2026-12-26/standalone-s1040-develop-refreshes/results.md`): the falsifier is met. From
+Read again 2026-12-26 (S1040, `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-26/standalone-s1040-develop-refreshes/results.md`): the falsifier is met. From
 2026-12-22T13:16Z to 2026-12-26T05:00Z 50 of develop's 252 refreshes ran past 5.9 minutes, all beside other builds, 32.6 at the worst. The
 remedy stands already for growth: since S1716 no build grows by places 0 and 1. What is still lent, place 1 as an ordinary build's first, is kept
 here: a refresh grows by neither, so ending it would speed none up. S1721 rules on it by the promotion checks' waits. REOPENS: a build grows by

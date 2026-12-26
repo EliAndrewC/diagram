@@ -448,10 +448,15 @@
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
     "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/refs.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/DISK_SWEPT_BY_AGE.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/GATE_ASKS_FREE_DISK/history.md",
     "docs/process/GATE_ASKS_FREE_DISK/ident.json",
     "docs/process/GATE_ASKS_FREE_DISK/refs.json",
     "docs/process/GATE_ASKS_FREE_DISK/why.md",
+    "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
+    "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/why.md",
     "docs/process/audits/citation-trials.md",
@@ -460,13 +465,6 @@
     "docs/process/audits/measurement-report-bounds.md",
     "docs/process/claims-index.json",
     "docs/process/process-decisions/part-7.md",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
-    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
-    "docs/records/measurements/2026-12-22/citation-trials/DISK_SWEPT_BY_AGE.md",
     "docs/records/review-ledger/2026-12-147.md",
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-150.md",
@@ -777,6 +775,150 @@
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t515-prune/results.md",
       "name": "451 T518"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/a-cover-cold-warm.sh",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/a-cover-cold-warm.sh",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/a-cover-cold-warm.tsv",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/b-cold-warm-cold-again-rust_gate_crates_measure.log",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/b-cold-warm-cold-again-rust_guard.log",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/b-cold-warm-cold-rust_gate_crates_measure.log",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/b-cold-warm-cold-rust_guard.log",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/b-cold-warm-warm-rust_gate_crates_measure.log",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/b-cold-warm-warm-rust_guard.log",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/b-cold-warm-warm-touch-rust_gate_crates_measure.log",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/b-cold-warm-warm-touch-rust_guard.log",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/b-cold-warm.sh",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/b-cold-warm.sh",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/b-cold-warm.tsv",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/b-cold-warm.tsv",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/c-third-party.py",
+      "name": "451 T515"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/results.md",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/results.md",
+      "name": "rust/gate/crates/trials/src/measure/model_trial"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/results.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/results.md",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/results.md",
+      "name": "444 T17"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/results.md",
+      "name": "451 T155"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/results.md",
+      "name": "451 T515"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/results.md",
+      "name": "451 T517"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/results.md",
+      "name": "451 T518"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/results.md",
+      "name": "451 T520"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/results.md",
+      "name": "451 T523"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/results.md",
+      "name": "451 T525"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/void-kept/b-cold-warm-cold-again-rust_gate_crates_measure.log",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/void-kept/b-cold-warm-cold-again-rust_guard.log",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/void-kept/b-cold-warm-cold-rust_gate_crates_measure.log",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/void-kept/b-cold-warm-cold-rust_guard.log",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/void-kept/b-cold-warm-warm-rust_gate_crates_measure.log",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/void-kept/b-cold-warm-warm-rust_guard.log",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/void-kept/b-cold-warm.tsv",
+      "name": "rust/gate/crates/measure"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-11-27/t520-cache-working-set/void-kept/b-cold-warm.tsv",
+      "name": "rust/guard"
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/2026-12-19/dead-builds/results.md",

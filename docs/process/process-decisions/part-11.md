@@ -19,7 +19,7 @@ state computed and never typed (`rust/guard/shared/queue/src/builder_queue.rs`);
 final message that starts `POOL_IDLE_OK: <reason>`.
 
 **Measurement** (2026-11-27, read-only over the session's transcript and the 451 event log;
-`docs/records/measurements/2026-11-27/tree-idle/results.md`, `tree-idle.py` the method): from 2026-11-26T17:00Z to 2026-11-27T01:00Z
+`docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-11-27/tree-idle/results.md`, `tree-idle.py` the method): from 2026-11-26T17:00Z to 2026-11-27T01:00Z
 the three warm pool trees stood idle 336 of 1,440 tree-minutes (23%) with the queue never short - 170 with the session in
 its own turn, 105 with a landing running, 46 with the session stopped, its turn ended. This is the BEFORE figure only: the
 mechanism is not measured running, and the same table over a like window is 451 T401's.
@@ -63,11 +63,11 @@ their tag once (`rust/gate/crates/measure_time/src/measure/task_time/book/lane.r
 38,061,343,508 instructions (-27.3%), `hash_one` from 12.20 G to 2.51 G and `gathered::booked` from 23.35 G to 8.94 G, with
 `lane::book` gone from the top 40 (`make callgrind CMD="measure task-time --root . --since 2026-11-27T02:00Z --until
 2026-11-27T05:00Z --back 6h"`, REF 20d3dbf69d then the change, back to back, 2026-12-02;
-docs/records/measurements/2026-12-02/callgrind-472-t26-task-time/). The two reports differ only in the pool's settled builder count (4,
+F472/measurements/2026-12-02/callgrind-472-t26-task-time/). The two reports differ only in the pool's settled builder count (4,
 then 5), a live setting another session changed between the runs. The other levers T26's line named - a cheaper hasher (FxHash) on
 the events' maps - were not taken: with this scan gone, `hash_one` is 6.6% of the run, and the largest share left is the
 transcripts' reading (`read_subagents`, 10.97 G in the change's own profile,
-`docs/records/measurements/2026-12-02/callgrind-472-t26-task-time/4270dd7143/inclusive.txt`). Reopens if a later profile shows the hashing back above a fifth of the run.
+`F472/measurements/2026-12-02/callgrind-472-t26-task-time/4270dd7143/inclusive.txt`). Reopens if a later profile shows the hashing back above a fifth of the run.
 
 ### make task-time's batch listings and pool holds are read once (adopted 2026-12-02, 472 T29)
 
@@ -79,7 +79,7 @@ whole run from 38,218,154,101 to 32,536,909,175 instructions (-14.9%): `Ix::tier
 from 2.95 G to 1.04 G, the listings' build 2.3 M; the two reports are byte-identical (output sha256 21985e537d...)
 (`make callgrind CMD="measure task-time --root . --since 2026-11-27T02:00Z --until 2026-11-27T05:00Z --back 6h"`, REF 66981284ad
 then the change as an unreferenced commit object db1ef7eb18, back to back, JOBS=2, 2026-12-02;
-docs/records/measurements/2026-12-02/callgrind-472-t29-task-time/). `Batch::listed` stays for its other callers (`top.rs`,
+F472/measurements/2026-12-02/callgrind-472-t29-task-time/). `Batch::listed` stays for its other callers (`top.rs`,
 `progress.rs`), each a scan per landed task, not per run. Reopens if a later profile shows `retask` (now mostly its per-line
 `clone` and `t0` reads) above a tenth of the run.
 
@@ -123,7 +123,7 @@ project; or if filings still meet conflicts often once each only adds a file.
 
 **Decided**: of the causes that take 5% or more of the time from a failed test to the next promotion, two get a task (F525.T07, asking
 `staging`'s tip; F525.T08, reading a run's red lines), two are F525.T05's already, and the largest, the next batch's own run, gets none.
-**Why**: `docs/records/measurements/2026-12-25/525-t06-after-a-failure/results.md`: 66 failures of 521 batches, 1,365 minutes, every minute placed.
+**Why**: `F525/measurements/2026-12-25/525-t06-after-a-failure/results.md`: 66 failures of 521 batches, 1,365 minutes, every minute placed.
 **Weighed**: letting unrelated changes pass a change that waits for a repair, which was 19.2 of the 23.8 minutes of the gap the GM named. Such waits
 are 1.7% of the whole, so it is left, and `DEPENDENT_WAITS_FOR_REPAIR.nothing_passes_it` stands.
 **Reopens** if such waits pass 5% of that time.
@@ -132,7 +132,7 @@ are 1.7% of the whole, so it is left, and `DEPENDENT_WAITS_FOR_REPAIR.nothing_pa
 
 **Decided**: after a failed run of promotion's, the event logs not written since the run began are not opened, and a line that ended before it
 is not parsed (`rust/gate/crates/lane_tier/src/snapshot/red/red_lines.rs`).
-**Why**: `docs/records/measurements/2026-12-26/525-t08-red-lines-read/results.md`: 0.5 to 3.5 s where every log read whole took 16.2 to 33.9, and the same lines for all 110 failed runs since 2026-12-21. The runner
+**Why**: `F525/measurements/2026-12-26/525-t08-red-lines-read/results.md`: 0.5 to 3.5 s where every log read whole took 16.2 to 33.9, and the same lines for all 110 failed runs since 2026-12-21. The runner
 reads them once for each failure and again for each red part.
 **Weighed**: reading a log from its end and stopping at older lines, turned down because late lines stand out of order.
 **Reopens** if a red line that a log holds was not read, or if a run's end to its `attribute` row is a median over 5 seconds (GUESS) once 20 more
@@ -142,7 +142,7 @@ runs have failed. It is looked at then, or on 2027-01-26.
 
 **Decided**: a repair promotion files is written on the lane's log at once, and its builder is briefed by a thread beside promotion's step
 (`rust/gate/crates/lane_dispatch/src/dispatch/builder/tier.rs`). The search for the repairs of ejected changes asks for each once a reading.
-**Why**: `docs/records/measurements/2026-12-26/525-t09-repair-beside/results.md`: 39 repairs held promotion 44.4 minutes in 4.5 days, a median 35 s and once 619; the search took
+**Why**: `F525/measurements/2026-12-26/525-t09-repair-beside/results.md`: 39 repairs held promotion 44.4 minutes in 4.5 days, a median 35 s and once 619; the search took
 219 s on check-3923's logs and takes 3.1 s, with the same answers.
 **Weighed**: a process of its own for each brief, turned down because its line would be lost with the runner; the thread that briefs the
 pool's builders, turned down because a repair would wait behind their briefs.

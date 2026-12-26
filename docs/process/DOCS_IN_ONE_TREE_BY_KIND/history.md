@@ -57,3 +57,12 @@
 - **Rejected**: the store: reviews and decisions cite these logs, and a review of a change reads them with it.
 - **Taken**: `record_placed_by_who_cites_it` names `.tooling/logs/` for them. The old path is refused at the hand-in, since nothing reads it.
 - **Reopens**: a log whose reader cannot find it there.
+
+## No folder of measurements alone (2026-12-26, 503 T68 and S56; F503 FR-022, 503 request.md, 10:44 and 11:10)
+
+- **Weighed**: engine and performance figures, and a unit several decisions rest on, left in `docs/records/measurements/`, against every
+  measurement standing with what it was made for.
+- **Taken**: `measurement_with_its_decision` holds for all of them. The last 207 units went to 31 decisions, 20 features and the standalone
+  tasks' folder; four that nothing in force rests on were deleted. The old folder is refused.
+- **Rejected**: the figures of standalone tasks in the closed tasks' folder: a path that changes as a task closes would break each citation.
+- **Reopens**: a measurement made for none of the three, or units found in the wrong place more often than they are looked for.

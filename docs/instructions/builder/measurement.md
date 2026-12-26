@@ -28,7 +28,7 @@ answered. `make task-add` wrote items 1 to 3: correct any the work moved, and an
     4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
 
 A `measurement` builder hands in once its record is written AND `make decide` takes its section (461 T75): its hand-in asks the
-section as a fix's does, and is refused while its work holds nothing under `docs/records/measurements/`. Every other ask stands, and the
+section as a fix's does, and is refused while its work saves no measurement. Every other ask stands, and the
 landing asks all three whatever the kind. WHY: the tick check's approach refusal refused a stub's Approach block, so from T08 to
 T44 neither kind (a build half, a measurement) could hand in, whoever ran it. WHY a measurement writes its section (461 T75, its review
 a checklist since 489 T89; chosen over the tick taking the record in its place, which would need the landing to
@@ -39,8 +39,11 @@ closing half was sent to write the section.
 TIME IN A RECORD (the GM, 2026-12-23, RN-243): each figure of time says whether the work waits on it, it runs beside the work, or that was
 not measured; rows go by what the work waits on, and the kinds are never added (`docs/process/measurement/part-1.md`, section 3).
 
-A measurement's DECISION ENTRY (474 T31): each record it saves under `docs/records/measurements/` is named, by its path, in an entry of
-`docs/process/process-decisions.md` or `docs/process/audits/` in the same commit - the push's audit-register row refuses a record no entry names (474
+WHERE THE RECORD GOES (503 T68): `measurements/<YYYY-MM-DD>/<name>/` of what it was made for - the process decision
+(`docs/process/<IDENT>/`), else the feature, else `specs/open/standalone-tasks/` (`docs/process/measurement/part-3.md`, section 7).
+
+A measurement's DECISION ENTRY (474 T31): each record it saves is named, by its path, in the `history.md` of the decision it was made for,
+`docs/process/process-decisions.md` or `docs/process/audits/` in the same commit; a feature's as `F451/measurements/...` - the push's audit-register row refuses a record no entry names (474
 T15, `audit_register/measured.rs`). The block says so in its STOP POINT, and a fix whose line measures first (the shared
 `measurement` rule) in its SHAPE line. WHY: replayed over the 143 landings on main since 2026-11-25 that saved one, 95 would have
 been refused; the block is where a builder learns it before the push does.

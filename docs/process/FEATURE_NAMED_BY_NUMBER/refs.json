@@ -106,6 +106,10 @@
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+      "name": "503 T68"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
       "name": "528 T44"
     },
     {
@@ -137,8 +141,36 @@
       "name": "498 T13"
     },
     {
-      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/results/2026-12-25T07-30-00Z/commands.txt",
-      "name": "docs/records/measurements/2026-12-23/498-t09-new-path-references/replay.py"
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-23/498-t09-new-path-references/replay.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-23/498-t09-new-path-references/replay.py",
+      "name": "rust/guard/shared/records/src/features/lookup"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-23/498-t09-new-path-references/results.txt",
+      "name": "docs/process/reviewer-notes/part-20.md"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-23/498-t09-new-path-references/results.txt",
+      "name": "docs/settings/builder-steps.json"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-23/498-t09-new-path-references/results.txt",
+      "name": "research/source-attempts.jsonl"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-23/498-t09-new-path-references/results.txt",
+      "name": "rust/gate/crates/land_run/src/take_tip.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-23/498-t09-new-path-references/results.txt",
+      "name": "rust/guard/shared/records/src/features/spec_dir.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/2026-12-23/498-t09-new-path-references/results.txt",
+      "name": "rust/guard/shared/records/src/features/task_view"
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/results/2026-12-25T07-30-00Z/commands.txt",

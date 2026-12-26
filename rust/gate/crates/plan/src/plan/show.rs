@@ -11,6 +11,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_text::measurements::{self, PLACES};
 
 use super::sections::{blocks, leading_tasks, re, strip_archive, task_sections};
 
@@ -397,6 +398,14 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
                 missing.join(", ")
             );
         }
+    }
+    if out.contains(super::template::SAVED_WAS) {
+        // every stub filed before the folder was emptied names it, and its builder reads the stub here
+        _ = writeln!(
+            out,
+            "plan-section: its prompt names {}, which is gone: a measurement is saved in {PLACES} (docs/process/measurement.md)",
+            measurements::OLD
+        );
     }
     super::questions::shown(&l7r_records::features::lookup::place_of(dir).0, &out)
 }

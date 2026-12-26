@@ -92,6 +92,9 @@
     ".claude/agents/modal-triage.md",
     ".tooling/logs/review-ledger/2026-12-115.md",
     ".tooling/logs/review-ledger/2026-12-147.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/MAP_DECISIONS_MARKED_APART/measurements/results/2026-12-25T07-29-31Z/counts.tsv",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
@@ -104,14 +107,6 @@
     "docs/process/audits/citation-trials/523-T10.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
-    "docs/records/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
     "docs/records/review-ledger/2026-12-127.md",
     "docs/records/review-ledger/2026-12-128.md",
     "docs/records/review-ledger/2026-12-147.md",
@@ -293,6 +288,10 @@
       "rule": "MODAL_ENTRY_DRIFT_CHECKED.new_label_owes_form"
     },
     {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.push_refuses"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "MODAL_ENTRY_DRIFT_CHECKED.about_form_checks"
     },
@@ -331,10 +330,6 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.push_refuses"
     },
     {
       "file": "map-data/interactive/modals/page-moved.md",

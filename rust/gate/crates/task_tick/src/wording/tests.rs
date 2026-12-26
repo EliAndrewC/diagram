@@ -272,7 +272,7 @@ fn a_checklist_s_task_is_refused_for_code_and_not_for_a_document() {
     };
     let free = [
         "specs/open/features/9001-x/plan.md",
-        "docs/records/measurements/2026-12-18/x/count.py",
+        "docs/process/NO_POLLING/measurements/2026-12-18/x/count.py",
         "docs/process/X/history.md",
         // a page read for the work appends to it
         "research/source-attempts.jsonl",

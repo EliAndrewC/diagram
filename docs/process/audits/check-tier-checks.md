@@ -42,7 +42,7 @@ lint red), 464 T123's default reversed. A test red beside a lint red is placed a
 Why, in the GM's words (`F462/request.md`, 2026-11-28 evening), `F462/request.md`, "The GM, 2026-11-28 (evening): blocking minutes against non-blocking minutes - the lint trial compared the wrong things". And again on
 2026-11-30, when the session had put builder lint back (05:30Z-07:00Z, 464 T123), `F464/request.md`, "The GM, 2026-11-29 (evening): the develop-to-main promotion's time, and its low-hanging fruit".
 
-The measure he rejected: 464 T145 (`docs/records/measurements/2026-11-30/464-t145-builder-lint/record.md`) compared MACHINE minutes -
+The measure he rejected: 464 T145 (`F464/measurements/2026-11-30/464-t145-builder-lint/record.md`) compared MACHINE minutes -
 152.9 minutes of ejections and repairs with builder lint off against 128.5 minutes of builder lint saved - and kept builder lint
 on. Machine minutes on both sides are the wrong comparison: the measure is BLOCKING minutes per landed task, and lint's are zero
 once it leaves the builder and the correctness tier stops ejecting on it. An ejection at the correctness tier is blocking (the
@@ -63,7 +63,7 @@ consumer of an early lint report that saves validation's fix-up rounds, measured
 edit moved that crate's kept keys and `make rust-changed` picked it - `lane`'s tests ran again in 60.0 s (0.8 s standing) on one
 appended line, and 245 of the 264 commits that edited `rust/gate/CLAUDE.md` before the split touched no other file of the gate crate.
 No test reads a crate's own CLAUDE.md (`checks`' tree-wide ones declare `.`), so `rustc`'s `changed::notes` leaves it out of both
-but where compiled in or declared read (`docs/records/measurements/2026-12-07/477-t117-claude-md-keys/record.md`).
+but where compiled in or declared read (`docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-07/477-t117-claude-md-keys/record.md`).
 
 **WHY LANE'S BINARY KEY DID NOT SAVE THE CLAUDE.md RERUN (2026-12-07, 477 T120):** the key's inputs, not the binary's bytes.
 `kept.rs`'s `run_key` hashes every non-`.rs` input of the crate beside the binaries, and before T117 the crate's CLAUDE.md was one;
@@ -96,4 +96,4 @@ empty builds coming to a minute of a landing.
 compiled no more where its test binary stands (2,188 of 4,640 crates tested, 27 to 31% of the compiling, at most 200 minutes a day). TURNED DOWN: more memory or more
 cuts of the shared crates - promotion's compilers held 1.21 GiB at most in the time watched, and the cuts were measured before (`shared-crate-cuts.md`). What would change
 that: minutes a change back over 3.6, or a kill for memory while promotion compiles. Looked at again when S1943 lands, by its own before and after
-(`docs/records/measurements/2026-12-26/standalone-s1934-tier-builds/results.md`).
+(`specs/open/standalone-tasks/measurements/2026-12-26/standalone-s1934-tier-builds/results.md`).

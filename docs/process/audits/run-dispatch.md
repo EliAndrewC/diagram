@@ -3,8 +3,8 @@ kind: adopted
 title: the run list's builders started by the lane's runner
 for: at run-dispatch=runner the lane's runner briefs the run list's next task into a freed pool tree and starts its builder headless, waking the coordinating session only where the builder's report owes it something, its brief is refused, or the run list is ticked whole on develop and again on origin/main (477 T416, the GM's RN-191) - so the coordinator is not woken for routine builder ends
 measured: 2026-12-13
-measurement: 7.59 h into the trial (docs/records/measurements/2026-12-13/477-t459-run-list-wakes/results.md, 477 T459): 1.5 coordinator wakes per task ticked on origin/main over the 5.25 h after 06:09Z, when every task ticked there was a run-list task (23 wakes, 15 tasks; 1.1 over the whole trial, 42 wakes and 37 tasks), against 3.6 on 2026-12-12 (151 wakes, 42 tasks; T416 counted 34, 4.4); no builder-report wake after 06:09Z; 27 run-list ends, 14 owing nothing and waking nobody; 15 of 20 lane-wait wakes run-list items; the run list of 04:52:52Z 17 of 19 settled on origin/main and never given its run-landed line (T468). Interim at 2.34 h (docs/records/measurements/2026-12-13/477-t421-run-dispatch-wakes/results.md, 477 T421): 19 wakes, 8.1 an hour
-command: A=<ISO UTC> B=<ISO UTC> bash docs/records/measurements/2026-12-13/477-t421-run-dispatch-wakes/wakes.sh (T458: make measure wakes)
+measurement: 7.59 h into the trial (F477/measurements/2026-12-13/477-t459-run-list-wakes/results.md, 477 T459): 1.5 coordinator wakes per task ticked on origin/main over the 5.25 h after 06:09Z, when every task ticked there was a run-list task (23 wakes, 15 tasks; 1.1 over the whole trial, 42 wakes and 37 tasks), against 3.6 on 2026-12-12 (151 wakes, 42 tasks; T416 counted 34, 4.4); no builder-report wake after 06:09Z; 27 run-list ends, 14 owing nothing and waking nobody; 15 of 20 lane-wait wakes run-list items; the run list of 04:52:52Z 17 of 19 settled on origin/main and never given its run-landed line (T468). Interim at 2.34 h (F477/measurements/2026-12-13/477-t421-run-dispatch-wakes/results.md, 477 T421): 19 wakes, 8.1 an hour
+command: A=<ISO UTC> B=<ISO UTC> bash F477/measurements/2026-12-13/477-t421-run-dispatch-wakes/wakes.sh (T458: make measure wakes)
 falsifier: once the run list lands, the coordinator's wakes per task ticked on origin/main are no fewer than 2026-12-12's 3.6 (42 tasks; T416's own count 34, 4.4), or a run-list builder's end owing the session something goes unwoken
 threshold: wakes per task on main not below 3.6 over the trial's run list (GUESS)
 cost: none measured to the session; the runner's sweep after every lane step, and a headless builder's start (the fix-up builder's own path)
@@ -36,7 +36,7 @@ window's 71 waking lines (18%) write no wake under these rules. Left for more da
 477 T490's, once this runs live. Falsifier: T490's reading at or above T459's 1.5, or a wake the session owed missed (a refusal
 whose cause never clears, the runner's retries aside).
 
-492 T40 (2026-12-24, was 477 T490) took that reading (docs/records/measurements/2026-12-24/492-t40-owed-wakes-after/results.md, its
+492 T40 (2026-12-24, was 477 T490) took that reading (docs/process/COORDINATOR_KEPT_AWAKE/measurements/2026-12-24/492-t40-owed-wakes-after/results.md, its
 `after.sh`): 4.9 wakes per task ticked on origin/main (296 wakes, 60 tasks) over the 37.15 h T486's rules ran before 477 T546 changed
 them; 3.7 with the GM's messages and the hourly check left out; 2.4 from T486's own landing on origin/main. So T486's falsifier is met
 by its number, and the count is past this file's 3.6 too, a line set for the trial's own run list. Both decisions stay as they are, because the number does not judge them: the

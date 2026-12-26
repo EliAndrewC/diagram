@@ -26,7 +26,7 @@ pub(super) fn measured_no(section: &str) -> Vec<(usize, String)> {
         let no = answer
             .and_then(|a| a.strip_prefix("no"))
             .is_some_and(|rest| !rest.starts_with(char::is_alphanumeric));
-        // the word, never a path that holds it (`docs/records/measurements/...`)
+        // the word, never a path that holds it (`docs/process/NO_POLLING/measurements/...`)
         let word = |c: char| c.is_alphanumeric() || "/-_".contains(c);
         let named = lower
             .split(|c| !word(c))

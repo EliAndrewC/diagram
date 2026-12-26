@@ -1,4 +1,4 @@
-// A hand-in that adds a `.py` or `.sh` under `docs/records/measurements/` repeating an earlier record's script (its content, or its
+// A hand-in that adds a `.py` or `.sh` to a saved measurement repeating an earlier record's script (its content, or its
 // name past the `t<n>-` prefix), or named for a measure subcommand, is flagged and told to promote the analysis to
 // `rust/gate/crates/measure/`, since scripts saved beside their records are otherwise written again and never reused. The work
 // still lands: it is a notice, never a refusal.
@@ -9,7 +9,7 @@ use super::super::super::tests::has;
 use super::super::none as clear;
 use super::{commit, done, handed, landed, pool};
 
-const EARLIER: &str = "docs/records/measurements/2026-11-28/a/t162-census.py";
+const EARLIER: &str = "specs/closed/features/300-x/measurements/2026-11-28/a/t162-census.py";
 const FLAG: &str = "hand-in: NOTICE (a flag, not a refusal - the work is handed in): ";
 
 #[test]
@@ -20,12 +20,12 @@ fn a_copied_measurement_script_is_flagged_and_still_handed_in() {
     super::handed_out(&root, &tree);
     put(
         &tree,
-        "docs/records/measurements/2026-11-29/b/t300-copy.py",
+        "docs/process/NO_POLLING/measurements/2026-11-29/b/t300-copy.py",
         script,
     );
     put(
         &tree,
-        "docs/records/measurements/2026-11-29/b/t300-census.py",
+        "docs/process/NO_POLLING/measurements/2026-11-29/b/t300-census.py",
         "print(1)\n",
     );
     put(
@@ -35,17 +35,17 @@ fn a_copied_measurement_script_is_flagged_and_still_handed_in() {
     );
     put(
         &tree,
-        "docs/records/measurements/2026-11-29/b/t300-task-time.sh",
+        "docs/process/NO_POLLING/measurements/2026-11-29/b/t300-task-time.sh",
         "echo\n",
     );
     put(
         &tree,
-        "docs/records/measurements/2026-11-29/b/t300-fresh.py",
+        "docs/process/NO_POLLING/measurements/2026-11-29/b/t300-fresh.py",
         "print(2)\n",
     );
     put(
         &tree,
-        "docs/records/measurements/2026-11-29/b/results.md",
+        "docs/process/NO_POLLING/measurements/2026-11-29/b/results.md",
         "| a | 1 s |\n",
     );
     let said = handed(&tree, "clone", &clear);
@@ -53,15 +53,17 @@ fn a_copied_measurement_script_is_flagged_and_still_handed_in() {
     has(&said.stdout, FLAG);
     has(
         &said.stdout,
-        &format!("docs/records/measurements/2026-11-29/b/t300-copy.py is a copy of {EARLIER}"),
+        &format!(
+            "docs/process/NO_POLLING/measurements/2026-11-29/b/t300-copy.py is a copy of {EARLIER}"
+        ),
     );
     has(
         &said.stdout,
-        &format!("docs/records/measurements/2026-11-29/b/t300-census.py is named as {EARLIER} is"),
+        &format!("docs/process/NO_POLLING/measurements/2026-11-29/b/t300-census.py is named as {EARLIER} is"),
     );
     has(
         &said.stdout,
-        "docs/records/measurements/2026-11-29/b/t300-task-time.sh is named for the measure subcommand task-time",
+        "docs/process/NO_POLLING/measurements/2026-11-29/b/t300-task-time.sh is named for the measure subcommand task-time",
     );
     has(
         &said.stdout,
@@ -72,7 +74,7 @@ fn a_copied_measurement_script_is_flagged_and_still_handed_in() {
     // the work handed in whole, the flagged scripts with it
     has(
         &done(&root).1,
-        "docs/records/measurements/2026-11-29/b/t300-copy.py",
+        "docs/process/NO_POLLING/measurements/2026-11-29/b/t300-copy.py",
     );
 }
 
@@ -83,13 +85,13 @@ fn a_hand_in_with_no_new_script_says_nothing_of_one() {
     super::handed_out(&root, &tree);
     put(
         &tree,
-        "docs/records/measurements/2026-11-29/b/results.md",
+        "docs/process/NO_POLLING/measurements/2026-11-29/b/results.md",
         "| a | 1 s |\n",
     );
-    // a new script that repeats nothing, and an edit of an earlier script, which is no new copy
+    // a new script that repeats nothing, and an edit of an earlier script, whose feature's folder this hand-in moves too: no new copy
     put(
         &tree,
-        "docs/records/measurements/2026-11-29/b/t301-fresh.py",
+        "docs/process/NO_POLLING/measurements/2026-11-29/b/t301-fresh.py",
         "print(4)\n",
     );
     put(&tree, EARLIER, "print(3)\n");

@@ -11,7 +11,7 @@
 //     `docs/` or `specs/`, any line: a record, a generated page or a saved measurement that no
 //     crate compiles in. Told by its place and never by its name, or a tree of documents would read as code for each record its own
 //     checks write that no list yet names. A setting under `docs/settings/` is code, since the tools are configured by it;
-//   - a script a saved measurement ran, under `docs/process/<IDENT>/measurements/` or `docs/records/measurements/`, any line;
+//   - a script a saved measurement ran, wherever that measurement stands (`l7r_text::measurements`), any line;
 //   - the citation baseline, where the change only takes rows out, as `check process-idents --prune` does.
 //
 //   No build, test or lint runs here. The develop-to-main promotion runs them all, so a comment that clippy refuses is red

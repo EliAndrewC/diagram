@@ -21,6 +21,6 @@ reports not re-expressed are estimated; a brief that needs a second table whole 
 
 494 T42 (2026-12-20) added the NOT BUILT field after BUILT: each part of the task line the hand-in did not build, with the task
 that holds it or why it was dropped, or `none`. 489 T92 found 5 of 40 landed code tasks' reports silent on a part not built
-(`docs/records/measurements/2026-12-18/489-t92-left-undone/results.md`); 499 T63 counted again on
+(`docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-18/489-t92-left-undone/results.md`); 499 T63 counted again on
 2026-12-25 with the field live: 2 of 40 silent, so no gate at the hand-in
 (`docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-25/not-built-recount/results.md`).

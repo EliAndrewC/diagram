@@ -37,7 +37,7 @@ everything the fix-up's commit can reach (its crates and their reverse dependent
 select, spec-lint and the push checks over its delta); a main that moved meanwhile reruns whole. Built as 468 T203. Kept as he
 said: ONE fix-up per batch, and a fix-up that starts at the first one-pass red - both handed to the process reviewer.
 
-**Measured, too few batches** (468 T205, 2026-12-05 ~21:30Z; `docs/records/measurements/2026-12-05/468-t205-partial-rerun/results.md`,
+**Measured, too few batches** (468 T205, 2026-12-05 ~21:30Z; `docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-05/468-t205-partial-rerun/results.md`,
 its table `reruns.txt`): of the four fix-up batches since the knob moved at 18:48Z, lane-213's runner predated T203's code,
 lane-214's fix-up touched the Makefile and `tests/hooks/hookrun.sh` (it reaches everything, 0 kept), and lane-215 and lane-216 kept
 only what the class table's lint row keeps (15 cover crates; 35 of 39 guard suites and 3 cover crates), through a defect - the
@@ -48,7 +48,7 @@ stamp beside kept suites), cost 11.8 more gate minutes and a wrongful ejection, 
 misattribution filed as 468 T218. The reach rule's saving is unmeasured: measured again under 468 T223 once 6 or more batches run
 at `fixup-partial` with T222 fixed. What would reopen the value: a later gate red in a crate or suite a re-run kept.
 
-**Measured again, 4 of 6** (468 T223, 2026-12-06 ~03:00Z; `docs/records/measurements/2026-12-06/468-t223-partial-rerun/results.md`,
+**Measured again, 4 of 6** (468 T223, 2026-12-06 ~03:00Z; `docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-06/468-t223-partial-rerun/results.md`,
 its table `reruns.txt`): lane-218 to lane-221 ran with T222 in the runner (lane-222's fix-up still running). Each answered a tier
 review's red, which has no class, so the reach rule alone decided. GUARD SUITES: 36, 61, 47 and 66 of 74 kept, re-runs ran 0 to
 299 suite-seconds against 1,259 to 2,923 at the red attempt, no later gate red in a kept suite, every landing pushed. CRATE CHECKS:
@@ -57,7 +57,7 @@ cover (156 to 419 s, 34 crates where a fix-up touched rust/guard/shared) was the
 min. The knob stayed `fixup-partial`, and is gone since 503 T103, the partial run the one way; the rest measured under 468 T252 (by 468 T251's `measure fixup-reruns`), a review red's class
 row priced as 468 T253.
 
-**Measured, 6 of 6** (468 T252, 2026-12-06 ~06:00Z; `docs/records/measurements/2026-12-06/468-t252-partial-rerun/results.md`, its tables
+**Measured, 6 of 6** (468 T252, 2026-12-06 ~06:00Z; `docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-06/468-t252-partial-rerun/results.md`, its tables
 `reruns.txt` and `builder-split.txt`): lane-223 and lane-224 re-ran (5.8 and 7.8 min); lane-222 ended unmerged with main, no
 re-run. Rust cover bounds the re-run in 5 of 6, rust lint in lane-224 (306.3 s against cover's 298.8 s), hooks-test in none
 (longest shard 10.6 and 18.7 s, 69 and 66 suites kept). lane-224's runner carried 468 T253's review-red row: cover kept 27 of 35
@@ -69,7 +69,7 @@ harness's 10-minute background limit and run again), clippy 76% of the whole; la
 79 transcripts), T264 (`measure fixup-builders`).
 
 **The fix-up builder measured by a tool** (468 T264, 2026-12-06 ~06:20Z;
-`docs/records/measurements/2026-12-06/468-t264-fixup-builders/results.md`, its output `fixup-builders.txt`): `make fixup-builders` reads
+`F468/measurements/2026-12-06/468-t264-fixup-builders/results.md`, its output `fixup-builders.txt`): `make fixup-builders` reads
 every lane fix-up builder of a window - its transcript's make runs, each run's steps from its `Phase` lines, minutes by make
 target, the model's rest, runs killed or repeated - and gives T252's hand figures back (r273 lint-fix 41.1 over 5 runs,
 crate-checks 32.1 over 3, builder-done 1.3, one kill; r270 13.8, 2.5, 0.5). Over the 4 fix-ups finished 00:00-06:20Z (142.5 min),
@@ -77,7 +77,7 @@ crate-checks 32.1 over 3, builder-done 1.3, one kill; r270 13.8, 2.5, 0.5). Over
 T266, the tool marking a crate unchanged since its last clean lint, so T262's saving is read per window.
 
 **T262's saving priced by the tool** (468 T266, 2026-12-06 ~06:45Z;
-`docs/records/measurements/2026-12-06/468-t266-fixup-lint-unchanged/results.md`, its output `fixup-builders.txt`): `make fixup-builders`
+`F468/measurements/2026-12-06/468-t266-fixup-lint-unchanged/results.md`, its output `fixup-builders.txt`): `make fixup-builders`
 now marks each crate a run lint-fixed `first`, `changed` or `UNCHANGED since <run>`, against its builder's last clean `lint --fix`
 of it, from the transcript's edits (`fixup_builders/edits.rs`); `(dep edited)` where only a crate it builds on was edited. Over
 T264's 4 finished fix-ups (142.5 min), 9 crate lints (23.6 min) were UNCHANGED, 10.1 min of them with no dependency edited: T262

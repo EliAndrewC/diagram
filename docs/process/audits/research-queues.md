@@ -35,7 +35,7 @@ once.
 
 Nine research sessions at once are the GM's (2026-12-24), on the record in `docs/settings/switches.json`.
 
-WHAT RESEARCH COST IN BLOCKING, 2026-12-25 (S1602; `docs/records/measurements/2026-12-25/standalone-s1602-research-blocking/results.md`):
+WHAT RESEARCH COST IN BLOCKING, 2026-12-25 (S1602; `specs/open/standalone-tasks/measurements/2026-12-25/standalone-s1602-research-blocking/results.md`):
 not known. `make task-time` books 0.0 blocking minutes to research both on 2026-11-24, in the build's own tree, and on 2026-12-23, in 11
 trees of its own, but by default: no page session's brief said what it blocks. The session stood idle beside a page session alone for 0
 and 40.2 minutes. The trees stay as they are; S1720 makes each brief say it.

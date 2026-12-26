@@ -60,7 +60,7 @@ off: 5 of 40 tasks (95% interval 5.5 to 26.1%) and 8 of 112 parts were left out 
 section or a test file explained 7 of the 8, the plan review had named 6, and the one cost found was a duplicate task. Adopted: one
 `NOT BUILT` line in the report format, filed as 494 T42. A gate at the hand-in was left until that line had run, and refused on
 the recount (499 T63, 2026-12-25: 2 of 40 tasks silent; `docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md`). The batch
-review stays off, as the GM settled on 2026-12-18 (`docs/records/measurements/2026-12-18/489-t92-left-undone/results.md`).
+review stays off, as the GM settled on 2026-12-18 (`docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-12-18/489-t92-left-undone/results.md`).
 
 Whether the plan review is worth its cost (494 T14, 2026-12-25, the GM's question of 2026-12-17: a small tweak, or ripping the plan
 reviewer out). Kept at `builder`, for every kind of task. Of 1,533 reviews since 2026-12-12, 212 (14%) blocked, and 102 of the 180 that could
@@ -68,4 +68,4 @@ be followed led to a source edit before the next review. The reviews take 2.3% o
 read by hand, 30 were for a part of the task left out, none for wording, and a later check might have caught 1. Declined on these figures:
 dropping the review, dropping it for docs, local or speed tasks (80 of the 212 blocks), dropping second reviews (32 of them), and turning
 the batch review back on. Filed: S131 and S132. What the review misses was not measured, and the trial's own check-ins, 492 T07 and T08, are
-overdue (`docs/records/measurements/2026-12-25/494-t14-review-worth/results.md`).
+overdue (`F494/measurements/2026-12-25/494-t14-review-worth/results.md`).

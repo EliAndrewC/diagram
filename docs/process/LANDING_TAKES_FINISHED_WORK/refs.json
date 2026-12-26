@@ -74,6 +74,11 @@
     ".tooling/logs/review-ledger/2026-12-148.md",
     ".tooling/logs/review-ledger/2026-12-150.md",
     ".tooling/logs/review-ledger/2026-12-48.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/LANDING_TAKES_FINISHED_WORK.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FEATURE_CLOSES_WITH_REPORT.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RESEARCH_POINTER_NAMES_FRAGMENT.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T05-16-31Z/commands.txt",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
@@ -111,16 +116,6 @@
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
-    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
-    "docs/records/measurements/2026-12-21/citation-trials/LANDING_TAKES_FINISHED_WORK.md",
-    "docs/records/measurements/2026-12-24/citation-trials/FEATURE_CLOSES_WITH_REPORT.md",
-    "docs/records/measurements/2026-12-24/citation-trials/RESEARCH_POINTER_NAMES_FRAGMENT.md",
-    "docs/records/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",
     "docs/records/review-ledger/2026-12-148.md",
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-63.md",
@@ -300,14 +295,6 @@
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
-      "name": "docs/records/measurements/2026-12-08/484-t01-inventory/table.md"
-    },
-    {
-      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
-      "name": "docs/records/measurements/2026-12-09/477-t01-handover-cost/results.md"
-    },
-    {
-      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
       "name": "docs/records/perf-log.md"
     },
     {
@@ -449,6 +436,14 @@
   ],
   "rules": [
     {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FEATURE_CLOSES_WITH_REPORT.md",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
       "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
     },
@@ -491,14 +486,6 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "LANDING_TAKES_FINISHED_WORK.waits_on_holds_ticks"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-24/citation-trials/FEATURE_CLOSES_WITH_REPORT.md",
-      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",
-      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
     },
     {
       "file": "rust/gate/crates/ci/src/ci/features.rs",

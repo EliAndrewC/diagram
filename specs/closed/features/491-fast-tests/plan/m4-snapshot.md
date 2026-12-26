@@ -31,7 +31,7 @@ the top-level `tests` 13 12.9 s, `tests::edges` 11 6.4 s, `tests::first` 6 5.9 s
 
 `tests::waits` first (35.9 s over 12 tests, a dependent's wait on its dependency's repair: each test builds an ejection and its
 repair in git), then the top-level `tests` (the six-change bisection's 5.2 s among them, observed 2026-12-16, method:
-`grep -F one_bad_change_among_six docs/records/measurements/2026-12-16/test-speed/tests-over-100ms.tsv | cut -f3`),
+`grep -F one_bad_change_among_six F491/measurements/2026-12-16/test-speed/tests-over-100ms.tsv | cut -f3`),
 `tests::edges`, `tests::first`, `tests::direct`, the rest.
 
 ## Candidate kept tests (its task settles them, at most `KEPT_E2E`)

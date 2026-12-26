@@ -46,7 +46,7 @@ The GM: "that will be based on our measurements, presumably" (the focus).
    are read from the event log's `Phase` lines as the record reads them, summed over every tier run and over the runs holding
    the module's crate (or running its suite) apart (the tier runs only the crates a change touches; GUESS: `WINDOW_D` = 2).
 2. **Given** that module's refactor landed, **When** `WINDOW_D` days of tier runs have followed it, **Then** the same two are
-   measured again, and the before, the after and the difference are written in a record under `docs/records/measurements/`.
+   measured again, and the before, the after and the difference are written in a record under `F491/measurements/`.
 3. **Given** the first module not yet begun, **Then** a baseline is measured once: the tier's minutes split by every step its
    check-tier `Phase` lines carry in the `WINDOW_D` days before - the steps listed by `grep -h '"make":"check-tier"'
    /diagram/.git/l7r-events/*.jsonl | jq -r 'select(.t0 >= "<window start>") | .step' | sort | uniq -c` (observed 2026-12-16

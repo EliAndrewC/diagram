@@ -48,7 +48,7 @@
 
 - **Weighed**: opt-level 0, 1 or 2 for the workspace's crates, in the trials of 477 T655 and 477 T661.
 - **Rejected**: 2 everywhere, set on 2026-11-07 for the map crates (444 T34): the process crates paid for it at each clean build.
-- **Rejected**: 1: it cut the crates' compile time by 3% (`docs/records/measurements/2026-12-16/rust-compile-time/results.md`, 477 T655's).
+- **Rejected**: 1: it cut the crates' compile time by 3% (`docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/rust-compile-time/results.md`, 477 T655's).
 - **Taken**: `own_crates_unoptimized`, the map crates its one exception then.
 - **Reopens**: 489 T49, open: the crates the guard shares with the gate at 2, on the figures of 477 T735. It names `l7r_shared`, which
   494 T40 has split since. Also a crate whose tests take twice as long at 0, a GUESS, by a trial of both.
@@ -111,8 +111,8 @@
 - **Rejected**: the server's compiles: they kept to the build's tokens too, but would be no descendant of cargo's.
 - **Rejected**: one server for all: its counts mix the trees', and the hit share decides the trial.
 - **Rejected**: every build: later ones save about what they lose
-  (`docs/records/measurements/2026-12-25/standalone-s158-shared-cache/results.md`).
-- **Taken**: `first_build_shared`. The tokens and the stop were measured first: `docs/records/measurements/2026-12-25/standalone-s1527-shared-build/results.md`.
+  (`docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/results.md`).
+- **Taken**: `first_build_shared`. The tokens and the stop were measured first: `docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s1527-shared-build/results.md`.
 - **Reopens**: S1572's day of hits; at 19% or less it is taken out.
 
 ## A feature held apart is refused outside its family, and a second build is said (2026-12-25, S1628)
