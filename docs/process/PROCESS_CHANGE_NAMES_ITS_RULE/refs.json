@@ -30,6 +30,10 @@
       "citation": "<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.example_shown_twice -->"
     },
     {
+      "file": "rust/gate/crates/lane/src/flow/tests/rule_alone.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted"
+    },
+    {
       "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted"
     },
@@ -329,6 +333,10 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2029"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "464 T123"
     },
     {
@@ -370,6 +378,14 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "docs/process/tooling-checklist.md"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "rust/gate/crates/cohort"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "rust/gate/crates/lane"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
@@ -445,6 +461,14 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "scripts/make/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "scripts/make/process.mk"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "S1194"
     },
     {
@@ -470,6 +494,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "S2023"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "S2029"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
@@ -1168,6 +1196,10 @@
     {
       "file": "rust/gate/crates/lane/src/flow/tests/process_change.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/rule_alone.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted"
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/rule_alone.rs",

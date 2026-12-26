@@ -5,7 +5,7 @@ its recipe there (`grep -n -A12 '^<target>:' scripts/make/<file>`), never the wh
 
 - A variable that two files use stands in the root `Makefile`, as do the free-text names (`FREE_TEXT`); one that a single file uses
   stands in it.
-- A new target goes into its subject's file and that file's row here, unless a `*` covers it; the test
+- A new target goes into its subject's file and that file's row here, unless a `*` covers it (no other row's `*` may match it); the test
   `rust/gate/crates/cohort/src/make_docs/tests.rs` names one no row holds. A new file is a row here and an `include $(MAKE_PARTS)` line.
 - Each file is a guard file: `make guard-edit FILE=scripts/make/<file> WHY="<why>"` comes before its edit. A target's `##` line
   changed: `make docs`.
@@ -31,6 +31,6 @@ its recipe there (`grep -n -A12 '^<target>:' scripts/make/<file>`), never the wh
 | `tiers.mk` | The tiers between staging and main: checks, reviews, carries, filings. | carry carry-stacked check-tier develop-fix file-* tier-carry tier-findings tier-review tiers-init |
 | `reviews.mk` | The reviewers' bundles, verdicts, waits and costs. | check-bundle coverage-* dispatch-dropped ledger-owed modal-* review-accept review-census review-cost review-discharge review-fixed review-paired-gate review-verdict reviewer-calibration wait-reply |
 | `gm.mk` | What waits on the GM, what the session owes, and the GM's corrections and complaints. | complaint complaint-* complaints desk gm-* owe owed owed-done promise-ruled question-day question-miss question-misses quiet-job stop-pass wait-for |
-| `process.mk` | The process decisions and the research claims in code: owed, bundled, checked; the decision quizzes and self-assessments. | claims-backfill claims-backfill-sections claims-bundle claims-carry claims-checked claims-coverage claims-known claims-owed claims-refingerprint claims-rekey claims-report claims-triage claims-triaged decision-quiz process-* rule-history self-* |
+| `process.mk` | The process decisions and the research claims in code: owed, bundled, checked; the decision quizzes and self-assessments. | claims-backfill claims-backfill-sections claims-bundle claims-carry claims-checked claims-coverage claims-known claims-owed claims-refingerprint claims-rekey claims-report claims-triage claims-triaged decision-quiz process-cite process-format-bundle process-format-owed process-history-gaps process-looks process-owed process-refs process-rule process-untested-fold rule-history self-* |
 | `sources.mk` | The research sources: archive, downloads, searches, access. | access-tags archive archive-find archive-inbox archive-sources attempts cite-uncited download-add downloads-* research-search semantic-* source-outcome source-pages sources-* uncited |
 | `builder-checks.mk` | The first tier: a builder's checks in its own tree. | builder-checks comment-form-fix |

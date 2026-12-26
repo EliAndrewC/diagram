@@ -17,9 +17,12 @@ fn a_small_process_change_is_handed_in_once_its_rule_is_judged() {
     w.review_by_builder();
     let named = OWN.replace("kind:", "rule: changes A.one\nkind:");
     let one = |n: usize| format!("{n}. **q**\n   - **Answer**: `make rule-history` shows it\n");
+    // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted
+    // The line under the six, which `make process-changes` counts and `make decide` refuses a section without.
+    let changed = "**Changed what was done**: none";
     let answers: String = (1..7).map(one).collect();
     let own = format!(
-        "{named}\n### S2 (the flow's own task)\n\n**Small change.** a word is mended.\n\n{AIMS}\n\n### S2 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n{answers}"
+        "{named}\n### S2 (the flow's own task)\n\n**Small change.** a word is mended.\n\n{AIMS}\n\n### S2 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n{answers}\n{changed}\n"
     );
     put(&w.tree, OPEN, &own);
     put(&w.tree, "docs/process/A/CLAUDE.md", "- `one`: a.\n");

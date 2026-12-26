@@ -160,3 +160,11 @@
   other places that said "no other list" name the exception. The rules stand as they were.
 - **Rejected**: a pointer to this card alone: a builder meets each demand as a refusal, one at a time, unless its own page lists them.
 - **Reopens**: a builder of a small change refused at the hand-in for a citation, an entry or a trigger that the page had told it of.
+
+## The count's target has one row in the make index (2026-12-26, S2029)
+
+- **Weighed**: a first attempt at a trouble that 529 T15 brought with it: `process-changes` stood in the row of `measure.mk` and under
+  `process-*` in that of `process.mk`, and a flow test lacked the line `changes_counted` reads. Both were red in promotion (check-4208).
+- **Taken**: `process.mk`'s row names its targets one by one, and the test answers the line. The rule stands as it was.
+- **Rejected**: the target moved into `process.mk`: it measures, as the others of `measure.mk` do.
+- **Reopens**: a target of `process.mk` or `measure.mk` found in two rows or in none.
