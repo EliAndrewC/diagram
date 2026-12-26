@@ -1,5 +1,5 @@
 // The paths a row names and their owners, and the batch's end on them, on a bare directory where no file has a filing. A review's first
-// pass refused so is in `tests/snapshot/review/first_pass.rs`.
+// pass refused so is the snapshot crate's `snapshot/review/tests.rs`.
 
 use super::*;
 use crate::run::fixup::tests::{lane, of, row};

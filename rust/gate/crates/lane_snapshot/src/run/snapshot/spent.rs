@@ -60,13 +60,36 @@ pub(in crate::run) fn filed(
     changes: &[HandIn],
     found: &[(String, Class)],
 ) -> Result<String, String> {
-    let desc = read(l, id, d, found);
-    let first = changes.first().map_or("", |h| h.feature.as_str());
-    drive(&desc, step::next, |a| act(l, &desc, (tree, first), a))
+    // the carry stopped (step 2): its kept commit is the repair's to take first
+    let kept = format!("{}{id}", crate::fixup_carry::KEPT);
+    let carry = git(l.common, &["rev-parse", "-q", "--verify", &kept]).1;
+    let desc = read(l, (id, d), found, (kept, carry.trim()));
+    let owe = |fields: &Value| {
+        let built = crate::dispatch::builder::tier::owe(l.common, l.env, fields)?;
+        Ok(built.is_some())
+    };
+    filed_as(l, &desc, (tree, changes), &owe)
 }
 
-// THE READER of the step's description: each finding's line, the fix-up a stopped carry kept, and the repair it was filed as.
-fn read(l: &Lane, id: &str, d: &str, found: &[(String, Class)]) -> Desc {
+// [`filed`] over its description, its builder owed by `owe`, which answers whether it was started.
+fn filed_as(
+    l: &Lane,
+    desc: &Desc,
+    (tree, changes): (&Path, &[HandIn]),
+    owe: &dyn Fn(&Value) -> Result<bool, String>,
+) -> Result<String, String> {
+    let first = changes.first().map_or("", |h| h.feature.as_str());
+    drive(desc, step::next, |a| act(l, desc, (tree, first), owe, a))
+}
+
+// THE READER of the step's description: each finding's line, the ref `kept` and the commit `carry` a stopped carry kept the fix-up
+// at (empty where none stopped), and the repair that carry was filed as.
+fn read(
+    l: &Lane,
+    (id, d): (&str, &str),
+    found: &[(String, Class)],
+    (kept, carry): (String, &str),
+) -> Desc {
     let log = tier_review::read(l.common);
     let finding = |(f, class): &(String, Class)| {
         let own = |x: &&Value| x["event"] == "finding" && x["batch"] == id && x["id"] == f.as_str();
@@ -79,10 +102,6 @@ fn read(l: &Lane, id: &str, d: &str, found: &[(String, Class)]) -> Desc {
             text: word("text").to_owned(),
         }
     };
-    // the carry stopped (step 2): its kept commit is the repair's to take first
-    let kept = format!("{}{id}", crate::fixup_carry::KEPT);
-    let carry = git(l.common, &["rev-parse", "-q", "--verify", &kept]).1;
-    let carry = carry.trim().to_owned();
     // a carry that stopped is filed as a repair of its own (`fixup_carry`'s `ended` entry), so this repair must not take it a
     // second time
     let ended = format!("ended-{id}");
@@ -94,14 +113,21 @@ fn read(l: &Lane, id: &str, d: &str, found: &[(String, Class)]) -> Desc {
         id: id.to_owned(),
         d: d.to_owned(),
         found: found.iter().map(finding).collect(),
-        kept: (!carry.is_empty()).then_some((kept, carry)),
+        kept: (!carry.is_empty()).then(|| (kept, carry.to_owned())),
         apart,
         dispatches: l7r_lane::tiers::runner_dispatches(l.common),
     }
 }
 
-// THE ACTOR: one call, its outcome, over the batch's candidate in `tree`, its repair filed under `feature`'s spec.
-fn act(l: &Lane, desc: &Desc, (tree, feature): (&Path, &str), a: Do) -> Result<Outcome, String> {
+// THE ACTOR: one call, its outcome, over the batch's candidate in `tree`, its repair filed under `feature`'s spec and its builder
+// owed by `owe`.
+fn act(
+    l: &Lane,
+    desc: &Desc,
+    (tree, feature): (&Path, &str),
+    owe: &dyn Fn(&Value) -> Result<bool, String>,
+    a: Do,
+) -> Result<Outcome, String> {
     let (id, d) = (desc.id.as_str(), desc.d.as_str());
     Ok(match a {
         Do::File(units) => {
@@ -126,8 +152,7 @@ fn act(l: &Lane, desc: &Desc, (tree, feature): (&Path, &str), a: Do) -> Result<O
         Do::Owe { repair, line } => {
             let fields =
                 json!({"id": id, "snapshot": d, "why": WHY, "repair": repair, "line": line});
-            let built = crate::dispatch::builder::tier::owe(l.common, l.env, &fields)?;
-            let started = built.is_some();
+            let started = owe(&fields)?;
             Outcome::Owed { repair, started }
         }
     })

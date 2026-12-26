@@ -19,6 +19,7 @@
     {"tests": "rust/gate/crates/lane_batch/src/run/fixup/stuck/tests.rs::a_batch_with_no_change_left_is_not_superseded_and_a_fix_up_no_tree_was_briefed_for_says_so", "why": "a batch whose changes reached main another way ended as superseded, and its tree; no rule of this card"},
     {"tests": "rust/gate/crates/lane_batch/src/run/fixup/stuck/tests.rs::the_fix_up_s_tree_is_said_held_with_how_to_free_it_or_no_longer_held", "why": "a batch whose changes reached main another way ended as superseded, and its tree; no rule of this card"},
     {"tests": "rust/gate/crates/lane_batch/src/run/fixup/stuck/tests.rs::a_batch_holding_a_change_main_lacks_is_not_superseded", "why": "a batch whose changes reached main another way ended as superseded, and its tree; no rule of this card"},
+    {"tests": "rust/gate/crates/lane_batch/src/run/fixup/stuck/tests.rs::a_batch_whose_every_change_main_holds_in_the_coordinator_s_tree_is_superseded", "why": "a batch whose changes reached main another way ended as superseded, and its tree; no rule of this card"},
     {"tests": "rust/gate/crates/lane_batch/src/run/fixup/stuck/tests.rs::a_superseded_batch_s_end_names_its_fix_up_its_ejections_and_the_gate_main_overtook", "why": "a batch whose changes reached main another way ended as superseded, and its tree; no rule of this card"},
   {
    "tests": "rust/guard/shared/lane/src/lane_wake/watchdog/guard/tests.rs::a_bound_is_its_knob_s_or_its_default",

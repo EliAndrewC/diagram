@@ -68,15 +68,21 @@ impl Read {
         }
     }
 
-    // The reds `reds` read against the set's `changes`, `own` the fix-up's own among them (`fixup::own`).
-    pub(in crate::run) fn of(reds: &[Red], changes: &[Change], own: Vec<String>) -> Self {
+    // The reds `reds` read against the set's `changes`, `own` the fix-up's own among them (`fixup::own`). The first pass's rows are
+    // read against `blamed`: those changes with each failing line's file left to its last writer alone (`last_wrote::narrowed`).
+    pub(in crate::run) fn of(
+        reds: &[Red],
+        changes: &[Change],
+        blamed: &[Change],
+        own: Vec<String>,
+    ) -> Self {
         Self {
             units: reds.iter().map(|r| r.unit.clone()).collect(),
             one_pass: fixup::one_pass(reds),
             verdict: attribute::attribute(reds, changes),
             own,
             stray: fixup::stray(reds, changes),
-            refused: attribute::refusal(reds, changes),
+            refused: attribute::refusal(reds, blamed),
         }
     }
 

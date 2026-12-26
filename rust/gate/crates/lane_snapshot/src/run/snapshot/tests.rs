@@ -3,7 +3,7 @@
 use l7r_os::tempdir::TempDir;
 
 use super::*;
-use crate::run::bare::{lane, lane_at, of, strings};
+use crate::run::bare::{bare, hand_ins, lane, lane_at, of, sha, strings, ID};
 
 const D: &str = "0123456789abcdef";
 
@@ -318,4 +318,126 @@ fn a_hand_in_s_base_is_its_done_line_s() {
     assert_eq!(read.get("c-T01").map(String::as_str), Some("staged"));
     assert_eq!(read.get("c-T02").map(String::as_str), Some(""));
     assert!(!read.contains_key("c-T03"));
+}
+
+// The changes main took while the batch waited are landed with no gate and the rest goes on, its candidate formed over it alone.
+#[test]
+fn a_batch_one_of_whose_changes_reached_main_goes_on_with_the_rest() {
+    let (mut todo, mut landed) = (hand_ins("abc"), vec![sha("e")]);
+    let formed = |line: Option<&str>| {
+        let line = line.map(str::to_owned);
+        move |rest: &[HandIn]| {
+            assert_eq!(
+                rest,
+                [&hand_ins("abc")[0..1], &hand_ins("abc")[2..]].concat()
+            );
+            Ok(line)
+        }
+    };
+    let on = [sha("b")].into();
+    let goes = readied((&mut todo, &mut landed), &on, formed(None));
+    assert_eq!(goes, Ok(ControlFlow::Continue(())));
+    assert_eq!(landed, [sha("e"), sha("b")]);
+    // a candidate that cannot be formed ends the batch with its line
+    let ends = readied((&mut todo, &mut landed), &on, formed(Some("unmerged")));
+    assert_eq!(ends, Ok(ControlFlow::Break(Some("unmerged".to_owned()))));
+    assert_eq!(landed, [sha("e"), sha("b")]);
+}
+
+// Main holding every change ends the batch at once: no candidate is formed, so none is gated and nothing is ejected.
+#[test]
+fn a_batch_whose_every_change_reached_main_ends_at_once_with_no_candidate() {
+    let (mut todo, mut landed) = (hand_ins("ab"), Vec::new());
+    let on = [sha("a"), sha("b")].into();
+    let never = |_: &[HandIn]| Err("a candidate was formed".to_owned());
+    let ends = readied((&mut todo, &mut landed), &on, never);
+    assert_eq!(ends, Ok(ControlFlow::Break(None)));
+    assert_eq!(landed, [sha("a"), sha("b")]);
+}
+
+// A batch taken up again runs the tip it froze, whatever `develop` holds by now: a new snapshot would void the review it waited for.
+// A change that tip lacks, or that no hand-in names, is passed over.
+#[test]
+fn a_resumed_batch_runs_the_snapshot_it_froze_and_the_changes_that_tip_holds() {
+    let b = bare("lane-snapshot-taken-up");
+    b.append(
+        "batch",
+        &json!({"batch": ID, "mode": MODE, "snapshot": "d1", "changes": [sha("a"), sha("b")]}),
+    );
+    let taken = || {
+        let batch = log::batches(&b.lines()).pop().unwrap();
+        let left = [sha("b"), sha("a"), sha("c"), sha("f")];
+        // the frozen tips hold all but `c`, a later hand-in
+        taken_up(&batch, &left, &hand_ins("abc"), |d, c| {
+            d != "d3" && c != sha("c")
+        })
+    };
+    let (d, changes) = taken();
+    let commits: Vec<String> = changes.into_iter().map(|h| h.commit).collect();
+    assert_eq!((d.as_str(), commits), ("d1", vec![sha("b"), sha("a")]));
+    // an older log's later `snapshot` line of its own names the tip it last froze
+    b.append("snapshot", &json!({"batch": ID, "snapshot": "d2"}));
+    b.append("run", &json!({"batch": ID, "snapshot": "d3"}));
+    assert_eq!(taken().0, "d2");
+}
+
+// An integrate repair's staged commit in the span is the review's to read, in the chain's order. One handed in is a change of the
+// batch, one kept elsewhere or answering no repair is neither, and with no repair on the log the chain is never walked.
+#[test]
+fn an_integrate_repair_s_commit_in_the_span_is_review_only_and_no_other_is() {
+    let done = |c: &str, more: Value| {
+        let mut line = json!({"event": "done", "base": "staged", "repair_of": "r9", "commit": c});
+        for (k, v) in more.as_object().unwrap() {
+            line[k] = v.clone();
+        }
+        line
+    };
+    let pool = [
+        done("second", json!({})),
+        done("first", json!({})),
+        done("off-the-span", json!({})),
+        done("handed-in", json!({"handed_in": true})),
+        done("at-origin", json!({"base": "origin"})),
+        done("no-repair", json!({"repair_of": null})),
+        done("moot", json!({"event": "moot"})),
+    ];
+    let span = [
+        "first",
+        "handed-in",
+        "at-origin",
+        "no-repair",
+        "moot",
+        "second",
+    ];
+    assert_eq!(repairs_in(&pool, || strings(&span)), ["first", "second"]);
+    let walked = || unreachable!("no repair's commit to look for");
+    assert!(repairs_in(&pool[3..], walked).is_empty());
+}
+
+// A dropped fix-up is voided: its check had answered the finding, which reads red again with the fix gone, the fix-up still spent.
+#[test]
+fn a_fix_up_a_hold_out_drops_is_voided_and_its_finding_is_red_again() {
+    use l7r_gate_reviews::reviews::tier_review::{self, State};
+    let b = bare("lane-snapshot-voided");
+    let l = b.lane();
+    let (change, fixed) = (sha("a"), sha("f"));
+    let lines = [
+        json!({"event": "finding", "batch": ID, "id": "f1", "commit": change, "class": "scope"}),
+        json!({"event": "reviewed", "batch": ID}),
+        json!({"event": "fixed", "batch": ID, "commit": fixed, "ids": ["f1"], "checked": true}),
+    ];
+    let text: String = lines.iter().map(|x| format!("{x}\n")).collect();
+    let at = tier_review::path(&b.common);
+    std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+    std::fs::write(at, text).unwrap();
+    let state = || tier_review::state(&tier_review::read(&b.common), ID);
+    assert_eq!(state(), State::Green);
+    let mut fix = fixup::Fix {
+        spent: true,
+        waiting: false,
+        commit: Some(fixed.clone()),
+    };
+    drop_fixup(&l, ID, &mut fix, true).unwrap();
+    assert!(matches!(state(), State::Red(open) if open[0].0 == "f1"));
+    assert!(fix.spent && fix.commit.is_none());
 }

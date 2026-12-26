@@ -251,6 +251,29 @@ fn a_batch_holding_a_change_main_lacks_is_not_superseded() {
     assert!(crate::log::read(t.path()).is_empty());
 }
 
+// Main is read where the session keeps it, in the coordinator's tree: a batch of a commit `origin/main` holds there is ended, and one
+// of a commit still ahead of it there is not.
+#[test]
+fn a_batch_whose_every_change_main_holds_in_the_coordinator_s_tree_is_superseded() {
+    let (_told, clone) = l7r_gate_task_tree::told::layout_world("lane-stuck-held");
+    let common = l7r_text::layout::common_dir(&clone).unwrap();
+    let l = lane_at(&common);
+    let at = |rev: &str| {
+        let sha = crate::run::git(&clone, &["rev-parse", rev]).1;
+        sha.trim().to_owned()
+    };
+    let (held, ahead) = (at("origin/main"), at("HEAD"));
+    let of = |changes: &[&str]| superseded_after(&l, &batch(changes, Vec::new()), Some(1.5));
+    assert_eq!(of(&[&held, &ahead]), Ok(false));
+    assert!(crate::log::read(&common).is_empty());
+    assert_eq!(of(&[&held]), Ok(true));
+    let landed = &crate::log::read(&common)[0];
+    assert_eq!(landed["ended"]["on_main"], json!([held]));
+    assert!(owed(&common)[0]["line"]
+        .to_string()
+        .contains("stopped at 1.5 minutes"));
+}
+
 // The end's one `landed` line, nothing landed by the lane, and its one `owed` line: the fix-up and its tree, the ejection that
 // stands, the gate main overtook. A batch with no fix-up asked is owed its review no more.
 #[test]

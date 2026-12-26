@@ -57,6 +57,7 @@
 // forms until `develop` or `origin/main` moves.
 
 use std::collections::BTreeMap;
+use std::ops::ControlFlow;
 use std::path::Path;
 
 use l7r_gate_land_base::branches::{self, short, DEVELOP};
@@ -185,7 +186,16 @@ fn of_snapshot(
 // asked no first pass (`hand_in::integrate`) because this review reads its list of decisions. So the review has to be told of it
 // here.
 fn review_only(common: &Path, dir: &Path, d: &str) -> Vec<String> {
-    let integrated: Vec<String> = crate::log::pool(common)
+    repairs_in(&crate::log::pool(common), || {
+        let span = format!("origin/main..{d}");
+        rev_list(dir, &["--topo-order", "--reverse", &span])
+    })
+}
+
+// [`review_only`] over the pool's log `pool`, the span's commits given by `chain`, which is asked only where the log holds such a
+// repair.
+fn repairs_in(pool: &[Value], chain: impl FnOnce() -> Vec<String>) -> Vec<String> {
+    let integrated: Vec<String> = pool
         .iter()
         .filter(|l| l["event"] == "done" && l["handed_in"] != true && l["base"] == "staged")
         .filter(|l| l["repair_of"].is_string())
@@ -194,11 +204,7 @@ fn review_only(common: &Path, dir: &Path, d: &str) -> Vec<String> {
     if integrated.is_empty() {
         return Vec::new();
     }
-    let chain = rev_list(
-        dir,
-        &["--topo-order", "--reverse", &format!("origin/main..{d}")],
-    );
-    chain
+    chain()
         .into_iter()
         .filter(|c| integrated.contains(c))
         .collect()
@@ -400,22 +406,33 @@ pub fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
             .to_owned();
         return alone::run(l, &b.id, &d);
     }
+    let all = super::all_hand_ins(l.common);
+    let coordinator = l.coordinator_tree();
+    let (d, changes) = taken_up(b, remaining, &all, |d, c| holds(&coordinator, d, c));
+    run(l, &b.id, &d, &changes)
+}
+
+// What [`again`] runs of `b`: the tip it last froze and those of its `remaining` changes, each a hand-in of `all`, that this tip
+// holds (`holds`, asked of the tip and a commit).
+fn taken_up(
+    b: &Batch,
+    remaining: &[String],
+    all: &[HandIn],
+    holds: impl Fn(&str, &str) -> bool,
+) -> (String, Vec<HandIn>) {
     let d = b
         .lines
         .iter()
         .rev()
         .find(|x| x["event"] == "snapshot" || x["event"] == "batch")
         .and_then(|x| x["snapshot"].as_str())
-        .unwrap_or_default()
-        .to_owned();
-    let all = super::all_hand_ins(l.common);
-    let coordinator = l.coordinator_tree();
-    let changes: Vec<HandIn> = remaining
+        .unwrap_or_default();
+    let changes = remaining
         .iter()
         .filter_map(|c| all.iter().find(|h| log::names(&h.commit, c)).cloned())
-        .filter(|h| holds(&coordinator, &d, &h.commit))
+        .filter(|h| holds(d, &h.commit))
         .collect();
-    run(l, &b.id, &d, &changes)
+    (d.to_owned(), changes)
 }
 
 // The hold that held changes out of a batch or ended it: its rows, the commands they name, the changes it held and its attempt file.
@@ -435,6 +452,26 @@ fn drop_fixup(l: &Lane, id: &str, fix: &mut fixup::Fix, dropped: bool) -> Result
         fix.drop_off(l, id)?;
     }
     Ok(())
+}
+
+// What `todo` comes to before an attempt, `on_main` the changes of it that `origin/main` holds by now, main having moved by another
+// route while the batch was open. Those are moved to `landed` with no gate. A batch whose every change is so ends at once, its
+// `candidate` never formed and never gated, so that it ejects nothing; else `candidate` is formed over the rest, and the batch ends
+// with its line where it gives one.
+fn readied(
+    (todo, landed): (&mut Vec<HandIn>, &mut Vec<String>),
+    on_main: &std::collections::BTreeSet<String>,
+    candidate: impl FnOnce(&[HandIn]) -> Result<Option<String>, String>,
+) -> Result<ControlFlow<Option<String>>, String> {
+    let (held, rest): (Vec<HandIn>, Vec<HandIn>) =
+        todo.drain(..).partition(|h| on_main.contains(&h.commit));
+    *todo = rest;
+    landed.extend(held.into_iter().map(|h| h.commit));
+    if todo.is_empty() {
+        return Ok(ControlFlow::Break(None));
+    }
+    let line = candidate(todo)?;
+    Ok(line.map_or(ControlFlow::Continue(()), |x| ControlFlow::Break(Some(x))))
 }
 
 // Steps 1 to 3 over the snapshot `d` of batch `id`'s `changes`, each attempt on the candidate as its ref stands (formed at `d`
@@ -468,22 +505,10 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
     let mut refused = false;
     while !todo.is_empty() && said.is_none() {
         tree = bring(l, id)?;
-        // A change that `origin/main` holds by now, main having moved by another route while the batch was open, is landed with no
-        // gate. A batch whose every change is so ends at once and is never gated, so that it ejects nothing.
         let on_main = log::landed_on(&tree, "HEAD", &todo, &log::read(l.common));
-        if !on_main.is_empty() {
-            landed.extend(
-                todo.iter()
-                    .map(|h| h.commit.clone())
-                    .filter(|c| on_main.contains(c)),
-            );
-            todo.retain(|h| !on_main.contains(&h.commit));
-            if todo.is_empty() {
-                break;
-            }
-        }
-        if let Some(line) = candidate(l, id, &tree, &d, &todo)? {
-            said = Some(line);
+        let form = |rest: &[HandIn]| candidate(l, id, &tree, &d, rest);
+        if let ControlFlow::Break(line) = readied((&mut todo, &mut landed), &on_main, form)? {
+            said = line;
             break;
         }
         let set: Vec<&HandIn> = todo.iter().collect();
@@ -668,11 +693,7 @@ fn held_out(
 ) -> Result<(), String> {
     let stopped: Vec<String> = waiting.iter().map(|&i| todo[i].commit.clone()).collect();
     let made = out::hold_out(l, id, tree, &stopped, fix.commit.as_deref())?;
-    // a fix-up that the candidate formed again could not take even hunk by hunk is dropped and its review voided
-    if made.dropped {
-        review::dropped(l, id, fix.commit.as_deref())?;
-        fix.drop_off(l, id)?;
-    }
+    drop_fixup(l, id, fix, made.dropped)?;
     left_out(todo, hold, &stopped, &made.built_on, new);
     Ok(())
 }

@@ -49,6 +49,11 @@ fn gap(file: &str) -> String {
     format!("{file} - lines no test reaches: 3\n")
 }
 
+// The reading of `reds` where each file's last writer is the change that holds it, and no fix-up has a red of its own.
+fn read_of(reds: &[Red], changes: &[Change]) -> Read {
+    Read::of(reds, changes, changes, Vec::new())
+}
+
 #[test]
 fn the_make_that_ended_with_no_exit_code_is_named_the_first_pass_first() {
     assert_eq!(no_exit(-1, -1), Some("make land's first pass"));
@@ -87,7 +92,7 @@ fn another_row_beside_the_own_one_still_refuses_and_a_red_gate_s_exit_stands() {
 
 #[test]
 fn a_red_review_s_units_join_the_gate_s_one_pass_reds_each_placed_on_its_change() {
-    let one = Read::of(&reds(&gap("a.txt")), &set("b.txt"), Vec::new());
+    let one = read_of(&reds(&gap("a.txt")), &set("b.txt"));
     let read = one.with(&vec![ride(Some(1), "review f1 scope")]);
     let both = ["a.txt cover-run", "review f1 scope"];
     assert_eq!(read.units, both);
@@ -96,7 +101,7 @@ fn a_red_review_s_units_join_the_gate_s_one_pass_reds_each_placed_on_its_change(
     let placed = Verdict::Placed(vec![on(0, &both[..1]), on(1, &both[1..])]);
     assert_eq!(read.verdict, placed);
     // a finding on the change the gate's red is placed on rides with it
-    let one = Read::of(&reds(&gap("a.txt")), &set("b.txt"), Vec::new());
+    let one = read_of(&reds(&gap("a.txt")), &set("b.txt"));
     let read = one.with(&vec![ride(Some(0), "review f1 scope")]);
     assert_eq!(read.verdict, Verdict::Placed(vec![on(0, &both)]));
 }
@@ -119,7 +124,7 @@ fn a_green_gate_leaves_the_review_s_units_alone_the_fix_up_s() {
 // The gate's red on a file no change holds: still all one pass's, its verdict unplaced.
 #[test]
 fn a_gate_red_placed_on_no_change_stays_unplaced_beside_the_finding_and_is_one_pass_s() {
-    let read = Read::of(&reds(&gap("z.txt")), &set("b.txt"), Vec::new());
+    let read = read_of(&reds(&gap("z.txt")), &set("b.txt"));
     let read = read.with(&vec![ride(Some(1), "review f1 scope")]);
     assert_eq!(read.verdict, Verdict::Unplaced);
     assert_eq!(read.one_pass, ["z.txt cover-run", "review f1 scope"]);
@@ -128,7 +133,7 @@ fn a_gate_red_placed_on_no_change_stays_unplaced_beside_the_finding_and_is_one_p
 #[test]
 fn a_finding_s_change_joins_the_candidates_of_a_gate_red_two_changes_touch() {
     let three = [set("a.txt").to_vec(), vec![change("T03", "c.txt")]].concat();
-    let read = Read::of(&reds(&gap("a.txt")), &three, Vec::new());
+    let read = read_of(&reds(&gap("a.txt")), &three);
     let rides = vec![
         ride(Some(2), "review f1 scope"),
         ride(Some(1), "review f2 scope"),
@@ -144,12 +149,12 @@ fn a_finding_s_change_joins_the_candidates_of_a_gate_red_two_changes_touch() {
 fn a_first_pass_s_refusal_beside_a_one_pass_red_is_read_at_that_attempt() {
     let row = "push-checks: an audit entry is owed";
     let text = refused(row) + &gap("a.txt");
-    let read = Read::of(&reds(&text), &set("b.txt"), Vec::new());
+    let read = read_of(&reds(&text), &set("b.txt"));
     let rows = vec![format!("first-pass {row}")];
     assert_eq!(read.refused, attribute::Refusal::Unnamed(rows));
     assert_eq!(after(2, &text, &read.refused), After::Refused);
     let named = "T01: tick: refused - its host's section carries no current CLEAR verdict";
-    let read = Read::of(&reds(&refused(named)), &set("b.txt"), Vec::new());
+    let read = read_of(&reds(&refused(named)), &set("b.txt"));
     let on = vec![(0, vec![named.to_owned()])];
     assert_eq!(read.refused, attribute::Refusal::Named(on));
 }
@@ -224,4 +229,25 @@ fn the_gate_beside_a_fix_up_s_check_keeps_a_file_of_its_own() {
     let second = super::super::beside_name("lane-1", 1, Some("abcdef0123456789"));
     assert_ne!(first, second);
     assert!(second.contains("abcdef0123"), "{second}");
+}
+
+// Two changes wrote the file a first-pass row's line is in: the row blames the one that wrote it last (`blamed`), and the gate's
+// own reds are still read against both.
+#[test]
+fn a_failing_line_under_a_red_review_blames_the_change_that_last_wrote_its_file() {
+    let wrote = |files: &[&str]| Change {
+        files: files.iter().map(|f| (*f).to_owned()).collect(),
+        tasks: Vec::new(),
+    };
+    let both = [wrote(&["f/a.md"]), wrote(&["f/a.md"])];
+    let last = [wrote(&[]), wrote(&["f/a.md"])];
+    let red = reds(&refused("push-checks: f/a.md:2: found wrong"));
+    let read = Read::of(&red, &both, &last, Vec::new());
+    let on = |refused: &attribute::Refusal| match refused {
+        attribute::Refusal::Named(named) => named.iter().map(|(i, _)| *i).collect(),
+        _ => Vec::new(),
+    };
+    assert_eq!(on(&read.refused), [1]);
+    assert_eq!(on(&read_of(&red, &both).refused), [0, 1]);
+    assert_eq!(read.verdict, attribute::attribute(&red, &both));
 }

@@ -266,3 +266,25 @@ impl Dispatching {
 }
 
 mod wake;
+
+// A first pass refused on spec-lint, its row cut so it names no path: the batch's one fix-up's while it is not spent, and its
+// entry's text the row whole, which the unit cuts. A row of the attempt that is not among the units is left out.
+#[test]
+fn a_cut_spec_lint_row_is_the_one_fix_up_s_and_its_entry_takes_it_whole() {
+    let t = TempDir::new("lane-fixup-refused");
+    let l = lane(t.path());
+    let spec_lint = "push-checks:  that measured it, or label it as a one-shot observation, `observed <YYYY-MM-DD>, method: <how it was measured>` in the same sentence or clause, e.g. `(observed 2026-11-27, method: a stopwatch)` | spec-lint: 1 finding(s). Each is a thing a review round would otherwise spend itself on (feature 236, the GM: mistakes caught early and cheaply). | audit-register: 77 entries well formed; the delta's 0 mechanism(s) each named by one | conflict-markers: none in 22343 tracked file(s) | record: builds cleanly (4426 page(s)) | money-candidates: 0 amount(s) owed a decision | glossary: in sync (2889 terms) | sync-with-main: spec-lint found something a review round would otherwise spend itself on (above) - feature 236, the GM: mistakes caught early and cheaply - it said: ot observation, `observed <YYYY-MM-DD>, method: <how it was measured>` in the same sentence or clause, e.g. `(observed 2026-11-27, method: a stopwatch)` | spec-lint: 1 finding(s). Each is a thing a review round would otherwise spend itself on (feature 236, the GM: mistakes caught early and cheaply).";
+    let text = row(&format!("{spec_lint}\n  entry-gate.sh: another row"));
+    let red = reds(&[], &row(spec_lint));
+    let out = redden(&red, &changes(&["a.txt", "b.txt"]));
+    let attribute::Refusal::Unnamed(rows) = attribute::refusal(&red, &changes(&["a.txt"])) else {
+        panic!("a row that names a change");
+    };
+    assert!(refused(&l, ID, &rows, &out));
+    let attempt = t.path().join("lane-9-1.log");
+    std::fs::write(&attempt, text).unwrap();
+    let whole = rows_whole(t.path(), &attempt.to_string_lossy(), &out.units);
+    assert_eq!(whole, spec_lint);
+    recorded(&l);
+    assert!(!refused(&l, ID, &rows, &out));
+}

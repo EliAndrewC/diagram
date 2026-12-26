@@ -45,7 +45,7 @@ use l7r_lane_facts::knobs::ReviewTier;
 use l7r_text::layout::log_path_in;
 use serde_json::{json, Value};
 
-use super::super::attempt::stopped_by;
+use super::super::attempt::{stopped_by, Stop};
 use super::super::seam::drive;
 use super::super::{
     attempt_file, attempt_named, change_of, fixup, in_tree, last_wrote, read_refusal, stopped,
@@ -235,17 +235,22 @@ pub(in crate::run) fn beside_gate(
         line[mark] = json!(true);
     }
     l.append(BESIDE, &line)?;
-    let batch = over
-        .then(|| {
-            log::batches(&log::read(l.common))
-                .into_iter()
-                .rev()
-                .find(|x| x.id == s.id)
-        })
-        .flatten();
-    batch.map_or(Ok(()), |b| {
-        fixup::stuck::superseded_after(l, &b, Some(minutes)).map(|_| ())
+    overtook(l, s.id, over, &|b| {
+        fixup::stuck::superseded_after(l, b, Some(minutes))
     })
+}
+
+// Batch `id` ended as superseded (`end`) where main took its every change while the gate beside its review ran (`over`); else
+// nothing, the batch still waiting on its review.
+fn overtook(
+    l: &Lane,
+    id: &str,
+    over: bool,
+    end: &dyn Fn(&Batch) -> Result<bool, String>,
+) -> Result<(), String> {
+    let of = || log::batches(&log::read(l.common));
+    let batch = over.then(|| of().into_iter().rev().find(|x| x.id == id));
+    batch.flatten().map_or(Ok(()), |b| end(&b).map(|_| ()))
 }
 
 // The file name of the gate beside batch `id`'s review, attempt `n`, or beside its fix-up `fixup`'s check ([`beside_gate`]).
@@ -402,10 +407,7 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     let done = gate_done(beside.as_ref(), (l, &watch), &env, file2, err2);
     let t1 = now_stamp(SystemTime::now());
     let at = attempt.to_string_lossy().into_owned();
-    if let Some(what) = gate::no_exit(first, done) {
-        let line = format!("lane: batch {}: {what} ended with no exit code at attempt {n} (it could not start, or was killed) - the runner stopped, the batch open: {at}", s.id);
-        return stopped(l, s.id, line);
-    }
+    exited(l, s.id, n, (first, done), &at)?;
     let output = std::fs::read_to_string(&attempt).unwrap_or_default();
     let events = log::lines_of(&log_path_in(s.tree, spec, l.env));
     // a hooks-test killed before its summary still names its red suites
@@ -422,11 +424,8 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     } else {
         let changes: Vec<Change> = todo.iter().map(|h| change_of(s.tree, h, mixed)).collect();
         let own = fixup::own(l, s.id, s.tree, &reds, &changes);
-        let mut read = Read::of(&reds, &changes, own);
-        // a failing line's file is its last writer's alone
-        let changes = last_wrote::narrowed(s.tree, &reds, &changes, &commits);
-        read.refused = attribute::refusal(&reds, &changes);
-        read
+        let blamed = last_wrote::narrowed(s.tree, &reds, &changes, &commits);
+        Read::of(&reds, &changes, &blamed, own)
     };
     let mut read = read.with(&rides);
     fixup::not_whole(&mut read.units, &mut read.one_pass, &reds, &output);
@@ -455,12 +454,35 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         lint: fixup::head::of(&reds),
         reds,
     };
-    // a refusal of the gate lock or the disk floor is no red; a first-pass refusal is read as `make land`'s is
-    match gate::after(code, &output, &read.refused) {
-        After::Stopped(stop) => stopped_by(l, (s.id, s.tree), n, &stop, &red.attempt),
+    let at = red.attempt.clone();
+    let wait = |stop: &Stop| stopped_by(l, (s.id, s.tree), n, stop, &at);
+    come_to(l, (s.id, s.tree), (code, &output), read.refused, red, &wait)
+}
+
+// What the gated attempt `red`, its make's exit `code` and `output`, comes to ([`gate::after`]): a refusal of the gate lock or the
+// disk floor is no red and is answered by `wait`; a first-pass refusal is read as `make land`'s is.
+fn come_to(
+    l: &Lane,
+    of: (&str, &Path),
+    (code, output): (i32, &str),
+    refused: attribute::Refusal,
+    red: Redden,
+    wait: &dyn Fn(&Stop) -> Result<Attempt, String>,
+) -> Result<Attempt, String> {
+    match gate::after(code, output, &refused) {
+        After::Stopped(stop) => wait(&stop),
         After::Red => Ok(Attempt::Red(red)),
-        After::Refused => read_refusal(l, (s.id, s.tree), (n, false), &output, read.refused, red),
+        After::Refused => read_refusal(l, of, (red.n, false), output, refused, red),
     }
+}
+
+// The runner stopped, batch `id` open, where a `make` of its attempt `n` (its file `at`) ended with no exit code: the first pass's
+// and the gate's are `codes`.
+fn exited(l: &Lane, id: &str, n: usize, codes: (i32, i32), at: &str) -> Result<(), String> {
+    let Some(what) = gate::no_exit(codes.0, codes.1) else {
+        return Ok(());
+    };
+    stopped(l, id, format!("lane: batch {id}: {what} ended with no exit code at attempt {n} (it could not start, or was killed) - the runner stopped, the batch open: {at}"))
 }
 
 // What snapshot `s`'s gate of attempt `n` over `todo` is told: `fixup::across::told`.
@@ -495,3 +517,6 @@ fn gate_done(
             .map_or(-1, |x| x.code().unwrap_or(-1)),
     }
 }
+
+#[cfg(test)]
+mod tests;
