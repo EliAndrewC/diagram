@@ -492,7 +492,9 @@ fn owed_rule(
             return Some(format!("PROMISED FOR LATER, NOT OWED: this turn puts {} one-off(s) off and the owed list holds {written} written this turn:\n{}\nOne each, even while a gate runs: make owe NOTE=\"<what>\" WHEN=\"<its trigger>\"\nAlready done? make stop-pass RULE=owed WHY=\"<2+ words, under 100 characters>\", nothing of it in the message.", mine.len(), listed(&mine)));
         }
     }
-    let late = owed::remind(clone, owed::now(), field(&event.input, "transcript_path"));
+    let transcript = field(&event.input, "transcript_path");
+    let reads = owed::reads::latest(clone, transcript);
+    let late = owed::remind(clone, owed::now(), transcript, &reads);
     if late.is_empty() {
         return None;
     }
@@ -601,7 +603,11 @@ fn promise_rule(
     block("not-enforced-unsaid", format!("PROMISE NOT ENFORCED, AND NOT SAID SO: escalation-check ruled that nothing enforces\n{}\nSay so in the final message in plain words: it is an intention and no guarantee.", loose.join("\n")))
 }
 
-// Every rule of this module on one Stop of the session; a subagent's message is never read.
+// One rule of the Stop: its refusal, or none.
+type Rule = fn(&[Hit], &Turn, &Event, &Session, &Path) -> Option<String>;
+
+// Every rule of this module on one Stop of the session, each timed as a part of its own, so that a slow Stop names the rule that spent
+// the time; a subagent's message is never read.
 pub(crate) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
     let input = &event.input;
     if !field(input, "agent_id").is_empty() {
@@ -621,18 +627,20 @@ pub(crate) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
             session,
         );
     }
-    let rules = [
-        owed_rule,
-        promise_rule,
-        defer::rule,
-        estimate::rule,
-        underway::rule,
-        landing::rule,
-        unfiled::rule,
+    let rules: [(&'static str, Rule); 7] = [
+        ("owed", owed_rule),
+        ("standing", promise_rule),
+        ("defer", defer::rule),
+        ("estimate", estimate::rule),
+        ("underway", underway::rule),
+        ("landing", landing::rule),
+        ("unfiled", unfiled::rule),
     ];
     rules
         .iter()
-        .filter_map(|rule| rule(&hits, &turn, event, session, clone))
+        .filter_map(|(name, rule)| {
+            l7r_hooks::protocol::timing::part(name, || rule(&hits, &turn, event, session, clone))
+        })
         .chain(retired(event, session, clone))
         .map(Answer::Refuse)
         .collect()

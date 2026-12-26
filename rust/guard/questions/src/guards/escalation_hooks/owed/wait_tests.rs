@@ -169,8 +169,8 @@ fn the_list_the_prompt_and_the_stop_name_an_item_whose_condition_holds() {
     has(&said, "#1 held");
     assert!(!said.contains("#2"), "{said}");
     // the Stop names it once its hold interval has passed, as a dated item
-    assert!(remind(&d, 86400, "").is_empty());
-    let late = remind(&d, 86400 + 3600, "");
+    assert!(remind(&d, 86400, "", &Reads::made(&d, "")).is_empty());
+    let late = remind(&d, 86400 + 3600, "", &Reads::made(&d, ""));
     assert_eq!(late.len(), 1);
     opens(&late[0], "#1 held");
 }

@@ -820,7 +820,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
             why.push('\n');
             why.push_str(unasked::MARKED);
         }
-        answers.extend(part("promise", || promise::stop(event, session, &clone)));
+        answers.extend(promise::stop(event, session, &clone));
         owed::reads::start(&clone, field(&event.input, "transcript_path"));
         answers
     } else if event.name == "SubagentStop" {
@@ -851,7 +851,7 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         } else {
             (Vec::new(), None)
         };
-        let reads = part("reads", || owed::reads::at_prompt(&clone, transcript));
+        let reads = part("reads", || owed::reads::latest(&clone, transcript));
         let lines: Vec<String> = [
             part("questions", || {
                 questions::note_now(&clone, prompt, (his, unstarted))

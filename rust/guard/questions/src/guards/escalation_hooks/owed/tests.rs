@@ -334,7 +334,7 @@ fn the_reminder_passes_an_item_a_running_agent_holds() {
         json!({"spawnDepth": 1, "description": "Measure it for owed #1"}).to_string(),
     )
     .unwrap();
-    let late = remind(&d, 86_400 * 30, &tr.to_string_lossy());
+    let late = remind(&d, 86_400 * 30, &tr.to_string_lossy(), &Reads::made(&d, ""));
     assert_eq!(late.len(), 1, "{late:?}");
     assert!(late[0].starts_with("#2 unheld"), "{late:?}");
 }
@@ -479,17 +479,17 @@ fn the_soft_cap_s_pause_names_a_due_item_once() {
         note(&d, &Reads::made(&d, "")).unwrap_or_default(),
         "owed: 2 open, none due - `make owed`"
     );
-    assert!(remind(&d, 86_400 * 30, "").is_empty());
+    assert!(remind(&d, 86_400 * 30, "", &Reads::made(&d, "")).is_empty());
     // the pause lifted, both are named again
     l7r_lane::pool_hold::resume(&common).unwrap();
-    assert_eq!(remind(&d, 86_400 * 30, "").len(), 2);
+    assert_eq!(remind(&d, 86_400 * 30, "", &Reads::made(&d, "")).len(), 2);
     assert!(note(&d, &Reads::made(&d, ""))
         .unwrap_or_default()
         .contains("#1 first"));
     // a new pause: named once more, at the Stop this time, and then not at the prompt
     l7r_lane::pool_hold::pause_as(&common, &pause("2026-12-21T10:00:00Z")).unwrap();
-    assert_eq!(remind(&d, 86_400 * 60, "").len(), 2);
-    assert!(remind(&d, 86_400 * 90, "").is_empty());
+    assert_eq!(remind(&d, 86_400 * 60, "", &Reads::made(&d, "")).len(), 2);
+    assert!(remind(&d, 86_400 * 90, "", &Reads::made(&d, "")).is_empty());
     assert!(!note(&d, &Reads::made(&d, ""))
         .unwrap_or_default()
         .contains("#1"));

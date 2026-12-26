@@ -28,7 +28,7 @@ use l7r_os::log;
 
 use l7r_base::state::field;
 pub(crate) use l7r_lane::owed_due::due;
-use l7r_lane::owed_due::{due_or_held, stamp};
+use l7r_lane::owed_due::stamp;
 use l7r_lane::wait_for;
 use l7r_lane_facts::wait_cond;
 use l7r_records::features::{task_file, task_view};
@@ -171,9 +171,9 @@ fn running(transcript: &str) -> Vec<String> {
 
 // The due open items written, or last named, a hold interval or more before `now`, but those a running agent of the session at
 // `transcript` holds ([`in_hand`]): each is marked named at `now` and returned as its line. The transcript is read only once an
-// item would be named.
+// item would be named. Which conditions hold is `reads`' to say, so that a Stop waits for no git run and no log.
 // PROCESS: GM_ESCALATIONS_FILTERED.one_off_owed
-pub(crate) fn remind(clone: &Path, now: u64, transcript: &str) -> Vec<String> {
+pub(crate) fn remind(clone: &Path, now: u64, transcript: &str, reads: &Reads) -> Vec<String> {
     let mut items = list(clone);
     let hold = hold_minutes() * 60;
     let capped = capped(clone);
@@ -181,11 +181,10 @@ pub(crate) fn remind(clone: &Path, now: u64, transcript: &str) -> Vec<String> {
     let mut briefs: Option<Vec<String>> = None;
     for (i, row) in items.iter_mut().enumerate() {
         let last = secs(row, "at").max(secs(row, "reminded"));
-        // the condition is read last, since reading it is a git run
         if field(row, "state") != "open"
             || now < last + hold
             || named_under(row, capped.as_deref())
-            || due_or_held(&dir(clone), row, now).is_none()
+            || !(due(row, now) || reads.held.contains(&(i + 1)))
         {
             continue;
         }

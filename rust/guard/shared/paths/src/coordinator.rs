@@ -7,6 +7,27 @@
 // (`rust/gate/crates/land_filing/src/file_staged.rs`). To add every changed file instead would sweep a spec that an agent is still writing
 // into the session's commit. The list is in the guard's library because both read it and the guard reaches no gate crate.
 
+// Git's pathspecs for every path [`kept`] can take, and some it does not: a caller asks git of these alone and [`kept_path`] of what comes
+// back, so that git looks at some 1,500 files and not at the whole tree. A file added to [`kept`] is added here too.
+// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
+pub const PATHSPECS: [&str; 15] = [
+    ":(glob)specs/**/tasks.md",
+    ":(glob)specs/**/request.md",
+    ":(glob)specs/**/queue.txt",
+    ":(glob)specs/**/tasks/*.md",
+    ":(glob)specs/**/request/*.md",
+    "docs/records/review-ledger",
+    ":(glob)docs/records/measurements/*/citation-trials/*.md",
+    "docs/process/reviewer-notes",
+    "docs/process/reviewer-notes.md",
+    "docs/process/coverage.jsonl",
+    "docs/process/coverage-rulings.jsonl",
+    "docs/process/audits/citation-trials",
+    "docs/process/audits/citation-trials.md",
+    "docs/settings/status-line.jinja",
+    ".settings/status-line.jinja",
+];
+
 // Whether the clone's file, by its path's components from the clone's root, is one the coordinating session keeps.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
 #[must_use]
@@ -100,6 +121,58 @@ mod tests {
         assert!(kept_path("specs/open/features/477-x/tasks.md"));
         assert!(kept_path("specs/closed/features/477-x/tasks/01-t01.md"));
         assert!(!kept_path("specs/open/features/477-x/plan/01-t01.md"));
+    }
+
+    // A kept file git is not asked of would pass the Stop unfiled, so each kind of [`kept`]'s is found by [`super::PATHSPECS`], in every
+    // place a feature may stand, and a file of the engine is not looked at. The real git reads them, since its globs are the question.
+    // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
+    #[test]
+    fn git_finds_every_kind_of_kept_file_by_the_pathspecs() {
+        let t = l7r_os::tempdir::TempDir::new("coordinator-pathspecs");
+        let git = |args: &[&str]| {
+            let mut run = std::process::Command::new("git");
+            let ran = run.arg("-C").arg(t.path()).args(args).output().unwrap();
+            assert!(ran.status.success(), "{args:?}");
+            String::from_utf8_lossy(&ran.stdout).into_owned()
+        };
+        let mut want: Vec<String> = [
+            "docs/process/audits/citation-trials.md",
+            "docs/process/audits/citation-trials/500-T58.md",
+            "docs/process/coverage-rulings.jsonl",
+            "docs/process/coverage.jsonl",
+            "docs/process/reviewer-notes.md",
+            "docs/process/reviewer-notes/part-1.md",
+            "docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md",
+            "docs/records/review-ledger/2026-12.md",
+            "docs/settings/status-line.jinja",
+            ".settings/status-line.jinja",
+        ]
+        .map(str::to_owned)
+        .to_vec();
+        for home in ["specs", "specs/open/features", "specs/closed/features"] {
+            for file in [
+                "tasks.md",
+                "request.md",
+                "queue.txt",
+                "tasks/01-t01.md",
+                "request/01-the-question.md",
+            ] {
+                want.push(format!("{home}/477-x/{file}"));
+            }
+        }
+        git(&["init", "-q"]);
+        for rel in want.iter().map(String::as_str).chain(["rust/lib.rs"]) {
+            let at = t.path().join(rel);
+            std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+            std::fs::write(at, "x").unwrap();
+        }
+        git(&["add", "-A", "-f"]);
+        let found = git(&[&["ls-files", "--"][..], &super::PATHSPECS[..]].concat());
+        let mut found: Vec<&str> = found.lines().collect();
+        found.sort_unstable();
+        want.sort_unstable();
+        assert_eq!(found, want);
+        assert!(want.iter().all(|rel| kept_path(rel)), "{want:?}");
     }
 
     // The session's own records, a queue line and a conversion's run figures, are kept; a file beside them, or one deeper, is not.

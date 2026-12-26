@@ -154,3 +154,15 @@
   - `measurements/results/2026-12-26T01-41-00Z/` - 624 of 2,024 lay in a stall. Outside one, `escalation-hooks` was slow in 11.7% of Stops and
     `check-bundle-hooks` in 4.1% of Agent calls, while the three hooks of the wakes stood at 0.03% to 0.4%.
 - **Reopens**: a wake for a hook with nothing to mend, or the GM saying himself that a hook is slow where no wake had said it.
+
+## The Stop reads no log for what is owed (2026-12-26, S1818)
+
+- **Weighed**: the conditions read faster at the Stop, read by the detached reading the prompt already goes by, or not asked at the Stop.
+- **Rejected**: read faster: the answer stands in two logs that change every minute, so nothing kept of them would serve the next Stop.
+- **Rejected**: not asked: a held condition the session was told of at no Stop would stand until it went idle.
+- **Taken**: `stop_reads_kept`. Beside it, under `stop_under_a_second`, the unfiled rule asks git of the paths it can name alone, and looks
+  for a running filing before it asks git anything. The rules leave a row each and the row `escalation-hooks/promise`, their sum, is gone.
+- **Measurements**: the coordinating session's 691 Stops in the day to 2026-12-26T02:40Z: the seven rules took 1.57 s on the median, a tenth
+  past 3.66. The first run in a new process, at a load near 30 to 40: the conditions 1.73 s before, 0.007 with the owed list after; the
+  unfiled rule's changed files 1.40 s before, 0.12 after (S1818's plan section says how each was read).
+- **Reopens**: `docs/process/audits/stop-rules-quick.md`'s figure, or an owed item whose condition held and that no Stop and no wake named.

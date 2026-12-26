@@ -33,10 +33,13 @@ sum. A guard that grows slow says nothing of it, and for a long time only a hand
     none is unexplained: no source gives a reason. A tool event's total is had only by timing the hook by hand.
 - `prompt_reads_after`: the GM waits at a prompt, and nobody waits after one. What is owed is nearly always the same as at the last
   turn's end, so the reading made there serves.
-  - The price is that a condition come true since the last reading is named one prompt later. The Stop still reads it, and the watchdog
-    wakes an idle session on it.
+  - The price is that a condition come true since the last reading is named one prompt later. The watchdog, which reads each condition
+    itself, wakes an idle session on it.
   - An item done or a ruling made since is not named, because the two small files are read at the prompt itself.
   - Ten minutes is a GUESS, far past the longest wait seen (12 s). Without it a broken maker would leave old readings standing, unseen.
+- `stop_reads_kept`: the GM waits at a turn's end too. Each Stop is a process of its own, so one that reads the conditions reads the pool's
+  log and the lane's whole every time, and most turns end with no condition come true.
+  - The price is that a condition come true within the turn holds the next Stop and not this one. The watchdog wakes the idle session on it.
 - `slow_hook_said`: three times the GM found the prompt slow himself and said so, while the rows held it.
   - Three seconds is a GUESS, the figure of the task that asked for it. A Stop's own second is stricter, and is passed so often on a
     loaded machine that a wake for it would say nothing new.

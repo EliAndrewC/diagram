@@ -18,6 +18,8 @@ It covers the hooks that run as a session's turn ends (`Stop`), and the timing o
 - `prompt_reads_after`: a prompt waits for no git run and no reading of the whole transcript to say what is owed. Each prompt and Stop of
   the coordinating session starts those readings beside itself, and a prompt takes the last ones kept. It makes them itself only where the
   ones asked for have not come in 10 minutes (`LOST_S`, a GUESS).
+- `stop_reads_kept`: a Stop goes by the same kept readings to say which owed items' conditions hold, and makes them itself in that same case
+  alone. It reads the owed list and the clock itself, so an item closed is not named and one due by its date is.
 - `slow_hook_said`: the coordinator's watchdog reads how long each hook ran and says one past 3 seconds (the knob
   `LANE_WATCHDOG_HOOK_S`, a GUESS) with its slowest step. A cause, an event with its tool and that step, is said once 3 of its slow runs
   (`SLOW_N`, a GUESS) in a day are 1% or more of its runs (`SHARE`, a GUESS), a run in a stall of the machine left out. One prompt of 10

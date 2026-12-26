@@ -1,18 +1,23 @@
-// The readings behind the prompt's lines on what is owed that take git runs or the session's whole transcript, made beside the
-// session and kept, so that a prompt waits for none of them.
+// The readings behind what a prompt and a Stop say of what is owed that take git runs or the session's whole transcript, made beside
+// the session and kept, so that neither waits for one.
 //
 // They are which open items' conditions hold, which due items a running agent has in hand, and which owed arbiter triggers are the
 // session's to rule. On 2026-12-25 they were 29 git runs and 0.6 to 0.9 s of a quiet minute, and 1.75 s on the median of a busy day,
 // 12 s at the worst, most of what the GM waited at a prompt.
 //
-// - Each prompt and each Stop of the session starts one reading, detached ([`start`]), so a prompt finds those of the last turn's end.
+// A Stop that read the conditions itself would read the pool's log and the lane's whole for them, each Stop being a process of its own:
+// 69 MB on 2026-12-26, 1.7 s of the wait at a turn's end.
+//
+// - Each prompt and each Stop of the session starts one reading, detached ([`start`]), so a prompt finds those of the last turn's end,
+//   and a Stop those of its turn's start.
 // - What a prompt reads itself is the owed list and the owed triggers, a small file each, and the clock: an item done or a trigger ruled
 //   since the reading is not named, and an item whose date has come is.
-// - A condition come true or a trigger owed since the reading is named one prompt later. A due item holds the Stop whatever is kept
-//   here, and the watchdog wakes an idle session on it.
-// - Where the readings asked for have not come in [`LOST_S`], their maker is broken, and the prompt makes them itself.
+// - A condition come true or a trigger owed since the reading is named one prompt or Stop later, and the watchdog, which reads each
+//   condition itself, wakes an idle session on it. An item due by its date holds the Stop whatever is kept here.
+// - Where the readings asked for have not come in [`LOST_S`], their maker is broken, and the prompt or the Stop makes them itself.
 //
 // PROCESS: STOP_HOOKS_TIME_BUDGET.prompt_reads_after
+// PROCESS: STOP_HOOKS_TIME_BUDGET.stop_reads_kept
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -32,7 +37,7 @@ const FILE: &str = "l7r-prompt-reads.json";
 // GUESS: how long a reading may be out before it is taken as lost, in seconds; the longest seen took 12.
 // PROCESS: STOP_HOOKS_TIME_BUDGET.prompt_reads_after
 pub(crate) const LOST_S: u64 = 600;
-// A test's seam: `now` makes the readings in the prompt and starts none.
+// A test's seam: `now` makes the readings in the prompt or the Stop and starts none.
 pub(crate) const HOW: &str = "L7R_PROMPT_READS";
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -104,8 +109,8 @@ fn lost(clone: &Path) -> bool {
     text.trim().parse().is_ok_and(|t: u64| now() >= t + LOST_S)
 }
 
-// The readings a prompt's lines go by: those kept, or made here where their maker is broken or a test asks it.
-pub(crate) fn at_prompt(clone: &Path, transcript: &str) -> Reads {
+// The readings a prompt's lines and a Stop go by: those kept, or made here where their maker is broken or a test asks it.
+pub(crate) fn latest(clone: &Path, transcript: &str) -> Reads {
     if !lost(clone) && l7r_text::env::opt(HOW).as_deref() != Some("now") {
         return Reads::kept(clone, transcript);
     }

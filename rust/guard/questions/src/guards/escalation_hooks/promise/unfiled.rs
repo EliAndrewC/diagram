@@ -144,9 +144,13 @@ fn owned(agents: &[Agent], path: &str) -> bool {
     agents.iter().any(|a| a.owns(path))
 }
 
-// The tracked files of `tree` changed since its HEAD that the coordinator keeps, but those one of `agents` owns.
+// The tracked files of `tree` changed since its HEAD that the coordinator keeps, but those one of `agents` owns. Git is asked of the
+// paths they can stand at alone: over the whole tree it looks at every file, 42,847 on 2026-12-26, 1.4 s where the machine had dropped
+// them from its memory, against some 1,500 files here.
 fn edits(tree: &Path, agents: &[Agent]) -> Vec<String> {
-    let out = git_stdout(tree, &["diff", "--no-renames", "--name-only", "HEAD"]);
+    let mut args = vec!["diff", "--no-renames", "--name-only", "HEAD", "--"];
+    args.extend(coordinator::PATHSPECS);
+    let out = git_stdout(tree, &args);
     out.lines()
         .filter(|p| coordinator::kept_path(p) && !owned(agents, p))
         .map(|p| format!("  {p}"))
@@ -197,6 +201,13 @@ pub(crate) fn rule(
     if tasks.iter().any(|t| files(t)) {
         return None;
     }
+    // a filing the session sends runs as a quiet job, which shows no make while it waits its turn or between two of them; asked
+    // before any git run, since it is a look at the processes alone
+    let proc = carried::proc();
+    if l7r_lane::quiet_job::running(layout.common(), &proc) || carried::makes(&proc, &tree, &FILERS)
+    {
+        return None;
+    }
     let transcript = field(input, "transcript_path");
     let each = tasks.iter().filter_map(|t| Agent::of(t, transcript));
     let agents: Vec<Agent> = each.collect();
@@ -215,13 +226,7 @@ pub(crate) fn rule(
             command = moves;
         }
     }
-    // a filing the session sends runs as a quiet job, which shows no make while it waits its turn or between two of them
-    let proc = carried::proc();
-    if open.is_empty()
-        || locked(&tree)
-        || carried::makes(&proc, &tree, &FILERS)
-        || l7r_lane::quiet_job::running(layout.common(), &proc)
-    {
+    if open.is_empty() || locked(&tree) {
         return None;
     }
     let shown = listed::capped_kept(&open, "  ", layout.common());

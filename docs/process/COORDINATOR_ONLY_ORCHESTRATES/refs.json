@@ -334,6 +334,10 @@
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`"
     },
     {
+      "file": "rust/guard/shared/paths/src/coordinator.rs",
+      "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`"
+    },
+    {
       "file": "rust/guard/shared/tree_walk/src/tree/written.rs",
       "citation": "// PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.git_discards`"
     },

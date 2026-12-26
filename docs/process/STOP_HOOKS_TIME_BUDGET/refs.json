@@ -50,6 +50,10 @@
       "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.prompt_reads_after"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/owed/reads.rs",
+      "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.stop_reads_kept"
+    },
+    {
       "file": "rust/guard/shared/base/src/transcript/backward.rs",
       "citation": "// PROCESS: STOP_HOOKS_TIME_BUDGET.other_hook_asked_why"
     },
@@ -101,6 +105,7 @@
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/audits/slow-hook-said.md",
+    "docs/process/audits/stop-rules-quick.md",
     "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/lane_watch/src/watchdog/hooks.rs",
     "rust/gate/crates/lane_watch/src/watchdog/hooks/runs.rs",
@@ -117,6 +122,10 @@
     "rust/guard/src/stop_budget.rs"
   ],
   "names": [
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
+      "name": "docs/process/audits/stop-rules-quick.md"
+    },
     {
       "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
       "name": "rust/guard/shared/hooks/src/protocol/timing.rs"
@@ -140,6 +149,10 @@
     {
       "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
       "name": "S1803"
+    },
+    {
+      "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
+      "name": "S1818"
     },
     {
       "file": "docs/process/STOP_HOOKS_TIME_BUDGET/history.md",
@@ -264,8 +277,20 @@
       "rule": "STOP_HOOKS_TIME_BUDGET.prompt_reads_after"
     },
     {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/owed/reads.rs",
+      "rule": "STOP_HOOKS_TIME_BUDGET.stop_reads_kept"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/owed/reads/tests.rs",
+      "rule": "STOP_HOOKS_TIME_BUDGET.guard_seconds_kept"
+    },
+    {
       "file": "rust/guard/questions/src/guards/escalation_hooks/owed/reads/tests.rs",
       "rule": "STOP_HOOKS_TIME_BUDGET.prompt_reads_after"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/owed/reads/tests.rs",
+      "rule": "STOP_HOOKS_TIME_BUDGET.stop_reads_kept"
     },
     {
       "file": "rust/guard/shared/base/src/transcript/backward.rs",
