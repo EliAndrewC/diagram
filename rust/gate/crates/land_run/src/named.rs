@@ -209,11 +209,14 @@ impl Land {
     }
 }
 
-// Why `task` of the feature `d` may not land for a file it names that HEAD lacks; '' where it may.
-pub fn refused(d: &Path, tasks_md: &str, task: &str, held: &Held) -> String {
-    // the whole plan, its rolled-over parts too
-    let plan = l7r_records::features::archive::plan_parts::full(d);
-    refusal(&missing(tasks_md, &plan, task, held))
+// The whole plan of the feature `d`, its rolled-over parts and each open task's own file too.
+pub(super) fn plan_of(d: &Path) -> String {
+    l7r_records::features::archive::plan_parts::full(d)
+}
+
+// Why `task` of the feature whose whole plan is `plan` may not land for a file it names that HEAD lacks; '' where it may.
+pub fn refused(plan: &str, tasks_md: &str, task: &str, held: &Held) -> String {
+    refusal(&missing(tasks_md, plan, task, held))
 }
 
 #[cfg(test)]

@@ -248,20 +248,22 @@ pub fn claims_mode(root: &Path) -> String {
     }
 }
 
-// Files `keys` into the feature being landed; what was done, or the error naming what to do instead. `here` reads the [`target`]:
-// `make claims-carry` hands in the one it already read to learn what is filed, since reading it again costs a merge base, a diff
-// and a listing of the tree.
+// Why no carried finding is filed while the claims switch stands at `report`; None at `clean`.
+fn refused_at_report(root: &Path) -> Option<String> {
+    (claims_mode(root) == "report").then(|| "the claims switch is at report: a carried finding is a row of `make claims-report`, filed nowhere (feature 445); `make claims-clean REASON=` when the claims are closed out".to_owned())
+}
+
+// Where a carry named for `feature` and its `task` files: the feature's directory and the task, or the refusal naming what to do
+// instead. Neither refusal depends on what is carried, so `make claims-carry` asks this before it reads a claim: a landing asks each
+// feature of its batch in turn, and all but one of them are refused here.
 // PROCESS: RESEARCH_CLAIMS_CHECKED.carried_filed
-pub fn carry(
+pub fn files_into(
     root: &Path,
-    here: &dyn Fn(&Path) -> Result<Option<PathBuf>, Fail>,
     feature: &str,
     task: &str,
-    keys: &[String],
-    ruling: &str,
-) -> Result<String, String> {
-    if claims_mode(root) == "report" {
-        return Err("the claims switch is at report: a carried finding is a row of `make claims-report`, filed nowhere (feature 445); `make claims-clean REASON=` when the claims are closed out".to_owned());
+) -> Result<Result<(PathBuf, String), String>, Fail> {
+    if let Some(why) = refused_at_report(root) {
+        return Ok(Err(why));
     }
     // a task the map of moved tasks names is read where it stands now
     let moved = l7r_records::features::moved::moved_to(root, feature, task);
@@ -269,7 +271,7 @@ pub fn carry(
         .as_ref()
         .map_or((feature, task), |(f, t)| (f.as_str(), t.as_str()));
     let mut d = crate::plan::resolve_feature(feature, root);
-    let here = here(root)?;
+    let here = target(root)?;
     let active = crate::plan::active_feature(root);
     if let (Some(dd), Some(h), Some(a)) = (&d, &here, &active) {
         if canon(dd) == canon(a) {
@@ -296,19 +298,24 @@ pub fn carry(
                     .into_owned()
             },
         );
-        return Err(format!(
+        return Ok(Err(format!(
             "a carried finding is filed only into {place} ({name}), not {feature}"
-        ));
+        )));
     }
-    let d = d.unwrap_or_default();
-    if !ruling.is_empty() && !ruled(&d, ruling) {
+    Ok(Ok((d.unwrap_or_default(), task.to_owned())))
+}
+
+// Files `keys` into the feature directory `d` that [`files_into`] gave; what was done, or the error naming what to do instead.
+// PROCESS: RESEARCH_CLAIMS_CHECKED.carried_filed
+pub fn carry(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<String, String> {
+    if !ruling.is_empty() && !ruled(d, ruling) {
         let name = d.file_name().unwrap_or_default().to_string_lossy();
         return Err(format!("RULING={ruling} is no trigger ruled on in {name} - name the round arbiter's recorded ruling that carried these findings"));
     }
     if keys.is_empty() {
         return Ok("claims-carry: no carried finding is unfiled".to_owned());
     }
-    file_keys(&d, task, keys, ruling)
+    file_keys(d, task, keys, ruling)
 }
 
 // The task line, or the title of a task's own file, `line` with `keys` carried into it by `by`.

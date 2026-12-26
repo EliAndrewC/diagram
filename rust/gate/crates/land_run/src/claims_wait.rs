@@ -130,10 +130,8 @@ impl Land {
                 && (out.contains("carry:") || out.contains("known:"))
                 && !["owed (", "introduced:"].iter().any(|w| out.contains(w))
             {
-                // a carry is filed, not waited on, in each feature landed
-                for d in dirs {
-                    self.file_carries(d)?;
-                }
+                // a carry is filed, not waited on
+                self.file_batch_carries(dirs)?;
                 self.file_known()?; // ...and a known drift recorded, not ruled on
                 (rc, out) = self.run(&[&gate], &env)?;
             }

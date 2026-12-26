@@ -47,6 +47,10 @@
     },
     {
       "file": "rust/gate/crates/claims/src/claims/carry.rs",
+      "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.carried_filed"
+    },
+    {
+      "file": "rust/gate/crates/claims/src/claims/carry.rs",
       "citation": "// PROCESS: RESEARCH_CLAIMS_CHECKED.introduced_refused"
     },
     {

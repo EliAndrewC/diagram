@@ -117,10 +117,22 @@ impl Land {
         String::new()
     }
 
-    // Every carried claims finding filed as an open task of the feature, and filed onto `staging`: asked in the first pass and
-    // again in the claims wait, where a round beside the gate can meet new carries.
+    // Every carried claims finding filed, for a landing of the features in `dirs`: asked in the first pass and again in the claims
+    // wait, where a round beside the gate can meet new carries. The findings are the whole delta's, so the first feature whose ask
+    // passes has filed every one of them, or found none, and no later feature is asked: an
+    // ask that is not refused reads every claim of the tree.
+    pub(super) fn file_batch_carries(&self, dirs: &[&Path]) -> Result<(), String> {
+        for d in dirs {
+            if self.file_carries(d)? {
+                break;
+            }
+        }
+        Ok(())
+    }
+
+    // The carried findings filed as an open task of the feature `d`, and filed onto `staging`; whether the ask passed.
     // PROCESS: RESEARCH_CLAIMS_CHECKED.carried_filed
-    pub(super) fn file_carries(&self, d: &Path) -> Result<(), String> {
+    pub(super) fn file_carries(&self, d: &Path) -> Result<bool, String> {
         let name = name_of(d);
         let num = name.split('-').next().unwrap_or_default();
         let (rc, out) = self.claims(&["carry", "--feature", num]);
@@ -148,7 +160,7 @@ impl Land {
                 &message,
             )?;
         }
-        Ok(())
+        Ok(rc == 0)
     }
 
     // Every known drift the claims gate would refuse as unrecorded, recorded with its task and filed onto
@@ -308,8 +320,8 @@ impl Land {
     ) -> Result<Vec<String>, String> {
         let base = self.hand_in.borrow().clone();
         // A tree whose history main no longer shares ([`super::parity`]) is said alone, before the pass writes anything: every
-        // other answer reads a delta, which needs a merge base, and the cure is a fresh worktree. Each check here is timed as a
-        // hand-in's `pass:<name>` phase line ([`Land::pass_step`])
+        // other answer reads a delta, which needs a merge base, and the cure is a fresh worktree. Each check here is timed by a
+        // `pass:<name>` phase line ([`Land::pass_step`])
         // PROCESS: UNRELATED_HISTORY_REFUSED.first_pass_says_it_alone
         let unrelated = self.pass_step("history", || self.unrelated_history())?;
         if !unrelated.is_empty() {
@@ -331,7 +343,9 @@ impl Land {
         // another writer's changes, named with an open builder handoff that names the clone; asked again before the push - but
         // not at hand-in, where the tree is the builder's own
         if base.is_none() {
-            let writer = self.writer_refusal(&super::groups::plain(groups))?;
+            let writer = self.pass_step("writer", || {
+                self.writer_refusal(&super::groups::plain(groups))
+            })?;
             if !writer.is_empty() {
                 stops.push(writer);
             }
@@ -350,7 +364,7 @@ impl Land {
         // order of landings is the lane's
         let mut first: Option<usize> = None;
         for (i, g) in groups.iter().enumerate().filter(|_| base.is_none()) {
-            let held = self.hold(g)?;
+            let held = self.pass_step("hold", || self.hold(g))?;
             if !held.is_empty() {
                 stops.push(format!("held by {held}"));
             } else if first.is_none() && self.ready.borrow().contains(&g.d) {
@@ -366,7 +380,9 @@ impl Land {
         // an open red-gate tripwire holds the gate, so it is asked here with the others, on a landing that runs one
         // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held
         if base.is_none() && !self.arbiter_ok && self.engine_delta()? {
-            let (rc, out) = self.run(&[&self.gate(), "arbiter", "gate-held"], &[])?;
+            let (rc, out) = self.pass_step("gate-held", || {
+                self.run(&[&self.gate(), "arbiter", "gate-held"], &[])
+            })?;
             if rc != 0 {
                 let out = strip(&out);
                 stops.push(
@@ -399,6 +415,8 @@ impl Land {
     ) -> Result<Vec<String>, String> {
         let (d, tasks) = (g.d.as_path(), g.tasks.as_slice());
         let text = super::tasks_read(d)?;
+        // the feature's whole plan, read once for all its tasks and only where one is asked of its files
+        let plan = std::cell::OnceCell::new();
         let mut by_why: Vec<(String, Vec<String>)> = Vec::new();
         let mut add = |why: String, task: &str| match by_why.iter_mut().find(|(w, _)| *w == why) {
             Some((_, ts)) => ts.push(g.token(task)),
@@ -455,7 +473,12 @@ impl Land {
             for why in [
                 self.phase_refusal(d, read, task)?,
                 self.open_claims_refusal(d, read, task)?,
-                super::named::refused(d, read, task, held),
+                super::named::refused(
+                    plan.get_or_init(|| super::named::plan_of(d)),
+                    read,
+                    task,
+                    held,
+                ),
             ] {
                 if !why.is_empty() {
                     add(why, task);
@@ -556,14 +579,13 @@ impl Land {
     // PROCESS: LANDING_WRITES_NO_TRACKED_FILE.rest_filed_to_staging
     fn records_on_the_way(&self, groups: &[Group]) -> Result<(), String> {
         for g in groups {
-            self.file_owed_rows(&g.d, &g.tasks)?;
+            self.pass_step("records:rows", || self.file_owed_rows(&g.d, &g.tasks))?;
         }
         // a claims finding outside the change is filed, not refused: every carried one becomes an open task, as `make
         // claims-carry` makes it by hand
-        for g in groups {
-            self.file_carries(&g.d)?;
-        }
-        self.file_known()
+        let dirs: Vec<&Path> = groups.iter().map(|g| g.d.as_path()).collect();
+        self.pass_step("records:carries", || self.file_batch_carries(&dirs))?;
+        self.pass_step("records:known", || self.file_known())
     }
 
     // A phase task (`phase: <stage>` in its lines) lands only with its checklist, `phases/<stage>.md`, holding every box of the

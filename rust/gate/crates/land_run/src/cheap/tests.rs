@@ -284,6 +284,29 @@ fn a_carry_that_names_no_feature_is_filed_into_this_one() {
     assert!(!fx.subjects().contains("filed as a task"));
 }
 
+// A batch of three features whose first ask passes asks the claims once, and one whose asks are refused asks each feature. It would
+// catch the ask of every feature of a batch, which read every claim of the tree each time.
+#[test]
+fn a_batch_s_carries_are_settled_by_the_first_ask_that_passes() {
+    let fx = fx("cheap-carry-batch");
+    let dirs = ["specs/449-x", "specs/450-y", "specs/451-z"].map(|d| fx.root.join(d));
+    let dirs: Vec<&Path> = dirs.iter().map(std::path::PathBuf::as_path).collect();
+    let asked = |code: i32| {
+        let reply = (code, "claims-carry: said\n".to_owned());
+        let mut claims = fx.answers.claims.borrow_mut();
+        claims.insert("carry".to_owned(), reply);
+        drop(claims);
+        fx.answers.asked.borrow_mut().clear();
+        fx.land.file_batch_carries(&dirs).unwrap();
+        fx.answers.asked.borrow().clone()
+    };
+    assert_eq!(asked(0), ["claims carry --feature 449"]);
+    assert_eq!(
+        asked(2),
+        ["449", "450", "451"].map(|n| format!("claims carry --feature {n}"))
+    );
+}
+
 // Asserts COVERAGE_FLOOR_FULL.exempt_record.
 #[test]
 fn a_stale_exempt_entry_is_named_and_the_record_s_failure_said() {

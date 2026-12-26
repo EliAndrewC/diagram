@@ -5,7 +5,7 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{
-    carry, claims_mode, every_unit_gone, file_into, file_keys, filed, key_of, open_ids,
+    carry, claims_mode, every_unit_gone, file_into, file_keys, filed, files_into, key_of, open_ids,
     recorded_known, rows, spec_glob, target, tasks, touches_engine,
 };
 use crate::claims::tests::{claims, commit_as_origin, fixture};
@@ -24,6 +24,18 @@ fn feature(root: &Path) {
         ".tooling/feature.json",
         "{\"feature_directory\": \"specs/406-other\"}",
     );
+}
+
+// The carry of `keys` named for `feature` and `task`, as `make claims-carry` asks it: where it files, then the filing.
+fn carry_to(
+    root: &Path,
+    feature: &str,
+    task: &str,
+    keys: &[String],
+    ruling: &str,
+) -> Result<String, String> {
+    let (d, task) = files_into(root, feature, task)??;
+    carry(&d, &task, keys, ruling)
 }
 
 fn index_set(root: &Path, key: &str, row: Value) {
@@ -124,7 +136,7 @@ fn filing_clean(tag: &str) -> l7r_os::tempdir::TempDir {
 fn a_carry_is_filed_only_where_the_switch_and_the_delta_allow() {
     // Asserts RESEARCH_CLAIMS_CHECKED.carried_filed.
     let root = filing("claims-carry-file");
-    assert!(carry(&root, &target, "405", "", &["k".into()], "")
+    assert!(carry_to(&root, "405", "", &["k".into()], "")
         .unwrap_err()
         .contains("the claims switch is at report"));
     put(
@@ -133,14 +145,14 @@ fn a_carry_is_filed_only_where_the_switch_and_the_delta_allow() {
         "{\"claims\": {\"state\": \"clean\"}}",
     );
     assert!(!touches_engine(&root));
-    assert!(carry(&root, &target, "405", "", &["k".into()], "ask:none")
+    assert!(carry_to(&root, "405", "", &["k".into()], "ask:none")
         .unwrap_err()
         .contains("RULING=ask:none is no trigger ruled on in 405-claims"));
     assert_eq!(
-        carry(&root, &target, "405", "", &[], "ask:x").unwrap(),
+        carry_to(&root, "405", "", &[], "ask:x").unwrap(),
         "claims-carry: no carried finding is unfiled"
     );
-    assert!(carry(&root, &target, "405", "T03", &["k".into()], "ask:x")
+    assert!(carry_to(&root, "405", "T03", &["k".into()], "ask:x")
         .unwrap()
         .contains("1 finding(s) filed into 405-claims T03"));
     let text = std::fs::read_to_string(root.join("specs/405-claims/tasks.md")).unwrap();
@@ -156,19 +168,19 @@ fn a_carry_is_filed_only_where_the_switch_and_the_delta_allow() {
         "specs/405-claims/tasks-done.md",
         "- [x] T04 archived\n",
     );
-    assert!(carry(&root, &target, "405", "T04", &["k".into()], "ask:x")
+    assert!(carry_to(&root, "405", "T04", &["k".into()], "ask:x")
         .unwrap_err()
         .contains("T04 is ticked"));
-    assert!(carry(&root, &target, "405", "", &["k2".into()], "")
+    assert!(carry_to(&root, "405", "", &["k2".into()], "")
         .unwrap()
         .contains("filed into 405-claims T05"));
     // the finding stands in a file of its own, no line written, and its id is the next one's to pass
     let own = std::fs::read_to_string(root.join("specs/405-claims/tasks/F405.T05.md")).unwrap();
     assert!(own.contains("re-check each: k2 [lands-open]\n"), "{own}");
-    assert!(carry(&root, &target, "406", "", &["k3".into()], "")
+    assert!(carry_to(&root, "406", "", &["k3".into()], "")
         .unwrap()
         .contains("filed into 405-claims T06; commit tasks/F405.T06.md and claims-carried.jsonl"));
-    assert!(carry(&root, &target, "999", "", &["k".into()], "").unwrap_err().contains("filed only into the claims feature's - this delta holds no engine code (405-claims), not 999"));
+    assert!(carry_to(&root, "999", "", &["k".into()], "").unwrap_err().contains("filed only into the claims feature's - this delta holds no engine code (405-claims), not 999"));
 }
 
 #[test]
@@ -177,11 +189,11 @@ fn a_delta_with_engine_code_files_into_the_active_feature() {
     let root = filing_clean("claims-carry-engine");
     put(&root, "rust/phases/src/new.rs", "pub fn x() {}\n");
     assert!(touches_engine(&root));
-    assert!(carry(&root, &target, "405", "", &["k".into()], "")
+    assert!(carry_to(&root, "405", "", &["k".into()], "")
         .unwrap_err()
         .contains("filed only into the active task's (406-other), not 405"));
     put(&root, "specs/406-other/tasks.md", "- [ ] T01 open\n");
-    assert!(carry(&root, &target, "406", "", &["k".into()], "")
+    assert!(carry_to(&root, "406", "", &["k".into()], "")
         .unwrap()
         .contains("filed into 406-other T02"));
 }
@@ -229,7 +241,7 @@ fn a_comment_or_an_added_module_is_engine_code_and_a_python_file_is_not() {
     put(&root, ".tooling/feature.json", "{}");
     std::fs::remove_file(root.join("rust/phases/src/added.rs")).unwrap();
     put(&root, "rust/phases/src/new.rs", "pub fn x() {}\n");
-    assert!(carry(&root, &target, "405", "", &["k".into()], "")
+    assert!(carry_to(&root, "405", "", &["k".into()], "")
         .unwrap_err()
         .contains("(none: `make task-start F=<n> T=<Txx>` first), not 405"));
 }
@@ -313,6 +325,30 @@ fn known_recorded(tag: &str) -> l7r_os::tempdir::TempDir {
     put(&root, "specs/405-claims/tasks.md", KNOWN_TASKS);
     put(&root, "specs/405-claims/gm-review.jsonl", KNOWN_ROW);
     root
+}
+
+// The refusal at `report`, and at `clean` that of a feature the finding does not go into, are said without a claim read: the source
+// here is no text, which a reading fails on, as the ask of the right feature does. What this would catch: a landing's batch reading
+// every claim of the tree once for each feature it asks.
+#[test]
+fn a_refused_carry_reads_no_claim() {
+    let root = pushed("claims-carry-unread");
+    std::fs::write(root.join("rust/phases/src/lib.rs"), [0xff, 0xfe]).unwrap();
+    let ask = |state: &str, feature: &str| {
+        let set = format!("{{\"claims\": {{\"state\": \"{state}\"}}}}");
+        put(&root, "docs/settings/switches.json", &set);
+        claims(&root, &["carry", "--feature", feature])
+    };
+    let refused = |state: &str, said: &str| {
+        let got = ask(state, "405");
+        assert_eq!(got.code, 2, "{}", got.stderr);
+        assert!(got.stderr.contains(said), "{}", got.stderr);
+    };
+    refused("report", "claims-carry: the claims switch is at report");
+    refused("clean", "filed only into the active task's (406-other)");
+    let read = ask("clean", "406");
+    assert!(!read.stderr.contains("filed only"), "{}", read.stderr);
+    assert_ne!(read.code, 0, "{}", read.stdout);
 }
 
 #[test]
@@ -594,7 +630,7 @@ fn a_carry_naming_a_moved_task_is_filed_under_its_new_reference() {
         l7r_records::features::moved::MAP,
         "398 T9\t405 T03\t2026-12-17\n",
     );
-    assert!(carry(&root, &target, "398", "T9", &["k".into()], "ask:x")
+    assert!(carry_to(&root, "398", "T9", &["k".into()], "ask:x")
         .unwrap()
         .contains("1 finding(s) filed into 405-claims T03"));
 }

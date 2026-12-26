@@ -695,13 +695,15 @@ fn carry_cmd(root: &Path, p: &Parsed, o: &mut Out) -> Result<i32, Fail> {
         if keys_text.is_empty() != ruling.is_empty() {
             return Ok(Err("KEYS= and RULING= go together: the findings a round-arbiter ruling carried, and that ruling's trigger".to_owned()));
         }
-        let mut here = None;
+        let (feature, task) = (p.text("--feature", ""), p.text("--task", ""));
+        let (into, task) = match super::carry::files_into(root, feature, task)? {
+            Ok(found) => found,
+            Err(why) => return Ok(Err(why)),
+        };
         let keys: Vec<String> = if keys_text.is_empty() {
             let at = reading(root)?;
             let (_, _, _, carried) = classified(root, &at)?;
-            let target = super::carry::target(root)?;
-            let done = super::carry::filed(target.as_deref())?;
-            here = Some(target);
+            let done = super::carry::filed(Some(&into))?;
             carried
                 .into_iter()
                 .map(|(k, _)| k)
@@ -715,18 +717,7 @@ fn carry_cmd(root: &Path, p: &Parsed, o: &mut Out) -> Result<i32, Fail> {
                 .map(str::to_owned)
                 .collect()
         };
-        let read = |r: &Path| match &here {
-            Some(t) => Ok(t.clone()),
-            None => super::carry::target(r),
-        };
-        Ok(carry(
-            root,
-            &read,
-            p.text("--feature", ""),
-            p.text("--task", ""),
-            &keys,
-            ruling,
-        ))
+        Ok(carry(&into, &task, &keys, ruling))
     })()?;
     match attempt {
         Ok(said) => {

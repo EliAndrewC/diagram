@@ -7,7 +7,9 @@
 //
 // Every part of the landing is booked to one step:
 // - `carry`: the landed tasks' done commits HEAD lacks, carried first ([`super::carry_done`]) - written only where one waits;
-// - `cheap`: the first pass (every cheap refusal, [`super::cheap`]);
+// - `cheap`: the first pass (every cheap refusal, [`super::cheap`]), and inside its span one line a check, `pass:<name>`
+//   ([`Land::pass_step`]), as a hand-in's has, with the checks a landing alone asks: `writer`, `hold` and `gate-held`.
+//   `task-rows`, `records:rows`, `ledger` and `hold` are asked of one feature of the batch at a time, a line each;
 // - `gate`: the second pass whole ([`super::long_runs`]) - the delta's engine reads, the green-gate stamp, the gates it names or
 //   the machinery's guard suites, a landing cohort run alone, what they regenerated filed, the work-budget review;
 // - `cohort`: `make cohort-landing`, beside the gate or after it - inside the `gate` line's span, never past it;
@@ -131,7 +133,8 @@ impl Land {
 //
 // Where `first-pass` is the landing's first pass whole, there is one line a check inside its span, `pass:<name>`
 // ([`Land::pass_step`]): `history`, `task-rows`, `records`, `coverage-exempt`, `ledger`, `others`, each gate by its script's
-// name, and `push-checks`.
+// name, and `push-checks`. The parts of `records` have a line each inside its span: `records:rows`, `records:carries` and
+// `records:known`. A landing's own first pass writes the same lines under `land` (above).
 //
 // Inside some steps' spans there is one line a part, `<step>:<part>`, each code 0 (`Found::part`), written just before its
 // step's. The time of these steps does not follow the size of the work, so their own line could not say which part ran long:
@@ -184,7 +187,7 @@ pub fn hand_in_span(
 }
 
 impl Land {
-    // One check of the first pass timed where the pass is a hand-in's: its `pass:<name>` line, code 1 where it raised.
+    // One check of the first pass timed: its `pass:<name>` line, code 1 where it raised.
     pub(super) fn pass_step<T>(
         &self,
         name: &str,
@@ -196,19 +199,16 @@ impl Land {
         done
     }
 
-    // A first-pass check's line, where the pass is a hand-in's.
+    // A first-pass check's line, a hand-in's or a landing's own. A check asked once a feature of the batch writes a line for each.
     pub(super) fn pass_line(&self, name: &str, began: SystemTime, code: i32) {
-        if self.hand_in.borrow().is_some() {
-            let tasks = self.landing_tasks.borrow();
-            let feature = self.landing_feature.borrow();
-            hand_in_line(
-                &self.root,
-                (&feature, &tasks),
-                &format!("pass:{name}"),
-                began,
-                code,
-            );
+        let step = format!("pass:{name}");
+        if self.hand_in.borrow().is_none() {
+            self.phase_line(&step, began, code);
+            return;
         }
+        let tasks = self.landing_tasks.borrow();
+        let feature = self.landing_feature.borrow();
+        hand_in_line(&self.root, (&feature, &tasks), &step, began, code);
     }
 }
 

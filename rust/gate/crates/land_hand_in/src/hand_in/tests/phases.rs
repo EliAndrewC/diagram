@@ -231,6 +231,9 @@ fn each_check_of_a_hand_in_s_first_pass_writes_its_line_by_name_and_a_refusing_g
         named(&[
             ("pass:history", 0),
             ("pass:task-rows", 0),
+            ("pass:records:rows", 0),
+            ("pass:records:carries", 0),
+            ("pass:records:known", 0),
             ("pass:records", 0),
             ("pass:coverage-exempt", 0),
             ("pass:ledger", 0),
@@ -252,8 +255,9 @@ fn each_check_of_a_hand_in_s_first_pass_writes_its_line_by_name_and_a_refusing_g
     assert_eq!(found["feature"].as_str(), Some("449-x"));
 }
 
+// A landing's own first pass files its checks under `land`, never as a hand-in's: a reader of the hand-ins counts none of them.
 #[test]
-fn a_landing_s_own_first_pass_writes_no_pass_line() {
+fn a_landing_s_own_first_pass_writes_no_hand_in_line() {
     let (fx, _tree) = at_hand_in("hand-in-phases-landing");
     let d = fx.root.join("specs/449-x");
     let _ = fx.land.cheap_refusals(
@@ -263,7 +267,9 @@ fn a_landing_s_own_first_pass_writes_no_pass_line() {
         &super::super::Pass::Landing,
         None,
     );
-    assert_eq!(steps(&fx.root), Vec::new());
+    let all = lines(&fx.root);
+    assert!(all.iter().any(|l| l["step"] == "pass:history"), "{all:?}");
+    assert!(all.iter().all(|l| l["src"] == "land"), "{all:?}");
 }
 
 #[test]

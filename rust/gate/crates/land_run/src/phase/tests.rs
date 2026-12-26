@@ -12,7 +12,7 @@ use super::super::tests::{fx, given, tool, Fx, NOTE};
 
 // Every landing line in the tree's event logs, in the order written. Every log is read, since a line is filed in its task's
 // feature's log or else in the process's.
-fn lines(root: &Path) -> Vec<Value> {
+fn every(root: &Path) -> Vec<Value> {
     let mut logs: Vec<PathBuf> = std::fs::read_dir(root.join(".git/l7r-events"))
         .into_iter()
         .flatten()
@@ -30,6 +30,13 @@ fn lines(root: &Path) -> Vec<Value> {
         })
         .filter(|v| v["ev"] == "Phase" && v["src"] == "land")
         .collect()
+}
+
+// The landing's steps' lines, without its first pass's checks (`pass:<name>`).
+fn lines(root: &Path) -> Vec<Value> {
+    let mut all = every(root);
+    all.retain(|l| !l["step"].as_str().unwrap_or_default().starts_with("pass:"));
+    all
 }
 
 // The steps written, each with its code.
@@ -120,6 +127,49 @@ fn a_clean_landing_writes_each_step_in_order_and_its_end() {
         .all(|l| l.get("tasks").is_none()));
 }
 
+// Each check of a landing's first pass writes its own line under `land`, filed with the landing's task inside the `cheap` line's
+// span: a first pass that ran long says which check it was.
+#[test]
+fn each_check_of_a_landing_s_first_pass_writes_its_line() {
+    let fx = fx("phase-pass");
+    assert_eq!(landing(&fx, &["T1"]), Ok(0));
+    let all = every(&fx.root);
+    let (pass, rest): (Vec<&Value>, Vec<&Value>) = all
+        .iter()
+        .partition(|l| l["step"].as_str().unwrap().starts_with("pass:"));
+    let named: Vec<&str> = pass
+        .iter()
+        .map(|l| &l["step"].as_str().unwrap()["pass:".len()..])
+        .collect();
+    assert_eq!(
+        named,
+        [
+            "history",
+            "task-rows",
+            "records:rows",
+            "records:carries",
+            "records:known",
+            "records",
+            "coverage-exempt",
+            "writer",
+            "ledger",
+            "hold",
+            "others",
+            "claims-gate.sh",
+            "review-gate.sh",
+            "plan-gate.sh",
+            "entry-gate.sh",
+            "push-checks"
+        ]
+    );
+    let cheap = rest.iter().find(|l| l["step"] == "cheap").unwrap();
+    let at = |l: &Value, k: &str| l[k].as_str().unwrap().to_owned();
+    for l in pass {
+        assert_eq!((&l["src"], &l["task"]), (&cheap["src"], &cheap["task"]));
+        assert!(at(l, "t0") >= at(cheap, "t0") && at(l, "t1") <= at(cheap, "t1"));
+    }
+}
+
 #[test]
 fn a_refused_first_pass_writes_its_line_and_the_end_with_its_code() {
     let fx = fx("phase-cheap");
@@ -146,7 +196,9 @@ fn the_lines_are_filed_in_the_landed_feature_even_unstarted() {
         .lines()
         .map(|l| serde_json::from_str(l).unwrap())
         .collect();
-    assert_eq!(filed.len(), 2);
+    // every line the landing wrote, its first pass's checks too
+    assert_eq!(filed.len(), every(&fx.root).len());
+    assert_eq!(steps(&fx.root), [s("cheap", 2), s("end", 2)]);
     assert!(filed
         .iter()
         .all(|l| l.get("fallback").is_none() && l["task"] == "T1"));

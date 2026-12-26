@@ -145,5 +145,5 @@ fn a_section_in_a_rolled_over_part_is_read() {
         "<!-- Part 1 -->\n\n### T3 (why)\n\n- `rust/one.rs`, new\n",
     )
     .unwrap();
-    assert!(super::refused(d, "", "T3", &tree(&[])).contains("`rust/one.rs`"));
+    assert!(super::refused(&super::plan_of(d), "", "T3", &tree(&[])).contains("`rust/one.rs`"));
 }
