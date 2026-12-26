@@ -1,32 +1,41 @@
-// PROCESS: RUST_BUILD_SETTINGS.first_build_shared
-// A TASK'S FIRST BUILD FROM THE OTHER TREES' (a trial, S1527). Each tree has a target directory of its own, so a task that takes a newer
-// staging compiles crates another tree has compiled at the same content. For that build alone, cargo is given a compiler wrapper
-// (`RUSTC_WRAPPER`, sccache, pinned in `scripts/container/sccache.pin`) over one cache for all trees. A build served so took 61% less
-// CPU; one that found nothing, 14% more, which is why no later build has it
-// (`docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/results.md`).
+// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
+// ONE COMPILER CACHE FOR ALL TREES (S1527; finished by S1947). Each tree has a target directory of its own, so a task that takes a newer
+// base would compile again every library that moved with it. Cargo is given a compiler wrapper (`RUSTC_WRAPPER`, sccache, pinned in
+// `scripts/container/sccache.pin`) over one cache, so that a builder compiles only what its own task changed.
 //
-// WHICH BUILD: a wide one (`cargo test --no-run`, `cargo check`) of the first run that makes one since the task took its pool tree, by
-// the registry's `since`. That run writes the `since` to [`MARK`] in the target directory as it ends, so one killed leaves the next
-// first. A tree no task holds has none (a free one, the lane's, the correctness tier's); nor does a build that runs its tests, which
-// would read the wrapper as theirs. Cargo does not count the wrapper as a change, so the builds after it compile nothing again.
+// WHO FILLS IT: promotion. Its tree's builds go through the cache, and once its tests are green, before `develop` moves, it compiles the
+// libraries no test of the batch asked for (`fill.rs`). So `develop`'s tip, which trees are handed out at, stands in the cache whole.
+//
+// WHO READS IT: every wide build (`cargo test --no-run`, `cargo check`) of a tree a task holds. A build that found nothing cost 14% more
+// CPU (`docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/results.md`), so the crates the task
+// changed, and those built on them, are compiled past it ([`own_crates`]): no other tree has them. A changed test file is no change of
+// its library. A build that runs its tests has no wrapper, which they would read as theirs; nor has a tree no task holds.
 //
 // ONE PATH IN EVERY TREE'S LIBRARIES (S1572): the key of a crate holds the bytes of the libraries it is built on, and a library names
-// the files it came from, so libraries two trees had each compiled for themselves were never the same and 1.1% was served. Every
-// compile of a tree a task holds, not the first build's alone, goes through [`WRAPPER`], which has the compiler write `.` for the tree
-// and `./target` for its target directory. A target directory older than that has its fingerprints taken out once ([`ONE_PATH`]), so
-// that cargo compiles all of it again in place
-// (`docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s1572-shared-cache-misses/results.md`).
+// the files it came from, so two trees' libraries differed. Every compile of such a tree goes through [`WRAPPER`], which has the compiler
+// write `.` for the tree and `./target` for its target directory. EVERY one: a crate built alone, a lint and a tool made from the
+// tests' libraries (`l7r-gate.sh`, `l7r-guard.sh`) too. Until S1947 those three went without it, and 17 to 74% of the libraries six
+// trees had compiled since held their tree's path. A target directory older than that is given up once, as a run begins
+// ([`Shared::began`]): its fingerprints, so that cargo builds all of it again in place, and the short lane's keys, which say it stands.
+//
+// ONE KEY WHOEVER ASKS: sccache keys a crate by every `CARGO_` variable, and cargo marks the crates a call names
+// (`CARGO_PRIMARY_PACKAGE`, `CARGO_SBOM_PATH`), so a library filled by its name was missed by each build that only depends on it: 35 of
+// 76 served, every library the same bytes (S1947's trial). The wrapper takes those of the call out ([`UNKEYED`]) where the cache is asked.
+//
+// A TOOL A BUILDER BUILDS READS IT TOO ([`TOOL`]): the two launchers ask this step for the settings of their one cargo call before it,
+// and for its end after it. 121 such builds took 213 minutes in the builders' trees on 2026-12-26 from 08:00Z to 15:30Z, most of it on
+// libraries another tree had compiled.
 //
 // THE COMPILER TOKENS: `SCCACHE_CLIENT_SIDE` compiles in the wrapper cargo started, so a compile is cargo's own descendant, holds the
 // token cargo took for it, names the build's fifo and ends with the build. The server only reads and writes the cache.
 //
-// ONE SERVER A RUN, on a socket of its own, started by the first build that asks once it holds its place (a server reads the cache's
-// listing once, as it starts) and stopped as the run ends: so its counts are the run's alone, written as one `Phase` line ([`STEP`],
-// `hits` and `misses`), by which the trial is judged. Where it is not installed or does not start, the build is a plain one.
+// ONE SERVER A RUN, on a socket of its own, started by the first build that asks once it holds its place (0.04 s) and stopped as the
+// run ends: so its counts are the run's alone, written as one `Phase` line ([`STEP`], `hits` and `misses`). A task's are of the crates it did
+// not change, so `hits` of the two is the share of them served. Where the cache is not installed or does not start, a build is a plain one.
 //
 // Back-out: `echo off > ~/.cache/l7r-build-slots/shared-build`.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::SystemTime;
@@ -35,40 +44,48 @@ use l7r_os::tempdir::TempDir;
 use l7r_text::builder_pool;
 use serde_json::{json, Value};
 
+use super::kept::{alone, built_from, rel_dir};
 use super::run::{run, Ran};
-use super::World;
+use super::{changed, cover, crates, start, Reply, World};
 
 pub(super) const STEP: &str = "shared-build";
 // The back-out's file, beside the build slots.
 pub(super) const FILE: &str = "shared-build";
-// The `since` of the last task whose first build this target directory has had.
-pub(super) const MARK: &str = "shared-build.json";
-// The compiler wrapper of every such compile, in the target directory; it runs the cache where [`CACHE`] names one.
+// The compiler wrapper of every such compile, in the target directory; it runs the cache where [`CACHE`] names one, but for a crate of [`OWN`].
 pub(super) const WRAPPER: &str = "one-path.sh";
 const CACHE: &str = "L7R_COMPILE_CACHE";
+const OWN: &str = "L7R_OWN_CRATES";
+// `tool-cache on` prints the settings of a cargo build the caller makes itself, a line each, its server left running; `tool-cache off
+// <socket>` stops that server and writes the build's counts. The kept program answers, so a launcher does without where it says nothing.
+pub(super) const TOOL: &str = "tool-cache";
+const SOCKET: &str = "SCCACHE_SERVER_UDS";
+// What cargo says of its own call, not of the crate, which the cache would put in the key ([`WRAPPER`]).
+const UNKEYED: &str = "CARGO_PRIMARY_PACKAGE CARGO_SBOM_PATH CARGO_LOG CARGO_HOME";
 // Left in a target directory once everything in it is compiled through the wrapper.
-pub(super) const ONE_PATH: &str = "one-path";
+pub(super) const ONE_PATH: &str = "one-path-everywhere";
 const PIN: &str = include_str!("../../../../../../scripts/container/sccache.pin");
 // The seconds a server with nothing asked of it lives, where a killed run left it: past the longest single compile (GUESS).
 const IDLE: &str = "1800";
 
-// A run's use of the shared cache: none; or its compiles made shareable, and the cache its task's first build starts.
+// A run's use of the shared cache: none; or a task's, or promotion's.
 #[derive(Default)]
 pub(super) struct Shared {
-    held: bool,
-    first: Option<First>,
+    cache: Option<Cache>,
 }
 
-struct First {
+struct Cache {
     exe: PathBuf,
-    cache: PathBuf,
-    since: String,
-    mark: PathBuf,
+    dir: PathBuf,
+    // Whether the tree is promotion's, which has no change of its own.
+    promotion: bool,
+    own: OnceLock<String>,
     server: OnceLock<Option<Server>>,
 }
 
 struct Server {
-    dir: TempDir,
+    // The directory of its socket, and what removes it where this run began the server.
+    dir: PathBuf,
+    held: Option<TempDir>,
     began: SystemTime,
 }
 
@@ -79,92 +96,204 @@ pub(super) fn version(text: &str) -> &str {
         .unwrap_or_default()
 }
 
-// Since when `tree` is held by a task, by the registry under `common`.
-fn taken(common: &Path, tree: &Path) -> Option<String> {
-    builder_pool::read(common)
+// Whether `tree` has the cache, by the registry under `common`: none where neither a task nor promotion holds it, else whether it is
+// promotion's.
+fn holder(common: &Path, tree: &Path) -> Option<bool> {
+    builder_pool::read_all(common)
         .into_iter()
-        .find(|t| t.tree == tree && !t.free() && !t.lane() && !t.check())
-        .map(|t| t.since)
+        .find(|t| t.tree == tree && !t.free() && (t.check() || !t.reserved()))
+        .map(|t| t.check())
+}
+
+// The packages a task's change leaves no other tree to have compiled, by name: those with a file changed since the tree's start, a test
+// file apart, and every one built on them. A text a crate compiles in from outside it is passed over: that crate is looked for in vain.
+pub(super) fn own_crates(root: &Path) -> String {
+    let Ok((files, _)) = changed::delta(root, "test", &start::base_of(root)) else {
+        return String::new();
+    };
+    let all = crates(root, &[]);
+    let dirs: Vec<String> = all.iter().map(|m| rel_dir(m, root)).collect();
+    // the gate's `crates/*` stand inside the binary's, so a file is its nearest crate's
+    let nearest = |f: &String| {
+        let holds = (0..all.len()).filter(|i| f.starts_with(&dirs[*i]));
+        holds.max_by_key(|i| dirs[*i].len())
+    };
+    let tests = |f: &&String| f.contains("/tests/") || f.ends_with("/tests.rs");
+    let mut own: BTreeSet<&PathBuf> = files
+        .iter()
+        .filter(|f| !tests(f))
+        .filter_map(nearest)
+        .map(|i| &all[i])
+        .collect();
+    if own.is_empty() {
+        return String::new();
+    }
+    let below: Vec<Vec<PathBuf>> = all
+        .iter()
+        .map(|m| built_from(root, m, &all, false))
+        .collect();
+    loop {
+        let had = own.len();
+        for (m, below) in all.iter().zip(&below) {
+            if below.iter().any(|b| own.contains(b)) {
+                own.insert(m);
+            }
+        }
+        if own.len() == had {
+            break;
+        }
+    }
+    let names: Vec<String> = own.iter().filter_map(|m| cover::package_name(m)).collect();
+    names.join(" ")
 }
 
 impl Shared {
-    // What a run of `tree`, building in `target`, has: the cache under `home` where this is its task's first build.
-    pub(super) fn of(tree: &Path, target: &Path, slots: &Path, home: &Path) -> Self {
+    // What a run of `tree` has: the cache under `home`, where a task or promotion holds the tree.
+    pub(super) fn of(tree: &Path, slots: &Path, home: &Path) -> Self {
         let off = std::fs::read_to_string(slots.join(FILE)).is_ok_and(|w| w.trim() == "off");
         let base = home.join(".cache/l7r-sccache");
         let exe = base.join(version(PIN)).join("sccache");
         if off || !exe.is_file() {
             return Self::default();
         }
-        let mark = target.join(MARK);
-        let since = l7r_text::layout::common_dir(tree).and_then(|common| taken(&common, tree));
-        let had = std::fs::read_to_string(&mark).unwrap_or_default();
+        let common = l7r_text::layout::common_dir(tree);
+        let holder = common.and_then(|common| holder(&common, tree));
         Self {
-            held: since.is_some(),
-            first: since.filter(|s| *s != had).map(|since| First {
+            cache: holder.map(|promotion| Cache {
                 exe,
-                cache: base.join("cache"),
-                since,
-                mark,
+                dir: base.join("cache"),
+                promotion,
+                own: OnceLock::new(),
                 server: OnceLock::new(),
             }),
         }
     }
 
-    // The wrapper put in `env` for the call `args` of `world`'s tree, where a task holds it and the call only compiles; and the cache,
-    // where the call is a wide build of a run that has it.
-    pub(super) fn wrap(&self, world: &World, args: &[String], env: &mut BTreeMap<String, String>) {
-        let word = args.first().map(String::as_str);
-        if !self.held || !(builds(args) || word == Some("clippy")) {
+    // The run's start, before it reads or builds anything: a target directory with libraries compiled past the wrapper is given up. Not
+    // later: a key read before it would tell a crate of nothing to compile, and all of it would compile there one at a time.
+    pub(super) fn began(&self, world: &World) {
+        let done = world.target.join(ONE_PATH);
+        if self.cache.is_none() || done.exists() || one_path(&world.root, &world.target).is_none() {
             return;
         }
+        for made in ["debug/.fingerprint", alone::DIR] {
+            let _ = std::fs::remove_dir_all(world.target.join(made));
+        }
+        let _ = std::fs::write(done, "");
+    }
+
+    // The wrapper put in `env` for the call `args` of `world`'s tree, where the tree has the cache and the call only compiles: one path
+    // in what it writes, and nothing looked for. Whether it was put there.
+    pub(super) fn one_path(
+        &self,
+        world: &World,
+        args: &[String],
+        env: &mut BTreeMap<String, String>,
+    ) -> bool {
+        let lints = args.first().is_some_and(|a| a == "clippy");
+        if self.cache.is_none() || !(builds(args) || lints) {
+            return false;
+        }
         let Some(wrapper) = one_path(&world.root, &world.target) else {
-            return;
+            return false;
         };
         env.insert("RUSTC_WRAPPER".to_owned(), wrapper.display().to_string());
-        let Some(first) = self.first.as_ref().filter(|_| builds(args)) else {
+        true
+    }
+
+    // [`Self::one_path`], and the cache with it where the call is a build and no lint.
+    pub(super) fn wrap(&self, world: &World, args: &[String], env: &mut BTreeMap<String, String>) {
+        let Some(cache) = self.cache.as_ref().filter(|_| {
+            // both are asked: a lint has the wrapper alone
+            self.one_path(world, args, env) && builds(args)
+        }) else {
             return;
         };
-        if let Some(server) = first.server.get_or_init(|| first.start()) {
-            env.extend(first.settings(server));
+        if let Some(server) = cache.server.get_or_init(|| cache.start()) {
+            env.extend(cache.settings(server));
             env.extend(for_tree(&world.root, &world.target));
-            env.insert(CACHE.to_owned(), first.exe.display().to_string());
+            env.insert(CACHE.to_owned(), cache.exe.display().to_string());
+            let own = cache.own.get_or_init(|| match cache.promotion {
+                true => String::new(),
+                false => own_crates(&world.root),
+            });
+            env.insert(OWN.to_owned(), own.clone());
         }
     }
 
-    // The run's end: its server stopped, its counts written and its task's first build marked as had. Nothing where no build asked.
+    // Since when promotion's run has written what it compiled to the cache; none for a task's run, or one with no server.
+    pub(super) fn filling(&self) -> Option<SystemTime> {
+        let cache = self.cache.as_ref().filter(|c| c.promotion)?;
+        let server = cache.server.get_or_init(|| cache.start());
+        server.as_ref().map(|s| s.began)
+    }
+
+    // The run's end: its server stopped and its counts written. Nothing where no build asked.
     pub(super) fn ended(&self, world: &World) {
-        let Some(first) = &self.first else { return };
-        let Some(Some(server)) = first.server.get() else {
+        let Some(cache) = &self.cache else { return };
+        let Some(Some(server)) = cache.server.get() else {
             return;
         };
-        let said = first.ask(server, &["--show-stats", "--stats-format", "json"]);
-        first.ask(server, &["--stop-server"]);
+        let said = cache.ask(server, &["--show-stats", "--stats-format", "json"]);
+        cache.ask(server, &["--stop-server"]);
         let (hits, misses) = counts(&said.stdout);
         let fields = [("hits", hits), ("misses", misses)];
         let fields = fields.map(|(k, n)| (k.to_owned(), json!(n)));
         let ran = (server.began, said.code);
         super::phase::wrote_with(world, STEP, ran, fields.into_iter().collect());
-        let _ = std::fs::write(&first.mark, &first.since);
     }
 }
 
-// The wrapper of `root`'s compiles in `target`, written where it is not there as it should be, and the libraries compiled without it
-// given up. None where it cannot be written: those compiles are plain ones.
+// The step [`TOOL`] with `words` after it, for `world`'s tree, whose cache is `shared`. Nothing is said of a target directory no run of
+// the checks has begun in: what stands there was compiled past the wrapper.
+pub(super) fn tool(world: &World, mut shared: Shared, words: &[String]) -> Reply {
+    let mut stdout = String::new();
+    match words {
+        [on] if on == "on" && world.target.join(ONE_PATH).exists() => {
+            let mut env = BTreeMap::new();
+            shared.wrap(world, &["build".to_owned()], &mut env);
+            stdout = env.iter().map(|(k, v)| format!("{k}={v}\n")).collect();
+            // the server outlives this process, and so must its socket
+            let server = shared.cache.as_mut().and_then(|c| c.server.take());
+            if let Some(held) = server.flatten().and_then(|s| s.held) {
+                let _ = held.keep();
+            }
+        }
+        [off, socket] if off == "off" => {
+            let at = Path::new(socket);
+            let began = std::fs::metadata(at).and_then(|m| m.modified());
+            if let (Some(cache), Some(dir), Ok(began)) = (&shared.cache, at.parent(), began) {
+                let dir = dir.to_owned();
+                let server = Server {
+                    dir: dir.clone(),
+                    held: None,
+                    began,
+                };
+                let _ = cache.server.set(Some(server));
+                shared.ended(world);
+                let _ = std::fs::remove_dir_all(dir);
+            }
+        }
+        _ => {}
+    }
+    Reply {
+        stdout,
+        stderr: String::new(),
+        code: 0,
+    }
+}
+
+// The wrapper of `root`'s compiles in `target`, written where it is not there as it should be. None where it cannot be written: those
+// compiles are plain ones.
 fn one_path(root: &Path, target: &Path) -> Option<PathBuf> {
     let (at, tree, built) = (target.join(WRAPPER), root.display(), target.display());
     let text = format!(
-        "#!/bin/sh\nexec ${CACHE} \"$@\" '--remap-path-prefix={tree}=.' '--remap-path-prefix={built}=./target'\n"
+        "#!/bin/sh\ncase \" ${OWN} \" in *\" $CARGO_PKG_NAME \"*) {CACHE}= ;; esac\n[ -z \"${CACHE}\" ] || unset {UNKEYED}\nexec ${CACHE} \"$@\" '--remap-path-prefix={tree}=.' '--remap-path-prefix={built}=./target'\n"
     );
     if std::fs::read_to_string(&at).ok().as_ref() != Some(&text) {
         std::fs::create_dir_all(target).ok()?;
         std::fs::write(&at, &text).ok()?;
         std::fs::set_permissions(&at, std::os::unix::fs::PermissionsExt::from_mode(0o755)).ok()?;
-    }
-    let done = target.join(ONE_PATH);
-    if !done.exists() {
-        let _ = std::fs::remove_dir_all(target.join("debug/.fingerprint"));
-        let _ = std::fs::write(done, "");
     }
     Some(at)
 }
@@ -173,7 +302,7 @@ fn one_path(root: &Path, target: &Path) -> Option<PathBuf> {
 fn builds(args: &[String]) -> bool {
     match args.first().map(String::as_str) {
         Some("test") => args.iter().any(|a| a == "--no-run"),
-        word => word == Some("check"),
+        word => matches!(word, Some("check" | "build")),
     }
 }
 
@@ -203,13 +332,13 @@ fn counts(json: &str) -> (u64, u64) {
     (hits, misses)
 }
 
-impl First {
+impl Cache {
     // What the server and each compile are told of the cache. A server gone mid-build leaves its compiles plain ones.
     fn settings(&self, server: &Server) -> BTreeMap<String, String> {
         let socket = server.dir.join("socket");
         [
-            ("SCCACHE_DIR", self.cache.display().to_string()),
-            ("SCCACHE_SERVER_UDS", socket.display().to_string()),
+            ("SCCACHE_DIR", self.dir.display().to_string()),
+            (SOCKET, socket.display().to_string()),
             ("SCCACHE_CLIENT_SIDE", "1".to_owned()),
             ("SCCACHE_IGNORE_SERVER_IO_ERROR", "1".to_owned()),
             ("SCCACHE_IDLE_TIMEOUT", IDLE.to_owned()),
@@ -224,8 +353,10 @@ impl First {
     }
 
     fn start(&self) -> Option<Server> {
+        let held = TempDir::new("shared-build");
         let server = Server {
-            dir: TempDir::new("shared-build"),
+            dir: held.path().to_owned(),
+            held: Some(held),
             began: SystemTime::now(),
         };
         let ran = self.ask(&server, &["--start-server"]);

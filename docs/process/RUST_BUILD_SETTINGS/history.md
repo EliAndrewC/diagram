@@ -212,3 +212,24 @@
 - **Taken**: 0, in `own_crates_unoptimized`; no crate of the guard's is an exception any more.
 - **Measurements**: `measurements/2026-12-26/guard-crates-opt-level-0/results.md`.
 - **Reopens**: a guard suite over twice its time at 2, or a test that must time a guard in its own build.
+
+## Promotion fills the compiler cache, and every build of a task reads it (2026-12-26, S1947)
+
+- **Weighed**: the files other trees happen to hold copied into a tree; the cache fed by more builds as they come; or the cache filled on
+  purpose, by a build of its own as `develop` moves or by promotion before it does.
+- **Rejected**: copying: 4% of compile minutes saved, 6% at most, since nobody had built the base's libraries whole
+  (`measurements/2026-12-26/standalone-s1947-filled-cache/results.md`).
+- **Rejected**: more builds feeding it: 14% of library time served against 6%, by a replay, because promotion compiles the crate that moved and
+  not all that is built on it.
+- **Rejected**: each tree compiled ahead at its handout, tried from 2026-11-26 and taken out on 2026-12-23 (`POOL_TREE_PREWARMED`). It ran only on spare
+  compiler places, which a busy machine seldom has: 14 of 155 built anything, and 2 of 1,126 test builds were found warm at a handout. The fill is part of
+  promotion's own run, on its places, so `develop` waits for it; and it is one compile for all trees, not one in each.
+- **Rejected**: a build of its own after the move: trees are handed out in between, and it would compile what promotion just had.
+- **Rejected**: a task's own crates looked for as well, for `why.md`'s reason. This is what S1527 turned "every build" down for.
+- **Taken**: `unchanged_from_cache`, in place of S1527's rule for a task's first build. That promotion takes longer for it is the GM's ruling, in S1947's file.
+- **Taken**: S1572's one path in every compile of such a tree. It had been left out of a crate built alone, a lint and a builder's own tool, so 17 to 74% of
+  the libraries six trees had compiled since still held a tree's path.
+- **Taken**: a builder's own build of a tool reads the cache as its tests do; and cargo's words of its own call are out of the key.
+- **Measurements**: `measurements/2026-12-26/standalone-s1947-filled-cache/results.md`.
+- **Reopens**: S1811's reading of a day of builds: 19% or less served, or promotion's slowest tenth longer by a half (a GUESS: the
+  fill is reckoned to add about a third, 4.5 minutes on 13.6).

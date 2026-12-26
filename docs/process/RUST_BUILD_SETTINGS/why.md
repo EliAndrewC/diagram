@@ -32,12 +32,17 @@ seems to.
     base names, and each build of it alone compiled `serde_json` and `fancy-regex` another way. They are judged within the guard.
   - The scan of our own crates reads the manifests, so it does not see a feature named on the command line, as `counters` is. The run's
     own line goes by what cargo built, so it sees any split between those two builds.
-- `first_build_shared`: a build served so took 61% less CPU and one that found nothing 14% more, so it breaks even at 19%. A later build
-  is mostly a builder's own edit, which no other tree has compiled.
+- `unchanged_from_cache`: a tree starts behind or ahead of where it last stood, and each builder compiled again what had moved. A build that is
+  served took 61% less CPU and one that found nothing 14% more, so the cache breaks even at 19%, and a task's own crates, which no other
+  tree has, are not looked for.
+  - Promotion fills it because the trees start from the commit it moves `develop` to. Its tests need the libraries below what changed; a
+    builder's need those above as well, so the rest are compiled there on purpose. They come after the tests, so that a red batch costs none.
   - A crate with its tree's path compiled in is never shared: a tree was once served one, and its test read another tree's files.
-  - Libraries two trees compile apart held their tree's path, and a crate's key holds its libraries: 1.1% was served. With one path written
-    in all, 9 of 9 were in a trial, and a replay of 22 first builds gave 33%
-    (`docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s1572-shared-cache-misses/results.md`).
+  - A crate's key holds the bytes of its libraries, and a library names the files it came from. One library compiled without the one path is
+    another library than every other tree's, and so is each crate built on it.
+  - What cargo says of its own call is no part of the key. With it, a library filled by its name was another entry than the one a build that
+    only depends on it looks for: 38 of 76 were served, and 76 of 76 without it (`measurements/2026-12-26/standalone-s1947-filled-cache/results.md`).
+  - A library that does not compile in the fill fails nothing: the batch's tests have passed, and the tree that needs it says so.
   - Each compile stays cargo's own descendant, on the build's own places, and ends with the build.
   - Back-out: `echo off > ~/.cache/l7r-build-slots/shared-build`.
 - `few_lints_allowed`: clippy with both sets denied took the place of the Python linter.

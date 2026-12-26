@@ -1,7 +1,8 @@
 A builder's tree had the crates others moved compiled ahead of its builder's first run of the checks
 
 RETIRED 2026-12-23, nothing in its place: no builder's tree is compiled ahead of its builder, and the code was deleted, so nothing fires
-today. A builder's first run compiles what moved. The rules as they stood until then:
+today. What moved is taken from the shared
+compiler cache, which promotion fills (`RUST_BUILD_SETTINGS.unchanged_from_cache`). The rules as they stood until then:
 
 - `moved_crates_built`: a tree handed out, and one released while it stood idle, had the test builds and then the lint passes of the
   crates moved since it was last warm built in the background. `L7R_PREWARM=0` turned it off; `L7R_PREWARM_LINT=0` left out the lint.

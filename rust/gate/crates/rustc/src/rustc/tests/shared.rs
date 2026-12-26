@@ -1,5 +1,5 @@
-// THE COMPILER CACHE OF A TASK'S FIRST BUILD (`shared.rs`): which run has it, what cargo is told, and what the run's end leaves. The cache
-// program is a fake, answered in the test's own process.
+// THE TREES' COMPILER CACHE (`shared.rs`, `fill.rs`): which run has it, what cargo is told, what promotion puts in it, and what the run's end
+// leaves. The cache program is a fake, answered in the test's own process.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -9,8 +9,10 @@ use serde_json::{json, Value};
 
 use super::phases::phases;
 use super::{answer, fakes, own, scratch, World};
+use crate::rustc::fill::{self, BOOK};
+use crate::rustc::kept::alone;
 use crate::rustc::run::cargo_call;
-use crate::rustc::shared::{version, Shared, FILE, MARK, ONE_PATH, STEP, WRAPPER};
+use crate::rustc::shared::{own_crates, tool, version, Shared, FILE, ONE_PATH, STEP, WRAPPER};
 
 const SERVED: &str =
     r#"{"stats":{"cache_hits":{"counts":{"Rust":7}},"cache_misses":{"counts":{"Rust":2}}}}"#;
@@ -55,13 +57,13 @@ impl Place {
         std::fs::write(self.root.join(".git/builder-pool.json"), text).unwrap();
     }
 
-    fn shared(&self, target: &Path) -> Shared {
-        Shared::of(&self.root, target, &self.home, &self.home)
+    fn shared(&self) -> Shared {
+        Shared::of(&self.root, &self.home, &self.home)
     }
 
     fn world(&self) -> Held<World> {
         let world = fakes::world_of(&self.root, fakes::passes);
-        let shared = self.shared(&world.target);
+        let shared = self.shared();
         world.map(|w| World { shared, ..w })
     }
 
@@ -84,17 +86,23 @@ impl Place {
         env
     }
 
-    fn lines(&self) -> Vec<Value> {
+    // Whether a run of the tree as it now stands has the cache.
+    fn has(&self, world: &World) -> bool {
+        let env = self.told(world, &self.shared(), &["check"]);
+        env.contains_key("L7R_COMPILE_CACHE")
+    }
+
+    fn lines(&self, step: &str) -> Vec<Value> {
         let all = phases(&self.root).into_iter();
-        all.filter(|l| l["step"] == STEP).collect()
+        all.filter(|l| l["step"] == step).collect()
     }
 }
 
-// Asserts RUST_BUILD_SETTINGS.first_build_shared.
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
 // Catches a setting lost: without the last one a tree is served a library with another tree's path in it (S158), and without
 // `SCCACHE_CLIENT_SIDE` the compiles are the server's, not cargo's own.
 #[test]
-fn the_first_wide_build_is_given_the_cache_with_every_setting_it_is_sound_by() {
+fn a_wide_build_is_given_the_cache_with_every_setting_it_is_sound_by() {
     let place = Place::new(0, SERVED);
     let world = place.world();
     let mut env = place.told(&world, &world.shared, &["test", "--no-run"]);
@@ -108,6 +116,7 @@ fn the_first_wide_build_is_given_the_cache_with_every_setting_it_is_sound_by() {
     let paths = format!("{}:{}", place.root.display(), world.target.display());
     let want = [
         ("L7R_COMPILE_CACHE", place.exe.to_str().unwrap()),
+        ("L7R_OWN_CRATES", ""),
         ("RUSTC_WRAPPER", wrapper.to_str().unwrap()),
         ("SCCACHE_ALLOW_INCREMENTAL", "cache"),
         ("SCCACHE_BASEDIRS", &paths),
@@ -127,7 +136,7 @@ fn the_first_wide_build_is_given_the_cache_with_every_setting_it_is_sound_by() {
     assert_eq!(place.asked(), ["--start-server"]);
 }
 
-// Asserts RUST_BUILD_SETTINGS.first_build_shared.
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
 // Catches the wrapper handed to tests, which would build with it, or to a lint.
 #[test]
 fn a_call_that_runs_tests_is_given_nothing_and_a_lint_no_cache() {
@@ -140,63 +149,52 @@ fn a_call_that_runs_tests_is_given_nothing_and_a_lint_no_cache() {
     let lint = place.told(&world, &world.shared, &["clippy"]);
     assert_eq!(lint.keys().collect::<Vec<_>>(), ["RUSTC_WRAPPER"]);
     world.shared.ended(&world);
-    assert_eq!((place.asked().len(), place.lines().len()), (0, 0));
-    assert!(!world.target.join(MARK).exists());
+    assert_eq!((place.asked().len(), place.lines(STEP).len()), (0, 0));
 }
 
-// Asserts RUST_BUILD_SETTINGS.first_build_shared.
-// Catches the cache kept on for a task's later builds, which it slows, and one never given to the next task.
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
+// Catches the cache given to a task's first run alone: a crate first built in a later one was compiled though it stood there.
 #[test]
-fn the_run_s_end_writes_its_counts_and_the_task_s_next_run_has_no_cache() {
+fn every_run_of_a_task_has_the_cache_and_writes_its_own_counts() {
     let place = Place::new(0, SERVED);
     let world = place.world();
-    let has = || {
-        let shared = place.shared(&world.target);
+    for run in 1..=2 {
+        let shared = place.shared();
         let env = place.told(&world, &shared, &["check"]);
-        env.contains_key("L7R_COMPILE_CACHE")
-    };
-    place.told(&world, &world.shared, &["check"]);
-    // a run killed before its end leaves the next one first
-    assert!(has());
-    world.shared.ended(&world);
-    let last = place.asked();
-    let end = ["--show-stats --stats-format json", "--stop-server"];
-    assert_eq!(last[last.len() - 2..], end);
-    let lines = place.lines();
-    assert_eq!(lines.len(), 1);
-    assert_eq!(
-        (&lines[0]["hits"], &lines[0]["misses"]),
-        (&json!(7), &json!(2))
-    );
-    assert!(!has(), "the same task's second run");
-    place.held(&["S2"], "t2");
-    assert!(has(), "the next task's first");
-}
-
-// Asserts RUST_BUILD_SETTINGS.first_build_shared.
-#[test]
-fn a_tree_no_task_holds_and_one_with_the_cache_off_or_not_installed_have_none() {
-    let place = Place::new(0, SERVED);
-    let world = place.world();
-    let has = || {
-        let shared = place.shared(&world.target);
-        let env = place.told(&world, &shared, &["check"]);
-        env.contains_key("L7R_COMPILE_CACHE")
-    };
-    for tasks in [&[][..], &["lane"], &["check"]] {
-        place.held(tasks, "t1");
-        assert!(!has(), "{tasks:?}");
+        assert!(env.contains_key("L7R_COMPILE_CACHE"), "run {run}");
+        shared.ended(&world);
+        let last = place.asked();
+        let end = ["--show-stats --stats-format json", "--stop-server"];
+        assert_eq!(last[last.len() - 2..], end);
+        let lines = place.lines(STEP);
+        assert_eq!(lines.len(), run);
+        let said = &lines[run - 1];
+        assert_eq!((&said["hits"], &said["misses"]), (&json!(7), &json!(2)));
     }
-    place.held(&["S1"], "t1");
-    assert!(has());
+}
+
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
+// Catches promotion's tree, which fills the cache, left out as it was.
+#[test]
+fn a_task_s_tree_and_promotion_s_have_the_cache_and_no_other_nor_one_turned_off_or_not_installed() {
+    let place = Place::new(0, SERVED);
+    let world = place.world();
+    for tasks in [&[][..], &["lane"]] {
+        place.held(tasks, "t1");
+        assert!(!place.has(&world), "{tasks:?}");
+    }
+    for tasks in [["check"], ["S1"]] {
+        place.held(&tasks, "t1");
+        assert!(place.has(&world), "{tasks:?}");
+    }
     std::fs::write(place.home.join(FILE), "off\n").unwrap();
-    assert!(!has());
+    assert!(!place.has(&world));
     std::fs::write(place.home.join(FILE), "on\n").unwrap();
     std::fs::remove_file(&place.exe).unwrap();
-    assert!(!has());
+    assert!(!place.has(&world));
 }
 
-// Asserts RUST_BUILD_SETTINGS.first_build_shared.
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
 // Catches a build lost to a cache that does not start.
 #[test]
 fn a_server_that_does_not_start_leaves_the_build_plain() {
@@ -208,10 +206,10 @@ fn a_server_that_does_not_start_leaves_the_build_plain() {
     }
     assert_eq!(place.asked(), ["--start-server"], "asked once");
     world.shared.ended(&world);
-    assert!(place.lines().is_empty());
+    assert!(place.lines(STEP).is_empty());
 }
 
-// Asserts RUST_BUILD_SETTINGS.first_build_shared.
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
 // Catches a run whose builds never ask, and counts that cannot be read taken for a failure.
 #[test]
 fn a_run_of_the_tests_builds_with_the_cache_and_tests_without_it() {
@@ -222,7 +220,7 @@ fn a_run_of_the_tests_builds_with_the_cache_and_tests_without_it() {
         fakes::says(0, "")
     };
     let world = fakes::world_of(&place.root, cargo);
-    let shared = place.shared(&world.target);
+    let shared = place.shared();
     let world = world.map(|w| World { shared, ..w });
     let reply = answer(&world, "test", &own(&["rust/a"]), false);
     assert_eq!(reply.code, 0, "{}", reply.stderr);
@@ -232,30 +230,39 @@ fn a_run_of_the_tests_builds_with_the_cache_and_tests_without_it() {
     assert!(!built.is_empty() && !ran.is_empty(), "{calls}");
     assert!(built.iter().all(|l| l.starts_with("true ")), "{calls}");
     assert!(ran.iter().all(|l| l.starts_with("false ")), "{calls}");
-    let lines = place.lines();
+    let lines = place.lines(STEP);
     assert_eq!(
         (&lines[0]["hits"], &lines[0]["misses"]),
         (&json!(0), &json!(0))
     );
 }
 
-// Asserts RUST_BUILD_SETTINGS.first_build_shared.
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
 // Catches a library left with its tree's path in it, whose bytes then differ from every other tree's and miss for all built on it: by a
 // later build that goes without the wrapper, by one made before there was a wrapper, or by a wrapper that drops the compiler's words.
 #[test]
 fn every_compile_of_a_held_tree_writes_one_path_and_older_libraries_are_given_up_once() {
     let place = Place::new(0, SERVED);
     let world = place.world();
-    let prints = world.target.join("debug/.fingerprint");
-    std::fs::create_dir_all(prints.join("serde-1")).unwrap();
-    place.told(&world, &world.shared, &["check"]);
-    assert!(!prints.exists() && world.target.join(ONE_PATH).exists());
-    world.shared.ended(&world);
+    // the short lane's keys go with the fingerprints: one left would say of a crate that nothing of it is to be compiled
+    let old = ["debug/.fingerprint", alone::DIR].map(|d| world.target.join(d));
+    let made = || {
+        old.iter()
+            .for_each(|d| std::fs::create_dir_all(d.join("a")).unwrap())
+    };
+    let there = || old.each_ref().map(|d| d.exists());
+    made();
+    Shared::default().began(&world);
+    assert_eq!(there(), [true, true], "a tree with no cache keeps its own");
+    world.shared.began(&world);
+    assert_eq!(there(), [false, false]);
+    assert!(world.target.join(ONE_PATH).exists());
 
-    std::fs::create_dir_all(&prints).unwrap();
-    let later = place.shared(&world.target);
+    made();
+    let later = place.shared();
+    later.began(&world);
     let env = place.told(&world, &later, &["test", "--no-run"]);
-    assert!(prints.exists(), "given up once");
+    assert_eq!(there(), [true, true], "given up once");
     let wrapper = &env["RUSTC_WRAPPER"];
     let said = |cache: &str| {
         let mut call = std::process::Command::new(wrapper);
@@ -266,9 +273,37 @@ fn every_compile_of_a_held_tree_writes_one_path_and_older_libraries_are_given_up
     let want = format!("a b --remap-path-prefix={root}=. --remap-path-prefix={target}=./target\n");
     assert_eq!(said(""), want);
     assert_eq!(said("echo"), format!("echo {want}"), "through the cache");
+    // the cache's key is told nothing of the call: a crate named to cargo is the crate another build depends on. A lint's compiler reads it
+    let told = |cache: &str| {
+        let mut call = std::process::Command::new(wrapper);
+        let calls = [
+            "CARGO_PRIMARY_PACKAGE",
+            "CARGO_SBOM_PATH",
+            "CARGO_LOG",
+            "CARGO_HOME",
+        ];
+        call.envs(calls.map(|k| (k, "1")))
+            .env("CARGO_PKG_NAME", "x");
+        let words =
+            "echo $CARGO_PRIMARY_PACKAGE$CARGO_SBOM_PATH$CARGO_LOG$CARGO_HOME$CARGO_PKG_NAME";
+        let out = call
+            .env("L7R_COMPILE_CACHE", cache)
+            .args(["sh", "-c", words]);
+        String::from_utf8(out.output().unwrap().stdout).unwrap()
+    };
+    assert_eq!([told("env"), told("")], ["x\n", "1111x\n"]);
+    // a crate the task changed goes past the cache, and one whose name only holds its name does not
+    let of = |krate: &str| {
+        let mut call = std::process::Command::new(wrapper);
+        call.envs([("L7R_COMPILE_CACHE", "echo"), ("L7R_OWN_CRATES", "a b")]);
+        let out = call.env("CARGO_PKG_NAME", krate).args(["echo", "x"]);
+        let said = String::from_utf8(out.output().unwrap().stdout).unwrap();
+        said.starts_with("echo x ")
+    };
+    assert_eq!(["a", "b", "ab"].map(of), [false, false, true]);
 }
 
-// Asserts RUST_BUILD_SETTINGS.first_build_shared.
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
 // Catches a build lost to a target directory that cannot be written.
 #[test]
 fn a_wrapper_that_cannot_be_written_leaves_the_build_plain() {
@@ -278,6 +313,192 @@ fn a_wrapper_that_cannot_be_written_leaves_the_build_plain() {
         target: place.root.join("rust/a/Cargo.toml/target"),
         ..w
     });
+    world.shared.began(&world);
     assert!(place.told(&world, &world.shared, &["check"]).is_empty());
     assert!(place.asked().is_empty());
+}
+
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
+// Catches a library left with its tree's path in it by a crate's own build in the short lane, or by one told it compiles nothing: 17 to
+// 74% of the libraries six trees had compiled held it (2026-12-26), and each made every crate built on it another crate than promotion's.
+#[test]
+fn a_crate_built_alone_has_the_cache_and_a_build_told_nothing_moved_the_one_path() {
+    use crate::rustc::run::{cargo_current, cargo_small};
+    let place = Place::new(0, SERVED);
+    let cargo = |c: &fakes::Call| {
+        let has = |k| !c.var(k).is_empty();
+        let said = (has("RUSTC_WRAPPER"), has("L7R_COMPILE_CACHE"));
+        fakes::noted(c.beside, "wrapped", &format!("{said:?}"));
+        fakes::says(0, "")
+    };
+    let world = fakes::world_of(&place.root, cargo);
+    let world = world.map(|w| World {
+        shared: place.shared(),
+        ..w
+    });
+    let manifest = place.root.join("rust/a/Cargo.toml");
+    cargo_small(&world, &["test", "--no-run"], &manifest, &[]);
+    cargo_small(&world, &["clippy"], &manifest, &[]);
+    cargo_current(&world, &["test", "--no-run"], &manifest, &[]);
+    let said = std::fs::read_to_string(world.target.join("wrapped")).unwrap();
+    let said: Vec<&str> = said.lines().collect();
+    assert_eq!(said, ["(true, true)", "(true, false)", "(true, false)"]);
+}
+
+// `a`, `b` built on it, `c` built on `b` and `d` on none, committed; the tree's registry has no start, so the change is from HEAD.
+fn four(place: &Place) {
+    for (name, on) in [("a", ""), ("b", "a"), ("c", "b"), ("d", "")] {
+        let krate = place.root.join("rust").join(name);
+        std::fs::create_dir_all(krate.join("src")).unwrap();
+        let on = match on {
+            "" => String::new(),
+            on => format!("\n[dependencies]\n{on} = {{ path = \"../{on}\" }}\n"),
+        };
+        let manifest = format!("[package]\nname = \"{name}\"\n{on}");
+        std::fs::write(krate.join("Cargo.toml"), manifest).unwrap();
+        std::fs::write(krate.join("src/lib.rs"), "").unwrap();
+        std::fs::write(krate.join("src/tests.rs"), "").unwrap();
+    }
+    fakes::git(&place.root, &["init", "-q", "-b", "develop"]);
+    fakes::git(&place.root, &["add", "rust"]);
+    fakes::git(&place.root, &["commit", "-qm", "base"]);
+}
+
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
+// Catches a task's own crates looked for in vain, 14% dearer each, and a library that did not change compiled for its test file's sake.
+#[test]
+fn a_task_s_own_crates_are_those_it_changed_and_those_built_on_them() {
+    let place = Place::new(0, SERVED);
+    four(&place);
+    let own = |file: &str| {
+        let at = place.root.join(file);
+        std::fs::write(&at, "// one\n").unwrap();
+        let own = own_crates(&place.root);
+        fakes::git(&place.root, &["checkout", "-q", "--", "."]);
+        own
+    };
+    assert_eq!(own_crates(&place.root), "");
+    assert_eq!(own("rust/b/src/lib.rs"), "b c");
+    assert_eq!(own("rust/a/src/lib.rs"), "a b c");
+    assert_eq!(own("rust/a/src/tests.rs"), "");
+}
+
+// Promotion's tree over `four`, its cargo answering a library build with each crate of `named` built `fresh` or not, and exiting `code`.
+fn promotion(place: &Place, code: i32) -> Held<World> {
+    four(place);
+    place.held(&["check"], "t1");
+    let world = fakes::world_of(&place.root, move |c| {
+        if !c.opens("build") {
+            return fakes::says(0, "");
+        }
+        let named = c.words.iter().skip_while(|w| *w != "-p").nth(1);
+        let krate = named.unwrap();
+        let at = c.beside.join(format!("lib{krate}.rlib"));
+        if !at.exists() {
+            std::fs::write(&at, "").unwrap();
+        }
+        let unit = |id: &str, kind: &str| json!({"reason": "compiler-artifact", "package_id": id, "target": {"kind": [kind]}, "filenames": [at], "fresh": true});
+        let all = [
+            unit("path+file:///d#x@0.1.0", "lib"),
+            unit("path+file:///d#x@0.1.0", "custom-build"),
+            unit("registry+https://x#y@1.0.0", "lib"),
+        ];
+        let said: Vec<String> = all.iter().map(Value::to_string).collect();
+        fakes::says(code, &said.join("\n"))
+    });
+    world.map(|w| World {
+        shared: place.shared(),
+        own: Some("HEAD".to_owned()),
+        ..w
+    })
+}
+
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
+// Catches a crate no test of the batch asked for left out of the cache; one built with other features than a test build's, which no builder
+// would be served; and a library compiled past the cache counted as standing in it.
+#[test]
+fn promotion_s_green_run_compiles_every_library_into_the_cache_and_counts_those_that_stand() {
+    let place = Place::new(0, SERVED);
+    let world = promotion(&place, 0);
+    // a library compiled before the cache was there
+    let old = world.target.join("libd.rlib");
+    std::fs::write(&old, "").unwrap();
+    let file = std::fs::File::options().write(true).open(&old).unwrap();
+    file.set_modified(std::time::UNIX_EPOCH).unwrap();
+    let reply = answer(&world, "test", &[], false);
+    assert_eq!(reply.code, 0, "{}", reply.stderr);
+    assert!(reply.stdout.contains("3 of the 4 libraries stand in"));
+    let calls = std::fs::read_to_string(world.target.join("calls")).unwrap();
+    let builds: Vec<&str> = calls.lines().filter(|c| c.starts_with("build")).collect();
+    assert_eq!(builds.len(), 4, "a family each: {calls}");
+    let all = |w: &str| builds.iter().all(|b| b.contains(w));
+    assert!(all(" --lib --examples --keep-going ") && !calls.contains("--bin"));
+    // the next run compiles none again, and the kept book still has the three
+    let later = world.map(|w| World {
+        shared: place.shared(),
+        ..w
+    });
+    std::thread::sleep(std::time::Duration::from_millis(20));
+    let said = fill::filled(&later);
+    assert!(said.contains("3 of the 4 libraries"), "{said}");
+    let lines = place.lines(fill::STEP);
+    assert_eq!(lines.len(), 2);
+    let counts = (&lines[1]["libraries"], &lines[1]["standing"]);
+    assert_eq!(counts, (&json!(4), &json!(3)));
+}
+
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
+// Catches a green batch held back by a library that did not compile here, and a builder's run or a run by hand made to compile every one.
+#[test]
+fn a_library_that_does_not_compile_reds_no_promotion_and_no_other_run_fills_the_cache() {
+    let place = Place::new(0, SERVED);
+    let world = promotion(&place, 101);
+    let reply = answer(&world, "test", &[], false);
+    assert_eq!(reply.code, 0, "{}", reply.stderr);
+    let said = "; 4 of the crates' families did not compile whole, which fails nothing";
+    assert!(reply.stdout.contains(said), "{}", reply.stdout);
+    assert_eq!(place.lines(fill::STEP)[0]["code"], json!(1));
+    std::fs::remove_file(world.target.join(BOOK)).unwrap();
+    let by_hand = world.map(|w| World { own: None, ..w });
+    assert_eq!(fill::filled(&by_hand), "");
+    place.held(&["S1"], "t1");
+    let task = by_hand.map(|w| World {
+        own: Some("HEAD".to_owned()),
+        shared: place.shared(),
+        ..w
+    });
+    assert_eq!(fill::filled(&task), "");
+    assert!(!task.target.join(BOOK).exists());
+}
+
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
+// Catches a builder's own tool build left out: a server that ends with the step that began it, or one never stopped and its counts lost.
+#[test]
+fn a_launcher_s_build_is_told_the_cache_s_settings_and_its_end_writes_the_counts() {
+    let place = Place::new(0, SERVED);
+    let world = place.world();
+    let step = |words: &[&str]| tool(&world, place.shared(), &own(words)).stdout;
+    assert_eq!(step(&["on"]), "", "no run has begun here");
+    world.shared.began(&world);
+    assert_eq!(tool(&world, Shared::default(), &own(&["on"])).stdout, "");
+    let said = step(&["on"]);
+    let told: BTreeMap<&str, &str> = said.lines().filter_map(|l| l.split_once('=')).collect();
+    let wrapper = world.target.join(WRAPPER);
+    assert_eq!(told["RUSTC_WRAPPER"], wrapper.to_str().unwrap());
+    assert_eq!(told["L7R_COMPILE_CACHE"], place.exe.to_str().unwrap());
+    let socket = Path::new(told["SCCACHE_SERVER_UDS"]);
+    let dir = socket.parent().unwrap();
+    assert!(dir.is_dir(), "the server outlives the step");
+    assert_eq!(place.asked(), ["--start-server"]);
+
+    // a socket that is gone was no server's: nothing is asked of it
+    assert_eq!(step(&["off", socket.to_str().unwrap()]), "");
+    assert_eq!(place.lines(STEP).len(), 0);
+    std::fs::write(socket, "").unwrap();
+    assert_eq!(step(&["off", socket.to_str().unwrap()]), "");
+    let lines = place.lines(STEP);
+    assert_eq!((lines.len(), &lines[0]["hits"]), (1, &json!(7)));
+    assert_eq!(place.asked().last().unwrap(), "--stop-server");
+    assert!(!dir.exists());
+    assert_eq!(step(&[]), "", "no word of it");
 }

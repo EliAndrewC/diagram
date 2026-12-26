@@ -29,6 +29,7 @@ mod cover;
 mod dead;
 mod drain;
 mod failed;
+mod fill;
 mod fmtfile;
 mod fn_length;
 mod kept;
@@ -128,7 +129,7 @@ pub struct World {
     read: Option<Kept>,
     // Whether the test runs' TMPDIR is a tmpfs in namespaces of their own (`tmpfs.rs`; `L7R_TESTS_TMPFS=0` turns it off).
     tmpfs: tmpfs::Tmpfs,
-    // The compiler cache the trees share, for a task's first build alone (`shared.rs`).
+    // The compiler cache the trees share (`shared.rs`).
     shared: shared::Shared,
 }
 
@@ -608,6 +609,9 @@ fn answer_wide(
             (built, each.next())
         });
     let mut reply = finished(world, tests, &mut built, formatting_check, stdout);
+    if cmd == "test" && reply.code == 0 {
+        reply.stdout.push_str(&fill::filled(world));
+    }
     if let Some((part, mut built)) = compiled.zip(compiles_built) {
         let compiled = finished(world, part, &mut built, false, left_out);
         reply.stdout.push_str(&compiled.stdout);
@@ -740,7 +744,7 @@ fn world_here(make: String) -> World {
     let [slots, small, critical] = slot::critical::sets(&root, &home);
     let set = std::env::var("CARGO_TARGET_DIR").ok();
     let target = target_of(&home, &name, set.as_deref());
-    let shared = shared::Shared::of(&tree, &target, &slots.dir, &home);
+    let shared = shared::Shared::of(&tree, &slots.dir, &home);
     World {
         shared,
         slots,
@@ -849,6 +853,7 @@ fn locked_dispatch(world: &World, args: &[String], taker: &runlock::Taker) -> Re
     phase::wrote_long::<&Path>(world, "lock-wait", &[], began);
     match held {
         Ok(_held) => {
+            world.shared.began(world);
             let reply = kept::same_code::around(world, &args[0], &|| dispatch(world, args));
             world.shared.ended(world);
             reply
@@ -883,6 +888,12 @@ pub fn cli(args: &[String]) -> Reply {
             warden,
             Box::new(std::io::stdin()),
         );
+    }
+    // a launcher's own cargo call, which its builder's run may stand beside: no lock
+    if cmd == shared::TOOL {
+        let mut world = world_here(phase::run_target(&taker.run_what, cmd));
+        let shared = std::mem::take(&mut world.shared);
+        return shared::tool(&world, shared, &args[1..]);
     }
     checks(
         args,

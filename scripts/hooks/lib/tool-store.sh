@@ -338,3 +338,33 @@ tool_store_prune() {
   find "$STORE" -maxdepth 1 -name "$1.*.lock" -mtime +0 -delete 2>/dev/null
   return 0
 }
+
+# shared_cache_on <tree> <target> <home>: SHARED_CACHE, what a builder's own tool build has in its environment, so that it writes the
+# libraries the tests write and reads those another tree compiled (`rustc/src/rustc/shared.rs`, S1947). The tests' wrapper where it is
+# there; and the cache's settings where a kept l7r-rust knows the step and starts a server, which `shared_cache_off <tree> <target>
+# <home>` stops, its counts written. A setting is a line `NAME=value`: a program that answers otherwise is not believed.
+# PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
+shared_cache_on() {
+  local said
+  SHARED_CACHE=()
+  [ -x "$2/one-path.sh" ] || return 0
+  SHARED_CACHE=(RUSTC_WRAPPER="$2/one-path.sh")
+  mapfile -t said < <(shared_cache_ask "$@" on)
+  case ${said[0]:-} in [A-Z]*=*) SHARED_CACHE=("${said[@]}") ;; esac
+}
+shared_cache_off() {
+  local s
+  for s in "${SHARED_CACHE[@]}"; do
+    case $s in SCCACHE_SERVER_UDS=*) shared_cache_ask "$@" off "${s#*=}" ;; esac
+  done
+  SHARED_CACHE=()
+}
+# shared_cache_ask <tree> <target> <home> <word>...: the kept l7r-rust nearest the tree's HEAD, asked `tool-cache <word>...`. The server it
+# starts outlives this call, so it is handed none of the caller's locks or slots
+shared_cache_ask() (
+  tools_at "$3"; tools_nearest "$1" l7r-rust || exit 0
+  for f in /proc/"$BASHPID"/fd/*; do f=${f##*/}; case $f in 0|1|2|255) ;; *) eval "exec $f>&-" ;; esac; done
+  # PROCESS: GUESS - a minute is past the asking's longest under load: it reads the tree's manifests and its change
+  HOME=$3 L7R_GATE_TREE=$1 CARGO_TARGET_DIR=$2 timeout 60 "$TOOLS/good.$TOOLS_SHA/l7r-rust" tool-cache "${@:4}" < /dev/null 2> /dev/null
+  exit 0
+)

@@ -18,12 +18,28 @@
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/fill.rs",
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/kept/twice.rs",
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/shared.rs",
-      "citation": "// PROCESS: RUST_BUILD_SETTINGS.first_build_shared"
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
+      "file": "scripts/gates/l7r-gate.sh",
+      "citation": "# PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
+      "file": "scripts/hooks/l7r-guard.sh",
+      "citation": "# PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-store.sh",
+      "citation": "# PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
       "file": "scripts/make/builder-checks.mk",
@@ -48,6 +64,8 @@
     "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/refs.json",
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/2026-12-16/477-t651-map-split/results.md",
     "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/refs.json",
+    "docs/process/POOL_TREE_PREWARMED/CLAUDE.md",
+    "docs/process/POOL_TREE_PREWARMED/refs.json",
     "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
     "docs/process/audits/builder-wall-split.md",
     "docs/process/audits/declined-build-levers.md",
@@ -62,12 +80,18 @@
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs",
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs",
     "rust/gate/crates/review_worlds/Cargo.toml",
+    "rust/gate/crates/rustc/src/rustc/fill.rs",
     "rust/gate/crates/rustc/src/rustc/kept/twice.rs",
     "rust/gate/crates/rustc/src/rustc/lint/rewrite.rs",
     "rust/gate/crates/rustc/src/rustc/shared.rs",
     "rust/gate/crates/rustc/src/rustc/tests/shared.rs",
     "rust/gate/crates/rustc/src/rustc/tests/twice.rs",
-    "scripts/make/builder-checks.mk"
+    "scripts/gates/l7r-gate.sh",
+    "scripts/hooks/l7r-guard.sh",
+    "scripts/hooks/lib/tool-store.sh",
+    "scripts/make/builder-checks.mk",
+    "tests/hooks/test-l7r-gate.17.sh",
+    "tests/hooks/test-l7r-gate.6.sh"
   ],
   "names": [
     {
@@ -145,6 +169,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S1906"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S1947"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -1207,6 +1235,18 @@
       "name": "494 T36"
     },
     {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s1947-filled-cache/results.md",
+      "name": "rust/gate/crates/lane_tier"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s1947-filled-cache/results.md",
+      "name": "S1572"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s1947-filled-cache/results.md",
+      "name": "S1947"
+    },
+    {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/CLAUDE.md",
       "name": "477 T680"
     },
@@ -1223,6 +1263,10 @@
     {
       "file": ".cargo/config.toml",
       "rule": "RUST_BUILD_SETTINGS.linked_by_lld"
+    },
+    {
+      "file": "docs/process/POOL_TREE_PREWARMED/CLAUDE.md",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
       "file": "rust/Cargo.toml",
@@ -1261,24 +1305,48 @@
       "rule": "RUST_BUILD_SETTINGS.one_feature_set"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/fill.rs",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/kept/twice.rs",
       "rule": "RUST_BUILD_SETTINGS.one_feature_set"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/shared.rs",
-      "rule": "RUST_BUILD_SETTINGS.first_build_shared"
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/shared.rs",
-      "rule": "RUST_BUILD_SETTINGS.first_build_shared"
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/twice.rs",
       "rule": "RUST_BUILD_SETTINGS.one_feature_set"
     },
     {
+      "file": "scripts/gates/l7r-gate.sh",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
+      "file": "scripts/hooks/l7r-guard.sh",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
+      "file": "scripts/hooks/lib/tool-store.sh",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
       "file": "scripts/make/builder-checks.mk",
       "rule": "RUST_BUILD_SETTINGS.one_feature_set"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.17.sh",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
+      "file": "tests/hooks/test-l7r-gate.6.sh",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
     }
   ]
 }

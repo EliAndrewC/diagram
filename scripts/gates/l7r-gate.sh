@@ -608,8 +608,11 @@ elif stale; then
   # flags come from `.cargo/config.toml`, as outside a cover run.
   plain=(-u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u CARGO_BUILD_RUSTFLAGS -u RUSTDOCFLAGS -u CARGO_ENCODED_RUSTDOCFLAGS -u RUSTC_WORKSPACE_WRAPPER
     -u RUSTC_WRAPPER -u LLVM_PROFILE_FILE -u CARGO_LLVM_COV -u CARGO_LLVM_COV_SHOW_ENV -u CARGO_LLVM_COV_TARGET_DIR -u CARGO_LLVM_COV_BUILD_DIR)
+  # A BUILDER'S BUILD WRITES THE TESTS' LIBRARIES (S134), so it goes through their wrapper (`rustc/shared.rs`): one that held this tree's path
+  # would be another library than every other tree's, and each crate built on it would be compiled again; and it reads the cache as they do (S1947, `shared_cache_on` below)
+  SHARED_CACHE=()
   # cargo is asked why it compiles each crate, and its log goes from its words to the file of its messages (`cargo_log_apart`, S1750)
-  build() { local rc; ( cd "$TREE" && env "${plain[@]}" CARGO_LOG="$CARGO_WHY" RUSTUP_HOME="${RUSTUP_HOME:-$real/.rustup}" CARGO_HOME="${CARGO_HOME:-$real/.cargo}" CARGO_TARGET_DIR="$TARGET" "$cargo" build --profile "$PROFILE" --quiet --message-format=json-render-diagnostics --manifest-path "$TREE/rust/Cargo.toml" "${PKG[@]}" ) 2> "$err" >> "$json"; rc=$?; cargo_log_apart "$err" "$json"; return "$rc"; }
+  build() { local rc; ( cd "$TREE" && env "${plain[@]}" "${SHARED_CACHE[@]}" CARGO_LOG="$CARGO_WHY" RUSTUP_HOME="${RUSTUP_HOME:-$real/.rustup}" CARGO_HOME="${CARGO_HOME:-$real/.cargo}" CARGO_TARGET_DIR="$TARGET" "$cargo" build --profile "$PROFILE" --quiet --message-format=json-render-diagnostics --manifest-path "$TREE/rust/Cargo.toml" "${PKG[@]}" ) 2> "$err" >> "$json"; rc=$?; cargo_log_apart "$err" "$json"; return "$rc"; }
   # A BUILD SLOT AND A PHASE LINE (feature 461 T207, `../hooks/lib/build-slot.sh`): the build holds a wide slot, as
   # a check's build does (its census peak 2.54 GiB, past the small lane's class), and is booked as `tool-build` - a test's stand-in cargo (`build_slot_cargo`) takes the machine's slots
   # and writes a line only where it names its own (`L7R_BUILD_SLOT_DIR`, `L7R_TOOL_PHASE_GATE`)
@@ -640,6 +643,8 @@ elif stale; then
   fi
   t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
   build_slot_began "$BIN.began" "$TREE"
+  # PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
+  [ -z "$CHEAP" ] || shared_cache_on "$TREE" "$TARGET" "$real"
   err=$(mktemp) json=$(mktemp); build; rc=$?
   # A STALE INCREMENTAL UNIT (feature 451 T142): the tool profile is incremental release (T95), and rustc 1.87 can reuse one codegen unit's
   # post-ThinLTO object while the unit that defines a symbol it imports is rebuilt under a new `.llvm.<hash>` name: the crate's rlib then
@@ -674,6 +679,7 @@ elif stale; then
   fi
   build_slot_ended "$BIN.began" "$rc"
   build_slot_drop
+  shared_cache_off "$TREE" "$TARGET" "$real"
   phase_gate=$(build_slot_writer "$TARGET" "${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}")
   # what cargo compiled, its JSON lines on stdout (the
   # diagnostics still rendered to stderr), on the Phase line as `rebuilt` (499 T55)

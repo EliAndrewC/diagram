@@ -208,6 +208,20 @@ is "print-fresh in a builder's tree that edited a tool source: its cheap binary"
 is "built once, asked twice; none at the tool profile's place or in the store" "$TMP/b1-target/cheap/l7r-gate 1 no 0" \
   "$(L7R_GATE_PRINT_FRESH=1 lgate) $(owns) $([ -e "$TMP/b1-target/tool/l7r-gate" ] && echo yes || echo no) $(grep -lx 'echo "cheap $\*"' "$TOOLS"/store/*/* "$TOOLS"/good.*/* 2>/dev/null | wc -l)"
 is "the run it names (L7R_GATE_FRESH) runs it" "cheap x 1" "$(L7R_GATE_FRESH="$TMP/b1-target/cheap/l7r-gate" lgate x) $(owns)"
+# THE TESTS' COMPILER CACHE IS ITS BUILD'S TOO (S1947): their wrapper where it is there; with a kept l7r-rust that knows the step, its
+# settings, and that server stopped after
+# Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
+printf '#!/usr/bin/env bash\necho "${RUSTC_WRAPPER:-none} ${SCCACHE_SERVER_UDS:-none}" > "%s"; exec "%s" "$@"\n' "$TMP/wrapped" "$TMP/cargo-own" > "$TMP/cargo-says"
+chmod +x "$TMP/cargo-says"
+wrapped() { rm -f "$TMP/b1-target/cheap/l7r-gate"; L7R_GATE_CARGO="$TMP/cargo-says" L7R_GATE_PRINT_FRESH=1 lgate > /dev/null; cat "$TMP/wrapped"; }
+is "its build before any run of the tests: a plain one" "none none" "$(wrapped)"
+printf '#!/bin/sh\nexec "$@"\n' > "$TMP/b1-target/one-path.sh"; chmod +x "$TMP/b1-target/one-path.sh"
+is "...where the wrapper is, by a kept l7r-rust without the step: the wrapper alone" "$TMP/b1-target/one-path.sh none" "$(wrapped)"
+rust="${shared%/*}/l7r-rust"; cp "$rust" "$TMP/rust.was"
+printf '#!/usr/bin/env bash\necho "$*" >> "%s"; [ "$*" != "tool-cache on" ] || printf "RUSTC_WRAPPER=w\\nSCCACHE_SERVER_UDS=s o\\n"\n' "$TMP/steps" > "$TMP/rust.new"
+chmod +x "$TMP/rust.new"; cp --remove-destination "$TMP/rust.new" "$rust"
+is "...by one that has it: the settings, and the server stopped" "w s o|tool-cache on|tool-cache off s o" "$(wrapped)|$(grep ^tool-cache "$TMP/steps" | paste -sd'|' -)"
+cp --remove-destination "$TMP/rust.was" "$rust"; rm "$TMP/b1-target/one-path.sh"; echo own > "$OWN_CALLS"
 # a check that takes the build there is (L7R_GATE_AS_BUILT), and a hand-in's lists by it, run what the tree built of its own edit: the
 # kept one, without the edit, wrote the lists by the code the work replaced
 is "as built, that build current: it runs, though the run names develop's" "cheap x cheap x 1" \

@@ -220,8 +220,11 @@ fn a_started_build_s_time_with_no_further_token_is_counted_until_one_is_offered_
     let p = pool_at(&dir, 1, 0);
     let mut broker = Broker::new(p.clone(), fifo_end(&p), Duration::from_secs(30));
     let at = Duration::from_secs;
-    // free: an offer is made, nothing is lacked
-    broker.look(at(1));
+    // free: an offer is made, nothing is lacked. A program another test starts holds a copy of the token for a moment, so a look may miss it
+    assert!(until(FIVE_S, Duration::from_millis(1), || {
+        broker.look(at(1));
+        held(&dir, 1) == 1
+    }));
     assert_eq!(broker.lacked(at(5)), Duration::ZERO);
     // the offer comes back unread, and another call holds the token when the next is due
     broker.look(at(5));

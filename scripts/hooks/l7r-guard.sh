@@ -290,7 +290,8 @@ cargo_run() {
   rm -f "$cut"
   # `timeout` is no limit here, 30 days: it hands the watcher's signal on to cargo and its compilers, as it did at the ceiling. Never
   # `timeout 0`: this machine's (uutils 0.10.0) then takes the signal and does nothing
-  CARGO_LOG="$CARGO_WHY" CARGO_TARGET_DIR="$TARGET" timeout 30d "$cargo" build --profile "$PROFILE" --quiet --message-format=json-render-diagnostics --manifest-path "$TREE/rust/Cargo.toml" -p l7r_guard ${CHEAP:+--bin l7r-guard --examples} >> "$json" 2> "$err" 9>&- &
+  # with what the tests' compiles have, so that a library holds no path of its tree and one another tree compiled is served (S1947)
+  env "${SHARED_CACHE[@]}" CARGO_LOG="$CARGO_WHY" CARGO_TARGET_DIR="$TARGET" timeout 30d "$cargo" build --profile "$PROFILE" --quiet --message-format=json-render-diagnostics --manifest-path "$TREE/rust/Cargo.toml" -p l7r_guard ${CHEAP:+--bin l7r-guard --examples} >> "$json" 2> "$err" 9>&- &
   pid=$!
   hung_watch "$pid" "$secs" "$cut" &
   watch=$!
@@ -415,6 +416,9 @@ detached_build() {
   # beside the profile's directory, never in it: a write there is progress to `hung_watch`. One path, so a killed build leaves one file
   local json="$TARGET/guard.cargo.json"
   rm -f "$json"
+  # PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
+  local SHARED_CACHE=()
+  [ -z "$CHEAP" ] || [ -n "$served" ] || shared_cache_on "$TREE" "$TARGET" "$BUILD_SLOT_HOME"
   rc=0; [ -n "$served" ] || cargo_run || rc=$?
   # A LINK FAILURE IS HEALED ONCE (feature 451 T449): from 2026-11-27T05:47Z the clone's l7r_guard rlib held ten `.llvm.<n>` symbols no
   # member defined (rust-lld: undefined hidden symbol) while its fingerprint was fresh, so every build relinked the binary against it,
@@ -443,6 +447,7 @@ detached_build() {
     fi
   fi
   build_slot_drop
+  shared_cache_off "$TREE" "$TARGET" "$BUILD_SLOT_HOME"
   gate=$(build_slot_writer "$TARGET" "${L7R_TOOLS_DIR:-$BUILD_SLOT_HOME/.cache/l7r-tools}")
   [ -n "$served" ] || BUILD_SLOT_KEPT_WHY=${L7R_GUARD_WHY:-} BUILD_SLOT_CARGO_JSON=$json build_slot_phase "$gate" "$TREE" "$(_build_slot_s "${t0/./}")" "$rc" l7r-guard
   rm -f "$json"

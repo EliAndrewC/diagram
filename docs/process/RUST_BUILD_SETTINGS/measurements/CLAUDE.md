@@ -3,6 +3,7 @@
 - The bound: nothing is compiled, so a run says that the settings hold and not that they still pay. A setting's own trial is timed by the
   `bench.sh` under `docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/rust-opt-level-0/`.
 - `2026-11-26/feature-unify/` - compiler runs before and after each library had one feature set.
+- `2026-12-26/standalone-s1947-filled-cache/` - a cold tree over the cache promotion fills: what it is served, and what the fill adds.
 - `2026-12-26/guard-crates-opt-level-0/` - the guard's other seven crates unoptimized: their builds and their suites.
 - `2026-12-26/command-rules-opt-level-0/` - one guard crate unoptimized: its build, its suite, how often it is built from nothing.
 - `2026-12-16/rust-opt-level-0/` - the workspace unoptimized: compile time against test time.

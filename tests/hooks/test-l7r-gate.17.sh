@@ -79,6 +79,26 @@ is "none under the tree's shared name, none in the store" "no,0" "$([ -e "$TMP/t
 is "the run that names it runs it" "cheap w" "$(L7R_GUARD_FRESH="$fresh" guard w)"
 is "the setting its line names: the tree's own, the cheap one" "yes,cheap w" "$(guard w > /dev/null; grep -q "L7R_GUARD_OWN_BUILD=1 builds and runs the tree's own" "$TMP/err" && echo yes),$(rm "$fresh"; L7R_GUARD_OWN_BUILD=1 L7R_GUARD_CARGO="$TMP/cargo-ok" guard w)"
 is "a call that names none: the kept guard still" "kept l7r-guard w" "$(guard w)"
+# THE TESTS' COMPILER CACHE IS ITS BUILD'S TOO (S1947): their wrapper where it is there; with a kept l7r-rust that knows the step, its
+# settings, and that server stopped after
+# Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
+cat > "$TMP/cargo-says" <<EOC
+#!/usr/bin/env bash
+echo "\${RUSTC_WRAPPER:-none} \${SCCACHE_SERVER_UDS:-none}" > "$TMP/wrapped"; exec "$TMP/cargo-ok" "\$@"
+EOC
+chmod +x "$TMP/cargo-says"
+wrapped() { rm -f "$fresh"; L7R_GUARD_CARGO="$TMP/cargo-says" L7R_GUARD_PRINT_FRESH=1 guard > /dev/null; cat "$TMP/wrapped"; }
+is "its build before any run of the tests: a plain one" "none none" "$(wrapped)"
+printf '#!/bin/sh\nexec "$@"\n' > "$TMP/target/one-path.sh"; chmod +x "$TMP/target/one-path.sh"
+is "...where the wrapper is, by a kept l7r-rust without the step: the wrapper alone" "$TMP/target/one-path.sh none" "$(wrapped)"
+rust="$TOOLS/good.$good/l7r-rust"; cp "$rust" "$TMP/rust.was"
+cat > "$TMP/rust.new" <<EOC
+#!/usr/bin/env bash
+echo "\$*" >> "$TMP/steps"; [ "\$*" != "tool-cache on" ] || printf 'RUSTC_WRAPPER=w\nSCCACHE_SERVER_UDS=s o\n'
+EOC
+chmod +x "$TMP/rust.new"; cp --remove-destination "$TMP/rust.new" "$rust"
+is "...by one that has it: the settings, and the server stopped" "w s o|tool-cache on|tool-cache off s o" "$(wrapped)|$(grep ^tool-cache "$TMP/steps" | paste -sd'|' -)"
+cp --remove-destination "$TMP/rust.was" "$rust"; rm "$TMP/target/one-path.sh"
 rm -f "$TMP/built"; touch -d '+1 hour' "$TMP/target/guard.failed"
 is "a failed build stamped in the tree's target: the kept guard still, not unguarded" "kept l7r-guard w," "$(guard w),$(cat "$TMP/built" 2>/dev/null)"
 # a suite's fixture: a copy of the scripts with no rust/, handed the real tree's target

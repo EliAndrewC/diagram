@@ -216,7 +216,7 @@ pub(super) fn depended<'a>(root: &Path, manifest: &Path, all: &'a [PathBuf]) -> 
 }
 
 // The crates of `all` that `manifest` itself names by path, its dev-dependencies' with them where `dev`.
-fn built_from(root: &Path, manifest: &Path, all: &[PathBuf], dev: bool) -> Vec<PathBuf> {
+pub(super) fn built_from(root: &Path, manifest: &Path, all: &[PathBuf], dev: bool) -> Vec<PathBuf> {
     let text = std::fs::read_to_string(manifest).unwrap_or_default();
     let mut on = true;
     let named: String = text
