@@ -389,14 +389,19 @@ fn task_tokens(line: &str) -> Vec<&str> {
 }
 
 // `body` with its `**Lands open**:` line put back as `earlier` had it, where the line's task ids are the earlier ones with others
-// appended. Its other words are not compared.
+// appended and nothing else is written: any other word, before, among or after them, may be a decision, so the line then stands as it is.
 pub(super) fn lands_open_appended(earlier: &str, body: &str) -> String {
     let (Ok(Some(was)), Ok(Some(now))) = (LANDS_OPEN.find(earlier), LANDS_OPEN.find(body)) else {
         return body.to_owned();
     };
     let (a, b) = (task_tokens(was.as_str()), task_tokens(now.as_str()));
     let unique = b.iter().collect::<BTreeSet<_>>().len() == b.len();
-    if b.len() < a.len() || b[..a.len()] != a[..] || !unique {
+    let head = was.as_str().trim_end_matches([' ', ',', ';', '.']);
+    let ids_alone = now.as_str().strip_prefix(head).is_some_and(|added| {
+        let bare = BARE_TASK.replace_all(added, " ");
+        FILLER.replace_all(&bare, " ").trim().is_empty()
+    });
+    if !ids_alone || b.len() < a.len() || b[..a.len()] != a[..] || !unique {
         return body.to_owned();
     }
     format!(

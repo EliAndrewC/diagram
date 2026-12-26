@@ -1,16 +1,3 @@
-## A close-out's format verdict from the round arbiter: its accept alone, or any ruling (2026-12-15, 485 T29)
-
-- **Weighed**: the close-out's scope read against the branch's tip, against the point where the task's branch left it.
-- **Rejected**: the tip: another lane's newer files were counted against 485 T24, which stood on an older base (485 T29's line, (a)).
-- **Weighed**: `make procedure-close` taking only an `accept` on the format trigger as the format verdict, against taking any
-  ruling on it (`accept`, `continue` or `process-fault`), as process-format's `old_text_to_arbiter` binds each.
-- **Rejected**: the accept alone: the arbiter ruled `continue` on a third run's findings (`ask:gpf-format-run3`: no fourth
-  run, the fixes made), a binding ruling the close-out could not take (485 T29's line, `ask:t24-procedure-close`'s tooling
-  fix (b)).
-- **Taken**: the point where the branch left, and any ruling, in `reviewer_records`; an hour's `change-route`, or a reply with no
-  ruling, is none (commit 94910df472, its test `any_arbiter_ruling_on_the_format_trigger_is_the_format_verdict`).
-- **Reopens**: a close-out passed on a `continue` whose ordered fixes were never made.
-
 ## An unfilled template line removed from a written block after a CLEAR: reviewed again, or passed over (2026-12-26, S18)
 
 - **Weighed**: the verdict kept only where a whole stub block goes, against also where one unfilled template line goes from a
@@ -238,3 +225,12 @@
   used. 494 T13, handed in under T12's hold, had neither a start nor a brief, and the scheduling order refused its start.
 - **Taken**: the narrower ask, in `blocks_judged` (S152).
 - **Reopens**: code landed under a checklist by a task that had no start.
+
+## Words added to a reviewed `**Lands open**:` line: the ids alone compared, or the whole line (2026-12-26, S1227)
+
+- **Weighed**: the verdict kept wherever the line's task ids are the reviewed ones with others appended, against kept only where the
+  reviewed line stands whole and new ids alone follow it.
+- **Rejected**: the ids alone: `T09, which lands unreviewed` owed no review, as the tests showed on the old code.
+- **Taken**: the whole line, in `blocks_judged`. An id added inside a line that ends in other words is reviewed too, since what those
+  words speak of has changed.
+- **Reopens**: reviews asked of such a line that gained ids alone.

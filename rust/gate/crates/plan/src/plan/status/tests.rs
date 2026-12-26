@@ -161,6 +161,8 @@ fn ids_appended_to_the_lands_open_line_owe_no_review_and_a_reorder_does() {
         body.replace("T02, T03", "T03, T02"),
         body.replace("T02, T03", "T02, T09"),
         appended.replace("lands when it closes", "lands at once"),
+        body.replace("T02, T03", "T02, T03 - T03 lands with its gate red"),
+        appended.replace("T09", "T09, which lands unreviewed"),
     ] {
         assert_eq!(
             owed_of(&review, &format!("# Plan\n\n{changed}"), ""),

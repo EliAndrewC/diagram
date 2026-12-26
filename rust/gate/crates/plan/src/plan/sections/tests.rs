@@ -110,6 +110,18 @@ fn a_heading_s_stem_and_the_lands_open_line() {
         "**Lands open**: T02, T03, T03\n"
     );
     assert_eq!(lands_open_appended("none", "x"), "x");
+    // words added to the line, a decision among them, are seen
+    for worded in [
+        "**Lands open**: T02, T03 - T03 lands with its gate red\n",
+        "**Lands open**: T02, T03, T09, which lands unreviewed\n",
+        "**Lands open**: T02 (its gate red), T03, T09\n",
+        "**Lands open**: all but T02, T03\n",
+    ] {
+        assert_eq!(lands_open_appended(body, worded), worded);
+    }
+    let prose = "**Lands open**: T02, T03 land alone\n";
+    let widened = "**Lands open**: T02, T03, T09 land alone\n";
+    assert_eq!(lands_open_appended(prose, widened), widened);
 }
 
 fn approach(item6: &str, item2: &str, item9: &str) -> String {
