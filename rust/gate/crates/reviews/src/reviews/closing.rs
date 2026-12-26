@@ -233,7 +233,7 @@ fn hold_made(
         .collect::<Vec<_>>()
         .join("\n");
     if fixes.iter().all(|(t, _)| made(t).is_some()) {
-        return format!("the round arbiter's tooling fix is open - made, and pending on a task this landing does not tick (451 T182):\n{listed}");
+        return format!("the round arbiter's tooling fix is open - made, and pending on a task not ticked here (451 T182):\n{listed}");
     }
     format!(
         "the round arbiter's tooling fix is open - make it, with its test, in this feature before going on (feature 379):\n{listed}\n  made:     make arbiter-fix-done ID=\"<trigger>\" NOTE=\"<what was built>\" TEST=<its test under tests/> LAND=\"<the fix's files>\" F=<feature> TICK=<the task> (lands them, settles the fix, ticks the task)\n  made in rust/, which land-tooling refuses: commit the fix and its test, then the same with LANDING=<the task> FILES=\"<the fix's files>\" in place of LAND= and TICK= - its pending row reads done where that task's hand-in ticks it\n  made by a builder in its pool tree, which makes no commit by hand: make builder-done T=<the task> F=<feature> MSG=\"<the commit's subject>\" ARBITER_FIX=\"<trigger>\" NOTE=\"<what was built>\" TEST=<its test> - the hand-in commits its done row with the work\n  overhaul: make arbiter-fix-declined ID=\"<trigger>\" REASON=\"<why it overhauls a process>\" (a question for the GM, owed escalation-check)"

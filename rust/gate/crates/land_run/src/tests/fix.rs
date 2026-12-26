@@ -56,7 +56,7 @@ fn a_fix_whose_home_is_another_feature_is_carried_and_one_the_landing_does_not_t
     let before = log_at_head(&one, "448-y");
     assert_eq!(land(&one), Ok(0), "{:?}", one.said());
     assert_eq!(log_at_head(&one, "448-y"), before);
-    // pending on T2, which this landing does not tick: held at the first pass, named with its task
+    // pending on T2, whose box is open here: held at the first pass, named with its task
     let other = fx("land-fix-other");
     pending_fix(&other, "449-x", "T2");
     assert_eq!(land(&other), Ok(2));

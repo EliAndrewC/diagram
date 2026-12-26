@@ -285,7 +285,7 @@ fn landing_feature(
         s
     });
     Err(Stop::Refused(format!(
-        "{task} is no open task of {} - LANDING= names the task whose make land carries the fix, F= the task's own feature, not the ruling's{hint}",
+        "{task} is no open task of {} - LANDING= names the task whose hand-in carries the fix, F= the task's own feature, not the ruling's{hint}",
         super::home::name_of(&d)
     )))
 }
@@ -332,7 +332,7 @@ fn pend_fix(
         ));
     }
     if l.files.is_empty() {
-        return Err(Stop::Refused("FILES= names the fix's files - LANDING= settles a fix whose files and test its task's landing carries".to_owned()));
+        return Err(Stop::Refused("FILES= names the fix's files - LANDING= is for a fix whose files and test its task's hand-in carries".to_owned()));
     }
     let uncommitted = |p: &&str| !l.hand_in && !committed_here(root, p);
     if let Some(p) = l

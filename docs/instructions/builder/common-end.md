@@ -32,7 +32,7 @@ bar split before the conversion rollout). Every builder reads both.
     decision's card, its history.md entry naming the task and `<IDENT>.<rule>` above the exit, in the same hand-in; where no rule's
     behavior changed, MSG's body says `Rule unchanged: <IDENT> - <why>`. `make builder-checks` says beforehand what will be asked.
   - A task that builds the round arbiter's tooling fix hands in with `ARBITER_FIX="<trigger>" NOTE="<what was built>"
-    TEST=<its test>` on the same command, and the lane's landing settles it; never run `make arbiter-fix-done`, which wants a
+    TEST=<its test>` on the same command, and its commit settles the fix; never run `make arbiter-fix-done`, which wants a
     commit a builder never makes (461 T144).
   - Past the context cap the band lets `make builder-done` through but no edit: a conflict there goes to the handoff.
   - After `handed in` it never lands or pushes and touches the tree no more; it reports the outcome, the task branch and the next

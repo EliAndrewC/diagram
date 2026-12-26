@@ -147,7 +147,9 @@ fn a_fix_pending_on_a_task_the_tick_lacks_is_named_with_that_task_and_nothing_is
     // t2 made and pending on a task of this tick: carried; t1 alone is held, and nothing is asked made
     append(&root, &pending_row("t2", "200 T25"));
     let hold = fix_hold_landing(&a, &root, &mine(&["T25"]), &[]);
-    assert!(hold.starts_with("the round arbiter's tooling fix is open - made, and pending on a task this landing does not tick"), "{hold}");
+    let made =
+        "the round arbiter's tooling fix is open - made, and pending on a task not ticked here";
+    assert!(hold.starts_with(made), "{hold}");
     let neither = !hold.contains("t2:") && !hold.contains("make arbiter-fix-done");
     assert!(neither, "{hold}");
     // the tick of 477-z T175 carries it: no hold, nothing waiting
