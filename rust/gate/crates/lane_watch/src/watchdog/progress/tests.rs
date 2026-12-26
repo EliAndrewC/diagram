@@ -250,7 +250,7 @@ fn a_branch_unmoved_with_work_ahead_is_said_once_a_period() {
     };
     let now = at("2026-12-21T18:13:00Z");
     let f = unmoved(&develop, &[], now, &bounds()).unwrap();
-    let (line, want) = (&f.line, "develop has not moved for 252 minutes (since 2026-12-21T14:00:18Z) while staging stands 231 commit(s)");
+    let (line, want) = (&f.line, "develop has taken no waiting work for 252 minutes (since 2026-12-21T14:00:18Z) while staging stands 231 commit(s)");
     assert!(line.contains(want), "{line}");
     assert!(unmoved(&develop, &woke(&f), now, &bounds()).is_none());
     let none = Branch {

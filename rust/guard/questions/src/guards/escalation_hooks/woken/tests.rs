@@ -13,7 +13,7 @@ fn wake(text: &str) -> String {
 // Asserts GM_ESCALATIONS_FILTERED.wake_said.
 #[test]
 fn a_wake_is_said_by_the_first_thing_it_asks() {
-    let owed = "watchdog: woke on the lane's owed line(s) - the 2 below, each opening \"lane:\"";
+    let owed = "watchdog: woke on the lane's owed line(s) - the 2 below, each opening \"lane:\" or \"owed:\"";
     for (text, shown) in [
         (
             format!("{owed}\nlane: meanwhile, owing nothing: 489 T95 handed in\nowed: #576 503 T54: put them back (when: x) is due"),

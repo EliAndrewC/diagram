@@ -5,6 +5,19 @@
 - **Taken**: `watchdog_idle_wake` as it stands, its bound and the light trees' hour run from the first offer where that is later.
 - **Reopens**: a pick never said because its offers came and went.
 
+## Two alarms that a rest or a filing silenced (2026-12-26, S1251)
+
+- **Measurements**: in the 4 days to 2026-12-26 promotion stood still over an hour 14 times, 228 minutes at the longest, and
+  `develop`'s reflog showed 5 to 60 filings in each; the watchdog said none. The first nine began in the 54 hours when a hold
+  silenced every stall; the last five had no such cause (`l7r-lane/lane.jsonl`, `watchdog.jsonl`).
+- **Weighed**: a further attempt after 497 T01 (`promoted` for the heartbeat alone), 501 T34 and 477 T750, not enough because a filing moves `develop` too, and a
+  line written under a hold stayed counted as said: `develop`'s moves told apart by the files each changed, or promotion's own lines of the lane's log.
+- **Rejected**: the files: a promotion of documents under `specs/` alone would read as a filing.
+- **Weighed**: a repair named under a lane hold said at the hold's end, or 15 minutes after.
+- **Rejected**: at its end: the runner has had no time to brief it.
+- **Taken**: `progress_judged` and `unheld_repair_said`, as they now stand.
+- **Reopens**: `develop` said to take nothing while promotion worked as it should.
+
 ## A repair whose builder's start hangs beside promotion's step (2026-12-26, 525 T09)
 
 - **Weighed**: a repair promotion leaves to its thread counted the runner's until a builder starts, or counted open once none has in 15
@@ -110,81 +123,6 @@
 - **Weighed**: a second watchdog refused as a rule of its own, against a part of `one_wake_up`.
 - **Taken**: a part of it: both keep one wake-up a session, in one guard.
 - **Reopens**: one of these alarms changed for a reason that leaves the session's wake as it was.
-
-## A lane hold: every tier's alarms silent, or the held tier's alone (2026-12-24, in no task; the commit that adds this entry)
-
-- **Weighed**: a hold silencing every stall but `promotion_idle`, against the alarms of the tier it holds alone.
-- **Rejected**: every stall: the hold of 2026-12-22T19:24Z was for validation, and in the 54 hours after it promotion's runs of 43 to 119
-  minutes and `develop` an hour unmoved were said by nothing.
-- **Taken**: `deliberate_stop`, one reader for every alarm.
-- **Weighed**: a tier field on the hold, against the tier read from what has run since.
-- **Rejected**: the field: a hold already standing has none, and what runs under a hold is not held whatever its record says.
-- **Weighed**: a slow run said past three times its median, against past 30 minutes too.
-- **Rejected**: the median alone: 40 of those hours' 48 slow runs ended within 30 minutes, most of them green.
-- **Weighed**: every priority of the GM's an hour unmoved said, against one a free tree could take (`watchdog_idle_wake`).
-- **Rejected**: every one: 498 T32 was said on 2026-12-24 while its line stood only in the tree of the builder that filed it.
-- **Reopens**: a stall of a tier that ran under a hold unsaid; or slow-run lines judged incorrect (`make watchdog-report`) in the span of
-  more than 20% of the last 50 landed tasks (GUESS; a bound, each such line taken as a task).
-
-## Old code still run: found by the GM, or said by the watchdog (2026-12-24, in no task; the commit that adds this entry)
-
-- **Weighed**: the findings as they stood, against one that asks what code the live processes were started from.
-- **Rejected**: as they stood: `develop` took staging's tool builder out on 2026-12-23, and the promotion runner's launcher, in a lane's
-  tree still at 2026-12-21, started it for 11 hours more, 160 binaries (that commit's message, which does not say what they were read from).
-  Every process lived and every branch moved.
-- **Taken**: `stray_code_said`; and at the `staged` base the runners' launcher is the coordinator's tree's, never the lane's.
-- **Weighed**: the lane's tree said whenever validation is off, against only once its launching scripts differ from `develop`'s.
-- **Rejected**: whenever off: a tree just brought up to date would be said each hour, with nothing left to do about it.
-- **Reopens**: old code found running before the watchdog says it, or a finding over a tree its owner was at work in.
-
-## The watchdog off and nobody woken: its own guard (2026-12-24, the GM's ask of about 10:10 AM ET, in no task; the commit that adds this entry)
-
-- **Weighed**: a service of the container, against the stall watchdog waking the session, against a second waiter of the session's
-  own hooks.
-- **Rejected**: a service: PID 1 is `tini`, with no service manager and no cron. The stall watchdog: it outlives the sessions, but has no
-  way to begin a turn in one, and its owed line waits for the next prompt.
-- **Taken**: `watchdog_guarded`.
-- **Weighed**: the 3 minutes counted from any end of the watchdog, against after a wake from the session's last write.
-- **Rejected**: from any end: of 569 gaps between a wake and the next start in the week to 2026-12-24, 109 passed 3 minutes and 18 passed
-  10, each a turn whose end starts it.
-- **Weighed**: a stop quiet until it is lifted, against quiet for a time it names.
-- **Rejected**: until lifted: the stop of 2026-12-24, made to take up new code, was that, and left the watchdog off until the GM asked.
-- **Weighed**: a restart as a stop and a start in one recipe, against the running watchdog replacing itself.
-- **Rejected**: the recipe: a watchdog it started would wake no session, since a session is woken by what its own hook or background command
-  waits on.
-- **Reopens**: the watchdog down past 3 minutes with no line of the guard's, or lines said over a turn at work in the span of more than 5%
-  of the last 50 landed tasks (GUESS; a bound, each such line taken as a task).
-
-## Promotion with nothing in test: said late, or by the watchdog (2026-12-24, the GM's ask of about 1:35 PM ET, in no task; the commit that adds this entry)
-
-- **Weighed**: the lane-wait's line for a frozen tier with a shorter bound, against a finding of the watchdog on a clock of its own.
-- **Rejected**: the shorter bound: its clock began at the last snapshot's start, so any bound under a batch's 10 to 20 minutes speaks over a
-  batch in test. Both: one freeze would wake the session twice.
-- **Taken**: `promotion_idle`; the lane-wait's line is gone.
-- **Weighed**: a lane hold silencing it, as `deliberate_stop` silences the stalls, against naming the hold only where it stopped the tier.
-- **Rejected**: silencing it: the hold of 2026-12-22 stopped validation alone and silenced promotion's alarm for two days.
-- **Reopens**: a freeze the GM finds before the line, or the line over a batch in test.
-
-## A research place empty with work waiting (2026-12-24, the GM's ask of 3:46 PM ET, in no task; the commit that adds this entry)
-
-- **Weighed**: a count of its own beside `research-trees`, against that knob; and the ranking of `make builder-next` asked, against a reading
-  of the open tasks alone.
-- **Rejected**: a second count: `make page-session` refuses past the first, so the two could disagree. The ranking: 52 s a call, for a look
-  made each minute.
-- **Taken**: `research_idle`, with the runner's own hand-out.
-- **Reopens**: a research place the GM finds empty before the line, or a line naming work that could not start.
-
-## Notices that led to no act (2026-12-24, the GM's word that the coordinating session is too talkative; in no task, the commits that add this entry)
-
-- **Weighed**: each notice of the day kept as it stood, narrowed, or taken out.
-- **Taken**: a light tree is said by its count, not by the tree that has stood longest. The watchdog named light10, the tenth
-  tree of a count of nine, 12 times or more on 2026-12-24, at 1,811 to 2,877 minutes, while the runner filled the others. Light trees changed
-  hands 713 times on 12-23 and 12-24, and stood over an hour with none taken three times, all on 12-23.
-- **Taken**: a priority is said only where nothing in motion explains its wait: not where it is handed in and not ejected, nor
-  where a task a builder works on holds its files or is what it waits for. 16 findings on 2026-12-24, of tasks in those states.
-- **Taken**: the line of a hold the GM placed, once a day (`deliberate_stop`): 590 times in the session on 2026-12-24.
-- **Rejected**: these taken out whole: each still finds a fault that nothing else says.
-- **Reopens**: light work ready and untaken that the GM finds first, or a priority explained by a task that was itself stuck.
 
 ## A finding that only has to be filed wakes nobody (2026-12-26, S1828)
 

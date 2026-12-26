@@ -4,6 +4,7 @@
 use std::path::Path;
 
 use l7r_gate_task_tree::told;
+use serde_json::json;
 
 use super::super::live::{attempt, branches, built, pool, read, takers, takes_tokens};
 use super::super::{clears, spent, Taker, CHECK, DEVELOP, MAIN};
@@ -123,7 +124,7 @@ fn the_branches_are_read_from_their_reflogs() {
     git(&["commit", "-q", "--allow-empty", "-m", "c"]);
     git(&["commit", "-q", "--allow-empty", "-m", "d"]);
     let common = repo.join(".git");
-    let (develop, main) = branches(&common);
+    let (develop, main) = branches(&common, &[]);
     let (develop, main) = (develop.unwrap(), main.unwrap());
     assert_eq!((develop.kind, develop.behind), (DEVELOP, 2));
     assert_eq!((main.kind, main.behind), (MAIN, 1));
@@ -131,6 +132,56 @@ fn the_branches_are_read_from_their_reflogs() {
     let seen = read(&common, &t.path().join("proc"), 8);
     assert!(seen.lines.is_empty() && seen.takers.is_empty() && seen.pool == 8);
     assert_eq!(seen.develop.unwrap().behind, 2);
+}
+
+// Would catch `develop` counted as moved by a filing, which goes onto it while promotion stands still, and work that only now came to
+// `staging` said to have waited since a promotion long past.
+// Asserts COORDINATOR_KEPT_AWAKE.progress_judged.
+#[test]
+fn develop_counts_from_its_last_promotion_or_from_the_work_waiting_where_that_is_later() {
+    let t = told::dir("progress-promoted");
+    let repo = t.path().join("repo");
+    std::fs::create_dir_all(&repo).unwrap();
+    let git = |at: &str, args: &[&str]| {
+        let mut git = std::process::Command::new("git");
+        git.arg("-C").arg(&repo).args(args);
+        for k in [
+            "AUTHOR_NAME",
+            "COMMITTER_NAME",
+            "AUTHOR_EMAIL",
+            "COMMITTER_EMAIL",
+        ] {
+            git.env(format!("GIT_{k}"), "t");
+        }
+        git.env("GIT_COMMITTER_DATE", format!("2026-01-01T{at}:00Z"));
+        assert!(l7r_gate_core::spawn::output(&mut git)
+            .unwrap()
+            .status
+            .success());
+    };
+    let commit = |at: &str, words: &str| git(at, &["commit", "-q", "--allow-empty", "-m", words]);
+    git("00:00", &["init", "-q", "-b", "develop"]);
+    commit("00:00", "promoted");
+    git("00:00", &["checkout", "-q", "-b", "staging"]);
+    commit("01:00", "work");
+    commit("02:00", "more work");
+    git("03:00", &["checkout", "-q", "develop"]);
+    commit("03:00", "a filing");
+    let common = repo.join(".git");
+    let time = |at: &str| format!("2026-01-01T{at}:00Z");
+    let moved = |promoted: &str| {
+        let line = |tier: &str, at: &str| json!({"event": "moved", "tier": tier, "utc": time(at)});
+        let lines = [line("check", promoted), line("lane", "04:00")];
+        branches(&common, &lines).0.unwrap().moved
+    };
+    // a promotion before the work came, and one after its first commit that left it waiting
+    assert_eq!(moved("00:30"), l7r_os::iso::parse(&time("01:00")));
+    assert_eq!(moved("01:30"), l7r_os::iso::parse(&time("01:30")));
+    // a lane hold that ended after both
+    let lane = l7r_text::names::lane_dir(&common);
+    std::fs::create_dir_all(&lane).unwrap();
+    std::fs::write(lane.join("repairs-rested"), "1767240000").unwrap();
+    assert_eq!(moved("01:30"), Some(1_767_240_000.0));
 }
 
 // The crates built for a run are read from the `Hold` rows of the tier's own tree since the run began, in the slots' log and in

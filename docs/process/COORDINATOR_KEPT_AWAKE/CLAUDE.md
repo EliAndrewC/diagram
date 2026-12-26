@@ -25,7 +25,8 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `unbuilt_fixup_said`: a batch's fix-up with no commit 45 minutes (GUESS) after it was asked or last briefed, and no builder at work
   on it, wakes the session, and again each 45. No escape.
 - `unheld_repair_said`: a lane repair with no builder at work on it for 15 minutes (GUESS), and not the runner's own to do, wakes
-  the session once a stall. One left to the thread beside promotion's step counts where that thread has started none by then. No escape.
+  the session once a stall. One left to the thread beside promotion's step counts where that thread has started none by then. One named
+  under a lane hold, where it wakes nobody, does so 15 minutes after the hold ends. No escape.
 - `unwoken_stop`: a Stop is held over an open owed item, due or not, on a quiet lane, unless a wait, the watchdog or the session's
   agent or background task runs.
 - `owed_dispatch_stop`: a Stop is held over an owed tier review or fix-up check undispatched, whatever runs.
@@ -42,7 +43,7 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   10 minutes (GUESS) a listed priority takes its task's new id, or comes off if closed or found nowhere twice; a GM's mark so lost wakes the session once. `make watchdog-stop REASON=` stops it; no escape.
 - `progress_judged`: the watchdog also says a promotion check or validation batch that has run 3 times (GUESS) the median of its
   tier's last ten (GUESS) green runs and at least 30 minutes (GUESS), a flag under `slow_run_answered`; and, then hourly, `develop` or
-  `main` unmoved an hour (GUESS) with work queued for it, and live builds that would use different counts of compiler places, one that
+  `main` taking none of the work queued for it for an hour (GUESS), a filing put straight onto `develop` not counted; and live builds that would use different counts of compiler places, one that
   sets none using the default. No escape.
 - `compiled_twice_said`: the watchdog also flags a promotion check, a batch or a builder's check that has spent 5 minutes (GUESS)
   compiling crates it had already compiled, naming them, the minutes and the library whose features differ. No escape.

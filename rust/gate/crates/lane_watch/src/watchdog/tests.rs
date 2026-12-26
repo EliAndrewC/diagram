@@ -501,7 +501,7 @@ fn the_wait_s_step_wakes_it_at_once_between_its_checks() {
     assert_eq!(
         said,
         [
-            "watchdog: woke on the lane's owed line(s) - the 2 below, each opening \"lane:\"",
+            "watchdog: woke on the lane's owed line(s) - the 2 below, each opening \"lane:\" or \"owed:\"",
             "lane: r4 filed",
             "lane: r5 filed",
             RESTART
@@ -792,7 +792,7 @@ fn a_step_left_with_nothing_to_say_wakes_no_one() {
     assert_eq!(
         said,
         [
-            "watchdog: woke on the lane's owed line(s) - the 1 below, each opening \"lane:\"",
+            "watchdog: woke on the lane's owed line(s) - the 1 below, each opening \"lane:\" or \"owed:\"",
             "lane: r5 filed",
             RESTART
         ]

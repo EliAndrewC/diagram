@@ -9,7 +9,9 @@ use serde_json::{json, Value};
 
 use super::super::tests::{git, tick, HOLD_S};
 use super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S};
-use super::{last_sign, tier_alive_of, unheld, unheld_of, Open, Watch, ASK_S, UNHELD, UNHELD_S};
+use super::{
+    last_sign, tier_alive_of, unheld, unheld_of, Open, Rest, Watch, ASK_S, UNHELD, UNHELD_S,
+};
 use crate::log;
 use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
 
@@ -116,13 +118,21 @@ fn an_unheld_repair_is_said_past_its_bound_and_once() {
     ];
     let open = ["r1", "r2", "r3", "r4", "r5"].map(|r| stands(r, "ready", None));
     let lane = [json!({"event": "owed", "why": UNHELD, "repairs": ["r5"]})];
-    let f = unheld(&entries, &open, &lane, 3600.0, 1800.0).unwrap();
+    let f = unheld(&entries, &open, &lane, 3600.0, 1800.0, Rest::default()).unwrap();
     assert_eq!(f["repairs"], json!(["r1"]));
     assert!(f["line"]
         .as_str()
         .unwrap()
         .contains(": r1 (60 minutes; ready) - "));
-    assert!(unheld(&entries, &open[1..4], &lane, 3600.0, 1800.0).is_none());
+    assert!(unheld(
+        &entries,
+        &open[1..4],
+        &lane,
+        3600.0,
+        1800.0,
+        Rest::default()
+    )
+    .is_none());
 }
 
 // Catches a repair said once and then left for hours after a later builder of it stopped, and one named the moment its builder ends,
@@ -135,7 +145,7 @@ fn a_repair_left_again_is_said_again_and_its_clock_is_the_stall_s() {
         [json!({"utc": "1970-01-01T01:00:00Z", "event": "owed", "why": UNHELD, "repairs": ["r1"]})];
     let said = |since: f64, now: f64| {
         let open = [stands("r1", "ready", Some(since))];
-        unheld(&entries, &open, &lane, now, 900.0).map(|f| f["line"].to_string())
+        unheld(&entries, &open, &lane, now, 900.0, Rest::default()).map(|f| f["line"].to_string())
     };
     // the stall that line named, two hours on
     assert!(said(1800.0, 10_800.0).is_none());
@@ -144,7 +154,7 @@ fn a_repair_left_again_is_said_again_and_its_clock_is_the_stall_s() {
     assert!(said(7200.0, 8100.0).unwrap().contains("r1 (15 minutes; "));
     // a sign from before the filing does not start the clock early
     let early = [stands("r1", "ready", Some(-900.0))];
-    assert!(unheld(&entries, &early, &[], 899.0, 900.0).is_none());
+    assert!(unheld(&entries, &early, &[], 899.0, 900.0, Rest::default()).is_none());
 }
 
 // Catches a clock held back by the refused briefs of a repair no builder starts on, and one started early by an end that is not read.
@@ -314,6 +324,53 @@ fn an_unheld_repair_under_a_lane_hold_is_written_owing_nothing_and_under_a_pause
     assert_eq!(said.len(), 2, "{said:?}");
     assert!(said[0].get(l7r_lane::lane_wake::INFO).is_none(), "{said:?}");
     assert_eq!(said[1][l7r_lane::lane_wake::INFO], true);
+}
+
+// Would catch a repair whose line was written under a lane hold, where it wakes no one, counted as said once the hold is released, so that
+// it never wakes the session; and one said the minute the lane starts again, before its runner could brief a builder.
+// Asserts COORDINATOR_KEPT_AWAKE.unheld_repair_said.
+#[test]
+fn a_repair_written_under_a_lane_hold_is_owed_once_its_bound_passes_after_the_release() {
+    let t = told::dir("lane-wake-unheld-released");
+    git(t.path(), &["init", "-q"]);
+    let common = t.path().join(".git");
+    let dir = common.join(log::DIR);
+    std::fs::create_dir_all(&dir).unwrap();
+    let filed = "2026-01-01T00:00:00Z";
+    let entry = json!({"utc": filed, "repair": "r1"});
+    std::fs::write(dir.join(crate::repairs::FILE), format!("{entry}\n")).unwrap();
+    let hold = l7r_lane::lane_hold::Hold {
+        utc: filed.to_owned(),
+        reason: "the GM's wind-down".to_owned(),
+        who: "the coordinator".to_owned(),
+        wind_down: false,
+    };
+    l7r_lane::lane_hold::write(&common, &hold).unwrap();
+    let unheld = || vec![stands("r1", "ready", None)];
+    let watch = Watch {
+        unheld_s: UNHELD_S,
+        unheld: &unheld,
+    };
+    let mut asked = f64::MIN;
+    let mut step = |now: f64| {
+        let full = log::read(&common);
+        super::step(&common, &watch, &full, now, &mut asked).unwrap()
+    };
+    let held = l7r_os::iso::parse(filed).unwrap() + 2.0 * UNHELD_S;
+    assert!(step(held));
+    // written once under the hold, however long it lasts
+    let last = held + 4.0 * UNHELD_S;
+    assert!(!step(last));
+    assert!(l7r_lane::lane_hold::remove(&common).unwrap());
+    assert!(!step(last + UNHELD_S - 1.0));
+    assert!(step(last + UNHELD_S + ASK_S));
+    assert!(!step(last + 3.0 * UNHELD_S));
+    let said: Vec<bool> = log::read(&common)
+        .iter()
+        .filter(|l| l["why"] == UNHELD)
+        .map(|l| l[l7r_lane::lane_wake::INFO] == true)
+        .collect();
+    assert_eq!(said, [true, false]);
 }
 
 // Catches a repair whose builder's start hangs on the thread beside promotion's step, or was left there by a runner since stopped, that no

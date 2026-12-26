@@ -6,8 +6,8 @@
 //   `batch` line with no `landed` since, and not awaiting its fix-up) that has run past [`Bounds::slow_x`] times the median of
 //   the tier's last [`MEDIAN_N`] green first runs ([`median`]), and no less than [`Bounds::slow_s`]. The line names what its attempt log spent the time on ([`spent`])
 //   and the command that clears it.
-// - A branch unmoved ([`DEVELOP`], [`MAIN`]) by its reflog: `develop` for [`Bounds::unmoved_s`] while `staging` stands ahead of
-//   it, or `origin/main` while `develop` stands ahead of it. The second is not asked while the switch `validation` is off.
+// - A branch that takes nothing of the work waiting for it ([`DEVELOP`], [`MAIN`]) for [`Bounds::unmoved_s`]: `develop` while `staging`
+//   stands ahead of it, by promotion's moves alone, since each filing moves it too; or `origin/main` while `develop` does. The second is not asked while the switch `validation` is off.
 // - The token pool split ([`SPLIT`]): the processes that take compiler tokens (`make`, `cargo`, `rustc`, `l7r-gate*` but the
 //   memory sampler) would use different counts of the pool ([`split`]), so that those counting more starve the others.
 //
@@ -408,7 +408,7 @@ pub fn slow(
     })
 }
 
-// A branch the lane moves: its name, its last move in seconds, the branch it takes its work from, and how many commits that one
+// A branch the lane moves: its name, since when (seconds) it has taken nothing of the work waiting for it, the branch it takes that from, and how many commits that one
 // stands ahead of it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Branch {
@@ -432,7 +432,7 @@ pub fn unmoved(br: &Branch, log: &[Value], now: f64, b: &Bounds) -> Option<Findi
         return None;
     }
     let line = format!(
-        "watchdog: {} has not moved for {:.0} minutes (since {}) while {} stands {} commit(s) ahead of it - nothing reaches it; \
+        "watchdog: {} has taken no waiting work for {:.0} minutes (since {}) while {} stands {} commit(s) ahead of it; \
          make lane shows what runs toward it and why",
         br.name,
         ((now - since) / 60.0).floor(),

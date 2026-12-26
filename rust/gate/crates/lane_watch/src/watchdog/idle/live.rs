@@ -11,13 +11,8 @@ use super::{idle, Bounds, Repair, Seen, Staged};
 use crate::supervised::{self, Which};
 use crate::tier::TIER;
 use crate::wake::promotion::{tier_alive_of, unheld_of};
-use crate::watchdog::progress::live::moves;
+use crate::watchdog::progress::live::arrived;
 use crate::watchdog::Finding;
-
-// How many moves of `staging` are read back for the oldest change's arrival. `staging` moved some 8,900 times in 22 days, so this is
-// more than two days' moves.
-// PROCESS: NONE
-const MOVES: usize = 1000;
 
 // What waits on `staging` under `common`; none where nothing does or a branch is missing. The oldest change arrived with the first of
 // `staging`'s moves, back from its last, that put its tip on a change still waiting. Where the reflog tells nothing the change's own
@@ -27,11 +22,7 @@ pub fn staged(common: &Path) -> Option<Staged> {
     let (_, changes) = crate::waiting::ahead(common)?;
     let (oldest, tip) = (changes.first()?, changes.last()?);
     let waits: std::collections::HashSet<&str> = changes.iter().map(|c| c.sha.as_str()).collect();
-    let since = moves(common, "refs/heads/staging", MOVES)
-        .into_iter()
-        .take_while(|(_, sha)| waits.contains(sha.as_str()))
-        .last()
-        .map_or(oldest.at, |(at, _)| at);
+    let since = arrived(common, "refs/heads/staging", &waits).unwrap_or(oldest.at);
     let subject: String = oldest.subject.chars().take(60).collect();
     Some(Staged {
         tip: tip.sha.clone(),

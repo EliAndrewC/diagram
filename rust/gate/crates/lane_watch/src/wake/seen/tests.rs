@@ -117,7 +117,7 @@ fn answers(common: &Path, full: &[Value], now: f64) -> String {
             wake::held_stale(&all, &hold, now, 0.0, &waiting),
             (wake::gave_up(full), idle::said_since(common, full)),
             (wake::moving(&all, now, 180.0), runner_parked(&all)),
-            promotion::unheld(&filed, &[open], full, now, 60.0),
+            promotion::unheld(&filed, &[open], full, now, 60.0, promotion::Rest::default()),
             [said(0), said(1), said(2)],
         )
     )

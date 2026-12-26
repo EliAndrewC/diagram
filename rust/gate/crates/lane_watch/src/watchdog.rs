@@ -261,7 +261,7 @@ fn woken(
             // these lines do not open with `watchdog: `, so this one goes ahead of them: a reader who picks out only the
             // `watchdog: ` lines would otherwise see nothing but the restart
             out.push(format!(
-                "watchdog: woke on the lane's owed line(s) - the {} below, each opening \"lane:\"",
+                "watchdog: woke on the lane's owed line(s) - the {} below, each opening \"lane:\" or \"owed:\"",
                 f.line.lines().count()
             ));
         }

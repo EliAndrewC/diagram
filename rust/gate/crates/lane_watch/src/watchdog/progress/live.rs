@@ -1,13 +1,15 @@
 // What the progress checks (`super`) read of the live clone: the lane's log, the branches' reflogs, the processes under `/proc`,
 // a run's attempt log and the build slots' log.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 
 use l7r_gate_memory::mem_limit;
 use l7r_lane::compiler_places;
 
 use super::{Branch, Seen, Taker, Tier, DEVELOP, MAIN, TOKENS_VAR};
+use crate::tier::TIER;
+use crate::wake::promotion::rested;
 
 // The words the memory sampler runs under (`Env::live` of the `measure_sampler` crate): the one detached gate process that starts no
 // build, so whatever count it was started with starves nobody, for the day or more it lives. The runners, the watchdog and the page
@@ -87,20 +89,49 @@ pub fn moves(common: &Path, rf: &str, n: usize) -> Vec<(f64, String)> {
         .collect()
 }
 
-// When `rf` last moved by its reflog (seconds), and how many commits `ahead` holds that it lacks.
-fn moved(common: &Path, rf: &str, ahead: &str) -> (Option<f64>, usize) {
-    let at = moves(common, rf, 1).first().map(|(at, _)| *at);
-    let n = git(common, &["rev-list", "--count", &format!("{rf}..{ahead}")])
-        .and_then(|s| s.parse().ok())
-        .unwrap_or(0);
-    (at, n)
+// How many moves of a branch are read back for the arrival of the oldest work on it that waits. `staging` moved some 8,900 times in 22
+// days, so this is more than two days' moves.
+// PROCESS: NONE
+const MOVES: usize = 1000;
+
+// When the oldest of `waits`, commits of `rf` that wait to go on from it, came onto it: the first of its moves, back from its last, that
+// put its tip on one of them. None where its reflog tells nothing of them.
+#[must_use]
+pub fn arrived(common: &Path, rf: &str, waits: &HashSet<&str>) -> Option<f64> {
+    moves(common, rf, MOVES)
+        .into_iter()
+        .take_while(|(_, sha)| waits.contains(sha.as_str()))
+        .last()
+        .map(|(at, _)| at)
 }
 
-// The branches under `common`: `develop`, fed by `staging`, and `origin/main`, fed by `develop`. The second is none while the
-// switch `validation` is off, since main then stands still by design.
+// Since when `rf` has taken nothing of the commits `ahead` holds that it lacks (seconds), and how many those are. It counts from `took`,
+// when it last took such work, or from its last move by its reflog where that is not known; and from the oldest one's arrival where
+// that is later, since a branch with nothing to take stands still rightly.
+fn moved(common: &Path, rf: &str, ahead: &str, took: Option<f64>) -> (Option<f64>, usize) {
+    let waits = git(common, &["rev-list", &format!("{rf}..{ahead}")]).unwrap_or_default();
+    let waits: HashSet<&str> = waits.lines().collect();
+    let took = took.or_else(|| moves(common, rf, 1).first().map(|(at, _)| *at));
+    let came = arrived(common, ahead, &waits).unwrap_or(f64::MIN);
+    (took.map(|at| at.max(came)), waits.len())
+}
+
+// When promotion last moved `develop` by `lines` of the lane's log (seconds). `develop`'s reflog does not tell: a filing of files under
+// `specs/` alone goes onto `develop` too, at any hour, while promotion stands still.
+fn promoted(lines: &[serde_json::Value]) -> Option<f64> {
+    let last = lines
+        .iter()
+        .rfind(|l| l["event"] == "moved" && l["tier"] == TIER)?;
+    l7r_os::iso::parse(last["utc"].as_str()?)
+}
+
+// The branches under `common`, whose lane's log holds `lines`: `develop`, fed by `staging`, and `origin/main`, fed by `develop`. The
+// second is none while the switch `validation` is off, since main then stands still by design.
 #[must_use]
-pub fn branches(common: &Path) -> (Option<Branch>, Option<Branch>) {
-    let (at, behind) = moved(common, "refs/heads/develop", "refs/heads/staging");
+pub fn branches(common: &Path, lines: &[serde_json::Value]) -> (Option<Branch>, Option<Branch>) {
+    // a hold that stopped promotion on purpose starts the clock again where it ends
+    let took = promoted(lines).map(|at| at.max(rested(common).unwrap_or(at)));
+    let (at, behind) = moved(common, "refs/heads/develop", "refs/heads/staging", took);
     let develop = Branch {
         kind: DEVELOP,
         name: "develop",
@@ -109,7 +140,12 @@ pub fn branches(common: &Path) -> (Option<Branch>, Option<Branch>) {
         behind,
     };
     let main = (!l7r_lane::validation::off(common)).then(|| {
-        let (at, behind) = moved(common, "refs/remotes/origin/main", "refs/heads/develop");
+        let (at, behind) = moved(
+            common,
+            "refs/remotes/origin/main",
+            "refs/heads/develop",
+            None,
+        );
         Branch {
             kind: MAIN,
             name: "origin/main",
@@ -121,16 +157,17 @@ pub fn branches(common: &Path) -> (Option<Branch>, Option<Branch>) {
     (Some(develop), main)
 }
 
-// The events of the lane's log that the progress checks read (`super::running`, `super::median`), as its lines quote them.
-const READ: [&str; 5] = [
+// The events of the lane's log that the progress checks read (`super::running`, `super::median`, [`promoted`]), as its lines quote them.
+const READ: [&str; 6] = [
     "\"snapshot\"",
     "\"run\"",
     "\"batch\"",
     "\"landed\"",
     "\"fixup\"",
+    "\"moved\"",
 ];
 
-// The lines of the lane's log that name its runs' starts and ends.
+// The lines of the lane's log that name its runs' starts and ends and `develop`'s moves.
 #[must_use]
 pub fn lines(common: &Path) -> Vec<serde_json::Value> {
     crate::log::holding(&crate::log::path(common), &READ)
@@ -139,9 +176,10 @@ pub fn lines(common: &Path) -> Vec<serde_json::Value> {
 // What the progress checks read under `common`, the processes under `proc`, `pool` the tokens' default count.
 #[must_use]
 pub fn read(common: &Path, proc: &Path, pool: usize) -> Seen {
-    let (develop, main) = branches(common);
+    let lines = lines(common);
+    let (develop, main) = branches(common, &lines);
     Seen {
-        lines: lines(common),
+        lines,
         develop,
         main,
         takers: takers(proc),

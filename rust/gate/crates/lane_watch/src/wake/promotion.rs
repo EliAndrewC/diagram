@@ -5,13 +5,15 @@
 // It names each open repair entry that has stood [`UNHELD_S`] or more. Either no pool tree holds it and the lane's runner does not own
 // it, said with why `make builder-next` passes it over (or `ready` where it does not), or its tree is held with no builder in it, said
 // with the tree. The clock is the stall's ([`Open::since`]), not the filing's, and it is said once a stall, because one set aside on
-// purpose would otherwise wake the session again and again.
+// purpose would otherwise wake the session again and again. Under a recorded lane hold its line wakes no one, so it is said again once
+// [`UNHELD_S`] has passed since the hold ended ([`Rest`]), which leaves the runner time to act first there too.
 //
 // It is asked only where nothing is stranded, so that a line naming a dead runner comes first. Promotion with nothing in test is the
 // watchdog's to say (`crate::watchdog::idle`), and no second alarm for it belongs here.
 
 use std::path::Path;
 
+use l7r_lane::lane_wake::INFO;
 use serde_json::{json, Value};
 
 use crate::log;
@@ -57,10 +59,40 @@ pub struct Open {
     pub since: Option<f64>,
 }
 
+// How a recorded lane hold bears on the repairs: whether one holds promotion now, and when one last did, in epoch seconds.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct Rest {
+    pub on: bool,
+    pub last: Option<f64>,
+}
+
+// The file, in the lane's directory, that keeps when [`step`] last saw a lane hold hold promotion: its epoch seconds.
+const RESTED: &str = "repairs-rested";
+
+impl Rest {
+    // How it stands under `common` at `now`, kept there while a hold is on. A write that fails is passed over: a repair is then said
+    // too soon after the hold, never missed.
+    fn at(common: &Path, now: f64) -> Self {
+        let on = super::stopped(common);
+        if on {
+            let _ = std::fs::write(common.join(log::DIR).join(RESTED), now.to_string());
+        }
+        let last = rested(common);
+        Self { on, last }
+    }
+}
+
+// When a lane hold under `common` last held promotion, as [`step`] saw it (epoch seconds); none where none was seen.
+pub(crate) fn rested(common: &Path) -> Option<f64> {
+    let kept = std::fs::read_to_string(common.join(log::DIR).join(RESTED)).ok()?;
+    kept.trim().parse().ok()
+}
+
 // The fields of the unheld repairs' `owed` line at `now`, where one is owed. It names each of `open` whose stall began `bound`
 // seconds or more ago and that no [`UNHELD`] line of `lane` has named since. A stall begins at the repair's first entry in
 // `entries` (`repairs.jsonl`), or at the last sign of a builder on it where that is later. An entry whose filing time does not
-// parse is not said, and a line with no time counts as said.
+// parse is not said, and a line with no time counts as said. A line marked [`INFO`] told no one, so it counts only while the hold of
+// `rest` is on, and once that is over a stall is said only `bound` seconds after it.
 #[must_use]
 pub fn unheld(
     entries: &[Value],
@@ -68,11 +100,14 @@ pub fn unheld(
     lane: &[Value],
     now: f64,
     bound: f64,
+    rest: Rest,
 ) -> Option<Value> {
+    let rested = rest.last.filter(|_| !rest.on).unwrap_or(f64::MIN);
     let said = |id: &str, began: f64| {
         lane.iter().any(|l| {
             l["event"] == "owed"
                 && l["why"] == UNHELD
+                && (rest.on || l[INFO] != true)
                 && at(l).is_none_or(|t| t >= began)
                 && l["repairs"]
                     .as_array()
@@ -87,7 +122,7 @@ pub fn unheld(
                 .find(|e| e["repair"] == o.id.as_str())
                 .and_then(at)?;
             let began = o.since.map_or(filed, |s| s.max(filed));
-            (now - began >= bound && !said(&o.id, began)).then_some((o, now - began))
+            (now - began.max(rested) >= bound && !said(&o.id, began)).then_some((o, now - began))
         })
         .collect();
     if due.is_empty() {
@@ -260,12 +295,13 @@ pub fn step(
         return Ok(false);
     }
     *asked = now;
-    let Some(mut fields) = unheld(&entries(common), &(p.unheld)(), full, now, p.unheld_s) else {
+    let (rest, open) = (Rest::at(common, now), (p.unheld)());
+    let Some(mut fields) = unheld(&entries(common), &open, full, now, p.unheld_s, rest) else {
         return Ok(false);
     };
     // under a recorded lane hold the lane rests by choice: the line is kept but wakes no one
-    if super::stopped(common) {
-        fields[l7r_lane::lane_wake::INFO] = serde_json::json!(true);
+    if rest.on {
+        fields[INFO] = json!(true);
     }
     log::append(
         common,
