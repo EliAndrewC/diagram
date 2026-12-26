@@ -285,7 +285,7 @@ fn the_decide_commands_and_the_guard_that_waits_for_them() {
     // the dispatch says which later edits void the verdict it asks for
     for said in [
         "decide: the verdict will stand for THIS text of the section.",
-        "It is kept across whitespace, re-wrapping, case, punctuation and up to 3 words respelled, none holding a digit, and across a leftover unfilled `make task-add` stub removed;",
+        "It is kept across whitespace, re-wrapping, case, punctuation and up to 3 words respelled, none holding a digit, and across a leftover unfilled `make task-add` stub, or an unfilled line of one, removed;",
         "any other edit of the section VOIDS it and owes another round.",
         "An edit while the review runs gets its record refused.",
         "decide: no process rule is named by T05.",

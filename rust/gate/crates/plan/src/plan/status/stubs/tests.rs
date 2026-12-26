@@ -9,7 +9,7 @@ use super::super::super::record::{record, record_task};
 use super::super::super::sections::{block_digest, blocks, digest, task_sections};
 use super::super::super::template::stubs;
 use super::super::super::tests::{current, feature, git};
-use super::super::{block_status, delta_keys, owed_for};
+use super::super::{block_status, delta_keys, owed_for, section_clear};
 
 const WRITTEN: &str = "### T05 (the bath's door)\n\n- **Approach**: the door moves 3 ft.\n\n### T05 Approach (checklist part A)\n\n1. **The goal, in the world.** A door by the bath.\n";
 const TITLE: &str = "### T05 (<why: the finding or measurement that files it>)";
@@ -99,12 +99,58 @@ fn a_removal_that_may_take_a_decision_is_owed_still() {
     assert_eq!(owed(&both, &now, ""), ["(removed) ### T05, T06 (bundle)"]);
 }
 
+// The line 528 T68 took out: the template's Approach line, left under the section its builder wrote.
+const LEFT: &str = "- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.\n";
+
+// Asserts PLAN_REVIEWED_BEFORE_TICK.stub_removal_owes_nothing.
+#[test]
+fn an_unfilled_line_removed_from_a_written_block_owes_no_review() {
+    let now = format!("# p\n\n{WRITTEN}");
+    let review = judged(&format!("{now}\n{LEFT}"), "CLEAR");
+    assert_eq!(owed(&review, &now, ""), Vec::<String>::new());
+    // archived without it at the tick
+    assert_eq!(owed(&review, "# p\n\n", WRITTEN), Vec::<String>::new());
+    // one of two copies taken out
+    let two = judged(&format!("{now}\n{LEFT}{LEFT}"), "CLEAR");
+    let one = format!("{now}\n{LEFT}");
+    assert_eq!(owed(&two, &one, ""), Vec::<String>::new());
+    // a whole section's blocks asked together
+    assert!(section_clear(&review, WRITTEN, None));
+}
+
+// Would catch a verdict kept where the edit took or changed more than the template's own words.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.stub_removal_owes_nothing.
+#[test]
+fn a_line_somebody_wrote_changed_or_gone_is_owed_still() {
+    let now = format!("# p\n\n{WRITTEN}");
+    let was = format!("{now}\n{LEFT}");
+    let review = judged(&was, "CLEAR");
+    // the line filled in, and another decision changed as it went
+    let filled = format!("{now}\n- **Approach**: a second bath.\n");
+    assert_eq!(owed(&review, &filled, ""), [APPROACH]);
+    let moved = now.replace("A door by the bath.", "Two baths, no door.");
+    assert_eq!(owed(&review, &moved, ""), [APPROACH]);
+    // a filled line of the template's form gone
+    assert_eq!(owed(&judged(&filled, "CLEAR"), &now, ""), [APPROACH]);
+    // a round that was BLOCKED stays so
+    let blocked = judged(&was, "BLOCKED");
+    let (_, still) = block_status(&blocked, &now, &BTreeSet::new(), None, "");
+    assert!(still.contains(&APPROACH.to_owned()));
+}
+
 // After a whole review's CLEAR and after `make decide`'s, `make plan-delta` and the task's own tick answer alike, the stub's text read from
 // the plan's history.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.stub_removal_owes_nothing.
 #[test]
 fn plan_delta_and_the_tick_owe_nothing_for_a_removed_stub() {
-    let was = format!("# p\n\n{WRITTEN}\n{}", stub_under(APPROACH));
+    for left in [stub_under(APPROACH), LEFT.to_owned()] {
+        owes_nothing_once_gone(&left);
+    }
+}
+
+// The plan reviewed with `left` under its written section, then `left` taken out.
+fn owes_nothing_once_gone(left: &str) {
+    let was = format!("# p\n\n{WRITTEN}\n{left}");
     let dir = feature(Some(&was), None);
     let root = dir.parent().unwrap().parent().unwrap().to_owned();
     git(&root, &["init", "-q", "-b", "main"]);

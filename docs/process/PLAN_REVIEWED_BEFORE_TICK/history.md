@@ -11,6 +11,15 @@
   ruling, is none (commit 94910df472, its test `any_arbiter_ruling_on_the_format_trigger_is_the_format_verdict`).
 - **Reopens**: a close-out passed on a `continue` whose ordered fixes were never made.
 
+## An unfilled template line removed from a written block after a CLEAR: reviewed again, or passed over (2026-12-26, S18)
+
+- **Weighed**: the verdict kept only where a whole stub block goes, against also where one unfilled template line goes from a
+  block somebody wrote.
+- **Rejected**: the whole block alone: 528 T68's tick refused on 2026-12-25 after its `- **Approach**: <what changes...>` line was
+  taken out, and the second round found nothing else changed.
+- **Taken**: both, in `stub_removal_owes_nothing`.
+- **Reopens**: a decision removed with a line ruled unfilled.
+
 ## A leftover stub removed after a CLEAR: reviewed again, or cleared by the tool (2026-12-18, 489 T90)
 
 - **Weighed**: a `make task-add` stub removed beside its task's written section owed as any removal, against owed by nobody.

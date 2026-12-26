@@ -238,6 +238,10 @@
       "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.stub_removal_owes_nothing"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/status/stubs.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.stub_removal_owes_nothing"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/task.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`"
     },
@@ -517,6 +521,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S18"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S1104"
     },
     {
@@ -666,6 +674,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "528 T58"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "528 T68"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/01.md",

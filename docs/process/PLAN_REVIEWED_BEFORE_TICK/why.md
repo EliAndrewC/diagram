@@ -75,7 +75,8 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
 - **`stub_removal_owes_nothing`: the template's words decide nothing**, so a reviewer asked again about their removal has nothing
   to rule on. It stops where the removal may take a decision with it, and the block is then owed as any removed block is: no
   block somebody wrote under the task's heading stands, the stub's round was BLOCKED (that round's to answer), its reviewed text
-  is not found and so not known to be a stub, or its heading is a bundle's.
+  is not found and so not known to be a stub, or its heading is a bundle's. A template line left inside a written block is passed
+  over where it is byte for byte the template's and its `<...>` unfilled; any other change made with it is owed.
 - **`one_record_every_tree`: a verdict in a checked-in file met every other task's at the hand-in.** Of the 183 hand-in conflicts from
   2026-12-24T12Z to 12-25T16Z, 148 named a `plan-review.json` (`builder-pool.log`). Outside git no commit carries one, and a sibling's
   verdict is read as soon as it is given. A verdict replaced or taken out is kept beside the new one, since two trees may hold different

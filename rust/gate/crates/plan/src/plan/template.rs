@@ -236,6 +236,20 @@ static STUB_BLOCKS: LazyLock<Vec<StubBlock>> = LazyLock::new(|| {
     bodies.iter().map(cut).collect()
 });
 
+// Whether `line` is one of the stub's own lines, its `<...>` not filled in, byte for byte. A heading is none: a section stands under it.
+#[must_use]
+pub(super) fn unfilled_line(line: &str) -> bool {
+    static LINES: LazyLock<std::collections::BTreeSet<String>> = LazyLock::new(|| {
+        let wordings = wordings();
+        let lines = wordings.iter().flat_map(|w| w.lines());
+        lines
+            .filter(|l| l.contains('<') && !l.starts_with('#'))
+            .map(str::to_owned)
+            .collect()
+    });
+    LINES.contains(line)
+}
+
 // `plan` without the task's unfilled stub: `Ok(None)` where the plan holds no section of it, `Err` where what it holds is not the stub
 // alone (filled in, or more than the template under the task's headings). THE ONE COPY: `make task-withdraw` removes a stub by it, and the
 // tick of a task built inside another task's section ([`crate::plan::built_inside`]) asks it and removes one by it; here, beside [`stubs`],

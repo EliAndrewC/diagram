@@ -16,9 +16,11 @@ use super::approach::{checklist, owe};
 use super::elsewhere::hint;
 use super::history::{keep, History};
 use super::sections::{
-    block_digest, blocks, digest, heading_text, leading_task, re, task_sections, typo_only, TASK_ID,
+    block_digest, blocks, digest, heading_text, leading_task, re, task_sections, TASK_ID,
 };
-use super::status::{block_status, reviewed_blocks, text_of, unwritten, written_only, REMOVED};
+use super::status::{
+    block_status, kept_across, reviewed_blocks, text_of, unwritten, written_only, REMOVED,
+};
 use super::today;
 
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
@@ -370,7 +372,7 @@ fn redecided_tasks(
             .map_or("", |(_, b, _)| b.as_str());
         if history
             .block(key, was.unwrap_or(""))
-            .is_none_or(|old| !typo_only(&old, body))
+            .is_none_or(|old| !kept_across(&old, body))
         {
             out.extend(owing.into_iter().map(|task| (task, key.clone())));
         }

@@ -118,6 +118,7 @@ pub(super) fn section_current(
     // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing
     let earlier = strip_archive(&earlier);
     let section = super::questions::with_later(&earlier, &strip_archive(section));
+    let earlier = stubs::less_gone_lines(&earlier, &section);
     let (was, now) = (quiet_out(&earlier, plan), quiet_out(&section, plan));
     typo_only(&was, &now) || typo_only(&repointed(&was, &now, task, splits), &now)
 }
@@ -243,6 +244,7 @@ pub(super) fn block_status_of(
                 strip_archive(&lands_open_appended(earlier.as_deref().unwrap_or(""), body));
             // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing
             let current = super::questions::with_later(&was, &current);
+            let was = stubs::less_gone_lines(&was, &current);
             let title = heading_text(key);
             let own = leading_task(&title);
             let forgiven = earlier.is_some()
@@ -351,7 +353,7 @@ fn removed_blocks(
             }
             if done_text
                 .get(key.as_str())
-                .is_some_and(|d| typo_only(&strip_archive(text), &strip_archive(d)))
+                .is_some_and(|d| kept_across(&strip_archive(text), &strip_archive(d)))
             {
                 continue;
             }
@@ -971,6 +973,11 @@ thread_local! {
     static JUDGED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
+// Whether the verdict on `was` stands for `now`: they differ by typos alone, unfilled template lines taken out aside.
+pub(super) fn kept_across(was: &str, now: &str) -> bool {
+    typo_only(&stubs::less_gone_lines(was, now), now)
+}
+
 // Every block of the section carries a CLEAR verdict at its digest, or at a text it differs from by a typo only.
 pub(super) fn section_clear(review: &Value, section: &str, history: Option<&History>) -> bool {
     let have = reviewed_blocks(review);
@@ -983,7 +990,7 @@ pub(super) fn section_clear(review: &Value, section: &str, history: Option<&Hist
             text_of(entry, "verdict") == Some("CLEAR")
                 && (text_of(entry, "sha256") == Some(block_digest(b).as_str())
                     || earlier_text(entry, k, history)
-                        .is_some_and(|e| typo_only(&strip_archive(&e), &strip_archive(b))))
+                        .is_some_and(|e| kept_across(&strip_archive(&e), &strip_archive(b))))
         })
 }
 
