@@ -7,7 +7,8 @@
 #   answer it is refused naming the fix, where it once fell back to the common directory's parent (the old shape's switch home).
 # And make tiers (495 T35): a read of the knobs is asked unbuilt of the tools' kept build, a set of one as before.
 # And make builder-checks' process-idents step (497 T28): a red of a binary older than its sources is asked again of a fresh one,
-#   and a tree that edits the gate's sources asks the fresh one first (495 T88).
+#   and a tree that edits the gate's sources asks the fresh one first (495 T88). A red of a build that lacks the base's own change of
+#   the check is not counted (S1971).
 # And its order (497 T36): the checks that compile nothing first, all of them, and any red there ends it before a build.
 # And the arbiter's and the record's recipes (511 T76): each asked of develop's shared tools, but the judges case 10 names.
 # Run: tests/hooks/test-makefile-layout.sh   (exit 0 = all green)
@@ -159,6 +160,24 @@ g -C "$B" add -A; g -C "$B" commit -qm "the check's crate"; echo b > "$B/rust/ga
 ok "an edit of it: the same" '[ "$RC" = 0 ] && [ "$ASKED" = old ] && says old && uncounted'
 checks 0 '-1 day' 0
 ok "...and a green is a green" '[ "$RC" = 0 ] && [ "$ASKED" = old ] && ! uncounted'
+# S1971: the build kept is develop's and the base staging's: a base that brought the check's change with the data it reads is no red of
+# the builder's, and a kept build that holds the check as the tree does is believed
+kept() { # develop brought to HEAD, and its build kept, whose process-idents is red
+  local d; d="$T/tools/good.$(g -C "$B" rev-parse HEAD)"; rm -rf "$T/tools"; mkdir -p "$d"; echo "$B" > "$T/tools/on"
+  binary kept 1 > "$d/l7r-gate"; printf '#!/usr/bin/env bash\nexit 0\n' > "$d/l7r-rust"; chmod +x "$d"/l7r-*
+  g -C "$B" rev-parse HEAD > "$d/commit"; echo "$B" > "$d/clone"
+  ln -s "${d##*/}" "$T/tools/good"; g -C "$B" branch -f develop HEAD
+}
+mkdir -p "$B/docs/settings"; printf '{\n  "hand-in-base": {\n    "state": "staged",\n    "why": "t"\n  }\n}\n' > "$B/docs/settings/switches.json"
+g -C "$B" add -A; g -C "$B" commit -qm "the check as develop has it"; kept; echo c > "$B/rust/gate/lib.rs"; checks 1 '-1 day' 0
+ok "a kept build with the check as the tree holds it: its red counts, nothing built" '[ "$RC" != 0 ] && [ "$ASKED" = kept ] && says kept && ! uncounted'
+mkdir -p "$B/rust/gate/crates/process_checks/tests"; echo a > "$B/rust/gate/crates/process_checks/tests/t.rs"; echo a > "$B/rust/gate/crates/process_checks/tests.rs"
+g -C "$B" add -A; g -C "$B" commit -qm "the check's tests alone"; checks 1 '-1 day' 0
+ok "...as it does where the base changed only the check's tests" '[ "$RC" != 0 ] && [ "$ASKED" = kept ] && ! uncounted'
+echo c > "$B/rust/gate/crates/process_checks/new.rs"; g -C "$B" commit -qam "a base that changed the check"; checks 1 '-1 day' 0
+ok "a base that changed the check since: the red shown and not counted, nothing built" '[ "$RC" = 0 ] && [ "$ASKED" = kept ] && says kept && uncounted'
+kept; checks 1 '-1 day' 0
+ok "...and counted once a kept build holds that change" '[ "$RC" != 0 ] && [ "$ASKED" = kept ] && ! uncounted'
 
 echo "case 9: make builder-checks compiles nothing past a quick check's red (497 T36: a red known after 20 min of builds)"
 # Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
@@ -166,7 +185,7 @@ echo "case 9: make builder-checks compiles nothing past a quick check's red (497
 Q="$T/q"; mkdir -p "$Q/scripts/gates"; makefile_copy "$SRC" "$Q"; cp "$SRC/scripts/gates/"{builder-green,meets-staging}.sh "$Q/scripts/gates/"
 cat > "$Q/scripts/gates/l7r-gate.sh" <<EOF
 #!/usr/bin/env bash
-[ -z "\${L7R_GATE_PRINT_FRESH:-}" ] || exit 0
+[ -z "\${L7R_GATE_PRINT_FRESH:-}" ] || { cat "$T/ran" 2>/dev/null; exit 0; }
 [ "\$1" != meets-staging ] || { echo "\$*" >> "$T/met"; [ ! -e "\$L7R_MEETS_STEPS" ] || echo "\$EPOCHREALTIME a slow step" >> "\$L7R_MEETS_STEPS"; echo "the conflict"; exit "\$(cat "$T/meets" 2>/dev/null || echo 0)"; }
 [ "\$1" != escape ] || { grep -q ' '; exit; }
 case \$1 in rust | check) ;; *) exit 0 ;; esac
@@ -222,6 +241,11 @@ steps code '2 check feature-sets'
 ok "...a usage exit is skipped" '[ "$RC" = 0 ] && ! stops && ! unasked'
 echo b > "$FS"; steps code '1 check feature-sets'
 ok "the list edited: the red shown and not counted" '[ "$RC" = 0 ] && ! stops && unasked && case $OUT in *"the check feature-sets red"*) true ;; *) false ;; esac'
+mkdir -p "$T/kept"; g -C "$Q" rev-parse HEAD > "$T/kept/commit"; echo "$T/kept/l7r-gate" > "$T/ran"
+g -C "$Q" commit -qm "a base that changed the list" -- "$FS"; steps code '1 check feature-sets'
+ok "a base that changed the list since the build that ran: the same (S1971)" '[ "$RC" = 0 ] && ! stops && unasked'
+g -C "$Q" rev-parse HEAD > "$T/kept/commit"; steps code '1 check feature-sets'; rm "$T/ran"
+ok "...and counted where that build holds the change" '[ "$RC" != 0 ] && stops && ! unasked'
 g -C "$Q" reset -q --hard
 steps code '1 rust test' BUILDER_LINT=1
 ok "a test's red: the step after it still runs" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT,rust lint" ] && ! stops'
