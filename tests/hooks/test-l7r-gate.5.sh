@@ -876,7 +876,7 @@ has "express: a wide build never takes it: it waits" "slot-wait:" "$(last "$PHAS
 # under a lowered memory limit (four tokens) the lane keeps one of its own and the long builds one
 release; limit 8; hold token-3; : > "$JOBSLOG"
 # an old time that the case gives is no file put back: named as the gate names those it gives (`given-times`, scripts/hooks/lib/put-back.sh)
-old() { touch -d '-1 hour' "$@"; mkdir -p "$C/.git"; (cd "$C" && stat -c '%.9Y %.9Z %n' "${@#"$C/"}") >> "$C/.git/given-times"; }
+old() { touch -d '-1 hour' "$@"; mkdir -p "$C/.git"; (cd "$C" && find "${@#"$C/"}" -maxdepth 0 -printf '%T@ %C@ %p\n' | sed -E 's/([.][0-9]{9})0 /\1 /g') >> "$C/.git/given-times"; }
 aged() { old "$C/rust/guard/lib.rs"; later "$C/rust/gate/src/main.rs"; }  # the last case's source, put ahead of the clock, reads old
 aged
 L7R_BUILD_TOKENS_EXPRESS=2 gate x > /dev/null

@@ -284,6 +284,10 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "S1749"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "S1811"
     },
     {
@@ -636,7 +640,15 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
+      "name": "tests/hooks/test-l7r-gate.21.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
       "name": "S1203"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
+      "name": "S1749"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
@@ -1693,6 +1705,38 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
       "name": "S1992"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1749-same-content/results.md",
+      "name": "S1507"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1749-same-content/results.md",
+      "name": "S1590"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1749-same-content/results.md",
+      "name": "S1749"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1749-same-content/results.md",
+      "name": "S1750"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1749-same-content/results.md",
+      "name": "S1867"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1749-same-content/results.md",
+      "name": "S1880"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1749-same-content/results.md",
+      "name": "S2067"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1749-same-content/results.md",
+      "name": "S2068"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/looks.jsonl",

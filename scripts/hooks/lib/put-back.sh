@@ -88,7 +88,10 @@ _looked() {
 
 # _put_back <path>...: the files that stand at a time a second or more older than their last change and are not in the tree's
 # `given-times`, and each file of the tool's under a directory moved in; and `=<inode> <path>` for each directory judged.
-# A birth is read from `%w`: uutils' `%.9W` is whole seconds, so a directory made in the second of the last look read as made before it (S1986).
+# A file is held against that list by `find`'s times, which are to the nanosecond as the list's are: uutils' `stat` rounds `%.9Y` and `%.9Z`
+# to 100 ns, so no listed file fitted its line, and every one was made new and compiled again (S1749).
+# A birth is read from `%w`: uutils' `%.9W` is whole seconds, so a directory made in the second of the last look read as made before it
+# (S1986); and `find`'s `%B@` is now and then -1 here (bfs 4.1.1).
 # The second is `same_code.rs`'s WRITING: an editor writes a file beside the old one and renames it
 _put_back() {
   local dir=$tree/.git line p under
@@ -98,7 +101,9 @@ _put_back() {
     under=(); for p in "${paths[@]}"; do [[ $p/ != "$line"* ]] || under+=("$p"); done
     [ "${#under[@]}" -gt 0 ] || under=("$line")
     find "${under[@]}" -type f 2>/dev/null
-  done < <(stat -c '%.9Y %.9Z %W %i %A %w|%n' -- "$since" "$@" 2>/dev/null | GIVEN=$dir/given-times LIST=$stamp.looked TREE=$tree/ awk '
+  done < <({ find "$@" -maxdepth 0 -printf '+%T@ %C@ %p\n'; stat -c '%.9Y %.9Z %W %i %A %w|%n' -- "$since" "$@"; } 2>/dev/null | GIVEN=$dir/given-times LIST=$stamp.looked TREE=$tree/ awk '
+    # ten decimals, the tenth a 0
+    function nanos(t) { return substr(t, 1, index(t, ".") + 9) }
     function keep(entry) { if (entry != "") known[substr(entry, index(entry, " ") + 1)] = entry + 0 }
     BEGIN {
       while ((getline line < ENVIRON["GIVEN"]) > 0) given[line] = 1
@@ -106,12 +111,13 @@ _put_back() {
       while ((getline line < ENVIRON["LIST"]) > 0) keep(line)
       tree = ENVIRON["TREE"]
     }
-    NR == 1 { since = $1 + 0; next }
+    /^[+]/ { exact[substr($0, length($1 " " $2) + 2)] = nanos(substr($1, 2)) " " nanos($2); next }
+    !told++ { since = $1 + 0; next }
     {
       bar = index($0, "|"); path = substr($0, bar + 1); rel = path; said = substr($0, 1, bar)
       born = $3 + (match(said, /:[0-9][0-9][.][0-9]+/) ? substr(said, RSTART + 3, RLENGTH - 3) : 0)
       if (index(path, tree) == 1) rel = substr(path, length(tree) + 1)
-      if (($1 " " $2 " " rel) in given) next
+      if ((exact[path] " " rel) in given) next
       if ($5 !~ /^d/) { if ($2 - $1 >= 1) print path; next }
       print "=" $4 " " path
       if (listed ? known[path] != $4 && born < since : $1 != $2) print path "/"

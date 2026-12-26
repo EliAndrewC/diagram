@@ -15,7 +15,8 @@ use crate::layout;
 // The list, in the tree's own git directory.
 pub const LIST: &str = "given-times";
 
-// A file's two times as `stat -c '%.9Y %.9Z'` prints them; none for one that is gone.
+// A file's two times to the nanosecond, which the launchers read by `find`, since the container's `stat` rounds them (S1749); none for one
+// that is gone.
 fn times(path: &Path) -> Option<String> {
     let m = path.metadata().ok()?;
     Some(format!(

@@ -185,6 +185,13 @@
   build stands at the very time it knows.
 - **Reopens**: a launcher found running the program of a text that is gone, or tools built again for files a handout gave their times back.
 
+## The list read to the nanosecond (2026-12-26, S1749)
+
+- **Weighed**: a further attempt after S167, S1277, S1507, S1874, S1880, S1889 and S1986, not enough because the launchers read times by `stat`, which rounds to
+  100 ns here: no listed file fitted, and all compiled again (S1880's second `Reopens` case).
+- **Taken**: `put_back_file_compiled` by `find`'s times (`measurements/2026-12-26/standalone-s1749-same-content/results.md`).
+- **Reopens**: a rightly listed file made new.
+
 ## A directory put back by `mv`, told by its inode (2026-12-26, standalone S1889)
 
 - **Taken**: `put_back_file_compiled` for a directory with an entry added since, and for one above a tool's paths up to the tree: each look keeps

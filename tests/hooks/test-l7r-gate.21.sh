@@ -73,8 +73,14 @@ done
 
 # 2. a file the gate gave its old time on purpose keeps it, and nothing is built; changed again under that time, it is made new
 gate > /dev/null; built > /dev/null  # the guard's round moved the whole tree
-tick; touch -d '2 hours ago' "$S"; stat -c '%.9Y %.9Z rust/gate/src/main.rs' "$S" > "$GIVEN"; was=$(stat -c %Y "$S")
-is "a time the gate gave: left, nothing built" "one 0 $was" "$(gate) $(built) $(stat -c %Y "$S")"
+# S1749: the gate writes both times to the nanosecond, which `stat` here rounds: a list this suite wrote by `stat` hid that none of the gate's own fitted
+was=$(($(date +%s) - 7200))
+for part in 123456789 000000001 499999951; do
+  tick; touch -d "@$was.$part" "$S"
+  (cd "$A" && find rust/gate/src/main.rs -printf '%T@ %C@ %p\n') | sed -E 's/([.][0-9]{9})0 /\1 /g' > "$GIVEN"
+  is "the list holds the time to the nanosecond" "$was.$part" "$(cut -d' ' -f1 "$GIVEN")"
+  is "a time the gate gave, .$part: left, nothing built" "one 0 $was" "$(gate) $(built) $(stat -c %Y "$S")"
+done
 tick; echo five > "$S"; touch -d "@$was" "$S"; is "the same time given by hand to another text: built" "five 1" "$(gate) $(built)"
 
 # 3. the look itself: a kept answer's stamp, and one whose paths cannot be read

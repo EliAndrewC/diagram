@@ -297,7 +297,7 @@ touch "$HK"/rust/{phases,guard,gate}/src/lib.rs "$HK"/rust/Cargo.{toml,lock} "$H
 find "$HK/rust" "$HK/.cargo" -exec touch -d '2000-01-01' {} +  # the directories too: the walk sees their times
 for b in hamlet l7r-gate; do printf '#!/usr/bin/env bash\n' > "$HK/target/tool/$b"; chmod +x "$HK/target/tool/$b"; touch -d '2010-01-01' "$HK/target/tool/$b"; done
 # its old times are the case's own, no file put back: named as the gate names those it gives (`given-times`, put-back.sh)
-hamlet_fresh() { (cd "$HK" && find rust .cargo -exec stat -c '%.9Y %.9Z %n' {} + > .git/given-times); L7R_GATE_TARGET="$HK/target" L7R_GATE_CARGO="$TMP/cargo" L7R_GATE_STALE_OK=1 L7R_GATE_PRINT_FRESH=1 "$HK/scripts/gates/l7r-gate.sh" "$@" >/dev/null 2>&1; }
+hamlet_fresh() { (cd "$HK" && find rust .cargo -printf '%T@ %C@ %p\n' | sed -E 's/([.][0-9]{9})0 /\1 /g' > .git/given-times); L7R_GATE_TARGET="$HK/target" L7R_GATE_CARGO="$TMP/cargo" L7R_GATE_STALE_OK=1 L7R_GATE_PRINT_FRESH=1 "$HK/scripts/gates/l7r-gate.sh" "$@" >/dev/null 2>&1; }
 hamlet_fresh hamlet; check "hamlet walk: nothing newer, fresh" 0 $?
 touch -d '2020-01-01' "$HK/rust/guard/src/lib.rs"
 hamlet_fresh hamlet; check "hamlet walk: a guard edit leaves the hamlet driver fresh (it builds on no guard crate)" 0 $?
