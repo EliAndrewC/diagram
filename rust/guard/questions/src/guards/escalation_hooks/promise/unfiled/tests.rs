@@ -121,6 +121,36 @@ fn the_coordinator_s_unfiled_edits_hold_the_stop() {
     assert!(idle(&d).contains(FEATURE));
 }
 
+// A new file the coordinator keeps, not yet added, holds it too, and the filing names it, since a filing takes a new file under `specs/`
+// only by its name: a feature's task, a standalone task, a part of the reviewer notes. A file of a feature HEAD lacks may be a draft, and
+// one the coordinator does not keep is an agent's.
+// Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
+#[test]
+fn the_coordinator_s_new_files_hold_the_stop() {
+    let d = world("new", "staged");
+    write(&d, "specs/open/features/495-y/tasks/F495.T01.md", "x\n");
+    write(&d, "specs/open/features/494-x/notes.txt", "x\n");
+    assert_eq!(idle(&d), "");
+    for rel in [
+        "specs/open/features/494-x/tasks/F494.T05.md",
+        "specs/open/standalone-tasks/S7.md",
+        "docs/process/reviewer-notes/part-9.md",
+    ] {
+        write(&d, rel, "x\n");
+        let got = idle(&d);
+        let command = format!("make file-staged MSG=\"<subject>\" FILES=\"{rel}\"");
+        assert!(got.contains(&command), "{rel}: {got}");
+        let draft = ["495-y", "notes.txt"].iter().any(|p| got.contains(p));
+        assert!(!draft, "{got}");
+        // committed, it is held as a commit; filed, it passes
+        git(&d, &["add", rel]);
+        git(&d, &["commit", "-q", "-m", "the new file"]);
+        assert!(idle(&d).contains("make file-staged COMMITTED=1"));
+        git(&d, &["update-ref", "refs/heads/staging", "HEAD"]);
+        assert_eq!(idle(&d), "");
+    }
+}
+
 // A commit a filing held back is kept by ref until what it owes is paid; one made after it is not.
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
@@ -273,6 +303,12 @@ fn a_running_agent_passes_its_own_work_alone() {
     git(&d, &["add", "docs"]);
     assert_eq!(stop(&d, "Done.", &mine), "");
     assert!(stop(&d, "Done.", &other).contains(FEATURE));
+    // and for a new task's file
+    let new = "specs/open/features/494-x/tasks/F494.T09.md";
+    write(&d, new, "x\n");
+    assert_eq!(stop(&d, "Done.", &mine), "");
+    assert!(stop(&d, "Done.", &other).contains(new));
+    std::fs::remove_file(d.join(new)).unwrap();
     // the coordinator's own filing beside it is held, whole where one commit mixes the two
     l7r_os::testkit::tasks::put(&d.join("specs/open/features/495-y"), "- [ ] T01 one\n");
     git(&d, &["add", "specs"]);

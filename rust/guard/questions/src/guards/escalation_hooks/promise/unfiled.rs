@@ -1,11 +1,11 @@
-// A TURN ENDED ON FILINGS NOT FILED: the coordinating session's Stop is held while its tree holds commits `staging` lacks, or tracked
-// edits of the files it keeps (`l7r_paths::coordinator`), and no filing runs. A filing waits on nothing, yet a session tends to put it
+// A TURN ENDED ON FILINGS NOT FILED: the coordinating session's Stop is held while its tree holds commits `staging` lacks, or
+// uncommitted edits and new files among those it keeps (`l7r_paths::coordinator`), and no filing runs. A filing waits on nothing, yet a session tends to put it
 // off, so the block names the `make file-staged` to run; `make stop-pass RULE=unfiled WHY=` (`owed::stop_pass`) passes the hold over
 // the lines it named, recorded, and asks again for others. No owed item passes it: a filing waits on nothing, so `make owe` refuses one.
 //
 // WHAT IS UNFILED: a commit of `HEAD` whose change `staging` lacks (git's patch id, or by content, [`held`], so one replayed onto
-// `staging` beside other boxes is filed), merges aside; and a changed tracked file `make file-staged` would commit as the
-// coordinator's. Another file's edit is an agent's draft, which the filing leaves where it stands. A TREE LEFT BEHIND: with none of
+// `staging` beside other boxes is filed), merges aside; and a changed or new file `make file-staged` would commit as the
+// coordinator's, a new one by its `FILES=` ([`new_files`]). Another file's edit is an agent's draft, which the filing leaves where it stands. A TREE LEFT BEHIND: with none of
 // those, a tree whose own commits `staging` holds but whose HEAD lacks `staging`'s tip - a filing that could not move it - is held
 // too where uncommitted files stop its checkout (`l7r_paths::behind`), naming them and the `make file-staged FILES=` that files them.
 // WHAT PASSES:
@@ -36,6 +36,7 @@ use l7r_os::session::Session;
 use l7r_os::tool;
 use l7r_paths::behind;
 use l7r_paths::coordinator;
+use l7r_records::features::spec_dir;
 use l7r_text::builder_pool::Base;
 use l7r_text::layout::{Layout, Shape};
 
@@ -66,7 +67,7 @@ static FEATURE: Lazy = Lazy::new(
     |t| t.contains(char::is_numeric),
     || {
         let (from, to) = (r"(?i)(?:^\s*|\b", r"|\bfeature[ =:]+)(\d{3})\b");
-        re(&[from, l7r_records::features::spec_dir::PATTERN, to].concat())
+        re(&[from, spec_dir::PATTERN, to].concat())
     },
 );
 
@@ -91,7 +92,7 @@ impl Agent {
     // Whether `path` is this agent's own to write and file.
     fn owns(&self, path: &str) -> bool {
         let decision = path.starts_with("docs/process/") && !coordinator::kept_path(path);
-        let within = l7r_records::features::spec_dir::feature_of(path);
+        let within = spec_dir::feature_of(path);
         let own = |f: &String| within.is_some_and(|(name, _)| name.starts_with(f));
         self.feature.as_ref().is_some_and(own)
             || l7r_text::logs_dir::holds(path)
@@ -158,6 +159,20 @@ fn edits(tree: &Path, agents: &[Agent]) -> Vec<String> {
         .collect()
 }
 
+// The files of `tree` git does not track yet that the coordinator keeps, a new task's above all, but those one of `agents` owns: a diff
+// names tracked files alone, so [`edits`] never lists one. A file of a feature HEAD does not hold is left out, since it may be the
+// draft of a feature still being written, which a filing leaves for the same reason (`land_filing`'s `new_kept`).
+fn new_files(tree: &Path, agents: &[Agent]) -> Vec<String> {
+    let mut found = l7r_base::untracked::under(tree, &[]);
+    found.retain(|p| coordinator::kept_path(p) && !owned(agents, p));
+    if found.iter().any(|p| spec_dir::feature_of(p).is_some()) {
+        let held = spec_dir::all_at(tree, "HEAD");
+        let of_held = |p: &String| held.iter().any(|f| Path::new(p).starts_with(f));
+        found.retain(|p| spec_dir::feature_of(p).is_none() || of_held(p));
+    }
+    found
+}
+
 // A tree left behind `staging` (the module's doc): where `staging`'s tip is not under HEAD, HEAD has commits `staging` lacks by
 // ancestry, and no filing held a directory back ([`KEPT`]), the line naming the uncommitted files that stop its checkout and the
 // command that files them; none where no file stops it (the next filing moves it) or every one is a running agent's own.
@@ -212,15 +227,21 @@ pub(crate) fn rule(
     let transcript = field(input, "transcript_path");
     let each = tasks.iter().filter_map(|t| Agent::of(t, transcript));
     let agents: Vec<Agent> = each.collect();
-    let (commits, edits) = (commits(&tree, &agents), edits(&tree, &agents));
-    let mut open = commits;
-    let mut command = if edits.is_empty() {
+    let mut open = commits(&tree, &agents);
+    let (edits, new) = (edits(&tree, &agents), new_files(&tree, &agents));
+    let mut command = if edits.is_empty() && new.is_empty() {
         "make file-staged COMMITTED=1".to_owned()
     } else {
-        "make file-staged MSG=\"<subject>\" (it commits the files listed, then files every commit)"
-            .to_owned()
+        // a filing takes a new file under `specs/` only where it is named
+        let make = if new.is_empty() {
+            "make file-staged MSG=\"<subject>\"".to_owned()
+        } else {
+            behind::command(&new)
+        };
+        format!("{make} (it commits the files listed, then files every commit)")
     };
     open.extend(edits);
+    open.extend(new.iter().map(|p| format!("  {p}")));
     if open.is_empty() {
         if let Some((line, moves)) = left_behind(&tree, &agents) {
             open.push(line);

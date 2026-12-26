@@ -727,6 +727,7 @@ ca270347bb376ccc	PASS	1127	main-tree-hooks	refuse	af2a3c05966af4e2f		BLOCKED: yo
 ca8fac87884db02f	PASS	1005	review-round-hooks	refuse	name alone, from af8c1ac5b06fb1fc, 1005 characters: specs/451-time-retro-and-efficiency/ -> F451/		BLOCKED: feature N-time-retro-and-efficiency still carries the OLD value of something this change
 cac242fe1cfe5f68	PASS	1184	feature-approval-hooks	refuse	name alone, from 8bdcec020dc83893, 1184 characters: specs/<n>-x -> specs/open/features/<n>-x		BLOCKED: this would add a feature with open work the GM has
 cb6554f0de5a17a6	PASS	345	context-cap-hooks	refuse	abde8c175b2761729		BLOCKED: a code builder does not dispatch claims-triage; the claims round is
+cbe2cc888d4acf19	PASS	569	escalation-hooks	refuse	message-check a2184f026f4a57f04		FILINGS NOT FILED: no filing runs, and the coordinator's tree holds work
 cbe6f534b6bce7a2	PASS	845	feature-approval-hooks	refuse	name alone, from d1965a96f118a2a2, 845 characters: specs/<n>-x -> specs/open/features/<n>-x		BLOCKED: this would add a feature with open work the GM has
 cc3b822972a75f9e	BASELINE	732	phase-source-hooks	refuse	unreviewed - name alone, from 52035f764bc70b62, 732 characters: l7r/diagram -> map-data		BLOCKED: this search over <path> prints lines of <path> - the old
 cc4c92efe75b4f59	PASS	626	coordinator-hooks	refuse	name alone, from a4979a18bae19276, 626 characters: specs/<n>-x -> specs/open/features/<n>-x		BLOCKED: <path> - a spec or plan is drafted by an agent,

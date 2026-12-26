@@ -1042,11 +1042,19 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S2047"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "477 T750"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "489 T99"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "494 T51"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1583,6 +1591,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S1844"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S2047"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",

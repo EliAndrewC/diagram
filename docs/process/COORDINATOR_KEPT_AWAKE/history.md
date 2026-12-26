@@ -160,3 +160,12 @@
 - **Weighed**: a helper of the desk told of it first, as of the other findings, or the session woken at once.
 - **Taken**: `desk_answers_first` lets it by with the three others: work is lost for as long as it goes on (529 FR-013).
 - **Reopens**: such a wake that asked nothing of the session.
+
+## A new task's file, not yet added, held as unfiled too (2026-12-26, S2047)
+
+- **Weighed**: a further attempt after 494 T51, not enough because a plain bug: its hold never read a file git does not track. The hold
+  names every new file of the coordinator's, or leaves out those of a feature HEAD does not hold.
+- **Rejected**: every one: such a file may be the draft of a feature still being written, which `make file-staged` leaves for that reason.
+- **Taken**: `wait_for_conditions` as it stands: a task has since become a file of its own. The command it gives names each new
+  file in `FILES=`, since a filing leaves a new one under `specs/` out unless it is named.
+- **Reopens**: a new file of the session's left lying past a Stop, or an agent's draft held as the session's.

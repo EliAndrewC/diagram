@@ -516,6 +516,11 @@ rc=0; final_stop "Done." || rc=$?
 echo "a note" >> "$FIX/specs/open/features/494-x/tasks/F494.T04.md"
 rc=0; final_stop "Done." || rc=$?
 [ "$rc" -eq 2 ] && grep -qF 'make file-staged MSG="<subject>"' "$HOOK_ERR" && ok "...and a kept file's edit" || no "an unfiled edit passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+# GUARD_EDIT_OK: S2047 - a new task's file, not yet added, holds the Stop, its filing naming it
+echo "a new task" > "$FIX/specs/open/features/494-x/tasks/F494.T05.md"
+rc=0; final_stop "Done." || rc=$?
+[ "$rc" -eq 2 ] && grep -qF 'FILES="specs/open/features/494-x/tasks/F494.T05.md"' "$HOOK_ERR" && ok "...and a new task's file, named in the filing (S2047)" || no "a new task's file passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+rm "$FIX/specs/open/features/494-x/tasks/F494.T05.md"
 rc=0; listed_stop "Done." '[{"id":"b1","type":"shell","command":"make file-staged MSG=x"}]' || rc=$?
 [ "$rc" -eq 0 ] && ok "...while a running filing passes it" || no "a running filing was held" "(rc=$rc) $(cat "$HOOK_ERR")"
 rc=0; final_stop "Done." || rc=$?
