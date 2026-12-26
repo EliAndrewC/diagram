@@ -8,10 +8,9 @@ one of the three.
   many settings, options or aspects it involves. No source says how many are too many, nor why those three are the measure; the
   first procedure is to settle both.
 - `successors_named`: a reader who follows an old citation finds from the retired ident where its rules went. It covers the old
-  ident alone; whether a split could leave the old ident standing with part of its rules, no source says. The code falls short:
-  the check reads one successor, as a single name, so a list of several is taken as none, no check asks that each has a
-  directory, and the citers are told the ident was retired for no ident. That is a fault of the code, not a limit of the rule.
-  Until it is mended, whoever splits a decision names every new ident in the `why` of `retired` too, which nothing checks.
+  ident alone; whether a split could leave the old ident standing with part of its rules, no source says. The check
+  asks that each ident named has a directory, and tells the old ident's citers every one. It cannot tell a split from a plain
+  replacement, so a `retired` that names only one of a split's new idents passes: naming them all rests on whoever splits it.
 - `citations_moved`: a citation left on the old ident points at rules no longer kept there. The rule stops at `PROCESS:` citations, the
   only form the process-ident convention calls a citation: a plain mention of the old ident, as where another card points to its
   directory, need not be moved, and the listing does not show it. No source says why the rule stops there. The listing reads the

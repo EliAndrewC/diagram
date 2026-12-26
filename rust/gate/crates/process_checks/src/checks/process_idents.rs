@@ -313,12 +313,15 @@ fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<
                     Some(i) => {
                         // PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.citations_moved
                         if let Some(r) = &i.retired {
+                            let new = match r.replaced_by.as_slice() {
+                                [] => "no ident".to_owned(),
+                                names => names.join(", "),
+                            };
                             owed.push(format!(
-                                "{}:{} cites {name}, retired {} for {} - check the citation against the new rule",
+                                "{}:{} cites {name}, retired {} for {new} - check the citation against the new rule",
                                 c.path,
                                 c.line,
-                                r.date,
-                                r.replaced_by.as_deref().unwrap_or("no ident")
+                                r.date
                             ));
                         }
                     }

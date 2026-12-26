@@ -28,3 +28,12 @@
 - **Taken**: `successors_named` stands as decided and the code is to follow (523 T66), for the reason `why.md` gives.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a wrong write passes, a `retired` whose list names successors with no directory, or a split's `retired` naming only one of them, is accepted, and with a list the old ident's citers are told it was retired for "no ident".
 - **Reopens**: a split lands whose old citations all move to one of its new idents, the others holding only rules nothing cited, so that naming the one successor led every reader right (523 T66).
+
+## The check reads a list of successors (2026-12-26, S1371)
+
+- **Weighed**: where the check reads `replaced_by` as one name, a list read too, against a second field for a split's idents.
+- **Taken**: the one field holds a name, a list of names or null. Each name is asked for a directory and each is told to the old
+  ident's citers, so naming the new idents in the `why` of `retired` as well is no longer asked. Anything else there, an absent
+  key or an empty list included, is refused: read as none, it told the citers that the decision was dropped.
+- **Rejected**: a second field: two places could then name different successors.
+- **Reopens**: a split whose `retired` names only some of its new idents, which the check cannot see.

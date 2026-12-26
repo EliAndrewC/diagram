@@ -24,8 +24,8 @@ stays while the value it governs, and how that value is measured, change. Severa
 <!-- PROCESS: CONCERN_NEEDS_OWN_IDENT.changed_rule_same_ident -->
 A CHANGED RULE, like a changed value, stays in its ident, with an entry in its `history.md` (`docs/process/process-format.md`,
 `history_on_change`). A NEW IDENT is for a decision that is itself replaced, so that the old name no longer says what is decided.
-The old ident's `ident.json` then gains `retired`, naming the new one, and every place that cites the old one is listed as owed a
-check (`make process-owed`) until it is moved.
+The old ident's `ident.json` then gains `retired`, naming the new one (each new one where it was split), and every place that
+cites the old one is listed as owed a check (`make process-owed`) until it is moved.
 
 ## The ident's form (plan D8)
 
@@ -158,8 +158,9 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
   or more entries of one why into one naming their file, where it is the reason of every test there that cites no rule, or their
   `tests/` directory, where no test cites one (495 T29). Where two branches
   both changed the list, the carry and the taking of main merge it by whole entry and write `refs.json` again.
-- `retired`, once the ident is retired: `{date, replaced_by, why}`. `replaced_by` names the new ident, which must have a directory,
-  or is `null` where the decision was dropped with no successor. A retired ident's triggers are no longer read.
+- `retired`, once the ident is retired: `{date, replaced_by, why}`. `replaced_by` names the new ident, or a list of the new idents
+  where a split made several, each of which must have a directory, or is `null` where the decision was dropped with no successor;
+  anything else, an absent key or an empty list included, is refused. A retired ident's triggers are no longer read.
 
 ## The self-assessment checklist (plan D19)
 

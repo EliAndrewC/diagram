@@ -30,10 +30,10 @@ const KINDS: [&str; 3] = ["tool", "checklist", "reviewer"];
 // A value's fields.
 const VALUE: [&str; 5] = ["name", "value", "date", "measurement", "at"];
 
-// A retired ident's pointer to what replaced it.
+// A retired ident's pointer to what replaced it: no ident, one, or each of those a split made.
 pub(super) struct Retired {
     pub date: String,
-    pub replaced_by: Option<String>,
+    pub replaced_by: Vec<String>,
 }
 
 // An ident as the owed listing reads it.
@@ -435,8 +435,24 @@ fn declared(name: &str, key: &str, v: Option<&Value>, problems: &mut Vec<String>
     }
 }
 
+// The idents a retirement's `replaced_by` names: none for `null`, one for a name, each of a list. No value (`None`) where it is
+// anything else, an absent key and an empty list among them, so that a wrong write is never read as a decision dropped.
+fn successors(r: &Value) -> Option<Vec<String>> {
+    let named = |v: &Value| {
+        v.as_str()
+            .filter(|s| !s.trim().is_empty())
+            .map(str::to_owned)
+    };
+    match r.get("replaced_by")? {
+        Value::Null => Some(Vec::new()),
+        Value::Array(list) if list.is_empty() => None,
+        Value::Array(list) => list.iter().map(named).collect(),
+        one => named(one).map(|n| vec![n]),
+    }
+}
+
 // PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.successors_named
-// A retirement: its date and why, and the ident it names, where it names one, with a directory.
+// A retirement: its date and why, and each ident it names with a directory.
 fn retired(
     name: &str,
     v: &Value,
@@ -444,11 +460,13 @@ fn retired(
     problems: &mut Vec<String>,
 ) -> Option<Retired> {
     let r = v.get("retired")?;
-    if !text(r, "date").is_some_and(date_form) || text(r, "why").is_none() {
-        problems.push(format!("{name}'s retired wants date, why and replaced_by - {{\"date\": \"YYYY-MM-DD\", \"replaced_by\": \"<the new ident>\" or null, \"why\": \"...\"}}"));
+    let replaced_by = successors(r);
+    if !text(r, "date").is_some_and(date_form) || text(r, "why").is_none() || replaced_by.is_none()
+    {
+        problems.push(format!("{name}'s retired wants date, why and replaced_by - {{\"date\": \"YYYY-MM-DD\", \"replaced_by\": \"<the new ident>\", a list of them where it was split, or null, \"why\": \"...\"}}"));
     }
-    let replaced_by = text(r, "replaced_by").map(str::to_owned);
-    if let Some(new) = &replaced_by {
+    let replaced_by = replaced_by.unwrap_or_default();
+    for new in &replaced_by {
         if !known.contains(new) {
             problems.push(format!("{name} is retired, replaced by {new}, which has no directory {} - write it, or name the ident that replaces it", place(new)));
         }

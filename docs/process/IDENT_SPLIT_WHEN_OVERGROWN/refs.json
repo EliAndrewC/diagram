@@ -57,6 +57,10 @@
     },
     {
       "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/history.md",
+      "name": "S1371"
+    },
+    {
+      "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/history.md",
       "name": "479 T12"
     },
     {
@@ -69,11 +73,19 @@
     },
     {
       "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/ident.json",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests"
     },
     {
       "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs"
+    },
+    {
+      "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/ident.json",
+      "name": "S1371"
     },
     {
       "file": "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/measurements/results/2026-12-24T11-42-27Z/commands.txt",

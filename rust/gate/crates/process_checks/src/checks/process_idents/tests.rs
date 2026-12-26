@@ -343,6 +343,30 @@ fn values_triggers_and_retired_are_checked() {
         &with("retired", "{\"date\": \"2026-12-07\", \"why\": \"\"}"),
         "SOME_RULE's retired wants date, why",
     );
+    // A split's list: the one name with no directory is said, the one that has it is not.
+    refused_for(
+        &with(
+            "retired",
+            "{\"date\": \"2026-12-07\", \"replaced_by\": [\"SOME_RULE\", \"NEW_RULE\"], \"why\": \"split\"}",
+        ),
+        "SOME_RULE is retired, replaced by NEW_RULE, which has no directory",
+    );
+    // A successor written wrong is never read as none.
+    for wrong in [
+        "",
+        "\"replaced_by\": [], ",
+        "\"replaced_by\": [\"SOME_RULE\", 5], ",
+        "\"replaced_by\": 5, ",
+        "\"replaced_by\": \" \", ",
+    ] {
+        refused_for(
+            &with(
+                "retired",
+                &format!("{{\"date\": \"2026-12-07\", {wrong}\"why\": \"split\"}}"),
+            ),
+            "SOME_RULE's retired wants date, why and replaced_by",
+        );
+    }
     let root = repo("pi-values");
     ident(&root, "SOME_RULE", &with("values", "[{\"name\": \"N\", \"value\": 5, \"date\": \"2026-12-07\", \"measurement\": null, \"at\": \"Makefile:N\"}]"));
     ident(
@@ -355,6 +379,14 @@ fn values_triggers_and_retired_are_checked() {
     );
     let figure = "[{\"kind\": \"figure\", \"target\": \"x\", \"figure\": \"n (\\\\d+)\", \"below\": 2}, {\"kind\": \"date\", \"due\": \"2099-01-01\"}, {\"kind\": \"landings\", \"count\": 3, \"since\": \"2026-12-01\"}]";
     ident(&root, "FIG_RULE", &with("triggers", figure));
+    ident(
+        &root,
+        "SPLIT_RULE",
+        &with(
+            "retired",
+            "{\"date\": \"2026-12-07\", \"replaced_by\": [\"SOME_RULE\", \"FIG_RULE\"], \"why\": \"split\"}",
+        ),
+    );
     let out = run(&root, &[]);
     assert_eq!(out.code, 0, "{}", out.stderr);
 }
@@ -432,10 +464,24 @@ fn a_due_date_and_a_retired_ident_s_citer_are_owed() {
             "{\"date\": \"2026-12-01\", \"replaced_by\": \"SOME_RULE\", \"why\": \"a new rule\"}",
         ),
     );
+    // One split in two, and one dropped.
+    for (name, new) in [
+        ("SPLIT_RULE", "[\"SOME_RULE\", \"OLD_RULE\"]"),
+        ("DROPPED_RULE", "null"),
+    ] {
+        let retired =
+            format!("{{\"date\": \"2026-12-02\", \"replaced_by\": {new}, \"why\": \"gone\"}}");
+        ident(&root, name, &with("retired", &retired));
+    }
     put(
         &root,
         "scripts/a.sh",
-        &format!("x\n{}", cite("#", "OLD_RULE")),
+        &format!(
+            "x\n{}{}{}",
+            cite("#", "OLD_RULE"),
+            cite("#", "SPLIT_RULE"),
+            cite("#", "DROPPED_RULE")
+        ),
     );
     let verdict = judge(&root, "2026-12-07", None);
     assert!(verdict.problems.is_empty(), "{:?}", verdict.problems);
@@ -443,6 +489,8 @@ fn a_due_date_and_a_retired_ident_s_citer_are_owed() {
         verdict.owed,
         vec![
             "scripts/a.sh:2 cites OLD_RULE, retired 2026-12-01 for SOME_RULE - check the citation against the new rule".to_owned(),
+            "scripts/a.sh:3 cites SPLIT_RULE, retired 2026-12-02 for SOME_RULE, OLD_RULE - check the citation against the new rule".to_owned(),
+            "scripts/a.sh:4 cites DROPPED_RULE, retired 2026-12-02 for no ident - check the citation against the new rule".to_owned(),
             "SOME_RULE: its date trigger fell due on 2026-12-07 - measure it again".to_owned(),
         ]
     );
@@ -453,7 +501,7 @@ fn a_due_date_and_a_retired_ident_s_citer_are_owed() {
         "{}",
         out.stdout
     );
-    assert!(out.stdout.contains("2 owed"), "{}", out.stdout);
+    assert!(out.stdout.contains("4 owed"), "{}", out.stdout);
 }
 
 // Asserts DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed.
