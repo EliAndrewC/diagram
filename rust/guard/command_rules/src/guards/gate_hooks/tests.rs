@@ -30,6 +30,19 @@ fn gate_ok_stands_aside_with_a_reason_and_refuses_without() {
     );
 }
 
+// Catches another gate's escape standing this guard aside, as REVIEW_GATE_OK did by the letters it ends in.
+// Asserts GATE_RUNS_WHOLE_SUITE.reasoned_escape.
+#[test]
+fn a_longer_token_is_not_this_guard_s_escape() {
+    let got = run(&bash(
+        "make quick; make done  # REVIEW_GATE_OK: the files all ran",
+    ));
+    assert!(
+        matches!(&got[..], [Answer::Rewrite(v), Answer::Notice(_)] if v["command"] == "make done  # REVIEW_GATE_OK: the files all ran")
+    );
+    assert!(run(&bash("make done  # REVIEW_GATE_OK")).is_empty());
+}
+
 // Asserts GATE_RUNS_WHOLE_SUITE.quick_folded.
 #[test]
 fn quick_and_done_are_rewritten_to_done() {

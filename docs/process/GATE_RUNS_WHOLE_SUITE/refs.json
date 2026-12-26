@@ -43,6 +43,10 @@
     },
     {
       "file": "rust/guard/shared/base/src/make.rs",
+      "citation": "// PROCESS: GATE_RUNS_WHOLE_SUITE.reasoned_escape"
+    },
+    {
+      "file": "rust/guard/shared/base/src/make.rs",
       "citation": "// PROCESS: GATE_RUNS_WHOLE_SUITE.unsure_left_alone"
     }
   ],
@@ -102,11 +106,19 @@
     },
     {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "S1335"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
       "name": "162 T10"
     },
     {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
       "name": "162 T11"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "169 T02"
     },
     {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
@@ -149,6 +161,10 @@
       "name": "522 T59"
     },
     {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "523 T54"
+    },
+    {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/ident.json",
       "name": "rust/guard/command_rules/src/guards/gate_hooks.rs"
     },
@@ -171,6 +187,10 @@
     {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/ident.json",
       "name": "S1334"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/ident.json",
+      "name": "S1335"
     },
     {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/measurements/2026-12-25/s1334-subset-before-gate/results.md",
@@ -241,6 +261,10 @@
     {
       "file": "rust/guard/shared/base/src/make.rs",
       "rule": "GATE_RUNS_WHOLE_SUITE.quick_folded"
+    },
+    {
+      "file": "rust/guard/shared/base/src/make.rs",
+      "rule": "GATE_RUNS_WHOLE_SUITE.reasoned_escape"
     },
     {
       "file": "rust/guard/shared/base/src/make.rs",

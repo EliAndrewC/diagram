@@ -106,3 +106,14 @@
   kept to do so.
 - **Reopens**: of the last 100 landed tasks, more than 5 (a GUESS) with a hand-typed `make done` whose last test run before it was
   an `ONLY=` run, as that directory's `scan.sh` and `tally.awk` count it.
+
+## Another gate's escape no longer turns the rewrite off (2026-12-26, S1335)
+
+- **Weighed**: a further attempt after 169 T02 to T05 and 523 T54, not enough because a plain bug: the first built the shared reader,
+  so that a mention opens no guard, and the second made it take a token by its whole name, where it had taken `REVIEW_GATE_OK` for
+  `GATE_OK` (522 T59); both left the rewrite itself searching the command for the letters.
+- **Taken**: the rewrite asks the shared reader, so `reasoned_escape` turns `quick_folded` off only where `GATE_OK` itself is used, never
+  where it is mentioned. The code is brought to the text; no rule changed.
+- **Rejected**: a whole-word search of the rewrite's own: a mention would still turn it off, against
+  `GUARD_ESCAPE_STATES_REASON.used_not_mentioned`.
+- **Reopens**: a ruling is found that `REVIEW_GATE_OK` was meant to stand the rewrite aside too.

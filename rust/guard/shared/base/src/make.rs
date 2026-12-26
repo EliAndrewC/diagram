@@ -9,6 +9,8 @@ use fancy_regex::{Captures, Regex};
 
 use l7r_text::shape::{strip_heredocs, strip_quotes};
 
+use crate::escape::used;
+
 pub mod detached;
 
 // A command position: the start, or after `;`, `|`, `&`, `&&`, `||`, `(`, `{ `, a newline or the quote that opens a shell's `-c`
@@ -274,11 +276,12 @@ fn balanced(text: &str) -> bool {
 // command alone: a shape that cannot be rebuilt exactly goes through unchanged rather than guessed at.
 // PROCESS: GATE_RUNS_WHOLE_SUITE.quick_folded
 // PROCESS: GATE_RUNS_WHOLE_SUITE.unsure_left_alone
+// PROCESS: GATE_RUNS_WHOLE_SUITE.reasoned_escape
 #[must_use]
 pub fn combine(cmd: &str) -> Option<String> {
     let has = |g: &BTreeSet<String>, k: &str| g.contains(k);
     if cmd.is_empty()
-        || cmd.contains("GATE_OK")
+        || used(cmd, "GATE_OK")
         || cmd.contains("<<")
         || LONE_AMP.is_match(cmd).unwrap_or(false)
         || !cmd.contains("quick")

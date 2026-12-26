@@ -58,6 +58,22 @@ fn quick_and_done_together_become_done_alone() {
         combine("make quick && make done  # GATE_OK: both on purpose"),
         None
     );
+    // another gate's longer token, or the token only mentioned, turns no rewrite off
+    for before in [
+        "export REVIEW_GATE_OK=\"the files all ran\"",
+        "echo \"GATE_OK\"",
+    ] {
+        assert_eq!(
+            combine(&format!("{before}; make quick; make done")),
+            Some(format!("{before}; make done"))
+        );
+    }
+    assert_eq!(
+        combine("make quick done  # REVIEW_GATE_OK: the files all ran").as_deref(),
+        Some("make done  # REVIEW_GATE_OK: the files all ran")
+    );
+    // a make behind a quoted value of several words is not taken apart, whatever the value is given to
+    assert_eq!(combine("WHY=\"two words\" make quick done"), None);
     assert_eq!(combine("make quick && cat <<EOF\nx\nEOF\nmake done"), None);
     assert_eq!(
         combine("make -C done quick && make done"),

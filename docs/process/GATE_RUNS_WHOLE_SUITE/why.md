@@ -22,12 +22,13 @@ tests before the gate therefore passes while the gate goes red, and the gate has
   answer is wanted.
 - **`unsure_left_alone`: a wrong rewrite costs the session its command, and letting it through costs one warm `quick`.** So the
   guard rewrites only what it can take apart and check: it leaves a command with a heredoc, one that puts a run in the background
-  with `&`, a `make quick` started by another program (`timeout 5 make quick`), and one whose brackets or quotes do not close. A
+  with `&`, a `make quick` started by another program (`timeout 5 make quick`) or behind a quoted value of several words
+  (`WHY="two words" make quick`), and one whose brackets or quotes do not close. A
   command that only mentions the two, in a quoted string or a search, runs neither and is left too.
 - **`reasoned_escape`: it turns off the rewrite, the one thing the guard still does.** The floor of two words and eight characters is
   `docs/process/GUARD_ESCAPE_STATES_REASON/`'s, every guard's alike. It was reasoned from examples, with no measurement behind it:
-  it shuts out `GATE_OK: ok` and lets a true short reason such as `CI is down` through. The guard looks for the letters of
-  its token, not the whole word, so `REVIEW_GATE_OK=`, another gate's escape, opens it as well: a fault of the code.
+  it shuts out `GATE_OK: ok` and lets a true short reason such as `CI is down` through. The guard reads its
+  token as a whole word, so `REVIEW_GATE_OK=`, another gate's escape, does not turn the rewrite off.
   The guard reads the token before it looks for the two targets, so a use with no reason is refused on any Bash command,
   `make done` alone among them. That every command guard refuses a bare token is
   `GUARD_ESCAPE_STATES_REASON`'s; why this one refuses it where there is no rewrite to turn off is unexplained: no source gives a

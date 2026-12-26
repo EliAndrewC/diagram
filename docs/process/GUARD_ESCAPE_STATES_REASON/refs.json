@@ -515,6 +515,10 @@
       "rule": "GUARD_ESCAPE_STATES_REASON.used_not_mentioned"
     },
     {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "rule": "GUARD_ESCAPE_STATES_REASON.used_not_mentioned"
+    },
+    {
       "file": "docs/process/LANE_STOPPED_BY_COMMAND/CLAUDE.md",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
