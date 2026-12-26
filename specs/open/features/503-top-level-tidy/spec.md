@@ -121,3 +121,4 @@ Each is named where it is made; the ones a reader is likeliest to take for his:
 - 2026-12-25, the round arbiter: ACCEPTED at `484b2b5327`, with four edits, applied (`rulings/round-spec-fidelity-503-top-level-tidy-1.jsonl`).
 - 2026-12-25, the criteria amendment, round 1: CHANGES REQUIRED, 3 items ("ready" counted fixes handed out; the maps' mark too narrow; T75's
   range of criteria stale), applied, T75's own file left to the session.
+- 2026-12-25, round 2: FAITHFUL.
