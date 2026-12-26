@@ -45,3 +45,17 @@
 - **Rejected**: a build of the promotion's own: promotion runs `develop`'s kept tools on the GM's word of 2026-12-24 (a209f79190). Eight
   rows judged again for a changed path: the reader would weigh rules that did not change.
 - **Reopens**: two files that builders read needing one name in two folders, which is refused.
+
+## 2026-12-26: asked in the builder of a change that touches these files, refused by the reader (S1904)
+
+- **Weighed**: `make builder-checks` asking this check where a change touches what builders are told, of that change's own steps alone;
+  or promotion alone, as it stood.
+- **Taken**: promotion alone. `builder-step-check` refused the step; `asked_at_promotion` stands.
+- **Rejected**: the step in a builder. 13 batches were red in this check from 2026-12-24 to 2026-12-26, and 5 of the last 20 lane repairs
+  were for it. Of those five it would have spared at most three (r719, r728, r729: 92 minutes from ejection to report). r715's fault was
+  mended on `staging` 5 minutes after the red, and r730's tree edited the check itself, so its red would not have counted. The cost, by the
+  reader's reckoning, is up to 29 minutes a day over every builder (1,907 runs on 2026-12-25), and a new step's author would also wait there
+  for a verdict. Promotion asks it first, in seconds, before `develop` moves, so no other builder meets the fault.
+  The dear part is the ejection, which S120 and S1303 spare where a mend already stands on `staging`.
+- **Reopens**: S120 and S1303 landed and such repairs still coming, with a step that keeps its green, holds nobody for a verdict and is
+  shown to tell a builder only of its own change.
