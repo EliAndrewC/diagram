@@ -104,3 +104,17 @@
 - **Taken**: `built_here_stands`, the host read as its own tick reads it (S152). 494 T79 had taken this for the checklist and left it
   unbuilt (S58), which this closes.
 - **Reopens**: a task closed inside such a section whose work turns out not to be there.
+
+## 2026-12-26: a label said once for its section (S2002)
+
+- **Weighed**: the label in each figure's own sentence, against one line that labels the section's. Of the 757 paper turns of 68 tasks, `make
+  decide` took 242, and 111 of those were refused; 64 of the refusals held a figure or a count with no label, 28 nothing else (measured
+  2026-12-26 (the builders' transcripts of the look of 2026-12-26T16:38Z, by turn)). Sections were refused again for the same finding.
+- **Weighed**: the two attempts before. 451 T25 told every finding in one run and S1839 freed small changes; neither changed the unit, a label
+  a sentence, nor told the rule before the refusal. The spec's lint went the other way, to the clause
+  (`SPEC_LINTED_BEFORE_REVIEW`, 2026-11-28), where one figure's label had passed its neighbors unmeant; the line here is written to cover all.
+- **Rejected**: a count left to the review: that lost whole rounds (449 T159). A label sought in the same paragraph: a section of answers has
+  a paragraph a question.
+- **Rejected**: a decision's label on the line: `GUESS` said once would pass a section that measured nothing.
+- **Taken**: `section_labeled_once`; the refusal names the line, and `make plan-section` tells it before the section is written.
+- **Reopens**: a plan review returned because the line's method was not the one behind a figure.

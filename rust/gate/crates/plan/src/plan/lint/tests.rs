@@ -9,6 +9,7 @@ use super::{
 };
 use crate::checks::scratch;
 
+mod section_line;
 mod text_held;
 
 // The first finding's words, or "".

@@ -328,7 +328,8 @@ fn a_task_with_only_its_unfilled_stub_has_no_plan_section() {
     assert_eq!(
         out,
         format!(
-            "T12: no plan section for T12 (plan.md holds only its unfilled stub; the task line is the brief)\n==> its stub, specs/open/features/451-x/plan.md:{first} (to fill it: Read that file with offset={first} limit={}, then Edit)\n{}",
+            "T12: no plan section for T12 (plan.md holds only its unfilled stub; the task line is the brief)\nT12: {}\n==> its stub, specs/open/features/451-x/plan.md:{first} (to fill it: Read that file with offset={first} limit={}, then Edit)\n{}",
+            super::super::lint::ONCE,
             lines.len(),
             numbered(first)
         )

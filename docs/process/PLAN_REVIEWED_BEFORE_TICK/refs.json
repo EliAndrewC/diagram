@@ -1038,6 +1038,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/lint/tests/section_line.rs"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "rust/gate/crates/plan/src/plan/lint/tests/text_held.rs"
     },
     {

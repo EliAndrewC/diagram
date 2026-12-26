@@ -340,6 +340,8 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
                     out,
                     "{task}: no plan section for {task} ({file} holds only its unfilled stub; the task line is the brief)"
                 );
+                // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.section_labeled_once`
+                _ = writeln!(out, "{task}: {}", super::lint::ONCE);
                 // the filer's checklist answers stand among its blocks
                 out += &stub_lines(dir, task);
                 // and its question lists, which the builder answers whatever its section says

@@ -59,6 +59,7 @@
     {"tests": "rust/gate/crates/plan/src/plan/history/index/tests.rs", "why": "the plan history's digest index, plumbing under blocks_judged"},
     {"tests": "rust/gate/crates/plan/src/plan/lint/tests.rs", "why": "make decide's lint, which other_holds names no rule of this decision's"},
     {"tests": "rust/gate/crates/plan/src/plan/lint/tests/text_held.rs", "why": "make decide's lint, which other_holds names no rule of this decision's"},
+    {"tests": "rust/gate/crates/plan/src/plan/lint/tests/section_line.rs", "why": "make decide's lint, which other_holds names no rule of this decision's"},
     {"tests": "rust/gate/crates/plan_procedure/src/procedure/close/scope/tests.rs", "why": "the close-out's scope of a procedure task's files; plumbing under reviewer_records' close-out row"},
     {"tests": "rust/gate/crates/plan_procedure/src/procedure/close/scope/tests/session_records.rs", "why": "the close-out's scope of a procedure task's files; plumbing under reviewer_records' close-out row"},
     {"tests": "rust/gate/crates/plan_procedure/src/procedure/close/scope/tests/regenerated.rs", "why": "the close-out's scope of a procedure task's files; plumbing under reviewer_records' close-out row"},

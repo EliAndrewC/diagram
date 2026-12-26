@@ -38,6 +38,9 @@ judgment.
   too, a count's anywhere in its sentence (history.md). "Three of the six" is not read as a count (history.md), nor a bare
   number with neither unit nor counted noun outside item 4; why the bare number is not is unexplained. No escape.
   Instead: write the label, measuring again where none was taken.
+- **`section_labeled_once`: a method is said once where it is one.** Most figures of a section come of one look, and the same label pasted
+  into each sentence told a reviewer nothing more. A decision's label (`GUESS`) is not taken there, since it would pass every figure and
+  name no method. A figure that came another way and has no label of its own is the reviewer's to find.
 - **`differential_cited`: the incremental rerun can be too narrow.** `make diff-run` reruns only the cases whose declared sources
   moved, and a declaration can miss one, so the count a plan reports comes from a run with `VERIFY=1`, which reruns every case's new
   side and whose report carries `diff-run-verify` in its name. Read only in a sentence that speaks of a differential or of the same

@@ -55,6 +55,23 @@ fn has_label(sentence: &str) -> bool {
     let hit = |p: &Regex| p.is_match(sentence).unwrap_or(false);
     hit(&MEASURED) || hit(&M_KEY)
 }
+// THE SECTION'S OWN LABEL: a paragraph opening `**Figures.**` says once how the section's figures were got, so no sentence owes a label of its
+// own. It takes a measurement's label or an observation's, never a decision's (`GUESS`), which would pass every figure and name no method.
+static FIGURES: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?m)^\*\*Figures\.\*\*[ \t]+[^\n]*(?:\n[^\n#][^\n]*)*"));
+static OBSERVED_BY: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?i)\bobserved\s+20\d\d-\d\d-\d\d,\s+method:\s*[^\s<]"));
+// What a refusal for a label opens with, and what `make plan-section` tells before a section is written.
+pub(super) const ONCE: &str = "one line in the section labels all its figures and counts: `**Figures.** measured <YYYY-MM-DD> (<method>)`; one got another way keeps a label of its own";
+
+// The paragraph that labels all of `section`'s figures, or None where it has none or it says no method.
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.section_labeled_once`
+pub(super) fn figures_line(section: &str) -> Option<&str> {
+    let said = FIGURES.find(section).ok().flatten()?.as_str();
+    let named = has_label(said) || OBSERVED_BY.is_match(said).unwrap_or(false);
+    named.then_some(said)
+}
+
 static COMMAND_SPAN: LazyLock<Regex> = LazyLock::new(|| re(r"/|::|=|\bmake "));
 static SPLIT4: LazyLock<Regex> = LazyLock::new(|| re(r"(?<=\.)\s+|\n(?=\S)"));
 static LEAD4: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*4\."));
@@ -215,6 +232,11 @@ impl Finding {
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled`
     pub(super) fn label(&self) -> bool {
         matches!(self.kind, Kind::Item4 | Kind::UnitFigure | Kind::Count)
+    }
+
+    // Whether the section's `**Figures.**` line labels this finding; item 4 takes a measurement alone, there as in its own sentence.
+    fn covered_by(&self, line: &str) -> bool {
+        self.label() && (self.kind != Kind::Item4 || has_label(line))
     }
 
     // Whether `DEFER_FORM_OK` reaches this finding: the deferral's form, its task not open, and the class fix's line.
@@ -544,6 +566,16 @@ fn tasks_without_approach(spec_dir: &Path, plan: &str) -> Vec<String> {
 // span, since the one label clears both; a span inside a longer one stays, its own label owed.
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.all_at_once`
 pub(super) fn findings(spec_dir: &Path, section: &str) -> Vec<Finding> {
+    let mut out = own_findings(spec_dir, section);
+    // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.section_labeled_once`
+    if let Some(line) = figures_line(section) {
+        out.retain(|f| !f.covered_by(line));
+    }
+    out
+}
+
+// Every finding of `section` as if it had no `**Figures.**` line.
+fn own_findings(spec_dir: &Path, section: &str) -> Vec<Finding> {
     // the question lists' own words are not the section's
     let section = &super::questions::unasked(section);
     let req = super::request::of(spec_dir, &[section]);
@@ -610,10 +642,10 @@ fn told(kind: Kind) -> String {
     match kind {
         Kind::GmQuote => "the section quotes the GM with words request.md does not hold - add the GM's words to request.md verbatim (a standalone task's: to its file, above its section), or correct the quote (feature 385 T84). The unit: a double-quoted span is read as the GM's when it follows \"the GM\" before that sentence ends - `.`, `!` or `?` then a space or a line break - or the paragraph does, at a blank line; a bullet list with no blank line between its items is one paragraph, so a bullet naming the GM with no full stop runs on into the next bullets' quotes: end that bullet with a full stop where the quote is not his".to_owned(),
         Kind::TaskLine => format!("the task's own line of tasks.md quotes the GM with words request.md does not hold - a plan review judges the section against his words in request.md and never reads tasks.md, so it comes back NOT-REVIEWABLE, a round spent (feature 451 T308): append his words verbatim to request.md under `## <YYYY-MM-DD>: <what they are about> (<feature number> T<n>)`, an ellipsis where the task line cuts them, or correct the task line. The unit: a quoted span of {} words or more, in single or double quotes, that follows \"the GM\" on the task's box line of tasks.md - a single quote opens within {} characters of \"the GM\" or of the quote before it and closes at a `'` no letter follows; each piece between its ellipses is looked for in request.md, case and punctuation aside", task_line::MIN_WORDS, task_line::REACH),
-        Kind::Item4 => "Approach item 4 states a figure whose sentence carries no `measured <YYYY-MM-DD> (<method>)` or `m:<key>` - label it where it stands (feature 385 T86). The unit: item 4 of every Approach block (part A or B) in the section, each from its `4. **` line to the next numbered bold item or heading, cut into sentences after each `.` and whitespace (a space or a line break) and at each line that starts in column one (an unindented wrapped line starts a new sentence); the label sits in the figure's own sentence, and only those two forms count here - `observed <YYYY-MM-DD>, method: ...` and a research label, which pass elsewhere in the section, do not pass in item 4".to_owned(),
-        Kind::UnitFigure => "a figure with a unit whose sentence carries no label (a multiple, `704x`, is one: feature 449 T203) - a measurement `measured <YYYY-MM-DD> (<method>)`, `observed <YYYY-MM-DD>, method: ...` or `m:<key>`; a decided size its research label (GUESS, CONVENTION, ...), its page or its knob - label it where it stands (feature 430 D5). The unit: the clause - a sentence is cut after each `.` or `;` and whitespace (a space or a line break), even inside a code span, at a blank line, and where a bullet, a numbered item, a heading or a table row starts (a fenced block is skipped), so a label at a sentence's end does not cover a figure in a clause before its `;`: label each clause, or join them with a comma".to_owned(),
+        Kind::Item4 => format!("Approach item 4 states a figure whose sentence carries no `measured <YYYY-MM-DD> (<method>)` or `m:<key>` - {ONCE} - or label it where it stands (feature 385 T86). The unit: item 4 of every Approach block (part A or B) in the section, each from its `4. **` line to the next numbered bold item or heading, cut into sentences after each `.` and whitespace (a space or a line break) and at each line that starts in column one (an unindented wrapped line starts a new sentence); the label sits in the figure's own sentence, and only those two forms count here - `observed <YYYY-MM-DD>, method: ...` and a research label, which pass elsewhere in the section, do not pass in item 4"),
+        Kind::UnitFigure => format!("a figure with a unit whose sentence carries no label (a multiple, `704x`, is one: feature 449 T203) - {ONCE} - or a measurement `measured <YYYY-MM-DD> (<method>)`, `observed <YYYY-MM-DD>, method: ...` or `m:<key>`; a decided size its research label (GUESS, CONVENTION, ...), its page or its knob - label it where it stands (feature 430 D5). The unit: the clause - a sentence is cut after each `.` or `;` and whitespace (a space or a line break), even inside a code span, at a blank line, and where a bullet, a numbered item, a heading or a table row starts (a fenced block is skipped), so a label at a sentence's end does not cover a figure in a clause before its `;`: label each clause, or join them with a comma"),
         Kind::Differential => "a differential's case count that cites no verify report - run `make diff-run CASES=<cases file> VERIFY=1` (every case's new side rerun against the kept old sides) and cite the report it writes, `<cases>.diff-run/reports/diff-run-verify-<UTC>.json`, in the sentence beside its label, as in \"16 cases, 0 differing (measured 2026-11-16 (`make diff-run ... VERIFY=1`, `t161/cases.diff-run/reports/diff-run-verify-20261116T120000Z.json`))\"; a hand-written loop's or an incremental run's count does not stand (feature 449 T161). The unit: the sentence, cut after a `.` and whitespace (a space or a line break) outside a code span, at a blank line, and where a bullet, a numbered item, a heading or a table row starts".to_owned(),
-        Kind::Count => "a count whose sentence carries no label (a numeral or a word, `183 lines` or `five captions`: feature 449 T203) - `observed <YYYY-MM-DD>, method: ...`, `measured <YYYY-MM-DD> (<method>)` or `m:<key>`; re-read it from the run's own record after the last edit (T145's forwarders were 198 and 66 lines, reported 183 and 57) and label it where it stands (feature 449 T159). The unit: the sentence, cut after a `.` and whitespace (a space or a line break) outside a code span, at a blank line, and where a bullet, a numbered item, a heading or a table row starts - not at `;`, so one label anywhere in the sentence covers it".to_owned(),
+        Kind::Count => format!("a count whose sentence carries no label (a numeral or a word, `183 lines` or `five captions`: feature 449 T203) - {ONCE} - or `observed <YYYY-MM-DD>, method: ...`, `measured <YYYY-MM-DD> (<method>)` or `m:<key>`; re-read it from the run's own record after the last edit (T145's forwarders were 198 and 66 lines, reported 183 and 57) and label it where it stands (feature 449 T159). The unit: the sentence, cut after a `.` and whitespace (a space or a line break) outside a code span, at a blank line, and where a bullet, a numbered item, a heading or a table row starts - not at `;`, so one label anywhere in the sentence covers it"),
         Kind::RedExit => format!("an approach block's item 6 routes no red result through `make arbiter-ask` - give it D35's red exit, as `make task-add`'s template words it (feature 430 D5): \"{RED_EXIT_HINT}\" The unit: item 6 of each `### Txx Approach` block, to the next numbered item or heading; the task of each block"),
         Kind::Deferral => "a found-and-left item defers a defect without its form - fix it in this task by default; an item fixed here says `fixed here`, one that is not a defect says `not a defect` (docs/process/feature-work/part-2.md); a deferral states `Not fixed here: <why>`, `filed as T<n>` (a box of tasks.md, `make task-add`) and `lands before T<m>` (another open task), a task of another feature written with its number (`filed as 489 T16`, a box of feature 489's tasks.md, 489 T22), as \"Not fixed here: it is in the wells stage, outside this task's files. Filed as T32; lands before T22.\" (feature 451 T17, D15). The unit: each `- ` item of the `**Found and left?**` answer, to the next item or bold line; an answer with no list is one item. Taken for a reason: `make decide ... DEFER_FORM_OK=\"<reason>\"`, recorded".to_owned(),
         Kind::DeferralClosed => "a found-and-left deferral names a task that is not open - a ticked box or an entry of tasks-done.md defers to nothing: file it as an open task (`make task-add`) and order it before an open one (feature 451 T17, D15). Judged once, at `make decide`; `make plan-delta` asks only that the ids are filed. Taken for a reason: `make decide ... DEFER_FORM_OK=\"<reason>\"`, recorded".to_owned(),
@@ -717,6 +749,19 @@ pub(super) fn plan_lines(plan: &str, section: &str) -> Vec<usize> {
             cursor.max(1)
         })
         .collect()
+}
+
+// What a review of the changed blocks `bodies` of `plan` is told of a `**Figures.**` line that labels them and stands in none of them.
+// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.section_labeled_once`
+pub(super) fn lines_elsewhere(plan: &str, bodies: &[&str]) -> String {
+    let sections = super::sections::task_sections(plan);
+    let tasks: std::collections::BTreeSet<String> = bodies.iter().map(|b| block_task(b)).collect();
+    let lines = tasks.iter().filter_map(|task| {
+        let line = figures_line(sections.get(task)?)?;
+        let shown = bodies.iter().any(|b| b.contains(line));
+        (!shown).then(|| format!("How {task}'s figures and counts were got, where a sentence does not say, by a line of its section outside these blocks: {line}\n\n"))
+    });
+    lines.collect()
 }
 
 // Every finding `make decide` makes of `section`, the plan of `tasks`: the lint's, the GM's words on each task's own line that
@@ -859,11 +904,18 @@ pub(super) fn plan_refusal(
     decides: &dyn Fn(&str) -> bool,
 ) -> String {
     let small = super::small::tasks(&l7r_records::features::lookup::place_of(spec_dir).0, plan);
+    let sections = super::sections::task_sections(plan);
     let mut found = Vec::new();
     for (body, offset) in bodies {
         let mut own = findings(spec_dir, body);
         if own.iter().any(Finding::deferral) && excused(&block_task(body)) {
             own.retain(|f| !f.deferral());
+        }
+        // a changed block need not hold its section's line
+        // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.section_labeled_once`
+        let whole = sections.get(&block_task(body));
+        if let Some(line) = whole.and_then(|s| figures_line(s)) {
+            own.retain(|f| !f.covered_by(line));
         }
         // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled`
         if small.contains(&block_task(body)) {

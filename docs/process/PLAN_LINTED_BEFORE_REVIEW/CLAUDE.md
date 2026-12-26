@@ -9,6 +9,8 @@ A plan section reaches its review only once what a script can find in it has bee
 
 - `gm_words_held`: a quotation given as the GM's that `request.md` does not hold;
 - `figures_labeled`: a measured figure or count with no label in its own sentence;
+- `section_labeled_once`: a paragraph `**Figures.** measured <YYYY-MM-DD> (<method>)`, or `observed <YYYY-MM-DD>, method: <how>`, labels every
+  figure and count of its section; item 4 takes the first form alone. A figure got another way keeps its own label;
 - `small_change_unlabeled`: `figures_labeled` is not asked of a small change
   (`QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none`), nor is `block_owed`; every other finding still refuses;
 - `differential_cited`: a differential's case count citing no `diff-run-verify` report;

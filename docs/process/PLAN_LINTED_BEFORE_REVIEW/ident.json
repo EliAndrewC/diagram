@@ -18,6 +18,7 @@
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "S2002", "rule": "section_labeled_once", "figures": {"works": {"target": "pace-report", "figure": "[\\s\\S]*paper-turns ([0-9.]+)", "above": 11, "before": 11.2}, "unbroken": {"by_hand": "the session: plan reviews returned because a figure's method was not the one its section's Figures line says, above 1 a week is a miss"}, "used": {"by_hand": "the session: git grep -c '^[*][*]Figures[.][*][*] ' over specs/, below 5 a day is a miss"}}},
     {
       "kind": "event",
       "case": "a plan review returned for a finding the lint could have made; or DEFER_FORM_OK (the guard log's plan-gate entries of rule defer-form-ok) above 10 of the last 50 landed tasks (20%, an upper bound, each escape taken as a task of its own, a GUESS; 0 measured 2026-12-19)"
