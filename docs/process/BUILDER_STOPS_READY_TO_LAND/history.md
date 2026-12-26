@@ -90,3 +90,15 @@
 - **Taken**: the text stands, decided before the conversion ("a builder whose brief names a started, open task" is held on "no current CLEAR verdict, or a deferral naming no filed open task"; "holds every agent, builder or not: none ends its turn while a background shell of its own runs", the pass being for "a builder past `CONTEXT_CAP_TOKENS` (its handoff is its exit)"; the not-ready hold's escape is "`STOP_OK="<reason>"` in the final message", `BACKGROUND_STOP_OK` standing in the background hold's row alone; "holds every agent, builder or not: none ends its turn while a background shell of its own runs", the cap's pass being "a builder"'s), and the code is to follow, filed as 519 T44, 519 T45.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a builder whose task is still open stops with its plan section unreviewed or its deferral unfiled; a defined agent with a large context ends over its own running or hung shell, unseen; a builder with a shell running and `BACKGROUND_STOP_OK` stops with its plan unreviewed or its deferral unfiled, never told of either; a builder whose task is still open stops with its section unreviewed; a defined agent past the cap ends over its own running shell.
 - **Reopens**: a builder whose `Leaves open:` hand-in had its plan section judged at that hand-in is held at its stop for that same section (519 T44); a defined agent past 300,000 tokens, held over its own running shell, is found unable to make the foreground wait or the kill the refusal names (519 T44); a builder told to stop with its run going gives `BACKGROUND_STOP_OK` and is then held for a plan review it cannot ask while that run stands (519 T44); a build half's builder, its half handed in, is held at its stop for a plan review that only the closing half's builder can ask (519 T44); a measure-reader or other defined agent past 300,000 tokens is stopped by its own context's limit while it waits on its shell as the refusal told it to (519 T45).
+
+## The code brought to the text (2026-12-26, S1138, with S1284 and S1285)
+
+- **Weighed**: a further attempt after 464 T83, 489 T78 and 497 T03, not enough because a plain bug: each wrote a pass wider than its
+  rule. What says that a hand-in left its task open: its commit's message, or a field of its own on the log's `done` line; and how a
+  hand-in whose commit git cannot read is taken.
+- **Rejected**: a field of its own: the message already says it, and the lane and the hand-in's tick read it there, so a second record
+  could disagree. Holding on an unreadable commit: a builder whose work is done would be held for a review.
+- **Taken**: `not_ready_held` passes a hand-in only where its message completes the task, or, the commit
+  unreadable, where the log does not have it as a build half's; `cap_passes` passes a builder alone;
+  `escapes_apart`: `BACKGROUND_STOP_OK` leaves `not_ready_held` to be asked. No rule's text changed.
+- **Reopens**: a hand-in read as completing a task its tick left open, or the other way.

@@ -528,7 +528,7 @@ fn table(root: &Path, rows: &[(u32, u32, char, &Path)]) -> Procs {
 
 // On a stand-in `/proc`, each launch form is read, the wait names the shell at the root of its file's writers, a launch nothing
 // writes (ended, or its writer a zombie) or one only quoted in text is no live work; the escape with a reason passes, without one
-// is held, the context cap passes, and the background token escapes nothing but the background rule.
+// is held, the context cap passes a builder and no defined agent, and the background token escapes nothing but the background rule.
 // Asserts BUILDER_STOPS_READY_TO_LAND.background_held.
 // Asserts BUILDER_STOPS_READY_TO_LAND.escapes_apart.
 // Asserts BUILDER_STOPS_READY_TO_LAND.cap_passes.
@@ -570,13 +570,29 @@ fn the_background_rule_reads_its_launches_waits_and_exits() {
             && r.starts_with("builder-stop: your own background work still runs: ba (pid 100), bb (pid 200).")
             && r.contains("`timeout 170 tail --pid=100 -f /dev/null`, then `timeout 170 tail --pid=200 -f /dev/null` as a Bash call")
             && r.ends_with("BACKGROUND_STOP_OK=\"<reason: 2+ words, 8+ characters>\".\n")),);
+    // the background token opens its own hold alone: the undecided section holds the stop still, and a decided one lets it pass
+    let escaped = "BACKGROUND_STOP_OK=\"the GM asked to stop\"";
+    assert!(matches!(at(escaped), Said::Held(..)));
+    let decided = |_: &Path, _: &[&str]| (0, String::new());
     assert_eq!(
-        at("BACKGROUND_STOP_OK=\"the GM asked to stop\""),
+        judge_at(&w.input(escaped), &w.tree, None, &decided, &procs),
         Said::Passed(
             "background-stop-ok",
             "451 T84: ba bb: the GM asked to stop".to_owned()
         )
     );
+    // each hold's own token: passed, both reasons recorded; the other hold's with no reason: held
+    assert_eq!(
+        at(&format!("{escaped} STOP_OK=\"cannot finish here\"")),
+        Said::Passed(
+            "background-stop-ok",
+            "451 T84: ba bb: the GM asked to stop; stop-ok: 451 T84: cannot finish here".to_owned()
+        )
+    );
+    assert!(matches!(
+        at(&format!("{escaped} STOP_OK=\"x\"")),
+        Said::NoReason("STOP_OK", _)
+    ));
     assert!(
         matches!(at("BACKGROUND_STOP_OK=\"x\""), Said::NoReason("BACKGROUND_STOP_OK", t) if t.contains("BACKGROUND_STOP_OK with no reason given"))
     );
@@ -595,6 +611,16 @@ fn the_background_rule_reads_its_launches_waits_and_exits() {
             "451 T84: 310000 tokens, ba bb running".to_owned()
         )
     );
+    // the cap refuses a builder's calls alone, an ad-hoc agent's of no task among them: a defined agent past it can wait, and is held
+    let of = |kind: &str| {
+        let mut input = w.input("done");
+        input["agent_type"] = json!(kind);
+        judge_at(&input, &w.tree, None, &gate, &procs)
+    };
+    assert!(matches!(of("spec-fidelity"), Said::Running(_, d) if d == "spec-fidelity a1: ba bb"));
+    w.meta(1, "task breakdown");
+    assert!(matches!(of("general-purpose"), Said::Passed("past-cap", _)));
+    w.meta(1, "451 T84: the stop");
     // nothing live: the background token is no STOP_OK, so the section's rule holds the stop
     put(&w.own, &launched("bc", &bc, false));
     assert!(matches!(
@@ -765,6 +791,54 @@ fn a_task_handed_in_since_its_start_stops_unasked() {
     );
     assert!(matches!(
         judge(&w.input("done"), &w.tree, None, &held),
+        Said::Held(..)
+    ));
+}
+
+// A hand-in that left the task open ticked nothing, so its builder is held as any other of an open task: one whose commit's message has
+// the task on a `Leaves open:` line, or a build half's, known by that line and, where git cannot read the commit, by its brief's kind.
+// One whose message completes the task passes, and so does an older one where a later left it open again.
+// Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.
+#[test]
+fn a_hand_in_that_left_the_task_open_holds_the_stop() {
+    let w = World::new("left-open");
+    let main = w.common.parent().unwrap().to_owned();
+    let git = |args: &[&str]| {
+        let said = l7r_os::testkit::git::run(&main.to_string_lossy(), args);
+        assert!(said.ok(), "{args:?}: {}", said.err);
+        said.out.trim().to_owned()
+    };
+    git(&["init", "-q"]);
+    let commit = |message: &str| {
+        git(&["commit", "-q", "--allow-empty", "-m", message]);
+        git(&["rev-parse", "HEAD"])
+    };
+    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let done = |commit: &str| {
+        format!("{{\"utc\":\"2026-12-19T16:46:31Z\",\"event\":\"done\",\"tree\":\"/t\",\"detail\":\"451 T84,T85\",\"commit\":\"{commit}\",\"handed_in\":true}}\n")
+    };
+    let gate = |_: &Path, _: &[&str]| (1, NOT_DECIDED.to_owned());
+    let stops = |lines: &str| {
+        put(&log, lines);
+        judge(&w.input("done"), &w.tree, None, &gate)
+    };
+    let passed = |c: &str| Said::Passed("handed-in", format!("451 T84: {c}"));
+    let rest = commit("a part\n\nCompletes: T85\nLeaves open: T84 -> T90\n");
+    assert!(matches!(stops(&done(&rest)), Said::Held(..)));
+    let half = commit("a build half\n\nLeaves open: T84, T85\n");
+    assert!(matches!(stops(&done(&half)), Said::Held(..)));
+    // a fix's message has neither line and completes each of its tasks
+    let fix = commit("the stop\n");
+    assert_eq!(stops(&done(&fix)), passed(&fix));
+    let whole = commit("measured\n\nCompletes: T84\nLeaves open: T85 -> T91\n");
+    let both = format!("{}{}", done(&whole), done(&rest));
+    assert_eq!(stops(&both), passed(&whole));
+    // a commit git cannot read: the log's own lines decide, a build half's by the brief its tree was taken with
+    let gone = "0123456789012345678901234567890123456789";
+    assert_eq!(stops(&done(gone)), passed(gone));
+    let brief = "{\"utc\":\"2026-12-19T16:40:00Z\",\"event\":\"brief\",\"tree\":\"/t\",\"detail\":\"451 T84,T85\",\"kind\":\"build-half\"}\n";
+    assert!(matches!(
+        stops(&format!("{brief}{}", done(gone))),
         Said::Held(..)
     ));
 }

@@ -43,11 +43,19 @@
     },
     {
       "file": "rust/guard/builders/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_stop_hooks.rs",
       "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.gate_unanswered"
     },
     {
       "file": "rust/guard/builders/src/guards/builder_stop_hooks.rs",
       "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.gate_unanswered"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held"
     },
     {
       "file": "rust/guard/builders/src/guards/builder_stop_hooks.rs",
@@ -151,6 +159,18 @@
     {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
       "name": "docs/process/audits/builder-background-stop.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "S1138"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "S1284"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "name": "S1285"
     },
     {
       "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",

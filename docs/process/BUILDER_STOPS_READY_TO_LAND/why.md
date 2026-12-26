@@ -23,9 +23,9 @@ running check costs twice more: the stop wakes the session for nothing, and the 
   A task with no plan section passes as well; no source says why.
   A hand-in ticks its task in its own commit, but the box is read in the session's tree, which may stand behind that commit and
   still hold the task open with its unfilled stub. So a hand-in on record at or after the task's latest start is read as the tick,
-  and the stop passes, recorded; a later start, a repair's, is work that hand-in never judged, and is held again. The code falls
-  short of the rule here: it passes a hand-in that left the box open too, by a `Leaves open:` line or as a build half, though
-  such a task is open still and is to be held.
+  and the stop passes, recorded; a later start, a repair's, is work that hand-in never judged, and is held again. A hand-in that
+  left the task open, by a `Leaves open:` line or as a build half, ticked nothing, and its builder is held. Its commit's message
+  says which, read as the tick reads it; where git cannot read the commit, the log's line decides, a build half's never the tick.
 - **What neither hold reaches.** `background_held` and `not_ready_held` hold a `SubagentStop`. A headless builder, a
   `claude -p` process of its own, ends by its session's `Stop`, which is recorded and never held; no source says why.
 - **`builder_tier_only`: past that tier nothing is owed.** The builder writes no plan section and runs no `make decide` there, its
@@ -44,12 +44,11 @@ running check costs twice more: the stop wakes the session for nothing, and the 
 - **`cap_passes`: past the cap the builder can do nothing else.** Every call but its handoff is refused, so it could neither wait
   nor ask for a review. The cap, 300,000 tokens, is `BUILDER_CONTEXT_CAP.cap`'s, measured there: on 2026-11-25, over 61,271
   builder turns, the time from 300k to 800k tokens was a wash (within 2.5 minutes), while a handoff took 33% fewer tokens at 300k
-  and 62% fewer at 800k. The pass is recorded. The code falls short of this: under `background_held` it passes any agent past
-  300,000 tokens, a defined one too, though `BUILDER_CONTEXT_CAP.builders_only` caps builders alone, so such an agent could still
-  wait.
+  and 62% fewer at 800k. The pass is recorded. A defined agent past 300,000 tokens is
+  held over its running shell all the same: `BUILDER_CONTEXT_CAP.builders_only` caps builders alone, so it can still wait.
 - **`escapes_apart`: a reason to leave a review undone is none to leave a run going.** `STOP_OK` is for a builder that truly
   cannot finish, its next step being someone else's; `BACKGROUND_STOP_OK` for an agent that must stop with its run going, as
-  when it is told to stop. The two words and eight characters are `GUARD_ESCAPE_STATES_REASON`'s floor for every guard's escape.
+  when it is told to stop. A builder that gives it is then judged by `not_ready_held`, and gives both where it can do neither. The two words and eight characters are `GUARD_ESCAPE_STATES_REASON`'s floor for every guard's escape.
   The GM asked that an escape state its reason (2026-08-30) and named no length; the floor is its spec's choice,
   reasoned from examples and not measured: it refuses a bare token and `GATE_OK: ok`, and admits "CI is down".
   A one-word reason holds the stop as an empty one does. Each use is recorded.

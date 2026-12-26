@@ -17,9 +17,9 @@
 // The refusal names the kill of the shell's whole tree beside the wait: a hung run has no end to wait for, and killing the shell
 // alone leaves what hangs under it.
 //
-// The exits, each recorded: [`TOKEN`] with a reason in the final message, and the context cap passed (a builder's calls but the
-// handoff are then refused, so it cannot wait; a defined agent, which the cap does not hold, passes too). Needing the run's end
-// is no exit: an agent whose next step needs only that waits for it in the foreground.
+// The exits, each recorded: [`TOKEN`] with a reason in the final message, and the context cap passed by a builder (its calls
+// but the handoff are then refused, so it cannot wait; a defined agent, which the cap does not hold, still can and is held).
+// [`TOKEN`] opens this hold alone: a builder is then judged on its task. Needing the run's end is no exit: an agent whose next step needs only that waits for it in the foreground.
 //
 // PROCESS: `BUILDER_STOPS_READY_TO_LAND`
 

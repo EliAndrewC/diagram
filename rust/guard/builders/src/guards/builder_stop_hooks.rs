@@ -3,7 +3,8 @@
 // handoff.
 //
 // FIRST, ANY AGENT (`background.rs`): its stop is held while a background shell it launched still runs, whatever its kind or task, and the
-// refusal names the foreground wait. `BACKGROUND_STOP_OK="<reason>"` and the context cap are its exits.
+// refusal names the foreground wait. Its exits are `BACKGROUND_STOP_OK="<reason>"`, which opens this hold alone, and the context cap, which
+// passes a builder alone.
 //
 // WHO IS HELD BY THE REST: a `SubagentStop` of a builder that the session itself dispatched (its meta file's `spawnDepth` is 1: a builder's
 // own helper is not held). Its `agent_type` is no defined check (`l7r_lane_facts::builder_brief::defined_check`), its brief names a feature and a
@@ -19,7 +20,7 @@
 // WHAT PASSES, each recorded, in this order:
 // - `STOP_OK="<reason>"` in the builder's final message (`last_assistant_message`);
 // - a builder past the setting `builder-context-cap`, whose every call but its handoff is refused;
-// - a task handed in since its latest start ([`handed_in`]);
+// - a task completed by a hand-in since its latest start ([`handed_in`]);
 // - a spec-fidelity review the builder launched whose notification has not come: that notification wakes the builder, and its next stop is
 //   judged again;
 // - a gate that cannot answer within [`ASK_LIMIT`].
@@ -242,36 +243,64 @@ pub(crate) fn judge_at(
     };
     // the background rule is asked of every agent, before any test of a builder
     let kind = field(input, "agent_type");
-    let brief = brief_of(&own)
-        .filter(|_| !(plain(kind) && l7r_lane_facts::builder_brief::defined_check(&tree, kind)));
+    let defined = plain(kind) && l7r_lane_facts::builder_brief::defined_check(&tree, kind);
+    let brief = brief_of(&own).filter(|_| !defined);
     let who = brief
         .as_ref()
         .map_or_else(|| format!("{kind} {agent}"), |(f, t)| format!("{f} {t}"));
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.cap_passes
-    let past_cap = || context(&own).filter(|t| *t > l7r_lane_facts::knobs::context_cap_at(&tree));
+    // the cap refuses the calls of a builder alone, so a defined agent past it can still wait for its shell
+    let past_cap =
+        || context(&own).filter(|t| !defined && *t > l7r_lane_facts::knobs::context_cap_at(&tree));
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held
     let live = background::live(&own, procs);
-    if !live.is_empty() {
-        let ids = live
-            .iter()
-            .map(|l| l.id.as_str())
-            .collect::<Vec<_>>()
-            .join(" ");
-        match escape_or_refuse(field(input, "last_assistant_message"), background::TOKEN) {
-            Escape::Escaped(why) => {
-                return Said::Passed("background-stop-ok", format!("{who}: {ids}: {why}"))
-            }
-            Escape::Refused(text) => return Said::NoReason(background::TOKEN, text),
-            Escape::None => {}
-        }
-        if let Some(tokens) = past_cap() {
-            return Said::Passed("past-cap", format!("{who}: {tokens} tokens, {ids} running"));
-        }
-        return Said::Running(background::refusal(&live), format!("{who}: {ids}"));
+    if live.is_empty() {
+        return brief.map_or(Said::Quiet, |b| {
+            not_ready(input, &tree, &own, b, past_cap(), ask)
+        });
     }
-    let Some((feature, task)) = brief else {
-        return Said::Quiet;
-    };
+    let ids = live
+        .iter()
+        .map(|l| l.id.as_str())
+        .collect::<Vec<_>>()
+        .join(" ");
+    match escape_or_refuse(field(input, "last_assistant_message"), background::TOKEN) {
+        // PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart
+        // it opens this hold alone: a builder is judged on its task still, and where that passes too, its exit is told after this one
+        Escape::Escaped(why) => {
+            let escaped = format!("{who}: {ids}: {why}");
+            let rest = brief.map_or(Said::Quiet, |b| {
+                not_ready(input, &tree, &own, b, past_cap(), ask)
+            });
+            match rest {
+                Said::Quiet => Said::Passed("background-stop-ok", escaped),
+                Said::Passed(rule, detail) => {
+                    Said::Passed("background-stop-ok", format!("{escaped}; {rule}: {detail}"))
+                }
+                held => held,
+            }
+        }
+        Escape::Refused(text) => Said::NoReason(background::TOKEN, text),
+        Escape::None => match past_cap() {
+            Some(tokens) => {
+                Said::Passed("past-cap", format!("{who}: {tokens} tokens, {ids} running"))
+            }
+            None => Said::Running(background::refusal(&live), format!("{who}: {ids}")),
+        },
+    }
+}
+
+// The verdict of the not-ready hold alone on the stop `input` of the builder whose transcript is `own`, its `brief` naming (feature, task);
+// `past_cap` is its context where that is past the cap.
+fn not_ready(
+    input: &Value,
+    tree: &Path,
+    own: &Path,
+    brief: (String, String),
+    past_cap: Option<u64>,
+    ask: Ask<'_>,
+) -> Said {
+    let (feature, task) = brief;
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart
     // `BACKGROUND_STOP_OK` escapes the background rule alone, never the not-ready one: a token is read by its whole name
     match escape_or_refuse(field(input, "last_assistant_message"), TOKEN) {
@@ -279,38 +308,38 @@ pub(crate) fn judge_at(
         Escape::Refused(text) => return Said::NoReason(TOKEN, text),
         Escape::None => {}
     }
-    if let Some(tokens) = past_cap() {
+    if let Some(tokens) = past_cap {
         return Said::Passed("past-cap", format!("{feature} {task}: {tokens} tokens"));
     }
     // a builder briefed by a moved task's old reference is held where the task stands now
     let (feature, task) =
-        l7r_records::features::moved::moved_to(&tree, &feature, &task).unwrap_or((feature, task));
-    let Some(dir) = spec_dir(&tree, &feature) else {
+        l7r_records::features::moved::moved_to(tree, &feature, &task).unwrap_or((feature, task));
+    let Some(dir) = spec_dir(tree, &feature) else {
         return Said::Quiet;
     };
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
-    let Some(since) = started_and_open(&tree, &dir, &task) else {
+    let Some(since) = started_and_open(tree, &dir, &task) else {
         return Said::Quiet;
     };
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.builder_tier_only
     // past review-tier `builder` the task owes no plan section, no `make decide` and no plan review, as `make decide` says: its review is the
     // tier's batched one, and a builder held here for either could only escape
-    if !l7r_lane_facts::knobs::review_tier_at(&tree).at_builder() {
+    if !l7r_lane_facts::knobs::review_tier_at(tree).at_builder() {
         return Said::Quiet;
     }
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.review_replaced
     // a task whose procedure replaces the plan review owes no plan section, `make decide` or plan review, and its close-out is the session's
     // dispatch after the hand-in: the stop asks neither, the tick and the push hold it
-    if replaces_plan_review(&tree, &dir, &task) {
+    if replaces_plan_review(tree, &dir, &task) {
         return Said::Quiet;
     }
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
-    // a task handed in since its start passes: the hand-in's tick has judged its section
-    if let Some(commit) = handed_in(&tree, &feature, &task, &since) {
+    // a task completed by a hand-in since its start passes: that hand-in's tick has judged its section
+    if let Some(commit) = handed_in(tree, &feature, &task, &since) {
         return Said::Passed("handed-in", format!("{feature} {task}: {commit}"));
     }
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.review_awaited
-    if let Some(review) = review_in_flight(&own) {
+    if let Some(review) = review_in_flight(own) {
         return Said::Passed(
             "review-in-flight",
             format!("{feature} {task}: {}", review.id),
@@ -319,7 +348,7 @@ pub(crate) fn judge_at(
     let root = tree.to_string_lossy();
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.gate_unanswered
-    let (code, out) = ask(&tree, &["plan", "decided", &root, &feature, &task]);
+    let (code, out) = ask(tree, &["plan", "decided", &root, &feature, &task]);
     match code {
         0 => Said::Quiet,
         1 => Said::Held(
@@ -387,19 +416,43 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> Option<String> {
 }
 
 // PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
-// The commit of `task`'s hand-in of `feature` (`make builder-done`'s `done` line in the pool's log, `handed_in`) made at or after `since`,
-// its latest start; None where there is none. The hand-in ran the tick's plan gate on the section the builder wrote, so its stop owes
-// nothing more. The gate asked after it would be wrong: the clone may stand behind `staging`, where the task is still open with its
-// unfilled stub, and a builder whose work is done would be held for a review.
+// The commit of a hand-in of `feature` (`make builder-done`'s `done` line in the pool's log, `handed_in`) made at or after `since`, the
+// latest start of `task`, that completed `task`; None where there is none. Such a hand-in ran the tick's plan gate on the section the
+// builder wrote, so its stop owes nothing more. The gate asked after it would be wrong: the clone may stand behind `staging`, where the
+// task is still open with its unfilled stub, and a builder whose work is done would be held for a review. A hand-in that left the task
+// open ([`completed`]) ticked nothing, so the task is held as any open one.
 fn handed_in(tree: &Path, feature: &str, task: &str, since: &str) -> Option<String> {
-    let lines = l7r_lane::lane_log::kept::hand_in_lines(&layout::common_dir(tree)?);
+    let common = layout::common_dir(tree)?;
+    let lines = l7r_lane::lane_log::kept::hand_in_lines(&common);
     l7r_lane::lane_log::hand_ins(&lines)
         .into_iter()
         .rev()
         .find(|h| {
-            h.feature == feature && h.tasks.iter().any(|t| t == task) && h.at.as_str() >= since
+            h.feature == feature
+                && h.tasks.iter().any(|t| t == task)
+                && h.at.as_str() >= since
+                && completed(&common, h, task)
         })
         .map(|h| h.commit)
+}
+
+// PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
+// Whether the hand-in `h` completed `task`, by its commit's message (`completes::ticked`, the reading its own tick takes): a task on a
+// `Leaves open:` line is not, nor is any of a build half's, whose message has such a line for each. Where git cannot read the commit in
+// `common`, the `done` line decides: each of its tasks but a build half's.
+fn completed(common: &Path, h: &l7r_lane::lane_log::HandIn, task: &str) -> bool {
+    let mut git = std::process::Command::new("git");
+    git.arg("-C").arg(common);
+    git.args(["log", "-1", "--format=%B", &h.commit]);
+    match l7r_os::spawn::output(&mut git) {
+        Ok(o) if o.status.success() => {
+            let message = String::from_utf8_lossy(&o.stdout);
+            l7r_queue::builder_queue::policy::completes::ticked(&h.feature, &h.tasks, &message)
+                .iter()
+                .any(|t| t == task)
+        }
+        _ => !h.build_half,
+    }
 }
 
 // PROCESS: BUILDER_STOPS_READY_TO_LAND.review_replaced
