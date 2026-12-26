@@ -33,14 +33,18 @@ pub fn read(d: &Path) -> Result<String, String> {
 // What stands between a feature's lists and its task files' lines in [`whole`].
 const FILES: &str = "<!-- below: the tasks that are files of their own, never written back -->\n";
 
-// [`read`], then the line of each open task of `d` that is a file of its own: the text a tick edits, whose lists' part [`lists`] gives
-// back to [`write`].
+// [`read`], then the line of each open task of `d` that is a file of its own, its research boxes under it: the text a tick edits, whose
+// lists' part [`lists`] gives back to [`write`].
 //
 // # Errors
 // A tasks.md that cannot be read.
 pub fn whole(d: &Path) -> Result<String, String> {
     let lists = read(d)?;
-    let files = task_view::lines(&task_view::of_dir(d), true);
+    let own = task_view::of_dir(d);
+    let open = own.iter().filter(|f| f.open);
+    let files: String = open
+        .map(|f| task_view::line(f) + &task_view::boxes(f))
+        .collect();
     if files.is_empty() {
         return Ok(lists);
     }

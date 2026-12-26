@@ -41,6 +41,14 @@ fn task_block(tasks: &str, task: &str) -> String {
         .map_or(String::new(), |m| m.as_str().to_owned())
 }
 
+// The words of task `task`'s own file in the feature directory `d`, which say its `phase:` and `old-code:` as a list's lines under its
+// box do; none where it is a line.
+fn own_text(d: &Path, task: &str) -> String {
+    l7r_records::features::task_view::file_of(d, task)
+        .and_then(|(at, _)| std::fs::read_to_string(at).ok())
+        .unwrap_or_default()
+}
+
 // One guard-log entry of the scheduling policy's refusal, written as the guards write theirs (`make guard-log GUARD=perf-first`, `make
 // audit`); never fails.
 fn record(event: &str, detail: &str, rule: &str) {
@@ -196,9 +204,11 @@ fn start(
     let d = py_path(&d.to_string_lossy());
     // a held feature's task is refused here, where a task becomes active
     let plan = d.join("plan.md");
-    // the whole plan, its rolled-over parts too
-    let section = if plan.is_file() {
-        read_strict(&plan)?;
+    // the whole plan, its rolled-over parts too, and the text of each task that is a file of its own
+    let section = if l7r_records::features::spec_dir::has_plan(&d) {
+        if plan.is_file() {
+            read_strict(&plan)?;
+        }
         task_sections(&l7r_records::features::archive::plan_parts::full(&d)).remove(task)
     } else {
         None
@@ -213,14 +223,13 @@ fn start(
         .to_string_lossy()
         .into_owned();
     let common = PathBuf::from(common_text(cwd)?);
-    let tasks = d.join("tasks.md");
-    // the whole open tasks, a rolled-over part's too
-    let text = if tasks.is_file() {
+    // the whole open tasks, a rolled-over part's too, and the standalone ones, which have no list
+    let text = if l7r_records::features::spec_dir::has_tasks(&d) {
         crate::open_tasks::whole(&d)?
     } else {
         String::new()
     };
-    let block = task_block(&text, task);
+    let block = format!("{}{}", task_block(&text, task), own_text(&d, task));
     if let Some(why) = parked_stage(&root, &common, &name, task, &block, gm_resumed)? {
         return Ok(Some(why));
     }

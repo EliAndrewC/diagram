@@ -129,3 +129,39 @@ fn a_case_pattern_reads_its_star_across_slashes() {
     assert!(!glob("specs/*/x.md", "specs/a/y.md"));
     assert!(!glob("docs/a", "docs/b"));
 }
+
+// Catches a finished task's own file kept as a live citation, or an open one's not marked open.
+#[test]
+fn a_task_s_own_file_cites_a_page_only_while_it_is_open() {
+    let dir = crate::checks::scratch("docs-audit-own");
+    let root: &Path = &dir;
+    l7r_gate_core::ci::fixtures::held(root, &[]);
+    for (path, text) in [
+        ("docs/one.md", "x"),
+        ("docs/two.md", "x"),
+        ("docs/three.md", "x"),
+        ("docs/four.md", "x"),
+        ("docs/five.md", "x"),
+        ("specs/open/standalone-tasks/S1.md", "one.md\n"),
+        ("specs/closed/standalone-tasks/S2.md", "two.md\n"),
+        ("specs/open/features/001-x/tasks/F001.T3.md", "three.md\n"),
+        (
+            "specs/open/features/001-x/tasks/closed/F001.T4.md",
+            "four.md\n",
+        ),
+        ("specs/open/features/001-x/spec.md", "five.md\n"),
+    ] {
+        put(root, path, text.as_bytes());
+    }
+    git(root, &["add", "-A"]);
+    let said = cli(&[], root).stdout;
+    for line in [
+        "docs/one.md\t1\tkeep\tnamed by specs/open/standalone-tasks/S1.md(open)\n",
+        "docs/two.md\t1\tdelete\tnamed by no live file\n",
+        "docs/three.md\t1\tkeep\tnamed by specs/open/features/001-x/tasks/F001.T3.md(open)\n",
+        "docs/four.md\t1\tdelete\tnamed by no live file\n",
+        "docs/five.md\t1\tkeep\tnamed by specs/open/features/001-x/spec.md\n",
+    ] {
+        assert!(said.contains(line), "{line} not in:\n{said}");
+    }
+}

@@ -185,6 +185,8 @@ fn a_standalone_task_s_tick_moves_its_file_and_closes_nothing() {
     put(&root, "specs/open/standalone-tasks/queue.txt", queue);
     let said = tick(&ask(&root, &d, "S7", "seen to work"), false, false);
     assert_eq!(said.code, 0, "{}", said.stderr);
+    let left = "0 task(s) still open in specs/open/standalone-tasks\n";
+    assert!(said.stdout.contains(left), "{}", said.stdout);
     // its queue line goes with it, and another's wait on it stays
     let queue = std::fs::read_to_string(d.join("queue.txt")).unwrap();
     assert_eq!(queue, "S8 fix files=- waits=S7\n");
@@ -199,4 +201,25 @@ fn a_standalone_task_s_tick_moves_its_file_and_closes_nothing() {
     );
     let again = tick(&ask(&root, &d, "S7", "n"), false, false);
     assert!(again.stderr.contains("already ticked"), "{}", again.stderr);
+}
+
+// Catches a research task that is a file of its own ticked with its boxes open, or `BOXES=1` leaving them open in the file.
+#[test]
+fn a_task_file_s_research_boxes_are_asked_and_ticked() {
+    let dir = held_repo("tick-file-boxes");
+    let root = root_of(&dir);
+    std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
+    let text =
+        "---\nid: S7\ntitle: seven\nresearch: physical\n---\n\n      - [ ] research pass\n\nWhy.\n";
+    put(&root, "specs/open/standalone-tasks/S7.md", text);
+    let d = root.join("specs/open/standalone-tasks");
+    let ask = ask(&root, &d, "S7", "seen to work");
+    let said = tick(&ask, false, false);
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    let why = "S7 is a `research: physical` task with a research box unticked";
+    assert!(said.stderr.contains(why), "{}", said.stderr);
+    let said = tick(&ask, true, false);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let closed = std::fs::read_to_string(root.join("specs/closed/standalone-tasks/S7.md")).unwrap();
+    assert!(closed.contains("      - [x] research pass\n"), "{closed}");
 }

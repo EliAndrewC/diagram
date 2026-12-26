@@ -142,6 +142,26 @@ fn the_wait_of_a_line_on_neither_branch_names_its_filing_first() {
     );
 }
 
+// Catches the wait of a task that is a file of its own saying nothing of the commit that filed it.
+// Asserts TASK_TICK_BRANCH.waits_read_develop.
+#[test]
+fn the_wait_of_a_standalone_task_names_the_commit_that_filed_its_file() {
+    let (_dir, clone) = world("unpromoted-standalone", "");
+    answered(&clone);
+    tiers(&clone, "develop", &[]);
+    let file = clone.join("specs/open/standalone-tasks/S7.md");
+    put(&file, "---\nid: S7\ntitle: seven\n---\n");
+    git(&clone, &["add", "specs"]);
+    git(&clone, &["commit", "-q", "-m", "S7 filed"]);
+    let sha = git(&clone, &["rev-parse", "HEAD"]);
+    put(&file, "---\nid: S7\ntitle: seven, edited\n---\n");
+    git(&clone, &["commit", "-q", "-am", "a later edit"]);
+    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let said = crate::builder_queue::policy::unpromoted::wait(&clone, "standalone", "S7");
+    let by = format!(" - filed by {} (S7 filed);", &sha[..10]);
+    assert!(said.contains(&by), "{said}");
+}
+
 // At `start-base` `develop` a task whose line names a make target `staging` holds and `develop` lacks is passed over with its wait,
 // the hand-in's promotion; once `develop` holds it, it is offered as a fix. It must not be offered as `KIND=build-half`, a new
 // mechanism, only because the clone's own Makefile lacks the target.

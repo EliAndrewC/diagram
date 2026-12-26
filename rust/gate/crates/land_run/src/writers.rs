@@ -40,7 +40,7 @@ impl Land {
 
     // The open builder handoffs that name this clone: `<common git dir>/l7r-handoffs/T<n>-<agent>.md` written in the last day
     // ([`HANDOFF_FRESH_S`]) whose text names the clone's root as a whole path - not a worktree beside it, `<root>-t235` - and whose task
-    // is not landed here and is open in some `specs/open/features/*/tasks.md` (a handoff's task ticked is a closed handoff, as the context-cap guard
+    // is not landed here and is open in some feature or standalone (a handoff's task ticked is a closed handoff, as the context-cap guard
     // reads a resume).
     pub(super) fn open_handoffs(&self, tasks: &[String]) -> Result<Vec<PathBuf>, String> {
         let common = strip(
@@ -59,15 +59,14 @@ impl Land {
         .to_owned();
         let dir = Path::new(&common).join(HANDOFFS);
         let root = self.root.to_string_lossy().into_owned();
-        let open: Vec<String> = self
-            .each_spec("tasks.md")
-            .iter()
-            // the open tasks read whole, a rolled-over tasks.md's parts too
-            .filter_map(|rel| {
-                Some(l7r_records::features::task_view::open_tasks(
-                    self.root.join(rel).parent()?,
-                ))
-            })
+        // each feature's open tasks read whole, a rolled-over tasks.md's parts too, and the standalone ones, which have no list
+        let open: Vec<String> = l7r_gate_core::spec_dir::all(&self.root)
+            .into_iter()
+            .chain([l7r_gate_core::spec_dir::dir(
+                &self.root,
+                l7r_text::names::STANDALONE,
+            )])
+            .map(|d| l7r_records::features::task_view::open_tasks(&d))
             .flat_map(|text| open_tasks(&text))
             .collect();
         let mut found: Vec<PathBuf> = std::fs::read_dir(&dir)

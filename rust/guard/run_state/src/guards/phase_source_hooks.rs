@@ -77,9 +77,8 @@ fn state_for(cwd: &str) -> Option<(String, Value)> {
     let state: Value =
         serde_json::from_str(&std::fs::read_to_string(common.join("phase-sources.json")).ok()?)
             .ok()?;
-    // a long tasks.md is split into parts, and the task's open box may stand in one of them, so they are read too
+    // the open tasks read whole: a long tasks.md's parts, and the tasks that are files of their own, a standalone one's too
     let dir = l7r_records::features::spec_dir::dir(Path::new(&top), field(&state, "feature"));
-    std::fs::read_to_string(dir.join("tasks.md")).ok()?;
     let tasks = l7r_records::features::tasks::open_text(&dir).ok()?;
     let open = format!("- [ ] {}", field(&state, "task"));
     let boxed = tasks.lines().any(|l| {

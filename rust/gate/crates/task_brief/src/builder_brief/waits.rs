@@ -88,6 +88,14 @@ pub(super) fn own_line(
     Some((tree, home, committed))
 }
 
+// The file of the tree `tree` that holds `task` of the feature directory `d`, `home` its path there: the task's own, else its list.
+fn held_in(tree: &Path, d: &Path, home: &str, task: &str) -> String {
+    match l7r_records::features::task_view::file_of(d, task) {
+        Some((at, _)) => at.strip_prefix(tree).unwrap_or(&at).display().to_string(),
+        None => format!("{home}/tasks.md"),
+    }
+}
+
 // Why `task` has no line to brief from: at `staged`, a task that the clone's own tasks.md holds, or that of the tree the brief was asked
 // in (`cwd`), is not yet filed onto `staging`; else it is not filed at all.
 pub(super) fn unlined(
@@ -97,12 +105,13 @@ pub(super) fn unlined(
     task: &str,
     staged: bool,
 ) -> String {
-    let here = feature_dir(clone, key)
-        .and_then(|d| tasks::all_text(&d).ok())
-        .and_then(|all| task_line(&all, task));
     let home = super::home_in(clone, name);
-    if staged && here.is_some() {
-        return format!("builder-brief: refused - {task} is in the clone's {home}/tasks.md but not on {STAGING}: at hand-in-base staged a task is briefed once it is filed - make file-staged MSG=\"<subject>\", then brief it again\n");
+    let here = feature_dir(clone, key).and_then(|d| {
+        task_line(&tasks::all_text(&d).ok()?, task)?;
+        Some(held_in(clone, &d, &home, task))
+    });
+    if let Some(at) = here.filter(|_| staged) {
+        return format!("builder-brief: refused - {task} is in the clone's {at} but not on {STAGING}: at hand-in-base staged a task is briefed once it is filed - make file-staged MSG=\"<subject>\", then brief it again\n");
     }
     if let Some((tree, home, committed)) = own_line(cwd, clone, key, task).filter(|_| staged) {
         let first = if committed {
@@ -110,9 +119,16 @@ pub(super) fn unlined(
         } else {
             "It is not committed there: commit it first. "
         };
-        return format!("builder-brief: refused - {task} is in {}'s {home}/tasks.md but not on {STAGING}, where a brief reads it. {first}Run there: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD, then brief it again\n", tree.display());
+        let at = held_in(&tree, &tree.join(&home), &home, task);
+        return format!("builder-brief: refused - {task} is in {}'s {at} but not on {STAGING}, where a brief reads it. {first}Run there: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD, then brief it again\n", tree.display());
     }
-    format!("builder-brief: refused - {home}/tasks.md has no task {task} (make task-add F={key} TITLE=\"...\" files one)\n")
+    // the standalone tasks' home has no list
+    let list = if l7r_records::features::lookup::is_home(name) {
+        home
+    } else {
+        format!("{home}/tasks.md")
+    };
+    format!("builder-brief: refused - {list} has no task {task} (make task-add F={key} TITLE=\"...\" files one)\n")
 }
 
 // The block's line for the tasks of `lines` (the brief's feature `key`, directory `name`) whose line `staging` holds and `develop`
@@ -134,9 +150,21 @@ pub(super) fn unpromoted(
     }
     let home = l7r_gate_task_base::feature_path_at(clone, STAGING, name)
         .unwrap_or_else(|| super::home_in(clone, name));
+    // each task by the file that holds it: its own, else the list
+    let own = l7r_records::features::task_view::of_named(clone, STAGING, name);
+    let mut at: Vec<String> = Vec::new();
+    for id in &ids {
+        let file = l7r_records::features::task_view::holding(&own, id)
+            .map_or_else(|| format!("{home}/tasks.md"), |f| f.path.clone());
+        let shown = format!("`git show {STAGING}:{file}`");
+        if !at.contains(&shown) {
+            at.push(shown);
+        }
+    }
     format!(
-        "{}'s line is filed on staging, not yet in your tree: `git show {STAGING}:{home}/tasks.md`.\n",
-        ids.join(",")
+        "{}'s line is filed on staging, not yet in your tree: {}.\n",
+        ids.join(","),
+        at.join(", ")
     )
 }
 

@@ -139,6 +139,17 @@ fn open_tasks_file(file: &str) -> bool {
             && l7r_records::features::archive::tasks_parts::is_part(file))
 }
 
+// Whether `file`, a task's own file, is an open task's; none for any other file.
+fn own_file_open(file: &str) -> Option<bool> {
+    use l7r_records::features::lookup::{read, Folder, Unit};
+    let r = read(file)?;
+    match r.unit {
+        Unit::Standalone(_) => Some(r.folder == Some(Folder::Open)),
+        Unit::Feature(_) if r.file.starts_with("tasks/closed/") => Some(false),
+        Unit::Feature(_) => r.file.starts_with("tasks/F").then_some(true),
+    }
+}
+
 // A pathspec `:!<exclude>`'s reach: the path itself or anything under it.
 fn excluded(file: &str, exclude: &str) -> bool {
     file == exclude
@@ -197,7 +208,9 @@ impl Citations {
             .flatten()
             .filter(|(f, _)| !excluded(f, exclude) && !HISTORY.iter().any(|p| glob(p, f)))
             .filter_map(|(f, n)| {
-                if open_tasks_file(f) {
+                if let Some(open) = own_file_open(f) {
+                    open.then(|| format!("{f}(open)"))
+                } else if open_tasks_file(f) {
                     self.open
                         .contains(&(f.clone(), *n))
                         .then(|| format!("{f}(open)"))

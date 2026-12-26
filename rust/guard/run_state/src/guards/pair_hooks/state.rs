@@ -130,27 +130,16 @@ fn feature(clone: &Path) -> String {
 pub fn round_number(clone: &Path, unit: &str, key: &str) -> usize {
     let f = feature(clone);
     let d = object(&common_git_dir(clone).join("review-rounds.json"));
-    let landed = ask(
-        clone,
-        "git",
-        &[
-            "-C",
-            &clone.to_string_lossy(),
-            "log",
-            "-1",
-            "--format=%ct",
-            l7r_os::work_base::of(clone),
-            "--",
-            &format!("{f}/tasks.md"),
-            // where a long tasks.md is split, its parts land in its place
-            &format!("{f}/{}/", l7r_records::features::archive::tasks_parts::DIR),
-        ],
-        "",
-    )
-    .out
-    .trim()
-    .parse::<i64>()
-    .unwrap_or(0);
+    let top = clone.to_string_lossy();
+    let mut args = vec!["-C", &top, "log", "-1", "--format=%ct"];
+    args.extend([l7r_os::work_base::of(clone), "--"]);
+    let paths = l7r_records::features::task_diff::landed_in(&f);
+    args.extend(paths.iter().map(String::as_str));
+    let landed = ask(clone, "git", &args, "")
+        .out
+        .trim()
+        .parse::<i64>()
+        .unwrap_or(0);
     let at = |k: &str| {
         k.rsplit_once('@')
             .map_or(0, |(_, t)| t.parse::<i64>().unwrap_or(0))

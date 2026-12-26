@@ -146,6 +146,30 @@ fn a_phase_task_holds_its_old_code_and_another_task_clears_it() {
     assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &env).code, 1);
 }
 
+// Catches a standalone task, whose home has no tasks.md, started with its block unread: its old code held by nothing.
+#[test]
+fn a_standalone_phase_task_holds_its_old_code() {
+    let dir = held_repo("start-phase-standalone");
+    let root = root_of(&dir);
+    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    put(
+        &root,
+        "l7r/diagram/frame.py",
+        "def stage_water_frame(x):\n    return x\n",
+    );
+    put(
+        &root,
+        "specs/open/standalone-tasks/S7.md",
+        "---\nid: S7\ntitle: the frame\n---\n\nphase: water_frame\nold-code: scripts/*.py\n",
+    );
+    let said = cli_with(&words(&["standalone", "S7"]), &root, &env);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let held = "phase-sources: S7 rebuilds `water_frame`";
+    assert!(said.stdout.contains(held), "{}", said.stdout);
+    let state = std::fs::read_to_string(root.join(".git/phase-sources.json")).unwrap();
+    assert!(state.contains("\"scripts/a.py\""), "{state}");
+}
+
 #[test]
 fn a_task_s_block_runs_to_the_next_box() {
     let tasks = "- [ ] T01 a\n  phase: x\n- [x] T02 b\n  more\n";

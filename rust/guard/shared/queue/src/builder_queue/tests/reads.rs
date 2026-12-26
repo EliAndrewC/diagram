@@ -309,6 +309,54 @@ fn an_ejected_hand_in_is_not_carried_and_a_box_it_filed_waits_on_it() {
     assert!(f.filed.is_empty(), "{f:?}");
 }
 
+// Catches a task FILE an ejected change filed, a feature's or a standalone one, offered while the change that filed it is out.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn a_task_file_an_ejected_change_filed_waits_on_it() {
+    let filed_by = |tag: &str, home: &str, open: (&str, &str), filed: (&str, &str), by: &str| {
+        let (_dir, clone) = world(tag, "T3 fix files=a\n", POOL);
+        let common = clone.join(".git");
+        let file = |(rel, id): (&str, &str)| {
+            let text = format!("---\nid: {id}\ntitle: a task\n---\n");
+            put(&clone.join(home).join(rel), &text);
+        };
+        if !open.0.is_empty() {
+            file(open);
+        }
+        git(&clone, &["add", "-A"]);
+        git(&clone, &["commit", "-q", "-m", "base"]);
+        file(filed);
+        git(&clone, &["add", "-A"]);
+        git(&clone, &["commit", "-q", "-m", "the change"]);
+        let change = head(&clone);
+        let done =
+            serde_json::json!({"event": "done", "detail": by, "commit": change, "handed_in": true});
+        put(&common.join(POOL_LOG), &format!("{done}\n"));
+        let eject =
+            serde_json::json!({"batch": "check-1", "change": change, "repair": "r2", "why": "red"});
+        l7r_lane::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject)
+            .unwrap();
+        let trees = l7r_text::builder_pool::read(&common);
+        facts(&clone, &common, &clone.join(home), &trees).filed
+    };
+    let feature = filed_by(
+        "ejected-file",
+        "specs/451-x",
+        ("", ""),
+        ("tasks/F451.T9.md", "F451.T9"),
+        "451 T3",
+    );
+    assert_eq!(feature, [("T9".to_owned(), "T3".to_owned())].into());
+    let alone = filed_by(
+        "ejected-standalone",
+        "specs/open/standalone-tasks",
+        ("S3.md", "S3"),
+        ("S9.md", "S9"),
+        "standalone S3",
+    );
+    assert_eq!(alone, [("S9".to_owned(), "S3".to_owned())].into());
+}
+
 // At `hand-in-base` `staged` the queue reads a feature's tasks.md and plan.md as `staging` holds them, as the brief does, or the two
 // would disagree on a filing not yet promoted: a task filed onto `staging` alone is offered, one only in the clone is not. At every
 // other setting it reads the clone's own files.

@@ -440,24 +440,10 @@ pub fn round_counter(root: &Path, unit: &str) -> Vec<String> {
         .map(|a| a.iter().map(py_str).collect())
         .unwrap_or_default();
     let branch = l7r_os::work_base::of(root);
-    let landed: i64 = strip(&g(
-        root,
-        &[
-            "log",
-            "-1",
-            "--format=%ct",
-            branch,
-            "--",
-            &format!("{feature}/tasks.md"),
-            // a rolled-over tasks.md's parts land with it
-            &format!(
-                "{feature}/{}/",
-                l7r_records::features::archive::tasks_parts::DIR
-            ),
-        ],
-    ))
-    .parse()
-    .unwrap_or(0);
+    let paths = l7r_records::features::task_diff::landed_in(&feature);
+    let mut args = vec!["log", "-1", "--format=%ct", branch, "--"];
+    args.extend(paths.iter().map(String::as_str));
+    let landed: i64 = strip(&g(root, &args)).parse().unwrap_or(0);
     let live: Vec<&String> = kept
         .iter()
         .filter(|k| {

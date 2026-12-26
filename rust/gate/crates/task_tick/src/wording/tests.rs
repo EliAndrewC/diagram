@@ -238,6 +238,22 @@ fn a_tick_given_the_tree_s_changed_paths_reads_them_in_place_of_the_commits() {
     assert!(!said.contains("changed in what runs"), "{said}");
 }
 
+// Catches a standalone task, whose section stands in its own file and whose home has no plan.md, ticked with its section unread.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn a_standalone_task_s_section_is_read_from_its_own_file() {
+    let (_dir, root) = started_before("wording-tick-standalone");
+    let d = root.join("specs/open/standalone-tasks");
+    let section = SECTION.replace("T01", "S1");
+    let text = format!("---\nid: S1\ntitle: a\n---\n\n{section}");
+    put(&root, "specs/open/standalone-tasks/S1.md", &text);
+    let mut ask = crate::ask::ask(&root, &d, "S1", "n");
+    ask.changed = Some(vec!["scripts/b.rs".to_owned()]);
+    let said = crate::tick::refusal::refusal(&ask, false, false).unwrap().0;
+    let off = said.contains("but scripts/b.rs changed in what runs");
+    assert!(off, "{said}");
+}
+
 const CHECKLIST: &str = "## T01 x\n\n### T01 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** Both, in results.md.\n2. **The population and the share sampled.** All of it, none sampled.\n3. **What it must run before.** Nothing waits on it.\n4. **What is left and where filed.** Nothing left.\n";
 
 // A task whose filing checklist stands in place of its plan review is refused, at its hand-in and its tick, for code its work changed;

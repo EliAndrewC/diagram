@@ -94,6 +94,16 @@ fn the_first_pass_names_the_changes_and_an_open_handoff_naming_the_clone() {
         "done-pending-T2.md",
         &format!("work in {root}\n"),
     );
+    // a standalone task's, its own file open, is named too, and one whose file is gone is not
+    put(
+        &fx.root,
+        "specs/open/standalone-tasks/S5.md",
+        "---\nid: S5\ntitle: five\n---\n",
+    );
+    git(&fx.root, &["add", "specs/open"]);
+    git(&fx.root, &["commit", "-qm", "S5 filed"]);
+    put(&handoffs, "S5-a7.md", &format!("work in {root}\n"));
+    put(&handoffs, "S6-a8.md", &format!("work in {root}\n"));
     // ...nor one two days old
     put(&handoffs, "T2-a6.md", &format!("work in {root}\n"));
     let old = std::time::SystemTime::now() - std::time::Duration::from_secs(2 * 24 * 3600);
@@ -109,11 +119,13 @@ fn the_first_pass_names_the_changes_and_an_open_handoff_naming_the_clone() {
     assert_eq!(land(&fx), Ok(2));
     let err = fx.said().1;
     has(&err, "uncommitted changes in the clone, not this landing's: ?? a.rs; ?? b0.rs; ?? b1.rs; ?? b2.rs; ?? b3.rs; ?? b4.rs and 2 more; an open builder handoff names the clone: ");
+    has(&err, "/S5-a7.md");
     has(
         &err,
         "/T2-a1.md - commit them (or let their writer finish), then land",
     );
     for not in [
+        "S6-a8.md",
         "T2-a2.md",
         "T1-a3.md",
         "T7-a4.md",

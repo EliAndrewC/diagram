@@ -48,6 +48,9 @@ fn a_task_s_stage_is_its_line_s_phase_or_a_line_of_its_block() {
     assert_eq!(title.as_deref(), Some("track"));
     let block = stage_of("- [ ] T14 the field\n      phase: field\n");
     assert_eq!(block.as_deref(), Some("field"));
+    // a standalone task's line, whose file says what it touches
+    let alone = stage_of("- [ ] S30 [touches: none] phase: homesteads - every household seated");
+    assert_eq!(alone.as_deref(), Some("homesteads"));
     let prose = stage_of("- [ ] T99 the phase: homesteads task's tooling");
     assert_eq!(prose, None);
 }

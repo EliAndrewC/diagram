@@ -190,18 +190,6 @@ impl Land {
         Ok(paths.filter(|p| rulings::is_place(p)).collect())
     }
 
-    // Every spec directory's `file` that exists, in either layout of `specs/`, relative to the root and sorted.
-    pub(super) fn each_spec(&self, file: &str) -> Vec<String> {
-        let mut out: Vec<String> = l7r_gate_core::spec_dir::all(&self.root)
-            .into_iter()
-            .map(|d| d.join(file))
-            .filter(|p| p.exists())
-            .map(|p| rel_of(&self.root, &p))
-            .collect();
-        out.sort();
-        out
-    }
-
     // PROCESS: COVERAGE_FLOOR_FULL.exempt_record
     // A stale entry of the coverage-exempt record, asked in seconds here rather than met at the end of the gate's coverage run.
     fn stale_exempt_refusal(&self) -> Result<String, String> {

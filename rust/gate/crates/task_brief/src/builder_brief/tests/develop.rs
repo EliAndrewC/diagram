@@ -246,6 +246,39 @@ fn an_unpromoted_task_s_line_names_the_clone_s_place_where_staging_holds_no_feat
     );
 }
 
+// Catches a standalone task's reader sent to a tasks.md its home has not, in each of the brief's three words for where a task stands.
+#[test]
+fn a_standalone_task_is_named_by_its_own_file() {
+    let (dir, root) = world("brief-standalone-named");
+    let mut e = env(&dir);
+    e.staged = true;
+    git(&root, &["update-ref", DEVELOP, "HEAD"]);
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    let file = "specs/open/standalone-tasks/S50.md";
+    let text = "---\nid: S50\ntitle: fifty\nresearch: rendering\n---\n";
+    put(&root, file, text);
+    let refused = |task: &str| run(&words(&[task, "standalone", "fix"]), &root, &e, "").stderr;
+    let said = refused("S50");
+    let at = format!("S50 is in the clone's {file} but not on {STAGING}");
+    assert!(said.contains(&at), "{said}");
+    let said = refused("S51");
+    let none = "refused - specs/open/standalone-tasks has no task S51 (make task-add";
+    assert!(said.contains(none), "{said}");
+    // on staging alone: the block's line shows the file itself
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "S50 filed"]);
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    let id = "S50".to_owned();
+    let lines = [(&id, String::new())];
+    let said = super::super::unpromoted(&root, "standalone", "standalone-tasks", &lines);
+    assert_eq!(
+        said,
+        format!(
+            "S50's line is filed on staging, not yet in your tree: `git show {STAGING}:{file}`.\n"
+        )
+    );
+}
+
 // Catches a light task briefed by hand for a command no light tree can run yet: its wait ticked on `staging`, the tools' build without it.
 #[test]
 fn a_light_task_whose_wait_the_tools_build_lacks_is_refused_and_no_tree_taken() {

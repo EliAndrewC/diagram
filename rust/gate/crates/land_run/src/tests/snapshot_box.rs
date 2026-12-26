@@ -134,3 +134,23 @@ fn a_snapshot_task_with_a_research_box_unticked_lands() {
     assert_eq!(rc, Ok(0), "{:?}", fx.said());
     assert!(!fx.said().1.contains("research box unticked"));
 }
+
+// Catches a standalone task, whose home has no tasks.md, never found in the snapshot that filed it.
+// Asserts TASK_TICK_BRANCH.landing_ticks_nothing.
+#[test]
+fn a_standalone_task_s_box_is_found_in_the_snapshot() {
+    let mut fx = fx("land-snapshot-box-standalone");
+    let home = "specs/open/standalone-tasks";
+    git(&fx.root, &["checkout", "-q", "-b", "snap"]);
+    let file = "---\nid: S7\ntitle: seven\n---\n\nWhy.\n";
+    put(&fx.root, &format!("{home}/S7.md"), file);
+    git(&fx.root, &["add", "-A"]);
+    git(&fx.root, &["commit", "-qm", "filed on staging"]);
+    let snap = git(&fx.root, &["rev-parse", "HEAD"]);
+    git(&fx.root, &["checkout", "-q", "main"]);
+    under_batch(&mut fx, Some(&snap));
+    let open = |task: &str| fx.land.snapshot_text(&fx.root.join(home), "", task);
+    let text = open("S7").unwrap();
+    assert!(text.contains("- [ ] S7 "), "{text}");
+    assert_eq!(open("S8"), None);
+}

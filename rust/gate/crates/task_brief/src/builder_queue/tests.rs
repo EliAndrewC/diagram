@@ -416,6 +416,19 @@ fn an_open_performance_task_with_no_line_is_the_pick_and_its_brief_runs_as_print
     drop(dir);
 }
 
+// Catches an unlisted standalone task said to stand in a tasks.md its home has not.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
+#[test]
+fn an_unlisted_standalone_task_is_named_by_its_own_file() {
+    let (_dir, root, _e, _tree) = queued("queue-unlisted-standalone");
+    let file = "specs/open/standalone-tasks/S6.md";
+    let text = "---\nid: S6\ntitle: the faster gate\nkind: speed/tooling\n---\n";
+    put(&root, file, text);
+    let next = ask("builder-next", &["standalone"], &root);
+    let at = format!("S6, open in {file} with no queue line");
+    assert!(next.stdout.contains(&at), "{} {}", next.stdout, next.stderr);
+}
+
 // The `make builder-brief` command the queue names for a performance entry, run as named, takes its tree, and that task's `make
 // task-start` is not refused for performance work coming first. The start asks the scheduling policy, whose pick is work a free builder
 // could take: once the brief holds T06's tree, T06 is no pick, and a start of T02 beside it departs from nothing (the converse, a start

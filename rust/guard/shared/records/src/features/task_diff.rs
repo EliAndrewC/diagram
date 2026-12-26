@@ -23,6 +23,20 @@ pub const STANDALONE_FILES: [&str; 2] = [
     ":(glob)specs/closed/standalone-tasks/S*.md",
 ];
 
+// Git's pathspecs, from the root, for what a landing of tasks writes in the feature directory `home` (its path from the root): its
+// `tasks.md` and its `tasks/`, where a rolled-over part and a task's own file stand; of the standalone tasks' home, the finished files
+// alone, since a standalone task is filed many times a day, and a filing lands nothing.
+#[must_use]
+pub fn landed_in(home: &str) -> Vec<String> {
+    if super::lookup::is_home_dir(std::path::Path::new(home)) {
+        return vec![STANDALONE_FILES[1].to_owned()];
+    }
+    vec![
+        format!("{home}/{OPEN}"),
+        format!("{home}/{}/", super::archive::tasks_parts::DIR),
+    ]
+}
+
 // How each line of one file's diff opens before its first hunk, and in a hunk.
 const HEADER: [&str; 8] = [
     "new file mode",

@@ -23,8 +23,9 @@ fn boxed(text: &str, task: &str) -> bool {
     })
 }
 
-// The tasks.md text (`rel`, `specs/open/features/<feature>/tasks.md`, its rolled-over parts too) of lane batch `batch`'s snapshot (its open
-// `batch` line's `snapshot`, [`batch_line`]'s terms), where it holds `task`'s box open; none where any of those fails.
+// The open tasks (`rel`, `specs/open/features/<feature>/tasks.md`, its rolled-over parts and the tasks that are files of their own too) of
+// lane batch `batch`'s snapshot (its open `batch` line's `snapshot`, [`batch_line`]'s terms), where it holds `task`'s box open; none where
+// any of those fails.
 fn open_in(root: &Path, batch: &str, rel: &str, task: &str) -> Option<String> {
     let line = batch_line(root, batch)?;
     let snap = line["snapshot"].as_str().filter(|s| !s.is_empty())?;
@@ -34,7 +35,10 @@ fn open_in(root: &Path, batch: &str, rel: &str, task: &str) -> Option<String> {
         let (rc, text) = git(root, &["show", &format!("{snap}:{dir}{r}")]).ok()?;
         (rc == 0).then_some(text)
     };
-    shown(tasks_parts::SERIES.file)?;
+    // the standalone tasks' home has no list: every one of its tasks is a file
+    if !l7r_records::features::lookup::is_home_dir(Path::new(dir)) {
+        shown(tasks_parts::SERIES.file)?;
+    }
     let text = l7r_records::features::task_view::open_tasks_at(&shown, root, snap, dir);
     boxed(&text, task).then_some(text)
 }

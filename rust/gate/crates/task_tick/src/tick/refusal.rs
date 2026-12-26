@@ -533,9 +533,11 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         l7r_gate_plan::plan::tick_gate_in(dir, root, ask.escaped.as_deref(), gated, ask.shared)
     };
     let plan = dir.join("plan.md");
-    // the whole plan, its rolled-over parts too: a section in a part is the task's section
-    let plan_text = if plan.is_file() {
-        read_strict(&plan)?;
+    // the whole plan, its rolled-over parts too: a section in a part is the task's section, and so is the text of a task's own file
+    let plan_text = if l7r_records::features::spec_dir::has_plan(dir) {
+        if plan.is_file() {
+            read_strict(&plan)?;
+        }
         l7r_records::features::archive::plan_parts::full(dir)
     } else {
         String::new()
@@ -545,9 +547,8 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         .then(|| strip(&message).to_owned())
         .into_iter()
         .collect();
-    let tasks = dir.join("tasks.md");
-    // the whole open tasks, a rolled-over part's too
-    let text = if tasks.is_file() {
+    // the whole open tasks, a rolled-over part's too, and the standalone ones, which have no list
+    let text = if l7r_records::features::spec_dir::has_tasks(dir) {
         crate::open_tasks::whole(dir)?
     } else {
         String::new()

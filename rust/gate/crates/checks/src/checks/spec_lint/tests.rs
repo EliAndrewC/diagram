@@ -256,7 +256,7 @@ fn a_criterion_under_a_sub_heading_counts() {
 // Asserts SPEC_LINTED_BEFORE_REVIEW.task_ids_defined.
 #[test]
 fn check_4_a_task_citing_a_lost_id_and_another_feature_s_requirement() {
-    let (_dir, dir) = feature("## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n", Some("- [ ] T01 carried by the claims gate (385 FR-013) and feature 385's FR-014 (FR-001)\n- [ ] T02 bare (FR-013)\n"), None);
+    let (_dir, dir) = feature("## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n", Some("- [ ] T01 carried by the claims gate (385 FR-013) and feature 385's FR-014, F385 FR-015 (FR-001)\n- [ ] T02 bare (FR-013)\n"), None);
     let (spec, tasks) = (dir.join("spec.md"), dir.join("tasks.md"));
     let got = check_stale_tasks(&spec, &defined(&read(&spec)), &tasks, &read(&tasks));
     assert_eq!(got.len(), 1);
@@ -380,6 +380,21 @@ fn check_10_an_open_line_s_waits_clause_no_tool_can_read() {
     ] {
         assert!(bad[0].contains(said), "{said}: {bad:?}");
     }
+}
+
+// Catches a task that is a file of its own never asked for a requirement its spec lacks, nor for a wait no tool reads.
+// Asserts SPEC_LINTED_BEFORE_REVIEW.task_ids_defined, POOL_TREES_KEPT_BUSY.unread_wait_refused.
+#[test]
+fn checks_4_and_10_read_a_task_s_own_file() {
+    let (_dir, dir) = feature(GOOD, Some(TASK), None);
+    std::fs::create_dir_all(dir.join("tasks")).unwrap();
+    let text = "---\nid: F999.T92\ntitle: (waits: T01 soon) a page\n---\n\nIt meets FR-977.\n";
+    std::fs::write(dir.join("tasks/F999.T92.md"), text).unwrap();
+    let bad = lint(&dir, &dir);
+    let says = |said: &str| bad.iter().any(|b| b.contains(said));
+    let cited = says("tasks/F999.T92.md:6: cites FR-977, which spec.md does not define");
+    let waits = says("tasks/F999.T92.md:1: T92's `(waits: T01 soon)` is read by no tool");
+    assert!(cited && waits, "{bad:?}");
 }
 
 // Asserts SPEC_LINTED_BEFORE_REVIEW.requirements_matched.

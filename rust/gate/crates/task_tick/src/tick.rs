@@ -30,6 +30,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_reviews::reviews::closing::landing::{self, Ticked};
+use l7r_lane_facts::switches::DEFERRED_ANSWER;
 use l7r_records::features::{lookup::is_home_dir, shelf, task_view, tasks};
 use l7r_text::pyjson::dumps;
 use serde_json::{json, Value};
@@ -300,7 +301,12 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
         ..
     } = *ask;
     let (mut out, mut err) = (String::new(), String::new());
-    let path = dir.join("tasks.md");
+    // where the open tasks stand: the standalone tasks' home has no list
+    let path = if is_home_dir(dir) {
+        dir.to_path_buf()
+    } else {
+        dir.join("tasks.md")
+    };
     // a hand tick on main under the staged tiers, refused before anything is read
     if let Some(why) = (!landing).then(|| refusal::on_main(root)).flatten() {
         return reply(out, format!("{why}\n"), 2);
@@ -365,7 +371,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
             Err(why) => return raised("tick", out, &err, &why),
         }
     }
-    let unqueued = match written(ask, &new, &late, host.as_ref()) {
+    let unqueued = match written(ask, &new, &late, host.as_ref(), boxes) {
         Ok(unqueued) => unqueued,
         Err(why) => return raised("tick", out, &err, &why),
     };
@@ -491,10 +497,11 @@ fn written(
     new: &str,
     late: &late::Split,
     host: Option<&l7r_gate_plan::plan::Host>,
+    boxes: bool,
 ) -> Raise<bool> {
     crate::open_tasks::write(ask.dir, crate::open_tasks::lists(new))?;
     late.write(ask.dir)?;
-    file_closed(ask.dir, ask.task, ask.note, host)?;
+    file_closed(ask.dir, ask.task, ask.note, host, boxes)?;
     l7r_lane::queue_line::take_out(ask.dir, &[ask.task])
 }
 
@@ -563,12 +570,14 @@ fn inside_box(
     )
 }
 
-// `task`'s own file closed with what was verified, where the task is one; nothing where it is a line.
+// `task`'s own file closed with what was verified, its research boxes ticked where `boxes` asks it, where the task is one; nothing where it
+// is a line.
 fn file_closed(
     dir: &Path,
     task: &str,
     note: &str,
     host: Option<&l7r_gate_plan::plan::Host>,
+    boxes: bool,
 ) -> Raise<()> {
     let files = task_view::of_dir(dir);
     let Some(file) = task_view::holding(&files, task).filter(|f| f.open) else {
@@ -581,6 +590,11 @@ fn file_closed(
     let mut fields = vec![(task_view::VERIFY, verified.as_str())];
     if let Some(host) = host {
         fields.push((task_view::BUILT_INSIDE, &host.task));
+    }
+    if boxes {
+        let at = task_view::on_disk(dir, file);
+        let new = task_view::boxes_ticked(&read_strict(&at)?, DEFERRED_ANSWER);
+        crate::write_file(&at, new.as_bytes())?;
     }
     task_view::close(dir, file, &fields)
 }

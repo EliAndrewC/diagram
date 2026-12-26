@@ -335,7 +335,17 @@ fn entry_pick(p: &Pool, r: &policy::Ranking, w: &policy::Ranked, line: usize, pa
 // passed over; no line names its files, so its overlap is unchecked.
 fn unlisted_pick(p: &Pool, r: &policy::Ranking, w: &policy::Ranked, pad: &str) -> Pick {
     let at = dir_of(p, &w.work.key).ok().map_or_else(String::new, |d| {
-        let tasks = d.join("tasks.md");
+        // the task's own file, or the list its line stands in; a standalone task has no list
+        let task = w.work.tasks.first().map_or("", String::as_str);
+        let own = l7r_records::features::task_view::file_of(&d, task).map(|(at, _)| at);
+        let tasks = own.unwrap_or_else(|| {
+            let alone = l7r_records::features::lookup::is_home_dir(&d);
+            d.join(if alone {
+                format!("{task}.md")
+            } else {
+                "tasks.md".to_owned()
+            })
+        });
         let under = tasks
             .strip_prefix(&p.clone)
             .unwrap_or(&tasks)

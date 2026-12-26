@@ -865,10 +865,13 @@ pub(super) fn ejections(
             }
         }
     }
-    let tasks_md = format!(
-        "{}/tasks.md",
-        l7r_records::features::lookup::place_of(dir).1
-    );
+    // where a hand-in files a task: the list, its parts and the tasks' own files
+    let place = l7r_records::features::lookup::place_of(dir).1;
+    let filed_at = if l7r_records::features::lookup::is_home_dir(dir) {
+        l7r_records::features::task_diff::STANDALONE_FILES.map(str::to_owned)
+    } else {
+        ["tasks.md", "tasks/"].map(|f| format!("{place}/{f}"))
+    };
     // each ejected hand-in with its first unticked task and that task's newest hand-in; then whether `develop` holds each newest
     // that could answer it, asked in one [`held_by`]
     let waiting: Vec<_> = ours
@@ -891,9 +894,13 @@ pub(super) fn ejections(
         if could && on_develop.contains(newest) {
             continue;
         }
-        let diff =
-            git_ok(clone, &["show", "--format=", &h.commit, "--", &tasks_md]).unwrap_or_default();
-        for f in filed_in(&diff).into_iter().filter(|f| !tasks.contains(f)) {
+        let mut args = vec!["show", "--no-renames", "--format=", &h.commit, "--"];
+        args.extend(filed_at.iter().map(String::as_str));
+        let diff = git_ok(clone, &args).unwrap_or_default();
+        for f in filed_in(&l7r_records::features::task_diff::as_lines(&diff))
+            .into_iter()
+            .filter(|f| !tasks.contains(f))
+        {
             filed.entry(f).or_insert_with(|| task.clone());
         }
     }

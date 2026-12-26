@@ -880,3 +880,19 @@ fn a_moved_feature_s_derivation_is_named_where_it_stands() {
     assert!(refused(&none, &format!("{new}/tasks.md")));
     assert!(refused(&none, &format!("{new}/plan.md")));
 }
+
+// Catches a hold for a standalone task, whose home has no tasks.md, read as no hold, so that its old code may be read.
+#[test]
+fn a_standalone_task_s_hold_stands_while_its_file_is_open() {
+    let at = world("standalone", &json!([]));
+    let held = json!({"feature": "standalone-tasks", "task": "S9", "phase": "water", "files": [OLD], "allow": []});
+    std::fs::write(format!("{at}/.git/phase-sources.json"), held.to_string()).unwrap();
+    let home = format!("{at}/specs/open/standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    let file = format!("{home}/S9.md");
+    std::fs::write(&file, "---\nid: S9\ntitle: rebuild\n---\n").unwrap();
+    let read = || run("Read", &json!({"file_path": OLD}), &at);
+    assert!(refused(&read(), "is the old code of `water`"));
+    std::fs::remove_file(&file).unwrap();
+    assert!(read().is_empty());
+}

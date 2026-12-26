@@ -543,6 +543,9 @@ fn last_tick(root: &Path, dir: &Path) -> i64 {
     let paths = ["tasks.md", tasks_parts::DIR].map(|f| spec_dir::places(&name, f));
     let mut args = vec!["log", "-1", "--format=%ct", "--grep=ticked", "--"];
     args.extend(paths.iter().flatten().map(String::as_str));
+    if l7r_records::features::lookup::is_home_dir(dir) {
+        args.extend(l7r_records::features::task_diff::STANDALONE_FILES);
+    }
     super::git_line(root, &args).parse().unwrap_or(0)
 }
 

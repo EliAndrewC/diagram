@@ -452,10 +452,10 @@ fn clone_sessions(
 // The feature's first 30 open tasks.
 fn open_tasks(dir: &Path) -> Result<Vec<String>, Raised> {
     let tasks = dir.join("tasks.md");
-    if !tasks.is_file() {
-        return Ok(Vec::new());
+    // the standalone tasks' home has no list: its tasks' files are read below
+    if tasks.is_file() {
+        super::events::read_text(&tasks)?;
     }
-    super::events::read_text(&tasks)?;
     // read whole, with the parts of a rolled-over tasks.md and the tasks that are files of their own
     let text = l7r_records::features::task_view::open_tasks(dir);
     Ok(splitlines(&text)

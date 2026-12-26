@@ -248,3 +248,41 @@ fn the_stamp_rides_an_earlier_fresh_gate_call() {
     assert!(l7r_os::tool::ask_gate(&c, &launcher, &["warm"], "").ok());
     assert!(gate_green(&c, "k"));
 }
+
+// Catches the rounds of a standalone task counted on past the last standalone task finished, or set back by one filed.
+#[test]
+fn a_finished_standalone_task_sets_the_rounds_back_and_a_filed_one_does_not() {
+    let dir = l7r_os::tempdir::TempDir::new("guard-state-rounds-standalone");
+    let git = |args: &[&str]| {
+        let mut all = vec!["-C", dir.to_str().unwrap()];
+        all.extend(["-c", "user.name=t", "-c", "user.email=t@t"]);
+        all.extend(args);
+        assert!(l7r_os::tool::ask(&dir, "git", &all, "").ok(), "{args:?}");
+    };
+    let file = |rel: &str, text: &str| {
+        let at = dir.join(rel);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, text).unwrap();
+    };
+    git(&["init", "-q", "-b", "main"]);
+    let home = "specs/open/standalone-tasks";
+    let pointer = json!({ "feature_directory": home }).to_string();
+    file(".tooling/feature.json", &pointer);
+    let rounds = json!({home: {"u": ["old@50", "new@99999999999"]}}).to_string();
+    file(".git/review-rounds.json", &rounds);
+    file(&format!("{home}/S1.md"), "---\nid: S1\ntitle: a\n---\n");
+    let commit = |subject: &str| {
+        git(&["add", "specs"]);
+        git(&["commit", "-qm", subject]);
+        git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    };
+    commit("filed");
+    assert_eq!(round_number(&dir, "u", "next"), 3);
+    file(
+        "specs/closed/standalone-tasks/S1.md",
+        "---\nid: S1\ntitle: a\n---\n",
+    );
+    std::fs::remove_file(dir.join(home).join("S1.md")).unwrap();
+    commit("S1 finished");
+    assert_eq!(round_number(&dir, "u", "next"), 2);
+}

@@ -259,6 +259,17 @@ fn the_round_counters() {
         counted.contains("Rounds counted after it: 1 of the 3 kept - u@99999999999")
             && counted.contains("Z (the feature's tasks.md")
     );
+    // a standalone task's rounds are set back by a finished one's file, the home having no tasks.md
+    let home = "specs/open/standalone-tasks";
+    let pointer = json!({ "feature_directory": home }).to_string();
+    put(&root, ".tooling/feature.json", &pointer);
+    let kept = json!({home: {"u": ["u@0", "u@99999999999"]}}).to_string();
+    put(&root, ".git/review-rounds.json", &kept);
+    put(&root, "specs/closed/standalone-tasks/S1.md", "x");
+    let at = commit(&root, "S1 finished");
+    git(&root, &["update-ref", "refs/remotes/origin/main", &at]);
+    let counted = &round_counter(&root, "u")[0];
+    assert!(counted.contains("1 of the 2 kept - u@99999999999"));
     put(&root, ".tooling/feature.json", "{}");
     assert!(round_counter(&root, "none")[0].contains("0 of the 0 kept - none"));
 }

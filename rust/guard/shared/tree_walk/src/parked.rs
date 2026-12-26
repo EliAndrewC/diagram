@@ -28,7 +28,7 @@ fn re(pattern: &str) -> Regex {
 
 // A task's stage: its box line's title opening `phase: <stage>`, or a line of its block that is `phase: <stage>`.
 static PHASE: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"(?m)^(?:- \[[ x]\] T\d+[a-z]? +|[ \t]*)(?:\[[^\]\n]*\] +)*phase:[ \t]*(\w+)")
+    re(r"(?m)^(?:- \[[ x]\] [ST]\d+[a-z]? +|[ \t]*)(?:\[[^\]\n]*\] +)*phase:[ \t]*(\w+)")
 });
 // git by its name however spelled, behind any wrapper: a `\git mv` or `command git mv` missed here has its destination unread, and
 // moves a parked stage into the phases unseen.

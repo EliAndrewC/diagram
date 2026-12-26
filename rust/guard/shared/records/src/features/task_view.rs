@@ -420,6 +420,39 @@ pub fn lines(files: &[Listed], open: bool) -> String {
     files.iter().filter(|f| f.open == open).map(line).collect()
 }
 
+// Whether `line` holds research boxes, by its shape: an indented checkbox.
+fn holds_boxes(line: &str) -> bool {
+    line.starts_with([' ', '\t']) && line.trim_start().starts_with("- [")
+}
+
+// The research boxes of `file`, as they stand under a list's line: the box lines its text opens with, before its first heading.
+#[must_use]
+pub fn boxes(file: &Listed) -> String {
+    let text = file.task.as_ref().map_or("", |t| t.text.as_str());
+    text.lines()
+        .take_while(|l| !l.starts_with('#'))
+        .filter(|l| holds_boxes(l))
+        .flat_map(|l| [l, "\n"])
+        .collect()
+}
+
+// The task's file `whole` with those boxes ticked, but for a line that holds `answered`, which says why its boxes stay open.
+#[must_use]
+pub fn boxes_ticked(whole: &str, answered: &str) -> String {
+    let mut headed = false;
+    whole
+        .split_inclusive('\n')
+        .map(|l| {
+            headed |= l.starts_with('#');
+            if headed || !holds_boxes(l) || l.contains(answered) {
+                l.to_owned()
+            } else {
+                l.replace("- [ ]", "- [x]")
+            }
+        })
+        .collect()
+}
+
 // `file`'s text as a plan's section, its folded notes left out: as it stands where it opens with a heading of the task's own, else under
 // one.
 #[must_use]

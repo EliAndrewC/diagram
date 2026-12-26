@@ -525,3 +525,18 @@ fn the_refusals_of_a_packed_day_are_read_from_its_archive() {
         ["- 08:00 live:  - ", "- 08:00 packed:  - "]
     );
 }
+
+// Catches the standalone tasks' home, which has no tasks.md, read as holding no open task.
+#[test]
+fn the_open_standalone_tasks_are_named() {
+    let r = crate::checks::scratch("sb-standalone");
+    let home = "specs/open/standalone-tasks";
+    put(
+        &r,
+        &format!("{home}/S7.md"),
+        "---\nid: S7\ntitle: seven\n---\n",
+    );
+    let open = super::open_tasks(&r.join(home)).unwrap();
+    let named = open.len() == 1 && open[0].starts_with("- [ ] S7 ");
+    assert!(named, "{open:?}");
+}

@@ -424,6 +424,19 @@ fn a_tick_before_the_feature_moved_is_its_last_tick_still() {
     assert_eq!(super::last_tick(&root, &moved), ticked);
 }
 
+// Catches the standalone tasks' home, which has no tasks.md, read as one where nothing was ever ticked.
+// Asserts TASK_APPROACH_ANSWERED.every_task_in_flight.
+#[test]
+fn the_last_tick_of_the_standalone_tasks_is_read_from_their_files() {
+    let (root, _dir) = feature();
+    let closed = root.join("specs/closed/standalone-tasks");
+    std::fs::create_dir_all(&closed).unwrap();
+    std::fs::write(closed.join("S1.md"), "---\nid: S1\ntitle: a\n---\n").unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "S1 ticked"]);
+    assert!(super::last_tick(&root, &root.join("specs/open/standalone-tasks")) > 0);
+}
+
 #[test]
 fn a_part_named_otherwise_is_shown_as_it_is() {
     assert_eq!((super::heads("C"), super::part_title("C")), ("C", "C"));

@@ -72,7 +72,7 @@ static RECORDS: LazyLock<Regex> =
 static CRITERION: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^(?:[-*+]\s+)?\*\*(SC-\d{3}[a-z]?)(?=\*\*|[ .:])[^*]*\*\*(.*)$"));
 // Another feature's number standing alone before an id. The digits of an FR or SC id, after its hyphen, are no feature's number.
-static NAMED_ELSEWHERE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w-])\d{3}(?:'s)?\s+$"));
+static NAMED_ELSEWHERE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w-])F?\d{3}(?:'s)?\s+$"));
 // A finding's locations: each `path:N`, and check 7's `(line N)` for a lone tasks.md.
 static LOCATION: LazyLock<Regex> = LazyLock::new(|| re(r"\S+:\d+:?\s?|(?<=\()line \d+"));
 
@@ -521,9 +521,14 @@ fn lint_held(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
             bad.extend(check_appended(f, body));
         }
         // a task that is a file of its own holds its id as a line does, open or closed: read as the line the lists' readers make of it
-        let own = task_view::of_dir(spec_dir)
+        let own: Vec<(PathBuf, String)> = task_view::of_dir(spec_dir)
             .into_iter()
-            .map(|f| (task_view::on_disk(spec_dir, &f), task_view::line(&f)));
+            .map(|f| (task_view::on_disk(spec_dir, &f), task_view::line(&f)))
+            .collect();
+        for (f, line) in &own {
+            bad.extend(check_waits(f, line));
+            bad.extend(check_stale_tasks(&spec, &have, f, &read(f)));
+        }
         let ids: Vec<(PathBuf, String)> = texts.into_iter().chain(own).collect();
         bad.extend(check_duplicate_tasks(&ids));
     }

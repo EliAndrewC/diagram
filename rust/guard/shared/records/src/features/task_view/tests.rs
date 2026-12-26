@@ -333,3 +333,19 @@ fn a_new_task_is_a_file_that_reads_back_and_writes_over_none() {
         assert!(text.contains(&format!("\ntype: {want}\n")), "{text}");
     }
 }
+
+// Catches a file's research boxes lost, a checkbox below its first heading taken for one, or an answered box ticked.
+#[test]
+fn a_file_s_research_boxes_are_those_above_its_first_heading() {
+    let t = TempDir::new("task-view-boxes");
+    let text = "---\nid: S1\ntitle: a\n---\n\n      - [ ] one  - [ ] two\n      - [ ] three  put off\nprose\n- [ ] at the margin\n## Next\n      - [ ] below\n";
+    let home = t.path().join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    std::fs::write(home.join("S1.md"), text).unwrap();
+    std::fs::write(home.join("S2.md"), "no header\n").unwrap();
+    let held: Vec<String> = of_dir(&home).iter().map(boxes).collect();
+    let own = "      - [ ] one  - [ ] two\n      - [ ] three  put off\n";
+    assert_eq!(held, [own, ""]);
+    let ticked = text.replace("[ ] one  - [ ] two", "[x] one  - [x] two");
+    assert_eq!(boxes_ticked(text, "put off"), ticked);
+}

@@ -211,8 +211,15 @@ pub fn wait(clone: &Path, key: &str, task: &str) -> String {
     ]
     .map(|f| l7r_records::features::spec_dir::places(&dir, f))
     .concat();
-    let mut args = vec!["log", "--format=%H%x09%s", "-G", &added, &range, "--"];
-    args.extend(files.iter().map(String::as_str));
+    let mut args = vec!["log", "--format=%H%x09%s"];
+    // a task that is a file of its own was added by the commit that added the file
+    let own = l7r_records::features::task_view::of_named(clone, STAGING, &dir);
+    if let Some(file) = l7r_records::features::task_view::holding(&own, task) {
+        args.extend(["--diff-filter=A", &range, "--", &file.path]);
+    } else {
+        args.extend(["-G", &added, &range, "--"]);
+        args.extend(files.iter().map(String::as_str));
+    }
     let log = git_ok(clone, &args).unwrap_or_default();
     // the oldest commit of the range touching the line: the one that added it
     let by = log

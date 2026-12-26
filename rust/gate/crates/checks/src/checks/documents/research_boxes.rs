@@ -13,6 +13,7 @@
 use std::path::{Path, PathBuf};
 
 use l7r_lane_facts::switches::DEFERRED_ANSWER;
+use l7r_records::features::task_view;
 
 use super::{re, read};
 
@@ -28,7 +29,7 @@ const APPLICABILITY_BOX_FROM: u32 = 211;
 
 // `(task id, ticked, the entry's body up to the next task or heading)`.
 fn entries(text: &str) -> Vec<(String, bool, String)> {
-    let task = re(r"(?m)^- \[(?P<tick>[ x])\] (?P<id>T\d+)\b");
+    let task = re(r"(?m)^- \[(?P<tick>[ x])\] (?P<id>[ST]\d+)\b");
     let head = re(r"(?m)^## ");
     let starts: Vec<_> = task.captures_iter(text).map_while(Result::ok).collect();
     let mut out = Vec::new();
@@ -119,7 +120,8 @@ fn reads_moved(root: &Path) -> Vec<String> {
     bad
 }
 
-// The scan: every feature's ticked physical tasks, in either layout of `specs/`, and the task crates' declared reads.
+// The scan: every feature's ticked physical tasks and the standalone ones, in either layout of `specs/`, and the task crates' declared
+// reads.
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let mut homes: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
@@ -133,14 +135,26 @@ pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
                 .to_owned(),
         );
     }
+    // the standalone tasks' home has no list: every one of its tasks is a file
+    homes.push(l7r_records::features::spec_dir::dir(
+        root,
+        l7r_text::names::STANDALONE,
+    ));
     for home in &homes {
         let dir = home.file_name().unwrap_or_default().to_string_lossy();
         let number = dir.split('-').next().and_then(|n| n.parse().ok());
         // a directory with no number owes every box
         let feature = number.unwrap_or(u32::MAX);
         // the ticked tasks archived in `tasks-done.md` owe their boxes as they did in `tasks.md`
-        let text = l7r_records::features::tasks::all_text(home).unwrap_or_default();
+        let mut text = l7r_records::features::tasks::all_text(home).unwrap_or_default();
         let place = l7r_records::features::lookup::place_of(home).1;
+        // a task that is a file of its own has its boxes in the file, so it is judged apart from the lists
+        for file in task_view::of_dir(home).iter().filter(|f| !f.open) {
+            let line = task_view::line(file);
+            text = text.replacen(&line, "", 1);
+            let own = line + &task_view::boxes(file);
+            bad.extend(violations(&own, feature, &format!("{} ", file.path)));
+        }
         bad.extend(violations(&text, feature, &format!("{place}/tasks.md ")));
     }
     bad
@@ -224,5 +238,33 @@ mod tests {
         assert_eq!(said.len(), 2, "{said:?}");
         assert!(said[0].starts_with("rust/gate/crates/task/Cargo.toml declares `reads"));
         assert!(said[1].ends_with("tasks.md T02: `recorded and cited` not ticked"));
+    }
+
+    // Would catch a scan that passed over a finished task that is a file of its own, a feature's or a standalone one, or that read its
+    // line without the boxes its file holds.
+    #[test]
+    fn the_scan_reads_the_boxes_of_a_task_s_own_file() {
+        let dir = crate::checks::scratch("research-boxes-files");
+        let put = |rel: &str, text: &str| crate::checks::tests::put(&dir, rel, text);
+        for (krate, told) in TASK_READS {
+            let manifest = format!("[package]\n{told}\n");
+            put(&format!("rust/gate/crates/{krate}/Cargo.toml"), &manifest);
+        }
+        let file = |id: &str, mark: &str| {
+            format!("---\nid: {id}\ntitle: a\nresearch: physical\n---\n\n      - [x] research pass  - [x] source-reader confirmed\n      - [x] quote-check confirmed  - [x] source-applicability confirmed  - [{mark}] recorded and cited\n")
+        };
+        put("specs/open/features/300-a/tasks.md", "- [ ] T01 **x**\n");
+        let own = "specs/open/features/300-a/tasks/closed/F300.T02.md";
+        let alone = "specs/closed/standalone-tasks/S5.md";
+        put(own, &file("F300.T02", "x"));
+        put(alone, &file("S5", "x"));
+        // an open one may still owe its boxes
+        put("specs/open/standalone-tasks/S6.md", &file("S6", " "));
+        assert_eq!(scan(&dir), Vec::<String>::new());
+        put(own, &file("F300.T02", " "));
+        put(alone, &file("S5", " "));
+        let owed = [(own, "T02"), (alone, "S5")]
+            .map(|(at, id)| format!("{at} {id}: `recorded and cited` not ticked"));
+        assert_eq!(scan(&dir), owed);
     }
 }

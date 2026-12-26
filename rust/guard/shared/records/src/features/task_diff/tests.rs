@@ -1,6 +1,6 @@
 // A log's task files read as the lines of a list: added, moved to `closed/`, edited, and beside what is no task's file.
 
-use super::{as_lines, list_of};
+use super::{as_lines, landed_in, list_of};
 
 const TEXT: &str = "+---\n+id: F498.T06\n+title: the parser\n+---\n+\n+Why.\n";
 
@@ -81,4 +81,20 @@ fn a_list_belongs_to_the_feature_its_path_names() {
     ] {
         assert_eq!(list_of(none), None, "{none}");
     }
+}
+
+// Catches the standalone tasks' home asked for a list it has not, or for its open files, whose every filing would read as a landing.
+#[test]
+fn a_landing_writes_a_feature_s_lists_and_the_finished_standalone_files() {
+    assert_eq!(
+        landed_in("specs/open/features/498-x"),
+        [
+            "specs/open/features/498-x/tasks.md",
+            "specs/open/features/498-x/tasks/"
+        ]
+    );
+    assert_eq!(
+        landed_in("specs/open/standalone-tasks"),
+        [":(glob)specs/closed/standalone-tasks/S*.md"]
+    );
 }
