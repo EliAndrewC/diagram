@@ -13,8 +13,9 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use l7r_check_rounds::checks::arbiter::{cited, ruled_tasks, spec_dirs};
+use l7r_check_rounds::checks::arbiter::{cited, ruled_tasks};
 use l7r_records::features::moved::resolve;
+use l7r_records::features::rulings::homes;
 use l7r_records::features::spec_dir::matching;
 use l7r_records::features::tasks::{id_key, line_id, open_text};
 
@@ -111,7 +112,7 @@ pub fn concerns(fix: Fix, ticks: &[String]) -> bool {
         .any(|t| ruled.contains(&t) || lines.get(&t).is_some_and(|line| fix.cited_by(line)))
 }
 
-// The citation missing where no open task of any feature is the task of `fix`: none cites its ruling, and none is the one its pending row
+// The citation missing where no open task, a feature's or a standalone one, is the task of `fix`: none cites its ruling, and none is the one its pending row
 // names (`pending`). Nothing a builder holds or `make prioritize` names can then count as working the fix ([`worked`]), however its task
 // is written. None for a ruling that no line can cite, its trigger being no `ask:` one ([`cited`]).
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held
@@ -125,7 +126,7 @@ pub fn uncited(fix: Fix, pending: Option<&Named>) -> Option<String> {
     if named.is_some_and(|(f, id)| open_lines(fix.root, &f).contains_key(&id)) {
         return None;
     }
-    let found = spec_dirs(fix.root, "")
+    let found = homes(fix.root)
         .iter()
         .any(|d| lines_in(d).values().any(|line| fix.cited_by(line)));
     (!found).then_some(citation)

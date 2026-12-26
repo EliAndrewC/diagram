@@ -24,11 +24,11 @@ fn cited(line: &str) -> Vec<String> {
         .collect()
 }
 
-// Every feature's rulings: at `staging` when `staged` (one `git grep` for the files citing `trigger`, then each read),
+// Every feature's rulings and the standalone tasks': at `staging` when `staged` (one `git grep` for the files citing `trigger`, then each read),
 // else the clone's own files.
 fn records(clone: &Path, staged: Option<&str>, trigger: &str) -> Vec<String> {
     let Some(rev) = staged else {
-        return l7r_records::features::feature_dirs(&clone.join("specs"))
+        return rulings::homes(clone)
             .into_iter()
             .map(|d| rulings::text(&d))
             .collect();
@@ -90,6 +90,19 @@ pub(super) fn open_asks<'a>(
 
 #[cfg(test)]
 mod tests {
+    // Catches a fix ruled with the standalone tasks left off the brief of the task that builds it.
+    #[test]
+    fn a_fix_ruled_with_the_standalone_tasks_is_open_to_the_task_that_cites_it() {
+        let root = l7r_os::tempdir::TempDir::new("brief-asks-alone");
+        let home = root.join("specs/open/standalone-tasks");
+        std::fs::create_dir_all(&home).unwrap();
+        let row = "{\"trigger\": \"ask:s7-row\", \"fix\": \"open\", \"tooling_fix\": \"x\"}\n";
+        std::fs::write(home.join("arbiter.jsonl"), row).unwrap();
+        let line = ["- [ ] S9 the fix (ask:s7-row)"];
+        let open = super::open_asks(root.path(), None, line, &|_, _| true);
+        assert_eq!(open, ["ask:s7-row"]);
+    }
+
     #[test]
     fn a_cited_trigger_ends_at_its_run() {
         let said = super::cited("ruling ask:tier-463-T149-stuck, 2026-12-05; (ask:468-lane-169-stopped.) ask: bare ask:x-");

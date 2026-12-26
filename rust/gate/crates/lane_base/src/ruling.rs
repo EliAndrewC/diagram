@@ -5,7 +5,8 @@
 use l7r_gate_core::Reply;
 use std::path::{Path, PathBuf};
 
-use l7r_check_rounds::checks::arbiter::{rulings_of, spec_dirs};
+use l7r_check_rounds::checks::arbiter::rulings_of;
+use l7r_records::features::rulings::homes;
 use serde_json::Value;
 
 use crate::git::git;
@@ -40,7 +41,7 @@ pub fn roots(common: &Path, cwd: &Path) -> Vec<PathBuf> {
 pub fn ruling(roots: &[PathBuf], trigger: &str) -> Option<Value> {
     roots
         .iter()
-        .flat_map(|r| spec_dirs(r, ""))
+        .flat_map(|r| homes(r))
         .filter_map(|d| rulings_of(&d).get(trigger).cloned())
         .find(|row| row["ruling"].as_str().is_some_and(|r| !r.trim().is_empty()))
 }

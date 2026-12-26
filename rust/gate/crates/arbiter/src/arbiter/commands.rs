@@ -303,7 +303,7 @@ pub(super) fn fix_cli(root: &Rooted, args: &[String]) -> Reply {
         .filter(|i| fix_home(root, i).is_none())
         .collect();
     if !unknown.is_empty() || ids.is_empty() {
-        let found: Vec<String> = core::spec_dirs(root, "")
+        let found: Vec<String> = l7r_records::features::rulings::homes(root)
             .iter()
             .flat_map(|f| open_fixes(f).into_iter().map(|(t, _)| t))
             .collect();
@@ -317,7 +317,7 @@ pub(super) fn fix_cli(root: &Rooted, args: &[String]) -> Reply {
         } else {
             unknown.join(", ")
         };
-        return fail(format!("{label}: refused - no open tooling fix: {wanted}; searched the active feature ({}), the feature an hour trigger names, and every feature; open now: {open_now}\n", feature_label(root)), 1);
+        return fail(format!("{label}: refused - no open tooling fix: {wanted}; searched the active feature ({}), the feature an hour trigger names, every feature and the standalone tasks; open now: {open_now}\n", feature_label(root)), 1);
     }
     let mut last = Value::Null;
     // a LANDING= on a task already ticked settles its fix at once, and is said for each fix

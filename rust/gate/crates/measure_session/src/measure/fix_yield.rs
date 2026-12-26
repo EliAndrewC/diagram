@@ -455,8 +455,8 @@ pub fn cli(args: &[String], home: &Path) -> Reply {
     };
     let feature = &p.positional[0];
     let root = resolve(Path::new(p.text("--root", ".")));
-    // in either layout of `specs/`
-    let dirs: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
+    // in either layout of `specs/`, the standalone tasks' home among them
+    let dirs: Vec<PathBuf> = rulings::homes(&root)
         .into_iter()
         .filter(|d| l7r_records::features::py_name(d).starts_with(feature.as_str()))
         .collect();

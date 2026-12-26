@@ -375,8 +375,8 @@ pub fn read(root: &Path) -> Result<Calibration, String> {
     let runs = ledger(&text, &mut c.by);
     let dirs = features(root);
     let read = |p: PathBuf| std::fs::read_to_string(p).unwrap_or_default();
-    for d in &dirs {
-        arbiter(&l7r_records::features::rulings::text(d), &mut c);
+    for d in l7r_records::features::rulings::homes(root) {
+        arbiter(&l7r_records::features::rulings::text(&d), &mut c);
     }
     for d in &dirs {
         let feature = d

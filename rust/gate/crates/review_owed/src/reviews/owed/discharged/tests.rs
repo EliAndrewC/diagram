@@ -83,6 +83,21 @@ fn an_accept_discharges_a_glyph_unit_until_its_marks_move() {
     assert_eq!(glyphs(&r), [KILN, WEIR]);
 }
 
+// Catches an accept filed with the standalone tasks refused as no ruling.
+// Asserts REVIEW_OWED_ON_OCCASION.ruling_discharges.
+#[test]
+fn an_accept_filed_with_the_standalone_tasks_discharges_a_unit() {
+    let r = world("discharge-alone");
+    put(
+        &r,
+        "specs/open/standalone-tasks/arbiter.jsonl",
+        "{\"trigger\": \"ask:s7\", \"ruling\": \"accept\"}\n",
+    );
+    let got = run(&r, &["--ruling", "ask:s7", KILN]);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    assert_eq!(glyphs(&r), [WEIR]);
+}
+
 // Nothing is recorded unless the ruling is an accept and each unit is a glyph check owed now whose kind's marks bind it.
 // Asserts REVIEW_OWED_ON_OCCASION.ruling_discharges.
 #[test]

@@ -287,6 +287,52 @@ fn landing_and_f_name_one_feature_two_ways() {
     }
 }
 
+// Catches a fix ruled with the standalone tasks found by no command where another feature is the active one, its rerun refused, and the
+// refusal of `F=` silent on a standalone task.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_state_in_tracked_row.
+#[test]
+fn a_fix_ruled_with_the_standalone_tasks_is_found_and_so_is_one_of_them() {
+    let root = across("landing-alone");
+    let home = root.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    std::fs::write(
+        home.join("arbiter.jsonl"),
+        "{\"trigger\": \"ask:s7\", \"fix\": \"open\", \"tooling_fix\": \"e\"}\n",
+    )
+    .unwrap();
+    let task = "---\nid: S7\ntitle: the fix\n---\n\ntext\n";
+    std::fs::write(home.join("S7.md"), task).unwrap();
+    // listed among the open ones
+    let none = run(&root, &["fix", "done", "ask:none", "a note here"]);
+    assert!(
+        none.stderr.contains("open now: ask:e1, ask:s7"),
+        "{}",
+        none.stderr
+    );
+    // the hint names the standalone task, and the form it gives is taken
+    let r = done(&root, &["--landing", "S7", "--files", FIX]);
+    assert!(
+        r.stderr
+            .contains("S7 is open in standalone-tasks (LANDING=standalone-tasks:S7)"),
+        "{}",
+        r.stderr
+    );
+    let r = done(&root, &["--landing", "standalone-tasks:S7", "--files", FIX]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert_eq!(fix_row(&root, "999-x")["task"], "standalone S7");
+    // the hand-in finds the fix, and its rerun the row that the first pass left
+    at_hand_in(&root, "ask:s7", "the fix built here", TEST).unwrap();
+    let named = |row: &Value| (row["fix_of"].clone(), row["task"].clone());
+    let last = rows(&root, "open/standalone-tasks").pop().unwrap();
+    assert_eq!(named(&last), (json!("ask:s7"), json!("999 T01")));
+    let settled = "{\"fix_of\": \"ask:s7\", \"status\": \"done\", \"task\": \"999 T01\"}\n";
+    std::fs::write(home.join("arbiter.jsonl"), settled).unwrap();
+    assert_eq!(
+        at_hand_in(&root, "ask:s7", "the fix built here", TEST),
+        Ok(())
+    );
+}
+
 // A fix whose task is already ticked is settled at once: its done row is written to the ruling's feature and names the tick. Refused,
 // it would stay open with nothing left to land it.
 #[test]

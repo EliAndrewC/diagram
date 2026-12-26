@@ -125,13 +125,17 @@ fn accepted_by(root: &Path, derivation: &str, phase: &str, trigger: &str) -> R<b
     )
 }
 
-// Does any feature's rulings hold a CONTINUE or ACCEPT at `trigger` naming `phase`, as
+// Do the rulings of any feature, or of the standalone tasks, hold a CONTINUE or ACCEPT at `trigger` naming `phase`, as
 // `accepted_by` names it? That ruling opens an accepted stage to a raise: its acceptance was taken on a tree without the work that
 // the raise prices.
 fn raise_opened_by(root: &Path, derivation: &str, phase: &str, trigger: &str) -> R<bool> {
-    let mut homes: Vec<PathBuf> = l7r_gate_core::spec_dir::all(root);
-    homes.sort();
-    ruled_by(&homes, derivation, phase, trigger, &["continue", "accept"])
+    ruled_by(
+        &rulings::homes(root),
+        derivation,
+        phase,
+        trigger,
+        &["continue", "accept"],
+    )
 }
 
 // Does one of the feature directories `homes` hold a ruling of `rulings` at `trigger` naming `phase` - in its trigger or its instruction?

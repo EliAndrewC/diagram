@@ -111,9 +111,8 @@ pub(super) fn rulings(spec_dir: &Path, bodies: &[&str]) -> String {
     };
     // The other features' logs, large together, are read only when the feature's own holds no record of a cited key.
     if keys.iter().any(|k| hits(&logs, k).is_none()) {
-        let mut others = l7r_records::features::feature_dirs(&root.join("specs"));
+        let mut others = l7r_records::features::rulings::homes(&root);
         others.retain(|d| *d != own);
-        others.sort();
         logs.extend(others.into_iter().map(|d| (d.clone(), records(&d))));
     }
     let mut out = head.to_owned();

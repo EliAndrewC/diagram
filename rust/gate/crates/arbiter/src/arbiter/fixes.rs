@@ -61,7 +61,7 @@ pub fn pend_at_hand_in(
 }
 
 // The feature directory whose log holds `trigger` open: the active feature, the one an hour trigger names, every feature of the
-// tree, then the clone's that the tree lacks ([`landing::held_homes`]). Those last are features that `make file-staged` held back,
+// tree and the standalone tasks' home, then the clone's that the tree lacks ([`landing::held_homes`]). Those last are features that `make file-staged` held back,
 // which stand in the clone alone, so that a pool tree handing in such a fix would otherwise find none.
 pub(super) fn fix_home(root: &Rooted, trigger: &str) -> Option<PathBuf> {
     let active = core::feature_dir_in(root, "", root.reader());
@@ -70,7 +70,7 @@ pub(super) fn fix_home(root: &Rooted, trigger: &str) -> Option<PathBuf> {
         .ok()
         .flatten()
         .map(|c| spec_dir::dir(root, &c[1]));
-    let all = core::spec_dirs(root, "");
+    let all = l7r_records::features::rulings::homes(root);
     [active, named]
         .into_iter()
         .flatten()
@@ -274,7 +274,7 @@ fn landing_feature(
         return Ok((d, true));
     }
     // `F=` is easily given as the ruling's feature and not the task's, so the refusal names where the task is open
-    let elsewhere: Vec<String> = core::spec_dirs(root, "")
+    let elsewhere: Vec<String> = l7r_records::features::rulings::homes(root)
         .iter()
         .filter(|o| **o != d && open_in(o, task))
         .map(|o| super::home::name_of(o))
@@ -388,16 +388,18 @@ fn task_named(feature: &str, task: &str) -> String {
 // done row in the tree, uncommitted, and its rerun asks the fix again: the row stands, so nothing is written twice.
 fn done_here(root: &Rooted, trigger: &str, (feature, task): (&str, &str)) -> bool {
     let named = task_named(feature, task);
-    core::spec_dirs(root, "").into_iter().any(|h| {
-        let rows = l7r_records::features::rulings::text(&h);
-        rows.lines()
-            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-            .any(|r| {
-                text(&r, "fix_of") == trigger
-                    && text(&r, "status") == "done"
-                    && text(&r, "task") == named
-            })
-    })
+    l7r_records::features::rulings::homes(root)
+        .into_iter()
+        .any(|h| {
+            let rows = l7r_records::features::rulings::text(&h);
+            rows.lines()
+                .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+                .any(|r| {
+                    text(&r, "fix_of") == trigger
+                        && text(&r, "status") == "done"
+                        && text(&r, "task") == named
+                })
+        })
 }
 
 // The rulings a nit is looked up in: those of the feature `trigger` names, as a spec review's round does; else, for a record check's

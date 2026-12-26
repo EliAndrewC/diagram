@@ -243,6 +243,22 @@ fn the_command_line() {
     assert_eq!(ask(&["012", "--root", &root]).code, 1);
 }
 
+// The standalone tasks' rulings are read under their key.
+#[test]
+fn the_standalone_tasks_home_is_found_by_its_key() {
+    let r = crate::checks::scratch("fy-cli-alone");
+    put(&r, "specs/open/standalone-tasks/arbiter.jsonl", "{}\n");
+    let words: Vec<String> = ["standalone", "--root", &r.display().to_string()]
+        .iter()
+        .map(|s| (*s).to_owned())
+        .collect();
+    let ok = cli(&words, &r);
+    assert_eq!(
+        (ok.code, ok.stdout.as_str()),
+        (0, "(no tooling fix ruled)\n")
+    );
+}
+
 // A feature moved to the new layout is found there by its number.
 #[test]
 fn a_moved_feature_is_found_by_its_number() {

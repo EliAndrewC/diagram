@@ -74,6 +74,13 @@ fn each_cited_ruling_rides_whole_from_the_feature_s_log_or_another_s_or_is_named
     );
     assert!(text.contains("## ask:405-cut\n\nRecorded in `specs/405-y/arbiter.jsonl`:\n\n- **ruling**: continue\n- **why**: Another feature's.\n\n"));
     assert!(text.contains("## ask:999-gone\n\n(no record - no feature holds a ruling whose trigger is `ask:999-gone`)"));
+    // one filed with the standalone tasks
+    let alone = root.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&alone).unwrap();
+    let row = "{\"trigger\": \"ask:s7-cut\", \"ruling\": \"accept\"}\n";
+    std::fs::write(alone.join("arbiter.jsonl"), row).unwrap();
+    let text = rulings(&own, &["ask:s7-cut has it"]);
+    assert!(text.contains("## ask:s7-cut\n\nRecorded in `specs/open/standalone-tasks/arbiter.jsonl`:\n\n- **ruling**: accept\n"), "{text}");
     let none = rulings(&own, &["no ruling named"]);
     assert!(none.ends_with("(none - the blocks cite no `ask:` ruling)\n"));
 }

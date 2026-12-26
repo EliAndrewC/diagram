@@ -714,6 +714,14 @@ fn an_arbiters_ruling_opens_an_accepted_stage_to_a_raise() {
     });
     let again = raise(&["--arbiter", "ask:r"]).stderr;
     assert_eq!(again, "budget-set: `field.polder` was raised on ask:r already - a ruling opens one raise; another owes a new ask (449 T250)\n");
+    // a ruling filed with the standalone tasks is found too, and what is refused is the amount
+    put(
+        &d,
+        "specs/open/standalone-tasks/arbiter.jsonl",
+        b"{\"trigger\": \"ask:s7\", \"ruling\": \"continue\", \"what\": \"raise field.polder\"}\n",
+    );
+    let alone = raise(&["--arbiter", "ask:s7"]).stderr;
+    assert!(alone.contains("is no raise on 8"), "{alone}");
 }
 
 // A form whose sizes start at 10 (`waterward.polder`) changes its items at 10 as at 20, and a change names only its stage's own sizes.

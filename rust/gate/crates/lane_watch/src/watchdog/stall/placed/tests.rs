@@ -29,6 +29,22 @@ fn a_snapshot_is_named_whole_never_inside_a_longer_id() {
     assert!(!names("nothing here", "check-3479"));
 }
 
+// Catches a red said again though a standalone task, or a ruling filed with them, names it.
+// Asserts COORDINATOR_KEPT_AWAKE.lane_stall_said.
+#[test]
+fn a_standalone_task_and_a_ruling_filed_with_them_place_a_red() {
+    let t = TempDir::new("lane-watchdog-placed-alone");
+    let home = t.path().join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    let task = "---\nid: S7\ntitle: check-3481's red does not come again\n---\n\ntext\n";
+    std::fs::write(home.join("S7.md"), task).unwrap();
+    let ruled = r#"{"trigger": "ask:check-3482-frozen", "kind": "ask", "ruling": "accept"}"#;
+    std::fs::write(home.join("arbiter.jsonl"), ruled).unwrap();
+    let found = placings(t.path());
+    assert!(by(&found, "check-3481").is_some_and(|p| p.starts_with("- [ ] S7")));
+    assert_eq!(by(&found, "check-3482"), Some("ask:check-3482-frozen"));
+}
+
 // Asserts COORDINATOR_KEPT_AWAKE.lane_stall_said.
 #[test]
 fn the_open_tasks_and_the_recorded_rulings_place_a_red_and_nothing_else_does() {

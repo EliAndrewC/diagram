@@ -42,10 +42,10 @@ fn text<'a>(v: &'a Value, k: &str) -> &'a str {
 }
 
 // `trigger`'s ruling and the feature directory (from the root) that holds it: `only` that one where given, else the
-// first of every feature's (an ask is filed under the feature the session was on, not always the one it names).
+// first of every feature's and the standalone tasks' (an ask is filed under the feature the session was on, not always the one it names).
 fn ruling_of(root: &Path, trigger: &str, only: Option<&str>) -> Option<(String, String)> {
     let dirs: Vec<PathBuf> = only.map_or_else(
-        || l7r_check_rounds::checks::arbiter::spec_dirs(root, ""),
+        || l7r_records::features::rulings::homes(root),
         |d| vec![root.join(d)],
     );
     for d in dirs {

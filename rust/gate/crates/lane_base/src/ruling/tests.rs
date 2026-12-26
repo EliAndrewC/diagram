@@ -45,6 +45,13 @@ fn a_ruling_is_read_from_the_verb_s_tree_then_the_coordinator_s() {
     );
     assert_eq!(ruling(&both, "ask:lane-1").unwrap()["ruling"], "accept");
     assert_eq!(ruling(&both, "ask:lane-2"), None);
+    // one filed with the standalone tasks
+    put(
+        &top,
+        "specs/open/standalone-tasks/arbiter.jsonl",
+        "{\"trigger\": \"ask:lane-2\", \"ruling\": \"continue\"}\n",
+    );
+    assert_eq!(ruling(&both, "ask:lane-2").unwrap()["ruling"], "continue");
 }
 
 #[test]

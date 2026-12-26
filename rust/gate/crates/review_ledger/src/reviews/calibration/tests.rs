@@ -196,6 +196,19 @@ fn each_fixture_is_counted_to_its_reviewer() {
     assert_eq!(c.unread, ["471 T4"]);
 }
 
+// Catches a ruling filed with the standalone tasks left out of its reviewer's count.
+// Asserts REVIEWER_CALIBRATION.too_harsh.
+#[test]
+fn a_ruling_filed_with_the_standalone_tasks_is_counted() {
+    let d = clone("calibration-alone");
+    put(
+        &d,
+        "specs/open/standalone-tasks/arbiter.jsonl",
+        "{\"trigger\": \"round:quote-check|q:0105@3\", \"kind\": \"round\", \"ruling\": \"accept\"}\n",
+    );
+    assert_eq!(read(&d).unwrap().by["quote-check"].accepts, 2);
+}
+
 // Two real rulings (guest-quarters' capped rounds), each an `accept` that upheld its reviewer: one's last round came back
 // clean, the other's edits were applied and the rest filed. Closing a unit is not overturning its reviewer, and these carry no
 // `reviewer` field, so each is counted silent and never as an overturn.

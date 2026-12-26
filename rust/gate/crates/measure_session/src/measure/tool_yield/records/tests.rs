@@ -44,6 +44,17 @@ fn the_arbiter_counts_from_its_first_dispatch() {
         t[&("review".to_owned(), "round-arbiter".to_owned())].hits,
         1
     );
+    // one filed with the standalone tasks counts too
+    put(
+        &r,
+        "specs/open/standalone-tasks/arbiter.jsonl",
+        "{\"ruling\": \"process-fault\", \"utc\": \"2026-01-11T00:00:00Z\"}\n",
+    );
+    assert!(tally_arbiter(&mut t, &r));
+    assert_eq!(
+        t[&("review".to_owned(), "round-arbiter".to_owned())].hits,
+        3
+    );
 }
 
 // A line that marks no hook event (`events::ASIDE`) is passed over: a `Phase` span names the run's make target, and is no run of it.

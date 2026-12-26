@@ -164,6 +164,15 @@ fn home_of(d: &Path) -> (PathBuf, Feature) {
     (root, Feature { name, path, folder })
 }
 
+// Every directory a ruling, or a task that cites one, may stand in under `root`: the features', in number order, then the standalone
+// tasks' home, which no listing of the features holds. The home is last, so that a feature's answer comes before it.
+#[must_use]
+pub fn homes(root: &Path) -> Vec<PathBuf> {
+    let mut out = super::feature_dirs(&root.join(lookup::SPECS));
+    out.extend(lookup::dir_named(root, l7r_text::names::STANDALONE).filter(|d| d.is_dir()));
+    out
+}
+
 // Every row of the feature directory `d`, or of the standalone tasks' home, a line each: the old file's as they stand, then the others by
 // their time, so that a reader who takes a trigger's last row takes its newest.
 #[must_use]

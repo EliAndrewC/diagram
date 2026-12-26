@@ -4,8 +4,8 @@
 
 use std::path::Path;
 
-use l7r_check_rounds::checks::arbiter::{rulings_of, spec_dirs};
-use l7r_records::features::task_view;
+use l7r_check_rounds::checks::arbiter::rulings_of;
+use l7r_records::features::{rulings::homes, task_view};
 
 // Whether `text` names snapshot `id` whole: `check-3479` in `ask:check-3479-frozen` or `(check-3479)`, never in `check-34790`.
 #[must_use]
@@ -16,12 +16,12 @@ pub fn names(text: &str, id: &str) -> bool {
     })
 }
 
-// The texts that can place a red in tree `tree`: each feature's open boxes (`- [ ] ` lines of its `tasks.md`, the parts it is
+// The texts that can place a red in tree `tree`: the open boxes of each feature and of the standalone tasks (`- [ ] ` lines of its `tasks.md`, the parts it is
 // split into included) and the trigger of each of its rulings. An ask with no ruling yet places nothing.
 #[must_use]
 pub fn placings(tree: &Path) -> Vec<String> {
     let mut out = Vec::new();
-    for d in spec_dirs(tree, "") {
+    for d in homes(tree) {
         let tasks = task_view::open_tasks(&d);
         out.extend(
             tasks

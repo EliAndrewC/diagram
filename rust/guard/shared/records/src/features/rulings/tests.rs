@@ -35,6 +35,19 @@ fn git(root: &Path, args: &[&str]) {
     assert!(ran.unwrap().status.success(), "{args:?}");
 }
 
+// Catches a search for a ruling that passes over the standalone tasks, or that answers from them before a feature.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_beside_its_task.
+#[test]
+fn the_places_of_rulings_are_the_features_then_the_standalone_tasks() {
+    let root = world("homes");
+    std::fs::create_dir_all(root.join("specs/477-lane")).unwrap();
+    let all = ["specs/477-lane", X, HOME].map(|d| root.join(d));
+    assert_eq!(homes(root.path()), all);
+    std::fs::remove_dir_all(root.join(HOME)).unwrap();
+    assert_eq!(homes(root.path()), all[..2]);
+    assert!(homes(Path::new("/nonexistent")).is_empty());
+}
+
 // Catches a ruling written in a file that the feature's tasks share, or one about a task put where its reader would not look.
 #[test]
 fn a_ruling_stands_with_its_task_or_its_subject() {

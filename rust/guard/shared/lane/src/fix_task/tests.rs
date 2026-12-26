@@ -129,6 +129,12 @@ fn a_fix_no_open_task_cites_names_the_citation_missing() {
     let on = |t: &str| ("495-y".to_owned(), t.to_owned());
     assert_eq!(uncited(fix(root), Some(&on("T022"))), None);
     assert_eq!(uncited(fix(root), Some(&on("T21"))), missing);
+    // cited by a standalone task alone
+    let alone = root.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&alone).unwrap();
+    let text = "---\nid: S7\ntitle: the fix (ask:t92-row)\n---\n\ntext\n";
+    std::fs::write(alone.join("S7.md"), text).unwrap();
+    assert_eq!(uncited(fix(root), None), None);
     // a trigger no line can cite
     let hour = Fix {
         trigger: "hour:490@2",
