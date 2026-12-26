@@ -1,6 +1,6 @@
 # The engine guidance, sorted (T29, 2026-12-22)
 
-`docs/guidance/engine/`: 24 files, 2,616 lines, in 313 rows, each file from its first line to its last, measured 2026-12-22 (by script). T44 has moved its files (below); T66's wait. Corrected
+`docs/guidance/engine/`: 24 files, 2,616 lines, in 313 rows, each file from its first line to its last, measured 2026-12-22 (by script). T44 has moved its files (below); T66 the rest. Corrected
 by T35 on the findings of [`readings/guidance-a-1.md`](../readings/guidance-a-1.md), and by T36 on those of [`readings/guidance-2.md`](../readings/guidance-2.md). The rows are in six parts, a table a source file; the
 26 new decisions, with the standard's three answers, are in
 [decisions.md](guidance-engine/decisions.md).
@@ -67,6 +67,7 @@ dated rulings file of this feature before its row moves, a dead row's too:
 | `test-cost.md` 11-14 | "our project has gone through a phase in which for a long time" | `rulings-2026-08-26.md` |
 | `test-cost.md` 24-26 | "not based on any real evidence in this case", and "we might reach a point" | `rulings-2026-08-26.md` |
 | `test-cost.md` 57 (its row is dead) | "the laptop runs several sessions at once" | `rulings-2026-08-26.md` |
+| `performance/part-1.md` 43-44 (missed here, found by T66's review) | "can go from very low to very high very quickly" | `rulings-2026-10-04.md` |
 | `placement/part-3.md` 47 | "I also approve the new principle for the constitution" | `rulings-2026-10-25.md`; feature 417's `research.md` alone has it |
 
 `lessons/part-2.md` 101 needs none: his sentence stands whole in `F158/request.md` 31-34, "reducing the size of a
@@ -92,7 +93,7 @@ and `test-cost.md` 21-22, "paying the price of that type of test". They move as 
 
 ## The programs that name a file
 
-These are T66's to move; every file not in this table is T44's.
+These are T66's; every file not in this table was T44's.
 
 | file | named by |
 |---|---|
@@ -128,6 +129,20 @@ its parts, and `performance/part-2.md` and `part-3.md` stands where its "goes to
   `ROOM_GIVEN_BEFORE_PACKING`. Of `LEGACY_MAPS_FROZEN`'s rows, `pool.md` 70-79 is in `NEW_RULE_LANDS_IN_GENERATOR`; of
   `PLACEMENT_STAGE_ORDER`'s, houses before lanes is in `HOMESTEADS_PLACED_BEFORE_LANES`.
 - **The GM's words of `placement/part-3.md` 47** are in `rulings-2026-10-25.md`.
+
+## Where each passage stands (T66, 2026-12-26)
+
+Each row of the files the programs name stands where its "goes to" says, a dead row deleted, but for these:
+
+- **Joined to a decision landed since the sorting**: `RUST_FUNCTION_LINE_CAP` is `FUNCTION_SPLIT_BY_STEPS`; `RENDER_TIME_TRADED_FOR_MEMORY` is
+  `MEMORY_BOUGHT_WITH_TIME`, whose `why.md` has the table; `TOOLING_TESTED_ON_REAL_THING` is `TESTS_DECIDE_ON_VALUES.shell_suite_real`;
+  `GAPS_MEASURED_FROM_FOOTPRINTS` is `CLEARANCE_JUDGED_BY_FOOTPRINT`; `KIND_DECLARES_ITS_OVERLAPS` is `NEW_KIND_NAMES_ITS_KEEPOUTS`.
+- **Said already by the decision its row joins**, so nothing was added: `loop.md` 26-27, 47-62, 64-74, 106-111; `gate.md` 91-93, 204-209,
+  226-228; `performance/part-1.md` 5-22, 54-84; `diagnostics.md`, which `TOOL_CALLS_BATCHED.regions_together` holds.
+- **`loop.md` 19-24** was in `rust/gate/crates/pool/cache.md` already, and **`performance/part-1.md` 171-194** is, for what outlived the
+  Python code, in `rust/parked/CLAUDE.md` and the shapes of `docs/process/performance-checklist.md`.
+- **`gate.md`'s place in `docs_mechanism.rs`** is taken by the card of `MAP_RULE_KEPT_BY_ITS_PLACER`, which most of its rows joined.
+- **`rust-code.md` 56-70** is in the reasons of `FILE_LINE_CAP`, which the length check's refusal now names.
 
 ## How the coverage was checked
 

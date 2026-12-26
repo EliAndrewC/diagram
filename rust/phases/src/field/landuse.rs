@@ -79,7 +79,7 @@ pub struct Crops {
 //
 // Research:
 //     never over a canal - research/questions/0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html: a bush's center always stands on the bank, never over a canal, while a crown's edge may lean over the water - where a canal grazes a bank's foot the bush whose center would stand in its water is not drawn; a crown is dropped after every row is rolled, so no other crown moves
-//     the channels' index - NONE: plumbing, each channel's segments filed once in the field's water index and each crown asked of the cells about it (`docs/guidance/engine/performance/part-1.md`)
+//     the channels' index - NONE: plumbing, each channel's segments filed once in the field's water index and each crown asked of the cells about it (`docs/process/OVERLAP_SCAN_INDEXED_ONCE/`)
 pub fn off_the_water(crops: &mut Crops, channels: &[(&[Pt], f64)]) -> u64 {
     let mut ix = Index::default();
     for &(pts, w) in channels {

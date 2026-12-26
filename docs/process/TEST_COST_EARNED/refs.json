@@ -1,0 +1,89 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: TEST_COST_EARNED.cheaper_form_sought -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: TEST_COST_EARNED.drawing_questioned -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: TEST_COST_EARNED.gate_draws_for_coverage -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/TARGET_TIME_RATCHETED/refs.json",
+    "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
+    "docs/process/iteration-loop/part-1.md",
+    "docs/process/map-work-checklist.md",
+    "map-data/CLAUDE.md",
+    "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
+    "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
+    "tests/hooks/test-guard-file-hooks.sh",
+    "tests/soak/CLAUDE.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/TEST_COST_EARNED/CLAUDE.md",
+      "name": "docs/process/TARGET_TIME_RATCHETED"
+    },
+    {
+      "file": "docs/process/TEST_COST_EARNED/CLAUDE.md",
+      "name": "docs/process/TESTS_DECIDE_ON_VALUES"
+    },
+    {
+      "file": "docs/process/TEST_COST_EARNED/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/TEST_COST_EARNED/CLAUDE.md",
+      "name": "tests/soak"
+    },
+    {
+      "file": "docs/process/TEST_COST_EARNED/history.md",
+      "name": "rust/phases"
+    },
+    {
+      "file": "docs/process/TEST_COST_EARNED/history.md",
+      "name": "133 T19"
+    },
+    {
+      "file": "docs/process/TEST_COST_EARNED/history.md",
+      "name": "503 T66"
+    },
+    {
+      "file": "docs/process/TEST_COST_EARNED/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/TEST_COST_EARNED/ident.json",
+      "name": "rust/guard/command_rules/src/guards/guard_file_hooks.rs"
+    },
+    {
+      "file": "docs/process/TEST_COST_EARNED/measurements/CLAUDE.md",
+      "name": "rust/phases"
+    },
+    {
+      "file": "docs/process/TEST_COST_EARNED/measurements/results/2026-12-26T10-05-54Z/commands.txt",
+      "name": "rust/phases"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "TEST_COST_EARNED.cheaper_form_sought"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "TEST_COST_EARNED.drawing_questioned"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "TEST_COST_EARNED.gate_draws_for_coverage"
+    }
+  ]
+}

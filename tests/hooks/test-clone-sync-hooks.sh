@@ -483,7 +483,7 @@ rm -f "$BM/main/.clones/work/scratch.txt" "$BM/main/.clones/work/mine.txt"
 git -C "$BM/main/.clones/work" checkout -q -- . 2>/dev/null || true
 bm_silent "make quick"                  "a CLEAN clone is left to the stale-base refusal, not told twice"
 
-# THE TARGET LIST IS A CACHE, NOT A ROSTER (docs/guidance/engine/rust-code.md). The hook carries a
+# THE TARGET LIST IS A CACHE, NOT A ROSTER (docs/process/rust-code.md). The hook carries a
 # literal so it costs nothing on a hook that fires for every tool call; the TRUTH is derived here from
 # the skill Makefile: a name in the hook's list that no target bears fails the crate's
 # `every_test_target_named_is_a_target_of_the_makefile` (feature 449 T213; pytest's targets, whose

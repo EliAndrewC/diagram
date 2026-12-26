@@ -9,5 +9,7 @@ A unit test of the Rust tooling hands its code values and starts no process, so 
   (a GUESS), with a comment saying why nothing stands in for it.
 - `slow_test_rewritten`: a unit test of 100 ms or more is rewritten. One of 10 ms or more is too, unless a named list gives its reason. A
   slow test is not moved to a later stage instead, and one taken out is mapped to the test that now checks its decision.
+- `shell_suite_real`: a guard's shell suite, unlike a unit test, runs the real `make`, git and shell in a scratch directory, not a mock of
+  them, and only when what it tests changed (`HOOK_SUITES_RUN_BY_CHANGE`).
 
-No check holds the first, third or fourth rule; whoever writes or reviews the test does. No escape for any rule.
+No check holds the first rule, or those from the third on; whoever writes or reviews the test does. No escape for any rule.

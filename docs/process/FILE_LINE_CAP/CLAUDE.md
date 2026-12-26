@@ -11,8 +11,8 @@ No source file stands past 1,000 raw lines and no directory past 5,000 files of 
 - `split_never_trimmed`: split it, into parts of about 666 lines (a guideline); never fold or cut lines to land just under the bar.
 - `reason_in_file`: the one escape, for one ordered dataset such as a registry whose row order is the order of execution:
   `FILE_SIZE_OK: <reason>` in the file's first 40 lines, the reason 40 characters or more. `make audit` lists each file that takes it.
-- `repeating_list_derived`: a list that only repeats what the code declares is neither split nor excused. Derive it:
-  `docs/guidance/engine/rust-code.md`, "A list that repeats the code is derived from it".
+- `repeating_list_derived`: a list that only repeats what the code declares is neither split nor excused. Derive it,
+  as `why.md` says.
 - `crowded_directory_refused`: a directory with more than 5,000 files of its own fails the same check; a subdirectory's files count
   as its own, and `specs/` and data count here. Split it by a key its files carry, a month or a kind, and make each reader search
   recursively. It has no escape.

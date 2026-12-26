@@ -8,6 +8,13 @@ A check is shown to fire on a fault, and to pass what is right, before it is bel
   - 9 quotes of a `CLAUDE.md` in the tooling, and 11 agent files;
   - 60 numbered rows in the inventory of `docs/guidance/research/research-doctrine.md`;
   - more than 400 question pages, 100 green full gate runs on record, 30 crates under `rust/` and 30 of the gate's.
+- `declaration_asserted`: where a rule judges only what declares something, a test asserts that the declaration is there.
+- `threshold_from_world`: a check's limit comes from the thing judged, never from the generator it judges.
+- `several_directions`: a rule about direction is tested at several falls of the ground, or on the thing turned.
+- `path_from_root`: a scan that leaves files out by their path reads the path from the root it walks. A guard on which tree it stands in
+  is the exception, and is tested on made-up paths.
+- `bad_sheets_kept`: the frozen bad sheets in `tests/fixtures/` stay: each shows one fault that a sheet's checks must catch.
+- `escape_spares_its_test`: a variable that silences a guard never silences the guard's own test, which clears it for itself.
 
 **Asked, not refused**, so there is no escape:
 

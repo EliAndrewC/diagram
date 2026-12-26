@@ -1,5 +1,5 @@
 // Every Python or shell file that reads Python's syntax, or `.py` or `.rs` files, and every make target that runs a Python or Rust tool,
-// has its row in `docs/guidance/engine/rust-tooling.md`, so that none goes unlisted unseen; and once Rust is in the tree, a row whose fate
+// has its row in `rust/gate/crates/checks/rust-tooling.md`, so that none goes unlisted unseen; and once Rust is in the tree, a row whose fate
 // is one for one, partial, rewritten or replaced is proven on the fixture. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -11,10 +11,7 @@ use fancy_regex::Regex;
 use super::{git_text, Outcome};
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-rust-tooling";
-const INVENTORY: &str = "docs/guidance/engine/rust-tooling.md";
-// The inventory's part holding the "Proven on the fixture" table, apart from it to keep it under the size bar; read as the inventory's
-// continuation.
-const PROVEN: &str = "docs/guidance/engine/rust-tooling/proven.md";
+const INVENTORY: &str = "rust/gate/crates/checks/rust-tooling.md";
 // What holds records and texts, no tool.
 const SKIP: [&str; 5] = ["specs/", "research/", "dev/", "docs/", "pool/"];
 const PROVEN_FATES: [&str; 4] = ["one for one", "partial", "rewritten", "replaced"];
@@ -166,9 +163,7 @@ pub(super) fn fnmatches(text: &str, glob: &str) -> bool {
 fn problems(root: &Path) -> Vec<String> {
     let listed = git_text(root, &["ls-files"]);
     let files: Vec<&str> = listed.split_whitespace().collect();
-    let inventory = std::fs::read_to_string(root.join(INVENTORY))
-        .ok()
-        .map(|own| own + &std::fs::read_to_string(root.join(PROVEN)).unwrap_or_default());
+    let inventory = std::fs::read_to_string(root.join(INVENTORY)).ok();
     let have = inventory.as_deref().map(keys).unwrap_or_default();
     let paths: Vec<&String> = have.iter().filter(|k| !k.starts_with("make ")).collect();
     let targets: BTreeSet<String> = have
@@ -180,7 +175,7 @@ fn problems(root: &Path) -> Vec<String> {
         .iter()
         .any(|f| f.starts_with("rust/") && super::has_ext(f, "rs"))
     {
-        out.extend(inventory.as_deref().map(unproven).unwrap_or_default().into_iter().map(|r| format!("a Rust phase is in the tree, and the row `{r}` of {INVENTORY} is not proven - prove it on the phase (its check refuses a copy written to break it), then name it in the \"Proven on the fixture\" table of {PROVEN}")));
+        out.extend(inventory.as_deref().map(unproven).unwrap_or_default().into_iter().map(|r| format!("a Rust phase is in the tree, and the row `{r}` of {INVENTORY} is not proven - prove it on the phase (its check refuses a copy written to break it), then name it in the \"Proven on the fixture\" table there")));
     }
     if let Ok(makefile) = l7r_text::makefile::text(root) {
         out.extend(tool_targets(&makefile).into_iter().filter(|t| !targets.contains(t)).map(|t| format!("make {t}: its recipe runs a Python-only or Rust tool, and no row of {INVENTORY} names it")));

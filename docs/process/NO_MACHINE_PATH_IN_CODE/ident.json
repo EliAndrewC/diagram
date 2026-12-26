@@ -1,0 +1,22 @@
+{
+  "label": "CONVENTION",
+  "summary": "Code asks where it is, and writes out no path or value of one machine",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "code that failed, or read the wrong tree, in another checkout"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "docs/process/rust-code.md, \"Asked of new Rust code\", question 3"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the source files under rust/, tests left out, that write the root's path in a string, counted by the search in a run's commands.txt"
+    }
+  ]
+}

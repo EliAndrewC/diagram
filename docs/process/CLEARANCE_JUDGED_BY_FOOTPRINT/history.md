@@ -1,3 +1,9 @@
+## Units and signs, from the engine's guide (2026-12-26, 503 T66)
+
+- **Weighed**: a decision of its own, against joined to this one.
+- **Taken**: `units_measured`, joined: both say what a verdict on a distance is measured in and from.
+- **Reopens**: a unit or a sign found wrong in a check that had written it down.
+
 ## The placer's center against the check's outline (2026-07-26)
 
 - **Weighed**: the check loosened to agree with the placer, against the placer made to test the outline.

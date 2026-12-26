@@ -9,7 +9,7 @@ hours of 2026-12-19, of 33 tasks that landed code and ran their tests, 5 had a s
   - A check for a defect on a map is inside it. The GM asked on 2026-08-10 for a check for each defect he names, and
     `l7r/diagram/CLAUDE.md` has it run with its fix. No reason is recorded beyond the rule's own: such a check is code, and
     compiles.
-- **Whom the rules bind**: the task that set them orders them of builders. `docs/guidance/engine/rust-code.md` and
+- **Whom the rules bind**: the task that set them orders them of builders. `docs/process/rust-code.md` and
   `l7r/diagram/CLAUDE.md` say the first to whoever writes the code, so a session that writes it itself is held to them too. No
   reason is recorded for that reach.
 - `unseen_fault_shown_first`: the failing test is then the only proof that the fault is real. A fault seen in a log, a transcript or

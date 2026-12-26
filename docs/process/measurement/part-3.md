@@ -39,6 +39,10 @@ Part 3 of [measurement.md](../measurement.md), which lists every part; split by 
   (`TOLD_ENOUGH`, 20); the sampler's run length (`MAX_H`, 12 hours) and memory margin (`MARGIN_GIB`, 7 GiB); a census's longest run
   (`MAX_S`, 4 hours); the handover's section length and GM messages kept (`SECTION_LINES`, `GM_MESSAGES`). Every one is a knob, not a
   target to defend.
+- **The cores of the GM's laptop differ in speed** (measured 2026-08-31: the same map took 15.7 s on a fast core and 32.1 s on the slowest). So
+  one reading is uncertain by a factor of two, a target that got slower may have met a slower core, and more workers soon make it
+  worse. Where a time matters: a quiet machine, `taskset` to pin it, the kind of core named, the median of three. A whole suite's time is not
+  read from one run, and less work shortens the wait only where it shortens the longest item.
 - **"Turn" means three things** (section 2): the breakdown's model turn (a gap before a tool call), `measure turn-time`'s reply after a
   tool result, and the turns table's model calls. Compare only like with like.
 - **A stop's own token sum is short.** A `SubagentStop`'s `tok` sum fell short of its transcript's rows on 16 of the 17 stops that

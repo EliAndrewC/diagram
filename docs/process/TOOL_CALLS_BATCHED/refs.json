@@ -58,10 +58,6 @@
       "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
     },
     {
-      "file": "docs/guidance/engine/diagnostics.md",
-      "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.regions_together -->"
-    },
-    {
       "file": "docs/instructions/builder/common.md",
       "citation": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->"
     },
@@ -149,7 +145,6 @@
     ".claude/agents/spec-fidelity-verify.md",
     ".claude/agents/spec-fidelity.md",
     ".claude/agents/verdict-apply.md",
-    "docs/guidance/engine/diagnostics.md",
     "docs/instructions/builder/common.md",
     "docs/instructions/page-session-rules.md",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
@@ -181,10 +176,6 @@
     "tests/hooks/test-wake-calls-hooks.sh"
   ],
   "names": [
-    {
-      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
-      "name": "docs/guidance/engine/diagnostics.md"
-    },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
       "name": "470 T60"
@@ -306,10 +297,6 @@
     {
       "file": ".claude/agents/verdict-apply.md",
       "rule": "TOOL_CALLS_BATCHED.lookups_together"
-    },
-    {
-      "file": "docs/guidance/engine/diagnostics.md",
-      "rule": "TOOL_CALLS_BATCHED.regions_together"
     },
     {
       "file": "docs/instructions/builder/common.md",

@@ -32,3 +32,5 @@ tests before the gate therefore passes while the gate goes red, and the gate has
   `make done` alone among them. That every command guard refuses a bare token is
   `GUARD_ESCAPE_STATES_REASON`'s; why this one refuses it where there is no rewrite to turn off is unexplained: no source gives a
   reason.
+- **`probe_or_survey`: the cost of running again decides.** Where a run is cheap, the first failure is enough; where it takes minutes, one run
+  that shows them all beats several that each show one, and the pattern of failures tells one fault from five.

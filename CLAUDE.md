@@ -146,7 +146,7 @@ names, since no test sees a folder that such a list misses.
   dispatch an agent or wire a hook.
 - `.tooling/` - our own templates (`templates/`: the spec, the plan, a phase's checklist, a budget's derivation) and
   `affects.json`, the tags a spec's `**Affects**:` line may name: when you start one of them.
-- `docs/` - `guidance/` (how to work on the engine, maps and research), `instructions/` (what builders are told), `process/` (how the
+- `docs/` - `guidance/` (how to work on maps and research), `instructions/` (what builders are told), `process/` (how the
   work is run, and why), `records/` (the review ledger, measurements, logs), `settings/` (tools' inputs), `generated/`, `gm-rulings.md`
   (rulings of the GM no spec records).
 - `l7r/` - under `l7r/diagram/`, the engine's data: the building types, the map page's script, styles and pop-up texts.

@@ -12,6 +12,8 @@ Whether two things on a map overlap or stand too close is judged by their outlin
   the houses. A direction may be taken from the middle.
 - `both_shapes_asked`: the distance is asked from both shapes, since a long side can pass close to a corner while its own ends are
   far off.
+- `units_measured`: which unit a number is in, and which way an angle turns, is measured on a real thing and written where it is used,
+  never guessed.
 
 **Asked, not refused**, so there is no escape:
 

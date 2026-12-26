@@ -85,3 +85,11 @@ RULES="<IDENT>.<rule>"` prints the rule with its reason. No tool asks these ques
 
 16. **What would the next session do?** Two or three lines: where the change lands, what holds it (the check or test to extend), and what
     is left out on purpose. <!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.open_decision_sketched -->
+
+## A test that draws a map
+
+17. **Which engine line does it reach that no other drawing does?** With none: a unit test of the placer, an assertion on a map already drawn,
+    or `tests/soak/`. What is the smallest map that still proves it?
+    <!-- PROCESS: TEST_COST_EARNED.drawing_questioned -->
+    <!-- PROCESS: TEST_COST_EARNED.gate_draws_for_coverage -->
+    <!-- PROCESS: TEST_COST_EARNED.cheaper_form_sought -->

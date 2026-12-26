@@ -1,7 +1,7 @@
 // Every reader of source and every recipe that runs a Python or Rust tool has its row.
 
 use super::super::tests::{commit, put, repo};
-use super::{cli, fnmatches, keys, problems, tool_targets, unproven, INVENTORY, PROVEN};
+use super::{cli, fnmatches, keys, problems, tool_targets, unproven, INVENTORY};
 
 const ROW: &str = "| check | today | rust | fate | keys |\n|---|---|---|---|---|\n";
 
@@ -86,7 +86,7 @@ fn a_make_recipe_running_a_python_or_rust_tool_needs_its_row() {
     put(&dir, "Makefile", "include $(MAKE_PARTS)x.mk\n");
     put(&dir, "scripts/make/x.mk", "lint:\n\truff check\n");
     commit(&dir);
-    assert_eq!(say(&dir), ["make lint: its recipe runs a Python-only or Rust tool, and no row of docs/guidance/engine/rust-tooling.md names it"]);
+    assert_eq!(say(&dir), ["make lint: its recipe runs a Python-only or Rust tool, and no row of rust/gate/crates/checks/rust-tooling.md names it"]);
     put(
         &dir,
         INVENTORY,
@@ -119,7 +119,7 @@ fn a_rust_phase_cannot_land_while_a_row_is_unproven() {
     put(&dir, "rust/a.rs", "fn f() {}\n");
     commit(&dir);
     assert!(say(&dir)[0]
-        .contains("the row `one` of docs/guidance/engine/rust-tooling.md is not proven"));
+        .contains("the row `one` of rust/gate/crates/checks/rust-tooling.md is not proven"));
 }
 
 #[test]
@@ -139,27 +139,24 @@ fn no_inventory_names_nothing_and_the_command_line_says_how_to_add_a_row() {
         refused.stderr.contains("scripts/x.py: reads")
             && refused
                 .stderr
-                .contains("add a row to docs/guidance/engine/rust-tooling.md")
+                .contains("add a row to rust/gate/crates/checks/rust-tooling.md")
     );
 }
 
 // The "Proven on the fixture" table stands in the inventory's part, read after it; a row proven there alone clears it, and with the part
 // gone the row is unproven again.
 #[test]
-fn the_proven_table_is_read_from_the_inventory_s_part() {
+fn a_proven_table_below_the_inventory_clears_its_row_and_its_loss_is_said() {
     let dir = repo("part");
-    put(
-        &dir,
-        INVENTORY,
-        &format!("{ROW}| one | b | c | one for one | `k` |\n"),
-    );
-    put(&dir, PROVEN, "| row | proof |\n|---|---|\n| one | yes |\n");
+    let rows = format!("{ROW}| one | b | c | one for one | `k` |\n");
+    let proven = "\n| row | proof |\n|---|---|\n| one | yes |\n";
+    put(&dir, INVENTORY, &format!("{rows}{proven}"));
     put(&dir, "rust/a.rs", "fn f() {}\n");
     commit(&dir);
     assert_eq!(say(&dir), Vec::<String>::new());
-    std::fs::remove_file(dir.join(PROVEN)).unwrap();
+    put(&dir, INVENTORY, &rows);
     assert!(say(&dir)[0]
-        .contains("the row `one` of docs/guidance/engine/rust-tooling.md is not proven"));
+        .contains("the row `one` of rust/gate/crates/checks/rust-tooling.md is not proven"));
 }
 
 // Would catch a scan that was green over a detector that found nothing.

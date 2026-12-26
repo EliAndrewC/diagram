@@ -6,7 +6,7 @@
 Everything this repository does, at the tool level, to stop a session paying five minutes for an
 answer worth four seconds. Written 2026-08-30 at the GM's request, because the machinery was spread
 across `CLAUDE.md`'s guard table, [`iteration-loop.md`](iteration-loop.md) and
-[`docs/guidance/engine/loop.md`](../guidance/engine/loop.md) and had never been laid out as one thing.
+the engine's guide to the loop, now `docs/process/ONE_MAP_PROVEN_BEFORE_MANY/`, and had never been laid out as one thing.
 
 **The project goal it serves** (GM 2026-08-25), `F133/gm-request.md`, "2026-08-25, opening the feature (after feature 132 landed)". A transcript profile put **78% of wall time in model turn latency**, not tool
 execution - so the number of sequential turns is the cost, not the speed of any one command.

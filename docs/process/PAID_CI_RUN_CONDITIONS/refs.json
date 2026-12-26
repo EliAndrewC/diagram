@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/guidance/engine/loop.md",
-      "citation": "<!-- PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta -->"
-    },
-    {
       "file": "docs/process/worktrees/part-2.md",
       "citation": "<!-- PROCESS: PAID_CI_RUN_CONDITIONS.route_by_delta -->"
     },
@@ -63,7 +59,6 @@
     }
   ],
   "named_by": [
-    "docs/guidance/engine/loop.md",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
@@ -193,10 +188,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/guidance/engine/loop.md",
-      "rule": "PAID_CI_RUN_CONDITIONS.route_by_delta"
-    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "PAID_CI_RUN_CONDITIONS.all_conditions_shown"

@@ -22,10 +22,6 @@
       "citation": "<!-- PROCESS: REVIEW_ON_GREEN_GATE.reviewer_rereads -->"
     },
     {
-      "file": "docs/guidance/engine/loop.md",
-      "citation": "<!-- PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares, REVIEW_ON_GREEN_GATE.green_first, REVIEW_ON_GREEN_GATE.gate_as_typed -->"
-    },
-    {
       "file": "docs/process/reviews/part-1.md",
       "citation": "<!-- PROCESS: REVIEW_ON_GREEN_GATE.gate_as_typed -->"
     },
@@ -152,7 +148,6 @@
     ".claude/agents/glyph-check.md",
     ".claude/agents/settlement-review.md",
     ".claude/agents/size-audit.md",
-    "docs/guidance/engine/loop.md",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
@@ -316,10 +311,6 @@
     },
     {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/why.md",
-      "name": "docs/guidance/engine/loop.md"
-    },
-    {
-      "file": "docs/process/REVIEW_ON_GREEN_GATE/why.md",
       "name": "scripts/gates/review-tree.sh"
     }
   ],
@@ -343,18 +334,6 @@
     {
       "file": ".claude/agents/size-audit.md",
       "rule": "REVIEW_ON_GREEN_GATE.reviewer_rereads"
-    },
-    {
-      "file": "docs/guidance/engine/loop.md",
-      "rule": "REVIEW_ON_GREEN_GATE.gate_as_typed"
-    },
-    {
-      "file": "docs/guidance/engine/loop.md",
-      "rule": "REVIEW_ON_GREEN_GATE.green_first"
-    },
-    {
-      "file": "docs/guidance/engine/loop.md",
-      "rule": "REVIEW_ON_GREEN_GATE.verify_prepares"
     },
     {
       "file": "docs/process/claims-index.json",

@@ -1,3 +1,9 @@
+## Stop at the first failure, or report them all (2026-08-15; placed 2026-12-26, 503 T66)
+
+- **Weighed**: one way for every run, against the way the question asks for. The gate reports all since the GM's decision of 2026-07-25.
+- **Taken**: `probe_or_survey`, moved here from the engine's guide to the loop.
+- **Reopens**: a gate cheap enough to run again for each failure.
+
 ## A guard for a rule the notes already gave (2026-08-08, recorded by no feature or task; commit 7308a9b025)
 
 - **Weighed**: leaving the rule in the development notes, where it had stood since 2026-07-25, or holding it with a guard. A session

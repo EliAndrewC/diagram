@@ -11,3 +11,11 @@ comes back on another seed.
 - **`asked_when_final`: a lane of 20 ft was drawn under a rule that allows none below 30**: the rule was asked when the lane was
   made, and three later steps shortened it. A yard was tested where it had been reserved and not where it ended.
 - **`rule_named_in_plan`: no check can tell a repair from a placement by reading the code** without firing on work that is right.
+- **`built_once`: a second roll is a check and a retry, and guarantees nothing** on the next seed.
+- **`defect_tests_its_placer`: a check that measures again what a right placer guaranteed spends time for nothing**, in the GM's judgment,
+  while a caption checked again after later things are added is worth its time.
+- **`record_searched_first`: a census that reads the maps and not the code cannot see a placer that fails softly.**
+- **`hand_drawn_checked`: a person places what stands on such a sheet**, and there is no code to mend. The GM kept those checks for that.
+
+Rules checked on finished maps held on the seeds the gate rolled, and nothing stopped the next one: five broke when the engine was made
+faster, each within its limits on the maps in the pool.

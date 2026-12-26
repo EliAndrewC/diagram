@@ -11,7 +11,7 @@ Where many sessions share one machine, renders, tests, record commands and searc
   the count loads nothing, waits with no end and says who holds the place.
 - `waiting_gives_memory_back`: a tool of ours gives its freed memory back to the machine before it waits on a compiler, a place, a model's answer
   or its own next look, and as it starts another program, where it holds 32 MiB or more and 16 MiB or more is there to give (each a GUESS).
-- `undoing_put_to_gm`: a trade is not undone to win the time back until the GM has seen what memory it would cost, from the table in
-  `docs/guidance/engine/performance/part-1.md`.
+- `undoing_put_to_gm`: a trade is not undone to win the time back until the GM has seen what memory it would cost, from the table in this
+  decision's `why.md`.
 
 No tool refuses a wider setting, so there is no escape; the comment at each setting says that it is deliberate.

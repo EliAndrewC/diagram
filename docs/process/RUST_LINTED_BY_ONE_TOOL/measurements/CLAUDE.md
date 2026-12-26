@@ -1,0 +1,2 @@
+- The lines under `rust/` that open an exception of each form: a run's `commands.txt`.
+- The bound: an `allow` that must be one, for a lint that fires in one build alone, is counted with the rest.

@@ -1,0 +1,26 @@
+{
+  "label": "RULED",
+  "summary": "A test earns its time: the gate draws a map only for what nothing cheaper proves",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a gate that grew slower by tests that draw maps, or a faulty map that a wider test would have caught"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/guard/command_rules/src/guards/guard_file_hooks.rs tells whoever opens tests/rolls.py, a file now gone"
+    },
+    {
+      "kind": "checklist",
+      "what": "question 17 of docs/process/map-work-checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the test files of the map engine that name the driver's roll, counted by the search in a run's commands.txt"
+    }
+  ]
+}

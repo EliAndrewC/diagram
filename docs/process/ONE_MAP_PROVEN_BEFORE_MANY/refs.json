@@ -19,6 +19,8 @@
     }
   ],
   "named_by": [
+    ".tooling/templates/plan-template.md",
+    "docs/process/efficiency-tooling.md",
     "docs/process/map-work-checklist.md",
     "map-data/CLAUDE.md",
     "rust/gate/crates/pool/src/maps.rs",
@@ -30,8 +32,20 @@
       "name": "docs/process/map-work-checklist.md"
     },
     {
+      "file": "docs/process/ONE_MAP_PROVEN_BEFORE_MANY/CLAUDE.md",
+      "name": "rust/gate/crates/pool/src/maps.rs"
+    },
+    {
+      "file": "docs/process/ONE_MAP_PROVEN_BEFORE_MANY/history.md",
+      "name": "133 T10"
+    },
+    {
       "file": "docs/process/ONE_MAP_PROVEN_BEFORE_MANY/history.md",
       "name": "137 T03"
+    },
+    {
+      "file": "docs/process/ONE_MAP_PROVEN_BEFORE_MANY/history.md",
+      "name": "503 T66"
     },
     {
       "file": "docs/process/ONE_MAP_PROVEN_BEFORE_MANY/ident.json",

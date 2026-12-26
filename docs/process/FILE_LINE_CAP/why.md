@@ -25,9 +25,13 @@ is a check with the remedy in its message, and the remedy is a shape that lets a
   reason, or further down, is refused as if absent. A program is not a dataset because its statements run in order; split
   it. The root `Makefile` once held the escape on another ground, that its readers followed no `include`; they do now, and the ground
   went with it.
-- `repeating_list_derived`: repeated information does not shrink by being divided, and excusing it keeps the copy. The page named
-  on the card owns this rule and its limits; it is named here because the length check is where such a list is usually met. The
+- `repeating_list_derived`: repeated information does not shrink by being divided, and excusing it keeps the copy. The rule
+  is named here because the length check is where such a list is usually met. The
   check cannot tell one: it refuses the file, and its message says which of the three ways applies.
+  A row that states a decision, an order of execution, a choice of members or a note found nowhere else, stays; one that could be made from
+  the code it points at goes. A safety the list gave becomes a test, shown to fire on a made-up case. The order: count who reads each
+  name, since most of a grown list has no reader; test the surface against the file as it stands; derive; run the gate. In `F027`, 3,148
+  lines of imports became 63 so.
 - `crowded_directory_refused`: past a certain count a shell glob over one flat folder (`grep x dir/*`) no longer fits on a command
   line and fails with "Argument list too long", near 25,000 files at this tree's path lengths. The check fires long before
   that, while a split is still cheap. 5,000 is a GUESS, a fifth of that wall, with no measurement behind it. What a file holds makes no

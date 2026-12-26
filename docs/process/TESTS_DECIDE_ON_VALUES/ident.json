@@ -10,7 +10,7 @@
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/shared/held_git/src/state.rs stops a test that asks the git in memory an option it does not know"},
-    {"kind": "checklist", "what": "rust/guard/guide/04-writing-a-guard.md and docs/guidance/engine/rust-code.md tell whoever writes a test; no check holds the other rules"}
+    {"kind": "checklist", "what": "rust/guard/guide/04-writing-a-guard.md and docs/process/rust-code.md tell whoever writes a test; no check holds the other rules"}
   ],
   "self_assessment": [
     {

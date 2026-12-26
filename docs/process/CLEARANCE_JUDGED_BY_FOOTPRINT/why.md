@@ -13,3 +13,5 @@ Buildings kept being drawn over each other though a check had passed them. The c
 - **`both_shapes_asked`: a road measured at its own corners sees nothing beside the middle of a long run.** A house's own yard and
   garden are left out when the ground round it is asked about.
 - **`measure_named`: nothing in the code can tell a gap taken from a center**, so the question is put when the rule is written.
+- **`units_measured`: a guess here looks like a finding.** An angle in radians read as degrees called all 24 pairs of neighbors alike, and a
+  defect that was not there was nearly reported.

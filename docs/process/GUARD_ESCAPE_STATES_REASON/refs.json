@@ -195,6 +195,8 @@
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/why.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/RUST_LINTED_BY_ONE_TOOL/history.md",
+    "docs/process/RUST_LINTED_BY_ONE_TOOL/refs.json",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/why.md",
     "docs/process/SHELL_COMMAND_CHECKED_FIRST/refs.json",

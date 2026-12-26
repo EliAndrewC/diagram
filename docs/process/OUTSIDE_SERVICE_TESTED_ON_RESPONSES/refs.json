@@ -1,0 +1,57 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/rust-code.md",
+      "citation": "<!-- PROCESS: OUTSIDE_SERVICE_TESTED_ON_RESPONSES.boundary_questioned -->"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "citation": "<!-- PROCESS: OUTSIDE_SERVICE_TESTED_ON_RESPONSES.kept_beside_tests -->"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "citation": "<!-- PROCESS: OUTSIDE_SERVICE_TESTED_ON_RESPONSES.real_responses_saved -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
+    "docs/process/rust-code.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/OUTSIDE_SERVICE_TESTED_ON_RESPONSES/CLAUDE.md",
+      "name": "docs/process/TESTS_DECIDE_ON_VALUES"
+    },
+    {
+      "file": "docs/process/OUTSIDE_SERVICE_TESTED_ON_RESPONSES/CLAUDE.md",
+      "name": "docs/process/rust-code.md"
+    },
+    {
+      "file": "docs/process/OUTSIDE_SERVICE_TESTED_ON_RESPONSES/history.md",
+      "name": "496 T09"
+    },
+    {
+      "file": "docs/process/OUTSIDE_SERVICE_TESTED_ON_RESPONSES/history.md",
+      "name": "503 T66"
+    },
+    {
+      "file": "docs/process/OUTSIDE_SERVICE_TESTED_ON_RESPONSES/ident.json",
+      "name": "docs/process/rust-code.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/rust-code.md",
+      "rule": "OUTSIDE_SERVICE_TESTED_ON_RESPONSES.boundary_questioned"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "rule": "OUTSIDE_SERVICE_TESTED_ON_RESPONSES.kept_beside_tests"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "rule": "OUTSIDE_SERVICE_TESTED_ON_RESPONSES.real_responses_saved"
+    }
+  ]
+}

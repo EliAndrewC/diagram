@@ -1,7 +1,7 @@
 # `tests/soak/` - the tier above the gate, empty today
 
 The place for tests that roll more maps than full coverage needs: the same generator over many seeds, larger maps, cost and
-termination under load (`docs/guidance/engine/test-cost.md`). Nothing runs it.
+termination under load (`docs/process/TEST_COST_EARNED/`). Nothing runs it.
 
 - A test belongs here if removing it changes no coverage. One that reaches a line nothing else reaches belongs in its crate.
 - A soak never catches what only an eye does (GM 2026-09-05): *"many of the failure cases on random seeds are things like a village lane

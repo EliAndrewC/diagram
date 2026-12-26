@@ -1,3 +1,10 @@
+## The engine's guide to the loop (2026-12-26, 503 T66)
+
+- **Weighed**: the guide's page kept, against its rules joined here.
+- **Taken**: joined, as `reference_then_pool`, `one_command_picks_scope`, `batch_checked_once` and `rule_tried_on_every_map`. The first three
+  are the GM's direction of 2026-08-23 (`specs/126-derived-lanes-and-form/`) and 133 T10's of 2026-08-26.
+- **Reopens**: a tier whose maps are too unlike for one to stand for them.
+
 ## A form that could not work (123)
 
 - **Weighed**: the pass rate as proof of a knob, against each value shown to work.

@@ -1,0 +1,2 @@
+- The folders of fixtures under `rust/`: a run's `commands.txt`.
+- The bound: it does not tell a saved response from a file made by hand, nor a boundary with no fixture.

@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/guidance/engine/loop.md",
-      "citation": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence -->"
-    },
-    {
       "file": "docs/process/efficiency-tooling/part-2.md",
       "citation": "<!-- PROCESS: EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once -->"
     },
@@ -103,7 +99,6 @@
     }
   ],
   "named_by": [
-    "docs/guidance/engine/loop.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/CLAUDE.md",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
@@ -358,10 +353,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/guidance/engine/loop.md",
-      "rule": "EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence"
-    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded"

@@ -36,7 +36,7 @@ without the root CLAUDE.md (`docs/process/audits/builder-agent.md`). What it nee
   log, a transcript or a run (reading it in the code is not seeing it), shows its test failing on the old code first. A test still
   states what it would catch. A task line that asks "Red-first" is read by this rule. Code with no logic (an accessor, a plain data type, a plain copy from one form to
   another) needs only its coverage. How the Rust is written:
-  `docs/guidance/engine/rust-code.md`. No Python is left; new Rust code owes 100% line coverage from its own tests. Everything runs through `make`. Edit with
+  `docs/process/rust-code.md`. No Python is left; new Rust code owes 100% line coverage from its own tests. Everything runs through `make`. Edit with
   `Edit`; batch the reads you know you need. A check that fails in a known way prints the concrete fix, pinned by a test.
 <!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->
 <!-- PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused -->

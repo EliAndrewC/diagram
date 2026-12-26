@@ -1,0 +1,57 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/rust-code.md",
+      "citation": "<!-- PROCESS: NO_MACHINE_PATH_IN_CODE.constant_questioned -->"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "citation": "<!-- PROCESS: NO_MACHINE_PATH_IN_CODE.no_machine_constant -->"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "citation": "<!-- PROCESS: NO_MACHINE_PATH_IN_CODE.root_asked_of_git -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
+    "docs/process/rust-code.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/NO_MACHINE_PATH_IN_CODE/CLAUDE.md",
+      "name": "docs/process/rust-code.md"
+    },
+    {
+      "file": "docs/process/NO_MACHINE_PATH_IN_CODE/CLAUDE.md",
+      "name": "rust/guard/shared/text/src/layout.rs"
+    },
+    {
+      "file": "docs/process/NO_MACHINE_PATH_IN_CODE/history.md",
+      "name": "496 T09"
+    },
+    {
+      "file": "docs/process/NO_MACHINE_PATH_IN_CODE/history.md",
+      "name": "503 T66"
+    },
+    {
+      "file": "docs/process/NO_MACHINE_PATH_IN_CODE/ident.json",
+      "name": "docs/process/rust-code.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/rust-code.md",
+      "rule": "NO_MACHINE_PATH_IN_CODE.constant_questioned"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "rule": "NO_MACHINE_PATH_IN_CODE.no_machine_constant"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "rule": "NO_MACHINE_PATH_IN_CODE.root_asked_of_git"
+    }
+  ]
+}

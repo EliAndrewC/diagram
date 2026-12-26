@@ -163,6 +163,8 @@
     "docs/process/LANE_STOPPED_BY_COMMAND/refs.json",
     "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
     "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/refs.json",
+    "docs/process/NO_MACHINE_PATH_IN_CODE/history.md",
+    "docs/process/NO_MACHINE_PATH_IN_CODE/refs.json",
     "docs/process/NO_POLLING/refs.json",
     "docs/process/ONE_AGENT_PER_JOB/history.md",
     "docs/process/ONE_AGENT_PER_JOB/refs.json",

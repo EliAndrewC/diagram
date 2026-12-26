@@ -54,6 +54,9 @@ the new passes showed in the profile; with the suspected rule switched off, the 
 most of the growth was the code (`F240/research.md`, R2). Run both legs in worktrees: one lacks the caches and rendered maps the
 coordinator's tree holds, so a leg there and a leg here are not alike.
 
+**Use a profile to find where the time is, and two timed runs to see what was saved.** A profiler charges its cost to whatever is called most:
+it valued one grid at 3 to 4 s where the runs showed 1.1.
+
 ## Shapes to look for
 
 Each cost a pass over a slow stage to learn. What a check or a placer owes its scans is `docs/process/OVERLAP_SCAN_INDEXED_ONCE/`.
@@ -75,6 +78,10 @@ Each cost a pass over a slow stage to learn. What a check or a placer owes its s
 - **A memo whose key reads everything is the scan it was meant to save.** Key it on a version the registry counts up at each write, and
   have the tests work the full key out again at each hit, so a write that forgot to count is caught. An index keyed by a value the caller
   varies is an index for each value.
+- **The same scan run again over ground that has not changed.** One map tried 511,519 seats, 64.6% of them already refused. A memory of
+  refusals took it from 21.0 to 14.5 s. Count the share of repeats first: on two maps with 3.1% and none, the same memory ran slower, and
+  below about a third it is a loss. It checks that nothing was taken away since, and forgets all when something was.
+- **A cache's key made of lengths, counts or an object's identity is a guess about what it holds**, and two such were wrong within a day.
 - **A search for the nearest.** Take the candidates in widening bands and stop when no nearer one can win.
 - **An index is not free.** Measure it against the scan, and count the work beneath a function's entry as well as its calls: a named count
   that falls while the total stands is work that moved.

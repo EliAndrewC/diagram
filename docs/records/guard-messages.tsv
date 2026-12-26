@@ -576,6 +576,7 @@ ed3e2de6cf41e13e	PASS	597	builder-confine-hooks	refuse	message-check a7c53f98db4
 ed867366c9bfb422	PASS	492	builder-stop-hooks	block	message-check ab60b686c55449c54		builder-stop: your own background work still runs: bhung (pid N). Stopping now
 edba516b24f6471a	PASS	664	claims-file-hooks	refuse	message-check a430dd1274c665e91		BLOCKED: the research claims sheet is not opened by hand (Read). Ask
 ee111d8def80a0e2	PASS	355	workflow-hooks	refuse	a066d53b0b706fa51		BLOCKED: an ad-hoc agent() call names no model and carries no SESSION_MODEL:
+ef0d9354174a1e38	PASS	420	guard-file-hooks	notice	a7f950663f4456696		This is the ROSTER OF ROLLED HAMLETS, and it is a GUARD
 ef13b9d3cc831c70	PASS	304	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: a make driven by a named makefile. This project's targets are
 ef2feb36444cb594	PASS	421	main-tree-hooks	refuse	a001e704fc37372c6		BLOCKED: this edit names a file of the mirror, <path> Main is
 ef61e1f3080925d4	PASS	157	context-cap-hooks	refuse	a428547a5cd4d6ca2		BLOCKED: SPLIT_OK with no reason. Put one in the prompt: SPLIT_OK="<why this

@@ -11,5 +11,5 @@
 
 <!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused -->
 Compile, test and lint through `make`, never a bare `cargo`: how is `gate/crates/rustc/`, and how the Rust is written is
-`docs/guidance/engine/rust-code.md`. An outside dependency's version is in `Cargo.toml` here, a crate naming it as
+`docs/process/rust-code.md`. An outside dependency's version is in `Cargo.toml` here, a crate naming it as
 `{ workspace = true }`; the crates under `guard/` and `embed/` alone name versions of their own.

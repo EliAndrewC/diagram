@@ -205,7 +205,7 @@ pub(crate) fn read_context(path: &str) -> Option<&'static str> {
         return None;
     }
     Some(if path.ends_with("/tests/rolls.py") {
-        "This is the ROSTER OF ROLLED HAMLETS, and it is a GUARD file: an edit to it is refused unless the edit itself contains `GUARD_EDIT_OK: <reason>`, the reason two or more words. Before adding a row, read docs/guidance/engine/test-cost.md, \"The gate rolls only what 100% coverage strictly needs\": the gate rolls a map only for engine lines no other roll reaches. Pack the assertion onto a roll already made, make it a unit test, or move the test to tests/soak/ before you add a roll."
+        "This is the ROSTER OF ROLLED HAMLETS, and it is a GUARD file: an edit to it is refused unless the edit itself contains `GUARD_EDIT_OK: <reason>`, the reason two or more words. Before adding a row, read docs/process/TEST_COST_EARNED/: the gate rolls a map only for engine lines no other roll reaches. Pack the assertion onto a roll already made, make it a unit test, or move the test to tests/soak/ before you add a roll."
     } else if makefile {
         "This is the project's Makefile or a scripts/make/ file it includes, a GUARD file. It takes no GUARD_EDIT_OK comment: before editing it, run make guard-edit FILE=<this file> WHY=\"<why this edit is legitimate>\"; put the reason in the commit message too. Say which you are doing: fixing a guard that fires on correct work, adding a guard or an operation, or making a guard stop blocking something you want."
     } else {

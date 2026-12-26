@@ -22,3 +22,4 @@ decisions they checked take microseconds once what `git` said is a value.
   - The named lists are `F491/kept-slow/`, one file a task, each row a test, its time and its reason.
   - Whether slow tests should run at a later stage is held for the GM's ruling, and whether a check should time a test as it is
     written is the process reviewer's to weigh. Until then a new slow test is found only by timing them all again.
+- **`shell_suite_real`: a mock hides the fault that only the real program shows**, and its price is fair where it is paid only when called for.

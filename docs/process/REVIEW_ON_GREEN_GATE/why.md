@@ -40,7 +40,7 @@ costs minutes, and reading the gate costs seconds.
 - `gate_as_typed`: what a change owes is asked at the landing or the feature's hour, so the gate has nothing to ask. A dry run, or a
   command that only mentions `make done`, is no gate. A turn's end is still held for a dispatch a guard refused and nobody answered:
   `REVIEW_OWED_ON_OCCASION.dispatch_answered`.
-  - A fault of the text: `make verify`'s first line and `docs/guidance/engine/loop.md` still say neither the gate nor the review runs
+  - A fault of the text: `make verify`'s first line and the engine guide's page on the loop (since gone) still said neither the gate nor the review runs
     alone.
 - `verify_prepares`: with the snapshot taken as the gate starts, the dispatch can follow the green at once. The commit holds only
   the files the named tasks' lines claim, and those given in `FILES=`, so nobody else's edit is judged. One review tree is kept, and

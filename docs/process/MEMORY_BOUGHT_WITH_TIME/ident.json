@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "checklist",
-      "what": "the table of docs/guidance/engine/performance/part-1.md, read before a render or the tests are made faster"
+      "what": "the table of docs/process/MEMORY_BOUGHT_WITH_TIME/why.md, read before a render or the tests are made faster"
     }
   ],
   "self_assessment": [

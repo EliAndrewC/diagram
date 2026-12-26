@@ -11,11 +11,14 @@
     }
   ],
   "named_by": [
-    "docs/guidance/engine/performance.md",
+    "docs/process/efficiency-tooling/part-3.md",
     "docs/process/map-work-checklist.md",
     "docs/process/performance-checklist.md",
+    "docs/process/when-a-fix-fails.md",
     "map-data/CLAUDE.md",
-    "rust/mode_a/src/caption_place/index.rs"
+    "rust/mode_a/src/caption_place/index.rs",
+    "rust/phases/src/field/landuse.rs",
+    "rust/phases/src/field/polder/creeks.rs"
   ],
   "names": [
     {

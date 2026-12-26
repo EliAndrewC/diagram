@@ -30,3 +30,14 @@ that takes the last of the memory stops them all.
 - **`undoing_put_to_gm`: a cap on how many run at once looks like an oversight** to a session asked for speed. It binds the trades in
   the table, not every change that uses memory; no source gives a reason for stopping there. The counts of `record_takes_turns` and
   `search_model_one`, and the memory given back, are not in the table.
+
+**The table of trades**, measured on the earlier renderer, 2026-10-04 and 05, by a sampler of the process tree every 50 ms:
+
+| trade, in `rust/mode_a/src/raster.rs` | memory it buys | time it costs | record |
+|---|---|---|---|
+| at most 3 tiles drawn at once (`TILE_WORKERS`) | the peak of a map of 20 households, ~970 to ~540 MB | 2.2 to 3.2 s | `specs/324-render-memory` |
+| each tile draws only its part of the map | ~540 to ~370 MB | ~0.3 s | `specs/326` R2, R4 |
+| at most 4 renderers a process (`RESVG_SLOTS`) | holds the peak at ~370 MB, which a faster cut of the lines had raised | none measured | `specs/327` R3 |
+
+Tried and not taken: finer tiles saved 10 to 20 MB more and broke the time bound (`326` R2, R3); cutting whole lines only saved 130 MB
+in place of 170 (`326` R4); a count of test workers chosen from the load as it stands, since the load moves too fast.

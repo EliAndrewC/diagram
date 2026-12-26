@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/guidance/engine/rust-code.md",
-      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code -->"
-    },
-    {
       "file": "docs/instructions/builder-report-format.md",
       "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->"
     },
@@ -26,6 +22,10 @@
       "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->"
     },
     {
+      "file": "docs/process/rust-code.md",
+      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code -->"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "citation": "// PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code"
     },
@@ -35,7 +35,6 @@
     }
   ],
   "named_by": [
-    "docs/guidance/engine/rust-code.md",
     "docs/instructions/builder-report-format.md",
     "docs/instructions/builder/common.md",
     "docs/instructions/builder/fix.md",
@@ -49,6 +48,7 @@
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/audits/red-first-dropped.md",
     "docs/process/reviewer-notes/part-17.md",
+    "docs/process/rust-code.md",
     "docs/records/review-ledger/2026-12-146.md",
     "map-data/CLAUDE.md",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
@@ -202,11 +202,11 @@
     },
     {
       "file": "docs/process/TESTS_WRITTEN_WITH_CODE/why.md",
-      "name": "docs/guidance/engine/rust-code.md"
+      "name": "docs/process/feature-work.md"
     },
     {
       "file": "docs/process/TESTS_WRITTEN_WITH_CODE/why.md",
-      "name": "docs/process/feature-work.md"
+      "name": "docs/process/rust-code.md"
     },
     {
       "file": "docs/process/TESTS_WRITTEN_WITH_CODE/why.md",
@@ -214,10 +214,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/guidance/engine/rust-code.md",
-      "rule": "TESTS_WRITTEN_WITH_CODE.run_with_the_code"
-    },
     {
       "file": "docs/instructions/builder-report-format.md",
       "rule": "TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first"
@@ -245,6 +241,10 @@
     {
       "file": "docs/instructions/builder/fix.md",
       "rule": "TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "rule": "TESTS_WRITTEN_WITH_CODE.run_with_the_code"
     },
     {
       "file": "map-data/CLAUDE.md",

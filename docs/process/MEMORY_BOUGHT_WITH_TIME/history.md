@@ -1,3 +1,10 @@
+## The table of trades comes here (2026-12-26, 503 T66)
+
+- **Weighed**: the table left in the engine's guide, which is going, against in this decision's reasons.
+- **Taken**: here, where `undoing_put_to_gm` sends its reader. The trades that went with the Python engine are left out: the stitch's child, the
+  maps drawn at once after a landing, and the test workers.
+- **Reopens**: the figures measured again on today's renderer.
+
 ## Fast, or fit to share (2026-09-07)
 
 - **Weighed**: a full run made as fast as one session could have it, against one that several sessions can run side by side.

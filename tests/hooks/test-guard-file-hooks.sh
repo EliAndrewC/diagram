@@ -130,7 +130,7 @@ check blocked "$ROSTER" "x" "Write"
 check ok "$ROSTER" "GUARD_EDIT_OK: adding a roll row to the roster"
 check ok "$ROOT/tests/test_rolls.py"   # the roster's TEST is ordinary source
 ctx=$(ev "$ROSTER" "" "Read" | "$HOOK" pretool 2>/dev/null)
-if ! seen ctx -q "roll-audit" && seen ctx -q "docs/guidance/engine/test-cost.md" && seen ctx -q "tests/soak/"; then
+if ! seen ctx -q "roll-audit" && seen ctx -q "docs/process/TEST_COST_EARNED/" && seen ctx -q "tests/soak/"; then
   echo "  ok      the Read of the roster names the doctrine and the exits, and no deleted command (feature 449 T225)"; PASS=$((PASS+1))
 else echo "  FAIL    the roster's Read-time context is missing the doctrine or the command: $ctx"; FAIL=$((FAIL+1)); fi
 # 451 T174: a guard file that is neither the Makefile nor the roster, since the Makefile takes its own context and so this case never

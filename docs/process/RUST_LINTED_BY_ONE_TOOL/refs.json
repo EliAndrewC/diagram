@@ -1,0 +1,58 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/rust-code.md",
+      "citation": "<!-- PROCESS: RUST_LINTED_BY_ONE_TOOL.exception_questioned -->"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "citation": "<!-- PROCESS: RUST_LINTED_BY_ONE_TOOL.expect_not_allow -->"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "citation": "<!-- PROCESS: RUST_LINTED_BY_ONE_TOOL.one_tool_each -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/rust-code.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/RUST_LINTED_BY_ONE_TOOL/CLAUDE.md",
+      "name": "docs/process/rust-code.md"
+    },
+    {
+      "file": "docs/process/RUST_LINTED_BY_ONE_TOOL/CLAUDE.md",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/RUST_LINTED_BY_ONE_TOOL/history.md",
+      "name": "496 T09"
+    },
+    {
+      "file": "docs/process/RUST_LINTED_BY_ONE_TOOL/history.md",
+      "name": "503 T66"
+    },
+    {
+      "file": "docs/process/RUST_LINTED_BY_ONE_TOOL/ident.json",
+      "name": "docs/process/rust-code.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/rust-code.md",
+      "rule": "RUST_LINTED_BY_ONE_TOOL.exception_questioned"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "rule": "RUST_LINTED_BY_ONE_TOOL.expect_not_allow"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "rule": "RUST_LINTED_BY_ONE_TOOL.one_tool_each"
+    }
+  ]
+}

@@ -1,3 +1,9 @@
+## The working of a derived list comes here (2026-12-26, 503 T66)
+
+- **Weighed**: left on the page about Rust code, against in this decision's reasons.
+- **Taken**: here; `repeating_list_derived` is unchanged. The GM's direction of 2026-08-16.
+- **Reopens**: a list of code that no length check meets.
+
 ## The bar becomes a refusal (2026-08-31, 173)
 
 - **Weighed**: the report of long files `make audit` printed, against a check that fails the gate and the push (the GM, 173

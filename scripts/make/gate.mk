@@ -1,6 +1,6 @@
 # The whole gate and what it runs: make done, make static, make quick, make verify, the push's conditions.
 
-rust-tooling:   ## [tests] every check, hook, gate and make target that reads Python's syntax tree or .py files has its row in docs/guidance/engine/rust-tooling.md, saying what it becomes in the Rust phases; a step of hooks-test (feature 443)
+rust-tooling:   ## [tests] every check, hook, gate and make target that reads Python's syntax tree or .py files has its row in rust/gate/crates/checks/rust-tooling.md, saying what it becomes in the Rust phases; a step of hooks-test (feature 443)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check rust-tooling
 
 # done runs every phase and reports every failure together, cheapest phase first.

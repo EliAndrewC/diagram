@@ -185,7 +185,7 @@ impl Lattice<'_> {
     // from each facing corner to the other plot's edge.
     //
     // Research:
-    //     the corridors measured - NONE: geometry, each column's sides read at the channels' own stations, a few hundred distances a block, no scan of plot against plot (`docs/guidance/engine/performance/part-1.md`)
+    //     the corridors measured - NONE: geometry, each column's sides read at the channels' own stations, a few hundred distances a block, no scan of plot against plot (`docs/process/OVERLAP_SCAN_INDEXED_ONCE/`)
     pub(super) fn narrowest(&self, grid: (usize, usize)) -> (f64, u64) {
         let (module, (row_gap, col_gap)) = (self.module, self.gaps);
         let pitch = module + row_gap;

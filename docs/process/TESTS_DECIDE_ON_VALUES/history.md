@@ -1,3 +1,9 @@
+## The suites that run the real thing (2026-08-26, 133 T22; placed 2026-12-26, 503 T66)
+
+- **Weighed**: a mock of `make`, git and the shell, against the real ones run seldom; and a decision of its own, against joined to this one.
+- **Taken**: `shell_suite_real`, joined: how far tests may run real programs is weighed as one question.
+- **Reopens**: a guard's suite whose time holds up the gate though little of what it tests changed.
+
 ## The code reads in one place and decides on values (2026-12-16, 491 D1)
 
 - **Weighed**: a plain description of the repository that the deciding code reads, or an interface over git that a test replaces.

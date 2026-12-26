@@ -1,0 +1,3 @@
+# at 65bb5e4119
+git grep -hE '#\[expect\(' -- 'rust/**/*.rs' | wc -l       # 698
+git grep -hE '#!?\[allow\(' -- 'rust/**/*.rs' | wc -l      # 42

@@ -67,3 +67,9 @@ A wrong finding has one of two shapes, and the remedy for one does nothing for t
 - **A correction that never settles is measuring wrongly.** One placer took items off its list as it seated them and another only walked
   its list, so the second reported its whole list as "did not fit", and each correction halved the request. When you add bookkeeping to a
   loop, look whether it consumes its list.
+
+## Is it broken, or only slow?
+
+- **A map drawing that seems to hang is probably slow**, by the shape in `docs/process/OVERLAP_SCAN_INDEXED_ONCE/`. Profile it before you search
+  the commits for the one that broke it: a search by timeout cannot tell broken from slow, and one spent an hour blaming a commit that
+  had done nothing.

@@ -20,7 +20,7 @@ const OPERATIVE: [&str; 8] = [
     "l7r/diagram/CLAUDE.md",
     "docs/guidance/maps/usage.md",
     "tests/CLAUDE.md",
-    "docs/guidance/engine/gate.md",
+    "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/CLAUDE.md",
     "docs/guidance/maps/migration-plan.md",
 ];
 

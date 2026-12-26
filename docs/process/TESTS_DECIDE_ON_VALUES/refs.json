@@ -2,23 +2,19 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/guidance/engine/rust-code.md",
-      "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started -->"
-    },
-    {
-      "file": "docs/guidance/engine/rust-code.md",
-      "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few -->"
-    },
-    {
-      "file": "docs/guidance/engine/rust-code.md",
+      "file": "docs/process/process-decisions/part-10.md",
       "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten -->"
     },
     {
-      "file": "docs/guidance/engine/test-cost.md",
+      "file": "docs/process/rust-code.md",
+      "citation": "5. **Does a unit test start a program?** <!-- PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started -->"
+    },
+    {
+      "file": "docs/process/rust-code.md",
       "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few -->"
     },
     {
-      "file": "docs/process/process-decisions/part-10.md",
+      "file": "docs/process/rust-code.md",
       "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten -->"
     },
     {
@@ -55,16 +51,21 @@
     }
   ],
   "named_by": [
-    "docs/guidance/engine/rust-code.md",
-    "docs/guidance/engine/test-cost.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
+    "docs/process/OUTSIDE_SERVICE_TESTED_ON_RESPONSES/CLAUDE.md",
+    "docs/process/OUTSIDE_SERVICE_TESTED_ON_RESPONSES/history.md",
+    "docs/process/OUTSIDE_SERVICE_TESTED_ON_RESPONSES/refs.json",
+    "docs/process/TEST_COST_EARNED/CLAUDE.md",
+    "docs/process/TEST_COST_EARNED/history.md",
+    "docs/process/TEST_COST_EARNED/refs.json",
     "docs/process/process-decisions/part-10.md",
     "docs/process/question-lists/checks.md",
+    "docs/process/rust-code.md",
     "rust/guard/guide/04-writing-a-guard.md",
     "rust/guard/shared/held_git/src/lib.rs",
     "rust/guard/shared/held_git/src/state.rs",
@@ -94,6 +95,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "133 T22"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "477 T647"
     },
     {
@@ -110,11 +115,15 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "503 T66"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "528 T46"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
-      "name": "docs/guidance/engine/rust-code.md"
+      "name": "docs/process/rust-code.md"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
@@ -563,23 +572,19 @@
   ],
   "rules": [
     {
-      "file": "docs/guidance/engine/rust-code.md",
-      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
-    },
-    {
-      "file": "docs/guidance/engine/rust-code.md",
-      "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
-    },
-    {
-      "file": "docs/guidance/engine/rust-code.md",
+      "file": "docs/process/process-decisions/part-10.md",
       "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
-      "file": "docs/guidance/engine/test-cost.md",
+      "file": "docs/process/rust-code.md",
+      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "docs/process/rust-code.md",
       "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
     },
     {
-      "file": "docs/process/process-decisions/part-10.md",
+      "file": "docs/process/rust-code.md",
       "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {

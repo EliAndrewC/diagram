@@ -1,3 +1,10 @@
+## Six ways a check was found blind, from the engine's guide (2026-12-26, 503 T66)
+
+- **Weighed**: the lessons left in the engine guide, against rules of this decision or of one of their own.
+- **Taken**: `declaration_asserted`, `threshold_from_world`, `several_directions`, `path_from_root`, `bad_sheets_kept` and
+  `escape_spares_its_test`, here: each is a way a check judges nothing and passes, and a change to one weighs `subjects_counted` again.
+- **Reopens**: a check found blind in a seventh way.
+
 ## The floors of the scans of the repository (2026-12-25, 528 T68)
 
 - **Weighed**: where the floors belong: this decision, or one of the scans' own; and a floor above one, against failing only where a scan

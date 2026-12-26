@@ -75,12 +75,20 @@
       "name": "docs/process/map-work-checklist.md"
     },
     {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/CLAUDE.md",
+      "name": "tests/fixtures"
+    },
+    {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
       "name": "491 T30"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
       "name": "503 T44"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
+      "name": "503 T66"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",

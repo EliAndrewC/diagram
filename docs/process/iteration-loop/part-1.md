@@ -163,7 +163,7 @@ different tool, noted, not pursued.
 
 ## The quick-test audit (GM 2026-08-26, feature 133 T19-T21) - every test above 0.3 s, and the call made on it
 
-The principles applied, in the order they were learned today (`docs/guidance/engine/test-cost.md`, "A test earns its time"):
+The principles applied, in the order they were learned today (`docs/process/TEST_COST_EARNED/`):
 
 1. **Fixture size**: the smallest field, canvas or grid that shows the property (a 1- or 2-fan comb, not 5; a 600 px near-ring grid, not 1,000).
 2. **Products become axes; sweeps become documented subsets** with the full form under `EXHAUSTIVE=1` and the last exhaustive green in the docstring.

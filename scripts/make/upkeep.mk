@@ -47,7 +47,7 @@ audit:          ## [project] how the gate has actually been used - every run and
 	@printf '  A file over the bar FAILS `make lint`, and so `make done` and the push. The one way out\n'
 	@printf '  is the ordered-data carve-out, stated IN the file as `FILE_SIZE_OK: <reason>` and\n'
 	@printf '  listed above with its reason - a carve-out nobody can enumerate is one nobody revisits.\n'
-	@printf '  If the bulk is a roster restating code elsewhere, DERIVE it, do not split (docs/guidance/engine/rust-code.md).\n\n'
+	@printf '  If the bulk is a roster restating code elsewhere, DERIVE it, do not split (docs/process/FILE_LINE_CAP/why.md).\n\n'
 	@printf '\033[1mFiles allowed to carry a conflict triple\033[0m (feature 241 - the file-level exemption)\n'
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check conflict --list .
 	@printf '  Declaring it makes the WHOLE file invisible to the hook and to the backstop, so a real\n'

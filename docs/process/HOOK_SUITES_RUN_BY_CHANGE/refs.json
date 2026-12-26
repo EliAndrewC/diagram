@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/guidance/engine/test-cost.md",
-      "citation": "<!-- PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone -->"
-    },
-    {
       "file": "rust/guard/guide/04-writing-a-guard.md",
       "citation": "<!-- PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused -->"
     },
@@ -71,7 +67,6 @@
     }
   ],
   "named_by": [
-    "docs/guidance/engine/test-cost.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/history.md",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/CHECK_PROVEN_TO_FIRE/refs.json",
@@ -85,6 +80,7 @@
     "docs/process/RED_BATCH_SEARCH/history.md",
     "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/RED_BATCH_SEARCH/why.md",
+    "docs/process/TESTS_DECIDE_ON_VALUES/CLAUDE.md",
     "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
     "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
     "docs/process/TESTS_WRITTEN_WITH_CODE/refs.json",
@@ -258,10 +254,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/guidance/engine/test-cost.md",
-      "rule": "HOOK_SUITES_RUN_BY_CHANGE.affected_alone"
-    },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.green_kept_by_content"

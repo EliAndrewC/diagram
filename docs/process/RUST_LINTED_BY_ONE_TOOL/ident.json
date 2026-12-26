@@ -1,0 +1,22 @@
+{
+  "label": "CONVENTION",
+  "summary": "Rust is checked by one linter and one formatter, and an exception to them gives its reason and ends with its need",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "an exception found standing after its need went, or a fault that clippy cannot see and another linter can"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "docs/process/rust-code.md, \"Asked of new Rust code\", question 1"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the exceptions of each form under rust/, counted by the searches in a run's commands.txt"
+    }
+  ]
+}

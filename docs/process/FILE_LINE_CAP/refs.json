@@ -2,16 +2,16 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/guidance/engine/rust-code.md",
-      "citation": "<!-- PROCESS: FILE_LINE_CAP.over_bar_refused -->"
-    },
-    {
-      "file": "docs/guidance/engine/rust-code.md",
-      "citation": "<!-- PROCESS: FILE_LINE_CAP.repeating_list_derived -->"
-    },
-    {
       "file": "docs/process/efficiency-tooling/part-4.md",
       "citation": "<!-- PROCESS: FILE_LINE_CAP.over_bar_refused -->"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "citation": "<!-- PROCESS: FILE_LINE_CAP.over_bar_refused -->"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "citation": "<!-- PROCESS: FILE_LINE_CAP.repeating_list_derived -->"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/file_scale.rs",
@@ -91,7 +91,6 @@
     }
   ],
   "named_by": [
-    "docs/guidance/engine/rust-code.md",
     "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
     "docs/process/CODE_COMMENT_SAYS_WHY/refs.json",
     "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
@@ -106,6 +105,7 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/efficiency-tooling/part-4.md",
+    "docs/process/rust-code.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -124,10 +124,6 @@
     "scripts/make/upkeep.mk"
   ],
   "names": [
-    {
-      "file": "docs/process/FILE_LINE_CAP/CLAUDE.md",
-      "name": "docs/guidance/engine/rust-code.md"
-    },
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
       "name": "scripts/make"
@@ -167,6 +163,10 @@
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
       "name": "496 T28"
+    },
+    {
+      "file": "docs/process/FILE_LINE_CAP/history.md",
+      "name": "503 T66"
     },
     {
       "file": "docs/process/FILE_LINE_CAP/history.md",
@@ -215,14 +215,6 @@
   ],
   "rules": [
     {
-      "file": "docs/guidance/engine/rust-code.md",
-      "rule": "FILE_LINE_CAP.over_bar_refused"
-    },
-    {
-      "file": "docs/guidance/engine/rust-code.md",
-      "rule": "FILE_LINE_CAP.repeating_list_derived"
-    },
-    {
       "file": "docs/process/claims-index.json",
       "rule": "FILE_LINE_CAP.every_language_read"
     },
@@ -249,6 +241,14 @@
     {
       "file": "docs/process/efficiency-tooling/part-4.md",
       "rule": "FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "rule": "FILE_LINE_CAP.over_bar_refused"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "rule": "FILE_LINE_CAP.repeating_list_derived"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/file_scale.rs",

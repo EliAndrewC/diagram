@@ -1,4 +1,4 @@
-// The Rust crates' checks (`docs/guidance/engine/rust-tooling.md`: "lint", "format", "function cap"). Lint is clippy with
+// The Rust crates' checks (`rust/gate/crates/checks/rust-tooling.md`: "lint", "format", "function cap"). Lint is clippy with
 // `-D warnings` over each crate alone (`--no-deps`), the crates' `[lints.clippy]` denying `all` and `pedantic`; format is rustfmt;
 // test is `cargo test`; cover is 100% of a crate's lines by its own tests, `cargo llvm-cov`. With no crate there is no work.
 //

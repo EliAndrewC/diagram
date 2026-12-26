@@ -2,20 +2,20 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/guidance/engine/rust-code.md",
-      "citation": "<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.hundred_line_cap -->"
-    },
-    {
-      "file": "docs/guidance/engine/rust-code.md",
-      "citation": "<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps -->"
-    },
-    {
       "file": "docs/instructions/builder/common.md",
       "citation": "<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps -->"
     },
     {
       "file": "docs/instructions/builder/fixup.md",
       "citation": "<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.asked_of_the_mender -->"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "citation": "<!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps -->"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "citation": "harms it more than length does. <!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.hundred_line_cap -->"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/fn_length.rs",
@@ -64,7 +64,6 @@
   ],
   "named_by": [
     "clippy.toml",
-    "docs/guidance/engine/rust-code.md",
     "docs/instructions/builder/common.md",
     "docs/instructions/builder/fixup.md",
     "docs/process/FILE_LINE_CAP/CLAUDE.md",
@@ -75,6 +74,7 @@
     "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/ident.json",
     "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
+    "docs/process/rust-code.md",
     "docs/records/review-ledger/2026-12-147.md",
     "rust/Cargo.toml",
     "rust/gate/crates/rustc/src/rustc/fn_length.rs",
@@ -158,14 +158,6 @@
       "rule": "FUNCTION_SPLIT_BY_STEPS.hundred_line_cap"
     },
     {
-      "file": "docs/guidance/engine/rust-code.md",
-      "rule": "FUNCTION_SPLIT_BY_STEPS.hundred_line_cap"
-    },
-    {
-      "file": "docs/guidance/engine/rust-code.md",
-      "rule": "FUNCTION_SPLIT_BY_STEPS.split_by_steps"
-    },
-    {
       "file": "docs/instructions/builder/common.md",
       "rule": "FUNCTION_SPLIT_BY_STEPS.split_by_steps"
     },
@@ -180,6 +172,14 @@
     {
       "file": "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/CLAUDE.md",
       "rule": "FUNCTION_SPLIT_BY_STEPS.hundred_line_cap"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.hundred_line_cap"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "rule": "FUNCTION_SPLIT_BY_STEPS.split_by_steps"
     },
     {
       "file": "rust/Cargo.toml",

@@ -1,0 +1,22 @@
+{
+  "label": "CONVENTION",
+  "summary": "Code that talks to an outside service is tested on real responses, saved",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a real response that broke code whose tests passed"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "docs/process/rust-code.md, \"Asked of new Rust code\", question 2"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the folders of fixtures under rust/, counted by the search in a run's commands.txt"
+    }
+  ]
+}

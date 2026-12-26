@@ -11,3 +11,8 @@ breaks its tier.
 - **`each_value_shown`: a cohort proves only the values that happened to roll.** One of two forms of village lane ran every lane
   beside the next, so none could ever meet: it could not have worked on any seed, and the other form came out fine. What each
   value makes impossible is asked before the pass rate is read.
+- **`reference_then_pool`: a task that says only "make it work" is closed on one map**, with the rest of the pool unseen.
+- **`one_command_picks_scope`: the choice was got wrong by its own author within six hours** of two commands standing.
+- **`batch_checked_once`: a check of the whole costs the same** after one rule as after five.
+- **`rule_tried_on_every_map`: the right form flags the faulty things and spares every good one**, and one run shows which form does. The
+  rule on footbridges met its odd cases in one pass so, and not in five.

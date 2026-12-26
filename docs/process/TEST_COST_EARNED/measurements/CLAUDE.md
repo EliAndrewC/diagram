@@ -1,0 +1,2 @@
+- The test files under `rust/phases` that name the driver's roll: a run's `commands.txt`.
+- The bound: a file may roll once or many times, or name the roll and make none.
