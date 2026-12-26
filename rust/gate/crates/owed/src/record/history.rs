@@ -4,6 +4,8 @@
 use std::collections::HashSet;
 use std::path::Path;
 
+use l7r_text::map_data;
+
 use crate::record::repo::git;
 
 // A commit that touched some of the files asked about.
@@ -31,7 +33,9 @@ pub fn touching(root: &Path, names: &[String]) -> Vec<Touch> {
         "HEAD",
         "--",
     ];
-    args.extend(names.iter().map(String::as_str));
+    // a file of the map data's folder is asked for by both its names, and told by the one the code uses
+    let asked = map_data::both(names);
+    args.extend(asked.iter().map(String::as_str));
     git(root, &args)
         .split('\0')
         .filter_map(|entry| {
@@ -40,7 +44,7 @@ pub fn touching(root: &Path, names: &[String]) -> Vec<Touch> {
             Some(Touch {
                 rev: rev.to_owned(),
                 at: at.parse().ok()?,
-                names: lines.map(str::to_owned).collect(),
+                names: lines.map(|l| map_data::named(l).into_owned()).collect(),
             })
         })
         .collect()

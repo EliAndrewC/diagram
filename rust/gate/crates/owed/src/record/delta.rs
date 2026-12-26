@@ -9,6 +9,8 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use l7r_text::map_data;
+
 use super::history::{touching, Touch};
 use super::modals::MODALS;
 use super::repo::{cat_blobs, git, git_show, universal, Fail};
@@ -88,6 +90,76 @@ fn filtered(text: &str, specs: &[&str]) -> String {
     text.lines()
         .filter(|l| specs.iter().any(|s| under(l, s)))
         .fold(String::new(), |out, l| out + l + "\n")
+}
+
+// What `git diff --name-status --no-renames base [head] -- specs` prints, each file by the name the code uses. Between a side with the
+// map data's folder at one path and a side with it at the other, git tells each of its files twice, deleted at the one and added at the
+// other. Only then is it asked for the blobs too, which say what changed ([`by_name`]).
+fn status_by_name(
+    root: &Path,
+    base: &str,
+    head: Option<&str>,
+    specs: &[String],
+) -> Result<String, Fail> {
+    let ask = |form: &[&str]| {
+        let mut args = vec!["diff", "--no-renames"];
+        args.extend(form);
+        args.push(base);
+        args.extend(head);
+        args.push("--");
+        args.extend(specs.iter().map(String::as_str));
+        ran(root, &args)
+    };
+    let told = ask(&["--name-status"])?;
+    let rows: Vec<(&str, &str)> = told.lines().filter_map(|l| l.split_once('\t')).collect();
+    let paths: HashSet<&str> = rows.iter().map(|(_, path)| *path).collect();
+    let twice = |path: &str| {
+        let name = map_data::named(path);
+        name != path && paths.contains(&*name)
+    };
+    if rows.iter().any(|(_, path)| twice(path)) {
+        return Ok(by_name(&ask(&["--raw", "--no-abbrev"])?));
+    }
+    Ok(rows.iter().fold(String::new(), |text, (code, path)| {
+        text + code + "\t" + &map_data::named(path) + "\n"
+    }))
+}
+
+// The `<code>\t<path>` lines of a raw diff, a file told at both paths of the map data's folder once: left out where both sides hold the
+// same blob, and `M` where they do not, or where git gives no blob for an edited working copy.
+fn by_name(raw: &str) -> String {
+    let mut out: Vec<Option<(&str, String, [&str; 2])>> = Vec::new();
+    let mut seen: HashMap<String, usize> = HashMap::new();
+    for line in raw.lines() {
+        let Some((head, path)) = line.split_once('\t') else {
+            continue;
+        };
+        let told: Vec<&str> = head.split(' ').collect();
+        let [_, _, was, now, code] = told[..] else {
+            continue;
+        };
+        let path = map_data::named(path).into_owned();
+        let pair = seen.get(&path).copied().and_then(|at| {
+            let (first, _, blobs) = out[at].as_ref()?;
+            let same = match (*first, code) {
+                ("A", "D") => blobs[1] == was,
+                ("D", "A") => blobs[0] == now,
+                _ => return None,
+            };
+            Some((at, same))
+        });
+        if let Some((at, same)) = pair {
+            out[at] = (!same).then(|| ("M", path, [was, now]));
+        } else {
+            seen.insert(path.clone(), out.len());
+            out.push(Some((code, path, [was, now])));
+        }
+    }
+    out.into_iter()
+        .flatten()
+        .fold(String::new(), |text, (code, path, _)| {
+            text + code + "\t" + &path + "\n"
+        })
 }
 
 impl Delta {
@@ -240,8 +312,16 @@ impl Delta {
         let mut args = vec!["diff", "--name-only", base];
         args.extend(head);
         args.push("--");
-        args.extend(specs);
-        ran(&self.root, &args)
+        let asked = map_data::both(specs);
+        args.extend(asked.iter().map(String::as_str));
+        // over the map data's move git may tell a file at both its paths, or as a rename where nothing in it changed: each is told
+        // once, and only one that differs
+        let told = map_data::named_lines(&ran(&self.root, &args)?);
+        let told: HashSet<&str> = told.lines().collect();
+        Ok(names
+            .lines()
+            .filter(|l| told.contains(l))
+            .fold(String::new(), |out, l| out + l + "\n"))
     }
 
     // Every path that differs between `base` and the working tree under `specs` ([`Self::WATCHED`]), a renamed file's old path among them.
@@ -260,7 +340,8 @@ impl Delta {
             .collect())
     }
 
-    // `git diff --name-status --no-renames base [head] -- WATCHED`, asked once for each pair. Where git fails inside a repository (a corrupt
+    // What `git diff --name-status --no-renames base [head] -- WATCHED` prints, asked once for each pair, a file of the map data's folder
+    // by the name the code uses ([`by_name`]). Where git fails inside a repository (a corrupt
     // index) it is a refusal; where there is no repository at all there is nothing to judge, so it is empty. Which of the two it is,
     // `rev-parse --git-dir` says, asked only after a failed diff.
     fn status(&mut self, base: &str, head: Option<&str>) -> Result<&str, Fail> {
@@ -268,17 +349,15 @@ impl Delta {
         self.status
             .entry((base.to_owned(), head.map(str::to_owned)))
             .or_insert_with(|| {
-                let mut args = vec!["diff", "--name-status", "--no-renames", base];
-                args.extend(head);
-                args.push("--");
-                args.extend(Self::WATCHED);
-                ran(root, &args).or_else(|refused| {
-                    if ran(root, &["rev-parse", "--git-dir"]).is_ok() {
-                        Err(refused)
-                    } else {
-                        Ok(String::new())
-                    }
-                })
+                status_by_name(root, base, head, &map_data::both(&Self::WATCHED)).or_else(
+                    |refused| {
+                        if ran(root, &["rev-parse", "--git-dir"]).is_ok() {
+                            Err(refused)
+                        } else {
+                            Ok(String::new())
+                        }
+                    },
+                )
             })
             .as_deref()
             .map_err(Clone::clone)
@@ -292,7 +371,7 @@ impl Delta {
         let root = &self.root;
         let all = self
             .others
-            .get_or_insert_with(|| l7r_base::untracked::lines(root));
+            .get_or_insert_with(|| map_data::named_lines(&l7r_base::untracked::lines(root)));
         filtered(all, specs)
     }
 
@@ -303,12 +382,13 @@ impl Delta {
         self.flagged
             .get_or_insert_with(|| {
                 let mut args = vec!["ls-files", "-v", "--"];
-                args.extend(Self::LISTED);
+                let asked = map_data::both(&Self::LISTED);
+                args.extend(asked.iter().map(String::as_str));
                 ran(root, &args).map(|out| {
                     out.lines()
                         .filter_map(|l| l.split_once(' '))
                         .filter(|(tag, _)| *tag != "H")
-                        .map(|(_, path)| path.to_owned())
+                        .map(|(_, path)| map_data::named(path).into_owned())
                         .collect()
                 })
             })
@@ -320,9 +400,10 @@ impl Delta {
         let root = &self.root;
         self.trees.entry(rev.to_owned()).or_insert_with(|| {
             let mut args = vec!["ls-tree", "-r", "--name-only", rev, "--"];
-            args.extend(Self::LISTED);
+            let asked = map_data::both(&Self::LISTED);
+            args.extend(asked.iter().map(String::as_str));
             Tree {
-                listing: git(root, &args),
+                listing: map_data::named_lines(&git(root, &args)),
                 blobs: HashMap::new(),
             }
         })

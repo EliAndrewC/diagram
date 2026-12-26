@@ -5,7 +5,9 @@ use std::process::{Command, ExitStatus, Output};
 
 use super::Delta;
 use crate::record::repo::git;
-use crate::record::testkit::{commit, edit_everything, held, put, PAGE};
+use crate::record::testkit::{
+    commit, edit_everything, held, move_map_data, put, record, PAGE, WELL,
+};
 
 mod e2e;
 
@@ -334,4 +336,57 @@ fn a_revision_s_words_are_read_once_and_another_s_apart() {
         });
     }
     assert_eq!(read, ["a", "b"]);
+}
+
+// The map data's folder moved between the base and now: a file the move alone touched owes nothing, and one edited, added or deleted is
+// told once, by the name the code uses, whether it is committed or not. Catches a listing that comes back empty at the old path, and
+// a move that reads as every file deleted and added.
+#[test]
+fn over_the_map_data_s_move_each_file_is_told_once_by_its_old_name() {
+    let root = record("delta-moved");
+    let base = git(&root, &["rev-parse", "HEAD"]).trim().to_owned();
+    let listed = Delta::new(&root).listing(&base, &Delta::LISTED);
+    let after = move_map_data(&root);
+    let mut delta = Delta::new(&root);
+    assert_eq!(delta.changed(&base, None, &Delta::WATCHED).unwrap(), "");
+    assert_eq!(delta.moved(&base, Some(&after)).unwrap().len(), 0);
+    assert_eq!(delta.listing(&after, &Delta::LISTED), listed);
+    let at = |name: &str| format!("l7r/diagram/interactive/assets/modals/hamlet/{name}.md");
+    let new = |name: &str| at(name).replace("l7r/diagram", "map-data");
+    put(&root, &new("well"), "About: altered.\n");
+    std::fs::remove_file(root.join(new("notice-board"))).unwrap();
+    put(&root, &new("untracked"), "About: new.\n");
+    let mut delta = Delta::new(&root);
+    let hold = |names: &str| {
+        let mut names: Vec<String> = names.lines().map(str::to_owned).collect();
+        names.sort();
+        names
+    };
+    let two = [at("notice-board"), at("well")];
+    assert_eq!(
+        hold(&delta.changed(&base, None, &Delta::WATCHED).unwrap()),
+        two
+    );
+    assert_eq!(
+        hold(&delta.changed(&after, None, &Delta::WATCHED).unwrap()),
+        two
+    );
+    assert_eq!(delta.others(&Delta::WATCHED), at("untracked") + "\n");
+    let read = delta.texts(&base, &[WELL.to_owned()]);
+    assert!(!read[0].is_empty() && !read[0].contains("altered"));
+    // committed, with a file added: an addition and a deletion could pair as a rename, so the narrow diff runs itself
+    let last = commit(&root, "edited");
+    let told = Delta::new(&root).changed(&base, Some(&last), &Delta::WATCHED);
+    assert_eq!(
+        hold(&told.unwrap()),
+        [at("notice-board"), at("untracked"), at("well")]
+    );
+    let back = Delta::new(&root).changed(&last, Some(&base), &Delta::WATCHED);
+    assert_eq!(
+        hold(&back.unwrap()),
+        [at("notice-board"), at("untracked"), at("well")]
+    );
+    // a file git is told not to compare is found at its new place
+    git(&root, &["update-index", "--assume-unchanged", &new("well")]);
+    assert!(Delta::new(&root).moved(&last, None).unwrap().contains(WELL));
 }

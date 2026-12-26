@@ -414,3 +414,13 @@ fn a_split_procedure_document_s_part_carries_its_form_problems_and_its_base() {
     assert_eq!(got.len(), 1, "{got:?}");
     assert!(got[0].starts_with("docs/guidance/maps/buildings.md:14 Deep: no claim"));
 }
+
+// Catches a base from after the map data's move that is unpacked with a link to nothing.
+#[test]
+fn a_base_tree_with_the_map_data_moved_holds_its_files() {
+    let root = crate::record::testkit::record("claims-report-moved");
+    crate::record::testkit::move_map_data(&root);
+    let into = crate::checks::scratch("claims-report-moved-base");
+    base_tree(&root, "HEAD", &into).unwrap();
+    assert!(into.join(crate::record::testkit::WELL).is_file());
+}

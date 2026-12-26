@@ -766,6 +766,7 @@ fn the_landing_engine_is_the_old_codeid_list() {
         "rust/Cargo.toml",
         "rust/gate/Cargo.lock",
         "l7r/diagram/buildings/types.json",
+        "map-data/buildings/types.json",
     ] {
         assert!(is_landing_engine(yes), "{yes}");
     }
@@ -773,6 +774,7 @@ fn the_landing_engine_is_the_old_codeid_list() {
         "scripts/land.py",
         "l7r/diagram/a.md",
         "l7r/diagram/knobs.json",
+        "map-data/knobs.json",
         "rust/gate/CLAUDE.md",
         "pool/a.py",
         "pool/a.md",

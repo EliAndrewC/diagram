@@ -8,6 +8,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_hooks::guards::house_style_hooks::americanize;
+use l7r_text::map_data;
 use serde_json::{json, Map, Value};
 
 use crate::logs::{one_line, one_line_utf8};
@@ -67,7 +68,7 @@ fn relpath(path: &str, root: &str, cwd: &Path) -> String {
 pub(super) fn page_dir_for(rel: &str) -> Option<String> {
     if let Some(stem) = rel
         .strip_suffix(".json")
-        .filter(|_| rel.ends_with(GLOSSARY))
+        .filter(|_| map_data::both(&[GLOSSARY]).iter().any(|g| rel.ends_with(g)))
     {
         return Some(stem.to_owned());
     }

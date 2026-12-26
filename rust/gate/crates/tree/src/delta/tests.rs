@@ -56,6 +56,7 @@ fn every_path_kind_is_pinned() {
         // the building types' declaration, which the building-map engine draws every compound from and the pool walk tells every
         // sheet's tier by
         "l7r/diagram/buildings/types.json",
+        "map-data/buildings/types.json",
     ] {
         assert!(is_engine(path), "{path}");
     }

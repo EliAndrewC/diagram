@@ -33,6 +33,15 @@ pub fn commit(root: &Path, msg: &str) -> String {
     git(root, &["rev-parse", "HEAD"])
 }
 
+// The map data's folder of `root` moved to its new place with the link left at the old one, and committed: the commit. The repository is
+// one git made ([`record`]), since the git held in memory knows no link.
+pub fn move_map_data(root: &Path) -> String {
+    use l7r_text::map_data::{NEW, OLD};
+    std::fs::rename(root.join(OLD), root.join(NEW)).unwrap();
+    std::os::unix::fs::symlink("../map-data", root.join(OLD)).unwrap();
+    commit(root, "the map data moved")
+}
+
 pub const PAGE: &str = "research/questions/0094-trade.html";
 pub const NOTES: &str = "research/questions/0094-trade.notes.html";
 pub const DRAWING: &str = "research/questions/0094-trade.drawing.html";

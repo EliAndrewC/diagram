@@ -28,6 +28,10 @@ fn words(w: &[&str]) -> Vec<String> {
 fn a_file_is_of_its_kind_and_no_other_is_merged_by_key() {
     assert_eq!(kind(MESSAGES), Some(Kind::Rows { heading: true }));
     assert_eq!(kind("specs/queue.txt/notes.md"), None);
+    for folder in ["l7r/diagram", "map-data"] {
+        let glossary = format!("{folder}/interactive/assets/glossary.json");
+        assert_eq!(kind(&glossary), Some(Kind::Object), "{glossary}");
+    }
     assert_eq!(merged("queue.txt", ["", "", ""]), None);
 }
 

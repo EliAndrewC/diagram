@@ -47,7 +47,7 @@ const BETWEEN_DIFF_LINES: usize = 1500;
 static ROUTES: LazyLock<Regex> = LazyLock::new(|| pyre(r"(?i)\broutes?\b|\bregress"));
 static MAP_WORDS: LazyLock<Regex> = LazyLock::new(|| {
     pyre(
-        r"(?i)\bmaps?\b|\bseeds?\b|\bcohorts?\b|\bpool\b|\binashiro\b|\.gen\.py|l7r/diagram/|\bhamlets?\b|\bvillages?\b",
+        r"(?i)\bmaps?\b|\bseeds?\b|\bcohorts?\b|\bpool\b|\binashiro\b|\.gen\.py|l7r/diagram/|\bmap-data/|\bhamlets?\b|\bvillages?\b",
     )
 });
 static NAMED: LazyLock<Regex> =

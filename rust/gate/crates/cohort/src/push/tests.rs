@@ -73,6 +73,7 @@ fn each_gate_judges_every_path_its_own_constants_name() {
         covered("claims", "rust/phases/src/sink.rs")
             && covered("claims", "rust/mode_a/src/lib.rs")
             && covered("claims", "docs/guidance/maps/building-programs.md")
+            && covered("claims", "map-data/buildings/types.json")
     );
     // a split procedure document's parts, which the claims tools read whole under its path
     assert!(
@@ -85,11 +86,13 @@ fn each_gate_judges_every_path_its_own_constants_name() {
         "l7r/diagram/interactive/assets/modals",
         "l7r/diagram/interactive/classes",
         "l7r/diagram/interactive/compound_kinds",
+        "map-data/interactive/assets/modals",
     ] {
         assert!(covered("entry", p), "{p}");
     }
     for p in [
         "l7r/diagram/x/law.py",
+        "map-data/buildings/types.json",
         "pool/hamlets/m/m.json",
         "pool/hamlets/m/m.gen.py",
     ] {

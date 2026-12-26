@@ -165,6 +165,7 @@ fn a_drawing_is_drawn_from_its_engines_sources_and_specs_alone() {
         "l7r/diagram/knobs.json",
         "legacy-hand-authored-pool/hamlets/h/h.json",
         "pool/legacy/hamlets/h/h.json",
+        "map-data/knobs.json",
         "specs/462-efficiency-backlog/tasks.md",
     ] {
         assert!(!super::drawn_from(p), "{p}");
@@ -177,6 +178,7 @@ fn a_drawing_is_drawn_from_its_engines_sources_and_specs_alone() {
         "rust/Cargo.lock",
         "pool/hamlets/sawada/sawada.spec.json",
         "l7r/diagram/buildings/types.json",
+        "map-data/buildings/types.json",
     ] {
         assert!(super::drawn_from(p), "{p}");
     }

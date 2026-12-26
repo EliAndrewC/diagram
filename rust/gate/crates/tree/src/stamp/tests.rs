@@ -517,19 +517,21 @@ fn a_byte_hashed_area_is_a_pattern_and_keeps_the_old_answer_on_the_shared_root()
     for path in [
         "l7r/diagram/interactive/classes/not-on-disk.py",
         "l7r/diagram/interactive/assets/x.css",
+        "map-data/interactive/assets/x.css",
         concat!("research", "/anything.html"),
     ] {
-        assert!(in_raw_area(&dir, path), "{path}");
+        assert!(in_raw_area(path), "{path}");
     }
     for path in [
         // the browser area names no `.py`
         "l7r/diagram/interactive/page.py",
+        "map-data/interactive/page-drawing.md",
         "l7r/diagram/ci/delta.py",
         "docs/x.md",
         "tests/full/interactive/page_browser/test_x.py",
         "l7r/diagram/interactive/classes/a.txt",
     ] {
-        assert!(!in_raw_area(&dir, path), "{path}");
+        assert!(!in_raw_area(path), "{path}");
     }
 }
 
@@ -746,4 +748,29 @@ fn a_stamp_for_one_attempt_is_read_by_no_other() {
     assert_eq!(codes(Some("lane-1-2")), (1, 1));
     assert_eq!(at(&["--write", "diagram"], Some("lane-1-3")).code, 0);
     assert_eq!(codes(None), (0, 0));
+}
+
+// Catches an area that finds no file of the map data's folder once it has moved, whose key an edit there would leave as it is.
+// Asserts PUSH_NEEDS_GREEN_GATE.unstamped_refused.
+#[test]
+fn an_area_holds_the_map_data_s_files_at_their_new_place() {
+    let dir = repo("moved");
+    let files = [
+        "map-data/buildings/types.json",
+        "map-data/interactive/assets/x.css",
+    ];
+    for file in files {
+        put(&dir, file, "{}\n");
+    }
+    std::fs::create_dir_all(dir.join("l7r")).unwrap();
+    std::os::unix::fs::symlink("../map-data", dir.join("l7r/diagram")).unwrap();
+    commit(&dir);
+    for (area, file) in [
+        ("diagram", files[0]),
+        ("page", files[1]),
+        ("browser", files[1]),
+    ] {
+        let held = area_files(&dir, area_named(area).unwrap()).unwrap();
+        assert!(held.contains(&dir.join(file)), "{area}: {held:?}");
+    }
 }

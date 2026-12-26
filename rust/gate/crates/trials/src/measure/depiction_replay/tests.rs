@@ -115,3 +115,31 @@ fn a_record_that_cannot_be_read_or_written() {
         1
     );
 }
+
+// Catches a replay that ends at the map data's move, or that takes the move for an edit of every pop-up.
+#[test]
+fn an_edit_is_counted_on_both_sides_of_the_map_data_s_move() {
+    let root = crate::record::testkit::record("depiction-replay-moved");
+    let since = |root: &std::path::Path| {
+        let said = cli(&args(&["--since", "2000-01-01"]), root);
+        let got: Value = serde_json::from_str(&said.stdout).unwrap();
+        got["edits to existing pop-ups"].clone()
+    };
+    assert_eq!(since(&root), json!(0));
+    let text = std::fs::read_to_string(root.join(WELL)).unwrap();
+    put(
+        &root,
+        WELL,
+        &text.replace("Depiction: ", "Depiction: Once. "),
+    );
+    crate::record::testkit::commit(&root, "before");
+    crate::record::testkit::move_map_data(&root);
+    assert_eq!(since(&root), json!(1));
+    put(
+        &root,
+        WELL,
+        &text.replace("Depiction: ", "Depiction: Twice. "),
+    );
+    crate::record::testkit::commit(&root, "after");
+    assert_eq!(since(&root), json!(2));
+}

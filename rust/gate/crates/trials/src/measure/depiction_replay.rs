@@ -6,6 +6,7 @@
 
 use std::path::Path;
 
+use l7r_text::map_data;
 use l7r_text::pyjson;
 use serde_json::{json, Map, Value};
 
@@ -48,6 +49,7 @@ fn edits(root: &Path, since: &str, until: &str) -> Vec<(Modal, Modal)> {
             until,
             "--",
             MODALS,
+            &map_data::other(MODALS).unwrap_or_default(),
         ],
     );
     // (the commit, a pop-up file it changed), each commit's block `\0<commit> <parent>`, a blank line and its files

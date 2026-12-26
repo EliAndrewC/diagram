@@ -4,7 +4,7 @@ use super::{
     agent_units, choice_modal, cli, depiction_owed_by, earlier_units, find, fingerprints,
     modals_at, modals_now, owed, parse_tags, Modal, RevReader,
 };
-use crate::record::testkit::{commit, git, held, put, DRAWING, PAGE, WELL};
+use crate::record::testkit::{commit, git, held, move_map_data, put, record, DRAWING, PAGE, WELL};
 
 fn strings(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
@@ -261,4 +261,29 @@ fn the_command_line() {
         cli(&["--root".to_owned(), "/nonexistent/at/all".to_owned()]).code,
         0
     );
+}
+
+// Asserts MODAL_ENTRY_DRIFT_CHECKED.about_form_checks.
+#[test]
+fn a_changed_pop_up_owes_the_same_checks_over_the_map_data_s_move() {
+    let root = record("modals-map-data");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    let text = std::fs::read_to_string(root.join(WELL)).unwrap();
+    let edited = text.replace("deep", "shallow");
+    assert_ne!(edited, text);
+    put(&root, WELL, &edited);
+    let today = owed(&root, &base, "").unwrap();
+    assert!(!today.is_empty());
+    put(&root, WELL, &text);
+    let after = move_map_data(&root);
+    assert!(owed(&root, &base, "").unwrap().is_empty());
+    let uids = |rev: &str| -> Vec<String> {
+        let at = modals_at(&root, rev, true).unwrap();
+        at.iter().map(|(uid, _)| uid.clone()).collect()
+    };
+    assert_eq!((uids(&after), uids(&base).len()), (uids(&base), 4));
+    // by the link or by the new path, against the commit before the move and the one after
+    put(&root, WELL, &edited);
+    assert_eq!(owed(&root, &base, "").unwrap(), today);
+    assert_eq!(owed(&root, &after, "").unwrap(), today);
 }

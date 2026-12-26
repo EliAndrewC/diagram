@@ -151,6 +151,7 @@ fn reads(check: &str, path: &str) -> bool {
         "entry-headings" => under(&[
             "research/questions/",
             "l7r/diagram/interactive/assets/",
+            "map-data/interactive/assets/",
             "rust/gate/crates/registry/",
         ]),
         _ => true,

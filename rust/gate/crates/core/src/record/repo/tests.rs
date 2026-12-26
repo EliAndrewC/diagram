@@ -4,7 +4,7 @@ use std::path::Path;
 
 use super::{cat_blobs, git, git_show, read_text, read_universal, tree_of, universal, utc_now};
 use crate::ci::fixtures;
-use crate::record::testkit::{held as record, PAGE};
+use crate::record::testkit::{held as record, move_map_data, record as made, PAGE, WELL};
 
 #[test]
 fn git_reads() {
@@ -95,4 +95,29 @@ fn the_mirror_is_the_resolver_s_main_checkout() {
     assert_eq!(mirror_of(&tree.join("research")), checkout);
     // and the checkout itself
     assert_eq!(mirror_of(&checkout), checkout);
+}
+
+// A file of the map data's folder is read at a commit from before its move and at one after it, by either name. Catches a base that
+// reads as empty once the folder has moved, so that every pop-up looks new.
+#[test]
+fn a_map_data_file_is_read_on_both_sides_of_its_move() {
+    let root = made("repo-map-data");
+    let before = git(&root, &["rev-parse", "HEAD"]);
+    let after = move_map_data(&root);
+    let (before, new) = (before.trim(), l7r_text::map_data::other(WELL).unwrap());
+    let text = git_show(&root, before, WELL).unwrap();
+    assert!(!text.is_empty());
+    for (rev, path) in [(before, new.as_str()), (&after, WELL), (&after, &new)] {
+        let got = git_show(&root, rev, path);
+        assert_eq!(got.as_ref(), Some(&text), "{rev} {path}");
+    }
+    let asked = [
+        format!("{after}:{WELL}"),
+        format!("{after}:l7r/diagram/none.md"),
+        format!("{after}:{PAGE}"),
+        format!("{before}:{new}"),
+    ];
+    let read = cat_blobs(&root, &asked);
+    assert_eq!((&read[0], &read[3], read[1].as_str()), (&text, &text, ""));
+    assert!(read[2].contains("Trade"));
 }

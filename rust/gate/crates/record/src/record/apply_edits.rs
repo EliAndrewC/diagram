@@ -20,6 +20,7 @@ use l7r_gate_research::prepass::prepass_words;
 use l7r_gate_research::pyre::py;
 use l7r_hooks::guards::house_style_hooks::americanize_within;
 use l7r_text::env::Rooted;
+use l7r_text::map_data;
 use l7r_text::py_text::{repr, strip};
 use l7r_text::pyjson::{dumps, py_str};
 use serde_json::{json, Value};
@@ -181,7 +182,8 @@ pub fn blocks(report: &str) -> Vec<Block> {
 fn resolve(root: &Path, path: &str) -> Option<PathBuf> {
     // an absolute path replaces the root in `join`, and is then held to the same folders
     let p = l7r_gate_research::resolve(&root.join(path));
-    ROOTS
+    // through the link at the map data's old path, a file resolves to its name in the folder's new place
+    map_data::both(&ROOTS)
         .iter()
         .any(|r| p.starts_with(root.join(r)))
         .then_some(p)

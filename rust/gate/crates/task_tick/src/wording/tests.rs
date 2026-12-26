@@ -165,6 +165,7 @@ fn at_the_hand_in_the_tree_s_changed_paths_are_read_in_place_of_the_commits() {
     let words = paths(&[
         "specs/9001-x/plan.md",
         "l7r/diagram/interactive/assets/glossary/w.json",
+        "map-data/interactive/assets/glossary/w.json",
     ]);
     let said = ask(Some(SECTION), &words);
     assert!(said.contains("has no `make task-start`"), "{said}");

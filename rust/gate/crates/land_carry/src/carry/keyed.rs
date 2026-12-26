@@ -40,7 +40,8 @@ fn kind(path: &str) -> Option<Kind> {
     match path {
         INDEX | RESEARCH => Some(Kind::Claims),
         BLOCKS | STORE => Some(Kind::Store),
-        "l7r/diagram/interactive/assets/glossary.json" => Some(Kind::Object),
+        "l7r/diagram/interactive/assets/glossary.json"
+        | "map-data/interactive/assets/glossary.json" => Some(Kind::Object),
         "docs/records/guard-messages.tsv" => Some(Kind::Rows { heading: true }),
         "research/assets/glossary-variants.txt" => Some(Kind::Rows { heading: false }),
         "rust/Cargo.lock" => Some(Kind::Packages),

@@ -41,7 +41,7 @@ fn places(layout: &Layout) -> (Vec<PathBuf>, Vec<PathBuf>) {
     ];
     let mut kept = vec![layout.main_checkout().join("CLAUDE.md")];
     kept.extend(
-        ["tests", "l7r/diagram", "research"]
+        ["tests", "l7r/diagram", "research", "map-data"]
             .iter()
             .map(|d| coordinator.join(d).join("CLAUDE.md")),
     );
@@ -136,6 +136,12 @@ mod tests {
             got[2].starts_with(&at(".worktrees/coordinator/research/CLAUDE.md is excluded")),
         );
         assert_eq!(named, (true, true), "{got:?}");
+        // the map data's own index stays loaded at its new place
+        let moved = [
+            at(".worktrees/*/CLAUDE.md"),
+            at(".worktrees/*/map-data/CLAUDE.md"),
+        ];
+        assert_eq!(problems(&moved, &layout).len(), 1);
     }
 
     #[test]

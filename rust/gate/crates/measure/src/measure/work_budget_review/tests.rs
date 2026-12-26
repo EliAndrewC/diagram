@@ -383,6 +383,30 @@ fn a_frozen_map_moves_the_counts_of_its_own_readers_alone() {
 }
 
 #[test]
+fn the_map_data_moves_the_counts_at_either_of_its_places() {
+    for at in ["l7r/diagram", "map-data"] {
+        let root = world(
+            "wbr-map-data",
+            &table(),
+            &comb(110),
+            &polder(),
+            &totals(1, 1, 1),
+        );
+        let recounted = |group: &str| {
+            let reads = super::group_reads(group);
+            !super::kept_or_run(&root, group, reads, "", || Ok(String::new()))
+                .unwrap()
+                .1
+        };
+        assert!(recounted("pipeline") && recounted("mode-a"));
+        let dir = root.join(at).join("buildings");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("types.json"), "{\"new\": 1}").unwrap();
+        assert!(recounted("pipeline") && recounted("mode-a"), "{at}");
+    }
+}
+
+#[test]
 fn an_accepted_sheet_over_its_accepted_figure_is_refused() {
     // An accepted pool-sheet stage (`make budget-accept COUNTS=`) is held on each sheet to its accepted figure, as a hamlet stage is at
     // its sizes.

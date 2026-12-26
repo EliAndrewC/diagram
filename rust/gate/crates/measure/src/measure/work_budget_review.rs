@@ -108,13 +108,14 @@ const SHEET_COUNTERS: [Counter; 3] = [
 // the building-map engine, whose code decides what a sheet reads, and the files the sheets read (the page's assets and modals, the
 // question fragments they link). The hamlet driver is not here, since it reads its spec alone and its code moves no row. The trees'
 // renders are ignored files that no key of the tree sees, so `asked_sheets` adds the walk's listing to the key.
-const PIPELINE_READS: [&str; 12] = [
+const PIPELINE_READS: [&str; 13] = [
     "rust/gate/crates/pool/",
     "rust/Cargo.toml",
     "rust/Cargo.lock",
     "pool/",
     "legacy-hand-authored-pool/",
     "l7r/diagram/",
+    "map-data/",
     "rust/mode_a/",
     "rust/gate/crates/core/",
     "rust/gate/crates/registry/",
@@ -124,7 +125,7 @@ const PIPELINE_READS: [&str; 12] = [
 ];
 
 // What `l7r-mode-a`'s counts read: its crate, the crates it builds on by path, the manifests, the pool sheets and the building types.
-const MODE_A_READS: [&str; 10] = [
+const MODE_A_READS: [&str; 11] = [
     "rust/mode_a/",
     "rust/gate/crates/core/",
     "rust/gate/crates/pool/",
@@ -135,6 +136,7 @@ const MODE_A_READS: [&str; 10] = [
     "rust/Cargo.lock",
     "pool/",
     "l7r/diagram/buildings/",
+    "map-data/buildings/",
 ];
 
 fn group_reads(group: &str) -> &'static [&'static str] {

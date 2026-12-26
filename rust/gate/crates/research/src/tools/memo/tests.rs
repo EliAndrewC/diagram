@@ -277,3 +277,17 @@ fn every_call_is_recorded_and_the_record_pass_is_kept_one_day() {
         ]
     );
 }
+
+// Catches a check of the glossary answered from its last pass over a changed entry, git seeing one link at the inputs' old path.
+#[test]
+fn an_input_in_the_map_data_s_folder_is_read_at_its_new_place() {
+    let d = repo();
+    put(&d, "map-data/assets/a.json", "a");
+    std::fs::create_dir_all(d.join("l7r")).unwrap();
+    std::os::unix::fs::symlink("../map-data", d.join("l7r/diagram")).unwrap();
+    git(&d, &["add", "-A"]);
+    put(&d, "map-data/assets/a.json", "changed");
+    let ids = content_ids(&d, &["l7r/diagram/assets".to_owned()]);
+    let blob = l7r_gate_core::codeid::git_blob_id;
+    assert_eq!(ids["map-data/assets/a.json"], blob(b"changed"));
+}

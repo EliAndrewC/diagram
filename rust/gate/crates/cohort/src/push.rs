@@ -24,6 +24,7 @@ pub fn judges(gate: &str) -> Option<(&'static [&'static str], &'static str)> {
         "claims" => Some((
             &[
                 "l7r/",
+                "map-data/",
                 // the Rust engine and the program sections, whose claims the claims tools read; without `rust/`, a delta of the
                 // engine alone would say "nothing to judge" and be pushed with its owed claims unrefused
                 "rust/",
@@ -46,11 +47,15 @@ pub fn judges(gate: &str) -> Option<(&'static [&'static str], &'static str)> {
             "engine code, Mode A procedure, cited page, claims record or task row",
         )),
         "entry" => Some((
-            &["research/", "l7r/diagram/interactive/"],
+            &[
+                "research/",
+                "l7r/diagram/interactive/",
+                "map-data/interactive/",
+            ],
             "research record or pop-up",
         )),
         "cohort" => Some((
-            &["l7r/", "pool/", "legacy-hand-authored-pool/"],
+            &["l7r/", "map-data/", "pool/", "legacy-hand-authored-pool/"],
             "engine code",
         )),
         _ => None,

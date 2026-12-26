@@ -11,6 +11,7 @@
 // Read by the landing of work cut before the features moved (`land_carry`'s `relaid.rs`), and by the script that moves them.
 
 use fancy_regex::Captures;
+use l7r_text::map_data;
 use l7r_text::regex::Lazy;
 
 use super::lookup::{self, PathRead, Unit};
@@ -169,7 +170,7 @@ pub fn kind(path: &str) -> Option<Kind> {
         // the settings' lines name features; every other list is a record's
         "json" | "jsonl" if path.starts_with("docs/settings/") => code("#", Reader::Code),
         // a page's tables are rendered from its text, so it is turned as the page is, or the page is stale beside it
-        "json" if path == BUILDING_TYPES => code("#", Reader::Human),
+        "json" if map_data::named(path) == BUILDING_TYPES => code("#", Reader::Human),
         _ => None,
     }
 }

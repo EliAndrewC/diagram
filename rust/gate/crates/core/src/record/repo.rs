@@ -4,6 +4,8 @@
 use std::path::Path;
 use std::process::Command;
 
+use l7r_text::map_data;
+
 // Why something could not be read, written or run, in words for the one who ran the command; most callers answer it with exit 1.
 pub type Fail = String;
 
@@ -35,9 +37,14 @@ pub fn git_out(root: &Path, args: &[&str]) -> String {
         .unwrap_or_default()
 }
 
-// The text of `path` at `rev`, or None where the revision has no such file.
+// The text of `path` at `rev`, or None where the revision has no such file. A file of the map data's folder is asked for by its other
+// name too ([`map_data`]): a revision holds it by one of the two.
 #[must_use]
 pub fn git_show(root: &Path, rev: &str, path: &str) -> Option<String> {
+    shown(root, rev, path).or_else(|| shown(root, rev, &map_data::other(path)?))
+}
+
+fn shown(root: &Path, rev: &str, path: &str) -> Option<String> {
     let at = format!("{rev}:{path}");
     let done =
         crate::spawn::output(Command::new("git").arg("-C").arg(root).args(["show", &at])).ok()?;
@@ -46,9 +53,28 @@ pub fn git_show(root: &Path, rev: &str, path: &str) -> Option<String> {
         .then(|| universal(&String::from_utf8_lossy(&done.stdout)))
 }
 
-// Each object's text (`<rev>:<path>`), all by one git process, since one a file would be slow; a missing one is empty.
+// Each object's text (`<rev>:<path>`), all by one git process, since one a file would be slow; a missing one is empty. Those missing
+// that are files of the map data's folder are asked for once more, by their other name ([`map_data`]).
 #[must_use]
 pub fn cat_blobs(root: &Path, objects: &[String]) -> Vec<String> {
+    let mut read = blobs(root, objects);
+    let (at, again): (Vec<usize>, Vec<String>) = objects
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| read[*i].is_none())
+        .filter_map(|(i, object)| {
+            let (rev, path) = object.split_once(':')?;
+            Some((i, format!("{rev}:{}", map_data::other(path)?)))
+        })
+        .unzip();
+    for (i, text) in at.into_iter().zip(blobs(root, &again)) {
+        read[i] = text;
+    }
+    read.into_iter().map(Option::unwrap_or_default).collect()
+}
+
+// Each object's text by one git process; None for a missing one.
+fn blobs(root: &Path, objects: &[String]) -> Vec<Option<String>> {
     if objects.is_empty() {
         return Vec::new();
     }
@@ -57,20 +83,22 @@ pub fn cat_blobs(root: &Path, objects: &[String]) -> Vec<String> {
     let (mut out, mut i) = (Vec::with_capacity(objects.len()), 0);
     for _ in objects {
         let Some(newline) = data[i..].iter().position(|b| *b == b'\n') else {
-            out.push(String::new());
+            out.push(None);
             continue;
         };
         let head = String::from_utf8_lossy(&data[i..i + newline]).into_owned();
         let parts: Vec<&str> = head.split_whitespace().collect();
         let body_at = i + newline + 1;
         if parts.len() < 3 || head.ends_with(" missing") {
-            out.push(String::new());
+            out.push(None);
             i = body_at;
             continue;
         }
         let size: usize = parts[2].parse().unwrap_or(0);
         let end = (body_at + size).min(data.len());
-        out.push(String::from_utf8_lossy(&data[body_at..end]).into_owned());
+        out.push(Some(
+            String::from_utf8_lossy(&data[body_at..end]).into_owned(),
+        ));
         i = (end + 1).min(data.len());
     }
     out

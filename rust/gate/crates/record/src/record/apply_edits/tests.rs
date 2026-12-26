@@ -339,3 +339,25 @@ fn a_reply_with_an_unread_edit_is_refused_and_applies_nothing() {
     );
     assert_eq!(page(&root), before);
 }
+
+// Catches an EDIT refused as outside the record's folders once a pop-up's path resolves through the link to `map-data/`.
+#[test]
+fn a_pop_up_is_edited_by_either_path_over_the_map_data_s_move() {
+    use l7r_gate_core::record::testkit::WELL;
+    let root = record("apply-edits-moved");
+    l7r_gate_core::record::testkit::git_held(&root);
+    let new = l7r_text::map_data::other(WELL).unwrap();
+    std::fs::rename(root.join("l7r/diagram"), root.join("map-data")).unwrap();
+    std::os::unix::fs::symlink("../map-data", root.join("l7r/diagram")).unwrap();
+    put(&root, &new, "About: one two.\n");
+    for (path, old, text) in [(WELL, "one", "three"), (new.as_str(), "two", "four")] {
+        let said = run(
+            &root,
+            &format!("modal-research: x\n{}", edit(path, old, Some(text))),
+            &[],
+        );
+        assert!(!said.stdout.contains("REFUSED"), "{}", said.stdout);
+    }
+    let now = std::fs::read_to_string(root.join(&new)).unwrap();
+    assert_eq!(now, "About: three four.\n");
+}

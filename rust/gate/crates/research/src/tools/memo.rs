@@ -98,11 +98,13 @@ fn hash_file(path: &Path) -> String {
 // bytes' blob id ("gone" where it cannot be read).
 #[must_use]
 pub fn content_ids(root: &Path, prefixes: &[String]) -> BTreeMap<String, String> {
+    // both names of what is in the map data's folder, since git sees a link at the old one once it has moved
+    let asked = l7r_text::map_data::both(prefixes);
     let with = |head: &[&'static str]| -> Vec<String> {
         head.iter()
             .map(|h| (*h).to_owned())
             .chain(std::iter::once("--".to_owned()))
-            .chain(prefixes.iter().cloned())
+            .chain(asked.iter().cloned())
             .collect()
     };
     let mut ids = BTreeMap::new();
@@ -114,7 +116,7 @@ pub fn content_ids(root: &Path, prefixes: &[String]) -> BTreeMap<String, String>
         }
     }
     let mut moved = git_z(root, &with(&["diff", "--name-only", "-z"]));
-    let under: Vec<&str> = prefixes.iter().map(String::as_str).collect();
+    let under: Vec<&str> = asked.iter().map(String::as_str).collect();
     moved.extend(l7r_base::untracked::under(root, &under));
     for path in moved {
         let id = hash_file(&root.join(&path));

@@ -1,7 +1,7 @@
 // The one walk over several files, on a scratch repository.
 
 use super::touching;
-use crate::record::testkit::{commit, git, held, put};
+use crate::record::testkit::{commit, git, held, move_map_data, put, record, WELL};
 
 fn names(of: &[&str]) -> Vec<String> {
     of.iter().map(|n| (*n).to_owned()).collect()
@@ -45,4 +45,16 @@ fn a_file_is_found_at_the_merge_that_resolved_it() {
 fn no_file_asked_walks_nothing() {
     let root = held("owed-history-none");
     assert!(touching(&root, &[]).is_empty());
+}
+
+// Catches a pop-up whose history stops at the map data's move: its commits stand on both sides, under the one name.
+#[test]
+fn a_pop_up_s_history_goes_on_over_the_map_data_s_move() {
+    let root = record("history-moved");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    let after = move_map_data(&root);
+    let walked = touching(&root, &names(&[WELL]));
+    let revs: Vec<&str> = walked.iter().map(|t| t.rev.as_str()).collect();
+    assert_eq!(revs, [after.as_str(), base.as_str()]);
+    assert!(walked.iter().all(|t| t.names.contains(WELL)));
 }

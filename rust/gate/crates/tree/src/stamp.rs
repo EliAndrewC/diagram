@@ -18,7 +18,6 @@ const GATE_RECIPE: &str = "2026-08-31/174-whole-tree-100-no-ratchet";
 
 struct Area {
     name: &'static str,
-    root: &'static str,
     patterns: &'static [&'static str],
     // PROCESS: PUSH_NEEDS_GREEN_GATE.comments_move_nothing
     // every file hashed by its bytes, so that a change to a comment counts too
@@ -36,10 +35,10 @@ struct Area {
 const AREAS: [Area; 4] = [
     Area {
         name: "browser",
-        root: "",
         patterns: &[
             // no `.py`: none is tracked under `l7r/` or `tests/`
             "l7r/diagram/interactive/assets/*",
+            "map-data/interactive/assets/*",
             "research/*.html",
         ],
         raw: true,
@@ -48,12 +47,12 @@ const AREAS: [Area; 4] = [
     },
     Area {
         name: "diagram",
-        root: "",
         // every path that `delta::is_engine` names. A change to one missing here would owe the gate and leave this key unmoved, so
         // that `make land` skipped the `make done` for want of which the push then refused it. The test
         // `every_engine_path_is_in_the_diagram_area` holds the two lists together
         patterns: &[
             "l7r/*/buildings/types.json",
+            "map-data/*buildings/types.json",
             "rust/*.rs",
             "rust/*Cargo.toml",
             "rust/*Cargo.lock",
@@ -68,7 +67,6 @@ const AREAS: [Area; 4] = [
     },
     Area {
         name: "hooks",
-        root: "",
         // PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped
         // The hook paths, the one place they are named. A green `make hooks-test` keeps this key, so `make done` skips hooks-test and
         // the landing's stamp check asks for none while no path here has changed since a green run. Any change runs it whole again.
@@ -109,8 +107,11 @@ const AREAS: [Area; 4] = [
     },
     Area {
         name: "page",
-        root: "l7r/diagram/interactive",
-        patterns: &["assets/*", "classes/*.py"],
+        patterns: &[
+            "l7r/diagram/interactive/assets/*",
+            "l7r/diagram/interactive/classes/*.py",
+            "map-data/interactive/assets/*",
+        ],
         raw: true,
         skip_only: false,
         relative: false,
@@ -129,14 +130,6 @@ const DIAGRAM_EXCLUDED: [&str; 8] = [
     ".clones/",
     "docs/",
 ];
-
-fn prefix(area_root: &str) -> String {
-    if area_root.is_empty() {
-        String::new()
-    } else {
-        format!("{area_root}/")
-    }
-}
 
 // The repository's top level, the root every key is taken from. Its absolute path is in the key, but for an area that is
 // [`Area::relative`].
@@ -225,22 +218,15 @@ fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
 
 // Tracked and untracked-but-not-ignored files of the area, its exclusions out, sorted as paths.
 fn area_files(root: &Path, area: &Area) -> Result<Vec<PathBuf>, String> {
-    let head = prefix(area.root);
-    let specs: Vec<String> = area.patterns.iter().map(|p| format!("{head}{p}")).collect();
     let mut args = vec!["ls-files", "-coz", "--exclude-standard", "--"];
-    args.extend(specs.iter().map(String::as_str));
-    let excluded: Vec<String> = exclusions(area, root)
-        .iter()
-        .map(|sub| format!("{head}{sub}"))
-        .collect();
+    args.extend(area.patterns);
+    let excluded = exclusions(area, root);
     let out = git(root, &args)?;
     let text = String::from_utf8_lossy(&out).into_owned();
     let mut files: Vec<PathBuf> = text
         .split('\0')
         .filter(|l| {
-            !l.trim().is_empty()
-                && !frozen_record(l)
-                && !excluded.iter().any(|e| l.starts_with(e.as_str()))
+            !l.trim().is_empty() && !frozen_record(l) && !excluded.iter().any(|e| l.starts_with(e))
         })
         .map(|l| root.join(l))
         .collect();
@@ -423,17 +409,11 @@ fn refusals(root: &Path, base: &str, attempt: Option<&str>) -> Result<Vec<String
     let text = String::from_utf8_lossy(&diff).into_owned();
     let mut bad = Vec::new();
     for area in AREAS.iter().filter(|a| !a.skip_only) {
-        let head = prefix(area.root);
-        let excluded: Vec<String> = exclusions(area, root)
-            .iter()
-            .map(|sub| format!("{head}{sub}"))
-            .collect();
+        let excluded = exclusions(area, root);
         let touched = text.lines().any(|c| {
-            c.strip_prefix(head.as_str()).is_some_and(|rel| {
-                !frozen_record(c)
-                    && !excluded.iter().any(|e| c.starts_with(e.as_str()))
-                    && area.patterns.iter().any(|p| matches(rel, p))
-            })
+            !frozen_record(c)
+                && !excluded.iter().any(|e| c.starts_with(e))
+                && area.patterns.iter().any(|p| matches(c, p))
         });
         if !touched {
             continue;
@@ -530,26 +510,14 @@ fn listing(files: &[PathBuf], root: &Path) -> String {
         .collect()
 }
 
-// Is `path` in a byte-hashed area? The patterns decide, so a file not yet on disk is answered too. An area at the repository's root is
-// held to `diagram`'s exclusions, which [`area_files`] applies to `diagram` alone; the two agree, because no pattern of `browser`, the
-// one such area hashed by bytes, reaches an excluded path.
+// Is `path` in a byte-hashed area? The patterns decide, so a file not yet on disk is answered too. No exclusion is asked: `diagram`
+// alone has any, and it is not hashed by bytes.
 #[must_use]
-pub fn in_raw_area(root: &Path, path: &str) -> bool {
-    AREAS.iter().filter(|a| a.raw).any(|area| {
-        let owner = if area.root.is_empty() {
-            area_named("diagram").unwrap_or(area)
-        } else {
-            area
-        };
-        let head = prefix(area.root);
-        let excluded = exclusions(owner, root)
-            .iter()
-            .any(|sub| path.starts_with(&format!("{head}{sub}")));
-        !excluded
-            && path
-                .strip_prefix(head.as_str())
-                .is_some_and(|rel| area.patterns.iter().any(|p| matches(rel, p)))
-    })
+pub fn in_raw_area(path: &str) -> bool {
+    AREAS
+        .iter()
+        .filter(|a| a.raw)
+        .any(|area| area.patterns.iter().any(|p| matches(path, p)))
 }
 
 // Those of the newline-separated `paths` that are in a byte-hashed area, a whole batch in one process.
@@ -557,12 +525,12 @@ pub fn in_raw_area(root: &Path, path: &str) -> bool {
 // # Errors
 //
 // Where what it reads, writes or runs fails: the error says which and why.
-pub fn raw_matches(root: &Path, paths: &mut dyn Read) -> Result<String, String> {
+pub fn raw_matches(paths: &mut dyn Read) -> Result<String, String> {
     let mut text = String::new();
     stated(paths.read_to_string(&mut text), "reading the paths")?;
     Ok(text
         .lines()
-        .filter(|p| in_raw_area(root, p))
+        .filter(|p| in_raw_area(p))
         .flat_map(|p| [p, "\n"])
         .collect())
 }
@@ -618,7 +586,7 @@ fn answer(
             Ok(files) => say(listing(&files, root), String::new(), 0),
             Err(why) => say(String::new(), format!("gate-stamp: {why}\n"), 1),
         },
-        (Some("--raw-match"), _) => match raw_matches(root, stdin) {
+        (Some("--raw-match"), _) => match raw_matches(stdin) {
             Ok(found) => say(found, String::new(), 0),
             Err(why) => say(String::new(), format!("gate-stamp: {why}\n"), 1),
         },

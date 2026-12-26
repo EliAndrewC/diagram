@@ -9,6 +9,7 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 use l7r_gate_registry::about::modal_rel;
 use l7r_gate_registry::kinds::{by_file, REGISTRIES};
+use l7r_text::map_data;
 use l7r_text::py_text::{collapse, split, strip, SPACE_CLASS};
 use serde_json::{json, Map, Value};
 
@@ -362,8 +363,9 @@ impl RevReader {
     fn load(&mut self) -> &HashMap<String, String> {
         if self.files.is_none() {
             let mut args = vec!["ls-tree", "-r", "--name-only", self.rev.as_str(), "--"];
-            args.extend(self.dirs.iter().map(String::as_str));
-            let listing = git(&self.root, &args);
+            let asked = map_data::both(&self.dirs);
+            args.extend(asked.iter().map(String::as_str));
+            let listing = map_data::named_lines(&git(&self.root, &args));
             let names: Vec<String> = listing
                 .split('\n')
                 .filter(|n| !n.is_empty())

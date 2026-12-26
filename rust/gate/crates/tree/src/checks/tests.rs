@@ -67,6 +67,10 @@ fn a_rust_only_change_starts_none_of_the_python_checks() {
         "l7r/diagram/interactive/assets/modals/hamlet/x.md",
         [false, false, false, true],
     );
+    alone(
+        "map-data/interactive/assets/modals/hamlet/x.md",
+        [false, false, false, true],
+    );
     alone("research/x.txt", [false, false, false, false]);
     alone(
         "research/questions/0001-a.html",

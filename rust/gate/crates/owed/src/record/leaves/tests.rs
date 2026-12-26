@@ -60,6 +60,10 @@ fn page_dirs_are_the_questions_or_the_registry_and_a_fragment_is_no_page() {
         Some("l7r/diagram/interactive/assets/glossary")
     );
     assert_eq!(
+        page_dir_for("map-data/interactive/assets/glossary.json").as_deref(),
+        Some("map-data/interactive/assets/glossary")
+    );
+    assert_eq!(
         page_dir_for("clone/research/site/q/x.html").as_deref(),
         Some("clone/research/questions")
     );

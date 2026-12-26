@@ -25,7 +25,7 @@ const WORDING: &str = "**Wording only.**";
 // What a wording-only task may change: the specs, a glossary entry (a word's definition, which the page check reads), and a file under
 // `dev/`, where older commits hold the run records.
 static FREE: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"^(specs/|dev/|l7r/diagram/interactive/assets/glossary/(\d+/)?[^/]+\.json$)")
+    re(r"^(specs/|dev/|(l7r/diagram|map-data)/interactive/assets/glossary/(\d+/)?[^/]+\.json$)")
 });
 
 // The UTC of the task's last `make task-start`, from `task-starts.jsonl`; "" when it has none.

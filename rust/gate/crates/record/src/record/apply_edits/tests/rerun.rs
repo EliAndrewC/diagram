@@ -251,3 +251,15 @@ fn a_re_run_s_factual_edit_on_a_research_page_applies() {
         said.stderr
     );
 }
+
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held.
+#[test]
+fn a_pop_up_s_unit_is_the_same_by_either_path() {
+    let new = l7r_text::map_data::other(WELL).unwrap();
+    for path in [WELL, new.as_str()] {
+        assert_eq!(
+            super::super::rerun::unit_of(path).as_deref(),
+            Some("hamlet/well")
+        );
+    }
+}

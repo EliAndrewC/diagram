@@ -355,6 +355,12 @@ fn evidence_pool_and_claims() {
         ]
     );
     assert!(pool_unstated("does the route regress the maps?", &[b]).is_empty());
+    // a question that names the map data's folder, by either of its names, is one of the maps
+    for at in ["l7r/diagram", "map-data"] {
+        let why = format!("does the route change {at}/knobs.json?");
+        let gaps = pool_unstated(&why, std::slice::from_ref(&a));
+        assert!(!gaps.is_empty(), "{at}");
+    }
     // the claims the section reads are a Rust file's
     put(&root, "rust/phases/src/lib.rs", "impl Mod {\n    // Research: cap - research/questions/0094-trade.html: ROUND_CAP is 12 ft\n    pub const ROUND_CAP: u32 = 12;\n}\n\n// Research: o - GUESS: about 3 households\npub fn other() {}\n\n// Research: t - CONVENTION: nothing named\npub struct Third;\n");
     put(

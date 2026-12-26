@@ -11,6 +11,7 @@ use std::fmt::Write as _;
 use l7r_base::escape::enough;
 use l7r_check_rounds::checks::reply::factual;
 use l7r_text::env::Rooted;
+use l7r_text::map_data;
 use serde_json::json;
 
 use super::Block;
@@ -25,9 +26,9 @@ const MODALS: &str = "l7r/diagram/interactive/assets/modals/";
 //
 // A source write-up under `research/sources/` belongs to no question's unit. The factual checks of a question have a unit for
 // each note, but their EDITs are never held, so they do not matter here.
-fn unit_of(path: &str) -> Option<String> {
+pub(super) fn unit_of(path: &str) -> Option<String> {
     let path = path.trim_matches('`');
-    if let Some(unit) = path
+    if let Some(unit) = map_data::named(path)
         .strip_prefix(MODALS)
         .and_then(|p| p.strip_suffix(".md"))
     {

@@ -11,6 +11,7 @@ use std::sync::LazyLock;
 use std::time::{Duration, Instant};
 
 use fancy_regex::Regex;
+use l7r_text::map_data::{NEW, OLD};
 use serde_json::{json, Map, Value};
 
 use super::modal::Put;
@@ -111,7 +112,10 @@ fn claims_citing(root: &Path, files: &[String]) -> Result<Vec<String>, Fail> {
         let pages = py_str(row.get("pages").unwrap_or(&json!("")));
         if names.iter().any(|n| pages.contains(n.as_str())) {
             let field = |k: &str, d: &str| row.get(k).map_or_else(|| d.to_owned(), py_str);
-            let unit = key.split_once("l7r/diagram/").map_or(key.as_str(), |p| p.1);
+            let unit = [OLD, NEW]
+                .iter()
+                .find_map(|dir| key.split_once(&format!("{dir}/")))
+                .map_or(key.as_str(), |p| p.1);
             out.push(format!(
                 "- {} | `{unit}` | {}",
                 field("verdict", "?"),
