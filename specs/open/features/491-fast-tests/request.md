@@ -108,3 +108,20 @@ The GM's words this feature comes from.
 > Yikes. Yeah, I mean, like, we've been talking about time as a measure of, uh, tests, but, uh, obviously no test should be taking up multiple gigabytes of, uh, of space. I mean, that's not a unit test anyway. I mean, there might be certain types of integration tests that can only be run when taking up that much space, but those are certainly not the types of integration tests that should be running on builds or kind of at promotion or even on validation. You know, that should be like a one-off thing, right? I assume that our project guidelines and what have you distinguish between, like, unit tests and integration tests of that sort, but, uh, what do you think?
 
 (the GM, 2026-12-21, about 15:10Z, on memguard's kill of 499 T25's builder's 4.7 GB `script` capture of a live `claude attach`)
+
+## 2026-12-26: compiling moves out, the test work stops, 491 closes
+
+The first answers whether compiling, the second half of "both tests and compilation under control", is this feature's work or its own:
+
+> For 491 we can move compiling out of the feature into standalone tasks.
+
+(the GM, 2026-12-26, about 8:35 AM ET)
+
+The second answers the session's Q3: "can we stop reworking tests there?", "I'd say stop", "If you say yes, 491 can close." It was
+put with these figures, both interim until the reading due 2026-12-28: test steps in the promotion checks went from 572 to 222 minutes
+over two days, and compiling from 958 to 1,771. It said too that the last measurement and the leftover test work move out into
+standalone tasks.
+
+> and yes 491 can close in the manner you describe
+
+(the GM, 2026-12-26, before 9 AM ET)
