@@ -83,6 +83,10 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": ".cargo/config.toml"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "docs/records/measurements/2026-12-16/rust-compile-time/results.md"
     },
     {
@@ -136,6 +140,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S1652"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S1811"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -756,6 +764,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/results/2026-12-25T05-15-27Z/commands.txt",
       "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/why.md",
+      "name": "docs/records/measurements/2026-12-25/standalone-s1572-shared-cache-misses/results.md"
     }
   ],
   "rules": [

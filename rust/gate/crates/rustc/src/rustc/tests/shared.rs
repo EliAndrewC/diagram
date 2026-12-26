@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 use super::phases::phases;
 use super::{answer, fakes, own, scratch, World};
 use crate::rustc::run::cargo_call;
-use crate::rustc::shared::{version, Shared, FILE, MARK, STEP};
+use crate::rustc::shared::{version, Shared, FILE, MARK, ONE_PATH, STEP, WRAPPER};
 
 const SERVED: &str =
     r#"{"stats":{"cache_hits":{"counts":{"Rust":7}},"cache_misses":{"counts":{"Rust":2}}}}"#;
@@ -104,14 +104,16 @@ fn the_first_wide_build_is_given_the_cache_with_every_setting_it_is_sound_by() {
         "a socket's path is cut at 108: {socket}"
     );
     let cache = place.home.join(".cache/l7r-sccache/cache");
-    let root = place.root.display().to_string();
+    let wrapper = world.target.join(WRAPPER);
+    let paths = format!("{}:{}", place.root.display(), world.target.display());
     let want = [
-        ("RUSTC_WRAPPER", place.exe.to_str().unwrap()),
+        ("L7R_COMPILE_CACHE", place.exe.to_str().unwrap()),
+        ("RUSTC_WRAPPER", wrapper.to_str().unwrap()),
         ("SCCACHE_ALLOW_INCREMENTAL", "cache"),
-        ("SCCACHE_BASEDIRS", &root),
+        ("SCCACHE_BASEDIRS", &paths),
         (
             "SCCACHE_BASEDIRS_VERBATIM_ENV_DEPS",
-            "CARGO_MANIFEST_DIR,CARGO_MANIFEST_PATH",
+            "CARGO_MANIFEST_DIR,CARGO_MANIFEST_PATH,OUT_DIR",
         ),
         ("SCCACHE_CLIENT_SIDE", "1"),
         ("SCCACHE_DIR", cache.to_str().unwrap()),
@@ -128,13 +130,15 @@ fn the_first_wide_build_is_given_the_cache_with_every_setting_it_is_sound_by() {
 // Asserts RUST_BUILD_SETTINGS.first_build_shared.
 // Catches the wrapper handed to tests, which would build with it, or to a lint.
 #[test]
-fn a_call_that_runs_tests_or_lints_is_given_nothing() {
+fn a_call_that_runs_tests_is_given_nothing_and_a_lint_no_cache() {
     let place = Place::new(0, SERVED);
     let world = place.world();
-    for words in [&["test"][..], &["clippy"], &["run"]] {
+    for words in [&["test"][..], &["run"]] {
         let env = place.told(&world, &world.shared, words);
         assert!(env.is_empty(), "{words:?}: {env:?}");
     }
+    let lint = place.told(&world, &world.shared, &["clippy"]);
+    assert_eq!(lint.keys().collect::<Vec<_>>(), ["RUSTC_WRAPPER"]);
     world.shared.ended(&world);
     assert_eq!((place.asked().len(), place.lines().len()), (0, 0));
     assert!(!world.target.join(MARK).exists());
@@ -148,7 +152,8 @@ fn the_run_s_end_writes_its_counts_and_the_task_s_next_run_has_no_cache() {
     let world = place.world();
     let has = || {
         let shared = place.shared(&world.target);
-        !place.told(&world, &shared, &["check"]).is_empty()
+        let env = place.told(&world, &shared, &["check"]);
+        env.contains_key("L7R_COMPILE_CACHE")
     };
     place.told(&world, &world.shared, &["check"]);
     // a run killed before its end leaves the next one first
@@ -175,7 +180,8 @@ fn a_tree_no_task_holds_and_one_with_the_cache_off_or_not_installed_have_none() 
     let world = place.world();
     let has = || {
         let shared = place.shared(&world.target);
-        !place.told(&world, &shared, &["check"]).is_empty()
+        let env = place.told(&world, &shared, &["check"]);
+        env.contains_key("L7R_COMPILE_CACHE")
     };
     for tasks in [&[][..], &["lane"], &["check"]] {
         place.held(tasks, "t1");
@@ -197,7 +203,8 @@ fn a_server_that_does_not_start_leaves_the_build_plain() {
     let place = Place::new(2, SERVED);
     let world = place.world();
     for _ in 0..2 {
-        assert!(place.told(&world, &world.shared, &["check"]).is_empty());
+        let env = place.told(&world, &world.shared, &["check"]);
+        assert_eq!(env.keys().collect::<Vec<_>>(), ["RUSTC_WRAPPER"]);
     }
     assert_eq!(place.asked(), ["--start-server"], "asked once");
     world.shared.ended(&world);
@@ -230,4 +237,47 @@ fn a_run_of_the_tests_builds_with_the_cache_and_tests_without_it() {
         (&lines[0]["hits"], &lines[0]["misses"]),
         (&json!(0), &json!(0))
     );
+}
+
+// Asserts RUST_BUILD_SETTINGS.first_build_shared.
+// Catches a library left with its tree's path in it, whose bytes then differ from every other tree's and miss for all built on it: by a
+// later build that goes without the wrapper, by one made before there was a wrapper, or by a wrapper that drops the compiler's words.
+#[test]
+fn every_compile_of_a_held_tree_writes_one_path_and_older_libraries_are_given_up_once() {
+    let place = Place::new(0, SERVED);
+    let world = place.world();
+    let prints = world.target.join("debug/.fingerprint");
+    std::fs::create_dir_all(prints.join("serde-1")).unwrap();
+    place.told(&world, &world.shared, &["check"]);
+    assert!(!prints.exists() && world.target.join(ONE_PATH).exists());
+    world.shared.ended(&world);
+
+    std::fs::create_dir_all(&prints).unwrap();
+    let later = place.shared(&world.target);
+    let env = place.told(&world, &later, &["test", "--no-run"]);
+    assert!(prints.exists(), "given up once");
+    let wrapper = &env["RUSTC_WRAPPER"];
+    let said = |cache: &str| {
+        let mut call = std::process::Command::new(wrapper);
+        let out = call.env("L7R_COMPILE_CACHE", cache).args(["echo", "a b"]);
+        String::from_utf8(out.output().unwrap().stdout).unwrap()
+    };
+    let (root, target) = (place.root.display(), world.target.display());
+    let want = format!("a b --remap-path-prefix={root}=. --remap-path-prefix={target}=./target\n");
+    assert_eq!(said(""), want);
+    assert_eq!(said("echo"), format!("echo {want}"), "through the cache");
+}
+
+// Asserts RUST_BUILD_SETTINGS.first_build_shared.
+// Catches a build lost to a target directory that cannot be written.
+#[test]
+fn a_wrapper_that_cannot_be_written_leaves_the_build_plain() {
+    let place = Place::new(0, SERVED);
+    let world = place.world();
+    let world = world.map(|w| World {
+        target: place.root.join("rust/a/Cargo.toml/target"),
+        ..w
+    });
+    assert!(place.told(&world, &world.shared, &["check"]).is_empty());
+    assert!(place.asked().is_empty());
 }

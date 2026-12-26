@@ -155,3 +155,13 @@
   crate's own build had compiled the rest of the chain, so only `review_worlds` was left to it. In the first whole run after that mend
   no gate or guard crate built twice.
 - **Reopens**: a `BUILT TWICE` line on a guard crate whose manifests the scan finds clean.
+
+## Every tree's libraries are written with one path (2026-12-25, S1572)
+
+- **Weighed**: the cache taken out, at 1.1% served; or the path mended, by a flag in `.cargo/config.toml`, a wrapper named there, or a wrapper
+  the checks' own cargo calls are given.
+- **Rejected**: out at once: the cause was found, and a replay of the later 22 of 43 first builds with it mended gave 33%, against 19%.
+- **Rejected**: the flag: it differs by tree, and cargo reads flags as settings. **Rejected**: the wrapper in the config: every build of every
+  copy of the tree would need its file, the lane's and the tools' among them, for no gain there.
+- **Taken**: `first_build_shared`: the wrapper, in trees a task holds; their older libraries are compiled again once.
+- **Reopens**: S1811's reading of real builds; at 19% or less it is taken out.

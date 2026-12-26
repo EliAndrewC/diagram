@@ -21,7 +21,8 @@ changed on a timed trial of both sides, the compile and the run.
   A test run says `BUILT TWICE` where a crate's own build compiles again what its family's joined build had made, naming the library and
   the features that differ. It is a line, never a red.
 - `first_build_shared`: a task's first wide build in its pool tree is served what other trees compiled at the same content, from one
-  cache (sccache, pinned), and no later build is. A trial: kept only where over 19% of a day's compiles are served.
+  cache (sccache, pinned), and no later build is. Every compile in a tree a task holds writes one path for the tree and its target
+  directory, so that trees' libraries are the same. A trial: kept only where over 19% of a day's compiles are served.
 - `few_lints_allowed`: every crate denies clippy's `all` and `pedantic` sets. Four pedantic lints are allowed: `similar_names`,
   `case_sensitive_file_extension_comparisons`, `missing_errors_doc` and `missing_panics_doc`. Any other exception is made at its site,
   with a reason. The guard's crates and `l7r_phases` keep a lint table of their own, which must hold the workspace's words.

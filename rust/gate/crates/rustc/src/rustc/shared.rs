@@ -10,6 +10,13 @@
 // first. A tree no task holds has none (a free one, the lane's, the correctness tier's); nor does a build that runs its tests, which
 // would read the wrapper as theirs. Cargo does not count the wrapper as a change, so the builds after it compile nothing again.
 //
+// ONE PATH IN EVERY TREE'S LIBRARIES (S1572): the key of a crate holds the bytes of the libraries it is built on, and a library names
+// the files it came from, so libraries two trees had each compiled for themselves were never the same and 1.1% was served. Every
+// compile of a tree a task holds, not the first build's alone, goes through [`WRAPPER`], which has the compiler write `.` for the tree
+// and `./target` for its target directory. A target directory older than that has its fingerprints taken out once ([`ONE_PATH`]), so
+// that cargo compiles all of it again in place
+// (`docs/records/measurements/2026-12-25/standalone-s1572-shared-cache-misses/results.md`).
+//
 // THE COMPILER TOKENS: `SCCACHE_CLIENT_SIDE` compiles in the wrapper cargo started, so a compile is cargo's own descendant, holds the
 // token cargo took for it, names the build's fifo and ends with the build. The server only reads and writes the cache.
 //
@@ -36,13 +43,21 @@ pub(super) const STEP: &str = "shared-build";
 pub(super) const FILE: &str = "shared-build";
 // The `since` of the last task whose first build this target directory has had.
 pub(super) const MARK: &str = "shared-build.json";
+// The compiler wrapper of every such compile, in the target directory; it runs the cache where [`CACHE`] names one.
+pub(super) const WRAPPER: &str = "one-path.sh";
+const CACHE: &str = "L7R_COMPILE_CACHE";
+// Left in a target directory once everything in it is compiled through the wrapper.
+pub(super) const ONE_PATH: &str = "one-path";
 const PIN: &str = include_str!("../../../../../../scripts/container/sccache.pin");
 // The seconds a server with nothing asked of it lives, where a killed run left it: past the longest single compile (GUESS).
 const IDLE: &str = "1800";
 
-// A run's use of the shared cache: none, or what its first build starts.
+// A run's use of the shared cache: none; or its compiles made shareable, and the cache its task's first build starts.
 #[derive(Default)]
-pub(super) struct Shared(Option<First>);
+pub(super) struct Shared {
+    held: bool,
+    first: Option<First>,
+}
 
 struct First {
     exe: PathBuf,
@@ -84,30 +99,42 @@ impl Shared {
         let mark = target.join(MARK);
         let since = l7r_text::layout::common_dir(tree).and_then(|common| taken(&common, tree));
         let had = std::fs::read_to_string(&mark).unwrap_or_default();
-        Self(since.filter(|s| *s != had).map(|since| First {
-            exe,
-            cache: base.join("cache"),
-            since,
-            mark,
-            server: OnceLock::new(),
-        }))
+        Self {
+            held: since.is_some(),
+            first: since.filter(|s| *s != had).map(|since| First {
+                exe,
+                cache: base.join("cache"),
+                since,
+                mark,
+                server: OnceLock::new(),
+            }),
+        }
     }
 
-    // The cache put in `env` for the wide build `args` of `world`'s tree, where this run has it.
+    // The wrapper put in `env` for the call `args` of `world`'s tree, where a task holds it and the call only compiles; and the cache,
+    // where the call is a wide build of a run that has it.
     pub(super) fn wrap(&self, world: &World, args: &[String], env: &mut BTreeMap<String, String>) {
-        let Some(first) = self.0.as_ref().filter(|_| builds(args)) else {
+        let word = args.first().map(String::as_str);
+        if !self.held || !(builds(args) || word == Some("clippy")) {
+            return;
+        }
+        let Some(wrapper) = one_path(&world.root, &world.target) else {
+            return;
+        };
+        env.insert("RUSTC_WRAPPER".to_owned(), wrapper.display().to_string());
+        let Some(first) = self.first.as_ref().filter(|_| builds(args)) else {
             return;
         };
         if let Some(server) = first.server.get_or_init(|| first.start()) {
             env.extend(first.settings(server));
-            env.extend(for_tree(&world.root));
-            env.insert("RUSTC_WRAPPER".to_owned(), first.exe.display().to_string());
+            env.extend(for_tree(&world.root, &world.target));
+            env.insert(CACHE.to_owned(), first.exe.display().to_string());
         }
     }
 
     // The run's end: its server stopped, its counts written and its task's first build marked as had. Nothing where no build asked.
     pub(super) fn ended(&self, world: &World) {
-        let Some(first) = &self.0 else { return };
+        let Some(first) = &self.first else { return };
         let Some(Some(server)) = first.server.get() else {
             return;
         };
@@ -122,6 +149,26 @@ impl Shared {
     }
 }
 
+// The wrapper of `root`'s compiles in `target`, written where it is not there as it should be, and the libraries compiled without it
+// given up. None where it cannot be written: those compiles are plain ones.
+fn one_path(root: &Path, target: &Path) -> Option<PathBuf> {
+    let (at, tree, built) = (target.join(WRAPPER), root.display(), target.display());
+    let text = format!(
+        "#!/bin/sh\nexec ${CACHE} \"$@\" '--remap-path-prefix={tree}=.' '--remap-path-prefix={built}=./target'\n"
+    );
+    if std::fs::read_to_string(&at).ok().as_ref() != Some(&text) {
+        std::fs::create_dir_all(target).ok()?;
+        std::fs::write(&at, &text).ok()?;
+        std::fs::set_permissions(&at, std::os::unix::fs::PermissionsExt::from_mode(0o755)).ok()?;
+    }
+    let done = target.join(ONE_PATH);
+    if !done.exists() {
+        let _ = std::fs::remove_dir_all(target.join("debug/.fingerprint"));
+        let _ = std::fs::write(done, "");
+    }
+    Some(at)
+}
+
 // Whether the cargo call `args` only compiles: a call that runs tests too would hand them the wrapper.
 fn builds(args: &[String]) -> bool {
     match args.first().map(String::as_str) {
@@ -130,16 +177,19 @@ fn builds(args: &[String]) -> bool {
     }
 }
 
-// The settings that let one tree be served another's compiles and keep it sound: the tree's own path is out of the key, but for a
-// crate that has its path compiled in, which stays its tree's own. Without the last a tree was served a library that read another
+// The settings that let one tree be served another's compiles and keep it sound: the paths of the tree and its target directory, which
+// the wrapper's own words hold, are out of the key, but for a crate that has one compiled in, which stays its tree's own. Without the last a tree was served a library that read another
 // tree's files.
-fn for_tree(root: &Path) -> [(String, String); 3] {
+fn for_tree(root: &Path, target: &Path) -> [(String, String); 3] {
     [
         ("SCCACHE_ALLOW_INCREMENTAL", "cache".to_owned()),
-        ("SCCACHE_BASEDIRS", root.display().to_string()),
+        (
+            "SCCACHE_BASEDIRS",
+            format!("{}:{}", root.display(), target.display()),
+        ),
         (
             "SCCACHE_BASEDIRS_VERBATIM_ENV_DEPS",
-            "CARGO_MANIFEST_DIR,CARGO_MANIFEST_PATH".to_owned(),
+            "CARGO_MANIFEST_DIR,CARGO_MANIFEST_PATH,OUT_DIR".to_owned(),
         ),
     ]
     .map(|(k, v)| (k.to_owned(), v))

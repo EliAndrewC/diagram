@@ -24,3 +24,7 @@ task's first build only, S1527. The other levers were not measured again and sta
 Record: `docs/records/measurements/2026-12-25/standalone-s158-shared-cache/results.md`.
 The trial is built (S1527): its compiles keep to the compiler tokens and end with their build,
 `docs/records/measurements/2026-12-25/standalone-s1527-shared-build/results.md`. S1572 reads its day's hit share and keeps it or takes it out.
+First read (S1572, 2026-12-25): 1.1% served, because each tree's own libraries hold its path and so change the key of all built on them;
+`docs/records/measurements/2026-12-25/standalone-s1572-shared-cache-misses/results.md`. Mended the same day:
+every tree's libraries are written with one path, and a replay of the later 22 of 43 first builds would have been served 33%, over the 19% needed. Kept; the
+real share is read once more (S1811).
