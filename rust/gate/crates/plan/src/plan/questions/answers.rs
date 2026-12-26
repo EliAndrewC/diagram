@@ -330,7 +330,8 @@ pub fn refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> Option
         return None;
     }
     let when = if done { "" } else { " due before the work" };
-    Some(format!("{task}'s questions{when} are not all answered - {}. An answer names what was seen: a test, a log, a path, a decision's id; `not settled: <what is missing>` is one too ({RULES}; `make plan-section` prints what settles each)", whys.join("; ")))
+    let bound = super::super::small::UNDER;
+    Some(format!("{task}'s questions{when} are not all answered - {}. An answer names what was seen: a test, a log, a path, a decision's id; `not settled: <what is missing>` is one too ({RULES}; `make plan-section` prints what settles each). A change under {bound} code lines owes none of them: make it first, then ask again", whys.join("; ")))
 }
 
 // What no plan review reads, as `now` holds it, put back as `was` has it: the answers due after the work, the trial's notes and what a list

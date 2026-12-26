@@ -4,7 +4,8 @@ Look here when you answer the Aim list, the first in each task's file, or judge 
 
 The GM asked for them on 2026-12-25 (S1783), after S1780 was filed to have the watchdog hold real findings back for 30 minutes because the
 session was woken too often. He has not read this page. `make task-add` writes the three into every task it attaches a question list to,
-once, ahead of the lists of its types; `make decide` refuses the task until they are answered, and the plan review rules on each by name.
+once, ahead of the lists of its types; `make decide` refuses the task until they are answered, and the plan review rules on each by name. A
+change under ten code lines writes no answers: the review rules on the three from its line and its diff (S1839).
 The rules for an answer are in [answering.md](answering.md).
 
 | # | The question | Any work |

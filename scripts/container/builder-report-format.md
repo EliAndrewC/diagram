@@ -28,11 +28,15 @@ session reads the file only where the headline flags a need. An escape a guard r
 `BACKGROUND_STOP_OK=`) goes after the three lines. A builder past the context cap writes its handoff instead, and its REPORT line
 names the handoff.
 
+<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.small_change_three_lines -->
+A SMALL CHANGE, under ten code lines, is reported in THREE LINES, the file holding these and nothing else (S1839), each field as it is described
+below: `STATE:`, `NOT BUILT:` (with what you found and filed, by id) and `FOR THE SESSION:`. The final message is the headline above.
+
 <!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.fields_fixed -->
 <!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.caps_held -->
 <!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.unbuilt_named -->
 <!-- PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->
-The file, in this FIXED FORMAT (agenda item 14, measured 2026-11-26 on 38 reports) - these fields, this order, a field with nothing to say written `none`:
+The file of any other work, in this FIXED FORMAT (agenda item 14, measured 2026-11-26 on 38 reports) - these fields, this order, a field with nothing to say written `none`:
  STATE: one line - the task and what it now does; `STOP POINT met` | `NOT met: <what is open>` | `stopped before building: <why>`; the tree; a `stopped before building` for any reason but `already built` holds the task off the run list (499 T73, the lane crate's `dispatch/run/early.rs`) until the time it names as `not before <YYYY-MM-DDTHH:MMZ>` or the task or lane repair it names as `until <feature> T<n> lands` or `until r<n> lands`, else for four hours - write whichever is so in this line; the hand-in's outcome if your block says HAND IN (`handed in: <the done ref> <its commit>` | `refused: <each reason, verbatim>` | `conflict: <the paths>`), else "nothing staged or committed"; the handoff file's absolute path if you wrote one.
  BUILT: at most 8 bullets of at most 400 characters - the cause as proved, the rule as built, each deviation from the brief with its reason, each defect fixed in passing. A figure the session will repeat to the GM is given; what the plan section says at length is not repeated.
  NOT BUILT: each part of the task line (its clauses, as the line splits them) this hand-in did not build, one line a part - `<the part>: filed as T<n>` (its own or another task's that holds it) or `<the part>: dropped - <why>` - or `none` where every part was built. A part explained in the plan section or a test file is still named here: the session reads the report, not those. WHY (494 T42): 489 T92 ruled 112 parts of 40 landed code tasks (`docs/records/measurements/2026-12-18/489-t92-left-undone/results.md`): 5 of 40 reports were silent on a part not built, 7 of the 8 such parts explained only in the plan section or a test file and 1 nowhere, one costing a duplicate task (477 T645). With this field 2 of 40 were silent, so no gate at the hand-in asks for it (499 T63).

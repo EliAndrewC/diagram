@@ -511,6 +511,9 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         Some(gated).filter(|h| *h != task && l7r_gate_plan::plan::replaces_plan_review(dir, h))
     };
     let procedure = closing.is_some();
+    // a hand-in's tree holds its work alone, and under ten code lines it owes no answers and no part A; a tick by hand has no such tree
+    // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
+    let small = !procedure && ask.changed.is_some() && l7r_gate_plan::plan::small_change(root);
     // PLAN_REVIEW_OK opens it as it opens any row the gate holds, and is recorded
     // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`
     let (permitted, message) = if procedure {
@@ -576,14 +579,14 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
             String::new()
         } else {
             let inside = host.as_ref().map(|h| h.task.as_str());
-            let part_a = !(later || procedure);
+            let part_a = !(later || procedure || small);
             l7r_gate_plan::plan::approach_refusal(dir, root, task, inside, part_a)
                 .unwrap_or_default()
         },
         // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked
         // every answer, at every review tier and of a procedure's task too: nobody is left to answer once its hand-in is made. A build
         // half's hand-in is asked none, since its closing half hands the task in
-        if ask.section == Section::Closing && !procedure {
+        if small || (ask.section == Section::Closing && !procedure) {
             String::new()
         } else {
             let inside = host.as_ref().map(|h| h.task.as_str());

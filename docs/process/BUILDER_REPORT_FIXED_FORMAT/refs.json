@@ -15,6 +15,10 @@
     },
     {
       "file": "scripts/container/builder-report-format.md",
+      "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.small_change_three_lines -->"
+    },
+    {
+      "file": "scripts/container/builder-report-format.md",
       "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.unbuilt_named -->"
     },
     {
@@ -32,6 +36,10 @@
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/CLAUDE.md",
       "name": "scripts/container/builder-report-format.md"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "S1839"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
@@ -158,6 +166,10 @@
     {
       "file": "scripts/container/builder-report-format.md",
       "rule": "BUILDER_REPORT_FIXED_FORMAT.headline_only"
+    },
+    {
+      "file": "scripts/container/builder-report-format.md",
+      "rule": "BUILDER_REPORT_FIXED_FORMAT.small_change_three_lines"
     },
     {
       "file": "scripts/container/builder-report-format.md",

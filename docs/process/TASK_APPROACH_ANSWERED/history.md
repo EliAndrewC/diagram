@@ -176,3 +176,9 @@
 - **Rejected**: the short list for a task with no kind tag: map work filed without one would lose its questions unseen.
 - **Reopens**: tooling tasks found reworked for a constraint, an exit or an order that one of the cut questions would have asked of, and
   that their types' lists did not; the same tooling work failing again and again with nobody made to stop and look.
+
+## 2026-12-25: a change under ten code lines is asked no part A (S1839)
+
+- **Weighed**: the four questions of `tooling_asked_less` for every tooling task, against none for a change its reviewer reads whole.
+- **Taken**: `small_change_not_asked`: the section says what changed and why, in words of its own.
+- **Reopens**: small changes reworked for a constraint that part A would have asked of.

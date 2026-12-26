@@ -14,6 +14,8 @@ const CLOSED: &str = "specs/closed/standalone-tasks/S2.md";
 // The queue: S2's line and another's.
 const QUEUE: &str = "specs/open/standalone-tasks/queue.txt";
 const LINES: &str = "S2 fix files=-\nS3 fix files=- waits=S2\n";
+// A line of work: ten of them are no small change, whose hand-in is asked its questions.
+const LARGE: &str = "the standalone task's work\n";
 const OWN: &str = "---\nid: S2\ntitle: the flow's own task\nkind: mechanism/tooling\nresearch: rendering\n---\n\nWhy.\n";
 
 // `OPEN` filed onto `staging`, the pool tree at that tip and held for S2.
@@ -108,7 +110,7 @@ fn a_task_with_an_open_question_is_not_handed_in_until_it_is_answered() {
     let w = World::new("flow-standalone-questions");
     let was = filed(&w);
     let list = "### S2 Questions: Lane, new (docs/process/question-lists/lane.md)\n\n1. **Is it asked for?**\n   - **Answer**: ";
-    put(&w.tree, WORK, "the standalone task's work\n");
+    put(&w.tree, WORK, &LARGE.repeat(10));
     put(&w.tree, OPEN, &format!("{OWN}\n{list}Yes.\n"));
     let said = hand_in_as(&w, "S2: the flow's work\n\nDecisions: none");
     assert_ne!(said.code, 0, "{}", said.stdout);
@@ -132,7 +134,7 @@ fn a_task_is_not_handed_in_until_it_says_whether_it_hides_the_fault() {
     let was = filed(&w);
     let list = "### S2 Questions: Aim, any work (docs/process/question-lists/aim.md)\n\n";
     let asked = "3. **Does it hide the fault?**\n   - **Answer**: ";
-    put(&w.tree, WORK, "the standalone task's work\n");
+    put(&w.tree, WORK, &LARGE.repeat(10));
     put(&w.tree, OPEN, &format!("{OWN}\n{list}{asked}No.\n"));
     let said = hand_in_as(&w, "S2: the flow's work\n\nDecisions: none");
     assert_ne!(said.code, 0, "{}", said.stdout);
@@ -152,7 +154,7 @@ fn a_speed_up_left_far_above_its_floor_is_handed_in_with_the_task_that_goes_on()
     let w = World::new("flow-standalone-speed");
     let was = filed(&w);
     let list = "### S2 Questions: Speed-up, other work (docs/process/question-lists/speed-ups.md)\n\n12. **What should it take?** (when: both)\n   - **Answer**: 40 MB: 7 days of rows, `x.log`\n   - **After the work**: 11 times above, `x.log`";
-    put(&w.tree, WORK, "the standalone task's work\n");
+    put(&w.tree, WORK, &LARGE.repeat(10));
     put(&w.tree, OPEN, &format!("{OWN}\n{list}\n"));
     let said = hand_in_as(&w, "S2: the flow's work\n\nDecisions: none");
     assert_ne!(said.code, 0, "{}", said.stdout);
@@ -160,6 +162,27 @@ fn a_speed_up_left_far_above_its_floor_is_handed_in_with_the_task_that_goes_on()
     assert!(said.stderr.contains(why), "{}", said.stderr);
     assert_eq!(w.tip(STAGING), was);
     put(&w.tree, OPEN, &format!("{OWN}\n{list}; goes on in S3\n"));
+    handed(&hand_in_as(&w, "S2: the flow's work\n\nDecisions: none"));
+    assert_eq!(files(&w, &w.tip(STAGING)), [CLOSED]);
+}
+
+// Would catch: a change under ten code lines held at its hand-in for its question lists, or one that is not let through with them open.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
+#[test]
+fn a_small_change_is_handed_in_with_its_questions_unanswered() {
+    let w = World::new("flow-standalone-small");
+    let was = filed(&w);
+    let list = "### S2 Questions: Aim, any work (docs/process/question-lists/aim.md)\n\n3. **Does it hide the fault?**\n   - **Answer**: <what>\n";
+    put(&w.tree, OPEN, &format!("{OWN}\n{list}"));
+    put(&w.tree, WORK, &LARGE.repeat(10));
+    let said = hand_in_as(&w, "S2: the flow's work\n\nDecisions: none");
+    assert!(
+        said.stderr.contains("Aim: 3 not answered"),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(w.tip(STAGING), was);
+    put(&w.tree, WORK, &LARGE.repeat(9));
     handed(&hand_in_as(&w, "S2: the flow's work\n\nDecisions: none"));
     assert_eq!(files(&w, &w.tip(STAGING)), [CLOSED]);
 }

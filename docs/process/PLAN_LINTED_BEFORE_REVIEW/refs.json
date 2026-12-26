@@ -30,6 +30,10 @@
       "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.escape_kept`"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled`"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/defer.rs",
       "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.escape_kept`"
     },
@@ -127,6 +131,14 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/lint.rs",
+      "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/lint.rs",
+      "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/lint.rs",
       "citation": "// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.task_line_held`"
     },
     {
@@ -218,6 +230,7 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/03.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
     "docs/process/SPEC_WORKING_FILES_WHOLE/refs.json",
@@ -251,6 +264,7 @@
     "rust/gate/crates/plan/src/plan/lint/tests.rs",
     "rust/gate/crates/plan/src/plan/lint/tests/text_held.rs",
     "rust/gate/crates/plan/src/plan/procedure/tests.rs",
+    "rust/gate/crates/plan/src/plan/small/tests.rs",
     "rust/gate/crates/plan/src/plan/template.rs",
     "rust/gate/crates/plan/src/plan/tests.rs",
     "rust/gate/crates/task_add/src/task_add.rs",
@@ -264,7 +278,15 @@
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "docs/records/measurements/2026-12-25/s1831-small-change/results.md"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "name": "S1103"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "S1839"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
@@ -561,6 +583,10 @@
       "rule": "PLAN_LINTED_BEFORE_REVIEW.escape_kept"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/defer.rs",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.escape_kept"
     },
@@ -631,6 +657,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/lint.rs",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.red_exit_routed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/lint.rs",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/lint.rs",
@@ -731,6 +761,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/procedure/tests.rs",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.block_owed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/small/tests.rs",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/template.rs",

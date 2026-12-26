@@ -37,6 +37,7 @@ pub use {
 mod request;
 mod sections;
 mod show;
+mod small;
 pub use show::{decision, decision_in, heading, headings_in, task_section};
 mod split;
 mod status;
@@ -287,7 +288,12 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     let top = l7r_records::features::lookup::place_of(&dir).0;
     // Every finding and the approach gate's refusal go in one report, so that one round of edits can answer them all.
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.before_review`
+    let small = small::held(&top);
     let mut found = lint::decide_findings(&dir, &section, &members);
+    // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled`
+    if small.is_some() {
+        found.retain(|f| !f.label());
+    }
     let taken = match defer::taken(env, "decide") {
         Err(thin) => return fail(thin, 2),
         Ok(taken) => taken,
@@ -299,7 +305,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     // PROCESS: TASK_APPROACH_ANSWERED.beside_its_task
     let mut checklist: Vec<String> = members
         .iter()
-        .filter_map(|t| approach::refusal(&dir, &top, t))
+        .filter_map(|t| approach::refusal_of(&dir, &top, t, None, small.is_none()))
         .collect();
     // each task the section says was built inside it, asked here so that the review reads a section already whole
     // PROCESS: TASK_APPROACH_ANSWERED.where_section_owed
@@ -307,22 +313,27 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
         inside::named(&section)
             .iter()
             .filter(|(_, t, _)| !members.contains(t))
-            .filter_map(|(_, t, _)| approach::refusal_of(&dir, &top, t, Some(&lead), true)),
+            .filter_map(|(_, t, _)| {
+                approach::refusal_of(&dir, &top, t, Some(&lead), small.is_none())
+            }),
     );
     checklist.extend(approach::apart(&plan, &members));
     // the questions due before the work, of each member and of each task built inside the section
     // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked
-    checklist.extend(
-        members
-            .iter()
-            .filter_map(|t| questions::refusal(&dir, t, None, false)),
-    );
-    checklist.extend(
-        inside::named(&section)
-            .iter()
-            .filter(|(_, t, _)| !members.contains(t))
-            .filter_map(|(_, t, _)| questions::refusal(&dir, t, Some(&lead), false)),
-    );
+    // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
+    if small.is_none() {
+        checklist.extend(
+            members
+                .iter()
+                .filter_map(|t| questions::refusal(&dir, t, None, false)),
+        );
+        checklist.extend(
+            inside::named(&section)
+                .iter()
+                .filter(|(_, t, _)| !members.contains(t))
+                .filter_map(|(_, t, _)| questions::refusal(&dir, t, Some(&lead), false)),
+        );
+    }
     let shown = members.join(", ");
     checklist.extend(checklist::refusal(&top, &dir, &section, &shown));
     let why = lint::decide_refusal(
@@ -624,6 +635,14 @@ pub fn approach_refusal(
     part_a: bool,
 ) -> Option<String> {
     approach::refusal_of(spec_dir, root, task, host, part_a)
+}
+
+// Whether the work of the tree `root` is a small change ([`small`]), as its hand-in's own tick asks, that tree holding the work of the one
+// hand-in.
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
+#[must_use]
+pub fn small_change(root: &Path) -> bool {
+    small::work(root).is_some()
 }
 
 // The plan's finished sections moved to plan-done.md; the task ids moved.

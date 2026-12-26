@@ -5,6 +5,8 @@ A task's approach is answered in its plan before its tick, and again after a tri
 - `tooling_asked_less`: map work, and a task with no kind tag, is asked every item. A task tagged `[kind: <kind>/tooling]` is asked the
   items marked `(tooling too)`: the goal, where each constraint comes from, what shows it done, and what is actually wrong. It owes no
   part B. `make task-add` writes each kind its own items.
+- `small_change_not_asked`: a small change (`QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none`) is asked no item of part A: its
+  section says what changed and why. What a trigger owes is still asked.
 - `property_traced`: a task that builds on something the engine does says who decided it: the research, the GM or us. What nobody
   decided is ours, free to move, and is never given to the GM as a finding.
 - `map_work_questioned`: work on a map answers, in the same plan section, the questions of its occasion in

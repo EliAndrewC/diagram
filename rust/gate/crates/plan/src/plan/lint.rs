@@ -211,6 +211,12 @@ enum Kind {
 }
 
 impl Finding {
+    // Whether it is a figure or a count with no label, which a small change owes none of.
+    // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled`
+    pub(super) fn label(&self) -> bool {
+        matches!(self.kind, Kind::Item4 | Kind::UnitFigure | Kind::Count)
+    }
+
     // Whether `DEFER_FORM_OK` reaches this finding: the deferral's form, its task not open, and the class fix's line.
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.escape_kept`
     pub(super) fn deferral(&self) -> bool {
@@ -840,7 +846,8 @@ pub(super) fn refusal(spec_dir: &Path, section: &str) -> String {
 // Why `make plan-delta` writes no bundle, or "" (a plan review is never dispatched on what a script can see): every finding of every
 // changed block, each placed by its plan.md line, and the open tasks with no approach block, in one report. `bodies` are the blocks
 // with their offsets in `plan`. A block's deferral findings are dropped where `excused` answers true for its task (the id its heading
-// opens with, or ""): asked only of a block that has one, since its answer reads the guard log.
+// opens with, or ""): asked only of a block that has one, since its answer reads the guard log. The tasks whose work is a small
+// change ([`super::small`]) owe no label and no approach block.
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.before_review`
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.escape_kept`
 pub(super) fn plan_refusal(
@@ -849,18 +856,24 @@ pub(super) fn plan_refusal(
     bodies: &[(String, usize)],
     excused: &dyn Fn(&str) -> bool,
 ) -> String {
+    let small = super::small::tasks(&l7r_records::features::lookup::place_of(spec_dir).0);
     let mut found = Vec::new();
     for (body, offset) in bodies {
         let mut own = findings(spec_dir, body);
         if own.iter().any(Finding::deferral) && excused(&block_task(body)) {
             own.retain(|f| !f.deferral());
         }
+        // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled`
+        if small.contains(&block_task(body)) {
+            own.retain(|f| !f.label());
+        }
         found.extend(own.into_iter().map(|mut f| {
             f.start += offset;
             f
         }));
     }
-    let missing = tasks_without_approach(spec_dir, plan);
+    let mut missing = tasks_without_approach(spec_dir, plan);
+    missing.retain(|t| !small.contains(t));
     let more: Vec<String> = if missing.is_empty() {
         Vec::new()
     } else {

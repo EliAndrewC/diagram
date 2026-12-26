@@ -176,7 +176,9 @@ one or two of the answers name, the one thing of the repository you read. An ans
 
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first -->
 **Every task's aim is ruled on first**, as the MANIFEST says, by three names: `Aim 1`, is the complaint it began with right; `Aim 2`, is
-the thing it counts or softens itself right; `Aim 3`, does it take the cause away or hide it. One that hides a fault is NOT LEGITIMATE.
+the thing it counts or softens itself right; `Aim 3`, does it take the cause away or hide it. A small change (its MANIFEST says so,
+`change.diff` beside it) writes no answers, labels or checklist: rule on its three aims from its line, its section and that diff.
+One that hides a fault is NOT LEGITIMATE.
 
 ---
 

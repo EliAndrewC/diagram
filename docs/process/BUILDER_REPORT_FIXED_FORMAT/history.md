@@ -38,3 +38,10 @@
 - **Rejected**: the refusal. All 40 reports held the field, so a check that it is there refuses none, and a tool cannot tell that a clause was
   overlooked.
 - **Reopens**: a silent part that costs a duplicate task or a defect, or 5 or more silent tasks in a later 40.
+
+## Three lines for a small change (2026-12-25, S1839)
+
+- **Weighed**: every field for every change, against the three that something reads: the runner reads the state and what the session must
+  do, and a part not built is said nowhere else.
+- **Taken**: `small_change_three_lines`. Such a change is under ten code lines, so its commit and its plan section say the rest.
+- **Reopens**: a small change's report that left the session without something it then had to look up.

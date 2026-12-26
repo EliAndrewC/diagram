@@ -206,3 +206,10 @@
 - **Taken**: `red_exit_routed` reads an item 6 where one is written. Tooling work is no longer asked the item
   (`TASK_APPROACH_ANSWERED.tooling_asked_less`).
 - **Reopens**: a tooling task set down on its author's own word that it cannot be done.
+
+## 2026-12-25: a small change's figures owe no label (S1839)
+
+- **Weighed**: the label asked of every section, against none where the change is under ten code lines and its reviewer reads the diff.
+- **Taken**: `small_change_unlabeled`. Of 689 refusals by `make decide` in 23 hours, 454 name a count with no label and 242 a figure
+  (`docs/records/measurements/2026-12-25/s1831-small-change/results.md`).
+- **Reopens**: a small change decided on a figure that was wrong and that a label would have shown to be a guess.

@@ -577,7 +577,14 @@ pub(super) fn build(
     );
     write("earlier.md", earlier_md(earlier));
     let but = but_named(&bodies);
-    let answers = format!("{AIMED}{}", if but.is_empty() { "" } else { ANSWERS });
+    // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
+    let answers = match super::small::held(&top) {
+        Some(small) => {
+            write("change.diff", small.diff);
+            format!("{AIMED}{}", small_asked(small.lines))
+        }
+        None => format!("{AIMED}{}", if but.is_empty() { "" } else { ANSWERS }),
+    };
     let manifest = out.join("MANIFEST.md");
     let _ = std::fs::write(&manifest, format!("# Plan review bundle - {feature}, {name}\n\nA MODE 4 plan review of the blocks in `blocks.md` and nothing else of the plan (feature 375 amendment 11). Read the files beside\nthis MANIFEST and nothing in the repository{but}: `request.md` is the GM's words verbatim - the original request and every amendment\nfrom the one these blocks answer on, the earlier ones indexed in `request-index.md`; `spec-cited.md` holds every requirement,\ndecision and `m:` measurement the blocks name, in full; `rulings.md` the round arbiter's ruling, why, what and tooling fix, verbatim, for every `ask:`\nruling the blocks cite; {lines_named}{others_named}`spec-index.md` every other requirement's first sentence on one line, a long one cut and marked `[...]` - grep it for one the blocks\nshould have named; `earlier.md` what a changed block said when last judged, and the verdict it got.\n\n{answers}Built from the tree `{tree}`: record the verdict there, by the command below (451 T257).\n\nFind each decision in the blocks, class it `within` or `narrowing`, and rule on each narrowing (LEGITIMATE / NOT LEGITIMATE).\n\n{how}\n", tree = tree_of(spec_dir)));
     Ok(manifest)
@@ -590,6 +597,13 @@ const AIMED: &str = "Before its decisions, rule on each task's aim, by these thr
 // What a bundle's MANIFEST asks of the reviewer where a block holds a question list.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges
 const ANSWERS: &str = "The blocks answer question lists: judge each answer as a decision, against what its question asks and says it is settled by. Open, in the\ntree below and nowhere else, what ONE OR TWO of the answers name - those that matter most - and check that it says what the answer\nclaims. An answer that does not answer, or that what it names does not bear out, is `narrowing` and NOT LEGITIMATE, its id the list and the number\n(`Hook 3`). `not settled` with what is missing is an answer: rule whether the work can go on without it. A place marked for after the\nwork, a trial note and a list's cost are not yet due. Start no agent for an answer.\n\n";
+
+// What a bundle's MANIFEST asks of the reviewer in place of [`ANSWERS`], after [`AIMED`], where the tree's work is a small change of `lines`
+// code lines.
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
+fn small_asked(lines: usize) -> String {
+    format!("A SMALL CHANGE, {lines} code line(s): `change.diff` is the whole of it, tests and documents with it. Its section owes only what changed and\nwhy: no answers to question lists, no labels on figures, no approach checklist, so block for none of these. Rule on the three aims yourself,\nfrom the task's line, the section and the diff, and on whether the diff does what the line asks and the section says.\n\n")
+}
 
 // What a reviewer may read in the repository beside the bundle of `bodies`: what the answers of a question list name, and "" where they hold
 // none.
