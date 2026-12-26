@@ -518,11 +518,11 @@ fn an_instrumented_binary_that_passed_coverage_clean_runs_no_test() {
 }
 
 // A WORKSPACE COVERAGE BUILD HOLDS ONE WIDE SLOT: a group of `L7R_COVER_WIDE_CRATES` crates or more runs in one wide slot, as any
-// build - every counted wide slot only under `L7R_COVER_EVERY_SLOT=1` - joined to the token pool (`slot/pool.rs`), a `-j` in its
-// words only where `L7R_COVER_JOBS` asks one; a smaller group holds one joined too; `0` turns either count knob off.
+// build - every counted wide slot only under `L7R_COVER_EVERY_SLOT=1` - joined to the token pool (`slot/pool.rs`), with no `-j`
+// in its words, which a joined cargo ignores; a smaller group holds one joined too; `0` turns the count knob off.
 #[test]
-fn a_workspace_coverage_build_holds_one_wide_slot_at_its_own_jobs() {
-    use super::super::cover::{EVERY_SLOT, JOBS, WIDE_CRATES};
+fn a_workspace_coverage_build_holds_one_wide_slot_joined_to_the_pool() {
+    use super::super::cover::{EVERY_SLOT, WIDE_CRATES};
     use super::pool::pooled;
     use l7r_os::os_lock::{asked, LOCK_EX, LOCK_NB};
     use std::time::Duration;
@@ -530,7 +530,7 @@ fn a_workspace_coverage_build_holds_one_wide_slot_at_its_own_jobs() {
     // each world's slot files are its own, never opened before: a slot this test binary just let go can read held a moment (a fork
     // elsewhere in it holds a copy of the file until it execs), so on shared files the narrow build, which takes the FIRST free
     // slot, could sign slot 1 under load
-    let dirs: Vec<_> = (0..6)
+    let dirs: Vec<_> = (0..4)
         .map(|i| super::scratch(&format!("rustc-cover-wide-{i}")))
         .collect();
     let with = |dir: &std::path::Path, held: &'static [usize], vars: &[(&str, &str)]| {
@@ -597,20 +597,14 @@ fn a_workspace_coverage_build_holds_one_wide_slot_at_its_own_jobs() {
     assert_eq!(free(&wide), "free-1\nend\n", "one wide slot held");
     assert!(build(&wide).ends_with("-p g_low"), "{}", build(&wide));
     assert_eq!(jobs_of(&wide), "pool\n");
-    let every = with(&dirs[5], &[0, 1], &[(WIDE_CRATES, "3"), (EVERY_SLOT, "1")]);
+    let every = with(&dirs[1], &[0, 1], &[(WIDE_CRATES, "3"), (EVERY_SLOT, "1")]);
     let _ = uncovered_each(&every, &[&g, &mid, &low]);
     assert_eq!(free(&every), "end\n", "both wide slots held");
     assert!(build(&every).ends_with("-p g_low"), "{}", build(&every));
-    let jobs = with(&dirs[1], &[0], &[(WIDE_CRATES, "3"), (JOBS, "4")]);
-    let _ = uncovered_each(&jobs, &[&g, &mid, &low]);
-    assert!(build(&jobs).ends_with("-p g_low -j 4"), "{}", build(&jobs));
-    let no_jobs = with(&dirs[2], &[0], &[(WIDE_CRATES, "3"), (JOBS, "0")]);
-    let _ = uncovered_each(&no_jobs, &[&g, &mid, &low]);
-    assert!(build(&no_jobs).ends_with("-p g_low"), "{}", build(&no_jobs));
     // at the default threshold (ten) three crates are no workspace build: one slot held, joined to the pool
     for narrow in [
-        with(&dirs[3], &[0], &[]),
-        with(&dirs[4], &[0], &[(WIDE_CRATES, "0")]),
+        with(&dirs[2], &[0], &[]),
+        with(&dirs[3], &[0], &[(WIDE_CRATES, "0")]),
     ] {
         let _ = uncovered_each(&narrow, &[&g, &mid, &low]);
         assert_eq!(free(&narrow), "free-1\nend\n", "one slot held");

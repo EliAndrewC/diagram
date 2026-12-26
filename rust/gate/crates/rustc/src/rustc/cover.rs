@@ -132,15 +132,11 @@ pub(super) fn cover_dir(world: &World, manifest: &Path) -> PathBuf {
 
 // How many crates make a build a workspace build (a GUESS knob: `L7R_COVER_WIDE_CRATES`). At cargo's default `-j` the coverage build of
 // the whole gate took over twice the memory of any other build and stood behind most of the machine's highest readings, so a group this
-// large can be given a `-j` of its own ([`JOBS`]) and every wide slot ([`EVERY_SLOT`]). The measured groups were either under ten
-// crates and light or near thirty and heavy, with nothing between, so ten parts them. `0` turns the distinction off.
+// large can be given every wide slot ([`EVERY_SLOT`]). The measured groups were either under ten crates and light or near thirty and
+// heavy, with nothing between, so ten parts them. `0` turns the distinction off. It has no `-j` of its own: a cargo joined to the
+// token pool ignores one, and the pool is what bounds its compilers (`slot/jobs.rs`).
 pub(super) const WIDE_CRATES: &str = "L7R_COVER_WIDE_CRATES";
 const WIDE_CRATES_DEFAULT: usize = 10;
-// The `-j` of a workspace build (a GUESS knob: `L7R_COVER_JOBS`). `0`, the default, asks none, and the build runs at its slot's own
-// (`slot/jobs.rs`), as every cargo call that takes a slot does. A number asks that many instead, past the slot's.
-pub(super) const JOBS: &str = "L7R_COVER_JOBS";
-// PROCESS: NONE
-const JOBS_DEFAULT: usize = 0;
 // Whether a workspace build holds every wide slot or one (a knob: `L7R_COVER_EVERY_SLOT`). `0`, the default, takes one, as any build
 // does: with fewer compilers at once such a build was measured to weigh no more than the others, and the second slot it had held
 // idle kept other trees waiting. `1` takes every one: set it if the memory guard kills a build while a workspace build and another
@@ -218,10 +214,6 @@ fn build(
     }
     let at_least = knob(world, WIDE_CRATES, WIDE_CRATES_DEFAULT);
     let workspace = at_least > 0 && group.len() >= at_least;
-    let jobs = knob(world, JOBS, JOBS_DEFAULT);
-    if workspace && jobs > 0 {
-        args.extend(["-j".to_owned(), jobs.to_string()]);
-    }
     // the build slot (`slot.rs`) is taken before the phase's clock starts, so that a wait is a line of its own, and let go before a
     // failed group is asked again a crate at a time; a workspace build holds one wide slot, and every one only under
     // `L7R_COVER_EVERY_SLOT`

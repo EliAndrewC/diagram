@@ -82,6 +82,9 @@ reached 8.0 GiB (highest 7.41, with no coverage build live), and no memguard kil
 
 **DECIDED.** `L7R_COVER_JOBS` stays at 10; `cover.rs`'s doc records the measurement.
 
+**No longer so (S1261, 2026-12-26).** The knob is gone. Every such build has since joined the machine's pool of compiler tokens, and a
+cargo so joined ignores a `-j`: 6 compilers at once with `-j 2` and without it. The pool alone bounds the build.
+
 **Declined.**
 
 - **A raise.** There is no wall time to win back. Past j = 11, T48's priced sum (4.5 + 0.29 j + 1.42) passes memguard's 9.3 GiB.
