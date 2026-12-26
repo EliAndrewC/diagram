@@ -9,6 +9,9 @@ use std::path::{Path, PathBuf};
 use super::lookup::{self, At, Folder, Unit, Which};
 use super::tasks;
 
+mod record;
+pub use record::record_at;
+
 pub use super::lookup::{pathspecs, read, read_in, PathRead, PATTERN};
 
 // The tree feature directory `d` stands in and its spec root; nothing is read.

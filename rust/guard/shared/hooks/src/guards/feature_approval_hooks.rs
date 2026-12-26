@@ -353,10 +353,20 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
     let prefix = l7r_records::features::spec_dir::all_at(Path::new(top), rev)
         .into_iter()
         .find(|d| d.rsplit('/').next() == Some(dir))?;
-    let show = |name: &str| git(top, &["show", &format!("{rev}:{prefix}/{name}")]).out;
+    let held = l7r_records::features::spec_dir::record_at(
+        Path::new(top),
+        rev,
+        &prefix,
+        &[
+            l7r_records::features::tasks::OPEN,
+            "spec.md",
+            "gm-review.jsonl",
+        ],
+        l7r_records::features::archive::TASKS_DONE,
+    );
+    let at = |name: &str| held.get(name).cloned();
     // the ticked tasks archived in tasks-done.md, or in its parts under archive/, are read with the open ones: from tasks.md
     // alone, a feature whose every task was archived would read open at HEAD and be refused as reopened
-    let at = |name: &str| Some(show(name)).filter(|t| !t.is_empty());
     let done =
         l7r_records::features::archive::text(&at, l7r_records::features::archive::TASKS_DONE);
     // the lines of tasks.md, and the feature's tasks that are files of their own, open and finished (498 T07)
@@ -365,7 +375,7 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
     let own = [true, false].map(|o| l7r_records::features::task_view::lines(&files, o));
     let open = l7r_records::features::tasks::joined(&open, &own.concat());
     let tasks = l7r_records::features::tasks::joined(&open, &done);
-    let (spec, rows) = (show("spec.md"), show("gm-review.jsonl"));
+    let [spec, rows] = ["spec.md", "gm-review.jsonl"].map(|f| at(f).unwrap_or_default());
     let status = STATUS
         .captures(&spec)
         .ok()

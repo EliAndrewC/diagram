@@ -23,7 +23,7 @@ use std::path::Path;
 use l7r_base::diff::{rows, Row};
 use l7r_gate_plan::plan::template::without_stub;
 use l7r_records::features::tasks::{done_text, joined, DONE};
-use l7r_records::features::{archive, task_view};
+use l7r_records::features::{archive, spec_dir, task_view};
 
 use super::super::unfinished::{git, index_paths, lines};
 use super::keyed::NO_KEYED;
@@ -248,20 +248,14 @@ fn unstubbed(root: &Path, dir: &str, boxes: &str, ids: &[String]) -> Result<Vec<
 // `dir`'s tasks.md and its archive at `rev` in `root`, read as one text. A file that `rev` lacks reads as empty.
 #[must_use]
 pub fn held_at(root: &Path, rev: &str, dir: &str) -> String {
-    let read = |rel: &str| {
-        git(root, &["show", &format!("{rev}:{dir}{rel}")])
-            .ok()
-            .filter(|(rc, _)| *rc == 0)
-            .map(|(_, out)| out)
-    };
+    let open = l7r_records::features::tasks::OPEN;
+    let held = spec_dir::record_at(root, rev, dir, &[open], DONE);
+    let read = |rel: &str| held.get(rel).cloned();
     // the lines of tasks.md, and the tasks that are files of their own, open and finished
     let home = dir.trim_end_matches('/');
     let home = home.strip_prefix("specs/").unwrap_or(home);
     let files = task_view::of_revision(root, rev, &[home]).concat();
-    let lists = joined(
-        &read(l7r_records::features::tasks::OPEN).unwrap_or_default(),
-        &archive::text(&read, DONE),
-    );
+    let lists = joined(&read(open).unwrap_or_default(), &archive::text(&read, DONE));
     let own = task_view::lines(&files, true) + &task_view::lines(&files, false);
     joined(&lists, &own)
 }

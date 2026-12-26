@@ -98,6 +98,22 @@
     {
       "kind": "event",
       "case": "a Stop whose (all) row is over one second in more than 5 of the last 50 landed tasks (10%, a GUESS; a bound, each slow Stop taken as a task of its own, since a row names no task; already past it on 2026-12-25, filed as 527 T69), or a guard found slow by hand has no row that names it"
+    },
+    {
+      "kind": "looks",
+      "task": "S1000",
+      "rule": "other_hook_asked_why",
+      "figures": {
+        "works": {
+          "by_hand": "the session: rows of feature-approval-hooks at or past one second in the guard log's stop-timing.tsv; 11 from 2026-12-25T06:40Z to 2026-12-26T22:05Z, 2 of them on 2026-12-26, above 5 a day is a miss (a GUESS)"
+        },
+        "unbroken": {
+          "by_hand": "the session: refusals by make guard-log GUARD=feature-approval-hooks EVENT=blocked that call a feature reopened which its push did not reopen; 0 known on 2026-12-26, above 0 is a miss"
+        },
+        "used": {
+          "by_hand": "the session: rows of feature-approval-hooks in stop-timing.tsv at any length; 88 from 2026-12-25T06:40Z to 2026-12-26T22:05Z, below 1 a day is a miss"
+        }
+      }
     }
   ],
   "enforcement": [

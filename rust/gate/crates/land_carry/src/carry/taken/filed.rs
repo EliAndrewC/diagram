@@ -15,6 +15,7 @@ use std::path::Path;
 
 use l7r_base::diff::{rows, Row};
 use l7r_records::features::archive::{self, plan_parts, PLAN_DONE};
+use l7r_records::features::spec_dir;
 
 use super::super::super::unfinished::{git, lines};
 use super::super::paths::{feature_dir, plan_file, tasks_md};
@@ -36,11 +37,9 @@ pub fn open_plan_at(root: &Path, rev: &str, dir: &str) -> String {
 
 // [`open_plan_at`] followed by its archive's plan-done.md.
 fn plan_at(root: &Path, rev: &str, dir: &str) -> String {
-    format!(
-        "{}\n{}",
-        open_plan_at(root, rev, dir),
-        archive::text(&|rel: &str| file_at(root, rev, dir, rel), PLAN_DONE)
-    )
+    let held = spec_dir::record_at(root, rev, dir, &[], PLAN_DONE);
+    let done = archive::text(&|rel: &str| held.get(rel).cloned(), PLAN_DONE);
+    format!("{}\n{done}", open_plan_at(root, rev, dir))
 }
 
 // The lines `sha` adds to `path` and the lines it removes, against its first parent.

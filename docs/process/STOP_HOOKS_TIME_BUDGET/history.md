@@ -162,3 +162,15 @@
   - `measurements/results/2026-12-26T17-10-00Z/` - old and new by turns, what is left by parts, and how the answers were compared.
 - **Rejected**: for now, one git run for the `landed:` items' commits in place of one each: 31 git runs take 0.12 s together.
 - **Reopens**: a reading past 0.6 s of processor time on the same world with the shipped guard (a GUESS).
+
+## A feature's archive is read at a revision in two asks (2026-12-26, S1000)
+
+- **Weighed**: a further attempt after 477 T284 and 477 T716, not enough because the first mended the guard's reading of the transcript at
+  a commit, the second only kept the hold off the slow walk while the step-back switch is off, and a revision's reading stayed a git process
+  a file. Either the walk made shorter, or each of its readings made cheaper.
+- **Rejected**: a shorter walk: a reopening further back would be missed.
+- **Taken**: under `other_hook_asked_why`, with no rule changed: `spec_dir::record_at` reads the index, the parts and the files beside them by
+  `git cat-file --batch`, for the approval guard's reopening check, the glyph hour's walk and three readers of the gate.
+- **Measurements**: on six commits that hold feature 477, on a loaded machine, by a temporary test: 415 or 416 `git show` and 2.7 to 9.5 s a
+  commit before, 0.6 to 2.4 s for the whole of `at_rev` after. The text was the same but for a last newline the old helper cut.
+- **Reopens**: `feature-approval-hooks` past a second in more than 5 rows a day of `stop-timing.tsv` (a GUESS).

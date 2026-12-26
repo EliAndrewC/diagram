@@ -632,13 +632,11 @@ fn started_answers(
             fancy_regex::escape(&task)
         ));
         // the archived tasks at the base: tasks-done.md, or its parts under archive/
-        let done = {
-            let cell = std::cell::RefCell::new(&mut *shown);
-            let at = |rel: &str| cell.borrow_mut().get(&format!("{f}/{rel}"));
-            l7r_records::features::archive::text(&at, l7r_records::features::archive::TASKS_DONE)
-        };
-        // and the closed ones that are files of their own (S1612)
         let home = shown.stood.dir(f).trim_end_matches('/').to_owned();
+        let record = l7r_records::features::archive::TASKS_DONE;
+        let held = spec_dir::record_at(root, shown.base, &home, &[], record);
+        let done = l7r_records::features::archive::text(&|rel| held.get(rel).cloned(), record);
+        // and the closed ones that are files of their own (S1612)
         let home = home.strip_prefix("specs/").unwrap_or(&home);
         let own = task_view::of_revision(root, shown.base, &[home]).concat();
         let done = l7r_records::features::tasks::joined(&done, &task_view::lines(&own, false));
