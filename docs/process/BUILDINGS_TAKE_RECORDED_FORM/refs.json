@@ -5,6 +5,7 @@
     "docs/process/ATTESTED_FORMS_ROLLED/refs.json",
     "docs/process/DRAWN_AS_THE_RECORD_SUPPORTS/history.md",
     "docs/process/DRAWN_AS_THE_RECORD_SUPPORTS/refs.json",
+    "docs/records/claims-section-words.jsonl",
     "map-data/buildings/checklist.md",
     "map-data/buildings/drawing/part-2.md",
     "map-data/buildings/drawing/part-3.md",
@@ -52,6 +53,26 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "BUILDINGS_TAKE_RECORDED_FORM.granary_office_side"
+    },
+    {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "BUILDINGS_TAKE_RECORDED_FORM.no_dojo"
+    },
+    {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "BUILDINGS_TAKE_RECORDED_FORM.office_forms"
+    },
+    {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "BUILDINGS_TAKE_RECORDED_FORM.rowhouse_barracks"
+    },
+    {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "BUILDINGS_TAKE_RECORDED_FORM.servants_at_street"
+    },
     {
       "file": "map-data/buildings/checklist.md",
       "rule": "BUILDINGS_TAKE_RECORDED_FORM.granary_office_side"
