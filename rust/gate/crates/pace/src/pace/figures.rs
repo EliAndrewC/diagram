@@ -3,6 +3,9 @@
 // which laid the night's minutes to two causes: libraries rebuilt because the base had moved, and guard crates compiled with optimization.
 // What each figure is and where its limit comes from is in `docs/settings/pace.json`.
 //
+// A crate that the shared compiler cache served was not compiled: it is in no figure, and only its text is read, since what stands on it is
+// due again when that is new.
+//
 // A task that changed no code and compiled nothing has only its turns.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -16,7 +19,7 @@ use super::lines::{Built, Line, Unit};
 pub fn first_seen(lines: &[Line]) -> HashMap<Built<'_>, f64> {
     let mut seen = HashMap::new();
     for l in lines.iter().filter(|l| l.is("build")) {
-        for (u, _) in l.units() {
+        for (u, _) in l.compiled() {
             let at = seen.entry(u.built()).or_insert(l.to);
             *at = l.to.min(*at);
         }
@@ -135,15 +138,15 @@ impl Work<'_> {
         for k in [MOVED, KNOWN, OPTIMIZED, TWICE] {
             of.insert(k, 0.0);
         }
-        let builds = mine.iter().enumerate().filter(|(_, l)| l.is("build"));
-        for (n, l) in builds.filter(|(_, l)| l.units().next().is_some()) {
+        // an edit seen in a line that compiled nothing is the next one's
+        let mut edited = false;
+        for (n, l) in mine.iter().enumerate().filter(|(_, l)| l.is("build")) {
             // a line's crates stand in the order they were done, which need not be that of who stands on whom
-            let mut edited = false;
             for (u, _) in l.units() {
                 let old = last.insert(&u.name, u.content());
                 edited |= self.own.contains(&u.name) && old != Some(u.content());
             }
-            for (u, secs) in l.units() {
+            for (u, secs) in l.compiled() {
                 let name = u.name.as_str();
                 let mut past = |figure: &'static str, by: f64| {
                     *of.entry(figure).or_default() += by;
@@ -172,7 +175,11 @@ impl Work<'_> {
                     }
                 }
             }
+            if l.compiled().next().is_none() {
+                continue;
+            }
             let run = run_of(l, n);
+            let edited = std::mem::take(&mut edited);
             if let Some((_, e)) = runs.iter_mut().find(|(r, _)| *r == run) {
                 *e |= edited;
             } else {

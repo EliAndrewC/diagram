@@ -304,6 +304,53 @@ fn every_compile_of_a_held_tree_writes_one_path_and_older_libraries_are_given_up
 }
 
 // Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
+// Catches a crate the cache served told as compiled or one compiled told as served: by a compiler that is asked its version or a crate's files
+// and takes that for a compile, or by a mark left where the cache was not asked.
+#[test]
+fn a_crate_s_mark_says_the_cache_served_it_until_its_compiler_compiles() {
+    let place = Place::new(0, SERVED);
+    let world = place.world();
+    // as an older checks program left it: with it in the way of the compiler's directory, no build of such a tree had the cache
+    std::fs::create_dir_all(&world.target).unwrap();
+    std::fs::write(world.target.join("one-path"), "").unwrap();
+    let env = place.told(&world, &world.shared, &["test", "--no-run"]);
+    let made = world.target.join("debug/.fingerprint/a-12");
+    let mark = made.join(l7r_gate_rustc_base::why::SERVED);
+    let deps = world.target.join("debug/deps").display().to_string();
+    // the wrapper asked for one unit with `more` words, over a `cache` that is a program: what it printed, and whether the mark stands
+    let asked = |cache: &str, own: &str, more: &[&str]| {
+        let mut call = std::process::Command::new(&env["RUSTC_WRAPPER"]);
+        call.envs([("L7R_COMPILE_CACHE", cache), ("L7R_OWN_CRATES", own)]);
+        call.env("CARGO_PKG_NAME", "a").arg("echo");
+        call.args(["-C", "extra-filename=-12", "--out-dir", &deps]);
+        let out = call.args(more).output().unwrap();
+        let said = String::from_utf8(out.stdout).unwrap();
+        (said.starts_with("-C extra-filename=-12"), mark.exists())
+    };
+    let compile = ["--emit=dep-info,metadata,link"];
+    // a unit with no fingerprint is asked for as ever
+    assert_eq!(asked("env", "", &compile), (true, false));
+    std::fs::create_dir_all(&made).unwrap();
+    // `true` runs no compiler, as a cache that has the crate; `env` runs the one it is given, as a cache that has it not
+    assert_eq!(asked("true", "", &compile), (false, true));
+    for (more, stands) in [
+        (&compile[..], false),
+        (&["--emit", "dep-info,metadata,link"], false),
+        (&["--emit=dep-info,metadata"], false),
+        (&["--emit", "dep-info", "-o", "/link/metadata.d"], true),
+        (&["--emit", "dep-info,link", "--print", "file-names"], true),
+        (&["--emit=link", "--print=sysroot"], true),
+        (&["-vV"], true),
+    ] {
+        assert_eq!(asked("env", "", more), (true, stands), "{more:?}");
+    }
+    // the task's own crate, and a build with no cache, are compiled past it: no mark is left
+    std::fs::remove_file(&mark).unwrap();
+    assert_eq!(asked("true", "a", &compile), (true, false));
+    assert_eq!(asked("", "", &compile), (true, false));
+}
+
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
 // Catches a build lost to a target directory that cannot be written.
 #[test]
 fn a_wrapper_that_cannot_be_written_leaves_the_build_plain() {

@@ -14,7 +14,7 @@ A feature's time is booked by task and piece, compile time by what it compiled, 
 - `noop_told`: a compile is told a no-op check, not a real build, by cargo's own count of the crates built, and by a span under
   `NOOP_BELOW_S` (1.0 s, a GUESS) only where the line has no count.
 - `units_named`: a compile's line, a tool build's among them, also names each crate cargo built, its seconds, profile, features and
-  content, and cargo's own reason for building it, a red build's too.
+  content, whether the shared cache served it, and cargo's own reason for building it, a red build's too.
 - `clock_read`: a task's time, written or told, is computed from recorded times (`make task-time`, `make where-time`, or one stamp
   less another), never typed from an estimate.
 - `research_waiter_named`: a page session's brief and a `research-pass` prompt say, on a line of their own, which task's next step waits on

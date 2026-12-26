@@ -380,6 +380,40 @@ fn a_run_is_counted_once_and_a_crate_over_a_changed_one_is_due_again() {
     assert_eq!((of(REDS), of(TOOLS)), (2.0, 0.0));
 }
 
+// Catches a crate the shared cache served counted as one compiled (S1506's run 1020049 of 2026-12-26: 29 served and no miss, read as 181 s), a
+// run that was only served called a build, and a crate over a served one of a new text called a repeat.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_crate_the_cache_served_is_in_no_figure_and_its_text_still_counts() {
+    let w = World::new("pace-served");
+    w.file("rust/gate/top/src/lib.rs", "// one\n");
+    w.commit("S1: top");
+    w.finished("standalone", "S1", "2026-12-26T07:50:00Z", 20);
+    let built = |at: u32, run: u32, crates: &[(&str, &str, bool)]| {
+        let one = |(name, text, served): &(&str, &str, bool)| {
+            let mut unit = unit(name, text, "opt 1", 5.0, "none");
+            unit["served"] = json!(served);
+            unit
+        };
+        let units: Vec<Value> = crates.iter().map(one).collect();
+        let more = json!({"run": run, "units": units});
+        w.line(("S1", "b2"), "build", at, &more);
+    };
+    built(1, 1, &[("l7r_low", "1", true), ("l7r_top", "1", false)]);
+    // all served: no build at all
+    built(2, 2, &[("l7r_low", "1", true)]);
+    // `low` moved below `top`, which is due again; no text of the task's own is new
+    built(3, 3, &[("l7r_low", "2", true), ("l7r_top", "1", false)]);
+    // the task's own text is new in a run all served, and compiled in the next
+    built(4, 4, &[("l7r_top", "2", true)]);
+    built(5, 5, &[("l7r_top", "2", false)]);
+    let look = w.look(T0);
+    let f = figures(&look);
+    let of = |k: &str| f[k].as_f64().unwrap();
+    assert_eq!((of(MOVED), of(KNOWN), of(OPTIMIZED)), (0.0, 0.0, 15.0));
+    assert_eq!((of(EACH), of(TWICE), of(IDLE)), (5.0, 0.0, 1.0));
+}
+
 // Catches a hand-in whose subject names no task read as no change, a filing that names it taken in its place, and the close of its feature
 // taken for its own commit.
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
@@ -764,7 +798,10 @@ fn promotion_is_judged_by_the_changes_it_carried_and_not_by_its_length() {
     let first = w.lands("rust/guard/src/a.rs", "S1: guard", "2026-12-26T06:00:00Z");
     w.finished("standalone", "S1", "2026-12-26T05:59:00Z", 9);
     w.moves("2026-12-26T07:10:00Z", &base, &first);
-    w.promotes(1, 4, &json!([text]));
+    // a crate the shared cache served went no minutes
+    let mut had = unit("l7r_had", "a", "opt 0", 50.0, "none");
+    had["served"] = json!(true);
+    w.promotes(1, 4, &json!([text, had]));
     let look = w.look(T0);
     let p = &look["promotion"];
     assert_eq!((&p[COMPILE], &p[TO_DEVELOP]), (&json!(4.0), &json!(70.0)));
@@ -784,6 +821,7 @@ fn promotion_is_judged_by_the_changes_it_carried_and_not_by_its_length() {
     ] {
         assert!(page.contains(has), "{has}\n{page}");
     }
+    assert!(!page.contains("l7r_had"), "{page}");
     assert!(line(&look).contains("compile-min-a-change 4.0 (past its limit)"));
     // this one compiled half as long again, for five changes; a filing, a document, and a change taken out with its revert went with them
     let at = "2026-12-26T09:00:00Z";

@@ -147,3 +147,16 @@
 - **Taken**: `parts_with_total`. The migration plan gave it to the GM on that date; `F503/rulings-2026-08-15.md` says what is on record.
 - **Rejected**: the total alone: the wrong part gets tuned.
 - **Reopens**: a phase too coarse to say what to do.
+
+## A crate's line says whether the shared cache served it (2026-12-26, S2005)
+
+- **Weighed**: which of a run's crates the shared compiler cache served, where its counts say only how many: S1506's run 1020049 had 29
+  hits and no miss and read as 33 crates and 181 s compiled. The cache's own log, against the order of what a compile prints, against a
+  mark the cache's compiler takes away as it runs.
+- **Taken**: `units_named` says `served`, by the mark. A cache that has the crate never runs the compiler to compile. The key of a crate does
+  not change with the compiler's name (one crate asked by five names, one key; tried 2026-12-26), so what stands in the cache stays good:
+  46 of 55 units were served to an empty target directory, and the other 9 were the changed crates, those built on them and the test.
+- **Rejected**: the cache's log. With `SCCACHE_LOG` set, to `off` even, its server compiles in place of the wrapper, and the compile is no
+  longer cargo's own descendant (12 compiles asked of the server against none, on two crates).
+- **Rejected**: the order of a compile's messages, which differs between the two and which nothing promises.
+- **Reopens**: a new version of the cache; or a `shared-build` line whose `hits` differ from the served crates of its run's `build` lines.

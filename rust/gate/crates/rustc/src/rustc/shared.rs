@@ -33,6 +33,11 @@
 // run ends: so its counts are the run's alone, written as one `Phase` line ([`STEP`], `hits` and `misses`). A task's are of the crates it did
 // not change, so `hits` of the two is the share of them served. Where the cache is not installed or does not start, a build is a plain one.
 //
+// WHICH CRATES WERE SERVED (S2005): those counts name no crate, and the cache names one only in a log (any `SCCACHE_LOG`, `off` too, has its server compile and not
+// the wrapper: tried 2026-12-26). So the wrapper marks a unit as served, in its fingerprint's directory, before it asks the cache, and hands the cache [`COMPILER`],
+// which takes the mark away as it compiles: a crate served is one whose compiler never ran. `rustc_base`'s `why.rs` reads the mark. The key
+// of a crate is the same by that name of the compiler as by its own (one crate asked by five names of it, one key, 2026-12-26).
+//
 // Back-out: `echo off > ~/.cache/l7r-build-slots/shared-build`.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -40,6 +45,7 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::SystemTime;
 
+use l7r_gate_rustc_base::why::SERVED;
 use l7r_os::tempdir::TempDir;
 use l7r_text::builder_pool;
 use serde_json::{json, Value};
@@ -53,6 +59,9 @@ pub(super) const STEP: &str = "shared-build";
 pub(super) const FILE: &str = "shared-build";
 // The compiler wrapper of every such compile, in the target directory; it runs the cache where [`CACHE`] names one, but for a crate of [`OWN`].
 pub(super) const WRAPPER: &str = "one-path.sh";
+// What the wrapper names to the cache as the compiler, beside it in the target directory: it runs the true one. A target directory of
+// 2026-12-25 may hold a file `one-path`, so that is no name for its directory.
+const COMPILER: &str = "cache-compiler/rustc";
 const CACHE: &str = "L7R_COMPILE_CACHE";
 const OWN: &str = "L7R_OWN_CRATES";
 // `tool-cache on` prints the settings of a cargo build the caller makes itself, a line each, its server left running; `tool-cache off
@@ -283,19 +292,62 @@ pub(super) fn tool(world: &World, mut shared: Shared, words: &[String]) -> Reply
     }
 }
 
-// The wrapper of `root`'s compiles in `target`, written where it is not there as it should be. None where it cannot be written: those
-// compiles are plain ones.
+// The wrapper of `root`'s compiles in `target`, and [`COMPILER`] beside it, each written where it is not there as it should be. None where
+// one cannot be written: those compiles are plain ones.
 fn one_path(root: &Path, target: &Path) -> Option<PathBuf> {
-    let (at, tree, built) = (target.join(WRAPPER), root.display(), target.display());
+    let (at, compiler) = (target.join(WRAPPER), target.join(COMPILER));
+    script(&compiler, COMPILES)?;
+    let (tree, built, compiler) = (root.display(), target.display(), compiler.display());
     let text = format!(
-        "#!/bin/sh\ncase \" ${OWN} \" in *\" $CARGO_PKG_NAME \"*) {CACHE}= ;; esac\n[ -z \"${CACHE}\" ] || unset {UNKEYED}\nexec ${CACHE} \"$@\" '--remap-path-prefix={tree}=.' '--remap-path-prefix={built}=./target'\n"
+        r#"#!/bin/sh
+case " ${OWN} " in *" $CARGO_PKG_NAME "*) {CACHE}= ;; esac
+if [ -n "${CACHE}" ]; then
+  unset {UNKEYED}
+  out= unit= was=
+  for a; do
+    case "$was $a" in
+      "--out-dir "*) out=${{a%/*}} ;;
+      "-C extra-filename="*) unit=${{a#extra-filename=}} ;;
+    esac
+    was=$a
+  done
+  made=$out/.fingerprint/$CARGO_PKG_NAME$unit
+  if [ -n "$unit" ] && [ -d "$made" ] && echo > "$made/{SERVED}"; then
+    export L7R_SERVED="$made/{SERVED}" L7R_RUSTC="$1"
+    shift
+    set -- '{compiler}' "$@"
+  fi
+fi
+exec ${CACHE} "$@" '--remap-path-prefix={tree}=.' '--remap-path-prefix={built}=./target'
+"#
     );
-    if std::fs::read_to_string(&at).ok().as_ref() != Some(&text) {
-        std::fs::create_dir_all(target).ok()?;
-        std::fs::write(&at, &text).ok()?;
-        std::fs::set_permissions(&at, std::os::unix::fs::PermissionsExt::from_mode(0o755)).ok()?;
-    }
+    script(&at, &text)?;
     Some(at)
+}
+
+// The compiler as the cache runs it. It is asked more than to compile (its version, the files a crate reads, the names of what it would
+// write), and only a call that writes a library, a program or its metadata is a compile.
+const COMPILES: &str = r#"#!/bin/sh
+made= was=
+for a; do
+  case "$was=$a" in
+    --print=* | *=--print=*) made=; break ;;
+    --emit=*link* | --emit=*metadata* | *=--emit=*link* | *=--emit=*metadata*) made=1 ;;
+  esac
+  was=$a
+done
+[ -z "$made" ] || rm -f "$L7R_SERVED"
+exec "$L7R_RUSTC" "$@"
+"#;
+
+// The program `text` at `at`, written where it is not there already.
+fn script(at: &Path, text: &str) -> Option<()> {
+    if std::fs::read_to_string(at).ok().as_deref() != Some(text) {
+        std::fs::create_dir_all(at.parent()?).ok()?;
+        std::fs::write(at, text).ok()?;
+        std::fs::set_permissions(at, std::os::unix::fs::PermissionsExt::from_mode(0o755)).ok()?;
+    }
+    Some(())
 }
 
 // Whether the cargo call `args` only compiles: a call that runs tests too would hand them the wrapper.

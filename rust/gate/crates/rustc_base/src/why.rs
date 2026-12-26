@@ -6,6 +6,8 @@
 // - `crate`, `kind`: the package, and what of it was built (`lib`, `test-lib`, `bin`, as cargo names the unit's files);
 // - `secs`: from the time cargo wrote as it began the unit to the time it wrote its fingerprint. Units run beside one another, so they
 //   sum to more than the line's span;
+// - `served`: true where the shared compiler cache had the crate and nothing was compiled ([`SERVED`]); left out of any other. Its `secs` are
+//   those of the asking, and `compiled` counts it, since cargo did not find it fresh;
 // - `profile`, `features`: as cargo's message says them;
 // - `content`: a workspace crate's own files' digest, so that a crate compiled twice with one content is found by its rows alone;
 // - `unit`: cargo's hash of the unit, by which a build made before, and gone since, is known from one never made;
@@ -32,6 +34,9 @@ mod tests;
 
 // The variable, and its value, by which cargo says why it compiles a unit. Cargo counts neither as a change.
 pub const ASK: (&str, &str) = ("CARGO_LOG", "cargo::core::compiler::fingerprint=info");
+// The mark in a unit's fingerprint directory that says the shared cache served it: the compiler's wrapper (`rustc`'s `shared.rs`) leaves it
+// there before it asks the cache, and the compiler takes it away.
+pub const SERVED: &str = "l7r-served";
 // The module every line of that log names.
 const LOG: &str = " cargo::core::compiler::fingerprint: ";
 // The `reason` of the lines added to stdout.
@@ -167,6 +172,9 @@ fn built(v: &Value, package: &str, why: Option<&Value>) -> Value {
         if let Some(secs) = print.secs() {
             unit["secs"] = json!(secs);
         }
+        if print.served() {
+            unit["served"] = json!(true);
+        }
         if said.as_deref() == Some("none") {
             said = Some(print.beside());
         }
@@ -253,6 +261,14 @@ impl Print {
         let at = |name: &str| -> Option<SystemTime> { time(&self.dir.join(name)) };
         let took = at(&self.kind)?.duration_since(at("invoked.timestamp")?);
         Some((took.ok()?.as_secs_f64() * 100.0).round() / 100.0)
+    }
+
+    // Whether the cache served it: its mark was left since cargo began the unit. An older one is of a build before, since a build that goes
+    // without the wrapper takes none away.
+    fn served(&self) -> bool {
+        let at = |name: &str| time(&self.dir.join(name));
+        let mark = at(SERVED).zip(at("invoked.timestamp"));
+        mark.is_some_and(|(mark, begun)| mark >= begun)
     }
 
     // What the builds of the same thing that stand beside this one were given otherwise: the fewest settings any of them differs by.

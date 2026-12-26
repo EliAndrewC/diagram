@@ -47,6 +47,8 @@ pub struct Unit {
     features: Vec<String>,
     content: Option<String>,
     secs: Option<f64>,
+    // the shared compiler cache had it, so nothing was compiled
+    served: bool,
     pub why: Option<String>,
 }
 
@@ -101,7 +103,12 @@ impl Line {
         self.make.as_deref() == Some("check-tier")
     }
 
-    // The crates it compiled, each with its seconds.
+    // The crates it compiled, each with its seconds: none that the shared cache served.
+    pub fn compiled(&self) -> impl Iterator<Item = (&Unit, f64)> {
+        self.units().filter(|(u, _)| !u.served)
+    }
+
+    // The crates it made, compiled or served, each with its seconds.
     pub fn units(&self) -> impl Iterator<Item = (&Unit, f64)> {
         let timed = |u| Some((u, Unit::secs(u)?));
         self.units.iter().filter_map(timed)

@@ -134,7 +134,7 @@ pub fn read(
     {
         compiled += l.took() / 60.0;
         builds += 1;
-        for (u, secs) in l.units() {
+        for (u, secs) in l.compiled() {
             spent.add(COMPILE, u, secs, &l.run.unwrap_or_default().to_string());
         }
     }

@@ -7,7 +7,7 @@ use std::time::{Duration, SystemTime};
 use l7r_gate_core::checks::scratch;
 use serde_json::{json, Value};
 
-use super::{ask, of_file, taken, units, ASK};
+use super::{ask, of_file, taken, units, ASK, SERVED};
 
 fn log(package: &str, mode: &str, state: &str, words: &str) -> String {
     let head = format!("   0.1s  INFO prepare_target{{force=false package_id={package} v0.1.0 (/w/{package}) target=\"{package}\"}}: cargo::core::compiler::fingerprint: ");
@@ -244,4 +244,31 @@ fn a_file_of_messages_and_log_together_gives_the_units_of_both() {
         ]
     );
     assert_eq!(of_file("not cargo's\n"), Vec::<Value>::new());
+}
+
+// Asserts GATE_TIME_ATTRIBUTED.units_named.
+// Catches a crate served by the shared cache read as compiled (33 crates and 181 s of one run, 2026-12-26), and one compiled later without the
+// cache read as served by the mark of the build before.
+#[test]
+fn a_unit_the_shared_cache_served_says_so_and_an_older_mark_does_not() {
+    let root = scratch("why-served");
+    let (dir, target) = (root.join("a"), root.join("t"));
+    std::fs::create_dir_all(&dir).unwrap();
+    let hash = "1".repeat(16);
+    let lib = target.join(format!("debug/deps/liba-{hash}.rlib"));
+    let text = artifact(&dir, "a", &lib, false);
+    let name = format!("a-{hash}");
+    print(&target, &name, "lib-a", 7, &json!({}));
+    let served = || units(&text).remove(0).get("served").cloned();
+    assert_eq!(served(), None);
+    let mark = target.join("debug/.fingerprint").join(name).join(SERVED);
+    let mark = std::fs::File::create(mark).unwrap();
+    let begun = SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000);
+    for (at, want) in [
+        (begun, Some(json!(true))),
+        (begun - Duration::from_secs(1), None),
+    ] {
+        mark.set_modified(at).unwrap();
+        assert_eq!(served(), want);
+    }
 }
