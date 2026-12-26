@@ -72,7 +72,8 @@ pub struct Host {
     pub task: String,
     // What the `Built here:` line says was built.
     pub what: String,
-    // Its section carries a current CLEAR verdict, read as the archive reads one ([`task_current`] or [`section_clear`]).
+    // Its section carries a current CLEAR verdict, read as the archive reads one ([`task_current`] or [`section_clear`]), or is one no
+    // review is owed for ([`super::checklist::unreviewed`]): no verdict will ever stand on it, and the host's own tick holds it to its word.
     pub clear: bool,
     // Its section stands in plan-done.md (archived at its tick), not plan.md.
     pub archived: bool,
@@ -105,7 +106,7 @@ pub fn built_inside(dir: &Path, task: &str) -> Option<Host> {
 }
 
 // The tasks `host`'s section in `dir`'s open plan names as built inside it, in its order, where that section carries a current CLEAR
-// verdict; none where it does not, or no such section stands. Its hand-in ticks them with it (the
+// verdict or owes none ([`Host::clear`]); none where it does not, or no such section stands. Its hand-in ticks them with it (the
 // `land_hand_in` crate's `hand_in/section_built.rs`), as it does those `make builder-done ALSO=` names.
 #[must_use]
 pub fn builds(dir: &Path, host: &str) -> Vec<String> {
@@ -149,13 +150,14 @@ fn hosted(dir: &Path, pick: impl Fn(&str, &str) -> Option<String>) -> Option<Hos
             // the last archived section, where closed task files follow it, ends in the blank line `with_sections` parts them by, which
             // its review never read (527 T23's hand-in, refused 2026-12-25): judged as it stands, then without that line
             let bare = section.strip_suffix('\n').filter(|_| archived);
-            let clear = [Some(section.as_str()), bare]
-                .into_iter()
-                .flatten()
-                .any(|s| {
-                    section_current(review, &text, &host, s, history, &splits)
-                        || section_clear(review, s, history)
-                });
+            let clear = super::checklist::unreviewed(&section)
+                || [Some(section.as_str()), bare]
+                    .into_iter()
+                    .flatten()
+                    .any(|s| {
+                        section_current(review, &text, &host, s, history, &splits)
+                            || section_clear(review, s, history)
+                    });
             return Some(Host {
                 task: host,
                 what,

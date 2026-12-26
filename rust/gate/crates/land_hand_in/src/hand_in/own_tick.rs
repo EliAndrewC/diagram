@@ -3,7 +3,7 @@
 // with (`l7r_gate_task_tick::tick::tick`), for each task the hand-in completes:
 // - its own tasks that its message completes (`Completes:`/`Leaves open:`, `completes::ticked`);
 // - each task it builds inside it (`on_main::inside`): the `Built here:` lines, which `make builder-done ALSO=` writes, and the
-//   hand-in itself for a task its CLEAR plan section names (`section_built.rs`).
+//   hand-in itself for a task its plan section names (`section_built.rs`).
 //
 // Every check that tick makes runs here but the one that the work is on main (`--landing`'s form), which it is not yet. The tick's
 // writes - the box, the verify note, the archive move - are staged into the hand-in's commit.

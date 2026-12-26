@@ -18,9 +18,9 @@ archived tick. So the box ticks inside the hand-in that carries the work, and go
   yet. A refused tick refuses the hand-in, the tree put back as a refused apply leaves it, so `staging` never holds work
   without its tick: answer the refusal the hand-in prints and run `make builder-done` again. A task built inside another is
   read from the plan section as well as from `ALSO=`, since under a builder's own plan review the section is where the builder
-  says it and the reviewer rules on it. A section with no CLEAR verdict adds none, since nobody has ruled on its line. The code falls
-  short for a host whose filing checklist stands in place of the review: it was to answer as a CLEAR one does, and it adds none; the
-  mend is filed. And a task the message leaves open adds none,
+  says it and the reviewer rules on it. A section owed a CLEAR verdict and without one adds none, since nobody has ruled on its line. One
+  that owes no review (a filing checklist, a small change, wording alone) adds its tasks as a CLEAR one does: no verdict will ever stand
+  on it, and its own tick holds its work to what it says. And a task the message leaves open adds none,
   since its own tick waits. A box already ticked is passed over, not refused: a lost swap's carry and a resume apply a commit
   that already holds its tick, and a filing may have ticked it. A build half ticks nothing: its message leaves
   the task open, and its closing half's hand-in carries the tick. A close-out task's hand-in ticks the conversion it closes, read off the

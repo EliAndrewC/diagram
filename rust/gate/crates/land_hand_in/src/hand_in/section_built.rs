@@ -1,10 +1,10 @@
 // What a hand-in's plan sections say was built inside them. Each open task that a `Built here: T<n> - <what>` line names in the
-// CLEAR section of a task this hand-in completes is the hand-in's too, as one `make builder-done ALSO=` names is
+// section of a task this hand-in completes, CLEAR or owing no plan review, is the hand-in's too, as one `make builder-done ALSO=` names is
 // (`builder_done/also.rs`), so its tick rides in the one commit (`own_tick.rs`). At review-tier `builder` the line stands in the
 // section and not in the message, so a tick that read the message alone would leave the built task open until a session noticed.
 //
 // It is read once, in the tree as its builder left it, before the apply. Nothing is added for:
-// - a section with no current CLEAR verdict: nobody has ruled on its line, and the tick refuses its host at review-tier `builder`;
+// - a section that owes a CLEAR verdict and has no current one: nobody has ruled on its line, and the tick refuses its host at review-tier `builder`;
 // - a task its message leaves open (`Leaves open:`): its tick waits, and what it names waits with it;
 // - a build half, whose closing half hands the same section in with the tick; a batch's fix-up and an integrate repair, which tick
 //   no task's section;

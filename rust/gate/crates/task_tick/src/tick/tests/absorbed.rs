@@ -200,3 +200,28 @@ fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
     assert_ne!(raised.code, 0);
     assert!(raised.stderr.contains("UnicodeDecodeError"));
 }
+
+// Catches a task built inside a host whose filing checklist stands in place of its review refused for a CLEAR nobody will give (494 T13);
+// the same host with an item unanswered owes its review, and the task is refused for it.
+// Asserts TASK_APPROACH_ANSWERED.where_section_owed.
+#[test]
+fn a_task_built_inside_a_host_that_owes_no_review_is_not_refused_for_its_verdict() {
+    let (_dir, root, plan) = absorbed("built-inside-checklist");
+    l7r_records::features::testkit::review(&root.join("specs/open/features/9001-x"), "{}");
+    let line = "Built here: T05 - the half it absorbed\n\n";
+    let said = |last: &str| {
+        let list = format!("{line}### T01 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** Both, in results.md.\n2. **The population and the share sampled.** All of it, none sampled.\n3. **What it must run before.** Nothing waits on it.\n4. **What is left and where filed.** {last}\n\n");
+        put(
+            &root,
+            "specs/open/features/9001-x/plan.md",
+            &plan.replace(line, &list),
+        );
+        first_of(&root, &["T01", "T05"]).remove(1).refusal
+    };
+    assert_eq!(said("Nothing left."), "");
+    let owed = said("");
+    assert!(
+        owed.contains("T01's section carries no current CLEAR verdict"),
+        "{owed}"
+    );
+}

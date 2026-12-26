@@ -599,9 +599,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
             None => String::new(),
         },
         match &ask.changed {
-            Some(changed) => {
-                wording::hand_in_refusal(root, dir, task, section.as_deref(), changed)?
-            }
+            Some(changed) => wording::hand_in_refusal(root, dir, task, section.as_deref(), changed),
             None => wording::refusal(root, dir, task, section.as_deref())?,
         },
     ];

@@ -1,7 +1,6 @@
 // At `staged` a task whose plan section declares `**Wording only.**` is asked the tick's wording check at its hand-in, with the tree's
-// changed paths in place of the commits since its start. A change in what runs, or no start (`make task-start`'s, or a brief's) for the
-// tick to read its commits from, refuses it with nothing committed; otherwise only the lane's tick would refuse it, once the work is on
-// `staging`.
+// changed paths in place of the commits since its start, so no start is asked. A change in what runs refuses it with nothing committed;
+// otherwise only the lane's tick would refuse it, once the work is on `staging`.
 
 use std::path::Path;
 
@@ -59,27 +58,10 @@ fn at_staged_a_wording_only_section_whose_tree_changes_what_runs_is_refused() {
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
-fn at_staged_a_wording_only_section_with_no_task_start_is_refused_as_the_tick_refuses_it() {
+fn at_staged_a_wording_only_section_with_no_task_start_lands() {
     let (fx, tree) = wording_only("staged-wording-unstarted");
     std::fs::remove_file(tree.join("rust/held.rs")).unwrap();
     put(&tree, "specs/open/features/449-x/notes.md", "the words\n");
-    let said = at(&fx, &tree);
-    super::refused_by_the_first_pass(
-        &fx,
-        &said,
-        "T1's section says wording only, but it has no `make task-start`",
-    );
-    has(&said.stderr, "then run make builder-done again");
-    has(&said.stderr, "(make task-start F=449-x T=T1)");
-    // a start log the check cannot read refuses, never clears
-    std::fs::write(fx.root.join(".git/task-starts.jsonl"), "[]\n").unwrap();
-    super::refused_by_the_first_pass(
-        &fx,
-        &at(&fx, &tree),
-        "T1's wording-only check could not be asked: ",
-    );
-    // started, and only the feature's records changed: it lands on staging
-    started(&fx);
     landed(&at(&fx, &tree));
 }
 

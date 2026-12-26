@@ -540,3 +540,44 @@ fn another_feature_s_task_built_here_is_withdrawn_in_the_hand_in_s_commit() {
     assert!(ticked("T07") && !ticked("T08"), "{all}");
     assert!(w.ticked_at(&tip, "T01"));
 }
+
+// A measurement's hand-in takes in a second one that its record answers (494 T12 with T13): the host's section holds a filing checklist,
+// so no plan review will ever rule on it, and the second task was handed out to nobody, so it has no start. Both ways of naming it tick it
+// in the one commit: a `Built here:` line in the host's section, its own section still its stub, and `ALSO=` with a checklist of its own.
+#[test]
+fn a_measurement_takes_in_another_by_its_section_s_line_or_by_also() {
+    let checklist = |t: &str| {
+        format!("### {t} Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** Both, in results.md.\n2. **The population and the share sampled.** All of it, none sampled.\n3. **What it must run before.** Nothing waits on it.\n4. **What is left and where filed.** Nothing left.\n\n")
+    };
+    let host = format!("# Plan\n\n### T01 (the count)\n\n{}", checklist("T01"));
+    let stub = l7r_gate_plan::plan::template::stubs("T02")[1].clone();
+    let line = "Built here: T02 - the same record answers it";
+    let own = format!("### T02 (the count after)\n\n{}", checklist("T02"));
+    for (tag, plan, also) in [
+        ("flow-count-line", format!("{host}{line}\n\n{stub}"), ""),
+        ("flow-count-also", format!("{host}{own}"), "T02"),
+    ] {
+        let w = World::new(tag);
+        w.review_by_builder();
+        put(
+            &w.tree,
+            "docs/records/measurements/2026-12-25/count/results.md",
+            "the figures\n",
+        );
+        put(&w.tree, &format!("{SPEC}/plan.md"), &plan);
+        // the feature's review was held, of a section since archived: it says nothing of these two
+        let held = serde_json::json!({"feature": "900-flow", "tasks": {}, "blocks": {"T09": {"verdict": "CLEAR", "sha256": "0"}}});
+        l7r_records::features::testkit::review(&w.tree.join(SPEC), held.to_string());
+        let args = ["T01".to_owned(), super::FEATURE.to_owned()];
+        let var = |name: &str| match name {
+            "MSG" => super::MSG.to_owned(),
+            "ALSO" => also.to_owned(),
+            _ => String::new(),
+        };
+        handed(&l7r_gate_land::hand_in_with(&args, &w.tree, &var));
+        let tip = w.tip(STAGING);
+        for task in ["T01", "T02"] {
+            assert!(w.ticked_at(&tip, task), "{tag}: {}", w.tasks_at(&tip));
+        }
+    }
+}

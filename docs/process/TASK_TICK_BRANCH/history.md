@@ -181,3 +181,10 @@
 - **Taken**: left out, its close-out recorded or not, for the reason why.md's `hand_in_accounts_for_tasks` gives.
 - **Reopens**: of the last 50 landed tasks whose procedure closes them out, any ticked with its rest filed and open (1 of the last 50, the
   window a GUESS).
+
+## A host that owes no review, read at the hand-in as a CLEAR one (2026-12-26, S152, closing S58)
+
+- **Weighed**: what 494 T79 took and left unbuilt (S58), for the filing checklist alone, against for every section that owes no review.
+- **Rejected**: the checklist alone: a small change and wording alone get no verdict either, so their hosts would be refused the same way.
+- **Taken**: every such section, in `tick_in_hand_in` (S152). 494 T13, done in T12's hand-in of 2026-12-25, had been ticked by hand.
+- **Reopens**: a task ticked inside such a section whose work turns out not to be there.

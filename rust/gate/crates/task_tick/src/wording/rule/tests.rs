@@ -28,8 +28,7 @@ fn a_process_change_no_review_reads_is_held_until_its_rule_is_judged() {
         "tasks.md",
         "# Tasks\n\n- [ ] T01 [kind: local/tooling] [rule: changes A.one] x\n",
     );
-    let handed =
-        |f: &str| hand_in_refusal(&root, &d, "T01", Some(SECTION), &[f.to_owned()]).unwrap();
+    let handed = |f: &str| hand_in_refusal(&root, &d, "T01", Some(SECTION), &[f.to_owned()]);
     let said = handed("specs/x.md");
     assert!(
         said.contains("is judged alone") && said.ends_with(", then run make builder-done again"),

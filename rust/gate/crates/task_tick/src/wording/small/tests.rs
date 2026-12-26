@@ -29,7 +29,7 @@ fn limit(root: &Path, most: &str) {
 
 fn handed_in(root: &Path) -> String {
     let d = root.join("specs/open/features/9001-x");
-    hand_in_refusal(root, &d, "T01", Some(SECTION), &[]).unwrap()
+    hand_in_refusal(root, &d, "T01", Some(SECTION), &[])
 }
 
 fn fns(n: usize) -> String {

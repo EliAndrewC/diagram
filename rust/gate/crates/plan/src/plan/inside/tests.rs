@@ -124,6 +124,31 @@ fn a_host_builds_what_its_clear_open_section_names() {
     assert!(builds(d, "T10").is_empty());
 }
 
+// Catches a host whose section owes no plan review - a filing checklist, a small change, wording alone - read as not CLEAR: no verdict is
+// ever given on it, so the task it built could never be ticked (494 T12 with T13).
+// Asserts PLAN_LINTED_BEFORE_REVIEW.built_here_stands.
+#[test]
+fn a_host_whose_section_owes_no_review_builds_as_a_clear_one_does() {
+    let dir = scratch("builds-unreviewed");
+    let d = dir.path();
+    let checklist = "### T10 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** Both, in results.md.\n2. **The population and the share sampled.** All of it, none sampled.\n3. **What it must run before.** Nothing waits on it.\n4. **What is left and where filed.** Nothing left.\n\n";
+    for owes_none in [
+        checklist,
+        "**Small change.** one line, for a reason\n\n",
+        "#### T10 Decisions\n\n**Wording only.** the words\n\n",
+    ] {
+        let plan = format!("{HOST}{owes_none}");
+        std::fs::write(d.join("plan.md"), &plan).unwrap();
+        assert!(built_inside(d, "T11").unwrap().clear, "{owes_none}");
+        assert_eq!(builds(d, "T10"), ["T11", "T12"], "{owes_none}");
+    }
+    // a checklist with an item unanswered still owes its review
+    let half = format!("{HOST}{}", checklist.replace("Nothing left.", ""));
+    std::fs::write(d.join("plan.md"), half).unwrap();
+    assert!(!built_inside(d, "T11").unwrap().clear);
+    assert!(builds(d, "T10").is_empty());
+}
+
 #[test]
 fn a_built_inside_box_is_ticked_and_ends_with_the_tick_s_words() {
     let line = format!("- [x] T11 the half{}", box_suffix("T10"));

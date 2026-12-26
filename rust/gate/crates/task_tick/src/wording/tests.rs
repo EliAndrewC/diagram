@@ -145,7 +145,7 @@ fn what_python_raised_raises() {
 }
 
 // At the hand-in the tree's changed paths stand in for the commits since the start: a path beyond wording refuses with no start asked, the
-// records and a glossary entry pass once started, and no start refuses as the tick refuses it.
+// records and a glossary entry pass, and no start is owed for them, since no commit is read (494 T13, handed in under T12).
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn at_the_hand_in_the_tree_s_changed_paths_are_read_in_place_of_the_commits() {
@@ -154,7 +154,7 @@ fn at_the_hand_in_the_tree_s_changed_paths_are_read_in_place_of_the_commits() {
     let d = root.join("specs/open/features/9001-x");
     let paths = |p: &[&str]| p.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     let ask = |section: Option<&str>, changed: &[String]| {
-        hand_in_refusal(&root, &d, "T01", section, changed).unwrap()
+        hand_in_refusal(&root, &d, "T01", section, changed)
     };
     let runs = paths(&[
         "specs/open/features/9001-x/plan.md",
@@ -170,13 +170,16 @@ fn at_the_hand_in_the_tree_s_changed_paths_are_read_in_place_of_the_commits() {
         "map-data/interactive/assets/glossary/w.json",
         "map-data/interactive/assets/glossary/w.json",
     ]);
-    let said = ask(Some(SECTION), &words);
-    assert!(said.contains("has no `make task-start`"), "{said}");
-    let start_it = "(make task-start F=9001-x T=T01), then run make builder-done again";
-    assert!(said.contains(start_it), "{said}");
-    // started, the records and a glossary entry pass
-    start(&root, &json!("2029-12-31T00:00:00Z"));
     assert_eq!(ask(Some(SECTION), &words), "");
+    // the tick by hand has commits to find, so it still asks for one
+    let said = refusal(&root, &d, "T01", Some(SECTION)).unwrap();
+    let start_it = "has no `make task-start` to read its commits from - start it (make task-start F=9001-x T=T01), then tick";
+    assert!(said.contains(start_it), "{said}");
+    // but not where its own hand-in names them
+    commit_at(&root, "specs/open/features/9001-x/plan.md", "words\n");
+    let own = git(&root, &["rev-parse", "HEAD"]);
+    handed(&root, &[("9001 T01", &own)]);
+    assert_eq!(refusal(&root, &d, "T01", Some(SECTION)).unwrap(), "");
 }
 
 // The pool's log at `root` holding a hand-in `done` line naming `detail` with `commit`, beside a brief line and a fix-up's line.
@@ -267,9 +270,8 @@ fn a_checklist_s_task_is_refused_for_code_and_not_for_a_document() {
     let (_dir, root) = started_before("checklist");
     let d = root.join("specs/open/features/9001-x");
     let paths = |p: &[&str]| p.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
-    let ask = |changed: &[&str]| {
-        hand_in_refusal(&root, &d, "T01", Some(CHECKLIST), &paths(changed)).unwrap()
-    };
+    let ask =
+        |changed: &[&str]| hand_in_refusal(&root, &d, "T01", Some(CHECKLIST), &paths(changed));
     let free = [
         "specs/open/features/9001-x/plan.md",
         "docs/process/NO_POLLING/measurements/2026-12-18/x/count.py",
@@ -300,8 +302,8 @@ fn a_checklist_s_task_is_refused_for_code_and_not_for_a_document() {
     assert!(said.ends_with("then tick"), "{said}");
 }
 
-// A task its builder's brief handed out and never started is read from that brief, at the hand-in and at the tick, whose commits are then
-// those since the brief: no brief names `make task-start`, so a builder cannot be refused for the want of one. A brief of another task or
+// A task its builder's brief handed out and never started is read from that brief at the tick, whose commits are then those since
+// the brief: no brief names `make task-start`, so a builder cannot be refused for the want of one. A brief of another task or
 // feature, and a brief line with no time, are no start; the task's own start is read before its brief.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
@@ -319,8 +321,6 @@ fn a_briefed_task_never_started_is_read_from_its_brief() {
         )
         .unwrap();
     };
-    let words = ["docs/process/X/history.md".to_owned()];
-    let hand_in = || hand_in_refusal(&root, &d, "T01", Some(CHECKLIST), &words).unwrap();
     let tick = || refusal(&root, &d, "T01", Some(CHECKLIST)).unwrap();
     let at = json!("2029-12-31T00:00:00Z");
     for (detail, utc) in [
@@ -329,15 +329,14 @@ fn a_briefed_task_never_started_is_read_from_its_brief() {
         ("9001 T01", &json!(null)),
     ] {
         brief(detail, utc);
-        assert!(hand_in().contains("has no `make task-start`"), "{detail}");
+        assert!(tick().contains("has no `make task-start`"), "{detail}");
     }
     brief("9001 T01", &at);
-    assert_eq!(hand_in(), "");
     assert_eq!(tick(), "");
     // a bundle's member too
     brief("9001 T05,T01", &at);
-    assert_eq!(hand_in(), "");
-    // neither writes a start of its own
+    assert_eq!(tick(), "");
+    // it writes no start of its own
     assert!(!root.join(".git/task-starts.jsonl").exists());
     // the tick reads the commits since the brief...
     commit_at(&root, "rust/a.rs", "fn a() {}\n");

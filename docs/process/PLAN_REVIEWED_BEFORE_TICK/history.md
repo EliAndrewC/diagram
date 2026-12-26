@@ -229,3 +229,12 @@
 - **Taken**: the list alone, in `blocks_judged`, on the GM's sign-off of 2026-12-22 (`docs/process/question-lists/measurements.md`,
   "What becomes of the filing checklist").
 - **Reopens**: a measurement handed in with work left that its question 10 does not name, found by its reader.
+
+## A start asked of a task whose commits are already known: at each hand-in and tick, or not (2026-12-26, S152)
+
+- **Weighed**: a task that owes no plan review refused for want of a `make task-start` or a brief at every hand-in and tick, against
+  only where its commits are read since that time. 494 T73 had answered the want of a start with the time of the task's last brief.
+- **Rejected**: everywhere: a hand-in reads the tree's changed paths and a handed-in task its own commits, so the time was asked and not
+  used. 494 T13, handed in under T12's hold, had neither a start nor a brief, and the scheduling order refused its start.
+- **Taken**: the narrower ask, in `blocks_judged` (S152).
+- **Reopens**: code landed under a checklist by a task that had no start.

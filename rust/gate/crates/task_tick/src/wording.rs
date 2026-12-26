@@ -4,7 +4,7 @@
 // A task declares it by a Decisions block that holds `**Wording only.** <what is reworded>` and no `**D<n> - ` line (the plan gate's
 // `wording_only`). `make tick` refuses it when a commit of the task's changed anything but the specs, a glossary entry or a file under
 // `dev/`, where older commits hold the run records. The task's commits are those of its own hand-ins, the pool log's `done` lines naming
-// it; where it has none, every commit since its `make task-start`.
+// it; where it has none, every commit since its `make task-start`, and only then is a start owed.
 //
 // A task with a filing checklist is asked the same way: the checklist stands in place of the plan review for work that lands no code (the
 // plan gate's `checklist_answered`), so a change to code (`lands_code`) refuses its hand-in and its tick.
@@ -184,7 +184,7 @@ fn changed_beyond_wording<S: AsRef<str>>(root: &Path, revs: &[S], free: Free) ->
 // # Errors
 // An unreadable start log, or a row of it that is not an object.
 pub fn refusal(root: &Path, spec_dir: &Path, task: &str, section: Option<&str>) -> Raise<String> {
-    let said = asked(root, spec_dir, task, section, None, "then tick")?;
+    let said = asked(root, spec_dir, task, section, "then tick")?;
     Ok(rule::or_rule(
         said,
         spec_dir,
@@ -196,87 +196,123 @@ pub fn refusal(root: &Path, spec_dir: &Path, task: &str, section: Option<&str>) 
 }
 
 // The tick's check asked at the hand-in, so that the task is refused while its builder still has the tree and not later at its tick:
-// [`refusal`] with `changed`, the tree's changed paths, read in place of its commits. Its `make task-start` is owed as the tick owes it.
-//
-// # Errors
-// As [`refusal`].
+// [`refusal`] with `changed`, the tree's changed paths, read in place of its commits. They are the whole of the work, so no
+// `make task-start` is owed: a task handed in under another's hold (`make builder-done ALSO=`) has neither a start nor a brief.
+#[must_use]
 pub fn hand_in_refusal(
     root: &Path,
     spec_dir: &Path,
     task: &str,
     section: Option<&str>,
     changed: &[String],
-) -> Raise<String> {
+) -> String {
     let then = "then run make builder-done again";
-    let said = asked(root, spec_dir, task, section, Some(changed), then)?;
-    Ok(rule::or_rule(said, spec_dir, task, section, changed, then))
+    let said = section
+        .and_then(|s| Some((s, Says::of(s)?)))
+        .and_then(|(section, says)| {
+            if says == Says::Small {
+                return small::blocked(spec_dir, task, section, then)
+                    .or_else(|| small::tree_over(root, task, then));
+            }
+            let off = changed.iter().find(|f| !says.free()(f))?;
+            Some(says.off(task, off, then))
+        });
+    rule::or_rule(
+        said.unwrap_or_default(),
+        spec_dir,
+        task,
+        section,
+        changed,
+        then,
+    )
 }
 
-// [`refusal`] and [`hand_in_refusal`]: the files `changed` where given, else those the task's commits changed. `then` is the step the
-// refusal ends on.
+// What a section that owes no plan review says of its work.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Says {
+    Small,
+    Wording,
+    Checklist,
+}
+
+impl Says {
+    // What `section` says, or None where it owes a review.
+    fn of(section: &str) -> Option<Self> {
+        if l7r_gate_plan::plan::says_small_change(section) {
+            return Some(Self::Small);
+        }
+        if l7r_gate_plan::plan::section_wording_only(section) {
+            return Some(Self::Wording);
+        }
+        l7r_gate_plan::plan::checklist_answered(section).then_some(Self::Checklist)
+    }
+
+    // Which paths its work may change.
+    fn free(self) -> Free {
+        if self == Self::Wording {
+            wording_free
+        } else {
+            checklist_free
+        }
+    }
+
+    // It in a refusal's words.
+    fn shown(self) -> &'static str {
+        match self {
+            Self::Small => "section says small change",
+            Self::Wording => "section says wording only",
+            Self::Checklist => "filing checklist says no code",
+        }
+    }
+
+    // The refusal of `task` for the changed path `f`, ending on the step `then`.
+    fn off(self, task: &str, f: &str, then: &str) -> String {
+        if self != Self::Wording {
+            return format!("{}, {then}", l7r_gate_plan::plan::beside_code(task, f));
+        }
+        format!("{task}'s section says wording only, but {f} changed in what runs - write its decision (`**D<n> - `) in place of the `{WORDING}` line and `make decide`, {then}")
+    }
+}
+
+// [`refusal`] before the process rule: what the files the task's commits changed refuse, `then` the step the refusal ends on.
 fn asked(
     root: &Path,
     spec_dir: &Path,
     task: &str,
     section: Option<&str>,
-    changed: Option<&[String]>,
     then: &str,
 ) -> Raise<String> {
-    let small = section.filter(|s| l7r_gate_plan::plan::says_small_change(s));
-    if let Some(section) = small {
-        let held = small::blocked(spec_dir, task, section, then);
-        if held.is_some() || changed.is_some() {
-            return Ok(held
-                .or_else(|| small::tree_over(root, task, then))
-                .unwrap_or_default());
-        }
-    }
-    let wording = section.is_some_and(l7r_gate_plan::plan::section_wording_only);
-    let checklist = section.is_some_and(l7r_gate_plan::plan::checklist_answered);
-    if small.is_none() && !wording && !checklist {
+    let Some((section, says)) = section.and_then(|s| Some((s, Says::of(s)?))) else {
         return Ok(String::new());
-    }
-    let (free, says): (Free, &str) = if wording {
-        (wording_free, "section says wording only")
-    } else if small.is_some() {
-        (checklist_free, "section says small change")
-    } else {
-        (checklist_free, "filing checklist says no code")
     };
-    let off = |f: &String| {
-        if !wording {
-            return format!("{}, {then}", l7r_gate_plan::plan::beside_code(task, f));
+    if says == Says::Small {
+        if let Some(held) = small::blocked(spec_dir, task, section, then) {
+            return Ok(held);
         }
-        format!("{task}'s section says wording only, but {f} changed in what runs - write its decision (`**D<n> - `) in place of the `{WORDING}` line and `make decide`, {then}")
-    };
-    // the tree's own change refuses first: the decision written in its place owes no start
-    if let Some(f) = changed.and_then(|c| c.iter().find(|f| !free(f))) {
-        return Ok(off(f));
     }
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
-    // the task's own start, else its brief's time
-    let mut since = started(root, &name, task)?;
-    if falsy(&since) {
-        since = briefed(root, &name, task)?;
-    }
-    if falsy(&since) {
-        return Ok(format!("{task}'s {says}, but it has no `make task-start` to read its commits from - start it (make task-start F={name} T={task}), {then}"));
-    }
-    if changed.is_some() {
-        return Ok(String::new());
-    }
     // its own hand-ins' commits where the pool's log names any, else the commits since its start: a task the session built in its own tree
     // has no `done` line
     let key = l7r_text::names::key_of(&name);
     let mut revs = own_hand_ins(Path::new(&common_text(root)?), &key, task);
     if revs.is_empty() {
+        // the task's own start, else its brief's time
+        let mut since = started(root, &name, task)?;
+        if falsy(&since) {
+            since = briefed(root, &name, task)?;
+        }
+        if falsy(&since) {
+            return Ok(format!("{task}'s {}, but it has no `make task-start` to read its commits from - start it (make task-start F={name} T={task}), {then}", says.shown()));
+        }
         revs = since_start(root, &l7r_text::pyjson::py_str(&since));
     }
-    if small.is_some() {
+    if says == Says::Small {
         return Ok(small::commits_over(root, task, &revs, then).unwrap_or_default());
     }
-    let files = changed_beyond_wording(root, &revs, free);
-    Ok(files.first().map_or(String::new(), off))
+    let files = changed_beyond_wording(root, &revs, says.free());
+    Ok(files
+        .first()
+        .map_or(String::new(), |f| says.off(task, f, then)))
 }
 
 #[cfg(test)]
