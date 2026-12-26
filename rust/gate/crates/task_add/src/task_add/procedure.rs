@@ -65,6 +65,17 @@ pub(super) fn written(title: &str, root: &Path, env: Env) -> Result<(String, Str
     }
 }
 
+// `title` with the tag of the procedure it gives, where [`written`] refused it: what its procedure frees it from is then not asked of it.
+pub(super) fn stand_in(title: &str, env: Env) -> String {
+    let given = env("TASK_PROCEDURE").unwrap_or_default();
+    let given = strip(&given);
+    if given.is_empty() || title.contains(OPEN) {
+        title.to_owned()
+    } else {
+        tagged(title, given)
+    }
+}
+
 // A conversion's `line` naming its one ident in backticks, with the note where a bare one was put in them; or what the line lacks.
 // PROCESS: PROCEDURE_BY_TASK_KIND.ident_held_at_filing
 fn idented(line: &str, root: &Path) -> Result<(String, String), String> {

@@ -32,7 +32,7 @@ fn procedure_is_written_beside_the_kind_and_a_name_with_neither_file_nor_list_is
     );
     assert_eq!(r.code, 2, "{}", r.stderr);
     assert!(
-        r.stderr.contains("task-add: refused, nothing written - PROCEDURE=: `convert` has no procedure file (docs/process/procedures/convert.md) and is none of the kinds"),
+        r.stderr.contains("- PROCEDURE=: `convert` has no procedure file (docs/process/procedures/convert.md) and is none of the kinds"),
         "{}",
         r.stderr
     );

@@ -40,6 +40,10 @@
     {
       "kind": "tool",
       "what": "rust/gate/crates/task_add/src/task_add/speed_up.rs refuses a filing that speaks of time, processor or memory and does not say whether it is a speed-up"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/task_add/src/task_add/asks.rs gathers all that a filing lacks into one refusal, with the line to run again"
     }
   ],
   "self_assessment": [

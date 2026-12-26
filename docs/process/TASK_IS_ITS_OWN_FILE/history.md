@@ -118,3 +118,12 @@
     signs, 34 were right, 3 incomplete and 60 wrong, mostly for a decision or a path the line only names; `S1586` mends the signs.
   - The Speed-up question (`speed_up_asked`) would have asked 28 of the 181 and put 5 right; 2 speed-ups hold none of its words.
 - **Reopens**: the share right no higher at the look after next (a GUESS): then `subject_asked` and the words added come out.
+
+## All that a filing lacks in one refusal (2026-12-25, S1562)
+
+- **Weighed**: on 2026-12-25 one filing of the coordinating session was refused for `LANDS_CODE=` and, tried again, for `SORT=`, and five more
+  for `SORT=` alone, each a wake and a minute or more (its own count, in `S1562`). Each field had been added with a refusal of its own.
+- **Taken**: `refused_in_one`.
+- **Rejected**: a list of the owed fields in the usage text: what is owed hangs on the kind, the type and the line's own words.
+- **Rejected**: a wrong value taken out of the printed line: the reason above the line says what is wrong with it.
+- **Reopens**: a filing by hand refused twice for fields it lacked from the start.

@@ -28,6 +28,9 @@ A new task is a file of its own, named by its id alone, with a header that tools
   names is a document. A `FOLD_INTO=` note is not asked.
 - `long_docs_apart`: a task any part of which needs a compiler is one task, unless the part that needs none would take `docs-apart-min`
   minutes or more (10, a GUESS), given by `DOCS_MINUTES=`: then the filing is refused. Instead: file that part first, as a `docs` task.
+- `refused_in_one`: a filing by hand is told everything it lacks or has wrong in one refusal, the whole `make task-add` line under it with
+  `NAME='<...>'` for each field not given: fill those in and run it. One left unfilled is no answer. With no `KIND=` it is asked as a `local`
+  task is. Told apart: a fault of the tree, a full feature, a malformed file and a red `make quick`.
 - `malformed_reported`: a file that breaks the header's form stays in every list, tagged malformed with each fault. Mend the file. The
   filing writes none: one that would be malformed is refused.
 - `line_still_read`: a task that is already a line of `tasks.md` is worked as a line until the one move turns it into a file. Every reader

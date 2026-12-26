@@ -1,0 +1,220 @@
+// `make task-add` says all that a filing lacks in one refusal, with the line to run again.
+
+use std::path::Path;
+
+use l7r_gate_core::ci::fixtures::put;
+
+use super::super::wrote::Wrote;
+use super::own_file::{changed, put_lists, world, HOOK_SORTS};
+use super::{landed, words};
+use crate::tests::env_of;
+
+// [`world`] in the features' new layout, with the pages of the lists, where a filing is asked its type.
+fn laid(tag: &str) -> (l7r_gate_task_tree::told::Told, std::path::PathBuf) {
+    let (dir, root) = world(tag);
+    let spec = "# Y\n\n**Status**: Open\n";
+    put(&root, "specs/open/features/9002-y/spec.md", spec);
+    let tasks = "- [ ] T01 one\n";
+    put(&root, "specs/open/features/9002-y/tasks.md", tasks);
+    put_lists(&root);
+    landed(&root);
+    (dir, root)
+}
+
+// The filing by hand of `title` by `args`, with `env` and nothing answered for it.
+fn by_hand(root: &Path, args: &[&str], title: &str, env: &[(&str, &str)]) -> crate::Reply {
+    let (args, env) = (words(args), env_of(env));
+    super::super::cli_into(&args, root, title, &env, &mut Wrote::default(), true)
+}
+
+// The last line of a refusal, which is the line to run again.
+fn last(said: &crate::Reply) -> &str {
+    said.stderr.lines().last().unwrap()
+}
+
+// What a filing by hand is asked for a title that names a hook and a time, less its home.
+const ASKED: [&str; 9] = [
+    "KIND='<",
+    "PRIORITY='<",
+    "BLOCKING='<",
+    "RESEARCH='<",
+    "LANDS_CODE='<",
+    "DOCS_MINUTES='<",
+    "TYPE='<",
+    "SORT='<",
+    "SPEEDUP='<",
+];
+
+// The answers that file it.
+const ANSWERS: [(&str, &str); 9] = [
+    ("TASK_KIND", "local/tooling"),
+    ("TASK_PRIORITY", "no"),
+    ("TASK_BLOCKING", "0"),
+    ("TASK_RESEARCH", "rendering"),
+    ("TASK_LANDS_CODE", "the hook's code"),
+    ("TASK_DOCS_MINUTES", "0"),
+    ("TASK_TYPE", "Hook"),
+    ("TASK_SORT", "changed"),
+    ("TASK_SPEEDUP", "no: it tells what a fault cost"),
+];
+
+// Would catch: a filing refused once for each field it lacks, and one that is asked for a field only after another is given.
+// Asserts TASK_IS_ITS_OWN_FILE.refused_in_one.
+#[test]
+fn a_title_alone_is_told_every_field_it_lacks_and_files_once_they_are_given() {
+    let (_dir, root) = laid("asks-all");
+    let before = changed(&root);
+    let title = "mend a hook that costs 5 minutes";
+    let said = by_hand(&root, &[], title, &[]);
+    assert_eq!(said.code, 2);
+    let line = last(&said);
+    let homes = "make task-add F='<feature, or standalone>' KIND='<";
+    assert!(line.starts_with(homes), "{line}");
+    let places = ASKED.iter().filter(|p| line.contains(*p)).count();
+    assert_eq!((places, line.matches("='<").count()), (9, 10), "{line}");
+    assert!(line.ends_with(" TITLE='mend a hook that costs 5 minutes'"));
+    let all = "task-add: refused, nothing written - all of these:\n- it names no feature: ";
+    assert!(said.stderr.starts_with(all), "{}", said.stderr);
+    assert!(said.stderr.contains(HOOK_SORTS), "{}", said.stderr);
+    // the ten places are told by eight refusals: a type with its sort, and the code with its minutes
+    assert_eq!(said.stderr.matches("\n- ").count(), 8, "{}", said.stderr);
+    assert_eq!(changed(&root), before);
+    // any one left out is the one that is asked for
+    for (at, (var, _)) in ANSWERS.iter().enumerate() {
+        let rest: Vec<_> = ANSWERS.iter().copied().filter(|(v, _)| v != var).collect();
+        let said = by_hand(&root, &["standalone"], title, &rest);
+        let line = last(&said);
+        assert_eq!(line.matches("='<").count(), 1, "{var}: {}", said.stderr);
+        assert!(line.contains(ASKED[at]), "{line}");
+    }
+    let filed = by_hand(&root, &["standalone"], title, &ANSWERS);
+    assert_eq!(filed.code, 0, "{}", filed.stderr);
+}
+
+// Would catch: the line run as it was printed, its places unfilled, filed with `<...>` for an answer or read as other flags.
+// Asserts TASK_IS_ITS_OWN_FILE.refused_in_one.
+#[test]
+fn a_place_left_unfilled_is_no_answer() {
+    let (_dir, root) = laid("asks-unfilled");
+    let title = "mend a hook that costs 5 minutes";
+    let said = by_hand(&root, &[], title, &[]);
+    // as the make line hands them on
+    let places: Vec<(&str, &str)> = super::super::asks::FIELDS
+        .iter()
+        .filter(|(_, _, place)| !place.is_empty())
+        .map(|(_, var, place)| (*var, *place))
+        .collect();
+    let args = ["<feature, or standalone>", "--blocking", "--physical"];
+    let again = by_hand(&root, &args, title, &places);
+    assert_eq!(again.stderr, said.stderr);
+}
+
+// Would catch: a wrong feature, a missing file and a word that is none each told on a try of its own, a place that hides what was given,
+// and a wait on a task of the wrong feature refused as naming none.
+// Asserts TASK_IS_ITS_OWN_FILE.refused_in_one.
+#[test]
+fn what_is_given_and_wrong_is_told_with_the_rest() {
+    let (_dir, root) = laid("asks-wrong");
+    let env = [
+        ("TASK_RESEARCH", "web"),
+        ("TASK_TYPE", "Other"),
+        ("TASK_PRIORITY", "no"),
+        ("TASK_LANDS_CODE", "none"),
+    ];
+    let args = ["9009", "--section", "gone.md"];
+    let title = "[kind: huge/map] (waits: T07 lands) x";
+    let said = by_hand(&root, &args, title, &env);
+    for why in [
+        "- the title's kind tag: ",
+        "- no single feature 9009 with a tasks.md under ",
+        "- SECTION=gone.md is not a file\n",
+        "- TYPE=: `Other` is no type of work: ",
+        ", and SORT=, one of Map: ",
+        "- RESEARCH=web is no word of it",
+    ] {
+        assert!(said.stderr.contains(why), "{why}: {}", said.stderr);
+    }
+    assert!(!said.stderr.contains("(waits: ...)"), "{}", said.stderr);
+    assert_eq!(last(&said), "make task-add F='9009' SECTION='gone.md' PRIORITY='no' RESEARCH='web' LANDS_CODE='none' TYPE='Other' SORT='<the sort of work>' TITLE='[kind: huge/map] (waits: T07 lands) x'");
+}
+
+// Would catch: a value that the shell or make changes on its way back in, and a flag or an escape lost from the line.
+// Asserts TASK_IS_ITS_OWN_FILE.refused_in_one.
+#[test]
+fn the_line_holds_all_that_was_given() {
+    let (_dir, root) = laid("asks-line");
+    let args = [
+        "9001",
+        "--form",
+        "line",
+        "--performance",
+        "--bugfix",
+        "--detection",
+        "--blocking",
+        "--physical",
+    ];
+    let env = [
+        ("TASK_KIND", " local/tooling\n"),
+        ("BENEFIT_OK", "nobody has counted it"),
+    ];
+    let said = by_hand(&root, &args, "a hook's $HOME\n`x` \"y\"", &env);
+    assert_eq!(
+        last(&said),
+        r#"make task-add F='9001' FORM='line' KIND='local/tooling' PRIORITY='<first, last: reason, or no>' BLOCKING='1' RESEARCH='physical' LANDS_CODE='<what code, or none>' DOCS_MINUTES='<whole minutes>' BENEFIT_OK='nobody has counted it' PERF='1' BUGFIX='1' DETECTION='1' TITLE='a hook'\''s $$HOME `x` "y"'"#
+    );
+}
+
+// Would catch: a line of tasks.md, or a kind that is asked other fields, still told one at a time; and a line printed for a program, or
+// where nothing is missing.
+// Asserts TASK_IS_ITS_OWN_FILE.refused_in_one.
+#[test]
+fn a_line_a_docs_task_and_a_speed_up_are_told_all_too() {
+    let (_dir, root) = laid("asks-forms");
+    let line = ["9001", "--form", "line"];
+    let docs = by_hand(&root, &line, "a page", &[("TASK_KIND", "docs/tooling")]);
+    assert_eq!(last(&docs), "make task-add F='9001' FORM='line' KIND='docs/tooling' PRIORITY='<first, last: reason, or no>' RESEARCH='<sources, physical or rendering>' FIGURES='<each figure and its method>' POPULATION='<what is counted>' BEFORE='<what it must run before>' TITLE='a page'");
+    let speed = by_hand(&root, &line, "a page", &[("TASK_KIND", "speed/tooling")]);
+    for place in ["BLOCKING='<", "BENEFIT='<", "LANDS_CODE='<"] {
+        assert!(last(&speed).contains(place), "{}", speed.stderr);
+    }
+    // wrong and not missing: told alone, with no line
+    let priced = [("TASK_KIND", "docs/map"), ("TASK_REGRESSES", "T01")];
+    let twice = [&priced[..], &ANSWERS[1..4]].concat();
+    let checked = [
+        ("TASK_FIGURES", "a"),
+        ("TASK_POPULATION", "b"),
+        ("TASK_BEFORE", "c"),
+    ];
+    let twice = [&twice[..], &checked].concat();
+    let title = "[regresses: T01] a page";
+    let wrong = by_hand(&root, &line, title, &twice);
+    assert!(
+        wrong.stderr.contains("REGRESSES= given, and"),
+        "{}",
+        wrong.stderr
+    );
+    assert!(
+        !wrong.stderr.contains("make task-add F="),
+        "{}",
+        wrong.stderr
+    );
+    // a program's filing
+    let none = env_of(&[]);
+    let nine = words(&["9002"]);
+    let (carried, _) = super::super::cli_wrote_with(&nine, &root, "a find", &none);
+    assert_eq!(carried.code, 2);
+    assert!(
+        !carried.stderr.contains("Run it again"),
+        "{}",
+        carried.stderr
+    );
+}
+
+// Would catch: a stand-in kind that is asked no rank, or put beside a tag of the title's own, which would hide what is wrong with it.
+// Asserts TASK_IS_ITS_OWN_FILE.refused_in_one.
+#[test]
+fn a_stand_in_is_the_kind_asked_most_and_a_title_s_own_tag_stands() {
+    use super::super::kind::stand_in;
+    assert_eq!(stand_in("t"), "[kind: local/tooling] t");
+    assert_eq!(stand_in("[kind: huge/map] t"), "[kind: huge/map] t");
+}

@@ -58,6 +58,10 @@
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit, BUILDER_SCHEDULING_POLICY.ruled_priority_given_unasked"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/rank.rs",
+      "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.perf_by_benefit, BUILDER_SCHEDULING_POLICY.ruled_priority_given_unasked"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused"
     },
@@ -700,6 +704,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/gate/crates/task_add/src/task_add/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/tests/asks.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",

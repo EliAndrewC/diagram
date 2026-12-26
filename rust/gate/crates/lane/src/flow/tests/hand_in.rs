@@ -106,6 +106,13 @@ fn a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries() {
     put(&w.tree, &format!("{SPEC}/gm-review.jsonl"), old);
     // a filing runs `make quick`'s checks, which the world has no Makefile for
     put(&w.tree, "Makefile", "quick:\n\t@true\n");
+    // one by hand that gives a title alone is told all it lacks at once, and leaves nothing for the hand-in
+    let before = git(&w.tree, &["status", "--porcelain", "-uall"]);
+    let bare = l7r_gate_task_add::task_add::cli(&words, &w.tree, title);
+    let places = bare.stderr.matches("='<").count();
+    assert!(bare.code == 2 && places > 4, "{}", bare.stderr);
+    let after = git(&w.tree, &["status", "--porcelain", "-uall"]);
+    assert_eq!(after, before);
     let (said, _) = l7r_gate_task_add::task_add::cli_wrote(&words, &w.tree, title);
     std::fs::remove_file(w.tree.join("Makefile")).unwrap();
     assert_eq!(said.code, 0, "{}", said.stderr);

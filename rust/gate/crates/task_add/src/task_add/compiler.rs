@@ -76,7 +76,7 @@ fn refused<T>(why: &str) -> Result<T, Reply> {
 
 // PROCESS: TASK_IS_ITS_OWN_FILE.long_docs_apart
 // Refuses a filing whose part that needs no compiler is long enough to be a task of its own, or that does not say how long it is.
-fn apart(title: &str, root: &Path, env: Env) -> Result<(), Reply> {
+fn apart(root: &Path, env: Env, row: &dyn Fn(&str, &str)) -> Result<(), Reply> {
     let given = read(env, "TASK_DOCS_MINUTES");
     let line = docs_apart_at(root);
     let Ok(minutes) = given.parse::<usize>() else {
@@ -85,19 +85,24 @@ fn apart(title: &str, root: &Path, env: Env) -> Result<(), Reply> {
     if minutes < line {
         return Ok(());
     }
-    record("refused", title, "needs-compiler:apart");
+    row("refused", "needs-compiler:apart");
     refused(&format!("{minutes} minutes of work that needs no compiler is a task of its own ({line} or more: docs-apart-min, make tiers), so that it holds no compiling builder. File that part first, KIND=docs/<domain>, then this one without it, DOCS_MINUTES=0, and WAITS= only where one part needs the other"))
 }
 
 // `title` with the kind its answers give it, and the note said of it; or the refusal, nothing written. `need` is whether
-// `make task-add` itself files.
+// `make task-add` itself files, `known` whether its kind is its own and no stand-in, whose answers are no row of the log.
 // PROCESS: TASK_IS_ITS_OWN_FILE.compiler_asked
 pub(super) fn asked(
     title: &str,
     root: &Path,
     env: Env,
-    need: bool,
+    (need, known): (bool, bool),
 ) -> Result<(String, String), Reply> {
+    let row = |event: &str, rule: &str| {
+        if known {
+            record(event, title, rule);
+        }
+    };
     let same = |note: &str| Ok((title.to_owned(), note.to_owned()));
     let filed = need && read(env, "TASK_FOLD_INTO").is_empty();
     let Some(Ok(tag)) = of(title).filter(|_| filed) else {
@@ -117,7 +122,7 @@ pub(super) fn asked(
             return refused("a docs task, a measurement and a conversion go to a builder that compiles nothing, and LANDS_CODE= names what needs a compiler: file it as its code change, with that kind and a title that says the change and not the measuring, or LANDS_CODE=none");
         }
         if tag.kind.word == "docs" && !coded.is_empty() {
-            record("noted", title, "needs-compiler:disagree");
+            row("noted", "needs-compiler:disagree");
             return same(&format!("task-add: filed as docs, but {turned}\n"));
         }
         return same("");
@@ -125,22 +130,22 @@ pub(super) fn asked(
     match said.as_deref() {
         None if files.is_empty() => return refused(ASK),
         Some("") if !coded.is_empty() => {
-            record("noted", title, "needs-compiler:disagree");
+            row("noted", "needs-compiler:disagree");
             return same(&format!("task-add: LANDS_CODE=none and FILES= disagree, so it keeps its kind and goes to a builder that compiles: {turned}. Where it changes only those, KIND=docs/{}\n", tag.domain));
         }
         Some("") | None if coded.is_empty() => {
-            record("noted", title, "needs-compiler:docs");
+            row("noted", "needs-compiler:docs");
             let note = format!("task-add: filed as docs/{}, not {}: nothing in it needs a compiler\n", tag.domain, tag.written());
             return Ok((documents(title, tag.domain), note));
         }
         Some(code) if !enough(code) => return refused("LANDS_CODE needs a REASON, not just a value - two words and eight characters: what code the task lands, or none"),
         _ => {}
     }
-    apart(title, root, env)?;
+    apart(root, env, &row)?;
     if !files.is_empty() && coded.is_empty() {
-        record("noted", title, "needs-compiler:disagree");
+        row("noted", "needs-compiler:disagree");
         return same("task-add: LANDS_CODE= names code and FILES= only documents, so it keeps its kind: LANDS_CODE=none where they are all it changes\n");
     }
-    record("noted", title, "needs-compiler:code");
+    row("noted", "needs-compiler:code");
     same("")
 }

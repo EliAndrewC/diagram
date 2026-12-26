@@ -155,7 +155,7 @@ fn a_sort_not_said_or_not_known_is_refused_with_the_sorts() {
         &[],
         "a hook",
         &[KIND],
-        "its line shows TYPE=\"Hook\"\n",
+        "its line shows TYPE=\"Hook\", and SORT=, of the sorts its types' pages in ",
     );
     refused(
         &root,

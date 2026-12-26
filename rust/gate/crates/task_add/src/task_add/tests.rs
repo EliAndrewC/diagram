@@ -575,6 +575,7 @@ fn the_entry_refuses_a_call_with_no_feature() {
     assert_eq!(super::process_env("L7R_NO_SUCH_VARIABLE_T444"), None);
 }
 
+mod asks;
 mod benefit;
 mod cap;
 mod checklist;

@@ -40,3 +40,11 @@ pub(super) fn written(title: &str, env: Env, need: bool) -> Result<String, Reply
         Err(why) => refuse(format!("KIND={why}")),
     }
 }
+
+// `title` as a `local` task's where its kind is not given, the kind that is asked the most, so that what a kind is asked is told with it.
+pub(super) fn stand_in(title: &str) -> String {
+    match parse("local/tooling") {
+        Ok(tag) if !title.contains(OPEN) => tagged(title, &tag),
+        _ => title.to_owned(),
+    }
+}

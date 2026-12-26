@@ -40,6 +40,7 @@ use crate::insert::{add_box, Insert, GM_BOX};
 use crate::re;
 use crate::tick::{repo_root, spec_dir, Env};
 use crate::{raised, read_strict, reply, write_file, Reply};
+use asks::Asks;
 use checked::{checked, Put};
 #[cfg(test)]
 use id::RESERVED;
@@ -350,65 +351,75 @@ fn one_line(title: &str) -> std::borrow::Cow<'_, str> {
     }
 }
 
-// `title` with every mark a filing writes on its line, and the note said where a conversion's bare ident was put in backticks.
-fn marked(
-    title: &str,
-    root: &Path,
-    performance: bool,
-    env: Env,
-    need_kind: bool,
-) -> Result<(String, String), Reply> {
-    regresses(title, env)
-        .and_then(|m| kind::written(&m, env, need_kind))
-        .and_then(|m| procedure::written(&m, root, env))
-        // before the rank, which is asked by the kind, and after the procedure, by which a conversion is known
-        .and_then(|(m, note)| {
-            compiler::asked(&m, root, env, need_kind).map(|(m, also)| (m, note + &also))
-        })
-        // before the benefit, since a speed filing is tagged [perf] here and is then asked for its benefit
-        .and_then(|(m, note)| rank::asked(&m, performance, env, need_kind).map(|m| (m, note)))
-        // after the rank, whose [perf] tag makes a wait until a time no form
-        .and_then(|(m, note)| waits::read(m, performance).map(|m| (m, note)))
-        .map(|(m, note)| (if performance { rank::tagged(&m) } else { m }, note))
-        .and_then(|(m, note)| benefit(&m, performance, env).map(|t| (t, note)))
+// `title` with every mark a filing writes on its line, and the note said where a conversion's bare ident was put in backticks. A mark
+// refused is left out, and the next ones are asked of the line without it.
+fn marked(title: &str, root: &Path, performance: bool, asks: &mut Asks) -> (String, String) {
+    let (env, need_kind) = asks.who();
+    let m = asks.or(regresses(title, env), &[], || title.to_owned());
+    // a title that carries a kind tag, malformed, is mended there
+    let own = m.contains(l7r_gate_core::change_kind::OPEN);
+    let fields: &[&str] = if own { &[] } else { &["KIND"] };
+    let kinded = kind::written(&m, env, need_kind);
+    let known = kinded.is_ok();
+    let m = asks.or(kinded, fields, || kind::stand_in(&m));
+    let unnoted = |m: &str| (m.to_owned(), String::new());
+    let (m, note) = asks.or(procedure::written(&m, root, env), &[], || {
+        unnoted(&procedure::stand_in(&m, env))
+    });
+    // before the rank, which is asked by the kind, and after the procedure, by which a conversion is known
+    let coded = compiler::asked(&m, root, env, (need_kind, known));
+    let (m, also) = asks.or(coded, &["LANDS_CODE", "DOCS_MINUTES"], || unnoted(&m));
+    // before the benefit, since a speed filing is tagged [perf] here and is then asked for its benefit
+    let ranked = rank::asked(&m, performance, env, need_kind);
+    let m = asks.or(ranked, &["BLOCKING"], || rank::stand_in(&m));
+    // after the rank, whose [perf] tag makes a wait until a time no form
+    let m = asks.or(waits::read(m.clone(), performance), &[], || m.clone());
+    let m = if performance { rank::tagged(&m) } else { m };
+    let m = asks.or(benefit(&m, performance, env), &["BENEFIT"], || m.clone());
+    (m, note + &also)
 }
 
-// Where filing `title` under `feature` goes: the feature's directory and the path of the SECTION= file. Refused where the filing
-// cannot go, or where the title is no task to file.
-fn placed(
-    root: &Path,
-    cwd: &Path,
-    feature: &str,
-    title: &str,
-    section: &str,
-    env: Env,
-) -> Result<(std::path::PathBuf, std::path::PathBuf), Reply> {
-    if let Some(refused) = no_task(root, title, env) {
-        return Err(refused);
-    }
+// The place in make prioritize's list that the filing of `title` asks for.
+fn placing(title: &str, asks: &mut Asks) -> priority::Place {
+    let (env, need) = asks.who();
+    let place = priority::asked(title, env, need);
+    asks.or(place, &["PRIORITY"], || priority::Place::Unasked)
+}
+
+// The filing's `research:` field, as [`research::asked`] reads it.
+fn researched(of: (bool, bool), asks: &mut Asks) -> String {
+    asks.or(research::asked(asks.who(), of), &["RESEARCH"], String::new)
+}
+
+// The filing checklist's first answers, as [`checklist::asked`] writes them.
+fn listed(at: (&Path, &Path), title: &str, section: &Path, asks: &mut Asks) -> String {
+    let (env, need) = asks.who();
+    let list = checklist::asked(at, title, section, env, need);
+    asks.or(list, &["FIGURES", "POPULATION", "BEFORE"], String::new)
+}
+
+// The directory of `feature`, where a filing under it goes; refused where there is no such feature.
+fn placed(root: &Path, feature: &str) -> Result<std::path::PathBuf, Reply> {
     // the builder of a repair to `main` is briefed `F=main`, which is no feature: one who files under it is told where to
     if feature == l7r_queue::builder_queue::repairs::staged::MAIN_KEY {
         return Err(reply(String::new(), format!("task-add: F=main is a lane repair's holder, no feature of its own: file a defect of the lane, its repairs or the builders' tooling under F={LANE_FEATURE} (the follow-ups of 468, the landing lane's, closed), and one in a feature's own code under that feature (`git log -1 --format=%s -- <path>` names it)\n"), 2));
     }
-    let Some(d) = spec_dir(root, feature).filter(|d| d.join("tasks.md").is_file()) else {
-        return Err(reply(
-            String::new(),
-            format!(
-                "task-add: no single feature {} with a tasks.md under {}\n",
-                feature,
-                root.display()
-            ),
-            2,
-        ));
-    };
-    Ok((d, section_file(cwd, section)?))
+    let d = spec_dir(root, feature).filter(|d| d.join("tasks.md").is_file());
+    d.ok_or_else(|| {
+        let why = format!(
+            "task-add: no single feature {feature} with a tasks.md under {}\n",
+            root.display()
+        );
+        reply(String::new(), why, 2)
+    })
 }
 
-// The refusal of a title that is no task to file: a finding some task already carries, or a small mend.
-fn no_task(root: &Path, title: &str, env: Env) -> Option<Reply> {
+// Refuses a title that is no task to file: a finding some task already carries, or a small mend.
+fn no_task(root: &Path, title: &str, env: Env) -> Result<(), Reply> {
     carried::refusal(root, title, env)
         // a lint, a wording, a doc line: mended in the filer's own commit, which costs less than a task
         .or_else(|| trivial::refusal(title, env))
+        .map_or(Ok(()), Err)
 }
 
 // The path of the SECTION= file `section`; `cwd`, a directory, where none is given.
@@ -431,74 +442,67 @@ fn quick_of(root: &Path, env: Env) -> Result<(String, Vec<String>), Reply> {
     Ok((quick_ok, lines))
 }
 
+// Is it a filing by hand that names no home, neither a feature nor a form (`given`, with the form's words) nor a task to be a note under?
+fn unhoused(rest: &[String], given: &[String], (env, need): (Env, bool)) -> bool {
+    let noted = env("TASK_FOLD_INTO").is_some_and(|w| !strip(&w).is_empty());
+    need && !noted && rest.len() == given.len() && flags(rest, "").2.is_empty()
+}
+
 // The filing every entry above runs: what it wrote goes into `wrote`, and `need_kind` says whether the box must carry its kind tag.
 fn cli_into(
     words: &[String],
     cwd: &Path,
     title: &str,
-    env: Env,
+    told: Env,
     wrote: &mut wrote::Wrote,
     need_kind: bool,
 ) -> Reply {
     let joined = one_line(title);
-    let words = match own_file::form(words, env) {
-        Ok(own_file::Form::Line(rest)) => rest,
-        Ok(own_file::Form::File(rest)) => {
-            let how = (env, need_kind);
-            return own_file::cli(&rest, cwd, &joined, how, wrote)
+    // a place of a refusal's own line left unfilled is no answer
+    let env: Env = &|name: &str| asks::given(told, name);
+    let given = asks::filled(words, told);
+    let mut asks = Asks::of((&given, &joined), env, need_kind);
+    let form = own_file::form(&given, env);
+    let words = match form {
+        Ok(own_file::Form::Line(rest)) if !unhoused(&rest, &given, (env, need_kind)) => rest,
+        Ok(form) => {
+            let (own_file::Form::Line(rest) | own_file::Form::File(rest)) = &form;
+            if matches!(form, own_file::Form::Line(_)) {
+                asks.homeless();
+            }
+            return own_file::cli(rest, cwd, &joined, &mut asks, wrote)
                 .unwrap_or_else(|refused| refused);
         }
         Err(refused) => return refused,
     };
     let (physical, performance, args, section, tagged) = flags(&words, &joined);
-    let title = tagged.as_str();
     // a note under a standalone task names no feature
     let alone = fold::into::standalone(env) && args.iter().all(|f| lookup::is_home(f));
-    if (args.len() != 1 && !alone) || title.is_empty() {
+    if (args.len() != 1 && !alone) || tagged.is_empty() {
         return reply(String::new(), USAGE.to_owned(), 2);
     }
     let root = repo_root(cwd);
-    let (estimated, wrapped) = match marked(title, &root, performance, env, need_kind) {
-        Ok(t) => t,
-        Err(refused) => return refused,
-    };
-    let title = estimated.as_str();
-    let place = match priority::asked(title, env, need_kind) {
-        Ok(place) => place,
-        Err(refused) => return refused,
-    };
-    let research = match research::asked((env, need_kind), (false, physical)) {
-        Ok(words) => words,
-        Err(refused) => return refused,
-    };
-    let (feature, place_of) = if alone {
-        (
-            "standalone",
-            own_file::folder(&root, title, env).map(|d| (d, std::path::PathBuf::new())),
-        )
+    let (title, wrapped) = marked(&tagged, &root, performance, &mut asks);
+    let title = title.as_str();
+    let place = placing(title, &mut asks);
+    let research = researched((false, physical), &mut asks);
+    asks.or(no_task(&root, title, env), &[], || ());
+    let (feature, d) = if alone {
+        ("standalone", own_file::folder(&root))
     } else {
-        (
-            args[0].as_str(),
-            placed(&root, cwd, &args[0], title, &section, env),
-        )
+        (args[0].as_str(), placed(&root, &args[0]))
     };
-    let (d, section_path) = match place_of {
-        Ok(placed) => placed,
-        Err(refused) => return refused,
-    };
+    let d = asks.or(d, &[], || root.clone());
+    let (section, section_path) = asks.section(cwd, section);
+    let into = asks.or(fold::into::asked(env, &section, physical), &[], || None);
     // the filing checklist's first answers, which go after the section as PERF=1's questions do
-    let (into, list) = match fold::into::asked(env, &section, physical).and_then(|into| {
-        checklist::asked((&root, &d), title, &section_path, env, need_kind).map(|l| (into, l))
-    }) {
-        Ok(asked) => asked,
-        Err(refused) => return refused,
-    };
+    let list = listed((&root, &d), title, &section_path, &mut asks);
+    let (quick_ok, lines) = asks.or(quick_of(&root, env), &[], Default::default);
+    if let Err(refused) = asks.end() {
+        return refused;
+    }
     let speed = match speed(&root, performance, title, (&section, &section_path)) {
         Ok(speed) => speed,
-        Err(refused) => return refused,
-    };
-    let (quick_ok, lines) = match quick_of(&root, env) {
-        Ok(read) => read,
         Err(refused) => return refused,
     };
     let released = match tree_of(&root, feature, title) {
@@ -913,6 +917,7 @@ fn file<'a>(
     Ok((out, err, filing, placed))
 }
 
+mod asks;
 mod cap;
 pub mod carried;
 mod checked;

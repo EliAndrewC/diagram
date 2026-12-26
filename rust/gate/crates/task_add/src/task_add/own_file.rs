@@ -33,6 +33,7 @@ use l7r_records::features::task_turned::{known, tags};
 use l7r_records::features::{task_file, tasks, waits, work_type};
 use l7r_text::py_text::strip;
 
+use super::asks::Asks;
 use super::id::{free, next_id, next_standalone, release, reserve};
 use super::wrote::{Moved, Wrote};
 use super::{checked, flags, in_flight, lock, marked, speed_up, Put, USAGE};
@@ -40,7 +41,7 @@ use crate::insert::PHYSICAL;
 use crate::tick::{repo_root, Env};
 use crate::{raised, reply, Reply};
 
-fn refusal(why: &str) -> Reply {
+pub(super) fn refusal(why: &str) -> Reply {
     reply(
         String::new(),
         format!("task-add: refused, nothing written - {why}\n"),
@@ -107,42 +108,29 @@ impl Home {
     }
 }
 
-// The standalone tasks' folder; refused where `title` is no task to file.
-pub(super) fn folder(root: &Path, title: &str, env: Env) -> Result<PathBuf, Reply> {
-    if let Some(refused) = super::no_task(root, title, env) {
-        return Err(refused);
-    }
+// The standalone tasks' folder.
+pub(super) fn folder(root: &Path) -> Result<PathBuf, Reply> {
     let dir = lookup::home(At::Tree(root), Kind::Standalone).map(|rel| root.join(rel));
     dir.map_err(|why| refusal(&why))
 }
 
-// Where a filing under `feature`, none for a standalone one, goes, and the path of its SECTION= file; the refusal where it cannot go.
-fn home(
-    root: &Path,
-    cwd: &Path,
-    feature: Option<&String>,
-    title: &str,
-    section: &str,
-    env: Env,
-) -> Result<(Home, PathBuf), Reply> {
+// Where a filing under `feature`, none for a standalone one, goes; the refusal where it cannot go.
+fn home(root: &Path, feature: Option<&String>) -> Result<Home, Reply> {
     if let Some(feature) = feature {
-        let (d, section) = super::placed(root, cwd, feature, title, section, env)?;
+        let d = super::placed(root, feature)?;
         let name = d.file_name().unwrap_or_default().to_string_lossy();
-        let home = Home {
+        return Ok(Home {
             number: name.split('-').next().map(str::to_owned),
             dir: d.join(tasks_parts::DIR),
             d,
-        };
-        return Ok((home, section));
+        });
     }
-    let dir = folder(root, title, env)?;
-    let section = super::section_file(cwd, section)?;
-    let home = Home {
+    let dir = folder(root)?;
+    Ok(Home {
         number: None,
         d: dir.clone(),
         dir,
-    };
-    Ok((home, section))
+    })
 }
 
 // A task's file as this filing puts it.
@@ -288,28 +276,37 @@ fn typed(
     let own = header
         .iter()
         .find(|(k, v)| *k == task_file::TYPE && !v.is_empty());
-    let named =
-        |types: &str| work_type::named(types).map_err(|why| refusal(&format!("TYPE=: {why}")));
+    let signs = work_type::of(line);
+    // the sorts are owed too, so that they are told with the type; a page that does not read is refused once the type is given
+    let sorts = if need && env("TASK_SORT").is_none_or(|w| strip(&w).is_empty()) {
+        let known = super::questions::sorts(&root, &signs).ok().flatten();
+        known.map_or(
+            ", and SORT=, of the sorts its types' pages in docs/process/question-lists/ list"
+                .to_owned(),
+            |s| format!(", and SORT=, one of {s}"),
+        )
+    } else {
+        String::new()
+    };
+    let named = |types: &str| {
+        work_type::named(types).map_err(|why| refusal(&format!("TYPE=: {why}{sorts}")))
+    };
     if let Some((_, own)) = own.filter(|_| given.is_empty()) {
         return named(own).map(|types| (String::new(), types));
     }
     if !given.is_empty() {
         return named(given).map(|types| (types.clone(), types));
     }
-    let signs = work_type::of(line);
     if !need && !signs.is_empty() {
         return Ok((signs.clone(), signs));
     }
     let like = if signs.is_empty() {
         String::new()
     } else {
-        // a page that does not read is refused once the type is given
-        let sorts = super::questions::sorts(&root, &signs).ok().flatten();
-        let sorts = sorts.map_or(String::new(), |s| format!(", and SORT=, one of {s}"));
-        format!("; its line shows TYPE=\"{signs}\"{sorts}")
+        format!("; its line shows TYPE=\"{signs}\"")
     };
     Err(refusal(&format!(
-        "a task's file says what its work is on (498 FR-002): give TYPE=, {}{like}",
+        "a task's file says what its work is on (498 FR-002): give TYPE=, {}{like}{sorts}",
         work_type::all()
     )))
 }
@@ -341,49 +338,124 @@ fn waiting(title: String, home: &Home) -> Result<(String, String), Reply> {
     Ok((left, on.join(" ")))
 }
 
+// What the asks of a task's types answered.
+struct Types {
+    // the `type` written, and the task's types, as [`typed`] gives the two
+    work: String,
+    types: String,
+    speed: speed_up::Answer,
+    asked: super::questions::Asked,
+}
+
+// The asks that go by the types of the task `line`, `title` its title without the tags, `shows` its line with its FILES=, `text` what goes
+// under its header. Where the type is not given, the types its line shows stand in, and `<type>` where it shows none, so that a line that
+// speaks of time is still asked whether it is a speed-up.
+fn types_of(
+    asks: &mut Asks,
+    home: &Home,
+    (root, performance): (&Path, bool),
+    (line, title, shows, text): (&str, &str, &str, &str),
+) -> Types {
+    let (env, need) = asks.who();
+    let typed = typed(home, (shows, text), (env, need));
+    let known = typed.is_ok();
+    let (work, types) = asks.or(typed, &["TYPE", "SORT"], || {
+        let signs = work_type::of(shows);
+        let none = signs.is_empty();
+        let types = if none { "<type>".to_owned() } else { signs };
+        (String::new(), types)
+    });
+    let speed = speed_up::asked((line, title), &types, env, need);
+    let speed = speed.map_err(|why| refusal(&why));
+    let speed = asks.or(speed, &["SPEEDUP"], || speed_up::Answer::NotAsked);
+    let mut asked = super::questions::Asked::default();
+    // a refused type has told of its sorts, and of no subject
+    if known {
+        let subject = super::subject::asked(&types, need).map_err(|why| refusal(&why));
+        asks.or(subject, &[], || ());
+        let sorts = super::questions::asked(root, (&types, text), (env, performance), need);
+        let sorts = sorts.map_err(|why| refusal(&why));
+        asked = asks.or(sorts, &["SORT"], super::questions::Asked::default);
+    }
+    Types {
+        work,
+        types,
+        speed,
+        asked,
+    }
+}
+
+// Where the filing goes, and whether that is where it asked to: a home not given or not there is refused, and the standalone tasks'
+// stands in.
+fn home_of(asks: &mut Asks, root: &Path, feature: Option<&String>) -> Result<(Home, bool), Reply> {
+    match home(root, feature) {
+        Ok(home) => Ok((home, !asks.is_homeless())),
+        Err(refused) => {
+            asks.or(Err(refused), &[], || ());
+            Ok((home(root, None)?, false))
+        }
+    }
+}
+
+// The title of `line` without its wait, and what it waits on ([`waiting`]). Where the home is a stand-in (`housed` false) the wait is not
+// read: its `T07` is of a feature not known.
+fn waits_of(asks: &mut Asks, line: &str, (home, housed): (&Home, bool)) -> (String, String) {
+    let as_is = || (line.to_owned(), String::new());
+    if housed {
+        asks.or(waiting(line.to_owned(), home), &[], as_is)
+    } else {
+        as_is()
+    }
+}
+
 // The filing of a task's own file, with the `words` left of the command line and `title` on one line.
 pub(super) fn cli(
     words: &[String],
     cwd: &Path,
     title: &str,
-    (env, need_kind): (Env, bool),
+    asks: &mut Asks,
     wrote: &mut Wrote,
 ) -> Result<Reply, Reply> {
+    let (env, _) = asks.who();
     let (physical, performance, args, section, tagged) = flags(words, title);
     if args.len() > 1 || tagged.is_empty() {
         return Err(reply(String::new(), USAGE.to_owned(), 2));
     }
     let root = repo_root(cwd);
-    no_note(env)?;
-    let (title, wrapped) = marked(&tagged, &root, performance, env, need_kind)?;
-    let place = super::priority::asked(&title, env, need_kind)?;
+    asks.or(no_note(env), &[], || ());
+    let (title, wrapped) = marked(&tagged, &root, performance, asks);
+    let place = super::placing(&title, asks);
+    asks.or(super::no_task(&root, &title, env), &[], || ());
     // the standalone tasks' home named as a feature is (`F=standalone`, a brief's own word for it) files a standalone task
     let feature = args.first().filter(|f| !lookup::is_home(f));
-    let (home, section_path) = home(&root, cwd, feature, &title, &section, env)?;
+    let (home, housed) = home_of(asks, &root, feature)?;
+    let (section, section_path) = asks.section(cwd, section);
     // the root, not the folder, which may not stand yet: both answer for the clone's review tier
-    let list = super::checklist::asked((&root, &root), &title, &section_path, env, need_kind)?;
-    let quick = super::quick_of(&root, env)?;
+    let list = super::listed((&root, &root), &title, &section_path, asks);
+    let quick = asks.or(super::quick_of(&root, env), &[], Default::default);
     let stubless = super::stubless(&root, &section, performance || !list.is_empty());
     let raise = |why: String| raised("task-add", String::new(), "", &why);
     let base = super::base_text(stubless, &title, &section, &section_path).map_err(raise)?;
     // the line it would have been, by which a hint and a list read it
     let line = title;
     let touches = super::procedure::touched(&line).unwrap_or_default();
-    let (title, waits_on) = waiting(line.clone(), &home)?;
+    let (title, waits_on) = waits_of(asks, &line, (&home, housed));
     let (mut tags, title, warned) = tags(&title);
     let mut text = format!("{base}{list}");
     let files = env("TASK_FILES").unwrap_or_default();
     let shows = format!("{line} {}", super::one_line(&files));
-    let (work, types) = typed(&home, (&shows, &text), (env, need_kind))?;
-    super::subject::asked(&types, need_kind).map_err(|why| refusal(&why))?;
-    let speed =
-        speed_up::asked((&line, &title), &types, env, need_kind).map_err(|why| refusal(&why))?;
+    let of = (line.as_str(), title.as_str(), shows.as_str(), text.as_str());
+    let Types {
+        work,
+        types,
+        speed,
+        asked,
+    } = types_of(asks, &home, (&root, performance), of);
     // a header that does not read is refused where the file is composed
     let header = task_file::split(&text).map_or(Vec::new(), |(fields, _)| fields);
     let own = header.iter().any(|(k, _)| *k == RESEARCH);
-    let research = super::research::asked((env, need_kind), (own, physical))?;
-    let asked = super::questions::asked(&root, (&types, &text), (env, performance), need_kind);
-    let asked = asked.map_err(|why| refusal(&why))?;
+    let research = super::researched((own, physical), asks);
+    asks.end()?;
     text += &asked.blocks;
     if !asked.lists.is_empty() {
         tags.push((FIELD.to_owned(), asked.lists));

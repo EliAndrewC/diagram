@@ -1,0 +1,235 @@
+// EVERYTHING A FILING LACKS, IN ONE REFUSAL. `make task-add` asks its fields in steps, some of which hang on another's answer. Each step
+// gives its refusal to [`Asks`] and the filing goes on with a stand-in value, so that the filer is told of all of them at once and not of
+// one a try. Under them stands the whole line to run again, each field not given in its place as `NAME='<what goes there>'`.
+//
+// A place left unfilled is no answer: such a value is read as not given ([`given`]), so that the line run as it was printed is refused again.
+//
+// A program's filing (`need` false) is told its refusals with no line: it has no one to fill it in.
+//
+// PROCESS: TASK_IS_ITS_OWN_FILE.refused_in_one
+
+use std::path::{Path, PathBuf};
+
+use l7r_text::py_text::strip;
+
+use super::{one_line, own_file};
+use crate::tick::Env;
+use crate::{reply, Reply};
+
+// The fields a filing gives in the environment, in the order the line has them: the name on the make line, the variable, and what an empty
+// place says goes there ("" for one that is never asked for).
+pub(super) const FIELDS: [(&str, &str, &str); 23] = [
+    ("KIND", "TASK_KIND", "<kind>/<domain>"),
+    ("PRIORITY", "TASK_PRIORITY", "<first, last: reason, or no>"),
+    ("BLOCKING", "TASK_BLOCKING", "<1 or 0>"),
+    (
+        "RESEARCH",
+        "TASK_RESEARCH",
+        "<sources, physical or rendering>",
+    ),
+    ("LANDS_CODE", "TASK_LANDS_CODE", "<what code, or none>"),
+    ("DOCS_MINUTES", "TASK_DOCS_MINUTES", "<whole minutes>"),
+    ("TYPE", "TASK_TYPE", "<what the work is on>"),
+    ("SORT", "TASK_SORT", "<the sort of work>"),
+    (
+        "SPEEDUP",
+        "TASK_SPEEDUP",
+        "<no:why, or out with Speed-up in TYPE>",
+    ),
+    ("BENEFIT", "TASK_BENEFIT", "<n min/day, source>"),
+    ("FIGURES", "TASK_FIGURES", "<each figure and its method>"),
+    ("POPULATION", "TASK_POPULATION", "<what is counted>"),
+    ("BEFORE", "TASK_BEFORE", "<what it must run before>"),
+    ("FILES", "TASK_FILES", ""),
+    ("WAITS", "TASK_WAITS", ""),
+    ("REGRESSES", "TASK_REGRESSES", ""),
+    ("PROCEDURE", "TASK_PROCEDURE", ""),
+    ("FOLD_INTO", "TASK_FOLD_INTO", ""),
+    ("CLOSE_OUT", "TASK_CLOSE_OUT", ""),
+    ("BENEFIT_OK", "BENEFIT_OK", ""),
+    ("QUICK_OK", "QUICK_OK", ""),
+    ("DUPLICATE_OK", "DUPLICATE_OK", ""),
+    (super::trivial::ESCAPE, super::trivial::ESCAPE, ""),
+];
+
+// The place of a filing's `F=`.
+const HOME: &str = "<feature, or standalone>";
+
+// Is `value` a place of the printed line that nobody filled in?
+fn unfilled(value: &str) -> bool {
+    let value = strip(value);
+    value.starts_with('<') && value.ends_with('>')
+}
+
+// The environment's `name`, none where its place was left unfilled.
+pub(super) fn given(env: Env, name: &str) -> Option<String> {
+    env(name).filter(|value| !unfilled(value))
+}
+
+// `words` less what the Makefile made of a place left unfilled: a feature, `--blocking` and `--physical`.
+pub(super) fn filled(words: &[String], env: Env) -> Vec<String> {
+    let open = |name: &str| env(name).is_some_and(|value| unfilled(&value));
+    let (blocking, research) = (open("TASK_BLOCKING"), open("TASK_RESEARCH"));
+    let out =
+        |w: &str| w == HOME || (blocking && w == "--blocking") || (research && w == "--physical");
+    words.iter().filter(|w| !out(w)).cloned().collect()
+}
+
+// `value` as one word of a shell's make line.
+fn quoted(value: &str) -> String {
+    let value = one_line(strip(value)).replace('$', "$$");
+    format!("'{}'", value.replace('\'', r"'\''"))
+}
+
+// A filing's refusals so far, with what its line is printed from.
+pub(super) struct Asks<'a> {
+    env: Env<'a>,
+    need: bool,
+    title: &'a str,
+    words: &'a [String],
+    refused: Vec<Reply>,
+    // the names of the fields that are owed and not given
+    owed: Vec<&'static str>,
+}
+
+impl<'a> Asks<'a> {
+    // Of the filing of `title` by `words`, the form's among them; `need` is whether `make task-add` itself files.
+    pub(super) fn of((words, title): (&'a [String], &'a str), env: Env<'a>, need: bool) -> Self {
+        Self {
+            env,
+            need,
+            title,
+            words,
+            refused: Vec::new(),
+            owed: Vec::new(),
+        }
+    }
+
+    // The environment, and whether `make task-add` itself files.
+    pub(super) fn who(&self) -> (Env<'a>, bool) {
+        (self.env, self.need)
+    }
+
+    // Refuses a filing by hand that names no home; its steps go on as a standalone task's.
+    pub(super) fn homeless(&mut self) {
+        self.refused.push(own_file::refusal(
+            "it names no feature: give F=<feature>, or F=standalone for a task of its own",
+        ));
+        self.owed.push("F");
+    }
+
+    // Does the filing name no home?
+    pub(super) fn is_homeless(&self) -> bool {
+        self.owed.contains(&"F")
+    }
+
+    // What a step answered, or its `stand_in` with the refusal kept. Of `fields`, those the step asks for, each that its refusal names and
+    // the filing does not give gets a place in the line.
+    pub(super) fn or<T>(
+        &mut self,
+        got: Result<T, Reply>,
+        fields: &[&'static str],
+        stand_in: impl FnOnce() -> T,
+    ) -> T {
+        got.unwrap_or_else(|refused| {
+            let named = |f: &&str| refused.stderr.contains(&format!("{f}="));
+            let owed = fields.iter().copied().filter(|f| named(f) && self.lacks(f));
+            let owed: Vec<_> = owed.collect();
+            self.owed.extend(owed);
+            self.refused.push(refused);
+            stand_in()
+        })
+    }
+
+    // Is the field `name` not given?
+    pub(super) fn lacks(&self, name: &str) -> bool {
+        let var = FIELDS.iter().find(|(own, ..)| *own == name);
+        let value = var.and_then(|(_, var, _)| (self.env)(var));
+        value.is_none_or(|value| strip(&value).is_empty())
+    }
+
+    // The word after `flag` in the command line's.
+    fn after(&self, flag: &str) -> Option<&str> {
+        let at = self.words.iter().position(|w| w == flag)?;
+        self.words.get(at + 1).map(String::as_str)
+    }
+
+    // The whole line to run again.
+    fn line(&self) -> String {
+        let has = |flag: &str| self.words.iter().any(|w| w == flag);
+        let mut line = "make task-add".to_owned();
+        let mut put = |name: &str, value: &str| line += &format!(" {name}={}", quoted(value));
+        let (_, _, args, section, _) = super::flags(self.words, "");
+        if self.is_homeless() {
+            put("F", HOME);
+        } else if let Some(feature) = args
+            .iter()
+            .find(|a| !["--form", "file", "line"].contains(&a.as_str()))
+        {
+            put("F", feature);
+        }
+        if let Some(form) = self.after("--form") {
+            put("FORM", form);
+        }
+        if !section.is_empty() {
+            put("SECTION", &section);
+        }
+        for (name, var, place) in FIELDS {
+            let value = (self.env)(var).filter(|v| !strip(v).is_empty());
+            // the two that an older make line gives as a flag alone
+            let flagged = match name {
+                "BLOCKING" if has("--blocking") => Some("1".to_owned()),
+                "RESEARCH" if has("--physical") => Some("physical".to_owned()),
+                _ => None,
+            };
+            if let Some(value) = value.or(flagged) {
+                put(name, &value);
+            } else if self.owed.contains(&name) {
+                put(name, place);
+            }
+        }
+        for (name, flag) in [
+            ("PERF", "--performance"),
+            ("BUGFIX", "--bugfix"),
+            ("DETECTION", "--detection"),
+        ] {
+            if has(flag) {
+                put(name, "1");
+            }
+        }
+        put("TITLE", self.title);
+        line
+    }
+
+    // The one refusal of all that was refused, or nothing where nothing was.
+    pub(super) fn end(&self) -> Result<(), Reply> {
+        let mut said = match self.refused.as_slice() {
+            [] => return Ok(()),
+            [one] => one.stderr.clone(),
+            many => {
+                let whys = many.iter().map(|r| {
+                    let why = r.stderr.trim_start_matches("task-add: ");
+                    format!(
+                        "- {}",
+                        why.trim_start_matches("refused, nothing written - ")
+                    )
+                });
+                let whys: String = whys.collect();
+                format!("task-add: refused, nothing written - all of these:\n{whys}")
+            }
+        };
+        if self.need && !self.owed.is_empty() {
+            said += &format!(
+                "Run it again with each '<...>' filled in:\n{}\n",
+                self.line()
+            );
+        }
+        Err(reply(String::new(), said, 2))
+    }
+
+    // The SECTION= file `section` and its path from `cwd`; where it is none, a filing with no such file.
+    pub(super) fn section(&mut self, cwd: &Path, section: String) -> (String, PathBuf) {
+        let path = super::section_file(cwd, &section).map(|path| (section, path));
+        self.or(path, &[], || (String::new(), cwd.to_owned()))
+    }
+}
