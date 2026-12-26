@@ -593,6 +593,53 @@ fn a_place_known_only_by_its_start_under_the_records_is_elsewhere() {
     );
 }
 
+// Catches a tree's own log or state refused as the mirror's, and git's own file beside it let through: by its name, by a pattern that
+// may match it, and by a start it may have.
+// Asserts SESSION_WRITES_IN_OWN_TREE.records_outside.
+#[test]
+fn a_trees_git_directory_holds_the_projects_records_beside_gits_own_files() {
+    let at = |name: &str| format!("/m/.git/worktrees/{name}");
+    for name in [
+        "b1/out.txt",
+        "b1/496-t18-kept/all3.log",
+        "b1/compiled-code",
+        "b1/l7r-rest",
+        "b1/indexes",
+        "b1/prewarm*.log",
+    ] {
+        assert_eq!(classify(Some(&at(name)), "/m"), "elsewhere", "{name}");
+    }
+    for name in [
+        "b1",
+        "b1/HEAD",
+        "b1/HEAD.lock",
+        "b1/index",
+        "b1/index.lock",
+        "b1/refs/bisect/x",
+        "b1/logs/HEAD",
+        "b1/config.worktree",
+        "b1/*",
+        "b1/*.log",
+        "b1/i*",
+        "b1/{index,x}",
+        "b1/[a-z]x",
+        "b1/ind?x",
+    ] {
+        assert_eq!(classify(Some(&at(name)), "/m"), "main", "{name}");
+    }
+    for (start, class) in [
+        ("b1/standalone-s8-", "elsewhere"),
+        ("b1/rust/", "elsewhere"),
+        ("b1/in", "main"),
+        ("b1/", "main"),
+        ("b", "main"),
+        ("b1/refs/", "main"),
+        ("b1/OR", "main"),
+    ] {
+        assert_eq!(super::class_under(&at(start), "/m"), Some(class), "{start}");
+    }
+}
+
 // Were a comment's words read as arguments, `cp x Makefile # a note` would land on `note` and the Makefile's write go unseen.
 #[test]
 fn a_comments_words_are_no_arguments() {

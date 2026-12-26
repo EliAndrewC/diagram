@@ -76,3 +76,11 @@
   - no escape and 2 refusals in the seven days to 2026-12-25T22:00Z over 1,510 landed tasks, one of the two wrong (it only read
     there, 2026-12-23T20:24:26Z); neither falls in the newest 500.
 - **Reopens**: sessions sent to work in that tree more often, which would make 2 a small share of the guard's firings.
+
+## 2026-12-26: a tree's own logs in its git directory are no part of a checkout either (S1412)
+
+- **Weighed**: the shared reader now passes `.git/worktrees/<tree>/<name>` unless `<name>` is one of git's own, for the main-tree
+  guard's sake; this guard reads by it too.
+- **Taken**: `other_places_pass` takes them in, as it did `.git/l7r-*`: no file of the checkout lies there.
+- **Rejected**: a reader of this guard's own, which would tell the same path two ways.
+- **Reopens**: a file of the checkout kept under such a path.

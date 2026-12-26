@@ -30,6 +30,10 @@
       "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.records_outside"
     },
     {
+      "file": "rust/guard/shared/tree_walk/src/tree/class.rs",
+      "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.records_outside"
+    },
+    {
       "file": "rust/guard/shared/tree_walk/src/tree/git.rs",
       "citation": "// PROCESS: SESSION_WRITES_IN_OWN_TREE.git_forms_read"
     },
@@ -130,6 +134,10 @@
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
       "name": "specs/open/standalone-tasks/measurements/2026-12-25/standalone-s1719-escape-triggers"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
+      "name": "S1412"
     },
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
@@ -266,6 +274,10 @@
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/ident.json",
       "name": "tests/hooks/test-main-tree-hooks.sh"
+    },
+    {
+      "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/ident.json",
+      "name": "S1412"
     },
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/measurements.jsonl",

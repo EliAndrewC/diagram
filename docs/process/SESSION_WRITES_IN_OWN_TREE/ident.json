@@ -18,6 +18,7 @@
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "S1412", "rule": "records_outside", "figures": {"works": {"by_hand": "the session: refusals in make guard-log GUARD=main-tree EVENT=blocked FULL=1 whose target of class main is a log or state of the project's under .git/worktrees/<tree>/; 10 from 2026-12-17 to 2026-12-26, above 0 is a miss"}, "unbroken": {"by_hand": "the session: Bash calls in the transcripts, without MAIN_TREE_OK, that wrote one of git's own files under .git/worktrees/<tree>/ by its name and ran; each was refused before S1412, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: Bash calls in the transcripts that wrote a log or state of the project's under .git/worktrees/<tree>/ and ran; below 1 at the third look is a miss"}}},
     {
       "kind": "event",
       "case": "a session's write landed in the mirror, or a rewrite put it in the wrong tree"

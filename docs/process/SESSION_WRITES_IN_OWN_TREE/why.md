@@ -54,8 +54,8 @@ is where the write lands.
   other program that writes keeps the shell's place. A script file's program is not read here, and no source says why.
 - **`records_outside`: builders and the close-out write their reports there from every tree**, and a report moved into a tree would
   land as a stray file. Git's own files beside them (`HEAD`, `index`, `refs/`) stay the mirror's. The code knows the records by the
-  prefix `l7r-` and the page runner's by `.git/page-sessions/`, so it refuses a tree's own logs (`.git/worktrees/<tree>/`), which the
-  rule covers: a fault of the code.
+  prefix `l7r-`, the page runner's by `.git/page-sessions/`, and a tree's own (`.git/worktrees/<tree>/`) by their not bearing one of
+  git's names, which are few where a builder names a log as it likes. Elsewhere in `.git/` a record under another name is refused.
 - **`reads_unheld`: a precise hook would fire on nearly every correct command.** To catch a diagnostic that reports the wrong tree
   it would have to ask `git -C` of every git call. It rests on habit (`docs/process/worktrees/part-4.md`, "Name the tree in the
   command").

@@ -246,6 +246,35 @@ fn the_records_in_the_common_directory_are_no_part_of_the_mirror() {
     ));
 }
 
+// Catches a session stopped as it writes or clears its own tree's log in that tree's git directory, as `make guard-log
+// GUARD=main-tree` shows from 2026-12-17 to 2026-12-26, and git's own files there let go with them.
+// Asserts SESSION_WRITES_IN_OWN_TREE.records_outside.
+#[test]
+fn a_trees_logs_in_its_git_directory_are_no_part_of_the_mirror() {
+    let (m, c) = tree("tree-logs");
+    let own = m.join(".git/worktrees/b1");
+    std::fs::create_dir_all(&own).unwrap();
+    let g = own.display();
+    for passes in [
+        format!("make record > {g}/out.txt 2>&1"),
+        format!("L={g}/496-t18-kept && mkdir -p $L && echo x > $L/all3.log"),
+        format!("rm {g}/l7r-rest"),
+        format!("rm -rf {g}/compiled-code"),
+    ] {
+        let got = run(&passes, &c, &m, "sid");
+        assert!(got.is_empty(), "{passes}: {got:?}");
+    }
+    for held in [
+        format!("rm {g}/index.lock"),
+        format!("echo x > {g}/HEAD"),
+        format!("rm -rf {g}/*"),
+        format!("rm -rf {g}"),
+    ] {
+        let got = run(&held, &c, &m, "sid");
+        assert!(matches!(&got[..], [Answer::Refuse(_)]), "{held}: {got:?}");
+    }
+}
+
 fn edit(tool: &str, key: &str, file: &Path, here: Option<&Path>) -> Vec<Answer> {
     let input = json!({"session_id": "sid", "tool_name": tool, "tool_input": {key: file.to_string_lossy(), "content": "MAIN_TREE_OK: a word in the file"}});
     let s = Session::from_input(&input);

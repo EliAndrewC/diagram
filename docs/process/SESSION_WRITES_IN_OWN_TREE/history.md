@@ -139,3 +139,15 @@
   - 23 escapes in the seven days to 2026-12-25T22:00Z over 1,510 landed tasks; 1, 14 and 8 in its three windows of 500, newest
     first. About six of the 23 were for the mirror itself (S1719's reading). Refusals and moves were not read for this.
 - **Reopens**: the line passed by one kind of record outside the mirror, which `records_outside` should then know.
+
+## 2026-12-26: a tree's own logs in its git directory pass (S1412)
+
+- **Weighed**: a further attempt after 485 T157 and 526 T04, not enough because a plain bug: the code knew fewer records than the rule
+  names. Of the 76 refusals from 2026-12-17 to 2026-12-26 (`make guard-log GUARD=main-tree SINCE=2026-12-17 EVENT=blocked
+  FULL=1`, its targets classed as the mirror's), 51 named `.git/page-sessions/`, which passes since 526 T04; 11 a tree's git
+  directory, ten of them a log or state of the project's and one git's `index.lock`; 2 another place in `.git/`.
+- **Taken**: `records_outside` reads `.git/worktrees/<tree>/<name>` as a record unless `<name>` is one of git's own. A name known only
+  by its start or by a pattern (`rm -rf .../b1/*`) is git's where one of git's may match.
+- **Rejected**: a list of the project's names there: the ten bore eight different ones. The same reading for the whole of
+  `.git/`: two refusals in ten days, against state that every tree shares.
+- **Reopens**: a write of one of git's own files that passed as a record; a record elsewhere in `.git/` refused again and again.

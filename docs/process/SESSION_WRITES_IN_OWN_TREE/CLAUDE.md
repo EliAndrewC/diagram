@@ -16,8 +16,8 @@ main-tree guard judges each write of a Bash command, and the file an Edit, Write
 - `quoted_word_whole`: a quoted path is one word.
 - `program_judged`: a Python program from `-c` or stdin that may write is a write where the shell stands, or at its
   `sys.argv[N]` word.
-- `records_outside`: the project's records in the common git directory (`/diagram/.git/`) are no part of the mirror; git's own files
-  there are.
+- `records_outside`: the project's records in the common git directory (`/diagram/.git/`), a tree's own logs under
+  `.git/worktrees/<tree>/` with them, are no part of the mirror; git's own files there are.
 - `reads_unheld`: a read-only command run in the wrong tree is held by no guard.
 - `corpus_replayed`: the suite replays the 173 refusals that shaped the guard; none may be refused.
 - `escape_reasoned`: `MAIN_TREE_OK="<reason>"` in the command stands every refusal and move aside, for a write the mirror itself
