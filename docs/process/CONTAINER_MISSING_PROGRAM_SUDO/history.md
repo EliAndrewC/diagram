@@ -40,3 +40,17 @@
 - **Measurements**:
   - `measurements/results/2026-12-24T06-05-00Z`: 244 notes in this project's transcripts from 2026-12-17 to 2026-12-23, 46 of them
     naming a redirect, a text file, a number or a glob; the self-test passed whole.
+
+## 2026-12-26: a check that hides its answer is answered by looking (S1321)
+
+- **Weighed**: a further attempt after 301 T14 and the mends of 2026-10-02 to 2026-10-13, not enough because each was a plain bug mended
+  for the one text that misled the hook, which took a check's silence for an answer. How to tell a hidden answer from an empty one, left
+  open on 2026-12-24 (519 T90): leave every hidden check alone, go by whether the command failed, or have the hook look for the program.
+- **Taken**: looking, for `sudo_reminder` and `found_silent` alike, since the hook runs where the command ran; a redirect, a comment
+  and a missing file with no slash in its name are never taken for a program; `off_path_named` gives the reminder beside the path.
+- **Rejected**: leaving hidden checks alone, which loses the missing ones; the command's failure, which `|| true` and `&& echo` both
+  hide, kept only where the command sets its own `PATH` or calls a `pip` by its path.
+- **Reopens**: a program noted as missing that the command's own shell could run, the hook's PATH being the session's and not that shell's.
+- **Measurements**:
+  - `measurements/results/2026-12-26T22-10-00Z`: over 48,723 calls of 2026-12-17 to 2026-12-23, 24 of the 101 notes given named a
+    redirect, a file, a glob or a number; the mended hook names none.

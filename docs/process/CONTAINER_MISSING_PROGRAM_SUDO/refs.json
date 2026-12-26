@@ -25,6 +25,10 @@
   "names": [
     {
       "file": "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/history.md",
+      "name": "S1321"
+    },
+    {
+      "file": "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/history.md",
       "name": "301 T14"
     },
     {
@@ -34,6 +38,14 @@
     {
       "file": "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/history.md",
       "name": "522 T29"
+    },
+    {
+      "file": "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/ident.json",
+      "name": "S1321"
+    },
+    {
+      "file": "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/measurements/results/2026-12-26T22-10-00Z/commands.txt",
+      "name": "S1321"
     }
   ],
   "rules": [

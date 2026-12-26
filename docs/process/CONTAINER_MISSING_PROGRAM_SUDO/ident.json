@@ -3,6 +3,7 @@
   "summary": "In a container, a command that finds a program missing gets a note that the session has passwordless sudo to install it",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S1321", "rule": "found_silent", "figures": {"works": {"by_hand": "the session: by the first command of measurements/CLAUDE.md over the last 7 days, notes that name a redirect, a file, a glob or a number; 24 of 101 from 2026-12-17 to 12-23, above 0 is a miss"}, "unbroken": {"by_hand": "the session: by the first command of measurements/CLAUDE.md over the last 7 days, notes, each read, that name a program the same command's shell ran or found; above 0 is a miss"}, "used": {"by_hand": "the session: by the first command of measurements/CLAUDE.md over the last 7 days, the notes given; 101 kept from 2026-12-17 to 12-23, none is a miss"}}},
     {
       "kind": "event",
       "case": "a session works around a program its container could have installed, or in the span of the last 50 landed tasks more than 5 notes (a GUESS) name something that is no missing program, each note taken as a task of its own, so the share is a bound"
