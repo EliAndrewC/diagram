@@ -69,7 +69,7 @@ fn two_ticks_parts_numbered_alike_merge_with_the_stopped_sides_part_renumbered_a
     let t = TempDir::new("archive-merge-case");
     let (root, unmerged) = stopped(&t);
     assert_eq!(unmerged, [format!("{D}/{NOTE}"), format!("{D}/{INDEX}")]);
-    let done = resolve(&root, &unmerged).unwrap();
+    let done = resolve(&root, &unmerged, "MERGE_HEAD").unwrap();
     let what = format!("{RULE}; renumbered tasks-done/003-T92-T92.md -> tasks-done/005-T92-T92.md");
     assert_eq!(
         done,
@@ -106,7 +106,12 @@ fn two_ticks_parts_numbered_alike_merge_with_the_stopped_sides_part_renumbered_a
     assert!(note.contains("`tasks-done/005-T92-T92.md`") && !note.contains("003-T92"));
     // the note alone unmerged: written again from the index as it stands, nothing renumbered
     std::fs::write(root.join(D).join(NOTE), "stale\n").unwrap();
-    let again = resolve(&root, &[format!("{D}/{NOTE}"), "rust/lib.rs".to_owned()]).unwrap();
+    let again = resolve(
+        &root,
+        &[format!("{D}/{NOTE}"), "rust/lib.rs".to_owned()],
+        "MERGE_HEAD",
+    )
+    .unwrap();
     assert_eq!(again, [(format!("{D}/{NOTE}"), RULE.to_owned())]);
     assert_eq!(
         std::fs::read_to_string(root.join(D).join(NOTE)).unwrap(),
@@ -120,10 +125,14 @@ fn a_side_that_is_not_json_is_refused_and_a_path_of_no_archive_is_left() {
     let (root, unmerged) = stopped(&t);
     let index = format!("{D}/{INDEX}");
     l7r_os::testkit::git::stage(&root, &index, [Some("{}"), Some("not json"), Some("{}")]);
-    let why = resolve(&root, &unmerged).unwrap_err();
+    let why = resolve(&root, &unmerged, "MERGE_HEAD").unwrap_err();
     assert!(why.starts_with(&format!("{D}/{INDEX} (stage 2 is not JSON")));
     assert_eq!(
-        resolve(&root, &["specs/open/features/461-x/plan.md".to_owned()]),
+        resolve(
+            &root,
+            &["specs/open/features/461-x/plan.md".to_owned()],
+            "MERGE_HEAD"
+        ),
         Ok(Vec::new())
     );
     assert_eq!(
@@ -207,7 +216,7 @@ fn a_task_ticked_on_both_sides_keeps_the_incoming_sides_part_and_drops_the_stopp
     assert!(!sh(&root, &["merge", "-q", "--no-edit", "main"]).0);
     let unmerged = git(&root, &["diff", "--name-only", "--diff-filter=U"]);
     let unmerged: Vec<String> = unmerged.lines().map(str::to_owned).collect();
-    let done = resolve(&root, &unmerged).unwrap();
+    let done = resolve(&root, &unmerged, "MERGE_HEAD").unwrap();
     assert!(done[0]
         .1
         .contains("tasks-done/003-T163-T163.md (T163, ticked on both sides)"));
@@ -310,7 +319,7 @@ fn a_shared_part_is_cut_on_disk_and_renumbered() {
     assert!(!sh(&root, &["merge", "-q", "--no-edit", "main"]).0);
     let unmerged = git(&root, &["diff", "--name-only", "--diff-filter=U"]);
     let unmerged: Vec<String> = unmerged.lines().map(str::to_owned).collect();
-    let done = resolve(&root, &unmerged).unwrap();
+    let done = resolve(&root, &unmerged, "MERGE_HEAD").unwrap();
     assert!(done[0]
         .1
         .contains("renumbered tasks-done/002-T163-T170.md -> tasks-done/003-T163-T170.md"));
@@ -369,7 +378,7 @@ fn a_same_name_part_both_sides_added_is_folded_into_the_incoming_sides_and_resol
     let (root, unmerged) = stopped_worded(&t, &[&["T5"], &["T9"]], &[&["T5"], &["T8"]]);
     let part = format!("{D}/archive/tasks-done/002-T5-T5.md");
     assert!(unmerged.contains(&part), "{unmerged:?}");
-    let done = resolve(&root, &unmerged).unwrap();
+    let done = resolve(&root, &unmerged, "MERGE_HEAD").unwrap();
     let left = git(&root, &["diff", "--name-only", "--diff-filter=U"]);
     assert_eq!(left, "");
     let said = &done.iter().find(|(p, _)| *p == part).unwrap().1;
@@ -400,7 +409,7 @@ fn a_same_name_part_alone_unmerged_keeps_the_incoming_sides_copy() {
     let (root, unmerged) = stopped_worded(&t, &[&["T5"]], &[&["T5"]]);
     let part = format!("{D}/archive/tasks-done/002-T5-T5.md");
     assert_eq!(unmerged, [part.clone()]);
-    let done = resolve(&root, &unmerged).unwrap();
+    let done = resolve(&root, &unmerged, "MERGE_HEAD").unwrap();
     let left = git(&root, &["diff", "--name-only", "--diff-filter=U"]);
     assert_eq!(left, "");
     assert_eq!(done.len(), 1);
@@ -419,7 +428,7 @@ fn a_same_name_part_holding_another_task_keeps_it_renumbered() {
     let (root, unmerged) = stopped_worded(&t, &[&["T5", "T6", "T7"]], &[&["T5", "T7"]]);
     let part = format!("{D}/archive/tasks-done/002-T5-T7.md");
     assert!(unmerged.contains(&part), "{unmerged:?}");
-    resolve(&root, &unmerged).unwrap();
+    resolve(&root, &unmerged, "MERGE_HEAD").unwrap();
     let left = git(&root, &["diff", "--name-only", "--diff-filter=U"]);
     assert_eq!(left, "");
     git(&root, &["commit", "-q", "--no-edit"]);
@@ -479,7 +488,7 @@ fn a_same_name_part_with_nothing_ticked_twice_is_split_out_whole() {
     assert!(!sh(&root, &["merge", "-q", "--no-edit", "main"]).0);
     let unmerged = git(&root, &["diff", "--name-only", "--diff-filter=U"]);
     let unmerged: Vec<String> = unmerged.lines().map(str::to_owned).collect();
-    resolve(&root, &unmerged).unwrap();
+    resolve(&root, &unmerged, "MERGE_HEAD").unwrap();
     assert_eq!(git(&root, &["diff", "--name-only", "--diff-filter=U"]), "");
     let kept = std::fs::read_to_string(d.join("archive/tasks-done/002-T5-T5.md")).unwrap();
     assert!(kept.contains("- [x] T5 ticked on main\n"));
@@ -593,7 +602,7 @@ fn a_twice_ticked_task_in_a_part_the_incoming_side_never_added_is_cut_in_place()
     let unmerged = git(&root, &["diff", "--name-only", "--diff-filter=U"]);
     let unmerged: Vec<String> = unmerged.lines().map(str::to_owned).collect();
     assert!(unmerged.contains(&format!("{D}/{INDEX}")), "{unmerged:?}");
-    let done = resolve(&root, &unmerged).unwrap();
+    let done = resolve(&root, &unmerged, "MERGE_HEAD").unwrap();
     assert_eq!(git(&root, &["diff", "--name-only", "--diff-filter=U"]), "");
     assert!(done[0]
         .1
@@ -646,7 +655,7 @@ fn a_part_the_incoming_side_deleted_keeps_the_stopped_sides_copy_and_one_with_no
     assert!(!sh(&root, &["merge", "-q", "--no-edit", "main"]).0);
     let unmerged = vec![at.clone()];
     assert_eq!(git(&root, &["diff", "--name-only", "--diff-filter=U"]), at);
-    let done = resolve(&root, &unmerged).unwrap();
+    let done = resolve(&root, &unmerged, "MERGE_HEAD").unwrap();
     let what = format!("{RULE}; folded into the incoming side's {part} (the incoming side deleted it: the stopped side's copy kept)");
     assert_eq!(done, [(at.clone(), what)]);
     assert_eq!(git(&root, &["diff", "--name-only", "--diff-filter=U"]), "");
@@ -659,7 +668,7 @@ fn a_part_the_incoming_side_deleted_keeps_the_stopped_sides_copy_and_one_with_no
     l7r_os::testkit::git::stage(&root, &at, [Some("A\n"), None, None]);
     let staged = |root: &Path| git(root, &["ls-files", "-u", "--", &at]);
     assert!(staged(&root).ends_with(&format!(" 1\t{at}")));
-    assert_eq!(resolve(&root, &unmerged), Ok(Vec::new()));
+    assert_eq!(resolve(&root, &unmerged, "MERGE_HEAD"), Ok(Vec::new()));
     assert!(staged(&root).ends_with(&format!(" 1\t{at}")));
 }
 
@@ -688,7 +697,7 @@ fn a_part_the_stopped_side_added_that_is_itself_unmerged_is_taken_and_renumbered
     let unmerged = git(&root, &["diff", "--name-only", "--diff-filter=U"]);
     let unmerged: Vec<String> = unmerged.lines().map(str::to_owned).collect();
     assert!(unmerged.contains(&stray), "{unmerged:?}");
-    let done = resolve(&root, &unmerged).unwrap();
+    let done = resolve(&root, &unmerged, "MERGE_HEAD").unwrap();
     assert!(done[0]
         .1
         .ends_with("renumbered tasks-done/002-T92-T92.md -> tasks-done/003-T92-T92.md"));
@@ -782,7 +791,7 @@ fn a_part_both_sides_moved_alike_is_archived_once_after_the_merge() {
     assert!(!sh(&root, &["merge", "-q", "--no-edit", "theirs"]).0);
     let unmerged = git(&root, &["diff", "--name-only", "--diff-filter=U"]);
     let unmerged: Vec<String> = unmerged.lines().map(str::to_owned).collect();
-    resolve(&root, &unmerged).unwrap();
+    resolve(&root, &unmerged, "MERGE_HEAD").unwrap();
     assert_eq!(git(&root, &["diff", "--name-only", "--diff-filter=U"]), "");
     git(&root, &["commit", "-q", "--no-edit"]);
     let dir = root.join(D);
@@ -797,4 +806,109 @@ fn a_part_both_sides_moved_alike_is_archived_once_after_the_merge() {
     assert!(files.contains("005-T85-T85.md"), "{files}");
     let all = crate::features::tasks::done_text(&dir).unwrap();
     assert_eq!(all.matches("- [x] T45").count(), 1);
+}
+
+// The stopped merge of `theirs`, both branches having moved `old` to a name of its own, as git leaves it: `old` with its base stage
+// alone, and one text, the two headers between conflict markers, the stage of both new names. git's merge in memory follows no
+// rename, so the stages are set as `carry/tests/e2e.rs` shows the real git leaves them. The unmerged paths.
+fn moved_apart(root: &Path, old: &str, mine: &str, kept: &str) -> Vec<String> {
+    assert!(!sh(root, &["merge", "-q", "--no-edit", "theirs"]).0);
+    let at = |part: &str| format!("{D}/archive/{part}");
+    let text = "<<<<<<<< HEAD\n# 461-x - tasks-done.md, part 4 (\n========\n# 461-x - tasks-done.md, part 5 (\n>>>>>>>> theirs\n";
+    l7r_os::testkit::git::stage(root, &at(old), [Some("the base's\n"), None, None]);
+    l7r_os::testkit::git::stage(root, &at(mine), [None, Some(text), None]);
+    l7r_os::testkit::git::stage(root, &at(kept), [None, None, Some(text)]);
+    let unmerged = git(root, &["diff", "--name-only", "--diff-filter=U"]);
+    let unmerged: Vec<String> = unmerged.lines().map(str::to_owned).collect();
+    for part in [old, mine, kept] {
+        assert!(unmerged.contains(&at(part)), "{unmerged:?}");
+    }
+    unmerged
+}
+
+// The two branches moved one part of the base to two names. git then leaves the old name with neither side's copy, and writes one text,
+// the two headers between conflict markers, as both new names' stages. The incoming side's part stands as its commit has it, the old
+// name is resolved, and nothing in the merge's commit holds a marker.
+// Asserts PLAN_READ_BY_SECTION.part_numbers.
+#[test]
+fn a_part_the_two_sides_renumbered_apart_keeps_the_incoming_commits_own_copy() {
+    let t = TempDir::new("archive-merge-moved-apart");
+    let root = t.join("repo");
+    std::fs::create_dir_all(&root).unwrap();
+    git(&root, &["init", "-q", "-b", "main"]);
+    git(&root, &["config", "user.email", "t@t"]);
+    git(&root, &["config", "user.name", "t"]);
+    tick(&root, "main", None, &["T1", "T45"]);
+    let old = "tasks-done/002-T45-T45.md";
+    let (mine, kept) = ("tasks-done/004-T45-T45.md", "tasks-done/005-T45-T45.md");
+    for (branch, task, to) in [("ours", "T85", mine), ("theirs", "T89", kept)] {
+        tick(&root, branch, Some("main"), &[task]);
+        move_part(&root, old, to);
+    }
+    git(&root, &["checkout", "-q", "ours"]);
+    let at = |part: &str| format!("{D}/archive/{part}");
+    let unmerged = moved_apart(&root, old, mine, kept);
+    let done = resolve(&root, &unmerged, "MERGE_HEAD").unwrap();
+    for part in [old, mine, kept] {
+        assert!(done.iter().any(|(p, _)| *p == at(part)), "{done:?}");
+    }
+    let said = format!("taken out, neither side holding it: {old}");
+    assert!(done[0].1.contains(&said), "{done:?}");
+    assert_eq!(git(&root, &["diff", "--name-only", "--diff-filter=U"]), "");
+    git(&root, &["commit", "-q", "--no-edit"]);
+    let of = |rev: &str| git(&root, &["show", &format!("{rev}:{}", at(kept))]);
+    assert_eq!(of("HEAD"), of("theirs"));
+    let files = git(&root, &["ls-files", "--", &at("tasks-done/")]);
+    assert_eq!(files.matches("-T45-T45.md").count(), 1, "{files}");
+}
+
+// The stopped side's part, renumbered from the base's and holding another task beside it, is no copy of the incoming side's: it is
+// renumbered again, from its own commit's text and not from the stage git wrote the two headers into.
+#[test]
+fn a_renumbered_part_the_stopped_side_keeps_is_moved_from_its_own_commits_copy() {
+    let t = TempDir::new("archive-merge-moved-kept");
+    let root = t.join("repo");
+    std::fs::create_dir_all(&root).unwrap();
+    git(&root, &["init", "-q", "-b", "main"]);
+    git(&root, &["config", "user.email", "t@t"]);
+    git(&root, &["config", "user.name", "t"]);
+    tick(&root, "main", None, &["T1", "T45"]);
+    let old = "tasks-done/002-T45-T45.md";
+    let (mine, theirs) = ("tasks-done/004-T45-T45.md", "tasks-done/005-T45-T45.md");
+    for (branch, task, to) in [("ours", "T85", mine), ("theirs", "T89", theirs)] {
+        tick(&root, branch, Some("main"), &[task]);
+        move_part(&root, old, to);
+    }
+    // the stopped side's index names a second task in the part, so the two copies are not alike
+    git(&root, &["checkout", "-q", "ours"]);
+    let index = root.join(D).join(INDEX);
+    let mut held: Value = serde_json::from_str(&std::fs::read_to_string(&index).unwrap()).unwrap();
+    held["tasks"]["tasks-done.md"]["T46"] = json!([mine]);
+    std::fs::write(&index, held.to_string()).unwrap();
+    git(&root, &["commit", "-qam", "a second task"]);
+    let unmerged = moved_apart(&root, old, mine, theirs);
+    resolve(&root, &unmerged, "MERGE_HEAD").unwrap();
+    assert_eq!(git(&root, &["diff", "--name-only", "--diff-filter=U"]), "");
+    let to = "tasks-done/006-T45-T45.md";
+    let text = std::fs::read_to_string(root.join(D).join("archive").join(to)).unwrap();
+    let head = "# 461-x - tasks-done.md, part 6 (";
+    assert!(text.starts_with(head), "{text}");
+    assert!(!text.contains("<<<<<<<"), "{text}");
+}
+
+// An unmerged part its side's commit lacks, one an earlier pick left staged: the stage's text is its copy, and where that is git's
+// text of both sides it is refused by its path, never staged with the markers in it.
+#[test]
+fn a_staged_part_its_commit_lacks_is_taken_from_the_stage_unless_it_holds_markers() {
+    let t = TempDir::new("archive-merge-staged-part");
+    let (root, _) = stopped(&t);
+    let at = format!("{D}/archive/tasks-done/009-T9-T9.md");
+    let staged = |text: &str| l7r_os::testkit::git::stage(&root, &at, [None, Some(text), None]);
+    staged("its own\n");
+    assert_eq!(super::side_taken(&root, super::OURS, &at), Ok(true));
+    assert_eq!(git(&root, &["show", &format!(":{at}")]), "its own");
+    staged("<<<<<<<< HEAD\na\n========\nb\n>>>>>>>> theirs\n");
+    let why = super::side_taken(&root, super::OURS, &at).unwrap_err();
+    let named = why.starts_with(&at) && why.contains("HEAD holds no copy");
+    assert!(named, "{why}");
 }

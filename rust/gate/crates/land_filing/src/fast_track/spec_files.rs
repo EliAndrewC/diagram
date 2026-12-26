@@ -306,7 +306,7 @@ fn settled(
         moved.extend(boxes.into_iter().map(|m| (path.clone(), m)));
     }
     let of = written(tree, of, &files, &gone)?;
-    let of = archive_index::settled(tree, &of, &features, paths)?;
+    let of = archive_index::settled(tree, &of, &features, paths, sides_at)?;
     // a box's edit into the part the other side rolled it into
     let into = rolled_parts::carried(tree, &of, &moved)?;
     let of = if into.is_empty() {

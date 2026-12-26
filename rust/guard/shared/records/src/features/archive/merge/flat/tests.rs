@@ -118,7 +118,7 @@ fn two_branches_ticks_in_the_unarchived_done_files_are_united_the_incoming_sides
     ];
     let (root, unmerged) = stopped(&t, &base, &ours, &theirs);
     assert_eq!(unmerged, [PLAN, TASKS]);
-    let done = resolve(&root, &unmerged).unwrap();
+    let done = resolve(&root, &unmerged, "MERGE_HEAD").unwrap();
     assert_eq!(
         done,
         [
@@ -155,7 +155,7 @@ fn a_section_put_before_the_bases_last_one_still_unites() {
         &of(&["T01", "T15", "T09"]),
     );
     assert_eq!(unmerged, [PLAN, TASKS]);
-    assert_eq!(resolve(&root, &unmerged).unwrap().len(), 2);
+    assert_eq!(resolve(&root, &unmerged, "MERGE_HEAD").unwrap().len(), 2);
     for (path, text) in of(&["T01", "T15", "T09", "T17", "T19"]) {
         assert_eq!(read(&root, path), text.unwrap());
     }
@@ -201,7 +201,7 @@ fn a_done_file_both_sides_created_keeps_one_header() {
     let theirs = [(TASKS, Some(tasks(&[("T04", "main")])))];
     let (root, unmerged) = stopped(&t, &[], &ours, &theirs);
     assert_eq!(unmerged, [TASKS]);
-    let done = resolve(&root, &unmerged).unwrap();
+    let done = resolve(&root, &unmerged, "MERGE_HEAD").unwrap();
     assert_eq!(done, [(TASKS.to_owned(), RULE.to_owned())]);
     assert_eq!(
         read(&root, TASKS),
@@ -237,7 +237,7 @@ fn a_task_ticked_on_both_sides_keeps_the_incoming_sides_entry_alone() {
         (PLAN, Some(plan(&["T01", "T04", "T05"]))),
     ];
     let (root, unmerged) = stopped(&t, &base, &ours, &theirs);
-    let done = resolve(&root, &unmerged).unwrap();
+    let done = resolve(&root, &unmerged, "MERGE_HEAD").unwrap();
     let what = format!("{RULE}; folded into the incoming side's T05 (ticked on both sides)");
     assert_eq!(
         done,
@@ -278,7 +278,7 @@ fn an_older_entry_edited_or_a_removed_file_is_left() {
     let (root, unmerged) = stopped(&t, &base, &ours, &theirs);
     assert_eq!(unmerged, [PLAN, TASKS]);
     let before = read(&root, TASKS);
-    assert_eq!(resolve(&root, &unmerged).unwrap(), []);
+    assert_eq!(resolve(&root, &unmerged, "MERGE_HEAD").unwrap(), []);
     assert_eq!(read(&root, TASKS), before);
     assert_eq!(
         ok(&root, &["diff", "--name-only", "--diff-filter=U"]),

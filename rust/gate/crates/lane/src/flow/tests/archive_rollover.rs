@@ -112,3 +112,54 @@ fn a_hand_in_beside_two_that_archived_sections_keeps_them_all() {
         assert_eq!(held.matches(&format!("### {id} (a)")).count(), 1, "{held}");
     }
 }
+
+// `staging` renumbered a part of the archive that the work's tree renumbered too, each to its own number: the old name stands on
+// neither side, and git writes one text, the two headers between conflict markers, under both new ones. The hand-in commits the work's
+// own copy, with no stop for a hand and no marker in what it commits.
+#[test]
+fn a_hand_in_that_renumbered_the_part_its_base_renumbered_commits_its_own_copy() {
+    let w = World::new("flow-hand-in-renumbered-apart");
+    let filing = w.root.parent().unwrap().join("renumbered");
+    let at = filing.to_string_lossy().into_owned();
+    git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &at, STAGING],
+    );
+    ticked(&filing, "T90");
+    let part = "tasks-done/001-T90-T90.md";
+    git(&filing, &["add", "-A"]);
+    git(&filing, &["commit", "-qm", "the archive's first part"]);
+    let base = git(&filing, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &base]);
+    git(&w.tree, &["checkout", "-q", "--detach", &base]);
+    // the part given number `n` in `tree`: its file, its header line and the index
+    let renumbered = |tree: &std::path::Path, n: usize| {
+        let to = format!("tasks-done/{n:03}-T90-T90.md");
+        let archive = tree.join(SPEC).join("archive");
+        let read = |rel: &str| std::fs::read_to_string(archive.join(rel)).unwrap();
+        let text = l7r_records::features::archive::merge::renumbered(&read(part), part, &to);
+        let index = read("index.json").replace(part, &to);
+        std::fs::write(archive.join(&to), text.unwrap()).unwrap();
+        std::fs::write(archive.join("index.json"), index).unwrap();
+        std::fs::remove_file(archive.join(part)).unwrap();
+        format!("{SPEC}/archive/{to}")
+    };
+    renumbered(&filing, 4);
+    git(&filing, &["add", "-A"]);
+    git(&filing, &["commit", "-qm", "the part renumbered"]);
+    let tip = git(&filing, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &tip]);
+    let kept = renumbered(&w.tree, 5);
+    let own = std::fs::read_to_string(w.tree.join(&kept)).unwrap();
+    handed(&w.hand_in());
+    let tip = w.tip(STAGING);
+    let parts = format!("{SPEC}/archive/tasks-done/");
+    let listed = git(
+        &w.root,
+        &["ls-tree", "-r", "--name-only", &tip, "--", &parts],
+    );
+    let of_t90: Vec<&str> = listed.lines().filter(|l| l.contains("T90")).collect();
+    assert_eq!(of_t90, [kept.as_str()]);
+    let committed = git(&w.root, &["show", &format!("{tip}:{kept}")]);
+    assert_eq!(committed.trim_end(), own.trim_end());
+}

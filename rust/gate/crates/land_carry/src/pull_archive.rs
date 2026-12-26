@@ -65,7 +65,7 @@ pub fn finish(root: &Path) -> Result<Vec<String>, String> {
     if unmerged.is_empty() {
         return Err("no unmerged path - no merge stopped here".to_owned());
     }
-    let mut done = l7r_records::features::archive::merge::resolve(root, &unmerged)?;
+    let mut done = l7r_records::features::archive::merge::resolve(root, &unmerged, "MERGE_HEAD")?;
     let mut rest: Vec<String> = Vec::new();
     for p in &unmerged {
         if done.iter().any(|(d, _)| d == p) {

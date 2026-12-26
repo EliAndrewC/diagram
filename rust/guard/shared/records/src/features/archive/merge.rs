@@ -9,6 +9,8 @@
 // - The index is the incoming side's, with the stopped side's parts and tasks added under their new names, and the note is
 //   written again from it.
 // - A task both sides archived, ticked on both branches, keeps the incoming side's copy alone ([`merged`]).
+// - A part of the base BOTH sides renumbered keeps the incoming side's copy ([`moved_both`]). Its old path, which neither side holds, is
+//   taken out ([`both_deleted`]), and the copy kept is the incoming commit's own, never git's text of the two ([`side_taken`]).
 // - A part of the SAME NAME both sides added (the same next number and task range: an add/add conflict on the part itself, its
 //   index sometimes merged clean) keeps the incoming side's copy at the name, and any task only the stopped side's copy holds
 //   is split out to the next number ([`split`]).
@@ -358,15 +360,64 @@ pub fn renumbered(text: &str, from: &str, to: &str) -> Option<String> {
     })
 }
 
+// Which side of the stopped merge or pick a conflicted part is taken from: the commit it stands in there, and `git checkout`'s flag.
+#[derive(Clone, Copy)]
+struct Side<'a> {
+    rev: &'a str,
+    flag: &'a str,
+}
+
+// The stopped side.
+const OURS: Side = Side {
+    rev: "HEAD",
+    flag: "--ours",
+};
+
+// The unmerged part `at` written and staged as `side` has it; false where that side has no copy.
+//
+// It is read from the side's commit, not from the index's stages. Where both sides renamed one part to two names, git writes one text
+// into both names' stages, the two headers between conflict markers, so a stage taken there would be archived with the markers in it.
+// The stage says whether the side has a copy, and is kept only where the commit lacks the part, as one an earlier pick left staged. A text with
+// conflict markers is refused there.
+fn side_taken(root: &Path, side: Side, at: &str) -> Result<bool, String> {
+    let held = run(root, &["checkout", side.flag, "--", at], true)?.is_some();
+    if held {
+        let own = run(root, &["checkout", side.rev, "--", at], true)?;
+        let text = io(Path::new(at), std::fs::read_to_string(root.join(at)))?;
+        if own.is_none() && text.lines().any(|l| l.starts_with("<<<<<<<")) {
+            return Err(format!(
+                "{at} (git's text of both sides, and {} holds no copy of its own)",
+                side.rev
+            ));
+        }
+        run(root, &["add", "--", at], false)?;
+    }
+    Ok(held)
+}
+
 // A stopped side's part `at` that is itself unmerged (the incoming side holding another copy at its name, outside its index)
 // resolved to the stopped side's copy and staged; a merged path is left as it is. Git refuses to move a conflicted path, and a
 // hand-in whose scratch commit carries an earlier base's copy of a part would otherwise stop on it.
 fn taken(root: &Path, at: &str) -> Result<(), String> {
     if run(root, &["ls-files", "-u", "--", at], false)?.is_some_and(|u| !u.is_empty()) {
-        run(root, &["checkout", "--ours", "--", at], false)?;
-        run(root, &["add", "--", at], false)?;
+        side_taken(root, OURS, at)?;
     }
     Ok(())
+}
+
+// Each of `parts` (unmerged paths) that both sides took away, as where each renumbered it, taken out of the index: only its base
+// stage stands. Returns those paths.
+fn both_deleted(root: &Path, parts: &[&String]) -> Result<Vec<String>, String> {
+    let mut out = Vec::new();
+    for p in parts {
+        let stages = run(root, &["ls-files", "-u", "--", p], false)?.unwrap_or_default();
+        let based = |l: &str| l.split_once('\t').is_some_and(|(of, _)| of.ends_with(" 1"));
+        if !stages.is_empty() && stages.lines().all(based) {
+            run(root, &["rm", "-q", "--", p], false)?;
+            out.push((*p).clone());
+        }
+    }
+    Ok(out)
 }
 
 // A part renamed in feature directory `d`'s archive (`git mv`), its header line's `part <old>` made `part <new>`, and staged.
@@ -402,10 +453,19 @@ fn split(root: &Path, d: &str, from: &str, to: &str, cut: &[String]) -> Result<(
 // Every feature's archive index, note and parts, and its flat done files ([`flat`]), among `unmerged` (repository-relative
 // paths of the stopped merge or pick in `root`) resolved by the rule (the module's doc), written and staged: each path
 // resolved, with what was done. A path of none of these is left to its caller.
+// `theirs` names the incoming side's commit, since a no-commit pick leaves no `CHERRY_PICK_HEAD` to read it from.
 //
 // # Errors
 // A side's index that is not JSON, or a git call or file write that fails.
-pub fn resolve(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>, String> {
+pub fn resolve(
+    root: &Path,
+    unmerged: &[String],
+    theirs: &str,
+) -> Result<Vec<(String, String)>, String> {
+    let incoming = Side {
+        rev: theirs,
+        flag: "--theirs",
+    };
     let mut features: Vec<&str> = unmerged.iter().filter_map(|p| feature_of(p)).collect();
     features.dedup();
     let mut done = Vec::new();
@@ -438,6 +498,20 @@ pub fn resolve(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>
         // a stopped side's part the rule moved or folded away is reported resolved with the rest where it was unmerged,
         // so that the caller stops on nothing the rule settled
         let mut kept = Vec::new();
+        let mut away = Vec::new();
+        // a part both sides took away, which the merged index names no more
+        let unnamed: Vec<&String> = unmerged
+            .iter()
+            .filter(|p| **p != at && **p != format!("{d}/{NOTE}"))
+            .filter(|p| {
+                p.strip_prefix(&inside)
+                    .is_some_and(|part| !listed(&index, part))
+            })
+            .collect();
+        for p in both_deleted(root, &unnamed)? {
+            away.push(p[inside.len()..].to_owned());
+            kept.push(p);
+        }
         for (part, ids, whole) in &folded {
             if listed(&theirs, part) {
                 // a same-name part: the incoming copy stays at the name (the sweep below), the stopped side's split out
@@ -465,14 +539,13 @@ pub fn resolve(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>
         for p in unmerged {
             let part = p.strip_prefix(&inside).filter(|_| *p != at);
             if let Some(part) = part.filter(|part| listed(&index, part)) {
-                let why = if run(root, &["checkout", "--theirs", "--", p], true)?.is_some() {
+                let why = if side_taken(root, incoming, p)? {
                     "the incoming side's copy kept"
-                } else if run(root, &["checkout", "--ours", "--", p], true)?.is_some() {
+                } else if side_taken(root, OURS, p)? {
                     "the incoming side deleted it: the stopped side's copy kept"
                 } else {
                     continue;
                 };
-                run(root, &["add", "--", p], false)?;
                 kept.push(p.clone());
                 gone.push(format!("{part} ({why})"));
             }
@@ -491,6 +564,12 @@ pub fn resolve(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>
             what = format!(
                 "{what}; folded into the incoming side's {}",
                 gone.join(", ")
+            );
+        }
+        if !away.is_empty() {
+            what = format!(
+                "{what}; taken out, neither side holding it: {}",
+                away.join(", ")
             );
         }
         if !moved.is_empty() {

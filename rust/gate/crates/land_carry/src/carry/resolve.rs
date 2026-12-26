@@ -99,7 +99,7 @@ fn ruled<'a>(
     };
     // a feature's archive index and note first, by the archive's own merge rule: two ticks can number their parts alike
     let ruled: &[String] = if left.is_empty() { unmerged } else { &[] };
-    let archived = match l7r_records::features::archive::merge::resolve(root, ruled) {
+    let archived = match l7r_records::features::archive::merge::resolve(root, ruled, sha) {
         // ...and the ledger's month files a tree wrote at the path they left
         Ok(archived) => [archived, super::ledger::followed(root, ruled)?].concat(),
         Err(why) => return Ok(Err(why)),

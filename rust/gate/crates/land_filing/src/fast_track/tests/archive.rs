@@ -4,7 +4,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::git;
+use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::{DEVELOP, STAGING};
 use super::{on, tiers};
@@ -473,4 +473,44 @@ fn a_green_and_a_filing_staging_already_holds_both_of_go_onto_develop_with_stagi
     assert!(super::holds(&root, &to, STAGING), "staging holds develop");
     let tree = |at: &str| git(&root, &["rev-parse", &format!("{at}^{{tree}}")]);
     assert_eq!(tree(STAGING), tree(&staging));
+}
+
+// Both sides renumbered the base's part, each to its own number. The real git follows the renames: the old name conflicts with neither
+// side holding it, and one text, the two headers between conflict markers, stands as both new names' stages. The commit taken in keeps
+// its part as it has it, `staging`'s copy and the old name are gone, and no marker is written.
+#[test]
+fn a_part_both_sides_renumbered_apart_keeps_the_copy_of_the_commit_taken_in() {
+    let (_d, root) = super::tiers_in(l7r_gate_land_base::testkit::repo(
+        "fast-track-renumbered-apart",
+    ));
+    let start = git(&root, &["rev-parse", DEVELOP]);
+    let old = "tasks-done/001-T2-T2.md";
+    let base = commit(&root, &start, &archive(&[(old, "T2")], "the note\n"));
+    // the base's part under the number `n`, the old name gone
+    let moved = |n: usize| {
+        let to = format!("tasks-done/{n:03}-T2-T2.md");
+        git(&root, &["checkout", "-q", "--detach", &base]);
+        git(&root, &["rm", "-q", "--", &format!("{AT}/{old}")]);
+        let files = [
+            (format!("{AT}/index.json"), index(&[(&to, "T2")])),
+            (format!("{AT}/INDEX.md"), format!("the note of {n}\n")),
+            (format!("{AT}/{to}"), part(n, "T2")),
+        ];
+        for (path, text) in &files {
+            put(&root, path, text);
+        }
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", "renumbered"]);
+        (git(&root, &["rev-parse", "HEAD"]), to)
+    };
+    let ((ours, mine), (theirs, kept)) = (moved(4), moved(5));
+    let tree = super::super::spec_files::merged(&root, &ours, &theirs)
+        .unwrap()
+        .unwrap();
+    let listed = git(&root, &["ls-tree", "-r", "--name-only", &tree, AT]);
+    assert!(!listed.contains(old) && !listed.contains(&mine), "{listed}");
+    assert_eq!(
+        show(&root, &tree, &kept).trim_end(),
+        part(5, "T2").trim_end()
+    );
 }
