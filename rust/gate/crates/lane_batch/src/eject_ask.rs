@@ -154,7 +154,7 @@ fn asked(
         json!({"batch": id, "change": sha, "reason": reason, "ruling": trigger, "units": units});
     log::append(common, &utc, EVENT, &entry).map_or_else(|e| refuse(format!("{e}\n"), 1), |()| Reply {
         stdout: format!(
-            "lane: {short} ({feature} {}) of batch {id} asked ejected on the round arbiter's ruling {trigger} - make lane-start runs the batch (a hand-in starts it too), which reverts it on staging and the candidate before its next run, files it as the ruling's repair (why arbiter), and runs the rest\n",
+            "lane: {short} ({feature} {}) of batch {id} asked ejected on the round arbiter's ruling {trigger} - make lane-start runs the batch (a hand-in starts it too), which holds it out of the candidate, with what is built on it, before its next run, reverting nothing, files the ruling's repair to fix it on top of staging, and runs the rest\n",
             tasks.join(" ")
         ),
         stderr: String::new(),

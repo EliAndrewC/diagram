@@ -123,7 +123,7 @@ pub const EVENTS: &[&str] = &[
     // that wait over: `pid`, `tier`, `lock`, `seconds` in all
     "lock-waited",
     // one change of an open snapshot batch asked ejected on the round arbiter's ruling (`lane_batch/src/eject_ask.rs`, `make lane-eject`):
-    // `batch`, `change`, `reason`, `ruling`, `units`; the runner ejects it by a revert before its next run
+    // `batch`, `change`, `reason`, `ruling`, `units`; the runner holds it out of the candidate before its next run, nothing reverted
     "eject-asked",
     // the first pass's rows asked again over a snapshot batch's candidate once a refusal's changes were ejected or held out
     // (`lane_snapshot/src/run/snapshot/rows_again.rs`): `batch`, `n` (the refused attempt), `set`, `red`, `minutes`, `attempt`

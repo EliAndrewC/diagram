@@ -110,6 +110,9 @@ fn a_change_of_an_open_snapshot_batch_is_asked_ejected_on_the_ruling_naming_the_
     assert_eq!(r.code, 0, "{r:?}");
     assert!(r.stdout.contains("454 T17"), "{r:?}");
     assert!(r.stdout.contains("make lane-start"), "{r:?}");
+    // it says what the runner does with the change: held out of the candidate, never a revert
+    let does = "holds it out of the candidate, with what is built on it, before its next run, reverting nothing";
+    assert!(r.stdout.contains(does), "{r:?}");
     let lane = s.lane();
     assert_eq!(lane.len(), before + 1);
     let asked = &lane[before];
