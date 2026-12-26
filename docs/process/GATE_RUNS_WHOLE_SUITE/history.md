@@ -117,3 +117,15 @@
 - **Rejected**: a whole-word search of the rewrite's own: a mention would still turn it off, against
   `GUARD_ESCAPE_STATES_REASON.used_not_mentioned`.
 - **Reopens**: a ruling is found that `REVIEW_GATE_OK` was meant to stand the rewrite aside too.
+
+## The checks the gate lacks still run (2026-12-26, S1333, filed as 522 T56)
+
+- **Weighed**: a further attempt after 162 T10 and T11, not enough because they took `make done` for a superset of `make quick`, so a
+  session was told that seven text and ident checks had been covered when none of them ran. Three mends: those seven run as steps of
+  `make static`; the notice alone corrected; or `quick` rewritten to `make doc-checks` rather than dropped.
+- **Taken**: `quick_folded` rewrites `quick` to `make doc-checks`, which holds all seven. It costs what the seven cost, 27 s one after
+  another on 2026-12-26 by `time` on each, only where a session asked for them.
+- **Rejected**: the seven inside the gate: two of them were red on this task's base that day, for faults that other open tasks hold
+  (S2018, S2039), so every batch's gate would have been red for work not its own; and the landing asks five of the seven already
+  (`rust/gate/crates/cohort/src/push.rs`). The notice alone: the session would have to ask again for what it had asked.
+- **Reopens**: `make done` runs all that `make doc-checks` runs, so that the rewrite pays for it twice.

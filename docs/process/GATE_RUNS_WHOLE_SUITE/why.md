@@ -10,16 +10,15 @@ tests before the gate therefore passes while the gate goes red, and the gate has
   The rule is told and no guard holds it: a `make rust-test` with `ONLY=` followed by `make done` goes through with nothing said.
   The lane runs the gate, on work whose builder's run a tool picked, so a session seldom types `make done` itself and a guard on
   that command would have next to nothing to stop.
-- **`quick_folded`: `make done` is meant to do all that `make quick` does, so the two together pay for `quick` twice.** The
-  rewrite runs what the session needs in the same call and drops only the work paid for twice. The order of the two does not
-  matter, nor whether they stand in one `make` call or in two; a `make quick` is dropped with its own arguments and the pipe or
-  redirect it carries, the rest of the command kept. Two commands sent apart are
+- **`quick_folded`: `make done` does only part of what `make quick` does, so the part it lacks still runs.** `make quick` is
+  `make doc-checks` and one engine check, whose file `make done` regenerates itself before it starts. `make done` does not run seven
+  of the checks in `doc-checks`: `house-style-delta`, `process-idents`, `procedures`, `process-coverage`, `gm-attributions`,
+  `measurement-doc` and `partial-citations`. So the rewrite leaves out the engine check alone, and what is paid for twice is the few
+  checks both run. The order of the two does not matter, nor whether they stand in one `make` call or in two; the arguments, pipe
+  and redirect of the `make quick` stay on the `make doc-checks`. Two commands sent apart are
   not joined: the guard sees one command at a time. It reads the Bash calls that reach the project's hooks and does not ask who
   made them, so a main session's, a subagent's and a builder's are treated alike; `unsure_left_alone` and `reasoned_escape` have
   the same reach. Why the line is drawn at the Bash tool, and why no caller is left out, is unexplained: no source gives a reason.
-  The code falls short here too: `make done` does not run seven of the text and ident checks `make quick` runs, so the notice that
-  `make done` covers a quick is wrong for those. Until that is mended, run `make quick` in a command of its own where its own
-  answer is wanted.
 - **`unsure_left_alone`: a wrong rewrite costs the session its command, and letting it through costs one warm `quick`.** So the
   guard rewrites only what it can take apart and check: it leaves a command with a heredoc, one that puts a run in the background
   with `&`, a `make quick` started by another program (`timeout 5 make quick`) or behind a quoted value of several words

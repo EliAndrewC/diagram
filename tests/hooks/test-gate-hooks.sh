@@ -74,13 +74,13 @@ untouched() { # a command the rewrite must NOT touch
   if seen got -q updatedInput; then echo "  FAIL  rewrote a command it should have left alone: $1"; FAIL=$((FAIL+1));
   else echo "  ok    left alone: $1"; PASS=$((PASS+1)); fi
 }
-rewrote 'make quick && make done' 'make done'
-rewrote 'make quick done' 'make done'
-rewrote 'make quick 2>&1 | tail -2; make done 2>&1 | tail -2' 'make done 2>&1 | tail -2'
-rewrote 'make done 2>&1 | tail -1 && make quick' 'make done 2>&1 | tail -1'
-rewrote 'cd /x && make quick ALL=1 && make done' 'cd /x && make done'
-rewrote '( cd /x && make quick && make done )' '( cd /x && make done )'
-rewrote 'make -C /x quick && make -C /x done' 'make -C /x done'
+rewrote 'make quick && make done' 'make doc-checks && make done'
+rewrote 'make quick done' 'make doc-checks done'
+rewrote 'make quick 2>&1 | tail -2; make done 2>&1 | tail -2' 'make doc-checks 2>&1 | tail -2; make done 2>&1 | tail -2'
+rewrote 'make done 2>&1 | tail -1 && make quick' 'make done 2>&1 | tail -1 && make doc-checks'
+rewrote 'cd /x && make quick ALL=1 && make done' 'cd /x && make doc-checks ALL=1 && make done'
+rewrote '( cd /x && make quick && make done )' '( cd /x && make doc-checks && make done )'
+rewrote 'make -C /x quick && make -C /x done' 'make -C /x doc-checks && make -C /x done'
 untouched 'make quick'
 untouched 'make done'
 untouched 'make -C done quick'   # `-C`'s ARGUMENT is not a goal; this call names one target, not two

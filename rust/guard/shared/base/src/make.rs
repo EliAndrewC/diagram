@@ -272,16 +272,15 @@ fn balanced(text: &str) -> bool {
     n('(') == n(')') && n('"') % 2 == 0 && n('\'') % 2 == 0
 }
 
-// `cmd` with its `make quick` work removed, where it runs both quick and done, since done does quick's work too. None leaves the
-// command alone: a shape that cannot be rebuilt exactly goes through unchanged rather than guessed at.
+// `cmd` with `make doc-checks` in place of its `make quick`, where it runs both quick and done: quick is doc-checks and one engine
+// check that done's preflight makes good, and done runs only some of what doc-checks runs (S1333), so the two of them do all that
+// was asked. None leaves the command alone: a shape that cannot be rebuilt exactly goes through unchanged rather than guessed at.
 // PROCESS: GATE_RUNS_WHOLE_SUITE.quick_folded
 // PROCESS: GATE_RUNS_WHOLE_SUITE.unsure_left_alone
 // PROCESS: GATE_RUNS_WHOLE_SUITE.reasoned_escape
 #[must_use]
 pub fn combine(cmd: &str) -> Option<String> {
-    let has = |g: &BTreeSet<String>, k: &str| g.contains(k);
-    if cmd.is_empty()
-        || used(cmd, "GATE_OK")
+    if used(cmd, "GATE_OK")
         || cmd.contains("<<")
         || LONE_AMP.is_match(cmd).unwrap_or(false)
         || !cmd.contains("quick")
@@ -289,62 +288,28 @@ pub fn combine(cmd: &str) -> Option<String> {
     {
         return None;
     }
-    let all = targets(cmd);
-    if !has(&all, "quick") || !has(&all, "done") {
+    let mut want = targets(cmd);
+    if !want.contains("done") || !want.remove("quick") {
         return None;
     }
-    // the segments, and the separators between them
-    let (mut segs, mut joints, mut at) = (Vec::new(), Vec::new(), 0);
+    want.insert("doc-checks".to_owned());
+    let (mut out, mut at) = (String::new(), 0);
     for m in SEP.find_iter(cmd).map_while(Result::ok) {
-        segs.push(&cmd[at..m.start()]);
-        joints.push(m.as_str());
+        out += &quick_swapped(&cmd[at..m.start()]);
+        out += m.as_str();
         at = m.end();
     }
-    segs.push(&cmd[at..]);
-    let (mut kept, mut dropped): (Vec<(String, &str)>, bool) = (Vec::new(), false);
-    for (i, seg) in segs.iter().enumerate() {
-        let sep = joints.get(i).copied().unwrap_or("");
-        let got = targets(seg);
-        let makeish = MAKE_HEAD.is_match(seg.trim()).unwrap_or(false) && balanced(seg);
-        if makeish && has(&got, "quick") && !has(&got, "done") {
-            dropped = true;
-            continue;
-        }
-        if makeish && has(&got, "quick") && has(&got, "done") {
-            let rebuilt = QUICK.replace(seg, "").into_owned();
-            let mut want = got.clone();
-            want.remove("quick");
-            if targets(&rebuilt) != want {
-                return None;
-            }
-            kept.push((rebuilt, sep));
-            dropped = true;
-            continue;
-        }
-        kept.push(((*seg).to_owned(), sep));
+    out += &quick_swapped(&cmd[at..]);
+    (targets(&out) == want).then_some(out)
+}
+
+// One segment of a command, `doc-checks` in place of the goal `quick` where it is a whole make call that runs quick.
+fn quick_swapped(seg: &str) -> String {
+    let makeish = MAKE_HEAD.is_match(seg.trim()).unwrap_or(false) && balanced(seg);
+    if makeish && targets(seg).contains("quick") {
+        return QUICK.replace(seg, " doc-checks").into_owned();
     }
-    if !dropped {
-        return None;
-    }
-    let last = kept.len().saturating_sub(1);
-    let out: String = kept
-        .iter()
-        .enumerate()
-        .map(|(j, (s, p))| {
-            if j < last {
-                format!("{s}{p}")
-            } else {
-                s.clone()
-            }
-        })
-        .collect();
-    let out = out
-        .trim()
-        .trim_end_matches(['&', '|', ';', ' ', '\n'])
-        .trim()
-        .to_owned();
-    let left = targets(&out);
-    (!out.is_empty() && out != cmd && has(&left, "done") && !has(&left, "quick")).then_some(out)
+    seg.to_owned()
 }
 
 // The run a process is part of, as every writer of a Phase line names it: the outermost `make` above `pid` under `proc_root`

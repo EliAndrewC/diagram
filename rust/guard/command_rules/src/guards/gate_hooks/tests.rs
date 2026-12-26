@@ -38,17 +38,17 @@ fn a_longer_token_is_not_this_guard_s_escape() {
         "make quick; make done  # REVIEW_GATE_OK: the files all ran",
     ));
     assert!(
-        matches!(&got[..], [Answer::Rewrite(v), Answer::Notice(_)] if v["command"] == "make done  # REVIEW_GATE_OK: the files all ran")
+        matches!(&got[..], [Answer::Rewrite(v), Answer::Notice(_)] if v["command"] == "make doc-checks; make done  # REVIEW_GATE_OK: the files all ran")
     );
     assert!(run(&bash("make done  # REVIEW_GATE_OK")).is_empty());
 }
 
 // Asserts GATE_RUNS_WHOLE_SUITE.quick_folded.
 #[test]
-fn quick_and_done_are_rewritten_to_done() {
+fn quick_beside_done_is_rewritten_to_doc_checks() {
     let got = run(&bash("make quick && make done"));
     assert!(
-        matches!(&got[..], [Answer::Rewrite(v), Answer::Notice(n)] if v["command"] == "make done" && n.contains("superset"))
+        matches!(&got[..], [Answer::Rewrite(v), Answer::Notice(n)] if v["command"] == "make doc-checks && make done" && n.contains("doc-checks"))
     );
 }
 

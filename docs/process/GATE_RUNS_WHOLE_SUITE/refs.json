@@ -102,11 +102,27 @@
     },
     {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "rust/gate/crates/cohort/src/push.rs"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "S1333"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
       "name": "S1334"
     },
     {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
       "name": "S1335"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "S2018"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
+      "name": "S2039"
     },
     {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/history.md",
@@ -183,6 +199,10 @@
     {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/ident.json",
       "name": "tests/hooks/test-gate-hooks.sh"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/ident.json",
+      "name": "S1333"
     },
     {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/ident.json",

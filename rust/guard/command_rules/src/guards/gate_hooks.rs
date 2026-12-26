@@ -1,6 +1,6 @@
 // PROCESS: `GATE_RUNS_WHOLE_SUITE`
-// `gate-hooks`: a command running both `make quick` and `make done` is rewritten to `done` alone, which runs all that
-// `quick` does. `GATE_OK` with a reason stands the guard aside.
+// `gate-hooks`: in a command running both `make quick` and `make done`, `quick` is rewritten to `make doc-checks`: `done` skips some of
+// quick's text and ident checks and covers the rest. `GATE_OK` with a reason stands the guard aside.
 
 use serde_json::Value;
 
@@ -21,8 +21,8 @@ pub const GUARD: Guard = Guard {
 // What the session is told of a combined command.
 // PROCESS: GATE_RUNS_WHOLE_SUITE.quick_folded
 const COMBINED: &str =
-    "`make quick` was dropped from this command; `make done` runs alone and covers it (same lint, format and \
-typecheck, a strict superset of the tests).";
+    "`make quick` became `make doc-checks` in this command: `make done` skips some of quick's text and ident checks, and covers \
+the rest of quick.";
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     if event.tool() != "Bash" {

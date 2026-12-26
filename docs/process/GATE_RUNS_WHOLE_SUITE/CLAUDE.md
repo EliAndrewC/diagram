@@ -1,12 +1,13 @@
-The gate runs whole: no picked subset of tests stands in for it, and no `make quick` runs beside it
+The gate runs whole: no picked subset of tests stands in for it, and no `make quick` runs whole beside it
 
 - `whole_before_gate`: a hand-picked subset of tests (`ONLY=`) is no check before the gate; `ONLY=` is for iterating. Before
   `make done`, run each crate you touched whole: `make rust-test CRATE=<dir>`, with no `ONLY=`. A builder's run before the lane's
   gate is `make builder-checks`, which runs the tests that reach its change. No guard holds this rule, so it has no escape.
 - `probe_or_survey`: a run that asks whether anything broke may stop at its first failure. One that asks how far a change reached runs to the
   end and reports every failure, as the gate does. A run that stopped early never stands for the tests it did not reach.
-- `quick_folded`: a command that runs both `make quick` and `make done` is rewritten to run `make done` alone, with a notice that
-  `quick` was dropped. Nothing is refused. Instead: `make quick` while iterating, `make done` once at the end.
+- `quick_folded`: in a command that runs both `make quick` and `make done`, `quick` is rewritten to `make doc-checks`, with a notice:
+  `done` skips some of quick's text and ident checks and covers the rest of quick. Nothing is refused. Instead: `make quick`
+  while iterating, `make done` once at the end.
 - `unsure_left_alone`: a command naming both that the guard cannot rebuild exactly runs unchanged, never refused and never guessed
   at.
 - `reasoned_escape`: `GATE_OK="<why>" make quick && make done`, or `# GATE_OK: <why>` at the command's end, runs both as typed, for

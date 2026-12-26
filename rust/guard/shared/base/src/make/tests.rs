@@ -41,15 +41,18 @@ fn setsid_bash_lc_and_a_goal_less_make_are_invocations() {
 // Asserts GATE_RUNS_WHOLE_SUITE.quick_folded.
 // Asserts GATE_RUNS_WHOLE_SUITE.unsure_left_alone.
 #[test]
-fn quick_and_done_together_become_done_alone() {
+fn quick_beside_done_becomes_doc_checks() {
     assert_eq!(
         combine("make quick && make done").as_deref(),
-        Some("make done")
+        Some("make doc-checks && make done")
     );
-    assert_eq!(combine("make quick done").as_deref(), Some("make done"));
+    assert_eq!(
+        combine("make quick done").as_deref(),
+        Some("make doc-checks done")
+    );
     assert_eq!(
         combine("make quick done; echo ok").as_deref(),
-        Some("make done; echo ok")
+        Some("make doc-checks done; echo ok")
     );
     assert_eq!(combine("make done"), None);
     assert_eq!(combine("make quick"), None);
@@ -65,19 +68,19 @@ fn quick_and_done_together_become_done_alone() {
     ] {
         assert_eq!(
             combine(&format!("{before}; make quick; make done")),
-            Some(format!("{before}; make done"))
+            Some(format!("{before}; make doc-checks; make done"))
         );
     }
     assert_eq!(
         combine("make quick done  # REVIEW_GATE_OK: the files all ran").as_deref(),
-        Some("make done  # REVIEW_GATE_OK: the files all ran")
+        Some("make doc-checks done  # REVIEW_GATE_OK: the files all ran")
     );
     // a make behind a quoted value of several words is not taken apart, whatever the value is given to
     assert_eq!(combine("WHY=\"two words\" make quick done"), None);
     assert_eq!(combine("make quick && cat <<EOF\nx\nEOF\nmake done"), None);
     assert_eq!(
         combine("make -C done quick && make done"),
-        Some("make done".to_owned())
+        Some("make -C done doc-checks && make done".to_owned())
     );
     assert_eq!(combine("make -C quick done"), None);
     assert_eq!(combine("(make quick && make done"), None);
@@ -87,7 +90,7 @@ fn quick_and_done_together_become_done_alone() {
     assert_eq!(combine("make quick & make done"), None);
     assert_eq!(
         combine("make quick 2>&1 && make done").as_deref(),
-        Some("make done")
+        Some("make doc-checks 2>&1 && make done")
     );
 }
 
