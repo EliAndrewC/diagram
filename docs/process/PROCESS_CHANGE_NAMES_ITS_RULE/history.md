@@ -12,9 +12,18 @@
 - **Weighed**: whether a finished task that only serves a rule owes a history entry now.
 - **Rejected**: owed now: 529 plan D5 puts that in force with the block, once the block has been tried.
 - **Weighed**: what stood at the filing: a commit written into the task's file, or the commit that added the file.
-- **Rejected**: a commit written in: the tasks filed before it have none, and git tells it in under a tenth of a second.
+- **Rejected**: a commit written in: the tasks filed before it have none, and git tells it in 0.1 to 1.7 s (measured 2026-12-26 (`time git log`
+  on four tasks)).
+- **Weighed**: a task moved to another feature compared from its move, or from its first filing; and a history entry known by its heading
+  alone, or by its text too. The first of each was built at first.
+- **Taken**: the first filing, by the map of moves, and the text (the plan review of 529 T01, 2026-12-26): each of the others could tell a
+  builder that nothing had changed where something had. 273 of the 1,081 edits to histories since 2026-12-19 added no heading (observed
+  2026-12-26, method: the review's `git show` of each commit).
 - **Weighed**: the rule in the brief itself, or in a file it names.
 - **Rejected**: in the brief: the longest kind's block is within a few lines of its cap.
+- **Weighed**: the file telling the builder to run `make rule-history` too, as it was built first.
+- **Rejected**: it made the command a step of every builder's with no row of its own, for which the promotion was refused (repair r729,
+  2026-12-26). The questions of 529 T02 ask for the earlier attempts where the answer is used.
 - **Weighed**: an entry's sources read from its whole text, or from its heading.
 - **Taken**: its heading, which says what it came from.
 - **Rejected**: the whole text, built first: it brought in entries by tasks they name only in passing (the figures are the run's below).

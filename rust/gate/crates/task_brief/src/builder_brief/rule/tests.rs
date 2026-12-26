@@ -35,7 +35,7 @@ fn world(tag: &str, fields: &str) -> (TempDir, PathBuf) {
     put(
         &root,
         "docs/process/A/history.md",
-        "## Moved (2026-12-01, 9001 T9)\n",
+        "## Moved (2026-12-01, 9001 T9)\n\n- **Taken**: this\n  way.\n\n## Mended (9001 T7)\n\nx\n\n## Dropped (9001 T6)\n",
     );
     put(
         &root,
@@ -73,15 +73,18 @@ fn told(dir: &Path, root: &Path) -> String {
     std::fs::read_to_string(file).unwrap()
 }
 
-// Would catch a rule's change, its decision's new entry or a new rule near it that the builder is not told of, and a moved entry told as new.
+// Would catch a rule's change, its decision's new, reworded or dropped entry or a new rule near it that the builder is not told of, and an
+// entry moved whole told as either.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start.
 #[test]
 fn a_rule_that_changed_since_the_filing_is_told_and_asked_to_be_confirmed() {
     let fields = "touches: src/a.rs\nrule: changes A.one; serves A.two; adds A.six: a sixth rule; serves B.gone\n";
     let (dir, root) = world("brief-rule", fields);
     let said = told(&dir, &root);
-    let rules = "## 9001 T01: its process rule\n\n- changes `A.one`: the first rule.\n- serves `A.two`: b.\n- adds `A.six`: a sixth rule\n- serves `B.gone`: (on no card now)\n\nNothing of it has changed since the task was filed.\n\nWhat was tried before: `make rule-history RULE=A.one`.\n";
+    let rules = "## 9001 T01: its process rule\n\n- changes `A.one`: the first rule.\n- serves `A.two`: b.\n- adds `A.six`: a sixth rule\n- serves `B.gone`: (on no card now)\n\nNothing of it has changed since the task was filed.\n";
+    // no command stands in it: one would be a step every builder pays for
     assert!(said.starts_with(rules), "{said}");
+    assert!(!said.contains("`make "), "{said}");
     card(
         &root,
         "A",
@@ -91,12 +94,12 @@ fn a_rule_that_changed_since_the_filing_is_told_and_asked_to_be_confirmed() {
     put(
         &root,
         "docs/process/A/history.md",
-        "## Another (2026-12-02, 9001 T8)\n",
+        "## Another (2026-12-02, 9001 T8)\n\n## Mended (9001 T7)\n\nIts result was over the bar.\n",
     );
     put(
         &root,
         "docs/process/A/history/01.md",
-        "## Moved (2026-12-01, 9001 T9)\n",
+        "## Moved (2026-12-01, 9001 T9)\n\n- **Taken**: this way.\n",
     );
     landed(&root);
     let said = told(&dir, &root);
@@ -106,6 +109,8 @@ fn a_rule_that_changed_since_the_filing_is_told_and_asked_to_be_confirmed() {
         "- `A.six` stands on the card, and did not\n",
         "- rules added to A: seven\n",
         "- a new entry in A's history: Another (2026-12-02, 9001 T8)\n",
+        "- an entry with other words in A's history: Mended (9001 T7)\n",
+        "- an entry gone from A's history: Dropped (9001 T6)\n",
         "- rules added to B: new, uncited\n",
         "in the header of specs/9001-x/tasks/F9001.T01.md: `rule-confirmed: <why the rule still fits>`",
     ] {
@@ -173,11 +178,66 @@ fn what_cannot_be_compared_or_written_is_passed_over() {
     let text = "---\nid: F9001.T02\ntitle: a task\nrule: serves A.one\n---\n";
     put(&root, "specs/9001-x/tasks/F9001.T02.md", text);
     let said = told(&dir, &root);
-    assert!(said.contains("- serves `A.one`: the first rule.\n\nWhat was"),);
+    assert!(said.contains("- serves `A.one`: the first rule.\n") && !said.contains("changed"),);
     let of = |key: &str, id: &str| {
         let lines = [(id.to_owned(), format!("- [ ] {id} [rule: serves A.one] x"))];
         line((&root, &dir), (key, &[id.to_owned()]), &lines)
     };
     assert_eq!(of("9001", "T07"), "");
     assert_eq!(of("9009", "T02"), "");
+}
+
+// Would catch a task moved, or once a line of a list, compared with what stood at its move, so that a change between the two is not told.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start.
+#[test]
+fn a_moved_task_is_compared_with_what_stood_when_it_was_first_filed() {
+    let first = "specs/open/features/8001-y/tasks/F8001.T03.md";
+    let by_way = "specs/open/standalone-tasks/S5.md";
+    let list = "specs/open/features/8001-y/tasks.md";
+    for (at_first, text) in [
+        (first, "---\nid: F8001.T03\ntitle: a task\n---\n"),
+        (list, "- [ ] T03 a task\n"),
+    ] {
+        let (dir, root) = world("brief-rule-moved", "rule: serves A.one\n");
+        let moved = |from: &str, to: &str| {
+            if from == list {
+                put(&root, list, "# Tasks\n");
+            } else {
+                run_git(&root, &["rm", "-q", from]);
+            }
+            put(&root, to, "---\nid: x\ntitle: a task\n---\n");
+            landed(&root);
+        };
+        run_git(&root, &["rm", "-q", TASK]);
+        put(&root, list, "# Tasks\n");
+        put(&root, at_first, text);
+        landed(&root);
+        card(&root, "A", "- `one`: other words.\n- `two`: b.\n");
+        landed(&root);
+        moved(at_first, by_way);
+        moved(by_way, TASK);
+        filed(&root, "rule: serves A.one\n");
+        put(
+            &root,
+            "specs/task-map.tsv",
+            "8001 T03\tS5\t2026-12-02\nS5\t9001 T01\t2026-12-03\n",
+        );
+        landed(&root);
+        let said = told(&dir, &root);
+        let changed = "`A.one` has other words; at the filing: the first rule.";
+        assert!(said.contains(changed), "{at_first}: {said}");
+    }
+}
+
+// Would catch a standalone task compared with nothing, its file standing in no feature.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start.
+#[test]
+fn a_standalone_task_s_filing_is_the_commit_that_added_its_file() {
+    let (_dir, root) = world("brief-rule-alone", "");
+    let rel = "specs/open/standalone-tasks/S5.md";
+    assert_eq!(super::filing(&root, rel), None);
+    put(&root, rel, "---\nid: S5\ntitle: a task\n---\n");
+    landed(&root);
+    let head = super::git(&root, &["rev-parse", "HEAD"]);
+    assert_eq!(super::filing(&root, rel).as_deref(), Some(head.trim()));
 }

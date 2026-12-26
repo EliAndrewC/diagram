@@ -12,8 +12,9 @@ does.
 A task can wait days for its builder, and the rule it names may be reworded, taken away or joined by a closer one meanwhile. That is what
 `confirmed_at_the_start` looks for. It is quiet where nothing moved, so that the question is asked only when there is something to
 decide. It compares the decision's whole history and not the entries of the one rule, because an entry that bears on a rule does not always
-name it. A new entry is known by its heading, so one whose words alone were changed is not seen. The commit that added the task's
-file is what "at the filing" means; a task moved to another feature is compared from its move. The rule stands in a file beside the brief,
+name it. An entry whose words alone were changed is told too, since that is how the result of an attempt is often written in; one moved
+whole into a part of the history is not. "At the filing" is the first commit that held the task, under whatever name and in whatever
+list it then stood: a task that has been moved has waited the longest, and most may have changed. The rule stands in a file beside the brief,
 for the brief itself has to stay under the 2,000 characters past which a repeated block is refused.
 
 `earlier_attempts_printed` goes by shared notes and tasks because an attempt under another decision seldom names this rule. It takes

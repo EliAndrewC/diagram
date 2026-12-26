@@ -70,6 +70,10 @@
       "name": "529 T01"
     },
     {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "529 T02"
+    },
+    {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "rust/gate/crates/plan/src/plan/rule.rs"
     },

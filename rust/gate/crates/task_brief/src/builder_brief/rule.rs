@@ -6,9 +6,12 @@
 // IT IS A FILE OF ITS OWN, `<git common dir>/l7r-handoffs/<feature>-<tasks>-rule.md`, which one line of the brief names: a card's rule and
 // what changed beside it would take the block past the prefix guard's 2,000 characters.
 //
-// WHAT STOOD AT THE FILING is the tree of the commit that added the task's file. A task moved to another feature is compared from its
-// move, and one whose file no commit holds yet is compared with nothing. A history entry counts as new by its heading, so one moved into
-// a part of the history is none. NEAR are the other rules of the decision, and the rules cited in the files the task names.
+// WHAT STOOD AT THE FILING is the tree of the commit that first held the task: its file, or its line of a list before tasks were files,
+// under the first id it had where it was moved ([`filing`]). One that no commit holds yet is compared with nothing. An entry of the history
+// counts as changed where its text does, and as new by its heading, so one moved whole into a part of the history is neither. NEAR are
+// the other rules of the decision, and the rules cited in the files the task names.
+//
+// It names no command to run: one named here would be a step of every builder's (`docs/process/builder-step-checklist.md`).
 //
 // Nothing here refuses: the brief asks, and the answer stands in the task's file. Map work that names no rule, a task that is a line of a
 // list, a repair and a close-out's round have no such file.
@@ -22,8 +25,10 @@ use l7r_gate_core::change_kind;
 use l7r_gate_plan::plan::rule::{
     card, card_path, cited, of_line, read, Named, Said, Way, CONFIRMED, FIELD, FORM, HOME,
 };
+use l7r_records::features::moved::{ids, moves, Reference};
 use l7r_records::features::task_view::{file_of, touches_of};
 use l7r_records::features::tasks::line_id;
+use l7r_text::names::STANDALONE;
 
 use crate::tasks_of::feature_dir;
 
@@ -50,15 +55,77 @@ fn added(now: &[(String, String)], then: &[(String, String)]) -> Vec<String> {
     new.map(|(n, _)| n.clone()).collect()
 }
 
-// The headings of `ident`'s history entries that the commit `at` lacks.
-fn new_entries(tree: &Path, at: &str, ident: &str) -> Vec<String> {
+// The entries of `ident`'s history at the commit `at`, in all its files: each heading, and its text with its spaces made one.
+fn entries_at(tree: &Path, at: &str, ident: &str) -> Vec<(String, String)> {
     let [whole, parts] = ["history.md", "history"].map(|f| format!("{HOME}/{ident}/{f}"));
-    let diff = git(tree, &["diff", "-U0", at, "HEAD", "--", &whole, &parts]);
-    let of =
-        |mark: &str| -> Vec<&str> { diff.lines().filter_map(|l| l.strip_prefix(mark)).collect() };
-    let gone = of("-## ");
-    let new = of("+## ").into_iter().filter(|h| !gone.contains(h));
-    new.map(str::to_owned).collect()
+    let files = git(
+        tree,
+        &["ls-tree", "-r", "--name-only", at, "--", &whole, &parts],
+    );
+    let mut out: Vec<(String, String)> = Vec::new();
+    for file in files.lines() {
+        let text = git(tree, &["show", &format!("{at}:{file}")]);
+        for entry in format!("\n{text}").split("\n## ").skip(1) {
+            let (heading, body) = entry.split_once('\n').unwrap_or((entry, ""));
+            let body: Vec<&str> = body.split_whitespace().collect();
+            out.push((heading.trim().to_owned(), body.join(" ")));
+        }
+    }
+    out
+}
+
+// What has changed in `ident`'s history since the commit `at`, a line each: the entries new, of other words, and gone.
+fn history_changes(tree: &Path, at: &str, ident: &str) -> Vec<String> {
+    let [then, now] = [at, "HEAD"].map(|c| entries_at(tree, c, ident));
+    let has = |of: &[(String, String)], heading: &str| of.iter().any(|(h, _)| h == heading);
+    let mut out = Vec::new();
+    for entry in now.iter().filter(|e| !then.contains(e)) {
+        let what = if has(&then, &entry.0) {
+            "an entry with other words"
+        } else {
+            "a new entry"
+        };
+        out.push(format!("{what} in {ident}'s history: {}", entry.0));
+    }
+    let gone = then.iter().filter(|(h, _)| !has(&now, h));
+    out.extend(gone.map(|(h, _)| format!("an entry gone from {ident}'s history: {h}")));
+    out
+}
+
+// Every name of the task whose file is at `rel`, the feature's key and its id, the oldest first: `ids`
+// gives the name it has now and then the others as the map has them, which each move adds to at its end.
+fn names(tree: &Path, rel: &str) -> Vec<Reference> {
+    let name = Path::new(rel).file_stem().unwrap_or_default();
+    let name = name.to_string_lossy();
+    let of_feature = name.strip_prefix('F').and_then(|n| n.split_once('.'));
+    let (key, id) = of_feature.unwrap_or((STANDALONE, &name));
+    let mut all = ids(&moves(tree), key, id);
+    all.rotate_left(1);
+    all
+}
+
+// The commit that filed the task whose file is at `rel`: under its oldest name that any commit holds, the first with its line in the
+// feature's list, or else with its file; none where no commit holds it yet. The paths are written out, which takes git 0.1 to 1.7 s
+// where a pattern over `specs/` took it 7.
+fn filing(tree: &Path, rel: &str) -> Option<String> {
+    let first = |what: &str, paths: &[String]| {
+        let mut args = vec!["log", "--format=%H", what, "--"];
+        args.extend(paths.iter().map(String::as_str));
+        // the last of the log: a file is added again where two branches meet
+        git(tree, &args).lines().last().map(str::to_owned)
+    };
+    names(tree, rel).iter().find_map(|(key, id)| {
+        if key == STANDALONE {
+            let file = format!("specs/open/standalone-tasks/{id}.md");
+            return first("--diff-filter=A", &[file]);
+        }
+        let slug = feature_dir(tree, key)?;
+        let slug = slug.file_name()?.to_string_lossy().into_owned();
+        let homes = ["specs", "specs/open/features", "specs/closed/features"];
+        let of = |file: &str| homes.map(|h| format!("{h}/{slug}/{file}"));
+        first(&format!("-S] {id} "), &of("tasks.md"))
+            .or_else(|| first("--diff-filter=A", &of(&format!("tasks/F{key}.{id}.md"))))
+    })
 }
 
 // What has changed since the commit `at` of the rules `named`, and of the cards and histories of their decisions, a line each.
@@ -86,8 +153,7 @@ fn changes(tree: &Path, at: &str, named: &[Named]) -> Vec<String> {
         if !near.is_empty() {
             out.push(format!("rules added to {ident}: {}", near.join(", ")));
         }
-        let entries = new_entries(tree, at, ident).into_iter();
-        out.extend(entries.map(|h| format!("a new entry in {ident}'s history: {h}")));
+        out.extend(history_changes(tree, at, ident));
     }
     out
 }
@@ -127,13 +193,11 @@ fn of_named(tree: &Path, rel: &str, line: &str, named: &[Named]) -> String {
         };
         let _ = writeln!(md, "- {} `{}`: {words}", n.way.word(), n.cited());
     }
-    let commits = git(tree, &["log", "--diff-filter=A", "--format=%H", "--", rel]);
-    // the first commit that holds it: the file is added again where two branches meet
-    let Some(at) = commits.lines().last() else {
+    let Some(at) = filing(tree, rel) else {
         return md;
     };
-    let mut told = changes(tree, at, named);
-    let near = near_in_files(tree, at, touches_of(line).unwrap_or_default(), named);
+    let mut told = changes(tree, &at, named);
+    let near = near_in_files(tree, &at, touches_of(line).unwrap_or_default(), named);
     if !near.is_empty() {
         told.push(format!(
             "rules its files cite, added since: {}",
@@ -176,11 +240,7 @@ fn of_task(tree: &Path, rel: &str, line: &str) -> Option<String> {
         Some(Ok(Said::Unsettled)) => Some(ask("Its rule is unsettled: a program filed it.")),
         Some(Err(why)) => Some(ask(&format!("Its `{FIELD}` cannot be read: {why}."))),
         Some(Ok(Said::None(_))) => None,
-        Some(Ok(Said::Rules(named))) => Some(format!(
-            "{}\nWhat was tried before: `make rule-history RULE={}`.\n",
-            of_named(tree, rel, line, &named),
-            named[0].cited()
-        )),
+        Some(Ok(Said::Rules(named))) => Some(of_named(tree, rel, line, &named)),
     }
 }
 
