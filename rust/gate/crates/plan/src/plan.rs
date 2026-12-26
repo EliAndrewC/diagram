@@ -623,7 +623,7 @@ pub fn approach_refusal(
 }
 
 // What the tick asks of a change's size: whether its hand-in is a small change, and the code lines of a tree's work and of one commit.
-pub use small::{commit_lines, reviewed_from, small_change, tree_lines};
+pub use small::{code_lines, commit_lines, reviewed_from, small_change, tree_lines};
 
 // The plan's finished sections moved to plan-done.md; the task ids moved.
 #[must_use]

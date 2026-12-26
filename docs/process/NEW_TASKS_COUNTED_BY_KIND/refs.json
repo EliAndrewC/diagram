@@ -10,6 +10,10 @@
       "citation": "// PROCESS: NEW_TASKS_COUNTED_BY_KIND.regression_tagged"
     },
     {
+      "file": "rust/gate/crates/measure/src/measure/bug_origins.rs",
+      "citation": "// PROCESS: NEW_TASKS_COUNTED_BY_KIND.origins_backfilled"
+    },
+    {
       "file": "rust/gate/crates/measure_where/src/measure/regressions.rs",
       "citation": "// PROCESS: NEW_TASKS_COUNTED_BY_KIND.nothing_dropped"
     },
@@ -20,6 +24,10 @@
     {
       "file": "rust/gate/crates/measure_where/src/measure/regressions.rs",
       "citation": "// PROCESS: NEW_TASKS_COUNTED_BY_KIND.undertagging_shown"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: NEW_TASKS_COUNTED_BY_KIND.origins_backfilled"
     }
   ],
   "named_by": [
@@ -28,13 +36,20 @@
     "docs/process/UNATTENDED_RUN_STOP_RULES/refs.json",
     "docs/process/question-lists/task-handling.md",
     "rust/gate/crates/core/src/regresses.rs",
+    "rust/gate/crates/measure/src/measure/bug_origins.rs",
+    "rust/gate/crates/measure/src/measure/bug_origins/tests.rs",
     "rust/gate/crates/measure_where/src/measure/regressions.rs",
-    "rust/gate/crates/measure_where/src/measure/regressions/tests.rs"
+    "rust/gate/crates/measure_where/src/measure/regressions/tests.rs",
+    "scripts/make/measure.mk"
   ],
   "names": [
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/history.md",
       "name": "docs/process/process-decisions/part-5.md"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/history.md",
+      "name": "specs/open/features/529-process-changes-learn/request/01-2026-12-26-the-day-s-work-and-the-bug-index.md"
     },
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/history.md",
@@ -47,6 +62,14 @@
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/history.md",
       "name": "503 T42"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/history.md",
+      "name": "529 T14"
+    },
+    {
+      "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/ident.json",
+      "name": "rust/gate/crates/measure/src/measure/bug_origins.rs"
     },
     {
       "file": "docs/process/NEW_TASKS_COUNTED_BY_KIND/ident.json",
@@ -67,6 +90,14 @@
       "rule": "NEW_TASKS_COUNTED_BY_KIND.regression_tagged"
     },
     {
+      "file": "rust/gate/crates/measure/src/measure/bug_origins.rs",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.origins_backfilled"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/bug_origins/tests.rs",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.origins_backfilled"
+    },
+    {
       "file": "rust/gate/crates/measure_where/src/measure/regressions.rs",
       "rule": "NEW_TASKS_COUNTED_BY_KIND.nothing_dropped"
     },
@@ -89,6 +120,10 @@
     {
       "file": "rust/gate/crates/measure_where/src/measure/regressions/tests.rs",
       "rule": "NEW_TASKS_COUNTED_BY_KIND.undertagging_shown"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "rule": "NEW_TASKS_COUNTED_BY_KIND.origins_backfilled"
     }
   ]
 }

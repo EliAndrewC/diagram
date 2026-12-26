@@ -8,5 +8,7 @@ New tasks are counted by where they came from, never as one number set against t
 - `kinds_apart`: a figure of tasks opened against tasks closed says which kinds it mixes. Four are told apart so far: a regression; a
   finding at a landing that is no defect, such as lint; an old defect found nearby; and tasks a feature had planned to file. The
   process review may set others.
+- `origins_backfilled`: which commit brought each bug that was mended is looked up afterwards, by `make bug-origins`, which catches up from
+  its last run. No filing and no mend is asked for it.
 
 **Escape**: none; nothing here refuses a filing. The kind of change a task makes is `BUILDER_PRE_REVIEW`'s mark, another thing.

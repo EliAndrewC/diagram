@@ -4,6 +4,7 @@
 use std::path::Path;
 
 pub mod audit;
+pub mod bug_origins;
 pub mod docs_audit;
 pub mod gatecost;
 pub mod maps_moved;
@@ -108,6 +109,8 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         Some("pre-review") => pre_review::cli(rest, root, &home().join(".claude/projects"), tool_yield::now()),
         // every `docs/` path kept or deleted by its live citations
         Some("docs-audit") => docs_audit::cli(rest, root),
+        // which commit brought each bug that was mended, caught up from its last run
+        Some("bug-origins") => bug_origins::cli(rest, root, &bug_origins::read::small),
         // the bytes builders' tool calls return from named files
         Some("reads") => reads::cli(rest, &home()),
         // the trees held against the builder count, replayed from the pool's log
@@ -142,7 +145,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         ),
         _ => reply(
             String::new(),
-            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | work-budget-review | push-check-times | model-trial | depiction-replay | feature-report | task-time | task-time-turns-and-tokens | compare | how-sure | tasks-landed | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | docs-audit | reads | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | audit | spec\n"
+            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | work-budget-review | push-check-times | model-trial | depiction-replay | feature-report | task-time | task-time-turns-and-tokens | compare | how-sure | tasks-landed | trials | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | bug-origins | docs-audit | reads | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | audit | spec\n"
                 .to_owned(),
             2,
         ),

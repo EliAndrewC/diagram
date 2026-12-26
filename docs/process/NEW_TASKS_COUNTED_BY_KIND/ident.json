@@ -11,6 +11,10 @@
     {
       "kind": "tool",
       "what": "the regression rate of make task-time and make feature-report (rust/gate/crates/measure_where/src/measure/regressions.rs)"
+    },
+    {
+      "kind": "tool",
+      "what": "make bug-origins, which finds the commit behind each mended bug (rust/gate/crates/measure/src/measure/bug_origins.rs)"
     }
   ],
   "self_assessment": [

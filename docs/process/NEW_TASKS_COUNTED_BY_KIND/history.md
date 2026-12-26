@@ -22,3 +22,12 @@
 - **Reopens**: the process review's own metrics.
 - **Measurements**: the marks the task lines carry
   - `2026-12-22T22-18-38Z`: of 9,998 task lines, 717 carry a bug fix's tag and 2 a regression's
+
+## Which commit brought a bug, looked up afterwards (2026-12-26, 529 T14)
+
+- **Weighed**: the filer or the mender naming the commit, against a command that finds it later with `git blame` and a small model's read.
+- **Taken**: `origins_backfilled`. The GM wants no lasting cost at a filing or a mend, and the record outside source control:
+  `specs/open/features/529-process-changes-learn/request/01-2026-12-26-the-day-s-work-and-the-bug-index.md`.
+- **Rejected**: more weight on `regression_tagged`: a filer seldom knows the commit, and 2 of 9,998 task lines carried the tag on 2026-12-22.
+- **Rejected**: the tasks filed as a bug's mend alone: the tag is often left off, and some mends belong to no task.
+- **Reopens**: the GM settling who reads the record, or a sample read by hand where fewer than half the named commits hold.

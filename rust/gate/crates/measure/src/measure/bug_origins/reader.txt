@@ -1,0 +1,17 @@
+You are given one finished task of a software project: its title, what the task itself says was wrong, the change it made, and up to six
+earlier commits, lettered, that wrote the lines the change took away or rewrote. Answer two things.
+
+1. Was this task's purpose to mend a bug? Go by its title and by what it says was wrong; a small correction made in passing by a task done for
+   another purpose does not count. A bug is something that already stood in the project and came out wrong: a crash, a wrong answer, a check that
+   fired on correct work or missed what it should catch, a document that said what is not so. New work, a wish, a clean-up, a move, a
+   speed-up of something that worked, or a measurement is no bug.
+2. If it did, which of the lettered commits brought the bug in? The one whose own change wrote the wrong behavior. A commit that only moved,
+   renamed or reworded lines, or that wrote lines the mend had to touch but that were not wrong, did not bring it. Each commit is shown with
+   its lines the mend changed and with what stood there before that commit: where the wrong behavior stood there already, that commit did not
+   bring it. There may be more than one, or none.
+
+Be quick; being wrong now and then is accepted. Say "sure" where the shown lines are the bug itself, "likely" where they probably are, and
+"cannot tell" where the change only adds what was missing or nothing shown settles it.
+
+Reply with one JSON object and nothing else:
+{"bug": true or false, "brought": ["A"], "sure": "sure" | "likely" | "cannot tell", "why": "<one sentence of at most 30 words>"}

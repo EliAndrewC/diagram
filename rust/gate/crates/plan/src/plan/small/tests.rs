@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use l7r_text::builder_pool::{write as write_pool, Tree};
 
 use super::super::tests::{feature_at, git, repo, run};
-use super::{commit_lines, counted, tasks, test_blocks, tree_lines, work, UNDER};
+use super::{code_lines, commit_lines, counted, tasks, test_blocks, tree_lines, work, UNDER};
 
 // `n` lines of code.
 fn code(n: usize) -> String {
@@ -295,4 +295,17 @@ fn two_tasks_of_one_tree_are_each_small_by_their_own_section() {
     assert_eq!(tasks(&root, &plan), ["T05"]);
     put(&root, "rust/a.rs", &code(21));
     assert_eq!(tasks(&root, &plan), ["T05", "T06"]);
+}
+
+// Catches a comment, a blank line, a test block or a test's own file read as code.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled.
+// Asserts TASK_APPROACH_ANSWERED.small_change_not_asked.
+#[test]
+fn the_code_lines_of_a_text_leave_out_its_tests_comments_and_blank_lines() {
+    let text = "// why\nfn a() {}\n\n#[cfg(test)]\nmod tests {\n    fn b() {}\n}\nfn c() {}\n";
+    let of = |path: &str| code_lines(path, text).into_iter().collect::<Vec<_>>();
+    assert_eq!(of("rust/x/src/a.rs"), [2, 8]);
+    assert_eq!(of("rust/x/src/a/tests.rs"), [0_usize; 0]);
+    assert_eq!(of("docs/a.md"), [0_usize; 0]);
 }

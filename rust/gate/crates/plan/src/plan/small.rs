@@ -15,6 +15,7 @@
 //
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
 
+use std::collections::BTreeSet;
 use std::path::Path;
 use std::process::Command;
 use std::sync::LazyLock;
@@ -110,6 +111,23 @@ fn counted(diff: &str, read: &dyn Fn(&str) -> String) -> (usize, bool) {
         }
     }
     (added.max(removed), in_tests)
+}
+
+// The numbers of the lines of `text`, the file `path`, that are code as [`counted`] counts it: in a file that lands code, no test, blank line
+// or comment.
+#[must_use]
+pub fn code_lines(path: &str, text: &str) -> BTreeSet<usize> {
+    if !lands_code(path) || TESTS.is_match(path).unwrap_or(false) {
+        return BTreeSet::new();
+    }
+    let blocks = test_blocks(text);
+    let numbered = (1..).zip(text.lines());
+    numbered
+        .filter(|(n, line)| {
+            is_code(path, line) && !blocks.iter().any(|(a, b)| (*a..=*b).contains(n))
+        })
+        .map(|(n, _)| n)
+        .collect()
 }
 
 // What git prints for `words`, None where it failed: read as "", a failure would be a change of no lines.

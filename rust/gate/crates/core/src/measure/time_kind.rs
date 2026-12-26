@@ -214,7 +214,7 @@ pub const REPORTS: [Report; 28] = [
 
 // The subcommands of `l7r-gate measure` that state no time to a reader, or whose output a recipe or a recorded measurement reads.
 // PROCESS: `GATE_TIME_ATTRIBUTED.blocking_told_apart`
-pub const NO_TIME: [&str; 29] = [
+pub const NO_TIME: [&str; 30] = [
     "trials",
     "how-sure",
     "tasks-landed",
@@ -240,6 +240,7 @@ pub const NO_TIME: [&str; 29] = [
     "spent",
     "prompt-head",
     "usage-fill",
+    "bug-origins",
     "docs-audit",
     "reads",
     "hook-output",

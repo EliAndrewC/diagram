@@ -1,5 +1,9 @@
 # The measurements: time, tokens, builds, builders.
 
+# PROCESS: NEW_TASKS_COUNTED_BY_KIND.origins_backfilled
+bug-origins:    ## [project] which commit brought each bug that was mended, caught up from where the last run stopped and kept as a small file a mend under l7r-bug-origins/<day>/ of the shared git directory; run it when the data is wanted, never at a filing or a mend (529 T14)   [SINCE=<YYYY-MM-DD>, the first time]
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure bug-origins $(if $(SINCE),--since "$(SINCE)",)
+
 fix-yield:      ## [project] did each tooling fix save what it was meant to: its measure's rate before its ruling and since it was made (feature 385 T119)   F=<feature>
 	@if [ -z "$(F)" ]; then printf 'make fix-yield: F=<feature> is required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure fix-yield "$(F)" --root "$$(git rev-parse --show-toplevel)"

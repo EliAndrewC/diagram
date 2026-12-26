@@ -7,6 +7,7 @@ Paths are under `src/`.
 |---|---|
 | `measure/audit.rs`, `audit/` | `make audit`: gate runs and bypasses, guard firings, claims |
 | `measure/gatecost.rs`, `runstats.rs`, `push_check_times.rs` | what a target, a failing gate or the push's checks cost |
+| `measure/bug_origins.rs`, `bug_origins/` | `make bug-origins`: which commit brought each bug mended; `fixes.rs` the window's mends, `blame.rs` who wrote their lines, `read.rs` the small model's read |
 | `measure/work_budget_review.rs` | `make work-budget-review`, the push's ratchet on counted work |
 | `measure/maps_moved.rs` | whether a change moved a map's drawing |
 | `measure/tier_findings.rs` | `make tier-findings` |

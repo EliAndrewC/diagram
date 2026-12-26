@@ -31,6 +31,7 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 | `make review-yield` | each review check's passes, findings acted on, dismissed or deferred, findings its author missed, hours and tokens | `rust/gate/crates/measure_session/src/measure/review_yield.rs` |
 | `make reviewer-calibration` | each reviewer's calibration, one measure for every reviewer: runs, pass rate, wording-only fixes, capped rounds | `rust/gate/crates/review_ledger/src/reviews/calibration.rs` |
 | `make tier-findings` | the tier review's findings a class at a time, and how many a dependent had to change for | `rust/gate/crates/measure/src/measure/tier_findings.rs` |
+| `make bug-origins` | which commit brought each bug that was mended, and whether that change had a plan review: a small file a mend, caught up from the last run (`SINCE=<day>` the first time) | `rust/gate/crates/measure/src/measure/bug_origins.rs` |
 | `make pre-review-figures` | the builder pre-review trial's five figures over a window: follow-up tasks filed and tier-review findings a landed change, changes reaching main an hour, builder wall minutes and tokens a task | `rust/gate/crates/measure_session/src/measure/pre_review.rs` |
 | `make fix-yield` | is each tooling fix doing anything: its tools' uses, interventions and likely misfires since the fix was made, read as too new to say, doing something, no outcome record, record too new, or doing nothing | `rust/gate/crates/measure_session/src/measure/fix_yield.rs` |
 
