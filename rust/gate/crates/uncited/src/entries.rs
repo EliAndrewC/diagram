@@ -262,6 +262,17 @@ pub fn cite(root: &Path, key: &str) -> Result<PathBuf> {
     Ok(dest)
 }
 
+// Whether the text holds this URL whole: `.../detail_21` does not hold `.../detail_2`. Punctuation right after it is the sentence's.
+fn holds_url(text: &str, raw: &str) -> bool {
+    text.match_indices(raw).any(|(at, _)| {
+        text[at + raw.len()..]
+            .trim_start_matches(|c| ").,;:".contains(c))
+            .chars()
+            .next()
+            .is_none_or(|c| c.is_whitespace() || "<>\"'".contains(c))
+    })
+}
+
 // The key of the uncited entry whose text holds this URL, if there is one.
 //
 // # Errors
@@ -269,7 +280,7 @@ pub fn cite(root: &Path, key: &str) -> Result<PathBuf> {
 pub fn entry_holding(root: &Path, raw: &str) -> Result<Option<String>> {
     for f in entries(&base(root).join(UNCITED)) {
         let name = name_of(&f);
-        if numbered_html(&name) && read_text(&f)?.contains(raw) {
+        if numbered_html(&name) && holds_url(&read_text(&f)?, raw) {
             let stem = name.strip_suffix(".html").unwrap_or(&name);
             return Ok(Some(
                 stem.split_once('-')
@@ -290,13 +301,8 @@ pub fn requeue(root: &Path, raw: &str) -> Result<Option<String>> {
     let hit = drop_verdicts(root, raw)?;
     let key = entry_holding(root, raw)?.filter(|k| !k.is_empty());
     if let Some(k) = &key {
-        for f in entries(&base(root).join(UNCITED)) {
-            let name = name_of(&f);
-            if name.as_bytes().first().is_some_and(u8::is_ascii_digit)
-                && name.ends_with(&format!("-{k}.html"))
-            {
-                crate::remove_file(&f)?;
-            }
+        for f in entry_files(&base(root).join(UNCITED), k) {
+            crate::remove_file(&f)?;
         }
     }
     if !hit && key.is_none() {
@@ -344,7 +350,7 @@ pub fn merge(root: &Path, key: &str, into: &str) -> Result<PathBuf> {
     let mut mine = Vec::new();
     for x in read(root, KEPT)? {
         let raw = field(&x, "raw")?;
-        if text.contains(&raw) {
+        if holds_url(&text, &raw) {
             mine.push(raw);
         }
     }

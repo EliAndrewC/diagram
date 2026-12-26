@@ -241,6 +241,47 @@ fn requeue_merge_and_the_entry_holding_a_url() {
     assert!(entry_holding(w.root(), "x").is_err());
 }
 
+// Catches a requeue that also deletes the entry whose key ends in the requeued page's key, or that takes the entry of a page whose URL
+// only opens with the requeued one.
+#[test]
+fn requeue_removes_the_entry_of_its_own_page_alone() {
+    let w = W::new("entries-requeue-own");
+    w.lines(
+        KEPT,
+        &[json!({"url": "k.org/w/1", "raw": "https://k.org/w/1"})],
+    );
+    w.uncited(
+        "0100-okinohata-suitengu.html",
+        "<p>x (https://k.org/w/1_(a))</p>",
+    );
+    w.uncited("0200-suitengu.html", "<p>x (https://k.org/w/1).</p>");
+    assert_eq!(
+        requeue(w.root(), "https://k.org/w/1").unwrap().as_deref(),
+        Some("suitengu")
+    );
+    let left = w.root().join(UNCITED).join("0100-okinohata-suitengu.html");
+    assert!(left.exists());
+    assert!(!w.root().join(UNCITED).join("0200-suitengu.html").exists());
+    assert_eq!(entry_holding(w.root(), "https://k.org/w/1").unwrap(), None);
+}
+
+// Catches a merge that marks as a duplicate a kept page whose URL only opens the retired entry's own.
+#[test]
+fn merge_moves_the_pages_of_its_own_entry_alone() {
+    let w = W::new("entries-merge-own");
+    w.lines(
+        KEPT,
+        &[
+            json!({"url": "k.org/2", "raw": "https://k.org/2"}),
+            json!({"url": "k.org/21", "raw": "https://k.org/21"}),
+        ],
+    );
+    w.uncited("0100-k21.html", "<p>x (https://k.org/21)</p>");
+    merge(w.root(), "k21", "src-a").unwrap();
+    assert!(w.read(KEPT).contains("https://k.org/2\""));
+    assert!(!w.read(KEPT).contains("https://k.org/21"));
+}
+
 #[test]
 fn retire_cited_leaves_the_works_cited_with_its_state() {
     let w = W::new("entries-retire");
