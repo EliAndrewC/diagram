@@ -136,7 +136,11 @@ pub fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, String> {
         )));
     }
     match resolve_all(root, &unmerged, &lay.sha, Form::NoCommit)? {
-        Err(stops) => lay.logged(root, Applied::Conflict(left(&unmerged, &stops)), &unmerged),
+        Err(stops) => {
+            // asked again: the archive's rule may have staged what it resolved before another path stopped
+            let still = index_paths(root)?.0;
+            lay.logged(root, Applied::Conflict(left(&still, &stops)), &unmerged)
+        }
         Ok(kept) => lay.ended(root, kept, &unmerged),
     }
 }
@@ -250,8 +254,8 @@ impl Lay {
     }
 }
 
-// Every path a stopped apply leaves unmerged, each with why. The rules resolve all of a pick's conflicts or none, so a path its rule
-// would resolve is left with the rest, and that is said. A stop that names no unmerged path (a rule's own error, such as the archive
+// Every path a stopped apply leaves unmerged, each with why. The rules resolve all of a pick's conflicts or none (but the archive's, whose
+// staged paths are no longer among `unmerged`), so a path its rule would resolve is left with the rest, and that is said. A stop that names no unmerged path (a rule's own error, such as the archive
 // rule's failed git call) is said whole after them: without it every path would read as one its rule would resolve, and the cause of
 // the stop would not be told.
 #[must_use]
@@ -309,7 +313,7 @@ pub fn told(root: &Path, commit: &str, applied: &Applied, said: &mut Said) -> i3
             0
         }
         Applied::Conflict(stops) => {
-            said.warn(&format!("carry: STOPPED - {short} is applied onto {tree} uncommitted, with a conflict this command does not resolve - nothing was resolved, every path left unmerged: {} - resolve each, `git -C {tree} add -- <path>`, and nothing to continue or commit (the no-commit form's caller commits)\n", stops.join(", ")));
+            said.warn(&format!("carry: STOPPED - {short} is applied onto {tree} uncommitted, with a conflict this command does not resolve - the paths left unmerged: {} - resolve each, `git -C {tree} add -- <path>`, and nothing to continue or commit (the no-commit form's caller commits)\n", stops.join(", ")));
             2
         }
         Applied::Refused(why) => {

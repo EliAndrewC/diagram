@@ -333,7 +333,7 @@ fn a_tasks_conflict_that_is_not_both_sides_adding_stops() {
     assert_eq!(code, 2);
     has(
         &err,
-        "specs/open/features/452-y/tasks.md (added or deleted by one side)",
+        "specs/open/features/452-y/tasks.md (added by both sides, with no base to merge from)",
     );
     // a plan review's record stands outside git: one that a commit still carries has no rule, and is left to a person by name
     let (_dir, root, builder) = trees("carry-review");
@@ -754,6 +754,68 @@ mod rolled_twice;
 mod spec;
 mod tasks_union;
 mod union;
+
+// Would catch: a stop's words naming a side that did nothing, or saying one side did what both did.
+#[test]
+fn a_file_a_stage_lacks_is_said_by_what_the_sides_did() {
+    assert_eq!(super::lacking([false, true, true]), super::BOTH_ADDED);
+    assert_eq!(super::lacking([true, false, false]), super::BOTH_GONE);
+    for one in [
+        [true, true, false],
+        [true, false, true],
+        [false, true, false],
+        [false, false, true],
+    ] {
+        assert_eq!(super::lacking(one), super::ONE_SIDE, "{one:?}");
+    }
+    // a tasks.md the clone deleted and the builder edited
+    let (_dir, root, builder) = trees("carry-deleted");
+    commit(&builder, "b", &[(TASKS_MD, &with_line("T269"))]);
+    git(&root, &["rm", "-q", "--", TASKS_MD]);
+    git(&root, &["commit", "-qm", "c"]);
+    let (code, _, err) = carried(&root, &builder);
+    assert_eq!(code, 2);
+    has(
+        &err,
+        &format!("{TASKS_MD} (added or deleted by one side) - nothing was resolved\n"),
+    );
+}
+
+// Would catch: a stop that says nothing was resolved, where the archive's rule has already written and staged its index.
+#[test]
+fn a_stop_names_what_the_archive_s_rule_had_staged() {
+    let (_dir, root, builder) = trees("carry-archive-staged");
+    archive_beside_code(&root, &builder);
+    let (code, _, err) = carried_by_every_rule(&root, &builder);
+    assert_eq!(code, 2);
+    has(
+        &err,
+        &format!(") - its rule already resolved and staged {ARCHIVE}\n"),
+    );
+    assert!(!err.contains("nothing was resolved"), "{err}");
+    assert_eq!(
+        git(&root, &["diff", "--name-only", "--diff-filter=U"]),
+        "rust/lib.rs"
+    );
+}
+
+const ARCHIVE: &str = "specs/open/features/451-x/archive/index.json";
+
+// Two sides that conflict in a feature's archive index, whose rule runs first, and in a code file no rule resolves.
+fn archive_beside_code(root: &Path, builder: &Path) {
+    let side = |tree: &Path, v: u8, code: &str| {
+        let index = format!("{{\"parts\": {{}}, \"v\": {v}}}\n");
+        commit(tree, "a side", &[(ARCHIVE, &index), ("rust/lib.rs", code)]);
+    };
+    commit(
+        root,
+        "the base",
+        &[(ARCHIVE, "{\"parts\": {}, \"v\": 0}\n")],
+    );
+    git(builder, &["merge", "-q", "--ff-only", "main"]);
+    side(builder, 1, "fn builder() {}\n");
+    side(root, 2, "fn clone() {}\n");
+}
 
 // An archive whose index is not JSON cannot be read by the rule: the whole resolution stops on it, and nothing is resolved.
 #[test]

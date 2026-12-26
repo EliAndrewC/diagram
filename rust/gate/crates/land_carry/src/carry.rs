@@ -74,7 +74,7 @@ use std::path::Path;
 use l7r_gate_core::{blobs, Reply};
 use l7r_records::features::marks;
 
-use super::unfinished::{git, git_dir, lines, refusals};
+use super::unfinished::{git, git_dir, index_paths, lines, refusals};
 
 mod added;
 pub mod apply;
@@ -122,11 +122,15 @@ const USAGE: &str =
 // The arguments that continue a stopped pick with no editor opened.
 const CONTINUE: &str = "-c core.editor=true cherry-pick --continue";
 
-// The two stops no rule of the carry can lift. This one: a file no rule names that is no text, or that one of the three stages lacks.
-// [`ONE_SIDE`]: a file with a rule that a stage lacks, since a side deleted it or it was added after the base. Every other stop is a rule's, and may pass on another pair of sides.
+// The stops no rule of the carry can lift. This one: a file no rule names that is no text, or that one of the three stages lacks.
+// The next three: a file with a rule that a stage lacks, said by which stages stand ([`lacking`]). Every other stop is a rule's, and may pass on another pair of sides.
 pub const NO_RULE: &str = "a file the carry has no rule for";
 // See [`NO_RULE`].
 pub const ONE_SIDE: &str = "added or deleted by one side";
+// See [`NO_RULE`].
+pub const BOTH_ADDED: &str = "added by both sides, with no base to merge from";
+// See [`NO_RULE`]. Git leaves the base alone at a path that each side moved to another name.
+pub const BOTH_GONE: &str = "moved or deleted by both sides";
 // The stop of a file that no other rule takes, where its conflict is not one side's added lines holding the other's
 // ([`added::held_only`]). It is a rule's stop, which another pair of sides may pass.
 pub const NOT_HELD: &str =
@@ -215,8 +219,19 @@ pub(super) fn kept_at(root: &Path, sha: &str) -> Result<Vec<l7r_lane::task_refs:
 struct Unmerged {
     // Each path's base, ours and theirs, for a path all three stages stand of.
     sides: HashMap<String, Vec<String>>,
+    // Why every other path stops, by the stages it lacks ([`lacking`]).
+    lacks: HashMap<String, &'static str>,
     // The paths of git's union merge.
     union: HashSet<String>,
+}
+
+// Why a path stops that lacks a stage, by which of its base, ours and theirs stand.
+fn lacking(stand: [bool; 3]) -> &'static str {
+    match stand {
+        [false, true, true] => BOTH_ADDED,
+        [true, false, false] => BOTH_GONE,
+        _ => ONE_SIDE,
+    }
 }
 
 impl Unmerged {
@@ -225,7 +240,12 @@ impl Unmerged {
         let names: Vec<String> = paths.iter().flat_map(stages).collect();
         let texts = l7r_gate_plan::plan::blobs(root, &names);
         let sides = paths.iter().zip(texts.chunks_exact(3));
+        let lacks = sides
+            .clone()
+            .filter(|(_, of)| of.iter().any(Option::is_none))
+            .map(|(p, of)| ((*p).clone(), lacking([0, 1, 2].map(|n| of[n].is_some()))));
         Ok(Self {
+            lacks: lacks.collect(),
             sides: sides
                 .filter_map(|(p, of)| {
                     Some(((*p).clone(), of.iter().cloned().collect::<Option<_>>()?))
@@ -264,7 +284,10 @@ fn resolved(
     }
     let sides = match read.sides.get(path) {
         Some(sides) if !(none && sides.iter().any(|t| t.contains('\0'))) => sides.clone(),
-        _ => return Err(if none { NO_RULE } else { ONE_SIDE }.to_owned()),
+        _ => {
+            let lacks = read.lacks.get(path).filter(|_| !none);
+            return Err((*lacks.unwrap_or(&NO_RULE)).to_owned());
+        }
     };
     // two hand-ins' first ticks each add the pointer line to tasks.md: laid on all three sides, they differ in their boxes alone
     let sides = if tasks_md(path) {
@@ -554,13 +577,23 @@ fn carried_by(
             why: pick::Stop::Unresolved(stops),
             conflicted,
         } => {
-            let code = stopped(
-                said,
-                &format!(
-                    "a conflict this command does not resolve, in {} - nothing was resolved",
-                    stops.join(", ")
-                ),
-            )?;
+            // the archive's rule runs first, and may have staged what it resolved before another path stopped
+            let still = index_paths(root)?.0;
+            let staged: Vec<&str> = conflicted
+                .iter()
+                .filter(|p| !still.contains(p))
+                .map(String::as_str)
+                .collect();
+            let done = if staged.is_empty() {
+                "nothing was resolved".to_owned()
+            } else {
+                format!("its rule already resolved and staged {}", staged.join(", "))
+            };
+            let what = format!(
+                "a conflict this command does not resolve, in {} - {done}",
+                stops.join(", ")
+            );
+            let code = stopped(said, &what)?;
             logged(code, &conflicted)
         }
         pick::Picked::Stopped {

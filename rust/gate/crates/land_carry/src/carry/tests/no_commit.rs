@@ -9,7 +9,7 @@ use super::super::super::tests::has;
 use super::super::super::unfinished::asked;
 use super::super::apply::{apply, left, verified, Applied};
 use super::super::Form;
-use super::{cli, commit, git, trees, with_line, TASKS_MD};
+use super::{archive_beside_code, cli, commit, git, trees, with_line, ARCHIVE, TASKS_MD};
 
 // The exit, stdout and stderr of the no-commit apply of `from`'s HEAD onto `root` through the command line.
 fn applied(root: &Path, from: &Path) -> (i32, String, String) {
@@ -284,7 +284,7 @@ fn a_code_conflict_is_left_in_the_tree_named_and_verified_once_resolved_by_hand(
     has(&err, "carry: STOPPED - ");
     // the refusal must name tasks.md beside rust/lib.rs, the one path no rule resolves: the rules resolve all or none, so tasks.md
     // is left unmerged too
-    has(&err, " uncommitted, with a conflict this command does not resolve - nothing was resolved, every path left unmerged: rust/lib.rs (a line that is not prose: `fn a() {}`), specs/open/features/451-x/tasks.md (its rule would resolve it; left with the rest) - resolve each, `git -C ");
+    has(&err, " uncommitted, with a conflict this command does not resolve - the paths left unmerged: rust/lib.rs (a line that is not prose: `fn a() {}`), specs/open/features/451-x/tasks.md (its rule would resolve it; left with the rest) - resolve each, `git -C ");
     has(
         &err,
         "add -- <path>`, and nothing to continue or commit (the no-commit form's caller commits)\n",
@@ -784,5 +784,21 @@ fn a_stop_naming_no_unmerged_path_is_said_after_the_paths() {
             "b.md (no rule merges it)",
             "git mv -- x y failed: fatal: conflicted",
         ]
+    );
+}
+
+// Would catch: a stopped apply that lists as left, or as unresolved, an archive index its rule had already staged.
+#[test]
+fn a_stopped_apply_lists_only_the_paths_still_unmerged() {
+    let (_dir, root, builder) = trees("apply-archive-staged");
+    archive_beside_code(&root, &builder);
+    let (code, _, err) = applied(&root, &builder);
+    assert_eq!(code, 2);
+    has(&err, " - the paths left unmerged: rust/lib.rs (");
+    assert!(!err.contains("nothing was resolved"), "{err}");
+    assert!(!err.contains(ARCHIVE), "{err}");
+    assert_eq!(
+        git(&root, &["diff", "--name-only", "--diff-filter=U"]),
+        "rust/lib.rs"
     );
 }
