@@ -4,7 +4,7 @@
 <!-- PROCESS: FOLDER_GUIDE_IS_AN_INDEX.given_where_names_do_not_tell -->
 <!-- PROCESS: DOCS_IN_ONE_TREE_BY_KIND.one_tree_nested_by_kind -->
 Each folder below has its own index: read it before you write there, and add a line to it with a new file. A folder with the name of
-an `.md` beside it (`gm-rulings/` beside `gm-rulings.md`) holds that file's parts, listed in the file. A document points to what
+an `.md` beside it (`process/reviewer-notes/` beside `process/reviewer-notes.md`) holds that file's parts, listed in the file. A document points to what
 another holds and does not copy it.
 
 - `guidance/` - how to keep the research record (`research/`).
@@ -15,4 +15,7 @@ another holds and does not copy it.
   write, the review ledger among them, are in `.tooling/logs/`.
 - `settings/` - the switches, policies, baselines and exemptions the tools read.
 - `generated/` - what a tool writes; never edited by hand.
-- `gm-rulings.md` - rulings of the GM's that no feature's `request.md` holds.
+
+<!-- PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.words_kept_at_one_home -->
+A ruling of the GM's that no `request.md` holds goes in the feature then at work, `rulings-<YYYY-MM-DD>.md` by the day he gave it, and
+the decision it bears on names that file.

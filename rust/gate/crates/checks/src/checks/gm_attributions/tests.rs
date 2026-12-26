@@ -53,13 +53,12 @@ fn an_attribution_with_no_record_is_refused_where_it_stands() {
 #[test]
 fn a_pointer_that_resolves_backs_it_and_one_that_does_not_is_named() {
     let root = tree("gma-ptr");
-    put(&root, PAGE, "<!-- the GM's ruling (specs/open/features/001-a/request.md) -->\n<!-- GM, 2026-08-11 (docs/gm-rulings.md) -->\n");
+    put(&root, PAGE, "<!-- the GM's ruling (specs/open/features/001-a/request.md) -->\n<!-- GM, 2026-08-11 (specs/open/features/002-b/gm-review.jsonl) -->\n");
     put(
         &root,
         RUST,
         "//     square - CANON: the GM ruled it, specs/open/features/002-b/gm-review.jsonl\n",
     );
-    put(&root, "docs/gm-rulings.md", "x");
     put(&root, "specs/open/features/002-b/gm-review.jsonl", "{}");
     let out = run(&root, &[]);
     assert_eq!(out.code, 1);
@@ -111,24 +110,20 @@ fn a_pointer_that_resolves_backs_it_and_one_that_does_not_is_named() {
     }
 }
 
-// `docs/gm-rulings.md` is split into a head and `docs/gm-rulings/part-N.md`: a part that exists backs it, one that does not is named.
+// Would catch: the folder of rulings deleted by 503 T73 still taken as a record of his words, so a new pointer at it would pass and
+// lead its reader to nothing.
 // Asserts GM_ATTRIBUTION_NAMES_HIS_WORDS.record_named.
 #[test]
-fn a_part_of_the_split_rulings_file_backs_it() {
+fn the_deleted_rulings_folder_backs_nothing() {
     let root = tree("gma-part");
-    put(
-        &root,
-        PAGE,
-        "<!-- the GM's ruling (docs/gm-rulings/part-2.md) -->\n",
-    );
     put(&root, RUST, "");
-    let out = run(&root, &[]);
-    assert_eq!(out.code, 1);
-    assert!(out
-        .stderr
-        .contains("(docs/gm-rulings/part-2.md does not exist)"));
-    put(&root, "docs/gm-rulings/part-2.md", "his words");
-    assert_eq!(run(&root, &[]).code, 0);
+    for old in ["docs/gm-rulings.md", "docs/gm-rulings/part-2.md"] {
+        put(&root, PAGE, &format!("<!-- the GM's ruling ({old}) -->\n"));
+        put(&root, old, "his words");
+        let out = run(&root, &[]);
+        assert_eq!(out.code, 1, "{old}");
+        assert!(out.stderr.contains("rulings-YYYY-MM-DD.md"), "{old}");
+    }
 }
 
 // The GM's verbatim words also stand in a feature's dated rulings file; a file that quotes him second-hand backs nothing.

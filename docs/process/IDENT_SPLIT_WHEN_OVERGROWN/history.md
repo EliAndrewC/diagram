@@ -2,7 +2,7 @@
 
 - **Weighed**: how to record the GM's three questions about where a concern belongs (479 FR-014, plan D23), and what to say of
   each while it has no process (479 FR-015). Both come from the GM's words of 2026-12-07
-  (`specs/479-process-idents/request.md`; RN-096 in `docs/gm-rulings/part-12.md` is the same passage, shortened).
+  (`specs/479-process-idents/request.md`; RN-096 in `F503/rulings-2026-12-07.md` is the same passage, shortened).
 - **Taken**: an ident a question, this one holding `overgrown_split`, `session_judges` and `first_case_writes_procedure`, for the
   reasons `why.md` gives; and, for what a split involves, `successors_named` and `citations_moved`, which carry on the convention
   for any retired ident (479 FR-007, the session's choice and not the GM's). Its trigger is the first case that arises, its

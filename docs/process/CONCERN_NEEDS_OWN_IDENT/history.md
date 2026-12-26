@@ -2,7 +2,7 @@
 
 - **Weighed**: how to record the GM's three questions about where a concern belongs (479 FR-014, plan D23), and what to say of
   each while it has no process (479 FR-015). Both come from the GM's words of 2026-12-07
-  (`specs/479-process-idents/request.md`; RN-096 in `docs/gm-rulings/part-12.md` is the same passage, shortened, without his
+  (`specs/479-process-idents/request.md`; RN-096 in `F503/rulings-2026-12-07.md` is the same passage, shortened, without his
   reason for starting with no process).
 - **Taken**: an ident a question, this one holding `own_ident_given`, `session_judges` and `first_case_writes_procedure`, for the
   reasons `why.md` gives; `changed_rule_new_ident`, already the convention (479 FR-007, the session's choice and not the GM's),

@@ -7,7 +7,7 @@
 - **Rejected**: a process pattern: `pgrep -f "[m]ake done"` finds the shell that searches.
 - **Rejected**: a token escape: a Stop payload carries no command to hold one; it was tried, and a test caught it.
 - **Taken**: `unwatched_refused`, `runs_by_tree` and the release by a second end of the turn (`once_per_root`), for the reasons why.md
-  gives. The GM asked that day for a hook that holds the turn; no feature, task or `docs/gm-rulings.md` entry records his words, the
+  gives. The GM asked that day for a hook that holds the turn; no feature, task or dated rulings file records his words, the
   commit's message their one record.
 - **Reopens**: a run that failed unread after its session's turn had ended.
 - **Measurements**:
@@ -138,7 +138,7 @@
 ## The label: `CONVENTION`, or `RULED` (2026-12-19, 495 T46)
 
 - **Weighed**: `CONVENTION`, given by 481 T08 because no record of the GM's words was found in a `request.md` or
-  `docs/gm-rulings.md` (commit b1adb545a2: its message, and the `decision.md` it wrote here), against `RULED`.
+  a dated rulings file (commit b1adb545a2: its message, and the `decision.md` it wrote here), against `RULED`.
 - **Rejected**: `CONVENTION`: commit 12755772c8's message holds his words on the hook, and 246's `request.md` his approval of its
   second question.
 - **Taken**: `RULED`.

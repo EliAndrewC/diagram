@@ -200,7 +200,7 @@ ruling. The five tests above and KEEP / CUT / REWRITE are for a draft; they do n
    means the record has already answered honestly, a GROUNDS note means nothing was owed, an UNRESEARCHED label means no
    search has run yet (feature 451 T236: a research question for the backlog, never one for the GM). Only the first is silence.
    A rule the draft calls the GM's ("your ruling", "GM 2026-09-05") is verified like any norm: find his quoted words in
-   a `specs/open/features/*/request.md` or its `request/` parts, an `**Approved**:` line, a spec or `docs/gm-rulings.md`. A docstring or doc that says "GM
+   a `specs/open/features/*/request.md` or its `request/` parts, an `**Approved**:` line, a spec or a feature's dated `rulings-<YYYY-MM-DD>.md`. A docstring or doc that says "GM
    ruling" is not enough - sessions have labeled their own choices rulings (2026-10-19: a cited "GM ruling" against
    deleting stale bytecode was, per 184's spec, never asked for). Unfound, the item is REWRITE
    to "an earlier session chose this".

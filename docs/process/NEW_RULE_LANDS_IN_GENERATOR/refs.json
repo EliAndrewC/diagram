@@ -20,6 +20,7 @@
     "docs/process/LEGACY_MAPS_FROZEN/history.md",
     "docs/process/LEGACY_MAPS_FROZEN/refs.json",
     "docs/process/approach-checklist.md",
+    "docs/records/review-ledger/2026-12-148.md",
     "pool/CONVERSION.md"
   ],
   "names": [
@@ -30,10 +31,6 @@
     {
       "file": "docs/process/NEW_RULE_LANDS_IN_GENERATOR/CLAUDE.md",
       "name": "pool/legacy"
-    },
-    {
-      "file": "docs/process/NEW_RULE_LANDS_IN_GENERATOR/history.md",
-      "name": "docs/gm-rulings/part-3.md"
     },
     {
       "file": "docs/process/NEW_RULE_LANDS_IN_GENERATOR/history.md",

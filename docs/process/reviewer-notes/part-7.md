@@ -21,7 +21,7 @@ stale merge of the plan's review record, a real conflict with T126's amendment o
 push to a landing a builder's hand-in started behind the hold; it landed at 19:27Z, over two hours from finished code.
 
 For the rest of that session his second message made an expedite: stop the lane at once, carry, the change's own crates' tests,
-push on the gate guard's recorded escape, the full gate afterwards and fix forward (`docs/gm-rulings.md`). What the reviewer's
+push on the gate guard's recorded escape, the full gate afterwards and fix forward (`F461/request.md`). What the reviewer's
 build owes, by his third: an officially supported expedited route - a small change set cherry-picked straight to `develop`
 and/or `main` as needed - with its own record; and for the reviewer to watch: how often it is used, whether each use was a good
 idea, and whether cases where it was NOT used would have gained much from it.

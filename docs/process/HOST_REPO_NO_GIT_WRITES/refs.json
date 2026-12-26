@@ -82,6 +82,8 @@
     "docs/records/measurements/2026-12-24/citation-trials/HOST_REPO_NO_GIT_WRITES.md",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
+    "docs/records/review-ledger/2026-12-123.md",
+    "docs/records/review-ledger/2026-12-124.md",
     "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
     "rust/guard/tree_rules/src/guards/repo_safety_hooks/host.rs",
     "rust/guard/tree_rules/src/guards/repo_safety_hooks/host/tests.rs",

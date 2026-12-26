@@ -23,7 +23,7 @@
   ended, older than the proof of life, were missed by both of the session's attempts, by process age and by name.
 - **Rejected**: holding the turn: the loop does no harm.
 - **Taken**: `dead_waiter_reported`, its own ancestry set aside by pid, for the reasons why.md gives. Dated to the GM, who
-  found the three in his status line; no feature, task or `docs/gm-rulings.md` entry records his words, the commit's
+  found the three in his status line; no feature, task or dated rulings file records his words, the commit's
   message its one record.
 - **Reopens**: a dead producer's waiter left unreported, or a live one reported.
 
@@ -56,7 +56,7 @@
 - **Weighed**: the stall checks at a turn's end, against a ceiling in every permitted wait's own condition.
 - **Rejected**: the stall checks alone: they run only at a turn's end, which a session idle on the wait never reaches.
 - **Taken**: `wait_ceiling`, 90 minutes, its size given by no source, a GUESS. The GM approved both that day in no feature,
-  task or `docs/gm-rulings.md` entry, the commit's message their record; the make-run scoping of the same commit is
+  task or dated rulings file, the commit's message their record; the make-run scoping of the same commit is
   `NO_POLLING`'s.
 - **Reopens**: a wait timed out whose producer was still working toward its line, or a refused pattern that could not have
   found its own shell.

@@ -62,7 +62,7 @@
 - **Weighed**: the escape skipping the self-match correction, as it did, against correcting the pattern on the escaped path too.
 - **Rejected**: skipping it: an escaped waiter on a detached page-check carried a literal `pgrep -f`, matched its own shell and
   looped for hours on a gate that had finished in 7 s.
-- **Taken**: `escape_still_corrects`, ruled by the GM the same day in no feature, task or `docs/gm-rulings.md` entry, the
+- **Taken**: `escape_still_corrects`, ruled by the GM the same day in no feature, task or dated rulings file, the
   commit's message its one record; every literal pattern bracketed, not the first, and both
   firings logged (`poll-ok`, `escaped-self-match`).
 - **Reopens**: an escaped wait that a correction breaks.
@@ -72,7 +72,7 @@
 - **Weighed**: the bracket form alone, against counting only the asking tree's runs.
 - **Rejected**: the bracket alone: a bracketed `[m]ake done` matched other sessions' gates and held a waiter six hours past its
   own failed gate.
-- **Taken**: `make_waits_scoped`, approved by the GM that day in no feature, task or `docs/gm-rulings.md` entry, the commit's
+- **Taken**: `make_waits_scoped`, approved by the GM that day in no feature, task or dated rulings file, the commit's
   message its one record; 12 suite cases, red without it.
 - **Reopens**: a make wait in the asking tree that `own-make` misses.
 
@@ -83,8 +83,8 @@
   scoped too.
 - **Rejected**: the old count: a waiter that launched `setsid nohup make map GEN=pool/...` and waited on it in the same command
   counted its own launching shell, in the asking tree, as the run, and waited four hours past a roll that had finished.
-- **Taken**: `make_waits_scoped` as why.md gives it, approved by the GM that day in no feature, task or `docs/gm-rulings.md`
-  entry, the commit and `_own-make.sh`'s comment its record.
+- **Taken**: `make_waits_scoped` as why.md gives it, approved by the GM that day in no feature, task or dated rulings
+  file, the commit and `_own-make.sh`'s comment its record.
 - **Reopens**: a make run in the asking tree whose first argument is not make, missed.
 
 ## A periodic report: a backgrounded watcher, or a cron; a `sleep` anywhere, or in a loop (2026-09-30, 295 items 5 and 7)

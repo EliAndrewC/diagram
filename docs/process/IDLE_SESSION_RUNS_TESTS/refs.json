@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/gm-rulings/part-1.md",
-      "citation": "<!-- PROCESS: IDLE_SESSION_RUNS_TESTS.arming_off -->"
-    },
-    {
       "file": "docs/process/switches.md",
       "citation": "<!-- PROCESS: IDLE_SESSION_RUNS_TESTS.own_record -->"
     },
@@ -92,7 +88,6 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-110.md",
-    "docs/gm-rulings/part-1.md",
     "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
     "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
     "docs/process/audits/citation-trials/522-T71.md",
@@ -116,14 +111,6 @@
     "tests/hooks/test-idle-tests-hooks.sh"
   ],
   "names": [
-    {
-      "file": "docs/process/IDLE_SESSION_RUNS_TESTS/history.md",
-      "name": "docs/gm-rulings"
-    },
-    {
-      "file": "docs/process/IDLE_SESSION_RUNS_TESTS/history.md",
-      "name": "docs/gm-rulings.md"
-    },
     {
       "file": "docs/process/IDLE_SESSION_RUNS_TESTS/history.md",
       "name": "136 T01"
@@ -182,10 +169,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/gm-rulings/part-1.md",
-      "rule": "IDLE_SESSION_RUNS_TESTS.arming_off"
-    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "IDLE_SESSION_RUNS_TESTS.arming_off"

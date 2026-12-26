@@ -45,7 +45,7 @@ piece of map work, and has no lighter way of its own.
 
 ## 2. Has the GM ruled on this, and where are his words?
 
-- **SETTLED BY**: one search of his rulings (`docs/gm-rulings/`), of the feature's `request.md` and of the comment beside the code: the
+- **SETTLED BY**: one search of his rulings (the features' dated `rulings-<YYYY-MM-DD>.md` files), of the feature's `request.md` and of the comment beside the code: the
   words searched for, and what they found. Where the code says he ruled, his own words, with their date.
 - **DEEPER WHEN**: the code or a page says he ruled and his words are not found, or they are about something near this and not this. Then
   read the passage whole and say what it does cover. If it does not cover this, it is not a ruling: say so where the claim is made, and

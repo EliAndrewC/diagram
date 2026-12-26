@@ -48,6 +48,8 @@
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
+    "docs/records/review-ledger/2026-12-122.md",
+    "docs/records/review-ledger/2026-12-123.md",
     "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs",
     "rust/guard/tree_rules/src/guards/gm_tree_hooks/tests.rs",
     "tests/hooks/test-gm-tree-hooks.sh"

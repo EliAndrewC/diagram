@@ -3,7 +3,7 @@
 - **Weighed**: the older maps mended by hand to meet a new rule on where threshing yards may stand, against the rule built into the
   scripts.
 - **Rejected**: mending them by hand: it pays for each rule on each map, and every engine change has then to leave the old maps as they
-  were. It is the cost the project exists to stop paying (`docs/gm-rulings/part-3.md`, "New rules land in the scripted path first").
+  were. It is the cost the project exists to stop paying (`F503/rulings-2026-08-13.md`, "New rules land in the scripted path first").
 - **Taken**: `generator_first`, `lag_recorded`, `inherited_on_conversion` and `live_map_not_excused`. The GM ruled it:
   `specs/503-top-level-tidy/rulings-2026-08-13.md`. The cost accepted with it is the one why.md's `lag_recorded`
   states.

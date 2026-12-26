@@ -16,7 +16,7 @@
   filed as 523 T68.
 - **Reopens**: an idle run that held up a session's own `make` or push, or two idle runs at once.
 
-## The runs switched off, and how much of them (2026-09-06; the GM's ruling, `docs/gm-rulings.md`, 2026-09-07)
+## The runs switched off, and how much of them (2026-09-06; the GM's ruling, `F503/rulings-2026-09-07.md`)
 
 - **Weighed**: the runs kept, against switched off; and the machinery deleted, against kept behind a constant. No task made the
   change: commit d4cf5c12fb did, at the GM's direction, and his reason is recorded with feature 207.
@@ -61,7 +61,7 @@
 - **Weighed**: the text brought to the code, as the round arbiter ruled on 2026-12-24 (`ask:IDLE_SESSION_RUNS_TESTS-drift`), against
   136 D10, which the GM accepted on 2026-08-28 (136 T99): "same HEAD, clean tree" and "a red is re-run only once something changed".
   Why a file git ignores is no change was searched for and found nowhere, as `why.md` says: in 136's `gm-request.md`, `plan.md`,
-  `spec.md` and `tasks.md`, `docs/gm-rulings/`, 207 and 185 (`ask:IDLE_SESSION_RUNS_TESTS-format-close`).
+  `spec.md` and `tasks.md`, the dated rulings files, 207 and 185 (`ask:IDLE_SESSION_RUNS_TESTS-format-close`).
 - **Taken**: `unchanged_skipped` stands as 136 D10 has it on both points, by the coordinating session's decision and the round arbiter's
   later accept with 136 D10 before it (`ask:IDLE_SESSION_RUNS_TESTS-drift-d10`); `Timer.skipped` is to follow, filed as 523 T68.
 - **Rejected**: the arbiter's first ruling, given without 136 D10, which was not in the drift bundle: on the red run, its ground was

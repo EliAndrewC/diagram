@@ -23,7 +23,7 @@ covers: rule: a landing waits for its claims round, run beside the gate; a check
 covers: rule: a killed runner's gate holding the lane's tree is waited out before the tree is brought (rust/gate/CLAUDE.md)
 covers: rule: an idle session waits a staggered 60 to 120 min, then runs make idle-tests behind one host-wide runner lock (docs/process/iteration-loop.md, rust/guard/shared/records/src/records.rs, docs/process/guards/CLAUDE.md)
 covers: rule: a dispatching agent waits in its own turn for its nested agent's reply (rust/gate/CLAUDE.md)
-covers: rule: a parked stage waits for the GM before any work starts (rust/parked/CLAUDE.md, docs/gm-rulings.md, docs/process/guards/CLAUDE.md)
+covers: rule: a parked stage waits for the GM before any work starts (rust/parked/CLAUDE.md, docs/process/guards/CLAUDE.md)
 covers: rule: while the research switch is deferred no search pass or page session starts unasked (docs/process/guards/CLAUDE.md, docs/guidance/research/research-doctrine.md)
 covers: rule: no engine edit while a map review this session launched is running (docs/process/guards/CLAUDE.md, l7r/diagram/CLAUDE.md)
 covers: rule: a page or pop-up is frozen while a check on it runs, and its checks wait for the decide verdict (docs/process/guards/CLAUDE.md, docs/process/feature-work.md)

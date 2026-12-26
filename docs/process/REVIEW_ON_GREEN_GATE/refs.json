@@ -205,10 +205,6 @@
   "names": [
     {
       "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
-      "name": "docs/gm-rulings.md"
-    },
-    {
-      "file": "docs/process/REVIEW_ON_GREEN_GATE/history.md",
       "name": "scripts/gates/review-tree.sh"
     },
     {

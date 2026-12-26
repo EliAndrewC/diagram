@@ -46,7 +46,7 @@
   share and the window are a GUESS.
 - **Measurements**:
   - `measurements/results/2026-12-24T08-24-05Z/` - of the 186 block texts standing at 496 T27's commit, 185 stand unchanged;
-    the other's words stand in `docs/gm-rulings/part-12.md`, its copy made a pointer by 496 T33. The guard fired 12 times from
+    the other's words stand in `F503/rulings-2026-12-07.md`, its copy made a pointer by 496 T33. The guard fired 12 times from
     2026-11-23: 4 refusals of a write to a block's file, 5 of the token with no reason and 3 escapes. Of the 7 files those 8
     token firings name, the 6 but `specs/479-process-idents/plan.md`, read as they stand now, hold no block, so the token is
     read where it opens nothing (filed as 522 T95).

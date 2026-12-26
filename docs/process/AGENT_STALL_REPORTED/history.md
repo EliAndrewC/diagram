@@ -53,7 +53,7 @@
 ## 2026-12-22: the rules named, the label corrected (502 T59)
 
 - **Weighed**: the old text was labeled a convention because no record of the GM's ask had been found in the requests or
-  `docs/gm-rulings.md`. 150 T33's task line and commit 0eada3a01c hold it.
+  the dated rulings files. 150 T33's task line and commit 0eada3a01c hold it.
 - **Taken**: the label `RULED` for the decision; its three limits stay GUESSes.
 - **Rejected**: keeping the label as a convention, since 150 T33's task line and commit 0eada3a01c hold the GM's ask.
 - **Reopens**: in the span of the last 50 landed tasks, more than 1 agent reported that then went on by itself, each

@@ -454,16 +454,8 @@
       "name": "rust/gate/crates/task_add/src/task_add/tests.rs"
     },
     {
-      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-11-26/plan-review-rounds/t308-class.py",
-      "name": "docs/gm-rulings.md"
-    },
-    {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-11-26/plan-review-rounds/t308-figures.py",
       "name": "research/questions"
-    },
-    {
-      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-11-26/plan-review-rounds/t308-results.md",
-      "name": "docs/gm-rulings.md"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-11-26/plan-review-rounds/t308-results.md",
@@ -476,10 +468,6 @@
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-11-26/plan-review-rounds/t308-results.md",
       "name": "451 T337"
-    },
-    {
-      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/measurements/2026-11-26/plan-review-rounds/t308-rounds-table.md",
-      "name": "docs/gm-rulings.md"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/why.md",

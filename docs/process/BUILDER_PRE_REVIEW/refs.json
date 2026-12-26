@@ -497,10 +497,6 @@
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-6.md",
-      "name": "docs/gm-rulings.md"
-    },
-    {
-      "file": "docs/process/BUILDER_PRE_REVIEW/measurements/2026-11-28/review-blocks-classified/results/part-6.md",
       "name": "rust/gate/crates/arbiter/src/arbiter/fixes.rs"
     },
     {

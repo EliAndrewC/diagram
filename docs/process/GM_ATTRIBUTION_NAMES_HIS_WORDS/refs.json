@@ -2,7 +2,7 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/gm-rulings.md",
+      "file": "docs/CLAUDE.md",
       "citation": "<!-- PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.words_kept_at_one_home -->"
     },
     {
@@ -48,7 +48,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
-    "docs/gm-rulings.md",
+    "docs/CLAUDE.md",
     "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
     "docs/process/CODE_COMMENT_SAYS_WHY/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
@@ -71,10 +71,6 @@
   "names": [
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/CLAUDE.md",
-      "name": "docs/gm-rulings.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/CLAUDE.md",
       "name": "map-data/buildings/drawing.md"
     },
     {
@@ -83,7 +79,7 @@
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
-      "name": "docs/gm-rulings.md"
+      "name": "docs/CLAUDE.md"
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
@@ -459,16 +455,12 @@
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/why.md",
-      "name": "docs/gm-rulings.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/why.md",
       "name": "docs/process/process-format.md"
     }
   ],
   "rules": [
     {
-      "file": "docs/gm-rulings.md",
+      "file": "docs/CLAUDE.md",
       "rule": "GM_ATTRIBUTION_NAMES_HIS_WORDS.words_kept_at_one_home"
     },
     {

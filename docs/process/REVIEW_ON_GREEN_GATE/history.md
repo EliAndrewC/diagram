@@ -6,7 +6,7 @@
 - **Rejected**: an exemption for the unattended idle run, and a trigger that fires only where the ink moved (151 research R3 and FR-011):
   a one-sided case takes the override with its reason, where the audit reads it.
 - **Taken**: one command that starts both, now `verify_prepares`, and the override, now `one_sided_escape`. The GM's words for it stand in
-  151's spec alone; no `request.md` or `docs/gm-rulings.md` entry records them.
+  151's spec alone; no `request.md` or dated rulings file records them.
 - **Reopens**: a change's review found waiting on nobody having dispatched it.
 
 ## A guard that lands on main's tree says so (2026-09-12, 231 FR-004 and FR-009)

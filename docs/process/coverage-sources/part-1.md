@@ -68,7 +68,7 @@ one for the questions that fit no kind), or, with no sections, by line.
 | RN-106 | `docs/process/audits/review-tier.md` | the review tier's setting and its findings counted by class, for the reviewer |
 | RN-107 | `docs/records/measurements/2026-11-27/t536-record-readers/results.md` | the measurement made for the seventeenth and eighteenth messages |
 | RN-108 | `docs/records/measurements/2026-12-06/468-t252-partial-rerun/results.md` | where a fix-up batch's 40+ minutes go, measured for the reviewer's concern |
-| RN-109 | `docs/gm-rulings.md` | the official expedite route left to the reviewer to build |
+| RN-109 | `specs/closed/features/461-landing-lane/request.md` | the official expedite route left to the reviewer to build |
 | RN-110 | `docs/process/process-decisions.md` | the reviewer's categories of new task, and the tag task left for it to file or decline |
 | RN-111 | `docs/process/process-decisions.md` | the prompt-cache rule, its measurement not yet made, the reviewer's measure and questions |
 | RN-112 | `docs/process/process-decisions.md` | a stable system before a change of course, the first before the process reviewer |

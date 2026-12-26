@@ -72,7 +72,6 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-120.md",
-    "docs/gm-rulings/part-12.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",

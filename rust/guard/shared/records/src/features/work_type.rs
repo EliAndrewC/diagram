@@ -45,7 +45,7 @@ const SIGNS: [(&str, &str); 12] = [
     ),
     (
         "Rule text",
-        r"docs/process/(?![A-Z]|audits/)|docs/(?:guidance|gm-rulings)|CLAUDE\.md|scripts/container/|process-format|\[kind: docs|(?s:\A(?!.*(?:\b(?:research|search)[ -]pass|\bsearch(?:es)? the (?:web|internet)\b)).*(?:(?<![\w/])research/(?:questions|sources)/|briefs/c\d))",
+        r"docs/process/(?![A-Z]|audits/)|docs/guidance|CLAUDE\.md|scripts/container/|process-format|\[kind: docs|(?s:\A(?!.*(?:\b(?:research|search)[ -]pass|\bsearch(?:es)? the (?:web|internet)\b)).*(?:(?<![\w/])research/(?:questions|sources)/|briefs/c\d))",
     ),
     (
         "Research",

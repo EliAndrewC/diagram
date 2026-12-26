@@ -92,6 +92,7 @@
     "docs/process/question-lists/measurements.md",
     "docs/process/question-lists/speed-ups.md",
     "docs/process/question-lists/task-handling.md",
+    "docs/records/review-ledger/2026-12-148.md",
     "map-data/CLAUDE.md",
     "rust/gate/crates/plan/src/plan/questions/answers/unfinished.rs",
     "rust/gate/crates/plan/src/plan/questions/answers/unfinished/tests.rs"

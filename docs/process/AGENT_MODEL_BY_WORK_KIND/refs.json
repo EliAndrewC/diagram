@@ -129,6 +129,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-23/citation-trials/AGENT_MODEL_BY_WORK_KIND.md",
+    "docs/records/review-ledger/2026-12-77.md",
+    "docs/records/review-ledger/2026-12-80.md",
     "rust/guard/session/src/guards/agent_model_hooks.rs",
     "rust/guard/session/src/guards/agent_model_hooks/tests.rs",
     "rust/guard/session/src/guards/workflow_hooks.rs",

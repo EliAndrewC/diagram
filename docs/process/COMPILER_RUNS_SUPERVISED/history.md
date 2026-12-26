@@ -69,7 +69,7 @@
   keeping the newest N, against keeping those under M days, both offered by 451 T473's line.
 - **Taken**: the newest `KEEP` (50, a GUESS) pruned where a record is written (commit 2ecaea6398); no source says why the
   newest count was taken over an age; the GM's go-ahead of 2026-11-27 for the load-bearing knobs, as
-  `docs/process/audits/alive-records-keep.md` records it, which no feature or task line and no `docs/gm-rulings.md` entry records.
+  `docs/process/audits/alive-records-keep.md` records it, which no feature or task line and no dated rulings file records.
 - **Reopens**: a slow run's record pruned before anyone read it.
 
 ## The slow-run tests' record: read after a clock, or after the event (2026-12-02, 468 T80)

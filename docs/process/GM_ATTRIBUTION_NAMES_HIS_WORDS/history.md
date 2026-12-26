@@ -96,3 +96,11 @@
 - **Rejected**: one file a day, which the size limit on documents refuses.
 - **Rejected**: any file of that folder accepted, since a session's notes there would pass as his words.
 - **Reopens**: a split day whose parts are named in another way.
+
+## The old rulings folder deleted (2026-12-26, 503 T73)
+
+- **Weighed**: the old rulings file and its twelve parts still accepted by `record_named`, or deleted and refused.
+- **Taken**: deleted, once his words in each of its 163 entries were found in their new place, and refused by `record_named`: a pointer to them would lead
+  its reader to nothing. `words_kept_at_one_home` stands as it was, and `docs/CLAUDE.md` now says where a new ruling goes.
+- **Rejected**: a page left at the old path naming the new places, which would be a second index of his rulings to keep.
+- **Reopens**: a session that looks for a ruling of his and cannot find the dated file.

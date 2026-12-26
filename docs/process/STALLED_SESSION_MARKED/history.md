@@ -20,7 +20,7 @@
 ## 2026-11-09: a make that runs too long is told (449 T067)
 
 - **Weighed**: a check spun for 4 hours and 10 minutes beside a session that went on answering, which no rule on silence sees. The
-  commit, b4f5afd072, names the GM's ask of that day; no feature, task or `docs/gm-rulings.md` entry records it.
+  commit, b4f5afd072, names the GM's ask of that day; no feature, task or dated rulings file records it.
 - **Taken**: `long_make_told`, at 30 minutes.
 - **Rejected**: ending the make, since only the session knows whether it is meant to be long.
 - **Reopens**: over the last 50 landed tasks, more than 10% told of a make that was at work and needed nothing (a GUESS), each telling

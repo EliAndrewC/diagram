@@ -77,7 +77,7 @@ large code edits.
 
 ## The idle hours are free (feature 136, GM 2026-08-27)
 
-**Switched off since 2026-09-06: no idle session runs tests now.** The GM's reason is in `docs/gm-rulings.md` ("Make the tests cheap,
+**Switched off since 2026-09-06: no idle session runs tests now.** The GM's reason is in `F503/rulings-2026-09-07.md` ("Make the tests cheap,
 never hide their cost"), and only he raises turning them on again. `make idle-tests` still runs by hand. The rules, and which of
 them still act, are in [`IDLE_SESSION_RUNS_TESTS`](../IDLE_SESSION_RUNS_TESTS/CLAUDE.md) (`arming_off`); what follows is why the runs
 were built.

@@ -49,7 +49,7 @@ A rule's line is `` - `<name>` (checked|judged): `` its text, then its source in
   1).
 - `decisions_weighed` (judged): `history.md` records decisions weighed - the options, the choice and why, what would reopen it -
   never what was done; a review or a check run is no decision. No file of the directory quotes the GM; history.md names his
-  words by feature and task, or, for a ruling no feature, task or `docs/gm-rulings.md` entry records, by its date and the
+  words by feature and task, or, for a ruling no feature, task or dated rulings file (`rulings-<YYYY-MM-DD>.md`) records, by its date and the
   commit or file that holds it, saying none records it - never a task made up to fit (FR-015; US5 scenarios 4 and 6, US7
   scenario 5).
 - `no_always_true` (judged): no line or reason true of every ident or of the project in general, one that would stand unchanged in

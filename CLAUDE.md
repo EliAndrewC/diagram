@@ -148,8 +148,7 @@ names, since no test sees a folder that such a list misses.
   `affects.json`, the tags a spec's `**Affects**:` line may name: when you start one of them. `logs/`: the logs the tools write
   and read, the review ledger among them.
 - `docs/` - `guidance/` (how to work on maps and research), `instructions/` (what builders are told), `process/` (how the
-  work is run, and why), `records/` (measurements), `settings/` (tools' inputs), `generated/`, `gm-rulings.md` (rulings of the GM no
-  spec records).
+  work is run, and why), `records/` (measurements), `settings/` (tools' inputs), `generated/`.
 - `l7r/` - under `l7r/diagram/`, the engine's data: the building types, the map page's script, styles and pop-up texts.
 - `pool/` - the live maps, each its spec and notes: when you draw, render or review a map.
 - `pool/legacy/` - the frozen hand-authored maps: only to compare with an old one.

@@ -1,6 +1,6 @@
 ## A defect put off is held at the turn's end (2026-11-30, 461 T229)
 
-- **Weighed**: whether a hook or a check was missing, which the GM asked in RN-058 of `docs/gm-rulings.md` after a defect of `make lane-stop`
+- **Weighed**: whether a hook or a check was missing, which the GM asked in RN-058 of `F503/rulings-2026-11-30.md` after a defect of `make lane-stop`
   (464 T58) was left to the queue; and which words, tasks and answers such a hold takes.
 - **Rejected**: `is open` alone, and waiting until a gate finishes, as words that put a defect off: a task is open while it is built, and
   waiting for a gate is work in hand.

@@ -57,7 +57,7 @@ the standards file and test every line of the ident's files against it:
 - `terse_card` - the card (`CLAUDE.md`) is the rule and its parts, terse; a sentence saying WHY is rationale and belongs to `why.md`.
 - `decisions_weighed` - each `history.md` entry weighs a decision: its options, the choice and why, what reopens it. A bullet saying
   what was done (a file moved, a check run, a review passed) records no decision; a quotation of anyone breaks it. A GM
-  ruling no feature, task or gm-rulings entry records holds when the entry names its date and the commit or file holding it
+  ruling no feature, task or dated rulings file records holds when the entry names its date and the commit or file holding it
   and says none records it; do not ask for a task id that does not exist.
 - `no_always_true` - the test: would the line stand unchanged in another guarded ident's files? Then it is always-true and goes
   (why a rule is a guard and not a note, what an ident's files are for, how a check works in general).

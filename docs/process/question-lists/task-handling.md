@@ -44,7 +44,7 @@ puts right something that did not do what it was meant to, and changes no rule. 
 
 ## 2. Have we tried this before, or has the GM ruled on it?
 
-- **SETTLED BY**: one search of his rulings (`docs/gm-rulings.md` and the features' `request.md`), the reviewer notes and the audit
+- **SETTLED BY**: one search of his rulings (the features' `request.md` and dated `rulings-<YYYY-MM-DD>.md` files), the reviewer notes and the audit
   register: the words searched for, and what they found.
 - **DEEPER WHEN**: the search finds something like it that was turned down or taken back, or a ruling on it. Then read that entry
   whole and say what is different now. If nothing is, stop.

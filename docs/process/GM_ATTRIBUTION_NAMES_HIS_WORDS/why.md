@@ -18,8 +18,6 @@ lasting harm. One, that dry plots are rectangles set against the canal, was enfo
     `docs/process/process-format.md`: they quote nothing. Agent files and code comments were left out with no reason given.
   - How long a short phrase may be is not set. The count of what is left takes 60 characters, a GUESS.
   - Where the documents fall short: nothing refuses a new long quotation; the count is run by hand.
-  - The old rulings file, `docs/gm-rulings.md`, still holds words since copied to the dated files; it is to be deleted once each
-    is found in its new place.
 - **`note_pointer_followed`: each note is judged against the words themselves**, so a pointer that led nowhere would leave its judge
   nothing to judge by. The bundle does not stop on one: it gives that item no words and says why.
   - The pointer gives the words' opening beside the heading, since one heading may hold more than one passage.
