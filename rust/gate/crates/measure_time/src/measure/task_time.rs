@@ -53,7 +53,7 @@ pub mod warm;
 
 use book::{is_tier, Batch, Cell, Key, Ledger, Page, Pick, CARRY};
 pub use gathered::waited;
-use gathered::{booked, flown, gather, waited_in};
+use gathered::{booked, flown, gather, waited_last};
 use prepared::Prepared;
 
 // Every event log in the root's git common directory, each once, as (feature, path); the feature is the file's name.
@@ -731,7 +731,7 @@ pub fn figures(
     let mut g = gather(root, (since, until, back_h), projects, false)?;
     let flown = flown(&g)?;
     let (l, _) = booked(&mut g, &flown)?;
-    let cross = waited_in(&g, g.window);
+    let cross = waited_last(&mut g);
     g.got.stream.whole()?;
     // A task ticked by another route than `make land` has landed too.
     let landed = ticked::with(
@@ -780,9 +780,10 @@ pub fn run(
         (&g.holds, &g.pools),
     );
     let (l, whole) = booked(&mut g, &flown)?;
+    drop(flown);
+    let waited = waited_last(&mut g);
     let (got, batches, window) = (&g.got, &g.batches, g.window);
     let runs = &g.runs;
-    let waited = waited_in(&g, window);
     x.trees = models::trees(&waited, window);
     x.hand_ins = handed::of(&got.aside, window)?;
     x.lint_reds = lints::of(&got.aside, window)?;

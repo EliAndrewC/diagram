@@ -307,3 +307,21 @@ fn the_seconds_inside_a_soft_cap_window_are_cut_out_of_both_sources() {
     assert!(ok && near(c.capped, 60.0), "{c:?}");
     assert_eq!(c.n_refused, 1);
 }
+
+// Red if the report's own reading of the wait let the runs go before it had read them (the refused handout is found by its run and its
+// command), or kept them while the text is made: a week's are 42 MB.
+#[test]
+fn the_runs_are_let_go_once_the_wait_is_read() {
+    use super::gathered::{gather, waited_in, waited_last};
+    let dir = fixture("task-time-cross-let-go");
+    let (root, home) = (dir.join("root"), dir.join("home"));
+    let mut g = gather(&root, (&at("00:00"), &at("05:30"), 48.0), &home, false).unwrap();
+    g.runs.waits.push((0.0, 1.0));
+    assert!(!g.runs.runs.is_empty() && !g.subs.commands.is_empty());
+    let first = waited_in(&g, g.window);
+    let last = waited_last(&mut g);
+    assert_eq!((last.n_refused, last.both), (1, first.both));
+    assert_eq!((g.runs.runs.capacity(), g.subs.commands.capacity()), (0, 0));
+    // what the footnotes read of the runs stays
+    assert_eq!(g.runs.waits.len(), 1);
+}

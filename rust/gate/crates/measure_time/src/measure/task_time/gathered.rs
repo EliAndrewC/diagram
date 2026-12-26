@@ -123,6 +123,16 @@ pub(super) fn waited_in(g: &Gathered, window: (f64, f64)) -> cross::Cross {
     )
 }
 
+// [`waited_in`] over the report's own window, the last thing that reads the runs one by one and the calls' commands: both are let go,
+// 45 MB of a week's, before the text is made. The rest of [`columns::Runs`], its counts and its waits' spans, the text reads.
+pub(super) fn waited_last(g: &mut Gathered) -> cross::Cross {
+    let waited = waited_in(g, g.window);
+    g.runs.runs = Vec::new();
+    g.subs.commands = HashMap::new();
+    l7r_os::arena::trim();
+    waited
+}
+
 // The cross-blocking figure of each of `pieces`, for `make tier-counts`: what `make task-time SINCE=<from> UNTIL=<to>` prints
 // for that piece, with the logs and transcripts read once, from `back_h` hours before the first piece's start to the last one's
 // end.

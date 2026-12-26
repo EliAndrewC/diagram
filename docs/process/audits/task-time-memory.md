@@ -73,7 +73,7 @@ One run of each side, at a load of 25 to 45. The two reports are the same byte f
 
 What S1796 cost an optimized build is not settled: 243 s before it and 255 after, one run each of two different compiles.
 
-The log lines read anew by every report went with S1851, below. The memory held by the transcripts and the runs goes on in S1871.
+The log lines read anew by every report went with S1851, below. The memory held by the transcripts and the runs went with S1871, at the end.
 
 ## The logs' lines kept from one report to the next (S1851, 2026-12-26)
 
@@ -113,3 +113,24 @@ optimized build was not measured: S1806 had 29 to 31 s for this step of a week.
 - **The lines kept** are 155 MB for 116 logs. Builds of two stamps keep theirs apart; a third takes the place of the one written longest ago.
 - **Falsifier of this part**: a report that differs from the same report with every `lines-*.kept` file taken away. One such difference takes the kept lines out.
 - **Turned down**: the lines kept as JSON, which every report would parse again; and a file a day, since a line written late would have its day's file opened again.
+
+## The runs let go before the text is made (S1871, 2026-12-26)
+
+The runs one by one and the calls' commands were held to the report's end, though the wait on a landing is the last thing that reads them
+(`waited_last`, `task_time/gathered.rs`). They are now let go there. The week to 2026-12-25T13:00Z with 48 hours read back, unoptimized builds, one run a side at a load of
+24 to 51, the memory printed after each step as S1806 did; the reports are the same byte for byte, 11.3 MB.
+
+| highest memory, MB | before | after |
+|---|---|---|
+| the lines, transcripts and runs read | 192 | 192 |
+| the booking | 198 | 200 |
+| the report's text | 213 | 174 |
+| the whole | 213 | 200 |
+
+What the booking's end held before, 158 MB in use: the runs 42, the texts every line shares 42, the two ledgers 41, the set-aside lines 23, the pool's logs 7, the commands 2. The rest of the
+198 is some 28 MB freed and not given back, and the program's own pages.
+
+- **The commands are 2 MB, not most of 84**: they are cut short (`program::kept`) and their texts shared. The task's 84 MB were mostly the session's calls, 34 MB, let go before the booking already since S128, and memory freed and not given back.
+- **Turned down: only the commands of the window's own runs kept.** It would save under 2 MB. What would change that: commands over 10 MB (GUESS).
+- **Turned down: freed memory given back after the transcripts and after each booked day.** Tried in a run of its own: the highest of those steps was 191 and 199 MB with it, 192 and 200 without.
+- What sets the highest now is the booking, which needs the runs. Less of it means a smaller run or a smaller ledger.
