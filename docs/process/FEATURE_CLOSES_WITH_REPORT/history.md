@@ -117,3 +117,12 @@
 - **Rejected**: closing over what is still owed: 7 of the 26 owed a check or a fix, which would then be held by nobody.
 - **Taken**: `hand_in_writes_report` at a hand tick too, whatever box of the GM's stands; `last_task_moved_away`; `unclosed_said`.
 - **Reopens**: a feature listed as a fault by `make open-features` for more than a day (a GUESS), or one closed over an unreviewed row.
+
+## The list of the features closed before the report goes (2026-12-26, 503 T61)
+
+- **Weighed**: the list of names kept, against the closed folder (498 T13) saying it. The GM called the file "legacy" (503 FR-013).
+- **Taken**: `earlier_closed_exempt` read from the feature itself: in the closed folder, numbered below 375, with no `report.md`. On
+  2026-12-26 that lets off 246 features, all of the list's 250 names but four that have a report: 142, 170, 293 and 372.
+- **Rejected**: the closed folder alone: a feature that finishes is moved there before the push asks, so nothing would be refused.
+- **Rejected**: the folder a feature stood in at the push's base: it asks git at every route, and lets off each later closed feature too.
+- **Reopens**: a feature numbered below 375 is reopened, or one closed since is let off.

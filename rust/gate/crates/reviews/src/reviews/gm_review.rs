@@ -54,12 +54,11 @@ const USAGE: &str = "    gm_review.py list                                   the
 
 ";
 
-// Where a run reads and writes: the repository (`root`, the working directory); the tree whose list of exempt features the closing
-// check reads (the gate's own, `L7R_GATE_TREE`) and the implementation check it asks; the GM's words (`GM_WORDS`); and the width a
+// Where a run reads and writes: the repository (`root`, the working directory); the implementation check that the closing
+// check asks; the GM's words (`GM_WORDS`); and the width a
 // listing is fitted to.
 struct Ctx<'a> {
     root: &'a Path,
-    tree: &'a Path,
     impl_check: super::closing::ImplCheck,
     words: &'a str,
     columns: &'a dyn Fn(usize) -> usize,
@@ -379,11 +378,7 @@ fn reviewed(ctx: &Ctx, d: &Path, overturn: Option<(i128, &Path)>) -> R<Vec<Strin
 // What the closing check ([`super::closing`]) says of `d`.
 // PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks
 fn closes(ctx: &Ctx, d: &Path) -> R<super::closing::Closes> {
-    let tools = super::closing::Tools {
-        tree: ctx.tree,
-        impl_check: ctx.impl_check,
-    };
-    super::closing::closes(&tools, &spec_dir::root_of(ctx.root), d)
+    super::closing::closes(ctx.impl_check, &spec_dir::root_of(ctx.root), d)
         .map_err(|e| Raised::Trace(format!("close_check.reasons raised:\n{e}")))
 }
 
@@ -554,11 +549,9 @@ fn cli_in(args: &[String], ctx: &Ctx) -> Reply {
 #[must_use]
 pub fn cli(args: &[String], impl_check: super::closing::ImplCheck) -> Reply {
     let root = std::env::current_dir().unwrap_or_default();
-    let tree = std::env::var_os("L7R_GATE_TREE").map_or_else(|| root.clone(), PathBuf::from);
     let words = std::env::var("GM_WORDS").unwrap_or_default();
     let ctx = Ctx {
         root: &root,
-        tree: &tree,
         impl_check,
         words: l7r_text::py_text::strip(&words),
         columns: &py::columns,

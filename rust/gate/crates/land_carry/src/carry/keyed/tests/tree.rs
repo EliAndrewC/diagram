@@ -60,7 +60,7 @@ const NO_RULE_NEEDED: [(&str, &str); 15] = [
 ];
 
 // The other files a person writes, or a migration wrote once: named one by one.
-const BY_HAND: [&str; 45] = [
+const BY_HAND: [&str; 44] = [
     ".cargo/config.toml",
     ".claude/issue-watch.json",
     ".claude/settings.json",
@@ -99,7 +99,6 @@ const BY_HAND: [&str; 45] = [
     "scripts/container/chromium.pin",
     "scripts/container/onnxruntime.pin",
     "scripts/container/sccache.pin",
-    "scripts/gates/closed-before-375.txt",
     "scripts/gates/last-run/make",
     "scripts/gates/room_table.json",
     "scripts/git-hooks/pre-commit",

@@ -17,7 +17,8 @@ No route closes a feature without its report and the measurements other specs ca
   never had a task reads `not begun` there and is no fault.
 - `carried_key_held`: a spec's `` `Carried: SC-<nnn> -> <feature> <key>` `` holds that feature open until its
   `measurements.json` has the key. Measure it and add the key, or amend the declaring spec, reviewed like any amendment.
-- `earlier_closed_exempt`: the features named in `scripts/gates/closed-before-375.txt` are not asked. No name is added.
+- `earlier_closed_exempt`: a feature that closed before the report existed is not asked: it stands in `specs/closed/features/`, its number is below 375 and
+  it has no `report.md`. The folder alone lets nothing off, since a feature that closes now is moved there before the push asks.
 - `push_escape`: `CLOSE_OK="<reason>"` on the push or on `make land` skips the check there; the push records it. The reason is
   two words or more and eight characters. The tick, `make gm-reviewed` and promotion have no escape.
 - `large_report_cut`: a report past 20,000 bytes is written as an index and parts under `report/`; a section past `INLINE`

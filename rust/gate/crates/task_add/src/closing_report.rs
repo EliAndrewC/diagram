@@ -75,7 +75,7 @@ pub fn unclosed(root: &Path, dir: &Path) -> Result<Vec<String>, String> {
     if is_home_dir(dir) || !only_gm_open(&task_view::open_tasks(dir)) || gm_rows(dir)? > 0 {
         return Ok(Vec::new());
     }
-    Ok(tick::closes_in(root, root, dir)?.reasons)
+    Ok(tick::closes_in(root, dir)?.reasons)
 }
 
 // The feature at `dir` of the repository `root` closed where a move took its last open task away: its report written by `write`, the closing
@@ -115,7 +115,7 @@ pub fn finish(root: &Path, dir: &Path, write: Writer) -> Result<String, String> 
             "task-move: {name} has no open task left; it closes when the GM has reviewed its rows\n"
         ));
     }
-    let close = tick::closes_in(root, root, dir)?;
+    let close = tick::closes_in(root, dir)?;
     if !close.reasons.is_empty() {
         return Ok(stays(&close.reasons.join("; ")));
     }

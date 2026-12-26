@@ -273,23 +273,19 @@ fn closing(ask: &Ask, out: &mut String, err: &mut String) -> Raise<bool> {
 
 // What the closing check says of the feature of `ask`.
 fn closes_of(ask: &Ask) -> Raise<l7r_gate_reviews::reviews::closing::Closes> {
-    closes_in(&ask.tree, &ask.root, ask.dir)
+    closes_in(&ask.root, ask.dir)
 }
 
-// What the closing check says of the feature at `dir` of the repository `root`, by the exempt list of the tree `tree`.
+// What the closing check says of the feature at `dir` of the repository `root`.
 //
 // # Errors
 // As `reviews::closing::closes`.
-pub fn closes_in(
-    tree: &Path,
-    root: &Path,
-    dir: &Path,
-) -> Raise<l7r_gate_reviews::reviews::closing::Closes> {
-    let tools = l7r_gate_reviews::reviews::closing::Tools {
-        tree,
-        impl_check: l7r_gate_claims::claims::impl_check::missing_each,
-    };
-    l7r_gate_reviews::reviews::closing::closes(&tools, &root.join("specs"), dir)
+pub fn closes_in(root: &Path, dir: &Path) -> Raise<l7r_gate_reviews::reviews::closing::Closes> {
+    l7r_gate_reviews::reviews::closing::closes(
+        l7r_gate_claims::claims::impl_check::missing_each,
+        &root.join("specs"),
+        dir,
+    )
 }
 
 // The tick's refusal for the closing check's `reasons`.

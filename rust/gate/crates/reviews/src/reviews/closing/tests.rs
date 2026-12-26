@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use super::super::tests::{dir, put, sh};
-use super::{carries, fix_hold, open_fixes, reasons, Tools};
+use super::{carries, fix_hold, open_fixes, reasons};
 
 // Each directory owes one item, named after it.
 #[expect(clippy::unnecessary_wraps, reason = "an `ImplCheck`")]
@@ -36,12 +36,8 @@ fn ask(
     impl_check: super::ImplCheck,
     dirs: &[&str],
 ) -> Result<Vec<Vec<String>>, String> {
-    let tools = Tools {
-        tree: root,
-        impl_check,
-    };
     let dirs: Vec<PathBuf> = dirs.iter().map(|d| root.join("specs").join(d)).collect();
-    reasons(&tools, &root.join("specs"), &dirs).map(|found| found.each)
+    reasons(impl_check, &root.join("specs"), &dirs).map(|found| found.each)
 }
 
 // Asserts FEATURE_CLOSES_WITH_REPORT.carried_key_held.
@@ -171,31 +167,32 @@ fn a_feature_s_number_is_read_as_python_s_int_reads_it() {
 
 // Asserts FEATURE_CLOSES_WITH_REPORT.earlier_closed_exempt.
 #[test]
-fn a_feature_closed_before_the_check_is_not_asked() {
+fn a_feature_closed_before_the_report_existed_is_not_asked() {
     let d = dir("closing-old");
-    put(
-        &d,
-        "scripts/gates/closed-before-375.txt",
-        "050-old\n051-older\n",
-    );
-    assert_eq!(
-        ask(&d, owes, &["050-old", "052-new"]).unwrap()[0],
-        Vec::<String>::new()
-    );
-    // nothing to ask, the check not asked
-    assert_eq!(
-        ask(&d, raises, &["050-old"]).unwrap(),
-        [Vec::<String>::new()]
-    );
+    let (old, brought) = ("closed/features/050-old", "closed/features/375-new");
+    for at in [
+        old,
+        brought,
+        "closed/features/051-with",
+        "open/features/052-open",
+    ] {
+        put(&d, &format!("specs/{at}/tasks.md"), "- [x] T1\n");
+    }
+    put(&d, "specs/closed/features/051-with/report.md", "r");
+    // let off, the implementation check not asked
+    assert_eq!(ask(&d, raises, &[old]).unwrap(), [Vec::<String>::new()]);
     assert_eq!(ask(&d, raises, &[]).unwrap(), Vec::<Vec<String>>::new());
-    std::fs::write(d.join("scripts/gates/closed-before-375.txt"), b"\xff\n").unwrap();
-    assert!(ask(&d, owes, &["052-new"])
-        .unwrap_err()
-        .starts_with("UnicodeDecodeError"));
-    sh(&d, "chmod 000 scripts/gates/closed-before-375.txt");
-    let unreadable = ask(&d, owes, &["052-new"]);
-    sh(&d, "chmod 644 scripts/gates/closed-before-375.txt");
-    assert!(unreadable.unwrap_err().starts_with("OSError"));
+    // asked: one closed since, one with a report, one that is open; the one let off keeps its place
+    let asked = [
+        brought,
+        "closed/features/051-with",
+        old,
+        "open/features/052-open",
+    ];
+    let got = ask(&d, owes, &asked).unwrap();
+    let counts: Vec<usize> = got.iter().map(Vec::len).collect();
+    assert_eq!(counts, [2, 1, 0, 2], "{got:?}");
+    assert_eq!(got[1], ["051-with owes"]);
 }
 
 #[test]

@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_reviews::reviews::closing::{ImplCheck, Tools};
+use l7r_gate_reviews::reviews::closing::ImplCheck;
 
 use super::{cli, cli_in, closing_owed, resolve, USAGE};
 use crate::checks::scratch;
@@ -52,12 +52,8 @@ fn run(root: &Path, words: &[&str]) -> Reply {
 }
 
 fn run_with(root: &Path, words: &[&str], impl_check: ImplCheck) -> Reply {
-    let tools = Tools {
-        tree: root,
-        impl_check,
-    };
     let args: Vec<String> = words.iter().map(|w| (*w).to_owned()).collect();
-    cli_in(&args, &tools, root)
+    cli_in(&args, impl_check, root)
 }
 
 // The outcomes the usage log recorded, in order.
@@ -171,60 +167,35 @@ fn at_a_hand_in_the_push_asks_the_features_the_work_touches() {
 }
 
 // Asserts FEATURE_CLOSES_WITH_REPORT.earlier_closed_exempt.
+// Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
+// The push asks after a finished feature is moved to the closed folder: the move lets off none that closes now.
 #[test]
-fn the_grandfathered_list_is_written_from_the_closed_features() {
+fn the_push_lets_off_only_what_closed_before_the_report() {
     let root = repo("close-old");
-    put(&root, "specs/200-a/tasks.md", "- [ ] T1\n");
-    put(&root, "specs/file", "");
-    std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
-    let got = run(&root, &["--write-grandfathered"]);
+    put(
+        &root,
+        "specs/closed/features/101-old/tasks.md",
+        "- [x] T1\n",
+    );
+    put(
+        &root,
+        "specs/closed/features/400-new/tasks.md",
+        "- [x] T1\n",
+    );
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "both closed"]);
+    let got = run(&root, &["--push"]);
     assert_eq!(
-        got.stdout,
-        "close-check: 1 feature(s) closed before the check\n"
+        (got.code, got.stdout.as_str()),
+        (
+            1,
+            "400-new has no report.md - `make feature-report F=400 WRITE=1` writes it (FR-009)\n"
+        )
     );
-    let list = root.join("scripts/gates/closed-before-375.txt");
-    assert_eq!(std::fs::read_to_string(&list).unwrap(), "100-old\n");
-    assert_eq!(run(&root, &["specs/100-old"]).code, 0);
-    put(&root, ".tooling/affects.json", "{");
-    assert!(run(&root, &["--write-grandfathered"])
-        .stderr
-        .contains("Traceback"));
-    std::fs::remove_file(root.join(".tooling/affects.json")).unwrap();
-    // an unreadable specs directory, and a list that cannot be written, raise
-    std::fs::set_permissions(
-        root.join("specs"),
-        std::os::unix::fs::PermissionsExt::from_mode(0o000),
-    )
-    .unwrap();
-    let unreadable = run(&root, &["--write-grandfathered"]);
-    std::fs::set_permissions(
-        root.join("specs"),
-        std::os::unix::fs::PermissionsExt::from_mode(0o755),
-    )
-    .unwrap();
-    assert!(
-        unreadable.stderr.contains("OSError"),
-        "{}",
-        unreadable.stderr
-    );
-    std::fs::remove_file(&list).unwrap();
-    std::fs::create_dir_all(&list).unwrap();
-    assert!(run(&root, &["--write-grandfathered"])
-        .stderr
-        .contains("OSError"));
-    // no specs directory: an empty list
-    std::fs::remove_dir(&list).unwrap();
-    let elsewhere = root.join("scripts");
-    let tools = Tools {
-        tree: &root,
-        impl_check: nothing,
-    };
-    let got = cli_in(&["--write-grandfathered".to_owned()], &tools, &elsewhere);
-    assert_eq!(
-        got.stdout,
-        "close-check: 0 feature(s) closed before the check\n"
-    );
-    assert_eq!(std::fs::read_to_string(&list).unwrap(), "\n");
+    assert_eq!(run(&root, &["specs/closed/features/101-old"]).code, 0);
+    // the form that wrote the list is gone: it reads as a feature's directory, and writes nothing
+    assert_ne!(run(&root, &["--write-grandfathered"]).code, 0);
+    assert!(!root.join("scripts").exists());
 }
 
 #[test]

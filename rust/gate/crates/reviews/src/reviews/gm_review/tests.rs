@@ -31,7 +31,6 @@ pub(super) fn run_with(
     let width = move |_: usize| cols;
     let ctx = Ctx {
         root,
-        tree: root,
         impl_check,
         words: gm_words,
         columns: &width,

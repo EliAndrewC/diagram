@@ -6,8 +6,7 @@
 //
 // What it asks for: the feature's `report.md`; every measurement another spec has carried to it (`Carried: SC-nnn -> NNN <key>`) as a
 // key of its `measurements.json`; the implementation check of a feature tagged `research record`; and no open tooling fix of the round
-// arbiter. The features that had closed before this check existed are not asked. They are listed by name ([`GRANDFATHERED`]) and not by
-// a range of numbers, because features close out of order.
+// arbiter. The features that had closed before the report existed are not asked ([`closed_before_report`]).
 //
 // It is in this crate so that `gm_review`, which closes a feature on its last ticked box, calls it in process, and so that the crates
 // built on this one ask the same check. It is not in `core`, where an edit would rebuild every gate crate.
@@ -27,14 +26,15 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_text::py_text::{split, strip};
+use l7r_records::features::lookup::{place_of, Folder};
+use l7r_text::py_text::strip;
 use serde_json::Value;
 
 use super::gm_review::name;
 
-// The names of the features that had closed before this check existed, a file of the tree whose tools run.
+// The feature that brought the closing report.
 // PROCESS: FEATURE_CLOSES_WITH_REPORT.earlier_closed_exempt
-pub const GRANDFATHERED: &str = "scripts/gates/closed-before-375.txt";
+const REPORT_BROUGHT_BY: u32 = 375;
 
 static CARRY: LazyLock<Regex> = LazyLock::new(|| {
     l7r_text::regex::build(r"`?Carried:\s*(SC-\d+)\s*->\s*(\d+)\s+([\w.-]+)`?")
@@ -125,16 +125,22 @@ fn py_json(text: &str) -> Option<Value> {
     serde_json::from_str(&out).ok()
 }
 
-// The names [`GRANDFATHERED`] lists in the tree `tree`; none where it is no file.
-fn grandfathered(tree: &Path) -> Result<Vec<String>, String> {
-    let path = tree.join(GRANDFATHERED);
-    if !path.is_file() {
-        return Ok(Vec::new());
-    }
-    let bytes = std::fs::read(&path).map_err(|e| format!("OSError: {e}: {}", path.display()))?;
-    let text = String::from_utf8(bytes)
-        .map_err(|e| format!("UnicodeDecodeError: {e}: {}", path.display()))?;
-    Ok(split(&text).into_iter().map(str::to_owned).collect())
+// Did the feature at `d` close before the report existed? It stands in the closed folder, its number is below the feature that brought
+// the report, and it has none.
+//
+// The folder alone does not say so: a feature that finishes now is moved there before the promotion and the push ask, and would be let
+// off by the move. When this was written no feature numbered below 375 was open; one that is reopened is asked as it closes, since it
+// then stands in the open folder.
+// PROCESS: FEATURE_CLOSES_WITH_REPORT.earlier_closed_exempt
+fn closed_before_report(d: &Path) -> bool {
+    let closed = format!("/{}/", Folder::Closed.name());
+    let number = name(d)
+        .split('-')
+        .next()
+        .and_then(|n| n.parse::<u32>().ok());
+    place_of(d).1.contains(&closed)
+        && number.is_some_and(|n| n < REPORT_BROUGHT_BY)
+        && !d.join("report.md").is_file()
 }
 
 // The keys `d`'s `measurements.json` holds; none where the file is unreadable or broken. A list's strings count as keys, and so does
@@ -237,12 +243,6 @@ fn hold_made(
 // The implementation check (`claims::impl_check::missing_each`): what each directory is missing, in order, or why it could not be told.
 pub type ImplCheck = fn(&[&Path]) -> Result<Vec<Vec<String>>, String>;
 
-// What the closing check runs with: the tree whose list of exempt features it reads, and the implementation check.
-pub struct Tools<'a> {
-    pub tree: &'a Path,
-    pub impl_check: ImplCheck,
-}
-
 // What the closing check found: each directory's reasons.
 pub struct Closing {
     pub each: Vec<Vec<String>>,
@@ -251,11 +251,11 @@ pub struct Closing {
 // What the implementation check says of `dirs`; not asked when there are none. An error gets a last line that names the check, under the
 // check's own words.
 // PROCESS: RESEARCH_CLAIMS_CHECKED.closes_checked
-fn impl_missing(tools: &Tools, dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
+fn impl_missing(impl_check: ImplCheck, dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     if dirs.is_empty() {
         return Ok(Vec::new());
     }
-    (tools.impl_check)(dirs).map_err(|why| format!("{why}\nimpl_check.missing raised"))
+    impl_check(dirs).map_err(|why| format!("{why}\nimpl_check.missing raised"))
 }
 
 // The reasons before the implementation check: no report, a carried key missing from `measurements.json`.
@@ -321,8 +321,10 @@ impl Closes {
 //
 // # Errors
 // As [`reasons`].
-pub fn closes(tools: &Tools, specs: &Path, d: &Path) -> Result<Closes, String> {
-    let found = reasons(tools, specs, &[d.to_path_buf()])?.each.concat();
+pub fn closes(impl_check: ImplCheck, specs: &Path, d: &Path) -> Result<Closes, String> {
+    let found = reasons(impl_check, specs, &[d.to_path_buf()])?
+        .each
+        .concat();
     let (mut refusing, mut left) = (Vec::new(), Vec::new());
     for reason in found {
         match follow_ups::of_reason(&reason) {
@@ -354,23 +356,17 @@ fn unheld(d: &Path, missing: Vec<String>) -> Result<Vec<String>, String> {
 }
 
 // Why each of `dirs` may not close, in order: no report, a carried key missing from its `measurements.json`, its implementation check
-// owed, an open arbiter tooling fix. None for a feature on the list of exempt ones.
+// owed, an open arbiter tooling fix. None for a feature closed before the report existed.
 //
 // # Errors
-// An unreadable list or spec, a feature's number that is no number, a `measurements.json` whose value cannot be read as keys
+// An unreadable spec, a feature's number that is no number, a `measurements.json` whose value cannot be read as keys
 // ([`measured`]), or the implementation check failing.
-pub fn reasons(tools: &Tools, specs: &Path, dirs: &[PathBuf]) -> Result<Closing, String> {
+pub fn reasons(impl_check: ImplCheck, specs: &Path, dirs: &[PathBuf]) -> Result<Closing, String> {
     let mut carried = None;
-    let mut known: Option<Vec<String>> = None;
     let mut firsts: Vec<Option<Vec<String>>> = Vec::with_capacity(dirs.len());
     let mut failed = None;
     for d in dirs {
-        let old = match &known {
-            Some(k) => k,
-            None => known.insert(grandfathered(tools.tree)?),
-        };
-        // PROCESS: FEATURE_CLOSES_WITH_REPORT.earlier_closed_exempt
-        if old.contains(&name(d)) {
+        if closed_before_report(d) {
             firsts.push(None);
             continue;
         }
@@ -390,7 +386,7 @@ pub fn reasons(tools: &Tools, specs: &Path, dirs: &[PathBuf]) -> Result<Closing,
         .collect();
     // where one directory fails, those before it are still put to the implementation check, and an error of that check is the one
     // reported
-    let missing = impl_missing(tools, &asked)?;
+    let missing = impl_missing(impl_check, &asked)?;
     if let Some(e) = failed {
         return Err(e);
     }

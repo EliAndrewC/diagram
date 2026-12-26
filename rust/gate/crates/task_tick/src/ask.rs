@@ -5,7 +5,7 @@ use std::path::Path;
 use crate::tests::REASON;
 use crate::tick::Ask;
 
-// A tick's ask in the fixture: the plan gate is escaped with a reason, and the tree is the fixture's own.
+// A tick's ask in the fixture: the plan gate is escaped with a reason.
 pub(crate) fn ask<'a>(root: &'a Path, dir: &'a Path, task: &'a str, note: &'a str) -> Ask<'a> {
     Ask {
         root,
@@ -13,7 +13,6 @@ pub(crate) fn ask<'a>(root: &'a Path, dir: &'a Path, task: &'a str, note: &'a st
         task,
         note,
         escaped: Some(REASON.to_owned()),
-        tree: root.to_path_buf(),
         landing: Vec::new(),
         batch: Vec::new(),
         env: &no_env,

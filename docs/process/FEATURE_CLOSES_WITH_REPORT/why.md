@@ -33,9 +33,10 @@ GM's wish, and calling it a fault would hide the real ones.
 The check looks for the key alone. It does not judge the value under it, and no source explains that limit. A key moves to another
 feature by an amendment because the promise is the declaring spec's. `l7r-gate close-check --carries` lists every carry.
 
-`earlier_closed_exempt`: features that had closed before the check existed were never asked for a report. They are listed by name
-and not as a range of numbers, because features close out of order. The list was written once, by the commit that brought the
-check in; written again, it would exempt every feature closed since.
+`earlier_closed_exempt`: features that had closed before the report existed were never asked for one. The closed folder alone cannot say
+which they are: a feature that finishes now is moved there by its tick or hand-in, before the promotion and the push ask, so an exemption
+by folder would let every feature off. The number and the missing report say the rest. When the rule was written, no feature numbered
+below 375 was open, and every closed one below it with no report had closed before the report existed.
 
 `push_escape`: the escape is for the genuinely exempt, and no source names such a case, nor says why the push has an escape and the
 tick and the review have none. `make land` asks the push's rows before its gate, so it skips the same one. The reason's two words

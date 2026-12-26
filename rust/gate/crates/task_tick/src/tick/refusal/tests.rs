@@ -25,15 +25,9 @@ fn the_plan_gate_unescaped_refuses_and_its_message_is_kept_only_when_it_passes()
     assert_eq!(none, "");
     assert!(said.contains("BYPASSED"));
     // the process's ask reads the environment
-    let env = env_of(&[("PLAN_REVIEW_OK", "x"), ("L7R_GATE_TREE", "/t")]);
+    let env = env_of(&[("PLAN_REVIEW_OK", "x")]);
     let from = Ask::with_env(&root, &d, "T01", "n", &env);
-    assert_eq!(
-        (from.escaped.as_deref(), from.tree.to_str()),
-        (Some("x"), Some("/t"))
-    );
-    let none = env_of(&[]);
-    let cwd = Ask::with_env(&root, &d, "T01", "n", &none);
-    assert_eq!(cwd.tree, std::env::current_dir().unwrap());
+    assert_eq!(from.escaped.as_deref(), Some("x"));
 }
 
 #[test]

@@ -19,10 +19,6 @@
     },
     {
       "file": "rust/gate/crates/cohort/src/close_check.rs",
-      "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.earlier_closed_exempt"
-    },
-    {
-      "file": "rust/gate/crates/cohort/src/close_check.rs",
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
     {
@@ -235,7 +231,7 @@
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/CLAUDE.md",
-      "name": "scripts/gates/closed-before-375.txt"
+      "name": "specs/closed/features"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
@@ -291,7 +287,15 @@
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
+      "name": "498 T13"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
       "name": "502 T20"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
+      "name": "503 T61"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
@@ -426,14 +430,6 @@
       "name": "462 T555"
     },
     {
-      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/measurements/CLAUDE.md",
-      "name": "scripts/gates/closed-before-375.txt"
-    },
-    {
-      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/measurements/results/2026-12-24T06-14-10Z/commands.txt",
-      "name": "scripts/gates/closed-before-375.txt"
-    },
-    {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/measurements/results/2026-12-24T06-14-10Z/commands.txt",
       "name": "scripts/gates/l7r-gate.sh"
     },
@@ -514,10 +510,6 @@
     {
       "file": "rust/gate/crates/claims/src/claims/impl_check/tests.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.follow_up_held"
-    },
-    {
-      "file": "rust/gate/crates/cohort/src/close_check.rs",
-      "rule": "FEATURE_CLOSES_WITH_REPORT.earlier_closed_exempt"
     },
     {
       "file": "rust/gate/crates/cohort/src/close_check.rs",

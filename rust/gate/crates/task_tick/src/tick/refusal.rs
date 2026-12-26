@@ -27,15 +27,13 @@ fn rider(f: &str) -> bool {
 }
 
 // One tick asked about: the repository, the feature's directory, the task and its note; and what the process hands it, read once where the
-// command starts so that the tests hand their own: `PLAN_REVIEW_OK`, and the tree whose tools the closing check runs (the wrapper's
-// `L7R_GATE_TREE`, else the working directory).
+// command starts so that the tests hand their own: `PLAN_REVIEW_OK`.
 pub struct Ask<'a> {
     pub root: &'a Path,
     pub dir: &'a Path,
     pub task: &'a str,
     pub note: &'a str,
     pub escaped: Option<String>,
-    pub tree: PathBuf,
     // The tasks the land's first pass asks about. A round-arbiter tooling fix pending on one of them (`make arbiter-fix-done ... LANDING=`)
     // holds none of them, its pending row read as done where their tick is. Empty for a plain `make tick`, which such a fix holds.
     pub landing: Vec<String>,
@@ -91,17 +89,12 @@ impl<'a> Ask<'a> {
         note: &'a str,
         env: Env<'a>,
     ) -> Self {
-        let tree = env("L7R_GATE_TREE").map_or_else(
-            || std::env::current_dir().unwrap_or_default(),
-            PathBuf::from,
-        );
         Self {
             root,
             dir,
             task,
             note,
             escaped: env("PLAN_REVIEW_OK"),
-            tree,
             landing: Vec::new(),
             batch: Vec::new(),
             env,
