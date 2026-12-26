@@ -11,6 +11,7 @@ The rules, held by the static-runs guard (`rust/guard/command_rules/src/guards/s
 - `bare_closing_refused`: `make closing-checks` with no `T=` is refused. Instead: `make closing-checks T=<task> F=<feature>`. Escape:
   `CLOSING_BARE_OK="<reason>"`.
 - `foreground_closing_refused`: a foreground `make static`, `make hooks-test` or `make closing-checks` is refused, but for a builder with
-  no plan section to write. Instead: `run_in_background: true`. Escape: `FOREGROUND_OK="<reason>"`.
+  no plan section to write. One suite (`make hooks-test SUITE=<guard>`) and a dry run (`make -n`) pass. Instead:
+  `run_in_background: true`. Escape: `FOREGROUND_OK="<reason>"`.
 - `closing_order_told`: a `make decide` whose caller has started no check since its last code edit not landed is told to start one and
   write while it runs; a notice, never a refusal.

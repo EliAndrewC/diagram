@@ -8,6 +8,8 @@
 //
 // First, a foreground `make static`, `make hooks-test` or `make closing-checks` (no `run_in_background`) is refused, naming
 // `run_in_background` and `make closing-checks`; [`TOKEN`] with a reason escapes. It reads no log.
+// - One suite (`make hooks-test SUITE=<guard>`) is no closing check: it is the edit loop of the hook or script being changed, and its
+//   result decides the next edit. A dry run (`make -n static`) checks nothing. Both pass ([`closing`]).
 // - It is a refusal, not a notice, because the caller has already chosen to run the check, so refusing changes only how it is
 //   launched. The cost is a check run in mid-build whose result the caller needs at once, with nothing to do beside it: about one
 //   foreground run in eleven, and the escape's case.
@@ -46,7 +48,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::make::invoked;
+use l7r_base::make::{invoked_for_real, values_for_real};
 use l7r_base::state::field;
 use l7r_event_log::guards::event_log_hooks::read::pick_jsonl;
 
@@ -131,6 +133,16 @@ fn names(line: &Value, target: &str) -> bool {
             .is_some_and(|ms| ms.iter().any(|m| m == target))
 }
 
+// The first closing check `cmd` runs, if any: a dry run is none, nor is `hooks-test` where each run of it names its one suite.
+// PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused
+fn closing(cmd: &str, targets: &[String]) -> Option<String> {
+    let one = |suite: &Option<String>| suite.as_ref().is_some_and(|s| !s.is_empty());
+    let suites_alone = values_for_real(cmd, "hooks-test", "SUITE").iter().all(one);
+    let checks =
+        |t: &&String| CLOSING.contains(&t.as_str()) && !(*t == "hooks-test" && suites_alone);
+    targets.iter().find(checks).cloned()
+}
+
 // What the guard says of one call, if anything; `root` (the clone) and `lines` (the event log) are asked only for a `make decide`,
 // `caller` (the feature and task the call's own line is filed under) only for what is said.
 pub(super) fn told(
@@ -146,17 +158,16 @@ pub(super) fn told(
     if !(cmd.contains("decide") || CLOSING.iter().any(|c| cmd.contains(c))) {
         return None;
     }
-    let targets = invoked(cmd);
+    let targets = invoked_for_real(cmd);
     let background = tool.get("run_in_background") == Some(&Value::Bool(true));
     // the foreground refusal before the decide branch: a decide in the chain must not cover a closing check run beside it
-    let closing = targets.iter().find(|t| CLOSING.contains(&t.as_str()));
     // PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused
     // a builder past the review tier `builder` writes no plan section and runs no decide, so nothing runs beside its check
-    if let Some(ran) = closing.filter(|_| !background && (!builder() || beside())) {
+    if let Some(ran) = closing(cmd, &targets).filter(|_| !background && (!builder() || beside())) {
         return Some(match escape_or_refuse(cmd, TOKEN) {
             Escape::Escaped(why) => Told::Escaped(why),
             Escape::Refused(text) => Told::NoReason(text),
-            Escape::None => Told::Foreground(foreground(ran, &run_of(caller))),
+            Escape::None => Told::Foreground(foreground(&ran, &run_of(caller))),
         });
     }
     if targets.iter().any(|t| t == "decide") {

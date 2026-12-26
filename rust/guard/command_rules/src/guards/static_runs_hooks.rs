@@ -25,7 +25,7 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use l7r_base::escape::{escape_or_refuse, Escape};
-use l7r_base::make::invoked;
+use l7r_base::make::invoked_for_real;
 use l7r_base::state::field;
 use l7r_check_rounds::checks::git_stdout;
 use l7r_event_log::guards::event_log_hooks::read::pick_jsonl;
@@ -117,7 +117,7 @@ fn bare_answer(
 ) -> Option<Answer> {
     let cmd = input.get("tool_input").map_or("", |t| field(t, "command"));
     if !cmd.contains("closing-checks")
-        || !invoked(cmd).iter().any(|t| t == "closing-checks")
+        || !invoked_for_real(cmd).iter().any(|t| t == "closing-checks")
         || own_task(cmd).is_some()
     {
         return None;
@@ -274,7 +274,7 @@ fn run_tree(cmd: &str, start: &Path, home: &str) -> Option<PathBuf> {
     let dir = walk
         .targets
         .iter()
-        .find(|t| invoked(&t.head).iter().any(|g| is_run(g)))
+        .find(|t| invoked_for_real(&t.head).iter().any(|g| is_run(g)))
         .and_then(|t| t.path.clone())?;
     let top = git_stdout(Path::new(&dir), &["rev-parse", "--show-toplevel"]);
     (!top.is_empty()).then(|| PathBuf::from(top))
@@ -290,7 +290,7 @@ fn judge(
     let cmd = input.get("tool_input").map_or("", |t| field(t, "command"));
     // most Bash calls end here, before any log is read: neither `static` nor `closing-checks`, which runs it, is named
     if !(cmd.contains("static") || cmd.contains("closing-checks"))
-        || !invoked(cmd).iter().any(|t| is_run(t))
+        || !invoked_for_real(cmd).iter().any(|t| is_run(t))
     {
         return None;
     }

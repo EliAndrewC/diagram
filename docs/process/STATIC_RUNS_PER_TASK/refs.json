@@ -58,6 +58,10 @@
       "citation": "// PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/static_runs_hooks/order.rs",
+      "citation": "// PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused"
+    },
+    {
       "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/fields.rs",
       "citation": "// PROCESS: STATIC_RUNS_PER_TASK.reached_runs_counted"
     },
@@ -109,6 +113,10 @@
     {
       "file": "docs/process/STATIC_RUNS_PER_TASK/CLAUDE.md",
       "name": "rust/guard/command_rules/src/guards/static_runs_hooks.rs"
+    },
+    {
+      "file": "docs/process/STATIC_RUNS_PER_TASK/history.md",
+      "name": "S1876"
     },
     {
       "file": "docs/process/STATIC_RUNS_PER_TASK/history.md",

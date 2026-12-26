@@ -119,6 +119,19 @@ fn goals_of(rest: &str, out: &mut Vec<String>) -> bool {
     false
 }
 
+// Does the call whose words after `make` open `rest` only print its recipes, or only ask whether its goal is up to date? `-n` and `-q`
+// count alone or in a cluster (`-sn`), before the goal or after it. A short flag that takes the rest of its word as its value ends the
+// cluster (`-Cnotes`), as the second hyphen of a long one does.
+fn is_dry(rest: &str) -> bool {
+    let long = ["--dry-run", "--just-print", "--recon", "--question"];
+    simple(rest).split_whitespace().any(|word| {
+        let word = word.trim_end_matches(['"', '\'']);
+        let short = word.strip_prefix('-').unwrap_or("");
+        let cluster = short.split(['-', 'C', 'f', 'I', 'o', 'W', 'j', 'l']).next();
+        long.contains(&word) || cluster.is_some_and(|c| c.contains(['n', 'q']))
+    })
+}
+
 // What a make call with no goal runs: the Makefile's default goal, under make's own name for it. It is reported as a target,
 // because a call that showed none would look like no make at all.
 pub const DEFAULT_GOAL: &str = ".DEFAULT_GOAL";
@@ -135,6 +148,17 @@ fn is_assignment(word: &str) -> bool {
 // read as `rust-<cmd>`. A mention is never one (`rust/guard/guide/04-writing-a-guard.md`).
 #[must_use]
 pub fn invoked(cmd: &str) -> Vec<String> {
+    read(cmd, false)
+}
+
+// [`invoked`]'s targets but those of a dry run ([`is_dry`]): what a guard asks that judges what a run costs or leaves behind.
+#[must_use]
+pub fn invoked_for_real(cmd: &str) -> Vec<String> {
+    read(cmd, true)
+}
+
+// The targets of [`invoked`], or with `real` of [`invoked_for_real`].
+fn read(cmd: &str, real: bool) -> Vec<String> {
     // no `make`, no pattern: a hook call is a process of its own, so each pattern compiles anew on every call, which took over a
     // third of a plain `ls`'s hook time; a target needs `make`, `$(MAKE)` or the gate spelled in the command
     if !cmd.contains("make") && !cmd.contains("MAKE") && !cmd.contains("l7r-gate") {
@@ -151,6 +175,9 @@ pub fn invoked(cmd: &str) -> Vec<String> {
             at = end(0);
         } else {
             at = end(1);
+            if real && is_dry(&clean[at..]) {
+                continue;
+            }
             let before = out.len();
             if !goals_of(&clean[at..], &mut out) && out.len() == before {
                 out.push(DEFAULT_GOAL.to_owned());
@@ -169,6 +196,20 @@ const KEPT: char = '\u{1}';
 // value the shell would expand is given as it is written.
 #[must_use]
 pub fn values(cmd: &str, goal: &str, name: &str) -> Vec<String> {
+    let calls = calls_of(cmd, goal, name).into_iter();
+    calls.filter_map(|(_, value)| value).collect()
+}
+
+// The value of `name=` in every call of `cmd` that runs `goal` and is no dry run, None for a call that gives none, so that a guard can
+// tell a call narrowed to one thing from the whole run beside it.
+#[must_use]
+pub fn values_for_real(cmd: &str, goal: &str, name: &str) -> Vec<Option<String>> {
+    let calls = calls_of(cmd, goal, name).into_iter();
+    calls.filter(|(dry, _)| !dry).map(|(_, v)| v).collect()
+}
+
+// Every call of `cmd` that runs `goal`: whether it is a dry run, and its value of `name=` as [`values`] reads it.
+fn calls_of(cmd: &str, goal: &str, name: &str) -> Vec<(bool, Option<String>)> {
     if !cmd.contains(goal) {
         return Vec::new();
     }
@@ -191,7 +232,7 @@ pub fn values(cmd: &str, goal: &str, name: &str) -> Vec<String> {
         goals_of(rest, &mut goals);
         if c.get(1).is_some() && goals.iter().any(|g| g == goal) {
             let given = last_value(rest, name).or_else(|| last_value(&c[0], name));
-            out.extend(given.map(|value| unmarked(value, &kept)));
+            out.push((is_dry(rest), given.map(|value| unmarked(value, &kept))));
         }
     }
     out

@@ -137,6 +137,8 @@ fn the_third_run_since_the_first_start_is_refused_naming_the_crates_checks() {
         said(&d, "make rust-test CRATE=rust/guard && make static"),
         Some(refused())
     );
+    // a dry run is no run, so none is refused past the count
+    assert_eq!(said(&d, "make -n static | grep x"), None);
     let one = clone("one", &[("T06", "2026-11-20T10:00:00Z")], &two_runs()[..2]);
     assert_eq!(said(&one, "make static"), None);
     let text = refusal(
@@ -680,6 +682,7 @@ fn through_the_guard_a_bare_closing_run_is_refused_with_its_own_t_form() {
         "make closing-checks T=T06",
         "make closing-checks T=\"T06,T07\" F=451",
         "make static",
+        "make -C /t -n closing-checks",
         "echo make closing-checks",
     ] {
         assert!(at(judged).is_empty(), "{judged}: {:?}", at(judged));

@@ -34,6 +34,8 @@ same question while it is being worked, and one full run at the end answers it f
   holds, and `make closing-checks` is that run itself; the third check, `make quick`, is not refused, and why it was left out is
   unexplained. A builder whose tree's review tier is past `builder` writes no plan section, so it passes: a background run would only end
   its turn and wake the coordinating session for nothing. The main session is refused at every tier, since it still writes plan sections.
+  `make hooks-test SUITE=<guard>` runs the one suite of the hook or script being changed: its result decides the next edit, so it is the
+  edit loop and no closing check. A dry run checks nothing. A chain that also runs the whole check is refused as before.
   `FOREGROUND_OK="<reason>"` in the command is for a run whose result the very next step needs, with nothing to do beside it; with no reason
   it is refused. `STATIC_OK` does not open this rule, or a builder past its count would get a foreground run with it. A chained `make
   decide` does not cover it either.

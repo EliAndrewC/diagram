@@ -1,4 +1,4 @@
-use super::{combine, invoked, targets, values};
+use super::{combine, invoked, invoked_for_real, targets, values, values_for_real};
 
 fn set(items: &[&str]) -> std::collections::BTreeSet<String> {
     items.iter().map(|s| (*s).to_owned()).collect()
@@ -298,4 +298,51 @@ fn a_value_after_many_makes_is_read_without_trying_each() {
     let own: Vec<_> = built.iter().filter(|p| p.contains("MANY=")).collect();
     assert!(!own.is_empty() && own.iter().all(|p| l7r_text::regex::whole(p)));
     assert!(l7r_text::regex::whole(super::CALL.as_str()));
+}
+
+// A dry run runs no target for real, wherever its flag stands, and frees no real run beside it; a flag's own argument that holds an `n`
+// is no `-n`. Read wrongly one way a guard refuses a call that does nothing, the other way it passes a full check.
+#[test]
+fn a_dry_run_is_told_from_a_real_one() {
+    for (cmd, real) in [
+        ("make -n static", vec![]),
+        ("make -C /t -n static 2>/dev/null | grep x", vec![]),
+        ("make static -sn", vec![]),
+        ("make --dry-run static", vec![]),
+        ("make --just-print static", vec![]),
+        ("make static --recon", vec![]),
+        ("make -q static", vec![]),
+        ("make --question static", vec![]),
+        ("bash -c 'make static -n'", vec![]),
+        ("make -n", vec![]),
+        ("make -n static; make static", vec!["static"]),
+        ("make static && make -n done", vec!["static"]),
+        ("make -Cnotes static", vec!["static"]),
+        ("make -f new.mk -s static", vec!["static"]),
+        ("make --no-print-directory static", vec!["static"]),
+        ("nice -n 5 make static", vec!["static"]),
+        ("make -n static; l7r-gate.sh rust test", vec!["rust-test"]),
+    ] {
+        assert_eq!(invoked_for_real(cmd), real, "{cmd}");
+    }
+}
+
+// Each real call of a goal answers for itself: a call with no value is None beside one that gives it, and a dry run is left out.
+#[test]
+fn each_real_call_of_a_goal_says_its_value_or_none() {
+    let some = |s: &str| Some(s.to_owned());
+    for (cmd, given) in [
+        ("make hooks-test SUITE=a", vec![some("a")]),
+        ("make hooks-test SUITE=\"a\"", vec![some("a")]),
+        ("make hooks-test SUITE=", vec![some("")]),
+        ("make hooks-test", vec![None]),
+        (
+            "make hooks-test SUITE=a && make hooks-test",
+            vec![some("a"), None],
+        ),
+        ("make -n hooks-test SUITE=a; make hooks-test", vec![None]),
+        ("make static", vec![]),
+    ] {
+        assert_eq!(values_for_real(cmd, "hooks-test", "SUITE"), given, "{cmd}");
+    }
 }

@@ -408,6 +408,13 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
         ("a1", "make static 2>&1 | tail -30"),
         // the main session's too
         ("", "make hooks-test"),
+        // a suite named with nothing, and one beside the whole run or another closing check, are the closing check still
+        ("a1", "make hooks-test SUITE="),
+        ("a1", "make hooks-test SUITE=parts.3 && make hooks-test"),
+        ("a1", "make hooks-test SUITE=parts.3; make static"),
+        // a dry run frees itself alone
+        ("a1", "make -n static; make static"),
+        ("a1", "make -n hooks-test SUITE=parts.3; make hooks-test"),
         // the run count's escape is not this rule's
         (
             "a1",
@@ -442,6 +449,13 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
         "grep decide Makefile",
         "echo make static",
         "make rust-test CRATE=rust/guard",
+        // refused before S1876 (the guard log, 2026-12-25 and 2026-12-26): one suite, and dry runs
+        "cd /c; timeout 170 make hooks-test SUITE=guard-log 2>&1 | tail -15",
+        "timeout 170 make hooks-test SUITE=l7r-gate.17 2>&1 | tail -15 | cut -c1-300",
+        "make hooks-test SUITE=\"parts.3\"; make hooks-test SUITE=guard-log",
+        "SUITE=parts.3 make hooks-test",
+        "make -n static 2>/dev/null | grep -o \"check tree-scans\" | head -1",
+        "make -C $T -n closing-checks 2>&1 | head",
     ] {
         assert!(told(
             &call("a1", cmd, false),

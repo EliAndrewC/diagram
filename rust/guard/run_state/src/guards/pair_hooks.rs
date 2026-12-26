@@ -141,24 +141,12 @@ fn judge(cx: &Ctx) -> Vec<Answer> {
     pretool(cx)
 }
 
-// An invocation of the gate, not a mention of one: `done` among the targets `l7r_base::make::invoked` reads, which passes over
+// An invocation of the gate, not a mention of one: `done` among the targets `l7r_base::make::invoked_for_real` reads, which passes over
 // `echo make done` and reads a shell's `-c` string. A dry run is none.
 #[must_use]
 pub fn is_gate_invocation(cmd: &str) -> bool {
-    use l7r_text::shape::{strip_heredocs, strip_quotes};
-    let dry = [
-        "-n",
-        "--dry-run",
-        "--just-print",
-        "--recon",
-        "-q",
-        "--question",
-    ];
-    if !l7r_base::make::invoked(cmd).iter().any(|t| t == "done") {
-        return false;
-    }
-    let padded = format!(" {} ", strip_quotes(&strip_heredocs(cmd)));
-    !dry.iter().any(|f| padded.contains(&format!(" make {f} ")))
+    let targets = l7r_base::make::invoked_for_real(cmd);
+    targets.iter().any(|t| t == "done")
 }
 
 fn pretool(cx: &Ctx) -> Vec<Answer> {

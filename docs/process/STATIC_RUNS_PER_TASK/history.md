@@ -127,3 +127,16 @@
 - **Taken**: the text stands, decided before the conversion ("A task runs `make static` at most a set number of times between its landings"), and the code is to follow, filed as 527 T44.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a chain that died before static costs the task a run, so its second real `make static` can be refused.
 - **Reopens**: chains that die before their `make static` prove to be mostly blind retries of the full check, so that charging the attempt is what stops a task iterating with it (527 T44).
+
+## 2026-12-26: one suite and a dry run are no closing check (S1876)
+
+- **Weighed**: `foreground_closing_refused` read a call's target alone, so `make hooks-test SUITE=<guard>` and `make -n static` were refused
+  as the whole check is.
+- **Taken**: `foreground_closing_refused` passes both; a whole check chained beside one is refused still. A dry run is no run
+  for `third_run_refused` or `bare_closing_refused` either.
+- **Rejected**: leaving them to `FOREGROUND_OK`: a refusal answered by the same command again asks for no decision. Dropping `hooks-test`
+  from the rule: the whole roster is still a check with writing to do beside it.
+- **Reopens**: one-suite runs in the foreground pass 170 s, a builder's longest wait on one call, in more than one of ten (a GUESS).
+- **Measurements**:
+  - 2026-12-26T04:13:02Z: the guard log from 2026-12-25T03:48Z. Of 10 foreground refusals 7 were of one suite, 2 of a dry
+    run and 1 of the whole `make closing-checks`; all 5 `FOREGROUND_OK` escapes ran one suite.
