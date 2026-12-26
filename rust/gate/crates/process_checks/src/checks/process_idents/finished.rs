@@ -4,44 +4,68 @@
 //
 // A rule the work takes off its card owes the entry alone. Where the work changes no file but the decision's own and records, the card is what
 // carries the rule, and no citation is owed. A build half is asked nothing, since its closing half finishes the change; the closing half's
-// own files may cite nothing, so a citation anywhere in the tree answers for it.
+// own files may cite nothing, so the files its build half changed are read with them.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_gate_plan::plan::hand_fix::shapes_process;
 use l7r_gate_plan::plan::rule::{self, Named, Said, Way};
 use l7r_text::names::STANDALONE;
 
+use super::replaced::git;
 use super::{capture, history, looks, review, DIR};
 use crate::checks::delta_files;
 
 const CLOSING: &str = "closing-half";
 const BUILD: &str = "build-half";
 
-// Whether one of the files `changed` cites `rule`; true where none of them can carry it.
-fn carried(root: &Path, rule: &Named, changed: &[String]) -> bool {
+// The texts of those of `files` that can carry a citation of `rule`: not its decision's own pages, nor a record.
+fn carriers(root: &Path, rule: &Named, files: &[String]) -> Vec<String> {
     let own = format!("{DIR}/{}/", rule.ident);
-    let texts: Vec<String> = changed
+    let can = files
         .iter()
-        .filter(|f| shapes_process(f) && !f.starts_with(&own))
-        .filter_map(|f| std::fs::read_to_string(root.join(f)).ok())
-        .collect();
+        .filter(|f| shapes_process(f) && !f.starts_with(&own));
+    can.filter_map(|f| std::fs::read_to_string(root.join(f)).ok())
+        .collect()
+}
+
+// The files that the build halves of the task `named` (`529 T05`, `S9`) changed: those of each commit whose message names the task and
+// leaves it open.
+fn build_half(root: &Path, named: &str) -> Vec<String> {
+    let (feature, id) = named.rsplit_once(' ').unwrap_or(("", named));
+    let subject = format!("--grep=^{feature}.*\\b{id}\\b");
+    let open = format!("--grep=^Leaves open:.*\\b{id}\\b");
+    let args = [
+        "log",
+        "--format=",
+        "--name-only",
+        "-E",
+        "--all-match",
+        &subject,
+        &open,
+    ];
+    let said = git(root, &args).unwrap_or_default();
+    let files: BTreeSet<&str> = said.lines().filter(|l| !l.is_empty()).collect();
+    files.into_iter().map(str::to_owned).collect()
+}
+
+// Whether the work on the task `named` cites `rule` in a file that it, or for a closing half its build half too, changes; true where no such
+// file can carry it.
+fn carried(root: &Path, rule: &Named, changed: &[String], (named, kind): (&str, &str)) -> bool {
     let of = (rule.ident.clone(), rule.rule.clone());
     let cites = |t: &String| {
         let mut lines = t.lines().filter(|l| l.contains("PROCESS:"));
         lines.any(|l| rule::cited(l).contains(&of))
     };
+    let mut texts = carriers(root, rule, changed);
+    if texts.iter().any(cites) {
+        return true;
+    }
+    if kind == CLOSING {
+        texts.extend(carriers(root, rule, &build_half(root, named)));
+    }
     texts.is_empty() || texts.iter().any(cites)
-}
-
-// Whether `rule`'s decision has a citation of it written down anywhere.
-fn cited_anywhere(root: &Path, rule: &Named) -> bool {
-    let refs = std::fs::read_to_string(root.join(DIR).join(&rule.ident).join("refs.json"));
-    let of = (rule.ident.clone(), rule.rule.clone());
-    refs.is_ok_and(|t| {
-        t.lines()
-            .any(|l| l.contains("PROCESS:") && rule::cited(l).contains(&of))
-    })
 }
 
 // Whether `ident`'s `ident.json` holds a `looks` trigger of the task `id`.
@@ -90,7 +114,7 @@ fn owing(
         if !stands {
             continue;
         }
-        if !(carried(root, rule, &changed) || kind == CLOSING && cited_anywhere(root, rule)) {
+        if !carried(root, rule, &changed, (&said(feature, id), kind)) {
             out.push(format!("a line `PROCESS: {cited}` above what carries the rule, in a file this work changes"));
         }
         if at == 0 && !looked_at(root, ident, id) {

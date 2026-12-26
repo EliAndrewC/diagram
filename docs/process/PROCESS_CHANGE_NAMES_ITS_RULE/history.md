@@ -125,13 +125,16 @@
 
 - **Weighed**: a further attempt after 529 T01, 529 T12, not enough because nothing enforced the rule: a filing that named no rule was told so and
   passed, and `make decide` told its builder once more.
+  The same reason holds of two tries older than this decision: question 3 of the hooks' list, attached to no task, and the marker `changes`,
+  written by whoever thought of it. **The cause**: the asking was left to whoever did the work.
 - **Rejected**: an answer asked of every task again at the hand-in: an answer mended after the review voids the verdict on its section.
 - **Taken**: `unnamed_refused`, in the place of `unnamed_asked_at_decide`, and `block_asked` refused at `make decide` alone.
 - **Weighed**: which answers must name something that can be looked up: all six, or some.
 - **Taken**: the rule, the earlier attempts and the figures. "All three are minor misses" is a whole answer to the last.
 - **Weighed**: a citation asked wherever a rule is named, or only where a file that can carry one changed.
 - **Taken**: the second, in `finished_change_recorded`: a rule reworded on its card has no other file to stand in.
-- **Weighed**: a closing half asked for the citation in its own files. **Rejected**: its build half wrote the code, so one anywhere in the tree
-  answers for it.
+- **Weighed**: a closing half asked for the citation in its own files, in its build half's too, or anywhere in the tree. **Taken**: the second:
+  its build half wrote the code. **Rejected**: anywhere, built first: 1,771 of the 2,029 rules on cards are cited somewhere (observed
+  2026-12-26, method: the plan review's count over the `refs.json` files), so neither half would have been asked.
 - **Weighed**: a rule only served owing the entry and the looks too. **Taken**: owed: 529 FR-008 and FR-012 say every process change.
 - **Reopens**: `none: <why>` on work that a reviewer or a later task calls a process change, or a history entry written only to pass.

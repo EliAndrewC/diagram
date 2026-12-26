@@ -9,7 +9,7 @@ use std::process::Command;
 use super::place;
 
 // What git prints for `args` under `root`, None where it fails.
-fn git(root: &Path, args: &[&str]) -> Option<String> {
+pub(super) fn git(root: &Path, args: &[&str]) -> Option<String> {
     let done = l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
         .ok()
         .filter(|o| o.status.success())?;

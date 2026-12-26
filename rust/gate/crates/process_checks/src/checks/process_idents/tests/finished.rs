@@ -6,7 +6,7 @@ use l7r_os::tempdir::TempDir;
 use super::super::finished::{owed, said};
 use super::super::DIR;
 use super::{cite, layouts::new_ident};
-use crate::checks::tests::{based, commit, held, put};
+use crate::checks::tests::{based, commit, git, held, put};
 
 const CODE: &str = "rust/gate/x.rs";
 const HOME: &str = "specs/open/features/901-x";
@@ -72,20 +72,52 @@ fn a_finished_process_change_cites_its_rule_and_leaves_its_entry_and_its_looks()
         why.contains(CITED) && !why.contains(ENTRY) && !why.contains(LOOKS),
         "{why}"
     );
-    // the closing half of a change whose code its build half cited
-    let cited = format!(
-        "{{\"citation\": \"{}\"}}\n",
-        cite("//", "NEW_RULE.bites").trim_end()
-    );
-    put(&root, &format!("{DIR}/NEW_RULE/refs.json"), &cited);
-    assert_eq!(asked(&root, "closing-half"), "");
-    assert!(asked(&root, "fix").contains(CITED));
     put(
         &root,
         CODE,
         &format!("{}fn f() {{}}\n", cite("//", "NEW_RULE.bites")),
     );
     assert_eq!(asked(&root, "fix"), "");
+}
+
+// Would catch a closing half held for a citation its build half wrote, or one let by on a citation in a file that neither half changed, or
+// that another task's half did.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded.
+#[test]
+fn a_closing_half_rests_on_what_its_build_half_cited_and_on_nothing_else() {
+    let root = world("finished-halves", "serves NEW_RULE.bites");
+    let cited = format!("{}fn g() {{}}\n", cite("//", "NEW_RULE.bites"));
+    let half = |path: &str, text: &str, says: &str| {
+        put(&root, path, text);
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", says]);
+        based(&root);
+    };
+    half(
+        "rust/gate/other.rs",
+        &cited,
+        "901 T02: x\n\nLeaves open: T02",
+    );
+    half(
+        CODE,
+        "fn f() {}\n",
+        "901 T01 (build half): x\n\nLeaves open: T01",
+    );
+    entry(&root);
+    trigger(&root);
+    // its own files are the decision's alone, and its build half's code cites nothing
+    let why = asked(&root, "closing-half");
+    assert!(why.contains(CITED), "{why}");
+    assert_eq!(asked(&root, "fix"), "");
+    half(
+        "rust/gate/y.rs",
+        &cited,
+        "901 T01, T03: y\n\nLeaves open: T01",
+    );
+    assert_eq!(asked(&root, "closing-half"), "");
+    put(&root, CODE, "fn f() -> u8 {}\n");
+    assert_eq!(asked(&root, "closing-half"), "");
+    assert!(asked(&root, "fix").contains(CITED));
 }
 
 // Would catch a rule reworded on its card alone held for a citation, one taken off its card asked for more than its entry, or one said to be
