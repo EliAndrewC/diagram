@@ -306,6 +306,7 @@
     "rust/gate/crates/task_brief/src/builder_brief/close_out.rs",
     "rust/gate/crates/task_brief/src/builder_brief/departure.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests/departs.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/offered.rs",
     "rust/gate/crates/task_brief/src/builder_brief/waits.rs",
     "rust/gate/crates/task_brief/src/builder_queue.rs",
@@ -3321,6 +3322,10 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.wait_never_passed"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests/departs.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/tests/offered.rs",

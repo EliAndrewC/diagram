@@ -206,3 +206,34 @@ fn a_bundle_s_brief_is_asked_member_by_member() {
     assert_eq!(holding.code, 0, "{}", holding.stderr);
     drop(dir);
 }
+
+// Catches a brief refused for a pick that waits on a date: the runner passed over the priority's first task, whose line names a time
+// still ahead, and the brief of the next one was refused for it, so no builder started. The time past, the task is the pick again.
+// Asserts BUILDER_SCHEDULING_POLICY.departure_refused.
+#[test]
+fn a_dated_task_first_in_the_priority_is_the_pick_only_once_its_time_has_come() {
+    for (time, waits) in [("2999-01-01T00:00Z", true), ("2026-01-01T00:00Z", false)] {
+        let (dir, root) = world("brief-departs-dated");
+        let tasks = format!("- [ ] T05 [kind: mechanism/tooling] (waits: {time}) counted first\n- [ ] T06 the next of it\n");
+        put(&root, "specs/9002-y/tasks.md", &tasks);
+        let common = common_of(&root);
+        let record = "9002 all note=the GM, 2026-11-28, a test's words\n";
+        put(&common, "pool-features.txt", record);
+        let first = ["9002 T05".to_owned()];
+        l7r_lane::pool_hold::run::write_priority(&common, &first, "2026-12-24T03:00:00Z").unwrap();
+        // the ranking the runner walks, and the brief of what it picks there
+        let r = l7r_queue::builder_queue::policy::ranked(&root, "");
+        let pick = r.work.first().map(|w| w.work.name());
+        let named = if waits { "9002 T06" } else { "9002 T05" };
+        assert_eq!(pick.as_deref(), Some(named));
+        let brief = run(&words(&["T06", "9002", "fix"]), &root, &env(&dir), "");
+        let refused = brief.stderr.contains("its pick is 9002 T05");
+        assert_eq!(
+            (brief.code == 0, refused),
+            (waits, !waits),
+            "{}",
+            brief.stderr
+        );
+        drop(dir);
+    }
+}
