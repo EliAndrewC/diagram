@@ -177,3 +177,12 @@
 - **Reopens**: builds slow, or their slot waits rise, while another container reads 2 to 4 cores. Only 4 hours passed 2 cores.
 - **Measurements**:
   - `measurements/2026-12-25/s168-other-cpu/`: other containers' CPU against our builds, 2026-12-16 to 2026-12-25.
+
+## 2026-12-26: a stopped run-list builder keeps its place until its end is read (S1357)
+
+- **Weighed**: on 2026-12-24 eight builders ran at a count of seven for 20 minutes. 491 T40 stopped at 09:16:15Z, 491 T48 was given a tree
+  at 09:16:48 and T40 was briefed again in its own at 09:16:58 (the pool's log). Its dispatch's line carried a time 14 s before the tree was
+  taken, so it was read as an earlier hold's.
+- **Taken**: `idle_hold_uncounted` says it, and a dispatch is matched to its hold by task and tree.
+- **Rejected**: the dispatch's line stamped as it is written: the lines already in the log would still be misread.
+- **Reopens**: a tree stands counted with no builder in it after the runner's next sweep.

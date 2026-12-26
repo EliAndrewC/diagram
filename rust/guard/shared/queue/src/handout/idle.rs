@@ -118,6 +118,14 @@ impl<'a> Lines<'a> {
     }
 }
 
+// Whether the dispatch `d` is of the hold of `holder`: a repair's names `<holder> (repair <id>)`.
+fn names(d: &Value, holder: &str) -> bool {
+    d["task"].as_str().is_some_and(|x| {
+        x.strip_prefix(holder)
+            .is_some_and(|r| r.is_empty() || r.starts_with(" (repair "))
+    })
+}
+
 // The time (as written) of the end that makes the hold `t` held idle by the logs' lines `lines`: its
 // run-list builder's last `run-ended` at or after its `since`, with no `brief` line of its tree at or after that end; none where
 // the tree is free, its `since` does not parse, no such end is logged, or a brief followed it.
@@ -126,17 +134,9 @@ fn ended(lines: &Lines, t: &Tree) -> Option<String> {
     let (holder, tree) = (t.holder(), t.tree.display().to_string());
     let at = |l: &Value| l["utc"].as_str().and_then(l7r_os::iso::parse);
     let (sent, pool) = lines.on(&tree);
-    // a repair's dispatch names `<holder> (repair <id>)`
-    let named = |d: &Value| {
-        d["task"].as_str().is_some_and(|x| {
-            x == holder
-                || x.strip_prefix(holder.as_str())
-                    .is_some_and(|r| r.starts_with(" (repair "))
-        })
-    };
     let end = sent
         .iter()
-        .filter(|d| named(d))
+        .filter(|d| names(d, &holder))
         .filter_map(|d| lines.ends.get(&d["agent_log"].as_str()))
         .filter_map(|e| Some((at(e)?, e["utc"].as_str()?.to_owned(), &e["agent_log"])))
         .filter(|(when, ..)| *when >= since)
@@ -150,14 +150,15 @@ fn ended(lines: &Lines, t: &Tree) -> Option<String> {
     (!briefed).then_some(end.1)
 }
 
-// Whether the builder last briefed into the hold `t` is the run list's, by the logs' lines `lines`. Its stop records
-// an end as any headless builder's does, but that end is the runner's to read ([`ended`]), or a restart under review would lose its place.
+// Whether the builder last briefed into the hold `t` is the run list's, by the logs' lines `lines`. Its stop records an end as any headless
+// builder's does, but that end is the runner's to read ([`ended`]): until it has, the runner may brief the task again there, so the place is
+// not free. A dispatch is known by its task and tree, never by its time: its line carries its sweep's start, from before the tree was taken.
+// PROCESS: MEASURED_MAX_BUILDERS.idle_hold_uncounted
 fn by_run_list(lines: &Lines, t: &Tree) -> bool {
     let (sent, pool) = lines.on(&t.tree.display().to_string());
     let last = pool.iter().rev().find(|l| l["event"] == "brief");
     let theirs = last.is_some_and(|l| l["hand"] == true || l["runner"] == true);
-    let since = |l: &&Value| l["utc"].as_str() >= Some(t.since.as_str());
-    !theirs && sent.iter().any(since)
+    !theirs && sent.iter().any(|d| names(d, &t.holder()))
 }
 
 // The held-idle trees of `trees` (the module's doc) by the logs under the git common directory `common`, each with its end's time.

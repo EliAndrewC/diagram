@@ -85,6 +85,14 @@ impl World {
         l7r_lane::lane_log::lines_of(&self.common.join(l7r_text::names::POOL_LOG))
     }
 
+    // The lane's log with the lines `lines`, each a move.
+    fn lane(&self, lines: &[Value]) {
+        let log = l7r_text::names::lane_dir(&self.common).join(l7r_text::names::LANE_LOG);
+        std::fs::create_dir_all(log.parent().unwrap()).unwrap();
+        let text: Vec<String> = lines.iter().map(|l| format!("{l}\n")).collect();
+        std::fs::write(&log, text.concat()).unwrap();
+    }
+
     fn brief(&self, utc: &str) {
         let line = json!({"utc": utc, "event": "brief", "tree": self.b7, "detail": "501 T01"});
         let log = self.common.join(l7r_text::names::POOL_LOG);
@@ -153,4 +161,33 @@ fn an_end_that_is_not_the_hold_s_own_is_neither_written_nor_read() {
     // the same task re-briefed into the tree after this builder began: the end is not the new builder's
     w.brief("2026-12-21T12:40:00Z");
     assert_eq!(ended(&w.log(), &hold(&w.b7, SINCE)), None);
+}
+
+// Catches a stopped builder's place given to a new task before the lane's runner briefs it again there, which makes one builder more than
+// the count: 491 T40 stopped at 09:16:15Z on 2026-12-24, 491 T48 was given a tree at 09:16:48 and T40 was briefed again at 09:16:58. The
+// dispatch's line is stamped with its sweep's start, some seconds before the tree was taken.
+// Asserts MEASURED_MAX_BUILDERS.idle_hold_uncounted.
+#[test]
+fn a_run_list_builder_that_stopped_keeps_its_place_until_the_runner_has_read_its_end() {
+    let w = World::new("run-list");
+    let trees = l7r_text::builder_pool::read(&w.common);
+    let count = || {
+        let read = l7r_lane::lane_wake::Reading::new(w.common.clone());
+        crate::builder_queue::held_at(&read, &trees, 1)
+    };
+    let sent = |task: &str| {
+        json!({"utc": "2026-12-21T12:23:51Z", "event": "move", "move": super::super::DISPATCHED,
+            "task": task, "agent_log": "/l/a.log", "builder": w.b7})
+    };
+    w.brief(SINCE);
+    w.stop();
+    w.lane(&[sent("501 T01")]);
+    assert_eq!(count(), Some(1));
+    // the runner has read its end and briefed nobody: no builder is to come, so the place is free
+    let read = json!({"utc": "2026-12-21T12:51:00Z", "event": "move", "move": super::super::ENDED, "agent_log": "/l/a.log"});
+    w.lane(&[sent("501 T01"), read]);
+    assert_eq!(count(), None);
+    // an earlier task's dispatch into the tree says nothing of this hold
+    w.lane(&[sent("501 T011")]);
+    assert_eq!(count(), None);
 }
