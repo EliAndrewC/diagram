@@ -486,6 +486,62 @@ fn a_hand_in_s_lists_told_from_its_base_are_what_the_whole_tree_says() {
     assert_eq!(idents.map(|n| refs(&root, n)), told);
 }
 
+// A base's stale list is mended for good, though the work changes no file its entries name: an entry whose file now stands behind a link,
+// so that git no longer lists it, goes from every list the next change writes; and a line the base lacks, holds too often or holds of a
+// file that never named the ident is put right where the work mended the list. A work's copy that does not parse is told from the base's.
+// Would catch a filing putting back what `make process-refs` took out (S1915).
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
+#[test]
+fn a_mend_of_a_list_stale_at_the_base_is_kept() {
+    let root = repo("pi-refresh-mend");
+    new_ident(&root, "NEW_RULE");
+    put(
+        &root,
+        "real/a.md",
+        "NEW_RULE.one\n<!-- PROCESS: NEW_RULE -->\n",
+    );
+    put(&root, "docs/named.md", "NEW_RULE.two\n");
+    put(&root, "docs/other.md", "no ident\n");
+    std::os::unix::fs::symlink("../real", root.join("docs/old")).unwrap();
+    regenerate_refs(&root, &["NEW_RULE"]).unwrap();
+    let right = refs(&root, "NEW_RULE");
+    assert!(right.contains("\"real/a.md\"") && right.contains("\"docs/named.md\""));
+    // the folder's old name in the base's list, and no change but one file's
+    put(
+        &root,
+        &path("NEW_RULE"),
+        &right.replace("real/a.md", "docs/old/a.md"),
+    );
+    commit(&root);
+    put(&root, "docs/begins.md", "NEW_RULE\n");
+    super::super::refresh_since(&root, "HEAD").unwrap();
+    let told = refs(&root, "NEW_RULE");
+    assert!(told.contains("docs/begins.md") && !told.contains("docs/old/a.md"));
+    std::fs::remove_file(root.join("docs/begins.md")).unwrap();
+    // each stale base, mended by the work or its copy left broken
+    let twice =
+        "    {\n      \"file\": \"docs/named.md\",\n      \"rule\": \"NEW_RULE.two\"\n    }";
+    assert!(right.contains(twice), "{right}");
+    for (stale, work) in [
+        (
+            right.replace("docs/named.md", "docs/other.md"),
+            right.as_str(),
+        ),
+        (right.replace("real/a.md", "docs/old/a.md"), &right),
+        (right.replace(twice, &format!("{twice},\n{twice}")), &right),
+        (right.clone(), "<<<<<<< ours\n"),
+    ] {
+        put(&root, &path("NEW_RULE"), &stale);
+        commit(&root);
+        put(&root, &path("NEW_RULE"), work);
+        let asked = greps(|| {
+            super::super::refresh_since(&root, "HEAD").unwrap();
+        });
+        assert_eq!(asked, 0);
+        assert_eq!(refs(&root, "NEW_RULE"), right, "{stale}");
+    }
+}
+
 // An ident the work adds has no list at the base, nor one whose stored list is broken there: a file the work leaves alone may name it, so
 // the tree is read whole.
 #[test]

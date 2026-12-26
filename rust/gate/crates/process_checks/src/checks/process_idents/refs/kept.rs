@@ -5,8 +5,13 @@
 // is listed at the base as it would be now. So each list is the base's, less every entry of a changed file, with what the changed files
 // say now. `names` is read from the ident's own files, as ever.
 //
+// A base may hold a list gone stale, and a work that mends it changes that `refs.json` alone, none of the files its entries name. So an
+// entry whose file git no longer lists is dropped, and a file that the work's copy of a list and the base's tell differently is read as a
+// changed one is: neither copy is trusted, since the work's may itself be older than the base's (S1915).
+//
 // It stands on the base's lists being in step with its files, which every hand-in and filing keeps ([`super::refresh`]). An entry a base
-// lacks stays out until a whole reading of the tree writes that list: `make process-refs`, or a hand-in that changes the lists' writer.
+// lacks stays out until a whole reading of the tree writes that list: `make process-refs`, whose list the work then holds, or a hand-in
+// that changes the lists' writer.
 // The check over the whole tree names each list that is not as it would write it (`process_idents.rs`'s `out_of_step`).
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -31,27 +36,53 @@ fn entries(stored: &Value, key: &str, of: &str) -> Option<Vec<(String, String)>>
         .collect()
 }
 
-// Each of `names`' stored lists as `base` holds them: read from the tree where the work left the file alone, else from the commit. None
-// where one is missing or does not parse, as for an ident the work adds: a file the work leaves alone may name it, and no list says so.
-fn stored(root: &Path, base: &str, names: &[&str], changed: &BTreeSet<&str>) -> Option<Vec<Value>> {
-    let path = |n: &str| format!("{}{FILE}", place(n));
-    let (moved, stand): (Vec<&str>, Vec<&str>) = names
-        .iter()
-        .copied()
-        .partition(|n| changed.contains(path(n).as_str()));
-    let objects: Vec<String> = moved
-        .iter()
-        .map(|n| format!("{base}:{}", path(n)))
-        .collect();
-    let mut texts: BTreeMap<&str, String> =
-        moved.into_iter().zip(cat_blobs(root, &objects)).collect();
-    for name in stand {
-        texts.insert(name, std::fs::read_to_string(root.join(path(name))).ok()?);
+// Each file a stored `refs.json` lists outside its ident's directory, with every entry of it.
+fn told(stored: &Value) -> BTreeMap<&str, Vec<&Value>> {
+    let mut by: BTreeMap<&str, Vec<&Value>> = BTreeMap::new();
+    let lists = ["citations", "named_by", "rules"];
+    let lists = lists.iter().filter_map(|key| stored.get(key)?.as_array());
+    for e in lists.flatten() {
+        let file = e.as_str().or_else(|| e.get("file")?.as_str());
+        by.entry(file.unwrap_or_default()).or_default().push(e);
     }
-    names
-        .iter()
-        .map(|n| serde_json::from_str(&texts[n]).ok())
-        .collect()
+    by
+}
+
+// The files that two copies of one list tell differently.
+fn disputed(ours: &Value, base: &Value) -> Vec<String> {
+    let (ours, base) = (told(ours), told(base));
+    let files = ours.keys().chain(base.keys());
+    let differ = files.filter(|f| ours.get(**f) != base.get(**f));
+    differ.map(|f| (*f).to_owned()).collect()
+}
+
+// Each of `names`' stored lists as `base` holds them - read from the tree where the work left the file alone, else from the commit - and
+// the files that the work's copy of one tells otherwise, every file of a copy that does not parse. None where a base's list is missing or
+// does not parse, as for an ident the work adds: a file the work leaves alone may name it, and no list says so.
+fn stored(
+    root: &Path,
+    base: &str,
+    names: &[&str],
+    changed: &BTreeSet<&str>,
+) -> Option<(Vec<Value>, Vec<String>)> {
+    let path = |n: &&str| format!("{}{FILE}", place(n));
+    let paths: Vec<String> = names.iter().map(path).collect();
+    let moved = paths.iter().filter(|p| changed.contains(p.as_str()));
+    let objects: Vec<String> = moved.map(|p| format!("{base}:{p}")).collect();
+    let mut committed = cat_blobs(root, &objects).into_iter();
+    let (mut lists, mut doubted) = (Vec::new(), Vec::new());
+    for path in &paths {
+        let ours = std::fs::read_to_string(root.join(path)).unwrap_or_default();
+        if changed.contains(path.as_str()) {
+            let list: Value = serde_json::from_str(&committed.next()?).ok()?;
+            let ours = serde_json::from_str(&ours).unwrap_or(Value::Null);
+            doubted.extend(disputed(&ours, &list));
+            lists.push(list);
+        } else {
+            lists.push(serde_json::from_str(&ours).ok()?);
+        }
+    }
+    Some((lists, doubted))
 }
 
 // The scan of `root` for `names`, all its new-layout idents, `changed` every path it holds otherwise than `base`; none where the base's
@@ -62,12 +93,16 @@ pub(super) fn scan(
     names: &[&str],
     changed: &[String],
 ) -> Option<Scan<'static>> {
-    let moved: BTreeSet<&str> = changed.iter().map(String::as_str).collect();
+    let mut moved: BTreeSet<&str> = changed.iter().map(String::as_str).collect();
+    let (lists, doubted) = stored(root, base, names, &moved)?;
+    moved.extend(doubted.iter().map(String::as_str));
+    let files = l7r_base::untracked::with_tracked(root, &[])?;
+    let listed: BTreeSet<&str> = files.iter().map(String::as_str).collect();
+    let stands = |file: &str| listed.contains(file) && !moved.contains(file);
     let mut kept: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
     let mut named_by: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut rules: BTreeMap<String, Vec<Reference>> = BTreeMap::new();
-    for (name, stored) in names.iter().zip(stored(root, base, names, &moved)?) {
-        let stands = |file: &str| !moved.contains(file);
+    for (name, stored) in names.iter().zip(lists) {
         let mut cited = entries(&stored, "citations", "citation")?;
         cited.retain(|(f, _)| stands(f));
         let mut ruled = entries(&stored, "rules", "rule")?;
@@ -83,7 +118,11 @@ pub(super) fn scan(
         });
         rules.insert((*name).to_owned(), ruled.collect());
     }
-    let files = l7r_base::untracked::with_tracked(root, &[]).unwrap_or_default();
+    // a path git does not list, one behind a link, is no file of the tree, though it opens one
+    let read = moved
+        .intersection(&listed)
+        .filter(|f| !f.starts_with(SPECS));
+    let read: Vec<String> = read.map(|f| (*f).to_owned()).collect();
     let mut scan = Scan {
         cited: &[],
         kept: Some(kept),
@@ -93,7 +132,7 @@ pub(super) fn scan(
         rules,
     };
     let known: BTreeSet<&str> = names.iter().copied().collect();
-    for file in moved.iter().filter(|f| !f.starts_with(SPECS)) {
+    for file in &read {
         scan.take(file, naming(&root.join(file), &known));
         scan.cite(root, file);
     }
