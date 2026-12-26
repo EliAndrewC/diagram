@@ -208,3 +208,17 @@
 - **Rejected**: one more use: the list of uses has no end. A program with any write the reader cannot place is refused as before (one through its
   own function: S2056).
 - **Reopens**: a guard file written by a Python program that this reading let through.
+
+## 2026-12-26: a script judged by what it changed (S1399)
+
+- **Weighed**: a further attempt after 449 T227, 451 T87 and 522 T22, not enough because each read the command's words or a Python program's
+  text for the file written, and a path built in two steps is in neither. On 2026-12-24 a script of 491 T56 wrote
+  `rust/guard/shared/held_git` through `H=R+'guard/shared/held_git/src/'`, and nothing was said; with the root spelled whole, the same task's
+  next script was refused. One more form read, or the trees looked at after the command.
+- **Taken**: the second, `script_judged_after`: a command that starts a script leaves a mark of how each tree it names stands, and git is
+  asked afterwards which guard files changed. The shell route stays before it, since it stops the write.
+- **Rejected**: one more form: a shell or Perl script file is not read at all, and the ways to build a path have no end. Putting the file
+  back: the edit is most often right, and only its reason is missing.
+- **Reopens**: a guard file changed by a script and not told: one in a tree that neither the command nor its script names, or one written
+  after the call moved to the background; or a file told of that another writer changed, such as `make format` in the same command or
+  another builder in a tree the script names.

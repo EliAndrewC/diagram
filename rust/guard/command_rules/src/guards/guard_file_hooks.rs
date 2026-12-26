@@ -3,7 +3,8 @@
 // `guard-file-hooks`: an edit of a file that is a guard is deliberate. It carries `GUARD_EDIT_OK` and a reason, or
 // follows `make guard-edit` within the hour; the root Makefile and its pieces take only the second. A Read of a guard file says so
 // before an edit is written, which costs less than a refused edit. A recipe comment that would run a command is refused
-// in any Makefile, with no escape: that it runs is a fact of the shell, not a policy.
+// in any Makefile, with no escape: that it runs is a fact of the shell, not a policy. A Bash call that starts a script is judged
+// by the guard files it left changed (`after.rs`).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -21,12 +22,13 @@ use l7r_os::session::Session;
 use l7r_os::tool::ask;
 use l7r_text::shape::executing_backticks;
 
+mod after;
 mod recipe;
 
 pub const GUARD: Guard = Guard {
     name: "guard-file-hooks",
-    events: &["PreToolUse"],
-    matcher: "Read|Edit|Write|NotebookEdit",
+    events: &["PreToolUse", "PostToolUse", "PostToolUseFailure"],
+    matcher: "Bash|Read|Edit|Write|NotebookEdit",
     decide,
 };
 
@@ -567,6 +569,12 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
 }
 
 pub(crate) fn judge(event: &Event, session: &Session, at: f64) -> Vec<Answer> {
+    if event.tool() == "Bash" {
+        return after::judge(event, session, at);
+    }
+    if event.name != "PreToolUse" {
+        return Vec::new();
+    }
     let null = Value::Null;
     let input = event.input.get("tool_input").unwrap_or(&null);
     let file = field(input, "file_path");

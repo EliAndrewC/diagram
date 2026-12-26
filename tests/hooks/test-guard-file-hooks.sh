@@ -223,6 +223,24 @@ check blocked "$SCR/wt/scripts/hooks/x-hooks.sh"
 git -C "$SCR" init -q; git -C "$SCR" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x
 git -C "$SCR" worktree add -q --detach "$SCR/own" 2>/dev/null
 check ok "$SCR/own/Makefile"
+
+echo
+echo "10. A GUARD FILE A SCRIPT CHANGED IS TOLD AFTER THE COMMAND (S1399): its path is built where no reading of the command follows it"
+# Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
+bash_ev() { jq -nc '{"session_id":"g","tool_name":"Bash","tool_use_id":$ARGS.positional[0],"cwd":$ARGS.positional[1],"tool_input":{"command":$ARGS.positional[2]}}' --args -- "$1" "$FIX" "$2"; }
+# scripted <expected> <id> <command>: the call judged, run and judged again
+scripted() { local rc; bash_ev "$2" "$3" | "$HOOK" PreToolUse >/dev/null 2>&1; sleep 0.05; (cd "$FIX" && bash -c "$3")
+  bash_ev "$2" "$3" | "$HOOK" PostToolUse >/dev/null 2>"$HOOK_ERR"; rc=$?
+  if { [ "$1" = ok ] && [ "$rc" -eq 0 ]; } || { [ "$1" = blocked ] && [ "$rc" -eq 2 ]; }; then echo "  ok      $1: $3"; PASS=$((PASS+1))
+  else echo "  FAIL    expected $1 for $3 (rc=$rc)"; FAIL=$((FAIL+1)); fi; }
+printf 'H=scripts/hooks/\necho "$1" >>"${H}y-hooks.sh"\n' >"$SCR/edit.sh"
+scripted blocked toolu_gf1 "bash $SCR/edit.sh a"
+grep -q 'scripts/hooks/y-hooks.sh' "$HOOK_ERR" && { echo "  ok      the message names the file"; PASS=$((PASS+1)); } || { echo "  FAIL    the message names no file"; FAIL=$((FAIL+1)); }
+scripted ok toolu_gf2 "bash $SCR/edit.sh b  # GUARD_EDIT_OK: the fixture gains a line"
+printf 'H=scripts/hooks/\nfor n in 1 2 3 4 5 6 7; do echo x >>"${H}z$n-hooks.sh"; done\n' >"$SCR/many.sh"
+scripted blocked toolu_gf4 "bash $SCR/many.sh"
+grep -q '^    git -C .* status --short' "$HOOK_ERR" && { echo "  ok      past five files the message says how to list the rest"; PASS=$((PASS+1)); } || { echo "  FAIL    the rest of the files cannot be found"; FAIL=$((FAIL+1)); }
+scripted ok toolu_gf3 "bash -c 'echo x >notes.md'"
 rm -rf "$FIX" "$SCR"
 unset CLONE_MAIN
 

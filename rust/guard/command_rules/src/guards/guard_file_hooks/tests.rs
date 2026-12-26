@@ -9,7 +9,7 @@ use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
 use l7r_os::testkit::git;
 
-fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
+pub(super) fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
     l7r_os::log::quiet();
     let d = l7r_os::tempdir::TempDir::new(&format!("guard-gf-{tag}"));
     std::fs::create_dir_all(d.join("scripts/hooks")).unwrap();
@@ -40,11 +40,11 @@ fn recipe_hazards(text: &str) -> Vec<String> {
     super::shown(super::recipe_hazards(text))
 }
 
-fn refused(got: &[Answer], words: &str) -> bool {
+pub(super) fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(t)] if t.contains(words))
 }
 
-fn p(d: &Path, rel: &str) -> String {
+pub(super) fn p(d: &Path, rel: &str) -> String {
     d.join(rel).to_string_lossy().into_owned()
 }
 

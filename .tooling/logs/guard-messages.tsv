@@ -57,6 +57,7 @@ key	verdict	chars	guard	kind	by	over	head
 10d6533382a0f893	PASS	168	wake-calls-hooks	notice	af907e7c6f7d60edc		WAKE NOTICE: turn N since the N:NZ task-notification woke you (bar N).
 111bbca7cd1733f4	PASS	693	pair-hooks	refuse	ae7429a3e0b898578		BLOCKED: round N of settlement-review--testmap for glyph-check in this feature - the
 116b93ae26e1d10f	PASS	480	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: this `source-reader` dispatch points the agent at files IN the repository.
+11952cb08e7e0263	PASS	1025	guard-file-hooks	refuse	a2f786d17cbb31a1d		GUARD FILES were changed by a script this command ran, with no
 11e5fc0a022753fd	BASELINE	864	measure-hooks	refuse	unreviewed - measure, its refusals reworded by S96 alone, a family of 1 keys: 1 shown in its busiest 7 days, 864 characters at most, under 1 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED (once): this tree's last full gate was GREEN N min ago.
 1230ed24dde6037f	BASELINE	390	workflow-hooks	refuse	unreviewed - workflow, its refusals reworded by S96 alone, a family of 11 keys: 19 shown in its busiest 7 days, 14,060 characters at most, under 11 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: an ad-hoc agent() call names the model `opus`: agent('is it right',
 128b8daf1b14be07	PASS	1067	research-switch-hooks	refuse	ab1f8dfca53ff572b		BLOCKED: make page-session - the research switch's record is MISSING, so whether
@@ -249,6 +250,7 @@ key	verdict	chars	guard	kind	by	over	head
 488c06f2a162633f	PASS	985	context-cap-hooks	refuse	abde8c175b2761729		BLOCKED: this builder's context is N tokens, past the cap of N:
 48b78ea5504e1615	PASS	901	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: a newline inside a -m message. Use the heredoc form, whose
 48fca3e12a239881	PASS	828	context-cap-hooks	refuse	ab68d9b26b82fb555		BLOCKED: resuming builder N: its task TN has landed or is ticked.
+4966d231fd0edd84	PASS	416	guard-file-hooks	refuse	a2f786d17cbb31a1d		GUARD FILES were changed by a script this command ran, with no
 49da6353080dd65f	PASS	158	wake-calls-hooks	notice	abc6ee4c23dd5b37f		GM MESSAGE (N:NZ, mid-turn): "leaving for work". If no line of yours
 49fba09c8de746b1	PASS	1041	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: a -m message assembled from several quoted pieces ("N: the pond's
 4a5780087a0e77e5	BASELINE	631	pair-hooks	refuse	unreviewed - pair, its refusals reworded by S96 alone, a family of 11 keys: 164 shown in its busiest 7 days, 114,636 characters at most, under 11 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: this settlement-review's paired gate reads RED, so its verdict would be
