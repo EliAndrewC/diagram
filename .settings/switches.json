@@ -36,10 +36,10 @@
     "utc": "2026-12-26T02:28:08Z"
   },
   "builders-light": {
-    "state": "14",
-    "why": "503 T106: one knob set and set back after the settings folder moved",
+    "state": "15",
+    "why": "503 T106: set back; the GM's 15 of 2026-12-25 stands",
     "who": "Eli Courtwright",
-    "utc": "2026-12-26T04:01:25Z"
+    "utc": "2026-12-26T04:02:03Z"
   },
   "lane-dispatch": {
     "state": "runner",
