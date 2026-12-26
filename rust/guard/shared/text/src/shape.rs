@@ -355,13 +355,18 @@ fn walk_backticks(text: &str, in_double: bool, spans: &mut Vec<String>) {
     }
 }
 
-// Python's `shlex.split(piece, comments=True)`, or None for an unclosed quote.
+// The words of `piece`, its quotes and its comments dropped, or None for an unclosed quote: Python's `shlex.split(piece,
+// comments=True)`, but a `#` opens a comment only where bash reads one, at a word's start or after an operator (`a#b` is a word), and a
+// line continued by a `\` is joined to the next.
 #[must_use]
 pub fn shlex(piece: &str) -> Option<Vec<String>> {
     let (mut out, mut word, mut started) = (Vec::new(), String::new(), false);
     let mut chars = piece.chars().peekable();
     let mut quote: Option<char> = None;
+    // whether the next character could open a word, and so a comment
+    let mut opens = true;
     while let Some(c) = chars.next() {
+        let opened = std::mem::replace(&mut opens, false);
         match quote {
             Some('\'') if c == '\'' => quote = None,
             Some('"') if c == '"' => quote = None,
@@ -370,17 +375,24 @@ pub fn shlex(piece: &str) -> Option<Vec<String>> {
                     word.push(n);
                     chars.next();
                 }
+                // bash joins a line continued by a `\`
+                Some('\n') => drop(chars.next()),
                 _ => word.push(c),
             },
             Some(_) => word.push(c),
             None => match c {
                 '\'' | '"' => (quote, started) = (Some(c), true),
+                '\\' if chars.next_if_eq(&'\n').is_some() => opens = opened,
                 '\\' => {
                     word.extend(chars.next());
                     started = true;
                 }
-                '#' => break,
+                '#' if opened => {
+                    // to the end of its line, whose newline ends the word before it
+                    while chars.next_if(|&c| c != '\n').is_some() {}
+                }
                 c if c.is_whitespace() => {
+                    opens = true;
                     if started {
                         out.push(std::mem::take(&mut word));
                         started = false;
@@ -388,7 +400,7 @@ pub fn shlex(piece: &str) -> Option<Vec<String>> {
                 }
                 c => {
                     word.push(c);
-                    started = true;
+                    (started, opens) = (true, ";&|()<>".contains(c));
                 }
             },
         }
@@ -418,8 +430,21 @@ mod tests {
             words("git  checkout -- 'a b' \"c\\\"d\\x\" e\\ f # note"),
             ["git", "checkout", "--", "a b", "c\"d\\x", "e f"]
         );
-        assert_eq!(words("a#b c"), ["a"]);
+        // a comment ends at its line, and opens only where a word could: bash runs `echo a#b` with the word `a#b` (S1231)
+        assert_eq!(
+            words("git add a # it's\nrm b"),
+            ["git", "add", "a", "rm", "b"]
+        );
+        assert_eq!(words("# note\n# more\ngit x"), ["git", "x"]);
+        assert_eq!(words("a;#b c\nd"), ["a;", "d"]);
+        assert_eq!(words("a#b c"), ["a#b", "c"]);
+        assert_eq!(words("''#b \\;#c"), ["#b", ";#c"]);
         assert_eq!(words("'' x"), ["", "x"]);
+        // a line continued by a `\` is joined to the next, in double quotes too, and a comment may open there
+        assert_eq!(
+            words("git add \\\n -A x\\\ny \"a\\\nb\" \\\n#c"),
+            ["git", "add", "-A", "xy", "ab"]
+        );
         assert_eq!(shlex("it's"), None);
         assert_eq!(words(""), Vec::<String>::new());
     }

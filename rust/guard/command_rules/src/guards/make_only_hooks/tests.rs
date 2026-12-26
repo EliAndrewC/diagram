@@ -728,6 +728,7 @@ fn the_patterns_on_a_command_position_are_whole_and_still_end_at_a_word() {
         ("cargo test;ls", "bare-cargo"),
         ("rustfmt.sh a.rs", "ok"),
         ("ls a.rs | xargs -r rustfmt", "bare-rustfmt"),
+        ("ls a.rs | xargs -n 1 rustfmt", "bare-rustfmt"),
         ("myxargs rustfmt", "ok"),
         ("tool/l7r-guard.sh x", "ok"),
         ("tool/l7r-guard", "bare-binary"),

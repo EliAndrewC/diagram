@@ -184,6 +184,10 @@ fn git_is_read_however_it_is_spelled() {
         "A=1 nice ",
         "xargs -0 ",
         "xargs -I {} ",
+        "xargs -0I {} ",
+        "xargs --max-lines ",
+        "sudo -nu x ",
+        "sudo --close-from 3 --user x ",
     ] {
         for (rest, rule) in [
             ("git push --force origin main", "force-push"),

@@ -80,3 +80,14 @@
 - **Rejected**: reading the repository's stored configuration, which would ask git at every call; how often a session sets one was not
   measured.
 - **Reopens**: a rewrite that reached a shared branch through a stored setting or alias.
+
+## Each wrapper's options kept in one list (2026-12-26, standalone S1231)
+
+- **Weighed**: a further attempt after 178 T34, 451 T295, 451 T306, 523 T20, 519 T62, 527 T30 and S1541, not enough because a plain bug: the
+  list of the options that take a value lacked some and held two that take none, and a second list, in the pattern text some guards use, had come apart from it. The
+  missing options added to both lists, against one list that makes both.
+- **Taken**: one list, so `sudo --close-from 3 git`, `sudo -nu x git`, `xargs -0I {} git` and `xargs --max-lines git` are git to the reader
+  and the pattern alike. A comment ends at its line, so the command on the next line is read. No rule's words changed.
+- **Rejected**: long options shortened as GNU programs allow (`sudo --us x`): none was looked for, and a list of prefixes would be longer
+  than the options.
+- **Reopens**: a rewrite that reached a shared branch behind a wrapper's option the list lacks.

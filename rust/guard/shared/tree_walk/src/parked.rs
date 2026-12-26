@@ -35,7 +35,7 @@ static PHASE: LazyLock<Regex> = LazyLock::new(|| {
 static GIT_MV: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         r#"^\s*(?:\w+=\S*\s+|{})*{}git["']?\s+(?:-[Cc]\s+\S+\s+|--?\S+\s+)*mv\s"#,
-        l7r_text::spelled::WRAPPER_WORDS,
+        l7r_text::spelled::wrapper_words(),
         l7r_text::spelled::before("git")
     ))
 });

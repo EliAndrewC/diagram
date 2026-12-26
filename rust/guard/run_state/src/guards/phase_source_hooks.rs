@@ -44,7 +44,7 @@ const VERBS: &str = r"cat|sed|head|tail|less|more|grep|rg|ugrep|awk|nl|bat|pytho
 static VERB: LazyLock<Regex> = LazyLock::new(|| {
     l7r_text::regex::build(&format!(
         r#"(?:(?:^|[\s;&|(`$])\\?|(?:^|[;&|(`]|\$\()\s*(?:{}|\w+=\S*\s+)*{})(?:{VERBS}|git["']?\s+(?:show|diff|log|blame))\b"#,
-        l7r_text::spelled::WRAPPER_WORDS,
+        l7r_text::spelled::wrapper_words(),
         l7r_text::spelled::before(&format!("(?:{VERBS}|git)"))
     ))
     .unwrap_or_else(|e| unreachable!("{e}"))

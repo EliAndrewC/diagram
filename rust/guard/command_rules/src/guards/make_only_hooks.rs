@@ -122,7 +122,8 @@ lazy!(
 lazy!(
     RUSTFMT,
     format!(
-        r"(?:{POS}|(?:^|\W)xargs\s+(?:-\S+\s+)*|-exec(?:dir)?\s+)(?:\S*/)?rustfmt(?:[^\w.-]|$)"
+        r"(?:{POS}|(?:^|\W){}|-exec(?:dir)?\s+)(?:\S*/)?rustfmt(?:[^\w.-]|$)",
+        l7r_text::spelled::wrapper_text("xargs")
     )
 );
 lazy!(

@@ -1,8 +1,9 @@
 // A program read by its name through each spelling, and a name that only ends in it left alone.
 
 use super::options;
-use super::{before, command_at, name_of, names, program_of, script_at, WRAPPER_WORDS};
+use super::{before, command_at, name_of, names, program_of, script_at, wrapper_words};
 
+// Asserts HISTORY_NEVER_REWRITTEN.git_however_spelled.
 #[test]
 fn a_word_names_its_program_by_its_last_path_part() {
     for w in [
@@ -30,6 +31,7 @@ fn a_word_names_its_program_by_its_last_path_part() {
     assert_eq!(name_of("/bin/rm"), "rm");
 }
 
+// Asserts HISTORY_NEVER_REWRITTEN.git_however_spelled.
 #[test]
 fn the_command_word_stands_past_assignments_and_wrappers() {
     let at = |cmd: &str| {
@@ -68,9 +70,11 @@ fn the_command_word_stands_past_assignments_and_wrappers() {
     assert_eq!(program_of(""), "");
 }
 
+// Asserts HISTORY_NEVER_REWRITTEN.git_however_spelled.
 #[test]
 fn the_pattern_texts_read_the_spellings_the_reader_reads() {
-    let re = crate::regex::build(&format!(r"^(?:{WRAPPER_WORDS})*{}git\b", before("git"))).unwrap();
+    let re =
+        crate::regex::build(&format!(r"^(?:{})*{}git\b", wrapper_words(), before("git"))).unwrap();
     for cmd in [
         "git x",
         "/usr/bin/git x",
@@ -103,6 +107,7 @@ fn the_pattern_texts_read_the_spellings_the_reader_reads() {
 
 // `xargs` runs the program after its own options, each with its value where it takes one (`-I {}`, `-n 50`, `-a list`; `-n50` and
 // `--max-args=5` are one word), so `xargs -0 git add --` is a git command.
+// Asserts HISTORY_NEVER_REWRITTEN.git_however_spelled.
 #[test]
 fn xargs_runs_the_program_after_its_own_options() {
     assert_eq!(program_of("xargs -0 git add --"), "git");
@@ -119,6 +124,7 @@ fn xargs_runs_the_program_after_its_own_options() {
 
 // `flock` runs the program after its own options and its lock file (`flock [-n|-s|-x|-w N|-E N] <file> <command>`, util-linux
 // 2.39's manual), and `time`'s `-f FMT` and `-o FILE` take their value (GNU time 1.9).
+// Asserts HISTORY_NEVER_REWRITTEN.git_however_spelled.
 #[test]
 fn flock_runs_the_program_after_its_lock_file_and_time_reads_its_format() {
     assert_eq!(program_of("flock /tmp/heavy.lock make rust-test"), "make");
@@ -140,7 +146,8 @@ fn flock_runs_the_program_after_its_lock_file_and_time_reads_its_format() {
         "make"
     );
     assert_eq!(program_of("time -p make x"), "make");
-    let re = crate::regex::build(&format!(r"^(?:{WRAPPER_WORDS})*{}git\b", before("git"))).unwrap();
+    let re =
+        crate::regex::build(&format!(r"^(?:{})*{}git\b", wrapper_words(), before("git"))).unwrap();
     for cmd in [
         "flock /tmp/x git x",
         "flock -w 10 /tmp/x git x",
@@ -173,4 +180,45 @@ fn a_script_is_found_as_the_command_and_as_a_shell_s_file() {
     ] {
         assert_eq!(run(cmd), want, "{cmd}");
     }
+}
+
+// Would catch an option read by one of the two readers and not the other, or a value taken for the program (S1231). `xargs --eof`
+// and `--max-lines` take a value only after `=`: on findutils 4.10, `printf 'a\nb\n' | xargs --max-lines echo X` prints `X a`
+// and `X b`.
+// Asserts HISTORY_NEVER_REWRITTEN.git_however_spelled.
+#[test]
+fn a_wrapper_s_option_and_its_value_are_read_past_by_both_readers() {
+    let re =
+        crate::regex::build(&format!(r"^(?:{})*{}git\b", wrapper_words(), before("git"))).unwrap();
+    let mut missed = Vec::new();
+    for cmd in [
+        "sudo -U bob git add",
+        "sudo --user bob git add",
+        "sudo --other-user bob git add",
+        "sudo --chroot /x --close-from 3 git add",
+        "sudo --command-timeout 5 -r role --type t git add",
+        "sudo -nu bob git add",
+        "sudo -ubob git add",
+        "env --unset A --split-string B=1 -a n git add",
+        "nice --adjustment 5 git add",
+        "timeout --signal KILL --kill-after 5 60 git add",
+        "xargs --max-lines git add",
+        "xargs --eof git add",
+        "xargs --max-lines=2 --eof=x git add",
+        "xargs --max-args 5 --process-slot-var V git add",
+        "xargs -0I {} git add",
+        "xargs -iI git add",
+        "flock --timeout 5 -nE 3 /tmp/x git add",
+        "time --output /tmp/t -vf %e git add",
+        "exec -cla name git add",
+    ] {
+        if program_of(cmd) != "git" {
+            missed.push(format!("reader: {cmd}"));
+        }
+        if !re.is_match(cmd).unwrap() {
+            missed.push(format!("pattern: {cmd}"));
+        }
+    }
+    assert_eq!(missed, Vec::<String>::new());
+    assert_eq!(program_of("xargs --max-lines add git"), "add");
 }

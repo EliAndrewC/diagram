@@ -23,7 +23,7 @@ use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_text::regex::Lazy;
 use l7r_text::shape::{blank, blank_heredocs, quoted_spans, DELIMITER};
-use l7r_text::spelled::{before, program_of, WRAPPER_WORDS};
+use l7r_text::spelled::{before, program_of, wrapper_words};
 use l7r_tree_walk::tree::{walk, walk_judged};
 
 // PROCESS: HOUSE_STYLE_CORRECTED.corrected_not_refused
@@ -163,7 +163,8 @@ static HELD_SHAPES: LazyLock<Vec<Lazy>> = LazyLock::new(|| {
             |c| c.contains("$("),
             || {
                 re(&format!(
-                    r"\$\(\s*(?:{WRAPPER_WORDS}|{}\s+)*(?:{})\b[^)]*\)",
+                    r"\$\(\s*(?:{}|{}\s+)*(?:{})\b[^)]*\)",
+                    wrapper_words(),
                     *GIT,
                     SEARCHERS.join("|")
                 ))

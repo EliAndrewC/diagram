@@ -23,53 +23,72 @@ pub fn before(program: &str) -> String {
     format!(r#"["'\\]*(?:[^\s;&|"'=]*/)?(?={program}(?:["'\s;&|)]|$))"#)
 }
 
-// The pattern text of the wrappers a command can stand behind, each with its options and the space after it, `timeout` with its
-// duration: for a pattern's prefix group, beside its own `VAR=value` words. An option that takes a value is read with it
-// ([`VALUED`]'s letters, for every wrapper alike: a pattern cannot ask which wrapper it follows). `time`'s `-f` and `-o`, and
-// `flock`'s `-w` and `-E` with its lock file, have alternatives of their own, since `setsid -f` and `xargs -o` take no value.
-pub const WRAPPER_WORDS: &str = r"(?:\S*/)?(?:sudo|nohup|setsid|env|command|exec|nice|builtin|xargs)\s+(?:-[ugCDRThpnaSILPdEs]\s+\S+\s+|-\S+\s+)*|(?:\S*/)?time\s+(?:-[fo]\s+\S+\s+|--(?:format|output)\s+\S+\s+|-\S+\s+)*|(?:\S*/)?timeout\s+(?:-[ks]\s+\S+\s+|-\S+\s+)*\S+\s+|(?:\S*/)?flock\s+(?:-[wE]\s+\S+\s+|--(?:wait|timeout|conflict-exit-code)\s+\S+\s+|-\S+\s+)*\S+\s+";
+// The pattern text of `wrapper`'s name with its own words and the space after them: its options, each with its value where it takes
+// one ([`VALUED`]), and `timeout`'s duration or `flock`'s lock file.
+#[must_use]
+pub fn wrapper_text(wrapper: &str) -> String {
+    let mut options = String::new();
+    if let Some((_, short, attached, long)) = VALUED.iter().find(|v| v.0 == wrapper) {
+        // a word's letters up to the first that takes a value, or a long option's name
+        let long: String = long.split_whitespace().map(|l| format!("|-{l}")).collect();
+        options = format!(r"-(?:[^{short}{attached}\s-]*[{short}]{long})\s+\S+\s+|");
+    }
+    let word = if POSITIONAL.contains(&wrapper) {
+        r"\S+\s+"
+    } else {
+        ""
+    };
+    format!(r"{wrapper}\s+(?:{options}-\S+\s+)*{word}")
+}
 
-// Each wrapper's options that take the next word as their value, read from each one's manual (sudo 1.9, coreutils 9 `env`, `nice`
-// and `timeout`, bash's `exec`, findutils 4.9 `xargs`, util-linux 2.39 `flock`, GNU time 1.9); an option written `--name=value` or
-// `-n5` is one word. `flock`'s `-c` is no value: its string is the shell's.
-const VALUED: &[(&str, &[&str])] = &[
+// The pattern text of the wrappers a command can stand behind, each by its path or its name with its own words ([`wrapper_text`]):
+// for a pattern's prefix group, beside its own `VAR=value` words. It is made from [`VALUED`], so that a pattern and [`options`]
+// read one list (S1231: two lists had come apart).
+#[must_use]
+pub fn wrapper_words() -> String {
+    let each: Vec<String> = WRAPPERS.iter().map(|w| wrapper_text(w)).collect();
+    format!(r"(?:\S*/)?(?:{})", each.join("|"))
+}
+
+// PROCESS: HISTORY_NEVER_REWRITTEN.git_however_spelled
+// Each wrapper's options that take a value: the wrapper; the letters whose value is the rest of their word or, where they end it,
+// the next word (`-n5`, `-n 5`, `-0I {}`); the letters whose value is only ever the rest of their word (`xargs -i`); and the long
+// options whose value is the next word where no `=` gives it. Read from each one's manual (sudo 1.9, coreutils 9 `env`, `nice` and
+// `timeout`, bash's `exec`, findutils 4.10 `xargs`, util-linux 2.39 `flock`, GNU time 1.9). `xargs`'s `--eof`, `--max-lines` and
+// `--replace` take a value only after `=`, so they are not here. `flock`'s `-c` is no value: its string is the shell's.
+type Valued = (&'static str, &'static str, &'static str, &'static str);
+const VALUED: &[Valued] = &[
     (
         "xargs",
-        &[
-            "-I",
-            "-n",
-            "-P",
-            "-L",
-            "-d",
-            "-E",
-            "-s",
-            "-a",
-            "--max-args",
-            "--max-procs",
-            "--max-lines",
-            "--delimiter",
-            "--eof",
-            "--max-chars",
-            "--arg-file",
-        ],
+        "InPLdEsa",
+        "eil",
+        "max-args max-procs delimiter max-chars arg-file process-slot-var",
     ),
     (
         "sudo",
-        &[
-            "-u", "-g", "-C", "-D", "-R", "-T", "-h", "-p", "-U", "--user", "--group", "--chdir",
-            "--host", "--prompt",
-        ],
+        "ugCDRThpUrt",
+        "",
+        "user group close-from chdir chroot command-timeout host prompt other-user role type",
     ),
-    ("env", &["-u", "-C", "-S", "--unset", "--chdir"]),
-    ("nice", &["-n", "--adjustment"]),
-    ("timeout", &["-k", "-s", "--kill-after", "--signal"]),
-    ("exec", &["-a"]),
-    (
-        "flock",
-        &["-w", "-E", "--wait", "--timeout", "--conflict-exit-code"],
-    ),
-    ("time", &["-f", "-o", "--format", "--output"]),
+    ("env", "uCSa", "", "unset chdir split-string argv0"),
+    ("nice", "n", "", "adjustment"),
+    ("timeout", "ks", "", "kill-after signal"),
+    ("exec", "a", "", ""),
+    ("flock", "wE", "", "wait timeout conflict-exit-code"),
+    ("time", "fo", "", "format output"),
 ];
+
+// Whether `wrapper` takes the word after its option word `w` as that option's value.
+fn takes_next(wrapper: &str, w: &str) -> bool {
+    let Some((_, short, attached, long)) = VALUED.iter().find(|v| v.0 == wrapper) else {
+        return false;
+    };
+    if let Some(name) = w.strip_prefix("--") {
+        return long.split_whitespace().any(|l| l == name);
+    }
+    w.find(|c| short.contains(c) || attached.contains(c))
+        .is_some_and(|at| at + 1 == w.len() && w.ends_with(|c| short.contains(c)))
+}
 
 // The wrappers that take one word past their options before the program they run: `timeout`'s duration, `flock`'s lock file.
 const POSITIONAL: [&str; 2] = ["timeout", "flock"];
@@ -78,16 +97,12 @@ const POSITIONAL: [&str; 2] = ["timeout", "flock"];
 // takes its value there; `--` ends them and is one.
 #[must_use]
 pub fn options<S: AsRef<str>>(wrapper: &str, rest: &[S]) -> usize {
-    let valued = VALUED
-        .iter()
-        .find(|(w, _)| *w == wrapper)
-        .map_or(&[][..], |(_, v)| *v);
     let mut at = 0;
     while let Some(w) = rest.get(at).map(AsRef::as_ref) {
         if !w.starts_with('-') || w == "-" {
             break;
         }
-        at += if valued.contains(&w) { 2 } else { 1 };
+        at += 1 + usize::from(takes_next(wrapper, w));
         if w == "--" {
             break;
         }

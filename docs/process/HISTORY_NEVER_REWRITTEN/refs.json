@@ -50,6 +50,10 @@
       "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused"
     },
     {
+      "file": "rust/guard/shared/text/src/spelled.rs",
+      "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.git_however_spelled"
+    },
+    {
       "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
       "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.no_escape"
     },
@@ -129,6 +133,8 @@
     "rust/gate/crates/land_carry/src/carry/tests/overlap.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+    "rust/guard/shared/text/src/spelled.rs",
+    "rust/guard/shared/text/src/spelled/tests.rs",
     "rust/guard/src/guards/case_tables/repo_safety.rs",
     "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
     "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites.rs",
@@ -145,6 +151,14 @@
     },
     {
       "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
+      "name": "S1231"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
+      "name": "S1541"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
       "name": "178 T34"
     },
     {
@@ -157,7 +171,15 @@
     },
     {
       "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
+      "name": "451 T306"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
       "name": "451 T453"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
+      "name": "519 T62"
     },
     {
       "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
@@ -170,6 +192,10 @@
     {
       "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
       "name": "523 T45"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/history.md",
+      "name": "527 T30"
     },
     {
       "file": "docs/process/HISTORY_NEVER_REWRITTEN/ident.json",
@@ -189,11 +215,19 @@
     },
     {
       "file": "docs/process/HISTORY_NEVER_REWRITTEN/ident.json",
+      "name": "rust/guard/shared/text/src/spelled/tests.rs"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/ident.json",
       "name": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs"
     },
     {
       "file": "docs/process/HISTORY_NEVER_REWRITTEN/ident.json",
       "name": "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/HISTORY_NEVER_REWRITTEN/ident.json",
+      "name": "S1231"
     }
   ],
   "rules": [
@@ -268,6 +302,14 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
       "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "rust/guard/shared/text/src/spelled.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.git_however_spelled"
+    },
+    {
+      "file": "rust/guard/shared/text/src/spelled/tests.rs",
+      "rule": "HISTORY_NEVER_REWRITTEN.git_however_spelled"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs",
