@@ -76,6 +76,13 @@ fn a_feature_s_task_becomes_a_standalone_one_and_the_rest_stay() {
     let hold =
         json!({"tasks": [{"name": "9001 T05"}], "run": {"tasks": ["9001 T05:2", "9001 T06"]}});
     put(&common(&root).join("pool-hold.json"), &hold.to_string());
+    let listed = json!({"tasks": ["9001 T05", "9001 T06"], "joined": ["9001 T05"], "utc": "u"});
+    put(
+        &common(&root).join("pool-priority.json"),
+        &listed.to_string(),
+    );
+    let marked = json!([{"name": "9001 T05", "words": "first", "utc": "u"}]);
+    put(&common(&root).join("pool-named.json"), &marked.to_string());
     let d = root.join("specs/9001-x");
     let review = json!({"tasks": {"T05": {"verdict": "CLEAR"}, "T06": {"verdict": "CLEAR"}}});
     l7r_records::features::testkit::review(&d, review.to_string());
@@ -113,6 +120,17 @@ fn a_feature_s_task_becomes_a_standalone_one_and_the_rest_stay() {
         read(&home.join("queue.txt")),
         "S1 fix waits=S2\nS2 fix waits=S3\nS3 fix waits=9001:T07,GM note=waits=9001 T05\n"
             .replace("9001 T05", "S3")
+    );
+    // the priority's list and the GM's marks follow the task too
+    let of =
+        |file: &str| -> Value { serde_json::from_str(&read(&common(&root).join(file))).unwrap() };
+    assert_eq!(
+        of("pool-priority.json"),
+        json!({"tasks": ["standalone S3", "9001 T06"], "joined": ["standalone S3"], "utc": "u"})
+    );
+    assert_eq!(
+        of("pool-named.json"),
+        json!([{"name": "standalone S3", "words": "first", "utc": "u"}])
     );
     let hold: Value = serde_json::from_str(&read(&common(&root).join("pool-hold.json"))).unwrap();
     let held = json!({"tasks": [{"name": "standalone S3"}], "run": {"tasks": ["standalone S3:2", "9001 T06"]}});

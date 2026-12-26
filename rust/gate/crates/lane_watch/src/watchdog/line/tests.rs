@@ -329,6 +329,24 @@ fn an_explained_priority_s_clock_starts_again() {
     assert_eq!(said(2.0 * PRIORITY_S, &mut record), 1);
 }
 
+// A priority landed with its box open is still said, as owed its tick and with the command.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_priority_owed_its_tick_is_said_as_that() {
+    let finding = Finding {
+        kind: PRIORITY,
+        line: "watchdog: start it".to_owned(),
+        evidence: json!({"task": "516 T51"}),
+    };
+    let why = [(
+        "516 T51".to_owned(),
+        Wait::Tick("0123456789abcdef".to_owned()),
+    )];
+    assert_eq!(noted(&why), Vec::<String>::new());
+    let left = unexplained(vec![finding], &mut Record::default(), 0.0, &why);
+    assert_eq!(left[0].line, "watchdog: 516 T51, a priority of the GM's, is built and landed (0123456789), and its box is still open: only its tick is owed - make tick F=516 T=T51 NOTE=\"<what was verified>\"");
+}
+
 // Would catch a priority that waits on an open task told as a wake, as 498 T36 was on 2026-12-25 while 498 T13 stood open, or not at all.
 // Asserts COORDINATOR_KEPT_AWAKE.woken_only_to_act.
 #[test]

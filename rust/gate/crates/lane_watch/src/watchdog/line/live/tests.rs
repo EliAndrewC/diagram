@@ -416,3 +416,20 @@ fn a_priority_s_wait_is_explained_by_something_in_motion_or_a_task_still_open() 
     git(root, &["update-ref", "refs/heads/develop", &past]);
     assert!(!ask(&working, "T01"));
 }
+
+// A priority built and on `develop` with its box open reads as handed in, which would keep it silent: it is told as owed its tick.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_priority_landed_with_its_box_open_is_owed_its_tick() {
+    let w = World::new("line-live-tick");
+    let root = w.dir.path();
+    put(root, "specs/9001-x/tasks.md", "# Tasks\n\n- [ ] T01 a\n");
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "the tasks"]);
+    let on = git(root, &["rev-parse", "HEAD"]);
+    git(root, &["update-ref", "refs/heads/develop", &on]);
+    git(root, &["update-ref", "refs/heads/staging", &on]);
+    w.pool(&[json!({"utc": SINCE, "event": "done", "detail": "9001 T01", "commit": on, "handed_in": true})]);
+    let why = wait(&w.common, &Shown::default(), "9001 T01");
+    assert_eq!(why, Some(Wait::Tick(on)));
+}

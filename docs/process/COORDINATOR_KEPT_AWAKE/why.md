@@ -86,18 +86,19 @@ rule here is either one or a check that one runs. No one layer sees every case.
   builder's launch) with no live builder, which no Stop rule asks. It wakes on a
   finding only once the session has written nothing for 60 s (GUESS, within the 30 s to two minutes the GM ruled),
   since a session at work has begun what it would be woken for; the lane's owed lines wake it at once,
-  as the wait did, since a held line could be lost to a busy session's next prompt. A held tree whose builder ended with its report written
-  and nothing left is freed by the watch itself, which goes on; only what no automation can do wakes the session. Its lock allows one. Each
+  since a held line could be lost to a busy session's next prompt. A held tree whose builder ended with its report written
+  and nothing left is freed by the watch itself; only what no automation can do wakes the session. Its lock allows one. Each
   wake is judged correct where within 10 minutes (GUESS) the session closed an owed item, briefed a builder, filed a task or made the
   dispatch named; `make watchdog-report` prints the share. No token passes it: a session woken wrongly does nothing. A start that fails says
   nothing, so a loop outside every session asks too: `STALLED_SESSION_MARKED.lane_watchdog_watched`. Do instead: end the turn, which starts
   the session's own.
-  - The status line is judged because every other finding asks whether things run, none whether they match the settings and the GM's
-    priorities. Said once each: more builders than the count, repairs apart, or a held tree empty, for 10 minutes; a stage shown at work for
-    10 (GUESS) with no process, or switched off; a priority of the GM's, its line on
-    `staging`, an hour unmoved with nothing in motion that explains it. The unmarked bounds are the building task's own, unmeasured. No hold
-    silences them. Do instead: brief none past the count, brief or free the tree, start or mend the stage, move
+  - The status line is judged as the other findings ask whether things run, not whether they match the settings and the GM's
+    priorities: more builders than the count, repairs apart, or a held tree empty, for 10 minutes; a stage shown at work for
+    10 (GUESS) with no process, or switched off; a priority of the GM's, on
+    `staging`, an hour unmoved with no reason on record. The unmarked bounds are unmeasured. No hold
+    silences them. Do instead: start none past the count, brief or free the tree, mend the stage, move
     the priority or tell the GM why it waits.
+  - A listed name is kept true, as nothing can start a dead one; a GM's mark so lost wakes: his order lost its work.
   - A read of the watchdog's own that fails 3 times in a row (GUESS) is said, then hourly, since what it looks for goes unsaid. Do instead:
     run the read by hand, as the line gives it.
 - **`progress_judged`: a check that waits hours on compiler places leaves its runner alive and its log moving.** So no test of liveness

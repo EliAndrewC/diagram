@@ -346,6 +346,63 @@ pub fn write_priority(common: &Path, names: &[String], utc: &str) -> Result<(), 
     write_file(common, names, &joined, utc)
 }
 
+// Each name of the priority turned by `turn` at `utc` - to another where its task moved, or to none, which takes it off - on the standing
+// list and on the run list's own; a name turned to one already listed is not listed twice. The run list itself takes a new name in the old
+// one's place and loses none: what it names is `make pool-run`'s. Whether anything changed.
+//
+// # Errors
+// The file's path and the write's error, where one cannot be written.
+pub fn turned(
+    common: &Path,
+    turn: &dyn Fn(&str) -> Option<String>,
+    utc: &str,
+) -> Result<bool, String> {
+    let each = |names: &[String]| {
+        let mut out: Vec<String> = Vec::new();
+        for n in names.iter().filter_map(|n| turn(n)) {
+            if !out.contains(&n) {
+                out.push(n);
+            }
+        }
+        out
+    };
+    let (names, joined) = priority_file(common);
+    let new = each(&names);
+    let mut changed = new != names;
+    if changed {
+        write_file(common, &new, &each(&joined), utc)?;
+    }
+    let Some(mut r) = read(common) else {
+        return Ok(changed);
+    };
+    let new = each(&r.priority);
+    if new != r.priority {
+        for old in &r.priority {
+            let Some(now) = turn(old).filter(|n| n != old) else {
+                continue;
+            };
+            r.tasks.retain(|t| *t != now);
+            for t in r.tasks.iter_mut().chain(&mut r.joined) {
+                if t == old {
+                    t.clone_from(&now);
+                }
+            }
+            if let Some(d) = r.depth.remove(old) {
+                r.depth.insert(now.clone(), d);
+            }
+            for words in [&mut r.kind, &mut r.counted] {
+                if let Some(w) = words.remove(old) {
+                    words.insert(now.clone(), w);
+                }
+            }
+        }
+        r.priority = new;
+        super::write_run(common, Some(&r))?;
+        changed = true;
+    }
+    Ok(changed)
+}
+
 // The priority file written whole, through a scratch file and a rename; removed where `names` is empty.
 fn write_file(common: &Path, names: &[String], joined: &[String], utc: &str) -> Result<(), String> {
     let p = common.join(PRIORITY_FILE);

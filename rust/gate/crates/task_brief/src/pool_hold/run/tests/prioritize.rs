@@ -395,7 +395,13 @@ fn a_task_named_by_the_gm_is_marked_with_their_words_and_its_place_kept() {
         ("T09", "9001", false, "w", "9001 T09 is ticked"),
         ("", "9001", false, "w", "usage: make prioritize"),
         ("T02", "", false, "w", "usage: make prioritize"),
-        ("T03", "9001", true, "", "9001 T03 has no mark to take off"),
+        (
+            "T03",
+            "9001",
+            true,
+            "",
+            "9001 T03 is neither on the priority's list nor marked",
+        ),
     ] {
         let no = ask(t, f, clear, words);
         assert_ne!(no.code, 0, "{why}");
@@ -405,6 +411,22 @@ fn a_task_named_by_the_gm_is_marked_with_their_words_and_its_place_kept() {
         .stdout
         .contains("9001 T02 is no longer marked"));
     assert_eq!(marks(), [pair("9001 T99", "this too")]);
+    assert_eq!(pool_hold::run::standing_priority(&common), ["9001 T01"]);
+    // an entry of the list goes by the same words, its mark with it where it has one
+    assert!(ask("T01", "9001", true, "")
+        .stdout
+        .contains("9001 T01 is off the priority's list\n"));
+    assert!(pool_hold::run::standing_priority(&common).is_empty());
+    pool_hold::run::write_priority(
+        &common,
+        &["9001 T01".to_owned(), "9001 T02".to_owned()],
+        "u",
+    )
+    .unwrap();
+    ask("T02", "9001", false, "w");
+    assert!(ask("T02", "9001", true, "")
+        .stdout
+        .contains("9001 T02 is off the priority's list and no longer marked"));
     assert_eq!(pool_hold::run::standing_priority(&common), ["9001 T01"]);
     // with neither it is the priority, as before
     assert!(ask("", "", true, "")

@@ -25,7 +25,7 @@
 //
 // `NAMED="<the GM's words>"` marks a task the GM called a priority in words (`l7r_lane::pool_hold::named`), and moves nothing: the
 // coordinator's watchdog says a marked task that stands still an hour, on the list or off it. `T=` and `F=` with `CLEAR=1` take the
-// mark off.
+// mark off, and the task off the priority's list; a run list keeps it, no longer prioritized.
 //
 // A task may be put first, or last, as it is filed ([`filed`], `make task-add PRIORITY=`), before any branch read here holds its box.
 //
@@ -92,7 +92,7 @@ pub(super) fn asked(cwd: &Path, given: (&str, &str, bool), words: &str, utc: &st
     run(cwd, given, utc)
 }
 
-// The mark of `task` of `feature` made with the GM's `words` at `utc`, or with `clear` taken off (the module's doc).
+// The mark of `task` of `feature` made with the GM's `words` at `utc`, or with `clear` taken off, its place on the priority's list with it (the module's doc).
 fn marked(
     cwd: &Path,
     (task, feature_word, clear): (&str, &str, bool),
@@ -110,11 +110,17 @@ fn marked(
     let name = format!("{} {task}", feature_key(feature_word));
     let unwritten = |e: String| reply(String::new(), format!("prioritize: not written - {e}\n"), 1);
     if clear {
-        return match named::clear(&p.common, &name) {
-            Ok(true) => reply(format!("prioritize: {name} is no longer marked as named by the GM\n"), String::new(), 0),
-            Ok(false) => refused(format!("prioritize: {name} has no mark to take off; nothing changed (CLEAR=1 with no T= ends the pool's priority)\n")),
-            Err(e) => unwritten(e),
+        let left = |n: &str| (n != name).then(|| n.to_owned());
+        let off = named::clear(&p.common, &name)
+            .and_then(|mark| Ok((mark, pool_hold::run::turned(&p.common, &left, utc)?)));
+        let what = match off {
+            Ok((true, true)) => "is off the priority's list and no longer marked as named by the GM",
+            Ok((true, false)) => "is no longer marked as named by the GM",
+            Ok((false, true)) => "is off the priority's list",
+            Ok((false, false)) => return refused(format!("prioritize: {name} is neither on the priority's list nor marked; nothing changed (CLEAR=1 with no T= ends the pool's priority)\n")),
+            Err(e) => return unwritten(e),
         };
+        return reply(format!("prioritize: {name} {what}\n"), String::new(), 0);
     }
     let unfiled = match mark(&p.clone, &name) {
         Mark::Ticked => {

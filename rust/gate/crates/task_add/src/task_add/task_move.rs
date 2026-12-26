@@ -13,7 +13,8 @@
 // - ITS REVIEW RECORD, under the new section's digest where it matched the old one, so that the plan gate finds a matching record and the
 //   move asks for no second review; its block reviews the same way;
 // - ITS QUEUE ENTRY, whole into one successor, its `waits=` qualified, a wait on a task already done dropped and said;
-// - ITS RUN-LIST PLACE AND HOLDS: every `<closing> T<n>` of `pool-hold.json` renamed;
+// - ITS RUN-LIST PLACE, HOLDS, PRIORITY AND THE GM'S MARK: every `<closing> T<n>` of `pool-hold.json`, `pool-priority.json` and
+//   `pool-named.json` renamed;
 // - ITS RULINGS, REVIEWS AND OWED REPAIRS ([`records`]);
 // - A MAP LINE of `specs/task-map.tsv`, old to new with the date, by which a reader follows an old reference. A map that does not read,
 //   or a line that would close a loop, is refused before the feature's files are written.
@@ -400,16 +401,24 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
     }
     let mut repaired = 0;
     if let Some(common) = &s.common {
-        let path = common.join(l7r_lane::pool_hold::FILE);
-        let holds: Value = std::fs::read_to_string(&path)
-            .ok()
-            .and_then(|t| serde_json::from_str(&t).ok())
-            .unwrap_or_default();
-        if !holds.is_null() {
-            write_file(
-                &path,
-                format!("{}\n", renamed(&holds, &m.closing, &m.moved)).as_bytes(),
-            )?;
+        // the run list and the holds, the priority's list and the GM's marks name their tasks alike
+        use l7r_lane::pool_hold;
+        for file in [
+            pool_hold::FILE,
+            pool_hold::run::PRIORITY_FILE,
+            pool_hold::named::FILE,
+        ] {
+            let path = common.join(file);
+            let names: Value = std::fs::read_to_string(&path)
+                .ok()
+                .and_then(|t| serde_json::from_str(&t).ok())
+                .unwrap_or_default();
+            if !names.is_null() {
+                write_file(
+                    &path,
+                    format!("{}\n", renamed(&names, &m.closing, &m.moved)).as_bytes(),
+                )?;
+            }
         }
         l7r_lane::lane_log::write::edited(common, &mut |t: &str| {
             let (new, n) =

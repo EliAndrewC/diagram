@@ -522,14 +522,22 @@ impl Repo {
         let Some(specs) = self.specs(from, paths) else {
             return refused(128, "fatal: a path is outside repository");
         };
-        let (tree, before) = match words.first() {
-            None if w.has("--untracked") => (Cow::Owned(self.work()), String::new()),
-            None => (Cow::Owned(self.tracked()), String::new()),
-            Some(rev) => match self.files_of(rev) {
-                Some(tree) => (tree, format!("{rev}:")),
+        // each revision named, in turn
+        let mut trees = Vec::new();
+        for rev in words {
+            match self.files_of(rev) {
+                Some(tree) => trees.push((tree, format!("{rev}:"))),
                 None => return refused(128, format!("fatal: unable to resolve revision: {rev}")),
-            },
-        };
+            }
+        }
+        if words.is_empty() {
+            let own = if w.has("--untracked") {
+                self.work()
+            } else {
+                self.tracked()
+            };
+            trees.push((Cow::Owned(own), String::new()));
+        }
         let plain = |p: &&str| !p.contains(['.', '*', '[', ']', '^', '$', '\\']);
         let by = w.has("-F") || w.has("-lF") || (!w.has("-E") && patterns.iter().all(plain));
         let known = by != w.has("-E") && !(h && names) && (h || !about);
@@ -542,7 +550,14 @@ impl Repo {
         let only = alone.then(|| extended::built(patterns[0]));
         let gap = if w.has("-z") { '\0' } else { ':' };
         let mut out = Vec::new();
-        for (path, text) in &*limited(&tree, &specs) {
+        let files: Vec<_> = trees
+            .iter()
+            .map(|(tree, before)| (limited(tree, &specs), before))
+            .collect();
+        for (path, text, before) in files
+            .iter()
+            .flat_map(|(tree, before)| tree.iter().map(move |(p, t)| (p, t, before)))
+        {
             if about {
                 with_next(text, &holds, &mut out);
                 continue;

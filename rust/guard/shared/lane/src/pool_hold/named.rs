@@ -3,7 +3,8 @@
 // for an hour, wherever it stands on the priority list or off it. Without the mark, a task he called urgent and nobody put on the list
 // would wait unseen, since a reader of the list cannot tell what is missing from it.
 //
-// A mark stands until its task lands, when it is read no more, or until `make prioritize T= F= CLEAR=1` takes it off.
+// A mark stands until its task lands, when it is read no more, or until `make prioritize T= F= CLEAR=1` takes it off. It follows a task
+// that moves to another id, and goes with one whose box is nowhere any more ([`turned`]).
 
 use std::path::Path;
 
@@ -65,6 +66,31 @@ pub fn clear(common: &Path, name: &str) -> Result<bool, String> {
         return Ok(false);
     }
     write(common, &all).map(|()| true)
+}
+
+// Each mark's name turned by `turn`, to another where its task moved or to none, which takes the mark off; whether any changed. A task
+// marked under both names keeps its first mark.
+//
+// # Errors
+// The file's path and the write's error, where it cannot be written.
+pub fn turned(common: &Path, turn: &dyn Fn(&str) -> Option<String>) -> Result<bool, String> {
+    let all = read(common);
+    let mut new: Vec<Named> = Vec::new();
+    for mark in &all {
+        let Some(name) = turn(&mark.name) else {
+            continue;
+        };
+        if !new.iter().any(|n| n.name == name) {
+            new.push(Named {
+                name,
+                ..mark.clone()
+            });
+        }
+    }
+    if new == all {
+        return Ok(false);
+    }
+    write(common, &new).map(|()| true)
 }
 
 // The file written whole, through a scratch file and a rename.

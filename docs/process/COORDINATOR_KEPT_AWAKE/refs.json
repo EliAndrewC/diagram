@@ -230,6 +230,10 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.woken_only_to_act`"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/line/gone.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/watchdog/line/live.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`"
     },
@@ -770,6 +774,8 @@
     "rust/gate/crates/lane_watch/src/watchdog/idle/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/judge.rs",
     "rust/gate/crates/lane_watch/src/watchdog/line.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/line/gone.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/line/gone/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/line/live.rs",
     "rust/gate/crates/lane_watch/src/watchdog/line/live/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/line/tests.rs",
@@ -860,6 +866,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "docs/process/audits/slow-run-flags.md"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S1273"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1902,6 +1912,14 @@
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/line.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/line/gone.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/line/gone/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/line/live.rs",

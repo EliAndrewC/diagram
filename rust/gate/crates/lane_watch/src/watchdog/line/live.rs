@@ -240,9 +240,11 @@ pub enum Wait {
     Moving,
     // These tasks its line waits on, still open, though no builder is at work on them.
     Open(Vec<String>),
+    // Nothing but its tick: its hand-in, this commit, has landed with its box open.
+    Tick(String),
 }
 
-// What explains why the priority `name` has not moved; none where something is owed. Something in motion does:
+// What explains why the priority `name` has not moved; none where something is owed but its tick alone, which is told. Something in motion does:
 // - it is handed in and its hand-in was not ejected: promotion carries it, whose own stalls the watchdog says (`super::super::stall`);
 // - the ranking leaves it out because it is in work, waits for a time its line gives, or waits for a task a builder is at work on
 //   now ([`worked`]) - the one that holds its files, or any its line waits on, or one that such a task waits on in its turn. A tree
@@ -275,6 +277,14 @@ pub fn wait(common: &Path, shown: &Shown, name: &str) -> Option<Wait> {
         &crate::git::pool_tree(common),
         &l7r_lane::lane_wake::Reading::new(common.to_path_buf()),
     );
+    // passed over as handed in, which would keep it silent for good
+    let owed = ranking
+        .owed
+        .iter()
+        .find(|o| o.name() == name && !o.promotion());
+    if let Some(o) = owed.filter(|_| !worked(&ranking.held, shown, name)) {
+        return Some(Wait::Tick(o.commit.clone()));
+    }
     let waits = |task: &str| {
         let key = task.split(' ').next().unwrap_or_default();
         left_out(&ranking, task).map(|why| awaits(key, &why))

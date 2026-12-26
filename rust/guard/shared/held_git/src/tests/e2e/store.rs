@@ -73,6 +73,8 @@ fn told(at: &str, git: &dyn Fn(&str, &[&str]) -> Said) -> Vec<String> {
     ask(&["show", &format!("{tree}:moved/e/z.md")], "");
     ask(&["show", &format!("{tree}:none.md")], "");
     ask(&["grep", "-h", "-F", "-e", "last", tree], "");
+    // more than one revision, each read in turn
+    ask(&["grep", "-h", "-E", "-e", "^[a-z]", "HEAD", tree], "");
     ask(&["cat-file", "-t", &format!("{tree}:moved/e")], "");
 
     // a file on disk kept by its name, and a path taken off the index apart, which another it never held is not refused

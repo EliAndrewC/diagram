@@ -35,6 +35,13 @@ fn a_reason_names_the_tasks_it_waits_for() {
             "its queue line waits on 497:T05 (ticked on staging, not yet promoted to develop)",
             "497 T05",
         ),
+        // a task that is a file of its own, by its whole id or a standalone one's
+        ("its queue line waits on F444.T42", "444 T42"),
+        ("its queue line waits on S1716", "standalone S1716"),
+        (
+            "overlaps standalone S1572's held tree at rust/gate",
+            "standalone S1572",
+        ),
     ] {
         let queued = why.starts_with("its queue line");
         let want = if queued {
@@ -53,6 +60,10 @@ fn a_reason_that_is_its_own_explanation_is_told_from_one_somebody_must_lift() {
         "handed in, its hand-in waiting on the lane",
         "handed in: its hand-in de0f03fcbc is on staging",
         "it waits on the time its line gives, 2026-12-25T20:30:00Z",
+        "held for the process reviewer in docs/process/reviewer-notes/n.md (the note's line holds it; edit it there to lift)",
+        "a ruling holds it by name",
+        "its stage fields is parked",
+        "its run-list builder stopped before building (S1 has not landed): held off not before 2026-12-27T05:00:00Z",
     ] {
         assert_eq!(awaits("519", own), Awaits::Itself, "{own}");
     }
@@ -60,8 +71,19 @@ fn a_reason_that_is_its_own_explanation_is_told_from_one_somebody_must_lift() {
         "held for the GM's go, make pool-hold (two days after)",
         "it waits on the GM's answer",
         "it waits on main r697",
+        "its run-list builder stopped before building (red): held off until r697 lands",
         super::super::run::UNSAID,
     ] {
         assert_eq!(awaits("519", other), Awaits::Other, "{other}");
     }
+}
+
+#[test]
+fn a_task_held_off_until_another_lands_waits_on_it() {
+    let why =
+        "its run-list builder stopped before building (too early): held off until F505.T03 lands";
+    assert_eq!(
+        awaits("519", why),
+        Awaits::Landing(vec!["505 T03".to_owned()])
+    );
 }

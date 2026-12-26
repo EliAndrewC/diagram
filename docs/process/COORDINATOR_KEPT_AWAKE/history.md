@@ -1,3 +1,14 @@
+## Dead names on the priority's list, and priorities that wait rightly (2026-12-26, S1273)
+
+- **Measurements**: of 57 names listed, 7 had moved to another id, 4 had a box nowhere and 2 stood in a builder's tree alone
+  (`make builder-next`, `git cat-file` over every branch, a search of every worktree).
+- **Weighed**: which names are looked up: those the ranking gives no reason for, or all it offers no work of.
+- **Rejected**: the first: a note or a hold can go on naming a task that has moved.
+- **Weighed**: a GM's mark found nowhere taken off in the lane's log, or told first.
+- **Rejected**: the log alone: the mark is the last sign of work he ordered.
+- **Taken**: `watchdog_idle_wake`, as it now stands.
+- **Reopens**: a live task taken off the list, or a priority silent under a reason that nobody was working to lift.
+
 ## A line that something already answers: said at once, or once nothing does (2026-12-25, S1793)
 
 - **Weighed**: claims owed under stopped validation, a red still searched and an end the runner has not read, each said when written, or
@@ -201,21 +212,3 @@
 - **Taken**: the line of a hold the GM placed, once a day (`deliberate_stop`): 590 times in the session on 2026-12-24.
 - **Rejected**: these taken out whole: each still finds a fault that nothing else says.
 - **Reopens**: light work ready and untaken that the GM finds first, or a priority explained by a task that was itself stuck.
-
-## The line `UNFILED_OK`, and what a running filing is (2026-12-24, the GM; as above)
-
-- **Weighed**: the escape as a line of the message, or as a command. The GM asked at 2:35 PM ET whether a line on
-  every message was a fault; his words stand in the message of the commit that adds this entry.
-- **Taken**: `make stop-pass`, which passes one hold's lines and stands in no message. 555 of the day's 620 final messages held the line.
-- **Taken**: a filing is also seen in a script that makes one and in a detached make standing in the tree.
-- **Rejected**: any background job passing the hold: jobs ran on 2026-12-24 while two rulings stood on no branch.
-- **Reopens**: a filing under way that the hold does not see.
-
-## The watchdog's heavy reads made by a child (2026-12-24, the GM's memory brief, in no task; the commit that adds this entry)
-
-- **Measurements**: on copies of the live logs the watchdog peaked at 317 MB in a check, a ranking holding every feature's text and two
-  reads parsing both logs. By children it stood at 28 MB for 7 minutes, its largest child at 131 MB, for no more CPU (one pair of runs).
-- **Weighed**: each read folded line by line in the watchdog itself, or made by a child, which gives all back by ending.
-- **Rejected**: the folds: a second copy of the ranking or the status line could disagree with the first.
-- **Taken**: `l7r-gate lane watchdog ask <what>`. A read that fails 3 times in a row (GUESS) is a finding, hourly.
-- **Reopens**: the watchdog over 60 MB in `mem-samples`, or a `read-failed` wake over a child that would have answered.

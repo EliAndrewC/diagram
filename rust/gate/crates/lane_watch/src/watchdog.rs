@@ -390,13 +390,14 @@ fn line_faults(
     let found = line::found((shown, &asked), &mut record, &log, at, bounds);
     let why = explained(common, shown, &found);
     let left = line::unexplained(found, &mut record, at, &why);
-    for l in line::noted(&why) {
+    let (changed, gone) = line::gone::swept(common, &log, at, &stamp(at));
+    for l in line::noted(&why).into_iter().chain(changed) {
         // a line that cannot be written is let go: the wait it tells of owes nothing
         let told = json!({"line": l, "info": true});
         let _ = l7r_lane::lane_log::write::append(common, &stamp(at), "owed", &told);
     }
     record.write(common);
-    left
+    left.into_iter().chain(gone).collect()
 }
 
 // Takes the watchdog's lock under `common`, for a session's own watchdog or for the stand-in (`unattended`), and gives the

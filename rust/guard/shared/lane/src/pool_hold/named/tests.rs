@@ -2,7 +2,7 @@
 
 use l7r_os::tempdir::TempDir;
 
-use super::{clear, read, set, Named, FILE};
+use super::{clear, read, set, turned, Named, FILE};
 
 fn mark(name: &str, words: &str, utc: &str) -> Named {
     Named {
@@ -38,4 +38,16 @@ fn a_file_that_does_not_parse_marks_nothing_and_one_that_cannot_be_written_is_sa
     assert_eq!(read(t.path()), []);
     let no = set(&t.path().join("none"), "502 T44", "w", "u").unwrap_err();
     assert!(no.contains(FILE), "{no}");
+}
+
+#[test]
+fn a_mark_follows_its_task_and_one_marked_under_both_names_keeps_the_first() {
+    let t = TempDir::new("pool-named-turned");
+    for (name, words) in [("502 T1", "one"), ("502 T2", "two"), ("502 T3", "three")] {
+        set(t.path(), name, words, "u").unwrap();
+    }
+    assert_eq!(turned(t.path(), &|n| Some(n.to_owned())), Ok(false));
+    let turn = |n: &str| (n != "502 T3").then(|| "standalone S1".to_owned());
+    assert_eq!(turned(t.path(), &turn), Ok(true));
+    assert_eq!(read(t.path()), [mark("standalone S1", "one", "u")]);
 }

@@ -14,7 +14,8 @@
 //   is switched off, whatever is alive: the line and the setting disagree.
 // - `super::research`: a research place empty for [`LINE_S`] with work waiting for it.
 // - [`PRIORITY`]: a task the GM named a priority neither landed nor moved for [`PRIORITY_S`], and nothing in motion explains the wait.
-//   Which tasks those are, what counts as a move and what explains one is `live.rs`'s.
+//   Which tasks those are, what counts as a move and what explains one is `live.rs`'s. A name whose task moved, closed or is lost is
+//   `gone.rs`'s.
 //
 // HOW LONG A FAULT HAS STOOD is kept in [`FILE`], because a watchdog ends at each wake and another starts. For [`OVER`], [`EMPTY`],
 // [`STAGE`] and the research places only the time watched counts: between two checks at most [`GAP_S`], so an hour with no watchdog is not an hour the fault
@@ -205,7 +206,7 @@ impl Record {
 }
 
 // The findings `found` at `now` but for each priority whose task is among the `explained` ([`live::explained`]); its clock in `record`
-// starts again there.
+// starts again there. One owed its tick alone stays, its line saying so.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub fn unexplained(
     mut found: Vec<Finding>,
@@ -213,15 +214,35 @@ pub fn unexplained(
     now: f64,
     explained: &[(String, live::Wait)],
 ) -> Vec<Finding> {
-    found.retain(|f| {
+    found.retain_mut(|f| {
         let task = f.evidence["task"].as_str().unwrap_or_default();
-        let why = f.kind == PRIORITY && explained.iter().any(|(t, _)| t == task);
-        if why {
-            record.explained(task, now);
+        let why = explained
+            .iter()
+            .find(|(t, _)| f.kind == PRIORITY && t == task);
+        match why {
+            None => true,
+            // built, and only its tick is owed: said as that
+            Some((_, live::Wait::Tick(commit))) => {
+                f.line = tick_owed(task, commit);
+                true
+            }
+            Some(_) => {
+                record.explained(task, now);
+                false
+            }
         }
-        !why
     });
     found
+}
+
+// The line of the priority `task`, whose hand-in `commit` has landed with its box still open.
+fn tick_owed(task: &str, commit: &str) -> String {
+    let (feature, id) = task.split_once(' ').unwrap_or_default();
+    let short = commit.get(..10).unwrap_or(commit);
+    format!(
+        "watchdog: {task}, a priority of the GM's, is built and landed ({short}), and its box is still open: only its tick is owed - make \
+         tick F={feature} T={id} NOTE=\"<what was verified>\""
+    )
 }
 
 // The lines that tell of the priorities `explained` by a task still open, each said again no sooner than its clock's whole bound. They
@@ -231,7 +252,7 @@ pub fn noted(explained: &[(String, live::Wait)]) -> Vec<String> {
     explained
         .iter()
         .filter_map(|(task, wait)| match wait {
-            live::Wait::Moving => None,
+            live::Wait::Moving | live::Wait::Tick(_) => None,
             live::Wait::Open(on) => Some(format!(
                 "lane: {task}, a priority of the GM's, waits on {}, still open",
                 on.join(", ")
@@ -459,6 +480,7 @@ fn priorities(
     out
 }
 
+pub mod gone;
 pub mod live;
 
 #[cfg(test)]

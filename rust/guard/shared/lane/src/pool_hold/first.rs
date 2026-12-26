@@ -6,7 +6,7 @@
 // The list can hold over a hundred names, and a class that everyone is in puts nobody first.
 //
 // The names are taken as open: a hand-in that ticks a task takes its name off ([`landed`]), so that finished ones do not fill the
-// places. A name ticked in another way stays until the list is next written, which costs one place and nothing else.
+// places. A name ticked in another way, moved or lost is mended by the watchdog's look (`lane_watch`'s `watchdog/line/gone.rs`).
 
 use std::path::Path;
 
@@ -51,21 +51,8 @@ pub fn held(common: &Path, tree: &Path) -> bool {
 // The file's path and the write's error, where one cannot be written.
 pub fn landed(common: &Path, done: &[(String, String)], utc: &str) -> Result<(), String> {
     let gone: Vec<String> = done.iter().map(|(f, id)| named(f, id)).collect();
-    let mut standing = run::standing_priority(common);
-    let before = standing.len();
-    standing.retain(|n| !gone.contains(n));
-    if standing.len() < before {
-        run::write_priority(common, &standing, utc)?;
-    }
-    let Some(mut r) = run::read(common) else {
-        return Ok(());
-    };
-    let before = r.priority.len();
-    r.priority.retain(|n| !gone.contains(n));
-    if r.priority.len() < before {
-        super::write_run(common, Some(&r))?;
-    }
-    Ok(())
+    let left = |n: &str| (!gone.iter().any(|g| g == n)).then(|| n.to_owned());
+    run::turned(common, &left, utc).map(|_| ())
 }
 
 // A task's name as the lists write it, `468 T108`; one held as `<feature>:<task>` by that feature, a lane repair by its id alone.

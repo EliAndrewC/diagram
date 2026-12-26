@@ -91,3 +91,33 @@ fn a_list_that_cannot_be_written_says_so() {
     let why = landed(&common, &done("T1"), "u").unwrap_err();
     assert!(why.contains(run::PRIORITY_FILE), "{why}");
 }
+
+// A name turned to another takes its place, once, on the standing list and on a run list, whose own order and records follow it; one
+// turned to none leaves the priority, and the run list keeps it.
+// Asserts BUILDER_SCHEDULING_POLICY.first_at_every_wait.
+#[test]
+fn a_name_turned_keeps_its_place_and_one_taken_off_stays_on_the_run_list() {
+    let (_d, common) = common("first-turned");
+    let turn = |n: &str| match n {
+        "477 T1" => Some("standalone S1".to_owned()),
+        "477 T2" => None,
+        n => Some(n.to_owned()),
+    };
+    let names = ["477 T1", "standalone S1", "477 T2", "477 T3"].map(str::to_owned);
+    run::write_priority(&common, &names, "u").unwrap();
+    assert_eq!(run::turned(&common, &turn, "u"), Ok(true));
+    assert_eq!(run::standing_priority(&common), ["standalone S1", "477 T3"]);
+    assert_eq!(run::turned(&common, &turn, "u"), Ok(false));
+    let list = json!({"run": {
+        "tasks": ["477 T1", "477 T2", "477 T4"], "priority": ["477 T1", "477 T2"], "joined": ["477 T1"],
+        "depth": {"477 T1": 2}, "kind": {"477 T1": "local"}, "counted": {"477 T1": ""}, "reason": "w", "utc": "u"}});
+    std::fs::write(common.join(super::super::FILE), list.to_string()).unwrap();
+    assert_eq!(run::turned(&common, &turn, "u"), Ok(true));
+    let r = run::read(&common).unwrap();
+    assert_eq!(r.tasks, ["standalone S1", "477 T2", "477 T4"]);
+    assert_eq!(r.priority, ["standalone S1"]);
+    assert_eq!(r.joined, ["standalone S1"]);
+    assert_eq!(r.depth["standalone S1"], 2);
+    assert_eq!(r.kind["standalone S1"], "local");
+    assert_eq!(r.counted["standalone S1"], "");
+}
