@@ -3,7 +3,8 @@
 // a cut is carried on. The mend is known in two ways:
 //
 // - by a green `recheck` line (`red/tip.rs`): the red snapshot stands on the chain at or before the cut, and the tip its red tests
-//   passed at after it. The cut is carried to that tip.
+//   passed at after it. The cut is carried to that tip. `develop` may hold the red snapshot itself, moved over it by hand: every cut
+//   then holds the red (check-3925, 2026-12-25).
 // - by an unreverted red change of the prefix answered moot (`unreverted.rs`), itself or by a later repair of its repair, as
 //   `make repair-moot` answers it by hand. It names no mend, so the cut is carried to `staging`'s tip; but where a green `recheck`
 //   line answered that repair, its tip is the mend.
@@ -49,9 +50,14 @@ pub(super) fn past(
         let passed = passed.filter_map(|l| at(&l["staging"])).max();
         u.moot.then(|| passed.unwrap_or(chain.len() - 1))
     };
-    let seen = greens
-        .iter()
-        .filter_map(|l| Some((at(&l["snapshot"])?, at(&l["staging"])?)));
+    let seen = greens.iter().filter_map(|l| {
+        let mend = at(&l["staging"])?;
+        let in_develop = || {
+            let red = l["snapshot"].as_str()?;
+            super::red::held::holds(tree, d, red).then_some(0)
+        };
+        Some((at(&l["snapshot"]).or_else(in_develop)?, mend))
+    });
     let mends: Vec<(usize, usize)> = reds
         .iter()
         .filter_map(|u| Some((u.at, u.fixed.as_ref().map(|f| f.0).or_else(|| answered(u))?)))

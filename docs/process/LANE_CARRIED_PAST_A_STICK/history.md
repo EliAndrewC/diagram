@@ -76,3 +76,12 @@
 - **Rejected**: carried over an open red: check-4051 ran 6.4 minutes to go red in the tests r724 was open for.
 - **Taken**: `cut_carried_through_repair`, to the furthest mend, and held at an open red.
 - **Reopens**: a snapshot red in tests whose mend stood on `staging` when it was cut.
+
+## A red that nothing answered, in `develop` or on the way (2026-12-26, S23)
+
+- **Weighed**: a cut over a red with no ejection, repair or mend on record run as it stands, or that red's tests run on `staging`'s tip first.
+- **Rejected**: run as it stands: on 2026-12-25 `develop` was moved by hand over check-3923's red, its mend further on `staging`, and
+  check-3925 was cut short of the mend, red in the same two checks after 8.3 minutes, with two innocent changes named.
+- **Rejected**: every cut over such a red carried to the tip unasked: the tip may be red in it too, and then only the cut is the shorter run.
+- **Taken**: `cut_carried_through_repair`, the red's tests run once a tip.
+- **Reopens**: a snapshot red in tests whose mend stood on `staging` when it was cut.

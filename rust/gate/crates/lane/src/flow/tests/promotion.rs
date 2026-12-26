@@ -91,7 +91,7 @@ fn documents_built_on_an_ejected_change_are_promoted_and_code_waits_for_the_repa
 }
 
 // `files` committed onto `staging` in the lane's tree: the commit.
-fn onto_staging(w: &World, files: &[&str], subject: &str) -> String {
+pub(super) fn onto_staging(w: &World, files: &[&str], subject: &str) -> String {
     let lane = w.lane();
     git(&lane, &["checkout", "-q", "--detach", STAGING]);
     for f in files {
@@ -209,7 +209,7 @@ fn promotion_is_not_cut_at_a_blocking_hand_in_short_of_the_mend_of_a_red_answere
 }
 
 // `line` added at the end of the log `file`.
-fn added(file: &Path, line: &serde_json::Value) {
+pub(super) fn added(file: &Path, line: &serde_json::Value) {
     let text = std::fs::read_to_string(file).unwrap_or_default();
     std::fs::write(file, format!("{text}{line}\n")).unwrap();
 }

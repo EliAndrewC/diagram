@@ -10,6 +10,8 @@ something behind it comes in.
   revert, a red change that could not be reverted, or a red seen mended on `staging`. For a red whose tests were seen to pass at
   a tip of `staging`, the cut goes to that tip; for a repair answered by hand, to `staging`'s tip. With several such reds it goes to the
   furthest mend. Where a red whose repair is open lies on the way to a mend, nothing is run until that one is answered.
+  A cut that holds a red nothing answered, on its way or in `develop` already, has that red's tests run on `staging`'s tip first; where
+  they pass, it goes there.
 - `red_cut_not_rerun`: a cut that ran red is not run again when `staging` moves behind it. What frees it is a repair or mend it is carried
   to, or a carry by hand. No escape: no command runs it again.
 - `carried_by_hand_on_ruling`: `make tier-carry C=<commit> REASON="... ask:<trigger>"` has a cut at or before that commit run to `staging`'s

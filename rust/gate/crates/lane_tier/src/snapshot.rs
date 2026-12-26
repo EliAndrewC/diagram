@@ -18,6 +18,9 @@
 //     of the ejected change and its revert, with one `waits` line; nothing is run where nothing is left before the cut. A red
 //     change whose revert could not be made cuts the snapshot in the same way until its repair is in (`unreverted.rs`).
 //
+// 2b2. Before a cut is run, a red it holds that nothing answered, on the chain or in `develop`, is asked on `staging`'s tip, and mended there
+//     carries the cut to that tip (`red/held.rs`).
+//
 // 2c. After a step that ran nothing, the runner's polls are skipped until a branch tip or a log moves (`rest.rs`).
 //
 // 3. The tree is brought to S and each of `check-tier-checks` run there, as `make --no-print-directory check-tier <target>`.
@@ -266,6 +269,12 @@ fn pass(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
                 return Ok(ran);
             }
             return kept::again(t, held).map(|()| true);
+        }
+        // a red the cut holds, unanswered, may be mended behind it: the cut is then asked again, and is carried to the mend
+        if at != s && red::held::mended(t, &tree, &own, (&d, &at))? {
+            own = lines(t.common);
+            (s, d) = (tip_of(&tree, STAGING)?, tip_of(&tree, DEVELOP)?);
+            continue;
         }
         ran = true;
         // the tier's lines are not held through the run's checks, which take minutes

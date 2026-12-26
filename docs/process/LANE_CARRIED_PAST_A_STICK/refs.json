@@ -26,6 +26,10 @@
       "citation": "// PROCESS: LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/held.rs",
+      "citation": "// PROCESS: LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/red/stuck.rs",
       "citation": "// PROCESS: LANE_CARRIED_PAST_A_STICK.stuck_run_whole"
     },
@@ -53,12 +57,14 @@
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/records/review-ledger/2026-12-147.md",
+    "rust/gate/crates/lane/src/flow/tests/hand_moved.rs",
     "rust/gate/crates/lane_batch/src/run/declines.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/stalled.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/stalled/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot.rs",
     "rust/gate/crates/lane_tier/src/snapshot/carry.rs",
     "rust/gate/crates/lane_tier/src/snapshot/mended.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/red/held.rs",
     "rust/gate/crates/lane_tier/src/snapshot/red/stuck.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/carry.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/mends.rs",
@@ -67,6 +73,10 @@
     "rust/gate/crates/lane_tier/src/tier_carry.rs"
   ],
   "names": [
+    {
+      "file": "docs/process/LANE_CARRIED_PAST_A_STICK/history.md",
+      "name": "S23"
+    },
     {
       "file": "docs/process/LANE_CARRIED_PAST_A_STICK/history.md",
       "name": "S1788"
@@ -158,6 +168,10 @@
       "rule": "LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair"
     },
     {
+      "file": "rust/gate/crates/lane/src/flow/tests/hand_moved.rs",
+      "rule": "LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair"
+    },
+    {
       "file": "rust/gate/crates/lane_batch/src/run/declines.rs",
       "rule": "LANE_CARRIED_PAST_A_STICK.stalled_main_owned"
     },
@@ -183,6 +197,10 @@
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/mended.rs",
+      "rule": "LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/red/held.rs",
       "rule": "LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair"
     },
     {

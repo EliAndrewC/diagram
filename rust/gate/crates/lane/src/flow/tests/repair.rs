@@ -83,7 +83,7 @@ fn hand_in_as(w: &World, task: &str, feature: &str) -> Reply {
 }
 
 // The file whose lack turns the crate `notes` red.
-const MENDED: &str = "notes/mended.txt";
+pub(super) const MENDED: &str = "notes/mended.txt";
 
 // `file` committed on `staging`'s tip: a later hand-in.
 fn onto_staging(w: &World, file: &str) {
@@ -97,7 +97,7 @@ fn onto_staging(w: &World, file: &str) {
 }
 
 // The exit of a check of `notes` in `tree`: red while it lacks [`MENDED`], the snapshot's run writing its red Phase line.
-fn notes_red(w: &World, tree: &Path, target: &str) -> i32 {
+pub(super) fn notes_red(w: &World, tree: &Path, target: &str) -> i32 {
     if tree.join(MENDED).exists() {
         return 0;
     }

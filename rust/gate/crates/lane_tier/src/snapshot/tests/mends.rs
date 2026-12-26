@@ -317,3 +317,100 @@ fn a_red_snapshot_cut_off_before_its_search_is_followed_by_the_tip_that_holds_th
     assert!(of(&w, "eject").is_empty());
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
 }
+
+// A red left on `staging` by a search that was stopped, nothing ejected or filed, then a `[blocking]` hand-in short of the mend; and
+// `develop` moved over the red by hand where `moved`. The red's commit, the hand-in's and the mend's, `mend` the file it writes.
+fn red_unanswered(tag: &str, moved: bool, mend: &str) -> (World, [String; 3]) {
+    let (w, shas) = chain(tag);
+    let red = shas[3].clone();
+    let log = crate::log::path(&w.common);
+    std::fs::create_dir_all(log.parent().unwrap()).unwrap();
+    let at = l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+    let utc = format!("{}Z", at.split('.').next().unwrap());
+    let attempt = log.with_file_name("check-1.log");
+    std::fs::write(&attempt, "ran rust-test\n").unwrap();
+    let cut = serde_json::json!({"utc": utc, "event": "snapshot", "tier": "check", "id": "check-1", "snapshot": red,
+        "develop": w.tip(DEVELOP), "changes": shas});
+    let ran = serde_json::json!({"utc": utc, "event": "run", "tier": "check", "id": "check-1", "snapshot": red, "code": 2,
+        "red": ["rust-test"], "attempt": attempt.to_string_lossy()});
+    std::fs::write(&log, format!("{cut}\n{ran}\n")).unwrap();
+    let events = w.common.join("l7r-events");
+    std::fs::create_dir_all(&events).unwrap();
+    let phase = serde_json::json!({"ev": "Phase", "step": "test", "code": 1, "t0": at, "t1": at,
+        "clone": w.check_tree().to_string_lossy(), "crates": ["crate_b"]});
+    std::fs::write(events.join("_unassigned.jsonl"), format!("{phase}\n")).unwrap();
+    if moved {
+        git(&w.root, &["update-ref", DEVELOP, &red]);
+    }
+    let first = handed_in(&w, "T01", BLOCKING, "b.txt");
+    let fix = w.hand_in(mend);
+    (w, [red, first, fix])
+}
+
+// check-3925, and check-3924 before the hand move: no snapshot is cut at the hand-in short of the mend. The red's tests are asked once
+// on the tip, and the whole of `staging` is run and moved to.
+// Asserts LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
+#[test]
+fn a_cut_over_a_red_nothing_answered_is_carried_to_the_tip_its_tests_pass_at() {
+    for moved in [true, false] {
+        let (w, [red, _, fix]) = red_unanswered(&format!("check-held-{moved}"), moved, FIX);
+        assert_eq!(stepped(&w, &|_| {}), 1, "moved {moved}");
+        let asked = of(&w, "recheck");
+        assert_eq!(asked.len(), 1, "{asked:?}");
+        assert_eq!(asked[0]["snapshot"], red.as_str());
+        assert_eq!(asked[0]["code"], 0);
+        let snaps = of(&w, "snapshot");
+        assert_eq!(snaps.len(), 2, "{snaps:?}");
+        assert_eq!(snaps[1]["snapshot"], fix.as_str());
+        assert!(snaps[1]["first"].is_null());
+        assert!(of(&w, "eject").is_empty());
+        assert_eq!(w.tip(DEVELOP), fix);
+    }
+}
+
+// Red on the tip too, the red's crate moved with no mend: asked once, and the hand-in's prefix is run as it stands.
+// Asserts LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
+#[test]
+fn a_cut_over_a_red_the_tip_still_shows_stands() {
+    let (w, [red, first, _]) = red_unanswered("check-held-red", true, "crate_b/other.rs");
+    stepped(&w, &|_| {});
+    let asked = of(&w, "recheck");
+    assert_eq!(asked[0]["snapshot"], red.as_str());
+    assert_ne!(asked[0]["code"], 0);
+    assert_eq!(of(&w, "snapshot")[1]["snapshot"], first.as_str());
+}
+
+// What answers a red: a later green run that holds it, whole or a prefix, its own green `recheck` line, and, on the chain, a change
+// ejected or a repair filed for it. In `develop` the last two do not, since the mend may stand behind the cut. A cut that lacks the red
+// asks nothing.
+// Asserts LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
+#[test]
+fn a_red_answered_already_is_not_asked_of_a_cut() {
+    let (w, [red, first, fix]) = red_unanswered("check-held-answered", false, FIX);
+    let d = w.tip(DEVELOP);
+    let asked = |more: &[Value], d: &str, at: &str| {
+        let mut own = lines(&w.common);
+        own.extend(more.iter().cloned());
+        super::super::red::held::unanswered(&w.common, &w.root, &own, (d, at)).is_some()
+    };
+    let line = |v: Value| [v];
+    assert!(asked(&[], &d, &first) && asked(&[], &red, &first));
+    assert!(!asked(&[], &d, &d));
+    let whole = line(serde_json::json!({"event": "run", "snapshot": first, "code": 0}));
+    let prefix =
+        line(serde_json::json!({"event": "run", "snapshot": fix, "prefix": first, "code": 0}));
+    let short = line(serde_json::json!({"event": "run", "snapshot": fix, "prefix": d, "code": 0}));
+    let green = line(serde_json::json!({"event": "recheck", "snapshot": red, "code": 0}));
+    assert!(!asked(&whole, &d, &first) && !asked(&prefix, &d, &first));
+    assert!(!asked(&green, &red, &first));
+    assert!(asked(&short, &d, &first));
+    let eject = line(serde_json::json!({"event": "eject", "id": "check-1"}));
+    assert!(!asked(&eject, &d, &first) && asked(&eject, &red, &first));
+    let file = crate::repairs::path(&w.common);
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    std::fs::write(&file, "{\"repair\": \"r7\", \"batch\": \"check-1\"}\n").unwrap();
+    assert!(!asked(&[], &d, &first) && asked(&[], &red, &first));
+}
