@@ -68,7 +68,7 @@ observed 2026-12-16, method: `wc -l scripts/sync-with-main.sh`), the script's de
 script calls, unit-tested so; a few cases a suite stay end to end (GUESS: at most 5, the plan's number, the spec's `KEPT_E2E`
 being a Rust module's), run where they run today until the GM rules where they run (477 T647's question).
 A suite's own section - its cases, where each decision goes, its kept cases - is added to this plan by an amendment when a census picks it, before it is begun (the plan's
-choice: the four Rust modules are planned now, the suites' code read when their turn comes).
+choice: the Rust modules of D6 to D9 are planned now, the suites' code read when their turn comes).
 
 *Note, 2026-12-26 (the close; spec FR-005)*: no census picked a suite before the GM's word to stop, so none was refactored and no
 suite's section is added here. S1933 holds the suites, from a new census of its own.
