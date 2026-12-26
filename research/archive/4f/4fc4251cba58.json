@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T18:51:39+00:00",
+ "captured": "2026-12-26T16:16:48+00:00",
  "final_url": "https://www.cambridge.org/core/journals/international-review-of-social-history/article/japan-in-the-seventeenth-century-labour-relations-and-work-ethics/055CC7240DEEACD2AAAD5ABCF528402A",
- "first": "4f/4fc4251cba58/20261222T184908Z",
+ "first": "4f/4fc4251cba58/20261226T161643Z",
  "gm_copies": [],
  "keys": [
   "mathias-2011-japan-labour"
  ],
- "notes": [],
+ "notes": [
+  "0380-how-many-servants-lived-in-the-masters-house-and-how-many-came-in.notes.html"
+ ],
  "outcome": "archived",
- "path": "4f/4fc4251cba58/20261222T185133Z",
+ "path": "4f/4fc4251cba58/20261226T161643Z",
  "reason": "",
  "revision": "",
- "sha256": "f77efa98ca1c65954e30991ca165ebf4aaad7c50c8b8d3e7e9828af7b3c0764b",
+ "sha256": "c34fa4137db16d326f4092772ea1cf71c31dafc35a66f1297a9bb1b3ae474f0c",
  "url": "https://resolve.cambridge.org/core/product/055CC7240DEEACD2AAAD5ABCF528402A/core-reader"
 }

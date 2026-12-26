@@ -5,7 +5,8 @@
 // how it failed. A dead page takes a Wayback snapshot, then the GM's downloaded copy, else it is `unreachable`. A page that refused an
 // automated reader takes the GM's copy first, then a snapshot, then what text of it is held, as `partial`, else it is `unreachable`.
 //
-// The body of an answer of status 400 or more is never kept: it is the site's error page and no copy of the source.
+// The body of an answer of status 400 or more is never kept: it is the site's error page and no copy of the source. Nor is a
+// [`stand_in`], whatever its status.
 
 use std::path::Path;
 
@@ -13,7 +14,7 @@ use l7r_base::sha256;
 use serde_json::{json, Map, Value};
 
 use crate::fetch::{
-    error_text, ext_of, failure, fetch, revision, snapshot_raw, wayback, Client, Fetched,
+    error_text, ext_of, failure, fetch, revision, snapshot_raw, stand_in, wayback, Client, Fetched,
 };
 use crate::Result;
 
@@ -83,7 +84,9 @@ pub fn with(mut a: Map<String, Value>, k: &str, v: Value) -> Map<String, Value> 
     a
 }
 
-// A capture made from the newest Wayback snapshot of `url`; none where there is no snapshot, or the snapshot itself is dead ([`failure`]).
+// A capture made from the newest Wayback snapshot of `url`; none where there is no snapshot, or the snapshot itself is dead ([`failure`])
+// or holds a [`stand_in`]. Its view with the archive's toolbar is taken for the text and the whole page, but not where that view is
+// itself one: then the snapshot's bytes as archived speak for themselves.
 // One that the Wayback Machine refused to serve (it answers a busy hour with HTTP 429) is taken only where the page then rendered with
 // text, and without the refusal's own page.
 //
@@ -104,10 +107,15 @@ pub fn from_snapshot(
     }
     if old.is_html() {
         let (mhtml, shown) = client.render(&at);
-        old.mhtml = mhtml;
-        if !shown.is_empty() {
-            old.text = shown;
+        if stand_in(&shown).is_none() {
+            old.mhtml = mhtml;
+            if !shown.is_empty() {
+                old.text = shown;
+            }
         }
+    }
+    if old.is_html() && stand_in(&old.text).is_some() {
+        return Ok(None);
     }
     let mut files = files_of(&old);
     if old.status.is_none_or(|s| s >= 400) {
@@ -137,8 +145,11 @@ pub struct Held<'a> {
     pub file: Option<&'a Fetched>,
 }
 
-// What a `partial` row says it holds where the site answered with an error page.
+// What a `partial` row says it holds where the site answered with an error page or a [`stand_in`].
 pub const CACHE_KEPT: &str = "the page cache's text is kept";
+
+// What a `partial` row says it holds where the page came and the browser could not show it.
+pub const SERVED_KEPT: &str = "the page would not render whole: its served HTML and text are kept";
 
 // Captures one cited URL, in the order the module's comment gives.
 //
@@ -152,12 +163,21 @@ pub fn capture(
 ) -> Result<Capture> {
     let live = fetch(client, url, record_dir)?;
     let (kind, reason) = failure(url, &live);
+    let cached: Vec<(String, Vec<u8>)> =
+        if held.cache_text.is_empty() || stand_in(held.cache_text).is_some() {
+            Vec::new()
+        } else {
+            vec![(
+                "page-cache-text.txt".to_owned(),
+                held.cache_text.as_bytes().to_vec(),
+            )]
+        };
     if kind.is_empty() && live.is_html() && live.mhtml.is_empty() {
         return Ok(Capture {
             outcome: "partial".to_owned(),
-            files: files_of(&live),
+            files: merged(files_of(&live), cached),
             record: record_of(url, &live, "live"),
-            reason: "the page would not render whole: its served HTML and text are kept".to_owned(),
+            reason: SERVED_KEPT.to_owned(),
         });
     }
     if kind.is_empty() {
@@ -181,19 +201,12 @@ pub fn capture(
             reason: kept,
         });
     }
-    let error_page = live.status.is_none_or(|s| s >= 400);
+    let error_page =
+        live.status.is_none_or(|s| s >= 400) || (live.is_html() && stand_in(&live.text).is_some());
     let served = if error_page || live.body.is_empty() {
         Vec::new()
     } else {
         files_of(&live)
-    };
-    let cached: Vec<(String, Vec<u8>)> = if held.cache_text.is_empty() {
-        Vec::new()
-    } else {
-        vec![(
-            "page-cache-text.txt".to_owned(),
-            held.cache_text.as_bytes().to_vec(),
-        )]
     };
     let base = if live.body.is_empty() {
         let mut m = Map::new();
@@ -239,7 +252,7 @@ pub fn capture(
 }
 
 // The files of `a`, then those of `b`; a name in both keeps its place and takes `b`'s bytes.
-fn merged(a: Vec<(String, Vec<u8>)>, b: Vec<(String, Vec<u8>)>) -> Vec<(String, Vec<u8>)> {
+pub fn merged(a: Vec<(String, Vec<u8>)>, b: Vec<(String, Vec<u8>)>) -> Vec<(String, Vec<u8>)> {
     let mut out = a;
     for (k, v) in b {
         match out.iter_mut().find(|(n, _)| *n == k) {

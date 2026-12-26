@@ -6,6 +6,7 @@ use super::{
     archive_url, capture_base, gm_copies, gm_dir, gm_table, home_of, load_row, now_iso, owed,
     place_gm, read_row, report, row_files, row_path, settle, stamp, sync_gm_copies, write_row,
 };
+use crate::capture::SERVED_KEPT;
 use crate::testkit::{git, Fake, World, PDF};
 use l7r_gate_research::record::archive::{url_id, Cited};
 
@@ -498,4 +499,118 @@ fn an_earlier_copy_stands_when_the_page_cannot_be_had_again() {
         ]
     );
     assert_eq!(read_row(&w.root, url).unwrap(), row);
+}
+
+// A row that calls a bot check a copy loses it when the page is asked again and does not come; a true first capture stays named.
+#[test]
+fn a_bot_check_archived_as_a_copy_does_not_stand() {
+    let w = World::new("manifest-walled");
+    let store = w.store();
+    let url = "https://e.org/walled";
+    for (at, text) in [("e1/x/wall", "Robot or human?"), ("e1/x/true", "the page")] {
+        std::fs::create_dir_all(store.dir.join(at)).unwrap();
+        std::fs::write(store.dir.join(at).join("text.txt"), text).unwrap();
+    }
+    for (first, kept) in [("e1/x/wall", ""), ("e1/x/true", "e1/x/true")] {
+        let had = json!({"url": url, "outcome": "archived", "path": "e1/x/wall", "first": first, "reason": ""});
+        let mut row = had.as_object().unwrap().clone();
+        assert!(super::drop_stand_ins(url, &mut row, &store.dir));
+        assert_eq!((&row["path"], &row["first"]), (&json!(""), &json!(kept)));
+    }
+    // nor does the site's front page, whatever its words; a copy whose landing is the page's own stands
+    for (landed, first, was, path, kept) in [
+        ("https://e.org/home.html", "e1/x/true", true, "", ""),
+        (
+            "https://e.org/home.html",
+            "e1/x/older",
+            true,
+            "",
+            "e1/x/older",
+        ),
+        (
+            "https://e.org/walled/",
+            "e1/x/true",
+            false,
+            "e1/x/true",
+            "e1/x/true",
+        ),
+        (
+            "a file a session downloaded",
+            "e1/x/true",
+            false,
+            "e1/x/true",
+            "e1/x/true",
+        ),
+    ] {
+        let had = json!({"path": "e1/x/true", "first": first, "final_url": landed});
+        let mut row = had.as_object().unwrap().clone();
+        let dropped = super::drop_stand_ins(url, &mut row, &store.dir);
+        assert_eq!(dropped, was, "{landed}");
+        assert_eq!((&row["path"], &row["first"]), (&json!(path), &json!(kept)));
+    }
+    let had = json!({"url": url, "outcome": "archived", "path": "e1/x/wall", "first": "e1/x/wall", "reason": ""});
+    write_row(&w.root, url, &had).unwrap();
+    let mut gone = Fake::default();
+    let row = archive_url(
+        &w.root,
+        url,
+        &Cited::default(),
+        &mut gone,
+        &w.store(),
+        false,
+    )
+    .unwrap();
+    assert_eq!(
+        [&row["outcome"], &row["path"], &row["first"]],
+        [&json!("unreachable"), &json!(""), &json!("")]
+    );
+}
+
+// An old snapshot whose text is only the archive's offline notice still holds the page in its bytes, and is the copy when no other comes.
+#[test]
+fn a_snapshots_own_bytes_are_the_copy_where_its_text_was_a_notice() {
+    const NOTICE: &str = "Internet Archive services are temporarily offline.";
+    let w = World::new("manifest-behind");
+    let store = w.store();
+    let url = "https://e.org/entry";
+    let old = |outcome: &str| json!({"url": url, "outcome": outcome, "path": "e2/x/old", "first": "e2/x/old", "captured": "2026-12-25", "reason": "gone"});
+    let at = store.dir.join("e2/x/old");
+    std::fs::create_dir_all(&at).unwrap();
+    let hold = |text: &str, served: &str, record: &str| {
+        std::fs::write(at.join("text.txt"), text).unwrap();
+        std::fs::write(at.join("served.html"), served).unwrap();
+        std::fs::write(at.join("capture.json"), record).unwrap();
+    };
+    let row = old("archived-earlier-snapshot");
+    let row = row.as_object().unwrap();
+    let record = r#"{"sha256": "abc", "final_url": "https://web.archive.org/x"}"#;
+    // no page behind it: the text is the page's own, the bytes are a wall's or empty, the record will not read
+    for (text, served, record) in [
+        ("the page", "<p>the entry</p>", record),
+        (NOTICE, "<p>Robot or human?</p>", record),
+        (NOTICE, "<p></p>", record),
+        (NOTICE, "<p>the entry</p>", "[]"),
+    ] {
+        hold(text, served, record);
+        assert!(super::page_behind(row, &store.dir).is_none(), "{served}");
+    }
+    hold(NOTICE, "<p>the entry</p>", record);
+    // a live capture whose view was walled and whose bytes are the page says no more than it holds
+    let live = old("archived");
+    let live = super::page_behind(live.as_object().unwrap(), &store.dir).unwrap();
+    assert_eq!(
+        (live.outcome.as_str(), live.reason.as_str()),
+        ("partial", SERVED_KEPT)
+    );
+    write_row(&w.root, url, &old("archived-earlier-snapshot")).unwrap();
+    let mut gone = Fake::default();
+    let row = archive_url(&w.root, url, &Cited::default(), &mut gone, &store, false).unwrap();
+    assert_eq!(row["outcome"], "archived-earlier-snapshot");
+    assert_eq!([&row["captured"], &row["reason"]], ["2026-12-25", "gone"]);
+    assert_eq!(row["sha256"], "abc");
+    let path = row["path"].as_str().unwrap();
+    assert_ne!(path, "e2/x/old");
+    assert_eq!(row["first"], path);
+    let text = std::fs::read_to_string(store.dir.join(path).join("text.txt")).unwrap();
+    assert_eq!(text, "the entry");
 }

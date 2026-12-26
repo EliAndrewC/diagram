@@ -1,16 +1,16 @@
 {
- "captured": "2026-10-03T02:10:08+00:00",
- "final_url": "https://thecarpentryway.blog/2013/01/japanese-gate-typology-8/",
- "first": "83/839e67ce6134/20261003T021008Z",
+ "captured": "2026-12-26T16:21:11+00:00",
+ "final_url": "https://web.archive.org/web/20230923042950id_/https://thecarpentryway.blog/2013/01/japanese-gate-typology-8/",
+ "first": "83/839e67ce6134/20261226T162107Z",
  "gm_copies": [],
  "keys": [
   "hall-2013-uzumimon"
  ],
  "notes": [],
- "outcome": "archived",
- "path": "83/839e67ce6134/20261003T021008Z",
- "reason": "",
+ "outcome": "archived-earlier-snapshot",
+ "path": "83/839e67ce6134/20261226T162107Z",
+ "reason": "the site's bot check came in place of the page",
  "revision": "",
- "sha256": "ec6d442e8cf2e0f34eeef911e9b0aa04ef303ea94c2cc54cfdff8c05760f0644",
+ "sha256": "2a8b433ce41800aa4c163db447388bbbec36b6d6b7843d997a8224a894decd73",
  "url": "https://thecarpentryway.blog/2013/01/japanese-gate-typology-8/"
 }

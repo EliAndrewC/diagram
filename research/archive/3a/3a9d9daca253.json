@@ -1,14 +1,17 @@
 {
- "captured": "2026-12-24T04:45:42+00:00",
+ "captured": "2026-12-26T16:42:11+00:00",
  "final_url": "https://web.archive.org/web/20251118180632id_/https://kotobank.jp/word/%E4%B8%80%E5%9B%9E%E3%82%8A-611680",
- "first": "3a/3a9d9daca253/20261224T044534Z",
+ "first": "3a/3a9d9daca253/20261226T164207Z",
  "gm_copies": [],
  "keys": [
   "kotobank-hitomawari"
  ],
- "notes": [],
+ "notes": [
+  "0544-what-did-moxa-needles-and-massage-cost.notes.html",
+  "0545-what-did-a-week-of-a-doctors-medicine-cost.notes.html"
+ ],
  "outcome": "archived-earlier-snapshot",
- "path": "3a/3a9d9daca253/20261224T044534Z",
+ "path": "3a/3a9d9daca253/20261226T164207Z",
  "reason": "an empty response",
  "revision": "",
  "sha256": "320b0f9579c7fe3ef011f4a5c544d98acf88e6afb44b9e4490ca6d22efb37cd3",

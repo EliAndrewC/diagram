@@ -1,16 +1,18 @@
 {
- "captured": "2026-10-25T14:53:21+00:00",
- "final_url": "https://www.walmart.com/blocked?url=L3NlYXJjaD9xPWNvdHRvbittdXNsaW4rZmFicmljK2J5K3RoZSt5YXJk&uuid=cb0e3140-d083-11f1-8cbb-bf476541d3cc&vid=&g=b",
- "first": "16/16bd879a9253/20261025T145320Z",
+ "captured": "2026-12-26T16:26:16+00:00",
+ "final_url": "https://www.walmart.com/blocked?url=L3NlYXJjaD9xPWNvdHRvbittdXNsaW4rZmFicmljK2J5K3RoZSt5YXJk&uuid=0a3088ef-0149-11f2-afc6-218efc659ed5&vid=&g=b",
+ "first": "16/16bd879a9253/20261226T162613Z",
  "gm_copies": [],
  "keys": [
   "walmart-cotton-muslin"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "16/16bd879a9253/20261025T145320Z",
- "reason": "",
+ "notes": [
+  "0299-what-do-the-basket-goods-cost-in-the-us-today-and-how-much-does-an-american-use.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "16/16bd879a9253/20261226T162613Z",
+ "reason": "the site's bot check came in place of the page: the page cache's text is kept",
  "revision": "",
- "sha256": "66c4a96d5980f27bcc6ab1a000ee313d3e7d56ca01f4db7d7f803f20018098e4",
+ "sha256": "048ec9cca1435705965acd0d2ab54ae991ac6d858a8c74b5785f0956d9d45e20",
  "url": "https://www.walmart.com/search?q=cotton+muslin+fabric+by+the+yard"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-11-09T13:11:27+00:00",
- "final_url": "https://ergodicity.net/2013/03/09/the-history-of-new-foods-in-india/",
- "first": "7d/7d388f2078d5/20261109T131047Z",
+ "captured": "2026-12-26T16:09:20+00:00",
+ "final_url": "https://web.archive.org/web/20260308123122id_/https://ergodicity.net/2013/03/09/the-history-of-new-foods-in-india/",
+ "first": "7d/7d388f2078d5/20261226T160048Z",
  "gm_copies": [],
  "keys": [
   "ergodicity-2013-mazumdar"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "7d/7d388f2078d5/20261109T131126Z",
- "reason": "",
+ "notes": [
+  "0328-why-did-one-new-crop-spread-quickly-and-another-slowly-in-china-and-japan.notes.html"
+ ],
+ "outcome": "archived-earlier-snapshot",
+ "path": "7d/7d388f2078d5/20261226T160914Z",
+ "reason": "the site's bot check came in place of the page",
  "revision": "",
- "sha256": "2da85b0cffcaa81f77c86eb3611dcb5d2a30c1eb97b9944f718d244be735773e",
+ "sha256": "5b02721e8765991212f8dfa17dbecb6e2b9c45015b5dc8a8ebeb9d39551b4445",
  "url": "https://ergodicity.net/2013/03/09/the-history-of-new-foods-in-india/"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-24T14:25:21+00:00",
- "final_url": "https://library.ucsd.edu/dc/object/bb70016882/_1.pdf/download",
- "first": "8c/8c42b0df08dd/20261224T142516Z",
+ "captured": "2026-12-26T16:13:01+00:00",
+ "final_url": "https://web.archive.org/web/20250405021330id_/https://library.ucsd.edu/dc/object/bb70016882/_1.pdf/download",
+ "first": "8c/8c42b0df08dd/20261226T161251Z",
  "gm_copies": [],
  "keys": [
   "turner-ladrones-captivity"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "8c/8c42b0df08dd/20261224T142516Z",
- "reason": "",
+ "notes": [
+  "0575-what-ransom-was-paid-for-a-kidnapped-person.notes.html"
+ ],
+ "outcome": "archived-earlier-snapshot",
+ "path": "8c/8c42b0df08dd/20261226T161251Z",
+ "reason": "the site's bot check came in place of the page",
  "revision": "",
- "sha256": "979ea1892a37c23a15e9945b2fc65dd978183beb6d082054f0aa20d4071df31a",
+ "sha256": "4e4bf8e4a82258bde53b21cd7f461ad2f2e80e34e90e4252f3578096a77a6858",
  "url": "https://library.ucsd.edu/dc/object/bb70016882/_1.pdf/download"
 }

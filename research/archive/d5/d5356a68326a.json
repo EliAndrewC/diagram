@@ -1,16 +1,16 @@
 {
- "captured": "2026-10-03T01:31:19+00:00",
- "final_url": "https://h5.news.qq.com/static/babyhome.htm?pgv_ref=apub",
- "first": "d5/d5356a68326a/20261003T013119Z",
+ "captured": "2026-12-26T17:18:45+00:00",
+ "final_url": "https://web.archive.org/web/20250613075826id_/https://news.qq.com/rain/a/20240927A0AAV600",
+ "first": "d5/d5356a68326a/20261226T171837Z",
  "gm_copies": [],
  "keys": [
   "lagerwey-faure-2014-sacred-space"
  ],
  "notes": [],
- "outcome": "archived",
- "path": "d5/d5356a68326a/20261003T013119Z",
- "reason": "",
+ "outcome": "archived-earlier-snapshot",
+ "path": "d5/d5356a68326a/20261226T171837Z",
+ "reason": "redirected to the site's front page (https://h5.news.qq.com/static/babyhome.htm?pgv_ref=apub)",
  "revision": "",
- "sha256": "dd3ca8f2a7ee2f282645a07d06786a1fdb6f0caa1e090063805dc51f525c2464",
+ "sha256": "f312a099846b1322eecf9c43e388e6ba2cd63a156270fc75832afd45a3749b66",
  "url": "https://news.qq.com/rain/a/20240927a0aav600"
 }

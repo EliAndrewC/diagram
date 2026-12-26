@@ -2,8 +2,10 @@
 
 use serde_json::json;
 
-use super::{capture, files_of, from_snapshot, merged, record_of, split_large, with, Held};
-use crate::fetch::{session_file, Fetched};
+use super::{
+    capture, files_of, from_snapshot, merged, record_of, split_large, with, Held, SERVED_KEPT,
+};
+use crate::fetch::{session_file, Fetched, BOT_WALL};
 use crate::testkit::{Fake, World};
 
 const WAY: &str = "https://archive.org/wayback/available?url=";
@@ -230,6 +232,73 @@ fn a_refused_page_takes_the_gms_copy_then_a_snapshot_then_the_held_text() {
             .kind,
         "Blocked"
     );
+}
+
+// A site's bot check, served with status 200, is no copy: not the live one, not a snapshot of one, not the page cache's text of one.
+#[test]
+fn a_bot_check_is_never_kept_as_the_page() {
+    const WALL: &str = "Checking your browser\nThis will only take a few seconds...";
+    let w = World::new("capture-bot-check");
+    let r = w.research();
+    let mut fake = Fake::default();
+    let url = "http://h/walled";
+    fake.serve(url, 200, "text/html", b"<p>Robot or human?</p>");
+    fake.renders
+        .insert(url.into(), ("M".into(), WALL.to_owned()));
+    let holding = |cache_text| Held {
+        cache_text,
+        ..Held::default()
+    };
+    let nothing = capture(&mut fake, url, &holding(WALL), &r).unwrap();
+    assert_eq!(
+        (
+            nothing.outcome.as_str(),
+            nothing.reason.as_str(),
+            nothing.files.len()
+        ),
+        ("unreachable", BOT_WALL, 0)
+    );
+    let cached = capture(&mut fake, url, &holding("the page"), &r).unwrap();
+    assert_eq!(
+        (cached.outcome.as_str(), names(&cached.files)),
+        ("partial", vec!["page-cache-text.txt"])
+    );
+    // the site served the page, and only the browser's view of it was walled: the bytes are kept, the view is not
+    let half = "http://h/half";
+    fake.serve(half, 200, "text/html", b"<p>the article</p>");
+    fake.renders
+        .insert(half.into(), ("M".into(), WALL.to_owned()));
+    let served = capture(&mut fake, half, &holding("as read before"), &r).unwrap();
+    assert_eq!(
+        (served.outcome.as_str(), served.reason.as_str()),
+        ("partial", SERVED_KEPT)
+    );
+    assert_eq!(
+        names(&served.files),
+        ["served.html", "text.txt", "page-cache-text.txt"]
+    );
+    assert_eq!(served.files[1].1, b"the article");
+    snapshot(&mut fake, url, 200);
+    // the archive's view is its offline notice: the snapshot's own bytes are kept, and the notice is not
+    const OFFLINE: &str =
+        "Temporarily Offline\n\nInternet Archive services are temporarily offline.";
+    let view = "https://web.archive.org/web/20200101000000/x";
+    let raw = "https://web.archive.org/web/20200101000000id_/x";
+    fake.renders
+        .insert(view.into(), ("notice".into(), OFFLINE.to_owned()));
+    let kept = from_snapshot(&mut fake, url, "why", &r).unwrap().unwrap();
+    assert_eq!(names(&kept.files), ["served.html", "text.txt"]);
+    assert_eq!(kept.files[1].1, b"old");
+    // a snapshot taken of the wall itself is none
+    fake.serve(raw, 200, "text/html", b"<p>Robot or human?</p>");
+    fake.renders
+        .insert(raw.into(), ("M".into(), WALL.to_owned()));
+    assert!(from_snapshot(&mut fake, url, "why", &r).unwrap().is_none());
+    fake.renders
+        .insert(view.into(), ("M".into(), "the page".to_owned()));
+    let old = capture(&mut fake, url, &Held::default(), &r).unwrap();
+    assert_eq!(old.outcome, "archived-earlier-snapshot");
+    assert_eq!(old.record["live_failure"], BOT_WALL);
 }
 
 // The Wayback Machine's own refusal is no copy: its snapshot is kept by the page it rendered, and by nothing else.

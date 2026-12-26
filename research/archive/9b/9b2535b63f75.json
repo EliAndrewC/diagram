@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T15:29:10+00:00",
+ "captured": "2026-12-26T16:17:39+00:00",
  "final_url": "https://www.cambridge.org/core/journals/journal-of-economic-history/article/italy-and-the-little-divergence-in-wages-and-prices-new-data-new-results/6F5225E89EFC63E8E35D0611D1834692",
- "first": "9b/9b2535b63f75/20261223T152908Z",
+ "first": "9b/9b2535b63f75/20261226T161733Z",
  "gm_copies": [],
  "keys": [
   "rota-weisdorf-2020-rome"
  ],
- "notes": [],
+ "notes": [
+  "0510-what-did-a-years-goods-and-a-days-labor-cost-in-spanish-and-italian-cities-from-1500-to-1820.notes.html"
+ ],
  "outcome": "archived",
- "path": "9b/9b2535b63f75/20261223T152908Z",
+ "path": "9b/9b2535b63f75/20261226T161733Z",
  "reason": "",
  "revision": "",
- "sha256": "3e5be94d11e910ae8a180115fdac9008af18c49057e6269ecdf9b171678a55fb",
+ "sha256": "21225a755ffd10147c8d18209a038e20ffacb278e7cc52504c3b4bcb8dd98c9f",
  "url": "https://resolve.cambridge.org/core/product/6F5225E89EFC63E8E35D0611D1834692/core-reader"
 }

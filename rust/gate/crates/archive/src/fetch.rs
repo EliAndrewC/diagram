@@ -8,6 +8,7 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_gate_research::pages::bot_check;
 use l7r_os::html_text::unescape;
 use l7r_text::py_text::{strip, SPACE_CLASS};
 use serde_json::Value;
@@ -199,9 +200,60 @@ pub fn revision(body: &[u8]) -> String {
 // [`crate::capture`], which tries the GM's copy first for a refused page and a snapshot first for a dead one.
 pub const REFUSING: [i64; 5] = [401, 403, 406, 429, 451];
 
+// Why a page is refused whose site answered with its bot check.
+pub const BOT_WALL: &str = "the site's bot check came in place of the page";
+
+// Why a page is refused that the browser was shown as the site's error page, though its bytes came with status 200.
+pub const ERROR_SHOWN: &str = "the site showed its error page in place of the page";
+// The most characters an error page shows: a longer text that opens with such a number is a page (a journal's page 445, on 2026-12-26).
+// PROCESS: GUESS - above the longest error page met (108 characters), far below the shortest such page (18,770); no process decision sets it.
+const ERROR_MAX: usize = 700;
+
+// Why a web page's text is not the page but what a site puts in its place, a bot check or an error page; none where it is the page.
+#[must_use]
+pub fn stand_in(text: &str) -> Option<&'static str> {
+    if bot_check(text) {
+        return Some(BOT_WALL);
+    }
+    (text.chars().count() <= ERROR_MAX && error_text(text)).then_some(ERROR_SHOWN)
+}
+
+// The text of a web page's served bytes where they are the page, and none where they show nothing or are a [`stand_in`] themselves. WHY: a
+// site can serve the page and put its bot check before the browser that asks next, so the bytes are judged by their own words.
+#[must_use]
+pub fn served_page(body: &[u8]) -> Option<String> {
+    Some(served_text(body)).filter(|text| !text.is_empty() && stand_in(text).is_none())
+}
+
+static FRONT_NAME: LazyLock<Regex> = LazyLock::new(|| {
+    crate::re(
+        r"(?i)^[a-z]*(home|index|default|error|404|not[-_]?found)(\.(html?|php|aspx?|jsp|cgi))?$",
+    )
+});
+
+// Whether a fetch of a deeper path ended at the site's front page: at its root, or at a page named as a front or an error page is, with
+// no part of the cited path in its own. An address whose query names the page is not judged by the name.
+#[must_use]
+pub fn front_page(cited: &str, landed: &str) -> bool {
+    let (deep, landed) = (url_path(cited), url_path(landed));
+    let of = |path: &str| -> Vec<String> {
+        let parts = path.split('/').filter(|p| !p.is_empty());
+        parts.map(str::to_owned).collect()
+    };
+    let (deep, landed) = (of(&deep), of(&landed));
+    let Some(name) = landed.last() else {
+        return !deep.is_empty();
+    };
+    !deep.is_empty()
+        && !cited.contains('?')
+        && FRONT_NAME.is_match(name).unwrap_or(false)
+        && !landed.iter().any(|p| deep.contains(p))
+}
+
 // How a live fetch failed, `dead` or `refused`, and why; both empty where it brought the page. Refused is a [`REFUSING`] status, or a web
-// page that showed no text. Dead is a network error, any other status of 400 or more, an empty body, or a redirect from a deeper path
-// to the site's root, which is how some sites answer for a page that is gone.
+// page that showed no text or a [`stand_in`], which comes with status 200. Dead is a network error, any other
+// status of 400 or more, an empty body, or a redirect from a deeper path to the site's front page ([`front_page`]), which is how some
+// sites answer for a page that is gone.
 #[must_use]
 pub fn failure(cited: &str, got: &Fetched) -> (&'static str, String) {
     if !got.error.is_empty() {
@@ -219,9 +271,7 @@ pub fn failure(cited: &str, got: &Fetched) -> (&'static str, String) {
     if got.body.is_empty() {
         return ("dead", "an empty response".to_owned());
     }
-    let deep = url_path(cited).trim_matches('/').to_owned();
-    let landed = url_path(got.landed()).trim_matches('/').to_owned();
-    if !deep.is_empty() && landed.is_empty() {
+    if front_page(cited, got.landed()) {
         return (
             "dead",
             format!("redirected to the site's front page ({})", got.final_url),
@@ -229,6 +279,9 @@ pub fn failure(cited: &str, got: &Fetched) -> (&'static str, String) {
     }
     if got.is_html() && strip(&got.text).is_empty() {
         return ("refused", "the page showed no text".to_owned());
+    }
+    if let Some(why) = stand_in(&got.text).filter(|_| got.is_html()) {
+        return ("refused", why.to_owned());
     }
     ("", String::new())
 }
@@ -239,7 +292,7 @@ pub fn snapshot_raw(url: &str) -> String {
     SNAPSHOT_TS.replace(url, "${1}${2}id_/").into_owned()
 }
 
-// Fetches one URL: its bytes, a web page's render, and the text. A `.doc` is known by its type, else by its URL. A URL on a blocked
+// Fetches one URL: its bytes, a web page's render, and the text. A render that is a [`stand_in`] is dropped where the bytes are the page. A `.doc` is known by its type, else by its URL. A URL on a blocked
 // domain is refused before any request.
 //
 // # Errors
@@ -256,6 +309,10 @@ pub fn fetch(client: &mut dyn Client, url: &str, record_dir: &Path) -> Result<Fe
         (got.mhtml, got.text) = client.render(&at);
         if got.mhtml.is_empty() {
             got.text = served_text(&got.body);
+        } else if stand_in(&got.text).is_some() {
+            if let Some(page) = served_page(&got.body) {
+                (got.mhtml, got.text) = (String::new(), page);
+            }
         }
     } else if got.content_type.contains("pdf") || got.body.starts_with(b"%PDF-") {
         got.text = pdf_text(&got.body);
@@ -286,7 +343,8 @@ static ERROR_TITLE: LazyLock<Regex> =
 // by its name.
 //
 // # Errors
-// `OSError` for a file that will not read, `ValueError` for one that is empty or is an error page: neither is a copy of the source.
+// `OSError` for a file that will not read, `ValueError` for one that is empty, an error page or a site's bot check: none
+// is a copy of the source.
 pub fn session_file(url: &str, path: &Path) -> Result<Fetched> {
     let body = std::fs::read(path)
         .map_err(|e| Error::new("OSError", format!("{e}: '{}'", path.display())))?;
@@ -322,6 +380,9 @@ pub fn session_file(url: &str, path: &Path) -> Result<Fetched> {
             .unwrap_or(false)
     {
         return refused("is an error page");
+    }
+    if content_type == "text/html" && bot_check(&text) {
+        return refused("is the site's bot check");
     }
     Ok(Fetched {
         url: url.to_owned(),

@@ -1,16 +1,18 @@
 {
- "captured": "2026-10-25T14:53:50+00:00",
- "final_url": "https://www.walmart.com/blocked?url=L3NlYXJjaD9xPWNoYXJjb2FsK2JyaXF1ZXRz&uuid=dc5e0583-d083-11f1-bf4f-026e6ce8e2a2&vid=&g=b",
- "first": "b0/b01e71ccd969/20261025T145349Z",
+ "captured": "2026-12-26T16:25:37+00:00",
+ "final_url": "https://www.walmart.com/blocked?url=L3NlYXJjaD9xPWNoYXJjb2FsK2JyaXF1ZXRz&uuid=f367cf6e-0148-11f2-a9f4-ea188a7de177&vid=&g=b",
+ "first": "b0/b01e71ccd969/20261226T162535Z",
  "gm_copies": [],
  "keys": [
   "walmart-charcoal-briquets"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "b0/b01e71ccd969/20261025T145349Z",
- "reason": "",
+ "notes": [
+  "0299-what-do-the-basket-goods-cost-in-the-us-today-and-how-much-does-an-american-use.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "b0/b01e71ccd969/20261226T162535Z",
+ "reason": "the site's bot check came in place of the page: the page cache's text is kept",
  "revision": "",
- "sha256": "66c4a96d5980f27bcc6ab1a000ee313d3e7d56ca01f4db7d7f803f20018098e4",
+ "sha256": "048ec9cca1435705965acd0d2ab54ae991ac6d858a8c74b5785f0956d9d45e20",
  "url": "https://www.walmart.com/search?q=charcoal+briquets"
 }

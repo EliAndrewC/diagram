@@ -4,7 +4,7 @@ use serde_json::json;
 
 use super::{
     doc_text, ext_of, failure, fetch, pdf_text, py_type, revision, served_text, snapshot_raw,
-    suffix, url_path, wayback, Fetched,
+    suffix, url_path, wayback, Fetched, BOT_WALL, ERROR_SHOWN,
 };
 use crate::testkit::{Fake, World, PDF};
 
@@ -105,6 +105,17 @@ fn a_failure_is_dead_or_refused_as_plan_d10_reads_it() {
     let mut shown = got(Some(200), "text/html", b"x", "");
     shown.text = " words ".into();
     assert_eq!(failure(cited, &shown), ("", String::new()));
+    // a bot check comes with status 200 and words of its own; a text that only names one is the page
+    shown.text = "Robot or human?\n\nActivate and hold the button".into();
+    assert_eq!(failure(cited, &shown), ("refused", BOT_WALL.to_owned()));
+    // so does an error page the browser was shown; a longer text that opens with a page number is the page
+    shown.text = "403 Forbidden\nnginx".into();
+    assert_eq!(failure(cited, &shown), ("refused", ERROR_SHOWN.to_owned()));
+    shown.text = format!("445 {}", "words ".repeat(200));
+    assert_eq!(failure(cited, &shown), ("", String::new()));
+    shown.text = "Robot or human?".into();
+    shown.content_type = "text/plain".into();
+    assert_eq!(failure(cited, &shown), ("", String::new()));
     assert_eq!(
         failure(
             "http://h/",
@@ -112,6 +123,45 @@ fn a_failure_is_dead_or_refused_as_plan_d10_reads_it() {
         ),
         ("", String::new())
     );
+}
+
+// A page that is gone can be answered with the site's home page under a name of its own; a page that moved is still the page.
+#[test]
+fn a_redirect_to_a_named_front_page_is_a_dead_page_and_a_moved_page_is_not() {
+    let kind = |cited: &str, ct: &str, landed: &str| {
+        let mut page = got(Some(200), ct, b"x", landed);
+        page.text = "words".into();
+        failure(cited, &page).0
+    };
+    let article = "https://news.qq.com/rain/a/20240927a0aav600";
+    let home = "https://h5.news.qq.com/static/babyhome.htm?pgv_ref=apub";
+    assert_eq!(kind(article, "text/html", home), "dead");
+    assert_eq!(kind(article, "text/html", "https://e.org/404.html"), "dead");
+    for (cited, ct, landed) in [
+        (
+            "https://e.org/a/",
+            "text/html",
+            "https://e.org/a/index.html",
+        ),
+        (
+            "https://e.org/a?id=7",
+            "text/html",
+            "https://e.org/b/index.php?id=7",
+        ),
+        (
+            "https://e.org/pid/7",
+            "image/jpeg",
+            "https://e.org/full/default.jpg",
+        ),
+        (
+            "https://doi.org/10.1/x",
+            "text/html",
+            "https://j.org/article/7",
+        ),
+        ("https://e.org/", "text/html", "https://e.org/index.html"),
+    ] {
+        assert_eq!(kind(cited, ct, landed), "", "{cited}");
+    }
 }
 
 // Asserts PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused.
@@ -293,6 +343,8 @@ fn a_session_s_file_is_read_by_its_kind_and_an_error_page_is_refused() {
         let why = said("e.html", page.as_bytes());
         assert!(why.contains("' is an error page: "), "{why}");
     }
+    let why = said("w.html", b"<p>Robot or human?</p>");
+    assert!(why.contains("' is the site's bot check: "), "{why}");
     let missing = super::session_file("https://e.org/x", &dir.path().join("missing"));
     assert_eq!(missing.unwrap_err().kind, "OSError");
 }

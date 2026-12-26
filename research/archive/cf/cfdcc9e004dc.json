@@ -1,16 +1,18 @@
 {
- "captured": "2026-10-19T14:24:02+00:00",
- "final_url": "https://saltstory.wordpress.com/2014/06/14/%E7%BE%8E%E5%91%B3%E3%81%97%E3%81%84%E5%A1%A9%E3%81%AE%E7%B3%BB%E8%AD%9C/",
- "first": "cf/cfdcc9e004dc/20261019T142400Z",
+ "captured": "2026-12-26T16:19:33+00:00",
+ "final_url": "https://web.archive.org/web/20241105093252id_/https://saltstory.wordpress.com/2014/06/14/%E7%BE%8E%E5%91%B3%E3%81%97%E3%81%84%E5%A1%A9%E3%81%AE%E7%B3%BB%E8%AD%9C/",
+ "first": "cf/cfdcc9e004dc/20261226T161919Z",
  "gm_copies": [],
  "keys": [
   "saltstory-shio-no-keifu"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "cf/cfdcc9e004dc/20261019T142400Z",
- "reason": "",
+ "notes": [
+  "0273-what-did-salt-cost.notes.html"
+ ],
+ "outcome": "archived-earlier-snapshot",
+ "path": "cf/cfdcc9e004dc/20261226T161919Z",
+ "reason": "the site's bot check came in place of the page",
  "revision": "",
- "sha256": "9f6b194cf9f359adc7272a4cbcf0768c79ee49a358a837e7ba2ad49948a0f365",
+ "sha256": "2e33b02d40f932391605aa5e46adffdbff315b5351d35410a06529deafc57b40",
  "url": "https://saltstory.wordpress.com/2014/06/14/%E7%BE%8E%E5%91%B3%E3%81%97%E3%81%84%E5%A1%A9%E3%81%AE%E7%B3%BB%E8%AD%9C/"
 }

@@ -1,16 +1,18 @@
 {
- "captured": "2026-10-25T14:08:57+00:00",
- "final_url": "https://www.walmart.com/blocked?url=L3NlYXJjaD9xPWdyZWF0K3ZhbHVlK2Zsb3Vy&uuid=96cf57aa-d07d-11f1-96b1-5e721ce36d6d&vid=&g=b",
- "first": "4b/4b21ec70881a/20261025T140855Z",
+ "captured": "2026-12-26T16:29:28+00:00",
+ "final_url": "https://www.walmart.com/blocked?url=L3NlYXJjaD9xPWdyZWF0K3ZhbHVlK2Zsb3Vy&uuid=7beaef78-0149-11f2-b622-4e352f29ead7&vid=&g=b",
+ "first": "4b/4b21ec70881a/20261226T162927Z",
  "gm_copies": [],
  "keys": [
   "walmart-great-value-flour"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "4b/4b21ec70881a/20261025T140855Z",
- "reason": "",
+ "notes": [
+  "0299-what-do-the-basket-goods-cost-in-the-us-today-and-how-much-does-an-american-use.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "4b/4b21ec70881a/20261226T162927Z",
+ "reason": "the site's bot check came in place of the page: the page cache's text is kept",
  "revision": "",
- "sha256": "66c4a96d5980f27bcc6ab1a000ee313d3e7d56ca01f4db7d7f803f20018098e4",
+ "sha256": "048ec9cca1435705965acd0d2ab54ae991ac6d858a8c74b5785f0956d9d45e20",
  "url": "https://www.walmart.com/search?q=great+value+flour"
 }

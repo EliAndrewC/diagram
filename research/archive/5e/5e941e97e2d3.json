@@ -1,7 +1,7 @@
 {
- "captured": "2026-10-02T14:36:18+00:00",
+ "captured": "2026-12-26T17:49:36+00:00",
  "final_url": "https://hongkongfp.com/2025/07/10/feng-shui-woodlands-have-protected-hong-kong-its-our-turn-to-care-for-these-long-neglected-forgotten-forests/",
- "first": "5e/5e941e97e2d3/20261002T143618Z",
+ "first": "5e/5e941e97e2d3/20261226T174933Z",
  "gm_copies": [],
  "keys": [
   "hkfp-fengshui-2025"
@@ -9,10 +9,10 @@
  "notes": [
   "0071-groves-around-a-southern-chinese-village-the-fengshui-woods-fengshuilin-and-the-dooryard-copse.notes.html"
  ],
- "outcome": "archived",
- "path": "5e/5e941e97e2d3/20261002T143618Z",
- "reason": "",
+ "outcome": "partial",
+ "path": "5e/5e941e97e2d3/20261226T174933Z",
+ "reason": "the page would not render whole: its served HTML and text are kept",
  "revision": "",
- "sha256": "f7dca8289523a4c000d327c507f70eb61b641b68c50bce599ebf278eee94799a",
+ "sha256": "fe06c90180c89c69cbc65c374600b6b86e9f2d07bf5da89eca547014bce2ab73",
  "url": "https://hongkongfp.com/2025/07/10/feng-shui-woodlands-have-protected-hong-kong-its-our-turn-to-care-for-these-long-neglected-forgotten-forests/"
 }

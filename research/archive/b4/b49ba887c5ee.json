@@ -1,15 +1,17 @@
 {
- "captured": "2026-12-23T07:30:01+00:00",
+ "captured": "2026-12-26T16:54:06+00:00",
  "final_url": "https://web.archive.org/web/20180416062600id_/http://www.econlib.org:80/library/YPDBooks/Jevons/jvnMME10.html",
- "first": "b4/b49ba887c5ee/20261223T072959Z",
+ "first": "b4/b49ba887c5ee/20261226T165359Z",
  "gm_copies": [],
  "keys": [
   "jevons-money-coin-weights"
  ],
- "notes": [],
+ "notes": [
+  "0468-what-were-the-coins-and-the-rents-of-london-and-southern-england-in-the-1820s.notes.html"
+ ],
  "outcome": "archived-earlier-snapshot",
- "path": "b4/b49ba887c5ee/20261223T072959Z",
- "reason": "HTTP 403",
+ "path": "b4/b49ba887c5ee/20261226T165359Z",
+ "reason": "the site showed its error page in place of the page",
  "revision": "",
  "sha256": "13067a26de62355515fb9fa3055afbba872cc2b6eacb51c9b74060dd4fd453ff",
  "url": "https://www.econlib.org/library/YPDBooks/Jevons/jvnMME10.html"

@@ -1,16 +1,18 @@
 {
- "captured": "2026-10-25T14:53:06+00:00",
- "final_url": "https://www.walmart.com/blocked?url=L3NlYXJjaD9xPWdyZWF0K3ZhbHVlK2Nhbm9sYStvaWwrZ2FsbG9u&uuid=c213f3dc-d083-11f1-a805-0c12690ccb75&vid=&g=b",
- "first": "30/30f02beee2ea/20261025T145305Z",
+ "captured": "2026-12-26T16:28:44+00:00",
+ "final_url": "https://www.walmart.com/blocked?url=L3NlYXJjaD9xPWdyZWF0K3ZhbHVlK2Nhbm9sYStvaWwrZ2FsbG9u&uuid=633009c7-0149-11f2-9902-4785911e2cda&vid=&g=b",
+ "first": "30/30f02beee2ea/20261226T162842Z",
  "gm_copies": [],
  "keys": [
   "walmart-great-value-canola-oil"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "30/30f02beee2ea/20261025T145305Z",
- "reason": "",
+ "notes": [
+  "0299-what-do-the-basket-goods-cost-in-the-us-today-and-how-much-does-an-american-use.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "30/30f02beee2ea/20261226T162842Z",
+ "reason": "the site's bot check came in place of the page: the page cache's text is kept",
  "revision": "",
- "sha256": "66c4a96d5980f27bcc6ab1a000ee313d3e7d56ca01f4db7d7f803f20018098e4",
+ "sha256": "048ec9cca1435705965acd0d2ab54ae991ac6d858a8c74b5785f0956d9d45e20",
  "url": "https://www.walmart.com/search?q=great+value+canola+oil+gallon"
 }

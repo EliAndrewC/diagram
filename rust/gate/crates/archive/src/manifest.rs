@@ -13,8 +13,8 @@ use l7r_gate_research::record::archive::{self as rec, Cited};
 use l7r_text::pyjson::{dumps, py_str, sorted, truthy};
 use serde_json::{json, Map, Value};
 
-use crate::capture::{split_large, Held, PART};
-use crate::fetch::{pdf_text, Client, Fetched};
+use crate::capture::{merged, split_large, Capture, Held, PART, SERVED_KEPT};
+use crate::fetch::{front_page, pdf_text, served_page, stand_in, Client, Fetched};
 use crate::store::Archive;
 use crate::viewer;
 use crate::{Error, Result};
@@ -277,12 +277,65 @@ struct Landed<'a> {
     failure: &'a str,
 }
 
+// The page a row's capture truly holds in its served bytes where its text is a [`stand_in`]: a capture of those bytes, with the text read
+// from them. None where the text is the page's, or the bytes are no page either ([`served_page`]).
+fn page_behind(row: &Map<String, Value>, archive: &Path) -> Option<Capture> {
+    let had = |k: &str| row.get(k).map_or_else(String::new, py_str);
+    let at = archive.join(had("path"));
+    let shown = std::fs::read_to_string(at.join("text.txt")).ok()?;
+    stand_in(&shown)?;
+    let body = std::fs::read(at.join("served.html")).ok()?;
+    let text = served_page(&body)?;
+    let was = std::fs::read_to_string(at.join("capture.json")).ok()?;
+    let Ok(Value::Object(mut record)) = serde_json::from_str(&was) else {
+        return None;
+    };
+    record.insert("whole_page".into(), json!(false));
+    record.insert("bytes_from".into(), json!(had("path")));
+    let (outcome, reason) = if had("outcome") == "archived-earlier-snapshot" {
+        (had("outcome"), had("reason"))
+    } else {
+        ("partial".to_owned(), SERVED_KEPT.to_owned())
+    };
+    Some(Capture {
+        outcome,
+        files: vec![
+            ("served.html".to_owned(), body),
+            ("text.txt".to_owned(), text.into_bytes()),
+        ],
+        record,
+        reason,
+    })
+}
+
+// Takes out of a row the paths of captures that hold what a site put in the page's place ([`stand_in`]), so that neither is kept as a copy. Returns
+// whether its present capture was one, or was the site's front page ([`front_page`]).
+fn drop_stand_ins(url: &str, row: &mut Map<String, Value>, archive: &Path) -> bool {
+    let landed = row.get("final_url").map_or_else(String::new, py_str);
+    let mut present = landed.starts_with("http") && front_page(url, &landed);
+    if present {
+        if row.get("first") == row.get("path") {
+            row.insert("first".into(), json!(""));
+        }
+        row.insert("path".into(), json!(""));
+    }
+    for k in ["path", "first"] {
+        let at = row.get(k).map_or_else(String::new, py_str);
+        let text = std::fs::read_to_string(archive.join(&at).join("text.txt")).unwrap_or_default();
+        if stand_in(&text).is_some() {
+            row.insert(k.into(), json!(""));
+            present |= k == "path";
+        }
+    }
+    present
+}
+
 // The URL's row after a capture. Where the capture brought no files, the old row's path stays; its first capture and its copies always
 // do. A capture whose push failed is `pending-upload`, its real outcome under `held` until [`settle`] puts it back.
 fn row_of(
     url: &str,
     who: &Cited,
-    got: &crate::capture::Capture,
+    got: &Capture,
     landed: &Landed<'_>,
     old: &Map<String, Value>,
 ) -> Map<String, Value> {
@@ -371,7 +424,9 @@ pub fn archive_from(
     mine.sort();
     mine.dedup();
     let cache = l7r_gate_research::pages::cached(&store.home, &url, CACHE_ANY_AGE_DAYS, false)?;
-    let old = read_row(root, &url).unwrap_or_default();
+    let mut old = read_row(root, &url).unwrap_or_default();
+    let behind = page_behind(&old, &store.dir);
+    let walled = drop_stand_ins(&url, &mut old, &store.dir);
     let mut got = viewer::capture(
         client,
         &url,
@@ -383,6 +438,15 @@ pub fn archive_from(
         &viewer::earlier_text(&url, &old, &store.dir),
         &record_dir,
     )?;
+    // the page's own bytes, held already, are better than none, and stand beside the page cache's text
+    let bare = ["unreachable", "partial"].contains(&got.outcome.as_str())
+        && !got.files.iter().any(|(name, _)| name.starts_with("served"));
+    let mut taken = None;
+    if let Some(mut page) = behind.filter(|_| bare) {
+        page.files = merged(page.files, got.files);
+        got = page;
+        taken = old.get("captured").cloned();
+    }
     let (files, parts) = split_large(std::mem::take(&mut got.files), PART);
     let when = stamp();
     let mut rel = format!("{}/{when}", capture_base(&url));
@@ -417,10 +481,11 @@ pub fn archive_from(
         }
     };
     let had = |k: &str| old.get(k).map_or_else(String::new, py_str);
-    // an earlier copy stands when the page cannot be had again, but a viewer that passed for one is none
+    // an earlier copy stands when the page cannot be had again, but a viewer that passed for one is none, and so is a stand-in
     let lost =
         got.outcome == "unreachable" || (viewer::is_viewer(&url) && got.outcome == "partial");
     let stands = lost
+        && !walled
         && !viewer::passed_for_copy(&url, &Value::Object(old.clone()))
         && rec::ARCHIVED.contains(&had("outcome").as_str())
         && !had("path").is_empty();
@@ -438,6 +503,9 @@ pub fn archive_from(
     let mut row = row_of(&url, who, &got, &landed, &old);
     if stands {
         row.insert("captured".into(), json!(had("captured")));
+    }
+    if let Some(when) = taken {
+        row.insert("captured".into(), when);
     }
     write_row(root, &url, &Value::Object(row.clone()))?;
     Ok(row)

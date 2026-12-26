@@ -1,16 +1,18 @@
 {
- "captured": "2026-10-25T14:52:22+00:00",
- "final_url": "https://www.walmart.com/blocked?url=L3NlYXJjaD9xPWh1bGxlZCttaWxsZXQrcGVhcmwrYmFybGV5&uuid=a7d1530e-d083-11f1-8eb8-026e6ce8e2a2&vid=&g=b",
- "first": "72/7263752f247c/20261025T145221Z",
+ "captured": "2026-12-26T16:32:08+00:00",
+ "final_url": "https://www.walmart.com/blocked?url=L3NlYXJjaD9xPWh1bGxlZCttaWxsZXQrcGVhcmwrYmFybGV5&uuid=c98e6e24-0149-11f2-bd32-c652c96a6cfe&vid=&g=b",
+ "first": "72/7263752f247c/20261226T163205Z",
  "gm_copies": [],
  "keys": [
   "walmart-hulled-millet-pearl-barley"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "72/7263752f247c/20261025T145221Z",
- "reason": "",
+ "notes": [
+  "0299-what-do-the-basket-goods-cost-in-the-us-today-and-how-much-does-an-american-use.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "72/7263752f247c/20261226T163205Z",
+ "reason": "the site's bot check came in place of the page: the page cache's text is kept",
  "revision": "",
- "sha256": "66c4a96d5980f27bcc6ab1a000ee313d3e7d56ca01f4db7d7f803f20018098e4",
+ "sha256": "048ec9cca1435705965acd0d2ab54ae991ac6d858a8c74b5785f0956d9d45e20",
  "url": "https://www.walmart.com/search?q=hulled+millet+pearl+barley"
 }

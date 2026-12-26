@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-23T05:04:06+00:00",
+ "captured": "2026-12-26T17:46:29+00:00",
  "final_url": "https://www.cambridge.org/core/journals/modern-asian-studies/article/free-sea-or-territorial-waters-the-sinojapanese-xiongyue-fishing-dispute-19061912/A68EF9A7D2B74FC6BF4DBAC650E43777",
- "first": "20/206722495b7f/20261223T050354Z",
+ "first": "20/206722495b7f/20261226T174623Z",
  "gm_copies": [],
  "keys": [
   "shen-2023-xiongyue"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "20/206722495b7f/20261223T050354Z",
- "reason": "",
+ "notes": [
+  "0434-who-had-the-right-to-fish-and-what-did-leave-to-fish-cost.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "20/206722495b7f/20261226T174623Z",
+ "reason": "the page would not render whole: its served HTML and text are kept",
  "revision": "",
- "sha256": "fdff6103b92c65e1ce958c63afa796c7f4268503580434297eb67ce655bbed57",
+ "sha256": "41ec1ca89e3ed3a1dae62043c220822065ec737b034a317f122ca390b3d98ca8",
  "url": "https://doi.org/10.1017/S0026749X22000233"
 }

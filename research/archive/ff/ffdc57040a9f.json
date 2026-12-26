@@ -1,16 +1,18 @@
 {
- "captured": "2026-10-25T14:53:36+00:00",
- "final_url": "https://www.walmart.com/blocked?url=L3NlYXJjaD9xPWlvZGl6ZWQrc2FsdCtwaWNrbGluZytzYWx0&uuid=d3a464a2-d083-11f1-b206-c699e42e27fd&vid=&g=b",
- "first": "ff/ffdc57040a9f/20261025T145334Z",
+ "captured": "2026-12-26T16:33:15+00:00",
+ "final_url": "https://www.walmart.com/blocked?url=L3NlYXJjaD9xPWlvZGl6ZWQrc2FsdCtwaWNrbGluZytzYWx0&uuid=f9aca824-0149-11f2-950c-526e6d017a89&vid=&g=b",
+ "first": "ff/ffdc57040a9f/20261226T163311Z",
  "gm_copies": [],
  "keys": [
   "walmart-iodized-pickling-salt"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "ff/ffdc57040a9f/20261025T145334Z",
- "reason": "",
+ "notes": [
+  "0299-what-do-the-basket-goods-cost-in-the-us-today-and-how-much-does-an-american-use.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "ff/ffdc57040a9f/20261226T163311Z",
+ "reason": "the site's bot check came in place of the page: the page cache's text is kept",
  "revision": "",
- "sha256": "66c4a96d5980f27bcc6ab1a000ee313d3e7d56ca01f4db7d7f803f20018098e4",
+ "sha256": "048ec9cca1435705965acd0d2ab54ae991ac6d858a8c74b5785f0956d9d45e20",
  "url": "https://www.walmart.com/search?q=iodized+salt+pickling+salt"
 }

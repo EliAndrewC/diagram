@@ -283,6 +283,21 @@ fn a_bot_check_page_is_not_the_page_and_the_archive_is_read_behind_it() {
     assert!(bot_check(
         "Just a moment... Enable JavaScript and cookies to continue"
     ));
+    // the walls the archive held as copies on 2026-12-26, as their captures' text.txt has them
+    for wall in [
+        "Checking your browser\nThis will only take a few seconds...",
+        "Robot or human?\n\nActivate and hold the button to confirm that you\u{2019}re human.",
+        "www.cambridge.org\nPerforming security verification\n\nThis website uses a security service",
+        "Verification required!\n\nIn order to better serve you, please complete this challenge.",
+        "Temporarily Offline\n\nInternet Archive services are temporarily offline.",
+        "Confirm you are human\nWe need to check you're not a robot before you can enter this site.",
+        "Calculating...\nDifficulty: 2, Speed: 0kH/s\n\nProtected by Anubis From Techaro.",
+    ] {
+        assert!(bot_check(wall), "{wall}");
+    }
+    assert!(!bot_check(
+        "You can translate and display in the same language as the web browser language."
+    ));
     assert!(!bot_check(
         "Anubis, the jackal god, guards the dead; robots are a modern word."
     ));

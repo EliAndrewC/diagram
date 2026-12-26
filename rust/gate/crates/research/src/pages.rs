@@ -30,11 +30,13 @@ static SENTENCES: LazyLock<Regex> = LazyLock::new(|| {
     ))
 });
 static PART_NUMBER: LazyLock<Regex> = LazyLock::new(|| re(r"\.p(\d+)\.txt$"));
-// The words of a host's bot-check page, served in place of the page asked for. Kept as the page, it would have `quote-verbatim` report
-// every passage as not on the page, though the archive's copy carries them.
+// The words of a host's bot-check page, or of the Wayback Machine's notice that it is offline, served in place of the page asked for.
+// Kept as the page, it would have `quote-verbatim` report every passage as not on the page, though the archive's copy carries them; kept
+// in the archive, it would stand as a copy of the source.
+// Each wording is one a host has answered with; a new one is added here, for the cache and the archive alike.
 static BOT_CHECK: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"(?i)uses anubis|verifying that you.{0,3}re not a robot|checking your browser before|enable javascript and cookies to continue|verify you are (a )?human|attention required! \| cloudflare",
+        r"(?i)uses anubis|protected by\s+anubis|verifying that you.{0,3}re not a robot|checking your browser\s+(before|this will only take)|robot or human\?|confirm you are human|performing security verification|please complete this challenge|internet archive services are temporarily offline|enable javascript and cookies to continue|verify you are (a )?human|attention required! \| cloudflare",
     )
 });
 // A bot-check page is short; a page longer than this that names one is a page about it, read as a page.

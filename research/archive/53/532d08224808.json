@@ -1,16 +1,18 @@
 {
- "captured": "2026-12-22T16:20:57+00:00",
+ "captured": "2026-12-26T17:50:21+00:00",
  "final_url": "https://nihonto.com/samurai-income/",
- "first": "53/532d08224808/20261222T162055Z",
+ "first": "53/532d08224808/20261226T175017Z",
  "gm_copies": [],
  "keys": [
   "sesko-samurai-income-origami"
  ],
- "notes": [],
- "outcome": "archived",
- "path": "53/532d08224808/20261222T162055Z",
- "reason": "",
+ "notes": [
+  "0373-what-did-a-sword-cost.notes.html"
+ ],
+ "outcome": "partial",
+ "path": "53/532d08224808/20261226T175017Z",
+ "reason": "the page would not render whole: its served HTML and text are kept",
  "revision": "",
- "sha256": "15968ed6849a600c2f25fa52f68f7c5a98fedb32b1a43e3e9e5eee00a7eb2da0",
+ "sha256": "1269c669ed360f6fdfcddbd9d64dd5a9d8a0eea65c2a5170b01c4eb437de66e4",
  "url": "https://nihonto.com/samurai-income/"
 }

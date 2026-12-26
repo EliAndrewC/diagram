@@ -1,7 +1,7 @@
 {
- "captured": "2026-10-02T15:12:47+00:00",
- "final_url": "https://thetokyofiles.com/2023/03/20/the-floating-world-of-floating-logs-the-kiba-of-koto-ku/",
- "first": "2a/2ad012e5bd65/20261002T151247Z",
+ "captured": "2026-12-26T16:24:30+00:00",
+ "final_url": "https://web.archive.org/web/20251206173050id_/https://thetokyofiles.com/2023/03/20/the-floating-world-of-floating-logs-the-kiba-of-koto-ku/",
+ "first": "2a/2ad012e5bd65/20261226T162427Z",
  "gm_copies": [],
  "keys": [
   "kiba-koto"
@@ -9,10 +9,10 @@
  "notes": [
   "0210-timber-yards-and-log-booms-kiba.notes.html"
  ],
- "outcome": "archived",
- "path": "2a/2ad012e5bd65/20261002T151247Z",
- "reason": "",
+ "outcome": "archived-earlier-snapshot",
+ "path": "2a/2ad012e5bd65/20261226T162427Z",
+ "reason": "the site's bot check came in place of the page",
  "revision": "",
- "sha256": "dcaf89659d066ba109c4392ab7b8f4bc7e2b22948e50b2cbede18ff7103d82db",
+ "sha256": "01c58f530ed163377e94f7c0ea8a0bede3c7dc6166b88a039969be832ad656c8",
  "url": "https://thetokyofiles.com/2023/03/20/the-floating-world-of-floating-logs-the-kiba-of-koto-ku/"
 }
