@@ -42,3 +42,12 @@ And, after the session answered that programs open these files by path:
 > same for 498 and 503 - I thought those were done or close to it.
 >
 > I'd like to prioritize closing out those features, since every open feature represents some amount of cognitive overhead for me to keep track of.  Any reason we can't finish their work soon?  Like witin the next hour or two?
+
+## 2026-12-25, 9:27 PM Eastern: close these features out first
+
+> Ok, looking at open features:
+> 459 looks invalid - should that still even exist? I don't think we want more than one orchestrator, ever
+> 496 looks done - we got rid of spec kit, didn't we?  What's even left?
+> same for 498 and 503 - I thought those were done or close to it.
+>
+> I'd like to prioritize closing out those features, since every open feature represents some amount of cognitive overhead for me to keep track of.  Any reason we can't finish their work soon?  Like witin the next hour or two?
