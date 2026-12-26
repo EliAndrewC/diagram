@@ -540,11 +540,14 @@ pub fn ended(
                 .filter(|l| l["event"] == moves::MOVE && l["move"] == ENDED && l["empty"] == r)
                 .count()
         });
-        // what the runner can do itself it does, once, now that the end is to be read; a repair with nothing handed in is not done
+        // what the runner can do itself it does, once, now that the end is to be read; a repair with nothing handed in is not done,
+        // so of its steps only the one that gives it to a Rust builder is taken, and it is then no empty end
         let mut turned = false;
-        if owed.is_some() && text.is_some() && empty.is_none() {
-            (owed, turned) = steps::taken(common, env, now, d, text.as_deref());
+        if owed.is_some() && text.is_some() {
+            let read = (text.as_deref(), empty.is_some());
+            (owed, turned) = steps::taken(common, env, now, d, read);
         }
+        let empty = empty.filter(|_| !turned);
         // held off, not briefed again at once; one now a Rust builder's is offered at once
         let early = !turned && early::held(common, now, name, text.as_deref());
         let again = match owed {
@@ -583,6 +586,7 @@ pub fn ended(
                 empty.unwrap_or_default()
             ),
             (None, Some(r)) => format!("lane: the runner's run-list builder for {name} said it handed in, nothing owed, but its repair {r} is still open - nothing handed in (its report {report}{reaped})"),
+            (None, None) if turned => format!("lane: the runner's run-list builder for {name} gave it to a Rust builder, nothing owed{noted} (its report {report}{reaped})"),
             (None, None) => format!("lane: the runner's run-list builder for {name} handed in, nothing owed{noted} (its report {report}{reaped})"),
             (Some(o), _) => format!(
                 "lane: the runner's run-list builder for {name} ended - {o} (its report {report}; {}; its tree {tree}{reaped})",

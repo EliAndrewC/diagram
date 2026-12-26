@@ -18,7 +18,7 @@ use crate::dispatch::stand::{self, Stand};
 use crate::dispatch::PROGRAM;
 use crate::log;
 
-const BY: By = By {
+pub(super) const BY: By = By {
     why: "the trial of 468 T98",
     who: "test",
     utc: "2026-12-03T12:00:00Z",
@@ -26,7 +26,7 @@ const BY: By = By {
 
 // A described repository at a scratch directory, one commit made, with repair `r1` filed for 468 T5 and ejected: the directory and its
 // common directory.
-fn repo(tag: &str) -> (Stand, PathBuf) {
+pub(super) fn repo(tag: &str) -> (Stand, PathBuf) {
     let (t, common) = stand::repo(tag);
     let e = Entry {
         feature: "468-landing-lane-pipeline".to_owned(),
@@ -45,7 +45,7 @@ fn repo(tag: &str) -> (Stand, PathBuf) {
 }
 
 // The runner's environment naming `program` and `sh`, nothing else.
-fn env_of(program: String, sh: String) -> impl Fn(&str) -> Option<String> {
+pub(super) fn env_of(program: String, sh: String) -> impl Fn(&str) -> Option<String> {
     move |k: &str| match k {
         PROGRAM => Some(program.clone()),
         SHELL => Some(sh.clone()),
@@ -60,7 +60,7 @@ fn the_environment_names_nothing_but_the_program_and_the_shell() {
 }
 
 // A shell stand-in for `make builder-brief`: it records the command it was given in `asked` and prints a block naming `tree`.
-fn shell(dir: &Path, asked: &Path, tree: &Path) -> String {
+pub(super) fn shell(dir: &Path, asked: &Path, tree: &Path) -> String {
     let stub = dir.join("shell");
     let body = format!(
         "#!/bin/sh\nprintf '%s' \"$2\" > {}\nprintf 'BUILDER-BRIEF 468 T5 KIND=fix JOBS=1 TREE={}\\nSTOP POINT (fix): x\\n'\n",

@@ -4,8 +4,8 @@
 // run, and ending one then throws its work away.
 //
 // Finished ([`finished`]) is a task handed in from the builder's tree since its dispatch, or a report that says it stops
-// ([`stops`]): its STATE says `not met`, `refused:` or `conflict:` with a reason after it, or `stopped before building`, and
-// neither its CHECKS nor its COMMIT is still open. Any other report is a draft and ends nothing; a builder that has gone quiet,
+// ([`stops`]): its STATE says `not met`, `refused:` or `conflict:` with a reason after it, or `stopped before building`, or it gives
+// its light task to a Rust builder ([`asks::gives_back`]), and neither its CHECKS nor its COMMIT is still open. Any other report is a draft and ends nothing; a builder that has gone quiet,
 // or lives on past its final message, is ended by `super::super::silent` or `super::super::finished`.
 //
 // A live `make` of the builder's ([`checking`]) holds that end until it has run [`CHECKING_S`]. It is found under the builder or
@@ -18,7 +18,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::stop::ours;
-use super::{lives, started_at, ENDED_BY_RUNNER};
+use super::{asks, lives, started_at, ENDED_BY_RUNNER};
 use crate::dispatch::builder::{descendants, signal, Target, FIELD, SIGTERM};
 use crate::dispatch::{finished, reap, silent};
 use crate::moves;
@@ -68,7 +68,7 @@ pub fn stops(text: &str) -> bool {
             .split_once(w)
             .is_some_and(|(_, why)| why.chars().any(char::is_alphanumeric))
     });
-    (reasoned || state.contains("stopped before building"))
+    (reasoned || state.contains("stopped before building") || asks::gives_back(text))
         && !open(field(text, "CHECKS:"))
         && !open(field(text, "COMMIT:"))
 }

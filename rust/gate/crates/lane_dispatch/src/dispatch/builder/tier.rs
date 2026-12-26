@@ -20,6 +20,9 @@
 // reading is separate from [`super::wake`] because that one reads the lane's batches awaiting a fix-up, and a repair of the
 // tier's belongs to no batch.
 //
+// A light builder that gave its repair back to the Rust builders, by its report's step or its turned-back hand-in, wakes no one: the
+// repair's builder is started again at once, in a Rust tree ([`to_rust`], swept just before [`wake`]).
+//
 // A later ejection may join an open repair (`joinable` in `lane_tier/src/snapshot/red.rs`) whose builder still runs. That starts
 // no second builder: the one at work is stopped and started again in its tree on the entry as it now stands ([`joined`]), the
 // hold grown to the joined task and the joined change applied there. Where its hand-in is running it is left alone, and the
@@ -498,6 +501,9 @@ pub fn wake(common: &Path, now: &str, proc: &Path) -> Vec<Value> {
     }
     made
 }
+
+mod to_rust;
+pub use to_rust::to_rust;
 
 #[cfg(test)]
 mod tests;

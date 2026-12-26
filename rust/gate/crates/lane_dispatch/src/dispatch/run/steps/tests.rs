@@ -11,7 +11,7 @@ use super::super::tests::moves_named;
 use super::super::{ended, DISPATCHED};
 use super::{of, Step, BACK, RUST};
 use crate::dispatch::builder::{FIELD, SHELL};
-use crate::dispatch::stand::repo;
+use crate::dispatch::stand::{git, repo};
 use crate::{log, moves};
 
 const SENT: &str = "2026-12-25T12:00:00Z";
@@ -140,8 +140,80 @@ fn a_light_task_turned_back_wakes_nobody() {
         (&pool[0]["feature"], &pool[0]["tasks"]),
         (&json!("standalone"), &json!(["S9"]))
     );
+    // whatever its STATE says, or where it has none, and beside an ask, which is said alone
+    for (i, state) in [
+        "STATE: S9; STOP POINT NOT met: it is code\n",
+        "STATE: S9; turned back\n",
+        "",
+    ]
+    .iter()
+    .enumerate()
+    {
+        let any = format!("{state}FOR THE SESSION: RUNNER: {RUST}\n");
+        let (said, held, pool) = end(&format!("s1785-{i}"), light, &any, "exit 1", None);
+        assert_eq!((said.len(), held, pool.len()), (0, 0, 1), "{state}");
+    }
+    let ask = format!("STATE: S9; NOT met: code\nFOR THE SESSION: RUNNER: {RUST} | decide S8\n");
+    let (said, _, pool) = end("s1785-ask", light, &ask, "exit 1", None);
+    assert!(said[0].contains("decide S8") && !said[0].contains("RUNNER"));
+    assert_eq!(pool.len(), 1);
     // a Rust builder's own tree: refused, and held off as before
     let (said, held, pool) = end("s1509-b1", "/pool/b1", &none, "exit 1", None);
     assert!(said[0].contains("/pool/b1 is no light tree"));
     assert_eq!((held, pool.len()), (1, 0));
+}
+
+// A light builder's fix-up given back by its report's step is briefed again in a Rust tree, no silence needed.
+// Asserts COORDINATOR_KEPT_AWAKE.runner_takes_step.
+#[test]
+fn a_fix_up_its_light_builder_gives_back_is_briefed_again() {
+    let (t, common) = repo("s1785-fixup");
+    let base = git(t.path(), &["rev-parse", "HEAD"]);
+    let at_ref = "refs/l7r/batch/lane-9";
+    git(t.path(), &["update-ref", at_ref, &base]);
+    let env = crate::dispatch::tests::no_env;
+    let at = "2026-12-14T04:00:00Z";
+    let e = l7r_lane::lane_log::write::Entry {
+        feature: "468-landing-lane-pipeline".to_owned(),
+        tasks: vec!["T5".to_owned()],
+        kind: "fixup".to_owned(),
+        ejected: Vec::new(),
+        batch: "lane-9".to_owned(),
+        why: "red".to_owned(),
+        units: Vec::new(),
+        attempt: "a.log".to_owned(),
+    };
+    let id = l7r_lane::lane_log::write::file(&common, at, &e).unwrap();
+    for (event, f) in [
+        ("batch", json!({"batch": "lane-9"})),
+        (
+            "fixup",
+            json!({"batch": "lane-9", "repair": id, "ref": at_ref, "base": base}),
+        ),
+        (
+            "owed",
+            json!({"batch": "lane-9", "repair": id, "line": "batch lane-9 red", "moved": true, "pid": 1_999_999_999u32, "agent_log": "/a/2.log", FIELD: "/pool/light4"}),
+        ),
+        (
+            moves::MOVE,
+            json!({"move": crate::dispatch::DISPATCH, "batch": "lane-9", "repair": id, crate::dispatch::silent::BRIEF: "make builder-brief REPAIR=r1", "agent_log": "/a/2.log"}),
+        ),
+    ] {
+        log::append(&common, at, event, &f).unwrap();
+    }
+    let report = common.join(format!("l7r-reports/468-T5-{id}.md"));
+    std::fs::create_dir_all(report.parent().unwrap()).unwrap();
+    let step = "STATE: x\nFOR THE SESSION: RUNNER: a Rust builder takes it\n";
+    std::fs::write(&report, step).unwrap();
+    let made = crate::dispatch::silent::restart_fixups(
+        &common,
+        &env,
+        "2026-12-14T05:00:00Z",
+        &crate::dispatch::proc(),
+    );
+    assert_eq!(made.len(), 1, "{made:?}");
+    let line = made[0]["line"].as_str().unwrap();
+    let why = "was a light one and gave its work to a Rust builder";
+    assert!(line.contains(why), "{line}");
+    assert!(line.ends_with("batch lane-9 red"), "{line}");
 }

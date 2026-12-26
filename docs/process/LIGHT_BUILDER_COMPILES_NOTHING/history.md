@@ -89,3 +89,14 @@
   rewritten: 503 T105's deletion, turned back 2026-12-25, met it.
 - **Rejected**: the page by its name, for the reason a list of names was rejected before (500 T35).
 - **Reopens**: a crate compiles in a file of `docs/` or `specs/`.
+
+## The report's step frees the tree, for a repair too (2026-12-25, S1785)
+
+- **Weighed**: a light builder told which words its STATE must hold, or its step taken whatever STATE says.
+- **Rejected**: the words told: S1783 went back to a light tree on a STATE of its own words, and the step alone says all that is needed.
+- **Weighed**: the tree freed by a release the builder names as a second step, or by the step itself.
+- **Rejected**: the second step: it refuses a tree that holds work, and one more line is one more to forget.
+- **Taken**: `code_turned_back` and `COORDINATOR_KEPT_AWAKE.runner_takes_step`, at each end of a light builder: a task's, a repair's, a fix-up's.
+- **Measurements**: of the 9 tasks whose reports named the step, 8 had their light tree released by hand; read 2026-12-25 from the
+  reports and the pool log's `hand-release` lines. Repair r724 woke the session while its light tree held off every later brief.
+- **Reopens**: a `hand-release` of a light tree after its task's `light-back` line.

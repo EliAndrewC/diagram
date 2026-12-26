@@ -12,6 +12,8 @@ none. A builder kept to such work adds little load, but only while nothing can c
     `rustc`, taking the path for the compiler. The fault is filed.
 - `code_turned_back`: the light tree compiled nothing, so nobody has checked a change of code made there. The work is kept and the next
   tree starts with it, so that the Rust builder does not begin again.
+  - The report's step does as much whatever STATE says, since all it can give away is its own builder's light tree and task. A tick or a
+    release may undo a task about to be briefed again, so those wait for a STATE that says the builder is done.
   - A deletion can only break what still uses the thing deleted. The builder's reason and a search make that unlikely, and promotion, which
     compiles and tests everything, shows the rest: a red ejects the deletion and a builder mends it. Holding a Rust builder's tree for it
     costs more. Without a reason nobody has said why it should be safe, so it goes to a builder that compiles.

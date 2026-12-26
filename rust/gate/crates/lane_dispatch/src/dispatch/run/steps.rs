@@ -7,14 +7,21 @@
 // a report are ever run. An escape (`RELEASE_OK=`, `PLAN_REVIEW_OK=`) is no part of a step: what a command refuses is the session's.
 //
 // A light task whose hand-in was turned back needs no item: the hand-in has made it a Rust builder's already ([`turned_back`]).
+//
+// THE STEP [`RUST`] IS TAKEN WHATEVER THE REPORT'S STATE SAYS, and at each end of a light builder: a run-list task's, a run-list repair's
+// ([`taken`]), a tier's repair's and a batch's fix-up's ([`given_back`]). All it can do is give away its own builder's light tree and
+// tasks. The others may undo a task that is to be briefed again, so they are taken only of a builder that is done (`asks::owed`).
 
 use std::path::Path;
 
-use l7r_queue::builder_queue::light::BACK;
+use l7r_queue::builder_queue::{light::BACK, repairs};
+use l7r_queue::handout::idle::stopped::report_name;
 use serde_json::{json, Value};
 
-use super::{asks, launch, started_at};
+use super::{asks, launch, not_before, started_at};
 use crate::dispatch::builder::FIELD;
+use crate::dispatch::reap::written;
+use crate::log;
 
 // How an item opens that names a step of the runner's.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.runner_takes_step`
@@ -70,17 +77,63 @@ pub fn of(words: &str) -> Option<Step> {
 }
 
 // What the ended builder of dispatch line `d` still owes the session by its report `text` once the runner has taken the steps it names,
-// and whether its task is a Rust builder's now, turned back by its hand-in or by a step.
+// and whether its task is a Rust builder's now, turned back by its hand-in or by a step. Of a repair `open` still, with nothing handed
+// in, the step [`RUST`] alone is taken.
 pub(super) fn taken(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
     now: &str,
     d: &Value,
-    text: Option<&str>,
+    (text, open): (Option<&str>, bool),
 ) -> (Option<String>, bool) {
-    let mut step = |s: &str| Some(take(common, env, now, d, s));
+    let mut step =
+        |s: &str| (!open || of(s) == Some(Step::Rust)).then(|| take(common, env, now, d, s));
     let owed = asks::owed(text, turned_back(common, d), &mut step);
     (owed, turned_back(common, d))
+}
+
+// Whether the repair of the lane's `owed` line `l`, whose builder ended with nothing handed in, is a Rust builder's now: that builder's
+// tree is a light one, and its hand-in was turned back or its report names the step [`RUST`], taken here. What else its report
+// asks is written to the session as an `owed` line of its own.
+#[must_use]
+pub fn given_back(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    now: &str,
+    l: &Value,
+) -> bool {
+    let tree = l[FIELD].as_str().unwrap_or_default();
+    if !l7r_text::builder_pool::is_light(Path::new(tree)) {
+        return false;
+    }
+    let open = repairs::open(common);
+    let Some(r) = open.iter().find(|r| l["repair"] == r.id.as_str()) else {
+        return false;
+    };
+    let first = r.tasks.first().map_or("", String::as_str);
+    let report = common
+        .join("l7r-reports")
+        .join(format!("{}.md", report_name(&r.key, first, &r.id)));
+    // a report written before this builder started is another's of the same name
+    let own = written(&report.to_string_lossy()).is_some_and(|t| not_before(t, started_at(l)));
+    let text = own.then(|| std::fs::read_to_string(&report).ok()).flatten();
+    let name = format!("{} {}", r.key, r.tasks.join(","));
+    let d = json!({"task": name, FIELD: tree, "utc": l["utc"]});
+    let (owed, turned) = taken(common, env, now, &d, (text.as_deref(), true));
+    if let (true, true, Some(o)) = (turned, text.is_some(), owed) {
+        let line = format!(
+            "lane: the light builder of repair {} gave it to a Rust builder, which the runner starts, and its report asks - {o} (its report {})",
+            r.id,
+            report.display()
+        );
+        let _ = log::append(
+            common,
+            now,
+            "owed",
+            &json!({"why": "light-back", "repair": r.id, "line": line}),
+        );
+    }
+    turned
 }
 
 // Takes the step that `words` name for the ended builder of dispatch line `d`.
@@ -102,18 +155,18 @@ pub fn take(
     }
 }
 
-// The task of dispatch line `d` made a Rust builder's, by the line of the pool's log that a turned-back hand-in writes, with no work kept.
+// The tasks of dispatch line `d` made a Rust builder's and its light tree freed, what work it holds kept (`back::given`).
 fn rust(common: &Path, now: &str, d: &Value) -> Result<(), String> {
     let name = d["task"].as_str().unwrap_or_default();
-    let tree = d[FIELD].as_str().unwrap_or_default();
-    if !l7r_text::builder_pool::is_light(Path::new(tree)) {
-        return Err(format!("{tree} is no light tree"));
+    let tree = Path::new(d[FIELD].as_str().unwrap_or_default());
+    if !l7r_text::builder_pool::is_light(tree) {
+        return Err(format!("{} is no light tree", tree.display()));
     }
+    // a repair is named with its id after its tasks
+    let name = name.split(" (").next().unwrap_or_default();
     let (feature, tasks) = name.split_once(' ').ok_or("its task is not named")?;
-    let tasks: Vec<&str> = tasks.split(',').collect();
-    let line = json!({"utc": now, "event": BACK, "tree": tree, "detail": name, "feature": feature, "tasks": tasks});
-    l7r_gate_task_tree::builder_tree::log_in(common, &line);
-    Ok(())
+    let tasks: Vec<String> = tasks.split(',').map(str::to_owned).collect();
+    l7r_gate_task_tree::builder_tree::given(common, tree, (feature, &tasks), now)
 }
 
 // Whether the hand-in of dispatch line `d`'s builder was turned back since it started: a [`BACK`] line of the pool's log for its tree.

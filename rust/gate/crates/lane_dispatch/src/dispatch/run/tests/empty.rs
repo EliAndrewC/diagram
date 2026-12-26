@@ -163,3 +163,47 @@ fn a_repair_closed_by_its_hand_in_ends_as_any_quiet_end() {
     assert!(!line.contains("still open"), "{line}");
     assert_eq!(made[1]["empty"], serde_json::Value::Null);
 }
+
+// A repair's light builder that gives it back is no empty end, however often: its task is a Rust builder's, and no one is woken. Its
+// other steps are not the runner's to take while the repair stands open.
+#[test]
+fn a_repair_given_back_by_its_light_builder_is_no_empty_end() {
+    let (t, common) = repo("s1785-repair");
+    open_entry(&common);
+    let report = common.join("l7r-reports/486-T12-r526.md");
+    std::fs::create_dir_all(report.parent().unwrap()).unwrap();
+    let step = "RUNNER: a Rust builder takes it";
+    let tick = "RUNNER: make tick F=486 T=T12 NOTE=\"a\"";
+    let end = |out: &str, tree: &str, asks: &str| {
+        std::fs::write(
+            &report,
+            format!("STATE: 486 T12; stopped before building: code\nFOR THE SESSION: {asks}\n"),
+        )
+        .unwrap();
+        let mv = json!({"move": DISPATCHED, "task": NAME, "run": "u", "pid": 4001, "agent_log": out, FIELD: tree, "marker": "run-486-r526", "report": report});
+        log::append(&common, "2026-12-15T03:10:00Z", moves::MOVE, &mv).unwrap();
+        let env = crate::dispatch::tests::no_env;
+        ended(
+            &common,
+            &env,
+            "2026-12-15T03:20:00Z",
+            &t.path().join("proc"),
+        )
+    };
+    let made = end("/a/1.log", "/pool/light3", step);
+    let line = made[0]["line"].as_str().unwrap();
+    assert!(
+        line.contains("gave it to a Rust builder, nothing owed"),
+        "{line}"
+    );
+    assert_eq!(
+        (&made[0]["info"], &made[1]["empty"]),
+        (&json!(true), &json!(null))
+    );
+    let made = end("/a/2.log", "/pool/b3", tick);
+    let line = made[0]["line"].as_str().unwrap();
+    assert!(line.contains(tick) && !line.contains("could not"), "{line}");
+    assert_eq!(made[1]["empty"], "r526");
+    let pool = std::fs::read_to_string(common.join(l7r_text::names::POOL_LOG)).unwrap();
+    assert!(pool.contains("[\"T12\"]"), "{pool}");
+}

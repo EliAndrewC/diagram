@@ -2,7 +2,7 @@
 
 use std::fmt::Write as _;
 
-use super::steps::RUNNER;
+use super::steps::{self, RUNNER};
 
 // How an item of the field opens that tells the session something and asks nothing of it: a fact, a warning, a part built elsewhere.
 // It wakes no one and stands in the report and the lane's log alone. An item with no such opening asks, so a builder
@@ -22,7 +22,8 @@ pub fn owes(text: Option<&str>) -> Option<String> {
 // no item under it, notes alone ([`NOTE`]), or steps the runner took ([`RUNNER`]). Else its items ([`session_of`]), or what is missing.
 //
 // `take` takes the step an item's words name, and says why where it did not (none: not tried). It is asked only of a builder that is
-// done: another's task may be briefed again, which its step might undo.
+// done: another's task may be briefed again, which its step might undo. The step that gives a light builder's task to a Rust one
+// ([`rust`]) is asked whatever STATE says, and one taken makes the builder done.
 pub fn owed(
     text: Option<&str>,
     back: bool,
@@ -36,22 +37,30 @@ pub fn owed(
         .map(str::trim)
         .find_map(|l| l.strip_prefix("STATE:").map(str::trim))
         .unwrap_or_default();
-    let handed = back || state.contains("handed in") || state.contains("stopped before building");
+    let mut handed =
+        back || state.contains("handed in") || state.contains("stopped before building");
     let Some(mut items) = session_of(text) else {
         return Some(format!(
             "its report has no FOR THE SESSION line (STATE: {state})"
         ));
     };
+    // whether an item stands still: its step untried, or not taken, with why
+    let mut stands = |i: &mut String| {
+        let Some(tried) = i.strip_prefix(RUNNER).and_then(&mut *take) else {
+            return true;
+        };
+        if let Err(why) = &tried {
+            let _ = write!(i, " (the runner could not: {why})");
+        }
+        tried.is_err()
+    };
+    if !handed {
+        let named = items.len();
+        items.retain_mut(|i| !rust(i) || stands(i));
+        handed = items.len() < named;
+    }
     if handed {
-        items.retain_mut(|i| {
-            let Some(tried) = i.strip_prefix(RUNNER).and_then(&mut *take) else {
-                return true;
-            };
-            if let Err(why) = &tried {
-                let _ = write!(i, " (the runner could not: {why})");
-            }
-            tried.is_err()
-        });
+        items.retain_mut(stands);
     }
     let said = said(&items);
     match (handed, nothing(&items)) {
@@ -59,6 +68,18 @@ pub fn owed(
         (true, false) => Some(format!("FOR THE SESSION: {said}")),
         (false, _) => Some(format!("STATE: {state} - FOR THE SESSION: {said}")),
     }
+}
+
+// Whether item `i` is the step that gives a light builder's task to a Rust builder.
+fn rust(i: &str) -> bool {
+    i.strip_prefix(RUNNER)
+        .is_some_and(|w| steps::of(w) == Some(steps::Step::Rust))
+}
+
+// Whether report `text` names that step.
+#[must_use]
+pub fn gives_back(text: &str) -> bool {
+    session_of(text).is_some_and(|items| items.iter().any(|i| rust(i)))
 }
 
 // The notes of a report `text`, joined by ` | `, for the line of an end that owes nothing; none where it asks something or holds no note.

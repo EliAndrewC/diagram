@@ -186,6 +186,8 @@ fn a_report_s_own_words_tell_a_stop_from_a_draft() {
         "STATE: 477 T468, third dispatch. Stopped before building because it was already built.\nCHECKS: not run\nCOMMIT: none\n",
         "STATE: 486 T17; STOP POINT met; refused: it holds no pool tree\nCHECKS: GREEN\nCOMMIT: every open entry waits\n",
         "STATE: 486 T17; STOP POINT met; conflict: a.rs\n",
+        // a light builder's, in a STATE of its own words
+        "STATE: S1783; turned back\nCHECKS: none run\nCOMMIT: none\nFOR THE SESSION: RUNNER: a Rust builder takes it\n",
     ] {
         assert!(stops(text), "{text}");
     }

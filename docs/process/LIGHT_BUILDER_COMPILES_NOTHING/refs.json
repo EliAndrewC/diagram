@@ -22,8 +22,16 @@
       "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.conversion_not_turned_back"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/to_rust.rs",
+      "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/light.rs",
       "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/builder_tree/back.rs",
+      "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/back.rs",
@@ -62,6 +70,8 @@
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
+    "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/records/review-ledger/2026-12-147.md",
@@ -73,6 +83,8 @@
     "rust/gate/crates/land_hand_in/src/hand_in/light.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/light.rs",
     "rust/gate/crates/lane/src/flow/tests/light.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/to_rust.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/to_rust/tests.rs",
     "rust/gate/crates/rustc/src/rustc/light.rs",
     "rust/gate/crates/rustc/src/rustc/tests/light.rs",
     "rust/gate/crates/task_tree/src/builder_tree/back.rs",
@@ -96,6 +108,14 @@
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
       "name": "S1769"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "S1783"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "S1785"
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
@@ -196,6 +216,10 @@
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
     },
     {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
       "file": "rust/gate/crates/comments/src/comment_form/deletes.rs",
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
     },
@@ -233,6 +257,14 @@
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/light.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/to_rust.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/to_rust/tests.rs",
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
     },
     {

@@ -138,12 +138,12 @@ fn a_silent_fix_up_builder_s_repair_is_briefed_again() {
         log::append(&common, utc, event, &f).unwrap();
     }
     // ended, but not for its silence: left
-    assert!(restart_fixups(&common, &env, proc).is_empty());
+    assert!(restart_fixups(&common, &env, "2026-12-14T09:31:00Z", proc).is_empty());
     log::append(&common, "2026-12-14T09:30:00Z", moves::MOVE, &json!({"move": REAP, "why": SILENT, "agent_log": "/a/2.log", "signal": "TERM", "batch": "lane-469", "pid": 1})).unwrap();
     // no brief recorded: left
-    assert!(restart_fixups(&common, &env, proc).is_empty());
+    assert!(restart_fixups(&common, &env, "2026-12-14T09:31:00Z", proc).is_empty());
     log::append(&common, "2026-12-14T04:00:00Z", moves::MOVE, &json!({"move": crate::dispatch::DISPATCH, "batch": "lane-469", "repair": "r515", BRIEF: "make builder-brief REPAIR=r515", "agent_log": "/a/2.log"})).unwrap();
-    let made = restart_fixups(&common, &env, proc);
+    let made = restart_fixups(&common, &env, "2026-12-14T09:31:00Z", proc);
     assert_eq!(made.len(), 1, "{made:?}");
     let line = made[0]["line"].as_str().unwrap();
     let why = "wrote no transcript past its bound and the runner ended it";

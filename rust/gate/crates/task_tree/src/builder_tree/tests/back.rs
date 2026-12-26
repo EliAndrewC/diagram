@@ -7,8 +7,8 @@ use l7r_gate_core::ci::fixtures::{commit, git, put};
 use serde_json::json;
 
 use super::{common_of, layout_world, pool_of, words};
-use crate::builder_tree::back::{turned_back, waiting};
-use crate::builder_tree::{log_in, pool, run, Env};
+use crate::builder_tree::back::{given, kept as kept_work, stepped, turned_back, waiting};
+use crate::builder_tree::{log_in, pool, release, run, Env};
 use crate::told::{staged, Told};
 
 const KEPT: &str = "refs/l7r/keep/9001-T01-light";
@@ -238,5 +238,160 @@ fn a_waiting_task_s_next_tree_starts_with_its_work() {
     assert!(
         !log.contains(l7r_queue::builder_queue::light::BACK),
         "{log}"
+    );
+}
+
+// A world whose light task T01 holds light1, clean at its start: the tree, and the start's commit.
+fn lit(tag: &str) -> (Told, PathBuf, Env, PathBuf, String) {
+    let (dir, root) = layout_world(tag);
+    put(
+        &pool(&root).unwrap().clone,
+        "specs/9001-x/tasks.md",
+        "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n",
+    );
+    let mut e = Env {
+        develop: false,
+        staged: false,
+        origin: false,
+        ..staged(&dir)
+    };
+    e.lights = 2;
+    let took = take(&root, &e);
+    let tree = PathBuf::from(took.stdout.trim());
+    assert!(tree.ends_with("light1"), "{}", took.stderr);
+    let start = git(&tree, &["rev-parse", "HEAD"]);
+    git(
+        &root,
+        &["update-ref", l7r_text::names::STAGING, start.as_str()],
+    );
+    (dir, root, e, tree, start)
+}
+
+// The `light-back` lines of the pool's log.
+fn backs(root: &Path) -> Vec<serde_json::Value> {
+    l7r_lane::lane_log::lines_with(&common_of(root).join("builder-pool.log"), &["light-back"])
+}
+
+fn held_in(root: &Path, tree: &Path) -> l7r_text::builder_pool::Tree {
+    pool_of(root).into_iter().find(|t| t.tree == tree).unwrap()
+}
+
+const NOW: &str = "2026-12-26T01:00:00Z";
+
+// The runner's step for a light builder that changed nothing: the log line names no work, the tree is freed, and the next handout is a
+// Rust tree. Taken again, or for a tree another task holds by then, it writes no second line and frees nothing.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
+#[test]
+fn a_light_tree_s_step_with_no_work_frees_it_and_the_task_is_a_rust_builder_s() {
+    let (_dir, root, e, tree, _) = lit("pool-given");
+    let common = common_of(&root);
+    let ours = ("9001", &words(&["T01"])[..]);
+    given(&common, &tree, ours, NOW).unwrap();
+    assert!(held_in(&root, &tree).free());
+    let said = backs(&root);
+    assert_eq!(said.len(), 1);
+    assert_eq!(
+        (&said[0]["utc"], &said[0]["feature"], &said[0]["tasks"]),
+        (&json!(NOW), &json!("9001"), &json!(["T01"]))
+    );
+    assert!(said[0]["commit"].is_null());
+    let mut trees = l7r_text::builder_pool::read_all(&common);
+    let at = trees.iter_mut().find(|t| t.tree == tree).unwrap();
+    at.feature = "9001".to_owned();
+    at.tasks = words(&["T07"]);
+    l7r_text::builder_pool::write(&common, &trees).unwrap();
+    given(&common, &tree, ours, NOW).unwrap();
+    assert_eq!(held_in(&root, &tree).tasks, ["T07"]);
+    assert_eq!(backs(&root).len(), 1);
+    let next = take(&root, &e);
+    assert!(!next.stdout.contains("light"), "{}", next.stdout);
+}
+
+// Its work, each commit and what is uncommitted, is in the Rust tree; work that cannot be kept leaves the light tree held, saying why.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
+#[test]
+fn a_light_tree_s_step_keeps_all_its_work_and_frees_it() {
+    let (_dir, root, e, tree, _) = lit("pool-given-work");
+    commit(&tree, "docs/a.md", "a\n");
+    commit(&tree, "docs/b.md", "b\n");
+    put(&tree, "docs/c.md", "c\n");
+    let p = pool(&root).unwrap();
+    given(&p.common, &tree, ("9001", &words(&["T01"])), NOW).unwrap();
+    assert!(held_in(&root, &tree).free() && !tree.join("docs/c.md").exists());
+    assert_eq!(backs(&root)[0]["ref"], KEPT);
+    let next = PathBuf::from(take(&root, &e).stdout.trim());
+    for f in ["docs/a.md", "docs/b.md", "docs/c.md"] {
+        assert!(next.join(f).is_file(), "{f}");
+    }
+}
+
+// The step cut after its log line with the work still in the tree, between the cleaning's two commands, after it, and after the release: the next pass
+// frees what is held still, and the Rust tree starts with the work each time.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
+#[test]
+fn a_step_cut_at_any_point_is_finished_by_the_next_pass() {
+    for cut in 0..4 {
+        let (_dir, root, e, tree, start) = lit(&format!("pool-given-cut-{cut}"));
+        commit(&tree, "docs/a.md", "a\n");
+        put(&tree, "docs/c.md", "c\n");
+        let p = pool(&root).unwrap();
+        let held = held_in(&root, &tree);
+        let kept = kept_work(
+            &p,
+            &held,
+            &start,
+            (l7r_queue::builder_queue::light::BACK, "light", "m"),
+            &e,
+        );
+        assert!(kept.is_ok());
+        if cut > 0 {
+            git(&tree, &["checkout", "-q", "-f", "--detach", &start]);
+            assert!(tree.join("docs/c.md").is_file());
+        }
+        if cut > 1 {
+            git(&tree, &["clean", "-fdq"]);
+        }
+        if cut > 2 {
+            assert_eq!(release(&p, &held.tasks, &held.feature, &e).code, 0);
+        }
+        given(&p.common, &tree, ("9001", &words(&["T01"])), NOW).unwrap();
+        assert!(held_in(&root, &tree).free(), "{cut}");
+        let next = PathBuf::from(take(&root, &e).stdout.trim());
+        let whole = next.join("docs/a.md").is_file() && next.join("docs/c.md").is_file();
+        assert!(whole, "{cut}");
+        assert_eq!(backs(&root).len(), 1, "{cut}");
+    }
+}
+
+// A light tree gone from disk is freed all the same; one whose release is refused is said to be.
+#[test]
+fn a_light_tree_gone_from_disk_is_freed_and_a_refused_release_is_said() {
+    let (_dir, root, e, tree, _) = lit("pool-given-gone");
+    let p = pool(&root).unwrap();
+    let mut other = held_in(&root, &tree);
+    other.tasks = words(&["lane"]);
+    assert!(!stepped(&p, &other, &e).unwrap_err().is_empty());
+    std::fs::remove_dir_all(&tree).unwrap();
+    given(&p.common, &tree, ("9001", &words(&["T01"])), NOW).unwrap();
+    assert!(pool_of(&root).iter().all(|t| t.tree != tree || t.free()));
+}
+
+// A repair spanning features cut between its features' log lines: the next pass writes each its line.
+#[test]
+fn a_spanning_repair_cut_between_its_lines_has_each_written() {
+    let (_dir, root, _, _, _) = lit("pool-given-spans");
+    let common = common_of(&root);
+    let light = PathBuf::from("/pool/light9");
+    let one = json!({"utc": NOW, "event": "light-back", "tree": light, "detail": "9001 T01,9002:T05", "feature": "9001", "tasks": ["T01"]});
+    log_in(&common, &one);
+    let ours = words(&["T01", "9002:T05"]);
+    for _ in 0..2 {
+        given(&common, &light, ("9001", &ours), NOW).unwrap();
+    }
+    let said = backs(&root);
+    assert_eq!(said.len(), 3);
+    assert_eq!(
+        (&said[2]["feature"], &said[2]["tasks"]),
+        (&json!("9002"), &json!(["T05"]))
     );
 }

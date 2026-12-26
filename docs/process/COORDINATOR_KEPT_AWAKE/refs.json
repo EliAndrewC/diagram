@@ -671,6 +671,8 @@
     "docs/process/LANE_HOLD_RELEASED/ident.json",
     "docs/process/LANE_HOLD_RELEASED/refs.json",
     "docs/process/LANE_HOLD_RELEASED/why.md",
+    "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+    "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/refs.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/history.md",
     "docs/process/LIVE_RUN_NOT_ABANDONED/ident.json",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
@@ -858,6 +860,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S1639"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S1785"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1588,6 +1594,10 @@
     {
       "file": "docs/process/LANE_HOLD_RELEASED/why.md",
       "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.runner_takes_step"
     },
     {
       "file": "docs/process/LIVE_RUN_NOT_ABANDONED/history.md",

@@ -110,12 +110,14 @@ pub fn ended(
     let mut made = silent::reap(common, now, proc, &home, bound);
     // A red merge's repair builder that ended with nothing handed in, one the lane's batch started through the tier's owe too: its
     // owed line written again, a wake. The tier's runner sweeps its own after each step, which can be a whole check away.
+    // One a light builder gave back is started again in a Rust tree instead, waking no one.
+    made.extend(builder::tier::to_rust(common, env, now, proc));
     made.extend(builder::tier::wake(common, now, proc));
     made
 }
 
 // WHAT FOLLOWS THE END OF A BATCH'S FIX-UP BUILDER, made at `now` by the lane's own runner, as [`ended`] is by the one that starts the
-// pool's builders: one ended for its silence is started again on its repair, and one that ended with nothing handed in has its owed line
+// pool's builders: one ended for its silence, or a light one that gave its repair back, is started again on it, and one that ended with nothing handed in has its owed line
 // written again, a wake. The step restarts the same repairs when reds are appended, so each is acted on under its repair's turn
 // (`crate::dispatch::run::one_path`).
 #[must_use]
@@ -131,7 +133,7 @@ pub fn fixups(
     let mut made = if l7r_lane::validation::off(common) {
         Vec::new()
     } else {
-        silent::restart_fixups(common, env, proc)
+        silent::restart_fixups(common, env, now, proc)
     };
     made.extend(builder::wake(common, now, proc));
     made

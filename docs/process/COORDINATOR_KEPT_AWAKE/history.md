@@ -1,3 +1,11 @@
+## A step taken whatever STATE says (2026-12-25, S1785)
+
+- **Weighed**: every step of a report taken on the step's words alone, or the one that gives a light builder's task to a Rust builder.
+- **Rejected**: every step: a tick or a release may undo a task that is to be briefed again, which STATE tells.
+- **Taken**: `runner_takes_step`, that one step taken for a task, a repair and a fix-up alike. What it does, and what was counted:
+  `LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back`.
+- **Reopens**: a light builder's task given away that its report did not mean to give.
+
 ## A slow run explained with no look (2026-12-25, S1639; the GM)
 
 - **Measurements**: check-4027 took 39 minutes and woke the session twice by its time. The session put that down to a base library's change, and
