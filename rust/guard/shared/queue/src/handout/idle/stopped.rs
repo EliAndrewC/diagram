@@ -7,8 +7,9 @@
 // or stand-in brief (`hand`) and the runner's of a repair or fix-up (`runner`), as the pool's log names them. A run-list brief too, once
 // it is [`GRACE_S`] old, whose builder the lane's log holds no start of ([`launched`]): its runner was killed between the two, and
 // `resume` knows a builder by its start alone, so the tree would be held empty for good. NOT YET where the last
-// brief is under [`GRACE_S`] old with no end recorded since: its builder is being started; nor while the tree's own hand-in or filing
-// still runs ([`own_work`]), which a fresh builder would work over. NEVER where the builder's report says its
+// brief is under [`GRACE_S`] old with no end recorded since: its builder is being started. But a brief of the runner's whose runner is
+// gone ([`cut_off`]) starts none, so it waits for nothing: the next runner briefs it at once. NOT YET either while the tree's own
+// hand-in or filing still runs ([`own_work`]), which a fresh builder would work over. NEVER where the builder's report says its
 // hand-in was refused (that is the session's to answer, as `resume` leaves it) or the task is held (`make pool-hold`).
 //
 // THE LIMIT is the restart review's: after [`RESUMES`] briefs again in one hold no more is offered, and it is said as the session's
@@ -17,6 +18,7 @@
 use std::path::Path;
 use std::time::SystemTime;
 
+use l7r_lane::lane_wake::briefing;
 use l7r_text::builder_pool::Tree;
 use serde_json::Value;
 
@@ -143,7 +145,8 @@ pub fn standing(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
         .filter(|t| !working.contains(t) && own_work::of(t, &runs).is_none())
         .filter_map(|t| {
             let ended = ends.iter().find(|(e, _)| *e == t.tree);
-            of(t, &pool, ended.map(|(_, at)| at.clone()), secs)
+            let cut = |s: &Stopped| cut_off(common, proc, s);
+            of(t, &pool, ended.map(|(_, at)| at.clone()), (secs, &cut))
         })
         .filter(|s| !kept_back(&on_hold, s))
         .collect();
@@ -161,7 +164,6 @@ fn marked(l: &Value) -> bool {
 // record's (`l7r_lane_facts::launched`), which is taken as the builder starts: the log's line carries its sweep's, from before the
 // brief.
 fn launched(common: &Path, s: &Stopped) -> bool {
-    let at = |l: &Value| l["utc"].as_str().and_then(l7r_os::iso::parse);
     let record = l7r_lane_facts::launched::path(common);
     let mut starts = l7r_lane::lane_log::lines_with(&record, &["\"agent_log\""]);
     starts.retain(|l| l["tree"] == s.brief["tree"] && at(l) >= at(&s.brief));
@@ -171,25 +173,59 @@ fn launched(common: &Path, s: &Stopped) -> bool {
     starts.iter().any(known)
 }
 
-// The hold `t` as a stopped one by the pool's log's brief lines `pool`, at `now`; none where its last brief was just made, or is a
-// run-list one under [`GRACE_S`] old.
-fn of(t: &Tree, pool: &[Value], ended: Option<String>, now: f64) -> Option<Stopped> {
-    let since = l7r_os::iso::parse(&t.since)?;
+// Whether the runner that made `s`'s last brief died before its builder's start was logged (`proc` is `/proc`). A hand's brief is started
+// by its session, which leaves no word of its end.
+fn cut_off(common: &Path, proc: &Path, s: &Stopped) -> bool {
+    if marked(&s.brief) {
+        let repair = s.brief["repair"]
+            .as_str()
+            .filter(|_| s.brief["runner"] == true);
+        return repair.is_some_and(|r| briefing::turn_cut_off(common, r));
+    }
+    briefing::cut_off(common, proc, &s.tree.feature, &s.tree.tasks) && !launched(common, s)
+}
+
+// How many briefs of the hold `t` the pool's log under `common` has.
+#[must_use]
+pub fn briefed(common: &Path, t: &Tree) -> usize {
+    let pool = l7r_lane::lane_log::kept::pool_lines(common, &["\"brief\""]);
+    briefs_of(t, &pool).len()
+}
+
+// The brief lines of the hold `t` among the pool's log's brief lines `pool`.
+fn briefs_of<'a>(t: &Tree, pool: &'a [Value]) -> Vec<&'a Value> {
+    let since = l7r_os::iso::parse(&t.since);
     let tree = t.tree.display().to_string();
-    let at = |l: &Value| l["utc"].as_str().and_then(l7r_os::iso::parse);
-    let briefs: Vec<&Value> = pool
-        .iter()
+    pool.iter()
         .filter(|l| l["event"] == "brief" && l["tree"] == tree.as_str())
-        .filter(|l| at(l).is_some_and(|b| b >= since))
-        .collect();
+        .filter(|l| since.is_some() && at(l) >= since)
+        .collect()
+}
+
+// When the line `l` was written, epoch seconds.
+fn at(l: &Value) -> Option<f64> {
+    l["utc"].as_str().and_then(l7r_os::iso::parse)
+}
+
+// The hold `t` as a stopped one by the pool's log's brief lines `pool`, at `now`; none where its last brief is under [`GRACE_S`] old, unless
+// it is no run-list one and its builder ended, or `cut` says its runner died.
+fn of(
+    t: &Tree,
+    pool: &[Value],
+    ended: Option<String>,
+    (now, cut): (f64, &dyn Fn(&Stopped) -> bool),
+) -> Option<Stopped> {
+    let briefs = briefs_of(t, pool);
     let last = *briefs.last()?;
     let old = at(last).is_some_and(|b| now - b >= GRACE_S);
-    (old || (marked(last) && ended.is_some())).then(|| Stopped {
+    let over = old || (marked(last) && ended.is_some());
+    let s = Stopped {
         tree: t.clone(),
         brief: last.clone(),
         briefs: briefs.len(),
         ended,
-    })
+    };
+    (over || cut(&s)).then_some(s)
 }
 
 // Whether the report `s`'s last builder wrote says its hand-in was refused.

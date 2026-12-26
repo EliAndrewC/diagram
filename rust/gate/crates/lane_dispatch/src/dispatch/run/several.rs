@@ -81,12 +81,16 @@ impl Under {
     }
 }
 
-// Whether a tree of the pool is held for the pick `name`: `<feature> <tasks>`, a lane repair's with ` (repair r<n>)` after it.
+// Whether a tree of the pool is held for the pick `name` ([`is_for`]).
 fn holds(common: &Path, name: &str) -> bool {
-    let task = name.split(" (").next().unwrap_or(name);
     l7r_text::builder_pool::read(common)
         .iter()
-        .any(|t| t.holder() == task)
+        .any(|t| is_for(t, name))
+}
+
+// Whether `t` is held for the pick `name`: `<feature> <tasks>`, a lane repair's with ` (repair r<n>)` after it.
+pub(super) fn is_for(t: &l7r_text::builder_pool::Tree, name: &str) -> bool {
+    t.holder() == name.split(" (").next().unwrap_or(name)
 }
 
 // Briefs every free tree: [`next`] of `pick`'s pick (given the tasks [`held_back`] at `now` with `retry_s`, and those under way) while

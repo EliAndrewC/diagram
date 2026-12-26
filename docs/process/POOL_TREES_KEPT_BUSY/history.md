@@ -206,3 +206,14 @@
 - **Rejected**: at every pass: one runs every few seconds, and the log is read whole.
 - **Taken**: `idle_pick` as it now reads, and `empty_place_logged`.
 - **Reopens**: a place empty past ten minutes with work ranked and memory free, or a `run-places` reason that proves not to be the cause.
+
+## A tree whose brief outlived its runner (2026-12-26, S16)
+
+- **Weighed**: `make lane-stop NOW=1` ending the brief under way too, against the next runner starting the builder it was for.
+- **Rejected**: ending it: a brief killed between its take and its log line leaves a held tree that nothing reads as stopped.
+- **Weighed**: the grace of five minutes for every brief with no builder, against none where the lock of the brief names a runner that is gone.
+- **Rejected**: for every one: 528 T69's brief took light8 at 07:59:43Z on 2026-12-25 and its runner was stopped at 07:59:45Z; the next
+  runner's sweep, begun at 07:59:49Z, read the tree as starting, went on for 13 minutes without looking again, and briefed it at 08:13:20Z
+  (the pool's and the lane's logs).
+- **Taken**: `runner_dispatches` as it now reads: no grace after a killed runner, and stopped tasks looked for at each pick of a sweep.
+- **Reopens**: a tree empty past two minutes (a GUESS) after a `make lane-stop NOW=1` and a new start, or a second builder in one tree.

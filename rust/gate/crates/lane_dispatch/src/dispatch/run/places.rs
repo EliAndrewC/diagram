@@ -36,15 +36,23 @@ pub(super) fn filled(read: &Reading, trees: &[Tree]) -> usize {
     l7r_queue::builder_queue::at_work(read, &without(trees, &due)) + due.len()
 }
 
-// Whether the first of the stopped builders `rest` has a place at the recorded count. The ones after it are counted out: they have no
-// builder yet, and each asks for itself once those before it are started.
-pub(super) fn has(common: &Path, rest: &[Stopped]) -> bool {
+// Whether the first of the stopped builders `rest` has a place at the recorded count, those of `beside` being started
+// now. The ones after it are counted out: they have no builder yet, and each asks for itself once those before it are started.
+pub(super) fn has(common: &Path, rest: &[Stopped], beside: &[Stopped]) -> bool {
     if rest.first().is_none_or(apart) {
         return true;
     }
     let trees = without(&l7r_text::builder_pool::read(common), rest);
+    // one being started may still read as idle: its place is taken off the count instead
+    let trees = without(&trees, beside);
+    let started = beside.iter().filter(|s| !apart(s)).count();
     let builders = l7r_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
-    held_at(&Reading::new(common.to_path_buf()), &trees, builders).is_none()
+    held_at(
+        &Reading::new(common.to_path_buf()),
+        &trees,
+        builders.saturating_sub(started),
+    )
+    .is_none()
 }
 
 // Whether `s` stands outside the builders' count: a repair, or a light builder's tree.

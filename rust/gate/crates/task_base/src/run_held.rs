@@ -31,6 +31,7 @@ use std::fs::File;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_lane::lane_wake::briefing::stamp;
 use l7r_lane_facts::launched;
 use l7r_os::tool::{flock, flock_within};
 use l7r_text::builder_pool;
@@ -78,8 +79,6 @@ fn refusal(common: &Path, proc: &Path, key: &str, tasks: &[String]) -> Option<St
     Some(format!("builder-brief: refused - {} is the lane's runner's: its run-list builder {} (pid {}, output {}) works it in {} since {}, so a hand brief would start a second builder in its tree (477 T480, 2026-12-13). Its report, or its end with none, wakes the session\n", text(&d["task"]), text(&d["marker"]), d["pid"], text(&d["agent_log"]), text(&d["builder"]), text(&d["utc"])))
 }
 
-// The directory of the briefing locks, in the lane's agents' directory.
-pub const BRIEFING: &str = l7r_lane::lane_wake::briefing::DIR;
 // GUESS knob: the seconds the runner waits for a briefing lock that another command holds; past it the runner leaves the task for a later
 // look.
 // PROCESS: GUESS
@@ -88,13 +87,11 @@ pub const BRIEFING_WAIT_S: f64 = 5.0;
 // The briefing lock of task `task` of feature `key` under the git common directory `common`.
 #[must_use]
 pub fn briefing_path(common: &Path, key: &str, task: &str) -> PathBuf {
-    launched::path(common)
-        .with_file_name(BRIEFING)
-        .join(format!("{key}-{task}.lock"))
+    l7r_lane::lane_wake::briefing::task_path(common, key, task)
 }
 
 // What the lane's runner writes in a lock it takes to brief the task, beside its pid ([`stamped`]).
-pub const BRIEFS: &str = "the lane's runner's brief of it";
+pub const BRIEFS: &str = l7r_lane::lane_wake::briefing::BRIEFS;
 // ...and in one it takes to set a held task aside at its builder's end.
 pub const SETS_ASIDE: &str = "the lane's runner, setting it aside as held";
 // What a release of the task's tree writes there, whichever command frees it (`make builder-tree-release`, a hand-in, a landing).
@@ -203,15 +200,6 @@ pub fn turn(
         }
     }
     Ok(got)
-}
-
-// The pid and the command written in the lock file at `path`: 0 where no pid is read, `another command` where none is named.
-fn stamp(path: &Path) -> (u64, String) {
-    let text = std::fs::read_to_string(path).unwrap_or_default();
-    let (pid, command) = text
-        .split_once(' ')
-        .unwrap_or((text.trim(), "another command"));
-    (pid.parse().unwrap_or(0), command.to_owned())
 }
 
 // The process `pid`'s parent, read from `proc`'s `<pid>/stat` (the field after its state); none where it is not read.

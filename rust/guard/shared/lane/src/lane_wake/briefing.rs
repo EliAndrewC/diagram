@@ -6,6 +6,9 @@
 // unmarked: its tree counts until its `run-dispatch` move is written ([`super::silent::repairs_sent`]). A mark whose lock no one
 // holds is a killed runner's and says nothing. It is here, beside [`l7r_lane_facts::launched`], because the count's readers (the queue's
 // `repairs::runner_owned`) reach no gate crate.
+//
+// A BRIEF CUT OFF ([`cut_off`]): the runner that made it is gone and its lock with it, but what it wrote in the lock stands: a repair's
+// mark, or in a task's lock its pid and command (the `task_base` crate's `run_held.rs`). So its tree waits for no builder's start.
 
 use std::fs::File;
 use std::path::{Path, PathBuf};
@@ -16,6 +19,8 @@ use l7r_os::tool::flock;
 pub const DIR: &str = "briefing";
 // What a turn's lock file holds while the path that filed the repair briefs it.
 pub const MARK: &str = "briefing";
+// What the lane's runner writes in a task's lock it takes to brief the task, beside its pid.
+pub const BRIEFS: &str = "the lane's runner's brief of it";
 // A turn's lock file is named by its repair between these two.
 const NAMED: (&str, &str) = ("repair-", ".lock");
 
@@ -28,6 +33,38 @@ fn dir(common: &Path) -> PathBuf {
 #[must_use]
 pub fn path(common: &Path, repair: &str) -> PathBuf {
     dir(common).join(format!("{}{repair}{}", NAMED.0, NAMED.1))
+}
+
+// The briefing lock of task `task` of feature `key` under the git common directory `common`.
+#[must_use]
+pub fn task_path(common: &Path, key: &str, task: &str) -> PathBuf {
+    dir(common).join(format!("{key}-{task}.lock"))
+}
+
+// The pid and the command written in the task's lock file at `path`: 0 where no pid is read, `another command` where none is named.
+#[must_use]
+pub fn stamp(path: &Path) -> (u64, String) {
+    let text = std::fs::read_to_string(path).unwrap_or_default();
+    let (pid, command) = text
+        .split_once(' ')
+        .unwrap_or((text.trim(), "another command"));
+    (pid.parse().unwrap_or(0), command.to_owned())
+}
+
+// Whether the runner that last took the lock of one of `tasks` of feature `key` to brief it is gone (`proc` is `/proc`).
+#[must_use]
+pub fn cut_off(common: &Path, proc: &Path, key: &str, tasks: &[String]) -> bool {
+    tasks.iter().any(|t| {
+        let (pid, command) = stamp(&task_path(common, key, t));
+        pid > 0 && command == BRIEFS && !proc.join(pid.to_string()).exists()
+    })
+}
+
+// [`cut_off`] for the path that filed repair `repair`, whose turn's mark a brief that went on to its end clears.
+#[must_use]
+pub fn turn_cut_off(common: &Path, repair: &str) -> bool {
+    let turn = path(common, repair);
+    std::fs::read_to_string(&turn).is_ok_and(|t| t == MARK) && !held(&turn)
 }
 
 // The repairs under `common` whose brief is under way: each turn's lock file that holds [`MARK`] and whose lock is held. The lock

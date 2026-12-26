@@ -57,6 +57,7 @@
 // release a back-off at once (unmeasured); a refusal for memory clears with no commit, so it waits the minute.
 
 use std::path::{Path, PathBuf};
+use std::time::Instant;
 
 use l7r_lane::lane_wake::heartbeat::SHOWN;
 use l7r_lane::lane_wake::silent::repair_of;
@@ -310,24 +311,14 @@ fn said(common: &Path, now: &str, owed: &Value, mv: &Value) -> Vec<Value> {
 // it was refused under and the `step` it stopped at. An `owed` line goes with it: for a refused brief once, when the task has
 // been refused past [`refused::FREE_S`]; for a launch's end, its tree released or kept, each time ([`launch`]). That line is
 // [`INFO`], since the runner tries again itself. `env` names the programs (`super::PROGRAM`, `super::builder::SHELL`). Nothing is
-// done under a test with no program named (`super::program`). Returns the lines written.
+// done under a test with no program named (`super::program`). The move of a task whose tree is held already says how many builders the
+// hold had before ([`stopped::BEFORE`]). Returns the lines written.
 #[must_use]
 pub fn next(
     common: &Path,
     env: &dyn Fn(&str) -> Option<String>,
     now: &str,
     pick: Option<(String, String)>,
-) -> Vec<Value> {
-    next_as(common, env, now, pick, &json!({}))
-}
-
-// [`next`], its [`DISPATCHED`] move carrying the fields of `more` too ([`stopped`]).
-fn next_as(
-    common: &Path,
-    env: &dyn Fn(&str) -> Option<String>,
-    now: &str,
-    pick: Option<(String, String)>,
-    more: &Value,
 ) -> Vec<Value> {
     let (Some((name, cmd)), Some(run)) = (pick, l7r_lane::pool_hold::run::dispatching(common))
     else {
@@ -391,12 +382,14 @@ fn next_as(
     if briefing.missed() {
         return unstarted(launch::Unlaunched::brief(resume::MISSED.to_owned()));
     }
+    // read before the brief adds its own line
+    let before = stopped::before(common, &name);
     let mut mv = match started(common, env, &program, (&name, &cmd), "") {
         Ok(mv) => mv,
         Err(why) => return unstarted(why),
     };
-    for (k, v) in more.as_object().into_iter().flatten() {
-        mv[k] = v.clone();
+    if before > 0 {
+        mv[stopped::BEFORE] = json!(before);
     }
     dispatched(common, now, mv, &run.utc)
 }
@@ -800,8 +793,7 @@ pub fn handouts_until(
         return made;
     }
     made.extend(room_said(common, env, now));
-    // a stopped builder's task is briefed again before any new pick
-    made.extend(stopped::again(common, env, (now, retry_s), keyed, stopping));
+    let (began, swept) = (l7r_os::iso::parse(now).unwrap_or(0.0), Instant::now());
     // the places whose trees are made as they are first taken too, the light builders' and those a raised count gives
     let builders = l7r_queue::builder_queue::builders(Some(&crate::git::pool_tree(common)));
     let most =
@@ -810,7 +802,15 @@ pub fn handouts_until(
         common,
         env,
         (now, retry_s),
-        &|back| (!stopping()).then(|| pick(common, &[back, &unread(common)].concat(), keyed))?,
+        &|back| {
+            if stopping() {
+                return None;
+            }
+            // a stopped builder's task is briefed again before any new pick, looked for at each: a pass runs for minutes
+            let secs = began + swept.elapsed().as_secs_f64();
+            stopped::pick(common, back, (secs, retry_s), keyed)
+                .or_else(|| pick(common, &[back, &unread(common)].concat(), keyed))
+        },
         most,
     );
     made.extend(filled.made);

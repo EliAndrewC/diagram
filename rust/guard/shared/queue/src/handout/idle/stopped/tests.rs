@@ -239,6 +239,48 @@ fn a_run_list_brief_cut_off_before_its_builder_s_start_is_named_once_the_grace_i
     assert_eq!(w.at(NOW)[0].briefs, 2);
 }
 
+// Catches a tree standing empty through the grace though the runner that briefed it is gone (528 T69 in light8, 2026-12-25), and one
+// whose runner still lives, or whose builder's start is logged, briefed a second time.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
+#[test]
+fn a_brief_whose_runner_is_gone_waits_out_no_grace() {
+    let mut w = World::new("runner-gone");
+    let (briefed, soon) = ("2026-12-22T01:00:01Z", "2026-12-22T01:00:07Z");
+    w.hold("b1", "T35", "2026-12-22T01:00:00Z");
+    w.line(json!({"event": "brief", "kind": "fix"}), "b1", briefed);
+    let lock = briefing::task_path(w.common(), "491", "T35");
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    std::fs::write(&lock, format!("77 {}", briefing::BRIEFS)).unwrap();
+    let runner = w.dir.path().join("proc/77");
+    std::fs::create_dir_all(&runner).unwrap();
+    assert!(w.at(soon).is_empty(), "its runner lives");
+    std::fs::remove_dir(&runner).unwrap();
+    assert_eq!(w.at(soon).len(), 1);
+    assert_eq!(briefed_of(&w), 1);
+    w.start("b1", "2026-12-22T01:00:02Z", "a.log");
+    assert!(w.at(soon).is_empty(), "started");
+    // the path that filed a repair says it by its turn's mark; a hand's brief of the repair says nothing of its session
+    let mut r = World::new("filer-gone");
+    r.hold("b2", "T19", "2026-12-22T01:00:00Z");
+    let brief = |by: &str| {
+        let mut line = json!({"event": "brief", "kind": "fixup", "repair": "r692"});
+        line[by] = json!(true);
+        r.line(line, "b2", briefed);
+    };
+    brief("runner");
+    let turn = briefing::path(r.common(), "r692");
+    std::fs::create_dir_all(turn.parent().unwrap()).unwrap();
+    assert!(r.at(soon).is_empty());
+    std::fs::write(&turn, briefing::MARK).unwrap();
+    assert_eq!(r.at(soon).len(), 1);
+    brief("hand");
+    assert!(r.at(soon).is_empty());
+}
+
+fn briefed_of(w: &World) -> usize {
+    super::briefed(w.common(), &w.trees[0])
+}
+
 // Catches a held tree with no builder left out of what the wait reads because its restart is not this module's to make: a run-list
 // builder's, whose start is logged, and one whose hand-in was refused.
 #[test]

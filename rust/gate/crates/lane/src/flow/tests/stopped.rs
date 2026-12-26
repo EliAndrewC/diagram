@@ -159,12 +159,80 @@ fn a_repair_whose_runner_died_before_its_builder_s_start_is_started_again() {
         made.retain(|l| l["move"] == DISPATCHED && l["builder"] == json!(b9));
         made
     };
-    // its builder may still be starting
-    assert!(sent("2026-12-22T00:51:41Z").is_empty());
-    let made = sent("2026-12-22T00:51:42Z");
+    // while that runner lives its builder may still be starting; once it is gone the next sweep starts one, with no grace waited out
+    let holds = std::fs::File::open(&turn).unwrap();
+    assert!(l7r_os::tool::flock(&holds, "-n"));
+    assert!(sent("2026-12-22T00:46:50Z").is_empty());
+    assert!(l7r_os::tool::flock(&holds, "-u"));
+    let made = sent("2026-12-22T00:46:50Z");
     assert_eq!(made.len(), 1);
     assert_eq!(made[0]["task"], format!("main {repair} (repair {repair})"));
     assert_eq!(made[0][BEFORE], 1);
+    let done = (0..750).any(|_| {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        !in_flight(&w.common, std::path::Path::new("/proc"))
+    });
+    assert!(done);
+}
+
+// Catches a tree its killed runner's brief took left empty through a whole sweep of the next runner (528 T69 in light8, 2026-12-25, 14
+// minutes): the brief runs on past `make lane-stop NOW=1` and writes its line only once the next runner's sweep has begun.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_brief_that_outlived_its_runner_gets_its_builder_in_the_next_runner_s_first_sweep() {
+    let w = World::new("flow-cut-off");
+    let (since, now) = ("2026-12-25T07:59:43Z", "2026-12-25T07:59:49Z");
+    let by = By {
+        why: "the flow of S16",
+        who: "test",
+        utc: since,
+    };
+    set(&w.coordinator, RUN_DISPATCH, "runner", by).unwrap();
+    set(&w.coordinator, BUILDER_COUNT, "2", by).unwrap();
+    let mut trees = builder_pool::read_all(&w.common);
+    for t in trees.iter_mut().filter(|t| t.tree == w.tree) {
+        t.since = since.to_owned();
+    }
+    builder_pool::write(&w.common, &trees).unwrap();
+    let listed = [("900 T02".to_owned(), None)];
+    l7r_lane::pool_hold::run::set(&w.common, &listed, ("the flow", since), (false, 2, 10)).unwrap();
+    // no process has the killed runner's pid
+    let lock = l7r_gate_task_base::run_held::briefing_path(&w.common, "900", "T01");
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    let left = format!("999999999 {}", l7r_gate_task_base::run_held::BRIEFS);
+    std::fs::write(&lock, left).unwrap();
+    // T01's brief ends while T02's is made
+    let line =
+        json!({"utc": since, "event": "brief", "tree": w.tree, "detail": "900 T01", "kind": "fix"});
+    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let other = w.root.parent().unwrap().join("b9");
+    std::fs::create_dir_all(&other).unwrap();
+    let block = |t: &str, tree: &std::path::Path| {
+        format!(
+            "BUILDER-BRIEF 900 {t} KIND=fix JOBS=1 TREE={}",
+            tree.display()
+        )
+    };
+    let script = format!(
+        "#!/bin/sh\ncase \"$2\" in\n*T=T02*) echo '{line}' >> '{}'; echo '{}';;\n*) echo '{}';;\nesac\n",
+        log.display(),
+        block("T02", &other),
+        block("T01", &w.tree)
+    );
+    let (shell, claude) = (w.root.join("shell"), w.root.join("claude"));
+    l7r_gate_core::write_executable(&shell, &script);
+    l7r_gate_core::write_executable(&claude, "#!/bin/sh\ncat\n");
+    let env = |k: &str| match k {
+        PROGRAM => Some(claude.to_string_lossy().into_owned()),
+        SHELL => Some(shell.to_string_lossy().into_owned()),
+        _ => None,
+    };
+    let mut made = handouts(&w.common, &env, now);
+    made.retain(|l| l["move"] == DISPATCHED);
+    let of = |k: &str| made.iter().map(|l| l[k].clone()).collect::<Vec<_>>();
+    assert_eq!(of("task"), ["900 T02", "900 T01"]);
+    assert_eq!(of("builder"), [json!(other), json!(w.tree)]);
+    assert_eq!(made[1][BEFORE], 1);
     let done = (0..750).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(20));
         !in_flight(&w.common, std::path::Path::new("/proc"))

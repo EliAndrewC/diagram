@@ -37,8 +37,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `repair_one_dispatcher`: one lane repair is briefed by one path, the one that filed it or the runner's sweep, each holding the
   repair's lock from before its brief to after its log line.
 - `runner_dispatches`: at `run-dispatch` = `runner` promotion's runner (validation's where hand-ins skip `staging`) briefs, while memory
-  has room and several at once, promotion's red repairs, stopped tasks, then the run list, else the ranking, and starts a session in each free research place. A
-  brief refused for its task alone (closed, or refused whatever the time) stops no other start; any other refusal ends the pass.
+  has room and several at once, promotion's red repairs, stopped tasks (looked for at each pick; one whose brief's runner was killed waits out
+  no grace), then the run list, else the ranking, and starts a session in each free research place. A brief refused for its task alone (closed, or refused whatever the time) stops no other start; any other refusal ends the pass.
 - `empty_place_logged`: a pass that leaves a Rust builder's place empty writes a `run-places` line on the lane's log, how many and why (no
   task to start, no tree, no memory, the refusal, a pause, a wind-down), once each time either changes; it wakes no one.
 - `research_claimed`: every `make page-session` names its tasks in `TASKS=`, claimed for its tree, or `none: <reason>`; one a tree at work
