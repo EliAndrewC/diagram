@@ -201,6 +201,7 @@ fn held_size_rows(tag: &str, moved: bool) {
 
 // What a batch turned to closed is read by commit: the feature named with its last closing and its reasons, one that also moved to the
 // closed features' folder read as one directory, one closed before the batch or paid left out, and a commit git lacks an error.
+// Its number is above 374: a feature below 375 in the closed folder is taken as closed before the report existed, and owes none (503 T61).
 // Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn a_batch_s_newly_closed_features_that_owe_are_named_with_the_commit_that_closed_each() {
@@ -208,15 +209,15 @@ fn a_batch_s_newly_closed_features_that_owe_are_named_with_the_commit_that_close
     let dir = repo("held-turned");
     let spec = |status: &str| format!("# F\n\n**Status**: {status}\n");
     let head = || git(&dir, &["rev-parse", "HEAD"]);
-    put(&dir, "specs/open/features/7-a/spec.md", &spec("Open"));
+    put(&dir, "specs/open/features/407-a/spec.md", &spec("Open"));
     put(&dir, "specs/8-b/spec.md", &spec("Done"));
     commit(&dir, "specs/9-c/spec.md", &spec("Open"));
     let from = head();
     commit(&dir, "specs/8-b/notes.md", "closed before the batch\n");
     let noted = head();
     let moved = "specs/closed/features";
-    git(&dir, &["rm", "-q", "specs/open/features/7-a/spec.md"]);
-    commit(&dir, &format!("{moved}/7-a/spec.md"), &spec("Done"));
+    git(&dir, &["rm", "-q", "specs/open/features/407-a/spec.md"]);
+    commit(&dir, &format!("{moved}/407-a/spec.md"), &spec("Done"));
     let closing = head();
     put(&dir, "specs/9-c/report.md", "# Report\n");
     commit(&dir, "specs/9-c/spec.md", &spec("Done"));
@@ -233,9 +234,9 @@ fn a_batch_s_newly_closed_features_that_owe_are_named_with_the_commit_that_close
     };
     assert_eq!(
         (named.as_str(), change),
-        ("specs/closed/features/7-a", &closing)
+        ("specs/closed/features/407-a", &closing)
     );
-    assert!(reasons[0].contains("7-a has no report.md"), "{reasons:?}");
+    assert!(reasons[0].contains("407-a has no report.md"), "{reasons:?}");
     // closed already at the batch's start, moved again or not: nothing asked
     assert_eq!(turned(dir.path(), &closing, &to, &[to.clone()]), Ok(vec![]));
     assert!(turned(dir.path(), "0123abc", &to, &chain).is_err());

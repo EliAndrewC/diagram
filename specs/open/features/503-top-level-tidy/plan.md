@@ -225,3 +225,24 @@ Questions taken out: Move - answered in `specs/open/features/503-top-level-tidy/
 **Performance work?** no
 
 **Decided by a measurement?** no
+
+### T61 repair r733 (a test closed a feature numbered below 375, which owes no report since T61)
+
+**Small change.** The test `a_batch_s_newly_closed_features_that_owe_are_named_with_the_commit_that_closed_each` (`rust/gate/crates/land_filing/src/file_staged/held/tests.rs`) closes feature `407-a` in place of `7-a`, and its comment says why the number matters. Since T61 (e98760029d) a feature in the closed folder, numbered below 375 and with no report, is taken as closed before the report existed, so `7-a` owed nothing and the check rightly named none.
+
+**Aims.** (1) Yes: the failure is real and repeats, shown twice in `/diagram/.git/l7r-lane/attempts/check-4157.log` and on develop alone in `check-4157-develop.log`. (2) The thing counted is right: one test of 250 in the crate failed, and every other crate's tests that name closed features passed in the same gate run. The code is right too: no feature in `specs/open/features/` is numbered below 375, and `closed_before_report` states the exemption is meant. (3) A number the report rule covers takes the cause away; no other site shares it, since no other test of that gate run failed.
+
+Questions taken out: Move - answered in `specs/open/features/503-top-level-tidy/tasks/closed/F503.T61.md`, the task this repairs
+
+### T61 Approach (repair r733, checklist part A)
+
+1. **Before choosing an approach.** Read `closed_before_report` (`rust/gate/crates/reviews/src/reviews/closing.rs`), its comment and commit e98760029d: the exemption is meant, so the test's number changes and the code does not.
+3. **Before writing a check or a test.** The test still catches what it did: a feature a batch turned to closed, owing its report, that the promotion does not name with its closing commit.
+9. **Done, measured.** The failing test passes, with the 10 others of `file_staged::held`, and `make builder-checks` over the crate is green.
+12. **Before any fix.** It breaks a check: the correctness tier's test of `land_filing`, seen in `check-4157.log`.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
