@@ -153,6 +153,50 @@ fn what_a_rule_resolves_is_no_conflict() {
     landed(&hand_in(&tree));
 }
 
+// Would catch a conflict in documents that sends a tree onto `staging` before its compile, and one in code that hides behind them.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.documents_told.
+#[test]
+fn a_conflict_in_documents_alone_is_one_line_and_the_checks_go_on() {
+    let (_dir, root, tree) = pool("foreseen-documents");
+    let names: Vec<String> = (0..7)
+        .map(|n| format!("docs/process/X/{n}.jsonl"))
+        .collect();
+    let on = |from: &str, text: &str, files: &[String]| {
+        let files: Vec<(&str, &str)> = files.iter().map(|p| (p.as_str(), text)).collect();
+        on_staging(&root, from, &files);
+    };
+    on("theirs", "{\"a\": 1}\n", &names[..1]);
+    put(&tree, &names[0], "{\"b\": 2}\n");
+    for form in ["refuse", "compile"] {
+        let told = ask(&tree, form);
+        assert_eq!((told.code, told.stderr.lines().count()), (0, 1));
+        has(
+            &told.stderr,
+            " in documents alone: docs/process/X/0.jsonl; ",
+        );
+    }
+    // the hand-in stops on it all the same
+    let said = hand_in(&tree);
+    has(
+        &said.stderr,
+        "with a conflict no rule resolves: docs/process/X/0.jsonl",
+    );
+    // past the few named, the rest are counted
+    let (_dir, root, tree) = pool("foreseen-documents-many");
+    let files: Vec<(&str, &str)> = names.iter().map(|p| (p.as_str(), "{\"a\": 1}\n")).collect();
+    on_staging(&root, "theirs", &files);
+    names.iter().for_each(|p| put(&tree, p, "{\"b\": 2}\n"));
+    has(&ask(&tree, "refuse").stderr, "4.jsonl and 2 more; ");
+    // a file of code beside them refuses as ever, and a setting is code
+    for code in [CODE, "docs/settings/x.json"] {
+        on_staging(&root, "code too", &[(code, "{\"theirs\": 1}\n")]);
+        put(&tree, code, "{\"mine\": 1}\n");
+        assert_eq!(ask(&tree, "refuse").code, CONFLICT);
+        std::fs::remove_file(tree.join(code)).unwrap();
+        git(&tree, &["checkout", "-q", "HEAD", "--", CODE]);
+    }
+}
+
 // `make builder-done T=T01 F=9001` in the tree.
 fn hand_in(tree: &Path) -> Reply {
     super::super::tests::handed(tree, "staged", &super::super::none)
@@ -161,7 +205,7 @@ fn hand_in(tree: &Path) -> Reply {
 // Two edits of one box are a choice no rule makes, so the rules are asked and not passed over.
 // Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
 #[test]
-fn a_tasks_file_its_rule_cannot_settle_and_a_deleted_file_refuse() {
+fn a_tasks_file_its_rule_cannot_settle_is_told_and_a_deleted_file_refuses() {
     let (_dir, root, tree) = pool("foreseen-choice");
     let edited = |to: &str| l7r_gate_land_base::testkit::TASKS.replace("T9 nine", to);
     let theirs = edited("T9 theirs");
@@ -172,8 +216,8 @@ fn a_tasks_file_its_rule_cannot_settle_and_a_deleted_file_refuse() {
     );
     put(&tree, TASKS_MD, &edited("T9 mine"));
     let said = ask(&tree, "refuse");
-    assert_eq!(said.code, CONFLICT);
-    has(&said.stderr, &format!("  {TASKS_MD} ("));
+    assert_eq!(said.code, 0);
+    has(&said.stderr, &format!(" in documents alone: {TASKS_MD}; "));
     assert!(!said.stderr.contains("added or deleted"), "{}", said.stderr);
     // a file deleted in the tree and changed on staging
     git(&tree, &["checkout", "--", TASKS_MD]);

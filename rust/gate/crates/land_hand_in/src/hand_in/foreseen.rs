@@ -3,6 +3,10 @@
 // (`compile`). A builder who met it at the hand-in had tested its work already, and tested it again after. `compile` lets one case by,
 // in one line: a conflict the tree is resolving already, whose resolution is to be tested though `staging` has moved again meanwhile.
 //
+// A CONFLICT IN DOCUMENTS ALONE REFUSES NOTHING (S2034): it is told in one line and the make goes on, since a hand-in asks no compile
+// after one is resolved (`confirmed.rs`). The refusal cost what it was to spare: it sent the tree onto `staging`'s tip before its compile,
+// whose libraries the shared compiler cache does not hold until promotion or another tree has compiled them.
+//
 // The question is the hand-in's own: the tree's work, uncommitted edits and new files with it, taken from the base `since_base.rs`
 // folds to, applied onto `staging`'s tip by the carry's rules (`carry/foresee.rs`). A path a rule resolves is no conflict. Nothing in
 // the tree moves: the work is a commit no ref names, written through an index of its own.
@@ -29,8 +33,8 @@ use super::super::branches::{self, short, STAGING};
 use super::super::carry::foresee;
 use super::super::unfinished::{git_apart, lines};
 use super::{
-    base, based, common_of, git, kept_work, must, onto_staging, said, scratch_ref, since_base,
-    staging,
+    base, based, common_of, confirmed, git, kept_work, must, onto_staging, said, scratch_ref,
+    since_base, staging,
 };
 
 // The exit where the work conflicts, apart from a usage error's and a failure's: only this one stops the checks.
@@ -80,6 +84,13 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     cli_at(args, cwd, &base, &steps)
 }
 
+impl Met {
+    // The files' paths, without why each conflicts.
+    fn paths(&self) -> impl Iterator<Item = &str> {
+        self.files.iter().filter_map(|f| f.split(" (").next())
+    }
+}
+
 // [`cli`], the knob `hand-in-base` read by `knob`, its steps written by `steps`.
 pub(super) fn cli_at(
     args: &[String],
@@ -94,6 +105,8 @@ pub(super) fn cli_at(
     };
     match met(cwd, knob, steps) {
         Ok(None) => said(String::new(), 0),
+        // PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.documents_told
+        Ok(Some(met)) if met.paths().all(confirmed::document) => said(documents(&met), 0),
         // PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.resolution_tested
         Ok(Some(met)) if met.resolving && !refuse => said(notice(&met), 0),
         Ok(Some(met)) => said(refusal(&met), CONFLICT),
@@ -266,12 +279,17 @@ fn refusal(met: &Met) -> String {
     )
 }
 
+fn documents(met: &Met) -> String {
+    let paths: Vec<&str> = met.paths().take(SHOWN).collect();
+    let more = match met.files.len() - paths.len() {
+        0 => String::new(),
+        n => format!(" and {n} more"),
+    };
+    format!("meets-staging: note - the hand-in will stop on a conflict with staging's tip {} in documents alone: {}{more}; this run goes on, since resolving it there asks for no compile\n", short(&met.tip), paths.join(", "))
+}
+
 fn notice(met: &Met) -> String {
-    let paths: Vec<&str> = met
-        .files
-        .iter()
-        .filter_map(|f| f.split(" (").next())
-        .collect();
+    let paths: Vec<&str> = met.paths().collect();
     format!("meets-staging: note - staging moved to {} while this tree resolves a conflict, and the work meets it in {}; this run goes on, and make builder-checks will refuse until that is resolved too ({})\n", short(&met.tip), paths.join(", "), onto_staging::command(&met.found))
 }
 

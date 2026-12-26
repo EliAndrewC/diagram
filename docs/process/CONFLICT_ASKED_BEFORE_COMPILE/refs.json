@@ -7,6 +7,10 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
+      "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.documents_told"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
       "citation": "// PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
     {
@@ -49,6 +53,7 @@
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/CONFLICT_MARKERS_NEVER_STAGED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
     "scripts/gates/meets-staging.sh",
@@ -66,11 +71,43 @@
     },
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "name": "S152"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "name": "S1527"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "name": "S1572"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
       "name": "S1924"
     },
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "name": "S1947"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
       "name": "S1956"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "name": "S2033"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "name": "S2034"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "name": "516 T01"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "name": "519 T77"
     },
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
@@ -83,6 +120,10 @@
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/ident.json",
       "name": "scripts/gates/meets-staging.sh"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/ident.json",
+      "name": "S2034"
     },
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s1956-kept-program/ask.py",
@@ -103,12 +144,88 @@
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s1956-kept-program/results.md",
       "name": "S1956"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
+      "name": "S152"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
+      "name": "S1177"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
+      "name": "S1181"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
+      "name": "S1187"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
+      "name": "S1188"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
+      "name": "S1190"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
+      "name": "S1193"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
+      "name": "S1229"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
+      "name": "S1251"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
+      "name": "S1266"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
+      "name": "S1296"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
+      "name": "S1419"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
+      "name": "S2002"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
+      "name": "S2029"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
+      "name": "S2033"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
+      "name": "S2034"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
+      "name": "S2037"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
+      "name": "529 T15"
     }
   ],
   "rules": [
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.documents_told"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen.rs",
@@ -129,6 +246,10 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.documents_told"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/foreseen/tests.rs",

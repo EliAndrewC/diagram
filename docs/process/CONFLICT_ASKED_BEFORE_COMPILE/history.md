@@ -107,3 +107,16 @@
 - **Reopens**: a builder's ask unanswered in 10 s on work of any size.
 - **Measurements**: observed 2026-12-26 at loads of 42 to 83, the same answers every time: the median ask 4.2 to 6.3 s, 1 of 100 past 10 s, at 10.1 s
   (`measurements/2026-12-26/standalone-s1956-kept-program/results.md`).
+
+## A conflict in documents alone refuses nothing (2026-12-26, S2034)
+
+- **Weighed**: a further attempt after 519 T77, S1527, S1572, S1947 and S2033, not enough because the shared cache holds `develop`'s libraries and a tree on `staging`'s newer text
+  still compiles them. This refusal sent trees there: 31 of the day's 91 named documents alone, and S152's cost it 25 libraries, 301 s.
+- **Taken**: `documents_told`. Since 516 T01 a hand-in asks no compile after such a conflict is resolved, so there was no second compile to spare,
+  which is what the check was asked for. The one line, turned down on 2026-12-24 as unread, does here: unread, it costs nothing, since the hand-in stops on the conflict.
+  An exception to what the GM asked for on 2026-12-24, that any compile in a builder be meant: every compile still asks, and a conflict in code still refuses.
+- **Rejected**: `staging`'s libraries put into the cache as changes land: about 10,450 s of compiling to save builders 2,243 to 2,713 s in the same two hours.
+- **Rejected**: a tree put back on its old base when its hand-in is refused: it would spare up to 989 s in those two hours, and each refusal,
+  138 that day, would owe the quick checks again.
+- **Measurements**: `measurements/2026-12-26/standalone-s2034-staging-text/results.md`.
+- **Reopens**: a compile asked again after a conflict in documents, or a builder's documents resolved wrongly because it met them only at the hand-in.

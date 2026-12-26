@@ -62,6 +62,8 @@
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
+    "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
+    "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/ident.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-17/477-t740-measure-split-rss/results.md",

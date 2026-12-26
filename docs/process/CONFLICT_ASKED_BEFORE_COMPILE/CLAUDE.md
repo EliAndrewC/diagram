@@ -1,8 +1,10 @@
 A builder's work that conflicts with `staging`, or gets no answer whether it does, is refused before it compiles
 
 - `conflict_refused`: `make rust-test`, `make crate-checks`, and `make builder-checks` where it would compile (`CRATE=` given, code
-  changed), stop before compiling where the work would conflict with `staging`'s tip. Instead: the `make builder-done ... ONTO_STAGING=1`
+  changed), stop before compiling where the work would conflict with `staging`'s tip in a file of code (`documents_told` has the rest). Instead: the `make builder-done ... ONTO_STAGING=1`
   the refusal prints, the conflicts resolved, then the same make again.
+- `documents_told`: a conflict in documents alone, by the paths a hand-in asks no compile for (`docs/` but its settings, `specs/`, the logs, any
+  `.md`), is told in one line and refuses nothing; the hand-in stops on it, and it is resolved there. One file of code among them refuses.
 - `hand_in_question`: what is asked is what the hand-in would stop on: the tree's whole work, uncommitted edits and new files with it, by
   the hand-in's own merge rules. A conflict those rules resolve is none. Nothing in the tree moves.
 - `handed_in_trees_asked`: only a tree a builder holds and hands in onto `staging` is asked. A tree no task holds, a batch's

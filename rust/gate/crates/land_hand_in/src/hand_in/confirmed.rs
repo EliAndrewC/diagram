@@ -72,13 +72,21 @@ fn differ(tree: &Path, from: &str, to: &str) -> Result<Vec<String>, String> {
     Ok(lines(&must(tree, &diff)?))
 }
 
+// Whether `path` stands where no code does, whatever changes in it.
+fn beside(path: &str) -> bool {
+    path.starts_with("specs/")
+        || l7r_text::logs_dir::holds(path)
+        || path.starts_with("docs/") && !l7r_text::settings_dir::holds(path)
+}
+
+// Whether `path` is a document by its place or its kind: an edit of it, a conflict resolved there among them, asks no crate's green of a
+// hand-in ([`code`]).
+pub(super) fn document(path: &str) -> bool {
+    beside(path) || Path::new(path).extension().is_some_and(|e| e == "md")
+}
+
 // The files of code that differ between `from` and `now`, which is what the tree holds.
 fn code(tree: &Path, from: &str, now: &str) -> Result<Vec<String>, String> {
-    let beside = |p: &String| {
-        p.starts_with("specs/")
-            || l7r_text::logs_dir::holds(p)
-            || p.starts_with("docs/") && !l7r_text::settings_dir::holds(p)
-    };
     let mut files = differ(tree, from, now)?;
     files.retain(|p| !beside(p));
     Ok(more_than(tree, from, files.iter().map(String::as_str)))
