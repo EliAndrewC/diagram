@@ -38,15 +38,9 @@ stub's Approach block and its question lists, all but `Questions: Process change
 send no plan review. At 100 lines the hand-in refuses: take the first line out, answer the rest and send the section. A section once ruled
 BLOCKED still needs its CLEAR. Under ten lines the report is three lines (S1839).
 
-A SMALL CHANGE TO OUR PROCESS OWES MORE, at any size (529 T05; `docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md`). Read the field `rule` in
-the task's file:
-- It names a rule (`serves`, `changes`, `adds`): keep the list `Questions: Process change` and answer its six, or `make decide` refuses; it prints
-  the list for a task filed without one. The hand-in wants three things more, so write them with the change: a `PROCESS: <IDENT>.<rule>`
-  line in a file you change that carries the rule, an entry in that decision's `history.md` naming the task, and a `looks` trigger with the three figures of question 4 in the `ident.json`
-  of the first rule named.
-- It says `none: <why>`: that list goes with the others.
-- Either way `make decide` prints a dispatch for the rule alone where the work changes code or a page that tells someone what to do. Send
-  it, wait as for a plan review, and hand in once it is CLEAR. Work with a filing checklist owes the same.
+A SMALL CHANGE TO OUR PROCESS, at any size (529 T05): where the task's field `rule` names a rule, keep `Questions: Process change` and
+answer its six; with `none:` it goes too. Write with the change a `PROCESS: <IDENT>.<rule>` line where it is carried, that decision's
+`history.md` entry, and its `looks` trigger in `ident.json`. `make decide` says what else is due, a review of the rule alone included.
 
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.cause_and_sites_named -->
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.class_mended -->
@@ -68,17 +62,13 @@ WHY: on 2026-12-05 at 14:04:14Z and 14:08:04Z 468 T189's red-first handed the ol
 `/bin/kill` read as -1, and kill(-1, SIGKILL) ended every process in the container, twice. Every send since goes through
 `l7r_os::signal` (a pid above 1 or its group, refused otherwise and said once).
 
-The block's CHECKS line names the coverage-repair exception in a fix's block alone (a repair is briefed as a fix): with the
-hand-in line, a build half's block with every option given ran past the 2,000-character cap (2,256 in the test, 2026-11-27).
 A builder whose JOB is the coverage repair of a red batch gate runs `make crate-checks CRATE="<the crates its brief names>"` -
 coverage is what it was sent to mend (`common.md`, TWO TIERS). Its hand-in confirms that green of the
 crates (516 T01) and wants `make builder-checks` with no `CRATE=` once beside it.
 
 A REPAIR OF A TICKED TASK (an integrate repair whose task's section is archived; 477 T342) writes its OWN section in the open plan,
 headed `### T<n> repair r<m> (<why>)`, never an item in the archived one: `make decide` and `make plan-delta` read the open plan
-alone, and the plan-round cap counts that heading's rounds from its own first, not the task's settled ones. WHY: on 2026-12-09/10
-r437's first round was held as round 3 for T295's two, the arbiter's accept standing in for any review, and r438 wrote into T328's
-archived section, where no `make decide` could reach it.
+alone, and the plan-round cap counts that heading's rounds from its own first, not the task's settled ones.
 
 A CORRECTNESS-TIER REPAIR (staging -> develop; the REPAIR line names a `check-<n>` batch) mends small things beside its red in its
 one commit as a fix-up does (468 T91, the GM 2026-12-03: "Should that also apply for the staging -> develop promotion too?"): a
