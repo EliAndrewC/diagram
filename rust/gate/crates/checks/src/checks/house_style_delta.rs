@@ -1,6 +1,6 @@
 // PROCESS: HOUSE_STYLE_CORRECTED
 // American spellings in what this change wrote: the delta's added lines and its untracked files. A moved line, a quotation, a code span,
-// a line the base already held and the middle of a proper name are someone else's words, and are passed over. The word table is the
+// a line the base already held and a name (the guard's own `in_a_name`) are someone else's words, and are passed over. The word table is the
 // guard's own. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -10,6 +10,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::diff::{Reader, Row};
+use l7r_hooks::guards::house_style_hooks::in_a_name;
 use l7r_records::features::lookup::PATTERN;
 use l7r_text::layout::WORKTREES;
 
@@ -146,34 +147,6 @@ fn already_in_base(root: &Path, line: &str, base: &str) -> bool {
     })
 }
 
-static NAME_BEFORE: LazyLock<Regex> = LazyLock::new(|| pattern(r"^[A-Z][\w'-]*$"));
-static NAME_AFTER: LazyLock<Regex> = LazyLock::new(|| pattern(r"^[A-Z][\w'-]*"));
-
-// A capitalized word with a capitalized word on each side: the middle of a proper name.
-// PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
-fn inside_a_name(text: &str, start: usize, end: usize) -> bool {
-    if !text[start..end]
-        .chars()
-        .next()
-        .is_some_and(char::is_uppercase)
-    {
-        return false;
-    }
-    let before = text[..start].strip_suffix(' ').map_or("", |h| {
-        h.trim_end_matches(' ')
-            .rsplit(' ')
-            .next()
-            .unwrap_or_default()
-    });
-    let after = text[end..].strip_prefix(' ').map_or("", |t| {
-        t.trim_start_matches(' ')
-            .split(' ')
-            .next()
-            .unwrap_or_default()
-    });
-    NAME_BEFORE.is_match(before).unwrap_or(false) && NAME_AFTER.is_match(after).unwrap_or(false)
-}
-
 static BRITISH: LazyLock<Vec<&'static str>> = LazyLock::new(british);
 
 // Where any British spelling of the guard's table stands in `text`, as a whole word in any case. Looked up word by word: the table as one
@@ -223,7 +196,7 @@ fn findings(root: &Path) -> Vec<String> {
                 let copied = *known
                     .entry(text.clone())
                     .or_insert_with(|| already_in_base(root, text, base));
-                if !copied && !inside_a_name(text, from, to) {
+                if !copied && !in_a_name(text, from, to) {
                     out.push(format!(
                         "{path}:{n}: '{}' - CLAUDE.md: American spellings, project-wide",
                         &text[from..to]

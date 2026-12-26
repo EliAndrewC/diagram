@@ -157,6 +157,20 @@
 - **Reopens**: a correct command corrected, or a wrong write passed, by one of the four in over 1 of the last 100 landed tasks,
   each such firing in their span taken as a task of its own (a bound; a GUESS).
 
+## 2026-12-26: a name keeps its spelling in the hook too (standalone S1890)
+
+- **Weighed**: in a week's replay the hook changed a hyphenated file name, a person's surname, a dash in a list of
+  punctuation, and a rule file's own test whose path the program joined from two parts. The delta check alone knew a person's
+  name; the hook could ask the same rule, or each such text could be quoted by its writer. For a phrase in single quotes in an argument: a quotation, or the shell's quoting.
+- **Taken**: one rule for both, `names_kept`, with file names in it; the list of punctuation joins `names_left`. A
+  phrase in single quotes stays corrected (`why.md`). A path joined in a program from a name and a string is read whole
+  (`rule_files_exempt`). Over the week's 401 marked commands, 7 are no longer corrected and 3 no longer warned on, each
+  read and each a name, that list or that test; none is newly changed.
+- **Rejected**: every hyphenated word held: prose writes them (`centre-to-centre`, 21 in the frozen window), and they would
+  reach the delta check as reds. Quoting by the writer: a name in a `for` list cannot be quoted, since the file is then not found.
+- **Reopens**: a British word of prose passed as a name, or a name changed, in over 1 of the last 100 landed tasks, each such
+  firing in their span taken as a task of its own (a bound; a GUESS).
+
 ## Where the code and the text disagreed at the close-out (standalone S1010, drift run 1)
 
 - **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `house_style_delta.rs` (S1540): `delta_lines` skips an untracked file of 2,000,000 bytes or more, with no reason stated and no message. `correct_plain` in `house_style_hooks.rs` (S1541): the dash pattern takes line breaks as well as spaces, so a dash that ends or opens a line becomes " - " and the two lines are joined. `held_ranges` in `house_style_hooks.rs` (S1541): `head` passes over `git` but not its options, so `git -C <dir> grep` is not seen as a search and its segment is not held. `held_ranges` in `house_style_hooks.rs` (S1541): `head` does not pass over the value of an `xargs` option, so `xargs -n 1 sed` reads its program as `1` and is neither held nor warned on, and a pattern of several words in it is corrected. `report` in `house_style_hooks.rs` (S1541): for a Bash call the exemption is asked of the joined names in the command, not of the file written, so a command that names a rule file last is not read whatever it writes. `outside_heredocs` in `house_style_hooks.rs` (S1704): `HEREDOC_TO` takes only a target opening with `/`, so a heredoc into `~/.claude/projects/...` typed with its `~` is not held when the same command also writes a project file.

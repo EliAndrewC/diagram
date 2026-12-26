@@ -10,7 +10,7 @@
 // The word table is a file of its own, `house_style_words.tsv`, because the push's delta check reads it too, so that the two never
 // disagree on a word.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -78,10 +78,57 @@ fn words(text: &str) -> impl Iterator<Item = (usize, &str)> {
         .map(|m| (m.start(), m.as_str()))
 }
 
-// The table's rows that `text` holds a word of, in the table's order.
+// A name's word before the listed one, whatever opens it: a quote, a bracket, or a quote typed as an escape in a program.
+static NAME_BEFORE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?:^|\W|\\u[0-9a-fA-F]{4}|\\[nrt])[A-Z][\w'-]*$"));
+static NAME_AFTER: LazyLock<Regex> = LazyLock::new(|| re(r"^[A-Z][\w'-]*"));
+
+// Whether `word`, `gap` away from the listed one, can be of one name with it. A name may run over one line's end, but there a word all
+// in capitals is a heredoc's end or a constant and not part of a name.
+fn joins(gap: &str, word: &str, shape: &Regex) -> bool {
+    let breaks = gap.matches('\n').count();
+    let written = breaks == 0 || (breaks == 1 && word.contains(char::is_lowercase));
+    !gap.is_empty() && written && found(shape, word)
+}
+
+// Whether the word at `start..end` is a part of a hyphenated file name. A hyphenated word of prose (`centre-to-centre`, `5-storey`) is
+// none: a file name has four parts or more, or a part after the word that opens on a digit (`catalogue-1883`).
+fn in_a_file_name(text: &str, start: usize, end: usize) -> bool {
+    let part = |c: char| c.is_alphanumeric() || c == '_' || c == '-';
+    let (before, after) = (&text[..start], &text[end..]);
+    let head = &before[before.trim_end_matches(part).len()..];
+    let tail = &after[..after.len() - after.trim_start_matches(part).len()];
+    // two hyphens together are a dash or open an option, and join nothing
+    let head = head.rsplit("--").next().unwrap_or_default();
+    let tail = tail.split("--").next().unwrap_or_default();
+    let parts = |side: &str| side.split('-').filter(|p| !p.is_empty()).count();
+    let numbered = |p: &str| p.starts_with(|c: char| c.is_ascii_digit());
+    tail.split('-').any(numbered) || parts(head) + parts(tail) >= 3
+}
+
+// Whether the word at `start..end` is part of a name, which keeps its spelling: a part of a file name, or a capitalized word with a
+// capitalized word on each side, as a person's surname is.
+// PROCESS: HOUSE_STYLE_CORRECTED.names_kept
+#[must_use]
+pub fn in_a_name(text: &str, start: usize, end: usize) -> bool {
+    let (first, last) = (text[..start].trim_end(), text[end..].trim_start());
+    let before = first.rsplit(char::is_whitespace).next().unwrap_or_default();
+    let after = last.split(char::is_whitespace).next().unwrap_or_default();
+    let person = text[start..end].starts_with(char::is_uppercase)
+        && joins(&text[first.len()..start], before, &NAME_BEFORE)
+        && joins(&text[end..text.len() - last.len()], after, &NAME_AFTER);
+    person || in_a_file_name(text, start, end)
+}
+
+// The table's row and house form of the word of `text` at `at`, but none for a word that is part of a name.
+fn listed_at(text: &str, at: usize, word: &str) -> Option<(usize, &'static str)> {
+    listed(word).filter(|_| !in_a_name(text, at, at + word.len()))
+}
+
+// The table's rows that `text` holds a word of, names aside, in the table's order.
 fn rows(text: &str) -> BTreeSet<usize> {
     words(text)
-        .filter_map(|(_, w)| listed(w).map(|(row, _)| row))
+        .filter_map(|(at, w)| listed_at(text, at, w).map(|(row, _)| row))
         .collect()
 }
 
@@ -181,6 +228,45 @@ static NAMED_PATH: LazyLock<Regex> = LazyLock::new(|| {
         r"[\w./-]+\.(?:(?:md|py|sh|toml|json|rs|tsv|html|txt|csv|css|js|svg|ya?ml|jinja)\w*|mk)(?![\w/])|[\w./-]*\bMakefile\b",
     )
 });
+// A Python name given a plain string, and that name joined to another: the two halves of `h='docs/a'; open(h+'/b.md')`.
+static GIVEN: Lazy = Lazy::new(
+    |c| c.contains("python"),
+    || re(r#"(?m)(?:^|[;\s])(\w+)\s*=\s*[rf]?(['"])([^'"\n]*)\2"#),
+);
+static JOINED: LazyLock<Regex> = LazyLock::new(|| re(r#"\b(\w+)\s*\+\s*[rf]?(['"])([^'"\n]+)\2"#));
+
+// A command's text with each path that its Python program builds from a name and a string written out whole (`h+'/b.md'`,
+// `f'{h}/b.md'`), so that it is judged by the file it writes. A name given two different strings is left as typed.
+// PROCESS: HOUSE_STYLE_CORRECTED.rule_files_exempt
+fn paths_whole(cmd: &str) -> String {
+    let mut given: BTreeMap<&str, Option<&str>> = BTreeMap::new();
+    for m in GIVEN.on(cmd).into_iter().flat_map(|p| p.captures_iter(cmd)) {
+        let Ok(m) = m else { break };
+        let (name, value) = (m.get(1), m.get(3).map(|v| v.as_str()));
+        given
+            .entry(name.map_or("", |n| n.as_str()))
+            .and_modify(|v| *v = v.filter(|v| Some(*v) == value))
+            .or_insert(value);
+    }
+    given.retain(|_, v| v.is_some());
+    if given.is_empty() {
+        return cmd.to_owned();
+    }
+    let (mut out, mut from) = (String::new(), 0);
+    for m in JOINED.captures_iter(cmd).map_while(Result::ok) {
+        let part = |n: usize| m.get(n).map_or("", |g| g.as_str());
+        if let (Some(Some(value)), Some(whole)) = (given.get(part(1)), m.get(0)) {
+            out += &cmd[from..whole.start()];
+            out += &format!("'{value}{}'", part(3));
+            from = whole.end();
+        }
+    }
+    out += &cmd[from..];
+    given.iter().fold(out, |text, (name, value)| {
+        text.replace(&format!("{{{name}}}"), value.unwrap_or_default())
+    })
+}
+
 // PROCESS: HOUSE_STYLE_CORRECTED.rule_files_exempt
 static EXEMPT: LazyLock<Regex> = LazyLock::new(|| {
     re(
@@ -286,8 +372,15 @@ fn correct_plain(text: &str) -> (String, Vec<String>) {
         let (brit, amer) = PAIRS[row];
         format!("`{brit}` -> `{amer}`")
     }));
-    let house = |w: &str| listed(w).map_or_else(|| w.to_owned(), |(_, amer)| cased(w, amer));
-    (sub_all(&WORD, &text, &house), notes)
+    let (mut out, mut from) = (String::new(), 0);
+    for (at, w) in words(&text) {
+        if let Some((_, amer)) = listed_at(&text, at, w) {
+            out += &text[from..at];
+            out += &cased(w, amer);
+            from = at + w.len();
+        }
+    }
+    (out + &text[from..], notes)
 }
 
 // The corrected text and what was corrected, the spans exactly as they are.
@@ -484,6 +577,20 @@ fn held_heredocs(cmd: &str) -> Vec<Held> {
     out
 }
 
+// Each dash that stands in a program's list of punctuation (`',.?!:;-'` with a dash in it), told from a dash of prose by three
+// different marks of a sentence in the same run of signs.
+// PROCESS: HOUSE_STYLE_CORRECTED.names_left
+fn listed_dashes(cmd: &str) -> Vec<Held> {
+    let marks = |run: &str| ".,;:!?".chars().filter(|m| run.contains(*m)).count();
+    cmd.split(|c: char| c.is_alphanumeric() || c.is_whitespace())
+        .filter(|run| has_dash(run) && marks(run) >= 3)
+        .map(|run| {
+            let at = run.as_ptr() as usize - cmd.as_ptr() as usize;
+            (at, at + run.len(), Kind::Mention)
+        })
+        .collect()
+}
+
 // PROCESS: HOUSE_STYLE_CORRECTED.names_left
 // PROCESS: HOUSE_STYLE_CORRECTED.fix_warned
 fn held_ranges(cmd: &str) -> Vec<Held> {
@@ -505,6 +612,7 @@ fn held_ranges(cmd: &str) -> Vec<Held> {
         );
     }
     held.extend(re_call_patterns(cmd));
+    held.extend(listed_dashes(cmd));
     held
 }
 
@@ -720,7 +828,7 @@ pub(crate) fn report(event: &Event) -> Report {
     let is_bash = event.tool() == "Bash";
     let cmd = field(input, "command");
     let names: Vec<String> = NAMED_PATH
-        .find_iter(cmd)
+        .find_iter(&paths_whole(cmd))
         .map_while(Result::ok)
         .map(|m| m.as_str().to_owned())
         .collect();

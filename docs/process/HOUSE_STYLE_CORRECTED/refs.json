@@ -23,10 +23,6 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/house_style_delta.rs",
-      "citation": "// PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/house_style_delta.rs",
       "citation": "// PROCESS: HOUSE_STYLE_CORRECTED.quotations_held"
     },
     {
@@ -111,6 +107,14 @@
     },
     {
       "file": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs",
+      "citation": "// PROCESS: HOUSE_STYLE_CORRECTED.names_kept"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs",
+      "citation": "// PROCESS: HOUSE_STYLE_CORRECTED.names_left"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs",
       "citation": "// PROCESS: HOUSE_STYLE_CORRECTED.names_left"
     },
     {
@@ -140,6 +144,10 @@
     {
       "file": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs",
       "citation": "// PROCESS: HOUSE_STYLE_CORRECTED.quotations_held"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs",
+      "citation": "// PROCESS: HOUSE_STYLE_CORRECTED.rule_files_exempt"
     },
     {
       "file": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs",
@@ -277,6 +285,10 @@
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
       "name": "S1704"
+    },
+    {
+      "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
+      "name": "S1890"
     },
     {
       "file": "docs/process/HOUSE_STYLE_CORRECTED/history.md",
@@ -542,6 +554,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/house_style_delta/tests.rs",
+      "rule": "HOUSE_STYLE_CORRECTED.names_kept"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/house_style_delta/tests.rs",
       "rule": "HOUSE_STYLE_CORRECTED.quotations_held"
     },
     {
@@ -626,6 +642,10 @@
     },
     {
       "file": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs",
+      "rule": "HOUSE_STYLE_CORRECTED.names_kept"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs",
       "rule": "HOUSE_STYLE_CORRECTED.names_left"
     },
     {
@@ -671,6 +691,10 @@
     {
       "file": "rust/guard/shared/hooks/src/guards/house_style_hooks/tests.rs",
       "rule": "HOUSE_STYLE_CORRECTED.hyphens_only"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/house_style_hooks/tests.rs",
+      "rule": "HOUSE_STYLE_CORRECTED.names_kept"
     },
     {
       "file": "rust/guard/shared/hooks/src/guards/house_style_hooks/tests.rs",

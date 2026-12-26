@@ -23,7 +23,8 @@ be edited at all is `GM_SOURCE_BLOCKS_UNEDITABLE`'s rule (`docs/process/GM_SOURC
 The files that state the rule must name the British words to say what is wrong (`rule_files_exempt`), and a fixture under
 `tests/hooks/fixtures/` is a verbatim record of real commands, some of them spelling sweeps, so correcting one would falsify
 the measurement it reproduces. A copied table of registered names (`mimetypes.tsv`) is a quotation of another's text, so
-neither the hook nor the delta check reads it. A Bash command that only reads such a file and writes
+neither the hook nor the delta check reads it. A Python program often gives a directory a name and joins the file's to it, and
+the hook reads such a path whole, or a rule file's own test would have the words it must quote rewritten. A Bash command that only reads such a file and writes
 another is corrected: the exemption is asked of the files written (`rule_files_exempt`, `bash_corrected`). `/host-l7r-repo` holds the GM's setting notes, `l7r.md`
 is the chief of them, and `gm-request.md` is the older name of a request file: the GM's own writing, which the root
 `CLAUDE.md` holds out of the house style. The delta check passes the request files because the hook leaves their words as
@@ -53,7 +54,7 @@ the failures that prompted it were new files written through heredocs, which a d
 it reads each one whatever its size. It judges a quotation from the whole file, since a line inside a multi-line
 `<blockquote>` or 「」 carries no opening mark of its own. It passes a moved line, so that splitting a file at the
 1,000-line bar never becomes a sweep of other people's spellings. The code also passes a copy: a line the base already held, whose original stays in place, which the
-moved-line test misses. A word with a capitalized word on each side is the middle of a proper name, and Americanizing it
+moved-line test misses. A word with a capitalized word on each side is the middle of a proper name (`names_kept`), and Americanizing it
 would misname a real person (a source's compiler, “Mary Neighbour Parent”, was reported); both neighbors are asked, so a
 sentence opening on a British word is still reported. It runs on every `make quick`. Why it checks no dash is
 unexplained: no source gives a reason.
@@ -76,6 +77,14 @@ Unlike the hook it refuses rather than corrects, since the commit is already sta
 It does not take the delta check's passes for a line the base held or for the middle of a proper name, because it was asked
 for on the terms that only text inside quotation marks keeps another's spelling: a name that keeps its spelling is quoted, or
 escaped with its reason.
+
+A name is spelled as its owner or its maker spelled it (`names_kept`): a file name put in the house form names no file, and a
+session was seen putting such a name back in the pages where the hook had changed it. A file name is told from a hyphenated word
+of prose (`centre-to-centre`) by its length or its number, since that is all that tells them apart where no slash or extension
+stands beside it. The hook reads a person's name over a line's end; the delta check reads a line alone and reports it, and the
+writer then quotes the name. A phrase in single quotes inside a command's argument is no quotation: an apostrophe opens one as
+easily, and the delta check, which reads the file it lands in, would report the word the hook had left. A dash among three or
+more different marks of a sentence, with no space between, is a program's list of punctuation (`names_left`): prose does not write that.
 
 An exemption widens what the hook leaves alone, so its effect on real commands is shown before it lands: `make hookbench`
 replays the frozen window of commands (`tests/hooks/fixtures/command-window-2026-09-13.json`: 560 real commands, every unique

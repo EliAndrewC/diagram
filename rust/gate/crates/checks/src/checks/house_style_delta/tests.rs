@@ -1,7 +1,7 @@
 // What this change wrote, and what it did not.
 
 use super::super::tests::{based, commit, git, put, repo};
-use super::{british, british_in, cli, exempt_path, findings, inside_a_name};
+use super::{british, british_in, cli, exempt_path, findings};
 
 fn base(tag: &str) -> l7r_os::tempdir::TempDir {
     let dir = repo(tag);
@@ -125,18 +125,16 @@ fn only_a_whole_line_the_base_held_passes_whatever_its_length_or_indent() {
 }
 
 #[test]
-fn a_british_word_inside_a_proper_name_is_not_reported() {
+fn a_british_word_inside_a_name_is_not_reported() {
     // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
-    let line = "by Mary Neighbour Parent and";
-    let at = line.find("Neighbour").unwrap();
-    assert!(inside_a_name(line, at, at + 9));
-    let opens = "Neighbour Parent";
-    assert!(!inside_a_name(opens, 0, 9));
-    let lower = "the neighbour Parent";
-    assert!(!inside_a_name(lower, 4, 13));
+    // Asserts HOUSE_STYLE_CORRECTED.names_kept.
     let dir = base("name");
-    put(&dir, "a.md", "compiled by Mary Neighbour Parent in 1900\n");
+    let names = "by (Mary Neighbour Parent) in 1900\nkept as customs-fisheries-catalogue-1883\n";
+    put(&dir, "a.md", names);
     assert_eq!(findings(&dir), Vec::<String>::new());
+    // a line is read alone, so a name broken over two is reported, and its writer quotes it
+    put(&dir, "a.md", "by Mary\nNeighbour Parent\n");
+    assert_eq!(findings(&dir).len(), 1);
 }
 
 #[test]

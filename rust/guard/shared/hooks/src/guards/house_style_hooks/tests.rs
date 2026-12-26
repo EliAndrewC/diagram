@@ -728,3 +728,93 @@ fn a_command_is_exempt_by_the_file_it_writes() {
     let mixed = format!("echo the {WORD} | tee docs/a.md notes/l7r.md");
     assert!(matches!(of(&mixed), Report::Warned(_)));
 }
+
+#[test]
+fn a_word_in_a_name_keeps_its_spelling() {
+    // Asserts HOUSE_STYLE_CORRECTED.names_kept.
+    // Catches a name misspelled for its writer: a file that the command then does not find, a person misnamed.
+    let file = concat!("customs-fisheries-catal", "ogue-1883");
+    let person = concat!("Neigh", "bour");
+    for kept in [
+        format!("for k in suo-2560847 {file} ama-04; do ls $k; done; echo hi >> a.md"),
+        format!("echo x > the-earliest-remittance-{WORD}-letters"),
+        format!("s=s.replace('by \"Mary {person} Parent\", was')"),
+        format!("old='\\u201cMary {person} Parent\\u201d'"),
+        format!("a real person (Mary\n  {person} Parent), both asked"),
+    ] {
+        let (cmd, notes, warned) = run(&kept);
+        assert_eq!(cmd, kept);
+        assert_eq!((notes.len(), warned.len()), (0, 0));
+        assert!(matches!(report(&edit("docs/a.md", &kept)), Report::Silent));
+        assert_eq!(super::americanize(&kept), kept);
+    }
+}
+
+#[test]
+fn a_word_beside_what_only_looks_like_a_name_is_corrected() {
+    // Asserts HOUSE_STYLE_CORRECTED.names_kept.
+    // Catches the exemption growing over prose: a hyphenated word of it, a word that opens a sentence, a command's last line.
+    let cased = concat!("Col", "our");
+    for (typed, fixed) in [
+        (format!("{WORD}-to-{WORD}"), "color-to-color"),
+        (format!("a 5-{WORD} print"), "a 5-color print"),
+        (format!("one--two--{WORD}--three"), "one--two--color--three"),
+        (format!("{cased} Prints"), "Color Prints"),
+        (format!("The {WORD} Print"), "The color Print"),
+        (format!("the {cased} Print"), "the Color Print"),
+        (format!("Edo. {cased} Prints"), "Edo. Color Prints"),
+        (format!("The {cased} of"), "The Color of"),
+        (format!("Chosen {cased}\nEOF"), "Chosen Color\nEOF"),
+        (format!("Chosen {cased}\n\nThen"), "Chosen Color\n\nThen"),
+    ] {
+        assert_eq!(run(&typed).0, fixed);
+    }
+}
+
+#[test]
+fn a_dash_in_a_list_of_punctuation_is_left() {
+    // Asserts HOUSE_STYLE_CORRECTED.names_left.
+    // Catches a program that no longer finds the dash it looks for, and prose with a dash beside a sign or two left uncorrected.
+    let list = format!("pre in ',.?!:;-{EM}(`\"\\'*' else 'word'");
+    assert_eq!(run(&list).0, list);
+    let prose = format!("echo '**Really?!**{EM}yes' >> a.md");
+    assert_eq!(run(&prose).0, "echo '**Really?!** - yes' >> a.md");
+}
+
+#[test]
+fn a_phrase_in_single_quotes_in_an_argument_is_corrected() {
+    // Asserts HOUSE_STYLE_CORRECTED.quotations_held.
+    // Catches the hook holding what the delta check then reports: single quotes mark no quotation there either.
+    let title = format!("make task-add TITLE=\"the command echo 'the {WORD}' is not read\"");
+    assert_eq!(run(&title).0, title.replace(WORD, WORD_FIXED));
+}
+
+#[test]
+fn a_python_program_is_judged_by_the_path_it_builds() {
+    // Asserts HOUSE_STYLE_CORRECTED.rule_files_exempt.
+    // Asserts HOUSE_STYLE_CORRECTED.gm_words_reported.
+    // Catches a guard test's own British word changed because its program joins the file's name from two parts, and a program that
+    // reads a rule file passed for the page it writes.
+    let program = |given: &str, file: &str| {
+        let write = format!("s.replace('a','a print in {WORD} here')");
+        bash(&format!(
+            "python3 - <<'E'\n{given}\nopen({file},'w').write({write})\nE"
+        ))
+    };
+    let delta = "h='rust/gate/crates/checks/src/checks/house_style_delta'";
+    for exempt in ["h+'/tests.rs'", "h + \".rs\"", "f'{h}/tests.rs'"] {
+        assert_eq!(report(&program(delta, exempt)), Report::Silent, "{exempt}");
+    }
+    let fixed = |e: &Event| updated(&report(e), "command").is_some_and(|c| c.contains(WORD_FIXED));
+    assert!(fixed(&program("h='docs/a'", "h+'/tests.rs'")));
+    assert!(fixed(&program(
+        &format!("{delta}\nh='docs/a'"),
+        "h+'/tests.rs'"
+    )));
+    assert!(fixed(&program(
+        "s=open('CLAUDE.md').read(); h='docs/a'",
+        "h+'/b.md'"
+    )));
+    let gm = program("d='specs/open/features/495-x/'", "d+'request.md'");
+    assert!(matches!(report(&gm), Report::Warned(_)));
+}
