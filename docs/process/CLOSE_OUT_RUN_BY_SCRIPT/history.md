@@ -113,3 +113,13 @@
   file, and shows the folded findings.
 - **Reopens**: `faults_filed_not_fixed`: a close-out files a fault that an open task held already, or calls one held by a task that does not
   name it.
+
+## Work of the task that never landed passed over (2026-12-26, S1331)
+
+- **Weighed**: a further attempt after 485 T29, 490 T56 and 490 T79, not enough because a plain bug. Each settled which commits are the
+  task's own, and still read every ref: 522 T11's close-out of 519 T86 was refused over a put-back (c192b9f405) that `refs/l7r/keep/`
+  alone held, committed before the hand-in that landed.
+- **Rejected**: every ref that keeps work left unread always: before a later hand-in lands, that work may still be the task's.
+- **Rejected**: `refs/l7r/keep/` alone: a hand-in's scratch commit and its first state are kept at refs of their own, for the same cause.
+- **Taken**: `own_reds_stop` as it stands. A commit those refs alone hold is passed over once a later hand-in of the task has landed.
+- **Reopens**: a commit so passed over whose work was on `staging` or `develop` after all.

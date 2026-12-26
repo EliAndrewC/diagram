@@ -11,7 +11,7 @@ use super::{carries, cites, commits_of, moved, out_of_scope, refusals, Scope};
 
 mod pruned;
 mod regenerated;
-mod session_records;
+pub(super) mod session_records;
 use session_records::commit;
 
 // A `git diff -U0` section of `path` adding `added` and removing `removed`.

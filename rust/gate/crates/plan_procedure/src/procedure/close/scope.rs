@@ -5,6 +5,9 @@
 // <task>` ([`carries`]) - under each id the task had before a move too (`moved::ids`). Each is read against its first parent, and
 // held to the records of the home it was made under ([`home_of`]): a moved task's older commits wrote the records of its feature then.
 //
+// Left out is work of the task that no branch holds, set aside at a ref of its own, where a later hand-in of the task has landed
+// ([`superseded`]): it will never land, and the hand-in that took its place is judged.
+//
 // In scope by path alone are the ident's directory, `docs/process/<IDENT>/`, and what make targets write for the conversion:
 // the records `l7r_records::procedure` lists for the opening check and this one alike - its task lines and plan stubs,
 // its close-out row, the arbiter's rulings, the archives' parts and the process claims triage's records. The check tells a
@@ -53,6 +56,9 @@ use l7r_records::features::{lookup, moved};
 use l7r_records::ledger::{self, folder};
 
 use l7r_gate_plan::plan::HAND_IN_MARK;
+
+mod superseded;
+use superseded::{superseded, Logged};
 
 // Whether `path` is paperwork a session writes about its tasks: any feature's specs (a request, a task line) or a
 // reviewer note. Neither is a process decision's directory or code, so no conversion's work is passed unread.
@@ -400,7 +406,7 @@ fn own_commits(root: &Path, commit: &str, tips: &[&str]) -> Result<Vec<String>, 
 }
 
 // The commits carrying `<number> <task>` under `root`: its hand-in refs' own ([`own_commits`]) and every commit but a merge on any
-// ref whose subject [`carries`] it, each once. A read that fails is a refusal, never an empty list.
+// ref whose subject [`carries`] it, each once, those [`superseded`] left out. A read that fails is a refusal, never an empty list.
 pub(in super::super) fn commits_of(
     root: &Path,
     number: &str,
@@ -479,28 +485,37 @@ fn read_commits(root: &Path, number: &str, task: &str) -> Result<Vec<Carrying>, 
         "--all",
         "--no-merges",
         "-E",
-        "--format=%H%x09%(trailers:key=Ledger-rows,separator=%x2C)%x09%s",
+        "--format=%H%x09%(trailers:key=Ledger-rows,separator=%x2C)%x09%ct%x09%s",
     ];
     args.extend(subjects.iter().map(String::as_str));
     let log = git(root, &args)
         .ok_or_else(|| format!("the task's diff could not be read: the commits carrying {number}-{task} were not read (git log --all failed in {})", root.display()))?;
+    let mut logged: Vec<Logged> = Vec::new();
     for l in log.lines() {
-        let mut parts = l.splitn(3, '\t');
+        let mut parts = l.splitn(4, '\t');
         let mut part = || parts.next().unwrap_or_default();
-        let (c, mark, subject) = (part(), part(), part());
+        let (c, mark, when, subject) = (part(), part(), part(), part());
         let Some((under, _)) = ids.iter().find(|(n, t)| carries(subject, n, t)) else {
             continue;
         };
+        let marked = mark.contains(HAND_IN_MARK);
+        logged.push(Logged {
+            sha: c.to_owned(),
+            when: when.parse().unwrap_or_default(),
+            marked,
+        });
         if let Some(read) = commits.iter_mut().find(|k| k.sha == c) {
             read.under.clone_from(under);
         } else {
             commits.push(Carrying {
                 sha: c.to_owned(),
-                session: !mark.contains(HAND_IN_MARK),
+                session: !marked,
                 under: under.clone(),
             });
         }
     }
+    let gone = superseded(root, &logged, &tips);
+    commits.retain(|c| !gone.contains(&c.sha));
     Ok(commits)
 }
 

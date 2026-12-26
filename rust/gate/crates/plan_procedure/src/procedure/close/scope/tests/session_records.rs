@@ -8,7 +8,7 @@ fn ledger_row(task: &str) -> String {
 }
 
 // `message` committed over `files`, each written whole.
-pub(super) fn commit(root: &std::path::Path, message: &str, files: &[(&str, &str)]) {
+pub(in super::super) fn commit(root: &std::path::Path, message: &str, files: &[(&str, &str)]) {
     for (rel, text) in files {
         let p = root.join(rel);
         std::fs::create_dir_all(p.parent().unwrap()).unwrap();

@@ -6,6 +6,16 @@
     {
       "kind": "event",
       "case": "close-out-runner takes over half of the tokens in more than half of the last 20 close-outs, or verdict-apply sets aside over half of the findings in as many; or the last old-layout decision is converted"
+    },
+    {
+      "kind": "looks",
+      "task": "S1331",
+      "rule": "own_reds_stop",
+      "figures": {
+        "works": {"by_hand": "the session: close-outs make procedure-close refused since the landing over a file of a commit that refs/l7r/keep/, refs/l7r/hand-in/ and refs/l7r/hand-in-work/ alone hold, a later hand-in of the task standing on staging; before 1 (522 T11), above 0 is a miss"},
+        "unbroken": {"by_hand": "the session: close-outs recorded since the landing whose task has a commit on staging or develop, or on a branch, that changes a file outside its scope and that make procedure-close did not name; above 0 is a miss"},
+        "used": {"by_hand": "the session: commits those three kinds of ref alone hold whose subject opens with a task id that a later marked hand-in on staging carries; 53 on 2026-12-26, a count alone"}
+      }
     }
   ],
   "enforcement": [

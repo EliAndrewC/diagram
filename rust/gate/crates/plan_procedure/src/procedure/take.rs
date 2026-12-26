@@ -5,6 +5,7 @@
 // task that `staging` holds, `staging`'s tip is taken in by `scripts/take-tip.sh`: a fast-forward, or a merge that keeps the tree's
 // uncommitted edits, or a refusal naming each conflict with nothing moved. A commit carrying the task that `staging` does not hold
 // is never taken: it is named, one line each, and the close-out reads it from its ref as `make procedure-close` does.
+// Work set aside that a later landed hand-in superseded is not named: `scope::commits_of`, which both read, leaves it out.
 //
 // Exit 0: the tree holds every commit of the task that `staging` holds, taken now or before. Exit 1: no commit carries the task, or
 // the take was refused, with its words. Exit 2: a usage error, or a read that failed. An exit-0 line never says `nothing taken` or
