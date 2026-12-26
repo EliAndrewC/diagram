@@ -80,3 +80,12 @@
 - **Rejected**: a deletion without a reason held for its builder to add one: the ruling sends it to a builder that compiles, and
   `make builder-checks` names the line beforehand.
 - **Reopens**: over 5 of the last 50 such deletions ejected (a GUESS).
+
+## A page and a saved output are documents too (2026-12-25, S1769)
+
+- **Weighed**: the make-targets page alone let through, by its name or as what `make docs` writes; or every `.html` under `docs/` or
+  `specs/`, and with it the other text no crate compiles in that is saved there: `.out`, `.err`, `.patch` and `.diff`.
+- **Taken**: the second, in `code_turned_back`. Deleting a make target rewrites the page's count of targets, so the page read as code
+  rewritten: 503 T105's deletion, turned back 2026-12-25, met it.
+- **Rejected**: the page by its name, for the reason a list of names was rejected before (500 T35).
+- **Reopens**: a crate compiles in a file of `docs/` or `specs/`.

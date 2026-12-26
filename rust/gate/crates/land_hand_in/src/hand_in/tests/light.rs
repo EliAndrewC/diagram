@@ -2,6 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_gate_cohort::make_docs;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_os::tempdir::TempDir;
 use l7r_text::builder_pool;
@@ -12,6 +13,7 @@ use super::{
     SCRATCH,
 };
 
+const PAGE: &str = "docs/generated/make-targets.html";
 const KEPT: &str = "refs/l7r/keep/9001-T01-light";
 
 // [`pool`]'s world with T01 (`title`) holding a tree named light1, a Rust file there with a comment.
@@ -181,6 +183,29 @@ fn a_deletion_said_to_be_safe_is_handed_in_from_a_light_tree() {
         .matches("\"deletion\":\"Deletion safe: rust/a.rs - ")
         .count();
     assert_eq!(count, 1, "{log}");
+}
+
+// Catches a make target's deletion turned back for the count of targets in its regenerated page, which is one lower.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
+#[test]
+fn a_make_target_s_deletion_is_handed_in_with_its_page_regenerated() {
+    let (_dir, root, tree) = light("light-target", "[kind: docs/tooling] an unused target");
+    let kept = "all: ## [tests] the base\n\t@echo base\n";
+    let both = format!("{kept}old: ## [tests] unused\n\t@echo old\n");
+    put(&root, "Makefile", &both);
+    assert_eq!(make_docs::write(&root).code, 0);
+    commit(&root, "two targets", &[]);
+    handed_out(&root, &tree);
+    put(&tree, "Makefile", kept);
+    assert_eq!(make_docs::write(&tree).code, 0);
+    let page = std::fs::read_to_string(tree.join(PAGE)).unwrap();
+    assert!(page.contains("1 documented"), "{page}");
+    let why = "the work\n\nDeletion safe: make old - git grep finds no caller";
+    let args = ["T01".to_owned(), "9001".to_owned()];
+    let base = builder_pool::hand_in_base(Some("clone"));
+    let said = super::super::run(&args, &tree, (why, "an unused target", ""), &base, &clear);
+    landed(&said);
+    assert!(holds(&root, DONE));
 }
 
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.

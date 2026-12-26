@@ -58,14 +58,18 @@ pub(super) fn uncommented(text: &str) -> Vec<&str> {
     out
 }
 
-// Is `path` a document though it is no `.md`: a data file under `docs/` or `specs/`, or a script a saved measurement ran? No crate
+// Is `path` a document though it is no `.md`: a data file, a page, a saved output or a patch under `docs/` or `specs/`, or a script a
+// saved measurement ran? No crate
 // compiles one in, and a test that reads one runs at the promotion, as for a `.md`. It is told by where it stands and what kind of
 // file it is, never by its name: a list of names calls each new record code until a light tree is turned back for writing it.
 // `docs/settings/` is left out, since the tools are configured by it; a Rust source or a manifest is read as it is anywhere.
 pub(super) fn document(path: &str) -> bool {
     let ext = Path::new(path).extension().and_then(|e| e.to_str());
     match ext {
-        Some("json" | "jsonl" | "txt" | "tsv" | "csv" | "log") => {
+        Some(
+            "json" | "jsonl" | "txt" | "tsv" | "csv" | "log" | "html" | "out" | "err" | "patch"
+            | "diff",
+        ) => {
             (path.starts_with("docs/") || path.starts_with("specs/"))
                 && !l7r_text::settings_dir::holds(path)
         }

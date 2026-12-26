@@ -88,12 +88,18 @@ fn a_data_file_of_the_documents_is_read_as_a_md_is() {
         "docs/records/guard-messages.tsv",
         "docs/records/deferred-reviews.jsonl",
         "specs/495-x/queue.txt",
+        // a page, and what a command printed or a change saved beside a record
+        "docs/generated/make-targets.html",
+        "docs/records/measurements/2026-12-01/levers/run.out",
+        "docs/records/measurements/2026-12-01/levers/run.err",
+        "specs/495-x/audit/reverted/a.patch",
+        "specs/495-x/audit/reverted/a.diff",
     ] {
         assert!(comments_only(path, "a\n", "b\n"), "{path}");
         // new, then gone
         assert!(comments_only(path, "", "b") && comments_only(path, "a", ""));
     }
-    // a setting, the same data anywhere else, and code or a page that stands among the documents
+    // a setting, the same data anywhere else, and code that stands among the documents
     for path in [
         "docs/settings/claims-deferred.json",
         "docs/settings/X/ident.json",
@@ -103,7 +109,9 @@ fn a_data_file_of_the_documents_is_read_as_a_md_is() {
         "plan-review.json",
         "rows.tsv",
         "specs/495-x/archive/a.py",
-        "docs/generated/make-targets.html",
+        "docs/settings/page.html",
+        "l7r/diagram/page.html",
+        "rust/x/a.patch",
         "docs/records/measurements/2026-12-01/levers/main.rs",
         "docs/records/measurements/2026-12-01/levers/Cargo.toml",
         "docs/records/measurements/2026-12-01/levers/rows",
