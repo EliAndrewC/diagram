@@ -26,6 +26,7 @@
     {"tests": "rust/gate/crates/task_add/src/task_add/tests/cap.rs", "why": "how an ordinal is spelled in the refusal"},
     {"tests": "rust/gate/crates/task_add/src/task_add/task_move/tests.rs", "why": "how the move gathers, rewrites and copies what a task carries, plumbing no card rule states"},
     {"tests": "rust/gate/crates/task_add/src/task_add/task_move/tests/carried.rs", "why": "how the move gathers, rewrites and copies what a task carries, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/task_add/src/task_add/task_move/tests/claimed.rs", "why": "what a move that stops says of the successors it claimed, which no card rule states"},
     {"tests": "rust/gate/crates/task_add/src/task_add/task_move/tests/e2e.rs", "why": "how the move runs the claim's script"}
   ]
 }

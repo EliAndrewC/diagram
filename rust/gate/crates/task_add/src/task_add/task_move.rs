@@ -258,6 +258,39 @@ struct OldPlan {
     review: Value,
 }
 
+// The successors a move of feature `closing` into `n` of them fills: those named, `to`, then the further ones claimed and started.
+fn with_claimed(
+    to: &[PathBuf],
+    n: usize,
+    closing: &str,
+    s: &Settings,
+) -> Result<Vec<PathBuf>, String> {
+    let mut dirs = to.to_vec();
+    for k in 1..=n.saturating_sub(to.len()) {
+        let first = to.first().ok_or("task-move: no successor named")?;
+        let dir = (s.claim)(&further_slug(first, k)).map_err(|e| stopped(closing, to, &dirs, e))?;
+        dirs.push(dir.clone());
+        started(&dir, first).map_err(|e| stopped(closing, to, &dirs, e))?;
+    }
+    Ok(dirs)
+}
+
+// What a move of feature `closing` into `to` says when `why` stops it before any task is written: `why` alone where `dirs` holds no
+// more than `to`, and otherwise the successors it claimed, which stand, with the rerun that fills them.
+fn stopped(closing: &str, to: &[PathBuf], dirs: &[PathBuf], why: String) -> String {
+    let claimed = &dirs[to.len()..];
+    if claimed.is_empty() {
+        return why;
+    }
+    let names: Vec<String> = claimed.iter().map(|d| dir_name(d)).collect();
+    let numbers: Vec<String> = dirs.iter().map(|d| number(d)).collect();
+    format!(
+        "task-move: refused, no task moved - {why}\nClaimed before it stopped, and standing empty: {}. That mended, fill what stands: make task-move F={closing} TO=\"{}\"",
+        names.join(", "),
+        numbers.join(" ")
+    )
+}
+
 // The move of `d` into `to` settled: every box gathered, the tasks filled into the named successors and those it claims, and every new
 // id taken before any text is rewritten, so that a reference to a task which another successor took is qualified to it.
 fn settle(d: &Path, to: &[PathBuf], s: &Settings) -> Result<Settled, String> {
@@ -292,13 +325,7 @@ fn settle(d: &Path, to: &[PathBuf], s: &Settings) -> Result<Settled, String> {
         fill::assign(open.len(), &held, fill::limit(s.fill, s.cap))
     };
     let shares = shares.map_err(|e| format!("task-move: refused, nothing written - {e}"))?;
-    let mut dirs: Vec<PathBuf> = to.to_vec();
-    for k in to.len()..shares.len() {
-        let first = to.first().ok_or("task-move: no successor named")?;
-        let dir = (s.claim)(&further_slug(first, k - to.len() + 1))?;
-        started(&dir, first)?;
-        dirs.push(dir);
-    }
+    let dirs = with_claimed(to, shares.len(), &closing, s)?;
     let mut moved: Moved = BTreeMap::new();
     let mut taken: Vec<Vec<(String, String)>> = Vec::new();
     let mut open = open.into_iter();
@@ -311,7 +338,10 @@ fn settle(d: &Path, to: &[PathBuf], s: &Settings) -> Result<Settled, String> {
                 let first: usize = first[1..].parse().unwrap_or(1);
                 (first..first + n).map(|k| format!("S{k}")).collect()
             }
-            n => ids_from(&next_id(dir)?, n),
+            n => ids_from(
+                &next_id(dir).map_err(|e| stopped(&closing, to, &dirs, e))?,
+                n,
+            ),
         };
         for (o, n) in olds.iter().zip(&news) {
             moved.insert(id_key(o), (number(dir), n.clone()));
@@ -331,8 +361,8 @@ fn settle(d: &Path, to: &[PathBuf], s: &Settings) -> Result<Settled, String> {
     })
 }
 
-// The move of the closing feature at `d` into `to` (its named successors, in order): what it printed, or why it stopped; only an
-// error that says `refused, nothing written` comes before the features' records are changed.
+// The move of the closing feature at `d` into `to` (its named successors, in order): what it printed, or why it stopped; an
+// error that says `refused` comes before the features' records are changed, and `nothing written` only where no successor was claimed.
 pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String, String> {
     let refused = |e: String| format!("task-move: refused, nothing written - {e}");
     let map = root.join(MAP);
@@ -349,7 +379,13 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
                 .map(|(o, n)| (rewrite::said(&m.closing, o), rewrite::said(&number(dir), n)))
         })
         .collect();
-    let text = mapped(&was, &map_lines, &s.date).map_err(refused)?;
+    let text = mapped(&was, &map_lines, &s.date).map_err(|e| {
+        if m.dirs.len() > to.len() {
+            stopped(&m.closing, to, &m.dirs, e)
+        } else {
+            refused(e)
+        }
+    })?;
     let plan = plan_parts::full(d);
     let old = OldPlan {
         sections: task_sections(&plan),

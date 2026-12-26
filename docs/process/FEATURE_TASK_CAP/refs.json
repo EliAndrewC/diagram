@@ -181,6 +181,10 @@
     },
     {
       "file": "docs/process/FEATURE_TASK_CAP/ident.json",
+      "name": "rust/gate/crates/task_add/src/task_add/task_move/tests/claimed.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_TASK_CAP/ident.json",
       "name": "rust/gate/crates/task_add/src/task_add/task_move/tests/e2e.rs"
     },
     {

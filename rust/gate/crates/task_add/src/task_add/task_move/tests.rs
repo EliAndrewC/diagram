@@ -17,6 +17,8 @@ use super::{further_slug, gather, mapped, run, Settings};
 
 mod carried;
 
+mod claimed;
+
 mod e2e;
 
 mod one;
