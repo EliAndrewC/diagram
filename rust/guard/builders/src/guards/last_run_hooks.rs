@@ -19,6 +19,9 @@
 // `decide` and `plan-delta` write nothing that the stand-in compares, so the same words on the same plan are answered from the kept
 // output.
 //
+// ONE GUARD'S SUITE, `guard-messages SUITE=`, IS FOLLOWED TOO, since it can wait for a compiler place longer than its call. The stand-in
+// never answers it from a kept output, and leaves the target's other forms to make.
+//
 // A CHECK IN A SCRIPT FILE IS READ THERE ([`scripted`]): `bash <file>` names no target, so make would run bare and die with its
 // call. The hand-in's recipe puts itself under the stand-in besides, for a way of asking no command shows.
 
@@ -45,7 +48,7 @@ pub const GUARD: Guard = Guard {
 
 // PROCESS: CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted
 // The make targets run so: `last-run.sh`'s GOALS.
-pub(crate) const SLOW: [&str; 7] = [
+pub(crate) const SLOW: [&str; 8] = [
     "builder-checks",
     "crate-checks",
     "rust-test",
@@ -53,6 +56,7 @@ pub(crate) const SLOW: [&str; 7] = [
     "decide",
     "plan-delta",
     "process-refs",
+    "guard-messages",
 ];
 
 // PROCESS: CHECK_OUTLIVES_ITS_CALL.hand_in_followed

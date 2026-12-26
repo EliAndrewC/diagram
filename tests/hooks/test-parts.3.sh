@@ -194,6 +194,15 @@ out=$(mk "$A" guard-messages SUITE=test-fx-hooks.sh); rc=$?
 check "reviewed, the suite's run is green (its file name taken as well as its guard's)" '[ "$rc" = 0 ] && case $out in *"1 wordings, each reviewed"*) true ;; *) echo "$out"; false ;; esac'
 f1=$(runs "$A" fx-hooks); mk "$A" hooks-test > /dev/null
 check "... and stamped at its real key: the full run skips it" '[ "$(runs "$A" fx-hooks)" = "$f1" ]'
+# what the run waits on is said while it waits, not at its end (S123): the suite here is in line for a compiler place, then runs
+cp "$A/tests/hooks/test-fx-hooks.sh" "$D/fx-suite"
+sed '2a w=$L7R_SUITE_WAITS/$$-1; echo "1 b9 (pid 1): cargo test fx_cases" > "$w"; till "cargo test fx_cases"; echo 2 >> "$w"; echo "a case of fx"; till "last line: a case of fx"' "$D/fx-suite" \
+  | sed "2a till() { n=0; until grep -q \"\$1\" '$D/said' || [ \$n -ge 300 ]; do sleep 0.1; n=\$((n + 1)); done; }" > "$A/tests/hooks/test-fx-hooks.sh"
+(export HOOKS_PROGRESS_S=0.1; mk "$A" guard-messages SUITE=fx-hooks) > "$D/said"; out=$(cat "$D/said")
+check "a run says at once what it is about to do" 'case $out in "guard-messages: the guard is made ready, then the suite of fx-hooks runs"*) true ;; *) echo "$out"; false ;; esac'
+check "... that its suite waits for a compiler place, and for which build" 'case $out in *"guard-messages: test-fx-hooks.sh, "*" s so far: waiting for a compiler place behind other builds, for b9 (pid 1): cargo test fx_cases"*) true ;; *) echo "$out"; false ;; esac'
+check "... and then the last line of its log" 'case $out in *" s so far: running, its last line: a case of fx"*) true ;; *) echo "$out"; false ;; esac'
+cp "$D/fx-suite" "$A/tests/hooks/test-fx-hooks.sh"
 # a run in the background holds a stdin that never ends: no step of the target reads it (527 T36), shown by a launcher that would
 cp "$A/scripts/hooks/l7r-guard.sh" "$D/launcher"; mkfifo "$D/open"; exec 9<> "$D/open"
 sed '1a cat > /dev/null' "$D/launcher" > "$A/scripts/hooks/l7r-guard.sh"

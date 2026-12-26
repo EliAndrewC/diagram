@@ -211,6 +211,31 @@ suite_key() { # <launcher> <guard file> <its jobs>
   if [ "$3" != "test-$2" ]; then sha=$( { echo "$sha"; for j in $3; do printf '%s\n' "$keys" | awk -v b="$j" '$1 == b { print $2 }'; done; } | sha256sum | cut -c1-16); fi
   printf '%s\n' "$sha"
 }
+# WHAT A SUITE'S RUN IS DOING, SAID WHILE IT RUNS (S123): its own output is held to its end, so test-shell-check-hooks.sh, its cargo in line
+# for a compiler place, printed nothing for 170 s and read as hung (527 T29, 2026-12-25).
+# progress <target> <what runs> <its log> <its waits' directory>: a line at 5 s and every 30 s after (HOOKS_PROGRESS_S, a GUESS: the step
+# between looks) - the build that waits, else the log's last line - till it is killed or this script is gone.
+progress() {
+  local t0=$SECONDS n=0 f doing; local -a at
+  exec 5<> <(:)   # a wait that is the shell's own: a `sleep` would outlive it
+  while kill -0 $$ 2>/dev/null; do
+    read -rt "${HOOKS_PROGRESS_S:-5}" -u 5
+    n=$((n + 1)); [ $((n % 6)) = 1 ] || continue
+    doing=$(grep -v '^[[:space:]]*$' "$3" 2>/dev/null | tail -n 1 | cut -c1-200); doing="running${doing:+, its last line: $doing}"
+    for f in "$4"/*; do
+      [ -f "$f" ] && mapfile -t at < "$f" && [ "${#at[@]}" = 1 ] && doing="waiting for a compiler place behind other builds, for ${at[0]#* }"
+    done
+    printf '%s: %s, %s s so far: %s\n' "$1" "$2" "$((SECONDS - t0))" "$doing"
+  done
+}
+# said_while <target> <what runs> <its log> <its waits' directory> <command>...: the command, with progress beside it
+said_while() {
+  local p rc
+  progress "${@:1:4}" >&2 & p=$!
+  "${@:5}"; rc=$?
+  kill "$p" 2>/dev/null; wait "$p" 2>/dev/null
+  return "$rc"
+}
 case ${1:-} in
 --jobs)
   # one line a suite: `<suite> <job>...`, the suite alone where it has no job; a suite beside its shards is `<suite> !`
@@ -290,10 +315,15 @@ case ${1:-} in
   guard_said() { [ ! -r "$ROOT/scripts/hooks/lib/suite-build.sh" ] || (. "$ROOT/scripts/hooks/lib/suite-build.sh"; suite_guard_said "$ROOT" "${B%.sh}" "$say" "$1"); }
   guard_said before
   # the guard built first, outside any hook's 45 s, as the full run builds it (451 T449)
-  gfresh=$(L7R_GUARD_RUN=$$ L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 "$G" --only "${B%.sh}" 2> "$W/guard-fresh" < /dev/null) || { printf '%s: the guard does not build - %s\n' "$say" "$(head -1 "$W/guard-fresh")" >&2; exit 1; }
+  mkdir -p "$W/guard-waits"
+  built() { L7R_SUITE_WAITS="$W/guard-waits" L7R_GUARD_RUN=$$ L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 "$G" --only "${B%.sh}" 2> "$W/guard-fresh" < /dev/null; }
+  gfresh=$(said_while "$say" 'the guard made ready' "$W/guard-fresh" "$W/guard-waits" built) || { printf '%s: the guard does not build - %s\n' "$say" "$(head -1 "$W/guard-fresh")" >&2; exit 1; }
   export L7R_GUARD_FRESH=$gfresh
   sha=$(suite_key "$G" "$B" "$jobs")
-  for j in $jobs; do HOOKS_HELD=1 "$0" "$W" "$GITDIR" "$B" "$j" "$sha"; done
+  for j in $jobs; do
+    id=$B; ! shard_k "$j" || id=$B.$SK
+    said_while "$say" "$j" "$W/$id.log" "$W/$id.waits" env HOOKS_HELD=1 "$0" "$W" "$GITDIR" "$B" "$j" "$sha"
+  done
   [ "$jobs" = "$T" ] || HOOKS_HELD=1 "$0" --close "$W" "$GITDIR" "$B" "$sha" $jobs
   [ ! -e "$W/moved" ] || printf '%s: a file the suite depends on changed while it ran, so nothing is stamped\n  fix: run it again and edit none till it ends\n' "$say"
   [ ! -e "$W/other-build" ] || printf '%s: run on a kept build of older code than this tree, so nothing is stamped, and none is owed: a hand-in asks for no suite'"'"'s green, promotion runs it (516)\n' "$say"

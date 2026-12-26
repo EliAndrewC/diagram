@@ -112,3 +112,12 @@
 - **Rejected**: `BUILDER_STOPS_READY_TO_LAND`: its `background_held` holds the end of a turn, not the call.
 - **Rejected**: `STATIC_RUNS_PER_TASK`: its `foreground_closing_refused` is about the closing checks, and points the other way.
 - **Reopens**: the harness no longer stopping a background call at 10 minutes.
+
+## One guard's suite is followed too (2026-12-26, S123)
+
+- **Weighed**: `make guard-messages SUITE=` followed as a check is, or only told what it waits on; and its output kept for the next ask, or not.
+- **Rejected**: the telling alone: three calls cut at 118, 170 and 170 s on 2026-12-25 each left the line for a compiler place and began again.
+- **Rejected**: the output kept: the answer hangs on the tree's store of messages and the verdicts, so a kept red could outlive its mending.
+- **Taken**: `run_followed_not_restarted` holds the `SUITE=` run; `KEY=`, `BUNDLE=`, `PRUNE=` and `REHEAD=` stay `make`'s own. The run says at
+  once what it is about to do, and what it waits on 5 s in and every 30 s after.
+- **Reopens**: a same-command rerun of it that starts its suite over, the code unmoved.

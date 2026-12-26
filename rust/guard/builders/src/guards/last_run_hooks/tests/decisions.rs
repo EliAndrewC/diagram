@@ -74,6 +74,30 @@ fn the_words_say_what_is_kept_what_is_make_s_own_and_what_is_refused() {
     );
 }
 
+// One guard's suite is followed and never kept; what records, bundles or drops a wording must be make's own, or a second verdict in the
+// same words would be answered and never written.
+// Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
+#[test]
+fn a_guard_s_suite_is_followed_and_its_target_s_other_forms_are_make_s_own() {
+    check(
+        "guard-suite",
+        r#"
+        of() { read_words "$@"; echo "$how|$unkept"; }
+        of guard-messages SUITE=shell-check-hooks
+        of guard-messages SUITE=a BUNDLE= KEY=
+        of guard-messages
+        of guard-messages SUITE=
+        for w in KEY=k BUNDLE=1 PRUNE=1 REHEAD=1; do of guard-messages SUITE=a $w; done
+        BUNDLE=1 of guard-messages SUITE=a
+        of rust-test BUNDLE=1
+        "#,
+        &[
+            "check|1", "check|1", "make|", "make|", "make|", "make|", "make|", "make|", "make|",
+            "check|",
+        ],
+    );
+}
+
 // A green asked again with its crates in another order, or one named twice, must not run whole again; a value make itself works out is
 // read as it was typed.
 // Asserts CHECK_OUTLIVES_ITS_CALL.run_followed_not_restarted.
@@ -388,12 +412,13 @@ fn a_run_is_kept_for_the_code_it_left_unless_it_was_cut_or_its_tree_moved() {
         code() { echo "$c"; }
         side() { echo "$s"; }
         key() { printf '%s+%s' "$1" "$2"; }
-        hand='' c=code s=text
+        hand='' unkept='' c=code s=text
         of() { printf '%s: ' "$1"; kept_by run "$2"; echo; }
         of green 0; of red 2; of signal 143
         c=new; of 'code moved' 0; c=code
         s=new; of 'text moved' 0; s=text
         hand=1; of hand-in 0; hand=''
+        unkept=1; of "a guard's suite" 0; unkept=''
         echo 'make: *** [Makefile:2: x] Terminated' > run/part; of cut 2
         echo fine > run/part; : > run/state; c=''; of 'no state' 0; c=code
         echo code > run/state; rm run/beside; s=''; of 'nothing beside' 0
@@ -405,6 +430,7 @@ fn a_run_is_kept_for_the_code_it_left_unless_it_was_cut_or_its_tree_moved() {
             "code moved: ",
             "text moved: ",
             "hand-in: ",
+            "a guard's suite: ",
             "cut: ",
             "no state: ",
             "nothing beside: ",

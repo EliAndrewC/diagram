@@ -2,8 +2,9 @@ A builder's slow check or hand-in outlives the call that asked for it, and the s
 
 Held by `scripts/gates/last-run.sh`, which `last_run_hooks.rs` puts in place of `make` for a pool builder's call:
 
-- `run_followed_not_restarted`: `builder-checks`, `crate-checks`, `rust-test`, `decide`, `plan-delta` and `process-refs` run in a session of
-  their own, and the call only prints their output. After a cut call, the same command on the same code joins that run or is given its end.
+- `run_followed_not_restarted`: `builder-checks`, `crate-checks`, `rust-test`, `decide`, `plan-delta`, `process-refs` and
+  `guard-messages SUITE=` run in a session of their own, and the call only prints their output. After a cut call, the same command on
+  the same code joins that run or is given its end.
   Instead of one long call: `timeout 170 make ...`, repeated until it ends. The lane's and the tiers' runs, `lint-fix` and any other
   target end with their call.
 - `unread_edit_stops_no_run`: an edit the check does not build from stops no run and starts none over: `specs/`, `docs/` but

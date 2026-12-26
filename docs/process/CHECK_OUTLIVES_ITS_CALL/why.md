@@ -6,7 +6,9 @@ with its call and paid the queue again, so the check no longer runs inside the c
     says why a session's own call, or another agent's outside the pool, is left out.
   - The lane's and the tiers' runs have no such limit and are left as they were. `lint-fix` writes, so an earlier run of it cannot stand for
     a second. The other targets were each added when a cut call was seen to lose one: `decide`, `plan-delta` and `process-refs` do little
-    themselves, but build the tree's gate first. `make guard-messages` loses its build the same way and is not yet held; a task is filed.
+    themselves, but build the tree's gate first. `make guard-messages SUITE=` waits for a
+    compiler place with its suite's build. Its output is not kept: its answer hangs on the tree's store of messages, which the key does
+    not hold.
   - A goal beside one of these may write, so `make` runs the two itself, held to the call.
   - Crates are sorted because each step runs every crate it is given, so the answer does not hang on their order.
   - `timeout 170` ends the call before the harness moves it, at 180 s, so the harness never stops one.

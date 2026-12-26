@@ -55,6 +55,9 @@
 # beside the code, so an edit of it is a new key; DEFER_FORM_OK, the escape they read from the environment, is one of the knobs.
 # SO IS `process-refs` (500 T89): its own work is about 2 s, but its tree's tool is built first where stale, behind the build slots, and
 # six of 57 calls of it alone took 165 s or more (2026-12-19 to 22). It writes under docs/, so a run cut and followed is asked once more.
+# ONE GUARD'S SUITE TOO, `guard-messages SUITE=` (S123): its cargo waits in line for a compiler place behind other trees, and three calls of
+# it, cut at 118, 170 and 170 s on 2026-12-25, each left the line and began again. It is followed, never kept: what it judges is the
+# tree's store of messages and the record of verdicts, no part of the key. Its other forms (KEY=, BUNDLE=, PRUNE=, REHEAD=) are make's own.
 # A HAND-IN COMES HERE HOWEVER IT IS ASKED (500 T89): the guard reads a call's words, so three builders' hand-ins run from a script file on
 # 2026-12-22 (498 T06, 500 T58, T59) were make's own and were killed with their call. The target's recipe asks `--from-make`, which starts
 # this script over with make's own words and environment, so either way of asking is the same words; L7R_HAND_IN_HELD says it is held.
@@ -64,7 +67,7 @@
 # MAKE ITSELF: FRESH= (a new run asked for by name); a goal beside GOALS, which may write; a flag but for -C, -j and those that change
 # only what make says or where it stops (-n runs nothing, -f reads other rules).
 set -u
-GOALS=' builder-checks crate-checks rust-test builder-done decide plan-delta process-refs '
+GOALS=' builder-checks crate-checks rust-test builder-done decide plan-delta process-refs guard-messages '
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.last_output_answers
 KEEP=20  # PROCESS: GUESS - the kept outputs a tree holds, the oldest dropped
 # PROCESS: CHECK_OUTLIVES_ITS_CALL.ended_on_moved_code_alone
@@ -226,8 +229,8 @@ make_words() {
 # What the words ask: `how` is `check` where the run is kept and followed, `make` where make itself runs them, and `refused` for a hand-in
 # beside the goal `other`; with the `goals`, the directory `at`, the revision `own`, the `crates` named, and `hand` for a hand-in.
 read_words() {
-  local w takes=''
-  goals='' at=. own='' crates=${CRATE:-} hand='' what='its check' how=make other=''
+  local w takes='' suite='' act=${KEY:-}${BUNDLE:-}${PRUNE:-}${REHEAD:-}
+  unkept='' goals='' at=. own='' crates=${CRATE:-} hand='' what='its check' how=make other=''
   for w in "$@"; do [ "$w" != builder-done ] || hand=1 what='the hand-in'; done
   for w in "$@"; do
     if [ "$takes" = dir ]; then at=$w takes=''; continue; fi
@@ -236,6 +239,8 @@ read_words() {
       FRESH=?*) [ -n "$hand" ] || return 0 ;;
       RUST_OWN=?*) own=${w#*=} ;;
       CRATE=*) crates=${w#*=} ;;
+      SUITE=?*) suite=1 ;;
+      KEY=?* | BUNDLE=?* | PRUNE=?* | REHEAD=?*) act=1 ;;
       *=*) case $w in --directory=*) at=${w#*=} ;; --jobs=*) ;; -*) return 0 ;; esac ;;
       -C | --directory) takes=dir ;;
       -C*) at=${w#-C} ;;
@@ -248,6 +253,10 @@ read_words() {
         goals="$goals${goals:+ }$w" ;;
     esac
   done
+  if [[ " $goals " == *' guard-messages '* ]]; then
+    [ -n "$suite" ] && [ -z "$act" ] || return 0
+    unkept=1
+  fi
   [ -z "$goals" ] || how=check
 }
 # The crates under rust/ the check the words ask for does not read, a directory a line: none where a word names no crate, which
@@ -400,13 +409,13 @@ told_as() {
   else echo red; fi
 }
 # The key the run in $1, ended with exit $2, is kept by: for the code it left, where the checks alone moved it, the files beside it as
-# they were. Nothing for one that is not kept: a hand-in, a run killed, one whose tree anything else moved.
+# they were. Nothing for one that is not kept: a hand-in, a guard's suite, a run killed, one whose tree anything else moved.
 kept_by() {
   local left line
   line_of "$1/state"
   left=$line
   line_of "$1/beside"
-  [ -z "$hand" ] && [ "$2" -lt 128 ] && [ -n "$left" ] && [ "$(code)" = "$left" ] && [ -n "$line" ] && [ "$(side)" = "$line" ] || return 0
+  [ -z "$hand$unkept" ] && [ "$2" -lt 128 ] && [ -n "$left" ] && [ "$(code)" = "$left" ] && [ -n "$line" ] && [ "$(side)" = "$line" ] || return 0
   ! grep -qE '^make.*(Terminated|Killed|Interrupt|Hangup|No child processes)' "$1/part" || return 0
   key "$left" "$line"
 }
@@ -436,8 +445,8 @@ other_hand_in() {
 work() {
   local store=${worker%/live/*} printed=$worker/part watch whole k
   echo $$ > "$worker/pid"
-  # a hand-in's own checks write no state of it: it would read as moved
-  [ -n "$hand" ] || export L7R_LAST_RUN_STATE=$worker/state L7R_LAST_RUN_BESIDE=$set_apart
+  # a hand-in's own checks write no state of it: it would read as moved; nor do a suite's, whose fixtures are not this tree
+  [ -n "$hand$unkept" ] || export L7R_LAST_RUN_STATE=$worker/state L7R_LAST_RUN_BESIDE=$set_apart
   # its wait is the shell's own read of a pipe nothing writes: a `sleep` would outlive the watch
   { exec 5<> <(:); while :; do read -rt "$WATCH" -u 5; looked "$worker"; done; } 9>&- &
   watch=$!
