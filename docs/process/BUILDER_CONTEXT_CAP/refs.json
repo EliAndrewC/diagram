@@ -119,6 +119,7 @@
     }
   ],
   "named_by": [
+    ".settings/knobs.json",
     "Makefile",
     "docs/process/AGENT_STALL_REPORTED/history.md",
     "docs/process/AGENT_STALL_REPORTED/refs.json",

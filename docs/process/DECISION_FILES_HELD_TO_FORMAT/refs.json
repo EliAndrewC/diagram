@@ -343,14 +343,6 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/verdict-4.md",
       "name": "483 T24"
-    },
-    {
-      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/results/2026-12-25T05-28-18Z/commands.txt",
-      "name": "docs/settings/tested-behaviors-baseline.jsonl"
-    },
-    {
-      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/why.md",
-      "name": "docs/settings/tested-behaviors-baseline.jsonl"
     }
   ],
   "rules": [

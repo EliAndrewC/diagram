@@ -336,10 +336,6 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/CLAUDE.md",
       "name": "docs/process/audits/fixup-kept-results.md"
-    },
-    {
-      "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/results/2026-12-23T17-31-51Z/commands.txt",
-      "name": "docs/settings/switches.json"
     }
   ],
   "rules": [

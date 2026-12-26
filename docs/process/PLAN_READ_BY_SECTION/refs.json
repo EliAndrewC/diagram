@@ -670,10 +670,6 @@
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/why.md",
       "name": "docs/process/MARKDOWN_SIZE_CAPPED"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/why.md",
-      "name": "docs/settings/md-size-baseline.jsonl"
     }
   ],
   "rules": [

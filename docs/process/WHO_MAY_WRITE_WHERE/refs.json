@@ -118,6 +118,7 @@
     ".claude/agents/spec-amend.md",
     ".claude/agents/spec-cycle.md",
     ".claude/agents/verdict-apply.md",
+    ".settings/tested-behaviors-baseline.jsonl",
     "Makefile",
     "docs/process/BUILDER_CONTEXT_CAP/history.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",

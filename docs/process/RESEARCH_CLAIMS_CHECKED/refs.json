@@ -449,10 +449,6 @@
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
       "name": "docs/process/GUARD_ESCAPE_STATES_REASON"
-    },
-    {
-      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
-      "name": "docs/settings/claims-deferred.json"
     }
   ],
   "rules": [

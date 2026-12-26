@@ -59,6 +59,7 @@
     }
   ],
   "named_by": [
+    ".settings/builder-steps.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
     "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
@@ -159,6 +160,10 @@
     }
   ],
   "rules": [
+    {
+      "file": ".settings/builder-steps.json",
+      "rule": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in"
+    },
     {
       "file": "docs/settings/builder-steps.json",
       "rule": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in"

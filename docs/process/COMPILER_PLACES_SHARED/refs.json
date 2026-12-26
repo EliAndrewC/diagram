@@ -287,6 +287,7 @@
     }
   ],
   "named_by": [
+    ".settings/knobs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/why.md",
@@ -415,10 +416,6 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "docs/records/measurements/2026-12-25/standalone-s1781-joined-strict-lint/results.md"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "docs/settings/switches.json"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",

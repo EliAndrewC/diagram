@@ -181,10 +181,6 @@
   ],
   "names": [
     {
-      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/CLAUDE.md",
-      "name": "docs/settings/switches.json"
-    },
-    {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
       "name": "docs/process/audits/research-switch.md"
     },
@@ -343,10 +339,6 @@
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/measurements/CLAUDE.md",
       "name": "scripts/pages/page-session.sh"
-    },
-    {
-      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/measurements/results/2026-12-24T16-31-44Z/commands.txt",
-      "name": "docs/settings/switches.json"
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/why.md",

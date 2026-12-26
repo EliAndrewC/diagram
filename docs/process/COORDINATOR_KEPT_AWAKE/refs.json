@@ -644,6 +644,7 @@
   ],
   "named_by": [
     ".claude/agents/tier-cycle.md",
+    ".settings/tested-behaviors-baseline.jsonl",
     "CLAUDE.md",
     "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",

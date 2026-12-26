@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".settings/CLAUDE.md",
+      "citation": "<!-- PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset -->"
+    },
+    {
       "file": "docs/settings/CLAUDE.md",
       "citation": "<!-- PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset -->"
     },
@@ -31,6 +35,7 @@
     }
   ],
   "named_by": [
+    ".settings/CLAUDE.md",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/SESSION_STEPS_BACK_HOURLY/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
@@ -126,18 +131,6 @@
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
-      "name": "docs/settings/builder-policy.txt"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
-      "name": "docs/settings/step-back.json"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
-      "name": "docs/settings/switches.json"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/measurements/results/2026-12-25T07-53-19Z/readers.tsv",
       "name": "rust/gate/crates/ci/src/ci/switches.rs"
     },
     {
@@ -198,6 +191,10 @@
     }
   ],
   "rules": [
+    {
+      "file": ".settings/CLAUDE.md",
+      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
+    },
     {
       "file": "docs/settings/CLAUDE.md",
       "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"

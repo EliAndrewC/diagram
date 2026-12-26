@@ -267,6 +267,7 @@
     ".claude/agents/process-format.md",
     ".claude/agents/round-arbiter.md",
     ".claude/agents/spec-cycle.md",
+    ".settings/tested-behaviors-baseline.jsonl",
     "Makefile",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",

@@ -206,10 +206,6 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
-      "name": "docs/settings/switches.json"
-    },
-    {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs"
     },
     {

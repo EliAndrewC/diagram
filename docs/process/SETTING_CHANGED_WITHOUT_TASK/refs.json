@@ -2,6 +2,14 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".settings/CLAUDE.md",
+      "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant -->"
+    },
+    {
+      "file": ".settings/sheets/general.md",
+      "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly, FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended -->"
+    },
+    {
       "file": "Makefile",
       "citation": "# PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
@@ -55,6 +63,8 @@
     }
   ],
   "named_by": [
+    ".settings/CLAUDE.md",
+    ".settings/sheets/general.md",
     "Makefile",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
@@ -86,32 +96,12 @@
   ],
   "names": [
     {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
-      "name": "docs/settings/CLAUDE.md"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
-      "name": "docs/settings/knobs.json"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
-      "name": "docs/settings/sheets"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
-      "name": "docs/settings/switches.json"
-    },
-    {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "docs/process/audits/build-slot/part-8.md"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "docs/records/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "name": "docs/settings/sheets/general.md"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -183,10 +173,6 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/results/2026-12-25T05-24-00Z/commands.txt",
-      "name": "docs/settings/knobs.json"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/results/2026-12-25T05-24-00Z/commands.txt",
       "name": "rust/gate/crates/measure_sampler"
     },
     {
@@ -207,6 +193,14 @@
     }
   ],
   "rules": [
+    {
+      "file": ".settings/CLAUDE.md",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant"
+    },
+    {
+      "file": ".settings/sheets/general.md",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly"
+    },
     {
       "file": "Makefile",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"

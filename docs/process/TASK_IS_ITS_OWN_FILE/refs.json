@@ -235,10 +235,6 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "docs/settings/knobs.json"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/look.rs"
     },
     {

@@ -296,6 +296,7 @@
   ],
   "named_by": [
     ".claude/agents/restart-review.md",
+    ".settings/tested-behaviors-baseline.jsonl",
     "Makefile",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/ident.json",

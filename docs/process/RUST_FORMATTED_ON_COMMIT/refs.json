@@ -199,10 +199,6 @@
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/why.md",
-      "name": "docs/settings/switches.json"
-    },
-    {
-      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/why.md",
       "name": "rust/gate/crates/rustc"
     },
     {

@@ -334,6 +334,7 @@
     ".claude/agents/spec-cycle.md",
     ".claude/agents/spec-fidelity.md",
     ".claude/agents/tier-cycle.md",
+    ".settings/tested-behaviors-baseline.jsonl",
     "Makefile",
     "docs/process/BUILDER_PRE_REVIEW/CLAUDE.md",
     "docs/process/BUILDER_PRE_REVIEW/ident.json",
@@ -1138,10 +1139,6 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t90-reviews-after-clear/output.txt",
       "name": "docs/records/measurements/2026-12-18/489-t62-tool-builds/results.md"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t90-reviews-after-clear/output.txt",
-      "name": "docs/settings/md-size-baseline.jsonl"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t90-reviews-after-clear/output.txt",

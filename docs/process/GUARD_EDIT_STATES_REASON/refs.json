@@ -156,14 +156,6 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/CLAUDE.md",
-      "name": "docs/settings/switches.json"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/CLAUDE.md",
-      "name": "docs/settings/work-budget.json"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/CLAUDE.md",
       "name": "rust/guard"
     },
     {
@@ -177,14 +169,6 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": ".claude/settings.json"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
-      "name": "docs/settings/switches.json"
-    },
-    {
-      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
-      "name": "docs/settings/work-budget.json"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",

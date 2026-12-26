@@ -104,10 +104,6 @@
       "name": "docs/process/reviews/round-arbiter-hour.md"
     },
     {
-      "file": "docs/process/SESSION_STEPS_BACK_HOURLY/CLAUDE.md",
-      "name": "docs/settings/step-back.json"
-    },
-    {
       "file": "docs/process/SESSION_STEPS_BACK_HOURLY/history.md",
       "name": "385 T20"
     },
@@ -142,10 +138,6 @@
     {
       "file": "docs/process/SESSION_STEPS_BACK_HOURLY/ident.json",
       "name": "tests/hooks/test-pair-hooks.sh"
-    },
-    {
-      "file": "docs/process/SESSION_STEPS_BACK_HOURLY/measurements/results/2026-12-24T14-00-02Z/commands.txt",
-      "name": "docs/settings/step-back.json"
     }
   ],
   "rules": [

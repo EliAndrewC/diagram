@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".settings/sheets/general.md",
+      "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly, FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended -->"
+    },
+    {
       "file": "docs/process/hand-edit-checklist.md",
       "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.cause_and_sites_named -->"
     },
@@ -39,6 +43,7 @@
     }
   ],
   "named_by": [
+    ".settings/sheets/general.md",
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/CLAUDE.md",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
@@ -65,10 +70,6 @@
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",
       "name": "docs/process/question-lists/checks.md"
-    },
-    {
-      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",
-      "name": "docs/settings/sheets/general.md"
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",
@@ -120,14 +121,14 @@
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
-      "name": "docs/settings/sheets/general.md"
-    },
-    {
-      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
       "name": "scripts/container/builder/fix.md"
     }
   ],
   "rules": [
+    {
+      "file": ".settings/sheets/general.md",
+      "rule": "FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended"
+    },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
       "rule": "FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended"

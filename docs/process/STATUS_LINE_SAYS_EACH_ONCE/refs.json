@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".settings/CLAUDE.md",
+      "citation": "<!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.words_in_template -->"
+    },
+    {
       "file": "Makefile",
       "citation": "# PROCESS: STATUS_LINE_SAYS_EACH_ONCE.busy_day_said"
     },
@@ -79,6 +83,7 @@
     }
   ],
   "named_by": [
+    ".settings/CLAUDE.md",
     "Makefile",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
@@ -115,10 +120,6 @@
     "rust/guard/shared/queue/src/builder_queue/policy/tests/queued.rs"
   ],
   "names": [
-    {
-      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/CLAUDE.md",
-      "name": "docs/settings/status-line.jinja"
-    },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
       "name": "S153"
@@ -193,10 +194,6 @@
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
-      "name": "docs/settings/status-line.jinja"
-    },
-    {
-      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
       "name": "rust/gate/crates/lane/src/lane/tests"
     },
     {
@@ -233,18 +230,14 @@
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/measurements/CLAUDE.md",
-      "name": "docs/settings/status-line.jinja"
-    },
-    {
-      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/measurements/CLAUDE.md",
       "name": "502 T02"
-    },
-    {
-      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/measurements/results/2026-12-25T07-03-46Z/commands.txt",
-      "name": "docs/settings/status-line.jinja"
     }
   ],
   "rules": [
+    {
+      "file": ".settings/CLAUDE.md",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.words_in_template"
+    },
     {
       "file": "Makefile",
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.busy_day_said"

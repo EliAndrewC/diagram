@@ -144,6 +144,7 @@
   ],
   "named_by": [
     ".claude/agents/message-check.md",
+    ".settings/tested-behaviors-baseline.jsonl",
     "Makefile",
     "docs/process/ARCHIVE_READ_BEFORE_WEB/refs.json",
     "docs/process/ARCHIVE_READ_BEFORE_WEB/why.md",

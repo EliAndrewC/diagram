@@ -109,10 +109,6 @@
   ],
   "names": [
     {
-      "file": "docs/process/TARGET_TIME_RATCHETED/CLAUDE.md",
-      "name": "docs/settings/ratchets.json"
-    },
-    {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY"
     },
@@ -127,10 +123,6 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "docs/process/performance-checklist.md"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
-      "name": "docs/settings/ratchets.json"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -179,10 +171,6 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "527 T59"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
-      "name": "docs/settings/ratchets.json"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
