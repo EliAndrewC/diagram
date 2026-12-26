@@ -25,5 +25,12 @@ trees standing: 153 and 163 s before, 52, 63 and 28 s after; processor time 128 
 filed each time. The history is walked once, a tree is made by one write of the index, and a lay that `develop` refuses is asked again without
 the features the refusal names, two rounds where there were eight. What is left, 7 to 16 times the 4 s worked out, is S1847's.
 
+The built gate, which S1825 did not time, files the same replay in 19 and 23 s (measured 2026-12-26, `develop`'s kept release build under git's
+trace, load 29 to 50). S1847 took out what it still did twice or a folder at a time: the claims are read twice and not three times, a scratch tree
+is moved 5 times and not 6 and the nearest free one is taken, and 474 git processes stand where there were 550; the same trees filed each time. A gain in
+seconds was not shown: five pairs of debug builds by turns, load 28 to 65, took 38 to 78 s before (mean 61) and 43 to 65 s after (mean 57). Time the
+built gate at the next look. Not taken, each a reading the filing needs: the plan crate's reading of each feature (0.3 s a lay), the search for
+pages that name a moved path (1.5 s), the three refreshes of `refs.json` (1.3 s), the walk of the history (0.7 s).
+
 Take the step line out if no filing
 passes a minute in 30 days.

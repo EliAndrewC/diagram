@@ -103,6 +103,39 @@ fn a_standing_tree_has_one_holder_and_a_broken_one_is_made_again() {
     );
 }
 
+// Catches a tree taken by its number where another that is free stands on the commit already, each then moved the whole way at every turn
+// between two branches; and a tree left out because one beside it cannot be told of.
+#[test]
+fn the_free_standing_tree_with_the_fewest_files_to_change_is_taken() {
+    let (_dir, root) = repo("base-standing-near");
+    // each tree's `HEAD` is read from its file
+    l7r_held_git::mirrored(&root);
+    held::locks_real();
+    let first = git(&root, &["rev-parse", "HEAD"]);
+    for n in 0..5 {
+        put(&root, &format!("docs/{n}.md"), "a\n");
+    }
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "five"]);
+    let far = git(&root, &["rev-parse", "HEAD"]);
+    put(&root, "docs/0.md", "b\n");
+    git(&root, &["commit", "-qam", "one more"]);
+    let one = standing(&root, &first).unwrap();
+    let two = standing(&root, &far).unwrap();
+    let (low, high) = (one.at().to_path_buf(), two.at().to_path_buf());
+    drop((one, two));
+    assert_eq!(standing(&root, "HEAD").unwrap().at(), high);
+    assert_eq!(standing(&root, &first).unwrap().at(), low);
+    // the nearest held: the other is taken, not a third made
+    let held = standing(&root, "HEAD").unwrap();
+    assert_eq!(standing(&root, "HEAD").unwrap().at(), low);
+    drop(held);
+    // a commit git does not hold: by number
+    let admin = std::path::PathBuf::from(git(&high, &["rev-parse", "--absolute-git-dir"]));
+    put(&admin, "HEAD", &format!("{}\n", "1".repeat(40)));
+    assert_eq!(standing(&root, "HEAD").unwrap().at(), low);
+}
+
 // Catches a standing tree still held after its holder ended, by the copy of its lock's open file that a child another thread was starting
 // had inherited: the next taker went on to a second tree.
 #[test]

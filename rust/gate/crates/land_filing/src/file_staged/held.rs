@@ -29,7 +29,7 @@ use l7r_records::features::archive::size_row;
 use l7r_records::features::{feature, vocabulary, AFFECTS};
 use l7r_text::settings_dir;
 
-use super::super::tree_edit::Edits;
+use super::super::tree_edit::{asked, Edits};
 use super::super::unfinished::{git, merge_tree};
 use super::{must, must_raw};
 
@@ -75,22 +75,27 @@ fn written(
     files: &[&str],
     into: &Path,
 ) -> Result<(), String> {
-    let scratch = TempDir::new("file-staged-read");
-    let index = scratch.path().join("index");
-    let with_index = |args: &[&str]| with_index(tree, &index, args);
-    with_index(&["read-tree", "--empty"])?;
-    for dir in dirs {
-        let named = format!("{at}:{dir}");
-        if git(tree, &["cat-file", "-e", &named])?.0 == 0 {
-            with_index(&["read-tree", &format!("--prefix={dir}/"), &named])?;
-        }
+    // one listing for them all, in the form `update-index` reads
+    let listed = if dirs.is_empty() {
+        String::new()
+    } else {
+        let mut args = vec!["ls-tree", "-r", "-z", "--full-tree", at, "--"];
+        args.extend(dirs.iter().map(String::as_str));
+        must_raw(tree, &args)?
+    };
+    if !listed.is_empty() {
+        let scratch = TempDir::new("file-staged-read");
+        let index = scratch.path().join("index");
+        let index = Some(index.as_path());
+        asked(
+            tree,
+            index,
+            &["update-index", "-z", "--index-info"],
+            &listed,
+        )?;
+        let into = format!("--prefix={}/", into.display());
+        asked(tree, index, &["checkout-index", "-a", "-q", &into], "")?;
     }
-    with_index(&[
-        "checkout-index",
-        "-a",
-        "-q",
-        &format!("--prefix={}/", into.display()),
-    ])?;
     for rel in files {
         if let Ok(text) = must_raw(tree, &["show", &format!("{at}:{rel}")]) {
             write_at(&into.join(rel), &text)?;
@@ -108,7 +113,7 @@ fn written_before(
     files: &[&str],
     into: &Path,
 ) -> Result<(), String> {
-    let stood: Vec<String> = dirs.iter().map(|d| stood_at(tree, at, d)).collect();
+    let stood = stood_at(tree, at, dirs);
     written(tree, at, &stood, files, into)?;
     for (was, now) in stood.iter().zip(dirs).filter(|(was, now)| was != now) {
         let now = into.join(now);
@@ -119,35 +124,42 @@ fn written_before(
     Ok(())
 }
 
-// Where commit `at` has the feature that `dir` is the directory of: `dir` itself, or its place in the other folder.
-fn stood_at(tree: &Path, at: &str, dir: &str) -> String {
-    let places = l7r_gate_core::spec_dir::feature_of(dir)
-        .map(|(name, _)| l7r_gate_core::spec_dir::places(name, ""))
-        .unwrap_or_default();
-    let has =
-        |d: &str| git(tree, &["cat-file", "-e", &format!("{at}:{d}")]).is_ok_and(|(rc, _)| rc == 0);
-    let mut others = places.iter().map(|p| p.trim_end_matches('/'));
-    if has(dir) {
-        return dir.to_owned();
+// Where commit `at` has the feature that each of `dirs` is the directory of: that directory itself, or its place in the other folder;
+// itself where it has neither. One listing for them all.
+fn stood_at(tree: &Path, at: &str, dirs: &[String]) -> Vec<String> {
+    let places = |dir: &str| {
+        let named = l7r_gate_core::spec_dir::feature_of(dir);
+        let of = named.map(|(name, _)| l7r_gate_core::spec_dir::places(name, ""));
+        let mut all = vec![dir.to_owned()];
+        all.extend(
+            of.iter()
+                .flatten()
+                .map(|p| p.trim_end_matches('/').to_owned()),
+        );
+        all.retain(|p| !p.is_empty());
+        all
+    };
+    let each: Vec<Vec<String>> = dirs.iter().map(|d| places(d)).collect();
+    if each.is_empty() {
+        return Vec::new(); // git would list the whole top
     }
-    others
-        .find(|p| !p.is_empty() && has(p))
-        .unwrap_or(dir)
-        .to_owned()
-}
-
-// Git run in `tree` with `args` on the index file `index`, its stdout trimmed.
-fn with_index(tree: &Path, index: &Path, args: &[&str]) -> Result<String, String> {
-    checked(
-        args,
-        l7r_gate_core::spawn::output(
-            std::process::Command::new("git")
-                .arg("-C")
-                .arg(tree)
-                .args(args)
-                .env("GIT_INDEX_FILE", index),
-        ),
-    )
+    let mut args = vec![
+        "ls-tree",
+        "-d",
+        "-z",
+        "--name-only",
+        "--full-tree",
+        at,
+        "--",
+    ];
+    args.extend(each.iter().flatten().map(String::as_str));
+    let said = must_raw(tree, &args).unwrap_or_default();
+    let has: BTreeSet<&str> = said.split('\0').collect();
+    let stood = |all: &Vec<String>| all.iter().find(|p| has.contains(p.as_str())).cloned();
+    each.iter()
+        .zip(dirs)
+        .map(|(all, dir)| stood(all).unwrap_or_else(|| dir.clone()))
+        .collect()
 }
 
 // `text` written at `path`, its directories made first.
@@ -273,11 +285,12 @@ pub(super) fn without(
 ) -> Result<Option<String>, String> {
     // a directory the filing moves between the open and the closed features is held at both places: taken out of the new one, and put
     // back where `tip` has it
-    let places: Vec<String> = held
-        .iter()
-        .flat_map(|h| {
-            let was = stood_at(tree, tip, &h.dir);
-            let own = (was != h.dir).then(|| h.dir.clone());
+    let dirs: Vec<String> = held.iter().map(|h| h.dir.clone()).collect();
+    let places: Vec<String> = stood_at(tree, tip, &dirs)
+        .into_iter()
+        .zip(dirs)
+        .flat_map(|(was, dir)| {
+            let own = (was != dir).then_some(dir);
             own.into_iter().chain([was])
         })
         .collect();
@@ -372,22 +385,6 @@ pub fn kept(
         tree,
         &["commit-tree", &of, "-p", head, "-p", beside, "-m", &msg],
     )
-}
-
-// What a git call `args` gave, its stdout trimmed where it succeeded, else the failure: git that could not be started, or
-// its status and stderr.
-fn checked(args: &[&str], out: std::io::Result<std::process::Output>) -> Result<String, String> {
-    match out {
-        Ok(out) if out.status.success() => {
-            Ok(String::from_utf8_lossy(&out.stdout).trim().to_owned())
-        }
-        Ok(out) => Err(format!(
-            "git {} failed: {}",
-            args.join(" "),
-            String::from_utf8_lossy(&out.stderr).trim()
-        )),
-        Err(e) => Err(format!("git: {e}")),
-    }
 }
 
 mod closing;

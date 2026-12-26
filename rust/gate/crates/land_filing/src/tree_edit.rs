@@ -114,7 +114,12 @@ fn held(tree: &Path, rev: &str, paths: &[&str]) -> Result<Vec<(String, String, S
 }
 
 // What `git <args>` printed in `tree`, `input` on its stdin, by the scratch index `index` where one is given.
-fn asked(tree: &Path, index: Option<&Path>, args: &[&str], input: &str) -> Result<String, String> {
+pub(super) fn asked(
+    tree: &Path,
+    index: Option<&Path>,
+    args: &[&str],
+    input: &str,
+) -> Result<String, String> {
     let mut git = Command::new("git");
     git.arg("-C").arg(tree).args(args);
     if let Some(index) = index {

@@ -28,6 +28,9 @@ pub fn held(tree: &Path, to: &str, scratch: &Path, dirs: &[String]) -> Result<Ve
             closed.push(dir.clone());
         }
     }
+    // a feature `to` has in the other folder is not at `dir` there, and the check would find nothing to ask
+    let stood = stood_at(tree, to, &closed);
+    closed.retain(|d| stood.contains(d));
     Ok(owing(tree, to, &closed)?
         .into_iter()
         .map(|(dir, reasons)| Held {
@@ -51,7 +54,7 @@ fn owing(tree: &Path, to: &str, closed: &[String]) -> Result<Vec<(String, Vec<St
     let found = closing_owed(
         at,
         &closed.iter().map(|d| at.join(d)).collect::<Vec<PathBuf>>(),
-        l7r_gate_claims::claims::impl_check::missing_each,
+        l7r_gate_claims::claims::impl_check::missing_each_committed,
     );
     Ok(found?
         .into_iter()
@@ -84,7 +87,8 @@ pub struct Turned {
 pub fn turned(tree: &Path, from: &str, to: &str, chain: &[String]) -> Result<Vec<Turned>, String> {
     // a feature moved between the two folders is touched in both, and is asked where it stands
     let mut dirs = touched(tree, from, to)?;
-    dirs.retain(|d| stood_at(tree, to, d) == *d);
+    let stood = stood_at(tree, to, &dirs);
+    dirs.retain(|d| stood.contains(d));
     let now = closed_at(tree, to, &dirs)?;
     let was = closed_at(tree, from, &now)?;
     let new: Vec<String> = now.into_iter().filter(|d| !was.contains(d)).collect();

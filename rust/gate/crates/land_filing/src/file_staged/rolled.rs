@@ -182,6 +182,8 @@ const ROLLS: [Roll; 2] = [
 pub fn carried(tree: &Path) -> Result<Result<Vec<String>, String>, String> {
     let range = format!("{}...HEAD", super::super::branches::STAGING);
     let changed = super::must(tree, &["diff", "--name-only", "--no-renames", &range])?;
+    // asked once for the whole of `specs/`, and of a feature's own files only where something there is uncommitted
+    let clean = super::must(tree, &["status", "--porcelain", "--", "specs"])?.is_empty();
     let mut said = Vec::new();
     for (file, dir, write, done) in ROLLS {
         let mut features: Vec<&str> = changed
@@ -198,7 +200,9 @@ pub fn carried(tree: &Path) -> Result<Result<Vec<String>, String>, String> {
             // where the feature stands, in either layout of `specs/`
             let home = spec_dir::rel(tree, feature);
             let (at, parts_at) = (format!("{home}/{file}"), format!("{home}/{dir}"));
-            if !super::must(tree, &["status", "--porcelain", "--", &at, &parts_at])?.is_empty() {
+            if !clean
+                && !super::must(tree, &["status", "--porcelain", "--", &at, &parts_at])?.is_empty()
+            {
                 // past the bar it cannot be rolled over under the edit, and filed it would stand whole on `staging`: refused
                 let (_, bytes) = git(tree, &["cat-file", "-s", &format!("HEAD:{at}")])?;
                 if bytes.trim().parse::<usize>().unwrap_or(0) > archive::MD_BOUND {

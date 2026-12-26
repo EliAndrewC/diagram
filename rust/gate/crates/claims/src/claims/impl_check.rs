@@ -36,6 +36,7 @@ use crate::reviews::gm_review::name;
 use crate::Reply;
 
 mod history;
+mod kept;
 
 const TAG: &str = "research record";
 const RECORD: &str = "implementation-check.md";
@@ -382,6 +383,23 @@ impl Memo {
 // cannot be read.
 pub fn missing_each(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     let mut memo = Memo::default();
+    missing_by(dirs, &mut |r| memo.get(r))
+}
+
+// [`missing_each`] of directories in a clean checkout, nothing in it but its commit's files: the claims read there are kept for the next
+// commit that differs under `specs/` alone ([`kept`]).
+//
+// # Errors
+//
+// As [`missing_each`]'s.
+pub fn missing_each_committed(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
+    missing_by(dirs, &mut kept::cites)
+}
+
+fn missing_by(
+    dirs: &[&Path],
+    cites: &mut dyn FnMut(&Path) -> Result<std::rc::Rc<Cites>, String>,
+) -> Result<Vec<Vec<String>>, String> {
     let mut out = Vec::with_capacity(dirs.len());
     for d in dirs {
         let real = super::flight::resolved(d);
@@ -389,7 +407,7 @@ pub fn missing_each(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
             return Err("IndexError: 1".to_owned());
         }
         let root = l7r_records::features::lookup::place_of(&real).0;
-        let (_, miss) = report(&root, d, &mut |r| memo.get(r))?;
+        let (_, miss) = report(&root, d, cites)?;
         let n = name(d);
         out.push(
             miss.iter()

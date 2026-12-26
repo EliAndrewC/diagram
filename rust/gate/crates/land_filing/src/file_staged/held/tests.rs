@@ -7,7 +7,8 @@ use crate::held::bare as repo;
 use l7r_records::features::archive::size_row::BASELINE;
 use l7r_text::settings_dir::other;
 
-use super::{checked, held, without, write_at, Held};
+use super::super::super::unfinished::asked;
+use super::{held, stood_at, without, write_at, written_before, Held};
 
 #[test]
 fn a_write_whose_directory_or_file_cannot_be_made_says_which_path() {
@@ -31,17 +32,42 @@ fn a_write_whose_directory_or_file_cannot_be_made_says_which_path() {
     );
 }
 
+// Catches directories written by a git call or more for each of them, one the commit has in the other folder or in neither misplaced, and a
+// commit git lacks read as one that holds nothing.
 #[test]
-fn a_git_call_that_fails_or_cannot_start_says_so() {
-    let failed = l7r_gate_core::spawn::output(std::process::Command::new("git").args([
-        "-C",
-        "/nonexistent-468-t22",
-        "status",
-    ]));
-    let err = checked(&["status"], failed).unwrap_err();
-    assert!(err.starts_with("git status failed: "), "{err}");
-    let err = checked(&["status"], Err(std::io::Error::other("no git"))).unwrap_err();
-    assert_eq!(err, "git: no git");
+fn many_directories_are_found_and_written_by_as_many_git_calls_as_one() {
+    let dir = repo("held-written");
+    put(&dir, "specs/open/features/7-a/spec.md", "seven\n");
+    put(&dir, "specs/closed/features/8-b/deep/x.md", "eight\n");
+    commit(&dir, "specs/closed/features/9-c/spec.md", "nine\n");
+    let at = git(&dir, &["rev-parse", "HEAD"]);
+    let closed = |n: &str| format!("specs/closed/features/{n}");
+    let all = [closed("7-a"), closed("8-b"), closed("9-c"), closed("10-d")];
+    assert_eq!(
+        stood_at(dir.path(), &at, &all),
+        [
+            "specs/open/features/7-a".to_owned(),
+            closed("8-b"),
+            closed("9-c"),
+            closed("10-d")
+        ]
+    );
+    let write = |dirs: &[String]| {
+        let into = scratch("held-written-into");
+        let (done, asked) = asked(|| written_before(dir.path(), &at, dirs, &[], into.path()));
+        done.unwrap();
+        (into, asked.len())
+    };
+    let (into, many) = write(&all);
+    let read = |p: &str| std::fs::read_to_string(into.join(p)).unwrap();
+    assert_eq!(read("specs/closed/features/7-a/spec.md"), "seven\n");
+    assert_eq!(read("specs/closed/features/8-b/deep/x.md"), "eight\n");
+    assert!(!into.join("specs/open/features/7-a").exists());
+    assert_eq!(write(&all[..1]).1, many);
+    assert_eq!(write(&[]).1, 0);
+    let into = scratch("held-written-none");
+    let err = written_before(dir.path(), "0123abc", &all, &[], into.path()).unwrap_err();
+    assert!(err.starts_with("git ls-tree "), "{err}");
 }
 
 #[test]

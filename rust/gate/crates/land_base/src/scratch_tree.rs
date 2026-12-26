@@ -53,7 +53,8 @@ pub fn standing_at(common: &Path, n: usize) -> PathBuf {
 }
 
 // A standing scratch tree of `tree`'s repository, a clean detached checkout of `commit`: the first no other holder has, so a filing
-// beside another, or a check inside a filing, takes the next one. It is made where none stands, and made again where the standing one
+// beside another, or a check inside a filing, takes another. Of the trees that stand, the one with the fewest files to change goes first
+// ([`nearest`]): a filing asks of commits on `staging` and on `develop` by turns. It is made where none stands, and made again where the standing one
 // cannot be brought to `commit`.
 //
 // # Errors
@@ -64,19 +65,77 @@ pub fn standing(tree: &Path, commit: &str) -> Result<Standing, String> {
     // `commit` may be `HEAD`, which inside the scratch tree would name the scratch tree's own
     let named = format!("{commit}^{{commit}}");
     let commit = must(tree, &["rev-parse", "--verify", &named])?;
-    let mut n = 0;
+    let mut order = nearest(tree, &common, &commit).into_iter().chain(0..);
     let (at, lock) = loop {
-        let at = standing_at(&common, n);
+        let at = standing_at(&common, order.next().unwrap_or_default());
         let lock = at.with_file_name(format!("{}.lock", super::name_of(&at)));
-        match l7r_os::tool::flock_within(&lock, 0.0).map_err(super::io)? {
-            Some(held) => break (at, held),
-            None => n += 1,
+        if let Some(held) = l7r_os::tool::flock_within(&lock, 0.0).map_err(super::io)? {
+            break (at, held);
         }
     };
     if !brought(&at, &commit) {
         made(tree, &at, &commit)?;
     }
     Ok(Standing { at, lock })
+}
+
+// The numbers of the trees that stand, the one whose commit has the fewest files other than `commit`'s first; none where fewer than two
+// stand or git cannot tell, and the first free one is then taken by its number. Told before any lock is taken, so a tree another holder
+// moves meanwhile only costs a longer move.
+fn nearest(tree: &Path, common: &Path, commit: &str) -> Vec<usize> {
+    let at = |n: &usize| head_of(&standing_at(common, *n));
+    let stand: Vec<(usize, String)> = (0..)
+        .take_while(|n| standing_at(common, *n).is_dir())
+        .filter_map(|n| Some((n, at(&n)?)))
+        .collect();
+    if stand.len() < 2 {
+        return Vec::new();
+    }
+    // `<commit> <other>` is compared as a commit with its parent
+    let asks: String = stand
+        .iter()
+        .map(|(_, other)| format!("{commit} {other}\n"))
+        .collect();
+    let mut git = std::process::Command::new("git");
+    git.arg("-C").arg(tree).args([
+        "diff-tree",
+        "--stdin",
+        "-r",
+        "-z",
+        "--root",
+        "--always",
+        "--name-only",
+        "--no-renames",
+    ]);
+    let said = l7r_os::spawn::fed(&mut git, asks).map(|o| o.stdout);
+    let said = String::from_utf8_lossy(&said.unwrap_or_default()).into_owned();
+    // `commit` opens each answer, the paths after it
+    let mut files: Vec<usize> = Vec::new();
+    for word in said.split('\0').filter(|w| !w.is_empty()) {
+        if word == commit {
+            files.push(0);
+        } else if let Some(n) = files.last_mut() {
+            *n += 1;
+        }
+    }
+    if files.len() != stand.len() {
+        return Vec::new();
+    }
+    let mut order: Vec<(usize, usize)> = files
+        .into_iter()
+        .zip(stand)
+        .map(|(files, (n, _))| (files, n))
+        .collect();
+    order.sort_unstable();
+    order.into_iter().map(|(_, n)| n).collect()
+}
+
+// The commit the scratch tree at `at` stands on, by its own `HEAD` file.
+fn head_of(at: &Path) -> Option<String> {
+    let said = std::fs::read_to_string(at.join(".git")).ok()?;
+    let own = said.trim().strip_prefix("gitdir: ")?.to_owned();
+    let head = std::fs::read_to_string(at.join(own).join("HEAD")).ok()?;
+    Some(head.trim().to_owned()).filter(|h| !h.contains(' '))
 }
 
 // Whether the tree at `at` was brought to `commit` with nothing of its last holder left: no edit, no untracked or ignored file, no
