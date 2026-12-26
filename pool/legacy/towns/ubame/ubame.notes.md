@@ -4,7 +4,7 @@
 easternmost of Moriguchi's five counties and the one the road from the Kitsune Mori arrives in.
 Canon: `l7r.md`, "The Kurogi and the dynasty province of Moriguchi". Its magistrate is Bayushi no
 Daika Koharu, whose compound is the separate Mode A sheet
-[`pool/magistracies/ubame-magistracy/ubame-magistracy.svg`](../../../pool/magistracies/ubame-magistracy/ubame-magistracy.svg).
+[`pool/magistracies/ubame-magistracy/ubame-magistracy.svg`](../../../magistracies/ubame-magistracy/ubame-magistracy.svg).
 
 **Why it exists**: the GM asked for a third pool town to test the placement algorithms and the
 automated checks on fresh geometry. It is deliberately the third **combination** - Hoshizora is
@@ -97,7 +97,7 @@ invisible. On Ubame the wind is the default NW monsoon (downwind = SE) while the
   quench trough, slag heap, stacked bar iron. Ubame follows the **Japanese two-site** tatara/okaji
   split rather than the Chinese adjacent-hearth arrangement, and that divergence is disclosed with
   its reason: dispersed fuel forces two sites. Full grounding in
-  [`research/contents.json#trades-and-services`](../../../research/contents.json#trades-and-services).
+  [`research/contents.json#trades-and-services`](../../../../research/contents.json#trades-and-services).
 
 ## The potters' kiln works and the two carts (GM, 2026-08-17)
 

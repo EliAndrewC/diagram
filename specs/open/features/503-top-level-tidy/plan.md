@@ -179,23 +179,7 @@ requirements stand in its parts.
 3. **What it must run before.** the criteria's check, T77
 4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
 
-### T101 repair r725 (snapshot check-4060 red in rust/gate/crates/plan test, develop red there alone: a test that failed for one hour of each day)
-
-- **Serves**: no requirement of 503. It is a repair of develop's own red, kept under T101 because a repair's section wants an open plan: the red
-  test is standalone S1103's and its file was last changed by S164, both closed, and T101's is the latest commit of a feature's task in that crate.
-- **The cause**: `a_tooling_task_is_asked_four_items_and_no_part_b` (`rust/gate/crates/plan/src/plan/approach/tests.rs`) asks that a message charging
-  T02 does not hold `T01`. The message also holds the time it was written, `(2026-12-26T01:12Z)`, taken from the clock, and from 01:00 to 01:59
-  UTC a time reads `T01:`. The product is right: it charged T02 alone. The test was wrong in that hour and green in the other 23.
-- **The fix**: the test hands `owe_all` a fixed time, which the function already takes, and the time is in the 01 hour, so the case that failed is
-  the one now run each time. It asks for the section's whole heading, `### T02 part B (2026-12-26T01:12Z)`, which names every task charged, so a
-  T01 charged beside T02 still fails it. No product code changes.
-- **Every other site**: observed 2026-12-25, method: `git grep` over `rust/` for each `contains("T<nn>")` with a number from 00 to 23, those that ask an
-  absence read against what writes their text. No other asks it of a text holding the clock's time: they read task files, plan sections and
-  fixtures, or a message whose time is fixed. An id held in a variable is outside that search.
-  One in the same file asked the presence of `T01` in such a message, so in that hour it would pass whoever was charged: it now asks `T01 owes`.
-
-Questions taken out: Move - the repair moves and renames nothing; T101's answers stand in `tasks/closed/F503.T101.md`.
-
+<!-- plan-archive: T101 to T101 moved to plan-done.md, 2026-12-26 (feature 375 FR-044) -->
 ### T101 Approach (repair r725, checklist part A)
 
 1. **The goal, in the world.** Develop is green at every hour, and the promotion is no longer held by the time of day.

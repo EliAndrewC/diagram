@@ -193,6 +193,12 @@
       ],
       "T14": [
         "plan-done/033-T09-T14.md"
+      ],
+      "T101": [
+        "plan-done/034-T54-T101.md"
+      ],
+      "T54": [
+        "plan-done/034-T54-T101.md"
       ]
     },
     "tasks-done.md": {
@@ -402,7 +408,8 @@
       "plan-done/030-T33-T36.md",
       "plan-done/031-T42-T43.md",
       "plan-done/032-T20-T46.md",
-      "plan-done/033-T09-T14.md"
+      "plan-done/033-T09-T14.md",
+      "plan-done/034-T54-T101.md"
     ],
     "tasks-done.md": [
       "tasks-done/004-T27-T27.md",
