@@ -65,6 +65,11 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `filing_wakes_nobody`: a finding of the watchdog whose only answer is a filing, a slow hook or a tool built needlessly, wakes nobody. It is
   left at once for promotion's runner, which after the next batch notes it in the open task that holds it, or files one; a filing refused is
   said once a day. No escape.
+- `desk_answers_first`: what would wake the session, the lane's lines and the watchdog's findings, goes at once to a headless helper
+  (`session-desk`) that does it and reports once. A report's `GM:` or `SESSION:` line wakes the session; any other wakes nobody. An ask no helper
+  answered, for want of one, by its death or past 30 minutes (GUESS), wakes it as it stood, and so does one past three helpers at work (GUESS).
+  An owed agent's start, a question of the GM's not put to them and a lost priority of theirs skip the desk. `make desk ASK=` lays an ask, `EVERY=<file>` one
+  each 30 minutes. No escape: `run-dispatch` at `session` turns it off.
 - `watchdog_guarded`: a second waiter of the coordinator's hooks, one by its lock, wakes the session once no watchdog has run for 3
   minutes, whatever the reason, then every 10, till one runs. A stop is quiet for its `FOR=<minutes>` alone: 10 by default (GUESS),
   120 at most (GUESS). New code is taken up by `make watchdog-restart`, never by a stop. No escape: a new stop names a new time.

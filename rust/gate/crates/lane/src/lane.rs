@@ -30,7 +30,7 @@ use crate::supervised::Which;
 use crate::wake;
 use crate::watchdog::apart;
 
-const USAGE: &str = "usage: l7r-gate lane status|start [--tier lane|check]|stop [--now] [--tier lane|check]|wait|watchdog [stop|restart|report|turns|slow-run]|hold|release|end|eject|develop-fix|quiet-job|specs-move quiet|specs-move put|run-stop|restart-override|restart-reviews|segment|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start [TIER=lane|check], make lane-stop [NOW=1] [TIER=lane|check], make lane-wait, make watchdog, make watchdog-stop REASON= [FOR=], make watchdog-restart, make watchdog-report, make slow-run [RUN=], make session-turns [DAYS=], make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make develop-fix C= BATCH= CRATE= REASON=, make quiet-job SCRIPT= WHAT=, make specs-move QUIET=1, make specs-move PUT=1, make restart-override T= F= REASON=, make restart-reviews, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review, make status-line [DRAFT=<file>], scripts/statusline-segment)\n";
+const USAGE: &str = "usage: l7r-gate lane status|start [--tier lane|check]|stop [--now] [--tier lane|check]|wait|watchdog [stop|restart|report|turns|slow-run]|hold|release|end|eject|develop-fix|quiet-job|desk|specs-move quiet|specs-move put|run-stop|restart-override|restart-reviews|segment|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start [TIER=lane|check], make lane-stop [NOW=1] [TIER=lane|check], make lane-wait, make watchdog, make watchdog-stop REASON= [FOR=], make watchdog-restart, make watchdog-report, make slow-run [RUN=], make session-turns [DAYS=], make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make develop-fix C= BATCH= CRATE= REASON=, make quiet-job SCRIPT= WHAT=, make desk ASK=|EVERY=, make specs-move QUIET=1, make specs-move PUT=1, make restart-override T= F= REASON=, make restart-reviews, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review, make status-line [DRAFT=<file>], scripts/statusline-segment)\n";
 
 // The coordinator watchdog's verbs: the watch itself, one read of its own that it asks of a child of its program, its stop with the
 // session's reason, its restart, the share of its wakes acted on, and the session's turns a day.
@@ -155,6 +155,11 @@ pub(crate) fn cli_in(
         }),
         // a fix of what turns promotion's batches red put onto develop at once, `make develop-fix C= BATCH= CRATE= REASON=`
         ["develop-fix"] => in_clone(&|c| develop_fix::cli(c, cwd, exe, env, (start_s, stop_s))),
+        // an ask for the session's helper, `make desk ASK= | EVERY=`
+        ["desk"] => in_clone(&|c| {
+            let asked = [env("ASK"), env("EVERY")];
+            crate::watchdog::desk::cli(c, cwd, asked, hold::now())
+        }),
         // a script run apart from the session, `make quiet-job SCRIPT= WHAT=`, and that job itself
         ["quiet-job"] => in_clone(&|c| {
             let asked = (env("SCRIPT"), env("WHAT"));

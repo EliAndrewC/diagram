@@ -20,6 +20,7 @@
 // - A held tree with nothing left in it, whose builder ended with its report written or whose repair is closed, is freed by the
 //   watch itself, which then goes on ([`heal`]).
 // - A finding whose only answer is a filing is left for promotion's runner to file, and the watch goes on ([`filing`]).
+// - What would wake the session goes to a helper first, and wakes it only with news, what it alone can do, or no answer ([`desk`]).
 // - One runs for a clone: its lock ([`l7r_lane::lane_wake::WATCHDOG_LOCK`]) refuses a second, and the pool-idle Stop reads the
 //   lock as a sign that something will wake the session.
 //
@@ -39,6 +40,7 @@ use crate::dispatch::run::refused;
 use crate::{locks, real, turns};
 
 pub mod apart;
+pub mod desk;
 pub mod disk;
 pub mod filing;
 pub mod find;
@@ -104,6 +106,8 @@ pub struct Watch<'a> {
     // Frees the trees that can be freed and gives one line for each ([`heal`]). Every check calls it, whether the session is idle
     // or not.
     pub heal: &'a dyn Fn() -> Vec<Value>,
+    // One step of the desk ([`desk::step`]) at this time on these findings: what wakes the session. The stand-in asks none.
+    pub desk: &'a dyn Fn(f64, Vec<Finding>) -> Result<Vec<Finding>, String>,
     // Whether this is the stall watchdog's stand-in, which wakes no session.
     pub unattended: bool,
 }
@@ -167,7 +171,7 @@ fn said(found: &[Finding]) -> Vec<Value> {
 //
 // - a stop was recorded since it started;
 // - a restart was ([`restart`]), its line then [`restart::TAKEN`];
-// - the wait's step wakes, its lines given at once ([`find::LANE`]);
+// - the wait's step wakes, its lines given at once ([`find::LANE`]), or the desk does with what its helper reports ([`desk`]);
 // - a session's own watchdog asks the stand-in for its lock; or
 // - a finding holds and the session has been inactive for `idle_s`. The stand-in hands such a finding on ([`hand_on`]) and
 //   watches on.
@@ -199,25 +203,16 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
         let idle = || (w.active)().map(|t| (now - t).max(0.0));
         // a runner's stop that only says again what a wake already said wakes no one
         let lines = unsaid(w.common, (w.lane)()?.unwrap_or_default());
-        if !lines.is_empty() {
-            let line = lines.join("\n");
-            let said =
-                [json!({"kind": find::LANE, "line": line, "evidence": {"lines": lines.len()}})];
-            record(
-                w.common,
-                &json!({"utc": stamp(now), "t": now, "event": "wake", "idle_s": idle(), "found": said}),
-            )?;
-            // the lines below do not open with `watchdog: `, so this one goes ahead of them: a reader who picks out only the
-            // `watchdog: ` lines would otherwise see nothing but the restart
-            let opening = format!(
-                "watchdog: woke on the lane's owed line(s) - the {} below, each opening \"lane:\"",
-                lines.len()
-            );
-            return Ok([opening]
-                .into_iter()
-                .chain(lines)
-                .chain([RESTART.to_owned()])
-                .collect());
+        let owed = (!lines.is_empty()).then(|| Finding {
+            kind: find::LANE,
+            line: lines.join("\n"),
+            evidence: json!({"lines": lines.len()}),
+        });
+        if !w.unattended {
+            let woke = (w.desk)(now, owed.into_iter().collect())?;
+            if !woke.is_empty() {
+                return woken(w.common, now, idle(), woke);
+            }
         }
         if now - checked < w.every_s {
             continue;
@@ -240,14 +235,39 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
             hand_on(w.common, now, &found)?;
             continue;
         }
-        record(
-            w.common,
-            &json!({"utc": stamp(now), "t": now, "event": "wake", "idle_s": idle, "found": said(&found)}),
-        )?;
-        let mut out: Vec<String> = found.into_iter().map(|f| f.line).collect();
-        out.push(RESTART.to_owned());
-        return Ok(out);
+        let woke = (w.desk)(now, found)?;
+        if !woke.is_empty() {
+            return woken(w.common, now, idle, woke);
+        }
     }
+}
+
+// The wake's line written at `now`, and the lines `found` wakes the session with.
+fn woken(
+    common: &Path,
+    now: f64,
+    idle: Option<f64>,
+    found: Vec<Finding>,
+) -> Result<Vec<String>, String> {
+    record(
+        common,
+        &json!({"utc": stamp(now), "t": now, "event": "wake", "idle_s": idle, "found": said(&found)}),
+    )?;
+    desk::told(common);
+    let mut out = Vec::new();
+    for f in found {
+        if f.kind == find::LANE {
+            // these lines do not open with `watchdog: `, so this one goes ahead of them: a reader who picks out only the
+            // `watchdog: ` lines would otherwise see nothing but the restart
+            out.push(format!(
+                "watchdog: woke on the lane's owed line(s) - the {} below, each opening \"lane:\"",
+                f.line.lines().count()
+            ));
+        }
+        out.extend(f.line.lines().map(str::to_owned));
+    }
+    out.push(RESTART.to_owned());
+    Ok(out)
 }
 
 // The lines `got` of the wait's step, without each runner stop that repeats a line some wake of this log already said
@@ -618,6 +638,14 @@ fn watched(
             heal: &|| {
                 let at = (now(), k.orphan_s, proc.as_path());
                 live.heal(at, &heal::clean, &release)
+            },
+            desk: &|at, found| {
+                let desk = desk::Desk {
+                    common,
+                    proc: proc.as_path(),
+                    start: &|prompt| desk::live(common, env, prompt),
+                };
+                desk::step(&desk, at, found)
             },
             unattended,
         };

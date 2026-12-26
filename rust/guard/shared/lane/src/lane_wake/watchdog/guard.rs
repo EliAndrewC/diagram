@@ -93,7 +93,7 @@ pub enum Why {
 // the first.
 #[must_use]
 pub fn why(common: &Path, up: Option<f64>) -> (Why, Option<f64>) {
-    let own = |l: &Value| l[UNATTENDED] != true;
+    let own = |l: &Value| l[UNATTENDED] != true && l[super::DESK] != true;
     let ends = |l: &Value| ["start", "wake", "stop"].iter().any(|e| l["event"] == *e);
     let time = |l: &Value| l["t"].as_f64().unwrap_or_default();
     let Some(last) = newest(common, &|l| own(l) && ends(l)) else {

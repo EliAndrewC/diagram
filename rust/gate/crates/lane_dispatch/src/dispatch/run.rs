@@ -837,7 +837,8 @@ pub const CGROUP: &str = "LANE_RUN_CGROUP";
 // Whether the container has room in memory for one more builder (`l7r_gate_memory::mem_limit::start_room`), by the figures the clone of
 // `common` records (`l7r_lane::tiers::start_room`), read at each ask. Its cgroup is read in the gate's own program alone, or a test
 // would pass or fail by what else the machine does.
-pub(crate) fn room(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
+#[must_use]
+pub fn room(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> bool {
     room_for(common, env, 1)
 }
 
