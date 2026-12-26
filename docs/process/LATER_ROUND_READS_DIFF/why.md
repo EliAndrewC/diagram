@@ -49,9 +49,10 @@ that accepts, finds a process fault or directs the close. Without that condition
 NOT-REVIEWABLE at round 1 means the substance was never read, so the next dispatch passes as written and stays round 1. At a later round
 there was an earlier reading to compare with, so the dispatch is rewritten and keeps its number.
 
-`full_read_escapes` is for a spec so changed that a diff misleads, such as one restructured. `verdict` answers
-the escape before either of the two other holds is asked, so it skips both the search for old values and the round cap. No reason for
-that is recorded. The snapshot is still taken, so the round after it has a base. The round keeps its number, or opens a new pass where
-the last one was accepted. A reason is two words and eight characters or more, `GUARD_ESCAPE_STATES_REASON`'s floor for every guard's escape, a
+`full_read_escapes` is for a spec so changed that a diff misleads, such as one restructured. The two other
+holds are asked of it as of any later round, each with its own escape: a full reading is the dearest kind of round, so it is the worst one
+to spend on text left stale, and one that was not counted would let a review go on past its cap. The snapshot is still taken, so the
+round after it has a base. The round takes the next number, or opens a new pass where the last one was accepted. Where no snapshot
+stands it is round 1, and nothing is searched. A reason is two words and eight characters or more, `GUARD_ESCAPE_STATES_REASON`'s floor for every guard's escape, a
 ruling, not measured; a shorter one is refused as none. It is logged. For anything less than a whole reading, send the dispatch
 plainly and let it be rewritten.

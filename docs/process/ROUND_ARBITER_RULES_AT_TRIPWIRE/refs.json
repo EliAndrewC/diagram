@@ -138,6 +138,10 @@
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
       "file": "rust/guard/shared/check_rounds/src/checks/arbiter.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped"
     },

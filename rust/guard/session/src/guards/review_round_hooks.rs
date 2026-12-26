@@ -636,29 +636,78 @@ fn refused(rule: &str, detail: impl Into<String>, text: String) -> Outcome {
     }
 }
 
-fn accepted_pass(input: &Value, feature: &str, spec_md: &Path, root: &Path, state: &Path) -> bool {
-    let (text, word) = previous_verdict(field(input, "transcript_path"), feature);
-    let word = if text.is_empty() {
-        let entry = review_history(spec_md);
-        if entry.is_empty() {
-            String::new()
-        } else {
-            verdict_of(&entry)
+// What a dispatch of a spec review is counted as, and the verdict it follows.
+struct Turn {
+    verdict: String,
+    // Where `verdict` was found: `transcript`, `history` or nowhere.
+    from: &'static str,
+    // No reading of the substance stands yet: this dispatch is round 1 as written, and there is nothing to hold it by.
+    first: bool,
+    new_pass: bool,
+    round_no: u64,
+    pass_no: u64,
+}
+
+// PROCESS: LATER_ROUND_READS_DIFF.pass_restarted
+fn turn_of(input: &Value, feature: &str, root: &Path, dirs: (&Path, &Path, &Path)) -> Turn {
+    let (feature_dir, state, snap) = dirs;
+    let (mut verdict, mut word) = previous_verdict(field(input, "transcript_path"), feature);
+    let mut from = if verdict.is_empty() { "" } else { "transcript" };
+    if verdict.is_empty() {
+        verdict = review_history(&feature_dir.join("spec.md"));
+        if !verdict.is_empty() {
+            from = "history";
+            word = verdict_of(&verdict);
         }
+    }
+    let pass = read_pass(state);
+    let prev_round = read_round(state).max(1);
+    let unread = word == "NOT-REVIEWABLE" && prev_round <= 1;
+    let new_pass = word == "FAITHFUL"
+        || !checks::arbiter::closed(root, &spec_cap_prefix(feature, pass), None).is_empty()
+        || closed::since(root, feature, pass, (snap, feature_dir));
+    let first = unread || !snap.is_dir();
+    let round_no = if new_pass || first {
+        1
+    } else if word == "NOT-REVIEWABLE" {
+        prev_round
     } else {
-        word
+        prev_round + 1
     };
-    word == "FAITHFUL"
-        || spec_md.parent().is_some_and(|dir| {
-            closed::since(
-                root,
-                feature,
-                read_pass(state),
-                (&state.join("snapshot"), dir),
-            )
-        })
-        || !checks::arbiter::closed(root, &spec_cap_prefix(feature, read_pass(state)), None)
-            .is_empty()
+    Turn {
+        verdict,
+        from,
+        first,
+        new_pass,
+        round_no,
+        pass_no: pass + u64::from(new_pass),
+    }
+}
+
+// The two holds that a later round meets, rewritten or read whole: the search for old values, then the round cap. What the search
+// left, and the log's note of the escapes that opened them; or the refusal.
+// PROCESS: STALE_TERMS_SEARCHED.searched_before_sent
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
+fn holds(
+    prompt: &str,
+    feature: &str,
+    root: &Path,
+    dirs: (&Path, &Path),
+    turn: &Turn,
+    ctx: &Ctx,
+) -> Result<(stale::Search, String), Box<Outcome>> {
+    let search = stale::stale_check(prompt, feature, root, dirs, ctx)?;
+    let mut note = search.note();
+    let held = spec_cap_refusal(root, feature, turn.round_no, turn.pass_no);
+    if !held.is_empty() {
+        let why = reason(prompt, ARBITER_TOKEN);
+        if !enough(&why) {
+            let detail = format!("{feature} round {}", turn.round_no);
+            return Err(Box::new(refused("spec-round-cap", detail, held)));
+        }
+        note = format!("{note} {ARBITER_TOKEN}: {why}");
+    }
+    Ok((search, note))
 }
 
 fn first_chars(text: &str, n: usize) -> String {
@@ -667,7 +716,6 @@ fn first_chars(text: &str, n: usize) -> String {
 
 // PROCESS: LATER_ROUND_READS_DIFF.later_round_rewritten
 // PROCESS: LATER_ROUND_READS_DIFF.routed_to_verify
-// PROCESS: LATER_ROUND_READS_DIFF.pass_restarted
 fn later_round(
     input: &Value,
     ti: &Value,
@@ -678,61 +726,26 @@ fn later_round(
     ctx: &Ctx,
 ) -> Outcome {
     let (feature_dir, state, snap) = dirs;
-    let spec_md = feature_dir.join("spec.md");
-    let (mut text, mut word) = previous_verdict(field(input, "transcript_path"), feature);
-    let mut from = if text.is_empty() { "" } else { "transcript" };
-    if text.is_empty() {
-        text = review_history(&spec_md);
-        if !text.is_empty() {
-            from = "history";
-            word = verdict_of(&text);
-        }
-    }
-    let prev_round = Some(read_round(state)).filter(|r| *r > 0).unwrap_or(1);
-    if word == "NOT-REVIEWABLE" && prev_round <= 1 {
+    let turn = turn_of(input, feature, root, dirs);
+    if turn.first {
         return Outcome {
             answer: vec![kept(feature_dir, state, 1, None)],
             ..outcome("permitted", "first-reading-after-not-reviewable", feature)
         };
     }
-    let search = match stale::stale_check(prompt, feature, root, (feature_dir, snap), ctx) {
-        Ok(search) => search,
+    let (search, note) = match holds(prompt, feature, root, (feature_dir, snap), &turn, ctx) {
+        Ok(open) => open,
         Err(held) => return *held,
     };
-    let mut note = search.note();
+    let round_no = turn.round_no;
     let frozen = group_of(&REQUEST_AT, prompt);
     let (diff, named) = what_changed(state, feature_dir, frozen.is_some());
-    let closed = !checks::arbiter::closed(root, &spec_cap_prefix(feature, read_pass(state)), None)
-        .is_empty();
-    let new_pass = word == "FAITHFUL"
-        || closed
-        || closed::since(root, feature, read_pass(state), (snap, feature_dir));
-    let round_no = if new_pass {
-        1
-    } else if word == "NOT-REVIEWABLE" {
-        prev_round
-    } else {
-        prev_round + 1
-    };
-    let pass_no = read_pass(state) + u64::from(new_pass);
-    let held = spec_cap_refusal(root, feature, round_no, pass_no);
-    if !held.is_empty() {
-        let why = reason(prompt, ARBITER_TOKEN);
-        if !enough(&why) {
-            return refused(
-                "spec-round-cap",
-                format!("{feature} round {round_no}"),
-                held,
-            );
-        }
-        note = format!("{note} {ARBITER_TOKEN}: {why}");
-    }
     let new_prompt = preamble(
         feature,
         round_no,
-        new_pass,
-        &text,
-        from,
+        turn.new_pass,
+        &turn.verdict,
+        turn.from,
         &diff,
         frozen.as_deref(),
     ) + prompt;
@@ -743,7 +756,7 @@ fn later_round(
     let rule = search.rule(&note);
     let mut answer = vec![Answer::Rewrite(updated), Answer::Notice(context)];
     answer.extend(search.notice(feature));
-    answer.push(kept(feature_dir, state, round_no, Some(pass_no)));
+    answer.push(kept(feature_dir, state, round_no, Some(turn.pass_no)));
     Outcome {
         answer,
         ..outcome(
@@ -767,9 +780,11 @@ fn plan_gate_outcome(prompt: &str, root: &Path, here: Option<&Path>, ctx: &Ctx) 
     Some(refused("plan-round-cap", first, held))
 }
 
+// A FULL READING IS A ROUND LIKE ANY OTHER: the escape opens the rewrite alone. It is counted, and it meets the search and the cap;
+// uncounted, a run of full readings would never reach the cap.
 // PROCESS: LATER_ROUND_READS_DIFF.full_read_escapes
-fn escaped(input: &Value, prompt: &str, feature: &str, root: Option<&Path>) -> Outcome {
-    let why = reason(prompt, TOKEN);
+fn escaped(input: &Value, prompt: &str, feature: &str, root: Option<&Path>, ctx: &Ctx) -> Outcome {
+    let mut why = reason(prompt, TOKEN);
     if !enough(&why) {
         return refused(
             &format!("{TOKEN}-no-reason"),
@@ -782,14 +797,19 @@ fn escaped(input: &Value, prompt: &str, feature: &str, root: Option<&Path>) -> O
         let feature_dir = l7r_records::features::spec_dir::dir(root, feature);
         if !feature.is_empty() && feature_dir.is_dir() {
             let state = rounds_home(root).join("review-round").join(feature);
-            answer.push(
-                if accepted_pass(input, feature, &feature_dir.join("spec.md"), root, &state) {
-                    kept(&feature_dir, &state, 1, Some(read_pass(&state) + 1))
-                } else {
-                    let round_no = Some(read_round(&state)).filter(|r| *r > 0).unwrap_or(1);
-                    kept(&feature_dir, &state, round_no, None)
-                },
-            );
+            let snap = state.join("snapshot");
+            let turn = turn_of(input, feature, root, (&feature_dir, &state, &snap));
+            if !turn.first {
+                match holds(prompt, feature, root, (&feature_dir, &snap), &turn, ctx) {
+                    Ok((search, note)) => {
+                        why += &format!(" [{feature} round {}]{note}", turn.round_no);
+                        answer.extend(search.notice(feature));
+                    }
+                    Err(held) => return *held,
+                }
+            }
+            let pass = turn.new_pass.then_some(turn.pass_no);
+            answer.push(kept(&feature_dir, &state, turn.round_no, pass));
         }
     }
     Outcome {
@@ -824,7 +844,7 @@ pub(crate) fn verdict(input: &Value, tool: &str, clone: &str, ctx: &Ctx) -> Opti
     }
     let feature = feature_of(prompt);
     if prompt.contains(TOKEN) {
-        return Some(escaped(input, prompt, &feature, root));
+        return Some(escaped(input, prompt, &feature, root, ctx));
     }
     let Some(root) = root.filter(|r| {
         !feature.is_empty() && l7r_records::features::spec_dir::dir(r, &feature).is_dir()

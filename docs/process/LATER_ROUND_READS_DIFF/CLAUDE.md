@@ -20,4 +20,5 @@ The guard `review-round-hooks` acts on every dispatch of `spec-fidelity` or its 
 - `pass_restarted`: after a FAITHFUL, a closing ruling of the round arbiter, or the session's close that such a ruling backs, the next
   dispatch is round 1 of a new pass. A first reading returned NOT-REVIEWABLE is read whole again.
 - `full_read_escapes`: `REVIEW_ROUND_OK="<reason>"` in the prompt passes the dispatch as written, for a deliberate full reading. With no
-  reason it is refused.
+  reason it is refused. It opens the rewrite alone: the round is counted, searched for old values and held at the round cap as any
+  later round is.

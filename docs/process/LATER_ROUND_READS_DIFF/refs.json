@@ -131,6 +131,7 @@
     "rust/guard/session/src/guards/review_round_hooks/cycle_tests.rs",
     "rust/guard/session/src/guards/review_round_hooks/refused_tests.rs",
     "rust/guard/session/src/guards/review_round_hooks/tests.rs",
+    "rust/guard/session/src/guards/review_round_hooks/tests/rounds.rs",
     "rust/guard/session/src/guards/review_round_hooks/tree_tests.rs",
     "rust/guard/session/src/guards/review_round_hooks/unheld.rs",
     "rust/guard/session/src/guards/review_round_hooks/unheld_tests.rs",
@@ -140,6 +141,14 @@
     {
       "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
       "name": "S1376"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
+      "name": "S1377"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
+      "name": "S1465"
     },
     {
       "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
@@ -212,6 +221,10 @@
     {
       "file": "docs/process/LATER_ROUND_READS_DIFF/ident.json",
       "name": "S1376"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/ident.json",
+      "name": "S1377"
     },
     {
       "file": "docs/process/LATER_ROUND_READS_DIFF/measurements.jsonl",
@@ -438,6 +451,10 @@
     {
       "file": "rust/guard/session/src/guards/review_round_hooks/tests.rs",
       "rule": "LATER_ROUND_READS_DIFF.verdict_recovered"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/tests/rounds.rs",
+      "rule": "LATER_ROUND_READS_DIFF.full_read_escapes"
     },
     {
       "file": "rust/guard/session/src/guards/review_round_hooks/tree_tests.rs",

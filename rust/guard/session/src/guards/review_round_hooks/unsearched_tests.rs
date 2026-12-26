@@ -86,3 +86,21 @@ fn a_clean_search_says_nothing() {
     assert_eq!(o.rule, "mode-3-preamble");
     assert!(!notices(&o).contains("NOT searched"));
 }
+
+// Catches a full reading sent unsearched with nothing said of it.
+#[test]
+fn a_full_reading_that_was_not_searched_is_told_so() {
+    // Asserts STALE_TERMS_SEARCHED.searched_before_sent.
+    let d = world("unsearched-full");
+    spec("MODE 2 of specs/open/features/301-x", &d, &plain(&d));
+    let said = Said {
+        code: 75,
+        out: String::new(),
+        err: String::new(),
+    };
+    let full =
+        "MODE 2 of specs/open/features/301-x REVIEW_ROUND_OK=\"restructured, read it whole\"";
+    let o = spec(full, &d, &searching(&d, &said));
+    assert_eq!((o.event, o.rule.as_str()), ("escaped", "review-round-ok"));
+    assert!(notices(&o).contains("NOT searched") && o.detail.contains("unsearched: "));
+}

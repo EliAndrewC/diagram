@@ -101,3 +101,12 @@
   compared, since the work trees that share a snapshot write their files at different times.
 - **Taken**: `unheld_named`, a digest of each such file kept beside the snapshot and its path given after the diff.
 - **Reopens**: a later round whose list of such files is so long that the reviewer passes over the one that mattered.
+
+## A full reading meets the search and the cap (2026-12-26, S1377, S1465)
+
+- **Weighed**: the escape answered before the two other holds, its round keeping its number, against one that opens the rewrite alone. No
+  reason for the first was recorded, and any number of full readings could pass after round five.
+- **Rejected**: the cap asked with the round not counted: one ruling to continue would then let every later full reading through.
+- **Taken**: `full_read_escapes` - a full reading takes the next number, is searched, and is held at the cap. `STALE_TERMS_OK` and
+  `ARBITER_OK` open those two, beside `REVIEW_ROUND_OK` in the same prompt.
+- **Reopens**: a first reading of a new document, such as a feature's first plan, held at the cap for the rounds its spec took.

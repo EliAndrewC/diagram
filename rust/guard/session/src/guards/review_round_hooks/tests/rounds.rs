@@ -376,3 +376,62 @@ fn t87_s_five_rounds_count_through_their_clears() {
     l7r_records::features::testkit::review(&dir, rows.to_string());
     assert_eq!((plan_rounds(&dir, "T87"), plan_rounds(&dir, "T14")), (1, 1));
 }
+
+const FULL: &str =
+    "MODE 2 of specs/open/features/301-x REVIEW_ROUND_OK=\"restructured, read it whole\"";
+
+#[test]
+fn a_full_reading_past_the_cap_waits_for_the_arbiter() {
+    // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
+    // Asserts LATER_ROUND_READS_DIFF.full_read_escapes.
+    let d = world("full-cap");
+    let c = plain(&d);
+    let round = || std::fs::read_to_string(round_file(&d, "301-x")).unwrap();
+    spec("MODE 2 of specs/open/features/301-x", &d, &c);
+    std::fs::write(round_file(&d, "301-x"), "4\n").unwrap();
+    // A full reading is a round of its pass, so a run of them reaches the cap.
+    let o = spec(FULL, &d, &c);
+    assert_eq!((o.event, o.rule.as_str()), ("escaped", "review-round-ok"));
+    assert_eq!(round(), "5\n");
+    let o = spec(FULL, &d, &c);
+    assert_eq!(o.rule, "spec-round-cap");
+    assert!(refused(
+        &o,
+        "make arbiter-bundle TRIGGER=\"round:spec-fidelity|301-x#1@6"
+    ));
+    assert_eq!(round(), "5\n");
+    // The cap's own escape opens it, and the dispatch still goes out as written.
+    let both = format!("{FULL} ARBITER_OK=\"the fixture cannot build it\"");
+    let o = spec(&both, &d, &c);
+    assert_eq!(o.rule, "review-round-ok");
+    assert!(o.detail.contains("read it whole") && o.detail.contains("ARBITER_OK: the fixture"));
+    assert!(o.detail.contains("[301-x round 6]"));
+    assert!(rewrite_of(&o).is_none());
+    assert_eq!(round(), "6\n");
+    // One ruling to continue lifts the cap by one full reading, not by any number of them.
+    std::fs::write(round_file(&d, "301-x"), "5\n").unwrap();
+    ruled(&d, &["round:spec-fidelity|301-x#1@6:continue"]);
+    assert_eq!(spec(FULL, &d, &c).rule, "review-round-ok");
+    assert_eq!(spec(FULL, &d, &c).rule, "spec-round-cap");
+}
+
+#[test]
+fn a_full_reading_is_searched_for_old_values_first() {
+    // Asserts STALE_TERMS_SEARCHED.searched_before_sent.
+    // Asserts STALE_TERMS_SEARCHED.reason_passes.
+    let d = world("full-stale");
+    let c = ctx(&d, "2\nthe rendered lines", NO_ACTIVE);
+    // Nothing stands to compare a first reading with, so it is not searched.
+    assert_eq!(spec(FULL, &d, &c).rule, "review-round-ok");
+    let o = spec(FULL, &d, &c);
+    assert_eq!(o.rule, "stale-terms");
+    assert!(refused(&o, "the rendered lines"));
+    let round = std::fs::read_to_string(round_file(&d, "301-x")).unwrap();
+    assert_eq!(round, "1\n");
+    let both = format!("{FULL} STALE_TERMS_OK=\"it describes the proposal\"");
+    let o = spec(&both, &d, &c);
+    assert_eq!(o.rule, "review-round-ok");
+    assert!(o
+        .detail
+        .contains("STALE_TERMS_OK: it describes the proposal"));
+}

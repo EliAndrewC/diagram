@@ -51,6 +51,10 @@
     },
     {
       "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: STALE_TERMS_SEARCHED.searched_before_sent"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
       "citation": "// PROCESS: `LATER_ROUND_READS_DIFF`, `STALE_TERMS_SEARCHED`"
     },
     {
@@ -100,11 +104,20 @@
     "rust/guard/session/src/guards/review_round_hooks.rs",
     "rust/guard/session/src/guards/review_round_hooks/stale.rs",
     "rust/guard/session/src/guards/review_round_hooks/tests.rs",
+    "rust/guard/session/src/guards/review_round_hooks/tests/rounds.rs",
     "rust/guard/session/src/guards/review_round_hooks/unsearched_tests.rs",
     "scripts/make/record.mk",
     "tests/hooks/test-review-round-hooks.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "S1377"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "S1465"
+    },
     {
       "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
       "name": "S1762"
@@ -184,6 +197,10 @@
     {
       "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
       "name": "tests/hooks/test-review-round-hooks.sh"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
+      "name": "S1465"
     },
     {
       "file": "docs/process/STALE_TERMS_SEARCHED/measurements/results/2026-12-24T20-34-03Z/commands.txt",
@@ -300,6 +317,10 @@
       "rule": "STALE_TERMS_SEARCHED.touched_words_alone"
     },
     {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "rule": "STALE_TERMS_SEARCHED.searched_before_sent"
+    },
+    {
       "file": "rust/guard/session/src/guards/review_round_hooks/stale.rs",
       "rule": "STALE_TERMS_SEARCHED.reason_passes"
     },
@@ -313,6 +334,14 @@
     },
     {
       "file": "rust/guard/session/src/guards/review_round_hooks/tests.rs",
+      "rule": "STALE_TERMS_SEARCHED.searched_before_sent"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/tests/rounds.rs",
+      "rule": "STALE_TERMS_SEARCHED.reason_passes"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/tests/rounds.rs",
       "rule": "STALE_TERMS_SEARCHED.searched_before_sent"
     },
     {

@@ -103,3 +103,9 @@
   counted. Of an id in two files the longer text is the requirement, so a section moved whole to a part is not rewritten.
 - **Rejected**: each file compared with itself alone: the criteria stand in `spec.md` and the requirements in the parts.
 - **Reopens**: criteria named for a requirement only moved or wrapped again.
+
+## A full reading is searched too (2026-12-26, S1465, built in S1377)
+
+- **Weighed**: the code brought to the text, as the close-out of 526 T48 settled: a round sent on `REVIEW_ROUND_OK` was never searched.
+- **Taken**: `searched_before_sent` holds a full reading as any later round. `STALE_TERMS_OK` beside the other escape sends it.
+- **Reopens**: full readings refused again and again for old values they were sent to judge.
