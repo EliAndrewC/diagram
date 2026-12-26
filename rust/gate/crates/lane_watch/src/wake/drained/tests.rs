@@ -116,13 +116,16 @@ fn the_drain_is_said_once_a_main_the_wait_did_not_start_idle_over() {
     let at_main = || Some(main.clone());
     let busy = || None;
     // idle over the same main as the wait started: the session has seen it
-    let seen = Seen::start(Some(&at_main));
+    let mut seen = Seen::start(Some(&at_main));
     assert_eq!(seen.poll(&at_main), None);
     assert_eq!(seen.poll(&busy), None);
     // not idle as it started, idle now
-    let seen = Seen::start(Some(&busy));
+    let mut seen = Seen::start(Some(&busy));
     let said = seen.poll(&at_main).unwrap();
     assert!(said.contains("origin/main (cccccccccc)"), "{said}");
+    // the watch steps on, and the same drain is not said to it again; the next main's is
+    assert_eq!(seen.poll(&at_main), None);
+    assert!(seen.poll(&|| Some("dddddddddddd".to_owned())).is_some());
     // no seam at the start reads as not idle
     assert!(Seen::start(None).poll(&at_main).is_some());
 }

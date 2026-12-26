@@ -354,6 +354,9 @@ fn a_newly_offered_name_is_said_once_it_has_stood_its_grace() {
     assert_eq!(seen.poll(&o, 620.0), None);
     let said = seen.poll(&o, 630.0).unwrap();
     assert_eq!(said, "lane: make builder-next offers 468 T2 with no builder in flight (10 minutes; as this wait started it offered 468 T1) - make builder-next names it");
+    // a watch that goes on is told the next one, and neither again while it stands
+    assert!(seen.poll(&o, 1220.0).unwrap().contains("offers 468 T3"));
+    assert_eq!(seen.poll(&o, 1225.0), None);
     // a wait that asked nothing at its start
     let mut bare = Seen::start(None);
     assert_eq!(bare.poll(&o, 0.0), None);

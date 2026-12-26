@@ -13,7 +13,12 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
     let busy = std::cell::Cell::new(false);
     let held = std::cell::Cell::new(false);
     let r = Readers {
-        due: &|| vec![(3, "#3 brief T5 (when: 2026-12-12)".to_owned())],
+        due: &|| {
+            vec![
+                (3, "#3 brief T5 (when: 2026-12-12)".to_owned()),
+                (4, "#4 judge it (when: 2026-12-12)".to_owned()),
+            ]
+        },
         free_pick: &|| {
             super::super::pick::finding(&["477 T5".to_owned(), "477 T6".to_owned()], None)
         },
@@ -62,6 +67,12 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
     };
     let all = find(&r);
     let kinds: Vec<&str> = all.iter().map(|f| f.kind).collect();
+    // each item due is a finding of its own, with the words the wait's step says it in
+    assert!(all[1].line.contains("#4 judge it") && !all[1].line.contains("#3"));
+    let as_lane = crate::wake::due_line(4, "#4 judge it (when: 2026-12-12)");
+    assert_eq!(all[1].evidence, json!({"owed": [4], "as_lane": as_lane}));
+    let all = &all[1..];
+    let kinds = &kinds[1..];
     assert_eq!(
         kinds,
         [
@@ -92,7 +103,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
         json!({"trees": [{"tree": "/w/b4", "since": "2026-12-13T13:57:00Z", "holder": "477 T440"}]})
     );
     busy.set(true);
-    assert_eq!(find(&r).len(), 9);
+    assert_eq!(find(&r).len(), 10);
     // under a recorded lane hold the lane's stall is no finding, and what the hold did not stop is still said: promotion idle, the owed
     // dispatch, and the open items with nothing running
     busy.set(false);
@@ -101,6 +112,7 @@ fn each_condition_that_holds_is_a_finding_and_open_items_count_only_with_nothing
     assert_eq!(
         kinds,
         [
+            "owed-due",
             "owed-due",
             "pick",
             "dispatch",

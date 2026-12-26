@@ -1,3 +1,12 @@
+## One owed item given to three helpers (2026-12-26, S1886)
+
+- **Measurements**: #585 laid 4 times in 15 s and #587 4 times in 10 s; 4 of the 5 turns the GM did not start from 06:41Z to 09:42Z came of it
+  (`l7r-lane/watchdog.jsonl`).
+- **Weighed**: the repeat dropped as it reaches the desk, or never said by the wait, which now steps on past what it said.
+- **Rejected**: dropped at the desk alone: it cannot tell a repeat from a second event in the same words, and a lane's line is never dropped.
+- **Taken**: `desk_answers_first`, as it now stands: the wait says each thing once, and the watchdog's finding on that item waits its hour.
+- **Reopens**: an item due that reached no helper, or two at once.
+
 ## Dead names on the priority's list, and priorities that wait rightly (2026-12-26, S1273)
 
 - **Measurements**: of 57 names listed, 7 had moved to another id, 4 had a box nowhere and 2 stood in a builder's tree alone

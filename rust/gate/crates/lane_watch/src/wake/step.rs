@@ -44,13 +44,13 @@ pub fn restated(line: &str) -> Option<&str> {
 pub struct Waiter {
     // When the runner was first seen gone over a batch it stranded; reset whenever it is seen again or nothing is stranded.
     since: Option<f64>,
-    // The runner's error stops as the wait started: one more than these happened while it ran.
-    stops_before: usize,
-    // The owed items due as the wait started, which the session has seen.
-    due_before: BTreeSet<usize>,
-    // What was offered as the wait started.
+    // The runner's error stops told of: those before the wait started, and each it said since.
+    stops_told: usize,
+    // The owed items told of, in their words: those due as the wait started, which the session has seen, and each it said since.
+    owed_told: BTreeSet<String>,
+    // What was offered as the wait started, and what of it was said since.
     seen: offer::Seen,
-    // The `origin/main` tip that the lane was idle over as the wait started, if it was idle.
+    // The `origin/main` tip that the lane was last known idle over, if any.
     drain: drained::Seen,
     // The lane's log, followed from poll to poll.
     log: seen::Seen,
@@ -68,10 +68,10 @@ impl Waiter {
         let mut log = seen::Seen::of(w.common);
         Self {
             since: None,
-            stops_before: error_stops(&lane_only(log.read())).len(),
-            due_before: owed_due::due_open(w.common, secs((w.now)()))
+            stops_told: error_stops(&lane_only(log.read())).len(),
+            owed_told: owed_due::due_open(w.common, secs((w.now)()))
                 .into_iter()
-                .map(|(id, _)| id)
+                .map(|(_, item)| item)
                 .collect(),
             seen: offer::Seen::start(w.offer.as_ref()),
             drain: drained::Seen::start(w.drained),
@@ -106,7 +106,7 @@ impl Waiter {
                 }
             }
             // what wakes the session from outside the lane's log
-            let outside = outside(w, &self.due_before, &mut self.seen, &self.drain);
+            let outside = outside(w, &mut self.owed_told, &mut self.seen, &mut self.drain);
             if !outside.is_empty() {
                 let mut lines = take_unread(w.common);
                 lines.extend(outside);
@@ -130,7 +130,8 @@ impl Waiter {
             // log already holds the stop. Its own `owed` line may have been shown at a prompt, which moves the same mark, and
             // that line's `stopped` field counts as telling the death, so without this nothing more would come.
             if !alive {
-                if let Some(why) = error_stops(&all).get(self.stops_before) {
+                if let Some(why) = error_stops(&all).get(self.stops_told) {
+                    self.stops_told += 1;
                     return Ok(Some(vec![stop_line(why)]));
                 }
             }

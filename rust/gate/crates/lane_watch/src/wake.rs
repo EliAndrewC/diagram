@@ -452,25 +452,33 @@ fn secs(now: f64) -> u64 {
     s
 }
 
+// The line that says the owed item `id`, `item` its words, is due.
+#[must_use]
+pub fn due_line(id: usize, item: &str) -> String {
+    format!("owed: {item} is due - make owed lists it, make owed-done ID={id} closes it")
+}
+
 // The wakes that come from outside the lane's log. Without them the session can sleep for hours while work it could start stands
 // ready, since the log says nothing of any of them. They are printed as the wait's own lines and never written to the log:
 //
-// - An open item of the owed list come due since the wait started that no running work takes on (`l7r_lane::owed_due`). One already due at the start is left out
-//   (`due_before`): the session has seen it, and the Stop rule names it.
+// - An open item of the owed list come due since the wait started that no running work takes on (`l7r_lane::owed_due`). One already due at
+//   the start is left out: the session has seen it, and the Stop rule names it. `owed` holds those items and each one said since, in their
+//   words, so that a step after this one says an item again only where it was given new words or a new time.
 // - A pick that `make builder-next` newly offers with no builder in flight, once it has stood a while ([`offer`]).
 // - The lane drained, asked only where nothing else wakes ([`drained`]).
+//
+// The watchdog steps the wait on past what it said, so each is said once here, and not at every step for as long as it holds.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.desk_answers_first`
 fn outside(
     w: &Wait,
-    due_before: &BTreeSet<usize>,
+    owed: &mut BTreeSet<String>,
     seen: &mut offer::Seen,
-    drain: &drained::Seen,
+    drain: &mut drained::Seen,
 ) -> Vec<String> {
     let mut lines: Vec<String> = owed_due::due_idle(w.common, secs((w.now)()), w.briefs)
         .into_iter()
-        .filter(|(id, _)| !due_before.contains(id))
-        .map(|(id, line)| {
-            format!("owed: {line} is due - make owed lists it, make owed-done ID={id} closes it")
-        })
+        .filter(|(_, item)| owed.insert(item.clone()))
+        .map(|(id, item)| due_line(id, &item))
         .collect();
     // a quiet wait leaves the picks to the runner and hears of the run list's landing, not of the lane draining ([`quiet`])
     if w.quiet.is_some() {

@@ -71,6 +71,10 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/wake.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.desk_answers_first`"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/wake.rs",
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`"
     },
     {
@@ -956,6 +960,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S1844"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S1886"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1905,6 +1913,10 @@
     },
     {
       "file": "rust/gate/crates/lane_watch/src/wake.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/wake.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.lane_wait_running"
     },
     {
@@ -1938,6 +1950,10 @@
     {
       "file": "rust/gate/crates/lane_watch/src/wake/tests/info.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/wake/tests/pool.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/wake/tests/pool.rs",

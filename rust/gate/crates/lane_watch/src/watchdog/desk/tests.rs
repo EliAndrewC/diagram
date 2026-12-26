@@ -160,6 +160,29 @@ fn what_still_holds_is_asked_again_after_an_hour() {
     assert_eq!(w.prompts.borrow().len(), 2);
 }
 
+// Would catch an item that the wait's step gave one helper going to a second as the watchdog's own finding, as #587 did on 2026-12-26.
+// Asserts COORDINATOR_KEPT_AWAKE.desk_answers_first.
+#[test]
+fn an_item_the_lane_named_is_no_second_ask_as_a_finding() {
+    let w = World::new("desk-item");
+    let lane = |item: &str| crate::wake::due_line(5, item);
+    let due = |item: &str| {
+        vec![Finding {
+            kind: "owed-due",
+            line: format!("watchdog: owed item due - {item}"),
+            evidence: json!({"owed": [5], (find::AS_LANE): lane(item)}),
+        }]
+    };
+    let both = format!("lane: T1 ended\n{}", lane("#5 judge it"));
+    let _ = w.step(0.0, vec![finding(find::LANE, &both)]);
+    let _ = w.step(60.0, due("#5 judge it"));
+    assert_eq!(w.prompts.borrow().len(), 1);
+    let _ = w.step(120.0, due("#5 judge both"));
+    assert_eq!(w.prompts.borrow().len(), 2);
+    let _ = w.step(3700.0, due("#5 judge it"));
+    assert_eq!(w.prompts.borrow().len(), 3);
+}
+
 // Asserts COORDINATOR_KEPT_AWAKE.desk_answers_first.
 #[test]
 fn an_ask_no_helper_answered_wakes_the_session_as_it_stands() {

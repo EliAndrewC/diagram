@@ -32,6 +32,8 @@ pub const GRACE_S: f64 = 10.0 * 60.0;
 pub struct Seen {
     before: Vec<String>,
     since: Vec<(String, f64)>,
+    // The names said, each until it goes.
+    said: Vec<String>,
 }
 
 impl Seen {
@@ -41,11 +43,13 @@ impl Seen {
         Self {
             before: o.map(|o| (o.pick)()).unwrap_or_default(),
             since: Vec::new(),
+            said: Vec::new(),
         }
     }
 
     // The line owed at `now` where a name offered, the pick or a next pick, that was not as the wait started has stood `o.grace_s`, no
-    // builder in flight. A name's clock starts again whenever it goes. The longest-standing such name is said.
+    // builder in flight. A name's clock starts again whenever it goes. The longest-standing such name is
+    // said, once while it stands.
     pub fn poll(&mut self, o: &Offer, now: f64) -> Option<String> {
         let fresh: Vec<String> = (o.pick)()
             .into_iter()
@@ -57,9 +61,15 @@ impl Seen {
                 self.since.push((p, now));
             }
         }
+        self.said.retain(|p| self.since.iter().any(|(q, _)| q == p));
         // They are pushed in the order first seen, so the first is the longest-standing.
-        let (pick, first) = self.since.first()?;
-        (now - first >= o.grace_s).then(|| line(&self.before, pick, now - first))
+        let mut unsaid = self.since.iter().filter(|(p, _)| !self.said.contains(p));
+        let (pick, stood) = unsaid.next().map(|(p, first)| (p.clone(), now - first))?;
+        (stood >= o.grace_s).then(|| {
+            let said = line(&self.before, &pick, stood);
+            self.said.push(pick);
+            said
+        })
     }
 }
 

@@ -25,6 +25,8 @@ use serde_json::{json, Value};
 
 // The kind of a wake on the lines of the wait's own step (`super::watch`).
 pub const LANE: &str = "lane-owed";
+// The field of a finding's evidence that holds the words in which the wait's own step says the same thing.
+pub const AS_LANE: &str = "as_lane";
 
 // One condition that holds: its kind, the line said, and what the report reads later to judge the wake (`judge.rs`).
 #[derive(Debug, Clone, PartialEq)]
@@ -87,18 +89,12 @@ fn tier_of(f: &Finding) -> Option<Tier> {
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
 pub fn find(r: &Readers) -> Vec<Finding> {
     let mut out = Vec::new();
-    let due = (r.due)();
-    if !due.is_empty() {
-        let lines: Vec<&str> = due.iter().map(|(_, l)| l.as_str()).collect();
-        out.push(Finding {
-            kind: "owed-due",
-            line: format!(
-                "watchdog: owed item(s) due - {} (make owed names them)",
-                lines.join("; ")
-            ),
-            evidence: json!({"owed": due.iter().map(|(i, _)| i).collect::<Vec<_>>()}),
-        });
-    }
+    // each item a finding of its own, so that one more come due says no other again
+    out.extend((r.due)().into_iter().map(|(id, item)| Finding {
+        kind: "owed-due",
+        line: format!("watchdog: owed item due - {item} (make owed names it)"),
+        evidence: json!({"owed": [id], (AS_LANE): crate::wake::due_line(id, &item)}),
+    }));
     out.extend((r.free_pick)());
     if let Some((line, bundle)) = (r.dispatch)() {
         out.push(Finding {

@@ -9,6 +9,7 @@ use l7r_lane::lane_wake::heartbeat::HEARTBEAT_S;
 use l7r_lane::owed_due;
 use serde_json::json;
 
+use super::super::step::Waiter;
 use super::super::{wait, Wait, FIXUP_STALL_S, SETTLE_S, STALL_S};
 use super::{line, tick, HOLD_S};
 
@@ -36,12 +37,24 @@ fn run(common: &Path) -> (Vec<String>, usize) {
 fn run_beside(common: &Path, briefs: &dyn Fn() -> Vec<String>) -> (Vec<String>, usize) {
     let clock = Cell::new(1000.0);
     let sleeps = Cell::new(0);
-    let now = || clock.get();
     let sleep = |s: f64| {
         clock.set(clock.get() + s);
         sleeps.set(sleeps.get() + 1);
         tick(sleeps.get());
     };
+    let lines = waiting(common, briefs, &clock, &sleep, &|w| wait(w).unwrap());
+    (lines, sleeps.get())
+}
+
+// What `run` gives on that wait, its time read from `clock` and its sleeps made by `sleep`.
+fn waiting<T>(
+    common: &Path,
+    briefs: &dyn Fn() -> Vec<String>,
+    clock: &Cell<f64>,
+    sleep: &dyn Fn(f64),
+    run: &dyn Fn(&Wait) -> T,
+) -> T {
+    let now = || clock.get();
     let alive = || false;
     let w = Wait {
         common,
@@ -54,7 +67,7 @@ fn run_beside(common: &Path, briefs: &dyn Fn() -> Vec<String>) -> (Vec<String>, 
         heartbeat: None,
         settle_s: SETTLE_S,
         now: &now,
-        sleep: &sleep,
+        sleep,
         alive: &alive,
         waiting: None,
         offer: None,
@@ -63,7 +76,21 @@ fn run_beside(common: &Path, briefs: &dyn Fn() -> Vec<String>) -> (Vec<String>, 
         promotion: None,
         quiet: None,
     };
-    (wait(&w).unwrap(), sleeps.get())
+    run(&w)
+}
+
+// What each of the steps at `times` says, `before` run ahead of each, of one wait begun at 1000 s: the watchdog's use of it.
+fn steps(common: &Path, times: &[f64], before: &dyn Fn(f64)) -> Vec<Vec<String>> {
+    let clock = Cell::new(1000.0);
+    waiting(common, &Vec::new, &clock, &|_| (), &|w| {
+        let mut waiter = Waiter::start(w);
+        let one = |t: &f64| {
+            clock.set(*t);
+            before(*t);
+            waiter.step(w).unwrap().unwrap_or_default()
+        };
+        times.iter().map(one).collect()
+    })
 }
 
 fn item(note: &str, when: &str) -> serde_json::Value {
@@ -91,6 +118,72 @@ fn an_owed_item_coming_due_wakes_the_wait_once() {
         "owed: #2 #158 the trial's check (when: 1970-01-01T00:20) is due - make owed lists it, make owed-done ID=2 closes it"
     );
     assert_eq!(lines.len(), 1, "{lines:?}");
+}
+
+// Would catch an item laid on the desk at each step of a watch that goes on, as #585 was four times in 15 s on 2026-12-26: three helpers
+// did one piece of work, and the session was woken with it as a fourth.
+// Asserts COORDINATOR_KEPT_AWAKE.desk_answers_first.
+#[test]
+fn an_item_is_said_once_by_a_wait_that_goes_on_and_again_where_its_words_or_its_time_change() {
+    let t = told::dir("lane-wake-owed-again");
+    let c = t.path();
+    let first = item("judge it", "1970-01-01T00:20");
+    let other = item("the next", "1970-01-01T00:21");
+    landed(c, &[first, other.clone()]);
+    let said = steps(
+        c,
+        &[
+            1195.0, 1200.0, 1205.0, 1260.0, 1265.0, 1270.0, 1275.0, 1380.0, 1385.0,
+        ],
+        &|t| {
+            if t == 1265.0 {
+                landed(c, &[item("judge both", "1970-01-01T00:20"), other.clone()]);
+            }
+            if t == 1275.0 {
+                landed(c, &[item("judge both", "1970-01-01T00:23"), other.clone()]);
+            }
+        },
+    );
+    let owed: Vec<Vec<&str>> = said
+        .iter()
+        .map(|s| {
+            let owed = s.iter().filter_map(|l| l.strip_prefix("owed: "));
+            owed.map(|l| l.split_once(" is due").unwrap().0).collect()
+        })
+        .collect();
+    let none = Vec::<&str>::new;
+    let want = [
+        none(),
+        vec!["#1 judge it (when: 1970-01-01T00:20)"],
+        none(),
+        vec!["#2 the next (when: 1970-01-01T00:21)"],
+        vec!["#1 judge both (when: 1970-01-01T00:20)"],
+        none(),
+        none(),
+        vec!["#1 judge both (when: 1970-01-01T00:23)"],
+        none(),
+    ];
+    assert_eq!(owed, want);
+}
+
+// Would catch a runner's error stop said at each step for as long as no runner is started again.
+// Asserts COORDINATOR_KEPT_AWAKE.desk_answers_first.
+#[test]
+fn an_error_stop_is_said_once_by_a_wait_that_goes_on_and_the_next_one_too() {
+    let t = told::dir("lane-wake-stop-again");
+    let c = t.path();
+    let said = steps(c, &[1000.0, 1005.0, 1010.0, 1015.0, 1020.0], &|t| {
+        if t == 1005.0 || t == 1015.0 {
+            line(
+                c,
+                "stop",
+                &json!({"pid": 8, "why": format!("error: at {t}")}),
+            );
+        }
+    });
+    let counts: Vec<usize> = said.iter().map(Vec::len).collect();
+    assert_eq!(counts, [0, 1, 0, 1, 0], "{said:?}");
+    assert!(said[1][0].contains("error: at 1005") && said[3][0].contains("error: at 1015"));
 }
 
 // Would catch an item that wakes the session at its hour while an agent it started for it is at work, as #580 would have on 2026-12-26.

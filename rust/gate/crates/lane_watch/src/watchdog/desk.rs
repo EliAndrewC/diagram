@@ -217,7 +217,8 @@ fn start(d: &Desk, now: f64, busy: usize) -> Result<(), String> {
 }
 
 // Whether `f` was laid on the desk in these words in the hour before `now`. A condition that holds is found at every check, and one that
-// a helper left standing is worth a second ask, though not each minute. A lane's line is taken once and never dropped.
+// a helper left standing is worth a second ask, though not each minute. So is one that the wait's step laid in its own words
+// ([`super::find::AS_LANE`]). A lane's line is never dropped: the wait says each once, and the same words again are a second event.
 fn laid(log: &[Value], now: f64, f: &Finding) -> bool {
     let recent = |l: &&Value| {
         let t = l["t"].as_f64();
@@ -225,7 +226,14 @@ fn laid(log: &[Value], now: f64, f: &Finding) -> bool {
     };
     let found = log.iter().filter(recent);
     let mut found = found.flat_map(|l| l["found"].as_array().into_iter().flatten());
-    f.kind != super::find::LANE && found.any(|x| x["kind"] == f.kind && x["line"] == f.line)
+    let as_lane = f.evidence[super::find::AS_LANE].as_str();
+    let by_lane =
+        |line: &Value| as_lane.is_some_and(|l| line.as_str().is_some_and(|x| x.contains(l)));
+    let same = |x: &Value| {
+        (x["kind"] == f.kind && x["line"] == f.line)
+            || (x["kind"] == super::find::LANE && by_lane(&x["line"]))
+    };
+    f.kind != super::find::LANE && found.any(same)
 }
 
 // One step of the desk at `now`: `found`, what holds now, laid on it but for what cannot wait, each helper's end read and one

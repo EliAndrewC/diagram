@@ -56,10 +56,10 @@ pub fn idle(common: &Path, pick: &dyn Fn() -> Vec<String>) -> Option<String> {
     (quiet && pick().is_empty()).then_some(main)
 }
 
-// One wait's reading of the drain: the `origin/main` the lane was idle over as the wait started, which the session has seen; none
-// where it was not idle.
+// One wait's reading of the drain: the `origin/main` the lane was idle over as the wait started, which the session has seen, or as the
+// wait last said it drained; none where neither was.
 pub struct Seen {
-    before: Option<String>,
+    told: Option<String>,
 }
 
 impl Seen {
@@ -67,14 +67,15 @@ impl Seen {
     #[must_use]
     pub fn start(d: Option<&dyn Fn() -> Option<String>>) -> Self {
         Self {
-            before: d.and_then(|d| d()),
+            told: d.and_then(|d| d()),
         }
     }
 
-    // The line owed where the lane is idle now over an `origin/main` it was not idle over as the wait started.
+    // The line owed where the lane is idle now over an `origin/main` not told of.
     #[must_use]
-    pub fn poll(&self, d: &dyn Fn() -> Option<String>) -> Option<String> {
-        let main = d().filter(|m| self.before.as_ref() != Some(m))?;
+    pub fn poll(&mut self, d: &dyn Fn() -> Option<String>) -> Option<String> {
+        let main = d().filter(|m| self.told.as_ref() != Some(m))?;
+        self.told = Some(main.clone());
         let short = main.get(..10).unwrap_or(&main);
         Some(format!(
             "lane: the lane is idle - staging and develop landed on origin/main ({short}), no batch open or hand-in waiting, no builder or repair in flight, and make builder-next offers nothing; the next wake is the next work landed"

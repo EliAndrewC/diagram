@@ -186,7 +186,6 @@ fn a_repair_moving_from_a_next_pick_to_the_pick_wakes_nothing() {
             tree: c.join("b1"),
             tasks: tasks.to_owned(),
             command: String::new(),
-            flag: String::new(),
             why: String::new(),
             unlisted: Vec::new(),
             next: next.iter().map(|n| (*n).to_owned()).collect(),

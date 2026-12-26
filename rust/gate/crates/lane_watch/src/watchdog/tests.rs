@@ -279,7 +279,7 @@ fn the_command_refuses_a_second_and_wakes_over_a_due_owed_item() {
     let woke = cli(&common, &env);
     assert_eq!(woke.code, 0, "{}", woke.stderr);
     assert!(
-        woke.stdout.contains("owed item(s) due - #1 brief T5"),
+        woke.stdout.contains("owed item due - #1 brief T5"),
         "{}",
         woke.stdout
     );
