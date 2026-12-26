@@ -45,6 +45,26 @@
       "rule": "SHEET_LABELS_SAY_UNSEEN.label_true"
     },
     {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "SHEET_LABELS_SAY_UNSEEN.no_always_true"
+    },
+    {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "SHEET_LABELS_SAY_UNSEEN.no_furniture"
+    },
+    {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "SHEET_LABELS_SAY_UNSEEN.no_summary"
+    },
+    {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "SHEET_LABELS_SAY_UNSEEN.repeated_mark_once"
+    },
+    {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "SHEET_LABELS_SAY_UNSEEN.scale_bar"
+    },
+    {
       "file": "map-data/buildings/checklist.md",
       "rule": "SHEET_LABELS_SAY_UNSEEN.label_true"
     },

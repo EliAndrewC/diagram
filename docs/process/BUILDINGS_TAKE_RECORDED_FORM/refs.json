@@ -6,6 +6,8 @@
     "docs/process/ATTESTED_FORMS_ROLLED/refs.json",
     "docs/process/DRAWN_AS_THE_RECORD_SUPPORTS/history.md",
     "docs/process/DRAWN_AS_THE_RECORD_SUPPORTS/refs.json",
+    "docs/process/GLYPHS_DRAWN_IN_PLAN/refs.json",
+    "docs/process/SHEET_BUILDINGS_RING_COURTS/refs.json",
     "map-data/buildings/checklist.md",
     "map-data/buildings/drawing/part-2.md",
     "map-data/buildings/drawing/part-3.md",
@@ -59,7 +61,15 @@
     },
     {
       "file": ".tooling/logs/claims-section-words.jsonl",
+      "rule": "BUILDINGS_TAKE_RECORDED_FORM.house_forms"
+    },
+    {
+      "file": ".tooling/logs/claims-section-words.jsonl",
       "rule": "BUILDINGS_TAKE_RECORDED_FORM.no_dojo"
+    },
+    {
+      "file": ".tooling/logs/claims-section-words.jsonl",
+      "rule": "BUILDINGS_TAKE_RECORDED_FORM.no_wards"
     },
     {
       "file": ".tooling/logs/claims-section-words.jsonl",
@@ -72,6 +82,10 @@
     {
       "file": ".tooling/logs/claims-section-words.jsonl",
       "rule": "BUILDINGS_TAKE_RECORDED_FORM.servants_at_street"
+    },
+    {
+      "file": ".tooling/logs/claims-section-words.jsonl",
+      "rule": "BUILDINGS_TAKE_RECORDED_FORM.service_rooms_in_house"
     },
     {
       "file": "map-data/buildings/checklist.md",

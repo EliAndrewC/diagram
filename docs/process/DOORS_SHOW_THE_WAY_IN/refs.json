@@ -2,6 +2,7 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [],
   "named_by": [
+    "docs/records/claims-section-words.jsonl",
     "map-data/buildings/checklist.md",
     "map-data/buildings/drawing/part-5.md",
     "map-data/buildings/programs/magistracies/part-3.md"
@@ -37,6 +38,18 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "DOORS_SHOW_THE_WAY_IN.door_in_its_wall"
+    },
+    {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "DOORS_SHOW_THE_WAY_IN.lodging_has_door"
+    },
+    {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "DOORS_SHOW_THE_WAY_IN.right_ground"
+    },
     {
       "file": "map-data/buildings/checklist.md",
       "rule": "DOORS_SHOW_THE_WAY_IN.door_in_its_wall"

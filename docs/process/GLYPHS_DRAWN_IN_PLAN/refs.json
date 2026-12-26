@@ -3,6 +3,8 @@
   "citations": [],
   "named_by": [
     ".tooling/logs/claims-section-words.jsonl",
+    "docs/process/BUILDINGS_TAKE_RECORDED_FORM/refs.json",
+    "docs/process/SHEET_BUILDINGS_RING_COURTS/refs.json",
     "map-data/buildings/checklist.md",
     "map-data/buildings/drawing/part-5.md",
     "map-data/buildings/drawing/part-7.md"
@@ -38,6 +40,10 @@
     }
   ],
   "rules": [
+    {
+      "file": ".tooling/logs/claims-section-words.jsonl",
+      "rule": "GLYPHS_DRAWN_IN_PLAN.arch_in_plan"
+    },
     {
       "file": ".tooling/logs/claims-section-words.jsonl",
       "rule": "GLYPHS_DRAWN_IN_PLAN.gear_over_curb"

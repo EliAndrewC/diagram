@@ -4,6 +4,7 @@
   "named_by": [
     "docs/process/COMPOUND_SHRINE_ONE_MODEST/history.md",
     "docs/process/COMPOUND_SHRINE_ONE_MODEST/refs.json",
+    "docs/records/claims-section-words.jsonl",
     "map-data/buildings/checklist.md",
     "map-data/buildings/drawing/part-7.md",
     "map-data/buildings/programs/country-shrines/part-3.md"
@@ -31,6 +32,18 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "COUNTRY_SHRINE_LAYOUT.hall_at_the_end"
+    },
+    {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "COUNTRY_SHRINE_LAYOUT.no_fence"
+    },
+    {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "COUNTRY_SHRINE_LAYOUT.one_axis"
+    },
     {
       "file": "map-data/buildings/checklist.md",
       "rule": "COUNTRY_SHRINE_LAYOUT.hall_at_the_end"

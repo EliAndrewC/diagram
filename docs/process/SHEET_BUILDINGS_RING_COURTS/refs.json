@@ -3,6 +3,8 @@
   "citations": [],
   "named_by": [
     ".tooling/logs/claims-section-words.jsonl",
+    "docs/process/BUILDINGS_TAKE_RECORDED_FORM/refs.json",
+    "docs/process/GLYPHS_DRAWN_IN_PLAN/refs.json",
     "map-data/buildings/checklist.md",
     "map-data/buildings/drawing/part-1.md",
     "map-data/buildings/drawing/part-3.md",
@@ -47,11 +49,27 @@
   "rules": [
     {
       "file": ".tooling/logs/claims-section-words.jsonl",
+      "rule": "SHEET_BUILDINGS_RING_COURTS.gate_faces_south"
+    },
+    {
+      "file": ".tooling/logs/claims-section-words.jsonl",
       "rule": "SHEET_BUILDINGS_RING_COURTS.hall_backs_divider"
     },
     {
       "file": ".tooling/logs/claims-section-words.jsonl",
+      "rule": "SHEET_BUILDINGS_RING_COURTS.office_in_front"
+    },
+    {
+      "file": ".tooling/logs/claims-section-words.jsonl",
       "rule": "SHEET_BUILDINGS_RING_COURTS.rear_used"
+    },
+    {
+      "file": ".tooling/logs/claims-section-words.jsonl",
+      "rule": "SHEET_BUILDINGS_RING_COURTS.stores_alone_behind"
+    },
+    {
+      "file": ".tooling/logs/claims-section-words.jsonl",
+      "rule": "SHEET_BUILDINGS_RING_COURTS.wall_moves_last"
     },
     {
       "file": "map-data/buildings/checklist.md",

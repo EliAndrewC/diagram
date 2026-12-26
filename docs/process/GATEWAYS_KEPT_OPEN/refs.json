@@ -2,6 +2,7 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [],
   "named_by": [
+    "docs/records/claims-section-words.jsonl",
     "map-data/buildings/checklist.md",
     "map-data/buildings/drawing/part-2.md",
     "map-data/buildings/drawing/part-8.md",
@@ -34,6 +35,26 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "GATEWAYS_KEPT_OPEN.cart_way_open"
+    },
+    {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "GATEWAYS_KEPT_OPEN.opening_as_passage"
+    },
+    {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "GATEWAYS_KEPT_OPEN.passage_clear"
+    },
+    {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "GATEWAYS_KEPT_OPEN.road_no_wider"
+    },
+    {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "GATEWAYS_KEPT_OPEN.width_by_ink"
+    },
     {
       "file": "map-data/buildings/checklist.md",
       "rule": "GATEWAYS_KEPT_OPEN.cart_way_open"

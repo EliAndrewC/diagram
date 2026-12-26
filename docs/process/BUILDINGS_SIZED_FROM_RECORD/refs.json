@@ -47,6 +47,10 @@
       "rule": "BUILDINGS_SIZED_FROM_RECORD.own_size"
     },
     {
+      "file": "docs/records/claims-section-words.jsonl",
+      "rule": "BUILDINGS_SIZED_FROM_RECORD.size_rederived"
+    },
+    {
       "file": "map-data/buildings/checklist.md",
       "rule": "BUILDINGS_SIZED_FROM_RECORD.house_at_record"
     },
