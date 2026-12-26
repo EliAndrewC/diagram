@@ -10,18 +10,25 @@ use super::{bash, put, refused, world};
 #[test]
 fn a_git_write_of_a_features_plan_directory_is_a_spec_write() {
     let (_dir, clone) = world("git-plan-dir");
-    put(&clone.join("specs/477-x/plan/01-a.md"), "x\n");
-    put(&clone.join("specs/477-x/contracts/c.md"), "x\n");
+    put(&clone.join("specs/open/features/477-x/plan/01-a.md"), "x\n");
+    put(
+        &clone.join("specs/open/features/477-x/contracts/c.md"),
+        "x\n",
+    );
     for cmd in [
-        "git checkout HEAD~1 -- specs/477-x/plan",
-        "git checkout -- specs/477-x/plan",
+        "git checkout HEAD~1 -- specs/open/features/477-x/plan",
+        "git checkout -- specs/open/features/477-x/plan",
     ] {
         let got = bash(&clone, cmd);
-        let want = "BLOCKED: specs/477-x/plan - a spec or plan";
+        let want = "BLOCKED: specs/open/features/477-x/plan - a spec or plan";
         assert!(refused(&got, want), "{cmd}: {got:?}");
         assert!(refused(&got, "spec-cycle"), "{cmd}");
     }
-    assert!(bash(&clone, "git checkout -- specs/477-x/contracts").is_empty());
+    assert!(bash(
+        &clone,
+        "git checkout -- specs/open/features/477-x/contracts"
+    )
+    .is_empty());
     // a feature under `specs/open/features/`: the directory named as it stands
     let open = "specs/open/features/478-y";
     put(&clone.join(open).join("plan/01-a.md"), "x\n");

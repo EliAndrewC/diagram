@@ -71,7 +71,7 @@ fn the_longest_repair_lines_leave_a_fix_s_block_under_the_cap() {
     let ruled = Repair {
         attempt: "ask:lane-462-T600".to_owned(),
         clone: "/diagram/.worktrees/coordinator".to_owned(),
-        ruling: "specs/462-efficiency-backlog/arbiter.jsonl line 12".to_owned(),
+        ruling: "specs/open/features/462-efficiency-backlog/arbiter.jsonl line 12".to_owned(),
         attempts: vec![
             format!("{lane}/check-3781-2.log"),
             format!("{lane}/check-3785-1.log"),

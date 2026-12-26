@@ -6,7 +6,7 @@ use l7r_gate_core::ci::fixtures::{put, scratch};
 
 use super::brought;
 
-const DIR: &str = "specs/300-x";
+const DIR: &str = "specs/open/features/300-x";
 
 // A copy holding the feature's spec, `plan` its plan, and the record's one question.
 fn copy(tag: &str, plan: &str) -> l7r_os::tempdir::TempDir {
@@ -31,19 +31,19 @@ fn each_row_s_new_finding_is_said_at_its_path_in_the_tree() {
     assert_eq!(said(clean, ""), [""; 0]);
     let twice = format!("{clean}\n### T02 (<why: the finding or measurement that files it>)\n\nx\n\n### T01 (b)\n\n### T02 (b)\n");
     let found = said(&twice, clean);
-    let stands = "specs/300-x/plan.md:13: task T02's plan section stands twice";
+    let stands = "specs/open/features/300-x/plan.md:13: task T02's plan section stands twice";
     let one = found.len() == 1 && found[0].starts_with(stands);
     assert!(one, "{found:?}");
     let gone = format!("{clean}research/questions/0002-gone.html\n");
     assert_eq!(
         said(&gone, clean),
-        ["specs/300-x/plan.md:6: `research/questions/0002-gone.html` - no such question file"]
+        ["specs/open/features/300-x/plan.md:6: `research/questions/0002-gone.html` - no such question file"]
     );
     let [open, mid, close] = ["<", "=", ">"].map(|c| c.repeat(7));
     let conflict = format!("{clean}{open} HEAD\na\n{mid}\nb\n{close} other\n");
     assert_eq!(
         said(&conflict, clean),
-        ["specs/300-x/plan.md: carries an unresolved merge conflict"]
+        ["specs/open/features/300-x/plan.md: carries an unresolved merge conflict"]
     );
     // each stood before the move, whatever line it stands on now
     for held in [&twice, &gone, &conflict] {

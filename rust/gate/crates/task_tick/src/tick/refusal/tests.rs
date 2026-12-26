@@ -13,7 +13,7 @@ use crate::tests::{env_of, held_repo, root_of};
 fn the_plan_gate_unescaped_refuses_and_its_message_is_kept_only_when_it_passes() {
     let dir = held_repo("plan-gate");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let mut a = ask(&root, &d, "T01", "n");
     a.escaped = None;
     let (why, message) = refusal(&a, true, false).unwrap();
@@ -35,7 +35,7 @@ fn a_spec_that_waits_on_an_open_feature_refuses() {
     // Asserts LANDING_TAKES_FINISHED_WORK.waits_on_holds_ticks.
     let dir = held_repo("waits");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     assert_eq!(waits(&root, &d).unwrap(), "");
     std::fs::remove_file(d.join("spec.md")).unwrap();
     assert_eq!(waits(&root, &d).unwrap(), "", "no spec, no wait");
@@ -43,18 +43,26 @@ fn a_spec_that_waits_on_an_open_feature_refuses() {
     assert_eq!(waits(&root, &d).unwrap(), "");
     put(
         &root,
-        "specs/9003-other/spec.md",
+        "specs/open/features/9003-other/spec.md",
         "**Status**: In progress\n",
     );
-    put(&root, "specs/9003-other/tasks.md", "- [ ] T01 a\n");
+    put(
+        &root,
+        "specs/open/features/9003-other/tasks.md",
+        "- [ ] T01 a\n",
+    );
     assert_eq!(
         waits(&root, &d).unwrap(),
         "9001-x waits on feature 9003 (9003-other), which is still open - its spec says `**Waits on**: 9003`; take its tasks once that one has closed"
     );
-    put(&root, "specs/9003-other/tasks.md", "- [x] T01 a\n");
     put(
         &root,
-        "specs/9003-other/spec.md",
+        "specs/open/features/9003-other/tasks.md",
+        "- [x] T01 a\n",
+    );
+    put(
+        &root,
+        "specs/open/features/9003-other/spec.md",
         "**Status**: Done 2026-11-12\n",
     );
     assert_eq!(waits(&root, &d).unwrap(), "");
@@ -73,7 +81,7 @@ fn a_spec_that_waits_on_an_open_feature_refuses() {
 fn every_refusal_is_said_together_numbered() {
     let dir = held_repo("together");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     put(
         &d,
         "arbiter.jsonl",
@@ -123,7 +131,7 @@ fn a_landed_note_over_work_off_main_refuses() {
     assert_eq!(landed("verified"), "");
     // no run: work committed off main refuses, the feature's records and the run records do not
     assert_eq!(landed("landed"), "");
-    put(&root, "specs/9001-x/n.md", "n\n");
+    put(&root, "specs/open/features/9001-x/n.md", "n\n");
     put(&root, "dev/r.md", "n\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "records"]);
@@ -243,7 +251,12 @@ fn tooling_rows_python_could_not_read_raise_and_the_whole_refusal_asks_the_note_
     // the whole refusal asks it last, and only when nothing else refused
     std::fs::remove_file(root.join(".git/land-tooling.jsonl")).unwrap();
     let (why, _) = refusal(
-        &ask(&root, &root.join("specs/9001-x"), "T01", "landed"),
+        &ask(
+            &root,
+            &root.join("specs/open/features/9001-x"),
+            "T01",
+            "landed",
+        ),
         true,
         false,
     )
@@ -251,7 +264,12 @@ fn tooling_rows_python_could_not_read_raise_and_the_whole_refusal_asks_the_note_
     assert!(why.contains("is committed here and not on origin/main"));
     assert_eq!(
         refusal(
-            &ask(&root, &root.join("specs/9001-x"), "T01", "landed"),
+            &ask(
+                &root,
+                &root.join("specs/open/features/9001-x"),
+                "T01",
+                "landed"
+            ),
             false,
             false
         )
@@ -330,7 +348,7 @@ fn an_ejected_task_passes_for_its_own_repair_s_hand_in_and_names_the_repair_s_ki
     assert!(l7r_queue::builder_queue::repairs::open(&common)
         .iter()
         .any(|r| r.id == "r3"));
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let own = super::ejected_refusal(&root, &d, "T01", Some("r3"));
     assert_eq!(own, "");
     let other = super::ejected_refusal(&root, &d, "T01", Some("r4"));

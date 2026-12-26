@@ -178,7 +178,7 @@ fn main_refuses_outside_the_lane_before_the_landing_and_writes_its_end() {
     let log = std::fs::read_to_string(fx.root.join(".git/l7r-events/449-x.jsonl")).unwrap();
     assert!(log.contains("\"step\":\"end\""), "{log}");
     // the escape lets it on to the landing, whose unreadable tasks.md then raises in the first pass
-    std::fs::write(fx.root.join("specs/449-x/tasks.md"), [0xff]).unwrap();
+    std::fs::write(fx.root.join("specs/open/features/449-x/tasks.md"), [0xff]).unwrap();
     let why = [
         (ESCAPE, "the lane is down for repair"),
         ("L7R_LAND_ALONE", "1"),
@@ -242,7 +242,7 @@ fn a_hand_landing_places_the_hold_at_its_start_and_lifts_it_at_its_end_red_or_gr
     assert_eq!(run(&[], &refused), Ok(2));
     assert!(refused.0.borrow().is_empty());
     // let through by the escape: placed before the landing and lifted after it, though the landing raises (its tasks.md unreadable)
-    std::fs::write(fx.root.join("specs/449-x/tasks.md"), [0xff]).unwrap();
+    std::fs::write(fx.root.join("specs/open/features/449-x/tasks.md"), [0xff]).unwrap();
     let why = [
         (ESCAPE, "the lane is down for repair"),
         ("L7R_LAND_ALONE", "1"),

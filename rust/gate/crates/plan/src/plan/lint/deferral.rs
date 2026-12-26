@@ -153,7 +153,7 @@ impl Boxes {
             _ => NOWHERE,
         })?;
         let other = root.join(&found.path);
-        if found.folder == Some(Folder::Closed)
+        if found.folder == Folder::Closed
             || l7r_records::features::closed_by_status(&other).unwrap_or(false)
         {
             return Err("is in a closed feature, moved by no line of specs/task-map.tsv");

@@ -21,11 +21,11 @@ const F: &str = "451-x";
 fn clone(tag: &str, starts: &[(&str, &str)], lines: &[Value]) -> TempDir {
     let d = TempDir::new(&format!("guard-static-{tag}"));
     std::fs::create_dir_all(d.join(".git/l7r-events")).unwrap();
-    std::fs::create_dir_all(d.join("specs").join(F)).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features").join(F)).unwrap();
     std::fs::create_dir_all(d.join(".tooling")).unwrap();
     std::fs::write(
         d.join(".tooling/feature.json"),
-        format!(r#"{{"feature_directory": "specs/{F}"}}"#),
+        format!(r#"{{"feature_directory": "specs/open/features/{F}"}}"#),
     )
     .unwrap();
     let starts: Vec<Value> = starts

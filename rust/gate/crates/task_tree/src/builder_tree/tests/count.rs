@@ -239,7 +239,7 @@ fn a_light_task_s_owed_repair_takes_a_light_tree_past_the_light_count() {
     (e.builders, e.lights) = (1, 1);
     l7r_gate_core::ci::fixtures::put(
         &crate::builder_tree::pool(&root).unwrap().clone,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] another\n",
     );
     let take = |t: &str| run(&words(&["take", t, "9001"]), &root, &e);

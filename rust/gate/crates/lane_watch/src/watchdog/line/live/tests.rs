@@ -239,7 +239,7 @@ fn the_priorities_judged_are_the_marked_ones_and_the_first_open_ones_as_many_as_
     });
     put(
         root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         &format!("# Tasks\n\n{tasks}"),
     );
     git(root, &["add", "-A"]);
@@ -319,7 +319,7 @@ fn a_run_list_s_head_is_the_priority_and_an_open_task_handed_in_past_the_places_
     put(root, l7r_lane_facts::switches::FILE, &count.to_string());
     put(
         root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "# Tasks\n\n- [ ] T01 a\n- [ ] T02 b\n- [ ] T03 c\n",
     );
     git(root, &["add", "-A"]);
@@ -349,7 +349,7 @@ fn a_priority_s_wait_is_explained_by_something_in_motion_or_a_task_still_open() 
     let root = w.dir.path();
     put(
         root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "# Tasks\n\n- [x] T01 a\n- [ ] T02 b\n- [ ] T03 (waits: T02 lands) c\n- [ ] T04 d\n- [ ] T05 (waits: T03 lands) e\n",
     );
     git(root, &["add", "-A"]);
@@ -423,7 +423,11 @@ fn a_priority_s_wait_is_explained_by_something_in_motion_or_a_task_still_open() 
 fn a_priority_landed_with_its_box_open_is_owed_its_tick() {
     let w = World::new("line-live-tick");
     let root = w.dir.path();
-    put(root, "specs/9001-x/tasks.md", "# Tasks\n\n- [ ] T01 a\n");
+    put(
+        root,
+        "specs/open/features/9001-x/tasks.md",
+        "# Tasks\n\n- [ ] T01 a\n",
+    );
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the tasks"]);
     let on = git(root, &["rev-parse", "HEAD"]);

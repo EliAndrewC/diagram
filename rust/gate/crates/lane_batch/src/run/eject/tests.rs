@@ -40,7 +40,7 @@ fn out(b: &Bare, asked: &Asked, id: &str, hs: &[HandIn]) -> Result<Vec<String>, 
 
 fn rule(b: &Bare, trigger: &str, what: &str) {
     let row = json!({"trigger": trigger, "kind": "ask", "unit": "", "asked": "q", "ruling": "continue", "why": "w", "what": what});
-    let at = b.clone.join("specs/461-x/arbiter.jsonl");
+    let at = b.clone.join("specs/open/features/461-x/arbiter.jsonl");
     let mut text = std::fs::read_to_string(&at).unwrap_or_default();
     let _ = writeln!(text, "{row}");
     std::fs::write(at, text).unwrap();

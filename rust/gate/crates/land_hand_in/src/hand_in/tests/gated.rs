@@ -138,7 +138,11 @@ fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
     nothing_done(&root, &said, 2, "no single feature 9001");
     // a pass that raises: its tasks.md unreadable as text
     let (fx, tree) = at_hand_in("hand-in-raise");
-    std::fs::write(tree.join("specs/449-x/tasks.md"), b"\xff\xfe\n").unwrap();
+    std::fs::write(
+        tree.join("specs/open/features/449-x/tasks.md"),
+        b"\xff\xfe\n",
+    )
+    .unwrap();
     let asked = Asked {
         tree: &tree,
         base: "HEAD",
@@ -160,7 +164,11 @@ fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
 fn briefed_as(tag: &str, kind: &str) -> (Fx, PathBuf) {
     let (fx, tree) = at_hand_in(tag);
     let stub = l7r_gate_plan::plan::template::stubs("T1")[1].clone();
-    put(&tree, "specs/449-x/plan.md", &format!("# Plan\n\n{stub}"));
+    put(
+        &tree,
+        "specs/open/features/449-x/plan.md",
+        &format!("# Plan\n\n{stub}"),
+    );
     put(
         &tree,
         "docs/process/approach-checklist.md",
@@ -203,7 +211,7 @@ fn last(kind: &str) -> (Fx, PathBuf) {
     let (fx, tree) = briefed_as(&format!("hand-in-{kind}-last"), kind);
     put(
         &tree,
-        "specs/449-x/tasks.md",
+        "specs/open/features/449-x/tasks.md",
         "# Tasks\n\n- [ ] T1 one\n      verify: \n- [x] T2 two\n",
     );
     (fx, tree)
@@ -218,7 +226,7 @@ fn a_build_half_of_the_feature_s_last_task_hands_in_with_its_close_still_to_come
     let stops = fx
         .land
         .cheap_refusals(
-            &tree.join("specs/449-x"),
+            &tree.join("specs/open/features/449-x"),
             &["T1".to_owned()],
             "449 T1: the work",
             &super::super::super::Pass::Landing,
@@ -287,7 +295,7 @@ fn an_unbriefed_tree_still_owes_the_section_at_hand_in() {
 #[test]
 fn a_build_half_s_tree_still_owes_its_section_at_the_landing() {
     let (fx, tree) = briefed_as("hand-in-landing-owed", "build-half");
-    let d = tree.join("specs/449-x");
+    let d = tree.join("specs/open/features/449-x");
     let stops = fx
         .land
         .cheap_refusals(

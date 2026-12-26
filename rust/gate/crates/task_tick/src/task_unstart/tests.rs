@@ -44,7 +44,8 @@ fn a_start_is_undone_and_the_log_s_pair_reads_as_no_start() {
     // the landing's ticks are handed in as none: `holding` reads a `make land`'s `L7R_LAND_TICKS` from the process, so an exported one
     // would fail this test
     let holds_it = || {
-        let all = l7r_records::features::holding_with(&root.join("specs/9001-x"), "").unwrap();
+        let all = l7r_records::features::holding_with(&root.join("specs/open/features/9001-x"), "")
+            .unwrap();
         all.iter().any(|h| h.starts_with("T01 "))
     };
     assert!(holds_it());
@@ -125,7 +126,7 @@ fn another_tree_s_mark_is_refused_and_a_phase_hold_is_lifted() {
         "l7r/diagram/frame.py",
         "def stage_water_frame(x):\n    return x\n",
     );
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 the frame\n      phase: water_frame\n      old-code: scripts/*.py\n- [ ] T02 other\n");
+    put(&root, "specs/open/features/9001-x/tasks.md", "- [ ] T01 the frame\n      phase: water_frame\n      old-code: scripts/*.py\n- [ ] T02 other\n");
     assert_eq!(start(&words(&["9001", "T01"]), &root, &env).code, 0);
     assert!(common.join("phase-sources.json").exists());
     let phase = cli(&words(&["9001", "T01"]), &root);
@@ -210,7 +211,8 @@ fn a_task_started_in_two_trees_keeps_each_tree_s_mark() {
     let first = vec![theirs.clone()];
     assert_eq!(holders(&common, "T01"), (first.clone(), first));
     let holds = |tree: &std::path::Path| {
-        let all = l7r_records::features::holding_with(&tree.join("specs/9001-x"), "").unwrap();
+        let all = l7r_records::features::holding_with(&tree.join("specs/open/features/9001-x"), "")
+            .unwrap();
         all.iter()
             .any(|h| h.starts_with("T01 ") && h.contains("<- the active task"))
     };

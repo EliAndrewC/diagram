@@ -4,10 +4,10 @@
 use super::super::eject;
 use super::{World, NOW, TASKS_MD};
 
-const PLAN: &str = "specs/451-x/plan.md";
-const PART: &str = "specs/451-x/archive/plan-done/001-T2-T2.md";
-const INDEX: &str = "specs/451-x/archive/index.json";
-const FLAT: &str = "specs/451-x/plan-done.md";
+const PLAN: &str = "specs/open/features/451-x/plan.md";
+const PART: &str = "specs/open/features/451-x/archive/plan-done/001-T2-T2.md";
+const INDEX: &str = "specs/open/features/451-x/archive/index.json";
+const FLAT: &str = "specs/open/features/451-x/plan-done.md";
 
 const T1: &str = "### T1 a\n\nT1's plan.\n\n";
 const T2: &str = "### T2 c\n\nT2's plan.\n\n#### its detail\n\nmore.\n\n### T2 Approach (checklist part A)\n\n1. **x** y\n\n";
@@ -26,7 +26,7 @@ fn ticked(tag: &str, files: &[(&str, &str)]) -> (World, String) {
     let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
     let mut all = vec![
         (TASKS_MD, "- [ ] T1 a\n"),
-        ("specs/451-x/tasks-done.md", "- [x] T2 c\n"),
+        ("specs/open/features/451-x/tasks-done.md", "- [x] T2 c\n"),
     ];
     let plan =
         format!("{HEAD}{T1}<!-- plan-archive: T2 to T2 moved to plan-done.md, 2026-12-10 -->\n");
@@ -91,7 +91,7 @@ fn a_section_the_tick_did_not_archive_stays_archived() {
         "451 T2 ticked",
         &[
             (TASKS_MD, "- [ ] T1 a\n"),
-            ("specs/451-x/tasks-done.md", "- [x] T2 c\n"),
+            ("specs/open/features/451-x/tasks-done.md", "- [x] T2 c\n"),
         ],
     );
     assert!(eject(&w.tree, NOW, &w.ejection(&change)).is_ok());

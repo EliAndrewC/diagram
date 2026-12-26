@@ -55,16 +55,19 @@ fn ids(path: &Path) -> Vec<String> {
 // A clone working 449-b and 451-a; 385-c also has a `T03`, never started here.
 fn world(d: &Path) {
     put(
-        &d.join("specs/449-b/tasks.md"),
+        &d.join("specs/open/features/449-b/tasks.md"),
         "- [ ] T226 x\n- [ ] T236 y\n",
     );
     put(
-        &d.join("specs/451-a/tasks.md"),
+        &d.join("specs/open/features/451-a/tasks.md"),
         "- [x] T03 x\n- [ ] T26 y\n",
     );
-    put(&d.join("specs/451-a/tasks-done.md"), "- [x] T01 z\n");
     put(
-        &d.join("specs/385-c/tasks.md"),
+        &d.join("specs/open/features/451-a/tasks-done.md"),
+        "- [x] T01 z\n",
+    );
+    put(
+        &d.join("specs/open/features/385-c/tasks.md"),
         "- [ ] T03 old\n- [ ] T99 old\n",
     );
     put(
@@ -236,10 +239,22 @@ fn each_misfiled_line_moves_to_the_feature_of_its_task_once() {
 // month before. 385's tasks.md lists no T47 now, 451's archive does, and 451's T45 was the clone's last start before them, so
 // feature.json named 451 then.
 fn stale_world(d: &Path) {
-    put(&d.join("specs/385-c/tasks.md"), "- [ ] T03 old\n");
-    put(&d.join("specs/449-b/tasks.md"), "- [ ] T236 y\n");
-    put(&d.join("specs/451-a/tasks.md"), "- [ ] T56 y\n");
-    put(&d.join("specs/451-a/tasks-done.md"), "- [x] T47 flake\n");
+    put(
+        &d.join("specs/open/features/385-c/tasks.md"),
+        "- [ ] T03 old\n",
+    );
+    put(
+        &d.join("specs/open/features/449-b/tasks.md"),
+        "- [ ] T236 y\n",
+    );
+    put(
+        &d.join("specs/open/features/451-a/tasks.md"),
+        "- [ ] T56 y\n",
+    );
+    put(
+        &d.join("specs/open/features/451-a/tasks-done.md"),
+        "- [x] T47 flake\n",
+    );
     put(
         &d.join(".git/task-starts.jsonl"),
         concat!(
@@ -469,7 +484,10 @@ fn a_left_line_names_the_largest_tasks_and_sums_the_rest() {
 #[test]
 fn a_task_qualified_by_its_log_s_own_number_is_its_own() {
     let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-own");
-    put(&d.join("specs/464-x/tasks.md"), "- [ ] T5 x\n");
+    put(
+        &d.join("specs/open/features/464-x/tasks.md"),
+        "- [ ] T5 x\n",
+    );
     let ev = d.join("events");
     let log = concat!(
         "{\"t\":\"2026-11-20T08:00:00Z\",\"sid\":\"m\",\"ev\":\"Phase\",\"id\":\"q1\",\"task\":\"464:T5\"}\n",
@@ -505,10 +523,22 @@ fn a_task_qualified_by_its_log_s_own_number_is_its_own() {
 #[test]
 fn a_line_the_writer_filed_is_not_moved_by_brief_task_id_or_the_fallback() {
     let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-bound");
-    put(&d.join("specs/385-c/tasks.md"), "- [ ] T03 old\n");
-    put(&d.join("specs/449-b/tasks.md"), "- [ ] T236 y\n");
-    put(&d.join("specs/451-a/tasks-done.md"), "- [x] T47 flake\n");
-    put(&d.join("specs/452-d/tasks.md"), "- [ ] T1 plan\n");
+    put(
+        &d.join("specs/open/features/385-c/tasks.md"),
+        "- [ ] T03 old\n",
+    );
+    put(
+        &d.join("specs/open/features/449-b/tasks.md"),
+        "- [ ] T236 y\n",
+    );
+    put(
+        &d.join("specs/open/features/451-a/tasks-done.md"),
+        "- [x] T47 flake\n",
+    );
+    put(
+        &d.join("specs/open/features/452-d/tasks.md"),
+        "- [ ] T1 plan\n",
+    );
     put(
         &d.join("projects/p/s1/subagents/agent-a452.meta.json"),
         r#"{"description":"452 T1: the briefs"}"#,

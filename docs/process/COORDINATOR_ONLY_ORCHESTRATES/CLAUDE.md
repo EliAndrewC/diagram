@@ -34,8 +34,8 @@ alone:
 - `filings_own_files`: `make file-staged` commits the kept files, the writes of the session's make targets and `FILES`' paths, for
   any filing in the coordinator's tree or a paperwork dispatch's, whoever runs it; a builder's tree is refused, sent to
   `make builder-done`;
-- `task_filed_at_once`: with `hand-in-base` at `staged`, `make task-add` in either of those trees files the task's box and plan
-  stub alone onto `staging` in the same run.
+- `task_filed_at_once`: with `hand-in-base` at `staged`, `make task-add` in either of those trees files the task's one file, which holds
+  its plan stub, alone onto `staging` in the same run.
 
 **Its turn kept free** by `rust/guard/session/src/guards/foreground_hooks.rs`, which refuses nothing:
 

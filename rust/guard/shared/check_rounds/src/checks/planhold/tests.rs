@@ -11,8 +11,8 @@ use l7r_os::testkit::{dir, memory_clone_at as clone_at};
 const PLAN: &str = "# plan\n\n## T01 the bath\n\nheld body of the section stands here\n\n## T02 other\n\nother text\n";
 
 fn feature(root: &Path) {
-    std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
-    std::fs::write(root.join("specs/900-a/plan.md"), PLAN).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/900-a")).unwrap();
+    std::fs::write(root.join("specs/open/features/900-a/plan.md"), PLAN).unwrap();
 }
 
 fn running(task: &str, blocks: &[&str], t: f64) -> Value {
@@ -102,7 +102,7 @@ fn a_hold_whose_agent_finished_unseen_holds_nothing() {
     let root = clone_at("finished");
     feature(&root);
     let meta = root.join("agent-ag.meta.json");
-    let plan = root.join("specs/900-a/plan.md");
+    let plan = root.join("specs/open/features/900-a/plan.md");
     let mut state = json!({"plan_holds": {"h": running("T01", &[], 900.0)}});
     let transcript = root.join("agent-ag.jsonl");
     launched(&mut state, "h", "ag", true, &transcript.to_string_lossy());
@@ -152,15 +152,20 @@ fn a_snapshot_is_written_back_when_held_text_changes() {
     assert_eq!(state["plan_snaps"], kept);
     snapshot(&mut state, Some(&root), 1000.0);
     std::fs::write(
-        root.join("specs/900-a/plan.md"),
+        root.join("specs/open/features/900-a/plan.md"),
         PLAN.replace("held body", "CHANGED body"),
     )
     .unwrap();
     let msg = restore(&mut state, Some(&root), "again");
-    assert!(msg.contains("T01's section of specs/900-a/plan.md") && msg.contains("(agent ag)"));
-    assert!(std::fs::read_to_string(root.join("specs/900-a/plan.md"))
-        .unwrap()
-        .contains("held body"));
+    assert!(
+        msg.contains("T01's section of specs/open/features/900-a/plan.md")
+            && msg.contains("(agent ag)")
+    );
+    assert!(
+        std::fs::read_to_string(root.join("specs/open/features/900-a/plan.md"))
+            .unwrap()
+            .contains("held body")
+    );
     let mut none = json!({"plan_snaps": {"x": {"gone": ["a"]}}, "plan_holds": {"h1": running("T01", &[], 1.0)}});
     assert_eq!(restore(&mut none, None, "x"), "");
     assert!(none.get("plan_snaps").is_none());
@@ -186,24 +191,24 @@ fn a_held_block_is_written_back() {
     let edited = PLAN
         .replace("held body", "X body")
         .replace("other text", "Y text");
-    std::fs::write(root.join("specs/900-a/plan.md"), &edited).unwrap();
+    std::fs::write(root.join("specs/open/features/900-a/plan.md"), &edited).unwrap();
     let msg = restore(&mut state, Some(&root), "c");
-    assert!(msg.contains("2 block(s) of specs/900-a/plan.md"));
+    assert!(msg.contains("2 block(s) of specs/open/features/900-a/plan.md"));
     assert_eq!(
-        std::fs::read_to_string(root.join("specs/900-a/plan.md")).unwrap(),
+        std::fs::read_to_string(root.join("specs/open/features/900-a/plan.md")).unwrap(),
         PLAN
     );
     let mut one_same =
         json!({"plan_holds": {"h": running("", &["## T01 the bath", "## T02 other"], 900.0)}});
     snapshot(&mut one_same, Some(&root), 1000.0);
     std::fs::write(
-        root.join("specs/900-a/plan.md"),
+        root.join("specs/open/features/900-a/plan.md"),
         PLAN.replace("other text", "Y text"),
     )
     .unwrap();
     assert!(!restore(&mut one_same, Some(&root), "c").is_empty());
     assert_eq!(
-        std::fs::read_to_string(root.join("specs/900-a/plan.md")).unwrap(),
+        std::fs::read_to_string(root.join("specs/open/features/900-a/plan.md")).unwrap(),
         PLAN
     );
     // a held block's heading renamed: the blocks left are not paired by order, which would write T01's old text over T02's block
@@ -212,18 +217,19 @@ fn a_held_block_is_written_back() {
     snapshot(&mut renamed, Some(&root), 1000.0);
     let tub = PLAN.replace("## T01 the bath", "## T01 the tub");
     std::fs::write(
-        root.join("specs/900-a/plan.md"),
+        root.join("specs/open/features/900-a/plan.md"),
         tub.replace("other text", "Y text"),
     )
     .unwrap();
     let msg = restore(&mut renamed, Some(&root), "c");
-    let renamed_plan = std::fs::read_to_string(root.join("specs/900-a/plan.md")).unwrap();
+    let renamed_plan =
+        std::fs::read_to_string(root.join("specs/open/features/900-a/plan.md")).unwrap();
     assert_eq!(renamed_plan, tub, "{msg}");
     let named = msg.contains(
         "written back: `## T02 other`; NOT written back: `## T01 the bath` (gone from the plan)",
     );
     assert!(named, "{msg}");
-    std::fs::write(root.join("specs/900-a/plan.md"), PLAN).unwrap();
+    std::fs::write(root.join("specs/open/features/900-a/plan.md"), PLAN).unwrap();
     let mut missing_plan = json!({"plan_holds": {"h": {"feature": "no", "task": "T01", "t": 1.0, "state": "running"}}, "plan_snaps": {"c": {"h": ["old"]}}});
     assert_eq!(restore(&mut missing_plan, Some(&root), "c"), "");
     let mut gone_task =
@@ -238,7 +244,7 @@ fn a_held_block_is_written_back() {
     let added = msg.contains("T01's section") && msg.contains("NOTHING of it is written back: `## T01 the bath` (new to the section since the call began)");
     assert!(added, "{msg}");
     assert_eq!(
-        std::fs::read_to_string(root.join("specs/900-a/plan.md")).unwrap(),
+        std::fs::read_to_string(root.join("specs/open/features/900-a/plan.md")).unwrap(),
         PLAN
     );
 }
@@ -254,7 +260,7 @@ fn a_write_to_held_text_is_refused() {
     let root = clone_at("refusal");
     feature(&root);
     let plan = root
-        .join("specs/900-a/plan.md")
+        .join("specs/open/features/900-a/plan.md")
         .to_string_lossy()
         .into_owned();
     let state = json!({"plan_holds": {"h": running("T01", &[], 900.0)}});
@@ -313,24 +319,24 @@ fn a_write_to_held_text_is_refused() {
     assert_eq!(
         check(
             "Bash",
-            json!({"command": "sed -i s/a/b/ specs/900-a/plan.md"}),
+            json!({"command": "sed -i s/a/b/ specs/open/features/900-a/plan.md"}),
             1000.0
         ),
         ""
     );
     assert!(check(
         "Bash",
-        json!({"command": "sed -i 's/## T01 the bath/x/' specs/900-a/plan.md"}),
+        json!({"command": "sed -i 's/## T01 the bath/x/' specs/open/features/900-a/plan.md"}),
         1000.0
     )
     .contains("running"));
     assert!(check(
         "Bash",
-        json!({"command": "tee specs/900-a/plan.md # held body of the section stands here"}),
+        json!({"command": "tee specs/open/features/900-a/plan.md # held body of the section stands here"}),
         1000.0
     )
     .contains("running"));
-    assert!(check("Bash", json!({"command": "python3 -c 'open(\"x\", \"w\")' specs/900-a/plan.md \"held body of the\""}), 1000.0).contains("running"));
+    assert!(check("Bash", json!({"command": "python3 -c 'open(\"x\", \"w\")' specs/open/features/900-a/plan.md \"held body of the\""}), 1000.0).contains("running"));
     assert_eq!(check("Read", json!({"file_path": plan}), 1000.0), "");
     let late = check(
         "Edit",
@@ -393,7 +399,7 @@ fn an_edit_is_held_only_where_it_overlaps_the_section() {
     let root = clone_at("boundary");
     feature(&root);
     let plan = root
-        .join("specs/900-a/plan.md")
+        .join("specs/open/features/900-a/plan.md")
         .to_string_lossy()
         .into_owned();
     let state = json!({"plan_holds": {"h": running("T01", &[], 900.0)}});
@@ -429,16 +435,16 @@ fn an_edit_is_held_only_where_it_overlaps_the_section() {
 #[test]
 fn a_shell_write_on_shared_text_is_refused_only_where_nothing_writes_it_back() {
     let root = clone_at("shared");
-    std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/900-a")).unwrap();
     let budget = "8. **The budget.** One landing.";
     std::fs::write(
-        root.join("specs/900-a/plan.md"),
+        root.join("specs/open/features/900-a/plan.md"),
         format!("# plan\n\n## T01 the bath\n\nheld body of the section stands here\n\n{budget}\n\n## T02 other\n\nother text\n\n{budget}\n"),
     )
     .unwrap();
-    let shared = format!("printf '%s\\n' '{budget}' | tee -a specs/900-a/plan.md");
-    let unique = "tee specs/900-a/plan.md # held body of the section stands here";
-    let heading = "sed -i 's/## T01 the bath/x/' specs/900-a/plan.md";
+    let shared = format!("printf '%s\\n' '{budget}' | tee -a specs/open/features/900-a/plan.md");
+    let unique = "tee specs/open/features/900-a/plan.md # held body of the section stands here";
+    let heading = "sed -i 's/## T01 the bath/x/' specs/open/features/900-a/plan.md";
     let pending = json!({"feature": "900-a", "task": "T01", "t": 990.0, "state": "pending"});
     let dead = running("T01", &[], -1000.0);
     // (hold, command, run_in_background, refused)
@@ -475,7 +481,7 @@ fn a_shell_write_on_shared_text_is_refused_only_where_nothing_writes_it_back() {
     assert_eq!(misjudged, Vec::<usize>::new());
     // a task's own headings apart in the plan: each place it stands is cut out, so text the rest holds too passes
     std::fs::write(
-        root.join("specs/900-a/plan.md"),
+        root.join("specs/open/features/900-a/plan.md"),
         format!("# plan\n\n## T01 the bath\n\nheld body\n\n{budget}\n\n## T02 other\n\n{budget}\n\n## T01 notes\n\nmore\n"),
     )
     .unwrap();
@@ -483,7 +489,7 @@ fn a_shell_write_on_shared_text_is_refused_only_where_nothing_writes_it_back() {
     let ti = json!({"command": shared});
     assert_eq!(refusal(&state, Some(&root), "Bash", &ti, 1000.0), "");
     // a plan gone holds nothing to judge
-    std::fs::remove_file(root.join("specs/900-a/plan.md")).unwrap();
+    std::fs::remove_file(root.join("specs/open/features/900-a/plan.md")).unwrap();
     assert_eq!(refusal(&state, Some(&root), "Bash", &ti, 1000.0), "");
 }
 
@@ -497,8 +503,8 @@ fn split_after(
     before: Option<Value>,
 ) -> (String, String) {
     let root = clone_at(name);
-    std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
-    let plan = root.join("specs/900-a/plan.md");
+    std::fs::create_dir_all(root.join("specs/open/features/900-a")).unwrap();
+    let plan = root.join("specs/open/features/900-a/plan.md");
     std::fs::write(&plan, SPLIT).unwrap();
     let mut state = json!({"plan_holds": {"h": running("T01", &[], 900.0)}});
     snapshot(&mut state, Some(&root), 1000.0);
@@ -551,15 +557,15 @@ fn a_split_section_is_written_back_in_each_place() {
 #[test]
 fn a_split_section_is_judged_in_each_place() {
     let root = clone_at("split-refusal");
-    std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/900-a")).unwrap();
     let budget = "8. **The budget.** One landing.";
     let body = SPLIT.replace("other text\n", &format!("other text\n\n{budget}\n"))
         + &format!("\n{budget}\n");
-    let path = root.join("specs/900-a/plan.md");
+    let path = root.join("specs/open/features/900-a/plan.md");
     std::fs::write(&path, &body).unwrap();
     let plan = path.to_string_lossy().into_owned();
     let state = json!({"plan_holds": {"h": running("T01", &[], 900.0)}});
-    let shared = format!("printf '%s\\n' '{budget}' | tee -a specs/900-a/plan.md");
+    let shared = format!("printf '%s\\n' '{budget}' | tee -a specs/open/features/900-a/plan.md");
     let far = body.replace("the far part", "CHANGED far part");
     let near = body.replace("the approach held", "CHANGED approach");
     // (tool, input, refused)
@@ -595,7 +601,7 @@ fn a_split_section_is_judged_in_each_place() {
         ),
         (
             "Bash",
-            json!({"command": "sed -i 's/## T01 part B/x/' specs/900-a/plan.md"}),
+            json!({"command": "sed -i 's/## T01 part B/x/' specs/open/features/900-a/plan.md"}),
             true,
         ),
     ];
@@ -663,10 +669,12 @@ fn a_hold_is_written_back_and_refused_in_its_own_tree_alone() {
     let ours = format!("# plan\n\n## T01 the bath\n\nheld body of the section stands here\n\n{budget}\n\n## T02 other\n\nother text\n\n{budget}\n");
     let theirs = ours.replace("held body", "the other tree's body");
     for (root, plan) in [(&clone, &ours), (&other, &theirs)] {
-        std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
-        std::fs::write(root.join("specs/900-a/plan.md"), plan).unwrap();
+        std::fs::create_dir_all(root.join("specs/open/features/900-a")).unwrap();
+        std::fs::write(root.join("specs/open/features/900-a/plan.md"), plan).unwrap();
     }
-    let read = |root: &Path| std::fs::read_to_string(root.join("specs/900-a/plan.md")).unwrap();
+    let read = |root: &Path| {
+        std::fs::read_to_string(root.join("specs/open/features/900-a/plan.md")).unwrap()
+    };
     let mut rooted = running("T01", &[], 900.0);
     rooted["root"] = json!(clone.to_string_lossy());
     let legacy = running("T01", &[], 900.0);
@@ -687,7 +695,7 @@ fn a_hold_is_written_back_and_refused_in_its_own_tree_alone() {
     let there = read(&other);
     assert!(said.is_empty() && there == theirs, "{said}");
     std::fs::write(
-        clone.join("specs/900-a/plan.md"),
+        clone.join("specs/open/features/900-a/plan.md"),
         ours.replace("held body", "CHANGED body"),
     )
     .unwrap();
@@ -698,7 +706,7 @@ fn a_hold_is_written_back_and_refused_in_its_own_tree_alone() {
     let mut old = json!({"plan_holds": {"h": legacy}});
     snapshot(&mut old, Some(&other), 1000.0);
     std::fs::write(
-        other.join("specs/900-a/plan.md"),
+        other.join("specs/open/features/900-a/plan.md"),
         theirs.replace("the other", "CHANGED other"),
     )
     .unwrap();
@@ -707,7 +715,7 @@ fn a_hold_is_written_back_and_refused_in_its_own_tree_alone() {
     assert!(restored, "{said}");
     // the refusal judges the plan of the hold's tree: the other tree's own plan is not held, the clone's is from any tree
     let rooted_state = json!({"plan_holds": {"h": state["plan_holds"]["h"].clone()}});
-    let edit = |root: &Path, old: &str| json!({"file_path": root.join("specs/900-a/plan.md"), "old_string": old});
+    let edit = |root: &Path, old: &str| json!({"file_path": root.join("specs/open/features/900-a/plan.md"), "old_string": old});
     let own = refusal(
         &rooted_state,
         Some(&other),
@@ -733,9 +741,9 @@ fn a_hold_is_written_back_and_refused_in_its_own_tree_alone() {
     assert!(judged, "{own} | {held} | {today}");
     // a shell write in the clone: a held heading refuses it and shared text passes, the write-back behind it; one from another tree
     // the clone's hold does not judge - by a relative path it writes that tree's own plan
-    let shared =
-        json!({"command": format!("printf '%s\\n' '{budget}' | tee -a specs/900-a/plan.md")});
-    let heading = json!({"command": "sed -i '/## T01 the bath/a x' specs/900-a/plan.md"});
+    let shared = json!({"command": format!("printf '%s\\n' '{budget}' | tee -a specs/open/features/900-a/plan.md")});
+    let heading =
+        json!({"command": "sed -i '/## T01 the bath/a x' specs/open/features/900-a/plan.md"});
     let shell = |root: &Path, ti: &Value| refusal(&rooted_state, Some(root), "Bash", ti, 1000.0);
     let (here_heading, here_shared) = (shell(&clone, &heading), shell(&clone, &shared));
     let (there_heading, there_shared) = (shell(&other, &heading), shell(&other, &shared));
@@ -756,8 +764,8 @@ fn a_hold_is_the_tree_its_bundle_was_built_from() {
     let ours = PLAN.to_owned();
     let theirs = PLAN.replace("held body", "the worktree's body");
     for (root, plan) in [(&clone, &ours), (&tree, &theirs)] {
-        std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
-        std::fs::write(root.join("specs/900-a/plan.md"), plan).unwrap();
+        std::fs::create_dir_all(root.join("specs/open/features/900-a")).unwrap();
+        std::fs::write(root.join("specs/open/features/900-a/plan.md"), plan).unwrap();
     }
     let d = dir("built-bundle");
     let bundle = d.join("plan-900-a-T01");
@@ -797,19 +805,19 @@ fn a_hold_is_the_tree_its_bundle_was_built_from() {
     snapshot(&mut state, Some(&clone), 1000.0);
     assert!(state.get("plan_snaps").is_none(), "{state}");
     let changed = ours.replace("held body", "the clone's own edit");
-    std::fs::write(clone.join("specs/900-a/plan.md"), &changed).unwrap();
+    std::fs::write(clone.join("specs/open/features/900-a/plan.md"), &changed).unwrap();
     let said = restore(&mut state, Some(&clone), "c");
-    let kept = std::fs::read_to_string(clone.join("specs/900-a/plan.md")).unwrap();
+    let kept = std::fs::read_to_string(clone.join("specs/open/features/900-a/plan.md")).unwrap();
     assert!(said.is_empty() && kept == changed, "{said}");
     // a call in the worktree that changes the reviewed section is written back there
     snapshot(&mut state, Some(&tree), 1000.0);
     std::fs::write(
-        tree.join("specs/900-a/plan.md"),
+        tree.join("specs/open/features/900-a/plan.md"),
         theirs.replace("the worktree's body", "CHANGED"),
     )
     .unwrap();
     let said = restore(&mut state, Some(&tree), "w");
-    let back = std::fs::read_to_string(tree.join("specs/900-a/plan.md")).unwrap();
+    let back = std::fs::read_to_string(tree.join("specs/open/features/900-a/plan.md")).unwrap();
     let restored = said.contains("the held text is written back") && back == theirs;
     assert!(restored, "{said}");
 }
@@ -821,7 +829,7 @@ fn a_hold_is_the_tree_its_bundle_was_built_from() {
 fn a_held_section_in_a_rolled_over_part_is_held_there() {
     use l7r_records::features::archive::plan_parts::{END, MARK};
     let root = clone_at("parts");
-    let d = root.join("specs/900-a");
+    let d = root.join("specs/open/features/900-a");
     std::fs::create_dir_all(d.join("plan")).unwrap();
     std::fs::write(
         d.join("plan.md"),
@@ -843,7 +851,7 @@ fn a_held_section_in_a_rolled_over_part_is_held_there() {
     )
     .unwrap();
     let msg = restore(&mut state, Some(&root), "call");
-    assert!(msg.contains("of specs/900-a/plan/01-t01.md while"), "{msg}");
+    assert!(msg.contains("of specs/open/features/900-a/plan/01-t01.md while"),);
     assert_eq!(
         std::fs::read_to_string(d.join("plan/01-t01.md")).unwrap(),
         body
@@ -879,7 +887,7 @@ fn a_held_section_of_a_moved_feature_is_written_back_where_it_stands() {
 fn one_call_that_changed_two_held_sections_has_both_written_back() {
     let root = l7r_os::tempdir::TempDir::new("planhold-two");
     feature(&root);
-    let plan = root.join("specs/900-a/plan.md");
+    let plan = root.join("specs/open/features/900-a/plan.md");
     let mut state =
         json!({"plan_holds": {"h1": running("T01", &[], 900.0), "h2": running("T02", &[], 900.0)}});
     snapshot(&mut state, Some(&root), 1000.0);
@@ -901,7 +909,7 @@ fn one_call_that_changed_two_held_sections_has_both_written_back() {
 fn a_held_section_gone_does_not_keep_the_next_from_its_write_back() {
     let root = l7r_os::tempdir::TempDir::new("planhold-gone-two");
     feature(&root);
-    let plan = root.join("specs/900-a/plan.md");
+    let plan = root.join("specs/open/features/900-a/plan.md");
     let mut state =
         json!({"plan_holds": {"h1": running("T01", &[], 900.0), "h2": running("T02", &[], 900.0)}});
     snapshot(&mut state, Some(&root), 1000.0);

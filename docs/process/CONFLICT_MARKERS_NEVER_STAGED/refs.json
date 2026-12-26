@@ -102,6 +102,8 @@
     "docs/records/measurements/2026-12-19/citation-trials/LIVE_RUN_NOT_ABANDONED.md",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
+    "docs/records/review-ledger/2026-12-148.md",
+    "docs/records/review-ledger/2026-12-61.md",
     "rust/gate/crates/checks/src/checks/conflict.rs",
     "rust/gate/crates/checks/src/checks/conflict/tests.rs",
     "rust/gate/crates/cohort/src/push.rs",

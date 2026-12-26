@@ -97,6 +97,8 @@
     "docs/records/measurements/2026-12-25/citation-trials/STATIC_RUNS_PER_TASK.md",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
+    "docs/records/review-ledger/2026-12-144.md",
+    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/task_tick/src/task_start/bundle.rs",
     "rust/gate/crates/task_tick/src/task_start/bundle/tests.rs",
     "rust/guard/command_rules/src/guards/static_runs_hooks.rs",

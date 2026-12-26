@@ -67,10 +67,10 @@ fn raise<E: std::fmt::Display>(e: E) -> Stop {
     Stop::Raised(e.to_string())
 }
 
-// The folder a new feature is written in, from the root of the tree at `root`. The one lookup answers it, so that every tool
+// The folder a new feature is written in, from the root of its tree. The one lookup answers it, so that every tool
 // agrees on the layout.
-fn home_of(root: &Path) -> Result<String, Stop> {
-    lookup::home(lookup::At::Tree(root), lookup::Kind::Feature).map_err(Stop::Raised)
+fn home_of() -> String {
+    lookup::home(lookup::Kind::Feature)
 }
 
 // `(number, name)` of a `NNN-<slug>` name.
@@ -317,7 +317,7 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
             std::fs::rename(&old, &new).map_err(raise)?;
         }
     } else {
-        let home = root.join(home_of(root)?);
+        let home = root.join(home_of());
         std::fs::create_dir_all(&home).map_err(raise)?;
         std::fs::create_dir(home.join(&name)).map_err(raise)?;
     }
@@ -341,7 +341,7 @@ fn claim(ask: &Ask, err: &mut String) -> Result<String, Stop> {
         );
         return Ok(name);
     }
-    let rel = format!("{}/{name}", home_of(root)?);
+    let rel = format!("{}/{name}", home_of());
     let pointer = json!({"feature_directory": rel});
     tooling_home::point(root, &format!("{}\n", dumps(&pointer, Some(2), true))).map_err(raise)?;
     let _ = writeln!(

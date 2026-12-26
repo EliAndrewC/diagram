@@ -24,7 +24,7 @@ fn back_with(tag: &str, map: &str) -> (Told, PathBuf, Env, l7r_gate_core::Reply)
     let p = pool(&root).unwrap();
     put(
         &p.clone,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] a guide\n",
     );
     put(&p.clone, "specs/task-map.tsv", map);
@@ -252,7 +252,7 @@ fn lit(tag: &str) -> (Told, PathBuf, Env, PathBuf, String) {
     let (dir, root) = layout_world(tag);
     put(
         &pool(&root).unwrap().clone,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n",
     );
     let mut e = Env {

@@ -7,7 +7,7 @@ use std::path::Path;
 use super::super::capture::sources;
 use crate::checks::tests::{held as repo, put};
 
-const DIR: &str = "specs/243-some-feature";
+const DIR: &str = "specs/open/features/243-some-feature";
 
 fn holds(said: &str, parts: &[&str]) {
     for part in parts {
@@ -40,10 +40,10 @@ fn a_research_section_is_read_in_every_form() {
     holds(
         &said,
         &[
-            "- 243 research R1 (specs/243-some-feature/research.md):\n\n````text\n## R1 - the incident\n\nThe first.\n````\n",
-            "- 243 research R3 (specs/243-some-feature/research.md):\n\n````text\n## R3 - the reuse\n\nThe third.\n````\n",
+            "- 243 research R1 (specs/open/features/243-some-feature/research.md):\n\n````text\n## R1 - the incident\n\nThe first.\n````\n",
+            "- 243 research R3 (specs/open/features/243-some-feature/research.md):\n\n````text\n## R3 - the reuse\n\nThe third.\n````\n",
             "- 243 research R9: none found\n",
-            "- 243 research R4 (specs/243-some-feature/research/02.md):\n\n````text\n## R4 - in a part",
+            "- 243 research R4 (specs/open/features/243-some-feature/research/02.md):\n\n````text\n## R4 - in a part",
             "- research R1: the entry names no feature for it\n",
         ],
     );
@@ -78,17 +78,20 @@ fn an_amendment_and_the_decision_after_it_are_read() {
     holds(
         &said,
         &[
-            "- 243 amendment 11 (specs/243-some-feature/plan.md):\n\n````text\n### Amendment 11 (FR-043)\n\nBy block.",
-            "- 243 amendment 2 (specs/243-some-feature/spec.md):\n\n````text\n## Amendment 2 (his words)",
+            "- 243 amendment 11 (specs/open/features/243-some-feature/plan.md):\n\n````text\n### Amendment 11 (FR-043)\n\nBy block.",
+            "- 243 amendment 2 (specs/open/features/243-some-feature/spec.md):\n\n````text\n## Amendment 2 (his words)",
             "- 243 amendment 7: none found\n",
-            "- 243 D60 (specs/243-some-feature/plan.md):",
+            "- 243 D60 (specs/open/features/243-some-feature/plan.md):",
         ],
     );
     assert!(!said.contains("The first."), "{said}");
     assert_eq!(said.matches("- 243 D60 ").count(), 1, "{said}");
     // no adjacent form of it in the entry: the clause gives its feature
     let far = sources(&root, "## A verdict (243 amendment 11, FR-043, D60)\n");
-    holds(&far, &["- 243 D60 (specs/243-some-feature/plan.md):"]);
+    holds(
+        &far,
+        &["- 243 D60 (specs/open/features/243-some-feature/plan.md):"],
+    );
 }
 
 #[test]
@@ -121,15 +124,15 @@ fn a_task_s_plan_section_and_brief_are_read() {
     holds(
         &said,
         &[
-            "- 243 T84's plan section (specs/243-some-feature/plan.md):\n\n````text\n### T84 (the escape)\n\n- item 4\n````\n",
+            "- 243 T84's plan section (specs/open/features/243-some-feature/plan.md):\n\n````text\n### T84 (the escape)\n\n- item 4\n````\n",
             "- 243 T84's brief (l7r-lane/agents/run-243-T84-2026-12-17T010000Z.log.prompt):\n\n````text\nthe newer brief\n````\n",
-            "- 243 T85's plan section (specs/243-some-feature/plan.md):",
+            "- 243 T85's plan section (specs/open/features/243-some-feature/plan.md):",
             "- T99's plan section: the entry names no feature for it\n",
         ],
     );
     assert!(said.ends_with("### None\n\n"), "{said}");
     // a standalone task's, which is of no feature
-    let own = "---\nid: S2\ntitle: two\n---\n\n### S2 (the slip)\n\n- item 5\n";
+    let own = "---\nid: S2\ntitle: two\ntype: Lane\n---\n\n### S2 (the slip)\n\n- item 5\n";
     put(&root, "specs/open/standalone-tasks/S2.md", own);
     std::fs::write(
         agents.join("run-standalone-S2-2026-12-17T010000Z.log.prompt"),

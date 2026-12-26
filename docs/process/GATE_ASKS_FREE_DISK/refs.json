@@ -47,6 +47,7 @@
     "docs/process/DISK_SWEPT_BY_AGE/why.md",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/records/review-ledger/2026-12-150.md",
     "rust/gate/crates/lane_batch/src/run/disk_floor.rs",
     "rust/gate/crates/lane_batch/src/run/disk_floor/tests.rs",
     "rust/guard/upkeep/src/guards/scratch_sweep_hooks.rs",

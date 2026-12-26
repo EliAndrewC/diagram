@@ -16,8 +16,8 @@ use super::{cli, cli_at, Steps, CONFLICT};
 
 const STAGING: &str = "refs/heads/staging";
 const CODE: &str = "rust/lib.rs";
-const TASKS_MD: &str = "specs/451-x/tasks.md";
-const PLAN: &str = "specs/451-x/plan.md";
+const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
+const PLAN: &str = "specs/open/features/451-x/plan.md";
 const PAGE: &str = "docs/generated/make-targets.html";
 const REFS: &str = "docs/process/FLOW_RULE/refs.json";
 

@@ -7,7 +7,7 @@ use l7r_gate_core::record::testkit::put;
 
 use super::{carries_marker, census, confidence, items, page_of, shares, STATED_ITEMS};
 
-const REPORTS: &str = "specs/238-unfootnoted-assertions-researched/reader-reports";
+const REPORTS: &str = "specs/open/features/238-unfootnoted-assertions-researched/reader-reports";
 
 fn words(w: &[&str]) -> Vec<String> {
     w.iter().map(|s| (*s).to_owned()).collect()
@@ -43,7 +43,8 @@ fn reports(root: &Path, caravan: bool, stray: bool) {
         }
         put(root, &format!("{REPORTS}/{name}"), &text);
     }
-    std::fs::create_dir_all(root.join("specs/242-cite-the-unfootnoted-assertions")).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/242-cite-the-unfootnoted-assertions"))
+        .unwrap();
 }
 
 #[test]
@@ -106,7 +107,8 @@ fn the_census_reproduces_the_stated_totals_and_records() {
     assert!(out.contains("WORK LIST: 462 to 209 items\n"));
     assert!(out.contains("tiers: HIGH 226, MEDIUM-HIGH 1, MEDIUM 0, LOW-MEDIUM 4, LOW 0\n"));
     assert!(out.contains("hedged with a compound label: 5 of the 695 inventoried, 5 of the 231 bare, at most 4 on the work list"));
-    let rec = root.join("specs/242-cite-the-unfootnoted-assertions/measurements.json");
+    let rec =
+        root.join("specs/open/features/242-cite-the-unfootnoted-assertions/measurements.json");
     assert!(out.ends_with(&format!("\nrecorded to {}\n", rec.display())));
     let written: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&rec).unwrap()).unwrap();
@@ -192,7 +194,8 @@ fn the_shares_are_derived_and_recorded() {
     assert_eq!(shares(&words(&["--record"]), &root, &mut out), Ok(0));
     assert!(out.starts_with("695 inventoried items, 231 carrying no marker\n  HIGH          226\n  MEDIUM-HIGH     1\n  MEDIUM        232\n"));
     assert!(out.contains("  urban-features-share     14.8%\n  high-share               32.5%\n  high-share-with-hedged   32.7%\n  unmarked-share           33.2%\n"));
-    let rec = root.join("specs/238-unfootnoted-assertions-researched/measurements.json");
+    let rec =
+        root.join("specs/open/features/238-unfootnoted-assertions-researched/measurements.json");
     assert!(out.ends_with(&format!("\nrecorded to {}\n", rec.display())));
     let written: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&rec).unwrap()).unwrap();

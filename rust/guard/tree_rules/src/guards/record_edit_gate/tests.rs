@@ -70,7 +70,10 @@ fn a_plain_call_concerns_nothing_and_a_record_call_does() {
     .unwrap();
     assert_eq!(bash("ls"), Some("pretool-bash"));
     assert_eq!(edit("/r/notes.md"), None);
-    assert_eq!(edit("/r/specs/449-x/plan.md"), Some("pretool"));
+    assert_eq!(
+        edit("/r/specs/open/features/449-x/plan.md"),
+        Some("pretool")
+    );
     let moved = "/r/specs/open/features/449-x/plan.md";
     assert_eq!(edit(moved), Some("pretool"));
 }

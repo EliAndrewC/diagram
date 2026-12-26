@@ -49,7 +49,7 @@ fn the_change_is_counted_from_git_and_recorded() {
     put(&root, "scripts/other.sh", "1\n2\n");
     put(
         &root,
-        "specs/239-measurable-guards-and-derived-figures/x",
+        "specs/open/features/239-measurable-guards-and-derived-figures/x",
         "",
     );
     commit(&root, "2026-01-01T00:00:00Z");
@@ -65,9 +65,9 @@ fn the_change_is_counted_from_git_and_recorded() {
     );
     assert_eq!(out, "one..HEAD\n  the hook and its module: +3 -1\n  all of scripts/:         +3 -2\nrecorded 2 figures in measurements.json\n");
     let rec: Value = serde_json::from_str(
-        &std::fs::read_to_string(
-            root.join("specs/239-measurable-guards-and-derived-figures/measurements.json"),
-        )
+        &std::fs::read_to_string(root.join(
+            "specs/open/features/239-measurable-guards-and-derived-figures/measurements.json",
+        ))
         .unwrap(),
     )
     .unwrap();

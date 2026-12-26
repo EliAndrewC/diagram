@@ -13,7 +13,7 @@ use super::{World, STAGING};
 fn a_ruling_s_row_reaches_staging_past_a_stopped_filing_and_a_checkout() {
     let w = World::new("flow-ruling-kept");
     let c = &w.coordinator;
-    let row = "specs/900-flow/arbiter.jsonl";
+    let row = "specs/open/features/900-flow/arbiter.jsonl";
     let committed = |rel: &str, text: &str, subject: &str| {
         put(c, rel, text);
         git(c, &["add", "-A"]);

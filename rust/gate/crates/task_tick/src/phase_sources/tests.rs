@@ -145,20 +145,30 @@ fn the_state_keeps_the_derivation_the_block_cites() {
         &root,
         "9001-x",
         "T01",
-        "- [ ] T01 x\n  phase: water\n  derivation: specs/9001-x/derivations/T01-water.md \n",
+        "- [ ] T01 x\n  phase: water\n  derivation: specs/open/features/9001-x/derivations/T01-water.md \n",
     )
     .unwrap();
-    assert_eq!(derivation(), "specs/9001-x/derivations/T01-water.md");
+    assert_eq!(
+        derivation(),
+        "specs/open/features/9001-x/derivations/T01-water.md"
+    );
     // none: the first derivation the block's prose cites that is in the checkout
-    put(&root, "specs/9001-x/derivations/T00-water.md", "d\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/derivations/T00-water.md",
+        "d\n",
+    );
     record(
         &root,
         "9001-x",
         "T01",
-        "- [ ] T01 x from its derivation (specs/9001-x/derivations/gone.md, then specs/9001-x/derivations/T00-water.md, budgeted)\n  phase: water\n",
+        "- [ ] T01 x from its derivation (specs/open/features/9001-x/derivations/gone.md, then specs/open/features/9001-x/derivations/T00-water.md, budgeted)\n  phase: water\n",
     )
     .unwrap();
-    assert_eq!(derivation(), "specs/9001-x/derivations/T00-water.md");
+    assert_eq!(
+        derivation(),
+        "specs/open/features/9001-x/derivations/T00-water.md"
+    );
     // none cited, none recorded
     record(&root, "9001-x", "T01", "- [ ] T01 x\n  phase: water\n").unwrap();
     assert_eq!(derivation(), "");

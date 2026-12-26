@@ -181,7 +181,7 @@ fn a_tree_held_for_the_close_out_task_itself_takes_no_second_hold() {
     let tasks = format!("- [ ] T01 one\n- [ ] T97 a conversion\n- [ ] T98 {own}\n");
     let b1 = dir.join("repo/.worktrees/b1");
     assert_eq!(run(&words(&["take", "T98", "9001-x"]), &root, &e).code, 0);
-    put(&b1, "specs/9001-x/tasks.md", &tasks);
+    put(&b1, "specs/open/features/9001-x/tasks.md", &tasks);
     let said = run(&words(&["close-out", "9001", "T97"]), &b1, &e);
     let want = "is held for 9001 T97's close-out task already\n";
     assert!(

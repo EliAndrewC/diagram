@@ -19,7 +19,7 @@ mod own_paths;
 pub(super) use own_paths::SPEC_MD;
 use own_paths::{the_draft_stands, with_a_foreign_draft, DRAFT, PLAN_MD};
 
-pub(super) const TASKS_MD: &str = "specs/451-x/tasks.md";
+pub(super) const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 // A spec the review gate passes: its Review history records FAITHFUL.
 const FAITHFUL_SPEC: &str =
     "# Feature\n\n**Status**: Draft\n**Approved**: the GM, 2026-12-01, \"please build this one\"\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
@@ -48,7 +48,7 @@ impl World {
         quiet_census();
         put(&root, "docs/settings/switches.json", knob);
         // the fixture's feature reviewed, so a filing of its tasks.md is held back by nothing
-        put(&root, "specs/451-x/spec.md", FAITHFUL_SPEC);
+        put(&root, "specs/open/features/451-x/spec.md", FAITHFUL_SPEC);
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "the switch"]);
         git(&root, &["checkout", "-q", "--detach"]);
@@ -200,11 +200,11 @@ fn a_filing_on_staging_s_own_tip_is_a_fast_forward_and_nothing_left_is_nothing_t
     assert_eq!(said.code, 0);
     assert!(said.stdout.contains("nothing to file"), "{}", said.stdout);
     put(&w.root, TASKS_MD, &with_task("T10"));
-    put(&w.root, "specs/451-x/new.md", "new\n");
+    put(&w.root, "specs/open/features/451-x/new.md", "new\n");
     let said = file(
         &w.root,
         "451: T10 filed",
-        &["specs/451-x/new.md".to_owned()],
+        &["specs/open/features/451-x/new.md".to_owned()],
         None,
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -223,7 +223,7 @@ fn a_filing_on_staging_s_own_tip_is_a_fast_forward_and_nothing_left_is_nothing_t
     );
     assert_eq!(
         git(&w.root, &["show", "--format=", "--name-only", "HEAD"]),
-        "specs/451-x/new.md\nspecs/451-x/tasks.md"
+        "specs/open/features/451-x/new.md\nspecs/open/features/451-x/tasks.md"
     );
     // a commit already made in the clone files the same way
     put(&w.root, "rust/other.rs", "fn o() {}\n");
@@ -260,7 +260,7 @@ fn a_conflict_the_carry_s_rules_resolve_is_resolved_and_one_they_cannot_stops_wi
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stdout
-            .contains("replayed, 1 commit(s), resolved: specs/451-x/tasks.md"),
+            .contains("replayed, 1 commit(s), resolved: specs/open/features/451-x/tasks.md"),
         "{}",
         said.stdout
     );
@@ -310,7 +310,7 @@ fn a_tick_meeting_an_edit_of_its_open_line_is_settled_by_the_tick_s_rule() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stdout
-            .contains("replayed, 1 commit(s), resolved: specs/451-x/tasks.md"),
+            .contains("replayed, 1 commit(s), resolved: specs/open/features/451-x/tasks.md"),
         "{}",
         said.stdout
     );
@@ -387,18 +387,30 @@ fn the_tick_s_staged_archive_writes_are_committed_with_msg_and_any_other_staged_
     // a tick stages its archive writes; a filing takes them as it takes tracked changes
     let w = World::new("file-staged-tick", STAGED);
     put(&w.root, TASKS_MD, &with_task("T10"));
-    put(&w.root, "specs/451-x/tasks-done.md", "- [x] T1 one\n");
-    put(&w.root, "specs/451-x/plan-done.md", "## T1\n");
-    put(&w.root, "specs/451-x/archive/index.json", "{}\n");
-    put(&w.root, "specs/451-x/archive/plan-done-001.md", "## T0\n");
+    put(
+        &w.root,
+        "specs/open/features/451-x/tasks-done.md",
+        "- [x] T1 one\n",
+    );
+    put(&w.root, "specs/open/features/451-x/plan-done.md", "## T1\n");
+    put(
+        &w.root,
+        "specs/open/features/451-x/archive/index.json",
+        "{}\n",
+    );
+    put(
+        &w.root,
+        "specs/open/features/451-x/archive/plan-done-001.md",
+        "## T0\n",
+    );
     git(
         &w.root,
         &[
             "add",
             "--",
-            "specs/451-x/tasks-done.md",
-            "specs/451-x/plan-done.md",
-            "specs/451-x/archive",
+            "specs/open/features/451-x/tasks-done.md",
+            "specs/open/features/451-x/plan-done.md",
+            "specs/open/features/451-x/archive",
         ],
     );
     let said = file(&w.root, "451: T1 ticked", &[], None);
@@ -423,20 +435,28 @@ fn the_tick_s_staged_archive_writes_are_committed_with_msg_and_any_other_staged_
     );
     assert_eq!(
         git(&w.root, &["show", "--format=", "--name-only", "HEAD^"]),
-        "specs/451-x/archive/index.json\nspecs/451-x/archive/plan-done-001.md\nspecs/451-x/plan-done.md\nspecs/451-x/tasks-done.md\nspecs/451-x/tasks.md"
+        "specs/open/features/451-x/archive/index.json\nspecs/open/features/451-x/archive/plan-done-001.md\nspecs/open/features/451-x/plan-done.md\nspecs/open/features/451-x/tasks-done.md\nspecs/open/features/451-x/tasks.md"
     );
     // a staged path that is not the tick's - beside one that is - refuses, naming it alone
-    put(&w.root, "specs/451-x/archive/index.json", "{\"a\": 1}\n");
+    put(
+        &w.root,
+        "specs/open/features/451-x/archive/index.json",
+        "{\"a\": 1}\n",
+    );
     put(&w.root, "rust/lib.rs", "fn s() {}\n");
-    put(&w.root, "specs/451-x/archive-notes.md", "not the archive\n");
+    put(
+        &w.root,
+        "specs/open/features/451-x/archive-notes.md",
+        "not the archive\n",
+    );
     git(
         &w.root,
         &[
             "add",
             "--",
-            "specs/451-x/archive/index.json",
+            "specs/open/features/451-x/archive/index.json",
             "rust/lib.rs",
-            "specs/451-x/archive-notes.md",
+            "specs/open/features/451-x/archive-notes.md",
         ],
     );
     let before = w.rev(STAGING);
@@ -472,22 +492,22 @@ fn the_tick_s_staged_archive_writes_are_committed_with_msg_and_any_other_staged_
 fn the_tick_s_own_paths_are_a_feature_directory_s_archive_and_done_records_alone() {
     use super::the_tick_s;
     for yes in [
-        "specs/464-x/plan-done.md",
-        "specs/464-x/tasks-done.md",
-        "specs/464-x/archive/index.json",
-        "specs/464-x/archive/plan-review/T1.json",
+        "specs/open/features/464-x/plan-done.md",
+        "specs/open/features/464-x/tasks-done.md",
+        "specs/open/features/464-x/archive/index.json",
+        "specs/open/features/464-x/archive/plan-review/T1.json",
     ] {
         assert!(the_tick_s(yes), "{yes}");
     }
     for no in [
-        "specs/464-x/tasks.md",
-        "specs/464-x/archive",
-        "specs/464-x/archived/a.md",
+        "specs/open/features/464-x/tasks.md",
+        "specs/open/features/464-x/archive",
+        "specs/open/features/464-x/archived/a.md",
         "specs//plan-done.md",
         "specs/plan-done.md",
         "plan-done.md",
         "docs/464-x/plan-done.md",
-        "specs/464-x/sub/plan-done.md",
+        "specs/open/features/464-x/sub/plan-done.md",
     ] {
         assert!(!the_tick_s(no), "{no}");
     }

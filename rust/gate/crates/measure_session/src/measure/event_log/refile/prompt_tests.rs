@@ -44,19 +44,25 @@ fn line(id: &str, by: &str, task: &str, extra: &str) -> String {
 // The features' task lists, the two scratch notes and the eight subagents' briefs and prompts the test's lines name.
 fn world(d: &Path) {
     put(
-        &d.join("specs/463-c/tasks.md"),
+        &d.join("specs/open/features/463-c/tasks.md"),
         "- [ ] T79 x\n- [ ] T129 y\n",
     );
     put(
-        &d.join("specs/468-h/tasks.md"),
+        &d.join("specs/open/features/468-h/tasks.md"),
         "- [ ] T79 x\n- [ ] T129 y\n- [ ] T50 z\n",
     );
-    put(&d.join("specs/470-j/tasks.md"), "- [ ] T50 x\n");
     put(
-        &d.join("specs/462-e/tasks.md"),
+        &d.join("specs/open/features/470-j/tasks.md"),
+        "- [ ] T50 x\n",
+    );
+    put(
+        &d.join("specs/open/features/462-e/tasks.md"),
         "- [ ] T591 x\n- [ ] T607 y\n",
     );
-    put(&d.join("specs/475-g/tasks.md"), "- [ ] T01 x\n");
+    put(
+        &d.join("specs/open/features/475-g/tasks.md"),
+        "- [ ] T01 x\n",
+    );
     let note = d.join("scratchpad/msg-t129.md");
     put(&note, "Two reworded guard messages from 463 T129.");
     let elsewhere = d.join("notes/msg-t129.md");

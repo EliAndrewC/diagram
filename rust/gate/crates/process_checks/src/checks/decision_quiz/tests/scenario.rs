@@ -31,7 +31,7 @@ source: 461 T129's task line
 
 fn draft(scenario_source: &str, kind: &str) -> String {
     format!(
-        "sources:\n- specs/461-x/tasks.md\n\n{HISTORY_Q}\n## Q2\nkind: {kind}\nquestion: The session edits a spec; what happens?\nanswer: Refused; dispatch spec-cycle.\nsource: {scenario_source}\n"
+        "sources:\n- specs/open/features/461-x/tasks.md\n\n{HISTORY_Q}\n## Q2\nkind: {kind}\nquestion: The session edits a spec; what happens?\nanswer: Refused; dispatch spec-cycle.\nsource: {scenario_source}\n"
     )
 }
 
@@ -107,7 +107,7 @@ fn a_stored_set_short_of_scenarios_is_given_more_beside_it() {
     cited(&root);
     let quiz = quiz(&root, "SOME_RULE");
     let stored = format!(
-        "sources:\n- specs/461-x/tasks.md\n\n{HISTORY_Q}\n## Q2\nquestion: Which git writes are judged?\nanswer: KEY-TWO.\nsource: 461 T148\n"
+        "sources:\n- specs/open/features/461-x/tasks.md\n\n{HISTORY_Q}\n## Q2\nquestion: Which git writes are judged?\nanswer: KEY-TWO.\nsource: 461 T148\n"
     );
     put(&quiz, "questions.md", &stored);
     // a run of the stored set whose record keeps no files, so another is owed
@@ -161,7 +161,9 @@ fn a_stored_set_short_of_scenarios_is_given_more_beside_it() {
     );
     let joined = super::super::parts::read(&quiz.join("questions.md")).unwrap();
     assert!(
-        joined.starts_with(&format!("sources:\n- specs/461-x/tasks.md\n- {CODE}\n")),
+        joined.starts_with(&format!(
+            "sources:\n- specs/open/features/461-x/tasks.md\n- {CODE}\n"
+        )),
         "{joined}"
     );
     assert!(

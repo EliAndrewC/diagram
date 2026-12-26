@@ -32,6 +32,7 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/EDGE_FINDING_CARRIED_AS_TASK/refs.json",
     "docs/process/TASK_ID_FROM_ONE_WRITER/refs.json",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/land_hand_in/src/hand_in/late.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/late.rs",
     "rust/gate/crates/task_add/src/task_add/fold.rs",

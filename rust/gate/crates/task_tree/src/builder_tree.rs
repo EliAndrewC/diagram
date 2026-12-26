@@ -218,7 +218,7 @@ fn some(paths: &[String]) -> String {
 // named with its release at each handout and left held: its builder may still be working, and its hand-in needs the tree. A hold naming
 // no feature never reads as landed.
 fn landed(p: &Pool, tree: &Tree) -> bool {
-    // every directory of its number, in either layout of `specs/`
+    // every directory of its number, open or closed
     let dirs = l7r_records::features::feature_dirs(&p.clone.join("specs"));
     let text: String = dirs
         .iter()

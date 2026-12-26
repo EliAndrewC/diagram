@@ -98,10 +98,10 @@ echo "3. an agent's dispatch"
 fires escalation-hooks armed review-dispatched pretool "$(agent_in settlement-review 'DELTA review of Inashiro')"
 fires escalation-hooks permitted filter-ran pretool "$(agent_in escalation-check 'my draft writeup')"
 fires escalation-hooks escaped escalation-ok pretool "$(agent_in settlement-review 'review X ESCALATION_OK="a confirmation pass, nothing relayed"')"
-fires review-round-hooks permitted no-feature pretool "$(agent_in spec-fidelity 'MODE 2 review of specs/999-nowhere against request.md')"
-fires review-round-hooks permitted other-mode pretool "$(agent_in spec-fidelity 'MODE 4: PLAN REVIEW of specs/999-nowhere')"
-fires review-round-hooks escaped review-round-ok pretool "$(agent_in spec-fidelity 'MODE 3 of specs/999-nowhere REVIEW_ROUND_OK="a restructured spec, read it whole"')"
-fires review-round-hooks blocked REVIEW_ROUND_OK-no-reason pretool "$(agent_in spec-fidelity 'MODE 3 of specs/999-nowhere REVIEW_ROUND_OK')"
+fires review-round-hooks permitted no-feature pretool "$(agent_in spec-fidelity 'MODE 2 review of specs/open/features/999-nowhere against request.md')"
+fires review-round-hooks permitted other-mode pretool "$(agent_in spec-fidelity 'MODE 4: PLAN REVIEW of specs/open/features/999-nowhere')"
+fires review-round-hooks escaped review-round-ok pretool "$(agent_in spec-fidelity 'MODE 3 of specs/open/features/999-nowhere REVIEW_ROUND_OK="a restructured spec, read it whole"')"
+fires review-round-hooks blocked REVIEW_ROUND_OK-no-reason pretool "$(agent_in spec-fidelity 'MODE 3 of specs/open/features/999-nowhere REVIEW_ROUND_OK')"
 fires agent-model-hooks blocked no-model pretool "$(agent_in general-purpose 'read three pages')"
 fires agent-model-hooks permitted model-named pretool "$(call Agent '{"subagent_type": "general-purpose", "model": "sonnet", "prompt": "read three pages"}')"
 fires agent-model-hooks permitted fork-inherits pretool "$(agent_in fork 'carry on')"
@@ -127,8 +127,8 @@ fires discard-hooks blocked would-discard-dirty pretool "$(bash_in 'git checkout
 O=$(printf '<%.0s' {1..7}); M=$(printf '=%.0s' {1..7}); X=$(printf '>%.0s' {1..7})
 printf '%s a\nx\n%s\ny\n%s b\n' "$O" "$M" "$X" > "$R/marked.md"
 fires conflict-marker-hooks blocked staged-conflict pretool "$(bash_in 'git add marked.md')"
-mkdir -p "$R/specs/900-new"; printf '# 900\n\n**Status**: Draft\n' > "$R/specs/900-new/spec.md"
-fires feature-approval-hooks blocked unapproved-feature pretool "$(bash_in 'git add specs/900-new/spec.md')"
+mkdir -p "$R/specs/open/features/900-new"; printf '# 900\n\n**Status**: Draft\n' > "$R/specs/open/features/900-new/spec.md"
+fires feature-approval-hooks blocked unapproved-feature pretool "$(bash_in 'git add specs/open/features/900-new/spec.md')"
 fires ledger-hooks escaped ledger-lint-ok pretool "$(bash_in 'git commit -qm x # LEDGER_LINT_OK: a row the lint cannot read')"
 URL=https://example.org/minka; uid=$(printf %s "$URL" | sha256sum | cut -c1-12); p=${uid:0:2}/$uid/20261002T120000Z
 mkdir -p "$R/research/archive/${uid:0:2}" "$T/store/$p"; echo text > "$T/store/$p/text.txt"
@@ -140,11 +140,11 @@ fires research-switch-hooks blocked research-deferred pretool "$(agent_in resear
 Q="$R/research/questions"; mkdir -p "$Q" "$R/research/site/q"; printf 'the deck lands past the bank\n' | tee "$Q/0010-x.html" > "$R/research/site/q/x.html"
 fires record-edit-hooks rewrote edit-moved-to-fragment pretool "$(call Edit "$(jq -nc --arg f "$R/research/site/q/x.html" '{file_path: $f, old_string: "the deck lands past the bank", new_string: "N"}')")"
 mkdir -p "$R/l7r/water"; echo old > "$R/l7r/water/fields.rs"
-printf -- '- [ ] T16 phase: field - rebuilt\n      phase: field\n' > "$R/specs/900-new/tasks.md"
+printf -- '- [ ] T16 phase: field - rebuilt\n      phase: field\n' > "$R/specs/open/features/900-new/tasks.md"
 echo '{"feature": "900-new", "task": "T16", "phase": "field", "derivation": "d.md", "files": ["l7r/water/fields.rs"], "allow": []}' > "$R/.git/phase-sources.json"
 fires phase-source-hooks blocked field pretool "$(call Read "$(jq -nc --arg f "$R/l7r/water/fields.rs" '{file_path: $f}')")" PHASE_SOURCE_GLOB="$R/.git/phase-sources.json"
 # a plan section held while its review runs, changed by the call that has just ended
-printf '# p\n\n## T01 x\n\nnow\n' > "$R/specs/900-new/plan.md"
+printf '# p\n\n## T01 x\n\nnow\n' > "$R/specs/open/features/900-new/plan.md"
 jq -nc --argjson now "$(date +%s)" '{plan_holds: {h: {feature: "900-new", task: "T01", t: $now, state: "running", aid: "ag"}}, plan_snaps: {toolu_1: {h: ["## T01 x\n\nbefore\n"]}}}' > "$R/.git/plan-holds.json"
 fires checks-hooks blocked held-text-restored after "$(bash_in 'true')"
 rm "$R/.git/plan-holds.json"
@@ -164,8 +164,8 @@ echo "5. the develop branch layout: the main checkout, the coordinator's tree an
 N=$LW_MAIN; C=$LW_COORD; B=$LW_B1; F=451-x
 printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}, {"tree": "%s", "feature": "451", "tasks": ["T84"], "since": ""}]}\n' "$C" "$B" > "$N/.git/builder-pool.json"
 for d in "$C" "$B"; do
-  mkdir -p "$d/specs/$F" "$d/.claude/agents" "$d/docs/settings"
-  printf -- '- [ ] T84 the stop\n' > "$d/specs/$F/tasks.md"; printf '# F\n\n**Status**: Draft\n' > "$d/specs/$F/spec.md"
+  mkdir -p "$d/specs/open/features/$F" "$d/.claude/agents" "$d/docs/settings"
+  printf -- '- [ ] T84 the stop\n' > "$d/specs/open/features/$F/tasks.md"; printf '# F\n\n**Status**: Draft\n' > "$d/specs/open/features/$F/spec.md"
   printf '{"review-tier": {"state": "builder"}}\n' > "$d/docs/settings/switches.json"
 done
 S="$T/proj/sess"; mkdir -p "$S/subagents"; TR=$(jq -nc --arg p "$S.jsonl" '{transcript_path: $p}'); : > "$S.jsonl"
@@ -194,7 +194,7 @@ rm "$MIRROR/.git/builder-pool.json"
 fires main-tree-hooks blocked clone-unresolved pretool "$(bash_in 'git commit -am x')"
 entry_holds "a session whose tree does not resolve is logged by its id" '.session_name == "t"'
 AT=$C
-fires coordinator-hooks blocked spec pretool "$(edit_in "$C/specs/$F/spec.md" y)" COORDINATOR_ROOT="$C"
+fires coordinator-hooks blocked spec pretool "$(edit_in "$C/specs/open/features/$F/spec.md" y)" COORDINATOR_ROOT="$C"
 fires foreground-hooks rewrote quiet-job pretool "$(bash_in 'make file-staged MSG=x')" COORDINATOR_ROOT="$C"
 fires foreground-hooks rewrote slow-target pretool "$(bash_in 'make owe WHAT=x')" COORDINATOR_ROOT="$C"
 fires builder-brief-hooks blocked no-marker pretool "$(agent_in builder "Build feature 451 task T84 in the pool worktree $B (work ONLY there).")"
@@ -206,7 +206,7 @@ ARGS="python3 $(printf '/tmp/470-t06-%.0s' $(seq 19)) ..."
 jq -nc --arg a "$ARGS" '{utc: "2026-12-22T21:01:06Z", gib: "3.52", cap: "3", pid: "2064924", args: $a, args_gib: "3.37"}' > "$N/.git/l7r-events/samples/over-memory/451-T84.json"
 fires builder-memory-hooks reminded tree-past-cap posttool "$(bash_in true "$(jq -c '. + {hook_event_name: "PostToolUse"}' <<< "$A1")")"
 fires new-file-hooks blocked unreserved pretool "$(edit_in "$C/l7r/diagram/interactive/assets/glossary/00000/0200-hitoyado.json" '{}' Write)"
-g -C "$C" add -A; g -C "$C" commit -qm specs; mkdir -p "$C/specs/470-other"; echo changed | tee "$C/specs/470-other/spec.md" >> "$C/specs/$F/spec.md"; g -C "$C" add -A
+g -C "$C" add -A; g -C "$C" commit -qm specs; mkdir -p "$C/specs/open/features/470-other"; echo changed | tee "$C/specs/open/features/470-other/spec.md" >> "$C/specs/open/features/$F/spec.md"; g -C "$C" add -A
 fires spec-commit-hooks blocked outside-own-feature pretool "$(bash_in "git -C $C commit -m '451: the amendment'" '{"agent_type": "spec-amend", "agent_id": "a2"}')"
 g -C "$C" commit -qm more
 fires builder-stop-hooks blocked not-ready SubagentStop "$(jq -nc --arg c "$B" --argjson a "$A1" '{hook_event_name: "SubagentStop", cwd: $c, last_assistant_message: "done"} + $a')"
@@ -225,7 +225,7 @@ fires wakeup-hooks blocked outside-loop pretool "$(call ScheduleWakeup '{"delayS
 { echo "$BRIEF"; echo '{"type":"assistant","message":{"id":"m","usage":{"input_tokens":2,"cache_read_input_tokens":349998,"cache_creation_input_tokens":0}}}'; } > "$S/subagents/agent-a1.jsonl"
 fires context-cap-hooks blocked past-cap pretool "$(bash_in 'make quick' "$A1")"
 echo "$BRIEF" > "$S/subagents/agent-a1.jsonl"
-mkdir -p "$N/.git/l7r-events" "$C/.tooling"; echo '{"feature_directory": "specs/'$F'"}' > "$C/.tooling/feature.json"
+mkdir -p "$N/.git/l7r-events" "$C/.tooling"; echo '{"feature_directory": "specs/open/features/'$F'"}' > "$C/.tooling/feature.json"
 for n in 1 2; do for e in PreToolUse PostToolUse; do echo '{"t": "2026-11-20T10:0'$n':00.000Z", "ev": "'$e'", "tool": "Bash", "id": "s'$n'", "make": "static", "task": "T84"}'; done; done > "$N/.git/l7r-events/$F.jsonl"
 fires static-runs-hooks blocked third-static pretool "$(call Bash '{"command": "make static", "run_in_background": true}')"
 fires last-run-hooks blocked LAST_RUN_OK-no-reason pretool "$(bash_in 'make rust-test CRATE=a # LAST_RUN_OK' "$A1")"

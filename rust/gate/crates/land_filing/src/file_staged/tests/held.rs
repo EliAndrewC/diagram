@@ -20,10 +20,22 @@ fn on_staging(w: &World, rel: &str) -> bool {
 // spec, then the session's own tasks.md filing.
 fn drafted(tag: &str) -> World {
     let w = World::new(tag, STAGED);
-    put(&w.root, "specs/467-a/spec.md", DRAFT);
-    put(&w.root, "specs/467-a/request.md", "# Request\n");
-    put(&w.root, "specs/468-b/request.md", "# Request\n");
-    put(&w.root, "specs/451-x/request.md", "# Request\n");
+    put(&w.root, "specs/open/features/467-a/spec.md", DRAFT);
+    put(
+        &w.root,
+        "specs/open/features/467-a/request.md",
+        "# Request\n",
+    );
+    put(
+        &w.root,
+        "specs/open/features/468-b/request.md",
+        "# Request\n",
+    );
+    put(
+        &w.root,
+        "specs/open/features/451-x/request.md",
+        "# Request\n",
+    );
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "467, 468: first specs drafted"]);
     put(&w.root, TASKS_MD, &with_task("T10"));
@@ -39,15 +51,15 @@ fn an_unreviewed_spec_and_a_directory_with_no_spec_are_held_back_and_the_rest_fi
     assert_eq!(said.code, 0, "{}", said.stderr);
     // filed: the session's tasks.md, and a request.md whose directory holds a FAITHFUL spec
     assert!(git(&w.root, &["show", &format!("{STAGING}:{TASKS_MD}")]).contains("T10 filed"));
-    assert!(on_staging(&w, "specs/451-x/request.md"));
+    assert!(on_staging(&w, "specs/open/features/451-x/request.md"));
     // held: each directory the first pass would refuse, named with the spec-cycle that owes it
-    assert!(!on_staging(&w, "specs/467-a/spec.md"));
-    assert!(!on_staging(&w, "specs/468-b/request.md"));
+    assert!(!on_staging(&w, "specs/open/features/467-a/spec.md"));
+    assert!(!on_staging(&w, "specs/open/features/468-b/request.md"));
     assert!(said.stdout.contains("held back"), "{}", said.stdout);
-    assert!(said.stdout.contains("specs/467-a (its spec.md's Review history records no FAITHFUL - feature 467's spec-cycle owes"), "{}", said.stdout);
+    assert!(said.stdout.contains("specs/open/features/467-a (its spec.md's Review history records no FAITHFUL - feature 467's spec-cycle owes"), "{}", said.stdout);
     assert!(
         said.stdout
-            .contains("specs/468-b (no spec.md yet - feature 468's spec-cycle owes"),
+            .contains("specs/open/features/468-b (no spec.md yet - feature 468's spec-cycle owes"),
         "{}",
         said.stdout
     );
@@ -59,8 +71,11 @@ fn an_unreviewed_spec_and_a_directory_with_no_spec_are_held_back_and_the_rest_fi
             .count(),
         2
     );
-    assert!(w.root.join("specs/467-a/spec.md").is_file());
-    assert!(w.root.join("specs/468-b/request.md").is_file());
+    assert!(w.root.join("specs/open/features/467-a/spec.md").is_file());
+    assert!(w
+        .root
+        .join("specs/open/features/468-b/request.md")
+        .is_file());
     assert_eq!(
         git(&w.root, &["status", "--porcelain", "--untracked-files=no"]),
         ""
@@ -79,22 +94,22 @@ fn an_unreviewed_spec_and_a_directory_with_no_spec_are_held_back_and_the_rest_fi
     let said = file(&w.root, "file T11", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(git(&w.root, &["show", &format!("{STAGING}:{TASKS_MD}")]).contains("T11 filed"));
-    assert!(!on_staging(&w, "specs/467-a/spec.md"));
+    assert!(!on_staging(&w, "specs/open/features/467-a/spec.md"));
     // 467's spec-cycle records FAITHFUL: it is filed, 468 still held
-    put(&w.root, "specs/467-a/spec.md", FAITHFUL_SPEC);
+    put(&w.root, "specs/open/features/467-a/spec.md", FAITHFUL_SPEC);
     git(&w.root, &["commit", "-qam", "467: round 1 FAITHFUL"]);
     let said = file(&w.root, "", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(on_staging(&w, "specs/467-a/spec.md"));
-    assert!(!on_staging(&w, "specs/468-b/request.md"));
+    assert!(on_staging(&w, "specs/open/features/467-a/spec.md"));
+    assert!(!on_staging(&w, "specs/open/features/468-b/request.md"));
     // 468's too: everything filed, and the clone converges under staging
-    put(&w.root, "specs/468-b/spec.md", FAITHFUL_SPEC);
+    put(&w.root, "specs/open/features/468-b/spec.md", FAITHFUL_SPEC);
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "468: round 1 FAITHFUL"]);
     let said = file(&w.root, "", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(!said.stdout.contains("held back"), "{}", said.stdout);
-    assert!(on_staging(&w, "specs/468-b/request.md"));
+    assert!(on_staging(&w, "specs/open/features/468-b/request.md"));
     assert_eq!(
         git(
             &w.root,
@@ -121,12 +136,12 @@ fn a_spec_the_review_gate_exempts_is_filed_and_the_affects_check_holds_a_spec_na
     // a Filed spec with no tasks.md implements nothing; a FAITHFUL spec naming no tag fails the Affects check
     put(
         &w.root,
-        "specs/470-c/spec.md",
+        "specs/open/features/470-c/spec.md",
         "# Filed\n\n**Status**: Filed\n**Approved**: the GM, 2026-12-01, \"please build this one\"\n**Affects**: tooling\n",
     );
     put(
         &w.root,
-        "specs/471-d/spec.md",
+        "specs/open/features/471-d/spec.md",
         &FAITHFUL_SPEC.replace("**Affects**: tooling\n", ""),
     );
     put(&w.root, "l7r/x.py", "x = 1\n");
@@ -134,10 +149,10 @@ fn a_spec_the_review_gate_exempts_is_filed_and_the_affects_check_holds_a_spec_na
     git(&w.root, &["commit", "-qm", "470, 471"]);
     let said = file(&w.root, "", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(on_staging(&w, "specs/470-c/spec.md"));
+    assert!(on_staging(&w, "specs/open/features/470-c/spec.md"));
     assert!(on_staging(&w, "l7r/x.py"));
-    assert!(!on_staging(&w, "specs/471-d/spec.md"));
-    assert!(said.stdout.contains("specs/471-d (the Affects check: no **Affects** line - feature 471's spec-cycle owes the line)"), "{}", said.stdout);
+    assert!(!on_staging(&w, "specs/open/features/471-d/spec.md"));
+    assert!(said.stdout.contains("specs/open/features/471-d (the Affects check: no **Affects** line - feature 471's spec-cycle owes the line)"), "{}", said.stdout);
 }
 
 // The clone's spec-cycle commits filed from a held tree at a handout: the same directories are held back.
@@ -151,15 +166,15 @@ fn a_filing_from_a_held_tree_holds_the_same_back() {
     let said = file_from(&w.tool, &head);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains("held back"), "{}", said.stdout);
-    assert!(on_staging(&w, "specs/451-x/request.md"));
+    assert!(on_staging(&w, "specs/open/features/451-x/request.md"));
     assert!(on_staging(&w, "rust/handed.rs"));
-    assert!(!on_staging(&w, "specs/467-a/spec.md"));
+    assert!(!on_staging(&w, "specs/open/features/467-a/spec.md"));
     assert_eq!(w.rev(&format!("{STAGING}^1")), handed);
     // the clone's place beside the held filing kept by its own ref: the clone never moved, its drafts kept
     assert_eq!(w.rev("HEAD"), head);
     assert_eq!(w.rev(&format!("{REF}^1")), head);
     assert_eq!(w.rev(&format!("{REF}^2")), w.rev(STAGING));
-    assert!(w.root.join("specs/467-a/spec.md").is_file());
+    assert!(w.root.join("specs/open/features/467-a/spec.md").is_file());
 }
 
 // A closing the lane's push would refuse for what it still owes is held back where it is filed, naming the same reasons, so that it does
@@ -168,10 +183,10 @@ fn a_filing_from_a_held_tree_holds_the_same_back() {
 fn a_closing_that_owes_what_closing_owes_is_held_back_with_the_push_s_reasons() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     let w = World::new("file-staged-held-closing", STAGED);
-    put(&w.root, "specs/449-r/spec.md", FAITHFUL_SPEC);
+    put(&w.root, "specs/open/features/449-r/spec.md", FAITHFUL_SPEC);
     put(
         &w.root,
-        "specs/449-r/tasks.md",
+        "specs/open/features/449-r/tasks.md",
         "# Tasks\n\n- [x] T1 one\n- [x] T2 two\n",
     );
     git(&w.root, &["add", "-A"]);
@@ -180,16 +195,20 @@ fn a_closing_that_owes_what_closing_owes_is_held_back_with_the_push_s_reasons() 
     let said = file(&w.root, "file it", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(git(&w.root, &["show", &format!("{STAGING}:{TASKS_MD}")]).contains("T10 filed"));
-    assert!(!on_staging(&w, "specs/449-r/tasks.md"));
-    assert!(said.stdout.contains("specs/449-r (what closing owes (feature 375), as the push would refuse it: 449-r has no report.md - `make feature-report F=449 WRITE=1` writes it (FR-009))"), "{}", said.stdout);
+    assert!(!on_staging(&w, "specs/closed/features/449-r/tasks.md"));
+    assert!(said.stdout.contains("specs/closed/features/449-r (what closing owes (feature 375), as the push would refuse it: 449-r has no report.md - `make feature-report F=449 WRITE=1` writes it (FR-009))"), "{}", said.stdout);
     // the report written: the closing is filed
-    put(&w.root, "specs/449-r/report.md", "# Report\n");
+    put(
+        &w.root,
+        "specs/closed/features/449-r/report.md",
+        "# Report\n",
+    );
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "449: its report"]);
     let said = file(&w.root, "", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(!said.stdout.contains("held back"), "{}", said.stdout);
-    assert!(on_staging(&w, "specs/449-r/tasks.md"));
+    assert!(on_staging(&w, "specs/closed/features/449-r/tasks.md"));
 }
 
 // A file filed beside a held directory files again when the clone changes it further. `staging` takes such a filing in a commit of its own
@@ -199,7 +218,7 @@ fn a_closing_that_owes_what_closing_owes_is_held_back_with_the_push_s_reasons() 
 #[test]
 fn a_file_filed_beside_a_held_directory_files_again_once_the_clone_changes_it_further() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
-    const SPEC: &str = "specs/479-p/spec.md";
+    const SPEC: &str = "specs/open/features/479-p/spec.md";
     let w = World::new("file-staged-held-again", STAGED);
     put(&w.root, SPEC, FAITHFUL_SPEC);
     git(&w.root, &["add", "-A"]);
@@ -209,21 +228,25 @@ fn a_file_filed_beside_a_held_directory_files_again_once_the_clone_changes_it_fu
     let amended =
         format!("{FAITHFUL_SPEC}\n## Amendment 1\n\nEvery ident declares its enforcement.\n");
     put(&w.root, SPEC, &amended);
-    put(&w.root, "specs/467-a/spec.md", DRAFT);
+    put(&w.root, "specs/open/features/467-a/spec.md", DRAFT);
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "479: amendment 1"]);
     let own = w.rev("HEAD");
     w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     let said = file(&w.root, "", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(said.stdout.contains("specs/467-a"), "{}", said.stdout);
+    assert!(
+        said.stdout.contains("specs/open/features/467-a"),
+        "{}",
+        said.stdout
+    );
     assert_eq!(
         git(&w.root, &["show", &format!("{STAGING}:{SPEC}")]),
         amended.trim()
     );
-    assert!(!on_staging(&w, "specs/467-a/spec.md"));
+    assert!(!on_staging(&w, "specs/open/features/467-a/spec.md"));
     // the clone keeps its drafts at its own commit, untouched; its place beside staging's tip kept as its ref
-    assert!(w.root.join("specs/467-a/spec.md").is_file());
+    assert!(w.root.join("specs/open/features/467-a/spec.md").is_file());
     assert_eq!(w.rev("HEAD"), own);
     assert_eq!(
         git(&w.root, &["merge-base", "--is-ancestor", STAGING, REF]),
@@ -247,8 +270,8 @@ fn a_file_filed_beside_a_held_directory_files_again_once_the_clone_changes_it_fu
         round.trim()
     );
     assert!(on_staging(&w, "rust/handed.rs"));
-    assert!(!on_staging(&w, "specs/467-a/spec.md"));
-    assert!(w.root.join("specs/467-a/spec.md").is_file());
+    assert!(!on_staging(&w, "specs/open/features/467-a/spec.md"));
+    assert!(w.root.join("specs/open/features/467-a/spec.md").is_file());
 }
 
 // A held filing beside another agent's draft: the clone never moves - its own commit merged with the held filing is kept as its ref, the
@@ -258,8 +281,8 @@ fn a_file_filed_beside_a_held_directory_files_again_once_the_clone_changes_it_fu
 fn a_filing_aside_that_holds_back_keeps_the_clone_s_merge_as_its_ref() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     let w = super::with_a_foreign_draft("file-staged-held-aside");
-    put(&w.root, "specs/467-a/spec.md", DRAFT);
-    git(&w.root, &["add", "specs/467-a/spec.md"]);
+    put(&w.root, "specs/open/features/467-a/spec.md", DRAFT);
+    git(&w.root, &["add", "specs/open/features/467-a/spec.md"]);
     git(&w.root, &["commit", "-qm", "467: drafted"]);
     w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     put(&w.root, TASKS_MD, &with_task("T10"));
@@ -275,7 +298,7 @@ fn a_filing_aside_that_holds_back_keeps_the_clone_s_merge_as_its_ref() {
     assert_eq!(w.rev(&format!("{REF}^2")), w.rev(STAGING));
     assert_eq!(w.rev(&format!("{REF}^1")), w.rev("HEAD"));
     assert!(!w.root.join("rust/handed.rs").exists());
-    assert!(!on_staging(&w, "specs/467-a/spec.md"));
+    assert!(!on_staging(&w, "specs/open/features/467-a/spec.md"));
     super::the_draft_stands(&w);
     // a hand-in changed the drafted file: the clone still untouched, its ref moved beside the new tip
     w.hand_in(&[(
@@ -315,7 +338,7 @@ fn a_filing_aside_that_holds_back_keeps_the_clone_s_merge_as_its_ref() {
 #[test]
 fn a_held_filing_from_a_held_tree_keeps_the_clone_beside_staging_by_ref_and_its_next_round_files() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
-    const SPEC: &str = "specs/479-p/spec.md";
+    const SPEC: &str = "specs/open/features/479-p/spec.md";
     let w = World::new("file-staged-held-from-again", STAGED);
     put(&w.root, SPEC, FAITHFUL_SPEC);
     git(&w.root, &["add", "-A"]);
@@ -324,7 +347,7 @@ fn a_held_filing_from_a_held_tree_keeps_the_clone_beside_staging_by_ref_and_its_
     let amended =
         format!("{FAITHFUL_SPEC}\n## Amendment 1\n\nEvery ident declares its enforcement.\n");
     put(&w.root, SPEC, &amended);
-    put(&w.root, "specs/467-a/spec.md", DRAFT);
+    put(&w.root, "specs/open/features/467-a/spec.md", DRAFT);
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "479: amendment 1"]);
     let own = w.rev("HEAD");
@@ -334,7 +357,11 @@ fn a_held_filing_from_a_held_tree_keeps_the_clone_beside_staging_by_ref_and_its_
     git(&w.root, &["add", "--", TASKS_MD]);
     let said = file_from(&w.tool, &own);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(said.stdout.contains("specs/467-a"), "{}", said.stdout);
+    assert!(
+        said.stdout.contains("specs/open/features/467-a"),
+        "{}",
+        said.stdout
+    );
     assert!(
         said.stdout.contains(&format!(
             "the clone untouched, its place beside that tip, keeping what was held, kept as {REF}"
@@ -346,13 +373,13 @@ fn a_held_filing_from_a_held_tree_keeps_the_clone_beside_staging_by_ref_and_its_
         git(&w.root, &["show", &format!("{STAGING}:{SPEC}")]),
         amended.trim()
     );
-    assert!(!on_staging(&w, "specs/467-a/spec.md"));
+    assert!(!on_staging(&w, "specs/open/features/467-a/spec.md"));
     // the clone at its own commit, beside staging's tip by its ref, its draft and its uncommitted edit kept; the held tree where it was
     assert_eq!(w.rev("HEAD"), own);
     assert_eq!(w.rev(&format!("{REF}^1")), own);
     assert_eq!(w.rev(&format!("{REF}^2")), w.rev(STAGING));
     assert!(!w.root.join("rust/handed.rs").exists());
-    assert!(w.root.join("specs/467-a/spec.md").is_file());
+    assert!(w.root.join("specs/open/features/467-a/spec.md").is_file());
     assert!(std::fs::read_to_string(w.root.join(TASKS_MD))
         .unwrap()
         .contains("T10 filed"));
@@ -377,7 +404,7 @@ fn a_held_filing_from_a_held_tree_keeps_the_clone_beside_staging_by_ref_and_its_
         round.trim()
     );
     assert!(git(&w.root, &["show", &format!("{STAGING}:{TASKS_MD}")]).contains("T10 filed"));
-    assert!(!on_staging(&w, "specs/467-a/spec.md"));
+    assert!(!on_staging(&w, "specs/open/features/467-a/spec.md"));
 }
 
 // The clone's next round filed through the held tree's door again (the next `develop` handout): the door merges the clone's kept ref first,
@@ -388,7 +415,7 @@ fn a_held_filing_from_a_held_tree_keeps_the_clone_beside_staging_by_ref_and_its_
 fn a_held_tree_s_filing_of_the_clone_s_next_round_takes_its_kept_ref_and_drops_it_once_nothing_is_held(
 ) {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
-    const SPEC: &str = "specs/479-p/spec.md";
+    const SPEC: &str = "specs/open/features/479-p/spec.md";
     let w = World::new("file-staged-held-from-kept", STAGED);
     put(&w.root, SPEC, FAITHFUL_SPEC);
     git(&w.root, &["add", "-A"]);
@@ -396,7 +423,7 @@ fn a_held_tree_s_filing_of_the_clone_s_next_round_takes_its_kept_ref_and_drops_i
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
     let amended = format!("{FAITHFUL_SPEC}\n## Amendment 1\n\nEvery ident declares it.\n");
     put(&w.root, SPEC, &amended);
-    put(&w.root, "specs/467-a/spec.md", DRAFT);
+    put(&w.root, "specs/open/features/467-a/spec.md", DRAFT);
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "479: amendment 1"]);
     let own = w.rev("HEAD");
@@ -424,11 +451,11 @@ fn a_held_tree_s_filing_of_the_clone_s_next_round_takes_its_kept_ref_and_drops_i
         git(&w.root, &["show", &format!("{STAGING}:{SPEC}")]),
         round.trim()
     );
-    assert!(!on_staging(&w, "specs/467-a/spec.md"));
+    assert!(!on_staging(&w, "specs/open/features/467-a/spec.md"));
     assert_eq!(w.rev(&format!("{REF}^2")), w.rev(STAGING));
     assert_eq!(w.rev("HEAD"), next);
     // the draft's directory gone from the clone: nothing held, the ref dropped
-    git(&w.root, &["rm", "-rq", "specs/467-a"]);
+    git(&w.root, &["rm", "-rq", "specs/open/features/467-a"]);
     git(&w.root, &["commit", "-qm", "467: withdrawn"]);
     let said = file_from(&w.tool, &w.rev("HEAD"));
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
@@ -447,11 +474,19 @@ fn a_held_filing_from_a_held_tree_keeps_the_clone_s_merge_or_moves_the_tree_that
 ) {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     let w = super::with_a_foreign_draft("file-staged-held-from-aside");
-    put(&w.root, "specs/467-a/spec.md", DRAFT);
-    put(&w.root, "specs/451-x/request.md", "# Request\n");
+    put(&w.root, "specs/open/features/467-a/spec.md", DRAFT);
+    put(
+        &w.root,
+        "specs/open/features/451-x/request.md",
+        "# Request\n",
+    );
     git(
         &w.root,
-        &["add", "specs/467-a/spec.md", "specs/451-x/request.md"],
+        &[
+            "add",
+            "specs/open/features/467-a/spec.md",
+            "specs/open/features/451-x/request.md",
+        ],
     );
     git(&w.root, &["commit", "-qm", "467: drafted"]);
     let own = w.rev("HEAD");
@@ -475,7 +510,11 @@ fn a_held_filing_from_a_held_tree_keeps_the_clone_s_merge_or_moves_the_tree_that
     super::the_draft_stands(&w);
     // a released pool tree's own commit, a held draft in it: the tree moves beside staging, the clone untouched
     git(&w.tool, &["checkout", "-q", "--detach", STAGING]);
-    put(&w.tool, "specs/468-b/request.md", "# Request\n");
+    put(
+        &w.tool,
+        "specs/open/features/468-b/request.md",
+        "# Request\n",
+    );
     put(&w.tool, "rust/released.rs", "fn r() {}\n");
     git(&w.tool, &["add", "-A"]);
     git(
@@ -485,10 +524,14 @@ fn a_held_filing_from_a_held_tree_keeps_the_clone_s_merge_or_moves_the_tree_that
     let mine = git(&w.tool, &["rev-parse", "HEAD"]);
     let said = file_from(&w.tool, "HEAD");
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(said.stdout.contains("specs/468-b"), "{}", said.stdout);
+    assert!(
+        said.stdout.contains("specs/open/features/468-b"),
+        "{}",
+        said.stdout
+    );
     assert!(said.stdout.contains("the clone, not at"), "{}", said.stdout);
     assert!(on_staging(&w, "rust/released.rs"));
-    assert!(!on_staging(&w, "specs/468-b/request.md"));
+    assert!(!on_staging(&w, "specs/open/features/468-b/request.md"));
     assert_eq!(git(&w.tool, &["rev-parse", "HEAD^1"]), mine);
     assert_eq!(git(&w.tool, &["rev-parse", "HEAD^2"]), w.rev(STAGING));
     assert_eq!(w.rev("HEAD"), own);
@@ -537,7 +580,11 @@ fn a_landing_s_filing_that_holds_a_directory_back_is_a_stop_naming_it() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     let w = World::new("file-rows-held", STAGED);
     let tip = w.rev(STAGING);
-    put(&w.root, "specs/468-b/claims-carried.jsonl", "{}\n");
+    put(
+        &w.root,
+        "specs/open/features/468-b/claims-carried.jsonl",
+        "{}\n",
+    );
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "rows"]);
     let head = w.rev("HEAD");
@@ -545,7 +592,7 @@ fn a_landing_s_filing_that_holds_a_directory_back_is_a_stop_naming_it() {
     assert_eq!(w.rev(STAGING), tip);
     let stop = stop.unwrap_or_default();
     assert!(
-        stop.contains("held back: specs/468-b (no spec.md yet"),
+        stop.contains("held back: specs/open/features/468-b (no spec.md yet"),
         "{stop}"
     );
     assert!(stop.contains("staging took nothing of it"), "{stop}");
@@ -558,7 +605,10 @@ fn a_landing_s_filing_that_holds_a_directory_back_is_a_stop_naming_it() {
         .unwrap()
         .unwrap_or_default();
     assert!(git(&w.root, &["show", &format!("{STAGING}:{TASKS_MD}")]).contains("T10 filed"));
-    assert!(stop.contains("held back: specs/468-b"), "{stop}");
+    assert!(
+        stop.contains("held back: specs/open/features/468-b"),
+        "{stop}"
+    );
     assert!(
         stop.contains(&format!(
             "the rest filed onto staging {}",

@@ -11,17 +11,21 @@ const STAGING: &str = "refs/heads/staging";
 // The fixture's tasks with T50 citing `ask:9002-stuck` twice (open, in another feature's record) and T51 `ask:9001-fixed` (made).
 fn cited(root: &std::path::Path) {
     let lines = format!("{TASKS}- [ ] T50 [bugfix] the tier is stuck (ruling ask:9002-stuck, 2026-12-05, process-fault): mend it as ask:9002-stuck asks\n- [ ] T51 [bugfix] the lane stopped (ruling ask:9001-fixed): mend it\n");
-    put(root, "specs/9001-x/tasks.md", &lines);
+    put(root, "specs/open/features/9001-x/tasks.md", &lines);
     let open = |t: &str| {
         format!("{{\"trigger\": \"{t}\", \"kind\": \"ask\", \"ruling\": \"process-fault\", \"fix\": \"open\", \"tooling_fix\": \"the tier ejects no innocent change\"}}\n")
     };
-    put(root, "specs/9002-y/tasks.md", "# Tasks\n");
-    put(root, "specs/9002-y/arbiter.jsonl", &open("ask:9002-stuck"));
+    put(root, "specs/open/features/9002-y/tasks.md", "# Tasks\n");
+    put(
+        root,
+        "specs/open/features/9002-y/arbiter.jsonl",
+        &open("ask:9002-stuck"),
+    );
     let made = format!(
         "{}{{\"fix_of\": \"ask:9001-fixed\", \"status\": \"done\", \"note\": \"built\"}}\n",
         open("ask:9001-fixed")
     );
-    put(root, "specs/9001-x/arbiter.jsonl", &made);
+    put(root, "specs/open/features/9001-x/arbiter.jsonl", &made);
 }
 
 const HAND_IN: &str = "MSG=\"<subject>\" ARBITER_FIX=\"ask:9002-stuck\" NOTE=\"<what was built>\" TEST=<its test>` [GUARD=\"<why>\"]";
@@ -63,7 +67,10 @@ fn at_staged_the_open_fix_is_read_on_staging() {
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the rulings filed"]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
-    git(&root, &["rm", "-q", "specs/9002-y/arbiter.jsonl"]);
+    git(
+        &root,
+        &["rm", "-q", "specs/open/features/9002-y/arbiter.jsonl"],
+    );
     git(&root, &["commit", "-qm", "the clone's own record lacks it"]);
     let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -81,7 +88,7 @@ fn a_fix_pending_on_another_task_is_not_briefed_again() {
     let mut e = env(&dir);
     e.cap = 3;
     cited(&root);
-    let log = root.join("specs/9002-y/arbiter.jsonl");
+    let log = root.join("specs/open/features/9002-y/arbiter.jsonl");
     let ruled = std::fs::read_to_string(&log).unwrap();
     let on = |task: &str| {
         format!("{ruled}{{\"fix_of\": \"ask:9002-stuck\", \"status\": \"pending\", \"note\": \"built\", \"test\": \"tests/t.sh\", \"task\": \"{task}\"}}\n")

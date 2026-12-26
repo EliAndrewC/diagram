@@ -55,7 +55,7 @@ pub(super) fn first_tier(
     // short for the block's cap; common.md says it whole.
     let reviewed = at_builder && matches!(kind, "fix" | "closing-half");
     let first_wait = if reviewed {
-        " Long runs, repeated till they end: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review`; no sleep, no turn end."
+        " Long runs, repeat till done: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review`; no sleep, no turn end."
     } else {
         CHECK_WAIT
     };

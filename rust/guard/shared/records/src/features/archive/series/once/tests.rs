@@ -26,7 +26,10 @@ fn world(tag: &str, parts: &[(&str, String)], tail: &str) -> (TempDir, PathBuf) 
         list.push_str("- `plan/");
         list.push_str(name);
         list.push_str(".md`\n");
-        let head = format!("<!-- Part {} of specs/999-scratch/plan.md -->\n\n", k + 1);
+        let head = format!(
+            "<!-- Part {} of specs/open/features/999-scratch/plan.md -->\n\n",
+            k + 1
+        );
         std::fs::write(d.join(format!("plan/{name}.md")), format!("{head}{body}")).unwrap();
     }
     std::fs::write(

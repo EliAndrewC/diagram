@@ -20,13 +20,13 @@ fn ask(root: &Path, args: &[&str]) -> crate::Reply {
 
 // A feature `NNN-x` tagged `research record`, with a commit under `subject` that changes question 0001's findings page.
 fn feature(root: &Path, n: &str, subject: &str) -> std::path::PathBuf {
-    put(root, &format!("specs/{n}-x/spec.md"), SPEC);
+    put(root, &format!("specs/open/features/{n}-x/spec.md"), SPEC);
     commit(root, "the spec");
     let page = format!("research/{}/0001-gap.html", "questions");
     let body = std::fs::read_to_string(root.join(&page)).unwrap();
     put(root, &page, &format!("{body}<p>More.</p>\n"));
     commit(root, subject);
-    root.join(format!("specs/{n}-x"))
+    root.join(format!("specs/open/features/{n}-x"))
 }
 
 #[test]
@@ -42,7 +42,7 @@ fn a_research_feature_owes_each_question_its_claims_or_its_line() {
     ));
     assert!(got.stdout.ends_with("  (owed)\nimpl-check: 1 missing\n"));
     // the closing check's question, in process and in command form, prefixed with the feature
-    let each = missing_each(&[&d, &root.join("specs/500-x")]).unwrap();
+    let each = missing_each(&[&d, &root.join("specs/open/features/500-x")]).unwrap();
     assert_eq!(each.len(), 2);
     assert!(each[0][0]
         .starts_with("500-x owes its implementation check (feature 378): 0001: 3 claim(s)"));
@@ -114,7 +114,7 @@ fn a_question_no_code_decides_is_closed_by_its_searched_line() {
         .contains("  0001: no claim cites it, and implementation-check.md has no line for it\n"));
     put(
         &root,
-        "specs/501-x/implementation-check.md",
+        "specs/open/features/501-x/implementation-check.md",
         "- 0001: no code implements it - not built\r\n",
     );
     let said = ask(&root, &["501"]);
@@ -124,7 +124,7 @@ fn a_question_no_code_decides_is_closed_by_its_searched_line() {
     assert_eq!(said.code, 1);
     put(
         &root,
-        "specs/501-x/implementation-check.md",
+        "specs/open/features/501-x/implementation-check.md",
         "- 0001: no code implements it - not built\n- 0001: no code implements it - not built; searched: the grep\n",
     );
     let ok = ask(&root, &[&d.to_string_lossy()]);
@@ -156,10 +156,10 @@ fn what_owes_nothing_and_what_cannot_be_read() {
     assert_eq!((bad.code, bad.stdout.as_str()), (1, ""));
     assert!(bad.stderr.contains("invalid literal for int()"));
     // a spec with no `**Affects**` line is untagged
-    put(&root, "specs/503-x/spec.md", "# x\n");
+    put(&root, "specs/open/features/503-x/spec.md", "# x\n");
     assert!(ask(&root, &["503"]).stdout.contains("503-x is not tagged"));
     // a tagged feature whose commits changed no findings page owes nothing
-    put(&root, "specs/502-x/spec.md", SPEC);
+    put(&root, "specs/open/features/502-x/spec.md", SPEC);
     commit(&root, "502: a spec only");
     assert_eq!(
         ask(&root, &["502"]).stdout,

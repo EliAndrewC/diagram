@@ -24,13 +24,13 @@ fn git(dir: &Path, args: &[&str]) {
 fn the_open_detection_tasks_are_listed_with_their_age() {
     let t = TempDir::new("lane-detection");
     let repo = t.path().join("c");
-    std::fs::create_dir_all(repo.join("specs/477-x")).unwrap();
+    std::fs::create_dir_all(repo.join("specs/open/features/477-x")).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
     let common = repo.join(".git");
     let now = l7r_os::iso::parse("2026-12-16T18:52:00Z").unwrap();
     assert_eq!(status_line(&common, &repo, now), "");
     std::fs::write(
-        repo.join("specs/477-x/tasks.md"),
+        repo.join("specs/open/features/477-x/tasks.md"),
         "- [ ] T606 [detection] the lane-wait misses a stall\n- [x] T611 [detection] ticked\n",
     )
     .unwrap();

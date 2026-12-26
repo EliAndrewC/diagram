@@ -15,7 +15,7 @@ fn git(d: &std::path::Path, words: &str) -> String {
 #[test]
 fn a_moved_feature_is_found_at_the_base_by_its_name() {
     let root = TempDir::new("stood");
-    for home in ["specs/1-a", "specs/open/features/2-b"] {
+    for home in ["specs/open/features/1-a", "specs/open/features/2-b"] {
         std::fs::create_dir_all(root.join(home)).unwrap();
         std::fs::write(root.join(home).join("spec.md"), home).unwrap();
     }
@@ -28,21 +28,21 @@ fn a_moved_feature_is_found_at_the_base_by_its_name() {
     let path = |p: &str| stood.path(p);
     assert_eq!(
         path("specs/closed/features/1-a/plan/01-x.md").as_deref(),
-        Some("specs/1-a/plan/01-x.md")
+        Some("specs/open/features/1-a/plan/01-x.md")
     );
     assert_eq!(
         path("specs/closed/features/2-b/spec.md").as_deref(),
         Some("specs/open/features/2-b/spec.md")
     );
     for same in [
-        "specs/1-a/spec.md",
+        "specs/open/features/1-a/spec.md",
         "specs/open/features/1-other/spec.md",
         "docs/a.md",
     ] {
         assert_eq!(path(same), None, "{same}");
     }
     let moved = "specs/open/features/1-a";
-    assert_eq!(stood.dir(moved), "specs/1-a");
+    assert_eq!(stood.dir(moved), "specs/open/features/1-a");
     let new = "specs/open/features/1-other";
     assert_eq!(stood.dir(new), new);
     assert_eq!(Stood::at(&root, "no-such-rev").dir(moved), moved);

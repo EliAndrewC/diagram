@@ -21,22 +21,29 @@ fn set(words: &[&str]) -> BTreeSet<String> {
 #[test]
 fn a_features_questions_come_from_the_sheet_and_its_own_files() {
     let (_d, mut env) = world("trace-questions", &[]);
-    assert_eq!(feature_of("specs/449-x/checks.md").as_deref(), Some("449"));
+    assert_eq!(
+        feature_of("specs/open/features/449-x/checks.md").as_deref(),
+        Some("449")
+    );
     for folder in ["open", "closed"] {
         let moved = format!("specs/{folder}/features/449-x/checks.md");
         assert_eq!(feature_of(&moved).as_deref(), Some("449"));
     }
     assert_eq!(feature_of("nothing"), None);
     let repo = env.cwd.clone();
-    put(&repo, "specs/449-x/briefs/.hidden.md", "SECTION=0078\n");
     put(
         &repo,
-        "specs/449-y/implementation-check.md",
+        "specs/open/features/449-x/briefs/.hidden.md",
+        "SECTION=0078\n",
+    );
+    put(
+        &repo,
+        "specs/open/features/449-y/implementation-check.md",
         "- 0090: another\n",
     );
     put(
         &repo,
-        "specs/4490-z/implementation-check.md",
+        "specs/open/features/4490-z/implementation-check.md",
         "- 0091: not ours\n",
     );
     assert_eq!(
@@ -47,7 +54,11 @@ fn a_features_questions_come_from_the_sheet_and_its_own_files() {
     std::fs::write(repo.join("bad.md"), [0xff_u8]).unwrap();
     assert!(feature_questions("449", &repo, &env).is_err());
     env.claims_sheet = Some(String::new());
-    std::fs::write(repo.join("specs/449-x/briefs/b.md"), [0xff_u8]).unwrap();
+    std::fs::write(
+        repo.join("specs/open/features/449-x/briefs/b.md"),
+        [0xff_u8],
+    )
+    .unwrap();
     assert!(feature_questions("449", &repo, &env).is_err());
 }
 
@@ -106,7 +117,10 @@ fn a_pass_belongs_by_its_subject_its_prompt_its_question_its_bundle_or_its_key()
     put(
         &root,
         "p/s/subagents/agent-long.jsonl",
-        &transcript(&json!("the whole prompt names specs/449-x"), "x"),
+        &transcript(
+            &json!("the whole prompt names specs/open/features/449-x"),
+            "x",
+        ),
     );
     assert!(is("long", &"z".repeat(100)));
     assert!(!is("long", &"z".repeat(99)));
@@ -115,7 +129,7 @@ fn a_pass_belongs_by_its_subject_its_prompt_its_question_its_bundle_or_its_key()
     put(
         &repo,
         ".tooling/feature.json",
-        r#"{"feature_directory": "specs/450-y"}"#,
+        r#"{"feature_directory": "specs/open/features/450-y"}"#,
     );
     assert!(!is("", "/tmp/l7r-check/work-budget-audit-1/"));
     assert!(is("", "/tmp/l7r-check/key-smith-1990-whole/"));

@@ -23,8 +23,8 @@ const NOW: &str = "2026-12-18T05:00:00Z";
 fn world(tag: &str, held: usize) -> (Stand, PathBuf) {
     let (t, common) = repo(tag);
     let tasks = "- [ ] T1 docs/f1.md\n- [ ] T2 docs/f2.md\n- [ ] T3 docs/f3.md\n- [ ] T4 docs/f4.md\n- [ ] T5 docs/f5.md\n- [ ] T6 [kind: docs/tooling] docs/f6.md\n";
-    put(t.path(), "specs/451-x/tasks.md", tasks);
-    put(t.path(), "specs/451-x/spec.md", OPEN_SPEC);
+    put(t.path(), "specs/open/features/451-x/tasks.md", tasks);
+    put(t.path(), "specs/open/features/451-x/spec.md", OPEN_SPEC);
     git(t.path(), &["add", "-A"]);
     git(t.path(), &["commit", "-qm", "tasks"]);
     git(t.path(), &["branch", "-f", "staging"]);

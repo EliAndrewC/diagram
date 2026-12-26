@@ -72,7 +72,7 @@ fn put(root: &Path, strays: Vec<Stray>, done: &mut Settled) -> Result<(), String
     Ok(())
 }
 
-// The features of the new layout in the wrong folder; one in the flat layout has none.
+// The features in the wrong folder.
 fn of_features(root: &Path, listed: &[Feature]) -> Result<Vec<Stray>, String> {
     let stand = lookup::features(At::Tree(root), Which::All)?;
     let mut places: BTreeMap<&str, usize> = BTreeMap::new();
@@ -82,13 +82,10 @@ fn of_features(root: &Path, listed: &[Feature]) -> Result<Vec<Stray>, String> {
     let mut found = Vec::new();
     // both lists are the lookup's, in its order
     for (f, read) in stand.iter().zip(listed) {
-        let Some(folder) = f.folder else {
-            continue;
-        };
         let state = folder_of(&read.state);
         if places[f.name.as_str()] > 1 {
             found.push(twice(&f.path));
-        } else if state != folder {
+        } else if state != f.folder {
             let why = if read.why.is_empty() {
                 read.state.clone()
             } else {
@@ -112,7 +109,7 @@ fn twice(at: &str) -> Stray {
     }
 }
 
-// The task files in the wrong folder, the standalone ones and each feature's, in either layout of `specs/`.
+// The task files in the wrong folder, the standalone ones and each feature's, open or closed.
 fn of_tasks(root: &Path) -> Result<Vec<Stray>, String> {
     let at = At::Tree(root);
     let [open, closed] = [Folder::Open, Folder::Closed].map(|f| format!("/{}/", f.name()));

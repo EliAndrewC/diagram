@@ -19,10 +19,16 @@ fn a_condition_holds_until_its_question_is_answered_its_batch_landed_or_its_feat
     let common = clone.join(".git");
     let on = |w: &str| unmet(clone, &common, w);
     std::fs::create_dir_all(&common).unwrap();
-    let ask = clone.join("specs/449-a/gm-review.jsonl");
+    let ask = clone.join("specs/open/features/449-a/gm-review.jsonl");
     put(&ask, ASKED);
-    put(&clone.join("specs/449-a/spec.md"), "**Status**: Open\n");
-    put(&clone.join("specs/449-a/tasks.md"), "- [ ] T1 x\n");
+    put(
+        &clone.join("specs/open/features/449-a/spec.md"),
+        "**Status**: Open\n",
+    );
+    put(
+        &clone.join("specs/open/features/449-a/tasks.md"),
+        "- [ ] T1 x\n",
+    );
     assert_eq!(on("GM:449#0").as_deref(), Some("the GM (question 449#0)"));
     assert_eq!(on("GM:449#3"), None);
     assert_eq!(on("F449").as_deref(), Some("feature 449"));
@@ -49,7 +55,7 @@ fn a_condition_holds_until_its_question_is_answered_its_batch_landed_or_its_feat
     assert!(on("GM:449#0").is_none() && stands(clone, &common, &h));
     std::fs::create_dir_all(clone.join("specs/closed/features")).unwrap();
     std::fs::rename(
-        clone.join("specs/449-a"),
+        clone.join("specs/open/features/449-a"),
         clone.join("specs/closed/features/449-a"),
     )
     .unwrap();

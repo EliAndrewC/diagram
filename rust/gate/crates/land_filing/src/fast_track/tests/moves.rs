@@ -25,12 +25,10 @@ fn closed(name: &str) -> String {
     format!("specs/closed/features/{name}")
 }
 
-// A repository in the new layout, both branches at one commit: 451 with one open task, and 460 and 461, closed by their Status in the
+// A repository, both branches at one commit: 451 with one open task, and 460 and 461, closed by their Status in the
 // filing of a test.
 fn laid(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     let (dir, root) = held::repo(tag);
-    std::fs::create_dir_all(root.join("specs/open/features")).unwrap();
-    git(&root, &["mv", "specs/451-x", &open(X)]);
     for name in ["460-a", "461-b"] {
         put(
             &root,
@@ -130,7 +128,10 @@ fn a_close_goes_at_once_with_the_earlier_commits_of_its_folder_and_so_does_a_reo
         &root,
         &["diff", "--no-renames", "--name-only", &start, DEVELOP],
     );
-    assert!(changed.lines().all(|p| p.contains("460-a/")), "{changed}");
+    assert!(
+        changed.lines().all(|p| p.contains("/features/460-a/")),
+        "{changed}"
+    );
     // `staging` holds `develop`, and lost nothing by taking it
     assert_eq!(git(&root, &["diff", "--name-only", &to, STAGING]), "");
     let tip = git(&root, &["rev-parse", STAGING]);
@@ -418,7 +419,10 @@ fn a_hand_in_with_no_code_that_closes_a_feature_puts_it_on_develop_with_the_task
         &root,
         &["diff", "--no-renames", "--name-only", &start, DEVELOP],
     );
-    let others: Vec<&str> = changed.lines().filter(|p| !p.contains("460-a/")).collect();
+    let others: Vec<&str> = changed
+        .lines()
+        .filter(|p| !p.contains("/features/460-a/"))
+        .collect();
     assert_eq!(others, [S7]);
     // the task changed since by a commit with code: the close would put that commit's words there, so it waits
     git(&root, &["update-ref", DEVELOP, &start]);

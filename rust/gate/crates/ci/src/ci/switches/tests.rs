@@ -395,7 +395,7 @@ fn the_map_skip_answers_by_the_map_work_knob() {
 #[test]
 fn a_throw_of_research_and_the_show_say_how_many_tasks_wait() {
     let dir = held_repo("research-waits");
-    let task = "---\nid: S1\ntitle: t\nresearch: sources\n---\n";
+    let task = "---\nid: S1\ntitle: t\ntype: Lane\nresearch: sources\n---\n";
     put(&dir, "specs/open/standalone-tasks/S1.md", task);
     let line = "\non hold: research since 2026-01-01T00:00:00Z, 1 open tasks wait";
     assert!(!ask(&dir, &["show"]).stdout.contains("on hold"));

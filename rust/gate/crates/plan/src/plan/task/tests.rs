@@ -17,7 +17,7 @@ fn activate(root: &Path) {
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(
         root.join(".tooling/feature.json"),
-        "{\"feature_directory\": \"specs/375-x\"}",
+        "{\"feature_directory\": \"specs/open/features/375-x\"}",
     )
     .unwrap();
 }
@@ -141,8 +141,8 @@ fn the_push_judges_every_touched_feature_with_a_tick_at_head() {
         "003-c",
     );
     std::fs::write(cleared.join("tasks.md"), &ticked).unwrap();
-    std::fs::create_dir_all(root.join("specs/006-z")).unwrap();
-    std::fs::write(root.join("specs/006-z/note.md"), "x").unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/006-z")).unwrap();
+    std::fs::write(root.join("specs/open/features/006-z/note.md"), "x").unwrap();
     let no_plan = feature_at(&root, None, None, "004-d");
     std::fs::write(
         no_plan.join("tasks.md"),
@@ -155,11 +155,11 @@ fn the_push_judges_every_touched_feature_with_a_tick_at_head() {
     assert_eq!(
         touched_features(&root, &range),
         [
-            "specs/001-a",
-            "specs/002-b",
-            "specs/003-c",
-            "specs/004-d",
-            "specs/006-z"
+            "specs/open/features/001-a",
+            "specs/open/features/002-b",
+            "specs/open/features/003-c",
+            "specs/open/features/004-d",
+            "specs/open/features/006-z"
         ]
     );
     let found: Vec<(String, &str)> = push_owed(&root, &range, "HEAD")
@@ -169,16 +169,19 @@ fn the_push_judges_every_touched_feature_with_a_tick_at_head() {
     assert_eq!(
         found,
         [
-            ("specs/001-a".to_owned(), "plan-review-missing"),
-            ("specs/004-d".to_owned(), "plan-missing")
+            (
+                "specs/open/features/001-a".to_owned(),
+                "plan-review-missing"
+            ),
+            ("specs/open/features/004-d".to_owned(), "plan-missing")
         ]
     );
     // the record is read as it stands, outside git, whatever the commit pushed
     l7r_records::features::testkit::review(&no_review, current(&[], "CLEAR", PLAN).to_string());
     assert!(!push_owed(&root, &range, "HEAD")
         .iter()
-        .any(|(f, ..)| f == "specs/001-a"));
-    std::fs::create_dir_all(root.join("specs/005-e")).unwrap();
+        .any(|(f, ..)| f == "specs/open/features/001-a"));
+    std::fs::create_dir_all(root.join("specs/open/features/005-e")).unwrap();
     assert_eq!(touched_features(&root, "HEAD"), Vec::<String>::new());
 }
 
@@ -492,7 +495,7 @@ mod unreviewed;
 #[test]
 fn a_feature_in_the_new_layout_is_found_and_named() {
     let root = repo();
-    assert_eq!(feature_home(&root, "244-n"), "specs/244-n");
+    assert_eq!(feature_home(&root, "244-n"), "specs/open/features/244-n");
     git(&root, &["commit", "-q", "--allow-empty", "-m", "base"]);
     let base = git(&root, &["rev-parse", "HEAD"]);
     let dir = root.join("specs/open/features/244-n");

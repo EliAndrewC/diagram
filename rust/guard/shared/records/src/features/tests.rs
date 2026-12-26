@@ -48,7 +48,7 @@ fn a_path_reads_as_python_reads_it() {
     assert_eq!(py_parent(Path::new("a/b")), PathBuf::from("a"));
     assert_eq!(py_parent(Path::new("a")), PathBuf::from("."));
     assert_eq!(py_parent(Path::new("/")), PathBuf::from("/"));
-    assert_eq!(py_name(Path::new("specs/9-x")), "9-x");
+    assert_eq!(py_name(Path::new("specs/open/features/9-x")), "9-x");
     assert_eq!(py_name(Path::new("/")), "");
 }
 
@@ -149,7 +149,7 @@ fn an_owed_at_line_names_a_stage_or_nothing() {
 #[test]
 fn a_feature_whose_one_open_box_is_the_gm_review_with_no_row_to_review_is_closed() {
     let (_d, at) = repo("gm-box");
-    let d = at.join("specs/431-x");
+    let d = at.join("specs/open/features/431-x");
     let pending = |d: &Path| {
         let f = feature(d, &vocab()).unwrap();
         (f.state, f.why)
@@ -218,7 +218,7 @@ fn a_feature_whose_one_open_box_is_the_gm_review_with_no_row_to_review_is_closed
 #[test]
 fn a_feature_with_no_task_but_the_gms_box_stays_filed() {
     let (_d, at) = repo("gm-alone");
-    let d = at.join("specs/432-y");
+    let d = at.join("specs/open/features/432-y");
     put(&d, "gm-review.jsonl", "{\"row\": 1}\n");
     for mark in [" ", "x", "X"] {
         let text = format!("# Tasks\n\n- [{mark}] GM review (make gm-reviewed F=432)\n");
@@ -249,7 +249,7 @@ fn owed_in_fixture(d: &Path) -> Result<Vec<String>, String> {
 fn a_feature_whose_one_open_box_is_the_gm_review_reads_closed_only_when_its_close_check_passes() {
     ask_close_check(owed_in_fixture);
     let (_d, at) = repo("gm-close");
-    let d = at.join("specs/385-x");
+    let d = at.join("specs/open/features/385-x");
     let read = |d: &Path| {
         let f = feature(d, &vocab()).unwrap();
         (f.state, f.why)
@@ -276,7 +276,7 @@ fn a_feature_whose_one_open_box_is_the_gm_review_reads_closed_only_when_its_clos
         read(&d),
         said(
             "in progress",
-            "owes 1 implementation-check entry (l7r-gate close-check specs/385-x)"
+            "owes 1 implementation-check entry (l7r-gate close-check specs/open/features/385-x)"
         )
     );
     assert_eq!(state(&d).unwrap(), "in progress");
@@ -287,13 +287,13 @@ fn a_feature_whose_one_open_box_is_the_gm_review_reads_closed_only_when_its_clos
         read(&d),
         said(
             "in progress",
-            "owes 3 implementation-check entries, 1 other close-check reason (l7r-gate close-check specs/385-x)"
+            "owes 3 implementation-check entries, 1 other close-check reason (l7r-gate close-check specs/open/features/385-x)"
         )
     );
     put(&d, "close-owed", "385-x has no report.md\n");
     assert_eq!(
         read(&d).1,
-        "owes 1 other close-check reason (l7r-gate close-check specs/385-x)"
+        "owes 1 other close-check reason (l7r-gate close-check specs/open/features/385-x)"
     );
     // a check that raises closes nothing
     put(&d, "close-owed", "raise");
@@ -301,7 +301,7 @@ fn a_feature_whose_one_open_box_is_the_gm_review_reads_closed_only_when_its_clos
         read(&d),
         said(
             "in progress",
-            "its close check raised: impl_check.missing raised (l7r-gate close-check specs/385-x)"
+            "its close check raised: impl_check.missing raised (l7r-gate close-check specs/open/features/385-x)"
         )
     );
     // every task ticked, or an unreviewed row: the check is not this rule's to ask
@@ -315,7 +315,7 @@ fn a_feature_whose_one_open_box_is_the_gm_review_reads_closed_only_when_its_clos
 #[test]
 fn the_state_rule_reads_the_status_line_and_the_column_zero_boxes() {
     let (_d, at) = repo("state");
-    let d = at.join("specs/9-x");
+    let d = at.join("specs/open/features/9-x");
     std::fs::create_dir_all(&d).unwrap();
     assert_eq!(state(&d).unwrap(), "filed");
     put(&d, "tasks.md", "- [ ] T9001 a\n  - [x] nested\n");
@@ -394,7 +394,7 @@ fn a_json_value_reads_as_python_prints_it() {
 #[test]
 fn the_active_task_is_the_marks_when_it_names_this_feature() {
     let (_d, at) = repo("active");
-    let d = at.join("specs/9-x");
+    let d = at.join("specs/open/features/9-x");
     std::fs::create_dir_all(&d).unwrap();
     assert_eq!(active_task(&d).unwrap(), "");
     assert_eq!(active_task(Path::new("/no/such/dir")).unwrap(), "");
@@ -476,7 +476,7 @@ fn a_ruling_that_names_the_feature_itself_exempts_its_hold() {
     // a landing of several features names another in `SPECIFY_FEATURE` and tells this one's ruling as `<feature>:<task>` - its hold
     // is exempt, whatever the ticks; another feature's token, or a bare id, exempts nothing
     let (_d, at) = repo("holding-told");
-    let d = at.join("specs/007-x");
+    let d = at.join("specs/open/features/007-x");
     std::fs::create_dir_all(&d).unwrap();
     put(&d, "tasks.md", "- [ ] T7701 the open one\n");
     git(&at, &["add", "-A"]);
@@ -499,7 +499,7 @@ fn a_ruling_that_names_the_feature_itself_exempts_its_hold() {
 fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_carries() {
     // Asserts LANDING_TAKES_FINISHED_WORK.active_task_holds.
     let (_d, at) = repo("holding");
-    let d = at.join("specs/007-x");
+    let d = at.join("specs/open/features/007-x");
     std::fs::create_dir_all(&d).unwrap();
     assert!(holding(&d).unwrap().is_empty());
     put(
@@ -570,7 +570,10 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
         ],
     );
     mark(&at, &other, "007-x", "T7707", "2026-11-25T12:00:00Z");
-    assert_eq!(active_task(&other.join("specs/007-x")).unwrap(), "T7707");
+    assert_eq!(
+        active_task(&other.join("specs/open/features/007-x")).unwrap(),
+        "T7707"
+    );
     assert_eq!(active_task(&d).unwrap(), "");
     assert!(holding(&d).unwrap().is_empty());
     put(&at, "b.rs", "fn b() {}\n");
@@ -599,7 +602,7 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
     .unwrap();
     assert_eq!(holding(&d).unwrap().len(), 1);
     std::fs::remove_file(bare).unwrap();
-    let e = at.join("specs/000-y");
+    let e = at.join("specs/open/features/000-y");
     put(&e, "tasks.md", "- [ ] T7705 x\n");
     mark(&at, &at, "000-y", "T7705", "2026-11-25T13:00:00Z");
     edited(&at, &at, "000-y", "T7705", "b.rs");
@@ -617,7 +620,10 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
 fn a_landings_ticks_exempt_no_other_features_started_task_of_the_same_id() {
     // Asserts LANDING_TAKES_FINISHED_WORK.landing_own_tasks.
     let (_d, at) = repo("colliding-tick");
-    let (seven, eight) = (at.join("specs/007-x"), at.join("specs/008-y"));
+    let (seven, eight) = (
+        at.join("specs/open/features/007-x"),
+        at.join("specs/open/features/008-y"),
+    );
     put(&seven, "tasks.md", "- [ ] T7708 seven's\n");
     put(&eight, "tasks.md", "- [ ] T7708 eight's\n");
     git(&at, &["add", "-A"]);
@@ -652,7 +658,7 @@ fn a_started_standalone_task_holds_as_a_features_does() {
     const HOME: &str = "standalone-tasks";
     let (_d, at) = repo("holding-standalone");
     let d = at.join("specs/open/standalone-tasks");
-    let own = |id: &str| format!("---\nid: {id}\ntitle: the {id} one\n---\n\nWhy.\n");
+    let own = |id: &str| format!("---\nid: {id}\ntitle: the {id} one\ntype: Lane\n---\n\nWhy.\n");
     for id in ["S2", "S3"] {
         put(&d, &format!("{id}.md"), &own(id));
     }
@@ -696,8 +702,8 @@ fn a_started_standalone_task_holds_as_a_features_does() {
 fn every_feature_directory_is_read_in_name_order() {
     let (_d, at) = repo("features");
     assert!(features(&at.join("specs")).unwrap().is_empty());
-    put(&at, "specs/2-b/spec.md", "# B\n");
-    put(&at, "specs/1-a/tasks.md", "- [ ] T1 x\n");
+    put(&at, "specs/open/features/2-b/spec.md", "# B\n");
+    put(&at, "specs/open/features/1-a/tasks.md", "- [ ] T1 x\n");
     put(&at, "specs/README", "a file\n");
     let names: Vec<String> = features(&at.join("specs"))
         .unwrap()
@@ -706,12 +712,12 @@ fn every_feature_directory_is_read_in_name_order() {
         .collect();
     assert_eq!(names, ["1-a", "2-b"]);
     assert_eq!(feature_dirs(&at.join("specs")).len(), 2);
-    assert_eq!(gm_rows(&at.join("specs/1-a")).unwrap(), 0);
+    assert_eq!(gm_rows(&at.join("specs/open/features/1-a")).unwrap(), 0);
     // an old question row waits on no review of the feature's, which may close with one asked
     let rows =
         "{\"kind\": \"accepted\"}\n{\"kind\": \"question\", \"status\": \"kept\"}\nno json\n";
-    std::fs::write(at.join("specs/1-a/gm-review.jsonl"), rows).unwrap();
-    assert_eq!(gm_rows(&at.join("specs/1-a")).unwrap(), 2);
+    std::fs::write(at.join("specs/open/features/1-a/gm-review.jsonl"), rows).unwrap();
+    assert_eq!(gm_rows(&at.join("specs/open/features/1-a")).unwrap(), 2);
     assert_eq!(number_of("12-ab-c"), "12");
 }
 
@@ -719,7 +725,7 @@ fn every_feature_directory_is_read_in_name_order() {
 fn a_broken_vocabulary_above_the_directory_fails_its_state() {
     // `state` reads the vocabulary first and fails on a broken one
     let (_d, at) = repo("state-vocab");
-    let d = at.join("specs/9-x");
+    let d = at.join("specs/open/features/9-x");
     put(&d, "tasks.md", "- [x] T9001 a\n");
     assert_eq!(state(&d).unwrap(), "closed");
     put(&at, VOCAB_AT, "not json");
@@ -732,11 +738,13 @@ fn a_broken_vocabulary_above_the_directory_fails_its_state() {
 #[test]
 fn the_hold_outside_a_repository_and_without_a_delta_is_none() {
     let outside = TempDir::new("guard-features-no-repo");
-    put(&outside, "specs/7-x/tasks.md", "- [ ] T1 x\n");
-    assert!(holding(&outside.join("specs/7-x")).unwrap().is_empty());
+    put(&outside, "specs/open/features/7-x/tasks.md", "- [ ] T1 x\n");
+    assert!(holding(&outside.join("specs/open/features/7-x"))
+        .unwrap()
+        .is_empty());
     let (_d, at) = repo("hold-no-delta");
-    let d = at.join("specs/7-x");
-    put(&at, "specs/7-x/tasks.md", "- [ ] T1 x\n");
+    let d = at.join("specs/open/features/7-x");
+    put(&at, "specs/open/features/7-x/tasks.md", "- [ ] T1 x\n");
     let other = at.join("other");
     // a worktree that still stands: a mark of a tree gone would hold nothing before the delta is asked
     let id = ["-c", "user.email=t@t", "-c", "user.name=t"];
@@ -830,7 +838,7 @@ fn a_spec_s_text_closes_by_its_status_line_s_first_word() {
 fn another_tree_s_edit_holds_past_develop_and_not_on_it() {
     // Asserts LANDING_TAKES_FINISHED_WORK.active_task_holds.
     let (_d, at) = repo("holding-landing");
-    let d = at.join("specs/007-x");
+    let d = at.join("specs/open/features/007-x");
     std::fs::create_dir_all(&d).unwrap();
     put(&d, "tasks.md", "- [ ] T7709 another tree's\n");
     git(&at, &["add", "-A"]);

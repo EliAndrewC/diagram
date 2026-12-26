@@ -165,7 +165,7 @@ struct Facts {
 
 impl Facts {
     fn new(root: &Path, projects: &Path) -> Self {
-        // every feature's name, in either layout of `specs/`
+        // every feature's name, open or closed
         let specs = l7r_records::features::feature_dirs(&root.join("specs"))
             .iter()
             .map(|d| l7r_records::features::py_name(d))

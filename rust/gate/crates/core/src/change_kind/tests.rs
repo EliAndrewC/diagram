@@ -9,22 +9,34 @@ fn a_feature_s_lines_are_read_from_every_tasks_file_the_tagged_one_kept() {
     let root = dir.path();
     put(
         root,
-        "specs/477-x/tasks.md",
+        "specs/open/features/477-x/tasks.md",
         "# x\n- [ ] T05 [kind: speed/map] open\n  - [ ] T9 nested\n",
     );
-    put(root, "specs/477-x/tasks-done.md", "- [x] T6 done\n");
-    put(root, "specs/477-x/tasks/001.md", "- [ ] T7 rolled\n");
     put(
         root,
-        "specs/477-x/archive/tasks-done/001-T1-T2.md",
+        "specs/open/features/477-x/tasks-done.md",
+        "- [x] T6 done\n",
+    );
+    put(
+        root,
+        "specs/open/features/477-x/tasks/001.md",
+        "- [ ] T7 rolled\n",
+    );
+    put(
+        root,
+        "specs/open/features/477-x/archive/tasks-done/001-T1-T2.md",
         "- [x] T1 untagged\n- [x] T2 [kind: docs/tooling] twice\n- [x] X3 no id\n",
     );
     put(
         root,
-        "specs/477-x/archive/tasks-done/002-T1-T2.md",
+        "specs/open/features/477-x/archive/tasks-done/002-T1-T2.md",
         "- [x] T1 [kind: local/map] again\n- [x] T2 untagged\n",
     );
-    put(root, "specs/4770-y/tasks.md", "- [ ] T8 another feature\n");
+    put(
+        root,
+        "specs/open/features/4770-y/tasks.md",
+        "- [ ] T8 another feature\n",
+    );
     let read = super::lines(root, "477");
     let keys: Vec<&str> = read.keys().map(String::as_str).collect();
     assert_eq!(keys, ["T1", "T2", "T5", "T6", "T7"]);
@@ -42,13 +54,13 @@ fn a_carried_finding_is_a_local_fix_in_the_domain_of_the_change_it_names() {
     let root = dir.path();
     put(
         root,
-        "specs/477-x/tasks.md",
+        "specs/open/features/477-x/tasks.md",
         "- [ ] T4 untagged\n- [ ] T5 [kind: speed/map] x\n- [ ] T6 [kind: soon/x] bad\n",
     );
     put(
         root,
         "specs/open/standalone-tasks/S2.md",
-        "---\nid: S2\ntitle: alone\nkind: speed/map\n---\n",
+        "---\nid: S2\ntitle: alone\ntype: Lane\nkind: speed/map\n---\n",
     );
     let carried = |title: &str| super::carried(root, title).written();
     assert_eq!(carried("a slip (edge, on abc, S2; lane-9)"), "local/map");

@@ -204,9 +204,9 @@ fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
         f.line
     );
     // a light task: the clock is the light trees' last change, not the one longest free
-    std::fs::create_dir_all(repo.join("specs/497-x")).unwrap();
+    std::fs::create_dir_all(repo.join("specs/open/features/497-x")).unwrap();
     std::fs::write(
-        repo.join("specs/497-x/tasks.md"),
+        repo.join("specs/open/features/497-x/tasks.md"),
         "# Tasks\n\n- [ ] T41 [kind: docs/tooling] a page\n",
     )
     .unwrap();

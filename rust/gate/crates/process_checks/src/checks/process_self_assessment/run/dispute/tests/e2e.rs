@@ -54,9 +54,13 @@ fn real_arbiter(tag: &str) -> l7r_os::tempdir::TempDir {
     put(
         &root,
         ".tooling/feature.json",
-        r#"{"feature_directory": "specs/999-some-feature"}"#,
+        r#"{"feature_directory": "specs/open/features/999-some-feature"}"#,
     );
-    put(&root, "specs/999-some-feature/spec.md", "# a feature\n");
+    put(
+        &root,
+        "specs/open/features/999-some-feature/spec.md",
+        "# a feature\n",
+    );
     let stub = root.join("scripts/gates/l7r-gate.sh");
     // the feature pointers a session exports are emptied, so the ask is filed in the fixture's active feature alone
     put(

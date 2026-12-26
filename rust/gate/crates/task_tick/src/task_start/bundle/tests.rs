@@ -81,7 +81,7 @@ fn every_member_s_refusal_is_named_and_nothing_written() {
     assert!(!root.join(".git/task-starts.jsonl").exists());
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T01 the frame\n      phase: water_frame\n- [ ] T02 other\n",
     );
     let phase = cli_with(&words(&["9001", "T02,T01"]), &root, &env);
@@ -103,8 +103,16 @@ fn a_held_feature_refuses_its_bundle_once() {
     let whole = ["9001".to_owned()];
     l7r_lane::pool_hold::set_as(&root.join(".git"), &whole, ("it waits", "u"), (None, &on))
         .unwrap();
-    put(&root, "specs/9003-y/spec.md", "**Status**: In progress\n");
-    put(&root, "specs/9003-y/tasks.md", "- [ ] T01 a\n");
+    put(
+        &root,
+        "specs/open/features/9003-y/spec.md",
+        "**Status**: In progress\n",
+    );
+    put(
+        &root,
+        "specs/open/features/9003-y/tasks.md",
+        "- [ ] T01 a\n",
+    );
     let held = cli_with(&words(&["9001", "T01,T02"]), &root, &env);
     assert_eq!(held.code, 2);
     let named = held
@@ -120,12 +128,12 @@ fn a_bundle_with_no_plan_starts_and_one_with_no_performance_work_waits_for_it() 
     let dir = held_repo("start-bundle-perf");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
-    std::fs::remove_file(root.join("specs/9001-x/plan.md")).unwrap();
+    std::fs::remove_file(root.join("specs/open/features/9001-x/plan.md")).unwrap();
     let bare = cli_with(&words(&["9001", "T01,T02"]), &root, &env);
     assert_eq!(bare.code, 0, "{}", bare.stderr);
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T01 a\n- [ ] T02 b\n- [ ] T03 [perf] the faster gate\n",
     );
     let waits = cli_with(&words(&["9001", "T01,T02"]), &root, &env);
@@ -146,7 +154,7 @@ fn performance_first_is_asked_of_each_member_the_waiting_task_counted_started_wh
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T01 a\n- [ ] T02 [perf] the fast gate\n- [ ] T03 [perf] the faster gate\n",
     );
     // T01 alone, of no class, waits on T02, the pick

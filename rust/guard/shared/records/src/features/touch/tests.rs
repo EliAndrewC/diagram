@@ -65,11 +65,11 @@ fn a_delta_of_only_sectioned_files_judges_nothing() {
     git(&dir, &["init", "-q"]);
     git(&dir, &["commit", "-q", "--allow-empty", "-m", "base"]);
     git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    std::fs::create_dir_all(dir.join("specs/9-x")).unwrap();
-    std::fs::write(dir.join("specs/9-x/tasks.md"), "- [ ] T1 x\n").unwrap();
+    std::fs::create_dir_all(dir.join("specs/open/features/9-x")).unwrap();
+    std::fs::write(dir.join("specs/open/features/9-x/tasks.md"), "- [ ] T1 x\n").unwrap();
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-q", "-m", "a task"]);
-    let delta = delta_of(&dir, "specs/9-x").unwrap();
+    let delta = delta_of(&dir, "specs/open/features/9-x").unwrap();
     assert!(delta.judged.is_empty() && delta.committed.is_empty());
 }
 
@@ -170,7 +170,7 @@ fn a_delta_carries_its_diff_by_lines() {
     git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     std::fs::write(dir.join("m"), "base\nmine\n").unwrap();
     git(&dir, &["commit", "-q", "-am", "mine"]);
-    let delta = delta_of(&dir, "specs/9-x").unwrap();
+    let delta = delta_of(&dir, "specs/open/features/9-x").unwrap();
     assert_eq!(delta.lines["m"].adds, [super::line_digest("mine")].into());
 }
 
@@ -179,22 +179,22 @@ fn a_delta_carries_its_diff_by_lines() {
 #[test]
 fn a_rolled_over_plan_s_part_is_sectioned() {
     let names = [
-        "specs/477-x/plan.md",
-        "specs/477-x/plan/01-t01.md",
-        "specs/451-x/plan/01-t01.md",
-        "specs/477-x/plan/notes.txt",
+        "specs/open/features/477-x/plan.md",
+        "specs/open/features/477-x/plan/01-t01.md",
+        "specs/open/features/451-x/plan/01-t01.md",
+        "specs/open/features/477-x/plan/notes.txt",
         "rust/a.rs",
     ]
     .map(str::to_owned);
-    let got: Vec<String> = super::judged(names.to_vec(), "specs/477-x")
+    let got: Vec<String> = super::judged(names.to_vec(), "specs/open/features/477-x")
         .into_iter()
         .collect();
     assert_eq!(
         got,
         [
             "rust/a.rs",
-            "specs/451-x/plan/01-t01.md",
-            "specs/477-x/plan/notes.txt"
+            "specs/open/features/451-x/plan/01-t01.md",
+            "specs/open/features/477-x/plan/notes.txt"
         ]
     );
 }
@@ -203,17 +203,20 @@ fn a_rolled_over_plan_s_part_is_sectioned() {
 #[test]
 fn a_rolled_over_tasks_md_s_part_is_sectioned() {
     let names = [
-        "specs/477-x/tasks.md",
-        "specs/477-x/tasks/01-t01.md",
-        "specs/451-x/tasks/01-t01.md",
-        "specs/477-x/tasks/notes.txt",
+        "specs/open/features/477-x/tasks.md",
+        "specs/open/features/477-x/tasks/01-t01.md",
+        "specs/open/features/451-x/tasks/01-t01.md",
+        "specs/open/features/477-x/tasks/notes.txt",
     ]
     .map(str::to_owned);
-    let got: Vec<String> = super::judged(names.to_vec(), "specs/477-x")
+    let got: Vec<String> = super::judged(names.to_vec(), "specs/open/features/477-x")
         .into_iter()
         .collect();
     assert_eq!(
         got,
-        ["specs/451-x/tasks/01-t01.md", "specs/477-x/tasks/notes.txt"]
+        [
+            "specs/open/features/451-x/tasks/01-t01.md",
+            "specs/open/features/477-x/tasks/notes.txt"
+        ]
     );
 }

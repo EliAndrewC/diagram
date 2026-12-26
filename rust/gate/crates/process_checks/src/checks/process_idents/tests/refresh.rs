@@ -239,24 +239,28 @@ fn a_change_under_specs_touches_an_ident_only_by_a_path_its_own_files_name() {
     put(
         &root,
         &format!("{DIR}/SECOND_RULE/why.md"),
-        "His words: specs/495-x/request.md.\n",
+        "His words: specs/open/features/495-x/request.md.\n",
     );
     regenerate_refs(&root, &["SECOND_RULE"]).unwrap();
-    put(&root, "specs/495-x/tasks.md", "under NEW_RULE\n");
+    put(
+        &root,
+        "specs/open/features/495-x/tasks.md",
+        "under NEW_RULE\n",
+    );
     commit(&root);
     let mut written = None;
     let asked = greps(|| {
-        let change = changed(&["specs/495-x/tasks.md"]);
+        let change = changed(&["specs/open/features/495-x/tasks.md"]);
         written = Some(refresh_work(&root, &change).unwrap());
     });
     assert_eq!(written, Some(Vec::new()));
     assert_eq!(asked, 0, "no ident touched, so the tree is not read");
-    put(&root, "specs/495-x/request.md", "his words\n");
+    put(&root, "specs/open/features/495-x/request.md", "his words\n");
     commit(&root);
-    let change = changed(&["specs/495-x/request.md"]);
+    let change = changed(&["specs/open/features/495-x/request.md"]);
     let written = refresh_work(&root, &change).unwrap();
     assert_eq!(written, vec![path("SECOND_RULE")]);
-    assert!(refs(&root, "SECOND_RULE").contains("specs/495-x/request.md"));
+    assert!(refs(&root, "SECOND_RULE").contains("specs/open/features/495-x/request.md"));
 }
 
 // The read alone - a list as its generator writes it stands, one a new file moved does not, and neither is written; an
@@ -323,14 +327,18 @@ fn a_move_shares_an_ident_with_the_work_only_where_it_touches_one_the_work_does(
     put(&root, "docs/a.md", "held by NEW_RULE.\n");
     put(&root, "docs/b.md", "and SECOND_RULE.\n");
     put(&root, "docs/c.md", "NEW_RULE again.\n");
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T02 NEW_RULE\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [ ] T02 NEW_RULE\n",
+    );
     commit(&root);
     let work = changed(&["docs/a.md"]);
     let asked = |moved: &[&str], placed: &[&str]| {
         super::super::refs_shared(&root, &work, &changed(moved), &changed(placed))
     };
     let count = greps(|| {
-        assert!(!asked(&["specs/9001-x/tasks.md"], &[]));
+        assert!(!asked(&["specs/open/features/9001-x/tasks.md"], &[]));
         assert!(!asked(&["docs/b.md"], &["docs/b.md"]));
         assert!(!asked(&["rust/gate/tool.rs"], &[]));
         assert!(asked(&["rust/gate/tool.rs"], &["rust/gate/tool.rs"]));

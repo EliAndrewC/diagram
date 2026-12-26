@@ -37,7 +37,11 @@ fn line(l: &Value) -> String {
 fn world(tag: &str, handed: &str, done_of_change: bool) -> World {
     let dir = repo(tag);
     let common = dir.path().join(".git");
-    commit(dir.path(), "specs/484-x/tasks.md", "- [ ] T09 a task\n");
+    commit(
+        dir.path(),
+        "specs/open/features/484-x/tasks.md",
+        "- [ ] T09 a task\n",
+    );
     commit(dir.path(), "rust/a.rs", "fn a() {}\n");
     let change = head(dir.path());
     git(dir.path(), &["revert", "--no-edit", &change]);

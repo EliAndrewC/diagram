@@ -17,8 +17,8 @@ use super::{commit, held, holds, pool};
 
 const STAGING: &str = "refs/heads/staging";
 // T01's own file, and its text as filed.
-const OWN: &str = "specs/9001-x/tasks/F9001.T01.md";
-const FILED: &str = "---\nid: F9001.T01\ntitle: one\n---\n\nWhy.\n";
+const OWN: &str = "specs/open/features/9001-x/tasks/F9001.T01.md";
+const FILED: &str = "---\nid: F9001.T01\ntitle: one\ntype: Lane\n---\n\nWhy.\n";
 const KEPT: &str = "refs/l7r/keep/9001-T01-waits";
 const OPEN: &str = "# Tasks\n\n- [ ] T02 two\n";
 
@@ -28,7 +28,7 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     commit(
         &root,
         "9001 filed",
-        &[("specs/9001-x/tasks.md", OPEN), (OWN, FILED)],
+        &[("specs/open/features/9001-x/tasks.md", OPEN), (OWN, FILED)],
     );
     git(&root, &["update-ref", STAGING, "HEAD"]);
     put(&tree, "rust/new.rs", "fn new() {}\n");
@@ -100,14 +100,14 @@ fn a_waiting_task_s_wait_is_on_staging_its_work_kept_and_its_tree_freed() {
     assert_eq!(said.stdout.lines().count(), 1, "{}", said.stdout);
     has(
         &said.stdout,
-        "9001 T01 waits on T02, written in specs/9001-x/tasks/F9001.T01.md as ",
+        "9001 T01 waits on T02, written in specs/open/features/9001-x/tasks/F9001.T01.md as ",
     );
     has(
         &said.stdout,
         "its work kept at refs/l7r/keep/9001-T01-waits",
     );
     let text = git(&root, &["show", &format!("{STAGING}:{OWN}")]);
-    let waits = "title: one\nwaits-on: F9001.T02\n---\n\nWhy.";
+    let waits = "title: one\ntype: Lane\nwaits-on: F9001.T02\n---\n\nWhy.";
     assert!(text.ends_with(waits), "{text}");
     // it names the model the hand-in was given
     let trailer = git(&root, &["show", "-s", "--format=%b", STAGING]);

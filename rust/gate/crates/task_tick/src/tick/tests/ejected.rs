@@ -7,7 +7,7 @@ use super::*;
 fn an_ejected_task_is_not_ticked_until_its_repair_hands_in() {
     let dir = held_repo("ejected");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let common = root.join(".git");
     let a = "aaaaaaaaaa1111111111111111111111111111111";
     let pool = common.join(l7r_text::names::POOL_LOG);
@@ -60,7 +60,7 @@ fn an_ejected_task_is_not_ticked_until_its_repair_hands_in() {
 fn an_ejected_task_is_ticked_by_a_repair_handed_in_under_another_feature() {
     let dir = held_repo("ejected-spanning");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let common = root.join(".git");
     let a = "aaaaaaaaaa1111111111111111111111111111111";
     let b = "bbbbbbbbbb2222222222222222222222222222222";
@@ -82,7 +82,7 @@ fn an_ejected_task_is_ticked_by_a_repair_handed_in_under_another_feature() {
 fn an_ejected_task_whose_repair_is_moot_is_ticked() {
     let dir = held_repo("ejected-moot");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let common = root.join(".git");
     let a = "aaaaaaaaaa1111111111111111111111111111111";
     let pool = common.join(l7r_text::names::POOL_LOG);
@@ -102,7 +102,7 @@ fn an_ejected_task_whose_repair_is_moot_is_ticked() {
 fn an_ejected_task_whose_integrate_repair_s_commit_is_on_main_is_ticked() {
     let dir = held_repo("ejected-integrate");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let common = root.join(".git");
     let a = "aaaaaaaaaa1111111111111111111111111111111";
     let pool = common.join(l7r_text::names::POOL_LOG);

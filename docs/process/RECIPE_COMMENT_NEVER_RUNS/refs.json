@@ -63,6 +63,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/RECIPE_COMMENT_NEVER_RUNS.md",
+    "docs/records/review-ledger/2026-12-131.md",
     "rust/guard/command_rules/src/guards/guard_file_hooks.rs",
     "rust/guard/command_rules/src/guards/guard_file_hooks/recipe.rs",
     "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",

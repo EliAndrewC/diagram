@@ -91,7 +91,7 @@ fn the_landing_door_runs_the_landing_s_own_checks() {
     // on a landing's fixture, its tools the caller's, reached by the recorded escape (no lane tree here, so the route would
     // refuse before the landing asked them): the tasks.md unreadable, so it ends red
     let fx = fx("land-door-tools");
-    std::fs::write(fx.root.join("specs/449-x/tasks.md"), [0xff]).unwrap();
+    std::fs::write(fx.root.join("specs/open/features/449-x/tasks.md"), [0xff]).unwrap();
     let args = ["449".to_owned(), "T1".to_owned()];
     let tools = fx.dir.join("tree/scripts");
     let vars = [

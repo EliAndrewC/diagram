@@ -46,7 +46,7 @@ pub(super) fn feature_at(
     name: &str,
 ) -> PathBuf {
     quiet_census();
-    let dir = root.join("specs").join(name);
+    let dir = root.join("specs/open/features").join(name);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("tasks.md"), TASKS).unwrap();
     std::fs::write(
@@ -315,7 +315,7 @@ fn the_decide_commands_and_the_guard_that_waits_for_them() {
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(
         root.join(".tooling/feature.json"),
-        "{\"feature_directory\": \"specs/375-x\"}",
+        "{\"feature_directory\": \"specs/open/features/375-x\"}",
     )
     .unwrap();
     let waits = run(&root, &["decided", &root.display().to_string()]);
@@ -564,7 +564,7 @@ fn the_push_verb_lists_what_it_owes() {
     assert_eq!(owed.code, 1);
     assert!(owed
         .stdout
-        .starts_with("specs/001-a\tplan-review-missing\t"));
+        .starts_with("specs/open/features/001-a\tplan-review-missing\t"));
     assert_eq!(run(&root, &["push", "HEAD..HEAD"]).code, 0);
 }
 
@@ -687,7 +687,7 @@ fn an_escape_is_dropped_where_the_gate_owes_nothing_and_its_record_carries_what_
         .code,
         0
     );
-    let held = json!([{"feature": "specs/375-x", "rule": "plan-review-stale", "blocks": ["## T05 the bath (amendment 1)"]}]);
+    let held = json!([{"feature": "specs/open/features/375-x", "rule": "plan-review-stale", "blocks": ["## T05 the bath (amendment 1)"]}]);
     let records = bypass_records(&root);
     assert_eq!(records.len(), 2);
     for record in &records {
@@ -702,7 +702,7 @@ fn an_escape_is_dropped_where_the_gate_owes_nothing_and_its_record_carries_what_
     std::fs::remove_file(l7r_records::features::review_record::path(&dir)).unwrap();
     assert!(ask("the record is rebuilt next").1.contains("BYPASSED"));
     assert!(bypass_records(&root).iter().any(|r| r["held"]
-        == json!([{"feature": "specs/375-x", "rule": "plan-review-missing", "blocks": []}])));
+        == json!([{"feature": "specs/open/features/375-x", "rule": "plan-review-missing", "blocks": []}])));
 }
 
 #[test]
@@ -841,7 +841,7 @@ fn the_verbs_report_what_is_owed_after_and_read_the_active_feature() {
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(
         root.join(".tooling/feature.json"),
-        "{\"feature_directory\": \"specs/375-x\"}",
+        "{\"feature_directory\": \"specs/open/features/375-x\"}",
     )
     .unwrap();
     assert!(super::active_feature(&root).is_some_and(|d| d.ends_with("375-x")));

@@ -26,10 +26,10 @@ fn ticked_on_main(root: &Path) {
         "451-x: tasks",
         &[
             (
-                "specs/451-x/tasks.md",
+                "specs/open/features/451-x/tasks.md",
                 "- [ ] T3 three\n- [ ] T4 four\n- [ ] T5 five\n- [ ] T6 six\n",
             ),
-            ("specs/451-x/tasks-done.md", "- [x] T0 zero\n"),
+            ("specs/open/features/451-x/tasks-done.md", "- [x] T0 zero\n"),
         ],
     );
     commit(
@@ -37,12 +37,12 @@ fn ticked_on_main(root: &Path) {
         "2026-11-25T10:05:00Z",
         "451 T3 ticked (the lane, on main by another route: the step); 451 T4 withdrawn; T0 archived",
         &[
-            ("specs/451-x/tasks.md", "- [ ] T5 five, restated\n"),
+            ("specs/open/features/451-x/tasks.md", "- [ ] T5 five, restated\n"),
             (
-                "specs/451-x/tasks-done.md",
+                "specs/open/features/451-x/tasks-done.md",
                 "- [x] T3 three landed on main by another route\n- [x] T4 four Withdrawn 2026-11-25: a duplicate\n",
             ),
-            ("specs/451-x/archive/tasks-done/001-T0-T0.md", "- [x] T0 zero\n"),
+            ("specs/open/features/451-x/archive/tasks-done/001-T0-T0.md", "- [x] T0 zero\n"),
         ],
     );
     commit(
@@ -50,7 +50,7 @@ fn ticked_on_main(root: &Path) {
         "2026-11-25T10:06:00Z",
         "451-x: the tick's archive part, untracked until now",
         &[(
-            "specs/451-x/archive/tasks-done/002-T6-T6.md",
+            "specs/open/features/451-x/archive/tasks-done/002-T6-T6.md",
             "- [x] T6 six\n",
         )],
     );
@@ -96,8 +96,8 @@ fn ticked_on_develop(root: &Path) {
         "2026-11-25T09:40:00Z",
         "451-x: tasks",
         &[
-            ("specs/451-x/tasks.md", open),
-            ("specs/451-x/tasks-done.md", ""),
+            ("specs/open/features/451-x/tasks.md", open),
+            ("specs/open/features/451-x/tasks-done.md", ""),
         ],
     );
     git(
@@ -111,8 +111,8 @@ fn ticked_on_develop(root: &Path) {
             when,
             "ticked (promoted onto develop)",
             &[
-                ("specs/451-x/tasks.md", open),
-                ("specs/451-x/tasks-done.md", done),
+                ("specs/open/features/451-x/tasks.md", open),
+                ("specs/open/features/451-x/tasks-done.md", done),
             ],
         );
     };
@@ -137,8 +137,11 @@ fn ticked_on_develop(root: &Path) {
         "2026-11-25T10:05:00Z",
         "451 T9 ticked on main",
         &[
-            ("specs/451-x/tasks.md", "- [ ] T1 one\n- [ ] T8 eight\n"),
-            ("specs/451-x/tasks-done.md", "- [x] T9 nine\n"),
+            (
+                "specs/open/features/451-x/tasks.md",
+                "- [ ] T1 one\n- [ ] T8 eight\n",
+            ),
+            ("specs/open/features/451-x/tasks-done.md", "- [x] T9 nine\n"),
         ],
     );
 }

@@ -41,8 +41,12 @@ fn lines(entries: &[Value]) -> String {
 fn world(tag: &str, restored: bool) -> World {
     let dir = repo(tag);
     let common = dir.path().join(".git");
-    commit(dir.path(), "specs/464-x/tasks.md", "- [ ] T01 a task\n");
-    put(dir.path(), "specs/464-x/plan.md", "### T01\n");
+    commit(
+        dir.path(),
+        "specs/open/features/464-x/tasks.md",
+        "- [ ] T01 a task\n",
+    );
+    put(dir.path(), "specs/open/features/464-x/plan.md", "### T01\n");
     commit(dir.path(), "rust/a.rs", CODE);
     let change = head(dir.path());
     git(dir.path(), &["revert", "--no-edit", &change]);
@@ -219,7 +223,7 @@ fn a_change_of_the_record_alone_needs_its_patch_only() {
     let w = world("moot-record", true);
     commit(
         w.dir.path(),
-        "specs/464-x/tasks.md",
+        "specs/open/features/464-x/tasks.md",
         "- [ ] T01 a task\n- [ ] T03 more\n",
     );
     let rec = head(w.dir.path());
@@ -254,7 +258,7 @@ fn two_changes_of_one_task_name_it_once() {
     let w = world("moot-two", true);
     commit(
         w.dir.path(),
-        "specs/464-x/tasks.md",
+        "specs/open/features/464-x/tasks.md",
         "- [ ] T01 a task\n- [ ] T05 more\n",
     );
     let rec = head(w.dir.path());
@@ -359,7 +363,7 @@ fn a_red_merge_not_yet_on_main_is_moot_on_a_later_green_run() {
     let merge = head(w.dir.path());
     commit(
         w.dir.path(),
-        "specs/464-x/tasks.md",
+        "specs/open/features/464-x/tasks.md",
         "- [ ] T01 a task, fixed\n",
     );
     let fixed = head(w.dir.path());

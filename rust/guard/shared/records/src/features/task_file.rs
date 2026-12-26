@@ -15,7 +15,7 @@
 // malformed one in its place with its faults, so none drops out of a list. A field not in [`KNOWN`] is no fault: it is kept in
 // [`TaskFile::others`], and a tool that does not ask for it never sees it. [`misspelled`] is for the command that files a task.
 //
-// AN OPEN TASK'S TYPE IS OWED IN THE FEATURES' NEW LAYOUT ([`super::work_type`], 498 T37), so [`listed`] and [`listed_at`], which know where
+// AN OPEN TASK'S TYPE IS OWED ([`super::work_type`], 498 T37), so [`listed`] and [`listed_at`], which know where
 // a file stands, give one without it as malformed. [`read`] judges a file's form alone: what it is given may come out of git's history.
 // PROCESS: TASK_IS_ITS_OWN_FILE.header_fields_read
 // PROCESS: TASK_IS_ITS_OWN_FILE.malformed_reported
@@ -49,7 +49,7 @@ const TICKED: &str = "DONE.";
 pub const KNOWN: [&str; 5] = [ID, TITLE, TYPE, WAITS_ON, TOUCHES];
 
 // A task as its file has it. `work_type` is its `type`, none where it was made before the
-// features' new layout; `waits_on` names tasks (`S118`, `F123.T118`) and
+// move of 2026-12-25; `waits_on` names tasks (`S118`, `F123.T118`) and
 // features (`F123`); `others` is every other field, in the file's order; `text` is what follows the header.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TaskFile {
@@ -277,7 +277,7 @@ pub fn listed(at: At, home: Option<&Feature>) -> Result<Vec<Listed>, String> {
             if let Some(why) = untyped(&file) {
                 let owed = match owed {
                     Some(owed) => owed,
-                    None => *owed.insert(work_type::owed_at(at, &dir)?),
+                    None => *owed.insert(work_type::owed_at(&dir)),
                 };
                 if owed {
                     file.task = Err(vec![why]);

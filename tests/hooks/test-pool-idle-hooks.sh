@@ -15,11 +15,11 @@ N="$W/co"; C="$N/.worktrees/coordinator"; CM="$N/.git"; B0="$N/.worktrees/b0"; B
 mkdir -p "$N" "$B1" "$W/h"
 git -C "$N" init -q && git -C "$N" -c user.name=t -c user.email=t@t commit -q --allow-empty -m base
 printf '.worktrees/\n' >> "$CM/info/exclude" && git -C "$N" worktree add -q --detach "$C"
-mkdir -p "$C/specs/451-x"
+mkdir -p "$C/specs/open/features/451-x"
 export POOL_IDLE_ROOT="$C"
-printf -- '- [x] T1 landed\n- [ ] T3 open\n- [ ] T4 open\n- [ ] T5 open\n' > "$C/specs/451-x/tasks.md"
+printf -- '- [x] T1 landed\n- [ ] T3 open\n- [ ] T4 open\n- [ ] T5 open\n' > "$C/specs/open/features/451-x/tasks.md"
 # an open GM question naming T3: a hold on the GM stands only while one does (468 T90)
-printf '{"kind": "question", "status": "kept", "question": "may T3 go?"}\n' > "$C/specs/451-x/gm-review.jsonl"
+printf '{"kind": "question", "status": "kept", "question": "may T3 go?"}\n' > "$C/specs/open/features/451-x/gm-review.jsonl"
 
 coord() { printf '{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}' "$C"; }
 pool() {  # pool <tasks json of the first tree> : the coordinator's tree, the first tree held by them (or free), the second free

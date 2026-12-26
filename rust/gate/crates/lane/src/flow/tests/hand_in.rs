@@ -7,10 +7,11 @@ use l7r_gate_plan::plan::folded::{FOLDED, LATE};
 use l7r_records::features::task_view::with_notes;
 use l7r_records::gm_questions::{self, Level, New, Status};
 use std::fmt::Write as _;
+use std::path::Path;
 
 use super::{handed, World, DEVELOP, FEATURE, SPEC, STAGING, WORK};
 
-const OWN: &str = "---\nid: F900.T01\ntitle: the flow's first task\n---\n\nWhy.\n";
+const OWN: &str = "---\nid: F900.T01\ntitle: the flow's first task\ntype: Lane\n---\n\nWhy.\n";
 
 // `files` written over `staging`'s tip as one filing's commit there, which it gives back.
 pub(super) fn filed(w: &World, files: &[(&str, &str)]) -> String {
@@ -94,7 +95,7 @@ fn a_reviewed_task_s_hand_in_carries_no_verdict() {
 fn a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries() {
     let w = World::new("flow-hand-in-filing");
     let words = [FEATURE.to_owned()];
-    let title = "a find left for later";
+    let title = "a hook left for later";
     let asked = New {
         question: "which wall is his?",
         source: "a case",
@@ -121,8 +122,19 @@ fn a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries() {
     assert_eq!(after, before);
     // a program's filing of tooling work has nobody to ask which process rule it serves, so its file says that is unsettled
     let tagged = format!("[kind: local/tooling] {title}");
+    // nor the question lists, which a filing reads for its task's type
+    let pages =
+        ["hooks", "aim", "answering"].map(|p| format!("docs/process/question-lists/{p}.md"));
+    for page in &pages {
+        let own = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../..")
+            .join(page);
+        put(&w.tree, page, &std::fs::read_to_string(own).unwrap());
+    }
     let (said, _) = l7r_gate_task_add::task_add::cli_wrote(&words, &w.tree, &tagged);
-    std::fs::remove_file(w.tree.join("Makefile")).unwrap();
+    for rel in pages.iter().map(String::as_str).chain(["Makefile"]) {
+        std::fs::remove_file(w.tree.join(rel)).unwrap();
+    }
     assert_eq!(said.code, 0, "{}", said.stderr);
     let id = said.stdout["task-add: ".len()..].split_once(' ').unwrap().0;
     let rel = format!("{SPEC}/tasks/F900.{id}.md");
@@ -369,7 +381,7 @@ fn a_hand_in_that_changes_the_lists_writer_has_its_own_tree_write_them_once() {
     let half = ["commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", msg];
     let half = git(&w.root, &half);
     git(&w.root, &["update-ref", "refs/l7r/test/half", &half]);
-    put(&w.root, "specs/900-filed.md", "a filing\n");
+    put(&w.root, "specs/open/features/900-filed.md", "a filing\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "a filing"]);
     let filing = git(&w.root, &["rev-parse", "HEAD"]);
@@ -434,7 +446,17 @@ fn a_hand_in_whose_tree_rolled_the_plan_over_brings_back_no_ticked_task_s_stub()
     put(&w.tree, &part, &format!("<!-- Part 1 -->\n\n{stub}"));
     handed(&w.hand_in());
     let tip = w.tip(STAGING);
-    let held = git(&w.root, &["grep", "-h", "### T02", &tip, "--", SPEC]);
+    let held = git(
+        &w.root,
+        &[
+            "grep",
+            "-h",
+            "### T02",
+            &tip,
+            "--",
+            "specs/closed/features/900-flow",
+        ],
+    );
     assert_eq!(held, "### T02 (the fix)");
     assert!(!w.changed(&tip).contains(&part));
 }

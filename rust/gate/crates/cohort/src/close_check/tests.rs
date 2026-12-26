@@ -40,7 +40,7 @@ fn repo(tag: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
     let root = std::fs::canonicalize(&tmp).unwrap();
     // held in memory, the files on disk
     l7r_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
-    put(&root, "specs/100-old/tasks.md", "- [x] T1\n");
+    put(&root, "specs/open/features/100-old/tasks.md", "- [x] T1\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -74,19 +74,30 @@ fn usage(root: &Path) -> Vec<String> {
 #[test]
 fn a_feature_s_reasons_one_a_line() {
     let root = repo("close-one");
-    put(&root, "specs/200-a/spec.md", "x\n");
-    put(&root, "specs/201-b/spec.md", "Carried: SC-001 -> 200 key\n");
-    let got = run(&root, &["specs/../specs/200-a"]);
+    put(&root, "specs/open/features/200-a/spec.md", "x\n");
+    put(
+        &root,
+        "specs/open/features/201-b/spec.md",
+        "Carried: SC-001 -> 200 key\n",
+    );
+    let got = run(&root, &["specs/../specs/open/features/200-a"]);
     assert_eq!(
         (got.code, got.stdout.as_str()),
         (1, "200-a has no report.md - `make feature-report F=200 WRITE=1` writes it (FR-009)\n201-b's SC-001 is carried here and `key` is not in 200-a/measurements.json (FR-014)\n")
     );
-    put(&root, "specs/200-a/report.md", "r");
-    put(&root, "specs/200-a/measurements.json", r#"{"key": 1}"#);
-    assert_eq!(run(&root, &["specs/200-a"]).code, 0);
+    put(&root, "specs/open/features/200-a/report.md", "r");
+    put(
+        &root,
+        "specs/open/features/200-a/measurements.json",
+        r#"{"key": 1}"#,
+    );
+    assert_eq!(run(&root, &["specs/open/features/200-a"]).code, 0);
     assert_eq!(usage(&root), ["refused", "passed"]);
     // the same reasons as JSON, no usage line
-    let got = run(&root, &["--reasons-json", "specs/201-b", "specs"]);
+    let got = run(
+        &root,
+        &["--reasons-json", "specs/open/features/201-b", "specs"],
+    );
     assert_eq!(
         got.stdout,
         "[\"201-b has no report.md - `make feature-report F=201 WRITE=1` writes it (FR-009)\"]\n"
@@ -95,10 +106,17 @@ fn a_feature_s_reasons_one_a_line() {
         .stderr
         .starts_with("Traceback (most recent call last):\n  l7r-gate close-check\nValueError"));
     // the implementation check raising: what it raised comes first, and the command's own trace closes it
-    let got = run_with(&root, &["--reasons-json", "specs/201-b", "specs"], raises);
+    let got = run_with(
+        &root,
+        &["--reasons-json", "specs/open/features/201-b", "specs"],
+        raises,
+    );
     assert_eq!(got.code, 1);
     assert_eq!(got.stderr, "ValueError: the claims are unreadable\nTraceback (most recent call last):\n  l7r-gate close-check\nimpl_check.missing raised\n");
-    assert_eq!(run_with(&root, &["specs/201-b"], raises).code, 1);
+    assert_eq!(
+        run_with(&root, &["specs/open/features/201-b"], raises).code,
+        1
+    );
     // a raise records nothing: the two runs above
     assert!(run(&root, &["x"]).stderr.contains("ValueError"));
     assert_eq!(usage(&root).len(), 2);
@@ -112,14 +130,18 @@ fn the_usage_text_and_the_carries() {
         let got = run(&root, words);
         assert_eq!((got.code, got.stderr.as_str()), (2, USAGE));
     }
-    put(&root, "specs/201-b/spec.md", "Carried: SC-001 -> 200 key\n");
+    put(
+        &root,
+        "specs/open/features/201-b/spec.md",
+        "Carried: SC-001 -> 200 key\n",
+    );
     let got = run(&root, &["--carries", "extra"]);
     assert_eq!(
         (got.code, got.stdout.as_str()),
         (0, "201-b SC-001 -> 200 `key`\n")
     );
     assert_eq!(usage(&root), ["refused", "refused", "refused", "passed"]);
-    std::fs::create_dir_all(root.join("specs/202-c/spec.md")).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/202-c/spec.md")).unwrap();
     assert!(run(&root, &["--carries"]).stderr.contains("OSError"));
 }
 
@@ -127,13 +149,13 @@ fn the_usage_text_and_the_carries() {
 #[test]
 fn the_push_asks_every_touched_feature_that_reads_closed() {
     let root = repo("close-push");
-    put(&root, "specs/200-a/tasks.md", "- [x] T1\n");
-    put(&root, "specs/201-b/tasks.md", "- [ ] T1\n");
-    put(&root, "specs/202-c/tasks.md", "- [x] T1\n");
-    put(&root, "specs/202-c/report.md", "r");
+    put(&root, "specs/open/features/200-a/tasks.md", "- [x] T1\n");
+    put(&root, "specs/open/features/201-b/tasks.md", "- [ ] T1\n");
+    put(&root, "specs/open/features/202-c/tasks.md", "- [x] T1\n");
+    put(&root, "specs/open/features/202-c/report.md", "r");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "touch"]);
-    git(&root, &["rm", "-rq", "specs/100-old"]);
+    git(&root, &["rm", "-rq", "specs/open/features/100-old"]);
     git(&root, &["commit", "-qm", "gone"]);
     let want = "200-a has no report.md - `make feature-report F=200 WRITE=1` writes it (FR-009)\n";
     assert_eq!(run(&root, &["--push"]).stdout, want);
@@ -151,14 +173,14 @@ fn the_push_asks_every_touched_feature_that_reads_closed() {
 #[test]
 fn at_a_hand_in_the_push_asks_the_features_the_work_touches() {
     let root = repo("close-hand-in");
-    put(&root, "specs/200-a/tasks.md", "- [x] T1\n");
+    put(&root, "specs/open/features/200-a/tasks.md", "- [x] T1\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "another task's staged batch"]);
     let base = l7r_gate_core::record::repo::git(&root, &["rev-parse", "HEAD"]);
     let at = |w: &[&str]| l7r_gate_core::delta_base::with(base.trim(), || run(&root, w));
     assert_eq!(run(&root, &["--push"]).code, 1);
     assert_eq!(at(&["--push"]).code, 0);
-    put(&root, "specs/203-d/tasks.md", "- [x] T1\n");
+    put(&root, "specs/open/features/203-d/tasks.md", "- [x] T1\n");
     git(&root, &["add", "-A"]);
     let want = "203-d has no report.md - `make feature-report F=203 WRITE=1` writes it (FR-009)\n";
     assert_eq!(at(&["--push"]).stdout, want);
@@ -202,7 +224,10 @@ fn the_push_lets_off_only_what_closed_before_the_report() {
 fn a_path_resolves_as_pathlib_resolves_it() {
     let root = repo("close-resolve");
     std::os::unix::fs::symlink(root.join("specs"), root.join("link")).unwrap();
-    assert_eq!(resolve("link/100-old", &root), root.join("specs/100-old"));
+    assert_eq!(
+        resolve("link/open/features/100-old", &root),
+        root.join("specs/open/features/100-old")
+    );
     assert_eq!(resolve("/a/./b/../c", &root), Path::new("/a/c"));
     assert_eq!(resolve("no/../x", &root), root.join("x"));
 }
@@ -230,19 +255,19 @@ fn the_process_form_reads_its_working_directory() {
 #[test]
 fn what_each_closed_directory_owes_is_the_push_s_reasons() {
     let root = repo("close-owed");
-    put(&root, "specs/200-a/tasks.md", "- [x] T1\n");
-    put(&root, "specs/201-b/tasks.md", "- [ ] T1\n");
-    put(&root, "specs/202-c/tasks.md", "- [x] T1\n");
-    put(&root, "specs/202-c/report.md", "r");
+    put(&root, "specs/open/features/200-a/tasks.md", "- [x] T1\n");
+    put(&root, "specs/open/features/201-b/tasks.md", "- [ ] T1\n");
+    put(&root, "specs/open/features/202-c/tasks.md", "- [x] T1\n");
+    put(&root, "specs/open/features/202-c/report.md", "r");
     let dirs: Vec<_> = ["200-a", "201-b", "202-c"]
         .iter()
-        .map(|d| root.join("specs").join(d))
+        .map(|d| root.join("specs/open/features").join(d))
         .collect();
     let got = closing_owed(&root, &dirs, nothing).unwrap();
     assert_eq!(
         got,
         vec![(
-            root.join("specs/200-a"),
+            root.join("specs/open/features/200-a"),
             vec![
                 "200-a has no report.md - `make feature-report F=200 WRITE=1` writes it (FR-009)"
                     .to_owned()

@@ -9,7 +9,7 @@ use l7r_gate_core::ci::fixtures::git;
 use super::super::super::branches::{DEVELOP, STAGING};
 use super::{on, tiers};
 
-const AT: &str = "specs/451-x/archive";
+const AT: &str = "specs/open/features/451-x/archive";
 
 // A part's text as a tick writes it: its header line, then a box for each of `ids`, worded `by` its branch.
 fn worded(n: usize, ids: &[&str], by: &str) -> String {

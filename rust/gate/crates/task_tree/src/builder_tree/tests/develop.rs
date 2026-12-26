@@ -131,7 +131,7 @@ fn a_handout_whose_filing_door_cannot_run_stands_naming_it() {
     for r in [MAIN, STAGING, DEVELOP] {
         git(&root, &["update-ref", r, "HEAD"]);
     }
-    commit(&root, "specs/9001-x/spec.md", "# 9001\n");
+    commit(&root, "specs/open/features/9001-x/spec.md", "# 9001\n");
     let gone = dir.join("no-such-gate").to_string_lossy().into_owned();
     let could_not = format!("{gone} could not run: ");
     for (land, want) in [

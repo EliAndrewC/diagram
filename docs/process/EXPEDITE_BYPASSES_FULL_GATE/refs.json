@@ -29,6 +29,7 @@
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
     "docs/process/claims-blocks.json",
+    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/ci/src/ci/gated.rs",
     "rust/gate/crates/ci/src/ci/gated/tests.rs",
     "rust/gate/crates/lane_tier/src/develop_fix.rs",

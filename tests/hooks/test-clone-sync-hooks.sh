@@ -319,7 +319,7 @@ git clone -q "$FMAIN4" "$FMAIN4/.clones/fjclone"
 FJC=$FMAIN4/.clones/fjclone
 git -C "$FJC" config user.email t@t; git -C "$FJC" config user.name t
 mkdir -p "$FJC/.tooling"
-echo '{"feature_directory":"specs/999-peer"}' > "$FJC/.tooling/feature.json"
+echo '{"feature_directory":"specs/open/features/999-peer"}' > "$FJC/.tooling/feature.json"
 git -C "$FJC" add -f .tooling/feature.json; git -C "$FJC" commit -qm "track the pointer"
 printf '%s' "$FJC" > "$FMAIN4/.tooling/session-claims/sid-fj"
 

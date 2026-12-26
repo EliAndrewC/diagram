@@ -127,7 +127,7 @@ fn clone(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
     );
     put(
         &d,
-        "specs/470-x/arbiter.jsonl",
+        "specs/open/features/470-x/arbiter.jsonl",
         "{\"trigger\": \"round:spec-fidelity|plan@3\", \"kind\": \"round\", \"unit\": \"spec-fidelity|plan\", \"ruling\": \"accept\"}\n\
          {\"trigger\": \"round:spec-fidelity|plan@4\", \"kind\": \"round\", \"unit\": \"\", \"ruling\": \"continue\"}\n\
          {\"trigger\": \"ask:470-close\", \"kind\": \"ask\", \"unit\": \"\", \"ruling\": \"accept\"}\n\
@@ -136,12 +136,12 @@ fn clone(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
     );
     put(
         &d,
-        "specs/471-y/arbiter.jsonl",
+        "specs/open/features/471-y/arbiter.jsonl",
         "{\"trigger\": \"round:quote-check|q:0104@3\", \"kind\": \"round\", \"ruling\": \"accept\"}\n",
     );
     put(
         &d,
-        "specs/471-y/tasks.md",
+        "specs/open/features/471-y/tasks.md",
         "# tasks\n- [ ] T1 [bugfix] [regresses: 470 T5] the well moved\n\
          - [ ] T2 [regresses: 3f2a9c1d4e] the privy\n\
          - [ ] T3 [regresses: T9] nobody reviewed it\n\
@@ -150,7 +150,7 @@ fn clone(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
     );
     put(
         &d,
-        "specs/470-x/tasks-done.md",
+        "specs/open/features/470-x/tasks-done.md",
         "- [X] T7 [regresses: 470 T50] not T5\n",
     );
     d
@@ -218,7 +218,7 @@ const UPHELD: &str = include_str!("upheld.jsonl");
 #[test]
 fn an_accept_that_upheld_its_reviewer_is_not_an_overturn() {
     let d = ledger_of("calibration-upheld");
-    put(&d, "specs/343-x/arbiter.jsonl", UPHELD);
+    put(&d, "specs/open/features/343-x/arbiter.jsonl", UPHELD);
     let c = read(&d).unwrap();
     let v = figures(&c);
     for check in ["modal-depiction", "modal-form"] {
@@ -244,7 +244,7 @@ fn a_ruling_that_says_its_reviewer_was_overturned_is_counted() {
     let d = ledger_of("calibration-overturned");
     put(
         &d,
-        "specs/480-x/arbiter.jsonl",
+        "specs/open/features/480-x/arbiter.jsonl",
         "{\"trigger\": \"round:modal-form|modal:sheet/pond@3\", \"kind\": \"round\", \"unit\": \"modal-form|modal:sheet/pond\", \"ruling\": \"accept\", \"reviewer\": \"overturned\"}\n\
          {\"trigger\": \"round:modal-form|modal:sheet/well@3\", \"kind\": \"round\", \"unit\": \"modal-form|modal:sheet/well\", \"ruling\": \"accept\", \"reviewer\": \"upheld\"}\n\
          {\"trigger\": \"round:modal-form|modal:sheet/gate@3\", \"kind\": \"round\", \"unit\": \"modal-form|modal:sheet/gate\", \"ruling\": \"accept\"}\n\
@@ -376,7 +376,7 @@ fn a_reviewer_with_no_runs_and_no_marks() {
     put(&d, ".tooling/logs/review-ledger/2026-11.md", "# ledger\n");
     put(
         &d,
-        "specs/470-x/arbiter.jsonl",
+        "specs/open/features/470-x/arbiter.jsonl",
         "{\"trigger\": \"round:size-audit|hall@3\", \"kind\": \"round\", \"ruling\": \"continue\"}\n\
          {\"trigger\": \"round:size-audit|hall@4\", \"kind\": \"round\", \"ruling\": \"process-fault\"}\n\
          {\"trigger\": \"round:size-audit|hall@5\", \"kind\": \"round\", \"ruling\": \"unheard-of\"}\n\

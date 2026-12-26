@@ -6,13 +6,13 @@ use crate::builder_queue::policy::closed as policy_closed;
 
 fn feature(clone: &Path, name: &str, status: &str) {
     put(
-        &clone.join(format!("specs/{name}/spec.md")),
+        &clone.join(format!("specs/open/features/{name}/spec.md")),
         &format!(
             "# A feature\n\n**Status**: {status}\n\n## Review history\n\n- round 1: FAITHFUL.\n"
         ),
     );
     put(
-        &clone.join(format!("specs/{name}/tasks.md")),
+        &clone.join(format!("specs/open/features/{name}/tasks.md")),
         "- [x] T1 landed\n- [ ] T2 [bugfix] filed after the close\n- [ ] T3 filed too\n- [ ] T4 held\n- [ ] T5 named\n- [ ] GM review (make gm-reviewed)\n",
     );
 }
@@ -88,13 +88,13 @@ fn a_box_a_part_held_at_the_close_is_not_named() {
     let (_dir, clone) = world("closed-parts", "");
     answered(&clone);
     feature(&clone, "9136-parts", "Done 2026-12-09 - every task ticked");
-    let tasks = clone.join("specs/9136-parts/tasks.md");
+    let tasks = clone.join("specs/open/features/9136-parts/tasks.md");
     put(
         &tasks,
         &format!("- [x] T1 landed\n\n{MARK}\n- `tasks/01-t2.md`\n{END}\n"),
     );
     put(
-        &clone.join("specs/9136-parts/tasks/01-t2.md"),
+        &clone.join("specs/open/features/9136-parts/tasks/01-t2.md"),
         "<!-- Part 1 -->\n\n- [ ] T2 held at the close\n",
     );
     commit(&clone);
@@ -121,7 +121,7 @@ fn only_a_box_filed_after_the_close_is_named() {
         "Done 2026-12-04 - every task ticked or moved",
     );
     commit(&clone);
-    let tasks = clone.join("specs/9134-late/tasks.md");
+    let tasks = clone.join("specs/open/features/9134-late/tasks.md");
     let text = std::fs::read_to_string(&tasks).unwrap();
     put(&tasks, &format!("{text}- [ ] T6 filed after the close\n"));
     commit(&clone);
@@ -179,7 +179,7 @@ fn a_close_is_kept_until_its_feature_moves_on_staging() {
         "Done 2026-12-04 - every task ticked or moved",
     );
     commit(&clone);
-    let tasks = clone.join("specs/9137-kept/tasks.md");
+    let tasks = clone.join("specs/open/features/9137-kept/tasks.md");
     let text = std::fs::read_to_string(&tasks).unwrap();
     put(&tasks, &format!("{text}- [ ] T6 filed after the close\n"));
     commit(&clone);

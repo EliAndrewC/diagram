@@ -47,12 +47,18 @@ fn line(id: &str, by: &str, task: &str, make: &str) -> String {
 }
 
 fn world(d: &Path) {
-    put(&d.join("specs/462-e/tasks.md"), "- [ ] T605 x\n");
     put(
-        &d.join("specs/461-b/tasks-done.md"),
+        &d.join("specs/open/features/462-e/tasks.md"),
+        "- [ ] T605 x\n",
+    );
+    put(
+        &d.join("specs/open/features/461-b/tasks-done.md"),
         "- [x] T191 x\n- [x] T203 y\n",
     );
-    put(&d.join("specs/464-d/tasks.md"), "- [ ] T62 x\n");
+    put(
+        &d.join("specs/open/features/464-d/tasks.md"),
+        "- [ ] T62 x\n",
+    );
     put(
         &d.join(".git/l7r-lane/repairs.jsonl"),
         concat!(
@@ -162,7 +168,10 @@ fn a_repair_s_lines_move_to_its_entry_s_feature_once() {
 #[test]
 fn a_clone_with_no_repairs_file_places_nothing_by_repair() {
     let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-repair-none");
-    put(&d.join("specs/464-d/tasks.md"), "- [ ] T62 x\n");
+    put(
+        &d.join("specs/open/features/464-d/tasks.md"),
+        "- [ ] T62 x\n",
+    );
     let ev = d.join("events");
     put(&ev.join("464-d.jsonl"), &line("r87", "", "r87", ""));
     let a: Vec<String> = [

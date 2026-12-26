@@ -74,7 +74,7 @@ fn owed(aside: &Path, [tip, to]: [&str; 2], f: &str, changed: &str, sizes: &Size
         .lines()
         .filter(|p| features(p).iter().any(|of| of == f))
         .any(|p| sizes.now(p) > MD_BOUND && sizes.grown(p));
-    // where `to` holds the feature, in either layout of `specs/`
+    // where `to` holds the feature, open or closed
     let home = l7r_gate_core::spec_dir::rel_at(aside, to, f);
     let recorded = RECORDS.iter().any(|r| {
         let record = format!("{home}/{r}");
@@ -147,7 +147,7 @@ pub fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String), Stri
     must(aside, &["checkout", "-q", "--detach", to])?;
     let mut said = Vec::new();
     for f in &features {
-        // where the feature stands, in either layout of `specs/`
+        // where the feature stands, open or closed
         let (d, home) = (
             l7r_gate_core::spec_dir::dir(aside, f),
             l7r_gate_core::spec_dir::rel(aside, f),
@@ -205,7 +205,7 @@ mod tests {
     // A feature's open plan, tasks and their parts name it once; any other path names none.
     #[test]
     fn the_open_plan_and_tasks_and_their_parts_name_their_feature_once() {
-        let changed = "specs/2-y/tasks.md\nspecs/1-x/plan.md\nspecs/1-x/plan/01-t1.md\nspecs/1-x/tasks/01-t1.md\nspecs/3-z/spec.md\ndocs/plan.md\n";
+        let changed = "specs/open/features/2-y/tasks.md\nspecs/open/features/1-x/plan.md\nspecs/open/features/1-x/plan/01-t1.md\nspecs/open/features/1-x/tasks/01-t1.md\nspecs/open/features/3-z/spec.md\ndocs/plan.md\n";
         assert_eq!(super::features(changed), ["1-x", "2-y"]);
     }
 }

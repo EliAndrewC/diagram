@@ -449,13 +449,13 @@ fn checked(name: &str) -> (l7r_os::tempdir::Held<std::path::PathBuf>, String) {
 fn a_check_names_every_unmet_prerequisite() {
     let (r, p) = checked("check");
     put(&r, V, &json!({"verdict": "NEEDS-WORK", "engine_key": "abcdef0123456789", "strict": true, "findings": [{"id": "F1"}, {"id": "F2"}, {"id": "F3"}]}).to_string());
-    put(&r, "specs/900-x/measurements.json", &json!({
+    put(&r, "specs/open/features/900-x/measurements.json", &json!({
         "t89-a": {"value": 42.5, "verifies": "F1", "subject": "settlement-review--m", "quantity": "q", "source": "s", "answers": "abcdef0123456789"},
         "t89-weak": {"value": 1, "verifies": "F3", "subject": "settlement-review--m", "quantity": "q", "source": "s", "answers": "short"},
         "t89-b": {"value": "1,234 px"},
         "not-an-entry": 5
     }).to_string());
-    put(&r, "specs/901-y/measurements.json", "[1]");
+    put(&r, "specs/open/features/901-y/measurements.json", "[1]");
     put(
         &r,
         ".git/review-dispositions/settlement-review--m.json",

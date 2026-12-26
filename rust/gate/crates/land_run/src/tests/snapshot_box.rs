@@ -10,7 +10,11 @@ const FILED: &str = "- [ ] T7 seven\n";
 // A commit off the clone's HEAD whose tasks.md also holds `line`, the branch left where it stood: its sha.
 fn snapshot(fx: &Fx, line: &str) -> String {
     git(&fx.root, &["checkout", "-q", "-b", "snap"]);
-    put(&fx.root, "specs/449-x/tasks.md", &format!("{TASKS}{line}"));
+    put(
+        &fx.root,
+        "specs/open/features/449-x/tasks.md",
+        &format!("{TASKS}{line}"),
+    );
     git(&fx.root, &["commit", "-qam", "filed on staging"]);
     let sha = git(&fx.root, &["rev-parse", "HEAD"]);
     git(&fx.root, &["checkout", "-q", "main"]);
@@ -35,9 +39,11 @@ fn a_task_whose_box_the_snapshot_alone_holds_lands_unticked() {
     let mut fx = fx("land-snapshot-box");
     let snap = snapshot(&fx, FILED);
     under_batch(&mut fx, Some(&snap));
-    let rc = fx
-        .land
-        .land(&fx.root.join("specs/449-x"), &tasks(&["T1", "T7"]), NOTE);
+    let rc = fx.land.land(
+        &fx.root.join("specs/open/features/449-x"),
+        &tasks(&["T1", "T7"]),
+        NOTE,
+    );
     assert_eq!(rc, Ok(0), "{:?}", fx.said());
     let (out, _) = fx.said();
     assert!(!out.contains("snapshot"), "{out}");
@@ -53,7 +59,7 @@ fn a_task_whose_box_the_snapshot_alone_holds_lands_unticked() {
     // T2 still open: no feature report is owed, though two tasks land against two open boxes
     let subjects = fx.subjects();
     assert!(!subjects.contains("its feature report"), "{subjects}");
-    let open = std::fs::read_to_string(fx.root.join("specs/449-x/tasks.md")).unwrap();
+    let open = std::fs::read_to_string(fx.root.join("specs/open/features/449-x/tasks.md")).unwrap();
     assert!(!open.contains("T7"), "{open}");
 }
 
@@ -68,9 +74,11 @@ fn a_lane_batch_asks_no_tick_check_and_a_hand_landing_still_does() {
         if batch {
             under_batch(&mut fx, snap.as_deref().filter(|_| named));
         }
-        let rc = fx
-            .land
-            .land(&fx.root.join("specs/449-x"), &tasks(&["T1", "T7"]), NOTE);
+        let rc = fx.land.land(
+            &fx.root.join("specs/open/features/449-x"),
+            &tasks(&["T1", "T7"]),
+            NOTE,
+        );
         (rc, fx.said().1)
     };
     let (rc, err) = landed("land-snapshot-box-unnamed", Some(FILED), true, false);
@@ -89,9 +97,11 @@ fn a_lane_batch_asks_no_tick_check_and_a_hand_landing_still_does() {
     let mut fx = fx("land-snapshot-box-ticked");
     let snap = snapshot(&fx, "- [x] T7 seven\n");
     under_batch(&mut fx, Some(&snap));
-    let rc = fx
-        .land
-        .land(&fx.root.join("specs/449-x"), &tasks(&["T1", "T7"]), NOTE);
+    let rc = fx.land.land(
+        &fx.root.join("specs/open/features/449-x"),
+        &tasks(&["T1", "T7"]),
+        NOTE,
+    );
     assert_eq!(rc, Ok(0), "{:?}", fx.said());
     has(
         &fx.said().0,
@@ -110,9 +120,11 @@ fn a_snapshot_task_naming_a_file_the_candidate_lacks_is_refused() {
         "- [ ] T7 seven\n\n## Occasions\n\n- none: T7 - `rust/gate/seven.rs`\n",
     );
     under_batch(&mut fx, Some(&snap));
-    let rc = fx
-        .land
-        .land(&fx.root.join("specs/449-x"), &tasks(&["T1", "T7"]), NOTE);
+    let rc = fx.land.land(
+        &fx.root.join("specs/open/features/449-x"),
+        &tasks(&["T1", "T7"]),
+        NOTE,
+    );
     assert_eq!(rc, Ok(2), "{:?}", fx.said());
     has(&fx.said().1, "T7: its Occasions line or plan section names `rust/gate/seven.rs` that the landing tree's HEAD does not hold");
 }
@@ -128,9 +140,11 @@ fn a_snapshot_task_with_a_research_box_unticked_lands() {
         "- [ ] T7 seven\n      research: physical\n      - [ ] research pass\n",
     );
     under_batch(&mut fx, Some(&snap));
-    let rc = fx
-        .land
-        .land(&fx.root.join("specs/449-x"), &tasks(&["T1", "T7"]), NOTE);
+    let rc = fx.land.land(
+        &fx.root.join("specs/open/features/449-x"),
+        &tasks(&["T1", "T7"]),
+        NOTE,
+    );
     assert_eq!(rc, Ok(0), "{:?}", fx.said());
     assert!(!fx.said().1.contains("research box unticked"));
 }

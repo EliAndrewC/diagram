@@ -210,7 +210,7 @@ fn only_an_escaped_record_of_the_plan_gate_counts() {
 #[test]
 fn the_escape_of_a_feature_in_the_new_layout_is_recorded_at_the_root() {
     let root = repo();
-    at(&root, "open/features/483-moved", NO_ORDER);
+    at(&root, "483-moved", NO_ORDER);
     let records = || {
         let months = std::fs::read_dir(l7r_records::records::log_dir(&root, "bypass-log"));
         let files = |m: std::fs::DirEntry| std::fs::read_dir(m.path()).unwrap().count();
@@ -227,7 +227,7 @@ fn the_escape_of_a_feature_in_the_new_layout_is_recorded_at_the_root() {
     // one never decided under it, whose delta takes the escape itself; its reason is another, since a record is named by its second and
     // its reason
     let other = "a section never decided, ordered later";
-    let dir = at(&root, "open/features/484-plain", NO_ORDER);
+    let dir = at(&root, "484-plain", NO_ORDER);
     cleared_then_changed(&root, &dir, "484");
     let got = run_deferred(&root, &["delta", "484"], other);
     assert_eq!((got.code, records()), (0, 2), "{}", got.stderr);

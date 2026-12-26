@@ -7,8 +7,8 @@ use super::super::super::tests::has;
 use super::super::{boxes as lines_under, keep_both, sections, Kind};
 use super::{carried, carried_by_every_rule, commit, git, trees, TASKS_MD};
 
-const PLAN: &str = "specs/451-x/plan.md";
-const REQUEST: &str = "specs/451-x/request.md";
+const PLAN: &str = "specs/open/features/451-x/plan.md";
+const REQUEST: &str = "specs/open/features/451-x/request.md";
 const RESEARCH: &str = "      research: rendering\n";
 
 // A plan of a preamble and the sections named, each given as `(id, body)`.
@@ -50,7 +50,10 @@ fn a_plan_is_merged_by_section_the_builders_filled_stub_taken_and_the_clones_wit
     let (code, out, err) = carried_by_every_rule(&root, &builder);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     assert_eq!(out.lines().count(), 1);
-    has(&out, "; resolved specs/451-x/plan.md (by section)\n");
+    has(
+        &out,
+        "; resolved specs/open/features/451-x/plan.md (by section)\n",
+    );
     assert_eq!(
         read(&root, PLAN),
         plan(&[("1", "done"), ("2", "filled"), ("5", "stub")])
@@ -82,7 +85,7 @@ fn a_plan_section_both_sides_changed_stops() {
     assert_eq!(code, 2);
     has(
         &err,
-        "specs/451-x/plan.md (both sides changed the section `### T2 (task 2's title)`) - nothing was resolved",
+        "specs/open/features/451-x/plan.md (both sides changed the section `### T2 (task 2's title)`) - nothing was resolved",
     );
 }
 
@@ -127,7 +130,7 @@ fn every_open_box_keeps_the_line_under_it_that_either_side_had() {
     );
     has(
         &out,
-        "; resolved specs/451-x/tasks.md (both sides' list lines)\n",
+        "; resolved specs/open/features/451-x/tasks.md (both sides' list lines)\n",
     );
 }
 
@@ -153,7 +156,7 @@ fn a_request_both_sides_added_a_dated_section_to_keeps_both() {
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     has(
         &out,
-        "; resolved specs/451-x/request.md (both sides' dated sections)\n",
+        "; resolved specs/open/features/451-x/request.md (both sides' dated sections)\n",
     );
     assert_eq!(read(&root, REQUEST), request(&["one", "two", "three"]));
 }
@@ -194,7 +197,7 @@ fn a_request_section_both_sides_wrote_differently_stops_and_one_both_hold_is_not
     assert_eq!(code, 2);
     has(
         &err,
-        "specs/451-x/request.md (both sides added one section, differently: ## 2026-11-26: five)",
+        "specs/open/features/451-x/request.md (both sides added one section, differently: ## 2026-11-26: five)",
     );
 }
 
@@ -343,7 +346,7 @@ fn a_tasks_git_merged_cleanly_beside_a_conflict_keeps_its_boxes_lines_too() {
     // The plan conflicts and the tasks merge cleanly: git keeps the clone's bare T2 bare, though the builder's tree holds its line. A
     // tasks.md with nothing to restore is left as git merged it
     let (_dir, root, builder) = trees("carry-boxes-clean");
-    let other = "specs/452-y/tasks.md";
+    let other = "specs/open/features/452-y/tasks.md";
     let stubs = |ids: &[&str]| plan(&ids.iter().map(|id| (*id, "stub")).collect::<Vec<_>>());
     commit(
         &root,
@@ -374,7 +377,7 @@ fn a_tasks_git_merged_cleanly_beside_a_conflict_keeps_its_boxes_lines_too() {
     );
     let (code, out, err) = carried_by_every_rule(&root, &builder);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
-    has(&out, "; resolved specs/451-x/plan.md (by section), specs/451-x/tasks.md (a bare box's lines restored)\n");
+    has(&out, "; resolved specs/open/features/451-x/plan.md (by section), specs/open/features/451-x/tasks.md (a bare box's lines restored)\n");
     assert_eq!(
         read(&root, TASKS_MD),
         boxes(&["3", "1", "2", "9", "4"], &[])
@@ -412,7 +415,7 @@ fn a_tasks_md_of_a_pick_git_merged_wholly_cleanly_keeps_its_boxes_lines_too() {
     );
     has(
         &out,
-        "; resolved specs/451-x/tasks.md (a bare box's lines restored)\n",
+        "; resolved specs/open/features/451-x/tasks.md (a bare box's lines restored)\n",
     );
     // the work is committed, and nothing is left staged or changed in the tree
     assert_eq!(git(&root, &["status", "--porcelain"]), "");
@@ -474,7 +477,10 @@ fn a_plan_whose_tasks_sections_stand_apart_is_merged_by_heading_and_put_together
     commit(&root, "T4 filed", &[(PLAN, &ours)]);
     let (code, out, err) = carried_by_every_rule(&root, &builder);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
-    has(&out, "; resolved specs/451-x/plan.md (by section)");
+    has(
+        &out,
+        "; resolved specs/open/features/451-x/plan.md (by section)",
+    );
     assert_eq!(
         read(&root, PLAN),
         headed(&[
@@ -684,7 +690,7 @@ fn a_tasks_part_the_work_removes_is_carried_removed() {
     // This test catches a carry that reads every tasks.md and tasks part that the commit names from the tree, and so fails with "No
     // such file or directory" on a part that the commit removes
     let (_dir, root, builder) = trees("carry-tasks-part-removed");
-    let part = "specs/451-x/tasks/02-t5.md";
+    let part = "specs/open/features/451-x/tasks/02-t5.md";
     commit(
         &root,
         "a stale part",

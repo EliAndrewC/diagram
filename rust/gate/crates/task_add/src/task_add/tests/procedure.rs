@@ -3,15 +3,19 @@
 
 use l7r_gate_core::ci::fixtures::put;
 
+use super::env_of;
 use super::{landed, quick_repo, words};
-use crate::tests::env_of;
 
 // Asserts PROCEDURE_BY_TASK_KIND.own_procedure_named.
 #[test]
 fn procedure_is_written_beside_the_kind_and_a_name_with_neither_file_nor_list_is_refused() {
     let (_dir, root) = quick_repo("task-add-procedure");
-    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
-    put(&root, "specs/9001-x/plan.md", "");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [x] T01 done\n",
+    );
+    put(&root, "specs/open/features/9001-x/plan.md", "");
     put(
         &root,
         "docs/process/procedures/conversion.md",
@@ -104,8 +108,12 @@ fn procedure_is_written_beside_the_kind_and_a_name_with_neither_file_nor_list_is
 #[test]
 fn a_conversion_names_its_one_ident_in_backticks_at_filing() {
     let (_dir, root) = quick_repo("task-add-conversion");
-    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
-    put(&root, "specs/9001-x/plan.md", "");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [x] T01 done\n",
+    );
+    put(&root, "specs/open/features/9001-x/plan.md", "");
     put(
         &root,
         "docs/process/procedures/process-decision-conversion.md",
@@ -173,8 +181,12 @@ fn a_conversion_names_its_one_ident_in_backticks_at_filing() {
 #[test]
 fn a_conversion_s_file_names_its_directory_and_what_it_waits_on() {
     let (_dir, root) = quick_repo("task-add-conversion-touches");
-    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
-    put(&root, "specs/9001-x/plan.md", "");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [x] T01 done\n",
+    );
+    put(&root, "specs/open/features/9001-x/plan.md", "");
     put(
         &root,
         "docs/process/procedures/process-decision-conversion.md",
@@ -190,7 +202,7 @@ fn a_conversion_s_file_names_its_directory_and_what_it_waits_on() {
     ]);
     let r = super::cli_no_priority(&words(&["9001"]), &root, "convert `NO_POLLING`", &env);
     assert_eq!(r.code, 0, "{}", r.stderr);
-    let own = root.join("specs/9001-x/tasks/F9001.T02.md");
+    let own = root.join("specs/open/features/9001-x/tasks/F9001.T02.md");
     let text = std::fs::read_to_string(own).unwrap();
     for field in [
         "touches: docs/process/NO_POLLING rust/a\n",
@@ -206,8 +218,12 @@ fn a_conversion_s_file_names_its_directory_and_what_it_waits_on() {
 #[test]
 fn a_verdict_apply_filing_is_refused_as_no_task() {
     let (_dir, root) = quick_repo("task-add-procedure-apply");
-    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
-    put(&root, "specs/9001-x/plan.md", "");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [x] T01 done\n",
+    );
+    put(&root, "specs/open/features/9001-x/plan.md", "");
     put(
         &root,
         "docs/process/procedures/verdict-apply.md",

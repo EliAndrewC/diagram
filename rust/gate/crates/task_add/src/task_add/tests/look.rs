@@ -45,7 +45,7 @@ fn a_code_fault_s_filing_is_typed_by_the_file_it_is_in() {
     one_check("true", |_| (0, String::new()));
     let home = "specs/open/features/9001-x";
     std::fs::create_dir_all(root.join("specs/open/features")).unwrap();
-    std::fs::rename(root.join("specs/9001-x"), root.join(home)).unwrap();
+    std::fs::rename(root.join("specs/open/features/9001-x"), root.join(home)).unwrap();
     put(
         &root,
         &format!("{home}/tasks.md"),

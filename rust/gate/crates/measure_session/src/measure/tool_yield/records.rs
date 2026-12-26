@@ -353,7 +353,7 @@ pub fn tally_ledger(t: &mut Tools, rows: &[[String; 5]]) -> BTreeSet<String> {
 pub fn tally_arbiter(t: &mut Tools, root: &Path) -> bool {
     let tool = entry(t, "review", "round-arbiter");
     let mut read = false;
-    // every feature, in either layout of `specs/`, and the standalone tasks
+    // every feature, open and closed, and the standalone tasks
     for d in l7r_records::features::rulings::homes(root) {
         for row in rows_in(&l7r_records::features::rulings::text(&d)) {
             if !row.get("ruling").is_some_and(truthy) {

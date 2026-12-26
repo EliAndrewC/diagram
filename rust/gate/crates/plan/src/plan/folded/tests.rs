@@ -60,12 +60,15 @@ fn a_note_s_mark_is_cut_where_held_and_written_where_not() {
 // The notes of a task that is a file of its own are read and rewritten as they stand under a box.
 #[test]
 fn a_file_s_notes_are_edited_as_a_box_s() {
-    let whole = format!("---\nid: F1.T2\ntitle: t\n---\n\n{FOLDED}a{LATE}b2 held T2]\n\nWhy.\n");
+    let whole = format!(
+        "---\nid: F1.T2\ntitle: t\ntype: Lane\n---\n\n{FOLDED}a{LATE}b2 held T2]\n\nWhy.\n"
+    );
     let got = in_file(&whole, "T2", |notes| {
         assert_eq!(findings(notes, "T2"), ["a"]);
         unmarked(notes, "T2", &["a"]) + FOLDED + "b\n"
     });
-    let want = format!("---\nid: F1.T2\ntitle: t\n---\n\n{FOLDED}a\n{FOLDED}b\n\nWhy.\n");
+    let want =
+        format!("---\nid: F1.T2\ntitle: t\ntype: Lane\n---\n\n{FOLDED}a\n{FOLDED}b\n\nWhy.\n");
     assert_eq!(got.unwrap(), want);
     assert!(in_file("no header\n", "T2", str::to_owned).is_err());
 }

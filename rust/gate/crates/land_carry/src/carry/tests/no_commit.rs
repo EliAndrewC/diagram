@@ -50,7 +50,7 @@ fn a_clean_apply_is_left_staged_uncommitted_and_verified() {
     assert_eq!(head(&root), base);
     assert_eq!(
         git(&root, &["status", "--porcelain"]),
-        "A  rust/held.rs\nM  specs/451-x/tasks.md"
+        "A  rust/held.rs\nM  specs/open/features/451-x/tasks.md"
     );
     // nothing stands to continue or skip, since a -n pick writes no marker
     assert!(!root.join(".git/CHERRY_PICK_HEAD").exists());
@@ -160,11 +160,11 @@ fn the_carry_s_rules_resolve_a_no_commit_apply_s_conflicts() {
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     has(
         &out,
-        "in the working tree; resolved specs/451-x/tasks.md (both sides' list lines)\n",
+        "in the working tree; resolved specs/open/features/451-x/tasks.md (both sides' list lines)\n",
     );
     assert_eq!(
         git(&root, &["status", "--porcelain"]),
-        "A  rust/detect.rs\nM  specs/451-x/tasks.md"
+        "A  rust/detect.rs\nM  specs/open/features/451-x/tasks.md"
     );
     assert_eq!(git(&root, &["log", "-1", "--format=%s"]), "T06 here first");
 }
@@ -185,7 +185,7 @@ fn boxes(ids: &[&str], bare: &[&str]) -> String {
 fn a_tasks_md_git_merged_cleanly_beside_a_conflict_takes_its_boxes_lines_from_the_applied_commit() {
     // The plan conflicts and is resolved by section, the tasks merge cleanly, and the clone's T2 is bare. This test catches a
     // resolution that reads the applied side from `CHERRY_PICK_HEAD`, which a -n pick never writes, and so leaves T2 bare
-    let plan = "specs/451-x/plan.md";
+    let plan = "specs/open/features/451-x/plan.md";
     let stubs = |ids: &[&str]| {
         let mut out = "# Plan\n\n## Task sections\n\n".to_owned();
         for id in ids {
@@ -221,7 +221,7 @@ fn a_tasks_md_git_merged_cleanly_beside_a_conflict_takes_its_boxes_lines_from_th
     );
     let (code, out, err) = applied(&root, &builder);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
-    has(&out, "; resolved specs/451-x/plan.md (by section), specs/451-x/tasks.md (a bare box's lines restored)\n");
+    has(&out, "; resolved specs/open/features/451-x/plan.md (by section), specs/open/features/451-x/tasks.md (a bare box's lines restored)\n");
     let tasks = std::fs::read_to_string(root.join(TASKS_MD)).unwrap();
     assert_eq!(tasks, boxes(&["3", "1", "2", "9", "4"], &[]));
 }
@@ -251,7 +251,7 @@ fn a_tasks_md_of_an_apply_git_merged_wholly_cleanly_takes_its_boxes_lines_from_t
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     has(
         &out,
-        "; resolved specs/451-x/tasks.md (a bare box's lines restored)\n",
+        "; resolved specs/open/features/451-x/tasks.md (a bare box's lines restored)\n",
     );
     let tasks = std::fs::read_to_string(root.join(TASKS_MD)).unwrap();
     assert_eq!(tasks, boxes(&["3", "1", "2", "9", "4"], &[]));
@@ -284,14 +284,14 @@ fn a_code_conflict_is_left_in_the_tree_named_and_verified_once_resolved_by_hand(
     has(&err, "carry: STOPPED - ");
     // the refusal must name tasks.md beside rust/lib.rs, the one path no rule resolves: the rules resolve all or none, so tasks.md
     // is left unmerged too
-    has(&err, " uncommitted, with a conflict this command does not resolve - nothing was resolved, every path left unmerged: rust/lib.rs (a line that is not prose: `fn a() {}`), specs/451-x/tasks.md (its rule would resolve it; left with the rest) - resolve each, `git -C ");
+    has(&err, " uncommitted, with a conflict this command does not resolve - nothing was resolved, every path left unmerged: rust/lib.rs (a line that is not prose: `fn a() {}`), specs/open/features/451-x/tasks.md (its rule would resolve it; left with the rest) - resolve each, `git -C ");
     has(
         &err,
         "add -- <path>`, and nothing to continue or commit (the no-commit form's caller commits)\n",
     );
     assert_eq!(
         git(&root, &["status", "--porcelain"]),
-        "A  rust/held.rs\nUU rust/lib.rs\nUU specs/451-x/tasks.md"
+        "A  rust/held.rs\nUU rust/lib.rs\nUU specs/open/features/451-x/tasks.md"
     );
     // what a resumed hand-in asks: unmerged, said in this form's words, which never tell it to commit; then resolved by hand to the
     // clone's own text, the builder's change dropped; then to the builder's
@@ -300,7 +300,7 @@ fn a_code_conflict_is_left_in_the_tree_named_and_verified_once_resolved_by_hand(
     has(&unmerged[0], "2 path(s) unmerged in ");
     has(
         &unmerged[0],
-        " (rust/lib.rs specs/451-x/tasks.md) - resolve each and `git -C ",
+        " (rust/lib.rs specs/open/features/451-x/tasks.md) - resolve each and `git -C ",
     );
     has(
         &unmerged[0],
@@ -502,7 +502,7 @@ const R70: [&str; 3] = [
     include_str!("../fixtures/t134-tasks/tasks.md.commit"),
     include_str!("../fixtures/t134-tasks/tasks.md.base"),
 ];
-const R70_TASKS: &str = "specs/464-develop-to-main-tier/tasks.md";
+const R70_TASKS: &str = "specs/open/features/464-develop-to-main-tier/tasks.md";
 
 // How many lines of `text` open with `- [ ] <id> ` or `- [x] <id> `.
 fn boxed(text: &str, id: &str) -> usize {
@@ -614,8 +614,8 @@ fn the_commit_form_files_no_task_line_the_base_already_holds() {
 // The sides of a repair whose task was archived meanwhile. The ejected change filed T641's box after T647 in tasks.md. T641 was then
 // ticked and moved to tasks-done.md, so the base that the change is applied onto again holds it in the archive alone. The box's
 // words are abridged.
-const R105_TASKS: &str = "specs/462-efficiency-backlog/tasks.md";
-const R105_DONE: &str = "specs/462-efficiency-backlog/tasks-done.md";
+const R105_TASKS: &str = "specs/open/features/462-efficiency-backlog/tasks.md";
+const R105_DONE: &str = "specs/open/features/462-efficiency-backlog/tasks-done.md";
 const R105_T641: &str = "T641 [bugfix] flaky lane test runner::tests::a_staged_hand_in_starts_the_correctness_tier_s_runner_and_nothing_else_does (rust/gate/crates/lane/src/runner/tests.rs:553): red 1 of 16 whole-crate runs";
 
 // The clone stands at the parent's tasks.md, a builder commits the filing of T641 over it, and the clone moves on to T641 ticked and

@@ -91,19 +91,19 @@ impl Fixture {
         std::fs::create_dir_all(self.clone.join(".tooling")).unwrap();
         std::fs::write(
             self.clone.join(".tooling/feature.json"),
-            r#"{"feature_directory": "specs/900-x"}"#,
+            r#"{"feature_directory": "specs/open/features/900-x"}"#,
         )
         .unwrap();
-        std::fs::create_dir_all(self.clone.join("specs/900-x")).unwrap();
+        std::fs::create_dir_all(self.clone.join("specs/open/features/900-x")).unwrap();
         std::fs::write(
-            self.clone.join("specs/900-x/arbiter.jsonl"),
+            self.clone.join("specs/open/features/900-x/arbiter.jsonl"),
             format!("{}\n", json!({"trigger": trigger, "ruling": ruling})),
         )
         .unwrap();
         // the feature pointer moves the rounds' count to that feature's key
         let rounds = std::fs::read_to_string(self.clone.join(".git/review-rounds.json"))
             .unwrap_or_default()
-            .replace("\"none\"", "\"specs/900-x\"");
+            .replace("\"none\"", "\"specs/open/features/900-x\"");
         std::fs::write(self.clone.join(".git/review-rounds.json"), rounds).unwrap();
     }
 
@@ -314,15 +314,15 @@ fn third_round(tag: &str) -> Fixture {
     let f = Fixture::new(tag, "Agent", &review("m1"));
     f.set("named", "m1\n").set("green", "");
     std::fs::create_dir_all(f.clone.join(".tooling")).unwrap();
-    std::fs::create_dir_all(f.clone.join("specs/900-x")).unwrap();
+    std::fs::create_dir_all(f.clone.join("specs/open/features/900-x")).unwrap();
     std::fs::write(
         f.clone.join(".tooling/feature.json"),
-        r#"{"feature_directory": "specs/900-x"}"#,
+        r#"{"feature_directory": "specs/open/features/900-x"}"#,
     )
     .unwrap();
     std::fs::write(
         f.clone.join(".git/review-rounds.json"),
-        r#"{"specs/900-x": {"m1": ["a@1", "b@2"]}}"#,
+        r#"{"specs/open/features/900-x": {"m1": ["a@1", "b@2"]}}"#,
     )
     .unwrap();
     f

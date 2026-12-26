@@ -8,9 +8,9 @@ use super::super::super::super::carry::rolled::Moved;
 use super::super::super::tests::{on, tiers};
 use super::{carried, clean, joined};
 
-const TASKS: &str = "specs/451-x/tasks.md";
-const ONE: &str = "specs/451-x/tasks/01-t1-to-t2.md";
-const TWO: &str = "specs/451-x/tasks/02-t83-to-t84.md";
+const TASKS: &str = "specs/open/features/451-x/tasks.md";
+const ONE: &str = "specs/open/features/451-x/tasks/01-t1-to-t2.md";
+const TWO: &str = "specs/open/features/451-x/tasks/02-t83-to-t84.md";
 
 fn open(id: &str) -> String {
     format!("- [ ] {id} filed\n")

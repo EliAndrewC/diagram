@@ -26,8 +26,8 @@ fn block(day: &str, files: &[(&str, &[&str])]) -> String {
     out
 }
 
-const TASKS: &str = "specs/480-x/tasks.md";
-const DONE: &str = "specs/480-x/archive/tasks-done/001-T01-T09.md";
+const TASKS: &str = "specs/open/features/480-x/tasks.md";
+const DONE: &str = "specs/open/features/480-x/archive/tasks-done/001-T01-T09.md";
 
 // Catches a landing missed or miscounted by the road its box took: a tick in place and a tick moved to an archive part each land,
 // once however often; a done line moved alone, a withdrawal, an amendment, a tick its revert took back and a move to another
@@ -39,7 +39,10 @@ fn a_task_lands_where_its_box_is_ticked_whatever_the_road() {
     let commits = [
         block(
             "2026-12-01",
-            &[("specs/481-z/tasks.md", &["-- [ ] T01 a", "+- [x] T01 a"])],
+            &[(
+                "specs/open/features/481-z/tasks.md",
+                &["-- [ ] T01 a", "+- [x] T01 a"],
+            )],
         ),
         block("2026-12-10", &[(TASKS, &["-- [ ] T01 a", "+- [x] T01 a"])]),
         block(
@@ -67,7 +70,7 @@ fn a_task_lands_where_its_box_is_ticked_whatever_the_road() {
             "2026-12-12",
             &[
                 (
-                    "specs/485-y/tasks.md",
+                    "specs/open/features/485-y/tasks.md",
                     &["-- [ ] T08 h", "+- [x] T08 h Withdrawn: moved to 480 T09"],
                 ),
                 (TASKS, &["+- [ ] T09 h"]),
@@ -99,7 +102,7 @@ fn the_log_starts_at_a_day_git_reads() {
 // Opens `ids` in `feature`'s tasks.md, or ticks them where `ticked`, and commits.
 fn boxes(root: &Path, feature: &str, ids: &[&str], ticked: bool) {
     let mark = if ticked { "x" } else { " " };
-    let path = format!("specs/{feature}/tasks.md");
+    let path = format!("specs/open/features/{feature}/tasks.md");
     let old = std::fs::read_to_string(root.join(&path)).unwrap_or_default();
     let mut text = old.clone();
     for id in ids {
@@ -208,7 +211,7 @@ fn a_landings_trigger_counts_from_its_last_measurement_s_base() {
 fn a_task_s_own_file_lands_as_it_moves_to_closed() {
     let d = repo("landed-files");
     let text = |id: &str, more: &str| format!("---\nid: F480.{id}\ntitle: a\n{more}---\n\nWhy.\n");
-    let homes = ["specs/480-x", "specs/open/features/481-y"];
+    let homes = ["specs/open/features/480-x", "specs/open/features/481-y"];
     for home in homes {
         for id in ["T01", "T02", "T03"] {
             put(&d, &format!("{home}/tasks/F480.{id}.md"), &text(id, ""));

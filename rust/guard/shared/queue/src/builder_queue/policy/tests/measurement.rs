@@ -15,7 +15,7 @@ fn the_one_reader_puts_an_unlisted_measurement_box_first() {
     let (_dir, clone) = world("measurement", &record);
     answered(&clone);
     put(
-        &clone.join("specs/461-landing-lane/tasks.md"),
+        &clone.join("specs/open/features/461-landing-lane/tasks.md"),
         "- [ ] T82 [bugfix] phase 3, a defect\n- [ ] T84 [measurement] the runs a day, by kind\n",
     );
     let r = ranked(&clone, "");

@@ -38,9 +38,9 @@ fn the_scope_by_path_comment_lines_and_citation() {
     // in scope by path: the ident's directory and every record a make target writes, whatever they change
     let by_path = [
         "docs/process/X_Y/why.md",
-        "specs/485-f/tasks.md",
-        "specs/485-f/plan.md",
-        "specs/485-f/arbiter.jsonl",
+        "specs/open/features/485-f/tasks.md",
+        "specs/open/features/485-f/plan.md",
+        "specs/open/features/485-f/arbiter.jsonl",
         "docs/process/claims-index.json",
         "docs/process/claims-blocks.json",
     ]
@@ -84,7 +84,11 @@ fn the_scope_by_path_comment_lines_and_citation() {
         assert!(ok, "{got:?}");
     }
     // a file neither declared nor citing (here, gone at the commit), and another feature's records
-    for path in ["gone.rs", "specs/999-g/tasks.md", "specs/485-f/spec.md"] {
+    for path in [
+        "gone.rs",
+        "specs/open/features/999-g/tasks.md",
+        "specs/open/features/485-f/spec.md",
+    ] {
         let scope = Scope {
             ident: "X_Y",
             feature: "485-f",
@@ -132,19 +136,19 @@ fn the_filing_s_rolled_parts_and_archive_are_in_scope_by_path() {
         declared: &[],
     };
     for r in [
-        "specs/485-f/plan/03-t15.md",
-        "specs/485-f/plan/decisions-01-d1-to-d4.md",
-        "specs/485-f/tasks/01-t1-to-t9.md",
-        "specs/485-f/plan-done.md",
-        "specs/485-f/tasks-done.md",
-        "specs/485-f/archive/plan/01-t1.md",
+        "specs/open/features/485-f/plan/03-t15.md",
+        "specs/open/features/485-f/plan/decisions-01-d1-to-d4.md",
+        "specs/open/features/485-f/tasks/01-t1-to-t9.md",
+        "specs/open/features/485-f/plan-done.md",
+        "specs/open/features/485-f/tasks-done.md",
+        "specs/open/features/485-f/archive/plan/01-t1.md",
     ] {
         assert!(scope.by_path(r), "{r}");
     }
     for r in [
-        "specs/999-g/plan/03-t15.md",
-        "specs/485-f/planned.md",
-        "specs/485-f/spec.md",
+        "specs/open/features/999-g/plan/03-t15.md",
+        "specs/open/features/485-f/planned.md",
+        "specs/open/features/485-f/spec.md",
     ] {
         assert!(!scope.by_path(r), "{r}");
     }
@@ -159,8 +163,8 @@ fn the_feature_s_arbiter_rulings_are_in_scope_by_path() {
         feature: "485-f",
         declared: &[],
     };
-    assert!(scope.by_path("specs/485-f/arbiter.jsonl"));
-    assert!(!scope.by_path("specs/999-g/arbiter.jsonl"));
+    assert!(scope.by_path("specs/open/features/485-f/arbiter.jsonl"));
+    assert!(!scope.by_path("specs/open/features/999-g/arbiter.jsonl"));
 }
 
 #[test]
@@ -258,7 +262,7 @@ fn a_moved_task_s_commit_is_held_to_the_records_of_the_home_it_was_made_under() 
     let refused = |task: &str| refusals(&root, &home, task, "X_Y");
     let names = |got: &[String], path: &str| got.len() == 1 && got[0].starts_with(path);
 
-    made("495 T97: converted", "specs/495-old/plan.md");
+    made("495 T97: converted", "specs/open/features/495-old/plan.md");
     made("S10: its close-out", "specs/open/standalone-tasks/S10.md");
     assert_eq!(refused("S10"), Vec::<String>::new());
     // the old home once closed is found where it stands, its records as the commit wrote them
@@ -267,30 +271,48 @@ fn a_moved_task_s_commit_is_held_to_the_records_of_the_home_it_was_made_under() 
     assert_eq!(refused("S10"), Vec::<String>::new());
     std::fs::rename(root.join("specs/closed/features/495-old"), &old).unwrap();
 
-    made("495 T97 (fix round 1): more", "specs/496-other/plan.md");
+    made(
+        "495 T97 (fix round 1): more",
+        "specs/open/features/496-other/plan.md",
+    );
     let got = refused("S10");
-    assert!(names(&got, "specs/496-other/plan.md is outside"), "{got:?}");
+    assert!(names(
+        &got,
+        "specs/open/features/496-other/plan.md is outside"
+    ),);
 
     // made after the move: the old home's records are no longer its own
-    made("S11: converted", "specs/495-old/tasks.md");
+    made("S11: converted", "specs/open/features/495-old/tasks.md");
     let got = refused("S11");
-    assert!(names(&got, "specs/495-old/tasks.md is outside"), "{got:?}");
+    assert!(names(
+        &got,
+        "specs/open/features/495-old/tasks.md is outside"
+    ),);
 
     // read from the ref of its old id: the ref's home, and the present one for a commit on it whose subject names the new id
-    made("a subject naming no task", "specs/495-old/plan.md");
+    made(
+        "a subject naming no task",
+        "specs/open/features/495-old/plan.md",
+    );
     git(&root, &["update-ref", "refs/l7r/done/495-T99", "HEAD"]);
     assert_eq!(refused("S12"), Vec::<String>::new());
-    made("S12: a fix round", "specs/495-old/tasks.md");
+    made("S12: a fix round", "specs/open/features/495-old/tasks.md");
     git(&root, &["update-ref", "refs/l7r/done/495-T99", "HEAD"]);
     let got = refused("S12");
-    assert!(names(&got, "specs/495-old/tasks.md is outside"), "{got:?}");
+    assert!(names(
+        &got,
+        "specs/open/features/495-old/tasks.md is outside"
+    ),);
 
     // an old home the tree holds no more: refused, never passed unread
-    std::fs::create_dir_all(root.join("specs/494-gone")).unwrap();
-    made("494 T5: converted", "specs/494-gone/plan.md");
-    std::fs::remove_dir_all(root.join("specs/494-gone")).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/494-gone")).unwrap();
+    made("494 T5: converted", "specs/open/features/494-gone/plan.md");
+    std::fs::remove_dir_all(root.join("specs/open/features/494-gone")).unwrap();
     let got = refused("S13");
-    assert!(names(&got, "specs/494-gone/plan.md is outside"), "{got:?}");
+    assert!(names(
+        &got,
+        "specs/open/features/494-gone/plan.md is outside"
+    ),);
 }
 
 // A carry settles the hand-in's ref away, so the close-out reads the commits that carry the task, each whose subject opens

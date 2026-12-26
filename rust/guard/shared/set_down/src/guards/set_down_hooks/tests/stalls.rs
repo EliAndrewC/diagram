@@ -66,7 +66,7 @@ fn a_builder_whose_watch_ended_unheard_is_named_through_a_hold() {
     // Asserts AGENT_STALL_REPORTED.stalled_builder_named.
     let (_dir, c, tr) = world("stalled", "no");
     std::fs::write(
-        c.join("specs/385-x/arbiter.jsonl"),
+        c.join("specs/open/features/385-x/arbiter.jsonl"),
         json!({"trigger": "ask:set-down-385-talk", "kind": "ask", "ruling": "continue",
                "what": "385 starts no new task.", "utc": "2026-11-23T14:42:15Z"})
         .to_string()
@@ -756,7 +756,7 @@ fn only_a_builder_of_a_task_in_progress_now_is_named() {
     waiting_builder(&tr, 2_500);
     assert_eq!(named_in(&tr, &c), ["a676"], "started, nothing holds it");
     // its line waits on an open task's landing
-    let tasks = c.join("specs/385-x/tasks.md");
+    let tasks = c.join("specs/open/features/385-x/tasks.md");
     std::fs::write(
         &tasks,
         "- [x] T01 done\n- [ ] T02 (waits: T03 lands) the next thing\n- [ ] T03 later\n",
@@ -782,7 +782,7 @@ fn only_a_builder_of_a_task_in_progress_now_is_named() {
     )
     .unwrap();
     std::fs::write(
-        c.join("specs/385-x/arbiter.jsonl"),
+        c.join("specs/open/features/385-x/arbiter.jsonl"),
         json!({"trigger": "ask:set-down-385-talk", "kind": "ask", "ruling": "continue",
                "what": "385 starts no new task.", "utc": "2026-11-23T14:42:15Z"})
         .to_string()
@@ -796,7 +796,7 @@ fn only_a_builder_of_a_task_in_progress_now_is_named() {
     );
     // a binding ruling that holds the task by name
     std::fs::write(
-        c.join("specs/385-x/arbiter.jsonl"),
+        c.join("specs/open/features/385-x/arbiter.jsonl"),
         json!({"trigger": "ask:set-down-385-later", "kind": "ask", "ruling": "continue",
                "what": "Go on with T03; do not start T02.", "utc": "2026-11-23T15:00:00Z"})
         .to_string()
@@ -804,7 +804,7 @@ fn only_a_builder_of_a_task_in_progress_now_is_named() {
     )
     .unwrap();
     assert!(named_in(&tr, &c).is_empty(), "held by name");
-    std::fs::remove_file(c.join("specs/385-x/arbiter.jsonl")).unwrap();
+    std::fs::remove_file(c.join("specs/open/features/385-x/arbiter.jsonl")).unwrap();
     assert_eq!(named_in(&tr, &c), ["a676"]);
     // landed since its last start: not in progress; started again after: in progress
     let log = common(&c).join("l7r-events/385-x.jsonl");

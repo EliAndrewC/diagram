@@ -54,9 +54,13 @@ fn the_coordinator_s_filings_are_replayed_onto_staging_once_and_its_tree_moved_t
 fn a_filing_staging_holds_is_skipped(w: &World) {
     let c = &w.coordinator;
     let t03 = "- [ ] T03 [kind: local/tooling] the flow's third task\n      research: rendering\n";
-    let path = c.join("specs/900-flow/tasks.md");
+    let path = c.join("specs/open/features/900-flow/tasks.md");
     let text = std::fs::read_to_string(&path).unwrap();
-    put(c, "specs/900-flow/tasks.md", &format!("{text}{t03}"));
+    put(
+        c,
+        "specs/open/features/900-flow/tasks.md",
+        &format!("{text}{t03}"),
+    );
     git(
         c,
         &["commit", "-qam", "T03 filed from the coordinator's tree"],

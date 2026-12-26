@@ -289,11 +289,11 @@ fn a_plan_gate_escape_is_classed_by_what_its_record_says_was_held() {
         "4",
         "plan-gate tick 451-x",
         Some(
-            r#"[{"feature": "specs/451-x", "rule": "plan-missing", "blocks": []}, {"feature": "specs/9-y", "rule": "plan-review-missing"}]"#,
+            r#"[{"feature": "specs/open/features/451-x", "rule": "plan-missing", "blocks": []}, {"feature": "specs/open/features/9-y", "rule": "plan-review-missing"}]"#,
         ),
     );
     // blocks held at a push (two records) and at a tick (three), one row of several carrying them
-    let blocks = r#"[{"feature": "specs/9-y", "rule": "plan-review-missing", "blocks": []}, {"feature": "specs/451-x", "rule": "plan-review-stale", "blocks": ["T1 (why)"]}]"#;
+    let blocks = r#"[{"feature": "specs/open/features/9-y", "rule": "plan-review-missing", "blocks": []}, {"feature": "specs/open/features/451-x", "rule": "plan-review-stale", "blocks": ["T1 (why)"]}]"#;
     record("5", "plan-gate push", Some(blocks));
     record("6", "plan-gate push", Some(blocks));
     record("7", "plan-gate tick 451-x", Some(blocks));
@@ -403,7 +403,7 @@ const FIXTURE_ROWS: [(&str, &str, &str, &str, &str); 15] = [
         "plan-gate",
         "blocked",
         "plan-review-missing",
-        r#""specs/600-x""#,
+        r#""specs/open/features/600-x""#,
     ),
     (
         "p4",
@@ -477,7 +477,7 @@ fn the_test_fixtures_rows_are_left_out_and_counted() {
         .stdout
         .contains("  plan-gate    blocked=5, escaped=4   escape rate 44%\n"));
     assert!(bare.stdout.contains("  left out, as test fixtures' rows (451 T444, T468): 2 - checks check-closed \"nothing to close here\" 2\n"));
-    put(&dir, "specs/451-real/spec.md", "");
+    put(&dir, "specs/open/features/451-real/spec.md", "");
     let said = run(&["guards"], &dir, &log);
     assert_eq!(said.code, 0);
     assert!(said

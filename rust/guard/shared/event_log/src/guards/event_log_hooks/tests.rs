@@ -21,7 +21,7 @@ fn clone(tag: &str) -> l7r_os::tempdir::TempDir {
     std::fs::create_dir_all(d.join(".tooling")).unwrap();
     std::fs::write(
         d.join(".tooling/feature.json"),
-        r#"{"feature_directory": "specs/999-a"}"#,
+        r#"{"feature_directory": "specs/open/features/999-a"}"#,
     )
     .unwrap();
     d
@@ -231,10 +231,10 @@ fn the_feature_and_the_git_dir_are_read_as_the_tool_reads_them() {
     assert_eq!(feature_of(&d, &none), "999-a");
     assert_eq!(
         feature_of(&d, &|k: &str| (k == "L7R_FEATURE_DIRECTORY")
-            .then(|| "specs/444-b/".to_owned())),
+            .then(|| "specs/open/features/444-b/".to_owned())),
         "444-b"
     );
-    std::fs::create_dir_all(d.join("specs/445-c")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/445-c")).unwrap();
     assert_eq!(
         feature_of(&d, &|k: &str| (k == "SPECIFY_FEATURE")
             .then(|| "445-c".to_owned())),
@@ -625,15 +625,15 @@ fn a_call_from_the_checkout_is_filed_in_the_coordinator_s_tree() {
     std::fs::create_dir_all(m.join(".tooling")).unwrap();
     std::fs::write(
         m.join(".tooling/feature.json"),
-        r#"{"feature_directory": "specs/999-a"}"#,
+        r#"{"feature_directory": "specs/open/features/999-a"}"#,
     )
     .unwrap();
     let coordinator = m.join(".worktrees/coordinator");
     std::fs::create_dir_all(coordinator.join(".tooling")).unwrap();
-    std::fs::create_dir_all(coordinator.join("specs/451-x")).unwrap();
+    std::fs::create_dir_all(coordinator.join("specs/open/features/451-x")).unwrap();
     std::fs::write(
         coordinator.join(".tooling/feature.json"),
-        r#"{"feature_directory": "specs/451-x"}"#,
+        r#"{"feature_directory": "specs/open/features/451-x"}"#,
     )
     .unwrap();
     let call = |sid: &str, cwd: &Path| {

@@ -47,7 +47,7 @@ mod tests {
 
     use super::{done_row, settled_s};
 
-    const LOG: &str = "specs/451-x/arbiter.jsonl";
+    const LOG: &str = "specs/open/features/451-x/arbiter.jsonl";
     const DONE: &str = "{\"fix_of\":\"ask:a\",\"status\":\"done\"}";
 
     #[test]
@@ -66,10 +66,13 @@ mod tests {
         let tree = dir.path();
         crate::held::init(tree);
         assert_eq!(settled_s(tree, "docs/arbiter.jsonl"), Ok(false));
-        assert_eq!(settled_s(tree, "specs/451-x/sub/arbiter.jsonl"), Ok(false));
+        assert_eq!(
+            settled_s(tree, "specs/open/features/451-x/sub/arbiter.jsonl"),
+            Ok(false)
+        );
         assert_eq!(settled_s(tree, LOG), Ok(false));
         // new to HEAD: done rows alone, and a ruling
-        let new = "specs/451-x/rulings/a.jsonl";
+        let new = "specs/open/features/451-x/rulings/a.jsonl";
         put(tree, new, &format!("{DONE}\n"));
         assert_eq!(settled_s(tree, new), Ok(true));
         put(tree, new, &format!("{{\"trigger\":\"ask:a\"}}\n{DONE}\n"));

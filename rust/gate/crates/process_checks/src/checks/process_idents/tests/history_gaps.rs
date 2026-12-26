@@ -57,7 +57,7 @@ fn each_id_its_citing_code_and_tests_name_and_its_history_does_not_is_listed() {
     );
     put(
         &root,
-        "specs/461-some-feature/tasks.md",
+        "specs/open/features/461-some-feature/tasks.md",
         "- [x] T148 the wait widened\n      to files\n- [ ] T255 open\n",
     );
     // the uncited ident is no citer of this one
@@ -71,8 +71,8 @@ fn each_id_its_citing_code_and_tests_name_and_its_history_does_not_is_listed() {
         out.stdout,
         format!(
             "check-process-idents: NEW_RULE: 5 task id(s) its citing code names that {DIR}/NEW_RULE/history.md does not, of 6 named there (1 in history.md) - weigh each that changed a rule in an entry, call the rest no change in the source notes (history_on_change); read 3 file(s), left out 3: Makefile, docs/process/loop.md, scripts/make/x.mk\n\
-             - 461 T148 ({GUARD}): specs/461-some-feature/tasks.md: - [x] T148 the wait widened to files\n\
-             - 461 T255 ({GUARD}): specs/461-some-feature/tasks.md: - [ ] T255 open\n\
+             - 461 T148 ({GUARD}): specs/open/features/461-some-feature/tasks.md: - [x] T148 the wait widened to files\n\
+             - 461 T255 ({GUARD}): specs/open/features/461-some-feature/tasks.md: - [ ] T255 open\n\
              - 464 T84 ({GUARD}, rust/guard/src/guards/some_hooks/tests.rs): no task line found\n\
              - 481 T9 (rust/guard/src/guards/some_hooks/tests.rs): no task line found\n\
              - 481 T10 (rust/guard/src/guards/some_hooks/tests/more.rs): no task line found\n"
@@ -150,7 +150,11 @@ fn a_standalone_task_is_listed_where_one_is_filed() {
     let code = format!("{}// By S2, on an S9 disk.\n", cite("//", "NEW_RULE"));
     put(&root, GUARD, &code);
     let own = "specs/closed/standalone-tasks/S2.md";
-    put(&root, own, "---\nid: S2\ntitle: two\n---\n\nWhy.\n");
+    put(
+        &root,
+        own,
+        "---\nid: S2\ntitle: two\ntype: Lane\n---\n\nWhy.\n",
+    );
     commit(&root);
     assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
     let out = run(&root, &["--history-gaps", "NEW_RULE"]);

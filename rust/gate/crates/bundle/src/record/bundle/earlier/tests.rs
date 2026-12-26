@@ -19,19 +19,19 @@ fn the_rounds_rulings_and_replies_of_a_unit() {
     let manifest = "owed-checks: quote-check, record-format\nunit: quote-check:0094#k fp\nunit: record-format:0094 fp\n";
     assert_eq!(section(&root, &out, manifest).unwrap(), "");
     assert_eq!(super::section(&root, &out, manifest).unwrap(), "");
-    put(&root, "specs/500-f/spec.md", "spec");
+    put(&root, "specs/open/features/500-f/spec.md", "spec");
     commit(&root, "the feature");
     put(
         &root,
         ".tooling/feature.json",
-        "{\"feature_directory\": \"specs/500-f\"}",
+        "{\"feature_directory\": \"specs/open/features/500-f\"}",
     );
     let (one, two) = (root.join("one.md"), root.join("two.md"));
     put(&root, "one.md", "Verdict: findings\n1. the first finding of the round, long enough\nEDIT research/questions/0094-trade.html\n<<<\nold words here\n===\nnew words here\n>>>\n");
     put(&root, "two.md", "clean - 0 findings\n- a pass kept\n");
     put(
         &root,
-        "specs/500-f/arbiter.jsonl",
+        "specs/open/features/500-f/arbiter.jsonl",
         &format!(
             "{}\n{}\n",
             json!({"trigger": "round:quote-check|q:0094@3", "ruling": "continue", "why": "more", "what": "the notes"}),
@@ -90,11 +90,11 @@ fn a_ruling_with_no_word_and_a_unit_with_no_round() {
     put(
         &root,
         ".tooling/feature.json",
-        "{\"feature_directory\": \"specs/500-f\"}",
+        "{\"feature_directory\": \"specs/open/features/500-f\"}",
     );
     put(
         &root,
-        "specs/500-f/arbiter.jsonl",
+        "specs/open/features/500-f/arbiter.jsonl",
         &format!("{}\n", json!({"trigger": "round:quote-check|q:0094@3"})),
     );
     state(&root, &json!({"dispatches": {}}));
@@ -111,12 +111,12 @@ fn a_ruling_with_no_word_and_a_unit_with_no_round() {
 fn a_later_round_whose_last_bundle_was_not_kept_gets_no_change_section_and_reads_unscoped() {
     let root = scratch("bundle-earlier-change");
     let out = root.join("out");
-    put(&root, "specs/500-f/spec.md", "spec");
+    put(&root, "specs/open/features/500-f/spec.md", "spec");
     commit(&root, "the feature");
     put(
         &root,
         ".tooling/feature.json",
-        "{\"feature_directory\": \"specs/500-f\"}",
+        "{\"feature_directory\": \"specs/open/features/500-f\"}",
     );
     put(
         &root,
@@ -145,12 +145,12 @@ fn a_later_round_whose_last_bundle_was_not_kept_gets_no_change_section_and_reads
 fn a_later_round_is_handed_every_change_since_what_the_last_round_was_bundled_a_hand_edit_too() {
     let root = scratch("bundle-earlier-seen");
     let out = root.join("out");
-    put(&root, "specs/500-f/spec.md", "spec");
+    put(&root, "specs/open/features/500-f/spec.md", "spec");
     commit(&root, "the feature");
     put(
         &root,
         ".tooling/feature.json",
-        "{\"feature_directory\": \"specs/500-f\"}",
+        "{\"feature_directory\": \"specs/open/features/500-f\"}",
     );
     let page = "research/questions/0094-trade.html";
     put(
@@ -211,12 +211,12 @@ fn a_later_round_is_handed_every_change_since_what_the_last_round_was_bundled_a_
 fn a_later_round_pairs_a_change_on_a_split_s_target_page() {
     let root = scratch("bundle-earlier-split");
     let out = root.join("out");
-    put(&root, "specs/500-f/spec.md", "spec");
+    put(&root, "specs/open/features/500-f/spec.md", "spec");
     commit(&root, "the feature");
     put(
         &root,
         ".tooling/feature.json",
-        "{\"feature_directory\": \"specs/500-f\"}",
+        "{\"feature_directory\": \"specs/open/features/500-f\"}",
     );
     let page = "research/questions/0059-intake.html";
     put(
@@ -258,12 +258,12 @@ fn a_later_round_pairs_a_change_on_a_split_s_target_page() {
 fn a_later_round_with_no_kept_snapshot_says_at_its_head_that_it_judges_the_whole_unit() {
     let root = scratch("bundle-earlier-scope");
     let out = root.join("out");
-    put(&root, "specs/500-f/spec.md", "spec");
+    put(&root, "specs/open/features/500-f/spec.md", "spec");
     commit(&root, "the feature");
     put(
         &root,
         ".tooling/feature.json",
-        "{\"feature_directory\": \"specs/500-f\"}",
+        "{\"feature_directory\": \"specs/open/features/500-f\"}",
     );
     put(
         &root,
@@ -279,7 +279,7 @@ fn a_later_round_with_no_kept_snapshot_says_at_its_head_that_it_judges_the_whole
     // rulings only: no round, no line
     put(
         &root,
-        "specs/500-f/arbiter.jsonl",
+        "specs/open/features/500-f/arbiter.jsonl",
         &format!(
             "{}\n",
             json!({"trigger": "round:quote-check|q:0094@3", "ruling": "continue"})
@@ -331,15 +331,19 @@ fn a_later_round_with_no_kept_snapshot_says_at_its_head_that_it_judges_the_whole
 #[test]
 fn a_ruling_in_the_unit_s_home_feature_is_shown_under_another() {
     let root = scratch("bundle-earlier-home");
-    put(&root, "specs/500-f/spec.md", "spec");
+    put(&root, "specs/open/features/500-f/spec.md", "spec");
     commit(&root, "the feature");
     put(
         &root,
         ".tooling/feature.json",
-        "{\"feature_directory\": \"specs/500-f\"}",
+        "{\"feature_directory\": \"specs/open/features/500-f\"}",
     );
     let ruled = json!({"trigger": "round:quote-check|q:0094@3", "ruling": "continue", "why": "more", "what": "the notes"});
-    put(&root, "specs/451-home/arbiter.jsonl", &format!("{ruled}\n"));
+    put(
+        &root,
+        "specs/open/features/451-home/arbiter.jsonl",
+        &format!("{ruled}\n"),
+    );
     state(
         &root,
         &json!({"round_home": {"quote-check|q:0094": "451-home"}}),

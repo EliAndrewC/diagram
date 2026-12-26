@@ -17,7 +17,7 @@ fn split(root: &Path, d: &Path, text: &str, task: &str) -> (String, Vec<String>)
 #[test]
 fn a_late_note_is_kept_open_as_a_lettered_box_and_a_plain_one_rides() {
     let dir = l7r_os::tempdir::TempDir::new("task-late-split");
-    let d = dir.join("specs/9001-x");
+    let d = dir.join("specs/open/features/9001-x");
     put(&d, "plan-done.md", "## T02a an old task\n");
     let text = format!("- [ ] T02 two\n      research: rendering\n{FOLDED}a lint\n{FOLDED}a quote{LATE}b4 held T02]\n{FOLDED}a slip{LATE}T02's hand-in waited]\n- [ ] GM review (make gm-reviewed F=9001)\n");
     let (out, said) = split(&dir, &d, &text, "T02");
@@ -49,7 +49,7 @@ fn a_late_note_is_kept_open_as_a_lettered_box_and_a_plain_one_rides() {
 #[test]
 fn a_late_note_no_letter_is_left_for_stays_under_its_task_and_is_said() {
     let dir = l7r_os::tempdir::TempDir::new("task-late-full");
-    let d = dir.join("specs/9001-x");
+    let d = dir.join("specs/open/features/9001-x");
     let every: String = ('a'..='z').flat_map(|l| ['T', '0', '5', l, ' ']).collect();
     put(&d, "plan.md", &every);
     let text = format!("- [ ] T05 five\n{FOLDED}x{LATE}b2 held T05]\n");
@@ -66,7 +66,7 @@ fn a_note_is_marked_late_only_against_a_hand_in_s_commit_that_holds_the_box() {
     use l7r_gate_core::ci::fixtures::git;
     let dir = l7r_os::tempdir::TempDir::new("task-late-handed");
     let root = dir.join("repo");
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     std::fs::create_dir_all(&root).unwrap();
     crate::tests::held_at(&root);
     let commit = |tasks: &str| {
@@ -104,9 +104,11 @@ fn a_note_is_marked_late_only_against_a_hand_in_s_commit_that_holds_the_box() {
 fn a_late_note_of_a_task_that_is_a_file_becomes_a_file_beside_it() {
     let dir = l7r_os::tempdir::TempDir::new("task-late-file");
     crate::tests::held_at(&dir);
-    let d = dir.join("specs/9001-x");
+    let d = dir.join("specs/open/features/9001-x");
     let host = |notes: &str| {
-        format!("---\nid: F9001.T02\ntitle: two\n---\n\n{FOLDED}a lint\n{notes}\nWhy.\n")
+        format!(
+            "---\nid: F9001.T02\ntitle: two\ntype: Lane\n---\n\n{FOLDED}a lint\n{notes}\nWhy.\n"
+        )
     };
     put(&d, "tasks.md", "- [ ] T01 one\n");
     put(
@@ -125,7 +127,8 @@ fn a_late_note_of_a_task_that_is_a_file_becomes_a_file_beside_it() {
     done.write(&d).unwrap();
     let read = |p: &Path| std::fs::read_to_string(p).unwrap();
     assert_eq!(read(&d.join("tasks/F9001.T02.md")), host(""));
-    let own = format!("---\nid: F9001.T02a\ntitle: {title}\nresearch: rendering\n---\n\n");
+    let own =
+        format!("---\nid: F9001.T02a\ntitle: {title}\ntype: Lane\nresearch: rendering\n---\n\n");
     assert_eq!(read(&new), own);
     let staged = l7r_gate_core::ci::fixtures::git(&dir, &["ls-files"]);
     assert!(staged.contains("tasks/F9001.T02a.md"), "{staged}");

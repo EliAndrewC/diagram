@@ -1,7 +1,7 @@
 // The lookup's two readers: a working tree's files, or a revision's through git.
 
 use std::cell::RefCell;
-use std::collections::{BTreeSet, HashMap};
+use std::collections::HashMap;
 use std::fmt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -13,8 +13,7 @@ use super::words::same_standalone;
 use super::{At, Feature, Folder, FEATURES, SPECS, STANDALONE};
 use crate::features::archive::tasks_parts;
 use crate::features::recent::{is_id, Recent};
-use crate::features::tasks::{blobs, listed, TextsAt};
-use crate::features::{self, closed_by_texts};
+use crate::features::tasks::{blobs, listed};
 
 impl fmt::Display for At<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -25,7 +24,7 @@ impl fmt::Display for At<'_> {
     }
 }
 
-// A folder of features or of standalone tasks in the new layout, from the root.
+// A folder of features or of standalone tasks, from the root.
 fn folder_path(folder: Folder, kind: &str) -> String {
     format!("{SPECS}/{}/{kind}", folder.name())
 }
@@ -76,8 +75,7 @@ fn ls_tree(dir: &Path, rev: &str, words: &[&str]) -> Result<Vec<(String, bool)>,
 
 // The features of the spec root `specs` as a working tree holds them, in number order, their paths from the root.
 pub(super) fn tree_features(specs: &Path) -> Vec<Feature> {
-    let top = entries(specs);
-    let mut found = flat(top.iter().map(|(n, d)| (n.as_str(), *d)));
+    let mut found = Vec::new();
     for folder in Folder::ALL {
         let within = entries(&specs.join(folder.name()).join(FEATURES));
         let dirs = within.into_iter().filter(|(_, dir)| *dir);
@@ -86,23 +84,11 @@ pub(super) fn tree_features(specs: &Path) -> Vec<Feature> {
     in_order(found)
 }
 
-// The directories of the flat layout among the spec root's entries.
-fn flat<'a>(entries: impl Iterator<Item = (&'a str, bool)>) -> Vec<Feature> {
-    entries
-        .filter(|(name, dir)| *dir && Folder::ALL.iter().all(|f| f.name() != *name))
-        .map(|(name, _)| Feature {
-            name: name.to_owned(),
-            path: format!("{SPECS}/{name}"),
-            folder: None,
-        })
-        .collect()
-}
-
 fn moved(folder: Folder, name: String) -> Feature {
     Feature {
         path: format!("{}/{name}", folder_path(folder, FEATURES)),
         name,
-        folder: Some(folder),
+        folder,
     }
 }
 
@@ -139,45 +125,19 @@ fn rev_features(dir: &Path, rev: &str) -> Result<Vec<Feature>, String> {
     Ok(found)
 }
 
-// The features of `rev`, in number order: one `git ls-tree`, a second only where it holds the new layout.
+// The features of `rev`, in number order: one `git ls-tree`.
 fn listed_features(dir: &Path, rev: &str) -> Result<Vec<Feature>, String> {
-    let under = format!("{SPECS}/");
-    let top = ls_tree(dir, rev, &[rev, &under])?;
-    let names: Vec<(&str, bool)> = top
-        .iter()
-        .map(|(p, d)| (p.strip_prefix(&under).unwrap_or(p), *d))
-        .collect();
-    let mut found = flat(names.iter().copied());
-    let new = |n: &str| Folder::ALL.iter().any(|f| f.name() == n);
-    if names.iter().any(|(n, _)| new(n)) {
-        let folders = Folder::ALL.map(|f| (f, format!("{}/", folder_path(f, FEATURES))));
-        let listed = ls_tree(dir, rev, &[rev, &folders[0].1, &folders[1].1])?;
-        for (path, _) in listed.iter().filter(|(_, is_dir)| *is_dir) {
-            for (folder, at) in &folders {
-                if let Some(name) = path.strip_prefix(at) {
-                    found.push(moved(*folder, name.to_owned()));
-                }
+    let folders = Folder::ALL.map(|f| (f, format!("{}/", folder_path(f, FEATURES))));
+    let listed = ls_tree(dir, rev, &[rev, &folders[0].1, &folders[1].1])?;
+    let mut found = Vec::new();
+    for (path, _) in listed.iter().filter(|(_, is_dir)| *is_dir) {
+        for (folder, at) in &folders {
+            if let Some(name) = path.strip_prefix(at) {
+                found.push(moved(*folder, name.to_owned()));
             }
         }
     }
     Ok(in_order(found))
-}
-
-// The paths of those of `flat` that the revision's own texts close.
-fn rev_closed(dir: &Path, rev: &str, flat: &[&Feature]) -> BTreeSet<String> {
-    let names: Vec<&str> = flat.iter().map(|f| f.name.as_str()).collect();
-    let mut tasks = TextsAt::new(dir, rev);
-    tasks.prefetch(&names);
-    let specs: Vec<String> = names.iter().map(|n| format!("{n}/spec.md")).collect();
-    let read = blobs(dir, rev, SPECS, &specs);
-    let mut closed = BTreeSet::new();
-    for (f, at) in flat.iter().zip(&specs) {
-        let spec = read.get(at).cloned().flatten().unwrap_or_default();
-        if closed_by_texts(&spec, tasks.get(&f.name)) {
-            closed.insert(f.path.clone());
-        }
-    }
-    closed
 }
 
 impl At<'_> {
@@ -187,21 +147,6 @@ impl At<'_> {
             At::Tree(root) => Ok(tree_features(&root.join(SPECS))),
             At::Rev(dir, rev) => rev_features(dir, rev),
         }
-    }
-
-    // The paths of those of `flat`, features of the flat layout, that are closed.
-    pub(super) fn closed(self, flat: &[&Feature]) -> Result<BTreeSet<String>, String> {
-        let root = match self {
-            At::Tree(root) => root,
-            At::Rev(dir, rev) => return Ok(rev_closed(dir, rev, flat)),
-        };
-        let mut closed = BTreeSet::new();
-        for f in flat {
-            if features::state(&root.join(&f.path))? == "closed" {
-                closed.insert(f.path.clone());
-            }
-        }
-        Ok(closed)
     }
 
     // Whether the path `rel`, from the root, stands.

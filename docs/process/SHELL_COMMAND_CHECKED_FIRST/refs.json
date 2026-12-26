@@ -137,6 +137,7 @@
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
+    "docs/records/review-ledger/2026-12-143.md",
     "rust/gate/crates/core/src/word_origin.rs",
     "rust/gate/crates/core/src/word_origin/tests.rs",
     "rust/guard/command_rules/src/guards/shell_check_hooks.rs",

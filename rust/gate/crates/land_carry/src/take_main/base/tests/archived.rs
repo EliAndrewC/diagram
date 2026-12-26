@@ -6,9 +6,9 @@
 use super::super::super::super::branches::DEVELOP;
 use super::{commit_to, git, merged, world, Based, MAIN_REF};
 
-const PLAN: &str = "specs/451-x/plan.md";
-const DEV_PART: &str = "specs/451-x/archive/plan-done/001-T2-T2.md";
-const MAIN_PART: &str = "specs/451-x/archive/plan-done/002-T3-T3.md";
+const PLAN: &str = "specs/open/features/451-x/plan.md";
+const DEV_PART: &str = "specs/open/features/451-x/archive/plan-done/001-T2-T2.md";
+const MAIN_PART: &str = "specs/open/features/451-x/archive/plan-done/002-T3-T3.md";
 
 const T1: &str = "### T1 (a)\n\none\n\n";
 const STUB: &str = "### T2 (<why>)\n\nstub\n\n### T2 Approach (checklist part A)\n\n1. <goal>\n\n";

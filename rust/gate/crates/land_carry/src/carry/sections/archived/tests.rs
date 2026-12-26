@@ -135,11 +135,11 @@ fn the_tree_route_carries_into_the_part_and_says_a_failing_grep_or_a_missing_par
     use l7r_gate_core::ci::fixtures::{git, put};
     let (_dir, root) = crate::held::repo("sections-archived");
     let before = git(&root, &["rev-parse", "HEAD"]);
-    let part = "specs/451-x/archive/plan-done/001-T2-T2.md";
+    let part = "specs/open/features/451-x/archive/plan-done/001-T2-T2.md";
     put(&root, part, &format!("# part\n\n{MARK}### T2 (b)\n\ntwo\n"));
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "T2 archived"]);
-    let plan = "specs/451-x/plan.md";
+    let plan = "specs/open/features/451-x/plan.md";
     let base = "# Plan\n\n### T1 (a)\n\none\n\n### T2 (b)\n\ntwo\n";
     let gone = "# Plan\n\n### T1 (a)\n\none\n\n";
     let edited = base.replace("two", "two, edited");
@@ -174,7 +174,7 @@ fn the_commits_route_hands_back_the_carried_section_and_writes_nothing() {
     use l7r_gate_core::ci::fixtures::{git, put};
     let (_dir, root) = crate::held::repo("sections-archived-commits");
     let before = git(&root, &["rev-parse", "HEAD"]);
-    let part = "specs/451-x/archive/plan-done/001-T2-T2.md";
+    let part = "specs/open/features/451-x/archive/plan-done/001-T2-T2.md";
     put(&root, part, &format!("# part\n\n{MARK}### T2 (b)\n\ntwo\n"));
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "T2 archived"]);
@@ -183,7 +183,7 @@ fn the_commits_route_hands_back_the_carried_section_and_writes_nothing() {
     let edited = base.replace("two", "two, edited");
     let (text, carried_back) = super::of_commits(
         &root,
-        "specs/451-x/plan.md",
+        "specs/open/features/451-x/plan.md",
         "HEAD",
         &before,
         [base, gone, &edited],
@@ -208,8 +208,8 @@ fn the_commits_route_hands_back_the_carried_section_and_writes_nothing() {
 fn the_tree_route_carries_two_sections_into_one_part_and_passes_a_longer_heading_over() {
     use l7r_gate_core::ci::fixtures::{git, put};
     let (_dir, root) = crate::held::repo("sections-in-tree");
-    let part = "specs/451-x/archive/plan-done/001-T2-T3.md";
-    let later = "specs/451-x/archive/plan-done/002-T9-T9.md";
+    let part = "specs/open/features/451-x/archive/plan-done/001-T2-T3.md";
+    let later = "specs/open/features/451-x/archive/plan-done/002-T9-T9.md";
     let text = format!("# part\n\n{MARK}### T2 (b)\n\ntwo\n\n{MARK}### T3 (c)\n\nthree\n");
     put(&root, part, &text);
     put(
@@ -229,7 +229,7 @@ fn the_tree_route_carries_two_sections_into_one_part_and_passes_a_longer_heading
             "### T3 (c)\n\nthree, edited\n",
         ),
     ];
-    let changed = super::in_tree(&root, &of, "specs/451-x/plan.md", &carry).unwrap();
+    let changed = super::in_tree(&root, &of, "specs/open/features/451-x/plan.md", &carry).unwrap();
     let want = text
         .replace("two\n", "two, edited\n")
         .replace("three\n", "three, edited\n");

@@ -12,7 +12,7 @@ use super::{finish, unclosed, written};
 // A repository holding feature 9001's tasks.md with `tasks`, committed.
 fn tree(tag: &str, tasks: &str) -> TempDir {
     let dir = held_repo(tag);
-    put(&dir, "specs/9001-x/tasks.md", tasks);
+    put(&dir, "specs/open/features/9001-x/tasks.md", tasks);
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "start"]);
     dir
@@ -27,7 +27,7 @@ fn stub(calls: &Cell<u32>) -> impl Fn(&Path, &str) -> Result<(), String> + '_ {
     move |tree: &Path, feature: &str| {
         calls.set(calls.get() + 1);
         assert_eq!(feature, "9001");
-        std::fs::write(tree.join("specs/9001-x/report.md"), "# r\n").unwrap();
+        std::fs::write(tree.join("specs/open/features/9001-x/report.md"), "# r\n").unwrap();
         Ok(())
     }
 }
@@ -47,13 +47,13 @@ fn a_report_is_written_only_for_the_feature_s_last_open_boxes_with_none_standing
     assert_eq!(calls.get(), 0);
     // the last two: written
     assert_eq!(written(&dir, "9001", &ids(&["T1", "T2"]), &w), Ok(true));
-    assert!(dir.join("specs/9001-x/report.md").is_file());
+    assert!(dir.join("specs/open/features/9001-x/report.md").is_file());
     // ...and once it stands, never again
     assert_eq!(written(&dir, "9001", &ids(&["T1", "T2"]), &w), Ok(false));
     assert_eq!(calls.get(), 1);
     // a writer's refusal is the caller's
     let refused = |_: &Path, _: &str| Err("no ledger".to_owned());
-    std::fs::remove_file(dir.join("specs/9001-x/report.md")).unwrap();
+    std::fs::remove_file(dir.join("specs/open/features/9001-x/report.md")).unwrap();
     assert_eq!(
         written(&dir, "9001", &ids(&["T1", "T2"]), &refused),
         Err("no ledger".to_owned())
@@ -75,10 +75,10 @@ fn the_gms_box_is_no_task_and_the_last_task_writes_the_report_whatever_box_stand
         written(&dir, "9001", &ids(&["T1"]), &stub(&calls)),
         Ok(true)
     );
-    std::fs::remove_file(dir.join("specs/9001-x/report.md")).unwrap();
+    std::fs::remove_file(dir.join("specs/open/features/9001-x/report.md")).unwrap();
     put(
         &dir,
-        "specs/9001-x/gm-review.jsonl",
+        "specs/open/features/9001-x/gm-review.jsonl",
         "{\"finding\": \"f\"}\n",
     );
     assert_eq!(

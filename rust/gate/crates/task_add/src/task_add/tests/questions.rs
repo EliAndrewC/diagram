@@ -4,7 +4,9 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::put;
 
-use super::own_file::{changed, file, put_lists, refused, world, HOOK_SORTS, KIND, STANDALONE};
+use super::own_file::{
+    changed, file, put_lists, refused, world, HOOK_SORTS, KIND, STANDALONE, UNTYPED,
+};
 use super::{landed, words};
 use crate::tests::env_of;
 
@@ -160,7 +162,7 @@ fn a_sort_not_said_or_not_known_is_refused_with_the_sorts() {
         &root,
         &[],
         "a hook",
-        &[KIND],
+        &[KIND, UNTYPED],
         "its line shows TYPE=\"Hook\", and SORT=, of the sorts its types' pages in ",
     );
     refused(
@@ -278,7 +280,7 @@ fn a_carry_gets_the_whole_list_and_a_section_that_has_one_no_second() {
         "had.md",
         "---\ntype: Hook\n---\n\n### {T} Questions: Hook, new (x)\n\nmine\n",
     );
-    let (said, _) = file(&root, &["--section", "had.md"], "t", &[KIND]);
+    let (said, _) = file(&root, &["--section", "had.md"], "t", &[KIND, UNTYPED]);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let filed = text(&root, "S1");
     assert!(filed.contains("mine"), "{filed}");

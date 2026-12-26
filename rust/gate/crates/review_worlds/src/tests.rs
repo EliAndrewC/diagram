@@ -119,7 +119,10 @@ fn a_feature_s_task_is_the_one_started_and_its_events_are_timed() {
     let r = bare("feature");
     feature(&r, "001-x", "- [ ] T1 a\n");
     let named = read(&r, ".tooling/feature.json");
-    assert_eq!(named["feature_directory"], json!("specs/001-x"));
+    assert_eq!(
+        named["feature_directory"],
+        json!("specs/open/features/001-x")
+    );
     started(&r, "001-x", "T1");
     started(&r, "001-x", "T2");
     let marks = std::fs::read_dir(r.join(".git").join(DIR)).unwrap();

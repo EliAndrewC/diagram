@@ -23,7 +23,7 @@ use memchr::memmem::Finder;
 use serde_json::Value;
 
 use super::archive::MD_BOUND;
-use super::lookup::{self, is_standalone, is_task_id, place_of, same_number, At, Feature};
+use super::lookup::{self, is_standalone, is_task_id, place_of, same_number, At, Feature, Folder};
 use super::{py_name, task_view};
 
 pub const HEADING: &str = "## Rulings";
@@ -163,7 +163,8 @@ fn joined(held: Vec<(String, String)>) -> String {
 
 fn home_of(d: &Path) -> (PathBuf, Feature) {
     let (root, path) = place_of(d);
-    let (name, folder) = (py_name(d), None);
+    // the folder is read by nothing here: the path says where it stands
+    let (name, folder) = (py_name(d), Folder::Open);
     (root, Feature { name, path, folder })
 }
 

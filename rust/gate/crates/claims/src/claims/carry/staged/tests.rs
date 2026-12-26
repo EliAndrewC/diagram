@@ -8,7 +8,7 @@ use crate::record::testkit::{git, put};
 #[test]
 fn staging_s_rows_are_read_and_none_where_it_is_absent() {
     let root = fixture("claims-staged-read");
-    let d = root.join("specs/405-claims");
+    let d = root.join("specs/open/features/405-claims");
     put(&d, "tasks.md", "- [ ] T01 one\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "one"]);
@@ -46,7 +46,9 @@ fn a_drift_in_a_task_s_file_or_a_subject_s_is_read() {
     let row = |claim: &str| format!("{{\"kind\": \"known-drift\", \"claim\": \"{claim}\"}}\n");
     let task = |claim: &str| {
         let rows = row(claim);
-        format!("---\nid: S5\ntitle: a\n---\n\nWhy.\n\n## Rulings\n\n```jsonl\n{rows}```\n")
+        format!(
+            "---\nid: S5\ntitle: a\ntype: Lane\n---\n\nWhy.\n\n## Rulings\n\n```jsonl\n{rows}```\n"
+        )
     };
     put(
         &root,
@@ -55,11 +57,15 @@ fn a_drift_in_a_task_s_file_or_a_subject_s_is_read() {
     );
     put(
         &root,
-        "specs/405-claims/rulings/T07.jsonl",
+        "specs/open/features/405-claims/rulings/T07.jsonl",
         &row("staged-subject"),
     );
     // words that quote a drift's row are no place of one
-    put(&root, "specs/405-claims/notes.md", &row("quoted"));
+    put(
+        &root,
+        "specs/open/features/405-claims/notes.md",
+        &row("quoted"),
+    );
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "two"]);
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
@@ -68,7 +74,11 @@ fn a_drift_in_a_task_s_file_or_a_subject_s_is_read() {
     rows.sort();
     assert_eq!(rows, [row("staged-own"), row("staged-subject")]);
     put(&root, "specs/open/standalone-tasks/S6.md", &task("own"));
-    put(&root, "specs/405-claims/rulings/a.jsonl", &row("subject"));
+    put(
+        &root,
+        "specs/open/features/405-claims/rulings/a.jsonl",
+        &row("subject"),
+    );
     let known = super::super::recorded_known(&root).unwrap();
     for claim in ["staged-own", "staged-subject", "own", "subject"] {
         assert!(known.contains(claim), "{claim}: {known:?}");

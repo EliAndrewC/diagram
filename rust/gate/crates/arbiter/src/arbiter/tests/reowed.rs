@@ -19,7 +19,7 @@ fn owed_row() -> Value {
 fn a_plan_round_ruled_in_a_builder_s_tree_is_not_owed_again_from_another() {
     let (_held, m, coord, check) = coordinator_and_check("t321-reowed");
     for tree in [&coord, &check] {
-        let d = tree.join("specs/463-layout");
+        let d = tree.join("specs/open/features/463-layout");
         tasks(&d, "- [ ] T05 the bath\n- [ ] T06 the well\n");
         std::fs::write(d.join("plan.md"), PLAN).unwrap();
     }
@@ -58,7 +58,7 @@ fn a_plan_round_ruled_in_a_builder_s_tree_is_not_owed_again_from_another() {
 fn a_second_ruling_refused_still_clears_its_trigger_s_owed_row() {
     let (_held, m, coord, check) = coordinator_and_check("t321-second");
     let _ = coord;
-    let d = check.join("specs/463-layout");
+    let d = check.join("specs/open/features/463-layout");
     tasks(&d, "- [ ] T05 the bath\n- [ ] T06 the well\n");
     std::fs::write(d.join("plan.md"), PLAN).unwrap();
     let common = m.join(".git");

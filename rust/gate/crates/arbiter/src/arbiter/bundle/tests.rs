@@ -17,15 +17,19 @@ fn feature(root: &Path) {
     put(
         root,
         ".tooling/feature.json",
-        "{\"feature_directory\": \"specs/500-f\"}",
+        "{\"feature_directory\": \"specs/open/features/500-f\"}",
     );
-    put(root, "specs/500-f/spec.md", "the spec");
-    put(root, "specs/500-f/request.md", "the GM's words");
-    l7r_records::features::testkit::review(&root.join("specs/500-f"), &json!({"block_reviews": [{"blocks": ["### T1 a"], "verdict": "BLOCKED", "reviewed": "d", "decisions": []}, {"blocks": ["### T1 a"], "verdict": "CLEAR", "reviewed": "d", "decisions": []}]}).to_string());
-    put(root, "specs/500-f/plan.md", "the plan");
+    put(root, "specs/open/features/500-f/spec.md", "the spec");
     put(
         root,
-        "specs/500-f/tasks.md",
+        "specs/open/features/500-f/request.md",
+        "the GM's words",
+    );
+    l7r_records::features::testkit::review(&root.join("specs/open/features/500-f"), &json!({"block_reviews": [{"blocks": ["### T1 a"], "verdict": "BLOCKED", "reviewed": "d", "decisions": []}, {"blocks": ["### T1 a"], "verdict": "CLEAR", "reviewed": "d", "decisions": []}]}).to_string());
+    put(root, "specs/open/features/500-f/plan.md", "the plan");
+    put(
+        root,
+        "specs/open/features/500-f/tasks.md",
         "# Tasks\n\n- [ ] T1 the plan's task\n",
     );
 }
@@ -155,7 +159,7 @@ fn an_ask_s_bundle_and_a_busy_out() {
     );
     assert_eq!(ask.code, 0);
     let text = std::fs::read_to_string(root.join("out/MANIFEST.md")).unwrap();
-    for part in ["## The question\n\nDoes ROUND_CAP", "## The evidence the question cites", "## The room table", "## The numbers it names", "## The plan review's rounds", "## Edits between rounds\n\n`edits.diff` beside this file: the last 20 commits touching specs/500-f/plan.md"] {
+    for part in ["## The question\n\nDoes ROUND_CAP", "## The evidence the question cites", "## The room table", "## The numbers it names", "## The plan review's rounds", "## Edits between rounds\n\n`edits.diff` beside this file: the last 20 commits touching specs/open/features/500-f/plan.md"] {
         assert!(text.contains(part));
     }
     put(&root, "busy", "a file where the bundle goes");
@@ -383,7 +387,7 @@ fn the_rare_paths_of_the_arbiters_bundle() {
         &root,
         &json!({"round:quote-check|q:0094@1": {"kind": "round", "unit": "quote-check|q:0094"}}),
     );
-    let spec = root.join("specs/500-f/spec.md");
+    let spec = root.join("specs/open/features/500-f/spec.md");
     std::fs::set_permissions(&spec, std::os::unix::fs::PermissionsExt::from_mode(0o000)).unwrap();
     let failed = bundle_cli(
         &root,
@@ -403,14 +407,17 @@ fn a_trigger_naming_a_feature_or_task_it_cannot_resolve_is_refused_naming_the_fo
     let o = root.join("out").to_string_lossy().into_owned();
     for (trigger, said) in [
         (
-            "round:spec-fidelity|plan:specs/500-f#T1@3",
+            "round:spec-fidelity|plan:specs/open/features/500-f#T1@3",
             "names no feature",
         ),
         (
             "round:spec-fidelity|plan:500-f#T377@3",
             "names no task of 500-f",
         ),
-        ("round:spec-fidelity|specs/500-f#1@3", "names no feature"),
+        (
+            "round:spec-fidelity|specs/open/features/500-f#1@3",
+            "names no feature",
+        ),
         (
             "ask:501-elsewhere",
             "names feature 501, which 0 directories",
@@ -434,7 +441,7 @@ fn a_trigger_naming_a_feature_or_task_it_cannot_resolve_is_refused_naming_the_fo
         &[
             "--batch",
             "--triggers",
-            "round:spec-fidelity|plan:specs/500-f#T1@3",
+            "round:spec-fidelity|plan:specs/open/features/500-f#T1@3",
             "--out",
             &o,
         ],
@@ -487,7 +494,7 @@ fn a_red_gate_trigger_no_guard_owes_is_refused_naming_the_owed_ones() {
     owed(&root, &json!({}));
     put(
         &root,
-        "specs/500-f/arbiter.jsonl",
+        "specs/open/features/500-f/arbiter.jsonl",
         &format!(
             "{}\n",
             json!({"trigger": "red-gate@2026-11-27T09:39:13Z", "ruling": "continue"})
@@ -515,7 +522,7 @@ fn a_round_trigger_naming_a_feature_is_bundled_there_with_no_active_feature() {
     let r = bundle_cli(&root, &["round:building-review|500-f@3", "--out", &o]);
     assert_eq!(r.code, 0, "{}", r.stderr);
     let manifest = std::fs::read_to_string(root.join("out/MANIFEST.md")).unwrap();
-    assert!(manifest.contains("from specs/500-f"), "{manifest}");
+    assert!(manifest.contains("from specs/open/features/500-f"),);
 }
 
 // A plan round's trigger naming a task that the map moved is read in the feature it moved to, its old directory gone; a spec round's,
@@ -523,7 +530,10 @@ fn a_round_trigger_naming_a_feature_is_bundled_there_with_no_active_feature() {
 #[test]
 fn a_plan_round_naming_a_moved_task_is_read_in_its_new_feature() {
     let root = l7r_os::tempdir::TempDir::new("bundle-moved");
-    for d in ["specs/489-next", "specs/413-money"] {
+    for d in [
+        "specs/open/features/489-next",
+        "specs/open/features/413-money",
+    ] {
         std::fs::create_dir_all(root.join(d)).unwrap();
     }
     put(
@@ -537,11 +547,11 @@ fn a_plan_round_naming_a_moved_task_is_read_in_its_new_feature() {
     );
     assert_eq!(
         trigger_feature_dir(&root, "round:plan-review|plan:477-lane#T241@3"),
-        Some(root.join("specs/489-next"))
+        Some(root.join("specs/open/features/489-next"))
     );
     assert_eq!(
         trigger_feature_dir(&root, "round:spec-fidelity|413-money#1@6"),
-        Some(root.join("specs/413-money"))
+        Some(root.join("specs/open/features/413-money"))
     );
     assert_eq!(
         trigger_feature_dir(&root, "round:plan-review|plan:477-lane#T5@3"),

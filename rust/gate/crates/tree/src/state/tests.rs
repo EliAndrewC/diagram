@@ -179,7 +179,7 @@ fn the_command_line_answers_and_refuses() {
 #[test]
 fn a_second_red_gate_names_the_landing_it_tripped() {
     let (_dir, dir) = repo("red-home");
-    std::fs::create_dir_all(dir.join("specs/461-x")).unwrap();
+    std::fs::create_dir_all(dir.join("specs/open/features/461-x")).unwrap();
     let owed = common(&dir).join("arbiter-owed.json");
     let landing = Run {
         feature: "461-x".to_owned(),

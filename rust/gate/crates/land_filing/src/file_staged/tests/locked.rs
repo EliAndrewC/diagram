@@ -50,13 +50,21 @@ fn a_filing_holds_the_clone_s_commit_lock_while_it_runs() {
 fn the_clone_goes_back_to_its_commit_over_untracked_copies_of_its_own_files() {
     let w = World::new("file-staged-back", STAGED);
     let tip = w.rev(STAGING);
-    put(&w.root, "specs/482-new/request.md", "# Request\n");
+    put(
+        &w.root,
+        "specs/open/features/482-new/request.md",
+        "# Request\n",
+    );
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "482: request.md"]);
     let head = w.rev("HEAD");
     // the stopped merge's leftovers: the clone at staging's tip, the held draft on disk, untracked
     git(&w.root, &["checkout", "-q", "--detach", &tip]);
-    put(&w.root, "specs/482-new/request.md", "# Request\n");
+    put(
+        &w.root,
+        "specs/open/features/482-new/request.md",
+        "# Request\n",
+    );
     // beside it, a draft the commit has nothing of, and one whose name holds a line end, which git's lists cannot ask: both are left
     let drafts = ["a-draft.md", "two\nlines.md"];
     drafts.map(|d| put(&w.root, d, "draft\n"));
@@ -67,11 +75,16 @@ fn the_clone_goes_back_to_its_commit_over_untracked_copies_of_its_own_files() {
     assert_eq!(git(&w.root, &["status", "--porcelain"]), "");
     // a file in the way that is not the commit's own text is another writer's: kept, the checkout's refusal said
     git(&w.root, &["checkout", "-q", "--detach", &tip]);
-    put(&w.root, "specs/482-new/request.md", "# Another writer's\n");
+    put(
+        &w.root,
+        "specs/open/features/482-new/request.md",
+        "# Another writer's\n",
+    );
     let why = onto(&w.root, &tip, &head).unwrap_err();
     assert!(why.contains("would be overwritten"), "{why}");
     assert_eq!(w.rev("HEAD"), tip);
-    let kept = std::fs::read_to_string(w.root.join("specs/482-new/request.md")).unwrap();
+    let kept =
+        std::fs::read_to_string(w.root.join("specs/open/features/482-new/request.md")).unwrap();
     assert_eq!(kept, "# Another writer's\n");
 }
 
@@ -82,18 +95,29 @@ fn a_copy_of_its_own_file_that_cannot_be_removed_is_said() {
     use std::os::unix::fs::PermissionsExt;
     let w = World::new("file-staged-back-stuck", STAGED);
     let tip = w.rev(STAGING);
-    put(&w.root, "specs/482-new/request.md", "# Request\n");
+    put(
+        &w.root,
+        "specs/open/features/482-new/request.md",
+        "# Request\n",
+    );
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "482: request.md"]);
     let head = w.rev("HEAD");
     git(&w.root, &["checkout", "-q", "--detach", &tip]);
-    put(&w.root, "specs/482-new/request.md", "# Request\n");
-    let dir = w.root.join("specs/482-new");
+    put(
+        &w.root,
+        "specs/open/features/482-new/request.md",
+        "# Request\n",
+    );
+    let dir = w.root.join("specs/open/features/482-new");
     let mode = |m| std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(m)).unwrap();
     mode(0o555);
     let why = onto(&w.root, &tip, &head);
     mode(0o755);
     let why = why.unwrap_err();
-    assert!(why.starts_with("specs/482-new/request.md: "), "{why}");
+    assert!(
+        why.starts_with("specs/open/features/482-new/request.md: "),
+        "{why}"
+    );
     assert_eq!(w.rev("HEAD"), tip);
 }

@@ -19,7 +19,7 @@ fn world(tag: &str) -> World {
 
 fn based(w: World) -> World {
     commit(&w.root, "Makefile", ASK);
-    commit(&w.root, "specs/461-x/spec.md", "spec\n");
+    commit(&w.root, "specs/open/features/461-x/spec.md", "spec\n");
     for r in [STAGING, DEVELOP, MAIN] {
         git(&w.root, &["update-ref", r, "HEAD"]);
     }
@@ -78,7 +78,8 @@ fn a_task_ejected_red_twice_by_the_tier_is_held_for_the_arbiter_with_no_second_r
     let one = repairs[0]["attempt"].as_str().unwrap();
     let two = held["attempt"].as_str().unwrap();
     assert_ne!(one, two);
-    let words = format!("SUBJECT=lane-461-T02 FILES={one} {two} spec=461-x dir=specs/461-x");
+    let words =
+        format!("SUBJECT=lane-461-T02 FILES={one} {two} spec=461-x dir=specs/open/features/461-x");
     assert!(asked.contains(&words), "{asked}");
     // one owed line for the hold, naming the trigger and the bundle
     let owed: Vec<Value> = lines(&w.common)

@@ -38,7 +38,7 @@ fn a_task_started_is_marked_named_and_logged() {
     assert!(mark.starts_with(&head), "{mark}");
     assert_eq!(
         std::fs::read_to_string(root.join(".tooling/feature.json")).unwrap(),
-        "{\n  \"feature_directory\": \"specs/9001-x\"\n}\n"
+        "{\n  \"feature_directory\": \"specs/open/features/9001-x\"\n}\n"
     );
     // no `.specify` directory is made: the pointer's one home is `.tooling`
     assert!(!root.join(".specify").exists());
@@ -51,7 +51,7 @@ fn a_task_started_is_marked_named_and_logged() {
         Some(tail.as_str())
     );
     // by path, from below the root, the tree read where the wrapper did not say
-    let by_path = format!("{}/", root.join("specs/9001-x").display());
+    let by_path = format!("{}/", root.join("specs/open/features/9001-x").display());
     let again = cli(&words(&[&by_path, "T02"]), &root);
     assert_eq!(again.code, 0, "{}", again.stderr);
     assert_eq!(
@@ -72,8 +72,16 @@ fn a_held_feature_s_task_is_refused_and_a_raise_keeps_what_was_printed() {
     let whole = ["9001".to_owned()];
     l7r_lane::pool_hold::set_as(&root.join(".git"), &whole, ("it waits", "u"), (None, &on))
         .unwrap();
-    put(&root, "specs/9003-y/spec.md", "**Status**: In progress\n");
-    put(&root, "specs/9003-y/tasks.md", "- [ ] T01 a\n");
+    put(
+        &root,
+        "specs/open/features/9003-y/spec.md",
+        "**Status**: In progress\n",
+    );
+    put(
+        &root,
+        "specs/open/features/9003-y/tasks.md",
+        "- [ ] T01 a\n",
+    );
     let held = cli_with(&words(&["9001", "T01"]), &root, &env);
     assert_eq!(held.code, 2);
     assert!(held
@@ -81,10 +89,10 @@ fn a_held_feature_s_task_is_refused_and_a_raise_keeps_what_was_printed() {
         .contains("is ON HOLD until feature 9003 is done"));
     assert!(!root.join(".git/task-marks").exists());
     // an unreadable plan raises before anything is written
-    std::fs::write(root.join("specs/9001-x/plan.md"), [0xff]).unwrap();
+    std::fs::write(root.join("specs/open/features/9001-x/plan.md"), [0xff]).unwrap();
     assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &env).code, 1);
     // `.tooling` a file: the mark written, then the raise
-    std::fs::remove_file(root.join("specs/9001-x/plan.md")).unwrap();
+    std::fs::remove_file(root.join("specs/open/features/9001-x/plan.md")).unwrap();
     assert_eq!(
         l7r_lane::pool_hold::clear(&root.join(".git"), &whole),
         whole
@@ -114,7 +122,7 @@ fn a_phase_task_holds_its_old_code_and_another_task_clears_it() {
     );
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T01 the frame\n      phase: water_frame\n      old-code: scripts/*.py\n- [ ] T02 other\n",
     );
     let said = cli_with(&words(&["9001", "T01"]), &root, &env);
@@ -133,16 +141,16 @@ fn a_phase_task_holds_its_old_code_and_another_task_clears_it() {
     // the sources' raise after the mark: what was printed is kept
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T01 x\n      phase: water_frame\n      old-code: /abs\n",
     );
     let raised = cli_with(&words(&["9001", "T01"]), &root, &env);
     assert_eq!(raised.code, 1);
     assert!(raised.stdout.contains("is the active task"));
     // no tasks.md: no block, no hold
-    std::fs::remove_file(root.join("specs/9001-x/tasks.md")).unwrap();
+    std::fs::remove_file(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
     assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &env).code, 0);
-    std::fs::write(root.join("specs/9001-x/tasks.md"), [0xff]).unwrap();
+    std::fs::write(root.join("specs/open/features/9001-x/tasks.md"), [0xff]).unwrap();
     assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &env).code, 1);
 }
 
@@ -198,7 +206,7 @@ fn a_task_that_is_not_performance_work_waits_for_an_open_one() {
     // a `[perf]` quoted in the prose of T01 marks nothing, T02's tag after its id does
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T01 the first, a [perf] tag quoted\n- [ ] T02 [perf] the faster gate\n- [x] T09 done\n",
     );
     let refused = cli_with(&words(&["9001", "T01"]), &root, &env);
@@ -257,7 +265,7 @@ fn perf_1_s_checklist_and_another_active_feature_count_too() {
     // the mark that PERF=1 leaves: the checklist heading in the task's plan section
     put(
         &root,
-        "specs/9001-x/plan.md",
+        "specs/open/features/9001-x/plan.md",
         &format!(
             "{}### T03 Performance checklist (prompts)\n",
             crate::tests::plan(&["T01", "T02", "T03"])
@@ -272,14 +280,18 @@ fn perf_1_s_checklist_and_another_active_feature_count_too() {
     );
     put(
         &root,
-        "specs/9001-x/plan.md",
+        "specs/open/features/9001-x/plan.md",
         &crate::tests::plan(&["T01", "T02", "T03"]),
     );
     // a feature started in this clone, not set down since, holding one: named, of its own feature
-    put(&root, "specs/9002-y/spec.md", "**Status**: In progress\n");
     put(
         &root,
-        "specs/9002-y/tasks.md",
+        "specs/open/features/9002-y/spec.md",
+        "**Status**: In progress\n",
+    );
+    put(
+        &root,
+        "specs/open/features/9002-y/tasks.md",
         "- [ ] T05 [perf] split the suite\n",
     );
     put(
@@ -330,7 +342,7 @@ fn a_parked_stage_s_task_is_refused_until_the_gm_s_words_resume_it() {
     put(&root, "rust/parked/src/homesteads.rs", "");
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T30 phase: homesteads - every household seated\n- [ ] T31 [perf] the faster gate\n- [ ] T29 phase: seat - the seat\n",
     );
     // the stop comes first: no PERF_LATER_OK is asked of a parked stage's task
@@ -393,7 +405,7 @@ fn a_resume_the_record_cannot_keep_is_raised_naming_the_record() {
     put(&root, "rust/parked/src/homesteads.rs", "");
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T30 phase: homesteads - every household seated\n",
     );
     // the record's path is a directory, so its append fails
@@ -427,7 +439,7 @@ fn a_start_below_the_scheduling_policy_s_class_pick_is_refused_naming_it() {
     let env = env_of(&[("L7R_GATE_TREE", &tree)]);
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T01 the plain one\n- [ ] T02 [bugfix] the wrong count\n",
     );
     let refused = cli_with(&words(&["9001", "T01"]), &root, &env);
@@ -463,7 +475,7 @@ fn a_start_of_the_task_its_own_tree_is_held_for_is_not_ranked_again() {
     let tree = root.to_string_lossy().into_owned();
     let env = env_of(&[("L7R_GATE_TREE", &tree)]);
     let boxes = "- [ ] T01 the plain one\n- [ ] T02 [bugfix] the wrong count\n- [ ] T03 another\n";
-    put(&root, "specs/9001-x/tasks.md", boxes);
+    put(&root, "specs/open/features/9001-x/tasks.md", boxes);
     let common = root.join(".git");
     let hold = |at: &str, feature: &str, tasks: &[&str]| {
         let held = Tree {

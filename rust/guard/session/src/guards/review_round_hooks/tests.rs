@@ -17,11 +17,15 @@ const NO_ACTIVE: &str = "";
 pub(super) fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
     l7r_os::log::quiet();
     let d = l7r_os::tempdir::TempDir::new(&format!("guard-round-{tag}"));
-    std::fs::create_dir_all(d.join("specs/301-x")).unwrap();
-    std::fs::create_dir_all(d.join("specs/302-y")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/301-x")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/302-y")).unwrap();
     std::fs::create_dir_all(d.join(".git")).unwrap();
-    std::fs::write(d.join("specs/301-x/spec.md"), "# 301\n\nFR-001 stands.\n").unwrap();
-    std::fs::write(d.join("specs/302-y/spec.md"), "# 302\n\n## Review history\n\n- Round 1, `spec-fidelity`: CHANGES REQUIRED, an item.\n\n## After\n\nmore\n").unwrap();
+    std::fs::write(
+        d.join("specs/open/features/301-x/spec.md"),
+        "# 301\n\nFR-001 stands.\n",
+    )
+    .unwrap();
+    std::fs::write(d.join("specs/open/features/302-y/spec.md"), "# 302\n\n## Review history\n\n- Round 1, `spec-fidelity`: CHANGES REQUIRED, an item.\n\n## After\n\nmore\n").unwrap();
     let held = d.canonicalize().unwrap();
     d.hold(held)
 }
@@ -52,7 +56,7 @@ pub(super) fn ruled(d: &Path, rows: &[&str]) {
     std::fs::create_dir_all(d.join(".tooling")).unwrap();
     std::fs::write(
         d.join(".tooling/feature.json"),
-        r#"{"feature_directory": "specs/301-x"}"#,
+        r#"{"feature_directory": "specs/open/features/301-x"}"#,
     )
     .unwrap();
     let lines: String = rows
@@ -62,7 +66,7 @@ pub(super) fn ruled(d: &Path, rows: &[&str]) {
             json!({"trigger": t, "ruling": v}).to_string() + "\n"
         })
         .collect();
-    std::fs::write(d.join("specs/301-x/arbiter.jsonl"), lines).unwrap();
+    std::fs::write(d.join("specs/open/features/301-x/arbiter.jsonl"), lines).unwrap();
 }
 
 pub(super) fn plain(d: &Path) -> Ctx {
@@ -176,19 +180,22 @@ fn what_passes_untouched() {
     let c = plain(&d);
     assert!(dispatch("settlement-review", "x", "", &d, &c).is_none());
     assert_eq!(
-        spec("MODE 4: PLAN REVIEW of specs/301-x", &d, &c).rule,
+        spec("MODE 4: PLAN REVIEW of specs/open/features/301-x", &d, &c).rule,
         "other-mode"
     );
     assert_eq!(
-        spec("MODE 1: EXCEPTION CHECK specs/301-x", &d, &c).rule,
+        spec("MODE 1: EXCEPTION CHECK specs/open/features/301-x", &d, &c).rule,
         "other-mode"
     );
-    assert_eq!(spec("MODE 2 of specs/999-none", &d, &c).rule, "no-feature");
+    assert_eq!(
+        spec("MODE 2 of specs/open/features/999-none", &d, &c).rule,
+        "no-feature"
+    );
     assert_eq!(
         spec("MODE 2 of nothing", &d, &c).detail,
         "no feature named by its number in the prompt"
     );
-    let outside = json!({"tool_input": {"subagent_type": "spec-fidelity", "prompt": "MODE 2 of specs/301-x"}});
+    let outside = json!({"tool_input": {"subagent_type": "spec-fidelity", "prompt": "MODE 2 of specs/open/features/301-x"}});
     assert_eq!(
         verdict(&outside, "Agent", "", &c).unwrap().rule,
         "no-feature"
@@ -201,9 +208,12 @@ fn the_first_dispatch_snapshots_and_a_history_says_so() {
     // Asserts LATER_ROUND_READS_DIFF.snapshot_base.
     let d = world("first");
     let c = plain(&d);
-    assert_eq!(spec("MODE 2 of specs/301-x", &d, &c).rule, "first-round");
+    assert_eq!(
+        spec("MODE 2 of specs/open/features/301-x", &d, &c).rule,
+        "first-round"
+    );
     assert!(d.join(".git/review-round/301-x/snapshot/spec.md").is_file());
-    let o = spec("MODE 2 of specs/302-y", &d, &c);
+    let o = spec("MODE 2 of specs/open/features/302-y", &d, &c);
     assert_eq!(o.rule, "history-without-snapshot");
     assert!(rewrite_of(&o).is_none());
     assert!(
@@ -221,30 +231,30 @@ fn a_later_round_is_rewritten_with_the_diff_and_the_verdict() {
     // Asserts LATER_ROUND_READS_DIFF.routed_to_verify.
     let d = world("later");
     let c = plain(&d);
-    spec("MODE 2 of specs/301-x", &d, &c);
+    spec("MODE 2 of specs/open/features/301-x", &d, &c);
     std::fs::write(
-        d.join("specs/301-x/spec.md"),
+        d.join("specs/open/features/301-x/spec.md"),
         "# 301\n\nFR-001 stands.\nFR-002 added.\n",
     )
     .unwrap();
-    std::fs::write(d.join("specs/301-x/new.md"), "brand new\n").unwrap();
+    std::fs::write(d.join("specs/open/features/301-x/new.md"), "brand new\n").unwrap();
     let tr = subagent(
         &d,
         "agent-1.jsonl",
-        "MODE 2 of specs/301-x",
+        "MODE 2 of specs/open/features/301-x",
         "1. vague.\n\n**CHANGES REQUIRED**",
         1000,
     );
     subagent(
         &d,
         "agent-2.jsonl",
-        "MODE 2 of specs/303-z; sibling specs/301-x",
+        "MODE 2 of specs/open/features/303-z; sibling specs/open/features/301-x",
         "SIBLING\n**FAITHFUL**",
         2000,
     );
     let o = dispatch(
         "spec-fidelity",
-        "MODE 3 round 2 of specs/301-x",
+        "MODE 3 round 2 of specs/open/features/301-x",
         &tr,
         &d,
         &c,
@@ -263,7 +273,9 @@ fn a_later_round_is_rewritten_with_the_diff_and_the_verdict() {
             && sent.contains("+brand new")
     );
     assert!(sent.contains("1. vague.") && sent.contains("VERBATIM") && !sent.contains("SIBLING"));
-    assert!(sent.ends_with("=== The session's prompt follows ===\nMODE 3 round 2 of specs/301-x"));
+    assert!(sent.ends_with(
+        "=== The session's prompt follows ===\nMODE 3 round 2 of specs/open/features/301-x"
+    ));
     assert_eq!(
         (v["subagent_type"].as_str(), v["description"].as_str()),
         (Some("spec-fidelity-verify"), Some("x"))
@@ -272,7 +284,14 @@ fn a_later_round_is_rewritten_with_the_diff_and_the_verdict() {
         std::fs::read_to_string(round_file(&d, "301-x")).unwrap(),
         "2\n"
     );
-    let next = dispatch("spec-fidelity-verify", "by hand specs/301-x", &tr, &d, &c).unwrap();
+    let next = dispatch(
+        "spec-fidelity-verify",
+        "by hand specs/open/features/301-x",
+        &tr,
+        &d,
+        &c,
+    )
+    .unwrap();
     assert!(rewritten(&next)["prompt"]
         .as_str()
         .unwrap()
@@ -284,18 +303,32 @@ fn the_verdict_decides_the_round() {
     // Asserts LATER_ROUND_READS_DIFF.pass_restarted.
     let d = world("verdicts");
     let c = plain(&d);
-    spec("MODE 2 of specs/301-x", &d, &c);
+    spec("MODE 2 of specs/open/features/301-x", &d, &c);
     let tr = subagent(
         &d,
         "agent-1.jsonl",
-        "MODE 2 of specs/301-x",
+        "MODE 2 of specs/open/features/301-x",
         "no substance\n**Verdict: NOT-REVIEWABLE.**",
         1000,
     );
-    let o = dispatch("spec-fidelity", "MODE 2 of specs/301-x", &tr, &d, &c).unwrap();
+    let o = dispatch(
+        "spec-fidelity",
+        "MODE 2 of specs/open/features/301-x",
+        &tr,
+        &d,
+        &c,
+    )
+    .unwrap();
     assert_eq!(o.rule, "first-reading-after-not-reviewable");
     std::fs::write(round_file(&d, "301-x"), "3\n").unwrap();
-    let same = dispatch("spec-fidelity", "MODE 2 of specs/301-x", &tr, &d, &c).unwrap();
+    let same = dispatch(
+        "spec-fidelity",
+        "MODE 2 of specs/open/features/301-x",
+        &tr,
+        &d,
+        &c,
+    )
+    .unwrap();
     assert!(rewritten(&same)["prompt"]
         .as_str()
         .unwrap()
@@ -307,7 +340,14 @@ fn the_verdict_decides_the_round() {
         "ok\n\n## FAITHFUL",
         3000,
     );
-    let o = dispatch("spec-fidelity", "MODE 3 of specs/301-x", &tr2, &d, &c).unwrap();
+    let o = dispatch(
+        "spec-fidelity",
+        "MODE 3 of specs/open/features/301-x",
+        &tr2,
+        &d,
+        &c,
+    )
+    .unwrap();
     assert!(rewritten(&o)["prompt"]
         .as_str()
         .unwrap()
@@ -319,16 +359,23 @@ fn the_verdict_decides_the_round() {
     let silent = subagent(
         &d,
         "agent-4.jsonl",
-        "MODE 3 of specs/301-x",
+        "MODE 3 of specs/open/features/301-x",
         "no word here",
         4000,
     );
     std::fs::write(
-        d.join("specs/301-x/spec.md"),
+        d.join("specs/open/features/301-x/spec.md"),
         "# 301\n\n## Review history\n\n- spec-fidelity FAITHFUL\n",
     )
     .unwrap();
-    assert!(dispatch("spec-fidelity", "MODE 3 of specs/301-x", &silent, &d, &c).is_some());
+    assert!(dispatch(
+        "spec-fidelity",
+        "MODE 3 of specs/open/features/301-x",
+        &silent,
+        &d,
+        &c
+    )
+    .is_some());
 }
 
 #[test]
@@ -336,19 +383,26 @@ fn the_history_is_the_fallback_and_nothing_is_said_as_much() {
     // Asserts LATER_ROUND_READS_DIFF.verdict_recovered.
     let d = world("history");
     let c = plain(&d);
-    spec("MODE 2 of specs/302-y", &d, &c);
-    let o = spec("MODE 3 of specs/302-y", &d, &c);
+    spec("MODE 2 of specs/open/features/302-y", &d, &c);
+    let o = spec("MODE 3 of specs/open/features/302-y", &d, &c);
     assert!(rewritten(&o)["prompt"]
         .as_str()
         .unwrap()
         .contains("as the SESSION recorded it"));
-    spec("MODE 2 of specs/301-x", &d, &c);
-    let bare = spec("MODE 3 of specs/301-x", &d, &c);
+    spec("MODE 2 of specs/open/features/301-x", &d, &c);
+    let bare = spec("MODE 3 of specs/open/features/301-x", &d, &c);
     assert!(rewritten(&bare)["prompt"]
         .as_str()
         .unwrap()
         .contains("No previous verdict could be recovered"));
-    assert!(dispatch("spec-fidelity", "MODE 3 of specs/301-x", "/no.txt", &d, &c).is_some());
+    assert!(dispatch(
+        "spec-fidelity",
+        "MODE 3 of specs/open/features/301-x",
+        "/no.txt",
+        &d,
+        &c
+    )
+    .is_some());
 }
 
 #[test]
@@ -358,8 +412,8 @@ fn an_old_value_refuses_the_round_before_it_is_spent() {
     // Asserts STALE_TERMS_SEARCHED.reason_passes.
     let d = world("stale");
     let c = ctx(&d, "2\nthe rendered lines", NO_ACTIVE);
-    spec("MODE 2 of specs/301-x", &d, &c);
-    let o = spec("MODE 3 of specs/301-x", &d, &c);
+    spec("MODE 2 of specs/open/features/301-x", &d, &c);
+    let o = spec("MODE 3 of specs/open/features/301-x", &d, &c);
     assert_eq!(o.rule, "stale-terms");
     assert!(refused(&o, "the rendered lines") && refused(&o, "then dispatch again"));
     assert!(refused(
@@ -371,11 +425,11 @@ fn an_old_value_refuses_the_round_before_it_is_spent() {
         "1\n"
     );
     assert!(refused(
-        &spec("MODE 3 of specs/301-x STALE_TERMS_OK", &d, &c),
+        &spec("MODE 3 of specs/open/features/301-x STALE_TERMS_OK", &d, &c),
         "with no reason"
     ));
     let o = spec(
-        "MODE 3 of specs/301-x STALE_TERMS_OK=\"it describes the proposal\"",
+        "MODE 3 of specs/open/features/301-x STALE_TERMS_OK=\"it describes the proposal\"",
         &d,
         &c,
     );
@@ -389,10 +443,14 @@ fn the_escape_refreshes_the_snapshot_and_needs_a_reason() {
     let d = world("escape");
     let c = plain(&d);
     assert!(refused(
-        &spec("MODE 3 of specs/301-x REVIEW_ROUND_OK", &d, &c),
+        &spec(
+            "MODE 3 of specs/open/features/301-x REVIEW_ROUND_OK",
+            &d,
+            &c
+        ),
         "with no reason"
     ));
-    let esc = "MODE 3 of specs/301-x REVIEW_ROUND_OK=\"restructured, read it whole\"";
+    let esc = "MODE 3 of specs/open/features/301-x REVIEW_ROUND_OK=\"restructured, read it whole\"";
     assert_eq!(spec(esc, &d, &c).rule, "review-round-ok");
     assert!(d.join(".git/review-round/301-x/snapshot/spec.md").is_file());
     assert_eq!(
@@ -402,7 +460,7 @@ fn the_escape_refreshes_the_snapshot_and_needs_a_reason() {
     let tr = subagent(
         &d,
         "agent-1.jsonl",
-        "MODE 2 of specs/301-x",
+        "MODE 2 of specs/open/features/301-x",
         "**FAITHFUL**",
         1000,
     );
@@ -421,7 +479,7 @@ fn the_escape_refreshes_the_snapshot_and_needs_a_reason() {
     );
     assert_eq!(
         spec(
-            "MODE 3 of specs/999-none REVIEW_ROUND_OK=\"a whole read of it\"",
+            "MODE 3 of specs/open/features/999-none REVIEW_ROUND_OK=\"a whole read of it\"",
             &d,
             &c
         )
@@ -438,7 +496,7 @@ fn the_answers_and_the_command_line() {
     let c = plain(&d);
     let e = Event {
         name: "PreToolUse".to_owned(),
-        input: json!({"tool_name": "Agent", "tool_input": {"subagent_type": "spec-fidelity", "prompt": "MODE 2 of specs/301-x"}}),
+        input: json!({"tool_name": "Agent", "tool_input": {"subagent_type": "spec-fidelity", "prompt": "MODE 2 of specs/open/features/301-x"}}),
     };
     let first = answer(&e, &Session::from_input(&e.input), &d.to_string_lossy(), &c);
     assert!(matches!(&first[..], [Answer::OnPass(_)]), "{first:?}");
@@ -490,11 +548,11 @@ fn the_answers_and_the_command_line() {
 fn the_transcripts_odd_shapes_are_read_past() {
     let d = world("odd");
     let c = plain(&d);
-    spec("MODE 2 of specs/301-x", &d, &c);
+    spec("MODE 2 of specs/open/features/301-x", &d, &c);
     let tr = subagent(
         &d,
         "agent-1.jsonl",
-        "MODE 2 of specs/301-x",
+        "MODE 2 of specs/open/features/301-x",
         "**CHANGES REQUIRED** really",
         1000,
     );
@@ -509,7 +567,14 @@ fn the_transcripts_odd_shapes_are_read_past() {
     std::fs::write(sub.join("agent-8.jsonl"), "not json first\n").unwrap();
     std::fs::write(sub.join("agent-9.jsonl"), "{}\n").unwrap();
     std::fs::write(sub.join("other.txt"), "x").unwrap();
-    let o = dispatch("spec-fidelity", "MODE 3 of specs/301-x", &tr, &d, &c).unwrap();
+    let o = dispatch(
+        "spec-fidelity",
+        "MODE 3 of specs/open/features/301-x",
+        &tr,
+        &d,
+        &c,
+    )
+    .unwrap();
     assert!(rewritten(&o)["prompt"].as_str().unwrap().contains("really"));
 }
 
@@ -517,13 +582,16 @@ fn the_transcripts_odd_shapes_are_read_past() {
 fn the_snapshot_walks_directories_and_a_missing_spec_is_no_history() {
     let d = world("walk");
     let c = plain(&d);
-    std::fs::remove_file(d.join("specs/301-x/spec.md")).unwrap();
-    std::fs::create_dir_all(d.join("specs/301-x/deep")).unwrap();
-    std::fs::create_dir_all(d.join("specs/301-x/__pycache__")).unwrap();
-    std::fs::write(d.join("specs/301-x/deep/a.md"), "x").unwrap();
-    std::fs::write(d.join("specs/301-x/__pycache__/b.py"), "x").unwrap();
-    std::fs::write(d.join("specs/301-x/skipped.bin"), "x").unwrap();
-    assert_eq!(spec("MODE 2 of specs/301-x", &d, &c).rule, "first-round");
+    std::fs::remove_file(d.join("specs/open/features/301-x/spec.md")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/301-x/deep")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/301-x/__pycache__")).unwrap();
+    std::fs::write(d.join("specs/open/features/301-x/deep/a.md"), "x").unwrap();
+    std::fs::write(d.join("specs/open/features/301-x/__pycache__/b.py"), "x").unwrap();
+    std::fs::write(d.join("specs/open/features/301-x/skipped.bin"), "x").unwrap();
+    assert_eq!(
+        spec("MODE 2 of specs/open/features/301-x", &d, &c).rule,
+        "first-round"
+    );
     let snap = d.join(".git/review-round/301-x/snapshot");
     assert!(
         snap.join("deep/a.md").is_file()
@@ -537,13 +605,13 @@ fn an_escape_after_a_faithful_history_starts_a_new_pass() {
     let d = world("hist-esc");
     let c = plain(&d);
     std::fs::write(
-        d.join("specs/302-y/spec.md"),
+        d.join("specs/open/features/302-y/spec.md"),
         "## Review history\n\n- round 2, FAITHFUL\n",
     )
     .unwrap();
     assert_eq!(
         spec(
-            "MODE 3 of specs/302-y REVIEW_ROUND_OK=\"a whole read of it\"",
+            "MODE 3 of specs/open/features/302-y REVIEW_ROUND_OK=\"a whole read of it\"",
             &d,
             &c
         )
@@ -576,10 +644,13 @@ fn inside_a_repository_the_clone_is_its_top_level() {
 fn a_round_taken_in_a_linked_worktree_is_the_clones() {
     let d = world("linked");
     let (clone, tree) = l7r_os::testkit::held_linked_worktree(&d);
-    std::fs::create_dir_all(tree.join("specs/301-x")).unwrap();
-    std::fs::write(tree.join("specs/301-x/spec.md"), "# 301\n").unwrap();
+    std::fs::create_dir_all(tree.join("specs/open/features/301-x")).unwrap();
+    std::fs::write(tree.join("specs/open/features/301-x/spec.md"), "# 301\n").unwrap();
     let c = plain(&tree);
-    assert_eq!(spec("MODE 2 of specs/301-x", &tree, &c).rule, "first-round");
+    assert_eq!(
+        spec("MODE 2 of specs/open/features/301-x", &tree, &c).rule,
+        "first-round"
+    );
     assert!(clone
         .join(".git/review-round/301-x/snapshot/spec.md")
         .is_file());
@@ -605,8 +676,8 @@ fn in_the_develop_branch_layout_a_round_is_the_main_checkouts() {
         let t = d.join(l7r_text::layout::WORKTREES).join(role);
         let gd = common.join("worktrees").join(role);
         std::fs::create_dir_all(&gd).unwrap();
-        std::fs::create_dir_all(t.join("specs/301-x")).unwrap();
-        std::fs::write(t.join("specs/301-x/spec.md"), "# 301\n").unwrap();
+        std::fs::create_dir_all(t.join("specs/open/features/301-x")).unwrap();
+        std::fs::write(t.join("specs/open/features/301-x/spec.md"), "# 301\n").unwrap();
         std::fs::write(gd.join("commondir"), "../..\n").unwrap();
         std::fs::write(
             t.join(".git"),
@@ -624,7 +695,12 @@ fn in_the_develop_branch_layout_a_round_is_the_main_checkouts() {
     };
     l7r_text::builder_pool::write(&common, &[entry]).unwrap();
     assert_eq!(
-        spec("MODE 2 of specs/301-x", &coord, &plain(&coord)).rule,
+        spec(
+            "MODE 2 of specs/open/features/301-x",
+            &coord,
+            &plain(&coord)
+        )
+        .rule,
         "first-round"
     );
     assert!(common.join("review-round/301-x/snapshot/spec.md").is_file());

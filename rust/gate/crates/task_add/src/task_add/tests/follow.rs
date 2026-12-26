@@ -9,7 +9,11 @@ fn a_filing_by_a_listed_task_s_builder_joins_a_follow_run() {
     use l7r_lane::pool_hold;
     use l7r_text::builder_pool;
     let (_dir, root) = quick_repo("task-add-follow");
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 listed\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [ ] T01 listed\n",
+    );
     landed(&root);
     let common = common_of(&root);
     let names = pool_hold::run::parse("9001 T01").unwrap();
@@ -58,7 +62,7 @@ fn a_filing_by_a_listed_task_s_builder_joins_a_follow_run() {
     );
     // a filing whose caller names a listed task joins, through the whole filing; cli_wrote_by names them so,
     // its environment given here, so what this run's own caller holds changes nothing
-    let env = crate::tests::env_of(&[(super::super::PARENTS, "9001 T01")]);
+    let env = super::env_of(&[(super::super::PARENTS, "9001 T01")]);
     let joined = super::super::cli_with(&words(&["9001"]), &root, "a carried finding", &env);
     let line = "joins the end of the run list, a follow-up of 9001 T01";
     assert!(joined.stdout.contains(line), "{}", joined.stdout);
@@ -68,7 +72,7 @@ fn a_filing_by_a_listed_task_s_builder_joins_a_follow_run() {
         &root,
         "a second finding",
         &parents,
-        &crate::tests::env_of(&[]),
+        &super::env_of(&[]),
     );
     assert!(by.stdout.contains(line), "{}{}", by.stdout, by.stderr);
 }
@@ -79,12 +83,16 @@ fn a_filing_by_a_listed_task_s_builder_joins_a_follow_run() {
 fn a_filing_s_kind_is_recorded_on_the_run() {
     use l7r_lane::pool_hold;
     let (_dir, root) = quick_repo("task-add-follow-kind");
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 listed\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [ ] T01 listed\n",
+    );
     landed(&root);
     let common = common_of(&root);
     let names = pool_hold::run::parse("9001 T01").unwrap();
     pool_hold::run::set(&common, &names, ("a set", "t"), (true, 2, 10)).unwrap();
-    let env = crate::tests::env_of(&[(super::super::PARENTS, "9001 T01")]);
+    let env = super::env_of(&[(super::super::PARENTS, "9001 T01")]);
     let title = "[kind: local/tooling] a carried finding";
     let tagged = super::super::cli_with(&words(&["9001"]), &root, title, &env);
     assert!(tagged.stdout.contains("joins the end"), "{}", tagged.stdout);
@@ -107,7 +115,11 @@ fn a_filing_s_kind_is_recorded_on_the_run() {
 fn a_session_s_tooling_or_bug_filing_joins_a_run() {
     use l7r_lane::pool_hold;
     let (_dir, root) = quick_repo("task-add-session-run");
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 listed\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [ ] T01 listed\n",
+    );
     landed(&root);
     let common = common_of(&root);
     let names = pool_hold::run::parse("9001 T01").unwrap();

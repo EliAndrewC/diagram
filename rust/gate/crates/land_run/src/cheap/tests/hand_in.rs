@@ -26,7 +26,7 @@ fn staged(fx: &Fx, rel: &str, text: &str) {
 // The first pass at hand-in of `t` over the fixture's feature, onto the tree's HEAD.
 fn pass(fx: &Fx, t: &[&str]) -> Vec<String> {
     let base = git(&fx.root, &["rev-parse", "HEAD"]);
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     fx.land
         .cheap_refusals(&d, &tasks(t), NOTE, &at(&base), None)
         .unwrap()
@@ -37,7 +37,7 @@ fn pass(fx: &Fx, t: &[&str]) -> Vec<String> {
 fn every_left_column_refusal_fires_at_hand_in_with_its_fixing_command() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.push_refuses.
     let fx = fx("hand-in-left");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     put(&d, "tasks.md", "- [ ] T1 one\n- [x] T3 three\n");
     git(&fx.root, &["commit", "-qam", "T3 ticked"]);
     let base = git(&fx.root, &["rev-parse", "HEAD"]);
@@ -103,7 +103,7 @@ fn an_owed_claim_with_a_round_in_flight_is_the_lane_s_at_hand_in() {
     fx.answers.flight.borrow_mut().push("b".to_owned());
     assert!(pass(&fx, &["T1"]).is_empty());
     // ...said to the caller's list where it gives one
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     let base = git(&fx.root, &["rev-parse", "HEAD"]);
     let mut later = Vec::new();
     let stops = fx
@@ -129,7 +129,7 @@ fn the_lane_s_checks_are_quiet_at_hand_in() {
     fx.answer(&held, "rc", "1");
     fx.answer(&held, "out", "make done: refused - the tripwire holds\n");
     *fx.answers.holding.borrow_mut() = "T9 nine".to_owned();
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     let landing = fx
         .land
         .cheap_refusals(&d, &tasks(&["T1"]), NOTE, &Pass::Landing, None)
@@ -162,7 +162,11 @@ fn the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base() {
         "carry".to_owned(),
         (0, "claims-carry: 1 filed into 449-x T7\n".to_owned()),
     );
-    put(&fx.root, "specs/449-x/claims-carried.jsonl", "{}\n");
+    put(
+        &fx.root,
+        "specs/open/features/449-x/claims-carried.jsonl",
+        "{}\n",
+    );
     fx.answers.claims.borrow_mut().insert(
         "known".to_owned(),
         (0, "claims-known: recorded 1\n".to_owned()),
@@ -173,11 +177,14 @@ fn the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base() {
     assert_eq!(git(&fx.root, &["rev-parse", "HEAD"]), before);
     let status = fx.land.dirty().unwrap();
     assert!(!status.contains("review-ledger"), "{status}");
-    for path in ["specs/449-x/claims-carried.jsonl", "scripts/work.sh"] {
+    for path in [
+        "specs/open/features/449-x/claims-carried.jsonl",
+        "scripts/work.sh",
+    ] {
         has(&status, path);
     }
     // the landing's own pass files them onto staging and puts its tree back: here no staging, so put back and said
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     git(&fx.root, &["reset", "-q", "--", "scripts/work.sh"]);
     std::fs::remove_file(fx.root.join("scripts/work.sh")).unwrap();
     fx.land
@@ -187,14 +194,14 @@ fn the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base() {
     assert!(!fx.land.dirty().unwrap().contains("claims-carried.jsonl"));
     has(
         &fx.said().1,
-        "claims findings outside the change filed as a task (make land, 405 T36) - its rows in specs/449-x/claims-carried.jsonl could not be filed onto staging",
+        "claims findings outside the change filed as a task (make land, 405 T36) - its rows in specs/open/features/449-x/claims-carried.jsonl could not be filed onto staging",
     );
 }
 
 #[test]
 fn a_named_file_is_held_by_the_applied_tree_not_by_the_base() {
     let fx = fx("hand-in-named");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     let new = "rust/gate/crates/land/src/land/new.rs";
     put(
         &d,
@@ -222,9 +229,9 @@ fn a_named_file_is_held_by_the_applied_tree_not_by_the_base() {
 fn a_rust_stage_s_checklist_and_open_claims_are_asked_of_the_applied_work() {
     // Asserts RESEARCH_CLAIMS_CHECKED.phase_task_clean.
     let fx = fx("hand-in-phase");
-    let d = fx.root.join("specs/444-x");
+    let d = fx.root.join("specs/open/features/444-x");
     put(&d, "tasks.md", PHASE_TASKS);
-    let own = fx.root.join("specs/449-x");
+    let own = fx.root.join("specs/open/features/449-x");
     std::fs::copy(own.join("plan.md"), d.join("plan.md")).unwrap();
     let cleared = l7r_records::features::review_record::text(&own).unwrap();
     l7r_records::features::testkit::review(&d, cleared);
@@ -245,7 +252,7 @@ fn a_rust_stage_s_checklist_and_open_claims_are_asked_of_the_applied_work() {
     let all = stops.join("\n");
     has(
         &all,
-        "phase seat: no checklist at specs/444-x/phases/seat.md",
+        "phase seat: no checklist at specs/open/features/444-x/phases/seat.md",
     );
     has(
         &all,
@@ -282,7 +289,7 @@ fn the_checks_that_read_their_own_delta_are_handed_the_hand_in_base() {
     assert_eq!(given, vec![base.clone(); 2]);
     git(&fx.root, &["reset", "-q", "--", "scripts/work.sh"]);
     std::fs::remove_file(fx.root.join("scripts/work.sh")).unwrap();
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     fx.land
         .cheap_refusals(&d, &tasks(&["T1"]), NOTE, &Pass::Landing, None)
         .unwrap();

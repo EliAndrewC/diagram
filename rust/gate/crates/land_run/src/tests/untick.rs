@@ -10,7 +10,7 @@ use super::*;
 fn open_fix(fx: &Fx) {
     put(
         &fx.root,
-        "specs/449-x/arbiter.jsonl",
+        "specs/open/features/449-x/arbiter.jsonl",
         "{\"trigger\": \"round:x\", \"fix\": \"open\", \"tooling_fix\": \"the fix\"}\n",
     );
     git(&fx.root, &["add", "-A"]);
@@ -30,7 +30,7 @@ fn a_lane_batch_lands_past_an_open_fix() {
     has(&out, OWED_T1);
     assert!(out.ends_with("land: T1 landed, nothing ticked\n"), "{out}");
     assert_eq!(
-        std::fs::read_to_string(fx.root.join("specs/449-x/tasks.md")).unwrap(),
+        std::fs::read_to_string(fx.root.join("specs/open/features/449-x/tasks.md")).unwrap(),
         TASKS
     );
 }
@@ -54,7 +54,7 @@ fn a_hand_landing_still_asks_the_tick_s_checks() {
 #[test]
 fn a_lane_batch_s_first_pass_asks_no_tick_check() {
     let mut fx = fx("untick-first-pass");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     put(
         &d,
         "tasks.md",

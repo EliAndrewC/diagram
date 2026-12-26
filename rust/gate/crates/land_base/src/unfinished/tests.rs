@@ -31,7 +31,11 @@ fn the_printed_commands_finish_a_stopped_cherry_pick() {
     let stops = refusals(&root).unwrap();
     assert_eq!(stops.len(), 1, "{stops:?}");
     // resolved by hand, then the two commands as printed
-    put(&root, "specs/451-x/tasks.md", &with_line("T271"));
+    put(
+        &root,
+        "specs/open/features/451-x/tasks.md",
+        &with_line("T271"),
+    );
     run_printed(&stops[0], "unmerged path(s)");
     run_printed(&stops[0], "then ");
     assert_eq!(refusals(&root).unwrap(), Vec::<String>::new());
@@ -66,7 +70,10 @@ fn a_linked_worktrees_own_git_directory_is_read() {
     has(&stops[0], "a cherry-pick is in progress in ");
     has(
         &stops[0],
-        &format!("`git -C {} add -- specs/451-x/tasks.md`", tree.display()),
+        &format!(
+            "`git -C {} add -- specs/open/features/451-x/tasks.md`",
+            tree.display()
+        ),
     );
     // the clone the worktree hangs off holds none of it
     assert_eq!(refusals(&root).unwrap(), Vec::<String>::new());
@@ -89,11 +96,15 @@ fn unmerged_paths_and_staged_changes_are_refused_with_nothing_in_progress() {
     has(&stops[0], "1 path(s) unmerged in ");
     has(
         &stops[0],
-        "(specs/451-x/tasks.md) - resolve each, then `git -C ",
+        "(specs/open/features/451-x/tasks.md) - resolve each, then `git -C ",
     );
     has(&stops[1], "1 staged path(s) stand uncommitted in ");
     has(&stops[1], "(rust/held.rs) - commit them: `git -C ");
-    put(&root, "specs/451-x/tasks.md", &with_line("T271"));
+    put(
+        &root,
+        "specs/open/features/451-x/tasks.md",
+        &with_line("T271"),
+    );
     run_printed(&stops[0], "resolve each, then ");
     // unstaged as printed: an untracked file is no refusal of this check's
     run_printed(&stops[1], "(or unstage them: ");

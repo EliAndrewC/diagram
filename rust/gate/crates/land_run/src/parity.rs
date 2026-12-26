@@ -111,7 +111,7 @@ then cherry-pick into it any unpushed commits that record does not list (git -C 
         let mut dirs: Vec<String> = self
             .delta_names()?
             .iter()
-            // the feature's directory, in either layout of `specs/`, or the standalone tasks' home
+            // the feature's directory, open or closed, or the standalone tasks' home
             .filter_map(|n| l7r_records::features::lookup::holder_of(n))
             .collect();
         dirs.push(self.pointer());

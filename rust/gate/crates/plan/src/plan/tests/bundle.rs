@@ -152,7 +152,7 @@ fn a_bundle_s_one_verdict_is_each_task_s() {
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(
         root.join(".tooling/feature.json"),
-        "{\"feature_directory\": \"specs/375-x\"}",
+        "{\"feature_directory\": \"specs/open/features/375-x\"}",
     )
     .unwrap();
     std::fs::write(

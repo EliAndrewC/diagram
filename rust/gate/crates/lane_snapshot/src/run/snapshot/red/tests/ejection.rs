@@ -45,9 +45,14 @@ fn a_change_held_out_with_an_earlier_one_is_not_ejected_again() {
 
 #[test]
 fn a_refusal_s_record_files_are_those_its_rows_name() {
-    let names = "specs/461-x/notes.md\nspecs/461-x/other.md\nlib/x.rs\n";
-    let rows = strings(&["T01: owes its claims round (specs/461-x/notes.md, lib/x.rs)"]);
-    assert_eq!(record_files(names, &rows), ["specs/461-x/notes.md"]);
+    let names =
+        "specs/open/features/461-x/notes.md\nspecs/open/features/461-x/other.md\nlib/x.rs\n";
+    let rows =
+        strings(&["T01: owes its claims round (specs/open/features/461-x/notes.md, lib/x.rs)"]);
+    assert_eq!(
+        record_files(names, &rows),
+        ["specs/open/features/461-x/notes.md"]
+    );
 }
 
 #[test]

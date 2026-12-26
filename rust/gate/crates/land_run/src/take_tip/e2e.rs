@@ -22,13 +22,22 @@ macro_rules! sides {
 // mark was the blank line it put after it, before T193's new section. A piece changed only in its blank lines is no change of the
 // tree's: taken as the tip has it, T196's section dropped, T193's kept.
 const LANDINGS: [(&str, [&str; 4]); 3] = [
-    ("specs/113-x/plan.md", sides!("t113-take/plan.md")),
-    ("specs/113-x/tasks.md", sides!("t113-take/tasks.md")),
-    ("specs/196-x/plan.md", sides!("t196-take/plan.md")),
+    (
+        "specs/open/features/113-x/plan.md",
+        sides!("t113-take/plan.md"),
+    ),
+    (
+        "specs/open/features/113-x/tasks.md",
+        sides!("t113-take/tasks.md"),
+    ),
+    (
+        "specs/open/features/196-x/plan.md",
+        sides!("t196-take/plan.md"),
+    ),
 ];
 
 const LEDGER: &str = ".tooling/logs/review-ledger/2026-11.md";
-const LOG: &str = "specs/451-x/arbiter.jsonl";
+const LOG: &str = "specs/open/features/451-x/arbiter.jsonl";
 
 // The ledger rows of the tree and of the tip over the base's one: the session's `make ledger-owed` and the landing wrote rows for the
 // same passes, their `applied or filed as` cells differing, and the tree holds one more.
@@ -61,9 +70,9 @@ fn the_tree_takes_a_tip_with_its_uncommitted_work_kept() {
     let ledger = ledgers();
     let plan = "### T0 the section before\n\nT0's words.\n\n### T1 the landing's\n\nT1's words.\n\n### T2 the section after\n\nT2's words.\n";
     let mut base = vec![
-        ("specs/451-x/plan.md", plan),
+        ("specs/open/features/451-x/plan.md", plan),
         (
-            "specs/451-x/tasks.md",
+            "specs/open/features/451-x/tasks.md",
             "- [ ] T0 zero\n- [ ] T1 one\n- [ ] T2 two\n",
         ),
         (LEDGER, &ledger[0]),
@@ -82,9 +91,9 @@ fn the_tree_takes_a_tip_with_its_uncommitted_work_kept() {
     // the tree, uncommitted: the session's rows, T0's and T2's edits beside T1, a new T3
     let ours_plan = "### T0 the section before\n\nT0's words.\n\nT0's builder's new line.\n\n### T1 the landing's\n\nT1's words.\n\n### T2 the section after, reworded\n\nT2's words.\n\n### T3 a new task\n\nT3's words.\n";
     let mut ours = vec![
-        ("specs/451-x/plan.md", ours_plan),
+        ("specs/open/features/451-x/plan.md", ours_plan),
         (
-            "specs/451-x/tasks.md",
+            "specs/open/features/451-x/tasks.md",
             "- [ ] T0 zero, reworded\n- [ ] T1 one\n- [ ] T2 two, reworded\n- [ ] T3 three\n",
         ),
         (LEDGER, &ledger[1]),
@@ -103,8 +112,11 @@ fn the_tree_takes_a_tip_with_its_uncommitted_work_kept() {
     // the tip: its rows for the same passes, T1's section archived to the mark and its line moved out, the same line added
     let tip_plan = format!("### T0 the section before\n\nT0's words.\n\n{MARK}### T2 the section after\n\nT2's words.\n");
     let mut theirs = vec![
-        ("specs/451-x/plan.md", tip_plan.as_str()),
-        ("specs/451-x/tasks.md", "- [ ] T0 zero\n- [ ] T2 two\n"),
+        ("specs/open/features/451-x/plan.md", tip_plan.as_str()),
+        (
+            "specs/open/features/451-x/tasks.md",
+            "- [ ] T0 zero\n- [ ] T2 two\n",
+        ),
         (LEDGER, &ledger[2]),
         (
             LOG,
@@ -122,11 +134,11 @@ fn the_tree_takes_a_tip_with_its_uncommitted_work_kept() {
     // the sectioned files sync-in is owed a take for, and not the plain ones
     let sectioned = [
         LEDGER,
-        "specs/113-x/plan.md",
-        "specs/113-x/tasks.md",
-        "specs/196-x/plan.md",
-        "specs/451-x/plan.md",
-        "specs/451-x/tasks.md",
+        "specs/open/features/113-x/plan.md",
+        "specs/open/features/113-x/tasks.md",
+        "specs/open/features/196-x/plan.md",
+        "specs/open/features/451-x/plan.md",
+        "specs/open/features/451-x/tasks.md",
     ];
     let owed = take(&c, &["--owed", "origin/main"]);
     assert_eq!(owed, (0, sectioned.join("\n") + "\n"));
@@ -135,12 +147,12 @@ fn the_tree_takes_a_tip_with_its_uncommitted_work_kept() {
     has(&said, "8 of them merged with the tree's uncommitted edits");
     assert_eq!(sh(&c, "git rev-parse HEAD"), sha, "the tree holds the tip");
     let taken = [
-        ("specs/451-x/plan.md", ours_plan.replace("### T1 the landing's\n\nT1's words.\n\n", MARK)),
-        ("specs/451-x/tasks.md", "- [ ] T0 zero, reworded\n- [ ] T2 two, reworded\n- [ ] T3 three\n".to_owned()),
+        ("specs/open/features/451-x/plan.md", ours_plan.replace("### T1 the landing's\n\nT1's words.\n\n", MARK)),
+        ("specs/open/features/451-x/tasks.md", "- [ ] T0 zero, reworded\n- [ ] T2 two, reworded\n- [ ] T3 three\n".to_owned()),
         (LEDGER, ledger[3].clone()),
         (LOG, "{\"trigger\": \"a\"}\n{\"trigger\": \"same\"}\n{\"trigger\": \"the tree's\"}\n{\"trigger\": \"the landing's\"}\n".to_owned()),
         ("docs/notes.md", "a\nb\nc\n".to_owned()),
-        ("specs/113-x/tasks.md", LANDINGS[1].1[3].to_owned()),
+        ("specs/open/features/113-x/tasks.md", LANDINGS[1].1[3].to_owned()),
         ("shared/one/Cargo.toml", "one\n".to_owned()),
         ("kept/a.rs", "a\n".to_owned()),
         ("mine/old/notes.txt", "the tree's\n".to_owned()),
@@ -175,11 +187,11 @@ fn the_landings_are_resolved(c: &Path) {
         let (rel, side) = LANDINGS[at];
         assert_eq!(unblank(&read(c, rel)), unblank(side[3]), "{rel}");
     }
-    let plan = read(c, "specs/113-x/plan.md");
+    let plan = read(c, "specs/open/features/113-x/plan.md");
     assert!(!plan.contains("### T113"), "{plan}");
     let archived = plan.matches("<!-- plan-archive: T113 to T1").count();
     assert_eq!(archived, 2, "{plan}");
-    let plan = read(c, "specs/196-x/plan.md");
+    let plan = read(c, "specs/open/features/196-x/plan.md");
     assert!(!plan.contains("### T196"), "{plan}");
     assert!(!plan.contains("T186 to T186"), "{plan}");
     assert!(plan.contains("### T193 (the GM"), "{plan}");
@@ -193,11 +205,11 @@ fn the_landings_are_resolved(c: &Path) {
 #[test]
 fn a_take_that_cannot_be_made_moves_nothing_and_names_why() {
     let plan = "### T1 the landing's\n\nT1's words.\n\n### T2 the section after\n\nT2's words.\n";
-    let list = "specs/451-x/tasks.md";
+    let list = "specs/open/features/451-x/tasks.md";
     let (dir, c, o) = world(
         "take-tip-conflict",
         &[
-            ("specs/451-x/plan.md", plan),
+            ("specs/open/features/451-x/plan.md", plan),
             ("specs/452-y/plan.md", "### T1\n"),
             (list, "- [ ] T1 a\n"),
             (LOG, "{\"trigger\": \"a\"}\n"),
@@ -207,7 +219,7 @@ fn a_take_that_cannot_be_made_moves_nothing_and_names_why() {
     let before = sh(&c, "git rev-parse HEAD");
     let ours_plan = plan.replace("T2's words.", "T2's words, the tree's.");
     let ours = [
-        ("specs/451-x/plan.md", ours_plan.as_str()),
+        ("specs/open/features/451-x/plan.md", ours_plan.as_str()),
         (list, "- [ ] T1 a\n- [ ] T2 b\n"),
         (LOG, "{\"trigger\": \"a\", \"by\": \"the tree\"}\n"),
         ("docs/notes.md", "a\nthe tree's\n"),
@@ -217,14 +229,14 @@ fn a_take_that_cannot_be_made_moves_nothing_and_names_why() {
     }
     let tip_plan = format!("{MARK}### T2 the section after\n\nT2's words, the landing's.\n");
     let theirs = [
-        ("specs/451-x/plan.md", tip_plan.as_str()),
+        ("specs/open/features/451-x/plan.md", tip_plan.as_str()),
         ("specs/452-y/plan.md", "### T1\n\nwords\n"),
         (LOG, "{\"trigger\": \"a\", \"by\": \"the landing\"}\n"),
         ("docs/notes.md", "a\nthe landing's\n"),
     ];
     tip(&c, &o, &theirs);
     let owed = take(&c, &["--owed", "origin/main"]);
-    assert_eq!(owed, (0, "specs/451-x/plan.md\n".to_owned()));
+    assert_eq!(owed, (0, "specs/open/features/451-x/plan.md\n".to_owned()));
     let (rc, said) = take(&c, &["origin/main"]);
     assert_eq!(rc, 1, "{said}");
     has(&said, "take-tip: nothing moved: docs/notes.md - the tip's change and the tree's uncommitted edit conflict: a hunk both changed otherwise; ");
@@ -232,7 +244,7 @@ fn a_take_that_cannot_be_made_moves_nothing_and_names_why() {
         &said,
         &format!("; {LOG} - the tip's change and the tree's uncommitted edit conflict"),
     );
-    has(&said, "; specs/451-x/plan.md - the tip's change and the tree's uncommitted edit conflict: T2's section, changed otherwise on both sides");
+    has(&said, "; specs/open/features/451-x/plan.md - the tip's change and the tree's uncommitted edit conflict: T2's section, changed otherwise on both sides");
     put(
         &c,
         "scripts/gates/l7r-gate.sh",
@@ -261,7 +273,7 @@ fn a_take_that_cannot_be_made_moves_nothing_and_names_why() {
 fn a_tree_with_its_own_commit_takes_a_merge_of_the_two() {
     let tasks = "- [ ] T1 one\n- [ ] T2 two\n";
     let base = [
-        ("specs/451-x/tasks.md", tasks),
+        ("specs/open/features/451-x/tasks.md", tasks),
         ("gone.md", "x\n"),
         ("clean.md", "a\n"),
         ("mine.md", "m\n"),
@@ -272,7 +284,7 @@ fn a_tree_with_its_own_commit_takes_a_merge_of_the_two() {
     let own = sh(&c, "git rev-parse HEAD");
     put(
         &c,
-        "specs/451-x/tasks.md",
+        "specs/open/features/451-x/tasks.md",
         "- [ ] T1 one, reworded\n- [ ] T2 two\n",
     );
     sh(&o, "git rm -q gone.md");
@@ -281,7 +293,10 @@ fn a_tree_with_its_own_commit_takes_a_merge_of_the_two() {
         &o,
         &[
             ("clean.md", "a\nb\n"),
-            ("specs/451-x/tasks.md", "- [ ] T1 one\n- [x] T2 two\n"),
+            (
+                "specs/open/features/451-x/tasks.md",
+                "- [ ] T1 one\n- [x] T2 two\n",
+            ),
         ],
     );
     let (rc, said) = take(&c, &["origin/main"]);
@@ -294,10 +309,13 @@ fn a_tree_with_its_own_commit_takes_a_merge_of_the_two() {
     assert_eq!(read(&c, "clean.md"), "a\nb\n");
     assert_eq!(read(&c, "mine.md"), "m, the tree's commit\n");
     assert_eq!(
-        read(&c, "specs/451-x/tasks.md"),
+        read(&c, "specs/open/features/451-x/tasks.md"),
         "- [ ] T1 one, reworded\n- [x] T2 two\n"
     );
-    assert_eq!(sh(&c, "git status --porcelain"), "M specs/451-x/tasks.md");
+    assert_eq!(
+        sh(&c, "git status --porcelain"),
+        "M specs/open/features/451-x/tasks.md"
+    );
     // the tree's commit and the tip's change one line two ways: nothing moved
     put(&c, "clean.md", "a\nthe tree's\n");
     sh(&c, "git commit -qam 'the tree again'");

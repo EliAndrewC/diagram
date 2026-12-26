@@ -299,8 +299,8 @@ touch "$G/stub-gate-green"
 refused_for "a review after findings that nothing verifies is refused, naming the finding" "$REVIEW" "F1"
 # GUARD_EDIT_OK: feature 240 - every acting branch records under its own rule (feature 168)
 check "...and the refusal is recorded under its own rule" 'grep -rq "review-prerequisites-unmet" "$GUARD_LOG_ROOT"'
-mkdir -p "$CLONE/specs/240-x"
-printf '{"m:canopy-clear":{"value":0,"unit":"px","command":"make x","taken":"2026-09-13","verifies":"F1","subject":"settlement-review--testmap","quantity":"board to crown edge","source":"tree_crowns"}}' > "$CLONE/specs/240-x/measurements.json"
+mkdir -p "$CLONE/specs/open/features/240-x"
+printf '{"m:canopy-clear":{"value":0,"unit":"px","command":"make x","taken":"2026-09-13","verifies":"F1","subject":"settlement-review--testmap","quantity":"board to crown edge","source":"tree_crowns"}}' > "$CLONE/specs/open/features/240-x/measurements.json"
 check "...and runs once a record verifies that finding" '[ "$(rc_pretool "$REVIEW")" -eq 0 ]'
 rm -rf "$CLONE/specs"
 ( cd "$CLONE" && "$REAL_GATE" reviews prereq accept --clone "$CLONE" --map settlement-review--testmap --finding F1 --reason "left on purpose for the fixture" >/dev/null )
@@ -449,33 +449,33 @@ printf '{"engine_key":"%s"}' "$KEY" > "$O/verification-state.json"
 GLYPH=$(stdin_for Agent '{"subagent_type":"glyph-check","prompt":"UNIT: settlement-review--testmap\njudge it"}')
 printf '{"gate_key":"%s"}' "$KEY" > "$G/pairing-state.json"
 green
-mkdir -p "$CLONE/.tooling" "$CLONE/specs/900-x"; printf '{"feature_directory": "specs/900-x"}' > "$CLONE/.tooling/feature.json"
-printf '{"specs/900-x":{"settlement-review--testmap":["k1","k2"]}}' > "$G/review-rounds.json"
-printf '{"trigger": "round:glyph-check|settlement-review--testmap@3", "ruling": "continue", "why": "a new finding"}\n' > "$CLONE/specs/900-x/arbiter.jsonl"
+mkdir -p "$CLONE/.tooling" "$CLONE/specs/open/features/900-x"; printf '{"feature_directory": "specs/open/features/900-x"}' > "$CLONE/.tooling/feature.json"
+printf '{"specs/open/features/900-x":{"settlement-review--testmap":["k1","k2"]}}' > "$G/review-rounds.json"
+printf '{"trigger": "round:glyph-check|settlement-review--testmap@3", "ruling": "continue", "why": "a new finding"}\n' > "$CLONE/specs/open/features/900-x/arbiter.jsonl"
 check "a continue ruling runs the third round" '[ "$(rc_pretool "$GLYPH")" -eq 0 ]'
-printf '{"trigger": "round:glyph-check|settlement-review--testmap@3", "ruling": "accept", "why": "fine as it stands"}\n' > "$CLONE/specs/900-x/arbiter.jsonl"
+printf '{"trigger": "round:glyph-check|settlement-review--testmap@3", "ruling": "accept", "why": "fine as it stands"}\n' > "$CLONE/specs/open/features/900-x/arbiter.jsonl"
 refused_for "...an accept closes the unit" "$GLYPH" "the round arbiter closed"
 # the round arbiter's tooling fix on ask:444-T16-kuwabata-stale-keys - an accept bound to the sheet as it read then closes the
 # unit only while the sheet still reads so; once a later fix moves it, the accept has lapsed and lets one round through
 CK=$(cd "$CLONE" && "$REAL_GATE" reviews prereq content-key --clone "$CLONE" --map settlement-review--testmap 2>/dev/null)
 check "the fixture's sheet has a content key" '[ -n "$CK" ]'
-printf '{"trigger": "round:glyph-check|settlement-review--testmap@3", "ruling": "accept", "why": "fine as it stands", "content_key": "%s"}\n' "$CK" > "$CLONE/specs/900-x/arbiter.jsonl"
+printf '{"trigger": "round:glyph-check|settlement-review--testmap@3", "ruling": "accept", "why": "fine as it stands", "content_key": "%s"}\n' "$CK" > "$CLONE/specs/open/features/900-x/arbiter.jsonl"
 refused_for "...an accept on the sheet as it reads now still closes it" "$GLYPH" "the round arbiter closed"
-printf '{"trigger": "round:glyph-check|settlement-review--testmap@3", "ruling": "accept", "why": "fine as it stands", "content_key": "0123456789abcdef"}\n' > "$CLONE/specs/900-x/arbiter.jsonl"
+printf '{"trigger": "round:glyph-check|settlement-review--testmap@3", "ruling": "accept", "why": "fine as it stands", "content_key": "0123456789abcdef"}\n' > "$CLONE/specs/open/features/900-x/arbiter.jsonl"
 check "...an accept on an older sheet has lapsed and runs the next round" '[ "$(rc_pretool "$GLYPH")" -eq 0 ]'
-printf '{"trigger": "round:glyph-check|settlement-review--testmap@3", "ruling": "accept", "why": "fine as it stands"}\n' > "$CLONE/specs/900-x/arbiter.jsonl"
+printf '{"trigger": "round:glyph-check|settlement-review--testmap@3", "ruling": "accept", "why": "fine as it stands"}\n' > "$CLONE/specs/open/features/900-x/arbiter.jsonl"
 # GUARD_EDIT_OK: feature 374 batch 4, the round arbiter's tooling fix - a landed batch's rounds are spent: two rounds kept before
 # the feature's tasks.md landed on origin/main leave the next batch's review its first round
-printf '# Tasks\n' > "$CLONE/specs/900-x/tasks.md"
-( cd "$CLONE" && git add specs/900-x/tasks.md >/dev/null 2>&1 && git -c user.email=t@t -c user.name=t commit -qm landed >/dev/null 2>&1 && git update-ref refs/remotes/origin/main HEAD )
-printf '{"specs/900-x":{"settlement-review--testmap":["k1@1000","k2@1000"]}}' > "$G/review-rounds.json"
+printf '# Tasks\n' > "$CLONE/specs/open/features/900-x/tasks.md"
+( cd "$CLONE" && git add specs/open/features/900-x/tasks.md >/dev/null 2>&1 && git -c user.email=t@t -c user.name=t commit -qm landed >/dev/null 2>&1 && git update-ref refs/remotes/origin/main HEAD )
+printf '{"specs/open/features/900-x":{"settlement-review--testmap":["k1@1000","k2@1000"]}}' > "$G/review-rounds.json"
 check "a batch landed since its two rounds runs the next batch's review" '[ "$(rc_pretool "$GLYPH")" -eq 0 ]'
 check "...kept with its time" 'grep -q "@" "$G/review-rounds.json"'
 # GUARD_EDIT_OK: feature 374 batch 5, the round arbiter's tooling fix - bare keys kept before the epoch fix are a landed batch's too
-printf '{"specs/900-x":{"settlement-review--testmap":["k1","k2"]}}' > "$G/review-rounds.json"
+printf '{"specs/open/features/900-x":{"settlement-review--testmap":["k1","k2"]}}' > "$G/review-rounds.json"
 check "two bare-key rounds before the batch landed leave the next batch its first round" '[ "$(rc_pretool "$GLYPH")" -eq 0 ]'
-( cd "$CLONE" && git rm -rq --cached specs/900-x/tasks.md >/dev/null 2>&1; git -c user.email=t@t -c user.name=t commit -qm unland >/dev/null 2>&1; git update-ref refs/remotes/origin/main HEAD )
-rm -rf "$CLONE/.tooling" "$CLONE/specs/900-x" "$G/arbiter-owed.json"
+( cd "$CLONE" && git rm -rq --cached specs/open/features/900-x/tasks.md >/dev/null 2>&1; git -c user.email=t@t -c user.name=t commit -qm unland >/dev/null 2>&1; git update-ref refs/remotes/origin/main HEAD )
+rm -rf "$CLONE/.tooling" "$CLONE/specs/open/features/900-x" "$G/arbiter-owed.json"
 rm -f "$G/review-rounds.json" "$G/pairing-state.json"; reset_prereq  # the close case_14 had before its split
 }
 
@@ -538,10 +538,10 @@ printf '{"meta":{"name":"glyphmap"},"ink_classes":{"farmhouse":2,"kiln":1}}' > "
 # GUARD_EDIT_OK: feature 449 T230 - a live hamlet's elements are its Rust drawing's ink census (`.driver.json`), read where the cache
 # serves that drawing as current: the kiln is drawn by the driver and the entry written; the base's census is the tracked manifest
 printf '{"ink_classes":{"farmhouse":2,"kiln":1}}' > "$gm/glyphmap.driver.json"; cached
-mkdir -p "$CLONE/specs/999-g" "$CLONE/.tooling" "$G/l7r-events"
-printf '# 999\n\n**Status**: In progress\n' > "$CLONE/specs/999-g/spec.md"
-printf '# Tasks\n\n## Occasions\n\n- none: fixture\n\n## Work\n\n- [ ] T01 x\n' > "$CLONE/specs/999-g/tasks.md"
-printf '{"feature_directory": "specs/999-g"}' > "$CLONE/.tooling/feature.json"
+mkdir -p "$CLONE/specs/open/features/999-g" "$CLONE/.tooling" "$G/l7r-events"
+printf '# 999\n\n**Status**: In progress\n' > "$CLONE/specs/open/features/999-g/spec.md"
+printf '# Tasks\n\n## Occasions\n\n- none: fixture\n\n## Work\n\n- [ ] T01 x\n' > "$CLONE/specs/open/features/999-g/tasks.md"
+printf '{"feature_directory": "specs/open/features/999-g"}' > "$CLONE/.tooling/feature.json"
 started() { jq -nc '{"t": (now - ($ARGS.positional[0]|tonumber) | todate), "ev": ""}' --args -- "$1" > "$G/l7r-events/999-g.jsonl"; }
 started 600; green
 early=$(stdin_for Agent '{"subagent_type":"glyph-check","prompt":"UNIT: glyph-check--kiln--glyphmap\nDECIDE_OK=\"a fixture feature with no plan\"\njudge it"}')
@@ -557,7 +557,7 @@ rm -f "$G/glyph-clock.json" "$G/pairing-state.json"; started 600; green
 "$REAL_GATE" reviews owed --root "$CLONE" --landing-mark on >/dev/null 2>&1
 out="$(run_pretool "$early")"
 check "...and once a push was refused for it (the landing mark) it passes without the escape" '! seen out -q "not yet due"'
-rm -rf "$gm" "$CLONE/specs/999-g" "$CLONE/.tooling/feature.json" "$G/l7r-events/999-g.jsonl" "$G/glyph-clock.json" "$G/glyph-landing"
+rm -rf "$gm" "$CLONE/specs/open/features/999-g" "$CLONE/.tooling/feature.json" "$G/l7r-events/999-g.jsonl" "$G/glyph-clock.json" "$G/glyph-landing"
 ( cd "$CLONE" && git rm -rq --cached pool/hamlets/glyphmap >/dev/null 2>&1; git -c user.email=t@t -c user.name=t commit -qm unglyph >/dev/null 2>&1; git update-ref refs/remotes/origin/main HEAD )
 reset_prereq
 }
@@ -620,10 +620,10 @@ fi
 # `make step-back` opens the hour; the round arbiter's own dispatch passes
 # Asserts SESSION_STEPS_BACK_HOURLY.opened_past_hour.
 reset_prereq
-mkdir -p "$CLONE/specs/998-hour" "$CLONE/.tooling" "$G/l7r-events"
-printf '# F\n\n**Status**: In progress\n' > "$CLONE/specs/998-hour/spec.md"
-printf '# Tasks\n\n- [ ] T01 a task\n' > "$CLONE/specs/998-hour/tasks.md"
-printf '{"feature_directory": "specs/998-hour"}' > "$CLONE/.tooling/feature.json"
+mkdir -p "$CLONE/specs/open/features/998-hour" "$CLONE/.tooling" "$G/l7r-events"
+printf '# F\n\n**Status**: In progress\n' > "$CLONE/specs/open/features/998-hour/spec.md"
+printf '# Tasks\n\n- [ ] T01 a task\n' > "$CLONE/specs/open/features/998-hour/tasks.md"
+printf '{"feature_directory": "specs/open/features/998-hour"}' > "$CLONE/.tooling/feature.json"
 printf '{"t": "2020-01-01T00:00:00Z", "ev": "", "sid": "s1"}\n' > "$G/l7r-events/998-hour.jsonl"
 out=$(run_pretool "$(stdin_for Agent '{"subagent_type":"glyph-check","description":"g","prompt":"x"}')")
 check "past the hour, a dispatch is refused until the step-back opens" '[[ "$out" == *"make step-back"* ]]'
@@ -631,7 +631,7 @@ out=$(run_pretool "$(stdin_for Bash '{"command":"make done"}')")
 check "past the hour, a gate is refused until the step-back opens" '[[ "$out" == *"make step-back"* ]]'
 out=$(run_pretool "$(stdin_for Agent '{"subagent_type":"round-arbiter","description":"r","prompt":"x"}')")
 check "the round arbiter's own dispatch passes" '[[ "$out" != *"make step-back"* ]]'
-rm -rf "$CLONE/specs/998-hour" "$CLONE/.tooling" "$G/l7r-events"
+rm -rf "$CLONE/specs/open/features/998-hour" "$CLONE/.tooling" "$G/l7r-events"
 
 # --- T22. a refused dispatch is sent again or recorded dropped before the turn ends (feature 385 T22, plan D44) ------------
 # GUARD_EDIT_OK: feature 385 T22 - the incident's shape: a decide-first refusal of an impl-drift, never re-sent

@@ -43,7 +43,7 @@ fn every_verb_named_has_its_arm_and_no_other() {
 fn the_state_rule_asks_the_close_check_the_program_hands_it() {
     let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     let root = l7r_os::tempdir::TempDir::new("gate-rest-close-owed");
-    let d = root.join("specs/200-a");
+    let d = root.join("specs/open/features/200-a");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(d.join("spec.md"), "# A\n").unwrap();
     std::fs::write(d.join("tasks.md"), "- [x] T1 a\n- [ ] GM review\n").unwrap();
@@ -59,13 +59,13 @@ fn the_state_rule_asks_the_close_check_the_program_hands_it() {
 fn plan_delta_and_decide_run_the_spec_lint_over_the_feature() {
     let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     let root = l7r_os::tempdir::TempDir::new("gate-linted-plan");
-    std::fs::create_dir_all(root.join("specs/200-a-feature")).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/200-a-feature")).unwrap();
     let words = |w: &[&str]| w.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     let asked = std::cell::RefCell::new(Vec::new());
     let red = |a: &[String], _: &Path| {
         asked.borrow_mut().push(a.join(" "));
         said(
-            "specs/200-a-feature/research.md:3: the figure '40 s' carries no\n",
+            "specs/open/features/200-a-feature/research.md:3: the figure '40 s' carries no\n",
             "",
             1,
         )
@@ -78,7 +78,7 @@ fn plan_delta_and_decide_run_the_spec_lint_over_the_feature() {
     assert!(r.stderr.contains("'40 s'") && r.stderr.ends_with("run make plan-delta again\n"));
     assert!(
         asked.borrow()[0].starts_with("spec-lint --delta ")
-            && asked.borrow()[0].ends_with("specs/200-a-feature")
+            && asked.borrow()[0].ends_with("specs/open/features/200-a-feature")
     );
     let r = super::linted_plan(&words(&["decide", "200", "T01"]), &root, &refused, &red);
     assert_eq!(r.code, 1);
@@ -111,8 +111,8 @@ fn plan_delta_and_decide_run_the_spec_lint_over_the_feature() {
 #[test]
 fn the_lint_and_the_plan_share_one_reader_a_call() {
     let root = l7r_os::tempdir::TempDir::new("gate-linted-held");
-    std::fs::create_dir_all(root.join("specs/200-a-feature")).unwrap();
-    let file = root.join("specs/200-a-feature/tasks.md");
+    std::fs::create_dir_all(root.join("specs/open/features/200-a-feature")).unwrap();
+    let file = root.join("specs/open/features/200-a-feature/tasks.md");
     std::fs::write(&file, "# Tasks\n").unwrap();
     let words = |w: &[&str]| w.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     let lint = |_: &[String], _: &Path| {

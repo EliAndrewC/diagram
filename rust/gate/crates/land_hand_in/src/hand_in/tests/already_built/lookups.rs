@@ -10,7 +10,7 @@ use super::super::super::super::tests::has;
 use super::super::commit;
 use super::{last_box, ran, refused, tip, world, STAGING};
 
-const LOOKUP: &str = "specs/9001-x/tasks/F9001.T08.md";
+const LOOKUP: &str = "specs/open/features/9001-x/tasks/F9001.T08.md";
 
 // [`world`] with T01 its feature's one box and T08 a lookup, on `staging`.
 fn looking(tag: &str) -> (TempDir, PathBuf, PathBuf) {

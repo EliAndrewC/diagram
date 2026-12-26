@@ -46,7 +46,7 @@ fn a_repair_waits_while_its_feature_s_tooling_fix_is_open_on_origin_main() {
     git(checkout, &["init", "-q", "-b", "main"]);
     git(checkout, &["config", "user.email", "t@t"]);
     git(checkout, &["config", "user.name", "t"]);
-    let rows = checkout.join("specs/461-landing-lane/arbiter.jsonl");
+    let rows = checkout.join("specs/open/features/461-landing-lane/arbiter.jsonl");
     put(
         &rows,
         "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"eject nothing behind a red probe\"}\n",
@@ -139,7 +139,7 @@ fn the_repair_of_the_task_a_done_row_on_develop_names_carries_its_open_fix() {
     git(checkout, &["init", "-q", "-b", "main"]);
     git(checkout, &["config", "user.email", "t@t"]);
     git(checkout, &["config", "user.name", "t"]);
-    let rows = checkout.join("specs/461-landing-lane/arbiter.jsonl");
+    let rows = checkout.join("specs/open/features/461-landing-lane/arbiter.jsonl");
     let open =
         "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"eject nothing\"}\n";
     put(&rows, open);
@@ -201,11 +201,11 @@ fn an_arbiter_s_repair_of_another_ruling_waits_on_the_open_fix_the_fix_s_own_wor
     git(checkout, &["config", "user.email", "t@t"]);
     git(checkout, &["config", "user.name", "t"]);
     put(
-        &checkout.join("specs/461-landing-lane/arbiter.jsonl"),
+        &checkout.join("specs/open/features/461-landing-lane/arbiter.jsonl"),
         "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"end the attempt\"}\n",
     );
     put(
-        &checkout.join("specs/461-landing-lane/tasks.md"),
+        &checkout.join("specs/open/features/461-landing-lane/tasks.md"),
         "- [ ] T20 a\n- [ ] T21 b\n- [ ] T22 the round arbiter's fix for ask:x-stuck.\n",
     );
     git(checkout, &["add", "-A"]);
@@ -278,8 +278,8 @@ fn a_repair_waits_for_a_fix_ruled_in_a_task_s_own_file() {
     git(checkout, &["init", "-q", "-b", "main"]);
     git(checkout, &["config", "user.email", "t@t"]);
     git(checkout, &["config", "user.name", "t"]);
-    let own = checkout.join("specs/461-landing-lane/tasks/F461.T90.md");
-    let ruled = "---\nid: F461.T90\ntitle: a\n---\n\nWhy.\n\n## Rulings\n\n```jsonl\n{\"trigger\": \"ask:461-T90-stuck\", \"fix\": \"open\", \"tooling_fix\": \"mend it\"}\n";
+    let own = checkout.join("specs/open/features/461-landing-lane/tasks/F461.T90.md");
+    let ruled = "---\nid: F461.T90\ntitle: a\ntype: Lane\n---\n\nWhy.\n\n## Rulings\n\n```jsonl\n{\"trigger\": \"ask:461-T90-stuck\", \"fix\": \"open\", \"tooling_fix\": \"mend it\"}\n";
     put(&own, &format!("{ruled}```\n"));
     git(checkout, &["add", "-A"]);
     git(checkout, &["commit", "-qm", "ruled"]);

@@ -7,7 +7,7 @@ use l7r_gate_land_filing::file_staged::file_beside;
 
 use super::{World, STAGING};
 
-const SPEC: &str = "specs/900-flow/spec.md";
+const SPEC: &str = "specs/open/features/900-flow/spec.md";
 const DRAFT: &str = "specs/901-next/spec.md";
 
 // Asserts FILING_REPLAYED_NEVER_MERGED.held_place_by_ref.

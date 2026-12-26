@@ -58,7 +58,7 @@ fn an_alone_repair_names_the_feature_its_reds_trace_to() {
         "rust/gate/crates/x lint",
     );
     assert!(!stop.contains("F=main"), "{stop}");
-    assert!(stop.contains("`### T05 repair r1 (<why>)` and its `### T05 Approach (checklist part A)` in specs/9001-x's open plan, `make decide F=9001 T=T05`, the plan review (`make plan-delta F=9001`)"), "{stop}");
+    assert!(stop.contains("`### T05 repair r1 (<why>)` and its `### T05 Approach (checklist part A)` in specs/open/features/9001-x's open plan, `make decide F=9001 T=T05`, the plan review (`make plan-delta F=9001`)"), "{stop}");
     // the hand-in stays the entry's, under `main`
     assert!(out.contains("`make builder-done T=r1 F=main MSG="), "{out}");
     assert!(out.len() <= 2_000, "{}", out.len());

@@ -66,8 +66,8 @@ fn world(tag: &str, closed: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf
         since: String::new(),
     };
     l7r_text::builder_pool::write(&common(&c), &[entry]).unwrap();
-    std::fs::create_dir_all(c.join("specs/385-x")).unwrap();
-    std::fs::write(c.join("specs/385-x/tasks.md"), TASKS).unwrap();
+    std::fs::create_dir_all(c.join("specs/open/features/385-x")).unwrap();
+    std::fs::write(c.join("specs/open/features/385-x/tasks.md"), TASKS).unwrap();
     std::fs::write(common(&c).join("task-starts.jsonl"), START).unwrap();
     let status = if closed == "yes" {
         "Done (2026-10-19)"
@@ -75,7 +75,7 @@ fn world(tag: &str, closed: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf
         "Implemented"
     };
     std::fs::write(
-        c.join("specs/385-x/spec.md"),
+        c.join("specs/open/features/385-x/spec.md"),
         format!("# F\n\n**Status**: {status}\n"),
     )
     .unwrap();
@@ -335,7 +335,7 @@ fn a_set_down_since_the_start_or_a_closing_status_lets_it_end() {
 fn no_feature_begun_or_only_the_gms_box_passes() {
     let (_dir, c, tr) = world("none", "no");
     std::fs::write(
-        c.join("specs/385-x/tasks.md"),
+        c.join("specs/open/features/385-x/tasks.md"),
         "- [x] T02 done\n- [ ] GM review (make gm-reviewed F=385)\n",
     )
     .unwrap();
@@ -370,7 +370,11 @@ fn a_feature_whose_every_start_was_undone_is_not_begun() {
 #[test]
 fn a_read_error_lets_the_turn_end_recorded() {
     let (_dir, c, tr) = world("error", "no");
-    std::fs::write(c.join("specs/385-x/tasks.md"), [0xff_u8, 0xfe]).unwrap();
+    std::fs::write(
+        c.join("specs/open/features/385-x/tasks.md"),
+        [0xff_u8, 0xfe],
+    )
+    .unwrap();
     let e = Event {
         name: "Stop".to_owned(),
         input: json!({"cwd": c, "transcript_path": tr}),
@@ -378,7 +382,7 @@ fn a_read_error_lets_the_turn_end_recorded() {
     let session = Session::from_input(&e.input);
     assert!(verdict(&c, "", false).is_err());
     assert!(judge(&e, &session, Some(c.to_string_lossy().into_owned())).is_empty());
-    std::fs::write(c.join("specs/385-x/tasks.md"), TASKS).unwrap();
+    std::fs::write(c.join("specs/open/features/385-x/tasks.md"), TASKS).unwrap();
     std::fs::write(common(&c).join("task-starts.jsonl"), [0xff_u8]).unwrap();
     assert!(verdict(&c, "", false).is_err());
     assert!(verdict(Path::new("/no/such/place"), "", false).is_err());
@@ -415,10 +419,10 @@ fn the_root_is_the_seam_else_the_work_tree() {
 
 // A second feature started in the clone: its tasks, its start, its status.
 fn second(c: &Path, tasks: &str, utc: &str, status: &str) {
-    std::fs::create_dir_all(c.join("specs/386-y")).unwrap();
-    std::fs::write(c.join("specs/386-y/tasks.md"), tasks).unwrap();
+    std::fs::create_dir_all(c.join("specs/open/features/386-y")).unwrap();
+    std::fs::write(c.join("specs/open/features/386-y/tasks.md"), tasks).unwrap();
     std::fs::write(
-        c.join("specs/386-y/spec.md"),
+        c.join("specs/open/features/386-y/spec.md"),
         format!("# F\n\n**Status**: {status}\n"),
     )
     .unwrap();
@@ -449,7 +453,7 @@ fn next(c: &Path, prefer: &str) -> Option<OpenTask> {
 fn the_stop_names_an_open_performance_task_before_any_other() {
     let (_dir, c, tr) = world("perf", "no");
     std::fs::write(
-        c.join("specs/385-x/tasks.md"),
+        c.join("specs/open/features/385-x/tasks.md"),
         "- [ ] T02 the next thing\n- [ ] T03 [perf] the faster gate\n",
     )
     .unwrap();
@@ -459,7 +463,7 @@ fn the_stop_names_an_open_performance_task_before_any_other() {
     assert!(!text.contains("T02 the next thing"), "{text}");
     // the performance checklist that `PERF=1` writes marks T02, the first in the list
     std::fs::write(
-        c.join("specs/385-x/plan.md"),
+        c.join("specs/open/features/385-x/plan.md"),
         "### T02 Performance checklist (prompts)\n",
     )
     .unwrap();
@@ -489,13 +493,17 @@ fn another_active_feature_s_performance_task_is_named_until_it_is_set_down_or_cl
     // a feature that a ruling holds offers none, preferred or not: the policy ranks the work a free builder could take, and a
     // hold holds new work
     let hold = r#"{"trigger": "ask:set-down-386-talk", "ruling": "continue", "what": "386 starts no new task.", "utc": "2026-11-23T14:42:15Z"}"#;
-    std::fs::write(c.join("specs/386-y/arbiter.jsonl"), format!("{hold}\n")).unwrap();
+    std::fs::write(
+        c.join("specs/open/features/386-y/arbiter.jsonl"),
+        format!("{hold}\n"),
+    )
+    .unwrap();
     assert_eq!(next(&c, "385-x"), None);
     assert_eq!(next(&c, "386-y"), None);
-    std::fs::remove_file(c.join("specs/386-y/arbiter.jsonl")).unwrap();
+    std::fs::remove_file(c.join("specs/open/features/386-y/arbiter.jsonl")).unwrap();
     // the feature preferred first, then the most recent start
     std::fs::write(
-        c.join("specs/385-x/tasks.md"),
+        c.join("specs/open/features/385-x/tasks.md"),
         "- [ ] T02 [perf] mine first\n",
     )
     .unwrap();
@@ -503,7 +511,7 @@ fn another_active_feature_s_performance_task_is_named_until_it_is_set_down_or_cl
         next(&c, "385-x"),
         Some(open("385-x", "T02", "[perf] mine first"))
     );
-    std::fs::write(c.join("specs/385-x/tasks.md"), TASKS).unwrap();
+    std::fs::write(c.join("specs/open/features/385-x/tasks.md"), TASKS).unwrap();
     // set down since its own last start: not active
     std::fs::write(
         git.join("set-downs.jsonl"),
@@ -551,9 +559,13 @@ fn the_policy_pick_s_read_errors_are_errors_the_stop_says() {
     let (_dir, c, tr) = world("perf-error", "no");
     let git = common(&c);
     let pick = || policy_pick(&git, "385-x");
-    std::fs::write(c.join("specs/385-x/tasks.md"), "- [ ] T02 [perf] x\n").unwrap();
+    std::fs::write(
+        c.join("specs/open/features/385-x/tasks.md"),
+        "- [ ] T02 [perf] x\n",
+    )
+    .unwrap();
     assert!(next(&c, "385-x").is_some());
-    std::fs::write(c.join("specs/385-x/plan.md"), [0xff_u8]).unwrap();
+    std::fs::write(c.join("specs/open/features/385-x/plan.md"), [0xff_u8]).unwrap();
     assert!(pick().is_err());
     let text = said(&c, &tr).unwrap();
     let ok = text.contains("start the next (the scheduling policy's pick could not be read: ");
@@ -561,10 +573,14 @@ fn the_policy_pick_s_read_errors_are_errors_the_stop_says() {
     assert!(text.contains("plan.md: "), "{text}");
     let named = text.contains("; T02 [perf] x: make task-start F=385 T=T02)");
     assert!(named, "{text}");
-    std::fs::remove_file(c.join("specs/385-x/plan.md")).unwrap();
-    std::fs::write(c.join("specs/385-x/tasks.md"), [0xff_u8]).unwrap();
+    std::fs::remove_file(c.join("specs/open/features/385-x/plan.md")).unwrap();
+    std::fs::write(c.join("specs/open/features/385-x/tasks.md"), [0xff_u8]).unwrap();
     assert!(pick().is_err());
-    std::fs::write(c.join("specs/385-x/tasks.md"), "- [ ] T02 [perf] x\n").unwrap();
+    std::fs::write(
+        c.join("specs/open/features/385-x/tasks.md"),
+        "- [ ] T02 [perf] x\n",
+    )
+    .unwrap();
     std::fs::write(git.join("set-downs.jsonl"), [0xff_u8]).unwrap();
     assert!(pick().is_err());
     assert!(policy_departure(&git, "385-x", &[]).is_err());
@@ -622,7 +638,11 @@ fn the_next_named_skips_a_task_whose_wait_is_not_met() {
         format!("- [ ] T04 [perf] (waits: a full day after T11-T13 land) the measured day\n- [{sixth}] T06 [perf] (waits: T07 lands) the seventh's follow-up\n- [ ] T09 a line that quotes a (waits: 2999-01-01) clause in its prose\n- [{seventh}] T07 the landing T06 waits on, which lands before T08\n- [{sixth}] T08 [perf] held by the seventh's line\n- [x] T11 eleven\n- [x] T12 twelve\n- [x] T13 thirteen\n")
     };
     let named = |seventh: &str, sixth: &str, id: &str| {
-        std::fs::write(c.join("specs/385-x/tasks.md"), tasks(seventh, sixth)).unwrap();
+        std::fs::write(
+            c.join("specs/open/features/385-x/tasks.md"),
+            tasks(seventh, sixth),
+        )
+        .unwrap();
         let text = said(&c, &tr).unwrap();
         let ok = text.contains(&format!("start the next ({id} "));
         assert!(ok, "{id}: {text}");
@@ -647,7 +667,7 @@ fn nothing_running_names_the_first_task_that_can_start() {
     let (_dir, c, tr) = world("waits-none", "no");
     l7r_text::env::unset("L7R_WAITS_NOW");
     std::fs::write(
-        c.join("specs/385-x/tasks.md"),
+        c.join("specs/open/features/385-x/tasks.md"),
         "- [ ] T02 (waits: T03 lands) the third's follow-up\n- [ ] T03 later\n",
     )
     .unwrap();
@@ -655,7 +675,7 @@ fn nothing_running_names_the_first_task_that_can_start() {
     let named = text.contains("(T03 later: make task-start F=385 T=T03)");
     assert!(named, "{text}");
     std::fs::write(
-        c.join("specs/385-x/tasks.md"),
+        c.join("specs/open/features/385-x/tasks.md"),
         "- [ ] T02 (waits: T03 lands) the third's follow-up\n- [ ] T03 (waits: T02 lands) the second's follow-up\n",
     )
     .unwrap();
@@ -676,14 +696,14 @@ fn a_parked_stage_s_task_is_never_the_next_and_only_those_left_name_the_ruling()
         format!("- [ ] T02 phase: homesteads - every household\n- [ ] T03 [perf] phase: homesteads - faster{rest}\n- [ ] GM review (make gm-reviewed F=385)\n")
     };
     std::fs::write(
-        c.join("specs/385-x/tasks.md"),
+        c.join("specs/open/features/385-x/tasks.md"),
         tasks("\n- [ ] T04 the port switch"),
     )
     .unwrap();
     let text = said(&c, &tr).unwrap();
     let ok1 = text.contains("start the next (T04 the port switch: make task-start F=385 T=T04)");
     assert!(ok1, "{text}");
-    std::fs::write(c.join("specs/385-x/tasks.md"), tasks("")).unwrap();
+    std::fs::write(c.join("specs/open/features/385-x/tasks.md"), tasks("")).unwrap();
     let text = said(&c, &tr).unwrap();
     let ok2 = text.contains("every one a parked hamlet stage the GM stops before");
     assert!(ok2, "{text}");
@@ -775,7 +795,7 @@ mod stalls;
 fn the_stop_names_the_scheduling_policy_s_class_pick_a_bugfix_too() {
     let (_dir, c, tr) = world("sched-bugfix", "no");
     std::fs::write(
-        c.join("specs/385-x/tasks.md"),
+        c.join("specs/open/features/385-x/tasks.md"),
         "- [ ] T02 the next thing\n- [ ] T03 [bugfix] the wrong count\n",
     )
     .unwrap();

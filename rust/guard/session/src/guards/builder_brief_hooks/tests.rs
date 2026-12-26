@@ -410,7 +410,7 @@ fn a_brief_line_that_asks_to_build_on_another_task_s_commit_is_refused() {
 // asks for it, or for a check-out, merge or cherry-pick of a named commit or task branch, and is refused.
 fn build_on_misreads() {
     let mut wrong = [
-        "Notes: the GM's words are in specs/477-lane-builder-followups/request.md (2026-12-10, \"we should judge the ratio of tasks \
+        "Notes: the GM's words are in specs/open/features/477-lane-builder-followups/request.md (2026-12-10, \"we should judge the ratio of tasks \
          closed to tasks opened not as a single number only ... but by category\"). Existing tags to build on: [bugfix] (301 \
          tasks), [perf] (210), [blocking], [docs], [measurement], [tidy]; follow-ups already name their parent (\"Leaves open: X -> \
          Y\", \"carried from finding f<n> on <commit>, <task>\", \"filed by T<n>'s builder\"). The trial's figures command is make \

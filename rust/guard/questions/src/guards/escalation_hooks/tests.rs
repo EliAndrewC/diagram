@@ -13,7 +13,7 @@ fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
     l7r_os::log::quiet();
     let d = l7r_os::tempdir::TempDir::new(&format!("guard-esc-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
-    std::fs::create_dir_all(d.join("specs/432-x")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/432-x")).unwrap();
     let held = d.canonicalize().unwrap();
     d.hold(held)
 }
@@ -427,7 +427,7 @@ fn a_kept_question_is_put_to_him_and_its_restatement_is_no_new_ask() {
     let row = json!({"kind": "question", "status": "kept", "kept": "2026-11-08T02:00:00Z", "question": "which road?"});
     let owed = json!({"kind": "question", "status": "owed", "question": "old?"});
     std::fs::write(
-        d.join("specs/432-x/gm-review.jsonl"),
+        d.join("specs/open/features/432-x/gm-review.jsonl"),
         format!("{row}\nnot json\n{owed}\n"),
     )
     .unwrap();
@@ -453,7 +453,11 @@ fn a_kept_offer_restated_by_its_id_is_no_new_offer() {
     let d = world("kept-offer");
     ledger(&d, "");
     let row = json!({"kind": "question", "status": "kept", "kept": "2026-11-08T00:00:00Z", "question": "three at once?"});
-    std::fs::write(d.join("specs/432-x/gm-review.jsonl"), format!("{row}\n")).unwrap();
+    std::fs::write(
+        d.join("specs/open/features/432-x/gm-review.jsonl"),
+        format!("{row}\n"),
+    )
+    .unwrap();
     let tr = transcript(&d, &[gm("2026-11-08T05:00:00Z")]);
     let said =
         |text: &str| json!({"transcript_path": tr, "last_assistant_message": text, "cwd": d});
@@ -659,9 +663,13 @@ fn a_gm_held_task_whose_waits_landed_is_named_once() {
             .concat()
             + "- [x] T42 lists\n"
     };
-    std::fs::write(d.join("specs/432-x/tasks.md"), tasks("T43")).unwrap();
+    std::fs::write(d.join("specs/open/features/432-x/tasks.md"), tasks("T43")).unwrap();
     let q = json!({"kind": "question", "status": "kept", "question": "the lists are ready for his review (432 T43, 432 T44)"});
-    std::fs::write(d.join("specs/432-x/gm-review.jsonl"), format!("{q}\n")).unwrap();
+    std::fs::write(
+        d.join("specs/open/features/432-x/gm-review.jsonl"),
+        format!("{q}\n"),
+    )
+    .unwrap();
     let input = json!({"session_id": "t", "last_assistant_message": "done", "cwd": d});
     let got = stop_with(&input, &d);
     assert!(refused(&got, "READY FOR THE GM"), "{got:?}");
@@ -670,7 +678,11 @@ fn a_gm_held_task_whose_waits_landed_is_named_once() {
     assert!(listed && command, "{got:?}");
     assert!(stop_with(&input, &d).is_empty());
     // a second task ready: named by the final message, it is told without a refusal
-    std::fs::write(d.join("specs/432-x/tasks.md"), tasks("T43 T44")).unwrap();
+    std::fs::write(
+        d.join("specs/open/features/432-x/tasks.md"),
+        tasks("T43 T44"),
+    )
+    .unwrap();
     let named =
         json!({"session_id": "t", "last_assistant_message": "432 T44 is yours now", "cwd": d});
     assert!(stop_with(&named, &d).is_empty());
@@ -678,12 +690,16 @@ fn a_gm_held_task_whose_waits_landed_is_named_once() {
     // answered: off the list, and an older tree that shows it open brings it back to nobody
     let reviewed = json!({"kind": "question", "status": "kept", "reviewed": "2026-12-21", "question": q["question"]});
     std::fs::write(
-        d.join("specs/432-x/gm-review.jsonl"),
+        d.join("specs/open/features/432-x/gm-review.jsonl"),
         format!("{reviewed}\n"),
     )
     .unwrap();
     assert!(stop_with(&input, &d).is_empty());
-    std::fs::write(d.join("specs/432-x/gm-review.jsonl"), format!("{q}\n")).unwrap();
+    std::fs::write(
+        d.join("specs/open/features/432-x/gm-review.jsonl"),
+        format!("{q}\n"),
+    )
+    .unwrap();
     assert!(stop_with(&input, &d).is_empty());
 }
 
@@ -699,8 +715,8 @@ fn a_gm_held_task_is_read_in_the_coordinator_s_tree() {
     for at in [
         &tree,
         &own,
-        &d.join("specs/432-x"),
-        &tree.join("specs/432-x"),
+        &d.join("specs/open/features/432-x"),
+        &tree.join("specs/open/features/432-x"),
     ] {
         std::fs::create_dir_all(at).unwrap();
     }
@@ -718,8 +734,12 @@ fn a_gm_held_task_is_read_in_the_coordinator_s_tree() {
     let mut answered = open.clone();
     answered["reviewed"] = json!("2026-12-22");
     let ask = |at: &Path, row: &serde_json::Value| {
-        std::fs::write(at.join("specs/432-x/tasks.md"), task).unwrap();
-        std::fs::write(at.join("specs/432-x/gm-review.jsonl"), format!("{row}\n")).unwrap();
+        std::fs::write(at.join("specs/open/features/432-x/tasks.md"), task).unwrap();
+        std::fs::write(
+            at.join("specs/open/features/432-x/gm-review.jsonl"),
+            format!("{row}\n"),
+        )
+        .unwrap();
     };
     let input =
         |cwd: &Path| json!({"session_id": "t", "last_assistant_message": "done", "cwd": cwd});

@@ -18,16 +18,19 @@ fn a_task_whose_hand_in_its_feature_s_open_tooling_fix_refuses_is_passed_over() 
     answered(&clone);
     let git = |args: &[&str]| git(&clone, args);
     put(
-        &clone.join("specs/9102-fixed/spec.md"),
+        &clone.join("specs/open/features/9102-fixed/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
     put(
-        &clone.join("specs/9102-fixed/tasks.md"),
+        &clone.join("specs/open/features/9102-fixed/tasks.md"),
         "- [ ] T1 plain work\n- [ ] T2 the round arbiter's fix (ask:x-stuck)\n",
     );
     let open =
         "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"end the attempt\"}\n";
-    put(&clone.join("specs/9102-fixed/arbiter.jsonl"), open);
+    put(
+        &clone.join("specs/open/features/9102-fixed/arbiter.jsonl"),
+        open,
+    );
     git(&["add", "-A"]);
     git(&["commit", "-qm", "ruled"]);
     git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -51,7 +54,7 @@ fn a_task_whose_hand_in_its_feature_s_open_tooling_fix_refuses_is_passed_over() 
     assert!(!all.contains(&"9102 T1".to_owned()), "{all:?}");
     // T2's hand-in settled the fix on staging: T1's tick is refused no more there
     put(
-        &clone.join("specs/9102-fixed/arbiter.jsonl"),
+        &clone.join("specs/open/features/9102-fixed/arbiter.jsonl"),
         &format!(
             "{open}{{\"fix_of\": \"ask:x-stuck\", \"status\": \"done\", \"task\": \"9102 T2\"}}\n"
         ),
@@ -72,20 +75,20 @@ fn a_tooling_fix_being_worked_passes_over_the_ruling_s_task_alone() {
     let git = |args: &[&str]| git(&clone, args);
     for feature in ["9102-ruled", "9103-fixes"] {
         put(
-            &clone.join(format!("specs/{feature}/spec.md")),
+            &clone.join(format!("specs/open/features/{feature}/spec.md")),
             &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
         );
     }
     put(
-        &clone.join("specs/9102-ruled/tasks.md"),
+        &clone.join("specs/open/features/9102-ruled/tasks.md"),
         "- [ ] T92 ruled on\n- [ ] T94 no part in it\n",
     );
     put(
-        &clone.join("specs/9103-fixes/tasks.md"),
+        &clone.join("specs/open/features/9103-fixes/tasks.md"),
         "- [ ] T21 the close-out's rule (ask:t92-row)\n",
     );
     put(
-        &clone.join("specs/9102-ruled/arbiter.jsonl"),
+        &clone.join("specs/open/features/9102-ruled/arbiter.jsonl"),
         "{\"trigger\": \"ask:t92-row\", \"fix\": \"open\", \"tooling_fix\": \"count the row\"}\n",
     );
     git(&["add", "-A"]);

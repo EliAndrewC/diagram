@@ -36,10 +36,14 @@ fn a_landing_of_t1_leaves_t2_s_open_plan_review_and_writes_its_own() {
     let (d, env) = world("left", &log);
     put(
         &env.cwd,
-        "specs/449-x/tasks.md",
+        "specs/open/features/449-x/tasks.md",
         "- [ ] T1 one\n- [ ] T2 two\n",
     );
-    put(&env.cwd, "specs/451-y/tasks.md", "- [ ] T9 nine\n");
+    put(
+        &env.cwd,
+        "specs/open/features/451-y/tasks.md",
+        "- [ ] T9 nine\n",
+    );
     let sub = d.join("home/.claude/projects/p/s/subagents");
     for a in ["p1", "p2", "p3"] {
         put(
@@ -57,7 +61,13 @@ fn a_landing_of_t1_leaves_t2_s_open_plan_review_and_writes_its_own() {
     assert!(before.stdout.contains("2 open task(s) left to their own landings and sessions (451 T147, T157), which write their rows: 449-x T2, 451-y T9"));
     // the landing's own write (a 449 landing's), then its check: nothing refused, T1's row written
     let wrote = cli(
-        &args(&[&L[..], &["--write", "specs/449-x/ (make land)"]].concat()),
+        &args(
+            &[
+                &L[..],
+                &["--write", "specs/open/features/449-x/ (make land)"],
+            ]
+            .concat(),
+        ),
         &env,
     );
     assert_eq!(wrote.code, 0);
@@ -68,7 +78,7 @@ fn a_landing_of_t1_leaves_t2_s_open_plan_review_and_writes_its_own() {
         .lines()
         .filter(|r| {
             r.contains("feature 449-x, task T1 (")
-                && r.contains("applied or filed as specs/449-x/ (make land) records")
+                && r.contains("applied or filed as specs/open/features/449-x/ (make land) records")
         })
         .count();
     assert_eq!(own_row, 1);
@@ -108,8 +118,16 @@ fn a_ticked_task_s_a_block_review_s_and_any_other_pass_still_refuse() {
         ),
     ];
     let (_d, env) = world("left-refused", &log);
-    put(&env.cwd, "specs/449-x/tasks.md", "- [x] T3 three\n");
-    put(&env.cwd, "specs/449-x/tasks-done.md", "- [X] T4 four\n");
+    put(
+        &env.cwd,
+        "specs/open/features/449-x/tasks.md",
+        "- [x] T3 three\n",
+    );
+    put(
+        &env.cwd,
+        "specs/open/features/449-x/tasks-done.md",
+        "- [X] T4 four\n",
+    );
     let got = cli(&args(&[&L[..], &["--refuse"]].concat()), &env);
     let named = [
         "task T3",
@@ -140,7 +158,7 @@ fn an_open_task_s_plan_review_alone_refuses_no_other_landing_and_refuses_a_push(
     let (_d, env) = world("left-only", &log);
     put(
         &env.cwd,
-        "specs/449-x/tasks.md",
+        "specs/open/features/449-x/tasks.md",
         "- [ ] T2 two\n- [x] T20 twenty\n",
     );
     let other = ["--refuse", "--landing", "449-x", "--tasks", "T5"];
@@ -183,12 +201,12 @@ fn record_world(
     let (d, env) = world(tag, log);
     put(
         &env.cwd,
-        "specs/449-x/tasks.md",
+        "specs/open/features/449-x/tasks.md",
         "- [ ] T1 one\n- [ ] T2 two\n- [x] T3 three\n- [ ] T4 four\n- [ ] T5 five\n",
     );
     put(
         &env.cwd,
-        "specs/449-x/briefs/t2-checks.md",
+        "specs/open/features/449-x/briefs/t2-checks.md",
         "# Brief - feature 449 bundle T2 (0229), session 2: check and apply\n",
     );
     let starts = ["T1", "T2", "T3", "T4"]
@@ -197,20 +215,24 @@ fn record_world(
         })
         .concat();
     put(&env.cwd, ".git/task-starts.jsonl", &starts);
-    let brief = env.cwd.join("specs/449-x/briefs/t2-checks.md");
+    let brief = env
+        .cwd
+        .join("specs/open/features/449-x/briefs/t2-checks.md");
     // a brief whose first line names no task is read by its file name
     put(
         &env.cwd,
-        "specs/449-x/briefs/t4-write.md",
+        "specs/open/features/449-x/briefs/t4-write.md",
         "# Brief - the shrine pages\n",
     );
     put(
         &env.cwd,
         ".git/page-sessions/index.txt",
         &format!(
-            "old /nowhere/specs/1-y/briefs/t9-checks.md\nps {}\nps2 {}\n",
+            "old /nowhere/specs/open/features/1-y/briefs/t9-checks.md\nps {}\nps2 {}\n",
             brief.display(),
-            env.cwd.join("specs/449-x/briefs/t4-write.md").display()
+            env.cwd
+                .join("specs/open/features/449-x/briefs/t4-write.md")
+                .display()
         ),
     );
     let projects = d.join("home/.claude/projects/p");
@@ -348,12 +370,16 @@ fn a_page_session_pass_naming_its_session_letter_is_left_to_its_briefs_task() {
             "# Brief - feature 449 T4 and the 0116 pointer, session 2: check and apply\n",
         ),
     ] {
-        put(&env.cwd, &format!("specs/449-x/briefs/{name}"), head);
+        put(
+            &env.cwd,
+            &format!("specs/open/features/449-x/briefs/{name}"),
+            head,
+        );
     }
     let index = env.cwd.join(".git/page-sessions/index.txt");
     let more: String = [("psa", "t2a-checks.md"), ("psb", "t2b-checks.md")]
         .map(|(sid, name)| {
-            let brief = env.cwd.join("specs/449-x/briefs").join(name);
+            let brief = env.cwd.join("specs/open/features/449-x/briefs").join(name);
             format!("{sid} {}\n", brief.display())
         })
         .concat();
@@ -397,7 +423,7 @@ fn a_page_session_brief_named_by_its_step_is_left_to_the_task_naming_its_session
     let (_d, env) = record_world("left-step", &log, &metas);
     put(
         &env.cwd,
-        "specs/449-x/tasks.md",
+        "specs/open/features/449-x/tasks.md",
         "- [ ] T1 one\n- [ ] T2 S1+C1: teapots (D1)\n- [x] T3 three\n- [ ] T4 four\n- [ ] T5 the briefs a1-write.md, in the shape of s1-write.md: S1\n",
     );
     let briefs = [
@@ -409,8 +435,12 @@ fn a_page_session_brief_named_by_its_step_is_left_to_the_task_naming_its_session
     let index = env.cwd.join(".git/page-sessions/index.txt");
     let mut text = std::fs::read_to_string(&index).unwrap();
     for (sid, name, body) in briefs {
-        put(&env.cwd, &format!("specs/449-x/briefs/{name}"), body);
-        let brief = env.cwd.join("specs/449-x/briefs").join(name);
+        put(
+            &env.cwd,
+            &format!("specs/open/features/449-x/briefs/{name}"),
+            body,
+        );
+        let brief = env.cwd.join("specs/open/features/449-x/briefs").join(name);
         let _ = writeln!(text, "{sid} {}", brief.display());
     }
     std::fs::write(&index, text).unwrap();
@@ -437,7 +467,11 @@ fn an_open_task_s_recorded_plan_review_is_its_own_landing_s_and_no_other_push_s(
     let subject = "MODE 4: PLAN REVIEW of one task's section - feature 449-x, task T2 (a decision";
     let gone = "MODE 4: PLAN REVIEW of one task's section - feature 449-x, task T7 (a decision";
     let (d, env) = world("t231", &[review("r1", subject), review("r7", gone)]);
-    put(&env.cwd, "specs/449-x/tasks.md", "- [ ] T2 two\n");
+    put(
+        &env.cwd,
+        "specs/open/features/449-x/tasks.md",
+        "- [ ] T2 two\n",
+    );
     let sub = d.join("home/.claude/projects/p/s/subagents");
     put(
         &sub,
@@ -494,7 +528,11 @@ fn a_recorded_plan_review_no_landing_writes_is_listed_as_the_next_push_s() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
     let gone = "MODE 4: PLAN REVIEW of one task's section - feature 449-x, task T7 (a decision";
     let (d, env) = world("t231-push", &[review("r7", gone)]);
-    put(&env.cwd, "specs/449-x/tasks.md", "- [x] T7 seven\n");
+    put(
+        &env.cwd,
+        "specs/open/features/449-x/tasks.md",
+        "- [x] T7 seven\n",
+    );
     let sub = d.join("home/.claude/projects/p/s/subagents");
     put(
         &sub,
@@ -542,7 +580,7 @@ fn a_started_task_with_no_open_line_leaves_no_check_pass_to_a_landing() {
     ];
     let (_d, env) = world("t311", &log);
     let lines = "- [ ] T1 one\n- [ ] T2 two\n- [x] T6 six Withdrawn 2026-11-27: filed by mistake\n- [x] T7 seven built inside T1\n";
-    put(&env.cwd, "specs/449-x/tasks.md", lines);
+    put(&env.cwd, "specs/open/features/449-x/tasks.md", lines);
     let starts = ["T1", "T2", "T6", "T7", "T8"]
         .map(|t| {
             json!({"feature": "449-x", "task": t, "utc": "2026-11-27T09:00:00Z"}).to_string() + "\n"
@@ -569,7 +607,11 @@ fn a_write_by_hand_leaves_another_open_task_s_plan_review() {
         pass("message-check", "m1", "guard-messages", &json!({})),
     ];
     let (d, env) = world("t166-by-hand", &log);
-    put(&env.cwd, "specs/449-x/tasks.md", "- [ ] T2 two\n");
+    put(
+        &env.cwd,
+        "specs/open/features/449-x/tasks.md",
+        "- [ ] T2 two\n",
+    );
     let sub = d.join("home/.claude/projects/p/s/subagents");
     put(
         &sub,
@@ -617,7 +659,7 @@ fn a_second_notice_finds_its_transcripts_by_the_kept_costs() {
     let (d, env) = record_world("t322-kept", &log, &metas);
     put(
         &env.cwd,
-        "specs/449-x/tasks.md",
+        "specs/open/features/449-x/tasks.md",
         "- [ ] T1 one\n- [x] T5 five\n",
     );
     let brief = args(&[&L[..], &["--brief"]].concat());
@@ -644,7 +686,11 @@ fn a_second_notice_finds_its_transcripts_by_the_kept_costs() {
 fn a_plan_review_s_quoted_verdict_is_kept_with_its_cost() {
     let gone = "MODE 4: PLAN REVIEW of one task's section - feature 449-x, task T7 (a decision";
     let (d, env) = world("t336-quoted", &[review("r7", gone)]);
-    put(&env.cwd, "specs/449-x/tasks.md", "- [x] T7 seven\n");
+    put(
+        &env.cwd,
+        "specs/open/features/449-x/tasks.md",
+        "- [x] T7 seven\n",
+    );
     let sub = d.join("home/.claude/projects/p/s/subagents");
     put(
         &sub,
@@ -704,7 +750,7 @@ fn a_pass_naming_a_moved_task_is_left_to_the_task_where_it_stands_now() {
     let (_d, env) = world("left-moved", &log);
     put(
         &env.cwd,
-        "specs/449-x/tasks.md",
+        "specs/open/features/449-x/tasks.md",
         "- [ ] T2 two\n- [ ] T3 three\n",
     );
     let start = json!({"feature": "449-x", "task": "T3", "utc": "2026-12-17T10:00:00Z"});

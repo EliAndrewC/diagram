@@ -6,9 +6,9 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::put;
 
+use super::env_of;
 use super::{common_of, landed, quick_repo, tree, words};
 use crate::held::does;
-use crate::tests::env_of;
 
 // [`quick_repo`]'s develop branch layout with its pool tree `.worktrees/b1`, held by `tasks`, the coordinator's tree's switch record
 // at `base`; the stand-in gate binary exits `code`. Answers b1.
@@ -21,10 +21,14 @@ fn pool(
     let (dir, coordinator) = quick_repo(tag);
     put(
         &coordinator,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [x] T01 done\n- [ ] GM review (make gm-reviewed F=9001)\n",
     );
-    put(&coordinator, "specs/9001-x/plan.md", "## T04 - the close\n");
+    put(
+        &coordinator,
+        "specs/open/features/9001-x/plan.md",
+        "## T04 - the close\n",
+    );
     put(
         &coordinator,
         ".gitignore",
@@ -113,7 +117,7 @@ fn a_released_tree_s_filing_is_committed_and_filed_onto_staging() {
     let (_, shown) = crate::git(&root, &["show", "--name-only", "--format=", "HEAD"]);
     assert_eq!(
         String::from_utf8_lossy(&shown),
-        "specs/9001-x/tasks/F9001.T05.md\n"
+        "specs/open/features/9001-x/tasks/F9001.T05.md\n"
     );
     let ran = std::fs::read_to_string(dir.join("gate.log")).unwrap();
     let here = std::fs::canonicalize(&root).unwrap();
@@ -150,7 +154,7 @@ fn a_released_tree_s_own_file_is_committed_and_filed_onto_staging() {
         (
             &["9001", "--form", "file"],
             "F9001.T05",
-            "specs/9001-x/tasks/F9001.T05.md",
+            "specs/open/features/9001-x/tasks/F9001.T05.md",
         ),
     ] {
         let said = super::super::cli_with(&super::words(words), &root, "a late find", &env);
@@ -173,8 +177,8 @@ fn a_released_tree_s_folded_note_is_committed_and_filed() {
     let (dir, root) = pool("released-fold", &[], "staged", 0);
     put(
         &root,
-        "specs/9001-x/tasks/F9001.T03.md",
-        "---\nid: F9001.T03\ntitle: open\n---\n",
+        "specs/open/features/9001-x/tasks/F9001.T03.md",
+        "---\nid: F9001.T03\ntitle: open\ntype: Lane\n---\n",
     );
     let gate = dir.join("gate").to_string_lossy().into_owned();
     let env = [("L7R_GATE_BIN", gate.as_str()), ("TASK_FOLD_INTO", "T03")];
@@ -406,8 +410,8 @@ fn a_released_tree_git_cannot_answer_for_is_still_a_released_tree() {
 fn a_filing_that_waited_out_the_hand_in_files_onto_staging() {
     for (note, subject) in [("", "F9001.T05"), ("T03", "9001 T03's folded note")] {
         let (dir, root) = pool("held-then-released", &["T01"], "staged", 0);
-        let own = "---\nid: F9001.T03\ntitle: open\n---\n";
-        put(&root, "specs/9001-x/tasks/F9001.T03.md", own);
+        let own = "---\nid: F9001.T03\ntitle: open\ntype: Lane\n---\n";
+        put(&root, "specs/open/features/9001-x/tasks/F9001.T03.md", own);
         freed_by_the_hand_in(&dir, &root);
         let gate = dir.join("gate").to_string_lossy().into_owned();
         let env = [("L7R_GATE_BIN", gate.as_str()), ("TASK_FOLD_INTO", note)];
@@ -449,8 +453,8 @@ fn a_note_folded_into_a_task_in_flight_is_marked_late_and_said() {
     let root = coordinator(&b1);
     put(
         &root,
-        "specs/9001-x/tasks/F9001.T03.md",
-        "---\nid: F9001.T03\ntitle: open\n---\n",
+        "specs/open/features/9001-x/tasks/F9001.T03.md",
+        "---\nid: F9001.T03\ntitle: open\ntype: Lane\n---\n",
     );
     let fold = |title: &str| {
         let env = [("TASK_FOLD_INTO", "T03")];

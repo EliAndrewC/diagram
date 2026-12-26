@@ -74,7 +74,7 @@ fn written(
     let other = json!({"trigger": "ask:lane-12-t9", "kind": "ask", "asked": "Batch lane-12 stopped", "ruling": "continue", "what": "Resume it."});
     put(
         &coordinator,
-        "specs/464-x/arbiter.jsonl",
+        "specs/open/features/464-x/arbiter.jsonl",
         &format!("{other}\n{ruled}\n"),
     );
     Shape {
@@ -163,7 +163,7 @@ fn each_refusal_names_its_fix_and_writes_nothing() {
         json!({"trigger": "ask:lane-77-t1", "ruling": "continue", "what": "End batch lane-77."});
     put(
         &s.coordinator,
-        "specs/464-x/arbiter.jsonl",
+        "specs/open/features/464-x/arbiter.jsonl",
         &format!("{ruled}\n"),
     );
     let none = s.end(Some("lane-77"), Some("ruled so (ask:lane-77-t1)."));

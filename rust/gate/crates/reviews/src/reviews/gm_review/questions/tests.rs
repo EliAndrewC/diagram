@@ -176,7 +176,8 @@ fn an_answer_closes_its_question_only_where_his_words_now_stand() {
     done(&d, &ASKED);
     assert!(done(&d, &["answered", "Q2", "the west wall", "S7"]).contains("standalone-tasks/S7.md"));
     done(&d, &ASKED);
-    assert!(done(&d, &["answered", "Q3", "the west wall", "F449.T4"]).contains("449-x/tasks.md"));
+    assert!(done(&d, &["answered", "Q3", "the west wall", "F449.T4"])
+        .contains("open/features/449-x/tasks.md"));
 }
 
 // Asserts GM_REVIEW_AFTER_LANDING.seen_by_his_word.
@@ -236,7 +237,7 @@ fn his_word_that_he_has_seen_them_closes_only_those_he_need_only_see() {
 #[test]
 fn the_arbiter_asks_in_process_and_a_tree_with_no_git_has_no_list() {
     let d = world("gm-in-process");
-    let home = d.join("specs/510-q");
+    let home = d.join("specs/open/features/510-q");
     std::fs::create_dir_all(&home).unwrap();
     let id = question(
         &home,
@@ -265,7 +266,7 @@ fn the_arbiter_asks_in_process_and_a_tree_with_no_git_has_no_list() {
 #[test]
 fn an_old_question_row_is_left_to_the_list() {
     let d = world("gm-old-row");
-    let rows = "specs/520-q/gm-review.jsonl";
+    let rows = "specs/open/features/520-q/gm-review.jsonl";
     let old = json!({"kind": "question", "status": "kept", "question": "Which wall is it?"});
     put(&d, rows, &jl(&[old.clone(), json!({"kind": "accepted"})]));
     refused(

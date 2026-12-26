@@ -5,8 +5,8 @@
 use super::*;
 use crate::tier::CLOSES;
 
-const SPEC: &str = "specs/448-y/spec.md";
-const REPORT: &str = "specs/448-y/report.md";
+const SPEC: &str = "specs/open/features/448-y/spec.md";
+const REPORT: &str = "specs/open/features/448-y/report.md";
 const OPEN: &str = "# Y\n\n**Status**: Open\n";
 const SHUT: &str = "# Y\n\n**Status**: Withdrawn 2026-12-22 (449 T1)\n";
 
@@ -55,12 +55,12 @@ fn a_snapshot_closing_a_feature_with_no_report_is_held_and_names_the_change_that
     let said = owed(&w);
     assert_eq!(said.len(), 1);
     let line = said[0]["line"].as_str().unwrap();
-    let by = format!("specs/448-y closed by {} (", &closed[..10]);
+    let by = format!("specs/open/features/448-y closed by {} (", &closed[..10]);
     for part in [by.as_str(), "448-y has no report.md", "make file-staged"] {
         assert!(line.contains(part), "{part}: {line}");
     }
     let attempt = std::fs::read_to_string(run["attempt"].as_str().unwrap()).unwrap();
-    assert!(attempt.contains("== closing-owed ==\nspecs/448-y closed by"));
+    assert!(attempt.contains("== closing-owed ==\nspecs/open/features/448-y closed by"));
     // another tip under the same hold: held, not said again
     w.hand_in("three.txt");
     assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
@@ -79,7 +79,7 @@ fn a_feature_develop_holds_closed_is_not_asked_again() {
     let w = holding("check-closes-before", SHUT);
     let m = makes(&[]);
     let mut seen = None;
-    let touched = w.hand_in_files(&[("specs/448-y/notes.md", "a note\n")]);
+    let touched = w.hand_in_files(&[("specs/open/features/448-y/notes.md", "a note\n")]);
     assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert_eq!(w.tip(DEVELOP), touched);
     assert!(owed(&w).is_empty());

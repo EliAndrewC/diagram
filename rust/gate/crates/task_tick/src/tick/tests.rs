@@ -37,7 +37,7 @@ fn the_command_line_s_arguments_and_resolution() {
     assert!(missing
         .stderr
         .starts_with("tick: no single feature 99999 under"));
-    put(&root, "specs/9002-e/spec.md", "x");
+    put(&root, "specs/open/features/9002-e/spec.md", "x");
     assert!(cli_with(&words(&["9002", "T01", "n"]), &root, &none)
         .stderr
         .ends_with("tasks.md does not exist\n"));
@@ -49,12 +49,12 @@ fn the_command_line_s_arguments_and_resolution() {
     ]);
     let done = cli_with(&words(&["9001", "T01", "--note-from-env"]), &root, &env);
     assert_eq!(done.code, 0, "{}", done.stderr);
-    assert!(done
-        .stdout
-        .contains("ticked - [x] T01 the first\n2 task(s) still open in specs/9001-x/tasks.md\n"));
+    assert!(done.stdout.contains(
+        "ticked - [x] T01 the first\n2 task(s) still open in specs/open/features/9001-x/tasks.md\n"
+    ));
     // the ticked task, archived at its tick
     assert!(
-        std::fs::read_to_string(root.join("specs/9001-x/tasks-done.md"))
+        std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks-done.md"))
             .unwrap()
             .contains("verify: DONE. from the environment")
     );
@@ -80,7 +80,7 @@ fn the_root_and_the_feature_are_found_as_tick_task_found_them() {
     assert_eq!(repo_root(&root.join("specs")), root);
     // outside a repository: the nearest ancestor holding `specs/`, else the place itself
     let bare = dir.join("bare");
-    put(&bare, "specs/1-a/tasks.md", "x");
+    put(&bare, "specs/open/features/1-a/tasks.md", "x");
     std::fs::create_dir_all(bare.join("deep")).unwrap();
     assert_eq!(repo_root(&bare.join("deep")), bare.canonicalize().unwrap());
     let lone = dir.join("lone");
@@ -90,11 +90,17 @@ fn the_root_and_the_feature_are_found_as_tick_task_found_them() {
         repo_root(Path::new("/nonexistent-place")),
         Path::new("/nonexistent-place")
     );
-    assert_eq!(spec_dir(&root, "9001"), Some(root.join("specs/9001-x")));
+    assert_eq!(
+        spec_dir(&root, "9001"),
+        Some(root.join("specs/open/features/9001-x"))
+    );
     // an empty feature is the spec root itself, which a lane batch naming no feature takes
     assert_eq!(spec_dir(&root, ""), Some(root.join("specs")));
-    assert_eq!(spec_dir(&root, "./9001-x"), Some(root.join("specs/9001-x")));
-    put(&root, "specs/9001-y/x", "");
+    assert_eq!(
+        spec_dir(&root, "./9001-x"),
+        Some(root.join("specs/open/features/9001-x"))
+    );
+    put(&root, "specs/open/features/9001-y/x", "");
     assert_eq!(spec_dir(&root, "9001"), None);
     let said = cli(&words(&["--resolve", "9001-x"]), &root);
     assert_eq!(
@@ -102,7 +108,7 @@ fn the_root_and_the_feature_are_found_as_tick_task_found_them() {
         format!(
             "[\"{}\", \"{}\"]\n",
             root.display(),
-            root.join("specs/9001-x").display()
+            root.join("specs/open/features/9001-x").display()
         )
     );
     assert!(cli(&words(&["--resolve", "9"]), &root)
@@ -115,7 +121,7 @@ fn the_root_and_the_feature_are_found_as_tick_task_found_them() {
 fn every_refusal_of_the_tick_and_what_it_prints() {
     let dir = held_repo("refusals");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let a = |task: &'static str, note: &'static str| ask(&root, &d, task, note);
     // the plan gate's own message comes before a refusal of the text
     let empty = tick(&a("T01", "  "), false, false);
@@ -153,7 +159,7 @@ fn every_refusal_of_the_tick_and_what_it_prints() {
 fn the_last_tick_closes_only_past_the_closing_check_and_the_archive_is_recorded() {
     let dir = held_repo("close");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     std::fs::write(d.join("tasks.md"), "- [x] T01 a\n- [ ] T02 b\n").unwrap();
     let refused = tick(&ask(&root, &d, "T02", "n"), false, false);
     assert_eq!(refused.code, 2, "{}", refused.stderr);
@@ -215,7 +221,7 @@ fn the_last_tick_closes_only_past_the_closing_check_and_the_archive_is_recorded(
 fn a_finished_section_is_archived_at_the_tick() {
     let dir = held_repo("archive");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     // the plan reviewed CLEAR by the plan gate's own record, then T01's tick finishes its section
     let text = std::fs::read_to_string(d.join("plan.md")).unwrap();
     let verdict = serde_json::json!({"plan_sha256": l7r_base::sha256::hex(text.as_bytes()), "decisions": [], "verdict": "CLEAR"});
@@ -250,8 +256,8 @@ fn a_finished_section_is_archived_at_the_tick() {
     assert_eq!(untracked(&root), "");
     let staged = git(&root, &["diff", "--cached", "--name-only"]);
     assert!(
-        staged.contains("specs/9001-x/plan-done.md")
-            && staged.contains("specs/9001-x/tasks-done.md"),
+        staged.contains("specs/open/features/9001-x/plan-done.md")
+            && staged.contains("specs/open/features/9001-x/tasks-done.md"),
     );
 }
 
@@ -264,7 +270,7 @@ fn untracked(root: &Path) -> String {
             "--porcelain",
             "--untracked-files=all",
             "--",
-            "specs/9001-x",
+            "specs/open/features/9001-x",
         ],
     )
     .lines()
@@ -279,10 +285,10 @@ fn untracked(root: &Path) -> String {
 fn a_tick_outside_the_root_or_of_a_tasks_md_it_cannot_write_raises() {
     let dir = held_repo("archive-fails");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     // a tick of a feature directory outside the root raises after its write
     let elsewhere = held_repo("archive-elsewhere");
-    let other = root_of(&elsewhere).join("specs/9001-x");
+    let other = root_of(&elsewhere).join("specs/open/features/9001-x");
     let outside = tick(&ask(&root, &other, "T02", "n"), false, false);
     assert_eq!(outside.code, 1);
     assert!(outside.stderr.contains("is not in the subpath of"));
@@ -302,7 +308,7 @@ fn a_tick_outside_the_root_or_of_a_tasks_md_it_cannot_write_raises() {
 fn a_split_feature_s_tick_folds_its_archive_into_parts() {
     let dir = held_repo("split");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     std::fs::remove_file(d.join("plan.md")).unwrap();
     std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
     // a task left open, so no tick here closes the feature
@@ -355,14 +361,14 @@ fn a_split_feature_s_tick_folds_its_archive_into_parts() {
 fn a_feature_with_no_plan_ticks_with_no_archive() {
     let dir = held_repo("no-plan");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     std::fs::remove_file(d.join("plan.md")).unwrap();
     std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
     let said = tick(&ask(&root, &d, "T02", "n"), false, false);
     assert_eq!(said.code, 0, "{}", said.stderr);
     // ...but the ticked tasks move, and the step is recorded where no plan.md stands too
     assert!(said.stdout.ends_with(
-        "2 task(s) still open in specs/9001-x/tasks.md\ntick: archived the ticked task(s) T02, T09 to tasks-done.md\n"
+        "2 task(s) still open in specs/open/features/9001-x/tasks.md\ntick: archived the ticked task(s) T02, T09 to tasks-done.md\n"
     ));
     let usage = std::fs::read_to_string(root.join(".git/tool-usage.jsonl")).unwrap();
     assert!(usage.contains("\"outcome\": \"changed\""));
@@ -396,7 +402,7 @@ fn a_feature_with_no_plan_ticks_with_no_archive() {
 fn the_land_s_first_pass_asks_every_task_in_one_reading() {
     let dir = held_repo("checks");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let env = env_of(&[
         ("PLAN_REVIEW_OK", REASON),
         ("L7R_GATE_TREE", &root.to_string_lossy()),
@@ -459,7 +465,7 @@ fn the_archive_form_moves_the_ticked_tasks_alone() {
     // the tick's last step by hand
     let dir = held_repo("archive-form");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     assert_eq!(cli(&words(&["--archive"]), &root).code, 2);
     assert_eq!(cli(&words(&["--archive", "9"]), &root).code, 2);
     assert_eq!(
@@ -485,7 +491,7 @@ fn the_archive_form_moves_the_ticked_tasks_alone() {
 fn a_fix_landing_with_its_task_holds_that_landing_s_first_pass_no_longer() {
     let dir = held_repo("checks-fix");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     put(
         &d,
         "arbiter.jsonl",
@@ -524,10 +530,10 @@ fn a_fix_landing_with_its_task_holds_that_landing_s_first_pass_no_longer() {
 fn a_part_a_trigger_owes_holds_the_tick_past_the_builder_s_review_tier() {
     let dir = held_repo("owed-past-tier");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let tasks = "- [ ] T05 a task of a Decisions list\n- [ ] T06 left open\n";
-    put(&root, "specs/9001-x/tasks.md", tasks);
-    put(&root, "specs/9001-x/plan.md", "# plan\n");
+    put(&root, "specs/open/features/9001-x/tasks.md", tasks);
+    put(&root, "specs/open/features/9001-x/plan.md", "# plan\n");
     let list = "## A. the approach\n\n1. one\n\n## B. when it resists\n\n1. two\n";
     put(&root, "docs/process/approach-checklist.md", list);
     crate::tests::at_tier(&root, "develop-to-main");
@@ -552,7 +558,7 @@ fn a_part_a_trigger_owes_holds_the_tick_past_the_builder_s_review_tier() {
         ticked.stderr
     );
     let answered = "# plan\n\n### T05 part B (2026-10-17T21:45Z)\n\n1. the law\n";
-    put(&root, "specs/9001-x/plan.md", answered);
+    put(&root, "specs/open/features/9001-x/plan.md", answered);
     assert_eq!(asked(Section::Owed), "");
 }
 
@@ -563,12 +569,12 @@ fn a_part_a_trigger_owes_holds_the_tick_past_the_builder_s_review_tier() {
 fn a_section_owed_later_puts_off_only_the_plan_gate_and_the_approach_ask() {
     let dir = held_repo("section-later");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let stub = l7r_gate_plan::plan::template::stubs("T05")[1].clone();
-    put(&root, "specs/9001-x/plan.md", &stub);
+    put(&root, "specs/open/features/9001-x/plan.md", &stub);
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T05 a build half\n- [ ] T06 left open\n",
     );
     put(
@@ -597,7 +603,7 @@ fn a_section_owed_later_puts_off_only_the_plan_gate_and_the_approach_ask() {
     // ...and another ask still stands at Closing: the task's line already ticked
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [x] T05 a build half\n- [ ] T06 left open\n",
     );
     assert!(asked(Section::Closing).tick.contains("already ticked"));
@@ -609,14 +615,14 @@ fn past_the_builder_s_review_tier_a_task_with_no_plan_section_passes_the_plan_ga
 ) {
     let dir = held_repo("review-tier");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     // T05 has no plan section at all, and no review
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T05 a task of a Decisions list\n- [ ] T06 left open\n",
     );
-    put(&root, "specs/9001-x/plan.md", "# plan\n");
+    put(&root, "specs/open/features/9001-x/plan.md", "# plan\n");
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     let asked = || {
         checks(&root, &d, "n", &words(&["T05"]), false, &env, Section::Owed)
@@ -639,7 +645,7 @@ fn past_the_builder_s_review_tier_a_task_with_no_plan_section_passes_the_plan_ga
 fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks() {
     let dir = held_repo("tick-on-main");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let switches = serde_json::json!({"review-tier": {"state": "builder"}, "hand-in-base": {"state": "staged"}});
     put(&root, l7r_lane_facts::switches::FILE, &switches.to_string());
     let refused = tick(&ask(&root, &d, "T03", "n"), true, false);

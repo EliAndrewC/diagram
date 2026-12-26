@@ -43,7 +43,7 @@ fn commit_at(root: &Path, rel: &str, text: &str) {
 fn a_wording_only_task_is_refused_only_for_a_change_in_what_runs() {
     let dir = held_repo("wording");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let ask = |section: Option<&str>| refusal(&root, &d, "T01", section).unwrap();
     assert_eq!(ask(None), "");
     assert_eq!(ask(Some("## T01 x\n")), "");
@@ -77,10 +77,10 @@ fn started_before(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
 #[test]
 fn the_feature_s_records_and_a_glossary_entry_change_nothing_that_runs() {
     let (_dir, root) = started_before("wording-calm");
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let ask = |section: Option<&str>| refusal(&root, &d, "T01", section).unwrap();
     // the feature's records and a glossary entry change nothing that runs
-    commit_at(&root, "specs/9001-x/notes.md", "n\n");
+    commit_at(&root, "specs/open/features/9001-x/notes.md", "n\n");
     commit_at(
         &root,
         "l7r/diagram/interactive/assets/glossary/20000/20700-w.json",
@@ -94,7 +94,7 @@ fn the_feature_s_records_and_a_glossary_entry_change_nothing_that_runs() {
 #[test]
 fn a_python_comment_changes_what_runs() {
     let (_dir, root) = started_before("wording-comment");
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     commit_at(&root, "scripts/a.py", "x = 1 # a comment\n");
     let said = refusal(&root, &d, "T01", Some(SECTION)).unwrap();
     assert!(said.contains("but scripts/a.py changed in what runs"));
@@ -104,7 +104,7 @@ fn a_python_comment_changes_what_runs() {
 #[test]
 fn code_a_new_file_and_anything_else_change_what_runs_until_a_later_start() {
     let (_dir, root) = started_before("wording-moved");
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let ask = |section: Option<&str>| refusal(&root, &d, "T01", section).unwrap();
     // code does, and a new file, and anything else
     commit_at(&root, "docs/x.md", "d\n");
@@ -135,7 +135,7 @@ fn code_a_new_file_and_anything_else_change_what_runs_until_a_later_start() {
 fn what_python_raised_raises() {
     let dir = held_repo("wording-raise");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     std::fs::write(root.join(".git/task-starts.jsonl"), "[1]\n").unwrap();
     assert!(refusal(&root, &d, "T01", Some(SECTION)).is_err());
     std::fs::write(root.join(".git/task-starts.jsonl"), [0xff]).unwrap();
@@ -151,19 +151,22 @@ fn what_python_raised_raises() {
 fn at_the_hand_in_the_tree_s_changed_paths_are_read_in_place_of_the_commits() {
     let dir = held_repo("wording-hand-in");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let paths = |p: &[&str]| p.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     let ask = |section: Option<&str>, changed: &[String]| {
         hand_in_refusal(&root, &d, "T01", section, changed).unwrap()
     };
-    let runs = paths(&["specs/9001-x/plan.md", "docs/process/X/history.md"]);
+    let runs = paths(&[
+        "specs/open/features/9001-x/plan.md",
+        "docs/process/X/history.md",
+    ]);
     assert_eq!(ask(None, &runs), "");
     let said = ask(Some(SECTION), &runs);
     let off = "but docs/process/X/history.md changed in what runs";
     assert!(said.contains(off), "{said}");
     assert!(said.ends_with("then run make builder-done again"), "{said}");
     let words = paths(&[
-        "specs/9001-x/plan.md",
+        "specs/open/features/9001-x/plan.md",
         "l7r/diagram/interactive/assets/glossary/w.json",
         "map-data/interactive/assets/glossary/w.json",
     ]);
@@ -198,9 +201,9 @@ fn handed(root: &Path, lines: &[(&str, &str)]) {
 #[test]
 fn a_handed_in_task_is_read_by_its_own_done_commits_not_the_window() {
     let (_dir, root) = started_before("wording-own");
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let ask = || refusal(&root, &d, "T01", Some(SECTION)).unwrap();
-    commit_at(&root, "specs/9001-x/plan.md", "words\n");
+    commit_at(&root, "specs/open/features/9001-x/plan.md", "words\n");
     let own = git(&root, &["rev-parse", "HEAD"]);
     commit_at(&root, "scripts/b.rs", "fn other() {}\n");
     let other = git(&root, &["rev-parse", "HEAD"]);
@@ -225,15 +228,15 @@ fn a_handed_in_task_is_read_by_its_own_done_commits_not_the_window() {
 #[test]
 fn a_tick_given_the_tree_s_changed_paths_reads_them_in_place_of_the_commits() {
     let (_dir, root) = started_before("wording-tick-changed");
-    let d = root.join("specs/9001-x");
-    put(&root, "specs/9001-x/plan.md", SECTION);
+    let d = root.join("specs/open/features/9001-x");
+    put(&root, "specs/open/features/9001-x/plan.md", SECTION);
     commit_at(&root, "scripts/b.rs", "fn other() {}\n");
     let mut ask = crate::ask::ask(&root, &d, "T01", "n");
     let why = |ask: &crate::tick::Ask| crate::tick::refusal::refusal(ask, false, false).unwrap().0;
     let said = why(&ask);
     let off = said.contains("but scripts/b.rs changed in what runs");
     assert!(off, "{said}");
-    ask.changed = Some(vec!["specs/9001-x/plan.md".to_owned()]);
+    ask.changed = Some(vec!["specs/open/features/9001-x/plan.md".to_owned()]);
     let said = why(&ask);
     assert!(!said.contains("changed in what runs"), "{said}");
 }
@@ -245,7 +248,7 @@ fn a_standalone_task_s_section_is_read_from_its_own_file() {
     let (_dir, root) = started_before("wording-tick-standalone");
     let d = root.join("specs/open/standalone-tasks");
     let section = SECTION.replace("T01", "S1");
-    let text = format!("---\nid: S1\ntitle: a\n---\n\n{section}");
+    let text = format!("---\nid: S1\ntitle: a\ntype: Lane\n---\n\n{section}");
     put(&root, "specs/open/standalone-tasks/S1.md", &text);
     let mut ask = crate::ask::ask(&root, &d, "S1", "n");
     ask.changed = Some(vec!["scripts/b.rs".to_owned()]);
@@ -262,13 +265,13 @@ const CHECKLIST: &str = "## T01 x\n\n### T01 Filing checklist (in place of the p
 #[test]
 fn a_checklist_s_task_is_refused_for_code_and_not_for_a_document() {
     let (_dir, root) = started_before("checklist");
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let paths = |p: &[&str]| p.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     let ask = |changed: &[&str]| {
         hand_in_refusal(&root, &d, "T01", Some(CHECKLIST), &paths(changed)).unwrap()
     };
     let free = [
-        "specs/9001-x/plan.md",
+        "specs/open/features/9001-x/plan.md",
         "docs/records/measurements/2026-12-18/x/count.py",
         "docs/process/X/history.md",
         // a page read for the work appends to it
@@ -283,7 +286,7 @@ fn a_checklist_s_task_is_refused_for_code_and_not_for_a_document() {
         "docs/instructions/builder/common.md",
         "rust/gate/crates/plan/CLAUDE.md",
     ] {
-        let said = ask(&["specs/9001-x/plan.md", code]);
+        let said = ask(&["specs/open/features/9001-x/plan.md", code]);
         let words =
             format!("T01's filing checklist is for work that lands no code, but {code} changed");
         assert!(said.contains(&words), "{said}");
@@ -305,7 +308,7 @@ fn a_checklist_s_task_is_refused_for_code_and_not_for_a_document() {
 fn a_briefed_task_never_started_is_read_from_its_brief() {
     let dir = held_repo("wording-briefed");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let brief = |detail: &str, utc: &serde_json::Value| {
         let row =
             json!({"utc": utc, "event": "brief", "tree": "/b", "detail": detail, "kind": "fix"});

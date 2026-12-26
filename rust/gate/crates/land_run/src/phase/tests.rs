@@ -59,7 +59,7 @@ fn owned(t: &[&str]) -> Vec<String> {
 // The landing of `tasks`, its `end` line written.
 fn landing(fx: &Fx, tasks: &[&str]) -> Result<i32, String> {
     fx.land.landing(
-        &fx.root.join("specs/449-x"),
+        &fx.root.join("specs/open/features/449-x"),
         &owned(tasks),
         NOTE,
         SystemTime::now(),
@@ -84,7 +84,7 @@ fn s(step: &str, code: i64) -> (String, i64) {
 fn a_clean_landing_writes_each_step_in_order_and_its_end() {
     let fx = fx("phase-clean");
     let began = SystemTime::now();
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     assert_eq!(fx.land.landing(&d, &owned(&["T1"]), NOTE, began), Ok(0));
     assert_eq!(
         steps(&fx.root),
@@ -186,9 +186,9 @@ fn the_lines_are_filed_in_the_landed_feature_even_unstarted() {
     put(
         &fx.root,
         ".tooling/feature.json",
-        "{\"feature_directory\": \"specs/450-other\"}\n",
+        "{\"feature_directory\": \"specs/open/features/450-other\"}\n",
     );
-    std::fs::create_dir_all(fx.root.join("specs/450-other")).unwrap();
+    std::fs::create_dir_all(fx.root.join("specs/open/features/450-other")).unwrap();
     put(&fx.root, "untracked.txt", "x");
     assert_eq!(landing(&fx, &["T1"]), Ok(2));
     let log = std::fs::read_to_string(fx.root.join(".git/l7r-events/449-x.jsonl")).unwrap();
@@ -211,9 +211,9 @@ fn main_s_refusal_is_filed_by_its_feature_word() {
     put(
         &fx.root,
         ".tooling/feature.json",
-        "{\"feature_directory\": \"specs/450-other\"}\n",
+        "{\"feature_directory\": \"specs/open/features/450-other\"}\n",
     );
-    std::fs::create_dir_all(fx.root.join("specs/450-other")).unwrap();
+    std::fs::create_dir_all(fx.root.join("specs/open/features/450-other")).unwrap();
     let nothing = || {};
     let args = owned(&["449", "T1"]);
     assert_eq!(
@@ -234,7 +234,7 @@ fn main_s_refusal_is_filed_by_its_feature_word() {
 #[test]
 fn a_first_pass_that_raises_writes_code_one() {
     let fx = fx("phase-raise");
-    std::fs::write(fx.root.join("specs/449-x/tasks.md"), [0xff]).unwrap();
+    std::fs::write(fx.root.join("specs/open/features/449-x/tasks.md"), [0xff]).unwrap();
     assert!(landing(&fx, &["T1"]).is_err());
     assert_eq!(steps(&fx.root), [s("cheap", 1), s("end", 1)]);
 }
@@ -320,7 +320,7 @@ fn a_push_that_merged_is_a_landing_whatever_its_code() {
 #[test]
 fn a_landing_of_two_tasks_names_both_in_its_end() {
     let fx = fx("phase-two");
-    put(&fx.root, "specs/449-x/report.md", "# r\n");
+    put(&fx.root, "specs/open/features/449-x/report.md", "# r\n");
     l7r_gate_core::ci::fixtures::git(&fx.root, &["add", "-A"]);
     l7r_gate_core::ci::fixtures::git(&fx.root, &["commit", "-qm", "449-x: its report"]);
     fx.answer(&format!("{} done", tool("sync-with-main.sh")), "rc", "1");
@@ -516,7 +516,7 @@ fn a_comma_list_names_every_task_it_lists() {
 #[test]
 fn a_comma_list_lands_every_task_it_lists() {
     let fx = fx("phase-comma-land");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     // a third task open, so that landing two does not close the feature
     put(
         &d,

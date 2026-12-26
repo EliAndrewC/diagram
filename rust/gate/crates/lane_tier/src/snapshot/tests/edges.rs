@@ -223,7 +223,11 @@ fn filing(w: &World, done: &Cell<bool>) {
             DEVELOP,
         ],
     );
-    commit(&side, "specs/468-x/tasks.md", "- [ ] T10 filed\n");
+    commit(
+        &side,
+        "specs/open/features/468-x/tasks.md",
+        "- [ ] T10 filed\n",
+    );
     let f = git(&side, &["rev-parse", "HEAD"]);
     git(&w.root, &["update-ref", DEVELOP, &f]);
     git(&side, &["checkout", "-q", "--detach", STAGING]);
@@ -248,7 +252,11 @@ fn a_spec_only_filing_put_onto_develop_during_a_run_or_a_bisection_is_taken_with
     };
     holds(&s, &d);
     holds(&d, STAGING);
-    assert!(git(&w.root, &["show", &format!("{d}:specs/468-x/tasks.md")]).contains("T10 filed"));
+    assert!(git(
+        &w.root,
+        &["show", &format!("{d}:specs/open/features/468-x/tasks.md")]
+    )
+    .contains("T10 filed"));
     let moved = of(&w, "moved");
     assert_eq!(moved[0]["to"], d.as_str(), "{moved:?}");
     // a green prefix of a bisection, a filing put onto develop while it ran: taken with the prefix, the bisection going on
@@ -265,7 +273,11 @@ fn a_spec_only_filing_put_onto_develop_during_a_run_or_a_bisection_is_taken_with
     let d = w.tip(DEVELOP);
     git(&w.root, &["merge-base", "--is-ancestor", &first, &d]);
     git(&w.root, &["merge-base", "--is-ancestor", &d, STAGING]);
-    assert!(git(&w.root, &["show", &format!("{d}:specs/468-x/tasks.md")]).contains("T10 filed"));
+    assert!(git(
+        &w.root,
+        &["show", &format!("{d}:specs/open/features/468-x/tasks.md")]
+    )
+    .contains("T10 filed"));
 }
 
 // Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
@@ -289,7 +301,11 @@ fn a_spec_only_filing_put_onto_develop_before_the_snapshot_is_taken_with_a_green
     for (a, b) in [(first.as_str(), d.as_str()), (&f, &d), (&d, STAGING)] {
         git(&w.root, &["merge-base", "--is-ancestor", a, b]);
     }
-    assert!(git(&w.root, &["show", &format!("{d}:specs/468-x/tasks.md")]).contains("T10 filed"));
+    assert!(git(
+        &w.root,
+        &["show", &format!("{d}:specs/open/features/468-x/tasks.md")]
+    )
+    .contains("T10 filed"));
     assert_eq!(of(&w, "eject")[0]["change"], bad.as_str());
 }
 
@@ -370,7 +386,7 @@ fn a_red_naming_no_change_is_owed_at_once_before_its_bisection_runs() {
 // Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn a_green_snapshot_that_cannot_merge_with_a_filing_is_kept_said_and_promoted_later() {
-    const NOTE: &str = "specs/451-x/note.md";
+    const NOTE: &str = "specs/open/features/451-x/note.md";
     let w = World::new("check-edge-kept");
     let m = ByFile::new(&["bad.txt"]);
     let before = w.tip(DEVELOP);
@@ -421,7 +437,7 @@ fn a_green_snapshot_that_cannot_merge_with_a_filing_is_kept_said_and_promoted_la
 // Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 #[test]
 fn a_green_prefix_that_cannot_merge_with_a_filing_leaves_develop_and_the_bisection_goes_on() {
-    const NOTE: &str = "specs/451-x/note.md";
+    const NOTE: &str = "specs/open/features/451-x/note.md";
     let w = World::new("check-edge-kept-prefix");
     let m = ByFile::new(&["bad.txt"]);
     let before = w.tip(DEVELOP);

@@ -18,10 +18,10 @@ fn a_hand_in_of_procedure_tasks_alone_puts_the_section_off() {
     put(root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
     put(
         root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T01 [procedure: conv] a\n- [ ] T02 b\n- [ ] T03 [procedure: conv] c\n",
     );
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let of = |tasks: &[&str], kind: &str| {
         let tasks: Vec<String> = tasks.iter().map(|t| (*t).to_owned()).collect();
         section_for(kind, &d, &tasks)
@@ -40,13 +40,13 @@ fn a_procedure_task_s_questions_are_asked_at_its_hand_in() {
     let root = dir.path();
     put(root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
     let tasks = "- [ ] T01 [procedure: conv] a\n- [ ] T02 b\n";
-    put(root, "specs/9001-x/tasks.md", tasks);
+    put(root, "specs/open/features/9001-x/tasks.md", tasks);
     let list = |task: &str, said: &str| {
         format!("### {task} Questions: Lane, new (docs/process/question-lists/lane.md)\n\n1. **Is it asked for?**\n   - **Answer**: {said}\n\n")
     };
     let both = ["T01".to_owned(), "T02".to_owned()];
     let plan = format!("# plan\n\n{}{}", list("T01", "Yes."), list("T02", "Yes."));
-    put(root, "specs/9001-x/plan.md", &plan);
+    put(root, "specs/open/features/9001-x/plan.md", &plan);
     let said = unanswered(root, "9001-x", &both);
     assert_eq!(said.len(), 1, "{said:?}");
     has(
@@ -55,7 +55,7 @@ fn a_procedure_task_s_questions_are_asked_at_its_hand_in() {
     );
     put(
         root,
-        "specs/9001-x/plan.md",
+        "specs/open/features/9001-x/plan.md",
         &plan.replace("Yes.", "RN-213."),
     );
     assert!(unanswered(root, "9001-x", &both).is_empty());
@@ -71,11 +71,11 @@ fn a_mixed_hand_in_asks_nothing_of_its_procedure_task_s_close_out() {
     put(root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
     put(
         root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T01 [procedure: conv] a\n- [ ] T02 b\n",
     );
-    put(root, "specs/9001-x/plan.md", "# plan\n");
-    let d = root.join("specs/9001-x");
+    put(root, "specs/open/features/9001-x/plan.md", "# plan\n");
+    let d = root.join("specs/open/features/9001-x");
     let tree = root.to_string_lossy().into_owned();
     let env = move |k: &str| (k == "L7R_GATE_TREE").then(|| tree.clone());
     let tasks = vec!["T01".to_owned(), "T02".to_owned()];
@@ -102,7 +102,7 @@ fn a_file_out_of_a_procedure_task_s_scope_refuses_its_hand_in_by_name() {
     let (fx, tree) = super::at_hand_in("hand-in-procedure-scope");
     put(&fx.root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
     let line = "- [ ] T1 [procedure: conv] `X_Y` converted\n";
-    put(&fx.root, "specs/449-x/tasks.md", line);
+    put(&fx.root, "specs/open/features/449-x/tasks.md", line);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "the conversion filed"]);
     git(&fx.root, &["update-ref", "refs/heads/staging", "HEAD"]);
@@ -126,7 +126,7 @@ fn a_file_out_of_a_procedure_task_s_scope_refuses_its_hand_in_by_name() {
         has(&said.stderr, reason);
     };
     let filed = format!("{line}- [ ] T2 found and left\n");
-    put(&tree, "specs/449-x/tasks.md", &filed);
+    put(&tree, "specs/open/features/449-x/tasks.md", &filed);
     let status = git(&tree, &["status", "--porcelain"]);
     refused("T1: rust/held.rs is outside docs/process/X_Y/");
     assert_eq!(git(&tree, &["status", "--porcelain"]), status);

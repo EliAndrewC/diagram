@@ -156,7 +156,7 @@ fn stubs(ids: &[&str]) -> String {
     out
 }
 
-const PLAN_MD: &str = "specs/451-x/plan.md";
+const PLAN_MD: &str = "specs/open/features/451-x/plan.md";
 
 // The clone off `staging` at the tasks of `base`, one commit of its own filing T16 (its box and its stub) on it; then `staging`
 // moved by a hand-in to `tip`'s tasks and `plan`'s stubs.

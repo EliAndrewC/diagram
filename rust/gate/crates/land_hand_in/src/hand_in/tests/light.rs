@@ -28,7 +28,7 @@ fn light(tag: &str, title: &str) -> (TempDir, PathBuf, PathBuf) {
         &root,
         "the tasks",
         &[
-            ("specs/9001-x/tasks.md", &tasks),
+            ("specs/open/features/9001-x/tasks.md", &tasks),
             ("rust/a.rs", "// one\nfn a() {}\n"),
         ],
     );

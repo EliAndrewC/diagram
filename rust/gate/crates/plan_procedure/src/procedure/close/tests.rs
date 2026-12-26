@@ -743,7 +743,7 @@ fn an_archived_task_is_closed_out_with_its_close_out_task() {
     // its close-out task, open in the successor of a feature at its cap, takes the same record
     let own = l7r_records::procedure::close_out::title("375", "T06", "XX_FIXTURE");
     std::fs::write(dir.join("tasks.md"), "- [ ] T05 the bath\n").unwrap();
-    let next = root.join("specs/376-y");
+    let next = root.join("specs/open/features/376-y");
     std::fs::create_dir_all(&next).unwrap();
     std::fs::write(next.join("tasks.md"), format!("- [ ] T09 {own}\n")).unwrap();
     std::fs::write(dir.join("spec.md"), "**Successors**: 376\n").unwrap();

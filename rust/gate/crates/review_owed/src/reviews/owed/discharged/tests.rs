@@ -26,7 +26,7 @@ fn world(name: &str) -> Held<PathBuf> {
     drawn(&r, "h", &["paddy", "weir"]);
     put(
         &r,
-        "specs/451-x/arbiter.jsonl",
+        "specs/open/features/451-x/arbiter.jsonl",
         "{\"trigger\": \"ask:t\", \"ruling\": \"accept\"}\n{\"trigger\": \"ask:c\", \"ruling\": \"continue\"}\nnot json\n",
     );
     r
@@ -150,7 +150,10 @@ fn a_record_that_does_not_stand_discharges_nothing() {
     let r = world("unstanding");
     let marks = marks::digest(&marks::read(NOW), "kiln").unwrap();
     let at = format!(".git/review-verdicts/{KILN}{SUFFIX}");
-    for (ruling, feature) in [("ask:c", "specs/451-x"), ("ask:t", "specs/452-gone")] {
+    for (ruling, feature) in [
+        ("ask:c", "specs/open/features/451-x"),
+        ("ask:t", "specs/open/features/452-gone"),
+    ] {
         let rec = json!({"ruling": ruling, "feature": feature, "marks": marks});
         put(&r, &at, &rec.to_string());
         assert_eq!(glyphs(&r), [KILN, WEIR], "{ruling} {feature}");
@@ -158,7 +161,7 @@ fn a_record_that_does_not_stand_discharges_nothing() {
     put(&r, &at, "not json");
     assert_eq!(glyphs(&r), [KILN, WEIR]);
     // the same record with its accept: it stands
-    let rec = json!({"ruling": "ask:t", "feature": "specs/451-x", "marks": marks});
+    let rec = json!({"ruling": "ask:t", "feature": "specs/open/features/451-x", "marks": marks});
     put(&r, &at, &rec.to_string());
     assert_eq!(glyphs(&r), [WEIR]);
 }

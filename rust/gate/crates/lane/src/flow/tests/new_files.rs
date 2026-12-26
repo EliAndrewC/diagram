@@ -31,7 +31,7 @@ fn two_trees(tag: &str) -> (World, PathBuf) {
 }
 
 fn task(id: &str) -> String {
-    format!("---\nid: {id}\ntitle: filed\nkind: local/tooling\nresearch: rendering\n---\n\nWhy.\n")
+    format!("---\nid: {id}\ntitle: filed\ntype: Lane\nkind: local/tooling\nresearch: rendering\n---\n\nWhy.\n")
 }
 
 // The `n`th filing of a kind: a new feature, a new standalone task, a new task of feature 900.
@@ -47,7 +47,7 @@ fn filing(kind: &str, n: usize) -> Files {
                     ),
                     _ => format!("# 9{n}\n"),
                 };
-                (format!("specs/9{n}-new/{f}"), text)
+                (format!("specs/open/features/9{n}-new/{f}"), text)
             })
             .to_vec(),
         "standalone" => one(

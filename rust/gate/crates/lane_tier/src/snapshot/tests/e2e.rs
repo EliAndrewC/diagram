@@ -63,7 +63,7 @@ fn a_take_main_conflict_owes_its_repair_once_through_the_tier_s_builder() {
 #[test]
 fn the_blocking_pick_lays_no_box_main_already_holds_again() {
     let dir = l7r_gate_core::ci::fixtures::repo("direct-pick-box");
-    let rel = "specs/484-x/tasks.md";
+    let rel = "specs/open/features/484-x/tasks.md";
     let at = |text: &str| {
         commit(&dir, rel, text);
         git(&dir, &["rev-parse", "HEAD"])

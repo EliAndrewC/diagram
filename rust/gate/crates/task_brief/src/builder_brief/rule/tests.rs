@@ -7,7 +7,7 @@ use l7r_os::tempdir::TempDir;
 
 use super::line;
 
-const TASK: &str = "specs/9001-x/tasks/F9001.T01.md";
+const TASK: &str = "specs/open/features/9001-x/tasks/F9001.T01.md";
 
 fn landed(root: &Path) {
     run_git(root, &["add", "-A"]);
@@ -42,20 +42,20 @@ fn world(tag: &str, fields: &str) -> (TempDir, PathBuf) {
         "src/a.rs",
         &format!("// {}: B.old, B.new\n// {}: A.six\n", "PROCESS", "PROCESS"),
     );
-    put(&root, "specs/9001-x/tasks.md", "# Tasks\n");
+    put(&root, "specs/open/features/9001-x/tasks.md", "# Tasks\n");
     filed(&root, fields);
     landed(&root);
     (dir, root)
 }
 
 fn filed(root: &Path, fields: &str) {
-    let text = format!("---\nid: F9001.T01\ntitle: a task\n{fields}---\ntext\n");
+    let text = format!("---\nid: F9001.T01\ntitle: a task\ntype: Lane\n{fields}---\ntext\n");
     put(root, TASK, &text);
 }
 
 // What the brief of T01 names, read; "" where it names nothing.
 fn told(dir: &Path, root: &Path) -> String {
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let lines: Vec<(String, String)> = l7r_records::features::task_view::of_dir(&d)
         .iter()
         .map(|f| ("T01".to_owned(), l7r_records::features::task_view::line(f)))
@@ -112,7 +112,7 @@ fn a_rule_that_changed_since_the_filing_is_told_and_asked_to_be_confirmed() {
         "- an entry with other words in A's history: Mended (9001 T7)\n",
         "- an entry gone from A's history: Dropped (9001 T6)\n",
         "- rules added to B: new, uncited\n",
-        "in the header of specs/9001-x/tasks/F9001.T01.md: `rule-confirmed: <why the rule still fits>`",
+        "in the header of specs/open/features/9001-x/tasks/F9001.T01.md: `rule-confirmed: <why the rule still fits>`",
     ] {
         assert!(said.contains(what), "{what}: {said}");
     }
@@ -169,11 +169,11 @@ fn what_cannot_be_compared_or_written_is_passed_over() {
     let (dir, root) = world("brief-rule-new", "rule: serves A.one\n");
     std::fs::rename(
         root.join(TASK),
-        root.join("specs/9001-x/tasks/F9001.T02.md"),
+        root.join("specs/open/features/9001-x/tasks/F9001.T02.md"),
     )
     .unwrap();
-    let text = "---\nid: F9001.T02\ntitle: a task\nrule: serves A.one\n---\n";
-    put(&root, "specs/9001-x/tasks/F9001.T02.md", text);
+    let text = "---\nid: F9001.T02\ntitle: a task\ntype: Lane\nrule: serves A.one\n---\n";
+    put(&root, "specs/open/features/9001-x/tasks/F9001.T02.md", text);
     let said = told(&dir, &root);
     assert!(said.contains("- serves `A.one`: the first rule.\n") && !said.contains("changed"),);
     let of = |key: &str, id: &str| {

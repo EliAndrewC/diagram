@@ -3,7 +3,7 @@
 
 use super::*;
 
-pub(crate) const SPEC_MD: &str = "specs/451-x/spec.md";
+pub(crate) const SPEC_MD: &str = "specs/open/features/451-x/spec.md";
 pub(super) const DRAFT: &str = "# a spec-amend's half-written draft\n";
 
 // A clone whose `staging` and HEAD hold a feature's spec.md, which a dispatched agent has begun to rewrite in the clone.
@@ -175,14 +175,23 @@ fn a_tip_that_changed_the_drafted_file_leaves_the_clone_at_its_commit_and_the_dr
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn a_named_path_is_the_path_or_under_a_named_directory() {
-    let files = ["./specs/451-x/".to_owned(), "rust/lib.rs".to_owned()];
-    assert!(super::super::named("specs/451-x/spec.md", &files));
+    let files = [
+        "./specs/open/features/451-x/".to_owned(),
+        "rust/lib.rs".to_owned(),
+    ];
+    assert!(super::super::named(
+        "specs/open/features/451-x/spec.md",
+        &files
+    ));
     assert!(super::super::named("rust/lib.rs", &files));
-    assert!(!super::super::named("specs/451-xy/spec.md", &files));
+    assert!(!super::super::named(
+        "specs/open/features/451-xy/spec.md",
+        &files
+    ));
     assert!(!super::super::named("rust/lib.rs.bak", &files));
 }
 
-pub(super) const PLAN_MD: &str = "specs/451-x/plan.md";
+pub(super) const PLAN_MD: &str = "specs/open/features/451-x/plan.md";
 const PLAN: &str = "# Plan\n\n### T9 (nine)\n\nthe nine\n\n## T20 - the close\n\nclosing\n";
 
 // `PLAN` with `section` put where `make task-add` puts it: before the feature's close heading.
@@ -282,7 +291,7 @@ fn a_filing_takes_the_plan_sections_task_add_wrote_and_leaves_any_other_plan_cha
     );
 }
 
-const REPORT_MD: &str = "specs/451-x/report.md";
+const REPORT_MD: &str = "specs/open/features/451-x/report.md";
 
 // A feature's report.md and every file under its report/ - new, changed or removed - are the session's own; a sibling (`report.md.bak`,
 // `reports/`) and another agent's draft are not. `make feature-report F= WRITE=1` writes the parts as new files, which a list of tracked
@@ -293,28 +302,51 @@ fn a_filing_takes_a_feature_s_report_and_its_parts_new_changed_or_removed() {
     let w = with_a_foreign_draft("file-staged-report-parts");
     put(&w.root, TASKS_MD, &with_task("T10"));
     put(&w.root, REPORT_MD, "# report\n[a](report/a-1.md)\n");
-    put(&w.root, "specs/451-x/report/a-1.md", "# a, part 1\n");
-    put(&w.root, "specs/451-x/report/a-2.md", "# a, part 2\n");
-    put(&w.root, "specs/451-x/reports/stray.md", "a stray\n");
-    put(&w.root, "specs/451-x/report.md.bak", "a stray\n");
+    put(
+        &w.root,
+        "specs/open/features/451-x/report/a-1.md",
+        "# a, part 1\n",
+    );
+    put(
+        &w.root,
+        "specs/open/features/451-x/report/a-2.md",
+        "# a, part 2\n",
+    );
+    put(
+        &w.root,
+        "specs/open/features/451-x/reports/stray.md",
+        "a stray\n",
+    );
+    put(
+        &w.root,
+        "specs/open/features/451-x/report.md.bak",
+        "a stray\n",
+    );
     let said = file(&w.root, "451: T10 filed, its report", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(
         git(&w.root, &["show", "--format=", "--name-only", "HEAD"]),
-        format!("{REPORT_MD}\nspecs/451-x/report/a-1.md\nspecs/451-x/report/a-2.md\n{TASKS_MD}")
+        format!("{REPORT_MD}\nspecs/open/features/451-x/report/a-1.md\nspecs/open/features/451-x/report/a-2.md\n{TASKS_MD}")
     );
     assert_eq!(w.rev(STAGING), w.rev("HEAD"));
     the_draft_stands(&w);
-    assert!(w.root.join("specs/451-x/reports/stray.md").is_file());
+    assert!(w
+        .root
+        .join("specs/open/features/451-x/reports/stray.md")
+        .is_file());
     // a rewrite: report.md changed, a part changed, one removed - all filed, nothing else owed a MSG
     put(&w.root, REPORT_MD, "# report, again\n");
-    put(&w.root, "specs/451-x/report/a-1.md", "# a, part 1 again\n");
-    std::fs::remove_file(w.root.join("specs/451-x/report/a-2.md")).unwrap();
+    put(
+        &w.root,
+        "specs/open/features/451-x/report/a-1.md",
+        "# a, part 1 again\n",
+    );
+    std::fs::remove_file(w.root.join("specs/open/features/451-x/report/a-2.md")).unwrap();
     let said = file(&w.root, "451: the report again", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(
         git(&w.root, &["show", "--format=", "--name-only", "HEAD"]),
-        format!("{REPORT_MD}\nspecs/451-x/report/a-1.md\nspecs/451-x/report/a-2.md")
+        format!("{REPORT_MD}\nspecs/open/features/451-x/report/a-1.md\nspecs/open/features/451-x/report/a-2.md")
     );
     the_draft_stands(&w);
 }
@@ -323,16 +355,19 @@ fn a_filing_takes_a_feature_s_report_and_its_parts_new_changed_or_removed() {
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn a_report_path_is_a_feature_s_report_or_under_its_report_directory() {
-    for rel in ["specs/451-x/report.md", "specs/451-x/report/a-1.md"] {
+    for rel in [
+        "specs/open/features/451-x/report.md",
+        "specs/open/features/451-x/report/a-1.md",
+    ] {
         assert!(super::super::report_path(rel), "{rel}");
     }
     for rel in [
-        "specs/451-x/report.md.bak",
-        "specs/451-x/reports/a.md",
-        "specs/451-x/report",
+        "specs/open/features/451-x/report.md.bak",
+        "specs/open/features/451-x/reports/a.md",
+        "specs/open/features/451-x/report",
         "report.md",
         "dev/451-x/report.md",
-        "specs/451-x/archive/report.md",
+        "specs/open/features/451-x/archive/report.md",
     ] {
         assert!(!super::super::report_path(rel), "{rel}");
     }

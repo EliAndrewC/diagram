@@ -66,7 +66,7 @@ fn a_carry_met_while_waiting_is_filed_and_the_gate_asked_again() {
         let red = std::fs::read_to_string(&rcs).is_ok_and(|queued| queued.starts_with("1\n"));
         (if red { "carry: a page moved\n" } else { "" }).to_owned()
     });
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     assert_eq!(fx.land.wait_for_claims(&ticks(), &[&d]), Ok(String::new()));
     let asked = fx.answers.asked.borrow().join("\n");
     assert!(asked.contains("claims carry") && asked.contains("claims known"));
@@ -81,7 +81,7 @@ fn a_refusal_no_wait_can_cure_ends_the_wait_at_once() {
     fx.answer(&gate, "out", "introduced: a finding\n");
     let why = fx
         .land
-        .wait_for_claims(&ticks(), &[&fx.root.join("specs/449-x")])
+        .wait_for_claims(&ticks(), &[&fx.root.join("specs/open/features/449-x")])
         .unwrap();
     assert!(why.starts_with("claims-gate.sh refuses on a finding"));
 }

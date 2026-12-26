@@ -65,11 +65,11 @@ impl Fixture {
         std::fs::create_dir_all(tree.join(".claude/agents")).unwrap();
         std::fs::write(tree.join(".claude/agents/review-x.md"), "---\n").unwrap();
         if let Some(t) = task {
-            std::fs::create_dir_all(tree.join("specs/451-x")).unwrap();
+            std::fs::create_dir_all(tree.join("specs/open/features/451-x")).unwrap();
             std::fs::create_dir_all(tree.join(".tooling")).unwrap();
             std::fs::write(
                 tree.join(".tooling/feature.json"),
-                r#"{"feature_directory": "specs/451-x"}"#,
+                r#"{"feature_directory": "specs/open/features/451-x"}"#,
             )
             .unwrap();
             std::fs::write(
@@ -722,7 +722,7 @@ impl Fixture {
     }
 
     fn tasks(&self, text: &str) {
-        std::fs::write(self.tree().join("specs/451-x/tasks.md"), text).unwrap();
+        std::fs::write(self.tree().join("specs/open/features/451-x/tasks.md"), text).unwrap();
     }
 
     // The main session's `SendMessage` to `to`, with `summary`.

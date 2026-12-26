@@ -1,7 +1,6 @@
 // A task's type: read by the signs of its line, or as it is given, and where one is owed.
 
 use super::*;
-use l7r_os::tempdir::TempDir;
 
 #[test]
 fn a_type_is_read_by_the_signs_of_a_line_and_as_it_is_given() {
@@ -114,23 +113,16 @@ fn a_carried_finding_is_typed_by_what_it_says_and_not_by_its_title_s_opening() {
     }
 }
 
-// Would catch: a type asked of a file before the move, or of a finished feature's; or none asked of a standalone task after it.
+// Would catch: a type asked of a finished feature's task, or none asked of a standalone one.
 #[test]
-fn a_type_is_owed_by_the_open_tasks_of_the_new_layout_alone() {
+fn a_type_is_owed_by_the_open_features_and_the_standalone_tasks_alone() {
     // Asserts TASK_IS_ITS_OWN_FILE.type_owed.
-    let d = TempDir::new("work-type");
-    let at = At::Tree(&d);
-    let home = "specs/open/standalone-tasks";
-    std::fs::create_dir_all(d.join("specs/498-x")).unwrap();
-    let owed = |dirs: [&str; 4]| dirs.map(|dir| owed_at(at, dir).unwrap());
-    let dirs = [
-        "specs/498-x/tasks",
-        home,
+    let owed = [
         "specs/open/features/499-y/tasks",
+        "specs/open/standalone-tasks",
         "specs/closed/features/1-z/tasks",
-    ];
-    assert_eq!(owed(dirs), [false, false, true, false]);
-    std::fs::create_dir_all(d.join("specs/closed/features/1-z")).unwrap();
-    assert_eq!(owed(dirs), [false, true, true, false]);
-    assert!(owed_at(At::Rev(&d, "none"), home).is_err());
+        "specs/498-x/tasks",
+    ]
+    .map(owed_at);
+    assert_eq!(owed, [true, true, false, false]);
 }

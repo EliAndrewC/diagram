@@ -20,7 +20,7 @@ no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 CLONE="$T/clone"
 git init -q "$CLONE"
 mkdir -p "$CLONE/.tooling" "$CLONE/sub/dir"
-printf '{"feature_directory": "specs/999-a-feature"}\n' > "$CLONE/.tooling/feature.json"
+printf '{"feature_directory": "specs/open/features/999-a-feature"}\n' > "$CLONE/.tooling/feature.json"
 LOG="$CLONE/.git/l7r-events/999-a-feature.jsonl"
 
 fire() { # fire <json payload> -> the hook's exit code; its stdout+stderr to $T/out

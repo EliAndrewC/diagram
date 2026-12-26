@@ -19,8 +19,8 @@ fn put(root: &Path, rel: &str, text: &str) {
 
 // `LIST_FROM` names: the first two files a revision may hold, the rest it lacks.
 fn many() -> Vec<String> {
-    let lacked = (2..LIST_FROM).map(|i| format!("9-x/gone-{i}.md"));
-    let held = ["9-x/tasks.md", "closed/features/8-y/plan.md"].map(str::to_owned);
+    let lacked = (2..LIST_FROM).map(|i| format!("open/features/9-x/gone-{i}.md"));
+    let held = ["open/features/9-x/tasks.md", "closed/features/8-y/plan.md"].map(str::to_owned);
     held.into_iter().chain(lacked).collect()
 }
 
@@ -35,23 +35,26 @@ fn many_names_are_read_as_git_reads_them_and_a_moved_branch_is_seen() {
     let t = TempDir::new("specs-listed");
     let root = t.path();
     run(root, &["init", "-q", "-b", "main"]);
-    put(root, "specs/9-x/tasks.md", "one\n");
+    put(root, "specs/open/features/9-x/tasks.md", "one\n");
     put(root, "specs/closed/features/8-y/plan.md", "plan\n");
     let rels = many();
     let few = &rels[..1];
     assert!(read(root, "main", few).is_none(), "few names, nothing kept");
     let first = read(root, "main", &rels).unwrap();
     assert_eq!(first.len(), LIST_FROM);
-    assert_eq!(first["9-x/tasks.md"].as_deref(), Some("one\n"));
+    assert_eq!(
+        first["open/features/9-x/tasks.md"].as_deref(),
+        Some("one\n")
+    );
     assert_eq!(
         first["closed/features/8-y/plan.md"].as_deref(),
         Some("plan\n")
     );
     assert_eq!(first.values().flatten().count(), 2);
     assert_eq!(text(read(root, "main", &["9-x"]), "9-x"), None);
-    put(root, "specs/9-x/tasks.md", "two\n");
+    put(root, "specs/open/features/9-x/tasks.md", "two\n");
     assert_eq!(
-        text(read(root, "main", few), "9-x/tasks.md").as_deref(),
+        text(read(root, "main", few), "open/features/9-x/tasks.md").as_deref(),
         Some("two\n"),
         "few names over a kept listing, the branch moved"
     );
@@ -80,7 +83,7 @@ fn over_turns(read: impl FnOnce(&Path)) -> (usize, usize) {
             "ls-tree" => {
                 count.set((lists + 1, reads));
                 let id = file(turn(&|n| last == root(n)).0);
-                format!("100644 blob {id}\t9-x/tasks.md\0")
+                format!("100644 blob {id}\topen/features/9-x/tasks.md\0")
             }
             _ => {
                 count.set((lists, reads + 1));
@@ -108,12 +111,12 @@ fn a_commit_is_listed_for_many_names_alone() {
     let asked = over_turns(|dir| {
         let at = |rev: &str, n: usize| read(dir, &whole(rev), &rels[..n]);
         assert_eq!(
-            text(at(one, LIST_FROM), "9-x/tasks.md").as_deref(),
+            text(at(one, LIST_FROM), "open/features/9-x/tasks.md").as_deref(),
             Some(first)
         );
         assert!(at(two, 1).is_none(), "another commit, few names");
         assert_eq!(
-            text(at(one, 1), "9-x/tasks.md").as_deref(),
+            text(at(one, 1), "open/features/9-x/tasks.md").as_deref(),
             Some(first),
             "the listed commit"
         );
@@ -126,7 +129,10 @@ fn a_commit_is_listed_for_many_names_alone() {
 fn two_commits_read_in_turn_are_listed_and_read_once_each() {
     let asked = over_turns(|dir| {
         for (rev, held) in [TURNS; 3].concat() {
-            let got = text(read(dir, &whole(rev), &many()), "9-x/tasks.md");
+            let got = text(
+                read(dir, &whole(rev), &many()),
+                "open/features/9-x/tasks.md",
+            );
             assert_eq!(got.as_deref(), Some(held));
         }
     });
@@ -151,7 +157,7 @@ fn what_is_made_of_a_root_is_made_once_while_it_stands() {
     let t = TempDir::new("specs-listed-made");
     let root = t.path();
     run(root, &["init", "-q", "-b", "main"]);
-    put(root, "specs/9-x/tasks.md", "- [ ] T1 one\n");
+    put(root, "specs/open/features/9-x/tasks.md", "- [ ] T1 one\n");
     let times = std::cell::Cell::new(0);
     let made = |what: &str| {
         of_root(root, "main", what, |at| {
@@ -165,13 +171,13 @@ fn what_is_made_of_a_root_is_made_once_while_it_stands() {
     assert_eq!((made("a"), made("a"), times.get()).2, 3);
     let _ = made("b");
     assert_eq!(times.get(), 4);
-    put(root, "specs/9-x/tasks.md", "- [ ] T1 two\n");
+    put(root, "specs/open/features/9-x/tasks.md", "- [ ] T1 two\n");
     assert_eq!((made("a"), times.get()), ("- [ ] T1 two\n".to_owned(), 5));
     let _ = read(root, "main", &many());
     let mut moving = 0;
     let moves = of_root(root, "main", "c", |at| {
         moving += 1;
-        put(root, "specs/9-x/tasks.md", "- [ ] T1 three\n");
+        put(root, "specs/open/features/9-x/tasks.md", "- [ ] T1 three\n");
         super::super::TextsAt::new(root, at).get("9").to_owned()
     });
     assert_eq!(moves, "- [ ] T1 two\n", "read at the root it is kept under");
@@ -261,9 +267,13 @@ fn a_ranking_asks_where_a_branch_stands_once_and_reads_it_at_one_commit() {
     let t = TempDir::new("specs-listed-ranking");
     let root = t.path();
     run(root, &["init", "-q", "-b", "main"]);
-    put(root, "specs/9-x/tasks.md", "- [ ] T1 ranking one\n");
+    put(
+        root,
+        "specs/open/features/9-x/tasks.md",
+        "- [ ] T1 ranking one\n",
+    );
     let rev = "refs/heads/main";
-    let one = |rels: &[String]| text(read(root, rev, rels), "9-x/tasks.md").unwrap();
+    let one = |rels: &[String]| text(read(root, rev, rels), "open/features/9-x/tasks.md").unwrap();
     let made = |what: &str| {
         of_root(root, rev, what, |at| {
             super::super::TextsAt::new(root, at).get("9").to_owned()
@@ -286,7 +296,11 @@ fn a_ranking_asks_where_a_branch_stands_once_and_reads_it_at_one_commit() {
     }
     l7r_os::spawn::answering(before);
     assert_eq!(asked.get(), 2, "the commit, and its spec root");
-    put(root, "specs/9-x/tasks.md", "- [ ] T1 ranking two\n");
+    put(
+        root,
+        "specs/open/features/9-x/tasks.md",
+        "- [ ] T1 ranking two\n",
+    );
     let still = (one(&many()[..1]), made("c"));
     let first = "- [ ] T1 ranking one\n".to_owned();
     assert_eq!(still, (first.clone(), first));
@@ -304,12 +318,16 @@ fn a_moved_branch_is_listed_once_for_all_that_is_made_of_it() {
     let root = t.path();
     run(root, &["init", "-q", "-b", "main"]);
     for n in 1..=6 {
-        let rel = format!("specs/{n}-x/tasks.md");
+        let rel = format!("specs/open/features/{n}-x/tasks.md");
         put(root, &rel, &format!("- [ ] T1 moved {n}\n"));
     }
     let rev = "refs/heads/main";
     let _ = read(root, rev, &many());
-    put(root, "specs/1-x/tasks.md", "- [ ] T1 moved again\n");
+    put(
+        root,
+        "specs/open/features/1-x/tasks.md",
+        "- [ ] T1 moved again\n",
+    );
     let counted = std::rc::Rc::new(Cell::new((0, 0)));
     let count = std::rc::Rc::clone(&counted);
     let before = l7r_os::spawn::answering(Some(std::rc::Rc::new(move |cmd: &Command, _: &str| {

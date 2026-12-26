@@ -3,14 +3,18 @@
 
 use l7r_gate_core::ci::fixtures::put;
 
+use super::env_of;
 use super::{landed, quick_repo, words};
-use crate::tests::env_of;
 
 #[test]
 fn kind_is_written_after_the_leading_tags_and_a_bad_form_is_refused() {
     let (_dir, root) = quick_repo("task-add-kind");
-    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
-    put(&root, "specs/9001-x/plan.md", "");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [x] T01 done\n",
+    );
+    put(&root, "specs/open/features/9001-x/plan.md", "");
     landed(&root);
     let add = |w: &[&str], title: &str, env: &[(&str, &str)]| {
         super::super::cli_with(&words(w), &root, title, &env_of(env))
@@ -77,8 +81,12 @@ fn kind_is_written_after_the_leading_tags_and_a_bad_form_is_refused() {
 #[test]
 fn make_task_add_s_own_filing_asks_every_box_its_kind() {
     let (_dir, root) = quick_repo("task-add-kind-asked");
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 open\n");
-    put(&root, "specs/9001-x/plan.md", "");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [ ] T01 open\n",
+    );
+    put(&root, "specs/open/features/9001-x/plan.md", "");
     landed(&root);
     let add = |title: &str, env: &[(&str, &str)]| {
         super::cli_no_priority(&words(&["9001"]), &root, title, &env_of(env))
@@ -106,7 +114,7 @@ fn make_task_add_s_own_filing_asks_every_box_its_kind() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
         tasks().contains(
-            "- [ ] T02 [perf] [kind: speed/map] [benefit: 2 min/day, GUESS] a slow page\n"
+            "- [ ] T02 [perf] [kind: speed/map] [benefit: 2 min/day, GUESS] [questions: Aim, Lane, Speed-up] a slow page\n"
         ),
         "{}",
         tasks()

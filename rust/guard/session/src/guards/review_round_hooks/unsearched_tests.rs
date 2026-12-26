@@ -52,10 +52,10 @@ fn a_search_that_failed_is_said_in_the_dispatch() {
     ];
     for ((code, out, err), why) in cases {
         let d = world("unsearched");
-        spec("MODE 2 of specs/301-x", &d, &plain(&d));
+        spec("MODE 2 of specs/open/features/301-x", &d, &plain(&d));
         let (out, err) = (out.to_owned(), err.to_owned());
         let o = spec(
-            "MODE 3 of specs/301-x",
+            "MODE 3 of specs/open/features/301-x",
             &d,
             &searching(&d, &Said { code, out, err }),
         );
@@ -81,8 +81,8 @@ fn a_clean_search_says_nothing() {
     // Asserts STALE_TERMS_SEARCHED.searched_before_sent.
     let d = world("searched");
     let c = plain(&d);
-    spec("MODE 2 of specs/301-x", &d, &c);
-    let o = spec("MODE 3 of specs/301-x", &d, &c);
+    spec("MODE 2 of specs/open/features/301-x", &d, &c);
+    let o = spec("MODE 3 of specs/open/features/301-x", &d, &c);
     assert_eq!(o.rule, "mode-3-preamble");
     assert!(!notices(&o).contains("NOT searched"));
 }

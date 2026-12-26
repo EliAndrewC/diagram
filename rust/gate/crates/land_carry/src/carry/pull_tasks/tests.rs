@@ -20,7 +20,7 @@ fn sides(tag: &str, [b, o, t]: [&str; 3]) -> (l7r_os::tempdir::TempDir, [String;
 
 fn drive(files: &[String; 3]) -> l7r_gate_core::Reply {
     let mut args = files.to_vec();
-    args.push("specs/464-x/tasks.md".to_owned());
+    args.push("specs/open/features/464-x/tasks.md".to_owned());
     super::driver(&args)
 }
 
@@ -62,8 +62,9 @@ fn a_hunk_no_rule_settles_is_left_to_git_untouched() {
     let got = drive(&files);
     assert_eq!(got.code, 1);
     assert!(
-        got.stderr
-            .starts_with("land --merge-tasks: specs/464-x/tasks.md left to git's merge - "),
+        got.stderr.starts_with(
+            "land --merge-tasks: specs/open/features/464-x/tasks.md left to git's merge - "
+        ),
         "{}",
         got.stderr
     );

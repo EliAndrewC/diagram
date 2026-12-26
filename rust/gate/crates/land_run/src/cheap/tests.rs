@@ -16,7 +16,7 @@ fn tasks(t: &[&str]) -> Vec<String> {
 fn a_refusal_shared_by_tasks_is_said_once_naming_them_all() {
     // an open arbiter tooling fix refuses every task alike; T3 is ticked already; T2's box is open
     let mut fx = fx("cheap-shared");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     put(&d, "tasks.md", "- [ ] T1 one\n- [ ] T2 two\n      research: physical\n      - [ ] research pass\n- [x] T3 three\n- [ ] T4 four\n");
     put(
         &d,
@@ -47,7 +47,7 @@ fn a_refusal_shared_by_tasks_is_said_once_naming_them_all() {
 #[test]
 fn the_tick_check_is_asked_in_process_and_its_raise_is_the_landing_s() {
     let fx = fx("cheap-check");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     // a plan the tick check cannot read is an error
     std::fs::write(d.join("plan.md"), [0xff]).unwrap();
     assert!(fx
@@ -77,7 +77,7 @@ fn gates(tag: &str) -> super::super::tests::Fx {
 #[test]
 fn the_gates_refuse_and_a_claims_refusal_is_deferred_only_where_a_wait_may_cure_it() {
     let fx = gates("cheap-gates");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     // owed, none in flight: a stop now, with its cure
     let mut later = Vec::new();
     let stops = fx
@@ -100,8 +100,8 @@ fn the_gates_refuse_and_a_claims_refusal_is_deferred_only_where_a_wait_may_cure_
 #[test]
 fn a_refusing_gate_is_said_by_its_heads_not_a_blind_tail() {
     let fx = fx("cheap-gate-heads");
-    let d = fx.root.join("specs/449-x");
-    let path = "specs/468-landing-lane-pipeline/plan.md:212:";
+    let d = fx.root.join("specs/open/features/449-x");
+    let path = "specs/open/features/468-landing-lane-pipeline/plan.md:212:";
     let explanation = "the section of T08 carries no verdict line ".repeat(20);
     let out = format!(
         "{path} {explanation}so the reason ship\nfinding two\nfinding three\nfinding four\nfinding five\nplan-gate: 5 finding(s)\n"
@@ -129,7 +129,7 @@ fn a_refusing_gate_is_said_by_its_heads_not_a_blind_tail() {
 #[test]
 fn an_owed_claim_with_a_check_in_flight_waits_and_an_unreadable_flight_mark_raises() {
     let fx = gates("cheap-gates-flight");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     let mut later = Vec::new();
     // one in flight: deferred to the wait
     fx.answers.flight.borrow_mut().push("b".to_owned());
@@ -178,7 +178,7 @@ fn a_red_gate_tripwire_holds_an_engine_landing_unless_escaped() {
         "out",
         "make done: refused - the tripwire holds\n",
     );
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     let stops = fx
         .land
         .cheap_refusals(&d, &tasks(&["T1"]), NOTE, &crate::Pass::Landing, None)
@@ -199,7 +199,7 @@ fn a_red_gate_tripwire_holds_an_engine_landing_unless_escaped() {
 #[test]
 fn the_first_pass_commits_no_record_of_its_own() {
     let fx = fx("cheap-records");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     *fx.answers.ledger_writes.borrow_mut() =
         Some(fx.root.join(".tooling/logs/review-ledger/2026-11.md"));
     // a real Makefile and a stale page, committed: a landing leaves the page as it stands, the hand-in's to write
@@ -211,13 +211,25 @@ fn the_first_pass_commits_no_record_of_its_own() {
         "carry".to_owned(),
         (0, "claims-carry: 1 filed into 405-engine T7\n".to_owned()),
     );
-    put(&fx.root, "specs/405-engine/tasks.md", "- [ ] T7 carried\n");
-    put(&fx.root, "specs/405-engine/claims-carried.jsonl", "{}\n");
+    put(
+        &fx.root,
+        "specs/open/features/405-engine/tasks.md",
+        "- [ ] T7 carried\n",
+    );
+    put(
+        &fx.root,
+        "specs/open/features/405-engine/claims-carried.jsonl",
+        "{}\n",
+    );
     fx.answers.claims.borrow_mut().insert(
         "known".to_owned(),
         (0, "claims-known: recorded 1\n".to_owned()),
     );
-    put(&fx.root, "specs/449-x/rulings/T1.jsonl", "{}\n");
+    put(
+        &fx.root,
+        "specs/open/features/449-x/rulings/T1.jsonl",
+        "{}\n",
+    );
     let stops = fx
         .land
         .cheap_refusals(&d, &tasks(&["T1"]), NOTE, &crate::Pass::Landing, None)
@@ -247,8 +259,8 @@ fn the_first_pass_commits_no_record_of_its_own() {
     let (out, err) = fx.said();
     assert!(out.contains("land: claims-carry: 1 filed into 405-engine T7"));
     // no staging to file onto: the rows put back, the tree as HEAD holds it, and said
-    has(&err, "its rows in specs/405-engine/claims-carried.jsonl could not be filed onto staging (no staging to file onto) - put back, not main");
-    has(&err, "known drifts recorded with their tasks (make land, feature 430 T06) - its rows in specs/449-x/rulings/T1.jsonl could not be filed");
+    has(&err, "its rows in specs/open/features/405-engine/claims-carried.jsonl could not be filed onto staging (no staging to file onto) - put back, not main");
+    has(&err, "known drifts recorded with their tasks (make land, feature 430 T06) - its rows in specs/open/features/449-x/rulings/T1.jsonl could not be filed");
     assert_eq!(git(&fx.root, &["status", "--porcelain", "--", "specs"]), "");
 }
 
@@ -257,25 +269,40 @@ fn the_first_pass_commits_no_record_of_its_own() {
 #[test]
 fn a_carry_that_names_no_feature_is_filed_into_this_one() {
     let fx = fx("cheap-carry");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     // the carry the first pass filed, into the feature it names
     fx.answers.claims.borrow_mut().insert(
         "carry".to_owned(),
         (0, "claims-carry: 1 filed into 405-engine T7\n".to_owned()),
     );
-    put(&fx.root, "specs/405-engine/tasks.md", "- [ ] T7 carried\n");
-    put(&fx.root, "specs/405-engine/claims-carried.jsonl", "{}\n");
+    put(
+        &fx.root,
+        "specs/open/features/405-engine/tasks.md",
+        "- [ ] T7 carried\n",
+    );
+    put(
+        &fx.root,
+        "specs/open/features/405-engine/claims-carried.jsonl",
+        "{}\n",
+    );
     fx.land.file_carries(&d).unwrap();
     // a carry that names no feature is filed into this one
     fx.answers.claims.borrow_mut().insert(
         "carry".to_owned(),
         (0, "filed into nothing named\n".to_owned()),
     );
-    put(&fx.root, "specs/449-x/claims-carried.jsonl", "{}\n");
+    put(
+        &fx.root,
+        "specs/open/features/449-x/claims-carried.jsonl",
+        "{}\n",
+    );
     fx.land.file_carries(&d).unwrap();
     // each named, put back where there is no staging, none committed
     let err = fx.said().1;
-    for rel in ["specs/405-engine", "specs/449-x"] {
+    for rel in [
+        "specs/open/features/405-engine",
+        "specs/open/features/449-x",
+    ] {
         has(
             &err,
             &format!("its rows in {rel}/claims-carried.jsonl could not be filed"),
@@ -289,7 +316,12 @@ fn a_carry_that_names_no_feature_is_filed_into_this_one() {
 #[test]
 fn a_batch_s_carries_are_settled_by_the_first_ask_that_passes() {
     let fx = fx("cheap-carry-batch");
-    let dirs = ["specs/449-x", "specs/450-y", "specs/451-z"].map(|d| fx.root.join(d));
+    let dirs = [
+        "specs/open/features/449-x",
+        "specs/open/features/450-y",
+        "specs/open/features/451-z",
+    ]
+    .map(|d| fx.root.join(d));
     let dirs: Vec<&Path> = dirs.iter().map(std::path::PathBuf::as_path).collect();
     let asked = |code: i32| {
         let reply = (code, "claims-carry: said\n".to_owned());
@@ -342,11 +374,14 @@ const TEMPLATE: &str = "- [ ] 1. **one** a\n- [ ] 2. **two** b\n";
 #[test]
 fn a_phase_task_lands_only_with_its_checklist_ticked() {
     let fx = fx("cheap-phase");
-    let d = fx.root.join("specs/444-x");
+    let d = fx.root.join("specs/open/features/444-x");
     std::fs::create_dir_all(&d).unwrap();
     assert_eq!(
-        fx.land
-            .phase_refusal(&fx.root.join("specs/449-x"), PHASE_TASKS, "T1"),
+        fx.land.phase_refusal(
+            &fx.root.join("specs/open/features/449-x"),
+            PHASE_TASKS,
+            "T1"
+        ),
         Ok(String::new())
     );
     assert_eq!(
@@ -359,7 +394,7 @@ fn a_phase_task_lands_only_with_its_checklist_ticked() {
         .land
         .phase_refusal(&d, PHASE_TASKS, "T1")
         .unwrap()
-        .contains("no checklist at specs/444-x/phases/seat.md - copy .tooling/templates/phase-checklist.md there"));
+        .contains("no checklist at specs/open/features/444-x/phases/seat.md - copy .tooling/templates/phase-checklist.md there"));
     put(&d, "phases/seat.md", "- [x] 1. **one** done\n");
     assert!(fx
         .land
@@ -391,7 +426,7 @@ fn a_phase_task_lands_only_with_its_checklist_ticked() {
 fn a_rust_stage_lands_with_no_open_claim_in_its_own_code() {
     // Asserts RESEARCH_CLAIMS_CHECKED.phase_task_clean.
     let fx = fx("cheap-open-claims");
-    let d = fx.root.join("specs/444-x");
+    let d = fx.root.join("specs/open/features/444-x");
     assert_eq!(
         fx.land.open_claims_refusal(&d, PHASE_TASKS, "T2"),
         Ok(String::new())
@@ -425,9 +460,12 @@ fn the_text_helpers_read_as_the_python_did() {
         l7r_gate_cohort::push::heads(" a \n\n b pre-existing\nc"),
         "a | c"
     );
-    assert_eq!(phase_of(Path::new("specs/449-x"), PHASE_TASKS, "T1"), None);
     assert_eq!(
-        phase_of(Path::new("specs/444-x"), PHASE_TASKS, "T1").as_deref(),
+        phase_of(Path::new("specs/open/features/449-x"), PHASE_TASKS, "T1"),
+        None
+    );
+    assert_eq!(
+        phase_of(Path::new("specs/open/features/444-x"), PHASE_TASKS, "T1").as_deref(),
         Some("seat")
     );
     assert_eq!(task_block(TASKS, "T9"), "");
@@ -440,10 +478,10 @@ fn the_text_helpers_read_as_the_python_did() {
 #[test]
 fn a_phase_task_s_refusals_and_a_stale_exempt_entry_join_the_first_pass() {
     let fx = fx("cheap-phase-pass");
-    let d = fx.root.join("specs/444-x");
+    let d = fx.root.join("specs/open/features/444-x");
     put(&d, "tasks.md", PHASE_TASKS);
     // the plan reviewed CLEAR, as the fixture's 449-x has it
-    let own = fx.root.join("specs/449-x");
+    let own = fx.root.join("specs/open/features/449-x");
     std::fs::copy(own.join("plan.md"), d.join("plan.md")).unwrap();
     let cleared = l7r_records::features::review_record::text(&own).unwrap();
     l7r_records::features::testkit::review(&d, cleared);
@@ -460,7 +498,8 @@ fn a_phase_task_s_refusals_and_a_stale_exempt_entry_join_the_first_pass() {
         .cheap_refusals(&d, &tasks(&["T1"]), NOTE, &crate::Pass::Landing, None)
         .unwrap();
     assert_eq!(stops.len(), 2);
-    assert!(stops[0].starts_with("T1: phase seat: no checklist at specs/444-x/phases/seat.md"));
+    assert!(stops[0]
+        .starts_with("T1: phase seat: no checklist at specs/open/features/444-x/phases/seat.md"));
     assert!(stops[1].contains("1 stale entry (a.py)"));
 }
 
@@ -470,7 +509,7 @@ fn a_phase_task_s_refusals_and_a_stale_exempt_entry_join_the_first_pass() {
 #[test]
 fn the_push_s_table_and_the_record_gate_are_asked_in_the_first_pass() {
     let mut fx = fx("cheap-push-table");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     let call = format!(
         "{} push-checks {} --every --skip gate-stamp selftest --skip gate-stamp --skip ledger-owed",
         tool("gates/l7r-gate.sh"),
@@ -559,14 +598,14 @@ fn a_refusing_row_s_own_lines_survive_a_later_row_s_output() {
 // a tail of every row's output together would hold.
 #[test]
 fn the_refusing_rows_are_said_without_a_tail_of_every_row_s_output() {
-    let finding = "specs/358-x/research.md:41: the figure '0.5 ft' carries no `m:<key>` - record it with the harness that measured it, or label it as a one-shot observation, `observed <YYYY-MM-DD>, method: <how it was measured>` in the same sentence or clause, e.g. `(observed 2026-11-27, method: a stopwatch)`";
+    let finding = "specs/open/features/358-x/research.md:41: the figure '0.5 ft' carries no `m:<key>` - record it with the harness that measured it, or label it as a one-shot observation, `observed <YYYY-MM-DD>, method: <how it was measured>` in the same sentence or clause, e.g. `(observed 2026-11-27, method: a stopwatch)`";
     let summary = "spec-lint: 1 finding(s). Each is a thing a review round would otherwise spend itself on (feature 236, the GM: mistakes caught early and cheaply).";
     let out = format!(
         "{finding}\n\n{summary}\naudit-register: 77 entries well formed; the delta's 0 mechanism(s) each named by one\nconflict-markers: none in 22343 tracked file(s)\nrecord: builds cleanly (4426 page(s))\nglossary: in sync (2889 terms)\nsync-with-main: spec-lint found something - it said: {finding} | {summary}\n"
     );
     let said = super::every_row_said(&out);
     let opens = said.starts_with(
-        "sync-with-main: spec-lint found something - it said: specs/358-x/research.md:41:",
+        "sync-with-main: spec-lint found something - it said: specs/open/features/358-x/research.md:41:",
     );
     assert!(opens, "{said}");
     let quiet = !said.contains("conflict-markers") && !said.contains("glossary: in sync");
@@ -587,7 +626,7 @@ mod push_parity;
 #[test]
 fn a_commit_on_head_no_task_owns_changes_nothing_the_first_pass_says() {
     let fx = fx("cheap-fixup-commit");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     let ask = || {
         let landing = crate::Pass::Landing;
         let all = tasks(&["T1"]);
@@ -622,7 +661,7 @@ fn an_ident(root: &Path, name: &str) {
 fn a_hand_in_writes_the_refs_its_work_moved_into_its_commit_and_a_landing_none() {
     // a hand-in writes the `refs.json` its work moved; a landing that wrote one would commit it onto main
     let fx = fx("cheap-refs");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     an_ident(&fx.root, "HELD_RULE");
     an_ident(&fx.root, "OTHER_RULE");
     // OTHER_RULE is named by a file the work leaves alone: its refs.json is not written
@@ -661,12 +700,20 @@ fn a_landing_s_carry_and_known_drift_go_onto_staging_not_its_head() {
     // Asserts RESEARCH_CLAIMS_CHECKED.carried_filed.
     // Asserts RESEARCH_CLAIMS_CHECKED.known_drift_recorded.
     let fx = fx("cheap-carry-staged");
-    let d = fx.root.join("specs/449-x");
-    put(&fx.root, "specs/405-engine/tasks.md", "- [ ] T07 open\n");
+    let d = fx.root.join("specs/open/features/449-x");
+    put(
+        &fx.root,
+        "specs/open/features/405-engine/tasks.md",
+        "- [ ] T07 open\n",
+    );
     // each spec FAITHFUL, so the filing holds neither directory back
     let faithful = "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
     for f in ["405-engine", "449-x"] {
-        put(&fx.root, &format!("specs/{f}/spec.md"), faithful);
+        put(
+            &fx.root,
+            &format!("specs/open/features/{f}/spec.md"),
+            faithful,
+        );
     }
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "the claims feature"]);
@@ -685,12 +732,12 @@ fn a_landing_s_carry_and_known_drift_go_onto_staging_not_its_head() {
     );
     put(
         &fx.root,
-        "specs/405-engine/tasks/F405.T08.md",
-        "---\nid: F405.T08\ntitle: carried\n---\n",
+        "specs/open/features/405-engine/tasks/F405.T08.md",
+        "---\nid: F405.T08\ntitle: carried\ntype: Lane\n---\n",
     );
     put(
         &fx.root,
-        "specs/405-engine/claims-carried.jsonl",
+        "specs/open/features/405-engine/claims-carried.jsonl",
         "{\"task\": \"T08\", \"keys\": [\"a.rs::b#c\"]}\n",
     );
     fx.land.file_carries(&d).unwrap();
@@ -711,12 +758,13 @@ fn a_landing_s_carry_and_known_drift_go_onto_staging_not_its_head() {
     let now = git(&fx.root, &["rev-parse", "refs/heads/staging"]);
     assert_ne!(now, was, "{:?}", fx.said());
     let show = |rel: &str| git(&fx.root, &["show", &format!("refs/heads/staging:{rel}")]);
-    assert!(show("specs/405-engine/claims-carried.jsonl").contains("\"keys\": [\"a.rs::b#c\"]"));
-    let own = show("specs/405-engine/tasks/F405.T08.md");
+    assert!(show("specs/open/features/405-engine/claims-carried.jsonl")
+        .contains("\"keys\": [\"a.rs::b#c\"]"));
+    let own = show("specs/open/features/405-engine/tasks/F405.T08.md");
     assert!(own.contains("title: Carried by the claims gate"), "{own}");
-    assert!(show("specs/449-x/rulings/T1.jsonl").contains("k#c"));
+    assert!(show("specs/open/features/449-x/rulings/T1.jsonl").contains("k#c"));
     let said = fx.said().0;
-    has(&said, "claims findings outside the change filed as a task (make land, 405 T36) - its rows in specs/405-engine/claims-carried.jsonl filed onto staging");
+    has(&said, "claims findings outside the change filed as a task (make land, 405 T36) - its rows in specs/open/features/405-engine/claims-carried.jsonl filed onto staging");
     has(&said, "known drifts recorded with their tasks");
 }
 
@@ -725,7 +773,7 @@ fn a_landing_s_carry_and_known_drift_go_onto_staging_not_its_head() {
 #[test]
 fn a_fixup_s_first_pass_names_the_hand_in_and_puts_its_base_back() {
     let fx = gates("cheap-fixup");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     let stops = fx.land.fixup_refusals(&d, "HEAD").unwrap();
     assert!(!stops.is_empty());
     let landing_s = stops
@@ -742,7 +790,7 @@ fn a_fixup_s_first_pass_names_the_hand_in_and_puts_its_base_back() {
 #[test]
 fn a_fixup_s_first_pass_says_each_delta_wide_refusal() {
     let fx = fx("cheap-fixup-wide");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     let base = git(&fx.root, &["rev-parse", "HEAD"]);
     let stale = format!("{} coverage-exempt stale", tool("gates/l7r-gate.sh"));
     fx.answer(&stale, "out", "a.py\n");
@@ -772,7 +820,7 @@ fn a_fixup_s_first_pass_says_each_delta_wide_refusal() {
 #[test]
 fn the_landing_s_first_pass_says_every_refusal_a_fix_up_s_delta_can_meet() {
     let fx = fx("cheap-fixup-parity");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     let base = git(&fx.root, &["rev-parse", "HEAD"]);
     for gate in super::GATES {
         let path = tool(&format!("gates/{gate}"));

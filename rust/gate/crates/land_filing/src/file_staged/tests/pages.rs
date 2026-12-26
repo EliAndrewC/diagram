@@ -270,8 +270,8 @@ fn a_filing_its_merge_stops_is_not_synced() {
     assert_eq!(git(&pages, &["rev-parse", "HEAD"]), head);
 }
 
-const TASKS_MD: &str = "specs/451-x/tasks.md";
-const BRIEF: &str = "specs/451-x/briefs/c8-checks.md";
+const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
+const BRIEF: &str = "specs/open/features/451-x/briefs/c8-checks.md";
 const STUB: &str = "# C8 checks: session C8 appends one line per check below.\n";
 
 // `files` committed in `tree` on `from`, as `msg`: its sha.
@@ -409,7 +409,7 @@ fn no_pages_tree_reply_names_make_file_staged() {
         &pages,
         "HEAD",
         &[(
-            "specs/467-a/spec.md",
+            "specs/open/features/467-a/spec.md",
             "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n",
         )],
         "a page session's draft",
@@ -459,7 +459,7 @@ fn a_pages_filing_whose_move_stops_leaves_the_tree_and_names_where_to_go() {
         let mut files = vec![(PAGE, "<p>one</p>\n")];
         if held {
             files.push((
-                "specs/467-a/spec.md",
+                "specs/open/features/467-a/spec.md",
                 "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n",
             ));
         }

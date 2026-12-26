@@ -125,7 +125,7 @@ fn the_write_cap_admits_refuses_or_lets_a_reason_through() {
     };
     let c = ctx(&root, &esc);
     let b = |name: &str, text: &str| {
-        let p = format!("{root}/specs/1-x/briefs/{name}");
+        let p = format!("{root}/specs/open/features/1-x/briefs/{name}");
         put(Path::new(&p), text);
         p
     };
@@ -266,9 +266,9 @@ fn a_session_s_command_and_its_feature() {
         command: String::new(),
     };
     let c = ctx(&root, &esc);
-    let cmd = command(&c, "specs/2-y/b.md", "sid-1");
+    let cmd = command(&c, "specs/open/features/2-y/b.md", "sid-1");
     assert_eq!(&cmd[..2], ["claude", "-p"]);
-    assert!(cmd[2].starts_with("You are a fresh session started to do the work ONE brief describes. Read /specs/2-y/b.md first"));
+    assert!(cmd[2].starts_with("You are a fresh session started to do the work ONE brief describes. Read /specs/open/features/2-y/b.md first"));
     // the page session works in a pages tree, as `page-session-rules.md` says
     assert!(cmd[2].contains("Commit in this tree as you finish each part"));
     assert_eq!(
@@ -287,8 +287,8 @@ fn a_session_s_command_and_its_feature() {
         ["--model", "opus", "--output-format", "json"]
     );
     assert_eq!(
-        brief_feature("/r/specs/449-x/briefs/b.md", "/"),
-        "specs/449-x"
+        brief_feature("/r/specs/open/features/449-x/briefs/b.md", "/"),
+        "specs/open/features/449-x"
     );
     // the same under `specs/open/features/`
     assert_eq!(

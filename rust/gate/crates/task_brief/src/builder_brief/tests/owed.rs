@@ -11,7 +11,7 @@ fn an_owed_repair_s_brief_is_no_departure_and_other_work_departs_from_it() {
     let (dir, root) = world("brief-owed");
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T01 the plain work\n- [ ] T02 the ejected work\n- [ ] T03 [bugfix] [blocking] the runner stops\n",
     );
     let tree_of = git(&root, &["rev-parse", "HEAD^{tree}"]);
@@ -58,7 +58,7 @@ fn a_repair_spanning_features_is_briefed_with_the_other_feature_s_task_qualified
     let (dir, root) = world("brief-span");
     put(
         &root,
-        "specs/9002-y/tasks.md",
+        "specs/open/features/9002-y/tasks.md",
         "- [ ] T07 the other feature's work\n",
     );
     git(&root, &["add", "-A"]);
@@ -100,7 +100,7 @@ fn a_repair_spanning_features_is_briefed_with_the_other_feature_s_task_qualified
     let spec = none.contains("refused - no feature 9003 in this tree");
     assert!(spec, "{none}");
     let unfiled = plain("9002:T09").stderr;
-    let task = unfiled.contains("specs/9002-y/tasks.md has no task T09");
+    let task = unfiled.contains("specs/open/features/9002-y/tasks.md has no task T09");
     assert!(task, "{unfiled}");
     let r = ask("T01,9002:T07");
     assert_eq!(r.code, 0, "{}", r.stderr);

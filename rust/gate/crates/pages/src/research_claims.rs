@@ -179,7 +179,7 @@ fn settled_features(top: &Path) -> BTreeSet<String> {
     roots.dedup();
     let dirs: Vec<PathBuf> = roots
         .iter()
-        // the features of either layout of `specs/`
+        // the features, open and closed
         .flat_map(|specs| l7r_records::features::feature_dirs(specs))
         .filter(|d| {
             let n = py_name(d);

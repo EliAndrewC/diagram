@@ -28,11 +28,11 @@ fn verdict(root: &Path, name: &str, value: &serde_json::Value) -> String {
 fn started_as_one(root: &Path) {
     // the feature's three small tasks as `make task-add` filed them, their templates reviewed at the plan stage
     put(root, ".gitignore", ".tooling/\n");
-    put(root, "specs/449-x/tasks.md", BOXES);
-    put(root, "specs/449-x/plan.md", TEMPLATES);
+    put(root, "specs/open/features/449-x/tasks.md", BOXES);
+    put(root, "specs/open/features/449-x/plan.md", TEMPLATES);
     put(
         root,
-        "specs/449-x/request.md",
+        "specs/open/features/449-x/request.md",
         "# the request\n\n> the GM's words\n",
     );
     let whole = serde_json::json!({"plan_sha256": l7r_base::sha256::hex(TEMPLATES.as_bytes()), "decisions": [], "verdict": "CLEAR"});
@@ -61,7 +61,7 @@ fn a_three_task_bundle_starts_decides_and_lands_as_one() {
     let root = fx.root.clone();
     started_as_one(&root);
     // the builder's work: the three templates made one bundle section, and each task's file
-    put(&root, "specs/449-x/plan.md", BUNDLE);
+    put(&root, "specs/open/features/449-x/plan.md", BUNDLE);
     for (t, f) in [
         ("T1", "docs/one.md"),
         ("T2", "docs/two.md"),
@@ -75,25 +75,29 @@ fn a_three_task_bundle_starts_decides_and_lands_as_one() {
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the bundle's work"]);
     // a landing before the bundle's verdict is refused on its blocks, nothing ticked
-    let refused = fx
-        .land
-        .land(&root.join("specs/449-x"), &tasks(&["T1", "T2", "T3"]), NOTE);
+    let refused = fx.land.land(
+        &root.join("specs/open/features/449-x"),
+        &tasks(&["T1", "T2", "T3"]),
+        NOTE,
+    );
     assert_ne!(refused, Ok(0));
-    let open = std::fs::read_to_string(root.join("specs/449-x/tasks.md")).unwrap();
+    let open = std::fs::read_to_string(root.join("specs/open/features/449-x/tasks.md")).unwrap();
     assert!(open.contains("- [ ] T2 two"), "{open}");
     decides_as_one(&root);
     // LAND: the three landed by one landing, pushed to the scratch origin - none ticked, since a box ticks in its hand-in
     fx.land.said = Some(std::cell::RefCell::default());
-    let landed = fx
-        .land
-        .land(&root.join("specs/449-x"), &tasks(&["T1", "T2", "T3"]), NOTE);
+    let landed = fx.land.land(
+        &root.join("specs/open/features/449-x"),
+        &tasks(&["T1", "T2", "T3"]),
+        NOTE,
+    );
     let (out, err) = fx.said();
     assert_eq!(landed, Ok(0), "{out}{err}");
     assert!(
         out.contains("land: T1 T2 T3 landed, nothing ticked"),
         "{out}"
     );
-    let left = std::fs::read_to_string(root.join("specs/449-x/tasks.md")).unwrap();
+    let left = std::fs::read_to_string(root.join("specs/open/features/449-x/tasks.md")).unwrap();
     assert!(
         left.contains("- [ ] T2 two") && left.contains("- [ ] T4 four"),
         "{left}"

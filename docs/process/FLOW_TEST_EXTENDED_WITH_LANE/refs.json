@@ -43,6 +43,7 @@
     "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
     "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
     "docs/process/TESTS_WRITTEN_WITH_CODE/refs.json",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/land_filing/CLAUDE.md",
     "rust/gate/crates/land_hand_in/CLAUDE.md",
     "rust/gate/crates/land_run/CLAUDE.md",

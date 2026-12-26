@@ -58,3 +58,12 @@
   - `measurements/results/2026-12-25T07-30-00Z/` - of develop's 1,898 commits since the check landed, 145 (8%) wrote 788 new paths, most of
     them in the plans, tasks and findings of features; each task file stands in the folder its header says, and no feature has moved yet.
 - **Reopens**: a rule on where a feature stands or how it is referred to found in the code that this card does not hold.
+
+## The old layout is read no more (2026-12-26, 498 T14; 498 FR-010, SC-006)
+
+- **Weighed**: when the lookup may stop finding a feature that stands in `specs/` itself, and what else goes with it.
+- **Rejected**: the turning of work cut before the move taken out too: a parked or ended ref's work still goes through it (498 T11).
+- **Rejected**: an old path in a text refused: records keep theirs, and the number in one is enough (498 FR-006).
+- **Taken**: `one_lookup` and `folder_follows_state` with no word of a layout. The two commands of 498's plan D4 found no work in flight
+  that lacks the move.
+- **Reopens**: nothing foreseen.

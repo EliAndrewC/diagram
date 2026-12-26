@@ -18,7 +18,7 @@ fn an_open_performance_task_is_named_first_with_the_command_that_briefs_it() {
     put(&common.join("task-starts.jsonl"), STARTED);
     put(&clone.join("Makefile"), "land:\n");
     put(
-        &clone.join("specs/451-x/tasks.md"),
+        &clone.join("specs/open/features/451-x/tasks.md"),
         "- [x] T3 landed\n- [ ] T6 [perf] trace the faster gate\n- [ ] T7 [perf] a new command for the pool\n- [ ] T8 the slow one\n",
     );
     // T6's line implies a measurement, so its brief names KIND=measurement MEASURES=
@@ -65,7 +65,7 @@ fn an_open_performance_task_is_named_first_with_the_command_that_briefs_it() {
         },
     };
     assert_eq!(idle(&clone, 3), Verdict::Idle(want));
-    std::fs::remove_file(clone.join("specs/451-x/spec.md")).unwrap();
+    std::fs::remove_file(clone.join("specs/open/features/451-x/spec.md")).unwrap();
     // a feature never started is not active; a start log that cannot be read names none
     put(&common.join("task-starts.jsonl"), "");
     assert!(names("").is_empty());
@@ -86,7 +86,7 @@ fn at_staged_the_queue_reads_staging_s_tasks_as_the_brief_does_and_the_clone_s_o
     let clone = tmp.join("clone");
     std::fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q"]);
-    let dir = clone.join("specs/451-x");
+    let dir = clone.join("specs/open/features/451-x");
     put(&dir.join("tasks.md"), "- [ ] T1 promoted\n");
     put(&dir.join("plan.md"), "### T1\n");
     git(&clone, &["add", "-A"]);
@@ -157,10 +157,10 @@ fn in_the_new_layout_the_coordinator_s_tree_reads_the_pool_of_the_checkout() {
     );
     assert!(coord.join(".git").is_file());
     put(
-        &coord.join("specs/451-x/tasks.md"),
+        &coord.join("specs/open/features/451-x/tasks.md"),
         "- [x] T1 landed\n- [ ] T3 open\n",
     );
-    put(&coord.join("specs/451-x/spec.md"), OPEN_SPEC);
+    put(&coord.join("specs/open/features/451-x/spec.md"), OPEN_SPEC);
     let b1 = checkout.join(".worktrees/b1");
     std::fs::create_dir_all(&b1).unwrap();
     let common = checkout.join(".git");
@@ -199,7 +199,7 @@ fn in_the_new_layout_the_coordinator_s_tree_reads_the_pool_of_the_checkout() {
 fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
     let (dir, clone) = world("pool-hold", OPEN, POOL);
     put(
-        &clone.join("specs/451-x/tasks.md"),
+        &clone.join("specs/open/features/451-x/tasks.md"),
         "- [ ] T3 open\n- [ ] T6 open\n- [ ] T7 open\n- [ ] T8 open\n",
     );
     let common = clone.join(".git");
@@ -266,7 +266,7 @@ fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
 fn a_task_a_reviewer_note_holds_is_passed_over() {
     let (_dir, clone) = world("reviewer-hold", OPEN, POOL);
     put(
-        &clone.join("specs/451-x/tasks.md"),
+        &clone.join("specs/open/features/451-x/tasks.md"),
         "- [ ] T3 open\n- [ ] T6 open\n- [ ] T7 open\n",
     );
     put(
@@ -304,10 +304,13 @@ fn a_task_a_reviewer_note_holds_is_passed_over() {
 fn a_ticked_task_s_hold_is_lifted_at_the_next_ranking() {
     let (_dir, clone) = world("pool-hold-ticked", OPEN, POOL);
     put(
-        &clone.join("specs/451-x/tasks.md"),
+        &clone.join("specs/open/features/451-x/tasks.md"),
         "- [ ] T3 open\n  - [x] T4 done\n- [X] T9 done\n",
     );
-    put(&clone.join("specs/451-x/tasks-done.md"), "- [x] T5 done\n");
+    put(
+        &clone.join("specs/open/features/451-x/tasks-done.md"),
+        "- [x] T5 done\n",
+    );
     let common = clone.join(".git");
     let names = |w: &str| {
         w.split(' ')
@@ -363,7 +366,7 @@ fn a_ticked_task_s_hold_is_lifted_at_the_next_ranking() {
 fn a_pool_idle_stop_parses_each_log_once_and_keeps_no_sched_ok() {
     let (_dir, clone) = world("stop-reads", OPEN, POOL);
     put(
-        &clone.join("specs/451-x/tasks.md"),
+        &clone.join("specs/open/features/451-x/tasks.md"),
         "- [ ] T3 open\n- [ ] T6 open\n",
     );
     let common = clone.join(".git");
@@ -405,7 +408,7 @@ fn a_pool_idle_stop_parses_each_log_once_and_keeps_no_sched_ok() {
 fn the_walk_names_the_first_pick_its_question_clears() {
     let (_dir, clone) = world("walk", OPEN, POOL);
     put(
-        &clone.join("specs/451-x/tasks.md"),
+        &clone.join("specs/open/features/451-x/tasks.md"),
         "- [ ] T3 open\n- [ ] T6 open\n",
     );
     let read = l7r_lane::lane_wake::Reading::new(clone.join(".git"));
@@ -437,7 +440,10 @@ fn the_walk_names_the_first_pick_its_question_clears() {
         (Vec::new(), Some("T3 refused".to_owned()))
     );
     // nothing to hand out: quiet, nothing asked
-    put(&clone.join("specs/451-x/tasks.md"), "- [x] T3 landed\n");
+    put(
+        &clone.join("specs/open/features/451-x/tasks.md"),
+        "- [x] T3 landed\n",
+    );
     let w = idle_walk_in(&clone, 3, "", &read, refuse(&["T3"]));
     assert_eq!((w.verdict, w.refused), (Verdict::Quiet, None));
 }
@@ -463,7 +469,7 @@ fn the_walk_over_no_work_asks_nothing_and_names_no_pick() {
 fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
     let (_dir, clone) = world("walk-light", OPEN, POOL);
     put(
-        &clone.join("specs/451-x/tasks.md"),
+        &clone.join("specs/open/features/451-x/tasks.md"),
         "- [ ] T3 [kind: local/tooling] code\n- [ ] T6 [kind: docs/tooling] a guide\n",
     );
     let common = clone.join(".git");
@@ -532,7 +538,7 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
     let (session, _) = named(&[busy(&b2), free(&b1)], 1);
     assert_eq!(session, quiet);
     put(
-        &clone.join("specs/451-x/tasks.md"),
+        &clone.join("specs/open/features/451-x/tasks.md"),
         "- [x] T3 [kind: local/tooling] code\n- [ ] T6 [kind: docs/tooling] a guide\n",
     );
     assert_eq!(named(&[free(&b1)], 3).0, light("b1"));
@@ -544,7 +550,7 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
 fn a_light_task_s_owed_repair_is_walked_past_the_light_count() {
     let (_dir, clone) = world("walk-light-repair", OPEN, POOL);
     put(
-        &clone.join("specs/451-x/tasks.md"),
+        &clone.join("specs/open/features/451-x/tasks.md"),
         "- [ ] T3 [kind: docs/tooling] a guide\n- [ ] T9 [kind: docs/tooling] a guide sent back\n",
     );
     let common = clone.join(".git");

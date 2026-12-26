@@ -9,7 +9,9 @@ use super::*;
 fn a_landing_of_no_task_pushes_and_ticks_nothing() {
     let fx = fx("land-tickless");
     fx.in_delta("work.txt", "w\n");
-    let rc = fx.land.land(&fx.root.join("specs/449-x"), &[], NOTE);
+    let rc = fx
+        .land
+        .land(&fx.root.join("specs/open/features/449-x"), &[], NOTE);
     assert_eq!(rc, Ok(0), "{:?}", fx.said());
     let (out, err) = fx.said();
     assert!(
@@ -18,7 +20,8 @@ fn a_landing_of_no_task_pushes_and_ticks_nothing() {
     );
     assert!(err.is_empty(), "{err}");
     assert!(!fx.subjects().contains("ticked (make land)"));
-    let tasks = std::fs::read_to_string(fx.root.join("specs/449-x/tasks.md")).unwrap();
+    let tasks =
+        std::fs::read_to_string(fx.root.join("specs/open/features/449-x/tasks.md")).unwrap();
     assert!(tasks.contains("- [ ] T1 one"));
     assert!(fx.log().contains("sync-with-main.sh done"));
 }
@@ -50,7 +53,7 @@ fn main_takes_an_empty_t_only_for_a_lane_batch_in_the_lane_s_tree() {
     // ...nor by the hand landing's escape: a tickless landing is the lane's alone
     assert_eq!(main(&escaped), Ok(2));
     super::super::route::tests::adopt(&fx.root, &fx.root);
-    std::fs::write(fx.root.join("specs/449-x/tasks.md"), [0xff]).unwrap();
+    std::fs::write(fx.root.join("specs/open/features/449-x/tasks.md"), [0xff]).unwrap();
     assert_eq!(main(&none), Ok(2));
     assert!(main(&batch).is_err());
 }

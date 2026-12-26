@@ -9,7 +9,7 @@ use super::super::archive_stop::feature;
 use super::super::file;
 use super::{World, STAGED};
 
-const PART: &str = "specs/451-x/archive/notes.md";
+const PART: &str = "specs/open/features/451-x/archive/notes.md";
 
 #[test]
 fn a_merge_stopped_on_an_archive_path_names_the_archive_route_not_a_hand_merge() {
@@ -33,14 +33,20 @@ fn a_merge_stopped_on_an_archive_path_names_the_archive_route_not_a_hand_merge()
 fn only_a_path_under_a_feature_s_archive_is_an_archive_stop() {
     let of = |s: &str| feature(&[s.to_owned()]);
     assert_eq!(
-        of("specs/477-lane/archive/INDEX.md (no rule merges it)"),
+        of("specs/open/features/477-lane/archive/INDEX.md (no rule merges it)"),
         Some("477".to_owned())
     );
     assert_eq!(
-        of("specs/477-lane/archive/parts/001.md"),
+        of("specs/open/features/477-lane/archive/parts/001.md"),
         Some("477".to_owned())
     );
-    assert_eq!(of("specs/477-lane/archive (a directory)"), None);
-    assert_eq!(of("specs/477-lane/plan-done.md (no rule merges it)"), None);
+    assert_eq!(
+        of("specs/open/features/477-lane/archive (a directory)"),
+        None
+    );
+    assert_eq!(
+        of("specs/open/features/477-lane/plan-done.md (no rule merges it)"),
+        None
+    );
     assert_eq!(of(""), None);
 }

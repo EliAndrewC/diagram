@@ -8,7 +8,7 @@
 // `make tiers-init` (`l7r-gate land --tiers-init`, [`init`]) makes both at `origin/main` after a fetch, and does nothing where they
 // stand. The local refs are the truth: nothing here reads origin's copies of them.
 //
-// [`advance`] is the one function that moves either ref alone ([`advance_both`] moves the two at once, for the move of `specs/`), for the hand-in, the filings, the taking of main, the correctness tier and the
+// [`advance`] is the one function that moves either ref, for the hand-in, the filings, the taking of main, the correctness tier and the
 // ejection alike. After each swap it asks the backup push's check ([`super::backup`]).
 
 use std::fmt::Write as _;
@@ -104,36 +104,6 @@ fn advance_within(
             out.trim()
         )),
     }
-}
-
-// `staging` and `develop` moved to `new` from the tips `staging` and `develop`, by one transaction of git's: both or neither, so that no
-// merge between the two finds the move of `specs/` on one side alone (`make specs-move PUT=1`).
-//
-// # Errors
-//
-// A tip that `new` does not hold, or a transaction git refused, another writer's move of either among them: neither ref moved.
-pub fn advance_both(root: &Path, new: &str, staging: &str, develop: &str) -> Result<(), String> {
-    for (name, old) in [(STAGING, staging), (DEVELOP, develop)] {
-        if git(root, &["merge-base", "--is-ancestor", old, new])?.0 != 0 {
-            return Err(format!(
-                "{name} moves only forward: {new} does not hold {old} - nothing moved"
-            ));
-        }
-    }
-    let words = format!("update {STAGING} {new} {staging}\nupdate {DEVELOP} {new} {develop}\n");
-    let wait = format!("core.filesRefLockTimeout={}", waited_ms());
-    let mut cmd = std::process::Command::new("git");
-    cmd.arg("-C").arg(root);
-    cmd.args(["-c", &wait, "update-ref", "--stdin"]);
-    let out = l7r_os::spawn::fed(&mut cmd, words);
-    let out = out.map_err(|e| format!("git update-ref: {e}"))?;
-    if !out.status.success() {
-        let why = String::from_utf8_lossy(&out.stderr);
-        return Err(format!("neither branch moved - {}", why.trim()));
-    }
-    super::backup::after_swap(root, STAGING);
-    super::backup::after_swap(root, DEVELOP);
-    Ok(())
 }
 
 // Both refs made at `origin/main` after a fetch, one line a ref: made, or where it stands (a no-op).

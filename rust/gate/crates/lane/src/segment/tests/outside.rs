@@ -173,7 +173,7 @@ fn the_run_list_s_tasks_queued_for_a_builder_follow_the_builders() {
     let root = dir.path();
     put(
         root,
-        "specs/489-x/tasks.md",
+        "specs/open/features/489-x/tasks.md",
         "- [ ] T1 in flight\n- [ ] T2 ready\n- [ ] T3 waits on it, after T2\n- [ ] T4 held\n- [ ] T5 off the list\n",
     );
     held(root, &[("489", "T1")]);

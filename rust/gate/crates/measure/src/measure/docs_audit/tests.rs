@@ -69,9 +69,9 @@ fn every_section_reads_its_paths_by_their_live_citations() {
             "src/code.rs",
             "// a.md and docs/process/audits/e.md, part-2.md\nlet m = \"measurements/2026-01-01/run/\";\n",
         ),
-        ("specs/001-x/tasks.md", TASKS),
-        ("specs/001-x/plan-done.md", "linked.md old.md\n"),
-        ("specs/001-x/archive/x.md", "old.md\n"),
+        ("specs/open/features/001-x/tasks.md", TASKS),
+        ("specs/open/features/001-x/plan-done.md", "linked.md old.md\n"),
+        ("specs/open/features/001-x/archive/x.md", "old.md\n"),
     ] {
         put(root, path, text.as_bytes());
     }
@@ -97,7 +97,7 @@ docs/records/measurements/top.md/\t1\tdelete\tnamed by no live file
 docs/process/ABC/\t1\tkeep\tretired ident, read by l7r-gate check process-idents
 docs/process/DEF/\t1\tkeep\tident, read by l7r-gate check process-idents
 docs/gone.md\t1\tdelete\tnamed by no live file
-docs/guide.md\t1\tkeep\tnamed by specs/001-x/tasks.md(open)
+docs/guide.md\t1\tkeep\tnamed by specs/open/features/001-x/tasks.md(open)
 docs/linked.md\t1\tkeep\tnamed by cite-link
 docs/old.md\t1\tdelete\tnamed by no live file
 docs/process/Low/page.md\t1\tdelete\tnamed by no live file

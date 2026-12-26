@@ -23,7 +23,7 @@ fn a_recorded_plan_review_of_no_open_task_is_written_into_the_clone_s_ledger() {
     // T01 ticked, so no hand-in is left to write its plan review's row: the filing writes it
     put(
         &dir,
-        "specs/900-flow/tasks.md",
+        "specs/open/features/900-flow/tasks.md",
         "# Tasks\n\n- [x] T01 one\n- [ ] T02 two\n",
     );
     let pass = serde_json::json!({"date": "2026-12-14", "check": "spec-fidelity", "agent": "flow-t01",
@@ -31,7 +31,10 @@ fn a_recorded_plan_review_of_no_open_task_is_written_into_the_clone_s_ledger() {
         "segment": 0, "wall": "5 s", "tokens": "1k in (0k cached) / 0.5k out"});
     put(&dir, ".git/check-passes.jsonl", &format!("{pass}\n"));
     let record = serde_json::json!({"feature": "900-flow", "tasks": {"T01": {"verdict": "CLEAR", "reviewed": "2026-12-14"}}});
-    l7r_records::features::testkit::review(&dir.join("specs/900-flow"), &format!("{record}\n"));
+    l7r_records::features::testkit::review(
+        &dir.join("specs/open/features/900-flow"),
+        &format!("{record}\n"),
+    );
     assert_eq!(written(&dir, &home_of(&dir, "flow-t01")), "");
     let rows =
         l7r_records::ledger::folder::read(&dir.join(l7r_records::ledger::folder::DIR)).unwrap();

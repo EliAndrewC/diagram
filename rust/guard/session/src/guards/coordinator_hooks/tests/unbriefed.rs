@@ -61,7 +61,14 @@ fn an_unbriefed_subagents_edit_of_the_coordinators_tree_is_refused() {
         "BLOCKED: docs/x.md"
     ));
     // kept files, scratch and a pool tree's files are no rule's
-    assert!(sub_edit(&clone, "specs/461-lane/tasks.md", "", Some(hand), 0.0).is_empty());
+    assert!(sub_edit(
+        &clone,
+        "specs/open/features/461-lane/tasks.md",
+        "",
+        Some(hand),
+        0.0
+    )
+    .is_empty());
     let report = common(&clone).join("l7r-reports/461-T1.md");
     assert!(sub_edit(&clone, &report.to_string_lossy(), "", Some(hand), 0.0).is_empty());
     // a briefed builder, a defined agent, an escaped dispatch, the permit, an unreadable brief

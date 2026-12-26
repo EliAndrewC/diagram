@@ -15,17 +15,17 @@ use crate::tests::{held_repo, root_of};
 fn a_rolled_over_plan_s_stub_is_taken_from_its_part() {
     let dir = held_repo("built-inside-parts");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let host = "## T01 the task\n\n### T01 Approach (checklist part A)\n\n1. **one** answered, for T05 too\n\nBuilt here: T05 - the half it absorbed\n\n";
     let stub = l7r_gate_plan::plan::template::stubs("T05")[1].clone();
     let mut plan = format!("# plan\n\n## Task sections\n\n{host}{stub}\n");
     for n in 20..=31 {
         let _ = write!(plan, "## T{n} the task\n\n- {}\n\n", "a word ".repeat(285));
     }
-    put(&root, "specs/9001-x/plan.md", &plan);
+    put(&root, "specs/open/features/9001-x/plan.md", &plan);
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T01 host\n- [ ] T05 absorbed\n",
     );
     let sec = l7r_os::plan_text::task_sections(&plan)
@@ -35,7 +35,7 @@ fn a_rolled_over_plan_s_stub_is_taken_from_its_part() {
     let review = format!(
         "{{\"tasks\": {{\"T01\": {{\"verdict\": \"CLEAR\", \"section_sha256\": \"{digest}\"}}}}}}"
     );
-    l7r_records::features::testkit::review(&root.join("specs/9001-x"), &review);
+    l7r_records::features::testkit::review(&root.join("specs/open/features/9001-x"), &review);
     let parts = l7r_records::features::archive::plan_parts::write(&d).unwrap();
     assert!(!std::fs::read_to_string(d.join("plan.md"))
         .unwrap()
@@ -56,7 +56,7 @@ fn a_rolled_over_plan_s_stub_is_taken_from_its_part() {
 fn a_task_in_a_rolled_over_tasks_part_is_ticked_there() {
     let dir = held_repo("tasks-parts");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     std::fs::remove_file(d.join("plan.md")).unwrap();
     std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
     crate::tests::rolled(&d);
@@ -70,7 +70,7 @@ fn a_task_in_a_rolled_over_tasks_part_is_ticked_there() {
     assert!(
         ticked
             .stdout
-            .contains("4 task(s) still open in specs/9001-x/tasks.md"),
+            .contains("4 task(s) still open in specs/open/features/9001-x/tasks.md"),
         "{}",
         ticked.stdout
     );
@@ -93,14 +93,14 @@ fn a_task_in_a_rolled_over_tasks_part_is_ticked_there() {
 fn a_tick_leaving_tasks_md_past_the_bar_rolls_it_over() {
     let dir = held_repo("tasks-roll");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     std::fs::remove_file(d.join("plan.md")).unwrap();
     std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
     let mut text = String::from("# Tasks\n\n");
     for n in 1..=30 {
         let _ = writeln!(text, "- [ ] T{n:02} a task {}", "word ".repeat(180));
     }
-    put(&root, "specs/9001-x/tasks.md", &text);
+    put(&root, "specs/open/features/9001-x/tasks.md", &text);
     let ticked = tick(&ask(&root, &d, "T30", "n"), false, false);
     assert_eq!(ticked.code, 0, "{}", ticked.stderr);
     let said = "tick: tasks.md ran past the md-size bar, so its oldest open tasks moved whole into tasks/01-t01-to-t";
@@ -123,16 +123,16 @@ fn a_tick_leaving_tasks_md_past_the_bar_rolls_it_over() {
 fn a_task_s_own_file_is_ticked_by_its_move() {
     let dir = held_repo("tasks-file");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     std::fs::remove_file(d.join("plan.md")).unwrap();
     std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T01 one\n- [ ] T02 two\n",
     );
-    let text = "---\nid: F9001.T07\ntitle: seven\n---\n\nWhy.\n";
-    put(&root, "specs/9001-x/tasks/F9001.T07.md", text);
+    let text = "---\nid: F9001.T07\ntitle: seven\ntype: Lane\n---\n\nWhy.\n";
+    put(&root, "specs/open/features/9001-x/tasks/F9001.T07.md", text);
     let said = tick(&ask(&root, &d, "T07", "seen  to\nwork"), false, false);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
@@ -146,14 +146,14 @@ fn a_task_s_own_file_is_ticked_by_its_move() {
     let closed = std::fs::read_to_string(d.join("tasks/closed/F9001.T07.md")).unwrap();
     assert_eq!(
         closed,
-        "---\nid: F9001.T07\ntitle: seven\nverify: DONE. seen to work\n---\n\nWhy.\n"
+        "---\nid: F9001.T07\ntitle: seven\ntype: Lane\nverify: DONE. seen to work\n---\n\nWhy.\n"
     );
     let again = tick(&ask(&root, &d, "T07", "n"), false, false);
     assert!(again.stderr.contains("already ticked"), "{}", again.stderr);
 
     put(
         &root,
-        "specs/9001-x/tasks/F9001.T08.md",
+        "specs/open/features/9001-x/tasks/F9001.T08.md",
         &text.replace("T07", "T08"),
     );
     let said = tick(&ask(&root, &d, "T01", "n"), false, false);
@@ -178,7 +178,7 @@ fn a_standalone_task_s_tick_moves_its_file_and_closes_nothing() {
     let dir = held_repo("tick-standalone");
     let root = root_of(&dir);
     std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
-    let text = "---\nid: S7\ntitle: seven\n---\n\nWhy.\n";
+    let text = "---\nid: S7\ntitle: seven\ntype: Lane\n---\n\nWhy.\n";
     put(&root, "specs/open/standalone-tasks/S7.md", text);
     let d = root.join("specs/open/standalone-tasks");
     let said = tick(&ask(&root, &d, "S7", "seen to work"), false, false);
@@ -189,7 +189,7 @@ fn a_standalone_task_s_tick_moves_its_file_and_closes_nothing() {
     let closed = std::fs::read_to_string(root.join("specs/closed/standalone-tasks/S7.md")).unwrap();
     assert_eq!(
         closed,
-        "---\nid: S7\ntitle: seven\nverify: DONE. seen to work\n---\n\nWhy.\n"
+        "---\nid: S7\ntitle: seven\ntype: Lane\nverify: DONE. seen to work\n---\n\nWhy.\n"
     );
     let again = tick(&ask(&root, &d, "S7", "n"), false, false);
     assert!(again.stderr.contains("already ticked"), "{}", again.stderr);
@@ -202,7 +202,7 @@ fn a_task_file_s_research_boxes_are_asked_and_ticked() {
     let root = root_of(&dir);
     std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
     let text =
-        "---\nid: S7\ntitle: seven\nresearch: physical\n---\n\n      - [ ] research pass\n\nWhy.\n";
+        "---\nid: S7\ntitle: seven\ntype: Lane\nresearch: physical\n---\n\n      - [ ] research pass\n\nWhy.\n";
     put(&root, "specs/open/standalone-tasks/S7.md", text);
     let d = root.join("specs/open/standalone-tasks");
     let ask = ask(&root, &d, "S7", "seen to work");

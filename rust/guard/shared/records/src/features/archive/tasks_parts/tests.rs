@@ -85,11 +85,14 @@ fn a_tasks_md_past_the_bar_moves_its_oldest_tasks_whole_keeps_the_gm_box_and_rea
     assert!(ok, "{second:?}");
     let whole = text.replace("- [ ] GM review", &format!("{more}- [ ] GM review"));
     assert_eq!(full(&d), whole);
-    assert!(is_part(&format!("specs/999-scratch/{}", second[0])));
-    assert!(!is_part("specs/999-scratch/plan/01-t1.md"));
+    assert!(is_part(&format!(
+        "specs/open/features/999-scratch/{}",
+        second[0]
+    )));
+    assert!(!is_part("specs/open/features/999-scratch/plan/01-t1.md"));
     // a task's own file beside the parts is none, in either layout
     for task in [
-        "specs/498-x/tasks/F498.T06.md",
+        "specs/open/features/498-x/tasks/F498.T06.md",
         "specs/open/features/498-x/tasks/F498.T06.md",
         "specs/open/features/498-x/tasks/closed/F498.T01.md",
     ] {

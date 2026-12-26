@@ -69,11 +69,11 @@ fn tasks_come_in_the_lane_s_order() {
 // A further successor's slug counts on from the first's number, or starts at 2.
 #[test]
 fn a_further_successor_s_slug_counts_on_from_the_first() {
-    let first = Path::new("specs/489-lane-builder-followups-2");
+    let first = Path::new("specs/open/features/489-lane-builder-followups-2");
     assert_eq!(further_slug(first, 1), "lane-builder-followups-3");
     assert_eq!(further_slug(first, 2), "lane-builder-followups-4");
     assert_eq!(
-        further_slug(Path::new("specs/490-procedures"), 1),
+        further_slug(Path::new("specs/open/features/490-procedures"), 1),
         "procedures-2"
     );
 }
@@ -153,12 +153,12 @@ fn a_moved_line_s_waits_are_still_read() {
 #[test]
 fn a_task_s_own_file_is_rewritten() {
     let m = moved(&[("T5", "489", "T07"), ("T6", "500", "T02")]);
-    let whole = "---\nid: F477.T05\ntitle: the reader, after T6\nwaits-on: F477.T06 S118, F477.T03 F90.T5\ntouches: a/T6.md\nregresses: T6\nmoved-from: 470 T1\n---\n\n### T05 (why: T6)\n\nT6, F477.T06, x.T6 and T3\n\n### F477.T05 Approach\n";
+    let whole = "---\nid: F477.T05\ntitle: the reader, after T6\ntype: Lane\nwaits-on: F477.T06 S118, F477.T03 F90.T5\ntouches: a/T6.md\nregresses: T6\nmoved-from: 470 T1\n---\n\n### T05 (why: T6)\n\nT6, F477.T06, x.T6 and T3\n\n### F477.T05 Approach\n";
     let got = rewrite::own_file(whole, "T05", ("489", "T07"), "477", &m, &[]).unwrap();
-    let want = "---\nid: F489.T07\ntitle: the reader, after 500 T02\ntouches: a/T6.md\nregresses: 500 T02\nwaits-on: F500.T02, S118, F477.T03, F90.T5\nmoved-from: F477.T05\n---\n\n### T07 (why: 500 T02)\n\n500 T02, F477.T06, x.500 T02 and 477 T3\n\n### F489.T07 Approach\n";
+    let want = "---\nid: F489.T07\ntitle: the reader, after 500 T02\ntype: Lane\ntouches: a/T6.md\nregresses: 500 T02\nwaits-on: F500.T02, S118, F477.T03, F90.T5\nmoved-from: F477.T05\n---\n\n### T07 (why: 500 T02)\n\n500 T02, F477.T06, x.500 T02 and 477 T3\n\n### F489.T07 Approach\n";
     assert_eq!(got, want);
     // one moved in by hand reads its bare references in the feature its title names
-    let hand = "---\nid: F477.T05\ntitle: (470 T8) it\n---\nT6\n";
+    let hand = "---\nid: F477.T05\ntitle: (470 T8) it\ntype: Lane\n---\nT6\n";
     let got = rewrite::own_file(hand, "T05", ("489", "T07"), "477", &m, &[]).unwrap();
     assert!(got.ends_with("---\n\n470 T6\n"), "{got}");
     assert!(rewrite::own_file("no header", "T05", ("489", "T07"), "477", &m, &[]).is_err());
@@ -200,7 +200,7 @@ fn a_ruling_in_a_moved_task_s_own_file_is_not_copied() {
     std::fs::create_dir_all(&to).unwrap();
     let row = |t: &str| json!({"trigger": t}).to_string();
     let file = |id: &str, row: &str| {
-        format!("---\nid: {id}\ntitle: a\n---\n\nWhy.\n\n## Rulings\n\n```jsonl\n{row}\n```\n")
+        format!("---\nid: {id}\ntitle: a\ntype: Lane\n---\n\nWhy.\n\n## Rulings\n\n```jsonl\n{row}\n```\n")
     };
     let own = row("ask:9001-T02-own");
     put(&d.join("tasks/F9001.T02.md"), &file("F9001.T02", &own));
@@ -249,7 +249,7 @@ const SPLIT: &str = "<!-- tasks split into tasks/ (477 T330): the open tasks tha
 #[test]
 fn the_gather_reads_every_part_and_refuses_what_it_cannot_place() {
     let dir = unborn("task-move-gather");
-    let d = dir.join("specs/9001-x");
+    let d = dir.join("specs/open/features/9001-x");
     put(
         &d.join("tasks/01-t01.md"),
         "- [ ] T01 one\n      research: rendering\n",
@@ -284,9 +284,10 @@ fn the_gather_reads_every_part_and_refuses_what_it_cannot_place() {
 #[test]
 fn the_gather_takes_the_tasks_that_are_files() {
     let dir = unborn("task-move-gather-files");
-    let d = dir.join("specs/9001-x");
+    let d = dir.join("specs/open/features/9001-x");
     put(&d.join("tasks.md"), "# Tasks\n\n- [ ] T01 one\n");
-    let file = |id: &str| format!("---\nid: F9001.{id}\ntitle: it\n---\n\n- [ ] T09 quoted\n");
+    let file =
+        |id: &str| format!("---\nid: F9001.{id}\ntitle: it\ntype: Lane\n---\n\n- [ ] T09 quoted\n");
     put(&d.join("tasks/F9001.T02.md"), &file("T02"));
     put(&d.join("tasks/closed/F9001.T03.md"), &file("T03"));
     let found = gather::gather(&d, "");
@@ -320,8 +321,8 @@ const SECTION: &str = "## T02 (why: after T01)\n\nThe approach, naming T01 and T
 // the run list and held, T02 after it; its successor 9002 holding two.
 fn world(dir: &TempDir) -> (PathBuf, PathBuf, PathBuf) {
     let root = dir.join("repo");
-    let d = root.join("specs/9001-x");
-    let to = root.join("specs/9002-y-2");
+    let d = root.join("specs/open/features/9001-x");
+    let to = root.join("specs/open/features/9002-y-2");
     put(
         &d.join("tasks.md"),
         "# Tasks\n\n- [x] T01 done\n- [ ] T02 [kind: local/tooling] two, after T01\n      research: rendering\n- [ ] T03 three\n- [ ] T04 four\n- [ ] T05 five\n- [ ] T06 six\n- [ ] GM review\n",
@@ -367,11 +368,11 @@ fn world(dir: &TempDir) -> (PathBuf, PathBuf, PathBuf) {
 fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
     let dir = unborn("task-move-run");
     let (root, d, common) = world(&dir);
-    let to = root.join("specs/9002-y-2");
+    let to = root.join("specs/open/features/9002-y-2");
     let claimed: std::cell::RefCell<Vec<String>> = std::cell::RefCell::default();
     let claim = |slug: &str| {
         claimed.borrow_mut().push(slug.to_owned());
-        let p = root.join(format!("specs/9003-{slug}"));
+        let p = root.join(format!("specs/open/features/9003-{slug}"));
         std::fs::create_dir_all(&p).unwrap();
         Ok(p)
     };
@@ -387,7 +388,7 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
     };
     let out = run(&root, &d, &[to.clone()], &s).unwrap();
     assert_eq!(*claimed.borrow(), ["y-3"]);
-    let further = root.join("specs/9003-y-3");
+    let further = root.join("specs/open/features/9003-y-3");
     // 9002 held 2: the run list's T05 and T02 fill it to 4; T03, T04 and T06 go to 9003
     assert!(out.contains("9001 T05 -> 9002 T03") && out.contains("9001 T02 -> 9002 T04"));
     assert!(
@@ -446,11 +447,14 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
 #[test]
 fn a_request_part_that_cannot_be_copied_is_named() {
     let dir = unborn("task-move-part");
-    let (first, further) = (dir.join("specs/9002-y-2"), dir.join("specs/9003-y-3"));
+    let (first, further) = (
+        dir.join("specs/open/features/9002-y-2"),
+        dir.join("specs/open/features/9003-y-3"),
+    );
     put(&first.join("request/01-a.md/held"), "x");
     std::fs::create_dir_all(&further).unwrap();
     let e = super::started(&further, &first).unwrap_err();
-    assert!(e.contains("specs/9002-y-2/request/01-a.md: "), "{e}");
+    assert!(e.contains("specs/open/features/9002-y-2/request/01-a.md: "),);
 }
 
 // A box the move cannot place refuses the whole move, nothing written.
@@ -472,7 +476,7 @@ fn a_refused_move_writes_nothing() {
         one: false,
         claim: &claim,
     };
-    let err = run(&root, &d, &[root.join("specs/9002-y-2")], &s).unwrap_err();
+    let err = run(&root, &d, &[root.join("specs/open/features/9002-y-2")], &s).unwrap_err();
     assert!(err.contains("tasks/09-stale.md:1 T01"), "{err}");
     assert_eq!(read(&d.join("tasks.md")), before);
     assert!(!root.join(super::MAP).exists());
@@ -497,12 +501,12 @@ fn the_command_reads_its_successors_from_the_spec() {
         .stderr
         .contains("for the successor 9405"));
     put(
-        &root.join("specs/9002-y/tasks.md"),
+        &root.join("specs/open/features/9002-y/tasks.md"),
         "# Tasks\n\n- [ ] GM review\n",
     );
-    let spec = read(&root.join("specs/9001-x/spec.md"));
+    let spec = read(&root.join("specs/open/features/9001-x/spec.md"));
     put(
-        &root.join("specs/9001-x/spec.md"),
+        &root.join("specs/open/features/9001-x/spec.md"),
         &format!("{spec}\n**Successors**: 9002\n"),
     );
     let moved = cli(&["9001"]);
@@ -510,19 +514,19 @@ fn the_command_reads_its_successors_from_the_spec() {
     assert!(moved.stdout.contains("-> 9002 T01"), "{}", moved.stdout);
     assert!(read(&root.join(super::MAP)).contains("\t9002 T01\t"));
     put(
-        &root.join("specs/9001-x/tasks/01-stale.md"),
+        &root.join("specs/closed/features/9001-x/tasks/01-stale.md"),
         "- [ ] T77 a\n- [ ] T77 b\n",
     );
     assert!(cli(&["9001", "9002"])
         .stderr
         .contains("refused, nothing written"));
     // a successor whose tasks cannot be read raises
-    std::fs::remove_file(root.join("specs/9001-x/tasks/01-stale.md")).unwrap();
+    std::fs::remove_file(root.join("specs/closed/features/9001-x/tasks/01-stale.md")).unwrap();
     put(
-        &root.join("specs/9001-x/tasks.md"),
+        &root.join("specs/closed/features/9001-x/tasks.md"),
         "# Tasks\n\n- [ ] T90 more\n",
     );
-    std::fs::create_dir_all(root.join("specs/9003-w/tasks.md")).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/9003-w/tasks.md")).unwrap();
     assert_ne!(cli(&["9001", "9003"]).code, 0);
     // a further successor to claim, through the tree's gate - which this fixture lacks, so the claim raises
     let full = (1..=49)
@@ -530,11 +534,11 @@ fn the_command_reads_its_successors_from_the_spec() {
         .collect::<Vec<_>>()
         .concat();
     put(
-        &root.join("specs/9006-v/tasks.md"),
+        &root.join("specs/open/features/9006-v/tasks.md"),
         &format!("# Tasks\n\n{full}"),
     );
     put(
-        &root.join("specs/9001-x/tasks.md"),
+        &root.join("specs/closed/features/9001-x/tasks.md"),
         "# Tasks\n\n- [ ] T90 more\n- [ ] T91 more\n",
     );
     assert!(cli(&["9001", "9006"]).stderr.contains("l7r-gate.sh"));
@@ -586,9 +590,9 @@ fn the_edges_of_the_fill_and_the_rewrite() {
 fn a_full_successor_receives_none() {
     let dir = unborn("task-move-full");
     let (root, d, _) = world(&dir);
-    let to = root.join("specs/9002-y-2");
+    let to = root.join("specs/open/features/9002-y-2");
     let claim = |slug: &str| {
-        let p = root.join(format!("specs/9100-{slug}"));
+        let p = root.join(format!("specs/open/features/9100-{slug}"));
         std::fs::create_dir_all(&p).unwrap();
         Ok(p)
     };
@@ -613,7 +617,7 @@ fn a_full_successor_receives_none() {
         read(&to.join("tasks.md")),
         "# Tasks\n\n- [x] T01 a\n- [ ] T02 b\n- [ ] GM review\n"
     );
-    assert!(root.join("specs/9100-y-5/tasks.md").is_file());
+    assert!(root.join("specs/open/features/9100-y-5/tasks.md").is_file());
 }
 
 // The references a record or a trigger writes, `477-T5` (an ask's trigger) and `plan:477-x#T5` (a plan unit), are qualified

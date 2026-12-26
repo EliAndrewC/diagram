@@ -107,13 +107,13 @@ fn a_task_filed_in_a_feature_only_staging_holds_is_taken() {
     git(&root, &["checkout", "-q", "-b", "staging"]);
     put(
         &root,
-        "specs/9002-y/tasks.md",
+        "specs/open/features/9002-y/tasks.md",
         "# Tasks\n\n- [ ] T01 filed onto staging\n",
     );
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "9002 filed onto staging"]);
     git(&root, &["checkout", "-q", "main"]);
-    assert!(!root.join("specs/9002-y").exists());
+    assert!(!root.join("specs/open/features/9002-y").exists());
     put(
         &root,
         "docs/settings/switches.json",

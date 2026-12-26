@@ -9,7 +9,7 @@ fn a_carried_finding_is_filed_tagged_a_local_fix_in_the_domain_of_its_change() {
     let tree = dir.path();
     l7r_gate_core::ci::fixtures::put(
         tree,
-        "specs/477-x/tasks.md",
+        "specs/open/features/477-x/tasks.md",
         "- [ ] T5 [kind: speed/map] x\n",
     );
     assert_eq!(

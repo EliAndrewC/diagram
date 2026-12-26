@@ -12,11 +12,11 @@ use l7r_gate_core::write_executable;
 use super::super::refused_on_develop;
 use super::{brought, brought_to_develop, named, sought, Change, Files, Moved, Row};
 
-const SPEC: &str = "specs/451-x";
+const SPEC: &str = "specs/open/features/451-x";
 // The record's pages, apart from a page's name: the pointer check reads this source too, and the page below is none of this tree.
 const PAGES: &str = "research/questions";
 const LEDGER: &str = "docs/process/coverage.jsonl";
-const BACKFILL: &str = "specs/413-money-tooltip-on-the-record/backfill.md";
+const BACKFILL: &str = "specs/open/features/413-money-tooltip-on-the-record/backfill.md";
 
 // The tree of `root` committed whole; the commit.
 fn commit(root: &Path) -> String {
@@ -147,7 +147,7 @@ fn a_passed_over_amount_taken_out_is_refused_and_a_check_that_cannot_run_is_said
     let row = "- 0001-a | 3 mon | a price of today\n";
     let (root, start) = world("whole-money", &[(BACKFILL, row)]);
     // a row moved whole to a part, or one added, takes none out
-    let part = "specs/413-money-tooltip-on-the-record/backfill/01-a.md";
+    let part = "specs/open/features/413-money-tooltip-on-the-record/backfill/01-a.md";
     let moved = on(
         &root,
         &[(BACKFILL, "- 0002-b | 1 ryo | today's\n"), (part, row)],
@@ -164,7 +164,7 @@ fn a_passed_over_amount_taken_out_is_refused_and_a_check_that_cannot_run_is_said
         brought(&root, &start, &missing)
     };
     let owed = ask(&format!(
-        "grep -rq '3 mon' specs/413-money-tooltip-on-the-record || {{ echo 'no year 0001-a | 3 mon | no year'; exit 1; }}"
+        "grep -rq '3 mon' specs/open/features/413-money-tooltip-on-the-record || {{ echo 'no year 0001-a | 3 mon | no year'; exit 1; }}"
     ));
     let owed = owed.unwrap();
     let ok = owed.len() == 1 && owed[0].starts_with("money-candidates: no year 0001-a | 3 mon");

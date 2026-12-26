@@ -5,8 +5,7 @@ use std::path::Path;
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{
-    advance, advance_both, init, init_cli, tip, waited_ms, Swap, DEVELOP, MAIN, REF_LOCK_WAIT_MS,
-    STAGING,
+    advance, init, init_cli, tip, waited_ms, Swap, DEVELOP, MAIN, REF_LOCK_WAIT_MS, STAGING,
 };
 use crate::testkit::held::{repo, with_origin};
 use crate::testkit::real_origin;
@@ -99,28 +98,6 @@ fn a_ref_moves_forward_by_the_swap_and_a_lost_swap_or_a_move_back_is_refused() {
     // a swap git refuses with the ref where the caller said: its words, not a lost swap
     let odd = advance(&root, "refs/heads/bad..name", &two, &one).unwrap_err();
     assert!(odd.starts_with("git update-ref refs/heads/bad..name "));
-}
-
-// Catches a move of the two branches that leaves one behind where the other's tip is no longer the one the caller read. The real git's:
-// that it moves both or neither is what is asked.
-#[test]
-fn both_branches_move_at_once_or_neither_does() {
-    let (_dir, root, _origin) = real_origin("tiers-both");
-    let base = git(&root, &["rev-parse", "HEAD"]);
-    let one = commit(&root, "rust/one.rs", "fn one() {}\n");
-    let two = commit(&root, "rust/two.rs", "fn two() {}\n");
-    git(&root, &["update-ref", STAGING, &one]);
-    git(&root, &["update-ref", DEVELOP, &base]);
-    let tips = || (tip(&root, STAGING), tip(&root, DEVELOP));
-    let was = tips();
-    let lost = advance_both(&root, &two, &one, &one).unwrap_err();
-    assert!(lost.starts_with("neither branch moved - "), "{lost}");
-    assert_eq!(tips(), was);
-    let back = advance_both(&root, &base, &one, &base).unwrap_err();
-    assert!(back.contains("moves only forward"), "{back}");
-    assert_eq!(tips(), was);
-    assert_eq!(advance_both(&root, &two, &one, &base), Ok(()));
-    assert_eq!(tips(), (Ok(Some(two.clone())), Ok(Some(two))));
 }
 
 // Catches a swap that asks git for no longer wait than its own 0.1 s, too short for a lock another git holds a moment.

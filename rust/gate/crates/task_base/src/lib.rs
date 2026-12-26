@@ -189,7 +189,7 @@ pub fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// The directory of the one feature that `key` names in the tree at `root`, in either layout of `specs/`; an error where it stands nowhere
+// The directory of the one feature that `key` names in the tree at `root`, open or closed; an error where it stands nowhere
 // or twice.
 //
 // # Errors

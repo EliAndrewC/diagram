@@ -123,7 +123,7 @@ fn what_is_made_of_the_task_files_is_made_once_a_call() {
     let home = root.join("specs/open/standalone-tasks");
     std::fs::create_dir_all(&home).unwrap();
     for id in ["S2", "S3", "S4"] {
-        let text = format!("---\nid: {id}\ntitle: {id}'s bath\nkind: local/tooling\n---\n\n### {id} ({id}'s bath)\n\n- **Approach**: the bath moves.\n\n### {id} Approach (checklist part A)\n\n1. **The goal.** a bath\n");
+        let text = format!("---\nid: {id}\ntitle: {id}'s bath\ntype: Lane\nkind: local/tooling\n---\n\n### {id} ({id}'s bath)\n\n- **Approach**: the bath moves.\n\n### {id} Approach (checklist part A)\n\n1. **The goal.** a bath\n");
         std::fs::write(home.join(format!("{id}.md")), text).unwrap();
     }
     git(&root, &["add", "-A"]);

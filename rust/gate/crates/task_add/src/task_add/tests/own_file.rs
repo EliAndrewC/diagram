@@ -8,9 +8,9 @@ use l7r_records::features::task_file;
 
 use super::super::own_file::{form, Form};
 use super::super::wrote::Wrote;
+use super::env_of;
 use super::{landed, quick_repo, words};
 use crate::held::{cites, one_check};
-use crate::tests::env_of;
 
 pub(super) const STANDALONE: &str = "specs/open/standalone-tasks";
 
@@ -37,8 +37,16 @@ fn over_specs(at: &Path) -> (i32, String) {
 pub(super) fn world(tag: &str) -> (l7r_gate_task_tree::told::Told, PathBuf) {
     let (dir, root) = quick_repo(tag);
     one_check("specs", over_specs);
-    put(&root, "specs/9001-x/spec.md", "# X\n\n**Status**: Open\n");
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 one\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/spec.md",
+        "# X\n\n**Status**: Open\n",
+    );
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [ ] T01 one\n",
+    );
     landed(&root);
     (dir, root)
 }
@@ -82,7 +90,6 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
         "a general improvement",
         &[
             kind,
-            ("TASK_TYPE", "mechanism"),
             ("TASK_WAITS", "S4 F9001.T01"),
             ("TASK_FILES", "rust/a rust/b"),
         ],
@@ -100,7 +107,7 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
     // Asserts TASK_APPROACH_ANSWERED.tooling_asked_less: its section asks tooling work's own items
     let asked = ["**Done, measured.**", "**The search smell.**"].map(|q| task.text.contains(q));
     assert_eq!(asked, [true, false]);
-    assert_eq!(task.work_type.as_deref(), Some("mechanism"));
+    assert_eq!(task.work_type.as_deref(), Some("Lane"));
     assert_eq!(task.waits_on, ["S4", "F9001.T01"]);
     assert_eq!(task.touches, ["rust/a", "rust/b"]);
     let others: Vec<String> = task
@@ -113,6 +120,7 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
         [
             "detection=yes",
             "kind=mechanism/tooling",
+            "questions=Aim, Lane",
             "research=rendering"
         ]
     );
@@ -140,7 +148,7 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
     let words = ["9001", "--physical", "--performance"];
     let (said, _) = file(&root, &words, "[perf] the feature's own", &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    let rel = "specs/9001-x/tasks/F9001.T10.md";
+    let rel = "specs/open/features/9001-x/tasks/F9001.T10.md";
     let task = read(&root, rel);
     let field = |k: &str, v: &str| task.others.contains(&(k.to_owned(), v.to_owned()));
     assert!(
@@ -155,7 +163,8 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
     );
     // its headings open with the bare id, so its section is the whole of it, not the title alone (T34)
     assert!(!task.text.contains("### F9001"), "{}", task.text);
-    let plan = l7r_records::features::archive::plan_parts::full(&root.join("specs/9001-x"));
+    let plan =
+        l7r_records::features::archive::plan_parts::full(&root.join("specs/open/features/9001-x"));
     let section = l7r_os::plan_text::task_sections(&plan)["T10"].clone();
     for part in [
         "(<why:",
@@ -176,12 +185,12 @@ fn a_standalone_task_and_a_feature_s_are_each_one_new_file() {
     let line = super::cli(&super::words(&["9001"]), &root, "a second");
     assert!(
         line.stdout
-            .contains("T11 filed in specs/9001-x/tasks/F9001.T11.md"),
+            .contains("T11 filed in specs/open/features/9001-x/tasks/F9001.T11.md"),
         "{}",
         line.stdout
     );
     let (said, _) = file(&root, &["9001"], "and a file's", &[kind]);
-    let named = "task-add: T12 filed in specs/9001-x/tasks/F9001.T12.md\n";
+    let named = "task-add: T12 filed in specs/open/features/9001-x/tasks/F9001.T12.md\n";
     assert!(said.stdout.contains(named), "{}", said.stderr);
 }
 
@@ -210,11 +219,12 @@ fn a_draft_s_header_is_taken_and_a_likely_misspelling_warned_of() {
     put(&root, "own.md", draft);
     let (said, _) = file(&root, &["9001", "--section", "own.md"], "drafted", &kind);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    let task = read(&root, "specs/9001-x/tasks/F9001.T10.md");
+    let task = read(&root, "specs/open/features/9001-x/tasks/F9001.T10.md");
     assert!(task
         .others
         .contains(&("moved-from".to_owned(), "F9001.T10".to_owned())));
-    assert_eq!(task.text.trim_end(), "### T10 Approach\n\n- T10 does it.");
+    let text = "### T10 Approach\n\n- T10 does it.\n";
+    assert!(task.text.starts_with(text), "{}", task.text);
     // a mistyped tag of the title's is warned of too, and kept in it; any other bracket is the title's without a word
     let (said, _) = file(&root, &[], "[bugifx] [odd] a slip", &kind);
     assert!(
@@ -238,6 +248,8 @@ pub(super) fn refused(root: &Path, args: &[&str], title: &str, env: &[(&str, &st
 }
 
 pub(super) const KIND: (&str, &str) = ("TASK_KIND", "mechanism/tooling");
+// A filing that gives no type, which [`env_of`] would give it.
+pub(super) const UNTYPED: (&str, &str) = ("TASK_TYPE", "");
 
 #[test]
 fn a_filing_whose_words_cannot_stand_is_refused_with_nothing_written() {
@@ -293,11 +305,11 @@ fn a_feature_s_task_is_a_file_and_nothing_writes_a_line() {
     let fold = env_of(&[("TASK_FOLD_INTO", "T01")]);
     assert_eq!(asked(&["9001"], &fold), Form::Note(nine.clone()));
     let (said, wrote) = super::super::cli_wrote_with(&nine, &root, "a carried find", &none);
-    let named = "task-add: T10 filed in specs/9001-x/tasks/F9001.T10.md\n";
+    let named = "task-add: T10 filed in specs/open/features/9001-x/tasks/F9001.T10.md\n";
     assert!(said.stdout.contains(named), "{}", said.stderr);
     assert_eq!(wrote.moved.len(), 1);
     let before = changed(&root);
-    assert_eq!(before, "?? specs/9001-x/tasks/F9001.T10.md\n");
+    assert_eq!(before, "?? specs/open/features/9001-x/tasks/F9001.T10.md\n");
     let bare = super::words(&["--performance"]);
     let (usage, _) = super::super::cli_wrote_with(&bare, &root, "no feature named", &none);
     assert!(usage.stderr.starts_with("usage: "), "{}", usage.stderr);
@@ -316,10 +328,14 @@ fn a_filing_with_no_feature_for_it_or_red_in_quick_leaves_nothing() {
     let (_dir, root) = world("own-file-refused");
     put(
         &root,
-        "specs/9002-y/spec.md",
+        "specs/open/features/9002-y/spec.md",
         "# Y\n\n**Status**: Withdrawn\n",
     );
-    put(&root, "specs/9002-y/tasks.md", "- [x] T01 one\n");
+    put(
+        &root,
+        "specs/open/features/9002-y/tasks.md",
+        "- [x] T01 one\n",
+    );
     let before = changed(&root);
     let two = ["9001", "9002"];
     refused(&root, &two, "t", &[KIND], "usage: make task-add");
@@ -333,8 +349,8 @@ fn a_filing_with_no_feature_for_it_or_red_in_quick_leaves_nothing() {
     refused(&root, &["9001"], red, &[KIND], again);
     assert_eq!(changed(&root), before);
     // no folder left for a file withdrawn, and its id the next one's
-    assert!(!root.join("specs/open").exists());
-    assert!(!root.join("specs/9001-x/tasks").exists());
+    assert!(!root.join(STANDALONE).exists());
+    assert!(!root.join("specs/open/features/9001-x/tasks").exists());
     let env = [KIND, ("QUICK_OK", "the cite is another feature's")];
     let (said, _) = file(&root, &[], red, &env);
     let kept = said.stdout.contains("S1 filed") && said.stderr.contains("S1 kept");
@@ -369,7 +385,7 @@ fn a_file_gets_the_waits_the_hint_and_the_hold_a_line_gets() {
     let (_dir, root) = world("own-file-ends");
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T01 mend rust/a/b.rs\n",
     );
     let common = l7r_text::layout::common_dir(&root).unwrap();
@@ -384,7 +400,7 @@ fn a_file_gets_the_waits_the_hint_and_the_hold_a_line_gets() {
     let (said, _) = file(&root, &["9001"], title, &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
     // its plan.md holds T09
-    let task = read(&root, "specs/9001-x/tasks/F9001.T10.md");
+    let task = read(&root, "specs/open/features/9001-x/tasks/F9001.T10.md");
     assert_eq!(task.title, "mend it");
     assert_eq!(task.waits_on, ["F9001.T01", "S4"]);
     for told in [
@@ -416,10 +432,10 @@ pub(super) fn put_lists(root: &Path) {
     }
 }
 
-// Would catch: a filing after the move that leaves its task without a type or with one of no list, one refused that gives it in its
+// Would catch: a filing that leaves its task without a type or with one of no list, one refused that gives it in its
 // SECTION= file, and a tier review's finding filed untyped where no sign shows a type.
 #[test]
-fn in_the_new_layout_a_filing_gives_its_type() {
+fn a_filing_gives_its_type() {
     // Asserts TASK_IS_ITS_OWN_FILE.type_owed.
     let (_dir, root) = world("own-file-type");
     put(
@@ -445,12 +461,12 @@ fn in_the_new_layout_a_filing_gives_its_type() {
             &root,
             args,
             "t",
-            &[KIND],
+            &[KIND, UNTYPED],
             &format!("{ask}, and SORT=, of the sorts its types' pages in "),
         );
         let shown =
             format!("{ask}; its line shows TYPE=\"Hook\", and SORT=, one of {HOOK_SORTS}\n");
-        refused(&root, args, "mend a hook", &[KIND], &shown);
+        refused(&root, args, "mend a hook", &[KIND, UNTYPED], &shown);
         let other = [KIND, ("TASK_TYPE", "Hook, Other")];
         refused(
             &root,
@@ -461,15 +477,15 @@ fn in_the_new_layout_a_filing_gives_its_type() {
         );
     }
     let odd = "TYPE=: `Other` is no type of work: ";
-    refused(&root, &["--section", "odd.md"], "t", &[KIND], odd);
+    refused(&root, &["--section", "odd.md"], "t", &[KIND, UNTYPED], odd);
     refused(
         &root,
         &["--section", "open.md"],
         "t",
-        &[KIND],
+        &[KIND, UNTYPED],
         "give TYPE=, ",
     );
-    let none = env_of(&[]);
+    let none = env_of(&[UNTYPED]);
     let nine = super::words(&["9002"]);
     let (carried, _) = super::super::cli_wrote_with(&nine, &root, "a find", &none);
     assert!(carried.stderr.contains(&ask), "{}", carried.stderr);
@@ -484,7 +500,7 @@ fn in_the_new_layout_a_filing_gives_its_type() {
     let (said, _) = file(&root, &[], "t", &typed);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(kind_of(&format!("{STANDALONE}/S1.md")), "Speed-up, Hook");
-    let claim = [KIND, ("TASK_SORT", "a claim alone")];
+    let claim = [KIND, UNTYPED, ("TASK_SORT", "a claim alone")];
     let (said, _) = file(&root, &["--section", "typed.md"], "t", &claim);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(kind_of(&format!("{STANDALONE}/S2.md")), "map");
@@ -531,7 +547,7 @@ fn a_standalone_conversion_s_close_out_is_a_standalone_task_past_any_cap() {
     let (_dir, root) = world("close-out-standalone");
     let home = root.join("specs/open/standalone-tasks");
     let file = |id: &str, dir: &str| {
-        let text = format!("---\nid: {id}\ntitle: one\n---\n");
+        let text = format!("---\nid: {id}\ntitle: one\ntype: Lane\n---\n");
         put(
             &root,
             &format!("specs/{dir}/standalone-tasks/{id}.md"),
@@ -572,7 +588,7 @@ fn a_filing_s_research_words_are_its_field_as_a_file_and_as_a_line() {
     let text = std::fs::read_to_string(root.join(STANDALONE).join("S1.md")).unwrap();
     assert!(text.contains("\nresearch: physical, sources\n"), "{text}");
     assert!(text.contains("- [ ] research pass"), "{text}");
-    let env = |k: &str| (k == "TASK_RESEARCH").then(|| "sources".to_owned());
+    let env = env_of(&[("TASK_RESEARCH", "sources")]);
     let said = super::super::cli_with(&super::words(&["9001"]), &root, "a search", &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let tasks = super::listed(&root);

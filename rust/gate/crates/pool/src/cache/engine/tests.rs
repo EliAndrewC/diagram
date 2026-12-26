@@ -165,7 +165,7 @@ fn a_drawing_is_drawn_from_its_engines_sources_and_specs_alone() {
         "l7r/diagram/interactive/assets/choices.json",
         "pool/legacy/hamlets/h/h.json",
         "map-data/interactive/assets/choices.json",
-        "specs/462-efficiency-backlog/tasks.md",
+        "specs/open/features/462-efficiency-backlog/tasks.md",
     ] {
         assert!(!super::drawn_from(p), "{p}");
     }

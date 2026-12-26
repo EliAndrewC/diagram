@@ -22,7 +22,7 @@ fn read(dir: &Path, name: &str) -> String {
 #[test]
 fn a_bare_decision_in_a_labeled_task_section_is_the_section_s_own() {
     let root = repo();
-    let dir = root.join("specs/451-x");
+    let dir = root.join("specs/open/features/451-x");
     std::fs::create_dir_all(&dir).unwrap();
     let section = "### T369 (found by 451 T359's closing half)\n\n- **Decisions**:\n  - **T369-D1, built: one mark a task A TREE.** Reason: as before.\n  - **T369-D3, built: the layout of before T369 is read as written.**\n\n| step | test |\n|---|---|\n| start in tree A, unstart in B: the readers agree (D1) | `a` |\n| the marks' layout (D2 to D4) | `b` |\n\nThe real clone's start log (D1) and marks directory (D3); the section's D4 too. Bound by spec D5, the plan's D6, 451 D7 and FR-002.\n\n### T369 Approach (checklist part A)\n\n1. **The rule.** One mark a tree (D1), as D3 reads it.\n";
     let plan = format!("# Plan\n\n**D1 - SPEC ONE.** x\n\n**D2 - SPEC TWO.** x\n\n**D3 - SPEC THREE.** x\n\n**D4 - SPEC FOUR.** x\n\n**D5 - SPEC FIVE.** x\n\n**D6 - SPEC SIX.** x\n\n**D7 - SPEC SEVEN.** x\n\n## Tasks\n\n{section}\n### T05 - an unlabeled section\n\nAs D1 says.\n");
@@ -102,7 +102,7 @@ fn a_labeled_section_s_own_possessives_are_taken_out() {
 #[test]
 fn another_task_s_possessive_decision_in_a_labeled_section_is_that_task_s() {
     let root = repo();
-    let dir = root.join("specs/451-x");
+    let dir = root.join("specs/open/features/451-x");
     std::fs::create_dir_all(&dir).unwrap();
     let section = "### T306 (found by 451 T295)\n\n- **Decisions**:\n  - **T306-D2, the plan hold places a Bash call where its command lands.** T295's D3 limit ends here; T12a's D4 and T7's D1, D2 too, and 451 T183's D2. Bound by spec D5 and 451 D5.\n";
     let plan = format!("# Plan\n\n**D1 - SPEC ONE.** x\n\n**D2 - SPEC TWO.** x\n\n**D3 - SPEC THREE.** x\n\n**D4 - SPEC FOUR.** x\n\n**D5 - SPEC FIVE.** x\n\n## Tasks\n\n{section}\n### T05 - an unlabeled section\n\nAs T31's D3 says.\n");

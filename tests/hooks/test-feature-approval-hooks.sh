@@ -19,9 +19,9 @@ no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 git -C "$FIX" init -q 2>/dev/null
 git -C "$FIX" config user.email t@t >/dev/null 2>&1
 git -C "$FIX" config user.name t >/dev/null 2>&1
-mkdir -p "$FIX/specs/376-older-feature" "$FIX/specs/377-held-feature"
-printf '# 376\n\n**Status**: Filed - no approval line, and none owed\n' > "$FIX/specs/376-older-feature/spec.md"
-printf '# 377\n\n**Status**: Filed\n' > "$FIX/specs/377-held-feature/spec.md"
+mkdir -p "$FIX/specs/open/features/376-older-feature" "$FIX/specs/open/features/377-held-feature"
+printf '# 376\n\n**Status**: Filed - no approval line, and none owed\n' > "$FIX/specs/open/features/376-older-feature/spec.md"
+printf '# 377\n\n**Status**: Filed\n' > "$FIX/specs/open/features/377-held-feature/spec.md"
 printf 'x\n' > "$FIX/README.md"
 git -C "$FIX" add -A >/dev/null 2>&1
 git -C "$FIX" commit -qm base >/dev/null 2>&1
@@ -47,22 +47,22 @@ run() {  # run <command> -> stderr+stdout, rc in RC
         | ( cd "$FIX" && "$HOOK" pretool 2>&1 )); RC=$?
 }
 spec() {  # spec <dir> <approval line or empty>
-  mkdir -p "$FIX/specs/$1"
-  printf '# %s\n\n**Status**: Filed\n\n%s\n' "$1" "$2" > "$FIX/specs/$1/spec.md"
+  mkdir -p "$FIX/specs/open/features/$1"
+  printf '# %s\n\n**Status**: Filed\n\n%s\n' "$1" "$2" > "$FIX/specs/open/features/$1/spec.md"
 }
-clean() { git -C "$FIX" reset -q >/dev/null 2>&1; rm -rf "$FIX/specs/378-"* "$FIX/specs/379-"* "$FIX/specs/381-"* "$FIX/specs/390-"*; }
+clean() { git -C "$FIX" reset -q >/dev/null 2>&1; rm -rf "$FIX/specs/open/features/378-"* "$FIX/specs/open/features/379-"* "$FIX/specs/open/features/381-"* "$FIX/specs/open/features/390-"*; }
 
 echo "1. a new feature with no approval line is refused, at add and at commit"
 # Asserts FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted.
 spec 378-widget-cache ""
 run "git add -A"
 [ "$RC" -eq 2 ] && ok "git add -A of a new 378 with no line is blocked" || no "add not blocked" "(rc=$RC)"
-seen OUT -q "specs/378-widget-cache/spec.md: no approval line" && ok "...naming the file and the failed check" || no "the refusal names neither"
+seen OUT -q "specs/open/features/378-widget-cache/spec.md: no approval line" && ok "...naming the file and the failed check" || no "the refusal names neither"
 seen OUT -q '\*\*Approved\*\*: the GM, [0-9-]*, "<the GM' && ok "...and giving the exact line to add" || no "the line's form is missing"
 seen OUT -qi "escape" && seen OUT -q "There is no escape variable" && ok "...and saying there is no escape" || no "the no-escape sentence is missing"
 ! seen OUT -q "before the command" && ok "...with no write-then-land note when the command touches no spec.md" || no "the note fired on a plain add"
 # GUARD_EDIT_OK: feature 383, the round arbiter's tooling fix on hour:383@6 - a command that writes the line and lands in one go
-run "printf '**Approved**: x\n' >> specs/378-widget-cache/spec.md && git add -A"
+run "printf '**Approved**: x\n' >> specs/open/features/378-widget-cache/spec.md && git add -A"
 [ "$RC" -eq 2 ] && seen OUT -q "before the command" && seen OUT -q "approval line in its own" && ok "a command that writes the spec.md and adds in one go is told the guard read the file before it ran, and the fix" || no "the write-then-land note is missing" "(rc=$RC)"
 git -C "$FIX" add -A >/dev/null 2>&1
 run "git commit -m wip"
@@ -119,10 +119,10 @@ STAND='**Approved**: the GM, 2026-10-18, "you should treat features that I have 
 spec 378-widget-cache "$STAND"
 run "git add specs"
 [ "$RC" -eq 2 ] && seen OUT -q 'quote them on the line' && ok "the standing quote with no request.md is refused, and the refusal names the gm-assistant route" || no "the standing quote passed alone, or the tip is missing" "(rc=$RC)"
-printf '# Request: EliAndrewC/diagram#20, three questions\n\nplease work these\n' > "$FIX/specs/378-widget-cache/request.md"
+printf '# Request: EliAndrewC/diagram#20, three questions\n\nplease work these\n' > "$FIX/specs/open/features/378-widget-cache/request.md"
 run "git add specs"
 [ "$RC" -eq 2 ] && ok "...and with a request.md that is no gm-assistant body" || no "a request with no gm-assistant body passed" "(rc=$RC)"
-printf '# Request: EliAndrewC/diagram#20, three questions\n\n```text\n**[gm-assistant]** Money research: days worked\n```\n' > "$FIX/specs/378-widget-cache/request.md"
+printf '# Request: EliAndrewC/diagram#20, three questions\n\n```text\n**[gm-assistant]** Money research: days worked\n```\n' > "$FIX/specs/open/features/378-widget-cache/request.md"
 run "git add specs"
 [ "$RC" -eq 0 ] && ok "a spec of an issue gm-assistant filed passes on the standing quote" || no "the standing quote was refused on a gm-assistant request" "(rc=$RC) $OUT"
 spec 378-widget-cache '**Approved**: the GM, 2026-10-10, "please file a feature for the gadget"'
@@ -132,38 +132,38 @@ clean
 
 echo "3. what is not new, and what is below the line, is not checked"
 # Asserts FEATURE_FILED_WITH_GM_APPROVAL.new_features_only.
-printf '\nmore text\n' >> "$FIX/specs/377-held-feature/spec.md"
+printf '\nmore text\n' >> "$FIX/specs/open/features/377-held-feature/spec.md"
 run "git add -A"
 [ "$RC" -eq 0 ] && ok "an edit to a feature HEAD already holds passes" || no "an existing feature was refused" "(rc=$RC)"
-git -C "$FIX" checkout -q -- specs/377-held-feature/spec.md
-git -C "$FIX" mv specs/377-held-feature specs/390-held-feature >/dev/null 2>&1
+git -C "$FIX" checkout -q -- specs/open/features/377-held-feature/spec.md
+git -C "$FIX" mv specs/open/features/377-held-feature specs/open/features/390-held-feature >/dev/null 2>&1
 run "git commit -m renumber"
 [ "$RC" -eq 0 ] && ok "a renumber (a staged rename) is not a new feature" || no "a renumber was refused" "(rc=$RC)"
 git -C "$FIX" reset -q --hard >/dev/null 2>&1
-mkdir -p "$FIX/specs/391-held-feature" && cp "$FIX/specs/377-held-feature/spec.md" "$FIX/specs/391-held-feature/spec.md"
-run "git add specs/391-held-feature"
+mkdir -p "$FIX/specs/open/features/391-held-feature" && cp "$FIX/specs/open/features/377-held-feature/spec.md" "$FIX/specs/open/features/391-held-feature/spec.md"
+run "git add specs/open/features/391-held-feature"
 [ "$RC" -eq 2 ] && ok "a COPY beside a same-slug spec still in place is new, and refused" || no "a same-slug copy passed" "(rc=$RC)"
-mv "$FIX/specs/377-held-feature" "$FIX/specs/377-gone"; rm -rf "$FIX/specs/377-gone"
+mv "$FIX/specs/open/features/377-held-feature" "$FIX/specs/open/features/377-gone"; rm -rf "$FIX/specs/open/features/377-gone"
 run "git add -A"
 [ "$RC" -eq 0 ] && ok "a renumber by plain move (the old spec gone, not yet staged as a rename) is not new" || no "an unstaged renumber was refused" "(rc=$RC) $OUT"
-git -C "$FIX" reset -q --hard >/dev/null 2>&1; rm -rf "$FIX/specs/391-held-feature"
+git -C "$FIX" reset -q --hard >/dev/null 2>&1; rm -rf "$FIX/specs/open/features/391-held-feature"
 
 echo "3a. a MERGE that brings main's feature in is not filing it (feature 370's sync-in merged 377 and was refused)"
 # Asserts FEATURE_FILED_WITH_GM_APPROVAL.new_features_only.
 _base=$(git -C "$FIX" rev-parse HEAD)
 git -C "$FIX" checkout -q --detach >/dev/null 2>&1
-mkdir -p "$FIX/specs/395-landed-elsewhere" && printf '# 395\n\n**Status**: Filed - approved in its own session\n' > "$FIX/specs/395-landed-elsewhere/spec.md"
+mkdir -p "$FIX/specs/open/features/395-landed-elsewhere" && printf '# 395\n\n**Status**: Filed - approved in its own session\n' > "$FIX/specs/open/features/395-landed-elsewhere/spec.md"
 git -C "$FIX" add -A >/dev/null 2>&1 && git -C "$FIX" commit -qm "main's feature" >/dev/null 2>&1
 _theirs=$(git -C "$FIX" rev-parse HEAD)
 git -C "$FIX" checkout -q "$_base" >/dev/null 2>&1
 git -C "$FIX" merge -q --no-ff --no-commit "$_theirs" >/dev/null 2>&1
 run "git commit -m merge"
 [ "$RC" -eq 0 ] && ok "a spec the merge's other side holds passes" || no "a merged-in feature was refused" "(rc=$RC) $OUT"
-git -C "$FIX" merge --abort >/dev/null 2>&1; git -C "$FIX" checkout -q "$_base" >/dev/null 2>&1; rm -rf "$FIX/specs/395-landed-elsewhere"
-mkdir -p "$FIX/specs/396-filed-here" && printf '# 396\n\n**Status**: Filed\n' > "$FIX/specs/396-filed-here/spec.md"
-run "git add specs/396-filed-here"
+git -C "$FIX" merge --abort >/dev/null 2>&1; git -C "$FIX" checkout -q "$_base" >/dev/null 2>&1; rm -rf "$FIX/specs/open/features/395-landed-elsewhere"
+mkdir -p "$FIX/specs/open/features/396-filed-here" && printf '# 396\n\n**Status**: Filed\n' > "$FIX/specs/open/features/396-filed-here/spec.md"
+run "git add specs/open/features/396-filed-here"
 [ "$RC" -eq 2 ] && ok "...and a new spec with no merge in progress is still refused" || no "a new spec passed with no merge" "(rc=$RC)"
-rm -rf "$FIX/specs/396-filed-here"
+rm -rf "$FIX/specs/open/features/396-filed-here"
 
 echo "3b. a plain commit judges what is STAGED, not the working tree"
 # Asserts FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted.
@@ -172,21 +172,21 @@ git -C "$FIX" add -A >/dev/null 2>&1
 spec 378-widget-cache '**Approved**: the GM, 2026-10-10, "Yes, please go ahead and file this as a feature"'
 run "git commit -m staged-without-line"
 [ "$RC" -eq 2 ] && ok "the staged copy has no line, so the commit is refused though the working tree has one" || no "a plain commit read the working tree" "(rc=$RC)"
-run "git commit -m 'git add specs/378-widget-cache'"
+run "git commit -m 'git add specs/open/features/378-widget-cache'"
 [ "$RC" -eq 2 ] && ok "...even when its message holds the words git add (the subcommand decides, not the word)" || no "a message holding 'git add' made a plain commit read the working tree" "(rc=$RC)"
-run "git commit -m x -- specs/378-widget-cache/"
+run "git commit -m x -- specs/open/features/378-widget-cache/"
 [ "$RC" -eq 0 ] && ok "a commit naming the path takes the working tree's copy, so its line there passes (500 T44)" || no "a commit naming the path read the staged copy" "(rc=$RC)"
 clean
 spec 378-add-thing '**Approved**: the GM, 2026-10-10, "Yes, please go ahead and file this as a feature"'
 git -C "$FIX" add -A >/dev/null 2>&1
 spec 378-add-thing ""
-run "git commit -m x specs/378-add-thing/spec.md"
+run "git commit -m x specs/open/features/378-add-thing/spec.md"
 [ "$RC" -eq 2 ] && ok "...and a line dropped there after the staging is refused (500 T44)" || no "a commit naming the path passed on the staged copy's line" "(rc=$RC)"
 clean
-mkdir -p "$FIX/specs/301-old-style"; printf '# 301\n' > "$FIX/specs/301-old-style/spec.md"
+mkdir -p "$FIX/specs/open/features/301-old-style"; printf '# 301\n' > "$FIX/specs/open/features/301-old-style/spec.md"
 run "git add -A"
 [ "$RC" -eq 0 ] && ok "a new directory numbered below 377 is never checked" || no "a pre-377 feature was refused" "(rc=$RC)"
-rm -rf "$FIX/specs/301-old-style"
+rm -rf "$FIX/specs/open/features/301-old-style"
 printf 'y\n' >> "$FIX/README.md"
 run "git commit -am readme"
 [ "$RC" -eq 0 ] && ok "a commit with no spec in it passes" || no "an unrelated commit was refused" "(rc=$RC)"
@@ -196,15 +196,15 @@ run "ls specs"
 
 echo "3c. an overflow feature (489 T53): a successor claimed by the move or at the task cap needs no words of the GM"
 # Asserts FEATURE_FILED_WITH_GM_APPROVAL.overflow_line.
-LONG="$FIX/specs/477-long"; mkdir -p "$LONG"
+LONG="$FIX/specs/open/features/477-long"; mkdir -p "$LONG"
 printf '# 477\n' > "$LONG/spec.md"
 for i in $(seq 1 99); do printf -- '- [x] T%02d x\n' "$i"; done > "$LONG/tasks.md"
 printf '477 T9\t492 T01\t2026-12-18\n' > "$FIX/specs/task-map.tsv"
 git -C "$FIX" add -A >/dev/null 2>&1; git -C "$FIX" commit -qm long >/dev/null 2>&1
 spec 492-long-3 '**Approved**: overflow of 477 (the GM, 2026-12-18)'
-run "git add specs/492-long-3/spec.md"
+run "git add specs/open/features/492-long-3/spec.md"
 [ "$RC" -eq 0 ] && ok "a successor the task map names passes on its overflow line" || no "the move's successor was refused" "(rc=$RC) $OUT"
-rm -rf "$FIX/specs/492-long-3"
+rm -rf "$FIX/specs/open/features/492-long-3"
 spec 493-idea '**Approved**: overflow of 477 (the GM, 2026-12-18)'
 run "git add -A"
 [ "$RC" -eq 2 ] && seen OUT -q "493-idea/spec.md: is no successor" && ok "...and a feature claimed any other way is refused on the same line" || no "a feature no move claimed passed" "(rc=$RC) $OUT"
@@ -214,7 +214,7 @@ run "git add -A"
 printf -- '- [x] T99 x\n' >> "$LONG/tasks.md"
 run "git add -A"
 [ "$RC" -eq 0 ] && ok "...but one its predecessor at the cap names on its Successors line passes" || no "the cap's successor was refused" "(rc=$RC) $OUT"
-rm -rf "$FIX/specs/493-idea"; git -C "$FIX" reset -q --hard HEAD
+rm -rf "$FIX/specs/open/features/493-idea"; git -C "$FIX" reset -q --hard HEAD
 
 echo "4. the refusal is recorded"
 # Asserts FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted.
@@ -235,19 +235,19 @@ clean
 echo "6. amendment 1: a feature reopened and LANDED open needs the GM's approval; reopened and closed again does not"
 # Asserts FEATURE_FILED_WITH_GM_APPROVAL.landed_open.
 # Asserts FEATURE_FILED_WITH_GM_APPROVAL.hidden_task.
-mkdir -p "$FIX/.tooling" "$FIX/specs/300-closed-by-status" "$FIX/specs/301-closed-by-tasks" "$FIX/specs/302-still-open"
+mkdir -p "$FIX/.tooling" "$FIX/specs/open/features/300-closed-by-status" "$FIX/specs/open/features/301-closed-by-tasks" "$FIX/specs/open/features/302-still-open"
 cp "$HERE/../../.tooling/affects.json" "$FIX/.tooling/"
-printf '# 300\n\n**Status**: Done 2026-10-01 - measured\n' > "$FIX/specs/300-closed-by-status/spec.md"
-printf '# 301\n\n**Status**: In progress\n' > "$FIX/specs/301-closed-by-tasks/spec.md"
-printf -- '- [x] T01 a thing\n' > "$FIX/specs/301-closed-by-tasks/tasks.md"
-printf '# 302\n\n**Status**: Filed - deferred\n' > "$FIX/specs/302-still-open/spec.md"
+printf '# 300\n\n**Status**: Done 2026-10-01 - measured\n' > "$FIX/specs/open/features/300-closed-by-status/spec.md"
+printf '# 301\n\n**Status**: In progress\n' > "$FIX/specs/open/features/301-closed-by-tasks/spec.md"
+printf -- '- [x] T01 a thing\n' > "$FIX/specs/open/features/301-closed-by-tasks/tasks.md"
+printf '# 302\n\n**Status**: Filed - deferred\n' > "$FIX/specs/open/features/302-still-open/spec.md"
 git -C "$FIX" add -A >/dev/null 2>&1; git -C "$FIX" commit -qm closed >/dev/null 2>&1
 git -C "$FIX" update-ref refs/remotes/origin/main HEAD
 commit() { git -C "$FIX" add -A >/dev/null 2>&1; git -C "$FIX" commit -qm "$1" >/dev/null 2>&1; }
 push() { run "scripts/sync-with-main.sh done"; }
-sed -i 's/^\*\*Status\*\*: Done.*/**Status**: Filed - more work found/' "$FIX/specs/300-closed-by-status/spec.md"; commit reopen
+sed -i 's/^\*\*Status\*\*: Done.*/**Status**: Filed - more work found/' "$FIX/specs/open/features/300-closed-by-status/spec.md"; commit reopen
 push
-[ "$RC" -eq 2 ] && seen OUT -q "specs/300-closed-by-status/spec.md: closed before, and this push lands it OPEN" && ok "a status reopen left open is refused at the push, naming the feature" || no "a reopen left open landed" "(rc=$RC) $OUT"
+[ "$RC" -eq 2 ] && seen OUT -q "specs/open/features/300-closed-by-status/spec.md: closed before, and this push lands it OPEN" && ok "a status reopen left open is refused at the push, naming the feature" || no "a reopen left open landed" "(rc=$RC) $OUT"
 seen OUT -q "needs no approval: finish the work and close the feature" && ok "...and the refusal names finishing and closing first, no approval needed" || no "the reopen-is-fine sentence is missing"
 [ "$(printf '%s' "$OUT" | grep -n "finish the work and close" | cut -d: -f1)" -lt "$(printf '%s' "$OUT" | grep -n "A feature is filed only when" | cut -d: -f1)" ] && ok "...before the approval route" || no "the approval route comes first"
 run "cd $FIX && scripts/sync-with-main.sh push"
@@ -257,55 +257,55 @@ run "printf '%s' '{\"why\": \"lands by scripts/sync-with-main.sh done from the w
 [ "$RC" -eq 0 ] && ok "...but a command that only MENTIONS sync-with-main.sh done is no push" || no "a mention was read as a push" "(rc=$RC) $OUT"
 run "FOO=1 /abs/scripts/sync-with-main.sh done"
 [ "$RC" -eq 2 ] && ok "...while an env-prefixed absolute-path run still is" || no "the env/absolute form was not read" "(rc=$RC)"
-sed -i 's/^\*\*Status\*\*: Filed.*/**Status**: Done 2026-10-10 - the more work done/' "$FIX/specs/300-closed-by-status/spec.md"; commit reclose
+sed -i 's/^\*\*Status\*\*: Filed.*/**Status**: Done 2026-10-10 - the more work done/' "$FIX/specs/open/features/300-closed-by-status/spec.md"; commit reclose
 push
 [ "$RC" -eq 0 ] && ok "reopened, worked and closed again within the push: no approval needed" || no "a reopen closed again was refused" "(rc=$RC) $OUT"
 git -C "$FIX" update-ref refs/remotes/origin/main HEAD
-printf -- '- [ ] T02 the next thing\n' >> "$FIX/specs/301-closed-by-tasks/tasks.md"; commit "reopen by a task"
+printf -- '- [ ] T02 the next thing\n' >> "$FIX/specs/open/features/301-closed-by-tasks/tasks.md"; commit "reopen by a task"
 push
 [ "$RC" -eq 2 ] && seen OUT -q "301-closed-by-tasks" && ok "a feature closed by its ticked tasks, reopened by a new task, is refused too" || no "a task reopen landed" "(rc=$RC)"
-printf '\n**Approved**: the GM, 2026-10-10, "please file a feature for the gadget"\n' >> "$FIX/specs/301-closed-by-tasks/spec.md"; commit "foreign approval"
+printf '\n**Approved**: the GM, 2026-10-10, "please file a feature for the gadget"\n' >> "$FIX/specs/open/features/301-closed-by-tasks/spec.md"; commit "foreign approval"
 push
 [ "$RC" -eq 2 ] && seen OUT -q "quotes words the GM did not write" && ok "...and an added approval in words the GM never wrote does not let it land" || no "a foreign approval let a reopen land" "(rc=$RC)"
-printf '\n**Approved**: the GM, 2026-10-10, "Yes, please go ahead and file this as a feature"\n' >> "$FIX/specs/301-closed-by-tasks/spec.md"; commit "the GM's approval"
+printf '\n**Approved**: the GM, 2026-10-10, "Yes, please go ahead and file this as a feature"\n' >> "$FIX/specs/open/features/301-closed-by-tasks/spec.md"; commit "the GM's approval"
 push
 [ "$RC" -eq 0 ] && ok "...but the GM's own words, added in the delta, do" || no "the GM's approval did not let the reopen land" "(rc=$RC) $OUT"
 git -C "$FIX" update-ref refs/remotes/origin/main HEAD
-printf '\nmore notes\n' >> "$FIX/specs/302-still-open/spec.md"; commit "an open feature edited"
+printf '\nmore notes\n' >> "$FIX/specs/open/features/302-still-open/spec.md"; commit "an open feature edited"
 push
 [ "$RC" -eq 0 ] && ok "a feature already open at the base is not this check's" || no "an already-open feature was refused" "(rc=$RC)"
 git -C "$FIX" update-ref refs/remotes/origin/main HEAD
-printf -- '- [ ] T01 hidden work\n' > "$FIX/specs/300-closed-by-status/tasks.md"; commit "a task under Done"
+printf -- '- [ ] T01 hidden work\n' > "$FIX/specs/open/features/300-closed-by-status/tasks.md"; commit "a task under Done"
 push
 [ "$RC" -eq 2 ] && seen OUT -q "300-closed-by-status/spec.md: an unticked task added under a status line that still says closed" && ok "FR-012: an unticked task added under a Done status is refused" || no "hidden open work landed" "(rc=$RC) $OUT"
 [ "$(printf '%s' "$OUT" | grep -n "If you will do the task now, do it, tick it, then push" | cut -d: -f1)" -lt "$(printf '%s' "$OUT" | grep -n "A feature is filed only when" | cut -d: -f1)" ] && ok "...its refusal, too, leads with doing the work (tick the task) before the approval route" || no "FR-012's refusal leads with the approval"
-printf '\n**Approved**: the GM, 2026-10-10, "please file a feature for the gadget"\n' >> "$FIX/specs/300-closed-by-status/spec.md"; commit "foreign approval under Done"
+printf '\n**Approved**: the GM, 2026-10-10, "please file a feature for the gadget"\n' >> "$FIX/specs/open/features/300-closed-by-status/spec.md"; commit "foreign approval under Done"
 push
 [ "$RC" -eq 2 ] && seen OUT -q "a task added under a closed status; the approval line it adds quotes words" && ok "...and a foreign approval gets FR-012's own wording, not 'reopened'" || no "FR-012's not-found wording is wrong" "(rc=$RC) $OUT"
 git -C "$FIX" reset -q --hard HEAD~1
-sed -i 's/^- \[ \] T01/- [x] T01/' "$FIX/specs/300-closed-by-status/tasks.md"; commit "ticked"
+sed -i 's/^- \[ \] T01/- [x] T01/' "$FIX/specs/open/features/300-closed-by-status/tasks.md"; commit "ticked"
 push
 [ "$RC" -eq 0 ] && ok "...and passes once the task is done and ticked" || no "a ticked task under Done was refused" "(rc=$RC)"
 git -C "$FIX" update-ref refs/remotes/origin/main HEAD
-printf -- '- [ ] T02 a leftover box, open when the feature closed\n' >> "$FIX/specs/300-closed-by-status/tasks.md"; commit "a leftover"
+printf -- '- [ ] T02 a leftover box, open when the feature closed\n' >> "$FIX/specs/open/features/300-closed-by-status/tasks.md"; commit "a leftover"
 git -C "$FIX" update-ref refs/remotes/origin/main HEAD
-sed -i 's/^- \[ \] T02/- [x] T02/' "$FIX/specs/300-closed-by-status/tasks.md"
-printf -- '- [ ] T03 new work slipped in\n' >> "$FIX/specs/300-closed-by-status/tasks.md"; commit "tick one, add one"
+sed -i 's/^- \[ \] T02/- [x] T02/' "$FIX/specs/open/features/300-closed-by-status/tasks.md"
+printf -- '- [ ] T03 new work slipped in\n' >> "$FIX/specs/open/features/300-closed-by-status/tasks.md"; commit "tick one, add one"
 push
 [ "$RC" -eq 2 ] && seen OUT -q "300-closed-by-status" && ok "ticking a leftover box and adding a new one (the count unchanged) is still refused" || no "tick-one-add-one landed hidden work" "(rc=$RC)"
-sed -i 's/^- \[ \] T03/- [x] T03/' "$FIX/specs/300-closed-by-status/tasks.md"; commit "T03 done"
+sed -i 's/^- \[ \] T03/- [x] T03/' "$FIX/specs/open/features/300-closed-by-status/tasks.md"; commit "T03 done"
 git -C "$FIX" update-ref refs/remotes/origin/main HEAD
 # GUARD_EDIT_OK: feature 375 amendment 8 - the GM-review box `make accept` writes is tracked by make gm-review, not hidden work
-printf -- '- [ ] GM review (make gm-reviewed F=300) [lands-open]\n' >> "$FIX/specs/300-closed-by-status/tasks.md"; commit "a row for the GM"
+printf -- '- [ ] GM review (make gm-reviewed F=300) [lands-open]\n' >> "$FIX/specs/open/features/300-closed-by-status/tasks.md"; commit "a row for the GM"
 push
 [ "$RC" -eq 0 ] && ok "...but the GM-review box make accept writes lands under Done: make gm-review holds it, not open-features" || no "the GM-review box was refused as hidden work" "(rc=$RC) $OUT"
 git -C "$FIX" update-ref refs/remotes/origin/main HEAD
 # 477 T14: the fixture has no gate launcher, so the close check of a feature whose one open box is the GM's is never answered
-mkdir -p "$FIX/specs/303-gm-box-only"
-printf '# 303\n\n**Status**: In progress\n' > "$FIX/specs/303-gm-box-only/spec.md"
-printf -- '- [x] T01 a thing\n- [ ] GM review (make gm-reviewed F=303)\n' > "$FIX/specs/303-gm-box-only/tasks.md"; commit "one GM box open"
+mkdir -p "$FIX/specs/open/features/303-gm-box-only"
+printf '# 303\n\n**Status**: In progress\n' > "$FIX/specs/open/features/303-gm-box-only/spec.md"
+printf -- '- [x] T01 a thing\n- [ ] GM review (make gm-reviewed F=303)\n' > "$FIX/specs/open/features/303-gm-box-only/tasks.md"; commit "one GM box open"
 git -C "$FIX" update-ref refs/remotes/origin/main HEAD
-printf -- '- [ ] T02 new work\n' >> "$FIX/specs/303-gm-box-only/tasks.md"; commit "a task added"
+printf -- '- [ ] T02 new work\n' >> "$FIX/specs/open/features/303-gm-box-only/tasks.md"; commit "a task added"
 push
 [ "$RC" -eq 2 ] && seen OUT -q "303-gm-box-only/spec.md: closed before" && seen OUT -q "closed before only because its one open box" && ok "477 T14: a close check the launcher never answers reads the GM-box feature closed, and a task added is refused" || no "an unanswered close check let a task into a closed feature" "(rc=$RC) $OUT"
 seen OUT -q "the GM's to tick" && ! seen OUT -q "finish the work and close" && ok "477 T15: ...and its advice is to tick or remove the task added, the GM box being the GM's, never to close it" || no "the GM-box reopen told the pusher to close what the GM ticks" "$OUT"

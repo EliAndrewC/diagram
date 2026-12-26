@@ -27,7 +27,7 @@ fn tasks() -> Vec<String> {
 }
 
 fn dir(fx: &Fx) -> PathBuf {
-    fx.root.join("specs/449-x")
+    fx.root.join("specs/open/features/449-x")
 }
 
 fn writes(plan: &str, traced: &str) -> Vec<String> {
@@ -122,7 +122,7 @@ fn an_earlier_hand_in_s_owed_rows_go_onto_staging_by_the_filing_and_a_later_one_
     has(&asked, "ledger --write-plan-reviews --ledger ");
     has(
         &asked,
-        "ledger --write specs/449-x/ (the records its checks wrote; make land) --ledger ",
+        "ledger --write specs/open/features/449-x/ (the records its checks wrote; make land) --ledger ",
     );
     let scratch_writes = asked.lines().filter(|l| {
         l.starts_with("ledger --write")
@@ -232,7 +232,7 @@ fn a_filing_that_stops_is_said_and_staging_is_unmoved() {
         if once.replace(false) {
             put(
                 &scratch,
-                "specs/449-x/tasks.md",
+                "specs/open/features/449-x/tasks.md",
                 "# Tasks\n\n- [ ] T1 one\n- [ ] T1 again\n",
             );
             git(&scratch, &["add", "-A"]);

@@ -75,7 +75,6 @@ mod run_stop;
 mod shelved;
 mod soft_cap;
 // `specs/` moved, a day's work after it, and the move undone
-mod specs_move;
 mod standalone;
 // the world's repository, made once
 mod start;
@@ -95,7 +94,7 @@ const DEVELOP: &str = "refs/heads/develop";
 
 // The feature every case hands in under, and its spec directory.
 const FEATURE: &str = "900";
-const SPEC: &str = "specs/900-flow";
+const SPEC: &str = "specs/open/features/900-flow";
 
 // The feature's open tasks: T01 the one handed in, T02 left open, so T01's tick never closes the feature.
 const TASKS: &str = "# Tasks - feature 900, the flow test's feature\n\n## Tasks\n\n\
@@ -251,7 +250,8 @@ impl World {
 
     // Whether `rev` holds `task` ticked and archived, no open line of it left in tasks.md.
     pub fn ticked_at(&self, rev: &str, task: &str) -> bool {
-        let open = git(&self.root, &["show", &format!("{rev}:{SPEC}/tasks.md")]);
+        let at = l7r_records::features::spec_dir::rel_at(&self.root, rev, FEATURE);
+        let open = git(&self.root, &["show", &format!("{rev}:{at}/tasks.md")]);
         let still = open
             .lines()
             .any(|l| l7r_records::features::tasks::line_id(l) == Some(task));

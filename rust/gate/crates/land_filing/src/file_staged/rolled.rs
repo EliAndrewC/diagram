@@ -197,7 +197,7 @@ pub fn carried(tree: &Path) -> Result<Result<Vec<String>, String>, String> {
             .collect();
         features.dedup();
         for feature in features {
-            // where the feature stands, in either layout of `specs/`
+            // where the feature stands, open or closed
             let home = spec_dir::rel(tree, feature);
             let (at, parts_at) = (format!("{home}/{file}"), format!("{home}/{dir}"));
             if !clean
@@ -268,26 +268,35 @@ mod tests {
 
     #[test]
     fn a_plan_or_its_part_names_its_feature_and_nothing_else_does() {
-        assert_eq!(feature_of("specs/451-x/plan.md"), Some("451-x"));
-        assert_eq!(feature_of("specs/451-x/plan/01-t1.md"), Some("451-x"));
+        assert_eq!(
+            feature_of("specs/open/features/451-x/plan.md"),
+            Some("451-x")
+        );
+        assert_eq!(
+            feature_of("specs/open/features/451-x/plan/01-t1.md"),
+            Some("451-x")
+        );
         let tasks = &super::tasks_parts::SERIES;
         assert_eq!(
-            super::feature_in(tasks, "specs/451-x/tasks.md"),
+            super::feature_in(tasks, "specs/open/features/451-x/tasks.md"),
             Some("451-x")
         );
         assert_eq!(
-            super::feature_in(tasks, "specs/451-x/tasks/01-t1.md"),
+            super::feature_in(tasks, "specs/open/features/451-x/tasks/01-t1.md"),
             Some("451-x")
         );
-        assert_eq!(super::feature_in(tasks, "specs/451-x/plan.md"), None);
+        assert_eq!(
+            super::feature_in(tasks, "specs/open/features/451-x/plan.md"),
+            None
+        );
         for no in [
             "specs//plan.md",
-            "specs/451-x/plan/",
-            "specs/451-x/plans.md",
-            "specs/451-x/tasks.md",
-            "specs/451-x/tasks/01-t1.md",
+            "specs/open/features/451-x/plan/",
+            "specs/open/features/451-x/plans.md",
+            "specs/open/features/451-x/tasks.md",
+            "specs/open/features/451-x/tasks/01-t1.md",
             "docs/plan.md",
-            "specs/451-x",
+            "specs/open/features/451-x",
         ] {
             assert_eq!(feature_of(no), None, "{no}");
         }

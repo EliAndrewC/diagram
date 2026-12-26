@@ -108,9 +108,9 @@ mod tests {
     fn a_feature_word_reads_as_its_one_directory() {
         let d = l7r_os::tempdir::TempDir::new("context-cap-own-feature");
         for n in ["451-x", "452-a", "452-b", "main"] {
-            std::fs::create_dir_all(d.path().join("specs").join(n)).unwrap();
+            std::fs::create_dir_all(d.path().join("specs/open/features").join(n)).unwrap();
         }
-        std::fs::write(d.path().join("specs/453-file"), "").unwrap();
+        std::fs::write(d.path().join("specs/open/features/453-file"), "").unwrap();
         assert_eq!(feature_dir(d.path(), "451"), "451-x");
         assert_eq!(feature_dir(d.path(), "451-x"), "451-x");
         // A feature may also stand under `specs/open/features/`.

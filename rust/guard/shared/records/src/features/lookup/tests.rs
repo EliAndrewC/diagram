@@ -1,5 +1,5 @@
-// The one lookup: the same reference asked of the flat layout, of the new one and of a tree half moved, each from the working tree
-// and from its commit, so a reader gets one answer before the move, during it and after it.
+// The one lookup: the same reference asked of features whose tasks are lines, of ones whose tasks are files and of a tree where some
+// stand twice, each from the working tree and from its commit.
 
 use super::*;
 use l7r_os::tempdir::TempDir;
@@ -55,12 +55,12 @@ fn repo(tag: &str, files: &[(&str, &str)]) -> TempDir {
 // Catches a commit's features listed again for each feature asked, and a branch's kept once it has moved.
 #[test]
 fn a_commit_is_listed_once_and_a_branch_each_time() {
-    let d = repo("kept", &[("specs/001-a/spec.md", OPEN_SPEC)]);
+    let d = repo("kept", &[("specs/open/features/001-a/spec.md", OPEN_SPEC)]);
     let git = |words: &[&str]| l7r_os::testkit::git::run(&d.to_string_lossy(), words);
     let head = git(&["rev-parse", "HEAD"]).out.trim().to_owned();
     let count = |rev: &str| features(At::Rev(d.path(), rev), Which::All).unwrap().len();
     assert_eq!((count(&head), count("HEAD")), (1, 1));
-    put(&d, "specs/002-b/spec.md", OPEN_SPEC);
+    put(&d, "specs/open/features/002-b/spec.md", OPEN_SPEC);
     assert!(git(&["add", "-A"]).ok());
     let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
     assert!(git(&[&who[..], &["commit", "-qm", "b"]].concat()).ok());
@@ -78,7 +78,10 @@ fn a_commit_is_listed_once_and_a_branch_each_time() {
 // Would catch: a branch's features listed for each feature asked of one reading of the branches, and a branch that moved read as it stood.
 #[test]
 fn a_branch_is_listed_once_a_reading() {
-    let d = repo("reading", &[("specs/001-a/spec.md", OPEN_SPEC)]);
+    let d = repo(
+        "reading",
+        &[("specs/open/features/001-a/spec.md", OPEN_SPEC)],
+    );
     let git = |words: &[&str]| l7r_os::testkit::git::run(&d.to_string_lossy(), words);
     let mark = || assert!(git(&["update-ref", l7r_text::names::STAGING, "HEAD"]).ok());
     let count = || {
@@ -97,7 +100,7 @@ fn a_branch_is_listed_once_a_reading() {
     let again = (count(), started.get());
     l7r_os::spawn::answering(before);
     assert_eq!(again, (1, 0));
-    put(&d, "specs/002-b/spec.md", OPEN_SPEC);
+    put(&d, "specs/open/features/002-b/spec.md", OPEN_SPEC);
     assert!(git(&["add", "-A"]).ok());
     let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
     assert!(git(&[&who[..], &["commit", "-qm", "b"]].concat()).ok());
@@ -106,31 +109,37 @@ fn a_branch_is_listed_once_a_reading() {
     assert_eq!(count(), 2);
 }
 
-// The flat layout: 498 open with a split task list and an archive, 042 withdrawn, the two 196s, a moved task's map.
-fn flat() -> TempDir {
+// The tasks as lines: 498 open with a split task list and an archive, 042 withdrawn, the two 196s, a moved task's map.
+fn lines() -> TempDir {
     use crate::features::archive::tasks_parts::{END, MARK};
     let list =
         format!("# T\n\n{MARK}\n- `tasks/01-t02.md`\n{END}\n\n- [ ] T06 six\n- [ ] T07 seven\n");
     repo(
-        "flat",
+        "lines",
         &[
-            ("specs/042-old/spec.md", DONE_SPEC),
-            ("specs/196-grove/spec.md", DONE_SPEC),
-            ("specs/196-ratchets/spec.md", OPEN_SPEC),
-            ("specs/196-ratchets/tasks.md", "- [x] T1 a\n"),
-            ("specs/498-tasks/spec.md", OPEN_SPEC),
-            ("specs/498-tasks/tasks.md", &list),
-            ("specs/498-tasks/tasks/01-t02.md", "- [ ] T02 two\n"),
+            ("specs/closed/features/042-old/spec.md", DONE_SPEC),
+            ("specs/closed/features/196-grove/spec.md", DONE_SPEC),
+            ("specs/closed/features/196-ratchets/spec.md", OPEN_SPEC),
             (
-                "specs/498-tasks/tasks-done.md",
+                "specs/closed/features/196-ratchets/tasks.md",
+                "- [x] T1 a\n",
+            ),
+            ("specs/open/features/498-tasks/spec.md", OPEN_SPEC),
+            ("specs/open/features/498-tasks/tasks.md", &list),
+            (
+                "specs/open/features/498-tasks/tasks/01-t02.md",
+                "- [ ] T02 two\n",
+            ),
+            (
+                "specs/open/features/498-tasks/tasks-done.md",
                 "# Done\n\n- [x] T01 one\n- [x] T07 seven\n",
             ),
             (
-                "specs/498-tasks/archive/index.json",
+                "specs/open/features/498-tasks/archive/index.json",
                 r#"{"parts": {"tasks-done.md": ["tasks-done/001-T00-T00.md"]}}"#,
             ),
             (
-                "specs/498-tasks/archive/tasks-done/001-T00-T00.md",
+                "specs/open/features/498-tasks/archive/tasks-done/001-T00-T00.md",
                 "- [x] T00 zero\n",
             ),
             (
@@ -169,13 +178,16 @@ fn moved() -> TempDir {
     )
 }
 
-// Half moved: 042 moved, 497 not, 498 and S5 in two places.
-fn half() -> TempDir {
+// Things in two places, 498 and S5; and 497 in `specs/` itself, where no feature stands.
+fn twice() -> TempDir {
     repo(
-        "half",
+        "twice",
         &[
             ("specs/497-lane/tasks.md", "- [ ] T01 a\n"),
-            ("specs/498-tasks/tasks.md", "- [ ] T06 six\n"),
+            (
+                "specs/closed/features/498-tasks/tasks.md",
+                "- [ ] T06 six\n",
+            ),
             ("specs/open/features/498-tasks/tasks/F498.T06.md", "---\n"),
             ("specs/open/standalone-tasks/S5.md", "---\n"),
             ("specs/closed/standalone-tasks/S5.md", "---\n"),
@@ -202,7 +214,7 @@ fn miss<T: fmt::Debug>(asked: Result<T, Missed<T>>) -> String {
 #[test]
 fn a_feature_is_found_by_every_form_of_its_reference_in_each_layout() {
     // Asserts FEATURE_NAMED_BY_NUMBER.one_lookup.
-    for (tree, home) in [(flat(), "specs"), (moved(), "specs/open/features")] {
+    for tree in [lines(), moved()] {
         for reference in [
             "498",
             "0498",
@@ -217,38 +229,58 @@ fn a_feature_is_found_by_every_form_of_its_reference_in_each_layout() {
         ] {
             let found = both(&tree, |at| feature(at, reference).unwrap());
             assert_eq!(found.name, "498-tasks", "{reference}");
-            assert_eq!(found.path, format!("{home}/498-tasks"), "{reference}");
+            assert_eq!(found.path, "specs/open/features/498-tasks", "{reference}");
         }
     }
-    let half = half();
-    let old = both(&half, |at| feature(at, "42").unwrap());
+    let doubled = twice();
+    let old = both(&doubled, |at| feature(at, "42").unwrap());
     assert_eq!(
         (old.path.as_str(), old.folder),
-        ("specs/closed/features/042-old", Some(Folder::Closed))
+        ("specs/closed/features/042-old", Folder::Closed)
     );
-    assert_eq!(both(&half, |at| feature(at, "497").unwrap()).folder, None);
+}
+
+// Would catch: a directory put in `specs/` itself taken for a feature again, by a listing or by its name; and its path, written in a text
+// before the features moved, no longer read as the feature of its number.
+#[test]
+fn a_directory_of_the_spec_root_itself_is_no_feature_and_its_old_path_still_names_one() {
+    let doubled = twice();
+    let none = "no feature 497";
+    assert_eq!(both(&doubled, |at| miss(feature(at, "497"))), none);
+    let by_path = "specs/497-lane/tasks.md";
+    assert_eq!(
+        both(&doubled, |at| miss(feature(at, by_path))),
+        "no feature 497-lane"
+    );
+    assert_eq!(dir_named(&doubled, "497-lane"), None);
+    let moved = moved();
+    let old = both(&moved, |at| feature(at, "specs/498-tasks/plan.md").unwrap());
+    assert_eq!(old.path, "specs/open/features/498-tasks");
 }
 
 #[test]
 fn a_number_found_twice_or_nowhere_is_said_and_a_name_tells_two_apart() {
     // Asserts FEATURE_NAMED_BY_NUMBER.one_lookup.
-    let flat = flat();
-    let twice = "feature 196 is found twice: 196-grove, 196-ratchets";
-    assert_eq!(both(&flat, |at| miss(feature(at, "196"))), twice);
-    assert_eq!(both(&flat, |at| miss(task(at, "196 T1"))), twice);
-    assert_eq!(both(&flat, |at| miss(file(at, "196", "spec.md"))), twice);
+    let lines = lines();
+    let two = "feature 196 is found twice: 196-grove (closed), 196-ratchets (closed)";
+    assert_eq!(both(&lines, |at| miss(feature(at, "196"))), two);
+    assert_eq!(both(&lines, |at| miss(task(at, "196 T1"))), two);
+    assert_eq!(both(&lines, |at| miss(file(at, "196", "spec.md"))), two);
     assert!(matches!(
-        path(At::Tree(&flat), "196"),
-        Err(Missed::Many(all, _)) if all == ["specs/196-grove", "specs/196-ratchets"]
+        path(At::Tree(&lines), "196"),
+        Err(Missed::Many(all, _)) if all == ["specs/closed/features/196-grove", "specs/closed/features/196-ratchets"]
     ));
-    let named = both(&flat, |at| feature(at, "196-grove").unwrap());
-    assert_eq!(named.path, "specs/196-grove");
-    assert_eq!(both(&flat, |at| miss(feature(at, "777"))), "no feature 777");
+    let named = both(&lines, |at| feature(at, "196-grove").unwrap());
+    assert_eq!(named.path, "specs/closed/features/196-grove");
     assert_eq!(
-        both(&half(), |at| miss(feature(at, "498"))),
-        "feature 498 is found twice: 498-tasks, 498-tasks (open)"
+        both(&lines, |at| miss(feature(at, "777"))),
+        "no feature 777"
     );
-    let at = At::Rev(&flat, "HEAD");
+    assert_eq!(
+        both(&twice(), |at| miss(feature(at, "498"))),
+        "feature 498 is found twice: 498-tasks (closed), 498-tasks (open)"
+    );
+    let at = At::Rev(&lines, "HEAD");
     assert_eq!(
         feature(at, "777").unwrap_err().to_string(),
         "no feature 777 at HEAD"
@@ -265,17 +297,17 @@ fn a_file_in_a_feature_is_named_by_its_number() {
         file: "spec.md".to_owned(),
     };
     assert_eq!(word("F498/spec.md"), Some(want));
-    let path = super::path(At::Tree(&flat()), "F498/spec.md").unwrap();
+    let path = super::path(At::Tree(&lines()), "F498/spec.md").unwrap();
     let (dir, name) = path.rsplit_once('/').unwrap();
-    assert!(dir.starts_with("specs/498-") && name == "spec.md");
+    assert!(dir.starts_with("specs/open/features/498-") && name == "spec.md");
     assert_eq!(super::in_numbered("Fx/spec.md"), None);
     assert_eq!(super::in_numbered("F498/"), None);
 }
 
 #[test]
 fn what_is_no_reference_of_the_kind_asked_is_said() {
-    let flat = flat();
-    let at = At::Tree(&flat);
+    let lines = lines();
+    let at = At::Tree(&lines);
     for not in [
         "",
         "T06",
@@ -309,32 +341,40 @@ fn what_is_no_reference_of_the_kind_asked_is_said() {
 #[test]
 fn a_task_is_found_as_a_line_of_each_list() {
     // Asserts FEATURE_NAMED_BY_NUMBER.one_lookup.
-    let flat = flat();
+    let lines = lines();
     for (reference, at, open) in [
         (
             "F498.T06",
-            ("specs/498-tasks/tasks.md", 7, "- [ ] T06 six"),
+            ("specs/open/features/498-tasks/tasks.md", 7, "- [ ] T06 six"),
             true,
         ),
         (
             "498 T6",
-            ("specs/498-tasks/tasks.md", 7, "- [ ] T06 six"),
+            ("specs/open/features/498-tasks/tasks.md", 7, "- [ ] T06 six"),
             true,
         ),
         (
             "498 T02",
-            ("specs/498-tasks/tasks/01-t02.md", 1, "- [ ] T02 two"),
+            (
+                "specs/open/features/498-tasks/tasks/01-t02.md",
+                1,
+                "- [ ] T02 two",
+            ),
             true,
         ),
         (
             "498 T01",
-            ("specs/498-tasks/tasks-done.md", 3, "- [x] T01 one"),
+            (
+                "specs/open/features/498-tasks/tasks-done.md",
+                3,
+                "- [x] T01 one",
+            ),
             false,
         ),
         (
             "498 T00",
             (
-                "specs/498-tasks/archive/tasks-done/001-T00-T00.md",
+                "specs/open/features/498-tasks/archive/tasks-done/001-T00-T00.md",
                 1,
                 "- [x] T00 zero",
             ),
@@ -343,7 +383,7 @@ fn a_task_is_found_as_a_line_of_each_list() {
         // the old reference of a moved task
         (
             "42 T3",
-            ("specs/498-tasks/tasks.md", 7, "- [ ] T06 six"),
+            ("specs/open/features/498-tasks/tasks.md", 7, "- [ ] T06 six"),
             true,
         ),
     ] {
@@ -353,20 +393,23 @@ fn a_task_is_found_as_a_line_of_each_list() {
         } else {
             reference
         };
-        let t = both(&flat, |from| task(from, reference).unwrap());
+        let t = both(&lines, |from| task(from, reference).unwrap());
         assert_eq!((t.path.as_str(), t.open), (at.0, open), "{reference}");
         assert_eq!(t.place, Place::Line(at.1, at.2.to_owned()), "{reference}");
         assert_eq!(t.feature.unwrap().name, "498-tasks");
     }
     assert_eq!(
-        both(&flat, |at| miss(task(at, "498 T07"))),
+        both(&lines, |at| miss(task(at, "498 T07"))),
         "task F498.T07 is found twice: tasks.md line 8, tasks-done.md line 4"
     );
     assert_eq!(
-        both(&flat, |at| miss(task(at, "F498.T99"))),
+        both(&lines, |at| miss(task(at, "F498.T99"))),
         "no task F498.T99"
     );
-    assert_eq!(both(&flat, |at| miss(task(at, "777 T1"))), "no feature 777");
+    assert_eq!(
+        both(&lines, |at| miss(task(at, "777 T1"))),
+        "no feature 777"
+    );
 }
 
 #[test]
@@ -412,16 +455,16 @@ fn a_task_is_found_as_its_own_file_and_by_its_old_reference() {
         "no task F498.T03"
     );
     assert_eq!(both(&moved, |at| miss(task(at, "S8"))), "no task S8");
-    let half = half();
+    let doubled = twice();
     assert_eq!(
-        both(&half, |at| miss(task(at, "S05"))),
+        both(&doubled, |at| miss(task(at, "S05"))),
         "task S05 is found twice: open, closed"
     );
     assert_eq!(
-        both(&half, |at| miss(task(at, "499 T04"))),
+        both(&doubled, |at| miss(task(at, "499 T04"))),
         "task F499.T04 is found twice: tasks.md line 1, tasks/F499.T4.md"
     );
-    assert!(both(&half, |at| {
+    assert!(both(&doubled, |at| {
         matches!(path(at, "S5"), Err(Missed::Many(all, _)) if all.len() == 2)
     }));
 }
@@ -429,10 +472,8 @@ fn a_task_is_found_as_its_own_file_and_by_its_old_reference() {
 #[test]
 fn a_file_is_found_by_its_feature_s_number_and_its_name() {
     // Asserts FEATURE_NAMED_BY_NUMBER.one_lookup.
-    for (tree, home) in [
-        (flat(), "specs/498-tasks"),
-        (moved(), "specs/open/features/498-tasks"),
-    ] {
+    let home = "specs/open/features/498-tasks";
+    for tree in [lines(), moved()] {
         let spec = format!("{home}/spec.md");
         assert_eq!(both(&tree, |at| file(at, "498", "spec.md").unwrap()), spec);
         assert_eq!(
@@ -459,40 +500,39 @@ fn the_features_are_listed_open_closed_or_all_in_number_order() {
             .map(|f| f.name)
             .collect::<Vec<_>>()
     };
-    let flat = flat();
+    let lines = lines();
     assert_eq!(
-        names(&flat, Which::All),
+        names(&lines, Which::All),
         ["042-old", "196-grove", "196-ratchets", "498-tasks"]
     );
-    assert_eq!(names(&flat, Which::Open), ["498-tasks"]);
+    assert_eq!(names(&lines, Which::Open), ["498-tasks"]);
     assert_eq!(
-        names(&flat, Which::Closed),
+        names(&lines, Which::Closed),
         ["042-old", "196-grove", "196-ratchets"]
     );
     // the folder rules, whatever the Status says
     let moved = moved();
     assert_eq!(names(&moved, Which::Open), ["498-tasks"]);
     assert_eq!(names(&moved, Which::Closed), ["042-old"]);
-    let half = half();
+    let doubled = twice();
     assert_eq!(
-        names(&half, Which::All),
-        ["042-old", "497-lane", "498-tasks", "498-tasks", "499-dup"]
+        names(&doubled, Which::All),
+        ["042-old", "498-tasks", "498-tasks", "499-dup"]
     );
     assert_eq!(
-        dirs(&half.join("specs"))[0],
-        half.join("specs/closed/features/042-old")
+        dirs(&doubled.join("specs"))[0],
+        doubled.join("specs/closed/features/042-old")
     );
-    assert!(dirs(&half.join("none")).is_empty());
+    assert!(dirs(&doubled.join("none")).is_empty());
 }
 
 #[test]
 fn a_revision_that_cannot_be_read_is_said_never_read_as_empty() {
-    let flat = flat();
-    let at = At::Rev(&flat, "no-such-rev");
+    let lines = lines();
+    let at = At::Rev(&lines, "no-such-rev");
     let unread =
         |said: String| assert!(said.starts_with("git cannot list no-such-rev: "), "{said}");
     unread(features(at, Which::Open).unwrap_err());
-    unread(home(at, Kind::Feature).unwrap_err());
     unread(miss(task(at, "S118")));
     for m in [file(at, "498", "spec.md"), path(at, "498 T06")] {
         assert!(matches!(&m, Err(Missed::Unread(_))), "{m:?}");
@@ -501,16 +541,8 @@ fn a_revision_that_cannot_be_read_is_said_never_read_as_empty() {
     let nowhere = TempDir::new("lookup-no-git").join("gone");
     assert!(features(At::Rev(&nowhere, "HEAD"), Which::All).is_err());
     // git itself not started: no program takes a word holding a NUL
-    let said = features(At::Rev(&flat, "no\0rev"), Which::All).unwrap_err();
+    let said = features(At::Rev(&lines, "no\0rev"), Which::All).unwrap_err();
     assert!(said.starts_with("git cannot list no\0rev: "), "{said}");
-}
-
-// `make open-features`' own error: a file of the state rule that cannot be read is said.
-#[test]
-fn a_state_that_cannot_be_read_is_said() {
-    let flat = flat();
-    put(&flat, ".tooling/affects.json", "{");
-    assert!(features(At::Tree(&flat), Which::Open).is_err());
 }
 
 #[test]
@@ -565,25 +597,20 @@ fn a_path_is_read_by_its_own_words() {
 
 #[test]
 fn a_new_feature_or_task_is_written_where_the_tree_keeps_them() {
-    let (flat, moved) = (flat(), moved());
-    let at = |root: &Path, kind| both(root, |at| home(at, kind).unwrap());
-    assert_eq!(at(&flat, Kind::Feature), "specs");
-    assert_eq!(at(&moved, Kind::Feature), "specs/open/features");
-    assert_eq!(at(&flat, Kind::Standalone), "specs/open/standalone-tasks");
+    assert_eq!(home(Kind::Feature), "specs/open/features");
+    assert_eq!(home(Kind::Standalone), "specs/open/standalone-tasks");
+    let moved = moved();
     let f = feature(At::Tree(&moved), "498").unwrap();
-    assert_eq!(
-        at(&moved, Kind::Task(&f)),
-        "specs/open/features/498-tasks/tasks"
-    );
+    assert_eq!(home(Kind::Task(&f)), "specs/open/features/498-tasks/tasks");
 }
 
 #[test]
 fn a_directory_s_name_or_a_kept_path_finds_it_after_the_move() {
     // Asserts FEATURE_NAMED_BY_NUMBER.one_lookup.
-    let (flat, moved) = (flat(), moved());
+    let (lines, moved) = (lines(), moved());
     assert_eq!(
-        dir_named(&flat, "498-tasks"),
-        Some(flat.join("specs/498-tasks"))
+        dir_named(&lines, "498-tasks"),
+        Some(lines.join("specs/open/features/498-tasks"))
     );
     let now = moved.join("specs/open/features/498-tasks");
     assert_eq!(dir_named(&moved, "498-tasks"), Some(now.clone()));
@@ -591,10 +618,10 @@ fn a_directory_s_name_or_a_kept_path_finds_it_after_the_move() {
     assert_eq!(dir_named(&moved, ""), None);
     assert_eq!(dir_at(&moved, "specs/498-tasks"), now);
     assert_eq!(
-        dir_at(&flat, "specs/498-tasks"),
-        flat.join("specs/498-tasks")
+        dir_at(&lines, "specs/498-tasks"),
+        lines.join("specs/open/features/498-tasks")
     );
-    assert_eq!(dir_at(&flat, "specs/777-x"), flat.join("specs/777-x"));
+    assert_eq!(dir_at(&lines, "specs/777-x"), lines.join("specs/777-x"));
     for (d, root, rel) in [
         ("/r/specs/1-a", "/r", "specs/1-a"),
         (

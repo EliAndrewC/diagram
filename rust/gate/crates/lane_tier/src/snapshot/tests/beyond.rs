@@ -109,7 +109,7 @@ fn two_cures(tag: &str, change: &str) -> (World, String, String) {
     cure(&w, &[], &[]);
     let tasks = format!("{BLOCKING}\n{}\n", BLOCKING.replace("T01", "T07"));
     let files = [
-        ("specs/77-x/tasks.md", tasks.as_str()),
+        ("specs/open/features/77-x/tasks.md", tasks.as_str()),
         ("uses2.txt", "u\n"),
     ];
     let second = hand(&w, "T07", &files, &[]);

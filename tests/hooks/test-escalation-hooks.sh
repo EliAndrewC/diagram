@@ -176,12 +176,12 @@ rm -f "$TR"
 
 echo "11. a question KEPT for the GM is named in the turn's final message (feature 432 FR-002)"
 # Asserts GM_REVIEW_AFTER_LANDING.said_until_answered.
-mkdir -p "$FIX/specs/374-x"
+mkdir -p "$FIX/specs/open/features/374-x"
 : > "$TR"; printf '{"type":"user","timestamp":"2026-10-26T18:00:00.000Z","message":{"content":"clear the backlog"}}\n' >> "$TR"
 filtered   # the filter ran this turn: only the naming is judged here
 printf '%s\n' '{"kind": "question", "status": "kept", "question": "redraw the three sheets or record the deviation?", "kept": "2026-10-26T18:05:00Z", "source": "ask:b7"}' \
   '{"kind": "question", "status": "kept", "question": "an old kept question", "kept": "2026-10-25T10:00:00Z", "source": "ask:old"}' \
-  '{"kind": "question", "status": "owed", "question": "not yet judged by escalation-check", "source": "hour:1"}' > "$FIX/specs/374-x/gm-review.jsonl"
+  '{"kind": "question", "status": "owed", "question": "not yet judged by escalation-check", "source": "hour:1"}' > "$FIX/specs/open/features/374-x/gm-review.jsonl"
 rc=0; final_stop 'The backlog is cleared.' || rc=$?
 [ "$rc" -eq 2 ] && grep -q "QUESTIONS WAIT ON THE GM" "$HOOK_ERR" && grep -qF "374#0 (normal): redraw" "$HOOK_ERR" && ok "a question kept this turn and not named is refused" || no "an unnamed kept question passed" "(rc=$rc) $(cat "$HOOK_ERR")"
 grep -q "374#1\|374#2" "$HOOK_ERR" && no "an older kept question or an owed one was named in the refusal" || ok "...naming only the one kept since the GM's last message"
@@ -476,15 +476,15 @@ LANDING_OK: the runner goes on from it" || rc=$?
 
 echo "18b. a task HELD FOR THE GM whose waits have landed is named to the session once (501 T17: 495 T43, two days untold)"
 # GUARD_EDIT_OK: feature 501 T17 - new cases for the ready-for-the-GM rule
-mkdir -p "$FIX/specs/495-x"
-printf -- '- [x] T42 the lists\n- [ ] T43 (waits: T42 lands) HELD FOR THE GM: his review of the lists\n' > "$FIX/specs/495-x/tasks.md"
-printf '%s\n' '{"kind": "question", "status": "kept", "question": "the question lists are ready for his review (495 T43)", "source": "x"}' > "$FIX/specs/495-x/gm-review.jsonl"
+mkdir -p "$FIX/specs/open/features/495-x"
+printf -- '- [x] T42 the lists\n- [ ] T43 (waits: T42 lands) HELD FOR THE GM: his review of the lists\n' > "$FIX/specs/open/features/495-x/tasks.md"
+printf '%s\n' '{"kind": "question", "status": "kept", "question": "the question lists are ready for his review (495 T43)", "source": "x"}' > "$FIX/specs/open/features/495-x/gm-review.jsonl"
 : > "$TR"
 rc=0; final_stop "Landed 495 T42." || rc=$?
 first=$(cat "$HOOK_ERR")
 rc2=0; final_stop "Landed 495 T42." || rc2=$?
 [ "$rc" -eq 2 ] && seen first -q "READY FOR THE GM" && seen first -qF "495 T43 (495#0)" && seen first -qF "make gm-answered ID=495#0" && ! grep -q "READY FOR THE GM" "$HOOK_ERR" && ok "a GM-held task whose wait landed is named once, its question and make gm-answered with it" || no "a ready GM-held task went untold or was told twice" "(rc=$rc rc2=$rc2) $first $(cat "$HOOK_ERR")"
-rm -rf "$FIX/specs/495-x" "$TR" "$FIXG/l7r-gm-questions.jsonl"
+rm -rf "$FIX/specs/open/features/495-x" "$TR" "$FIXG/l7r-gm-questions.jsonl"
 
 echo "19. a FILING waits on nothing: make owe refuses one put off, and a Stop on unfiled filings is held (494 T51: 2026-12-19's fifteen minutes of held filings)"
 # GUARD_EDIT_OK: feature 494 T51 - new cases for the filing refusal and the unfiled Stop rule
@@ -504,15 +504,15 @@ later
 make task-add TITLE="$(cat /j/t.txt)"
 two words' ] && ok "make owe hands on WHAT= as written" || no "make owe lost WHAT=" "$out"
 gitc() { git -C "$FIX" -c user.name=t -c user.email=t@t "$@"; }
-mkdir -p "$FIX/docs/settings" "$FIX/specs/494-x"; echo '{"hand-in-base": {"state": "staged"}}' > "$FIX/docs/settings/switches.json"
-echo "- [ ] T01 one" > "$FIX/specs/494-x/tasks.md"; gitc add docs specs; gitc commit -qm "base"; gitc branch staging
+mkdir -p "$FIX/docs/settings" "$FIX/specs/open/features/494-x"; echo '{"hand-in-base": {"state": "staged"}}' > "$FIX/docs/settings/switches.json"
+echo "- [ ] T01 one" > "$FIX/specs/open/features/494-x/tasks.md"; gitc add docs specs; gitc commit -qm "base"; gitc branch staging
 : > "$TR"; turn_starts "1970-01-12T13:46:41.000Z"
 rc=0; final_stop "Done." || rc=$?
 [ "$rc" -eq 0 ] && ok "a tree whose filings staging holds passes" || no "a filed tree was held" "(rc=$rc) $(cat "$HOOK_ERR")"
-for i in 2 3 4; do echo "- [ ] T0$i more" >> "$FIX/specs/494-x/tasks.md"; gitc commit -qam "494 T0$i: its line"; done
+for i in 2 3 4; do echo "- [ ] T0$i more" >> "$FIX/specs/open/features/494-x/tasks.md"; gitc commit -qam "494 T0$i: its line"; done
 rc=0; final_stop "Done." || rc=$?
 [ "$rc" -eq 2 ] && grep -q "FILINGS NOT FILED" "$HOOK_ERR" && grep -q "make file-staged COMMITTED=1" "$HOOK_ERR" && ok "commits staging lacks hold the Stop, the filing named" || no "unfiled commits passed" "(rc=$rc) $(cat "$HOOK_ERR")"
-echo "- [ ] T05 more" >> "$FIX/specs/494-x/tasks.md"
+echo "- [ ] T05 more" >> "$FIX/specs/open/features/494-x/tasks.md"
 rc=0; final_stop "Done." || rc=$?
 [ "$rc" -eq 2 ] && grep -qF 'make file-staged MSG="<subject>"' "$HOOK_ERR" && ok "...and a kept file's edit" || no "an unfiled edit passed" "(rc=$rc) $(cat "$HOOK_ERR")"
 rc=0; listed_stop "Done." '[{"id":"b1","type":"shell","command":"make file-staged MSG=x"}]' || rc=$?
@@ -524,10 +524,10 @@ rc=0; final_stop "Done." || rc=$?
 # GUARD_EDIT_OK: feature 499 T82 - a tree left behind staging by an uncommitted file of its own, the file and its filing named
 gitc commit -qam "494 T05: its line"; H=$(gitc rev-parse HEAD); B=$(gitc rev-parse staging)
 gitc checkout -q --detach "$B"; echo x > "$FIX/other.md"; gitc add other.md; gitc commit -qm "another hand-in"; gitc cherry-pick "$B..$H" >/dev/null
-mkdir -p "$FIX/specs/500-y"; echo "a note" > "$FIX/specs/500-y/notes.txt"; gitc add specs; gitc commit -qm "a note"
-gitc branch -f staging HEAD; gitc checkout -q --detach "$H"; mkdir -p "$FIX/specs/500-y"; echo "a note" > "$FIX/specs/500-y/notes.txt"
+mkdir -p "$FIX/specs/open/features/500-y"; echo "a note" > "$FIX/specs/open/features/500-y/notes.txt"; gitc add specs; gitc commit -qm "a note"
+gitc branch -f staging HEAD; gitc checkout -q --detach "$H"; mkdir -p "$FIX/specs/open/features/500-y"; echo "a note" > "$FIX/specs/open/features/500-y/notes.txt"
 rc=0; final_stop "Done." || rc=$?
-[ "$rc" -eq 2 ] && grep -q "the tree is behind staging" "$HOOK_ERR" && grep -qF 'FILES="specs/500-y/notes.txt"' "$HOOK_ERR" && ok "a tree left behind names the file that holds it and its filing (499 T82)" || no "a tree left behind passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+[ "$rc" -eq 2 ] && grep -q "the tree is behind staging" "$HOOK_ERR" && grep -qF 'FILES="specs/open/features/500-y/notes.txt"' "$HOOK_ERR" && ok "a tree left behind names the file that holds it and its filing (499 T82)" || no "a tree left behind passed" "(rc=$rc) $(cat "$HOOK_ERR")"
 
 echo "7b. a lapse admitted to the GM with nothing that mends it (526 T43)"
 # Asserts GM_ESCALATIONS_FILTERED.lapse_mended.

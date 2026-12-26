@@ -63,10 +63,13 @@ const LOG: &str = concat!(
 
 fn world(d: &Path) -> std::path::PathBuf {
     put(
-        &d.join("specs/449-b/tasks.md"),
+        &d.join("specs/open/features/449-b/tasks.md"),
         "- [ ] T300 a\n- [ ] T312 b\n- [ ] T313 c\n- [ ] T317 d\n",
     );
-    put(&d.join("specs/451-a/tasks.md"), "- [ ] T26 y\n");
+    put(
+        &d.join("specs/open/features/451-a/tasks.md"),
+        "- [ ] T26 y\n",
+    );
     put(
         &d.join(".git/task-starts.jsonl"),
         concat!(

@@ -22,7 +22,7 @@ fn measured(
     number: u32,
 ) -> l7r_os::tempdir::Held<PathBuf> {
     let root = scratch("figures");
-    let dir = root.join(format!("specs/{number}-a-feature"));
+    let dir = root.join(format!("specs/open/features/{number}-a-feature"));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("spec.md"), spec).unwrap();
     std::fs::write(dir.join("tasks.md"), "- [ ] T01 the thing (FR-001)\n").unwrap();

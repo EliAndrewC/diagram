@@ -8,8 +8,8 @@ use super::super::file_from;
 use super::super::kept_ref::REF;
 use super::{hand_in_at, World, FAITHFUL_SPEC, STAGED};
 
-const SPEC: &str = "specs/479-p/spec.md";
-const DRAFT: &str = "specs/467-a/spec.md";
+const SPEC: &str = "specs/open/features/479-p/spec.md";
+const DRAFT: &str = "specs/open/features/467-a/spec.md";
 
 // Catches the clone's place dropped by a filing whose every change is held back: the next one would lay the filed spec again and stop on it.
 // Asserts FILING_REPLAYED_NEVER_MERGED.held_place_by_ref.

@@ -27,7 +27,7 @@ fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_d
     std::fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q"]);
     let head = || crate::testkit::git(&clone, &["rev-parse", "HEAD"]);
-    let (a, b) = ("specs/1-a", "specs/2-b");
+    let (a, b) = ("specs/open/features/1-a", "specs/open/features/2-b");
     put(&clone.join(a).join("spec.md"), "one\n");
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "one"]);
@@ -69,7 +69,11 @@ fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_d
     assert!(held_by(&[unknown], "refs/heads/develop").is_empty());
     assert!(held_by(&[], "refs/heads/develop").is_empty());
     // spec_texts: the clone's files, then staging's at staged, each as spec_text reads it
-    let dirs = vec![clone.join(b), clone.join(a), clone.join("specs/3-none")];
+    let dirs = vec![
+        clone.join(b),
+        clone.join(a),
+        clone.join("specs/open/features/3-none"),
+    ];
     git(&clone, &["update-ref", "refs/heads/staging", &one]);
     put(&clone.join(a).join("spec.md"), "one, edited\n");
     let each = || -> Vec<String> { dirs.iter().map(|d| spec_text(d, "spec.md")).collect() };
@@ -95,7 +99,10 @@ fn reads_spec_answers_as_spec_text_and_once_a_ranking() {
     let clone = tmp.join("clone");
     std::fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q"]);
-    let (a, b) = (clone.join("specs/1-a"), clone.join("specs/2-b"));
+    let (a, b) = (
+        clone.join("specs/open/features/1-a"),
+        clone.join("specs/open/features/2-b"),
+    );
     put(&a.join("tasks.md"), "- [ ] T1 one\n");
     put(&a.join("plan.md"), "### T1\n");
     put(&b.join("tasks.md"), "- [ ] T2 two\n");
@@ -113,7 +120,11 @@ fn reads_spec_answers_as_spec_text_and_once_a_ranking() {
         "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
     );
     let reads = super::Reads::of(&clone, &clone.join(".git"));
-    reads.preload(&[a.clone(), b.clone(), clone.join("specs/3-none")]);
+    reads.preload(&[
+        a.clone(),
+        b.clone(),
+        clone.join("specs/open/features/3-none"),
+    ]);
     reads.preload(&[]);
     for (d, n) in [
         (&a, "tasks.md"),
@@ -124,7 +135,10 @@ fn reads_spec_answers_as_spec_text_and_once_a_ranking() {
         assert_eq!(reads.spec(d, n), spec_text(d, n), "{n}");
     }
     assert_eq!(reads.spec(&a, "tasks.md"), "- [ ] T1 one\n");
-    assert_eq!(reads.spec(&clone.join("specs/3-none"), "tasks.md"), "");
+    assert_eq!(
+        reads.spec(&clone.join("specs/open/features/3-none"), "tasks.md"),
+        ""
+    );
     // read once: staging moved under a ranking still answers its first read; a fresh ranking reads the move
     put(&a.join("tasks.md"), "- [ ] T1 moved\n");
     git(&clone, &["add", "-A"]);
@@ -145,9 +159,9 @@ fn preload_reads_the_archived_tasks_so_done_starts_no_git() {
     std::fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q"]);
     let (a, b, c) = (
-        clone.join("specs/1-a"),
-        clone.join("specs/2-b"),
-        clone.join("specs/3-c"),
+        clone.join("specs/open/features/1-a"),
+        clone.join("specs/open/features/2-b"),
+        clone.join("specs/open/features/3-c"),
     );
     put(&a.join("tasks.md"), "- [ ] T2 two\n");
     put(&a.join("tasks-done.md"), "- [x] T1 one\n");
@@ -192,7 +206,7 @@ fn spec_texts_reads_a_rolled_over_tasks_md_whole() {
     let clone = tmp.join("clone");
     std::fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q"]);
-    let d = clone.join("specs/1-a");
+    let d = clone.join("specs/open/features/1-a");
     put(
         &d.join("tasks.md"),
         &format!("# t\n\n{MARK}\n- `tasks/01-t1.md`\n{END}\n\n- [ ] T2 two\n"),
@@ -201,11 +215,14 @@ fn spec_texts_reads_a_rolled_over_tasks_md_whole() {
         &d.join("tasks/01-t1.md"),
         "<!-- Part 1 -->\n\n- [ ] T1 one\n",
     );
-    put(&clone.join("specs/2-b/tasks.md"), "- [ ] T1 plain\n");
+    put(
+        &clone.join("specs/open/features/2-b/tasks.md"),
+        "- [ ] T1 plain\n",
+    );
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "one"]);
     git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
-    let dirs = vec![d.clone(), clone.join("specs/2-b")];
+    let dirs = vec![d.clone(), clone.join("specs/open/features/2-b")];
     let whole = vec![
         "# t\n\n- [ ] T1 one\n- [ ] T2 two\n".to_owned(),
         "- [ ] T1 plain\n".to_owned(),
@@ -228,8 +245,11 @@ fn a_task_that_is_a_file_is_read_with_its_feature_s_lists() {
     let clone = tmp.join("clone");
     std::fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q"]);
-    let (a, b) = (clone.join("specs/1-a"), clone.join("specs/2-b"));
-    let own = |id: &str| format!("---\nid: {id}\ntitle: own\n---\n\nWhy.\n");
+    let (a, b) = (
+        clone.join("specs/open/features/1-a"),
+        clone.join("specs/open/features/2-b"),
+    );
+    let own = |id: &str| format!("---\nid: {id}\ntitle: own\ntype: Lane\n---\n\nWhy.\n");
     put(&a.join("tasks.md"), "- [ ] T1 one\n");
     put(&a.join("plan.md"), "# P\n");
     put(&a.join("tasks/F1.T2.md"), &own("F1.T2"));

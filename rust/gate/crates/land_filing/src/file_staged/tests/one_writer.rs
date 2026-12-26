@@ -10,8 +10,8 @@ use super::super::super::branches::STAGING;
 use super::super::file;
 use super::{the_draft_stands, with_a_foreign_draft};
 
-const PLAN_MD: &str = "specs/451-x/plan.md";
-const TASKS_MD: &str = "specs/451-x/tasks.md";
+const PLAN_MD: &str = "specs/open/features/451-x/plan.md";
+const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 
 // A finished T01 section and the open sections of `ids`, each about 2,500 bytes, after a plan's head.
 fn plan_of(ids: std::ops::RangeInclusive<usize>) -> String {
@@ -70,7 +70,7 @@ fn the_filing_rolls_over_and_archives_on_the_merged_commit_and_the_clone_keeps_i
         said.stdout
     );
     assert!(
-        said.stdout.contains(&format!("file-staged: on the commit {STAGING} took, after its merge (477 T588): archived the plan sections of T01 to plan-done.md; archived the ticked task(s) T01 to tasks-done.md; specs/451-x/plan.md was past the 20000-byte md-size bar, so it rolled over (make plan-split, 477 T328): ")),
+        said.stdout.contains(&format!("file-staged: on the commit {STAGING} took, after its merge (477 T588): archived the plan sections of T01 to plan-done.md; archived the ticked task(s) T01 to tasks-done.md; specs/open/features/451-x/plan.md was past the 20000-byte md-size bar, so it rolled over (make plan-split, 477 T328): ")),
         "{}",
         said.stdout
     );
@@ -80,12 +80,15 @@ fn the_filing_rolls_over_and_archives_on_the_merged_commit_and_the_clone_keeps_i
     assert_eq!(w.rev("HEAD"), w.rev(STAGING));
     assert_eq!(at(&w, &own, PLAN_MD), whole);
     assert!(at(&w, &own, TASKS_MD).starts_with("- [x] T01 done\n"));
-    let parts = git(&w.root, &["ls-tree", "--name-only", &own, "specs/451-x/"]);
+    let parts = git(
+        &w.root,
+        &["ls-tree", "--name-only", &own, "specs/open/features/451-x/"],
+    );
     assert!(
-        !parts.contains("specs/451-x/plan\n") && !parts.contains("tasks-done"),
+        !parts.contains("specs/open/features/451-x/plan\n") && !parts.contains("tasks-done"),
         "{parts}"
     );
-    assert!(w.root.join("specs/451-x/plan").is_dir());
+    assert!(w.root.join("specs/open/features/451-x/plan").is_dir());
     // staging's: rolled over and archived, the clone's commit below it
     let plan = at(&w, STAGING, PLAN_MD);
     assert!(
@@ -94,11 +97,21 @@ fn the_filing_rolls_over_and_archives_on_the_merged_commit_and_the_clone_keeps_i
     );
     let listed = git(
         &w.root,
-        &["ls-tree", "-r", "--name-only", STAGING, "specs/451-x/"],
+        &[
+            "ls-tree",
+            "-r",
+            "--name-only",
+            STAGING,
+            "specs/open/features/451-x/",
+        ],
     );
-    assert!(listed.contains("specs/451-x/plan/01-"), "{listed}");
-    assert!(at(&w, STAGING, "specs/451-x/plan-done.md").contains("### T01 (a finished section)"));
-    assert!(at(&w, STAGING, "specs/451-x/tasks-done.md").contains("- [x] T01 done"));
+    assert!(
+        listed.contains("specs/open/features/451-x/plan/01-"),
+        "{listed}"
+    );
+    assert!(at(&w, STAGING, "specs/open/features/451-x/plan-done.md")
+        .contains("### T01 (a finished section)"));
+    assert!(at(&w, STAGING, "specs/open/features/451-x/tasks-done.md").contains("- [x] T01 done"));
     assert!(!at(&w, STAGING, TASKS_MD).contains("T01"));
     assert!(at(&w, STAGING, "docs/a-hand-in.md").contains("a hand-in"));
     let below = super::super::super::unfinished::git(

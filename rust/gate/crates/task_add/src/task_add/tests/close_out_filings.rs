@@ -13,7 +13,6 @@ use l7r_text::regex::build;
 use serde_json::{json, Value};
 
 use super::{landed, quick_repo};
-use crate::held::one_check;
 use crate::tests::env_of;
 
 // The dry run's stub of `agent()`, the one `wait_reply` runs: a line of JSON in, a line out.
@@ -145,24 +144,18 @@ fn every_filing_the_close_out_makes_passes_task_add_s_own_checks() {
         assert!(commands.iter().any(|c| c.contains(rank)), "{commands:?}");
     }
     let (_dir, root) = quick_repo("task-add-close-out-filings");
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T05 the close-out\n");
-    put(&root, "specs/9001-x/plan.md", "");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [ ] T05 the close-out\n",
+    );
+    put(&root, "specs/open/features/9001-x/plan.md", "");
     super::own_file::put_lists(&root);
     landed(&root);
     for command in &commands {
         let r = filed(command, &root);
         assert_eq!(r.code, 0, "{command}: {}", r.stderr);
-    }
-    // and in the features' new layout, where a filing without its type is refused
-    // the fixture's own `make quick` reads the feature at its old path
-    one_check("true", |_| (0, String::new()));
-    std::fs::create_dir_all(root.join("specs/open/features")).unwrap();
-    let moved = root.join("specs/open/features/9001-x");
-    std::fs::rename(root.join("specs/9001-x"), moved).unwrap();
-    landed(&root);
-    for command in &commands {
-        let r = filed(command, &root);
-        assert_eq!(r.code, 0, "{command}: {}", r.stderr);
+        // a filing without its type is refused
         let r = filed(&command.replace(" TYPE=\"Rule text\"", ""), &root);
         assert!(r.stderr.contains("give TYPE=, "), "{}", r.stderr);
         // a verdict or a fault that speaks of time stops no close-out

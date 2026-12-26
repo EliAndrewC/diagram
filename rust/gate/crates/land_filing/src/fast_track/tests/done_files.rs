@@ -6,7 +6,7 @@ use l7r_gate_core::ci::fixtures::git;
 use super::super::super::branches::DEVELOP;
 use super::{on, tiers};
 
-const DONE: &str = "specs/451-x/plan-done.md";
+const DONE: &str = "specs/open/features/451-x/plan-done.md";
 
 fn plan(ids: &[&str]) -> String {
     let section = |id: &&str| {

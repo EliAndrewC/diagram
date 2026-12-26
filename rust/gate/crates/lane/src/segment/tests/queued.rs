@@ -160,7 +160,7 @@ fn a_category_on_hold_is_named_with_how_many_wait() {
     assert!(super::super::on_hold(&common).is_empty());
     let record = r#"{"research": {"state": "deferred", "why": "w", "utc": "t"}}"#;
     put(root, "docs/settings/switches.json", record);
-    let task = "---\nid: S1\ntitle: t\nresearch: sources\n---\n";
+    let task = "---\nid: S1\ntitle: t\ntype: Lane\nresearch: sources\n---\n";
     put(root, "specs/open/standalone-tasks/S1.md", task);
     assert_eq!(super::super::on_hold(&common), ["1 research"]);
 }

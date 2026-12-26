@@ -7,13 +7,16 @@ use super::{claims, fixture, owed_units, put, reply};
 fn a_note_is_kept_in_the_feature_named_never_the_active_one() {
     let root = fixture("claims-cmd-noted");
     owed_units(&root);
-    for d in ["specs/449-rust", "specs/479-idents"] {
+    for d in [
+        "specs/open/features/449-rust",
+        "specs/open/features/479-idents",
+    ] {
         put(&root, &format!("{d}/tasks.md"), "- [ ] T01 x\n");
     }
     put(
         &root,
         ".tooling/feature.json",
-        "{\"feature_directory\": \"specs/479-idents\"}",
+        "{\"feature_directory\": \"specs/open/features/479-idents\"}",
     );
     let out = root.join("b");
     let o = out.to_string_lossy().into_owned();
@@ -28,13 +31,18 @@ fn a_note_is_kept_in_the_feature_named_never_the_active_one() {
         &["record", "--bundle", &o, "--reply", &r, "--feature", "449"],
     );
     assert!(
-        got.stdout.contains("kept in specs/449-rust/noted.jsonl"),
+        got.stdout
+            .contains("kept in specs/open/features/449-rust/noted.jsonl"),
         "{}{}",
         got.stdout,
         got.stderr
     );
-    assert!(root.join("specs/449-rust/noted.jsonl").is_file());
-    assert!(!root.join("specs/479-idents/noted.jsonl").exists());
+    assert!(root
+        .join("specs/open/features/449-rust/noted.jsonl")
+        .is_file());
+    assert!(!root
+        .join("specs/open/features/479-idents/noted.jsonl")
+        .exists());
     // a feature no directory holds is refused before anything is recorded
     let got = claims(
         &root,
@@ -52,7 +60,9 @@ fn a_note_is_kept_in_the_feature_named_never_the_active_one() {
     let got = claims(&root, &["record", "--bundle", &o, "--reply", &r]);
     assert_eq!(got.code, 2, "{}{}", got.stdout, got.stderr);
     assert!(got.stderr.contains("no feature named"), "{}", got.stderr);
-    assert!(!root.join("specs/479-idents/noted.jsonl").exists());
+    assert!(!root
+        .join("specs/open/features/479-idents/noted.jsonl")
+        .exists());
 }
 
 // The bundle records the feature its round is for: `make claims-bundle F=` names it in the MANIFEST, and `make claims-checked`
@@ -62,14 +72,17 @@ fn a_note_is_kept_in_the_feature_named_never_the_active_one() {
 fn the_bundle_names_its_feature_and_the_record_reads_it() {
     let root = fixture("claims-cmd-noted-manifest");
     owed_units(&root);
-    for d in ["specs/449-rust", "specs/479-idents"] {
+    for d in [
+        "specs/open/features/449-rust",
+        "specs/open/features/479-idents",
+    ] {
         put(&root, &format!("{d}/tasks.md"), "- [ ] T01 x\n");
     }
     let active = |d: &str| {
         put(
             &root,
             ".tooling/feature.json",
-            &format!("{{\"feature_directory\": \"specs/{d}\"}}"),
+            &format!("{{\"feature_directory\": \"specs/open/features/{d}\"}}"),
         );
     };
     active("479-idents");
@@ -91,12 +104,15 @@ fn the_bundle_names_its_feature_and_the_record_reads_it() {
     let r = reply(&root, &format!("{note}the first note\n"));
     let got = claims(&root, &["record", "--bundle", &n, "--reply", &r]);
     assert!(
-        got.stdout.contains("kept in specs/449-rust/noted.jsonl"),
+        got.stdout
+            .contains("kept in specs/open/features/449-rust/noted.jsonl"),
         "{}{}",
         got.stdout,
         got.stderr
     );
-    assert!(!root.join("specs/479-idents/noted.jsonl").exists());
+    assert!(!root
+        .join("specs/open/features/479-idents/noted.jsonl")
+        .exists());
     // F= at the record still wins over the MANIFEST's
     let r = reply(&root, &format!("{note}the second note\n"));
     let got = claims(
@@ -104,7 +120,8 @@ fn the_bundle_names_its_feature_and_the_record_reads_it() {
         &["record", "--bundle", &n, "--reply", &r, "--feature", "479"],
     );
     assert!(
-        got.stdout.contains("kept in specs/479-idents/noted.jsonl"),
+        got.stdout
+            .contains("kept in specs/open/features/479-idents/noted.jsonl"),
         "{}{}",
         got.stdout,
         got.stderr
@@ -134,7 +151,8 @@ fn the_bundle_names_its_feature_and_the_record_reads_it() {
     let got = claims(&root, &["record", "--bundle", &b, "--reply", &r]);
     assert_eq!(got.code, 2, "{}{}", got.stdout, got.stderr);
     assert!(got.stderr.contains("no feature named"), "{}", got.stderr);
-    let kept = std::fs::read_to_string(root.join("specs/479-idents/noted.jsonl")).unwrap();
+    let kept =
+        std::fs::read_to_string(root.join("specs/open/features/479-idents/noted.jsonl")).unwrap();
     assert!(!kept.contains("the third note"), "{kept}");
 }
 
@@ -143,7 +161,11 @@ fn the_bundle_names_its_feature_and_the_record_reads_it() {
 fn a_bundle_naming_no_feature_is_refused() {
     let root = fixture("claims-cmd-noted-gone");
     owed_units(&root);
-    put(&root, "specs/449-rust/tasks.md", "- [ ] T01 x\n");
+    put(
+        &root,
+        "specs/open/features/449-rust/tasks.md",
+        "- [ ] T01 x\n",
+    );
     let units = "rust/phases/src/owed.rs::TABLE#table";
     let gone = root.join("gone");
     let g = gone.to_string_lossy().into_owned();
@@ -176,11 +198,15 @@ fn a_bundle_naming_no_feature_is_refused() {
 fn a_record_no_feature_names_is_refused() {
     let root = fixture("claims-cmd-noted-none");
     owed_units(&root);
-    put(&root, "specs/479-idents/tasks.md", "- [ ] T01 x\n");
+    put(
+        &root,
+        "specs/open/features/479-idents/tasks.md",
+        "- [ ] T01 x\n",
+    );
     put(
         &root,
         ".tooling/feature.json",
-        "{\"feature_directory\": \"specs/479-idents\"}",
+        "{\"feature_directory\": \"specs/open/features/479-idents\"}",
     );
     let out = root.join("b");
     let o = out.to_string_lossy().into_owned();
@@ -200,7 +226,9 @@ fn a_record_no_feature_names_is_refused() {
         "{}",
         got.stderr
     );
-    assert!(!root.join("specs/479-idents/noted.jsonl").exists());
+    assert!(!root
+        .join("specs/open/features/479-idents/noted.jsonl")
+        .exists());
     assert_eq!(
         std::fs::read_to_string(root.join("docs/generated/claims-index.json")).ok(),
         before
@@ -212,5 +240,7 @@ fn a_record_no_feature_names_is_refused() {
     );
     let got = claims(&root, &["record", "--bundle", &o, "--reply", &r]);
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
-    assert!(!root.join("specs/479-idents/noted.jsonl").exists());
+    assert!(!root
+        .join("specs/open/features/479-idents/noted.jsonl")
+        .exists());
 }

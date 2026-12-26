@@ -8,7 +8,7 @@ pub const FORMS: &str = "on-develop:<feature> T<n>[,T<n>...] (each task's line o
 // A condition the waiter reads.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Cond {
-    // Each task's line (its box, open or ticked) is on `develop`, in its feature's files, in either layout.
+    // Each task's line (its box, open or ticked) is on `develop`, in its feature's files, open or closed.
     OnDevelop { feature: String, tasks: Vec<String> },
     // Each task has a hand-in (a `done` line of the pool's log) that `origin/main` holds, or a `landed` line of the lane lists.
     Landed { feature: String, tasks: Vec<String> },

@@ -557,7 +557,7 @@ pub fn build(
             or_none(&refusals(&sids, since, until, &guard_log))
         ),
     )?;
-    // where the feature's directory stands, in either layout of `specs/`
+    // where the feature's directory stands, open or closed
     let home = l7r_records::features::spec_dir::dir(root, feature);
     let open = open_tasks(&home)?;
     write(

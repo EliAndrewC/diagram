@@ -54,13 +54,13 @@ fn the_five_figures_over_a_window_and_the_last_changes() {
     let h = |hours: f64| iso_of(until - hours * 3600.0);
     let old = change(
         root,
-        "specs/477-x/tasks.md",
+        "specs/open/features/477-x/tasks.md",
         "- [ ] T1 one\n",
         "477 T1: the box",
     );
     let c1 = change(
         root,
-        "specs/477-x/tasks.md",
+        "specs/open/features/477-x/tasks.md",
         "- [ ] T1 one\n- [ ] T5 filed\n- [ ] T6 filed\n",
         "477 T1,T3: a fix",
     );
@@ -72,7 +72,7 @@ fn the_five_figures_over_a_window_and_the_last_changes() {
     });
     let c4 = change(
         root,
-        "specs/477-x/tasks.md",
+        "specs/open/features/477-x/tasks.md",
         &many,
         "476 T01: a decomposition",
     );
@@ -368,19 +368,19 @@ fn the_follow_ups_are_counted_by_the_kind_of_the_change_that_shook_them_out() {
     let h = |hours: f64| iso_of(until - hours * 3600.0);
     let c1 = change(
         root,
-        "specs/477-x/tasks.md",
+        "specs/open/features/477-x/tasks.md",
         "- [ ] T1 [kind: structural/tooling] one\n- [ ] T5 filed\n- [ ] T6 filed\n",
         "477 T1: a rule moved",
     );
     let c2 = change(
         root,
-        "specs/477-x/archive/tasks-done/001-T2-T2.md",
+        "specs/open/features/477-x/archive/tasks-done/001-T2-T2.md",
         "# part\n\n- [x] T2 [bugfix] [kind: local/tooling] two\n",
         "477 T2: a fix",
     );
     let c3 = change(
         root,
-        "specs/477-x/tasks-done.md",
+        "specs/open/features/477-x/tasks-done.md",
         "- [x] T2 an older copy, untagged, read before the archive\n- [x] T3 three, untagged\n- [x] T4 [kind: soon/x] bad\n",
         "477 T3,T4: other",
     );
@@ -432,7 +432,7 @@ fn a_standalone_task_s_change_is_named_and_its_filing_counted() {
     let dir = repo("pre-review-standalone");
     let root = dir.path();
     let file = |id: &str| format!("specs/open/standalone-tasks/{id}.md");
-    let text = |id: &str| format!("---\nid: {id}\ntitle: a\n---\n\nWhy.\n");
+    let text = |id: &str| format!("---\nid: {id}\ntitle: a\ntype: Lane\n---\n\nWhy.\n");
     for (id, subject, named) in [
         ("S3", "S2: a fix", Some("standalone S2")),
         ("S4", "standalone S2,S5: a fix", Some("standalone S2,S5")),

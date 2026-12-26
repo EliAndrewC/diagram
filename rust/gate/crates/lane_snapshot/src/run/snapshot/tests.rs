@@ -41,7 +41,7 @@ fn ended(dir: &TempDir, id: &str, at: f64, h: &Held) {
 fn a_hold_is_owed_once_rechecked_after_its_wait_and_filed_once_past_the_bound() {
     let dir = TempDir::new("lane-hold");
     let common = dir.path();
-    std::fs::create_dir_all(common.join("specs/461-x")).unwrap();
+    std::fs::create_dir_all(common.join("specs/open/features/461-x")).unwrap();
     ended(&dir, "lane-1", 1000.0, &held());
     let hold = &of(common, "landed")[0]["hold"];
     assert_eq!(hold["held"], json!(["c-T01", "c-T02"]));
@@ -137,8 +137,11 @@ fn before_the_gate_a_pending_fix_holds_first_and_nothing_holds_where_neither_doe
     };
     let ruling = serde_json::json!({"trigger": "ask:x", "fix": "open", "tooling_fix": "the fix"});
     let row = serde_json::json!({"fix_of": "ask:x", "status": "pending", "note": "n", "test": "t", "task": "462 T02"});
-    put("specs/461-x/arbiter.jsonl", &format!("{ruling}\n{row}\n"));
-    put("specs/461-x/tasks.md", "- [ ] T01 one\n");
+    put(
+        "specs/open/features/461-x/arbiter.jsonl",
+        &format!("{ruling}\n{row}\n"),
+    );
+    put("specs/open/features/461-x/tasks.md", "- [ ] T01 one\n");
     let (at, held) = before_gate(&l, "lane-1", tree.path(), &[&h])
         .unwrap()
         .unwrap();

@@ -3,7 +3,7 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::tick::tick;
-use super::{World, SPEC, STAGING};
+use super::{World, STAGING};
 
 // The tick of a feature's last building task closes the feature though it holds a lookup, which goes to the standalone tasks: `staging` holds
 // the feature among the closed ones and the lookup's new file, and nothing is left for the session to move.
@@ -12,8 +12,6 @@ use super::{World, SPEC, STAGING};
 fn a_tick_that_leaves_only_a_lookup_closes_its_feature_and_makes_it_standalone() {
     let w = World::new("flow-tick-lookup");
     let open = "specs/open/features/900-flow";
-    std::fs::create_dir_all(w.coordinator.join("specs/open/features")).unwrap();
-    git(&w.coordinator, &["mv", SPEC, open]);
     let list = std::fs::read_to_string(w.coordinator.join(open).join("tasks.md")).unwrap();
     let list = list.replace("- [ ] T01", "- [x] T01");
     put(&w.coordinator, &format!("{open}/tasks.md"), &list);

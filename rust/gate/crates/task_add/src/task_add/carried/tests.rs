@@ -36,7 +36,7 @@ fn a_carried_finding_is_found_by_its_deferral_then_by_an_open_line_of_the_tree_o
     let root = root_of(&dir);
     let common = root.join(".git");
     found(&common);
-    put(&root, "specs/468-x/tasks.md", "- [ ] T01 a\n");
+    put(&root, "specs/open/features/468-x/tasks.md", "- [ ] T01 a\n");
     crate::git(&root, &["add", "-A"]);
     crate::git(&root, &["commit", "-qm", "base"]);
     crate::git(&root, &["branch", "staging"]);
@@ -49,7 +49,7 @@ fn a_carried_finding_is_found_by_its_deferral_then_by_an_open_line_of_the_tree_o
     );
     put(
         &wt,
-        "specs/468-x/tasks.md",
+        "specs/open/features/468-x/tasks.md",
         &format!("- [ ] T01 a\n{}", T114.replace("f180", "f2")),
     );
     crate::git(&wt, &["commit", "-qam", "carried"]);
@@ -63,14 +63,14 @@ fn a_carried_finding_is_found_by_its_deferral_then_by_an_open_line_of_the_tree_o
         "- [x] T116 lane-125 review f1 Withdrawn 2026-12-03: duplicates T114\n- note lane-125 f1\n";
     put(
         &root,
-        "specs/468-x/tasks.md",
+        "specs/open/features/468-x/tasks.md",
         &format!("- [ ] T01 a\n{withdrawn}"),
     );
     assert_eq!(line(Some(&common), &root, "lane-125", "f1"), None);
     // the tree's own uncommitted line, and the deferral above every line
     put(
         &root,
-        "specs/468-x/tasks.md",
+        "specs/open/features/468-x/tasks.md",
         "- [ ] T117 measure it (lane-125 review f1, scope)\n",
     );
     assert_eq!(
@@ -115,11 +115,11 @@ fn a_title_naming_a_carried_finding_is_refused_naming_its_line_and_an_escape_fil
     let given = env_of(&[("DUPLICATE_OK", "a second measurement, different window")]);
     assert!(refusal(&root, title, &given).is_none());
     // through make task-add itself: nothing written
-    put(&root, "specs/468-x/tasks.md", "- [ ] T01 a\n");
+    put(&root, "specs/open/features/468-x/tasks.md", "- [ ] T01 a\n");
     let words = vec!["468".to_owned()];
     let r = super::super::cli_with(&words, &root, title, &none);
     let out = format!("{}{}", r.stdout, r.stderr);
     assert!(r.code == 2 && r.stderr.contains(said), "{out}");
-    let tasks = std::fs::read_to_string(root.join("specs/468-x/tasks.md")).unwrap();
+    let tasks = std::fs::read_to_string(root.join("specs/open/features/468-x/tasks.md")).unwrap();
     assert_eq!(tasks, "- [ ] T01 a\n");
 }

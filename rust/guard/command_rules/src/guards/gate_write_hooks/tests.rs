@@ -652,7 +652,7 @@ fn the_inert_method_blanks_only_what_it_can_read() {
         "git -C /tmp/x commit --file - <<'EOF'\ngit add\nEOF",
         "cat > /tmp/a <<'A'\nx\nA\ncat > /tmp/b <<'B'\ngit add\nB",
         // `make` beside a data file it is not handed (a plan append, then its decide), a `>&` no separator
-        "cat >> specs/451-x/plan.md <<'EOF'\ngit commit\nEOF\nmake decide F=451 T=T1 2>&1 | tail -3",
+        "cat >> specs/open/features/451-x/plan.md <<'EOF'\ngit commit\nEOF\nmake decide F=451 T=T1 2>&1 | tail -3",
     ] {
         assert_ne!(read(cmd), cmd, "{cmd}");
     }

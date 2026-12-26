@@ -21,7 +21,7 @@ pub fn task_line(all: &str, task: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
-// The directory of the one feature `key` names in `clone`, in either layout; none where it stands nowhere or twice.
+// The directory of the one feature `key` names in `clone`, open or closed; none where it stands nowhere or twice.
 #[must_use]
 pub fn feature_dir(clone: &Path, key: &str) -> Option<PathBuf> {
     l7r_gate_task_base::feature_at(clone, key).ok()
@@ -65,7 +65,7 @@ mod tests {
     fn a_feature_s_directory_is_found_in_the_clone_and_a_main_repair_reads_none() {
         let (_dir, root) = crate::told::layout_world("tasks-of-dir");
         let dir = super::feature_dir(&root, "9001").unwrap();
-        assert!(dir.ends_with("specs/9001-x"), "{}", dir.display());
+        assert!(dir.ends_with("specs/open/features/9001-x"));
         assert_eq!(super::feature_dir(&root, "9999"), None);
         let (name, text) = super::spec_of(&root, "9001", true, false).unwrap();
         assert_eq!((name.as_str(), text.as_str()), (super::MAIN_KEY, ""));

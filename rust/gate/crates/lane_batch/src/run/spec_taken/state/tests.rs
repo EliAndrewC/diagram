@@ -3,8 +3,8 @@
 use super::*;
 use crate::run::fixup::tests::strings;
 
-const PART: &str = "specs/461-x/archive/refuse.md";
-const TASKS: &str = "specs/461-x/tasks.md";
+const PART: &str = "specs/open/features/461-x/archive/refuse.md";
+const TASKS: &str = "specs/open/features/461-x/tasks.md";
 
 // A part `name` that the candidate holds. `there` says whether `staging` holds it too, and if so it is rewritten there.
 fn part(name: &str, there: bool) -> Part {

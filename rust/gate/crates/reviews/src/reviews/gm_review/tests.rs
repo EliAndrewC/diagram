@@ -92,19 +92,31 @@ fn the_usage_and_the_process_entry() {
 #[test]
 fn a_feature_by_number_or_name() {
     let d = dir("gm-feature");
-    put(&d, "specs/042-b/x", "");
-    put(&d, "specs/042-a/x", "");
-    put(&d, "specs/043-file", "");
+    put(&d, "specs/open/features/042-b/x", "");
+    put(&d, "specs/open/features/042-a/x", "");
+    put(&d, "specs/open/features/043-file", "");
     put(&d, "specs/abc/x", "");
     put(&d, "specs/open/features/x", "");
     assert!(feature(&d, "42").unwrap().ends_with("042-a"));
     assert!(feature(&d, "0042").unwrap().ends_with("042-a"));
-    assert!(feature(&d, "042-b/").unwrap().ends_with("042-b"));
+    assert!(feature(&d, "open/features/042-b/")
+        .unwrap()
+        .ends_with("042-b"));
     assert!(feature(&d, "./042-b").unwrap().ends_with("042-b"));
     assert_eq!(name(Path::new("/")), "");
     assert_eq!(name(&d.join("specs/..")), "..");
     // a directory that is no feature's is none either, `specs/` itself (an empty name) among them
-    for missing in ["43", "nope", "999", "", "/", ".", "abc", "open", "042-a/.."] {
+    for missing in [
+        "43",
+        "nope",
+        "999",
+        "",
+        "/",
+        ".",
+        "abc",
+        "open",
+        "open/features/042-a/..",
+    ] {
         assert_eq!(
             feature(&d, missing).unwrap_err(),
             Raised::Exit(format!("gm-review: no feature {missing}"))
@@ -128,7 +140,11 @@ fn a_feature_by_number_or_name() {
 #[test]
 fn accept_adds_a_row_and_no_box() {
     let d = dir("gm-accept");
-    put(&d, "specs/500-x/tasks.md", "- [ ] T01 open\n\n\n");
+    put(
+        &d,
+        "specs/open/features/500-x/tasks.md",
+        "- [ ] T01 open\n\n\n",
+    );
     let got = run(&d, &["accept", "500", "a finding", "one"]);
     assert_eq!(
         got.stderr,
@@ -140,8 +156,11 @@ fn accept_adds_a_row_and_no_box() {
         "accept: recorded with its task, or by its words in rulings/ (it asks the GM nothing)\n"
     );
     let _ = run(&d, &["accept", "500", "a finding", "three more words"]);
-    assert_eq!(read(&d, "specs/500-x/tasks.md"), "- [ ] T01 open\n\n\n");
-    let rs = written(&d, "specs/500-x/rulings/a-finding.jsonl");
+    assert_eq!(
+        read(&d, "specs/open/features/500-x/tasks.md"),
+        "- [ ] T01 open\n\n\n"
+    );
+    let rs = written(&d, "specs/open/features/500-x/rulings/a-finding.jsonl");
     assert_eq!(rs.len(), 2);
     assert_eq!(rs[0]["kind"], json!("accepted"));
     assert_eq!(
@@ -151,30 +170,34 @@ fn accept_adds_a_row_and_no_box() {
     // the GM reviewed every row: no box is added, a ticked one is reopened by a new row
     put(
         &d,
-        "specs/501-y/gm-review.jsonl",
+        "specs/open/features/501-y/gm-review.jsonl",
         &jl(&[json!({"reviewed": "x"})]),
     );
     put(
         &d,
-        "specs/501-y/tasks.md",
+        "specs/open/features/501-y/tasks.md",
         "- [x] GM review (make gm-reviewed F=501) [lands-open]\r\nend\r\n",
     );
-    assert!(!ensure_box(&d.join("specs/501-y")).unwrap());
-    assert!(add_row(&d.join("specs/501-y"), &json!({"kind": "known-drift"})).unwrap());
+    assert!(!ensure_box(&d.join("specs/open/features/501-y")).unwrap());
+    assert!(add_row(
+        &d.join("specs/open/features/501-y"),
+        &json!({"kind": "known-drift"})
+    )
+    .unwrap());
     assert_eq!(
-        read(&d, "specs/501-y/tasks.md"),
+        read(&d, "specs/open/features/501-y/tasks.md"),
         "- [ ] GM review (make gm-reviewed F=501) [lands-open]\nend\n"
     );
-    assert!(!ensure_box(&d.join("specs/501-y")).unwrap());
-    assert!(!ensure_box(&d.join("specs/502-none")).unwrap());
+    assert!(!ensure_box(&d.join("specs/open/features/501-y")).unwrap());
+    assert!(!ensure_box(&d.join("specs/open/features/502-none")).unwrap());
     // a file where the rulings' folder goes: the append fails
-    put(&d, "specs/503-z/rulings", "");
+    put(&d, "specs/open/features/503-z/rulings", "");
     let got = run(&d, &["accept", "503", "f", "two words"]);
     let named =
         got.stderr.starts_with("gm-review: refused - ") && got.stderr.contains("rulings/f.jsonl");
     assert!(named, "{}", got.stderr);
-    std::fs::create_dir_all(d.join("specs/504-w/tasks.md")).unwrap();
-    assert!(!ensure_box(&d.join("specs/504-w")).unwrap());
+    std::fs::create_dir_all(d.join("specs/open/features/504-w/tasks.md")).unwrap();
+    assert!(!ensure_box(&d.join("specs/open/features/504-w")).unwrap());
 }
 
 // Catches a new row left behind a ticked box because of how the box was written, or with no box where the feature has no tasks.md.
@@ -184,8 +207,8 @@ fn every_feature_with_a_new_row_has_an_open_box() {
     let d = dir("gm-box-forms");
     let row = json!({"kind": "known-drift"});
     let boxed = "GM review (make gm-reviewed F=505)";
-    let tasks = "specs/505-x/tasks.md";
-    let at = d.join("specs/505-x");
+    let tasks = "specs/open/features/505-x/tasks.md";
+    let at = d.join("specs/open/features/505-x");
     for (was, now) in [
         (format!("- [x] {boxed}\n"), format!("- [ ] {boxed}\n")),
         (
@@ -203,12 +226,16 @@ fn every_feature_with_a_new_row_has_an_open_box() {
     assert!(add_row(&at, &row).unwrap());
     assert!(read(&d, tasks).contains(&format!("\n- [ ] {boxed} [lands-open]\n")));
     // no tasks.md: one is written with the box alone, and the feature is still one with no task
-    put(&d, "specs/506-y/spec.md", "# y\n\n**Status**: Filed\n");
-    let new = d.join("specs/506-y");
+    put(
+        &d,
+        "specs/open/features/506-y/spec.md",
+        "# y\n\n**Status**: Filed\n",
+    );
+    let new = d.join("specs/open/features/506-y");
     let state = || l7r_records::features::state(&new).unwrap();
     assert!(add_row(&new, &row).unwrap());
     assert_eq!(
-        read(&d, "specs/506-y/tasks.md"),
+        read(&d, "specs/open/features/506-y/tasks.md"),
         "# Tasks\n\n## Tasks\n- [ ] GM review (make gm-reviewed F=506) [lands-open]\n      research: rendering\n      verify: the GM reviewed every row (make gm-review lists them)\n"
     );
     assert_eq!(state(), "filed");
@@ -216,7 +243,7 @@ fn every_feature_with_a_new_row_has_an_open_box() {
     let got = run(&d, &["reviewed", "506"]);
     assert_eq!(got.stderr, "");
     assert_eq!(got.stdout, "gm-reviewed: 1 row(s) of 506-y reviewed\n");
-    assert!(read(&d, "specs/506-y/tasks.md").contains("- [x] GM review"));
+    assert!(read(&d, "specs/open/features/506-y/tasks.md").contains("- [x] GM review"));
     assert_eq!(state(), "filed");
     // the standalone tasks' home is no feature: its row is listed, with no box
     let home = d.join("specs/open/standalone-tasks");
@@ -230,7 +257,7 @@ fn seven(d: &Path) {
     let row = json!({"kind": "accepted", "finding": "f"});
     let read = json!({"kind": "accepted", "reviewed": "x"});
     let all = [&row, &row, &read, &read, &row, &row, &row].map(Clone::clone);
-    put(d, "specs/520-q/gm-review.jsonl", &jl(&all));
+    put(d, "specs/open/features/520-q/gm-review.jsonl", &jl(&all));
 }
 
 // Asserts GM_REVIEW_AFTER_LANDING.review_recorded.
@@ -264,7 +291,7 @@ fn a_rows_review_alone() {
         got.stdout,
         "gm-reviewed: row 3 of 520-q reviewed; 5 still wait on the GM\n"
     );
-    let rs = written(&d, "specs/520-q/gm-review.jsonl");
+    let rs = written(&d, "specs/open/features/520-q/gm-review.jsonl");
     assert_eq!(rs[3]["gm_words"], json!("his own words"));
     assert_ne!(rs[3]["reviewed"], json!("x"));
     let got = run(&d, &["reviewed-row", "520", "0"]);
@@ -272,13 +299,21 @@ fn a_rows_review_alone() {
         got.stdout,
         "gm-reviewed: row 0 of 520-q reviewed; 4 still wait on the GM\n"
     );
-    put(&d, "specs/522-str/gm-review.jsonl", "\"x\"\n{}\n");
+    put(
+        &d,
+        "specs/open/features/522-str/gm-review.jsonl",
+        "\"x\"\n{}\n",
+    );
     let got = run(&d, &["reviewed-row", "522", "1"]);
     assert_eq!(
         got.stdout,
         "gm-reviewed: row 1 of 522-str reviewed; 1 still wait on the GM\n"
     );
-    put(&d, "specs/523-null/gm-review.jsonl", "{}\nnull\n");
+    put(
+        &d,
+        "specs/open/features/523-null/gm-review.jsonl",
+        "{}\nnull\n",
+    );
     let got = run(&d, &["reviewed-row", "523", "0"]);
     assert!(
         got.stderr
@@ -295,7 +330,7 @@ fn a_rows_review_alone() {
 #[test]
 fn the_last_waiting_row_reviewed_alone_ticks_every_box_of_his() {
     let d = dir("gm-last-row");
-    let tasks = "specs/524-x/tasks.md";
+    let tasks = "specs/open/features/524-x/tasks.md";
     put(
         &d,
         tasks,
@@ -305,24 +340,27 @@ fn the_last_waiting_row_reviewed_alone_ticks_every_box_of_his() {
         json!({"finding": "a", "reviewed": "x"}),
         json!({"finding": "b"}),
     ];
-    put(&d, "specs/524-x/gm-review.jsonl", &jl(&rows));
+    put(&d, "specs/open/features/524-x/gm-review.jsonl", &jl(&rows));
     // the bare form is his box: none is added
-    assert!(!ensure_box(&d.join("specs/524-x")).unwrap());
+    assert!(!ensure_box(&d.join("specs/open/features/524-x")).unwrap());
     let got = run(&d, &["reviewed-row", "524", "1"]);
     assert!(
         got.stderr.contains("524-x has no report.md"),
         "{}",
         got.stderr
     );
-    assert_eq!(written(&d, "specs/524-x/gm-review.jsonl"), rows);
-    put(&d, "specs/524-x/report.md", "# r\n");
+    assert_eq!(
+        written(&d, "specs/open/features/524-x/gm-review.jsonl"),
+        rows
+    );
+    put(&d, "specs/open/features/524-x/report.md", "# r\n");
     let got = run(&d, &["reviewed-row", "524", "1"]);
     assert_eq!(
         got.stdout,
         "gm-reviewed: row 1 of 524-x reviewed; 0 still wait on the GM\n"
     );
     assert!(!read(&d, tasks).contains("- [ ]"));
-    let rs = written(&d, "specs/524-x/gm-review.jsonl");
+    let rs = written(&d, "specs/open/features/524-x/gm-review.jsonl");
     assert_eq!(rs[0]["reviewed"], json!("x"));
     assert!(rs[1]["reviewed"].is_string());
 }
@@ -352,7 +390,7 @@ fn the_gm_reviews_a_feature_and_his_box_is_ticked() {
     let d = dir("gm-reviewed");
     put(
         &d,
-        "specs/530-x/gm-review.jsonl",
+        "specs/open/features/530-x/gm-review.jsonl",
         &jl(&[
             json!({"kind": "arbiter", "why": "a why", "note": "a note", "trigger": "ask:a"}),
             json!({"kind": "arbiter", "tooling_fix": "the fix", "finding": "f"}),
@@ -362,10 +400,10 @@ fn the_gm_reviews_a_feature_and_his_box_is_ticked() {
     );
     put(
         &d,
-        "specs/530-x/tasks.md",
+        "specs/open/features/530-x/tasks.md",
         "- [x] T01\n- [ ] GM review (make gm-reviewed F=530)\n",
     );
-    put(&d, "specs/531-to/x", "");
+    put(&d, "specs/open/features/531-to/x", "");
     let got = run_with(&d, &["reviewed", "530"], "one", 100, nothing);
     assert_eq!(
         got.stderr,
@@ -395,7 +433,7 @@ fn the_gm_reviews_a_feature_and_his_box_is_ticked() {
         got.stdout,
         "gm-reviewed: row 1 overturned - an open row of 531-to\n"
     );
-    let found = written(&d, "specs/531-to/found.jsonl");
+    let found = written(&d, "specs/open/features/531-to/found.jsonl");
     assert_eq!(
         found[0],
         json!({"check": "gm-review", "file": "530-x", "block": "ask:a", "finding": "overturned by the GM: a why - a note", "status": "open"})
@@ -410,9 +448,13 @@ fn the_gm_reviews_a_feature_and_his_box_is_ticked() {
 fn an_overturned_row_goes_only_to_another_open_feature() {
     let d = dir("gm-overturn-to");
     let queue = jl(&[json!({"kind": "accepted", "why": "a why"})]);
-    put(&d, "specs/530-x/gm-review.jsonl", &queue);
-    put(&d, "specs/531-done/tasks.md", "- [x] T01\n");
-    put(&d, "specs/532-status/spec.md", "**Status**: Done\n");
+    put(&d, "specs/open/features/530-x/gm-review.jsonl", &queue);
+    put(&d, "specs/open/features/531-done/tasks.md", "- [x] T01\n");
+    put(
+        &d,
+        "specs/open/features/532-status/spec.md",
+        "**Status**: Done\n",
+    );
     let needs = "gm-review: refused - OVERTURN=<row number> needs TO=<an open feature>";
     for (to, said) in [
         ("", format!("{needs}\n")),
@@ -434,8 +476,13 @@ fn an_overturned_row_goes_only_to_another_open_feature() {
         assert_eq!((got.code, got.stderr), (1, said));
     }
     // nothing was written: the row still waits, and no found.jsonl stands
-    assert_eq!(read(&d, "specs/530-x/gm-review.jsonl"), queue);
-    for at in ["specs", "specs/530-x", "specs/531-done", "specs/532-status"] {
+    assert_eq!(read(&d, "specs/open/features/530-x/gm-review.jsonl"), queue);
+    for at in [
+        "specs",
+        "specs/open/features/530-x",
+        "specs/open/features/531-done",
+        "specs/open/features/532-status",
+    ] {
         assert!(!d.join(at).join("found.jsonl").exists(), "{at}");
     }
 }
@@ -478,14 +525,14 @@ fn the_closing_check_stands_before_the_gms_last_box() {
     let d = dir("gm-reviewed-close");
     put(
         &d,
-        "specs/530-x/tasks.md",
+        "specs/open/features/530-x/tasks.md",
         "- [x] T01\n- [ ] GM review (make gm-reviewed F=530)\n",
     );
-    put(&d, "specs/531-to/x", "");
+    put(&d, "specs/open/features/531-to/x", "");
     // the GM's box the feature's last open one: the closing check is asked, its reasons refuse
     put(
         &d,
-        "specs/530-x/gm-review.jsonl",
+        "specs/open/features/530-x/gm-review.jsonl",
         &jl(&[
             json!({"kind": "accepted"}),
             json!({"kind": "accepted", "reviewed": "2026-01-01"}),
@@ -493,7 +540,7 @@ fn the_closing_check_stands_before_the_gms_last_box() {
     );
     let got = run_with(&d, &["reviewed", "530"], "", 100, another);
     assert_eq!(got.stderr, "gm-review: refused - the GM's box closes the feature, and: 530-x has no report.md - `make feature-report F=530 WRITE=1` writes it (FR-009); another\n");
-    put(&d, "specs/530-x/report.md", "r");
+    put(&d, "specs/open/features/530-x/report.md", "r");
     // the implementation check's failure is shown inside gm-review's message
     let got = run_with(&d, &["reviewed", "530"], "", 100, raises).stderr;
     assert!(got.contains("close_check.reasons raised:\nValueError: the claims are unreadable\nimpl_check.missing raised"));
@@ -501,25 +548,25 @@ fn the_closing_check_stands_before_the_gms_last_box() {
     assert_eq!(got.stderr, "");
     assert_eq!(got.stdout, "gm-reviewed: 2 row(s) of 530-x reviewed\n");
     assert_eq!(
-        read(&d, "specs/530-x/tasks.md"),
+        read(&d, "specs/open/features/530-x/tasks.md"),
         "- [x] T01\n- [x] GM review (make gm-reviewed F=530)\n"
     );
-    let rs = written(&d, "specs/530-x/gm-review.jsonl");
+    let rs = written(&d, "specs/open/features/530-x/gm-review.jsonl");
     assert_eq!(rs[0]["gm_words"], json!("his own words"));
     assert_eq!(rs[1], json!({"kind": "accepted", "reviewed": "2026-01-01"}));
     // no tasks.md: the rows are reviewed and nothing is ticked
     let got = run(&d, &["reviewed", "531"]);
     assert_eq!(got.stdout, "gm-reviewed: 0 row(s) of 531-to reviewed\n");
-    assert_eq!(read(&d, "specs/531-to/gm-review.jsonl"), "");
-    put(&d, "specs/532-int/gm-review.jsonl", "7\n");
+    assert_eq!(read(&d, "specs/open/features/531-to/gm-review.jsonl"), "");
+    put(&d, "specs/open/features/532-int/gm-review.jsonl", "7\n");
     assert!(run(&d, &["reviewed", "532"]).stderr.contains("TypeError"));
-    put(&d, "specs/533-l/gm-review.jsonl", "[1]\n");
+    put(&d, "specs/open/features/533-l/gm-review.jsonl", "[1]\n");
     assert!(run(&d, &["reviewed", "533"])
         .stderr
         .contains("TypeError: 'dict' object expected"));
     put(
         &d,
-        "specs/534-one/gm-review.jsonl",
+        "specs/open/features/534-one/gm-review.jsonl",
         &jl(&[json!({"kind": "accepted"}), json!({"kind": "accepted"})]),
     );
     let got = run(&d, &["reviewed", "534", "0", "531"]);
@@ -534,7 +581,7 @@ fn the_closing_check_stands_before_the_gms_last_box() {
 #[test]
 fn a_broken_queue_or_ranking_fails_where_the_python_raised() {
     let d = dir("gm-broken");
-    let ranking = "specs/328-match-the-research/audit";
+    let ranking = "specs/open/features/328-match-the-research/audit";
     put(&d, &format!("{ranking}/overrides.json"), "{bad");
     assert!(run(&d, &["list"])
         .stderr
@@ -564,13 +611,13 @@ fn a_broken_queue_or_ranking_fails_where_the_python_raised() {
     // a feature with no dash in its name, a time that is no string, an agent file that is no UTF-8
     put(
         &d,
-        "specs/600/gm-review.jsonl",
+        "specs/open/features/600/gm-review.jsonl",
         &jl(&[json!({"kind": "accepted"})]),
     );
     assert!(run(&d, &["list"]).stderr.contains("IndexError"));
     put(
         &d,
-        "specs/601-t/gm-review.jsonl",
+        "specs/open/features/601-t/gm-review.jsonl",
         &jl(&[json!({"kind": "arbiter", "trigger": "round:bad|q:0001", "utc": 3})]),
     );
     assert!(run(&d, &["explain", "601"])
@@ -578,7 +625,7 @@ fn a_broken_queue_or_ranking_fails_where_the_python_raised() {
         .contains("TypeError: cannot slice 3"));
     put(
         &d,
-        "specs/601-t/gm-review.jsonl",
+        "specs/open/features/601-t/gm-review.jsonl",
         &jl(&[json!({"kind": "arbiter", "trigger": "round:bad|q:0001"})]),
     );
     std::fs::create_dir_all(d.join(".claude/agents")).unwrap();
@@ -586,12 +633,12 @@ fn a_broken_queue_or_ranking_fails_where_the_python_raised() {
     assert!(run(&d, &["explain", "601"])
         .stderr
         .contains("invalid start byte"));
-    put(&d, "specs/601-t/arbiter.jsonl", "[1]\n");
+    put(&d, "specs/open/features/601-t/arbiter.jsonl", "[1]\n");
     assert!(run(&d, &["explain", "601"])
         .stderr
         .contains("AttributeError: 'list'"));
-    put(&d, "specs/601-t/arbiter.jsonl", "{}\n{}\n");
-    put(&d, "specs/602-l/gm-review.jsonl", "[2]\n");
+    put(&d, "specs/open/features/601-t/arbiter.jsonl", "{}\n{}\n");
+    put(&d, "specs/open/features/602-l/gm-review.jsonl", "[2]\n");
     assert!(run(&d, &["explain", "602"])
         .stderr
         .contains("AttributeError: 'list'"));
@@ -600,7 +647,7 @@ fn a_broken_queue_or_ranking_fails_where_the_python_raised() {
         .contains("AttributeError: 'list'"));
     put(
         &d,
-        "specs/603-r/gm-review.jsonl",
+        "specs/open/features/603-r/gm-review.jsonl",
         &jl(&[json!({"kind": "accepted"})]),
     );
     assert!(run(&d, &["explain", "603", "9"])
@@ -613,7 +660,7 @@ fn a_queue_with_no_ranking_and_nothing_for_the_gm() {
     let d = dir("gm-no-ranking");
     put(
         &d,
-        "specs/610-a/gm-review.jsonl",
+        "specs/open/features/610-a/gm-review.jsonl",
         &jl(&[json!({"kind": "accepted", "finding": "f", "why": "w"})]),
     );
     let got = run(&d, &["list"]);
@@ -631,23 +678,24 @@ fn an_open_box_in_a_rolled_over_part_keeps_the_gms_box_from_closing_the_feature(
     let d = dir("gm-reviewed-parts");
     put(
         &d,
-        "specs/530-x/tasks.md",
+        "specs/open/features/530-x/tasks.md",
         &format!("# Tasks\n\n{MARK}\n- `tasks/01-t01.md`\n{END}\n\n- [x] T02\n- [ ] GM review (make gm-reviewed F=530)\n"),
     );
     put(
         &d,
-        "specs/530-x/tasks/01-t01.md",
+        "specs/open/features/530-x/tasks/01-t01.md",
         "<!-- Part 1 -->\n\n- [ ] T01 still open\n",
     );
-    put(&d, "specs/531-to/x", "");
+    put(&d, "specs/open/features/531-to/x", "");
     put(
         &d,
-        "specs/530-x/gm-review.jsonl",
+        "specs/open/features/530-x/gm-review.jsonl",
         &jl(&[json!({"kind": "accepted"})]),
     );
     let got = run_with(&d, &["reviewed", "530"], "", 100, another);
     assert_eq!(got.code, 0, "{}", got.stderr);
-    assert!(read(&d, "specs/530-x/tasks.md").contains("- [x] GM review (make gm-reviewed F=530)\n"));
+    assert!(read(&d, "specs/open/features/530-x/tasks.md")
+        .contains("- [x] GM review (make gm-reviewed F=530)\n"));
 }
 
 // Catches a feature path joined unlike `pathlib`: its `.` parts dropped and an absolute path replacing the base.

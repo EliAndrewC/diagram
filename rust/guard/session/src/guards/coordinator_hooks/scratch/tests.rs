@@ -100,7 +100,9 @@ fn what_a_scratchpad_file_is() {
     let output = "/tmp/claude-1000/-diagram/c6fd72d1/tasks/b1.output";
     assert!(!scratch(output));
     assert!(!scratch("/home/agent/scratchpad/x.md"));
-    assert!(!scratch("/diagram/specs/470-builder-throughput/tasks.md"));
+    assert!(!scratch(
+        "/diagram/specs/open/features/470-builder-throughput/tasks.md"
+    ));
 }
 
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.scratchpad_reads.

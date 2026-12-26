@@ -38,7 +38,7 @@ fn a_batch_made_outside_the_pages_trees_leaves_a_running_queue_its_rounds() {
     put(Path::new(&log), "started s1 s1-write.md\n");
     put(
         &git.join("page-sessions/index.txt"),
-        "s1 /d/.worktrees/pages5/specs/998-pages/briefs/s1-write.md\n",
+        "s1 /d/.worktrees/pages5/specs/open/features/998-pages/briefs/s1-write.md\n",
     );
     let names = [1, 2, 3, 4].map(|n| format!("round:quote-check|q:{n}@3"));
     let [running, unnamed, other, ended] = names.clone();
@@ -55,7 +55,7 @@ fn a_batch_made_outside_the_pages_trees_leaves_a_running_queue_its_rounds() {
         l7r_os::session::PROC_ENV => Some(at.clone()),
         _ => None,
     };
-    std::fs::create_dir_all(d.join("specs/998-pages")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/998-pages")).unwrap();
     // the bare batch, and the count its manifest says is left out
     let batch = batch_triggers_in(&d, &[], &env);
     assert_eq!(batch, [ended]);
@@ -64,7 +64,7 @@ fn a_batch_made_outside_the_pages_trees_leaves_a_running_queue_its_rounds() {
     assert!(batch_triggers_in(&d, &[running], &env).is_empty());
     // the queue's own tree batches its own
     let pages = d.join(".worktrees/pages5");
-    std::fs::create_dir_all(pages.join("specs/998-pages")).unwrap();
+    std::fs::create_dir_all(pages.join("specs/open/features/998-pages")).unwrap();
     std::fs::create_dir_all(pages.join(".git")).unwrap();
     put(&common_dir(&pages).join(OWED), &rows.to_string());
     assert_eq!(batch_triggers_in(&pages, &[], &env), names[..3]);

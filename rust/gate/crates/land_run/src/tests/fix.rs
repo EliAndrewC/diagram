@@ -12,7 +12,7 @@ use super::{fx, land, tasks, Fx, NOTE};
 fn pending_fix(fx: &Fx, home: &str, task: &str) {
     put(
         &fx.root,
-        &format!("specs/{home}/arbiter.jsonl"),
+        &format!("specs/open/features/{home}/arbiter.jsonl"),
         &format!(
             "{}\n{}\n",
             json!({"trigger": "ask:449-fix", "fix": "open", "tooling_fix": "build the thing"}),
@@ -28,7 +28,10 @@ fn pending_fix(fx: &Fx, home: &str, task: &str) {
 fn log_at_head(fx: &Fx, home: &str) -> String {
     git(
         &fx.root,
-        &["show", &format!("HEAD:specs/{home}/arbiter.jsonl")],
+        &[
+            "show",
+            &format!("HEAD:specs/open/features/{home}/arbiter.jsonl"),
+        ],
     )
 }
 
@@ -67,7 +70,7 @@ fn a_fix_whose_home_is_another_feature_is_carried_and_one_the_landing_does_not_t
 #[test]
 fn a_landing_that_closes_its_feature_carries_its_fix() {
     let fx = fx("land-fix-close");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     put(&d, "report.md", "# r\n");
     pending_fix(&fx, "449-x", "T2");
     assert_eq!(

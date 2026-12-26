@@ -38,7 +38,7 @@ fn pool_world(tag: &str, tree: Option<&str>, feature: &str, tasks: Option<&[&str
     let (d, env) = world(tag, &log);
     put(
         &env.cwd,
-        "specs/449-x/tasks.md",
+        "specs/open/features/449-x/tasks.md",
         "- [ ] T1 one\n- [ ] T2 two\n- [ ] T3 three\n",
     );
     if let Some(tasks) = tasks {

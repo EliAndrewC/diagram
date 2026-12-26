@@ -9,7 +9,7 @@ use super::{policy, put, world, OPEN, POOL};
 fn a_pass_older_than_its_bound_lapses_at_the_ranking_and_a_fresh_one_stands() {
     let (_dir, clone) = world("sched-lapse", OPEN, POOL);
     put(
-        &clone.join("specs/451-x/tasks.md"),
+        &clone.join("specs/open/features/451-x/tasks.md"),
         "- [ ] T3 open\n- [ ] T6 open\n",
     );
     let common = clone.join(".git");

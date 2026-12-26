@@ -22,7 +22,7 @@ fn feature(
 ) -> (l7r_os::tempdir::TempDir, PathBuf) {
     OUTSIDE.with(|_| ());
     let root = scratch("spec-lint-test");
-    let dir = root.join("specs/999-a-feature");
+    let dir = root.join("specs/open/features/999-a-feature");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("spec.md"), spec).unwrap();
     if let Some(text) = tasks {
@@ -145,7 +145,7 @@ fn check_2_reaches_the_whole_tree_and_leaves_a_verbatim_record_alone() {
     let (root, dir) = feature(GOOD, Some(TASK), Some("WITHDRAWN: the 22 ft clearance\n"));
     for (rel, body) in [
         (
-            "specs/998-elsewhere/spec.md",
+            "specs/open/features/998-elsewhere/spec.md",
             "## Summary\n\nthe 22 ft clearance\n",
         ),
         ("docs/outside.md", "the 22 ft clearance\n"),
@@ -388,11 +388,12 @@ fn check_10_an_open_line_s_waits_clause_no_tool_can_read() {
 fn checks_4_and_10_read_a_task_s_own_file() {
     let (_dir, dir) = feature(GOOD, Some(TASK), None);
     std::fs::create_dir_all(dir.join("tasks")).unwrap();
-    let text = "---\nid: F999.T92\ntitle: (waits: T01 soon) a page\n---\n\nIt meets FR-977.\n";
+    let text =
+        "---\nid: F999.T92\ntitle: (waits: T01 soon) a page\ntype: Lane\n---\n\nIt meets FR-977.\n";
     std::fs::write(dir.join("tasks/F999.T92.md"), text).unwrap();
     let bad = lint(&dir, &dir);
     let says = |said: &str| bad.iter().any(|b| b.contains(said));
-    let cited = says("tasks/F999.T92.md:6: cites FR-977, which spec.md does not define");
+    let cited = says("tasks/F999.T92.md:7: cites FR-977, which spec.md does not define");
     let waits = says("tasks/F999.T92.md:1: T92's `(waits: T01 soon)` is read by no tool");
     assert!(cited && waits, "{bad:?}");
 }
@@ -402,7 +403,7 @@ fn checks_4_and_10_read_a_task_s_own_file() {
 fn a_freshly_claimed_spec_and_an_empty_directory_pass() {
     let (root, dir) = feature("# Feature 999\n\n## Summary\n\nIt ran for 91 min.\n\n## Functional requirements\n\n**FR-001** A thing.\n", None, None);
     assert_eq!(checks_one_to_four(&dir), Vec::<String>::new());
-    let empty = root.join("specs/241-just-claimed");
+    let empty = root.join("specs/open/features/241-just-claimed");
     std::fs::create_dir_all(&empty).unwrap();
     assert_eq!(lint(&empty, &root), Vec::<String>::new());
 }
@@ -410,7 +411,7 @@ fn a_freshly_claimed_spec_and_an_empty_directory_pass() {
 // Asserts SPEC_LINTED_BEFORE_REVIEW.requirements_matched.
 #[test]
 fn a_sound_spec_passes_checks_1_and_3_and_one_requirement_unmatched_does_not() {
-    let own = Path::new("specs/999-a-feature/spec.md");
+    let own = Path::new("specs/open/features/999-a-feature/spec.md");
     assert_eq!(check_figures(own, GOOD, false), Vec::<String>::new());
     let one = |text: &str| check_orphans(&[(own.to_owned(), text.to_owned())]);
     assert_eq!(one(GOOD), Vec::<String>::new());
@@ -459,13 +460,13 @@ fn the_multiset_of_what_a_push_introduced() {
 #[test]
 fn a_landed_spec_is_judged_on_what_the_push_introduces() {
     let root = scratch("landed");
-    let dir = root.join("specs/200-landed");
+    let dir = root.join("specs/open/features/200-landed");
     put(
         &root,
-        "specs/200-landed/tasks.md",
+        "specs/open/features/200-landed/tasks.md",
         "- [x] T01 do the thing (FR-001)\n",
     );
-    put(&root, "specs/200-landed/spec.md", "# x\n\n## Functional requirements\n\n**FR-001** A thing.\n\n**FR-002** Old, named by nothing.\n");
+    put(&root, "specs/open/features/200-landed/spec.md", "# x\n\n## Functional requirements\n\n**FR-001** A thing.\n\n**FR-002** Old, named by nothing.\n");
     git(&root, &["init", "-q", "-b", "main"]);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "landed"]);
@@ -476,7 +477,10 @@ fn a_landed_spec_is_judged_on_what_the_push_introduces() {
         introduced(checks_one_to_four(&dir), &before),
         Vec::<String>::new()
     );
-    assert_eq!(at_base(&root, base, &root.join("specs/999-new")), None);
+    assert_eq!(
+        at_base(&root, base, &root.join("specs/open/features/999-new")),
+        None
+    );
     std::fs::write(
         dir.join("spec.md"),
         std::fs::read_to_string(dir.join("spec.md")).unwrap()
@@ -506,10 +510,10 @@ fn a_landed_spec_is_judged_on_what_the_push_introduces() {
 #[test]
 fn at_a_hand_in_a_spec_is_judged_on_what_the_work_introduces() {
     let root = scratch("spec-lint-hand-in");
-    let spec = "specs/200-landed/spec.md";
+    let spec = "specs/open/features/200-landed/spec.md";
     put(
         &root,
-        "specs/200-landed/tasks.md",
+        "specs/open/features/200-landed/tasks.md",
         "- [x] T01 do the thing (FR-001)\n",
     );
     put(
@@ -547,10 +551,10 @@ fn a_delta_narrowed_to_one_feature_judges_its_every_changed_file() {
     for n in ["200-ours", "201-other"] {
         put(
             &root,
-            &format!("specs/{n}/tasks.md"),
+            &format!("specs/open/features/{n}/tasks.md"),
             "- [ ] T01 do the thing (FR-001)\n",
         );
-        put(&root, &format!("specs/{n}/spec.md"), "# x\n\n## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n\n**Approved**: the GM, 2026-10-10, \"please file it then\"\n");
+        put(&root, &format!("specs/open/features/{n}/spec.md"), "# x\n\n## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n\n**Approved**: the GM, 2026-10-10, \"please file it then\"\n");
     }
     git(&root, &["init", "-q", "-b", "main"]);
     git(&root, &["add", "-A"]);
@@ -558,20 +562,23 @@ fn a_delta_narrowed_to_one_feature_judges_its_every_changed_file() {
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     put(
         &root,
-        "specs/200-ours/research.md",
+        "specs/open/features/200-ours/research.md",
         "# R\n\nThe gate ran 40 s.\n",
     );
     put(
         &root,
-        "specs/201-other/research.md",
+        "specs/open/features/201-other/research.md",
         "# R\n\nThe build ran 90 s.\n",
     );
     let top = root.display().to_string();
-    let ours = root.join("specs/200-ours").display().to_string();
+    let ours = root
+        .join("specs/open/features/200-ours")
+        .display()
+        .to_string();
     assert!(cli(&owned(&["--delta", &top])).stdout.contains("201-other"));
     let done = cli(&owned(&["--delta", &top, &ours]));
     assert_eq!(done.code, 1);
-    assert!(done.stdout.contains("200-ours/research.md"));
+    assert!(done.stdout.contains("open/features/200-ours/research.md"));
     assert!(!done.stdout.contains("201-other"));
 }
 
@@ -598,7 +605,7 @@ fn a_clean_directory_says_nothing_and_a_tree_with_no_base_reads_its_worktree() {
     put(&root, "other.txt", "x");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "c"]);
-    put(&root, "specs/999-a-feature/new.txt", "x");
+    put(&root, "specs/open/features/999-a-feature/new.txt", "x");
     put(&root, "elsewhere.txt", "x");
     assert_eq!(
         touched_spec_dirs(&root),
@@ -652,13 +659,13 @@ fn touched_judges_the_whole_of_each_spec_file_the_work_touches() {
     for n in ["200-ours", "201-other"] {
         put(
             &root,
-            &format!("specs/{n}/tasks.md"),
+            &format!("specs/open/features/{n}/tasks.md"),
             "- [ ] T01 do the thing (FR-001)\n",
         );
-        put(&root, &format!("specs/{n}/spec.md"), "# x\n\n## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n\n**Approved**: the GM, 2026-10-10, \"please file it then\"\n");
+        put(&root, &format!("specs/open/features/{n}/spec.md"), "# x\n\n## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n\n**Approved**: the GM, 2026-10-10, \"please file it then\"\n");
         put(
             &root,
-            &format!("specs/{n}/research.md"),
+            &format!("specs/open/features/{n}/research.md"),
             "# R\n\nThe gate ran 40 s.\n",
         );
     }
@@ -671,22 +678,23 @@ fn touched_judges_the_whole_of_each_spec_file_the_work_touches() {
     // the work edits only ours' tasks.md: its research.md is not the work's
     put(
         &root,
-        "specs/200-ours/tasks.md",
+        "specs/open/features/200-ours/tasks.md",
         "- [ ] T01 do the thing (FR-001)\n- [ ] T02 another (FR-001)\n",
     );
     assert_eq!(at(&["--touched", &top]).code, 0);
     // the work edits ours' research.md and keeps the base's figure: --delta is silent, --touched names it, and not the other's
     put(
         &root,
-        "specs/200-ours/research.md",
+        "specs/open/features/200-ours/research.md",
         "# R\n\nThe gate ran 40 s.\n\nA new paragraph.\n",
     );
     assert_eq!(at(&["--delta", &top]).code, 0);
     let done = at(&["--touched", &top]);
     assert_eq!(done.code, 1, "{}", done.stdout);
     assert!(
-        done.stdout
-            .contains("200-ours/research.md:3: the figure '40 s' carries no `m:<key>`"),
+        done.stdout.contains(
+            "open/features/200-ours/research.md:3: the figure '40 s' carries no `m:<key>`"
+        ),
         "{}",
         done.stdout
     );
@@ -707,17 +715,21 @@ fn touched_subtracts_what_develop_already_holds() {
     let root = scratch("spec-lint-touched-main");
     put(
         &root,
-        "specs/200-ours/tasks.md",
+        "specs/open/features/200-ours/tasks.md",
         "- [ ] T01 do the thing (FR-001)\n",
     );
-    put(&root, "specs/200-ours/spec.md", "# x\n\n## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n\n**Approved**: the GM, 2026-10-10, \"please file it then\"\n");
-    put(&root, "specs/200-ours/research.md", "# R\n\nNothing.\n");
+    put(&root, "specs/open/features/200-ours/spec.md", "# x\n\n## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n\n**Approved**: the GM, 2026-10-10, \"please file it then\"\n");
+    put(
+        &root,
+        "specs/open/features/200-ours/research.md",
+        "# R\n\nNothing.\n",
+    );
     git(&root, &["init", "-q", "-b", "main"]);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "main, with no figure"]);
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let figure = "# R\n\nThe gate ran 40 s.\n";
-    put(&root, "specs/200-ours/research.md", figure);
+    put(&root, "specs/open/features/200-ours/research.md", figure);
     git(&root, &["commit", "-qam", "develop, its figure unlabeled"]);
     git(&root, &["update-ref", "refs/heads/develop", "HEAD"]);
     let top = root.display().to_string();
@@ -725,7 +737,7 @@ fn touched_subtracts_what_develop_already_holds() {
     // the work edits research.md and leaves develop's figure alone: nothing is the work's
     put(
         &root,
-        "specs/200-ours/research.md",
+        "specs/open/features/200-ours/research.md",
         "# R\n\nThe gate ran 40 s.\n\nA new paragraph.\n",
     );
     let done = touched();
@@ -736,7 +748,7 @@ fn touched_subtracts_what_develop_already_holds() {
     let base = l7r_gate_core::record::repo::git(&root, &["rev-parse", "HEAD"]);
     put(
         &root,
-        "specs/200-ours/research.md",
+        "specs/open/features/200-ours/research.md",
         "# R\n\nThe gate ran 40 s.\n\nA new paragraph.\n\nThe lane took 12 min.\n\nAnother.\n",
     );
     git(&root, &["add", "-A"]);
@@ -745,7 +757,7 @@ fn touched_subtracts_what_develop_already_holds() {
     assert_ne!(base.trim(), base2.trim());
     put(
         &root,
-        "specs/200-ours/research.md",
+        "specs/open/features/200-ours/research.md",
         "# R\n\nThe gate ran 40 s.\n\nA new paragraph.\n\nThe lane took 12 min.\n\nAnother, edited.\n",
     );
     let done = l7r_gate_core::delta_base::with(base2.trim(), touched);
@@ -913,12 +925,12 @@ fn check_9_a_repair_section_in_another_part_is_no_second_section() {
 #[test]
 fn the_touched_features_are_found_in_either_layout() {
     let root = crate::checks::scratch("spec-lint-dirs-of");
-    for home in ["specs/498-x", "specs/open/features/499-y"] {
+    for home in ["specs/open/features/498-x", "specs/open/features/499-y"] {
         put(&root, &format!("{home}/spec.md"), "x\n");
     }
     put(&root, "specs/open/standalone-tasks/S1.md", "x\n");
     let files = owned(&[
-        "specs/498-x/spec.md",
+        "specs/open/features/498-x/spec.md",
         "specs/open/features/499-y/spec.md",
         "specs/open/features/499-y/plan.md",
         "specs/open/standalone-tasks/S1.md",
@@ -927,7 +939,7 @@ fn the_touched_features_are_found_in_either_layout() {
     assert_eq!(
         super::dirs_of(&root, &files),
         [
-            root.join("specs/498-x"),
+            root.join("specs/open/features/498-x"),
             root.join("specs/open/features/499-y")
         ]
     );
@@ -967,11 +979,15 @@ fn check_2_reaches_the_whole_tree_from_the_new_layout() {
 fn a_moved_feature_is_judged_against_the_folder_it_left() {
     let root = scratch("spec-lint-moved");
     let spec = "# x\n\n## Functional requirements\n\n**FR-001** A thing.\n\n**FR-002** Old, named by nothing.\n";
-    put(&root, "specs/200-ours/spec.md", spec);
-    put(&root, "specs/200-ours/tasks.md", TASK);
+    put(&root, "specs/open/features/200-ours/spec.md", spec);
+    put(&root, "specs/open/features/200-ours/tasks.md", TASK);
     let withdrawn = "# R\n\nWITHDRAWN: the 22 ft clearance\n";
-    put(&root, "specs/200-ours/research.md", withdrawn);
-    put(&root, "specs/201-other/notes.md", "the 22 ft clearance\n");
+    put(&root, "specs/open/features/200-ours/research.md", withdrawn);
+    put(
+        &root,
+        "specs/open/features/201-other/notes.md",
+        "the 22 ft clearance\n",
+    );
     git(&root, &["init", "-q", "-b", "main"]);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "landed"]);
@@ -979,7 +995,7 @@ fn a_moved_feature_is_judged_against_the_folder_it_left() {
     std::fs::create_dir_all(root.join("specs/closed/features")).unwrap();
     for n in ["200-ours", "201-other"] {
         let to = root.join("specs/closed/features").join(n);
-        std::fs::rename(root.join("specs").join(n), to).unwrap();
+        std::fs::rename(root.join("specs/open/features").join(n), to).unwrap();
     }
     git(&root, &["add", "-A"]);
     let top = root.display().to_string();

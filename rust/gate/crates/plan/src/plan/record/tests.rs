@@ -406,16 +406,9 @@ fn a_block_review_names_each_block_and_a_removal_leaves_the_record() {
 // Asserts TASK_APPROACH_ANSWERED.trigger_owes.
 #[test]
 fn a_changed_decisions_block_owes_the_approach_answered_again() {
-    for home in ["243-x", "open/features/243-x"] {
-        owes_the_approach_again(home);
-    }
-}
-
-// The case above, its feature standing at `home` under `specs/`.
-fn owes_the_approach_again(home: &str) {
     let root = scratch("plan-owes-again");
     let first = "# p\n\n### T05 Decisions\n\n**D1 - x.** first\n";
-    let dir = super::super::tests::feature_at(&root, Some(first), None, home);
+    let dir = super::super::tests::feature_at(&root, Some(first), None, "243-x");
     git(&root, &["init", "-q", "-b", "main"]);
     std::fs::create_dir_all(root.join("docs/process")).unwrap();
     std::fs::write(

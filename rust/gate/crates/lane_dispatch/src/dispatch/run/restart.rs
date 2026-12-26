@@ -254,7 +254,7 @@ pub(super) fn task_lines(common: &Path, tree: &Path, name: &str) -> String {
     };
     let opening = format!("{feature}-");
     let mut texts = String::new();
-    // in either layout of `specs/`, the standalone tasks' home among them
+    // open or closed, the standalone tasks' home among them
     let home = l7r_gate_core::spec_dir::dir(tree, l7r_text::names::STANDALONE);
     let specs = l7r_gate_core::spec_dir::all(tree).into_iter();
     for spec in specs.chain([home]) {

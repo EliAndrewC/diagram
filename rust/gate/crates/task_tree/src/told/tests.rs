@@ -81,18 +81,18 @@ merge-base --is-ancestor refs/remotes/origin/main HEAD
 merge-base --is-ancestor HEAD refs/remotes/origin/main
 log --no-walk=unsorted --ignore-missing --format=%H%x00%B%x1e
 log --no-walk=unsorted --ignore-missing --format=%H%x00%B%x1e 0123456789abcdef0123456789abcdef01234561 @
-log HEAD --format=>%H --name-only -G^\*\*Status\*\*: -- specs/9001-x/spec.md specs/9002-y/spec.md
+log HEAD --format=>%H --name-only -G^\*\*Status\*\*: -- specs/open/features/9001-x/spec.md specs/open/features/9002-y/spec.md
 log -1 --format=%s @
-show origin/main:specs/9001-x/tasks.md
-show refs/heads/staging:specs/9002-y/tasks.md
-show origin/main:specs/9001-x/arbiter.jsonl
+show origin/main:specs/open/features/9001-x/tasks.md
+show refs/heads/staging:specs/open/features/9002-y/tasks.md
+show origin/main:specs/open/features/9001-x/arbiter.jsonl
 ls-tree --name-only refs/heads/staging specs/
 ls-tree -z --full-tree origin/main specs/
 ls-tree -z --full-tree refs/heads/staging specs/
-ls-tree -z --full-tree origin/main specs/ specs/9001-x/ specs/closed/features/
+ls-tree -z --full-tree origin/main specs/ specs/open/features/9001-x/ specs/closed/features/
 ls-tree @ specs/
-blame --line-porcelain -- specs/9001-x/notes.txt
-blame --line-porcelain -- specs/9001-x/tasks.md
+blame --line-porcelain -- specs/open/features/9001-x/notes.txt
+blame --line-porcelain -- specs/open/features/9001-x/tasks.md
 grep -I -F held~for refs/heads/staging -- docs/process
 grep -I -F no~such~words HEAD -- docs/process
 grep -I -F ~crates= origin/main -- :(glob)specs/**/notes.txt
@@ -109,7 +109,7 @@ diff --cached --quiet
 status --porcelain --no-renames -uall -z
 status --porcelain -uall scripts/a.py";
 
-const BLOBS: &str = "origin/main:specs/9001-x/tasks.md\nrefs/heads/staging:specs/9002-y/tasks.md\norigin/main:specs/none.md\n";
+const BLOBS: &str = "origin/main:specs/open/features/9001-x/tasks.md\nrefs/heads/staging:specs/open/features/9002-y/tasks.md\norigin/main:specs/none.md\n";
 
 // The answers taken so far, in the repository at `top`, and the objects they named.
 struct Asked {
@@ -171,8 +171,16 @@ impl Asked {
 // A feature filed onto `staging` alone with a setting and a ref of its own; then a file of notes staged, committed and changed.
 fn filed(a: &mut Asked, root: &Path) {
     a.all(root, "");
-    put(root, "specs/9002-y/tasks.md", "- [ ] T01 filed\n");
-    put(root, "specs/9002-y/spec.md", "# Y\n\n**Status**: Open\n");
+    put(
+        root,
+        "specs/open/features/9002-y/tasks.md",
+        "- [ ] T01 filed\n",
+    );
+    put(
+        root,
+        "specs/open/features/9002-y/spec.md",
+        "# Y\n\n**Status**: Open\n",
+    );
     put(root, "docs/process/notes.md", "one\nheld for T01\n");
     a.steps(root, "config --local feature.manyFiles true\nadd -A");
     a.one(root, &["commit", "-qm", "9002 filed\n\nits body"], "");
@@ -186,12 +194,16 @@ fn filed(a: &mut Asked, root: &Path) {
     );
     let before = git(root, &["rev-parse", "HEAD~1"]);
     a.then(root, &format!("reset -q --hard {before}"));
-    assert!(!root.join("specs/9002-y").exists());
-    put(root, "specs/9001-x/notes.txt", "T01 fix files=-\n");
-    a.then(root, "add specs/9001-x/notes.txt");
+    assert!(!root.join("specs/open/features/9002-y").exists());
+    put(
+        root,
+        "specs/open/features/9001-x/notes.txt",
+        "T01 fix files=-\n",
+    );
+    a.then(root, "add specs/open/features/9001-x/notes.txt");
     a.all(root, "commit -q -m notes");
     let two = "T01 fix files=-\nT02 fix files=-\n";
-    put(root, "specs/9001-x/notes.txt", two);
+    put(root, "specs/open/features/9001-x/notes.txt", two);
     put(root, "scripts/new.py", "n\n");
     std::fs::remove_file(root.join("scripts/a.py")).unwrap();
     a.all(root, &format!("update-ref refs/heads/develop {before}"));
@@ -561,7 +573,7 @@ fn stood(a: &mut Asked, root: &Path, common: &Path) {
     a.then(&at, &format!("cherry-pick -n {change}"));
     put(&at, "staged.txt", "s\n");
     a.steps(&at, "add staged.txt");
-    put(&at, "specs/9001-x/tasks.md", "edited\n");
+    put(&at, "specs/open/features/9001-x/tasks.md", "edited\n");
     put(&at, "left/by/one.txt", "u\n");
     let letters = "diff --cached --name-status --no-renames";
     a.steps(&at, letters);
@@ -655,7 +667,7 @@ fn remotes(a: &mut Asked, root: &Path) {
         "rev-parse refs/heads/main
         rev-parse refs/heads/main^
         ls-tree -r --name-only refs/heads/main
-        show refs/heads/main:specs/9001-x/tasks.md
+        show refs/heads/main:specs/open/features/9001-x/tasks.md
         rev-parse --verify --quiet refs/heads/develop
         update-ref -d refs/heads/main
         rev-parse --verify --quiet refs/heads/main",
@@ -676,7 +688,7 @@ fn briefed(a: &mut Asked, root: &Path) {
     put(&dir, "docs/process/X_Y/why.md", "X_Y and X_Y\n\nno more\n");
     put(
         &dir,
-        "specs/9001-x/notes.txt",
+        "specs/open/features/9001-x/notes.txt",
         "T01 files=rust/x/src/cites.rs\n",
     );
     put(
@@ -697,7 +709,7 @@ fn briefed(a: &mut Asked, root: &Path) {
     let one = git(&dir, &["rev-parse", "HEAD"]);
     // a merge whose two sides each moved them
     a.steps(&dir, &format!("checkout -q --detach {start}"));
-    put(&dir, "specs/9002-y/notes.txt", "T50 X_Y\n");
+    put(&dir, "specs/open/features/9002-y/notes.txt", "T50 X_Y\n");
     a.steps(&dir, "add -A\ncommit -qm beside");
     a.steps(&dir, &format!("merge -q --no-edit {one}"));
     let asks = r"log --format=%H%x09%s -G ^-~\[.\]~T50~ @ -- specs/open/features/9003-z/tasks.md specs/none

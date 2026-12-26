@@ -69,7 +69,7 @@ fn a_question_is_asked_judged_said_and_closed_once() {
 #[test]
 fn the_open_old_rows_come_over_under_their_ids() {
     let (d, common) = world("gm-old");
-    let rows = d.path().join("specs/449-x/gm-review.jsonl");
+    let rows = d.path().join("specs/open/features/449-x/gm-review.jsonl");
     std::fs::create_dir_all(rows.parent().unwrap()).unwrap();
     std::fs::write(rows.with_file_name("spec.md"), "# x\n").unwrap();
     let kept = r#"{"kind": "question", "status": "kept", "question": "homesteads, T4?", "utc": "2026-12-01T00:00:00Z", "kept": "2026-12-02T00:00:00Z"}"#;

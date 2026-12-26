@@ -44,7 +44,7 @@ pub fn mark(common: &Path, d: &Path, name: &str, tasks: &[&str]) -> Raise<PathBu
         json!({"feature": name, "task": lead})
     };
     // the task's own mark, in the tree that started it, so no start moves another task's or another worktree's; the tree it stands in and
-    // its path there, in either layout
+    // its path there, open or closed
     let (top, home) = l7r_records::features::lookup::place_of(d);
     let utc = utc_text(now_secs());
     l7r_records::features::marks::write(common, &top, value, &utc)?;

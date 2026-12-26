@@ -39,10 +39,18 @@ fn world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
     };
     l7r_text::builder_pool::write(&mirror.join(".git"), &[coordinator]).unwrap();
     let top = mirror.join(".worktrees/me");
-    put(&mirror, "specs/376-done/tasks.md", "- [x] T1\n");
-    put(&top, "specs/377-open/tasks.md", "- [ ] T1\n");
-    put(&top, "specs/378-closed/tasks.md", "- [x] T1\n");
-    put(&top, "specs/379-file", "");
+    put(
+        &mirror,
+        "specs/open/features/376-done/tasks.md",
+        "- [x] T1\n",
+    );
+    put(&top, "specs/open/features/377-open/tasks.md", "- [ ] T1\n");
+    put(
+        &top,
+        "specs/open/features/378-closed/tasks.md",
+        "- [x] T1\n",
+    );
+    put(&top, "specs/open/features/379-file", "");
     put(&top, "specs/notes.md", "");
     put(&top, "scripts/gates/l7r-gate.sh", "#!/bin/sh\n");
     {

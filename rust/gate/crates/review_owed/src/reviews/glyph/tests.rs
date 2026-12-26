@@ -59,7 +59,7 @@ fn the_active_feature_is_the_open_one_the_pointer_names() {
     put(
         &n,
         ".tooling/feature.json",
-        r#"{"feature_directory": "specs/902-z"}"#,
+        r#"{"feature_directory": "specs/open/features/902-z"}"#,
     );
     assert_eq!(active_feature(&n), "");
 }
@@ -301,9 +301,13 @@ mod e2e {
     fn a_reopening_is_read_from_the_history_once_and_kept_by_its_newest_commit() {
         let r = real_repo("reopen");
         assert_eq!(last_reopening(&r, "900-x", 0.0), None, "no commit to it");
-        put(&r, "specs/900-x/tasks.md", "- [x] T1\n");
+        put(&r, "specs/open/features/900-x/tasks.md", "- [x] T1\n");
         commit(&r, "closed");
-        put(&r, "specs/900-x/tasks.md", "- [x] T1\n- [ ] T2\n");
+        put(
+            &r,
+            "specs/open/features/900-x/tasks.md",
+            "- [x] T1\n- [ ] T2\n",
+        );
         commit(&r, "reopened");
         let older = r#"{"900-x": {"reopened": {"key": "an older commit", "at": 1}}}"#;
         put(&r, ".git/glyph-clock.json", older);

@@ -14,7 +14,7 @@ use super::{filed, on, promote, task, tiers, Track, DEVELOP, STAGING};
 
 const REFS: &str = "docs/process/HELD_RULE/refs.json";
 const WHY: &str = "docs/process/HELD_RULE/why.md";
-const SAID: &str = "specs/451-x/tasks/F451.T10.md";
+const SAID: &str = "specs/open/features/451-x/tasks/F451.T10.md";
 const CITER: &str = "rust/x.rs";
 
 // `files` committed on `at` (none of `gone` left) with the ident's list written from that tree, as a door writes it.
@@ -115,7 +115,7 @@ fn a_filing_whose_door_regenerated_an_ident_s_refs_goes_onto_develop_at_once() {
     put(&root, "docs/process/HELD_RULE/why.md", &why);
     // its feature's spec is reviewed, so the filing does not hold its directory back
     let spec = "# Feature 451\n\n**Status**: Draft\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
-    put(&root, "specs/451-x/spec.md", spec);
+    put(&root, "specs/open/features/451-x/spec.md", spec);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the ident"]);
     for r in [STAGING, DEVELOP] {

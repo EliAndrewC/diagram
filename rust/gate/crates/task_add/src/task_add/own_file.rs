@@ -27,7 +27,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_plan::plan::questions::{FIELD, MEASUREMENT};
 use l7r_gate_plan::plan::rule;
 use l7r_records::features::archive::tasks_parts;
-use l7r_records::features::lookup::{self, At, Kind};
+use l7r_records::features::lookup::{self, Kind};
 use l7r_records::features::open_work::RESEARCH;
 use l7r_records::features::task_turned::{known, tags};
 use l7r_records::features::{task_file, tasks, waits, work_type};
@@ -112,9 +112,8 @@ impl Home {
 }
 
 // The standalone tasks' folder.
-pub(super) fn folder(root: &Path) -> Result<PathBuf, Reply> {
-    let dir = lookup::home(At::Tree(root), Kind::Standalone).map(|rel| root.join(rel));
-    dir.map_err(|why| refusal(&why))
+pub(super) fn folder(root: &Path) -> PathBuf {
+    root.join(lookup::home(Kind::Standalone))
 }
 
 // Where a filing under `feature`, none for a standalone one, goes; the refusal where it cannot go.
@@ -128,7 +127,7 @@ fn home(root: &Path, feature: Option<&String>) -> Result<Home, Reply> {
             d,
         });
     }
-    let dir = folder(root)?;
+    let dir = folder(root);
     Ok(Home {
         number: None,
         d: dir.clone(),
@@ -272,7 +271,7 @@ fn typed(
     let given = super::one_line(&given);
     let given = strip(&given);
     let (root, rel) = lookup::place_of(&home.d);
-    if !work_type::owed_at(At::Tree(&root), &rel).map_err(|why| refusal(&why))? {
+    if !work_type::owed_at(&rel) {
         return Ok((given.to_owned(), given.to_owned()));
     }
     // a header that does not read is refused where the file is composed

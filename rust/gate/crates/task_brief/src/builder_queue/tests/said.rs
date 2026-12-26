@@ -22,7 +22,7 @@ const FREE_T02: &str =
 
 // The state a `SCHED_OK` keeps for 9001 T02, the task the fixture leaves free: its handout command (no hand-in, no repair named).
 fn t02_state(root: &std::path::Path) -> String {
-    put(root, "specs/9001-x/tasks.md", FREE_T02);
+    put(root, "specs/open/features/9001-x/tasks.md", FREE_T02);
     let r = l7r_queue::builder_queue::policy::ranked(root, "9001");
     let w = r.work.iter().find(|w| w.work.tasks == ["T02"]).unwrap();
     w.work.command.clone()
@@ -64,7 +64,7 @@ fn builder_next_lists_no_set_aside_whose_pick_has_changed() {
     let (_dir, root, _e, _tree) = queued("queue-next-changed");
     let common = common_of(&root);
     let two = l7r_os::iso::utc(now() - 7200);
-    put(&root, "specs/9001-x/tasks.md", FREE_T02);
+    put(&root, "specs/open/features/9001-x/tasks.md", FREE_T02);
     pass(&common, "9001 T02", "an older command", "waits on b9", &two);
     pass(&common, "9001 T05", "s", "waits on b9", &two);
     let said = run("builder-next", &words(&["9001"]), &root, 1).stdout;
@@ -139,7 +139,7 @@ fn builder_next_lists_a_repair_set_aside_over_an_hour() {
 fn builder_next_says_the_run_list_left_and_done() {
     let (_dir, root, _e, _tree) = queued("queue-next-run");
     let common = common_of(&root);
-    put(&root, "specs/9001-x/tasks.md", FREE_T02);
+    put(&root, "specs/open/features/9001-x/tasks.md", FREE_T02);
     let names = l7r_lane::pool_hold::run::parse("9001 T02").unwrap();
     l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
     let said = run("builder-next", &words(&["9001"]), &root, 4).stdout;
@@ -168,7 +168,7 @@ fn builder_next_passes_over_the_run_list_s_pick_the_lane_s_runner_takes() {
     let (told, root, _e, _tree) = queued("queue-next-runner");
     told.real_locks();
     let common = common_of(&root);
-    put(&root, "specs/9001-x/tasks.md", FREE_T02);
+    put(&root, "specs/open/features/9001-x/tasks.md", FREE_T02);
     let names = l7r_lane::pool_hold::run::parse("9001 T02").unwrap();
     l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
     let by = l7r_lane::tiers::By {

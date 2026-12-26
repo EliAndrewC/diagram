@@ -7,31 +7,31 @@ use super::*;
 use crate::lines::MODE;
 use crate::run::fixup::tests::{lane, of, strings};
 
-const PART: &str = "specs/461-x/archive/refuse.md";
+const PART: &str = "specs/open/features/461-x/archive/refuse.md";
 
 #[test]
 fn a_row_s_spec_files_are_its_tasks_md_and_archive_paths_alone() {
-    let lane_50 = "first-pass push-checks: /specs/464-develop-to-main-tier/archive/tasks-done/039-T168-T168.md:3: task id T168 is taken (031-T168-T168";
+    let lane_50 = "first-pass push-checks: /specs/open/features/464-develop-to-main-tier/archive/tasks-done/039-T168-T168.md:3: task id T168 is taken (031-T168-T168";
     assert_eq!(
         named(lane_50),
-        ["specs/464-develop-to-main-tier/archive/tasks-done/039-T168-T168.md"]
+        ["specs/open/features/464-develop-to-main-tier/archive/tasks-done/039-T168-T168.md"]
     );
     assert_eq!(
-        named("first-pass spec-lint: specs/465-a/tasks.md:22: a box twice; specs/465-a/tasks.md:23 too"),
-        ["specs/465-a/tasks.md"]
+        named("first-pass spec-lint: specs/open/features/465-a/tasks.md:22: a box twice; specs/open/features/465-a/tasks.md:23 too"),
+        ["specs/open/features/465-a/tasks.md"]
     );
     // a part that tasks.md rolled over into is taken as tasks.md is, and no counterpart is read after it
     assert_eq!(
         named(
-            "first-pass spec-lint: specs/465-a/tasks/01-t01-to-t09.md:4: a box twice (02-t10.md)"
+            "first-pass spec-lint: specs/open/features/465-a/tasks/01-t01-to-t09.md:4: a box twice (02-t10.md)"
         ),
-        ["specs/465-a/tasks/01-t01-to-t09.md"]
+        ["specs/open/features/465-a/tasks/01-t01-to-t09.md"]
     );
     // a plan, a spec, a bare directory or a lock name no spec file the lane takes
     for row in [
-        "first-pass plan-gate.sh: specs/465-a/plan.md: T11's stub",
-        "first-pass specs/465-a/spec.md: no Approved line",
-        "first-pass specs/465-a/archive/ is empty",
+        "first-pass plan-gate.sh: specs/open/features/465-a/plan.md: T11's stub",
+        "first-pass specs/open/features/465-a/spec.md: no Approved line",
+        "first-pass specs/open/features/465-a/archive/ is empty",
         "first-pass the clone's lock is held (pid 42)",
     ] {
         assert_eq!(named(row), Vec::<String>::new(), "{row}");
@@ -41,16 +41,16 @@ fn a_row_s_spec_files_are_its_tasks_md_and_archive_paths_alone() {
 #[test]
 fn a_row_names_its_archive_part_s_counterpart_in_the_same_directory() {
     assert_eq!(
-        named("first-pass push-checks: /specs/464-a/archive/tasks-done/039-T168-T168.md:3: task id T168 is taken (031-T168-T168.md:3) - file a task"),
+        named("first-pass push-checks: /specs/open/features/464-a/archive/tasks-done/039-T168-T168.md:3: task id T168 is taken (031-T168-T168.md:3) - file a task"),
         [
-            "specs/464-a/archive/tasks-done/039-T168-T168.md",
-            "specs/464-a/archive/tasks-done/031-T168-T168.md"
+            "specs/open/features/464-a/archive/tasks-done/039-T168-T168.md",
+            "specs/open/features/464-a/archive/tasks-done/031-T168-T168.md"
         ]
     );
     // a `tasks.md` row's parenthesis names no part
     assert_eq!(
-        named("first-pass spec-lint: specs/465-a/tasks.md:22: task id T01 is taken (line 3)"),
-        ["specs/465-a/tasks.md"]
+        named("first-pass spec-lint: specs/open/features/465-a/tasks.md:22: task id T01 is taken (line 3)"),
+        ["specs/open/features/465-a/tasks.md"]
     );
 }
 
@@ -73,13 +73,13 @@ fn a_struck_part_leaves_every_list_and_a_task_it_alone_filled() {
 #[test]
 fn a_dropped_part_the_index_does_not_list_leaves_it_unwritten() {
     let dir = TempDir::new("lane-struck-unlisted");
-    let rel = "specs/465-a/archive/index.json";
+    let rel = "specs/open/features/465-a/archive/index.json";
     let text = "{\"parts\": {\"tasks-done.md\": [\"b.md\"]}}";
     let at = dir.path().join(rel);
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();
     std::fs::write(&at, text).unwrap();
-    let a = "specs/465-a/archive/a.md".to_owned();
-    let none = "specs/465-b/archive/a.md".to_owned();
+    let a = "specs/open/features/465-a/archive/a.md".to_owned();
+    let none = "specs/open/features/465-b/archive/a.md".to_owned();
     assert!(struck(dir.path(), &[a, none]).is_empty());
     assert_eq!(std::fs::read_to_string(dir.path().join(rel)).unwrap(), text);
 }
@@ -123,11 +123,13 @@ fn rows_read_where_the_repository_shows_no_ref_take_nothing() {
 fn a_taking_whose_commit_fails_takes_nothing_and_one_made_writes_its_line() {
     let dir = TempDir::new("lane-spec-taken");
     let l = lane(dir.path());
-    let index = dir.path().join("specs/461-x/archive/index.json");
+    let index = dir
+        .path()
+        .join("specs/open/features/461-x/archive/index.json");
     std::fs::create_dir_all(index.parent().unwrap()).unwrap();
     let text = "{\"parts\": {\"t.md\": [\"a.md\", \"refuse.md\"]}}";
     std::fs::write(&index, text).unwrap();
-    let tasks = "specs/461-x/tasks.md";
+    let tasks = "specs/open/features/461-x/tasks.md";
     let t = Taking {
         staging: "s1".to_owned(),
         paths: strings(&[PART, tasks]),
@@ -172,22 +174,22 @@ fn a_prefix_s_rows_are_fixed_later_only_where_every_one_is() {
 #[test]
 fn a_path_outside_every_feature_is_no_spec_file() {
     assert!(!spec_file("rust/gate/src/lib.rs"));
-    assert!(spec_file("specs/470-x/tasks.md"));
+    assert!(spec_file("specs/open/features/470-x/tasks.md"));
 }
 
 // A path ends at any of the characters a row closes one with, and a parenthesis naming a path elsewhere is no counterpart.
 #[test]
 fn a_path_ends_at_a_row_s_punctuation_and_its_counterpart_is_a_bare_name() {
     for end in [":3", "(line 3)", ")", "; and", " and", ""] {
-        let row = format!("spec-lint: specs/465-a/tasks.md{end}");
-        assert_eq!(named(&row), ["specs/465-a/tasks.md"], "{end}");
+        let row = format!("spec-lint: specs/open/features/465-a/tasks.md{end}");
+        assert_eq!(named(&row), ["specs/open/features/465-a/tasks.md"], "{end}");
     }
-    let row = "push-checks: specs/465-a/archive/a.md:3: taken (docs/b.md:3)";
-    assert_eq!(named(row), ["specs/465-a/archive/a.md"]);
+    let row = "push-checks: specs/open/features/465-a/archive/a.md:3: taken (docs/b.md:3)";
+    assert_eq!(named(row), ["specs/open/features/465-a/archive/a.md"]);
     for none in [
-        "specs/465-a/archive/",
-        "specs/465-a/archive/tasks-done/",
-        "specs/465-a/x/tasks/01-t01-to-t09.md",
+        "specs/open/features/465-a/archive/",
+        "specs/open/features/465-a/archive/tasks-done/",
+        "specs/open/features/465-a/x/tasks/01-t01-to-t09.md",
     ] {
         assert!(!spec_file(none), "{none}");
     }
@@ -196,12 +198,12 @@ fn a_path_ends_at_a_row_s_punctuation_and_its_counterpart_is_a_bare_name() {
 #[test]
 fn two_parts_dropped_of_one_index_name_it_once() {
     let dir = TempDir::new("lane-struck-two");
-    let rel = "specs/465-a/archive/index.json";
+    let rel = "specs/open/features/465-a/archive/index.json";
     let at = dir.path().join(rel);
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();
     let text = "{\"parts\": {\"tasks-done.md\": [\"a.md\", \"b.md\", \"c.md\"]}}";
     std::fs::write(&at, text).unwrap();
-    let dropped = ["a", "b"].map(|p| format!("specs/465-a/archive/{p}.md"));
+    let dropped = ["a", "b"].map(|p| format!("specs/open/features/465-a/archive/{p}.md"));
     assert_eq!(struck(dir.path(), &dropped), [rel]);
     let left: Value = serde_json::from_str(&std::fs::read_to_string(&at).unwrap()).unwrap();
     assert_eq!(left, json!({"parts": {"tasks-done.md": ["c.md"]}}));

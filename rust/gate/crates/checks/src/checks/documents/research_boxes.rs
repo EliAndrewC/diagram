@@ -120,8 +120,7 @@ fn reads_moved(root: &Path) -> Vec<String> {
     bad
 }
 
-// The scan: every feature's ticked physical tasks and the standalone ones, in either layout of `specs/`, and the task crates' declared
-// reads.
+// The scan: every feature's ticked physical tasks, open or closed, and the standalone ones, and the task crates' declared reads.
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let mut homes: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
@@ -226,9 +225,13 @@ mod tests {
             );
         }
         let ticked = "- [x] T02 **x**\n      research: physical\n      - [x] research pass\n      - [x] source-reader confirmed\n";
-        crate::checks::tests::put(&dir, "specs/100-a/tasks.md", "- [ ] T01 **x**\n");
+        crate::checks::tests::put(
+            &dir,
+            "specs/open/features/100-a/tasks.md",
+            "- [ ] T01 **x**\n",
+        );
         assert_eq!(scan(&dir), Vec::<String>::new());
-        crate::checks::tests::put(&dir, "specs/100-a/tasks-done.md", ticked);
+        crate::checks::tests::put(&dir, "specs/open/features/100-a/tasks-done.md", ticked);
         crate::checks::tests::put(
             &dir,
             "rust/gate/crates/task/Cargo.toml",

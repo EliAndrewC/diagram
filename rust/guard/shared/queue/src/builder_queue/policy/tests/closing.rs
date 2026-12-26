@@ -7,7 +7,7 @@ use super::*;
 fn a_close_out_under_way_in_a_paperwork_tree_is_passed_over_till_the_tree_goes() {
     let (_dir, clone) = world("closing", "");
     answered(&clone);
-    let tasks = std::fs::read_dir(clone.join("specs"))
+    let tasks = std::fs::read_dir(clone.join("specs/open/features"))
         .unwrap()
         .flatten()
         .map(|d| d.path())

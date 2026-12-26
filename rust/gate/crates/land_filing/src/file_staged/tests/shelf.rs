@@ -17,11 +17,9 @@ fn row(home: &str) -> String {
     format!("{{\"file\":\"{home}/plan.md\",\"bytes\":3}}\n")
 }
 
-// The clone in the new layout, 451 open with T2 its one open box, its report written where `report` says so.
+// The clone, 451 open with T2 its one open box, its report written where `report` says so.
 fn world(tag: &str, knob: &str, report: bool) -> World {
     let w = World::new(tag, knob);
-    std::fs::create_dir_all(w.root.join("specs/open/features")).unwrap();
-    git(&w.root, &["mv", "specs/451-x", OPEN]);
     put(&w.root, &format!("{OPEN}/tasks.md"), &tasks(" "));
     put(&w.root, &format!("{OPEN}/plan.md"), "# Plan\n");
     put(&w.root, BASELINE, &row(OPEN));
@@ -29,7 +27,7 @@ fn world(tag: &str, knob: &str, report: bool) -> World {
         put(&w.root, &format!("{OPEN}/report.md"), "# Report\n");
     }
     git(&w.root, &["add", "-A"]);
-    git(&w.root, &["commit", "-qm", "the new layout"]);
+    git(&w.root, &["commit", "-qm", "451 open"]);
     for branch in [STAGING, DEVELOP] {
         git(&w.root, &["update-ref", branch, "HEAD"]);
     }

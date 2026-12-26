@@ -246,23 +246,10 @@ fn an_item_12_ends_at_an_html_comment() {
 // Asserts PLAN_LINTED_BEFORE_REVIEW.deferral_formed and PLAN_LINTED_BEFORE_REVIEW.deferral_open.
 #[test]
 fn a_deferral_filed_in_a_successor_feature_is_read_from_its_tasks() {
-    // the flat layout, the new one, and a tree with one half moved
-    for (own, next, shut) in [
-        ("", "", ""),
-        ("open/features", "open/features", "closed/features"),
-        ("", "open/features", "closed/features"),
-    ] {
-        read_from_its_tasks(own, next, shut);
-    }
-}
-
-// The case above, each feature standing in its folder under `specs/`.
-fn read_from_its_tasks(own: &str, next: &str, shut: &str) {
     let root = scratch("deferral-successor");
-    let specs = root.join("specs");
-    let own = specs.join(own).join("477-capped");
-    let next = specs.join(next).join("489-followups");
-    let shut = specs.join(shut).join("476-closed");
+    let own = root.join("specs/open/features/477-capped");
+    let next = root.join("specs/open/features/489-followups");
+    let shut = root.join("specs/closed/features/476-closed");
     for (dir, tasks) in [
         (&own, "- [ ] T750 the close\n- [x] T700 ticked\n"),
         (
@@ -280,7 +267,7 @@ fn read_from_its_tasks(own: &str, next: &str, shut: &str) {
     )
     .unwrap();
     std::fs::write(
-        specs.join("task-map.tsv"),
+        root.join(l7r_records::features::moved::MAP),
         "476 T241\t489 T07\t2026-12-16\n",
     )
     .unwrap();
@@ -351,7 +338,7 @@ fn a_deferral_to_the_closed_folder_or_a_shared_number_is_refused() {
     for d in [
         "open/features/477-capped",
         "closed/features/476-shut",
-        "196-a",
+        "open/features/196-a",
         "open/features/196-b",
     ] {
         let dir = root.join("specs").join(d);
@@ -385,11 +372,11 @@ fn a_deferral_to_a_standalone_task_and_from_one_is_read() {
         std::fs::create_dir_all(p.parent().unwrap()).unwrap();
         std::fs::write(p, text).unwrap();
     };
-    let own = |id: &str| format!("---\nid: {id}\ntitle: own\n---\n");
-    put("specs/498-x/tasks.md", "- [ ] T1 one\n");
+    let own = |id: &str| format!("---\nid: {id}\ntitle: own\ntype: Lane\n---\n");
+    put("specs/open/features/498-x/tasks.md", "- [ ] T1 one\n");
     put("specs/open/standalone-tasks/S2.md", &own("S2"));
     put("specs/closed/standalone-tasks/S3.md", &own("S3"));
-    let feature = boxes(&dir.join("specs/498-x"));
+    let feature = boxes(&dir.join("specs/open/features/498-x"));
     let state = |b: &Boxes, id: &str| b.state(&b.canon(id));
     assert_eq!(state(&feature, "S2"), Ok(true));
     assert_eq!(state(&feature, "S3"), Ok(false));
@@ -406,7 +393,7 @@ fn a_deferral_to_a_standalone_task_and_from_one_is_read() {
 fn a_deferral_filed_as_a_task_now_standalone_is_read_from_its_file() {
     let root = scratch("deferral-standalone");
     let (own, alone) = (
-        root.join("specs/477-capped"),
+        root.join("specs/open/features/477-capped"),
         root.join("specs/open/standalone-tasks"),
     );
     for d in [&own, &alone] {

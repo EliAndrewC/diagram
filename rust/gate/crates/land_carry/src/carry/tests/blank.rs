@@ -6,7 +6,7 @@ use super::super::sections;
 use super::{as_a_line, at_builder, commit, git, layout};
 use crate::held::{asked, repo, QUICK};
 
-const PLAN: &str = "specs/451-x/plan.md";
+const PLAN: &str = "specs/open/features/451-x/plan.md";
 
 // The plan ends in its last section and a blank line. The clone holds a task as a line and a section at the plan's end while
 // `staging` fills in the last section. `staging` then takes the clone's filing by section in a commit of its own, not a merge with

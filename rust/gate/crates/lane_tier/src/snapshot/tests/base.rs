@@ -104,7 +104,12 @@ fn a_suite_s_red_of_develop_s_own_is_filed_by_its_name() {
 #[test]
 fn the_change_after_a_filing_that_took_develop_s_answer_is_not_ejected() {
     let w = broken("base-filing");
-    hand(&w, "T02", &[("specs/77-x/note.md", "n\n")], &[]);
+    hand(
+        &w,
+        "T02",
+        &[("specs/open/features/77-x/note.md", "n\n")],
+        &[],
+    );
     hand(&w, "T03", &[("a.txt", "1\n")], &[]);
     hand(&w, "T04", &[("b.txt", "1\n")], &[]);
     said_step(&w, &["rust-test"], &silent(&["broken.txt"]));

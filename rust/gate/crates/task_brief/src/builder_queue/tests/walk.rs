@@ -19,7 +19,7 @@ fn builder_next_asks_where_the_branches_stand_as_often_for_many_features_as_for_
     // enough features that their files are read over one listing of the spec root, as the repository's are
     let asked = |features: usize| {
         for n in 0..features {
-            let dir = format!("specs/{}-x", 9001 + n);
+            let dir = format!("specs/open/features/{}-x", 9001 + n);
             put(&root, &format!("{dir}/tasks.md"), "- [ ] T01 open\n");
             put(&root, &format!("{dir}/spec.md"), OPEN_SPEC);
         }
@@ -51,19 +51,27 @@ fn builder_next_asks_where_the_branches_stand_as_often_for_many_features_as_for_
 fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
     let (_dir, root) = layout_world("queue-walk");
     let file = |fix: &str| {
-        put(&root, "specs/9001-x/tasks.md", "- [ ] T01 open\n");
-        put(&root, "specs/9002-y/tasks.md", fix);
+        put(
+            &root,
+            "specs/open/features/9001-x/tasks.md",
+            "- [ ] T01 open\n",
+        );
+        put(&root, "specs/open/features/9002-y/tasks.md", fix);
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "tasks"]);
         git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
         git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     };
     for dir in ["9001-x", "9002-y"] {
-        put(&root, &format!("specs/{dir}/spec.md"), OPEN_SPEC);
+        put(
+            &root,
+            &format!("specs/open/features/{dir}/spec.md"),
+            OPEN_SPEC,
+        );
     }
     put(
         &root,
-        "specs/9002-y/arbiter.jsonl",
+        "specs/open/features/9002-y/arbiter.jsonl",
         "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"end the attempt\"}\n",
     );
     file("- [ ] T02 the round arbiter's fix (ask:x-stuck)\n");
@@ -82,7 +90,7 @@ fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
     let said = next(0);
     assert!(
         said.starts_with(
-            "builder-next: 9002 T02, open in specs/9002-y/tasks.md, the scheduling policy's pick"
+            "builder-next: 9002 T02, open in specs/open/features/9002-y/tasks.md, the scheduling policy's pick"
         ),
         "{said}"
     );
@@ -98,7 +106,7 @@ fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
     file("- [ ] T02 open\n");
     let said = next(0);
     assert!(
-        said.starts_with("builder-next: 9001 T01, open in specs/9001-x/tasks.md"),
+        said.starts_with("builder-next: 9001 T01, open in specs/open/features/9001-x/tasks.md"),
         "{said}"
     );
     assert!(!said.contains("SCHED_OK"), "{said}");
@@ -112,8 +120,12 @@ fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
 #[test]
 fn while_every_take_is_refused_for_the_clone_s_own_commits_no_pick_is_named() {
     let (_dir, root) = layout_world("queue-clone-refused");
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 open\n");
-    put(&root, "specs/9001-x/spec.md", OPEN_SPEC);
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [ ] T01 open\n",
+    );
+    put(&root, "specs/open/features/9001-x/spec.md", OPEN_SPEC);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "tasks"]);
     git(&root, &["update-ref", "refs/heads/staging", "HEAD~1"]);

@@ -198,7 +198,7 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     let d = world("file-tags");
     let at = d.to_string_lossy().into_owned();
     l7r_text::env::set("L7R_OWED_NOW", "86400");
-    let dir = d.join("specs/461-landing-lane");
+    let dir = d.join("specs/open/features/461-landing-lane");
     std::fs::create_dir_all(&dir).unwrap();
     let tasks = "# Tasks\n\n- [ ] T89 restart with lane-stop\n- [ ] T90 [P] [blocking] the lane is down\n- [ ] T91 [perf] [bugfix] faster\n- [x] T92 done already\n";
     std::fs::write(dir.join("tasks.md"), tasks).unwrap();
@@ -210,7 +210,7 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
         "461 T89",
     ]);
     assert_eq!(code, 0);
-    assert!(out.starts_with("promise ruled FILE: restart, never kill\n461 T89 tagged [bugfix] in specs/461-landing-lane/tasks.md"), "{out}");
+    assert!(out.starts_with("promise ruled FILE: restart, never kill\n461 T89 tagged [bugfix] in specs/open/features/461-landing-lane/tasks.md"), "{out}");
     let now = std::fs::read_to_string(dir.join("tasks.md")).unwrap();
     let tagged = "- [ ] T89 [bugfix] restart with lane-stop\n";
     assert!(now.contains(tagged), "{now}");
@@ -229,7 +229,7 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     let open = d.join("specs/open/features");
     std::fs::create_dir_all(&open).unwrap();
     let dir = open.join("461-landing-lane");
-    std::fs::rename(d.join("specs/461-landing-lane"), &dir).unwrap();
+    std::fs::rename(d.join("specs/open/features/461-landing-lane"), &dir).unwrap();
     std::fs::write(dir.join("tasks.md"), tasks).unwrap();
     let (out, _, code) = run(&["promise-ruled", &at, "FILE", "x y", "461 T89"]);
     assert_eq!(code, 0);
@@ -499,9 +499,13 @@ fn the_soft_cap_s_pause_names_a_due_item_once() {
 fn a_file_ruling_ranks_a_task_that_is_a_file_of_its_own() {
     let d = world("rank-file");
     let at = d.display().to_string();
-    let tasks = d.join("specs/461-landing-lane/tasks");
+    let tasks = d.join("specs/open/features/461-landing-lane/tasks");
     std::fs::create_dir_all(tasks.join("closed")).unwrap();
-    std::fs::write(d.join("specs/461-landing-lane/tasks.md"), "# Tasks\n").unwrap();
+    std::fs::write(
+        d.join("specs/open/features/461-landing-lane/tasks.md"),
+        "# Tasks\n",
+    )
+    .unwrap();
     let own = |id: &str| format!("---\nid: F461.{id}\ntitle: a step\n---\n\nWhy.\n");
     std::fs::write(tasks.join("F461.T89.md"), own("T89")).unwrap();
     std::fs::write(tasks.join("closed/F461.T90.md"), own("T90")).unwrap();
@@ -511,7 +515,7 @@ fn a_file_ruling_ranks_a_task_that_is_a_file_of_its_own() {
         (format!("{out}{err}"), code)
     };
     let (said, code) = ruled("T89");
-    let told = "461 T89 tagged [bugfix] in specs/461-landing-lane/tasks/F461.T89.md";
+    let told = "461 T89 tagged [bugfix] in specs/open/features/461-landing-lane/tasks/F461.T89.md";
     assert!(code == 0 && said.contains(told), "{said}");
     let text = std::fs::read_to_string(tasks.join("F461.T89.md")).unwrap();
     assert!(text.contains("title: a step\nbugfix: yes\n---\n"), "{text}");
@@ -537,7 +541,7 @@ fn the_prompt_leaves_out_a_trigger_whose_task_is_ticked_on_staging() {
         let said = l7r_os::tool::ask(&d, "git", &[&who[..], args].concat(), "");
         assert!(said.ok(), "{}", said.err);
     };
-    let dir = d.join("specs/500-next");
+    let dir = d.join("specs/open/features/500-next");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("tasks.md"), "- [x] T1 a\n- [ ] T2 b\n").unwrap();
     git(&["init", "-q"]);

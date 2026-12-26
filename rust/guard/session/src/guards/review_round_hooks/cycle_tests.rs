@@ -30,7 +30,7 @@ fn round_two() -> String {
     l7r_os::log::quiet();
     let held = l7r_os::tempdir::TempDir::new("guard-round-cycle");
     let dir = held.canonicalize().unwrap();
-    let feat = dir.join("specs/301-x");
+    let feat = dir.join("specs/open/features/301-x");
     let sub = dir.join("sess/subagents");
     std::fs::create_dir_all(&feat).unwrap();
     std::fs::create_dir_all(&sub).unwrap();
@@ -46,7 +46,8 @@ fn round_two() -> String {
         let input = json!({"session_id": "t", "transcript_path": transcript, "tool_input": {"subagent_type": "spec-fidelity", "prompt": prompt, "description": "x"}});
         super::tests::passed(verdict(&input, "Agent", &dir.to_string_lossy(), &ctx).unwrap())
     };
-    let first = "MODE 2: SPECIFICATION REVIEW of feature specs/301-x, the first plan.";
+    let first =
+        "MODE 2: SPECIFICATION REVIEW of feature specs/open/features/301-x, the first plan.";
     send(&format!(
         "{first} REVIEW_ROUND_OK=\"a new plan never read\""
     ));
@@ -58,11 +59,13 @@ fn round_two() -> String {
         "D1 narrows FR-001.\n\nCHANGES REQUIRED",
         1000,
     );
-    let cycle = "Feature 301 in the tree: its first plan, specs/301-x.";
+    let cycle = "Feature 301 in the tree: its first plan, specs/open/features/301-x.";
     let said = "spec-cycle 301: FAITHFUL at round 3, abc1234";
     agent(&sub, "agent-cycle", "spec-cycle", cycle, said, 2000);
     std::fs::write(feat.join("plan.md"), "# Plan\n\nD1 stands, FR-001 kept.\n").unwrap();
-    let o = send("MODE 2: SPECIFICATION REVIEW of feature specs/301-x, plan round 1 applied.");
+    let o = send(
+        "MODE 2: SPECIFICATION REVIEW of feature specs/open/features/301-x, plan round 1 applied.",
+    );
     super::tests::rewritten(&o)["prompt"]
         .as_str()
         .unwrap()

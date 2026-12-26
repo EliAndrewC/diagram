@@ -13,9 +13,9 @@ fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
     let d = l7r_os::tempdir::TempDir::new(&format!("guard-defer-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     for (dir, tasks) in [
-        ("specs/461-landing-lane", "- [ ] T58 [bugfix] [kind: local/tooling] a lane bug\n- [ ] T90 [blocking] [bugfix] [kind: local/tooling] the lane is down\n- [x] T91 done\n- [ ] T95 [bugfix] [kind: local/tooling] briefed\n"),
-        ("specs/464-tiers", "- [ ] T58 [P] [bugfix] [kind: local/tooling] lane-stop stops the wrong runner\n- [ ] T89 [bugfix] [kind: local/tooling] restart rule\n"),
-        ("specs/462-other", "- [ ] T7 [bugfix] [kind: local/map] a road\n- [ ] T8 [kind: local/tooling] a new tool\n- [ ] T9 [bugfix] of no kind\n"),
+        ("specs/open/features/461-landing-lane", "- [ ] T58 [bugfix] [kind: local/tooling] a lane bug\n- [ ] T90 [blocking] [bugfix] [kind: local/tooling] the lane is down\n- [x] T91 done\n- [ ] T95 [bugfix] [kind: local/tooling] briefed\n"),
+        ("specs/open/features/464-tiers", "- [ ] T58 [P] [bugfix] [kind: local/tooling] lane-stop stops the wrong runner\n- [ ] T89 [bugfix] [kind: local/tooling] restart rule\n"),
+        ("specs/open/features/462-other", "- [ ] T7 [bugfix] [kind: local/map] a road\n- [ ] T8 [kind: local/tooling] a new tool\n- [ ] T9 [bugfix] of no kind\n"),
     ] {
         std::fs::create_dir_all(d.join(dir)).unwrap();
         std::fs::write(d.join(dir).join("tasks.md"), tasks).unwrap();
@@ -55,7 +55,7 @@ fn a_deferred_open_defect_is_held() {
     }
     let got = stop(&d, "T58 should be fixed soon.").unwrap();
     assert!(got.contains("461 T58") && got.contains("464 T58"), "{got}");
-    assert!(got.contains("specs/464-tiers/tasks.md"), "{got}");
+    assert!(got.contains("specs/open/features/464-tiers/tasks.md"),);
     // the rank is a command, never a hand edit of the box
     let both = got.contains("make task-tag F=461 T=T58 TAG=blocking")
         && got.contains("make task-tag F=464 T=T58 TAG=blocking");
@@ -142,15 +142,15 @@ fn a_task_built_and_on_main_or_staging_is_not_deferred() {
     l7r_os::log::quiet();
     let d = l7r_os::tempdir::TempDir::new("guard-defer-landed");
     git(&d, &["init", "-q", "-b", "main"]);
-    std::fs::create_dir_all(d.join("specs/461-landing-lane")).unwrap();
-    std::fs::create_dir_all(d.join("specs/464-tiers")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/461-landing-lane")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/464-tiers")).unwrap();
     std::fs::write(
-        d.join("specs/461-landing-lane/tasks.md"),
+        d.join("specs/open/features/461-landing-lane/tasks.md"),
         "- [ ] T237 [bugfix] [kind: local/tooling] on main\n- [ ] T92 [bugfix] [kind: local/tooling] a done ref on staging\n- [ ] T58 [bugfix] [kind: local/tooling] built, on no branch\n- [ ] T59 [bugfix] [kind: local/tooling] never built\n",
     )
     .unwrap();
     std::fs::write(
-        d.join("specs/464-tiers/tasks.md"),
+        d.join("specs/open/features/464-tiers/tasks.md"),
         "- [ ] T124 [bugfix] [kind: local/tooling] on staging\n",
     )
     .unwrap();
@@ -195,9 +195,9 @@ fn in_the_develop_branch_layout_the_registry_and_log_are_the_checkout_s() {
     let base = l7r_os::tempdir::TempDir::new("guard-defer-layout");
     let (checkout, coord) = l7r_os::testkit::held_linked_worktree(&base);
     let common = checkout.join(".git");
-    std::fs::create_dir_all(coord.join("specs/461-landing-lane")).unwrap();
+    std::fs::create_dir_all(coord.join("specs/open/features/461-landing-lane")).unwrap();
     std::fs::write(
-        coord.join("specs/461-landing-lane/tasks.md"),
+        coord.join("specs/open/features/461-landing-lane/tasks.md"),
         "- [ ] T58 [bugfix] [kind: local/tooling] a lane bug\n- [ ] T95 [bugfix] [kind: local/tooling] briefed\n- [ ] T237 [bugfix] [kind: local/tooling] on main\n",
     )
     .unwrap();
@@ -236,15 +236,15 @@ fn a_task_kept_on_its_task_branch_on_staging_is_not_deferred() {
     l7r_os::log::quiet();
     let d = l7r_os::tempdir::TempDir::new("guard-defer-branch");
     git(&d, &["init", "-q", "-b", "main"]);
-    std::fs::create_dir_all(d.join("specs/461-landing-lane")).unwrap();
-    std::fs::create_dir_all(d.join("specs/464-tiers")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/461-landing-lane")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/464-tiers")).unwrap();
     std::fs::write(
-        d.join("specs/461-landing-lane/tasks.md"),
+        d.join("specs/open/features/461-landing-lane/tasks.md"),
         "- [ ] T92 [bugfix] [kind: local/tooling] on a branch on staging\n- [ ] T93 [bugfix] [kind: local/tooling] beside it\n- [ ] T58 [bugfix] [kind: local/tooling] on a branch off staging\n",
     )
     .unwrap();
     std::fs::write(
-        d.join("specs/464-tiers/tasks.md"),
+        d.join("specs/open/features/464-tiers/tasks.md"),
         "- [ ] T124 [bugfix] [kind: local/tooling] beside it\n",
     )
     .unwrap();
@@ -271,7 +271,7 @@ fn a_deferral_is_held_where_its_feature_moved() {
     let d = world("moved");
     let open = d.join("specs/open/features");
     std::fs::create_dir_all(&open).unwrap();
-    let from = d.join("specs/461-landing-lane");
+    let from = d.join("specs/open/features/461-landing-lane");
     std::fs::rename(from, open.join("461-landing-lane")).unwrap();
     let got = stop(&d, "461 T58 should be fixed soon.").unwrap();
     assert!(got.contains("461 T58"), "{got}");

@@ -46,7 +46,7 @@ fn hold(todo: &[&HandIn], due: &[Owed], flight: &[&str]) -> (Vec<(usize, String)
             LANDUSE.to_owned(),
         ],
         "498" => vec![PAGE.to_owned()],
-        _ => vec!["specs/497-x/tasks.md".to_owned()],
+        _ => vec!["specs/open/features/497-x/tasks.md".to_owned()],
     };
     let owed_of = |f: &[String]| {
         readings.set(readings.get() + 1);
@@ -87,7 +87,7 @@ fn a_change_whose_claims_are_owed_is_held_before_the_gate() {
     let all = vec![
         LANDUSE.to_owned(),
         CREEKS.to_owned(),
-        "specs/497-x/tasks.md".to_owned(),
+        "specs/open/features/497-x/tasks.md".to_owned(),
     ];
     assert_eq!(asked, all);
 }

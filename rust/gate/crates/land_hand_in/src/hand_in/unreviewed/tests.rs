@@ -5,7 +5,7 @@ use l7r_gate_core::ci::fixtures::{git, held_repo, put};
 
 use super::notice;
 
-const TASKS: &str = "specs/476-x/tasks.md";
+const TASKS: &str = "specs/open/features/476-x/tasks.md";
 
 // A repository at review-tier `builder` holding feature 476, its T04 ticked and T05 open, with no plan review: its root, and the
 // base commit.
@@ -15,7 +15,7 @@ fn world() -> (l7r_os::tempdir::TempDir, String) {
     put(&root, l7r_lane_facts::switches::FILE, &record.to_string());
     put(
         &root,
-        "specs/476-x/plan.md",
+        "specs/open/features/476-x/plan.md",
         "# plan\n\n## T05 the bath\n\n- by the kitchen\n",
     );
     put(
@@ -41,7 +41,7 @@ fn told(tasks: &str) -> String {
 // Would catch the notice left unsaid, or saying the gate holds the batch where it asks no review, or naming no bundle where it does.
 #[test]
 fn a_feature_with_no_plan_review_the_work_changes_is_told_with_what_the_gate_will_do() {
-    let head = "hand-in: NOTICE (a flag, not a refusal - the work is handed in): specs/476-x has no plan review and this work changes it; ";
+    let head = "hand-in: NOTICE (a flag, not a refusal - the work is handed in): specs/open/features/476-x has no plan review and this work changes it; ";
     let held = told("# Tasks\n\n- [x] T04 the drain\n- [x] T05 once R0 lands: the bath\n");
     let bundle = held.starts_with(head) && held.ends_with("make plan-delta F=476\n");
     let refused = held.contains("the plan gate will refuse the batch carrying it (");

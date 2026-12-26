@@ -117,9 +117,11 @@ mod tests {
     // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
     #[test]
     fn a_rolled_over_tasks_md_s_part_is_kept() {
-        assert!(kept_path("specs/477-x/tasks/01-t01-to-t31.md"));
-        assert!(!kept_path("specs/477-x/tasks/index.json"));
-        assert!(!kept_path("specs/477-x/plan/01-t01.md"));
+        assert!(kept_path(
+            "specs/open/features/477-x/tasks/01-t01-to-t31.md"
+        ));
+        assert!(!kept_path("specs/open/features/477-x/tasks/index.json"));
+        assert!(!kept_path("specs/open/features/477-x/plan/01-t01.md"));
         // where the feature stands under `specs/open/` or `specs/closed/` too
         assert!(kept_path("specs/open/features/477-x/tasks.md"));
         assert!(kept_path("specs/closed/features/477-x/tasks/01-t01.md"));
@@ -216,11 +218,11 @@ mod tests {
             assert!(kept_path(rel), "{rel}");
         }
         for rel in [
-            "specs/485-x/queue.json",
-            "specs/485-x/gm-review.jsonl",
+            "specs/open/features/485-x/queue.json",
+            "specs/open/features/485-x/gm-review.jsonl",
             // a filing names a ruling line and leaves it, since `make arbiter-ask` records it
-            "specs/495-x/arbiter.jsonl",
-            "specs/485-x/plan/tasks.md",
+            "specs/open/features/495-x/arbiter.jsonl",
+            "specs/open/features/485-x/plan/tasks.md",
             "tasks.md",
             "docs/process/audits/other-trials.md",
             "docs/process/audits/other-trials/500-T58.md",
@@ -257,8 +259,8 @@ mod tests {
     #[test]
     fn the_kept_files_and_nothing_beside_them() {
         for rel in [
-            "specs/462-x/tasks.md",
-            "specs/346-y/request.md",
+            "specs/open/features/462-x/tasks.md",
+            "specs/open/features/346-y/request.md",
             "docs/process/reviewer-notes.md",
             ".tooling/logs/review-ledger/2026-12.md",
             ".tooling/logs/review-ledger/2026-12-2.md",
@@ -266,16 +268,16 @@ mod tests {
             "docs/process/coverage-rulings.jsonl",
             "docs/process/reviewer-notes/part-1.md",
             "docs/process/reviewer-notes/part-12.md",
-            "specs/483-x/request/01-the-question-2026-12-07.md",
+            "specs/open/features/483-x/request/01-the-question-2026-12-07.md",
         ] {
             assert!(kept_path(rel), "{rel}");
         }
         for rel in [
-            "specs/346-y/spec.md",
-            "specs/346-y/plan.md",
-            "specs/462-x/contracts/tasks.md",
-            "specs/483-x/request/index.json",
-            "specs/450-x/port-talk-gm-goal.md",
+            "specs/open/features/346-y/spec.md",
+            "specs/open/features/346-y/plan.md",
+            "specs/open/features/462-x/contracts/tasks.md",
+            "specs/open/features/483-x/request/index.json",
+            "specs/open/features/450-x/port-talk-gm-goal.md",
             "docs/process/other.md",
             "docs/process/coverage-sources.md",
             "docs/process/coverage-sources/part-1.md",

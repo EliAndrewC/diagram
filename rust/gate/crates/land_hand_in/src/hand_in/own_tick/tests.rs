@@ -54,7 +54,11 @@ fn a_task_named_twice_is_ticked_once() {
 #[test]
 fn a_number_naming_two_directories_is_refused_and_one_naming_none_is_said() {
     let dir = l7r_os::tempdir::TempDir::new("own-tick-dirs");
-    for d in ["specs/9001-a", "specs/9001-b", "specs/9002-c"] {
+    for d in [
+        "specs/open/features/9001-a",
+        "specs/open/features/9001-b",
+        "specs/open/features/9002-c",
+    ] {
         std::fs::create_dir_all(dir.path().join(d)).unwrap();
     }
     // neither reaches the report's writer: the real one stands in
@@ -87,7 +91,7 @@ fn a_number_naming_two_directories_is_refused_and_one_naming_none_is_said() {
 #[test]
 fn a_report_the_closing_ticks_cannot_write_refuses_them() {
     let dir = l7r_os::tempdir::TempDir::new("own-tick-report");
-    let d = dir.path().join("specs/9001-x");
+    let d = dir.path().join("specs/open/features/9001-x");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(d.join("tasks.md"), "# Tasks\n\n- [ ] T01 one\n").unwrap();
     let refused = |_: &std::path::Path, _: &str| Err("no ledger rows\n".to_owned());
@@ -111,7 +115,7 @@ fn a_report_the_closing_ticks_cannot_write_refuses_them() {
 #[test]
 fn a_tick_refused_refuses_them_with_its_words() {
     let dir = l7r_os::tempdir::TempDir::new("own-tick-refused");
-    let d = dir.path().join("specs/9001-x");
+    let d = dir.path().join("specs/open/features/9001-x");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(d.join("tasks.md"), "# Tasks\n\n- [ ] T01 one\n").unwrap();
     let write =

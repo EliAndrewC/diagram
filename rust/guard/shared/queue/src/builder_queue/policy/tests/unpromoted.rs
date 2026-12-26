@@ -6,7 +6,7 @@ use super::*;
 
 use crate::testkit::git;
 
-const TASKS: &str = "specs/461-landing-lane/tasks.md";
+const TASKS: &str = "specs/open/features/461-landing-lane/tasks.md";
 
 // The clone's specs committed and `develop` there, then `lines` appended to 461's tasks.md in a commit of `subject`, `staging`
 // moved onto it; the tiers at `hand-in-base` `staged` and `start-base` `start`.

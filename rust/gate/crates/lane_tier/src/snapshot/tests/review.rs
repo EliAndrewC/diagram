@@ -304,7 +304,7 @@ fn two_findings_on_one_change_eject_it_once_and_a_chain_with_nothing_to_review_o
 // stopped at it; the promotion tried again names the review.
 #[test]
 fn a_held_green_that_cannot_merge_with_a_filing_ends_its_hold_and_is_kept() {
-    const NOTE: &str = "specs/451-x/note.md";
+    const NOTE: &str = "specs/open/features/451-x/note.md";
     let w = World::new("check-review-kept");
     staged_to_develop(&w);
     let m = green();

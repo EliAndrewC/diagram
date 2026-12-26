@@ -18,11 +18,11 @@ fn a_builder_s_repair_section_is_read_from_its_own_tree() {
     let settled: Vec<Value> = vec![r("CLEAR", &own), r("CLEAR", &own)];
     let doc = json!({ "block_reviews": settled }).to_string();
     for d in [&*clone, &*pool] {
-        l7r_records::features::testkit::review(&d.join("specs/301-x"), &doc);
+        l7r_records::features::testkit::review(&d.join("specs/open/features/301-x"), &doc);
     }
     let rep = "### T76 repair r560 (integrate: five paths in conflict)";
     std::fs::write(
-        pool.join("specs/301-x/plan.md"),
+        pool.join("specs/open/features/301-x/plan.md"),
         format!("# Plan\n\n{rep}\n\nThe merge.\n"),
     )
     .unwrap();
@@ -39,7 +39,7 @@ fn a_builder_s_repair_section_is_read_from_its_own_tree() {
     // From the coordinator's own tree, which holds no repair: T76's two rounds hold the third.
     assert_eq!(at(&clone), "plan-round-cap");
     // a tree without the feature's directory: the clone's is counted
-    std::fs::remove_dir_all(pool.join("specs/301-x")).unwrap();
+    std::fs::remove_dir_all(pool.join("specs/open/features/301-x")).unwrap();
     assert_eq!(at(&pool), "plan-round-cap");
 }
 
@@ -55,7 +55,7 @@ fn a_repair_section_is_read_from_the_tree_its_bundle_was_built_from() {
     let first = "### T40 repair r635 (main's r633 and T40's split)";
     let second = "### T40 repair r637 (main's r636 and T40's split)";
     let write = |d: &std::path::Path, rows: &[Value], plan: &str| {
-        let dir = d.join("specs/301-x");
+        let dir = d.join("specs/open/features/301-x");
         let doc = json!({ "block_reviews": rows }).to_string();
         l7r_records::features::testkit::review(&dir, doc);
         std::fs::write(dir.join("plan.md"), format!("# Plan\n\n{plan}")).unwrap();
@@ -100,7 +100,7 @@ fn a_spec_of_the_new_layout_is_its_feature_s() {
     let c = plain(&d);
     std::fs::create_dir_all(d.join("specs/open/features")).unwrap();
     let to = "specs/open/features/301-x";
-    std::fs::rename(d.join("specs/301-x"), d.join(to)).unwrap();
+    std::fs::rename(d.join("specs/open/features/301-x"), d.join(to)).unwrap();
     let prompt = format!("MODE 2: review {to}/spec.md");
     let o = super::tests::spec(&prompt, &d, &c);
     assert_ne!(o.rule, "no-feature");
@@ -112,7 +112,7 @@ fn a_spec_of_the_new_layout_is_its_feature_s() {
 #[test]
 fn the_rounds_are_counted_from_the_record_outside_git() {
     let d = world("planoutside");
-    let dir = d.join("specs/301-x");
+    let dir = d.join("specs/open/features/301-x");
     let r = json!({"verdict": "BLOCKED", "blocks": ["### T14 D"]});
     let one = json!({ "block_reviews": [r] }).to_string();
     l7r_records::features::testkit::review(&dir, one);

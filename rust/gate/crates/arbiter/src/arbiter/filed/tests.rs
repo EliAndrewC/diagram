@@ -8,7 +8,7 @@ use l7r_text::builder_pool::{self, Tree, COORDINATOR};
 
 use super::{filed_by, row_filed};
 
-const ROW: &str = "specs/491-x/arbiter.jsonl";
+const ROW: &str = "specs/open/features/491-x/arbiter.jsonl";
 
 fn git(dir: &Path, args: &[&str]) {
     let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
@@ -88,7 +88,7 @@ fn gate(at: &Path, said: &str, code: i32) -> PathBuf {
 #[test]
 fn a_ruling_s_row_in_the_coordinator_s_tree_is_filed_at_once() {
     let d = world("staged", "staged");
-    let feature = d.join("specs/491-x");
+    let feature = d.join("specs/open/features/491-x");
     let scratch = d
         .parent()
         .unwrap()
@@ -130,14 +130,19 @@ fn a_ruling_s_row_in_the_coordinator_s_tree_is_filed_at_once() {
     let o = world("origin", "origin");
     write(&o, ROW, "{}\n{\"trigger\": \"ask:x\"}\n");
     assert_eq!(
-        filed_by(&o.join("specs/491-x"), &o, "ask:x", &gate(&scratch, "x", 0)),
+        filed_by(
+            &o.join("specs/open/features/491-x"),
+            &o,
+            "ask:x",
+            &gate(&scratch, "x", 0)
+        ),
         (String::new(), 0)
     );
     let main = o.parent().unwrap().parent().unwrap().to_path_buf();
     write(&main, ROW, "{}\n{\"trigger\": \"ask:x\"}\n");
     assert_eq!(
         filed_by(
-            &main.join("specs/491-x"),
+            &main.join("specs/open/features/491-x"),
             &main,
             "ask:x",
             &gate(&scratch, "x", 0)
@@ -172,7 +177,7 @@ fn a_ruling_s_commit_leaves_the_session_s_half_made_edits() {
     git(&d, &["add", "docs/a.md"]);
     write(&d, ROW, "{}\n{\"trigger\": \"ask:x\"}\n");
     let gate = gate(&d.join("../.."), "file-staged: 1 commit(s) filed", 0);
-    let (got, code) = filed_by(&d.join("specs/491-x"), &d, "ask:x", &gate);
+    let (got, code) = filed_by(&d.join("specs/open/features/491-x"), &d, "ask:x", &gate);
     assert!(code == 0 && got.contains("its row filed onto staging"));
     assert_eq!(
         out(&d, &["show", "--format=%s", "--name-only", "HEAD"]),
@@ -206,7 +211,12 @@ fn a_row_not_committed_is_said_and_not_filed() {
     std::fs::write(d.join("../../.git/worktrees/coordinator/index.lock"), "").unwrap();
     write(&d, ROW, "{}\n{\"trigger\": \"ask:x\"}\n");
     let at = d.join("../..");
-    let (got, code) = filed_by(&d.join("specs/491-x"), &d, "ask:x", &gate(&at, "x", 0));
+    let (got, code) = filed_by(
+        &d.join("specs/open/features/491-x"),
+        &d,
+        "ask:x",
+        &gate(&at, "x", 0),
+    );
     let why = "written but NOT committed (fatal: Unable to create '";
     assert!(code == 1 && got.contains(why), "{got}");
     assert!(got.contains(&format!("make file-staged MSG=\"arbiter: the ruling on ask:x recorded (499 T82)\" FILES=\"{ROW}\"")), "{got}");
@@ -223,7 +233,7 @@ fn a_ruling_whose_filing_is_refused_is_kept_past_the_next_checkout() {
     let d = world("refused", "staged");
     let at = d.join("../..");
     write(&d, ROW, "{}\n{\"trigger\": \"ask:x\"}\n");
-    let feature = d.join("specs/491-x");
+    let feature = d.join("specs/open/features/491-x");
     let (got, code) = filed_by(&feature, &d, "ask:x", &gate(&at, "refused", 1));
     assert!(code == 1 && got.contains("never record it again"), "{got}");
     let made = out(&d, &["rev-parse", "HEAD"]).trim().to_owned();
@@ -253,7 +263,7 @@ fn a_ruling_in_a_task_s_file_is_filed_unless_the_file_is_being_edited() {
     const SUBJECT: &str = "specs/open/standalone-tasks/rulings/red-gate.jsonl";
     let d = world("task", "staged");
     let home = d.join("specs/open/standalone-tasks");
-    let own = "---\nid: S5\ntitle: a\n---\n\nWhy.\n";
+    let own = "---\nid: S5\ntitle: a\ntype: Lane\n---\n\nWhy.\n";
     let ruled = "\n## Rulings\n\n```jsonl\n{\"trigger\": \"ask:S5\"}\n```\n";
     write(&d, TASK, own);
     git(&d, &["add", "-A"]);

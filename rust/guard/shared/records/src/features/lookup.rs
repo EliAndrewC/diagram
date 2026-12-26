@@ -1,10 +1,7 @@
-// THE ONE LOOKUP: a feature or a task found by its number wherever it stands, so no reader builds a path under the spec root. It
-// reads both layouts at once, since a tree may hold one half moved:
-//
-// - the flat layout: every feature a directory of the spec root, its tasks lines of `tasks.md`, of its rolled-over parts and of the
-//   archive;
-// - the new layout: `open/` and `closed/`, each with `features/` and `standalone-tasks/`, a task one file - `S123.md`, or
-//   `F498.T06.md` in its feature's `tasks/` or `tasks/closed/`.
+// THE ONE LOOKUP: a feature or a task found by its number wherever it stands, so no reader builds a path under the spec root. The spec
+// root holds `open/` and `closed/`, each with `features/` and `standalone-tasks/`, a task one file - `S123.md`, or `F498.T06.md` in its
+// feature's `tasks/` or `tasks/closed/`. A directory of the spec root itself is no feature: they stood there until the move of
+// 2026-12-25 (498 T13), and a path of that day, in a text or a command, is still taken by its number ([`read`]).
 //
 // It answers from a working tree or from a revision ([`At`]). What is found twice or nowhere is an error that says so ([`Missed`]),
 // never a first match taken: two features share the number 196, and a half-moved feature stands in two places.
@@ -48,7 +45,7 @@ pub enum At<'a> {
     Rev(&'a Path, &'a str),
 }
 
-// The folder a feature or a task stands in, in the new layout.
+// The folder a feature or a task stands in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Folder {
     Open,
@@ -73,16 +70,13 @@ impl Folder {
 pub struct Feature {
     pub name: String,
     pub path: String,
-    pub folder: Option<Folder>,
+    pub folder: Folder,
 }
 
 impl Feature {
     // As a message names it where its number is not enough: its name, and its folder where it has one.
     fn said(&self) -> String {
-        match self.folder {
-            Some(f) => format!("{} ({})", self.name, f.name()),
-            None => self.name.clone(),
-        }
+        format!("{} ({})", self.name, self.folder.name())
     }
 }
 
@@ -168,7 +162,7 @@ pub(crate) fn standalone_home() -> Feature {
     Feature {
         name: STANDALONE.to_owned(),
         path: format!("{SPECS}/{}/{STANDALONE}", Folder::Open.name()),
-        folder: Some(Folder::Open),
+        folder: Folder::Open,
     }
 }
 
@@ -239,15 +233,14 @@ pub fn features(at: At, which: Which) -> Result<Vec<Feature>, String> {
     if which == Which::All {
         return Ok(listed);
     }
-    let flat: Vec<&Feature> = listed.iter().filter(|f| f.folder.is_none()).collect();
-    let closed = at.closed(&flat)?;
-    let is_closed = |f: &Feature| match f.folder {
-        Some(folder) => folder == Folder::Closed,
-        None => closed.contains(&f.path),
+    let folder = if which == Which::Open {
+        Folder::Open
+    } else {
+        Folder::Closed
     };
     Ok(listed
         .iter()
-        .filter(|f| is_closed(f) == (which == Which::Closed))
+        .filter(|f| f.folder == folder)
         .cloned()
         .collect())
 }
@@ -293,14 +286,15 @@ pub fn path(at: At, reference: &str) -> Result<String, Missed<String>> {
     }
 }
 
-// Git's pathspecs for the file `name` (`tasks.md`, `plan/*.md`) of every feature, in both layouts. `:(glob)`: a plain `*` crosses a `/`,
+// Git's pathspecs for the file `name` (`tasks.md`, `plan/*.md`) of every feature, in the two folders and, for a revision of before the
+// move of 2026-12-25, in `specs/` itself. `:(glob)`: a plain `*` crosses a `/`,
 // so it would also take a file of that name deeper in a feature.
 #[must_use]
 pub fn pathspecs(name: &str) -> [String; 3] {
     ["*", "open/features/*", "closed/features/*"].map(|dir| format!(":(glob){SPECS}/{dir}/{name}"))
 }
 
-// The regular expression of where a feature's directory stands, up to its name, in both layouts: for a caller that looks for a feature's
+// The regular expression of where a feature's directory stands, up to its name, now or before the move: for a caller that looks for a feature's
 // path in a text, its own words before and after it.
 pub const PATTERN: &str = r"specs/(?:(?:open|closed)/features/)?";
 
@@ -312,43 +306,31 @@ pub enum Kind<'a> {
     Task(&'a Feature),
 }
 
-// The folder the features of `state` stand in, in the new layout, from the root.
+// The folder the features of `state` stand in, from the root.
 pub(super) fn features_in(state: Folder) -> String {
     format!("{SPECS}/{}/{FEATURES}", state.name())
 }
 
-// Whether the features stand in the new layout: as soon as one does.
-//
-// # Errors
-// The revision that cannot be read.
-pub fn is_laid(at: At) -> Result<bool, String> {
-    Ok(at.listed()?.iter().any(|f| f.folder.is_some()))
-}
-
-// Whether `path`, from the root, is an open feature's of the new layout, or in one.
+// Whether `path`, from the root, is an open feature's, or in one.
 #[must_use]
 pub fn in_open_feature(path: &str) -> bool {
     path.strip_prefix(&features_in(Folder::Open))
         .is_some_and(|rest| rest.starts_with('/'))
 }
 
-// The directory, from the root, a new feature or task is written in. A feature goes where the tree keeps its features: the new
-// layout as soon as one stands there. A standalone task has one place in either layout, since the flat one has none for it.
-//
-// # Errors
-// The revision that cannot be read.
-pub fn home(at: At, kind: Kind) -> Result<String, String> {
+// The directory, from the root, a new feature or task is written in.
+#[must_use]
+pub fn home(kind: Kind) -> String {
     let open = Folder::Open.name();
-    Ok(match kind {
-        Kind::Feature if is_laid(at)? => features_in(Folder::Open),
-        Kind::Feature => SPECS.to_owned(),
+    match kind {
+        Kind::Feature => features_in(Folder::Open),
         Kind::Standalone => format!("{SPECS}/{open}/{STANDALONE}"),
         Kind::Task(f) => format!("{}/{}", f.path, super::archive::tasks_parts::DIR),
-    })
+    }
 }
 
-// The directory of the feature whose directory's name is `name`, in either layout under `root`; none where none stands: three looks
-// at most, for a caller that holds the name and asks often. Found in two places, the flat layout answers.
+// The directory of the feature whose directory's name is `name`, under `root`; none where none stands: two looks at most, for
+// a caller that holds the name and asks often. Found in both folders, the open one answers.
 #[must_use]
 pub fn dir_named(root: &Path, name: &str) -> Option<PathBuf> {
     if name.is_empty() {
@@ -359,9 +341,7 @@ pub fn dir_named(root: &Path, name: &str) -> Option<PathBuf> {
     }
     let specs = root.join(SPECS);
     let moved = Folder::ALL.map(|f| specs.join(f.name()).join(FEATURES).join(name));
-    std::iter::once(specs.join(name))
-        .chain(moved)
-        .find(|d| d.is_dir())
+    moved.into_iter().find(|d| d.is_dir())
 }
 
 // The feature directory a kept path names (`.tooling/feature.json`'s, an exported `L7R_FEATURE_DIRECTORY`): itself where it stands,
@@ -378,7 +358,7 @@ pub fn dir_at(root: &Path, kept: &str) -> PathBuf {
     }
 }
 
-// The root of the tree feature directory `d` stands in, and `d`'s path from it, in either layout; nothing is read.
+// The root of the tree feature directory `d` stands in, and `d`'s path from it; nothing is read.
 #[must_use]
 pub fn place_of(d: &Path) -> (PathBuf, String) {
     let parent = py_parent(d);

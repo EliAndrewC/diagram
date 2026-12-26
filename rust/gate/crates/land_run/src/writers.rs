@@ -59,7 +59,8 @@ impl Land {
         .to_owned();
         let dir = Path::new(&common).join(HANDOFFS);
         let root = self.root.to_string_lossy().into_owned();
-        // each feature's open tasks read whole, a rolled-over tasks.md's parts too, and the standalone ones, which have no list
+        // the open tasks of every feature, open or closed, read whole, a rolled-over tasks.md's parts too, and the standalone ones, which
+        // have no list
         let open: Vec<String> = l7r_gate_core::spec_dir::all(&self.root)
             .into_iter()
             .chain([l7r_gate_core::spec_dir::dir(

@@ -126,7 +126,7 @@ fn a_line_naming_an_owed_repair_holding_no_tree_waits_on_it_until_it_holds_one()
     crate::testkit::no_repository(dir.path());
     let clone = dir.join("c");
     let common = clone.join(".git");
-    std::fs::create_dir_all(clone.join("specs/451-x")).unwrap();
+    std::fs::create_dir_all(clone.join("specs/open/features/451-x")).unwrap();
     std::fs::create_dir_all(common.join("l7r-lane")).unwrap();
     std::fs::write(
         common.join("l7r-lane/repairs.jsonl"),

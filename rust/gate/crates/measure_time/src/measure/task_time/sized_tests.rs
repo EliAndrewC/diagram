@@ -72,7 +72,7 @@ fn a_files_lines_are_test_prose_or_non_test() {
         ("rust/a/src/x/tests.rs", Class::Test),
         ("rust/a/src/x/cross_tests.rs", Class::Test),
         ("rust/a/src/x/tests/one.rs", Class::Test),
-        ("specs/451-x/plan.md", Class::Prose),
+        ("specs/open/features/451-x/plan.md", Class::Prose),
         ("docs/guards.md", Class::Prose),
         ("rust/a/src/x.rs", Class::Code),
         ("rust/a/src/{old => x}/tests.rs", Class::Test),
@@ -228,14 +228,14 @@ fn a_landed_task_carries_its_size_counts_turns_and_tokens_with_their_shares() {
         &[
             ("src/a.rs", "fn a() {}\n#[cfg(test)]\nmod tests {\n}\n\n"),
             ("src/b_tests.rs", "1\n2\n"),
-            ("specs/451-x/plan.md", "a\n"),
+            ("specs/open/features/451-x/plan.md", "a\n"),
         ],
     );
     commit(r, "451 T1 T9: a bundle", &[("src/c.rs", "c\n")]);
     commit(
         r,
         "451-x: T1 ticked (make land)",
-        &[("specs/451-x/tasks.md", "1\n2\n3\n4\n")],
+        &[("specs/open/features/451-x/tasks.md", "1\n2\n3\n4\n")],
     );
     commit(
         r,

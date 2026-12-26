@@ -36,10 +36,10 @@ fn ids(of: &[&str]) -> BTreeSet<String> {
 #[test]
 fn a_ticked_task_whose_newest_hand_in_is_ejected_is_named() {
     let dir = repo("ticked-ejected");
-    put(&dir, "specs/464-y/tasks.md", "- [x] T82 e\n");
+    put(&dir, "specs/open/features/464-y/tasks.md", "- [x] T82 e\n");
     commit(
         &dir,
-        "specs/477-x/tasks.md",
+        "specs/open/features/477-x/tasks.md",
         "- [x] T241 a\n- [x] T5 b\n- [ ] T6 c\n- [x] T7 d\n- [x] T8 f\n",
     );
     git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -92,7 +92,11 @@ fn a_ticked_task_whose_newest_hand_in_is_ejected_is_named() {
 #[test]
 fn a_joined_repair_whose_eject_found_its_task_ticked_keeps_both_tasks_listed() {
     let dir = repo("ticked-joined");
-    commit(&dir, "specs/477-x/tasks.md", "- [x] T1 a\n- [x] T2 b\n");
+    commit(
+        &dir,
+        "specs/open/features/477-x/tasks.md",
+        "- [x] T1 a\n- [x] T2 b\n",
+    );
     git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let common = dir.join(".git");
     let (a, b) = (

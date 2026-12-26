@@ -121,18 +121,24 @@ mod tests {
         let dir = TempDir::new("sections-grounds");
         let tree = dir.path();
         assert_eq!(task_add_s(tree, "docs/plan.md"), Ok(false));
-        assert_eq!(task_add_s(tree, "specs/451-x/sub/plan.md"), Ok(false));
+        assert_eq!(
+            task_add_s(tree, "specs/open/features/451-x/sub/plan.md"),
+            Ok(false)
+        );
         assert_eq!(task_add_s(tree, "specs//plan.md"), Ok(false));
         crate::held::init(tree);
-        put(tree, "specs/451-x/plan.md", "# P\n");
+        put(tree, "specs/open/features/451-x/plan.md", "# P\n");
         git(tree, &["add", "-A"]);
         git(tree, &["commit", "-qm", "a plan, no tasks.md"]);
-        assert_eq!(task_add_s(tree, "specs/451-x/plan.md"), Ok(false));
-        put(tree, "specs/451-x/tasks.md", "- [ ] T1 a\n");
+        assert_eq!(
+            task_add_s(tree, "specs/open/features/451-x/plan.md"),
+            Ok(false)
+        );
+        put(tree, "specs/open/features/451-x/tasks.md", "- [ ] T1 a\n");
         git(tree, &["add", "-A"]);
         git(tree, &["commit", "-qm", "its tasks.md"]);
-        std::fs::remove_file(tree.join("specs/451-x/tasks.md")).unwrap();
-        let said = task_add_s(tree, "specs/451-x/plan.md").unwrap_err();
-        assert!(said.starts_with("specs/451-x/tasks.md: "), "{said}");
+        std::fs::remove_file(tree.join("specs/open/features/451-x/tasks.md")).unwrap();
+        let said = task_add_s(tree, "specs/open/features/451-x/plan.md").unwrap_err();
+        assert!(said.starts_with("specs/open/features/451-x/tasks.md: "),);
     }
 }

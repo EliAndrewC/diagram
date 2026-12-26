@@ -72,11 +72,11 @@ fn the_one_reader_puts_an_unlisted_detection_box_first() {
     let (_dir, clone) = world("detection", "");
     answered(&clone);
     put(
-        &clone.join("specs/477-lane-builder-followups/tasks.md"),
+        &clone.join("specs/open/features/477-lane-builder-followups/tasks.md"),
         "- [ ] T613 [detection] [kind: local/tooling] the pool-idle Stop misses a run list done\n",
     );
     put(
-        &clone.join("specs/477-lane-builder-followups/spec.md"),
+        &clone.join("specs/open/features/477-lane-builder-followups/spec.md"),
         OPEN_SPEC,
     );
     let r = ranked(&clone, "");

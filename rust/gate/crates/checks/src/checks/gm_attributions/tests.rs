@@ -53,32 +53,36 @@ fn an_attribution_with_no_record_is_refused_where_it_stands() {
 #[test]
 fn a_pointer_that_resolves_backs_it_and_one_that_does_not_is_named() {
     let root = tree("gma-ptr");
-    put(&root, PAGE, "<!-- the GM's ruling (specs/001-a/request.md) -->\n<!-- GM, 2026-08-11 (docs/gm-rulings.md) -->\n");
+    put(&root, PAGE, "<!-- the GM's ruling (specs/open/features/001-a/request.md) -->\n<!-- GM, 2026-08-11 (docs/gm-rulings.md) -->\n");
     put(
         &root,
         RUST,
-        "//     square - CANON: the GM ruled it, specs/002-b/gm-review.jsonl\n",
+        "//     square - CANON: the GM ruled it, specs/open/features/002-b/gm-review.jsonl\n",
     );
     put(&root, "docs/gm-rulings.md", "x");
-    put(&root, "specs/002-b/gm-review.jsonl", "{}");
+    put(&root, "specs/open/features/002-b/gm-review.jsonl", "{}");
     let out = run(&root, &[]);
     assert_eq!(out.code, 1);
     assert!(out
         .stderr
-        .contains("(specs/001-a/request.md does not exist)"));
+        .contains("(specs/open/features/001-a/request.md does not exist)"));
     assert_eq!(out.stderr.lines().count(), 1);
-    put(&root, "specs/001-a/request.md", "his words");
+    put(&root, "specs/open/features/001-a/request.md", "his words");
     assert_eq!(run(&root, &[]).code, 0);
     // a split request's part backs it as request.md does
     put(
         &root,
         PAGE,
-        "<!-- the GM's ruling (specs/001-a/request/02-the-pilot.md) -->\n",
+        "<!-- the GM's ruling (specs/open/features/001-a/request/02-the-pilot.md) -->\n",
     );
     assert!(run(&root, &[])
         .stderr
-        .contains("(specs/001-a/request/02-the-pilot.md does not exist)"));
-    put(&root, "specs/001-a/request/02-the-pilot.md", "his words");
+        .contains("(specs/open/features/001-a/request/02-the-pilot.md does not exist)"));
+    put(
+        &root,
+        "specs/open/features/001-a/request/02-the-pilot.md",
+        "his words",
+    );
     assert_eq!(run(&root, &[]).code, 0);
     // a feature in the open or closed folder is pointed at as a flat one is
     let moved = "specs/closed/features/004-d/request.md";
@@ -140,13 +144,17 @@ fn a_dated_rulings_file_backs_it_and_a_second_hand_file_does_not() {
         "rulings-notes.md",
         "rulings-2026-09-28.md",
     ] {
-        put(&root, &format!("specs/269-b/{held}"), "> his words");
+        put(
+            &root,
+            &format!("specs/open/features/269-b/{held}"),
+            "> his words",
+        );
     }
     for second_hand in ["audit.md", "tasks.md", "rulings-notes.md"] {
         put(
             &root,
             PAGE,
-            &format!("<!-- the GM's ruling (specs/269-b/{second_hand}) -->\n"),
+            &format!("<!-- the GM's ruling (specs/open/features/269-b/{second_hand}) -->\n"),
         );
         let out = run(&root, &[]);
         assert_eq!(out.code, 1, "{second_hand}");
@@ -155,15 +163,15 @@ fn a_dated_rulings_file_backs_it_and_a_second_hand_file_does_not() {
     put(
         &root,
         PAGE,
-        "<!-- the GM's ruling (specs/270-c/rulings-2026-09-28.md) -->\n",
+        "<!-- the GM's ruling (specs/open/features/270-c/rulings-2026-09-28.md) -->\n",
     );
     assert!(run(&root, &[])
         .stderr
-        .contains("(specs/270-c/rulings-2026-09-28.md does not exist)"));
+        .contains("(specs/open/features/270-c/rulings-2026-09-28.md does not exist)"));
     put(
         &root,
         PAGE,
-        "<!-- the GM's ruling (specs/269-b/rulings-2026-09-28.md) -->\n",
+        "<!-- the GM's ruling (specs/open/features/269-b/rulings-2026-09-28.md) -->\n",
     );
     assert_eq!(run(&root, &[]).code, 0);
 }
@@ -271,9 +279,9 @@ fn a_procedure_docs_prose_line_is_read_and_a_disclaimer_is_not_an_attribution() 
     put(
         &root,
         "map-data/buildings/programs/magistracies.md",
-        "a tub (the GM's words, specs/003-c/request.md)\n",
+        "a tub (the GM's words, specs/open/features/003-c/request.md)\n",
     );
-    put(&root, "specs/003-c/request.md", "his words");
+    put(&root, "specs/open/features/003-c/request.md", "his words");
     assert_eq!(run(&root, &[]).code, 0);
 }
 

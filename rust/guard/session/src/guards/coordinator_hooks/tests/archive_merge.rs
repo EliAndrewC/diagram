@@ -7,7 +7,7 @@ use serde_json::json;
 use super::{ask, bash, edit, event, put, refused};
 use l7r_text::layout::own_git_dir;
 
-const PART: &str = "specs/477-lane-builder-followups/archive/plan-03.md";
+const PART: &str = "specs/open/features/477-lane-builder-followups/archive/plan-03.md";
 const ROUTE: &str =
     "git merge --abort, then make archive-split F=477 (it writes the parts and index.json whole)";
 
@@ -29,7 +29,7 @@ fn a_write_under_an_archive_while_a_merge_is_in_progress_is_refused_even_escaped
         &bash(&clone, &format!("git checkout --theirs {PART}")),
         ROUTE
     ));
-    let index = "specs/477-lane-builder-followups/archive/index.json";
+    let index = "specs/open/features/477-lane-builder-followups/archive/index.json";
     assert!(refused(
         &bash(&clone, &format!("echo '{{}}' > {index}")),
         "BLOCKED: "
@@ -58,7 +58,7 @@ fn a_write_under_an_archive_while_a_merge_is_in_progress_is_refused_even_escaped
 fn with_no_merge_or_outside_an_archive_the_rules_stand_as_before() {
     let (_dir, clone) = merging("archive-no-merge");
     // in a merge, a write outside an archive is judged by the other rules: the escape passes it
-    let other = "COORDINATOR_EDIT_OK=\"one typo fixed\" sed -i 's/a/b/' specs/461-lane/plan.md";
+    let other = "COORDINATOR_EDIT_OK=\"one typo fixed\" sed -i 's/a/b/' specs/open/features/461-lane/plan.md";
     assert!(bash(&clone, other).is_empty());
     // a read of the archive is no write
     assert!(bash(&clone, &format!("grep -n T01 {PART}")).is_empty());
@@ -77,7 +77,7 @@ fn with_no_merge_or_outside_an_archive_the_rules_stand_as_before() {
 #[test]
 fn a_git_write_of_the_archive_directory_itself_while_a_merge_is_in_progress_is_refused() {
     let (_dir, clone) = merging("archive-merge-dir");
-    let dir = "specs/477-lane-builder-followups/archive";
+    let dir = "specs/open/features/477-lane-builder-followups/archive";
     for cmd in [
         format!("COORDINATOR_EDIT_OK=\"merging the archive\" git checkout --theirs {dir}"),
         format!("git checkout --theirs {dir}"),

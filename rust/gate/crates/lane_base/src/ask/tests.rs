@@ -102,7 +102,7 @@ fn the_arbiter_s_ask_is_said_by_its_bundle_its_kept_output_or_its_refusal() {
         "dispatch round-arbiter on /b/MANIFEST.md"
     );
     let text = std::fs::read_to_string(&kept).unwrap();
-    assert_eq!(text, "lane-1 specs/477-x: /b/MANIFEST.md\n");
+    assert_eq!(text, "lane-1 specs/open/features/477-x: /b/MANIFEST.md\n");
     assert_eq!(
         ask("@echo \"$(WHY)\""),
         format!("dispatch round-arbiter on the bundle its output names ({kept})")

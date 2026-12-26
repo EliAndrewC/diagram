@@ -38,7 +38,7 @@ fn the_arbiter_counts_from_its_first_dispatch() {
     let r = crate::checks::scratch("ty-arbiter");
     put(&r, "e.jsonl", "{\"t\": \"2026-01-10T00:00:00Z\", \"ev\": \"SubagentStart\", \"agent\": \"round-arbiter\"}\n");
     tally_events(&mut t, &[r.join("e.jsonl")], 0.0);
-    put(&r, "specs/1/arbiter.jsonl", "{\"ruling\": \"process-fault\", \"utc\": \"2026-01-01T00:00:00Z\"}\n{\"ruling\": \"process-fault\", \"utc\": \"2026-01-10T00:00:00Z\"}\n");
+    put(&r, "specs/open/features/1-x/arbiter.jsonl", "{\"ruling\": \"process-fault\", \"utc\": \"2026-01-01T00:00:00Z\"}\n{\"ruling\": \"process-fault\", \"utc\": \"2026-01-10T00:00:00Z\"}\n");
     assert!(tally_arbiter(&mut t, &r));
     assert_eq!(
         t[&("review".to_owned(), "round-arbiter".to_owned())].hits,

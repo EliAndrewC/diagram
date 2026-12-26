@@ -390,7 +390,7 @@ fn a_scratch_write_past_the_segments_cut_is_no_guard_write() {
 // the path of the write, and a mention beside a real write stay refused.
 #[test]
 fn a_python_write_quoted_in_a_programs_string_is_no_guard_write() {
-    let plan = "p='specs/451-time-retro-and-efficiency/plan.md'\ns=open(p).read()";
+    let plan = "p='specs/open/features/451-time-retro-and-efficiency/plan.md'\ns=open(p).read()";
     let mut got = Vec::new();
     for body in [
         "s=s.replace('x', \"a probe, open('Makefile','w') inside\")",

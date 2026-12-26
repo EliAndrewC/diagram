@@ -79,7 +79,7 @@ fn unmarked(said: &mut String, text: &str, task: &str, held: &str) -> String {
 fn read(hand: &Hand) -> Option<(PathBuf, Vec<PathBuf>, String)> {
     let dir = l7r_gate_task_base::place::spec_dir(&hand.tree, hand.f.feature())?;
     let name = super::super::name_of(&dir);
-    // where the commit holds the feature, whichever layout of `specs/` it has
+    // where the commit holds the feature, open or closed
     let home = l7r_gate_core::spec_dir::rel_at(&hand.tree, &hand.held, &name);
     let shown = |rel: &str| {
         must(

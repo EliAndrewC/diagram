@@ -89,7 +89,11 @@ fn a_change_is_small_from_one_code_line_to_nine() {
     put(&root, "docs/a.md", "words\n");
     assert_eq!(lines(&root), None);
     put(&root, "rust/new.rs", &code(UNDER - 2));
-    put(&root, "specs/375-x/plan.md", "## T05 the bath, again\n");
+    put(
+        &root,
+        "specs/open/features/375-x/plan.md",
+        "## T05 the bath, again\n",
+    );
     assert_eq!(lines(&root), Some(8));
     put(&root, "rust/a.rs", &code(21));
     let small = work(&root, "").unwrap();

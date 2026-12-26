@@ -22,7 +22,10 @@ fn read(dir: &Path, name: &str) -> String {
 #[test]
 fn an_archived_task_s_section_is_read_through_the_index() {
     let root = repo();
-    let (dir, other) = (root.join("specs/461-x"), root.join("specs/451-y"));
+    let (dir, other) = (
+        root.join("specs/open/features/461-x"),
+        root.join("specs/open/features/451-y"),
+    );
     for d in [&dir, &other, &other.join("archive/plan-done")] {
         std::fs::create_dir_all(d).unwrap();
     }
@@ -68,7 +71,10 @@ fn an_archived_task_s_section_is_read_through_the_index() {
 #[test]
 fn a_decision_named_with_another_feature_s_task_is_that_task_s() {
     let root = repo();
-    let (dir, other) = (root.join("specs/461-x"), root.join("specs/451-y"));
+    let (dir, other) = (
+        root.join("specs/open/features/461-x"),
+        root.join("specs/open/features/451-y"),
+    );
     for d in [&dir, &other] {
         std::fs::create_dir_all(d).unwrap();
     }
@@ -133,7 +139,10 @@ fn a_decision_named_with_another_feature_s_task_is_that_task_s() {
 #[test]
 fn a_task_s_numbered_decision_and_a_spec_file_s_entry_are_carried() {
     let root = repo();
-    let (dir, other) = (root.join("specs/461-x"), root.join("specs/451-y"));
+    let (dir, other) = (
+        root.join("specs/open/features/461-x"),
+        root.join("specs/open/features/451-y"),
+    );
     for d in [&dir, &other] {
         std::fs::create_dir_all(d).unwrap();
     }
@@ -185,7 +194,10 @@ fn a_task_s_numbered_decision_and_a_spec_file_s_entry_are_carried() {
 #[test]
 fn a_task_s_run_keeps_its_clause_and_an_unnumbered_task_is_this_feature_s() {
     let root = repo();
-    let (dir, other) = (root.join("specs/461-x"), root.join("specs/451-y"));
+    let (dir, other) = (
+        root.join("specs/open/features/461-x"),
+        root.join("specs/open/features/451-y"),
+    );
     for d in [&dir, &other] {
         std::fs::create_dir_all(d).unwrap();
     }
@@ -223,7 +235,7 @@ fn a_task_s_run_keeps_its_clause_and_an_unnumbered_task_is_this_feature_s() {
 #[test]
 fn a_placeholder_quote_is_no_citation() {
     let root = repo();
-    let dir = root.join("specs/461-x");
+    let dir = root.join("specs/open/features/461-x");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("plan.md"), "# Plan\n").unwrap();
     std::fs::write(dir.join("spec.md"), "- **FR-001**: Ours.\n").unwrap();
@@ -246,7 +258,10 @@ fn a_placeholder_quote_is_no_citation() {
 #[test]
 fn another_task_s_labeled_decision_is_that_task_s() {
     let root = repo();
-    let (dir, other) = (root.join("specs/461-x"), root.join("specs/451-y"));
+    let (dir, other) = (
+        root.join("specs/open/features/461-x"),
+        root.join("specs/open/features/451-y"),
+    );
     for d in [&dir, &other] {
         std::fs::create_dir_all(d).unwrap();
     }
@@ -281,15 +296,8 @@ fn another_task_s_labeled_decision_is_that_task_s() {
 // stands now, its old feature's directory gone.
 #[test]
 fn a_decision_cited_by_a_moved_task_s_old_reference_is_read_where_it_stands_now() {
-    for specs in ["specs", "specs/open/features"] {
-        read_where_it_stands_now(specs);
-    }
-}
-
-// The case above, its features standing in `specs`.
-fn read_where_it_stands_now(specs: &str) {
     let root = repo();
-    let at = root.join(specs);
+    let at = root.join("specs/open/features");
     let (dir, other) = (at.join("461-x"), at.join("451-y"));
     for d in [&dir, &other] {
         std::fs::create_dir_all(d).unwrap();
@@ -327,7 +335,10 @@ fn read_where_it_stands_now(specs: &str) {
 #[test]
 fn a_requirement_in_a_part_of_the_spec_is_carried() {
     let root = repo();
-    let (dir, other) = (root.join("specs/999-x"), root.join("specs/503-y"));
+    let (dir, other) = (
+        root.join("specs/open/features/999-x"),
+        root.join("specs/open/features/503-y"),
+    );
     for (d, spec, part) in [
         (
             &dir,
@@ -424,7 +435,7 @@ fn a_standalone_task_s_decision_is_read_from_its_own_file() {
 #[test]
 fn a_decision_cited_by_a_task_now_standalone_is_read_from_its_file() {
     let root = repo();
-    let dir = root.join("specs/461-x");
+    let dir = root.join("specs/open/features/461-x");
     let alone = root.join("specs/open/standalone-tasks");
     for d in [&dir, &alone] {
         std::fs::create_dir_all(d).unwrap();
@@ -432,7 +443,7 @@ fn a_decision_cited_by_a_task_now_standalone_is_read_from_its_file() {
     std::fs::write(dir.join("plan.md"), "# Plan\n").unwrap();
     std::fs::write(dir.join("spec.md"), "## Requirements\n").unwrap();
     std::fs::write(dir.join("request.md"), "> words\n").unwrap();
-    let task = "---\nid: S7\ntitle: x\n---\n\n### S7 (moved)\n\n- **D3. Moved here.** x\n\n- **Decisions**:\n\n1. **MOVED ONE.** y\n";
+    let task = "---\nid: S7\ntitle: x\ntype: Lane\n---\n\n### S7 (moved)\n\n- **D3. Moved here.** x\n\n- **Decisions**:\n\n1. **MOVED ONE.** y\n";
     std::fs::write(alone.join("S7.md"), task).unwrap();
     let map = root.join(l7r_records::features::moved::MAP);
     std::fs::write(map, "300 T9\tS7\t2026-12-25\n").unwrap();

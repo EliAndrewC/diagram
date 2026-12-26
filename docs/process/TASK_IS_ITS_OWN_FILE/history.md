@@ -151,3 +151,10 @@
   lines go (498 T36's plan section).
 - **Taken**: `one_file_a_task` with no exception, and `line_still_read`, now of work from before the move alone.
 - **Reopens**: nothing foreseen.
+
+## A type owed by every open task (2026-12-26, 498 T14)
+
+- **Weighed**: the tree asked for its layout before a type is owed, or a type owed by every open task's file.
+- **Rejected**: the layout asked: no tree a tool works in has the old one (498 plan D4's two commands printed nothing).
+- **Taken**: `type_owed` with no condition.
+- **Reopens**: nothing foreseen.

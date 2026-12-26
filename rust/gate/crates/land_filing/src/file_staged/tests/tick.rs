@@ -56,14 +56,20 @@ fn a_tick_in_the_clone_is_committed_and_filed_onto_staging_main_unmoved() {
     assert_eq!(subject, "451 T9 ticked (make tick): verified by the test");
     let changed = git(&w.root, &["show", "--name-only", "--format=", &own]);
     assert!(changed.contains(TASKS_MD), "{changed}");
-    assert!(!changed.contains("specs/451-x/tasks-done.md"), "{changed}");
+    assert!(
+        !changed.contains("specs/open/features/451-x/tasks-done.md"),
+        "{changed}"
+    );
     assert!(!changed.contains("rust/lib.rs"), "{changed}");
     let ticked = git(&w.root, &["show", &format!("{own}:{TASKS_MD}")]);
     assert!(ticked.contains("- [x] T9"), "{ticked}");
     // the clone, on the archive commit, holds the box archived
     assert!(!open(&w.root).contains("T9"), "{}", open(&w.root));
     let archived = git(&w.root, &["show", "--name-only", "--format=", &tip]);
-    assert!(archived.contains("specs/451-x/tasks-done.md"), "{archived}");
+    assert!(
+        archived.contains("specs/open/features/451-x/tasks-done.md"),
+        "{archived}"
+    );
     assert!(
         said.stdout
             .contains("tick: left uncommitted, not the tick's own: rust/lib.rs"),
@@ -213,7 +219,10 @@ fn the_archive_step_alone_is_filed_as_a_tick_is() {
     let subject = git(&w.root, &["log", "-1", "--format=%s", &tip]);
     assert_eq!(subject, "451 ticked tasks archived (tick --archive)");
     let changed = git(&w.root, &["show", "--name-only", "--format=", &tip]);
-    assert!(changed.contains("specs/451-x/tasks-done.md"), "{changed}");
+    assert!(
+        changed.contains("specs/open/features/451-x/tasks-done.md"),
+        "{changed}"
+    );
 }
 
 // A feature with no directory, `--landing` through the plain door (the process's environment read) and an archive step with

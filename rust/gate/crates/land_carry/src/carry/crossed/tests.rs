@@ -8,7 +8,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use super::{by_real_bases, checks_brief, conflicted, is_checks_brief, Bases, APPENDED};
 use crate::held::{asked, repo};
 
-const BRIEF: &str = "specs/451-x/briefs/c8-checks.md";
+const BRIEF: &str = "specs/open/features/451-x/briefs/c8-checks.md";
 const STUB: &str = "# C8 checks\n";
 
 // `files` committed in `root` on top of `from`, with the message `msg`: the new commit's sha.
@@ -32,10 +32,10 @@ fn merging(root: &Path, ours: &str, theirs: &str) {
 fn a_checks_brief_is_a_briefs_file_named_checks() {
     assert!(is_checks_brief(BRIEF));
     for path in [
-        "specs/451-x/briefs/c8-check.md",
-        "specs/451-x/c8-checks.md",
+        "specs/open/features/451-x/briefs/c8-check.md",
+        "specs/open/features/451-x/c8-checks.md",
         "docs/451-x/briefs/c8-checks.md",
-        "specs/451-x/briefs/x/c8-checks.md",
+        "specs/open/features/451-x/briefs/x/c8-checks.md",
     ] {
         assert!(!is_checks_brief(path), "{path}");
     }
@@ -155,7 +155,7 @@ fn a_virtual_base_holding_its_bases_conflict_is_told_by_its_marker() {
 #[test]
 fn a_virtual_base_with_its_conflict_stops_where_the_real_bases_differ() {
     use l7r_gate_land_base::testkit::TASKS;
-    const TASKS_MD: &str = "specs/451-x/tasks.md";
+    const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
     let (dir, root) = repo("crossed-virtual");
     let at = |extra: &str| TASKS.replace("- [ ] T9 nine\n", &format!("- [ ] T9 nine\n{extra}"));
     let r = commit_on(&root, "HEAD", &[(TASKS_MD, &at("- [ ] T19 r\n"))], "r");
@@ -191,7 +191,7 @@ fn a_virtual_base_with_its_conflict_stops_where_the_real_bases_differ() {
 #[test]
 fn a_criss_cross_whose_real_bases_agree_is_taken_by_its_rule() {
     use l7r_gate_land_base::testkit::TASKS;
-    const TASKS_MD: &str = "specs/451-x/tasks.md";
+    const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
     let (dir, root) = repo("crossed-agreed");
     let r = git(&root, &["rev-parse", "HEAD"]);
     let c = commit_on(&root, &r, &[("h", "c\n")], "c");

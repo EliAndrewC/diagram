@@ -28,7 +28,7 @@ fn feature() -> (l7r_os::tempdir::TempDir, PathBuf) {
         since: String::new(),
     };
     l7r_text::builder_pool::write(&root.join(".git"), &[coordinator]).unwrap();
-    let dir = root.join("specs/999-x");
+    let dir = root.join("specs/open/features/999-x");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::create_dir_all(root.join("docs/process")).unwrap();
     std::fs::write(root.join("docs/process/approach-checklist.md"), CHECKLIST).unwrap();
@@ -37,7 +37,7 @@ fn feature() -> (l7r_os::tempdir::TempDir, PathBuf) {
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(
         root.join(".tooling/feature.json"),
-        json!({"feature_directory": "specs/999-x"}).to_string(),
+        json!({"feature_directory": "specs/open/features/999-x"}).to_string(),
     )
     .unwrap();
     (root, dir)
@@ -76,7 +76,7 @@ fn a_task_is_ticked_only_with_every_part_a_item_answered() {
     assert!(missing.contains("no `### T03 Approach` block") && missing.contains("(1, 2, 3)"));
     std::fs::write(
         dir.join("plan.md"),
-        format!("{PLAN}\n**Approach checklist**: `specs/999-x/thin.md`\n"),
+        format!("{PLAN}\n**Approach checklist**: `specs/open/features/999-x/thin.md`\n"),
     )
     .unwrap();
     assert!(why(&dir, &root, "T03").contains("no `### T03 Approach` block"));
@@ -535,7 +535,7 @@ fn in_the_new_layout_a_block_owed_in_a_builder_s_tree_is_owed_in_the_coordinator
     assert_eq!(owed_entries(&root).len(), 1);
     let start = json!({"feature": "999-x", "task": "T02", "utc": "2099-01-01T00:00:00Z"});
     std::fs::write(common.join("task-starts.jsonl"), format!("{start}\n")).unwrap();
-    let dir = coordinator.join("specs/999-x");
+    let dir = coordinator.join("specs/open/features/999-x");
     assert_eq!(in_flight(&coordinator, &dir, "T01"), ["T01", "T02"]);
 }
 
@@ -619,7 +619,7 @@ fn a_red_gate_ruling_owes_one_section_for_the_batch() {
 #[test]
 fn a_red_gate_ruling_for_a_landing_owes_its_open_tasks_alone() {
     let (root, dir) = feature();
-    let landing = root.join("specs/461-x");
+    let landing = root.join("specs/open/features/461-x");
     std::fs::create_dir_all(&landing).unwrap();
     std::fs::write(
         landing.join("tasks.md"),

@@ -597,7 +597,7 @@ fn a_red_fix_up_checks_carried_finding_is_filed_beside_the_one_that_stops() {
 fn a_carried_finding_is_filed_by_task_adds_own_code_and_its_id_read_from_the_reply() {
     assert_eq!(
         super::filed_id(
-            "x\ntask-add: T12 filed in specs/464-x/tasks.md, its section in specs/464-x/plan.md\n"
+            "x\ntask-add: T12 filed in specs/open/features/464-x/tasks.md, its section in specs/open/features/464-x/plan.md\n"
         ),
         Some("T12".to_owned())
     );
@@ -609,7 +609,7 @@ fn a_carried_finding_is_filed_by_task_adds_own_code_and_its_id_read_from_the_rep
     assert!(why.contains("task-add: "), "{why}");
     // a reply naming its id is a filing, with the file it wrote
     let said = l7r_gate_core::Reply {
-        stdout: "task-add: T7 filed in specs/464-x/tasks.md\n".to_owned(),
+        stdout: "task-add: T7 filed in specs/open/features/464-x/tasks.md\n".to_owned(),
         stderr: String::new(),
         code: 0,
     };

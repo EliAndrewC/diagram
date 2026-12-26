@@ -36,8 +36,8 @@ fn three(root: &Path, tasks: &str) -> (String, String) {
 fn filed(root: &Path, parent: &str, tasks: &str) -> String {
     let head = git(root, &["rev-parse", "HEAD"]);
     git(root, &["checkout", "-q", "--detach", parent]);
-    std::fs::create_dir_all(root.join("specs/9001-x")).unwrap();
-    std::fs::write(root.join("specs/9001-x/tasks.md"), tasks).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/9001-x")).unwrap();
+    std::fs::write(root.join("specs/open/features/9001-x/tasks.md"), tasks).unwrap();
     git(root, &["add", "-A"]);
     git(root, &["commit", "-q", "-m", "filed"]);
     let sha = git(root, &["rev-parse", "HEAD"]);
@@ -178,7 +178,7 @@ fn a_moved_task_is_found_by_the_commit_that_names_its_old_id() {
     let (_dir, root) = world("staging-start-moved");
     let line = "- [ ] T01 after T05\n- [ ] T05 the moved\n";
     let (_, staging) = three(&root, line);
-    std::fs::create_dir_all(root.join("specs/9001-x")).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/9001-x")).unwrap();
     std::fs::write(
         root.join(l7r_records::features::moved::MAP),
         "8001 T622\t9001 T05\t2026-12-18\n",

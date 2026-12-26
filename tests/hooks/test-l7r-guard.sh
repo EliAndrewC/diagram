@@ -766,7 +766,7 @@ if [ -n "$CARGO_BIN" ]; then
   SC="$W/sc"; git init -q "$SC" && git -C "$SC" -c user.email=t@t -c user.name=T commit -q --allow-empty -m base \
     && git -C "$SC" worktree add -q --detach "$SC/.worktrees/coordinator" && printf '.worktrees/\n' >> "$SC/.git/info/exclude"
   printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$SC/.worktrees/coordinator" > "$SC/.git/builder-pool.json"
-  mkdir -p "$SC/.worktrees/coordinator/.tooling"; printf '{"feature_directory": "specs/1-x"}' > "$SC/.worktrees/coordinator/.tooling/feature.json"
+  mkdir -p "$SC/.worktrees/coordinator/.tooling"; printf '{"feature_directory": "specs/open/features/1-x"}' > "$SC/.worktrees/coordinator/.tooling/feature.json"
   ( cd "$SC/.worktrees/coordinator" && "$RG" --self-check >/dev/null 2>&1 )
   [ ! -e "$SC/.git/l7r-events" ] && [ ! -e "$SC/.git/worktrees/coordinator/l7r-events" ] && ok || bad "real build: the self-check wrote into the tree it ran in"
   # a tool verb reads no stdin: under `make` it inherits one that never closes, and `read_to_string` waited on it for ever (T050, a window target hung 590 s)

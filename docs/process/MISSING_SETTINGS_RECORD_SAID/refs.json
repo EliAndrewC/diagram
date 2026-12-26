@@ -37,6 +37,7 @@
     "docs/process/SESSION_STEPS_BACK_HOURLY/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/records/measurements/2026-12-25/standalone-s1647-step-back-salvage/results.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/ci/src/ci/switches.rs",
     "rust/gate/crates/ci/src/ci/switches/tests.rs",
     "rust/gate/crates/core/src/cohort.rs",

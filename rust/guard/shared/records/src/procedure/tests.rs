@@ -12,17 +12,17 @@ use super::{
 #[test]
 fn a_conversion_s_own_records_are_its_feature_s_and_the_two_triages() {
     assert_eq!(
-        conversion_records("specs/9001-x"),
+        conversion_records("specs/open/features/9001-x"),
         [
-            "specs/9001-x/tasks.md",
-            "specs/9001-x/plan.md",
-            "specs/9001-x/plan-done.md",
-            "specs/9001-x/tasks-done.md",
-            "specs/9001-x/arbiter.jsonl",
-            "specs/9001-x/rulings/",
-            "specs/9001-x/plan/",
-            "specs/9001-x/tasks/",
-            "specs/9001-x/archive/",
+            "specs/open/features/9001-x/tasks.md",
+            "specs/open/features/9001-x/plan.md",
+            "specs/open/features/9001-x/plan-done.md",
+            "specs/open/features/9001-x/tasks-done.md",
+            "specs/open/features/9001-x/arbiter.jsonl",
+            "specs/open/features/9001-x/rulings/",
+            "specs/open/features/9001-x/plan/",
+            "specs/open/features/9001-x/tasks/",
+            "specs/open/features/9001-x/archive/",
             "docs/process/claims-index.json",
             "docs/process/claims-blocks.json",
             "docs/generated/claims-index.json",
@@ -46,11 +46,11 @@ fn a_conversion_s_own_records_are_its_feature_s_and_the_two_triages() {
 #[test]
 fn a_file_under_a_records_directory_is_a_record() {
     for p in [
-        "specs/9001-x/plan.md",
-        "specs/9001-x/plan/03-t15.md",
-        "specs/9001-x/tasks/",
-        "specs/9001-x/tasks",
-        "specs/9001-x/archive/plan/01-t1.md",
+        "specs/open/features/9001-x/plan.md",
+        "specs/open/features/9001-x/plan/03-t15.md",
+        "specs/open/features/9001-x/tasks/",
+        "specs/open/features/9001-x/tasks",
+        "specs/open/features/9001-x/archive/plan/01-t1.md",
         "docs/process/claims-index.json",
         // Wherever the feature stands.
         "specs/open/features/9001-x/tasks.md",
@@ -59,11 +59,11 @@ fn a_file_under_a_records_directory_is_a_record() {
         assert!(is_conversion_record("9001-x", p), "{p}");
     }
     for p in [
-        "specs/9001-y/plan/03-t15.md",
-        "specs/9001-x/planned/a.md",
-        "specs/9001-x/plan.md.bak",
-        "specs/9001-x/spec.md",
-        "specs/9001-x",
+        "specs/open/features/9001-y/plan/03-t15.md",
+        "specs/open/features/9001-x/planned/a.md",
+        "specs/open/features/9001-x/plan.md.bak",
+        "specs/open/features/9001-x/spec.md",
+        "specs/open/features/9001-x",
     ] {
         assert!(!is_conversion_record("9001-x", p), "{p}");
     }
@@ -86,7 +86,7 @@ fn the_standalone_tasks_records_are_a_standalone_conversion_s() {
         "specs/open/standalone-tasks/notes.md",
         "specs/open/standalone-tasks/plan-review.json",
         "specs/open/standalone-tasks-old/arbiter.jsonl",
-        "specs/9001-x/arbiter.jsonl",
+        "specs/open/features/9001-x/arbiter.jsonl",
         "specs/open/features/9001-x/tasks/F9001.T1.md",
     ] {
         assert!(!of(p), "{p}");

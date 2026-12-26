@@ -14,7 +14,7 @@ fn filed(w: &World, box_line: &str) -> String {
         );
     }
     git(&side, &["checkout", "-q", "--detach", STAGING]);
-    let path = side.join("specs/77-x/tasks.md");
+    let path = side.join("specs/open/features/77-x/tasks.md");
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     let text = std::fs::read_to_string(&path).unwrap_or_default();
     std::fs::write(&path, format!("{text}{box_line}\n")).unwrap();

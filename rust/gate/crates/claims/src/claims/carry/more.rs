@@ -36,7 +36,7 @@ fn the_known_drifts_come_from_a_named_open_task_or_an_accept() {
     let root = fixture("claims-carry-known");
     put(
         &root,
-        "specs/405-a/tasks.md",
+        "specs/open/features/405-a/tasks.md",
         "- [ ] T01 fix reach here\n- [ ] T02 another thing\n",
     );
     let mut cur = Cur::default();
@@ -110,25 +110,33 @@ fn bare(tag: &str) -> l7r_os::tempdir::TempDir {
         std::path::PathBuf::new()
     );
     let root = fixture(tag);
-    put(&root, "specs/405-claims/tasks.md", "- [x] T01 done\n");
     put(
         &root,
-        "specs/405-claims/claims-carried.jsonl",
+        "specs/open/features/405-claims/tasks.md",
+        "- [x] T01 done\n",
+    );
+    put(
+        &root,
+        "specs/open/features/405-claims/claims-carried.jsonl",
         "{\"task\": \"T01\", \"keys\": [\"k\"]}\n",
     );
     assert!(target(&root).unwrap().is_none());
     git(&root, &["update-ref", "-d", "refs/remotes/origin/main"]);
     assert!(!touches_engine(&root));
-    put(&root, "specs/406-x/tasks.md", "- [ ] T01 open\n");
     put(
         &root,
-        "specs/406-x/claims-carried.jsonl",
+        "specs/open/features/406-x/tasks.md",
+        "- [ ] T01 open\n",
+    );
+    put(
+        &root,
+        "specs/open/features/406-x/claims-carried.jsonl",
         "{\"task\": \"T09\", \"keys\": [\"k\"]}\n{\"task\": \"T01\"}\n",
     );
     put(
         &root,
         ".tooling/feature.json",
-        "{\"feature_directory\": \"specs/406-x\"}",
+        "{\"feature_directory\": \"specs/open/features/406-x\"}",
     );
     assert!(filed(target(&root).unwrap().as_deref()).unwrap().is_empty());
     root
@@ -158,7 +166,11 @@ fn an_index_that_is_no_table_or_no_json_raises() {
 // own, to keep each under the tenth of a second a test may take.
 fn introduced(tag: &str) -> (l7r_os::tempdir::TempDir, Cur) {
     let root = fixture(tag);
-    put(&root, "specs/405-claims/tasks.md", "- [x] T01 done\n");
+    put(
+        &root,
+        "specs/open/features/405-claims/tasks.md",
+        "- [x] T01 done\n",
+    );
     record_all(&root);
     commit_as_origin(&root, "recorded");
     let lib = std::fs::read_to_string(root.join("rust/phases/src/lib.rs")).unwrap();
@@ -266,13 +278,20 @@ fn the_known_drifts_are_recorded_from_the_index_as_it_stands() {
 #[test]
 fn a_tree_with_no_claims_feature_files_into_the_active_one_and_a_dotted_unit_is_named() {
     let root = fixture("claims-carry-noclaims");
-    put(&root, "specs/406-x/tasks.md", "- [ ] T01 fix reach now\n");
+    put(
+        &root,
+        "specs/open/features/406-x/tasks.md",
+        "- [ ] T01 fix reach now\n",
+    );
     put(
         &root,
         ".tooling/feature.json",
-        "{\"feature_directory\": \"specs/406-x\"}",
+        "{\"feature_directory\": \"specs/open/features/406-x\"}",
     );
-    assert!(target(&root).unwrap().unwrap().ends_with("specs/406-x"));
+    assert!(target(&root)
+        .unwrap()
+        .unwrap()
+        .ends_with("specs/open/features/406-x"));
     let mut cur = Cur::default();
     cur.insert(row_of(
         "x.rs::Thing.reach#d",

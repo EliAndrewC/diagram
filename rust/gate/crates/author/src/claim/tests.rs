@@ -24,18 +24,26 @@ fn mirror(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
     l7r_os::testkit::git::run(&m.to_string_lossy(), &["init", "-q", "-b", "main"]);
     git(&m, &["config", "user.email", "t@t"]);
     git(&m, &["config", "user.name", "t"]);
-    commit(&m, "specs/104-fetched/spec.md", "x\n");
+    commit(&m, "specs/open/features/104-fetched/spec.md", "x\n");
     git(&m, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    git(&m, &["rm", "-qr", "specs/104-fetched"]);
+    git(&m, &["rm", "-qr", "specs/open/features/104-fetched"]);
     git(&m, &["commit", "-qm", "gone"]);
-    put(&m, "specs/100-one/spec.md", "x\n");
-    put(&m, "specs/100-two/spec.md", "x\n");
+    put(&m, "specs/open/features/100-one/spec.md", "x\n");
+    put(&m, "specs/open/features/100-two/spec.md", "x\n");
     put(&m, "specs/notes.md", "x\n");
-    put(&m, "specs/101-a-file", "x\n");
-    put(&m, ".worktrees/b/specs/102-sibling/spec.md", "x\n");
+    put(&m, "specs/open/features/101-a-file", "x\n");
+    put(
+        &m,
+        ".worktrees/b/specs/open/features/102-sibling/spec.md",
+        "x\n",
+    );
     put(&m, ".worktrees/stray-file", "x\n");
     // a directory under `.clones/` is no source, so its 109 never counts
-    put(&m, ".clones/old/specs/109-old-shape/spec.md", "x\n");
+    put(
+        &m,
+        ".clones/old/specs/open/features/109-old-shape/spec.md",
+        "x\n",
+    );
     let ledger = "{\"number\": 103, \"slug\": \"ledgered\"}\n{torn\n\n\"no key here\"\n[\"other\"]\n{\"slug\": \"none\"}\n";
     put(&m, ".tooling/feature-numbers.jsonl", ledger);
     git(&m, &["worktree", "add", "-q", "--detach", ".worktrees/a"]);
@@ -63,11 +71,11 @@ fn a_claim_takes_one_past_every_source_and_records_itself() {
     assert!(peek.stderr.contains(
         "DRY RUN - next is 105-new-thing  (main=100  origin/main=104  trees=102  ledger=103)"
     ));
-    assert!(!a.join("specs/105-new-thing").exists());
+    assert!(!a.join("specs/open/features/105-new-thing").exists());
     let done = ask(&["new-thing"], &a);
     assert_eq!((done.code, done.stdout.as_str()), (0, "105-new-thing\n"));
-    assert!(a.join("specs/105-new-thing").is_dir());
-    assert!(done.stderr.contains("export SPECIFY_FEATURE=105-new-thing\nexport SPECIFY_FEATURE_DIRECTORY=specs/105-new-thing\n"));
+    assert!(a.join("specs/open/features/105-new-thing").is_dir());
+    assert!(done.stderr.contains("export SPECIFY_FEATURE=105-new-thing\nexport SPECIFY_FEATURE_DIRECTORY=specs/open/features/105-new-thing\n"));
     assert!(done.stderr.contains("**Approved**: the GM, 20"));
     // the guard is named as it is registered, not by a shell file that is gone
     assert!(done
@@ -78,7 +86,7 @@ fn a_claim_takes_one_past_every_source_and_records_itself() {
         .contains("**Approved**: overflow of <predecessor's number>"));
     assert_eq!(
         std::fs::read_to_string(a.join(".tooling/feature.json")).unwrap(),
-        "{\n  \"feature_directory\": \"specs/105-new-thing\"\n}\n"
+        "{\n  \"feature_directory\": \"specs/open/features/105-new-thing\"\n}\n"
     );
     // nothing is written under `.specify/`; the pointer and the ledger live in `.tooling/`
     assert!(!a.join(".specify").exists() && !m.join(".specify").exists());
@@ -105,32 +113,37 @@ fn a_claim_takes_one_past_every_source_and_records_itself() {
 #[test]
 fn the_renumber_form_moves_a_directory_tracked_or_not() {
     let (_dir, m, a) = mirror("claim-renumber");
-    put(&a, "specs/050-tracked/spec.md", "x\n");
+    put(&a, "specs/open/features/050-tracked/spec.md", "x\n");
     git(&a, &["add", "-A"]);
-    put(&a, "specs/051-loose/spec.md", "x\n");
-    let moved = ask(&["--renumber", "specs/050-tracked/"], &a);
+    put(&a, "specs/open/features/051-loose/spec.md", "x\n");
+    let moved = ask(&["--renumber", "specs/open/features/050-tracked/"], &a);
     assert_eq!((moved.code, moved.stdout.as_str()), (0, "105-tracked\n"));
-    assert!(moved
-        .stderr
-        .contains("renumbered specs/050-tracked/ -> specs/105-tracked/"));
-    assert!(a.join("specs/105-tracked/spec.md").is_file() && !a.join(".tooling").exists());
-    assert!(git(&a, &["status", "--porcelain"]).contains("specs/105-tracked/spec.md"));
+    assert!(moved.stderr.contains(
+        "renumbered specs/open/features/050-tracked/ -> specs/open/features/105-tracked/"
+    ));
+    assert!(
+        a.join("specs/open/features/105-tracked/spec.md").is_file() && !a.join(".tooling").exists()
+    );
+    assert!(git(&a, &["status", "--porcelain"]).contains("specs/open/features/105-tracked/spec.md"));
     assert_eq!(
-        ask(&["--renumber=specs/051-loose"], &a).stdout,
+        ask(&["--renumber=specs/open/features/051-loose"], &a).stdout,
         "106-loose\n"
     );
     let ledger = std::fs::read_to_string(m.join(".tooling/feature-numbers.jsonl")).unwrap();
     assert!(ledger.contains("\"renumbered_from\": 51"));
-    let gone = ask(&["--renumber", "specs/052-gone"], &a);
+    let gone = ask(&["--renumber", "specs/open/features/052-gone"], &a);
     assert_eq!(gone.code, 2);
     assert!(gone.stderr.contains(
-        "specs/052-gone is not an existing feature directory (its number, then its slug) in"
+        "specs/open/features/052-gone is not an existing feature directory (its number, then its slug) in"
     ));
     assert_eq!(ask(&["--renumber", "specs/nonumber"], &a).code, 2);
     // a move onto a file of the next number's name fails, and the rename's error is told
-    put(&a, "specs/060-blocked/spec.md", "x\n");
-    put(&a, "specs/107-blocked", "x\n");
-    assert_eq!(ask(&["--renumber", "specs/060-blocked"], &a).code, 1);
+    put(&a, "specs/open/features/060-blocked/spec.md", "x\n");
+    put(&a, "specs/open/features/107-blocked", "x\n");
+    assert_eq!(
+        ask(&["--renumber", "specs/open/features/060-blocked"], &a).code,
+        1
+    );
 }
 
 #[test]
@@ -145,7 +158,7 @@ fn each_refusal_writes_nothing() {
     refused(&["a--b"], &a, "is not lower-case kebab");
     refused(&[], &a, "give exactly one of a slug");
     refused(
-        &["x", "--renumber", "specs/100-one"],
+        &["x", "--renumber", "specs/open/features/100-one"],
         &a,
         "give exactly one of a slug",
     );
@@ -180,7 +193,7 @@ fn a_root_outside_the_trees_counts_itself_and_the_roots_resolve() {
     let (_dir, m, a) = mirror("claim-roots");
     let held = scratch("claim-outside");
     let outside = resolved(&held);
-    put(&outside, "specs/300-mine/spec.md", "x\n");
+    put(&outside, "specs/open/features/300-mine/spec.md", "x\n");
     let peek = ask(
         &[
             "--dry-run",
@@ -228,7 +241,7 @@ fn what_the_python_raised_raises() {
     assert_eq!(ask(&["x"], &a).code, 1);
     std::fs::remove_dir(&ledger).unwrap();
     // the next directory's name taken by a file
-    put(&a, "specs/106-taken", "x\n");
+    put(&a, "specs/open/features/106-taken", "x\n");
     assert_eq!(ask(&["taken"], &a).code, 1);
     // `.tooling` a file, then `feature.json` a directory
     put(&a, ".tooling", "x\n");
@@ -274,7 +287,11 @@ fn values_read_as_python_reads_them() {
 fn in_the_develop_branch_layout_a_tree_claims_under_the_main_checkout() {
     let (_dir, m, coord) = mirror("claim-layout");
     git(&m, &["worktree", "add", "-q", "--detach", ".worktrees/b1"]);
-    put(&m, ".worktrees/b1/specs/106-unpushed/spec.md", "x\n");
+    put(
+        &m,
+        ".worktrees/b1/specs/open/features/106-unpushed/spec.md",
+        "x\n",
+    );
     let peek = ask(&["--dry-run", "--", "new-thing"], &coord);
     assert_eq!(peek.stdout, "107-new-thing\n", "{}", peek.stderr);
     assert!(peek
@@ -282,7 +299,7 @@ fn in_the_develop_branch_layout_a_tree_claims_under_the_main_checkout() {
         .contains("(main=100  origin/main=104  trees=106  ledger=103)"));
     let done = ask(&["new-thing"], &coord);
     assert_eq!((done.code, done.stdout.as_str()), (0, "107-new-thing\n"));
-    assert!(coord.join("specs/107-new-thing").is_dir());
+    assert!(coord.join("specs/open/features/107-new-thing").is_dir());
     let ledger = std::fs::read_to_string(m.join(".tooling/feature-numbers.jsonl")).unwrap();
     assert!(ledger.contains("\"slug\": \"new-thing\""), "{ledger}");
     // a builder's tree claims under the same main checkout, the coordinator's claim among its sources

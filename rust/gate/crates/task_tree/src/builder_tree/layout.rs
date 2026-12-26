@@ -130,7 +130,7 @@ impl World {
         git_in(&self.checkout, args)
     }
 
-    // The feature's directory at `origin/main`, from the root; its path in the old layout of `specs/` where it stands nowhere.
+    // The feature's directory at `origin/main`, from the root; its path among the open where it stands nowhere.
     fn feature_dir(&self) -> String {
         l7r_records::features::spec_dir::rel_at(&self.checkout, MAIN, FEATURE)
     }

@@ -66,7 +66,7 @@ pub(super) fn handed_in_to(
     let feature = spec.split('-').next().unwrap_or_default();
     let side = hand(w);
     git(&side, &["checkout", "-q", "--detach", STAGING]);
-    let tasks = format!("specs/{spec}/tasks.md");
+    let tasks = format!("specs/open/features/{spec}/tasks.md");
     let path = side.join(&tasks);
     let mut text = std::fs::read_to_string(&path).unwrap_or_default();
     text.push_str(box_line);

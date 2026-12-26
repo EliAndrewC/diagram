@@ -34,11 +34,15 @@ const GIVEN: Given = Given {
 // The arbiter's `continue` on round 1 of pass 1, its `what` as given.
 fn rule(dir: &Path, what: &str) {
     std::fs::create_dir_all(dir.join(".tooling")).unwrap();
-    let pointer = r#"{"feature_directory": "specs/301-x"}"#;
+    let pointer = r#"{"feature_directory": "specs/open/features/301-x"}"#;
     std::fs::write(dir.join(".tooling/feature.json"), pointer).unwrap();
     let row =
         json!({"trigger": "round:spec-fidelity|301-x#1@1", "ruling": "continue", "what": what});
-    std::fs::write(dir.join("specs/301-x/arbiter.jsonl"), format!("{row}\n")).unwrap();
+    std::fs::write(
+        dir.join("specs/open/features/301-x/arbiter.jsonl"),
+        format!("{row}\n"),
+    )
+    .unwrap();
 }
 
 // A feature with a round dispatched (answered CHANGES REQUIRED by its reviewer where `reviewed`), then a next dispatch ending in
@@ -47,7 +51,7 @@ fn sent_after(g: &Given, last: &str) -> (String, String) {
     l7r_os::log::quiet();
     let held = l7r_os::tempdir::TempDir::new("guard-round-closed");
     let dir = held.canonicalize().unwrap();
-    let feat = dir.join("specs/301-x");
+    let feat = dir.join("specs/open/features/301-x");
     let sub = dir.join("sess/subagents");
     std::fs::create_dir_all(&feat).unwrap();
     std::fs::create_dir_all(&sub).unwrap();
@@ -68,7 +72,7 @@ fn sent_after(g: &Given, last: &str) -> (String, String) {
         let input = json!({"session_id": "t", "transcript_path": transcript, "tool_input": {"subagent_type": "spec-fidelity", "prompt": prompt, "description": "x"}});
         passed(verdict(&input, "Agent", &dir.to_string_lossy(), &ctx).unwrap())
     };
-    let first = "MODE 2: SPECIFICATION REVIEW of feature specs/301-x, the amendment.";
+    let first = "MODE 2: SPECIFICATION REVIEW of feature specs/open/features/301-x, the amendment.";
     send(&format!("{first} REVIEW_ROUND_OK=\"a first reading\""));
     if g.reviewed {
         let lines = [
@@ -82,7 +86,7 @@ fn sent_after(g: &Given, last: &str) -> (String, String) {
     std::fs::write(&part, format!("{HEAD}{}{}", g.before, g.entry)).unwrap();
     std::fs::write(feat.join("notes.md"), "FR-001, FR-002.\n").unwrap();
     let o = send(&format!(
-        "MODE 2: SPECIFICATION REVIEW of feature specs/301-x, the next amendment.{last}"
+        "MODE 2: SPECIFICATION REVIEW of feature specs/open/features/301-x, the next amendment.{last}"
     ));
     let pass =
         std::fs::read_to_string(dir.join(".git/review-round/301-x/pass")).unwrap_or_default();

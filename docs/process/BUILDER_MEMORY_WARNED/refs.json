@@ -60,6 +60,7 @@
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
     "docs/process/audits/builder-memory-cap.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/measure_sampler/src/measure/sampler/over.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/pss.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/tests/over.rs",

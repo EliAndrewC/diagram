@@ -59,13 +59,17 @@ pub(super) fn world(tag: &str, log: &[String]) -> (l7r_os::tempdir::Held<PathBuf
         held(r);
     }
     put(&repo, ".tooling/logs/review-ledger.md", HEAD);
-    l7r_records::features::testkit::review(&repo.join("specs/449-x"), &json!({"tasks": {"T6": {"reviewed": "2026-11-01"}}, "blocks": {"b": {"reviewed": "2026-11-02"}, "c": 1}}).to_string());
+    l7r_records::features::testkit::review(&repo.join("specs/open/features/449-x"), &json!({"tasks": {"T6": {"reviewed": "2026-11-01"}}, "blocks": {"b": {"reviewed": "2026-11-02"}, "c": 1}}).to_string());
     put(
         &repo,
-        "specs/449-x/implementation-check.md",
+        "specs/open/features/449-x/implementation-check.md",
         "- 0094: a claim\n",
     );
-    put(&repo, "specs/449-x/briefs/a.md", "SECTION=0077\n");
+    put(
+        &repo,
+        "specs/open/features/449-x/briefs/a.md",
+        "SECTION=0077\n",
+    );
     put(
         &repo,
         concat!("research/questions/", "0094-a.html"),
@@ -74,7 +78,7 @@ pub(super) fn world(tag: &str, log: &[String]) -> (l7r_os::tempdir::Held<PathBuf
     put(
         &repo,
         ".tooling/feature.json",
-        r#"{"feature_directory": "specs/449-x"}"#,
+        r#"{"feature_directory": "specs/open/features/449-x"}"#,
     );
     put(
         &repo,
@@ -104,7 +108,7 @@ pub(super) fn world(tag: &str, log: &[String]) -> (l7r_os::tempdir::Held<PathBuf
         &sub,
         "workflows/run/agent-w1.jsonl",
         &transcript(
-            &json!([{"type": "text", "text": "bundle specs/449-x/b"}]),
+            &json!([{"type": "text", "text": "bundle specs/open/features/449-x/b"}]),
             "x",
         ),
     );
@@ -215,12 +219,12 @@ fn a_write_traces_its_passes_to_the_feature_and_records_the_step() {
     log[0] = log[0].replace("\"wall\":\"5 s\"", "\"wall\":\"4 s\"");
     let (_d, env) = world("write", &log);
     let got = cli(
-        &args(&[&L[..], &["--write", "specs/449-x/checks.md"]].concat()),
+        &args(&[&L[..], &["--write", "specs/open/features/449-x/checks.md"]].concat()),
         &env,
     );
     assert_eq!(got.stdout, "ledger-owed: 2 row(s) written for feature 449; 2 pass(es) not traced to it stay owed for the feature that ran them\n");
     // a pass logged under the harness's frame line is written under its unit's own task
-    assert!(ledger(&env).contains("| 2026-11-01 | quote-check | bundle specs/449-x/b | see reply | - | judgment | - | applied or filed as specs/449-x/checks.md records | 5 s |"));
+    assert!(ledger(&env).contains("| 2026-11-01 | quote-check | bundle specs/open/features/449-x/b | see reply | - | judgment | - | applied or filed as specs/open/features/449-x/checks.md records | 5 s |"));
     assert!(usage_lines(&env)
         .contains("\"tool\": \"ledger-owed-write\", \"kind\": \"step\", \"outcome\": \"changed\""));
     let all = cli(&args(&[&L[..], &["--write", "the brief"]].concat()), &env);
@@ -246,7 +250,13 @@ fn a_sessions_write_takes_only_its_own_agents() {
     ];
     let (_d, env) = world("session", &log);
     let got = cli(
-        &args(&[&L[..], &["--write", "specs/449-x/b", "--session", "s"]].concat()),
+        &args(
+            &[
+                &L[..],
+                &["--write", "specs/open/features/449-x/b", "--session", "s"],
+            ]
+            .concat(),
+        ),
         &env,
     );
     assert_eq!(got.stdout, "ledger-owed: 1 row(s) written for s; 1 pass(es) not traced to it stay owed for the feature that ran them\n");
@@ -385,7 +395,7 @@ fn a_pass_left_owed_is_traced_again_without_its_transcript() {
     let prompt = format!("{cut} for feature 449 T5");
     put(&sub, "agent-f1.jsonl", &transcript(&json!(prompt), "done"));
     let write = |of: &str| {
-        let at = format!("specs/{of}/ (x)");
+        let at = format!("specs/open/features/{of}/ (x)");
         let landing = ["--write", &at, "--landing", of, "--tasks", "T9"];
         cli(&args(&[&L[..], &landing].concat()), &env)
     };
@@ -413,7 +423,7 @@ fn a_plan_review_s_row_names_its_tasks_and_their_kinds() {
         pass("spec-fidelity", "b3", plan, &json!({"wall": "7 s"})),
     ];
     let (d, env) = world("plan-kinds", &log);
-    let feature = "specs/449-long-enough-to-be-cut-short-at-eighty";
+    let feature = "specs/open/features/449-long-enough-to-be-cut-short-at-eighty";
     put(
         &env.cwd,
         &format!("{feature}/tasks.md"),

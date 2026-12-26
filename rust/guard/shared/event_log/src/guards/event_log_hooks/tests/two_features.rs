@@ -21,11 +21,11 @@ impl Builders {
         let d = clone(tag);
         let cwd = d.to_string_lossy().into_owned();
         for f in ["449-b", "451-a", "450-c"] {
-            std::fs::create_dir_all(d.join("specs").join(f)).unwrap();
+            std::fs::create_dir_all(d.join("specs/open/features").join(f)).unwrap();
         }
         std::fs::write(
             d.join(".tooling/feature.json"),
-            r#"{"feature_directory": "specs/449-b"}"#,
+            r#"{"feature_directory": "specs/open/features/449-b"}"#,
         )
         .unwrap();
         std::fs::write(
@@ -170,7 +170,7 @@ fn a_line_nothing_names_is_filed_by_feature_json_and_marked() {
     // a session that declares its feature (a page session's L7R_FEATURE_DIRECTORY, a SPECIFY_FEATURE naming one) is not marked
     let p = b.bash(None, "make static", "PreToolUse");
     for (k, v) in [
-        ("L7R_FEATURE_DIRECTORY", "specs/451-a/"),
+        ("L7R_FEATURE_DIRECTORY", "specs/open/features/451-a/"),
         ("SPECIFY_FEATURE", "451-a"),
     ] {
         let log = append(&p, "T", &b.d, &|e: &str| (e == k).then(|| v.to_owned())).unwrap();

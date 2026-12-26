@@ -271,10 +271,10 @@ fn a_later_reading_adds_every_red_one_pass_fixes_wherever_it_is_placed_but_a_fir
 // A first-pass row one pass fixes is the attempt's end's too, though it is placed on a change.
 #[test]
 fn a_first_pass_row_one_pass_fixes_owes_nothing_while_the_gate_runs() {
-    let text = "push-checks: sync-with-main: spec-lint found something - it said: specs/1-a/spec.md:2: no label";
+    let text = "push-checks: sync-with-main: spec-lint found something - it said: specs/open/features/1-a/spec.md:2: no label";
     let read = reds(&[], &row(text));
     assert!(read[0].one_pass() && read[0].is_row());
-    assert!(owing(&read, &changes(&["specs/1-a/spec.md"]), &[]).is_empty());
+    assert!(owing(&read, &changes(&["specs/open/features/1-a/spec.md"]), &[]).is_empty());
 }
 
 // A hooks-test that ended with no summary: each red suite is added by its log, and the phase that named no red is added too.

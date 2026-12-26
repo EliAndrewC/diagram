@@ -10,11 +10,12 @@ publish = false
 # `segment`'s script tests run `scripts/statusline-segment` as checked in (470 T163; declared by 477 T246 - undeclared, a change there
 # reran nothing), and `segment::format`'s test reads the tracked `docs/settings/status-line.jinja` (499 T44)
 [package.metadata.l7r]
-reads = ["Makefile", "scripts/make/", "scripts/statusline-segment", "scripts/gates/last-run.sh", "scripts/gates/builder-green.sh", "docs/settings/status-line.jinja"]
+reads = ["Makefile", "scripts/make/", "scripts/statusline-segment", "scripts/gates/last-run.sh", "scripts/gates/builder-green.sh", "docs/settings/status-line.jinja", "docs/process/question-lists/"]
 # The tests that read it (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone run. A
 # test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them is refused by `make rust-test` until it is named here.
 readers = [
   "flow::tests::cut_call::",
+  "flow::tests::hand_in::a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries",
   "flow::tests::hand_in_green::",
   "flow::tests::last_check::",
   "segment::tests::script::",
@@ -46,11 +47,9 @@ minijinja = { workspace = true }
 l7r_gate_land = { path = "../land" }
 l7r_gate_land_run = { path = "../land_run" }
 l7r_gate_task_base = { path = "../task_base" }
-# the move of `specs/` put onto both branches (498 T20)
-l7r_gate_land_base = { path = "../land_base" }
-l7r_gate_task_add = { path = "../task_add" }
 
 [dev-dependencies]
+l7r_gate_task_add = { path = "../task_add" }
 l7r_gate_review_ledger = { path = "../review_ledger" }
 # `testkit` as `l7r_gate_lane_snapshot`'s tests build it (499 T99; one feature set a library, 451 T325)
 l7r_gate_lane_batch = { path = "../lane_batch", features = ["testkit"] }

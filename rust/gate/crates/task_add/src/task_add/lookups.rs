@@ -106,7 +106,7 @@ pub fn let_go(
     if going.is_empty() {
         return Ok(Some(said).filter(|s| !s.is_empty()));
     }
-    let to = root.join(lookup::home(At::Tree(&root), Kind::Standalone)?);
+    let to = root.join(lookup::home(Kind::Standalone));
     let lock = |at: &Path| super::lock(&root, at, env).map_err(|refused| refused.stderr);
     let _held = (lock(&d)?, lock(&to)?);
     let settings = Settings {

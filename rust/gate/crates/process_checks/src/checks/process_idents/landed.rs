@@ -164,8 +164,14 @@ mod tests {
     #[test]
     fn a_feature_s_directory_alone_is_no_file_of_it() {
         let read = |p: &str| super::feature_of(p).map(|(f, tasks)| (f.ends_with("499-x"), tasks));
-        assert_eq!(read("specs/499-x/tasks.md"), Some((true, true)));
-        assert_eq!(read("specs/499-x/plan.md"), Some((true, false)));
-        assert_eq!(read("specs/499-x/"), None);
+        assert_eq!(
+            read("specs/open/features/499-x/tasks.md"),
+            Some((true, true))
+        );
+        assert_eq!(
+            read("specs/open/features/499-x/plan.md"),
+            Some((true, false))
+        );
+        assert_eq!(read("specs/open/features/499-x/"), None);
     }
 }

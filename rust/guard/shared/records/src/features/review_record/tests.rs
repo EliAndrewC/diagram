@@ -5,10 +5,10 @@ use serde_json::{json, Value};
 
 use super::*;
 
-// A repository with one feature directory, `specs/451-x`, and that directory.
+// A repository with one feature directory, `specs/open/features/451-x`, and that directory.
 fn world(name: &str) -> (TempDir, PathBuf) {
     let root = TempDir::new(&format!("review-record-{name}"));
-    let dir = root.join("specs/451-x");
+    let dir = root.join("specs/open/features/451-x");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::create_dir_all(root.join(".git")).unwrap();
     (root, dir)
@@ -25,7 +25,7 @@ fn a_verdict_is_written_in_the_common_directory_and_read_from_every_tree() {
     let own = root.join(".git/worktrees/b1");
     std::fs::create_dir_all(&own).unwrap();
     std::fs::write(own.join("commondir"), "../..\n").unwrap();
-    let other = root.join("b1/specs/451-x");
+    let other = root.join("b1/specs/open/features/451-x");
     std::fs::create_dir_all(&other).unwrap();
     std::fs::write(root.join("b1/.git"), format!("gitdir: {}\n", own.display())).unwrap();
     assert_eq!(value(&dir), None);

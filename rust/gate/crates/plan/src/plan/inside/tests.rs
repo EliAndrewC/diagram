@@ -96,7 +96,8 @@ fn an_archived_host_is_current_where_a_closed_task_file_s_section_follows_it() {
     std::fs::write(d.join("plan-done.md"), format!("## archived\n\n{host}")).unwrap();
     let clear = || built_inside(&d, "T11").unwrap().clear;
     assert!(clear());
-    let closed = "---\nid: F1.T03\ntitle: a closed one\n---\n\n### T03 (closed)\n\ntext\n";
+    let closed =
+        "---\nid: F1.T03\ntitle: a closed one\ntype: Lane\n---\n\n### T03 (closed)\n\ntext\n";
     std::fs::write(d.join("tasks/closed/F1.T03.md"), closed).unwrap();
     let read = crate::plan::once::plan_done(&d);
     assert!(read.contains("### T03 (closed)"), "{read}");
@@ -243,7 +244,7 @@ fn the_bold_field_form_names_a_task_built_here_as_the_bare_line_does() {
 fn a_task_a_hand_in_built_with_also_is_built_inside_its_carrier() {
     let root = scratch("built-inside-also");
     let r = root.path();
-    let d = r.join("specs").join("477-x");
+    let d = r.join("specs/open/features").join("477-x");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::create_dir_all(r.join(".git")).unwrap();
     let host = "### T436 (the host)\n\n- **Approach**: one change. Built here: T441 - mid-line, unread.\n\n";
@@ -310,7 +311,7 @@ fn a_built_here_mid_line_is_flagged_with_the_own_line_form() {
 fn a_host_s_also_tasks_are_read_back_from_its_done_lines() {
     let root = scratch("carried-also");
     let r = root.path();
-    let d = r.join("specs").join("495-x");
+    let d = r.join("specs/open/features").join("495-x");
     std::fs::create_dir_all(&d).unwrap();
     assert!(super::carried(&d, "T68").is_empty());
     std::fs::create_dir_all(r.join(".git")).unwrap();

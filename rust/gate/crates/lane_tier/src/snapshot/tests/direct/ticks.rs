@@ -28,7 +28,10 @@ fn the_direct_route_makes_no_tick_commit_and_main_holds_the_hand_in_s_own_tick()
     assert!(stepped(&w, &|_, _| 0, &direct::push, &mirror));
     // main took develop's tip, and nothing on it
     assert_eq!(bare_main(&origin), s);
-    let boxes = git(&origin, &["show", "refs/heads/main:specs/77-x/tasks.md"]);
+    let boxes = git(
+        &origin,
+        &["show", "refs/heads/main:specs/open/features/77-x/tasks.md"],
+    );
     assert!(boxes.contains("- [x] T01 [blocking]"), "{boxes}");
     assert!(boxes.contains("- [ ] T08 nobody's yet"), "{boxes}");
     assert_eq!(mirrored.get(), 1);
@@ -52,15 +55,15 @@ fn a_hand_in_spanning_features_is_blocking_by_its_other_feature_s_box() {
         &["worktree", "add", "-q", "--detach", &side.to_string_lossy()],
     );
     git(&side, &["checkout", "-q", "--detach", STAGING]);
-    std::fs::create_dir_all(side.join("specs/78-y")).unwrap();
+    std::fs::create_dir_all(side.join("specs/open/features/78-y")).unwrap();
     std::fs::write(
-        side.join("specs/78-y/tasks.md"),
+        side.join("specs/open/features/78-y/tasks.md"),
         format!("{BLOCKING}\n- [ ] T08 left open\n"),
     )
     .unwrap();
-    std::fs::create_dir_all(side.join("specs/77-x")).unwrap();
+    std::fs::create_dir_all(side.join("specs/open/features/77-x")).unwrap();
     std::fs::write(
-        side.join("specs/77-x/tasks.md"),
+        side.join("specs/open/features/77-x/tasks.md"),
         "- [ ] T02 [bugfix] its own feature's part\n- [ ] T08 left open\n",
     )
     .unwrap();
@@ -81,9 +84,15 @@ fn a_hand_in_spanning_features_is_blocking_by_its_other_feature_s_box() {
     assert_eq!(bare_main(&origin), sha, "{l}");
     assert_eq!(l["tasks"], serde_json::json!(["77 T02,78:T01"]));
     assert!(l["ticked"].is_null(), "{l}");
-    let on77 = git(&origin, &["show", "refs/heads/main:specs/77-x/tasks.md"]);
+    let on77 = git(
+        &origin,
+        &["show", "refs/heads/main:specs/open/features/77-x/tasks.md"],
+    );
     assert!(on77.contains("- [ ] T02 [bugfix]"), "{on77}");
-    let on78 = git(&origin, &["show", "refs/heads/main:specs/78-y/tasks.md"]);
+    let on78 = git(
+        &origin,
+        &["show", "refs/heads/main:specs/open/features/78-y/tasks.md"],
+    );
     assert!(on78.contains("- [ ] T01 [blocking]"), "{on78}");
 }
 
@@ -130,7 +139,7 @@ fn a_task_built_inside_the_hand_in_is_completed_by_it() {
 fn a_task_left_open_to_closed_rests_alone_is_completed() {
     let (w, _origin) = world("direct-completed-rests");
     let tasks = "- [x] T01 done\n- [ ] T08 open\n- [x] T09 withdrawn\n";
-    l7r_gate_core::ci::fixtures::put(&w.root, "specs/77-x/tasks.md", tasks);
+    l7r_gate_core::ci::fixtures::put(&w.root, "specs/open/features/77-x/tasks.md", tasks);
     git(&w.root, &["add", "-A"]);
     let message = "77 T01: work\n\nCompletes: T01\nLeaves open: T02 -> T09\nLeaves open: T03 -> T08\n\nDecisions: none";
     git(&w.root, &["commit", "-qm", message]);

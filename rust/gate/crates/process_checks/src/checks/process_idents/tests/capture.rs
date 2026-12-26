@@ -32,10 +32,14 @@ fn a_finished_task_s_field_is_read_as_the_marker_is() {
     history(&root);
     let file = |n: u32, rule: &str| {
         let text = format!("---\nid: F483.T{n}\ntitle: t\nrule: {rule}\n---\n");
-        let at = format!("specs/483-some-feature/tasks/closed/F483.T{n}.md");
+        let at = format!("specs/open/features/483-some-feature/tasks/closed/F483.T{n}.md");
         put(&root, &at, &text);
     };
-    put(&root, "specs/483-some-feature/tasks.md", "# Tasks\n");
+    put(
+        &root,
+        "specs/open/features/483-some-feature/tasks.md",
+        "# Tasks\n",
+    );
     file(30, "serves NEW_RULE.the_rule");
     file(31, "adds COMING.a_rule: of no decision yet");
     file(32, "none: nothing of it moves");
@@ -58,7 +62,7 @@ fn a_ticked_line_changing_a_rule_wants_its_task_in_the_ident_s_history() {
     history(&root);
     put(
         &root,
-        "specs/483-some-feature/tasks.md",
+        "specs/open/features/483-some-feature/tasks.md",
         concat!(
             "- [x] T06 the first, changes `NEW_RULE.the_rule`\n",
             "- [x] T12 a continued id, changes NEW_RULE.the_rule\n",
@@ -78,29 +82,29 @@ fn a_ticked_line_changing_a_rule_wants_its_task_in_the_ident_s_history() {
     );
     put(
         &root,
-        "specs/484-other/tasks.md",
+        "specs/open/features/484-other/tasks.md",
         "- [x] T1 nothing changed\n",
     );
     let out = run(&root, &[]);
     assert_eq!(out.code, 0, "{}", out.stderr);
     put(
         &root,
-        "specs/483-some-feature/tasks-done.md",
+        "specs/open/features/483-some-feature/tasks-done.md",
         "- [x] T07 the second, changes `NEW_RULE.the_rule`\n",
     );
     put(
         &root,
-        "specs/483-some-feature/archive/tasks-done/001-T08-T08.md",
+        "specs/open/features/483-some-feature/archive/tasks-done/001-T08-T08.md",
         "- [X] T08 archived, changes NEW_RULE.other_rule and more\n",
     );
     let out = run(&root, &[]);
     refused(
         &out,
-        "specs/483-some-feature/tasks-done.md:1: 483 T07 changes NEW_RULE.the_rule, and docs/process/NEW_RULE/history.md names no 483 T07 - add the entry that weighs the change (Weighed, Taken, Rejected, Reopens), naming 483 T07 (docs/process/process-format.md `history_on_change`)",
+        "specs/open/features/483-some-feature/tasks-done.md:1: 483 T07 changes NEW_RULE.the_rule, and docs/process/NEW_RULE/history.md names no 483 T07 - add the entry that weighs the change (Weighed, Taken, Rejected, Reopens), naming 483 T07 (docs/process/process-format.md `history_on_change`)",
     );
     refused(
         &out,
-        "specs/483-some-feature/archive/tasks-done/001-T08-T08.md:1: 483 T08 changes NEW_RULE.other_rule",
+        "specs/open/features/483-some-feature/archive/tasks-done/001-T08-T08.md:1: 483 T08 changes NEW_RULE.other_rule",
     );
     assert!(out.stderr.contains("2 problem(s)"), "{}", out.stderr);
 }
@@ -112,17 +116,17 @@ fn a_bundle_carries_the_text_each_history_entry_names() {
     history(&root);
     put(
         &root,
-        "specs/483-some-feature/tasks.md",
+        "specs/open/features/483-some-feature/tasks.md",
         "- [x] T06 the first task's words\n- [ ] T110 not T11\n",
     );
     put(
         &root,
-        "specs/483-some-feature/archive/tasks-done/001-T11-T11.md",
+        "specs/open/features/483-some-feature/archive/tasks-done/001-T11-T11.md",
         "- [x] T011 the eleventh task's words\n",
     );
     put(
         &root,
-        "specs/477-other/arbiter.jsonl",
+        "specs/open/features/477-other/arbiter.jsonl",
         "{\"trigger\": \"ask:other\", \"ruling\": \"accept\", \"why\": \"no\"}\nnot json\n{\"trigger\": \"ask:some-ruling\", \"ruling\": \"process fault\", \"why\": \"the reason\", \"what\": \"what to do\"}\n",
     );
     let out = run(&root, &["--format-bundle", "--idents", "NEW_RULE"]);
@@ -145,12 +149,12 @@ fn a_bundle_carries_the_text_each_history_entry_names() {
     );
     assert!(
         sources.contains(
-            "- 483 T06 (specs/483-some-feature/tasks.md): - [x] T06 the first task's words"
+            "- 483 T06 (specs/open/features/483-some-feature/tasks.md): - [x] T06 the first task's words"
         ),
         "{sources}"
     );
     assert!(
-        sources.contains("- 483 T11 (specs/483-some-feature/archive/tasks-done/001-T11-T11.md): - [x] T011 the eleventh task's words"),
+        sources.contains("- 483 T11 (specs/open/features/483-some-feature/archive/tasks-done/001-T11-T11.md): - [x] T011 the eleventh task's words"),
         "{sources}"
     );
     assert!(
@@ -158,7 +162,7 @@ fn a_bundle_carries_the_text_each_history_entry_names() {
         "{sources}"
     );
     assert!(
-        sources.contains("- ask:some-ruling (specs/477-other/arbiter.jsonl): process fault - the reason - what to do"),
+        sources.contains("- ask:some-ruling (specs/open/features/477-other/arbiter.jsonl): process fault - the reason - what to do"),
         "{sources}"
     );
     assert!(
@@ -176,15 +180,15 @@ fn a_trigger_with_capitals_and_underscores_resolves_to_its_ruling() {
     let root = repo("pi-capture-capitals");
     put(
         &root,
-        "specs/444-some-feature/arbiter.jsonl",
+        "specs/open/features/444-some-feature/arbiter.jsonl",
         "{\"trigger\": \"ask:444\", \"ruling\": \"accept\", \"why\": \"the wrong one\"}\n{\"trigger\": \"ask:444-T02-field-round-15\", \"ruling\": \"process-fault\", \"why\": \"rounds past the accept\"}\n{\"trigger\": \"ask:444-T03-lane_wells-round-3\", \"ruling\": \"continue\", \"why\": \"one more\"}\n",
     );
     let said = super::super::capture::sources(
         &root,
         "## A stage's rounds (2026-10-28, ask:444-T02-field-round-15)\n\n- **Weighed**: by ask:444-T03-lane_wells-round-3.\n",
     );
-    assert!(said.contains("- ask:444-T02-field-round-15 (specs/444-some-feature/arbiter.jsonl): process-fault - rounds past the accept"), "{said}");
-    assert!(said.contains("- ask:444-T03-lane_wells-round-3 (specs/444-some-feature/arbiter.jsonl): continue - one more"), "{said}");
+    assert!(said.contains("- ask:444-T02-field-round-15 (specs/open/features/444-some-feature/arbiter.jsonl): process-fault - rounds past the accept"), "{said}");
+    assert!(said.contains("- ask:444-T03-lane_wells-round-3 (specs/open/features/444-some-feature/arbiter.jsonl): continue - one more"), "{said}");
     assert!(!said.contains("the wrong one"), "{said}");
 }
 
@@ -194,25 +198,25 @@ fn a_wrapped_task_line_reaches_the_bundle_whole() {
     let root = repo("pi-capture-wrapped");
     put(
         &root,
-        "specs/239-some-feature/tasks.md",
+        "specs/open/features/239-some-feature/tasks.md",
         "- [x] T17 the cutoff was put to a check\n      after it shipped and ruled NOT LEGITIMATE.\n\n      not the task's\n- [x] T18 the next task\n",
     );
     let said = super::super::capture::sources(
         &root,
         "## A cutoff (2026-09-01, 239 T17)\n\n- **Rejected**: ruled out.\n",
     );
-    assert!(said.contains("- 239 T17 (specs/239-some-feature/tasks.md): - [x] T17 the cutoff was put to a check\n      after it shipped and ruled NOT LEGITIMATE.\n"), "{said}");
+    assert!(said.contains("- 239 T17 (specs/open/features/239-some-feature/tasks.md): - [x] T17 the cutoff was put to a check\n      after it shipped and ruled NOT LEGITIMATE.\n"), "{said}");
     assert!(
         !said.contains("not the task's") && !said.contains("the next task"),
         "{said}"
     ); // a split feature's open box stands in its part under tasks/
     put(
         &root,
-        "specs/490-split/tasks/03-t33-to-t49.md",
+        "specs/open/features/490-split/tasks/03-t33-to-t49.md",
         "- [ ] T41 an open task in its part\n",
     );
     let said = super::super::capture::sources(&root, "## Owed (2026-12-21, 490 T41)\n");
-    assert!(said.contains("- 490 T41 (specs/490-split/tasks/03-t33-to-t49.md): - [ ] T41 an open task in its part"), "{said}");
+    assert!(said.contains("- 490 T41 (specs/open/features/490-split/tasks/03-t33-to-t49.md): - [ ] T41 an open task in its part"), "{said}");
 }
 
 // Every form a history entry names a plan decision in (`243 D1, D2`, `243 D3 to D5`, `485 plan D2, D5`, `461 plan D4`,
@@ -239,33 +243,33 @@ fn a_bundle_carries_each_named_plan_decision_s_block() {
     let root = repo("pi-capture-decisions");
     put(
         &root,
-        "specs/243-some-feature/plan.md",
+        "specs/open/features/243-some-feature/plan.md",
         "# Plan\n\n### D1 - the reviewer judges every block\n\nWhy: the author's labels miss the decisions.\n\n### D2 - no script finds them\n\nThe second.\n",
     );
     put(
         &root,
-        "specs/243-some-feature/plan-done.md",
+        "specs/open/features/243-some-feature/plan-done.md",
         "# Done\n\n**D3 - the push holds too** a draft plan is held.\n\n**D4 - the next one** not D3's.\n",
     );
     put(
         &root,
-        "specs/243-some-feature/spec.md",
+        "specs/open/features/243-some-feature/spec.md",
         "# Spec\n\n**D1 - the spec's D1, never read** while the plan holds one.\n\n**D7 - the spec decides** the gate holds.\n",
     );
     put(
         &root,
-        "specs/243-some-feature/spec/01-part.md",
+        "specs/open/features/243-some-feature/spec/01-part.md",
         "**D8 - a part decides** the push holds.\n",
     );
     let said = super::super::capture::sources(
         &root,
         "## The decisions (2026-09-13, 243 D1, D2)\n\n- **Taken**: every block (243 D1; 243 D3 and D6; 243 D7, D8).\n",
     );
-    assert!(said.contains("- 243 D1 (specs/243-some-feature/plan.md):\n\n````text\n### D1 - the reviewer judges every block\n\nWhy: the author's labels miss the decisions.\n````\n"), "{said}");
-    assert!(said.contains("- 243 D2 (specs/243-some-feature/plan.md):\n\n````text\n### D2 - no script finds them\n\nThe second.\n````\n"), "{said}");
-    assert!(said.contains("- 243 D3 (specs/243-some-feature/plan-done.md):\n\n````text\n**D3 - the push holds too** a draft plan is held.\n````\n"), "{said}");
-    assert!(said.contains("- 243 D7 (specs/243-some-feature/spec.md):\n\n````text\n**D7 - the spec decides** the gate holds.\n````\n"), "{said}");
-    assert!(said.contains("- 243 D8 (specs/243-some-feature/spec/01-part.md):\n\n````text\n**D8 - a part decides** the push holds.\n````\n"), "{said}");
+    assert!(said.contains("- 243 D1 (specs/open/features/243-some-feature/plan.md):\n\n````text\n### D1 - the reviewer judges every block\n\nWhy: the author's labels miss the decisions.\n````\n"), "{said}");
+    assert!(said.contains("- 243 D2 (specs/open/features/243-some-feature/plan.md):\n\n````text\n### D2 - no script finds them\n\nThe second.\n````\n"), "{said}");
+    assert!(said.contains("- 243 D3 (specs/open/features/243-some-feature/plan-done.md):\n\n````text\n**D3 - the push holds too** a draft plan is held.\n````\n"), "{said}");
+    assert!(said.contains("- 243 D7 (specs/open/features/243-some-feature/spec.md):\n\n````text\n**D7 - the spec decides** the gate holds.\n````\n"), "{said}");
+    assert!(said.contains("- 243 D8 (specs/open/features/243-some-feature/spec/01-part.md):\n\n````text\n**D8 - a part decides** the push holds.\n````\n"), "{said}");
     assert!(!said.contains("never read"), "{said}");
     assert!(said.contains("- 243 D6: no plan decision found"), "{said}");
     assert!(!said.contains("not D3's"), "{said}");
@@ -279,12 +283,13 @@ fn a_task_that_is_a_file_changing_a_rule_wants_its_entry_too() {
     let root = repo("pi-capture-file");
     new_ident(&root, "NEW_RULE");
     history(&root);
-    let text =
-        |id: &str| format!("---\nid: {id}\ntitle: it changes `NEW_RULE.the_rule`\n---\n\nWhy.\n");
+    let text = |id: &str| {
+        format!("---\nid: {id}\ntitle: it changes `NEW_RULE.the_rule`\ntype: Lane\n---\n\nWhy.\n")
+    };
     let alone = |state: &str, id: &str| format!("specs/{state}/standalone-tasks/{id}.md");
     put(&root, &alone("open", "S1"), &text("S1"));
     put(&root, &alone("closed", "S2"), &text("S2"));
-    let own = "specs/483-some-feature/tasks/closed/F483.T09.md";
+    let own = "specs/open/features/483-some-feature/tasks/closed/F483.T09.md";
     put(&root, own, &text("F483.T09"));
     let out = run(&root, &[]);
     refused(&out, &format!("{}:1: standalone S2 changes NEW_RULE.the_rule, and docs/process/NEW_RULE/history.md names no standalone S2", alone("closed", "S2")));

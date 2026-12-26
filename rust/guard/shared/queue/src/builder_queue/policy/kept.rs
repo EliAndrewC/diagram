@@ -279,7 +279,7 @@ impl Print {
     #[must_use]
     pub fn take(clone: &Path, common: &Path, now: u64) -> Self {
         let mut paths = Vec::new();
-        // each folder features stand in, the lookup's list, so a feature's files are walked as deep in either layout
+        // each folder features stand in, the lookup's list, so a feature's files are walked as deep, open or closed
         for home in l7r_records::features::spec_dir::folders() {
             walk(&clone.join(home), 3, &|_, _| true, &mut paths);
         }

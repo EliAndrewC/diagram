@@ -19,8 +19,8 @@ fn repo(tag: &str) -> l7r_os::tempdir::Held<String> {
     l7r_os::log::quiet();
     let d = l7r_os::tempdir::TempDir::new(&format!("guard-spec-commit-{tag}"));
     for dir in [
-        "specs/467-guard-hook-correctness",
-        "specs/470-other",
+        "specs/open/features/467-guard-hook-correctness",
+        "specs/open/features/470-other",
         "rust",
         ".tooling/logs/review-ledger",
     ] {
@@ -28,8 +28,8 @@ fn repo(tag: &str) -> l7r_os::tempdir::Held<String> {
     }
     let at = d.canonicalize().unwrap().to_string_lossy().into_owned();
     for f in [
-        "specs/467-guard-hook-correctness/spec.md",
-        "specs/470-other/spec.md",
+        "specs/open/features/467-guard-hook-correctness/spec.md",
+        "specs/open/features/470-other/spec.md",
         "rust/a.rs",
         ".tooling/logs/review-ledger/2026-12.md",
     ] {
@@ -67,27 +67,34 @@ fn refused(got: &[Answer], words: &str) -> bool {
 fn a_spec_amend_commit_sweeping_another_features_staged_file_is_refused() {
     let r = repo("sweep");
     let at = r.as_str();
-    touch(at, "specs/467-guard-hook-correctness/spec.md");
-    touch(at, "specs/470-other/spec.md");
+    touch(at, "specs/open/features/467-guard-hook-correctness/spec.md");
+    touch(at, "specs/open/features/470-other/spec.md");
     git(
         at,
         &[
             "add",
-            "specs/467-guard-hook-correctness/spec.md",
-            "specs/470-other/spec.md",
+            "specs/open/features/467-guard-hook-correctness/spec.md",
+            "specs/open/features/470-other/spec.md",
         ],
     );
     let cmd = format!("git -C {at} commit -m \"467: the amendment\"");
     let got = run_as("spec-amend", &cmd, at);
-    assert!(refused(&got, "specs/470-other/spec.md"), "{got:?}");
-    let limits = refused(&got, "-- specs/467-guard-hook-correctness/");
+    assert!(refused(&got, "specs/open/features/470-other/spec.md"),);
+    let limits = refused(&got, "-- specs/open/features/467-guard-hook-correctness/");
     assert!(limits, "{got:?}");
     assert!(refused(&got, "restore --staged"), "{got:?}");
     // the limited commit it names passes, and so does a commit of its own file alone
     let limited =
-        format!("git -C {at} commit -m '467: the amendment' -- specs/467-guard-hook-correctness/");
+        format!("git -C {at} commit -m '467: the amendment' -- specs/open/features/467-guard-hook-correctness/");
     assert!(run_as("spec-amend", &limited, at).is_empty());
-    git(at, &["restore", "--staged", "specs/470-other/spec.md"]);
+    git(
+        at,
+        &[
+            "restore",
+            "--staged",
+            "specs/open/features/470-other/spec.md",
+        ],
+    );
     assert!(run_as("spec-amend", &cmd, at).is_empty());
 }
 
@@ -96,7 +103,10 @@ fn a_spec_amend_commit_sweeping_another_features_staged_file_is_refused() {
 fn a_staged_code_file_is_refused_and_the_cycle_s_ledger_goes_by_its_tool() {
     let r = repo("code");
     let at = r.as_str();
-    touch(at, "specs/467-guard-hook-correctness/tasks.md");
+    touch(
+        at,
+        "specs/open/features/467-guard-hook-correctness/tasks.md",
+    );
     touch(at, ".tooling/logs/review-ledger/2026-12.md");
     touch(at, "rust/a.rs");
     git(at, &["add", "."]);
@@ -115,7 +125,7 @@ fn a_staged_code_file_is_refused_and_the_cycle_s_ledger_goes_by_its_tool() {
         "make ledger-owed"
     ));
     let tasks_alone = format!(
-        "git -C {at} commit -m '467 T32: aligned' -- specs/467-guard-hook-correctness/tasks.md"
+        "git -C {at} commit -m '467 T32: aligned' -- specs/open/features/467-guard-hook-correctness/tasks.md"
     );
     assert!(run_as("spec-cycle", &tasks_alone, at).is_empty());
     // spec-amend has no ledger of its own, and is not told of the cycle's tool
@@ -159,7 +169,7 @@ fn other_sessions_and_agents_and_the_escape_pass() {
 fn with_no_message_the_one_feature_the_paths_name_is_the_agents() {
     let r = repo("nomsg");
     let at = r.as_str();
-    touch(at, "specs/467-guard-hook-correctness/spec.md");
+    touch(at, "specs/open/features/467-guard-hook-correctness/spec.md");
     git(at, &["add", "-A"]);
     assert!(run_as(
         "spec-amend",
@@ -167,7 +177,7 @@ fn with_no_message_the_one_feature_the_paths_name_is_the_agents() {
         at
     )
     .is_empty());
-    touch(at, "specs/470-other/spec.md");
+    touch(at, "specs/open/features/470-other/spec.md");
     git(at, &["add", "-A"]);
     let got = run_as(
         "spec-amend",
@@ -246,8 +256,8 @@ fn the_parts_read_as_git_spells_them() {
             && super::short_flag(&["-qa".into()], "--all", 'a')
     );
     let paths: Vec<String> = [
-        "specs/467-a/spec.md",
-        "specs/4670-b/x",
+        "specs/open/features/467-a/spec.md",
+        "specs/open/features/4670-b/x",
         "specs/467",
         ".tooling/logs/review-ledger/2026-12.md",
     ]
@@ -259,7 +269,7 @@ fn the_parts_read_as_git_spells_them() {
             Some("467"),
             &[".tooling/logs/review-ledger/2026-12.md"]
         ),
-        vec!["specs/4670-b/x", "specs/467"]
+        vec!["specs/open/features/4670-b/x", "specs/467"]
     );
     assert_eq!(GUARD.name, "spec-commit-hooks");
 }
@@ -326,14 +336,17 @@ fn a_spec_agent_commit_of_a_british_spelling_outside_a_quotation_is_refused() {
     let r = repo("style");
     let at = r.as_str();
     let (neighbors, color, honor) = (british("neighb"), british("col"), british("hon"));
-    let pass = "specs/467-guard-hook-correctness/passes/a.md";
-    std::fs::create_dir_all(Path::new(at).join("specs/467-guard-hook-correctness/passes")).unwrap();
+    let pass = "specs/open/features/467-guard-hook-correctness/passes/a.md";
+    std::fs::create_dir_all(
+        Path::new(at).join("specs/open/features/467-guard-hook-correctness/passes"),
+    )
+    .unwrap();
     let quoted = format!("The source says \"the {color} of the coat\" and `{honor}`.\n");
     let body = |n: &str| format!("Records 0280 and 0281 (named {n}s) were not opened.\n{quoted}");
     std::fs::write(Path::new(at).join(pass), body(&neighbors)).unwrap();
     git(at, &["add", pass]);
     let cmd = format!(
-        "git -C {at} commit -m '467: the passes copied' -- specs/467-guard-hook-correctness/"
+        "git -C {at} commit -m '467: the passes copied' -- specs/open/features/467-guard-hook-correctness/"
     );
     let got = run_as("spec-amend", &cmd, at);
     let named = format!("{pass}:1: {neighbors}s -> neighbors");
@@ -351,7 +364,7 @@ fn a_spec_agent_commit_of_a_british_spelling_outside_a_quotation_is_refused() {
     // the working tree's change, under a pathspec
     std::fs::write(Path::new(at).join(pass), format!("{neighbors}\n")).unwrap();
     // request.md is the GM's own writing; the main session's commit is not held
-    let request = "specs/467-guard-hook-correctness/request.md";
+    let request = "specs/open/features/467-guard-hook-correctness/request.md";
     std::fs::write(Path::new(at).join(request), format!("{color}\n")).unwrap();
     git(at, &["add", request]);
     let gm = format!("git -C {at} commit -m '467: request' -- {request}");
@@ -395,7 +408,7 @@ fn a_setting_a_plain_flag_a_bare_number_and_an_include_are_read() {
 
     let r = repo("include");
     let at = r.as_str();
-    let own = "specs/467-guard-hook-correctness/spec.md";
+    let own = "specs/open/features/467-guard-hook-correctness/spec.md";
     touch(at, own);
     touch(at, "rust/a.rs");
     git(at, &["add", "rust/a.rs"]);

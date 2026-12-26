@@ -357,16 +357,16 @@ mod tests {
     #[test]
     fn a_pointer_into_a_split_request_reads_its_parts() {
         let index = "# 477\n\n<!-- request split into request/ (477 T294): the GM's words, whole dated sections, in the parts listed below -->\n\nLoad this file when: ...\n\n- `request/01-a.md` (9 bytes)\n  - A (2026-12-01)\n- `request/02-b.md` (9 bytes)\n  - B (2026-12-12)\n\n<!-- the index ends here: a section below it was added since the last split and follows every part -->\n\n## C (2026-12-13)\n\n> So the tail.\n";
-        let one = "<!-- part 1 of specs/477-x/request.md -->\n\n## A (2026-12-01)\n\n> So the first part.";
-        let two = "<!-- part 2 of specs/477-x/request.md -->\n\n## B (2026-12-12)\n\n> So the second part\n> goes on.\n\n## B2 (2026-12-12)\n\n> So the next.\n";
+        let one = "<!-- part 1 of specs/open/features/477-x/request.md -->\n\n## A (2026-12-01)\n\n> So the first part.";
+        let two = "<!-- part 2 of specs/open/features/477-x/request.md -->\n\n## B (2026-12-12)\n\n> So the second part\n> goes on.\n\n## B2 (2026-12-12)\n\n> So the next.\n";
         let read = |p: &str| match p {
-            "specs/477-x/request.md" => Some(index.to_owned()),
-            "specs/477-x/request/01-a.md" => Some(one.to_owned()),
-            "specs/477-x/request/02-b.md" => Some(two.to_owned()),
+            "specs/open/features/477-x/request.md" => Some(index.to_owned()),
+            "specs/open/features/477-x/request/01-a.md" => Some(one.to_owned()),
+            "specs/open/features/477-x/request/02-b.md" => Some(two.to_owned()),
             _ => None,
         };
         let at = |heading, opening| Pointer {
-            path: "specs/477-x/request.md",
+            path: "specs/open/features/477-x/request.md",
             heading,
             opening,
         };
@@ -386,27 +386,28 @@ mod tests {
         // a part's section ends at the next part's or section's heading
         assert_eq!(
             words(&at("A (2026-12-01)", "So the second"), &read).unwrap_err(),
-            "specs/477-x/request.md, \"A (2026-12-01)\", holds no line with \"So the second\""
+            "specs/open/features/477-x/request.md, \"A (2026-12-01)\", holds no line with \"So the second\""
         );
         assert_eq!(
             words(&at("Gone", "So"), &read).unwrap_err(),
-            "specs/477-x/request.md has no heading \"Gone\" (its request/ parts read too)"
+            "specs/open/features/477-x/request.md has no heading \"Gone\" (its request/ parts read too)"
         );
         // a part the index lists but that cannot be read is said so
         let lost = |p: &str| {
-            (p != "specs/477-x/request/02-b.md")
+            (p != "specs/open/features/477-x/request/02-b.md")
                 .then(|| read(p))
                 .flatten()
         };
         assert_eq!(
             words(&at("B (2026-12-12)", "So the second"), &lost).unwrap_err(),
-            "specs/477-x/request/02-b.md cannot be read"
+            "specs/open/features/477-x/request/02-b.md cannot be read"
         );
         // a request.md never split is read as it stands, a heading in no part said plainly
         let whole = "# 478\n\n## D (2026-12-02)\n\n> So the unsplit.\n";
-        let plain = |p: &str| (p == "specs/478-y/request.md").then(|| whole.to_owned());
+        let plain =
+            |p: &str| (p == "specs/open/features/478-y/request.md").then(|| whole.to_owned());
         let unsplit_at = |heading, opening| Pointer {
-            path: "specs/478-y/request.md",
+            path: "specs/open/features/478-y/request.md",
             heading,
             opening,
         };
@@ -416,19 +417,19 @@ mod tests {
         );
         assert_eq!(
             words(&unsplit_at("Gone", "So"), &plain).unwrap_err(),
-            "specs/478-y/request.md has no heading \"Gone\""
+            "specs/open/features/478-y/request.md has no heading \"Gone\""
         );
         // a request the reader holds no file for cannot be read
         assert_eq!(
             words(
                 &Pointer {
-                    path: "specs/479-z/request.md",
+                    path: "specs/open/features/479-z/request.md",
                     ..at("A", "So")
                 },
                 &read
             )
             .unwrap_err(),
-            "specs/479-z/request.md cannot be read"
+            "specs/open/features/479-z/request.md cannot be read"
         );
     }
 }

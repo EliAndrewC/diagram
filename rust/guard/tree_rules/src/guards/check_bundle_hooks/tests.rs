@@ -55,10 +55,10 @@ pub(super) fn coordinator_at(name: &str) -> Held<PathBuf> {
         std::fs::create_dir_all(tree.join(".tooling")).unwrap();
         std::fs::write(
             tree.join(".tooling/feature.json"),
-            r#"{"feature_directory": "specs/999-x"}"#,
+            r#"{"feature_directory": "specs/open/features/999-x"}"#,
         )
         .unwrap();
-        std::fs::create_dir_all(tree.join("specs/999-x")).unwrap();
+        std::fs::create_dir_all(tree.join("specs/open/features/999-x")).unwrap();
         tree
     })
 }

@@ -9,9 +9,9 @@ use l7r_records::features::archive::tasks_parts::{END, MARK};
 use super::super::super::branches::DEVELOP;
 use super::{on, tiers, TASKS_MD};
 
-const SPEC: &str = "specs/451-x";
-const PLAN: &str = "specs/451-x/plan.md";
-const PART: &str = "specs/451-x/tasks/01-T8-to-T8.md";
+const SPEC: &str = "specs/open/features/451-x";
+const PLAN: &str = "specs/open/features/451-x/plan.md";
+const PART: &str = "specs/open/features/451-x/tasks/01-T8-to-T8.md";
 const OPEN: &str = "# Tasks\n\n- [ ] T7 seven\n      research: rendering\n";
 const T8: &str = "- [x] T8 eight\n      research: rendering\n";
 const T9: &str = "- [ ] T9 nine\n      research: rendering\n";
@@ -79,7 +79,11 @@ fn merge(root: &Path, ours: &[Files], theirs: &[Files]) -> Result<String, String
 fn in_the_archive_alone(root: &Path, of: &str) {
     let want = format!("{OPEN}{T9}");
     assert_eq!(show(root, of, TASKS_MD), want.trim_end());
-    let held = show(root, of, "specs/451-x/archive/tasks-done/001-T8-T8.md");
+    let held = show(
+        root,
+        of,
+        "specs/open/features/451-x/archive/tasks-done/001-T8-T8.md",
+    );
     assert_eq!(held.matches("T8 eight").count(), 1, "{held}");
 }
 

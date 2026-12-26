@@ -1,17 +1,17 @@
 // A feature's directory and a path under the spec root, asked of the one lookup (`lookup.rs`), by the guards and the gate alike. The
 // callers name a feature by its directory's name or number and read a changed path by its words, never building `specs/<name>`
-// themselves, so both layouts - today's, and the new one's `open/` and `closed/` - are read alike. A feature that stands nowhere is given
-// the place today's layout would put it, so a caller that tests `is_dir()` or writes there needs no case of its own.
+// themselves, so an open feature and a closed one are read alike. A feature that stands nowhere is given
+// the place a new one takes, so a caller that tests `is_dir()` or writes there needs no case of its own.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
-use super::lookup::{self, At, Unit, Which};
+use super::lookup::{self, At, Folder, Unit, Which};
 use super::tasks;
 
 pub use super::lookup::{pathspecs, read, read_in, PathRead, PATTERN};
 
-// The tree feature directory `d` stands in and its spec root, either layout; nothing is read.
+// The tree feature directory `d` stands in and its spec root; nothing is read.
 #[must_use]
 pub fn tree_of(d: &Path) -> (PathBuf, PathBuf) {
     let tree = lookup::place_of(d).0;
@@ -25,16 +25,16 @@ pub fn root_of(root: &Path) -> PathBuf {
     root.join("specs")
 }
 
-// The directory of the feature named `name` (its directory's whole name) under `root`, in either layout; where none stands, where
-// today's layout puts it.
+// The directory of the feature named `name` (its directory's whole name) under `root`, open or closed; where none stands,
+// where a new one would be.
 #[must_use]
 pub fn dir(root: &Path, name: &str) -> PathBuf {
     lookup::dir_named(root, name).unwrap_or_else(|| root.join(nowhere(name)))
 }
 
-// The path from the root given to a feature named `name` that stands nowhere: where today's layout would put it.
+// The path from the root given to a feature named `name` that stands nowhere: where a new one would be.
 fn nowhere(name: &str) -> String {
-    format!("{}/{name}", lookup::SPECS)
+    format!("{}/{name}", lookup::features_in(Folder::Open))
 }
 
 // [`dir`]'s path from `root`, `/`-joined: `specs/498-x`, or `specs/open/features/498-x`.
@@ -46,7 +46,7 @@ pub fn rel(root: &Path, name: &str) -> String {
     }
 }
 
-// The file `file` of the feature named `name` under `root`, either layout ([`dir`]): code that names one feature's file as a constant
+// The file `file` of the feature named `name` under `root`, open or closed ([`dir`]): code that names one feature's file as a constant
 // gives the feature's name and the file's (`312-x`, `kept.jsonl`).
 #[must_use]
 pub fn file(root: &Path, name: &str, file: &str) -> PathBuf {
@@ -59,7 +59,7 @@ pub fn file_rel(root: &Path, name: &str, file: &str) -> String {
     format!("{}/{file}", rel(root, name))
 }
 
-// The file a path from the root names, written in today's layout (`specs/312-x/kept.jsonl`, a constant's): read by the feature's
+// The file a path from the root names, written as before the move of 2026-12-25 (`specs/312-x/kept.jsonl`, a constant's): read by the feature's
 // name in it ([`read`]) wherever that feature stands now, or by its number (`F312/kept.jsonl`); any other path joined to `root` as
 // it is.
 #[must_use]
@@ -115,13 +115,13 @@ pub fn found(root: &Path, rel: &str) -> String {
 }
 
 // The path from the root of the feature named `name` (a whole name or a number) as revision `rev` of the repository `tree` holds it;
-// today's layout's where the revision holds no one such feature.
+// the open folder's where the revision holds no one such feature.
 #[must_use]
 pub fn rel_at(tree: &Path, rev: &str, name: &str) -> String {
     lookup::feature(At::Rev(tree, rev), name).map_or_else(|_| nowhere(name), |f| f.path)
 }
 
-// The one feature directory under `root` whose name is `word` or opens with `word-` (a number, or a whole name), either layout; none
+// The one feature directory under `root` whose name is `word` or opens with `word-` (a number, or a whole name), open or closed; none
 // where none or several do.
 #[must_use]
 pub fn one(root: &Path, word: &str) -> Option<PathBuf> {
@@ -130,7 +130,7 @@ pub fn one(root: &Path, word: &str) -> Option<PathBuf> {
         .map(|f| root.join(f.path))
 }
 
-// Every feature directory whose name opens with `prefix-` or is `prefix`, either layout, in number order.
+// Every feature directory whose name opens with `prefix-` or is `prefix`, open or closed, in number order.
 #[must_use]
 pub fn matching(root: &Path, prefix: &str) -> Vec<PathBuf> {
     if lookup::is_home(prefix) {
@@ -145,7 +145,7 @@ pub fn matching(root: &Path, prefix: &str) -> Vec<PathBuf> {
         .collect()
 }
 
-// Every feature directory under `root`, either layout, in number order.
+// Every feature directory under `root`, open or closed, in number order.
 #[must_use]
 pub fn all(root: &Path) -> Vec<PathBuf> {
     super::feature_dirs(&root_of(root))
@@ -180,7 +180,7 @@ pub fn name(d: &Path) -> String {
         .unwrap_or_default()
 }
 
-// The feature a path from the root names and the file inside it (`""` for the directory itself), either layout; none for a path
+// The feature a path from the root names and the file inside it (`""` for the directory itself), as it stands now or stood before the move; none for a path
 // outside a feature (a standalone task's, the task map, any other).
 #[must_use]
 pub fn feature_of(path: &str) -> Option<(&str, &str)> {
@@ -201,13 +201,15 @@ pub fn feature_in(path: &str) -> Option<(&str, &str)> {
     }
 }
 
-// Git's pathspecs for every file of the features numbered `number` (`specs/498-*`), in both layouts: a plain `*` crosses a `/`.
+// Git's pathspecs for every file of the features numbered `number` (`specs/498-*`), where they stand now and
+// where they stood before the move of 2026-12-25, for a reader of a range of commits: a plain `*` crosses a `/`.
 #[must_use]
 pub fn pathspecs_of(number: &str) -> [String; 3] {
     HOMES.map(|home| format!("specs/{home}{number}-*"))
 }
 
-// Where a feature's directory may stand, from the spec root: today's layout, then the new one's two folders.
+// Where a feature's directory may stand in a RANGE OF COMMITS, from the spec root: in the root itself before the move of 2026-12-25 (498
+// T13), in the two folders since. A window of the measures and of the lane's watch reaches over that day.
 const HOMES: [&str; 3] = ["", "open/features/", "closed/features/"];
 
 // The folders features stand in, from the root, each ending in `/`: for a listing of a revision, or a walk of a tree.
@@ -216,7 +218,7 @@ pub fn folders() -> [String; 3] {
     HOMES.map(|home| format!("specs/{home}"))
 }
 
-// The paths `file` of the feature named `name` may have, today's layout's first: for a reader of a revision, or of a range of
+// The paths `file` of the feature named `name` may have, the one of before the move first: for a reader of a revision, or of a range of
 // commits, that may hold either.
 #[must_use]
 pub fn places(name: &str, file: &str) -> [String; 3] {
@@ -301,7 +303,7 @@ pub fn handed<S: std::hash::BuildHasher>(
         .collect()
 }
 
-// `path` - from the root or from anywhere above it, its parts names or globs - as today's layout words it, for a rule that matches a
+// `path` - from the root or from anywhere above it, its parts names or globs - as it was worded before the move of 2026-12-25, for a rule that matches a
 // path's parts: `specs/open/features/<name>/..` as `specs/<name>/..`, and a folder of features itself (`specs/closed`,
 // `specs/open/features`) as `specs`; any other path as it is.
 #[must_use]

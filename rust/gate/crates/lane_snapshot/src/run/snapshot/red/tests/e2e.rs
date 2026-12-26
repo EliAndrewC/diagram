@@ -44,10 +44,14 @@ fn world(tag: &str) -> World {
     git(&root, &["init", "-q", "-b", "main"]);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
-    commit(&root, "specs/461-x/tasks.md", "- [ ] T01 one\n");
+    commit(
+        &root,
+        "specs/open/features/461-x/tasks.md",
+        "- [ ] T01 one\n",
+    );
     let base = at(&root, "Makefile", "done:\n\t@true\n");
     // e's record file beside its code: a revert of e alone puts it back as the tree has it
-    put(&root, "specs/461-x/notes.md", "n\n");
+    put(&root, "specs/open/features/461-x/notes.md", "n\n");
     let e = at(&root, "f.txt", "x\n");
     let y = at(&root, "f.txt", "y\n");
     let r1 = gone(&root, &y);
@@ -96,7 +100,7 @@ fn reset(w: &World, to: &str) {
 // A tasks.md where git's own merge would lay a box twice: `[b0, main, filing, change]`, `main` holding T27 mid-file. `filing` (T26
 // appended at `b0`) then `change` (T27 appended after it), picked onto `main`, are git's clean merge laying T27 at the end again.
 fn boxed_twice(w: &World) -> [String; 4] {
-    let rel = "specs/461-x/tasks.md";
+    let rel = "specs/open/features/461-x/tasks.md";
     git(&w.root, &["checkout", "-q", "--detach", &w.base]);
     let b0 = at(&w.root, rel, "- [ ] T01 one\n- [ ] T02 two\n");
     let boxed = "- [ ] T27 three\n      research: rendering\n";
@@ -115,7 +119,10 @@ fn boxed_twice(w: &World) -> [String; 4] {
 // T27's count in `rel` at batch `id`'s candidate ref.
 fn t27_at(w: &World, id: &str) -> usize {
     let tip = git(&w.root, &["rev-parse", &ref_of(id)]);
-    let text = git(&w.root, &["show", &format!("{tip}:specs/461-x/tasks.md")]);
+    let text = git(
+        &w.root,
+        &["show", &format!("{tip}:specs/open/features/461-x/tasks.md")],
+    );
     text.matches("T27").count()
 }
 
@@ -183,7 +190,7 @@ fn by_the_archive_s_rule() {
     git(&root, &["init", "-q", "-b", "main"]);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
-    let d = root.join("specs/461-x");
+    let d = root.join("specs/open/features/461-x");
     let tick = |t: &str| {
         put(
             &d,
@@ -429,7 +436,7 @@ fn the_cut_s_candidate_takes_an_ejection_again_by_a_revert_alone_or_a_copy() {
     let formed = git(&w.root, &["rev-parse", &ref_of("lane-2")]);
     assert_eq!(git(&w.root, &["rev-parse", &format!("{formed}^")]), w.e);
     assert!(!w.root.join("f.txt").exists());
-    assert!(w.root.join("specs/461-x/notes.md").exists());
+    assert!(w.root.join("specs/open/features/461-x/notes.md").exists());
     // at a cut holding T27 mid-file: the line's `commits` picked by `pick_copy`, T27 laid once
     let [b0, main, filing, change] = boxed_twice(&w);
     line(
@@ -593,7 +600,10 @@ fn a_hold_out_whose_chain_stops_on_main_is_picked_onto_main_and_a_merge_bringing
         &w.root,
         &["ls-tree", "-r", "--name-only", &ref_of("lane-3")],
     );
-    assert!(files.contains("g.txt") && !files.contains("n/"), "{files}");
+    assert!(
+        files.contains("g.txt") && !files.lines().any(|f| f.starts_with("n/")),
+        "{files}"
+    );
 }
 
 // The base alone asked for a red of a feature whose first work is in the batch, so that main holds no spec directory of it: its run
@@ -602,10 +612,14 @@ fn a_hold_out_whose_chain_stops_on_main_is_picked_onto_main_and_a_merge_bringing
 fn a_base_with_no_directory_of_the_feature_is_asked_under_the_candidate_s_name() {
     let w = world("lane-red-new-feature");
     let l = lane(&w);
-    let made = at(&w.root, "specs/470-n/tasks.md", "- [ ] T01 one\n");
+    let made = at(
+        &w.root,
+        "specs/open/features/470-n/tasks.md",
+        "- [ ] T01 one\n",
+    );
     git(&w.root, &["update-ref", &ref_of("lane-9"), &made]);
     reset(&w, &w.base);
-    assert!(!w.root.join("specs/470-n").exists());
+    assert!(!w.root.join("specs/open/features/470-n").exists());
     assert!(spec_named(&w.root, "lane-9", "471").is_err());
     let h = HandIn {
         feature: "470".to_owned(),

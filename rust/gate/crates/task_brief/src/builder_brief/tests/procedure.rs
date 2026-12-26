@@ -31,7 +31,7 @@ fn filed(root: &Path) {
         "rust/x/src/guard.rs",
         "// PROCESS: `NO_POLLING_TOO`\nfn g() {}\n",
     );
-    put(root, "specs/9001-x/tasks.md", TASKS);
+    put(root, "specs/open/features/9001-x/tasks.md", TASKS);
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the conversion filed"]);
 }
@@ -665,7 +665,7 @@ fn a_verdict_apply_line_is_refused_as_no_builder_s_task() {
     filed(&root);
     let tasks =
         format!("{TASKS}- [ ] T31 [procedure: verdict-apply] apply the format verdict by hand\n");
-    put(&root, "specs/9001-x/tasks.md", &tasks);
+    put(&root, "specs/open/features/9001-x/tasks.md", &tasks);
     git(&root, &["commit", "-qam", "a verdict-apply line by hand"]);
     let why = "procedure verdict-apply is no task's: the close-out cycle dispatches the verdict-apply agent on a process-format verdict (docs/process/procedures/verdict-apply.md), nothing filed or briefed";
     let ask = |t: &str| past(&words(&[t, "9001", "fix"]), &root, &e, "");
@@ -725,7 +725,7 @@ fn a_close_out_s_brief_carries_the_workflow_s_args() {
         own("T20"),
         own("T99")
     );
-    put(&root, "specs/9001-x/tasks.md", &tasks);
+    put(&root, "specs/open/features/9001-x/tasks.md", &tasks);
     put(&root, "docs/process/procedures/close-out.md", CONVERSION);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the close-outs filed"]);

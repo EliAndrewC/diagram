@@ -85,7 +85,7 @@ fn a_moved_task_is_read_where_it_moved() {
 fn the_close_check_is_the_claims_crate_s() {
     let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     let root = l7r_os::tempdir::TempDir::new("program-close-owed");
-    let d = root.join("specs/200-a");
+    let d = root.join("specs/open/features/200-a");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(d.join("spec.md"), "# A\n").unwrap();
     std::fs::write(d.join("tasks.md"), "- [x] T1 a\n- [ ] GM review\n").unwrap();

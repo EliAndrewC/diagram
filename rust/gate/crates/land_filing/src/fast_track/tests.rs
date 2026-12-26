@@ -11,8 +11,8 @@ use super::super::take_main::TAKE_TRIES;
 use super::{carried, filed, must, promote, spec_only, under_staging, Track, Unmoved};
 use l7r_gate_land_base::testkit::{held, TASKS};
 
-const TASKS_MD: &str = "specs/451-x/tasks.md";
-const T10: &str = "specs/451-x/tasks/F451.T10.md";
+const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
+const T10: &str = "specs/open/features/451-x/tasks/F451.T10.md";
 const S7: &str = "specs/open/standalone-tasks/S7.md";
 
 // The spec of a new feature the GM approved.
@@ -20,7 +20,7 @@ const NEW_SPEC: &str = "# A feature\n\n**Status**: Draft\n**Affects**: tooling\n
 
 // The file of the open task `id`.
 fn task(id: &str) -> String {
-    format!("---\nid: {id}\ntitle: filed\nkind: local/tooling\n---\n\nWhy.\n")
+    format!("---\nid: {id}\ntitle: filed\ntype: Lane\nkind: local/tooling\n---\n\nWhy.\n")
 }
 
 // One merge's task ids: the base's, ours, theirs and the ids the merge must hold.
@@ -89,8 +89,8 @@ fn holds(root: &Path, a: &str, b: &str) -> bool {
 #[test]
 fn spec_only_is_the_record_of_the_work_and_nothing_beside_it() {
     for p in [
-        "specs/451-x/tasks.md",
-        "specs/451-x/plan.md",
+        "specs/open/features/451-x/tasks.md",
+        "specs/open/features/451-x/plan.md",
         "docs/process/audits/x.md",
         ".tooling/logs/review-ledger/2026-11.md",
     ] {
@@ -125,9 +125,9 @@ fn a_new_task_a_new_standalone_task_and_a_new_feature_are_each_laid_as_they_stan
     let tip = on(&root, &start, &hand_in);
     let (ten, seven) = (task("F451.T10"), task("S7"));
     let feature = [
-        ("specs/452-y/spec.md", NEW_SPEC),
-        ("specs/452-y/tasks.md", "# Tasks\n"),
-        ("specs/452-y/draw.sh", "echo\n"),
+        ("specs/open/features/452-y/spec.md", NEW_SPEC),
+        ("specs/open/features/452-y/tasks.md", "# Tasks\n"),
+        ("specs/open/features/452-y/draw.sh", "echo\n"),
     ];
     for files in [
         &[(T10, ten.as_str())][..],
@@ -153,8 +153,8 @@ fn a_new_files_mode_goes_onto_develop_with_it() {
     let (_d, root) = tiers_in(l7r_gate_land_base::testkit::repo("fast-track-mode"));
     let start = git(&root, &["rev-parse", DEVELOP]);
     let tip = on(&root, &start, &[("rust/x.rs", "fn x() {}\n")]);
-    put(&root, "specs/453-z/spec.md", NEW_SPEC);
-    l7r_gate_core::write_executable(&root.join("specs/453-z/run.sh"), "echo\n");
+    put(&root, "specs/open/features/453-z/spec.md", NEW_SPEC);
+    l7r_gate_core::write_executable(&root.join("specs/open/features/453-z/run.sh"), "echo\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "a feature"]);
     let to = git(&root, &["rev-parse", "HEAD"]);
@@ -162,7 +162,10 @@ fn a_new_files_mode_goes_onto_develop_with_it() {
     git(&root, &["update-ref", DEVELOP, &start]);
     let said = filed(&root, &tip, &to).unwrap();
     assert!(matches!(said, Track::Moved { .. }), "{said:?}");
-    let entry = git(&root, &["ls-tree", DEVELOP, "--", "specs/453-z/run.sh"]);
+    let entry = git(
+        &root,
+        &["ls-tree", DEVELOP, "--", "specs/open/features/453-z/run.sh"],
+    );
     assert!(entry.starts_with("100755 "), "{entry}");
 }
 
@@ -174,7 +177,7 @@ fn a_new_files_mode_goes_onto_develop_with_it() {
 fn edits_of_standing_files_under_specs_are_laid_at_once_without_what_a_hand_in_wrote() {
     let (_d, root) = tiers("fast-track-edits");
     let start = git(&root, &["rev-parse", DEVELOP]);
-    let spec = "specs/451-x/spec.md";
+    let spec = "specs/open/features/451-x/spec.md";
     let long = format!("{}\nThe first.\n\nThe middle.\n\nThe last.\n", task("S7"));
     let old = on(
         &root,
@@ -188,7 +191,7 @@ fn edits_of_standing_files_under_specs_are_laid_at_once_without_what_a_hand_in_w
     let files = [
         (S7, filed.as_str()),
         (spec, "# F\n\nmore\n"),
-        ("specs/451-x/request.md", "words\n"),
+        ("specs/open/features/451-x/request.md", "words\n"),
         ("specs/task-map.tsv", "a\nb\n"),
     ];
     let said = track(&root, &tip, &files);
@@ -200,7 +203,7 @@ fn edits_of_standing_files_under_specs_are_laid_at_once_without_what_a_hand_in_w
     let mut want = vec![
         format!("M\t{S7}"),
         format!("M\t{spec}"),
-        "A\tspecs/451-x/request.md".to_owned(),
+        "A\tspecs/open/features/451-x/request.md".to_owned(),
         "M\tspecs/task-map.tsv".to_owned(),
     ];
     want.sort();
@@ -307,29 +310,31 @@ fn each_ground_of_a_wait_is_said_and_nothing_new_is_silent() {
     let texts = [task("F451.T10"), task("S7"), task("F452.T1")];
     let [ten, seven, other] = texts.each_ref().map(String::as_str);
     // a develop moved by hand, which staging does not hold
-    let aside = on(&root, &start, &[("specs/451-x/other.md", "x\n")]);
+    let aside = on(
+        &root,
+        &start,
+        &[("specs/open/features/451-x/other.md", "x\n")],
+    );
     git(&root, &["update-ref", DEVELOP, &aside]);
     waits(&start, &[(T10, ten)], "does not hold develop");
     git(&root, &["update-ref", DEVELOP, &start]);
     // a task of a feature whose own filing waits on staging
-    let tip = on(&root, &start, &[("specs/452-y/spec.md", "# Feature 452\n")]);
-    let new = "specs/452-y/tasks/F452.T1.md";
+    let tip = on(
+        &root,
+        &start,
+        &[("specs/open/features/452-y/spec.md", "# Feature 452\n")],
+    );
+    let new = "specs/open/features/452-y/tasks/F452.T1.md";
     waits(
         &tip,
         &[(new, other)],
-        &format!("develop holds no specs/452-y for {new}"),
+        &format!("develop holds no specs/open/features/452-y for {new}"),
     );
-    // the layout of specs/ moved on staging alone: a new feature waits, a standalone task goes
+    // a standalone task beside a feature new on staging goes
     let laid = on(
         &root,
         &start,
         &[("specs/open/features/452-y/spec.md", "# F\n")],
-    );
-    let layout = "feature 453-z is new, and specs/ has another layout there";
-    waits(
-        &laid,
-        &[("specs/open/features/453-z/spec.md", "# F\n")],
-        layout,
     );
     let said = track(&root, &laid, &[(S7, seven)]);
     assert!(matches!(said, Track::Moved { .. }), "{said:?}");
@@ -349,7 +354,7 @@ fn each_ground_of_a_wait_is_said_and_nothing_new_is_silent() {
     waits(&d, &[(T10, &done)], "it finishes F451.T10");
     // an id develop has on a line
     let nine = task("F451.T9");
-    let path = "specs/451-x/tasks/F451.T9.md";
+    let path = "specs/open/features/451-x/tasks/F451.T9.md";
     waits(&d, &[(path, &nine)], "a second task line on develop: ");
     // with no develop, and at start-base origin: silent
     let to = on(&root, &d, &[(T10, ten)]);
@@ -415,7 +420,7 @@ fn a_green_prefix_lacking_a_filing_develop_took_before_the_snapshot_is_merged_wi
     let h3 = on(&root, &to2, &[("rust/z.rs", "fn z() {}\n")]);
     assert_eq!(promote(&root, &h3, &to2, &to2).unwrap(), Ok(h3.clone()));
     // develop put aside, off the base: the caller's error
-    let aside = on(&root, &d0, &[("specs/451-x/aside.md", "a\n")]);
+    let aside = on(&root, &d0, &[("specs/open/features/451-x/aside.md", "a\n")]);
     git(&root, &["update-ref", DEVELOP, &aside]);
     let h4 = on(&root, &h3, &[("rust/w.rs", "fn w() {}\n")]);
     assert_eq!(
@@ -499,21 +504,25 @@ fn the_tier_s_move_over_a_filing_it_cannot_merge_or_whose_swaps_are_lost_is_the_
         assert!(named, "{got:?}");
     };
     // the snapshot and the filing wrote the same line: no merge
-    let green = on(&root, &d, &[("specs/451-x/a.md", "green\n")]);
-    let now = on(&root, &d, &[("specs/451-x/a.md", "filed\n")]);
+    let green = on(&root, &d, &[("specs/open/features/451-x/a.md", "green\n")]);
+    let now = on(&root, &d, &[("specs/open/features/451-x/a.md", "filed\n")]);
     git(&root, &["update-ref", DEVELOP, &now]);
-    conflicts(&green, &now, "specs/451-x/a.md");
+    conflicts(&green, &now, "specs/open/features/451-x/a.md");
     // the merge made, but staging will not take it
     let green = on(&root, &d, &[("rust/g.rs", "fn g() {}\n")]);
-    let now = on(&root, &d, &[("specs/451-x/b.md", "filed\n")]);
-    let staged = on(&root, &d, &[("specs/451-x/b.md", "handed in\n")]);
+    let now = on(&root, &d, &[("specs/open/features/451-x/b.md", "filed\n")]);
+    let staged = on(
+        &root,
+        &d,
+        &[("specs/open/features/451-x/b.md", "handed in\n")],
+    );
     git(&root, &["update-ref", DEVELOP, &now]);
     git(&root, &["update-ref", STAGING, &staged]);
-    conflicts(&green, &now, "specs/451-x/b.md");
+    conflicts(&green, &now, "specs/open/features/451-x/b.md");
     // every swap of develop lost to another spec-only filing: given up after its tries, naming where develop stands
     git(&root, &["update-ref", STAGING, &d]);
-    let filed_p = on(&root, &d, &[("specs/451-x/p.md", "p\n")]);
-    let filed_q = on(&root, &d, &[("specs/451-x/q.md", "q\n")]);
+    let filed_p = on(&root, &d, &[("specs/open/features/451-x/p.md", "p\n")]);
+    let filed_q = on(&root, &d, &[("specs/open/features/451-x/q.md", "q\n")]);
     git(&root, &["update-ref", DEVELOP, &filed_p]);
     held::rival(DEVELOP, [&filed_p, &filed_q], usize::MAX);
     let promoted = promote(&root, &green, &d, &filed_p).unwrap();
@@ -563,16 +572,20 @@ fn a_tick_made_on_develop_goes_onto_it_under_staging_and_each_refusal_is_said() 
     assert!(code_said, "{said}");
     let tick = on(&root, &d, &[(TASKS_MD, &line("T10"))]);
     // staging wrote the same line of a file no rule merges otherwise: no merge, develop unmoved
-    let clash = on(&root, &d, &[("specs/451-x/a.md", "ticked\n")]);
-    let x = on(&root, &s, &[("specs/451-x/a.md", "handed in\n")]);
+    let clash = on(&root, &d, &[("specs/open/features/451-x/a.md", "ticked\n")]);
+    let x = on(
+        &root,
+        &s,
+        &[("specs/open/features/451-x/a.md", "handed in\n")],
+    );
     git(&root, &["update-ref", STAGING, &x]);
     let said = carried(&root, &d, &clash).unwrap_err();
-    let named = said.ends_with(" cleanly: specs/451-x/a.md (no rule merges it)");
+    let named = said.ends_with(" cleanly: specs/open/features/451-x/a.md (no rule merges it)");
     assert!(named && said.contains(" does not merge with "), "{said}");
     assert_eq!(git(&root, &["rev-parse", DEVELOP]), d);
     // develop moved by another writer as its swap is made
     git(&root, &["update-ref", STAGING, &s]);
-    let z = on(&root, &d, &[("specs/451-x/z.md", "z\n")]);
+    let z = on(&root, &d, &[("specs/open/features/451-x/z.md", "z\n")]);
     held::rival(DEVELOP, [&d, &z], 1);
     let said = carried(&root, &d, &tick).unwrap_err();
     held::answered();
@@ -596,7 +609,7 @@ fn a_tick_made_on_develop_goes_onto_it_under_staging_and_each_refusal_is_said() 
 #[test]
 fn a_tick_staging_filed_beside_goes_under_staging_by_the_spec_files_rules() {
     let (_d, root) = tiers("fast-track-tick-beside");
-    let plan_md = "specs/451-x/plan.md";
+    let plan_md = "specs/open/features/451-x/plan.md";
     let box_of = |id: &str| format!("- [ ] {id} filed\n      research: rendering\n");
     let section = |id: &str| format!("### {id} (why)\n\n- **Approach**: {id}'s words.\n\n");
     let marker =
@@ -695,7 +708,7 @@ fn a_spec_file_conflict_no_rule_settles_is_said_with_its_path() {
     let why = super::spec_files::merged(&root, &ours, &theirs)
         .unwrap()
         .unwrap_err();
-    assert!(why.starts_with("specs/451-x/tasks.md ("), "{why}");
+    assert!(why.starts_with("specs/open/features/451-x/tasks.md ("),);
     // the tasks.md deleted on one side
     git(&root, &["checkout", "-q", "--detach", &base]);
     git(&root, &["rm", "-q", TASKS_MD]);
@@ -704,7 +717,7 @@ fn a_spec_file_conflict_no_rule_settles_is_said_with_its_path() {
     let why = super::spec_files::merged(&root, &gone, &theirs)
         .unwrap()
         .unwrap_err();
-    assert_eq!(why, "specs/451-x/tasks.md (a side lacks it)");
+    assert_eq!(why, "specs/open/features/451-x/tasks.md (a side lacks it)");
     // no such commit: the scratch index cannot read what git wrote
     let why = super::spec_files::merged(&root, "no-such", &theirs)
         .unwrap()
@@ -831,7 +844,7 @@ fn a_block_both_sides_hold_goes_under_staging_once_when_git_merges_it_cleanly() 
     let why = super::spec_files::merged(&root, &o, &t)
         .unwrap()
         .unwrap_err();
-    let stop = "specs/451-x/tasks.md (the merge laid task";
+    let stop = "specs/open/features/451-x/tasks.md (the merge laid task";
     assert!(why.starts_with(stop), "{why}");
 }
 

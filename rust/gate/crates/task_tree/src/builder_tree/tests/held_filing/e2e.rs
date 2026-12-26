@@ -15,8 +15,11 @@ fn file_held(root: &std::path::Path) {
     let head = head.trim();
     git(root, &["checkout", "-q", "--detach", STAGING]);
     git(root, &["checkout", "-q", head, "--", "."]);
-    git(root, &["rm", "-rq", "--cached", "specs/482-held"]);
-    std::fs::remove_dir_all(root.join("specs/482-held")).unwrap();
+    git(
+        root,
+        &["rm", "-rq", "--cached", "specs/open/features/482-held"],
+    );
+    std::fs::remove_dir_all(root.join("specs/open/features/482-held")).unwrap();
     git(root, &["commit", "-q", "-m", "filed, 482 held back"]);
     let copy = git(root, &["rev-parse", "HEAD"]);
     git(root, &["update-ref", STAGING, copy.trim()]);
@@ -32,7 +35,11 @@ fn at_staged_from_origin_a_held_filing_s_merges_refuse_no_handout() {
     e.origin = true;
     e.staged = true;
     git(&root, &["update-ref", STAGING, "HEAD"]);
-    commit(&root, "specs/482-held/spec.md", "# 482 draft\n");
+    commit(
+        &root,
+        "specs/open/features/482-held/spec.md",
+        "# 482 draft\n",
+    );
     commit(&root, "scripts/tool.sh", "tool 1\n");
     file_held(&root);
     commit(&root, "scripts/tool.sh", "tool 2\n");

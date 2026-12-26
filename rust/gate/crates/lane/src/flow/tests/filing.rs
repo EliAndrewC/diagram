@@ -15,7 +15,7 @@ use super::{World, DEVELOP, SPEC, STAGING};
 // The file of the open task `id`, titled `title`.
 fn task(id: &str, title: &str) -> String {
     format!(
-        "---\nid: {id}\ntitle: {title}\nkind: local/tooling\nresearch: rendering\n---\n\nWhy.\n"
+        "---\nid: {id}\ntitle: {title}\ntype: Lane\nkind: local/tooling\nresearch: rendering\n---\n\nWhy.\n"
     )
 }
 
@@ -71,7 +71,7 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
     change("tasks.md", tasks, boxed);
     let wrote = Wrote { moved };
     let kept = Reply {
-        stdout: "task-add: T09 filed in specs/900-flow/tasks.md\n".to_owned(),
+        stdout: "task-add: T09 filed in specs/open/features/900-flow/tasks.md\n".to_owned(),
         stderr: String::new(),
         code: 0,
     };

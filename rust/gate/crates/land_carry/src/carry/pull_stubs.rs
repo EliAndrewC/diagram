@@ -16,6 +16,7 @@ use std::path::Path;
 use l7r_gate_core::Reply;
 
 use super::super::unfinished::lines;
+use super::paths::feature_dir;
 use super::{git, plan_file, taken};
 
 // `land --pull-stubs <before>` in `root`: exit 0 whatever it found, since a step after a pull never fails it, with one line naming what
@@ -70,8 +71,8 @@ fn run(root: &Path, before: &str) -> Result<Option<String>, String> {
         if git(root, &["diff", "--quiet", "HEAD", "--", path])?.0 != 0 {
             continue;
         }
-        // the feature's directory, `specs/open/features/<feature>/`, the file's own or its part's
-        let dir: String = path.split_inclusive('/').take(2).collect();
+        // the feature's directory, whose file or whose part's it is
+        let dir = feature_dir(path);
         let dir = dir.as_str();
         let side = |r: &str| -> Result<(String, String), String> {
             Ok((show(r, path)?, taken::held_at(root, r, dir)))

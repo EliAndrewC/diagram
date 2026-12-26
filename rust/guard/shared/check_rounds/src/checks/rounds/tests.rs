@@ -209,7 +209,7 @@ fn the_cap_refuses_a_repeat_and_an_arbiter_lifts_it() {
     assert!(msg2.contains("cascade@1"));
     let lifted = clone_at("lifted");
     std::fs::write(
-        lifted.join("specs/999-x/arbiter.jsonl"),
+        lifted.join("specs/open/features/999-x/arbiter.jsonl"),
         "{\"trigger\": \"round:quote-check|q:0105@3\", \"ruling\": \"continue\"}\n",
     )
     .unwrap();
@@ -222,7 +222,7 @@ fn the_cap_refuses_a_repeat_and_an_arbiter_lifts_it() {
     );
     let shut = clone_at("shut");
     std::fs::write(
-        shut.join("specs/999-x/arbiter.jsonl"),
+        shut.join("specs/open/features/999-x/arbiter.jsonl"),
         "{\"trigger\": \"round:quote-check|q:0105@3\", \"ruling\": \"accept\"}\n",
     )
     .unwrap();
@@ -255,7 +255,7 @@ fn the_cap_refuses_a_repeat_and_an_arbiter_lifts_it() {
     assert!(answered_case.contains("the round arbiter closed"));
     let answered_list = clone_at("answered-list");
     std::fs::write(
-        answered_list.join("specs/999-x/arbiter.jsonl"),
+        answered_list.join("specs/open/features/999-x/arbiter.jsonl"),
         "{\"trigger\": \"round:quote-check|q:0105@3\", \"ruling\": \"accept\"}\n",
     )
     .unwrap();
@@ -292,7 +292,7 @@ fn the_cap_refuses_a_repeat_and_an_arbiter_lifts_it() {
     }
     let rebased = clone_at("rebased");
     std::fs::write(
-        rebased.join("specs/999-x/arbiter.jsonl"),
+        rebased.join("specs/open/features/999-x/arbiter.jsonl"),
         "{\"trigger\": \"round:quote-check|q:0105@3\", \"ruling\": \"accept\"}\n",
     )
     .unwrap();

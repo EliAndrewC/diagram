@@ -35,7 +35,7 @@ fn a_waiting_task_s_tree_is_freed_and_the_task_offered_once_its_wait_is_met() {
         &list,
         &(kept.collect::<Vec<_>>().join("\n") + "\n"),
     );
-    let head = "---\nid: F900.T01\ntitle: the flow's work\nkind: mechanism/tooling\nresearch: rendering\n---\n\nWhy.\n";
+    let head = "---\nid: F900.T01\ntitle: the flow's work\ntype: Lane\nkind: mechanism/tooling\nresearch: rendering\n---\n\nWhy.\n";
     put(&filing, &own, head);
     git(&filing, &["add", "-A"]);
     git(&filing, &["commit", "-qm", "900: T01 its own file"]);

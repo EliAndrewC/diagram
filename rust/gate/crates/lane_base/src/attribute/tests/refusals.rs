@@ -106,7 +106,7 @@ fn a_refusal_a_filing_answers_holds_its_change_with_the_commands_named() {
         change(
             &[
                 "rust/phases/src/field/polder.rs",
-                "specs/358-found-feature280-settlement-reviews-measured-fixed/tasks.md",
+                "specs/open/features/358-found-feature280-settlement-reviews-measured-fixed/tasks.md",
             ],
             &["358:T08", "358:T15"],
         ),

@@ -24,47 +24,59 @@ fn tree(root: &Path) {
     put(root, ".tooling/affects.json", VOCAB);
     put(
         root,
-        "specs/1-filed/spec.md",
+        "specs/open/features/1-filed/spec.md",
         "# Feature 1: Filed\n**Affects**: hamlet\n",
     );
     put(
         root,
-        "specs/2-planned/spec.md",
+        "specs/open/features/2-planned/spec.md",
         "# Planned\n**Affects**: every tier\n",
     );
-    put(root, "specs/2-planned/tasks.md", "- [ ] T1 a\n");
     put(
         root,
-        "specs/3-going/spec.md",
+        "specs/open/features/2-planned/tasks.md",
+        "- [ ] T1 a\n",
+    );
+    put(
+        root,
+        "specs/open/features/3-going/spec.md",
         "# Going\n**Affects**: town\n",
     );
     put(
         root,
-        "specs/3-going/tasks.md",
+        "specs/open/features/3-going/tasks.md",
         "- [x] T1 a\n- [ ] T2 b\n- [ ] T3 c\n",
     );
     put(
         root,
-        "specs/380-village/spec.md",
+        "specs/open/features/380-village/spec.md",
         "# Village\n**Affects**: village\n",
     );
     put(
         root,
-        "specs/4-done/spec.md",
+        "specs/open/features/4-done/spec.md",
         "# Done\n**Status**: Done (2026-10-10)\n",
     );
-    put(root, "specs/5-ticked/tasks.md", "- [x] T1 a\n");
     put(
         root,
-        "specs/6-review/spec.md",
+        "specs/open/features/5-ticked/tasks.md",
+        "- [x] T1 a\n",
+    );
+    put(
+        root,
+        "specs/open/features/6-review/spec.md",
         "# Review\n**Affects**: tooling\n",
     );
     put(
         root,
-        "specs/6-review/tasks.md",
+        "specs/open/features/6-review/tasks.md",
         "- [x] T1 a\n- [ ] GM review\n",
     );
-    put(root, "specs/6-review/gm-review.jsonl", "{\"row\": 1}\n");
+    put(
+        root,
+        "specs/open/features/6-review/gm-review.jsonl",
+        "{\"row\": 1}\n",
+    );
 }
 
 #[test]
@@ -94,7 +106,7 @@ fn the_report_groups_the_open_by_stage_and_lists_the_closed() {
         .contains("PLANNED (1)\n  affects hamlet (1)\n    2-planned"));
     assert!(by.stdout.contains("  affects village (1)\n    380-village"));
     let bare = scratch("todo-bare");
-    put(&bare, "specs/9-x/tasks.md", "- [ ] T1\n");
+    put(&bare, "specs/open/features/9-x/tasks.md", "- [ ] T1\n");
     let by = run(&bare, &["--root", &bare.to_string_lossy(), "--by-affects"]);
     assert!(by
         .stdout
@@ -128,29 +140,43 @@ fn the_check_names_the_missing_tags_and_the_features_outside_their_placeholder()
     let dir = repo("todo-check");
     let root = dir.to_string_lossy().into_owned();
     assert_eq!(run(&dir, &["--root", &root, "--check"]).code, 0);
-    put(&dir, "specs/7-x/tasks.md", "- [ ] T1\n");
+    put(&dir, "specs/open/features/7-x/tasks.md", "- [ ] T1\n");
     // no vocabulary: nothing to check
     assert_eq!(run(&dir, &["--root", &root, "--check"]).code, 0);
     tree(&dir);
-    put(&dir, "specs/8-y/spec.md", "# Y\n**Affects**: castles\n");
-    put(&dir, "specs/9-z/spec.md", "# Z\n**Affects**: town\n");
     put(
         &dir,
-        "specs/10-w/spec.md",
+        "specs/open/features/8-y/spec.md",
+        "# Y\n**Affects**: castles\n",
+    );
+    put(
+        &dir,
+        "specs/open/features/9-z/spec.md",
+        "# Z\n**Affects**: town\n",
+    );
+    put(
+        &dir,
+        "specs/open/features/10-w/spec.md",
         "# W\n**Owed at**: village\n**Affects**: hamlet\n",
     );
-    put(&dir, "specs/11-v/spec.md", "# V\n");
+    put(&dir, "specs/open/features/11-v/spec.md", "# V\n");
     let r = run(&dir, &["--root", &root, "--check"]);
     assert_eq!(r.code, 1);
-    assert!(r.stderr.starts_with("open-features: 3 open feature(s) do not say what they affect:\n  specs/7-x/spec.md  (no spec.md - write one first)\n  specs/8-y/spec.md  (unknown: castles)\n  specs/11-v/spec.md  (no **Affects** line)\nAdd this line"));
+    assert!(r.stderr.starts_with("open-features: 3 open feature(s) do not say what they affect:\n  specs/open/features/7-x/spec.md  (no spec.md - write one first)\n  specs/open/features/8-y/spec.md  (unknown: castles)\n  specs/open/features/11-v/spec.md  (no **Affects** line)\nAdd this line"));
     assert!(r
         .stderr
         .contains("Tags: hamlet, village, town, tooling, every tier.\nA new tag"));
-    assert!(r.stderr.contains("  specs/10-w/  (owed at village): carry its text into specs/380-village/spec.md under '## Carried items' and close it '**Status**: Superseded by 380 (<date>): carried word for word ...'\n"));
-    assert!(r.stderr.contains("open-features: 3 feature(s) owed at a tier not yet scripted sit outside that tier's placeholder:\n  specs/3-going/  (owed at town, which has no placeholder yet): make it the town tier's placeholder - add \"town\": \"3-going\" under \"placeholders\" in .tooling/affects.json\n"));
+    assert!(r.stderr.contains("  specs/open/features/10-w/  (owed at village): carry its text into specs/open/features/380-village/spec.md under '## Carried items' and close it '**Status**: Superseded by 380 (<date>): carried word for word ...'\n"));
+    assert!(r.stderr.contains("open-features: 3 feature(s) owed at a tier not yet scripted sit outside that tier's placeholder:\n  specs/open/features/3-going/  (owed at town, which has no placeholder yet): make it the town tier's placeholder - add \"town\": \"3-going\" under \"placeholders\" in .tooling/affects.json\n"));
     assert!(r
         .stderr
-        .ends_with("scripted kind too - hamlet, magistracy - if it is owed now.)\n"));
+        .contains("scripted kind too - hamlet, magistracy - if it is owed now.)\n"));
+    // the closed ones of the fixture stand among the open, which is said last
+    assert!(
+        r.stderr.contains("specs/open/features/4-done"),
+        "{}",
+        r.stderr
+    );
     put(
         &dir,
         ".tooling/affects.json",
@@ -165,7 +191,7 @@ fn the_check_names_the_missing_tags_and_the_features_outside_their_placeholder()
 fn the_single_answers_come_first_in_mains_order() {
     let dir = repo("todo-single");
     tree(&dir);
-    let d = dir.join("specs/3-going");
+    let d = dir.join("specs/open/features/3-going");
     let at = d.to_string_lossy().into_owned();
     put(
         &dir,
@@ -178,7 +204,10 @@ fn the_single_answers_come_first_in_mains_order() {
         "T2 b  <- the active task (make task-start), open: hand it in with make builder-done F=3 T=T2\n"
     );
     assert_eq!(run(&dir, &["--closed-by-status", &at]).stdout, "no\n");
-    let done = dir.join("specs/4-done").to_string_lossy().into_owned();
+    let done = dir
+        .join("specs/open/features/4-done")
+        .to_string_lossy()
+        .into_owned();
     assert_eq!(
         run(&dir, &["--closed-by-status", &done, "--state", &at]).stdout,
         "yes\n"
@@ -247,7 +276,7 @@ fn clone(dir: &Path, name: &str, hours: u64) -> PathBuf {
     git(&c, &["config", "user.email", "t@t"]);
     git(&c, &["config", "user.name", "t"]);
     tree(&c);
-    put(&c, "specs/4-done/tasks.md", "- [x] T1\n");
+    put(&c, "specs/open/features/4-done/tasks.md", "- [x] T1\n");
     commit(&c, "x", "x\n");
     git(&c, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     put(&c, ".git/l7r-events/f.jsonl", "{}\n");
@@ -284,7 +313,11 @@ fn layout(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
     };
     l7r_text::builder_pool::write(&common, &[entry]).unwrap();
     tree(&coordinator);
-    put(&coordinator, "specs/4-done/tasks.md", "- [x] T1\n");
+    put(
+        &coordinator,
+        "specs/open/features/4-done/tasks.md",
+        "- [x] T1\n",
+    );
     (world, checkout, coordinator)
 }
 
@@ -296,15 +329,19 @@ fn a_session_clone_holding_a_feature_differently_is_not_read() {
     let b = clone(&checkout, "b", 1);
     put(
         &b,
-        "specs/3-going/tasks.md",
+        "specs/open/features/3-going/tasks.md",
         "- [x] T1\n- [x] T2\n- [x] T3\n",
     );
     put(
         &b,
-        "specs/4-done/spec.md",
+        "specs/open/features/4-done/spec.md",
         "# Done\n**Status**: Implemented\n",
     );
-    put(&b, "specs/4-done/tasks.md", "- [x] T1\n- [ ] T2 reopened\n");
+    put(
+        &b,
+        "specs/open/features/4-done/tasks.md",
+        "- [x] T1\n- [ ] T2 reopened\n",
+    );
     let r = run(&root, &["--root", &root.to_string_lossy(), "--all"]);
     assert!(!r.stdout.contains("[in "), "{}", r.stdout);
     assert!(
@@ -323,7 +360,11 @@ fn a_session_clone_holding_a_feature_differently_is_not_read() {
 #[test]
 fn feature_444s_row_carries_the_work_budgets_view() {
     let dir = repo("todo-444");
-    put(&dir, "specs/444-hamlet/tasks.md", "- [ ] T1\n");
+    put(
+        &dir,
+        "specs/open/features/444-hamlet/tasks.md",
+        "- [ ] T1\n",
+    );
     let root = dir.to_string_lossy().into_owned();
     let r = run(&dir, &["--root", &root]);
     assert!(r.stdout.contains(
@@ -439,7 +480,10 @@ fn the_landing_asks_the_holding_box_in_process() {
     // Asserts LANDING_TAKES_FINISHED_WORK.active_task_holds.
     let dir = repo("todo-holding-reply");
     tree(&dir);
-    let at = dir.join("specs/3-going").to_string_lossy().into_owned();
+    let at = dir
+        .join("specs/open/features/3-going")
+        .to_string_lossy()
+        .into_owned();
     put(
         &dir,
         ".git/active-task",
@@ -486,26 +530,26 @@ fn a_gm_box_feature_owing_its_close_check_lists_in_progress_saying_what_it_owes(
     for name in ["7-owes", "8-passes"] {
         put(
             &dir,
-            &format!("specs/{name}/spec.md"),
+            &format!("specs/open/features/{name}/spec.md"),
             "# It\n**Affects**: tooling\n",
         );
-        put(&dir, &format!("specs/{name}/report.md"), "r");
+        put(&dir, &format!("specs/open/features/{name}/report.md"), "r");
         put(
             &dir,
-            &format!("specs/{name}/tasks.md"),
+            &format!("specs/open/features/{name}/tasks.md"),
             "- [x] T1 a\n- [ ] GM review (make gm-reviewed F=7) [lands-open]\n",
         );
     }
     let r = run(&dir, &["--root", &dir.to_string_lossy(), "--all"]);
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
-        r.stdout.contains("IN PROGRESS (1)\n  owed at now (1)\n    7-owes  It  1/2  [tooling]  owes 1 implementation-check entry (l7r-gate close-check specs/7-owes)\n"),
+        r.stdout.contains("IN PROGRESS (1)\n  owed at now (1)\n    7-owes  It  1/2  [tooling]  owes 1 implementation-check entry (l7r-gate close-check specs/open/features/7-owes)\n"),
         "{}",
         r.stdout
     );
     // named again at the end as a fault, with what it owes, and nothing else is
     assert!(
-        r.stdout.contains("FAULT - NO TASK OPEN AND NOT CLOSED (1)\n  7-owes  owes 1 implementation-check entry (l7r-gate close-check specs/7-owes)\n\nopen: "),
+        r.stdout.contains("FAULT - NO TASK OPEN AND NOT CLOSED (1)\n  7-owes  owes 1 implementation-check entry (l7r-gate close-check specs/open/features/7-owes)\n\nopen: "),
         "{}",
         r.stdout
     );
@@ -526,7 +570,7 @@ fn a_feature_not_begun_is_no_fault_and_one_emptied_by_a_move_is() {
     let dir = repo("todo-not-begun");
     put(&dir, ".tooling/affects.json", VOCAB);
     for name in ["7-later", "8-emptied"] {
-        let spec = format!("specs/{name}/spec.md");
+        let spec = format!("specs/open/features/{name}/spec.md");
         put(&dir, &spec, "# It\n**Affects**: tooling\n");
     }
     let args = ["--root", &dir.to_string_lossy()].map(str::to_owned);

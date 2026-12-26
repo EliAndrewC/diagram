@@ -103,12 +103,12 @@ g() { git -c user.name=Test -c user.email=test@example.invalid -c init.defaultBr
 N="$T/n"; C="$N/.worktrees/coordinator"
 g init -q "$N" && echo .worktrees/ > "$N/.gitignore" && g -C "$N" add -A && g -C "$N" commit -qm base && g -C "$N" worktree add -q --detach "$C"
 printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$C" > "$N/.git/builder-pool.json"
-mkdir -p "$C/.tooling" "$C/specs/449-x/briefs"
-printf '{"feature_directory": "specs/449-x"}\n' > "$C/.tooling/feature.json"
-printf -- '- [ ] T2 two\n- [ ] T1 one\n' > "$C/specs/449-x/tasks.md"
-printf '# plan\n\n## T2 two\n\n- a decision\n' > "$C/specs/449-x/plan.md"
-printf '# Brief - feature 449 task T2, group G1: check and apply\n' > "$C/specs/449-x/briefs/t2-checks.md"
-mkdir -p "$N/.git/page-sessions"; printf 'sid-2 %s\n' "$C/specs/449-x/briefs/t2-checks.md" > "$N/.git/page-sessions/index.txt"
+mkdir -p "$C/.tooling" "$C/specs/open/features/449-x/briefs"
+printf '{"feature_directory": "specs/open/features/449-x"}\n' > "$C/.tooling/feature.json"
+printf -- '- [ ] T2 two\n- [ ] T1 one\n' > "$C/specs/open/features/449-x/tasks.md"
+printf '# plan\n\n## T2 two\n\n- a decision\n' > "$C/specs/open/features/449-x/plan.md"
+printf '# Brief - feature 449 task T2, group G1: check and apply\n' > "$C/specs/open/features/449-x/briefs/t2-checks.md"
+mkdir -p "$N/.git/page-sessions"; printf 'sid-2 %s\n' "$C/specs/open/features/449-x/briefs/t2-checks.md" > "$N/.git/page-sessions/index.txt"
 own() { # own <description> <prompt> -> rc in $T/rc, stderr in $T/err, from the tree
   python3 -c 'import json,sys; print(json.dumps({"session_id":"t-check-bundle","cwd":sys.argv[3],"tool_name":"Agent","tool_input":{"subagent_type":"source-reader","prompt":sys.argv[2],"description":sys.argv[1]}}))' "$1" "$2" "$C" \
     | ( cd "$C" && "$HOOK" pretool 2>"$T/err" ); echo $? > "$T/rc"

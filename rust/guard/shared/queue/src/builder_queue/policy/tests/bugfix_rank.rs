@@ -15,15 +15,15 @@ fn the_2026_11_30_case_a_bugfix_outranks_a_perf_task_of_half_a_minute_a_day() {
     let (_dir, clone) = world("bugfix-rank", "");
     answered(&clone);
     put(
-        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
         &format!("- [ ] T533 disk\n{T614}"),
     );
     put(
-        &clone.join("specs/464-develop-to-main-tier/tasks.md"),
+        &clone.join("specs/open/features/464-develop-to-main-tier/tasks.md"),
         &format!("- [x] T01 landed\n{T143}"),
     );
     put(
-        &clone.join("specs/464-develop-to-main-tier/spec.md"),
+        &clone.join("specs/open/features/464-develop-to-main-tier/spec.md"),
         OPEN_SPEC,
     );
     let r = ranked(&clone, "");
@@ -129,15 +129,15 @@ fn a_bugfix_line_naming_a_stopped_lane_runner_or_landing_ranks_as_blocking() {
     let (_dir, clone) = world("bugfix-stopped", "");
     answered(&clone);
     put(
-        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
         "- [ ] T533 disk\n- [ ] T561 [perf] [benefit: 40 min/day, GUESS] a stall\n",
     );
     put(
-        &clone.join("specs/464-develop-to-main-tier/tasks.md"),
+        &clone.join("specs/open/features/464-develop-to-main-tier/tasks.md"),
         &format!("- [x] T01 landed\n- [ ] T150 {stalled}\n"),
     );
     put(
-        &clone.join("specs/464-develop-to-main-tier/spec.md"),
+        &clone.join("specs/open/features/464-develop-to-main-tier/spec.md"),
         OPEN_SPEC,
     );
     let r = ranked(&clone, "");

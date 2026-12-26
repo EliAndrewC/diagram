@@ -33,7 +33,7 @@ pub fn tree(tag: &str) -> TempDir {
     l7r_gate_core::ci::fixtures::held(&d, &[]);
     // the registry names this checkout as the coordinator's tree
     crate::layout_world::coordinator_of(&d);
-    let s = "specs/901-s";
+    let s = "specs/open/features/901-s";
     put(&d, &format!("{s}/spec.md"), "- Round 1 (2026-11-01): CHANGES REQUIRED - x\n- spec-fidelity, Mode 2, round 2 (2026-11-01): FAITHFUL. ok\n");
     put(&d, &format!("{s}/tasks.md"), "- [ ] T01\n- [ ] T02\n");
     put(
@@ -168,7 +168,7 @@ fn a_feature_reports_where_its_time_went() {
     let d = tree("measure-report-full");
     let e = env(&d);
     let (text, dir) = report(&ask(&d, "901", &e)).ok().unwrap();
-    assert_eq!(dir, d.join("specs/901-s"));
+    assert_eq!(dir, d.join("specs/open/features/901-s"));
     for want in [
         "Written by `make feature-report F=901` from 16 events (2026-11-01T08:00 to 2026-11-01T10:00 UTC), 2 commits",
         "| idle (over an hour) | 1 h 44 min | - |",
@@ -197,7 +197,7 @@ fn a_feature_reports_where_its_time_went() {
 #[test]
 fn a_feature_with_nothing_logged_still_reports() {
     let d = tree("measure-report-empty");
-    std::fs::create_dir_all(d.join("specs/902-e")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/902-e")).unwrap();
     let e = env(&d);
     let (text, _) = report(&ask(&d, "902", &e)).ok().unwrap();
     for want in [
@@ -279,28 +279,28 @@ fn the_command_line_prints_writes_and_refuses() {
     assert_eq!(window.code, 0);
     let printed = cli(&args(&["--root", &root, "901"]), &e);
     assert_eq!(printed.code, 0);
-    assert!(!d.join("specs/901-s/report.md").exists());
+    assert!(!d.join("specs/open/features/901-s/report.md").exists());
     let written = cli(&args(&["--root", &root, "901", "--write"]), &e);
     assert!(written
         .stdout
-        .ends_with("\nfeature-report: written to specs/901-s/report.md\n"));
-    assert!(d.join("specs/901-s/report.md").is_file());
+        .ends_with("\nfeature-report: written to specs/open/features/901-s/report.md\n"));
+    assert!(d.join("specs/open/features/901-s/report.md").is_file());
     // a split feature's report under the size limit is written whole
-    std::fs::create_dir_all(d.join("specs/901-s/archive")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/901-s/archive")).unwrap();
     assert_eq!(cli(&args(&["--root", &root, "901", "--write"]), &e).code, 0);
-    assert!(!d.join("specs/901-s/report").exists());
+    assert!(!d.join("specs/open/features/901-s/report").exists());
     // a report that cannot be written is an error, the report still printed
-    std::fs::remove_dir_all(d.join("specs/901-s/archive")).unwrap();
-    std::fs::remove_file(d.join("specs/901-s/report.md")).unwrap();
-    std::fs::create_dir_all(d.join("specs/901-s/report.md/x")).unwrap();
+    std::fs::remove_dir_all(d.join("specs/open/features/901-s/archive")).unwrap();
+    std::fs::remove_file(d.join("specs/open/features/901-s/report.md")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/901-s/report.md/x")).unwrap();
     let unwritten = cli(&args(&["--root", &root, "901", "--write"]), &e);
     assert!(
         unwritten.stderr.contains("OSError: "),
         "{}",
         unwritten.stderr
     );
-    std::fs::remove_dir_all(d.join("specs/901-s/report.md")).unwrap();
-    std::fs::write(d.join("specs/904-file.md"), "").unwrap();
+    std::fs::remove_dir_all(d.join("specs/open/features/901-s/report.md")).unwrap();
+    std::fs::write(d.join("specs/open/features/904-file.md"), "").unwrap();
     let failed = cli(&args(&["--root", &root, "904", "--write"]), &e);
     assert_eq!(failed.code, 1);
     // a file of that number is no feature directory
@@ -399,11 +399,11 @@ fn the_rounds_table_is_labeled_as_counted_inside_the_window() {
 #[test]
 fn a_write_says_every_file_it_wrote_and_a_split_one_s_parts() {
     assert_eq!(
-        super::wrote("specs/901-s", &[]),
-        "feature-report: written to specs/901-s/report.md\n"
+        super::wrote("specs/open/features/901-s", &[]),
+        "feature-report: written to specs/open/features/901-s/report.md\n"
     );
     let said = super::wrote(
-        "specs/451-x",
+        "specs/open/features/451-x",
         &[
             "report/phases-1.md".to_owned(),
             "report/phases-2.md".to_owned(),
@@ -411,10 +411,10 @@ fn a_write_says_every_file_it_wrote_and_a_split_one_s_parts() {
     );
     assert_eq!(
         said,
-        "feature-report: written to specs/451-x/report.md\n\
-feature-report: written to specs/451-x/report/phases-1.md\n\
-feature-report: written to specs/451-x/report/phases-2.md\n\
-feature-report: report.md links its 2 parts - commit them with it (make file-staged takes specs/451-x/report.md and specs/451-x/report/ as the session's own)\n"
+        "feature-report: written to specs/open/features/451-x/report.md\n\
+feature-report: written to specs/open/features/451-x/report/phases-1.md\n\
+feature-report: written to specs/open/features/451-x/report/phases-2.md\n\
+feature-report: report.md links its 2 parts - commit them with it (make file-staged takes specs/open/features/451-x/report.md and specs/open/features/451-x/report/ as the session's own)\n"
     );
 }
 
@@ -443,6 +443,6 @@ fn a_new_layout_tree_reports_from_the_checkout_s_log() {
     );
     let e = env(&wt);
     let (text, dir) = report(&ask(&wt, "901", &e)).ok().unwrap();
-    assert_eq!(dir, wt.join("specs/901-s"));
+    assert_eq!(dir, wt.join("specs/open/features/901-s"));
     assert!(text.contains("from 16 events"), "{text}");
 }

@@ -17,7 +17,7 @@ use crate::tests::{held_repo, root_of};
 fn the_last_tick_ticks_the_gm_box_where_no_row_waits_and_the_close_check_passes() {
     let dir = held_repo("gm-box");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let gm = "- [ ] GM review (make gm-reviewed F=9001) [lands-open]\n";
     let open = format!("- [x] T01 a\n- [ ] T02 b\n{gm}");
     let tasks = |d: &Path| std::fs::read_to_string(d.join("tasks.md")).unwrap();
@@ -112,7 +112,7 @@ fn a_closing_tick_files_the_implementation_check_it_closes_without() {
     ] {
         let dir = held_repo(tag);
         let root = root_of(&dir);
-        let d = root.join("specs/9001-x");
+        let d = root.join("specs/open/features/9001-x");
         put(&d, "spec.md", "# x\n\n**Affects**: research record\n");
         put(&d, "report.md", "# r\n");
         put(&root, "research/questions/0001-gap.html", "<h1>Gap</h1>\n");

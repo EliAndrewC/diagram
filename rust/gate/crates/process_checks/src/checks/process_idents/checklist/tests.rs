@@ -40,7 +40,11 @@ fn an_untagged_checklist_is_refused_and_a_tagged_one_passes() {
     // not checklists: no `checklist` in the name, not Markdown, under no home of checklists
     put(&root, "docs/notes.md", "- [ ] a step\n");
     put(&root, "docs/checklist.txt", "- [ ] a step\n");
-    put(&root, "specs/1-x/a-checklist.md", "- [ ] a step\n");
+    put(
+        &root,
+        "specs/open/features/1-x/a-checklist.md",
+        "- [ ] a step\n",
+    );
     let out = run(&root);
     assert_eq!(out.code, 1, "{}", out.stdout);
     for path in [
@@ -57,7 +61,7 @@ fn an_untagged_checklist_is_refused_and_a_tagged_one_passes() {
             out.stderr
         );
     }
-    for path in ["docs/notes.md", "checklist.txt", "specs/1-x"] {
+    for path in ["docs/notes.md", "checklist.txt", "specs/open/features/1-x"] {
         assert!(!out.stderr.contains(path), "{}", out.stderr);
     }
     put(&root, "docs/new-checklist.md", &tag("GUESS"));

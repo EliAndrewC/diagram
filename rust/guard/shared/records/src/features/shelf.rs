@@ -7,7 +7,7 @@
 // What no change of a feature's own files brings to a move - a state that turns with a record elsewhere, a changed state rule, a file moved
 // by hand - [`astray`] finds over the whole tree, and its [`astray::settle`] moves (498 T30).
 //
-// A feature in the flat layout has no folder to change, and stays where it is until the one move of 498 T13. A task's own file is moved by
+// A task's own file is moved by
 // its tick, its withdrawal and its eject (`task_view::close`).
 // PROCESS: FEATURE_NAMED_BY_NUMBER.folder_follows_state
 
@@ -42,11 +42,8 @@ pub fn settle<'p>(
             Err(Missed::Nowhere(_)) => continue, // the change took it away
             Err(why) => return Err(why.to_string()),
         };
-        let Some(stands) = found.folder else {
-            continue;
-        };
         let state = folder_of(&super::state(&root.join(&found.path))?);
-        if state != stands {
+        if state != found.folder {
             let to = lookup::features_in(state);
             moved(root, &found.path, &to, &found.name)?;
             said.push(format!(

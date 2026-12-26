@@ -75,8 +75,12 @@ fn filled(root: &Path) {
         "Makefile",
         "X := 1\nbuilder-tree:\n\t@echo\nland: export A = 1\nland:\n",
     );
-    put(root, "specs/9001-x/tasks.md", TASKS);
-    put(root, "specs/9001-x/tasks-done.md", "- [x] T08 archived\n");
+    put(root, "specs/open/features/9001-x/tasks.md", TASKS);
+    put(
+        root,
+        "specs/open/features/9001-x/tasks-done.md",
+        "- [x] T08 archived\n",
+    );
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the fixture"]);
 }
@@ -114,7 +118,7 @@ fn a_brief_is_sized_before_any_tree_is_taken() {
         (&["T01", "9001", "measurement", "", "15"], "MEASURES=15: a measurement brief measures at most 6 things (a GUESS knob"),
         (&["T01", "9001", "measurement", "", "15"], "  make builder-brief T=T01 F=9001 KIND=measurement MEASURES=6\n  make builder-brief T=T01 F=9001 KIND=measurement MEASURES=9   (the rest"),
         (&["T01", "9999", "fix"], "no feature 9999 in this tree ("),
-        (&["T07", "9001", "fix"], "specs/9001-x/tasks.md has no task T07 (make task-add F=9001 TITLE=\"...\" files one)\n"),
+        (&["T07", "9001", "fix"], "specs/open/features/9001-x/tasks.md has no task T07 (make task-add F=9001 TITLE=\"...\" files one)\n"),
         // a bundle is sized as one brief: each task's line read, a mechanism among them still two builders
         (&["T01,T07", "9001", "fix"], "tasks.md has no task T07 ("),
         (&["T01 T02", "9001-x", "fix"], "T02's line names a new mechanism (\"a guard refuses\"), which is TWO builders from the start"),
@@ -246,7 +250,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         jobs,
         tree: tree.clone(),
     };
-    let fix = ask(&["T01", "specs/9001-x/", "fix"]);
+    let fix = ask(&["T01", "specs/open/features/9001-x/", "fix"]);
     assert!(fix.stderr.contains("is NEW and held by 9001 T01: COLD"),);
     assert_eq!(
         fix.stdout.lines().next(),
@@ -256,12 +260,12 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     let t = tree.display();
     for words in [
         "\nBlocks: none\n".to_owned(),
-        format!("Tree (held for T01): {t} - `cd` into it in every command, work ONLY there, make or remove no worktree. `export SPECIFY_FEATURE=9001-x SPECIFY_FEATURE_DIRECTORY=specs/9001-x`\n"),
+        format!("Tree (held for T01): {t} - `cd` into it each command, work ONLY there, make/remove no worktree. `export SPECIFY_FEATURE=9001-x SPECIFY_FEATURE_DIRECTORY=specs/open/features/9001-x`\n"),
         "Read first: docs/instructions/builder/common.md, fix.md. Scratch files: `/tmp/9001-t01-*`.\n".to_owned(),
         // the block names the plan read, so a builder takes it without opening the rules file
         "Read plan sections by `make plan-section T=T01` only, never grep, sed or Read plan.md or plan-done.md.\n".to_owned(),
         "STOP POINT (fix): the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`). No claims step: the promotion asks it. Review tier: builder.\n".to_owned(),
-        "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`). Long runs, repeated till they end: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review`; no sleep, no turn end.\n".to_owned(),
+        "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's (a batch gate's coverage repair: `make crate-checks`). Long runs, repeat till done: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review`; no sleep, no turn end.\n".to_owned(),
         format!("{SHAPE}Make no advisor (consult) call.\n"),
         "FILE what you find and leave: `make task-add F=9001 TITLE=\"<title, paths, figures>\"`.\n".to_owned(),
         // the full report to a file, the final message its three-line headline
@@ -350,7 +354,7 @@ fn the_closing_half_s_block_reads_its_handoff_first() {
     assert!(closing.stdout.contains(hand_in), "{}", closing.stdout);
     // TWO TIERS: the closing half runs the first tier like every kind, and no coverage, the second tier's alone; the exception, a
     // batch gate's coverage repair, is a fix's alone
-    assert!(closing.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"rust/guard\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's. Long runs, repeated till they end: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review`; no sleep, no turn end.\n"), "{}", closing.stdout);
+    assert!(closing.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"rust/guard\"` and `make guard-messages SUITE=<guard changed>`; closing-checks, static, hooks-test, coverage: the landing tier's. Long runs, repeat till done: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review`; no sleep, no turn end.\n"), "{}", closing.stdout);
     let was = ["real coverage", "(tests, lint, format, coverage)"];
     assert!(!was.iter().any(|w| closing.stdout.contains(w)));
     // no kind but a measurement is told of the earlier scripts for its question
@@ -405,15 +409,19 @@ fn a_feature_is_found_by_its_number_and_an_archived_task_by_its_line() {
     let (dir, root) = world("brief-feature");
     let e = env(&dir);
     // a file named like a feature, and a feature directory that is the number alone
-    put(&root, "specs/9002-notes", "a file\n");
-    put(&root, "specs/9003/tasks.md", "- [ ] T01 the only one\n");
+    put(&root, "specs/open/features/9002-notes", "a file\n");
+    put(
+        &root,
+        "specs/open/features/9003/tasks.md",
+        "- [ ] T01 the only one\n",
+    );
     let file = run(&words(&["T01", "9002", "fix"]), &root, &e, "");
     assert!(file.stderr.contains("no feature 9002 in this tree ("),);
     let bare = run(&words(&["T01", "9003", "fix"]), &root, &e, "");
     assert_eq!(bare.code, 0, "{}", bare.stderr);
     assert!(bare
         .stdout
-        .contains("SPECIFY_FEATURE=9003 SPECIFY_FEATURE_DIRECTORY=specs/9003`"));
+        .contains("SPECIFY_FEATURE=9003 SPECIFY_FEATURE_DIRECTORY=specs/open/features/9003`"));
     // an archived task still has a line, but is ticked: refused before the pool is asked
     let done = run(&words(&["T08", "9001", "fix"]), &root, &e, "");
     assert!(
@@ -519,7 +527,7 @@ fn a_task_whose_wait_has_not_landed_is_refused_naming_the_wait() {
     let tasks = |t04: &str| {
         format!("# Tasks\n\n- [ ] T01 the reader\n- [{t04}] T04 the measurement\n- [ ] T05 [kind: local/tooling] step 1 (waits: T04 lands)\n- [ ] T06 (waits: T01, T04 land) both\n- [ ] T07 quotes its (waits: T04 lands) in prose\n")
     };
-    put(&root, "specs/9001-x/tasks.md", &tasks(" "));
+    put(&root, "specs/open/features/9001-x/tasks.md", &tasks(" "));
     let said = |t: &str, on: &str| {
         format!("builder-brief: refused - {t} waits on {on}, which its line's (waits: ...) names and whose box is open: not landed yet (499 T41). Brief it once {on} lands; a wait that no longer holds is reworded out of its line first\n")
     };
@@ -541,7 +549,7 @@ fn a_task_whose_wait_has_not_landed_is_refused_naming_the_wait() {
     let prose = past(&words(&["T07", "9001", "fix"]), &root, &e, "");
     assert_eq!(prose.code, 0, "{}", prose.stderr);
     // T04 landed, its box ticked: T05 is briefed
-    put(&root, "specs/9001-x/tasks.md", &tasks("x"));
+    put(&root, "specs/open/features/9001-x/tasks.md", &tasks("x"));
     let landed = past(&words(&["T05", "9001", "fix"]), &root, &e, "");
     assert_eq!(landed.code, 0, "{}", landed.stderr);
 }
@@ -554,14 +562,22 @@ fn a_task_whose_time_has_not_come_is_refused_naming_the_time() {
     let (dir, root) = world("brief-untimely");
     let e = env(&dir);
     let tasks = |time: &str| format!("# Tasks\n\n- [ ] T01 (waits: {time}) the cap\n");
-    put(&root, "specs/9001-x/tasks.md", &tasks("2999-01-01T00:00Z"));
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        &tasks("2999-01-01T00:00Z"),
+    );
     let brief = || run(&words(&["T01", "9001", "fix"]), &root, &e, "");
     let no = brief();
     assert_eq!((no.code, no.stdout.as_str()), (2, ""));
     let said = "builder-brief: refused - T01 waits until 2999-01-01T00:00:00Z, which its line's (waits: ...) names";
     assert!(no.stderr.starts_with(said), "{}", no.stderr);
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
-    put(&root, "specs/9001-x/tasks.md", &tasks("2026-01-01T00:00Z"));
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        &tasks("2026-01-01T00:00Z"),
+    );
     let come = brief();
     assert_eq!(come.code, 0, "{}", come.stderr);
 }
@@ -725,7 +741,7 @@ fn the_checks_line_names_the_170_s_wait_and_a_repair_s_coverage_note_only_on_a_c
         )
     };
     // a fix at review-tier builder waits on its plan review by its reply, `make wait-reply FORM=plan-review`
-    let wait = " Long runs, repeated till they end: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review`; no sleep, no turn end.\n";
+    let wait = " Long runs, repeat till done: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review`; no sleep, no turn end.\n";
     let note = " (a batch gate's coverage repair: `make crate-checks`).";
     let covered = at(&["rust/x/src/f1.rs cover-run"]);
     assert!(covered.contains(&format!("{note}{wait}")), "{covered}");
@@ -902,7 +918,7 @@ fn a_measurement_s_block_names_where_its_decision_entry_goes() {
         "T01 the reader misreads a quoted path",
         "T01 measure which reader misreads a quoted path, then fix it",
     );
-    put(&root, "specs/9001-x/tasks.md", &tasks);
+    put(&root, "specs/open/features/9001-x/tasks.md", &tasks);
     git(&root, &["commit", "-qam", "a measuring fix"]);
     let e = env(&dir);
     let r = super::hinted(&words(&["T01", "9001", "fix"]), &root, &e, "", true);
@@ -922,7 +938,7 @@ fn a_measurement_s_block_names_where_its_decision_entry_goes() {
 #[test]
 fn the_brief_names_the_feature_directory_where_it_stands() {
     let dir = l7r_gate_core::ci::fixtures::scratch("brief-home-in");
-    assert_eq!(super::home_in(&dir, "9001-x"), "specs/9001-x");
+    assert_eq!(super::home_in(&dir, "9001-x"), "specs/open/features/9001-x");
     std::fs::create_dir_all(dir.join("specs/open/features/9001-x")).unwrap();
     assert_eq!(super::home_in(&dir, "9001-x"), "specs/open/features/9001-x");
 }
@@ -931,7 +947,7 @@ fn the_brief_names_the_feature_directory_where_it_stands() {
 #[test]
 fn a_standalone_task_is_briefed_from_its_file() {
     let (dir, root) = world("brief-standalone");
-    let own = "---\nid: S2\ntitle: a bath\nkind: local/tooling\n---\n\nWhy.\n";
+    let own = "---\nid: S2\ntitle: a bath\ntype: Lane\nkind: local/tooling\n---\n\nWhy.\n";
     put(&root, "specs/open/standalone-tasks/S2.md", own);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "S2: filed"]);

@@ -10,7 +10,7 @@ use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
 use l7r_text::builder_pool::{self, Tree, COORDINATOR};
 
-const TASKS: &str = "specs/494-x/tasks.md";
+const TASKS: &str = "specs/open/features/494-x/tasks.md";
 const SWITCHES: &str = "docs/settings/switches.json";
 const KEPT: &str = "refs/worktree/l7r-file-staged-kept";
 
@@ -235,7 +235,12 @@ fn a_running_agent_passes_its_own_work_alone() {
         json!([{"id": id, "type": "subagent"}])
     };
     let mine = of("a1", "spec-cycle", "494: drop a step", "go");
-    let prompted = of("a2", "spec-cycle", "drop a step", "FEATURE: specs/494-x");
+    let prompted = of(
+        "a2",
+        "spec-cycle",
+        "drop a step",
+        "FEATURE: specs/open/features/494-x",
+    );
     let other = of("a3", "spec-cycle", "496: drop a step", "go");
     let count = of("a4", "measure-reader", "494: a count", "go");
     let verdicts = of("a5", "verdict-apply", "apply the verdict", "go");
@@ -268,7 +273,7 @@ fn a_running_agent_passes_its_own_work_alone() {
     assert_eq!(stop(&d, "Done.", &mine), "");
     assert!(stop(&d, "Done.", &other).contains(TASKS));
     // the coordinator's own filing beside it is held, whole where one commit mixes the two
-    write(&d, "specs/495-y/tasks.md", "- [ ] T01 one\n");
+    write(&d, "specs/open/features/495-y/tasks.md", "- [ ] T01 one\n");
     git(&d, &["add", "specs"]);
     git(&d, &["commit", "-q", "-am", "495 T01: filed"]);
     let got = stop(&d, "Done.", &mine);
@@ -346,12 +351,18 @@ fn a_tree_left_behind_names_the_files_that_hold_it_and_their_filing() {
     let head = git_stdout(&d, &["rev-parse", "HEAD"]);
     on_staging(&main, "other.md", "x\n", "another hand-in");
     git(&main, &["cherry-pick", &head]);
-    on_staging(&main, "specs/500-y/request.md", "the words\n", "a request");
+    on_staging(
+        &main,
+        "specs/open/features/500-y/request.md",
+        "the words\n",
+        "a request",
+    );
     assert_eq!(idle(&d), "");
-    write(&d, "specs/500-y/request.md", "the words\n");
+    write(&d, "specs/open/features/500-y/request.md", "the words\n");
     let got = idle(&d);
     assert!(got.contains("the tree is behind staging"), "{got}");
-    let filing = "make file-staged MSG=\"<subject>\" FILES=\"specs/500-y/request.md\"";
+    let filing =
+        "make file-staged MSG=\"<subject>\" FILES=\"specs/open/features/500-y/request.md\"";
     assert!(got.contains(filing), "{got}");
     git(&d, &["update-ref", KEPT, "HEAD"]);
     assert_eq!(idle(&d), "");
@@ -364,6 +375,11 @@ fn each_branch_of_an_agent_s_feature_passes_its_word_check() {
     use crate::guards::escalation_hooks::builds::matched;
     matched(
         &super::FEATURE,
-        &["496 T3", "FEATURE=496", "feature 496", "specs/496-x"],
+        &[
+            "496 T3",
+            "FEATURE=496",
+            "feature 496",
+            "specs/open/features/496-x",
+        ],
     );
 }

@@ -531,11 +531,11 @@ fn a_landing_takes_its_tasks_scratch_worlds_in_the_landing_session_s_scratchpad(
     .unwrap();
     put(
         &base,
-        &base.join("clone/specs/417-all-seeds-pass/tasks.md"),
+        &base.join("clone/specs/open/features/417-all-seeds-pass/tasks.md"),
         0,
     );
     std::fs::write(
-        base.join("clone/specs/417-all-seeds-pass/tasks.md"),
+        base.join("clone/specs/open/features/417-all-seeds-pass/tasks.md"),
         "- [ ] T163 open\n",
     )
     .unwrap();

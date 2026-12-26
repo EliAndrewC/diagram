@@ -45,7 +45,7 @@ fn t78(tag: &str) -> (l7r_os::tempdir::Held<PathBuf>, PathBuf, PathBuf, PathBuf)
             ]),
         ),
     ] {
-        let d = tree.join("specs/489-next");
+        let d = tree.join("specs/open/features/489-next");
         std::fs::create_dir_all(&d).unwrap();
         tasks(&d, "- [ ] T70 another\n- [ ] T78 the runner's wake\n");
         std::fs::write(d.join("plan.md"), plan).unwrap();
@@ -119,7 +119,7 @@ fn a_plan_round_is_ruled_in_the_builder_s_tree_that_holds_its_task() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
         r.stdout.contains(&format!(
-            "recorded in specs/489-next/rulings/round-spec-fidelity-plan-489-next-T78.jsonl of {}",
+            "recorded in specs/open/features/489-next/rulings/round-spec-fidelity-plan-489-next-T78.jsonl of {}",
             b1.display()
         )),
         "{}",
@@ -130,8 +130,8 @@ fn a_plan_round_is_ruled_in_the_builder_s_tree_that_holds_its_task() {
         "{}",
         r.stdout
     );
-    assert!(rulings_of(&b1.join("specs/489-next")).contains_key(ROUND));
-    assert!(rulings_of(&coord.join("specs/489-next")).is_empty());
+    assert!(rulings_of(&b1.join("specs/open/features/489-next")).contains_key(ROUND));
+    assert!(rulings_of(&coord.join("specs/open/features/489-next")).is_empty());
     assert_eq!(owed_at(&m.join(".git")), json!({}));
     // ruled there, so asked again from any tree it is already ruled, alone or in a batch
     let again = run(&coord, &["ruled", ROUND, &file, "--as", "round-arbiter"]);
@@ -173,7 +173,7 @@ fn a_plan_ask_naming_a_held_task_is_bundled_and_ruled_there() {
         "{}",
         r.stdout
     );
-    assert!(rulings_of(&b1.join("specs/489-next")).contains_key(ask));
+    assert!(rulings_of(&b1.join("specs/open/features/489-next")).contains_key(ask));
 }
 
 // A held task's short record is refused whatever reason is given: its builder can still write the section and ask its rounds, so a
@@ -182,7 +182,11 @@ fn a_plan_ask_naming_a_held_task_is_bundled_and_ruled_there() {
 fn a_held_task_s_short_record_is_refused_whatever_the_reason() {
     let (_held, _m, coord, b1) = t78("t63-held-short");
     let [_, stub, ..] = crate::plan::template::stubs("T78");
-    std::fs::write(b1.join("specs/489-next/plan.md"), format!("# p\n\n{stub}")).unwrap();
+    std::fs::write(
+        b1.join("specs/open/features/489-next/plan.md"),
+        format!("# p\n\n{stub}"),
+    )
+    .unwrap();
     let (r, manifest) = bundled(&coord, ROUND, &["--missing-ok", "the section is late"]);
     assert_eq!(r.code, 2, "{}", r.stdout);
     assert!(manifest.is_empty(), "{manifest}");
@@ -203,7 +207,7 @@ fn a_plan_round_whose_section_is_a_stub_or_whose_rounds_are_missing_is_refused()
     hold(&m, &b1, &[]);
     // no round of T78's in the feature's one record
     l7r_records::features::testkit::review(
-        &coord.join("specs/489-next"),
+        &coord.join("specs/open/features/489-next"),
         review(&[("### T70 another", "CLEAR")]),
     );
     let (r, manifest) = bundled(&coord, ROUND, &[]);
@@ -218,7 +222,7 @@ fn a_plan_round_whose_section_is_a_stub_or_whose_rounds_are_missing_is_refused()
         assert!(r.stderr.contains(said), "{said}: {}", r.stderr);
     }
     // written, with one round of the two
-    let d = coord.join("specs/489-next");
+    let d = coord.join("specs/open/features/489-next");
     std::fs::write(d.join("plan.md"), SECTION).unwrap();
     l7r_records::features::testkit::review(&d, review(&[("### T78 the runner's wake", "CLEAR")]));
     let (r, _) = bundled(&coord, ROUND, &[]);

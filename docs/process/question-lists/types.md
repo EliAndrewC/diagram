@@ -1,7 +1,7 @@
 # The types of work
 
 The GM signed this page off on 2026-12-22 (495 T43; written by 495 T37, 2026-12-19; the shapes added after his first round and moved
-to [shapes.md](shapes.md) after his second, 500 T54, 2026-12-22). No tool reads this file; `make specs-move`
+to [shapes.md](shapes.md) after his second, 500 T54, 2026-12-22). No tool reads this file; the move of 2026-12-25
 (498 T12) and what reads or files a task after it (498 T37) have its types and signs copied in `work_type.rs`. Research was given a
 narrower meaning by the GM on 2026-12-25 (S1578), and Rule text took what it lost. The signs were set again the same day against the
 types that 938 open tasks were given by reading (S1586), and what a line most often names only in passing was taken out. Token-efficiency

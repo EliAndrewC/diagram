@@ -396,7 +396,7 @@ fn code_develop_took_during_the_tests_has_them_run_again_and_a_filing_does_not()
     let moving = |_: &Path, target: &str| {
         if target == "builder-steps" {
             n.set(n.get() + 1);
-            w.develop_takes(["code.rs", "specs/9-x/tasks.md"][n.get() - 1]);
+            w.develop_takes(["code.rs", "specs/open/features/9-x/tasks.md"][n.get() - 1]);
         }
         0
     };
@@ -406,8 +406,8 @@ fn code_develop_took_during_the_tests_has_them_run_again_and_a_filing_does_not()
     for (r, file, is) in [
         (DEVELOP, "a.rs", "steady"),
         (DEVELOP, "code.rs", "meanwhile"),
-        (DEVELOP, "specs/9-x/tasks.md", "meanwhile"),
-        (STAGING, "specs/9-x/tasks.md", "meanwhile"),
+        (DEVELOP, "specs/open/features/9-x/tasks.md", "meanwhile"),
+        (STAGING, "specs/open/features/9-x/tasks.md", "meanwhile"),
         (STAGING, "w.rs", "waits"),
     ] {
         assert_eq!(w.holds(r, file), is, "{r} {file}");
@@ -444,8 +444,18 @@ fn promotion_is_started_again_whatever_came_of_the_move_and_only_where_it_ran() 
     assert_eq!(did.last().unwrap(), "pause");
     // every swap lost to another writer
     let d = w.tip(DEVELOP);
-    let filed = on(&w.root, &d, &[("specs/9-x/a.md", "a\n")], "one filing");
-    let other = on(&w.root, &d, &[("specs/9-x/b.md", "b\n")], "another");
+    let filed = on(
+        &w.root,
+        &d,
+        &[("specs/open/features/9-x/a.md", "a\n")],
+        "one filing",
+    );
+    let other = on(
+        &w.root,
+        &d,
+        &[("specs/open/features/9-x/b.md", "b\n")],
+        "another",
+    );
     rival(&w.root, [&filed, &other], usize::MAX);
     let (r, _) = w.run(&w.ask());
     l7r_os::spawn::answering(None);
@@ -458,7 +468,7 @@ fn promotion_is_started_again_whatever_came_of_the_move_and_only_where_it_ran() 
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(r.stdout.contains("is left so"), "{}", r.stdout);
     assert_eq!(did.last().unwrap(), "refresh");
-    assert_eq!(w.holds(DEVELOP, "specs/9-x/a.md"), "a");
+    assert_eq!(w.holds(DEVELOP, "specs/open/features/9-x/a.md"), "a");
 }
 
 #[test]

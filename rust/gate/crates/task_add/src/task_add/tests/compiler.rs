@@ -3,8 +3,8 @@
 
 use l7r_gate_core::ci::fixtures::put;
 
+use super::env_of;
 use super::{landed, quick_repo, words};
-use crate::tests::env_of;
 
 const FIX: &str = "[kind: local/map] the gate refuses";
 const CODE: (&str, &str) = ("TASK_LANDS_CODE", "the gate's refusal");
@@ -21,10 +21,10 @@ const SETTING: (&str, &str) = ("TASK_FILES", ".settings/knobs.json");
 // What filing `title` with `env` says, each other question of a filing answered, and the tasks it leaves.
 fn filed(title: &str, env: &[(&str, &str)]) -> (crate::Reply, String) {
     let (_dir, root) = quick_repo("task-add-compiler");
-    put(&root, "specs/9001-x/tasks.md", "# Tasks\n");
-    let own = "---\nid: F9001.T01\ntitle: open\nresearch: rendering\n---\n";
-    put(&root, "specs/9001-x/tasks/F9001.T01.md", own);
-    put(&root, "specs/9001-x/plan.md", "");
+    put(&root, "specs/open/features/9001-x/tasks.md", "# Tasks\n");
+    let own = "---\nid: F9001.T01\ntitle: open\ntype: Lane\nresearch: rendering\n---\n";
+    put(&root, "specs/open/features/9001-x/tasks/F9001.T01.md", own);
+    put(&root, "specs/open/features/9001-x/plan.md", "");
     landed(&root);
     let others = [
         ("TASK_PRIORITY", "no"),

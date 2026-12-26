@@ -29,8 +29,8 @@ fn owed(at: &str) -> String {
 
 const STAGING: &str = "refs/heads/staging";
 const DEVELOP: &str = "refs/heads/develop";
-const OPEN: &str = "specs/496-x/tasks.md";
-const DONE: &str = "specs/496-x/tasks-done.md";
+const OPEN: &str = "specs/open/features/496-x/tasks.md";
+const DONE: &str = "specs/open/features/496-x/tasks-done.md";
 const T31: &str = "# Plan\n\n### T31 (the host)\n\nBuilt here: T25 - the same suites\nBuilt here: T26 - ticked since\n\n### T32 (a later task)\n\nIt says Built here: T27 - mid-line.\n";
 
 // Asserts TASK_TICK_BRANCH.done_on_develop.
@@ -46,15 +46,18 @@ fn a_task_left_open_under_its_ticked_host_is_owed_its_tick() {
     git(&at, &["update-ref", DEVELOP, "HEAD"]);
     assert_eq!(owed(&at), "nothing is owed\n");
     // the host open still: its hand-in will tick both
-    let plan = "specs/496-x/plan.md";
+    let plan = "specs/open/features/496-x/plan.md";
     let open = "- [ ] T25 the suites\n- [ ] T27 another\n- [ ] T31 the host\n";
     let done = "- [x] T26 ticked since\n- [x] T32 later\n";
     commit(&at, &[(OPEN, open), (DONE, done), (plan, T31)], &[DEVELOP]);
     assert_eq!(owed(&at), "nothing is owed\n");
     // a feature whose every box is ticked owes none, whatever its sections say
     let closed = [
-        ("specs/497-y/tasks-done.md", "- [x] T25 a\n- [x] T31 b\n"),
-        ("specs/497-y/plan.md", T31),
+        (
+            "specs/open/features/497-y/tasks-done.md",
+            "- [x] T25 a\n- [x] T31 b\n",
+        ),
+        ("specs/open/features/497-y/plan.md", T31),
     ];
     commit(&at, &closed, &[DEVELOP]);
     assert_eq!(owed(&at), "nothing is owed\n");
@@ -62,24 +65,11 @@ fn a_task_left_open_under_its_ticked_host_is_owed_its_tick() {
     std::fs::remove_file(Path::new(&at).join(plan)).unwrap();
     let left = "- [ ] T25 the suites\n- [ ] T27 another\n";
     let done = "- [x] T26 ticked since\n- [x] T31 the host\n- [x] T32 later\n";
-    let archived = "specs/496-x/plan-done.md";
+    let archived = "specs/open/features/496-x/plan-done.md";
     let files = [(OPEN, left), (DONE, done), (archived, T31)];
     commit(&at, &files, &[DEVELOP, STAGING]);
     let line = "496 T25 was built inside T31, ticked on develop, and its box is open - tick it: make tick F=496 T=T25 NOTE=\"built inside T31\"\n";
     assert_eq!(owed(&at), line);
-    // the same where develop holds the feature under `specs/open/features/`
-    std::fs::create_dir_all(d.join("specs/open/features")).unwrap();
-    git(
-        &at,
-        &["mv", "--", "specs/496-x", "specs/open/features/496-x"],
-    );
-    commit(&at, &[], &[DEVELOP, STAGING]);
-    assert_eq!(owed(&at), line);
-    git(
-        &at,
-        &["mv", "--", "specs/open/features/496-x", "specs/496-x"],
-    );
-    commit(&at, &[], &[DEVELOP, STAGING]);
     // the list's own items stand first
     l7r_text::env::set("L7R_OWED_NOW", "86400");
     let owe = ["owe", &at, "ask the GM", "later"].map(str::to_owned);

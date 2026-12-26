@@ -92,7 +92,11 @@ fn a_busy_light_tree_does_not_hold_back_a_new_one() {
     let mut e = env(&dir);
     e.lights = 2;
     let tasks = "# Tasks\n\n- [ ] T02 [kind: docs/tooling] a guide\n- [ ] T03 [kind: docs/tooling] another\n";
-    put(&pool(&root).unwrap().clone, "specs/9001-x/tasks.md", tasks);
+    put(
+        &pool(&root).unwrap().clone,
+        "specs/open/features/9001-x/tasks.md",
+        tasks,
+    );
     let light1 = dir.join("repo/.worktrees/light1");
     assert_eq!(run(&words(&["take", "T02", "9001"]), &root, &e).code, 0);
     assert_eq!(run(&words(&["release", "T02", "9001"]), &root, &e).code, 0);

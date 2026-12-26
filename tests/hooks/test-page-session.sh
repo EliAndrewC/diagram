@@ -125,7 +125,7 @@ filed() {
   g -C "$R" add -A && g -C "$R" commit -qm "the brief, filed"; FILED=$(g -C "$R" rev-parse HEAD)
   g -C "$R" branch -f "$1" HEAD
 }
-FB=specs/999-x/briefs/c8.md
+FB=specs/open/features/999-x/briefs/c8.md
 pages_log() { g -C "$P" log -1 --format=%B; }
 
 echo "case 8: a brief filed on staging, named in the coordinator's tree, absent from the pages tree - taken in by cherry-pick -x"
@@ -133,7 +133,7 @@ setup; pages; role "$P"; filed staging "$FB"; run "$R/$FB"
 ok "exit 0" '[ "$RC" = 0 ]'
 ok "the pages tree took the filing commit, its origin recorded" \
    'pages_log | grep -Fx "(cherry picked from commit $FILED)" >/dev/null && [ "$(cat "$P/$FB")" = "the brief" ]'
-ok "the commit's other files came with it" '[ "$(cat "$P/specs/999-x/briefs/checks.md")" = "the checks stub" ]'
+ok "the commit's other files came with it" '[ "$(cat "$P/specs/open/features/999-x/briefs/checks.md")" = "the checks stub" ]'
 ok "it says what it took and from where" \
    'grep -F "page-session: took $(g -C "$R" rev-parse --short "$FILED") into the pages tree $P - its brief $FB was on staging, not there" "$T/out" >/dev/null'
 ok "the runner is handed the pages tree's copy" 'runner_is "$P" pages "$HOME/.claude/projects/$(mangled "$P")" -- "$P/$FB"'
@@ -143,13 +143,13 @@ ok "a second start takes nothing again" \
    '[ "$RC" = 0 ] && [ "$(g -C "$P" rev-list --count HEAD)" = 2 ] && runner_is "$P" pages "$HOME/.claude/projects/$(mangled "$P")" -- "$P/$FB"'
 
 echo "case 9: a brief on develop alone, as a then: step beside a plain brief - taken in, the prefix kept"
-setup; pages; role "$P"; filed develop specs/999-x/briefs/queue.sh; chmod +x "$R/specs/999-x/briefs/queue.sh"; run "$B then:$R/specs/999-x/briefs/queue.sh"
-ok "exit 0, the step's file in the pages tree" '[ "$RC" = 0 ] && [ -f "$P/specs/999-x/briefs/queue.sh" ]'
+setup; pages; role "$P"; filed develop specs/open/features/999-x/briefs/queue.sh; chmod +x "$R/specs/open/features/999-x/briefs/queue.sh"; run "$B then:$R/specs/open/features/999-x/briefs/queue.sh"
+ok "exit 0, the step's file in the pages tree" '[ "$RC" = 0 ] && [ -f "$P/specs/open/features/999-x/briefs/queue.sh" ]'
 ok "the runner is handed the plain brief unchanged and the step in the pages tree" \
-   'runner_is "$P" pages "$HOME/.claude/projects/$(mangled "$P")" -- "$B" "then:$P/specs/999-x/briefs/queue.sh"'
+   'runner_is "$P" pages "$HOME/.claude/projects/$(mangled "$P")" -- "$B" "then:$P/specs/open/features/999-x/briefs/queue.sh"'
 
 echo "case 10: a brief in the coordinator's tree on neither branch - named unchanged, with a note"
-setup; pages; role "$P"; mkdir -p "$R/specs/999-x/briefs"; echo draft > "$R/$FB"; run "$R/$FB"
+setup; pages; role "$P"; mkdir -p "$R/specs/open/features/999-x/briefs"; echo draft > "$R/$FB"; run "$R/$FB"
 ok "exit 0, the runner handed the named path" '[ "$RC" = 0 ] && runner_is "$P" pages "$HOME/.claude/projects/$(mangled "$P")" -- "$R/$FB"'
 ok "the note says the pages tree lacks it" \
    'grep -F "page-session: NOTE - $FB is not in the pages tree $P nor added on staging or develop" "$T/out" >/dev/null'
@@ -187,7 +187,7 @@ ok "a second start agrees with the first: the same path, the same note, nothing 
    '[ "$RC" = 0 ] && runner_is "$P" pages "$HOME/.claude/projects/$(mangled "$P")" -- "$R/$FB" && grep -F "differs from $R/$FB" "$T/out" >/dev/null && [ "$(g -C "$P" rev-list --count HEAD)" = 2 ]'
 
 echo "case 13: a brief already in the pages tree - named unchanged, nothing taken"
-setup; pages; role "$P"; mkdir -p "$P/specs/999-x/briefs"; echo here > "$P/$FB"; g -C "$P" add -A; g -C "$P" commit -qm here; run "$P/$FB"
+setup; pages; role "$P"; mkdir -p "$P/specs/open/features/999-x/briefs"; echo here > "$P/$FB"; g -C "$P" add -A; g -C "$P" commit -qm here; run "$P/$FB"
 ok "exit 0, the runner handed it, no commit added" \
    '[ "$RC" = 0 ] && runner_is "$P" pages "$HOME/.claude/projects/$(mangled "$P")" -- "$P/$FB" && [ "$(g -C "$P" rev-list --count HEAD)" = 2 ]'
 

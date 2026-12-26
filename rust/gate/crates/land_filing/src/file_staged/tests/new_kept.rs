@@ -22,7 +22,11 @@ fn a_filing_takes_a_new_kept_file_under_docs_with_the_page_that_links_it() {
     put(&w.root, PART, "# part 2\n");
     put(&w.root, TRIAL, "a trial\n");
     put(&w.root, "docs/process/reviewer-notes/draft.md", "a stray\n");
-    put(&w.root, "specs/452-y/request.md", "# a draft\n");
+    put(
+        &w.root,
+        "specs/open/features/452-y/request.md",
+        "# a draft\n",
+    );
     git(&w.root, &["add", HEAD_MD]);
     git(&w.root, &["commit", "-qm", "the notes' head"]);
     put(
@@ -40,7 +44,7 @@ fn a_filing_takes_a_new_kept_file_under_docs_with_the_page_that_links_it() {
     );
     assert_eq!(
         git(&w.root, &["status", "--porcelain", "-uall"]),
-        format!("M {SPEC_MD}\n?? docs/process/reviewer-notes/draft.md\n?? specs/452-y/request.md")
+        format!("M {SPEC_MD}\n?? docs/process/reviewer-notes/draft.md\n?? specs/open/features/452-y/request.md")
     );
 }
 

@@ -8,7 +8,7 @@ use super::*;
 fn a_map_that_does_not_read_refuses_the_move_and_an_id_that_left_is_not_given_again() {
     let dir = unborn("task-move-map-refused");
     let (root, d, common) = world(&dir);
-    let to = root.join("specs/9002-y-2");
+    let to = root.join("specs/open/features/9002-y-2");
     let before = (read(&d.join("tasks.md")), read(&to.join("tasks.md")));
     let claim = |_: &str| -> Result<PathBuf, String> { Err("no claim".into()) };
     assert!(claim("y-3").is_err());
@@ -57,7 +57,7 @@ fn told(d: &Path) -> Vec<Value> {
 fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
     let dir = unborn("task-move-records");
     let (root, d, common) = world(&dir);
-    let to = root.join("specs/9002-y-2");
+    let to = root.join("specs/open/features/9002-y-2");
     let arbiter = [
         json!({"unit": "spec-fidelity|plan:9001-x#T02", "ruling": "continue", "why": "T02 waits on T01", "tags": ["T02", 3]}),
         json!({"trigger": "ask:tier-9001-T03-stuck", "why": "and 9001 T05 too"}),
@@ -94,7 +94,7 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
         .concat();
     put(&common.join("l7r-lane/repairs.jsonl"), &text);
     let claim = |slug: &str| {
-        let p = root.join(format!("specs/9003-{slug}"));
+        let p = root.join(format!("specs/open/features/9003-{slug}"));
         std::fs::create_dir_all(&p).unwrap();
         Ok(p)
     };
@@ -122,7 +122,7 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
             .map(|l| serde_json::from_str(l).unwrap())
             .collect()
     };
-    let further = root.join("specs/9003-y-3");
+    let further = root.join("specs/open/features/9003-y-3");
     // 9002 took T05 (T03) and T02 (T04); 9003 T03 (T01), T04 (T02) and T06 (T03)
     let ours = told(&to);
     assert_eq!(ours.len(), 3, "{ours:?}");
@@ -172,7 +172,7 @@ fn a_fix_made_before_the_move_stands_made_in_the_successor() {
     use l7r_gate_reviews::reviews::closing::open_fixes;
     let dir = unborn("task-move-fixes");
     let (root, d, _) = world(&dir);
-    let to = root.join("specs/9002-y-2");
+    let to = root.join("specs/open/features/9002-y-2");
     let ruling = |t: &str| json!({"trigger": t, "why": "T02 is held", "tooling_fix": "mend it", "fix": "open"});
     let rows = [
         ruling("ask:made"),
@@ -213,17 +213,17 @@ fn a_fix_made_before_the_move_stands_made_in_the_successor() {
 fn a_wait_between_two_successors_is_carried() {
     let dir = unborn("task-move-crossing");
     let (root, d, _) = world(&dir);
-    let to = root.join("specs/9002-y-2");
+    let to = root.join("specs/open/features/9002-y-2");
     put(
         &d.join("tasks.md"),
         "# Tasks\n\n- [ ] T01 one, lands before T03\n- [ ] T02 two, lands before T04, see T03\n- [ ] T03 three, after T02\n- [ ] T05 five, after T03, thereafter T01\n",
     );
     put(
         &d.join("tasks/F9001.T04.md"),
-        "---\nid: F9001.T04\ntitle: four, after T01\n---\n",
+        "---\nid: F9001.T04\ntitle: four, after T01\ntype: Lane\n---\n",
     );
     let claim = |slug: &str| {
-        let p = root.join(format!("specs/9003-{slug}"));
+        let p = root.join(format!("specs/open/features/9003-{slug}"));
         std::fs::create_dir_all(&p).unwrap();
         Ok(p)
     };
@@ -239,7 +239,7 @@ fn a_wait_between_two_successors_is_carried() {
     };
     // T01 and T02 to 9002 as T03 and T04; T03, T05 and T04 to 9003
     run(&root, &d, &[to.clone()], &s).unwrap();
-    let further = root.join("specs/9003-y-3");
+    let further = root.join("specs/open/features/9003-y-3");
     let tasks = read(&further.join("tasks.md"));
     assert!(tasks.contains(
         "- [ ] T01 [waits-on: F9002.T03, F9002.T04] (moved from 9001 T03) three, after 9002 T04\n"
@@ -263,14 +263,14 @@ fn a_task_that_is_a_file_moves_as_one() {
     let dir = unborn("task-move-files");
     let (root, d, common) = world(&dir);
     assert_eq!(crate::git(&root, &["init", "-q"]).0, Some(0));
-    let to = root.join("specs/9002-y-2");
+    let to = root.join("specs/open/features/9002-y-2");
     put(
         &d.join("tasks/F9001.T07.md"),
-        "---\nid: F9001.T07\ntitle: seven, after T06\nkind: local/tooling\nwaits-on: F9001.T06, F9001.T01, F9001.T08\n---\n\n      folded in: a note on T06\n\nWhy T02.\n",
+        "---\nid: F9001.T07\ntitle: seven, after T06\ntype: Lane\nkind: local/tooling\nwaits-on: F9001.T06, F9001.T01, F9001.T08\n---\n\n      folded in: a note on T06\n\nWhy T02.\n",
     );
     put(
         &d.join("tasks/F9001.T08.md"),
-        "---\nid: F9001.T08\ntitle: eight\n---\n\n### T08 (eight)\n\nIt.\n",
+        "---\nid: F9001.T08\ntitle: eight\ntype: Lane\n---\n\n### T08 (eight)\n\nIt.\n",
     );
     // a box's section at the level a filing writes it, the files' after it
     put(&d.join("plan.md"), &format!("# Plan\n\n#{SECTION}"));
@@ -311,7 +311,7 @@ fn a_task_that_is_a_file_moves_as_one() {
     assert!(out.contains("the 2 moved as files staged, old and new"));
     assert_eq!(
         read(&to.join("tasks/F9002.T09.md")),
-        "---\nid: F9002.T09\ntitle: seven, after T08\nkind: local/tooling\nwaits-on: F9002.T08, F9001.T01, F9002.T03\nmoved-from: F9001.T07\n---\n\n      folded in: a note on 9002 T08\n\nWhy 9002 T04.\n"
+        "---\nid: F9002.T09\ntitle: seven, after T08\ntype: Lane\nkind: local/tooling\nwaits-on: F9002.T08, F9001.T01, F9002.T03\nmoved-from: F9001.T07\n---\n\n      folded in: a note on 9002 T08\n\nWhy 9002 T04.\n"
     );
     let line = task_view::open_tasks(&to);
     assert!(line.contains("- [ ] T09 [kind: local/tooling] [moved-from: F9001.T07] "));
@@ -339,7 +339,7 @@ fn a_task_that_is_a_file_moves_as_one() {
     let staged = crate::git(&root, &["diff", "--cached", "--name-only"]).1;
     assert_eq!(
         String::from_utf8_lossy(&staged),
-        "specs/9001-x/tasks/closed/F9001.T07.md\nspecs/9001-x/tasks/closed/F9001.T08.md\nspecs/9002-y-2/tasks/F9002.T03.md\nspecs/9002-y-2/tasks/F9002.T09.md\n"
+        "specs/open/features/9001-x/tasks/closed/F9001.T07.md\nspecs/open/features/9001-x/tasks/closed/F9001.T08.md\nspecs/open/features/9002-y-2/tasks/F9002.T03.md\nspecs/open/features/9002-y-2/tasks/F9002.T09.md\n"
     );
 }
 
@@ -351,15 +351,15 @@ fn a_task_that_is_a_file_moves_as_one() {
 fn a_general_feature_s_tasks_become_standalone_but_a_held_one() {
     let dir = crate::held::repo("move-alone");
     let root = crate::tests::root_of(&dir);
-    let env = crate::tests::env_of(&[]);
+    let env = super::super::super::tests::env_of(&[]);
     let cli = || super::super::cli_with(&words(&["9001", "standalone"]), &root, &env);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     for (t, title) in [
         ("T07", "seven, after T08"),
         ("T08", "eight"),
         ("T09", "held"),
     ] {
-        let text = format!("---\nid: F9001.{t}\ntitle: {title}\nkind: local/tooling\n---\n\n### {t} (why)\n\nIt.\n");
+        let text = format!("---\nid: F9001.{t}\ntitle: {title}\ntype: Lane\nkind: local/tooling\n---\n\n### {t} (why)\n\nIt.\n");
         put(&d.join(format!("tasks/F9001.{t}.md")), &text);
     }
     put(&d.join("tasks.md"), "# Tasks\n\n- [ ] T10 a line\n");

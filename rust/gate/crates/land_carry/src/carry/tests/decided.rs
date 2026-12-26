@@ -12,8 +12,8 @@ use super::super::Rules;
 use super::{carried, commit, trees, with_line, TASKS_MD};
 use l7r_gate_land_base::testkit::TASKS;
 
-const PLAN: &str = "specs/451-x/plan.md";
-const PART: &str = "specs/451-x/archive/plan-done/001-T2-T2.md";
+const PLAN: &str = "specs/open/features/451-x/plan.md";
+const PART: &str = "specs/open/features/451-x/archive/plan-done/001-T2-T2.md";
 const MARK: &str = "<!-- plan-archive: archived 2026-12-25 -->\n";
 
 fn read(root: &Path, rel: &str) -> String {
@@ -52,7 +52,7 @@ fn a_conflict_no_decision_settles_stops_though_the_filing_resolves_it() {
             ],
         ),
         (
-            "specs/451-x/request.md",
+            "specs/open/features/451-x/request.md",
             [
                 "# Request\n".to_owned(),
                 request("Monday"),
@@ -138,7 +138,7 @@ fn a_generated_file_and_an_archive_s_index_are_left_to_a_person() {
         "docs/generated/make-targets.html",
         "docs/process/HELD_RULE/ident.json",
         "docs/process/HELD_RULE/refs.json",
-        "specs/451-x/archive/index.json",
+        "specs/open/features/451-x/archive/index.json",
     ];
     let side = |text: &'static str| paths.map(|p| (p, text));
     commit(&root, "the base", &side("{}\n"));

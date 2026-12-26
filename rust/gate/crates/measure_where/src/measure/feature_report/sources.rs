@@ -221,7 +221,7 @@ pub fn spec_rounds(text: &str) -> Tally<String> {
 // A git run that could not be read.
 #[expect(clippy::implicit_hasher, reason = "the report's own set of shas")]
 pub fn plan_blocks(root: &Path, name: &str, shas: &HashSet<&str>) -> Result<usize, Raised> {
-    // wherever it stood, in either layout
+    // wherever it stood, `specs/` itself among them
     let files: Vec<String> = super::super::events::homes(root, name)
         .iter()
         .map(|h| format!("{h}/plan-review.json"))

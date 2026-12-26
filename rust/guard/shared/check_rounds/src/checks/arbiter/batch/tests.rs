@@ -54,7 +54,7 @@ fn a_row_filed_from_a_pages_tree_names_its_queue() {
     ));
     assert_eq!(owed(&d)["round:a|q:1@3"].get("queue"), None);
     let pages: PathBuf = d.join(".worktrees/pages5");
-    std::fs::create_dir_all(pages.join("specs/999-x")).unwrap();
+    std::fs::create_dir_all(pages.join("specs/open/features/999-x")).unwrap();
     std::fs::create_dir_all(pages.join(".tooling")).unwrap();
     std::fs::copy(
         d.join(".tooling/feature.json"),

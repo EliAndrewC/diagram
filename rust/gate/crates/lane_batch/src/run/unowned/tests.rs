@@ -31,23 +31,23 @@ fn filed(under: &str) -> impl Fn(&str) -> String + '_ {
 fn a_row_names_the_files_of_its_tree_and_every_feature_s_spec_each_once_with_its_owner() {
     let dir = holding(
         "lane-unowned-paths",
-        &["specs/470-c/spec.md", "l7r/diagram/m.py"],
+        &["specs/open/features/470-c/spec.md", "l7r/diagram/m.py"],
     );
     let dir = dir.path();
-    let wrote = filed("specs/470-c/");
-    let row = "open-features: | specs/467-a/spec.md  (no spec.md - write one first) | \u{1b}[1mreview-gate FAILED: specs/470-c/spec.md\u{1b}[0m | /l7r/diagram/m.py, l7r/diagram/m.py again | docs/process/audits/<slug>.md | specs/*/tasks.md | rust/none.rs | specs/470-c/spec.md.";
+    let wrote = filed("specs/open/features/470-c/");
+    let row = "open-features: | specs/open/features/467-a/spec.md  (no spec.md - write one first) | \u{1b}[1mreview-gate FAILED: specs/open/features/470-c/spec.md\u{1b}[0m | /l7r/diagram/m.py, l7r/diagram/m.py again | docs/process/audits/<slug>.md | specs/*/tasks.md | rust/none.rs | specs/open/features/470-c/spec.md.";
     let files = paths(dir, row);
     assert_eq!(
         files,
         [
-            "specs/467-a/spec.md",
-            "specs/470-c/spec.md",
+            "specs/open/features/467-a/spec.md",
+            "specs/open/features/470-c/spec.md",
             "l7r/diagram/m.py"
         ]
     );
     assert_eq!(
         by_owner(&files, &[], &wrote),
-        format!("feature 467-a's spec: specs/467-a/spec.md; the session's filing {} (\"c\"): specs/470-c/spec.md; main's own file: l7r/diagram/m.py", short(FILED))
+        format!("feature 467-a's spec: specs/open/features/467-a/spec.md; the session's filing {} (\"c\"): specs/open/features/470-c/spec.md; main's own file: l7r/diagram/m.py", short(FILED))
     );
     assert!(paths(dir, "the clone's lock is held (pid 42)").is_empty());
     // two files of one owner: one group, each named in order
@@ -76,15 +76,25 @@ fn a_batch_waits_only_on_the_snapshot_it_froze_and_reads_frozen_from_its_batch_l
 // Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
 #[test]
 fn a_closing_row_names_each_feature_its_reasons_name_by_its_spec_directory_and_no_other_row_does() {
-    let files = ["specs/449-a/tasks.md", "specs/450-b/spec.md"];
+    let files = [
+        "specs/open/features/449-a/tasks.md",
+        "specs/open/features/450-b/spec.md",
+    ];
     let dir = holding("lane-unowned-closing-paths", &files);
     let dir = dir.path();
     let row = "push-checks: sync-with-main: REFUSED: a feature this push closes owes what closing owes (feature 375) - it said: 449-a owes its implementation check (feature 378): 0028 | 449-a owes its implementation check: 0229 | 375-gone has no report.md | 450-b's x is carried here and `k` is not in 450-b/measurements.json (FR-014)";
-    assert_eq!(paths(dir, row), ["specs/449-a/", "specs/450-b/"]);
     assert_eq!(
-        by_owner(&paths(dir, row)[..1], &[], &filed("specs/449-a/")),
+        paths(dir, row),
+        ["specs/open/features/449-a/", "specs/open/features/450-b/"]
+    );
+    assert_eq!(
+        by_owner(
+            &paths(dir, row)[..1],
+            &[],
+            &filed("specs/open/features/449-a/")
+        ),
         format!(
-            "the session's filing {} (\"c\"): specs/449-a/",
+            "the session's filing {} (\"c\"): specs/open/features/449-a/",
             short(FILED)
         )
     );
@@ -97,18 +107,18 @@ fn a_spec_directory_s_owner_passes_over_the_batch_s_own_changes_to_the_filing_be
     // a change of the batch that writes under the closing feature's directory
     let change = "a0bc8d71e1".to_owned();
     let wrote = |_: &str| format!("{change}\t477 T36: noted\n{FILED}\tc\n");
-    let paths = ["specs/449-a/".to_owned()];
+    let paths = ["specs/open/features/449-a/".to_owned()];
     assert_eq!(
         by_owner(&paths, &[change.clone()], &wrote),
         format!(
-            "the session's filing {} (\"c\"): specs/449-a/",
+            "the session's filing {} (\"c\"): specs/open/features/449-a/",
             short(FILED)
         )
     );
     // every commit that wrote it the batch's: the feature's spec, never one of the batch's changes
     assert_eq!(
         by_owner(&paths, &[change.clone(), FILED.to_owned()], &wrote),
-        "feature 449-a's spec: specs/449-a/"
+        "feature 449-a's spec: specs/open/features/449-a/"
     );
     let lane = [
         json!({"event": "batch", "batch": "lane-1", "changes": ["a", "b"], "review_only": ["c"]}),
@@ -120,10 +130,10 @@ fn a_spec_directory_s_owner_passes_over_the_batch_s_own_changes_to_the_filing_be
 
 const STALE: &str =
     "research/questions/0359-what-did-a-teapot-cost-in-edo-japan-plain-to-fine.originals.html";
-const PART: &str = "specs/461-x/archive/refuse.md";
+const PART: &str = "specs/open/features/461-x/archive/refuse.md";
 
 // A row on [`PART`], as the push checks print it.
-const TAKEN: &str = "push-checks: /specs/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3) - file a task with `make task-add F=<n> TITLE=...`, which takes the next free id";
+const TAKEN: &str = "push-checks: /specs/open/features/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3) - file a task with `make task-add F=<n> TITLE=...`, which takes the next free id";
 
 // The record gate's row of `owed` unit(s), `m` of them answered only at `develop`'s content, in the words of `owed`'s
 // `at_develop::said`.

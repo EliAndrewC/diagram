@@ -7,7 +7,7 @@ use super::*;
 // A world whose base holds the feature's spec directory.
 fn world(tag: &str) -> World {
     let w = World::new(tag);
-    commit(&w.root, "specs/461-x/spec.md", "spec\n");
+    commit(&w.root, "specs/open/features/461-x/spec.md", "spec\n");
     for r in [STAGING, DEVELOP, MAIN] {
         git(&w.root, &["update-ref", r, "HEAD"]);
     }

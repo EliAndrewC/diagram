@@ -10,7 +10,7 @@ use serde_json::json;
 use super::{ask, bash, call_of, edit, event, put, refused, Call};
 use l7r_os::tempdir::TempDir;
 
-const PLAN: &str = "specs/461-lane/plan.md";
+const PLAN: &str = "specs/open/features/461-lane/plan.md";
 const CODE: &str = "rust/guard/src/lib.rs";
 
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.tip_takes.
@@ -104,7 +104,7 @@ fn a_write_of_a_merges_conflicted_files_passes_and_of_any_other_held_file_is_ref
     assert!(git(&clone, &["add", PLAN, CODE]));
     assert!(refused(
         &edit(&clone, PLAN),
-        "BLOCKED: specs/461-lane/plan.md"
+        "BLOCKED: specs/open/features/461-lane/plan.md"
     ));
 }
 

@@ -96,7 +96,7 @@ fn an_objects_records_are_merged_and_one_both_changed_stops() {
     // the file's own order, ours first, and each record in the layout it was written in
     let both = "{\"b\": {\"def\": \"B\"},\"a\": {\"def\": \"\u{e9}\"}}";
     assert_eq!(done(GLOSSARY, sides), Ok(both.to_owned()));
-    let figures = "specs/493-x/measurements.json";
+    let figures = "specs/open/features/493-x/measurements.json";
     let base = "{\n \"a\": {\"said\": \"x, \\\"}\\\\\"}\n}\n";
     let ours = "{\n \"a\": {\"said\": \"x, \\\"}\\\\\"},\n \"c\": [1, 2]\n}\n";
     let theirs = "{\n \"b\": 3\n}\n";
@@ -230,7 +230,7 @@ fn the_driver_writes_the_merge_and_leaves_ours_where_it_stops() {
 fn a_task_s_file_merges_its_plan_as_text_and_its_rulings_by_row() {
     const TASK: &str = "specs/open/standalone-tasks/S5.md";
     let file = |top: &str, middle: &str, end: &str| {
-        format!("---\nid: S5\ntitle: a\n---\n\n{top}\n\n{middle}\n\nc\n\nd\n\n{end}\n")
+        format!("---\nid: S5\ntitle: a\ntype: Lane\n---\n\n{top}\n\n{middle}\n\nc\n\nd\n\n{end}\n")
     };
     let ruled = |rows: &[&str]| format!("\n## Rulings\n\n```jsonl\n{}\n```\n", rows.join("\n"));
     let base = file("Why.", "b", "e");

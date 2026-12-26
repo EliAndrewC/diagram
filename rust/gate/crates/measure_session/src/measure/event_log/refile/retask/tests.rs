@@ -30,17 +30,21 @@ fn tasks(path: &Path) -> Vec<String> {
 }
 
 fn world(d: &Path) -> std::path::PathBuf {
-    let brief = d.join("specs/449-b/briefs/t330a-checks.md");
+    let brief = d.join("specs/open/features/449-b/briefs/t330a-checks.md");
     put(&brief, "# Brief - feature 449 T330 and T333.5\n");
     put(
         &d.join(".git/page-sessions/index.txt"),
         &format!(
             "aaa {}\nnotask {}\n",
             brief.display(),
-            d.join("specs/449-b/briefs/plain.md").display()
+            d.join("specs/open/features/449-b/briefs/plain.md")
+                .display()
         ),
     );
-    put(&d.join("specs/449-b/briefs/plain.md"), "# nothing\n");
+    put(
+        &d.join("specs/open/features/449-b/briefs/plain.md"),
+        "# nothing\n",
+    );
     let log = d.join(".git/l7r-events/449-b.jsonl");
     put(
         &log,

@@ -12,7 +12,7 @@ const HOME: &str = "specs/open/standalone-tasks";
 fn task(id: &str, title: &str, more: &str) -> String {
     let own = id.rsplit('.').next().unwrap();
     format!(
-        "---\nid: {id}\ntitle: {title}\nkind: local/tooling\n{more}---\n\n### {own} (why)\n\nIt.\n"
+        "---\nid: {id}\ntitle: {title}\ntype: Lane\nkind: local/tooling\n{more}---\n\n### {own} (why)\n\nIt.\n"
     )
 }
 
@@ -20,10 +20,16 @@ fn task(id: &str, title: &str, more: &str) -> String {
 fn world(tag: &str) -> (Told, PathBuf) {
     let dir = repo(tag);
     let root = crate::tests::root_of(&dir);
-    put(&root.join("specs/9001-x/tasks.md"), "# Tasks\n");
-    put(&root.join("specs/9002-y/tasks.md"), "# Tasks\n");
     put(
-        &root.join("specs/9002-y/spec.md"),
+        &root.join("specs/open/features/9001-x/tasks.md"),
+        "# Tasks\n",
+    );
+    put(
+        &root.join("specs/open/features/9002-y/tasks.md"),
+        "# Tasks\n",
+    );
+    put(
+        &root.join("specs/open/features/9002-y/spec.md"),
         "# Y\n\n**Status**: Draft\n",
     );
     for (id, title, more) in [
@@ -32,11 +38,14 @@ fn world(tag: &str) -> (Told, PathBuf) {
         ("T07", "seven, after T05", "waits-on: S1\n"),
         ("T08", "eight", "waits-on: F9001.T05, S1\n"),
     ] {
-        let at = root.join(format!("specs/9001-x/tasks/F9001.{id}.md"));
+        let at = root.join(format!("specs/open/features/9001-x/tasks/F9001.{id}.md"));
         put(&at, &task(&format!("F9001.{id}"), title, more));
     }
     let far = task("F9002.T03", "three", "waits-on: F9001.T05\n");
-    put(&root.join("specs/9002-y/tasks/F9002.T03.md"), &far);
+    put(
+        &root.join("specs/open/features/9002-y/tasks/F9002.T03.md"),
+        &far,
+    );
     let lone = task("S1", "one, beside S2", "waits-on: F9001.T05, S2\n");
     put(&root.join(HOME).join("S1.md"), &lone);
     let lone = task("S2", "two", "waits-on: S1\n");
@@ -48,7 +57,7 @@ fn world(tag: &str) -> (Told, PathBuf) {
 
 fn moved(root: &Path, a: &[&str]) -> crate::Reply {
     let all = [&["--one"], a].concat();
-    super::super::cli_with(&words(&all), root, &crate::tests::env_of(&[]))
+    super::super::cli_with(&words(&all), root, &super::super::super::tests::env_of(&[]))
 }
 
 fn common(root: &Path) -> PathBuf {
@@ -71,7 +80,7 @@ fn a_feature_s_task_becomes_a_standalone_one_and_the_rest_stay() {
     );
     let marked = json!([{"name": "9001 T05", "words": "first", "utc": "u"}]);
     put(&common(&root).join("pool-named.json"), &marked.to_string());
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let review = json!({"tasks": {"T05": {"verdict": "CLEAR"}, "T06": {"verdict": "CLEAR"}}});
     l7r_records::features::testkit::review(&d, review.to_string());
     let done = moved(&root, &["T5", "9001", "standalone"]);
@@ -80,7 +89,7 @@ fn a_feature_s_task_becomes_a_standalone_one_and_the_rest_stay() {
     let home = root.join(HOME);
     assert_eq!(
         read(&home.join("S3.md")),
-        "---\nid: S3\ntitle: five, after 9001 T06\nkind: local/tooling\nwaits-on: F9001.T07, F9001.T06\nmoved-from: F9001.T05\n---\n\n### S3 (why)\n\nIt.\n"
+        "---\nid: S3\ntitle: five, after 9001 T06\ntype: Lane\nkind: local/tooling\nwaits-on: F9001.T07, F9001.T06\nmoved-from: F9001.T05\n---\n\n### S3 (why)\n\nIt.\n"
     );
     // taken out, not closed, and the others open
     assert!(!d.join("tasks/F9001.T05.md").exists() && !d.join("tasks/closed").exists());
@@ -94,7 +103,10 @@ fn a_feature_s_task_becomes_a_standalone_one_and_the_rest_stay() {
     };
     waits(&d.join("tasks/F9001.T07.md"), "S1, S3");
     waits(&d.join("tasks/F9001.T08.md"), "S3, S1");
-    waits(&root.join("specs/9002-y/tasks/F9002.T03.md"), "S3");
+    waits(
+        &root.join("specs/open/features/9002-y/tasks/F9002.T03.md"),
+        "S3",
+    );
     waits(&home.join("S1.md"), "S3, S2");
     // the priority's list and the GM's marks follow the task too
     let of =
@@ -148,7 +160,7 @@ fn a_standalone_task_goes_into_a_feature_and_its_id_is_not_given_again() {
         "{}",
         done.stdout
     );
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let now = read(&d.join("tasks/F9001.T10.md"));
     assert!(
         now.contains("waits-on: S1\nmoved-from: S2\n---\n\n### T10 (why)\n"),
@@ -168,7 +180,7 @@ fn a_standalone_task_goes_into_a_feature_and_its_id_is_not_given_again() {
     assert_eq!(super::super::next_id(&d).unwrap(), "T11");
     let at = l7r_records::features::lookup::At::Tree(&root);
     let found = l7r_records::features::lookup::task(at, "S2").unwrap();
-    assert_eq!(found.path, "specs/9002-y/tasks/F9002.T04.md");
+    assert_eq!(found.path, "specs/open/features/9002-y/tasks/F9002.T04.md");
 }
 
 // Catches a task moved from under its builder, into a feature that takes none, or a refusal that has written.
@@ -181,18 +193,21 @@ fn a_task_that_cannot_move_is_refused_with_nothing_written() {
         json!({"trees": [{"tree": "/x/b1", "feature": "9001-x", "tasks": ["T06"], "since": ""}]});
     put(&common(&root).join("builder-pool.json"), &trees.to_string());
     put(
-        &root.join("specs/9001-x/tasks.md"),
+        &root.join("specs/open/features/9001-x/tasks.md"),
         "# Tasks\n\n- [ ] T10 a line\n",
     );
     put(
-        &root.join("specs/9001-x/tasks/closed/F9001.T11.md"),
+        &root.join("specs/open/features/9001-x/tasks/closed/F9001.T11.md"),
         &task("F9001.T11", "done", ""),
     );
     put(
-        &root.join("specs/9004-z/spec.md"),
+        &root.join("specs/open/features/9004-z/spec.md"),
         "# Z\n\n**Status**: Done (2026-12-01)\n",
     );
-    put(&root.join("specs/9004-z/tasks.md"), "# Tasks\n");
+    put(
+        &root.join("specs/open/features/9004-z/tasks.md"),
+        "# Tasks\n",
+    );
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "more"]);
     for (a, why) in [
@@ -220,7 +235,7 @@ fn a_task_that_cannot_move_is_refused_with_nothing_written() {
         assert_eq!(no.code, 2, "{a:?}");
         assert!(no.stderr.contains(why), "{a:?}: {}", no.stderr);
     }
-    let wait = crate::tests::env_of(&[("L7R_TASK_ADD_LOCK_WAIT", "0")]);
+    let wait = super::super::super::tests::env_of(&[("L7R_TASK_ADD_LOCK_WAIT", "0")]);
     dir.held_lock(0, usize::MAX, || {});
     let a = words(&["--one", "T05", "9001", "9002"]);
     let locked = super::super::cli_with(&a, &root, &wait);
@@ -237,7 +252,7 @@ fn a_task_that_cannot_move_is_refused_with_nothing_written() {
 #[test]
 fn moving_a_feature_s_last_open_task_away_closes_it() {
     let (_dir, root) = world("one-last");
-    let done = root.join("specs/9002-y/tasks.md");
+    let done = root.join("specs/open/features/9002-y/tasks.md");
     put(&done, "# Tasks\n\n- [x] T01 done\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "one done"]);
@@ -249,13 +264,21 @@ fn moving_a_feature_s_last_open_task_away_closes_it() {
         "{}",
         said.stdout
     );
-    assert!(root.join("specs/9002-y/report.md").is_file());
+    assert!(root
+        .join("specs/closed/features/9002-y/report.md")
+        .is_file());
     assert_eq!(git(&root, &["diff", "--name-only"]), "");
     // the next feature's record cannot be read
-    put(&root.join("specs/9003-w/tasks.md"), "- [x] T01 done\n");
-    put(&root.join("specs/9003-w/measurements.json"), "5");
     put(
-        &root.join("specs/9003-w/tasks/F9003.T02.md"),
+        &root.join("specs/open/features/9003-w/tasks.md"),
+        "- [x] T01 done\n",
+    );
+    put(
+        &root.join("specs/open/features/9003-w/measurements.json"),
+        "5",
+    );
+    put(
+        &root.join("specs/open/features/9003-w/tasks/F9003.T02.md"),
         &task("F9003.T02", "two", ""),
     );
     git(&root, &["add", "-A"]);

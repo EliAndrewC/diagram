@@ -18,7 +18,7 @@ pub(super) const PHASE: &str = concat!(
 // its text the first pass's refusal, the landing red (a spec defect the tree itself holds, so a tree that drops the file passes).
 pub(super) const RED_LINES: &str = concat!(
     "\t",
-    r#"@for f in specs/*/archive/refuse.md; do if [ -f "$$f" ]; then cat "$$f"; exit 1; fi; done"#,
+    r#"@for f in specs/open/features/*/archive/refuse.md; do if [ -f "$$f" ]; then cat "$$f"; exit 1; fi; done"#,
     "\n",
     "\t",
     r#"@c=$$(git rev-parse --path-format=absolute --git-common-dir); fail=; for t in $(T); do if [ -f "$$c/phase-$$t" ]; then mkdir -p "$$c/l7r-events"; now=$$(date -u +%Y-%m-%dT%H:%M:%S.%N | cut -c1-23)Z; sed "s|@TREE@|$$(pwd)|; s|@T@|$$now|g" "$$c/phase-$$t" >> "$$c/l7r-events/$$SPECIFY_FEATURE.jsonl"; fail=1; fi; done; [ -z "$$fail" ]"#,
@@ -60,7 +60,7 @@ pub(super) const PROBE_LINES: &str = concat!(
 // landing's first pass says them; else clean.
 pub(super) const FIRST_LINES: &str = concat!(
     "\t",
-    r#"@c=$$(git rev-parse --git-common-dir); echo "$(T)" >> "$$c/first-passes"; for f in specs/*/archive/refuse.md; do if [ -f "$$f" ]; then cat "$$f"; exit 1; fi; done; if [ -f "$$c/refuse" ]; then cat "$$c/refuse"; if [ -f "$$c/refuse-once" ]; then rm "$$c/refuse" "$$c/refuse-once"; fi; exit 1; fi; for t in $(T); do if [ -f "$$c/refuse-$$t" ]; then cat "$$c/refuse-$$t"; exit 1; fi; done; echo "land: the first pass is clean""#,
+    r#"@c=$$(git rev-parse --git-common-dir); echo "$(T)" >> "$$c/first-passes"; for f in specs/open/features/*/archive/refuse.md; do if [ -f "$$f" ]; then cat "$$f"; exit 1; fi; done; if [ -f "$$c/refuse" ]; then cat "$$c/refuse"; if [ -f "$$c/refuse-once" ]; then rm "$$c/refuse" "$$c/refuse-once"; fi; exit 1; fi; for t in $(T); do if [ -f "$$c/refuse-$$t" ]; then cat "$$c/refuse-$$t"; exit 1; fi; done; echo "land: the first pass is clean""#,
     "\n"
 );
 
@@ -113,13 +113,13 @@ pub(in super::super) fn world(tag: &str) -> World {
     );
     put(
         &clone,
-        "specs/461-x/tasks.md",
+        "specs/open/features/461-x/tasks.md",
         "- [ ] T01 one\n- [ ] T02 two\n- [ ] T03 three\n- [ ] T04 four\n- [ ] T05 five\n- [ ] T06 six\n- [ ] T07 seven\n",
     );
     // a second feature, for a batch of several features, its task ids the same as the first's
     put(
         &clone,
-        "specs/462-y/tasks.md",
+        "specs/open/features/462-y/tasks.md",
         "- [ ] T01 one\n- [ ] T02 two\n",
     );
     git(&clone, &["add", "-A"]);
@@ -168,12 +168,15 @@ pub(in super::super) fn world(tag: &str) -> World {
 
 // Feature 461-x's boxes as `origin/main` holds them: `tasks.md` and the tick's archive, `tasks-done.md`.
 pub(super) fn main_boxes(w: &World) -> String {
-    let tasks = w.origin_holds("specs/461-x/tasks.md");
+    let tasks = w.origin_holds("specs/open/features/461-x/tasks.md");
     let done = l7r_gate_core::spawn::output(
         std::process::Command::new("git")
             .arg("-C")
             .arg(&w.clone)
-            .args(["show", "origin/main:specs/461-x/tasks-done.md"]),
+            .args([
+                "show",
+                "origin/main:specs/open/features/461-x/tasks-done.md",
+            ]),
     )
     .unwrap();
     format!("{tasks}\n{}", String::from_utf8_lossy(&done.stdout))

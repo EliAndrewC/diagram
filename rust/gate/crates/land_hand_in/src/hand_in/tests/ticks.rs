@@ -9,7 +9,7 @@ use l7r_records::features::tasks::POINTER;
 
 use super::{clear, commit, handed, handed_out, landed, DONE};
 
-const AT: &str = "specs/9001-x/tasks.md";
+const AT: &str = "specs/open/features/9001-x/tasks.md";
 
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
@@ -62,7 +62,7 @@ fn a_box_moved_into_a_new_part_under_a_carried_tick_stands_once() {
         format!("# Tasks\n\n{POINTER}\n\n{MARK}\n\n{list}\n{END}\n\n{open}- [ ] T02 two\n{line}- [ ] T04 four\n{line}")
     };
     let tasks = split(&format!("- `{first}`\n"), &boxes);
-    let first_at = format!("specs/9001-x/{first}");
+    let first_at = format!("specs/open/features/9001-x/{first}");
     let five = format!("- [ ] T05 five\n{line}");
     commit(&root, "the tasks", &[(AT, &tasks), (&first_at, &five)]);
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
@@ -72,7 +72,7 @@ fn a_box_moved_into_a_new_part_under_a_carried_tick_stands_once() {
     put(&t02, "rust/b.rs", "fn b() {}\n");
     let cut = split(&format!("- `{first}`\n- `{part}`\n"), "");
     put(&t02, AT, &cut);
-    let part_at = format!("specs/9001-x/{part}");
+    let part_at = format!("specs/open/features/9001-x/{part}");
     put(&t02, &part_at, &boxes);
     let once = std::rc::Rc::new(std::cell::Cell::new(false));
     let (t02_, once_) = (t02.clone(), std::rc::Rc::clone(&once));
@@ -138,7 +138,7 @@ fn a_hand_in_closing_its_feature_commits_its_work_tick_and_report_together() {
     let tip = git(&root, &["rev-parse", "refs/heads/staging"]);
     assert_eq!(tip, git(&root, &["rev-parse", DONE]));
     let names = git(&root, &["show", "--name-only", "--format=", &tip]);
-    for path in ["rust/a.rs", AT, "specs/9001-x/report.md"] {
+    for path in ["rust/a.rs", AT, "specs/closed/features/9001-x/report.md"] {
         assert!(names.lines().any(|l| l == path), "{path}: {names}");
     }
     let all = l7r_records::features::tasks::all_text_at(&root, DONE, "9001");
@@ -217,12 +217,15 @@ fn a_hand_in_whose_tick_refuses_commits_nothing() {
 // Writes T01's plan section, which names two tasks as built here, and its review's verdict: CLEAR where `clear`, else BLOCKED.
 fn section(tree: &std::path::Path, clear: bool) {
     let plan = "# Plan\n\n### T01 (the host)\n\nBuilt here: T02 - the same work\nBuilt here: T03 - ticked since\n";
-    put(tree, "specs/9001-x/plan.md", plan);
+    put(tree, "specs/open/features/9001-x/plan.md", plan);
     let text = l7r_os::plan_text::task_sections(plan)["T01"].clone();
     let sha = l7r_base::sha256::hex(text.as_bytes());
     let verdict = if clear { "CLEAR" } else { "BLOCKED" };
     let review = serde_json::json!({"tasks": {"T01": {"verdict": verdict, "section_sha256": sha}}});
-    l7r_records::features::testkit::review(&tree.join("specs/9001-x"), review.to_string());
+    l7r_records::features::testkit::review(
+        &tree.join("specs/open/features/9001-x"),
+        review.to_string(),
+    );
 }
 
 // T01's hand-in with `msg`, its section as [`section`] writes it and its brief of `kind`: whether T02 is ticked by it, and its message.

@@ -518,7 +518,7 @@ pub(super) fn resolve(feature: &str, root: &Path) -> Option<PathBuf> {
     if feature.contains('/') {
         return None;
     }
-    // by its directory's name, else its number, in either layout
+    // by its directory's name, else its number, open or closed
     lookup::dir_named(root, feature).or_else(|| {
         let found = lookup::feature(lookup::At::Tree(root), feature).ok()?;
         Some(root.join(found.path))

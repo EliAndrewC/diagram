@@ -142,11 +142,11 @@ fn what_is_exempt_by_its_path() {
     // Asserts HOUSE_STYLE_CORRECTED.rule_files_exempt.
     for path in [
         "CLAUDE.md",
-        "specs/236-x/request.md",
+        "specs/open/features/236-x/request.md",
         "tests/hooks/fixtures/x.txt",
         ".worktrees/b1/y.md",
         "x/.worktrees/y.md",
-        "specs/412-x/measure/a_cells_by_address.txt",
+        "specs/open/features/412-x/measure/a_cells_by_address.txt",
         "rust/gate/crates/archive/src/mimetypes.tsv",
         // a feature in the open and closed folders is exempt as a flat one is
         "specs/open/features/236-x/request.md",
@@ -157,7 +157,7 @@ fn what_is_exempt_by_its_path() {
     }
     for path in [
         "docs/a.md",
-        "specs/412-x/a_cells_by_address.txt",
+        "specs/open/features/412-x/a_cells_by_address.txt",
         "specs/open/features/412-x/a_cells_by_address.txt",
         "docs/.worktrees",
         // a directory named `.clones` holds no other tree's copy: it is any other directory
@@ -169,7 +169,7 @@ fn what_is_exempt_by_its_path() {
     let dir = base("exempt");
     put(
         &dir,
-        "specs/236-x/request.md",
+        "specs/open/features/236-x/request.md",
         "a colour of ours here today\n",
     );
     put(&dir, "big.md", &"x".repeat(2_000_001));

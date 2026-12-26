@@ -26,9 +26,12 @@ fn clone(tmp: &TempDir) -> std::path::PathBuf {
         ("2-done", "**Status**: Done 2026-12-01\n"),
         ("3-draft", "**Status**: Draft\n"),
     ] {
-        put(&clone.join("specs").join(f).join("spec.md"), spec);
         put(
-            &clone.join("specs").join(f).join("tasks.md"),
+            &clone.join("specs/open/features").join(f).join("spec.md"),
+            spec,
+        );
+        put(
+            &clone.join("specs/open/features").join(f).join("tasks.md"),
             "- [ ] T1 one\n",
         );
     }
@@ -65,14 +68,20 @@ fn a_moved_or_new_feature_is_read_again_and_the_rest_kept() {
     let tmp = TempDir::new("task-index-moved");
     let clone = clone(&tmp);
     let _ = read(&clone);
-    put(&clone.join("specs/2-done/spec.md"), OPEN);
-    put(&clone.join("specs/4-new/spec.md"), OPEN);
-    put(&clone.join("specs/4-new/tasks.md"), "- [ ] T1 one\n");
+    put(&clone.join("specs/open/features/2-done/spec.md"), OPEN);
+    put(&clone.join("specs/open/features/4-new/spec.md"), OPEN);
+    put(
+        &clone.join("specs/open/features/4-new/tasks.md"),
+        "- [ ] T1 one\n",
+    );
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "two"]);
     git(&clone, &["branch", "-f", "staging"]);
-    put(&clone.join("specs/5-local/spec.md"), OPEN);
-    put(&clone.join("specs/5-local/tasks.md"), "- [ ] T1 one\n");
+    put(&clone.join("specs/open/features/5-local/spec.md"), OPEN);
+    put(
+        &clone.join("specs/open/features/5-local/tasks.md"),
+        "- [ ] T1 one\n",
+    );
     let all = ["1-open", "2-done", "4-new"].map(str::to_owned).to_vec();
     assert_eq!(read(&clone), (2, all.clone()));
     assert_eq!(read(&clone), (0, all));

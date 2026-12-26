@@ -9,8 +9,8 @@ use l7r_gate_land_base::testkit::TASKS;
 
 use super::{held, open_plan_at};
 
-const TASKS_MD: &str = "specs/451-x/tasks.md";
-const PLAN_MD: &str = "specs/451-x/plan.md";
+const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
+const PLAN_MD: &str = "specs/open/features/451-x/plan.md";
 
 // The sha of a commit on `base` that writes `tasks` and `plan`, each left as it stands where it is `None`. HEAD is left at `base`.
 fn filing(root: &Path, base: &str, tasks: Option<&str>, plan: Option<&str>) -> String {
@@ -39,7 +39,10 @@ fn a_filing_the_tip_holds_by_content_is_held_and_no_other_is() {
     let boxed = format!("{TASKS}- [ ] T10 ten\n");
     let planned = "# Plan\n\n### T10 (ten)\n";
     let tip = filing(&root, &base, Some(&boxed), Some(planned));
-    assert_eq!(open_plan_at(&root, &tip, "specs/451-x/"), planned);
+    assert_eq!(
+        open_plan_at(&root, &tip, "specs/open/features/451-x/"),
+        planned
+    );
     // the same box and stub, filed again: held
     let again = filing(&root, &base, Some(&boxed), Some(planned));
     assert_eq!(held(&root, &again, &tip), Ok(true));

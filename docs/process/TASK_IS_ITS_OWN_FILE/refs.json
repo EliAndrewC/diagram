@@ -154,10 +154,6 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/CLAUDE.md",
-      "name": "specs/open/features"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/CLAUDE.md",
       "name": "S118"
     },
     {
@@ -223,6 +219,10 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "498 T13"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "498 T14"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",

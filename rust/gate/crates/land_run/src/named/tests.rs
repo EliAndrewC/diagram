@@ -15,7 +15,7 @@ fn tree(files: &[&str]) -> Held {
 #[test]
 fn t270s_landing_without_its_new_module_is_refused_in_the_first_pass() {
     let fx = fx("named-t270");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     put(
         &d,
         "tasks.md",

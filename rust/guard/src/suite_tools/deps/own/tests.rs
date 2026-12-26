@@ -117,7 +117,7 @@ fn the_harness_selects_every_suite_and_a_stranger_none() {
         "rust/guard/src/guards.rs",
         "rust/guard/shared/lane/src/tiers.rs",
         "Makefile",
-        "specs/461-landing-lane/tasks.md",
+        "specs/open/features/461-landing-lane/tasks.md",
         "tests/hooks/test-unknown-hooks.sh",
         "tests/hooks/test-parts.x.sh",
         "rust/guard/src/guards/",

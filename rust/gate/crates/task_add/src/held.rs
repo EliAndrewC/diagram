@@ -23,7 +23,7 @@ pub type Does = dyn Fn(&Path, &str) -> (i32, String);
 
 // What `make -n quick` lists for the fixture's Makefile (`task_add::tests::QUICK_MAKEFILE`): its three checks, then the two lines a
 // filing never runs.
-pub const LISTED: &str = "sh early.sh\nsh lint.sh \\\n  specs/9001-x/tasks.md\ntouch ruffed # python3 -m ruff check l7r/\nprintf 'clean\\n' > printed\ntouch stamped # state write green-local quick\n";
+pub const LISTED: &str = "sh early.sh\nsh lint.sh \\\n  specs/open/features/9001-x/tasks.md\ntouch ruffed # python3 -m ruff check l7r/\nprintf 'clean\\n' > printed\ntouch stamped # state write green-local quick\n";
 
 #[derive(Default)]
 struct Programs {
@@ -65,7 +65,9 @@ pub fn described() {
         }
         (0, String::new())
     });
-    does("sh lint.sh specs/9001-x/tasks.md", |at, _| lint(at));
+    does("sh lint.sh specs/open/features/9001-x/tasks.md", |at, _| {
+        lint(at)
+    });
     does("touch ruffed # python3 -m ruff check l7r/", |at, _| {
         std::fs::write(at.join("ruffed"), "").unwrap();
         (0, String::new())
@@ -74,14 +76,14 @@ pub fn described() {
 
 // `lint.sh`: red on each line of the feature's tasks.md and its tasks' own files that cites an `FR-4nn`, the last one of the line named.
 pub fn lint(at: &Path) -> (i32, String) {
-    let list = "specs/9001-x/tasks.md";
-    let own = std::fs::read_dir(at.join("specs/9001-x/tasks"));
+    let list = "specs/open/features/9001-x/tasks.md";
+    let own = std::fs::read_dir(at.join("specs/open/features/9001-x/tasks"));
     let mut own: Vec<String> = own
         .into_iter()
         .flatten()
         .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
         .filter(|name| name.ends_with(".md"))
-        .map(|name| format!("specs/9001-x/tasks/{name}"))
+        .map(|name| format!("specs/open/features/9001-x/tasks/{name}"))
         .collect();
     own.sort();
     own.insert(0, list.to_owned());

@@ -41,12 +41,16 @@ fn clone_and_worktree_at(
     );
     let built = PLAN_TASKS.replace("the bath 10 x 8 ft", "the bath 12 x 9 ft")
         + "\n## T07 a new task\n\n- its approach\n";
-    std::fs::write(wt.join("specs").join(home).join("plan.md"), built).unwrap();
+    std::fs::write(
+        wt.join("specs/open/features").join(home).join("plan.md"),
+        built,
+    )
+    .unwrap();
     (root, dir, wt)
 }
 
 fn worktree_plan(wt: &std::path::Path) -> String {
-    std::fs::read_to_string(wt.join("specs/243-x/plan.md")).unwrap()
+    std::fs::read_to_string(wt.join("specs/open/features/243-x/plan.md")).unwrap()
 }
 
 #[test]
@@ -124,7 +128,7 @@ fn the_trees_leave_out_their_own() {
 // A feature standing in the new layout is looked for in the clone's other trees all the same.
 #[test]
 fn a_feature_in_the_new_layout_names_the_worktree_that_holds_its_section() {
-    let (_root, dir, wt) = clone_and_worktree_at("open/features/243-x");
+    let (_root, dir, wt) = clone_and_worktree_at("243-x");
     let plan = std::fs::read_to_string(wt.join("specs/open/features/243-x/plan.md")).unwrap();
     let sha = digest(task_sections(&plan)["T05"].as_bytes());
     let why = refusal(record_task(

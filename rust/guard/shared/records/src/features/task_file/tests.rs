@@ -65,13 +65,18 @@ fn each_malformed_file_says_every_fault_it_has() {
         faults("S1.md", "---\ntype: a\ntype: b\n---\n"),
         ["the field `type` is given twice", "no `id`", "no `title`"]
     );
-    let id = |id: &str| faults("S1.md", &format!("---\nid: {id}\ntitle: t\n---\n"));
+    let id = |id: &str| {
+        faults(
+            "S1.md",
+            &format!("---\nid: {id}\ntitle: t\ntype: Lane\n---\n"),
+        )
+    };
     assert_eq!(id("S2"), ["`id: S2` is not the file's name, S1"]);
     for bare in ["1", "T118", "F498", "F498.T06.md", "498 T06"] {
         let want = format!("`id: {bare}` names no task: S123, or F498.T06 for a feature's");
         assert_eq!(id(bare), [want]);
     }
-    let waits = "---\nid: S1\ntitle: t\nwaits-on: 118, T118, S3\n---\n";
+    let waits = "---\nid: S1\ntitle: t\ntype: Lane\nwaits-on: 118, T118, S3\n---\n";
     assert_eq!(
         faults("S1.md", waits),
         ["118", "T118"].map(|w| format!("`waits-on` names `{w}`: S118 is a standalone task, F123.T118 a feature's, F123 a feature"))
@@ -107,14 +112,20 @@ fn a_list_holds_every_task_file_the_malformed_ones_with_their_faults() {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(path, text).unwrap();
     };
-    let good = |id: &str| format!("---\nid: {id}\ntitle: t\n---\n");
-    put("498-x/spec.md", "# x\n");
-    put("498-x/tasks/01-t02.md", "- [ ] T02 a line's\n");
-    put("498-x/tasks/F498.T06.md", &good("F498.T06"));
-    put("498-x/tasks/F497.T01.md", &good("F497.T01"));
-    put("498-x/tasks/S9.md", &good("S9"));
-    put("498-x/tasks/closed/F498.T01.md", &good("F498.T01"));
-    put("498-x/tasks/notes.txt", "no task\n");
+    let good = |id: &str| format!("---\nid: {id}\ntitle: t\ntype: Lane\n---\n");
+    put("open/features/498-x/spec.md", "# x\n");
+    put(
+        "open/features/498-x/tasks/01-t02.md",
+        "- [ ] T02 a line's\n",
+    );
+    put("open/features/498-x/tasks/F498.T06.md", &good("F498.T06"));
+    put("open/features/498-x/tasks/F497.T01.md", &good("F497.T01"));
+    put("open/features/498-x/tasks/S9.md", &good("S9"));
+    put(
+        "open/features/498-x/tasks/closed/F498.T01.md",
+        &good("F498.T01"),
+    );
+    put("open/features/498-x/tasks/notes.txt", "no task\n");
     // a name opening with a digit is a part's in a feature alone
     put("open/standalone-tasks/123.md", &good("123"));
     put("open/standalone-tasks/F498.T07.md", &good("F498.T07"));
@@ -193,8 +204,8 @@ fn no_feature_asks_git_nothing() {
     assert_eq!(asked.get(), 0);
     let home = Feature {
         name: "9-x".to_owned(),
-        path: "specs/9-x".to_owned(),
-        folder: None,
+        path: "specs/open/features/9-x".to_owned(),
+        folder: Folder::Open,
     };
     assert_eq!(listed_at(at, "main", &[home]), [Vec::new()]);
     assert_eq!(asked.get(), 1);
@@ -223,16 +234,12 @@ fn an_open_task_of_the_new_layout_with_no_type_is_listed_with_that_fault() {
             .collect()
     };
     let standalone = "open/standalone-tasks";
-    put("498-x/tasks/F498.T01.md", "");
     put(&format!("{standalone}/S1.md"), "");
     put(&format!("{standalone}/S2.md"), "type: Hook, lane\n");
     put(&format!("{standalone}/S3.md"), "verify: DONE. seen\n");
     put(&format!("{standalone}/S4.md"), "withdrawn: a copy\n");
     put(&format!("{standalone}/S5.md"), "verify: to be run\n");
     put("closed/standalone-tasks/S6.md", "");
-    let old = feature(At::Tree(&d), "498").unwrap();
-    assert_eq!(faulty(listed(At::Tree(&d), Some(&old)).unwrap()), [""; 0]);
-    assert_eq!(faulty(listed(At::Tree(&d), None).unwrap()), [""; 0]);
     put("open/features/499-y/tasks/F499.T01.md", "type: Other\n");
     put("open/features/499-y/tasks/F499.T02.md", "type: Map\n");
     put("open/features/499-y/tasks/closed/F499.T03.md", "");
@@ -250,10 +257,10 @@ fn an_open_task_of_the_new_layout_with_no_type_is_listed_with_that_fault() {
         let home = feature(at, "499").unwrap();
         assert_eq!(faulty(listed(at, Some(&home)).unwrap()), own);
     }
-    let homes = [feature(At::Tree(&d), "499").unwrap(), old];
+    let homes = [feature(At::Tree(&d), "499").unwrap()];
     let both = listed_at(&d, "HEAD", &homes);
     assert_eq!(
         both.into_iter().map(faulty).collect::<Vec<_>>(),
-        [own.to_vec(), vec![]]
+        [own.to_vec()]
     );
 }

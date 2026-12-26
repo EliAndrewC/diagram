@@ -97,7 +97,7 @@ fn a_past_features_file_is_found_in_either_layout() {
     let name = "238-x";
     assert_eq!(
         super::feature_file(&dir, name, "a.json"),
-        dir.join("specs/238-x/a.json")
+        dir.join("specs/open/features/238-x/a.json")
     );
     let moved = dir.join("specs/closed/features/238-x");
     std::fs::create_dir_all(&moved).unwrap();
@@ -105,7 +105,7 @@ fn a_past_features_file_is_found_in_either_layout() {
         super::feature_file(&dir, name, "a.json"),
         moved.join("a.json")
     );
-    let flat = dir.join("specs/238-x");
+    let flat = dir.join("specs/open/features/238-x");
     std::fs::create_dir_all(&flat).unwrap();
     assert_eq!(
         super::feature_file(&dir, name, "a.json"),

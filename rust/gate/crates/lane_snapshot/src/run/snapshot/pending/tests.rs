@@ -22,11 +22,15 @@ fn candidate(tasks: &str, on: &str) -> TempDir {
     let t = dir.path();
     put(
         t,
-        "specs/461-x/arbiter.jsonl",
+        "specs/open/features/461-x/arbiter.jsonl",
         &format!("{ruling}\n{row}\n"),
     );
-    put(t, "specs/461-x/tasks.md", tasks);
-    put(t, "specs/462-y/tasks.md", "- [ ] T01 one\n- [ ] T02 two\n");
+    put(t, "specs/open/features/461-x/tasks.md", tasks);
+    put(
+        t,
+        "specs/open/features/462-y/tasks.md",
+        "- [ ] T01 one\n- [ ] T02 two\n",
+    );
     dir
 }
 
@@ -93,9 +97,13 @@ fn a_change_already_ticked_is_not_held_its_box_flat_or_in_an_archive_part() {
     let part = "tasks-done/001-T01-T01.md";
     let index = json!({"parts": {"tasks-done.md": [part]}}).to_string();
     let at = archived.path();
-    put(at, "specs/461-x/archive/index.json", &index);
+    put(at, "specs/open/features/461-x/archive/index.json", &index);
     let text = "# 461-x tasks-done.md, part 1\n\n- [x] T01 one\n";
-    put(at, &format!("specs/461-x/archive/{part}"), text);
+    put(
+        at,
+        &format!("specs/open/features/461-x/archive/{part}"),
+        text,
+    );
     assert_eq!(of(&archived, &[&one, &two]), [1]);
 }
 
@@ -117,7 +125,7 @@ fn a_fix_whose_task_a_builder_holds_holds_the_ruling_s_task_alone() {
     let asked = json!({"trigger": "ask:x", "fix": "open", "tooling_fix": "the fix", "asked": "461 T02 stands still"});
     let row = json!({"fix_of": "ask:x", "status": "pending", "task": "462 T01"});
     let log = format!("{asked}\n{row}\n");
-    put(dir.path(), "specs/461-x/arbiter.jsonl", &log);
+    put(dir.path(), "specs/open/features/461-x/arbiter.jsonl", &log);
     let (one, two) = (change(&["T01"]), change(&["T02"]));
     assert_eq!(of(&dir, &[&one, &two]), [0, 1]);
     let common = dir.path().join(".git");

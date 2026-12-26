@@ -12,7 +12,7 @@ fn later_prompt(tag: &str, frozen: &str) -> String {
     l7r_os::log::quiet();
     let held = l7r_os::tempdir::TempDir::new(&format!("guard-round-frozen-{tag}"));
     let dir = held.canonicalize().unwrap();
-    let feat = dir.join("specs/301-x");
+    let feat = dir.join("specs/open/features/301-x");
     std::fs::create_dir_all(feat.join("request")).unwrap();
     std::fs::create_dir_all(dir.join(".git")).unwrap();
     std::fs::create_dir_all(dir.join("scripts/gates")).unwrap();
@@ -27,7 +27,7 @@ fn later_prompt(tag: &str, frozen: &str) -> String {
         let input = json!({"session_id": "t", "transcript_path": "", "tool_input": {"subagent_type": "spec-fidelity", "prompt": prompt, "description": "x"}});
         super::tests::passed(verdict(&input, "Agent", &dir.to_string_lossy(), &ctx).unwrap())
     };
-    send(&format!("MODE 2 of specs/301-x{frozen}"));
+    send(&format!("MODE 2 of specs/open/features/301-x{frozen}"));
     std::fs::write(
         feat.join("spec.md"),
         "# 301\n\nFR-001 stands.\nFR-002 added.\n",
@@ -40,7 +40,9 @@ fn later_prompt(tag: &str, frozen: &str) -> String {
     .unwrap();
     std::fs::write(feat.join("request/01-a.md"), "> part a, widened\n").unwrap();
     std::fs::write(feat.join("request/02-b.md"), "> a new part\n").unwrap();
-    let out = send(&format!("MODE 3 round 2 of specs/301-x{frozen}"));
+    let out = send(&format!(
+        "MODE 3 round 2 of specs/open/features/301-x{frozen}"
+    ));
     super::tests::rewritten(&out)["prompt"]
         .as_str()
         .unwrap()

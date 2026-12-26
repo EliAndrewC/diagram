@@ -8,7 +8,7 @@ use crate::run::snapshot_base::hunks::Taken;
 use super::super::conflicts::{next, Conflicts, Edit, Outcome, Step};
 use super::super::onto::Stop;
 
-const TASKS: &str = "specs/468-x/tasks.md";
+const TASKS: &str = "specs/open/features/468-x/tasks.md";
 
 // Path `p`'s stop at `stage`, its blob `b<stage>`.
 fn stop(p: &str, stage: &str) -> Stop {

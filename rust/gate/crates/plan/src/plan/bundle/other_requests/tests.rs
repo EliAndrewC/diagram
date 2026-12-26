@@ -10,7 +10,7 @@ const TASKS: &str = "# Tasks\n\n- [ ] T05 the GM's four cuts (2026-12-12, 998 re
 
 fn features() -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     let root = repo();
-    let dir = root.join("specs/999-x");
+    let dir = root.join("specs/open/features/999-x");
     std::fs::create_dir_all(&dir).unwrap();
     for (name, text) in [
         ("plan.md", "# Plan\n"),
@@ -20,7 +20,7 @@ fn features() -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     ] {
         std::fs::write(dir.join(name), text).unwrap();
     }
-    let other = root.join("specs/998-other");
+    let other = root.join("specs/open/features/998-other");
     std::fs::create_dir_all(&other).unwrap();
     std::fs::write(
         other.join("request.md"),
@@ -50,7 +50,7 @@ fn a_task_line_citing_another_feature_s_request_brings_it_in() {
     let text = text.unwrap();
     let words = "> cut the fixed timer, the GM in 998";
     assert!(text.contains(words), "{text}");
-    assert!(text.contains("specs/998-other/request.md"), "{text}");
+    assert!(text.contains("specs/open/features/998-other/request.md"),);
     assert!(manifest.contains("`request-998.md`"), "{manifest}");
 }
 
@@ -60,7 +60,7 @@ fn a_block_citing_it_by_possessive_or_path_brings_it_in() {
     let (_root, dir) = features();
     for body in [
         "G: the GM's approval (998's request.md, 2026-12-12)",
-        "as specs/998-other/request.md says",
+        "as specs/open/features/998-other/request.md says",
         "the GM's words (998 request)",
     ] {
         let (text, _) = bundle(&dir, "## Notes", body);
@@ -95,7 +95,7 @@ fn a_cited_feature_in_the_new_layout_is_brought_in() {
     let (root, dir) = features();
     let moved = root.join("specs/closed/features/998-other");
     std::fs::create_dir_all(moved.parent().unwrap()).unwrap();
-    std::fs::rename(root.join("specs/998-other"), &moved).unwrap();
+    std::fs::rename(root.join("specs/open/features/998-other"), &moved).unwrap();
     for body in [
         "the GM (998 request.md)",
         "as specs/closed/features/998-other/request.md says",

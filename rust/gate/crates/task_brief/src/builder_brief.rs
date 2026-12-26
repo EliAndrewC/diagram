@@ -91,7 +91,7 @@ struct Ask<'a> {
     plan: Option<&'a str>,
 }
 
-// The path from `tree`'s root of the feature directory named `name`, wherever it stands there; the old layout's path where it
+// The path from `tree`'s root of the feature directory named `name`, wherever it stands there; the open folder's path where it
 // stands nowhere.
 fn home_in(tree: &Path, name: &str) -> String {
     l7r_records::features::spec_dir::rel(tree, name)
@@ -368,7 +368,7 @@ fn block(
     // PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
     // PROCESS: WHO_MAY_WRITE_WHERE.pool_trees
     let mut out = format!(
-        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` into it in every command, work ONLY there, make or remove no worktree.{}\nRead first: docs/instructions/builder/common.md, {}.md. Scratch files: `{}*`.\n{}",
+        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` into it each command, work ONLY there, make/remove no worktree.{}\nRead first: docs/instructions/builder/common.md, {}.md. Scratch files: `{}*`.\n{}",
         marker.line(),
         if a.blocks.is_empty() { "none" } else { a.blocks },
         named.held,

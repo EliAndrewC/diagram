@@ -139,7 +139,7 @@ fn a_re_check_whose_tip_does_not_merge_is_refused_and_a_first_pass_that_cannot_r
     let dir = TempDir::new("lane-develop-recheck");
     let l = lane(dir.path());
     let tree: PathBuf = dir.path().join("tree");
-    std::fs::create_dir_all(tree.join("specs/461-x")).unwrap();
+    std::fs::create_dir_all(tree.join("specs/open/features/461-x")).unwrap();
     let (is, at) = recheck(&l, ("lane-1", &tree), "d2", &strings(&[ROW]), &[]).unwrap();
     assert!(!is && at.ends_with("lane-1-develop-d2.log"), "{at}");
     let h = HandIn {

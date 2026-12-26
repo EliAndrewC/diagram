@@ -14,7 +14,7 @@ use super::tasks;
 
 // The first pass of `T` over the fixture's feature.
 fn first_pass(fx: &Fx, t: &[&str]) -> Vec<String> {
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     fx.land
         .cheap_refusals(&d, &tasks(t), NOTE, &crate::Pass::Landing, None)
         .unwrap()
@@ -170,7 +170,7 @@ fn the_record_of_main_s_rewrite_is_where_the_question_reads_it() {
 #[test]
 fn another_feature_in_progress_that_the_delta_touches_is_refused_unless_its_status_closes_it() {
     let fx = fx("parity-other");
-    fx.in_delta("specs/450-y/tasks.md", "- [ ] T5 five\n");
+    fx.in_delta("specs/open/features/450-y/tasks.md", "- [ ] T5 five\n");
     let held = "T5 five  <- the active task (make task-start)\n";
     fx.answers
         .holding_by
@@ -178,28 +178,40 @@ fn another_feature_in_progress_that_the_delta_touches_is_refused_unless_its_stat
         .insert("450-y".to_owned(), held.to_owned());
     let stops = first_pass(&fx, &["T1"]);
     assert_eq!(stops.len(), 1, "{stops:?}");
-    has(&stops[0], "specs/450-y has a task IN PROGRESS");
+    has(
+        &stops[0],
+        "specs/open/features/450-y has a task IN PROGRESS",
+    );
     has(&stops[0], "T5 five");
     let asked = fx.answers.asked.borrow().join("\n");
     has(
         &asked,
-        &format!("holding {}/specs/450-y []", fx.root.display()),
+        &format!("holding {}/specs/open/features/450-y []", fx.root.display()),
     );
     drop(asked);
     // a feature the delta touches whose holding answer is clean holds nothing
-    fx.in_delta("specs/450-w/tasks.md", "- [x] T1 done\n");
+    fx.in_delta("specs/open/features/450-w/tasks.md", "- [x] T1 done\n");
     // a spec directory with no tasks.md asks nothing
-    fx.in_delta("specs/450-z/notes.md", "z\n");
-    fx.in_delta("specs/450-y/spec.md", "# y\n\n**Status**: Done - closed\n");
+    fx.in_delta("specs/open/features/450-z/notes.md", "z\n");
+    fx.in_delta(
+        "specs/open/features/450-y/spec.md",
+        "# y\n\n**Status**: Done - closed\n",
+    );
     assert_eq!(first_pass(&fx, &["T1"]), Vec::<String>::new());
-    fx.in_delta("specs/450-y/spec.md", "# y\n\n**Status**: Open\n");
+    fx.in_delta(
+        "specs/open/features/450-y/spec.md",
+        "# y\n\n**Status**: Open\n",
+    );
     fx.answers
         .holding_by
         .borrow_mut()
         .insert("450-y".to_owned(), "fails".to_owned());
     let stops = first_pass(&fx, &["T1"]);
     assert_eq!(stops.len(), 1, "{stops:?}");
-    has(&stops[0], "specs/450-y has a task IN PROGRESS");
+    has(
+        &stops[0],
+        "specs/open/features/450-y has a task IN PROGRESS",
+    );
 }
 
 // The feature pointer too: `.tooling/feature.json` naming a feature in progress the delta does not touch refuses the push; the
@@ -207,7 +219,11 @@ fn another_feature_in_progress_that_the_delta_touches_is_refused_unless_its_stat
 #[test]
 fn the_feature_pointer_naming_a_feature_in_progress_is_refused() {
     let fx = fx("parity-pointer");
-    put(&fx.root, "specs/450-y/tasks.md", "- [ ] T5 five\n");
+    put(
+        &fx.root,
+        "specs/open/features/450-y/tasks.md",
+        "- [ ] T5 five\n",
+    );
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "450 on main"]);
     git(&fx.root, &["push", "-q", "origin", "HEAD:main"]);
@@ -216,11 +232,20 @@ fn the_feature_pointer_naming_a_feature_in_progress_is_refused() {
         .borrow_mut()
         .insert("450-y".to_owned(), "T5 five\n".to_owned());
     let pointer = ".tooling/feature.json";
-    fx.in_delta(pointer, "{\"feature_directory\": \"specs/450-y/\"}\n");
+    fx.in_delta(
+        pointer,
+        "{\"feature_directory\": \"specs/open/features/450-y/\"}\n",
+    );
     let stops = first_pass(&fx, &["T1"]);
     assert_eq!(stops.len(), 1, "{stops:?}");
-    has(&stops[0], "specs/450-y has a task IN PROGRESS");
-    fx.in_delta(pointer, "{\"feature_directory\": \"specs/449-x\"}\n");
+    has(
+        &stops[0],
+        "specs/open/features/450-y has a task IN PROGRESS",
+    );
+    fx.in_delta(
+        pointer,
+        "{\"feature_directory\": \"specs/open/features/449-x\"}\n",
+    );
     assert_eq!(first_pass(&fx, &["T1"]), Vec::<String>::new());
     // an empty pointer (`json-field`'s `-`) names none
     fx.in_delta(pointer, "{\"feature_directory\": \"\"}\n");
@@ -232,15 +257,21 @@ fn the_feature_pointer_naming_a_feature_in_progress_is_refused() {
 #[test]
 fn a_landing_ruled_ready_still_asks_every_other_feature_as_the_push_does() {
     let fx = fx("parity-ready");
-    fx.in_delta("specs/450-y/tasks.md", "- [ ] T5 five\n");
+    fx.in_delta("specs/open/features/450-y/tasks.md", "- [ ] T5 five\n");
     fx.answers
         .holding_by
         .borrow_mut()
         .insert("450-y".to_owned(), "T5 five\n".to_owned());
-    fx.land.ready.borrow_mut().push(fx.root.join("specs/449-x"));
+    fx.land
+        .ready
+        .borrow_mut()
+        .push(fx.root.join("specs/open/features/449-x"));
     let stops = first_pass(&fx, &["T1"]);
     assert_eq!(stops.len(), 1, "{stops:?}");
-    has(&stops[0], "specs/450-y has a task IN PROGRESS");
+    has(
+        &stops[0],
+        "specs/open/features/450-y has a task IN PROGRESS",
+    );
     let asked = fx.answers.asked.borrow().join("\n");
     assert!(asked.contains("450-y"), "{asked}");
 }
@@ -252,7 +283,7 @@ fn a_pass_the_landing_s_last_write_does_not_take_refuses_before_the_push() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.push_refuses.
     let fx = fx("parity-ledger");
     *fx.answers.ledger_seq.borrow_mut() = vec![String::new(), "| ? | owed |\n".to_owned()];
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     assert_eq!(fx.land.land(&d, &tasks(&["T1"]), NOTE), Ok(2));
     let err = fx.said().1;
     has(&err, "land: refused before the push - nothing pushed");
@@ -314,7 +345,7 @@ fn the_landing_s_write_takes_its_own_pass_and_leaves_an_untraced_one_owed() {
         words.extend(tail.map(str::to_owned));
         Real::default().ledger(&words, &root)
     };
-    let wrote = ask(&["--write", "specs/449-x/"]);
+    let wrote = ask(&["--write", "specs/open/features/449-x/"]);
     has(
         &wrote.stdout,
         "ledger-owed: 1 row(s) written for feature 449",
@@ -330,7 +361,7 @@ fn the_landing_s_write_takes_its_own_pass_and_leaves_an_untraced_one_owed() {
 
 // The plan of two decided task sections, its review recorded whole and CLEAR (`record`'s own digest of every block).
 fn reviewed_plan(fx: &Fx) {
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     let plan = "# Plan\n\nThe fixture's plan.\n\n## T1 one\n\n- one decided\n\n## T2 two\n\n- two decided\n";
     put(&d, "plan.md", plan);
     let sha = l7r_base::sha256::hex(plan.as_bytes());
@@ -345,7 +376,7 @@ fn reviewed_plan(fx: &Fx) {
     let recorded = l7r_gate_plan::plan::cli(&words, &fx.root);
     has(&recorded.stdout, "CLEAR recorded");
     std::fs::remove_file(fx.root.join("review-in.json")).unwrap();
-    fx.in_delta("specs/449-x/plan.md", plan);
+    fx.in_delta("specs/open/features/449-x/plan.md", plan);
 }
 
 // A batch landing of two tasks, the second's section changed since its review, is refused in the first pass, naming `make
@@ -356,14 +387,14 @@ fn a_batch_landing_whose_second_task_s_block_changed_since_its_review_is_refused
 {
     let fx = fx("parity-plan-batch");
     // the feature's report, so the batch's tick of its last open boxes is not refused for the closing check
-    fx.in_delta("specs/449-x/report.md", "# r\n");
+    fx.in_delta("specs/open/features/449-x/report.md", "# r\n");
     reviewed_plan(&fx);
     assert_eq!(first_pass(&fx, &["T1", "T2"]), Vec::<String>::new());
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     let changed = std::fs::read_to_string(d.join("plan.md"))
         .unwrap()
         .replace("- two decided", "- two decided again, another way");
-    fx.in_delta("specs/449-x/plan.md", &changed);
+    fx.in_delta("specs/open/features/449-x/plan.md", &changed);
     let stops = first_pass(&fx, &["T1", "T2"]);
     assert_eq!(stops.len(), 1, "{stops:?}");
     assert!(stops[0].starts_with("T2: "), "{stops:?}");

@@ -8,9 +8,9 @@ use super::super::resolve;
 use super::RULE;
 use l7r_os::tempdir::TempDir;
 
-const D: &str = "specs/465-x";
-const TASKS: &str = "specs/465-x/tasks-done.md";
-const PLAN: &str = "specs/465-x/plan-done.md";
+const D: &str = "specs/open/features/465-x";
+const TASKS: &str = "specs/open/features/465-x/tasks-done.md";
+const PLAN: &str = "specs/open/features/465-x/plan-done.md";
 const TASKS_HEAD: &str = "# 465-x - the ticked tasks, archived by `make tick`\n\n";
 const PLAN_HEAD: &str = "# 465-x - the plan's finished sections\n\n";
 

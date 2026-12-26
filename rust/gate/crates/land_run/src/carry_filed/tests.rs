@@ -6,8 +6,8 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use super::super::tests::{fx, has, Fx};
 use super::STAGING;
 
-const CARRIED: &str = "specs/449-x/claims-carried.jsonl";
-const TASKS: &str = "specs/449-x/tasks.md";
+const CARRIED: &str = "specs/open/features/449-x/claims-carried.jsonl";
+const TASKS: &str = "specs/open/features/449-x/tasks.md";
 
 // A fixture with `staging` at its HEAD.
 fn staged(tag: &str) -> Fx {
@@ -34,7 +34,7 @@ fn a_row_that_is_no_json_is_an_error() {
     let fx = staged("carry-filed-bad");
     put(&fx.root, CARRIED, "not json\n");
     let err = fx.land.file_records(&paths(), "m").unwrap_err();
-    assert!(err.starts_with("land: specs/449-x/claims-carried.jsonl: "));
+    assert!(err.starts_with("land: specs/open/features/449-x/claims-carried.jsonl: "));
 }
 
 // Asserts LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back.
@@ -48,22 +48,21 @@ fn a_row_carrying_no_key_files_nothing_and_its_file_is_put_back() {
     assert_eq!(git(&fx.root, &["rev-parse", STAGING]), was);
     assert!(!fx.root.join(CARRIED).exists());
     assert_eq!(git(&fx.root, &["status", "--porcelain", "--", "specs"]), "");
-    assert!(fx
-        .said()
-        .0
-        .contains("land: m - its rows in specs/449-x/claims-carried.jsonl filed onto staging"));
+    assert!(fx.said().0.contains(
+        "land: m - its rows in specs/open/features/449-x/claims-carried.jsonl filed onto staging"
+    ));
 }
 
 // Asserts LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back.
 #[test]
 fn a_feature_staging_lacks_is_a_stop() {
     let fx = staged("carry-filed-no-feature");
-    let rel = "specs/499-gone/claims-carried.jsonl";
+    let rel = "specs/open/features/499-gone/claims-carried.jsonl";
     put(&fx.root, rel, "{\"task\": \"T1\", \"keys\": [\"k\"]}\n");
     assert_eq!(fx.land.file_records(&[rel.to_owned()], "m"), Ok(()));
     assert!(!fx.root.join(rel).exists());
     let err = fx.said().1;
-    has(&err, "could not be filed onto staging (staging holds no specs/499-gone/tasks.md) - put back, not main");
+    has(&err, "could not be filed onto staging (staging holds no specs/open/features/499-gone/tasks.md) - put back, not main");
 }
 
 // Catches a drift's row refused because its feature, which staging holds, has no tasks.md yet.
@@ -73,29 +72,32 @@ fn a_drift_of_a_feature_with_no_tasks_is_filed() {
     let fx = fx("carry-filed-no-tasks");
     put(
         &fx.root,
-        "specs/498-new/spec.md",
+        "specs/open/features/498-new/spec.md",
         "# new\n\n**Status**: Filed\n\n**Affects**: tooling\n",
     );
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "a filed feature"]);
     git(&fx.root, &["update-ref", STAGING, "HEAD"]);
     let row = "{\"kind\": \"known-drift\", \"claim\": \"k\", \"task\": \"T1\"}\n";
-    let rel = "specs/498-new/rulings/T1.jsonl";
+    let rel = "specs/open/features/498-new/rulings/T1.jsonl";
     put(&fx.root, rel, row);
     assert_eq!(fx.land.file_records(&[rel.to_owned()], "m"), Ok(()));
     assert_eq!(fx.said().1, "");
     let at = format!("{STAGING}:{rel}");
     assert_eq!(git(&fx.root, &["show", &at]).trim_end(), row.trim_end());
-    let gone = "specs/499-gone/rulings/T1.jsonl";
+    let gone = "specs/open/features/499-gone/rulings/T1.jsonl";
     put(&fx.root, gone, row);
     assert_eq!(fx.land.file_records(&[gone.to_owned()], "m"), Ok(()));
-    has(&fx.said().1, "(staging holds no specs/499-gone)");
+    has(
+        &fx.said().1,
+        "(staging holds no specs/open/features/499-gone)",
+    );
 }
 
 #[test]
 fn a_writer_s_refusal_is_a_stop() {
     let fx = fx("carry-filed-writer");
-    let rel = "specs/449-x/rulings/T1.jsonl";
+    let rel = "specs/open/features/449-x/rulings/T1.jsonl";
     // staging holds a directory where the row's writer appends: its write fails
     put(&fx.root, &format!("{rel}/in-the-way"), "x\n");
     git(&fx.root, &["add", "-A"]);
@@ -111,7 +113,7 @@ fn a_writer_s_refusal_is_a_stop() {
     let err = fx.said().1;
     has(
         &err,
-        "could not be filed onto staging (specs/449-x/rulings/T1.jsonl: ",
+        "could not be filed onto staging (specs/open/features/449-x/rulings/T1.jsonl: ",
     );
 }
 
@@ -156,12 +158,15 @@ fn a_written_file_that_cannot_be_removed_is_an_error() {
     use std::os::unix::fs::PermissionsExt;
     let fx = staged("carry-filed-no-remove");
     put(&fx.root, CARRIED, "{\"task\": \"T9\", \"keys\": [\"k\"]}\n");
-    let dir = fx.root.join("specs/449-x");
+    let dir = fx.root.join("specs/open/features/449-x");
     std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o555)).unwrap();
     let got = fx.land.file_records(&paths(), "m");
     std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
     let err = got.unwrap_err();
-    has(&err, "land: specs/449-x/claims-carried.jsonl: ");
+    has(
+        &err,
+        "land: specs/open/features/449-x/claims-carried.jsonl: ",
+    );
 }
 
 // Catches a row beside the standalone tasks' home refused as "staging holds no tasks.md", which that home never has.

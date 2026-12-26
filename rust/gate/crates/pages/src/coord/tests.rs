@@ -270,7 +270,7 @@ fn the_ledger_row_goes_to_its_folder_and_a_folder_that_cannot_be_written_is_rais
 fn a_handoff_at_the_bar_rolls_its_earlier_sessions_into_a_part() {
     let d = l7r_gate_core::ci::fixtures::scratch("coord-handoff");
     let cwd = std::fs::canonicalize(&*d).unwrap();
-    let briefs = cwd.join("specs/487-x/briefs");
+    let briefs = cwd.join("specs/open/features/487-x/briefs");
     std::fs::create_dir_all(&briefs).unwrap();
     let head = briefs.join("handoff.md");
     let fill = "x".repeat(9_955);
@@ -285,7 +285,7 @@ fn a_handoff_at_the_bar_rolls_its_earlier_sessions_into_a_part() {
     let run = |line: &str| {
         run_at(
             &cwd,
-            &["append", "specs/487-x/briefs/handoff.md"],
+            &["append", "specs/open/features/487-x/briefs/handoff.md"],
             &[("LINE", line)],
         )
     };
@@ -331,19 +331,21 @@ fn a_handoff_at_the_bar_rolls_its_earlier_sessions_into_a_part() {
     }
     assert!(!briefs.join("handoff-4.md").exists());
     // a head of no section past the bar: nothing to move
-    let bare = cwd.join("specs/487-y/briefs/handoff.md");
+    let bare = cwd.join("specs/open/features/487-y/briefs/handoff.md");
     std::fs::create_dir_all(bare.parent().unwrap()).unwrap();
     std::fs::write(&bare, "y".repeat(20_000)).unwrap();
     assert_eq!(
         run_at(
             &cwd,
-            &["append", "specs/487-y/briefs/handoff.md"],
+            &["append", "specs/open/features/487-y/briefs/handoff.md"],
             &[("LINE", "## Session S1")]
         )
         .code,
         0
     );
-    assert!(!cwd.join("specs/487-y/briefs/handoff-1.md").exists());
+    assert!(!cwd
+        .join("specs/open/features/487-y/briefs/handoff-1.md")
+        .exists());
     // a handoff under `specs/open/features/` rolls over as one under `specs/` does
     let moved = cwd.join("specs/open/features/487-z/briefs/handoff.md");
     std::fs::create_dir_all(moved.parent().unwrap()).unwrap();
@@ -353,19 +355,21 @@ fn a_handoff_at_the_bar_rolls_its_earlier_sessions_into_a_part() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(moved.with_file_name("handoff-1.md").is_file());
     // a file not a feature's briefs/handoff.md is never rolled
-    let other = cwd.join("specs/487-x/notes/handoff.md");
+    let other = cwd.join("specs/open/features/487-x/notes/handoff.md");
     std::fs::create_dir_all(other.parent().unwrap()).unwrap();
     std::fs::write(&other, format!("{s1}{s2}{s2}")).unwrap();
     assert_eq!(
         run_at(
             &cwd,
-            &["append", "specs/487-x/notes/handoff.md"],
+            &["append", "specs/open/features/487-x/notes/handoff.md"],
             &[("LINE", "## Session S9")]
         )
         .code,
         0
     );
-    assert!(!cwd.join("specs/487-x/notes/handoff-1.md").exists());
+    assert!(!cwd
+        .join("specs/open/features/487-x/notes/handoff-1.md")
+        .exists());
 }
 
 // A roll-over whose part or head cannot be written is an error naming the file - the part where the folder takes no new file, the head
@@ -374,7 +378,7 @@ fn a_handoff_at_the_bar_rolls_its_earlier_sessions_into_a_part() {
 fn a_roll_over_that_cannot_write_names_the_file() {
     use std::os::unix::fs::PermissionsExt as _;
     let d = l7r_gate_core::ci::fixtures::scratch("coord-handoff-unwritable");
-    let briefs = d.join("specs/487-x/briefs");
+    let briefs = d.join("specs/open/features/487-x/briefs");
     std::fs::create_dir_all(&briefs).unwrap();
     let head = briefs.join("handoff.md");
     let fill = "x".repeat(10_000);

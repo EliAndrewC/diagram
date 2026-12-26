@@ -23,7 +23,7 @@
 //
 // TO THE STANDALONE TASKS (`TO=standalone`, 498 T12): a general feature's open tasks, each a file of its own, become `S<n>.md`. There is
 // no cap; a task that a builder's tree or a waiting hand-in holds stays ([`held`]); and the old file, with its review, is taken out, since the
-// map says where it went. [`layout`] is the one move of every feature to the new layout, which calls this for the general ones.
+// map says where it went.
 //
 // ONE TASK (`T=<id> F=<feature|standalone> TO=<feature|standalone>`): [`one`]. The rest of its feature stays, and stays open.
 //
@@ -53,7 +53,6 @@ use crate::{now_secs, raised, reply, utc_text, write_file, Reply};
 
 pub(crate) mod fill;
 pub(crate) mod gather;
-pub mod layout;
 pub(crate) mod one;
 pub(crate) mod records;
 pub(crate) mod rewrite;
@@ -660,7 +659,7 @@ fn claim_in(root: &Path, slug: &str) -> Result<PathBuf, String> {
         .current_dir(root)
         .output()
         .map_err(|e| format!("{}: {e}", gate.display()))?;
-    // where `make claim` made it, in either layout of `specs/`
+    // where `make claim` made it, open or closed
     let made = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
         .find(|p| {

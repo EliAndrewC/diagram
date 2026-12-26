@@ -44,7 +44,7 @@ fn lane_world(
     let (d, mut env) = world(tag, &log);
     put(
         &env.cwd,
-        "specs/449-x/tasks.md",
+        "specs/open/features/449-x/tasks.md",
         "- [ ] T1 one\n- [ ] T2 two\n",
     );
     let tree = lane_tree.map_or_else(|| env.cwd.display().to_string(), str::to_owned);

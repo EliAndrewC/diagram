@@ -21,7 +21,7 @@ no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 C="$T/clone"
 git init -q "$C"
 mkdir -p "$C/.tooling" "$C/research/questions" "$T/b"
-printf '{"feature_directory": "specs/999-x"}\n' > "$C/.tooling/feature.json"
+printf '{"feature_directory": "specs/open/features/999-x"}\n' > "$C/.tooling/feature.json"
 PAGE="$C/research/questions/0105-baths-furo.drawing.html"
 printf '<p>about 10 by 8 ft</p>\n' > "$PAGE"
 printf 'owed-checks: quote-check\nunit: quote-check:0105.drawing#bath abc\n' > "$T/b/MANIFEST.md"
@@ -88,9 +88,9 @@ grep -rq "frozen-while-checked" "$GUARD_LOG_ROOT" && ok "the refusal is recorded
 # --- decide first
 # Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
 # FR-003(a) DECIDE FIRST: a task whose plan section has no verdict yet holds its checks
-mkdir -p "$C/specs/999-x"
-printf -- '- [ ] T01 the bath\n' > "$C/specs/999-x/tasks.md"
-printf '# plan\n\n## T01 the bath\n\n- 10 x 8 ft\n' > "$C/specs/999-x/plan.md"
+mkdir -p "$C/specs/open/features/999-x"
+printf -- '- [ ] T01 the bath\n' > "$C/specs/open/features/999-x/tasks.md"
+printf '# plan\n\n## T01 the bath\n\n- 10 x 8 ft\n' > "$C/specs/open/features/999-x/plan.md"
 printf 'owed-checks: record-format\nunit: record-format:0200 abc\n' > "$T/b/MANIFEST.md"
 python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"tool_name":"Agent","tool_use_id":"t9","tool_input":{"subagent_type":"record-format","prompt":"999 T01: Read "+sys.argv[2]}}))' "$C" "$T/b/MANIFEST.md" \
   | "$H/check-bundle-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
@@ -110,7 +110,7 @@ python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"tool_name":"Ag
 # --- a reversal holds the builder who made it
 # 449 arbiter fix (451's rulings on reversal:<file>, 2026-11-22): a put-back holds only the dispatches of the builder whose Edit made it
 R="$T/rclone"; git init -q "$R"; mkdir -p "$R/.tooling" "$R/research/questions"
-printf '{"feature_directory": "specs/999-x"}\n' > "$R/.tooling/feature.json"
+printf '{"feature_directory": "specs/open/features/999-x"}\n' > "$R/.tooling/feature.json"
 cp "$PAGE" "$R/research/questions/"
 printf 'owed-checks: quote-check\nunit: quote-check:0105.drawing#bath abc\n' > "$T/b/MANIFEST.md"
 printf '{"reversal:/f": {"kind": "reversal", "unit": "/f", "feature": "999-x", "sid": "s1", "by": "b1"}}' > "$R/.git/arbiter-owed.json"

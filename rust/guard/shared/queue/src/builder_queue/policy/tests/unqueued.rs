@@ -9,11 +9,11 @@ const FAITHFUL: &str = "## Review history\n\n- 2026-12-01, round 1: CHANGES REQU
 
 fn feature(clone: &Path, name: &str, status: &str, review: &str) {
     put(
-        &clone.join(format!("specs/{name}/spec.md")),
+        &clone.join(format!("specs/open/features/{name}/spec.md")),
         &format!("# A feature\n\n**Status**: {status}\n\n{review}"),
     );
     put(
-        &clone.join(format!("specs/{name}/tasks.md")),
+        &clone.join(format!("specs/open/features/{name}/tasks.md")),
         "- [x] T1 landed\n- [ ] T2 [bugfix] a defect\n- [ ] T3 plain work\n",
     );
 }
@@ -117,7 +117,7 @@ fn an_open_task_the_walk_drops_is_said_with_why() {
         "## Review history\n\n- not yet reviewed\n",
     );
     feature(&clone, "9124-nostatus", "", FAITHFUL);
-    let spec = clone.join("specs/9124-nostatus/spec.md");
+    let spec = clone.join("specs/open/features/9124-nostatus/spec.md");
     put(
         &spec,
         &std::fs::read_to_string(&spec)
@@ -234,7 +234,7 @@ fn a_standalone_task_is_ranked_by_its_header_with_no_spec_of_its_own() {
     answered(&clone);
     feature(&clone, "9101-open", "Open", FAITHFUL);
     let task = |at: &str, id: &str, header: &str| {
-        let own = format!("---\nid: {id}\ntitle: own work\n{header}---\n\nWhy.\n");
+        let own = format!("---\nid: {id}\ntitle: own work\ntype: Lane\n{header}---\n\nWhy.\n");
         put(
             &clone.join(format!("specs/{at}/standalone-tasks/{id}.md")),
             &own,

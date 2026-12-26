@@ -170,10 +170,13 @@ fn git_and_files_read_as_text_mode_read_them() {
 #[test]
 fn a_feature_and_its_logs_are_found() {
     let d = repo("measure-events-logs");
-    std::fs::create_dir_all(d.join("specs/012-b")).unwrap();
-    std::fs::create_dir_all(d.join("specs/012-a")).unwrap();
-    std::fs::write(d.join("specs/0120-x"), "").unwrap();
-    assert_eq!(spec_dir(&d, " 12").unwrap(), Some(d.join("specs/012-a")));
+    std::fs::create_dir_all(d.join("specs/open/features/012-b")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/012-a")).unwrap();
+    std::fs::write(d.join("specs/open/features/0120-x"), "").unwrap();
+    assert_eq!(
+        spec_dir(&d, " 12").unwrap(),
+        Some(d.join("specs/open/features/012-a"))
+    );
     assert_eq!(spec_dir(&d, "13").unwrap(), None);
     assert!(spec_dir(&d, "x").is_err());
     let log = |root: &Path| root.join(".git/l7r-events/012-a.jsonl");
@@ -357,20 +360,26 @@ fn a_new_layout_tree_reads_the_checkout_s_log() {
     assert_eq!(turn_lines(&tree, &["s".to_owned()], ("", "")).len(), 1);
 }
 
-// A feature whose directory has moved is found where it now stands, and its history is read at both paths.
+// A feature is found where it now stands, and its history is read at each path it may have stood at, `specs/` itself first. Catches a
+// closed feature losing the commits made while it was open.
 #[test]
 fn a_moved_feature_is_found_and_its_paths_named() {
     let d = repo("measure-events-moved");
-    assert_eq!(homes(&d, "014-m"), ["specs/014-m"]);
-    std::fs::create_dir_all(d.join("specs/open/features/014-m")).unwrap();
+    let all = [
+        "specs/014-m",
+        "specs/open/features/014-m",
+        "specs/closed/features/014-m",
+    ];
+    assert_eq!(homes(&d, "014-m"), all);
+    std::fs::create_dir_all(d.join("specs/closed/features/014-m")).unwrap();
     assert_eq!(
         spec_dir(&d, "14").unwrap(),
-        Some(d.join("specs/open/features/014-m"))
+        Some(d.join("specs/closed/features/014-m"))
     );
+    assert_eq!(homes(&d, "014-m"), all);
+    std::fs::create_dir_all(d.join("specs/open/standalone-tasks")).unwrap();
     assert_eq!(
-        homes(&d, "014-m"),
-        ["specs/014-m", "specs/open/features/014-m"]
+        homes(&d, "standalone-tasks")[3..],
+        ["specs/open/standalone-tasks"]
     );
-    std::fs::create_dir_all(d.join("specs/014-m")).unwrap();
-    assert_eq!(homes(&d, "014-m"), ["specs/014-m"]);
 }

@@ -133,7 +133,7 @@ fn the_bundles_and_the_verdicts() {
     let w = W::new("cli-bundles");
     w.put(".claude/agents/source-filter.md", "the contract\n");
     w.put(
-        "specs/312-uncited-source-catalog/writeup-contract.md",
+        "specs/open/features/312-uncited-source-catalog/writeup-contract.md",
         "# Write-ups\n",
     );
     w.ledger(&[

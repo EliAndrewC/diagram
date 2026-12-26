@@ -12,9 +12,9 @@ use super::cli;
 fn tree() -> TempDir {
     let d = TempDir::new("gate-find");
     for (rel, text) in [
-        ("specs/196-a/spec.md", "x"),
-        ("specs/196-b/spec.md", "x"),
-        ("specs/498-tasks/tasks.md", "- [ ] T06 six\n"),
+        ("specs/open/features/196-a/spec.md", "x"),
+        ("specs/open/features/196-b/spec.md", "x"),
+        ("specs/open/features/498-tasks/tasks.md", "- [ ] T06 six\n"),
         ("specs/open/standalone-tasks/S7.md", "---\n"),
     ] {
         std::fs::create_dir_all(d.join(rel).parent().unwrap()).unwrap();
@@ -34,9 +34,12 @@ fn find(root: &Path, args: &[&str], stdin: &str) -> (String, String, i32) {
 fn a_reference_prints_its_path_and_a_miss_its_code() {
     let d = tree();
     for (args, path) in [
-        (&["498"][..], "specs/498-tasks"),
-        (&["498", "tasks.md"], "specs/498-tasks/tasks.md"),
-        (&["498 T06"], "specs/498-tasks/tasks.md"),
+        (&["498"][..], "specs/open/features/498-tasks"),
+        (
+            &["498", "tasks.md"],
+            "specs/open/features/498-tasks/tasks.md",
+        ),
+        (&["498 T06"], "specs/open/features/498-tasks/tasks.md"),
         (&["S7"], "specs/open/standalone-tasks/S7.md"),
     ] {
         assert_eq!(find(&d, args, ""), (format!("{path}\n"), String::new(), 0));
@@ -45,7 +48,7 @@ fn a_reference_prints_its_path_and_a_miss_its_code() {
         (&["777"][..], "no feature 777 in this tree", 1),
         (
             &["196"],
-            "feature 196 is found twice in this tree: 196-a, 196-b",
+            "feature 196 is found twice in this tree: 196-a (open), 196-b (open)",
             3,
         ),
         (&["498 T9"], "no task F498.T9 in this tree", 1),
@@ -60,10 +63,10 @@ fn a_reference_prints_its_path_and_a_miss_its_code() {
 #[test]
 fn the_tasks_that_are_files_are_listed_the_malformed_ones_too() {
     let d = tree();
-    std::fs::create_dir_all(d.join("specs/498-tasks/tasks/closed")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/498-tasks/tasks/closed")).unwrap();
     for (rel, id) in [("", "F498.T08"), ("closed/", "F498.T01")] {
-        let path = format!("specs/498-tasks/tasks/{rel}{id}.md");
-        let good = format!("---\nid: {id}\ntitle: the {id}\n---\n");
+        let path = format!("specs/open/features/498-tasks/tasks/{rel}{id}.md");
+        let good = format!("---\nid: {id}\ntitle: the {id}\ntype: Lane\n---\n");
         std::fs::write(d.join(path), good).unwrap();
     }
     let own = "F498.T08\topen\tthe F498.T08\nF498.T01\tclosed\tthe F498.T01\n";
@@ -97,13 +100,16 @@ fn another_tree_or_a_revision_is_asked_by_its_option() {
     let (d, here) = (tree(), TempDir::new("gate-find-here"));
     let at = d.display().to_string();
     let asked = |more: &[&str]| find(&here, &[&["--root", &at], more].concat(), "");
-    assert_eq!(asked(&["498"]).0, "specs/498-tasks\n");
+    assert_eq!(asked(&["498"]).0, "specs/open/features/498-tasks\n");
     held(&d, &[]);
     git(&d, &["add", "-A"]);
     git(&d, &["commit", "-qm", "x"]);
-    std::fs::remove_dir_all(d.join("specs/498-tasks")).unwrap();
+    std::fs::remove_dir_all(d.join("specs/open/features/498-tasks")).unwrap();
     assert_eq!(asked(&["498"]).2, 1);
-    assert_eq!(asked(&["--rev", "HEAD", "498"]).0, "specs/498-tasks\n");
+    assert_eq!(
+        asked(&["--rev", "HEAD", "498"]).0,
+        "specs/open/features/498-tasks\n"
+    );
     let bad = asked(&["--rev", "none", "498"]);
     assert_eq!(bad.2, 2);
     assert!(

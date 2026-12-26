@@ -16,7 +16,11 @@ fn a_light_task_takes_a_light_tree_by_its_own_count_and_a_rust_task_never_does()
     let (dir, root) = layout_world("pool-light");
     let mut e = env(&dir);
     (e.cap, e.builders, e.lights) = (1, 1, 1);
-    put(&pool(&root).unwrap().clone, "specs/9001-x/tasks.md", TASKS);
+    put(
+        &pool(&root).unwrap().clone,
+        "specs/open/features/9001-x/tasks.md",
+        TASKS,
+    );
     let at = |name: &str| dir.join("repo/.worktrees").join(name);
     let take = |t: &str, e: &crate::builder_tree::Env| run(&words(&["take", t, "9001"]), &root, e);
     let free = |t: &str| run(&words(&["release", t, "9001"]), &root, &e);

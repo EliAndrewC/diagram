@@ -90,7 +90,7 @@ pub fn real_origin(tag: &str) -> (TempDir, PathBuf, PathBuf) {
 pub fn begun(root: &Path) {
     git(root, &["config", "user.email", "t@t"]);
     git(root, &["config", "user.name", "t"]);
-    put(root, "specs/451-x/tasks.md", TASKS);
+    put(root, "specs/open/features/451-x/tasks.md", TASKS);
     put(root, "rust/lib.rs", "fn a() {}\n");
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "base"]);
@@ -100,12 +100,20 @@ pub fn begun(root: &Path) {
 // committed after the same line, and the cherry-pick of the one onto the other, stopped: tasks.md unmerged, the code staged.
 pub fn t270_state(root: &Path) {
     git(root, &["checkout", "-q", "-b", "builder"]);
-    put(root, "specs/451-x/tasks.md", &with_line("T270"));
+    put(
+        root,
+        "specs/open/features/451-x/tasks.md",
+        &with_line("T270"),
+    );
     put(root, "rust/held.rs", "fn held() {}\n");
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "451 T270: the builder's commit"]);
     git(root, &["checkout", "-q", "-"]);
-    put(root, "specs/451-x/tasks.md", &with_line("T271"));
+    put(
+        root,
+        "specs/open/features/451-x/tasks.md",
+        &with_line("T271"),
+    );
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "T271's line"]);
     let (rc, _) = crate::unfinished::git(root, &["cherry-pick", "builder"]).unwrap();

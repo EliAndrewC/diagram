@@ -56,8 +56,11 @@ fn tasks(t: &[&str]) -> Vec<String> {
 
 // The landing of `T1`, start to end.
 fn land(fx: &Fx) -> Result<i32, String> {
-    fx.land
-        .land(&fx.root.join("specs/449-x"), &tasks(&["T1"]), NOTE)
+    fx.land.land(
+        &fx.root.join("specs/open/features/449-x"),
+        &tasks(&["T1"]),
+        NOTE,
+    )
 }
 
 // The line a landing of `T1` says of its open box.
@@ -72,9 +75,12 @@ fn a_clean_landing_pushes_once_and_ticks_nothing() {
     let (out, err) = fx.said();
     has(&out, OWED_T1);
     assert!(out.ends_with("land: T1 landed, nothing ticked\n"), "{out}");
-    let open = std::fs::read_to_string(fx.root.join("specs/449-x/tasks.md")).unwrap();
+    let open = std::fs::read_to_string(fx.root.join("specs/open/features/449-x/tasks.md")).unwrap();
     assert_eq!(open, TASKS);
-    assert!(!fx.root.join("specs/449-x/tasks-done.md").exists());
+    assert!(!fx
+        .root
+        .join("specs/open/features/449-x/tasks-done.md")
+        .exists());
     assert!(!fx.subjects().contains("ticked (make land)"));
     assert!(err.is_empty(), "{err}");
     let log = fx.log();
@@ -188,8 +194,11 @@ fn the_gate_is_told_the_landing_it_runs_for() {
     });
     fx.answer("make --no-print-directory done", "rc", "2");
     assert_eq!(
-        fx.land
-            .land(&fx.root.join("specs/449-x"), &tasks(&["T1"]), NOTE),
+        fx.land.land(
+            &fx.root.join("specs/open/features/449-x"),
+            &tasks(&["T1"]),
+            NOTE
+        ),
         Ok(1)
     );
     assert_eq!(std::fs::read_to_string(&seen).unwrap(), "449-x|T1");
@@ -213,8 +222,11 @@ fn the_landing_gate_lints_only_its_own_crates() {
     });
     fx.answer("make --no-print-directory done", "rc", "2");
     assert_eq!(
-        fx.land
-            .land(&fx.root.join("specs/449-x"), &tasks(&["T1"]), NOTE),
+        fx.land.land(
+            &fx.root.join("specs/open/features/449-x"),
+            &tasks(&["T1"]),
+            NOTE
+        ),
         Ok(1)
     );
     assert_eq!(std::fs::read_to_string(&seen).unwrap(), "origin/main");
@@ -228,10 +240,10 @@ fn a_change_after_the_first_pass_meets_no_tick() {
     let fx = fx("land-tick");
     let root = fx.root.clone();
     after_first_pass(&fx, move || {
-        git(&root, &["rm", "-q", "specs/449-x/report.md"]);
+        git(&root, &["rm", "-q", "specs/open/features/449-x/report.md"]);
         git(&root, &["commit", "-qm", "the report gone"]);
     });
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     let rc = fx.land.land(&d, &tasks(&["T1", "T2"]), NOTE);
     let said = fx.said();
     assert_eq!(rc, Ok(0), "{said:?}");
@@ -419,7 +431,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
     );
     // a landing from main, in the lane's tree, whose tasks.md cannot be read: the first pass raises before any tool runs
     super::route::tests::adopt(&fx.root, &fx.root);
-    std::fs::write(fx.root.join("specs/449-x/tasks.md"), [0xff]).unwrap();
+    std::fs::write(fx.root.join("specs/open/features/449-x/tasks.md"), [0xff]).unwrap();
     assert!(super::main(
         &args(&["449", "T1"]),
         &fx.root,
@@ -508,7 +520,7 @@ fn census_holding(needle: &str) -> usize {
 #[test]
 fn a_landing_reads_its_own_escapes_and_logs_to_the_census() {
     let mut fx = fx("land-own-escapes");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     // T1's own section written since the review: the tick asks it and no block outside it
     put(
         &d,

@@ -17,7 +17,7 @@ fn a_listed_task_set_aside_for_its_size_is_said_once_a_list_and_the_next_picked(
     let (t, common) = repo("t17-sized");
     put(
         t.path(),
-        "specs/494-x/tasks.md",
+        "specs/open/features/494-x/tasks.md",
         "- [ ] T97 [measure] which, what, how, whether, which, what, how, off the list\n- [ ] T98 [measure] which, what, how, whether, which, what, how\n- [ ] T99 the next\n",
     );
     git(t.path(), &["add", "-A"]);

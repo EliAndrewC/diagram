@@ -26,7 +26,7 @@ fn repo(tag: &str, passes: &str) -> TempDir {
     crate::held::init(&dir);
     put(
         &dir,
-        "specs/900-flow/tasks.md",
+        "specs/open/features/900-flow/tasks.md",
         "# Tasks\n\n- [ ] T02 two\n",
     );
     put(&dir, ".git/check-passes.jsonl", passes);

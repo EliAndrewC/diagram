@@ -32,7 +32,7 @@ fn at(fx: &super::Fx, tree: &Path) -> Reply {
 fn wording_only(tag: &str) -> (super::Fx, std::path::PathBuf) {
     let (fx, tree) = super::at_hand_in(tag);
     git(&fx.root, &["update-ref", STAGING, "HEAD"]);
-    put(&tree, "specs/449-x/plan.md", PLAN);
+    put(&tree, "specs/open/features/449-x/plan.md", PLAN);
     (fx, tree)
 }
 
@@ -62,7 +62,7 @@ fn at_staged_a_wording_only_section_whose_tree_changes_what_runs_is_refused() {
 fn at_staged_a_wording_only_section_with_no_task_start_is_refused_as_the_tick_refuses_it() {
     let (fx, tree) = wording_only("staged-wording-unstarted");
     std::fs::remove_file(tree.join("rust/held.rs")).unwrap();
-    put(&tree, "specs/449-x/notes.md", "the words\n");
+    put(&tree, "specs/open/features/449-x/notes.md", "the words\n");
     let said = at(&fx, &tree);
     super::refused_by_the_first_pass(
         &fx,
@@ -90,7 +90,7 @@ fn at_staged_a_filing_checklist_beside_code_is_refused_and_one_beside_a_document
     let (fx, tree) = wording_only("staged-checklist-code");
     started(&fx);
     let plan = "# Plan\n\n## T1 a count\n\n### T1 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** Both, in results.md.\n2. **The population and the share sampled.** All of it, none sampled.\n3. **What it must run before.** Nothing waits on it.\n4. **What is left and where filed.** Nothing left.\n";
-    put(&tree, "specs/449-x/plan.md", plan);
+    put(&tree, "specs/open/features/449-x/plan.md", plan);
     let said = at(&fx, &tree);
     super::refused_by_the_first_pass(
         &fx,
@@ -100,7 +100,7 @@ fn at_staged_a_filing_checklist_beside_code_is_refused_and_one_beside_a_document
     let (fx, tree) = wording_only("staged-checklist-doc");
     started(&fx);
     std::fs::remove_file(tree.join("rust/held.rs")).unwrap();
-    put(&tree, "specs/449-x/plan.md", plan);
+    put(&tree, "specs/open/features/449-x/plan.md", plan);
     put(&tree, "docs/process/notes.md", "the words\n");
     landed(&at(&fx, &tree));
 }

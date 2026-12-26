@@ -4,7 +4,7 @@
 use super::*;
 use crate::tier::TAKEN;
 
-const TASKS_MD: &str = "specs/464-x/tasks.md";
+const TASKS_MD: &str = "specs/open/features/464-x/tasks.md";
 const TASKS: &str = "# Tasks\n\n- [ ] T124 a\n- [ ] T126 b\n- [ ] T128 c\n";
 
 impl World {

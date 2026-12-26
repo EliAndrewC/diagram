@@ -17,7 +17,7 @@ const KEY: &str = "ff8983905809d86d";
 fn world(tag: &str) -> (Stand, PathBuf) {
     let (t, common) = repo(tag);
     let tasks = format!("- [ ] T1 a refusal renders unreviewed: red on key {KEY}; bundle it\n- [ ] T2 more\n- [x] T3 the same key {KEY}\n");
-    put(t.path(), "specs/451-x/tasks.md", &tasks);
+    put(t.path(), "specs/open/features/451-x/tasks.md", &tasks);
     put(
         t.path(),
         ".tooling/logs/guard-messages.tsv",

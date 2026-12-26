@@ -95,7 +95,7 @@ fn a_footnote_whose_fix_keeps_failing_is_held() {
     let again = hold(&mut state, &root, "quote-check", manifest, 1.0);
     assert!(again.contains("round:quote-check|q:0105@3"));
     std::fs::write(
-        root.join("specs/999-x/arbiter.jsonl"),
+        root.join("specs/open/features/999-x/arbiter.jsonl"),
         "{\"trigger\": \"round:quote-check|q:0105@3\", \"ruling\": \"continue\"}\n",
     )
     .unwrap();
@@ -105,7 +105,7 @@ fn a_footnote_whose_fix_keeps_failing_is_held() {
     state["flags"]["0105#bath"]["n"] = json!(2);
     state["flag_trips"]["0105#bath"] = json!("round:quote-check|q:0105@3");
     std::fs::write(
-        root.join("specs/999-x/arbiter.jsonl"),
+        root.join("specs/open/features/999-x/arbiter.jsonl"),
         "{\"trigger\": \"round:quote-check|q:0105@3\", \"ruling\": \"accept\"}\n",
     )
     .unwrap();
@@ -125,7 +125,7 @@ fn a_footnote_whose_fix_keeps_failing_is_held() {
     assert!(msg.contains("@10"));
     let d2 = clone_at("fixloop-used");
     std::fs::write(
-        d2.join("specs/999-x/arbiter.jsonl"),
+        d2.join("specs/open/features/999-x/arbiter.jsonl"),
         "{\"trigger\": \"round:quote-check|q:0105@6\", \"ruling\": \"accept\"}\n",
     )
     .unwrap();
@@ -139,7 +139,7 @@ fn a_footnote_whose_fix_keeps_failing_is_held() {
 #[test]
 fn a_continue_in_the_unit_s_home_feature_lifts_the_hold_whatever_feature_is_active() {
     let root = clone_at("fixloop-home");
-    let home = root.join("specs/451-home");
+    let home = root.join("specs/open/features/451-home");
     std::fs::create_dir_all(&home).unwrap();
     let manifest = "unit: quote-check:0105#bath newfp\n";
     let mut state = flagged(2);
@@ -163,7 +163,7 @@ fn a_continue_in_the_unit_s_home_feature_lifts_the_hold_whatever_feature_is_acti
     assert!(next.contains("round:quote-check|q:0105@8"));
     // a ruling filed under the active feature before the hold was filed at home still counts
     std::fs::write(
-        root.join("specs/999-x/arbiter.jsonl"),
+        root.join("specs/open/features/999-x/arbiter.jsonl"),
         "{\"trigger\": \"round:quote-check|q:0105@8\", \"ruling\": \"continue\"}\n",
     )
     .unwrap();
@@ -201,7 +201,7 @@ fn one_ruling_clears_every_footnote_of_the_page_flagged_that_round() {
     assert!(said.contains(trig) && !said.contains("@4"));
     state["flags"].as_object_mut().unwrap().remove("0105#late");
     std::fs::write(
-        root.join("specs/999-x/arbiter.jsonl"),
+        root.join("specs/open/features/999-x/arbiter.jsonl"),
         format!("{{\"trigger\": \"{trig}\", \"ruling\": \"continue\"}}\n"),
     )
     .unwrap();

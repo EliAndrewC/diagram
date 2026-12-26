@@ -4,7 +4,7 @@ use super::{feature_dir, plan_file, spec_file, tasks_md};
 #[test]
 fn a_features_files_are_read_in_either_layout() {
     for home in [
-        "specs/451-x",
+        "specs/open/features/451-x",
         "specs/open/features/451-x",
         "specs/closed/features/451-x",
     ] {

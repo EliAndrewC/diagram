@@ -48,12 +48,11 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   files, so that it commits and files from there while the session's tree stays free for the session's own filings. The
   rule asks which tree and not who: the gate cannot tell sessions apart, only a hook's payload can (history/01.md, `carries`'
   entry), so it judges by tree. A builder's tree is refused and sent to `make builder-done`, its hand-in.
-- **`task_filed_at_once`: a task's stub must reach `staging` before its builder does.** `make file-staged` commits a `plan.md`
-  only where the new tasks' sections are its sole change, so beside any other change of the plan the box went and its stub stayed.
-  The builder, briefed off `staging`, wrote its section with no stub there, and the stub landed beside it later, to be merged by
-  hand. Filed together, they leave the builder's section the stub's place to take. Where a step fails it exits 1, naming the `make
-  file-staged` that finishes the filing. The task's own lines are laid onto the last commit, so another writer's uncommitted edit
-  of the same files stays in the tree; the filing then sends that commit, and with it any earlier one not yet filed. It stops at
+- **`task_filed_at_once`: a task's stub must reach `staging` before its builder does.** When a task was a box in one file and a stub in
+  another, the box could go and its stub stay: the builder, briefed off `staging`, wrote its section with no stub there, and the stub
+  landed beside it later, to be merged by hand. A task is one file holding both, so they go together. Where a step fails it exits 1, naming the `make
+  file-staged` that finishes the filing. The task's file alone is laid onto the last commit, so another writer's uncommitted edit
+  stays in the tree; the filing then sends that commit, and with it any earlier one not yet filed. It stops at
   the trees `make file-staged` files from: a builder's own filing goes with its hand-in.
 - **`long_calls_leave_turn`: while a foreground call runs, the GM's question waits behind it.** How long was the session's own
   choice of `timeout`, call by call. Past its `timeout` Claude Code moves a call to the background, still running, and wakes the

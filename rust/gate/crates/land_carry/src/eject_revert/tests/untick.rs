@@ -8,10 +8,10 @@ use super::super::eject;
 use super::super::untick::put;
 use super::{World, NOW, TASKS_MD};
 
-const PART: &str = "specs/451-x/archive/tasks-done/001-T2-T2.md";
-const INDEX: &str = "specs/451-x/archive/index.json";
-const NOTE: &str = "specs/451-x/archive/INDEX.md";
-const ARBITER: &str = "specs/451-x/arbiter.jsonl";
+const PART: &str = "specs/open/features/451-x/archive/tasks-done/001-T2-T2.md";
+const INDEX: &str = "specs/open/features/451-x/archive/index.json";
+const NOTE: &str = "specs/open/features/451-x/archive/INDEX.md";
+const ARBITER: &str = "specs/open/features/451-x/arbiter.jsonl";
 
 const OPEN: &str = "# Tasks\n\n## Tasks\n\n- [ ] T1 a\n      research: rendering\n- [ ] T2 c\n      research: rendering\n- [ ] T3 d\n      research: rendering\n- [ ] GM review (make gm-reviewed F=451) [lands-open]\n";
 const RULING: &str = "{\"trigger\": \"ask:t2-fix\", \"ruling\": \"continue\", \"tooling_fix\": \"build T2\", \"fix\": \"open\"}\n";
@@ -140,7 +140,10 @@ fn a_tick_of_another_task_beside_it_stays_and_only_the_ejected_task_s_fix_reopen
 // Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn a_task_of_another_feature_is_unticked_in_its_own_spec_directory() {
-    let (tasks, arbiter) = ("specs/452-y/tasks.md", "specs/452-y/arbiter.jsonl");
+    let (tasks, arbiter) = (
+        "specs/open/features/452-y/tasks.md",
+        "specs/open/features/452-y/arbiter.jsonl",
+    );
     let w = World::new(
         "eject-untick-other",
         &[(TASKS_MD, OPEN), (tasks, "- [ ] T5 e\n"), (arbiter, RULING)],
@@ -150,7 +153,7 @@ fn a_task_of_another_feature_is_unticked_in_its_own_spec_directory() {
         "452 T5 ticked (promoted onto develop, check-1)",
         &[
             (tasks, "# Tasks\n"),
-            ("specs/452-y/tasks-done.md", "- [x] T5 e\n"),
+            ("specs/open/features/452-y/tasks-done.md", "- [x] T5 e\n"),
             (arbiter, &format!("{RULING}{}", done("452-y", "T5"))),
         ],
     );
@@ -185,7 +188,7 @@ fn a_task_ticked_before_the_change_stays_ticked() {
 // Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn a_flat_tasks_done_gives_its_block_back_to_the_end_of_a_tasks_md_with_no_last_line_break() {
-    let done = "specs/451-x/tasks-done.md";
+    let done = "specs/open/features/451-x/tasks-done.md";
     let w = World::new(
         "eject-untick-flat",
         &[(TASKS_MD, "- [ ] T1 a\n- [ ] T2 c\n")],
@@ -240,7 +243,7 @@ fn git_message(w: &World, rev: &str) -> String {
 // Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn a_lettered_id_orders_the_block_and_a_torn_arbiter_line_reopens_nothing() {
-    let done = "specs/451-x/tasks-done.md";
+    let done = "specs/open/features/451-x/tasks-done.md";
     let w = World::new(
         "eject-untick-lettered",
         &[
@@ -274,11 +277,11 @@ fn a_lettered_id_orders_the_block_and_a_torn_arbiter_line_reopens_nothing() {
 // Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn a_tick_whose_open_block_or_its_file_is_gone_stays_ticked() {
-    let done = "specs/451-x/tasks-done.md";
+    let done = "specs/open/features/451-x/tasks-done.md";
     // the tick changed tasks-done.md and a new part of the tasks alone, neither of which held T2 open: there is no block to put back
     let w = World::new("eject-untick-no-block", &[(TASKS_MD, "- [ ] T2 c\n")]);
     let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
-    let part = "specs/451-x/tasks/002.md";
+    let part = "specs/open/features/451-x/tasks/002.md";
     w.on_staging(
         "451 T2 ticked",
         &[(done, "- [x] T2 c\n"), (part, "- [ ] T9 z\n")],
@@ -319,7 +322,7 @@ fn an_untick_that_cannot_write_stops_the_eject_and_moves_nothing() {
             ),
             (INDEX, index),
             (
-                "specs/451-x/archive/INDEX.md/held",
+                "specs/open/features/451-x/archive/INDEX.md/held",
                 "a directory where the note goes\n",
             ),
         ],
@@ -351,8 +354,8 @@ fn a_write_that_fails_is_named_with_its_path() {
 // Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn an_eject_naming_a_moved_task_unticks_its_box_where_it_stands_now() {
-    const MOVED: &str = "specs/452-y/tasks.md";
-    const DONE: &str = "specs/452-y/tasks-done.md";
+    const MOVED: &str = "specs/open/features/452-y/tasks.md";
+    const DONE: &str = "specs/open/features/452-y/tasks-done.md";
     let open = "# Tasks\n\n## Tasks\n\n- [ ] T6 a\n      research: rendering\n- [ ] T7 c\n      research: rendering\n";
     let w = World::new(
         "eject-untick-moved",
@@ -384,10 +387,10 @@ fn an_eject_naming_a_moved_task_unticks_its_box_where_it_stands_now() {
 // Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn an_eject_of_a_ticked_task_s_own_file_puts_it_back_among_the_open() {
-    const FILE: &str = "specs/451-x/tasks/F451.T7.md";
-    const CLOSED: &str = "specs/451-x/tasks/closed/F451.T7.md";
-    let text = "---\nid: F451.T7\ntitle: g\n---\n\nWhy.\n";
-    let done = "---\nid: F451.T7\ntitle: g\nverify: DONE. seen\n---\n\nWhy.\n";
+    const FILE: &str = "specs/open/features/451-x/tasks/F451.T7.md";
+    const CLOSED: &str = "specs/open/features/451-x/tasks/closed/F451.T7.md";
+    let text = "---\nid: F451.T7\ntitle: g\ntype: Lane\n---\n\nWhy.\n";
+    let done = "---\nid: F451.T7\ntitle: g\ntype: Lane\nverify: DONE. seen\n---\n\nWhy.\n";
     let w = World::new("eject-untick-file", &[(TASKS_MD, OPEN), (FILE, text)]);
     let change = w.on_staging("451 T7: g", &[("rust/g.rs", "fn g() {}\n")]);
     w.on_staging("451 T7 ticked", &[(FILE, ""), (CLOSED, done)]);
@@ -405,8 +408,8 @@ fn an_eject_of_a_ticked_task_s_own_file_puts_it_back_among_the_open() {
 // Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn an_eject_reopens_the_fix_whose_done_row_stands_in_the_task_s_own_file() {
-    const FILE: &str = "specs/451-x/tasks/F451.T7.md";
-    const CLOSED: &str = "specs/451-x/tasks/closed/F451.T7.md";
+    const FILE: &str = "specs/open/features/451-x/tasks/F451.T7.md";
+    const CLOSED: &str = "specs/open/features/451-x/tasks/closed/F451.T7.md";
     let ruling = RULING.replace("t2-fix", "451-T7-fix").replace("T2", "T7");
     let settled = "{\"fix_of\":\"ask:451-T7-fix\",\"status\":\"done\",\"task\":\"451 T7\"}\n";
     let file = |verify: &str, rows: &str| {

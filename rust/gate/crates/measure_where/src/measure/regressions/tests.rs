@@ -20,8 +20,14 @@ fn world(root: &Path) -> (String, String) {
         root,
         "2026-12-01T10:00:00Z",
         &[
-            ("specs/471-x/tasks.md", "- [ ] T1 one\n- [x] T0 old\n"),
-            ("specs/468-y/tasks.md", "- [ ] T63 sixty-three\n"),
+            (
+                "specs/open/features/471-x/tasks.md",
+                "- [ ] T1 one\n- [x] T0 old\n",
+            ),
+            (
+                "specs/open/features/468-y/tasks.md",
+                "- [ ] T63 sixty-three\n",
+            ),
         ],
     );
     let inside = commit(root, "2026-12-01T20:00:00Z", &[("code.rs", "fn x() {}\n")]);
@@ -41,13 +47,16 @@ fn world(root: &Path) -> (String, String) {
     commit(
         root,
         "2026-12-01T21:00:00Z",
-        &[("specs/471-x/tasks.md", &(lines.join("\n") + "\n"))],
+        &[(
+            "specs/open/features/471-x/tasks.md",
+            &(lines.join("\n") + "\n"),
+        )],
     );
     commit(
         root,
         "2026-12-01T22:00:00Z",
         &[(
-            "specs/471-x/tasks.md",
+            "specs/open/features/471-x/tasks.md",
             &(lines.join("\n") + "\n- [ ] T10 [regresses: T2] again\n"),
         )],
     );
@@ -103,7 +112,7 @@ fn the_window_classes_each_filing_and_drops_none() {
     }
     // The feature's own report has no window: T0 is ticked and the old commit exists, so T5 and T7 count, but T2 is not ticked, so T10's
     // tag finds nothing.
-    let line = feature(root, &root.join("specs/471-x"), 4).unwrap();
+    let line = feature(root, &root.join("specs/open/features/471-x"), 4).unwrap();
     assert!(line.contains(": 2 of 4 (0.500, about 1 in 2.0) tagged of 4 tasks ticked; untagged `[bugfix]` lines naming a commit: 2; unclassified: 4 (all three counted: 8 of 4"), "{line}");
 }
 
@@ -151,9 +160,9 @@ fn a_task_filed_as_a_file_is_a_filing() {
     let dir = tempfile_dir();
     let root = dir.path();
     let (_, inside) = world(root);
-    let own = "specs/471-x/tasks/F471.T11.md";
+    let own = "specs/open/features/471-x/tasks/F471.T11.md";
     let text = |more: &str| {
-        format!("---\nid: F471.T11\ntitle: a slip\nregresses: {inside}\n{more}---\n\nWhy.\n")
+        format!("---\nid: F471.T11\ntitle: a slip\ntype: Lane\nregresses: {inside}\n{more}---\n\nWhy.\n")
     };
     commit(root, "2026-12-01T22:10:00Z", &[(own, &text(""))]);
     commit(
@@ -162,7 +171,7 @@ fn a_task_filed_as_a_file_is_a_filing() {
         &[(own, &text("bugfix: yes\n"))],
     );
     std::fs::remove_file(root.join(own)).unwrap();
-    let closed = "specs/471-x/tasks/closed/F471.T11.md";
+    let closed = "specs/open/features/471-x/tasks/closed/F471.T11.md";
     commit(root, "2026-12-01T22:30:00Z", &[(closed, &text(""))]);
     let at = |t: &str| ts(t).unwrap();
     let filed = |from: &str| {
@@ -188,7 +197,9 @@ fn a_standalone_task_is_a_filing_and_a_regression_s_target() {
     let root = dir.path();
     world(root);
     let file = |state: &str, id: &str| format!("specs/{state}/standalone-tasks/{id}.md");
-    let text = |id: &str| format!("---\nid: {id}\ntitle: a slip\nregresses: S1\n---\n\nWhy.\n");
+    let text = |id: &str| {
+        format!("---\nid: {id}\ntitle: a slip\ntype: Lane\nregresses: S1\n---\n\nWhy.\n")
+    };
     let files = [
         (file("closed", "S1"), text("S1")),
         (file("open", "S2"), text("S2")),

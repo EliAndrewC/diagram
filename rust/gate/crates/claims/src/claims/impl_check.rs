@@ -374,7 +374,7 @@ impl Memo {
 }
 
 // What is missing for each feature directory of `dirs`, in order, each item opening with its feature. The repository is the
-// one whose `specs/` holds each, in either layout: read as two directories above, a feature in `specs/closed/features/` found no claim
+// one whose `specs/` holds each, open or closed: read as two directories above, a feature in `specs/closed/features/` found no claim
 // and owed every check (498 T12). This is what the closing check refuses on (`reviews::closing::ImplCheck`).
 //
 // # Errors
@@ -440,7 +440,7 @@ fn feature_dir(word: &str, root: &Path) -> Result<PathBuf, String> {
     } else {
         format!("{n:03}-")
     };
-    // a feature's directory may stand in either layout of `specs/`, and `feature_dirs` reads both
+    // a feature's directory may stand among the open or the closed, and `feature_dirs` reads both
     let found = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
         .find(|d| l7r_records::features::py_name(d).starts_with(&prefix));

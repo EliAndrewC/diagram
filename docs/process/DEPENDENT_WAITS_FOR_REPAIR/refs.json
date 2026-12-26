@@ -54,6 +54,7 @@
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/ident.json",
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/refs.json",
     "docs/process/process-decisions/part-11.md",
+    "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/lane_batch/src/batch/chain.rs",
     "rust/gate/crates/lane_batch/src/batch/chain/tests.rs",
     "rust/gate/crates/lane_dispatch/src/moot.rs",

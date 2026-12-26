@@ -45,14 +45,14 @@ fn a_set_down_is_recorded_once_its_reason_and_directory_hold() {
             2
         );
     }
-    put(&root, "specs/9002-a/x", "");
-    put(&root, "specs/9002-b/x", "");
-    put(&root, "specs/9003-file", "");
+    put(&root, "specs/open/features/9002-a/x", "");
+    put(&root, "specs/open/features/9002-b/x", "");
+    put(&root, "specs/open/features/9003-file", "");
     // two of one number are named both; a file or nothing is no feature
     for (f, said) in [
         (
             "9002",
-            "feature 9002 is found twice in this tree: 9002-a, 9002-b",
+            "feature 9002 is found twice in this tree: 9002-a (open), 9002-b (open)",
         ),
         ("9003", "no feature 9003 in this tree"),
         ("99", "no feature 99 in this tree"),
@@ -119,7 +119,7 @@ fn an_owed_part_b_holds_the_set_down_until_the_arbiter_rules() {
         .starts_with("set-down: refused - cohort@x at 2026-10-21T19:28:05Z owes T01 a part B"));
     // Asserts TASK_APPROACH_ANSWERED.tooling_asked_less.
     // tooling work owes no part B, so one charged to it before that was so holds nothing
-    let list = root.join("specs/9001-x/tasks.md");
+    let list = root.join("specs/open/features/9001-x/tasks.md");
     let map_work = std::fs::read_to_string(&list).unwrap();
     let tooling = map_work.replace("- [ ] T01 ", "- [ ] T01 [kind: local/tooling] ");
     let tooling = tooling.replace("- [ ] T02 ", "- [ ] T02 [kind: docs/tooling] ");
@@ -130,7 +130,7 @@ fn an_owed_part_b_holds_the_set_down_until_the_arbiter_rules() {
         .stderr
         .contains("make arbiter-ask SUBJECT=set-down-T01"));
     assert_eq!(down(&root, &[("SET_DOWN_OK", "the cap wind-down")]).code, 0);
-    let arbiter = root.join("specs/9001-x/arbiter.jsonl");
+    let arbiter = root.join("specs/open/features/9001-x/arbiter.jsonl");
     std::fs::write(&arbiter, "{\"utc\": \"2026-10-21T19:00:00Z\"}\nnot json\n").unwrap();
     assert_eq!(down(&root, &[]).code, 2);
     std::fs::write(&arbiter, "{\"utc\": \"2026-10-21T19:40:00Z\"}\n").unwrap();
@@ -152,13 +152,17 @@ fn an_owed_part_b_holds_the_set_down_until_the_arbiter_rules() {
         .stderr
         .contains("TypeError: 'int' object is not iterable"));
     std::fs::write(&owed, "[{\"feature\": \"9001-x\", \"task\": null}]").unwrap();
-    std::fs::write(root.join("specs/9001-x/tasks.md"), "- [ ] None here\n").unwrap();
+    std::fs::write(
+        root.join("specs/open/features/9001-x/tasks.md"),
+        "- [ ] None here\n",
+    )
+    .unwrap();
     assert!(down(&root, &[])
         .stderr
         .contains("refused - None at None owes None"));
-    std::fs::write(root.join("specs/9001-x/tasks.md"), [0xff]).unwrap();
+    std::fs::write(root.join("specs/open/features/9001-x/tasks.md"), [0xff]).unwrap();
     assert_eq!(down(&root, &[]).code, 1);
-    std::fs::remove_file(root.join("specs/9001-x/tasks.md")).unwrap();
+    std::fs::remove_file(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
     assert_eq!(down(&root, &[]).code, 0);
 }
 
@@ -195,7 +199,7 @@ fn under_the_usage_cap_the_set_down_waits_on_a_set_down_ruling() {
     );
     let starts = root.join(".git/task-starts.jsonl");
     std::fs::write(&starts, "{\"feature\": \"9001-x\", \"utc\": \"2026-10-19T00:00:00Z\"}\n{\"feature\": \"other\", \"utc\": \"2027\"}\nnot json\n").unwrap();
-    let arbiter = root.join("specs/9001-x/arbiter.jsonl");
+    let arbiter = root.join("specs/open/features/9001-x/arbiter.jsonl");
     std::fs::write(
         &arbiter,
         "{\"trigger\": \"ask:set-down-9001\", \"utc\": \"2026-10-18T00:00:00Z\"}\nskip\n",
@@ -342,7 +346,11 @@ fn a_set_down_clears_its_feature_s_started_task_mark_and_a_later_start_sets_it_a
     assert_eq!(refused.code, 2);
     assert!(mark.exists());
     // another feature's mark is left as it stands
-    put(&root, "specs/9002-y/spec.md", "**Status**: In progress\n");
+    put(
+        &root,
+        "specs/open/features/9002-y/spec.md",
+        "**Status**: In progress\n",
+    );
     let theirs = "{\"feature\": \"9002-y\", \"task\": \"T05\"}\n";
     std::fs::write(&mark, theirs).unwrap();
     assert_eq!(down(&root, &[]).code, 0);
@@ -405,7 +413,7 @@ fn only_parked_stages_left_the_stop_is_taken_under_the_cap_naming_the_ruling() {
     put(&root, "rust/parked/src/homesteads.rs", "");
     put(&root, "rust/parked/src/track.rs", "");
     let tasks = "- [x] T29 phase: seat - done\n- [ ] T30 phase: homesteads - every household\n- [ ] T32 phase: track - the road\n- [ ] GM review (make gm-reviewed F=9001)\n";
-    put(&root, "specs/9001-x/tasks.md", tasks);
+    put(&root, "specs/open/features/9001-x/tasks.md", tasks);
     let taken = down(&root, &session);
     assert_eq!(taken.code, 0, "{}", taken.stderr);
     let ok1 = taken
@@ -421,13 +429,13 @@ fn only_parked_stages_left_the_stop_is_taken_under_the_cap_naming_the_ruling() {
     // another open task: the cap holds the set-down as before
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         &format!("{tasks}- [ ] T34 the port switch\n"),
     );
     let held = down(&root, &session);
     assert_eq!(held.code, 2, "{}", held.stdout);
     // a resumed stage is work again
-    put(&root, "specs/9001-x/tasks.md", tasks);
+    put(&root, "specs/open/features/9001-x/tasks.md", tasks);
     std::fs::write(
         root.join(".git/parked-resumed.jsonl"),
         "{\"stage\": \"track\"}\n",
@@ -436,7 +444,11 @@ fn only_parked_stages_left_the_stop_is_taken_under_the_cap_naming_the_ruling() {
     let resumed = down(&root, &session);
     assert_eq!(resumed.code, 2, "{}", resumed.stdout);
     // no open box at all is not the stop
-    put(&root, "specs/9001-x/tasks.md", "- [x] T30 done\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [x] T30 done\n",
+    );
     let none = down(&root, &session);
     assert_eq!(none.code, 2, "{}", none.stdout);
 }

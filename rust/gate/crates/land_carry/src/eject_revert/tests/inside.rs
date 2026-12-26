@@ -9,10 +9,10 @@ use super::super::eject;
 use super::{World, NOW, TASKS_MD};
 use l7r_gate_core::ci::fixtures::git;
 
-const PLAN: &str = "specs/451-x/plan.md";
-const PLAN_DONE: &str = "specs/451-x/plan-done.md";
-const DONE: &str = "specs/451-x/tasks-done.md";
-const ARBITER: &str = "specs/451-x/arbiter.jsonl";
+const PLAN: &str = "specs/open/features/451-x/plan.md";
+const PLAN_DONE: &str = "specs/open/features/451-x/plan-done.md";
+const DONE: &str = "specs/open/features/451-x/tasks-done.md";
+const ARBITER: &str = "specs/open/features/451-x/arbiter.jsonl";
 
 const OPEN: &str = "- [ ] T1 a\n- [ ] T2 c\n- [ ] T3 d\n";
 const RULING: &str = "{\"trigger\": \"ask:t2-fix\", \"ruling\": \"continue\", \"fix\": \"open\"}\n";

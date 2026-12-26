@@ -344,7 +344,10 @@ mod e2e {
         let (tree, common) = real(&t);
         let first = commit(
             &tree,
-            &[("specs/483-x/tasks.md", "# tasks\n- [ ] T38 one\n")],
+            &[(
+                "specs/open/features/483-x/tasks.md",
+                "# tasks\n- [ ] T38 one\n",
+            )],
             "one",
         );
         set(&tree, "refs/heads/develop", &first);
@@ -354,8 +357,11 @@ mod e2e {
         let second = commit(
             &tree,
             &[
-                ("specs/483-x/tasks/01-t39.md", "- [x] T39 two\n"),
-                ("specs/484-y/tasks.md", "- [ ] T40 x\n"),
+                (
+                    "specs/open/features/483-x/tasks/01-t39.md",
+                    "- [x] T39 two\n",
+                ),
+                ("specs/open/features/484-y/tasks.md", "- [ ] T40 x\n"),
             ],
             "two",
         );

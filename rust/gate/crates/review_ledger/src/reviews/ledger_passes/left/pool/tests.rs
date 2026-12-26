@@ -27,7 +27,7 @@ fn day(
     let (d, env) = world(tag, log);
     put(
         &env.cwd,
-        "specs/451-y/tasks.md",
+        "specs/open/features/451-y/tasks.md",
         "- [ ] T281 a\n- [ ] T295 b\n- [ ] T303 c\n- [x] T284 d\n",
     );
     let tree = d.join("pool-t270");
@@ -178,7 +178,7 @@ fn a_landing_s_write_leaves_another_open_task_s_row_and_writes_its_own_tasks() {
     let write = |tasks: &str| {
         let asked = [
             "--write",
-            "specs/451-y/ (make land)",
+            "specs/open/features/451-y/ (make land)",
             "--landing",
             "451-y",
             "--tasks",
@@ -196,7 +196,7 @@ fn a_landing_s_write_leaves_another_open_task_s_row_and_writes_its_own_tasks() {
     // a write no landing asks (a feature's by hand) goes by the trace alone: m6 is written, m1 is not
     let (_d2, env2) = nine("pool-hand");
     let hand = cli(
-        &args(&[&L[..], &["--write", "specs/451-y/ (by hand)"]].concat()),
+        &args(&[&L[..], &["--write", "specs/open/features/451-y/ (by hand)"]].concat()),
         &env2,
     );
     assert!(hand
@@ -231,7 +231,7 @@ fn a_pass_with_no_first_record_and_a_ticked_holder_s_pass_still_refuse() {
     // T303 is ticked: its landing is past, so the pass its builder left unrowed holds the next push, as any ticked task's does
     put(
         &env.cwd,
-        "specs/451-y/tasks.md",
+        "specs/open/features/451-y/tasks.md",
         "- [x] T303 c\n- [x] T284 d\n- [ ] T281 a\n",
     );
     let got = cli(

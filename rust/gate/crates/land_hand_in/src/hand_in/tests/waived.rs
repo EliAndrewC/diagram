@@ -60,7 +60,7 @@ fn dropped_world(
         &[("rust/check/plan_twice.rs", base)],
     );
     // recorded in the coordinator's tree, not yet filed onto the base
-    put(&root, "specs/9001-x/arbiter.jsonl", rows);
+    put(&root, "specs/open/features/9001-x/arbiter.jsonl", rows);
     put(
         &tree,
         "rust/check/plan_twice.rs",

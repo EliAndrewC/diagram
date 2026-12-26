@@ -10,7 +10,7 @@ fn claims_are_kept_across_commits_that_differ_under_specs_alone() {
     let root = fixture("impl-check-kept");
     commit(&root, "all of it");
     let one = cites(&root).unwrap();
-    put(&root, "specs/500-x/spec.md", "# x\n");
+    put(&root, "specs/open/features/500-x/spec.md", "# x\n");
     commit(&root, "a spec");
     assert!(Rc::ptr_eq(&one, &cites(&root).unwrap()));
     put(&root, "docs/new.md", "n\n");

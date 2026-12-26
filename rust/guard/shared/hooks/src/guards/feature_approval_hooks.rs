@@ -346,7 +346,7 @@ fn owes_close(
     }
 }
 
-// The feature whose directory is named `dir` as `rev` of the repository `top` holds it, in either layout. None where it holds
+// The feature whose directory is named `dir` as `rev` of the repository `top` holds it, open or closed. None where it holds
 // none.
 #[must_use]
 pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {

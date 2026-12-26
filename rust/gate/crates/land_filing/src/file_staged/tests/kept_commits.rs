@@ -7,7 +7,7 @@ use super::super::super::branches::STAGING;
 use super::super::file_committed;
 use super::{at_tip, World, STAGED};
 
-const ROWS: &str = "specs/451-x/arbiter.jsonl";
+const ROWS: &str = "specs/open/features/451-x/arbiter.jsonl";
 
 // `rel` written as `text`, committed on the clone's HEAD and kept, as a tool commits: the commit.
 fn by_tool(w: &World, rel: &str, text: &str) -> String {
@@ -59,8 +59,8 @@ fn a_tool_s_commit_the_clone_was_checked_out_off_is_filed_by_the_next_filing() {
     assert!(every(&w.root).is_empty());
     // the same change on staging by another commit
     git(&w.root, &["checkout", "-q", "--detach", STAGING]);
-    by_tool(&w, "specs/451-x/other.jsonl", "{}\n");
-    w.hand_in(&[("specs/451-x/other.jsonl", "{}\n")]);
+    by_tool(&w, "specs/open/features/451-x/other.jsonl", "{}\n");
+    w.hand_in(&[("specs/open/features/451-x/other.jsonl", "{}\n")]);
     git(&w.root, &["checkout", "-q", "--detach", STAGING]);
     let said = file_committed(&w.root, None);
     assert!(!said.stdout.contains("filed alone"), "{}", said.stdout);
@@ -105,7 +105,7 @@ fn a_tool_s_commit_that_stops_alone_stays_kept_and_is_named() {
 fn a_tool_s_commit_held_back_alone_stays_kept() {
     let w = World::new("kept-held", STAGED);
     let spec = "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n";
-    let sha = by_tool(&w, "specs/452-y/spec.md", spec);
+    let sha = by_tool(&w, "specs/open/features/452-y/spec.md", spec);
     git(&w.root, &["checkout", "-q", "--detach", STAGING]);
     let was = w.rev(STAGING);
     let said = file_committed(&w.root, None);

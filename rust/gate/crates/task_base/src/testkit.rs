@@ -39,7 +39,7 @@ pub fn plan(tasks: &[&str]) -> String {
     })
 }
 
-// A repository at its first commit, `origin/main` a bare clone's, with `specs/9001-x` (spec, tasks, a plan answering every task), the
+// A repository at its first commit, `origin/main` a bare clone's, with `specs/open/features/9001-x` (spec, tasks, a plan answering every task), the
 // approach checklist, the switches file and one script.
 pub fn repo(tag: &str) -> TempDir {
     quiet_census();
@@ -118,11 +118,11 @@ fn make(dir: &Path) {
 // The files of a [`repo`] fixture's first commit, written in its repository `root`. The fixture that starts no git holds the same files
 // (`rust/gate/crates/task_tree/src/told.rs`), so it calls this too.
 pub fn written(root: &Path) {
-    put(root, "specs/9001-x/spec.md", SPEC);
-    put(root, "specs/9001-x/tasks.md", TASKS);
+    put(root, "specs/open/features/9001-x/spec.md", SPEC);
+    put(root, "specs/open/features/9001-x/tasks.md", TASKS);
     put(
         root,
-        "specs/9001-x/plan.md",
+        "specs/open/features/9001-x/plan.md",
         &plan(&["T01", "T02", "T03", "T09"]),
     );
     put(
@@ -164,6 +164,6 @@ pub fn env_of(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
 // writer's constants.
 pub fn rolled(d: &Path) {
     put(d, "tasks.md", &format!("# Tasks\n\n## Tasks\n\n{MARK}\n- `tasks/01-t01-to-t02.md`\n- `tasks/02-t03.md`\n{END}\n\n- [ ] T04 four\n      research: rendering\n- [ ] GM review (make gm-reviewed F=9001) [lands-open]\n"));
-    put(d, "tasks/01-t01-to-t02.md", "<!-- Part 1 of specs/9001-x/tasks.md, its open tasks, whole and in order (477 T330); tasks.md lists every part -->\n\n- [ ] T01 one\n      research: rendering\n- [ ] T02 two\n      research: rendering\n");
-    put(d, "tasks/02-t03.md", "<!-- Part 2 of specs/9001-x/tasks.md, its open tasks, whole and in order (477 T330); tasks.md lists every part -->\n\n- [ ] T03 three\n      research: rendering\n");
+    put(d, "tasks/01-t01-to-t02.md", "<!-- Part 1 of specs/open/features/9001-x/tasks.md, its open tasks, whole and in order (477 T330); tasks.md lists every part -->\n\n- [ ] T01 one\n      research: rendering\n- [ ] T02 two\n      research: rendering\n");
+    put(d, "tasks/02-t03.md", "<!-- Part 2 of specs/open/features/9001-x/tasks.md, its open tasks, whole and in order (477 T330); tasks.md lists every part -->\n\n- [ ] T03 three\n      research: rendering\n");
 }

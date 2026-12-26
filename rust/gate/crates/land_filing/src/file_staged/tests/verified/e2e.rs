@@ -18,7 +18,11 @@ fn raced(tag: &str, hook: &str) -> (World, String, String) {
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the ledger"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
-    put(&w.root, "specs/481-new/request.md", "# Request\n");
+    put(
+        &w.root,
+        "specs/open/features/481-new/request.md",
+        "# Request\n",
+    );
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "481: request.md"]);
     put(&w.root, "rust/filed.rs", "fn f() {}\n");

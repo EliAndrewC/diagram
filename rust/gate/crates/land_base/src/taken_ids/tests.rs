@@ -5,7 +5,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use super::introduced;
 use crate::testkit::{held::repo, TASKS};
 
-const TASKS_MD: &str = "specs/451-x/tasks.md";
+const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 
 // Asserts SPEC_WORKING_FILES_WHOLE.new_double_id_stops_a_move.
 #[test]
@@ -27,7 +27,11 @@ fn an_id_put_on_a_second_line_is_named_and_one_already_standing_is_not() {
     let named = first.starts_with("feature 451: task id T9 is on two task lines at ");
     assert!(named, "{first}");
     // the archive is read with tasks.md: an id ticked there and filed again is taken too
-    put(&root, "specs/451-x/tasks-done.md", "- [x] T10 ten\n");
+    put(
+        &root,
+        "specs/open/features/451-x/tasks-done.md",
+        "- [x] T10 ten\n",
+    );
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "archived"]);
     let archived = git(&root, &["rev-parse", "HEAD"]);
@@ -36,7 +40,7 @@ fn an_id_put_on_a_second_line_is_named_and_one_already_standing_is_not() {
     assert!(said[0].contains("task id T10 "), "{}", said[0]);
     // a duplicate standing at the earlier commit is not the later one's; nor is a change outside the tasks
     put(&root, "rust/lib.rs", "fn c() {}\n");
-    put(&root, "specs/451-x/spec.md", "# spec\n");
+    put(&root, "specs/open/features/451-x/spec.md", "# spec\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "code"]);
     let later = git(&root, &["rev-parse", "HEAD"]);
@@ -73,8 +77,8 @@ fn a_task_s_own_file_under_the_id_of_a_line_is_named() {
     // 528's T92, 2026-12-25: a line written by hand on `staging`, and a file that another tree's filing had taken the id for
     let (_dir, root) = repo("taken-ids-file");
     let base = git(&root, &["rev-parse", "HEAD"]);
-    let file = "---\nid: F451.T9\ntitle: another task\n---\n\nWhy.\n";
-    put(&root, "specs/451-x/tasks/F451.T9.md", file);
+    let file = "---\nid: F451.T9\ntitle: another task\ntype: Lane\n---\n\nWhy.\n";
+    put(&root, "specs/open/features/451-x/tasks/F451.T9.md", file);
     git(&root, &["add", "-A"]);
     // the tree a commit would be made of, asked before the commit is
     let tree = git(&root, &["write-tree"]);

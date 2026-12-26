@@ -18,8 +18,8 @@ mod trace;
 const QUESTIONS: &str = "# SOME_RULE: the decision quiz
 
 sources:
-- specs/461-x/tasks.md
-- specs/461-x/request.md
+- specs/open/features/461-x/tasks.md
+- specs/open/features/461-x/request.md
 
 ## Q1
 question: Why may the session not edit a file itself,
@@ -58,20 +58,24 @@ fn ident(root: &Path, name: &str) {
     );
     put(
         root,
-        "specs/461-x/tasks.md",
+        "specs/open/features/461-x/tasks.md",
         &format!("- [x] T129 {name} built\n"),
     );
     put(
         root,
-        "specs/461-x/request.md",
+        "specs/open/features/461-x/request.md",
         &format!("> {name}, said the GM\n"),
     );
     put(
         root,
-        "specs/461-x/arbiter.jsonl",
+        "specs/open/features/461-x/arbiter.jsonl",
         &format!("{{\"ident\": \"{name}\"}}\n"),
     );
-    put(root, "specs/461-x/plan.md", &format!("{name}\n"));
+    put(
+        root,
+        "specs/open/features/461-x/plan.md",
+        &format!("{name}\n"),
+    );
 }
 
 fn at<'a>(
@@ -157,10 +161,10 @@ fn a_quiz_runs_from_its_writer_to_its_recorded_run_and_reruns_on_a_changed_histo
     assert!(typed, "{said}");
     let bundle = std::fs::read_to_string(out.join("writer/bundle.md")).unwrap();
     let order: Vec<usize> = [
-        "specs/461-x/tasks.md",
-        "specs/461-x/request.md",
-        "specs/461-x/arbiter.jsonl",
-        "specs/461-x/plan.md",
+        "specs/open/features/461-x/tasks.md",
+        "specs/open/features/461-x/request.md",
+        "specs/open/features/461-x/arbiter.jsonl",
+        "specs/open/features/461-x/plan.md",
     ]
     .iter()
     .map(|f| bundle.find(f).unwrap())
@@ -449,8 +453,8 @@ fn the_pilot_alone_takes_the_full_source_control_and_a_new_layout_ident_its_refs
                 "source: the transcript of 2026-12-01",
             )
             .replace(
-                "- specs/461-x/request.md",
-                &format!("- specs/461-x/request.md\n- {dir}/why.md"),
+                "- specs/open/features/461-x/request.md",
+                &format!("- specs/open/features/461-x/request.md\n- {dir}/why.md"),
             ),
     );
     let said = step(&at(&root, PILOT, &out, "2026-12-11T10-00-00Z", None)).unwrap();
@@ -466,7 +470,10 @@ fn the_pilot_alone_takes_the_full_source_control_and_a_new_layout_ident_its_refs
     let control = std::fs::read_to_string(out.join("no-history/ident/refs.json")).unwrap();
     assert!(!control.contains("483 T06"), "{control}");
     let full = std::fs::read_to_string(out.join("full-source/bundle.md")).unwrap();
-    assert!(full.contains("- specs/461-x/request.md") && full.contains("and those sources"));
+    assert!(
+        full.contains("- specs/open/features/461-x/request.md")
+            && full.contains("and those sources")
+    );
     // a source inside the decision's directory is read in ident/, never where it stands
     assert!(!full.contains(&format!("- {dir}/why.md")), "{full}");
     for r in ["reader", "no-history", "full-source"] {

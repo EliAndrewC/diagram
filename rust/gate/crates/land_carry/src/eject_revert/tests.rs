@@ -18,8 +18,8 @@ use crate::held::{asked, repo};
 const NOW: &str = "2026-11-28T22:00:00Z";
 // A month file of the review ledger's folder (`super::LEDGER`).
 pub(super) const MONTH: &str = ".tooling/logs/review-ledger/2026-11.md";
-const PLAN: &str = "specs/451-x/plan.md";
-const TASKS_MD: &str = "specs/451-x/tasks.md";
+const PLAN: &str = "specs/open/features/451-x/plan.md";
+const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 
 struct World {
     dir: TempDir,

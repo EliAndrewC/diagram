@@ -466,7 +466,7 @@ fn spec_named(tree: &Path, id: &str, feature: &str) -> Result<String, String> {
     spec_of(tree, id, feature).or_else(|e| named_in(&git(tree, &of).1, feature).ok_or(e))
 }
 
-// The one spec directory of `feature`, its number or its whole name, among a tree's directories `dirs`, in either layout
+// The one spec directory of `feature`, its number or its whole name, among a tree's directories `dirs`, open or closed
 // (`F461`, `F461`): its name.
 fn named_in(dirs: &str, feature: &str) -> Option<String> {
     let name = |path: &str| {

@@ -5,8 +5,8 @@
 use l7r_gate_core::ci::fixtures::put;
 use std::fmt::Write as _;
 
+use super::env_of;
 use super::{landed, quick_repo, words};
-use crate::tests::env_of;
 
 // A feature 9001 whose tasks.md holds `n` boxes T01.. (every other one ticked) and whose spec reads `spec`, committed.
 fn feature_of(
@@ -20,9 +20,9 @@ fn feature_of(
         let mark = if i % 2 == 0 { "x" } else { " " };
         let _ = writeln!(boxes, "- [{mark}] T{i:02} task {i}");
     }
-    put(&root, "specs/9001-x/tasks.md", &boxes);
-    put(&root, "specs/9001-x/plan.md", "");
-    put(&root, "specs/9001-x/spec.md", spec);
+    put(&root, "specs/open/features/9001-x/tasks.md", &boxes);
+    put(&root, "specs/open/features/9001-x/plan.md", "");
+    put(&root, "specs/open/features/9001-x/spec.md", spec);
     landed(&root);
     (dir, root)
 }
@@ -120,10 +120,14 @@ fn a_closed_successor_is_passed_over_for_the_last_open_one() {
         99,
         "# X\n\n**Status**: Open\n**Successors**: 9002, 9003\n",
     );
-    put(&root, "specs/9002-y/spec.md", "# Y\n\n**Status**: Open\n");
     put(
         &root,
-        "specs/9003-z/spec.md",
+        "specs/open/features/9002-y/spec.md",
+        "# Y\n\n**Status**: Open\n",
+    );
+    put(
+        &root,
+        "specs/open/features/9003-z/spec.md",
         "# Z\n\n**Status**: Done 2026-12-17\n",
     );
     let said = add(&root, "one too many");
@@ -131,7 +135,7 @@ fn a_closed_successor_is_passed_over_for_the_last_open_one() {
     // every successor closed: the line named, no command
     put(
         &root,
-        "specs/9002-y/spec.md",
+        "specs/open/features/9002-y/spec.md",
         "# Y\n\n**Status**: Withdrawn\n",
     );
     let said = add(&root, "one too many");
@@ -143,7 +147,7 @@ fn a_closed_successor_is_passed_over_for_the_last_open_one() {
 #[test]
 fn a_changed_cap_is_the_cap() {
     let (_dir, root) = feature_of("task-add-cap-moved", 98, "# X\n\n**Status**: Open\n");
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let said = super::super::cap::refusal_at(&d, 99).unwrap();
     assert!(said.stderr.contains("holds 98 tasks (every id it has filed, open, done or withdrawn), so this would be its 99th: TASK_CAP is 99 "), "{}", said.stderr);
     assert!(super::super::cap::refusal_at(&d, 100).is_none());
@@ -174,7 +178,7 @@ fn a_close_out_is_filed_under_the_cap_or_in_the_last_successor_with_room() {
     let file = |root: &std::path::Path| {
         let of = ("9001", "T01", "X_Y");
         let utc = "2026-12-22T06:00:00Z";
-        let d = root.join("specs/9001-x");
+        let d = root.join("specs/open/features/9001-x");
         super::super::close_out::filed((root, &d), of, utc, &env_of(&[]))
     };
     let (_dir, root) = feature_of("close-out-room", 98, spec);
@@ -185,17 +189,22 @@ fn a_close_out_is_filed_under_the_cap_or_in_the_last_successor_with_room() {
     let before = tasks(&root);
     let why = file(&root).unwrap_err();
     assert!(why.starts_with("the close-out of 9001 T01 has nowhere to be filed - task-add: refused, nothing written"), "{why}");
-    put(&root, "specs/9002-y/spec.md", "# Y\n");
-    put(&root, "specs/9002-y/tasks.md", "- [ ] T01 one\n");
+    put(&root, "specs/open/features/9002-y/spec.md", "# Y\n");
     put(
         &root,
-        "specs/9003-z/spec.md",
+        "specs/open/features/9002-y/tasks.md",
+        "- [ ] T01 one\n",
+    );
+    put(
+        &root,
+        "specs/open/features/9003-z/spec.md",
         "# Z\n\n**Status**: Withdrawn\n",
     );
-    put(&root, "specs/9003-z/tasks.md", "");
+    put(&root, "specs/open/features/9003-z/tasks.md", "");
     let (own, said) = file(&root).unwrap();
     assert_eq!(own, ("9002".to_owned(), "T02".to_owned()));
-    let task = std::fs::read_to_string(root.join("specs/9002-y/tasks/F9002.T02.md")).unwrap();
+    let task = std::fs::read_to_string(root.join("specs/open/features/9002-y/tasks/F9002.T02.md"))
+        .unwrap();
     let fields = "kind: docs/tooling\nprocedure: close-out\nresearch: rendering\n";
     let whole = task.contains(fields) && task.contains("title: the close-out of 9001 T01, ");
     assert!(whole, "{task}");

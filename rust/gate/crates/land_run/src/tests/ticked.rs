@@ -9,18 +9,18 @@ use super::{fx, has, tasks, Fx, NOTE, PLAN, PLAN_SHA};
 // 450-y beside the fixture's 449-x, its T1 open and its T3 and T4 ticked already, on origin/main.
 fn lane_43(tag: &str) -> Fx {
     let fx = fx(tag);
-    put(&fx.root, "specs/450-y/plan.md", PLAN);
+    put(&fx.root, "specs/open/features/450-y/plan.md", PLAN);
     let review =
         format!("{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n");
-    l7r_records::features::testkit::review(&fx.root.join("specs/450-y"), &review);
+    l7r_records::features::testkit::review(&fx.root.join("specs/open/features/450-y"), &review);
     put(
         &fx.root,
-        "specs/450-y/tasks.md",
+        "specs/open/features/450-y/tasks.md",
         "# Tasks\n\n- [ ] T1 one\n      verify: \n- [ ] T2 two\n- [x] T3 three\n",
     );
     put(
         &fx.root,
-        "specs/450-y/tasks-done.md",
+        "specs/open/features/450-y/tasks-done.md",
         "- [x] T4 four\n      verify: DONE. the auto-tick\n",
     );
     git(&fx.root, &["add", "-A"]);
@@ -55,7 +55,8 @@ fn an_already_ticked_task_is_dropped_from_the_tick_with_a_note_and_the_change_la
     has(&out, "land: 450:T3 is already ticked - dropped from this landing's tick, its change landed with the rest (461 T254)\n");
     has(&out, "land: 450:T4 is already ticked - dropped");
     has(&out, "land: 449:T1 450:T1 landed, nothing ticked\n");
-    let done = std::fs::read_to_string(fx.root.join("specs/450-y/tasks-done.md")).unwrap();
+    let done =
+        std::fs::read_to_string(fx.root.join("specs/open/features/450-y/tasks-done.md")).unwrap();
     // T1 not ticked by this landing, T4's earlier tick left as it was and not ticked again
     assert!(!done.contains("T1 one"), "{done}");
     assert_eq!(done.matches("T4 four").count(), 1, "{done}");
@@ -123,30 +124,33 @@ fn a_lane_batch_whose_every_task_was_ticked_at_its_promotion_lands_tickless() {
 #[test]
 fn a_lane_batch_whose_boxes_are_ticked_in_an_archive_part_lands_tickless() {
     let mut fx = fx("ticked-archive-part");
-    put(&fx.root, "specs/450-y/plan.md", PLAN);
+    put(&fx.root, "specs/open/features/450-y/plan.md", PLAN);
     let review =
         format!("{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n");
-    l7r_records::features::testkit::review(&fx.root.join("specs/450-y"), &review);
+    l7r_records::features::testkit::review(&fx.root.join("specs/open/features/450-y"), &review);
     put(
         &fx.root,
-        "specs/450-y/tasks.md",
+        "specs/open/features/450-y/tasks.md",
         "# Tasks\n\n- [ ] T1 one\n      verify: \n",
     );
     put(
         &fx.root,
-        "specs/450-y/archive/index.json",
+        "specs/open/features/450-y/archive/index.json",
         "{\"parts\": {\"tasks-done.md\": [\"tasks-done/001-T3-T4.md\"]}}\n",
     );
     put(
         &fx.root,
-        "specs/450-y/archive/tasks-done/001-T3-T4.md",
+        "specs/open/features/450-y/archive/tasks-done/001-T3-T4.md",
         "- [x] T3 three\n      verify: DONE. at its promotion\n- [x] T4 four\n      verify: DONE. at its promotion\n",
     );
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "450 archived"]);
     git(&fx.root, &["push", "-q", "origin", "main"]);
     git(&fx.root, &["fetch", "-q", "origin"]);
-    assert!(!fx.root.join("specs/450-y/tasks-done.md").exists());
+    assert!(!fx
+        .root
+        .join("specs/open/features/450-y/tasks-done.md")
+        .exists());
     fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "450-1")]);
     let one = of(&fx, &[("450", &["T3", "T4"])]);
     let (kept, notes) = drop_ticked(&one, None);
@@ -169,7 +173,7 @@ fn a_lane_batch_whose_boxes_are_ticked_in_an_archive_part_lands_tickless() {
 #[test]
 fn a_landing_of_the_last_boxes_writes_no_feature_report() {
     let fx = fx("land-closing-report");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     assert_eq!(fx.land.land(&d, &tasks(&["T1", "T2"]), NOTE), Ok(2));
     let (out, err) = fx.said();
     assert!(
@@ -187,15 +191,15 @@ fn a_landing_of_the_last_boxes_writes_no_feature_report() {
 #[test]
 fn a_task_ticked_only_in_an_archive_part_is_dropped_from_the_tick() {
     let fx = lane_43("ticked-archived");
-    std::fs::remove_file(fx.root.join("specs/450-y/tasks-done.md")).unwrap();
+    std::fs::remove_file(fx.root.join("specs/open/features/450-y/tasks-done.md")).unwrap();
     put(
         &fx.root,
-        "specs/450-y/archive/index.json",
+        "specs/open/features/450-y/archive/index.json",
         "{\"parts\": {\"tasks-done.md\": [\"tasks-done/001-T4-T4.md\"]}}\n",
     );
     put(
         &fx.root,
-        "specs/450-y/archive/tasks-done/001-T4-T4.md",
+        "specs/open/features/450-y/archive/tasks-done/001-T4-T4.md",
         "# 450-y tasks-done.md, part 1\n\n- [x] T4 four\n      verify: DONE. the auto-tick\n",
     );
     let both = of(&fx, &[("449", &["T1"]), ("450", &["T1", "T4"])]);
@@ -217,17 +221,17 @@ fn a_lane_batch_task_ticked_at_its_promotion_in_the_snapshot_alone_is_dropped() 
     git(&fx.root, &["checkout", "-q", "-b", "snap"]);
     put(
         &fx.root,
-        "specs/449-x/tasks.md",
+        "specs/open/features/449-x/tasks.md",
         "# Tasks\n\n- [ ] T2 two\n",
     );
     put(
         &fx.root,
-        "specs/449-x/archive/index.json",
+        "specs/open/features/449-x/archive/index.json",
         "{\"parts\": {\"tasks-done.md\": [\"tasks-done/001-T1-T1.md\"]}}\n",
     );
     put(
         &fx.root,
-        "specs/449-x/archive/tasks-done/001-T1-T1.md",
+        "specs/open/features/449-x/archive/tasks-done/001-T1-T1.md",
         "- [x] T1 one\n      verify: DONE. at its promotion\n",
     );
     git(&fx.root, &["add", "-A"]);
@@ -240,16 +244,18 @@ fn a_lane_batch_task_ticked_at_its_promotion_in_the_snapshot_alone_is_dropped() 
     // the candidate: T1 open, its section the unfilled stub, so the plan's review is no longer current
     put(
         &fx.root,
-        "specs/449-x/plan.md",
+        "specs/open/features/449-x/plan.md",
         &format!("{PLAN}\n### T1 (<why: the finding or measurement that files it>)\n"),
     );
     git(&fx.root, &["commit", "-qam", "449 T1's stub"]);
     let line = serde_json::json!({"event": "batch", "batch": "449-1", "mode": "snapshot", "changes": [], "snapshot": snap});
     put(&fx.root, ".git/l7r-lane/lane.jsonl", &format!("{line}\n"));
     fx.land.root = l7r_text::env::Rooted::with(fx.root.clone(), &[("L7R_LANE_BATCH", "449-1")]);
-    let rc = fx
-        .land
-        .land(&fx.root.join("specs/449-x"), &tasks(&["T1"]), NOTE);
+    let rc = fx.land.land(
+        &fx.root.join("specs/open/features/449-x"),
+        &tasks(&["T1"]),
+        NOTE,
+    );
     assert_eq!(rc, Ok(0), "{:?}", fx.said());
     let (out, err) = fx.said();
     assert!(!err.contains("refused"), "{err}");

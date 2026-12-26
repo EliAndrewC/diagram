@@ -134,7 +134,7 @@ pub fn done_text(d: &Path) -> Result<String, String> {
     ))
 }
 
-// The archived tasks of the feature named `name` as `rev` holds it under `dir`, in either layout, its parts too ([`done_text`] at a
+// The archived tasks of the feature named `name` as `rev` holds it under `dir`, open or closed, its parts too ([`done_text`] at a
 // rev; "" where none): the index and the flat tail in one `git cat-file --batch`, then the parts it names in another. WHY: a queue
 // that reads `staging`'s tasks.md must read `staging`'s archive beside it, not the clone's own, or a box `staging` has archived and
 // the clone not yet taken reads as no box at all.

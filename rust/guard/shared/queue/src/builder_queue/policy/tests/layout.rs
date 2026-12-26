@@ -19,10 +19,10 @@ fn in_the_new_layout_the_ranking_reads_the_held_trees_of_the_checkout_s_pool() {
     git(&checkout, &["worktree", "add", "-q", "--detach", &at]);
     assert!(coord.join(".git").is_file());
     put(
-        &coord.join("specs/451-x/tasks.md"),
+        &coord.join("specs/open/features/451-x/tasks.md"),
         "- [x] T1 landed\n- [ ] T3 open\n- [ ] T4 open\n",
     );
-    put(&coord.join("specs/451-x/spec.md"), OPEN_SPEC);
+    put(&coord.join("specs/open/features/451-x/spec.md"), OPEN_SPEC);
     let b0 = checkout
         .join(".worktrees/b0")
         .to_string_lossy()

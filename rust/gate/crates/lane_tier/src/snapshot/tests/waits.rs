@@ -638,7 +638,7 @@ fn a_documents_only_dependent_of_an_ejected_change_does_not_wait() {
         &[
             ("docs/process/BUILDER/why.md", "w\n"),
             ("docs/process/BUILDER/refs.json", "{}\n"),
-            ("specs/77-x/plan.md", "p\n"),
+            ("specs/open/features/77-x/plan.md", "p\n"),
         ],
         &[x.clone()],
     );

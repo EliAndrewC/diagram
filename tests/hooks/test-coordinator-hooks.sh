@@ -13,9 +13,9 @@ W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 W=$(cd "$W" && pwd -P)
 export GUARD_LOG_DIR="$W/log" L7R_PERMIT_NOW=1000
 C="$W/c"; T="$W/c-t1"
-mkdir -p "$C/.git" "$C/specs/461-lane" "$C/specs/449-rust-codebase" "$C/rust/guard/src" "$C/scripts" "$C/docs/settings" "$C/.tooling/logs/review-ledger" "$T/rust/guard/src" "$W/scratch"
+mkdir -p "$C/.git" "$C/specs/open/features/461-lane" "$C/specs/open/features/449-rust-codebase" "$C/rust/guard/src" "$C/scripts" "$C/docs/settings" "$C/.tooling/logs/review-ledger" "$T/rust/guard/src" "$W/scratch"
 export COORDINATOR_ROOT="$C"
-for f in specs/461-lane/spec.md specs/461-lane/plan.md specs/461-lane/request.md specs/461-lane/tasks.md rust/guard/src/lib.rs scripts/x.sh; do echo x > "$C/$f"; done
+for f in specs/open/features/461-lane/spec.md specs/open/features/461-lane/plan.md specs/open/features/461-lane/request.md specs/open/features/461-lane/tasks.md rust/guard/src/lib.rs scripts/x.sh; do echo x > "$C/$f"; done
 pool() { printf '{"trees": [{"tree": "%s", "feature": "461", "tasks": ["T1"], "since": ""}]}\n' "$T" > "$C/.git/builder-pool.json"; }
 pool
 ERR="$W/err"; PASS=0; FAIL=0
@@ -31,16 +31,16 @@ check() { # label expected payload [words the refusal holds]
 
 echo "1. COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes THE MAIN SESSION'S WRITE OF A SPEC OR A PLAN"
 # Asserts COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes.
-check "Edit of spec.md"                  blocked "$(edit_ev "$C/specs/461-lane/spec.md")" 'subagent_type: "spec-cycle", run_in_background: true, prompt: "TREE='
-check "Edit of plan.md"                  blocked "$(edit_ev "$C/specs/461-lane/plan.md")" 'BLOCKED: specs/461-lane/plan.md'
-check "Write of a new feature's spec.md" blocked "$(edit_ev "$C/specs/463-new/spec.md" Write)" 'FEATURE=463'
-check "the Edit refusal names the permit" blocked "$(edit_ev "$C/specs/461-lane/spec.md")" 'COORDINATOR_EDIT_OK="<why, two words or more>" true'
-check "sed -i on plan.md"                blocked "$(bash_ev "sed -i 's/a/b/' specs/461-lane/plan.md")" 'before the command'
-check "a heredoc append to spec.md"      blocked "$(bash_ev $'cat >> specs/461-lane/spec.md <<\'EOF\'\n## Amendment\nEOF')" 'spec-cycle'
-check "a python edit of plan.md"         blocked "$(bash_ev $'python3 - <<\'PY\'\np=\'specs/461-lane/plan.md\'\ns=open(p).read()\nopen(p,\'w\').write(s)\nPY')" 'specs/461-lane/plan.md'
-check "the refusal names a first spec and the Review history line as the agent's" blocked "$(bash_ev "echo '- 2026-11-28, round 2: FAITHFUL.' >> specs/461-lane/spec.md")" "a new feature's first spec and each Review history line"
-check "the dispatch it names carries the tree" blocked "$(edit_ev "$C/specs/461-lane/spec.md")" "prompt: \"TREE=$C FEATURE=461 "
-check "a merge's conflicted file is named as needing no escape" blocked "$(bash_ev $'python3 - <<\'PY\'\np=\'specs/461-lane/plan.md\'\ns=open(p).read().replace(\'=======\',\'\')\nopen(p,\'w\').write(s)\nPY')" 'a file a merge left conflicted passes without it'
+check "Edit of spec.md"                  blocked "$(edit_ev "$C/specs/open/features/461-lane/spec.md")" 'subagent_type: "spec-cycle", run_in_background: true, prompt: "TREE='
+check "Edit of plan.md"                  blocked "$(edit_ev "$C/specs/open/features/461-lane/plan.md")" 'BLOCKED: specs/open/features/461-lane/plan.md'
+check "Write of a new feature's spec.md" blocked "$(edit_ev "$C/specs/open/features/463-new/spec.md" Write)" 'FEATURE=463'
+check "the Edit refusal names the permit" blocked "$(edit_ev "$C/specs/open/features/461-lane/spec.md")" 'COORDINATOR_EDIT_OK="<why, two words or more>" true'
+check "sed -i on plan.md"                blocked "$(bash_ev "sed -i 's/a/b/' specs/open/features/461-lane/plan.md")" 'before the command'
+check "a heredoc append to spec.md"      blocked "$(bash_ev $'cat >> specs/open/features/461-lane/spec.md <<\'EOF\'\n## Amendment\nEOF')" 'spec-cycle'
+check "a python edit of plan.md"         blocked "$(bash_ev $'python3 - <<\'PY\'\np=\'specs/open/features/461-lane/plan.md\'\ns=open(p).read()\nopen(p,\'w\').write(s)\nPY')" 'specs/open/features/461-lane/plan.md'
+check "the refusal names a first spec and the Review history line as the agent's" blocked "$(bash_ev "echo '- 2026-11-28, round 2: FAITHFUL.' >> specs/open/features/461-lane/spec.md")" "a new feature's first spec and each Review history line"
+check "the dispatch it names carries the tree" blocked "$(edit_ev "$C/specs/open/features/461-lane/spec.md")" "prompt: \"TREE=$C FEATURE=461 "
+check "a merge's conflicted file is named as needing no escape" blocked "$(bash_ev $'python3 - <<\'PY\'\np=\'specs/open/features/461-lane/plan.md\'\ns=open(p).read().replace(\'=======\',\'\')\nopen(p,\'w\').write(s)\nPY')" 'a file a merge left conflicted passes without it'
 
 echo
 echo "2. COORDINATOR_ONLY_ORCHESTRATES.code_writes THE MAIN SESSION'S WRITE OF CODE"
@@ -65,21 +65,21 @@ echo "4. NEVER REFUSED"
 # Asserts COORDINATOR_ONLY_ORCHESTRATES.log_scripts.
 # Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
 # Asserts COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits.
-check "Edit of request.md"               ok "$(edit_ev "$C/specs/461-lane/request.md")"
-check "Edit of tasks.md (a tag by hand)" ok "$(edit_ev "$C/specs/461-lane/tasks.md")"
+check "Edit of request.md"               ok "$(edit_ev "$C/specs/open/features/461-lane/request.md")"
+check "Edit of tasks.md (a tag by hand)" ok "$(edit_ev "$C/specs/open/features/461-lane/tasks.md")"
 check "Edit of the reviewer notes"       ok "$(edit_ev "$C/docs/process/reviewer-notes.md")"
 check "Edit of the review ledger"        ok "$(edit_ev "$C/.tooling/logs/review-ledger/2026-10.md")"
 check "Write in the clone's git dir"     ok "$(edit_ev "$C/.git/l7r-reports/461-T1.md" Write)"
 check "Write in scratch"                 ok "$(edit_ev "$W/scratch/rust/x.rs" Write)"
 check "Edit in a pool tree"              ok "$(edit_ev "$T/rust/guard/src/lib.rs")"
-check "a heredoc append to request.md"   ok "$(bash_ev $'cat >> specs/461-lane/request.md <<\'EOF\'\n## The GM\n> edit rust/x.rs and plan.md\nEOF')"
-check "a python edit of tasks.md"        ok "$(bash_ev $'python3 - <<\'PY\'\np=\'specs/461-lane/tasks.md\'\nopen(p,\'w\').write(\'y\')\nPY')"
+check "a heredoc append to request.md"   ok "$(bash_ev $'cat >> specs/open/features/461-lane/request.md <<\'EOF\'\n## The GM\n> edit rust/x.rs and plan.md\nEOF')"
+check "a python edit of tasks.md"        ok "$(bash_ev $'python3 - <<\'PY\'\np=\'specs/open/features/461-lane/tasks.md\'\nopen(p,\'w\').write(\'y\')\nPY')"
 check "an append to the reviewer notes" ok "$(bash_ev 'echo note >> docs/process/reviewer-notes.md')"
 check "a git discard of a dev/ file"     ok "$(bash_ev 'git checkout -- .tooling/logs/guard-messages.tsv')"
 check "make task-add"                    ok "$(bash_ev 'make task-add F=461 TITLE="a guard, rust/guard/src"')"
 check "make ledger-owed"                 ok "$(bash_ev 'make ledger-owed F=461')"
 check "a build under rust/"              ok "$(bash_ev 'cd rust && cargo build 2> /tmp/t129-build.log')"
-check "a read of plan.md"                ok "$(bash_ev 'grep -n D13 specs/461-lane/plan.md')"
+check "a read of plan.md"                ok "$(bash_ev 'grep -n D13 specs/open/features/461-lane/plan.md')"
 
 check "a one-line read of the pool's log" ok "$(bash_ev 'grep T1 .git/builder-pool.log | tail -3')"
 check "make task-time"                   ok "$(bash_ev 'make task-time SINCE=24h')"
@@ -89,14 +89,14 @@ check "a filing naming a log"            ok "$(bash_ev 'make task-add F=461 TITL
 echo
 echo "4b. COORDINATOR_ONLY_ORCHESTRATES.other_writes ANY OTHER FILE OF THE CLONE, AND A SCRIPT OVER THE LOGS (461 T255)"
 check "Write of a docs/process/audits entry"      blocked "$(edit_ev "$C/docs/process/audits/lane-end-carry-tries.md" Write)" 'make builder-brief T=<task> F=<feature> KIND=fix'
-check "Edit of plan-done.md"             blocked "$(edit_ev "$C/specs/461-lane/plan-done.md")" 'BLOCKED: specs/461-lane/plan-done.md - a generated file, so not the session'"'"'s small doc edit.'
+check "Edit of plan-done.md"             blocked "$(edit_ev "$C/specs/open/features/461-lane/plan-done.md")" 'BLOCKED: specs/open/features/461-lane/plan-done.md - a generated file, so not the session'"'"'s small doc edit.'
 check "Edit of the Makefile"             blocked "$(edit_ev "$C/Makefile")" 'a sync merge, a stale done ref.'
 check "the refusal names the kept files" blocked "$(edit_ev "$C/.gitignore")" 'a feature'"'"'s tasks.md and request.md, docs/process/reviewer-notes.md, docs/process/coverage.jsonl, docs/process/coverage-rulings.jsonl, .tooling/logs/review-ledger/, docs/settings/status-line.jinja, a conversion'"'"'s citation-trials figures and a small Edit of a .md doc'
-check "S1872 a queue.txt, which nothing reads" blocked "$(edit_ev "$C/specs/449-rust-codebase/queue.txt")" "tasks.md and request.md"
+check "S1872 a queue.txt, which nothing reads" blocked "$(edit_ev "$C/specs/open/features/449-rust-codebase/queue.txt")" "tasks.md and request.md"
 check "483 T64 a conversion's run figures, the session's"  ok "$(edit_ev "$C/docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md" Write)"
 check "502 T02 the status line's format, the session's to edit" ok "$(edit_ev "$C/docs/settings/status-line.jinja" Write)"
-check "a shell append to another note"   blocked "$(bash_ev 'echo note >> specs/449-rust-codebase/port-talk-handoff.md')" 'BLOCKED: specs/449-rust-codebase/port-talk-handoff.md - a shell write'
-check "COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits a small Edit of a note (477 T273)" ok "$(edit_ev "$C/specs/449-rust-codebase/port-talk-handoff.md")"
+check "a shell append to another note"   blocked "$(bash_ev 'echo note >> specs/open/features/449-rust-codebase/port-talk-handoff.md')" 'BLOCKED: specs/open/features/449-rust-codebase/port-talk-handoff.md - a shell write'
+check "COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits a small Edit of a note (477 T273)" ok "$(edit_ev "$C/specs/open/features/449-rust-codebase/port-talk-handoff.md")"
 check "COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits a Write of a doc: the direct route first" blocked "$(edit_ev "$C/docs/process/audits/x.md" Write)" 'the Edit tool, at most 6 lines and 1200 bytes a side, no quotation changed or added, then  make file-staged MSG="<subject>" FILES="docs/process/audits/x.md"'
 check "COORDINATOR_ONLY_ORCHESTRATES.small_doc_edits an Edit adding a quotation (477 T306)" blocked "$(edit_ev "$C/docs/process/audits/x.md" | jq -c '.tool_input.new_string = "the GM: \"new words\""')" 'BLOCKED: docs/process/audits/x.md - it adds a quotation, so not the session'"'"'s small doc edit.'
 check "a heredoc into docs/process/audits (T260)" blocked "$(bash_ev $'cat > docs/process/audits/x.md <<\'EOF\'\n# x\nEOF')" 'before the command'
@@ -111,8 +111,8 @@ echo
 echo "5. A SUBAGENT'S EVERY CALL PASSES"
 # Asserts COORDINATOR_ONLY_ORCHESTRATES.main_session_alone.
 check "a builder's Edit under rust/"     ok "$(edit_ev "$C/rust/guard/src/lib.rs" Edit a5dd43c87068bca07)"
-check "an agent's Edit of spec.md"       ok "$(edit_ev "$C/specs/461-lane/spec.md" Edit a5dd43c87068bca07)"
-check "an agent's sed on plan.md"        ok "$(bash_ev "sed -i 's/a/b/' specs/461-lane/plan.md" "$C" a5dd43c87068bca07)"
+check "an agent's Edit of spec.md"       ok "$(edit_ev "$C/specs/open/features/461-lane/spec.md" Edit a5dd43c87068bca07)"
+check "an agent's sed on plan.md"        ok "$(bash_ev "sed -i 's/a/b/' specs/open/features/461-lane/plan.md" "$C" a5dd43c87068bca07)"
 check "an agent's make carry"            ok "$(bash_ev 'make carry FROM=/x' "$C" a5dd43c87068bca07)"
 
 echo
@@ -121,13 +121,13 @@ echo "6. THE ESCAPES: a reason of two words passes and is recorded, a bare token
 # Asserts COORDINATOR_ONLY_ORCHESTRATES.escapes_separate.
 check "CARRY_HERE_OK bare"               blocked "$(bash_ev 'CARRY_HERE_OK=1 make carry FROM=/x')" 'CARRY_HERE_OK with no reason given'
 check "CARRY_HERE_OK with a reason"      ok "$(bash_ev 'CARRY_HERE_OK="the lane stopped on it" make carry FROM=/x')"
-check "COORDINATOR_EDIT_OK bare"         blocked "$(bash_ev "COORDINATOR_EDIT_OK=x sed -i 's/a/b/' specs/461-lane/plan.md")" 'COORDINATOR_EDIT_OK with no reason given'
+check "COORDINATOR_EDIT_OK bare"         blocked "$(bash_ev "COORDINATOR_EDIT_OK=x sed -i 's/a/b/' specs/open/features/461-lane/plan.md")" 'COORDINATOR_EDIT_OK with no reason given'
 check "no permit yet: the Edit is refused" blocked "$(edit_ev "$C/rust/guard/src/lib.rs")"
-check "COORDINATOR_EDIT_OK in the command" ok "$(bash_ev "COORDINATOR_EDIT_OK=\"one typo fixed\" sed -i 's/a/b/' specs/461-lane/plan.md")"
+check "COORDINATOR_EDIT_OK in the command" ok "$(bash_ev "COORDINATOR_EDIT_OK=\"one typo fixed\" sed -i 's/a/b/' specs/open/features/461-lane/plan.md")"
 check "the permit: an Edit within ten minutes" ok "$(edit_ev "$C/rust/guard/src/lib.rs")"
 L7R_PERMIT_NOW=1600 check "the permit ended: refused again" blocked "$(edit_ev "$C/rust/guard/src/lib.rs")"
 L7R_PERMIT_NOW=5000 check "the reason stated alone" ok "$(bash_ev 'COORDINATOR_EDIT_OK="a guard locked me out" true')"
-L7R_PERMIT_NOW=5001 check "the permit it opened" ok "$(edit_ev "$C/specs/461-lane/spec.md")"
+L7R_PERMIT_NOW=5001 check "the permit it opened" ok "$(edit_ev "$C/specs/open/features/461-lane/spec.md")"
 L7R_PERMIT_NOW=5001 check "the edit's reason does not carry" blocked "$(bash_ev 'COORDINATOR_EDIT_OK="two words" make carry FROM=/x')" 'BLOCKED: make carry'
 logged() { cat "$GUARD_LOG_DIR"/*.json | jq -es --arg e "$1" --arg r "$2" --arg d "$3" 'any(.[]; .guard == "coordinator" and .event == $e and .rule == $r and (.detail | contains($d)))' >/dev/null; }
 while IFS='|' read -r ev rule detail; do
@@ -140,7 +140,7 @@ passed|coordinator-edit-ok-unheld|a guard locked me out
 escaped|coordinator-permit|rust/guard/src/lib.rs: one typo fixed
 blocked|CARRY_HERE_OK-no-reason|make carry
 blocked|COORDINATOR_EDIT_OK-no-reason|sed -i
-blocked|spec|specs/461-lane/spec.md
+blocked|spec|specs/open/features/461-lane/spec.md
 blocked|code|rust/guard/src/lib.rs
 blocked|other|docs/process/audits/lane-end-carry-tries.md
 blocked|logs|jq -s length
@@ -154,7 +154,7 @@ echo "7. A CLONE WITH NO POOL: nobody to hand the work to"
 # Asserts COORDINATOR_ONLY_ORCHESTRATES.pool_required.
 rm -f "$C/.git/builder-pool.json"
 check "Edit under rust/"                 ok "$(edit_ev "$C/rust/guard/src/lib.rs")"
-check "Edit of spec.md"                  ok "$(edit_ev "$C/specs/461-lane/spec.md")"
+check "Edit of spec.md"                  ok "$(edit_ev "$C/specs/open/features/461-lane/spec.md")"
 check "make carry"                       ok "$(bash_ev 'make carry FROM=/x')"
 pool
 check "the pool back: refused again"     blocked "$(edit_ev "$C/rust/guard/src/lib.rs")"
@@ -173,8 +173,8 @@ chain() { # label expected payload [words the refusal holds]
   else echo "  FAIL    $1 (expected $2${4:+ naming '$4'}, rc=$rc): $(head -c 300 "$ERR")"; FAIL=$((FAIL+1)); fi
 }
 : > "$PERMIT"
-chain "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes an Edit of spec.md"             blocked "$(edit_ev "$C/specs/461-lane/spec.md")" 'BLOCKED: specs/461-lane/spec.md - a spec or plan is drafted by an agent'
-chain "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes a heredoc append to plan.md"    blocked "$(bash_ev $'cat >> specs/461-lane/plan.md <<\'EOF\'\n### D99\nEOF')" 'BLOCKED: specs/461-lane/plan.md'
+chain "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes an Edit of spec.md"             blocked "$(edit_ev "$C/specs/open/features/461-lane/spec.md")" 'BLOCKED: specs/open/features/461-lane/spec.md - a spec or plan is drafted by an agent'
+chain "COORDINATOR_ONLY_ORCHESTRATES.spec_and_plan_writes a heredoc append to plan.md"    blocked "$(bash_ev $'cat >> specs/open/features/461-lane/plan.md <<\'EOF\'\n### D99\nEOF')" 'BLOCKED: specs/open/features/461-lane/plan.md'
 chain "COORDINATOR_ONLY_ORCHESTRATES.code_writes an Edit under scripts/"         blocked "$(edit_ev "$C/scripts/x.sh")" "BLOCKED: scripts/x.sh - the coordinating session's own code changes go to a builder"
 chain "COORDINATOR_ONLY_ORCHESTRATES.code_writes sed -i under scripts/"          blocked "$(bash_ev "sed -i 's/a/b/' scripts/x.sh")" 'BLOCKED: scripts/x.sh'
 chain "COORDINATOR_ONLY_ORCHESTRATES.other_writes a Write of a docs/process/audits entry" blocked "$(edit_ev "$C/docs/process/audits/x.md" Write)" 'BLOCKED: docs/process/audits/x.md - a whole-file Write'
@@ -183,23 +183,23 @@ chain "COORDINATOR_ONLY_ORCHESTRATES.log_scripts a script over the pool's log"  
 chain "COORDINATOR_ONLY_ORCHESTRATES.carries make carry"                     blocked "$(bash_ev 'make carry FROM=/x COMMIT=abc')" "BLOCKED: make carry in the coordinating session's clone"
 chain "CARRY_HERE_OK with a reason"        ok "$(bash_ev 'CARRY_HERE_OK="the lane stopped on it" make carry FROM=/x')"
 chain "CARRY_HERE_OK bare"                 blocked "$(bash_ev 'CARRY_HERE_OK=1 make carry FROM=/x')" 'CARRY_HERE_OK with no reason given'
-chain "COORDINATOR_EDIT_OK in the command, a spec" ok "$(bash_ev "COORDINATOR_EDIT_OK=\"one typo fixed\" sed -i 's/a/b/' specs/461-lane/plan.md")"
+chain "COORDINATOR_EDIT_OK in the command, a spec" ok "$(bash_ev "COORDINATOR_EDIT_OK=\"one typo fixed\" sed -i 's/a/b/' specs/open/features/461-lane/plan.md")"
 chain "COORDINATOR_EDIT_OK in the command, code" ok "$(bash_ev "COORDINATOR_EDIT_OK=\"one typo fixed\" sed -i 's/a/b/' scripts/x.sh")"
 chain "COORDINATOR_EDIT_OK bare"           blocked "$(bash_ev 'COORDINATOR_EDIT_OK=x true')" 'COORDINATOR_EDIT_OK with no reason given'
 # a MENTION of the permit command opens no permit - a note quoting it, a search for it: the one escape that outlives its command
 : > "$PERMIT"
-chain "a request.md note quoting the permit command" ok "$(bash_ev $'cat >> specs/461-lane/request.md <<\'EOF\'\nrun COORDINATOR_EDIT_OK="two words here" true\nEOF')"
+chain "a request.md note quoting the permit command" ok "$(bash_ev $'cat >> specs/open/features/461-lane/request.md <<\'EOF\'\nrun COORDINATOR_EDIT_OK="two words here" true\nEOF')"
 chain "a search for the permit command"    ok "$(bash_ev 'grep -rn "COORDINATOR_EDIT_OK=\"two words here\" true" specs')"
 chain "an echo of it in quotes"            ok "$(bash_ev "echo 'COORDINATOR_EDIT_OK=\"two words here\" true'")"
 if [ -s "$PERMIT" ]; then echo "  FAIL    a mention opened a permit"; FAIL=$((FAIL+1)); else echo "  ok      no mention opened a permit"; PASS=$((PASS+1)); fi
-chain "so the Edit is still refused"       blocked "$(edit_ev "$C/specs/461-lane/spec.md")" 'COORDINATOR_EDIT_OK="<why, two words or more>" true'
+chain "so the Edit is still refused"       blocked "$(edit_ev "$C/specs/open/features/461-lane/spec.md")" 'COORDINATOR_EDIT_OK="<why, two words or more>" true'
 # the permit command as the refusal prints it: through make-only, shell-check and the rest, and the permit open after it
 L7R_PERMIT_NOW=9000 chain "the permit command"             ok "$(bash_ev 'COORDINATOR_EDIT_OK="a conflict to repair" true')"
-L7R_PERMIT_NOW=9001 chain "the permit: an Edit of spec.md"  ok "$(edit_ev "$C/specs/461-lane/spec.md")"
+L7R_PERMIT_NOW=9001 chain "the permit: an Edit of spec.md"  ok "$(edit_ev "$C/specs/open/features/461-lane/spec.md")"
 L7R_PERMIT_NOW=9001 chain "the permit: an Edit under scripts/" ok "$(edit_ev "$C/scripts/x.sh")"
 L7R_PERMIT_NOW=9001 chain "the permit is the Edit tool's: a shell write states its own reason" blocked "$(bash_ev "sed -i 's/a/b/' scripts/x.sh")" 'before the command'
 L7R_PERMIT_NOW=9600 chain "the permit ended"               blocked "$(edit_ev "$C/scripts/x.sh")" 'BLOCKED: scripts/x.sh'
-if logged escaped coordinator-permit "specs/461-lane/spec.md: a conflict to repair"; then echo "  ok      the chain's permit is in the guard log"; PASS=$((PASS+1)); else echo "  FAIL    the chain's permit is not in the guard log"; FAIL=$((FAIL+1)); fi
+if logged escaped coordinator-permit "specs/open/features/461-lane/spec.md: a conflict to repair"; then echo "  ok      the chain's permit is in the guard log"; PASS=$((PASS+1)); else echo "  FAIL    the chain's permit is not in the guard log"; FAIL=$((FAIL+1)); fi
 
 echo
 echo "9. COORDINATOR_ONLY_ORCHESTRATES.unbriefed_edits A SUBAGENT DISPATCHED WITH NO BUILDER-BRIEF LINE (470 T13): its Edit or Write of the coordinator's tree"
@@ -211,11 +211,11 @@ sub_ev() { edit_ev "$1" "${2:-Edit}" "$AID" | jq -c --arg s "$W/sess.jsonl" --ar
 brief "Fix the barracks Guesses tab in $C, then commit."
 check "a hand-briefed builder's Edit under rust/" blocked "$(sub_ev "$C/rust/guard/src/lib.rs")" 'this subagent was dispatched with no BUILDER-BRIEF line'
 check "its Write of a doc"                 blocked "$(sub_ev "$C/docs/x.md" Write)" 'make builder-brief T=<task> F=<feature> KIND=fix'
-check "its Edit of tasks.md (kept)"        ok "$(sub_ev "$C/specs/461-lane/tasks.md")"
+check "its Edit of tasks.md (kept)"        ok "$(sub_ev "$C/specs/open/features/461-lane/tasks.md")"
 check "its Edit in a pool tree"            ok "$(sub_ev "$T/rust/guard/src/lib.rs")"
 check "its Write of a report under the git directory" ok "$(sub_ev "$C/.git/l7r-reports/461-T1.md" Write)"
 mkdir -p "$C/.claude/agents"; echo x > "$C/.claude/agents/spec-amend.md"
-check "a defined agent's Edit of a spec"   ok "$(sub_ev "$C/specs/461-lane/spec.md" Edit spec-amend)"
+check "a defined agent's Edit of a spec"   ok "$(sub_ev "$C/specs/open/features/461-lane/spec.md" Edit spec-amend)"
 brief "BUILDER-BRIEF 461 T1 KIND=fix JOBS=1 TREE=$T"
 check "a briefed builder's Edit"           ok "$(sub_ev "$C/rust/guard/src/lib.rs")"
 brief $'Sweep the docs.\nBUILDER_BRIEF_OK: a docs sweep, no task'
@@ -235,7 +235,7 @@ check "it names the Bash read"             blocked "$(read_ev "$PAD/handover-12-
 check "a part read names its lines"        blocked "$(read_ev "$PAD/b.txt" | jq -c '.tool_input += {offset: 40, limit: 20}')" "sed -n '40,59p' $PAD/b.txt"
 check "it names the escape"                blocked "$(read_ev "$PAD/x.md")" 'SCRATCH_READ_OK="<why, two words or more>" true'
 check "a builder reads its brief"          ok "$(read_ev "$PAD/briefs/470-T1.txt" a5dd43c87068bca07)"
-check "a Read of the clone's tasks.md"     ok "$(read_ev "$C/specs/461-lane/tasks.md")"
+check "a Read of the clone's tasks.md"     ok "$(read_ev "$C/specs/open/features/461-lane/tasks.md")"
 check "a Read of a task's output"          ok "$(read_ev /tmp/claude-1000/-diagram/c6fd72d1/tasks/b1.output)"
 check "cat through Bash"                   ok "$(bash_ev "cat $PAD/x.md")"
 check "SCRATCH_READ_OK bare"               blocked "$(bash_ev 'SCRATCH_READ_OK=x true')" 'SCRATCH_READ_OK with no reason given'
@@ -254,7 +254,7 @@ done
 echo
 echo "11. COORDINATOR_ONLY_ORCHESTRATES.archive_merge AN ARCHIVE WRITTEN WHILE A MERGE IS IN PROGRESS (477 T451): no escape passes it"
 # Asserts COORDINATOR_ONLY_ORCHESTRATES.archive_merge.
-A="specs/461-lane/archive/plan-01.md"; mkdir -p "$C/specs/461-lane/archive"; echo x > "$C/$A"
+A="specs/open/features/461-lane/archive/plan-01.md"; mkdir -p "$C/specs/open/features/461-lane/archive"; echo x > "$C/$A"
 echo abc > "$C/.git/MERGE_HEAD"
 check "an escaped write of an archive part in a merge" blocked "$(bash_ev "COORDINATOR_EDIT_OK=\"merging the archive\" sed -i 's/a/b/' $A")" 'git merge --abort, then make archive-split F=461'
 check "an Edit of an archive part in a merge" blocked "$(edit_ev "$C/$A")" "BLOCKED: $A - a merge is in progress"

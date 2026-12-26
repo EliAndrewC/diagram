@@ -50,7 +50,7 @@ fn an_unchanged_idle_block_is_said_once_until_it_changes_or_a_check_passes_witho
     assert_eq!(stop(&c, &tr, json!({})), first);
     // changed: in full
     std::fs::write(
-        c.join("specs/385-x/tasks.md"),
+        c.join("specs/open/features/385-x/tasks.md"),
         "- [x] T02 the next thing\n- [ ] T03 later\n",
     )
     .unwrap();

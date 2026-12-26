@@ -54,7 +54,7 @@ impl World {
         l7r_text::builder_pool::write(&common, &[entry]).unwrap();
         put(&tree.join(".claude/agents/spec-fidelity.md"), "agent\n");
         put(
-            &tree.join("specs/451-x/tasks.md"),
+            &tree.join("specs/open/features/451-x/tasks.md"),
             "- [x] T83 done\n- [ ] T84 the stop\n",
         );
         put(
@@ -195,7 +195,7 @@ fn a_procedure_task_replacing_the_review_stops_unasked() {
     );
     let tagged = |name: &str| {
         put(
-            &w.tree.join("specs/451-x/tasks.md"),
+            &w.tree.join("specs/open/features/451-x/tasks.md"),
             &format!("- [x] T83 done\n- [ ] T84 [procedure: {name}] the stop\n"),
         );
     };
@@ -877,10 +877,13 @@ fn the_brief_s_feature_is_found_in_either_layout() {
     let d = TempDir::new("guard-builder-stop-moved");
     let open = d.join("specs/open/features/451-x");
     put(&open.join("tasks.md"), "- [ ] T84 the stop\n");
-    std::fs::create_dir_all(d.join("specs/451-empty")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/451-empty")).unwrap();
     assert_eq!(super::spec_dir(d.path(), "451"), Some(open));
     assert_eq!(super::spec_dir(d.path(), "45"), None);
-    put(&d.join("specs/451-empty/tasks.md"), "- [ ] T1 a\n");
+    put(
+        &d.join("specs/open/features/451-empty/tasks.md"),
+        "- [ ] T1 a\n",
+    );
     assert_eq!(super::spec_dir(d.path(), "451"), None);
 }
 

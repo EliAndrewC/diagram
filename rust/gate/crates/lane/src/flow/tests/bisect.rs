@@ -39,7 +39,7 @@ const MAKEFILE: &str = concat!(
     "BAD = @if [ -f notes/q.txt ]; then echo \"bad: notes/q.txt\"; echo \"thread 'bad' panicked at gate/bad/src/lib.rs:1:1:\"; exit 1; fi\n",
     "ORPHAN = @if [ -f made/fixed.txt ] && [ ! -f made/Cargo.toml ]; then echo \"thread 'orphan' panicked at gate/made/src/lib.rs:1:1:\"; exit 1; fi\n",
     "land:\n",
-    "\t@if [ -f notes/q.txt ] && [ ! -f notes/d.txt ]; then echo 'land: refused before anything ran - nothing landed, nothing ticked. Every refusal:'; echo '  push-checks: /specs/900-flow/archive/rows.md:3: task id T05 is taken (030-T05-T05.md:3)'; exit 1; fi\n",
+    "\t@if [ -f notes/q.txt ] && [ ! -f notes/d.txt ]; then echo 'land: refused before anything ran - nothing landed, nothing ticked. Every refusal:'; echo '  push-checks: /specs/open/features/900-flow/archive/rows.md:3: task id T05 is taken (030-T05-T05.md:3)'; exit 1; fi\n",
     "\t$(BAD)\n",
     "\t$(ORPHAN)\n",
     "\tgit push -q origin HEAD:main\n",
@@ -197,7 +197,7 @@ fn a_bisection_cuts_only_at_a_repair_chain_s_ends_and_a_part_refused_on_a_file_i
     assert_eq!(runs[2].0, [short(&bad)], "{log:#?}");
     let red = runs[2].1[0].as_str().unwrap_or_default();
     assert!(
-        red.starts_with("first-pass push-checks: /specs/900-flow/archive/rows.md"),
+        red.starts_with("first-pass push-checks: /specs/open/features/900-flow/archive/rows.md"),
         "{red}"
     );
     assert_eq!(runs.len(), 4, "{log:#?}");

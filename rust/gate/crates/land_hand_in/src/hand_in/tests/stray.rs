@@ -10,7 +10,7 @@ fn a_hand_in_waits_for_a_filing_that_runs_and_carries_what_it_kept() {
     let (_dir, root, tree) = pool("hand-in-stray");
     super::world::real_locks();
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let own = "specs/451-x/tasks/F451.T50.md";
+    let own = "specs/open/features/451-x/tasks/F451.T50.md";
     let at = tree.clone();
     let filing = l7r_gate_task_add::task_add::in_flight::hold(&tree).unwrap();
     assert!(filing.is_some());

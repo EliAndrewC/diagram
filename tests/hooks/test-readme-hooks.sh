@@ -196,7 +196,7 @@ in_p "a README in a scratch repository of its own"             ok "$(bash_at "cd
 in_p "a README in a directory in no repository"                ok "$(bash_at "echo x > $P/plain/README.md" /tmp)"
 in_p "a file tool's README in the scratch repository"          ok "$(tool_ev Write "$P/scratch/README.md")"
 # 2026-10-10, the entry's whole command (its `command` field), in a scratchpad `git init` repository: not a copy
-in_p "the 2026-10-10 command, whole"                           ok "$(bash_at "d=$P/scratchpad/livetest && rm -rf \$d && mkdir -p \$d/specs/399-live-test && cd \$d && git init -q && printf 'x\\n' > README && git add README && git -c user.email=t@t -c user.name=t commit -qm base && printf '# 399\\n\\n**Status**: Filed\\n' > specs/399-live-test/spec.md && git add specs; echo \"exit \$?\"" "$LW_COORD")"
+in_p "the 2026-10-10 command, whole"                           ok "$(bash_at "d=$P/scratchpad/livetest && rm -rf \$d && mkdir -p \$d/specs/open/features/399-live-test && cd \$d && git init -q && printf 'x\\n' > README && git add README && git -c user.email=t@t -c user.name=t commit -qm base && printf '# 399\\n\\n**Status**: Filed\\n' > specs/open/features/399-live-test/spec.md && git add specs; echo \"exit \$?\"" "$LW_COORD")"
 
 echo
 echo "passed $PASS, failed $FAIL"

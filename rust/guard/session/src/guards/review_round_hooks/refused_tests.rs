@@ -12,16 +12,20 @@ fn a_refused_dispatch_spends_no_round() {
     // Asserts LATER_ROUND_READS_DIFF.spent_when_sent.
     let d = world("refused");
     let c = plain(&d);
-    spec("MODE 2 of specs/301-x", &d, &c);
-    std::fs::write(d.join("specs/301-x/spec.md"), "# 301\n\nFR-001 changed.\n").unwrap();
+    spec("MODE 2 of specs/open/features/301-x", &d, &c);
+    std::fs::write(
+        d.join("specs/open/features/301-x/spec.md"),
+        "# 301\n\nFR-001 changed.\n",
+    )
+    .unwrap();
     let tr = subagent(
         &d,
         "agent-1.jsonl",
-        "MODE 2 of specs/301-x",
+        "MODE 2 of specs/open/features/301-x",
         "**CHANGES REQUIRED**",
         1000,
     );
-    let input = json!({"session_id": "t", "transcript_path": tr, "tool_input": {"subagent_type": "spec-fidelity", "prompt": "MODE 3 of specs/301-x", "description": "x"}});
+    let input = json!({"session_id": "t", "transcript_path": tr, "tool_input": {"subagent_type": "spec-fidelity", "prompt": "MODE 3 of specs/open/features/301-x", "description": "x"}});
     let o = verdict(&input, "Agent", &d.to_string_lossy(), &c).unwrap();
     assert_eq!(o.event, "rewrote");
     assert_eq!(

@@ -110,7 +110,7 @@ fn task_box(line: &str) -> Option<(u32, bool, String)> {
     Some((n.parse().ok()?, ticked, id[..=n.len()].to_owned()))
 }
 
-// Every feature directory, in either layout of `specs/`, sorted, with its feature number: its path from `root`; the standalone tasks'
+// Every feature directory, open or closed, sorted, with its feature number: its path from `root`; the standalone tasks'
 // home last, by their word.
 pub(super) fn features(root: &Path) -> Vec<(String, String)> {
     let mut dirs: Vec<(String, String)> = l7r_records::features::feature_dirs(&root.join("specs"))

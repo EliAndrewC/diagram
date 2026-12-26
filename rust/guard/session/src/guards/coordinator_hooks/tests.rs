@@ -70,21 +70,24 @@ fn refused(got: &[Answer], words: &str) -> bool {
 fn a_file_is_held_by_whole_components_of_its_path_in_the_clone() {
     let (_dir, clone) = world("held");
     let at = |f: &str| held(&clone.join(f).to_string_lossy(), &clone).map(|(r, _)| r);
-    assert_eq!(at("specs/461-lane/spec.md"), Some(Rule::Spec));
-    assert_eq!(at("specs/461-lane/plan.md"), Some(Rule::Spec));
-    assert_eq!(at("specs/461-lane/plan/01-t01.md"), Some(Rule::Spec)); // a rolled-over part
+    assert_eq!(at("specs/open/features/461-lane/spec.md"), Some(Rule::Spec));
+    assert_eq!(at("specs/open/features/461-lane/plan.md"), Some(Rule::Spec));
+    assert_eq!(
+        at("specs/open/features/461-lane/plan/01-t01.md"),
+        Some(Rule::Spec)
+    ); // a rolled-over part
     let moved = "specs/open/features/461-lane/plan.md"; // named as it stands
     let named = held(&clone.join(moved).to_string_lossy(), &clone);
     assert_eq!(named, Some((Rule::Spec, moved.to_owned())));
     assert_eq!(at("rust/guard/src/lib.rs"), Some(Rule::Code));
     assert_eq!(at("scripts/new/file.sh"), Some(Rule::Code));
     for free in [
-        "specs/461-lane/request.md",
-        "specs/461-lane/tasks.md",
-        "specs/461-lane/plan-done.md",
-        "specs/461-lane/contracts/plan.md",
-        "specs/461-lane/plan/notes.txt",
-        "specs/449-rust-codebase/port-talk-handoff.md",
+        "specs/open/features/461-lane/request.md",
+        "specs/open/features/461-lane/tasks.md",
+        "specs/open/features/461-lane/plan-done.md",
+        "specs/open/features/461-lane/contracts/plan.md",
+        "specs/open/features/461-lane/plan/notes.txt",
+        "specs/open/features/449-rust-codebase/port-talk-handoff.md",
         "specs/spec.md",
         ".tooling/logs/review-ledger/2026-12.md",
         "docs/rust/x.md",
@@ -106,10 +109,10 @@ fn a_file_is_held_by_whole_components_of_its_path_in_the_clone() {
 #[test]
 fn the_main_sessions_edit_of_a_spec_a_plan_or_code_is_refused_naming_its_route() {
     let (_dir, clone) = world("edit");
-    let spec = edit(&clone, "specs/461-lane/spec.md");
+    let spec = edit(&clone, "specs/open/features/461-lane/spec.md");
     assert!(refused(
         &spec,
-        "BLOCKED: specs/461-lane/spec.md - a spec or plan is drafted by an agent"
+        "BLOCKED: specs/open/features/461-lane/spec.md - a spec or plan is drafted by an agent"
     ));
     assert!(refused(
         &spec,
@@ -121,8 +124,8 @@ fn the_main_sessions_edit_of_a_spec_a_plan_or_code_is_refused_naming_its_route()
         "COORDINATOR_EDIT_OK=\"<why, two words or more>\" true  then edit within 10 minutes"
     ));
     assert!(refused(
-        &edit(&clone, "specs/461-lane/plan.md"),
-        "BLOCKED: specs/461-lane/plan.md"
+        &edit(&clone, "specs/open/features/461-lane/plan.md"),
+        "BLOCKED: specs/open/features/461-lane/plan.md"
     ));
     let code = edit(&clone, "rust/guard/src/lib.rs");
     assert!(refused(&code, "BLOCKED: rust/guard/src/lib.rs - the coordinating session's own code changes go to a builder"));
@@ -135,7 +138,8 @@ fn the_main_sessions_edit_of_a_spec_a_plan_or_code_is_refused_naming_its_route()
         "BLOCKED: scripts/x.sh"
     ));
     // a Write of a new file and a notebook's edit are writes too
-    let write = json!({"file_path": clone.join("specs/463-new/spec.md"), "content": "x"});
+    let write =
+        json!({"file_path": clone.join("specs/open/features/463-new/spec.md"), "content": "x"});
     assert!(refused(
         &ask(&event("Write", &write, &clone), &clone, 0.0),
         "a new feature's first spec and each Review history line"
@@ -156,8 +160,8 @@ fn the_main_sessions_edit_of_a_spec_a_plan_or_code_is_refused_naming_its_route()
 fn what_the_coordinator_records_and_files_is_never_refused() {
     let (dir, clone) = world("free");
     for free in [
-        "specs/461-lane/request.md",
-        "specs/461-lane/tasks.md",
+        "specs/open/features/461-lane/request.md",
+        "specs/open/features/461-lane/tasks.md",
         "specs/open/standalone-tasks/S12.md",
         "docs/process/reviewer-notes.md",
         ".tooling/logs/review-ledger/2026-12.md",
@@ -182,7 +186,7 @@ fn what_the_coordinator_records_and_files_is_never_refused() {
     assert!(ask(&none, &clone, 0.0).is_empty());
     // the shell's appends and filings
     let request =
-        "cat >> specs/461-lane/request.md <<'EOF'\n## The GM\n> edit rust/x.rs and plan.md\nEOF";
+        "cat >> specs/open/features/461-lane/request.md <<'EOF'\n## The GM\n> edit rust/x.rs and plan.md\nEOF";
     assert!(bash(&clone, request).is_empty());
     assert!(bash(
         &clone,
@@ -190,7 +194,11 @@ fn what_the_coordinator_records_and_files_is_never_refused() {
     )
     .is_empty());
     assert!(bash(&clone, "echo note >> docs/process/reviewer-notes.md").is_empty());
-    assert!(bash(&clone, "sed -i 's/T1/T1 [perf]/' specs/461-lane/tasks.md").is_empty());
+    assert!(bash(
+        &clone,
+        "sed -i 's/T1/T1 [perf]/' specs/open/features/461-lane/tasks.md"
+    )
+    .is_empty());
     assert!(bash(
         &clone,
         "cd rust && cargo build 2> /tmp/build.log; cat scripts/x.sh"
@@ -226,13 +234,19 @@ fn a_subagent_a_session_with_no_clone_and_a_clone_with_no_pool_pass() {
 #[test]
 fn a_shell_write_is_judged_by_the_same_rule_as_an_edit() {
     let (_dir, clone) = world("shell");
-    let plan = bash(&clone, "sed -i 's/a/b/' specs/461-lane/plan.md");
-    assert!(refused(&plan, "BLOCKED: specs/461-lane/plan.md"));
+    let plan = bash(
+        &clone,
+        "sed -i 's/a/b/' specs/open/features/461-lane/plan.md",
+    );
+    assert!(refused(
+        &plan,
+        "BLOCKED: specs/open/features/461-lane/plan.md"
+    ));
     assert!(refused(
         &plan,
         "COORDINATOR_EDIT_OK=\"<why, two words or more>\" before the command"
     ));
-    let heredoc = "cat >> specs/461-lane/spec.md <<'EOF'\n## Amendment 3\nEOF";
+    let heredoc = "cat >> specs/open/features/461-lane/spec.md <<'EOF'\n## Amendment 3\nEOF";
     assert!(refused(&bash(&clone, heredoc), "spec-cycle"));
     let program =
         "python3 - <<'PY'\np='rust/guard/src/lib.rs'\ns=open(p).read()\nopen(p,'w').write(s)\nPY";
@@ -252,7 +266,11 @@ fn a_shell_write_is_judged_by_the_same_rule_as_an_edit() {
         "scripts/x.sh"
     ));
     // a read of a held file, and a write beside one, are no write of it
-    assert!(bash(&clone, "grep -n D13 specs/461-lane/plan.md > /tmp/d13.txt").is_empty());
+    assert!(bash(
+        &clone,
+        "grep -n D13 specs/open/features/461-lane/plan.md > /tmp/d13.txt"
+    )
+    .is_empty());
 }
 
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.edit_permit.
@@ -261,18 +279,21 @@ fn the_edit_escape_passes_its_command_and_opens_ten_minutes_for_edits_and_bare_i
     let (_dir, clone) = world("escape");
     let bare = bash(
         &clone,
-        "COORDINATOR_EDIT_OK=x sed -i 's/a/b/' specs/461-lane/plan.md",
+        "COORDINATOR_EDIT_OK=x sed -i 's/a/b/' specs/open/features/461-lane/plan.md",
     );
     assert!(refused(&bare, "COORDINATOR_EDIT_OK with no reason given"));
     assert_eq!(permit(&clone, 1000.0), None);
-    let why = "COORDINATOR_EDIT_OK=\"the lane is down\" sed -i 's/a/b/' specs/461-lane/plan.md";
+    let why = "COORDINATOR_EDIT_OK=\"the lane is down\" sed -i 's/a/b/' specs/open/features/461-lane/plan.md";
     assert!(bash(&clone, why).is_empty());
     // the permit: the reason stated once, the session's edits for ten minutes, then refused again
     assert_eq!(permit(&clone, 1599.0), Some("the lane is down".to_owned()));
     assert!(edit(&clone, "rust/guard/src/lib.rs").is_empty());
-    let input = json!({"file_path": clone.join("specs/461-lane/spec.md")});
+    let input = json!({"file_path": clone.join("specs/open/features/461-lane/spec.md")});
     let late = ask(&event("Edit", &input, &clone), &clone, 1600.0);
-    assert!(refused(&late, "BLOCKED: specs/461-lane/spec.md"));
+    assert!(refused(
+        &late,
+        "BLOCKED: specs/open/features/461-lane/spec.md"
+    ));
     assert_eq!(permit(&clone, 999.0), None);
     // a command that only states the reason opens it too; a mention of the token is no escape
     assert!(bash_at(
@@ -305,17 +326,17 @@ fn a_token_on_a_call_no_rule_held_is_recorded_passed_not_escaped() {
         call_of(&said, &clone.to_string_lossy(), "", &clone).row()
     };
     for held in [
-        "sed -i 's/a/b/' specs/461-lane/plan.md",
+        "sed -i 's/a/b/' specs/open/features/461-lane/plan.md",
         "sed -i 's/a/b/' rust/guard/src/lib.rs",
         "sed -i 's/a/b/' docs/guards.md",
-        "sed -i 's/a/b/' specs/461-lane/tasks.md docs/guards.md",
+        "sed -i 's/a/b/' specs/open/features/461-lane/tasks.md docs/guards.md",
         "awk '{s+=$3} END {print s}' .git/builder-pool.log",
     ] {
         assert_eq!(row(held), ("escaped", "coordinator-edit-ok"), "{held}");
     }
     for free in [
         "true",
-        "sed -i 's/a/b/' specs/461-lane/tasks.md",
+        "sed -i 's/a/b/' specs/open/features/461-lane/tasks.md",
         "git add docs/guards.md",
         "make task-add F=461 TITLE=\"x\"",
         "echo x > /tmp/claude-1000/scratchpad/x.md",
@@ -323,7 +344,7 @@ fn a_token_on_a_call_no_rule_held_is_recorded_passed_not_escaped() {
         let unheld = ("passed", "coordinator-edit-ok-unheld");
         assert_eq!(row(free), unheld, "{free}");
     }
-    let repair = Call::Repair("specs/461-lane/plan.md".to_owned());
+    let repair = Call::Repair("specs/open/features/461-lane/plan.md".to_owned());
     assert_eq!(repair.row(), ("passed", "conflict-repair"));
 }
 
@@ -380,7 +401,12 @@ fn make_carry_in_the_clone_needs_its_recorded_reason() {
 #[test]
 fn the_refusals_name_the_feature_and_the_escape_in_the_calls_own_form() {
     let clone = Path::new("/diagram/.worktrees/coordinator");
-    let spec = refusal(Rule::Spec, "specs/461-landing-lane/plan.md", true, clone);
+    let spec = refusal(
+        Rule::Spec,
+        "specs/open/features/461-landing-lane/plan.md",
+        true,
+        clone,
+    );
     assert!(
         spec.contains("TREE=/diagram/.worktrees/coordinator FEATURE=461 ")
             && spec.contains("before the command")
@@ -393,7 +419,7 @@ fn the_refusals_name_the_feature_and_the_escape_in_the_calls_own_form() {
     for said in [
         &spec,
         &code,
-        &refusal(Rule::Spec, "specs/1-x/spec.md", false, clone),
+        &refusal(Rule::Spec, "specs/open/features/1-x/spec.md", false, clone),
         &refusal(Rule::Code, "rust/x.rs", true, clone),
     ] {
         assert!(said.contains("(a file a merge left conflicted passes without it)"));
@@ -429,10 +455,10 @@ fn the_guard_reads_its_clone_and_its_clock_from_their_seams() {
 fn a_git_write_of_a_held_file_is_judged_by_the_paths_it_names() {
     let (dir, clone) = world("git-paths");
     let base = dir.path().canonicalize().unwrap();
-    let taken = "git checkout staging -- specs/464-develop-to-main-tier/tasks.md specs/464-develop-to-main-tier/plan.md";
+    let taken = "git checkout staging -- specs/open/features/464-develop-to-main-tier/tasks.md specs/open/features/464-develop-to-main-tier/plan.md";
     assert!(refused(
         &bash(&clone, taken),
-        "BLOCKED: specs/464-develop-to-main-tier/plan.md"
+        "BLOCKED: specs/open/features/464-develop-to-main-tier/plan.md"
     ));
     let discard = "git checkout -- rust/gate/crates/task/src/builder_brief.rs 2>/dev/null";
     assert!(refused(
@@ -468,12 +494,12 @@ fn a_git_write_of_a_held_file_is_judged_by_the_paths_it_names() {
     // a patch the same command writes, then applies, does not exist yet at PreToolUse, so it is read by the files its diff names;
     // a patch the hook cannot read is a write of the clone
     let fresh = format!(
-        "git diff -- specs/462-efficiency-backlog/plan.md > {p}; git apply --3way {p}",
+        "git diff -- specs/open/features/462-efficiency-backlog/plan.md > {p}; git apply --3way {p}",
         p = base.join("t572-specs.patch").display()
     );
     assert!(refused(
         &bash(&clone, &fresh),
-        "BLOCKED: specs/462-efficiency-backlog/plan.md"
+        "BLOCKED: specs/open/features/462-efficiency-backlog/plan.md"
     ));
     let unread = format!("git apply {}", base.join("gone.patch").display());
     assert!(refused(&bash(&clone, &unread), "BLOCKED: . - "));
@@ -506,7 +532,7 @@ fn a_git_write_of_a_held_file_is_judged_by_the_paths_it_names() {
         format!("git apply --check {}", base.join("held.patch").display()),
         format!("git apply --cached {}", base.join("held.patch").display()),
         "git checkout -- .tooling/logs/guard-messages.tsv".to_owned(),
-        "git checkout staging -- specs/464-develop-to-main-tier/tasks.md".to_owned(),
+        "git checkout staging -- specs/open/features/464-develop-to-main-tier/tasks.md".to_owned(),
         "git restore --staged rust/guard/src/lib.rs".to_owned(),
         "git stash list".to_owned(),
         format!(
@@ -531,27 +557,27 @@ fn a_diff_then_apply_in_one_command_is_judged_by_the_diffs_files() {
     let base = dir.path().canonicalize().unwrap();
     let t1 = pool_tree(&dir).display().to_string();
     for f in [
-        "specs/462-efficiency-backlog/plan.md",
+        "specs/open/features/462-efficiency-backlog/plan.md",
         ".tooling/logs/guard-messages.tsv",
     ] {
         put(&pool_tree(&dir).join(f), "x\n");
     }
     let p = base.join("t572-specs.patch").display().to_string();
     let held_diff = format!(
-        "git -C {t1} diff -- specs/462-efficiency-backlog/plan.md specs/462-efficiency-backlog/tasks.md > {p}; \
+        "git -C {t1} diff -- specs/open/features/462-efficiency-backlog/plan.md specs/open/features/462-efficiency-backlog/tasks.md > {p}; \
          wc -l {p}; git apply --3way {p} 2>&1 | tail -3"
     );
     assert!(refused(
         &bash(&clone, &held_diff),
-        "BLOCKED: specs/462-efficiency-backlog/plan.md"
+        "BLOCKED: specs/open/features/462-efficiency-backlog/plan.md"
     ));
     // an apply from a subdirectory writes the patch's names from the repository's top, as git does
     let sub_apply = format!(
-        "git -C {t1} diff -- specs/462-efficiency-backlog/plan.md > {p}; cd specs && git apply {p}"
+        "git -C {t1} diff -- specs/open/features/462-efficiency-backlog/plan.md > {p}; cd specs && git apply {p}"
     );
     assert!(refused(
         &bash(&clone, &sub_apply),
-        "BLOCKED: specs/462-efficiency-backlog/plan.md"
+        "BLOCKED: specs/open/features/462-efficiency-backlog/plan.md"
     ));
     let free_diff = format!(
         "git diff -- .tooling/logs/guard-messages.tsv > {p}; git checkout -- .tooling/logs/guard-messages.tsv; cd {c} && git apply {p}",
@@ -571,8 +597,8 @@ fn a_diff_then_apply_in_one_command_is_judged_by_the_diffs_files() {
         format!("git -C {t1} diff > {p}; git apply {p}"),
         format!("git -C {t1} diff --no-prefix -- {gm} > {p}; git apply {p}"),
         // braces the shell expands to the held plan.md; a root the apply moves
-        format!("git -C {t1} diff -- specs/462-efficiency-backlog/{{plan,tasks}}.md > {p}; git apply {p}"),
-        format!("git -C {t1} diff -- plan.md > {p}; git apply --directory=specs/462-efficiency-backlog {p}"),
+        format!("git -C {t1} diff -- specs/open/features/462-efficiency-backlog/{{plan,tasks}}.md > {p}; git apply {p}"),
+        format!("git -C {t1} diff -- plan.md > {p}; git apply --directory=specs/open/features/462-efficiency-backlog {p}"),
     ] {
         assert!(refused(&bash(&clone, &whole), "BLOCKED: . - "), "{whole}");
     }
@@ -665,9 +691,9 @@ fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
     for other in [
         "Makefile",
         ".gitignore",
-        "specs/461-lane/plan-done.md",
-        "specs/461-lane/archive/INDEX.md",
-        "specs/461-lane/gm-review.jsonl",
+        "specs/open/features/461-lane/plan-done.md",
+        "specs/open/features/461-lane/archive/INDEX.md",
+        "specs/open/features/461-lane/gm-review.jsonl",
     ] {
         let (got, words) = (edit(&clone, other), format!("BLOCKED: {other} - "));
         assert!(refused(&got, &words), "{other}");
@@ -732,7 +758,7 @@ fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
         "make task-time SINCE=24h",
         "make lane-status",
         "make task-add F=461 TITLE=\"a python3 script over .git/l7r-events counted by hand\"",
-        "cat >> specs/461-lane/request.md <<'EOF'\n> a python3 over .git/l7r-events and | sort | uniq\nEOF",
+        "cat >> specs/open/features/461-lane/request.md <<'EOF'\n> a python3 over .git/l7r-events and | sort | uniq\nEOF",
         "git commit -m \"the jq over .git/builder-pool.log | sort | uniq\"",
         "python3 - <<'PY'\nprint(1)\nPY",
         "grep -rn 'builder-pool.log' rust | sort | uniq -c",
@@ -796,8 +822,8 @@ fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder(
         ),
         ("cp /tmp/x .gitignore", ".gitignore"),
         (
-            "echo x | tee -a specs/449-rust-codebase/port-talk-handoff.md",
-            "specs/449-rust-codebase/port-talk-handoff.md",
+            "echo x | tee -a specs/open/features/449-rust-codebase/port-talk-handoff.md",
+            "specs/open/features/449-rust-codebase/port-talk-handoff.md",
         ),
         ("git checkout staging -- dev/x.md", "dev/x.md"),
         ("git checkout --theirs dev/x.md", "dev/x.md"),
@@ -810,9 +836,9 @@ fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder(
     // the kept files, the git directory, scratch, a pool tree, a make target, a discard, the escape
     let tree = format!("echo x > {}/docs/x.md", pool_tree(&dir).display());
     for free in [
-        "printf x | tee -a specs/461-lane/request.md >> docs/process/reviewer-notes.md".to_owned(),
+        "printf x | tee -a specs/open/features/461-lane/request.md >> docs/process/reviewer-notes.md".to_owned(),
         "echo row >> .tooling/logs/review-ledger/2026-12-2.md".to_owned(),
-        "sed -i 's/T1/T1 [perf]/' specs/461-lane/tasks.md".to_owned(),
+        "sed -i 's/T1/T1 [perf]/' specs/open/features/461-lane/tasks.md".to_owned(),
         "scripts/sync-with-main.sh done > .git/sync-done.log 2>&1".to_owned(),
         "echo x > /tmp/claude-1000/scratchpad/docs/process/audits/x.md".to_owned(),
         tree,
@@ -853,12 +879,12 @@ fn layout_world(tag: &str, builders: bool) -> (TempDir, PathBuf, PathBuf) {
         &json!({ "trees": trees }).to_string(),
     );
     for f in [
-        "specs/461-lane/spec.md",
-        "specs/461-lane/plan.md",
-        "specs/461-lane/request.md",
-        "specs/461-lane/tasks.md",
-        "specs/463-x/spec.md",
-        "specs/463-x/tasks.md",
+        "specs/open/features/461-lane/spec.md",
+        "specs/open/features/461-lane/plan.md",
+        "specs/open/features/461-lane/request.md",
+        "specs/open/features/461-lane/tasks.md",
+        "specs/open/features/463-x/spec.md",
+        "specs/open/features/463-x/tasks.md",
         "rust/guard/src/lib.rs",
         "scripts/x.sh",
     ] {
@@ -882,10 +908,10 @@ fn the_session_resolves_to_the_coordinators_tree_and_is_held_there() {
     let got = judge(&e, &session, session.clone_dir(), 1000.0);
     assert!(refused(&got, "BLOCKED: rust/guard/src/lib.rs"));
     assert!(refused(
-        &edit(&coord, "specs/463-x/spec.md"),
-        "BLOCKED: specs/463-x/spec.md"
+        &edit(&coord, "specs/open/features/463-x/spec.md"),
+        "BLOCKED: specs/open/features/463-x/spec.md"
     ));
-    assert!(edit(&coord, "specs/463-x/tasks.md").is_empty());
+    assert!(edit(&coord, "specs/open/features/463-x/tasks.md").is_empty());
     // a builder's tree and the main checkout are no file of the coordinator's tree
     for other in [
         checkout.join(".worktrees/b1/rust/guard/src/lib.rs"),

@@ -9,10 +9,10 @@ use l7r_os::tempdir::TempDir;
 use super::cli;
 use crate::held::repo;
 
-const PLAN: &str = "specs/468-x/plan.md";
-const TASKS: &str = "specs/468-x/tasks.md";
+const PLAN: &str = "specs/open/features/468-x/plan.md";
+const TASKS: &str = "specs/open/features/468-x/tasks.md";
 // where a tick archives a withdrawal: tasks.md stays as it was, so the two sides' tasks merge as text
-const DONE: &str = "specs/468-x/tasks-done.md";
+const DONE: &str = "specs/open/features/468-x/tasks-done.md";
 const BASE_PLAN: &str = "# Plan\n\n### T66 the sixth\n\nFilled: done.\n\n";
 const BASE_TASKS: &str = "# T\n- [ ] T66 six\n";
 const OPEN: &str = "- [ ] T67 seven\n";
@@ -90,7 +90,7 @@ fn an_open_task_s_stub_a_side_s_own_stub_a_filled_section_and_uncommitted_work_a
     let gone_tasks = format!("{BASE_TASKS}{GONE}");
     let with_stub = format!("{BASE_PLAN}{}", stub("T67"));
     let full = format!("{BASE_PLAN}### T67 the seventh\n\nFilled: built.\n");
-    let other = [("specs/468-x/other.md", "other\n")];
+    let other = [("specs/open/features/468-x/other.md", "other\n")];
     for clone in [
         // the other side holds T67 open too: its stub stands
         vec![(TASKS, open_tasks.as_str()), (PLAN, with_stub.as_str())],

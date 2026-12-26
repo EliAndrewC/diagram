@@ -24,7 +24,7 @@ fn the_count_is_kept_till_it_is_old_or_the_run_list_is_another() {
     let (_dir, clone) = handed_in("count-kept", "- [ ] T01 first\n- [ ] T03 third\n", &[]);
     let first = now(&clone);
     assert!(first >= 2, "{first}");
-    let tasks = clone.join("specs/462-efficiency-backlog/tasks.md");
+    let tasks = clone.join("specs/open/features/462-efficiency-backlog/tasks.md");
     let had = std::fs::read_to_string(&tasks).unwrap();
     put(&tasks, &format!("{had}- [ ] T09 ninth\n"));
     assert_eq!(now(&clone), first, "kept");

@@ -13,12 +13,16 @@ const RULING: &str = "ask:t92-baseline-row";
 
 // Feature 9001 with the open tasks `tasks` and the ruling's fix open, and 9005's T21, whose line cites the ruling.
 fn world(root: &Path, tasks: &str) {
-    put(root, "specs/9001-x/tasks.md", tasks);
+    put(root, "specs/open/features/9001-x/tasks.md", tasks);
     let open = serde_json::json!({"trigger": RULING, "fix": "open", "tooling_fix": "build it"});
-    put(root, "specs/9001-x/arbiter.jsonl", &format!("{open}\n"));
     put(
         root,
-        "specs/9005-y/tasks.md",
+        "specs/open/features/9001-x/arbiter.jsonl",
+        &format!("{open}\n"),
+    );
+    put(
+        root,
+        "specs/open/features/9005-y/tasks.md",
         &format!("- [ ] T21 the close-out's rule ({RULING})\n"),
     );
 }
@@ -40,7 +44,7 @@ fn refusal(root: &Path, task: &str) -> String {
         ("PLAN_REVIEW_OK", REASON),
         ("L7R_GATE_TREE", &root.to_string_lossy()),
     ]);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     checks(root, &d, "n", &words(&[task]), false, &env, Section::Owed).unwrap()[0]
         .refusal
         .clone()
@@ -85,7 +89,7 @@ fn a_fix_no_open_task_cites_is_refused_with_the_citation_to_add() {
     held_by_a_builder(&root, &["T21"]);
     let line = |said: &str| {
         let text = format!("- [ ] T21 the close-out's rule {said}\n");
-        put(&root, "specs/9005-y/tasks.md", &text);
+        put(&root, "specs/open/features/9005-y/tasks.md", &text);
     };
     line("(ask t92-baseline-row)");
     let why = refusal(&root, "T94");

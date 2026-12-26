@@ -3,8 +3,8 @@
 
 use l7r_gate_core::ci::fixtures::put;
 
+use super::env_of;
 use super::{quick_repo, words};
-use crate::tests::env_of;
 
 fn cli(root: &std::path::Path, title: &str) -> crate::Reply {
     super::super::cli_with(&words(&["9001"]), root, title, &env_of(&[]))
@@ -26,7 +26,7 @@ fn a_filing_kept_on_a_quick_already_red_says_so_last() {
     let (_dir, root) = quick_repo("in-flight-already");
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         &format!("{}- [ ] GM review (FR-401)\n", crate::tests::TASKS),
     );
     let kept = cli(&root, "a clean line");

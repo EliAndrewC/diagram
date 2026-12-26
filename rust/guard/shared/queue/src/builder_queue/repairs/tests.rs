@@ -170,7 +170,7 @@ fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
     git(checkout, &["init", "-q", "-b", "main"]);
     git(checkout, &["config", "user.email", "t@t"]);
     git(checkout, &["config", "user.name", "t"]);
-    let spec = checkout.join("specs/461-landing-lane");
+    let spec = checkout.join("specs/open/features/461-landing-lane");
     put(
         &spec.join("tasks.md"),
         "- [x] T13 one\n- [x] T14 two\n- [ ] T15 three\n- [ ] T16 four\n",
@@ -294,19 +294,19 @@ fn an_arbiter_s_repair_reads_its_ruling_s_row_and_the_stop_line_s_attempts() {
     );
     put(&common.join("l7r-lane/lane.jsonl"), lane);
     let coord = coordinator(&common);
-    let rulings = coord.join("specs/461-landing-lane/arbiter.jsonl");
+    let rulings = coord.join("specs/open/features/461-landing-lane/arbiter.jsonl");
     let rows = "{\"trigger\": \"ask:lane-T13\", \"ruling\": \"accept\"}\n{\"trigger\": \"ask:other\"}\n{\"trigger\": \"ask:lane-T13\", \"ruling\": \"continue\"}\n";
     put(&rulings, rows);
     // a stale copy at the checkout, the mirror, is not the record
     put(
-        &dir.join("diagram/specs/461-landing-lane/arbiter.jsonl"),
+        &dir.join("diagram/specs/open/features/461-landing-lane/arbiter.jsonl"),
         "{\"trigger\": \"ask:other\"}\n",
     );
     let all = open(&common);
     let (r1, r2) = (&all[0], &all[1]);
     // paths outside the coordinator's tree, and an attempt in another directory than the first's, named whole
     assert_eq!(r1.clone, coord.display().to_string());
-    assert_eq!(r1.read(), format!("the ruling of ask:lane-T13 and the red attempts, in {}: specs/461-landing-lane/arbiter.jsonl line 3, /a/461-1-2.log /b/461-3-1.log", coord.display()));
+    assert_eq!(r1.read(), format!("the ruling of ask:lane-T13 and the red attempts, in {}: specs/open/features/461-landing-lane/arbiter.jsonl line 3, /a/461-1-2.log /b/461-3-1.log", coord.display()));
     assert!(r1.crates().is_empty());
     assert_eq!(
         r1.command(),
@@ -315,7 +315,10 @@ fn an_arbiter_s_repair_reads_its_ruling_s_row_and_the_stop_line_s_attempts() {
     // a batch no stop line names reads no attempts; where no row holds the trigger the feature is named alone
     assert!(r2.attempts.is_empty());
     put(&rulings, "{\"trigger\": \"ask:other\"}\n");
-    assert_eq!(open(&common)[0].ruling, "specs/461-landing-lane");
+    assert_eq!(
+        open(&common)[0].ruling,
+        "specs/open/features/461-landing-lane"
+    );
 }
 
 // A `make lane-eject` repair is filed under the ejected change's feature, but its lane ask's ruling is recorded under the lane's feature
@@ -336,16 +339,16 @@ fn a_lane_ask_s_ruling_is_read_in_the_lane_s_feature_not_the_change_s() {
     );
     let coord = coordinator(&common);
     put(
-        &coord.join("specs/454-distance-and-traded-goods-prices/arbiter.jsonl"),
+        &coord.join("specs/open/features/454-distance-and-traded-goods-prices/arbiter.jsonl"),
         "{\"trigger\": \"ask:other\"}\n",
     );
     put(
-        &coord.join("specs/477-lane-builder-followups/arbiter.jsonl"),
+        &coord.join("specs/open/features/477-lane-builder-followups/arbiter.jsonl"),
         "{\"trigger\": \"ask:x\"}\n{\"trigger\": \"ask:lane-292-record-gate\", \"ruling\": \"continue: eject 454 T17\"}\n",
     );
     assert_eq!(
         open(&common)[0].ruling,
-        "specs/477-lane-builder-followups/arbiter.jsonl line 2"
+        "specs/open/features/477-lane-builder-followups/arbiter.jsonl line 2"
     );
 }
 
@@ -465,9 +468,12 @@ pub(super) fn coordinator_with_task(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, common) = world(tag);
     let coord = coordinator(&common);
     l7r_os::testkit::worktree(&common, &coord, "coordinator");
-    put(&coord.join("specs/451-x/tasks.md"), "- [ ] T3 open\n");
     put(
-        &coord.join("specs/451-x/spec.md"),
+        &coord.join("specs/open/features/451-x/tasks.md"),
+        "- [ ] T3 open\n",
+    );
+    put(
+        &coord.join("specs/open/features/451-x/spec.md"),
         crate::testkit::OPEN_SPEC,
     );
     std::fs::create_dir_all(common.parent().unwrap().join(".worktrees/b1")).unwrap();
@@ -503,7 +509,10 @@ fn a_free_tree_is_idle_over_an_open_repair_where_the_policy_ranks_it() {
     assert_eq!(idle(&clone, 3), Verdict::Idle(want.clone()));
     assert_eq!(l7r_lane::pool_hold::clear(&common, &[]), ["461 T13"]);
     // with no task open, the repair still
-    put(&clone.join("specs/451-x/tasks.md"), "- [x] T3 landed\n");
+    put(
+        &clone.join("specs/open/features/451-x/tasks.md"),
+        "- [x] T3 landed\n",
+    );
     let want = Idle {
         next: ["461 T14", "461 T16"].map(str::to_owned).to_vec(),
         ..want
@@ -700,10 +709,13 @@ fn a_repair_spanning_features_names_another_feature_s_task_with_its_feature() {
     git(checkout, &["config", "user.email", "t@t"]);
     git(checkout, &["config", "user.name", "t"]);
     put(
-        &checkout.join("specs/462-x/tasks.md"),
+        &checkout.join("specs/open/features/462-x/tasks.md"),
         "- [x] T621 a\n- [x] T82 b\n",
     );
-    put(&checkout.join("specs/464-y/tasks.md"), "- [ ] T82 c\n");
+    put(
+        &checkout.join("specs/open/features/464-y/tasks.md"),
+        "- [ ] T82 c\n",
+    );
     git(checkout, &["add", "specs"]);
     git(checkout, &["commit", "-qm", "ticks"]);
     git(
@@ -711,7 +723,10 @@ fn a_repair_spanning_features_names_another_feature_s_task_with_its_feature() {
         &["update-ref", "refs/remotes/origin/main", "HEAD"],
     );
     assert_eq!(ids(&open(&common)), ["r9"]);
-    put(&checkout.join("specs/464-y/tasks.md"), "- [x] T82 c\n");
+    put(
+        &checkout.join("specs/open/features/464-y/tasks.md"),
+        "- [x] T82 c\n",
+    );
     git(checkout, &["commit", "-qam", "ticked"]);
     git(
         checkout,
@@ -850,7 +865,10 @@ fn an_empty_apply_repair_moot_would_refuse_stays_offered() {
     let adds = sha(&checkout, "HEAD");
     // deletions only (a record file's added line counts for nothing)
     put(&checkout.join("rust/b.rs"), "fn b() {\n}\n");
-    put(&checkout.join("specs/463-x/tasks.md"), "- [ ] T44\n");
+    put(
+        &checkout.join("specs/open/features/463-x/tasks.md"),
+        "- [ ] T44\n",
+    );
     git(&checkout, &["add", "-A"]);
     git(&checkout, &["commit", "-qm", "the deletion"]);
     let deletes = sha(&checkout, "HEAD");

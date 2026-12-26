@@ -7,8 +7,8 @@
 use super::super::super::branches::DEVELOP;
 use super::{git, on, tiers};
 
-const PLAN: &str = "specs/451-x/plan.md";
-const PART: &str = "specs/451-x/plan/01-t9-to-t13.md";
+const PLAN: &str = "specs/open/features/451-x/plan.md";
+const PART: &str = "specs/open/features/451-x/plan/01-t9-to-t13.md";
 const OPEN: &str = "# Plan\n\n";
 
 // `ids`' plan sections, one a task, under the plan's opening.

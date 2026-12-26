@@ -8,9 +8,9 @@ fn past_the_spec_cap_the_arbiter_rules() {
     // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
     let d = world("cap");
     let c = plain(&d);
-    spec("MODE 2 of specs/301-x", &d, &c);
+    spec("MODE 2 of specs/open/features/301-x", &d, &c);
     std::fs::write(round_file(&d, "301-x"), "5\n").unwrap();
-    let o = spec("MODE 2 of specs/301-x", &d, &c);
+    let o = spec("MODE 2 of specs/open/features/301-x", &d, &c);
     assert_eq!(o.rule, "spec-round-cap");
     assert!(
         refused(&o, "BLOCKED: round 6 of feature 301-x's spec review")
@@ -24,7 +24,7 @@ fn past_the_spec_cap_the_arbiter_rules() {
         "5\n"
     );
     let o = spec(
-        "MODE 2 of specs/301-x ARBITER_OK=\"the fixture cannot build it\"",
+        "MODE 2 of specs/open/features/301-x ARBITER_OK=\"the fixture cannot build it\"",
         &d,
         &c,
     );
@@ -37,7 +37,10 @@ fn past_the_spec_cap_the_arbiter_rules() {
         ],
     );
     std::fs::write(round_file(&d, "301-x"), "6\n").unwrap();
-    assert_eq!(spec("MODE 2 of specs/301-x", &d, &c).event, "rewrote");
+    assert_eq!(
+        spec("MODE 2 of specs/open/features/301-x", &d, &c).event,
+        "rewrote"
+    );
     ruled(
         &d,
         &[
@@ -45,10 +48,12 @@ fn past_the_spec_cap_the_arbiter_rules() {
             "round:spec-fidelity|301-x#1@8:accept",
         ],
     );
-    assert!(rewritten(&spec("MODE 2 of specs/301-x", &d, &c))["prompt"]
-        .as_str()
-        .unwrap()
-        .contains("round 1 of feature"));
+    assert!(
+        rewritten(&spec("MODE 2 of specs/open/features/301-x", &d, &c))["prompt"]
+            .as_str()
+            .unwrap()
+            .contains("round 1 of feature")
+    );
 }
 
 // A task's own section rounds count through its CLEAR; a CLEAR of a review that names another task's section too ends the count
@@ -56,7 +61,7 @@ fn past_the_spec_cap_the_arbiter_rules() {
 #[test]
 fn a_tasks_plan_rounds_count_through_its_own_clear() {
     let d = world("plan");
-    let dir = d.join("specs/301-x");
+    let dir = d.join("specs/open/features/301-x");
     let r = |v: &str, b: &[&str]| json!({"verdict": v, "blocks": b});
     let rows = |clear: &[&str]| json!({"block_reviews": [r("BLOCKED", &["### T14 D"]), r("CLEAR", clear), r("BLOCKED", &["### T14 A"]), r("BLOCKED", &["### T03 D"]), r("BLOCKED", &["## T14 D"]), r("CLEAR", &["### T140 D"])]});
     l7r_records::features::testkit::review(&dir, rows(&["### T14 D"]).to_string());
@@ -71,7 +76,7 @@ fn a_tasks_plan_rounds_count_through_its_own_clear() {
 #[test]
 fn a_blank_stub_s_rounds_count_nothing_and_its_written_section_counts_from_zero() {
     let d = world("plan-stub");
-    let dir = d.join("specs/301-x");
+    let dir = d.join("specs/open/features/301-x");
     let stub = format!("### T48 {}", l7r_os::plan_text::STUB_TITLE);
     let both = |v: &str| json!({"verdict": v, "blocks": ["### T05 D", stub, "### T48 Approach (checklist part A)"]});
     let stub_era = [both("BLOCKED"), both("BLOCKED"), both("BLOCKED")];
@@ -91,7 +96,7 @@ fn a_blank_stub_s_rounds_count_nothing_and_its_written_section_counts_from_zero(
 #[test]
 fn a_plan_round_count_reads_the_block_reviews_alone() {
     let d = world("plan-slim");
-    let dir = d.join("specs/301-x");
+    let dir = d.join("specs/open/features/301-x");
     let text = r####"{"feature": "301-x", "block_reviews": [{"verdict": "BLOCKED", "blocks": ["### T14 D"], "decisions": [{"n": 1e400}]}, {"reviewed": 1e400, "verdict": "BLOCKED", "blocks": ["### T14 A"]}], "tasks": {"T14": 1e400}}"####;
     l7r_records::features::testkit::review(&dir, text);
     assert_eq!(plan_rounds(&dir, "T14"), 2);
@@ -110,7 +115,7 @@ fn plan_rounds_whole(feature_dir: &std::path::Path, task: &str) -> u64 {
 #[test]
 fn a_plan_round_count_is_the_whole_parse_s_on_every_shape() {
     let d = world("plan-shapes");
-    let dir = d.join("specs/301-x");
+    let dir = d.join("specs/open/features/301-x");
     let stub = format!("### T48 {}", l7r_os::plan_text::STUB_TITLE);
     let good = json!({"feature": "301-x", "blocks": {"### T14 D": "x"}, "block_reviews": [
         {"verdict": "CLEAR", "blocks": ["### T14 D"], "decisions": [{"id": "a"}]},
@@ -148,7 +153,7 @@ fn a_plan_round_count_is_the_whole_parse_s_on_every_shape() {
 #[test]
 fn a_bundle_s_plan_rounds_are_counted_once_under_any_member() {
     let d = world("plan-bundle");
-    let dir = d.join("specs/301-x");
+    let dir = d.join("specs/open/features/301-x");
     let r = |v: &str, b: &str| json!({"verdict": v, "blocks": [b]});
     let reviews = json!({"block_reviews": [r("BLOCKED", "### T05, T06, T07 (bundle)"), r("BLOCKED", "### T05, T06, T07 Approach (checklist part A)"), r("BLOCKED", "### T06 D")]});
     l7r_records::features::testkit::review(&dir, reviews.to_string());
@@ -164,7 +169,7 @@ fn a_bundle_s_plan_rounds_are_counted_once_under_any_member() {
 fn the_third_plan_round_goes_to_the_arbiter() {
     // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
     let d = world("plancap");
-    let dir = d.join("specs/301-x");
+    let dir = d.join("specs/open/features/301-x");
     let active = format!("[\"{}\", \"T14\"]", dir.display());
     let c = ctx(&d, NO_STALE, &active);
     let r = json!({"verdict": "BLOCKED", "blocks": ["### T14 D"]});
@@ -210,7 +215,7 @@ fn the_third_plan_round_goes_to_the_arbiter() {
 #[test]
 fn a_section_dispatch_counts_the_section_it_names() {
     let d = world("plansection");
-    let dir = d.join("specs/301-x");
+    let dir = d.join("specs/open/features/301-x");
     let other = format!("[\"{}\", \"T01\"]", dir.display());
     let c = ctx(&d, NO_STALE, &other);
     let r = json!({"verdict": "BLOCKED", "blocks": ["## T14 the toe"], "tasks": ["T14"]});
@@ -238,7 +243,7 @@ fn a_section_dispatch_counts_the_section_it_names() {
 #[test]
 fn a_repair_section_counts_its_rounds_from_its_own_start() {
     let d = world("planrepair");
-    let dir = d.join("specs/301-x");
+    let dir = d.join("specs/open/features/301-x");
     let r = |v: &str, b: &[&str]| json!({"verdict": v, "blocks": b});
     let own = [
         "### T295 (the guard)",
@@ -288,7 +293,7 @@ fn a_repair_section_counts_its_rounds_from_its_own_start() {
 #[test]
 fn a_block_review_reads_the_review_file_once_for_all_its_tasks() {
     let d = world("planonce");
-    let dir = d.join("specs/301-x");
+    let dir = d.join("specs/open/features/301-x");
     let reads = || super::super::READS.with(std::cell::Cell::get);
     let r = |b: &str| json!({"verdict": "BLOCKED", "blocks": [b]});
     let reviews = json!({"block_reviews": [r("### T03 D"), r("### T14 D"), r("### T14 A")]});
@@ -320,7 +325,7 @@ fn a_block_review_reads_the_review_file_once_for_all_its_tasks() {
 #[test]
 fn t87_s_five_rounds_count_through_their_clears() {
     let d = world("plan-t87");
-    let dir = d.join("specs/301-x");
+    let dir = d.join("specs/open/features/301-x");
     let other = format!("[\"{}\", \"T01\"]", dir.display());
     let c = ctx(&d, NO_STALE, &other);
     let stub = format!("### T87 {}", l7r_os::plan_text::STUB_TITLE);

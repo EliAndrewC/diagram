@@ -50,14 +50,14 @@ fn on_another<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> T
 #[test]
 fn a_block_and_a_section_are_found_however_far_back() {
     let root = repo();
-    let dir = root.join("specs/1-x");
+    let dir = root.join("specs/open/features/1-x");
     std::fs::create_dir_all(&dir).unwrap();
     let plan = dir.join("plan.md");
     let first = "## T01 a\n\nthe first\n";
     // the first version and CHUNK + 3 after it, more than one chunk back, each a commit of plan.md on main, the working copy the last
     let mut versions = vec![first.to_owned()];
     versions.extend((0..=CHUNK + 2).map(|i| format!("## T01 a\n\nversion {i}\n")));
-    committed(&root, "specs/1-x/plan.md", &versions);
+    committed(&root, "specs/open/features/1-x/plan.md", &versions);
     assert_eq!(
         git(&root, &["rev-list", "--count", "HEAD"]),
         (CHUNK + 4).to_string()
@@ -102,13 +102,13 @@ fn a_path_not_in_a_repository_knows_nothing_and_a_missing_version_reads_empty() 
 #[test]
 fn every_version_is_read_and_parsed_once_however_many_questions_ask() {
     let root = repo();
-    let dir = root.join("specs/1-x");
+    let dir = root.join("specs/open/features/1-x");
     std::fs::create_dir_all(&dir).unwrap();
     let plan = dir.join("plan.md");
     let versions: Vec<String> = (0..=CHUNK + 4)
         .map(|i| format!("## T01 a\n\nversion {i}\n\n## T01 a\n\nthe same key again {i}\n"))
         .collect();
-    committed(&root, "specs/1-x/plan.md", &versions);
+    committed(&root, "specs/open/features/1-x/plan.md", &versions);
     let (fetched, parsed) = (counted().0, counted().1);
     let one = History::new(&plan, "HEAD");
     for sha in ["1", "2", "3"] {
@@ -185,13 +185,13 @@ fn a_digest_two_versions_share_answers_with_the_newer_text() {
 #[test]
 fn a_second_process_reads_the_versions_from_the_index_not_git() {
     let root = repo();
-    let dir = root.join("specs/1-x");
+    let dir = root.join("specs/open/features/1-x");
     std::fs::create_dir_all(&dir).unwrap();
     let plan = dir.join("plan.md");
     let versions: Vec<String> = (0..=CHUNK + 4)
         .map(|i| format!("## T01 a\n\nversion {i}\n\n## T01 a\n\nthe same key again {i}\n"))
         .collect();
-    committed(&root, "specs/1-x/plan.md", &versions);
+    committed(&root, "specs/open/features/1-x/plan.md", &versions);
     let ask = |plan: PathBuf| {
         on_another(move || {
             let history = History::new(&plan, "HEAD");
@@ -244,13 +244,13 @@ fn a_second_process_reads_the_versions_from_the_index_not_git() {
 #[test]
 fn a_changed_parser_drops_the_index_and_another_process_s_commits_are_read_from_it() {
     let root = repo();
-    let dir = root.join("specs/1-x");
+    let dir = root.join("specs/open/features/1-x");
     std::fs::create_dir_all(&dir).unwrap();
     let plan = dir.join("plan.md");
     let versions: Vec<String> = (0..5)
         .map(|i| format!("## T01 a\n\nversion {i}\n"))
         .collect();
-    committed(&root, "specs/1-x/plan.md", &versions);
+    committed(&root, "specs/open/features/1-x/plan.md", &versions);
     let newest = versions[4].clone();
     let on_thread = |plan: &Path, work: fn(&History) -> Option<String>| {
         let plan = plan.to_owned();
@@ -325,10 +325,10 @@ fn a_version_that_cannot_be_read_is_never_kept() {
 #[test]
 fn an_index_stamped_by_other_digest_code_is_read_again_from_git() {
     let root = repo();
-    std::fs::create_dir_all(root.join("specs/1-x")).unwrap();
-    let plan = root.join("specs/1-x/plan.md");
+    std::fs::create_dir_all(root.join("specs/open/features/1-x")).unwrap();
+    let plan = root.join("specs/open/features/1-x/plan.md");
     let versions: Vec<String> = (0..4).map(|i| format!("## A\n\nversion {i}\n")).collect();
-    committed(&root, "specs/1-x/plan.md", &versions);
+    committed(&root, "specs/open/features/1-x/plan.md", &versions);
     let missing = |plan: PathBuf| {
         on_another(move || (History::new(&plan, "HEAD").block("## A", "1"), counted()))
     };
@@ -348,7 +348,7 @@ fn an_index_stamped_by_other_digest_code_is_read_again_from_git() {
     std::fs::write(&theirs, "theirs").unwrap();
     committed(
         &root,
-        "specs/1-x/plan.md",
+        "specs/open/features/1-x/plan.md",
         &["## A\n\nversion 4\n".to_owned()],
     );
     assert_eq!(missing(plan), (None, (2, 2)));
@@ -403,7 +403,7 @@ fn a_history_looks_its_git_directory_up_once() {
 fn a_section_edited_in_a_rolled_over_part_has_its_earlier_texts() {
     use l7r_records::features::archive::plan_parts::{END, MARK};
     let root = repo();
-    let dir = root.join("specs/1-x");
+    let dir = root.join("specs/open/features/1-x");
     std::fs::create_dir_all(dir.join("plan")).unwrap();
     let plan = dir.join("plan.md");
     let t01 = |words: &str| format!("## T01 a\n\n{words}\n");
@@ -514,14 +514,16 @@ fn a_batch_within_its_limit_answers_and_one_that_cannot_start_is_none() {
 fn a_task_s_own_file_has_its_earlier_texts() {
     for plan in [Some("# Plan\n\n## T02 b\n\nkept\n"), None] {
         let root = repo();
-        let dir = root.join("specs/1-x");
+        let dir = root.join("specs/open/features/1-x");
         std::fs::create_dir_all(dir.join("tasks")).unwrap();
         if let Some(plan) = plan {
             std::fs::write(dir.join("plan.md"), plan).unwrap();
         }
-        let own = |words: &str| format!("---\nid: F1.T01\ntitle: a\n---\n\n## T01 a\n\n{words}\n");
+        let own = |words: &str| {
+            format!("---\nid: F1.T01\ntitle: a\ntype: Lane\n---\n\n## T01 a\n\n{words}\n")
+        };
         let versions = ["the first", "the second", "the third"].map(own);
-        committed(&root, "specs/1-x/tasks/F1.T01.md", &versions);
+        committed(&root, "specs/open/features/1-x/tasks/F1.T01.md", &versions);
         let history = History::new(&dir.join("plan.md"), "HEAD");
         for words in ["the first", "the second"] {
             let text = format!("## T01 a\n\n{words}\n");
@@ -545,7 +547,7 @@ fn a_moved_feature_keeps_its_versions_from_before_the_move() {
     let section = |id: &str, words: &str| format!("## {id} a\n\n{words}\n");
     let own = |words: &str| {
         let text = section("T03", words);
-        format!("---\nid: F1.T03\ntitle: a\n---\n\n{text}")
+        format!("---\nid: F1.T03\ntitle: a\ntype: Lane\n---\n\n{text}")
     };
     let mut before: Option<&str> = None;
     for at in places {
@@ -592,10 +594,14 @@ fn a_moved_feature_keeps_its_versions_from_before_the_move() {
 #[test]
 fn the_list_of_versions_is_kept_and_grown_by_what_came_since() {
     let root = repo();
-    std::fs::create_dir_all(root.join("specs/1-x")).unwrap();
-    let plan = root.join("specs/1-x/plan.md");
+    std::fs::create_dir_all(root.join("specs/open/features/1-x")).unwrap();
+    let plan = root.join("specs/open/features/1-x/plan.md");
     let text = |i: usize| format!("## T01 a\n\nversion {i}\n");
-    committed(&root, "specs/1-x/plan.md", &[text(0), text(1)]);
+    committed(
+        &root,
+        "specs/open/features/1-x/plan.md",
+        &[text(0), text(1)],
+    );
     let listed = || {
         let plan = plan.clone();
         on_another(move || {
@@ -619,7 +625,7 @@ fn the_list_of_versions_is_kept_and_grown_by_what_came_since() {
     let kept = std::fs::read_to_string(revs()).unwrap();
     std::fs::write(revs(), format!("{kept}mark\n")).unwrap();
     assert_eq!(listed().last().unwrap(), "mark");
-    committed(&root, "specs/1-x/plan.md", &[text(2)]);
+    committed(&root, "specs/open/features/1-x/plan.md", &[text(2)]);
     let three = listed();
     assert_eq!((three.len(), &three[0]), (4, &own("HEAD")));
     assert_eq!(three[1..3], two);

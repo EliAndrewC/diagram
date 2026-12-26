@@ -12,17 +12,21 @@ use crate::claims::tests::{claims, commit_as_origin, fixture};
 use crate::record::testkit::{git, put};
 
 fn feature(root: &Path) {
-    put(root, "specs/405-claims/tasks.md", "# Tasks\n\n- [ ] T01 fix `reach` [lands-open]\n- [x] T02 done\n- [ ] T03 open one\n\n- [ ] GM review (make gm-reviewed F=405) [lands-open]\n");
+    put(root, "specs/open/features/405-claims/tasks.md", "# Tasks\n\n- [ ] T01 fix `reach` [lands-open]\n- [x] T02 done\n- [ ] T03 open one\n\n- [ ] GM review (make gm-reviewed F=405) [lands-open]\n");
     put(
         root,
-        "specs/405-claims/arbiter.jsonl",
+        "specs/open/features/405-claims/arbiter.jsonl",
         "{\"trigger\": \"ask:x\"}\nnot json\n",
     );
-    put(root, "specs/406-other/tasks.md", "- [x] T01 done\n");
+    put(
+        root,
+        "specs/open/features/406-other/tasks.md",
+        "- [x] T01 done\n",
+    );
     put(
         root,
         ".tooling/feature.json",
-        "{\"feature_directory\": \"specs/406-other\"}",
+        "{\"feature_directory\": \"specs/open/features/406-other\"}",
     );
 }
 
@@ -64,32 +68,36 @@ fn the_switch_and_the_record() {
         assert_eq!(claims_mode(&root), mode, "{text}");
     }
     feature(&root);
-    let d = root.join("specs/405-claims");
+    let d = root.join("specs/open/features/405-claims");
     assert_eq!(open_ids(&d).unwrap().len(), 2);
     // a tasks.md rolled over into parts is read whole: a box in its part is open as one in tasks.md
     {
         use l7r_records::features::archive::tasks_parts::{END, MARK};
         put(
             &root,
-            "specs/9407-parts/tasks.md",
+            "specs/open/features/9407-parts/tasks.md",
             &format!("# Tasks\n\n{MARK}\n- `tasks/01-t01.md`\n{END}\n- [ ] T02 filed since\n"),
         );
         put(
             &root,
-            "specs/9407-parts/tasks/01-t01.md",
+            "specs/open/features/9407-parts/tasks/01-t01.md",
             "<!-- Part 1 -->\n\n- [ ] T01 moved\n",
         );
-        let ids = open_ids(&root.join("specs/9407-parts")).unwrap();
+        let ids = open_ids(&root.join("specs/open/features/9407-parts")).unwrap();
         assert!(ids.contains("T01") && ids.contains("T02"), "{ids:?}");
     }
     assert!(rows(&d).unwrap().is_empty());
     put(
         &root,
-        "specs/405-claims/claims-carried.jsonl",
+        "specs/open/features/405-claims/claims-carried.jsonl",
         "{\"task\": \"T01\", \"keys\": [\"k\"]}\n\n",
     );
     assert_eq!(rows(&d).unwrap().len(), 1);
-    put(&root, "specs/405-claims/claims-carried.jsonl", "{");
+    put(
+        &root,
+        "specs/open/features/405-claims/claims-carried.jsonl",
+        "{",
+    );
     assert!(rows(&d).is_err());
     let text = std::fs::read_to_string(d.join("tasks.md")).unwrap();
     assert!(file_into(&text, "T01", &["a".into()], "me")
@@ -155,17 +163,18 @@ fn a_carry_is_filed_only_where_the_switch_and_the_delta_allow() {
     assert!(carry_to(&root, "405", "T03", &["k".into()], "ask:x")
         .unwrap()
         .contains("1 finding(s) filed into 405-claims T03"));
-    let text = std::fs::read_to_string(root.join("specs/405-claims/tasks.md")).unwrap();
+    let text =
+        std::fs::read_to_string(root.join("specs/open/features/405-claims/tasks.md")).unwrap();
     assert!(text.contains("T03 open one; carried by the round arbiter's ruling ask:x: k"));
-    assert!(
-        std::fs::read_to_string(root.join("specs/405-claims/claims-carried.jsonl"))
-            .unwrap()
-            .contains("\"ruling\": \"ask:x\"")
-    );
+    assert!(std::fs::read_to_string(
+        root.join("specs/open/features/405-claims/claims-carried.jsonl")
+    )
+    .unwrap()
+    .contains("\"ruling\": \"ask:x\""));
     // a task archived in tasks-done.md is ticked, and its id is taken
     put(
         &root,
-        "specs/405-claims/tasks-done.md",
+        "specs/open/features/405-claims/tasks-done.md",
         "- [x] T04 archived\n",
     );
     assert!(carry_to(&root, "405", "T04", &["k".into()], "ask:x")
@@ -175,7 +184,9 @@ fn a_carry_is_filed_only_where_the_switch_and_the_delta_allow() {
         .unwrap()
         .contains("filed into 405-claims T05"));
     // the finding stands in a file of its own, no line written, and its id is the next one's to pass
-    let own = std::fs::read_to_string(root.join("specs/405-claims/tasks/F405.T05.md")).unwrap();
+    let own =
+        std::fs::read_to_string(root.join("specs/open/features/405-claims/tasks/F405.T05.md"))
+            .unwrap();
     assert!(own.contains("re-check each: k2 [lands-open]\n"), "{own}");
     assert!(carry_to(&root, "406", "", &["k3".into()], "")
         .unwrap()
@@ -192,7 +203,11 @@ fn a_delta_with_engine_code_files_into_the_active_feature() {
     assert!(carry_to(&root, "405", "", &["k".into()], "")
         .unwrap_err()
         .contains("filed only into the active task's (406-other), not 405"));
-    put(&root, "specs/406-other/tasks.md", "- [ ] T01 open\n");
+    put(
+        &root,
+        "specs/open/features/406-other/tasks.md",
+        "- [ ] T01 open\n",
+    );
     assert!(carry_to(&root, "406", "", &["k".into()], "")
         .unwrap()
         .contains("filed into 406-other T02"));
@@ -322,8 +337,16 @@ fn at_clean(tag: &str) -> l7r_os::tempdir::TempDir {
 // [`at_clean`] with the known drift recorded for the GM, as `make claims-known` records it.
 fn known_recorded(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = at_clean(tag);
-    put(&root, "specs/405-claims/tasks.md", KNOWN_TASKS);
-    put(&root, "specs/405-claims/gm-review.jsonl", KNOWN_ROW);
+    put(
+        &root,
+        "specs/open/features/405-claims/tasks.md",
+        KNOWN_TASKS,
+    );
+    put(
+        &root,
+        "specs/open/features/405-claims/gm-review.jsonl",
+        KNOWN_ROW,
+    );
     root
 }
 
@@ -382,7 +405,7 @@ fn a_drift_that_names_a_standalone_task_is_known_and_recorded() {
         "docs/settings/switches.json",
         "{\"claims\": {\"state\": \"clean\"}}",
     );
-    let own = "---\nid: S2\ntitle: fix `reach`\n---\n\nWhy.\n";
+    let own = "---\nid: S2\ntitle: fix `reach`\ntype: Lane\n---\n\nWhy.\n";
     put(&root, "specs/open/standalone-tasks/S2.md", own);
     let got = claims(&root, &["known"]);
     assert_eq!(
@@ -415,21 +438,23 @@ fn at_clean_the_known_drift_is_recorded_with_its_task() {
     // T01 is a line of a shared tasks.md, so its row stands in a file named by it, and no box is opened for the GM
     let tasks =
         "# Tasks\n\n- [ ] T01 fix `reach` [lands-open]\n- [x] T02 done\n- [ ] T03 open one\n\n\n";
-    put(&root, "specs/405-claims/tasks.md", tasks);
+    put(&root, "specs/open/features/405-claims/tasks.md", tasks);
     let got = claims(&root, &["known"]);
     assert_eq!(
         got.stdout,
         "claims-known: recorded 405-claims T01: rust/phases/src/lib.rs::reach#reach\n",
     );
     assert!(recorded_known(&root).unwrap().contains(REACH));
-    let written = std::fs::read_to_string(root.join("specs/405-claims/rulings/T01.jsonl")).unwrap();
+    let written =
+        std::fs::read_to_string(root.join("specs/open/features/405-claims/rulings/T01.jsonl"))
+            .unwrap();
     let utc = written.rsplit("\"utc\": \"").next().unwrap();
     assert_eq!(
         written.replace(utc, "<utc>\"}\n"),
         "{\"kind\": \"known-drift\", \"claim\": \"rust/phases/src/lib.rs::reach#reach\", \"task\": \"T01\", \"finding\": \"DRIFTED        rust/phases/src/lib.rs::reach#reach - departs; fix: code\", \"utc\": \"<utc>\"}\n"
     );
     assert_eq!(
-        std::fs::read_to_string(root.join("specs/405-claims/tasks.md")).unwrap(),
+        std::fs::read_to_string(root.join("specs/open/features/405-claims/tasks.md")).unwrap(),
         tasks
     );
 }
@@ -438,8 +463,8 @@ fn at_clean_the_known_drift_is_recorded_with_its_task() {
 fn an_unwritable_queue_fails_the_known() {
     let root = known_recorded("claims-carry-gate-queue");
     // a file stands where the rulings' folder goes: the command fails, naming the place
-    std::fs::remove_file(root.join("specs/405-claims/gm-review.jsonl")).unwrap();
-    put(&root, "specs/405-claims/rulings", "");
+    std::fs::remove_file(root.join("specs/open/features/405-claims/gm-review.jsonl")).unwrap();
+    put(&root, "specs/open/features/405-claims/rulings", "");
     let got = claims(&root, &["known"]);
     let said = format!("{}{}", got.stdout, got.stderr);
     let failed = got.code != 0 && said.contains("rulings/T01.jsonl");
@@ -470,12 +495,12 @@ fn a_carry_is_filed_into_the_active_feature_only() {
 fn active(root: &Path) {
     put(
         root,
-        "specs/406-other/tasks.md",
+        "specs/open/features/406-other/tasks.md",
         "- [ ] T01 open\n- [ ] T03 three\n",
     );
     put(
         root,
-        "specs/406-other/arbiter.jsonl",
+        "specs/open/features/406-other/arbiter.jsonl",
         "{\"trigger\": \"ask:x\"}\n",
     );
 }
@@ -490,13 +515,15 @@ fn a_carry_files_the_finding_outside_the_change_into_a_task_of_its_own() {
     // the task the next test starts from, written by the carry itself
     let own = std::fs::read_to_string(root.join(CARRIED_FILE)).unwrap();
     assert_eq!(own, CARRIED_TASK);
-    let rows = std::fs::read_to_string(root.join("specs/406-other/claims-carried.jsonl")).unwrap();
+    let rows =
+        std::fs::read_to_string(root.join("specs/open/features/406-other/claims-carried.jsonl"))
+            .unwrap();
     assert!(rows.starts_with(&CARRIED_ROW[..CARRIED_ROW.find("\"utc\"").unwrap()]));
 }
 
 // The carried task's file and its row as the carry above writes them, the row's `utc` a fixed one.
-const CARRIED_FILE: &str = "specs/406-other/tasks/F406.T04.md";
-const CARRIED_TASK: &str = "---\nid: F406.T04\ntitle: Carried by the claims gate (385 FR-013): findings on code the change left unchanged - fix the code or the claim and re-check each: rust/phases/src/lib.rs::GAP#gap [lands-open]\nresearch: rendering\n---\n\n";
+const CARRIED_FILE: &str = "specs/open/features/406-other/tasks/F406.T04.md";
+const CARRIED_TASK: &str = "---\nid: F406.T04\ntitle: Carried by the claims gate (385 FR-013): findings on code the change left unchanged - fix the code or the claim and re-check each: rust/phases/src/lib.rs::GAP#gap [lands-open]\ntype: Map\nresearch: rendering\n---\n\n";
 const CARRIED_ROW: &str = "{\"task\": \"T04\", \"keys\": [\"rust/phases/src/lib.rs::GAP#gap\"], \"utc\": \"2026-11-17T00:00:00Z\"}\n";
 
 #[test]
@@ -505,7 +532,11 @@ fn a_carried_finding_is_named_with_its_task_and_stays_open() {
     let root = known_recorded("claims-carry-gate-carried");
     active(&root);
     put(&root, CARRIED_FILE, CARRIED_TASK);
-    put(&root, "specs/406-other/claims-carried.jsonl", CARRIED_ROW);
+    put(
+        &root,
+        "specs/open/features/406-other/claims-carried.jsonl",
+        CARRIED_ROW,
+    );
     let got = claims(&root, &["gate"]);
     assert!(
         got.stdout
@@ -523,12 +554,12 @@ fn a_ruling_s_carry_needs_its_keys_and_the_recorded_drifts_read_as_python_read_t
     let root = filing_clean("claims-carry-ruling");
     put(
         &root,
-        "specs/406-other/tasks.md",
+        "specs/open/features/406-other/tasks.md",
         "- [ ] T01 open\n- [ ] T03 three\n",
     );
     put(
         &root,
-        "specs/406-other/arbiter.jsonl",
+        "specs/open/features/406-other/arbiter.jsonl",
         "{\"trigger\": \"ask:x\"}\n",
     );
     let lib = std::fs::read_to_string(root.join("rust/phases/src/lib.rs")).unwrap();
@@ -556,11 +587,15 @@ fn a_ruling_s_carry_needs_its_keys_and_the_recorded_drifts_read_as_python_read_t
     assert!(got.stdout.contains("2 finding(s) filed into 406-other T03"),);
     put(
         &root,
-        "specs/405-claims/gm-review.jsonl",
+        "specs/open/features/405-claims/gm-review.jsonl",
         "not json\n\n{\"kind\": \"known-drift\", \"claim\": 7}\n",
     );
     assert!(recorded_known(&root).unwrap().contains("7"));
-    put(&root, "specs/405-claims/gm-review.jsonl", "3\n");
+    put(
+        &root,
+        "specs/open/features/405-claims/gm-review.jsonl",
+        "3\n",
+    );
     assert!(recorded_known(&root)
         .unwrap_err()
         .starts_with("AttributeError"));
@@ -577,14 +612,14 @@ fn every_unit_the_base_held_is_gone() {
 #[test]
 fn a_carry_and_a_known_drift_on_staging_answer_the_gate() {
     let root = filing("claims-carry-staged");
-    let d = root.join("specs/405-claims");
+    let d = root.join("specs/open/features/405-claims");
     let open = |t: &str| super::filed(Some(&d)).unwrap().get(t).cloned();
     assert_eq!(open("on-staging"), None);
     // staging holds a carry into the open T03, a carry into the ticked T02, and a known drift, none of them in the tree
     put(&d, "claims-carried.jsonl", "{\"task\": \"T03\", \"keys\": [\"on-staging\"]}\n{\"task\": \"T02\", \"keys\": [\"ticked\"]}\n");
     put(
         &root,
-        "specs/406-other/gm-review.jsonl",
+        "specs/open/features/406-other/gm-review.jsonl",
         "{\"kind\": \"known-drift\", \"claim\": \"k#c\"}\n",
     );
     git(&root, &["add", "-A"]);
@@ -609,7 +644,7 @@ fn a_carry_and_a_known_drift_on_staging_answer_the_gate() {
 #[test]
 fn carry_keys_files_a_new_box_and_its_row() {
     let root = filing("claims-carry-keys");
-    let d = root.join("specs/405-claims");
+    let d = root.join("specs/open/features/405-claims");
     let said = crate::claims::carry_keys(&d, "", &["k#c".to_owned()], "").unwrap();
     assert!(said.contains("T04"), "{said}");
     assert_eq!(
@@ -662,15 +697,23 @@ fn a_feature_in_the_new_layout_is_globbed_and_its_known_drifts_read() {
 #[test]
 fn a_finding_is_carried_into_a_task_s_own_file() {
     let root = fixture("claims-carry-own-file");
-    let d = root.join("specs/405-claims");
+    let d = root.join("specs/open/features/405-claims");
     let own = |id: &str| format!("---\nid: F405.{id}\ntitle: fix it [lands-open]\n---\n\nWhy.\n");
-    put(&root, "specs/405-claims/tasks/F405.T05.md", &own("T05"));
     put(
         &root,
-        "specs/405-claims/tasks/closed/F405.T06.md",
+        "specs/open/features/405-claims/tasks/F405.T05.md",
+        &own("T05"),
+    );
+    put(
+        &root,
+        "specs/open/features/405-claims/tasks/closed/F405.T06.md",
         &own("T06"),
     );
-    put(&root, "specs/405-claims/tasks/F405.T07.md", "no header\n");
+    put(
+        &root,
+        "specs/open/features/405-claims/tasks/F405.T07.md",
+        "no header\n",
+    );
     let said = file_keys(&d, "T05", &["a".into(), "b".into()], "").unwrap();
     assert!(said.contains("commit tasks/F405.T05.md and"), "{said}");
     let text = std::fs::read_to_string(d.join("tasks/F405.T05.md")).unwrap();
@@ -688,8 +731,12 @@ fn a_finding_is_carried_into_a_task_s_own_file() {
 #[test]
 fn a_new_carry_is_a_file_under_the_next_free_id() {
     let root = fixture("claims-carry-new-file");
-    let d = root.join("specs/405-claims");
-    put(&root, "specs/405-claims/tasks.md", "- [ ] T7 x\n");
+    let d = root.join("specs/open/features/405-claims");
+    put(
+        &root,
+        "specs/open/features/405-claims/tasks.md",
+        "- [ ] T7 x\n",
+    );
     let said = file_keys(&d, "", &["a".into(), "b".into()], "ask:r").unwrap();
     let named = "filed into 405-claims T08; commit tasks/F405.T08.md and";
     assert!(said.contains(named), "{said}");
@@ -704,7 +751,7 @@ fn a_new_carry_is_a_file_under_the_next_free_id() {
     let said = file_keys(&d, "", &["c".into()], "").unwrap();
     assert!(said.contains("405-claims T12;"), "{said}");
     // the standalone tasks' home
-    let own = "---\nid: S3\ntitle: x\n---\n";
+    let own = "---\nid: S3\ntitle: x\ntype: Lane\n---\n";
     put(&root, "specs/open/standalone-tasks/S3.md", own);
     let home = root.join("specs/open/standalone-tasks");
     let said = file_keys(&home, "", &["d".into()], "").unwrap();

@@ -12,7 +12,8 @@ const TASKS: &str = "# Tasks\n\n- [ ] T01 x\n- [ ] T02 y\n";
 
 fn review(root: &std::path::Path) -> Value {
     serde_json::from_str(
-        &l7r_records::features::review_record::text(&root.join("specs/999-x")).unwrap(),
+        &l7r_records::features::review_record::text(&root.join("specs/open/features/999-x"))
+            .unwrap(),
     )
     .unwrap()
 }
@@ -21,8 +22,8 @@ fn review(root: &std::path::Path) -> Value {
 fn an_accept_on_one_task_s_round_names_that_task_s_blocks_and_verdict() {
     let root = clone_at("plan-task");
     python_tools(&root);
-    std::fs::write(root.join("specs/999-x/plan.md"), PLAN).unwrap();
-    std::fs::write(root.join("specs/999-x/tasks.md"), TASKS).unwrap();
+    std::fs::write(root.join("specs/open/features/999-x/plan.md"), PLAN).unwrap();
+    std::fs::write(root.join("specs/open/features/999-x/tasks.md"), TASKS).unwrap();
     owe(
         &root,
         &json!({"ask:999-T01-third-round": {"kind": "ask", "unit": "", "feature": "999-x", "t": 1, "review": "plan", "detail": "why"}}),
@@ -53,8 +54,8 @@ fn an_accept_on_one_task_s_round_names_that_task_s_blocks_and_verdict() {
 fn a_batch_s_plan_accept_stands_as_that_review_s_verdict() {
     let root = clone_at("plan-batch");
     python_tools(&root);
-    std::fs::write(root.join("specs/999-x/plan.md"), PLAN).unwrap();
-    std::fs::write(root.join("specs/999-x/tasks.md"), TASKS).unwrap();
+    std::fs::write(root.join("specs/open/features/999-x/plan.md"), PLAN).unwrap();
+    std::fs::write(root.join("specs/open/features/999-x/tasks.md"), TASKS).unwrap();
     owe(
         &root,
         &json!({
@@ -63,12 +64,12 @@ fn a_batch_s_plan_accept_stands_as_that_review_s_verdict() {
         }),
     );
     std::fs::write(
-        root.join("specs/999-x/plan-done.md"),
+        root.join("specs/open/features/999-x/plan-done.md"),
         "# done\n\n## T05 z\n\ndone\n",
     )
     .unwrap();
     std::fs::write(
-        root.join("specs/999-x/tasks-done.md"),
+        root.join("specs/open/features/999-x/tasks-done.md"),
         "# Done\n\n- [x] T05 z\n",
     )
     .unwrap();
@@ -100,8 +101,12 @@ fn a_process_fault_on_an_unwritten_section_s_round_records_no_verdict() {
     let root = clone_at("plan-stub");
     python_tools(&root);
     let [_, stub, ..] = crate::plan::template::stubs("T02");
-    std::fs::write(root.join("specs/999-x/plan.md"), format!("# p\n\n{stub}")).unwrap();
-    std::fs::write(root.join("specs/999-x/tasks.md"), TASKS).unwrap();
+    std::fs::write(
+        root.join("specs/open/features/999-x/plan.md"),
+        format!("# p\n\n{stub}"),
+    )
+    .unwrap();
+    std::fs::write(root.join("specs/open/features/999-x/tasks.md"), TASKS).unwrap();
     let trigger = "round:spec-fidelity|plan:999-x#T02@3";
     owe(
         &root,
@@ -117,7 +122,7 @@ fn a_process_fault_on_an_unwritten_section_s_round_records_no_verdict() {
     let line =
         "arbiter-ruled: no verdict recorded - T02's section is still the `make task-add` template";
     assert!(said.stdout.contains(line), "{}", said.stdout);
-    let path = l7r_records::features::review_record::path(&root.join("specs/999-x"));
+    let path = l7r_records::features::review_record::path(&root.join("specs/open/features/999-x"));
     assert!(
         !path.exists()
             || review(&root)

@@ -12,14 +12,17 @@ fn a_further_successor_is_claimed_through_the_gate() {
     let dir = TempDir::new("task-move-claim");
     let root = dir.join("repo");
     let gate = root.join("scripts/gates/l7r-gate.sh");
-    put(&gate, "#!/bin/sh\n[ \"$3\" = none ] && { echo nothing >&2; exit 2; }\nmkdir -p \"specs/9100-$3\"\n");
+    put(&gate, "#!/bin/sh\n[ \"$3\" = none ] && { echo nothing >&2; exit 2; }\nmkdir -p \"specs/open/features/9100-$3\"\n");
     std::process::Command::new("chmod")
         .arg("+x")
         .arg(&gate)
         .status()
         .unwrap();
     std::fs::create_dir_all(root.join("specs")).unwrap();
-    assert_eq!(claim_in(&root, "z-3").unwrap(), root.join("specs/9100-z-3"));
+    assert_eq!(
+        claim_in(&root, "z-3").unwrap(),
+        root.join("specs/open/features/9100-z-3")
+    );
     assert!(claim_in(&root, "none")
         .unwrap_err()
         .contains("made no directory: nothing"));

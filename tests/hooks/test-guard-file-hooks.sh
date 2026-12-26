@@ -74,7 +74,7 @@ check ok "$ROOT/rust/guard/src/guards/tests.rs"
 check ok "$ROOT/l7r/diagram/hamletgen/ways.py"
 check ok "$ROOT/tests/test_invocation.py"
 check ok "$ROOT/CLAUDE.md"
-check ok "$ROOT/specs/127-gated-make-commands/spec.md"
+check ok "$ROOT/specs/open/features/127-gated-make-commands/spec.md"
 
 echo
 echo "3. THE ESCAPE WORKS, and puts the intent in the diff"
@@ -100,7 +100,7 @@ echo "5. A RECIPE COMMENT THAT WOULD RUN IS REFUSED (feature 212)"
 TAB=$(printf '\t')
 # Against a Makefile below the root: every Makefile is checked for hazards, and only the root one also takes no marker (section 8).
 hazard() { # label, expected, new_string (Edit)
-  local rc; rc=$(run "$ROOT/specs/001-x/Makefile" "$3" Edit)
+  local rc; rc=$(run "$ROOT/specs/open/features/001-x/Makefile" "$3" Edit)
   if { [ "$2" = ok ] && [ "$rc" -eq 0 ]; } || { [ "$2" = blocked ] && [ "$rc" -ne 0 ]; }; then
     echo "  ok      $1"; PASS=$((PASS+1))
   else echo "  FAIL    $1 (expected $2, rc=$rc)"; sed 's/^/          /' "$HOOK_ERR" | head -3; FAIL=$((FAIL+1)); fi
@@ -141,7 +141,7 @@ if seen ctx -q "GUARD_EDIT_OK" && seen ctx -q 'make guard-edit FILE=' \
   echo "  ok      another guard's Read keeps the generic context"; PASS=$((PASS+1))
 else echo "  FAIL    the generic Read context changed: $ctx"; FAIL=$((FAIL+1)); fi
 # GUARD_EDIT_OK: feature 329 - the project Makefile is the one at the repository root; a Makefile below it is not the guard
-ctx=$(ev "$ROOT/specs/001-x/Makefile" "" "Read" | "$HOOK" pretool 2>/dev/null)
+ctx=$(ev "$ROOT/specs/open/features/001-x/Makefile" "" "Read" | "$HOOK" pretool 2>/dev/null)
 if [ -z "$ctx" ]; then echo "  ok      a Makefile below the root is not the guard file"; PASS=$((PASS+1))
 else echo "  FAIL    a Makefile below the root was treated as the guard file: $ctx"; FAIL=$((FAIL+1)); fi
 

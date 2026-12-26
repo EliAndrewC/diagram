@@ -8,8 +8,11 @@ use super::super::tests::{fx, has, tool, Fx, NOTE, TASKS};
 
 // The landing of T1.
 fn land(fx: &Fx) -> Result<i32, String> {
-    fx.land
-        .land(&fx.root.join("specs/449-x"), &["T1".to_owned()], NOTE)
+    fx.land.land(
+        &fx.root.join("specs/open/features/449-x"),
+        &["T1".to_owned()],
+        NOTE,
+    )
 }
 
 // The clone as the landing left it: `git status --porcelain` (trimmed), the staged names, tasks.md and the commits since origin/main.
@@ -17,7 +20,7 @@ fn left(fx: &Fx) -> (String, String, String, String) {
     (
         git(&fx.root, &["status", "--porcelain"]),
         git(&fx.root, &["diff", "--cached", "--name-only"]),
-        std::fs::read_to_string(fx.root.join("specs/449-x/tasks.md")).unwrap(),
+        std::fs::read_to_string(fx.root.join("specs/open/features/449-x/tasks.md")).unwrap(),
         fx.subjects(),
     )
 }
@@ -53,7 +56,7 @@ fn a_writer_arriving_after_the_claims_wait_is_refused_before_the_push() {
     // the push step itself, a writer's file there since the wait found the tree clean: refused before the push
     let fx = fx("writers-push-step");
     put(&fx.root, "foreign.rs", "x");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     assert_eq!(
         fx.land
             .push(&[super::super::Group::one(&d, &["T1".to_owned()])]),
@@ -149,7 +152,11 @@ fn a_builders_worktree_bears_on_nothing() {
         &fx.root,
         &["worktree", "add", "-q", "--detach", &wt.to_string_lossy()],
     );
-    put(&wt, "specs/449-x/tasks.md", "the builder's edit\n");
+    put(
+        &wt,
+        "specs/open/features/449-x/tasks.md",
+        "the builder's edit\n",
+    );
     put(&wt, "new.rs", "x");
     put(
         &fx.root.join(".git/l7r-handoffs"),
@@ -160,7 +167,7 @@ fn a_builders_worktree_bears_on_nothing() {
     has(&fx.said().0, "land: T1 landed, nothing ticked");
     assert_eq!(left(&fx).0, "");
     assert_eq!(
-        std::fs::read_to_string(wt.join("specs/449-x/tasks.md")).unwrap(),
+        std::fs::read_to_string(wt.join("specs/open/features/449-x/tasks.md")).unwrap(),
         "the builder's edit\n"
     );
 }

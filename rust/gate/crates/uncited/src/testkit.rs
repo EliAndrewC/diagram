@@ -30,15 +30,22 @@ impl W {
         &self.w.home
     }
 
+    // The path of `rel`, a feature's file where the feature now stands, as the code under test reads it.
+    fn at(&self, rel: &str) -> std::path::PathBuf {
+        self.w
+            .root
+            .join(l7r_gate_core::spec_dir::found(&self.w.root, rel))
+    }
+
     pub fn put(&self, rel: &str, text: &str) {
-        let p = self.w.root.join(rel);
+        let p = self.at(rel);
         std::fs::create_dir_all(p.parent().unwrap()).unwrap();
         std::fs::write(p, text).unwrap();
     }
 
     // A file's text under the root, "" where it is missing.
     pub fn read(&self, rel: &str) -> String {
-        std::fs::read_to_string(self.w.root.join(rel)).unwrap_or_default()
+        std::fs::read_to_string(self.at(rel)).unwrap_or_default()
     }
 
     // A page in the cache, saved long ago, from `origin`.

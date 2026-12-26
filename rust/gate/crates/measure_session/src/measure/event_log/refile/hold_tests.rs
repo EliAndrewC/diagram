@@ -39,11 +39,11 @@ fn phase(tree: &str, t0: &str, step: &str, task: Option<&str>, fallback: bool) -
 
 fn world(d: &Path) {
     put(
-        &d.join("specs/451-a/tasks.md"),
+        &d.join("specs/open/features/451-a/tasks.md"),
         "- [ ] T285 x\n- [ ] T274 y\n",
     );
     put(
-        &d.join("specs/461-b/tasks.md"),
+        &d.join("specs/open/features/461-b/tasks.md"),
         "- [ ] T08 x\n- [ ] T43 y\n- [ ] T44 z\n",
     );
     put(

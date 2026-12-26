@@ -79,6 +79,7 @@ use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_os::log;
 use l7r_os::session::Session;
+use l7r_records::features::lookup::read;
 use l7r_tree_walk::tree::realpath;
 
 pub const GUARD: Guard = Guard {
@@ -589,7 +590,7 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
     let escape = escape(shell);
     match rule {
         Rule::Spec => {
-            let dir = rel.split('/').nth(1).unwrap_or_default();
+            let dir = read(rel).map_or("", |r| r.unit.name());
             let feature = dir.split('-').next().unwrap_or_default();
             format!(
                 "BLOCKED: {rel} - a spec or plan is drafted by an agent, not by the coordinating session: an \

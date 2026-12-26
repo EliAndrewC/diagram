@@ -45,7 +45,7 @@ fn other_writer() -> impl Fn(&Path) {
 
 // `text` at the end of the feature's `file` in the tree `at`, the file made where it is missing.
 fn appended(at: &Path, file: &str, text: &[u8]) {
-    let path = at.join("specs/9001-x").join(file);
+    let path = at.join("specs/open/features/9001-x").join(file);
     let mut was = std::fs::read(&path).unwrap_or_default();
     was.extend_from_slice(text);
     std::fs::write(&path, was).unwrap();
@@ -120,7 +120,7 @@ fn a_filing_that_cannot_take_the_lock_writes_nothing() {
     let before = bytes(&root);
     let lock = lock_of(&root);
     dir.held_lock(0, usize::MAX, || {});
-    let env = crate::tests::env_of(&[("L7R_TASK_ADD_LOCK_WAIT", "0.05")]);
+    let env = super::env_of(&[("L7R_TASK_ADD_LOCK_WAIT", "0.05")]);
     let refused = super::super::cli_with(&words(&["9001"]), &root, "a line", &env);
     assert_eq!(refused.code, 2, "{}", refused.stderr);
     assert!(
@@ -150,7 +150,7 @@ fn a_filing_that_cannot_take_the_lock_writes_nothing() {
 #[test]
 fn a_withdrawal_of_a_file_another_edited_or_removed_raises() {
     let (_dir, root) = quick_repo("task-add-own-gone");
-    let own = "specs/9001-x/tasks/F9001.T10.md";
+    let own = "specs/open/features/9001-x/tasks/F9001.T10.md";
     one_check("edited", move |at| {
         let text = std::fs::read_to_string(at.join(own)).unwrap();
         std::fs::write(at.join(own), text + "another writer's line\n").unwrap();
@@ -162,7 +162,7 @@ fn a_withdrawal_of_a_file_another_edited_or_removed_raises() {
     assert!(edited.stderr.contains(why), "{}", edited.stderr);
     let left = std::fs::read_to_string(root.join(own)).unwrap();
     assert!(left.ends_with("another writer's line\n"), "{left}");
-    let next = "specs/9001-x/tasks/F9001.T11.md";
+    let next = "specs/open/features/9001-x/tasks/F9001.T11.md";
     one_check("removed", move |at| {
         let _ = std::fs::remove_file(at.join(next));
         (1, String::new())
@@ -186,7 +186,12 @@ fn a_tree_outside_git_locks_in_its_own_git_directory() {
     let outside = l7r_gate_core::codeid::common_git_dir(&root).is_none();
     assert!(outside, "the scratch is inside a repository");
     one_check("true", |_| (0, String::new()));
-    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [x] T01 done\n",
+    );
+    super::own_file::put_lists(&root);
     let filed = cli(&words(&["9001"]), &root, "a line");
     assert_eq!(filed.code, 0, "{}", filed.stderr);
     assert!(root.join(".git/task-add-9001-x.lock").is_file());
@@ -210,12 +215,18 @@ fn two_worktrees_never_take_one_id() {
     let second = cli(&words(&["9001"]), &other, "the second tree's");
     assert!(second.stdout.contains("T11 filed"), "{}", second.stdout);
     // the reservation of a filing withdrawn is given back, and one main holds counts though no file of this tree has it
-    super::super::id::release(&root.join("specs/9001-x"), "T11");
-    assert_eq!(next_id(&root.join("specs/9001-x")).unwrap(), "T11");
+    super::super::id::release(&root.join("specs/open/features/9001-x"), "T11");
+    assert_eq!(
+        next_id(&root.join("specs/open/features/9001-x")).unwrap(),
+        "T11"
+    );
     std::fs::remove_file(common_of(&root).join(super::super::RESERVED)).unwrap();
     landed(&root);
-    std::fs::remove_file(other.join("specs/9001-x/tasks/F9001.T11.md")).unwrap();
-    assert_eq!(next_id(&other.join("specs/9001-x")).unwrap(), "T11");
+    std::fs::remove_file(other.join("specs/open/features/9001-x/tasks/F9001.T11.md")).unwrap();
+    assert_eq!(
+        next_id(&other.join("specs/open/features/9001-x")).unwrap(),
+        "T11"
+    );
 }
 
 // A worktree that git does not answer for (its `.git` a FILE, and git failing or not started) still locks and reserves in the one
@@ -250,7 +261,8 @@ fn a_tree_outside_git_reserves_nothing_and_an_unwritable_reservation_is_named() 
     assert_eq!(super::super::id::reserve(&outside, "T1"), Ok(()));
     super::super::id::release(&outside, "T1");
     std::fs::create_dir_all(common_of(&root).join(super::super::RESERVED)).unwrap();
-    let refused = super::super::id::reserve(&root.join("specs/9001-x"), "T1").unwrap_err();
+    let refused =
+        super::super::id::reserve(&root.join("specs/open/features/9001-x"), "T1").unwrap_err();
     assert!(refused.contains(super::super::RESERVED), "{refused}");
 }
 
@@ -261,14 +273,18 @@ fn a_tree_outside_git_reserves_nothing_and_an_unwritable_reservation_is_named() 
 #[test]
 fn the_next_id_is_past_staging_s_and_develop_s_ids() {
     let (_dir, root) = quick_repo("task-add-staging");
-    let d = root.join("specs/9001-x");
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 a\n");
+    let d = root.join("specs/open/features/9001-x");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [ ] T01 a\n",
+    );
     landed(&root);
     // the fixture's plan.md holds T09: the tree and main alone give T10
     assert_eq!(next_id(&d).unwrap(), "T10");
     let on = |branch: &str, tasks: &str| {
         crate::git(&root, &["checkout", "-q", "-b", branch]);
-        put(&root, "specs/9001-x/tasks.md", tasks);
+        put(&root, "specs/open/features/9001-x/tasks.md", tasks);
         crate::git(&root, &["commit", "-qam", branch]);
         crate::git(&root, &["checkout", "-q", "main"]);
     };

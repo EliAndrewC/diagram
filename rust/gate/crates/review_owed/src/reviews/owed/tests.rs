@@ -420,24 +420,25 @@ fn a_feature_declares_its_occasions() {
         .unwrap();
     assert_eq!(
         well.occasion,
-        "declared glyph-redrawn (specs/900-x): redrawn; moved"
+        "declared glyph-redrawn (specs/open/features/900-x): redrawn; moved"
     );
     assert_eq!(
         problems,
         [
             // a map the pool does not hold owes no unit
-            "`- placement-changed: well on nowhere` (specs/900-x) names `nowhere`, no pool map or sheet - the closest: m, s; write it \
+            "`- placement-changed: well on nowhere` (specs/open/features/900-x) names `nowhere`, no pool map or sheet - the closest: m, s; write it \
              `- placement-changed: <element>` or `- placement-changed: <element> on <map>`, the element a class the map draws, the map \
              its folder's name",
             // an element no current drawing holds owes no unit
-            "`- glyph-redrawn: ghost` (specs/900-x) names `ghost`, which no pool map or sheet draws - the closest drawn kinds: gate, \
+            "`- glyph-redrawn: ghost` (specs/open/features/900-x) names `ghost`, which no pool map or sheet draws - the closest drawn kinds: gate, \
              well; write the element as the drawing names it, or `- none: <why>` where nothing drawn is re-placed or redrawn",
-            "specs/900-x: unknown occasion 'bogus' (one of glyph-redrawn, placement-changed, new-form, new-tier, layout-revised, new-program, gm-fix, none)",
+            "specs/open/features/900-x: unknown occasion 'bogus' (one of glyph-redrawn, placement-changed, new-form, new-tier, layout-revised, new-program, gm-fix, none)",
         ]
     );
     let ruled = ruling("d", &units, &problems);
-    assert!(ruled
-        .starts_with("owed against d: settlement-review:m on m (declared new-form (specs/900-x))"));
+    assert!(ruled.starts_with(
+        "owed against d: settlement-review:m on m (declared new-form (specs/open/features/900-x))"
+    ));
     assert!(ruled.contains("glyph-check:well on m (") && ruled.contains(" | PROBLEMS: "));
     assert_eq!(
         ruling("d", &[], &[]),
@@ -448,13 +449,13 @@ fn a_feature_declares_its_occasions() {
     gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     put(
         &r,
-        "specs/900-x/tasks.md",
+        "specs/open/features/900-x/tasks.md",
         &(OCCASIONS.to_owned() + "\n## Occasions\n\n- gm-fix: other\n"),
     );
     assert!(owed_slugs(&r).is_empty());
     put(
         &r,
-        "specs/900-x/tasks.md",
+        "specs/open/features/900-x/tasks.md",
         &OCCASIONS.replace("- gm-fix: m", "- gm-fix: m - again"),
     );
     assert_eq!(owed_slugs(&r), ["fix-check--m"]);
@@ -483,27 +484,34 @@ fn the_active_features_are_the_open_pointer_and_the_touched_unlanded_ones() {
         "901-landed",
         "- [x] T1\n\n## Occasions\n\n- gm-fix: m\n",
     );
-    put(&r, "specs/903-notasks/x.md", "x");
+    put(&r, "specs/open/features/903-notasks/x.md", "x");
     commit(&r, "features");
     gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     put(
         &r,
-        "specs/902-open/tasks.md",
+        "specs/open/features/902-open/tasks.md",
         "- [ ] T1\n\n## Occasions\n\n- gm-fix: m - open\n",
     );
     // the pointer names a closed feature, a later record written into its folder is no work of it
-    put(&r, "specs/901-landed/note.md", "a later record\n");
-    put(&r, "specs/902-open/note.md", "x\n");
-    put(&r, "specs/903-notasks/y.md", "x\n");
+    put(
+        &r,
+        "specs/open/features/901-landed/note.md",
+        "a later record\n",
+    );
+    put(&r, "specs/open/features/902-open/note.md", "x\n");
+    put(&r, "specs/open/features/903-notasks/y.md", "x\n");
     put(&r, "specs/top.md", "x\n");
     commit(&r, "touch");
     let (_, units, _) = all_owed(&r);
     assert_eq!(slugs(&units), ["fix-check--m"]);
-    assert_eq!(units[0].occasion, "declared gm-fix (specs/902-open): open");
+    assert_eq!(
+        units[0].occasion,
+        "declared gm-fix (specs/open/features/902-open): open"
+    );
     // the pointer, open, declares; a pointer that is not JSON names none
     put(
         &r,
-        "specs/901-landed/tasks.md",
+        "specs/open/features/901-landed/tasks.md",
         "- [ ] T2\n\n## Occasions\n\n- new-tier: m\n",
     );
     assert_eq!(owed_slugs(&r).len(), 2);

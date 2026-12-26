@@ -292,15 +292,15 @@ fn world(tag: &str, policy: &str) -> (TempDir, PathBuf) {
     std::fs::create_dir_all(&clone).unwrap();
     crate::testkit::git(&clone, &["init", "-q"]);
     put(
-        &clone.join("specs/461-landing-lane/tasks.md"),
+        &clone.join("specs/open/features/461-landing-lane/tasks.md"),
         "- [x] T09 landed\n- [ ] T76 held by a tree\n- [ ] T81 phase 3, its policy\n- [ ] T82 [bugfix] phase 3, a defect\n- [ ] T83 built, its carry owed\n- [ ] GM the GM's box\n",
     );
     put(
-        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
         "- [ ] T533 disk\n- [ ] T301 disk\n- [ ] T550 [perf] faster\n",
     );
     put(
-        &clone.join("specs/462-efficiency-backlog/spec.md"),
+        &clone.join("specs/open/features/462-efficiency-backlog/spec.md"),
         OPEN_SPEC,
     );
     let pool = r#"{"trees": [{"tree": "<C>/.worktrees/b0", "feature": "461", "tasks": ["T76"], "since": ""}, {"tree": "<C>/.worktrees/b1", "feature": "", "tasks": [], "since": ""}]}"#;
@@ -346,13 +346,13 @@ fn world(tag: &str, policy: &str) -> (TempDir, PathBuf) {
 pub(super) fn sweep_world() -> (TempDir, PathBuf) {
     let (dir, clone) = world("sweep", &format!("462 all{WORDS}\n"));
     answered(&clone);
-    let of = clone.join("specs/462-efficiency-backlog");
+    let of = clone.join("specs/open/features/462-efficiency-backlog");
     put(
         &of.join("tasks.md"),
         "- [ ] T1 rust/guard/shared/lane/src/a.rs\n- [ ] T2 rust/guard/shared/lane/src/b.rs\n- [ ] T3 rust/guard/shared/text/src/c.rs\n- [ ] T4 one, docs/a.md\n- [ ] T5 two, docs/a.md\n",
     );
     put(
-        &clone.join("specs/461-landing-lane/tasks.md"),
+        &clone.join("specs/open/features/461-landing-lane/tasks.md"),
         "- [x] T09 landed\n",
     );
     (dir, clone)
@@ -415,10 +415,13 @@ fn the_one_reader_ranks_the_clone_s_work_by_its_record() {
 fn a_repair_is_classed_by_its_own_task_s_box() {
     let (_dir, clone) = world("repair-class", "");
     put(
-        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
         "- [ ] T533 disk\n- [ ] T301 [perf] disk, faster\n",
     );
-    put(&clone.join("specs/462-efficiency-backlog/plan.md"), "");
+    put(
+        &clone.join("specs/open/features/462-efficiency-backlog/plan.md"),
+        "",
+    );
     let r = ranked(&clone, "");
     assert_eq!(
         names(&r.work)[..2],
@@ -464,7 +467,7 @@ fn a_floor_not_met_names_its_unlisted_tasks_and_a_mechanism_is_listed_build_half
     let (_dir, clone) = world("floor", &format!("461 floor 2{WORDS}\n"));
     answered(&clone);
     put(
-        &clone.join("specs/461-landing-lane/tasks.md"),
+        &clone.join("specs/open/features/461-landing-lane/tasks.md"),
         "- [x] T09 landed\n- [ ] T81 a new guard, its policy\n",
     );
     let r = ranked(&clone, "");
@@ -488,7 +491,7 @@ fn a_floor_not_met_names_its_unlisted_tasks_and_a_mechanism_is_listed_build_half
 fn an_unlisted_measurement_is_offered_as_a_measurement_with_its_things_measured() {
     let (_dir, clone) = world("measure", &format!("461 floor 2{WORDS}\n"));
     put(
-        &clone.join("specs/461-landing-lane/tasks.md"),
+        &clone.join("specs/open/features/461-landing-lane/tasks.md"),
         "- [x] T09 landed\n- [ ] T81 trace the builds: which ran, whether each takes a slot, and what a fifth tree adds\n- [ ] T82 the same builds' slot, fixed\n",
     );
     let r = ranked(&clone, "");
@@ -508,15 +511,15 @@ fn an_unlisted_measurement_is_offered_as_a_measurement_with_its_things_measured(
 fn an_unlisted_task_that_cannot_start_is_never_the_pick() {
     let (_dir, clone) = world("waits", &format!("461 all{WORDS}\n"));
     put(
-        &clone.join("specs/461-landing-lane/tasks.md"),
+        &clone.join("specs/open/features/461-landing-lane/tasks.md"),
         "- [ ] T81 can start\n- [ ] T84 (waits: T81 lands) its wait\n- [ ] T85 after T81, its order\n- [ ] T86 it lands before T87\n- [ ] T87 waits on T86's landing\n- [ ] T88 a question for the GM\n- [ ] T89 a ruling holds it\n- [ ] T90 [perf] (waits: T81 lands) a class task waits too\n",
     );
     put(
-        &clone.join("specs/461-landing-lane/gm-review.jsonl"),
+        &clone.join("specs/open/features/461-landing-lane/gm-review.jsonl"),
         "{\"kind\": \"question\", \"status\": \"owed\", \"question\": \"may it go? (T88)\"}\n",
     );
     put(
-        &clone.join("specs/461-landing-lane/arbiter.jsonl"),
+        &clone.join("specs/open/features/461-landing-lane/arbiter.jsonl"),
         "{\"trigger\": \"ask:set-down-461-x\", \"ruling\": \"continue\", \"utc\": \"2026-11-28T00:00:00Z\", \"what\": \"go on; do not start T89\"}\n",
     );
     let r = ranked(&clone, "");
@@ -530,12 +533,12 @@ fn an_unlisted_task_that_cannot_start_is_never_the_pick() {
     assert_eq!(unlisted(&r), ["461 T81", "461 T86"]);
     // a ruling that holds the feature's new work names none of its tasks
     put(
-        &clone.join("specs/461-landing-lane/arbiter.jsonl"),
+        &clone.join("specs/open/features/461-landing-lane/arbiter.jsonl"),
         "{\"trigger\": \"ask:set-down-461-y\", \"ruling\": \"accept\", \"utc\": \"2026-11-28T00:00:00Z\", \"what\": \"461 starts no new task\"}\n",
     );
     assert!(unlisted(&ranked(&clone, "")).is_empty());
     // its question answered, the task can start
-    std::fs::remove_file(clone.join("specs/461-landing-lane/arbiter.jsonl")).unwrap();
+    std::fs::remove_file(clone.join("specs/open/features/461-landing-lane/arbiter.jsonl")).unwrap();
     let common = clone.join(".git");
     l7r_records::gm_questions::close(&common, "461#0", "answered", &[], "t").unwrap();
     assert!(unlisted(&ranked(&clone, "")).contains(&"461 T88".to_owned()));
@@ -547,7 +550,7 @@ fn a_wait_clause_naming_several_tasks_holds_until_the_last_lands() {
     let (_dir, clone) = world("waits-several", &format!("461 all{WORDS}\n"));
     let offered = |t37: &str, t38: &str, t39: &str| -> Vec<String> {
         put(
-            &clone.join("specs/461-landing-lane/tasks.md"),
+            &clone.join("specs/open/features/461-landing-lane/tasks.md"),
             &format!("- [{t37}] T37 the types\n- [{t38}] T38 (waits: T37 lands) one\n- [{t39}] T39 (waits: T37 lands) two\n- [ ] T40 [kind: docs/tooling] (waits: T38, T39 land) both\n- [ ] T41 (waits: T37 and T39 land) by a word\n- [ ] T42 (waits: T37-T38, T40, and T41 land) a range among them\n"),
         );
         let r = ranked(&clone, "");
@@ -577,11 +580,11 @@ fn idle_of(v: crate::builder_queue::Verdict) -> Option<crate::builder_queue::Idl
 fn case(tag: &str) -> (TempDir, PathBuf) {
     let (dir, clone) = world(tag, &format!("461 all{WORDS}\n"));
     put(
-        &clone.join("specs/461-landing-lane/tasks.md"),
+        &clone.join("specs/open/features/461-landing-lane/tasks.md"),
         "- [x] T09 landed\n- [ ] T76 held by a tree\n- [ ] T81 phase 3, its policy\n- [ ] T82 phase 3, its wiring\n",
     );
     put(
-        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
         "- [ ] T533 disk\n- [ ] T301 disk\n",
     );
     std::fs::create_dir_all(clone.join(".worktrees/b1")).unwrap();
@@ -645,7 +648,7 @@ fn a_departure_is_work_ranked_below_the_pick_by_class_or_form_and_never_by_a_tie
     // a class task outranks a feature's form: a perf box of 462 is no departure from 461's `all`, and 461's work departs from it
     record(&clone, &format!("461 all{WORDS}\n"));
     put(
-        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
         "- [ ] T533 [perf] disk, faster\n- [ ] T301 [bugfix] disk\n- [ ] T534 [perf] more disk\n",
     );
     let r = ranked(&clone, "");
@@ -699,7 +702,10 @@ fn the_stop_guard_passes_over_the_work_a_sched_ok_line_names() {
 #[test]
 fn an_open_feature_with_no_live_start_names_its_class_work_to_every_caller() {
     let (_dir, clone) = world("open-unstarted", "");
-    put(&clone.join("specs/461-landing-lane/spec.md"), OPEN_SPEC);
+    put(
+        &clone.join("specs/open/features/461-landing-lane/spec.md"),
+        OPEN_SPEC,
+    );
     put(
         &clone.join(".git/task-starts.jsonl"),
         "{\"feature\": \"461-landing-lane\", \"task\": \"T107\", \"utc\": \"2026-11-28T11:42:55Z\"}\n{\"unstart\": {\"feature\": \"461-landing-lane\", \"task\": \"T107\"}, \"utc\": \"2026-11-28T12:23:42Z\"}\n",
@@ -812,11 +818,11 @@ fn the_one_reader_names_an_unlisted_blocking_task_first() {
     );
     answered(&clone);
     put(
-        &clone.join("specs/464-develop-to-main-tier/tasks.md"),
+        &clone.join("specs/open/features/464-develop-to-main-tier/tasks.md"),
         "- [x] T01 landed\n- [ ] T113 [bugfix] [blocking] a red review stops the runner\n",
     );
     put(
-        &clone.join("specs/464-develop-to-main-tier/spec.md"),
+        &clone.join("specs/open/features/464-develop-to-main-tier/spec.md"),
         OPEN_SPEC,
     );
     let r = ranked(&clone, "462");
@@ -850,19 +856,28 @@ fn the_handout_of_no_work_is_no_pick_and_nothing_above_it() {
 #[test]
 fn a_ranking_lists_the_specs_directory_once() {
     let t = TempDir::new("dir-of-listed");
-    put(&t.path().join("specs/470-b/tasks.md"), "");
-    put(&t.path().join("specs/470-a/spec.md"), "");
-    put(&t.path().join("specs/471-c/tasks.md"), "");
+    put(&t.path().join("specs/open/features/470-b/tasks.md"), "");
+    put(&t.path().join("specs/open/features/470-a/spec.md"), "");
+    put(&t.path().join("specs/open/features/471-c/tasks.md"), "");
     LISTED.set(0);
     {
         let _scope = super::super::memo::Scope::begin();
-        assert_eq!(dir_of(t.path(), "470"), Some(t.path().join("specs/470-b")));
-        assert_eq!(dir_of(t.path(), "471"), Some(t.path().join("specs/471-c")));
+        assert_eq!(
+            dir_of(t.path(), "470"),
+            Some(t.path().join("specs/open/features/470-b"))
+        );
+        assert_eq!(
+            dir_of(t.path(), "471"),
+            Some(t.path().join("specs/open/features/471-c"))
+        );
         assert_eq!(dir_of(t.path(), "472"), None);
     }
     assert_eq!(LISTED.get(), 1);
-    put(&t.path().join("specs/472-d/tasks.md"), "");
-    assert_eq!(dir_of(t.path(), "472"), Some(t.path().join("specs/472-d")));
+    put(&t.path().join("specs/open/features/472-d/tasks.md"), "");
+    assert_eq!(
+        dir_of(t.path(), "472"),
+        Some(t.path().join("specs/open/features/472-d"))
+    );
     assert_eq!(dir_of(Path::new("/nonexistent-477-t356"), "472"), None);
     assert_eq!(LISTED.get(), 3);
 }

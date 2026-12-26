@@ -21,10 +21,10 @@ struct World {
 impl World {
     fn new(tag: &str) -> Self {
         let d = clone(tag);
-        std::fs::create_dir_all(d.join("specs/451-a")).unwrap();
+        std::fs::create_dir_all(d.join("specs/open/features/451-a")).unwrap();
         std::fs::write(
             d.join(".tooling/feature.json"),
-            r#"{"feature_directory": "specs/451-a"}"#,
+            r#"{"feature_directory": "specs/open/features/451-a"}"#,
         )
         .unwrap();
         std::fs::write(
@@ -122,7 +122,7 @@ fn an_edit_is_booked_to_its_editors_brief_not_the_mark() {
 #[test]
 fn a_page_sessions_edit_is_booked_to_its_brief() {
     let w = World::new("booked-page");
-    let briefs = w.d.join("specs/451-a/briefs");
+    let briefs = w.d.join("specs/open/features/451-a/briefs");
     std::fs::create_dir_all(&briefs).unwrap();
     std::fs::write(
         briefs.join("t05-write.md"),
@@ -142,7 +142,7 @@ fn a_page_sessions_edit_is_booked_to_its_brief() {
     let page = |sid: &'static str| {
         move |k: &str| match k {
             "L7R_PAGE_SESSION" => Some(sid.to_owned()),
-            "L7R_FEATURE_DIRECTORY" => Some("specs/451-a/".to_owned()),
+            "L7R_FEATURE_DIRECTORY" => Some("specs/open/features/451-a/".to_owned()),
             _ => None,
         }
     };
@@ -163,7 +163,7 @@ fn a_page_sessions_edit_is_booked_to_its_brief() {
 #[test]
 fn a_page_sessions_line_is_booked_by_its_session_id() {
     let w = World::new("booked-sid");
-    let briefs = w.d.join("specs/451-a/briefs");
+    let briefs = w.d.join("specs/open/features/451-a/briefs");
     std::fs::create_dir_all(&briefs).unwrap();
     std::fs::write(
         briefs.join("t05a-checks.md"),
@@ -202,7 +202,7 @@ fn a_page_session_brief_names_its_feature_and_task_or_nothing() {
     std::fs::write(
         w.d.join(".git/page-sessions/index.txt"),
         format!(
-            "ps1 /tmp/no/brief.md\nps2 {0}/specs\nps3 {0}/specs/451-a/notes.md\nps4 {0}/specs/451-a/t08-x.md\nps5 {0}/specs/open/features/451-a/t09-x.md\n",
+            "ps1 /tmp/no/brief.md\nps2 {0}/specs\nps3 {0}/specs/open/features/451-a/notes.md\nps4 {0}/specs/open/features/451-a/t08-x.md\nps5 {0}/specs/open/features/451-a/t09-x.md\n",
             w.d.display()
         ),
     )

@@ -11,7 +11,7 @@ use super::{said, world};
 fn a_task_an_open_gm_question_names_is_never_the_next() {
     let (_dir, c, tr) = world("gm-wait", "no");
     std::fs::write(
-        c.join("specs/385-x/tasks.md"),
+        c.join("specs/open/features/385-x/tasks.md"),
         "- [ ] T04 on the GM's answer\n- [ ] T05 five\n- [ ] T06 six\n",
     )
     .unwrap();
@@ -26,11 +26,19 @@ fn a_task_an_open_gm_question_names_is_never_the_next() {
         .collect::<Vec<_>>()
         .join("\n")
     };
-    std::fs::write(c.join("specs/385-x/gm-review.jsonl"), queue("kept")).unwrap();
+    std::fs::write(
+        c.join("specs/open/features/385-x/gm-review.jsonl"),
+        queue("kept"),
+    )
+    .unwrap();
     let text = said(&c, &tr).unwrap();
     let fifth = text.contains("start the next (T05 five: make task-start F=385 T=T05)");
     assert!(fifth, "{text}");
-    std::fs::write(c.join("specs/385-x/gm-review.jsonl"), queue("owed")).unwrap();
+    std::fs::write(
+        c.join("specs/open/features/385-x/gm-review.jsonl"),
+        queue("owed"),
+    )
+    .unwrap();
     let still = said(&c, &tr)
         .unwrap()
         .contains("(T05 five: make task-start F=385 T=T05)");

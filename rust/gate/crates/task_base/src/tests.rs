@@ -68,7 +68,7 @@ fn a_feature_is_found_in_either_layout() {
     assert_eq!(crate::feature_at(&root, "9002"), Ok(moved.clone()));
     assert_eq!(
         crate::feature_at(&root, "9001"),
-        Ok(root.join("specs/9001-x"))
+        Ok(root.join("specs/open/features/9001-x"))
     );
     assert_eq!(crate::place::spec_dir(&root, "9002"), Some(moved.clone()));
     assert_eq!(crate::place::spec_dir(&root, "9002-n"), Some(moved));

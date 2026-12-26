@@ -114,7 +114,7 @@ impl Land {
         let ledger = scratch.join(dir);
         let before = texts(&ledger)?;
         let (at_ledger, ticks) = (path(&ledger), earlier.join(" "));
-        // where the scratch tree holds the feature, in either layout of `specs/`
+        // where the scratch tree holds the feature, open or closed
         let home = l7r_gate_core::spec_dir::rel(scratch, feature);
         let at_records = format!("{home}/ (the records its checks wrote; make land)");
         for first in [

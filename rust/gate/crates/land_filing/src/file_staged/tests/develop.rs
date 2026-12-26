@@ -15,7 +15,7 @@ const AT_DEVELOP: &str =
 
 // A new task's file, its path and its text.
 fn new_task(w: &World, id: &str) -> [String; 1] {
-    let path = format!("specs/451-x/tasks/F451.{id}.md");
+    let path = format!("specs/open/features/451-x/tasks/F451.{id}.md");
     let text = format!("---\nid: F451.{id}\ntitle: filed\nkind: local/tooling\n---\n\nWhy.\n");
     put(&w.root, &path, &text);
     [path]
@@ -83,7 +83,7 @@ fn a_filing_carrying_code_waits_for_the_promotion_and_off_start_base_develop_not
     let said = file(
         &w.root,
         "451: T10 filed with code",
-        &["rust/lib.rs", "specs/451-x/tasks/F451.T10.md"].map(str::to_owned),
+        &["rust/lib.rs", "specs/open/features/451-x/tasks/F451.T10.md"].map(str::to_owned),
         None,
     );
     assert_eq!(said.code, 0, "{}", said.stderr);

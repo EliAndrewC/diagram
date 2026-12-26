@@ -17,12 +17,12 @@ const FIX: &str = "rust/x/src/x.rs";
 fn fixture(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
     let root = clone_at(tag);
     std::fs::write(
-        root.join("specs/999-x/arbiter.jsonl"),
+        root.join("specs/open/features/999-x/arbiter.jsonl"),
         "{\"trigger\": \"ask:e1\", \"fix\": \"open\", \"tooling_fix\": \"e\"}\n",
     )
     .unwrap();
     std::fs::write(
-        root.join("specs/999-x/tasks.md"),
+        root.join("specs/open/features/999-x/tasks.md"),
         "# Tasks\n\n- [ ] T01 a\n- [x] T02 b\n",
     )
     .unwrap();
@@ -48,7 +48,7 @@ fn pending(root: &Path) -> Value {
 
 // The rows of `feature`'s rulings under `root`, oldest first.
 fn rows(root: &Path, feature: &str) -> Vec<Value> {
-    l7r_records::features::rulings::text(&root.join("specs").join(feature))
+    l7r_records::features::rulings::text(&root.join("specs/open/features").join(feature))
         .lines()
         .map(|l| serde_json::from_str(l).unwrap())
         .collect()
@@ -129,7 +129,7 @@ fn a_fix_committed_with_its_task_waits_for_that_landing() {
         r.stdout,
         "arbiter-fix-done: 1 fix(es) pending - ask:e1: each a pending row naming 999 T01, beside its ruling in this tree for its filing onto staging; done where that task's hand-in is (486 T11)\n"
     );
-    assert_eq!(open_fixes(&root.join("specs/999-x")).len(), 1);
+    assert_eq!(open_fixes(&root.join("specs/open/features/999-x")).len(), 1);
     assert_eq!(
         fix_row(&root, "999-x"),
         json!({"fix_of": "ask:e1", "status": "pending", "note": "the fix built here", "test": TEST, "task": "999 T01"})
@@ -183,13 +183,13 @@ fn a_hand_in_pends_a_fix_that_stands_uncommitted_in_its_tree() {
         why.contains("T02 of 999-x is ticked - a hand-in's fix is kept on the open task it builds, its hand-in writing its done row"),
         "{why}"
     );
-    assert_eq!(open_fixes(&root.join("specs/999-x")).len(), 1);
+    assert_eq!(open_fixes(&root.join("specs/open/features/999-x")).len(), 1);
     assert_eq!(
         at_hand_in(&root, "ask:e1", "the fix built here", TEST),
         Ok(())
     );
     // its done row, naming the task, in the tree for the hand-in's commit: the fix is done here, with no entry in the git directory
-    assert!(open_fixes(&root.join("specs/999-x")).is_empty());
+    assert!(open_fixes(&root.join("specs/open/features/999-x")).is_empty());
     let row = json!({"fix_of": "ask:e1", "status": "done", "note": "the fix built here", "test": TEST, "task": "999 T01"});
     assert_eq!(fix_row(&root, "999-x"), row);
     // a rerun after a refused first pass finds its row standing: nothing written twice
@@ -210,14 +210,14 @@ fn across(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
     let root = fixture(tag);
     committed(&root, FIX);
     committed(&root, TEST);
-    std::fs::create_dir_all(root.join("specs/998-y")).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/998-y")).unwrap();
     std::fs::write(
-        root.join("specs/998-y/tasks.md"),
+        root.join("specs/open/features/998-y/tasks.md"),
         "# Tasks\n\n- [ ] T05 open\n",
     )
     .unwrap();
     std::fs::write(
-        root.join("specs/998-y/tasks-done.md"),
+        root.join("specs/open/features/998-y/tasks-done.md"),
         "# Done\n\n- [x] T06 ticked\n",
     )
     .unwrap();
@@ -262,7 +262,7 @@ fn landing_names_another_features_task() {
         (&row["status"], &row["task"]),
         (&json!("pending"), &json!("998 T05"))
     );
-    assert_eq!(open_fixes(&root.join("specs/999-x")).len(), 1);
+    assert_eq!(open_fixes(&root.join("specs/open/features/999-x")).len(), 1);
 }
 
 // `F=` and `LANDING=`'s feature are each resolved to a directory before they are compared, so one feature named by its number in one
@@ -300,7 +300,7 @@ fn a_fix_ruled_with_the_standalone_tasks_is_found_and_so_is_one_of_them() {
         "{\"trigger\": \"ask:s7\", \"fix\": \"open\", \"tooling_fix\": \"e\"}\n",
     )
     .unwrap();
-    let task = "---\nid: S7\ntitle: the fix\n---\n\ntext\n";
+    let task = "---\nid: S7\ntitle: the fix\ntype: Lane\n---\n\ntext\n";
     std::fs::write(home.join("S7.md"), task).unwrap();
     // listed among the open ones
     let none = run(&root, &["fix", "done", "ask:none", "a note here"]);
@@ -323,7 +323,8 @@ fn a_fix_ruled_with_the_standalone_tasks_is_found_and_so_is_one_of_them() {
     // the hand-in finds the fix, and its rerun the row that the first pass left
     at_hand_in(&root, "ask:s7", "the fix built here", TEST).unwrap();
     let named = |row: &Value| (row["fix_of"].clone(), row["task"].clone());
-    let last = rows(&root, "open/standalone-tasks").pop().unwrap();
+    let alone = l7r_records::features::rulings::text(&home);
+    let last: Value = serde_json::from_str(alone.lines().last().unwrap()).unwrap();
     assert_eq!(named(&last), (json!("ask:s7"), json!("999 T01")));
     let settled = "{\"fix_of\": \"ask:s7\", \"status\": \"done\", \"task\": \"999 T01\"}\n";
     std::fs::write(home.join("arbiter.jsonl"), settled).unwrap();
@@ -346,8 +347,8 @@ fn landing_on_a_ticked_task_settles_the_fix_now() {
         r.stdout,
         "arbiter-fix-done: 1 fix(es) settled - ask:e1: 998-y T06 is ticked, its done row written beside its ruling in feature 999\n"
     );
-    assert!(open_fixes(&root.join("specs/999-x")).is_empty());
-    let log = l7r_records::features::rulings::text(&root.join("specs/999-x"));
+    assert!(open_fixes(&root.join("specs/open/features/999-x")).is_empty());
+    let log = l7r_records::features::rulings::text(&root.join("specs/open/features/999-x"));
     let row: Value = serde_json::from_str(log.lines().last().unwrap()).unwrap();
     assert_eq!(row["fix_of"], "ask:e1");
     assert_eq!(row["status"], "done");
@@ -372,10 +373,10 @@ fn pool_of(root: &Path, name: &str) -> PathBuf {
         (".git", format!("gitdir: {}\n", gitdir.display())),
         (
             ".tooling/feature.json",
-            r#"{"feature_directory": "specs/999-x"}"#.to_owned(),
+            r#"{"feature_directory": "specs/open/features/999-x"}"#.to_owned(),
         ),
         (
-            "specs/999-x/tasks.md",
+            "specs/open/features/999-x/tasks.md",
             "# Tasks\n\n- [ ] T01 a\n".to_owned(),
         ),
         (TEST, "fn t() {}\n".to_owned()),
@@ -393,9 +394,9 @@ fn pool_of(root: &Path, name: &str) -> PathBuf {
 #[test]
 fn a_hand_in_finds_a_ruling_held_back_in_the_clone_and_names_its_route() {
     let root = clone_at("landing-held-home");
-    std::fs::create_dir_all(root.join("specs/998-y")).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/998-y")).unwrap();
     std::fs::write(
-        root.join("specs/998-y/arbiter.jsonl"),
+        root.join("specs/open/features/998-y/arbiter.jsonl"),
         "{\"trigger\": \"ask:h1\", \"fix\": \"open\", \"tooling_fix\": \"h\"}\n",
     )
     .unwrap();

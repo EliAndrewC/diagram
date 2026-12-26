@@ -22,7 +22,7 @@ use crate::reply;
 
 pub use in_flight::in_flight;
 
-// Feature `key`'s directory as the queue's commands find it: the clone's, in either layout; else, at `hand-in-base` `staged`, the one
+// Feature `key`'s directory as the queue's commands find it: the clone's, open or closed; else, at `hand-in-base` `staged`, the one
 // `staging` holds, named under the clone though the clone lacks it. Read from
 // the clone alone, a feature filed onto `staging` would be refused as having no directory until main held it.
 fn dir_of(p: &Pool, key: &str) -> Result<PathBuf, String> {

@@ -124,7 +124,7 @@ fn a_queue_continues_retries_plans_and_stops_on_a_refusal() {
         command: String::new(),
     };
     let c = ctx(&w.root, &esc);
-    let a = format!("{}/specs/1-x/briefs/w.md", w.root);
+    let a = format!("{}/specs/open/features/1-x/briefs/w.md", w.root);
     put(
         Path::new(&a),
         &write_brief(1).replace("Blocks: none", "Blocks: 449 T2"),
@@ -172,7 +172,7 @@ fn a_queue_continues_retries_plans_and_stops_on_a_refusal() {
     // the write session and its continuation are told the key cap, the assertions brief too; none keeps the caller's TMUX or cap
     assert_eq!(
         (rows[0][1], rows[0][2], rows[0][3], rows[0][4]),
-        ("10", "specs/1-x", "own-sid", "")
+        ("10", "specs/open/features/1-x", "own-sid", "")
     );
     assert_eq!((rows[1][1], rows[3][1]), ("10", "10"));
     assert!(
@@ -592,15 +592,15 @@ fn the_ledger_rows_are_owed_only_where_the_root_has_its_gate() {
     };
     ledger_rows(
         &run,
-        &json!({"sid": "s", "brief": format!("{root}/specs/1-x/b.md")}),
+        &json!({"sid": "s", "brief": format!("{root}/specs/open/features/1-x/b.md")}),
     );
     assert!(!Path::new(&root)
         .join(".tooling/logs/review-ledger")
         .exists());
     put(&Path::new(&root).join("scripts/gates/l7r-gate.sh"), "");
     for brief in [
-        format!("{root}/specs/1-x/b.md"),
-        "specs/2-y/b.md".to_owned(),
+        format!("{root}/specs/open/features/1-x/b.md"),
+        "specs/open/features/2-y/b.md".to_owned(),
         "b.md".to_owned(),
     ] {
         ledger_rows(&run, &json!({"sid": "s", "brief": brief}));

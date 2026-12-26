@@ -42,16 +42,24 @@ fn closes_out(tag: &str, more: &str, home: &str) {
     }
     let line =
         "- [ ] T1 [procedure: process-decision-conversion] `X_Y` converted\n- [ ] T9 another\n";
-    put(&fx.root, "specs/449-x/tasks.md", &format!("{line}{more}"));
+    put(
+        &fx.root,
+        "specs/open/features/449-x/tasks.md",
+        &format!("{line}{more}"),
+    );
     let spec = "# X\n\n**Status**: Open\n**Successors**: 450\n";
-    put(&fx.root, "specs/449-x/spec.md", spec);
-    put(&fx.root, "specs/450-y/tasks.md", "- [ ] T1 its own\n");
+    put(&fx.root, "specs/open/features/449-x/spec.md", spec);
+    put(
+        &fx.root,
+        "specs/open/features/450-y/tasks.md",
+        "- [ ] T1 its own\n",
+    );
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "the conversion filed"]);
     git(&fx.root, &["update-ref", "refs/heads/staging", "HEAD"]);
     git(&tree, &["checkout", "-q", "--detach", "refs/heads/staging"]);
     std::fs::remove_file(tree.join("rust/held.rs")).unwrap();
-    put(&tree, "specs/449-x/arbiter.jsonl", "{\"trigger\": \"ask:x-y\", \"kind\": \"ask\", \"asked\": \"n\", \"ruling\": \"continue\", \"what\": \"n\"}\n");
+    put(&tree, "specs/open/features/449-x/arbiter.jsonl", "{\"trigger\": \"ask:x-y\", \"kind\": \"ask\", \"asked\": \"n\", \"ruling\": \"continue\", \"what\": \"n\"}\n");
     let hand_in = |(feature, task): (&str, &str), msg: &str| {
         let args = [task.to_owned(), feature.to_owned()];
         run(&args, &tree, (msg, "", ""), &Ok(Base::Staged), &|a| {
@@ -97,11 +105,11 @@ fn closes_out(tag: &str, more: &str, home: &str) {
         since: "2026-12-22T06:00:00Z".to_owned(),
     };
     builder_pool::write(&common, &[held]).unwrap();
-    put(&tree, "specs/449-x/arbiter.jsonl", "{\"trigger\": \"ask:x-y-closed\", \"kind\": \"ask\", \"asked\": \"n\", \"ruling\": \"continue\", \"what\": \"n\"}\n");
+    put(&tree, "specs/open/features/449-x/arbiter.jsonl", "{\"trigger\": \"ask:x-y-closed\", \"kind\": \"ask\", \"asked\": \"n\", \"ruling\": \"continue\", \"what\": \"n\"}\n");
     for d in ["449-x", "450-y"] {
         let row = "{\"verdict\": \"CLEAR\", \"as\": \"procedure\"}";
         let text = format!("{{\"tasks\": {{\"T1\": {row}, \"{own}\": {row}}}}}\n");
-        l7r_records::features::testkit::review(&tree.join("specs").join(d), &text);
+        l7r_records::features::testkit::review(&tree.join("specs/open/features").join(d), &text);
     }
     let closed = hand_in(
         (home, &own),

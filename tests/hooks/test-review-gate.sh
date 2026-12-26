@@ -51,7 +51,7 @@ mkrepo() {
   [ "${2:-}" = withmap ] && { echo '{}' > "$POOL/m.spec.json"; echo '{"v":1,"ink_classes":{"farmhouse":1}}' > "$POOL/m.json"; echo "notes" > "$POOL/m.notes.md"; }
   # GUARD_EDIT_OK: feature 444 FR-023 - the cases below are the integrated port's; case_4 throws the switch to rust-only
   mkdir -p docs/settings .tooling/logs; echo '{"port": {"state": "integrated"}}' > docs/settings/switches.json
-  treed "$1"; mkdir -p "$POOL" specs/900-x  # (git carries no empty directory into the tree)
+  treed "$1"; mkdir -p "$POOL" specs/open/features/900-x  # (git carries no empty directory into the tree)
   # GUARD_EDIT_OK: feature 449 T230 - the map drawn as the base holds it, so a case that owes nothing reads a current drawing
   [ "${2:-}" = withmap ] && drawn '{"v":1,"ink_classes":{"farmhouse":1}}'
   git update-ref refs/remotes/origin/main main
@@ -95,10 +95,10 @@ check() { # label repo expected
   else echo "  FAIL    $1 (expected $3, rc=$rc)"; tail -n 15 <<<"$out"; FAIL=$((FAIL+1)); fi
 }
 
-ruling() { printf '{"trigger": "round:spec-fidelity|900-x#1@6", "kind": "round", "ruling": "%s", "why": "w", "utc": "t", "spec_sha": "%s"}\n' "$1" "${2:-$SHA}" > specs/900-x/arbiter.jsonl; }
-prerepo() {  # a repo whose main already holds specs/900-x/spec.md with the given body
-  checkout "$1"; mkdir -p specs/900-x
-  echo base > seed.txt; printf '%s' "$2" > specs/900-x/spec.md
+ruling() { printf '{"trigger": "round:spec-fidelity|900-x#1@6", "kind": "round", "ruling": "%s", "why": "w", "utc": "t", "spec_sha": "%s"}\n' "$1" "${2:-$SHA}" > specs/open/features/900-x/arbiter.jsonl; }
+prerepo() {  # a repo whose main already holds specs/open/features/900-x/spec.md with the given body
+  checkout "$1"; mkdir -p specs/open/features/900-x
+  echo base > seed.txt; printf '%s' "$2" > specs/open/features/900-x/spec.md
   treed "$1"
 }
 
@@ -123,7 +123,7 @@ echo "1. IT FIRES on work that skipped a mandated review"
 # now the NUMBER CLAIM and is exempt - so as written they would have been testing the exemption while
 # claiming to test the requirement. The property they exist for is unchanged and still proved: a spec
 # that travels with any other change carries a verdict or the push stops.
-mkrepo a; echo "# spec" > specs/900-x/spec.md; echo work >> seed.txt; git add -A; git commit -qm s
+mkrepo a; echo "# spec" > specs/open/features/900-x/spec.md; echo work >> seed.txt; git add -A; git commit -qm s
 check "a spec with no fidelity verdict" a blocked
 
 # GUARD_EDIT_OK: feature 294 - the occasion is an element new to the map, not a moved manifest
@@ -182,11 +182,11 @@ has "...the map redrawn" b1e '[ -f "$G/redrawn" ]'
 # Asserts SPEC_VERDICT_READ_ONCE.line_names_review.
 # The two shapes the bare `grep FAITHFUL` used to let through (feature 156, 2026-08-29). The first is
 # the dangerous one: a spec a reviewer REJECTED shipped as if it had passed.
-mkrepo b2; printf '# spec\n\n## Review history\n- **Round 1 (2026-08-29): NOT FAITHFUL.** FR-003 carved out a case.\n' > specs/900-x/spec.md
+mkrepo b2; printf '# spec\n\n## Review history\n- **Round 1 (2026-08-29): NOT FAITHFUL.** FR-003 carved out a case.\n' > specs/open/features/900-x/spec.md
 echo work >> seed.txt; git add -A; git commit -qm s
 check "a spec whose only verdict is NOT FAITHFUL" b2 blocked
 
-mkrepo b3; printf '# spec\n\nThe word FAITHFUL must never be written here by the author.\n' > specs/900-x/spec.md
+mkrepo b3; printf '# spec\n\nThe word FAITHFUL must never be written here by the author.\n' > specs/open/features/900-x/spec.md
 echo work >> seed.txt; git add -A; git commit -qm s
 check "a spec that merely MENTIONS the word in prose" b3 blocked
 
@@ -194,40 +194,40 @@ check "a spec that merely MENTIONS the word in prose" b3 blocked
 # GUARD_EDIT_OK: feature 379 amendment 2 - the round arbiter's accept on the spec's review stands in for FAITHFUL
 # the ruling carries the spec's hash (hm_arbiter.spec_body_sha): it stands only while the spec reads as it was ruled on
 SHA=$(printf '# spec' | sha256sum | cut -d' ' -f1)   # the title and the sections; the header block is not hashed
-mkrepo b4; printf '# spec\n\n**Status**: In progress\n\n## Review history\n- round 5: CHANGES REQUIRED\n' > specs/900-x/spec.md; ruling accept
+mkrepo b4; printf '# spec\n\n**Status**: In progress\n\n## Review history\n- round 5: CHANGES REQUIRED\n' > specs/open/features/900-x/spec.md; ruling accept
 echo work >> seed.txt; git add -A; git commit -qm s
 check "a spec the round arbiter accepted past the cap ships" b4 ok
-printf '# spec\n\n**Status**: Done 2026-10-10 - landed\n\n## Review history\n- round 5: CHANGES REQUIRED\n' > specs/900-x/spec.md; git add -A; git commit -qm done
+printf '# spec\n\n**Status**: Done 2026-10-10 - landed\n\n## Review history\n- round 5: CHANGES REQUIRED\n' > specs/open/features/900-x/spec.md; git add -A; git commit -qm done
 check "...and still ships once its Status line says Done (a header line is no amendment)" b4 ok
-printf '# spec\n\n**Status**: Done 2026-10-10 - landed: spec FAITHFUL, plan CLEAR, every task ticked; the gate green\n  and the report written\n\n## Review history\n- round 5: CHANGES REQUIRED\n' > specs/900-x/spec.md; git add -A; git commit -qm wrapped
+printf '# spec\n\n**Status**: Done 2026-10-10 - landed: spec FAITHFUL, plan CLEAR, every task ticked; the gate green\n  and the report written\n\n## Review history\n- round 5: CHANGES REQUIRED\n' > specs/open/features/900-x/spec.md; git add -A; git commit -qm wrapped
 check "...or a Status line wrapped onto two lines (plan review round 4)" b4 ok
-mkrepo b5; printf '# spec\n\n## Review history\n- round 5: CHANGES REQUIRED\n' > specs/900-x/spec.md; ruling continue
+mkrepo b5; printf '# spec\n\n## Review history\n- round 5: CHANGES REQUIRED\n' > specs/open/features/900-x/spec.md; ruling continue
 echo work >> seed.txt; git add -A; git commit -qm s
 check "...but a continue ruling is no verdict" b5 blocked
-mkrepo b6; printf '# spec\n\n**Status**: In progress\n\n## Review history\n- round 5: CHANGES REQUIRED\n' > specs/900-x/spec.md; ruling process-fault
+mkrepo b6; printf '# spec\n\n**Status**: In progress\n\n## Review history\n- round 5: CHANGES REQUIRED\n' > specs/open/features/900-x/spec.md; ruling process-fault
 echo work >> seed.txt; git add -A; git commit -qm s
 check "...a process-fault ruling stands in too" b6 ok
-printf '# spec, amended\n\n## Review history\n- round 5: CHANGES REQUIRED\n- the ruling\n' > specs/900-x/spec.md; git add -A; git commit -qm amend
+printf '# spec, amended\n\n## Review history\n- round 5: CHANGES REQUIRED\n- the ruling\n' > specs/open/features/900-x/spec.md; git add -A; git commit -qm amend
 check "...but not for the spec once it is amended, whichever tree pushes it" b6 blocked
 
 # feature 330: a FILED spec (status Filed, no tasks.md) is deferred work, not an implementation - it ships with other
 # files and no verdict; the same spec given a tasks.md is being implemented and owes its verdict again
-mkrepo f1; printf '# Feature Specification: x\n\n**Status**: Filed - from the backlog, 2026-10-08\n' > specs/900-x/spec.md
+mkrepo f1; printf '# Feature Specification: x\n\n**Status**: Filed - from the backlog, 2026-10-08\n' > specs/open/features/900-x/spec.md
 echo work >> seed.txt; git add -A; git commit -qm filed
 check "a FILED spec with no tasks, alongside other work: no verdict owed" f1 ok
-mkrepo f2; printf '# Feature Specification: x\n\n**Status**: Filed - from the backlog, 2026-10-08\n' > specs/900-x/spec.md
-printf -- '- [ ] T01 build it\n' > specs/900-x/tasks.md; echo work >> seed.txt; git add -A; git commit -qm filed-with-tasks
+mkrepo f2; printf '# Feature Specification: x\n\n**Status**: Filed - from the backlog, 2026-10-08\n' > specs/open/features/900-x/spec.md
+printf -- '- [ ] T01 build it\n' > specs/open/features/900-x/tasks.md; echo work >> seed.txt; git add -A; git commit -qm filed-with-tasks
 check "...the same spec given tasks: the verdict is owed" f2 blocked
 # the GM 2026-10-10: withdrawing a filed spec (no tasks.md) owes no verdict; a planned one withdrawn still does
-mkrepo f3; printf '# Feature Specification: x\n\n**Status**: Withdrawn (the GM, 2026-10-10) - nothing to review. Was: Filed\n' > specs/900-x/spec.md
+mkrepo f3; printf '# Feature Specification: x\n\n**Status**: Withdrawn (the GM, 2026-10-10) - nothing to review. Was: Filed\n' > specs/open/features/900-x/spec.md
 echo work >> seed.txt; git add -A; git commit -qm withdrawn
 check "a WITHDRAWN spec with no tasks: no verdict owed" f3 ok
-mkrepo f4; printf '# Feature Specification: x\n\n**Status**: Superseded by 901\n' > specs/900-x/spec.md
-printf -- '- [ ] T01 build it\n' > specs/900-x/tasks.md; echo work >> seed.txt; git add -A; git commit -qm superseded-with-tasks
+mkrepo f4; printf '# Feature Specification: x\n\n**Status**: Superseded by 901\n' > specs/open/features/900-x/spec.md
+printf -- '- [ ] T01 build it\n' > specs/open/features/900-x/tasks.md; echo work >> seed.txt; git add -A; git commit -qm superseded-with-tasks
 check "...a superseded spec that HAD tasks: the verdict is owed" f4 blocked
 
 # the trial form was dropped (502 T20), its exemption with it: a brief that still says it runs owes the verdict as any spec does
-mkrepo t1; printf '# Trial: x\n\n**Form**: trial\n\n**Status**: Running\n' > specs/900-x/spec.md; echo work >> seed.txt; git add -A; git commit -qm trial
+mkrepo t1; printf '# Trial: x\n\n**Form**: trial\n\n**Status**: Running\n' > specs/open/features/900-x/spec.md; echo work >> seed.txt; git add -A; git commit -qm trial
 check "a running brief of the dropped trial form, no verdict: owed" t1 blocked
 
 echo
@@ -242,16 +242,16 @@ echo "1b. THE NUMBER CLAIM passes, and only the number claim (feature 165, the G
 # for lacking a verdict a one-minute-old spec cannot carry. Measured cost on 2026-08-30: one session
 # lost 161 to a peer mid-review, renumbered to 162, then lost 163 the same way; the second renumber
 # swept 67 files, 51 of them wrongly.
-mkrepo n1; mkdir -p specs/901-new; printf '# a spec written one minute ago\n' > specs/901-new/spec.md
-printf 'the GM said so\n' > specs/901-new/request.md; git add -A; git commit -qm claim
+mkrepo n1; mkdir -p specs/open/features/901-new; printf '# a spec written one minute ago\n' > specs/open/features/901-new/spec.md
+printf 'the GM said so\n' > specs/open/features/901-new/request.md; git add -A; git commit -qm claim
 check "one new spec directory, no verdict: the claim passes" n1 ok
 
-mkrepo n2; mkdir -p specs/901-new; printf '# spec\n' > specs/901-new/spec.md
+mkrepo n2; mkdir -p specs/open/features/901-new; printf '# spec\n' > specs/open/features/901-new/spec.md
 echo work >> seed.txt; git add -A; git commit -qm claim-plus
 check "...plus one file elsewhere: refused" n2 blocked
 
-mkrepo n3; mkdir -p specs/901-new specs/902-other
-printf '# spec\n' > specs/901-new/spec.md; printf '# spec\n' > specs/902-other/spec.md
+mkrepo n3; mkdir -p specs/open/features/901-new specs/open/features/902-other
+printf '# spec\n' > specs/open/features/901-new/spec.md; printf '# spec\n' > specs/open/features/902-other/spec.md
 git add -A; git commit -qm two-claims
 check "...two new spec directories at once: refused" n3 blocked
 
@@ -264,12 +264,12 @@ prerepo n4 '# spec
 ## Review history
 Round 1 - FAITHFUL
 '
-printf '# spec\n\nthe verdict is gone\n' > specs/900-x/spec.md; git add -A; git commit -qm strip
+printf '# spec\n\nthe verdict is gone\n' > specs/open/features/900-x/spec.md; git add -A; git commit -qm strip
 check "...a MODIFIED existing spec losing its verdict: refused" n4 blocked
 
 prerepo n5 '# a spec claimed earlier, still unreviewed
 '
-printf 'tasks\n' > specs/900-x/tasks.md; git add -A; git commit -qm implement
+printf 'tasks\n' > specs/open/features/900-x/tasks.md; git add -A; git commit -qm implement
 check "...and a LATER push into that directory still owes the verdict" n5 blocked
 
 echo
@@ -289,23 +289,23 @@ has "a gate that cannot name the changed features: refused, saying so" nl \
 case_2() {
 echo "2. IT STAYS QUIET on work that did the reviews"
 # Asserts SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused.
-mkrepo c; printf '# spec\n\n## Review history\nRound 1 - FAITHFUL\n' > specs/900-x/spec.md
+mkrepo c; printf '# spec\n\n## Review history\nRound 1 - FAITHFUL\n' > specs/open/features/900-x/spec.md
 git add -A; git commit -qm s
 check "a spec carrying a FAITHFUL verdict" c ok
 
 # Asserts SPEC_VERDICT_READ_ONCE.line_names_review.
 # The house's real shapes, taken verbatim from specs 127, 142 and 132 - a tightened check that fired
 # on any of these would stop a push at the end of a feature, which section 2 exists to prevent.
-mkrepo c2; printf '# spec\n\n**Status**: APPROVED by `spec-fidelity` (round 3, verdict FAITHFUL) - ready to implement\n' > specs/900-x/spec.md
+mkrepo c2; printf '# spec\n\n**Status**: APPROVED by `spec-fidelity` (round 3, verdict FAITHFUL) - ready to implement\n' > specs/open/features/900-x/spec.md
 git add -A; git commit -qm s
 check "the Status-line form" c2 ok
 
-mkrepo c3; printf '# spec\n\n- **2026-08-28, spec-fidelity round 2**: **FAITHFUL** - every clause carried.\n' > specs/900-x/spec.md
+mkrepo c3; printf '# spec\n\n- **2026-08-28, spec-fidelity round 2**: **FAITHFUL** - every clause carried.\n' > specs/open/features/900-x/spec.md
 git add -A; git commit -qm s
 check "the dated round-history form" c3 ok
 
 # A spec that was rejected and then passed keeps both lines; the pass must still count.
-mkrepo c4; printf '# spec\n\n- **Round 1: NOT FAITHFUL.** FR-010 was an enumeration.\n- **Round 3 (2026-08-25): FAITHFUL.** Nothing missing, nothing added.\n' > specs/900-x/spec.md
+mkrepo c4; printf '# spec\n\n- **Round 1: NOT FAITHFUL.** FR-010 was an enumeration.\n- **Round 3 (2026-08-25): FAITHFUL.** Nothing missing, nothing added.\n' > specs/open/features/900-x/spec.md
 git add -A; git commit -qm s
 check "a rejection followed by a pass" c4 ok
 
@@ -375,8 +375,8 @@ echo "{\"map\":\"glyph-check--well--m\",\"engine_key\":\"stale\",\"content_key\"
 check "...and a clean change-scoped round of the edit ships it" r1 ok
 # GUARD_EDIT_OK: feature 374 batch 5 - the round arbiter's ACCEPT on a unit stands for its verdict while the sheet reads as ruled
 CK2="$(cd "$(tree r1)" && "$HERE/../../scripts/gates/l7r-gate.sh" reviews prereq content-key --clone "$(tree r1)" --map glyph-check--well--m)"
-( cd "$(tree r1)" && mkdir -p .tooling specs/902-a && echo '{"feature_directory":"specs/902-a"}' > .tooling/feature.json \
-  && echo "{\"trigger\":\"round:glyph-check|glyph-check--well--m@3\",\"unit\":\"glyph-check--well--m\",\"ruling\":\"accept\",\"why\":\"fixed\",\"content_key\":\"$CK2\"}" > specs/902-a/arbiter.jsonl \
+( cd "$(tree r1)" && mkdir -p .tooling specs/open/features/902-a && echo '{"feature_directory":"specs/open/features/902-a"}' > .tooling/feature.json \
+  && echo "{\"trigger\":\"round:glyph-check|glyph-check--well--m@3\",\"unit\":\"glyph-check--well--m\",\"ruling\":\"accept\",\"why\":\"fixed\",\"content_key\":\"$CK2\"}" > specs/open/features/902-a/arbiter.jsonl \
   && git add -A && git commit -qm ruled )
 echo '{"map":"glyph-check--well--m","engine_key":"stale","verdict":"NEEDS-WORK","findings":[{"id":"E1"}]}' > "$T/r1/.git/$V"
 check "a NEEDS-WORK record at another key ships on the arbiter's accept of the sheet as it reads" r1 ok
@@ -411,16 +411,16 @@ has "...and --undrawn, on a push that touches a map's spec" r6b 'failing r6b --u
 has "...asked too where the tool cannot say whether a drawing is made from the change" r6b \
   'echo drawn-from > "$G/fails"; "$T/oldtool/scripts/gates/review-gate.sh" main..HEAD > /dev/null 2>&1; [ -f "$G/redrawn" ]'
 # GUARD_EDIT_OK: feature 294 D2 - the rendering waiver is gone; drawing or placement code that moved must DECLARE its occasions
-mkrepo r3 withmap; mkdir -p .tooling specs/901-r l7r
+mkrepo r3 withmap; mkdir -p .tooling specs/open/features/901-r l7r
 echo 'X = 1' > l7r/placer.py
-printf -- '- [x] T01 the placer\n      research: rendering\n' > specs/901-r/tasks.md
-echo '{"feature_directory":"specs/901-r"}' > .tooling/feature.json; git add -A; git commit -qm placer
+printf -- '- [x] T01 the placer\n      research: rendering\n' > specs/open/features/901-r/tasks.md
+echo '{"feature_directory":"specs/open/features/901-r"}' > .tooling/feature.json; git add -A; git commit -qm placer
 check "placement code moved with no Occasions section in the active feature: refused" r3 blocked
 # GUARD_EDIT_OK: feature 449 T238 round 2 - a section answers the delta only by a line naming the started task (`make task-start`)
-printf -- '## Occasions\n\n- none: T01 - a refactor, every element placed under rules already judged\n\n- [x] T01 the placer\n      research: rendering\n' > "$(tree r3)/specs/901-r/tasks.md"
+printf -- '## Occasions\n\n- none: T01 - a refactor, every element placed under rules already judged\n\n- [x] T01 the placer\n      research: rendering\n' > "$(tree r3)/specs/open/features/901-r/tasks.md"
 ( cd "$(tree r3)" && printf '{"feature": "901-r", "task": "T01"}\n' > "$G/active-task" && git add -A && git commit -qm declared )
 check "...and shipped once the feature declares its occasions" r3 ok
-printf -- '## Occasions\n\n- placement-changed: farmhouse\n\n- [x] T01 the placer\n      research: rendering\n' > "$(tree r3)/specs/901-r/tasks.md"
+printf -- '## Occasions\n\n- placement-changed: farmhouse\n\n- [x] T01 the placer\n      research: rendering\n' > "$(tree r3)/specs/open/features/901-r/tasks.md"
 ( cd "$(tree r3)" && git add -A && git commit -qm re-placed )
 check "...but a declared re-placement owes its glyph check (the GM's tannery)" r3 blocked
 # GUARD_EDIT_OK: feature 449 T238 - RED FIRST: a Rust stage's placement change (`rust/phases/src/` outside the driver, the compound's
@@ -436,40 +436,40 @@ git update-ref refs/remotes/origin/main HEAD; printf '// the seat\nconst GAP_FT:
 check "...a comment on a Rust stage owes no declaration" r8 ok
 # GUARD_EDIT_OK: feature 449 T238 - RED FIRST: a declaration naming no element became the unit `glyph-check--`, on no map, which no
 # check can be dispatched for; it is refused with its form, with no code touched
-mkrepo r9 withmap; mkdir -p .tooling specs/901-r
-printf -- '## Occasions\n\n- placement-changed: - on m\n\n- [ ] T01 the placer\n      research: rendering\n' > specs/901-r/tasks.md
-echo '{"feature_directory":"specs/901-r"}' > .tooling/feature.json; git add -A; git commit -qm declared
+mkrepo r9 withmap; mkdir -p .tooling specs/open/features/901-r
+printf -- '## Occasions\n\n- placement-changed: - on m\n\n- [ ] T01 the placer\n      research: rendering\n' > specs/open/features/901-r/tasks.md
+echo '{"feature_directory":"specs/open/features/901-r"}' > .tooling/feature.json; git add -A; git commit -qm declared
 check "a declaration naming no element: refused" r9 blocked
 has "...with its form, never as an owed unit glyph-check--" r9 'o="$(said r9)"; grep -q "names no element - write it \`- placement-changed: <element>\`" <<<"$o" && ! grep -q "glyph-check-- is owed" <<<"$o"'
-printf -- '## Occasions\n\n- placement-changed: farmhouse on m\n\n- [ ] T01 the placer\n      research: rendering\n' > "$(tree r9)/specs/901-r/tasks.md"
+printf -- '## Occasions\n\n- placement-changed: farmhouse on m\n\n- [ ] T01 the placer\n      research: rendering\n' > "$(tree r9)/specs/open/features/901-r/tasks.md"
 ( cd "$(tree r9)" && git add -A && git commit -qm fixed && mkdir -p "$G/review-verdicts" \
   && echo '{"map":"glyph-check--farmhouse--m","engine_key":"k","verdict":"PASS","findings":[]}' > "$G/review-verdicts/glyph-check--farmhouse--m.json" )
 check "...and shipped once it names the element and its review passed" r9 ok
 # GUARD_EDIT_OK: feature 449 T238 round 2 - RED FIRST: any `## Occasions` section silenced the refusal - one whose every line had landed,
 # another task's (T236's commit replayed undeclared, 444's and 451's sections in place); only a line naming the started task answers
-mkrepo r10 withmap; mkdir -p .tooling specs/901-r specs/902-o rust/phases/src; printf 'const GAP_FT: f64 = 7.0;\n' > rust/phases/src/seat.rs
-printf -- '- [ ] T05 other work\n\n## Occasions\n\n- none: tooling only - no map feature, glyph or placement rule\n' > specs/902-o/tasks.md
-printf -- '- [x] T01 the old placer\n- [ ] T02 the seat\n      research: rendering\n\n## Occasions\n\n- none: T01 - a refactor\n' > specs/901-r/tasks.md
-echo '{"feature_directory":"specs/901-r"}' > .tooling/feature.json; git add -A; git commit -qm sections; git update-ref refs/remotes/origin/main HEAD
-printf 'const GAP_FT: f64 = 8.0;\n' > rust/phases/src/seat.rs; sed -i 's/^- \[ \] T05/- [x] T05/' specs/902-o/tasks.md
+mkrepo r10 withmap; mkdir -p .tooling specs/open/features/901-r specs/open/features/902-o rust/phases/src; printf 'const GAP_FT: f64 = 7.0;\n' > rust/phases/src/seat.rs
+printf -- '- [ ] T05 other work\n\n## Occasions\n\n- none: tooling only - no map feature, glyph or placement rule\n' > specs/open/features/902-o/tasks.md
+printf -- '- [x] T01 the old placer\n- [ ] T02 the seat\n      research: rendering\n\n## Occasions\n\n- none: T01 - a refactor\n' > specs/open/features/901-r/tasks.md
+echo '{"feature_directory":"specs/open/features/901-r"}' > .tooling/feature.json; git add -A; git commit -qm sections; git update-ref refs/remotes/origin/main HEAD
+printf 'const GAP_FT: f64 = 8.0;\n' > rust/phases/src/seat.rs; sed -i 's/^- \[ \] T05/- [x] T05/' specs/open/features/902-o/tasks.md
 printf '{"feature": "901-r", "task": "T02"}\n' > "$G/active-task"; git add -A; git commit -qm "the seat's gap"
 check "placement code under sections naming only other tasks, their lines landed: refused" r10 blocked
 has "...naming the started task a line must name" r10 'grep -q "the started task, 901 T02 (\`make task-start\`), is named by no line" <<<"$(said r10)"'
-printf -- '- none: T02 - the gap a guess moved, no element re-placed\n' >> "$(tree r10)/specs/901-r/tasks.md"
+printf -- '- none: T02 - the gap a guess moved, no element re-placed\n' >> "$(tree r10)/specs/open/features/901-r/tasks.md"
 ( cd "$(tree r10)" && git add -A && git commit -qm declared )
 check "...and shipped once a line names the started task" r10 ok
 # GUARD_EDIT_OK: feature 449 T238 round 2 - RED FIRST: a declaration naming no pool map (`farmhouse on mm`) became a unit on no map; a
 # map's name is checked with no redraw, and refused with its form, naming the pool's closest maps
-mkrepo r11 withmap; mkdir -p .tooling specs/901-r
-printf -- '## Occasions\n\n- placement-changed: farmhouse on mm\n\n- [ ] T01 the placer\n      research: rendering\n' > specs/901-r/tasks.md
-echo '{"feature_directory":"specs/901-r"}' > .tooling/feature.json; git add -A; git commit -qm declared
+mkrepo r11 withmap; mkdir -p .tooling specs/open/features/901-r
+printf -- '## Occasions\n\n- placement-changed: farmhouse on mm\n\n- [ ] T01 the placer\n      research: rendering\n' > specs/open/features/901-r/tasks.md
+echo '{"feature_directory":"specs/open/features/901-r"}' > .tooling/feature.json; git add -A; git commit -qm declared
 check "a declaration naming no pool map: refused" r11 blocked
 has "...with its form and the pool's closest map, owing no unit" r11 'o="$(said r11)"; grep -q "names \`mm\`, no pool map or sheet - the closest: m" <<<"$o" && ! grep -q "glyph-check--farmhouse is owed" <<<"$o"'
 # GUARD_EDIT_OK: feature 449 T238 round 2 (the plan review's D9) - RED FIRST: a declared element the map's current drawing does not hold
 # (`farmhous on m`) became a unit on no map nobody can run; after the redraw the legend is known, and the line is refused with its form
-mkrepo r12 withmap; mkdir -p .tooling specs/901-r
-printf -- '## Occasions\n\n- glyph-redrawn: farmhous on m - T01\n\n- [ ] T01 the placer\n      research: rendering\n' > specs/901-r/tasks.md
-echo '{"feature_directory":"specs/901-r"}' > .tooling/feature.json; git add -A; git commit -qm declared
+mkrepo r12 withmap; mkdir -p .tooling specs/open/features/901-r
+printf -- '## Occasions\n\n- glyph-redrawn: farmhous on m - T01\n\n- [ ] T01 the placer\n      research: rendering\n' > specs/open/features/901-r/tasks.md
+echo '{"feature_directory":"specs/open/features/901-r"}' > .tooling/feature.json; git add -A; git commit -qm declared
 check "a declared element the map's drawing does not hold: refused" r12 blocked
 has "...with its form and the map's closest drawn kind, owing no unit" r12 'o="$(said r12)"; grep -q "names \`farmhous\`, which m.s drawing does not hold - its closest drawn kinds: farmhouse" <<<"$o" && ! grep -q "glyph-check--farmhous is owed" <<<"$o"'
 # GUARD_EDIT_OK: feature 449 T238 round 2 (the plan review's D9c) - RED FIRST: a commit `Occasion:` line naming an element its map does
@@ -482,7 +482,7 @@ has "...as undeclared, after the redraw" r13 'grep -q "commit lines name only el
 ( cd "$(tree r13)" && git commit -q --allow-empty -m "declared" -m "Occasion: none: the gap a guess moved, no element re-placed" )
 check "...and shipped once a commit line answers it" r13 ok
 
-mkrepo g; echo "# spec" > specs/900-x/spec.md; git add -A; git commit -qm s
+mkrepo g; echo "# spec" > specs/open/features/900-x/spec.md; git add -A; git commit -qm s
 if ( cd "$(tree g)" && REVIEW_GATE_OK="superseded before implementation" "$GATE" main..HEAD >/dev/null 2>&1 ); then
   echo "  ok      the documented escape"; PASS=$((PASS+1))
 else echo "  FAIL    the escape did not work"; FAIL=$((FAIL+1)); fi
@@ -539,10 +539,10 @@ mkdir -p "$T/d1/.git/review-verdicts"; echo '{"map":"glyph-check--well--m","engi
 # GUARD_EDIT_OK: feature 449 T233 - the hamlet the port drew at rust-only owes its settlement-review at the throw back too (case_6)
 SR=review-verdicts/settlement-review--m.json
 echo '{"map":"settlement-review--m","engine_key":"k","verdict":"PASS","findings":[]}' > "$T/d1/.git/$SR"
-( cd "$(tree d1)" && echo "# spec" > specs/900-x/spec.md && git add -A && git commit -qm "a spec with no verdict" )
+( cd "$(tree d1)" && echo "# spec" > specs/open/features/900-x/spec.md && git add -A && git commit -qm "a spec with no verdict" )
 check "...its review found on a push refused for another reason: refused" d1 blocked
 has "...and its review not recorded, so it stays owed" d1 '! grep -q "\"reviewed\"" .tooling/logs/deferred-reviews.jsonl'
-( cd "$(tree d1)" && git rm -q specs/900-x/spec.md && git commit -qm "the spec withdrawn" )
+( cd "$(tree d1)" && git rm -q specs/open/features/900-x/spec.md && git commit -qm "the spec withdrawn" )
 check "...and ships once its glyph-check returned PASS" d1 ok
 has "...its review recorded" d1 'grep -q "\"reviewed\":\"glyph-check--well--m\"" .tooling/logs/deferred-reviews.jsonl'
 
@@ -557,12 +557,12 @@ check "...landed, then thrown back: owed" d2 blocked
 # the escape skips the refusal, never the record: an escaped push at rust-only still records what it sets aside
 mkrepo d4 withmap; git checkout -q main; echo '{"port": {"state": "rust-only"}}' > docs/settings/switches.json; git add -A; git commit -qm rust-only
 git update-ref refs/remotes/origin/main main; git checkout -q -B work main
-echo "$NEW" > "$POOL/m.json"; drawn "$NEW"; echo "# spec" > specs/900-x/spec.md; git add -A; git commit -qm "a well, and a spec with no verdict"
+echo "$NEW" > "$POOL/m.json"; drawn "$NEW"; echo "# spec" > specs/open/features/900-x/spec.md; git add -A; git commit -qm "a well, and a spec with no verdict"
 if ( cd "$(tree d4)" && REVIEW_GATE_OK="superseded before implementation" "$GATE" main..HEAD >/dev/null 2>&1 ); then
   echo "  ok      an escaped push at rust-only ships"; PASS=$((PASS+1))
 else echo "  FAIL    the escape did not work"; FAIL=$((FAIL+1)); fi
 has "...and still records the unit it set aside, committed" d4 'grep -q "glyph-check--well--m" .tooling/logs/deferred-reviews.jsonl && git diff --quiet HEAD -- .tooling/logs/deferred-reviews.jsonl'
-( cd "$(tree d4)" && git rm -q specs/900-x/spec.md && git commit -qm "the spec withdrawn" && landed work && thrown )
+( cd "$(tree d4)" && git rm -q specs/open/features/900-x/spec.md && git commit -qm "the spec withdrawn" && landed work && thrown )
 check "...landed, then thrown back: owed" d4 blocked
 # a redraw that fails at rust-only refuses nothing (444 FR-023), and the hamlet is recorded with its elements before, so the
 # throw back owes what it draws new since

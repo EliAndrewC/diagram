@@ -315,7 +315,7 @@ pub fn new_ground_run(
 // into the id; other asks name it in `asked` alone.
 fn format_ruled(root: &Path, ident: &str, reply: &Value) -> bool {
     let text = |v: &Value, k: &str| v[k].as_str().unwrap_or_default().trim().to_owned();
-    // every feature's, in either layout of `specs/`
+    // every feature's, open or closed
     let dirs = l7r_records::features::feature_dirs(&root.join("specs"));
     dirs.iter()
         .flat_map(|d| l7r_check_rounds::checks::arbiter::rulings_at(root, d))

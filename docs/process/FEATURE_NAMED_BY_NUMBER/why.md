@@ -13,8 +13,6 @@ not.
   by halves stands in two places, so a first match could be the wrong one.
 - `folder_follows_state`: open and closed work in two folders shows what is open in a listing. The state is read, and not the event,
   because a feature closes in four ways and reopens in three, and a hook on each would miss the next.
-  - A feature still in the flat layout, as every one is today, has no folder to change and stays until the one move. A standalone task and
-    a feature's own task files move already.
   - A task's file is open or finished by its folder alone, so its header, which a tick or a withdrawal writes, is what the folder is held
     to.
 - `wrong_folder_refused`: a state can turn with no change to the feature's own files: a record elsewhere turns its close check, or the

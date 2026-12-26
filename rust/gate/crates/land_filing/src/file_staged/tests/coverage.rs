@@ -164,7 +164,7 @@ fn a_note_pointing_into_a_held_back_directory_is_held_back_with_it() {
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
     // a new feature's request.md (no spec: held), a note pointing into it by the feature's number, its row, and a task filed beside them
-    let request = "specs/490-p/request.md";
+    let request = "specs/open/features/490-p/request.md";
     put(
         &w.root,
         request,
@@ -192,17 +192,21 @@ fn a_note_pointing_into_a_held_back_directory_is_held_back_with_it() {
     assert!(!on(LEDGER).contains("RN-002"), "{}", on(LEDGER));
     assert!(
         said.stdout.contains(&format!(
-            "{LEDGER}, {NOTES} (a note or ledger row points into specs/490-p, held back"
+            "{LEDGER}, {NOTES} (a note or ledger row points into specs/open/features/490-p, held back"
         )),
         "{}",
         said.stdout
     );
     // its spec FAITHFUL: the directory, the note and its row filed together
-    put(&w.root, "specs/490-p/spec.md", super::FAITHFUL_SPEC);
+    put(
+        &w.root,
+        "specs/open/features/490-p/spec.md",
+        super::FAITHFUL_SPEC,
+    );
     let said = file(
         &w.root,
         "485: its spec",
-        &["specs/490-p/spec.md".to_owned()],
+        &["specs/open/features/490-p/spec.md".to_owned()],
         None,
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -234,7 +238,7 @@ fn the_commit_with_the_notes_held_back_is_judged_again() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     let tip = git(&w.root, &["rev-parse", STAGING]);
     // the old file removed, RN-001's words written in, and RN-002 pointing into a held directory
-    let request = "specs/490-p/request.md";
+    let request = "specs/open/features/490-p/request.md";
     put(
         &w.root,
         request,
@@ -312,7 +316,10 @@ fn a_notes_part_the_carry_would_not_keep_as_it_stands_stops_the_filing() {
 // Asserts REVIEWER_NOTE_NEVER_LOST.asked_at_filing.
 #[test]
 fn a_file_a_note_points_at_edited_out_of_its_words_stops_the_filing() {
-    edited_out("file-staged-coverage-pointed", "specs/451-x/request.md");
+    edited_out(
+        "file-staged-coverage-pointed",
+        "specs/open/features/451-x/request.md",
+    );
 }
 
 // Catches a note that names the file by its feature's number read as naming none.
@@ -324,7 +331,7 @@ fn a_file_a_note_names_by_its_feature_s_number_stops_the_filing_too() {
 
 fn edited_out(tag: &str, pointer: &str) {
     let w = world(tag);
-    let request = "specs/451-x/request.md";
+    let request = "specs/open/features/451-x/request.md";
     let words = "# Request\n\n## Words\n\n<!-- SOURCE: GM NOTES -->\n> Also, the old words.\n<!-- END SOURCE -->\n";
     put(&w.root, request, words);
     let pointed = format!("# Notes\n\n## His first message\n\n<!-- item: RN-001 -->\nThe GM's words: `{pointer}`, \"Words\", from \"Also, the old words\".\n");

@@ -10,7 +10,7 @@ const TASKS: &str = "# Tasks\n\n- [ ] T05 the well by the lane, as the pre-filte
 
 fn feature() -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     let root = repo();
-    let dir = root.join("specs/999-x");
+    let dir = root.join("specs/open/features/999-x");
     std::fs::create_dir_all(&dir).unwrap();
     for (name, text) in [
         ("plan.md", "# Plan\n"),

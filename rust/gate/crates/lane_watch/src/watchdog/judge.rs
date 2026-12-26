@@ -40,7 +40,7 @@ fn filings(common: &Path, since: f64, until: f64) -> Vec<f64> {
         "staging",
         "--",
     ]);
-    // the `tasks.md` and the task files of every feature, in either layout of the spec directories, and the standalone tasks' files
+    // the `tasks.md` and the task files of every feature, open or closed, and the standalone tasks' files
     git.args(l7r_gate_core::spec_dir::pathspecs("tasks.md"));
     git.args(l7r_gate_core::spec_dir::pathspecs(task_diff::FILES[0]));
     git.arg(task_diff::STANDALONE_FILES[0]);

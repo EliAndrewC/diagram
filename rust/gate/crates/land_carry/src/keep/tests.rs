@@ -10,7 +10,7 @@ use super::cli;
 use crate::held::{asked, repo};
 use l7r_gate_land_base::testkit::TASKS;
 
-const TASKS_MD: &str = "specs/451-x/tasks.md";
+const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 
 // Commits `files` on `from`, leaves the tree there and returns the commit's sha.
 fn commit_on(root: &Path, from: &str, files: &[(&str, &str)], subject: &str) -> String {
@@ -235,7 +235,7 @@ fn a_stopped_pick_is_resolved_as_far_as_its_rules_go_and_the_rest_left_unmerged(
 #[test]
 fn an_archive_index_resolved_before_a_stop_is_kept_and_reported() {
     let (_dir, root) = repo("keep-resolve-archive");
-    let index = "specs/451-x/archive/index.json";
+    let index = "specs/open/features/451-x/archive/index.json";
     let base = commit_on(
         &root,
         "HEAD",
@@ -285,7 +285,10 @@ fn a_page_is_set_aside_with_the_makefile_it_reads() {
         [
             ("Makefile", format!("X = {v}\n")),
             ("docs/generated/make-targets.html", format!("<p>{v}</p>\n")),
-            ("specs/451-x/plan.md", format!("# Plan\n\n### T1\n\n{v}\n")),
+            (
+                "specs/open/features/451-x/plan.md",
+                format!("# Plan\n\n### T1\n\n{v}\n"),
+            ),
         ]
     };
     let commit = |from: &str, v: &str, subject: &str| {
@@ -298,7 +301,7 @@ fn a_page_is_set_aside_with_the_makefile_it_reads() {
     commit(&base, "2", "staging's tip");
     let stopped = asked(&root, &["cherry-pick", "-n", &change]);
     assert!(!stopped.status.success());
-    let all = "Makefile\ndocs/generated/make-targets.html\nspecs/451-x/plan.md";
+    let all = "Makefile\ndocs/generated/make-targets.html\nspecs/open/features/451-x/plan.md";
     assert_eq!(unmerged(&root), all);
     let r = cli(&root, "resolve", &change);
     assert_eq!(r.code, 3, "{}", r.stderr);

@@ -16,7 +16,7 @@ use crate::claims::units::rust_units;
 use crate::record::testkit::put;
 
 const FILE: &str = "l7r/diagram/m.py";
-const DERIVATION: &str = "specs/9001-x/derivations/T01-m.md";
+const DERIVATION: &str = "specs/open/features/9001-x/derivations/T01-m.md";
 const NEW: &str = "rust/building_maps/src/m";
 const OLD_A: &str = "l7r/diagram/m.py::A#a rule";
 const OLD_B: &str = "l7r/diagram/m.py::B#b rule";
@@ -33,7 +33,11 @@ fn tree(tag: &str, old_code: &str, derivation: Option<&str>) -> l7r_os::tempdir:
     put(&root, DERIVATION, "# the derivation\n");
     put(&root, &format!("{NEW}.rs"), "pub fn f() {}\n");
     put(&root, &format!("{NEW}/parts.rs"), "pub fn g() {}\n");
-    put(&root, "specs/9001-x/tasks.md", &tasks(old_code, derivation));
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        &tasks(old_code, derivation),
+    );
     root
 }
 
@@ -67,7 +71,7 @@ fn an_entry_tied_to_its_task_is_read() {
     // `as` one path; the file named literally; the file still in the tree
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         &tasks(FILE, Some(DERIVATION)),
     );
     put(&root, PORTS, &entry("9001 T01", &json!(NEW), DERIVATION));
@@ -76,10 +80,10 @@ fn an_entry_tied_to_its_task_is_read() {
     assert_eq!(got[FILE].to, [NEW]);
     assert!(got[FILE].present);
     // the archived tasks are read too
-    put(&root, "specs/9001-x/tasks.md", "# Tasks\n");
+    put(&root, "specs/open/features/9001-x/tasks.md", "# Tasks\n");
     put(
         &root,
-        "specs/9001-x/tasks-done.md",
+        "specs/open/features/9001-x/tasks-done.md",
         &tasks(FILE, Some(DERIVATION)),
     );
     assert!(load(&root).is_ok());
@@ -125,10 +129,14 @@ fn an_as_or_a_derivation_not_in_the_tree_is_refused() {
     // the derivation is no file of the tree
     let why = refused(
         &root,
-        &entry("9001 T01", &json!(NEW), "specs/9001-x/derivations/T09.md"),
+        &entry(
+            "9001 T01",
+            &json!(NEW),
+            "specs/open/features/9001-x/derivations/T09.md",
+        ),
     );
     assert!(why.contains(
-        "names the derivation specs/9001-x/derivations/T09.md, which is no file in the tree"
+        "names the derivation specs/open/features/9001-x/derivations/T09.md, which is no file in the tree"
     ));
 }
 
@@ -166,21 +174,25 @@ fn a_derivation_other_than_its_tasks_is_refused() {
     let root = tree(
         "claims-rebuilt-derivation",
         FILE,
-        Some("specs/9001-x/derivations/T00-old.md"),
+        Some("specs/open/features/9001-x/derivations/T00-old.md"),
     );
     let why = refused(&root, &entry("9001 T01", &json!(NEW), DERIVATION));
-    assert!(why.contains(&format!("names the derivation {DERIVATION}, but 9001 T01's block reads specs/9001-x/derivations/T00-old.md")), "{why}");
+    assert!(why.contains(&format!("names the derivation {DERIVATION}, but 9001 T01's block reads specs/open/features/9001-x/derivations/T00-old.md")), "{why}");
     // the same file written from its feature's number is no other derivation
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         &tasks(FILE, Some(DERIVATION)),
     );
-    let short = DERIVATION.replace("specs/9001-x/", "F9001/");
+    let short = DERIVATION.replace("specs/open/features/9001-x/", "F9001/");
     put(&root, PORTS, &entry("9001 T01", &json!(NEW), &short));
     assert_eq!(load(&root).unwrap().rebuilt[FILE].derivation, short);
     // the task's block has no `derivation:` line
-    put(&root, "specs/9001-x/tasks.md", &tasks(FILE, None));
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        &tasks(FILE, None),
+    );
     let why = refused(&root, &entry("9001 T01", &json!(NEW), DERIVATION));
     assert!(why.contains("but 9001 T01's block has no `derivation:` line"));
 }

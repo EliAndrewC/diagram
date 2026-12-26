@@ -5,10 +5,10 @@
 use super::super::super::branches::DEVELOP;
 use super::{git, on, tiers};
 
-const PLAN: &str = "specs/451-x/plan.md";
-const OLD: &str = "specs/451-x/archive/plan-done/001-T2-T2.md";
-const T2: &str = "specs/451-x/archive/plan-done/002-T2-T2.md";
-const T3: &str = "specs/451-x/archive/plan-done/003-T3-T3.md";
+const PLAN: &str = "specs/open/features/451-x/plan.md";
+const OLD: &str = "specs/open/features/451-x/archive/plan-done/001-T2-T2.md";
+const T2: &str = "specs/open/features/451-x/archive/plan-done/002-T2-T2.md";
+const T3: &str = "specs/open/features/451-x/archive/plan-done/003-T3-T3.md";
 const HEAD: &str = "# Plan\n\n### T1 (a)\n\none\n\n";
 
 fn part(section: &str) -> String {

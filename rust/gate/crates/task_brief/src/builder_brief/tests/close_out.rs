@@ -14,12 +14,12 @@ use crate::builder_tree::Env;
 fn closing(root: &std::path::Path) {
     put(
         root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n- [ ] T05 [kind: docs/tooling] [procedure: process-decision-conversion] convert `SOME_IDENT`\n- [ ] T06 [kind: docs/tooling] SOME_IDENT process-format fix round 1 of T05: /c/l7r-close-out/9001-T05-format1.md, the findings verdict-apply set aside\n- [ ] T07 [kind: docs/tooling] another fix\n",
     );
     put(
         root,
-        "specs/9002-y/tasks.md",
+        "specs/open/features/9002-y/tasks.md",
         "- [ ] T05 the work given every builder\n",
     );
     put(
@@ -115,7 +115,7 @@ fn a_fix_round_filed_in_a_successor_names_its_close_out_by_feature() {
     closing(&root);
     put(
         &root,
-        "specs/9002-y/tasks.md",
+        "specs/open/features/9002-y/tasks.md",
         "- [ ] T05 the work given every builder\n- [ ] T06 [kind: docs/tooling] SOME_IDENT process-format fix round 1 of 9001 T05: /c/v.md, the findings\n- [ ] T07 [kind: docs/tooling] SOME_IDENT process-format fix round 1 of T05: /c/v.md\n",
     );
     let e = env(&dir);
@@ -324,12 +324,12 @@ fn a_task_that_stands_in_the_asking_tree_alone_is_filed_or_said_to_stand_there()
     let at = tree.to_string_lossy().into_owned();
     let staging = "refs/heads/staging";
     git(&root, &["worktree", "add", "-q", "--detach", &at, staging]);
-    let tasks = tree.join("specs/9001-x/tasks.md");
+    let tasks = tree.join("specs/open/features/9001-x/tasks.md");
     let round = "- [ ] T18 [kind: docs/tooling] SOME_IDENT process-format fix round 2 of T05: /c/f2.md, the findings set aside\n";
     let held = std::fs::read_to_string(&tasks).unwrap() + round;
     std::fs::write(&tasks, held).unwrap();
     let path = tree.display();
-    let stands = format!("builder-brief: refused - T18 is in {path}'s specs/9001-x/tasks.md but not on refs/heads/staging");
+    let stands = format!("builder-brief: refused - T18 is in {path}'s specs/open/features/9001-x/tasks.md but not on refs/heads/staging");
     let door = "scripts/gates/l7r-gate.sh land --file-onto-staging HEAD";
     let r = run(&ask("T18", "fix", "T05"), &tree, &e, "");
     assert_eq!(r.code, 2);

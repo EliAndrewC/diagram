@@ -5,9 +5,9 @@ use std::fmt::Write as _;
 
 use l7r_gate_core::ci::fixtures::put;
 
+use super::super::tests::env_of;
 use super::super::tests::{landed, quick_repo, words};
 use crate::held::one_check;
-use crate::tests::env_of;
 
 const TASKS: &str = "- [x] T01 done in rust/gate/crates/task_tick/src/tick.rs\n\
                      - [ ] T02 the tick's wording, rust/gate/crates/task_tick/src/tick/text.rs\n\
@@ -19,7 +19,7 @@ const TASKS: &str = "- [x] T01 done in rust/gate/crates/task_tick/src/tick.rs\n\
 #[test]
 fn a_filing_naming_an_open_task_s_files_is_told_that_task_and_filed() {
     let (_dir, root) = quick_repo("task-add-fold");
-    put(&root, "specs/9001-x/tasks.md", TASKS);
+    put(&root, "specs/open/features/9001-x/tasks.md", TASKS);
     landed(&root);
     let file = |title: &str, env: &[(&str, &str)]| {
         super::super::cli_with(&words(&["9001"]), &root, title, &env_of(env))
@@ -77,12 +77,12 @@ fn a_filing_naming_an_open_task_s_files_is_told_that_task_and_filed() {
 fn a_refused_filing_or_one_naming_no_path_is_said_as_before_and_a_long_list_is_cut() {
     let dir = crate::held::repo("task-add-fold-told");
     let root = crate::tests::root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let mut boxes = String::new();
     for n in 1..=7 {
         let _ = writeln!(boxes, "- [ ] T0{n} edits scripts/gates/a.sh");
     }
-    put(&root, "specs/9001-x/tasks.md", &boxes);
+    put(&root, "specs/open/features/9001-x/tasks.md", &boxes);
     let said = |code| crate::reply("filed\n".to_owned(), String::new(), code);
     let told = |title: &str, code| super::told(&root, &d, "T07", title, &env_of(&[]), said(code));
     assert_eq!(told("edits scripts/gates/a.sh", 2).stdout, "filed\n");
@@ -102,8 +102,12 @@ fn a_refused_filing_or_one_naming_no_path_is_said_as_before_and_a_long_list_is_c
 #[test]
 fn a_note_takes_no_section_and_a_file_gone_while_quick_ran_is_said() {
     let (_dir, root) = quick_repo("task-add-fold-gone");
-    let own = "specs/9001-x/tasks/F9001.T02.md";
-    put(&root, own, "---\nid: F9001.T02\ntitle: two\n---\n");
+    let own = "specs/open/features/9001-x/tasks/F9001.T02.md";
+    put(
+        &root,
+        own,
+        "---\nid: F9001.T02\ntitle: two\ntype: Lane\n---\n",
+    );
     put(&root, "section.md", "x\n");
     landed(&root);
     let fold = |args: &[&str]| {
@@ -138,20 +142,38 @@ fn a_note_takes_no_section_and_a_file_gone_while_quick_ran_is_said() {
 #[test]
 fn a_finding_is_folded_into_a_task_s_own_file() {
     let (_dir, root) = quick_repo("task-add-fold-file");
-    let own = |id: &str| format!("---\nid: F9001.{id}\ntitle: a step\n---\n\nWhy.\n");
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 one\n");
-    put(&root, "specs/9001-x/tasks/F9001.T02.md", &own("T02"));
-    put(&root, "specs/9001-x/tasks/closed/F9001.T03.md", &own("T03"));
-    put(&root, "specs/9001-x/tasks/F9001.T04.md", "no header\n");
+    let own = |id: &str| format!("---\nid: F9001.{id}\ntitle: a step\ntype: Lane\n---\n\nWhy.\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [ ] T01 one\n",
+    );
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks/F9001.T02.md",
+        &own("T02"),
+    );
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks/closed/F9001.T03.md",
+        &own("T03"),
+    );
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks/F9001.T04.md",
+        "no header\n",
+    );
     landed(&root);
     let fold = |title: &str, into: &str, more: &[(&str, &str)]| {
         let env = [&[("TASK_FOLD_INTO", into)], more].concat();
         super::super::cli_with(&words(&["9001"]), &root, title, &env_of(&env))
     };
-    let read = |name: &str| std::fs::read_to_string(root.join("specs/9001-x").join(name)).unwrap();
+    let read = |name: &str| {
+        std::fs::read_to_string(root.join("specs/open/features/9001-x").join(name)).unwrap()
+    };
     let said = fold("a quote", "T02", &[]);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    let told = "folded into T02 - a note in its file specs/9001-x/tasks/F9001.T02.md";
+    let told = "folded into T02 - a note in its file specs/open/features/9001-x/tasks/F9001.T02.md";
     assert!(said.stdout.contains(told), "{}", said.stdout);
     let noted = own("T02").replace("Why.", "      folded in: a quote\n\nWhy.");
     assert_eq!(read("tasks/F9001.T02.md"), noted);
@@ -175,7 +197,9 @@ fn a_finding_is_folded_into_a_task_s_own_file() {
     );
 
     crate::held::one_check("specs", |at| {
-        let text = std::fs::read_to_string(at.join("specs/9001-x/tasks/F9001.T02.md")).unwrap();
+        let text =
+            std::fs::read_to_string(at.join("specs/open/features/9001-x/tasks/F9001.T02.md"))
+                .unwrap();
         let red = text.contains("a red one");
         (
             i32::from(red),
@@ -201,10 +225,14 @@ fn a_finding_is_folded_into_a_task_s_own_file() {
 fn a_standalone_task_takes_a_note_and_what_a_note_wrote_is_named() {
     let (_dir, root) = quick_repo("task-add-fold-alone");
     let home = "specs/open/standalone-tasks";
-    let own = "---\nid: S1\ntitle: a step\n---\n\nWhy.\n";
+    let own = "---\nid: S1\ntitle: a step\ntype: Lane\n---\n\nWhy.\n";
     let s1 = root.join(home).join("S1.md");
     put(&root, &format!("{home}/S1.md"), own);
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 one\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [ ] T01 one\n",
+    );
     landed(&root);
     let fold = |of: &[&str], into: &str| {
         let env = [("TASK_FOLD_INTO", into)];

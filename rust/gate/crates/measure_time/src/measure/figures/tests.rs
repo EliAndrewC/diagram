@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 use super::{cli, compare, error_name, float, py_str, refused, rerun, shlex, DELETED_ENGINE};
 
 fn feature(root: &Path, name: &str, entries: &Value) -> std::path::PathBuf {
-    let d = root.join("specs").join(name);
+    let d = root.join("specs/open/features").join(name);
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(d.join("measurements.json"), entries.to_string()).unwrap();
     d
@@ -28,7 +28,7 @@ fn a_figure_that_rolls_the_deleted_engine_is_listed_and_never_run() {
         .iter()
         .all(|s| s.contains("runs the deleted Python hamlet engine (feature 444)")));
     for command in [
-        "make figures SPEC=specs/444-work-budget-program",
+        "make figures SPEC=specs/open/features/444-work-budget-program",
         "python3 scripts/x.py --settlement-form nucleated",
         "rust/phases",
     ] {
@@ -44,7 +44,7 @@ fn a_figure_of_the_retired_spec_harness_is_listed_and_never_run() {
     let d = feature(
         &root,
         "1-a",
-        &json!({"h": {"command": format!("touch {} make spec-harness SPEC=specs/335-x OUT=/tmp/h.json", ran.display()), "value": 1}}),
+        &json!({"h": {"command": format!("touch {} make spec-harness SPEC=specs/open/features/335-x OUT=/tmp/h.json", ran.display()), "value": 1}}),
     );
     let (failures, _, skipped) = rerun(&d, &root);
     assert!(!ran.exists() && failures.is_empty() && skipped.len() == 1);
@@ -83,7 +83,7 @@ fn values_print_as_python_printed_them() {
 #[test]
 fn a_re_run_is_restored_and_a_command_that_cannot_run_is_listed() {
     let root = crate::checks::scratch("figures-restore");
-    let path = root.join("specs/1-a/measurements.json");
+    let path = root.join("specs/open/features/1-a/measurements.json");
     let script = root.join("h.sh");
     crate::write_executable(
         &script,
@@ -133,8 +133,8 @@ fn words_split_as_the_shell_splits_them() {
 #[test]
 fn a_named_spec_it_cannot_re_run_is_refused_and_every_feature_is_read() {
     let root = crate::checks::scratch("figures-cli");
-    std::fs::create_dir_all(root.join("specs/240-x")).unwrap();
-    let got = cli(&["specs/240-x".to_owned()], &root);
+    std::fs::create_dir_all(root.join("specs/open/features/240-x")).unwrap();
+    let got = cli(&["specs/open/features/240-x".to_owned()], &root);
     assert!(got.code == 1 && got.stderr.contains("nothing was re-run"));
     feature(&root, "241-y", &json!({"n": {"value": 1}}));
     let all = cli(&["-v".to_owned()], &root);
@@ -143,7 +143,7 @@ fn a_named_spec_it_cannot_re_run_is_refused_and_every_feature_is_read() {
         "241-y: 0 moved count(s), 0 timing(s) outside their band, 0 command(s) not re-measured"
     ));
     let script = root.join("h.sh");
-    let path = root.join("specs/242-z/measurements.json");
+    let path = root.join("specs/open/features/242-z/measurements.json");
     crate::write_executable(
         &script,
         &format!(
@@ -156,7 +156,7 @@ fn a_named_spec_it_cannot_re_run_is_refused_and_every_feature_is_read() {
         "242-z",
         &json!({"n": {"value": 1, "command": script.display().to_string()}}),
     );
-    let named = root.join("specs/242-z").display().to_string();
+    let named = root.join("specs/open/features/242-z").display().to_string();
     let moved = cli(&[named], &root);
     assert!(moved.code == 1 && moved.stdout.contains("FAIL   `n`"));
 }

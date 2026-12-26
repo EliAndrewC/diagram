@@ -14,8 +14,8 @@ use super::*;
 fn world(tag: &str) -> World {
     let w = World::new(tag);
     commit(&w.root, "Makefile", ASK);
-    commit(&w.root, "specs/475-x/spec.md", "spec\n");
-    commit(&w.root, "specs/468-y/spec.md", "spec\n");
+    commit(&w.root, "specs/open/features/475-x/spec.md", "spec\n");
+    commit(&w.root, "specs/open/features/468-y/spec.md", "spec\n");
     for r in [STAGING, DEVELOP, MAIN] {
         git(&w.root, &["update-ref", r, "HEAD"]);
     }
@@ -120,7 +120,7 @@ fn a_bisection_stuck_on_a_change_it_cannot_eject_names_each_red_s_source_asks_on
     assert_eq!(words.len(), 1, "{words:?}");
     assert!(
         words[0].starts_with("SUBJECT=tier-475-T02-stuck FILES=")
-            && words[0].ends_with("check-1.log spec=475-x dir=specs/475-x"),
+            && words[0].ends_with("check-1.log spec=475-x dir=specs/open/features/475-x"),
         "{}",
         words[0]
     );

@@ -52,7 +52,7 @@ fn going(after: &'static str, fails: bool) -> Going {
 fn world(tag: &str, more: &str, reported: bool) -> (TempDir, PathBuf, PathBuf) {
     let dir = held_repo(tag);
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let lookup = "---\nid: F9001.T08\ntitle: how long a hut ran\ntype: Research\nresearch: physical\n---\n\nWhy.\n";
     put(&d, LOOKUP, lookup);
     put(&d, "tasks.md", &format!("- [x] T01 a\n- [ ] T02 b\n{more}"));

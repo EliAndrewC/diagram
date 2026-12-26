@@ -101,18 +101,21 @@ fn rounds_count_each_new_key_once_since_the_tasks_landed() {
     std::fs::create_dir_all(c.join(".tooling")).unwrap();
     std::fs::write(
         c.join(".tooling/feature.json"),
-        r#"{"feature_directory": "specs/1-x"}"#,
+        r#"{"feature_directory": "specs/open/features/1-x"}"#,
     )
     .unwrap();
     record_round(&c, "u", "k3", 70);
     let d = read(&c.join(".git/review-rounds.json"));
     assert_eq!(
-        (d["none"]["u"].clone(), d["specs/1-x"]["u"].clone()),
+        (
+            d["none"]["u"].clone(),
+            d["specs/open/features/1-x"]["u"].clone()
+        ),
         (json!(["k1@50"]), json!(["k3@70"]))
     );
     std::fs::write(
         c.join(".git/review-rounds.json"),
-        r#"{"specs/1-x": {"u": ["old", "k3@70"]}}"#,
+        r#"{"specs/open/features/1-x": {"u": ["old", "k3@70"]}}"#,
     )
     .unwrap();
     assert_eq!(round_number(&c, "u", "k4"), 3);

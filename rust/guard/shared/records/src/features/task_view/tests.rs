@@ -10,7 +10,7 @@ use l7r_os::tool::ask;
 const OPEN: &str = "---\nid: F498.T06\ntitle: the parser\ntype: Task handling\nwaits-on: F498.T04, F498.T05, S118\ntouches: rust/a, rust/b\nkind: speed/tooling\nbugfix: yes\nresearch: rendering\n---\n\nWhy it is.\n";
 const LINE: &str = "- [ ] T06 [kind: speed/tooling] [bugfix] [touches: rust/a, rust/b] [waits-on: S118] (waits: T04, T05 land) the parser\n      research: rendering\n";
 const CLOSED: &str =
-    "---\nid: F498.T03\ntitle: done\nwaits-on: F498.T02\n---\n\n### T03 (its own heading)\n\nBuilt.\n";
+    "---\nid: F498.T03\ntitle: done\ntype: Lane\nwaits-on: F498.T02\n---\n\n### T03 (its own heading)\n\nBuilt.\n";
 const CLOSED_LINE: &str = "- [x] T03 [touches: none] (waits: T02 lands) done\n";
 
 fn tree(home: &str) -> TempDir {
@@ -39,7 +39,7 @@ fn tree(home: &str) -> TempDir {
 #[test]
 fn a_feature_s_files_join_its_lines_and_its_plan_in_the_tree_and_at_a_revision() {
     // Asserts TASK_IS_ITS_OWN_FILE.line_still_read.
-    for home in ["specs/498-x", "specs/open/features/498-x"] {
+    for home in ["specs/open/features/498-x", "specs/open/features/498-x"] {
         let t = tree(home);
         let d = t.path().join(home);
         let malformed = format!(
@@ -90,8 +90,8 @@ fn a_line_s_waits_are_the_form_the_scheduler_reads() {
 
 #[test]
 fn a_file_is_found_by_its_task_and_its_text_headed_once() {
-    let t = tree("specs/498-x");
-    let files = of_dir(&t.path().join("specs/498-x"));
+    let t = tree("specs/open/features/498-x");
+    let files = of_dir(&t.path().join("specs/open/features/498-x"));
     assert_eq!(own_id(holding(&files, "T6").unwrap()), "T06");
     assert!(holding(&files, "T01").is_none());
     // its own heading stands; a malformed file and an empty text give no section
@@ -106,7 +106,7 @@ fn a_file_is_found_by_its_task_and_its_text_headed_once() {
     assert!(of_dir(t.path()).is_empty());
     // a name that is no task's id is its own
     let odd = Listed {
-        path: "specs/498-x/tasks/notes.md".to_owned(),
+        path: "specs/open/features/498-x/tasks/notes.md".to_owned(),
         open: true,
         task: Err(vec!["odd".to_owned()]),
     };
@@ -115,8 +115,8 @@ fn a_file_is_found_by_its_task_and_its_text_headed_once() {
 
 #[test]
 fn a_closed_file_s_line_says_what_closed_it() {
-    let t = tree("specs/498-x");
-    let d = t.path().join("specs/498-x");
+    let t = tree("specs/open/features/498-x");
+    let d = t.path().join("specs/open/features/498-x");
     let files = of_dir(&d);
     let fields = [
         (VERIFY, "DONE. seen"),
@@ -151,9 +151,9 @@ fn a_line_s_tags_are_read_and_a_quoted_one_is_not() {
 fn the_standalone_tasks_are_read_from_their_home_and_closed_out_of_it() {
     // Asserts TASK_IS_ITS_OWN_FILE.standalone_task.
     const HOME: &str = "specs/open/standalone-tasks";
-    let t = tree("specs/498-x");
+    let t = tree("specs/open/features/498-x");
     let own = |id: &str| {
-        format!("---\nid: {id}\ntitle: own\ntouches: rust/a\nwaits-on: F498.T06\n---\n\nWhy.\n")
+        format!("---\nid: {id}\ntitle: own\ntype: Lane\ntouches: rust/a\nwaits-on: F498.T06\n---\n\nWhy.\n")
     };
     for (at, id) in [("open", "S2"), ("open", "S10"), ("closed", "S1")] {
         let p = t
@@ -181,7 +181,7 @@ fn the_standalone_tasks_are_read_from_their_home_and_closed_out_of_it() {
     let line = lines(&files, true);
     let want = "- [ ] S2 [touches: rust/a] [waits-on: F498.T06] own";
     assert!(line.starts_with(want), "{line}");
-    let homes = ["498-x", "open/standalone-tasks"];
+    let homes = ["open/features/498-x", "open/standalone-tasks"];
     let at = of_revision(t.path(), "HEAD", &homes);
     assert_eq!(ids(&at[0], true), ["T06", "T09", "T10"]);
     assert_eq!(ids(&at[1], true), ["S2", "S10"]);
@@ -209,13 +209,13 @@ fn folded_notes_stand_under_the_line_and_outside_the_section() {
     let noted = with_notes(OPEN, NOTES).unwrap();
     assert!(noted.ends_with(&format!("---\n\n{NOTES}\nWhy it is.\n")));
     assert_eq!(with_notes(&noted, "").unwrap(), OPEN);
-    let bare = "---\nid: F498.T10\ntitle: bare\nverify: DONE. x\n---\n";
+    let bare = "---\nid: F498.T10\ntitle: bare\ntype: Lane\nverify: DONE. x\n---\n";
     let only = with_notes(bare, NOTES).unwrap();
     assert_eq!(notes_of(only.split_once("---\n\n").unwrap().1), (NOTES, ""));
     assert!(with_notes("no header\n", NOTES).is_err());
 
-    let t = tree("specs/498-x");
-    let d = t.path().join("specs/498-x");
+    let t = tree("specs/open/features/498-x");
+    let d = t.path().join("specs/open/features/498-x");
     let write = |name: &str, text: &str| std::fs::write(d.join(name), text).unwrap();
     write("tasks/F498.T06.md", &noted);
     write("tasks/F498.T10.md", &only);
@@ -232,8 +232,8 @@ fn folded_notes_stand_under_the_line_and_outside_the_section() {
 
 #[test]
 fn a_task_s_file_is_found_on_the_disk_and_given_a_field() {
-    let t = tree("specs/498-x");
-    let d = t.path().join("specs/498-x");
+    let t = tree("specs/open/features/498-x");
+    let d = t.path().join("specs/open/features/498-x");
     let open = d.join("tasks/F498.T06.md");
     assert_eq!(file_of(&d, "T6"), Some((open.clone(), true)));
     let closed = d.join("tasks/closed/F498.T03.md");
@@ -252,8 +252,8 @@ fn a_task_s_file_is_found_on_the_disk_and_given_a_field() {
 // Catches a finding in a file's section placed at a line of plan.md, or at a wrong line of the file.
 #[test]
 fn a_place_in_a_file_s_section_is_its_line_there() {
-    let t = tree("specs/498-x");
-    let d = t.path().join("specs/498-x");
+    let t = tree("specs/open/features/498-x");
+    let d = t.path().join("specs/open/features/498-x");
     std::fs::write(
         d.join("tasks/F498.T06.md"),
         with_notes(OPEN, NOTES).unwrap(),
@@ -261,7 +261,7 @@ fn a_place_in_a_file_s_section_is_its_line_there() {
     .unwrap();
     std::fs::write(
         d.join("tasks/F498.T10.md"),
-        "---\nid: F498.T10\ntitle: bare\n---\n\n### T10 (own)\n\nBy it.\n",
+        "---\nid: F498.T10\ntitle: bare\ntype: Lane\n---\n\n### T10 (own)\n\nBy it.\n",
     )
     .unwrap();
     let files = of_dir(&d);
@@ -274,19 +274,19 @@ fn a_place_in_a_file_s_section_is_its_line_there() {
     // a heading the file does not have is its title's line
     assert_eq!(at("### T06"), t06(3));
     assert_eq!(at("Why it is."), t06(15));
-    assert_eq!(at("By it."), Some(("tasks/F498.T10.md".to_owned(), 8)));
+    assert_eq!(at("By it."), Some(("tasks/F498.T10.md".to_owned(), 9)));
     assert_eq!(place_in(&plan, &files, whole.len(), read), None);
 
     // the standalone tasks' home has no `tasks/`: its file is named alone
     let home = "specs/open/standalone-tasks";
-    let s2 = "---\nid: S2\ntitle: alone\n---\n\nWhy.\n";
+    let s2 = "---\nid: S2\ntitle: alone\ntype: Lane\n---\n\nWhy.\n";
     std::fs::create_dir_all(t.path().join(home)).unwrap();
     std::fs::write(t.path().join(home).join("S2.md"), s2).unwrap();
     let files = of_dir(&t.path().join(home));
     let end = with_sections(String::new(), &files, true).len() - 2;
     assert_eq!(
         place_in("", &files, end, read),
-        Some(("S2.md".to_owned(), 6))
+        Some(("S2.md".to_owned(), 7))
     );
 }
 
@@ -294,8 +294,8 @@ fn a_place_in_a_file_s_section_is_its_line_there() {
 #[test]
 fn a_new_task_is_a_file_that_reads_back_and_writes_over_none() {
     // Asserts TASK_IS_ITS_OWN_FILE.one_file_a_task.
-    let t = tree("specs/498-x");
-    let d = t.path().join("specs/498-x");
+    let t = tree("specs/open/features/498-x");
+    let d = t.path().join("specs/open/features/498-x");
     let path = open_new(
         &d,
         "T21",
@@ -304,7 +304,7 @@ fn a_new_task_is_a_file_that_reads_back_and_writes_over_none() {
     )
     .unwrap();
     assert_eq!(path, d.join("tasks/F498.T21.md"));
-    let want = "---\nid: F498.T21\ntitle: mend it [lands-open]\nkind: docs/tooling\nbugfix: yes\nresearch: rendering\n---\n\n";
+    let want = "---\nid: F498.T21\ntitle: mend it [lands-open]\ntype: Rule text\nkind: docs/tooling\nbugfix: yes\nresearch: rendering\n---\n\n";
     assert_eq!(std::fs::read_to_string(&path).unwrap(), want);
     assert_eq!(file_of(&d, "T21"), Some((path, true)));
     let twice = open_new(&d, "T21", "another", "Map").unwrap_err();
@@ -338,7 +338,7 @@ fn a_new_task_is_a_file_that_reads_back_and_writes_over_none() {
 #[test]
 fn a_file_s_research_boxes_are_those_above_its_first_heading() {
     let t = TempDir::new("task-view-boxes");
-    let text = "---\nid: S1\ntitle: a\n---\n\n      - [ ] one  - [ ] two\n      - [ ] three  put off\nprose\n- [ ] at the margin\n## Next\n      - [ ] below\n";
+    let text = "---\nid: S1\ntitle: a\ntype: Lane\n---\n\n      - [ ] one  - [ ] two\n      - [ ] three  put off\nprose\n- [ ] at the margin\n## Next\n      - [ ] below\n";
     let home = t.path().join("specs/open/standalone-tasks");
     std::fs::create_dir_all(&home).unwrap();
     std::fs::write(home.join("S1.md"), text).unwrap();

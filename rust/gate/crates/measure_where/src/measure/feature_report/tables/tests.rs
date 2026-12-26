@@ -23,7 +23,7 @@ fn the_time_splits_into_its_categories() {
         json!({"t": at("08:00:30"), "sid": "s", "ev": "PreToolUse", "tool": "Agent", "id": "a", "agent": "x"}),
         json!({"t": at("08:00:31"), "sid": "s", "ev": "SubagentStart", "aid": "x1"}),
         json!({"t": at("08:00:40"), "sid": "s", "ev": "PostToolUse", "tool": "Agent", "id": "a", "aid": "x1"}),
-        json!({"t": at("08:00:50"), "sid": "s", "ev": "PreToolUse", "tool": "Edit", "id": "e", "cat": "edit", "path": "/r/specs/9-f/spec.md"}),
+        json!({"t": at("08:00:50"), "sid": "s", "ev": "PreToolUse", "tool": "Edit", "id": "e", "cat": "edit", "path": "/r/specs/open/features/9-f/spec.md"}),
         json!({"t": at("08:01:00"), "sid": "s", "ev": "PostToolUse", "tool": "Edit", "id": "e"}),
         json!({"t": at("08:01:10"), "sid": "s", "ev": "Stop"}),
         json!({"t": at("08:01:20"), "sid": "s", "ev": "SubagentStop", "aid": "x1"}),

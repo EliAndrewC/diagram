@@ -3,7 +3,7 @@
 
 use super::*;
 
-const FILING: &str = "specs/77-x/note.md";
+const FILING: &str = "specs/open/features/77-x/note.md";
 
 // `staging`'s tip merged with a side commit: `file` brought by the merge, or its tree left as it stood (`develop` taken back).
 fn merge(w: &World, file: Option<&str>) -> String {
@@ -81,12 +81,12 @@ fn a_tree_already_red_is_red_again_with_the_same_output() {
     assert_eq!(runs[1]["red"], serde_json::json!(["rust-test"]));
 }
 
-// A chain that holds filings: `hand_in` writes under `specs/77-x/`, which stands first.
+// A chain that holds filings: `hand_in` writes under `specs/open/features/77-x/`, which stands first.
 fn filings(tag: &str) -> World {
     let w = World::new(tag);
     let side = w.root.with_file_name("hand");
     w.hand_in("a.txt");
-    std::fs::create_dir_all(side.join("specs/77-x")).unwrap();
+    std::fs::create_dir_all(side.join("specs/open/features/77-x")).unwrap();
     w
 }
 
@@ -111,7 +111,7 @@ fn a_filing_is_run_where_no_other_change_is_left() {
     let w = filings("check-known-filings-alone");
     let m = ByFile::new(&[FILING]);
     let red = w.hand_in(FILING);
-    w.hand_in("specs/77-x/more.md");
+    w.hand_in("specs/open/features/77-x/more.md");
     // the filing's own run is red, and it is the change charged; no revert takes a filing out
     let e = tried(&w, &m, &mut None).unwrap_err();
     assert!(e.starts_with(&red[..10]), "{e}");

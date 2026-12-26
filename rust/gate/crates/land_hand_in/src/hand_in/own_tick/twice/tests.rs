@@ -11,9 +11,17 @@ fn a_file_under_the_id_of_a_line_is_refused_and_one_of_its_own_id_is_not() {
     let (_dir, root) = repo("own-tick-twice");
     let base = git(&root, &["rev-parse", "HEAD"]);
     let own = |id: &str| format!("---\nid: F451.{id}\ntitle: a find\n---\n\nWhy.\n");
-    put(&root, "specs/451-x/tasks/F451.T70.md", &own("T70"));
+    put(
+        &root,
+        "specs/open/features/451-x/tasks/F451.T70.md",
+        &own("T70"),
+    );
     assert_eq!(refused(&root, &base), Ok(()));
-    put(&root, "specs/451-x/tasks/F451.T9.md", &own("T9"));
+    put(
+        &root,
+        "specs/open/features/451-x/tasks/F451.T9.md",
+        &own("T9"),
+    );
     let why = refused(&root, &base).unwrap_err();
     let says = "feature 451: task id T9 is on two task lines at ";
     assert!(why.starts_with(says), "{why}");

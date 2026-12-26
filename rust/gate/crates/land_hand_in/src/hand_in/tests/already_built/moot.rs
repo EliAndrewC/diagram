@@ -55,7 +55,14 @@ fn the_2026_12_05_case_a_moot_repair_s_tasks_on_origin_main_are_ticked_onto_stag
     );
     let ticked = git(
         &root,
-        &["grep", "-h", "T01 one", &now, "--", "specs/9001-x"],
+        &[
+            "grep",
+            "-h",
+            "T01 one",
+            &now,
+            "--",
+            "specs/open/features/9001-x",
+        ],
     );
     has(&ticked, "- [x] T01 one");
     let text = git(&root, &["show", &format!("{now}:{SPEC}")]);
@@ -71,7 +78,10 @@ fn a_moot_that_leaves_its_feature_unclosed_says_so() {
     let (_dir, root, tree) = repair_world("moot-unclosed");
     let tasks = "# Tasks\n\n- [ ] T01 one\n- [ ] GM review (make gm-reviewed F=9001)\n";
     let carries = "# Y\n\n`Carried: SC-001 -> 9001 speed`\n";
-    let files = [(SPEC, tasks), ("specs/9002-y/spec.md", carries)];
+    let files = [
+        (SPEC, tasks),
+        ("specs/open/features/9002-y/spec.md", carries),
+    ];
     commit(&root, "a key carried", &files);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let said = repair_ran(&tree, &|_, _| moot_on(&root, "9001 T01", "origin/main"));
@@ -222,7 +232,10 @@ fn a_moot_whose_swap_is_lost_every_time_says_the_tick_owed() {
             commit(
                 &other,
                 "another",
-                &[("specs/9001-x/notes.md", &format!("{}\n", n_.get()))],
+                &[(
+                    "specs/open/features/9001-x/notes.md",
+                    &format!("{}\n", n_.get()),
+                )],
             );
             git(&other, &["update-ref", STAGING, "HEAD"]);
         }));

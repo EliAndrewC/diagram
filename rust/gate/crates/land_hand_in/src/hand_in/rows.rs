@@ -44,7 +44,7 @@ pub fn written(tree: &Path, feature: &str, tasks: &[String], home: &str) -> Stri
     let ledger = tree.join(l7r_records::ledger::folder::DIR);
     let ledger = ledger.to_string_lossy().into_owned();
     let ids = tasks.join(" ");
-    // where the feature stands, whichever layout of `specs/` that is
+    // where the feature stands, open or closed
     let place = l7r_records::features::lookup::place_of(&dir).1;
     let at = format!("{place}/ (the records its hand-in wrote; make builder-done)");
     // both writes in one run, which reads the pass log, the kept costs and the ledger once for the two

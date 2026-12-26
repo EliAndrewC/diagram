@@ -102,8 +102,8 @@ fn an_answer_reaches_develop_by_its_commit_there_or_a_moot_line() {
 fn the_review_reads_the_repairs_commits_and_the_engine_s_no_filing_and_no_merge() {
     let files = |c: &str| {
         let f = match c {
-            "code" | "merge" => "specs/464-z/plan.md\nrust/x/src/lib.rs\n",
-            _ => "specs/464-z/plan.md\n",
+            "code" | "merge" => "specs/open/features/464-z/plan.md\nrust/x/src/lib.rs\n",
+            _ => "specs/open/features/464-z/plan.md\n",
         };
         f.to_owned()
     };

@@ -264,7 +264,7 @@ pub fn ticked(
             .collect();
         let Some(dir) = tick::spec_dir(&root, feature) else {
             // several directories of the number hold its box and the tick cannot tell which, so it is refused as the tick refuses
-            // it, whichever layout of `specs/` they stand in
+            // it, open or closed
             let several = l7r_gate_core::spec_dir::all(&root)
                 .iter()
                 .filter(|d| l7r_gate_core::spec_dir::name(d).starts_with(&format!("{feature}-")))

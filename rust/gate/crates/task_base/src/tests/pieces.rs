@@ -120,7 +120,10 @@ fn the_root_and_a_feature_s_key_are_found_as_the_tick_finds_them() {
     assert_eq!(crate::place::repo_root(&none), canon(&none));
     assert_eq!(crate::place::spec_dir(&root, ""), Some(root.join("specs")));
     assert_eq!(crate::place::spec_dir(&none, ""), None);
-    assert_eq!(crate::place::feature_key("specs/451-slug/"), "451");
+    assert_eq!(
+        crate::place::feature_key("specs/open/features/451-slug/"),
+        "451"
+    );
     assert_eq!(crate::place::feature_key(" 9001 "), "9001");
     assert_eq!(crate::place::feature_key("word"), "word");
 }

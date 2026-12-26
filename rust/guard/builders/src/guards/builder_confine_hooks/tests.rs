@@ -408,7 +408,7 @@ fn a_file_in_the_clone_s_git_directory_is_pointed_at_the_scratchpad_not_the_tree
 #[test]
 fn a_builder_s_read_of_a_plan_file_is_refused_naming_make_plan_section() {
     let w = world("plan", &["T06"], "");
-    let plan = w.tree.join("specs/470-x/plan.md");
+    let plan = w.tree.join("specs/open/features/470-x/plan.md");
     put(&plan, "# Plan\n\n### T06 (why)\n\nthe section\n");
     let read = json!({"file_path": plan, "offset": 10, "limit": 40});
     let said = w.ask("a1", "Read", &read, &w.tree);
@@ -422,12 +422,16 @@ fn a_builder_s_read_of_a_plan_file_is_refused_naming_make_plan_section() {
     assert!(refusal(&w.ask("a1", "Grep", &grep, &w.tree)).is_some());
     assert!(refusal(&w.bash(&format!("sed -n 1,40p {}", plan.display()))).is_some());
     // a glob and a recursive search of the feature's directory reach its plan
-    let dir = w.tree.join("specs/470-x").display().to_string();
+    let dir = w
+        .tree
+        .join("specs/open/features/470-x")
+        .display()
+        .to_string();
     assert!(refusal(&w.bash(&format!("grep -rn T06 {dir}/*.md"))).is_some());
     let search = json!({"pattern": "T06", "path": dir, "output_mode": "content"});
     assert!(refusal(&w.ask("a1", "Grep", &search, &w.tree)).is_some());
     // a read of another file, a Grep for file names, and the main session pass
-    let tasks = json!({"file_path": w.tree.join("specs/470-x/tasks.md")});
+    let tasks = json!({"file_path": w.tree.join("specs/open/features/470-x/tasks.md")});
     assert!(w.ask("a1", "Read", &tasks, &w.tree).is_empty());
     let names = json!({"pattern": "T06", "path": plan});
     assert!(w.ask("a1", "Grep", &names, &w.tree).is_empty());
@@ -440,8 +444,15 @@ fn a_builder_s_read_of_a_plan_file_is_refused_naming_make_plan_section() {
 #[test]
 fn a_plan_read_escapes_with_a_reason_in_the_command_or_the_brief() {
     let w = world("plan-escape", &["T06"], "");
-    put(&w.tree.join("specs/470-x/plan.md"), "### T06 (why)\n");
-    let plan = w.tree.join("specs/470-x/plan.md").display().to_string();
+    put(
+        &w.tree.join("specs/open/features/470-x/plan.md"),
+        "### T06 (why)\n",
+    );
+    let plan = w
+        .tree
+        .join("specs/open/features/470-x/plan.md")
+        .display()
+        .to_string();
     let why = w.bash(&format!(
         "grep -n T06 {plan}  # PLAN_READ_OK: the section has no heading"
     ));
@@ -461,8 +472,11 @@ fn a_plan_read_escapes_with_a_reason_in_the_command_or_the_brief() {
         &["T06"],
         "PLAN_READ_OK: the job audits the plan's headings\n",
     );
-    put(&g.tree.join("specs/470-x/plan.md"), "### T06 (why)\n");
-    let read = json!({"file_path": g.tree.join("specs/470-x/plan.md")});
+    put(
+        &g.tree.join("specs/open/features/470-x/plan.md"),
+        "### T06 (why)\n",
+    );
+    let read = json!({"file_path": g.tree.join("specs/open/features/470-x/plan.md")});
     assert!(g.ask("a1", "Read", &read, &g.tree).is_empty());
 }
 
@@ -471,10 +485,13 @@ fn a_plan_read_escapes_with_a_reason_in_the_command_or_the_brief() {
 #[test]
 fn a_plan_read_plan_section_cannot_serve_passes() {
     let w = world("plan-unserved", &["T06"], "");
-    let own = w.tree.join("specs/470-x/plan.md");
+    let own = w.tree.join("specs/open/features/470-x/plan.md");
     put(&own, "### Step 2 - the resolver\n\nT06 builds it.\n");
-    put(&w.tree.join("specs/451-x/plan.md"), "### T06 (why)\n");
-    for file in [own, w.tree.join("specs/451-x/plan.md")] {
+    put(
+        &w.tree.join("specs/open/features/451-x/plan.md"),
+        "### T06 (why)\n",
+    );
+    for file in [own, w.tree.join("specs/open/features/451-x/plan.md")] {
         let said = w.ask("a1", "Read", &json!({ "file_path": file }), &w.tree);
         assert!(said.is_empty(), "{file:?}");
     }
@@ -487,7 +504,7 @@ fn a_plan_read_plan_section_cannot_serve_passes() {
             false,
         ),
     ] {
-        let file = w.tree.join("specs/470-x/plan").join(part);
+        let file = w.tree.join("specs/open/features/470-x/plan").join(part);
         put(&file, text);
         let said = w.ask("a1", "Read", &json!({ "file_path": file }), &w.tree);
         assert_eq!(refusal(&said).is_none(), free, "{part}");
@@ -502,7 +519,7 @@ fn at_review_tier_builder_a_read_with_a_limit_passes_before_its_section_s_edit()
         &w.clone.join("docs/settings/switches.json"),
         &json!({"review-tier": {"state": "builder"}}).to_string(),
     );
-    let plan = w.tree.join("specs/470-x/plan.md");
+    let plan = w.tree.join("specs/open/features/470-x/plan.md");
     put(&plan, "# Plan\n\n### T06 (why)\n");
     let part = json!({"file_path": plan, "offset": 1, "limit": 20});
     assert!(w.ask("a1", "Read", &part, &w.tree).is_empty());
@@ -516,9 +533,12 @@ fn at_review_tier_builder_a_read_with_a_limit_passes_before_its_section_s_edit()
 #[test]
 fn a_plan_read_beside_a_write_outside_its_tree_is_still_confined() {
     let w = world("plan-write", &["T06"], "");
-    put(&w.tree.join("specs/451-x/plan.md"), "### T06 (why)\n");
+    put(
+        &w.tree.join("specs/open/features/451-x/plan.md"),
+        "### T06 (why)\n",
+    );
     let said = w.bash(&format!(
-        "sed -n 1,5p {}/specs/451-x/plan.md; echo x > notes.txt",
+        "sed -n 1,5p {}/specs/open/features/451-x/plan.md; echo x > notes.txt",
         w.tree.display()
     ));
     let text = refusal(&said).expect("refused");
@@ -530,7 +550,7 @@ fn a_plan_read_beside_a_write_outside_its_tree_is_still_confined() {
 #[test]
 fn a_plan_file_in_conflict_is_read_freely() {
     let w = world("plan-conflict", &["T06"], "");
-    let plan = w.tree.join("specs/470-x/plan.md");
+    let plan = w.tree.join("specs/open/features/470-x/plan.md");
     put(
         &plan,
         "### T06 (why)\n<<<<<<< HEAD\nours\n=======\ntheirs\n>>>>>>> 56d06270b6 (x)\n",

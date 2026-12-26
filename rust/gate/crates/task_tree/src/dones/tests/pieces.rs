@@ -234,7 +234,7 @@ fn a_build_half_s_commit_on_no_ref_is_kept_again_at_its_branch() {
 fn a_rest_whose_change_the_tree_lacks_refuses_the_hand_in() {
     let (_dir, root) = layout_world("rest-unapplied");
     assert_eq!(rest::unapplied(&root, &[]), None);
-    put(&root, "specs/9001-x/plan.md", "a plan\n");
+    put(&root, "specs/open/features/9001-x/plan.md", "a plan\n");
     commit(&root, "scripts/r.py", "r = 1\n");
     let sha = git(&root, &["rev-parse", "HEAD"]);
     let said = rest::write(&root, &[sha.clone()]);

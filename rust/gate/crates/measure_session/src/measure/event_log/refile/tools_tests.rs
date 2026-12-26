@@ -172,8 +172,14 @@ fn home_log() -> String {
 #[test]
 fn the_tools_refresh_s_lines_move_to_their_owner_once() {
     let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-tools");
-    put(&d.join("specs/358-a/tasks.md"), "- [ ] T01 x\n");
-    put(&d.join("specs/464-d/tasks.md"), "- [ ] T62 tools\n");
+    put(
+        &d.join("specs/open/features/358-a/tasks.md"),
+        "- [ ] T01 x\n",
+    );
+    put(
+        &d.join("specs/open/features/464-d/tasks.md"),
+        "- [ ] T62 tools\n",
+    );
     let ev = d.join("events");
     let (elsewhere, home) = (elsewhere_log(), home_log());
     put(&ev.join("358-a.jsonl"), &elsewhere);
@@ -247,7 +253,10 @@ fn the_tools_refresh_s_lines_move_to_their_owner_once() {
 #[test]
 fn no_owner_feature_here_moves_nothing() {
     let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-tools-none");
-    put(&d.join("specs/358-a/tasks.md"), "- [ ] T01 x\n");
+    put(
+        &d.join("specs/open/features/358-a/tasks.md"),
+        "- [ ] T01 x\n",
+    );
     let ev = d.join("events");
     let line = phase(
         "tool-build",

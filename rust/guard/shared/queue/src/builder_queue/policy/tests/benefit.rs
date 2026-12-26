@@ -8,7 +8,7 @@ use super::*;
 fn performance_work_ranks_by_its_benefit_and_an_unestimated_task_after_every_estimated_one() {
     let (_dir, clone) = world("benefit", "");
     put(
-        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
         "- [ ] T533 disk\n- [ ] T550 [perf] faster, no estimate\n- [ ] T551 [perf] [benefit: 0.5 min/day, GUESS] a claims-walk pass\n- [ ] T552 [perf] [benefit: 30 turns/day, docs/records/measurements/x.md] the session's turns\n- [ ] T553 [perf] [benefit: 45 min/day, docs/records/measurements/y.md] a lane stall\n- [ ] T554 [perf] [benefit: <n> min/day, <source>] a title that only quotes the form\n",
     );
     let r = ranked(&clone, "");
@@ -127,7 +127,7 @@ fn the_rank_says_the_benefit_and_a_lesser_estimate_departs() {
     let (_dir, clone) = world("benefit-departs", "");
     answered(&clone);
     put(
-        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
         "- [ ] T560 [perf] [benefit: 1 min/day, GUESS] a pass\n- [ ] T561 [perf] [benefit: 40 min/day, GUESS] a stall\n- [ ] T562 [perf] unestimated\n",
     );
     let ranking = ranked(&clone, "");

@@ -14,6 +14,7 @@ const OLD: &str = "specs/498-a";
 const HOME: &str = "specs/open/features/498-a";
 const TASKS: &str = "# Tasks\n\n- [ ] T01 one\n- [ ] T02 two\n- [ ] T03 three\n";
 const PLAN: &str = "# Plan\n\n### T01 (one)\n\nstub\n\n### T02 (two)\n\nsecond\n";
+const OLD_900: &str = "specs/900-flow";
 const HOME_900: &str = "specs/open/features/900-flow";
 
 // `act` in a tree of `staging`'s tip, what it leaves committed there and `staging` moved to it.
@@ -36,6 +37,7 @@ fn landed(w: &World, name: &str, act: &dyn Fn(&Path)) -> String {
 fn world(tag: &str) -> World {
     let w = World::new(tag);
     let tip = landed(&w, "feature", &|at| {
+        git(at, &["mv", HOME_900, OLD_900]);
         put(at, &format!("{OLD}/tasks.md"), TASKS);
         put(at, &format!("{OLD}/plan.md"), PLAN);
         put(at, &format!("{OLD}/spec.md"), "# Spec\n");
@@ -49,7 +51,7 @@ fn world(tag: &str) -> World {
 fn moved(w: &World) -> String {
     landed(w, "move", &|at| {
         std::fs::create_dir_all(at.join("specs/open/features")).unwrap();
-        for (old, home, number) in [(OLD, HOME, "498"), (SPEC, HOME_900, "900")] {
+        for (old, home, number) in [(OLD, HOME, "498"), (OLD_900, HOME_900, "900")] {
             git(at, &["mv", old, home]);
             let read = |file: &str| std::fs::read_to_string(at.join(home).join(file)).unwrap();
             let lists = task_turned::lists(&read("tasks.md"), &read("plan.md"), &[]);

@@ -7,7 +7,7 @@ use super::*;
 use crate::builder_queue::policy::queued::queued;
 use l7r_lane::lane_wake::Reading;
 
-const RULINGS: &str = "specs/462-efficiency-backlog/arbiter.jsonl";
+const RULINGS: &str = "specs/open/features/462-efficiency-backlog/arbiter.jsonl";
 
 // The run list `tasks` standing in `clone`, each of `held` held by `make pool-hold`: a third word is what ends its hold.
 fn list(clone: &Path, tasks: &[&str], held: &[&str]) {
@@ -54,7 +54,7 @@ fn a_chain_behind_queued_work_is_queued_whole_and_one_behind_a_held_task_is_not(
     list(&clone, &all, &["462 T10", "462 T01"]);
     assert_eq!(now(&clone), ["462 T40"]);
     // So is every one behind a task whose own line waits until a time still ahead, and none once it has come
-    let tasks = clone.join("specs/462-efficiency-backlog/tasks.md");
+    let tasks = clone.join("specs/open/features/462-efficiency-backlog/tasks.md");
     let text = std::fs::read_to_string(&tasks).unwrap();
     list(&clone, &["462 T01", "462 T02"], &[]);
     for (time, queued) in [("2999-01-01T00:00Z", 0), ("2026-01-01T00:00Z", 2)] {
@@ -84,7 +84,7 @@ fn a_task_something_holds_or_no_builder_takes_is_not_queued() {
     ruling("Do not start T01");
     put(&clone.join("rust/parked/src/homesteads.rs"), "");
     put(
-        &clone.join("specs/462-efficiency-backlog/gm-review.jsonl"),
+        &clone.join("specs/open/features/462-efficiency-backlog/gm-review.jsonl"),
         "{\"kind\": \"question\", \"status\": \"owed\", \"question\": \"may they go? (T03, T04)\"}\n",
     );
     let all: Vec<String> = (1..=11).map(|n| format!("462 T{n:02}")).collect();
@@ -156,13 +156,13 @@ fn work_handed_in_is_queued_no_more_and_clears_a_wait_with_its_rests() {
 fn a_feature_staging_alone_holds_is_read_there() {
     let (_dir, clone) = handed_in("queued-staged", "- [ ] T01 one\n", &[]);
     put(
-        &clone.join("specs/9002-new/tasks.md"),
+        &clone.join("specs/open/features/9002-new/tasks.md"),
         "- [ ] T01 new\n- [ ] T02 after T01\n",
     );
-    git(&clone, &["add", "specs/9002-new/tasks.md"]);
+    git(&clone, &["add", "specs/open/features/9002-new/tasks.md"]);
     commit(&clone, "9002 filed onto staging");
     git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
-    std::fs::remove_dir_all(clone.join("specs/9002-new")).unwrap();
+    std::fs::remove_dir_all(clone.join("specs/open/features/9002-new")).unwrap();
     put(
         &clone.join("docs/settings/switches.json"),
         "{\"hand-in-base\": {\"state\": \"staged\"}}",

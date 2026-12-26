@@ -20,7 +20,10 @@ fn well_formed_questions_are_read_with_their_continuation_lines() {
     let r = read(QUESTIONS, &["question", "answer", "source"]);
     assert_eq!(
         r.sources,
-        ["specs/461-x/tasks.md", "specs/461-x/request.md"]
+        [
+            "specs/open/features/461-x/tasks.md",
+            "specs/open/features/461-x/request.md"
+        ]
     );
     assert_eq!(r.sections[1].get("answer"), "Every git form.");
     assert_eq!(r.sections[1].get("missing"), "");

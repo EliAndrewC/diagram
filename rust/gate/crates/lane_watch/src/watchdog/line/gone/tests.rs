@@ -14,7 +14,7 @@ const UTC: &str = "2026-12-26T00:00:00Z";
 const HOME: &str = "specs/open/standalone-tasks";
 
 fn own(id: &str) -> String {
-    format!("---\nid: {id}\ntitle: own\n---\n")
+    format!("---\nid: {id}\ntitle: own\ntype: Lane\n---\n")
 }
 
 // A repository whose `staging` holds 9001's T01 open and T02 ticked, S1 open and S2 closed, and the map's move of 9001 T03 to S1.

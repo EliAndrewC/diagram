@@ -7,7 +7,7 @@ use super::{empty_address, past, short_flags, Next};
 fn a_script_opening_on_a_variable_that_may_be_empty_is_refused() {
     for cmd in [
         // `n` is empty where the grep finds no open task, as for one already ticked
-        "f=specs/500-x/tasks.md; n=$(grep -nE \"^- \\[ \\] T09 \" $f | cut -d: -f1); sed -i \"${n}s/\\$/ - the fix/\" $f; git add $f",
+        "f=specs/open/features/500-x/tasks.md; n=$(grep -nE \"^- \\[ \\] T09 \" $f | cut -d: -f1); sed -i \"${n}s/\\$/ - the fix/\" $f; git add $f",
         "sed -i \"$n s/a/b/\" f",
         "cd x && \\\n sed -i \\\n \"${n}s/^/x/\" f",
         "sed -i $n'd' f",

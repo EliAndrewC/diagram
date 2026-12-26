@@ -11,16 +11,16 @@ fn word(stem: &str) -> String {
 #[test]
 fn the_gm_s_request_and_its_parts_are_never_read() {
     // Asserts HOUSE_STYLE_CORRECTED.spec_commit_read.
-    assert!(verbatim("specs/488-x/request.md"));
-    assert!(verbatim("specs/488-x/request/01-first.md"));
-    assert!(!verbatim("specs/488-x/request/01-first.txt"));
-    assert!(!verbatim("specs/488-x/plan.md"));
-    assert!(!verbatim("specs/488-x/passes/request.md"));
+    assert!(verbatim("specs/open/features/488-x/request.md"));
+    assert!(verbatim("specs/open/features/488-x/request/01-first.md"));
+    assert!(!verbatim("specs/open/features/488-x/request/01-first.txt"));
+    assert!(!verbatim("specs/open/features/488-x/plan.md"));
+    assert!(!verbatim("specs/open/features/488-x/passes/request.md"));
     assert!(!verbatim("docs/request.md"));
     // the new layout
     assert!(verbatim("specs/open/features/488-x/request.md"));
     assert!(verbatim("specs/closed/features/488-x/request/01-a.md"));
-    assert!(!verbatim("specs/488-x/request/a/b.md"));
+    assert!(!verbatim("specs/open/features/488-x/request/a/b.md"));
     assert!(!verbatim("specs/open/features/488-x/plan.md"));
     assert!(prose("a/b.md") && prose("a.html") && prose("a.txt") && !prose("a.json"));
 }
@@ -49,8 +49,8 @@ fn a_commit_of_the_request_alone_or_in_no_repository_finds_nothing() {
         message: None,
         args: vec!["-m".to_owned(), "488: x".to_owned()],
     };
-    assert!(hits(&c, &["specs/488-x/request.md".to_owned()]).is_empty());
-    assert!(hits(&c, &["specs/488-x/plan.md".to_owned()]).is_empty());
+    assert!(hits(&c, &["specs/open/features/488-x/request.md".to_owned()]).is_empty());
+    assert!(hits(&c, &["specs/open/features/488-x/plan.md".to_owned()]).is_empty());
 }
 
 #[test]
@@ -60,7 +60,7 @@ fn the_refusal_names_ten_words_and_counts_the_rest() {
     let many: Vec<Hit> = (1..=12)
         .map(|n| {
             (
-                "specs/488-x/plan.md".to_owned(),
+                "specs/open/features/488-x/plan.md".to_owned(),
                 n,
                 w.clone(),
                 "color".to_owned(),
@@ -68,7 +68,9 @@ fn the_refusal_names_ten_words_and_counts_the_rest() {
         })
         .collect();
     let text = refusal("spec-cycle", &many);
-    let tenth = text.contains(&format!("  specs/488-x/plan.md:10: {w} -> color"));
+    let tenth = text.contains(&format!(
+        "  specs/open/features/488-x/plan.md:10: {w} -> color"
+    ));
     assert!(tenth, "{text}");
     let counted = !text.contains("plan.md:11:") && text.contains("... and 2 more");
     assert!(counted, "{text}");

@@ -67,7 +67,7 @@ fn the_commits_their_lines_and_their_gates_are_read() {
 #[test]
 fn the_standalone_tasks_commits_and_ticks_are_read() {
     let d = tree("measure-sources-standalone");
-    let text = "---\nid: S2\ntitle: two\n---\n\nWhy.\n";
+    let text = "---\nid: S2\ntitle: two\ntype: Lane\n---\n\nWhy.\n";
     let own = |f: &str| format!("specs/{f}/standalone-tasks/S2.md");
     put(&d, &own("open"), text);
     git(&d, "2026-11-01T12:00:00Z", &["add", "-A"]);
@@ -89,21 +89,28 @@ fn the_spec_tasks_and_starts_are_read() {
     let d = tree("measure-sources-tasks");
     let rounds = spec_rounds("- Round 1 (x): CHANGES REQUIRED - a\n- spec-fidelity-verify, amendment 3 round 2 (y): NOT FAITHFUL\n- other\n");
     assert_eq!(rounds.items().len(), 2);
-    assert_eq!(tasks_done(&d.join("specs/901-s")).unwrap(), (1, 2));
+    assert_eq!(
+        tasks_done(&d.join("specs/open/features/901-s")).unwrap(),
+        (1, 2)
+    );
     assert_eq!(tasks_done(&d.join("specs/none")).unwrap(), (0, 0));
-    std::fs::write(d.join("specs/901-s/tasks.md"), b"\xff").unwrap();
-    assert!(tasks_done(&d.join("specs/901-s")).is_err());
+    std::fs::write(d.join("specs/open/features/901-s/tasks.md"), b"\xff").unwrap();
+    assert!(tasks_done(&d.join("specs/open/features/901-s")).is_err());
     assert_eq!(task_ticks(&d, "901-s").unwrap().len(), 1);
-    put(&d, "specs/901-s/tasks.md", "- [x] T01\n- [x] T02\n");
+    put(
+        &d,
+        "specs/open/features/901-s/tasks.md",
+        "- [x] T01\n- [x] T02\n",
+    );
     git(&d, "2026-11-01T12:00:00Z", &["commit", "-qam", "901 T02"]);
     assert_eq!(task_ticks(&d, "901-s").unwrap().len(), 2);
     // a task ticked and archived in one write is found in tasks-done.md, and the archive counts as tasks.md does
     put(
         &d,
-        "specs/901-s/tasks.md",
+        "specs/open/features/901-s/tasks.md",
         "- [x] T01\n- [x] T02\n- [ ] T04\n",
     );
-    put(&d, "specs/901-s/tasks-done.md", "- [x] T03\n");
+    put(&d, "specs/open/features/901-s/tasks-done.md", "- [x] T03\n");
     git(&d, "2026-11-01T13:00:00Z", &["add", "-A"]);
     git(&d, "2026-11-01T13:00:00Z", &["commit", "-qm", "901 T03"]);
     let ticks = task_ticks(&d, "901-s").unwrap();
@@ -111,23 +118,34 @@ fn the_spec_tasks_and_starts_are_read() {
         ticks.iter().map(|t| t.0.as_str()).collect::<Vec<_>>(),
         ["T01", "T02", "T03"]
     );
-    assert_eq!(tasks_done(&d.join("specs/901-s")).unwrap(), (3, 4));
+    assert_eq!(
+        tasks_done(&d.join("specs/open/features/901-s")).unwrap(),
+        (3, 4)
+    );
     // once the archive is split its parts count too, and a tick that wrote a new part is found there
-    let s = d.join("specs/901-s");
+    let s = d.join("specs/open/features/901-s");
     l7r_records::features::archive::fold(&s, true).unwrap();
     git(&d, "2026-11-01T14:00:00Z", &["add", "-A"]);
     git(&d, "2026-11-01T14:00:00Z", &["commit", "-qm", "901 split"]);
     assert_eq!(tasks_done(&s).unwrap(), (3, 4));
-    put(&d, "specs/901-s/tasks.md", "- [x] T01\n- [x] T02\n");
-    put(&d, "specs/901-s/tasks-done.md", "- [x] T04\n");
+    put(
+        &d,
+        "specs/open/features/901-s/tasks.md",
+        "- [x] T01\n- [x] T02\n",
+    );
+    put(&d, "specs/open/features/901-s/tasks-done.md", "- [x] T04\n");
     l7r_records::features::archive::fold(&s, false).unwrap();
     git(&d, "2026-11-01T15:00:00Z", &["add", "-A"]);
     git(&d, "2026-11-01T15:00:00Z", &["commit", "-qm", "901 T04"]);
     assert_eq!(task_ticks(&d, "901-s").unwrap().len(), 4);
     assert_eq!(tasks_done(&s).unwrap(), (4, 4));
     // a task that is a file of its own ticks as its file moves
-    let own = "---\nid: F901.T05\ntitle: five\n---\n";
-    put(&d, "specs/901-s/tasks/closed/F901.T05.md", own);
+    let own = "---\nid: F901.T05\ntitle: five\ntype: Lane\n---\n";
+    put(
+        &d,
+        "specs/open/features/901-s/tasks/closed/F901.T05.md",
+        own,
+    );
     git(&d, "2026-11-01T16:00:00Z", &["add", "-A"]);
     git(&d, "2026-11-01T16:00:00Z", &["commit", "-qm", "901 T05"]);
     let ticks = task_ticks(&d, "901-s").unwrap();
@@ -185,7 +203,11 @@ fn a_moved_features_blocked_reviews_are_read_at_both_paths() {
     git(
         &d,
         when,
-        &["mv", "specs/901-s", "specs/closed/features/901-s"],
+        &[
+            "mv",
+            "specs/open/features/901-s",
+            "specs/closed/features/901-s",
+        ],
     );
     put(
         &d,
@@ -209,7 +231,7 @@ fn blocked_reviews_are_counted_from_the_record_outside_git() {
     put(&d, ".git/l7r-plan-reviews/901-s.json", &rows.to_string());
     assert_eq!(plan_blocks(&d, "901-s", &set).unwrap(), 2);
     // and the rounds of closed tasks cut out of the record into its archived parts
-    let part = "specs/901-s/archive/plan-review/001-T1-T2.json";
+    let part = "specs/open/features/901-s/archive/plan-review/001-T1-T2.json";
     put(&d, part, &rows.to_string());
     assert_eq!(plan_blocks(&d, "901-s", &set).unwrap(), 4);
 }

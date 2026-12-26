@@ -33,15 +33,15 @@ fn world(tag: &str, open: &str, pool: &str) -> (TempDir, PathBuf) {
     std::fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q"]);
     put(
-        &clone.join("specs/451-x/tasks.md"),
+        &clone.join("specs/open/features/451-x/tasks.md"),
         &format!("- [x] T1 landed\n  - [X] T2 landed, indented\n{open}T4 no box\n- [x]\n"),
     );
-    put(&clone.join("specs/451-x/spec.md"), OPEN_SPEC);
+    put(&clone.join("specs/open/features/451-x/spec.md"), OPEN_SPEC);
     put(
-        &clone.join("specs/9-none/tasks.md"),
+        &clone.join("specs/open/features/9-none/tasks.md"),
         "- [ ] T1 its feature has no spec\n",
     );
-    let done = clone.join("specs/451-x/tasks-done.md");
+    let done = clone.join("specs/open/features/451-x/tasks-done.md");
     put(&done, "- [x] T9 archived by its tick\n");
     std::fs::create_dir_all(clone.join(".worktrees/b1")).unwrap();
     let pool = pool.replace("<C>", &clone.to_string_lossy());

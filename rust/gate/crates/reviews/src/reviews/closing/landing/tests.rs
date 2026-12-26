@@ -13,7 +13,7 @@ use super::{fix_hold_landing, held_homes, of, pending, pending_in, task_of, wait
 // `t` of 200-a, as a landing of it ticks them.
 fn mine(t: &[&str]) -> Vec<Ticked> {
     of(
-        Path::new("specs/200-a"),
+        Path::new("specs/open/features/200-a"),
         &t.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>(),
     )
 }
@@ -25,15 +25,23 @@ fn clone(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
     std::fs::create_dir_all(root.join(".git")).unwrap();
     put(
         &root,
-        "specs/200-a/arbiter.jsonl",
+        "specs/open/features/200-a/arbiter.jsonl",
         &format!(
             "{}\n{}",
             json!({"trigger": "t1", "fix": "open", "tooling_fix": "one"}),
             json!({"trigger": "t2", "fix": "open", "tooling_fix": "two"})
         ),
     );
-    put(&root, "specs/477-z/tasks.md", "- [ ] T175 the chain\n");
-    put(&root, "specs/477-z/tasks-done.md", "- [x] T187 the box\n");
+    put(
+        &root,
+        "specs/open/features/477-z/tasks.md",
+        "- [ ] T175 the chain\n",
+    );
+    put(
+        &root,
+        "specs/open/features/477-z/tasks-done.md",
+        "- [x] T187 the box\n",
+    );
     root
 }
 
@@ -44,7 +52,7 @@ fn pending_row(trigger: &str, task: &str) -> Value {
 
 // `row` appended to 200-a's log.
 fn append(root: &Path, row: &Value) {
-    let path = root.join("specs/200-a/arbiter.jsonl");
+    let path = root.join("specs/open/features/200-a/arbiter.jsonl");
     let text = std::fs::read_to_string(&path).unwrap();
     std::fs::write(&path, format!("{text}\n{row}")).unwrap();
 }
@@ -65,7 +73,7 @@ fn the_pending_rows_are_the_last_of_each_fix_still_open() {
     ]
     .join("\n");
     assert_eq!(pending_in(&rows), vec![pending_row("t1", "477 T2")]);
-    assert!(pending(Path::new("/nonexistent/specs/200-a")).is_empty());
+    assert!(pending(Path::new("/nonexistent/specs/open/features/200-a")).is_empty());
 }
 
 // A row's task read in a tree: by its feature's number, or its directory's whole name; none where the tree holds no single
@@ -73,7 +81,7 @@ fn the_pending_rows_are_the_last_of_each_fix_still_open() {
 #[test]
 fn a_row_s_task_is_found_by_its_feature_s_number_or_name() {
     let root = clone("landing-task-of");
-    put(&root, "specs/477-y/tasks.md", "");
+    put(&root, "specs/open/features/477-y/tasks.md", "");
     let at = |task: &str| task_of(&json!({"task": task}), &root);
     assert_eq!(at("200 T1"), Some(("200-a".to_owned(), "T1".to_owned())));
     assert_eq!(at("200-a T1"), Some(("200-a".to_owned(), "T1".to_owned())));
@@ -89,7 +97,7 @@ fn a_row_s_task_is_found_by_its_feature_s_number_or_name() {
 #[test]
 fn a_fix_pending_on_a_task_ticked_in_the_tree_is_done_there() {
     let root = clone("landing-ticked");
-    let a = root.join("specs/200-a");
+    let a = root.join("specs/open/features/200-a");
     append(&root, &pending_row("t1", "477 T187"));
     append(&root, &pending_row("t2", "477 T175"));
     let open: Vec<String> = open_fixes(&a).into_iter().map(|(t, _)| t).collect();
@@ -98,7 +106,11 @@ fn a_fix_pending_on_a_task_ticked_in_the_tree_is_done_there() {
     let only_t2 = !hold.contains("t1:") && hold.contains("    t2: two\n");
     assert!(only_t2, "{hold}");
     // T175 ticks: done too
-    put(&root, "specs/477-z/tasks.md", "- [x] T175 the chain\n");
+    put(
+        &root,
+        "specs/open/features/477-z/tasks.md",
+        "- [x] T175 the chain\n",
+    );
     assert!(open_fixes(&a).is_empty());
     assert_eq!(fix_hold(&a), "");
     // a directory outside any tree's specs/ reads its rows alone
@@ -122,7 +134,7 @@ fn a_fix_pending_on_a_task_ticked_in_the_tree_is_done_there() {
 #[test]
 fn a_fix_pending_on_a_task_the_tick_lacks_is_named_with_that_task_and_nothing_is_asked_made() {
     let root = clone("landing-waiting");
-    let a = root.join("specs/200-a");
+    let a = root.join("specs/open/features/200-a");
     append(&root, &pending_row("t1", "477 T175"));
     // t2 open and not made: the hold asks it made, and names t1's row beside it
     let hold = fix_hold_landing(&a, &root, &mine(&["T25"]), &[]);
@@ -157,11 +169,17 @@ fn the_clone_s_directories_a_tree_lacks_are_its_held_homes() {
     put(&root, ".git/worktrees/lane/commondir", "../..\n");
     let gitdir = root.join(".git/worktrees/lane");
     put(&lane, ".git", &format!("gitdir: {}\n", gitdir.display()));
-    put(&lane, "specs/477-z/tasks.md", "");
-    assert_eq!(held_homes(&lane), vec![root.join("specs/200-a")]);
+    put(&lane, "specs/open/features/477-z/tasks.md", "");
+    assert_eq!(
+        held_homes(&lane),
+        vec![root.join("specs/open/features/200-a")]
+    );
     // two held back, in their names' order
-    put(&root, "specs/100-b/tasks.md", "");
-    let both = vec![root.join("specs/100-b"), root.join("specs/200-a")];
+    put(&root, "specs/open/features/100-b/tasks.md", "");
+    let both = vec![
+        root.join("specs/open/features/100-b"),
+        root.join("specs/open/features/200-a"),
+    ];
     assert_eq!(held_homes(&lane), both);
     assert!(held_homes(&root).is_empty());
 }
@@ -171,7 +189,7 @@ fn the_clone_s_directories_a_tree_lacks_are_its_held_homes() {
 #[test]
 fn a_row_naming_a_moved_task_is_read_as_its_new_reference() {
     let root = clone("landing-task-moved");
-    put(&root, "specs/489-next/tasks.md", "");
+    put(&root, "specs/open/features/489-next/tasks.md", "");
     put(
         &root,
         l7r_records::features::moved::MAP,
@@ -202,7 +220,7 @@ fn a_row_naming_a_moved_task_is_read_as_its_new_reference() {
 #[test]
 fn a_fix_whose_task_is_worked_holds_no_other_tick() {
     let root = clone("landing-worked");
-    let a = root.join("specs/200-a");
+    let a = root.join("specs/open/features/200-a");
     append(&root, &pending_row("t1", "477 T175"));
     let pool = |tasks: &[&str]| {
         let held =

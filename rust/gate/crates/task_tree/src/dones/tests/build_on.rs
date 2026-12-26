@@ -172,7 +172,7 @@ fn the_commits_a_landing_carries_are_its_tasks_uncarried_ones_once_and_oldest_fi
         .map(|t| (*t).to_owned())
         .collect();
     assert_eq!(
-        crate::dones::to_carry(&root, "specs/9001-x", &tasks).unwrap(),
+        crate::dones::to_carry(&root, "specs/open/features/9001-x", &tasks).unwrap(),
         vec![
             (
                 older,
@@ -376,10 +376,10 @@ fn a_moved_task_s_done_commits_are_found_by_either_name() {
         crate::dones::to_carry(&root, feature, &[task.to_owned()]).unwrap()
     };
     let both = vec![old, new];
-    assert_eq!(carried("specs/9001-x", "T02"), both);
-    assert_eq!(carried("specs/9001-x", "T01"), both);
+    assert_eq!(carried("specs/open/features/9001-x", "T02"), both);
+    assert_eq!(carried("specs/open/features/9001-x", "T01"), both);
     assert_eq!(carried("standalone-tasks", "S12"), [alone]);
-    assert_eq!(carried("specs/9001-x", "9002:T05"), [other]);
+    assert_eq!(carried("specs/open/features/9001-x", "9002:T05"), [other]);
     let p = crate::builder_tree::pool(&root).unwrap();
     let dones = crate::dones::dones(&root).unwrap();
     for task in ["T01", "T02"] {

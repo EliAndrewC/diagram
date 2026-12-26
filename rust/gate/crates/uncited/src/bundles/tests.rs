@@ -9,7 +9,7 @@ fn contracts(w: &W) -> Contracts {
         "---\nname: source-filter\n---\n\n  The contract.\n",
     );
     w.put(
-        "specs/312-uncited-source-catalog/writeup-contract.md",
+        "specs/open/features/312-uncited-source-catalog/writeup-contract.md",
         "# Write-ups\n",
     );
     Contracts {
@@ -323,7 +323,7 @@ fn the_drafts_of_the_kept_pages_with_no_entry() {
         .contains("\"p00016\""));
     std::fs::remove_file(
         w.root()
-            .join("specs/312-uncited-source-catalog/writeup-contract.md"),
+            .join("specs/open/features/312-uncited-source-catalog/writeup-contract.md"),
     )
     .unwrap();
     assert!(draft_bundles(w.root(), &out, 1, &c).is_err());

@@ -191,7 +191,7 @@ fn promotion_is_not_cut_at_a_blocking_hand_in_short_of_the_mend_of_a_red_answere
     let lane = w.lane();
     git(&lane, &["checkout", "-q", "--detach", STAGING]);
     let tasks = "- [x] T01 [blocking] the lane is broken\n- [ ] T09 a later one\n";
-    l7r_gate_core::ci::fixtures::put(&lane, "specs/901-b/tasks.md", tasks);
+    l7r_gate_core::ci::fixtures::put(&lane, "specs/open/features/901-b/tasks.md", tasks);
     let blocking = onto_staging(&w, &[], "901 T01: the blocking work");
     let done = serde_json::json!({"utc": "2026-12-26T00:08:31Z", "event": "done", "tree": "t", "detail": "901 T01",
         "commit": blocking, "handed_in": true, "base": "staged"});
@@ -368,7 +368,11 @@ fn promoted_but_the_red_change(tag: &str, mends: bool) {
     let base = put("notes/base.txt", "b\n", "901: what the blocking work uses");
     put("notes/bad.txt", "b\n", "901: a change red for good");
     let tasks = "- [x] T01 [blocking] the lane is broken\n- [ ] T09 a later one\n";
-    let blocking = put("specs/901-b/tasks.md", tasks, "901 T01: the blocking work");
+    let blocking = put(
+        "specs/open/features/901-b/tasks.md",
+        tasks,
+        "901 T01: the blocking work",
+    );
     let done = serde_json::json!({"utc": "2026-12-24T00:00:00Z", "event": "done", "tree": "t", "detail": "901 T01",
         "commit": blocking, "handed_in": true, "base": "staged", "built_on": [base]});
     let log = w.common.join(l7r_text::names::POOL_LOG);
@@ -376,8 +380,8 @@ fn promoted_but_the_red_change(tag: &str, mends: bool) {
     std::fs::write(&log, format!("{text}{done}\n")).unwrap();
     let red = |tree: &Path, _: &str| {
         let has = |f: &str| tree.join(f).exists();
-        let absent = has("specs/901-b/tasks.md") && !has("notes/base.txt");
-        let unmended = mends && !has("specs/901-b/tasks.md");
+        let absent = has("specs/open/features/901-b/tasks.md") && !has("notes/base.txt");
+        let unmended = mends && !has("specs/open/features/901-b/tasks.md");
         i32::from(has("notes/bad.txt") || absent || unmended)
     };
     w.promote_by(&red);
@@ -389,7 +393,7 @@ fn promoted_but_the_red_change(tag: &str, mends: bool) {
     let held = git(&w.root, &["ls-tree", "-r", "--name-only", DEVELOP]);
     let has = |f: &str| held.lines().any(|l| l == f);
     assert!(
-        has("specs/901-b/tasks.md") && has("notes/base.txt") && has("notes/more.txt"),
+        has("specs/open/features/901-b/tasks.md") && has("notes/base.txt") && has("notes/more.txt"),
         "{held}"
     );
     assert!(has(super::WORK), "the first hand-in: {held}");
@@ -406,7 +410,7 @@ fn a_hand_in_before_a_blocking_one_that_waits_is_not_blamed_for_the_red_it_mends
     let bad = onto_staging(&w, &["notes/bad.txt"], "901: a change red for good");
     let lane = w.lane();
     let tasks = "- [x] T01 [blocking] the lane is broken\n- [ ] T09 a later one\n";
-    l7r_gate_core::ci::fixtures::put(&lane, "specs/901-b/tasks.md", tasks);
+    l7r_gate_core::ci::fixtures::put(&lane, "specs/open/features/901-b/tasks.md", tasks);
     git(&lane, &["add", "-A"]);
     git(&lane, &["commit", "-qm", "901 T01: the blocking work"]);
     git(&lane, &["update-ref", STAGING, "HEAD"]);
@@ -421,7 +425,7 @@ fn a_hand_in_before_a_blocking_one_that_waits_is_not_blamed_for_the_red_it_mends
     done("901 T01", &w.tip(STAGING), &[&bad]);
     let red = |tree: &Path, _: &str| {
         let has = |f: &str| tree.join(f).exists();
-        i32::from(has("notes/bad.txt") || !has("specs/901-b/tasks.md"))
+        i32::from(has("notes/bad.txt") || !has("specs/open/features/901-b/tasks.md"))
     };
     w.promote_by(&red);
     let ejected = || -> Vec<serde_json::Value> {
@@ -629,7 +633,7 @@ fn a_blocking_hand_in_with_no_audit_entry_is_promoted_and_kept_off_main() {
     let blocking = |task: &str, file: &str, text: &str| {
         git(&lane, &["checkout", "-q", "--detach", STAGING]);
         // T01's line stays beside T02's, so that the route still reads it as blocking
-        let path = "specs/901-b/tasks.md";
+        let path = "specs/open/features/901-b/tasks.md";
         let held = std::fs::read_to_string(lane.join(path))
             .unwrap_or_else(|_| "- [ ] T09 a later one\n".to_owned());
         let tasks = format!("{held}- [x] {task} [blocking] the lane is broken\n");
@@ -664,7 +668,10 @@ fn a_blocking_hand_in_with_no_audit_entry_is_promoted_and_kept_off_main() {
 fn a_hand_in_that_closes_another_feature_with_no_report_is_held_at_the_promotion_and_named() {
     let w = World::new("flow-promotion-closes");
     let was = w.tip(DEVELOP);
-    let (spec, report) = ("specs/901-shut/spec.md", "specs/901-shut/report.md");
+    let (spec, report) = (
+        "specs/open/features/901-shut/spec.md",
+        "specs/closed/features/901-shut/report.md",
+    );
     let shut = "# Shut\n\n**Status**: Withdrawn 2026-12-22 (900 T01)\n\n**Affects**: tooling\n";
     l7r_gate_core::ci::fixtures::put(&w.tree, spec, shut);
     handed(&w.hand_in());
@@ -675,7 +682,10 @@ fn a_hand_in_that_closes_another_feature_with_no_report_is_held_at_the_promotion
     let lines = crate::log::read(&w.common).to_vec();
     let owed = lines.iter().rfind(|l| l["event"] == "owed").unwrap();
     let line = owed["line"].as_str().unwrap();
-    let by = format!("specs/901-shut closed by {} (", &hand_in[..10]);
+    let by = format!(
+        "specs/closed/features/901-shut closed by {} (",
+        &hand_in[..10]
+    );
     for part in [by.as_str(), "901-shut has no report.md"] {
         assert!(line.contains(part), "{part}: {line}");
     }

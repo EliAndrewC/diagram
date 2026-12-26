@@ -38,7 +38,7 @@ fn by_feature(names: &[String]) -> Vec<(String, Vec<String>)> {
 // The ids ticked in feature `feature`'s `specs/open/features/<feature>-*` files (its tasks.md, its parts and its archive) on `branch` under
 // `common`, by one `git grep`, and those of its finished tasks with a file of their own ([`filed`]); none where git cannot run.
 fn ticked_ids(common: &Path, branch: &str, feature: &str) -> Vec<String> {
-    // the feature's directory in either layout of `specs/`
+    // the feature's directory, open or closed
     let specs = l7r_gate_core::spec_dir::pathspecs_of(feature);
     let mut ask = std::process::Command::new("git");
     ask.arg("--git-dir").arg(common);

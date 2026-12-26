@@ -20,8 +20,8 @@ ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 
 C="$T/clone"; F=451-x; LOG="$C/.git/l7r-events/$F.jsonl"
-mkdir -p "$C/.git/l7r-events" "$C/specs/$F" "$C/.tooling"
-printf '{"feature_directory": "specs/%s"}\n' "$F" > "$C/.tooling/feature.json"
+mkdir -p "$C/.git/l7r-events" "$C/specs/open/features/$F" "$C/.tooling"
+printf '{"feature_directory": "specs/open/features/%s"}\n' "$F" > "$C/.tooling/feature.json"
 
 starts() { : > "$C/.git/task-starts.jsonl"; for s in "$@"; do printf '{"feature": "%s", "task": "%s", "utc": "%s"}\n' "$F" "${s%@*}" "${s#*@}" >> "$C/.git/task-starts.jsonl"; done; }
 fresh() { : > "$LOG"; }

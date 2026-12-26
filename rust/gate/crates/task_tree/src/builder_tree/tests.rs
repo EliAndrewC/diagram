@@ -59,7 +59,11 @@ fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
     );
     // the next task gets the same tree, warm, at the clone's new HEAD
     commit(&root, "scripts/later.py", "w = 1\n");
-    let next = run(&words(&["take", "T02,T03", "specs/9001-x/"]), &root, &e);
+    let next = run(
+        &words(&["take", "T02,T03", "specs/open/features/9001-x/"]),
+        &root,
+        &e,
+    );
     assert_eq!(next.stdout, first.stdout);
     assert!(
         next.stderr
@@ -376,10 +380,16 @@ fn a_tree_whose_tasks_are_ticked_under_it_stays_held_across_a_handout() {
     let e = env(&dir);
     // T09 is ticked in the fixture's tasks.md, as a land-batch, a hand tick or a moot tick leaves it while its builder works
     let first = run(&words(&["take", "T09", "9001"]), &root, &e);
-    put(&root, "specs/9001-x/tasks-done.md", "- [X] T08 archived\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks-done.md",
+        "- [X] T08 archived\n",
+    );
     // the archive split into parts: T08 is read there
-    l7r_records::features::archive::fold(&root.join("specs/9001-x"), true).unwrap();
-    assert!(!root.join("specs/9001-x/tasks-done.md").exists());
+    l7r_records::features::archive::fold(&root.join("specs/open/features/9001-x"), true).unwrap();
+    assert!(!root
+        .join("specs/open/features/9001-x/tasks-done.md")
+        .exists());
     let again = run(&words(&["take", "T02", "9001"]), &root, &e);
     assert_eq!(again.code, 0, "{}", again.stderr);
     assert_eq!(

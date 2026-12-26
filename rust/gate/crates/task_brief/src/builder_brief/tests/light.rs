@@ -9,7 +9,7 @@ fn a_light_tree_s_block_says_that_nothing_compiles_there() {
     let clone = crate::builder_tree::pool(&root).unwrap().clone;
     put(
         &clone,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] a rename\n",
     );
     e.lights = 2;
@@ -45,7 +45,7 @@ fn what_a_light_tree_is_sent_to_run_is_never_refused_there() {
     let (dir, root) = world("brief-light-commands");
     let mut e = env(&dir);
     let line = "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n";
-    put(&root, "specs/9001-x/tasks.md", line);
+    put(&root, "specs/open/features/9001-x/tasks.md", line);
     e.lights = 1;
     let brief = checked(&dir, &root, &e, &["T01", "9001", "fix"]).stdout;
     assert!(brief.contains(super::super::LIGHT_LINE), "{brief}");
@@ -104,7 +104,7 @@ fn a_brief_departs_only_from_a_pick_its_own_builders_could_take() {
     let mut e = env(&dir);
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T03 [kind: local/tooling] code\n",
     );
     put(
@@ -112,7 +112,7 @@ fn a_brief_departs_only_from_a_pick_its_own_builders_could_take() {
         "pool-features.txt",
         "9002 all note=the GM, 2026-11-28, a test's words\n",
     );
-    let first = |line: &str| put(&root, "specs/9002-y/tasks.md", line);
+    let first = |line: &str| put(&root, "specs/open/features/9002-y/tasks.md", line);
     let refused = |e: &crate::builder_tree::Env, t: &str| {
         let r = super::run(&words(&[t, "9001", "fix"]), &root, e, "");
         assert_eq!(r.code, 2, "{}", r.stdout);

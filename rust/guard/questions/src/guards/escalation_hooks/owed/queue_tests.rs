@@ -44,7 +44,7 @@ fn a_running_page_queue_s_rounds_are_left_to_it() {
     );
     put(
         &git.join("page-sessions/index.txt"),
-        "s1 /d/.worktrees/pages5/specs/521-money/briefs/s1-write.md\ns2 /d/.git/page-sessions/s1/continue.md\n",
+        "s1 /d/.worktrees/pages5/specs/open/features/521-money/briefs/s1-write.md\ns2 /d/.git/page-sessions/s1/continue.md\n",
     );
     l7r_text::env::set(PROC_ENV, proc.display().to_string());
     let mut rows: Map<String, Value> = [

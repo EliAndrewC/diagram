@@ -5,8 +5,8 @@
 
 use l7r_gate_core::ci::fixtures::put;
 
+use super::env_of;
 use super::{landed, quick_repo, words};
-use crate::tests::env_of;
 
 const ASK: &str = "a speed or fix filing says where the scheduling policy ranks it (501 T23";
 
@@ -22,8 +22,12 @@ fn world(
     impl Fn() -> String,
 ) {
     let (dir, root) = quick_repo(name);
-    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
-    put(&root, "specs/9001-x/plan.md", "");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [x] T01 done\n",
+    );
+    put(&root, "specs/open/features/9001-x/plan.md", "");
     super::own_file::put_lists(&root);
     landed(&root);
     let at = root.clone();

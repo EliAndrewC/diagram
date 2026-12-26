@@ -15,13 +15,13 @@ fn world(tag: &str, allow: &Value) -> l7r_os::tempdir::Held<String> {
     let d = l7r_os::tempdir::TempDir::new(&format!("guard-phase-{tag}"));
     std::fs::create_dir_all(d.join("l7r/diagram/old")).unwrap();
     std::fs::create_dir_all(d.join("l7r/diagram/new")).unwrap();
-    std::fs::create_dir_all(d.join("specs/444-x")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/444-x")).unwrap();
     let at = d.canonicalize().unwrap().to_string_lossy().into_owned();
     assert!(ask(std::path::Path::new("/"), "git", &["init", "-q", &at], "").ok());
     std::fs::write(format!("{at}/{OLD}"), "x\n").unwrap();
     std::fs::write(format!("{at}/l7r/diagram/new/fresh.py"), "x\n").unwrap();
     std::fs::write(
-        format!("{at}/specs/444-x/tasks.md"),
+        format!("{at}/specs/open/features/444-x/tasks.md"),
         "- [ ] T9 rebuild\n- [x] T90 other\n",
     )
     .unwrap();
@@ -110,12 +110,12 @@ fn an_allowance_and_a_closed_task_release_the_file() {
     ));
     let closed = world("closed", &json!([]));
     std::fs::write(
-        format!("{closed}/specs/444-x/tasks.md"),
+        format!("{closed}/specs/open/features/444-x/tasks.md"),
         "- [x] T9 rebuild\n- [ ] T90 other\n",
     )
     .unwrap();
     assert!(run("Read", &json!({"file_path": OLD}), &closed).is_empty());
-    std::fs::remove_file(format!("{closed}/specs/444-x/tasks.md")).unwrap();
+    std::fs::remove_file(format!("{closed}/specs/open/features/444-x/tasks.md")).unwrap();
     assert!(run("Read", &json!({"file_path": OLD}), &closed).is_empty());
 }
 
@@ -361,34 +361,41 @@ fn the_refusal_names_the_derivation_the_task_recorded_or_none() {
     let read = || run("Read", &json!({"file_path": OLD}), &at);
     let none = read();
     assert!(!refused(&none, "water_greenfield.derivation.md"));
-    assert!(refused(&none, "names no derivation") && refused(&none, "specs/444-x/tasks.md"));
-    assert!(refused(&none, "specs/444-x/plan.md"));
-    std::fs::create_dir_all(format!("{at}/specs/444-x/derivations")).unwrap();
-    std::fs::write(format!("{at}/specs/444-x/derivations/T9-water.md"), "d\n").unwrap();
-    with_derivation(&at, "specs/444-x/derivations/T9-water.md");
+    assert!(
+        refused(&none, "names no derivation")
+            && refused(&none, "specs/open/features/444-x/tasks.md")
+    );
+    assert!(refused(&none, "specs/open/features/444-x/plan.md"));
+    std::fs::create_dir_all(format!("{at}/specs/open/features/444-x/derivations")).unwrap();
+    std::fs::write(
+        format!("{at}/specs/open/features/444-x/derivations/T9-water.md"),
+        "d\n",
+    )
+    .unwrap();
+    with_derivation(&at, "specs/open/features/444-x/derivations/T9-water.md");
     assert!(refused(
         &read(),
-        "Write it from:  specs/444-x/derivations/T9-water.md"
+        "Write it from:  specs/open/features/444-x/derivations/T9-water.md"
     ));
     assert!(refused(
         &bash("grep -rn x l7r", &at),
-        "Write it from:  specs/444-x/derivations/T9-water.md"
+        "Write it from:  specs/open/features/444-x/derivations/T9-water.md"
     ));
-    with_derivation(&at, "specs/444-x/derivations/gone.md");
+    with_derivation(&at, "specs/open/features/444-x/derivations/gone.md");
     let gone = read();
-    let missing = "specs/444-x/derivations/gone.md, which is not in the checkout";
+    let missing = "specs/open/features/444-x/derivations/gone.md, which is not in the checkout";
     assert!(refused(&gone, missing) && !refused(&gone, "Write it from:  "));
     // the stage's greenfield derivation, where the feature has one and the task recorded none
-    std::fs::create_dir_all(format!("{at}/specs/444-x/phases")).unwrap();
+    std::fs::create_dir_all(format!("{at}/specs/open/features/444-x/phases")).unwrap();
     std::fs::write(
-        format!("{at}/specs/444-x/phases/water_greenfield.derivation.md"),
+        format!("{at}/specs/open/features/444-x/phases/water_greenfield.derivation.md"),
         "d\n",
     )
     .unwrap();
     with_derivation(&at, "");
     assert!(refused(
         &read(),
-        "Write it from:  specs/444-x/phases/water_greenfield.derivation.md"
+        "Write it from:  specs/open/features/444-x/phases/water_greenfield.derivation.md"
     ));
 }
 
@@ -827,9 +834,13 @@ fn a_tree_of_the_new_layout_reads_the_checkout_s_hold() {
     let checkout = l7r_os::testkit::new_layout("guard-phase-layout", true);
     let tree = checkout.join(".worktrees/b1");
     std::fs::create_dir_all(tree.join("l7r/diagram/old")).unwrap();
-    std::fs::create_dir_all(tree.join("specs/444-x")).unwrap();
+    std::fs::create_dir_all(tree.join("specs/open/features/444-x")).unwrap();
     std::fs::write(tree.join(OLD), "x\n").unwrap();
-    std::fs::write(tree.join("specs/444-x/tasks.md"), "- [ ] T9 rebuild\n").unwrap();
+    std::fs::write(
+        tree.join("specs/open/features/444-x/tasks.md"),
+        "- [ ] T9 rebuild\n",
+    )
+    .unwrap();
     let state =
         json!({"feature": "444-x", "task": "T9", "phase": "water", "files": [OLD], "allow": []});
     let hold = checkout.join(".git/phase-sources.json");
@@ -866,12 +877,20 @@ fn a_tree_of_the_new_layout_reads_the_checkout_s_hold() {
 #[test]
 fn a_moved_feature_s_derivation_is_named_where_it_stands() {
     let at = world("derivation-moved", &json!([]));
-    std::fs::create_dir_all(format!("{at}/specs/444-x/derivations")).unwrap();
-    std::fs::write(format!("{at}/specs/444-x/derivations/d.md"), "d\n").unwrap();
-    with_derivation(&at, "specs/444-x/derivations/d.md");
+    std::fs::create_dir_all(format!("{at}/specs/open/features/444-x/derivations")).unwrap();
+    std::fs::write(
+        format!("{at}/specs/open/features/444-x/derivations/d.md"),
+        "d\n",
+    )
+    .unwrap();
+    with_derivation(&at, "specs/open/features/444-x/derivations/d.md");
     let new = "specs/open/features/444-x";
     std::fs::create_dir_all(format!("{at}/specs/open/features")).unwrap();
-    std::fs::rename(format!("{at}/specs/444-x"), format!("{at}/{new}")).unwrap();
+    std::fs::rename(
+        format!("{at}/specs/open/features/444-x"),
+        format!("{at}/{new}"),
+    )
+    .unwrap();
     let read = || run("Read", &json!({"file_path": OLD}), &at);
     let named = format!("Write it from:  {new}/derivations/d.md");
     assert!(refused(&read(), &named));

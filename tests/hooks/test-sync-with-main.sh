@@ -118,8 +118,8 @@ start() {
   done >> "$g/l7r-events/$feature.jsonl"
 }
 in_progress() { # $1 = topology dir: a feature with an open task being worked plus an unrelated file, so a stop is refused
-  ( cd "$1/main/.worktrees/c" && mkdir -p specs/140-x && printf -- '- [ ] T01 open\n' > specs/140-x/tasks.md \
-    && printf -- '**Status**: APPROVED by `spec-fidelity` - round 1 verdict FAITHFUL\n' > specs/140-x/spec.md \
+  ( cd "$1/main/.worktrees/c" && mkdir -p specs/open/features/140-x && printf -- '- [ ] T01 open\n' > specs/open/features/140-x/tasks.md \
+    && printf -- '**Status**: APPROVED by `spec-fidelity` - round 1 verdict FAITHFUL\n' > specs/open/features/140-x/spec.md \
     && echo "${2:-docs}" > note.md && git add -A && git commit -qm "feature plus docs ${2:-}" )
   start "$1"
 }

@@ -188,14 +188,14 @@ fn a_listed_name_s_box_is_read_open_ticked_or_absent_a_feature_staging_alone_hol
     assert!(!run_mod::open(&clone, "9002 T01"));
     // 9002 filed onto staging, its directory gone from the tree
     put(
-        &clone.join("specs/9002-new/tasks.md"),
+        &clone.join("specs/open/features/9002-new/tasks.md"),
         "- [ ] T01 filed onto staging\n- [x] T02 ticked\n",
     );
     let git = |args: &[&str]| crate::testkit::git(&clone, args);
-    git(&["add", "specs/9002-new/tasks.md"]);
+    git(&["add", "specs/open/features/9002-new/tasks.md"]);
     git(&["commit", "-qm", "9002 filed onto staging"]);
     git(&["update-ref", "refs/heads/staging", "HEAD"]);
-    std::fs::remove_dir_all(clone.join("specs/9002-new")).unwrap();
+    std::fs::remove_dir_all(clone.join("specs/open/features/9002-new")).unwrap();
     put(
         &clone.join("docs/settings/switches.json"),
         "{\"hand-in-base\": {\"state\": \"staged\"}}",
@@ -398,7 +398,7 @@ fn a_refusal_with_no_run_list_gives_nothing_back_to_the_session() {
     refused(pool_run::STAND_IN);
     assert_eq!(asked(), (Vec::new(), named));
     // a documentation task is the runner's as any other; a research task is none of its walk's. Its line is read in the coordinator's tree
-    let own = "specs/462-efficiency-backlog/tasks.md";
+    let own = "specs/open/features/462-efficiency-backlog/tasks.md";
     let text = std::fs::read_to_string(clone.join(own)).unwrap();
     let tree = l7r_text::layout::Layout::from_common(&common).coordinator();
     let tagged = |kind: &str| {
@@ -559,11 +559,11 @@ fn a_listed_task_ticked_on_staging_or_kept_by_its_done_ref_is_never_offered() {
     answered(&clone);
     let git = |args: &[&str]| crate::testkit::git(&clone, args);
     // staging: T81 ticked and archived by another task's hand-in, T82 open with a done ref of its own (a hand-in owed its carry)
-    let tasks = clone.join("specs/461-landing-lane/tasks.md");
+    let tasks = clone.join("specs/open/features/461-landing-lane/tasks.md");
     let open = std::fs::read_to_string(&tasks).unwrap();
     put(&tasks, &open.replace("- [ ] T81 phase 3, its policy\n", ""));
     put(
-        &clone.join("specs/461-landing-lane/tasks-done.md"),
+        &clone.join("specs/open/features/461-landing-lane/tasks-done.md"),
         "- [x] T81 phase 3, its policy\n",
     );
     git(&["add", "specs"]);
@@ -573,7 +573,7 @@ fn a_listed_task_ticked_on_staging_or_kept_by_its_done_ref_is_never_offered() {
     git(&["update-ref", "refs/l7r/done/461-T82", "HEAD"]);
     // the tree's own copy, taken before that hand-in, still reads both open
     put(&tasks, &open);
-    std::fs::remove_file(clone.join("specs/461-landing-lane/tasks-done.md")).unwrap();
+    std::fs::remove_file(clone.join("specs/open/features/461-landing-lane/tasks-done.md")).unwrap();
     put(
         &clone.join("docs/settings/switches.json"),
         "{\"hand-in-base\": {\"state\": \"staged\"}}",
@@ -604,7 +604,10 @@ fn a_run_list_s_ticked_names_start_no_git_of_their_own() {
         let _ = writeln!(folded, "- [x] T{n} ticked");
         folded
     });
-    put(&clone.join("specs/461-landing-lane/tasks-done.md"), &done);
+    put(
+        &clone.join("specs/open/features/461-landing-lane/tasks-done.md"),
+        &done,
+    );
     git(&["add", "specs"]);
     git(&["commit", "-qm", "461's ticked boxes"]);
     git(&["update-ref", "refs/heads/staging", "HEAD"]);
@@ -639,7 +642,7 @@ fn each_listed_task_passed_over_above_the_pick_is_named_with_its_reason() {
     // no run stands: nothing to name
     assert!(run_mod::passed_over(&ranked(&clone, ""), None).is_empty());
     put(
-        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
         "- [ ] T1 in flight, rust/a/src/x.rs\n- [ ] T2 (waits: T4 lands) waits\n- [ ] T3 clashes, rust/a/src/y.rs\n- [ ] T4 free\n- [ ] T5 [measure] which, which, which, which, which, which, which and which\n- [ ] T6 later\n- [x] T7 done\n- [ ] T8 clashes too, rust/a/src/z.rs\n",
     );
     put(&clone.join("rust/a/Cargo.toml"), "");
@@ -702,7 +705,7 @@ fn an_owed_repair_as_the_pick_cuts_the_list_at_its_first_offered_task() {
 fn a_prioritized_task_still_waits_on_its_line() {
     let (_dir, clone) = world("run-priority-waits", &format!("461 all{WORDS}\n"));
     put(
-        &clone.join("specs/461-landing-lane/tasks.md"),
+        &clone.join("specs/open/features/461-landing-lane/tasks.md"),
         "- [ ] T32 the measurement\n- [ ] T37 [kind: local/tooling] step 1 (waits: T32 lands)\n- [ ] T38 later\n",
     );
     let at = |b: &str| {
@@ -725,7 +728,7 @@ fn a_prioritized_task_still_waits_on_its_line() {
     assert_eq!(why_of(&r, "461 T37").as_deref(), Some("it waits on T32"));
     // T32 landed, its box ticked: T37 is offered, first of the priority left
     put(
-        &clone.join("specs/461-landing-lane/tasks.md"),
+        &clone.join("specs/open/features/461-landing-lane/tasks.md"),
         "- [x] T32 the measurement\n- [ ] T37 [kind: local/tooling] step 1 (waits: T32 lands)\n- [ ] T38 later\n",
     );
     let r = ranked(&clone, "");
@@ -792,7 +795,7 @@ fn every_prioritized_task_left_out_is_named_with_its_reason() {
 #[test]
 fn a_ranking_reads_a_features_box_lines_once() {
     let (_dir, clone) = world("run-marks-once", "");
-    let feature = clone.join("specs/461-landing-lane");
+    let feature = clone.join("specs/open/features/461-landing-lane");
     let write = |file: &str, text: &str| std::fs::write(feature.join(file), text).unwrap();
     write("tasks.md", "- [ ] T90 open here\n");
     write("tasks-done.md", "- [x] T90 done once\n- [x] T91 done\n");

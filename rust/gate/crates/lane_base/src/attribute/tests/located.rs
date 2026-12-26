@@ -63,11 +63,11 @@ fn a_change_holding_only_what_a_refusal_cites_or_a_notice_names_is_not_blamed() 
 // Asserts RED_CHARGED_TO_ITS_CAUSE.failing_line_names_change.
 #[test]
 fn a_failing_line_s_rooted_path_names_the_change_holding_its_file() {
-    let said = "land: Every refusal:\n  push-checks: /specs/461-x/a.md:3: task id T01 is taken - see docs/b.md\n";
+    let said = "land: Every refusal:\n  push-checks: /specs/open/features/461-x/a.md:3: task id T01 is taken - see docs/b.md\n";
     let read = reds(&[], SPAN, &at("/lane"), said);
     let changes = [
         change(&["docs/b.md"], &["461:T1"]),
-        change(&["specs/461-x/a.md"], &["461:T2"]),
+        change(&["specs/open/features/461-x/a.md"], &["461:T2"]),
     ];
     assert!(
         matches!(refusal(&read, &changes), Refusal::Named(named) if named.len() == 1 && named[0].0 == 1)
@@ -122,7 +122,7 @@ fn a_row_fails_in_the_file_of_its_failing_line_alone() {
 // what it said; another row's by its name.
 #[test]
 fn a_row_names_the_checks_that_refuse_in_it() {
-    let row = "push-checks: sync-with-main: spec-lint refuses - it said: specs/1-a/spec.md:3: x | sync-with-main: a size bar - it said: b.md:1: y";
+    let row = "push-checks: sync-with-main: spec-lint refuses - it said: specs/open/features/1-a/spec.md:3: x | sync-with-main: a size bar - it said: b.md:1: y";
     assert_eq!(checks(row), ["spec-lint refuses", "a size bar"]);
     let bare = "push-checks: sync-with-main: one | sync-with-main: two";
     assert_eq!(checks(bare), ["one", "two"]);

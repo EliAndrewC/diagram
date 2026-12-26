@@ -51,13 +51,20 @@ fn a_rolled_over_tasks_md_is_read_with_its_parts() {
 #[test]
 fn the_task_map_file_beside_the_features_is_no_feature_s_directory() {
     let dir = l7r_os::tempdir::TempDir::new("spec-reads-task-map");
-    std::fs::create_dir_all(dir.join("specs/489-x")).unwrap();
-    std::fs::write(dir.join("specs/489-x/tasks.md"), "- [ ] T1 open\n").unwrap();
+    std::fs::create_dir_all(dir.join("specs/open/features/489-x")).unwrap();
+    std::fs::write(
+        dir.join("specs/open/features/489-x/tasks.md"),
+        "- [ ] T1 open\n",
+    )
+    .unwrap();
     std::fs::write(
         dir.join("specs/task-map.tsv"),
         "477 T1\t489 T1\t2026-12-17\n",
     )
     .unwrap();
-    assert_eq!(super::dir_of(&dir, "489"), Some(dir.join("specs/489-x")));
+    assert_eq!(
+        super::dir_of(&dir, "489"),
+        Some(dir.join("specs/open/features/489-x"))
+    );
     assert_eq!(super::dir_of(&dir, ""), None);
 }

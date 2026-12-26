@@ -8,7 +8,7 @@ use l7r_os::tempdir::TempDir;
 fn the_open_tasks_are_read_whole_from_a_rolled_over_tasks_md() {
     use l7r_records::features::archive::tasks_parts::{END, MARK};
     let t = TempDir::new("land-tasks-read");
-    let d = t.join("specs/999-x");
+    let d = t.join("specs/open/features/999-x");
     put(&d, "tasks.md", "# Tasks\n\n- [ ] T02 two\n");
     assert_eq!(
         super::super::tasks_read(&d).unwrap(),
@@ -28,7 +28,7 @@ fn the_open_tasks_are_read_whole_from_a_rolled_over_tasks_md() {
     put(
         &d,
         "tasks/F999.T03.md",
-        "---\nid: F999.T03\ntitle: three\n---\n",
+        "---\nid: F999.T03\ntitle: three\ntype: Lane\n---\n",
     );
     assert_eq!(
         super::super::tasks_read(&d).unwrap(),
@@ -42,9 +42,9 @@ fn the_open_tasks_are_read_whole_from_a_rolled_over_tasks_md() {
 fn the_standalone_home_s_open_tasks_are_read_from_their_files() {
     let t = TempDir::new("land-tasks-standalone");
     let d = t.join("specs/open/standalone-tasks");
-    put(&d, "S3.md", "---\nid: S3\ntitle: three\n---\n");
+    put(&d, "S3.md", "---\nid: S3\ntitle: three\ntype: Lane\n---\n");
     let open = super::super::tasks_read(&d).unwrap();
     assert_eq!(open.trim(), "- [ ] S3 [touches: none] three");
     // a feature's directory with none is still an error
-    assert!(super::super::tasks_read(&t.join("specs/999-x")).is_err());
+    assert!(super::super::tasks_read(&t.join("specs/open/features/999-x")).is_err());
 }

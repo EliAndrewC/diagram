@@ -98,6 +98,8 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/GATE_TIME_ATTRIBUTED.md",
+    "docs/records/review-ledger/2026-12-119.md",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/core/src/measure/time_kind.rs",
     "rust/gate/crates/measure/src/measure.rs",
     "rust/gate/crates/measure_time/src/measure/task_time/listed.rs",

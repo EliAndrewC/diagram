@@ -60,7 +60,7 @@ fn a_suite_green_alone_is_filed_flaky_with_its_kept_log_and_the_set_runs_again()
     let one = hand_in("461", &["T01"], "a");
     let (again, _, ran) = asked(&b, 1, &[&one], RED, ("t1", None));
     assert!(again);
-    let env = "SPECIFY_FEATURE=461-x SPECIFY_FEATURE_DIRECTORY=specs/461-x L7R_LANE_BATCH=lane-1";
+    let env = "SPECIFY_FEATURE=461-x SPECIFY_FEATURE_DIRECTORY=specs/open/features/461-x L7R_LANE_BATCH=lane-1";
     assert_eq!(ran, [env]);
     assert_eq!(b.events(), ["flaky"]);
     let line = &b.lines()[0];

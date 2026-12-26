@@ -7,8 +7,8 @@ use l7r_gate_task_tree::told::Told;
 use l7r_lane::pool_hold::{self, run};
 
 use super::super::cli_kind_with;
+use super::env_of;
 use super::{common_of, landed, quick_repo, words};
-use crate::tests::env_of;
 use crate::Reply;
 
 // The filing world: feature 9001 with one open box, and the names its list holds.
@@ -20,10 +20,10 @@ struct World {
 impl World {
     fn new(name: &str) -> Self {
         let (dir, root) = quick_repo(name);
-        put(&root, "specs/9001-x/tasks.md", "# Tasks\n");
+        put(&root, "specs/open/features/9001-x/tasks.md", "# Tasks\n");
         let own = "---\nid: F9001.T01\ntitle: an open one\nresearch: rendering\n---\n";
-        put(&root, "specs/9001-x/tasks/F9001.T01.md", own);
-        put(&root, "specs/9001-x/plan.md", "");
+        put(&root, "specs/open/features/9001-x/tasks/F9001.T01.md", own);
+        put(&root, "specs/open/features/9001-x/plan.md", "");
         landed(&root);
         Self { _dir: dir, root }
     }
@@ -207,7 +207,7 @@ fn a_place_that_cannot_be_written_leaves_the_filing_standing() {
     }
     // and a refused filing takes no place
     let r = super::super::priority::put(
-        (&w.root, Path::new("specs/9001-x")),
+        (&w.root, Path::new("specs/open/features/9001-x")),
         ("T09", "x"),
         &super::super::priority::Place::First,
         crate::reply(String::new(), "refused\n".to_owned(), 2),

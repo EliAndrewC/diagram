@@ -38,7 +38,7 @@ fn a_hand_in_given_the_arbiter_s_fix_commits_its_done_row_with_the_work() {
     commit(
         &fx.root,
         "a fix ruled",
-        &[("specs/449-x/arbiter.jsonl", open)],
+        &[("specs/open/features/449-x/arbiter.jsonl", open)],
     );
     handed_out(&fx.root, &tree);
     put(&tree, FIX_TEST, "fn t() {}\n");
@@ -90,7 +90,7 @@ fn a_refused_hand_in_leaves_the_fix_s_done_row_in_its_tree_for_its_rerun() {
     commit(
         &fx.root,
         "a fix ruled",
-        &[("specs/449-x/arbiter.jsonl", open)],
+        &[("specs/open/features/449-x/arbiter.jsonl", open)],
     );
     handed_out(&fx.root, &tree);
     put(&tree, FIX_TEST, "fn t() {}\n");
@@ -108,7 +108,7 @@ fn a_refused_hand_in_leaves_the_fix_s_done_row_in_its_tree_for_its_rerun() {
     refused_by_the_first_pass(&fx, &refused, "another reason");
     assert!(!refused.stderr.contains("tooling fix is open"));
     assert!(!fx.root.join(PENDING).exists());
-    let log = l7r_records::features::rulings::text(&tree.join("specs/449-x"));
+    let log = l7r_records::features::rulings::text(&tree.join("specs/open/features/449-x"));
     let rows = log
         .lines()
         .filter(|l| l.contains("ask:449-fix") && l.contains("done"));

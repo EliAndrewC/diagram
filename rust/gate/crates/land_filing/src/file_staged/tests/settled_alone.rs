@@ -9,8 +9,11 @@ use super::super::super::branches::{DEVELOP, STAGING};
 use super::super::file;
 use super::{with_a_foreign_draft, World, TASKS_MD};
 
-const PLAN_MD: &str = "specs/451-x/plan.md";
-const DONE: [&str; 2] = ["specs/451-x/plan-done.md", "specs/451-x/tasks-done.md"];
+const PLAN_MD: &str = "specs/open/features/451-x/plan.md";
+const DONE: [&str; 2] = [
+    "specs/open/features/451-x/plan-done.md",
+    "specs/open/features/451-x/tasks-done.md",
+];
 
 // A row of the size baseline.
 fn row(file: &str) -> String {
@@ -57,8 +60,8 @@ fn world(tag: &str) -> World {
         &[
             "add",
             "--",
-            "specs/451-x/plan.md",
-            "specs/451-x/tasks.md",
+            "specs/open/features/451-x/plan.md",
+            "specs/open/features/451-x/tasks.md",
             DONE[0],
             DONE[1],
             "docs/other.md",
@@ -75,7 +78,13 @@ fn world(tag: &str) -> World {
 fn listed(w: &World) -> String {
     git(
         &w.root,
-        &["ls-tree", "-r", "--name-only", STAGING, "specs/451-x/"],
+        &[
+            "ls-tree",
+            "-r",
+            "--name-only",
+            STAGING,
+            "specs/open/features/451-x/",
+        ],
     )
 }
 
@@ -115,7 +124,10 @@ fn a_roll_over_takes_the_rows_of_the_files_it_removes_out_of_the_size_baseline()
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     let now = listed(&w);
     assert!(!now.contains("-done.md"), "{now}");
-    assert!(now.contains("specs/451-x/archive/plan-done/001-"), "{now}");
+    assert!(
+        now.contains("specs/open/features/451-x/archive/plan-done/001-"),
+        "{now}"
+    );
     let rows = git(&w.root, &["show", &format!("{STAGING}:{BASELINE}")]);
     assert_eq!(rows, row("docs/other.md").trim_end());
 }
@@ -126,15 +138,26 @@ fn a_feature_s_first_filing_writes_no_review_record() {
     let w = with_a_foreign_draft("file-staged-record");
     git(&w.root, &["checkout", "-q", "--", "."]);
     let spec = std::fs::read_to_string(w.root.join(super::SPEC_MD)).unwrap();
-    put(&w.root, "specs/452-y/spec.md", &spec);
+    put(&w.root, "specs/open/features/452-y/spec.md", &spec);
     put(
         &w.root,
-        "specs/452-y/tasks.md",
+        "specs/open/features/452-y/tasks.md",
         "# Tasks\n\n- [ ] T01 open\n",
     );
-    let said = file(&w.root, "a new feature", &["specs/452-y".to_owned()], None);
+    let said = file(
+        &w.root,
+        "a new feature",
+        &["specs/open/features/452-y".to_owned()],
+        None,
+    );
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     let held = git(&w.root, &["ls-tree", "-r", "--name-only", STAGING]);
-    assert!(held.contains("specs/452-y/tasks.md"), "{held}");
-    assert!(!held.contains("specs/452-y/plan-review.json"), "{held}");
+    assert!(
+        held.contains("specs/open/features/452-y/tasks.md"),
+        "{held}"
+    );
+    assert!(
+        !held.contains("specs/open/features/452-y/plan-review.json"),
+        "{held}"
+    );
 }

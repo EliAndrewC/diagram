@@ -32,20 +32,20 @@ fn a_filed_task_is_ticked_withdrawn_and_its_stub_removed() {
     let root = root_of(&dir);
     let events = dir.join("events");
     let env = env_of(&[("L7R_EVENTS_DIR", &events.to_string_lossy())]);
-    let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
-    let plan = std::fs::read_to_string(root.join("specs/9001-x/plan.md")).unwrap();
+    let tasks = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
+    let plan = std::fs::read_to_string(root.join("specs/open/features/9001-x/plan.md")).unwrap();
     let filed = format!("{tasks}- [ ] T10 a duplicate\n      research: rendering\n- [ ] T11 no defect\n- [ ] T12 no section\n");
-    put(&root, "specs/9001-x/tasks.md", &filed);
+    put(&root, "specs/open/features/9001-x/tasks.md", &filed);
     let with = format!(
         "{plan}{}{}## T99 - the close\n",
         stub("T10", false),
         stub("T11", true)
     );
-    put(&root, "specs/9001-x/plan.md", &with);
+    put(&root, "specs/open/features/9001-x/plan.md", &with);
     let said = cli_with(&words(&["9001", "T10,T11 T12"]), &root, WHY, &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let date = utc_text(now_secs())[..10].to_owned();
-    let now = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let now = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
     let want = format!("{tasks}- [x] T10 a duplicate Withdrawn {date}: {WHY}\n      research: rendering\n- [x] T11 no defect Withdrawn {date}: {WHY}\n- [x] T12 no section Withdrawn {date}: {WHY}\n");
     assert_eq!(now, want);
     // the line as written is the form its readers know (the plan gate's scope asks it)
@@ -62,15 +62,15 @@ fn a_filed_task_is_ticked_withdrawn_and_its_stub_removed() {
         .lines()
         .filter(|l| l7r_records::features::withdrawn_box(l));
     assert_eq!((all, archived.count()), (true, 3));
-    let left = std::fs::read_to_string(root.join("specs/9001-x/plan.md")).unwrap();
+    let left = std::fs::read_to_string(root.join("specs/open/features/9001-x/plan.md")).unwrap();
     assert_eq!(left, format!("{plan}## T99 - the close\n"));
-    let first = format!("task-withdraw: 9001-x T10 ticked `Withdrawn {date}: {WHY}` in specs/9001-x/tasks.md, its unfilled plan stub removed from specs/9001-x/plan.md\n");
+    let first = format!("task-withdraw: 9001-x T10 ticked `Withdrawn {date}: {WHY}` in specs/open/features/9001-x/tasks.md, its unfilled plan stub removed from specs/open/features/9001-x/plan.md\n");
     assert!(said.stdout.starts_with(&first), "{}", said.stdout);
     let third = format!(
-        "task-withdraw: 9001-x T12 ticked `Withdrawn {date}: {WHY}` in specs/9001-x/tasks.md\n"
+        "task-withdraw: 9001-x T12 ticked `Withdrawn {date}: {WHY}` in specs/open/features/9001-x/tasks.md\n"
     );
     assert!(said.stdout.contains(&third), "{}", said.stdout);
-    let last = "task-withdraw: changed specs/9001-x/tasks.md specs/9001-x/plan.md - nothing staged or committed; recorded in ";
+    let last = "task-withdraw: changed specs/open/features/9001-x/tasks.md specs/open/features/9001-x/plan.md - nothing staged or committed; recorded in ";
     assert!(said.stdout.contains(last), "{}", said.stdout);
     let log = std::fs::read_to_string(events.join("9001-x.jsonl")).unwrap();
     let rows: Vec<serde_json::Value> = log
@@ -86,7 +86,7 @@ fn a_filed_task_is_ticked_withdrawn_and_its_stub_removed() {
     let status = crate::git(&root, &["status", "--porcelain"]).1;
     assert_eq!(
         String::from_utf8_lossy(&status),
-        " M specs/9001-x/plan.md\n M specs/9001-x/tasks.md\n"
+        " M specs/open/features/9001-x/plan.md\n M specs/open/features/9001-x/tasks.md\n"
     );
     // withdrawn again: already ticked, as an archived task is
     let again = cli_with(&words(&["9001", "T10"]), &root, WHY, &env);
@@ -94,16 +94,20 @@ fn a_filed_task_is_ticked_withdrawn_and_its_stub_removed() {
         again.stderr,
         "task-withdraw: refused, nothing written (451 T359):\n  T10 is already ticked\n"
     );
-    put(&root, "specs/9001-x/tasks-done.md", "- [x] T08 archived\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks-done.md",
+        "- [x] T08 archived\n",
+    );
     let archived = cli_with(&words(&["9001", "T08"]), &root, WHY, &env);
     assert!(archived.stderr.contains("  T08 is already ticked\n"));
     // a task with no section, and no plan.md at all: the box alone
-    std::fs::remove_file(root.join("specs/9001-x/plan.md")).unwrap();
+    std::fs::remove_file(root.join("specs/open/features/9001-x/plan.md")).unwrap();
     let alone = cli_with(&words(&["9001", "T02"]), &root, WHY, &env);
     assert_eq!(alone.code, 0, "{}", alone.stderr);
     assert!(alone
         .stdout
-        .contains("task-withdraw: changed specs/9001-x/tasks.md - nothing"));
+        .contains("task-withdraw: changed specs/open/features/9001-x/tasks.md - nothing"));
 }
 
 // Each refusal, all of a run's together, and neither file touched.
@@ -128,33 +132,37 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
         .stderr
         .starts_with("task-withdraw: no single feature 99999 with a tasks.md under "));
     // T01's section is filled in (the fixture's), T03 holds an open research box, T09 is ticked, T77 was never filed
-    let before = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let before = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
     let said = cli_with(&words(&["9001", "T01 T03 T09 T77"]), &root, WHY, &env);
     assert_eq!(said.code, 2);
     let want = "task-withdraw: refused, nothing written (451 T359):\n  T01's plan section has been filled in (9001-x/plan.md): it is no withdrawal but a landing - make land F=9001 T=T01 - or empty the section back to its template first\n  T03 holds an open box under its line (a `research: physical` task's): a ticked task with one open is never archived - close it by hand\n  T09 is already ticked\n  T77 is no open task of 9001-x/tasks.md\n";
     assert_eq!(said.stderr, want);
     assert_eq!(
-        std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap(),
+        std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap(),
         before
     );
     // an unfilled stub with more under the task's headings is filled in; a stub alone, reviewed, carries a verdict
     put(
         &root,
-        "specs/9001-x/plan.md",
+        "specs/open/features/9001-x/plan.md",
         &format!("{}### T02 Notes\n\nmore\n", stub("T02", false)),
     );
     let more = cli_with(&words(&["9001", "T02"]), &root, WHY, &env);
     assert!(more
         .stderr
         .contains("T02's plan section has been filled in"));
-    put(&root, "specs/9001-x/plan.md", &stub("T02", false));
+    put(
+        &root,
+        "specs/open/features/9001-x/plan.md",
+        &stub("T02", false),
+    );
     l7r_records::features::testkit::review(
-        &root.join("specs/9001-x"),
+        &root.join("specs/open/features/9001-x"),
         "{\"tasks\": {\"T02\": {\"reviewed\": \"2026-11-26\"}}}",
     );
     let ruled = cli_with(&words(&["9001", "T02"]), &root, WHY, &env);
     assert!(ruled.stderr.contains("  T02's plan section carries a review verdict: a reviewed task is no withdrawal but a landing - make land F=9001 T=T02\n"), "{}", ruled.stderr);
-    l7r_records::features::testkit::review(&root.join("specs/9001-x"), "not json");
+    l7r_records::features::testkit::review(&root.join("specs/open/features/9001-x"), "not json");
     // started in a tree: a mark naming it, a bundle's member among them
     let start_env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     assert_eq!(
@@ -170,14 +178,14 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     put(&root, ".git/task-marks/9001-x/T02.json", &format!("{{\"feature\": \"9001-x\", \"task\": \"T02\", \"tree\": \"{gone}\", \"utc\": \"2026-11-26T00:00:00Z\"}}\n"));
     // a commit naming the task that changes only specs/, docs/process/audits/ and the ledger is a filing or a move, never its code;
     // T77, never filed, refuses the whole run, so that nothing is written
-    put(&root, "specs/9001-x/request.md", "moved\n");
+    put(&root, "specs/open/features/9001-x/request.md", "moved\n");
     put(&root, "docs/process/audits/x.md", "audit\n");
     put(&root, ".tooling/logs/review-ledger/2026-11.md", "row\n");
     git(
         &root,
         &[
             "add",
-            "specs/9001-x/request.md",
+            "specs/open/features/9001-x/request.md",
             "docs/process/audits/x.md",
             ".tooling/logs/review-ledger/2026-11.md",
         ],
@@ -199,13 +207,13 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     // the feature's last open boxes: the closing check is the last tick's
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T02 the second\n- [x] T09 done\n",
     );
     let last = cli_with(&words(&["9001", "T02"]), &root, WHY, &env);
     assert_eq!(last.stderr, "task-withdraw: refused, nothing written (451 T359):\n  T02 would leave 9001-x no open box: the feature's last tick runs the closing check, which a withdrawal does not - close it with make tick F=9001\n");
     // a file that cannot be read raises, and a held filing lock refuses
-    std::fs::write(root.join("specs/9001-x/plan.md"), [0xff]).unwrap();
+    std::fs::write(root.join("specs/open/features/9001-x/plan.md"), [0xff]).unwrap();
     assert_eq!(cli_with(&words(&["9001", "T02"]), &root, WHY, &env).code, 1);
     dir.held_lock(0, usize::MAX, || {});
     let at_once = env_of(&[("L7R_TASK_ADD_LOCK_WAIT", "0")]);
@@ -253,7 +261,11 @@ fn a_task_a_builder_holds_a_pool_tree_for_is_refused() {
 fn a_builder_s_own_tree_withdraws_its_own_held_and_started_task() {
     let dir = repo("withdraw-own");
     let root = root_of(&dir);
-    put(&root, "specs/9001-x/plan.md", &stub("T02", false));
+    put(
+        &root,
+        "specs/open/features/9001-x/plan.md",
+        &stub("T02", false),
+    );
     let held = l7r_text::builder_pool::Tree {
         tree: root.clone(),
         feature: "9001".to_owned(),
@@ -271,12 +283,12 @@ fn a_builder_s_own_tree_withdraws_its_own_held_and_started_task() {
     let named = missing.contains("  T77 is no open task of 9001-x/tasks.md\n");
     assert!(named, "{missing}");
     // a file that cannot be read raises, its traceback the refusal's text
-    let plan = std::fs::read(root.join("specs/9001-x/plan.md")).unwrap();
-    std::fs::write(root.join("specs/9001-x/plan.md"), [0xff]).unwrap();
+    let plan = std::fs::read(root.join("specs/open/features/9001-x/plan.md")).unwrap();
+    std::fs::write(root.join("specs/open/features/9001-x/plan.md"), [0xff]).unwrap();
     let raised = super::in_own_tree(&root, "9001", &words(&["T02"]), WHY).unwrap_err();
     assert!(raised.contains("Traceback"), "{raised}");
-    std::fs::write(root.join("specs/9001-x/plan.md"), plan).unwrap();
-    let text = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    std::fs::write(root.join("specs/open/features/9001-x/plan.md"), plan).unwrap();
+    let text = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
     assert!(text.contains("- [x] T02 the second Withdrawn "), "{text}");
     let elsewhere = dir.join("elsewhere");
     std::fs::create_dir_all(&elsewhere).unwrap();
@@ -301,7 +313,11 @@ fn a_task_whose_commit_staging_holds_closes_as_built_from_its_own_tree_alone() {
         git(&root, &["commit", "-qm", message]);
         git(&root, &["rev-parse", "HEAD"])
     };
-    put(&root, "specs/9001-x/plan.md", &stub("T02", false));
+    put(
+        &root,
+        "specs/open/features/9001-x/plan.md",
+        &stub("T02", false),
+    );
     let first = build("scripts/c.py", "9001 T02 and a deadlock: built by hand");
     let landing = "  T02's code is carried in the clone (the commit \"9001 T02 and a deadlock: built by hand\", since origin/main): a task with code closes by a landing - make land F=9001 T=T02\n";
     // no staging, then a staging without the commit
@@ -338,23 +354,27 @@ fn a_task_whose_commit_staging_holds_closes_as_built_from_its_own_tree_alone() {
         (stub("T02", false), ruled, true),
         ("### T02 (why)\n\nfilled\n".to_owned(), "{}", true),
     ] {
-        put(&root, "specs/9001-x/plan.md", &plan);
-        l7r_records::features::testkit::review(&root.join("specs/9001-x"), review);
+        put(&root, "specs/open/features/9001-x/plan.md", &plan);
+        l7r_records::features::testkit::review(&root.join("specs/open/features/9001-x"), review);
         let one = read("9001").remove(0);
         assert_eq!((one.task.as_str(), one.decided), ("T02", decided));
         assert!(one.why.contains(&last[..10]), "{}", one.why);
     }
-    std::fs::write(root.join("specs/9001-x/plan.md"), [0xff]).unwrap();
+    std::fs::write(root.join("specs/open/features/9001-x/plan.md"), [0xff]).unwrap();
     let raised = super::built(&root, "9001", &t02, WHY).unwrap_err();
     assert!(raised.contains("Traceback"), "{raised}");
-    l7r_records::features::testkit::review(&root.join("specs/9001-x"), "{}");
-    put(&root, "specs/9001-x/plan.md", &stub("T02", false));
+    l7r_records::features::testkit::review(&root.join("specs/open/features/9001-x"), "{}");
+    put(
+        &root,
+        "specs/open/features/9001-x/plan.md",
+        &stub("T02", false),
+    );
     let why = format!("already built - commit {}", &last[..12]);
     let out = own(&why).map_err(|r| r.stderr).unwrap();
     let named = format!("{why} (its code: {}, {})", &part[..10], &first[..10]);
     assert!(out.contains(&named), "{out}");
     assert!(out.contains("its unfilled plan stub removed"), "{out}");
-    let text = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let text = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
     let line = text.lines().find(|l| l.contains("T02 the second")).unwrap();
     let ticked = line.starts_with("- [x] T02 the second Withdrawn ");
     assert!(ticked, "{line}");
@@ -374,7 +394,11 @@ fn a_moved_task_s_commits_under_its_old_ids_are_its_own() {
         "8001 T622\t8002 T5\t2026-12-17\n8002 T5\t9001 T02\t2026-12-18\nS7\t9001 T01\t2026-12-18\n";
     assert!(l7r_records::features::moved::parse(map).is_ok());
     put(&root, l7r_records::features::moved::MAP, map);
-    put(&root, "specs/9001-x/plan.md", "### T02 (why)\n\nfilled\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/plan.md",
+        "### T02 (why)\n\nfilled\n",
+    );
     let build = |file: &str, message: &str| {
         put(&root, file, "x = 1\n");
         git(&root, &["add", file]);
@@ -423,7 +447,7 @@ fn a_subject_names_its_task_and_a_stub_is_the_template_alone() {
     assert!(!names("the sampler's log, and T359 filed", "451", "T359"));
     assert!(!names("451 T1: it mentions T359 after", "451", "T359"));
     // a commit counts as code only by a path outside specs/, docs/process/audits/ and the ledger; a merge lists none
-    let log = "\u{1}a1 451 T359: built\n\nspecs/451-x/tasks.md\nrust/a.rs\n\u{1}a2 451 T359 moved to 462 T1\n\nspecs/451-x/tasks.md\nspecs/451-x/request.md\n\u{1}a3 451 T359: audited\n\ndocs/process/audits/a.md\n.tooling/logs/review-ledger/2026-11.md\n\u{1}a4 Merge main\n\u{1}a5 451 T359: the ledger's neighbor\n\n.tooling/logs/review-ledger/2026-11.md.bak\n";
+    let log = "\u{1}a1 451 T359: built\n\nspecs/open/features/451-x/tasks.md\nrust/a.rs\n\u{1}a2 451 T359 moved to 462 T1\n\nspecs/open/features/451-x/tasks.md\nspecs/open/features/451-x/request.md\n\u{1}a3 451 T359: audited\n\ndocs/process/audits/a.md\n.tooling/logs/review-ledger/2026-11.md\n\u{1}a4 Merge main\n\u{1}a5 451 T359: the ledger's neighbor\n\n.tooling/logs/review-ledger/2026-11.md.bak\n";
     let read: Vec<(String, String)> = code_commits(log)
         .into_iter()
         .map(|c| (c.sha, c.subject))
@@ -465,7 +489,7 @@ fn the_last_open_boxes_are_told_from_the_rest() {
     let root = root_of(&dir);
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "# Tasks\n\n- [ ] T01 one\n- [x] T02 two\n- [ ] T03 three\n",
     );
     assert!(!super::last_boxes(&root, "9001", &words(&["T01"])));
@@ -476,8 +500,8 @@ fn the_last_open_boxes_are_told_from_the_rest() {
     // the GM's box is no task: with it alone left, these are the last, and a withdrawal of them is refused as any feature's last is
     let gm = "- [ ] GM review (make gm-reviewed F=9001)\n";
     let tasks = format!("# Tasks\n\n- [ ] T01 one\n- [x] T02 two\n{gm}");
-    put(&root, "specs/9001-x/tasks.md", &tasks);
-    put(&root, "specs/9001-x/plan.md", "# Plan\n");
+    put(&root, "specs/open/features/9001-x/tasks.md", &tasks);
+    put(&root, "specs/open/features/9001-x/plan.md", "# Plan\n");
     assert!(super::last_boxes(&root, "9001", &words(&["T01"])));
     let refused = super::cli(&words(&["9001", "T01"]), &root, "a duplicate of T02");
     assert_eq!(refused.code, 2);
@@ -496,19 +520,19 @@ fn a_rolled_over_plan_s_stub_is_removed_from_its_part_and_a_filled_section_there
     let dir = repo("withdraw-parts");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_EVENTS_DIR", &dir.join("events").to_string_lossy())]);
-    let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let tasks = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         &format!("{tasks}- [ ] T10 a duplicate\n- [ ] T11 worked\n"),
     );
     let plan = format!("# plan\n\n{MARK}\n- `plan/01-t10.md`\n{END}\n\n## T99 - the close\n");
-    put(&root, "specs/9001-x/plan.md", &plan);
+    put(&root, "specs/open/features/9001-x/plan.md", &plan);
     let part = format!(
         "<!-- Part 1 -->\n\n{}## T11 (why)\n\nfilled in\n",
         stub("T10", false)
     );
-    put(&root, "specs/9001-x/plan/01-t10.md", &part);
+    put(&root, "specs/open/features/9001-x/plan/01-t10.md", &part);
     let worked = cli_with(&words(&["9001", "T11"]), &root, WHY, &env);
     assert!(
         worked
@@ -520,15 +544,17 @@ fn a_rolled_over_plan_s_stub_is_removed_from_its_part_and_a_filled_section_there
     let said = cli_with(&words(&["9001", "T10"]), &root, WHY, &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
-        said.stdout
-            .contains("its unfilled plan stub removed from specs/9001-x/plan/01-t10.md"),
+        said.stdout.contains(
+            "its unfilled plan stub removed from specs/open/features/9001-x/plan/01-t10.md"
+        ),
         "{}",
         said.stdout
     );
-    let left = std::fs::read_to_string(root.join("specs/9001-x/plan/01-t10.md")).unwrap();
+    let left =
+        std::fs::read_to_string(root.join("specs/open/features/9001-x/plan/01-t10.md")).unwrap();
     assert_eq!(left, "<!-- Part 1 -->\n\n## T11 (why)\n\nfilled in\n");
     assert_eq!(
-        std::fs::read_to_string(root.join("specs/9001-x/plan.md")).unwrap(),
+        std::fs::read_to_string(root.join("specs/open/features/9001-x/plan.md")).unwrap(),
         plan
     );
 }
@@ -539,12 +565,12 @@ fn a_task_in_a_rolled_over_tasks_part_is_withdrawn_there() {
     let dir = repo("withdraw-tasks-parts");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_EVENTS_DIR", &dir.join("events").to_string_lossy())]);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     crate::tests::rolled(&d);
     // T03's plan section a stub, removed with its box
     put(
         &root,
-        "specs/9001-x/plan.md",
+        "specs/open/features/9001-x/plan.md",
         &format!("# plan\n\n{}", stub("T03", false)),
     );
     let open = std::fs::read_to_string(d.join("tasks.md")).unwrap();
@@ -562,20 +588,21 @@ fn a_task_s_own_file_is_withdrawn_to_closed() {
     let root = root_of(&dir);
     let events = dir.join("events");
     let env = env_of(&[("L7R_EVENTS_DIR", &events.to_string_lossy())]);
-    let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let tasks = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
     put(
         &root,
-        "specs/9001-x/tasks/F9001.T10.md",
-        "---\nid: F9001.T10\ntitle: a duplicate\n---\n",
+        "specs/open/features/9001-x/tasks/F9001.T10.md",
+        "---\nid: F9001.T10\ntitle: a duplicate\ntype: Lane\n---\n",
     );
     let said = cli_with(&words(&["9001", "T10"]), &root, WHY, &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
-        said.stdout.contains("9001-x/tasks/F9001.T10.md"),
+        said.stdout
+            .contains("open/features/9001-x/tasks/F9001.T10.md"),
         "{}",
         said.stdout
     );
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     assert_eq!(std::fs::read_to_string(d.join("tasks.md")).unwrap(), tasks);
     assert!(!d.join("tasks/F9001.T10.md").exists());
     let done = l7r_records::features::tasks::done_text(&d).unwrap();
@@ -590,7 +617,7 @@ fn a_standalone_task_is_withdrawn_though_the_last_one_open() {
     let root = root_of(&dir);
     let events = dir.join("events");
     let env = env_of(&[("L7R_EVENTS_DIR", &events.to_string_lossy())]);
-    let own = "---\nid: S2\ntitle: a duplicate\n---\n";
+    let own = "---\nid: S2\ntitle: a duplicate\ntype: Lane\n---\n";
     put(&root, "specs/open/standalone-tasks/S2.md", own);
     assert!(!super::last_boxes(&root, "standalone", &["S2".to_owned()]));
     let said = cli_with(&words(&["standalone", "S2"]), &root, WHY, &env);

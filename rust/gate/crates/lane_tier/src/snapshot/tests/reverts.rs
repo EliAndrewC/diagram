@@ -65,7 +65,7 @@ fn a_snapshot_whose_eject_reverts_a_hand_in_develop_holds_is_held_red_and_owed_o
         &[
             (code, None),
             ("rust/old.rs", Some("b\n")),
-            ("specs/477-x/plan.md", Some("# plan\n")),
+            ("specs/open/features/477-x/plan.md", Some("# plan\n")),
         ],
         &msg,
     );
@@ -83,7 +83,7 @@ fn a_snapshot_whose_eject_reverts_a_hand_in_develop_holds_is_held_red_and_owed_o
     let named = said.contains("477-lane-builder-followups T440");
     assert!(named, "{said}");
     assert!(said.contains("rust/fix.rs, rust/old.rs"), "{said}");
-    assert!(!said.contains("specs/477-x"), "{said}");
+    assert!(!said.contains("specs/open/features/477-x"), "{said}");
     assert!(said.contains("git checkout develop -- "), "{said}");
     assert!(!own.iter().any(|l| l["event"] == "eject"));
     // not run again until staging moves

@@ -206,9 +206,9 @@ fn a_hand_in_the_guard_never_saw_is_held_and_followed_by_the_same_words() {
 fn a_followed_green_whose_text_moved_is_asked_once_more_and_kept_for_the_code_it_left() {
     // the checks' own rewrite as `l7r-gate rust format` says it (`own_writes.rs`)
     let own = "[ -e made.rs ] || { echo x > made.rs; bash scripts/gates/last-run.sh --state > $$L7R_LAST_RUN_STATE; }";
-    let then = "cat specs/494-x/plan.md";
+    let then = "cat specs/open/features/494-x/plan.md";
     let w = gated("last-run-green", "builder-checks", own, then);
-    let plan = w.tree.join("specs/494-x/plan.md");
+    let plan = w.tree.join("specs/open/features/494-x/plan.md");
     put(&plan, "old\n");
     let cmd = left(&w, CHECK);
     cut(begun(&w, &cmd), SIGKILL);

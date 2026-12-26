@@ -85,7 +85,7 @@ pub(super) fn traced(root: &Path, ident: &str) -> Vec<String> {
     }
     let dir = root.join(DIR).join(ident);
     own(&dir, &dir, &mut found);
-    // each feature's name and its path from the root, in either layout of `specs/`
+    // each feature's name and its path from the root, open or closed
     let features: Vec<(String, String)> = l7r_records::features::feature_dirs(&root.join("specs"))
         .iter()
         .map(|d| {

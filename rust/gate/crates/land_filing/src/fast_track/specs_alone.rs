@@ -123,10 +123,7 @@ fn kept_off([staging, develop]: [&[Feature]; 2], path: &str) -> Option<String> {
     };
     let of = |all: &[Feature]| all.iter().any(|f| f.name == name);
     if !of(staging) && !of(develop) {
-        let laid = |all: &[Feature]| all.iter().any(|f| f.folder.is_some());
-        return (laid(staging) != laid(develop)).then(|| {
-            format!("feature {name} is new, and specs/ has another layout there than on {STAGING}")
-        });
+        return None;
     }
     (!develop.iter().any(|f| f.path == read.home))
         .then(|| format!("develop holds no {} for {path}", read.home))

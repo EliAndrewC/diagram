@@ -105,20 +105,16 @@ fn taken(common: &Path, at_work: &[String]) -> BTreeSet<String> {
 // Each feature's open boxes in its lists on `staging`, its parts' in their files' order, by the name of its directory.
 fn boxes(clone: &Path) -> BTreeMap<String, String> {
     let args = ["grep", "-E", r"^- \[ \] ", STAGING, "--"];
-    // each reads both layouts, and is cut so that the move leaves it
     let files = [
-        concat!("specs", "/*/tasks.md"),
-        concat!("specs", "/*/tasks/*.md"),
+        "specs/open/features/*/tasks.md",
+        "specs/open/features/*/tasks/*.md",
     ];
     let lines = crate::git::git(clone, &[&args[..], &files].concat()).unwrap_or_default();
     let mut features: BTreeMap<String, String> = BTreeMap::new();
     for l in lines.lines() {
-        // a feature stands in `open/features/` or, before the move, in `specs/` itself; a closed one has no box left to open
         let at = l
-            .split_once("specs/")
-            .map(|(_, at)| at.strip_prefix("open/features/").unwrap_or(at))
-            .filter(|at| !at.starts_with("closed/"))
-            .and_then(|at| at.split_once('/'));
+            .split_once("specs/open/features/")
+            .and_then(|(_, at)| at.split_once('/'));
         if let Some((dir, (_, line))) = at.and_then(|(d, rest)| Some((d, rest.split_once(':')?))) {
             let text = features.entry(dir.to_owned()).or_default();
             text.push_str(line);

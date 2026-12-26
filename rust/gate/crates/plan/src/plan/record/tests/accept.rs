@@ -86,7 +86,7 @@ fn an_accept_on_one_task_s_round_clears_that_task_s_blocks_alone() {
 #[test]
 fn an_accepted_task_reads_as_decided_where_its_blocks_cannot_carry_it() {
     let (dir, got) = accepted_on("ask:243-T01-third-round", "plan");
-    let root = dir.parent().unwrap().parent().unwrap();
+    let root = dir.ancestors().nth(4).unwrap();
     // the store the tick, the push, `plan decided` and the builder-stop guard read: the accept, not the reviewer's BLOCKED
     let entry = &read(&dir)["tasks"]["T01"];
     assert_eq!(entry["verdict"], "CLEAR");

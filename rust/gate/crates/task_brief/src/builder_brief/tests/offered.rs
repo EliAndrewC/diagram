@@ -13,7 +13,7 @@ fn given(tag: &str) -> (crate::told::Told, std::path::PathBuf) {
     let (dir, root) = world(tag);
     put(
         &root,
-        "specs/9002-y/tasks.md",
+        "specs/open/features/9002-y/tasks.md",
         &format!("- [ ] T05 a refusal renders unreviewed: red on key {KEY}; bundle it\n- [ ] T06 more of it\n"),
     );
     put(
@@ -127,7 +127,7 @@ fn a_run_list_pick_the_brief_refuses_as_built_is_said_so_not_as_the_runner_s() {
     let common = common_of(&root);
     put(
         &root,
-        "specs/9002-y/tasks.md",
+        "specs/open/features/9002-y/tasks.md",
         &format!("- [ ] T05 a refusal renders unreviewed: red on key {KEY}; bundle it\n- [ ] T06 more of it\n- [ ] T07 the rest\n"),
     );
     let names = l7r_lane::pool_hold::run::parse("9002 T05 9002 T06 9002 T07").unwrap();

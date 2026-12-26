@@ -14,7 +14,7 @@ use super::{cli, end, keep_both, missing, Form, Kind, Said};
 use crate::held::{repo, QUICK};
 use l7r_gate_land_base::testkit::TASKS;
 
-const TASKS_MD: &str = "specs/451-x/tasks.md";
+const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 
 fn with_line(line: &str) -> String {
     TASKS.replace(
@@ -202,7 +202,7 @@ fn lines_kept_from_both_sides_that_equal_ours_end_as_an_empty_pick_skipped() {
     );
     has(
         &out,
-        "its 0 non-spec file(s) in HEAD; resolved specs/451-x/tasks.md (both sides' list lines)\n",
+        "its 0 non-spec file(s) in HEAD; resolved specs/open/features/451-x/tasks.md (both sides' list lines)\n",
     );
     assert_eq!(refusals(&root), Ok(Vec::new()));
     assert_eq!(git(&root, &["rev-parse", "HEAD"]), head);
@@ -231,7 +231,7 @@ fn an_occasions_conflict_keeps_both_sides_and_continues() {
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     has(
         &out,
-        "its 1 non-spec file(s) in HEAD; resolved specs/451-x/tasks.md (both sides' list lines)\n",
+        "its 1 non-spec file(s) in HEAD; resolved specs/open/features/451-x/tasks.md (both sides' list lines)\n",
     );
     let tasks = std::fs::read_to_string(root.join(TASKS_MD)).unwrap();
     assert_eq!(
@@ -274,14 +274,14 @@ fn a_code_conflict_stops_with_the_pick_standing_and_nothing_resolved() {
     has(&err, "  a cherry-pick is in progress in ");
     has(
         &err,
-        "resolve 2 unmerged path(s) (rust/lib.rs specs/451-x/tasks.md), `git -C ",
+        "resolve 2 unmerged path(s) (rust/lib.rs specs/open/features/451-x/tasks.md), `git -C ",
     );
     has(&err, "-c core.editor=true cherry-pick --continue`");
     // the pick stands, tasks.md too is left as git left it, and both a landing and a second carry are refused
     assert!(root.join(".git/CHERRY_PICK_HEAD").exists());
     assert_eq!(
         git(&root, &["status", "--porcelain"]),
-        "UU rust/lib.rs\nUU specs/451-x/tasks.md"
+        "UU rust/lib.rs\nUU specs/open/features/451-x/tasks.md"
     );
     assert_eq!(refusals(&root).unwrap().len(), 1);
     let (code, _, err) = carried(&root, &builder);
@@ -315,23 +315,34 @@ fn a_tasks_conflict_that_is_not_both_sides_adding_stops() {
     assert_eq!(code, 2);
     has(
         &err,
-        "specs/451-x/tasks.md (a hunk both sides changed, not only added to)",
+        "specs/open/features/451-x/tasks.md (a hunk both sides changed, not only added to)",
     );
     // each side added the file, so there is no base to merge from
     let (_dir, root, builder) = trees("carry-added");
-    commit(&builder, "b", &[("specs/452-y/tasks.md", "- [ ] T1 b\n")]);
-    commit(&root, "c", &[("specs/452-y/tasks.md", "- [ ] T1 c\n")]);
+    commit(
+        &builder,
+        "b",
+        &[("specs/open/features/452-y/tasks.md", "- [ ] T1 b\n")],
+    );
+    commit(
+        &root,
+        "c",
+        &[("specs/open/features/452-y/tasks.md", "- [ ] T1 c\n")],
+    );
     let (code, _, err) = carried(&root, &builder);
     assert_eq!(code, 2);
-    has(&err, "specs/452-y/tasks.md (added or deleted by one side)");
+    has(
+        &err,
+        "specs/open/features/452-y/tasks.md (added or deleted by one side)",
+    );
     // a plan review's record stands outside git: one that a commit still carries has no rule, and is left to a person by name
     let (_dir, root, builder) = trees("carry-review");
-    let review = "specs/451-x/plan-review.json";
+    let review = "specs/open/features/451-x/plan-review.json";
     commit(&builder, "b", &[(review, "{\"b\": 1}\n")]);
     commit(&root, "c", &[(review, "{\"c\": 1}\n")]);
     let (code, _, err) = carried(&root, &builder);
     assert_eq!(code, 2);
-    has(&err, "specs/451-x/plan-review.json (");
+    has(&err, "specs/open/features/451-x/plan-review.json (");
 }
 
 #[test]
@@ -387,7 +398,7 @@ fn keep_both_takes_only_list_lines_both_sides_added() {
 // Task `id` put in `tree` as a line at the end of tasks.md and a section at the end of plan.md, committed: a task filed before each was a
 // file of its own, as work from before the move still brings one.
 fn as_a_line(tree: &Path, id: &str, title: &str) {
-    let d = tree.join("specs/451-x");
+    let d = tree.join("specs/open/features/451-x");
     let section = l7r_gate_plan::plan::template::section_for(title).replace("{T}", id);
     let line = format!("- [ ] {id} {title}\n      research: rendering\n");
     for (file, text) in [
@@ -419,7 +430,7 @@ fn two_trees_filed_tasks_are_carried_with_both_boxes_and_both_stubs() {
         &[
             ("Makefile", QUICK),
             (
-                "specs/451-x/plan.md",
+                "specs/open/features/451-x/plan.md",
                 "# Plan\n\n### T9 (nine)\n\nIts words.\n",
             ),
         ],
@@ -447,13 +458,13 @@ fn two_trees_filed_tasks_are_carried_with_both_boxes_and_both_stubs() {
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     has(
         &out,
-        "resolved specs/451-x/plan.md (by section), specs/451-x/tasks.md (both sides' list lines)\n",
+        "resolved specs/open/features/451-x/plan.md (by section), specs/open/features/451-x/tasks.md (both sides' list lines)\n",
     );
     let tasks = std::fs::read_to_string(root.join(TASKS_MD)).unwrap();
     assert!(tasks.ends_with(
         "- [ ] T9 nine\n- [ ] T10 [kind: mechanism/tooling] the first tree's find\n      research: rendering\n- [ ] T11 [kind: mechanism/tooling] the second tree's find\n      research: rendering\n"
     ));
-    let plan = std::fs::read_to_string(root.join("specs/451-x/plan.md")).unwrap();
+    let plan = std::fs::read_to_string(root.join("specs/open/features/451-x/plan.md")).unwrap();
     let stub = |t: &str| {
         l7r_gate_plan::plan::template::section_for("- [ ] T10 [kind: mechanism/tooling] a find")
             .replace("{T}", t)
@@ -751,12 +762,14 @@ fn an_archive_the_rule_cannot_read_stops_the_resolution() {
     commit(
         &root,
         "a bad index",
-        &[("specs/451-x/archive/index.json", "not json")],
+        &[("specs/open/features/451-x/archive/index.json", "not json")],
     );
-    let note = "specs/451-x/archive/INDEX.md".to_owned();
+    let note = "specs/open/features/451-x/archive/INDEX.md".to_owned();
     let got = super::resolve_all(&root, &[note], "HEAD", Form::Commit).unwrap();
     let stops = got.unwrap_err();
-    assert!(stops[0].starts_with("specs/451-x/archive/index.json (stage 0 is not JSON"));
+    assert!(
+        stops[0].starts_with("specs/open/features/451-x/archive/index.json (stage 0 is not JSON")
+    );
 }
 
 // The commit form's clean pick whose own commit fails, its signing program refusing, is an error that names the pick's commit.
@@ -796,7 +809,7 @@ fn a_committed_pick_with_no_conflict_after_the_clean_form_declined_is_carried() 
 #[test]
 fn a_rolled_over_part_both_trees_changed_is_merged_by_section() {
     let (dir, root) = repo("carry-part");
-    let part = "specs/451-x/plan/01-t9.md";
+    let part = "specs/open/features/451-x/plan/01-t9.md";
     let base = "<!-- Part 1 -->\n\n### T9 (nine)\n\nnine words\n\n### T10 (ten)\n\nten words\n";
     commit(&root, "a part", &[("Makefile", QUICK), (part, base)]);
     layout(&root);
@@ -822,7 +835,10 @@ fn a_rolled_over_part_both_trees_changed_is_merged_by_section() {
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     let (code, out, err) = carried_by_every_rule(&root, &trees[1]);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
-    has(&out, "resolved specs/451-x/plan/01-t9.md (by section)");
+    has(
+        &out,
+        "resolved specs/open/features/451-x/plan/01-t9.md (by section)",
+    );
     let merged = std::fs::read_to_string(root.join(part)).unwrap();
     let both = merged.contains("from one") && merged.contains("from two");
     let ok = both && merged.starts_with("<!-- Part 1 -->\n\n### T9 (nine)");
@@ -834,7 +850,7 @@ fn a_rolled_over_part_both_trees_changed_is_merged_by_section() {
 #[test]
 fn a_rolled_over_tasks_part_both_trees_changed_keeps_both_sides_boxes() {
     let (dir, root) = repo("carry-tasks-part");
-    let part = "specs/451-x/tasks/01-t09.md";
+    let part = "specs/open/features/451-x/tasks/01-t09.md";
     let base = "<!-- Part 1 -->\n\n- [ ] T09 nine\n      research: rendering\n- [ ] T10 ten\n      research: rendering\n";
     commit(&root, "a part", &[("Makefile", QUICK), (part, base)]);
     layout(&root);
@@ -862,7 +878,7 @@ fn a_rolled_over_tasks_part_both_trees_changed_keeps_both_sides_boxes() {
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     has(
         &out,
-        "resolved specs/451-x/tasks/01-t09.md (both sides' list lines)",
+        "resolved specs/open/features/451-x/tasks/01-t09.md (both sides' list lines)",
     );
     let merged = std::fs::read_to_string(root.join(part)).unwrap();
     let both = merged.contains("T11 from one") && merged.contains("T12 from two");

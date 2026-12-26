@@ -13,9 +13,9 @@ use l7r_base::state::field;
 fn a_gm_held_task_whose_waits_landed_is_ready_for_him() {
     l7r_os::log::quiet();
     let d = l7r_os::tempdir::TempDir::new("queue-gm-ready");
-    let f = d.join("specs/385-x");
+    let f = d.join("specs/open/features/385-x");
     std::fs::create_dir_all(&f).unwrap();
-    std::fs::create_dir_all(d.join("specs/386-none")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/386-none")).unwrap();
     std::fs::create_dir_all(d.join(".git")).unwrap();
     let tasks = |t42: &str| {
         format!("- [{t42}] T42 lists\n- [ ] T43 [kind: docs/tooling] (waits: T42 lands) HELD FOR THE GM: his review\n- [ ] T44 (waits: T43 lands) after his sign-off\n- [ ] T45 no wait\n- [ ] T46 (waits: T42 lands) no question names it\n")

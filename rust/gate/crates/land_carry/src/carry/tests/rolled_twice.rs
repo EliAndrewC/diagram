@@ -8,7 +8,7 @@ use super::super::super::tests::has;
 use super::{at_builder, carried_by_every_rule as carried, commit, git, layout};
 use crate::held::{repo, QUICK};
 
-const PLAN: &str = "specs/451-x/plan.md";
+const PLAN: &str = "specs/open/features/451-x/plan.md";
 
 // A plan.md split into the parts `parts` names, with `tail`'s sections after the list's end.
 fn plan(parts: &[&str], tail: &str) -> String {
@@ -25,7 +25,7 @@ fn stub(n: u32) -> String {
 
 // A part numbered `n` that holds `body`, as a split of the plan writes it.
 fn part(n: u32, body: &str) -> String {
-    format!("<!-- Part {n} of specs/451-x/plan.md, its open task sections, whole and in order (477 T238); plan.md lists every part -->\n\n{body}")
+    format!("<!-- Part {n} of specs/open/features/451-x/plan.md, its open task sections, whole and in order (477 T238); plan.md lists every part -->\n\n{body}")
 }
 
 #[test]
@@ -38,7 +38,7 @@ fn sections_both_trees_rolled_into_differently_named_parts_are_kept_once() {
         &[
             ("Makefile", QUICK),
             (PLAN, &plan(&["01-t1"], &format!("{two}{three}"))),
-            ("specs/451-x/plan/01-t1.md", &part(1, &one)),
+            ("specs/open/features/451-x/plan/01-t1.md", &part(1, &one)),
         ],
     );
     layout(&root);
@@ -50,7 +50,7 @@ fn sections_both_trees_rolled_into_differently_named_parts_are_kept_once() {
             "one",
             vec![
                 (PLAN, plan(&["01-t1", "02-t2"], &three)),
-                ("specs/451-x/plan/02-t2.md", part(2, &two)),
+                ("specs/open/features/451-x/plan/02-t2.md", part(2, &two)),
             ],
         ),
         // the second moved T2 and T3 together, from the same base
@@ -59,7 +59,7 @@ fn sections_both_trees_rolled_into_differently_named_parts_are_kept_once() {
             vec![
                 (PLAN, plan(&["01-t1", "02-t2-to-t3"], "")),
                 (
-                    "specs/451-x/plan/02-t2-to-t3.md",
+                    "specs/open/features/451-x/plan/02-t2-to-t3.md",
                     part(2, &format!("{two}{three}")),
                 ),
             ],
@@ -79,7 +79,7 @@ fn sections_both_trees_rolled_into_differently_named_parts_are_kept_once() {
     let (code, out, err) = carried(&root, &trees[1]);
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     // each section is read once, not once from each tree's part
-    let whole = plan_parts::full(&root.join("specs/451-x"));
+    let whole = plan_parts::full(&root.join("specs/open/features/451-x"));
     for head in ["### T1 (", "### T2 (", "### T2 Approach", "### T3 ("] {
         assert_eq!(whole.matches(head).count(), 1, "{head}:\n{whole}");
     }
@@ -90,7 +90,12 @@ fn sections_both_trees_rolled_into_differently_named_parts_are_kept_once() {
         ["plan/01-t1.md", "plan/02-t2-to-t3.md"],
     );
     assert_eq!(got, want, "{text}");
-    assert!(!root.join("specs/451-x/plan/02-t2.md").exists(), "{text}");
+    assert!(
+        !root
+            .join("specs/open/features/451-x/plan/02-t2.md")
+            .exists(),
+        "{text}"
+    );
     assert!(whole.contains("its stub"), "{whole}");
     has(&out, "a section both sides rolled over kept once");
 }

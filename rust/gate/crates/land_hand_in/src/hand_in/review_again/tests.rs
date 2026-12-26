@@ -47,12 +47,16 @@ fn a_repair_handed_in_with_the_ejected_change_s_section_unchanged_is_refused() {
     begun(&root);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
-    put(&root, "specs/9001-x/plan.md", PLAN);
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T03 the task\n");
+    put(&root, "specs/open/features/9001-x/plan.md", PLAN);
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [ ] T03 the task\n",
+    );
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "9001 T03: the change"]);
     let change = git(&root, &["rev-parse", "HEAD"]);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let tasks = vec!["T03".to_owned()];
     let common = root.join(".git");
     // no lane log, or the builder's tier not asked: nothing
@@ -72,11 +76,11 @@ fn a_repair_handed_in_with_the_ejected_change_s_section_unchanged_is_refused() {
     // the section rewritten for the repair passes; another task's is not asked
     put(
         &root,
-        "specs/9001-x/plan.md",
+        "specs/open/features/9001-x/plan.md",
         &PLAN.replace("ejected code's", "repair's"),
     );
     assert_eq!(refusal(&asked(&root, &tasks), &d, true), None);
-    put(&root, "specs/9001-x/plan.md", PLAN);
+    put(&root, "specs/open/features/9001-x/plan.md", PLAN);
     let other = vec!["T04".to_owned()];
     assert_eq!(refusal(&asked(&root, &other), &d, true), None);
 }
@@ -92,10 +96,18 @@ fn a_repair_spanning_features_is_asked_its_other_feature_s_section() {
     begun(&root);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
-    put(&root, "specs/9001-x/plan.md", "# Plan\n");
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 the first\n");
-    put(&root, "specs/9002-y/plan.md", PLAN);
-    put(&root, "specs/9002-y/tasks.md", "- [ ] T03 the task\n");
+    put(&root, "specs/open/features/9001-x/plan.md", "# Plan\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [ ] T01 the first\n",
+    );
+    put(&root, "specs/open/features/9002-y/plan.md", PLAN);
+    put(
+        &root,
+        "specs/open/features/9002-y/tasks.md",
+        "- [ ] T03 the task\n",
+    );
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "9002 T03: the change"]);
     let change = git(&root, &["rev-parse", "HEAD"]);
@@ -105,7 +117,7 @@ fn a_repair_spanning_features_is_asked_its_other_feature_s_section() {
     let eject =
         serde_json::json!({"batch": "check-1", "change": change, "repair": "r6", "why": "red"});
     l7r_lane::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let tasks = vec!["T01".to_owned(), "9002:T03".to_owned()];
     let why = refusal(&asked(&root, &tasks), &d, true)
         .expect("9002 T03's section is the ejected change's");
@@ -132,10 +144,10 @@ fn a_procedure_task_s_repair_owes_its_close_out_again_not_its_section() {
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
     put(&root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
-    put(&root, "specs/9001-x/plan.md", PLAN);
+    put(&root, "specs/open/features/9001-x/plan.md", PLAN);
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T03 [procedure: conv] convert `AN_IDENT`\n",
     );
     git(&root, &["add", "-A"]);
@@ -147,13 +159,16 @@ fn a_procedure_task_s_repair_owes_its_close_out_again_not_its_section() {
     let eject =
         serde_json::json!({"batch": "check-1", "change": change, "repair": "r5", "why": "red"});
     l7r_lane::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let tasks = vec!["T03".to_owned()];
     // its section unchanged and no close-out recorded: the repair hands in, the tick holding it for its close-out
     assert_eq!(refusal(&asked(&root, &tasks), &d, true), None);
     // the ejected change's close-out row standing: refused, its close-out owed again
     let row = serde_json::json!({"tasks": {"T03": {"as": "procedure", "verdict": "CLEAR"}}});
-    l7r_records::features::testkit::review(&root.join("specs/9001-x"), &row.to_string());
+    l7r_records::features::testkit::review(
+        &root.join("specs/open/features/9001-x"),
+        &row.to_string(),
+    );
     let why = refusal(&asked(&root, &tasks), &d, true).expect("the close-out row stands");
     let opens = "T03 runs a procedure that replaces the plan review: its close-out row in ";
     assert!(why.starts_with(opens), "{why}");

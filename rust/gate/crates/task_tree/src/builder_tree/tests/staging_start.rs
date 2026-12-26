@@ -35,8 +35,8 @@ fn three(root: &Path, tasks: &str) -> (String, String) {
 fn filed(root: &Path, parent: &str, tasks: &str) -> String {
     let head = git(root, &["rev-parse", "HEAD"]);
     git(root, &["checkout", "-q", "--detach", parent]);
-    std::fs::create_dir_all(root.join("specs/9001-x")).unwrap();
-    std::fs::write(root.join("specs/9001-x/tasks.md"), tasks).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/9001-x")).unwrap();
+    std::fs::write(root.join("specs/open/features/9001-x/tasks.md"), tasks).unwrap();
     commit(root, "scripts/staged.py", "staged = 1\n");
     let sha = git(root, &["rev-parse", "HEAD"]);
     git(root, &["update-ref", STAGING, &sha]);

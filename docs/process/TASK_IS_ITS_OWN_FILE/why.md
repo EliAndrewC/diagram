@@ -18,7 +18,7 @@ Tasks that share a list and a plan file conflict when two are filed at once, tho
     is a GUESS at some three times the fields a filing can write.
   - A bare number is refused in a field that names a task, since 118 could be a standalone task, a feature's or a feature.
 - `type_owed`: the type is there to pick tasks by, and one task without it is missed by every such pick.
-  - It starts at the move because the move labels every open task. That a finished one owes none is unexplained, no source giving a
+  - The move of `specs/` labeled every task then open, so every open task owes one. That a finished one owes none is unexplained, no source giving a
     reason.
   - A tool that files a task cannot be asked, so it takes the type its line's signs show. Where they show none, three have an answer in
     what the task is: one for owed research claims is `Map`, where the list puts the claims; a conversion's close-out is `Rule text`, as

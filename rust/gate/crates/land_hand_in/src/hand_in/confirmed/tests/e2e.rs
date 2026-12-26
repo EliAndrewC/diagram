@@ -28,8 +28,8 @@ fn a_hand_in_is_refused_until_a_green_stands_for_what_it_holds() {
     green(&t01, &["one", "two"]);
     // a comment and a document since: the quick checks alone
     put(&t01, "rust/one/src/lib.rs", "// why\nfn one() { more() }\n");
-    put(&t01, "specs/9002-y/notes.md", "a note\n");
-    refused("since the last one these moved: rust/one/src/lib.rs, specs/9002-y/notes.md), and a hand-in checks nothing itself (516 T01) - run `make builder-checks` with no CRATE=");
+    put(&t01, "specs/open/features/9002-y/notes.md", "a note\n");
+    refused("since the last one these moved: rust/one/src/lib.rs, specs/open/features/9002-y/notes.md), and a hand-in checks nothing itself (516 T01) - run `make builder-checks` with no CRATE=");
     green(&t01, &[]);
     // the crates' tests alone are no green of the quick checks
     put(&t01, "docs/b.md", "b\n");
@@ -150,7 +150,7 @@ fn a_plan_section_written_while_the_tests_ran_costs_no_second_build() {
     let (_dir, root, t01, _t02) = world("confirmed-beside");
     put(&t01, "rust/one/src/lib.rs", "fn one() {}\n");
     let (_, held) = run(&t01, &["tree"]);
-    put(&t01, "specs/9002-y/notes.md", "a note\n");
+    put(&t01, "specs/open/features/9002-y/notes.md", "a note\n");
     assert!(!run(&t01, &["record", &held, "one"]).0);
     let said = handed(&t01, "staged", &clear);
     nothing_done(&root, &said, 2, "run `make builder-checks` with no CRATE=");

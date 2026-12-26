@@ -64,8 +64,8 @@ fn the_samples_files_are_listed_oldest_first() {
 fn a_tick_is_a_box_that_left_the_open_list_with_its_done_line() {
     let d = crate::checks::scratch("shared-ticks");
     let commit = |at: &str, open: &str, done: &str| {
-        put(&d, "specs/451-x/tasks.md", open);
-        put(&d, "specs/451-x/tasks-done.md", done);
+        put(&d, "specs/open/features/451-x/tasks.md", open);
+        put(&d, "specs/open/features/451-x/tasks-done.md", done);
         git_at(&d, at, &["add", "-A"]);
         git_at(&d, at, &["commit", "-q", "-m", "x"]);
     };
@@ -211,19 +211,23 @@ fn a_run_is_booked_by_the_targets_it_ran() {
 #[test]
 fn a_task_s_own_file_ticks_as_it_moves_to_closed() {
     let d = crate::checks::scratch("shared-ticks-file");
-    let text = "---\nid: F451.T4\ntitle: four\n---\n\nWhy.\n";
+    let text = "---\nid: F451.T4\ntitle: four\ntype: Lane\n---\n\nWhy.\n";
     let commit = |at: &str| {
         git_at(&d, at, &["add", "-A"]);
         git_at(&d, at, &["commit", "-q", "-m", "x"]);
     };
     git_at(&d, "2026-11-25T10:00:00Z", &["init", "-q", "-b", "main"]);
-    put(&d, "specs/451-x/tasks/F451.T4.md", text);
+    put(&d, "specs/open/features/451-x/tasks/F451.T4.md", text);
     let alone = ["open", "closed"].map(|f| format!("specs/{f}/standalone-tasks/S2.md"));
-    let two = "---\nid: S2\ntitle: two\n---\n\nWhy.\n";
+    let two = "---\nid: S2\ntitle: two\ntype: Lane\n---\n\nWhy.\n";
     put(&d, &alone[0], two);
     commit("2026-11-25T10:00:00Z");
-    std::fs::remove_file(d.join("specs/451-x/tasks/F451.T4.md")).unwrap();
-    put(&d, "specs/451-x/tasks/closed/F451.T4.md", text);
+    std::fs::remove_file(d.join("specs/open/features/451-x/tasks/F451.T4.md")).unwrap();
+    put(
+        &d,
+        "specs/open/features/451-x/tasks/closed/F451.T4.md",
+        text,
+    );
     std::fs::remove_file(d.join(&alone[0])).unwrap();
     put(&d, &alone[1], two);
     commit("2026-11-25T10:05:00Z");

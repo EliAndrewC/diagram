@@ -16,7 +16,11 @@ fn a_merges_other_side_is_not_new_and_a_first_spec_is() {
     spec(&at, "396-theirs", "# 396\n");
     commit(&at, "theirs");
     git(&at, &["checkout", "-q", "main"]);
-    assert!(is_new(&at, "specs/396-theirs/spec.md", "theirs"));
+    assert!(is_new(
+        &at,
+        "specs/open/features/396-theirs/spec.md",
+        "theirs"
+    ));
     let theirs = ask(
         Path::new(&at),
         "git",
@@ -25,13 +29,21 @@ fn a_merges_other_side_is_not_new_and_a_first_spec_is() {
     )
     .out;
     std::fs::write(format!("{at}/.git/MERGE_HEAD"), theirs).unwrap();
-    assert!(!is_new(&at, "specs/396-theirs/spec.md", "theirs"));
+    assert!(!is_new(
+        &at,
+        "specs/open/features/396-theirs/spec.md",
+        "theirs"
+    ));
 
-    std::fs::create_dir_all(format!("{at}/specs/395-bare")).unwrap();
-    std::fs::write(format!("{at}/specs/395-bare/request.md"), "x\n").unwrap();
+    std::fs::create_dir_all(format!("{at}/specs/open/features/395-bare")).unwrap();
+    std::fs::write(
+        format!("{at}/specs/open/features/395-bare/request.md"),
+        "x\n",
+    )
+    .unwrap();
     commit(&at, "a request alone");
     spec(&at, "395-bare", "# 395\n");
-    assert!(is_new(&at, "specs/395-bare/spec.md", "bare"));
+    assert!(is_new(&at, "specs/open/features/395-bare/spec.md", "bare"));
 }
 
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.asked_is_approved.
@@ -63,14 +75,14 @@ fn a_blank_review_row_waits_for_nothing_and_an_old_quote_approves_no_reopening()
     spec(&at, "300-closed", &quoted("Filed"));
     spec(&at, "307-tasks", "**Status**: In progress\n");
     let file = |name: &str, text: &str| {
-        std::fs::write(format!("{at}/specs/307-tasks/{name}"), text).unwrap();
+        std::fs::write(format!("{at}/specs/open/features/307-tasks/{name}"), text).unwrap();
     };
     file("tasks.md", "- [x] T01 a\n");
     file("gm-review.jsonl", "\n  \n");
     commit(&at, "reopened on the old words");
     assert!(refused(
         &run_push(&at, &tr),
-        "300-closed/spec.md: closed before"
+        "open/features/300-closed/spec.md: closed before"
     ));
     let state = |dir| at_rev(&at, "HEAD", dir).unwrap().state;
     let blank = state("307-tasks").to_owned();

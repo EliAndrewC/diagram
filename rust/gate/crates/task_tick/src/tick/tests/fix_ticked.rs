@@ -14,7 +14,7 @@ use crate::tests::{held_repo, root_of};
 fn a_fix_pending_on_a_task_ticked_here_holds_no_tick() {
     let dir = held_repo("fix-ticked");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let open =
         |t: &str| serde_json::json!({"trigger": t, "fix": "open", "tooling_fix": "build it"});
     let pending = |t: &str, task: &str| serde_json::json!({"fix_of": t, "status": "pending", "note": format!("{t} built"), "test": "tests/t.rs", "task": task});
@@ -27,7 +27,7 @@ fn a_fix_pending_on_a_task_ticked_here_holds_no_tick() {
     );
     put(&d, "arbiter.jsonl", &rows);
     // the carrier feature: T187 ticked in this tree's archive only, T175 open
-    let y = root.join("specs/9002-y");
+    let y = root.join("specs/open/features/9002-y");
     put(&y, "spec.md", crate::tests::SPEC);
     put(&y, "plan.md", &crate::tests::plan(&["T175"]));
     put(

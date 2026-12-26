@@ -422,7 +422,7 @@ fn a_copy_of_the_project_anywhere_is_the_tree_known_by_what_it_is() {
     let pad = p("scratchpad/livetest");
     assert_eq!(
         at(
-            &format!("d={pad} && rm -rf $d && mkdir -p $d/specs/399-live-test && cd $d && git init -q && printf 'x\\n' > README && git add README"),
+            &format!("d={pad} && rm -rf $d && mkdir -p $d/specs/open/features/399-live-test && cd $d && git init -q && printf 'x\\n' > README && git add README"),
             &clone
         ),
         None

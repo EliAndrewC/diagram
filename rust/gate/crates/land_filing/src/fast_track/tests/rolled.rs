@@ -7,7 +7,7 @@ use std::fmt::Write as _;
 
 use super::{on, promote, tiers, DEVELOP, STAGING, TASKS_MD};
 
-const PART: &str = "specs/451-x/tasks/01-t82-to-t84.md";
+const PART: &str = "specs/open/features/451-x/tasks/01-t82-to-t84.md";
 const NOTE: &str = "      folded in: a finding [t83]\n";
 
 // The open boxes `ids` as task-add writes them.

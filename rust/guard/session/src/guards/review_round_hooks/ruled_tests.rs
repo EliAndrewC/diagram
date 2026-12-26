@@ -10,7 +10,7 @@ use super::tests::{ctx, plain, refused, ruled, spec, world, NO_STALE};
 #[test]
 fn a_capped_round_the_arbiter_ruled_is_not_held_as_owed() {
     let d = world("plancap-ruled");
-    let dir = d.join("specs/301-x");
+    let dir = d.join("specs/open/features/301-x");
     let c = ctx(&d, NO_STALE, &format!("[\"{}\", \"T14\"]", dir.display()));
     let r = json!({"verdict": "BLOCKED", "blocks": ["### T14 D"]});
     let plan = "MODE 4: PLAN REVIEW of 2 block(s)";

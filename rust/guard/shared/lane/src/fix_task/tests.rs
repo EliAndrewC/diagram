@@ -22,7 +22,7 @@ fn fix(root: &Path) -> Fix<'_> {
 }
 
 fn tasks(root: &Path, feature: &str, text: &str) {
-    let d = root.join("specs").join(feature);
+    let d = root.join("specs/open/features").join(feature);
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(d.join("tasks.md"), text).unwrap();
 }
@@ -132,7 +132,7 @@ fn a_fix_no_open_task_cites_names_the_citation_missing() {
     // cited by a standalone task alone
     let alone = root.join("specs/open/standalone-tasks");
     std::fs::create_dir_all(&alone).unwrap();
-    let text = "---\nid: S7\ntitle: the fix (ask:t92-row)\n---\n\ntext\n";
+    let text = "---\nid: S7\ntitle: the fix (ask:t92-row)\ntype: Lane\n---\n\ntext\n";
     std::fs::write(alone.join("S7.md"), text).unwrap();
     assert_eq!(uncited(fix(root), None), None);
     // a trigger no line can cite
@@ -151,7 +151,7 @@ fn a_fix_whose_task_became_a_standalone_one_is_worked_where_a_builder_holds_it()
     let root = dir.path();
     let alone = root.join("specs/open/standalone-tasks");
     std::fs::create_dir_all(&alone).unwrap();
-    let text = "---\nid: S7\ntitle: the fix\n---\n\ntext\n";
+    let text = "---\nid: S7\ntitle: the fix\ntype: Lane\n---\n\ntext\n";
     std::fs::write(alone.join("S7.md"), text).unwrap();
     let map = root.join(l7r_records::features::moved::MAP);
     std::fs::write(map, "495 T30\tS7\t2026-12-25\n").unwrap();

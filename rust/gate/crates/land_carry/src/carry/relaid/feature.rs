@@ -101,7 +101,7 @@ impl Work<'_> {
         let old = Feature {
             name: name.to_owned(),
             path: format!("{SPECS}/{name}"),
-            folder: None,
+            folder: Folder::Open, // read by nothing here: the path is the old place
         };
         let revs = self.revs.clone();
         let store = &self.store;
@@ -251,7 +251,7 @@ impl Work<'_> {
         &mut self,
         files: BTreeMap<String, Sides>,
     ) -> Result<(), String> {
-        let home = lookup::home(At::Rev(self.root, &self.tip), lookup::Kind::Standalone)?;
+        let home = lookup::home(lookup::Kind::Standalone);
         let mut sides = [Side::default(), Side::default()];
         let mut standing = BTreeMap::new();
         for (path, entries) in files {

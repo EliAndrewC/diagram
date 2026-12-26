@@ -23,8 +23,12 @@ fn git_ok(dir: &Path, args: &[&str]) {
 
 fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
-    std::fs::create_dir_all(root.join("specs/1-x")).unwrap();
-    std::fs::write(root.join("specs/1-x/plan.md"), format!("{PLAN}{GONE}\n")).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/1-x")).unwrap();
+    std::fs::write(
+        root.join("specs/open/features/1-x/plan.md"),
+        format!("{PLAN}{GONE}\n"),
+    )
+    .unwrap();
     std::fs::write(
         root.join("other.md"),
         "An unrelated line that is long enough to count.\n",
@@ -35,7 +39,7 @@ fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
     git_ok(&root, &["config", "user.name", "t"]);
     git_ok(&root, &["add", "-A"]);
     git_ok(&root, &["commit", "-qm", "one"]);
-    std::fs::write(root.join("specs/1-x/plan.md"), PLAN).unwrap();
+    std::fs::write(root.join("specs/open/features/1-x/plan.md"), PLAN).unwrap();
     git_ok(&root, &["commit", "-qam", "two"]);
     root
 }
@@ -77,7 +81,7 @@ fn transcript(task: &str, ts: &str) -> String {
             "assistant",
             ts,
             &json!([
-                use_("a", "Read", &json!({"file_path": "/t/specs/1-x/plan.md", "offset": 3})),
+                use_("a", "Read", &json!({"file_path": "/t/specs/open/features/1-x/plan.md", "offset": 3})),
                 use_("b", "Bash", &json!({"command": "make plan-section T=T1"})),
                 use_("c", "Bash", &json!({"command": "ls"})),
                 {"type": "text", "text": "x"},
@@ -113,11 +117,11 @@ fn a_line_counts_when_found_or_inside_a_run() {
     );
     assert_eq!(
         matched(
-            &format!("specs/1-x/plan.md:4:{long}\n---\n\nshort"),
+            &format!("specs/open/features/1-x/plan.md:4:{long}\n---\n\nshort"),
             &known,
             &a
         ),
-        long.len() + 21 + 4 + 1
+        long.len() + 35 + 4 + 1
     );
     assert_eq!(matched("---\nshort", &known, &a), 0);
     // an unmatched line, then a matched last one: no newline follows it, so none is counted
@@ -234,7 +238,7 @@ fn the_history_bound_is_the_days_utc_midnight_whatever_the_hour_or_zone() {
     // git reads a bare `--since=<day>` as that day at the run's local time, which would drop a commit early in the day (and, east of
     // UTC, keep one late the day before); the bound is the day's 00:00 UTC
     let root = repo("reads-since");
-    let plan = root.join("specs/1-x/plan.md");
+    let plan = root.join("specs/open/features/1-x/plan.md");
     let before = "A line dropped at half past eleven the night before, long enough.";
     let early = "A line dropped at half past midnight on the first day, long enough.";
     std::fs::write(&plan, format!("{PLAN}{before}\n{early}\n")).unwrap();
@@ -425,7 +429,7 @@ fn review_transcript(day: &str) -> [String; 4] {
                 use_(
                     "b",
                     "Bash",
-                    &json!({"command": "cat docs/big.md specs/1-x/plan.md"})
+                    &json!({"command": "cat docs/big.md specs/open/features/1-x/plan.md"})
                 ),
                 use_("c", "Bash", &json!({"command": "make plan-section T=T1"})),
                 use_("d", "Bash", &json!({"command": "ls docs/big.md"})),
@@ -463,7 +467,7 @@ fn builder_transcript(day: &str) -> [String; 4] {
             &json!([use_(
                 "f",
                 "Read",
-                &json!({"file_path": "specs/1-x/plan.md"})
+                &json!({"file_path": "specs/open/features/1-x/plan.md"})
             )]),
         ),
         rec(
@@ -486,13 +490,13 @@ fn builder_transcript(day: &str) -> [String; 4] {
 fn rank_fixture(tag: &str) -> (l7r_os::tempdir::TempDir, l7r_os::tempdir::TempDir) {
     let root = crate::checks::scratch(&format!("{tag}-root"));
     std::fs::create_dir_all(root.join("docs")).unwrap();
-    std::fs::create_dir_all(root.join("specs/1-x")).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/1-x")).unwrap();
     std::fs::write(
         root.join("docs/big.md"),
         format!("{BIG}\nThe second line of the big file, long too.\n"),
     )
     .unwrap();
-    std::fs::write(root.join("specs/1-x/plan.md"), "### T1\n").unwrap();
+    std::fs::write(root.join("specs/open/features/1-x/plan.md"), "### T1\n").unwrap();
     let projects = crate::checks::scratch(&format!("{tag}-projects"));
     let sub = projects.join("-diagram-x/sess/subagents");
     std::fs::create_dir_all(&sub).unwrap();
@@ -610,7 +614,7 @@ fn the_rank_counts_every_agent_type_and_attachment_over_every_md_file() {
     assert!(out.contains(plan), "{out}");
     // the nested_memory attachment and the builder's Read are in the ranking of every file, under the size bar
     let small = out.contains("| rust/CLAUDE.md | - | 1 | 10 | 20 |")
-        && out.contains("| specs/1-x/plan.md | 7 | 2 |");
+        && out.contains("| specs/open/features/1-x/plan.md | 7 | 2 |");
     assert!(small, "{out}");
     for kind in [
         "| session | 2 |",
@@ -663,7 +667,7 @@ fn the_rank_reads_an_untimed_record_and_counts_a_head_header() {
 #[test]
 fn a_line_that_opens_as_a_header_is_of_the_history() {
     let root = repo("reads-header");
-    let plan = root.join("specs/1-x/plan.md");
+    let plan = root.join("specs/open/features/1-x/plan.md");
     std::fs::write(&plan, format!("{PLAN}-- a line opening with minus signs\n")).unwrap();
     commit_at(&root, "1999-12-31T22:00:00+0000", "add");
     std::fs::write(&plan, PLAN).unwrap();

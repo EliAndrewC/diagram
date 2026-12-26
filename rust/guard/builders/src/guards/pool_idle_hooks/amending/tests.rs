@@ -140,11 +140,11 @@ fn the_feature_is_read_from_the_prompt_s_first_form() {
         Some("479")
     );
     assert_eq!(
-        feature_of("Feature 481 (specs/482-x/): carry").as_deref(),
+        feature_of("Feature 481 (specs/open/features/482-x/): carry").as_deref(),
         Some("481")
     );
     assert_eq!(
-        feature_of("amend specs/483-process-ident-format/spec.md").as_deref(),
+        feature_of("amend specs/open/features/483-process-ident-format/spec.md").as_deref(),
         Some("483")
     );
     assert_eq!(feature_of("FEATURE=12 feature 13").as_deref(), Some("12"));

@@ -18,12 +18,12 @@ fn a_listed_task_passed_over_above_the_pick_is_named_with_why() {
     let (_dir, root, _e, _tree) = queued("queue-run-passed");
     put(
         &root,
-        "specs/9002-y/spec.md",
+        "specs/open/features/9002-y/spec.md",
         "# Y\n\n**Status**: Open\n\n## Review history\n\n- round 1: FAITHFUL.\n",
     );
     put(
         &root,
-        "specs/9002-y/tasks.md",
+        "specs/open/features/9002-y/tasks.md",
         "- [ ] T1 [bugfix] a stall, as rust/guard/src/lib.rs:40 showed\n- [ ] T2 another, seen in rust/guard/src/a.rs\n- [ ] T3 a doc, docs/c.md\n- [ ] T4 the guard's lib, rust/guard/src/lib.rs\n",
     );
     let list = |tasks: &str| {
@@ -58,12 +58,12 @@ fn a_prioritized_task_left_out_is_named_with_why_beside_the_pick() {
     let (_dir, root, _e, _tree) = queued("queue-priority-over");
     put(
         &root,
-        "specs/9002-y/spec.md",
+        "specs/open/features/9002-y/spec.md",
         "# Y\n\n**Status**: Open\n\n## Review history\n\n- round 1: FAITHFUL.\n",
     );
     put(
         &root,
-        "specs/9002-y/tasks.md",
+        "specs/open/features/9002-y/tasks.md",
         "- [ ] T1 a stall, as rust/guard/src/lib.rs:40 showed\n- [ ] T3 a doc, docs/c.md\n",
     );
     let first = ["9002 T3".to_owned(), "9002 T1".to_owned()];

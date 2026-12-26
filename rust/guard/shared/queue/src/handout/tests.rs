@@ -175,11 +175,11 @@ fn the_task_that_builds_its_feature_s_open_tooling_fix_passes_the_count() {
     std::fs::create_dir_all(&clone).unwrap();
     git(&["init", "-q"]);
     put(
-        &clone.join("specs/451-x/tasks.md"),
+        &clone.join("specs/open/features/451-x/tasks.md"),
         "- [ ] T3 plain work\n- [ ] T5 the round arbiter's fix (ask:x-stuck).\n",
     );
     put(
-        &clone.join("specs/451-x/arbiter.jsonl"),
+        &clone.join("specs/open/features/451-x/arbiter.jsonl"),
         "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"end the attempt\"}\n",
     );
     git(&["add", "-A"]);
@@ -200,7 +200,7 @@ fn the_task_that_builds_its_feature_s_open_tooling_fix_passes_the_count() {
     ));
     // settled on origin/main: the count holds T5 as any
     put(
-        &clone.join("specs/451-x/arbiter.jsonl"),
+        &clone.join("specs/open/features/451-x/arbiter.jsonl"),
         "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"end the attempt\"}\n{\"fix_of\": \"ask:x-stuck\", \"status\": \"done\"}\n",
     );
     git(&["commit", "-qam", "done"]);
@@ -224,7 +224,7 @@ fn a_light_pick_meets_the_light_count_alone() {
     std::fs::create_dir_all(&common).unwrap();
     crate::builder_queue::light::record(&common, 1);
     put(
-        &clone.join("specs/451-x/tasks.md"),
+        &clone.join("specs/open/features/451-x/tasks.md"),
         "- [ ] T3 [kind: docs/tooling] a guide\n- [ ] T4 [kind: local/tooling] code\n- [ ] T9 [kind: docs/tooling] a guide sent back\n",
     );
     let held = [Tree {

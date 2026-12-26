@@ -8,7 +8,7 @@ use super::super::super::branches::STAGING;
 use super::super::file;
 use super::{the_draft_stands, with_a_foreign_draft};
 
-const REQUEST_MD: &str = "specs/451-x/request.md";
+const REQUEST_MD: &str = "specs/open/features/451-x/request.md";
 
 // A request of `sections` dated `## ` sections of the GM's words, each about `bytes` long.
 fn request_of(sections: usize, bytes: usize) -> String {
@@ -39,7 +39,7 @@ fn a_filing_splits_a_request_past_the_md_size_bar_into_its_parts_and_files_them(
         git(&w.root, &["show", "--format=", "--name-only", "HEAD"]),
         REQUEST_MD
     );
-    assert!(!w.root.join("specs/451-x/request").exists());
+    assert!(!w.root.join("specs/open/features/451-x/request").exists());
     // past the bar: split, the index and every part in the one commit, staging at it
     let whole = request_of(3, 9_000);
     assert!(whole.len() > l7r_records::features::archive::MD_BOUND);
@@ -47,13 +47,15 @@ fn a_filing_splits_a_request_past_the_md_size_bar_into_its_parts_and_files_them(
     let said = file(&w.root, "451: the GM's words again", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
-        said.stdout.contains(&format!("file-staged: {REQUEST_MD} was past the 20000-byte md-size bar, so it was split (make request-split, 477 T294) and filed with its parts: specs/451-x/request/01-")),
+        said.stdout.contains(&format!("file-staged: {REQUEST_MD} was past the 20000-byte md-size bar, so it was split (make request-split, 477 T294) and filed with its parts: specs/open/features/451-x/request/01-")),
         "{}",
         said.stdout
     );
     let shown = git(&w.root, &["show", "--format=", "--name-only", "HEAD"]);
     assert!(
-        shown.starts_with(&format!("{REQUEST_MD}\nspecs/451-x/request/01-")),
+        shown.starts_with(&format!(
+            "{REQUEST_MD}\nspecs/open/features/451-x/request/01-"
+        )),
         "{shown}"
     );
     assert_eq!(shown.lines().count(), 3, "{shown}");
@@ -62,7 +64,7 @@ fn a_filing_splits_a_request_past_the_md_size_bar_into_its_parts_and_files_them(
     assert!(index.parse::<usize>().unwrap() < 20_000, "{index}");
     // the GM's words read back whole from what was filed
     assert_eq!(
-        l7r_records::features::archive::request::full(&w.root.join("specs/451-x")),
+        l7r_records::features::archive::request::full(&w.root.join("specs/open/features/451-x")),
         whole
     );
     assert_eq!(
@@ -72,7 +74,7 @@ fn a_filing_splits_a_request_past_the_md_size_bar_into_its_parts_and_files_them(
                 "status",
                 "--porcelain",
                 "--",
-                "specs/451-x/request",
+                "specs/open/features/451-x/request",
                 REQUEST_MD
             ]
         ),
@@ -124,7 +126,9 @@ fn a_request_a_commit_carried_past_the_md_size_bar_is_split_in_a_commit_of_its_o
                 < 20_000
         );
         assert_eq!(
-            l7r_records::features::archive::request::full(&w.root.join("specs/451-x")),
+            l7r_records::features::archive::request::full(
+                &w.root.join("specs/open/features/451-x")
+            ),
             whole
         );
         the_draft_stands(&w);
@@ -174,11 +178,11 @@ fn a_carried_request_within_the_bar_or_with_an_uncommitted_edit_is_not_rolled_ov
         std::fs::read_to_string(w.root.join(REQUEST_MD)).unwrap(),
         edit
     );
-    assert!(!w.root.join("specs/451-x/request").exists());
+    assert!(!w.root.join("specs/open/features/451-x/request").exists());
     // the plain filing commits the edit and rolls it over with it, staging moved
     let said = file(&w.root, "451: the GM's words", &[], None);
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
-    assert!(w.root.join("specs/451-x/request").exists());
+    assert!(w.root.join("specs/open/features/451-x/request").exists());
 }
 
 // A .md no tool rolls that the clone's commits grew past the bar (a reviewer-notes part, say): md-size judges the filing in its scratch

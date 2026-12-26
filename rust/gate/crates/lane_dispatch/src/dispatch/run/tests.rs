@@ -401,7 +401,7 @@ fn the_run_list_ticked_whole_is_said_once_on_develop_and_once_on_main() {
     // a run list of repairs alone names no task
     run_list(&common, &["r224"], "u0");
     assert!(landed(&common, now).is_empty());
-    let spec = t.path().join("specs/477-lane");
+    let spec = t.path().join("specs/open/features/477-lane");
     std::fs::create_dir_all(spec.join("archive")).unwrap();
     std::fs::write(
         spec.join("tasks.md"),
@@ -470,7 +470,7 @@ fn a_finished_task_with_a_file_of_its_own_counts_as_ticked() {
     ] {
         let dir = t.path().join("specs").join(dir);
         std::fs::create_dir_all(&dir).unwrap();
-        let text = format!("---\nid: {id}\ntitle: a\n---\n");
+        let text = format!("---\nid: {id}\ntitle: a\ntype: Lane\n---\n");
         std::fs::write(dir.join(format!("{id}.md")), text).unwrap();
     }
     git(t.path(), &["add", "-A"]);
@@ -490,7 +490,7 @@ fn a_finished_task_with_a_file_of_its_own_counts_as_ticked() {
 fn a_list_set_again_before_it_lands_keeps_its_landing_owed() {
     let (t, common) = repo("t468-replaced");
     let now = "2026-12-13T12:00:00Z";
-    let spec = t.path().join("specs/477-lane");
+    let spec = t.path().join("specs/open/features/477-lane");
     std::fs::create_dir_all(&spec).unwrap();
     std::fs::write(spec.join("tasks.md"), "- [ ] T450 a\n- [x] T451 b\n").unwrap();
     git(t.path(), &["add", "-A"]);

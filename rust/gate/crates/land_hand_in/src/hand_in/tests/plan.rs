@@ -8,7 +8,7 @@ use l7r_records::features::archive::{plan_parts, MD_BOUND};
 
 use super::{clear, commit, handed, handed_out, landed, pool, DONE};
 
-const PLAN: &str = "specs/9001-x/plan.md";
+const PLAN: &str = "specs/open/features/9001-x/plan.md";
 
 // Task `n`'s open section, about 2,600 bytes.
 fn section(n: usize) -> String {
@@ -31,7 +31,10 @@ fn a_hand_in_rolls_a_plan_its_section_carries_past_the_bar_over_into_its_parts()
         "the plan",
         &[
             (PLAN, &plan),
-            ("specs/9001-x/tasks.md", "- [ ] T01 one\n- [ ] T02 two\n"),
+            (
+                "specs/open/features/9001-x/tasks.md",
+                "- [ ] T01 one\n- [ ] T02 two\n",
+            ),
         ],
     );
     handed_out(&root, &tree);
@@ -45,17 +48,25 @@ fn a_hand_in_rolls_a_plan_its_section_carries_past_the_bar_over_into_its_parts()
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let said = handed(&tree, "clone", &clear);
     landed(&said);
-    assert!(said.stdout.contains("hand-in: specs/9001-x/plan.md was past the 20000-byte md-size bar, so it rolled over (make plan-split, 477 T328): its oldest open sections moved whole into specs/9001-x/plan/01-"), "{}", said.stdout);
+    assert!(said.stdout.contains("hand-in: specs/open/features/9001-x/plan.md was past the 20000-byte md-size bar, so it rolled over (make plan-split, 477 T328): its oldest open sections moved whole into specs/open/features/9001-x/plan/01-"), "{}", said.stdout);
     let size = git(&root, &["cat-file", "-s", &format!("{DONE}:{PLAN}")]);
     assert!(size.parse::<usize>().unwrap() <= MD_BOUND, "{size}");
     let whole = plan_parts::full_with(&|rel: &str| {
-        Some(git(&root, &["show", &format!("{DONE}:specs/9001-x/{rel}")]) + "\n")
+        Some(
+            git(
+                &root,
+                &["show", &format!("{DONE}:specs/open/features/9001-x/{rel}")],
+            ) + "\n",
+        )
     });
     assert!(whole.contains("### T07 (an open section)"), "{whole}");
     // T01 is ticked by its hand-in, its filled section archived with it in the same commit
     let done = git(
         &root,
-        &["show", &format!("{DONE}:specs/9001-x/plan-done.md")],
+        &[
+            "show",
+            &format!("{DONE}:specs/open/features/9001-x/plan-done.md"),
+        ],
     );
     let filled_in = done.contains("### T01 Approach (checklist part A)");
     assert!(filled_in, "{done}");
@@ -75,7 +86,7 @@ fn task(n: usize) -> String {
 #[test]
 fn a_hand_in_rolls_a_tasks_md_past_the_bar_over_into_its_parts() {
     use l7r_records::features::archive::tasks_parts;
-    const TASKS: &str = "specs/9001-x/tasks.md";
+    const TASKS: &str = "specs/open/features/9001-x/tasks.md";
     let (_dir, root, tree) = pool("hand-in-tasks-roll");
     let head = "# Tasks\n\n## Tasks\n\n";
     let gm = "- [ ] GM review (make gm-reviewed F=9001) [lands-open]\n";
@@ -93,11 +104,16 @@ fn a_hand_in_rolls_a_tasks_md_past_the_bar_over_into_its_parts() {
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let said = handed(&tree, "clone", &clear);
     landed(&said);
-    assert!(said.stdout.contains("hand-in: specs/9001-x/tasks.md was past the 20000-byte md-size bar, so it rolled over (477 T330): its oldest open tasks moved whole into specs/9001-x/tasks/01-"), "{}", said.stdout);
+    assert!(said.stdout.contains("hand-in: specs/open/features/9001-x/tasks.md was past the 20000-byte md-size bar, so it rolled over (477 T330): its oldest open tasks moved whole into specs/open/features/9001-x/tasks/01-"), "{}", said.stdout);
     let size = git(&root, &["cat-file", "-s", &format!("{DONE}:{TASKS}")]);
     assert!(size.parse::<usize>().unwrap() <= MD_BOUND, "{size}");
     let whole = tasks_parts::full_with(&|rel: &str| {
-        Some(git(&root, &["show", &format!("{DONE}:specs/9001-x/{rel}")]) + "\n")
+        Some(
+            git(
+                &root,
+                &["show", &format!("{DONE}:specs/open/features/9001-x/{rel}")],
+            ) + "\n",
+        )
     });
     // every box read back whole but T01's, which its hand-in ticked and archived in the same commit
     assert_eq!(whole, grown.replacen(&task(1), "", 1));
@@ -108,12 +124,15 @@ fn a_hand_in_rolls_a_tasks_md_past_the_bar_over_into_its_parts() {
 // Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
 #[test]
 fn a_hand_in_splits_a_request_md_past_the_bar_into_its_parts() {
-    const REQUEST: &str = "specs/9001-x/request.md";
+    const REQUEST: &str = "specs/open/features/9001-x/request.md";
     let (_dir, root, tree) = pool("hand-in-request-split");
     commit(
         &root,
         "the tasks",
-        &[("specs/9001-x/tasks.md", "- [ ] T01 one\n- [ ] T02 two\n")],
+        &[(
+            "specs/open/features/9001-x/tasks.md",
+            "- [ ] T01 one\n- [ ] T02 two\n",
+        )],
     );
     handed_out(&root, &tree);
     let whole: String = std::iter::once("# Feature 9001 request\n\n".to_owned())
@@ -129,18 +148,30 @@ fn a_hand_in_splits_a_request_md_past_the_bar_into_its_parts() {
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let said = handed(&tree, "clone", &clear);
     landed(&said);
-    assert!(said.stdout.contains("hand-in: specs/9001-x/request.md was past the 20000-byte md-size bar, so it was split (make request-split, 477 T294): its oldest dated sections moved whole into specs/9001-x/request/01-"), "{}", said.stdout);
+    assert!(said.stdout.contains("hand-in: specs/open/features/9001-x/request.md was past the 20000-byte md-size bar, so it was split (make request-split, 477 T294): its oldest dated sections moved whole into specs/open/features/9001-x/request/01-"), "{}", said.stdout);
     let size = git(&root, &["cat-file", "-s", &format!("{DONE}:{REQUEST}")]);
     assert!(size.parse::<usize>().unwrap() <= MD_BOUND, "{size}");
     // every dated section of the GM's words in the commit, the index or a part
     let held = git(
         &root,
-        &["grep", "-F", "the GM's words", DONE, "--", "specs/9001-x/"],
+        &[
+            "grep",
+            "-F",
+            "the GM's words",
+            DONE,
+            "--",
+            "specs/open/features/9001-x/",
+        ],
     );
     assert!(held.lines().count() >= 3, "{held}");
     assert!(git(
         &root,
-        &["ls-tree", "--name-only", DONE, "specs/9001-x/request/"]
+        &[
+            "ls-tree",
+            "--name-only",
+            DONE,
+            "specs/open/features/9001-x/request/"
+        ]
     )
     .contains("request/01-"));
 }
@@ -148,12 +179,15 @@ fn a_hand_in_splits_a_request_md_past_the_bar_into_its_parts() {
 // A hand-in's request.md within the md-size bar is committed as it stands, no part cut and nothing said of it.
 #[test]
 fn a_hand_in_leaves_a_request_md_within_the_bar_whole() {
-    const REQUEST: &str = "specs/9001-x/request.md";
+    const REQUEST: &str = "specs/open/features/9001-x/request.md";
     let (_dir, root, tree) = pool("hand-in-request-within");
     commit(
         &root,
         "the tasks",
-        &[("specs/9001-x/tasks.md", "- [ ] T01 one\n- [ ] T02 two\n")],
+        &[(
+            "specs/open/features/9001-x/tasks.md",
+            "- [ ] T01 one\n- [ ] T02 two\n",
+        )],
     );
     handed_out(&root, &tree);
     let small =
@@ -167,7 +201,7 @@ fn a_hand_in_leaves_a_request_md_within_the_bar_whole() {
         git(&root, &["show", &format!("{DONE}:{REQUEST}")]) + "\n",
         small
     );
-    assert!(!tree.join("specs/9001-x/request").exists());
+    assert!(!tree.join("specs/open/features/9001-x/request").exists());
 }
 
 const INDEX: &str = "rust/gate/crates/demo/CLAUDE.md";
@@ -201,7 +235,10 @@ fn a_hand_in_rolls_a_crate_index_past_the_bar_into_its_topics_parts() {
         &[
             (INDEX, &index(&old)),
             (CARRY, &format!("{carry_part}{}", row("carry.rs", 50))),
-            ("specs/9001-x/tasks.md", "- [ ] T01 one\n- [ ] T02 two\n"),
+            (
+                "specs/open/features/9001-x/tasks.md",
+                "- [ ] T01 one\n- [ ] T02 two\n",
+            ),
         ],
     );
     handed_out(&root, &tree);
@@ -245,7 +282,10 @@ fn a_hand_in_leaves_a_crate_index_within_the_bar_whole() {
         "the crate's index",
         &[
             (INDEX, &index(&row("kept_1.rs", 1))),
-            ("specs/9001-x/tasks.md", "- [ ] T01 one\n- [ ] T02 two\n"),
+            (
+                "specs/open/features/9001-x/tasks.md",
+                "- [ ] T01 one\n- [ ] T02 two\n",
+            ),
         ],
     );
     handed_out(&root, &tree);
@@ -271,7 +311,7 @@ fn a_hand_in_leaves_a_crate_index_within_the_bar_whole() {
 #[test]
 fn a_hand_in_s_filled_section_takes_the_place_of_its_task_s_stub_filed_meanwhile() {
     let (_dir, root, tree) = pool("hand-in-stub-place");
-    let tasks = "specs/9001-x/tasks.md";
+    let tasks = "specs/open/features/9001-x/tasks.md";
     commit(
         &root,
         "the plan",
@@ -288,9 +328,14 @@ fn a_hand_in_s_filled_section_takes_the_place_of_its_task_s_stub_filed_meanwhile
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let said = handed(&tree, "clone", &clear);
     landed(&said);
-    // the tick archived T01's sections with its box, so the whole plan is plan.md and plan-done.md
+    // the tick archived T01's sections with its box, so the whole plan is plan.md and plan-done.md, and the feature closed
     let whole = ["plan.md", "plan-done.md"]
-        .map(|f| git(&root, &["show", &format!("{DONE}:specs/9001-x/{f}")]))
+        .map(|f| {
+            git(
+                &root,
+                &["show", &format!("{DONE}:specs/closed/features/9001-x/{f}")],
+            )
+        })
         .concat();
     let stood = whole.contains("<why: the finding");
     assert!(!stood, "the stub stands beside the filled section: {whole}");
@@ -298,7 +343,7 @@ fn a_hand_in_s_filled_section_takes_the_place_of_its_task_s_stub_filed_meanwhile
         whole.contains("Filled in."),
         "the filled section is lost: {whole}"
     );
-    let told = "hand-in: specs/9001-x/plan.md: T01's unfilled stub dropped - its filled section takes its place (477 T542)";
+    let told = "hand-in: specs/open/features/9001-x/plan.md: T01's unfilled stub dropped - its filled section takes its place (477 T542)";
     assert!(said.stdout.contains(told), "{}", said.stdout);
 }
 
@@ -311,7 +356,7 @@ fn a_hand_in_brings_back_no_stub_of_a_task_the_base_ticked_and_archived_meanwhil
     let (_dir, root, tree) = pool("hand-in-stub-back");
     let stub = |t: &str| l7r_gate_plan::plan::template::stubs(t)[1].clone();
     let head = "# Plan\n\n## Task sections\n\n";
-    let dirs = ["specs/9001-x", "specs/9002-y"];
+    let dirs = ["specs/open/features/9001-x", "specs/open/features/9002-y"];
     let commit_all = |subject: &str, files: &[(&str, &str)]| {
         for (name, text) in files {
             for d in dirs {

@@ -12,7 +12,7 @@ use super::{fx, given, has, tasks, Fx, Group, NOTE, PLAN, PLAN_SHA, TASKS};
 fn several(tag: &str, names: &[&str]) -> Fx {
     let fx = fx(tag);
     for name in names {
-        let d = format!("specs/{name}");
+        let d = format!("specs/open/features/{name}");
         put(&fx.root, &format!("{d}/tasks.md"), TASKS);
         put(&fx.root, &format!("{d}/plan.md"), PLAN);
         let review = format!(
@@ -83,8 +83,14 @@ fn two_features_land_from_one_gate_and_one_push_neither_ticked() {
     assert_eq!(count(&log, PUSH), 1, "{log}");
     // neither feature's T1 ticked, no tick commit made
     for name in ["449-x", "450-y"] {
-        assert_eq!(read(&fx, &format!("specs/{name}/tasks.md")), TASKS);
-        assert!(!fx.root.join(format!("specs/{name}/tasks-done.md")).exists());
+        assert_eq!(
+            read(&fx, &format!("specs/open/features/{name}/tasks.md")),
+            TASKS
+        );
+        assert!(!fx
+            .root
+            .join(format!("specs/open/features/{name}/tasks-done.md"))
+            .exists());
     }
     assert!(!fx.subjects().contains("ticked (make land)"));
     // the push names the first feature where no group rests on the ready ruling
@@ -94,8 +100,8 @@ fn two_features_land_from_one_gate_and_one_push_neither_ticked() {
     );
     // each group asked its own hold and its own ledger rows, by its own plain ids
     let asked = fx.answers.asked.borrow().join("\n");
-    has(&asked, "specs/449-x [T1]");
-    has(&asked, "specs/450-y [T1]");
+    has(&asked, "specs/open/features/449-x [T1]");
+    has(&asked, "specs/open/features/450-y [T1]");
     has(&asked, "--refuse --landing 450-y --tasks T1");
     // ...and writes none of them
     assert!(!asked.contains("ledger --write"), "{asked}");
@@ -115,14 +121,14 @@ fn a_row_names_each_task_as_t_named_it_and_nothing_runs() {
     has(&err, "\n  450:T8: ");
     assert!(!err.contains("449:T1"), "{err}");
     assert!(!fx.log().contains("stamp --check"));
-    assert_eq!(read(&fx, "specs/449-x/tasks.md"), TASKS);
+    assert_eq!(read(&fx, "specs/open/features/449-x/tasks.md"), TASKS);
 }
 
 #[test]
 fn a_hold_on_one_feature_names_its_task_and_its_directory_is_no_other_feature_in_progress() {
     let fx = several("mixed-hold", &["450-y"]);
     // the delta touches 450's directory, and a started task of it holds
-    fx.in_delta("specs/450-y/note.md", "a note\n");
+    fx.in_delta("specs/open/features/450-y/note.md", "a note\n");
     let held = "T9 nine  <- the active task".to_owned();
     fx.answers
         .holding_by
@@ -137,7 +143,7 @@ fn a_hold_on_one_feature_names_its_task_and_its_directory_is_no_other_feature_in
     // ...and the group's own directory is asked by its own hold, never as another feature in progress (`parity.rs`)
     assert!(!err.contains("has a task IN PROGRESS"), "{err}");
     let asked = fx.answers.asked.borrow().join("\n");
-    assert!(!asked.contains("specs/450-y []"), "{asked}");
+    assert!(!asked.contains("specs/open/features/450-y []"), "{asked}");
 }
 
 // Both features' tasks started in the clone, so each is ready beside a started task (its plan `decided` by the stub, no file of the
@@ -198,7 +204,7 @@ fn main_reads_several_features_and_refuses_a_task_of_none_or_a_feature_it_cannot
     assert_eq!(count(&events, "\"step\":\"end\""), 2, "{events}");
     // ...and both features' groups reach the landing: 450's unreadable tasks file raises in the first pass, 449's being read first
     super::super::route::tests::adopt(&fx.root, &fx.root);
-    std::fs::write(fx.root.join("specs/450-y/tasks.md"), [0xff]).unwrap();
+    std::fs::write(fx.root.join("specs/open/features/450-y/tasks.md"), [0xff]).unwrap();
     let raised = main(&["449 450", "449:T1 450:T1"]).unwrap_err();
     has(&raised, "450-y");
 }
@@ -210,9 +216,9 @@ fn a_started_standalone_task_refuses_a_push_that_touches_their_home() {
     let fx = fx("parity-standalone");
     fx.in_delta(
         "specs/closed/standalone-tasks/S2.md",
-        "---\nid: S2\ntitle: two\n---\n",
+        "---\nid: S2\ntitle: two\ntype: Lane\n---\n",
     );
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     let ask = || fx.land.others_in_progress(&[&d]).unwrap();
     assert_eq!(ask(), Vec::<String>::new());
     fx.answers

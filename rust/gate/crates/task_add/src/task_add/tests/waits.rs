@@ -3,8 +3,8 @@
 
 use l7r_gate_core::ci::fixtures::put;
 
+use super::env_of;
 use super::{landed, quick_repo, words};
-use crate::tests::env_of;
 
 // Asserts POOL_TREES_KEPT_BUSY.unread_wait_refused.
 #[test]
@@ -12,10 +12,10 @@ fn a_waits_clause_no_tool_can_read_is_refused_with_the_forms_and_a_list_is_filed
     let (_dir, root) = quick_repo("task-add-waits");
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T01 one\n- [ ] T02 two\n",
     );
-    put(&root, "specs/9001-x/plan.md", "");
+    put(&root, "specs/open/features/9001-x/plan.md", "");
     landed(&root);
     let add = |title: &str| {
         let env = [("TASK_KIND", "local/tooling")];
@@ -44,8 +44,12 @@ fn a_waits_clause_no_tool_can_read_is_refused_with_the_forms_and_a_list_is_filed
 #[test]
 fn a_wait_until_a_time_is_filed_and_one_past_or_on_a_performance_task_is_refused() {
     let (_dir, root) = quick_repo("task-add-waits-time");
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 one\n");
-    put(&root, "specs/9001-x/plan.md", "");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [ ] T01 one\n",
+    );
+    put(&root, "specs/open/features/9001-x/plan.md", "");
     landed(&root);
     let env = [
         ("TASK_KIND", "local/tooling"),

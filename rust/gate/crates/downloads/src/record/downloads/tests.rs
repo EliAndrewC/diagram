@@ -807,7 +807,7 @@ fn import_runs_once_through_the_command_line() {
     let c = ctx(&root, &inbox);
     put(
         &root,
-        "specs/312-uncited-source-catalog/high-risk-sources.md",
+        "specs/open/features/312-uncited-source-catalog/high-risk-sources.md",
         "# High\n### H1. H\n- h\n",
     );
     put(&inbox, "TO-DOWNLOAD.md", "# Title\n### 1. Done\n- b\n");
@@ -835,7 +835,7 @@ fn import_runs_once_through_the_command_line() {
                 "--gm",
                 &other.display().to_string(),
                 "--high-risk",
-                "specs/312-uncited-source-catalog/high-risk-sources.md"
+                "specs/open/features/312-uncited-source-catalog/high-risk-sources.md"
             ],
             &c
         )

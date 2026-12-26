@@ -16,7 +16,7 @@ fn the_open_rows_are_those_no_wave_took_and_not_deferred() {
     let dir = crate::checks::scratch("spec-open-rows");
     l7r_gate_core::record::testkit::put(
         &dir,
-        "specs/328-match-the-research/ranking.json",
+        "specs/open/features/328-match-the-research/ranking.json",
         r#"[{"tier": "E3", "verdict": "DRIFTED"}, {"tier": "E3", "verdict": "DRIFTED", "wave": 0},
             {"tier": "E3", "verdict": "DRIFTED", "wave": 12}, {"tier": "E3", "verdict": "IN-STEP"},
             {"tier": "E1", "verdict": "DRIFTED", "wave": ""}, {"tier": "E3", "verdict": "DRIFTED", "scope": "deferred"},
@@ -26,9 +26,17 @@ fn the_open_rows_are_those_no_wave_took_and_not_deferred() {
         ran(open_rows, &dir),
         (Ok(0), "5 open, 3 E3 DRIFTED\n".to_owned())
     );
-    l7r_gate_core::record::testkit::put(&dir, "specs/328-match-the-research/ranking.json", "{}");
+    l7r_gate_core::record::testkit::put(
+        &dir,
+        "specs/open/features/328-match-the-research/ranking.json",
+        "{}",
+    );
     assert!(ran(open_rows, &dir).0.unwrap_err().starts_with("TypeError"));
-    l7r_gate_core::record::testkit::put(&dir, "specs/328-match-the-research/ranking.json", "[");
+    l7r_gate_core::record::testkit::put(
+        &dir,
+        "specs/open/features/328-match-the-research/ranking.json",
+        "[",
+    );
     assert!(ran(open_rows, &dir)
         .0
         .unwrap_err()

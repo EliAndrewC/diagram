@@ -21,7 +21,7 @@ fn git(dir: &str, args: &[&str]) {
 }
 
 fn spec(root: &str, feature: &str, text: &str) {
-    let d = format!("{root}/specs/{feature}");
+    let d = format!("{root}/specs/open/features/{feature}");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(format!("{d}/spec.md"), text).unwrap();
 }
@@ -141,10 +141,12 @@ fn every_reason_has_its_words() {
 fn a_new_feature_is_refused_without_an_approval() {
     let (_dir, at, tr) = repo("new");
     spec(&at, "380-widget", "# 380\n");
-    let got = run("git add specs/380-widget/spec.md", &at, &tr);
+    let got = run("git add specs/open/features/380-widget/spec.md", &at, &tr);
     assert!(
-        refused(&got, "specs/380-widget/spec.md: no approval line")
-            && refused(&got, "There is no escape variable")
+        refused(
+            &got,
+            "specs/open/features/380-widget/spec.md: no approval line"
+        ) && refused(&got, "There is no escape variable")
     );
     assert!(refused(&got, "This command itself touches a spec.md"));
     spec(&at, "380-widget", &line("something he never wrote"));
@@ -207,7 +209,11 @@ fn a_commit_is_read_from_the_index_unless_it_takes_the_tree() {
     let (_dir, at, _) = repo("index");
     spec(&at, "381-index", &line(QUOTE));
     git(&at, &["add", "."]);
-    std::fs::write(format!("{at}/specs/381-index/spec.md"), "# no line now\n").unwrap();
+    std::fs::write(
+        format!("{at}/specs/open/features/381-index/spec.md"),
+        "# no line now\n",
+    )
+    .unwrap();
     let said = [format!("yes, {QUOTE}")];
     let asked = || &said[..];
     assert!(judge_staging("git commit -m x", &at, asked).is_empty());
@@ -233,21 +239,21 @@ fn a_commit_naming_paths_is_read_from_the_disk() {
         bad.into_iter().map(|(kind, _)| kind).collect()
     };
     for named in [
-        "git commit -m x -- specs/381-named/",
-        "git commit -m x specs/381-named/spec.md",
-        "git commit -i -m x -- specs/381-named/spec.md",
+        "git commit -m x -- specs/open/features/381-named/",
+        "git commit -m x specs/open/features/381-named/spec.md",
+        "git commit -i -m x -- specs/open/features/381-named/spec.md",
         // the staged copy is committed, then the one on disk staged
         "git commit -m x && git add specs",
     ] {
         assert_eq!(kinds(named), ["no-line"], "{named}");
     }
-    assert!(kinds("git commit -m 'x -- specs/381-named/'").is_empty());
+    assert!(kinds("git commit -m 'x -- specs/open/features/381-named/'").is_empty());
     // the other way round: the bad copy is the staged one
     git(&at, &["add", "."]);
     on_disk(&line(QUOTE));
     assert_eq!(kinds("git commit -m x"), ["no-line"]);
     assert_eq!(kinds("git commit -m x && git add specs"), ["no-line"]);
-    assert!(kinds("git commit -m x -- specs/381-named/").is_empty());
+    assert!(kinds("git commit -m x -- specs/open/features/381-named/").is_empty());
     assert!(kinds("git add specs && git commit -m x").is_empty());
 }
 
@@ -255,20 +261,28 @@ fn a_commit_naming_paths_is_read_from_the_disk() {
 #[test]
 fn a_rename_a_renumber_and_a_copy() {
     let (_dir, at, _) = repo("rename");
-    assert!(!is_new(&at, "specs/377-held/spec.md", "held"));
-    assert!(is_new(&at, "specs/390-new/spec.md", "new"));
-    assert!(is_new(&at, "specs/391-held/spec.md", "held"));
-    git(&at, &["rm", "-q", "--cached", "specs/377-held/spec.md"]);
-    assert!(!is_new(&at, "specs/393-held/spec.md", "held"));
-    git(&at, &["add", "specs/377-held/spec.md"]);
+    assert!(!is_new(&at, "specs/open/features/377-held/spec.md", "held"));
+    assert!(is_new(&at, "specs/open/features/390-new/spec.md", "new"));
+    assert!(is_new(&at, "specs/open/features/391-held/spec.md", "held"));
+    git(
+        &at,
+        &[
+            "rm",
+            "-q",
+            "--cached",
+            "specs/open/features/377-held/spec.md",
+        ],
+    );
+    assert!(!is_new(&at, "specs/open/features/393-held/spec.md", "held"));
+    git(&at, &["add", "specs/open/features/377-held/spec.md"]);
     std::fs::rename(
-        format!("{at}/specs/377-held"),
-        format!("{at}/specs/392-held"),
+        format!("{at}/specs/open/features/377-held"),
+        format!("{at}/specs/open/features/392-held"),
     )
     .unwrap();
-    assert!(!is_new(&at, "specs/392-held/spec.md", "held"));
+    assert!(!is_new(&at, "specs/open/features/392-held/spec.md", "held"));
     git(&at, &["add", "-A"]);
-    assert!(!is_new(&at, "specs/392-held/spec.md", "held"));
+    assert!(!is_new(&at, "specs/open/features/392-held/spec.md", "held"));
 }
 
 // Catches the commit of a moved feature refused as a new one when it is run from another repository: the spec's old directory is gone, and
@@ -278,9 +292,20 @@ fn a_rename_a_renumber_and_a_copy() {
 fn a_moved_feature_committed_from_another_repository_is_not_new() {
     let (_dir, at, _) = repo("moved-there");
     let (_other, here, _) = repo("moved-here");
-    git(&here, &["mv", "specs/377-held", "specs/300-other"]);
+    git(
+        &here,
+        &[
+            "mv",
+            "specs/open/features/377-held",
+            "specs/open/features/300-other",
+        ],
+    );
     git(&here, &["commit", "-q", "-m", "none of that name"]);
-    moved(&at, "specs/377-held", "specs/open/features/377-held");
+    moved(
+        &at,
+        "specs/open/features/377-held",
+        "specs/open/features/377-held",
+    );
     // too little left alike for git to call it a rename
     let to = format!("{at}/specs/open/features/377-held/spec.md");
     std::fs::write(to, "another text of the same feature\n").unwrap();
@@ -310,7 +335,11 @@ fn an_issue_filed_for_the_gm_is_approved_by_his_standing_words() {
     );
     let (_dir, at, tr) = repo("standing");
     spec(&at, "382-issue", &line(std));
-    std::fs::write(format!("{at}/specs/382-issue/request.md"), req).unwrap();
+    std::fs::write(
+        format!("{at}/specs/open/features/382-issue/request.md"),
+        req,
+    )
+    .unwrap();
     assert!(run("git add -A", &at, &tr).is_empty());
 }
 
@@ -325,7 +354,7 @@ fn overflowed(tag: &str, n: usize, spec_477: &str) -> (l7r_os::tempdir::TempDir,
             folded
         })
     };
-    let d = format!("{}/specs/477-long", made.1);
+    let d = format!("{}/specs/open/features/477-long", made.1);
     std::fs::write(format!("{d}/tasks.md"), boxes(n / 2 + 1, n)).unwrap();
     std::fs::write(format!("{d}/tasks-done.md"), boxes(1, n / 2)).unwrap();
     made
@@ -350,7 +379,7 @@ fn a_successor_the_move_claimed_needs_no_words_of_the_gm() {
     assert!(judge(&e, &session, &at).is_empty());
     assert_eq!(session.reads.get(), 0);
     // a plain commit reads the map and the spec from the index
-    git(&at, &["add", "specs/492-long-3"]);
+    git(&at, &["add", "specs/open/features/492-long-3"]);
     assert!(refused(
         &run("git commit -m x", &at, &tr),
         "is no successor"
@@ -362,7 +391,7 @@ fn a_successor_the_move_claimed_needs_no_words_of_the_gm() {
     spec(&at, "493-long-4", OVERFLOW);
     assert!(refused(
         &run("git add -A", &at, &tr),
-        "specs/493-long-4/spec.md: is no successor"
+        "specs/open/features/493-long-4/spec.md: is no successor"
     ));
     spec(&at, "493-long-4", &OVERFLOW.replace("477", "377"));
     assert!(refused(&run("git add -A", &at, &tr), "is no successor"));
@@ -391,7 +420,7 @@ fn a_successor_claimed_at_the_task_cap_needs_no_words_of_the_gm() {
         &run("git add -A", &at, &tr),
         "**Approved**: overflow of <predecessor's number> (the GM, 2026-12-18)"
     ));
-    std::fs::remove_dir_all(format!("{at}/specs/492-long-3")).unwrap();
+    std::fs::remove_dir_all(format!("{at}/specs/open/features/492-long-3")).unwrap();
     for feature in ["477", "999"] {
         spec(&at, "499-new", &OVERFLOW.replace("477", feature));
         assert!(refused(&run("git add -A", &at, &tr), "is no successor"));
@@ -436,7 +465,7 @@ fn a_feature_landed_open_or_with_a_hidden_task_is_refused_at_a_push() {
     commit(&at, "reopen");
     let got = run_push(&at, &tr);
     assert!(
-        refused(&got, "300-closed/spec.md: closed before")
+        refused(&got, "open/features/300-closed/spec.md: closed before")
             && refused(&got, "Reopening a feature")
             && !refused(&got, "301-open")
     );
@@ -472,7 +501,7 @@ const SUPERSEDED: (&str, &str) = ("300-closed", "**Status:** Superseded by 400\n
 fn a_task_hidden_under_a_closed_status_and_the_gm_review_box() {
     let (_dir, at, tr) = based("hidden", &[SUPERSEDED]);
     std::fs::write(
-        format!("{at}/specs/300-closed/tasks.md"),
+        format!("{at}/specs/open/features/300-closed/tasks.md"),
         "- [ ] T05 hidden\n",
     )
     .unwrap();
@@ -502,7 +531,7 @@ fn a_task_hidden_under_a_closed_status_and_the_gm_review_box() {
 fn the_gm_review_box_under_a_closed_status_passes_a_push() {
     let (_dir, at, tr) = based("box", &[SUPERSEDED]);
     std::fs::write(
-        format!("{at}/specs/300-closed/tasks.md"),
+        format!("{at}/specs/open/features/300-closed/tasks.md"),
         "- [ ] GM review (make gm-reviewed F=300)\n",
     )
     .unwrap();
@@ -519,7 +548,7 @@ fn a_first_task_beside_the_gms_box_reopens_nothing() {
     let (_dir, at, tr) = based("alone", &[]);
     spec(&at, "308-new", "**Status**: Filed\n");
     let file = |name: &str, text: &str| {
-        std::fs::write(format!("{at}/specs/308-new/{name}"), text).unwrap();
+        std::fs::write(format!("{at}/specs/open/features/308-new/{name}"), text).unwrap();
     };
     for (mark, row) in [(" ", "{\"row\": 1}\n"), ("x", "{\"reviewed\": 1}\n")] {
         let boxed = format!("- [{mark}] GM review (make gm-reviewed F=308)\n");
@@ -576,7 +605,7 @@ fn a_push_behind_a_wrapper_is_refused_as_a_plain_one_is() {
     let push = "set -e\n  timeout 600 scripts/sync-with-main.sh push";
     assert!(refused(
         &run(push, &at, &tr),
-        "300-closed/spec.md: closed before"
+        "open/features/300-closed/spec.md: closed before"
     ));
 }
 
@@ -587,7 +616,7 @@ fn a_task_added_beside_an_unreviewed_row_lands_the_feature_open() {
     let (_dir, at, tr) = repo("row-waits");
     spec(&at, "307-tasks", "**Status**: In progress\n");
     let file = |name: &str, text: &str| {
-        std::fs::write(format!("{at}/specs/307-tasks/{name}"), text).unwrap();
+        std::fs::write(format!("{at}/specs/open/features/307-tasks/{name}"), text).unwrap();
     };
     file("tasks.md", "- [x] T01 a\n");
     file("gm-review.jsonl", "{\"row\": 1}\n");
@@ -601,7 +630,7 @@ fn a_task_added_beside_an_unreviewed_row_lands_the_feature_open() {
     );
     assert!(refused(
         &run_push(&at, &tr),
-        "307-tasks/spec.md: closed before"
+        "open/features/307-tasks/spec.md: closed before"
     ));
 }
 
@@ -611,12 +640,12 @@ fn a_feature_one_gm_box_from_done_stays_settled() {
     let (_dir, at, tr) = repo("pending");
     spec(&at, "305-pending", "**Status**: Filed\n");
     std::fs::write(
-        format!("{at}/specs/305-pending/tasks.md"),
+        format!("{at}/specs/open/features/305-pending/tasks.md"),
         "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=305)\n",
     )
     .unwrap();
     std::fs::write(
-        format!("{at}/specs/305-pending/gm-review.jsonl"),
+        format!("{at}/specs/open/features/305-pending/gm-review.jsonl"),
         "{\"row\": 1}\n{\"reviewed\": 1}\n\n",
     )
     .unwrap();
@@ -624,7 +653,7 @@ fn a_feature_one_gm_box_from_done_stays_settled() {
     git(&at, &["commit", "-q", "-m", "base"]);
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     std::fs::write(
-        format!("{at}/specs/305-pending/tasks.md"),
+        format!("{at}/specs/open/features/305-pending/tasks.md"),
         "- [x] T01 a\n- [ ] T02 b\n- [ ] GM review (make gm-reviewed F=305)\n",
     )
     .unwrap();
@@ -632,7 +661,10 @@ fn a_feature_one_gm_box_from_done_stays_settled() {
     // its one open box was the GM's, so the refusal says to take the task out again
     let got = run_push(&at, &tr);
     assert!(refused(&got, "the GM's to tick") && !refused(&got, "finish the work and close"));
-    assert!(refused(&got, "305-pending/spec.md: closed before"));
+    assert!(refused(
+        &got,
+        "open/features/305-pending/spec.md: closed before"
+    ));
     assert_eq!(
         run(
             &format!("cd {at} && scripts/sync-with-main.sh push"),
@@ -657,12 +689,12 @@ fn a_feature_whose_one_open_box_is_the_gm_review_closes_as_its_rows_are_reviewed
     launcher(&at); // its close check passes
     spec(&at, "305-pending", "**Status**: Filed\n");
     std::fs::write(
-        format!("{at}/specs/305-pending/tasks.md"),
+        format!("{at}/specs/open/features/305-pending/tasks.md"),
         "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=305) [lands-open]\n",
     )
     .unwrap();
     std::fs::write(
-        format!("{at}/specs/305-pending/gm-review.jsonl"),
+        format!("{at}/specs/open/features/305-pending/gm-review.jsonl"),
         "{\"row\": 1}\n",
     )
     .unwrap();
@@ -670,7 +702,7 @@ fn a_feature_whose_one_open_box_is_the_gm_review_closes_as_its_rows_are_reviewed
     git(&at, &["commit", "-q", "-m", "base"]);
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     std::fs::write(
-        format!("{at}/specs/305-pending/gm-review.jsonl"),
+        format!("{at}/specs/open/features/305-pending/gm-review.jsonl"),
         "{\"row\": 1, \"reviewed\": 1}\n",
     )
     .unwrap();
@@ -682,7 +714,10 @@ fn a_feature_whose_one_open_box_is_the_gm_review_closes_as_its_rows_are_reviewed
     );
     assert!(run_push(&at, &tr).is_empty());
     // no gm-review.jsonl at all
-    std::fs::remove_file(format!("{at}/specs/305-pending/gm-review.jsonl")).unwrap();
+    std::fs::remove_file(format!(
+        "{at}/specs/open/features/305-pending/gm-review.jsonl"
+    ))
+    .unwrap();
     commit(&at, "no rows");
     assert_eq!(state("HEAD"), "closed");
     assert!(run_push(&at, &tr).is_empty());
@@ -694,20 +729,24 @@ fn a_feature_closed_by_every_task_and_one_removed() {
     let (_dir, at, tr) = repo("gone");
     spec(&at, "306-gone", "**Status**: Done\n");
     spec(&at, "307-tasks", "**Status**: In progress\n");
-    std::fs::write(format!("{at}/specs/307-tasks/tasks.md"), "- [x] T01 a\n").unwrap();
+    std::fs::write(
+        format!("{at}/specs/open/features/307-tasks/tasks.md"),
+        "- [x] T01 a\n",
+    )
+    .unwrap();
     git(&at, &["add", "."]);
     git(&at, &["commit", "-q", "-m", "base"]);
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    std::fs::remove_dir_all(format!("{at}/specs/306-gone")).unwrap();
+    std::fs::remove_dir_all(format!("{at}/specs/open/features/306-gone")).unwrap();
     std::fs::write(
-        format!("{at}/specs/307-tasks/tasks.md"),
+        format!("{at}/specs/open/features/307-tasks/tasks.md"),
         "- [x] T01 a\n- [ ] T02 new\n",
     )
     .unwrap();
     commit(&at, "gone");
     assert!(refused(
         &run_push(&at, &tr),
-        "307-tasks/spec.md: closed before"
+        "open/features/307-tasks/spec.md: closed before"
     ));
 }
 
@@ -730,7 +769,7 @@ fn the_push_reads_the_form_of_the_approval_line() {
 fn a_feature_whose_ticked_tasks_were_archived_reads_as_it_did() {
     // tasks-done.md is read beside tasks.md at the revision, so archiving closes nothing and reopens nothing
     let (_dir, at, _tr) = repo("archived");
-    let d = format!("{at}/specs/376-older");
+    let d = format!("{at}/specs/open/features/376-older");
     std::fs::write(format!("{d}/tasks.md"), "- [x] T1 a\n- [ ] T2 b\n").unwrap();
     commit(&at, "two tasks");
     let before = super::at_rev(&at, "HEAD", "376-older").unwrap();
@@ -780,15 +819,19 @@ fn a_gm_box_feature_owing_its_close_check_reads_open_so_a_task_added_reopens_not
     for f in ["385-owes", "386-passes", "387-pending"] {
         spec(&at, f, "**Status**: In progress\n");
         std::fs::write(
-            format!("{at}/specs/{f}/tasks.md"),
+            format!("{at}/specs/open/features/{f}/tasks.md"),
             "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=385)\n",
         )
         .unwrap();
     }
-    std::fs::write(format!("{at}/specs/385-owes/close-owed"), "385 owes one\n").unwrap();
+    std::fs::write(
+        format!("{at}/specs/open/features/385-owes/close-owed"),
+        "385 owes one\n",
+    )
+    .unwrap();
     // a row waits for the GM, so 387 reads pending at the base
     std::fs::write(
-        format!("{at}/specs/387-pending/gm-review.jsonl"),
+        format!("{at}/specs/open/features/387-pending/gm-review.jsonl"),
         "{\"row\": 1}\n",
     )
     .unwrap();
@@ -799,22 +842,25 @@ fn a_gm_box_feature_owing_its_close_check_reads_open_so_a_task_added_reopens_not
     assert_eq!((state("385-owes"), state("386-passes")), ("open", "closed"));
     for f in ["385-owes", "386-passes", "387-pending"] {
         std::fs::write(
-            format!("{at}/specs/{f}/tasks.md"),
+            format!("{at}/specs/open/features/{f}/tasks.md"),
             "- [x] T01 a\n- [ ] T02 new\n- [ ] GM review (make gm-reviewed F=385)\n",
         )
         .unwrap();
     }
     commit(&at, "a task added to each");
     let got = run_push(&at, &tr);
-    assert!(refused(&got, "386-passes/spec.md: closed before"));
+    assert!(refused(
+        &got,
+        "open/features/386-passes/spec.md: closed before"
+    ));
     // closed by a passing check over the GM's one box: the refusal says that the box is the GM's, and no check went unasked
     assert!(refused(
         &got,
-        "386-passes/spec.md: closed before only because its one open box"
+        "open/features/386-passes/spec.md: closed before only because its one open box"
     ));
     assert!(refused(
         &got,
-        "387-pending/spec.md: closed before only because its one open box"
+        "open/features/387-pending/spec.md: closed before only because its one open box"
     ));
     assert!(matches!(&got[..], [Answer::Refuse(t)] if !t.contains("385-owes")));
 }
@@ -830,7 +876,11 @@ fn the_close_check_is_the_handed_one_else_the_launchers_and_only_nothing_owed_pa
     let ask = |dir: &str, handed| super::owes_close(&at, dir, handed, limit);
     assert_eq!(ask("376-older", None), Unasked);
     launcher(&at);
-    std::fs::write(format!("{at}/specs/376-older/close-owed"), "owed\n").unwrap();
+    std::fs::write(
+        format!("{at}/specs/open/features/376-older/close-owed"),
+        "owed\n",
+    )
+    .unwrap();
     assert_eq!(ask("376-older", None), Owes);
     assert_eq!(ask("377-new", None), Passes);
     let passes: l7r_records::features::CloseOwed = |_| Ok(Vec::new());
@@ -841,7 +891,7 @@ fn the_close_check_is_the_handed_one_else_the_launchers_and_only_nothing_owed_pa
     assert_eq!(ask("377-new", Some(raises)), Owes);
     // kept for the process: the launcher's answer for the tree and directory is asked once
     assert_eq!(super::close_owed(&at, "376-older"), Owes);
-    std::fs::remove_file(format!("{at}/specs/376-older/close-owed")).unwrap();
+    std::fs::remove_file(format!("{at}/specs/open/features/376-older/close-owed")).unwrap();
     assert_eq!(super::close_owed(&at, "376-older"), Owes);
     // each answer the launcher can give, asked of the same feature; the launcher is a stand-in, and `tool`'s own tests hold its
     // time limit
@@ -880,7 +930,7 @@ fn a_close_check_the_launcher_never_answers_reads_the_feature_closed() {
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(format!("{d}/l7r-gate.sh"), "exit 0\n").unwrap();
     spec(&at, "431-quiet", "**Status**: In progress\n");
-    let tasks = format!("{at}/specs/431-quiet/tasks.md");
+    let tasks = format!("{at}/specs/open/features/431-quiet/tasks.md");
     std::fs::write(
         &tasks,
         "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=431)\n",
@@ -900,10 +950,13 @@ fn a_close_check_the_launcher_never_answers_reads_the_feature_closed() {
     .unwrap();
     commit(&at, "a task added");
     let got = run_push(&at, &tr);
-    assert!(refused(&got, "431-quiet/spec.md: closed before"));
     assert!(refused(
         &got,
-        "431-quiet/spec.md: closed before only because its one open box"
+        "open/features/431-quiet/spec.md: closed before"
+    ));
+    assert!(refused(
+        &got,
+        "open/features/431-quiet/spec.md: closed before only because its one open box"
     ));
     // its one open box is the GM's, so the advice is to tick or remove the task added, never to close it
     assert!(
@@ -913,19 +966,19 @@ fn a_close_check_the_launcher_never_answers_reads_the_feature_closed() {
     assert!(!refused(&got, "Reopening a feature"));
 }
 
-// A feature moved to the new layout is no new one, is read there at a revision that holds it so, and is named where it stands
+// A feature moved to the other folder is no new one, is read there at a revision that holds it so, and is named where it stands
 // when the push reopens it. A new feature filed there still owes its approval.
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.new_features_only.
 // Asserts FEATURE_FILED_WITH_GM_APPROVAL.landed_open.
 #[test]
-fn a_feature_of_the_new_layout_is_read_where_it_stands() {
+fn a_feature_that_changed_folder_is_read_where_it_stands() {
     let closed = "# 308\n\n**Status**: Done 2026-12-01\n";
     let (_dir, at, tr) = based("new-layout", &[("308-done", closed)]);
     for f in ["308-done", "377-held"] {
         moved(
             &at,
-            &format!("specs/{f}"),
             &format!("specs/open/features/{f}"),
+            &format!("specs/closed/features/{f}"),
         );
     }
     assert!(run("git commit -m x", &at, &tr).is_empty());
@@ -936,11 +989,12 @@ fn a_feature_of_the_new_layout_is_read_where_it_stands() {
     assert!(run_push(&at, &tr).is_empty());
     let new = "specs/open/features/391-held/spec.md";
     assert!(is_new(&at, new, "held"));
-    spec(&at, "open/features/308-done", "# 308\n\n**Status**: Open\n");
+    let open = "# 308\n\n**Status**: Open\n";
+    std::fs::write(format!("{at}/specs/closed/features/308-done/spec.md"), open).unwrap();
     commit(&at, "reopened");
-    let named = "specs/open/features/308-done/spec.md: closed before";
+    let named = "specs/closed/features/308-done/spec.md: closed before";
     assert!(refused(&run_push(&at, &tr), named));
-    spec(&at, "open/features/391-held", "# no line\n");
+    spec(&at, "391-held", "# no line\n");
     git(&at, &["add", "."]);
     assert!(refused(&run("git commit -m x", &at, &tr), new));
 }
@@ -951,9 +1005,13 @@ fn a_feature_of_the_new_layout_is_read_where_it_stands() {
 fn a_moved_predecessor_names_its_successor() {
     let (_dir, at, tr) = overflowed("moved-477", 99, "# 477\n\n**Successors**: 492\n");
     git(&at, &["add", "."]);
-    moved(&at, "specs/477-long", "specs/closed/features/477-long");
+    moved(
+        &at,
+        "specs/open/features/477-long",
+        "specs/closed/features/477-long",
+    );
     commit(&at, "moved");
-    spec(&at, "open/features/492-long-3", OVERFLOW);
+    spec(&at, "492-long-3", OVERFLOW);
     git(&at, &["add", "."]);
     let got = run("git commit -m x", &at, &tr);
     assert!(got.is_empty(), "{got:?}");

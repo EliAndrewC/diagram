@@ -9,7 +9,11 @@ fn detection_1_tags_the_box_and_no_filing_hold_holds_it() {
     use l7r_lane::pool_hold;
     use l7r_queue::builder_queue::policy::{blocking, detection};
     let (_dir, root) = quick_repo("task-add-detection");
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 listed\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [ ] T01 listed\n",
+    );
     landed(&root);
     let common = common_of(&root);
     pool_hold::pause(&common, "the GM away", "t").unwrap();

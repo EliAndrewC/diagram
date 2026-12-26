@@ -19,7 +19,7 @@ fn one_feature_takes_every_task_as_written() {
         parse(" 461 461 ", &ids(&["T01"])),
         Ok(vec![("461".to_owned(), ids(&["T01"]))])
     );
-    let d = PathBuf::from("/r/specs/461-x");
+    let d = PathBuf::from("/r/specs/open/features/461-x");
     let one = of(vec![("461".to_owned(), ids(&["T01", "T02"]), d.clone())]);
     assert_eq!(one, vec![Group::one(&d, &ids(&["T01", "T02"]))]);
     assert_eq!(named(&one), ids(&["T01", "T02"]));
@@ -39,7 +39,7 @@ fn several_features_take_their_tasks_by_feature_in_f_s_order() {
     let groups = of(parsed
         .into_iter()
         .map(|(f, t)| {
-            let d = PathBuf::from(format!("/r/specs/{f}-x"));
+            let d = PathBuf::from(format!("/r/specs/open/features/{f}-x"));
             (f, t, d)
         })
         .collect());

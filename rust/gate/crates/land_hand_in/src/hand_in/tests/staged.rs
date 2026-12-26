@@ -312,7 +312,7 @@ fn a_filing_that_takes_the_swap_costs_the_swap_alone() {
     let _seam = Seam::set(move || {
         calls_.set(calls_.get() + 1);
         if calls_.get() < 3 {
-            moved(&root_, "specs/900-other/tasks.md");
+            moved(&root_, "specs/open/features/900-other/tasks.md");
         }
     });
     let said = handed(&t01, "staged", &clear);
@@ -512,7 +512,10 @@ fn the_runner_start_reads_the_base_a_tree_started_at_develop_hands_in_onto() {
     // the knob alone says origin
     assert_eq!(base_of(&root, None), Ok(Base::Origin));
     // from the clone or from the tree, the feature by key or by its directory's name
-    for (cwd, feature) in [(&root, "9001"), (&t01, "specs/9001-a-feature")] {
+    for (cwd, feature) in [
+        (&root, "9001"),
+        (&t01, "specs/open/features/9001-a-feature"),
+    ] {
         let args = words(&["--hand-in", "T01", feature]);
         assert_eq!(followed_base_of(&args, cwd, None), Ok(Base::Staged));
     }

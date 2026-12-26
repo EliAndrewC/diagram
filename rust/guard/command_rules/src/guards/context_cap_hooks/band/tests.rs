@@ -93,7 +93,7 @@ fn no(what: &str) -> Band {
 fn each_stop_point_step_is_let_through() {
     // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
     for goal in MAKE {
-        let cmd = format!("cd /t && export SPECIFY_FEATURE=451-x SPECIFY_FEATURE_DIRECTORY=specs/451-x && make {goal} F=451 T=T1");
+        let cmd = format!("cd /t && export SPECIFY_FEATURE=451-x SPECIFY_FEATURE_DIRECTORY=specs/open/features/451-x && make {goal} F=451 T=T1");
         assert!(allowed(&bash(&cmd)), "{goal}");
     }
     for cmd in [
@@ -186,7 +186,7 @@ fn a_program_that_only_reads_passes_and_one_that_writes_is_refused() {
     // Asserts BUILDER_CONTEXT_CAP.wrap_up_band.
     for cmd in [
         "cut -d' ' -f1,3 /tmp/t82-a.log | sort -u | wc -l",
-        "cat /t/specs/497-x/tasks.md | tr -s ' ' | head -3",
+        "cat /t/specs/open/features/497-x/tasks.md | tr -s ' ' | head -3",
         "echo done; date +%H:%M:%S; ls -la /t/rust",
         "sed -n '10,40p' /t/a.rs",
         "sed -n -e '/^fn /,/^}/p' -e '$=' /t/a.rs 2>&1",
@@ -256,10 +256,10 @@ fn an_edit_of_its_own_plan_section_passes_and_a_code_edit_is_refused() {
     use l7r_records::features::archive::plan_parts::{END, MARK};
     let dir = l7r_os::tempdir::TempDir::new("t82-band-plan");
     let tree = dir.path();
-    let plan = tree.join("specs/497-x/plan.md");
-    let part = tree.join("specs/497-x/plan/26-t81-to-t83.md");
-    let unlisted = tree.join("specs/497-x/plan/27-t90.md");
-    let other = tree.join("specs/498-y/plan.md");
+    let plan = tree.join("specs/open/features/497-x/plan.md");
+    let part = tree.join("specs/open/features/497-x/plan/26-t81-to-t83.md");
+    let unlisted = tree.join("specs/open/features/497-x/plan/27-t90.md");
+    let other = tree.join("specs/open/features/498-y/plan.md");
     let sections = "### T81 the confine\n\nshared words\n\n### T82 (<why>)\n\nstub words\nshared words\n\n### T83 next\n\nlast\n";
     let listed = format!(
         "# Plan\n\n{MARK}\n- `plan/26-t81-to-t83.md`\n{END}\n\n### T84 written\n\nmy words\n"
@@ -304,22 +304,18 @@ fn an_edit_of_its_own_plan_section_passes_and_a_code_edit_is_refused() {
         (&plan, "# Plan"),
         (&unlisted, "stub words"),
         (&other, "stub words"),
-        (&tree.join("specs/497-x/gone/plan.md"), "stub words"),
-        (&tree.join("specs/497-x/tasks.md"), "stub words"),
+        (
+            &tree.join("specs/open/features/497-x/gone/plan.md"),
+            "stub words",
+        ),
+        (
+            &tree.join("specs/open/features/497-x/tasks.md"),
+            "stub words",
+        ),
     ] {
         let want = no(&format!("an Edit of {}", file.display()));
         assert_eq!(edit(file, old), want, "{} {old:?}", file.display());
     }
-    // The feature under `specs/open/features`: its plan and its part are its own still, another's is not.
-    let open = tree.join("specs/open/features");
-    std::fs::create_dir_all(&open).unwrap();
-    for f in ["497-x", "498-y"] {
-        std::fs::rename(tree.join("specs").join(f), open.join(f)).unwrap();
-    }
-    assert!(allowed(&edit(&open.join("497-x/plan.md"), "my words")));
-    let part = open.join("497-x/plan/26-t81-to-t83.md");
-    assert!(allowed(&edit(&part, "stub words")));
-    assert!(!allowed(&edit(&open.join("498-y/plan.md"), "stub words")));
     assert!(super::plan::Own::of("no marker\nSTOP POINT (fix): x").is_none());
     assert_eq!(own.tasks, ["T82", "T84"]);
 }
@@ -340,7 +336,7 @@ fn an_edit_of_a_task_s_own_file_passes_past_its_header_and_notes_alone() {
     };
     let file = |id: &str| {
         format!(
-            "---\nid: {id}\ntitle: a title\nkind: local/tooling\n---\n      folded in: a note\n\n### {} (<why>)\n\nstub words\n\nwords under no heading of its own\n",
+            "---\nid: {id}\ntitle: a title\ntype: Lane\nkind: local/tooling\n---\n      folded in: a note\n\n### {} (<why>)\n\nstub words\n\nwords under no heading of its own\n",
             id.rsplit('.').next().unwrap()
         )
     };

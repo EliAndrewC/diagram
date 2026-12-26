@@ -20,9 +20,9 @@ fn aged(root: &std::path::Path, rel: &str, secs: u64) {
 #[test]
 fn plans_specs_reviews_and_the_feature() {
     let root = scratch("arbiter-plans");
-    let d = root.join("specs/500-f");
+    let d = root.join("specs/open/features/500-f");
     assert!(plan_rounds(&d, None).0[0].contains("(none recorded)"));
-    l7r_records::features::testkit::review(&root.join("specs/500-f"), &json!({"block_reviews": [{"blocks": ["T1"], "verdict": "CHANGES", "reviewed": "d1", "decisions": [{"id": "D1", "class": "narrowing", "summary": "s", "why": "w"}, {"class": "within"}, "x"]}, {"blocks": ["T2"]}, {"blocks": ["T1", "T2"], "decisions": []}]}).to_string());
+    l7r_records::features::testkit::review(&root.join("specs/open/features/500-f"), &json!({"block_reviews": [{"blocks": ["T1"], "verdict": "CHANGES", "reviewed": "d1", "decisions": [{"id": "D1", "class": "narrowing", "summary": "s", "why": "w"}, {"class": "within"}, "x"]}, {"blocks": ["T2"]}, {"blocks": ["T1", "T2"], "decisions": []}]}).to_string());
     let (lines, plan) = plan_rounds(&d, None);
     assert!(
         lines[0].contains("### Round 1: CHANGES (d1)\n\n- D1 - narrowing: s w")
@@ -35,7 +35,7 @@ fn plans_specs_reviews_and_the_feature() {
         "home/x/y/subagents/agent-a.jsonl",
         &format!(
             "{}\n{}\n",
-            json!({"message": {"content": "MODE 2 review specs/500-f/spec.md"}}),
+            json!({"message": {"content": "MODE 2 review specs/open/features/500-f/spec.md"}}),
             json!({"message": {"role": "assistant", "content": [{"type": "text", "text": "Verdict: FAITHFUL\n1. a finding of some length here"}]}})
         ),
     );
@@ -52,7 +52,7 @@ fn plans_specs_reviews_and_the_feature() {
         "home/x/y/subagents/agent-e.jsonl",
         &format!(
             "{}\n",
-            json!({"message": {"content": "MODE 2 of specs/500-f, stopped"}})
+            json!({"message": {"content": "MODE 2 of specs/open/features/500-f, stopped"}})
         ),
     );
     put(
@@ -60,7 +60,7 @@ fn plans_specs_reviews_and_the_feature() {
         "home/x/y/subagents/agent-c.jsonl",
         &format!(
             "{}\n",
-            json!({"message": {"content": "MODE 4 specs/500-f"}})
+            json!({"message": {"content": "MODE 4 specs/open/features/500-f"}})
         ),
     );
     // each round its own time, in the order the rounds ran: no tie here (the tie is `spec_rounds_of_one_time_keep_their_paths_order`)
@@ -73,11 +73,14 @@ fn plans_specs_reviews_and_the_feature() {
     }
     put(&root, "home/x/y/subagents/agent-d.jsonl", "not json\n");
     put(&root, "home/x/y/subagents/note.txt", "");
-    assert_eq!(reviewed_feature("  specs/500-f/spec.md"), "500-f");
+    assert_eq!(
+        reviewed_feature("  specs/open/features/500-f/spec.md"),
+        "500-f"
+    );
     // named by its number alone in a later round, or by its path in the open or closed folder
     for prompt in [
         "MODE 3 (VERIFY) - round 2 of feature 500-f",
-        "MODE 3 (VERIFY) - round 2 of specs/500-f",
+        "MODE 3 (VERIFY) - round 2 of specs/open/features/500-f",
         "MODE 2 review specs/open/features/500-f/spec.md",
         "MODE 2 review specs/closed/features/500-f/spec.md",
     ] {
@@ -106,12 +109,16 @@ fn plans_specs_reviews_and_the_feature() {
     );
     let none = feature_section(&root, &out, None, "ask:x").unwrap();
     assert!(none.contains("found in none of: no feature directory resolved"));
-    put(&root, "specs/500-f/spec.md", "s");
-    put(&root, "specs/500-other/request.md", "r");
+    put(&root, "specs/open/features/500-f/spec.md", "s");
+    put(&root, "specs/open/features/500-other/request.md", "r");
     let both = feature_section(&root, &out, Some(&d), "ask:f500-x").unwrap();
-    assert!(both.contains("`request.md` (the GM's words, from specs/500-other); `spec.md` (the spec, from specs/500-f)"));
+    assert!(both.contains("`request.md` (the GM's words, from specs/open/features/500-other); `spec.md` (the spec, from specs/open/features/500-f)"));
     // a spec split into parts is copied whole
-    put(&root, "specs/500-f/spec/02-b.md", "FR-002 in a part");
+    put(
+        &root,
+        "specs/open/features/500-f/spec/02-b.md",
+        "FR-002 in a part",
+    );
     feature_section(&root, &out, Some(&d), "ask:f500-x").unwrap();
     let copied = std::fs::read_to_string(out.join("spec.md")).unwrap();
     assert_eq!(copied, "s\nFR-002 in a part");
@@ -133,7 +140,7 @@ fn spec_rounds_of_one_time_keep_their_paths_order() {
     let reply = |verdict: &str| {
         format!(
             "{}\n{}\n",
-            json!({"message": {"content": "MODE 2 review specs/700-t/spec.md"}}),
+            json!({"message": {"content": "MODE 2 review specs/open/features/700-t/spec.md"}}),
             json!({"message": {"role": "assistant", "content": [{"type": "text", "text": format!("Verdict: {verdict}")}]}})
         )
     };
@@ -199,7 +206,7 @@ fn a_review_units_verdict_record() {
         ".tooling/logs/review-ledger/2026-10.md",
         "| x | building-review | inashiro |\n| y | other | inashiro |\n",
     );
-    put(&root, "specs/500-f/measurements.json", &json!({"m": {"subject": "building-review--inashiro", "verifies": ["F1"], "method": "probe"}, "n": 1}).to_string());
+    put(&root, "specs/open/features/500-f/measurements.json", &json!({"m": {"subject": "building-review--inashiro", "verifies": ["F1"], "method": "probe"}, "n": 1}).to_string());
     put(&root, "pool/hamlets/inashiro/a.txt", "a");
     commit(&root, "the sheet");
     let full = review_verdicts(&root, &out, "building-review--inashiro").unwrap();

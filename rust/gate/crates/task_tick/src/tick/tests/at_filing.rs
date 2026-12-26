@@ -15,7 +15,7 @@ use crate::tests::{env_of, held_repo, root_of, REASON};
 fn a_tick_filed_onto_staging_leaves_its_archive_to_the_filing() {
     let dir = held_repo("at-filing");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let env = env_of(&[(ARCHIVED_AT_FILING, "1")]);
     let mut a = ask(&root, &d, "T01", "n");
     a.env = &env;
@@ -33,7 +33,7 @@ fn a_tick_filed_onto_staging_leaves_its_archive_to_the_filing() {
 #[test]
 fn the_archive_step_says_a_tasks_md_that_cannot_roll_over() {
     let dir = held_repo("at-filing-unreadable");
-    let d = root_of(&dir).join("specs/9001-x");
+    let d = root_of(&dir).join("specs/open/features/9001-x");
     std::fs::remove_file(d.join("tasks.md")).unwrap();
     std::fs::create_dir(d.join("tasks.md")).unwrap();
     let (mut out, mut err) = (String::new(), String::new());
@@ -50,8 +50,6 @@ fn the_archive_step_says_a_tasks_md_that_cannot_roll_over() {
 
 // The feature 9001 in the open folder, T02 its last open box and its report written.
 fn shelved(root: &Path) {
-    std::fs::create_dir_all(root.join("specs/open/features")).unwrap();
-    git(root, &["mv", "specs/9001-x", OPEN]);
     put(
         root,
         &format!("{OPEN}/tasks.md"),
@@ -59,7 +57,7 @@ fn shelved(root: &Path) {
     );
     put(root, &format!("{OPEN}/report.md"), "# r\n");
     git(root, &["add", "-A"]);
-    git(root, &["commit", "-qm", "the new layout"]);
+    git(root, &["commit", "-qm", "its last box"]);
 }
 
 const OPEN: &str = "specs/open/features/9001-x";

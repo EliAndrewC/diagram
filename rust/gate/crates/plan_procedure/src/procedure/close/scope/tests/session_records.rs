@@ -25,7 +25,7 @@ pub(super) fn commit(root: &std::path::Path, message: &str, files: &[(&str, &str
 fn a_session_commit_s_specs_and_reviewer_notes_are_not_the_task_s_work() {
     let root = repo();
     let dir = feature_at(&root, None, "375-x");
-    let other = "specs/374-y/tasks.md";
+    let other = "specs/open/features/374-y/tasks.md";
     let note = "docs/process/reviewer-notes/part-17.md";
     let base = [
         ("docs/process/X_Y/why.md", "a\n"),
@@ -38,7 +38,10 @@ fn a_session_commit_s_specs_and_reviewer_notes_are_not_the_task_s_work() {
     commit(
         &root,
         "375 T06: its held paths narrowed; RN-209: why",
-        &[(note, "b\n"), ("specs/375-x/tasks.md", "- [ ] T06 fix\n")],
+        &[
+            (note, "b\n"),
+            ("specs/open/features/375-x/tasks.md", "- [ ] T06 fix\n"),
+        ],
     );
     let about_note = refusals(&root, &dir, "T06", "X_Y");
     commit(
@@ -190,13 +193,20 @@ fn a_full_feature_s_successor_s_records_are_in_scope() {
         std::fs::create_dir_all(at.parent().unwrap()).unwrap();
         std::fs::write(at, text).unwrap();
     };
-    put("specs/449-x/spec.md", "# X\n\n**Successors**: 450\n");
-    put("specs/449-x/tasks.md", "- [ ] T1 one\n");
-    put("specs/450-y/tasks.md", "- [ ] T1 its own\n");
+    put(
+        "specs/open/features/449-x/spec.md",
+        "# X\n\n**Successors**: 450\n",
+    );
+    put("specs/open/features/449-x/tasks.md", "- [ ] T1 one\n");
+    put("specs/open/features/450-y/tasks.md", "- [ ] T1 its own\n");
     let next = super::super::successors(dir.path(), "449-x");
     assert_eq!(next, ["450-y"]);
     let takes = |path: &str| super::super::of_successor(&next, path);
-    assert!(takes("specs/450-y/tasks.md") && takes("specs/450-y/plan.md"));
-    assert!(takes("specs/450-y/tasks/01-t1-to-t9.md"));
-    assert!(!takes("specs/450-y/spec.md") && !takes("specs/451-z/plan.md"));
+    assert!(
+        takes("specs/open/features/450-y/tasks.md") && takes("specs/open/features/450-y/plan.md")
+    );
+    assert!(takes("specs/open/features/450-y/tasks/01-t1-to-t9.md"));
+    assert!(
+        !takes("specs/open/features/450-y/spec.md") && !takes("specs/open/features/451-z/plan.md")
+    );
 }

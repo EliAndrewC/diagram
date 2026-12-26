@@ -279,9 +279,9 @@ fn a_retired_claim_found_in_step_is_no_longer_refused_at_the_push() {
 // The map with the deleted `m.py` named as rebuilt by the task `449 T999`, whose block names it on its `old-code:` line, as the module
 // `rust/building_maps/src/lib.rs`, from its derivation.
 fn rebuild(root: &std::path::Path) {
-    let derivation = "specs/449-x/derivations/T999-m.md";
+    let derivation = "specs/open/features/449-x/derivations/T999-m.md";
     put(root, derivation, "# the derivation\n");
-    put(root, "specs/449-x/tasks.md", &format!("# Tasks\n\n- [ ] T999 phase: m - rebuilt\n      derivation: {derivation}\n      old-code: l7r/diagram/*.py\n"));
+    put(root, "specs/open/features/449-x/tasks.md", &format!("# Tasks\n\n- [ ] T999 phase: m - rebuilt\n      derivation: {derivation}\n      old-code: l7r/diagram/*.py\n"));
     put(
         root,
         PORTS,
@@ -306,7 +306,7 @@ fn a_rebuilt_files_claims_go_once_its_module_is_checked_and_rekey_drops_them() {
     assert!(push(&root).0.is_empty());
     let got = claims(&root, &["rekey"]);
     assert_eq!(got.code, 0, "{}", got.stdout);
-    assert!(got.stdout.contains("claims-rekey: 2 claim row(s) of a rebuilt file dropped (docs/settings/claims-ports.json's `rebuilt`), its job rebuilt from specs/449-x/derivations/T999-m.md"), "{}", got.stdout);
+    assert!(got.stdout.contains("claims-rekey: 2 claim row(s) of a rebuilt file dropped (docs/settings/claims-ports.json's `rebuilt`), its job rebuilt from specs/open/features/449-x/derivations/T999-m.md"), "{}", got.stdout);
     assert!(index(&root).get(SPAN).is_none());
     assert_eq!(
         std::fs::read_to_string(root.join("docs/settings/claims-deferred.json")).unwrap(),

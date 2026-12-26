@@ -526,23 +526,31 @@ fn a_features_open_tasks_and_plan_are_left_to_their_writer_s_roll_over_and_a_par
 #[test]
 fn a_request_past_the_bar_or_its_row_is_named_the_request_split() {
     let row = format!(
-        "{{\"file\":\"specs/451-x/request.md\",\"bytes\":{}}}\n",
+        "{{\"file\":\"specs/open/features/451-x/request.md\",\"bytes\":{}}}\n",
         CAP + 100
     );
     let dir = at_base(
         "request",
         &[
-            ("specs/483-y/request.md", "short"),
-            ("specs/451-x/request.md", &bytes(CAP + 100)),
+            ("specs/open/features/483-y/request.md", "short"),
+            ("specs/open/features/451-x/request.md", &bytes(CAP + 100)),
             ("docs/a/request.md", "short"),
             (BASELINE, &row),
         ],
     );
-    put(&dir, "specs/483-y/request.md", &bytes(CAP + 1));
-    put(&dir, "specs/451-x/request.md", &bytes(CAP + 101));
+    put(
+        &dir,
+        "specs/open/features/483-y/request.md",
+        &bytes(CAP + 1),
+    );
+    put(
+        &dir,
+        "specs/open/features/451-x/request.md",
+        &bytes(CAP + 101),
+    );
     put(&dir, "docs/a/request.md", &bytes(CAP + 1));
     let refused = run(&dir).stderr;
-    assert!(refused.contains("specs/483-y/request.md is 20,001 bytes, over the 20,000-byte bar - split it with `make request-split F=483`"), "{refused}");
+    assert!(refused.contains("specs/open/features/483-y/request.md is 20,001 bytes, over the 20,000-byte bar - split it with `make request-split F=483`"), "{refused}");
     assert!(refused.contains("records for it - it may shrink but never grow past that: split it with `make request-split F=451`"), "{refused}");
     let plain = "docs/a/request.md is 20,001 bytes, over the 20,000-byte bar - split it into files";
     assert!(refused.contains(plain), "{refused}");
@@ -594,7 +602,7 @@ fn a_process_history_past_the_bar_is_named_its_roll_over_into_parts() {
 #[test]
 fn a_feature_s_files_are_known_in_either_layout() {
     for home in [
-        "specs/498-x",
+        "specs/open/features/498-x",
         "specs/open/features/498-x",
         "specs/closed/features/498-x",
     ] {
@@ -673,12 +681,12 @@ fn a_row_by_its_feature_s_number_holds_wherever_the_feature_stands() {
 #[test]
 fn a_moved_feature_s_part_is_judged_against_the_folder_it_left() {
     let rows = "{\"file\":\"F1/plan/*.md\",\"rolls\":true,\"task\":\"1 T01\"}\n";
-    let old = "specs/1-a/plan/01-x.md";
+    let old = "specs/open/features/1-a/plan/01-x.md";
     let dir = at_base(
         "feature-moved",
         &[(old, &bytes(CAP + 400)), (ROLLING, rows)],
     );
-    std::fs::remove_dir_all(dir.join("specs/1-a")).unwrap();
+    std::fs::remove_dir_all(dir.join("specs/open/features/1-a")).unwrap();
     let new = "specs/closed/features/1-a/plan/01-x.md";
     put(&dir, new, &"y".repeat(CAP + 500));
     git(&dir, &["add", "-A"]);
@@ -692,14 +700,14 @@ fn a_moved_feature_s_part_is_judged_against_the_folder_it_left() {
 #[test]
 fn a_part_past_the_bar_moves_with_its_feature_where_it_does_not_grow() {
     let rows = "{\"file\":\"F1/plan/*.md\",\"rolls\":true,\"task\":\"1 T01\"}\n";
-    let old = "specs/1-a/plan/01-x.md";
+    let old = "specs/open/features/1-a/plan/01-x.md";
     let held: &[(&str, &str)] = &[(old, &bytes(CAP + 400)), (ROLLING, rows)];
     for (new, refused) in [
         ("specs/closed/features/1-a/plan/01-x.md", false),
-        ("specs/1-a/plan/02-x.md", true),
+        ("specs/open/features/1-a/plan/02-x.md", true),
     ] {
         let dir = at_base("part-moved", held);
-        std::fs::remove_dir_all(dir.join("specs/1-a")).unwrap();
+        std::fs::remove_dir_all(dir.join("specs/open/features/1-a")).unwrap();
         put(&dir, new, &bytes(CAP + 400));
         git(&dir, &["add", "-A"]);
         let said = run(&dir).stderr;

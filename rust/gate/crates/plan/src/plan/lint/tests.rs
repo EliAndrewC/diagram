@@ -928,13 +928,13 @@ fn decide_places_a_finding_in_a_part_by_the_part_s_line() {
 #[test]
 fn a_finding_in_a_task_s_own_file_is_placed_there() {
     let dir = scratch("t23-own-file");
-    let d = dir.join("specs/1-x");
+    let d = dir.join("specs/open/features/1-x");
     std::fs::create_dir_all(d.join("tasks")).unwrap();
     std::fs::write(d.join("plan.md"), "# Plan\n\n## T01 a\n\nIt takes 9 s.\n").unwrap();
-    let own = "---\nid: F1.T02\ntitle: b\n---\n\nWhy.\n\nIt takes 48 s.\n";
+    let own = "---\nid: F1.T02\ntitle: b\ntype: Lane\n---\n\nWhy.\n\nIt takes 48 s.\n";
     std::fs::write(d.join("tasks/F1.T02.md"), own).unwrap();
     let whole = super::super::once::text(&d.join("plan.md"));
     let at = |words: &str| super::place(&d, &whole, whole.find(words).unwrap());
-    assert_eq!(at("It takes 48"), "tasks/F1.T02.md:8");
+    assert_eq!(at("It takes 48"), "tasks/F1.T02.md:9");
     assert_eq!(at("It takes 9"), "plan.md:5");
 }

@@ -17,7 +17,7 @@ fn at_staged_a_task_the_clone_holds_and_staging_lacks_is_refused_as_unfiled() {
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let filed = format!("{TASKS}- [ ] T50 filed in the clone\n      research: rendering\n");
-    put(&root, "specs/9001-x/tasks.md", &filed);
+    put(&root, "specs/open/features/9001-x/tasks.md", &filed);
     let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
     assert_eq!(
         (said.code, said.stdout.as_str()),
@@ -25,7 +25,7 @@ fn at_staged_a_task_the_clone_holds_and_staging_lacks_is_refused_as_unfiled() {
         "{}",
         said.stdout
     );
-    assert!(said.stderr.contains("builder-brief: refused - T50 is in the clone's specs/9001-x/tasks.md but not on refs/heads/staging"), "{}", said.stderr);
+    assert!(said.stderr.contains("builder-brief: refused - T50 is in the clone's specs/open/features/9001-x/tasks.md but not on refs/heads/staging"), "{}", said.stderr);
     assert!(
         said.stderr.contains("make file-staged MSG=\"<subject>\""),
         "{}",
@@ -35,7 +35,7 @@ fn at_staged_a_task_the_clone_holds_and_staging_lacks_is_refused_as_unfiled() {
     let said = run(&words(&["T51", "9001", "fix"]), &root, &e, "");
     assert!(
         said.stderr
-            .contains("specs/9001-x/tasks.md has no task T51 (make task-add"),
+            .contains("specs/open/features/9001-x/tasks.md has no task T51 (make task-add"),
         "{}",
         said.stderr
     );
@@ -63,14 +63,14 @@ fn a_filing_made_while_develop_is_red_is_briefed_from_staging_at_once() {
     // develop held at the fixture's commit, as a red snapshot leaves it
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
     let filed = format!("{TASKS}- [ ] T50 filed while develop is red\n      research: rendering\n");
-    put(&root, "specs/9001-x/tasks.md", &filed);
+    put(&root, "specs/open/features/9001-x/tasks.md", &filed);
     git(&root, &["commit", "-qam", "T50 filed"]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stdout
-            .contains("git show refs/heads/staging:specs/9001-x/tasks.md"),
+            .contains("git show refs/heads/staging:specs/open/features/9001-x/tasks.md"),
         "{}",
         said.stdout
     );
@@ -91,7 +91,7 @@ fn a_blocking_filing_is_briefed_at_staging_s_tip_with_no_line_saying_where_to_re
     e.land = vec![doors.to_string_lossy().into_owned(), "land".to_owned()];
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
     let filed = format!("{TASKS}- [ ] T50 [blocking] staging is red\n      research: rendering\n");
-    put(&root, "specs/9001-x/tasks.md", &filed);
+    put(&root, "specs/open/features/9001-x/tasks.md", &filed);
     git(&root, &["commit", "-qam", "T50 filed"]);
     let tip = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", STAGING, &tip]);
@@ -124,7 +124,7 @@ fn at_start_base_develop_a_task_whose_line_develop_lacks_is_refused_with_its_wai
     e.develop = true;
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
     let filed = format!("{TASKS}- [ ] T50 filed onto staging\n      research: rendering\n");
-    put(&root, "specs/9001-x/tasks.md", &filed);
+    put(&root, "specs/open/features/9001-x/tasks.md", &filed);
     git(&root, &["commit", "-qam", "file-staged: T50 filed"]);
     let tip = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", STAGING, &tip]);
@@ -150,7 +150,7 @@ fn at_start_base_develop_a_task_develop_holds_is_briefed_and_no_develop_refuses_
     e.staged = true;
     e.develop = true;
     let filed = format!("{TASKS}- [ ] T50 filed and promoted\n      research: rendering\n");
-    put(&root, "specs/9001-x/tasks.md", &filed);
+    put(&root, "specs/open/features/9001-x/tasks.md", &filed);
     git(&root, &["commit", "-qam", "file-staged: T50 filed"]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     // no develop: no refusal for the line, whatever the handout then says
@@ -173,7 +173,7 @@ fn a_target_handed_in_onto_staging_waits_for_its_promotion_and_one_on_develop_is
     e.develop = true;
     let filed =
         format!("{TASKS}- [ ] T50 make lane-eject's refusal reworded\n      research: rendering\n");
-    put(&root, "specs/9001-x/tasks.md", &filed);
+    put(&root, "specs/open/features/9001-x/tasks.md", &filed);
     git(&root, &["commit", "-qam", "file-staged: T50 filed"]);
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
     // the hand-in on staging alone: the clone (the tree on main) lacks it
@@ -224,7 +224,7 @@ fn a_target_whose_hand_in_the_line_names_is_briefed_at_staging_as_a_fix() {
         "{TASKS}- [ ] T50 make lane-eject's refusal reworded ({})\n      research: rendering\n",
         &built[..10]
     );
-    put(&root, "specs/9001-x/tasks.md", &filed);
+    put(&root, "specs/open/features/9001-x/tasks.md", &filed);
     git(&root, &["commit", "-qam", "file-staged: T50 filed"]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     git(&root, &["checkout", "-q", "main"]);
@@ -242,7 +242,7 @@ fn an_unpromoted_task_s_line_names_the_clone_s_place_where_staging_holds_no_feat
     let said = super::super::unpromoted(&root, "9001", "9001-x", &lines);
     assert_eq!(
         said,
-        "T50's line is filed on staging, not yet in your tree: `git show refs/heads/staging:specs/9001-x/tasks.md`.\n"
+        "T50's line is filed on staging, not yet in your tree: `git show refs/heads/staging:specs/open/features/9001-x/tasks.md`.\n"
     );
 }
 
@@ -289,7 +289,7 @@ fn a_light_task_whose_wait_the_tools_build_lacks_is_refused_and_no_tree_taken() 
     e.develop = true;
     let filed =
         format!("{TASKS}- [ ] T50 [kind: docs/tooling] the moves\n      research: rendering\n");
-    put(&root, "specs/9001-x/tasks.md", &filed);
+    put(&root, "specs/open/features/9001-x/tasks.md", &filed);
     git(&root, &["commit", "-qam", "file-staged: T50 filed"]);
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
     git(&root, &["checkout", "-q", "--detach"]);

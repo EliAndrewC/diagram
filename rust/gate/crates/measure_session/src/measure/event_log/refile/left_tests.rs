@@ -43,17 +43,29 @@ fn line(id: &str, by: &str, task: &str, extra: &str) -> String {
 
 fn world(d: &Path) {
     put(
-        &d.join("specs/464-d/tasks.md"),
+        &d.join("specs/open/features/464-d/tasks.md"),
         "- [ ] T03 x\n- [ ] T62 y\n",
     );
     put(
-        &d.join("specs/463-c/tasks-done.md"),
+        &d.join("specs/open/features/463-c/tasks-done.md"),
         "- [x] T127 x\n- [x] T144 y\n",
     );
-    put(&d.join("specs/462-e/tasks.md"), "- [ ] T144 x\n");
-    put(&d.join("specs/449-b/tasks.md"), "- [ ] T144 x\n");
-    put(&d.join("specs/474-f/tasks.md"), "- [ ] T24 x\n");
-    put(&d.join("specs/475-g/tasks.md"), "- [ ] T01 x\n");
+    put(
+        &d.join("specs/open/features/462-e/tasks.md"),
+        "- [ ] T144 x\n",
+    );
+    put(
+        &d.join("specs/open/features/449-b/tasks.md"),
+        "- [ ] T144 x\n",
+    );
+    put(
+        &d.join("specs/open/features/474-f/tasks.md"),
+        "- [ ] T24 x\n",
+    );
+    put(
+        &d.join("specs/open/features/475-g/tasks.md"),
+        "- [ ] T01 x\n",
+    );
     put(
         &d.join(".git/l7r-lane/repairs.jsonl"),
         concat!(

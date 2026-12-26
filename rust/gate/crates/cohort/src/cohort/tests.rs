@@ -382,7 +382,7 @@ fn a_failing_seed_an_open_row_lists_is_named_and_a_closed_row_is_not() {
         json!({"key": "closed#row", "tier": "E1", "fix": "x", "found": "seed 10 once"}),
         json!({"key": "untiered#row", "found": "seed 3"}),
     ];
-    let audit = "specs/328-match-the-research/audit";
+    let audit = "specs/open/features/328-match-the-research/audit";
     put(
         &root,
         &format!("{audit}/found-wave149.jsonl"),
@@ -641,13 +641,13 @@ fn a_cohort_with_a_newly_failing_seed_owes_part_b_and_a_fit_failure_the_room_tab
         "docs/process/approach-checklist.md",
         "## A. x\n\n1. a\n\n## B. y\n\n1. b\n",
     );
-    put(&root, "specs/999-x/plan.md", "## T01 x\n");
-    put(&root, "specs/999-x/tasks.md", "- [ ] T01 x\n");
+    put(&root, "specs/open/features/999-x/plan.md", "## T01 x\n");
+    put(&root, "specs/open/features/999-x/tasks.md", "- [ ] T01 x\n");
     put(&root, "scripts/gates/room_table.json", &json!({"rows": [{"knob": "grow_gap", "where": "w", "value": 5, "label": "GUESS", "measures": "m", "ceiling": "c", "band": "grows"}]}).to_string());
     commit(
         &root,
         ".tooling/feature.json",
-        "{\"feature_directory\": \"specs/999-x\"}",
+        "{\"feature_directory\": \"specs/open/features/999-x\"}",
     );
     let head = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", "-d", "refs/remotes/origin/main"]);

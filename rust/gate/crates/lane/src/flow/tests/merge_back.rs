@@ -66,7 +66,7 @@ fn main_merged_back_over_a_rolled_over_tasks_md_leaves_one_line_a_task() {
         &[
             "ls-tree",
             "--name-only",
-            &format!("{rolled}:specs/900-flow/tasks"),
+            &format!("{rolled}:specs/open/features/900-flow/tasks"),
         ],
     );
     assert!(!parts.is_empty(), "the filing rolled nothing over");

@@ -48,7 +48,7 @@ fn a_look_that_is_due_is_filed_onto_staging_once() {
     on_staging(
         &w,
         "specs/open/standalone-tasks/S4.md",
-        "---\nid: S4\ntitle: a\nkind: local/tooling\nresearch: rendering\n---\n",
+        "---\nid: S4\ntitle: a\ntype: Lane\nkind: local/tooling\nresearch: rendering\n---\n",
     );
     assert!(w.promote_saying(&|_, _| (0, String::new())));
     git(&w.root, &["show", &format!("{DEVELOP}:{WORK}")]);

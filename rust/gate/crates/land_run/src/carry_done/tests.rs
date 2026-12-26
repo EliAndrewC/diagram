@@ -46,7 +46,8 @@ fn waiting(root: &Path) -> String {
 
 fn landed(fx: &Fx, tasks: &[&str]) -> Result<i32, String> {
     let tasks: Vec<String> = tasks.iter().map(|t| (*t).to_owned()).collect();
-    fx.land.land(&fx.root.join("specs/449-x"), &tasks, NOTE)
+    fx.land
+        .land(&fx.root.join("specs/open/features/449-x"), &tasks, NOTE)
 }
 
 // `make builder-done` keeps T1's work, and the landing's first step carries it, so the first pass (refusing here on the active
@@ -234,7 +235,7 @@ fn done_refs_git_could_not_read_stop_the_landing() {
         &l7r_text::env::Rooted::with(root, &[]),
         Path::new("/r155-scripts"),
     );
-    let said = land.carry_done(Path::new("specs/449-x"), &["T1".to_owned()]);
+    let said = land.carry_done(Path::new("specs/open/features/449-x"), &["T1".to_owned()]);
     let why = said.unwrap_err();
     let head = format!(
         "land: the done commits (refs/l7r/done/, {}) could not be read in /r155",

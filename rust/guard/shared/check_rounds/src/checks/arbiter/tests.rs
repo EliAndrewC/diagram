@@ -19,7 +19,7 @@ use l7r_text::pyjson::py_text;
 fn ruled(root: &Path, rows: &[Value]) {
     let body: String = rows.iter().map(|r| r.to_string() + "\n").collect();
     std::fs::write(
-        root.join("specs/999-x/arbiter.jsonl"),
+        root.join("specs/open/features/999-x/arbiter.jsonl"),
         format!("{body}not json\n{{\"no\": \"trigger\"}}\n"),
     )
     .unwrap();
@@ -32,25 +32,25 @@ fn owe(root: &Path, map: &Value) {
 #[test]
 fn the_feature_is_read_in_its_order() {
     let d = clone_at("feature");
-    std::fs::create_dir_all(d.join("specs/414-a")).unwrap();
-    std::fs::create_dir_all(d.join("specs/415-b")).unwrap();
-    std::fs::create_dir_all(d.join("specs/415-c")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/414-a")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/415-b")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/415-c")).unwrap();
     assert_eq!(
         asked_feature(&d, "ask:414-round3"),
-        Some(d.join("specs/414-a"))
+        Some(d.join("specs/open/features/414-a"))
     );
     assert_eq!(
         asked_feature(&d, "round:x|plan:414-a#T1@3"),
-        Some(d.join("specs/414-a"))
+        Some(d.join("specs/open/features/414-a"))
     );
     assert_eq!(
         asked_feature(&d, "round:x|spec:414-a#1@3"),
-        Some(d.join("specs/414-a"))
+        Some(d.join("specs/open/features/414-a"))
     );
     // a spec review's round names its feature as the review-round guard writes it: its ruling is filed there, so read there
     assert_eq!(
         asked_feature(&d, "round:spec-fidelity|414-a#1@6"),
-        Some(d.join("specs/414-a"))
+        Some(d.join("specs/open/features/414-a"))
     );
     assert_eq!(asked_feature(&d, "ask:415-x"), None);
     assert_eq!(asked_feature(&d, "ask:9x"), None);
@@ -58,11 +58,11 @@ fn the_feature_is_read_in_its_order() {
     // batch's own number (`lane-24-fixup`, `lane-130-end`) is no feature: only a task after it makes one
     assert_eq!(
         asked_feature(&d, "ask:lane-414-T043"),
-        Some(d.join("specs/414-a"))
+        Some(d.join("specs/open/features/414-a"))
     );
     assert_eq!(
         asked_feature(&d, "ask:spec-414-T028-T029"),
-        Some(d.join("specs/414-a"))
+        Some(d.join("specs/open/features/414-a"))
     );
     assert_eq!(asked_feature(&d, "ask:lane-414-end"), None);
     assert_eq!(asked_feature(&d, "ask:lane-414-t25"), None);
@@ -73,14 +73,17 @@ fn the_feature_is_read_in_its_order() {
         "ask:glyph-occasions-emit-414-T351",
         "ask:glyph-pass-carried-cell-fix-414-T351",
     ] {
-        let (got, want) = (asked_feature(&d, subject), Some(d.join("specs/414-a")));
+        let (got, want) = (
+            asked_feature(&d, subject),
+            Some(d.join("specs/open/features/414-a")),
+        );
         assert_eq!(got, want, "{subject}");
     }
     assert_eq!(asked_feature(&d, "ask:lane-24-414-fixup"), None);
     // a lane batch's own ask (`ask:lane-254-closing`) is the lane's record, its feature's directory where the tree has one, never the
     // active feature's
-    std::fs::create_dir_all(d.join(format!("specs/{LANE_FEATURE}-lane"))).unwrap();
-    let lane = Some(d.join(format!("specs/{LANE_FEATURE}-lane")));
+    std::fs::create_dir_all(d.join(format!("specs/open/features/{LANE_FEATURE}-lane"))).unwrap();
+    let lane = Some(d.join(format!("specs/open/features/{LANE_FEATURE}-lane")));
     for subject in [
         "ask:lane-254-closing",
         "ask:lane-24-414-fixup",
@@ -90,17 +93,17 @@ fn the_feature_is_read_in_its_order() {
     }
     assert_eq!(
         asked_feature(&d, "ask:lane-414-T043"),
-        Some(d.join("specs/414-a"))
+        Some(d.join("specs/open/features/414-a"))
     );
     assert_eq!(asked_feature(&d, "ask:lanes-254"), None);
     assert_eq!(
         feature_dir_from(&d, "ask:lane-254-closing", "", "415-b"),
         lane
     );
-    std::fs::remove_dir_all(d.join(format!("specs/{LANE_FEATURE}-lane"))).unwrap();
+    std::fs::remove_dir_all(d.join(format!("specs/open/features/{LANE_FEATURE}-lane"))).unwrap();
     assert_eq!(
         feature_dir_from(&d, "ask:414-q", "", ""),
-        Some(d.join("specs/414-a"))
+        Some(d.join("specs/open/features/414-a"))
     );
     assert_eq!(
         feature_dir_from(&d, "", "specs/mine/", ""),
@@ -108,11 +111,11 @@ fn the_feature_is_read_in_its_order() {
     );
     assert_eq!(
         feature_dir_from(&d, "", "", "/414-a/"),
-        Some(d.join("specs/414-a"))
+        Some(d.join("specs/open/features/414-a"))
     );
     assert_eq!(
         feature_dir_from(&d, "ask:999-z", "", "no-such"),
-        Some(d.join("specs/999-x"))
+        Some(d.join("specs/open/features/999-x"))
     );
     std::fs::remove_file(d.join(".tooling/feature.json")).unwrap();
     assert_eq!(feature_dir_from(&d, "", "", ""), None);
@@ -132,11 +135,14 @@ fn the_feature_pointers_are_the_test_threads_own() {
     // `L7R_FEATURE_DIRECTORY` (a page session's) never reaches a test, and a test that names one sees exactly it
     use l7r_text::env::{set, unset};
     let d = clone_at("feature-env");
-    std::fs::create_dir_all(d.join("specs/414-a")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/414-a")).unwrap();
     std::fs::write(d.join(".tooling/feature.json"), "x").unwrap();
     assert_eq!(feature_dir(&d, ""), None);
     set("SPECIFY_FEATURE", "414-a");
-    assert_eq!(feature_dir(&d, ""), Some(d.join("specs/414-a")));
+    assert_eq!(
+        feature_dir(&d, ""),
+        Some(d.join("specs/open/features/414-a"))
+    );
     set("L7R_FEATURE_DIRECTORY", "specs/mine/");
     assert_eq!(feature_dir(&d, ""), Some(d.join("specs/mine")));
     unset("L7R_FEATURE_DIRECTORY");
@@ -181,9 +187,9 @@ fn rulings_and_owed_triggers_read_back() {
     assert_eq!(lapsed(&d, "round:c|q:2@", None), 0);
     // a plan round's rulings are read from the feature its prefix names, where `make arbiter-ruled` files them, not the active feature's
     // (the clone's pointer names 999-x)
-    std::fs::create_dir_all(d.join("specs/386-y")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/386-y")).unwrap();
     std::fs::write(
-        d.join("specs/386-y/arbiter.jsonl"),
+        d.join("specs/open/features/386-y/arbiter.jsonl"),
         "{\"trigger\": \"round:spec-fidelity|plan:386-y#T14@3\", \"ruling\": \"continue\"}\n{\"trigger\": \"round:spec-fidelity|plan:386-y#T15@3\", \"ruling\": \"accept\"}\n",
     )
     .unwrap();
@@ -615,24 +621,24 @@ fn a_worktree_reads_the_rulings_its_coordinator_holds() {
             row("round:x|q:1@4", "continue") + &row("round:x|q:1@5", "accept"),
         ),
     ] {
-        std::fs::create_dir_all(at.join("specs/451-h")).unwrap();
-        std::fs::write(at.join("specs/451-h/arbiter.jsonl"), body).unwrap();
+        std::fs::create_dir_all(at.join("specs/open/features/451-h")).unwrap();
+        std::fs::write(at.join("specs/open/features/451-h/arbiter.jsonl"), body).unwrap();
     }
     assert_eq!(super::home_root(&tree), clone);
     assert_eq!(super::home_root(&clone), clone);
-    let read = super::rulings_at(&tree, &tree.join("specs/451-h"));
+    let read = super::rulings_at(&tree, &tree.join("specs/open/features/451-h"));
     assert_eq!(read.len(), 3);
     assert_eq!(read["round:x|q:1@5"]["ruling"], json!("continue"));
     assert_eq!(super::continues_of(&read, "round:x|q:1@", 0), 3);
     assert_eq!(
-        super::rulings_at(&clone, &clone.join("specs/451-h")).len(),
+        super::rulings_at(&clone, &clone.join("specs/open/features/451-h")).len(),
         2
     );
     // through the active feature, as the round guards ask
     std::fs::create_dir_all(tree.join(".tooling")).unwrap();
     std::fs::write(
         tree.join(".tooling/feature.json"),
-        r#"{"feature_directory": "specs/451-h"}"#,
+        r#"{"feature_directory": "specs/open/features/451-h"}"#,
     )
     .unwrap();
     assert_eq!(continues(&tree, "round:x|q:1@", 0), 3);
@@ -723,7 +729,7 @@ fn a_trigger_ruled_in_any_tree_is_never_owed_again_in_its_feature() {
     assert!(is_ruled(&d, "cascade@1"));
     assert!(!trip(&d, "cascade@1", "cascade", "", "d", &json!(1), ""));
     assert!(owed(&d).is_empty());
-    std::fs::create_dir_all(d.join("specs/998-y")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/998-y")).unwrap();
     assert!(trip(&d, "ask:998-y-T01-x", "ask", "", "d", &json!(1), ""));
     // a record that cannot be written is said, the owed row popped all the same
     let held = clone_at("t321-unwritable");
@@ -743,7 +749,10 @@ fn a_trigger_ruled_in_any_tree_is_never_owed_again_in_its_feature() {
 #[test]
 fn a_trigger_naming_a_moved_task_is_read_in_its_new_feature() {
     let root = l7r_os::tempdir::TempDir::new("arbiter-moved");
-    for d in ["specs/489-next", "specs/478-other"] {
+    for d in [
+        "specs/open/features/489-next",
+        "specs/open/features/478-other",
+    ] {
         std::fs::create_dir_all(root.join(d)).unwrap();
     }
     std::fs::write(
@@ -756,7 +765,7 @@ fn a_trigger_naming_a_moved_task_is_read_in_its_new_feature() {
     for t in ["ask:478-T2-x", "round:spec-fidelity|plan:478-other#T2@3"] {
         assert_eq!(asked_feature(&root, t), home, "{t}");
     }
-    let next = Some(root.join("specs/489-next"));
+    let next = Some(root.join("specs/open/features/489-next"));
     assert_eq!(asked_feature(&root, "ask:477-T241-hour"), next);
     assert_eq!(
         asked_feature(&root, "round:plan-review|plan:477-lane#T241@3"),
@@ -765,7 +774,7 @@ fn a_trigger_naming_a_moved_task_is_read_in_its_new_feature() {
     assert_eq!(asked_feature(&root, "ask:477-T5-hour"), None);
     assert_eq!(
         asked_feature(&root, "ask:478-T1-x"),
-        Some(root.join("specs/478-other"))
+        Some(root.join("specs/open/features/478-other"))
     );
 }
 

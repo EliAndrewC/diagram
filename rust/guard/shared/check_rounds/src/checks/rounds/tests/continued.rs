@@ -9,7 +9,7 @@ use crate::checks::rounds::dispatch;
 fn a_continue_on_a_round_past_the_cap_lets_that_round_run() {
     let ruled = clone_at("continued");
     std::fs::write(
-        ruled.join("specs/999-x/arbiter.jsonl"),
+        ruled.join("specs/open/features/999-x/arbiter.jsonl"),
         "{\"trigger\": \"round:quote-check|q:0105@6\", \"ruling\": \"continue\"}\n",
     )
     .unwrap();

@@ -10,8 +10,8 @@ use super::super::super::branches::STAGING;
 use super::super::file;
 use super::{the_draft_stands, with_a_foreign_draft};
 
-const PLAN_MD: &str = "specs/451-x/plan.md";
-const TASKS_MD: &str = "specs/451-x/tasks.md";
+const PLAN_MD: &str = "specs/open/features/451-x/plan.md";
+const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 
 // The open sections of `ids`, each about 2,500 bytes, after a plan's head.
 fn plan_of(ids: std::ops::RangeInclusive<usize>) -> String {
@@ -56,7 +56,7 @@ fn a_filing_rolls_a_plan_past_the_md_size_bar_over_on_staging_s_commit() {
     put(&w.root, PLAN_MD, &whole);
     let said = file(&w.root, "451 T08-T10 filed", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(said.stdout.contains(&format!("after its merge (477 T588): {PLAN_MD} was past the 20000-byte md-size bar, so it rolled over (make plan-split, 477 T328): its oldest open sections moved whole into specs/451-x/plan/01-")), "{}", said.stdout);
+    assert!(said.stdout.contains(&format!("after its merge (477 T588): {PLAN_MD} was past the 20000-byte md-size bar, so it rolled over (make plan-split, 477 T328): its oldest open sections moved whole into specs/open/features/451-x/plan/01-")), "{}", said.stdout);
     // the clone moved onto staging's tip, its own commit below it
     assert_eq!(w.rev(STAGING), w.rev("HEAD"));
     let size = |rev: &str| {
@@ -65,7 +65,7 @@ fn a_filing_rolls_a_plan_past_the_md_size_bar_over_on_staging_s_commit() {
             .unwrap()
     };
     assert!(size(STAGING) <= MD_BOUND && size(&format!("{STAGING}^")) == whole.len());
-    assert!(w.root.join("specs/451-x/plan").is_dir());
+    assert!(w.root.join("specs/open/features/451-x/plan").is_dir());
     the_draft_stands(&w);
 }
 
@@ -81,7 +81,7 @@ fn a_plan_task_add_rolled_over_is_filed_as_its_own_with_its_parts() {
     git(&w.root, &["add", "--", TASKS_MD, PLAN_MD]);
     git(&w.root, &["commit", "-qm", "the plan"]);
     // the hand roll-over first (staged by plan_parts), then the box and the section
-    let d = w.root.join("specs/451-x");
+    let d = w.root.join("specs/open/features/451-x");
     assert!(!plan_parts::write(&d).unwrap().is_empty());
     put(&w.root, TASKS_MD, &tasks_of(2..=11));
     let section = "### T11 (a new section)\n\nNew.\n";
@@ -98,7 +98,7 @@ fn a_plan_task_add_rolled_over_is_filed_as_its_own_with_its_parts() {
                 "--",
                 PLAN_MD,
                 TASKS_MD,
-                "specs/451-x/plan"
+                "specs/open/features/451-x/plan"
             ]
         ),
         ""
@@ -142,7 +142,15 @@ fn a_filing_rolls_a_tasks_md_past_the_bar_over_on_staging_s_commit() {
     };
     assert!(size(STAGING) <= MD_BOUND && size(&format!("{STAGING}^")) == whole.len());
     let at_staging = tasks_parts::full_with(&|rel: &str| {
-        Some(git(&w.root, &["show", &format!("{STAGING}:specs/451-x/{rel}")]) + "\n")
+        Some(
+            git(
+                &w.root,
+                &[
+                    "show",
+                    &format!("{STAGING}:specs/open/features/451-x/{rel}"),
+                ],
+            ) + "\n",
+        )
     });
     assert_eq!(at_staging.trim_end(), whole.trim_end());
     the_draft_stands(&w);
@@ -181,7 +189,7 @@ fn a_plain_filing_under_an_edit_to_a_carried_plan_past_the_bar_files_it_rolled_o
     assert_eq!(std::fs::read_to_string(w.root.join(PLAN_MD)).unwrap(), edit);
 }
 
-const BACKFILL_MD: &str = "specs/413-money-tooltip-on-the-record/backfill.md";
+const BACKFILL_MD: &str = "specs/open/features/413-money-tooltip-on-the-record/backfill.md";
 
 // A backfill.md of feature 413: its head and `n` passed-over lines, each about 600 bytes.
 fn backfill_of(n: usize) -> String {
@@ -202,7 +210,7 @@ fn a_filing_rolls_the_money_backfill_past_the_bar_over_into_its_parts() {
     use l7r_records::features::archive::backfill_parts;
     let w = with_a_foreign_draft("file-staged-backfill-roll");
     put(&w.root, BACKFILL_MD, &backfill_of(3));
-    let spec = "specs/413-money-tooltip-on-the-record/spec.md";
+    let spec = "specs/open/features/413-money-tooltip-on-the-record/spec.md";
     put(
         &w.root,
         spec,
@@ -220,10 +228,12 @@ fn a_filing_rolls_the_money_backfill_past_the_bar_over_into_its_parts() {
         None,
     );
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
-    assert!(said.stdout.contains(&format!("file-staged: {BACKFILL_MD} was past the 20000-byte md-size bar, so it rolled over (487 T08) and was filed with its parts: specs/413-money-tooltip-on-the-record/backfill/01-0001-to-")), "{}", said.stdout);
+    assert!(said.stdout.contains(&format!("file-staged: {BACKFILL_MD} was past the 20000-byte md-size bar, so it rolled over (487 T08) and was filed with its parts: specs/open/features/413-money-tooltip-on-the-record/backfill/01-0001-to-")), "{}", said.stdout);
     let size = git(&w.root, &["cat-file", "-s", &format!("HEAD:{BACKFILL_MD}")]);
     assert!(size.parse::<usize>().unwrap() <= MD_BOUND, "{size}");
-    let d = w.root.join("specs/413-money-tooltip-on-the-record");
+    let d = w
+        .root
+        .join("specs/open/features/413-money-tooltip-on-the-record");
     assert_eq!(backfill_parts::full(&d), whole);
     // a commit of the clone carrying it past the bar again: rolled over in a commit of its own before the filing
     let now = std::fs::read_to_string(w.root.join(BACKFILL_MD)).unwrap();
@@ -250,7 +260,7 @@ fn a_filing_rolls_the_money_backfill_past_the_bar_over_into_its_parts() {
 #[test]
 fn a_carried_backfill_past_the_bar_with_an_uncommitted_edit_refuses_the_msg_filing() {
     let w = with_a_foreign_draft("file-staged-backfill-edited");
-    let spec = "specs/413-money-tooltip-on-the-record/spec.md";
+    let spec = "specs/open/features/413-money-tooltip-on-the-record/spec.md";
     put(
         &w.root,
         spec,

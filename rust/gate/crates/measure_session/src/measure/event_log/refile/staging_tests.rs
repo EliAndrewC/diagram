@@ -36,13 +36,19 @@ fn git(d: &Path, args: &[&str]) {
 fn a_task_staging_holds_is_its_feature_s_though_the_tree_lacks_it() {
     let d = crate::checks::scratch("measure-refile-staging");
     l7r_gate_core::ci::fixtures::held(&d, &["-b", "main"]);
-    put(&d.join("specs/471-a/tasks.md"), "- [ ] T21 x\n");
-    put(&d.join("specs/461-b/tasks.md"), "- [ ] T22 y\n");
+    put(
+        &d.join("specs/open/features/471-a/tasks.md"),
+        "- [ ] T21 x\n",
+    );
+    put(
+        &d.join("specs/open/features/461-b/tasks.md"),
+        "- [ ] T22 y\n",
+    );
     git(&d, &["add", "specs"]);
     git(&d, &["commit", "-qm", "base"]);
     git(&d, &["checkout", "-q", "-b", "staging"]);
     put(
-        &d.join("specs/471-a/tasks.md"),
+        &d.join("specs/open/features/471-a/tasks.md"),
         "- [ ] T21 x\n- [ ] T22 z\n",
     );
     git(&d, &["commit", "-qam", "471 T22 filed"]);
@@ -84,8 +90,11 @@ fn a_task_staging_holds_is_its_feature_s_though_the_tree_lacks_it() {
 fn a_standalone_task_s_lines_go_to_its_home_s_log() {
     let d = crate::checks::scratch("measure-refile-standalone");
     l7r_gate_core::ci::fixtures::held(&d, &["-b", "main"]);
-    put(&d.join("specs/471-a/tasks.md"), "- [ ] T21 x\n");
-    let own = "---\nid: S2\ntitle: two\n---\n\nWhy.\n";
+    put(
+        &d.join("specs/open/features/471-a/tasks.md"),
+        "- [ ] T21 x\n",
+    );
+    let own = "---\nid: S2\ntitle: two\ntype: Lane\n---\n\nWhy.\n";
     put(&d.join("specs/open/standalone-tasks/S2.md"), own);
     let mut facts = super::Facts::new(&d, &d.join("projects"));
     let home = "standalone-tasks";

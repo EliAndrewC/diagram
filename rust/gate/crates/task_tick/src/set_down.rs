@@ -93,7 +93,7 @@ fn truthy(v: &Value) -> bool {
     }
 }
 
-// The directory of the feature named `name` in either layout. Where it stands nowhere, the path it would have, which reads as holding
+// The directory of the feature named `name`, open or closed. Where it stands nowhere, the path it would have, which reads as holding
 // nothing.
 fn dir_of(root: &Path, name: &str) -> PathBuf {
     l7r_gate_core::spec_dir::dir(root, name)

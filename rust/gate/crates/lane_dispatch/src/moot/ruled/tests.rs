@@ -52,7 +52,11 @@ fn world(tag: &str, rows: &[Value]) -> World {
     put(dir.path(), ".git/l7r-lane/repairs.jsonl", &line(&entry));
     let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(dir.path());
     let text: String = rows.iter().map(line).collect();
-    put(&coordinator, "specs/477-x/arbiter.jsonl", &text);
+    put(
+        &coordinator,
+        "specs/open/features/477-x/arbiter.jsonl",
+        &text,
+    );
     World {
         dir,
         common,

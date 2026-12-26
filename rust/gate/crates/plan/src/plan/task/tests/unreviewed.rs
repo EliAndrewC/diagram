@@ -43,7 +43,10 @@ const MISSING: [&str; 1] = ["plan-review-missing"];
 // Asserts PLAN_REVIEWED_BEFORE_TICK.push_scope.
 #[test]
 fn an_open_task_s_line_reworded_or_text_moved_unchanged_asks_no_plan_review() {
-    let quiet = (Vec::new(), vec![("specs/476-x".to_owned(), None)]);
+    let quiet = (
+        Vec::new(),
+        vec![("specs/open/features/476-x".to_owned(), None)],
+    );
     // one open task's line reworded
     let reworded = |d: &Path| edit(d, "tasks.md", "once R0 lands:", "(waits: R0 lands)");
     assert_eq!(pushed(reworded), quiet);
@@ -148,12 +151,7 @@ fn a_feature_moved_to_another_folder_is_compared_with_itself() {
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", subject]);
     };
-    let (open, closed) = (
-        to("specs/open/features/476-x"),
-        to("specs/closed/features/476-x"),
-    );
-    std::fs::rename(&dir, &open).unwrap();
-    base("the new layout");
+    let (open, closed) = (dir, to("specs/closed/features/476-x"));
     std::fs::rename(&open, &closed).unwrap();
     base("closed");
     assert_eq!(push_owed(&root, "HEAD^..HEAD", "HEAD").len(), 0);
@@ -180,7 +178,10 @@ fn a_task_withdrawn_from_an_unreviewed_feature_asks_no_plan_review() {
     };
     assert_eq!(
         pushed(withdrawn),
-        (Vec::new(), vec![("specs/476-x".to_owned(), None)])
+        (
+            Vec::new(),
+            vec![("specs/open/features/476-x".to_owned(), None)]
+        )
     );
     let (owed, _) = pushed(|d| {
         withdrawn(d);
@@ -215,7 +216,7 @@ fn a_move_is_held_for_what_it_brings_the_gate_to_refuse_and_not_for_what_stood()
     let bare = ticks(&root);
     assert!(
         bare.len() == 1
-            && bare[0].0 == "specs/476-x"
+            && bare[0].0 == "specs/open/features/476-x"
             && bare[0].1.contains("no plan review recorded"),
         "{bare:?}"
     );
@@ -279,7 +280,7 @@ fn the_standalone_tasks_a_push_ticks_are_held_on_their_sections_reviews() {
     let home = "specs/open/standalone-tasks";
     let file = |id: &str| {
         format!(
-            "---\nid: {id}\ntitle: the {id} tub\n---\n\n## {id} the tub\n\n- by the door of {id}\n"
+            "---\nid: {id}\ntitle: the {id} tub\ntype: Lane\n---\n\n## {id} the tub\n\n- by the door of {id}\n"
         )
     };
     let world = |tier: &str| {
@@ -347,7 +348,14 @@ fn a_feature_that_only_moved_is_not_judged() {
     let (root, dir) = world(repo());
     l7r_records::features::testkit::review(&dir, "{}");
     std::fs::create_dir_all(root.join("specs/closed/features")).unwrap();
-    git(&root, &["mv", "specs/476-x", "specs/closed/features/476-x"]);
+    git(
+        &root,
+        &[
+            "mv",
+            "specs/open/features/476-x",
+            "specs/closed/features/476-x",
+        ],
+    );
     git(&root, &["commit", "-qm", "closed"]);
     let walked = std::rc::Rc::new(std::cell::Cell::new(0));
     let seen = std::rc::Rc::clone(&walked);

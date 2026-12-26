@@ -58,7 +58,7 @@ fn an_unlisted_task_whose_brief_the_sizing_refuses_is_set_aside_and_the_next_is_
     answered(&clone);
     let asks = "which, what, how, whether";
     put(
-        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
         &format!("- [ ] T98 [measure] {asks}, which, what, how\n- [ ] T99 the next\n- [ ] T100 [measure] {asks}\n- [ ] T101 [tick] the owed ticks\n"),
     );
     let list = ["T98", "T99", "T100", "T101"].map(|t| (format!("462 {t}"), None));

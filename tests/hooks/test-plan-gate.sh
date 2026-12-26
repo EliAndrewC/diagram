@@ -20,7 +20,7 @@ mkdir -p "$FIX/repo/docs/settings" && g init -q
 # the builder's review tier, the process these cases were written for (461 T173): past it the plan gate owes nothing of a tick
 printf '{"review-tier": {"state": "builder"}}\n' > "$FIX/repo/docs/settings/switches.json"
 echo base > "$FIX/repo/README"; g add -A; g commit -q -m base; BASE=$(g rev-parse HEAD)
-D="$FIX/repo/specs/243-x"; mkdir -p "$D"
+D="$FIX/repo/specs/open/features/243-x"; mkdir -p "$D"
 commit() { g add -A; g commit -q -m "$1"; }
 review() { printf '{"plan_sha256": "%s", "decisions": [], "verdict": "%s"}\n' "$(sha256sum "$D/plan.md" | cut -d' ' -f1)" "$1" > "$D/plan-review.json"; }
 
@@ -59,7 +59,7 @@ ok "$(run)" 1 "a stale review refuses"
 printf '# plan\n\n## The bath house\n\n**P9 - a later narrowing.**\n' > "$D/plan.md"; commit heading
 ok "$(run_with 'the later narrowing is withdrawn next')" 0 "a stale review is escaped with a reason"
 record="$(find "$FIX/repo/.git/l7r-records/bypass-log/" -name '*.json' | head -1)"
-grep -q '"feature": "specs/243-x"' "$record" && grep -q '"rule": "plan-review-stale"' "$record" && grep -q '"## The bath house"' "$record"; ok $? 0 "the record names the feature, the rule and the block held"
+grep -q '"feature": "specs/open/features/243-x"' "$record" && grep -q '"rule": "plan-review-stale"' "$record" && grep -q '"## The bath house"' "$record"; ok $? 0 "the record names the feature, the rule and the block held"
 
 
 # 7. a current BLOCKED review refuses (FR-005)

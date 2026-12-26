@@ -101,7 +101,7 @@ fn a_claim_whose_page_moved_is_owed_to_the_change_that_edited_the_page() {
 fn specs_alone_and_a_tree_with_no_engine_owe_nothing() {
     let root = fixture("claims-owed-in-none");
     // no claim is recorded, so every one is owed, and still none is named for these files
-    assert!(keys(&root, &["specs/497-x/tasks.md", "rusty/x.rs"]).is_empty());
+    assert!(keys(&root, &["specs/open/features/497-x/tasks.md", "rusty/x.rs"]).is_empty());
     assert!(!keys(&root, &[LIB]).is_empty());
     std::fs::remove_dir_all(root.join("rust/phases")).unwrap();
     assert!(keys(&root, &[LIB]).is_empty());

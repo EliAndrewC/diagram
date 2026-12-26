@@ -315,10 +315,18 @@ mod tests {
         let g: [Guard; 0] = [];
         let d = l7r_os::tempdir::TempDir::new("cli-idle-check");
         let c = d.join("c");
-        std::fs::create_dir_all(c.join("specs/385-x")).unwrap();
+        std::fs::create_dir_all(c.join("specs/open/features/385-x")).unwrap();
         assert!(l7r_os::testkit::git::run(&c.to_string_lossy(), &["init", "-q"]).ok());
-        std::fs::write(c.join("specs/385-x/tasks.md"), "- [ ] T02 the next thing\n").unwrap();
-        std::fs::write(c.join("specs/385-x/spec.md"), "# F\n\n**Status**: Draft\n").unwrap();
+        std::fs::write(
+            c.join("specs/open/features/385-x/tasks.md"),
+            "- [ ] T02 the next thing\n",
+        )
+        .unwrap();
+        std::fs::write(
+            c.join("specs/open/features/385-x/spec.md"),
+            "# F\n\n**Status**: Draft\n",
+        )
+        .unwrap();
         let start = r#"{"feature": "385-x", "task": "T02", "utc": "2026-10-18T23:00:00Z"}"#;
         std::fs::write(c.join(".git/task-starts.jsonl"), format!("{start}\n")).unwrap();
         std::fs::write(d.join("tr.jsonl"), "").unwrap();

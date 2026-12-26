@@ -79,12 +79,12 @@ now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 # the bundle T1 edited a.txt and removed c.txt; another builder's T2 edited b.txt, still half done
 printf 'a1 the bundle\n' > "$C/a.txt"; printf 'b1 half done\n' > "$C/b.txt"; rm "$C/c.txt"
 # a file no task's line names (a make target's write), and the bundle's line in a sectioned file (other tasks' sections beside it)
-printf 'generated\n' > "$C/d.txt"; mkdir -p "$C/specs/900-x"; printf 'plan\n' > "$C/specs/900-x/plan.md"
+printf 'generated\n' > "$C/d.txt"; mkdir -p "$C/specs/open/features/900-x"; printf 'plan\n' > "$C/specs/open/features/900-x/plan.md"
 {
   printf '{"t":"%s","ev":"PostToolUse","cat":"edit","task":"T1","path":"%s/a.txt"}\n' "$now" "$C"
   printf '{"t":"%s","ev":"PostToolUse","task":"T1","writes":["%s/c.txt"]}\n' "$now" "$C"
   printf '{"t":"%s","ev":"PostToolUse","cat":"edit","task":"T2","path":"%s/b.txt"}\n' "$now" "$C"
-  printf '{"t":"%s","ev":"PostToolUse","cat":"edit","task":"T1","path":"%s/specs/900-x/plan.md"}\n' "$now" "$C"
+  printf '{"t":"%s","ev":"PostToolUse","cat":"edit","task":"T1","path":"%s/specs/open/features/900-x/plan.md"}\n' "$now" "$C"
 } > "$EV/900-x.jsonl"
 STUB=$S; REAL_GATE=$REPO/scripts/gates/l7r-gate.sh; export STUB REAL_GATE
 echo K1 > "$S/key"
@@ -117,7 +117,7 @@ grep -q -- "--state $C --commit $commit --key K1" "$S/snapshot-args" 2>/dev/null
 grep -q -- "--mirror $N " "$S/snapshot-args" 2>/dev/null && ok "the main checkout is the snapshot's mirror" || no "the mirror" "$(cat "$S/snapshot-args" 2>/dev/null)"
 grep -q "the tree's 2 other uncommitted files left out" "$T/out" && ok "what it left out is said" || no "no word of what it left out" "$(cat "$T/out")"
 git -C "$C" cat-file -e "$commit:d.txt" 2>/dev/null && no "a file no task's line names was taken" || ok "a file no task's line names stays out"
-git -C "$C" cat-file -e "$commit:specs/900-x/plan.md" 2>/dev/null && no "a sectioned file was taken whole" || ok "a sectioned file stays out"
+git -C "$C" cat-file -e "$commit:specs/open/features/900-x/plan.md" 2>/dev/null && no "a sectioned file was taken whole" || ok "a sectioned file stays out"
 grep -q "T1's own files: 2 " "$T/out" && ok "the bundle's own files counted" || no "the own count" "$(grep 'own files' "$T/out")"
 # 451 T166: the occasions check is told the bundle's own feature and tasks, never left to the tree's one mark (another builder's last
 # task-start or set-down, which named 451 T90, or nothing, under 449 T328's two verify runs, measured 2026-11-23)

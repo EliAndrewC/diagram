@@ -1,11 +1,12 @@
 // Quick's checks over what `make task-add` wrote: the mask, the comparison, a check that cannot run or is killed, and `QUICK_OK`, refused
 // without a reason, taken and recorded with one.
 
+use super::super::tests::env_of;
 use super::{failed, introduced, mask, Failure};
 use crate::held::one_check;
 use crate::task_add::cli_with;
 use crate::task_add::tests::quick_repo;
-use crate::tests::{env_of, quiet_census};
+use crate::tests::quiet_census;
 
 mod e2e;
 
@@ -101,13 +102,13 @@ fn make_that_cannot_start_lists_nothing() {
 #[test]
 fn a_file_that_cannot_be_taken_out_raises() {
     let (_dir, root) = quick_repo("task-add-quick-raise");
-    let tasks = root.join("specs/9001-x/tasks");
+    let tasks = root.join("specs/open/features/9001-x/tasks");
     let mode = |d: &std::path::Path, m: u32| {
         let to = std::os::unix::fs::PermissionsExt::from_mode(m);
         std::fs::set_permissions(d, to).unwrap();
     };
     one_check("read-only", move |at| {
-        mode(&at.join("specs/9001-x/tasks"), 0o555);
+        mode(&at.join("specs/open/features/9001-x/tasks"), 0o555);
         (1, String::new())
     });
     let raised = cli_with(&["9001".to_owned()], &root, "a line", &env_of(&[]));

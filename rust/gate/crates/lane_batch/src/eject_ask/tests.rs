@@ -61,7 +61,7 @@ fn lane292(tag: &str, mode: &str) -> Shape {
     let other = json!({"trigger": "ask:lane-13-t25", "kind": "ask", "asked": "Batch lane-13 stopped", "ruling": "continue", "what": "End it and eject nothing."});
     put(
         &coordinator,
-        "specs/477-x/arbiter.jsonl",
+        "specs/open/features/477-x/arbiter.jsonl",
         &format!("{other}\n{ruled}\n"),
     );
     Shape {

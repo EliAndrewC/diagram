@@ -238,7 +238,11 @@ fn clone_with_an_hour(r: &Path) -> (PathBuf, Env) {
         .map(|i| format!("- [ ] T{i:02}\n"))
         .collect::<Vec<_>>()
         .concat();
-    put(&root, "specs/9-x/tasks.md", &format!("- [x] T99\n{open}"));
+    put(
+        &root,
+        "specs/open/features/9-x/tasks.md",
+        &format!("- [x] T99\n{open}"),
+    );
     let home = r.join("home");
     put(&home, ".claude/projects/p/s1.jsonl", &transcript(1));
     put(
@@ -376,8 +380,8 @@ fn a_bundle_fails_where_the_python_raised_and_cuts_its_words() {
     assert!(std::fs::read_to_string(none.with_file_name("words.md"))
         .unwrap()
         .contains("sessions read: none"));
-    put(&root, "specs/9-x/tasks.md", "");
-    std::fs::write(root.join("specs/9-x/tasks.md"), b"\xff").unwrap();
+    put(&root, "specs/open/features/9-x/tasks.md", "");
+    std::fs::write(root.join("specs/open/features/9-x/tasks.md"), b"\xff").unwrap();
     assert!(build(
         "hour:9-x@1",
         &root,

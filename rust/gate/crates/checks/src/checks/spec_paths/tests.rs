@@ -105,7 +105,11 @@ fn the_form_to_write_is_the_landing_s_own() {
     // Asserts FEATURE_NAMED_BY_NUMBER.number_not_path.
     let dir = started("spec-paths-form");
     for name in ["196-a", "196-b", "197-c"] {
-        put(&dir, &format!("specs/{name}/spec.md"), "# S\n");
+        put(
+            &dir,
+            &format!("specs/open/features/{name}/spec.md"),
+            "# S\n",
+        );
     }
     let form = |path: &str, word: &str| super::by_number(&dir, path, word);
     assert_eq!(form("docs/a.md", "specs/196-a/spec.md"), "196-a/spec.md");
@@ -229,7 +233,7 @@ fn a_test_s_code_naming_a_real_feature_or_task_is_refused() {
         "rust/tests.rs",
         "const A: &str = \"specs/001-old/b.md\";\nconst B: &str = \"specs/001-made/b.md\";\nconst C: &str = \"specs/open/standalone-tasks/S7.md\";\nconst D: &str = \"specs/open/standalone-tasks/S8.md\";\nconst E: &str = \"specs/{name}/b.md\";\n",
     );
-    put(&dir, "specs/001-old/spec.md", "# Old\n");
+    put(&dir, "specs/open/features/001-old/spec.md", "# Old\n");
     assert_eq!(
         found(&dir),
         [
@@ -325,29 +329,26 @@ fn a_tree_with_no_base_reads_its_uncommitted_work_and_another_flag_is_a_usage() 
     assert_eq!(cli(&[]).code, 2);
 }
 
-// Each form a refusal gives for a file, a feature or a task is one the lookup reads back to the very path refused, in both layouts, the
+// Each form a refusal gives for a file, a feature or a task is one the lookup reads back to the very path refused, the
 // GM's words (`F498/request.md`) among them.
 #[test]
-fn the_lookup_reads_each_form_a_refusal_gives_in_both_layouts() {
+fn the_lookup_reads_each_form_a_refusal_gives() {
     // Asserts FEATURE_NAMED_BY_NUMBER.one_lookup.
     use l7r_records::features::lookup::{path, At};
-    for home in ["specs/498-x", "specs/open/features/498-x"] {
-        let dir = started("spec-paths-read-back");
-        let mut asked = vec![
-            (home.to_owned(), "F498"),
-            (format!("{home}/request.md"), "F498/request.md"),
-            (format!("{home}/plan/03-a.md"), "F498/plan/03-a.md"),
-        ];
-        if home.contains("open") {
-            asked.push((format!("{home}/tasks/F498.T06.md"), "F498.T06"));
-            asked.push(("specs/closed/standalone-tasks/S123.md".to_owned(), "S123"));
-        }
-        for (file, _) in &asked[1..] {
-            put(&dir, file, "# T\n");
-        }
-        for (old, form) in &asked {
-            assert_eq!(super::by_number(&dir, "docs/a.md", old), *form);
-            assert_eq!(path(At::Tree(&dir), form).ok().as_ref(), Some(old));
-        }
+    let home = "specs/open/features/498-x";
+    let dir = started("spec-paths-read-back");
+    let asked = [
+        (home.to_owned(), "F498"),
+        (format!("{home}/request.md"), "F498/request.md"),
+        (format!("{home}/plan/03-a.md"), "F498/plan/03-a.md"),
+        (format!("{home}/tasks/F498.T06.md"), "F498.T06"),
+        ("specs/closed/standalone-tasks/S123.md".to_owned(), "S123"),
+    ];
+    for (file, _) in &asked[1..] {
+        put(&dir, file, "# T\n");
+    }
+    for (old, form) in &asked {
+        assert_eq!(super::by_number(&dir, "docs/a.md", old), *form);
+        assert_eq!(path(At::Tree(&dir), form).ok().as_ref(), Some(old));
     }
 }

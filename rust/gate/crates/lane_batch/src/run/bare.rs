@@ -33,9 +33,9 @@ pub fn bare(tag: &str) -> Bare {
     let tree = dir.path().join("land");
     for d in [
         common.clone(),
-        tree.join("specs").join("461-x"),
-        tree.join("specs").join("462-y"),
-        clone.join("specs").join("461-x"),
+        tree.join("specs/open/features").join("461-x"),
+        tree.join("specs/open/features").join("462-y"),
+        clone.join("specs/open/features").join("461-x"),
     ] {
         std::fs::create_dir_all(d).unwrap();
     }

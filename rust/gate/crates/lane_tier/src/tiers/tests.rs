@@ -282,14 +282,17 @@ fn the_switch_to_staged_to_develop_is_refused_while_develop_holds_unreviewed_com
         sha
     };
     // a filing and a builder-tier hand-in: no Decisions list, nothing owed
-    commit("specs/1-x/tasks.md", "file-staged: T9 filed");
+    commit("specs/open/features/1-x/tasks.md", "file-staged: T9 filed");
     commit("src/a.rs", "1 T01: built");
     let set = |pair: &str| super::set(&common, &coordinator, pair, "the trial", NOW);
     let said = set("review-tier=staged-to-develop");
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     assert_eq!(set("review-tier=develop-to-main").code, 0);
     // a hand-in past the builder's tier touching specs/ alone still holds the switch
-    let listed = commit("specs/1-x/plan.md", "1 T02: a plan line\n\nDecisions: none");
+    let listed = commit(
+        "specs/open/features/1-x/plan.md",
+        "1 T02: a plan line\n\nDecisions: none",
+    );
     let said = set("review-tier=staged-to-develop");
     assert_eq!(said.code, 2, "{}", said.stdout);
     assert!(

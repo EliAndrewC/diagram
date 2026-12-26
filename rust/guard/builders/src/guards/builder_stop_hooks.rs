@@ -345,7 +345,7 @@ fn brief_of(own: &Path) -> Option<(String, String)> {
     Some((feature, tasks.into_iter().next()?))
 }
 
-// The one directory of feature `feature` with a tasks.md, in either layout.
+// The one directory of feature `feature` with a tasks.md, open or closed.
 fn spec_dir(tree: &Path, feature: &str) -> Option<PathBuf> {
     let mut found = l7r_records::features::spec_dir::matching(tree, feature)
         .into_iter()

@@ -43,7 +43,7 @@ pub fn line(common: Option<&Path>, root: &Path, batch: &str, finding: &str) -> O
         return Some(task.to_owned());
     }
     let grep = ["grep", "-n", "-w", "-F", "-e", finding];
-    // the open tasks and the parts they roll over into, in either layout of `specs/`
+    // the open tasks and the parts they roll over into, open or closed
     let specs = [
         lookup::pathspecs("tasks.md"),
         lookup::pathspecs("tasks/*.md"),

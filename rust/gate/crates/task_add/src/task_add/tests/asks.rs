@@ -158,7 +158,7 @@ fn the_line_holds_all_that_was_given() {
     let said = by_hand(&root, &args, "a hook's $HOME\n`x` \"y\"", &env);
     assert_eq!(
         last(&said),
-        r#"make task-add F='9001' KIND='local/tooling' PRIORITY='<first, last: reason, or no>' BLOCKING='1' RESEARCH='physical' LANDS_CODE='<what code, or none>' DOCS_MINUTES='<whole minutes>' BENEFIT_OK='nobody has counted it' PERF='1' BUGFIX='1' DETECTION='1' TITLE='a hook'\''s $$HOME `x` "y"'"#
+        r#"make task-add F='9001' KIND='local/tooling' PRIORITY='<first, last: reason, or no>' BLOCKING='1' RESEARCH='physical' LANDS_CODE='<what code, or none>' DOCS_MINUTES='<whole minutes>' TYPE='<what the work is on>' SORT='<the sort of work>' BENEFIT_OK='nobody has counted it' PERF='1' BUGFIX='1' DETECTION='1' TITLE='a hook'\''s $$HOME `x` "y"'"#
     );
 }
 
@@ -170,7 +170,7 @@ fn a_docs_task_and_a_speed_up_are_told_all_too() {
     let (_dir, root) = laid("asks-forms");
     let nine = ["9001"];
     let docs = by_hand(&root, &nine, "a page", &[("TASK_KIND", "docs/tooling")]);
-    assert_eq!(last(&docs), "make task-add F='9001' KIND='docs/tooling' PRIORITY='<first, last: reason, or no>' RESEARCH='<sources, physical or rendering>' FIGURES='<each figure and its method>' POPULATION='<what is counted>' BEFORE='<what it must run before>' TITLE='a page'");
+    assert_eq!(last(&docs), "make task-add F='9001' KIND='docs/tooling' PRIORITY='<first, last: reason, or no>' RESEARCH='<sources, physical or rendering>' TYPE='<what the work is on>' SORT='<the sort of work>' FIGURES='<each figure and its method>' POPULATION='<what is counted>' BEFORE='<what it must run before>' TITLE='a page'");
     let speed = by_hand(&root, &nine, "a page", &[("TASK_KIND", "speed/tooling")]);
     for place in ["BLOCKING='<", "BENEFIT='<", "LANDS_CODE='<"] {
         assert!(last(&speed).contains(place), "{}", speed.stderr);
@@ -183,7 +183,8 @@ fn a_docs_task_and_a_speed_up_are_told_all_too() {
         ("TASK_POPULATION", "b"),
         ("TASK_BEFORE", "c"),
     ];
-    let twice = [&twice[..], &checked].concat();
+    let typed = [("TASK_TYPE", "Lane"), ("TASK_SORT", "changed")];
+    let twice = [&twice[..], &checked, &typed].concat();
     let title = "[regresses: T01] a page";
     let wrong = by_hand(&root, &nine, title, &twice);
     assert!(

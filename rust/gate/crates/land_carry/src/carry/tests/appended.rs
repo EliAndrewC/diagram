@@ -75,7 +75,10 @@ fn every_row_once() -> Vec<String> {
 #[test]
 fn a_criss_cross_of_two_appended_rulings_merges_clean() {
     // with no `specs/**/rulings/*.jsonl merge=union` line the first merge stops on the file
-    let (outcomes, rows) = criss_cross("appended-rulings", "specs/485-x/rulings/red-gate.jsonl");
+    let (outcomes, rows) = criss_cross(
+        "appended-rulings",
+        "specs/open/features/485-x/rulings/red-gate.jsonl",
+    );
     assert_eq!(outcomes, [true, true, true]);
     assert_eq!(rows, every_row_once());
 }
@@ -83,7 +86,10 @@ fn a_criss_cross_of_two_appended_rulings_merges_clean() {
 // Asserts LOG_ENTRY_IN_ITS_OWN_FILE.committed_log_merges_by_union.
 #[test]
 fn a_criss_cross_of_two_appended_carries_merges_clean() {
-    let (outcomes, rows) = criss_cross("appended-carries", "specs/405-x/claims-carried.jsonl");
+    let (outcomes, rows) = criss_cross(
+        "appended-carries",
+        "specs/open/features/405-x/claims-carried.jsonl",
+    );
     assert_eq!(outcomes, [true, true, true]);
     assert_eq!(rows, every_row_once());
 }

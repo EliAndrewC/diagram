@@ -7,7 +7,7 @@ fn small_tasks_of_one_crate_are_offered_one_at_a_time() {
     let (_dir, clone) = world("single", "");
     answered(&clone);
     put(
-        &clone.join("specs/461-landing-lane/tasks.md"),
+        &clone.join("specs/open/features/461-landing-lane/tasks.md"),
         "- [ ] T1 [perf] [benefit: 9 min/day, GUESS] a cut in rust/guard/shared/queue/src/builder_queue/policy.rs\n\
          - [ ] T2 [perf] [benefit: 8 min/day, GUESS] a constant of rust/guard/shared/text/src/builder_pool.rs\n",
     );

@@ -23,11 +23,11 @@ fn the_bundle_s_own_files_are_named_apart_from_another_task_s_and_no_task_s() {
         "b.md",
         "both.md",
         "gen.svg",
-        "specs/461-x/plan.md",
+        "specs/open/features/461-x/plan.md",
         // a rolled-over part of the plan, sectioned as plan.md is
-        "specs/461-x/plan/01-t1.md",
+        "specs/open/features/461-x/plan/01-t1.md",
         // ...and of the open tasks, as tasks.md is
-        "specs/461-x/tasks/01-t1.md",
+        "specs/open/features/461-x/tasks/01-t1.md",
         "c.md",
         "twice.md",
     ];
@@ -39,9 +39,9 @@ fn the_bundle_s_own_files_are_named_apart_from_another_task_s_and_no_task_s() {
         // a bundle of two: T3's line is the bundle's too
         edit("c.md", "T3"),
         // the bundle's line in a sectioned file: no one's
-        edit("specs/461-x/plan.md", "T1"),
-        edit("specs/461-x/plan/01-t1.md", "T1"),
-        edit("specs/461-x/tasks/01-t1.md", "T1"),
+        edit("specs/open/features/461-x/plan.md", "T1"),
+        edit("specs/open/features/461-x/plan/01-t1.md", "T1"),
+        edit("specs/open/features/461-x/tasks/01-t1.md", "T1"),
         edit("twice.md", "T2"),
     ]
     .concat();

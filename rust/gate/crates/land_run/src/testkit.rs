@@ -233,7 +233,7 @@ pub fn push_call(fx: &Fx) -> String {
 
 // The feature's report committed, and `after` done once the first pass has asked everything (its last call's stub).
 pub fn after_first_pass(fx: &Fx, after: impl Fn() + 'static) {
-    fx.in_delta("specs/449-x/report.md", "# r\n");
+    fx.in_delta("specs/open/features/449-x/report.md", "# r\n");
     fx.acts(&push_call(fx), after);
 }
 
@@ -282,8 +282,8 @@ fn files() -> &'static Path {
         quiet_census();
         let dir = l7r_os::tempdir::beside_binary("land-files");
         let root = dir.join("repo");
-        put(&root, "specs/449-x/tasks.md", TASKS);
-        put(&root, "specs/449-x/plan.md", PLAN);
+        put(&root, "specs/open/features/449-x/tasks.md", TASKS);
+        put(&root, "specs/open/features/449-x/plan.md", PLAN);
         put(
             &root,
             ".tooling/logs/review-ledger/2026-11.md",
@@ -375,7 +375,7 @@ fn laid(name: &str) -> PathBuf {
 fn reviewed(root: &Path) {
     let review =
         format!("{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n");
-    l7r_records::features::testkit::review(&root.join("specs/449-x"), review);
+    l7r_records::features::testkit::review(&root.join("specs/open/features/449-x"), review);
 }
 
 // `from` copied to `to`: an executable hard-linked, never written, so no test's spawn can inherit it open for writing ("Text file

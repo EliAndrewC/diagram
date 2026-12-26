@@ -4,18 +4,22 @@
 
 use l7r_gate_core::ci::fixtures::put;
 
+use super::env_of;
 use super::{landed, quick_repo, words};
-use crate::tests::env_of;
 
 // Asserts FEATURE_TASK_CAP.closed_takes_none.
 #[test]
 fn a_task_filed_into_a_closed_feature_is_refused_its_successors_named() {
     let (_dir, root) = quick_repo("task-add-closed");
-    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
-    put(&root, "specs/9001-x/plan.md", "");
     put(
         &root,
-        "specs/9001-x/spec.md",
+        "specs/open/features/9001-x/tasks.md",
+        "- [x] T01 done\n",
+    );
+    put(&root, "specs/open/features/9001-x/plan.md", "");
+    put(
+        &root,
+        "specs/open/features/9001-x/spec.md",
         "# X\n\n**Status**: Done 2026-12-04 - every task ticked or moved\n**Successors**: 9002\n",
     );
     landed(&root);
@@ -28,7 +32,7 @@ fn a_task_filed_into_a_closed_feature_is_refused_its_successors_named() {
     // none named: one claimed and recorded first
     put(
         &root,
-        "specs/9001-x/spec.md",
+        "specs/open/features/9001-x/spec.md",
         "# X\n\n**Status**: Superseded by 9002\n",
     );
     let said = add("a late finding");
@@ -36,7 +40,7 @@ fn a_task_filed_into_a_closed_feature_is_refused_its_successors_named() {
     // an open feature's filing is kept and says nothing of it
     put(
         &root,
-        "specs/9001-x/spec.md",
+        "specs/open/features/9001-x/spec.md",
         "# X\n\n**Status**: Open - reopened for T02\n",
     );
     let said = add("another");

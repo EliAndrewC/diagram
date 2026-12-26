@@ -559,7 +559,9 @@ pub fn cli(args: &[String]) -> Reply {
     };
     let clone = std::fs::canonicalize(clone_given).unwrap_or_else(|_| PathBuf::from(clone_given));
     let Some(dir) = feature_dir(&clone, feature) else {
-        return refused(&format!("no feature {feature} stands in either layout"));
+        return refused(&format!(
+            "no feature {feature} stands in specs/, open or closed"
+        ));
     };
     let name = dir
         .file_name()

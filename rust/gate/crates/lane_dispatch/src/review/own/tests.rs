@@ -37,8 +37,8 @@ fn tree(tag: &str) -> Told {
 
 // That feature committed in the repository `dir`.
 fn featured(dir: &Path) {
-    put(dir, "specs/461-x/tasks.md", TASKS);
-    put(dir, "specs/461-x/plan.md", "## T01 a\n");
+    put(dir, "specs/open/features/461-x/tasks.md", TASKS);
+    put(dir, "specs/open/features/461-x/plan.md", "## T01 a\n");
     git(dir, &["add", "-A"]);
     git(dir, &["commit", "-qm", "the feature"]);
 }
@@ -65,13 +65,13 @@ fn file_box(
     title: &str,
     _: &[String],
 ) -> Result<crate::review::Filed, crate::review::Refused> {
-    let tasks = tree.join("specs/461-x/tasks.md");
+    let tasks = tree.join("specs/open/features/461-x/tasks.md");
     let text = std::fs::read_to_string(&tasks).unwrap();
     let boxed = text.replace(
         "- [ ] GM review",
         &format!("- [ ] T09 {title}\n- [ ] GM review"),
     );
-    let plan = tree.join("specs/461-x/plan.md");
+    let plan = tree.join("specs/open/features/461-x/plan.md");
     let text = std::fs::read_to_string(&plan).unwrap();
     let section = format!("{text}\n## T09 its section\n");
     Ok(crate::review::Filed {
@@ -94,7 +94,7 @@ fn committed_alone(dir: &Path) {
     // the session's own edit of the same tasks.md, uncommitted, two lines above the carry's box
     put(
         dir,
-        "specs/461-x/tasks.md",
+        "specs/open/features/461-x/tasks.md",
         &TASKS.replace("T01 a", "T01 a, edited"),
     );
     let (said, code) =
@@ -104,11 +104,14 @@ fn committed_alone(dir: &Path) {
     let line = "  committed alone on the tree's HEAD as ";
     let ok = said.contains(line) && said.contains("make file-staged COMMITTED=1");
     assert!(ok, "{said}");
-    let head = git(dir, &["show", "HEAD:specs/461-x/tasks.md"]);
+    let head = git(dir, &["show", "HEAD:specs/open/features/461-x/tasks.md"]);
     let ok = head.contains("- [ ] T09 the tier review of batch lane-125: finding f2");
     assert!(ok, "{head}");
     assert!(head.contains("- [ ] T01 a\n"), "{head}");
-    assert!(git(dir, &["show", "HEAD:specs/461-x/plan.md"]).contains("## T09 its section"));
+    assert!(
+        git(dir, &["show", "HEAD:specs/open/features/461-x/plan.md"])
+            .contains("## T09 its section")
+    );
     let subject = git(dir, &["log", "-1", "--format=%s"]);
     let ok = subject.contains("the fix-up fff999's carried findings filed as 461 T09 (468 T117)");
     assert!(ok, "{subject}");
@@ -128,7 +131,7 @@ fn a_filing_that_does_not_lay_on_head_is_left_written_and_said() {
     // the session rewrote the line the carry's box goes beside
     put(
         &dir,
-        "specs/461-x/tasks.md",
+        "specs/open/features/461-x/tasks.md",
         &TASKS.replace("GM review", "GM review, moved"),
     );
     let file = |t: &Path, _: &str, _: &str, _: &[String]| {
@@ -136,7 +139,7 @@ fn a_filing_that_does_not_lay_on_head_is_left_written_and_said() {
         Ok(crate::review::Filed {
             id: "T09".to_owned(),
             wrote: Wrote {
-                moved: vec![change(&t.join("specs/461-x/tasks.md"), kept)],
+                moved: vec![change(&t.join("specs/open/features/461-x/tasks.md"), kept)],
             },
         })
     };
@@ -144,7 +147,7 @@ fn a_filing_that_does_not_lay_on_head_is_left_written_and_said() {
         super::super::fixed((&common, &dir), "u", "lane-125", "fff999", &check, &file).unwrap();
     assert_eq!(code, 1, "{said}");
     let line =
-        "  NOT committed (specs/461-x/tasks.md: its lines do not lay cleanly onto HEAD's text";
+        "  NOT committed (specs/open/features/461-x/tasks.md: its lines do not lay cleanly onto HEAD's text";
     let ok = said.contains(line) && said.contains("make file-staged MSG=");
     assert!(ok, "{said}");
     assert_eq!(git(&dir, &["rev-parse", "HEAD"]), before);
@@ -164,7 +167,11 @@ fn a_finding_a_task_line_already_carries_is_named_and_deferred_never_filed_again
     let dir = tree("carry-named");
     let line =
         "- [ ] T116 measure T106's after-figure once it runs on main (lane-125 review f2, scope)\n";
-    put(&dir, "specs/461-x/tasks.md", &format!("{TASKS}{line}"));
+    put(
+        &dir,
+        "specs/open/features/461-x/tasks.md",
+        &format!("{TASKS}{line}"),
+    );
     let head = git(&dir, &["rev-parse", "HEAD"]);
     // the filer, were it asked, would file T09: said beside the name, which it is not
     let (said, code) = super::super::fixed(
@@ -201,7 +208,7 @@ fn a_file_astray_commits_nothing_and_none_written_commits_nothing() {
         after: Some("x\n".to_owned()),
     };
     wrote.moved(&dir, new(elsewhere.join("tasks.md")));
-    let tasks = dir.join("specs/461-x/tasks.md");
+    let tasks = dir.join("specs/open/features/461-x/tasks.md");
     wrote.moved(&elsewhere.join("nowhere"), new(tasks));
     let why = super::commit(&dir, &wrote, "m").unwrap_err();
     let ok = why.contains("tasks.md is not under the top of ") && why.contains("; ");
@@ -222,8 +229,11 @@ fn each_git_step_that_fails_is_said_never_committed() {
     let why = super::merged(&nowhere, "a", "b", "c").unwrap_err();
     assert!(why.contains("no/such/dir"), "{why}");
     let gitdir = dir.join(".git");
-    let blob = git(&dir, &["rev-parse", "HEAD:specs/461-x/tasks.md"]);
-    let blobs = [("specs/461-x/tasks.md", Some(blob))];
+    let blob = git(
+        &dir,
+        &["rev-parse", "HEAD:specs/open/features/461-x/tasks.md"],
+    );
+    let blobs = [("specs/open/features/461-x/tasks.md", Some(blob))];
     // a parent that is no commit (HEAD's tree): commit-tree refuses it
     let tree = git(&dir, &["rev-parse", "HEAD^{tree}"]);
     let why = super::on_head(&dir, &gitdir, &tree, &blobs, "m").unwrap_err();
@@ -250,12 +260,12 @@ fn a_carry_inserted_beside_the_session_s_own_uncommitted_lines_is_committed_alon
     let own_box = "- [ ] T08 the session's own\n";
     put(
         &dir,
-        "specs/461-x/tasks.md",
+        "specs/open/features/461-x/tasks.md",
         &TASKS.replace("- [ ] GM review", &format!("{own_box}- [ ] GM review")),
     );
     put(
         &dir,
-        "specs/461-x/plan.md",
+        "specs/open/features/461-x/plan.md",
         "## T01 a\n\n## T08 the session's\n",
     );
     let (said, code) = super::super::fixed(
@@ -270,12 +280,12 @@ fn a_carry_inserted_beside_the_session_s_own_uncommitted_lines_is_committed_alon
     assert_eq!(code, 0, "{said}");
     let ok = said.contains("  committed alone on the tree's HEAD as ");
     assert!(ok, "{said}");
-    let head = git(&dir, &["show", "HEAD:specs/461-x/tasks.md"]);
+    let head = git(&dir, &["show", "HEAD:specs/open/features/461-x/tasks.md"]);
     let want = "- [ ] T01 a\n- [ ] T02 b\n- [ ] T09 the tier review of batch lane-125: finding f2";
     let ok = head.starts_with(want) && head.ends_with("\n- [ ] GM review");
     assert!(ok, "{head}");
     assert!(!head.contains("T08"), "{head}");
-    let plan = git(&dir, &["show", "HEAD:specs/461-x/plan.md"]);
+    let plan = git(&dir, &["show", "HEAD:specs/open/features/461-x/plan.md"]);
     assert_eq!(plan, "## T01 a\n\n## T09 its section");
     // the session's lines stay in the tree, uncommitted, beside the carry's
     let left = git(&dir, &["diff", "HEAD", "--", "specs"]);
@@ -296,8 +306,12 @@ fn another_writer_s_edits_made_while_the_carry_files_stay_out_of_its_commit() {
         let tasks = TASKS
             .replace("T01 a", "T01 a, edited")
             .replace("- [ ] T02 b\n", "");
-        put(t, "specs/461-x/tasks.md", &tasks);
-        put(t, "specs/461-x/plan.md", "## T01 a\n\n- a history line\n");
+        put(t, "specs/open/features/461-x/tasks.md", &tasks);
+        put(
+            t,
+            "specs/open/features/461-x/plan.md",
+            "## T01 a\n\n- a history line\n",
+        );
         file_box(t, feature, title, &[])
     };
     let (said, code) =
@@ -305,11 +319,11 @@ fn another_writer_s_edits_made_while_the_carry_files_stay_out_of_its_commit() {
     assert_eq!(code, 0, "{said}");
     let committed = said.contains("  committed alone on the tree's HEAD as ");
     assert!(committed, "{said}");
-    let head = git(&dir, &["show", "HEAD:specs/461-x/tasks.md"]);
+    let head = git(&dir, &["show", "HEAD:specs/open/features/461-x/tasks.md"]);
     let want = "- [ ] T01 a\n- [ ] T02 b\n- [ ] T09 the tier review of batch lane-125: finding f2";
     let ok = head.starts_with(want) && head.ends_with("\n- [ ] GM review");
     assert!(ok, "{head}");
-    let plan = git(&dir, &["show", "HEAD:specs/461-x/plan.md"]);
+    let plan = git(&dir, &["show", "HEAD:specs/open/features/461-x/plan.md"]);
     assert_eq!(plan, "## T01 a\n\n## T09 its section");
     // the other writer's edits stay in the tree, uncommitted
     let left = git(&dir, &["diff", "HEAD", "--", "specs"]);
@@ -356,10 +370,14 @@ fn what_the_filing_s_archive_step_moved_is_committed_with_it() {
     let dir = tree("carry-own-archived");
     put(
         &dir,
-        "specs/461-x/tasks.md",
+        "specs/open/features/461-x/tasks.md",
         &format!("{TASKS}- [x] T03 done\n"),
     );
-    put(&dir, "specs/461-x/archive/flat.md", "folded\n");
+    put(
+        &dir,
+        "specs/open/features/461-x/archive/flat.md",
+        "folded\n",
+    );
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "a ticked box, a flat record"]);
     // the session's own edit of the same tasks.md, uncommitted
@@ -367,9 +385,9 @@ fn what_the_filing_s_archive_step_moved_is_committed_with_it() {
         "{}- [x] T03 done\n",
         TASKS.replace("T01 a", "T01 a, edited")
     );
-    put(&dir, "specs/461-x/tasks.md", &edited);
+    put(&dir, "specs/open/features/461-x/tasks.md", &edited);
     let file = |t: &Path, feature: &str, title: &str, _: &[String]| {
-        let d = t.join("specs/461-x");
+        let d = t.join("specs/open/features/461-x");
         let (tasks, done, flat) = (
             d.join("tasks.md"),
             d.join("tasks-done.md"),
@@ -406,11 +424,14 @@ fn what_the_filing_s_archive_step_moved_is_committed_with_it() {
     assert_eq!(code, 0, "{said}");
     let ok = said.contains("  committed alone on the tree's HEAD as ");
     assert!(ok, "{said}");
-    let head = git(&dir, &["show", "HEAD:specs/461-x/tasks.md"]);
+    let head = git(&dir, &["show", "HEAD:specs/open/features/461-x/tasks.md"]);
     let want = "- [ ] T01 a\n- [ ] T02 b\n- [ ] T09 the tier review of batch lane-125: finding f2";
     assert!(head.starts_with(want) && !head.contains("T03"), "{head}");
     assert_eq!(
-        git(&dir, &["show", "HEAD:specs/461-x/tasks-done.md"]),
+        git(
+            &dir,
+            &["show", "HEAD:specs/open/features/461-x/tasks-done.md"]
+        ),
         "- [x] T03 done"
     );
     let tracked = git(
@@ -420,7 +441,7 @@ fn what_the_filing_s_archive_step_moved_is_committed_with_it() {
     assert!(!tracked.contains("flat.md"), "{tracked}");
     // the session's edit alone stays in the tree, uncommitted, and the index follows HEAD
     let left = git(&dir, &["status", "--porcelain", "--", "specs"]);
-    assert_eq!(left, "M specs/461-x/tasks.md");
+    assert_eq!(left, "M specs/open/features/461-x/tasks.md");
     let diff = git(&dir, &["diff", "HEAD", "--", "specs"]);
     let ok = diff.contains("+- [ ] T01 a, edited") && !diff.contains("T03");
     assert!(ok, "{diff}");
@@ -432,7 +453,7 @@ fn what_the_filing_s_archive_step_moved_is_committed_with_it() {
 fn a_move_that_does_not_lay_or_lies_astray_commits_nothing() {
     let dir = tree("carry-own-move-clash");
     let head = git(&dir, &["rev-parse", "HEAD"]);
-    let tasks = dir.join("specs/461-x/tasks.md");
+    let tasks = dir.join("specs/open/features/461-x/tasks.md");
     let mut wrote = super::Wrote::default();
     let rewrite = |path| Moved {
         path,
@@ -443,7 +464,7 @@ fn a_move_that_does_not_lay_or_lies_astray_commits_nothing() {
     wrote.moved(&dir, rewrite(tasks.clone()));
     wrote.moved(&dir, rewrite(tasks));
     let why = super::commit(&dir, &wrote, "m").unwrap_err();
-    let ok = why.starts_with("specs/461-x/tasks.md: its lines do not lay cleanly");
+    let ok = why.starts_with("specs/open/features/461-x/tasks.md: its lines do not lay cleanly");
     assert!(ok, "{why}");
     let mut wrote = super::Wrote::default();
     wrote.moved(
@@ -465,7 +486,7 @@ fn a_refused_filing_s_archive_moves_are_committed_all_the_same() {
     let dir = tree("carry-own-refused");
     put(
         &dir,
-        "specs/461-x/tasks.md",
+        "specs/open/features/461-x/tasks.md",
         &format!("{TASKS}- [x] T03 done\n"),
     );
     git(&dir, &["add", "-A"]);
@@ -475,7 +496,7 @@ fn a_refused_filing_s_archive_moves_are_committed_all_the_same() {
                 _: &str,
                 _: &[String]|
      -> Result<crate::review::Filed, crate::review::Refused> {
-        let d = t.join("specs/461-x");
+        let d = t.join("specs/open/features/461-x");
         let (tasks, done) = (d.join("tasks.md"), d.join("tasks-done.md"));
         let before = std::fs::read_to_string(&tasks).unwrap();
         let after = before.replace("- [x] T03 done\n", "");
@@ -505,11 +526,14 @@ fn a_refused_filing_s_archive_moves_are_committed_all_the_same() {
     let ok = said.contains("  committed alone on the tree's HEAD as ");
     assert!(ok, "{said}");
     assert_eq!(
-        git(&dir, &["show", "HEAD:specs/461-x/tasks.md"]),
+        git(&dir, &["show", "HEAD:specs/open/features/461-x/tasks.md"]),
         TASKS.trim_end()
     );
     assert_eq!(
-        git(&dir, &["show", "HEAD:specs/461-x/tasks-done.md"]),
+        git(
+            &dir,
+            &["show", "HEAD:specs/open/features/461-x/tasks-done.md"]
+        ),
         "- [x] T03 done"
     );
     assert_eq!(git(&dir, &["status", "--porcelain", "--", "specs"]), "");

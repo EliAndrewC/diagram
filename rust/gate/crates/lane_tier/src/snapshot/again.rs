@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::program::answering;
 use l7r_gate_land_base::branches::STAGING;
 use l7r_os::tool::{ask, Said};
-use l7r_records::features::lookup::{home, At, Kind};
+use l7r_records::features::lookup::{home, Kind};
 use l7r_text::layout::Layout;
 use serde_json::{json, Value};
 
@@ -306,7 +306,7 @@ fn open_task(tree: &Path, (krate, name): &Test) -> Option<String> {
 
 // The open standalone task on `staging` whose header holds the line `header`.
 pub(super) fn open_with(tree: &Path, header: &str) -> Option<String> {
-    let dir = home(At::Tree(tree), Kind::Standalone).ok()?;
+    let dir = home(Kind::Standalone);
     let found = git(tree, &["grep", "-F", header, STAGING, "--", &dir])?;
     // `<branch>:<path>:<line>`, the header's whole line: the name of one test may open another's
     let whole = format!(":{header}");
@@ -385,7 +385,7 @@ fn swept(common: &Path) {
         return;
     }
     let tree = Layout::from_common(common).coordinator();
-    let dir = home(At::Tree(&tree), Kind::Standalone).unwrap_or_default();
+    let dir = home(Kind::Standalone);
     let within = format!("{dir}/");
     let Some(open) = git(&tree, &["ls-tree", "--name-only", STAGING, &within]) else {
         return;

@@ -10,7 +10,7 @@ use crate::held::bare as repo;
 
 use super::super::{held, newly};
 
-const DIR: &str = "specs/451-x";
+const DIR: &str = "specs/open/features/451-x";
 // The record's pages, apart from the names below: the pointer check reads this source too, and none of them is a page of this tree.
 const PAGES: &str = "research/questions";
 const SPEC: &str = "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
@@ -91,8 +91,10 @@ fn a_spec_lint_finding_and_a_pointer_are_held_each_named() {
     );
     let said = why(&root, &tip, &to);
     for part in [
-        "specs/451-x/tasks.md:5: task id T9 is taken",
-        &format!("specs/451-x/plan.md:4: `{PAGES}/0002-gone.html` - no such question file"),
+        "specs/open/features/451-x/tasks.md:5: task id T9 is taken",
+        &format!(
+            "specs/open/features/451-x/plan.md:4: `{PAGES}/0002-gone.html` - no such question file"
+        ),
     ] {
         assert!(said.contains(part), "{part}\n{said}");
     }

@@ -25,7 +25,7 @@ fn spend(h: &Held) {
         std::fs::write(aside, format!("STATE: attempt {n}, {} tests red\n", 9 - n)).unwrap();
     }
     std::fs::write(h.tree.join("parser.rs"), "fn parse() {}\n").unwrap();
-    let specs = h.tree.join("specs/477-lane");
+    let specs = h.tree.join("specs/open/features/477-lane");
     std::fs::create_dir_all(&specs).unwrap();
     std::fs::write(specs.join("tasks.md"), "- [ ] T15 another\n").unwrap();
     // T16's line in a part its tasks rolled over into, read beside tasks.md
@@ -482,8 +482,8 @@ fn a_bundle_says_the_line_of_a_task_with_a_file_of_its_own() {
 #[test]
 fn a_bundle_says_a_line_it_cannot_find_and_why_the_runner_ended_an_attempt() {
     let h = spent("t98-no-line");
-    std::fs::remove_dir_all(h.tree.join("specs/477-lane")).unwrap();
-    let other = h.tree.join("specs/468-lane");
+    std::fs::remove_dir_all(h.tree.join("specs/open/features/477-lane")).unwrap();
+    let other = h.tree.join("specs/open/features/468-lane");
     std::fs::create_dir_all(&other).unwrap();
     std::fs::write(other.join("tasks.md"), "- [ ] T16 another feature's\n").unwrap();
     let mv = json!({"move": crate::dispatch::reap::REAP, "agent_log": "/a/1.log", "why": "its run ended"});

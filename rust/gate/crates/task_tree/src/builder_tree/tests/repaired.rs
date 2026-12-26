@@ -130,7 +130,7 @@ fn a_repair_outside_staged_is_handed_out_at_its_start_as_before() {
 // ejected changes and `staging`'s tip.
 fn ejected_then_moved(root: &Path, script: bool, then: bool) -> (Vec<String>, String) {
     git(root, &["update-ref", MAIN, "HEAD"]);
-    put(root, "specs/9001-x/plan.md", "change\n");
+    put(root, "specs/open/features/9001-x/plan.md", "change\n");
     commit(root, "scripts/n.py", "n = 1\n");
     let mut ejected = vec![git(root, &["rev-parse", "HEAD"])];
     if then {
@@ -144,7 +144,7 @@ fn ejected_then_moved(root: &Path, script: bool, then: bool) -> (Vec<String>, St
     if script {
         put(root, "scripts/n.py", "n = 2\n");
     }
-    commit(root, "specs/9001-x/plan.md", "later\n");
+    commit(root, "specs/open/features/9001-x/plan.md", "later\n");
     let staging = git(root, &["rev-parse", "HEAD"]);
     git(root, &["update-ref", STAGING, &staging]);
     git(root, &["reset", "-q", "--hard", MAIN]);
@@ -191,7 +191,7 @@ fn a_staged_repair_whose_change_conflicts_is_handed_out_with_what_no_rule_resolv
         "scripts/n.py"
     );
     assert_eq!(
-        std::fs::read_to_string(tree.join("specs/9001-x/plan.md")).unwrap(),
+        std::fs::read_to_string(tree.join("specs/open/features/9001-x/plan.md")).unwrap(),
         "change\n"
     );
     assert!(

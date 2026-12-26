@@ -107,11 +107,11 @@ fn an_arbiter_s_repair_reads_its_ruling_and_the_red_attempts() {
     let r = Repair {
         attempt: "ask:lane-461-T13".to_owned(),
         clone: "/c".to_owned(),
-        ruling: "specs/461-x/arbiter.jsonl line 4".to_owned(),
+        ruling: "specs/open/features/461-x/arbiter.jsonl line 4".to_owned(),
         attempts: strings(&["/c/.git/a/1.log", "/c/.git/a/2.log", "/c/.git/b/3.log"]),
         ..repair("fix", "arbiter", &["continue: fix the test"])
     };
-    assert_eq!(r.read(), "the ruling of ask:lane-461-T13 and the red attempts, in /c: specs/461-x/arbiter.jsonl line 4, .git/a/1.log 2.log .git/b/3.log");
+    assert_eq!(r.read(), "the ruling of ask:lane-461-T13 and the red attempts, in /c: specs/open/features/461-x/arbiter.jsonl line 4, .git/a/1.log 2.log .git/b/3.log");
 }
 
 #[test]

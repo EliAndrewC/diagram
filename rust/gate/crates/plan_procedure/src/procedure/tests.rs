@@ -21,7 +21,7 @@ fn quiet_census() {
 
 // The feature `name` under `root`: two open tasks, its request, and `plan` its plan.md where given.
 pub(super) fn feature_at(root: &Path, plan: Option<&str>, name: &str) -> PathBuf {
-    let dir = root.join("specs").join(name);
+    let dir = root.join("specs/open/features").join(name);
     std::fs::create_dir_all(&dir).unwrap();
     let tasks = "# Tasks\n\n- [ ] T01 plan review\n- [ ] T02 build it\n";
     std::fs::write(dir.join("tasks.md"), tasks).unwrap();

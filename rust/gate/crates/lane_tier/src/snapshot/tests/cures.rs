@@ -8,7 +8,10 @@ use super::*;
 // The blocking hand-in: `uses.txt`, red without the `mod.txt` of the change it was built on, and `files`.
 pub(super) fn cure(w: &World, files: &[(&str, &str)], built_on: &[&String]) -> String {
     let tasks = format!("{BLOCKING}\n");
-    let mut all = vec![("specs/77-x/tasks.md", tasks.as_str()), ("uses.txt", "u\n")];
+    let mut all = vec![
+        ("specs/open/features/77-x/tasks.md", tasks.as_str()),
+        ("uses.txt", "u\n"),
+    ];
     all.extend(files);
     let on: Vec<String> = built_on.iter().map(|c| (*c).clone()).collect();
     hand(w, "T01", &all, &on)

@@ -368,7 +368,7 @@ fn a_builders_edit_is_landed_by_the_main_sessions_landing_of_its_task() {
 fn a_plan_or_document_edit_is_not_code_and_no_edit_says_nothing() {
     assert!(decide_said(&[], "a1").is_none());
     for p in [
-        "/c/specs/451-x/plan.md",
+        "/c/specs/open/features/451-x/plan.md",
         "/c/docs/guards.md",
         "/c/.git/l7r-handoffs/T55-a1.md",
         "/tmp/x.rs",

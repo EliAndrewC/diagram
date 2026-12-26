@@ -90,8 +90,11 @@ fn anything_but_what_it_writes_is_read_as_nothing() {
 #[test]
 fn a_save_keeps_what_another_process_wrote_and_a_failed_write_leaves_nothing() {
     let dir = scratch("plan-index-save");
-    let path = file(&dir, "specs/1-x/100%.md");
-    assert_eq!(path, dir.join("plan-index/specs%2F1-x%2F100%25.md.idx"));
+    let path = file(&dir, "specs/open/features/1-x/100%.md");
+    assert_eq!(
+        path,
+        dir.join("plan-index/specs%2Fopen%2Ffeatures%2F1-x%2F100%25.md.idx")
+    );
     let mut theirs = Index::default();
     theirs.add("c0", &version("## Q\n"));
     theirs.add("c1", &version(ONE));

@@ -282,7 +282,7 @@ fn a_push_s_bypass_record_holds_what_the_push_held_at_its_review_tier() {
     assert_eq!(
         held(Some("lane-1")),
         vec![
-            serde_json::json!({"feature": "specs/001-a", "rule": "plan-review-missing", "blocks": []})
+            serde_json::json!({"feature": "specs/open/features/001-a", "rule": "plan-review-missing", "blocks": []})
         ]
     );
 }

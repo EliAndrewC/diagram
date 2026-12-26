@@ -56,7 +56,7 @@ fn a_pick_head_holds_already_is_skipped() {
 // appended side is taken, and its rule said.
 #[test]
 fn a_carried_checks_brief_both_sides_added_takes_the_appended_side() {
-    const BRIEF: &str = "specs/451-x/briefs/c8-checks.md";
+    const BRIEF: &str = "specs/open/features/451-x/briefs/c8-checks.md";
     let (_dir, root, builder) = trees("pick-brief");
     commit(&builder, "appended", &[(BRIEF, "# checks\n- a check\n")]);
     commit(&root, "the stub", &[(BRIEF, "# checks\n")]);

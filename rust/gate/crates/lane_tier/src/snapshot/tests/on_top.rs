@@ -18,7 +18,7 @@ const OTHER_RACE: &str = "scripts/hooks/lib/other.sh";
 fn world(tag: &str) -> World {
     let w = World::new(tag);
     commit(&w.root, "Makefile", ASK);
-    commit(&w.root, "specs/494-x/spec.md", "spec\n");
+    commit(&w.root, "specs/open/features/494-x/spec.md", "spec\n");
     for r in [STAGING, DEVELOP, MAIN] {
         git(&w.root, &["update-ref", r, "HEAD"]);
     }

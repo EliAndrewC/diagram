@@ -438,7 +438,7 @@ fn another_feature_s_start_holds_the_number_while_its_task_is_open_whatever_its_
     let base = TempDir::new("guard-sweep-open-elsewhere");
     let git = base.join("clone/.git");
     std::fs::create_dir_all(&git).unwrap();
-    let specs = base.join("clone/specs");
+    let specs = base.join("clone/specs/open/features");
     for (dir, text) in [
         (
             "417-seeds",
@@ -479,7 +479,7 @@ fn every_open_number_of_another_feature_holds_whether_started_or_not() {
     let base = TempDir::new("guard-sweep-open-unstarted");
     let git = base.join("clone/.git");
     std::fs::create_dir_all(&git).unwrap();
-    let specs = base.join("clone/specs");
+    let specs = base.join("clone/specs/open/features");
     for (dir, file, text) in [
         // 451: its moved boxes ticked in tasks-done.md, one open of its own
         (
@@ -655,7 +655,7 @@ fn in_the_develop_branch_layout_the_open_boxes_are_the_coordinator_s() {
         (base.join("diagram"), "- [x] T163 done\n"),
         (coordinator.clone(), "- [ ] T163 open\n"),
     ] {
-        let dir = tree.join("specs/417-seeds");
+        let dir = tree.join("specs/open/features/417-seeds");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("tasks.md"), text).unwrap();
     }

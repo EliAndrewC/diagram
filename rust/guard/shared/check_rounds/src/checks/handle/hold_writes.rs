@@ -29,8 +29,8 @@ fn inode(root: &Path) -> [u64; 2] {
 fn held(tag: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
     l7r_os::log::quiet();
     let root = clone_at(tag);
-    std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
-    std::fs::write(root.join("specs/900-a/plan.md"), PLAN).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/900-a")).unwrap();
+    std::fs::write(root.join("specs/open/features/900-a/plan.md"), PLAN).unwrap();
     let hold = json!({"feature": "900-a", "task": "T01", "blocks": [], "t": 1000.0, "state": "running", "aid": "agh",
         "root": root.to_string_lossy()});
     save(&holds_file(&root), &json!({"plan_holds": {"h": hold}})).unwrap();
@@ -44,7 +44,7 @@ fn bash(root: &Path, tid: &str) -> Value {
 }
 
 fn plan(root: &Path) -> String {
-    std::fs::read_to_string(root.join("specs/900-a/plan.md")).unwrap()
+    std::fs::read_to_string(root.join("specs/open/features/900-a/plan.md")).unwrap()
 }
 
 #[test]
@@ -108,20 +108,20 @@ fn a_command_that_overwrote_held_text_is_still_written_back() {
     let root = held("hold-restore");
     assert_eq!(handle("edit", &bash(&root, "a"), Some(1000.0)), "");
     std::fs::write(
-        root.join("specs/900-a/plan.md"),
+        root.join("specs/open/features/900-a/plan.md"),
         PLAN.replace("body long", "CHANGED"),
     )
     .unwrap();
     // another call begins while the first's change stands: it must not take the changed text as the held text
     assert_eq!(handle("edit", &bash(&root, "b"), Some(1000.0)), "");
     let msg = handle("after", &bash(&root, "a"), Some(1000.0));
-    assert!(msg.contains("T01's section of specs/900-a/plan.md"));
+    assert!(msg.contains("T01's section of specs/open/features/900-a/plan.md"));
     assert_eq!(plan(&root), PLAN);
     assert_eq!(handle("after", &bash(&root, "b"), Some(1000.0)), "");
     // a later call's change is written back too
     assert_eq!(handle("edit", &bash(&root, "c"), Some(1001.0)), "");
     std::fs::write(
-        root.join("specs/900-a/plan.md"),
+        root.join("specs/open/features/900-a/plan.md"),
         PLAN.replace("body long", "AGAIN"),
     )
     .unwrap();
@@ -141,12 +141,12 @@ fn a_hold_an_earlier_build_took_still_holds() {
     save(&state_file(&root), &old).unwrap();
     std::fs::remove_file(root.join(".git/plan-holds.json")).unwrap();
     std::fs::write(
-        root.join("specs/900-a/plan.md"),
+        root.join("specs/open/features/900-a/plan.md"),
         PLAN.replace("body long", "CHANGED"),
     )
     .unwrap();
     let msg = handle("after", &bash(&root, "a"), Some(1000.0));
-    assert!(msg.contains("T01's section of specs/900-a/plan.md"));
+    assert!(msg.contains("T01's section of specs/open/features/900-a/plan.md"));
     assert_eq!(plan(&root), PLAN);
 }
 
@@ -156,7 +156,7 @@ fn a_held_heading_gone_is_named_once_not_at_every_call() {
     let root = held("hold-gone");
     assert_eq!(handle("edit", &bash(&root, "a"), Some(1000.0)), "");
     let gone = PLAN.replace("## T01 x\n\nbody long enough to hold\n\n", "");
-    std::fs::write(root.join("specs/900-a/plan.md"), &gone).unwrap();
+    std::fs::write(root.join("specs/open/features/900-a/plan.md"), &gone).unwrap();
     let msg = handle("after", &bash(&root, "a"), Some(1000.0));
     assert!(msg.contains("NOTHING of it is written back"), "{msg}");
     assert_eq!(handle("edit", &bash(&root, "b"), Some(1000.0)), "");
@@ -257,7 +257,7 @@ fn a_running_hold_past_its_limit_is_purged() {
     let root = held("hold-purged");
     assert_eq!(handle("edit", &bash(&root, "a"), Some(1000.0)), "");
     let changed = PLAN.replace("body long", "CHANGED");
-    std::fs::write(root.join("specs/900-a/plan.md"), &changed).unwrap();
+    std::fs::write(root.join("specs/open/features/900-a/plan.md"), &changed).unwrap();
     assert_eq!(handle("edit", &bash(&root, "b"), Some(3000.0)), "");
     let s = load(&holds_file(&root));
     assert_eq!(s["plan_holds"], json!({}));
@@ -265,7 +265,7 @@ fn a_running_hold_past_its_limit_is_purged() {
     // a call begun under the hold ends after its purge: nothing is written back
     assert_eq!(handle("after", &bash(&root, "a"), Some(3000.0)), "");
     assert_eq!(plan(&root), changed);
-    let edit = json!({"cwd": root, "tool_name": "Edit", "tool_use_id": "e", "tool_input": {"file_path": root.join("specs/900-a/plan.md"), "old_string": "CHANGED", "new_string": "z"}});
+    let edit = json!({"cwd": root, "tool_name": "Edit", "tool_use_id": "e", "tool_input": {"file_path": root.join("specs/open/features/900-a/plan.md"), "old_string": "CHANGED", "new_string": "z"}});
     assert_eq!(handle("edit", &edit, Some(3000.0)), "");
     let purged = inode(&root);
     let stop = json!({"cwd": root, "agent_id": "agh", "hook_event_name": "SubagentStop"});
@@ -294,7 +294,7 @@ fn a_foreground_review_s_hold_ends_with_its_call() {
     // the hand-in archives the section: nothing puts it back
     assert_eq!(handle("edit", &bash(&root, "done"), Some(1030.0)), "");
     let archived = PLAN.replace("body long", "ARCHIVED");
-    std::fs::write(root.join("specs/900-a/plan.md"), &archived).unwrap();
+    std::fs::write(root.join("specs/open/features/900-a/plan.md"), &archived).unwrap();
     assert_eq!(handle("after", &bash(&root, "done"), Some(1031.0)), "");
     assert_eq!(plan(&root), archived);
     assert_eq!(load(&holds_file(&root))["plan_holds"], json!({}));

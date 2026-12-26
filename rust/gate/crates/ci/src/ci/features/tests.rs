@@ -24,7 +24,7 @@ fn the_environment_names_it_first_and_the_feature_json_after() {
     put(
         &dir,
         ".tooling/feature.json",
-        "{\"feature_directory\": \"specs/449-x/\"}",
+        "{\"feature_directory\": \"specs/open/features/449-x/\"}",
     );
     assert_eq!(active_feature(&dir, None).as_deref(), Some("449-x"));
     put(&dir, ".tooling/feature.json", "not json");
@@ -38,7 +38,7 @@ fn only_the_held_box_counts_and_a_missing_verdict_is_named_beside_it() {
     // Asserts PAID_CI_RUN_CONDITIONS.feature_complete.
     // Asserts LANDING_TAKES_FINISHED_WORK.active_task_holds.
     let dir = held_repo("held");
-    put(&dir, "specs/9-x/tasks.md", "- [ ] T01 open and held\n- [ ] T02 open but nobody started it\n- [x] T03 done\n- [ ] not a task\n");
+    put(&dir, "specs/open/features/9-x/tasks.md", "- [ ] T01 open and held\n- [ ] T02 open but nobody started it\n- [x] T03 done\n- [ ] not a task\n");
     put(
         &dir,
         ".git/active-task",
@@ -53,7 +53,7 @@ fn only_the_held_box_counts_and_a_missing_verdict_is_named_beside_it() {
     );
     put(
         &dir,
-        "specs/9-x/spec.md",
+        "specs/open/features/9-x/spec.md",
         "# F\n\n## Review history\n\nStatus: FAITHFUL\n",
     );
     std::fs::remove_file(dir.join(".git/active-task")).unwrap();
@@ -79,7 +79,7 @@ fn a_long_list_is_cut_at_three_and_an_unreadable_mark_holds_nothing() {
         .why()
         .ends_with("4 open task(s) in tasks.md: a; b; c; +1 more"));
     let dir = held_repo("nopy");
-    put(&dir, "specs/9-x/tasks.md", "- [ ] T01 x\n");
+    put(&dir, "specs/open/features/9-x/tasks.md", "- [ ] T01 x\n");
     put(&dir, ".git/active-task", "[\"not an object\"]");
     assert_eq!(
         feature_status(&dir, Some("9-x")).open_tasks,
@@ -97,7 +97,7 @@ fn the_merge_and_the_review_gate_read_one_verdict() {
     let dir = held_repo("one-verdict");
     let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../scripts");
     std::os::unix::fs::symlink(real, dir.join("scripts")).unwrap();
-    put(&dir, "specs/9-x/tasks.md", "- [x] T01 done\n");
+    put(&dir, "specs/open/features/9-x/tasks.md", "- [x] T01 done\n");
     for (body, want) in [
         ("- round 2 (spec-fidelity-verify): FAITHFUL\n", true),
         ("- round 1: NOT FAITHFUL\n", false),
@@ -105,7 +105,7 @@ fn the_merge_and_the_review_gate_read_one_verdict() {
     ] {
         put(
             &dir,
-            "specs/9-x/spec.md",
+            "specs/open/features/9-x/spec.md",
             &format!("# F\n\n## Review history\n{body}"),
         );
         let st = feature_status(&dir, Some("9-x"));
@@ -118,7 +118,7 @@ fn the_merge_and_the_review_gate_read_one_verdict() {
 #[test]
 fn the_standalone_home_is_there_and_a_late_notes_box_holds() {
     let dir = held_repo("held-standalone");
-    let text = "---\nid: S2\ntitle: two\n---\n\nWhy.\n";
+    let text = "---\nid: S2\ntitle: two\ntype: Lane\n---\n\nWhy.\n";
     put(&dir, "specs/open/standalone-tasks/S2.md", text);
     assert!(feature_status(&dir, Some("standalone-tasks")).exists);
     put(
@@ -129,7 +129,11 @@ fn the_standalone_home_is_there_and_a_late_notes_box_holds() {
     let st = feature_status(&dir, Some("standalone-tasks"));
     assert_eq!(st.open_tasks.len(), 1, "{:?}", st.open_tasks);
     assert!(st.open_tasks[0].starts_with("S2 "));
-    put(&dir, "specs/9-x/tasks.md", "- [ ] T01a a late note\n");
+    put(
+        &dir,
+        "specs/open/features/9-x/tasks.md",
+        "- [ ] T01a a late note\n",
+    );
     let mark = r#"{"feature": "9-x", "task": "T01a"}"#;
     put(&dir, ".git/active-task", mark);
     let st = feature_status(&dir, Some("9-x"));
@@ -143,7 +147,8 @@ fn a_standalone_task_is_asked_its_section_s_review_and_never_a_spec() {
     let dir = held_repo("standalone-review");
     let tier = r#"{"review-tier": {"state": "builder"}}"#;
     put(&dir, l7r_lane_facts::switches::FILE, tier);
-    let task = "---\nid: S2\ntitle: two\n---\n\n### S2 (why)\n\n- **Approach**: a door.\n";
+    let task =
+        "---\nid: S2\ntitle: two\ntype: Lane\n---\n\n### S2 (why)\n\n- **Approach**: a door.\n";
     put(&dir, "specs/open/standalone-tasks/S2.md", task);
     commit(&dir, "specs/open/standalone-tasks/note.md", "filed\n");
     git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);

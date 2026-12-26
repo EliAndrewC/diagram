@@ -16,11 +16,11 @@ const SPEC: &str = "# x\n\n## Summary\n\nA thing.\n\n## Functional requirements\
 #[test]
 fn withdrawn_text_the_change_puts_back_is_the_change_s() {
     let root = scratch("spec-lint-base-tree");
-    put(&root, "specs/200-ours/tasks.md", TASK);
-    put(&root, "specs/200-ours/spec.md", SPEC);
+    put(&root, "specs/open/features/200-ours/tasks.md", TASK);
+    put(&root, "specs/open/features/200-ours/spec.md", SPEC);
     put(
         &root,
-        "specs/200-ours/research.md",
+        "specs/open/features/200-ours/research.md",
         "WITHDRAWN: the cobbled lane rule\n",
     );
     put(&root, "docs/old.md", "main kept the cobbled lane rule\n");
@@ -32,13 +32,13 @@ fn withdrawn_text_the_change_puts_back_is_the_change_s() {
     // the change leaves the withdrawn text alone: main's own standing copy is not its
     put(
         &root,
-        "specs/200-ours/tasks.md",
+        "specs/open/features/200-ours/tasks.md",
         &format!("{TASK}- [ ] T02 more (FR-001)\n"),
     );
     assert_eq!(cli(&owned(&["--delta", &top])).code, 0);
     put(
         &root,
-        "specs/200-ours/spec.md",
+        "specs/open/features/200-ours/spec.md",
         &SPEC.replace("A thing.\n\n## F", "Keep the cobbled lane rule.\n\n## F"),
     );
     for flag in ["--delta", "--touched"] {

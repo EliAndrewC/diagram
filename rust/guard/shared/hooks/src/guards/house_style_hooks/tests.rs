@@ -174,7 +174,7 @@ fn an_edit_is_corrected_with_its_spans_held_out() {
 #[test]
 fn the_gms_own_words_are_only_reported() {
     // Asserts HOUSE_STYLE_CORRECTED.gm_words_reported.
-    let path = "specs/100-x/request.md";
+    let path = "specs/open/features/100-x/request.md";
     // the word is named in a code span: the record keeps the text, and the house-style check of the push would refuse it bare
     let named = format!("`{WORD}` [the GM own words");
     assert!(matches!(report(&edit(path, WORD)), Report::Refused(t) if t.contains(&named)));
@@ -186,7 +186,9 @@ fn the_gms_own_words_are_only_reported() {
     assert!(
         matches!(dash, Report::Refused(t) if t.starts_with("em-dash (U+2014) [the GM own words"))
     );
-    let warned = report(&bash(&format!("echo {WORD} >> specs/100-x/request.md")));
+    let warned = report(&bash(&format!(
+        "echo {WORD} >> specs/open/features/100-x/request.md"
+    )));
     // ...and no advice to fix them: the push's check exempts the file, so no gate fails on the word
     assert!(
         matches!(warned, Report::Warned(t) if t.contains("records the GM speaking") && !t.contains("fix now"))
@@ -278,7 +280,7 @@ fn the_answers() {
         [Answer::Notice(_)]
     ));
     assert!(
-        matches!(&answers(&edit("specs/1-x/request.md", WORD))[..], [Answer::Refuse(t)] if t.contains("BLOCKED: house style") && t.contains(concat!("deme", "sne")))
+        matches!(&answers(&edit("specs/open/features/1-x/request.md", WORD))[..], [Answer::Refuse(t)] if t.contains("BLOCKED: house style") && t.contains(concat!("deme", "sne")))
     );
     assert!(answers(&bash("ls")).is_empty());
     let none = Event {
@@ -681,7 +683,7 @@ fn a_command_is_exempt_by_the_file_it_writes() {
         format!("python3 - <<'PY'\na = open('CLAUDE.md').read()\nopen('docs/a.md', 'w').write('the {WORD}')\nPY"),
         format!("python3 - <<'PY'\na = open('CLAUDE.md').read()\nopen('research/a.html', 'w').write('the {WORD}')\nPY"),
         format!("git commit -m 'the {WORD} in CLAUDE.md'"),
-        format!("echo the {WORD} >> docs/a.md; cat specs/100-x/request.md"),
+        format!("echo the {WORD} >> docs/a.md; cat specs/open/features/100-x/request.md"),
     ] {
         assert!(matches!(of(&corrected), Report::Corrected(..)), "{corrected}");
     }

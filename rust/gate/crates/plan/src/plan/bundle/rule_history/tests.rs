@@ -59,7 +59,7 @@ fn a_history_that_cannot_be_read_says_so() {
 #[test]
 fn the_bundle_holds_the_earlier_attempts_and_its_manifest_names_them() {
     let root = repo();
-    let dir = root.join("specs/999-x");
+    let dir = root.join("specs/open/features/999-x");
     std::fs::create_dir_all(&dir).unwrap();
     for (name, text) in [
         ("plan.md", "# Plan\n"),

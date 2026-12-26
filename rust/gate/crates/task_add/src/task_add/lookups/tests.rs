@@ -10,7 +10,7 @@ use l7r_gate_core::ci::fixtures::put;
 
 // A feature 9001 whose tasks are the files `(id, header)`, with the GM's box open.
 fn feature(root: &Path, tasks: &[(&str, &str)]) -> PathBuf {
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     for (id, header) in tasks {
         let text =
             format!("---\nid: F9001.{id}\ntitle: {id}\n{header}---\n\n### {id} (why)\n\nIt.\n");

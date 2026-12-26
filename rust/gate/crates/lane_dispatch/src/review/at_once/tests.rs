@@ -31,27 +31,27 @@ fn world(tag: &str, code: i32) -> (Stand, Wrote, PathBuf) {
     let dir = stand::over(repo(tag));
     put(
         &dir,
-        "specs/461-x/tasks.md",
+        "specs/open/features/461-x/tasks.md",
         "- [ ] T01 a\n- [ ] GM review\n",
     );
-    put(&dir, "specs/461-x/plan.md", "## T01 a\n");
+    put(&dir, "specs/open/features/461-x/plan.md", "## T01 a\n");
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "the feature"]);
     put(
         &dir,
-        "specs/461-x/plan.md",
+        "specs/open/features/461-x/plan.md",
         "## T01 a\n\na draft of the session's\n",
     );
     let wrote = Wrote {
         moved: vec![
             change(
                 &dir,
-                "specs/461-x/tasks.md",
+                "specs/open/features/461-x/tasks.md",
                 "- [ ] T01 a\n- [ ] T09 a finding\n- [ ] GM review\n",
             ),
             change(
                 &dir,
-                "specs/461-x/plan.md",
+                "specs/open/features/461-x/plan.md",
                 &format!("## T01 a\n\na draft of the session's\n{STUB}"),
             ),
         ],
@@ -67,7 +67,7 @@ fn world(tag: &str, code: i32) -> (Stand, Wrote, PathBuf) {
 
 fn kept() -> Reply {
     Reply {
-        stdout: "task-add: T09 filed in specs/461-x/tasks.md\n".to_owned(),
+        stdout: "task-add: T09 filed in specs/open/features/461-x/tasks.md\n".to_owned(),
         stderr: String::new(),
         code: 0,
     }
@@ -87,12 +87,15 @@ fn a_coordinator_s_filing_is_committed_alone_beside_a_draft_and_filed_at_once() 
         git(&dir, &["log", "-1", "--format=%s"]),
         "T09 filed from the coordinator's tree with its plan stub, onto staging at once (477 T542)"
     );
-    let plan = shown(&dir, "specs/461-x/plan.md");
+    let plan = shown(&dir, "specs/open/features/461-x/plan.md");
     assert!(plan.contains("### T09 (<why: the finding>)"), "{plan}");
     assert!(!plan.contains("a draft"), "the draft was committed: {plan}");
-    assert!(shown(&dir, "specs/461-x/tasks.md").contains("- [ ] T09 a finding\n"));
+    assert!(shown(&dir, "specs/open/features/461-x/tasks.md").contains("- [ ] T09 a finding\n"));
     // the draft stays in the tree, uncommitted
-    let left = git(&dir, &["diff", "HEAD", "--", "specs/461-x/plan.md"]);
+    let left = git(
+        &dir,
+        &["diff", "HEAD", "--", "specs/open/features/461-x/plan.md"],
+    );
     assert!(left.contains("+a draft of the session's"), "{left}");
     let ran = std::fs::read_to_string(dir.join("gate.log")).unwrap();
     assert_eq!(ran.trim_end(), "land --file-staged COMMITTED=1 MSG=");
@@ -222,8 +225,12 @@ fn the_entry_answers_a_refused_filing_as_it_stands() {
 #[test]
 fn an_archive_move_alone_is_committed_and_a_reply_naming_no_id_says_a_task() {
     let (dir, _, gate) = world("at-once-moved", 0);
-    let done = dir.join("specs/461-x/tasks-done.md");
-    put(&dir, "specs/461-x/tasks-done.md", "- [x] T00 archived\n");
+    let done = dir.join("specs/open/features/461-x/tasks-done.md");
+    put(
+        &dir,
+        "specs/open/features/461-x/tasks-done.md",
+        "- [x] T00 archived\n",
+    );
     let wrote = Wrote {
         moved: vec![Moved {
             path: done,
@@ -242,7 +249,7 @@ fn an_archive_move_alone_is_committed_and_a_reply_naming_no_id_says_a_task() {
         "a task filed from the coordinator's tree with its plan stub, onto staging at once (477 T542)"
     );
     assert_eq!(
-        shown(&dir, "specs/461-x/tasks-done.md"),
+        shown(&dir, "specs/open/features/461-x/tasks-done.md"),
         "- [x] T00 archived"
     );
 }
@@ -255,29 +262,39 @@ fn a_filing_whose_roll_over_staged_the_plan_leaves_the_index_at_its_commit() {
     let dir = stand::over(repo("at-once-rolled"));
     put(
         &dir,
-        "specs/461-x/tasks.md",
+        "specs/open/features/461-x/tasks.md",
         "- [ ] T01 a\n- [ ] GM review\n",
     );
-    put(&dir, "specs/461-x/plan.md", "## T01 a\n\nits long body\n");
+    put(
+        &dir,
+        "specs/open/features/461-x/plan.md",
+        "## T01 a\n\nits long body\n",
+    );
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "the feature"]);
     // the roll-over: plan.md's body moved into a part, both staged as `write_room` stages them
-    let (plan, part) = ("specs/461-x/plan.md", "specs/461-x/plan/01-t01.md");
+    let (plan, part) = (
+        "specs/open/features/461-x/plan.md",
+        "specs/open/features/461-x/plan/01-t01.md",
+    );
     let mut moved = vec![
         change(&dir, part, "## T01 a\n\nits long body\n"),
         change(&dir, plan, "## T01 a (rolled over)\n"),
     ];
-    git(&dir, &["add", "-A", "--", plan, "specs/461-x/plan"]);
+    git(
+        &dir,
+        &["add", "-A", "--", plan, "specs/open/features/461-x/plan"],
+    );
     let stubbed = format!("## T01 a (rolled over)\n{STUB}");
     moved.push(change(&dir, plan, &stubbed));
     let boxed = "- [ ] T01 a\n- [ ] T09 a finding\n- [ ] GM review\n";
-    moved.push(change(&dir, "specs/461-x/tasks.md", boxed));
+    moved.push(change(&dir, "specs/open/features/461-x/tasks.md", boxed));
     let wrote = Wrote { moved };
     let gate = dir.join("gate.sh");
     stand::script(&gate, "#!/bin/sh\nexit 0\n");
     let said = super::filed(&dir, (kept(), wrote), true, &gate);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(shown(&dir, "specs/461-x/plan.md").contains("### T09"));
+    assert!(shown(&dir, "specs/open/features/461-x/plan.md").contains("### T09"));
     assert_eq!(git(&dir, &["diff", "--cached", "--name-only"]), "");
     assert_eq!(git(&dir, &["status", "--porcelain", "--", "specs"]), "");
 }

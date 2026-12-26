@@ -37,14 +37,18 @@ pub(super) fn ready(root: &Path) {
     put(root, ".gitignore", ".clones/\n.worktrees/\n");
     put(
         root,
-        "specs/463-develop-branch-layout/tasks-done.md",
+        "specs/open/features/463-develop-branch-layout/tasks-done.md",
         "- [x] T013 (waits: T002 lands) Step 2, unit H3\n",
     );
     let lines = ROLES.iter().fold(String::new(), |mut out, r| {
         let _ = writeln!(out, "- `.worktrees/{r}`: cold builds 1.1 min, cache 16 GB");
         out
     });
-    commit(root, "specs/463-develop-branch-layout/migration.md", &lines);
+    commit(
+        root,
+        "specs/open/features/463-develop-branch-layout/migration.md",
+        &lines,
+    );
     git(root, &["push", "-q", "origin", "main"]);
 }
 
@@ -269,7 +273,7 @@ fn a_record_line_with_no_disk_figure_holds_the_step() {
         .fold(String::new(), |all, l| all + &l + "\n");
     commit(
         &root,
-        "specs/463-develop-branch-layout/migration.md",
+        "specs/open/features/463-develop-branch-layout/migration.md",
         &lines,
     );
     git(&root, &["push", "-q", "origin", "main"]);

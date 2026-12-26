@@ -16,7 +16,7 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
     let (dir, root) = world("brief-departs");
     put(
         &root,
-        "specs/9002-y/tasks.md",
+        "specs/open/features/9002-y/tasks.md",
         "- [ ] T05 the work given every builder\n- [ ] T06 more of it\n",
     );
     put(
@@ -72,7 +72,11 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
     crate::builder_tree::run(&words(&["release", "T01", "9001"]), &root, &e);
     // what make builder-next names first is never refused: 9002 T05 is the pick, by its brief, and that brief departs from
     // nothing; 9001's tasks are named after all of 9002's
-    put(&root, "specs/9001-x/spec.md", crate::tests::OPEN_SPEC);
+    put(
+        &root,
+        "specs/open/features/9001-x/spec.md",
+        crate::tests::OPEN_SPEC,
+    );
     let next = crate::builder_queue::run("builder-next", &[], &root, 3).stdout;
     let briefs: Vec<&str> = next
         .lines()
@@ -111,7 +115,7 @@ fn a_departure_names_the_command_that_quiets_a_pick_that_waits() {
     let (dir, root) = world("brief-departs-waits");
     put(
         &root,
-        "specs/9002-y/tasks.md",
+        "specs/open/features/9002-y/tasks.md",
         "- [ ] T05 the work given every builder\n- [ ] T06 more of it\n",
     );
     put(
@@ -126,14 +130,14 @@ fn a_departure_names_the_command_that_quiets_a_pick_that_waits() {
     assert!(no.ends_with(quiet), "{no}");
     // the command run, the pick is held on the question with its line as it was, and the next is named
     let asked = "{\"kind\": \"question\", \"status\": \"owed\", \"question\": \"T05?\"}\n";
-    put(&root, "specs/9002-y/gm-review.jsonl", asked);
+    put(&root, "specs/open/features/9002-y/gm-review.jsonl", asked);
     l7r_records::gm_questions::sync(&root).unwrap();
-    let line = std::fs::read_to_string(root.join("specs/9002-y/tasks.md")).unwrap();
+    let line = std::fs::read_to_string(root.join("specs/open/features/9002-y/tasks.md")).unwrap();
     let hold = ["9002 T05".to_owned()];
     let on = ["GM:9002#0".to_owned()];
     let p = crate::builder_tree::pool(&root).unwrap();
     crate::pool_hold::on::set(&p, &hold, &on, ("the GM's to approve", "u")).unwrap();
-    let after = std::fs::read_to_string(root.join("specs/9002-y/tasks.md")).unwrap();
+    let after = std::fs::read_to_string(root.join("specs/open/features/9002-y/tasks.md")).unwrap();
     assert_eq!(after, line);
     let no = brief("T01", "9001").stderr;
     assert!(no.contains("its pick is 9002 T06"), "{no}");
@@ -148,10 +152,14 @@ fn a_bundle_s_brief_is_asked_member_by_member() {
     let (dir, root) = world("brief-bundle-departs");
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T01 the plain work\n- [ ] T02 [bugfix] the pick\n- [ ] T03 [bugfix] another\n",
     );
-    put(&root, "specs/9001-x/spec.md", crate::tests::OPEN_SPEC);
+    put(
+        &root,
+        "specs/open/features/9001-x/spec.md",
+        crate::tests::OPEN_SPEC,
+    );
     let e = env(&dir);
     let brief = |t: &str| run(&words(&[t, "9001", "fix"]), &root, &e, "");
     let no = brief("T01,T03");
@@ -175,7 +183,7 @@ fn a_dated_task_first_in_the_priority_is_the_pick_only_once_its_time_has_come() 
     for (time, waits) in [("2999-01-01T00:00Z", true), ("2026-01-01T00:00Z", false)] {
         let (dir, root) = world("brief-departs-dated");
         let tasks = format!("- [ ] T05 [kind: mechanism/tooling] (waits: {time}) counted first\n- [ ] T06 the next of it\n");
-        put(&root, "specs/9002-y/tasks.md", &tasks);
+        put(&root, "specs/open/features/9002-y/tasks.md", &tasks);
         let common = common_of(&root);
         let record = "9002 all note=the GM, 2026-11-28, a test's words\n";
         put(&common, "pool-features.txt", record);

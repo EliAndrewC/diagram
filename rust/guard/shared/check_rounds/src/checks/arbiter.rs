@@ -117,7 +117,7 @@ pub fn open_fixes_in(rows: &str) -> Vec<(String, String)> {
     fixes
 }
 
-// The feature directories under `root`, in either layout, whose name starts with `prefix`, in number order.
+// The feature directories under `root`, open or closed, whose name starts with `prefix`, in number order.
 #[must_use]
 pub fn spec_dirs(root: &Path, prefix: &str) -> Vec<PathBuf> {
     l7r_records::features::feature_dirs(&root.join("specs"))

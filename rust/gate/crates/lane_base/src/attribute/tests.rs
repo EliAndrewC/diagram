@@ -320,7 +320,10 @@ make: *** [Makefile:662: land] Error 2
 fn a_row_s_continuation_lines_are_that_row_so_a_task_s_refusal_over_several_lines_names_its_change()
 {
     let batch = [
-        change(&["specs/462-efficiency-backlog/plan.md"], &["T278"]),
+        change(
+            &["specs/open/features/462-efficiency-backlog/plan.md"],
+            &["T278"],
+        ),
         change(&["rust/x.rs"], &["T279"]),
     ];
     let r = reds(&[], SPAN, &at("/lane"), T278);
@@ -354,7 +357,10 @@ fn a_row_s_continuation_lines_are_that_row_so_a_task_s_refusal_over_several_line
         &[],
         SPAN,
         &at("/lane"),
-        &other.replace("not started", "specs/462-efficiency-backlog/plan.md"),
+        &other.replace(
+            "not started",
+            "specs/open/features/462-efficiency-backlog/plan.md",
+        ),
     );
     assert!(matches!(refusal(&r, &batch), Refusal::Unnamed(rows) if rows.len() == 2));
     // the same refusal with every line two spaces in, each line then a row: four rows of five name no change

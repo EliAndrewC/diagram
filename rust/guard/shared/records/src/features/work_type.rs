@@ -1,14 +1,14 @@
 // THE TYPE OF A TASK, what its work is on: the twelve of `docs/process/question-lists/types.md`, read here for the reader of a task's file
 // ([`super::task_file`]), `make task-add TYPE=`, a task a tool files, the landing's conversion and the move of `specs/`.
 //
-// WHERE ONE IS OWED ([`owed_at`]): in the features' new layout alone, by each open task's file (498 FR-002, T37). The files made before the
+// WHERE ONE IS OWED ([`owed_at`]): by each open task's file (498 FR-002, T37). The files made before the
 // move have none, and the move gives them theirs.
 
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use super::lookup::{self, At};
+use super::lookup;
 use super::re;
 
 // Where the types are explained.
@@ -130,16 +130,10 @@ pub fn named(given: &str) -> Result<String, String> {
 }
 
 // PROCESS: TASK_IS_ITS_OWN_FILE.type_owed
-// Whether the open tasks' files in the directory `dir`, from the root, or under it, owe a type: a feature's by the folder it stands in; a
-// standalone one's, whose folder is the same in both layouts, by where the tree keeps its features.
-//
-// # Errors
-// The revision that cannot be read.
-pub fn owed_at(at: At, dir: &str) -> Result<bool, String> {
-    if lookup::in_open_feature(dir) {
-        return Ok(true);
-    }
-    Ok(dir.starts_with(&lookup::standalone_home().path) && lookup::is_laid(at)?)
+// Whether the open tasks' files in the directory `dir`, from the root, or under it, owe a type: an open feature's and the standalone ones'.
+#[must_use]
+pub fn owed_at(dir: &str) -> bool {
+    lookup::in_open_feature(dir) || dir.starts_with(&lookup::standalone_home().path)
 }
 
 #[cfg(test)]

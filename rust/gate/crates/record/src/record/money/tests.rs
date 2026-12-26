@@ -148,7 +148,7 @@ fn the_list_the_check_and_the_passed_over() {
         .contains("no year or no era"));
     put(
         &root,
-        "specs/413-money-tooltip-on-the-record/backfill.md",
+        "specs/open/features/413-money-tooltip-on-the-record/backfill.md",
         "- 0001-a | 5 ryo | a reason\n- 0002-b | * | all of them\nnot a row\n",
     );
     assert_eq!(ask(&["--check"]).code, 0);
@@ -189,7 +189,7 @@ fn a_line_rolled_over_into_a_backfill_part_still_passes_its_amount_over() {
     let root = record("mon-parts");
     put(&root, Q, "<p>In 1610 it cost 5 ryo.</p>");
     put(&root, "research/questions/0002-b.html", "<p>6 ryo.</p>");
-    let dir = "specs/413-money-tooltip-on-the-record";
+    let dir = "specs/open/features/413-money-tooltip-on-the-record";
     put(
         &root,
         &format!("{dir}/backfill.md"),

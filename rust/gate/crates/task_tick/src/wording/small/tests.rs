@@ -28,7 +28,7 @@ fn limit(root: &Path, most: &str) {
 }
 
 fn handed_in(root: &Path) -> String {
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     hand_in_refusal(root, &d, "T01", Some(SECTION), &[]).unwrap()
 }
 
@@ -75,7 +75,7 @@ fn a_setting_of_none_reviews_every_change_and_so_does_a_diff_git_does_not_give()
 #[test]
 fn a_blocked_verdict_is_not_passed_by_the_line() {
     let (_dir, root) = limited("small-blocked", "5");
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let ruled = |verdict: &str| {
         let row = json!({"blocks": {"## T01 x": {"verdict": verdict, "sha256": "0"}}});
         l7r_records::features::testkit::review(&d, &row.to_string());
@@ -91,7 +91,7 @@ fn a_blocked_verdict_is_not_passed_by_the_line() {
 #[test]
 fn a_tick_counts_each_of_the_task_s_commits_by_itself() {
     let (_dir, root) = limited("small-tick", "5");
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let ask = || refusal(&root, &d, "T01", Some(SECTION)).unwrap();
     let said = ask();
     let why = "section says small change, but it has no `make task-start`";

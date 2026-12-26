@@ -85,6 +85,7 @@
     "docs/process/audits/format-check-kept.md",
     "docs/process/claims-index.json",
     "docs/records/measurements/2026-12-20/citation-trials/RUST_FORMATTED_ON_COMMIT.md",
+    "docs/records/review-ledger/2026-12-62.md",
     "rust/gate/crates/land_hand_in/src/hand_in/formatted.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/staged/once.rs",
     "rust/gate/crates/rustc/src/rustc/tests/fmtfile/hook_e2e.rs",

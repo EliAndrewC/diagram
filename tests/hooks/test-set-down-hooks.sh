@@ -17,9 +17,9 @@ trap 'rm -rf "$T"' EXIT
 PASS=0; FAIL=0
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
-C="$T/clone"; mkdir -p "$C/specs/385-x"; git -C "$C" init -q
+C="$T/clone"; mkdir -p "$C/specs/open/features/385-x"; git -C "$C" init -q
 G="$C/.git"
-printf -- '- [x] T01 done\n- [ ] T02 the next thing\n- [ ] GM review (make gm-reviewed F=385)\n' > "$C/specs/385-x/tasks.md"
+printf -- '- [x] T01 done\n- [ ] T02 the next thing\n- [ ] GM review (make gm-reviewed F=385)\n' > "$C/specs/open/features/385-x/tasks.md"
 : > "$T/tr.jsonl"
 stop() { printf '{"cwd": "%s", "transcript_path": "%s"}' "$C" "$T/tr.jsonl" | SET_DOWN_ROOT="$C" "$HOOK" stop 2>"$T/err"; echo $?; }
 line() { jq -nc '{"type": "user", "message": {"content": $ARGS.positional[0]}}' --args -- "$1" >> "$T/tr.jsonl"; }
@@ -66,13 +66,13 @@ jq -nc '{"type": "assistant", "message": {"content": [{"type": "text", "text": "
 
 echo "4b. the next named: a performance task first, or none where each waits (451 T174: both forms rendered for the budget check)"
 # Asserts SESSION_SET_DOWN_CHECKED.waiting_unnamed.
-printf -- '- [x] T01 done\n- [ ] T02 the next thing\n- [ ] T03 [perf] a faster loop\n- [ ] GM review (make gm-reviewed F=385)\n' > "$C/specs/385-x/tasks.md"
+printf -- '- [x] T01 done\n- [ ] T02 the next thing\n- [ ] T03 [perf] a faster loop\n- [ ] GM review (make gm-reviewed F=385)\n' > "$C/specs/open/features/385-x/tasks.md"
 rc=$(stop)
 [ "$rc" = 2 ] && grep -q 'start the next (T03 \[perf\] a faster loop: make task-start F=385 T=T03)' "$T/err" && ok "a performance task is named first" || no "performance first" "rc=$rc $(cat "$T/err")"
-printf -- '- [x] T01 done\n- [ ] T02 the next thing, after T03\n- [ ] T03 the other thing, after T02\n- [ ] GM review (make gm-reviewed F=385)\n' > "$C/specs/385-x/tasks.md"
+printf -- '- [x] T01 done\n- [ ] T02 the next thing, after T03\n- [ ] T03 the other thing, after T02\n- [ ] GM review (make gm-reviewed F=385)\n' > "$C/specs/open/features/385-x/tasks.md"
 rc=$(stop)
 [ "$rc" = 2 ] && grep -q 'nothing is running - none can start yet, each waiting on a day or a landing - set it down: make set-down F=385' "$T/err" && ok "each waits: none named" || no "none can start" "rc=$rc $(cat "$T/err")"
-printf -- '- [x] T01 done\n- [ ] T02 the next thing\n- [ ] GM review (make gm-reviewed F=385)\n' > "$C/specs/385-x/tasks.md"
+printf -- '- [x] T01 done\n- [ ] T02 the next thing\n- [ ] GM review (make gm-reviewed F=385)\n' > "$C/specs/open/features/385-x/tasks.md"
 
 echo "5. make set-down: a reason of two words or more, recorded; it counts after the task-start only"
 # Asserts SESSION_SET_DOWN_CHECKED.open_work_told.
@@ -85,40 +85,40 @@ o=$(cd "$C" && SET_DOWN_WHY="awaiting the GM on the cohort" "$SETDOWN" set-down 
 echo "6. only the GM's review box open: the turn ends"
 # Asserts SESSION_SET_DOWN_CHECKED.open_work_told.
 rm -f "$G/set-downs.jsonl"
-printf -- '- [x] T02 done\n- [ ] GM review (make gm-reviewed F=385)\n' > "$C/specs/385-x/tasks.md"
+printf -- '- [x] T02 done\n- [ ] GM review (make gm-reviewed F=385)\n' > "$C/specs/open/features/385-x/tasks.md"
 [ "$(stop)" = 0 ] && ok "the GM-review box holds nothing" || no "gm box"
 
 echo "7. a read error fails open, recorded"
 # Asserts SESSION_SET_DOWN_CHECKED.read_error_passes.
-printf -- "- [ ] T03 x\n" > "$C/specs/385-x/tasks.md"; chmod 000 "$C/specs/385-x/tasks.md"
+printf -- "- [ ] T03 x\n" > "$C/specs/open/features/385-x/tasks.md"; chmod 000 "$C/specs/open/features/385-x/tasks.md"
 [ "$(stop)" = 0 ] && grep -rq "read-error" "$GUARD_LOG_DIR" && ok "an unreadable tasks.md lets the turn end, logged" || no "fail open"
 
 echo "8. a part B owed with no arbiter ruling since: set-down refused, naming make arbiter-ask (feature 405, GM 2026-10-21)"
-chmod 644 "$C/specs/385-x/tasks.md"
-printf -- '- [ ] T26 the wood shed\n- [x] T103 the nub\n' > "$C/specs/385-x/tasks.md"
+chmod 644 "$C/specs/open/features/385-x/tasks.md"
+printf -- '- [ ] T26 the wood shed\n- [x] T103 the nub\n' > "$C/specs/open/features/385-x/tasks.md"
 printf '[{"feature": "385-x", "task": "T26", "trigger": "cohort@x: seed(s) 10 newly failing", "part": "B", "utc": "2026-10-21T19:28:05Z"}]\n' > "$G/approach-owed.json"
 ( cd "$C" && SET_DOWN_WHY="the GM sees it first" "$SETDOWN" set-down 385 >/dev/null 2>"$T/err" ); rc=$?
 [ "$rc" = 2 ] && grep -q "make arbiter-ask SUBJECT=set-down-T26" "$T/err" && grep -q "more room" "$T/err" && ok "refused, naming the arbiter ask" || no "unruled set-down" "rc=$rc $(cat "$T/err")"
 ( cd "$C" && SET_DOWN_OK="the usage cap wind-down" SET_DOWN_WHY="the cap is reached" "$SETDOWN" set-down 385 >/dev/null 2>&1 ) && ok "the escape lets it through" || no "escape"
-printf '{"trigger": "ask:set-down-T26", "ruling": "continue", "utc": "2026-10-21T19:20:00Z"}\n' > "$C/specs/385-x/arbiter.jsonl"
+printf '{"trigger": "ask:set-down-T26", "ruling": "continue", "utc": "2026-10-21T19:20:00Z"}\n' > "$C/specs/open/features/385-x/arbiter.jsonl"
 ( cd "$C" && SET_DOWN_WHY="the GM sees it first" "$SETDOWN" set-down 385 >/dev/null 2>&1 ); [ $? = 2 ] && ok "a ruling from before the trigger answers nothing" || no "old ruling"
-printf '{"trigger": "ask:set-down-T26", "ruling": "continue", "utc": "2026-10-21T19:40:00Z"}\n' >> "$C/specs/385-x/arbiter.jsonl"
+printf '{"trigger": "ask:set-down-T26", "ruling": "continue", "utc": "2026-10-21T19:40:00Z"}\n' >> "$C/specs/open/features/385-x/arbiter.jsonl"
 ( cd "$C" && SET_DOWN_WHY="the arbiter ruled it" "$SETDOWN" set-down 385 >/dev/null 2>&1 ) && ok "ruled since: set down" || no "ruled set-down"
-printf -- '- [x] T26 the wood shed\n' > "$C/specs/385-x/tasks.md"; rm -f "$C/specs/385-x/arbiter.jsonl"
+printf -- '- [x] T26 the wood shed\n' > "$C/specs/open/features/385-x/tasks.md"; rm -f "$C/specs/open/features/385-x/arbiter.jsonl"
 ( cd "$C" && SET_DOWN_WHY="nothing owed now" "$SETDOWN" set-down 385 >/dev/null 2>&1 ) && ok "a ticked task's part B holds nothing" || no "ticked owed"
 
 echo "9. a usage cap armed and not reached: set-down refused until the arbiter rules on a set-down ask (the GM 2026-10-23)"
 mkdir -p "$T/cap"; export CLAUDE_CODE_SESSION_ID=s-1
-printf -- '- [ ] T07 the merge\n' > "$C/specs/385-x/tasks.md"; rm -f "$G/approach-owed.json"
+printf -- '- [ ] T07 the merge\n' > "$C/specs/open/features/385-x/tasks.md"; rm -f "$G/approach-owed.json"
 printf '{"cap": 80.0, "goal": "385 to completion"}' > "$T/cap/budget-s-1.json"
 printf '{"seven_day": 69}' > "$T/cap/latest-s-1.json"
 ( cd "$C" && SET_DOWN_WHY="past the usage left" "$SETDOWN" set-down 385 >/dev/null 2>"$T/err" ); rc=$?
 [ "$rc" = 2 ] && grep -q "the weekly cap is 80% and the 7-day figure is 69%" "$T/err" && grep -q "make arbiter-ask SUBJECT=set-down-385" "$T/err" && ok "under the cap: refused, naming the arbiter ask" || no "under cap" "rc=$rc $(cat "$T/err")"
-printf '{"trigger": "ask:set-down-385", "ruling": "accept", "utc": "2026-10-18T22:30:00Z"}\n' > "$C/specs/385-x/arbiter.jsonl"
+printf '{"trigger": "ask:set-down-385", "ruling": "accept", "utc": "2026-10-18T22:30:00Z"}\n' > "$C/specs/open/features/385-x/arbiter.jsonl"
 ( cd "$C" && SET_DOWN_WHY="past the usage left" "$SETDOWN" set-down 385 >/dev/null 2>&1 ); [ $? = 2 ] && ok "a ruling before the task-start answers nothing" || no "old cap ruling"
-printf '{"trigger": "ask:set-down-385", "ruling": "accept", "utc": "2026-10-19T01:00:00Z"}\n' >> "$C/specs/385-x/arbiter.jsonl"
+printf '{"trigger": "ask:set-down-385", "ruling": "accept", "utc": "2026-10-19T01:00:00Z"}\n' >> "$C/specs/open/features/385-x/arbiter.jsonl"
 ( cd "$C" && SET_DOWN_WHY="the arbiter ruled it" "$SETDOWN" set-down 385 >/dev/null 2>&1 ) && ok "ruled since the task-start: set down" || no "cap ruled"
-rm -f "$C/specs/385-x/arbiter.jsonl"; printf '{"seven_day": 80}' > "$T/cap/latest-s-1.json"
+rm -f "$C/specs/open/features/385-x/arbiter.jsonl"; printf '{"seven_day": 80}' > "$T/cap/latest-s-1.json"
 ( cd "$C" && SET_DOWN_WHY="the cap is reached" "$SETDOWN" set-down 385 >/dev/null 2>&1 ) && ok "at the cap: set down" || no "at cap"
 rm -f "$T/cap/budget-s-1.json"
 
@@ -141,8 +141,8 @@ rm -f "$T/cap/latest-s-1.json"
 echo "9. only parked stages left (449 T244): the stop names the GM's ruling, never a stage to start, and make set-down takes it under the cap"
 # Asserts SESSION_SET_DOWN_CHECKED.parked_unnamed.
 # Asserts FEATURE_RUN_UNATTENDED.set_down_held.
-P="$T/parked"; mkdir -p "$P/specs/444-x" "$P/rust/parked/src"; git -C "$P" init -q; : > "$P/rust/parked/src/homesteads.rs"
-printf -- '- [x] T29 phase: seat - done\n- [ ] T30 phase: homesteads - every household\n- [ ] GM review (make gm-reviewed F=444)\n' > "$P/specs/444-x/tasks.md"
+P="$T/parked"; mkdir -p "$P/specs/open/features/444-x" "$P/rust/parked/src"; git -C "$P" init -q; : > "$P/rust/parked/src/homesteads.rs"
+printf -- '- [x] T29 phase: seat - done\n- [ ] T30 phase: homesteads - every household\n- [ ] GM review (make gm-reviewed F=444)\n' > "$P/specs/open/features/444-x/tasks.md"
 printf '{"feature": "444-x", "task": "T29", "utc": "2026-11-21T10:00:00Z"}\n' > "$P/.git/task-starts.jsonl"
 : > "$T/tr9.jsonl"
 rc=$(printf '{"cwd": "%s", "transcript_path": "%s"}' "$P" "$T/tr9.jsonl" | SET_DOWN_ROOT="$P" "$HOOK" stop 2>"$T/err"; echo $?)
@@ -152,8 +152,8 @@ out=$(cd "$P" && CLAUDE_CODE_SESSION_ID=s-9 SET_DOWN_WHY="the parked stages wait
 
 echo "11. builders running: the Stop is silent, and a report back names no free slot (451 T183's MODE 4, D10: a free slot is named only by the idle check, once nothing runs)"
 # Asserts SESSION_SET_DOWN_CHECKED.active_silent.
-L="$T/land"; mkdir -p "$L/specs/449-x" "$L/scripts"; git -C "$L" init -q
-printf -- '- [ ] T259 a\n- [ ] T277 b\n- [ ] T289 c\n- [ ] T295 d\n- [ ] T301 e\n' > "$L/specs/449-x/tasks.md"
+L="$T/land"; mkdir -p "$L/specs/open/features/449-x" "$L/scripts"; git -C "$L" init -q
+printf -- '- [ ] T259 a\n- [ ] T277 b\n- [ ] T289 c\n- [ ] T295 d\n- [ ] T301 e\n' > "$L/specs/open/features/449-x/tasks.md"
 printf '{"feature": "449-x", "task": "T259", "utc": "2026-11-22T10:00:00Z"}\n' > "$L/.git/task-starts.jsonl"
 : > "$T/trL.jsonl"; mkdir -p "$T/trL/subagents"
 builder() { launch agentId "Async agent launched successfully. agentId: $1 (internal ID)" "$1" >/dev/null
@@ -177,10 +177,10 @@ rc=$(startS compact)
 
 echo "13. a ruling that holds new work (451 T183, today's ask:set-down-451-gm-stop-for-convergence-talk): the idle check names no task"
 # Asserts SESSION_SET_DOWN_CHECKED.held_unnamed.
-printf '{"trigger": "ask:set-down-449-gm-stop-for-convergence-talk", "kind": "ask", "ruling": "continue", "what": "Go on as the question proposes. 449 starts no new task, and the set-down hook stops asking 449 for one.", "utc": "2026-11-23T14:42:15Z"}\n' > "$L/specs/449-x/arbiter.jsonl"
+printf '{"trigger": "ask:set-down-449-gm-stop-for-convergence-talk", "kind": "ask", "ruling": "continue", "what": "Go on as the question proposes. 449 starts no new task, and the set-down hook stops asking 449 for one.", "utc": "2026-11-23T14:42:15Z"}\n' > "$L/specs/open/features/449-x/arbiter.jsonl"
 for id in ab1 ab2; do jq -nc --arg i "$id" '{"type": "user", "message": {"content": ("<task-notification><task-id>" + $i + "</task-id><status>completed</status></task-notification>")}}' >> "$T/trL.jsonl"; done
 [ "$(stopL)" = 0 ] && [ ! -s "$T/err" ] && ok "idle with open tasks under the hold: the idle check is silent" || no "held idle" "$(cat "$T/err")"
-printf '{"trigger": "ask:set-down-449-after-talk", "kind": "ask", "ruling": "continue", "what": "Do not set down. Resume the work now.", "utc": "2026-11-23T18:00:00Z"}\n' >> "$L/specs/449-x/arbiter.jsonl"
+printf '{"trigger": "ask:set-down-449-after-talk", "kind": "ask", "ruling": "continue", "what": "Do not set down. Resume the work now.", "utc": "2026-11-23T18:00:00Z"}\n' >> "$L/specs/open/features/449-x/arbiter.jsonl"
 [ "$(stopL)" = 2 ] && grep -q "make set-down F=449" "$T/err" && ok "a later ruling sends the work on: the idle check speaks" || no "released" "$(cat "$T/err")"
 
 echo "14. the idle check: silent for what the harness tracks, and for a session that turned while it waited (451 T183)"

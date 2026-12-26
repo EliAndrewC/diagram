@@ -99,12 +99,12 @@ fn a_check_s_builder_names_its_task() {
 #[test]
 fn a_page_session_s_brief_names_its_task() {
     let root = coordinator_at("own-page");
-    let headed = root.join("specs/449-x/briefs/t197-g2-checks.md");
+    let headed = root.join("specs/open/features/449-x/briefs/t197-g2-checks.md");
     write(
         &headed,
         "# Brief - feature 449 task T197, group G2: check and apply\n",
     );
-    let bare = root.join("specs/449-x/briefs/t201-g1-write.md");
+    let bare = root.join("specs/open/features/449-x/briefs/t201-g1-write.md");
     write(&bare, "# Brief - the shrine group\n");
     let outside = root.join("notes/t5-x.md");
     write(&outside, "# T5\n");

@@ -354,15 +354,23 @@ fn a_spec_file_s_references_are_left_out_and_a_decision_s_own_to_one_stays() {
     put(
         &root,
         &format!("{DIR}/NEW_RULE/why.md"),
-        "His words: specs/495-x/request.md.\n",
+        "His words: specs/open/features/495-x/request.md.\n",
     );
-    put(&root, "specs/495-x/request.md", "NEW_RULE, he said.\n");
     put(
         &root,
-        "specs/495-x/tasks.md",
+        "specs/open/features/495-x/request.md",
+        "NEW_RULE, he said.\n",
+    );
+    put(
+        &root,
+        "specs/open/features/495-x/tasks.md",
         "Held by `NEW_RULE.carries` and `NEW_RULE.no_such`.\n",
     );
-    std::fs::write(root.join("specs/495-x/run.bin"), b"\0 NEW_RULE \0").unwrap();
+    std::fs::write(
+        root.join("specs/open/features/495-x/run.bin"),
+        b"\0 NEW_RULE \0",
+    )
+    .unwrap();
     // `specs` at the tree's top alone: another directory of the name is read
     put(&root, "docs/specs/a.md", "Held by `NEW_RULE.carries`.\n");
     assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
@@ -373,7 +381,7 @@ fn a_spec_file_s_references_are_left_out_and_a_decision_s_own_to_one_stays() {
         json!([{"file": "docs/specs/a.md", "rule": "NEW_RULE.carries"}])
     );
     assert_eq!(refs["citations"], json!([]));
-    let own = json!({"file": format!("{DIR}/NEW_RULE/why.md"), "name": "specs/495-x/request.md"});
+    let own = json!({"file": format!("{DIR}/NEW_RULE/why.md"), "name": "specs/open/features/495-x/request.md"});
     assert!(refs["names"].as_array().unwrap().contains(&own), "{refs}");
     let out = run(&root, &[]);
     assert_eq!(out.code, 0, "{}", out.stderr);

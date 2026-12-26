@@ -6,8 +6,26 @@ use l7r_gate_task_tree::told::Told;
 
 use super::{lacks_red_exit, next_id};
 use crate::held::{described, layout_world, published};
-use crate::tests::env_of;
 pub(super) use crate::world::common_of;
+
+// An environment of the given names, a filing's type and its sort of work given where `pairs` gives no type: an open feature's task owes
+// them, and a test that asks of something else leaves them out. One with a benefit is a speed-up too. One that asks of a filing with no type says `("TASK_TYPE", "")`.
+pub(super) fn env_of(pairs: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
+    let has = |name: &str| pairs.iter().any(|(k, _)| *k == name);
+    let (typed, speed) = (has("TASK_TYPE"), has("TASK_BENEFIT"));
+    let given = crate::tests::env_of(pairs);
+    move |k| {
+        given(k).or_else(|| {
+            let left = match k {
+                "TASK_TYPE" if speed => "Lane, Speed-up",
+                "TASK_TYPE" => "Lane",
+                "TASK_SORT" => "changed",
+                _ => return None,
+            };
+            (!typed).then(|| left.to_owned())
+        })
+    }
+}
 
 // [`super::cli`] with an environment that names nothing, so that a variable the session exports, such as `QUICK_OK`, changes no
 // test. A test that wants a variable names it to `cli_with`.
@@ -56,16 +74,20 @@ pub(super) fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
-// Feature 9001's open tasks in the tree `root` as a list's lines, each task's own file among them, a `touches` that names nothing left out.
+// Feature 9001's open tasks in the tree `root` as a list's lines, each task's own file among them, a `touches` that names nothing and the
+// questions of [`env_of`]'s own type left out.
 pub(super) fn listed(root: &std::path::Path) -> String {
-    let lines = l7r_records::features::task_view::open_tasks(&root.join("specs/9001-x"));
-    lines.replace("[touches: none] ", "")
+    let lines =
+        l7r_records::features::task_view::open_tasks(&root.join("specs/open/features/9001-x"));
+    lines
+        .replace("[touches: none] ", "")
+        .replace("[questions: Aim, Lane] ", "")
 }
 
 // Feature 9001's plan.md in the tree `root` with the text of each open task's own file after it.
 pub(super) fn sections(root: &std::path::Path) -> String {
     use l7r_records::features::task_view::{of_dir, with_sections};
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let plan = std::fs::read_to_string(d.join("plan.md")).unwrap_or_default();
     with_sections(plan, &of_dir(&d), true)
 }
@@ -73,27 +95,31 @@ pub(super) fn sections(root: &std::path::Path) -> String {
 #[test]
 fn a_task_takes_the_next_id_and_its_file_holds_its_title_and_its_section() {
     let (_dir, root) = quick_repo("task-add");
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [x] T01 done\n- [ ] T02 quotes (385 T147)\n- [ ] GM review (make gm-reviewed F=9001)\n",
     );
     put(
         &root,
-        "specs/9001-x/plan.md",
+        "specs/open/features/9001-x/plan.md",
         "## T03 a section\n\n## T04 - the close\n",
     );
     put(
         &root,
-        "specs/9001-x/plan-done.md",
+        "specs/open/features/9001-x/plan-done.md",
         "  - [X] T07b archived\n",
     );
     own_file::put_lists(&root);
     landed(&root);
     assert_eq!(next_id(&d).unwrap(), "T08");
     // an id archived in tasks-done.md is taken
-    put(&root, "specs/9001-x/tasks-done.md", "- [x] T09 archived\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks-done.md",
+        "- [x] T09 archived\n",
+    );
     assert_eq!(next_id(&d).unwrap(), "T10");
     std::fs::remove_file(d.join("tasks-done.md")).unwrap();
     let said = cli(
@@ -103,7 +129,7 @@ fn a_task_takes_the_next_id_and_its_file_holds_its_title_and_its_section() {
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
     // the ticked T01 is left for the writer onto staging to archive
-    assert_eq!(said.stdout, "task-add: T08 filed in specs/9001-x/tasks/F9001.T08.md\ntask-add: make quick's checks over it: clean (3 run)\n");
+    assert_eq!(said.stdout, "task-add: T08 filed in specs/open/features/9001-x/tasks/F9001.T08.md\ntask-add: make quick's checks over it: clean (3 run)\n");
     // the lists stay as they were, the ticked T01 left for the writer onto staging to archive
     let bare = bytes(&root);
     assert!(String::from_utf8(bare.0)
@@ -111,7 +137,7 @@ fn a_task_takes_the_next_id_and_its_file_holds_its_title_and_its_section() {
         .starts_with("- [x] T01 done\n"));
     assert_eq!(bare.1.unwrap(), b"## T03 a section\n\n## T04 - the close\n");
     let tasks = listed(&root);
-    let line = "- [ ] T08 [perf] [benefit: 3 min/day, GUESS] [questions: Aim, Speed-up] [rule: unsettled] the next thing\n      research: physical\n";
+    let line = "- [ ] T08 [perf] [benefit: 3 min/day, GUESS] [questions: Aim, Lane, Speed-up] [rule: unsettled] the next thing\n      research: physical\n";
     assert!(tasks.contains(line), "{tasks}");
     let plan = sections(&root);
     let own = std::fs::read_to_string(d.join("tasks/F9001.T08.md")).unwrap();
@@ -150,22 +176,26 @@ fn a_task_takes_the_next_id_and_its_file_holds_its_title_and_its_section() {
 #[test]
 fn the_id_takes_the_feature_s_own_width() {
     let (_dir, root) = quick_repo("task-add-width");
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [x] T001 first\n- [ ] T075 a unit\n- [ ] T37 filed by hand\n",
     );
     assert_eq!(next_id(&d).unwrap(), "T076");
     // past the width: as wide as the number is
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [x] T001 first\n- [ ] T099 a unit\n",
     );
     assert_eq!(next_id(&d).unwrap(), "T100");
     // no zero-padded id: two digits
-    put(&root, "specs/9001-x/tasks.md", "- [x] T10 a\n- [ ] T11 b\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [x] T10 a\n- [ ] T11 b\n",
+    );
     assert_eq!(next_id(&d).unwrap(), "T12");
 }
 
@@ -173,8 +203,12 @@ fn the_id_takes_the_feature_s_own_width() {
 #[test]
 fn a_split_archive_s_ids_are_read_from_its_index_here_and_on_the_refs() {
     let (_dir, root) = quick_repo("task-add-split");
-    let d = root.join("specs/9001-x");
-    put(&root, "specs/9001-x/tasks-done.md", "- [x] T20 archived\n");
+    let d = root.join("specs/open/features/9001-x");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks-done.md",
+        "- [x] T20 archived\n",
+    );
     l7r_records::features::archive::fold(&d, true).unwrap();
     assert!(!d.join("tasks-done.md").exists());
     // the tree's index alone: neither ref holds one, so each show of it fails
@@ -210,7 +244,7 @@ fn the_red_exit_is_read_as_the_plan_lint_reads_it() {
 #[test]
 fn each_refusal_and_raise() {
     let (_dir, root) = quick_repo("task-add-refusals");
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let usage = |args: &[&str], title: &str| cli(&words(args), &root, title).code;
     assert_eq!(usage(&["9001"], "  "), 2);
     assert_eq!(usage(&[], "t"), 2);
@@ -285,8 +319,13 @@ fn the_next_id_is_read_past_a_megabyte() {
 fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() {
     use l7r_queue::builder_queue::perf::performance;
     let (_dir, root) = quick_repo("task-add-perf");
-    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
-    put(&root, "specs/9001-x/plan.md", "");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [x] T01 done\n",
+    );
+    put(&root, "specs/open/features/9001-x/plan.md", "");
+    std::fs::remove_file(root.join("docs/process/question-lists/aim.md")).unwrap();
     landed(&root);
     let gate = "[benefit: 1 min/day, GUESS] a faster gate";
     let unread = cli(&words(&["9001", "--performance"]), &root, gate);
@@ -333,12 +372,12 @@ fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() 
             .count(),
         1
     );
-    // the aim is asked of it first, and of nothing else filed as a line
+    // the aim is asked of it first, once, and the other two are asked their own type's list alone
     assert_eq!(
         plan.matches("### T02 Questions: Aim, any work (").count(),
         1
     );
-    assert_eq!(plan.matches("Questions: ").count(), 2);
+    assert_eq!(plan.matches("Questions: Speed-up").count(), 1);
     assert!(performance("T02", &title_of("T02"), ""));
     assert!(performance("T03", &title_of("T03"), ""));
     assert!(!performance("T04", &title_of("T04"), &plan));
@@ -360,7 +399,11 @@ fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() 
 fn bugfix_1_tags_the_box_the_policy_reads_as_a_process_bugfix() {
     use l7r_queue::builder_queue::policy::bugfix;
     let (_dir, root) = quick_repo("task-add-bugfix");
-    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [x] T01 done\n",
+    );
     landed(&root);
     let fix = |title: &str| cli(&words(&["9001", "--bugfix"]), &root, title).code;
     assert_eq!(fix("the lane drops a superseded change"), 0);
@@ -393,7 +436,11 @@ fn bugfix_1_tags_the_box_the_policy_reads_as_a_process_bugfix() {
 fn blocking_1_tags_the_box_the_policy_ranks_above_every_class() {
     use l7r_queue::builder_queue::policy::{blocking, bugfix};
     let (_dir, root) = quick_repo("task-add-blocking");
-    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [x] T01 done\n",
+    );
     landed(&root);
     let file = |flags: &[&str], title: &str| {
         let mut w = vec!["9001"];
@@ -428,6 +475,9 @@ fn blocking_1_tags_the_box_the_policy_ranks_above_every_class() {
 // `.worktrees/<role>` beside it ([`tree`]).
 pub(super) fn quick_repo(tag: &str) -> (Told, std::path::PathBuf) {
     let (dir, root) = layout_world(tag);
+    own_file::put_lists(&root);
+    crate::git(&root, &["add", "-A"]);
+    crate::git(&root, &["commit", "-qm", "the question lists"]);
     described();
     (dir, root)
 }
@@ -447,7 +497,7 @@ pub(super) fn tree(root: &std::path::Path, role: &str) -> std::path::PathBuf {
 type Held = (Vec<u8>, Option<Vec<u8>>, Vec<(String, String)>);
 
 fn bytes(root: &std::path::Path) -> Held {
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let own = l7r_records::features::task_view::of_dir(&d);
     let text = |f| {
         let at = l7r_records::features::task_view::on_disk(&d, f);
@@ -463,7 +513,7 @@ fn bytes(root: &std::path::Path) -> Held {
 // [`bytes`] once the fixture's ticked T09, its box and its plan section, is archived, so that a test compares files holding no
 // finished task.
 fn archived_first(root: &std::path::Path) -> Held {
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     assert_eq!(l7r_gate_plan::plan::archive_finished(&d), ["T09"]);
     assert_eq!(l7r_records::features::tasks::archive(&d).unwrap(), ["T09"]);
     bytes(root)
@@ -490,7 +540,7 @@ fn a_red_already_there_keeps_the_line() {
     let (_dir, root) = quick_repo("task-add-quick-already");
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         &format!("{}- [ ] GM review (FR-401)\n", crate::tests::TASKS),
     );
     let kept = cli(&words(&["9001"]), &root, "a clean line");
@@ -564,7 +614,11 @@ mod wrote;
 fn a_filing_under_the_pools_pause_is_held_as_it_is_filed() {
     use l7r_lane::pool_hold;
     let (_dir, root) = quick_repo("task-add-paused");
-    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [x] T01 done\n",
+    );
     landed(&root);
     let common = common_of(&root);
     let plain = cli(&words(&["9001"]), &root, "a plain task");
@@ -608,7 +662,11 @@ fn a_filing_under_the_pools_pause_is_held_as_it_is_filed() {
 fn a_filing_under_the_hold_on_filing_is_held_as_it_is_filed() {
     use l7r_lane::pool_hold;
     let (_dir, root) = quick_repo("task-add-on-file");
-    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [x] T01 done\n",
+    );
     landed(&root);
     let common = common_of(&root);
     pool_hold::filings_on(&common, "the GM decides each filing", "t").unwrap();

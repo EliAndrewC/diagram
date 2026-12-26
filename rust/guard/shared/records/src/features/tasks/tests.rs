@@ -92,14 +92,18 @@ fn a_blank_line_ends_a_block_where_no_indented_line_follows() {
 #[test]
 fn the_directory_forms_read_and_write_both_files() {
     let tmp = TempDir::new("guard-features-tasks");
-    let d = tmp.join("specs/9-x");
+    let d = tmp.join("specs/open/features/9-x");
     // no tasks.md: nothing is read, nothing moves
     assert_eq!(archive(&d).unwrap(), Vec::<String>::new());
     assert_eq!(all_text(&d).unwrap(), "");
-    put(&tmp, "specs/9-x/tasks.md", "- [ ] T1 open\n");
+    put(&tmp, "specs/open/features/9-x/tasks.md", "- [ ] T1 open\n");
     assert_eq!(archive(&d).unwrap(), Vec::<String>::new());
     assert!(!d.join(DONE).exists());
-    put(&tmp, "specs/9-x/tasks.md", "- [ ] T1 open\n- [x] T2 done\n");
+    put(
+        &tmp,
+        "specs/open/features/9-x/tasks.md",
+        "- [ ] T1 open\n- [x] T2 done\n",
+    );
     assert_eq!(archive(&d).unwrap(), vec!["T2"]);
     assert_eq!(done_text(&d).unwrap(), "# 9-x - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)\n\n- [x] T2 done\n");
     assert_eq!(
@@ -107,7 +111,7 @@ fn the_directory_forms_read_and_write_both_files() {
         format!("{POINTER}\n\n- [ ] T1 open\n{}", done_text(&d).unwrap())
     );
     // an archive that cannot be written: the error, and tasks.md as it was
-    put(&tmp, "specs/9-x/tasks.md", "- [x] T3 done\n");
+    put(&tmp, "specs/open/features/9-x/tasks.md", "- [x] T3 done\n");
     std::fs::remove_file(d.join(DONE)).unwrap();
     std::fs::create_dir(d.join(DONE)).unwrap();
     assert!(archive(&d).is_err());
@@ -116,7 +120,11 @@ fn the_directory_forms_read_and_write_both_files() {
         "- [x] T3 done\n"
     );
     std::fs::remove_dir(d.join(DONE)).unwrap();
-    put(&tmp, "specs/9-x/tasks-done.md", "- [x] T2 done\n");
+    put(
+        &tmp,
+        "specs/open/features/9-x/tasks-done.md",
+        "- [x] T2 done\n",
+    );
     assert_eq!(archive(&d).unwrap(), vec!["T3"]);
 }
 
@@ -154,7 +162,7 @@ fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
     let tmp = TempDir::new("guard-features-all-text-at");
     let root = tmp.path().to_path_buf();
     git_at(&root, &["init", "-q", "-b", "main"]);
-    let spec = "specs/9-scratch";
+    let spec = "specs/open/features/9-scratch";
     put(
         &root,
         &format!("{spec}/tasks.md"),
@@ -180,8 +188,8 @@ fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
         &format!("{spec}/archive/1-T1-T2.md"),
         "# part 1\n\n- [x] T1 first\n- [x] T2 second\n",
     );
-    put(&root, "specs/10-a/tasks.md", "- [ ] T1 a\n");
-    put(&root, "specs/10-b/tasks.md", "- [ ] T1 b\n");
+    put(&root, "specs/open/features/10-a/tasks.md", "- [ ] T1 a\n");
+    put(&root, "specs/open/features/10-b/tasks.md", "- [ ] T1 b\n");
     for args in [
         &["add", "-A"][..],
         &[
@@ -220,15 +228,19 @@ fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
     );
     assert_eq!(done_text_at(&root, "HEAD", "11-none"), "");
     // the features read together answer as each read alone does, a second feature with parts of its own beside the first
-    put(&root, "specs/12-more/tasks.md", "- [ ] T9 more\n");
     put(
         &root,
-        "specs/12-more/archive/index.json",
+        "specs/open/features/12-more/tasks.md",
+        "- [ ] T9 more\n",
+    );
+    put(
+        &root,
+        "specs/open/features/12-more/archive/index.json",
         r#"{"parts": {"tasks-done.md": ["1-T8.md"]}}"#,
     );
     put(
         &root,
-        "specs/12-more/archive/1-T8.md",
+        "specs/open/features/12-more/archive/1-T8.md",
         "# part 1\n\n- [x] T8 eighth\n",
     );
     git_at(&root, &["add", "-A"]);
@@ -329,7 +341,7 @@ fn done_text_at_reads_the_revs_parts_then_its_tail() {
     let tmp = TempDir::new("guard-features-done-text-at");
     let root = tmp.path().to_path_buf();
     git_at(&root, &["init", "-q", "-b", "main"]);
-    let spec = "specs/9-scratch";
+    let spec = "specs/open/features/9-scratch";
     put(
         &root,
         &format!("{spec}/tasks-done.md"),
@@ -372,7 +384,7 @@ fn done_text_at_reads_the_revs_parts_then_its_tail() {
 
 // A tasks.md rolled over into one part, its text literal: T1 ticked and T2 open in the part, T3 open in tasks.md.
 const ROLLED: &str = "# Tasks - feature 9\n\n## Tasks\n\n<!-- tasks split into tasks/ (477 T330): the open tasks that stood here are in the parts listed below, in order - a task's box is ticked, tagged and withdrawn in its part -->\n- `tasks/01-t1-to-t2.md`\n<!-- the open tasks' parts end here: a task below it was filed since the last split -->\n\n- [ ] T3 third\n      research: rendering\n- [ ] GM review (make gm-reviewed F=9) [lands-open]\n";
-const PART: &str = "<!-- Part 1 of specs/9-scratch/tasks.md, its open tasks, whole and in order (477 T330); tasks.md lists every part -->\n\n- [x] T1 first\n      research: rendering\n- [ ] T2 second\n      research: rendering\n";
+const PART: &str = "<!-- Part 1 of specs/open/features/9-scratch/tasks.md, its open tasks, whole and in order (477 T330); tasks.md lists every part -->\n\n- [x] T1 first\n      research: rendering\n- [ ] T2 second\n      research: rendering\n";
 const WHOLE: &str = "# Tasks - feature 9\n\n## Tasks\n\n- [x] T1 first\n      research: rendering\n- [ ] T2 second\n      research: rendering\n- [ ] T3 third\n      research: rendering\n- [ ] GM review (make gm-reviewed F=9) [lands-open]\n";
 
 // The open tasks of a feature whose tasks.md rolled over are read whole, its part in its place - by the working tree's reader and
@@ -383,7 +395,7 @@ fn a_rolled_over_tasks_md_is_read_with_its_part_and_archived_from_it() {
     let tmp = TempDir::new("guard-features-tasks-rolled");
     let root = tmp.path().to_path_buf();
     git_at(&root, &["init", "-q", "-b", "main"]);
-    let d = root.join("specs/9-scratch");
+    let d = root.join("specs/open/features/9-scratch");
     put(&d, "tasks.md", ROLLED);
     put(&d, "tasks/01-t1-to-t2.md", PART);
     assert_eq!(all_text(&d).unwrap(), WHOLE);
@@ -436,7 +448,7 @@ fn every_ticked_id_is_read_once() {
 fn a_feature_s_reserved_ids_are_its_own_lines_of_the_common_file() {
     let tmp = TempDir::new("guard-features-reserved");
     let root = std::fs::canonicalize(tmp.path()).unwrap();
-    let d = root.join("specs/9-x");
+    let d = root.join("specs/open/features/9-x");
     std::fs::create_dir_all(&d).unwrap();
     assert!(reserved(&d).is_empty());
     let common = root.join(".git");
@@ -456,7 +468,7 @@ fn a_rev_s_task_map_and_spec_directories_are_the_rev_s() {
     let tmp = TempDir::new("guard-features-moves");
     let root = tmp.path().to_path_buf();
     git_at(&root, &["init", "-q", "-b", "main"]);
-    put(&root, "specs/9-x/tasks.md", "- [ ] T1 a\n");
+    put(&root, "specs/open/features/9-x/tasks.md", "- [ ] T1 a\n");
     let map = super::super::moved::MAP;
     put(&root, map, "9 T1\t10 T2\t2026-12-18\n");
     git_at(&root, &["add", "-A"]);
@@ -479,7 +491,11 @@ fn every_task_is_ticked_only_where_each_box_or_its_successor_s_is() {
     let tmp = TempDir::new("guard-features-all-ticked");
     let root = tmp.path().to_path_buf();
     git_at(&root, &["init", "-q", "-b", "main"]);
-    put(&root, "specs/9-x/tasks.md", "- [x] T1 a\n- [ ] T2 b\n");
+    put(
+        &root,
+        "specs/open/features/9-x/tasks.md",
+        "- [x] T1 a\n- [ ] T2 b\n",
+    );
     let moved = "8 T1\t9 T1\t2026-12-18\n8 T2\t9 T2\t2026-12-18\nS5\t9 T1\t2026-12-25\n8 T4\tS6\t2026-12-25\n";
     put(&root, super::super::moved::MAP, moved);
     git_at(&root, &["add", "-A"]);

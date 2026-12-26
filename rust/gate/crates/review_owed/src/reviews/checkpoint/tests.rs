@@ -417,7 +417,7 @@ fn the_hour_opens_once_and_its_ruling_closes_it() {
         not.starts_with("the checkpoint is not due - the feature's next hour is up at ")
             && not.ends_with(" s")
     );
-    put(&r, "specs/901-y/x", "");
+    put(&r, "specs/open/features/901-y/x", "");
     assert_eq!(opened("901-y/").unwrap_err(), ".tooling/feature.json names 900-x but this session works 901-y: run `make use-feature F=901` first");
     assert_eq!(misaligned(&r, "999-none"), "");
     assert_eq!(misaligned(&r, "900-x"), "");

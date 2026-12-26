@@ -9,7 +9,7 @@ use crate::scratch_tree::standing;
 use crate::testkit::held::{self, repo};
 use crate::testkit::{coordinator, has, TASKS};
 
-const TASKS_MD: &str = "specs/451-x/tasks.md";
+const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 
 // Catches a helper that loses a failure's words or the landing's default target.
 #[test]

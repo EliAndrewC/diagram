@@ -7,7 +7,7 @@
 
 use l7r_gate_land_base::branches::STAGING;
 use l7r_lane_facts::watch_filing::{self, Filing as Found};
-use l7r_records::features::lookup::{home, At, Kind};
+use l7r_records::features::lookup::{home, Kind};
 use l7r_text::layout::Layout;
 
 use std::path::Path;
@@ -70,7 +70,7 @@ fn named(tree: &Path, hook: &str) -> Option<String> {
     if hook.is_empty() {
         return None;
     }
-    let dir = home(At::Tree(tree), Kind::Standalone).ok()?;
+    let dir = home(Kind::Standalone);
     let found = git(tree, &["grep", "-F", "-e", hook, STAGING, "--", &dir])?;
     let open = format!("{STAGING}:");
     let speed = |path: &str| {

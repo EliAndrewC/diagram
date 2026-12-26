@@ -207,7 +207,7 @@ pub fn file(
     call: &str,
     items: &[Item],
 ) -> Result<String, String> {
-    let rel = lookup::home(At::Tree(root), lookup::Kind::Standalone)?;
+    let rel = lookup::home(lookup::Kind::Standalone);
     let dir = root.join(&rel);
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     let common = l7r_text::layout::common_dir(root).unwrap_or_else(|| root.join(".git"));

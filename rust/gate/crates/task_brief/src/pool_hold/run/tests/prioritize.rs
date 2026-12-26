@@ -39,10 +39,10 @@ fn prioritize(root: &std::path::Path, t: &str, f: &str) -> l7r_gate_core::Reply 
 
 fn world(tag: &str) -> (crate::told::Told, std::path::PathBuf) {
     let (dir, root) = layout_world(tag);
-    put(&root, "specs/9001-x/tasks.md", TASKS);
+    put(&root, "specs/open/features/9001-x/tasks.md", TASKS);
     put(
         &root,
-        "specs/9002-y/tasks.md",
+        "specs/open/features/9002-y/tasks.md",
         "# Tasks\n\n- [ ] T01 another feature's wait\n- [ ] T02 a fix elsewhere (9001 T04's follow-up)\n- [ ] T03 lands before 9001 T04, elsewhere\n",
     );
     git(&root, &["add", "-A"]);
@@ -194,7 +194,7 @@ fn a_wait_pulled_twice_or_in_no_feature_is_said_once_and_the_verb_wants_its_word
     let (_dir, root) = layout_world("prioritize-twice");
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "# Tasks\n\n\
 - [ ] T01 the goal, after T02, after T03, after 9003 T01\n\
 - [ ] T02 the shared wait\n\
@@ -341,7 +341,7 @@ fn a_wait_clause_naming_several_tasks_pulls_each() {
     let (_dir, root) = layout_world("prioritize-several");
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "# Tasks\n\n- [ ] T38 one\n- [ ] T39 two\n- [ ] T40 [kind: docs/tooling] (waits: T38, T39 land) both\n",
     );
     git(&root, &["add", "-A"]);
@@ -451,7 +451,8 @@ fn a_task_named_by_the_gm_is_marked_with_their_words_and_its_place_kept() {
 #[test]
 fn a_standalone_task_goes_first_with_what_its_file_waits_on() {
     let (_dir, root) = world("prioritize-standalone");
-    let own = |id: &str, waits: &str| format!("---\nid: {id}\ntitle: own\n{waits}---\n");
+    let own =
+        |id: &str, waits: &str| format!("---\nid: {id}\ntitle: own\ntype: Lane\n{waits}---\n");
     let at = |id: &str| format!("specs/open/standalone-tasks/{id}.md");
     put(&root, &at("S2"), &own("S2", "waits-on: S3, F9001.T01\n"));
     put(&root, &at("S3"), &own("S3", ""));

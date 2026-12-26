@@ -45,7 +45,7 @@ fn the_engine_s_module_names_are_read_from_the_tree() {
 #[test]
 fn a_task_s_lines_are_its_line_and_the_indented_lines_under_it() {
     let dir = held_repo("lines");
-    let d = root_of(&dir).join("specs/9001-x");
+    let d = root_of(&dir).join("specs/open/features/9001-x");
     put(&d, "tasks.md", "- [ ] T01 a\n  one\n\ttwo\n  - [ ] sub\n- [ ] T02 b\n   - [x] T02 again\n- [ ] T03 c\nafter\n- [ ] T03 d\n");
     assert_eq!(task_lines(&d, "T01").unwrap(), "- [ ] T01 a\n  one\n\ttwo");
     assert_eq!(task_lines(&d, "T02").unwrap(), "   - [x] T02 again");
@@ -60,7 +60,7 @@ fn an_engine_task_is_one_not_sure_to_be_outside_the_engine() {
     let dir = held_repo("engine");
     let tree = root_of(&dir);
     put(&tree, "l7r/diagram/knots.py", "");
-    let d = tree.join("specs/9001-x");
+    let d = tree.join("specs/open/features/9001-x");
     let engine = |tasks: &str, section: Option<&str>| {
         put(&d, "tasks.md", tasks);
         is_engine_task(&tree, &d, "T01", section).unwrap()
@@ -86,7 +86,7 @@ fn an_engine_task_is_one_not_sure_to_be_outside_the_engine() {
 fn a_held_feature_refuses_an_engine_task_and_admits_another_with_a_reason() {
     let dir = held_repo("hold");
     let tree = root_of(&dir);
-    let d = tree.join("specs/9001-x");
+    let d = tree.join("specs/open/features/9001-x");
     let ask = |task: &str, ok: &str| refusal(&tree, &d, task, None, ok).unwrap();
     put(
         &d,
@@ -100,10 +100,14 @@ fn a_held_feature_refuses_an_engine_task_and_admits_another_with_a_reason() {
     );
     put(
         &tree,
-        "specs/9003-holder/spec.md",
+        "specs/open/features/9003-holder/spec.md",
         "**Status**: In progress\n",
     );
-    put(&tree, "specs/9003-holder/tasks.md", "- [ ] T01 a\n");
+    put(
+        &tree,
+        "specs/open/features/9003-holder/tasks.md",
+        "- [ ] T01 a\n",
+    );
     assert_eq!(ask("T01", ""), "", "a spec's words hold nothing");
     // another feature's hold, or one of a single task, is not this feature's
     hold(&tree, "9002", &["F9003"]);
@@ -119,7 +123,7 @@ fn a_held_feature_refuses_an_engine_task_and_admits_another_with_a_reason() {
     // the holder closed, nothing holds
     std::fs::create_dir_all(tree.join("specs/closed/features")).unwrap();
     std::fs::rename(
-        tree.join("specs/9003-holder"),
+        tree.join("specs/open/features/9003-holder"),
         tree.join("specs/closed/features/9003-holder"),
     )
     .unwrap();

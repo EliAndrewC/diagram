@@ -15,7 +15,11 @@ fn a_row_over_the_fix_up_s_own_delta_ejects_no_change() {
     let _told = l7r_gate_task_tree::told::empty(dir, &root);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
-    commit(&root, "specs/461-x/tasks.md", "- [ ] T01 one\n");
+    commit(
+        &root,
+        "specs/open/features/461-x/tasks.md",
+        "- [ ] T01 one\n",
+    );
     let row = "#!/bin/sh\necho 'sync-with-main: a pointer does not resolve (above) - it said: f/a.md:1: no such page'\nexit 1\n";
     commit(&root, LAUNCHER, row);
     let exec = std::os::unix::fs::PermissionsExt::from_mode(0o755);

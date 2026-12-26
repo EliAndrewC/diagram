@@ -51,6 +51,7 @@
     "docs/process/COVERAGE_FLOOR_FULL/why.md",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/VALIDATION_STOPS_APART/refs.json",
+    "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/ci/src/ci/switches.rs",
     "rust/gate/crates/ci/src/ci/switches/tests.rs",
     "rust/gate/crates/rustc/src/rustc/map_work.rs",

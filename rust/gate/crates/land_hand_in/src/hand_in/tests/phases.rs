@@ -259,7 +259,7 @@ fn each_check_of_a_hand_in_s_first_pass_writes_its_line_by_name_and_a_refusing_g
 #[test]
 fn a_landing_s_own_first_pass_writes_no_hand_in_line() {
     let (fx, _tree) = at_hand_in("hand-in-phases-landing");
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     let _ = fx.land.cheap_refusals(
         &d,
         &["T1".to_owned()],

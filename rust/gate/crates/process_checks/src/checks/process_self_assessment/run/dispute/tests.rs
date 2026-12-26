@@ -177,7 +177,7 @@ fn a_dispute_at_round_3_asks_the_round_arbiter_and_records_its_ruling() {
     );
     put(
         &root,
-        "specs/999-some-feature/arbiter.jsonl",
+        "specs/open/features/999-some-feature/arbiter.jsonl",
         &format!(
             "{{\"trigger\": \"ask:other\", \"ruling\": \"accept\"}}\n{{\"trigger\": \"{TRIGGER}\", \"kind\": \"ask\", \"ruling\": \"continue\", \"why\": \"the figure is 14\", \"what\": \"the author's copy is wrong\"}}\n"
         ),
@@ -250,7 +250,7 @@ fn an_accept_records_the_author_s_verdict_and_a_process_fault_none() {
         settle(&root, "SOME_RULE", None, ITEM).unwrap();
         put(
             &root,
-            "specs/999-some-feature/arbiter.jsonl",
+            "specs/open/features/999-some-feature/arbiter.jsonl",
             &format!("{{\"trigger\": \"{TRIGGER}\", \"ruling\": \"{ruling}\", \"why\": \"w\", \"what\": \"x\"}}\n"),
         );
         has(&settle(&root, "SOME_RULE", None, ITEM).unwrap(), said);

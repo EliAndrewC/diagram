@@ -76,13 +76,14 @@ fn a_ticked_or_missing_box_is_refused() {
 fn the_command_tags_the_box_in_the_features_tasks() {
     let dir = repo("tag");
     let root = root_of(&dir);
-    let path = root.join("specs/9001-x/tasks.md");
+    let path = root.join("specs/open/features/9001-x/tasks.md");
     let was = std::fs::read_to_string(&path).unwrap();
     let said = ask(&root, &["9001", "T02", "blocking"]);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
-        said.stdout
-            .starts_with("task-tag: 9001 T02 tagged [blocking] in specs/9001-x/tasks.md"),
+        said.stdout.starts_with(
+            "task-tag: 9001 T02 tagged [blocking] in specs/open/features/9001-x/tasks.md"
+        ),
         "{}",
         said.stdout
     );
@@ -124,7 +125,7 @@ fn the_command_tags_the_box_in_the_features_tasks() {
         assert!(said.stderr.contains(says), "{a:?}: {}", said.stderr);
     }
     assert_eq!(std::fs::read_to_string(&path).unwrap(), before);
-    put(&root, "specs/9001-x/tasks.md", &was);
+    put(&root, "specs/open/features/9001-x/tasks.md", &was);
     assert_eq!(crate::task_tag::cli(&[], &root).code, 2);
 }
 
@@ -150,7 +151,7 @@ fn at_staged_the_tag_is_filed_onto_staging() {
 fn a_held_lock_refuses_and_an_unreadable_file_raises() {
     let dir = repo("tag-lock");
     let root = root_of(&dir);
-    let path = root.join("specs/9001-x/tasks.md");
+    let path = root.join("specs/open/features/9001-x/tasks.md");
     let was = std::fs::read_to_string(&path).unwrap();
     dir.held_lock(0, usize::MAX, || {});
     let said = cli_with(
@@ -177,14 +178,14 @@ fn a_held_lock_refuses_and_an_unreadable_file_raises() {
 fn a_box_in_a_rolled_over_tasks_part_is_tagged_there() {
     let dir = repo("tag-parts");
     let root = root_of(&dir);
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     crate::tests::rolled(&d);
     let open = std::fs::read_to_string(d.join("tasks.md")).unwrap();
     let said = ask(&root, &["9001", "T03", "bugfix"]);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stdout
-            .contains("tagged [bugfix] in specs/9001-x/tasks/02-t03.md"),
+            .contains("tagged [bugfix] in specs/open/features/9001-x/tasks/02-t03.md"),
         "{}",
         said.stdout
     );
@@ -198,19 +199,36 @@ fn a_box_in_a_rolled_over_tasks_part_is_tagged_there() {
 fn a_task_s_own_file_is_tagged_in_its_header() {
     let dir = repo("task-tag-file");
     let root = root_of(&dir);
-    let own = |id: &str| format!("---\nid: F9001.{id}\ntitle: a step\n---\n\nWhy.\n");
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 one\n");
-    put(&root, "specs/9001-x/tasks/F9001.T02.md", &own("T02"));
-    put(&root, "specs/9001-x/tasks/closed/F9001.T03.md", &own("T03"));
-    put(&root, "specs/9001-x/tasks/F9001.T04.md", "no header\n");
+    let own = |id: &str| format!("---\nid: F9001.{id}\ntitle: a step\ntype: Lane\n---\n\nWhy.\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [ ] T01 one\n",
+    );
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks/F9001.T02.md",
+        &own("T02"),
+    );
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks/closed/F9001.T03.md",
+        &own("T03"),
+    );
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks/F9001.T04.md",
+        "no header\n",
+    );
     let tag = |task: &str, tag: &str| ask(&root, &["9001", task, tag]);
     for class in ["bugfix", "blocking"] {
         let said = tag("T02", class);
         assert_eq!(said.code, 0, "{}", said.stderr);
-        let told = format!("9001 T02 tagged [{class}] in specs/9001-x/tasks/F9001.T02.md");
+        let told =
+            format!("9001 T02 tagged [{class}] in specs/open/features/9001-x/tasks/F9001.T02.md");
         assert!(said.stdout.contains(&told), "{}", said.stdout);
     }
-    let d = root.join("specs/9001-x");
+    let d = root.join("specs/open/features/9001-x");
     let text = std::fs::read_to_string(d.join("tasks/F9001.T02.md")).unwrap();
     assert!(text.contains("bugfix: yes\nblocking: yes\n---\n"), "{text}");
     let open = l7r_records::features::task_view::open_tasks(&d);

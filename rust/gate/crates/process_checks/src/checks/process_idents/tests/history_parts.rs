@@ -36,7 +36,7 @@ fn an_ident_s_history_rolled_into_parts_is_read_as_one() {
     // `history_on_change`: a task named in a part alone is named
     put(
         &root,
-        "specs/483-some-feature/tasks.md",
+        "specs/open/features/483-some-feature/tasks.md",
         "- [x] T06 the first, changes `NEW_RULE.the_rule`\n",
     );
     let out = run(&root, &[]);

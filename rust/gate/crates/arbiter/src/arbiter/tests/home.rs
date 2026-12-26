@@ -30,12 +30,12 @@ pub(super) fn accept() -> Value {
 fn a_trigger_naming_its_feature_by_path_is_refused_and_nothing_is_written() {
     let root = clone_at("home-path");
     python_tools(&root);
-    let d = root.join("specs/999-x");
+    let d = root.join("specs/open/features/999-x");
     tasks(&d, "- [ ] T01 a\n");
     std::fs::write(d.join("plan.md"), PLAN).unwrap();
     for (trigger, said) in [
         (
-            "round:spec-fidelity|plan:specs/999-x#T01@3",
+            "round:spec-fidelity|plan:specs/open/features/999-x#T01@3",
             "names no feature",
         ),
         (
@@ -43,7 +43,10 @@ fn a_trigger_naming_its_feature_by_path_is_refused_and_nothing_is_written() {
             "names no task of 999-x",
         ),
         ("round:spec-fidelity|plan:999-x@3", "names no task of 999-x"),
-        ("round:spec-fidelity|specs/999-x#1@6", "names no feature"),
+        (
+            "round:spec-fidelity|specs/open/features/999-x#1@6",
+            "names no feature",
+        ),
     ] {
         refused(
             record_ruling(
@@ -69,11 +72,11 @@ fn a_trigger_naming_its_feature_by_path_is_refused_and_nothing_is_written() {
     refused(
         record_batch(
             &own(&root),
-            &json!({"ruling": "continue", "why": "w", "triggers": ["round:a|q:1@3", "round:spec-fidelity|plan:specs/999-x#T01@3"]}),
+            &json!({"ruling": "continue", "why": "w", "triggers": ["round:a|q:1@3", "round:spec-fidelity|plan:specs/open/features/999-x#T01@3"]}),
             "round-arbiter",
             None,
         ),
-        "round:spec-fidelity|plan:specs/999-x#T01@3: round:spec-fidelity|plan:specs/999-x#T01@3 names no feature",
+        "round:spec-fidelity|plan:specs/open/features/999-x#T01@3: round:spec-fidelity|plan:specs/open/features/999-x#T01@3 names no feature",
     );
     assert!(rows(&root).is_empty());
     assert!(!l7r_records::features::review_record::path(&d).exists());
@@ -84,7 +87,7 @@ fn a_trigger_naming_its_feature_by_path_is_refused_and_nothing_is_written() {
 fn a_ruling_is_filed_in_the_feature_its_trigger_names_or_was_owed_in() {
     let root = clone_at("home-filed");
     python_tools(&root);
-    let other = root.join("specs/449-y");
+    let other = root.join("specs/open/features/449-y");
     std::fs::create_dir_all(&other).unwrap();
     tasks(&other, "- [ ] T05 the bath\n");
     std::fs::write(other.join("plan.md"), PLAN).unwrap();
@@ -102,7 +105,7 @@ fn a_ruling_is_filed_in_the_feature_its_trigger_names_or_was_owed_in() {
             "round:quote-check|q:1@3": {"kind": "round", "unit": "quote-check|q:1", "feature": "449-y", "t": 1},
             "reversal:/f": {"kind": "reversal", "unit": "/f", "feature": "", "t": 1},
             "reversal:/g": {"kind": "reversal", "unit": "/g", "feature": "448-gone", "t": 1},
-            "reversal:/h": {"kind": "reversal", "unit": "/h", "feature": "specs/449-y", "t": 1},
+            "reversal:/h": {"kind": "reversal", "unit": "/h", "feature": "specs/open/features/449-y", "t": 1},
         }),
     );
     let w = json!({"ruling": "continue", "why": "w"});
@@ -137,7 +140,7 @@ fn a_ruling_is_filed_in_the_feature_its_trigger_names_or_was_owed_in() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
         r.stdout
-            .contains("recorded in specs/449-y/rulings/round-spec-fidelity-plan-449-y-T05.jsonl"),
+            .contains("recorded in specs/open/features/449-y/rulings/round-spec-fidelity-plan-449-y-T05.jsonl"),
         "{}",
         r.stdout
     );
@@ -147,7 +150,9 @@ fn a_ruling_is_filed_in_the_feature_its_trigger_names_or_was_owed_in() {
         "{}",
         r.stdout
     );
-    assert!(!root.join("specs/999-x/plan-review.json").exists());
+    assert!(!root
+        .join("specs/open/features/999-x/plan-review.json")
+        .exists());
     refused(
         record_ruling(
             &own(&root),
@@ -192,7 +197,7 @@ fn a_ruling_is_filed_in_the_feature_its_trigger_names_or_was_owed_in() {
 #[test]
 fn an_ask_is_filed_under_its_feature_or_refused() {
     let root = clone_at("home-ask");
-    tasks(&root.join("specs/999-x"), "- [ ] T01 a\n");
+    tasks(&root.join("specs/open/features/999-x"), "- [ ] T01 a\n");
     for (args, said) in [
         (
             vec!["ask", "998-elsewhere", "why is this here"],
@@ -259,11 +264,11 @@ fn an_ask_is_filed_under_its_feature_or_refused() {
 fn an_ask_under_a_closed_active_feature_is_refused_and_a_filed_one_names_its_feature() {
     let root = clone_at("home-ask-closed");
     std::fs::write(
-        root.join("specs/999-x/spec.md"),
+        root.join("specs/open/features/999-x/spec.md"),
         "# t\n\n**Status**: Done 2026-12-08\n\n## Body\n\ntext\n",
     )
     .unwrap();
-    std::fs::create_dir_all(root.join("specs/477-open")).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/477-open")).unwrap();
     let r = run(&root, &["ask", "tip-broken", "why is this here"]);
     assert_eq!(r.code, 2, "{}", r.stderr);
     assert!(
@@ -298,7 +303,7 @@ fn an_ask_under_a_closed_active_feature_is_refused_and_a_filed_one_names_its_fea
 #[test]
 fn an_ask_given_its_feature_is_filed_and_ruled_there_never_in_the_active_one() {
     let root = clone_at("home-ask-given");
-    let other = root.join("specs/483-other");
+    let other = root.join("specs/open/features/483-other");
     std::fs::create_dir_all(&other).unwrap();
     tasks(&other, "- [ ] T12 the fix\n");
     let ask = |subject: &str, review: &str, f: &str| {
@@ -333,7 +338,7 @@ fn an_ask_given_its_feature_is_filed_and_ruled_there_never_in_the_active_one() {
             "stop comparing named_by".to_owned()
         )]
     );
-    assert!(super::open_fixes(&root.join("specs/999-x")).is_empty());
+    assert!(super::open_fixes(&root.join("specs/open/features/999-x")).is_empty());
     // Catches the standalone tasks' home refused as no feature where it is given by its key, as every other tool takes it.
     std::fs::create_dir_all(root.join("specs/open/standalone-tasks")).unwrap();
     let r = ask("a-cap", "", "standalone");
@@ -396,13 +401,13 @@ fn the_named_feature_reads_each_form() {
     assert_eq!(named(&r, "ask:foo", "plan").unwrap(), None);
     assert_eq!(
         named(&r, "round:spec-fidelity|999-x#1@6", "").unwrap(),
-        Some(root.join("specs/999-x"))
+        Some(root.join("specs/open/features/999-x"))
     );
     assert_eq!(
         named(&r, "ask:999-a", "").unwrap(),
-        Some(root.join("specs/999-x"))
+        Some(root.join("specs/open/features/999-x"))
     );
-    std::fs::create_dir_all(root.join("specs/999-y")).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/999-y")).unwrap();
     assert!(named(&r, "ask:999-a", "")
         .unwrap_err()
         .contains("which 2 directories"));
@@ -418,7 +423,7 @@ fn the_named_feature_reads_each_form() {
 // `.tooling/feature.json` points at, which may be another.
 #[test]
 fn a_red_gate_ruling_is_filed_under_the_landing_that_tripped_it() {
-    for home in ["specs/461-x", "specs/open/features/461-x"] {
+    for home in ["specs/open/features/461-x", "specs/open/features/461-x"] {
         filed_under_the_landing(home);
     }
 }
@@ -428,7 +433,7 @@ fn filed_under_the_landing(home: &str) {
     let root = clone_at("home-red-gate");
     std::fs::create_dir_all(root.join("docs/process")).unwrap();
     std::fs::write(root.join("docs/process/approach-checklist.md"), "1. one\n").unwrap();
-    let active = root.join("specs/999-x");
+    let active = root.join("specs/open/features/999-x");
     tasks(&active, "- [ ] T22 waiting\n");
     std::fs::write(active.join("plan.md"), "# p\n\n### T22 w\n").unwrap();
     let landing = root.join(home);
@@ -452,7 +457,7 @@ fn filed_under_the_landing(home: &str) {
         &["ruled", "red-gate@1", &file, "--as", "round-arbiter"],
     );
     assert_eq!(r.code, 0, "{}", r.stderr);
-    let here = "461-x/rulings/red-gate.jsonl;";
+    let here = "open/features/461-x/rulings/red-gate.jsonl;";
     assert!(r.stdout.contains(here), "{}", r.stdout);
     assert!(rows(&root).is_empty());
     let filed = l7r_records::features::rulings::text(&landing);
@@ -537,11 +542,11 @@ pub(super) fn checkout(tag: &str) -> (l7r_os::tempdir::Held<PathBuf>, PathBuf, P
 fn in_the_develop_branch_layout_a_ruling_clears_the_one_owed_file() {
     let (_held, m, coord) = checkout("layout-pop");
     let common = m.join(".git");
-    std::fs::create_dir_all(coord.join("specs/999-x")).unwrap();
+    std::fs::create_dir_all(coord.join("specs/open/features/999-x")).unwrap();
     std::fs::create_dir_all(coord.join(".tooling")).unwrap();
     std::fs::write(
         coord.join(".tooling/feature.json"),
-        r#"{"feature_directory": "specs/999-x"}"#,
+        r#"{"feature_directory": "specs/open/features/999-x"}"#,
     )
     .unwrap();
     owe(
@@ -551,7 +556,9 @@ fn in_the_develop_branch_layout_a_ruling_clears_the_one_owed_file() {
     let w = json!({"ruling": "continue", "why": "w"});
     record_ruling(&own(&coord), "ask:a", &w, "round-arbiter", None, false).unwrap();
     assert_eq!(owed_at(&common), json!({}));
-    assert!(coord.join("specs/999-x/rulings/a.jsonl").is_file());
+    assert!(coord
+        .join("specs/open/features/999-x/rulings/a.jsonl")
+        .is_file());
 }
 
 // A tree outside any repository has no common directory to share, so its trigger is popped from its own owed file alone.
@@ -561,7 +568,7 @@ fn a_tree_in_no_git_tree_pops_its_own_owed_file_alone() {
     let root = d.path().join("lone");
     std::fs::create_dir_all(&root).unwrap();
     assert_eq!(
-        super::super::home::pop_ruled(&root, &root.join("specs/999-x"), "cascade@1"),
+        super::super::home::pop_ruled(&root, &root.join("specs/open/features/999-x"), "cascade@1"),
         Ok(())
     );
 }
@@ -582,7 +589,7 @@ pub(super) fn coordinator_and_check(
             ("463-layout", "the GM on 463"),
             ("474-docs", "the GM on 474"),
         ] {
-            let d = tree.join("specs").join(f);
+            let d = tree.join("specs/open/features").join(f);
             std::fs::create_dir_all(&d).unwrap();
             std::fs::write(d.join("request.md"), format!("{request}\n")).unwrap();
             std::fs::write(d.join("spec.md"), format!("# spec of {f}\n")).unwrap();
@@ -590,7 +597,7 @@ pub(super) fn coordinator_and_check(
         std::fs::create_dir_all(tree.join(".tooling")).unwrap();
         std::fs::write(
             tree.join(".tooling/feature.json"),
-            r#"{"feature_directory": "specs/474-docs"}"#,
+            r#"{"feature_directory": "specs/open/features/474-docs"}"#,
         )
         .unwrap();
     }
@@ -657,15 +664,23 @@ fn an_ask_naming_its_feature_is_ruled_there_in_the_coordinator_s_tree() {
         );
         record_ruling(&own(tree), &trigger, &w, "round-arbiter", None, false).unwrap();
         assert!(
-            l7r_check_rounds::checks::arbiter::rulings_of(&coord.join("specs/463-layout"))
-                .contains_key(&trigger),
+            l7r_check_rounds::checks::arbiter::rulings_of(
+                &coord.join("specs/open/features/463-layout")
+            )
+            .contains_key(&trigger),
             "{subject}: ruled in the coordinator's 463"
         );
     }
     for tree in [&coord, &check] {
-        assert!(l7r_records::features::rulings::text(&tree.join("specs/474-docs")).is_empty());
+        assert!(
+            l7r_records::features::rulings::text(&tree.join("specs/open/features/474-docs"))
+                .is_empty()
+        );
     }
-    assert!(l7r_records::features::rulings::text(&check.join("specs/463-layout")).is_empty());
+    assert!(
+        l7r_records::features::rulings::text(&check.join("specs/open/features/463-layout"))
+            .is_empty()
+    );
     // a lane batch's own number is no feature: `lane-124-fixup` is the active feature's where the tree has no lane feature
     let r = run(
         &coord,
@@ -694,7 +709,7 @@ fn a_lane_batch_s_ask_is_ruled_in_the_lane_s_feature() {
     let w = json!({"ruling": "continue", "why": "w", "what": "file the repair"});
     let lane = format!("{}-lane", l7r_check_rounds::checks::arbiter::LANE_FEATURE);
     for tree in [&coord, &check] {
-        std::fs::create_dir_all(tree.join("specs").join(&lane)).unwrap();
+        std::fs::create_dir_all(tree.join("specs/open/features").join(&lane)).unwrap();
     }
     let r = run(
         &check,
@@ -714,14 +729,17 @@ fn a_lane_batch_s_ask_is_ruled_in_the_lane_s_feature() {
         false,
     )
     .unwrap();
+    assert!(l7r_check_rounds::checks::arbiter::rulings_of(
+        &coord.join("specs/open/features").join(&lane)
+    )
+    .contains_key("ask:lane-254-closing"));
     assert!(
-        l7r_check_rounds::checks::arbiter::rulings_of(&coord.join("specs").join(&lane))
-            .contains_key("ask:lane-254-closing")
+        l7r_records::features::rulings::text(&coord.join("specs/open/features/474-docs"))
+            .is_empty()
     );
-    assert!(l7r_records::features::rulings::text(&coord.join("specs/474-docs")).is_empty());
     assert!(l7r_check_rounds::checks::arbiter::rulings_at(
         &check,
-        &check.join("specs").join(&lane)
+        &check.join("specs/open/features").join(&lane)
     )
     .contains_key("ask:lane-254-closing"));
 }
@@ -733,7 +751,7 @@ fn a_lane_batch_s_ask_is_ruled_in_the_lane_s_feature() {
 fn a_record_round_is_ruled_in_its_unit_s_home_feature_and_read_there_from_the_tree_that_asked() {
     let (_held, m, coord, check) = coordinator_and_check("t50-round");
     for tree in [&coord, &check] {
-        std::fs::create_dir_all(tree.join("specs/451-home")).unwrap();
+        std::fs::create_dir_all(tree.join("specs/open/features/451-home")).unwrap();
     }
     owe(
         &m,
@@ -749,16 +767,25 @@ fn a_record_round_is_ruled_in_its_unit_s_home_feature_and_read_there_from_the_tr
         false,
     )
     .unwrap();
-    let home = l7r_check_rounds::checks::arbiter::rulings_of(&coord.join("specs/451-home"));
+    let home =
+        l7r_check_rounds::checks::arbiter::rulings_of(&coord.join("specs/open/features/451-home"));
     assert!(home.contains_key("round:record-format|q:0097@3"));
     assert_eq!(
         l7r_check_rounds::checks::arbiter::continues_of(&home, "round:record-format|q:0097@", 0),
         1
     );
-    assert!(l7r_records::features::rulings::text(&coord.join("specs/474-docs")).is_empty());
-    assert!(l7r_records::features::rulings::text(&check.join("specs/451-home")).is_empty());
-    let from_check =
-        l7r_check_rounds::checks::arbiter::rulings_at(&check, &check.join("specs/451-home"));
+    assert!(
+        l7r_records::features::rulings::text(&coord.join("specs/open/features/474-docs"))
+            .is_empty()
+    );
+    assert!(
+        l7r_records::features::rulings::text(&check.join("specs/open/features/451-home"))
+            .is_empty()
+    );
+    let from_check = l7r_check_rounds::checks::arbiter::rulings_at(
+        &check,
+        &check.join("specs/open/features/451-home"),
+    );
     assert_eq!(
         l7r_check_rounds::checks::arbiter::continues_of(
             &from_check,
@@ -776,7 +803,7 @@ fn a_record_round_is_ruled_in_its_unit_s_home_feature_and_read_there_from_the_tr
 fn a_plan_review_s_ruling_stays_in_the_tree_that_asked_it() {
     let (_held, m, coord, check) = coordinator_and_check("t59-plan");
     for tree in [&coord, &check] {
-        let d = tree.join("specs/463-layout");
+        let d = tree.join("specs/open/features/463-layout");
         tasks(&d, "- [ ] T05 the bath\n- [ ] T06 the well\n");
         std::fs::write(d.join("plan.md"), PLAN).unwrap();
         std::fs::write(tree.join(".fake-answer"), "ok").unwrap();
@@ -829,13 +856,16 @@ fn a_plan_review_s_ruling_stays_in_the_tree_that_asked_it() {
             said.stdout
         );
         assert!(
-            l7r_check_rounds::checks::arbiter::rulings_of(&check.join("specs/463-layout"))
-                .contains_key(t),
+            l7r_check_rounds::checks::arbiter::rulings_of(
+                &check.join("specs/open/features/463-layout")
+            )
+            .contains_key(t),
             "{t}: ruled in the builder's tree"
         );
     }
     let review: Value = serde_json::from_str(
-        &l7r_records::features::review_record::text(&check.join("specs/463-layout")).unwrap(),
+        &l7r_records::features::review_record::text(&check.join("specs/open/features/463-layout"))
+            .unwrap(),
     )
     .unwrap();
     assert_eq!(review["tasks"]["T05"]["declared"], "round-arbiter");
@@ -844,8 +874,13 @@ fn a_plan_review_s_ruling_stays_in_the_tree_that_asked_it() {
         review["blocks"]["## Shared"]["declared"], "round-arbiter",
         "{review}"
     );
-    assert!(l7r_records::features::rulings::text(&coord.join("specs/463-layout")).is_empty());
-    assert!(!coord.join("specs/463-layout/plan-review.json").exists());
+    assert!(
+        l7r_records::features::rulings::text(&coord.join("specs/open/features/463-layout"))
+            .is_empty()
+    );
+    assert!(!coord
+        .join("specs/open/features/463-layout/plan-review.json")
+        .exists());
     // the same tree's ask with no REVIEW=plan is still the coordinator's
     let r = run(
         &check,
@@ -865,8 +900,8 @@ fn a_plan_review_s_ruling_stays_in_the_tree_that_asked_it() {
         false,
     )
     .unwrap();
-    assert!(
-        l7r_check_rounds::checks::arbiter::rulings_of(&coord.join("specs/463-layout"))
-            .contains_key("ask:lane-463-T05")
-    );
+    assert!(l7r_check_rounds::checks::arbiter::rulings_of(
+        &coord.join("specs/open/features/463-layout")
+    )
+    .contains_key("ask:lane-463-T05"));
 }

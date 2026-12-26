@@ -7,11 +7,11 @@ A feature or a task is referred to by its number, never by its path, so that it 
   code keep the paths they have. Records are `docs/records/`, `docs/generated/`, a decision's `history.md` and `measurements/`, any
   `fixtures/` and `research/source-attempts.jsonl`; of a feature, its request, `plan-review`, `gm-review` and `arbiter` files. So does
   what stood before the check, and a line only moved or edited around its path.
-- `one_lookup`: every tool finds a feature or a task by its number through one lookup, wherever it stands and in either layout, and an old
-  path is taken by the number in it. A number found twice or nowhere is said, never a first match taken. Of two
+- `one_lookup`: every tool finds a feature or a task by its number through one lookup, in the open folder or the closed one alone. A
+  directory of `specs/` itself is no feature; an old path is taken by the number in it. A number found twice or nowhere is said, never a first match taken. Of two
   features with one number, each is written by its folder's name, `196-warm-and-cold-ratchets`, which the check passes. By hand:
   `scripts/gates/l7r-gate.sh find F498/spec.md`.
-- `folder_follows_state`: in the new layout a feature or a task stands under `open/` or `closed/` by its state, and the change that closes
+- `folder_follows_state`: a feature or a task stands under `open/` or `closed/` by its state, and the change that closes
   or reopens it moves it: the hand-in, the filing, the tick and the eject each do, with no step for anyone.
 - `wrong_folder_refused`: `open-features --check`, at the push, refuses a feature or a task in the wrong folder for its state, over the
   whole tree. Instead: `make open-features SETTLE=1`, the moves committed with the work; of one in both folders, keep the copy with the

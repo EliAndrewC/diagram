@@ -55,7 +55,7 @@ mod world;
 
 pub(super) use world::{begun, landing, on_git, real_locks, refusing, stepping};
 
-const TASKS_MD: &str = "specs/451-x/tasks.md";
+const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 pub(super) const SCRATCH: &str = "refs/l7r/hand-in/9001-T01";
 const DONE: &str = "refs/l7r/done/9001-T01";
 
@@ -206,7 +206,7 @@ fn a_hand_in_that_conflicts_with_its_base_is_refused_naming_the_files_and_resume
     has(&said.stderr, "rust/lib.rs (a line that is not prose");
     has(
         &said.stderr,
-        "specs/451-x/tasks.md (its rule would resolve it; left with the rest)",
+        "specs/open/features/451-x/tasks.md (its rule would resolve it; left with the rest)",
     );
     has(
         &said.stderr,
@@ -229,7 +229,10 @@ fn a_hand_in_that_conflicts_with_its_base_is_refused_naming_the_files_and_resume
     let (parent, names) = done(&root);
     assert_eq!(
         (parent, names.as_str()),
-        (head, "rust/extra.rs\nrust/lib.rs\nspecs/451-x/tasks.md")
+        (
+            head,
+            "rust/extra.rs\nrust/lib.rs\nspecs/open/features/451-x/tasks.md"
+        )
     );
     let tasks = git(&root, &["show", &format!("{DONE}:{TASKS_MD}")]);
     assert!(tasks.contains("T01 - tooling") && tasks.contains("T02 - tooling"));

@@ -17,7 +17,7 @@ use super::super::{built, Close};
 use super::{commit, held, holds, pool, DONE};
 
 const STAGING: &str = "refs/heads/staging";
-const SPEC: &str = "specs/9001-x/tasks.md";
+const SPEC: &str = "specs/open/features/9001-x/tasks.md";
 const OPEN: &str = "# Tasks\n\n- [ ] T01 one\n- [ ] T02 two\n";
 
 // A pool tree held by 9001 T01 at the clone's first commit (the tree's start), and a later commit filing 9001's tasks, which only
@@ -32,7 +32,11 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
 // A feature report written as `make feature-report WRITE=1` writes it: report.md in the feature's directory.
 #[expect(clippy::unnecessary_wraps, reason = "a `Close::report`")]
 fn reported(tree: &Path, feature: &str) -> Result<(), String> {
-    put(tree, &format!("specs/{feature}-x/report.md"), "# report\n");
+    put(
+        tree,
+        &format!("specs/open/features/{feature}-x/report.md"),
+        "# report\n",
+    );
     Ok(())
 }
 
@@ -122,14 +126,18 @@ fn a_built_task_with_a_section_of_its_own_is_ticked_and_its_section_kept() {
         "9001 T01: built by hand",
         &[
             ("rust/lib.rs", "fn built() {}\n"),
-            ("specs/9001-x/plan.md", section),
+            ("specs/open/features/9001-x/plan.md", section),
             (SPEC, &format!("{OPEN}- [ ] T03 three\n")),
         ],
     );
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let (was, head) = (tip(&root), git(&tree, &["rev-parse", "HEAD"]));
     // a second directory of the feature, no single one to close it in: refused, nothing done
-    commit(&root, "a twin", &[("specs/9001-y/tasks.md", "# Tasks\n")]);
+    commit(
+        &root,
+        "a twin",
+        &[("specs/open/features/9001-y/tasks.md", "# Tasks\n")],
+    );
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let twin = tip(&root);
     let said = ran(&tree, "built by hand", Base::Staged);
@@ -160,7 +168,15 @@ fn a_built_task_with_a_section_of_its_own_is_ticked_and_its_section_kept() {
     has(&said.stdout, "T01 ticked, its plan section kept");
     let now = tip(&root);
     let at = |text: &str| {
-        let args = ["grep", "-h", "-A1", text, &now, "--", "specs/9001-x"];
+        let args = [
+            "grep",
+            "-h",
+            "-A1",
+            text,
+            &now,
+            "--",
+            "specs/open/features/9001-x",
+        ];
         git(&root, &args)
     };
     has(&at("T01 one"), "- [x] T01 one");
@@ -309,11 +325,19 @@ fn the_feature_s_last_open_box_is_ticked_with_its_report_written() {
     let subject = git(&root, &["log", "-1", "--format=%s", &now]);
     has(&subject, "ticked as already built: 9001 T01");
     let files = git(&root, &["show", "--name-only", "--format=", &now]);
-    has(&files, "specs/9001-x/report.md");
+    has(&files, "specs/closed/features/9001-x/report.md");
     // the box ticked with the evidence as its verify note, wherever the tick's archive put it
     let ticked = git(
         &root,
-        &["grep", "-h", "-A1", "T01 one", &now, "--", "specs/9001-x"],
+        &[
+            "grep",
+            "-h",
+            "-A1",
+            "T01 one",
+            &now,
+            "--",
+            "specs/closed/features/9001-x",
+        ],
     );
     has(&ticked, "- [x] T01 one");
     has(
@@ -338,9 +362,9 @@ fn the_last_box_of_a_feature_in_the_open_folder_moves_it_to_the_closed_ones() {
     let shelved = |tag: &str, files: &[(&str, &str)]| {
         let (dir, root, tree) = world(tag);
         last_box(&root);
-        std::fs::create_dir_all(root.join("specs/open/features")).unwrap();
-        git(&root, &["mv", "specs/9001-x", "specs/open/features/9001-x"]);
-        commit(&root, "the new layout", files);
+        if !files.is_empty() {
+            commit(&root, "beside its last box", files);
+        }
         git(&root, &["update-ref", STAGING, "HEAD"]);
         (dir, root, tree)
     };
@@ -359,7 +383,7 @@ fn the_last_box_of_a_feature_in_the_open_folder_moves_it_to_the_closed_ones() {
         ],
     );
     has(&files, "specs/closed/features/9001-x/report.md");
-    assert!(!files.contains("specs/open/"), "{files}");
+    assert!(!files.contains("specs/open/features/9001-x/"), "{files}");
     // a file stands where the folder of the closed ones would be made
     let (_dir, root, tree) = shelved("built-last-unmoved", &[("specs/closed", "x\n")]);
     let (was, head) = (tip(&root), git(&tree, &["rev-parse", "HEAD"]));
@@ -395,7 +419,7 @@ fn a_last_box_whose_report_or_tick_is_refused_leaves_nothing_behind() {
     );
     // a report written where the closing check does not find it: the tick refused, the stray file gone
     let stray = |t: &Path, _: &str| {
-        put(t, "specs/9001-x/stray.md", "x\n");
+        put(t, "specs/open/features/9001-x/stray.md", "x\n");
         Ok(())
     };
     let close = Close {
@@ -412,9 +436,9 @@ fn a_last_box_whose_report_or_tick_is_refused_leaves_nothing_behind() {
     );
     has(&said.stderr, "report.md");
     assert_eq!(git(&tree, &["status", "--porcelain", "-uall"]), "");
-    // a second specs/9001-* directory beside the feature's: no single one to tick in, refused, the stray directory gone
+    // a second specs/open/features/9001-* directory beside the feature's: no single one to tick in, refused, the stray directory gone
     let twin = |t: &Path, _: &str| {
-        put(t, "specs/9001-y/tasks.md", "# Tasks\n");
+        put(t, "specs/open/features/9001-y/tasks.md", "# Tasks\n");
         Ok(())
     };
     let close = Close {
@@ -612,7 +636,7 @@ fn a_lost_swap_writes_the_withdrawal_again_on_the_tip_that_stands() {
                 commit(
                     &other,
                     "another filing",
-                    &[("specs/9001-x/notes.md", "n\n")],
+                    &[("specs/open/features/9001-x/notes.md", "n\n")],
                 );
                 git(&other, &["update-ref", STAGING, "HEAD"]);
             }
@@ -701,7 +725,10 @@ fn a_swap_lost_every_time_stops_with_the_tree_held() {
             commit(
                 &other,
                 "another",
-                &[("specs/9001-x/notes.md", &format!("{}\n", n_.get()))],
+                &[(
+                    "specs/open/features/9001-x/notes.md",
+                    &format!("{}\n", n_.get()),
+                )],
             );
             git(&other, &["update-ref", STAGING, "HEAD"]);
         }));
@@ -724,7 +751,7 @@ fn the_process_s_report_is_the_feature_report_written_into_the_tree() {
     git(&tree, &["checkout", "-q", "--detach", STAGING]);
     let wrote = crate::closing_report::write(&tree, "9001", "");
     assert_eq!(wrote, Ok(()));
-    assert!(tree.join("specs/9001-x/report.md").is_file());
+    assert!(tree.join("specs/open/features/9001-x/report.md").is_file());
     let none = crate::closing_report::write(&tree, "9404", "").unwrap_err();
     has(&none, "no feature 9404");
 }

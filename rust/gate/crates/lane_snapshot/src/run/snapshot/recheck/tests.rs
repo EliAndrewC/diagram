@@ -329,7 +329,7 @@ mod e2e {
         use l7r_gate_core::ci::fixtures::{commit, git as fx};
         let w = world(tag);
         commit(&w.root, "rust/c/src/t.rs", "\n");
-        commit(&w.root, "specs/001-x/spec.md", "\n");
+        commit(&w.root, "specs/open/features/001-x/spec.md", "\n");
         let base = fx(&w.root, &["rev-parse", "HEAD"]);
         commit(&w.root, "f.txt", "y\n");
         fx(&w.root, &["branch", "staging"]);

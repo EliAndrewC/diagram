@@ -214,11 +214,15 @@ fn a_directory_is_read_as_text_alone() {
 fn clone(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     testkit::git_held(&root);
-    write(&root, "specs/449-x/spec.md", OLD.as_bytes());
-    write(&root, "specs/449-x/plan.md", b"keep `tier` on Sonnet\n");
-    write(&root, "specs/449-x/raw.dat", &[0xff]);
+    write(&root, "specs/open/features/449-x/spec.md", OLD.as_bytes());
+    write(
+        &root,
+        "specs/open/features/449-x/plan.md",
+        b"keep `tier` on Sonnet\n",
+    );
+    write(&root, "specs/open/features/449-x/raw.dat", &[0xff]);
     testkit::commit(&root, "a");
-    write(&root, "specs/449-x/spec.md", NEW.as_bytes());
+    write(&root, "specs/open/features/449-x/spec.md", NEW.as_bytes());
     root
 }
 
@@ -506,15 +510,15 @@ fn a_linked_worktree_reads_the_clones_snapshot() {
 fn a_feature_s_number_finds_its_first_directory_by_name() {
     let t = crate::checks::scratch("stale-terms-feature-dir");
     let root = t.path();
-    for d in ["specs/470-b", "specs/470-a"] {
+    for d in ["specs/open/features/470-b", "specs/open/features/470-a"] {
         std::fs::create_dir_all(root.join(d)).unwrap();
     }
     assert_eq!(
         super::feature_dir(root, "470"),
-        Some(root.join("specs/470-a"))
+        Some(root.join("specs/open/features/470-a"))
     );
     assert_eq!(
         super::feature_dir(root, "470-b"),
-        Some(root.join("specs/470-b"))
+        Some(root.join("specs/open/features/470-b"))
     );
 }

@@ -55,6 +55,7 @@
     "docs/process/SMALL_FILING_TOLD_TO_FOLD/history.md",
     "docs/process/SMALL_FILING_TOLD_TO_FOLD/refs.json",
     "docs/process/audits/task-numbers-one-writer.md",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/reviews/src/reviews/closing/follow_ups.rs",
     "rust/gate/crates/reviews/src/reviews/closing/follow_ups/tests.rs",
     "rust/gate/crates/task_add/src/task_add.rs",

@@ -121,13 +121,21 @@ fn at_staged_from_origin_a_held_spec_draft_refuses_no_handout() {
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let filed = git(&root, &["rev-parse", "HEAD"]);
     // the held draft alone: handed out
-    commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
+    commit(
+        &root,
+        "specs/open/features/467-held/spec.md",
+        "# 467 draft\n",
+    );
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
     handed_filed(&said);
     // a second draft on a side line merged in: the merge counts, both drafts do not
     let draft = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["reset", "-q", "--hard", &filed]);
-    commit(&root, "specs/468-held/spec.md", "# 468 draft\n");
+    commit(
+        &root,
+        "specs/open/features/468-held/spec.md",
+        "# 468 draft\n",
+    );
     let side = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["reset", "-q", "--hard", &draft]);
     git(&root, &["merge", "-q", "--no-edit", &side]);
@@ -167,7 +175,7 @@ fn the_filing_s_command_files_once_and_one_at_a_time() {
     for r in ["refs/heads/develop", STAGING, "refs/remotes/origin/main"] {
         git(&root, &["update-ref", r, "HEAD"]);
     }
-    commit(&root, "specs/463-y/plan.md", "# 463\n");
+    commit(&root, "specs/open/features/463-y/plan.md", "# 463\n");
     let head = git(&root, &["rev-parse", "HEAD"]);
     let before = git(&root, &["rev-parse", STAGING]);
     let ask = || run(&words(&["file-head"]), &root, &e);

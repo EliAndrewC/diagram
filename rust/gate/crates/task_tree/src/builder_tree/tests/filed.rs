@@ -69,7 +69,7 @@ fn ahead(tag: &str, doors: Vec<String>) -> (Told, std::path::PathBuf, crate::bui
     for r in ["refs/heads/develop", STAGING, "refs/remotes/origin/main"] {
         git(&root, &["update-ref", r, "HEAD"]);
     }
-    commit(&root, "specs/463-y/plan.md", "# 463\n");
+    commit(&root, "specs/open/features/463-y/plan.md", "# 463\n");
     (dir, root, e)
 }
 
@@ -176,10 +176,10 @@ fn at_staged_the_clone_s_spec_cycle_commits_are_filed_by_the_handout_not_refused
         git(&root, &["update-ref", r, &filed]);
     }
     // a spec-amend's spec, a plan round's plan, the session's ledger row and task line: the clone's own, staging lacks them
-    commit(&root, "specs/358-x/spec.md", "# 358\n");
-    commit(&root, "specs/463-y/plan.md", "# 463\n");
+    commit(&root, "specs/open/features/358-x/spec.md", "# 358\n");
+    commit(&root, "specs/open/features/463-y/plan.md", "# 463\n");
     commit(&root, ".tooling/logs/review-ledger/2026-11.md", "| row |\n");
-    commit(&root, "specs/463-y/tasks.md", "- [ ] T01 x\n");
+    commit(&root, "specs/open/features/463-y/tasks.md", "- [ ] T01 x\n");
     let head = git(&root, &["rev-parse", "HEAD"]);
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
     handed_filed(&said);
@@ -197,7 +197,7 @@ fn at_staged_the_clone_s_spec_cycle_commits_are_filed_by_the_handout_not_refused
     );
     assert_eq!(git(&root, &["rev-parse", STAGING]), head);
     // a code commit among them: handed out at the tip, nothing filed, the commit named with the one command
-    commit(&root, "specs/358-x/plan.md", "# 358 plan\n");
+    commit(&root, "specs/open/features/358-x/plan.md", "# 358 plan\n");
     commit(&root, "rust/own.rs", "fn own() {}\n");
     let code = git(&root, &["rev-parse", "--short=10", "HEAD"]);
     let said = run(&words(&["take", "T02", "9001"]), &root, &e);
@@ -243,7 +243,11 @@ fn at_staged_a_held_spec_draft_refuses_no_brief_for_what_staging_already_holds()
     let filed = git(&root, &["rev-parse", "HEAD"]);
     // the clone: the held draft, then the same tooling change as the clone made it (staging lacks both commits, not the tool)
     git(&root, &["reset", "-q", "--hard", &base]);
-    commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
+    commit(
+        &root,
+        "specs/open/features/467-held/spec.md",
+        "# 467 draft\n",
+    );
     // the held draft alone and one brief: handed out
     let said = run(&words(&["take", "T00", "9001"]), &root, &e);
     handed_filed(&said);
@@ -287,7 +291,11 @@ fn at_staged_a_held_spec_draft_refuses_no_handout_for_lines_staging_grew_past() 
     git(&root, &["update-ref", STAGING, "HEAD"]);
     // the clone: the held draft, then its own append of `b` - staging holds `b`, its copy longer
     git(&root, &["reset", "-q", "--hard", &base]);
-    commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
+    commit(
+        &root,
+        "specs/open/features/467-held/spec.md",
+        "# 467 draft\n",
+    );
     commit(&root, "research/log.jsonl", "a\nb\n");
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
     handed_filed(&said);
@@ -317,7 +325,11 @@ fn at_staged_a_commit_whose_blob_staging_held_and_moved_past_refuses_no_handout(
     git(&root, &["update-ref", STAGING, "HEAD"]);
     // the clone: the held draft, then its own commit adding `b`, unreachable from staging
     git(&root, &["reset", "-q", "--hard", &base]);
-    commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
+    commit(
+        &root,
+        "specs/open/features/467-held/spec.md",
+        "# 467 draft\n",
+    );
     commit(&root, "rust/x.rs", "a\nb\n");
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
     handed_filed(&said);
@@ -347,7 +359,11 @@ fn at_staged_a_commit_to_a_file_staging_moved_refuses_no_handout() {
     git(&root, &["update-ref", STAGING, "HEAD"]);
     // the clone: the held draft, then its own commit adding `row 2` under the old name
     git(&root, &["reset", "-q", "--hard", &base]);
-    commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
+    commit(
+        &root,
+        "specs/open/features/467-held/spec.md",
+        "# 467 draft\n",
+    );
     commit(&root, "dev/ledger.md", "row 1\nrow 2\n");
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
     handed_filed(&said);
@@ -382,7 +398,11 @@ fn at_staged_a_commit_to_a_moved_name_staging_moved_back_refuses_no_handout() {
     git(&root, &["update-ref", STAGING, "HEAD"]);
     // the clone: at the move, the held draft, then its own commit adding `row 2` under the moved name
     git(&root, &["reset", "-q", "--hard", &moved]);
-    commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
+    commit(
+        &root,
+        "specs/open/features/467-held/spec.md",
+        "# 467 draft\n",
+    );
     commit(&root, "docs/ledger.md", "row 1\nrow 2\n");
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
     handed_filed(&said);
@@ -412,7 +432,11 @@ fn split_world(name: &str, added: &str) -> (Told, crate::builder_tree::Env, std:
     commit(&root, "docs/ledger/2026-12.md", "row 2\nrow 0\n");
     git(&root, &["update-ref", STAGING, "HEAD"]);
     git(&root, &["reset", "-q", "--hard", &base]);
-    commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
+    commit(
+        &root,
+        "specs/open/features/467-held/spec.md",
+        "# 467 draft\n",
+    );
     commit(&root, "dev/ledger.md", &format!("row 1\n{added}"));
     (dir, e, root)
 }
@@ -464,7 +488,11 @@ fn superseded_world(
     }
     git(&root, &["update-ref", STAGING, "HEAD"]);
     git(&root, &["reset", "-q", "--hard", &base]);
-    commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
+    commit(
+        &root,
+        "specs/open/features/467-held/spec.md",
+        "# 467 draft\n",
+    );
     commit(&root, "x.md", "# Tasks\n- [ ] T7 filed\n- [ ] T9 filed\n");
     commit(
         &root,

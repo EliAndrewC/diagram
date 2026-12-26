@@ -57,7 +57,7 @@ pub fn repo(r: &Path) {
         ".tooling/logs/review-ledger/2026-10.md",
         "x\n| date | check | subject | verdict | a | b | c | acted |\n|---|\n| 2026-01-05 | rev | s | BLOCK | a | MISSED-BY-REVIEWER | c | declined |\n| 2026-01-01 | rev | s | 0 findings | a | b | c | fixed |\n| 2025-01-01 | rev | s | BLOCK | a | b | c | x |\n| 2026-01-02 | other | s | 1 FIX | a | b | c | x |\n| 2026-01-01 | other | s | x | a | b | c | x |\n| nodate | rev | s | BLOCK | a | b | c | x |\n",
     );
-    put(r, "specs/001-x/arbiter.jsonl", "{\"ruling\": \"change-route\", \"utc\": \"2026-01-03T00:00:00Z\"}\n{\"ruling\": \"continue\", \"utc\": \"2026-01-03T00:00:00Z\", \"tooling_fix\": \"x\"}\n{\"utc\": \"2026-01-03T00:00:00Z\"}\n");
+    put(r, "specs/open/features/001-x/arbiter.jsonl", "{\"ruling\": \"change-route\", \"utc\": \"2026-01-03T00:00:00Z\"}\n{\"ruling\": \"continue\", \"utc\": \"2026-01-03T00:00:00Z\", \"tooling_fix\": \"x\"}\n{\"utc\": \"2026-01-03T00:00:00Z\"}\n");
     put(
         r,
         ".git/l7r-records/bypass-log/d/a.json",

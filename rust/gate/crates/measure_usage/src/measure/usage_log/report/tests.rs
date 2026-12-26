@@ -373,7 +373,7 @@ fn the_command_reports_the_tasks_ticked_on_develop_in_its_window() {
     let root = dir.join("root");
     std::fs::create_dir_all(&root).unwrap();
     let commit = |at: u64, text: &str| {
-        put_in(&root, "specs/494-lane/tasks.md", text);
+        put_in(&root, "specs/open/features/494-lane/tasks.md", text);
         git(&root, &utc(at), &["add", "-A"]);
         git(&root, &utc(at), &["commit", "-q", "-m", "x"]);
     };

@@ -30,7 +30,7 @@ pub fn repo_root(start: &Path) -> PathBuf {
     }
 }
 
-// The directory of a feature: the one named `feature`, or the only one it names by number, in either layout of `specs/`; None where there
+// The directory of a feature: the one named `feature`, or the only one it names by number, open or closed; None where there
 // is none, or several. An empty name gives `specs/` itself, for a lane batch that names no feature.
 #[must_use]
 pub fn spec_dir(root: &Path, feature: &str) -> Option<PathBuf> {

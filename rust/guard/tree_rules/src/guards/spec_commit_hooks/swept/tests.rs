@@ -18,11 +18,14 @@ fn git(dir: &str, args: &[&str]) {
 fn repo(tag: &str) -> l7r_os::tempdir::Held<String> {
     l7r_os::log::quiet();
     let d = l7r_os::tempdir::TempDir::new(&format!("guard-swept-{tag}"));
-    for dir in ["specs/477-a", "specs/479-b"] {
+    for dir in ["specs/open/features/477-a", "specs/open/features/479-b"] {
         std::fs::create_dir_all(d.join(dir)).unwrap();
     }
     let at = d.canonicalize().unwrap().to_string_lossy().into_owned();
-    for f in ["specs/477-a/tasks.md", "specs/479-b/spec.md"] {
+    for f in [
+        "specs/open/features/477-a/tasks.md",
+        "specs/open/features/479-b/spec.md",
+    ] {
         std::fs::write(d.join(f), "base\n").unwrap();
     }
     git(&at, &["init", "-q", "-b", "main"]);
@@ -67,20 +70,42 @@ fn refused(got: &[Answer], words: &str) -> bool {
 fn the_session_s_broad_add_is_refused_while_a_spec_cycle_s_edit_stands_uncommitted() {
     let r = repo("add");
     let at = r.as_str();
-    agent_edits("spec-amend", "Edit", at, "specs/479-b/spec.md");
-    std::fs::write(Path::new(at).join("specs/477-a/tasks.md"), "filed\n").unwrap();
+    agent_edits(
+        "spec-amend",
+        "Edit",
+        at,
+        "specs/open/features/479-b/spec.md",
+    );
+    std::fs::write(
+        Path::new(at).join("specs/open/features/477-a/tasks.md"),
+        "filed\n",
+    )
+    .unwrap();
     // `git add specs/` from the coordinator's tree would take the agent's spec beside the session's own file
     let got = main_runs(&format!("cd {at} && git add specs/"), at);
-    let ok = refused(&got, "  specs/479-b/spec.md  (spec-amend, 0 min ago)");
+    let ok = refused(
+        &got,
+        "  specs/open/features/479-b/spec.md  (spec-amend, 0 min ago)",
+    );
     assert!(ok, "{got:?}");
-    let ok = refused(&got, &format!("git -C {at} add -- specs/477-a/tasks.md"));
+    let ok = refused(
+        &got,
+        &format!("git -C {at} add -- specs/open/features/477-a/tasks.md"),
+    );
     assert!(ok, "{got:?}");
     let got = main_runs(&format!("git -C {at} commit -am '477 T32: filed'"), at);
     assert!(refused(&got, "Commit your own paths only"), "{got:?}");
-    let ok = refused(&got, "commit -m '477 T32: filed' -- specs/477-a/tasks.md");
+    let ok = refused(
+        &got,
+        "commit -m '477 T32: filed' -- specs/open/features/477-a/tasks.md",
+    );
     assert!(ok, "{got:?}");
     // the path-only add, the escape and the agent's own add pass; a bare escape is refused
-    assert!(main_runs(&format!("git -C {at} add -- specs/477-a/tasks.md"), at).is_empty());
+    assert!(main_runs(
+        &format!("git -C {at} add -- specs/open/features/477-a/tasks.md"),
+        at
+    )
+    .is_empty());
     assert!(main_runs(&format!("SWEEP_OK=\"the GM asked\" git -C {at} add -A"), at).is_empty());
     assert!(refused(
         &main_runs(&format!("SWEEP_OK= git -C {at} add -A"), at),
@@ -98,7 +123,7 @@ fn the_session_s_broad_add_is_refused_while_a_spec_cycle_s_edit_stands_uncommitt
             "-m",
             "479: the amendment",
             "--",
-            "specs/479-b/spec.md",
+            "specs/open/features/479-b/spec.md",
         ],
     );
     assert!(main_runs(&format!("git -C {at} add specs/"), at).is_empty());
@@ -109,7 +134,12 @@ fn the_session_s_broad_add_is_refused_while_a_spec_cycle_s_edit_stands_uncommitt
 fn a_later_commit_of_the_file_by_anyone_spends_the_record_and_other_agents_record_nothing() {
     let r = repo("spent");
     let at = r.as_str();
-    agent_edits("tier-cycle", "Write", at, "specs/479-b/spec.md");
+    agent_edits(
+        "tier-cycle",
+        "Write",
+        at,
+        "specs/open/features/479-b/spec.md",
+    );
     let got = main_runs(&format!("git -C {at} add ."), at);
     let ok = refused(
         &got,
@@ -117,10 +147,14 @@ fn a_later_commit_of_the_file_by_anyone_spends_the_record_and_other_agents_recor
     );
     assert!(ok, "{got:?}");
     git(&format!("{at}/specs"), &["commit", "-qam", "the session's"]);
-    std::fs::write(Path::new(at).join("specs/479-b/spec.md"), "again\n").unwrap();
+    std::fs::write(
+        Path::new(at).join("specs/open/features/479-b/spec.md"),
+        "again\n",
+    )
+    .unwrap();
     assert!(main_runs(&format!("git -C {at} add ."), at).is_empty());
     // a builder's or a general agent's edit is no spec agent's
-    agent_edits("builder", "Edit", at, "specs/477-a/tasks.md");
+    agent_edits("builder", "Edit", at, "specs/open/features/477-a/tasks.md");
     assert!(main_runs(&format!("git -C {at} add -A"), at).is_empty());
 }
 
@@ -129,12 +163,17 @@ fn a_later_commit_of_the_file_by_anyone_spends_the_record_and_other_agents_recor
 fn a_shell_write_and_a_notebook_edit_are_recorded_and_a_new_file_held_until_committed() {
     let r = repo("shell");
     let at = r.as_str();
-    agent_edits("spec-cycle", "Bash", at, "specs/479-b/new.md");
-    agent_edits("spec-cycle", "NotebookEdit", at, "specs/477-a/n.ipynb");
+    agent_edits("spec-cycle", "Bash", at, "specs/open/features/479-b/new.md");
+    agent_edits(
+        "spec-cycle",
+        "NotebookEdit",
+        at,
+        "specs/open/features/477-a/n.ipynb",
+    );
     let got = main_runs(&format!("git -C {at} add -u && git -C {at} add specs"), at);
-    let ok = refused(&got, "  specs/479-b/new.md  (spec-cycle");
+    let ok = refused(&got, "  specs/open/features/479-b/new.md  (spec-cycle");
     assert!(ok, "{got:?}");
-    let ok = refused(&got, "  specs/477-a/n.ipynb  (spec-cycle");
+    let ok = refused(&got, "  specs/open/features/477-a/n.ipynb  (spec-cycle");
     assert!(ok, "{got:?}");
     // a plain add naming nothing, a commit with nothing staged and an add in no repository take nothing
     assert!(main_runs(&format!("git -C {at} add && git -C {at} commit -m x"), at).is_empty());
@@ -161,7 +200,12 @@ fn the_parts_read_as_git_reads_them() {
     let r = repo("parts");
     let at = Path::new(r.as_str());
     let (top, common) = repo_of(&at.join("specs/new/deeper.md")).unwrap();
-    assert!(held(&top, &common, &["specs/477-a/tasks.md".to_owned()]).is_empty());
+    assert!(held(
+        &top,
+        &common,
+        &["specs/open/features/477-a/tasks.md".to_owned()]
+    )
+    .is_empty());
     let one = [Held {
         path: "a".to_owned(),
         agent: "spec-amend".to_owned(),
@@ -214,23 +258,45 @@ fn an_edit_thrown_away_uncommitted_spends_its_record_at_the_session_s_next_call(
     // a spec-cycle's tasks.md edit discarded by `git checkout`, then the session's own filing changes the same file
     let r = repo("discard");
     let at = r.as_str();
-    agent_edits("spec-cycle", "Edit", at, "specs/477-a/tasks.md");
+    agent_edits(
+        "spec-cycle",
+        "Edit",
+        at,
+        "specs/open/features/477-a/tasks.md",
+    );
     let discard =
-        format!("DISCARD_OK=\"the cycle's draft\" git -C {at} checkout -- specs/477-a/tasks.md");
+        format!("DISCARD_OK=\"the cycle's draft\" git -C {at} checkout -- specs/open/features/477-a/tasks.md");
     assert!(main_runs(&discard, at).is_empty());
-    git(at, &["checkout", "--", "specs/477-a/tasks.md"]);
+    git(
+        at,
+        &["checkout", "--", "specs/open/features/477-a/tasks.md"],
+    );
     // the filing's own call: the file matches HEAD here, so the record is spent before it writes
     assert!(main_runs("make task-add F=477 TITLE=x", at).is_empty());
-    std::fs::write(Path::new(at).join("specs/477-a/tasks.md"), "filed\n").unwrap();
+    std::fs::write(
+        Path::new(at).join("specs/open/features/477-a/tasks.md"),
+        "filed\n",
+    )
+    .unwrap();
     let got = main_runs(&format!("git -C {at} add specs/"), at);
     assert!(got.is_empty(), "{got:?}");
     // a record still standing is kept by the same reading, and a new file's record is spent once the file is gone
-    agent_edits("spec-amend", "Edit", at, "specs/479-b/spec.md");
-    agent_edits("spec-amend", "Write", at, "specs/479-b/new.md");
-    std::fs::remove_file(Path::new(at).join("specs/479-b/new.md")).unwrap();
+    agent_edits(
+        "spec-amend",
+        "Edit",
+        at,
+        "specs/open/features/479-b/spec.md",
+    );
+    agent_edits(
+        "spec-amend",
+        "Write",
+        at,
+        "specs/open/features/479-b/new.md",
+    );
+    std::fs::remove_file(Path::new(at).join("specs/open/features/479-b/new.md")).unwrap();
     assert!(main_runs("ls", at).is_empty());
     let got = main_runs(&format!("git -C {at} add -A"), at);
-    let ok = refused(&got, "  specs/479-b/spec.md  (spec-amend");
+    let ok = refused(&got, "  specs/open/features/479-b/spec.md  (spec-amend");
     assert!(ok, "{got:?}");
     let all = std::fs::read_to_string(Path::new(at).join(".git/l7r-agent-edits.json")).unwrap();
     let ok = !all.contains("new.md") && !all.contains("tasks.md");
@@ -264,7 +330,7 @@ fn a_record_whose_write_has_not_landed_outlives_the_session_s_calls_until_its_gr
     // a spec agent's Bash command is recorded before it runs; the main session's calls while it runs spend nothing
     let r = repo("pending");
     let at = r.as_str();
-    let file = format!("{at}/specs/479-b/spec.md");
+    let file = format!("{at}/specs/open/features/479-b/spec.md");
     let ti = json!({"command": format!("sleep 5; echo changed > {file}")});
     let pre = json!({"tool_name": "Bash", "tool_input": ti, "cwd": at, "agent_type": "spec-cycle", "agent_id": "s1",
         "tool_use_id": "tu1"});
@@ -273,7 +339,7 @@ fn a_record_whose_write_has_not_landed_outlives_the_session_s_calls_until_its_gr
     assert!(main_runs("ls", at).is_empty());
     std::fs::write(&file, "changed\n").unwrap();
     let got = main_runs(&format!("git -C {at} add -A"), at);
-    let ok = refused(&got, "  specs/479-b/spec.md  (spec-cycle");
+    let ok = refused(&got, "  specs/open/features/479-b/spec.md  (spec-cycle");
     assert!(ok, "{got:?}");
     // another call's end and one naming no call settle nothing; its own end lands it, and a second end finds it landed
     let store = Path::new(at).join(".git/l7r-agent-edits.json");
@@ -289,7 +355,7 @@ fn a_record_whose_write_has_not_landed_outlives_the_session_s_calls_until_its_gr
         assert_eq!(text.contains("\"landed\":true"), id == "tu1", "{text}");
     }
     // once landed, a discard spends it at the next call
-    git(at, &["checkout", "--", "specs/479-b/spec.md"]);
+    git(at, &["checkout", "--", "specs/open/features/479-b/spec.md"]);
     assert!(main_runs("ls", at).is_empty());
     std::fs::write(&file, "the session's\n").unwrap();
     assert!(main_runs(&format!("git -C {at} add -A"), at).is_empty());
@@ -301,7 +367,7 @@ fn a_record_whose_write_never_lands_is_spent_once_its_grace_is_past() {
     // a path the command was read to write but did not, its file matching HEAD all along
     let r = repo("grace");
     let at = r.as_str();
-    let file = format!("{at}/specs/477-a/tasks.md");
+    let file = format!("{at}/specs/open/features/477-a/tasks.md");
     let ti = json!({"command": format!("echo changed > {file}")});
     let got = call(
         json!({"tool_name": "Bash", "tool_input": ti, "cwd": at, "agent_type": "spec-cycle", "agent_id": "s1"}),
@@ -326,7 +392,7 @@ fn a_record_whose_call_ends_unseen_lands_once_its_grace_is_past_and_its_file_dif
     // a waiting record past GRACE whose file now differs from HEAD is marked landed, kept
     let r = repo("unseen");
     let at = r.as_str();
-    let file = format!("{at}/specs/477-a/tasks.md");
+    let file = format!("{at}/specs/open/features/477-a/tasks.md");
     let ti = json!({"command": format!("echo changed > {file}")});
     let got = call(
         json!({"tool_name": "Bash", "tool_input": ti, "cwd": at, "agent_type": "spec-cycle", "agent_id": "s1"}),
@@ -356,14 +422,20 @@ fn spend_at_drops_a_spent_record_and_starts_no_git_where_none_is_stored() {
     assert!(!store.exists());
     let rec = json!({"agent": "spec-cycle", "blob": "not-head"});
     let mut all = serde_json::Map::new();
-    all.insert(format!("{at}/specs/477-a/tasks.md"), rec.clone());
+    all.insert(
+        format!("{at}/specs/open/features/477-a/tasks.md"),
+        rec.clone(),
+    );
     // another tree's record in the same store: passed over, kept
-    all.insert("/elsewhere/specs/477-a/tasks.md".to_owned(), rec);
+    all.insert(
+        "/elsewhere/specs/open/features/477-a/tasks.md".to_owned(),
+        rec,
+    );
     std::fs::write(&store, Value::Object(all).to_string()).unwrap();
     super::spend_at(&format!("{at}/specs"));
     let left: Value = serde_json::from_str(&std::fs::read_to_string(&store).unwrap()).unwrap();
     let keys: Vec<&String> = left.as_object().unwrap().keys().collect();
-    assert_eq!(keys, ["/elsewhere/specs/477-a/tasks.md"]);
+    assert_eq!(keys, ["/elsewhere/specs/open/features/477-a/tasks.md"]);
 }
 
 // A spec agent's Bash call `id` on `rel`: its `PreToolUse`, the write itself where `writes`, then its end (`ev`, the payload's
@@ -393,56 +465,64 @@ fn a_bash_record_is_settled_when_its_own_call_ends() {
     let at = r.as_str();
     agent_bash(
         at,
-        "specs/479-b/spec.md",
+        "specs/open/features/479-b/spec.md",
         "tu1",
         false,
         "PostToolUse",
         json!({}),
     );
-    std::fs::write(Path::new(at).join("specs/479-b/spec.md"), "the session's\n").unwrap();
+    std::fs::write(
+        Path::new(at).join("specs/open/features/479-b/spec.md"),
+        "the session's\n",
+    )
+    .unwrap();
     assert!(main_runs("ls", at).is_empty());
     let got = main_runs(&format!("git -C {at} add -A"), at);
     assert!(got.is_empty(), "{got:?}");
-    git(at, &["checkout", "--", "specs/479-b/spec.md"]);
+    git(at, &["checkout", "--", "specs/open/features/479-b/spec.md"]);
     // a command that writes, failing or not, lands as it ends: held, and a discard spends it at the next call
     agent_bash(
         at,
-        "specs/479-b/spec.md",
+        "specs/open/features/479-b/spec.md",
         "tu2",
         true,
         "PostToolUseFailure",
         json!({}),
     );
     let got = main_runs(&format!("git -C {at} add -A"), at);
-    let ok = refused(&got, "  specs/479-b/spec.md  (spec-cycle");
+    let ok = refused(&got, "  specs/open/features/479-b/spec.md  (spec-cycle");
     assert!(ok, "{got:?}");
-    git(at, &["checkout", "--", "specs/479-b/spec.md"]);
+    git(at, &["checkout", "--", "specs/open/features/479-b/spec.md"]);
     assert!(main_runs("ls", at).is_empty());
-    std::fs::write(Path::new(at).join("specs/479-b/spec.md"), "the session's\n").unwrap();
+    std::fs::write(
+        Path::new(at).join("specs/open/features/479-b/spec.md"),
+        "the session's\n",
+    )
+    .unwrap();
     assert!(main_runs(&format!("git -C {at} add -A"), at).is_empty());
     git(at, &["reset", "-q", "--hard"]);
     // a call moved to the background ends later, unseen: its record waits out GRACE, held against the session's edit meanwhile
     agent_bash(
         at,
-        "specs/477-a/tasks.md",
+        "specs/open/features/477-a/tasks.md",
         "tu3",
         false,
         "PostToolUse",
         json!({"backgroundTaskId": "b1"}),
     );
     std::fs::write(
-        Path::new(at).join("specs/477-a/tasks.md"),
+        Path::new(at).join("specs/open/features/477-a/tasks.md"),
         "the session's\n",
     )
     .unwrap();
     let got = main_runs(&format!("git -C {at} add -A"), at);
-    let ok = refused(&got, "  specs/477-a/tasks.md  (spec-cycle");
+    let ok = refused(&got, "  specs/open/features/477-a/tasks.md  (spec-cycle");
     assert!(ok, "{got:?}");
     // an end that names a file no record holds, or one outside any repository, another agent's end and an Edit's settle nothing
     let store = Path::new(at).join(".git/l7r-agent-edits.json");
     let before = std::fs::read_to_string(&store).unwrap();
     let cmds = [
-        format!("echo x > {at}/specs/477-a/other.md"),
+        format!("echo x > {at}/specs/open/features/477-a/other.md"),
         "echo x > /nonexistent-477-t54/f".to_owned(),
     ];
     for (agent, tool, cmd) in [
@@ -467,7 +547,12 @@ fn a_bash_record_is_settled_when_its_own_call_ends() {
 fn the_close_out_runners_uncommitted_edit_is_held_from_the_sessions_broad_add() {
     let r = repo("close-out");
     let at = r.as_str();
-    agent_edits("close-out-runner", "Write", at, "specs/477-a/tasks.md");
+    agent_edits(
+        "close-out-runner",
+        "Write",
+        at,
+        "specs/open/features/477-a/tasks.md",
+    );
     let got = main_runs(&format!("git -C {at} add -A"), at);
     let ok = refused(
         &got,
@@ -483,7 +568,12 @@ fn the_close_out_runners_uncommitted_edit_is_held_from_the_sessions_broad_add() 
 fn the_verdict_apply_steps_uncommitted_edit_is_held_from_the_sessions_broad_add() {
     let r = repo("verdict-apply");
     let at = r.as_str();
-    agent_edits("verdict-apply", "Edit", at, "specs/479-b/spec.md");
+    agent_edits(
+        "verdict-apply",
+        "Edit",
+        at,
+        "specs/open/features/479-b/spec.md",
+    );
     let got = main_runs(&format!("git -C {at} add -A"), at);
     let ok = refused(
         &got,
@@ -503,7 +593,7 @@ fn a_commit_alone_is_judged_and_a_null_background_id_is_an_end() {
     let entry = json!({"tool_name": "Edit", "tool_input": {"file_path": format!("{at}/.git")},
         "agent_type": "spec-amend", "agent_id": "s1", "cwd": at});
     assert!(call(entry).is_empty() && !store.exists());
-    let file = "specs/479-b/spec.md";
+    let file = "specs/open/features/479-b/spec.md";
     let response = json!({"backgroundTaskId": null});
     agent_bash(at, file, "tu1", true, "PostToolUse", response);
     let all: Value = serde_json::from_str(&std::fs::read_to_string(&store).unwrap()).unwrap();

@@ -99,10 +99,10 @@ fn clone_by(name: &str, init: impl Fn(&Path) -> Said) -> Held<PathBuf> {
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(
         root.join(".tooling/feature.json"),
-        r#"{"feature_directory": "specs/999-x"}"#,
+        r#"{"feature_directory": "specs/open/features/999-x"}"#,
     )
     .unwrap();
-    std::fs::create_dir_all(root.join("specs/999-x")).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/999-x")).unwrap();
     d.hold(root)
 }
 

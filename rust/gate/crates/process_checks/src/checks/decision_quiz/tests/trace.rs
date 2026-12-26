@@ -34,16 +34,24 @@ fn the_writer_reaches_tasks_its_code_s_commits_and_its_own_files_name_but_never_
     );
     put(
         &root,
-        "specs/461-a/archive/tasks-done/001-T255.md",
+        "specs/open/features/461-a/archive/tasks-done/001-T255.md",
         "- [x] T255 a guard\n",
     );
     put(
         &root,
-        "specs/470-b/tasks.md",
+        "specs/open/features/470-b/tasks.md",
         "- [x] T13 the coordinator\n- [ ] T130 other\n",
     );
-    put(&root, "specs/462-c/tasks.md", "- [x] T9 history's own\n");
-    put(&root, "specs/463-d/tasks.md", "- [x] T4 a measurement's\n");
+    put(
+        &root,
+        "specs/open/features/462-c/tasks.md",
+        "- [x] T9 history's own\n",
+    );
+    put(
+        &root,
+        "specs/open/features/463-d/tasks.md",
+        "- [x] T4 a measurement's\n",
+    );
     commit(&root);
     put(
         &root,
@@ -59,10 +67,13 @@ fn the_writer_reaches_tasks_its_code_s_commits_and_its_own_files_name_but_never_
         .nth(1)
         .unwrap_or_default();
     assert!(
-        traced.contains("- 461 T255: specs/461-a/archive/tasks-done/001-T255.md"),
+        traced.contains("- 461 T255: specs/open/features/461-a/archive/tasks-done/001-T255.md"),
         "{text}"
     );
-    assert!(traced.contains("- 470 T13: specs/470-b/tasks.md"), "{text}");
+    assert!(
+        traced.contains("- 470 T13: specs/open/features/470-b/tasks.md"),
+        "{text}"
+    );
     assert!(
         !text.contains("462 T9") && !text.contains("463 T4"),
         "{text}"
@@ -101,7 +112,11 @@ fn a_subdirectory_s_ids_are_traced_and_a_half_id_is_not() {
         &format!("{dir}/notes/more.md"),
         "Weighed in 470 T13; not 471 T, nor 472 T5b.\n",
     );
-    put(&root, "specs/470-b/tasks.md", "- [x] T13 the coordinator\n");
+    put(
+        &root,
+        "specs/open/features/470-b/tasks.md",
+        "- [x] T13 the coordinator\n",
+    );
     commit(&root);
     let out = root.join("bundles");
     let text =
@@ -110,7 +125,10 @@ fn a_subdirectory_s_ids_are_traced_and_a_half_id_is_not() {
         .split("## Before it had a name")
         .nth(1)
         .unwrap_or_default();
-    assert!(traced.contains("- 470 T13: specs/470-b/tasks.md"), "{text}");
+    assert!(
+        traced.contains("- 470 T13: specs/open/features/470-b/tasks.md"),
+        "{text}"
+    );
     assert!(
         !traced.contains("471 T") && !traced.contains("472 T5"),
         "{text}"

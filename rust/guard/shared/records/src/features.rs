@@ -528,12 +528,6 @@ fn ticks(tasks: &str) -> (usize, usize) {
     (boxes.iter().filter(|b| **b).count(), boxes.len())
 }
 
-// Whether a feature's texts alone close it - its Status, or every task ticked: the state rule's reading of a revision.
-fn closed_by_texts(spec: &str, tasks: &str) -> bool {
-    let (ticked, total) = ticks(tasks);
-    closed_text(spec) || (total > 0 && ticked == total)
-}
-
 // The state rule over the spec's text and the directory's tasks: (state, why, ticked, total).
 fn state_parts(d: &Path, spec: &str) -> Result<(String, String, usize, usize), String> {
     // the ticked tasks archived in tasks-done.md count too: a feature whose every task moved there is closed, not filed
@@ -882,7 +876,7 @@ fn open_line(text: &str, task: &str) -> Option<String> {
     None
 }
 
-// The feature directories of `specs` in both layouts, in number order ([`lookup`]); none where `specs` is not a directory.
+// The feature directories of `specs`, open and closed, in number order ([`lookup`]); none where `specs` is not a directory.
 #[must_use]
 pub fn feature_dirs(specs: &Path) -> Vec<PathBuf> {
     lookup::dirs(specs)

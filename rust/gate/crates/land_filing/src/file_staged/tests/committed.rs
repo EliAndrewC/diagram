@@ -8,7 +8,7 @@ use super::super::super::branches::STAGING;
 use super::super::file;
 use super::{World, STAGED};
 
-const NEW_MD: &str = "specs/451-x/new.md";
+const NEW_MD: &str = "specs/open/features/451-x/new.md";
 
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
@@ -39,11 +39,14 @@ fn files_already_committed_are_said_and_the_clone_s_head_is_filed() {
     assert!(said.stdout.contains("nothing to file"), "{}", said.stdout);
     assert!(said.stdout.contains("already committed"), "{}", said.stdout);
     // one named path changed beside one committed: the change is committed as MSG
-    put(&w.root, "specs/451-x/other.md", "other\n");
+    put(&w.root, "specs/open/features/451-x/other.md", "other\n");
     let said = file(
         &w.root,
         "451: other.md filed",
-        &[NEW_MD.to_owned(), "specs/451-x/other.md".to_owned()],
+        &[
+            NEW_MD.to_owned(),
+            "specs/open/features/451-x/other.md".to_owned(),
+        ],
         None,
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -59,7 +62,7 @@ fn files_already_committed_are_said_and_the_clone_s_head_is_filed() {
     );
     assert_eq!(
         git(&w.root, &["show", "--format=", "--name-only", "HEAD"]),
-        "specs/451-x/other.md"
+        "specs/open/features/451-x/other.md"
     );
 }
 
@@ -88,7 +91,7 @@ fn a_deletion_already_committed_is_said_and_the_clone_s_head_is_filed() {
     let said = file(
         &w.root,
         "451: none",
-        &["specs/451-x/never.md".to_owned()],
+        &["specs/open/features/451-x/never.md".to_owned()],
         None,
     );
     assert_ne!(said.code, 0, "{}", said.stdout);
@@ -99,7 +102,7 @@ fn a_deletion_already_committed_is_said_and_the_clone_s_head_is_filed() {
     );
 }
 
-const LOG: &str = "specs/451-x/arbiter.jsonl";
+const LOG: &str = "specs/open/features/451-x/arbiter.jsonl";
 const OPEN: &str = "{\"trigger\":\"ask:a\",\"fix\":\"open\"}\n";
 const DONE: &str = "{\"fix_of\":\"ask:a\",\"status\":\"done\",\"note\":\"n (landed with 451-x T9)\",\"test\":\"t\",\"utc\":\"u\"}\n";
 

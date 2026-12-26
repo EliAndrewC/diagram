@@ -17,16 +17,32 @@ fn pair(f: &str, t: &str) -> (String, String) {
 fn a_feature_left_with_no_task_and_not_closed_is_found() {
     let dir = held_repo("unclosed-found");
     let gm = "- [ ] GM review (make gm-reviewed F=1)\n";
-    put(&dir, "specs/9001-x/tasks.md", &format!("- [x] T1 a\n{gm}"));
-    put(&dir, "specs/9002-y/tasks.md", &format!("- [ ] T1 a\n{gm}"));
-    put(&dir, "specs/9003-z/tasks.md", &format!("- [x] T1 a\n{gm}"));
     put(
         &dir,
-        "specs/9003-z/gm-review.jsonl",
+        "specs/open/features/9001-x/tasks.md",
+        &format!("- [x] T1 a\n{gm}"),
+    );
+    put(
+        &dir,
+        "specs/open/features/9002-y/tasks.md",
+        &format!("- [ ] T1 a\n{gm}"),
+    );
+    put(
+        &dir,
+        "specs/open/features/9003-z/tasks.md",
+        &format!("- [x] T1 a\n{gm}"),
+    );
+    put(
+        &dir,
+        "specs/open/features/9003-z/gm-review.jsonl",
         "{\"finding\": \"f\"}\n",
     );
-    put(&dir, "specs/9004-w/tasks.md", &format!("- [x] T1 a\n{gm}"));
-    put(&dir, "specs/9004-w/report.md", "# r\n");
+    put(
+        &dir,
+        "specs/open/features/9004-w/tasks.md",
+        &format!("- [x] T1 a\n{gm}"),
+    );
+    put(&dir, "specs/open/features/9004-w/report.md", "# r\n");
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "start"]);
     let done = ["9001", "9001", "9002", "9003", "9004", "9009"].map(|f| pair(f, "T1"));
@@ -35,7 +51,7 @@ fn a_feature_left_with_no_task_and_not_closed_is_found() {
     assert_eq!(left[0].0, "9001-x");
     assert!(left[0].1[0].contains("9001-x has no report.md"), "{left:?}");
     // a close check that cannot be read is said, not passed over
-    put(&dir, "specs/9004-w/measurements.json", "5");
+    put(&dir, "specs/open/features/9004-w/measurements.json", "5");
     let left = found(&dir, &[pair("9004", "T1")]);
     let want = "its close check could not be read: ";
     assert!(left[0].1[0].starts_with(want), "{left:?}");

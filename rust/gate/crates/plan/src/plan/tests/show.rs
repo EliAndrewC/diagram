@@ -328,7 +328,7 @@ fn a_task_with_only_its_unfilled_stub_has_no_plan_section() {
     assert_eq!(
         out,
         format!(
-            "T12: no plan section for T12 (plan.md holds only its unfilled stub; the task line is the brief)\n==> its stub, specs/451-x/plan.md:{first} (to fill it: Read that file with offset={first} limit={}, then Edit)\n{}",
+            "T12: no plan section for T12 (plan.md holds only its unfilled stub; the task line is the brief)\n==> its stub, specs/open/features/451-x/plan.md:{first} (to fill it: Read that file with offset={first} limit={}, then Edit)\n{}",
             lines.len(),
             numbered(first)
         )
@@ -349,7 +349,7 @@ fn a_task_with_only_its_unfilled_stub_has_no_plan_section() {
     std::fs::write(dir.join("plan/01-t12.md"), part).unwrap();
     let rolled = run(&root, &["section", "451", "T12"]).stdout;
     assert!(
-        rolled.contains("specs/451-x/plan/01-t12.md:3 ("),
+        rolled.contains("specs/open/features/451-x/plan/01-t12.md:3 ("),
         "{rolled}"
     );
     assert!(rolled.ends_with(&numbered(3)), "{rolled}");
@@ -397,7 +397,7 @@ fn a_standalone_task_s_section_is_its_file_s() {
     let root = repo();
     let home = root.join("specs/open/standalone-tasks");
     std::fs::create_dir_all(&home).unwrap();
-    let own = "---\nid: S2\ntitle: the bath\n---\n\nWhy.\n\n### S2 Approach (checklist part A)\n\n1. **The goal.** a bath\n";
+    let own = "---\nid: S2\ntitle: the bath\ntype: Lane\n---\n\nWhy.\n\n### S2 Approach (checklist part A)\n\n1. **The goal.** a bath\n";
     std::fs::write(home.join("S2.md"), own).unwrap();
     std::fs::write(home.join("S3.md"), own.replace("S2", "S3")).unwrap();
     let got = run(&root, &["section", "standalone", "S2"]);
@@ -417,7 +417,7 @@ fn a_standalone_task_s_review_is_asked_and_recorded_at_its_home() {
     let home = root.join("specs/open/standalone-tasks");
     std::fs::create_dir_all(&home).unwrap();
     let own = |id: &str, asked: &str, section: &str| {
-        let text = format!("---\nid: {id}\ntitle: {id}'s bath\nkind: local/tooling\n---\n\n{asked}\n\n### {id} ({id}'s bath)\n\n- **Approach**: {section}\n");
+        let text = format!("---\nid: {id}\ntitle: {id}'s bath\ntype: Lane\nkind: local/tooling\n---\n\n{asked}\n\n### {id} ({id}'s bath)\n\n- **Approach**: {section}\n");
         std::fs::write(home.join(format!("{id}.md")), text).unwrap();
     };
     let words = "The GM: \"the bath should stand where the old well is\".";
@@ -478,7 +478,7 @@ fn plan_delta_in_a_held_tree_judges_its_own_standalone_tasks_alone() {
     let home = root.join("specs/open/standalone-tasks");
     std::fs::create_dir_all(&home).unwrap();
     let own = |id: &str, section: &str| {
-        let text = format!("---\nid: {id}\ntitle: {id}'s bath\nkind: local/tooling\n---\n\n### {id} ({id}'s bath)\n\n{section}\n");
+        let text = format!("---\nid: {id}\ntitle: {id}'s bath\ntype: Lane\nkind: local/tooling\n---\n\n### {id} ({id}'s bath)\n\n{section}\n");
         std::fs::write(home.join(format!("{id}.md")), text).unwrap();
     };
     own("S2", "- **Approach**: the bath moves.\n\n### S2 Approach (checklist part A)\n\n1. **The goal.** a bath");

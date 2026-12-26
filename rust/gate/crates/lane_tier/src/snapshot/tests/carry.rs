@@ -219,7 +219,7 @@ fn make_tier_carry_refuses_without_a_ruling_naming_the_commit_and_then_carries_t
     let r = carry(&w, &r18, &reason);
     assert_eq!(r.code, 1);
     assert!(r.stderr.contains("no ruling"), "{}", r.stderr);
-    let spec = w.root.join("specs/77-x");
+    let spec = w.root.join("specs/open/features/77-x");
     std::fs::create_dir_all(&spec).unwrap();
     let row = json!({"trigger": trigger, "kind": "ask", "ruling": "continue",
         "what": format!("Treat {} as superseded and carry the tier on that head.", short(&r18))});

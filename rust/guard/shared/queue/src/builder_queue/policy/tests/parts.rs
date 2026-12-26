@@ -8,7 +8,7 @@ use std::fmt::Write as _;
 // 461's open tasks rolled into `n` parts on `staging`, at `hand-in-base` `staged`, the tree's own copy left whole.
 fn split(clone: &Path, n: usize) {
     let git = |args: &[&str]| crate::testkit::git(clone, args);
-    let d = clone.join("specs/461-landing-lane");
+    let d = clone.join("specs/open/features/461-landing-lane");
     let whole = std::fs::read_to_string(d.join("tasks.md")).unwrap();
     let _ = std::fs::remove_dir_all(d.join("tasks"));
     let mut list = String::new();

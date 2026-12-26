@@ -166,7 +166,7 @@ fn request_split_cuts_a_request_past_the_bar_and_names_each_part() {
     );
     assert_eq!(archive::request::full(&dir), text);
     let staged = git(&root, &["diff", "--cached", "--name-only"]);
-    assert!(staged.contains("specs/483-x/request/01-"));
+    assert!(staged.contains("specs/open/features/483-x/request/01-"));
     let again = run(&root, &["request-split", "483"]);
     assert!(again.stdout.contains("stands as it is"), "{}", again.stdout);
     std::fs::remove_file(dir.join("request.md")).unwrap();

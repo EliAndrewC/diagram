@@ -105,7 +105,7 @@ fn an_open_box_s_stub_and_a_closed_box_with_no_stub_leave_the_plan_as_it_is() {
 #[test]
 fn a_pick_copy_lays_no_box_head_holds_and_still_makes_its_copy() {
     let dir = repo("land-pick-copy");
-    let rel = "specs/484-x/tasks.md";
+    let rel = "specs/open/features/484-x/tasks.md";
     commit(&dir, rel, "- [ ] T01 one\n- [ ] T02 two\n");
     let b0 = git(&dir, &["rev-parse", "HEAD"]);
     let boxed = "- [ ] T27 three\n      research: rendering\n";
@@ -145,7 +145,7 @@ fn a_pick_copy_lays_no_box_head_holds_and_still_makes_its_copy() {
 #[test]
 fn a_pick_copy_of_a_merge_lays_what_the_merge_brings() {
     let dir = repo("land-pick-copy-merge");
-    let rel = "specs/484-x/tasks.md";
+    let rel = "specs/open/features/484-x/tasks.md";
     let two = "- [ ] T01 one\n- [ ] T02 two\n";
     commit(&dir, rel, two);
     let base = git(&dir, &["rev-parse", "HEAD"]);

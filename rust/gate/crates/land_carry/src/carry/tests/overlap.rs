@@ -32,8 +32,8 @@ fn lines(root: &Path) -> Vec<Value> {
 #[test]
 fn each_class_is_named() {
     for (path, want) in [
-        ("specs/468-x/tasks.md", "spec"),
-        ("specs/468-x/noted.jsonl", "spec"),
+        ("specs/open/features/468-x/tasks.md", "spec"),
+        ("specs/open/features/468-x/noted.jsonl", "spec"),
         ("docs/generated/make-targets.html", "generated"),
         ("docs/generated/claims-index.json", "generated"),
         (".tooling/logs/review-ledger/2026-11.md", "record-log"),

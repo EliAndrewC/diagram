@@ -66,9 +66,9 @@ expect_out "could not decide the route"
 case_11() {  # 6 s measured 2026-11-07 (66 s on 2026-10-11 before the first split; case_11d split off on 2026-11-07)
 echo "7d. A FEATURE IN PROGRESS LANDS NOTHING (feature 133): open tasks refuse both routes; the spec directory alone is the one exception"
 D=$(topology fp)
-( cd "$D/main/.worktrees/c" && mkdir -p specs/140-x && printf -- '- [ ] T01 open\n' > specs/140-x/tasks.md && printf -- '**Status**: APPROVED by `spec-fidelity` - round 1 verdict FAITHFUL\n' > specs/140-x/spec.md && echo docs > note.md && git add -A && git commit -qm "feature plus docs" )
+( cd "$D/main/.worktrees/c" && mkdir -p specs/open/features/140-x && printf -- '- [ ] T01 open\n' > specs/open/features/140-x/tasks.md && printf -- '**Status**: APPROVED by `spec-fidelity` - round 1 verdict FAITHFUL\n' > specs/open/features/140-x/spec.md && echo docs > note.md && git add -A && git commit -qm "feature plus docs" )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: open tasks nobody has started hold nothing (405 T32) -> lands" 0 $?
-( cd "$D/main/.worktrees/c" && echo docs-b > note.md && printf -- '- [ ] T01 open\n- [ ] T02 filed\n' > specs/140-x/tasks.md && git add -A && git commit -qm "the task's work" ); start "$D"
+( cd "$D/main/.worktrees/c" && echo docs-b > note.md && printf -- '- [ ] T01 open\n- [ ] T02 filed\n' > specs/open/features/140-x/tasks.md && git add -A && git commit -qm "the task's work" ); start "$D"
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: the task being worked + an unrelated file -> refused on the DIRECT route" 1 $?
 expect_out "IN PROGRESS"
 expect_out "note.md"
@@ -88,27 +88,27 @@ expect_out "S2"
 case_11d() {  # split from case_11 (feature 444 T36, measured 2026-11-07: its nine pushes in a row, 19.2 s, were the suite's long pole)
 echo "7d (cont). the spec directory alone, then the pointer, the plan gate and the GATED route"
 D=$(topology fq)
-( cd "$D/main/.worktrees/c" && mkdir -p specs/140-x && printf -- '- [ ] T01 open\n' > specs/140-x/tasks.md && printf -- '**Status**: APPROVED by `spec-fidelity` - round 1 verdict FAITHFUL\n' > specs/140-x/spec.md && git add -A && git commit -qm "the claim" ); start "$D"
+( cd "$D/main/.worktrees/c" && mkdir -p specs/open/features/140-x && printf -- '- [ ] T01 open\n' > specs/open/features/140-x/tasks.md && printf -- '**Status**: APPROVED by `spec-fidelity` - round 1 verdict FAITHFUL\n' > specs/open/features/140-x/spec.md && git add -A && git commit -qm "the claim" ); start "$D"
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "the spec directory ALONE (the number claim) is allowed" 0 $?
 expect_out "the claim), allowed"
 ( cd "$D/main/.worktrees/c" && echo docs > note.md && git add -A && git commit -qm docs )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "a later docs push from the same clone: the delta no longer touches the spec dir -> the pointer decides" 0 $?
-( cd "$D/main/.worktrees/c" && mkdir -p .tooling && echo '{"feature_directory": "specs/140-x"}' > .tooling/feature.json && echo more > note.md && git add -A && git commit -qm docs2 )
+( cd "$D/main/.worktrees/c" && mkdir -p .tooling && echo '{"feature_directory": "specs/open/features/140-x"}' > .tooling/feature.json && echo more > note.md && git add -A && git commit -qm docs2 )
 # feature 451 T254's plan review, round 2: this clone's own started task holds its push whatever the push carries (405 T32 D4 kept)
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: the pointer names a feature with open tasks -> refused even for docs" 1 $?
 # the builder's review tier, the process this case was written for (461 T173; pinned as 462 T595 pinned test-plan-gate.sh):
 # past it the plan gate owes nothing of a tick
-( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n' > specs/140-x/tasks.md && printf '# report\n' > specs/140-x/report.md \
+( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n' > specs/open/features/140-x/tasks.md && printf '# report\n' > specs/open/features/140-x/report.md \
   && mkdir -p docs/settings && printf '{"review-tier": {"state": "builder"}}\n' > docs/settings/switches.json && git add -A && git commit -qm done )
 # GUARD_EDIT_OK: feature 243 - a ticked feature now also owes its plan review at the push, so this finished
 # feature proves the plan gate is WIRED into the push (refused without the record) before it lands with one.
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: ticked tasks with no plan review -> refused (feature 243)" 1 $?
 expect_out "PLAN GATE"
-( cd "$D/main/.worktrees/c" && printf '# plan\n' > specs/140-x/plan.md \
-  && printf '{"plan_sha256": "%s", "decisions": [], "verdict": "CLEAR"}\n' "$(sha256sum specs/140-x/plan.md | cut -d' ' -f1)" > specs/140-x/plan-review.json \
+( cd "$D/main/.worktrees/c" && printf '# plan\n' > specs/open/features/140-x/plan.md \
+  && printf '{"plan_sha256": "%s", "decisions": [], "verdict": "CLEAR"}\n' "$(sha256sum specs/open/features/140-x/plan.md | cut -d' ' -f1)" > specs/open/features/140-x/plan-review.json \
   && git add -A && git commit -qm "the plan, reviewed" )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: every task ticked and the plan reviewed -> the docs land" 0 $?
-( cd "$D/main/.worktrees/c" && echo 'def a(): return 9' > pool/x/a.py && printf -- '- [x] T01 done\n- [ ] T02 the GM accepts\n' > specs/140-x/tasks.md && printf '# report\n' > specs/140-x/report.md && git add -A && git commit -qm engine ); stamp_hooks "$D"; start "$D" T02
+( cd "$D/main/.worktrees/c" && echo 'def a(): return 9' > pool/x/a.py && printf -- '- [x] T01 done\n- [ ] T02 the GM accepts\n' > specs/open/features/140-x/tasks.md && printf '# report\n' > specs/open/features/140-x/report.md && git add -A && git commit -qm engine ); stamp_hooks "$D"; start "$D" T02
 OUT=$(CI_ROUTE=GATED CI_MERGE="echo SKIP-VERIFIED > $(gitdir "$D/main/.worktrees/c")/ci-verdict" syncmain "$D" push); check "IT FIRES on the GATED route too, before ci-merge is even consulted" 1 $?
 expect_out "IN PROGRESS"
 }
@@ -119,7 +119,7 @@ D=$(topology fm)
 ( cd "$D/main/.worktrees/c" && mkdir -p specs/open/features/140-x && printf -- '- [ ] T01 open\n' > specs/open/features/140-x/tasks.md && printf -- '**Status**: APPROVED by `spec-fidelity` - round 1 verdict FAITHFUL\n' > specs/open/features/140-x/spec.md && git add -A && git commit -qm "the claim" ); start "$D"
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "the moved feature's directory ALONE is allowed" 0 $?
 expect_out "the claim), allowed"
-( cd "$D/main/.worktrees/c" && mkdir -p .tooling && echo '{"feature_directory": "specs/140-x"}' > .tooling/feature.json && echo docs > note.md && git add -A && git commit -qm docs )
+( cd "$D/main/.worktrees/c" && mkdir -p .tooling && echo '{"feature_directory": "specs/open/features/140-x"}' > .tooling/feature.json && echo docs > note.md && git add -A && git commit -qm docs )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a pointer from before the move still names the feature -> refused" 1 $?
 expect_out "specs/open/features/140-x"
 ( cd "$D/main/.worktrees/c" && rm .tooling/feature.json && printf -- '- [ ] T01 open\n- [ ] T02 filed\n' > specs/open/features/140-x/tasks.md && git add -A && git commit -qm "the task's work" )
@@ -131,20 +131,20 @@ case_11b() {  # split from case_11 (feature 383 amendment 3, plan D27): its 17 p
 # feature 330 (FR-002): ONE state rule with `make open-features` - a feature its status line closes is not in progress,
 # though a box is unticked; the same open box under a status that does not close it is still refused
 D=$(topology fr)
-( cd "$D/main/.worktrees/c" && mkdir -p specs/140-x && printf -- '- [x] T01 done\n- [ ] T02 the report\n' > specs/140-x/tasks.md && printf '# report\n' > specs/140-x/report.md \
-  && printf -- '# Feature Specification: x\n\n**Status**: Done (2026-10-08): landed in abc1234; only the report was left unticked\n\n## Review history\n- spec-fidelity round 1: FAITHFUL\n' > specs/140-x/spec.md \
-  && printf '# plan\n' > specs/140-x/plan.md \
-  && printf '{"plan_sha256": "%s", "decisions": [], "verdict": "CLEAR"}\n' "$(sha256sum specs/140-x/plan.md | cut -d' ' -f1)" > specs/140-x/plan-review.json \
+( cd "$D/main/.worktrees/c" && mkdir -p specs/open/features/140-x && printf -- '- [x] T01 done\n- [ ] T02 the report\n' > specs/open/features/140-x/tasks.md && printf '# report\n' > specs/open/features/140-x/report.md \
+  && printf -- '# Feature Specification: x\n\n**Status**: Done (2026-10-08): landed in abc1234; only the report was left unticked\n\n## Review history\n- spec-fidelity round 1: FAITHFUL\n' > specs/open/features/140-x/spec.md \
+  && printf '# plan\n' > specs/open/features/140-x/plan.md \
+  && printf '{"plan_sha256": "%s", "decisions": [], "verdict": "CLEAR"}\n' "$(sha256sum specs/open/features/140-x/plan.md | cut -d' ' -f1)" > specs/open/features/140-x/plan-review.json \
   && echo docs > note.md && git add -A && git commit -qm "closed by its status line" ); start "$D" T02
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: an open box under a closing status line (Done) -> lands" 0 $?
-( cd "$D/main/.worktrees/c" && printf -- '# Feature Specification: x\n\n**Status**: Implemented, mostly\n' > specs/140-x/spec.md && echo more > note.md && git add -A && git commit -qm "not closed" )
+( cd "$D/main/.worktrees/c" && printf -- '# Feature Specification: x\n\n**Status**: Implemented, mostly\n' > specs/open/features/140-x/spec.md && echo more > note.md && git add -A && git commit -qm "not closed" )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: the same open box under a status that closes nothing -> refused" 1 $?
 expect_out "IN PROGRESS"
 # plan review round 4: the closing-status exemption must not change how boxes are READ - an indented open task, or a
 # ticked task whose indented research box is open, is still in progress under a status that closes nothing
-( cd "$D/main/.worktrees/c" && printf -- '## Phase 1\n  - [ ] T01 indented and open\n  - [ ] T02 indented and open\n' > specs/140-x/tasks.md && echo m3 > note.md && git add -A && git commit -qm indented ); start "$D" T01
+( cd "$D/main/.worktrees/c" && printf -- '## Phase 1\n  - [ ] T01 indented and open\n  - [ ] T02 indented and open\n' > specs/open/features/140-x/tasks.md && echo m3 > note.md && git add -A && git commit -qm indented ); start "$D" T01
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: indented open tasks -> refused" 1 $?
-( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n      - [ ] research pass\n' > specs/140-x/tasks.md && printf '# report\n' > specs/140-x/report.md && echo m4 > note.md && git add -A && git commit -qm research-box )
+( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n      - [ ] research pass\n' > specs/open/features/140-x/tasks.md && printf '# report\n' > specs/open/features/140-x/report.md && echo m4 > note.md && git add -A && git commit -qm research-box )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a ticked task with an open indented research box -> refused" 1 $?
 }
 
@@ -152,13 +152,13 @@ case_11c() {  # split from case_11 (plan D27); its first commit writes every fil
 D=$(topology ft)
 # feature 405 T32 (D4; the GM 2026-10-20, no Lands open line): only the task being worked holds a landing - a box nobody has
 # started holds nothing, marked or not; the active task holds, a [lands-open] mark on it changing nothing; the GM-review box never
-( cd "$D/main/.worktrees/c" && mkdir -p specs/140-x && printf -- '- [x] T01 done\n- [ ] T99 later batches [lands-open]\n- [ ] T98 not started\n' > specs/140-x/tasks.md && printf '# report\n' > specs/140-x/report.md \
-  && printf -- '# Feature Specification: x\n\n**Status**: In progress - batch 2 next\n\n**Owed at**: now\n\n## Review history\n- spec-fidelity round 1: FAITHFUL\n' > specs/140-x/spec.md \
-  && printf '# plan\n' > specs/140-x/plan.md \
-  && printf '{"plan_sha256": "%s", "decisions": [], "verdict": "CLEAR"}\n' "$(sha256sum specs/140-x/plan.md | cut -d' ' -f1)" > specs/140-x/plan-review.json \
+( cd "$D/main/.worktrees/c" && mkdir -p specs/open/features/140-x && printf -- '- [x] T01 done\n- [ ] T99 later batches [lands-open]\n- [ ] T98 not started\n' > specs/open/features/140-x/tasks.md && printf '# report\n' > specs/open/features/140-x/report.md \
+  && printf -- '# Feature Specification: x\n\n**Status**: In progress - batch 2 next\n\n**Owed at**: now\n\n## Review history\n- spec-fidelity round 1: FAITHFUL\n' > specs/open/features/140-x/spec.md \
+  && printf '# plan\n' > specs/open/features/140-x/plan.md \
+  && printf '{"plan_sha256": "%s", "decisions": [], "verdict": "CLEAR"}\n' "$(sha256sum specs/open/features/140-x/plan.md | cut -d' ' -f1)" > specs/open/features/140-x/plan-review.json \
   && echo m5 > note.md && git add -A && git commit -qm unstarted )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: only boxes nobody has started open -> lands" 0 $?
-( cd "$D/main/.worktrees/c" && printf -- '- [ ] T01 open\n- [ ] T99 later batches [lands-open]\n' > specs/140-x/tasks.md && echo m6 > note.md && git add -A && git commit -qm "the task being worked" ); start "$D" T01
+( cd "$D/main/.worktrees/c" && printf -- '- [ ] T01 open\n- [ ] T99 later batches [lands-open]\n' > specs/open/features/140-x/tasks.md && echo m6 > note.md && git add -A && git commit -qm "the task being worked" ); start "$D" T01
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: the active task open -> refused" 1 $?
 expect_out "holds: T01 open"
 expect_out "make builder-done F=140 T=T01"
@@ -171,15 +171,15 @@ OUT=$(unset SPECIFY_FEATURE; L7R_LAND_TICKS="T01" CI_ROUTE=DIRECT CI_MERGE="fals
 OUT=$(L7R_LAND_TICKS="T01" SPECIFY_FEATURE="140-x" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: make land names the task it ticks -> lands" 0 $?
 # feature 451 T101: a landing of another task than the active one is held, unless make land ruled it ready beside it (started, its
 # plan section CLEAR, its files its own) and said so in L7R_LAND_READY - the push asks the hold again, so it reads that ruling
-( cd "$D/main/.worktrees/c" && echo m6b > note.md && echo "another task's report line" >> specs/140-x/report.md && git add -A && git commit -qm "another task's landing" )
+( cd "$D/main/.worktrees/c" && echo m6b > note.md && echo "another task's report line" >> specs/open/features/140-x/report.md && git add -A && git commit -qm "another task's landing" )
 OUT=$(L7R_LAND_TICKS="T99" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a landing of another task than the active one -> refused" 1 $?
 expect_out "holds: T01 open"
 # 451 T432: the ruling exempts the landed feature's hold alone, the one make land names to the push in SPECIFY_FEATURE
 OUT=$(L7R_LAND_TICKS="T99" L7R_LAND_READY="T99" SPECIFY_FEATURE="141-z" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a landing ruled ready for another feature exempts none of this one's hold (451 T432) -> refused" 1 $?
 OUT=$(L7R_LAND_TICKS="T99" L7R_LAND_READY="T99" SPECIFY_FEATURE="140-x" CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: make land ruled its task ready beside the active one (451 T101) -> lands" 0 $?
-( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n- [ ] T02 being worked [lands-open]\n' > specs/140-x/tasks.md && echo m7 > note.md && git add -A && git commit -qm "a mark on the active task" ); start "$D" T02
+( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n- [ ] T02 being worked [lands-open]\n' > specs/open/features/140-x/tasks.md && echo m7 > note.md && git add -A && git commit -qm "a mark on the active task" ); start "$D" T02
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a [lands-open] mark is text - the active task still holds" 1 $?
-( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n- [x] T02 done\n- [ ] GM review (make gm-reviewed F=140) [lands-open]\n' > specs/140-x/tasks.md && echo m8 > note.md && git add -A && git commit -qm "the GM's box" )
+( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n- [x] T02 done\n- [ ] GM review (make gm-reviewed F=140) [lands-open]\n' > specs/open/features/140-x/tasks.md && echo m8 > note.md && git add -A && git commit -qm "the GM's box" )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: the GM-review box never holds -> lands" 0 $?
 }
 
@@ -346,17 +346,17 @@ case "$OUT" in *"backed up HEAD"*) no_ "pushed a backup that was already at HEAD
 case_24() {  # 9 s measured 2026-10-11
 echo "16. an open feature with no **Affects** tag, or an unknown one, is refused at the push, a specs/-only DIRECT one included (the GM, 2026-10-10)"
 D=$(topology ow)
-( cd "$D/main/.worktrees/c" && mkdir -p specs/400-x .tooling && cp "$HERE/../../.tooling/affects.json" .tooling/ \
-  && printf -- '# Feature Specification: x\n\n**Status**: Filed - deferred work\n\n**Approved**: the GM, 2026-10-10, "file the x feature"\n' > specs/400-x/spec.md && git add -A && git commit -qm "filed, no tag" )
+( cd "$D/main/.worktrees/c" && mkdir -p specs/open/features/400-x .tooling && cp "$HERE/../../.tooling/affects.json" .tooling/ \
+  && printf -- '# Feature Specification: x\n\n**Status**: Filed - deferred work\n\n**Approved**: the GM, 2026-10-10, "file the x feature"\n' > specs/open/features/400-x/spec.md && git add -A && git commit -qm "filed, no tag" )
 # (the approval line, feature 377: spec-lint's check 6 asks it of every feature from 377 on; this case is about tags)
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: a filed spec with no tag -> refused" 1 $?
 expect_out "**Affects**: hamlet, magistracy"
-( cd "$D/main/.worktrees/c" && printf -- '\n**Affects**: towns\n' >> specs/400-x/spec.md && git add -A && git commit -qm "a typo" )
+( cd "$D/main/.worktrees/c" && printf -- '\n**Affects**: towns\n' >> specs/open/features/400-x/spec.md && git add -A && git commit -qm "a typo" )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: an unknown tag -> refused" 1 $?
 expect_out "unknown: towns"
 # GUARD_EDIT_OK: fixing a fixture the tier placeholders (380-382) made wrong - a town-only open feature is now refused
 # outside the town placeholder, so the known-tags case is owed now; nothing loosened.
-( cd "$D/main/.worktrees/c" && sed -i 's/^\*\*Affects\*\*: towns$/**Affects**: hamlet, town/' specs/400-x/spec.md && git add -A && git commit -qm "tagged" )
+( cd "$D/main/.worktrees/c" && sed -i 's/^\*\*Affects\*\*: towns$/**Affects**: hamlet, town/' specs/open/features/400-x/spec.md && git add -A && git commit -qm "tagged" )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: the same spec with known tags -> lands" 0 $?
 }
 

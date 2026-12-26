@@ -8,7 +8,7 @@ use l7r_os::tempdir::TempDir;
 
 use super::{driver, USAGE};
 
-const PLAN: &str = "specs/501-x/plan.md";
+const PLAN: &str = "specs/open/features/501-x/plan.md";
 
 // A task's unfilled stub, cut to its headings and a line of each block: alike for every task but for the id.
 fn stub(id: &str) -> String {
@@ -103,7 +103,7 @@ fn a_section_theirs_archived_and_ours_changed_is_left_to_the_archive_s_rule() {
     git(&root, &["checkout", "-q", "theirs"]);
     put(
         &root,
-        "specs/501-x/archive/plan-done/001-T29-T29.md",
+        "specs/open/features/501-x/archive/plan-done/001-T29-T29.md",
         &stub("T29"),
     );
     git(&root, &["add", "-A"]);

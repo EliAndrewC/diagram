@@ -17,7 +17,7 @@ pub const BAR: usize = 20_000;
 // Whether `path` is a feature's handoff, `specs/open/features/<feature>/briefs/handoff.md`.
 #[must_use]
 fn is_handoff(path: &Path) -> bool {
-    // the feature's directory in either layout of `specs/`, `specs/open/features/<feature>` or `specs/open/features/<feature>`
+    // the feature's directory `specs/open/features/<feature>` or `specs/closed/features/<feature>`
     let text = path.to_string_lossy();
     l7r_gate_core::spec_dir::read_in(&text).is_some_and(|r| {
         matches!(r.unit, l7r_records::features::lookup::Unit::Feature(_))

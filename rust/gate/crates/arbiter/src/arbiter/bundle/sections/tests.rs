@@ -181,7 +181,7 @@ fn the_cascade_and_the_oscillation() {
     let root = scratch("arbiter-flow");
     let out = root.join("out");
     std::fs::create_dir_all(&out).unwrap();
-    let d = root.join("specs/500-f");
+    let d = root.join("specs/open/features/500-f");
     let events = [
         json!({"ev": "PreToolUse", "tool": "Edit", "cat": "edit", "path": "/x/notes/a.html", "t": "2026-10-11T10:00:01Z", "old": "A", "new": "B"}),
         json!({"ev": "PreToolUse", "tool": "Edit", "cat": "edit", "path": "/x/notes/a.html", "t": "2026-10-11T10:00:02Z", "old": "B", "new": "A"}),
@@ -240,18 +240,18 @@ fn the_round_counters() {
     put(
         &root,
         ".tooling/feature.json",
-        "{\"feature_directory\": \"specs/500-f\"}",
+        "{\"feature_directory\": \"specs/open/features/500-f\"}",
     );
     put(
         &root,
         ".git/review-rounds.json",
-        &json!({"specs/500-f": {"u": ["u@0", "u@99999999999", "bare"]}}).to_string(),
+        &json!({"specs/open/features/500-f": {"u": ["u@0", "u@99999999999", "bare"]}}).to_string(),
     );
     assert!(
         round_counter(&root, "u")[0].contains("epoch: never (nothing landed)")
             && round_counter(&root, "u")[0].contains("Rounds counted after it: 3 of the 3 kept")
     );
-    put(&root, "specs/500-f/tasks.md", "x");
+    put(&root, "specs/open/features/500-f/tasks.md", "x");
     let at = commit(&root, "landed");
     git(&root, &["update-ref", "refs/remotes/origin/main", &at]);
     let counted = &round_counter(&root, "u")[0];
@@ -442,12 +442,12 @@ fn a_linked_worktree_reads_the_clones_round_counter() {
     put(
         &wt,
         ".tooling/feature.json",
-        "{\"feature_directory\": \"specs/500-f\"}",
+        "{\"feature_directory\": \"specs/open/features/500-f\"}",
     );
     put(
         &root,
         ".git/review-rounds.json",
-        &json!({"specs/500-f": {"u": ["u@1"]}}).to_string(),
+        &json!({"specs/open/features/500-f": {"u": ["u@1"]}}).to_string(),
     );
     assert!(round_counter(&wt, "u")[0].contains("1 of the 1 kept"));
 }

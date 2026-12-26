@@ -86,7 +86,7 @@ mod tests {
     fn a_removed_file_s_row_goes_with_it_and_no_other_line_does() {
         let dir = TempDir::new("size-row");
         let root = dir.path().join("tree");
-        let spec = root.join("specs/476-x");
+        let spec = root.join("specs/open/features/476-x");
         std::fs::create_dir_all(&spec).unwrap();
         std::fs::create_dir_all(root.join("docs/settings")).unwrap();
         let file = |name: &str| {
@@ -94,8 +94,9 @@ mod tests {
             std::fs::write(&at, "x\n").unwrap();
             at
         };
-        let rows = "{\"file\":\"specs/476-x/plan.md\",\"bytes\":3}\nno row\n";
-        let all = format!("{{\"file\":\"specs/476-x/plan-done.md\",\"bytes\":9}}\n{rows}");
+        let rows = "{\"file\":\"specs/open/features/476-x/plan.md\",\"bytes\":3}\nno row\n";
+        let all =
+            format!("{{\"file\":\"specs/open/features/476-x/plan-done.md\",\"bytes\":9}}\n{rows}");
         let baseline = root.join(BASELINE);
         std::fs::write(&baseline, &all).unwrap();
         let held = || std::fs::read_to_string(&baseline).unwrap();
@@ -113,7 +114,7 @@ mod tests {
         // a row that names it by its feature's number is its row too
         std::fs::write(
             &baseline,
-            all.replace("specs/476-x/plan-done", "F476/plan-done"),
+            all.replace("specs/open/features/476-x/plan-done", "F476/plan-done"),
         )
         .unwrap();
         remove(&file("plan-done.md")).unwrap();

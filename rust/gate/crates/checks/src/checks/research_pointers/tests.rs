@@ -62,7 +62,11 @@ fn a_fixture_names_its_own_record_refusal_data_is_data_and_a_landed_spec_keeps_h
     record(&dir);
     put(&dir, "tests/x.py", "research/questions/0499-made-up.html\n");
     put(&dir, "tests/tooling/test_attempts.py", "research/water/\n");
-    put(&dir, "specs/1-x/a.md", "PAGE=water SECTION=121\n");
+    put(
+        &dir,
+        "specs/open/features/1-x/a.md",
+        "PAGE=water SECTION=121\n",
+    );
     commit(&dir);
     assert_eq!(run(&dir).code, 0);
     put(&dir, "tests/y.py", "research/water/\n");
@@ -127,13 +131,19 @@ fn quotations_source_blocks_and_exempt_files_are_not_read() {
     let dir = repo("quoted");
     record(&dir);
     put(&dir, "docs/a.md", "the GM: *\"a research/citations directory in research/water/\"*\n<!-- SOURCE: GM NOTES\nresearch/water/\n<!-- END SOURCE -->\nclean\n");
-    put(&dir, "specs/1-x/request.md", "research/water/\n");
+    put(
+        &dir,
+        "specs/open/features/1-x/request.md",
+        "research/water/\n",
+    );
     put(&dir, "tests/hooks/fixtures/x.json", "research/water/\n");
     put(&dir, "x/research/site/a.html", "research/water/\n");
     std::fs::write(dir.join("binary.bin"), [0xff, 0xfe]).unwrap();
     commit(&dir);
     assert_eq!(run(&dir).stderr, "");
-    assert!(exempt("x.png") && exempt("specs/451-x/archive/plan-review/001-T1-T2.json"));
+    assert!(
+        exempt("x.png") && exempt("specs/open/features/451-x/archive/plan-review/001-T1-T2.json")
+    );
 }
 
 // The records a feature's sessions write name a page still in its checks: on 2026-12-23 one line of 513's handoff turned a correctness
@@ -145,8 +155,8 @@ fn a_features_briefs_and_arbiter_rows_may_name_a_page_not_landed() {
     record(&dir);
     let pending = "see research/questions/0456-london-1820s.html\n";
     for path in [
-        "specs/513-x/briefs/qa-handoff.md",
-        "specs/510-x/arbiter.jsonl",
+        "specs/open/features/513-x/briefs/qa-handoff.md",
+        "specs/open/features/510-x/arbiter.jsonl",
         "specs/open/features/513-y/briefs/deeper/c3-checks.md",
         "specs/closed/features/510-y/arbiter.jsonl",
         "specs/open/features/513-y/rulings/a.jsonl",
@@ -159,11 +169,11 @@ fn a_features_briefs_and_arbiter_rows_may_name_a_page_not_landed() {
     let asked = [
         "docs/briefs/a.md",
         "docs/arbiter.jsonl",
-        "specs/513-x/plan.md",
-        "specs/513-x/spec.md",
-        "specs/513-x/briefs.md",
-        "specs/513-x/audit/arbiter.jsonl",
-        "specs/513-x/audit/rulings/a.jsonl",
+        "specs/open/features/513-x/plan.md",
+        "specs/open/features/513-x/spec.md",
+        "specs/open/features/513-x/briefs.md",
+        "specs/open/features/513-x/audit/arbiter.jsonl",
+        "specs/open/features/513-x/audit/rulings/a.jsonl",
         "specs/open/standalone-tasks/S9.md",
     ];
     for path in asked {

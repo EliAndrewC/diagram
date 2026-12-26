@@ -366,18 +366,17 @@ pub fn names(dir: &Path) -> Vec<String> {
     out
 }
 
-// The paths from `root` at which the feature `name` may have stood: `specs/open/features/<name>`, where features stood at first, and the one it stands
-// at now where that differs. A reader of its git history needs both, since moving the directory splits the history between them.
+// The paths from `root` at which the feature `name` may have stood: `specs/<name>`, where features stood at first, the open and the closed
+// folder, and the one it stands at now where that is none of them. A reader of its git history needs them all, since moving the directory
+// splits the history between them: a closed feature worked on in the open folder has its commits there.
 #[must_use]
 pub fn homes(root: &Path, name: &str) -> Vec<String> {
-    let old = l7r_records::features::spec_dir::root_of(Path::new(""))
-        .join(name)
-        .to_string_lossy()
-        .into_owned();
+    let mut out = ["specs", "specs/open/features", "specs/closed/features"]
+        .map(|at| format!("{at}/{name}"))
+        .to_vec();
     let now = l7r_records::features::lookup::dir_named(root, name)
         .map(|d| l7r_records::features::lookup::place_of(&d).1);
-    let mut out = vec![old];
-    out.extend(now.filter(|n| *n != out[0]));
+    out.extend(now.filter(|n| !out.contains(n)));
     out
 }
 

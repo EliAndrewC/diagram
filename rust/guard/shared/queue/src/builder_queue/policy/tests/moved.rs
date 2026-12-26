@@ -1,5 +1,5 @@
-// The queue's readers find a feature wherever it stands. Every answer is asked of one clone three times - each feature in today's layout,
-// moved on `staging` alone (the clone's tree not there yet), moved in both - and is the same each time.
+// The queue's readers find a feature wherever it stands. Every answer is asked of one clone three times - each feature in the open folder,
+// one closed on `staging` alone (the clone's tree not there yet), closed in both - and is the same each time.
 
 use super::*;
 use crate::builder_queue::{facts, readings, unlisted};
@@ -13,13 +13,11 @@ fn committed(clone: &Path, subject: &str) {
     git(clone, &["update-ref", facts::STAGING, "HEAD"]);
 }
 
-// Every feature of `clone` moved to the new layout's open folder, the index still at the old one.
-fn moved(clone: &Path) {
-    let open = clone.join("specs/open/features");
-    std::fs::create_dir_all(&open).unwrap();
-    for d in spec_dir::all(clone) {
-        std::fs::rename(&d, open.join(spec_dir::name(&d))).unwrap();
-    }
+// The feature `name` of `clone` moved to the closed folder, the index still at the open one.
+fn moved(clone: &Path, name: &str) {
+    let [open, closed] = ["open", "closed"].map(|f| clone.join(format!("specs/{f}/features")));
+    std::fs::create_dir_all(&closed).unwrap();
+    std::fs::rename(open.join(name), closed.join(name)).unwrap();
 }
 
 // What each reader answers, one a line, a feature named by its directory's name alone.
@@ -65,12 +63,14 @@ fn answers(clone: &Path) -> Vec<String> {
     out
 }
 
-// Catches a reader that lists `specs/` or builds `specs/open/features/<feature>` itself: it finds nothing once the feature moves.
+// Catches a reader that lists `specs/` or builds a feature's path itself: it finds nothing once the feature changes folder.
 #[test]
 fn every_reader_answers_alike_wherever_the_features_stand() {
     let (_dir, clone) = world("moved", &format!("461 all{WORDS}\n"));
     answered(&clone);
-    let spec = |f: &str, name: &str, text: &str| put(&clone.join("specs").join(f).join(name), text);
+    let spec = |f: &str, name: &str, text: &str| {
+        put(&clone.join("specs/open/features").join(f).join(name), text)
+    };
     let done = "**Status**: Done 2026-12-04\n\n## Review history\n\n- round 1: FAITHFUL.\n";
     spec("469-done", "spec.md", done);
     spec("469-done", "tasks.md", "- [x] T1 a\n- [ ] T2 left behind\n");
@@ -105,34 +105,34 @@ fn every_reader_answers_alike_wherever_the_features_stand() {
         assert!(!today.iter().any(|a| a == "closed 469 T2"), "{today:#?}");
         assert!(today.iter().any(|a| a.contains("- [x] T01 archived")));
         // staging moved, the clone's tree not there yet
-        moved(&clone);
+        moved(&clone, "469-done");
         committed(&clone, "moved");
         git(&clone, &["checkout", "-q", "--detach", &was]);
-        assert!(clone.join("specs/469-done").is_dir());
+        assert!(clone.join("specs/open/features/469-done").is_dir());
         assert_eq!(answers(&clone), today, "{at}: staging alone");
         let absent = super::super::run::staged_dir(&clone, "469").unwrap();
-        assert_eq!(absent, clone.join("specs/open/features/469-done"));
+        assert_eq!(absent, clone.join("specs/closed/features/469-done"));
         git(&clone, &["checkout", "-q", "--detach", facts::STAGING]);
-        assert!(!clone.join("specs/469-done").exists());
+        assert!(!clone.join("specs/open/features/469-done").exists());
         assert_eq!(answers(&clone), today, "{at}: both");
         git(&clone, &["checkout", "-q", "--detach", &was]);
         git(&clone, &["update-ref", facts::STAGING, &was]);
     }
 }
 
-// Catches a filing's commit looked for at one path: a line filed at `specs/open/features/<feature>` on `staging`, its feature moved there since.
+// Catches a filing's commit looked for at one path: a line filed on `staging` in the open folder, its feature closed since.
 // Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
 fn a_line_not_on_develop_names_the_commit_that_filed_it_before_its_feature_moved() {
     let (_dir, clone) = world("moved-wait", "");
     committed(&clone, "the features");
     git(&clone, &["update-ref", "refs/heads/develop", "HEAD"]);
-    let tasks = clone.join("specs/461-landing-lane/tasks.md");
+    let tasks = clone.join("specs/open/features/461-landing-lane/tasks.md");
     let had = std::fs::read_to_string(&tasks).unwrap();
     put(&tasks, &format!("{had}- [ ] T90 filed\n"));
     committed(&clone, "file-staged: T90");
     let filed = git(&clone, &["rev-parse", "--short=10", "HEAD"]);
-    moved(&clone);
+    moved(&clone, "461-landing-lane");
     committed(&clone, "moved");
     let why = super::super::unpromoted::wait(&clone, "461", "T90");
     assert!(why.contains(&format!("filed by {filed}")), "{why}");

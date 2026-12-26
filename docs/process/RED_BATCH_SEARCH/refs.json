@@ -41,6 +41,7 @@
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/CLAUDE.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
+    "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/lane/src/flow/tests/bisect.rs",
     "rust/gate/crates/lane_batch/src/run/red.rs",
     "rust/gate/crates/lane_batch/src/run/red/tests.rs",

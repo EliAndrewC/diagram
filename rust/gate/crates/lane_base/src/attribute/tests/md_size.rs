@@ -5,9 +5,9 @@
 use super::{at, attribute, change, refusal, units, Refusal, Verdict, SPAN};
 use crate::attribute::reds;
 
-const PLAN: &str = "specs/477-lane-builder-followups/plan.md";
-const PLAN_LINE: &str = "md-size: specs/477-lane-builder-followups/plan.md is 33,443 bytes, past its recorded 25,108: its tool does not roll over yet (docs/settings/md-rolling.jsonl) - append no more here until the roll-over task for lane-345 f416 (not yet filed) makes it roll over, or build that roll-over now.";
-const SPEC_LINE: &str = "md-size: specs/483-process-ident-format/spec.md is 20,026 bytes, over the 20,000-byte bar - split it into files each within the bar, by topic or by date; a file a tool appends to rolls over instead: declare it in docs/settings/md-rolling.jsonl with its roll-over task.";
+const PLAN: &str = "specs/open/features/477-lane-builder-followups/plan.md";
+const PLAN_LINE: &str = "md-size: specs/open/features/477-lane-builder-followups/plan.md is 33,443 bytes, past its recorded 25,108: its tool does not roll over yet (docs/settings/md-rolling.jsonl) - append no more here until the roll-over task for lane-345 f416 (not yet filed) makes it roll over, or build that roll-over now.";
+const SPEC_LINE: &str = "md-size: specs/open/features/483-process-ident-format/spec.md is 20,026 bytes, over the 20,000-byte bar - split it into files each within the bar, by topic or by date; a file a tool appends to rolls over instead: declare it in docs/settings/md-rolling.jsonl with its roll-over task.";
 
 // The tail of a real attempt's output, two of its md-size lines kept.
 fn lane_370() -> String {
@@ -20,7 +20,7 @@ fn each_md_size_line_of_a_preflight_red_is_a_unit_its_file() {
         units(&[], &lane_370()),
         [
             format!("{PLAN} md-size"),
-            "specs/483-process-ident-format/spec.md md-size".to_owned()
+            "specs/open/features/483-process-ident-format/spec.md md-size".to_owned()
         ]
     );
     // the same lines with no preflight failure (a quotation, a green run's notice) are no unit
@@ -58,7 +58,7 @@ fn a_file_no_change_holds_stops_the_lane_as_a_row_naming_no_change() {
     let read = reds(&[], SPAN, &at("/lane"), &lane_370());
     // the spec is held, the plan is not: the row naming no change stops the batch whatever the other names
     let changes = [change(
-        &["specs/483-process-ident-format/spec.md"],
+        &["specs/open/features/483-process-ident-format/spec.md"],
         &["483:T06"],
     )];
     assert_eq!(

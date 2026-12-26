@@ -19,7 +19,7 @@ fn a_tick_keeps_a_late_note_open_as_a_box_of_its_own() {
         "- [ ] T02 the second\n",
         &format!("- [ ] T02 the second\n{FOLDED}a lint\n{FOLDED}a quote{LATE}b4 held T02]\n"),
     );
-    put(&root, "specs/9001-x/tasks.md", &tasks);
+    put(&root, "specs/open/features/9001-x/tasks.md", &tasks);
     let env = crate::tests::env_of(&[
         ("PLAN_REVIEW_OK", REASON),
         ("L7R_GATE_TREE", &root.to_string_lossy()),
@@ -31,10 +31,11 @@ fn a_tick_keeps_a_late_note_open_as_a_box_of_its_own() {
         "{}",
         done.stdout
     );
-    let open = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let open = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
     let kept = open.contains("- [ ] T02a a quote (folded into T02 late, b4 held T02");
     assert!(kept, "{open}");
-    let archived = std::fs::read_to_string(root.join("specs/9001-x/tasks-done.md")).unwrap();
+    let archived =
+        std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks-done.md")).unwrap();
     let rode = archived.contains(&format!("{FOLDED}a lint\n")) && !archived.contains("a quote");
     assert!(rode, "{archived}");
 }
@@ -52,7 +53,7 @@ fn a_note_the_hand_in_s_commit_does_not_hold_is_kept_open_at_the_tick() {
         "- [ ] T02 the second\n",
         &format!("- [ ] T02 the second\n{FOLDED}a lint\n"),
     );
-    put(&root, "specs/9001-x/tasks.md", &held);
+    put(&root, "specs/open/features/9001-x/tasks.md", &held);
     git(&root, &["commit", "-qam", "9001 T02: built"]);
     let sha = git(&root, &["rev-parse", "HEAD"]);
     let done = format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T01,T02\", \"commit\": \"{sha}\", \"handed_in\": true}}\n");
@@ -62,7 +63,7 @@ fn a_note_the_hand_in_s_commit_does_not_hold_is_kept_open_at_the_tick() {
         &format!("{FOLDED}a lint\n"),
         &format!("{FOLDED}a lint\n{FOLDED}a slip\n"),
     );
-    put(&root, "specs/9001-x/tasks.md", &after);
+    put(&root, "specs/open/features/9001-x/tasks.md", &after);
     let env = env_of(&[
         ("PLAN_REVIEW_OK", REASON),
         ("L7R_GATE_TREE", &root.to_string_lossy()),
@@ -70,11 +71,12 @@ fn a_note_the_hand_in_s_commit_does_not_hold_is_kept_open_at_the_tick() {
     let ticked = cli_with(&words(&["9001", "T02", "built"]), &root, &env);
     assert_eq!(ticked.code, 0, "{}", ticked.stderr);
     let short: String = sha.chars().take(10).collect();
-    let open = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let open = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
     let kept =
         format!("- [ ] T02a a slip (folded into T02 late, filed after T02's hand-in {short}:");
     assert!(open.contains(&kept), "{open}");
-    let archived = std::fs::read_to_string(root.join("specs/9001-x/tasks-done.md")).unwrap();
+    let archived =
+        std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks-done.md")).unwrap();
     let rode = archived.contains(&format!("{FOLDED}a lint\n")) && !archived.contains("a slip");
     assert!(rode, "{archived}");
 }

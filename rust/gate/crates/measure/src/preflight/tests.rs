@@ -242,7 +242,7 @@ fn a_change_the_gate_does_not_see_does_not_move_the_tree() {
     std::fs::create_dir(root.join(".tooling")).unwrap();
     std::fs::write(
         root.join(".tooling/feature.json"),
-        "{\"feature_directory\": \"specs/405-x/\"}",
+        "{\"feature_directory\": \"specs/open/features/405-x/\"}",
     )
     .unwrap();
     let is = |c: super::Change| unseen(&root, std::slice::from_ref(&c)).contains(&c.0);
@@ -252,7 +252,11 @@ fn a_change_the_gate_does_not_see_does_not_move_the_tree() {
         Some(b"{}"),
         Some(b"{1}")
     )));
-    assert!(is(change("specs/405-x/found.jsonl", None, Some(b"r"))));
+    assert!(is(change(
+        "specs/open/features/405-x/found.jsonl",
+        None,
+        Some(b"r")
+    )));
     // a new file that is none of the records is seen
     assert!(!is(change(
         "dev/cohort-log/20261021T1046Z-x.json",
@@ -260,23 +264,39 @@ fn a_change_the_gate_does_not_see_does_not_move_the_tree() {
         Some(b"{}")
     )));
     assert!(!is(change("notes.md", Some(b"a"), Some(b"b"))));
-    assert!(!is(change("specs/405-x/plan.md", Some(b"a"), Some(b"b"))));
-    assert!(!is(change("specs/406-y/tasks.md", Some(b"a"), Some(b"b"))));
-    // a part the active feature's tasks.md rolled over into is a record as tasks.md is; another feature's is seen
-    assert!(is(change(
-        "specs/405-x/tasks/01-t01.md",
+    assert!(!is(change(
+        "specs/open/features/405-x/plan.md",
         Some(b"a"),
         Some(b"b")
     )));
     assert!(!is(change(
-        "specs/406-y/tasks/01-t01.md",
+        "specs/open/features/406-y/tasks.md",
+        Some(b"a"),
+        Some(b"b")
+    )));
+    // a part the active feature's tasks.md rolled over into is a record as tasks.md is; another feature's is seen
+    assert!(is(change(
+        "specs/open/features/405-x/tasks/01-t01.md",
+        Some(b"a"),
+        Some(b"b")
+    )));
+    assert!(!is(change(
+        "specs/open/features/406-y/tasks/01-t01.md",
         Some(b"a"),
         Some(b"b")
     )));
     // so is a file of its rulings; another feature's, and a task's own file, are seen
-    assert!(is(change("specs/405-x/rulings/a.jsonl", None, Some(b"r"))));
-    assert!(!is(change("specs/406-y/rulings/a.jsonl", None, Some(b"r"))));
-    let own = "specs/405-x/tasks/F405.T01.md";
+    assert!(is(change(
+        "specs/open/features/405-x/rulings/a.jsonl",
+        None,
+        Some(b"r")
+    )));
+    assert!(!is(change(
+        "specs/open/features/406-y/rulings/a.jsonl",
+        None,
+        Some(b"r")
+    )));
+    let own = "specs/open/features/405-x/tasks/F405.T01.md";
     assert!(!super::is_rulings(own));
     assert!(!is(change(A, Some(b"a"), None)));
     // an edit of a docstring alone is seen: the bytes are compared, not what they mean
@@ -287,7 +307,7 @@ fn a_change_the_gate_does_not_see_does_not_move_the_tree() {
     )));
     std::fs::write(root.join(".tooling/feature.json"), "not json").unwrap();
     assert!(!is(change(
-        "specs/405-x/found.jsonl",
+        "specs/open/features/405-x/found.jsonl",
         Some(b"a"),
         Some(b"b")
     )));
@@ -597,7 +617,7 @@ fn the_phase_runs_its_steps_and_ends_clean() {
 // Asserts GATE_PREFLIGHT_FIRST.unseen_changes.
 #[test]
 fn the_clone_s_writes_never_void_the_lane_tree_s_gate() {
-    const PLAN: &str = "specs/461-x/plan.md";
+    const PLAN: &str = "specs/open/features/461-x/plan.md";
     const FETCHED: &str = "research/source-attempts.jsonl";
     const RECORD: &str = "docs/records/measurements/2026-11-27/x/results.md";
     // an engine file the stamp's `diagram` key covers; `A`, a `.py` file, is not covered

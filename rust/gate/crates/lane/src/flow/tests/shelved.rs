@@ -8,22 +8,20 @@ use std::rc::Rc;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_land_carry::eject_revert::{eject, Ejection};
 
-use super::{handed, World, DEVELOP, SPEC, STAGING, WORK};
+use super::{handed, World, DEVELOP, STAGING, WORK};
 
 const OPEN: &str = "specs/open/features/900-flow";
 const CLOSED: &str = "specs/closed/features/900-flow";
 
-// Feature 900 in the new layout on `staging`, T01 its one open box, and the builder's tree at that tip.
+// Feature 900 on `staging`, T01 its one open box, and the builder's tree at that tip.
 fn world(tag: &str) -> World {
     let w = World::new(tag);
     git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
-    std::fs::create_dir_all(w.tree.join("specs/open/features")).unwrap();
-    git(&w.tree, &["mv", SPEC, OPEN]);
     let tasks = std::fs::read_to_string(w.tree.join(OPEN).join("tasks.md")).unwrap();
     let tasks = tasks.replace("- [ ] T02", "- [x] T02");
     put(&w.tree, &format!("{OPEN}/tasks.md"), &tasks);
     git(&w.tree, &["add", "-A"]);
-    git(&w.tree, &["commit", "-qm", "the new layout"]);
+    git(&w.tree, &["commit", "-qm", "T02 done"]);
     let tip = git(&w.tree, &["rev-parse", "HEAD"]);
     git(&w.root, &["update-ref", STAGING, &tip]);
     w

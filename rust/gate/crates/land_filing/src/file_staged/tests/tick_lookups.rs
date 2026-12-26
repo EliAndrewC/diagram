@@ -6,7 +6,7 @@ use super::super::super::branches::STAGING;
 use super::tick::tick;
 use super::{World, STAGED};
 
-const LOOKUP: &str = "specs/451-x/tasks/F451.T12.md";
+const LOOKUP: &str = "specs/open/features/451-x/tasks/F451.T12.md";
 
 // A clone at `knob` whose feature 451 has T9 its one building task left and T12 a lookup, its report written where `reported`.
 fn looking(tag: &str, knob: &str, reported: bool) -> World {
@@ -17,10 +17,10 @@ fn looking(tag: &str, knob: &str, reported: bool) -> World {
     put(
         &w.root,
         "specs/open/standalone-tasks/S1.md",
-        "---\nid: S1\ntitle: a task\n---\n\nWhy.\n",
+        "---\nid: S1\ntitle: a task\ntype: Lane\n---\n\nWhy.\n",
     );
     if reported {
-        put(&w.root, "specs/451-x/report.md", "# r\n");
+        put(&w.root, "specs/open/features/451-x/report.md", "# r\n");
     }
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "451: T12 filed"]);
@@ -39,7 +39,7 @@ fn a_tick_that_leaves_only_lookups_files_them_as_standalone_in_its_commit() {
     put(
         &w.root,
         mine,
-        "---\nid: S1\ntitle: a task\n---\n\nWhy, edited.\n",
+        "---\nid: S1\ntitle: a task\ntype: Lane\n---\n\nWhy, edited.\n",
     );
     let said = tick(&w.root, "T9");
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
@@ -72,7 +72,7 @@ fn a_tick_off_staged_lets_them_go_and_a_refused_one_writes_nothing() {
 
     let w = looking("tick-lookups-refused", STAGED, false);
     let carries = "# Y\n\n`Carried: SC-001 -> 451 speed`\n";
-    put(&w.root, "specs/452-y/spec.md", carries);
+    put(&w.root, "specs/open/features/452-y/spec.md", carries);
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "452: a measurement carried"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
@@ -99,10 +99,13 @@ fn a_last_tick_writes_the_report_and_files_it() {
     let said = tick(&w.root, "T9");
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     let all = git(&w.root, &["ls-tree", "-r", "--name-only", STAGING, "specs"]);
-    assert!(all.contains("specs/451-x/report.md"), "{all}");
+    assert!(
+        all.contains("specs/closed/features/451-x/report.md"),
+        "{all}"
+    );
     // a directory where the report's parts are named
     let w = looking("tick-report-refused", STAGED, false);
-    std::fs::create_dir_all(w.root.join("specs/451-x/report.md")).unwrap();
+    std::fs::create_dir_all(w.root.join("specs/open/features/451-x/report.md")).unwrap();
     let was = w.rev(STAGING);
     let said = tick(&w.root, "T9");
     assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);

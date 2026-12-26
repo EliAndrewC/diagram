@@ -10,12 +10,16 @@ const ROUND: &str = "[kind: docs/tooling] SOME_IDENT process-format fix round 1 
 fn a_close_out_s_fix_round_is_held_from_the_run_list_until_its_brief() {
     use l7r_lane::pool_hold;
     let (_dir, root) = quick_repo("task-add-close-out");
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 listed\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [ ] T01 listed\n",
+    );
     landed(&root);
     let common = common_of(&root);
     let names = pool_hold::run::parse("9001 T01").unwrap();
     pool_hold::run::set(&common, &names, ("a set", "t"), (true, 2, 10)).unwrap();
-    let env = crate::tests::env_of(&[("TASK_CLOSE_OUT", " T05 ")]);
+    let env = super::env_of(&[("TASK_CLOSE_OUT", " T05 ")]);
     let said = super::super::cli_with(&words(&["9001"]), &root, ROUND, &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let held = pool_hold::read(&common);

@@ -133,7 +133,7 @@ fn main(args: &[String], impl_check: ImplCheck, cwd: &Path) -> Result<Reply, Str
         }
         Some(one) if args.len() == 1 => {
             let d = resolve(one, cwd);
-            // its spec root, in either folder layout
+            // its spec root, open or closed
             let specs = l7r_gate_core::spec_dir::tree_of(&d).1;
             reasons(impl_check, &specs, &[d])?
         }
@@ -198,7 +198,7 @@ pub fn cli_in(args: &[String], impl_check: ImplCheck, cwd: &Path) -> Reply {
 // # Errors
 // What the check raised.
 pub fn owed(d: &Path, impl_check: ImplCheck) -> Result<Vec<String>, String> {
-    // its spec root, in either folder layout
+    // its spec root, open or closed
     let specs = l7r_gate_core::spec_dir::tree_of(d).1;
     Ok(reasons(impl_check, &specs, &[d.to_path_buf()])?
         .each

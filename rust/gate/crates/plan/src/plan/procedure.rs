@@ -25,7 +25,7 @@ static BOX: std::sync::LazyLock<fancy_regex::Regex> =
 // The value of a close-out row's `as`, beside the reviewers' names a verdict row carries.
 pub const AS: &str = "procedure";
 
-// The tree a spec directory stands in, in either layout.
+// The tree a spec directory stands in, open or closed.
 pub(super) fn root_of(spec_dir: &Path) -> PathBuf {
     l7r_records::features::lookup::place_of(spec_dir).0
 }

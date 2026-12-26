@@ -180,7 +180,7 @@ fn a_requirement_with_no_list_dash_is_cited_with_its_text() {
 #[test]
 fn another_feature_s_dashless_requirement_is_carried_from_it() {
     let (root, dir) = feature();
-    let other = root.join("specs/239-x");
+    let other = root.join("specs/open/features/239-x");
     std::fs::create_dir_all(&other).unwrap();
     std::fs::write(other.join("spec.md"), "## Requirements\n\n**FR-006** Before.\n\n**FR-007** The bench MUST refuse a guard whose decision it cannot import.\n\n**FR-008** After.\n").unwrap();
     let out = scratch("out");
@@ -283,7 +283,7 @@ const SPEC2: &str = "# Spec\n\n## Requirements\n\n- **FR-001 The sty.** A sty st
 
 fn feature() -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     let root = repo();
-    let dir = root.join("specs/999-x");
+    let dir = root.join("specs/open/features/999-x");
     std::fs::create_dir_all(&dir).unwrap();
     for (name, text) in [
         ("plan.md", PLAN),
@@ -302,7 +302,7 @@ fn read(dir: &Path, name: &str) -> String {
 #[test]
 fn a_requirement_cited_as_another_feature_s_is_bundled_from_that_feature() {
     let (root, dir) = feature();
-    let other = root.join("specs/375-enforced");
+    let other = root.join("specs/open/features/375-enforced");
     std::fs::create_dir_all(&other).unwrap();
     std::fs::write(other.join("spec.md"), "## Requirements\n\n- **FR-002 The archive.** Archiving voids nothing.\n- **FR-044 The plan.** Finished sections move.\n").unwrap();
     let out = scratch("out");
@@ -420,7 +420,7 @@ fn a_block_s_key_comment_is_the_heading_as_plan_md_holds_it() {
 #[test]
 fn a_feature_with_no_request_gets_no_bundle_and_a_long_name_is_cut() {
     let root = scratch("no-request");
-    let dir = root.join("specs/905-x");
+    let dir = root.join("specs/open/features/905-x");
     std::fs::create_dir_all(&dir).unwrap();
     let out = scratch("out");
     let why = build(&dir, &out, "T01", &under(&[("T01", "x")]), &[], "h").unwrap_err();
@@ -695,14 +695,14 @@ fn a_list_item_runs_on_into_its_indented_lines_only() {
 #[test]
 fn another_feature_s_decisions_are_carried_from_it_never_from_this_one() {
     let root = repo();
-    let dir = root.join("specs/451-x");
-    let other = root.join("specs/204-guards");
+    let dir = root.join("specs/open/features/451-x");
+    let other = root.join("specs/open/features/204-guards");
     for d in [&dir, &other] {
         std::fs::create_dir_all(d).unwrap();
     }
     let ours = "# Plan\n\n**D5 - OURS FIVE.** x\n\n**D6 - OURS SIX.** x\n\n**D11 - OURS ELEVEN.** x\n\n**D3 - OURS THREE.** x\n";
     std::fs::write(dir.join("plan.md"), ours).unwrap();
-    for d in ["specs/777-a", "specs/777-b"] {
+    for d in ["specs/open/features/777-a", "specs/open/features/777-b"] {
         std::fs::create_dir_all(root.join(d)).unwrap();
     }
     std::fs::write(
@@ -759,10 +759,15 @@ fn another_feature_s_decisions_are_carried_from_it_never_from_this_one() {
         cited.contains("- **FR-013**: Performance work goes first.")
             && !cited.contains("reviewed feature's")
     );
-    assert!(cited
-        .contains("- **D1**: NOT FOUND - feature 777 is found twice in this tree: 777-a, 777-b"));
-    std::fs::create_dir_all(root.join("specs/449-a")).unwrap();
-    std::fs::write(root.join("specs/449-a/spec.md"), "- **FR-001**: x\n").unwrap();
+    assert!(cited.contains(
+        "- **D1**: NOT FOUND - feature 777 is found twice in this tree: 777-a (open), 777-b (open)"
+    ));
+    std::fs::create_dir_all(root.join("specs/open/features/449-a")).unwrap();
+    std::fs::write(
+        root.join("specs/open/features/449-a/spec.md"),
+        "- **FR-001**: x\n",
+    )
+    .unwrap();
     let m = build(
         &dir,
         &out,
@@ -852,7 +857,7 @@ fn an_index_line_is_carried_whole() {
 #[test]
 fn a_number_then_a_task_s_possessive_names_that_feature_s_id() {
     let (root, dir) = feature();
-    let other = root.join("specs/444-x");
+    let other = root.join("specs/open/features/444-x");
     std::fs::create_dir_all(&other).unwrap();
     std::fs::write(other.join("spec.md"), "- **FR-043**: THEIRS.\n").unwrap();
     let out = scratch("out");
@@ -897,7 +902,7 @@ fn a_number_then_a_task_s_possessive_names_that_feature_s_id() {
 #[test]
 fn ids_in_a_clause_naming_another_feature_are_that_feature_s() {
     let (root, dir) = feature();
-    let other = root.join("specs/134-x");
+    let other = root.join("specs/open/features/134-x");
     std::fs::create_dir_all(&other).unwrap();
     std::fs::write(other.join("spec.md"), "- **FR-001**: THEIRS.\n").unwrap();
     std::fs::write(

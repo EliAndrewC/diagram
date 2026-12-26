@@ -47,10 +47,14 @@ fn each_event_keeps_its_book() {
 fn a_call_with_no_cwd_reads_only_the_tree_its_test_names() {
     let root = clone_at("no-cwd");
     let state_file = root.join(".git/plan-holds.json");
-    std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/900-a")).unwrap();
     let planted = json!({"plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": 1.0, "state": "running", "aid": "ag"}}, "plan_snaps": {"": {"h": ["## T01 x\n\nbefore\n"]}}}).to_string();
     let bare = json!({"tool_name": "Bash"});
-    std::fs::write(root.join("specs/900-a/plan.md"), "# p\n\n## T01 x\n\nnow\n").unwrap();
+    std::fs::write(
+        root.join("specs/open/features/900-a/plan.md"),
+        "# p\n\n## T01 x\n\nnow\n",
+    )
+    .unwrap();
     std::fs::write(&state_file, &planted).unwrap();
     let unnamed = run("PostToolUse", &bare);
     let untouched = std::fs::read_to_string(&state_file).unwrap();
@@ -60,7 +64,7 @@ fn a_call_with_no_cwd_reads_only_the_tree_its_test_names() {
     let named = run("PostToolUse", &bare);
     l7r_text::env::unset("GUARD_LOG_DIR");
     l7r_text::env::unset("PWD");
-    let plan = std::fs::read_to_string(root.join("specs/900-a/plan.md")).unwrap();
+    let plan = std::fs::read_to_string(root.join("specs/open/features/900-a/plan.md")).unwrap();
     assert!(unnamed.is_empty() && untouched == planted, "{untouched}");
     let refused = matches!(&named[..], [Answer::Refuse(t)] if t.contains("written back"));
     assert!(refused, "{named:?}");
@@ -94,8 +98,12 @@ fn a_state_that_is_not_utf8_is_left_as_it_is() {
 #[test]
 fn a_write_back_is_refused_on_the_post_call() {
     let root = clone_at("after");
-    std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
-    std::fs::write(root.join("specs/900-a/plan.md"), "# p\n\n## T01 x\n\nnow\n").unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/900-a")).unwrap();
+    std::fs::write(
+        root.join("specs/open/features/900-a/plan.md"),
+        "# p\n\n## T01 x\n\nnow\n",
+    )
+    .unwrap();
     std::fs::write(
         root.join(".git/plan-holds.json"),
         json!({"plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": 1.0, "state": "running", "aid": "ag"}}, "plan_snaps": {"e": {"h": ["## T01 x\n\nbefore\n"]}}}).to_string(),
@@ -111,9 +119,11 @@ fn a_write_back_is_refused_on_the_post_call() {
         &json!({"cwd": root, "tool_name": "Edit", "tool_use_id": "e", "tool_input": {}}),
     );
     assert!(matches!(&got[..], [Answer::Refuse(t)] if t.contains("written back")));
-    assert!(std::fs::read_to_string(root.join("specs/900-a/plan.md"))
-        .unwrap()
-        .contains("before"));
+    assert!(
+        std::fs::read_to_string(root.join("specs/open/features/900-a/plan.md"))
+            .unwrap()
+            .contains("before")
+    );
 }
 
 // Two reviews' sections changed by one call are named in one refusal, a line each: the longest form of the message its reader meets.
@@ -121,8 +131,8 @@ fn a_write_back_is_refused_on_the_post_call() {
 #[test]
 fn two_held_sections_are_named_in_one_refusal() {
     let root = clone_at("after-two");
-    std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
-    let plan = root.join("specs/900-a/plan.md");
+    std::fs::create_dir_all(root.join("specs/open/features/900-a")).unwrap();
+    let plan = root.join("specs/open/features/900-a/plan.md");
     std::fs::write(&plan, "# p\n\n## T01 x\n\nnow\n\n## T02 y\n\nnow\n").unwrap();
     std::fs::write(
         root.join(".git/plan-holds.json"),
@@ -148,8 +158,12 @@ fn two_held_sections_are_named_in_one_refusal() {
 fn a_failed_call_is_written_back_and_a_failed_launch_keeps_its_hold() {
     let root = clone_at("failure");
     let state_file = root.join(".git/plan-holds.json");
-    std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
-    std::fs::write(root.join("specs/900-a/plan.md"), "# p\n\n## T01 x\n\nnow\n").unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/900-a")).unwrap();
+    std::fs::write(
+        root.join("specs/open/features/900-a/plan.md"),
+        "# p\n\n## T01 x\n\nnow\n",
+    )
+    .unwrap();
     std::fs::write(
         &state_file,
         json!({"plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": 1.0, "state": "pending"}, "r": {"feature": "900-a", "task": "T01", "t": 1.0, "state": "running", "aid": "ag"}}, "plan_snaps": {"e": {"r": ["## T01 x\n\nbefore\n"]}}}).to_string(),
@@ -173,9 +187,11 @@ fn a_failed_call_is_written_back_and_a_failed_launch_keeps_its_hold() {
         json!({"tool_use_id": "e", "tool_input": {"command": "x"}}),
     );
     assert!(reply.code == 2 && reply.stderr.contains("written back"));
-    assert!(std::fs::read_to_string(root.join("specs/900-a/plan.md"))
-        .unwrap()
-        .contains("before"));
+    assert!(
+        std::fs::read_to_string(root.join("specs/open/features/900-a/plan.md"))
+            .unwrap()
+            .contains("before")
+    );
     assert_eq!(
         fail("Agent", json!({"tool_use_id": "h", "tool_input": {}})).code,
         0
@@ -202,8 +218,8 @@ fn a_hold_kept_by_record_edit_is_written_back_by_checks_hooks() {
     use std::os::unix::fs::MetadataExt;
     let root = clone_at("two-guards");
     let state_file = root.join(".git/plan-holds.json");
-    let plan = root.join("specs/900-a/plan.md");
-    std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
+    let plan = root.join("specs/open/features/900-a/plan.md");
+    std::fs::create_dir_all(root.join("specs/open/features/900-a")).unwrap();
     std::fs::write(&plan, "# p\n\n## T01 x\n\nbefore\n").unwrap();
     let now = l7r_os::iso::now();
     std::fs::write(

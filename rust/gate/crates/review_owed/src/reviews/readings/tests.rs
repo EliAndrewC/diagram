@@ -88,7 +88,7 @@ mod e2e {
         assert_eq!(slugs, stood);
         feature(&r, "900-x", "- [ ] T1\n");
         feature(&r, "901-y", "- [x] T1\n");
-        let state = |f: &str| (by.state)(&r.join("specs").join(f));
+        let state = |f: &str| (by.state)(&r.join("specs/open/features").join(f));
         assert_eq!(
             (state("900-x"), state("901-y")),
             ("planned".to_owned(), "closed".to_owned())

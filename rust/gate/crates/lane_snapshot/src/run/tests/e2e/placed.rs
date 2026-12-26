@@ -153,7 +153,7 @@ fn a_placed_red_holds_its_change_out_fixed_on_top_and_staging_keeps_it() {
     assert_eq!(w.origin_holds("a.txt"), "a");
     // the landing ticks nothing, main is held by `staging` after it, and of the done refs the landed change's alone is gone
     assert!(w
-        .origin_holds("specs/461-x/tasks.md")
+        .origin_holds("specs/open/features/461-x/tasks.md")
         .starts_with("- [ ] T01 one\n- [ ] T02 two\n"));
     assert!(w.holds_main("refs/heads/staging"));
     assert!(!w.refs().contains("461-T01") && w.refs().contains("461-T02"));
@@ -208,13 +208,13 @@ fn level(w: &World) {
 // gate refused by the tree's lock, no live gate holding it, stops the runner with the batch open and nothing ejected, and its next
 // start goes on. The green prefix past it is pushed at once; the bad change is ejected as a placed one is.
 fn a_prefix_refused_is_gated_alone_and_the_red_past_it_ejected(w: &World, l: &Lane) {
-    const PART: &str = "specs/461-x/archive/refuse.md";
-    let rows = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  push-checks: /specs/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3)\n";
+    const PART: &str = "specs/open/features/461-x/archive/refuse.md";
+    let rows = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  push-checks: /specs/open/features/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3)\n";
     level(w);
     let four = w.on_develop("T04", "p.txt", "p\n");
     w.filing(PART, rows);
     w.removed_on_develop(PART);
-    w.filing("specs/461-x/note.md", "a note\n");
+    w.filing("specs/open/features/461-x/note.md", "a note\n");
     let five = w.on_develop("T05", "q.txt", "q\n");
     std::fs::write(w.common.join("bad"), "q.txt\n").unwrap();
     let refused = format!("{}\n", l7r_gate_lane_batch::run::gate_lock::GATE_REFUSED);
@@ -353,7 +353,10 @@ fn a_placed_red_is_asked_of_main_before_its_change_is_ejected(w: &World, l: &Lan
         level(w);
     };
     let red = |task: &str, file: &str| {
-        let made = [(file, "z\n"), ("specs/461-x/tasks.md", "- [ ] T03 three\n")];
+        let made = [
+            (file, "z\n"),
+            ("specs/open/features/461-x/tasks.md", "- [ ] T03 three\n"),
+        ];
         let change = w.on_develop_all(task, &made);
         let phase = w.common.join(format!("phase-{task}"));
         std::fs::write(&phase, super::super::PHASE).unwrap();
@@ -375,7 +378,7 @@ fn a_placed_red_is_asked_of_main_before_its_change_is_ejected(w: &World, l: &Lan
     let at = tree.to_string_lossy().into_owned();
     let add = ["worktree", "add", "-q", "--detach", &at, "origin/main"];
     git(&w.clone, &add);
-    git(&tree, &["rm", "-rq", "specs/461-x"]);
+    git(&tree, &["rm", "-rq", "specs/open/features/461-x"]);
     git(&tree, &["commit", "-qm", "no spec directory"]);
     let bare = git(&tree, &["rev-parse", "HEAD"]);
     on_main(&bare);
@@ -410,7 +413,7 @@ fn develop_s_own_commits_reach_main(w: &World, l: &Lane) {
     for b in ["refs/heads/staging", "refs/heads/develop"] {
         git(&w.clone, &["update-ref", b, &main]);
     }
-    let filed = w.filing("specs/464-z/plan.md", "# plan\n");
+    let filed = w.filing("specs/open/features/464-z/plan.md", "# plan\n");
     w.tier_moved(&filed, &filed, false);
     assert_eq!(step(l), Ok(true), "{:?}", w.owed());
     assert_eq!(tip(w, "origin/main"), filed);

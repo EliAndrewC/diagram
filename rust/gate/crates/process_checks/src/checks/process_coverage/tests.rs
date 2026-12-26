@@ -553,13 +553,13 @@ fn the_judgment_reads_any_tree_it_is_handed() {
 }
 
 // The GM's words moved to another file: the block of RN-001 left as a pointer line, and its words in a part of a dated rulings file.
-const MOVED_TO: &str = "specs/503-x/rulings-2026-11-27/part-1.md";
+const MOVED_TO: &str = "specs/open/features/503-x/rulings-2026-11-27/part-1.md";
 const MOVED: &str = "# Rulings, part 9\n\n## RN-001: His first message\n\nMoved here from the notes.\n\n<!-- SOURCE: GM NOTES -->\n> First concern: builders wait on the gate.\n> Second concern: reviews repeat\n> themselves.\n<!-- END SOURCE -->\n\n## RN-002: Another\n\n<!-- SOURCE: GM NOTES -->\n> First concern: not this one.\n<!-- END SOURCE -->\n";
 
 fn pointed(notes: &str) -> String {
     notes.replace(
         "<!-- SOURCE: GM NOTES -->\n> First concern: builders wait on the gate.\n> Second concern: reviews repeat\n> themselves.\n<!-- END SOURCE -->",
-        "The GM's words: `specs/503-x/rulings-2026-11-27/part-1.md`, \"RN-001: His first message\", from \"First concern: builders\".",
+        "The GM's words: `specs/open/features/503-x/rulings-2026-11-27/part-1.md`, \"RN-001: His first message\", from \"First concern: builders\".",
     )
 }
 
@@ -580,7 +580,7 @@ fn a_pointer_to_the_gms_words_is_read_as_the_block_it_points_to() {
         out.stdout
     );
     // in a feature's file named by its number, an item kept there too
-    put(&root, "specs/498-x/request.md", MOVED);
+    put(&root, "specs/open/features/498-x/request.md", MOVED);
     put(&root, NOTES, &notes.replace(MOVED_TO, "F498/request.md"));
     let kept = |file: &str| ledger(&rows).replace("docs/x.md", file);
     put(&root, LEDGER, &kept("F498/request.md"));

@@ -121,7 +121,11 @@ fn an_item_outside_the_notes_is_read_by_its_anchor() {
         "r.jsonl",
         "{\"q\": \"one\"}\n{\"q\": \"Start the run now\"}\n",
     );
-    put(&d, "specs/498-x/r.md", "# T\n\n## Why\nhis words\n");
+    put(
+        &d,
+        "specs/open/features/498-x/r.md",
+        "# T\n\n## Why\nhis words\n",
+    );
     let of = |source: &str, anchor: &str| words::of_source(&d, &row("RN-200", source, anchor)).text;
     // a feature's file named by its number
     assert_eq!(of("F498/r.md", "Why").unwrap(), "## Why\nhis words");
@@ -535,7 +539,7 @@ const MOVED: &str = "# Rulings, part 9\n\n## RN-001: First message\n\nMoved here
 fn pointed() -> String {
     NOTES_TEXT.replace(
         "<!-- SOURCE: GM NOTES -->\n> First words of the GM.\n<!-- END SOURCE -->",
-        "The GM's words: `specs/503-x/rulings-2026-11-27/part-1.md`, \"RN-001: First message\", from \"First words\".",
+        "The GM's words: `specs/open/features/503-x/rulings-2026-11-27/part-1.md`, \"RN-001: First message\", from \"First words\".",
     )
 }
 
@@ -543,16 +547,20 @@ fn pointed() -> String {
 #[test]
 fn a_pointer_to_the_gms_words_is_read_as_the_block_it_points_to() {
     let d = dir("cov-pointer");
-    put(&d, "specs/503-x/rulings-2026-11-27/part-1.md", MOVED);
+    put(
+        &d,
+        "specs/open/features/503-x/rulings-2026-11-27/part-1.md",
+        MOVED,
+    );
     let notes = pointed();
     let of = |id: &str| words_of(&d, &notes, &row(id, NOTES, "a"));
     assert_eq!(of("RN-001").text.unwrap(), words("RN-001"));
     assert_eq!(of("RN-001").under.as_deref(), Some("## First message"));
     assert_eq!(of("RN-002").text.unwrap(), words("RN-002"));
     // the same words in a feature's file, named by its number
-    put(&d, "specs/498-x/request.md", MOVED);
+    put(&d, "specs/open/features/498-x/request.md", MOVED);
     let notes = notes.replace(
-        "specs/503-x/rulings-2026-11-27/part-1.md",
+        "specs/open/features/503-x/rulings-2026-11-27/part-1.md",
         "F498/request.md",
     );
     let got = words_of(&d, &notes, &row("RN-001", NOTES, "a"));
@@ -571,7 +579,7 @@ fn a_pointer_that_finds_no_words_says_why() {
     };
     assert_eq!(
         why(),
-        "the GM's words RN-001 points to are not found: specs/503-x/rulings-2026-11-27/part-1.md cannot be read"
+        "the GM's words RN-001 points to are not found: specs/open/features/503-x/rulings-2026-11-27/part-1.md cannot be read"
     );
     // the notes read alone, by a reader that finds no file, say the same
     let alone = words::of_notes(&notes, "RN-001", &unread).text.unwrap_err();

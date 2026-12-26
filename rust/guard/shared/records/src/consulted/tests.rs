@@ -97,7 +97,11 @@ fn a_line_carries_its_context() {
         json!({"feature": "", "clone": "clone-x", "session": ""})
     );
     let pointer = root.join(".tooling/feature.json");
-    std::fs::write(&pointer, r#"{"feature_directory": "specs/312-uncited"}"#).unwrap();
+    std::fs::write(
+        &pointer,
+        r#"{"feature_directory": "specs/open/features/312-uncited"}"#,
+    )
+    .unwrap();
     set("CLAUDE_CODE_SESSION_ID", "abc");
     assert_eq!(got(&root).unwrap()["feature"], "312");
     assert_eq!(got(&root).unwrap()["session"], "abc");

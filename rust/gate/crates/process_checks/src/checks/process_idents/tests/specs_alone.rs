@@ -9,7 +9,7 @@ use super::{refused, run};
 use crate::checks::tests::{held as repo, put};
 use crate::checks::Outcome;
 
-const TASKS: &str = "specs/483-some-feature/tasks.md";
+const TASKS: &str = "specs/open/features/483-some-feature/tasks.md";
 
 // A tree with one new-layout ident and one feature, committed.
 fn standing(slug: &str) -> l7r_os::tempdir::TempDir {
@@ -38,7 +38,11 @@ fn against(base: &str, root: &std::path::Path, args: &[&str]) -> (Outcome, bool)
 fn a_change_under_specs_alone_reads_its_task_lines_and_no_tree() {
     let root = standing("pi-specs-alone");
     put(&root, TASKS, "- [ ] T1 open\n- [ ] T2 filed\n");
-    put(&root, "specs/483-some-feature/plan/01.md", "### T2\n");
+    put(
+        &root,
+        "specs/open/features/483-some-feature/plan/01.md",
+        "### T2\n",
+    );
     for args in [&[][..], &["--delta"]] {
         let (out, whole) = against("HEAD", &root, args);
         assert_eq!((out.code, whole), (0, false), "{}", out.stderr);
@@ -73,16 +77,23 @@ fn a_change_that_reaches_more_is_given_the_whole_check() {
     put(&root, "docs/a.md", "A page, changed.\n");
     asks("docs");
     git(&root, &["checkout", "-q", "--", "docs/a.md"]);
-    git(&root, &["mv", "docs/a.md", "specs/483-some-feature/a.md"]);
+    git(
+        &root,
+        &[
+            "mv",
+            "docs/a.md",
+            "specs/open/features/483-some-feature/a.md",
+        ],
+    );
     asks("moved");
     git(&root, &["reset", "-q", "--hard"]);
     // a checklist wherever it stands
-    let list = "specs/483-some-feature/self-assessment.md";
+    let list = "specs/open/features/483-some-feature/self-assessment.md";
     put(&root, list, "No tag.\n");
     refused(&asks("checklist"), "is a checklist with no");
     std::fs::remove_file(root.join(list)).unwrap();
     // a path an ident's own file names, added and then deleted
-    let named = "specs/483-some-feature/request.md";
+    let named = "specs/open/features/483-some-feature/request.md";
     put(
         &root,
         &format!("{DIR}/NEW_RULE/why.md"),

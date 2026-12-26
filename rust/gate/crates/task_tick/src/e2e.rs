@@ -36,8 +36,12 @@ fn an_ejection_unreadable_where_git_fails_refuses() {
     let dir = repo("tick-ejected-git-fails");
     let root = root_of(&dir);
     std::fs::write(root.join(".git/config"), "[[[bad\n").unwrap();
-    let said =
-        crate::tick::refusal::ejected_refusal(&root, &root.join("specs/9001-x"), "T01", None);
+    let said = crate::tick::refusal::ejected_refusal(
+        &root,
+        &root.join("specs/open/features/9001-x"),
+        "T01",
+        None,
+    );
     let words =
         said.contains("cannot be read against the lane's log") && said.contains("bad config");
     assert!(words, "{said}");

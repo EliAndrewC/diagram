@@ -22,7 +22,10 @@ fn every_verb_answers_on_a_clone() {
     let held = run(&root, &["gate-held"]);
     assert_eq!(held.code, 1);
     assert!(held.stderr.starts_with("make done: refused - a tripwire"));
-    let dir_text = root.join("specs/999-x").to_string_lossy().into_owned();
+    let dir_text = root
+        .join("specs/open/features/999-x")
+        .to_string_lossy()
+        .into_owned();
     assert_eq!(run(&root, &["spec-verdict", &dir_text]).code, 1);
     assert_eq!(run(&root, &["spec-ruled", &dir_text]).code, 1);
     assert_eq!(run(&root, &["unit-ruled", "u", "c"]).code, 1);
@@ -127,7 +130,7 @@ pub(super) fn committed(root: &Path, rel: &str) {
 fn fixes_are_settled_and_nits_answered() {
     let root = clone_at("fixes-cli");
     python_tools(&root);
-    let d = root.join("specs/999-x");
+    let d = root.join("specs/open/features/999-x");
     let fix_row = |t: &str, f: &str| {
         format!(
             "{}\n",
@@ -239,7 +242,7 @@ fn fixes_are_settled_and_nits_answered() {
     std::fs::create_dir_all(modal.parent().unwrap()).unwrap();
     std::fs::write(&modal, "the NEW words\n").unwrap();
     let rid = "round:modal-form|modal:sheet/bath@3";
-    std::fs::write(nit_root.join("specs/999-x/arbiter.jsonl"), format!("{}\n", json!({"trigger": rid, "ruling": "accept", "kind": "round", "unit": "modal-form|modal:sheet/bath", "what": "make OLD into NEW"}))).unwrap();
+    std::fs::write(nit_root.join("specs/open/features/999-x/arbiter.jsonl"), format!("{}\n", json!({"trigger": rid, "ruling": "accept", "kind": "round", "unit": "modal-form|modal:sheet/bath", "what": "make OLD into NEW"}))).unwrap();
     let not_quoted = run(&nit_root, &["nit", rid, "zzz", "NEW"]);
     assert!(not_quoted.stderr.contains("must quote both OLD and NEW"));
     let unmade = run(&nit_root, &["nit", rid, "NEW", "OLD"]);
@@ -276,7 +279,7 @@ fn a_record_round_s_nit_is_read_in_its_unit_s_home_feature() {
     std::fs::create_dir_all(modal.parent().unwrap()).unwrap();
     std::fs::write(&modal, "the NEW words\n").unwrap();
     let rid = "round:modal-form|modal:sheet/bath@3";
-    let home = root.join("specs/451-home");
+    let home = root.join("specs/open/features/451-home");
     std::fs::create_dir_all(&home).unwrap();
     std::fs::write(home.join("arbiter.jsonl"), format!("{}\n", json!({"trigger": rid, "ruling": "accept", "kind": "round", "unit": "modal-form|modal:sheet/bath", "what": "make OLD into NEW"}))).unwrap();
     let unknown = run(&root, &["nit", rid, "OLD", "NEW"]);
@@ -298,7 +301,7 @@ fn a_record_round_s_nit_is_read_in_its_unit_s_home_feature() {
 fn a_spec_rounds_nit_is_made_in_its_own_features_spec() {
     let root = clone_at("nit-spec");
     python_tools(&root);
-    let d = root.join("specs/483-p");
+    let d = root.join("specs/open/features/483-p");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(d.join("spec.md"), "# p\n").unwrap();
     std::fs::write(d.join("spec-2026-12-12.md"), "run 1's header says 12)\n").unwrap();
@@ -323,7 +326,7 @@ fn a_spec_rounds_nit_is_made_in_its_own_features_spec() {
         unmade.code == 1
             && unmade
                 .stderr
-                .contains("specs/483-p's spec files (spec*.md) must hold NEW"),
+                .contains("specs/open/features/483-p's spec files (spec*.md) must hold NEW"),
         "{}",
         unmade.stderr
     );
@@ -337,7 +340,7 @@ fn a_plan_rounds_nit_is_made_in_its_tasks_plan_section() {
     use l7r_records::features::archive::plan_parts::{END, MARK};
     let root = clone_at("nit-plan");
     python_tools(&root);
-    let d = root.join("specs/483-p");
+    let d = root.join("specs/open/features/483-p");
     std::fs::create_dir_all(d.join("plan")).unwrap();
     std::fs::write(d.join("spec.md"), "# p\n").unwrap();
     let plan_md = |t02: &str| {
@@ -374,7 +377,7 @@ fn a_plan_rounds_nit_is_made_in_its_tasks_plan_section() {
         unmade.code == 1
             && unmade
                 .stderr
-                .contains("specs/483-p's plan section T01 must hold NEW"),
+                .contains("specs/open/features/483-p's plan section T01 must hold NEW"),
         "{}",
         unmade.stderr
     );

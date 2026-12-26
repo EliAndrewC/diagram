@@ -311,17 +311,17 @@ case_33() {  # 461 T30: not yet measured
 echo "33. sync-in over an uncommitted sectioned file main changed: take-tip takes main, the edit kept; a piece both changed moves nothing"
 D=$(topology take)
 c="$D/main/.worktrees/c"
-( cd "$D/seed" && mkdir -p specs/461-x && printf -- '- [ ] T1 one\n- [ ] T2 two\n' > specs/461-x/tasks.md && git add -A && git commit -qm tasks && git push -q "$D/github.git" HEAD:main )
+( cd "$D/seed" && mkdir -p specs/open/features/461-x && printf -- '- [ ] T1 one\n- [ ] T2 two\n' > specs/open/features/461-x/tasks.md && git add -A && git commit -qm tasks && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "sync-in takes the tasks file" 0 $?
-printf -- '- [ ] T1 one\n- [ ] T2 two, the clone'"'"'s\n' > "$c/specs/461-x/tasks.md"
-( cd "$D/seed" && printf -- '- [x] T1 one\n- [ ] T2 two\n' > specs/461-x/tasks.md && git commit -qam tick && git push -q "$D/github.git" HEAD:main )
+printf -- '- [ ] T1 one\n- [ ] T2 two, the clone'"'"'s\n' > "$c/specs/open/features/461-x/tasks.md"
+( cd "$D/seed" && printf -- '- [x] T1 one\n- [ ] T2 two\n' > specs/open/features/461-x/tasks.md && git commit -qam tick && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "sync-in over the dirty tasks file" 0 $?
-expect_out "a pull would stop on the clone's uncommitted specs/461-x/tasks.md"
+expect_out "a pull would stop on the clone's uncommitted specs/open/features/461-x/tasks.md"
 [ "$(git -C "$c" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "the clone did not take GitHub main"
-[ "$(cat "$c/specs/461-x/tasks.md")" = "$(printf -- '- [x] T1 one\n- [ ] T2 two, the clone'"'"'s')" ] && yes_ || no_ "the tick and the clone's edit not both kept: $(cat "$c/specs/461-x/tasks.md")"
+[ "$(cat "$c/specs/open/features/461-x/tasks.md")" = "$(printf -- '- [x] T1 one\n- [ ] T2 two, the clone'"'"'s')" ] && yes_ || no_ "the tick and the clone's edit not both kept: $(cat "$c/specs/open/features/461-x/tasks.md")"
 # the same line changed otherwise on both sides: refused, the clone where it was
 before=$(git -C "$c" rev-parse HEAD)
-( cd "$D/seed" && printf -- '- [x] T1 one\n- [ ] T2 two, main'"'"'s\n' > specs/461-x/tasks.md && git commit -qam reword && git push -q "$D/github.git" HEAD:main )
+( cd "$D/seed" && printf -- '- [x] T1 one\n- [ ] T2 two, main'"'"'s\n' > specs/open/features/461-x/tasks.md && git commit -qam reword && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "a piece both changed is refused" 1 $?
 expect_out "T2's section, changed otherwise on both sides"
 expect_out "the clone did not take GitHub main"
@@ -366,29 +366,29 @@ echo "36. sync-in's take-tip over the clone's own tick and an uncommitted tasks.
 D=$(topology archive)
 c="$D/main/.worktrees/c"
 split() { ( cd "$1" && scripts/gates/l7r-gate.sh plan split 461 >/dev/null ); }
-( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p specs/461-x && printf '# plan\n' > specs/461-x/plan.md \
-  && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n- [ ] T193 one-nine-three\n- [ ] T240 two-four-oh\n' > specs/461-x/tasks.md \
-  && printf '# 461-x - ticked\n\n- [x] T1 one\n' > specs/461-x/tasks-done.md && split . && git add -A && git commit -qm archive \
+( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p specs/open/features/461-x && printf '# plan\n' > specs/open/features/461-x/plan.md \
+  && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n- [ ] T193 one-nine-three\n- [ ] T240 two-four-oh\n' > specs/open/features/461-x/tasks.md \
+  && printf '# 461-x - ticked\n\n- [x] T1 one\n' > specs/open/features/461-x/tasks-done.md && split . && git add -A && git commit -qm archive \
   && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "sync-in takes the archive" 0 $?
 # the clone ticks T92 (part 002), committed and not pushed; main ticks T240 and T193 (parts 002, 003)
-( cd "$c" && printf -- '- [ ] T300 three hundred\n- [ ] T193 one-nine-three\n- [ ] T240 two-four-oh\n' > specs/461-x/tasks.md \
-  && printf '# 461-x - ticked\n\n- [x] T92 ninety-two\n' > specs/461-x/tasks-done.md && split . && git add -A && git commit -qm "tick T92" )
-( cd "$D/seed" && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n' > specs/461-x/tasks.md \
-  && printf '# 461-x - ticked\n\n- [x] T240 two-four-oh\n' > specs/461-x/tasks-done.md && split . \
-  && printf '# 461-x - ticked\n\n- [x] T193 one-nine-three\n' > specs/461-x/tasks-done.md && split . \
+( cd "$c" && printf -- '- [ ] T300 three hundred\n- [ ] T193 one-nine-three\n- [ ] T240 two-four-oh\n' > specs/open/features/461-x/tasks.md \
+  && printf '# 461-x - ticked\n\n- [x] T92 ninety-two\n' > specs/open/features/461-x/tasks-done.md && split . && git add -A && git commit -qm "tick T92" )
+( cd "$D/seed" && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n' > specs/open/features/461-x/tasks.md \
+  && printf '# 461-x - ticked\n\n- [x] T240 two-four-oh\n' > specs/open/features/461-x/tasks-done.md && split . \
+  && printf '# 461-x - ticked\n\n- [x] T193 one-nine-three\n' > specs/open/features/461-x/tasks-done.md && split . \
   && git add -A && git commit -qm "tick T240 T193" && git push -q "$D/github.git" HEAD:main )
 # the clone's uncommitted work: a note under T240, which main ticked, and a task filed at the end
-printf -- '- [ ] T300 three hundred\n- [ ] T193 one-nine-three\n- [ ] T240 two-four-oh\n      note: the clone'"'"'s\n- [ ] T301 filed\n' > "$c/specs/461-x/tasks.md"
+printf -- '- [ ] T300 three hundred\n- [ ] T193 one-nine-three\n- [ ] T240 two-four-oh\n      note: the clone'"'"'s\n- [ ] T301 filed\n' > "$c/specs/open/features/461-x/tasks.md"
 OUT=$(syncmain "$D" sync-in); check "sync-in over the clone's tick and its uncommitted tasks.md" 0 $?
-expect_out "a pull would stop on the clone's uncommitted specs/461-x/tasks.md"
+expect_out "a pull would stop on the clone's uncommitted specs/open/features/461-x/tasks.md"
 git -C "$c" merge-base --is-ancestor "$(git -C "$D/github.git" rev-parse main)" HEAD && yes_ || no_ "the clone did not take GitHub main: $OUT"
-a="$c/specs/461-x/archive"
+a="$c/specs/open/features/461-x/archive"
 [ -f "$a/tasks-done/002-T240-T240.md" ] && [ -f "$a/tasks-done/003-T193-T193.md" ] && [ -f "$a/tasks-done/004-T92-T92.md" ] \
   && [ ! -e "$a/tasks-done/002-T92-T92.md" ] && yes_ || no_ "main's parts not kept, or T92's not renumbered after them: $(ls "$a/tasks-done" 2>&1)"
 grep -q '"tasks-done/004-T92-T92.md"' "$a/index.json" && grep -q '"tasks-done/002-T240-T240.md"' "$a/index.json" && yes_ || no_ "the index does not hold both sides' parts: $(cat "$a/index.json" 2>&1)"
-[ -z "$(git -C "$c" diff --name-only --diff-filter=U)" ] && [ -z "$(git -C "$c" status --porcelain -- specs/461-x/archive)" ] && yes_ || no_ "the archive left unmerged or uncommitted: $(git -C "$c" status --porcelain)"
-[ "$(cat "$c/specs/461-x/tasks.md")" = "$(printf -- '- [ ] T300 three hundred\n- [ ] T301 filed')" ] && yes_ || no_ "the ticks and the clone's filing not both kept: $(cat "$c/specs/461-x/tasks.md")"
+[ -z "$(git -C "$c" diff --name-only --diff-filter=U)" ] && [ -z "$(git -C "$c" status --porcelain -- specs/open/features/461-x/archive)" ] && yes_ || no_ "the archive left unmerged or uncommitted: $(git -C "$c" status --porcelain)"
+[ "$(cat "$c/specs/open/features/461-x/tasks.md")" = "$(printf -- '- [ ] T300 three hundred\n- [ ] T301 filed')" ] && yes_ || no_ "the ticks and the clone's filing not both kept: $(cat "$c/specs/open/features/461-x/tasks.md")"
 wt=$(git -C "$c" worktree list); grep -q take-tip <<< "$wt" && no_ "take-tip left its merge's worktree: $wt" || yes_
 }
 
@@ -398,23 +398,23 @@ echo "37. sync-in's take-tip over the clone's own tick into a feature's flat don
 # archive yet (465's sync of ~06:30Z, merge e24b28c711 united by hand) - its filter let only the archive's index and note reach the rule
 D=$(topology donefiles)
 c="$D/main/.worktrees/c"
-( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p specs/465-x && printf '# plan\n' > specs/465-x/plan.md \
-  && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n- [ ] T240 two-four-oh\n' > specs/465-x/tasks.md \
-  && printf '# 465-x - ticked\n\n- [x] T1 one\n' > specs/465-x/tasks-done.md && git add -A && git commit -qm base \
+( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p specs/open/features/465-x && printf '# plan\n' > specs/open/features/465-x/plan.md \
+  && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n- [ ] T240 two-four-oh\n' > specs/open/features/465-x/tasks.md \
+  && printf '# 465-x - ticked\n\n- [x] T1 one\n' > specs/open/features/465-x/tasks-done.md && git add -A && git commit -qm base \
   && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "sync-in takes the base" 0 $?
-( cd "$c" && printf -- '- [ ] T300 three hundred\n- [ ] T240 two-four-oh\n' > specs/465-x/tasks.md \
-  && printf -- '- [x] T92 ninety-two\n' >> specs/465-x/tasks-done.md && git add -A && git commit -qm "tick T92" )
-( cd "$D/seed" && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n' > specs/465-x/tasks.md \
-  && printf -- '- [x] T240 two-four-oh\n' >> specs/465-x/tasks-done.md && git add -A && git commit -qm "tick T240" \
+( cd "$c" && printf -- '- [ ] T300 three hundred\n- [ ] T240 two-four-oh\n' > specs/open/features/465-x/tasks.md \
+  && printf -- '- [x] T92 ninety-two\n' >> specs/open/features/465-x/tasks-done.md && git add -A && git commit -qm "tick T92" )
+( cd "$D/seed" && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n' > specs/open/features/465-x/tasks.md \
+  && printf -- '- [x] T240 two-four-oh\n' >> specs/open/features/465-x/tasks-done.md && git add -A && git commit -qm "tick T240" \
   && git push -q "$D/github.git" HEAD:main )
-printf -- '- [ ] T300 three hundred\n- [ ] T240 two-four-oh\n- [ ] T301 filed\n' > "$c/specs/465-x/tasks.md"
+printf -- '- [ ] T300 three hundred\n- [ ] T240 two-four-oh\n- [ ] T301 filed\n' > "$c/specs/open/features/465-x/tasks.md"
 OUT=$(syncmain "$D" sync-in); check "sync-in over the clone's tick in the flat done file" 0 $?
 git -C "$c" merge-base --is-ancestor "$(git -C "$D/github.git" rev-parse main)" HEAD && yes_ || no_ "the clone did not take GitHub main: $OUT"
-[ "$(cat "$c/specs/465-x/tasks-done.md")" = "$(printf -- '# 465-x - ticked\n\n- [x] T1 one\n- [x] T240 two-four-oh\n- [x] T92 ninety-two')" ] \
-  && yes_ || no_ "main's tick and the clone's not both kept, main's first: $(cat "$c/specs/465-x/tasks-done.md")"
-[ -z "$(git -C "$c" diff --name-only --diff-filter=U)" ] && [ ! -e "$c/specs/465-x/archive" ] && yes_ || no_ "left unmerged, or an archive made: $(git -C "$c" status --porcelain)"
-[ "$(cat "$c/specs/465-x/tasks.md")" = "$(printf -- '- [ ] T300 three hundred\n- [ ] T301 filed')" ] && yes_ || no_ "the ticks and the clone's filing not both kept: $(cat "$c/specs/465-x/tasks.md")"
+[ "$(cat "$c/specs/open/features/465-x/tasks-done.md")" = "$(printf -- '# 465-x - ticked\n\n- [x] T1 one\n- [x] T240 two-four-oh\n- [x] T92 ninety-two')" ] \
+  && yes_ || no_ "main's tick and the clone's not both kept, main's first: $(cat "$c/specs/open/features/465-x/tasks-done.md")"
+[ -z "$(git -C "$c" diff --name-only --diff-filter=U)" ] && [ ! -e "$c/specs/open/features/465-x/archive" ] && yes_ || no_ "left unmerged, or an archive made: $(git -C "$c" status --porcelain)"
+[ "$(cat "$c/specs/open/features/465-x/tasks.md")" = "$(printf -- '- [ ] T300 three hundred\n- [ ] T301 filed')" ] && yes_ || no_ "the ticks and the clone's filing not both kept: $(cat "$c/specs/open/features/465-x/tasks.md")"
 }
 
 case_35() {  # 461 T232: not yet measured
@@ -487,24 +487,24 @@ D=$(topology stubs)
 c="$D/main/.worktrees/c"
 # the stub as `make task-add` writes it: the plan crate's TEMPLATE, its literals joined
 stub() { python3 -c 'import re,sys; s=open(sys.argv[1]).read(); b=s[s.index("pub const TEMPLATE: &str = concat!("):]; b=b[:b.index("\"#);")+3]; print("".join(a or q for a,q in re.findall(r"r#\"(.*?)\"#|\"([^\"]*)\"", b[b.index("(")+1:], re.S)).replace("{T}", sys.argv[2]), end="")' "$HERE/../../rust/gate/crates/plan/src/plan/template.rs" "$1"; }
-( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p specs/468-x && printf '# plan\n\n### T66 six\n\nFilled.\n\n' > specs/468-x/plan.md \
-  && printf -- '- [ ] T66 six\n' > specs/468-x/tasks.md && git add -A && git commit -qm feature && git push -q "$D/github.git" HEAD:main )
+( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p specs/open/features/468-x && printf '# plan\n\n### T66 six\n\nFilled.\n\n' > specs/open/features/468-x/plan.md \
+  && printf -- '- [ ] T66 six\n' > specs/open/features/468-x/tasks.md && git add -A && git commit -qm feature && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "sync-in takes the feature" 0 $?
 # sync-in's pull: the clone files T67 with its stub; main files it, withdraws it and archives it (its tasks.md as it was)
-( cd "$c" && printf -- '- [ ] T67 seven\n' >> specs/468-x/tasks.md && stub T67 >> specs/468-x/plan.md && git commit -qam "file T67" )
-grep -q '^### T67 (' "$c/specs/468-x/plan.md" && yes_ || no_ "the fixture: the clone's stub of T67"
-( cd "$D/seed" && printf -- '- [x] T67 seven Withdrawn 2026-12-02: a duplicate\n' > specs/468-x/tasks-done.md && git add -A \
+( cd "$c" && printf -- '- [ ] T67 seven\n' >> specs/open/features/468-x/tasks.md && stub T67 >> specs/open/features/468-x/plan.md && git commit -qam "file T67" )
+grep -q '^### T67 (' "$c/specs/open/features/468-x/plan.md" && yes_ || no_ "the fixture: the clone's stub of T67"
+( cd "$D/seed" && printf -- '- [x] T67 seven Withdrawn 2026-12-02: a duplicate\n' > specs/open/features/468-x/tasks-done.md && git add -A \
   && git commit -qm "withdraw T67" && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "sync-in over the clone's stub and main's withdrawal" 0 $?
-expect_out "the pull's stale stubs of closed tasks dropped - specs/468-x/plan.md (T67)"
-grep -q 'T67' "$c/specs/468-x/plan.md" && no_ "sync-in's pull kept T67's stale stub" || yes_
+expect_out "the pull's stale stubs of closed tasks dropped - specs/open/features/468-x/plan.md (T67)"
+grep -q 'T67' "$c/specs/open/features/468-x/plan.md" && no_ "sync-in's pull kept T67's stale stub" || yes_
 [ -z "$(git -C "$c" status --porcelain -- specs)" ] && yes_ || no_ "the stub's drop left uncommitted: $(git -C "$c" status --porcelain)"
 # the push's locked pull: the same with T68, main moved between the clone's last sync and its push
-( cd "$c" && printf -- '- [ ] T68 eight\n' >> specs/468-x/tasks.md && stub T68 >> specs/468-x/plan.md && git commit -qam "file T68" )
-( cd "$D/seed" && git pull -q "$D/github.git" main && printf -- '- [x] T68 eight Withdrawn 2026-12-02: a duplicate\n' >> specs/468-x/tasks-done.md \
+( cd "$c" && printf -- '- [ ] T68 eight\n' >> specs/open/features/468-x/tasks.md && stub T68 >> specs/open/features/468-x/plan.md && git commit -qam "file T68" )
+( cd "$D/seed" && git pull -q "$D/github.git" main && printf -- '- [x] T68 eight Withdrawn 2026-12-02: a duplicate\n' >> specs/open/features/468-x/tasks-done.md \
   && git commit -qam "withdraw T68" && git push -q "$D/github.git" HEAD:main )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "the push over the clone's stub (3: it merged into a file it touched)" 3 $?
-p=$(git -C "$D/github.git" show main:specs/468-x/plan.md) && seen p -q 'T68' && no_ "the push's pull kept T68's stale stub on GitHub main" || yes_
+p=$(git -C "$D/github.git" show main:specs/open/features/468-x/plan.md) && seen p -q 'T68' && no_ "the push's pull kept T68's stale stub on GitHub main" || yes_
 }
 
 case_42() {  # 463 T100: not yet measured
@@ -578,17 +578,17 @@ D=$(topology hook-take)
 local c real glog; c="$D/main/.worktrees/c"; glog="$D/gate-calls"
 real=$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh
 split() { ( cd "$1" && scripts/gates/l7r-gate.sh plan split 461 >/dev/null ); }
-( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p specs/461-x && printf '# plan\n' > specs/461-x/plan.md \
-  && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n- [ ] T240 two-four-oh\n' > specs/461-x/tasks.md \
-  && printf '# 461-x - ticked\n\n- [x] T1 one\n' > specs/461-x/tasks-done.md && split . && git add -A && git commit -qm archive \
+( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p specs/open/features/461-x && printf '# plan\n' > specs/open/features/461-x/plan.md \
+  && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n- [ ] T240 two-four-oh\n' > specs/open/features/461-x/tasks.md \
+  && printf '# 461-x - ticked\n\n- [x] T1 one\n' > specs/open/features/461-x/tasks-done.md && split . && git add -A && git commit -qm archive \
   && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "sync-in takes the archive" 0 $?
-( cd "$c" && printf -- '- [ ] T300 three hundred\n- [ ] T240 two-four-oh\n' > specs/461-x/tasks.md \
-  && printf '# 461-x - ticked\n\n- [x] T92 ninety-two\n' > specs/461-x/tasks-done.md && split . && git add -A && git commit -qm "tick T92" )
-( cd "$D/seed" && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n' > specs/461-x/tasks.md \
-  && printf '# 461-x - ticked\n\n- [x] T240 two-four-oh\n' > specs/461-x/tasks-done.md && split . \
+( cd "$c" && printf -- '- [ ] T300 three hundred\n- [ ] T240 two-four-oh\n' > specs/open/features/461-x/tasks.md \
+  && printf '# 461-x - ticked\n\n- [x] T92 ninety-two\n' > specs/open/features/461-x/tasks-done.md && split . && git add -A && git commit -qm "tick T92" )
+( cd "$D/seed" && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n' > specs/open/features/461-x/tasks.md \
+  && printf '# 461-x - ticked\n\n- [x] T240 two-four-oh\n' > specs/open/features/461-x/tasks-done.md && split . \
   && git add -A && git commit -qm "tick T240" && git push -q "$D/github.git" HEAD:main ) && git -C "$D/main" fetch -q origin  # the ref as a push here leaves it
-printf -- '- [ ] T300 three hundred\n- [ ] T240 two-four-oh\n- [ ] T301 filed\n' > "$c/specs/461-x/tasks.md"
+printf -- '- [ ] T300 three hundred\n- [ ] T240 two-four-oh\n- [ ] T301 filed\n' > "$c/specs/open/features/461-x/tasks.md"
 cat > "$c/scripts/gates/l7r-gate.sh" <<EOF
 #!/usr/bin/env bash
 printf '%s %s %s\n' "\${L7R_GATE_STALE_OK:--}" "\${L7R_GATE_NO_BUILD:--}" "\$*" >> "$glog"
@@ -596,9 +596,9 @@ exec "$real" "\$@"
 EOF
 OUT=$(cd "$c" && CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$c/scripts/sync-with-main.sh" sync-in --hook 2>&1)
 check "the hook's sync-in over the clone's tick and its uncommitted tasks.md" 0 $?
-expect_out "a pull would stop on the clone's uncommitted specs/461-x/tasks.md"
+expect_out "a pull would stop on the clone's uncommitted specs/open/features/461-x/tasks.md"
 git -C "$c" merge-base --is-ancestor "$(git -C "$D/github.git" rev-parse main)" HEAD && yes_ || no_ "the clone did not take GitHub main: $OUT"
-[ -f "$c/specs/461-x/archive/tasks-done/003-T92-T92.md" ] && yes_ || no_ "the archive's rule did not renumber the clone's part: $(ls "$c/specs/461-x/archive/tasks-done" 2>&1)"
+[ -f "$c/specs/open/features/461-x/archive/tasks-done/003-T92-T92.md" ] && yes_ || no_ "the archive's rule did not renumber the clone's part: $(ls "$c/specs/open/features/461-x/archive/tasks-done" 2>&1)"
 grep -q '^[^ ]* [^ ]* layout common$' "$glog" && grep -q '^[^ ]* [^ ]* land --merge-archive$' "$glog" && yes_ \
   || no_ "the take's archive merge did not ask the gate: $(cat "$glog" 2>/dev/null)"
 grep -v '^1 1 ' "$glog" >/dev/null && no_ "a gate query on the hook's take could build: $(grep -v '^1 1 ' "$glog")" || yes_

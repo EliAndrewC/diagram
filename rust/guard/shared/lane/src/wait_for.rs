@@ -98,7 +98,7 @@ pub fn holds(common: &Path, cond: &Cond) -> Result<Option<String>, String> {
     }
 }
 
-// The tasks' lines on [`DEVELOP`]: one `git grep` over the feature's files, in either layout (its tasks.md, its parts and its
+// The tasks' lines on [`DEVELOP`]: one `git grep` over the feature's files, open or closed (its tasks.md, its parts and its
 // archive) for a column-0 box of each id, open or ticked.
 fn on_develop(common: &Path, feature: &str, tasks: &[String]) -> Result<Option<String>, String> {
     let ids = tasks.join("|");

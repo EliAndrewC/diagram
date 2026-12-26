@@ -12,7 +12,10 @@ use super::{agent, append, said, world};
 
 // A ruling row of `feature`'s `arbiter.jsonl`.
 fn rule(c: &Path, feature: &str, trigger: &str, ruling: &str, what: &str, utc: &str) {
-    let log = c.join("specs").join(feature).join("arbiter.jsonl");
+    let log = c
+        .join("specs/open/features")
+        .join(feature)
+        .join("arbiter.jsonl");
     if !log.is_file() {
         std::fs::write(&log, "").unwrap();
     }
@@ -116,7 +119,11 @@ fn a_set_down_ruling_that_holds_new_work_is_read_as_a_hold() {
         "2026-11-23T14:00:00Z",
     );
     assert_eq!(held(&c, "385-x"), None);
-    std::fs::write(c.join("specs/385-x/arbiter.jsonl"), b"\xff\xfe\n").unwrap();
+    std::fs::write(
+        c.join("specs/open/features/385-x/arbiter.jsonl"),
+        b"\xff\xfe\n",
+    )
+    .unwrap();
     assert_eq!(held(&c, "385-x"), None, "an unreadable log holds nothing");
 }
 
@@ -128,7 +135,7 @@ fn a_held_feature_is_never_named_by_the_idle_check() {
     let (_dir, c, tr) = world("held", "no");
     l7r_text::env::set("L7R_EVENTS_DIR", c.join("no-events"));
     std::fs::write(
-        c.join("specs/385-x/tasks.md"),
+        c.join("specs/open/features/385-x/tasks.md"),
         "- [ ] T02 the next thing\n- [ ] T03 later\n- [ ] T04 a fourth\n",
     )
     .unwrap();
@@ -174,7 +181,8 @@ fn a_task_a_ruling_holds_by_name_is_never_the_idle_check_s_next() {
         None,
         "a hold of named tasks holds no feature"
     );
-    let write = |tasks: &str| std::fs::write(c.join("specs/385-x/tasks.md"), tasks).unwrap();
+    let write =
+        |tasks: &str| std::fs::write(c.join("specs/open/features/385-x/tasks.md"), tasks).unwrap();
     write("- [ ] T150 [perf] the first piece\n- [ ] T154 the fifth piece\n- [ ] T158 the last piece\n- [ ] T171 the ways-out count\n");
     let text = said(&c, &tr).unwrap();
     assert!(

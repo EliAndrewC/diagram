@@ -21,7 +21,7 @@ fn owes(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
 #[expect(clippy::unnecessary_wraps, reason = "an `ImplCheck`")]
 fn none(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     let names: Vec<String> = dirs.iter().map(|d| d.display().to_string()).collect();
-    if let Some(root) = dirs.first().and_then(|d| d.parent()).and_then(Path::parent) {
+    if let Some(root) = dirs.first().and_then(|d| d.ancestors().nth(4)) {
         std::fs::write(root.join("asked"), names.join(" ")).unwrap();
     }
     Ok(vec![Vec::new(); dirs.len()])
@@ -31,12 +31,17 @@ fn raises(_: &[&Path]) -> Result<Vec<Vec<String>>, String> {
     Err("ValueError: the claims are unreadable".to_owned())
 }
 
+// The directories asked, each named under `specs/`, or by its name alone where it stands in the open folder.
 fn ask(
     root: &Path,
     impl_check: super::ImplCheck,
     dirs: &[&str],
 ) -> Result<Vec<Vec<String>>, String> {
-    let dirs: Vec<PathBuf> = dirs.iter().map(|d| root.join("specs").join(d)).collect();
+    let at = |d: &&str| match d.contains('/') {
+        true => root.join("specs").join(d),
+        false => root.join("specs/open/features").join(d),
+    };
+    let dirs: Vec<PathBuf> = dirs.iter().map(at).collect();
     reasons(impl_check, &root.join("specs"), &dirs).map(|found| found.each)
 }
 
@@ -46,15 +51,19 @@ fn the_carries_are_read_from_every_spec_in_order() {
     let d = dir("closing-carries");
     put(
         &d,
-        "specs/.hid/spec.md",
+        "specs/open/features/.hid/spec.md",
         "`Carried: SC-001 -> 7 hidden.key`\n",
     );
     put(
         &d,
-        "specs/200-a/spec.md",
+        "specs/open/features/200-a/spec.md",
         "Carried: SC-002 -> 0300 k-1 and Carried:SC-3 ->9 x\n",
     );
-    put(&d, "specs/201-b/notes.md", "Carried: SC-004 -> 1 never\n");
+    put(
+        &d,
+        "specs/open/features/201-b/notes.md",
+        "Carried: SC-004 -> 1 never\n",
+    );
     put(&d, "specs/file", "");
     let got = carries(&d.join("specs")).unwrap();
     assert_eq!(
@@ -68,7 +77,7 @@ fn the_carries_are_read_from_every_spec_in_order() {
     );
     assert_eq!(carries(&d.join("none")).unwrap(), []);
     // a spec.md that cannot be read is an error
-    std::fs::create_dir_all(d.join("specs/202-c/spec.md")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/202-c/spec.md")).unwrap();
     assert!(carries(&d.join("specs"))
         .unwrap_err()
         .starts_with("OSError"));
@@ -82,11 +91,15 @@ fn a_feature_owes_its_report_its_carried_keys_and_its_implementation_check() {
     let d = dir("closing-reasons");
     put(
         &d,
-        "specs/100-x/spec.md",
+        "specs/open/features/100-x/spec.md",
         "Carried: SC-001 -> 101 a\nCarried: SC-002 -> 0101 b\nCarried: SC-003 -> 103 c\n",
     );
-    put(&d, "specs/101-y/measurements.json", r#"{"a": 1}"#);
-    put(&d, "specs/102-z/report.md", "r");
+    put(
+        &d,
+        "specs/open/features/101-y/measurements.json",
+        r#"{"a": 1}"#,
+    );
+    put(&d, "specs/open/features/102-z/report.md", "r");
     let got = ask(&d, owes, &["101-y", "102-z"]).unwrap();
     assert_eq!(
         got,
@@ -113,16 +126,20 @@ fn a_feature_owes_its_report_its_carried_keys_and_its_implementation_check() {
             0,
         ),
     ] {
-        put(&d, "specs/101-y/measurements.json", text);
-        put(&d, "specs/101-y/report.md", "");
+        put(&d, "specs/open/features/101-y/measurements.json", text);
+        put(&d, "specs/open/features/101-y/report.md", "");
         let n = ask(&d, owes, &["101-y"]).unwrap()[0].len();
         assert_eq!((text, n), (text, owed + 1));
     }
-    std::fs::write(d.join("specs/101-y/measurements.json"), b"\xff").unwrap();
+    std::fs::write(
+        d.join("specs/open/features/101-y/measurements.json"),
+        b"\xff",
+    )
+    .unwrap();
     assert_eq!(ask(&d, owes, &["101-y"]).unwrap()[0].len(), 3);
     // a value that cannot be read as keys is an error
     for text in ["[[1]]", "[{}]", "null", "true", "5"] {
-        put(&d, "specs/101-y/measurements.json", text);
+        put(&d, "specs/open/features/101-y/measurements.json", text);
         let raised = ask(&d, owes, &["101-y"]).unwrap_err();
         assert_eq!((text, &raised[..9]), (text, "TypeError"));
     }
@@ -141,7 +158,7 @@ fn a_feature_s_number_is_read_as_python_s_int_reads_it() {
             "99999999999999999999999999999999999999999",
         ),
     ] {
-        put(&d, &format!("specs/{name}/x"), "");
+        put(&d, &format!("specs/open/features/{name}/x"), "");
         let got = ask(&d, none, &[name]).unwrap();
         assert_eq!(
             got[0][0],
@@ -158,7 +175,7 @@ fn a_feature_s_number_is_read_as_python_s_int_reads_it() {
         ("1_-x", false),
         ("٣-x", false),
     ] {
-        put(&d, &format!("specs/{name}/x"), "");
+        put(&d, &format!("specs/open/features/{name}/x"), "");
         assert_eq!(ask(&d, none, &[name]).is_ok(), ok, "{name}");
     }
     assert_eq!(super::py_int_text(" -007 ").unwrap(), "-7");
@@ -198,14 +215,14 @@ fn a_feature_closed_before_the_report_existed_is_not_asked() {
 #[test]
 fn what_the_python_raised_fails_after_the_directories_before_it_are_asked() {
     let d = dir("closing-raise");
-    put(&d, "specs/200-a/report.md", "");
+    put(&d, "specs/open/features/200-a/report.md", "");
     // a number that is no number fails on the report's line, the first directory still put to the implementation check
     let got = ask(&d, none, &["200-a", "x-b", "201-c"]).unwrap_err();
     assert!(got.starts_with("ValueError: invalid literal"), "{got}");
     let asked = std::fs::read_to_string(d.join("asked")).unwrap_or_default();
-    assert!(asked.ends_with("specs/200-a"), "{asked}");
+    assert!(asked.ends_with("specs/open/features/200-a"), "{asked}");
     // a carry read that fails after the report's line
-    std::fs::create_dir_all(d.join("specs/300-s/spec.md")).unwrap();
+    std::fs::create_dir_all(d.join("specs/open/features/300-s/spec.md")).unwrap();
     assert!(ask(&d, none, &["200-a"])
         .unwrap_err()
         .starts_with("OSError"));
@@ -214,7 +231,7 @@ fn what_the_python_raised_fails_after_the_directories_before_it_are_asked() {
 #[test]
 fn the_implementation_check_failing_fails_the_closing_check() {
     let d = dir("closing-impl");
-    put(&d, "specs/200-a/report.md", "");
+    put(&d, "specs/open/features/200-a/report.md", "");
     // the check's own words, then the closing check's line that names it
     assert_eq!(
         ask(&d, raises, &["200-a"]).unwrap_err(),
@@ -230,11 +247,11 @@ fn the_implementation_check_failing_fails_the_closing_check() {
 #[test]
 fn an_open_tooling_fix_holds_the_feature_until_settled() {
     let d = dir("closing-fixes");
-    put(&d, "specs/200-a/report.md", "");
-    assert_eq!(fix_hold(&d.join("specs/200-a")), "");
+    put(&d, "specs/open/features/200-a/report.md", "");
+    assert_eq!(fix_hold(&d.join("specs/open/features/200-a")), "");
     put(
         &d,
-        "specs/200-a/arbiter.jsonl",
+        "specs/open/features/200-a/arbiter.jsonl",
         &format!(
             "x\n{}\n{}\n{}\n{}\n{}\n{}\n",
             json!({"trigger": "t1", "fix": "open", "tooling_fix": "one"}),
@@ -246,7 +263,7 @@ fn an_open_tooling_fix_holds_the_feature_until_settled() {
         ),
     );
     assert_eq!(
-        open_fixes(&d.join("specs/200-a")),
+        open_fixes(&d.join("specs/open/features/200-a")),
         [("t1", "newer"), ("3", "[\"a\"]")].map(|(a, b)| (a.to_owned(), b.to_owned()))
     );
     let got = ask(&d, none, &["200-a"]).unwrap();
@@ -273,7 +290,7 @@ fn a_question_that_an_open_task_holds_is_no_reason() {
     put(&d, "specs/open/features/400-a/report.md", "r");
     let task = "---\nid: S1\ntitle: t\ntype: Rule text\n---\n\n- Holds: `F400 question 0001` - x\n";
     put(&d, "specs/open/standalone-tasks/S1.md", task);
-    let of = || ask(&d, two_questions, &["open/features/400-a"]).unwrap();
+    let of = || ask(&d, two_questions, &["400-a"]).unwrap();
     assert_eq!(of(), [["400-a owes its implementation check (feature 378): 0002: cite it; or leave it to a standalone task: make impl-check F=400 FILE=1"]]);
     std::fs::remove_file(d.join("specs/open/standalone-tasks/S1.md")).unwrap();
     assert_eq!(of()[0].len(), 2);

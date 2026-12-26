@@ -361,7 +361,7 @@ fn the_landing_s_command_names_its_set_and_the_batch_and_drops_the_caller_s_vari
     };
     for (k, v) in [
         ("SPECIFY_FEATURE", "461-x"),
-        ("SPECIFY_FEATURE_DIRECTORY", "specs/461-x"),
+        ("SPECIFY_FEATURE_DIRECTORY", "specs/open/features/461-x"),
         ("L7R_LANE_BATCH", "lane-1"),
         ("L7R_LAND_ALONE", "1"),
         ("SYNC_BACKUP", "off"),
@@ -455,12 +455,16 @@ fn a_check_s_phase_line_in_the_lane_s_tree_is_filed_where_the_attribution_reads_
     };
     l7r_text::builder_pool::write(&b.common, &[lane]).unwrap();
     let land = &b.tree;
-    std::fs::create_dir_all(land.join("specs/999-other")).unwrap();
-    std::fs::write(land.join("specs/999-other/tasks.md"), "- [ ] T01 x\n").unwrap();
+    std::fs::create_dir_all(land.join("specs/open/features/999-other")).unwrap();
+    std::fs::write(
+        land.join("specs/open/features/999-other/tasks.md"),
+        "- [ ] T01 x\n",
+    )
+    .unwrap();
     std::fs::create_dir_all(land.join(".tooling")).unwrap();
     std::fs::write(
         land.join(".tooling/feature.json"),
-        r#"{"feature_directory": "specs/999-other"}"#,
+        r#"{"feature_directory": "specs/open/features/999-other"}"#,
     )
     .unwrap();
     let env = |k: &str| (k == "SPECIFY_FEATURE").then(|| "461-x".to_owned());

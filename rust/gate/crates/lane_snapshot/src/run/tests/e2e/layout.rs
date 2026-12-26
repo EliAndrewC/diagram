@@ -230,7 +230,7 @@ fn a_task_branch_is_handed_out_handed_in_checked_and_landed_and_a_red_one_kept_o
     assert_eq!(last.lines[0]["mode"], l7r_gate_lane_base::lines::MODE);
     assert_eq!(w.origin_holds("T01.txt"), "T01");
     assert!(!holds(&w, "origin/main", "T02.txt"));
-    let boxes = w.origin_holds("specs/461-x/tasks.md");
+    let boxes = w.origin_holds("specs/open/features/461-x/tasks.md");
     assert!(boxes.contains("- [ ] T01 "), "{boxes}");
     assert!(boxes.contains("- [ ] T02 "), "{boxes}");
     assert_eq!(git(&w.clone, &["for-each-ref", T01]), "");

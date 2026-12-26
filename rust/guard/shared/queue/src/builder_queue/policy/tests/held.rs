@@ -12,15 +12,15 @@ fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
     let (_dir, clone) = world("held", "");
     answered(&clone);
     put(
-        &clone.join("specs/9101-open/spec.md"),
+        &clone.join("specs/open/features/9101-open/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
     put(
-        &clone.join("specs/9101-open/tasks.md"),
+        &clone.join("specs/open/features/9101-open/tasks.md"),
         "- [ ] T12 [bugfix] the walk, rust/guard/shared/records/src/tree/walk.rs\n- [ ] T13 [bugfix] the shell walk (rust/guard/shared/records/src/tree*)\n- [ ] T14 [bugfix] a doc, docs/guards.md\n- [ ] T15 plain work naming no path\n- [ ] T16 the brief's tree, rust/gate/crates/task/src/builder_tree.rs\n- [ ] T17 a sibling crate, rust/guard/shared2/src/x.rs\n",
     );
     put(
-        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
         "- [ ] T533 a command, rust/gate/crates/task/src/a.rs\n- [ ] T301 the shared crates, rust/guard/shared/\n",
     );
     let at = |b: &str| {
@@ -179,11 +179,11 @@ fn two_tasks_of_one_kind_that_share_no_path_do_not_overlap() {
     let (_dir, clone) = world("held-kind", "");
     answered(&clone);
     put(
-        &clone.join("specs/9101-open/spec.md"),
+        &clone.join("specs/open/features/9101-open/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
     put(
-        &clone.join("specs/9101-open/tasks.md"),
+        &clone.join("specs/open/features/9101-open/tasks.md"),
         "- [ ] T12 [kind: docs/tooling] a guide, docs/a.md\n- [ ] T34 [kind: docs/tooling] another, docs/b.md\n- [ ] T35 [kind: docs/tooling] the first again, docs/a.md\n",
     );
     let b1 = clone.join(".worktrees/b1").to_string_lossy().into_owned();
@@ -334,11 +334,11 @@ fn an_unlisted_task_naming_its_crate_by_a_rust_name_is_held_back() {
     let (_crates, built) = crates_world("ranked");
     std::fs::rename(built.join("rust"), clone.join("rust")).unwrap();
     put(
-        &clone.join("specs/9101-open/spec.md"),
+        &clone.join("specs/open/features/9101-open/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
     put(
-        &clone.join("specs/9101-open/tasks.md"),
+        &clone.join("specs/open/features/9101-open/tasks.md"),
         "- [ ] T14 (462 T134) shared::tree's walk reads the `<` and `>` of a test\n- [ ] T37 shared::tree's nesting quote scan (tree/quoted.rs nested_spans)\n- [ ] T15 plain work naming no path\n",
     );
     let at = |b: &str| {
@@ -364,11 +364,11 @@ fn a_held_tree_whose_line_names_nothing_is_read_by_its_brief_s_crates() {
     let (_dir, clone) = world("held-brief", "");
     answered(&clone);
     put(
-        &clone.join("specs/9101-open/spec.md"),
+        &clone.join("specs/open/features/9101-open/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
     put(
-        &clone.join("specs/9101-open/tasks.md"),
+        &clone.join("specs/open/features/9101-open/tasks.md"),
         "- [ ] T12 [bugfix] the walk, rust/guard/shared/records/src/tree/walk.rs\n- [ ] T14 a doc, docs/guards.md\n- [ ] T15 plain work naming no path\n",
     );
     let common = clone.join(".git");
@@ -403,12 +403,12 @@ fn an_unlisted_blocking_or_detection_task_is_never_held_back_by_a_path_its_line_
         put(&clone.join("rust/gate/crates").join(f), "");
     }
     put(
-        &clone.join("specs/9101-open/spec.md"),
+        &clone.join("specs/open/features/9101-open/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
     let cites = "rust/gate/crates/measure_lane/src/measure/slot_tell/contents.rs:72 follows captures_iter with .flatten(), which regex_scans.rs refuses";
     put(
-        &clone.join("specs/9101-open/tasks.md"),
+        &clone.join("specs/open/features/9101-open/tasks.md"),
         &format!("- [ ] T24 slow tests - documents::item_labels, md_links - read the repository\n- [ ] T49 [blocking] {cites}\n- [ ] T50 [detection] {cites}\n- [ ] T51 [bugfix] {cites}\n"),
     );
     let at = clone.join(".worktrees/b2").to_string_lossy().into_owned();
@@ -472,11 +472,11 @@ fn offered_beside(folder: &str) -> Vec<String> {
         put(&clone.join(at).join("Cargo.toml"), "");
     }
     put(
-        &clone.join("specs/9101-open/spec.md"),
+        &clone.join("specs/open/features/9101-open/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
     put(
-        &clone.join("specs/9101-open/tasks.md"),
+        &clone.join("specs/open/features/9101-open/tasks.md"),
         &format!("- [ ] T12 the work, {folder}/deep/inner/src/a.rs\n- [ ] T13 no other caller (git grep over {folder})\n- [ ] T14 the leaf, {folder}/src/main.rs\n- [ ] T15 the same crate, {folder}/deep/inner/src/b.rs\n- [ ] T16 [touches: {folder}] a search\n"),
     );
     let b1 = clone.join(".worktrees/b1").to_string_lossy().into_owned();

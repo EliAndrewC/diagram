@@ -15,7 +15,7 @@ fn git(root: &Path, args: &[&str]) {
 
 // Commits feature 500's `tasks` and points `branch` at it.
 fn branch(root: &Path, branch: &str, tasks: &str) {
-    let dir = root.join("specs/500-next");
+    let dir = root.join("specs/open/features/500-next");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("tasks.md"), tasks).unwrap();
     git(root, &["add", "-A"]);

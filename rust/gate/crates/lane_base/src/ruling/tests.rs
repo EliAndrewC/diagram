@@ -31,7 +31,7 @@ fn a_ruling_is_read_from_the_verb_s_tree_then_the_coordinator_s() {
     let bare_roots = roots(&common, &bare);
     assert_eq!(bare_roots, [bare.path().to_path_buf(), coordinator.clone()]);
 
-    let rows = "specs/477-x/arbiter.jsonl";
+    let rows = "specs/open/features/477-x/arbiter.jsonl";
     put(
         &top,
         rows,

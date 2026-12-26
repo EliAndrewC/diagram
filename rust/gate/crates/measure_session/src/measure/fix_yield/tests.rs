@@ -26,7 +26,7 @@ pub fn history(r: &Path) -> String {
     let fix = commit(r, "fix for hour:9-x@2 here");
     put(r, "scripts/tools/lint.py", "1\n");
     commit(r, "Tooling from clone: hour:9-x@2");
-    put(r, "specs/009-x/notes.md", "1\n");
+    put(r, "specs/open/features/009-x/notes.md", "1\n");
     put(r, ".settings/knobs.json", "1\n");
     commit(r, "records for hour:9-x@3");
     // the changed recipe stands in a file the Makefile includes (S1813)
@@ -59,7 +59,7 @@ fn arbiter(r: &Path, fix: &str) {
         json!({"fix_of": "hour:9-x@7", "status": "done", "utc": "2026-01-03T00:00:00Z", "note": "it"}),
     ];
     let text: String = rows.iter().map(|v| v.to_string() + "\n").collect();
-    put(r, "specs/009-x/arbiter.jsonl", &text);
+    put(r, "specs/open/features/009-x/arbiter.jsonl", &text);
 }
 
 #[test]
@@ -67,7 +67,9 @@ fn a_fix_takes_its_settling_and_its_commits() {
     let r = crate::checks::scratch("fy-commits");
     let fix = history(&r);
     arbiter(&r, &fix);
-    let fx = fixes(&rows_in(&rulings::text(&r.join("specs/009-x"))));
+    let fx = fixes(&rows_in(&rulings::text(
+        &r.join("specs/open/features/009-x"),
+    )));
     assert_eq!(fx.len(), 8);
     assert_eq!(fx[2]["status"], "open");
     assert_eq!(fx[7]["settled"], "2026-01-03T00:00:00Z");
@@ -106,7 +108,7 @@ fn the_report_reads_each_fix() {
     let made = super::super::turn_time::ts_of(&json!("2026-01-02T00:00:00Z")).unwrap();
     let text = report(
         &r,
-        &r.join("specs/009-x"),
+        &r.join("specs/open/features/009-x"),
         made + 3.0 * DAY,
         &r.join("guard-log"),
     )
@@ -126,7 +128,7 @@ fn a_fix_read_later_is_doing_something_or_has_no_outcome_record() {
     let made = super::super::turn_time::ts_of(&json!("2026-01-02T00:00:00Z")).unwrap();
     let later = report(
         &r,
-        &r.join("specs/009-x"),
+        &r.join("specs/open/features/009-x"),
         made + 300.0 * DAY,
         &r.join("guard-log"),
     )
@@ -141,13 +143,13 @@ fn a_report_with_no_fix_ruled_or_a_bad_settling_time() {
     let r = crate::checks::scratch("fy-report-none");
     let fix = history(&r);
     arbiter(&r, &fix);
-    put(&r, "specs/010-y/arbiter.jsonl", "{}\n");
+    put(&r, "specs/open/features/010-y/arbiter.jsonl", "{}\n");
     assert_eq!(
-        report(&r, &r.join("specs/010-y"), 0.0, &r).unwrap(),
+        report(&r, &r.join("specs/open/features/010-y"), 0.0, &r).unwrap(),
         "(no tooling fix ruled)\n"
     );
-    put(&r, "specs/011-z/arbiter.jsonl", "{\"trigger\": \"t\", \"tooling_fix\": 1}\n{\"fix_of\": \"t\", \"status\": \"done\", \"utc\": \"bad\"}\n");
-    assert!(report(&r, &r.join("specs/011-z"), 0.0, &r).is_err());
+    put(&r, "specs/open/features/011-z/arbiter.jsonl", "{\"trigger\": \"t\", \"tooling_fix\": 1}\n{\"fix_of\": \"t\", \"status\": \"done\", \"utc\": \"bad\"}\n");
+    assert!(report(&r, &r.join("specs/open/features/011-z"), 0.0, &r).is_err());
 }
 
 #[test]
@@ -224,7 +226,7 @@ fn the_command_line() {
     let r = crate::checks::scratch("fy-cli");
     let fix = history(&r);
     arbiter(&r, &fix);
-    put(&r, "specs/0091-other/x", "");
+    put(&r, "specs/open/features/0091-other/x", "");
     let root = r.display().to_string();
     let ask = |words: &[&str]| {
         cli(
@@ -241,7 +243,7 @@ fn the_command_line() {
     );
     let ok = ask(&["009-", "--root", &root]);
     assert!(ok.code == 0 && ok.stdout.starts_with("| fix (trigger) |"));
-    put(&r, "specs/012-bad/arbiter.jsonl", "{\"trigger\": \"t\", \"tooling_fix\": 1}\n{\"fix_of\": \"t\", \"status\": \"done\", \"utc\": \"bad\"}\n");
+    put(&r, "specs/open/features/012-bad/arbiter.jsonl", "{\"trigger\": \"t\", \"tooling_fix\": 1}\n{\"fix_of\": \"t\", \"status\": \"done\", \"utc\": \"bad\"}\n");
     assert_eq!(ask(&["012", "--root", &root]).code, 1);
 }
 

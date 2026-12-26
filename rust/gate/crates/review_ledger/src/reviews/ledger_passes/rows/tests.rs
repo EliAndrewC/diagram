@@ -150,7 +150,7 @@ fn a_moved_task_s_review_is_found_in_its_successor_s_record() {
     ));
     p.insert("date".to_owned(), json!("2026-12-18"));
     l7r_records::features::testkit::review(
-        &repo.join("specs/901-flow-2"),
+        &repo.join("specs/open/features/901-flow-2"),
         r#"{"tasks": {"T02": {"reviewed": "2026-12-18"}}}"#,
     );
     put(
@@ -186,15 +186,20 @@ fn a_plan_reviews_record_answers_by_task_or_block() {
     // a closed task's verdict in the review's archived parts answers too
     let part = "plan-review/001-T9-T9.json";
     let index = json!({"parts": {"plan-review.json": [part]}, "tasks": {"plan-review.json": {"T9": [part]}}});
-    put(&repo, "specs/449-x/archive/index.json", &index.to_string());
     put(
         &repo,
-        &format!("specs/449-x/archive/{part}"),
+        "specs/open/features/449-x/archive/index.json",
+        &index.to_string(),
+    );
+    put(
+        &repo,
+        &format!("specs/open/features/449-x/archive/{part}"),
         r#"{"tasks": {"T9": {"reviewed": "2026-11-01"}}}"#,
     );
     assert!(in_the_record(&p(unknown, Some("2026-11-01")), &repo).unwrap());
-    let record =
-        |text: &str| l7r_records::features::testkit::review(&repo.join("specs/449-x"), text);
+    let record = |text: &str| {
+        l7r_records::features::testkit::review(&repo.join("specs/open/features/449-x"), text)
+    };
     record("{");
     assert!(!in_the_record(&p(task, None), &repo).unwrap());
     record("[1]");

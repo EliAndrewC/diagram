@@ -35,35 +35,45 @@ mod e2e {
         let d = t.path();
         git(d, &["init", "-q", "-b", "main"]);
         write(d, ".gitignore", "*.log\n");
-        write(d, "specs/491-x/arbiter.jsonl", "{}\n");
-        write(d, "specs/491-x/tasks.md", "- [ ] T01\n");
+        write(d, "specs/open/features/491-x/arbiter.jsonl", "{}\n");
+        write(d, "specs/open/features/491-x/tasks.md", "- [ ] T01\n");
         git(d, &["add", "-A"]);
         git(d, &["commit", "-q", "-m", "base"]);
         git(d, &["checkout", "-q", "-b", "staging"]);
         write(
             d,
-            "specs/491-x/arbiter.jsonl",
+            "specs/open/features/491-x/arbiter.jsonl",
             "{}\n{\"ruling\": \"continue\"}\n",
         );
-        write(d, "specs/500-y/request.md", "the words\n");
+        write(d, "specs/open/features/500-y/request.md", "the words\n");
         git(d, &["add", "-A"]);
         git(d, &["commit", "-q", "-m", "on staging"]);
         git(d, &["checkout", "-q", "main"]);
         assert!(stopping(d, "staging").is_empty());
         write(
             d,
-            "specs/491-x/arbiter.jsonl",
+            "specs/open/features/491-x/arbiter.jsonl",
             "{}\n{\"ruling\": \"accept\"}\n",
         );
-        write(d, "specs/500-y/request.md", "the words\n");
-        write(d, "specs/491-x/tasks.md", "- [ ] T01, edited\n");
+        write(d, "specs/open/features/500-y/request.md", "the words\n");
+        write(
+            d,
+            "specs/open/features/491-x/tasks.md",
+            "- [ ] T01, edited\n",
+        );
         write(d, "run.log", "x\n");
         write(d, "notes.md", "x\n");
         let got = stopping(d, "staging");
-        assert_eq!(got, ["specs/491-x/arbiter.jsonl", "specs/500-y/request.md"]);
+        assert_eq!(
+            got,
+            [
+                "specs/open/features/491-x/arbiter.jsonl",
+                "specs/open/features/500-y/request.md"
+            ]
+        );
         assert_eq!(
             command(&got),
-            "make file-staged MSG=\"<subject>\" FILES=\"specs/491-x/arbiter.jsonl specs/500-y/request.md\""
+            "make file-staged MSG=\"<subject>\" FILES=\"specs/open/features/491-x/arbiter.jsonl specs/open/features/500-y/request.md\""
         );
     }
 }

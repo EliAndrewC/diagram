@@ -454,7 +454,7 @@ fn note(
     researched((false, physical), asks);
     asks.or(no_task(&root, title, env), &[], || ());
     let (feature, d) = if alone {
-        ("standalone", own_file::folder(&root))
+        ("standalone", Ok(own_file::folder(&root)))
     } else {
         (args[0].as_str(), placed(&root, &args[0]))
     };

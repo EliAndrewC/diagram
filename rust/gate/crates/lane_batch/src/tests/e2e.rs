@@ -15,10 +15,10 @@ use super::{resume, step};
 
 // The tracked file whose text the stand-in landing's refusal is, while the tree holds it (`RED_LINES` of
 // `lane_snapshot/src/run/tests/world.rs`).
-const PART: &str = "specs/461-x/archive/refuse.md";
+const PART: &str = "specs/open/features/461-x/archive/refuse.md";
 
 // A row on [`PART`], a file the session filed, as a first pass prints it.
-const TAKEN: &str = "push-checks: /specs/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3) - file a task with `make task-add F=<n> TITLE=...`, which takes the next free id";
+const TAKEN: &str = "push-checks: /specs/open/features/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3) - file a task with `make task-add F=<n> TITLE=...`, which takes the next free id";
 
 // A record gate's row: it names no change and no file of the batch.
 const PATHLESS: &str = "entry-gate.sh: RECORD GATE: the delta owes record checks that have no answer at the content being pushed. | record-owed: 4 unit(s) owed";
@@ -144,8 +144,8 @@ fn a_pathless_row_develop_answers_re_forms_the_batch_on_its_tip_which_lands_it()
 }
 
 // A whole set's red at md-size, as `make done`'s preflight printed it.
-const DEAD_ROWS: &str = "md-size: docs/settings/md-size-baseline.jsonl names specs/476-a/plan-done.md, no file - a moved file's row takes its new path, a removed file's row goes.
-md-size: docs/settings/md-size-baseline.jsonl names specs/476-a/tasks-done.md, no file - a moved file's row takes its new path, a removed file's row goes.
+const DEAD_ROWS: &str = "md-size: docs/settings/md-size-baseline.jsonl names specs/open/features/476-a/plan-done.md, no file - a moved file's row takes its new path, a removed file's row goes.
+md-size: docs/settings/md-size-baseline.jsonl names specs/open/features/476-a/tasks-done.md, no file - a moved file's row takes its new path, a removed file's row goes.
 make[3]: *** [Makefile:1671: _quick] Error 1
 preflight: `make quick` failed - the gate stops here (feature 375 FR-004)
 GATE FAILED: preflight (fix it and re-run; nothing expensive has run)

@@ -434,7 +434,7 @@ fn the_live_reading_reads_the_placings_only_while_a_red_stands() {
     let common = t.path().join(".git");
     let dir = l7r_text::names::lane_dir(&common);
     std::fs::create_dir_all(&dir).unwrap();
-    let d = t.path().join("specs/9501-x");
+    let d = t.path().join("specs/open/features/9501-x");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::write(
         d.join("tasks.md"),

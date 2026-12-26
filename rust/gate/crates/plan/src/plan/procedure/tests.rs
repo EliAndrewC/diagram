@@ -186,7 +186,10 @@ fn the_crate_s_asks_name_a_procedure_task_and_its_close_out() {
     assert_eq!(super::super::procedure_owed(&dir, "T06"), None);
     assert!(super::super::replaces_plan_review(&dir, "T06"));
     assert_eq!(super::root_of(Path::new("x")), Path::new("."));
-    for d in ["/r/specs/243-x", "/r/specs/open/features/243-x"] {
+    for d in [
+        "/r/specs/open/features/243-x",
+        "/r/specs/open/features/243-x",
+    ] {
         assert_eq!(super::root_of(Path::new(d)), Path::new("/r"), "{d}");
         assert_eq!(super::super::bundle::tree_of(Path::new(d)), "/r", "{d}");
     }
@@ -289,7 +292,7 @@ fn plan_review_ok_opens_the_close_out_hold_recorded() {
         .map(|e| serde_json::from_str(&std::fs::read_to_string(e.path()).unwrap()).unwrap())
         .collect();
     assert_eq!(records.len(), 1);
-    let held = json!([{"feature": "specs/375-x", "rule": "procedure-close-owed", "blocks": []}]);
+    let held = json!([{"feature": "specs/open/features/375-x", "rule": "procedure-close-owed", "blocks": []}]);
     assert_eq!(
         (&records[0]["held"], &records[0]["task"]),
         (&held, &json!("T06"))

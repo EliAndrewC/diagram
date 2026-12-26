@@ -14,7 +14,7 @@ use super::{archived_first, bytes, cli, common_of, landed, tree, words};
 // continued, red on each `FR-4nn` of the feature's tasks.md and its tasks' own files, as spec-lint reads a bare id that another feature defines; a check
 // that reads no specs/ file and leaves a file when it runs, since such a check is run all the same; the closing `printf` and the
 // stamp, each leaving a file if it runs.
-const QUICK_MAKEFILE: &str = "quick:\n\t@sh early.sh\n\t@sh lint.sh \\\n\t  specs/9001-x/tasks.md\n\t@touch ruffed # python3 -m ruff check l7r/\n\t@printf 'clean\\n' > printed\n\t@touch stamped # state write green-local quick\n";
+const QUICK_MAKEFILE: &str = "quick:\n\t@sh early.sh\n\t@sh lint.sh \\\n\t  specs/open/features/9001-x/tasks.md\n\t@touch ruffed # python3 -m ruff check l7r/\n\t@printf 'clean\\n' > printed\n\t@touch stamped # state write green-local quick\n";
 const EARLY: &str = "[ -f early-red ] || exit 0\necho 'l7r/a.py:3:1: F401 unused import'\nexit 1\n";
 const LINT: &str = "for f in \"$1\" \"${1%.md}\"/*.md; do [ -f \"$f\" ] && grep -nH 'FR-4[0-9][0-9]' \"$f\"; done | sed 's/^\\([^:]*:[0-9]*\\):.*\\(FR-4[0-9][0-9]\\).*/\\1: cites \\2, which spec.md does not define/' | grep . && exit 1\nexit 0\n";
 
@@ -24,6 +24,7 @@ fn quick_repo(tag: &str) -> (TempDir, PathBuf) {
     put(&root, "Makefile", QUICK_MAKEFILE);
     put(&root, "early.sh", EARLY);
     put(&root, "lint.sh", LINT);
+    super::own_file::put_lists(&root);
     (dir, root)
 }
 
@@ -45,7 +46,7 @@ fn a_line_quick_refuses_is_withdrawn_and_a_clean_line_stays() {
     assert!(
         refused
             .stderr
-            .contains("sh lint.sh specs/9001-x/tasks.md: specs/9001-x/tasks/F9001.T10.md:"),
+            .contains("sh lint.sh specs/open/features/9001-x/tasks.md: specs/open/features/9001-x/tasks/F9001.T10.md:"),
         "{}",
         refused.stderr
     );
@@ -140,7 +141,7 @@ fn a_filing_and_a_note_hold_the_tree_s_lock_while_their_checks_run() {
     let asks = "at=$(git rev-parse --absolute-git-dir)/l7r-filing.lock\nflock -n \"$at\" true && echo free >> asked || echo held >> asked\n";
     put(&root, "asks.sh", asks);
     assert_eq!(cli(&words(&["9001"]), &root, "a find").code, 0);
-    let env = crate::tests::env_of(&[("TASK_FOLD_INTO", "T10")]);
+    let env = super::env_of(&[("TASK_FOLD_INTO", "T10")]);
     let note = super::super::cli_with(&words(&["9001"]), &root, "a note", &env);
     assert_eq!(note.code, 0, "{}", note.stderr);
     let asked = std::fs::read_to_string(root.join("asked")).unwrap();
@@ -154,8 +155,16 @@ fn a_filing_and_a_note_hold_the_tree_s_lock_while_their_checks_run() {
 fn two_trees_filing_at_once_never_get_one_id() {
     let (_dir, root) = quick_repo("own-file-two");
     put(&root, "Makefile", "quick:\n\t@true\n");
-    put(&root, "specs/9001-x/spec.md", "# X\n\n**Status**: Open\n");
-    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 one\n");
+    put(
+        &root,
+        "specs/open/features/9001-x/spec.md",
+        "# X\n\n**Status**: Open\n",
+    );
+    put(
+        &root,
+        "specs/open/features/9001-x/tasks.md",
+        "- [ ] T01 one\n",
+    );
     landed(&root);
     let other = tree(&root, "b1");
     for args in [&[][..], &["9001"]] {
@@ -178,7 +187,11 @@ fn two_trees_filing_at_once_never_get_one_id() {
     }
     // on a branch alone: another tree's landed file, its reservation gone
     put(&other, &format!("{STANDALONE}/S8.md"), "x");
-    put(&other, "specs/9001-x/tasks/closed/F9001.T18.md", "x");
+    put(
+        &other,
+        "specs/open/features/9001-x/tasks/closed/F9001.T18.md",
+        "x",
+    );
     crate::git(&other, &["add", "-A"]);
     crate::git(&other, &["commit", "-qm", "filed"]);
     crate::git(&other, &["branch", "-f", "staging", "HEAD"]);
@@ -188,14 +201,14 @@ fn two_trees_filing_at_once_never_get_one_id() {
     assert!(file(&root, &["9001"], "t", &kind)
         .0
         .stdout
-        .contains("T19 filed in specs/9001-x/tasks/F9001.T19.md"));
+        .contains("T19 filed in specs/open/features/9001-x/tasks/F9001.T19.md"));
     // ...and an id that stands is refused wherever it does
     let free = |id: &str| super::super::id::free(&root, id);
     assert_eq!(free("S10"), Ok(()));
     assert_eq!(free("S8").unwrap_err(), format!("S8 is taken at refs/heads/staging ({STANDALONE}/S8.md): an id is never given twice (498 D2)"));
     assert!(free("F9001.T01")
         .unwrap_err()
-        .contains("is taken in this tree (specs/9001-x/tasks.md)"));
+        .contains("is taken in this tree (specs/open/features/9001-x/tasks.md)"));
     put(&root, "specs/closed/standalone-tasks/S9.md", "x");
     assert!(free("S9").unwrap_err().contains("found twice"));
 }
@@ -207,11 +220,15 @@ fn the_quick_held_in_memory_answers_as_the_real_one() {
     let asked = |root: &Path| {
         put(root, "early-red", "");
         let tasks = "- [ ] T01 FR-4x\n- [ ] T02 cite FR-401 and FR-402\n- [ ] T03 FR-403, FR-4\n";
-        put(root, "specs/9001-x/tasks.md", tasks);
+        put(root, "specs/open/features/9001-x/tasks.md", tasks);
         let listed = lines(root).unwrap();
         let red = run(root, &listed);
         std::fs::remove_file(root.join("early-red")).unwrap();
-        put(root, "specs/9001-x/tasks.md", "- [ ] T01 clean\n");
+        put(
+            root,
+            "specs/open/features/9001-x/tasks.md",
+            "- [ ] T01 clean\n",
+        );
         (listed.clone(), red, run(root, &listed))
     };
     let (_dir, root) = quick_repo("task-add-quick-real");

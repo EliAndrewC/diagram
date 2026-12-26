@@ -9,7 +9,10 @@ use super::*;
 pub(super) fn handed_in(tag: &str, tasks: &str, messages: &[(&str, &str)]) -> (TempDir, PathBuf) {
     let (dir, clone) = world(tag, &format!("462 all{WORDS}\n"));
     answered(&clone);
-    put(&clone.join("specs/462-efficiency-backlog/tasks.md"), tasks);
+    put(
+        &clone.join("specs/open/features/462-efficiency-backlog/tasks.md"),
+        tasks,
+    );
     commit(&clone, "the start");
     git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let mut log = String::new();
@@ -59,7 +62,7 @@ fn a_task_held_is_said_with_the_hold_that_holds_it() {
         &[],
     );
     put(
-        &clone.join("specs/462-efficiency-backlog/arbiter.jsonl"),
+        &clone.join("specs/open/features/462-efficiency-backlog/arbiter.jsonl"),
         "{\"trigger\": \"ask:set-down-462-x\", \"ruling\": \"continue\", \"utc\": \"2026-11-29T00:00:00Z\", \"what\": \"Do not start T01\"}\n",
     );
     put(&clone.join("rust/parked/src/homesteads.rs"), "");

@@ -23,8 +23,8 @@ const TAKEN: Sides = Sides {
 };
 
 const NOW: &str = "2026-11-28T21:00:00Z";
-const TASKS_MD: &str = "specs/451-x/tasks.md";
-const PLAN: &str = "specs/451-x/plan.md";
+const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
+const PLAN: &str = "specs/open/features/451-x/plan.md";
 const LEDGER: &str = ".tooling/logs/review-ledger/2026-11.md";
 const MAIN_REF: &str = "refs/remotes/origin/main";
 

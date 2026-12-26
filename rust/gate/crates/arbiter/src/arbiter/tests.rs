@@ -22,12 +22,12 @@ fn clone_at(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(
         root.join(".tooling/feature.json"),
-        r#"{"feature_directory": "specs/999-x"}"#,
+        r#"{"feature_directory": "specs/open/features/999-x"}"#,
     )
     .unwrap();
-    std::fs::create_dir_all(root.join("specs/999-x")).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/999-x")).unwrap();
     std::fs::write(
-        root.join("specs/999-x/spec.md"),
+        root.join("specs/open/features/999-x/spec.md"),
         "# t\n\nstatus: draft\n\n## Body\n\ntext\n\n## Review history\n\nmore\n",
     )
     .unwrap();
@@ -39,7 +39,7 @@ fn owe(root: &Path, map: &Value) {
 }
 
 fn rows(root: &Path) -> Vec<Value> {
-    l7r_records::features::rulings::text(&root.join("specs/999-x"))
+    l7r_records::features::rulings::text(&root.join("specs/open/features/999-x"))
         .lines()
         .map(|l| serde_json::from_str(l).unwrap())
         .collect()
@@ -89,7 +89,7 @@ fn a_ruling_is_recorded_once_and_lifts_its_trigger() {
         row,
         json!({"trigger": "ask:foo", "kind": "ask", "unit": "", "asked": "why asked", "ruling": "continue", "why": "w", "what": "", "utc": "2026-01-01T00:00:00Z"})
     );
-    assert_eq!(l7r_records::features::rulings::text(&root.join("specs/999-x")), "{\"trigger\": \"ask:foo\", \"kind\": \"ask\", \"unit\": \"\", \"asked\": \"why asked\", \"ruling\": \"continue\", \"why\": \"w\", \"what\": \"\", \"utc\": \"2026-01-01T00:00:00Z\"}\n");
+    assert_eq!(l7r_records::features::rulings::text(&root.join("specs/open/features/999-x")), "{\"trigger\": \"ask:foo\", \"kind\": \"ask\", \"unit\": \"\", \"asked\": \"why asked\", \"ruling\": \"continue\", \"why\": \"w\", \"what\": \"\", \"utc\": \"2026-01-01T00:00:00Z\"}\n");
     refused(
         record_ruling(&own(&root), "ask:foo", &w, "round-arbiter", when, false),
         "already ruled",
@@ -307,7 +307,7 @@ fn a_batch_fix_lands_on_one_row() {
 #[test]
 fn a_ruling_on_a_split_spec_lapses_when_a_part_changes() {
     let root = clone_at("verdict-parts");
-    let d = root.join("specs/999-x");
+    let d = root.join("specs/open/features/999-x");
     std::fs::write(
         d.join("spec.md"),
         "# t\n\nstatus\n\n## Body\n\ntext\n\n## Review history\n\nr1\n",
@@ -342,7 +342,7 @@ fn a_ruling_on_a_split_spec_lapses_when_a_part_changes() {
 #[test]
 fn verdicts_read_the_spec_and_its_rulings() {
     let root = clone_at("verdict");
-    let d = root.join("specs/999-x");
+    let d = root.join("specs/open/features/999-x");
     let sha = spec_body_sha(&d);
     assert_eq!(sha.len(), 64);
     assert_eq!(spec_verdict(&d), "");
@@ -396,7 +396,7 @@ fn verdicts_read_the_spec_and_its_rulings() {
 #[test]
 fn open_fixes_are_listed_until_settled() {
     let root = clone_at("fixes");
-    let d = root.join("specs/999-x");
+    let d = root.join("specs/open/features/999-x");
     assert_eq!(fix_hold(&d), "");
     std::fs::write(
         d.join("arbiter.jsonl"),
@@ -539,7 +539,7 @@ fn the_rulings_tools_are_asked_by_path() {
     std::fs::write(map.join("m.svg"), "<svg/>").unwrap();
     let unit = "settlement-review|settlement-review--m";
     std::fs::write(
-        root.join("specs/999-x/arbiter.jsonl"),
+        root.join("specs/open/features/999-x/arbiter.jsonl"),
         format!(
             "{}\n",
             json!({"trigger": format!("round:{unit}@3"), "ruling": "accept", "kind": "round", "unit": unit})
@@ -585,7 +585,7 @@ fn a_plan_or_claims_ask_stands_as_that_reviews_verdict() {
     let root = clone_at("reviews");
     python_tools(&root);
     std::fs::write(
-        root.join("specs/999-x/plan.md"),
+        root.join("specs/open/features/999-x/plan.md"),
         "# p\n\n## T01 x\n\nbody\n",
     )
     .unwrap();
@@ -711,7 +711,7 @@ fn a_failed_tool_leaves_the_ruling_half_recorded_and_refuses() {
         ),
         "",
     );
-    std::fs::write(root.join("specs/999-x/arbiter.jsonl"), "").unwrap();
+    std::fs::write(root.join("specs/open/features/999-x/arbiter.jsonl"), "").unwrap();
     refused(
         record_ruling(
             &own(&root),
@@ -727,7 +727,7 @@ fn a_failed_tool_leaves_the_ruling_half_recorded_and_refuses() {
     std::fs::remove_file(root.join(".git/l7r-gm-questions.jsonl")).unwrap();
     std::fs::create_dir(root.join(".git/l7r-gm-questions.jsonl")).unwrap();
     std::fs::write(
-        root.join("specs/999-x/arbiter.jsonl"),
+        root.join("specs/open/features/999-x/arbiter.jsonl"),
         format!(
             "{}\n",
             json!({"trigger": "ask:f", "fix": "open", "tooling_fix": "e"})
@@ -773,7 +773,7 @@ fn a_ruling_owed_nothing_and_its_rarer_shapes() {
     let fixed = json!({"ruling": "process-fault", "why": "w", "tooling_fix": "f", "fix_minutes": 1, "triggers": ["ask:q1", "ask:q2"]});
     let rows_done = record_batch(&own(&root), &fixed, "round-arbiter", None).unwrap();
     assert_eq!(rows_done[1]["tooling_fix_on"], json!("ask:q1"));
-    std::fs::write(root.join("specs/999-x/plan.md"), "# p\n").unwrap();
+    std::fs::write(root.join("specs/open/features/999-x/plan.md"), "# p\n").unwrap();
     owe(
         &root,
         &json!({"ask:999-p": {"kind": "ask", "unit": "", "feature": "999-x", "t": 1, "review": "plan"}}),
@@ -807,7 +807,7 @@ fn a_fix_that_cannot_be_settled_says_why() {
         "no active feature",
     );
     std::fs::write(
-        root.join("specs/999-x/arbiter.jsonl"),
+        root.join("specs/open/features/999-x/arbiter.jsonl"),
         format!(
             "{}\n",
             json!({"trigger": "ask:f", "fix": "open", "tooling_fix": "one"})
@@ -820,7 +820,7 @@ fn a_fix_that_cannot_be_settled_says_why() {
     );
     let nit = run(&root, &["nit", "ask:nothing", "a", "b"]);
     assert!(nit.code == 1 && nit.stderr.contains("no `accept` ruling"));
-    std::fs::write(root.join("specs/999-x/arbiter.jsonl"), format!("{}\n", json!({"trigger": "ask:q", "ruling": "accept", "kind": "round", "unit": "c|q:0105", "what": "OLD NEW"}))).unwrap();
+    std::fs::write(root.join("specs/open/features/999-x/arbiter.jsonl"), format!("{}\n", json!({"trigger": "ask:q", "ruling": "accept", "kind": "round", "unit": "c|q:0105", "what": "OLD NEW"}))).unwrap();
     let qnit = run(&root, &["nit", "ask:q", "OLD", "NEW"]);
     assert!(qnit.stderr.contains("q:0105 must hold NEW"));
 }

@@ -41,7 +41,7 @@ fn a_change_whose_every_task_runs_a_procedure_replacing_the_plan_review_is_left_
     );
     put(
         tree,
-        "specs/464-x/tasks.md",
+        "specs/open/features/464-x/tasks.md",
         "# Tasks\n\n- [ ] T01 the bath\n- [ ] T02 [procedure: conv] the wells\n- [ ] T03 [procedure: keep] the gate\n- [x] T04 [procedure: conv] the wall\n",
     );
     let conv = hand_in(tree, "docs/process/A/a.md", "464: T02 converted");

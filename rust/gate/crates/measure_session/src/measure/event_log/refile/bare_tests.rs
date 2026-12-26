@@ -38,12 +38,18 @@ fn line(id: &str, by: &str, task: &str, t: &str) -> String {
 #[test]
 fn a_bare_id_one_other_feature_has_moves_there_once() {
     let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-bare");
-    put(&d.join("specs/461-b/tasks.md"), "- [ ] T01 x\n");
     put(
-        &d.join("specs/462-e/tasks.md"),
+        &d.join("specs/open/features/461-b/tasks.md"),
+        "- [ ] T01 x\n",
+    );
+    put(
+        &d.join("specs/open/features/462-e/tasks.md"),
         "- [ ] T580 x\n- [ ] T03 y\n",
     );
-    put(&d.join("specs/385-c/tasks.md"), "- [ ] T03 z\n");
+    put(
+        &d.join("specs/open/features/385-c/tasks.md"),
+        "- [ ] T03 z\n",
+    );
     let subagents = d.join("projects/p/s/subagents");
     for (aid, description) in [
         ("A1", "Plan review T580 section"),

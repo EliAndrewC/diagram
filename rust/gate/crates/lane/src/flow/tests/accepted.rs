@@ -11,10 +11,10 @@ use l7r_text::builder_pool::{self, Tree};
 use super::{handed, World, DEVELOP, FEATURE, SPEC, SPEC_MD, STAGING, WORK};
 
 // The other feature the repair spans.
-const OTHER: &str = "specs/901-flow";
+const OTHER: &str = "specs/open/features/901-flow";
 const OTHER_TASKS: &str = "# Tasks - feature 901\n\n## Tasks\n\n- [ ] T03 [kind: mechanism/tooling] the other feature's task\n      research: rendering\n- [ ] T04 [kind: mechanism/tooling] left open\n      research: rendering\n";
 // A `tasks/` part on `staging` that the work removes.
-const PART: &str = "specs/900-flow/tasks/02-t09.md";
+const PART: &str = "specs/open/features/900-flow/tasks/02-t09.md";
 // The make-targets page the push's `make-docs` check compares with the Makefile.
 const PAGE: &str = "docs/generated/make-targets.html";
 // The ident the hand-in adds, and the `refs.json` `check process-idents` compares.

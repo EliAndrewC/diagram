@@ -229,7 +229,7 @@ fn escapes_and_their_rules() {
 fn the_round_arbiter_and_budget_and_plan_holds_are_handled() {
     let (root, _) = setup("branches");
     std::fs::write(
-        root.join("specs/999-x/arbiter.jsonl"),
+        root.join("specs/open/features/999-x/arbiter.jsonl"),
         "{\"trigger\": \"ask:done\", \"ruling\": \"accept\"}\n",
     )
     .unwrap();
@@ -284,7 +284,7 @@ fn the_round_arbiter_and_budget_and_plan_holds_are_handled() {
         ),
         ""
     );
-    let phases = root.join("specs/999-x/phases");
+    let phases = root.join("specs/open/features/999-x/phases");
     std::fs::create_dir_all(&phases).unwrap();
     for v in 1..=2 {
         std::fs::write(phases.join(format!("field.verdict-{v}.txt")), "x").unwrap();
@@ -329,9 +329,9 @@ fn the_round_arbiter_and_budget_and_plan_holds_are_handled() {
         ),
         ""
     );
-    std::fs::create_dir_all(root.join("specs/900-a")).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/900-a")).unwrap();
     std::fs::write(
-        root.join("specs/900-a/plan.md"),
+        root.join("specs/open/features/900-a/plan.md"),
         "# p\n\n## T01 x\n\nbody long enough to hold\n",
     )
     .unwrap();
@@ -344,14 +344,14 @@ fn the_round_arbiter_and_budget_and_plan_holds_are_handled() {
     );
     s["plan_holds"]["h"]["t"] = json!(1000.0);
     save(&root.join(".git/plan-holds.json"), &s).unwrap();
-    let edit = json!({"cwd": root, "tool_name": "Edit", "tool_use_id": "e1", "tool_input": {"file_path": root.join("specs/900-a/plan.md"), "old_string": "body long", "new_string": "z"}});
+    let edit = json!({"cwd": root, "tool_name": "Edit", "tool_use_id": "e1", "tool_input": {"file_path": root.join("specs/open/features/900-a/plan.md"), "old_string": "body long", "new_string": "z"}});
     let held = handle("edit", &edit, Some(1000.0));
     assert!(held.contains("plan review"));
     assert!(holds(&root)["plan_snaps"]
         .as_object()
         .is_some_and(|m| m.keys().any(|k| k.starts_with("tree:"))));
     std::fs::write(
-        root.join("specs/900-a/plan.md"),
+        root.join("specs/open/features/900-a/plan.md"),
         "# p\n\n## T01 x\n\nchanged\n",
     )
     .unwrap();
@@ -584,7 +584,7 @@ fn a_refused_dispatch_keeps_the_footnote_holds_trip() {
     assert!(second.contains("round:quote-check|q:0105@3"));
     assert!(!second.contains("@4"));
     std::fs::write(
-        root.join("specs/999-x/arbiter.jsonl"),
+        root.join("specs/open/features/999-x/arbiter.jsonl"),
         "{\"trigger\": \"round:quote-check|q:0105@3\", \"ruling\": \"continue\"}\n",
     )
     .unwrap();
@@ -626,10 +626,10 @@ fn a_record_round_follows_its_unit_across_features() {
     let prompt = format!("Run your check on the bundle {}", manifest.display());
     assert_eq!(record_round(&root, &prompt, "r1", 1000.0), "");
     assert_eq!(record_round(&root, &prompt, "r2", 1001.0), "");
-    std::fs::create_dir_all(root.join("specs/998-y")).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/998-y")).unwrap();
     std::fs::write(
         root.join(".tooling/feature.json"),
-        r#"{"feature_directory": "specs/998-y"}"#,
+        r#"{"feature_directory": "specs/open/features/998-y"}"#,
     )
     .unwrap();
     let third = record_round(&root, &prompt, "r3", 1002.0);
@@ -648,7 +648,7 @@ fn a_record_round_follows_its_unit_across_features() {
     let named = ["round:record-format|q:0097@3".to_owned()];
     assert_eq!(crate::checks::arbiter::batch_triggers(&root, &named), named);
     std::fs::write(
-        root.join("specs/999-x/arbiter.jsonl"),
+        root.join("specs/open/features/999-x/arbiter.jsonl"),
         "{\"trigger\": \"round:record-format|q:0097@3\", \"ruling\": \"continue\"}\n",
     )
     .unwrap();
@@ -739,9 +739,9 @@ fn a_later_batch_whose_moves_left_the_page_alone_keeps_the_count() {
         "<p>Rowhouses ran about 80 to 300 ft long, past 145 ft at Matsusaka.</p>",
     );
     for n in 0..8 {
-        we_land(&root, &format!("specs/999-x/n{n}.md"), "x\n");
+        we_land(&root, &format!("specs/open/features/999-x/n{n}.md"), "x\n");
     }
-    they_land(&root, "specs/453-z/spec.md", "theirs\n");
+    they_land(&root, "specs/open/features/453-z/spec.md", "theirs\n");
     let third = answered_round(&root, &prompt, "r3", 1002.0);
     // the round's own edits landing, and moves elsewhere, are no new cause: round 3 is held
     assert!(third.contains("round 3 of `record-format` on q:0097 passes its cap of 2"));
@@ -754,7 +754,7 @@ fn a_later_batch_whose_page_another_session_moved_starts_a_fresh_count() {
     let prompt = whole_page_prompt(&root);
     assert_eq!(answered_round(&root, &prompt, "r1", 1000.0), "");
     assert_eq!(answered_round(&root, &prompt, "r2", 1001.0), "");
-    we_land(&root, "specs/999-x/n.md", "x\n");
+    we_land(&root, "specs/open/features/999-x/n.md", "x\n");
     they_land(
         &root,
         "research/questions/0097-staff-rowhouses.notes.html",
@@ -780,7 +780,7 @@ fn a_bash_call_is_placed_where_its_command_lands() {
     let (c, t) = (clone.display(), tree.display());
     let bash = |cmd: String| json!({"cwd": c.to_string(), "tool_name": "Bash", "tool_input": {"command": cmd}});
     for cmd in [
-        format!("cd {t} && sed -i s/a/b/ specs/900-a/plan.md"),
+        format!("cd {t} && sed -i s/a/b/ specs/open/features/900-a/plan.md"),
         format!("cd {t} && make task-add F=900 TITLE=x"),
         format!("git -C {t} add -A"),
         format!("make -C {t} decide"),
@@ -792,7 +792,7 @@ fn a_bash_call_is_placed_where_its_command_lands() {
         assert_eq!(got, want, "{cmd}");
     }
     for cmd in [
-        "sed -i s/a/b/ specs/900-a/plan.md".to_owned(),
+        "sed -i s/a/b/ specs/open/features/900-a/plan.md".to_owned(),
         "ls /x".to_owned(),
         // a command that lands in no tree stays in its cwd's
         "cd /proc && ls".to_owned(),
@@ -900,9 +900,9 @@ fn a_wave_s_cascade_question_runs_one_diff_and_none_under_the_state_s_lock() {
 fn an_arbiter_dispatch_on_another_feature_s_ruled_trigger_is_refused_and_its_owed_row_cleared() {
     let (root, _) = setup("t321-ruled");
     let trigger = "round:spec-fidelity|plan:998-y#T06@4";
-    std::fs::create_dir_all(root.join("specs/998-y")).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features/998-y")).unwrap();
     std::fs::write(
-        root.join("specs/998-y/arbiter.jsonl"),
+        root.join("specs/open/features/998-y/arbiter.jsonl"),
         format!("{}\n", json!({"trigger": trigger, "ruling": "accept"})),
     )
     .unwrap();

@@ -37,20 +37,24 @@ fn only_another_task_is_waited_on() {
 fn the_wait_is_written_in_the_file_staging_holds() {
     let (_dir, root) = layout_world("queue-waits-on");
     let p = crate::builder_tree::pool(&root).unwrap();
-    let was = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let was = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
     let more = format!("{was}- [ ] T10 the first\n- [ ] T12 a line alone\n");
-    put(&root, "specs/9001-x/tasks.md", &more);
-    let at = "specs/9001-x/tasks/F9001.T11.md";
-    let own = "---\nid: F9001.T11\ntitle: the second\n---\n\nWhy.\n";
+    put(&root, "specs/open/features/9001-x/tasks.md", &more);
+    let at = "specs/open/features/9001-x/tasks/F9001.T11.md";
+    let own = "---\nid: F9001.T11\ntitle: the second\ntype: Lane\n---\n\nWhy.\n";
     put(&root, at, own);
     let alone = "specs/open/standalone-tasks/S5.md";
-    put(&root, alone, "---\nid: S5\ntitle: alone\n---\n\nWhy.\n");
+    put(
+        &root,
+        alone,
+        "---\nid: S5\ntitle: alone\ntype: Lane\n---\n\nWhy.\n",
+    );
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "filed"]);
     let mine = tasks(&["T11"]);
     let ask = |key: &str, on: &str| written(&p, (key, &mine), on, "HEAD");
     let w = ask("9001", "T10").unwrap();
-    let text = own.replace("second\n", "second\nwaits-on: F9001.T10\n");
+    let text = own.replace("Lane\n", "Lane\nwaits-on: F9001.T10\n");
     assert_eq!(w.files, [(at.to_owned(), text.clone())]);
     assert_eq!((w.on.as_str(), w.said.as_str()), ("T10", at));
     let far = ask("9001", "standalone:S5").unwrap();

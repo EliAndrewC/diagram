@@ -80,15 +80,19 @@ fn the_stall_reading_keeps_the_session_s_reading() {
 fn the_open_task_test_reads_once_a_call_and_its_number_alone() {
     use super::super::stalls::{in_progress, Reads};
     let (_dir, c, _tr) = world("kept-progress", "no");
-    std::fs::create_dir_all(c.join("specs/999-y")).unwrap();
-    std::fs::write(c.join("specs/999-y/tasks.md"), "- [ ] T01 other\n").unwrap();
+    std::fs::create_dir_all(c.join("specs/open/features/999-y")).unwrap();
+    std::fs::write(
+        c.join("specs/open/features/999-y/tasks.md"),
+        "- [ ] T01 other\n",
+    )
+    .unwrap();
     let ids = ["T02".to_owned()];
     let mut reads = Reads::default();
     assert!(in_progress(&c, "385", &ids, &mut reads));
     let read: Vec<&String> = reads.features.keys().collect();
     assert_eq!(read, ["385"]);
     std::fs::remove_file(super::common(&c).join("task-starts.jsonl")).unwrap();
-    std::fs::remove_file(c.join("specs/385-x/tasks.md")).unwrap();
+    std::fs::remove_file(c.join("specs/open/features/385-x/tasks.md")).unwrap();
     assert!(in_progress(&c, "385", &ids, &mut reads), "read once");
     assert!(
         !in_progress(&c, "385", &ids, &mut Reads::default()),

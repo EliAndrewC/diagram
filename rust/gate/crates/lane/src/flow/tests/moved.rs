@@ -17,7 +17,9 @@ use l7r_text::builder_pool;
 use super::{handed, World, DEVELOP, SPEC, STAGING, WORK};
 
 // The successor, its own one task open.
-const TO: &str = "specs/901-flow-2";
+const TO: &str = "specs/open/features/901-flow-2";
+// Where the move leaves 900, its last open task gone from it.
+const CLOSED: &str = "specs/closed/features/900-flow";
 const TO_TASKS: &str = "# Tasks - feature 901, the flow's successor\n\n## Tasks\n\n\
 - [ ] T01 [kind: mechanism/tooling] the successor's own task\n      research: rendering\n";
 
@@ -87,7 +89,7 @@ fn moved_onto_staging(w: &World, removed: bool) -> (String, String, String) {
         l7r_gate_task_add::task_add::task_move::cli(&["900".to_owned(), "901".to_owned()], &moving);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     if removed {
-        std::fs::remove_dir_all(moving.join(SPEC)).unwrap();
+        std::fs::remove_dir_all(moving.join(CLOSED)).unwrap();
     }
     git(&moving, &["add", "-A"]);
     git(
@@ -136,12 +138,13 @@ fn moved_box(w: &World, removed: bool) -> (String, String, String) {
         line.contains(&format!("- [ ] {task} (moved from 900 T01)")),
         "{line}"
     );
-    assert_eq!(w.tree.join(SPEC).exists(), !removed);
+    assert!(!w.tree.join(SPEC).exists());
+    assert_eq!(w.tree.join(CLOSED).exists(), !removed);
     (feature, task, before)
 }
 
 // 900's own file of a task, reviewed as [`PLAN`] is.
-const FILE: &str = "---\nid: F900.T07\ntitle: a task of one file\nkind: mechanism/tooling\nwaits-on: F900.T01\n---\n\nReviewed before the move.\n";
+const FILE: &str = "---\nid: F900.T07\ntitle: a task of one file\ntype: Lane\nkind: mechanism/tooling\nwaits-on: F900.T01\n---\n\nReviewed before the move.\n";
 
 // The push's plan gate over what `tree` holds since `before`: no task held for its review.
 fn gate_passes(tree: &Path, before: &str) {
@@ -224,7 +227,11 @@ fn a_move_that_keeps_the_closing_feature_s_directory_passes_the_push_s_plan_gate
         text.contains(&format!("waits-on: F901.{first}\nmoved-from: F900.T07\n")),
         "{text}"
     );
-    assert!(w.tree.join(SPEC).join("tasks/closed/F900.T07.md").is_file());
+    assert!(w
+        .tree
+        .join(CLOSED)
+        .join("tasks/closed/F900.T07.md")
+        .is_file());
 }
 
 // A task built under its old reference and moved with its box still open (493 T34, built as 477 T622): its builder finds `staging` holding
@@ -270,7 +277,7 @@ fn one_task_moved_out_and_back_is_filed_whole() {
     let w = World::new("flow-moved-one");
     let c = &w.coordinator;
     put(c, &format!("{SPEC}/tasks/F900.T07.md"), FILE);
-    let waits = "---\nid: S1\ntitle: one\nkind: local/tooling\nwaits-on: F900.T07\n---\n\nWhy.\n";
+    let waits = "---\nid: S1\ntitle: one\ntype: Lane\nkind: local/tooling\nwaits-on: F900.T07\n---\n\nWhy.\n";
     put(c, "specs/open/standalone-tasks/S1.md", waits);
     git(c, &["add", "-A"]);
     let filed = |said: Reply| {

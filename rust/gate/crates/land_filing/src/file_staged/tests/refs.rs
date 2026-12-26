@@ -9,8 +9,8 @@ use super::{with_task, World, STAGED, TASKS_MD};
 
 // A path under `specs/` an ident's own files name, and its why.md naming it: the one way a filing of `specs/` alone moves an ident's
 // references (its `names`), a spec file naming the ident adding none.
-const SAID: &str = "specs/451-x/said.md";
-const WHY: &str = "His words: specs/451-x/said.md.\n";
+const SAID: &str = "specs/open/features/451-x/said.md";
+const WHY: &str = "His words: specs/open/features/451-x/said.md.\n";
 
 #[test]
 fn a_filing_that_moves_an_ident_s_refs_commits_them_regenerated_with_it() {
@@ -29,13 +29,20 @@ fn a_filing_that_moves_an_ident_s_refs_commits_them_regenerated_with_it() {
     has(&said.stdout, "2 commit(s) of the clone");
     assert_eq!(w.rev(STAGING), w.rev("HEAD"));
     let stored = git(&w.root, &["show", "HEAD:docs/process/HELD_RULE/refs.json"]);
-    assert!(stored.contains("\"specs/451-x/said.md\""), "{stored}");
+    assert!(
+        stored.contains("\"specs/open/features/451-x/said.md\""),
+        "{stored}"
+    );
     // a filing that moves none, its new spec file naming the ident, commits none
-    put(&w.root, "specs/451-x/new.md", "under HELD_RULE\n");
+    put(
+        &w.root,
+        "specs/open/features/451-x/new.md",
+        "under HELD_RULE\n",
+    );
     let said = file(
         &w.root,
         "451: a note filed",
-        &["specs/451-x/new.md".to_owned()],
+        &["specs/open/features/451-x/new.md".to_owned()],
         None,
     );
     assert!(!said.stdout.contains("regenerated"), "{}", said.stdout);
@@ -67,14 +74,21 @@ fn the_handout_s_filing_of_the_clone_s_head_commits_the_refs_it_moved_and_leaves
             &format!("{STAGING}:docs/process/HELD_RULE/refs.json"),
         ],
     );
-    assert!(stored.contains("\"specs/451-x/said.md\""), "{stored}");
+    assert!(
+        stored.contains("\"specs/open/features/451-x/said.md\""),
+        "{stored}"
+    );
     // the clone untouched: its HEAD, and no refs.json written in it
     assert_eq!(w.rev("HEAD"), head);
     assert!(!w.root.join("docs/process/HELD_RULE/refs.json").exists());
     // once filed, nothing to file, and a filing that moves none commits none
     let said = file_from(&w.tool, &head);
     has(&said.stdout, "nothing to file");
-    put(&w.root, "specs/451-x/new.md", "under HELD_RULE\n");
+    put(
+        &w.root,
+        "specs/open/features/451-x/new.md",
+        "under HELD_RULE\n",
+    );
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "a note"]);
     let said = file_from(&w.tool, &w.rev("HEAD"));
@@ -132,7 +146,10 @@ fn a_draft_in_the_clone_never_enters_the_refs_json_a_filing_commits() {
     // every ident's refs reached staging current with the filing, written from a clean checkout of HEAD, so neither draft is
     // in them - and staging's own check finds none stale
     for name in ["HELD_RULE", "NAMING_RULE", "CLEAN_RULE"] {
-        assert!(stored(name).contains("\"specs/451-x/said.md\""), "{name}");
+        assert!(
+            stored(name).contains("\"specs/open/features/451-x/said.md\""),
+            "{name}"
+        );
     }
     assert!(!stored("HELD_RULE").contains("461 T77"));
     assert!(!stored("NAMING_RULE").contains("docs/draft-tool.md"));

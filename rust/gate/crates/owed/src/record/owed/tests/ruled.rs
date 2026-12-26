@@ -24,7 +24,11 @@ fn ruled(root: &std::path::Path, rows: &[(&str, &str, &str, &str, f64)]) {
         );
         noted.push('\n');
     }
-    put(root, &format!("specs/{FEATURE}/arbiter.jsonl"), &own);
+    put(
+        root,
+        &format!("specs/open/features/{FEATURE}/arbiter.jsonl"),
+        &own,
+    );
     put(root, ".git/arbiter-ruled.jsonl", &noted);
 }
 
@@ -166,10 +170,11 @@ fn a_unit_edited_since_its_ruling_stays_owed() {
         &root,
         &[("round:record-format|q:0094@3", "round", "accept", "", 2.0e9)],
     );
-    let own = std::fs::read_to_string(root.join("specs/487-money/arbiter.jsonl")).unwrap();
+    let own =
+        std::fs::read_to_string(root.join("specs/open/features/487-money/arbiter.jsonl")).unwrap();
     put(
         &root,
-        "specs/487-money/arbiter.jsonl",
+        "specs/open/features/487-money/arbiter.jsonl",
         &own.replace(FUTURE, "1990-01-01T00:00:00Z"),
     );
     let out = run(&root, &["--ruled-since", "1000"]);

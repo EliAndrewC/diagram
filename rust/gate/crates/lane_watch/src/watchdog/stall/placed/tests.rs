@@ -7,7 +7,7 @@ use super::{by, names, placings};
 // A tree whose feature 9501 holds open task T01 naming check-3479, a ticked T02 naming check-3470, a ruling on
 // `ask:check-3479-frozen` and an unruled ask on `ask:check-3477-red`.
 fn tree(t: &TempDir) -> std::path::PathBuf {
-    let d = t.path().join("specs/9501-lane-followups");
+    let d = t.path().join("specs/open/features/9501-lane-followups");
     std::fs::create_dir_all(&d).unwrap();
     let tasks = "# Tasks\n\n- [ ] T01 promotion's hooks-changed reds check-3479 do not reproduce\n      research: none\n\
                  - [x] T02 check-3470's red placed\n";
@@ -36,7 +36,8 @@ fn a_standalone_task_and_a_ruling_filed_with_them_place_a_red() {
     let t = TempDir::new("lane-watchdog-placed-alone");
     let home = t.path().join("specs/open/standalone-tasks");
     std::fs::create_dir_all(&home).unwrap();
-    let task = "---\nid: S7\ntitle: check-3481's red does not come again\n---\n\ntext\n";
+    let task =
+        "---\nid: S7\ntitle: check-3481's red does not come again\ntype: Lane\n---\n\ntext\n";
     std::fs::write(home.join("S7.md"), task).unwrap();
     let ruled = r#"{"trigger": "ask:check-3482-frozen", "kind": "ask", "ruling": "accept"}"#;
     std::fs::write(home.join("arbiter.jsonl"), ruled).unwrap();

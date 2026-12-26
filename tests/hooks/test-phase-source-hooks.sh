@@ -15,14 +15,14 @@ ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 R="$T/repo"
 git init -q "$R"
-mkdir -p "$R/specs/444-x" "$R/l7r/diagram/hamletgen/water" "$R/l7r/diagram/settlement"
-printf -- '- [ ] T16 phase: field - rebuilt\n      phase: field\n' > "$R/specs/444-x/tasks.md"
+mkdir -p "$R/specs/open/features/444-x" "$R/l7r/diagram/hamletgen/water" "$R/l7r/diagram/settlement"
+printf -- '- [ ] T16 phase: field - rebuilt\n      phase: field\n' > "$R/specs/open/features/444-x/tasks.md"
 echo "def stage_field(): pass" > "$R/l7r/diagram/hamletgen/water/fields.py"
 echo "x = 1" > "$R/l7r/diagram/settlement/other.py"
 hold() { # hold [allow json] [derivation] - the state make task-start writes
-  printf '{"feature":"444-x","task":"T16","phase":"field","derivation":"%s","files":["l7r/diagram/hamletgen/water/fields.py"],"allow":[%s]}\n' "${2-specs/444-x/derivations/T16-field.md}" "${1:-}" > "$R/.git/phase-sources.json"
+  printf '{"feature":"444-x","task":"T16","phase":"field","derivation":"%s","files":["l7r/diagram/hamletgen/water/fields.py"],"allow":[%s]}\n' "${2-specs/open/features/444-x/derivations/T16-field.md}" "${1:-}" > "$R/.git/phase-sources.json"
 }
-mkdir -p "$R/specs/444-x/derivations"; echo "the derivation" > "$R/specs/444-x/derivations/T16-field.md"
+mkdir -p "$R/specs/open/features/444-x/derivations"; echo "the derivation" > "$R/specs/open/features/444-x/derivations/T16-field.md"
 export PHASE_SOURCE_GLOB="$R/.git/phase-sources.json"
 call() { # call <tool> <json tool_input> [cwd] -> rc in $T/rc
   jq -nc '{"session_id":"t-ps","tool_name":$ARGS.positional[0],"tool_use_id":"now","cwd":$ARGS.positional[2],"tool_input":($ARGS.positional[1]|fromjson)}' --args -- "$1" "$2" "${3:-$R}" \
@@ -34,7 +34,7 @@ hold
 echo "1. a read of the stage's old code is refused, with the derivation to write from"
 call Read "{\"file_path\":\"$R/l7r/diagram/hamletgen/water/fields.py\"}"
 [ "$(rc)" -eq 2 ] && ok "the Read tool on a held file" || no "allowed" "(rc=$(rc))"
-grep -q 'Write it from:  specs/444-x/derivations/T16-field.md' "$T/err" && ok "...the message names the derivation the task recorded" || no "not the recorded derivation in the message"
+grep -q 'Write it from:  specs/open/features/444-x/derivations/T16-field.md' "$T/err" && ok "...the message names the derivation the task recorded" || no "not the recorded derivation in the message"
 grep -q 'make phase-read FILE=' "$T/err" && ok "...and the way to open one file" || no "no escape route in the message"
 call Bash '{"command":"sed -n 1,80p l7r/diagram/hamletgen/water/fields.py"}'
 [ "$(rc)" -eq 2 ] && ok "sed on a held file, relative to the checkout" || no "allowed" "(rc=$(rc))"
@@ -101,7 +101,7 @@ call Read "{\"file_path\":\"$R/l7r/diagram/hamletgen/water/fields.py\"}"
 hold '{"file":"l7r/diagram/hamletgen/water/fields.py","until":"2000-01-01T00:00:00Z","why":"long expired"}'
 call Read "{\"file_path\":\"$R/l7r/diagram/hamletgen/water/fields.py\"}"
 [ "$(rc)" -eq 2 ] && ok "an expired allowance holds again" || no "allowed" "(rc=$(rc))"
-sed -i 's/^- \[ \] T16/- [x] T16/' "$R/specs/444-x/tasks.md"
+sed -i 's/^- \[ \] T16/- [x] T16/' "$R/specs/open/features/444-x/tasks.md"
 call Read "{\"file_path\":\"$R/l7r/diagram/hamletgen/water/fields.py\"}"
 [ "$(rc)" -eq 0 ] && ok "a ticked task holds nothing" || no "refused" "(rc=$(rc))"
 rm -f "$R/.git/phase-sources.json"

@@ -564,14 +564,14 @@ pub(super) fn filed(
 mod moved_tests {
     use super::Specs;
 
-    // A word names its feature by name or number, whether its directory stands in `specs/` or in a folder of open or closed
+    // A word names its feature by name or number, whether its directory stands in the folder of open or of closed
     // features; a word that matches none or several names nothing.
     // Asserts HOOK_EVENTS_LOGGED.own_task_filed.
     #[test]
     fn a_word_names_its_feature_in_either_layout() {
         let d = l7r_os::tempdir::TempDir::new("filed-specs-moved");
         for f in [
-            "451-a",
+            "open/features/451-a",
             "open/features/498-b",
             "closed/features/498-c",
             "closed/features/12-d",

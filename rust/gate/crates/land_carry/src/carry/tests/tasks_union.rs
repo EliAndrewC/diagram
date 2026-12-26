@@ -8,8 +8,8 @@ const BASE: &str = "- [ ] T1 one\n- [ ] T2 two\n";
 
 #[test]
 fn a_tasks_md_is_merged_as_its_sides_union() {
-    assert!(tasks_md("specs/468-x/tasks.md"));
-    assert!(!tasks_md("specs/468-x/plan.md"));
+    assert!(tasks_md("specs/open/features/468-x/tasks.md"));
+    assert!(!tasks_md("specs/open/features/468-x/plan.md"));
     let dir = l7r_os::tempdir::TempDir::new("l7r-land-union");
     let root = dir.path();
     let ours = "- [ ] T1 one\n- [ ] T3 three\n";

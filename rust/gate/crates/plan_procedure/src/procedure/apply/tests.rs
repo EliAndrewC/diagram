@@ -120,7 +120,7 @@ fn procedure_apply_names_the_code_file_a_finding_s_citation_goes_in() {
         "rust/b/src/two/twin.rs",
         "docs/settings/knobs.json",
         "docs/process/OTHER/CLAUDE.md",
-        "specs/1-x/spec.md",
+        "specs/open/features/1-x/spec.md",
     ];
     for f in files {
         let path = root.join(f);

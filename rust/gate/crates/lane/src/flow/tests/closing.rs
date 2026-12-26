@@ -123,7 +123,7 @@ fn taken(w: &World, task: &str) {
 fn a_standalone_conversion_is_closed_out_by_a_standalone_task() {
     const CONVERSION: &str = "specs/open/standalone-tasks/S3.md";
     let w = World::new("flow-standalone-closing");
-    let text = "---\nid: S3\ntitle: convert `X_Y`\nkind: docs/tooling\nprocedure: process-decision-conversion\nresearch: rendering\n---\n";
+    let text = "---\nid: S3\ntitle: convert `X_Y`\ntype: Lane\nkind: docs/tooling\nprocedure: process-decision-conversion\nresearch: rendering\n---\n";
     let procedures = ["process-decision-conversion", "close-out"]
         .map(|name| format!("docs/process/procedures/{name}.md"));
     let [first, second] = procedures.each_ref().map(String::as_str);

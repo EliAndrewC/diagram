@@ -12,7 +12,7 @@ use crate::held::{asked, repo};
 
 mod e2e;
 
-const FEATURE: &str = "specs/461-x";
+const FEATURE: &str = "specs/open/features/461-x";
 
 // Each task in `ticks` folded into its own part on the branch checked out, with `files` beside them, committed.
 fn tick(root: &Path, ticks: &[&str], files: &[(&str, &str)]) {
@@ -61,7 +61,7 @@ fn a_merge_stopped_on_the_archive_alone_is_finished_and_committed() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stderr
-            .contains("specs/461-x/archive/index.json (the archive's merge")
+            .contains("specs/open/features/461-x/archive/index.json (the archive's merge")
             && said
                 .stderr
                 .contains("tasks-done/002-T92-T92.md -> tasks-done/004-T92-T92.md"),
@@ -110,7 +110,7 @@ fn a_merge_stopped_on_another_file_too_is_left_with_that_file_named() {
 #[test]
 fn a_merge_stopped_on_the_unarchived_done_files_is_finished_and_committed() {
     let (_dir, root) = repo("merge-done-files");
-    let d = "specs/465-x";
+    let d = "specs/open/features/465-x";
     let done = |ts: &[&str]| {
         let boxes = ts.iter().fold(String::new(), |mut s, t| {
             let _ = writeln!(s, "- [x] {t} ticked");
@@ -146,7 +146,7 @@ fn a_merge_stopped_on_the_unarchived_done_files_is_finished_and_committed() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stderr
-            .contains("specs/465-x/tasks-done.md (the done files' merge"),
+            .contains("specs/open/features/465-x/tasks-done.md (the done files' merge"),
         "{}",
         said.stderr
     );
@@ -166,7 +166,7 @@ fn a_merge_stopped_on_the_unarchived_done_files_is_finished_and_committed() {
 #[test]
 fn a_merge_stopped_on_a_plan_whose_section_main_archived_is_finished_by_section() {
     let (_dir, root) = repo("merge-plan-archived");
-    let plan = "specs/477-x/plan.md";
+    let plan = "specs/open/features/477-x/plan.md";
     let stub = |t: &str| format!("### {t} (<why>)\n\n- **Approach**: <what changes>.\n\n");
     let head = "# 477-x plan\n\nThe opening.\n\n### T136 (why)\n\n- T136's.\n\n<!-- plan-archive: T137 to T137 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->\n\n";
     let marker = "<!-- plan-archive: T139 to T139 moved to plan-done.md, 2026-12-07 (feature 375 FR-044) -->\n";
@@ -188,7 +188,8 @@ fn a_merge_stopped_on_a_plan_whose_section_main_archived_is_finished_by_section(
     let said = cli(&root);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
-        said.stderr.contains("specs/477-x/plan.md (by section"),
+        said.stderr
+            .contains("specs/open/features/477-x/plan.md (by section"),
         "{}",
         said.stderr
     );
@@ -204,7 +205,7 @@ fn a_merge_stopped_on_a_plan_whose_section_main_archived_is_finished_by_section(
 #[test]
 fn a_plan_both_sides_changed_in_one_section_is_left_with_the_rules_why() {
     let (_dir, root) = repo("merge-plan-both");
-    let plan = "specs/477-x/plan.md";
+    let plan = "specs/open/features/477-x/plan.md";
     let commit = |root: &Path, body: &str| {
         put(root, plan, &format!("# plan\n\n### T1 (why)\n\n- {body}\n"));
         git(root, &["add", "-A"]);
@@ -221,7 +222,7 @@ fn a_plan_both_sides_changed_in_one_section_is_left_with_the_rules_why() {
     let said = cli(&root);
     assert_eq!(said.code, 1);
     assert!(
-        said.stderr.contains("left to the merge's own resolution: specs/477-x/plan.md (both sides changed the section `### T1 (why)`"),
+        said.stderr.contains("left to the merge's own resolution: specs/open/features/477-x/plan.md (both sides changed the section `### T1 (why)`"),
         "{}",
         said.stderr
     );
@@ -235,7 +236,7 @@ fn a_plan_both_sides_changed_in_one_section_is_left_with_the_rules_why() {
 #[test]
 fn a_plan_one_side_removed_is_left_to_the_merge() {
     let (_dir, root) = repo("merge-plan-gone");
-    let plan = "specs/477-x/plan.md";
+    let plan = "specs/open/features/477-x/plan.md";
     put(&root, plan, "# plan\n\n### T1 (why)\n\n- stub\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the plan"]);
@@ -252,7 +253,7 @@ fn a_plan_one_side_removed_is_left_to_the_merge() {
     assert_eq!(said.code, 1);
     assert!(
         said.stderr
-            .ends_with("left to the merge's own resolution: specs/477-x/plan.md\n"),
+            .ends_with("left to the merge's own resolution: specs/open/features/477-x/plan.md\n"),
         "{}",
         said.stderr
     );
@@ -263,8 +264,8 @@ fn a_plan_one_side_removed_is_left_to_the_merge() {
 #[test]
 fn a_plan_section_one_side_archived_and_main_edited_is_archived_with_mains_words() {
     let (_dir, root) = repo("merge-plan-archived-edited");
-    let plan = "specs/477-x/plan.md";
-    let part = "specs/477-x/archive/plan-done/001-T2-T2.md";
+    let plan = "specs/open/features/477-x/plan.md";
+    let part = "specs/open/features/477-x/archive/plan-done/001-T2-T2.md";
     let head = "# plan\n\n### T1 (a)\n\none\n\n";
     put(&root, plan, &format!("{head}### T2 (b)\n\ntwo\n"));
     git(&root, &["add", "-A"]);

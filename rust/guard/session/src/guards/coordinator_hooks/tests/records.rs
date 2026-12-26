@@ -10,7 +10,7 @@ use super::{bash, edit, refused, world};
 fn the_sessions_own_records_and_trial_figures_pass_bare() {
     let (_dir, clone) = world("records");
     for own in [
-        "specs/485-x/request.md",
+        "specs/open/features/485-x/request.md",
         "docs/process/audits/citation-trials.md",
         "docs/process/audits/citation-trials/500-T58.md",
         "docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md",
@@ -21,12 +21,16 @@ fn the_sessions_own_records_and_trial_figures_pass_bare() {
             "{own}"
         );
     }
-    assert!(bash(&clone, "sed -i 's/one/two/' specs/485-x/tasks.md").is_empty());
+    assert!(bash(
+        &clone,
+        "sed -i 's/one/two/' specs/open/features/485-x/tasks.md"
+    )
+    .is_empty());
     for other in [
         "docs/process/audits/other-trials.tsv",
         "docs/records/measurements/2026-12-15/other/results.json",
-        "specs/485-x/gm-review.jsonl",
-        "specs/495-x/arbiter.jsonl",
+        "specs/open/features/485-x/gm-review.jsonl",
+        "specs/open/features/495-x/arbiter.jsonl",
     ] {
         let got = edit(&clone, other);
         assert!(

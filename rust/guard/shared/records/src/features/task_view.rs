@@ -61,7 +61,7 @@ pub fn of_dir(d: &Path) -> Vec<Listed> {
     let home = Feature {
         name: py_name(d),
         path,
-        folder: None,
+        folder: Folder::Open, // read by nothing here: the path says where it stands
     };
     listed(At::Tree(&root), Some(&home)).unwrap_or_default()
 }
@@ -96,7 +96,7 @@ pub fn of_revision(dir: &Path, rev: &str, homes: &[&str]) -> Vec<Vec<Listed>> {
         .map(|home| Feature {
             name: home.rsplit('/').next().unwrap_or_default().to_owned(),
             path: format!("{}/{home}", lookup::SPECS),
-            folder: None,
+            folder: Folder::Open, // read by nothing here either
         })
         .collect();
     listed_at(dir, rev, &homes)
@@ -213,8 +213,8 @@ pub fn open_new(d: &Path, own: &str, title: &str, or_type: &str) -> Result<PathB
     };
     let path = dir.join(format!("{id}.md"));
     let said = |why: String| format!("{}: {why}", path.display());
-    let (root, rel) = place_of(d);
-    let work = if work_type::owed_at(At::Tree(&root), &rel).map_err(said)? {
+    let (_, rel) = place_of(d);
+    let work = if work_type::owed_at(&rel) {
         Some(work_type::of(title)).filter(|t| !t.is_empty())
     } else {
         Some(String::new())

@@ -100,8 +100,12 @@ fn no_pick_is_offered_while_every_take_is_refused_for_the_clone_s_own_commits() 
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
-    put(&repo, "specs/451-x/tasks.md", "- [ ] T3 open\n");
-    put(&repo, "specs/451-x/spec.md", OPEN_SPEC);
+    put(
+        &repo,
+        "specs/open/features/451-x/tasks.md",
+        "- [ ] T3 open\n",
+    );
+    put(&repo, "specs/open/features/451-x/spec.md", OPEN_SPEC);
     git(&repo, &["add", "-A"]);
     git(
         &repo,
@@ -151,10 +155,10 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     git(&repo, &["init", "-q", "-b", "staging"]);
     put(
         &repo,
-        "specs/451-x/tasks.md",
+        "specs/open/features/451-x/tasks.md",
         "- [ ] T3 open\n- [ ] T5 held\n",
     );
-    put(&repo, "specs/451-x/spec.md", OPEN_SPEC);
+    put(&repo, "specs/open/features/451-x/spec.md", OPEN_SPEC);
     git(&repo, &["add", "-A"]);
     let id = [
         "-c",
@@ -245,12 +249,12 @@ fn at_a_full_count_a_free_tree_is_offered_only_what_passes_it() {
     git(&repo, &["init", "-q", "-b", "staging"]);
     put(
         &repo,
-        "specs/451-x/tasks.md",
+        "specs/open/features/451-x/tasks.md",
         "- [ ] T3 rust/guard\n- [ ] T4 the round arbiter's fix (ask:x-stuck)\n- [ ] T5 held\n",
     );
-    put(&repo, "specs/451-x/spec.md", OPEN_SPEC);
+    put(&repo, "specs/open/features/451-x/spec.md", OPEN_SPEC);
     let commit = |fix: &str| {
-        put(&repo, "specs/451-x/arbiter.jsonl", fix);
+        put(&repo, "specs/open/features/451-x/arbiter.jsonl", fix);
         git(&repo, &["add", "-A"]);
         let id = ["-c", "user.name=t", "-c", "user.email=t@t"];
         git(&repo, &[&id[..], &["commit", "-qm", "tasks"]].concat());
@@ -292,10 +296,10 @@ fn a_free_tree_is_offered_no_pick_the_brief_refuses_as_built() {
     git(&repo, &["init", "-q", "-b", "staging"]);
     put(
         &repo,
-        "specs/451-x/tasks.md",
+        "specs/open/features/451-x/tasks.md",
         "- [ ] T3 red on key ff8983905809d86d; bundle it\n- [ ] T4 open\n",
     );
-    put(&repo, "specs/451-x/spec.md", OPEN_SPEC);
+    put(&repo, "specs/open/features/451-x/spec.md", OPEN_SPEC);
     git(&repo, &["add", "-A"]);
     let id = [
         "-c",
@@ -461,8 +465,8 @@ fn a_research_pick_is_passed_over_unnamed_in_the_escape_and_a_documentation_one_
     set(&repo, RUN_DISPATCH, "runner", by).unwrap();
     let common = repo.join(".git");
     let commit = |tasks: &str| {
-        put(&repo, "specs/451-x/tasks.md", tasks);
-        put(&repo, "specs/451-x/spec.md", OPEN_SPEC);
+        put(&repo, "specs/open/features/451-x/tasks.md", tasks);
+        put(&repo, "specs/open/features/451-x/spec.md", OPEN_SPEC);
         git(&repo, &["add", "-A"]);
         let id = ["-c", "user.name=t", "-c", "user.email=t@t"];
         git(&repo, &[&id[..], &["commit", "-qm", "tasks"]].concat());
@@ -508,8 +512,8 @@ fn the_runner_s_kept_answer_ends_as_the_builder_count_moves() {
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
     let tasks = "- [ ] T3 open\n- [ ] T5 held\n";
-    put(&repo, "specs/451-x/tasks.md", tasks);
-    put(&repo, "specs/451-x/spec.md", OPEN_SPEC);
+    put(&repo, "specs/open/features/451-x/tasks.md", tasks);
+    put(&repo, "specs/open/features/451-x/spec.md", OPEN_SPEC);
     let common = repo.join(".git");
     let by = |why| l7r_lane::tiers::By {
         why,

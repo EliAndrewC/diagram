@@ -6,7 +6,7 @@ use l7r_gate_plan::plan::folded::{FOLDED, LATE};
 
 use super::{clear, commit, handed, handed_out, landed, pool, DONE};
 
-const AT: &str = "specs/9001-x/tasks.md";
+const AT: &str = "specs/open/features/9001-x/tasks.md";
 
 // The hand-in's commit holds its tick: T01 archived, and the late note `slip` kept open as a box of its own (`T01a`). Its mark kept it
 // from being archived, unbuilt, with T01. No open line names `gone`.
@@ -133,8 +133,8 @@ fn a_stop_with_no_held_file_resumes_from_its_scratch_commit() {
 #[test]
 fn a_late_note_in_a_task_s_own_file_is_unmarked_where_the_tree_held_it() {
     let (_dir, root, tree) = pool("hand-in-late-file");
-    let (list, own) = (AT, "specs/9001-x/tasks/F9001.T01.md");
-    let head = "---\nid: F9001.T01\ntitle: one\n---\n\n";
+    let (list, own) = (AT, "specs/open/features/9001-x/tasks/F9001.T01.md");
+    let head = "---\nid: F9001.T01\ntitle: one\ntype: Lane\n---\n\n";
     let seen = format!("{head}{FOLDED}a quote{LATE}b2 held T01]\n");
     commit(&root, "a note", &[(list, "- [ ] T02 two\n"), (own, &seen)]);
     handed_out(&root, &tree);
@@ -147,7 +147,10 @@ fn a_late_note_in_a_task_s_own_file_is_unmarked_where_the_tree_held_it() {
     let at = |rel: &str| {
         git(
             &root,
-            &["show", &format!("{DONE}:specs/9001-x/tasks/{rel}")],
+            &[
+                "show",
+                &format!("{DONE}:specs/open/features/9001-x/tasks/{rel}"),
+            ],
         )
     };
     let closed = at("closed/F9001.T01.md");

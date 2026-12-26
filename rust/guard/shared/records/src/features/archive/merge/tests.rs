@@ -10,7 +10,7 @@ use super::{feature_of, merged, rename, resolve, run, seq, spawn_failed, RULE};
 use crate::features::archive::{fold, INDEX, NOTE};
 use l7r_os::tempdir::TempDir;
 
-const D: &str = "specs/461-x";
+const D: &str = "specs/open/features/461-x";
 
 fn sh(root: &Path, args: &[&str]) -> (bool, String) {
     let said = l7r_os::testkit::git::run(&root.to_string_lossy(), args);
@@ -123,10 +123,13 @@ fn a_side_that_is_not_json_is_refused_and_a_path_of_no_archive_is_left() {
     let why = resolve(&root, &unmerged).unwrap_err();
     assert!(why.starts_with(&format!("{D}/{INDEX} (stage 2 is not JSON")));
     assert_eq!(
-        resolve(&root, &["specs/461-x/plan.md".to_owned()]),
+        resolve(&root, &["specs/open/features/461-x/plan.md".to_owned()]),
         Ok(Vec::new())
     );
-    assert_eq!(feature_of("specs/461-x/sub/archive/index.json"), None);
+    assert_eq!(
+        feature_of("specs/open/features/461-x/sub/archive/index.json"),
+        None
+    );
     assert_eq!(feature_of("other/461-x/archive/INDEX.md"), None);
     let moved = "specs/closed/features/461-x";
     let index = format!("{moved}/archive/index.json");

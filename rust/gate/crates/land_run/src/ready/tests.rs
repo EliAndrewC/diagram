@@ -63,8 +63,11 @@ fn started(fx: &Fx, tasks: &[&str]) {
 }
 
 fn land(fx: &Fx) -> Result<i32, String> {
-    fx.land
-        .land(&fx.root.join("specs/449-x"), &["T1".to_owned()], NOTE)
+    fx.land.land(
+        &fx.root.join("specs/open/features/449-x"),
+        &["T1".to_owned()],
+        NOTE,
+    )
 }
 
 // T1, started, CLEAR and its files its own, lands though T2, started after it, is open; and the push is told the ruling
@@ -82,7 +85,7 @@ fn a_ready_task_lands_beside_the_mark_s_task_and_the_push_is_told() {
     wrote(
         &fx,
         "T2",
-        "specs/449-x/plan.md",
+        "specs/open/features/449-x/plan.md",
         "2099-01-01T00:00:00Z",
         false,
     );
@@ -168,14 +171,17 @@ fn a_task_not_ready_stays_held_and_says_why() {
     started(&quiet, &["T1"]);
     assert!(quiet
         .land
-        .not_ready(&quiet.root.join("specs/449-x"), &["T1".to_owned()])
+        .not_ready(
+            &quiet.root.join("specs/open/features/449-x"),
+            &["T1".to_owned()]
+        )
         .unwrap()
         .is_empty());
     quiet
         .land
         .export_ready(
             &[Group::one(
-                &quiet.root.join("specs/449-x"),
+                &quiet.root.join("specs/open/features/449-x"),
                 &["T1".to_owned()],
             )],
             0,
@@ -192,7 +198,10 @@ fn a_task_not_ready_stays_held_and_says_why() {
     );
     let why = quiet
         .land
-        .not_ready(&quiet.root.join("specs/449-x"), &["T1".to_owned()])
+        .not_ready(
+            &quiet.root.join("specs/open/features/449-x"),
+            &["T1".to_owned()],
+        )
         .unwrap();
     assert_eq!(
         why,
@@ -212,7 +221,7 @@ fn the_push_asks_the_ruling_again_where_the_mark_moved_while_the_gate_ran() {
     // Asserts LANDING_TAKES_FINISHED_WORK.ready_beside.
     let fx = fx("ready-moved");
     started(&fx, &["T1"]);
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     let tasks = ["T1".to_owned()];
     *fx.answers.holding.borrow_mut() = HELD.to_owned();
     fx.land.export_ready(&[Group::one(&d, &tasks)], 0).unwrap();
@@ -226,7 +235,13 @@ fn the_push_asks_the_ruling_again_where_the_mark_moved_while_the_gate_ran() {
     let not = super::super::tests::fx("ready-moved-not");
     *not.answers.holding.borrow_mut() = HELD.to_owned();
     not.land
-        .export_ready(&[Group::one(&not.root.join("specs/449-x"), &tasks)], 0)
+        .export_ready(
+            &[Group::one(
+                &not.root.join("specs/open/features/449-x"),
+                &tasks,
+            )],
+            0,
+        )
         .unwrap();
     assert!(!not
         .land
@@ -354,7 +369,7 @@ fn a_file_whose_committed_hunks_are_the_landing_tasks_own_lands_beside_anothers_
             &(lines.join("\n") + "\n"),
         );
     };
-    let d = fx.root.join("specs/449-x");
+    let d = fx.root.join("specs/open/features/449-x");
     let ask = || fx.land.not_ready(&d, &["T1".to_owned()]).unwrap();
     log(&[
         edit("T1", &["help: T1's line"], &[]),

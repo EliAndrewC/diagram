@@ -7,7 +7,7 @@ use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
 const ROWS: &str = "docs/settings/md-size-baseline.jsonl";
-const DEAD: &str = "md-size: docs/settings/md-size-baseline.jsonl names specs/476-a/plan-done.md, no file - a moved file's row takes its new path, a removed file's row goes.";
+const DEAD: &str = "md-size: docs/settings/md-size-baseline.jsonl names specs/open/features/476-a/plan-done.md, no file - a moved file's row takes its new path, a removed file's row goes.";
 const OTHER: &str = "check-x: docs/a.md: refused here";
 
 // `said` read beside one change writing `files`, whose commit adds `adds` to each file asked.
@@ -29,10 +29,16 @@ fn read_of(said: &[&str], files: &[&str], adds: &str) -> Option<Wrote> {
 fn a_dangling_row_is_a_change_s_only_where_it_wrote_that_row_or_its_file() {
     let row = |files: &[&str], adds: &str| read_of(&[DEAD], files, adds);
     assert_eq!(row(&["a.txt"], ""), Some(Wrote::Row));
-    assert_eq!(row(&["specs/476-a/tasks.md"], ""), Some(Wrote::Row));
+    assert_eq!(
+        row(&["specs/open/features/476-a/tasks.md"], ""),
+        Some(Wrote::Row)
+    );
     assert_eq!(row(&[ROWS], "+{\"file\": \"b.md\"}"), Some(Wrote::Row));
-    assert_eq!(row(&[ROWS], "+specs/476-a/plan-done.md"), None);
-    assert_eq!(row(&["specs/476-a/plan-done.md"], ""), None);
+    assert_eq!(
+        row(&[ROWS], "+specs/open/features/476-a/plan-done.md"),
+        None
+    );
+    assert_eq!(row(&["specs/open/features/476-a/plan-done.md"], ""), None);
 }
 
 // Asserts FOREIGN_RED_EJECTS_NOTHING.whole_red_reforms.

@@ -57,7 +57,7 @@ pub(super) fn of(before: &[Feature], after: &[Feature]) -> Vec<Move> {
     before
         .iter()
         .filter_map(|f| Some((f, there(f)?)))
-        .filter(|(f, a)| f.folder.is_some() && a.folder.is_some() && f.folder != a.folder)
+        .filter(|(f, a)| f.folder != a.folder)
         .map(|(f, a)| Move {
             name: f.name.clone(),
             from: f.path.clone(),

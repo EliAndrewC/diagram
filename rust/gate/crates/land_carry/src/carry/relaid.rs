@@ -123,10 +123,10 @@ impl Work<'_> {
         self.standalone_tasks(standalone)?;
         for (name, files) in features {
             let home = self.homes.iter().find(|f| f.name == name);
-            let folder = home.map_or(Some(Folder::Open), |f| f.folder);
+            let folder = home.map_or(Folder::Open, |f| f.folder);
             let home =
                 home.map_or_else(|| format!("specs/open/features/{name}"), |f| f.path.clone());
-            if folder == Some(Folder::Open) {
+            if folder == Folder::Open {
                 self.open_feature(&name, &home, files)?;
                 continue;
             }

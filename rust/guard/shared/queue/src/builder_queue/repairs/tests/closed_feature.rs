@@ -35,13 +35,16 @@ fn a_closed_feature_s_landed_repair_stays_closed_once_its_directory_is_removed()
     main_holds(
         &common,
         &[(
-            "specs/461-landing-lane/tasks.md",
+            "specs/open/features/461-landing-lane/tasks.md",
             "- [x] T13 one\n- [x] T14 two\n- [x] T16 four\n",
         )],
     );
     assert!(open(&common).is_empty());
     // a feature no move names whose directory `origin/main` lacks (not landed there yet) is not closed: its entries stay open
-    main_holds(&common, &[("specs/489-next/tasks.md", "- [ ] T07 x\n")]);
+    main_holds(
+        &common,
+        &[("specs/open/features/489-next/tasks.md", "- [ ] T07 x\n")],
+    );
     assert_eq!(ids(&open(&common)), ["r1", "r2", "r3"]);
     // the close: T16 was moved into 489 as T08 and ticked there, T13 and T14 left (ticked, so never moved), 461's directory removed
     let map = "461 T15\t489 T07\t2026-12-17\n461 T16\t489 T08\t2026-12-17\n";
@@ -49,7 +52,10 @@ fn a_closed_feature_s_landed_repair_stays_closed_once_its_directory_is_removed()
         &common,
         &[
             ("specs/task-map.tsv", map),
-            ("specs/489-next/tasks.md", "- [ ] T07 x\n- [x] T08 four\n"),
+            (
+                "specs/open/features/489-next/tasks.md",
+                "- [ ] T07 x\n- [x] T08 four\n",
+            ),
         ],
     );
     assert_eq!(ids(&open(&common)), Vec::<&str>::new());
@@ -58,7 +64,10 @@ fn a_closed_feature_s_landed_repair_stays_closed_once_its_directory_is_removed()
         &common,
         &[
             ("specs/task-map.tsv", map),
-            ("specs/489-next/tasks.md", "- [ ] T07 x\n- [ ] T08 four\n"),
+            (
+                "specs/open/features/489-next/tasks.md",
+                "- [ ] T07 x\n- [ ] T08 four\n",
+            ),
         ],
     );
     assert_eq!(ids(&open(&common)), ["r3"]);
@@ -68,17 +77,26 @@ fn a_closed_feature_s_landed_repair_stays_closed_once_its_directory_is_removed()
         &[
             ("specs/task-map.tsv", map),
             (
-                "specs/461-landing-lane/tasks.md",
+                "specs/open/features/461-landing-lane/tasks.md",
                 "- [x] T13 one\n- [ ] T14 two\n",
             ),
-            ("specs/489-next/tasks.md", "- [ ] T07 x\n- [x] T08 four\n"),
+            (
+                "specs/open/features/489-next/tasks.md",
+                "- [ ] T07 x\n- [x] T08 four\n",
+            ),
         ],
     );
     assert_eq!(ids(&open(&common)), ["r2"]);
     // where `develop` stands its ticks alone are read, whatever main holds
     let tasks = "- [x] T13 one\n- [x] T14 two\n- [x] T16 four\n";
-    main_holds(&common, &[("specs/461-landing-lane/tasks.md", tasks)]);
+    main_holds(
+        &common,
+        &[("specs/open/features/461-landing-lane/tasks.md", tasks)],
+    );
     git(checkout, &["update-ref", "refs/heads/develop", "HEAD"]);
-    main_holds(&common, &[("specs/489-next/tasks.md", "- [ ] T07 x\n")]);
+    main_holds(
+        &common,
+        &[("specs/open/features/489-next/tasks.md", "- [ ] T07 x\n")],
+    );
     assert_eq!(ids(&open(&common)), Vec::<&str>::new());
 }

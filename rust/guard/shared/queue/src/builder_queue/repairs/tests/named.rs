@@ -22,7 +22,7 @@ fn a_named_path_s_unit_names_the_test_s_crate_and_a_source_s_own() {
         "rust/gate/crates/downloads/CLAUDE.md named by rust/gate/crates/checks/src/checks/research_pointers/tests.rs test",
         "rust/gate/crates/tree/src/checks.rs named by rust/gate/crates/checks/src/checks/research_pointers/tests.rs test",
         "rust/guard/src/guards/download_copy_hooks.rs named by rust/gate/crates/checks/src/checks/research_pointers/tests.rs test",
-        "specs/477-lane-builder-followups/tasks.md named by rust/gate/crates/checks/src/checks/research_pointers/tests.rs test",
+        "specs/open/features/477-lane-builder-followups/tasks.md named by rust/gate/crates/checks/src/checks/research_pointers/tests.rs test",
     ]);
     assert_eq!(
         r.crates(),

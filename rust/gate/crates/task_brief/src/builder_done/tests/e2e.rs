@@ -241,7 +241,11 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
     assert_eq!(done(&root, &e, "T01", "9001 T01: the change", "").code, 0);
     let sha = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
     ejected(&root, &sha);
-    put(&root, "specs/9001-x/spec.md", crate::tests::OPEN_SPEC);
+    put(
+        &root,
+        "specs/open/features/9001-x/spec.md",
+        crate::tests::OPEN_SPEC,
+    );
     // another builder's done: its step 1 names the repair before 9001's T03, which is ready
     builder_tree::run(&words(&["take", "T02", "9001"]), &root, &e);
     put(&b1, "scripts/a.py", "a = 1\n");

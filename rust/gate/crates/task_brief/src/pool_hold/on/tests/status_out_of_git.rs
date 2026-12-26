@@ -27,10 +27,10 @@ fn a_claim_a_hold_a_release_and_a_new_order_leave_git_as_it_was() {
     let (dir, root) = layout_world("status-out-of-git");
     put(
         &root,
-        "specs/9001-x/tasks.md",
+        "specs/open/features/9001-x/tasks.md",
         "- [ ] T01 the reader misreads a quoted path\n",
     );
-    let own = "---\nid: S2\ntitle: a bath\nkind: local/tooling\n---\n\nWhy.\n";
+    let own = "---\nid: S2\ntitle: a bath\ntype: Lane\nkind: local/tooling\n---\n\nWhy.\n";
     put(&root, "specs/open/standalone-tasks/S2.md", own);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "S2: filed"]);

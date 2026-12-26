@@ -109,7 +109,7 @@ fn a_declaration_naming_no_element_is_refused_with_its_form() {
     );
     let (_, units, problems) = all_owed(&r);
     assert!(units.is_empty(), "{:?}", slugs(&units));
-    let line = "`- placement-changed: - on kuwabata` (specs/900-x) names no element";
+    let line = "`- placement-changed: - on kuwabata` (specs/open/features/900-x) names no element";
     assert!(problems.iter().any(|p| p.contains(line)), "{problems:?}");
     let refusal = check_declared(&r).unwrap();
     assert!(refusal.contains(line), "{refusal}");
@@ -123,12 +123,12 @@ fn a_declaration_naming_no_element_is_refused_with_its_form() {
     assert!(all_owed(&r).1.is_empty());
     let refusal = check_declared(&r).unwrap();
     for part in [
-        "`- glyph-redrawn:` (specs/900-x) names no element",
-        "`- new-form: ?` (specs/900-x) names no map",
-        "`- new-program: granary` (specs/900-x) names no sheet",
-        "`- new-program: ? s` (specs/900-x) names no program",
-        "`- none:` (specs/900-x) names no reason - write it `- none: <why>`",
-        "`- placement-change: marsh` (specs/900-x) is no occasion (one of glyph-redrawn,",
+        "`- glyph-redrawn:` (specs/open/features/900-x) names no element",
+        "`- new-form: ?` (specs/open/features/900-x) names no map",
+        "`- new-program: granary` (specs/open/features/900-x) names no sheet",
+        "`- new-program: ? s` (specs/open/features/900-x) names no program",
+        "`- none:` (specs/open/features/900-x) names no reason - write it `- none: <why>`",
+        "`- placement-change: marsh` (specs/open/features/900-x) is no occasion (one of glyph-redrawn,",
     ] {
         assert!(refusal.contains(part), "{part} in {refusal}");
     }
@@ -274,8 +274,18 @@ fn only_a_line_naming_the_started_task_answers_the_delta() {
         "// the dike",
         "// the dike's face",
     );
-    swap(&r, "specs/444-w/tasks.md", "- [ ] T17", "- [x] T17");
-    swap(&r, "specs/451-t/tasks.md", "- [ ] T26", "- [x] T26");
+    swap(
+        &r,
+        "specs/open/features/444-w/tasks.md",
+        "- [ ] T17",
+        "- [x] T17",
+    );
+    swap(
+        &r,
+        "specs/open/features/451-t/tasks.md",
+        "- [ ] T26",
+        "- [x] T26",
+    );
     commit(&r, "449 T236 and 451 T26");
     started(&r, "449-r", "T236");
     let refusal = check_declared(&r).unwrap();
@@ -289,7 +299,7 @@ fn only_a_line_naming_the_started_task_answers_the_delta() {
     // a line naming another task, or one whose id only begins with this one's, answers nothing
     swap(
         &r,
-        "specs/449-r/tasks.md",
+        "specs/open/features/449-r/tasks.md",
         "set aside\n",
         "set aside\n- none: T23 - and T2360, other tasks\n",
     );
@@ -313,7 +323,7 @@ fn only_a_line_naming_the_started_task_answers_the_delta() {
     started(&r, "449-r", "T236");
     swap(
         &r,
-        "specs/449-r/tasks.md",
+        "specs/open/features/449-r/tasks.md",
         "- none: T23 -",
         "- placement-changed: - on x - T236\n- none: T236: the strip's ground, no element re-placed\n- none: T23 -",
     );
@@ -322,7 +332,7 @@ fn only_a_line_naming_the_started_task_answers_the_delta() {
         .starts_with("an `## Occasions` declaration owes a review nobody can run"));
     swap(
         &r,
-        "specs/449-r/tasks.md",
+        "specs/open/features/449-r/tasks.md",
         "- placement-changed: - on x - T236\n",
         "",
     );
@@ -357,8 +367,8 @@ fn a_task_s_own_file_closed_at_the_base_answers_nothing() {
     );
     put(
         &r,
-        "specs/449-r/tasks/closed/F449.T234.md",
-        "---\nid: F449.T234\ntitle: the sluice\n---\n",
+        "specs/open/features/449-r/tasks/closed/F449.T234.md",
+        "---\nid: F449.T234\ntitle: the sluice\ntype: Lane\n---\n",
     );
     commit(&r, "base");
     gits(&r, "git update-ref refs/remotes/origin/main HEAD");
@@ -383,8 +393,12 @@ fn a_task_ticked_in_a_split_archive_at_the_base_answers_nothing() {
         "449-r",
         "- [ ] T236 the reed strip\n\n## Occasions\n\n- none: T234 - the sluice's frame\n",
     );
-    put(&r, "specs/449-r/tasks-done.md", "- [x] T234 the sluice\n");
-    l7r_records::features::archive::fold(&r.join("specs/449-r"), true).unwrap();
+    put(
+        &r,
+        "specs/open/features/449-r/tasks-done.md",
+        "- [x] T234 the sluice\n",
+    );
+    l7r_records::features::archive::fold(&r.join("specs/open/features/449-r"), true).unwrap();
     commit(&r, "base");
     gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     swap(
@@ -413,7 +427,7 @@ fn a_moved_feature_s_declarations_are_the_base_s() {
     gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     std::fs::create_dir_all(r.join("specs/open/features")).unwrap();
     let new = "specs/open/features/449-r";
-    std::fs::rename(r.join("specs/449-r"), r.join(new)).unwrap();
+    std::fs::rename(r.join("specs/open/features/449-r"), r.join(new)).unwrap();
     gits(&r, "git add -A");
     assert_eq!(check_declared(&r), None);
     let more = format!("{old}- new-form: elsewhere - T236: new\n");
@@ -443,7 +457,7 @@ fn a_declaration_naming_no_pool_map_is_refused_naming_the_closest() {
     );
     let (_, units, problems) = all_owed(&r);
     assert!(units.is_empty(), "{:?}", slugs(&units));
-    let line = "`- glyph-redrawn: well on kuwabta - T1` (specs/900-x) names `kuwabta`, no pool map or sheet - the closest: kuwabata, ";
+    let line = "`- glyph-redrawn: well on kuwabta - T1` (specs/open/features/900-x) names `kuwabta`, no pool map or sheet - the closest: kuwabata, ";
     assert!(problems.iter().any(|p| p.starts_with(line)), "{problems:?}");
     let refusal = check_declared(&r).unwrap();
     assert!(refusal.contains(line), "{refusal}");
@@ -456,11 +470,11 @@ fn a_declaration_naming_no_pool_map_is_refused_naming_the_closest() {
     assert!(all_owed(&r).1.is_empty());
     let refusal = check_declared(&r).unwrap();
     for part in [
-        "`- new-form: inashro` (specs/900-x) names `inashro`, no pool map or sheet - the closest: inashiro, ",
-        "`- gm-fix: nowhere - the complaint` (specs/900-x) names `nowhere`",
-        "`- layout-revised: ochba` (specs/900-x) names `ochba`, no pool map or sheet - the closest: ochiba, ",
-        "`- new-program: granary ochba` (specs/900-x) names `ochba`",
-        "`- placement-changed: well on nowhere` (specs/900-x) names `nowhere`",
+        "`- new-form: inashro` (specs/open/features/900-x) names `inashro`, no pool map or sheet - the closest: inashiro, ",
+        "`- gm-fix: nowhere - the complaint` (specs/open/features/900-x) names `nowhere`",
+        "`- layout-revised: ochba` (specs/open/features/900-x) names `ochba`, no pool map or sheet - the closest: ochiba, ",
+        "`- new-program: granary ochba` (specs/open/features/900-x) names `ochba`",
+        "`- placement-changed: well on nowhere` (specs/open/features/900-x) names `nowhere`",
     ] {
         assert!(refusal.contains(part), "{part} in {refusal}");
     }
@@ -577,9 +591,9 @@ fn a_declared_element_its_current_drawing_does_not_hold_is_refused() {
     // kinds alike in their distance from the name are named in order
     assert!(refusal.contains("names `qq`, which kuwabata's drawing does not hold - its closest drawn kinds: marsh, sluice gate;"));
     for part in [
-        "`- glyph-redrawn: sluice gat on kuwabata - T1: the frame` (specs/900-x) names `sluice gat`, which kuwabata's drawing does not \
+        "`- glyph-redrawn: sluice gat on kuwabata - T1: the frame` (specs/open/features/900-x) names `sluice gat`, which kuwabata's drawing does not \
          hold - its closest drawn kinds: sluice gate, ",
-        "`- placement-changed: gat - T1` (specs/900-x) names `gat`, which no pool map or sheet draws - the closest drawn kinds: gate, ",
+        "`- placement-changed: gat - T1` (specs/open/features/900-x) names `gat`, which no pool map or sheet draws - the closest drawn kinds: gate, ",
     ] {
         assert!(refusal.contains(part), "{part} in {refusal}");
         assert!(problems.iter().any(|p| part.starts_with(p.as_str()) || p.starts_with(part)), "{part} in {problems:?}");
@@ -733,7 +747,7 @@ fn verify_judges_its_own_bundle_not_the_clones_shared_mark() {
     swap(&r, "rust/phases/src/seat.rs", "7.0", "8.0");
     put(
         &r,
-        "specs/449-r/tasks.md",
+        "specs/open/features/449-r/tasks.md",
         "- [ ] T236 the strip\n- [ ] T239 the seat\n\n## Occasions\n\n- none: T236 - the strip's gap\n",
     );
     let verify = |bundle: &str| {
@@ -750,20 +764,28 @@ fn verify_judges_its_own_bundle_not_the_clones_shared_mark() {
     // the mark names another feature's task, or there is none: refused without the bundle, answered with it
     started(&r, "451-t", "T90");
     assert!(verify("").1.contains(none));
-    for bundle in ["449 T236", "449-r T236,T239", "specs/449-r/ T236 T239"] {
+    for bundle in [
+        "449 T236",
+        "449-r T236,T239",
+        "specs/open/features/449-r/ T236 T239",
+    ] {
         assert_eq!(verify(bundle), (0, String::new()), "{bundle}");
     }
     unstarted(&r);
     assert!(verify("").1.contains(none));
     assert_eq!(verify("449 T236"), (0, String::new()));
     // another active feature's tasks, the mark's or not, are passed over for the bundle's
-    put(&r, "specs/300-o/tasks.md", "- [ ] T1 another builder's\n");
-    gits(&r, "git add specs/300-o");
+    put(
+        &r,
+        "specs/open/features/300-o/tasks.md",
+        "- [ ] T1 another builder's\n",
+    );
+    gits(&r, "git add specs/open/features/300-o");
     started(&r, "300-o", "T1");
     assert!(verify("").1.contains("the started task, 300 T1"));
     assert_eq!(verify("449 T236"), (0, String::new()));
-    gits(&r, "git rm -q --cached specs/300-o/tasks.md");
-    cleared(&r, &["specs/300-o"]);
+    gits(&r, "git rm -q --cached specs/open/features/300-o/tasks.md");
+    cleared(&r, &["specs/open/features/300-o"]);
     // the bundle's first task is the started one, as the mark's is: a line naming only another of its tasks answers nothing
     let (code, said) = verify("449 T239,T236");
     assert_eq!(code, 1);
@@ -780,7 +802,7 @@ fn verify_judges_its_own_bundle_not_the_clones_shared_mark() {
     // a task ticked at the base is refused as the mark's is
     put(
         &r,
-        "specs/449-r/tasks.md",
+        "specs/open/features/449-r/tasks.md",
         "- [x] T236 the strip\n- [ ] T239 the seat\n",
     );
     commit(&r, "ticked");

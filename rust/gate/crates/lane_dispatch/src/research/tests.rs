@@ -20,10 +20,14 @@ impl Site {
         put(&main, ".gitignore", ".worktrees/\n");
         put(&main, "page.html", "one\n");
         for (feature, lines) in tasks {
-            put(&main, &format!("specs/{feature}/tasks.md"), lines);
             put(
                 &main,
-                &format!("specs/{feature}/spec.md"),
+                &format!("specs/open/features/{feature}/tasks.md"),
+                lines,
+            );
+            put(
+                &main,
+                &format!("specs/open/features/{feature}/spec.md"),
                 "**Status**: open\n",
             );
         }
@@ -191,7 +195,7 @@ fn a_task_taken_held_or_closed_is_not_offered_and_a_claim_lapses_with_its_tree()
     assert_eq!(s.tasks(), ["508 T01"]);
     put(
         &s.tree(COORDINATOR),
-        "specs/508-boats/spec.md",
+        "specs/open/features/508-boats/spec.md",
         "**Status**: done\n",
     );
     assert_eq!(s.tasks(), Vec::<String>::new());

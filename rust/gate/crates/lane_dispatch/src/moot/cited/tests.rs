@@ -30,7 +30,11 @@ fn line(l: &Value) -> String {
 fn world(tag: &str, rows: &[Value]) -> World {
     let dir = repo(tag);
     let common = dir.path().join(".git");
-    commit(dir.path(), "specs/464-x/tasks.md", "- [ ] T01 a task\n");
+    commit(
+        dir.path(),
+        "specs/open/features/464-x/tasks.md",
+        "- [ ] T01 a task\n",
+    );
     commit(dir.path(), "rust/a.rs", "fn a() {\n    one();\n}\n");
     let change = git(dir.path(), &["rev-parse", "HEAD"]);
     git(dir.path(), &["revert", "--no-edit", &change]);
@@ -47,7 +51,11 @@ fn world(tag: &str, rows: &[Value]) -> World {
     put(dir.path(), ".git/l7r-lane/repairs.jsonl", &line(&entry));
     let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(dir.path());
     let text: String = rows.iter().map(line).collect();
-    put(&coordinator, "specs/464-x/arbiter.jsonl", &text);
+    put(
+        &coordinator,
+        "specs/open/features/464-x/arbiter.jsonl",
+        &text,
+    );
     World {
         dir,
         common,

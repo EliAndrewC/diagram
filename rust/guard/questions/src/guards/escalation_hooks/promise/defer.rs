@@ -116,7 +116,7 @@ impl<'a> Ground<'a> {
             let mut out: Vec<Home> = lookup::features(At::Tree(self.clone), Which::All)
                 .unwrap_or_default()
                 .into_iter()
-                .filter(|f| f.folder != Some(Folder::Closed))
+                .filter(|f| f.folder != Folder::Closed)
                 .map(|f| Home {
                     key: key_of(&f.name),
                     dir: self.clone.join(f.path),

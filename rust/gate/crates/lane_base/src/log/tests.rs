@@ -120,12 +120,12 @@ fn a_hand_in_is_landed_by_its_commit_its_ticks_or_its_repair_s_commit() {
     let root = dir.path();
     commit(
         root,
-        "specs/461-x/tasks.md",
+        "specs/open/features/461-x/tasks.md",
         "- [x] T01 ticked\n- [ ] T02 open\n",
     );
     commit(
         root,
-        "specs/462-y/tasks.md",
+        "specs/open/features/462-y/tasks.md",
         "- [ ] T01 open\n- [x] T02 ticked\n",
     );
     let held = git(root, &["rev-parse", "HEAD"]);

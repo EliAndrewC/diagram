@@ -221,23 +221,29 @@ mod tests {
 
     #[test]
     fn a_rooted_reads_its_own_environment_and_derefs_to_its_root() {
-        let own = Rooted::with("/r", &[("L7R_FEATURE_DIRECTORY", "specs/900-x")]);
+        let own = Rooted::with(
+            "/r",
+            &[("L7R_FEATURE_DIRECTORY", "specs/open/features/900-x")],
+        );
         assert_eq!(
             own.opt("L7R_FEATURE_DIRECTORY").as_deref(),
-            Some("specs/900-x")
+            Some("specs/open/features/900-x")
         );
         assert_eq!(own.var("L7R_EVENTS_DIR"), "");
         assert_eq!(own.opt("HOME"), std::env::var("HOME").ok());
         assert_eq!(
             (own.reader())("L7R_FEATURE_DIRECTORY").as_deref(),
-            Some("specs/900-x")
+            Some("specs/open/features/900-x")
         );
         let there = own.at("/s");
         assert_eq!(
             (there.path(), there.join("a")),
             (Path::new("/s"), Path::new("/s/a").to_path_buf())
         );
-        assert_eq!(there.var("L7R_FEATURE_DIRECTORY"), "specs/900-x");
+        assert_eq!(
+            there.var("L7R_FEATURE_DIRECTORY"),
+            "specs/open/features/900-x"
+        );
         let p: &Path = own.as_ref();
         assert_eq!(
             (p, format!("{own:?}")),
