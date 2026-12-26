@@ -320,6 +320,10 @@ fn the_command_line_and_the_replay() {
     assert!(cli(&owned(&["--list", "--root", &root]), &dir)
         .stdout
         .starts_with("audits: 1 entries"));
+    // a root that is not there is refused, and not listed as a register with no entry
+    let gone = cli(&owned(&["--list", "--root", "/nonexistent/at/all"]), &dir);
+    assert_eq!((gone.code, gone.stdout.as_str()), (1, ""));
+    assert!(gone.stderr.contains("PosixPath('/nonexistent/at/all')"));
     let replay = cli(
         &owned(&["--range", "HEAD~1", "HEAD", "--root", &root]),
         Path::new("/"),

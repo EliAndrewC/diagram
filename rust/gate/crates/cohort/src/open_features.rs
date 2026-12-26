@@ -30,7 +30,7 @@ pub mod work_budget_view;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::record::args::{parse, Spec};
+use l7r_gate_core::record::args::{given_root, parse, Spec};
 use l7r_gate_core::spec_dir::rel;
 use l7r_records::features::{
     affects, closed_by_status, features, holding_for, holding_with, py_path,
@@ -90,9 +90,13 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
             )
         }
     };
+    let root = p.text("--root", ".");
+    if let Err(said) = given_root(root) {
+        return said;
+    }
     let dirs = p.list("--each-state");
     if !dirs.is_empty() {
-        return each_state(dirs, p.has("--root").then(|| p.text("--root", ".")));
+        return each_state(dirs, p.has("--root").then_some(root));
     }
     let flags = Flags {
         all: p.on("--all"),
@@ -103,7 +107,6 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
         closed_by_status: p.text("--closed-by-status", ""),
         holding: p.text("--holding", ""),
     };
-    let root = p.text("--root", ".");
     let done = if p.on("--settle") {
         settled(&py_path(root))
     } else {

@@ -10,7 +10,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use crate::record::args::{parse, Spec};
+use crate::record::args::{given_root, parse, Spec};
 use crate::Reply;
 
 pub mod backlog;
@@ -361,6 +361,9 @@ pub fn cli(args: &[String]) -> Reply {
             &format!("argument {flag}: the process claims' alone - KIND=process"),
         );
     }
+    if let Err(said) = given_root(&root) {
+        return said;
+    }
     let root = toplevel(&root);
     let mut out = commands::Out::default();
     let ran = |out: &mut commands::Out| {
@@ -405,7 +408,10 @@ pub fn tunables_cli(args: &[String]) -> Reply {
         Ok(p) => p,
         Err(why) => return usage("l7r-gate tunables", &why),
     };
-    let root = flight::resolved(Path::new(p.text("--root", ".")));
+    let root = match given_root(p.text("--root", ".")) {
+        Ok(root) => root,
+        Err(said) => return said,
+    };
     let path = p.text("--path", "");
     let said = index::current(&root, &root.join(index::QUESTIONS)).and_then(|cur| {
         if p.on("--inline") {

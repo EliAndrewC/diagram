@@ -2,12 +2,17 @@
   "label": "RULED",
   "summary": "A check is shown to fire on a fault, and to pass what is right, before it is believed",
   "triggers": [
+    {"kind": "looks", "task": "S1260", "rule": "subjects_counted", "figures": {"works": {"by_hand": "the session: of l7r-gate.sh record modal-triage bundle, record modal-owed, claims owed, tunables, research-backlog, open-features and check audit-register --list, those that exit 0 with --root /nonexistent/at/all; 7 of 7 before the change, above 0 is a miss"}, "unbroken": {"by_hand": "the session: lines of l7r-lane/attempts/*.log written since the landing that hold FileNotFoundError or NotADirectoryError with PosixPath( and name a directory that is there; above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: the lines of rust/gate/crates outside tests that name given_root, its use and pub fn lines left out, 8 as built; below 8 is a miss"}}},
     {
       "kind": "event",
       "case": "a check found to have judged nothing, or everything alike"
     }
   ],
   "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/core/src/record/args.rs refuses a --root that is no directory, asked by the listings of what is owed"
+    },
     {
       "kind": "tool",
       "what": "rust/phases/src/driver/check/tests.rs plants a break and asks that the finished map's check name it"
@@ -24,6 +29,8 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/core/src/record/args/tests.rs::flags_values_and_pairs_are_read", "why": "how a command line's flags are read, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/core/src/record/args/tests.rs::what_argparse_refuses_is_refused", "why": "which command lines are refused, plumbing no card rule states"},
     {"tests": "rust/gate/crates/checks/src/checks/documents/agent_models.rs", "why": "what an agent file pins, its tier table and its cache: other decisions' rules, no count of subjects"},
     {"tests": "rust/gate/crates/checks/src/checks/documents/claude_md_quotes.rs", "why": "the quoted phrase itself, looked for in the file it names; the floor is asserted by the test of every scan over an empty repository, in tree_scans/tests.rs"},
     {"tests": "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs", "why": "the features a crate is built with, another decision's rule; the floor is asserted in tree_scans/tests.rs"},

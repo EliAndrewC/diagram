@@ -338,9 +338,9 @@ fn a_session_clone_holding_a_feature_differently_is_not_read() {
         r.stdout
     );
     assert!(r.stdout.contains("CLOSED (2)\n"), "{}", r.stdout);
+    // a root that is there and holds no feature has none
     let away = scratch("todo-away");
-    let gone = away.join("nowhere");
-    assert!(run(&away, &["--root", &gone.to_string_lossy()])
+    assert!(run(&away, &["--root", &away.to_string_lossy()])
         .stdout
         .ends_with("closed: 0\n"));
 }
@@ -623,4 +623,17 @@ fn the_check_names_what_stands_in_the_wrong_folder_and_settle_moves_it() {
     let r = run(&dir, &["--root", &root, "--settle"]);
     assert_eq!((r.code, r.stdout.as_str()), (1, ""));
     assert!(r.stderr.starts_with("open-features: 2 in both the open and the closed folder:\n  specs/closed/features/8-y  (in both folders)\n"), "{}", r.stderr);
+}
+
+// Catches a mistyped root answered as a repository with no feature open.
+#[test]
+fn a_root_that_is_not_there_is_refused() {
+    for more in [&[][..], &["--each-state", "/"]] {
+        let gone = run(
+            Path::new("/"),
+            &[&["--root", "/nonexistent/at/all"], more].concat(),
+        );
+        assert_eq!((gone.code, gone.stdout.as_str()), (1, ""));
+        assert!(gone.stderr.contains("PosixPath('/nonexistent/at/all')"));
+    }
 }

@@ -1,3 +1,11 @@
+## A listing asked of a root that is not there (2026-12-26, S1260)
+
+- **Weighed**: a further attempt after 162 and 491 T30, not enough because nothing enforced the rule outside the checks they mended. A
+  mistyped `--root` read as a tree with nothing owed, exit 0, in seven commands; a refusal in each, or one that all of them ask.
+- **Taken**: `subjects_counted`, its words unchanged: `given_root` in `rust/gate/crates/core/src/record/args.rs` refuses a root that is
+  no directory before anything is read. A tree that is there and owes nothing still says so and passes.
+- **Reopens**: another command found to answer a missing root as clean, past the two S2035 holds.
+
 ## Six ways a check was found blind, from the engine's guide (2026-12-26, 503 T66)
 
 - **Weighed**: the lessons left in the engine guide, against rules of this decision or of one of their own.

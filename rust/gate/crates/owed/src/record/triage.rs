@@ -12,7 +12,7 @@ use l7r_check_rounds::checks::pages::read_page;
 use l7r_text::pyjson;
 use serde_json::{json, Map, Value};
 
-use super::args::{parse, Parsed, Spec};
+use super::args::{given_root, parse, Parsed, Spec};
 use super::modals::{self, Modal, DEPICTION_CHECK, FORM_CHECK, RESEARCH_AGENT, RESEARCH_CHECKS};
 use super::owed::{self, answered as is_answered, merge_base, read_answer, write_answer};
 use super::repo::{fail, git, read_text, read_universal, Fail};
@@ -938,8 +938,10 @@ pub fn cli(args: &[String]) -> Reply {
             return usage(&format!("usage: l7r-gate record modal-triage: {complaint}"))
         }
     };
-    let root = std::fs::canonicalize(parsed_main.text("--root", "."))
-        .unwrap_or_else(|_| parsed_main.text("--root", ".").into());
+    let root = match given_root(parsed_main.text("--root", ".")) {
+        Ok(root) => root,
+        Err(said) => return said,
+    };
     let (verb, rest) = (
         args.get(split_at).map_or("", String::as_str),
         args.get(split_at + 1..).unwrap_or(&[]),

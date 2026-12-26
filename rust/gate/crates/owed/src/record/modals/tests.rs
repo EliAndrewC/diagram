@@ -259,10 +259,14 @@ fn the_command_line() {
         cli(&["--root".to_owned(), root.to_string_lossy().into_owned()]).code,
         1
     );
-    assert_eq!(
-        cli(&["--root".to_owned(), "/nonexistent/at/all".to_owned()]).code,
-        0
-    );
+    // a root that is not there is refused by both forms, and not read as a record that owes nothing
+    for more in [&[][..], &["--ids".to_owned()]] {
+        let mut line = vec!["--root".to_owned(), "/nonexistent/at/all".to_owned()];
+        line.extend_from_slice(more);
+        let gone = cli(&line);
+        assert_eq!((gone.code, gone.stdout.as_str()), (1, ""));
+        assert!(gone.stderr.contains("PosixPath('/nonexistent/at/all')"));
+    }
 }
 
 // Asserts MODAL_ENTRY_DRIFT_CHECKED.about_form_checks.

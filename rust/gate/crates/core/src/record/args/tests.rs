@@ -1,6 +1,6 @@
 // The command lines, read as argparse reads them.
 
-use super::{parse, Spec};
+use super::{given_root, parse, Spec};
 
 fn specs() -> [Spec; 5] {
     [
@@ -63,4 +63,29 @@ fn what_argparse_refuses_is_refused() {
         assert!(parse(&args(bad), &specs()).is_err(), "{bad:?}");
     }
     assert!(parse(&args(&["--root", "-"]), &specs()).is_ok());
+}
+
+// Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
+// Catches a mistyped root read as a place that holds nothing, and a root refused that is there.
+#[test]
+fn a_root_that_is_no_directory_is_refused() {
+    let dir = l7r_os::tempdir::TempDir::new("args-given-root");
+    let real = std::fs::canonicalize(&*dir).unwrap();
+    assert_eq!(given_root(&dir.to_string_lossy()).unwrap(), real);
+    let here = std::fs::canonicalize(".").unwrap();
+    assert_eq!(given_root("").unwrap(), here);
+    let file = dir.join("a-file");
+    std::fs::write(&file, "x").unwrap();
+    let file = file.to_string_lossy();
+    for (given, why) in [
+        (
+            "/nonexistent/at/all",
+            "FileNotFoundError: [Errno 2] No such file or directory",
+        ),
+        (&*file, "NotADirectoryError: [Errno 20] Not a directory"),
+    ] {
+        let said = given_root(given).unwrap_err();
+        assert_eq!((said.code, said.stdout.as_str()), (1, ""));
+        assert_eq!(said.stderr, format!("{why}: PosixPath('{given}')\n"));
+    }
 }

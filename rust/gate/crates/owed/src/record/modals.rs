@@ -843,8 +843,10 @@ pub fn cli(args: &[String]) -> crate::Reply {
             }
         }
     };
-    let given = parsed.text("--root", ".");
-    let root = std::fs::canonicalize(given).unwrap_or_else(|_| given.into());
+    let root = match super::args::given_root(parsed.text("--root", ".")) {
+        Ok(root) => root,
+        Err(said) => return said,
+    };
     if parsed.on("--ids") {
         return match ids(&root) {
             Ok(v) => crate::Reply {

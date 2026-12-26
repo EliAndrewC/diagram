@@ -14,11 +14,10 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 
-use super::flight;
 use super::index;
 use super::item_labels::every_tag;
 use super::units::{rel, rglob, walked};
-use crate::record::args::{parse, Spec};
+use crate::record::args::{given_root, parse, Spec};
 use crate::reviews::closing::follow_ups::{self, Item, Kind};
 use crate::Reply;
 
@@ -363,7 +362,10 @@ pub fn backlog_cli(args: &[String]) -> Reply {
         Ok(p) => p,
         Err(why) => return super::usage("l7r-gate research-backlog", &why),
     };
-    let root = flight::resolved(Path::new(p.text("--root", ".")));
+    let root = match given_root(p.text("--root", ".")) {
+        Ok(root) => root,
+        Err(said) => return said,
+    };
     let scope = match p.text("--stage", "") {
         "" => Scope::All,
         s => {

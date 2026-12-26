@@ -192,16 +192,15 @@ fn the_command_line_s_refusals() {
     ] {
         assert_eq!(cli(&args(bad)).code, 2);
     }
-    assert_eq!(
-        cli(&args(&[
-            "--root=/nonexistent/at/all",
-            "bundle",
-            "--out",
-            &out
-        ]))
-        .code,
-        0
-    );
+    // a root that is not there is refused, and not read as a record that owes no triage
+    let gone = cli(&args(&[
+        "--root=/nonexistent/at/all",
+        "bundle",
+        "--out",
+        &out,
+    ]));
+    assert_eq!((gone.code, gone.stdout.as_str()), (1, ""));
+    assert!(gone.stderr.contains("PosixPath('/nonexistent/at/all')"));
     // a modal file that cannot be read fails the bundle
     std::fs::write(root.join(crate::record::testkit::WELL), b"About: \xff\n").unwrap();
     assert_eq!(cli(&args(&["--root", &r, "bundle", "--out", &out])).code, 1);

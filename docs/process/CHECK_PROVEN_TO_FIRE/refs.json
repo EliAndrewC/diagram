@@ -40,6 +40,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/run_plausible/history.rs",
       "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/args.rs",
+      "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
     }
   ],
   "named_by": [
@@ -65,7 +69,9 @@
     "rust/gate/crates/checks/src/checks/question_size.rs",
     "rust/gate/crates/checks/src/checks/question_size/tests.rs",
     "rust/gate/crates/checks/src/checks/run_plausible/history.rs",
-    "rust/gate/crates/checks/src/checks/tree_scans/tests.rs"
+    "rust/gate/crates/checks/src/checks/tree_scans/tests.rs",
+    "rust/gate/crates/core/src/record/args.rs",
+    "rust/gate/crates/core/src/record/args/tests.rs"
   ],
   "names": [
     {
@@ -79,6 +85,18 @@
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/CLAUDE.md",
       "name": "tests/fixtures"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
+      "name": "rust/gate/crates/core/src/record/args.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
+      "name": "S1260"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
+      "name": "S2035"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
@@ -99,6 +117,10 @@
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
       "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "rust/gate/crates"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
@@ -130,7 +152,19 @@
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "rust/gate/crates/core/src/record/args.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "rust/gate/crates/core/src/record/args/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
       "name": "rust/phases/src/driver/check/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "S1260"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/results/2026-12-23T18-22-17Z/commands.txt",
@@ -192,6 +226,14 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/tree_scans/tests.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/args.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/core/src/record/args/tests.rs",
       "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
     }
   ]

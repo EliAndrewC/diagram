@@ -184,6 +184,22 @@ fn the_command_line_is_read_as_argparse_reads_it() {
     assert_eq!(super::read_paths().len(), 9);
 }
 
+// Catches a mistyped root answered as a tree that owes no claim, holds no tunable and has no backlog.
+#[test]
+fn a_root_that_is_not_there_is_refused_and_not_read_as_clean() {
+    let gone = Path::new("/nonexistent/at/all");
+    let at = ["--root".to_owned(), gone.to_string_lossy().into_owned()];
+    for said in [
+        claims(gone, &["owed"]),
+        claims(gone, &["owed", "--kind", "process"]),
+        super::tunables_cli(&at),
+        super::backlog::backlog_cli(&at),
+    ] {
+        assert_eq!((said.code, said.stdout.as_str()), (1, ""));
+        assert!(said.stderr.contains("PosixPath('/nonexistent/at/all')"));
+    }
+}
+
 #[test]
 fn a_failure_is_the_traceback_with_its_exit() {
     let root = fixture("claims-fail");

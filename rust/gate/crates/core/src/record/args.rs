@@ -2,7 +2,10 @@
 // `--flag=value`, a value that looks like a flag refused with the exit 2 argparse gives.
 
 use fancy_regex::Regex;
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
+
+use crate::Reply;
 
 // One flag of a parser.
 #[derive(Clone, Copy)]
@@ -233,6 +236,25 @@ pub fn parse_with(args: &[String], specs: &[Spec], positionals: usize) -> Result
         }
     }
     Ok(out)
+}
+
+// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted
+// The directory a `--root` names (none given: the working directory), its links followed. Where it is not there or is no directory,
+// the reply that refuses it, worded as Python's errors for the two cases: a listing that read on would find nothing under a
+// mistyped root and answer that nothing is owed.
+pub fn given_root(given: &str) -> Result<PathBuf, Reply> {
+    let named = if given.is_empty() { "." } else { given };
+    let why = match std::fs::canonicalize(Path::new(named)) {
+        Ok(root) if root.is_dir() => return Ok(root),
+        Ok(_) => "NotADirectoryError: [Errno 20] Not a directory",
+        Err(_) => "FileNotFoundError: [Errno 2] No such file or directory",
+    };
+    let shown = l7r_text::py_text::repr(named);
+    Err(Reply {
+        stdout: String::new(),
+        stderr: format!("{why}: PosixPath({shown})\n"),
+        code: 1,
+    })
 }
 
 #[cfg(test)]

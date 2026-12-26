@@ -10,7 +10,7 @@ use l7r_text::py_text::split;
 use l7r_text::pyjson;
 use serde_json::{json, Map, Value};
 
-use super::args::{parse, Spec};
+use super::args::{given_root, parse, Spec};
 use super::delta::Delta;
 use super::leaves::fragments_for;
 use super::repo::{read_universal, Fail};
@@ -369,21 +369,6 @@ fn new_in(pair: &Pairs, then: &HashSet<(String, String)>, held: &HashSet<Place>)
         .collect()
 }
 
-// Why a root that is no directory fails, or None where it is one. Without this a mistyped root would read as a record that owes
-// nothing. The messages are worded as Python's errors for the same two cases.
-fn no_directory(root: &Path) -> Option<String> {
-    let shown = l7r_text::py_text::repr(&root.to_string_lossy());
-    match std::fs::metadata(root) {
-        Ok(m) if m.is_dir() => None,
-        Ok(_) => Some(format!(
-            "NotADirectoryError: [Errno 20] Not a directory: PosixPath({shown})\n"
-        )),
-        Err(_) => Some(format!(
-            "FileNotFoundError: [Errno 2] No such file or directory: PosixPath({shown})\n"
-        )),
-    }
-}
-
 // The source language a pair's header names: the note's own (`translated from X by Y`), else what its original's script shows. The
 // record's usual `(translated; original: ...)` names no language, and a header with none would tell the translation-check nothing.
 fn language_of(named: &str, original: &str) -> String {
@@ -426,14 +411,10 @@ pub fn cli(args: &[String]) -> Reply {
             ))
         }
     };
-    let root = l7r_gate_research::resolve(Path::new(parsed.text("--root", ".")));
-    if let Some(why) = no_directory(&root) {
-        return Reply {
-            stdout: String::new(),
-            stderr: why,
-            code: 1,
-        };
-    }
+    let root = match given_root(parsed.text("--root", ".")) {
+        Ok(root) => root,
+        Err(said) => return said,
+    };
     let mut rows = match owed(&root) {
         Ok(rows) => rows,
         Err(why) => {
