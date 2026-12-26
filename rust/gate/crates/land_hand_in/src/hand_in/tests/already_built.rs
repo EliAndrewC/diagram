@@ -284,13 +284,62 @@ fn no_evidence_and_a_withdrawal_task_withdraw_refuses_are_refused_with_nothing_d
         "ALREADY_BUILT names the commit or the evidence",
         (&was, &head),
     );
-    // a box already ticked: task-withdraw's own refusal, the tree put back where it stood
-    l7r_gate_core::ci::fixtures::tick(&root, HOME, &["T01"]);
-    filed(&root, "T01 ticked", &["T03 three"], &[]);
+    // a task never filed: task-withdraw's own refusal, the tree put back where it stood
+    let one = l7r_gate_core::ci::fixtures::task_file(HOME, "T01");
+    std::fs::remove_file(root.join(one)).unwrap();
+    commit(&root, "T01 gone", &[]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let was = tip(&root);
     let said = ran(&tree, "commit 0123abcd holds it", Base::Staged);
-    refused(&root, &tree, &said, "T01 is already ticked", (&was, &head));
+    refused(&root, &tree, &said, "T01 is no open task", (&was, &head));
+}
+
+// A box another hand-in ticked on `staging` while this builder was at work (527 T77): nothing is committed and the tree is freed. It
+// would catch the refusal that left the tree held.
+#[test]
+fn a_task_ticked_on_staging_meanwhile_commits_nothing_and_frees_the_tree() {
+    let (_dir, root, tree) = world("built-ticked");
+    l7r_gate_core::ci::fixtures::tick(&root, HOME, &["T01"]);
+    commit(&root, "T01 ticked", &[]);
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    let was = tip(&root);
+    let said = ran(&tree, "T02's hand-in", Base::Staged);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    has(
+        &said.stdout,
+        "9001 T01 ticked on refs/heads/staging already, nothing committed",
+    );
+    assert_eq!(said.stdout.lines().count(), 1, "{}", said.stdout);
+    assert_eq!(tip(&root), was);
+    assert!(!held(&root) && !holds(&root, DONE));
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let line = log.lines().find(|l| l.contains("\"withdrawn\"")).unwrap();
+    assert!(line.contains("ticked_on"), "{line}");
+}
+
+// Two tasks held, one ticked on `staging` meanwhile: the other alone is withdrawn, the ticked line left as it stands.
+#[test]
+fn of_two_tasks_the_one_ticked_meanwhile_is_left_and_the_other_withdrawn() {
+    let (_dir, root, tree) = world("built-ticked-one");
+    l7r_gate_core::ci::fixtures::tick(&root, HOME, &["T01"]);
+    filed(&root, "T01 ticked", &["T03 three"], &[]);
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    let was = of(&root, STAGING, "T01");
+    let both = builder_pool::Tree {
+        tree: tree.clone(),
+        feature: "9001".to_owned(),
+        tasks: vec!["T01".to_owned(), "T02".to_owned()],
+        since: String::new(),
+    };
+    super::register(&root, both);
+    let args = ["T01,T02".to_owned(), "9001".to_owned()];
+    let words = ("commit 0123abcd holds it", "claude-opus-5-5");
+    let said = built(&args, &tree, words, &Ok(Base::Staged), &CLOSE);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    has(&said.stdout, "; T01 ticked there already; ");
+    assert_eq!(of(&root, STAGING, "T01"), was);
+    has(&of(&root, STAGING, "T02"), " two Withdrawn ");
+    assert!(!held(&root));
 }
 
 // The staging that holds T01 as 9001's last open box.

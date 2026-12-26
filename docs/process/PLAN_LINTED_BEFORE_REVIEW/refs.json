@@ -281,6 +281,10 @@
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "S151"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "name": "S1103"
     },
     {
@@ -410,6 +414,10 @@
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "name": "503 T44"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "527 T77"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/ident.json",

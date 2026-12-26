@@ -16,7 +16,10 @@
 // 4. `Found::withdrawn`: a `withdrawn` line on the pool's log and no done ref, since the lane has nothing of it to land; the tree
 //    released, its starts ended, one line printed.
 //
-// Three cases a withdrawal cannot close are closed here:
+// Four cases a withdrawal cannot close are closed here:
+// - A task whose box `staging` holds ticked already, by another hand-in that built it inside its own task (`Built here:`, `ALSO=`)
+//   while this builder was at work. Nothing is owed of its box, so nothing is written for it, and where every task is so nothing is
+//   committed and the tree is freed all the same (`Found::stood`). Refused, it would leave the tree held by a builder with no way to end.
 // - The feature's last open boxes (`task_withdraw::last_boxes`), which a withdrawal refuses because the last tick runs the closing
 //   check. In step 2 the feature report is written ([`report`]) and each task ticked as `make tick` ticks it, its note `already
 //   built - <evidence>`, then committed and swapped as in step 3 with the subject `ticked as already built: ...`.
@@ -33,7 +36,7 @@ use std::path::Path;
 
 use l7r_gate_core::Reply;
 use l7r_gate_task_add::task_add::lookups;
-use l7r_gate_task_add::task_withdraw::{self, in_own_tree, last_boxes, Built};
+use l7r_gate_task_add::task_withdraw::{self, already_ticked, in_own_tree, last_boxes, Built};
 use l7r_gate_task_brief::builder_done::{self, Found, Words};
 use l7r_gate_task_tick::tick;
 use l7r_gate_task_tree::builder_tree::{self, every_path};
@@ -142,14 +145,23 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
     }
     let left: RefCell<Vec<Unclosed>> = RefCell::default();
     let write = |tree: &Path| {
+        // what another hand-in ticked meanwhile needs nothing; read at each tip, since a lost swap may be that very hand-in
+        let (stood, open): (Vec<String>, Vec<String>) = f
+            .tasks()
+            .iter()
+            .cloned()
+            .partition(|t| already_ticked(tree, feature, t));
+        if open.is_empty() {
+            return Ok(None);
+        }
         // the feature's lookups go first where these tasks are all else it has open, so that they are its last boxes
         let env = |k: &str| std::env::var(k).ok();
-        let went = lookups::let_go(tree, feature, f.tasks(), &env).map_err(|e| {
+        let went = lookups::let_go(tree, feature, &open, &env).map_err(|e| {
             format!("builder-done: refused - nothing done: {feature}'s last open tasks only look something up, and could not be made standalone:\n{e}")
         })?;
         // the task's line is read at staging's tip, so whether it is the feature's last box is asked there
-        let last = last_boxes(tree, feature, f.tasks());
-        let all = task_withdraw::built(tree, feature, f.tasks(), &why)?;
+        let last = last_boxes(tree, feature, &open);
+        let all = task_withdraw::built(tree, feature, &open, &why)?;
         let ticks: Vec<Built> = all.iter().filter(|b| last || b.decided).cloned().collect();
         // the withdrawals first: they are refused where they would leave no open box, which a tick made before them could do
         let rest: Vec<String> = all
@@ -180,6 +192,11 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
         // a lookup a builder has keeps the feature open, which is said; the move's own words are its commit's
         let stays = went.filter(|s| s.contains(" stays open: "));
         let moved = moved + &stays.map_or_else(String::new, |s| format!("; {}", s.trim_end()));
+        let moved = if stood.is_empty() {
+            moved
+        } else {
+            format!("{moved}; {} ticked there already", stood.join(" "))
+        };
         Ok(Some((subject(f.message(), rest.is_empty()), moved)))
     };
     Ok(match onto_staging(f, &write)? {
@@ -189,8 +206,8 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
             done
         }
         Onto::Refused(refusal) => said(refusal, 2),
-        // a withdrawal always has its box to write, so `Nothing` never comes here: it reads as the lost swap it cannot be
-        Onto::Lost | Onto::Nothing => lost(),
+        Onto::Nothing => f.stood(evidence, STAGING),
+        Onto::Lost => lost(),
         Onto::Base(refusal) => refusal,
     })
 }

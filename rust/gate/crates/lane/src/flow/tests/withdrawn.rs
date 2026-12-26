@@ -136,3 +136,26 @@ fn a_task_whose_own_commit_was_promoted_is_closed_as_built_and_its_tick_promoted
     assert!(w.promote());
     assert!(closed(DEVELOP), "{}", w.tasks_at(DEVELOP));
 }
+
+// A TASK ANOTHER HAND-IN TICKED while its own builder was at work (527 T77): the builder's `ALREADY_BUILT=` leaves `staging` where it
+// stands and frees the tree, where a refusal would leave it held.
+#[test]
+fn a_task_ticked_under_its_builder_ends_with_its_tree_freed() {
+    let w = World::new("flow-ticked-under");
+    let c = &w.coordinator;
+    l7r_gate_core::ci::fixtures::tick(c, super::SPEC, &["T01"]);
+    git(c, &["add", "-A"]);
+    git(c, &["commit", "-qm", "900 T02: builds T01 too"]);
+    let at = git(c, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &at]);
+    let args = ["T01".to_owned(), FEATURE.to_owned()];
+    let var = |name: &str| match name {
+        "ALREADY_BUILT" => "T02's hand-in".to_owned(),
+        _ => String::new(),
+    };
+    let said = l7r_gate_land::hand_in_with(&args, &w.tree, &var);
+    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+    assert!(said.stdout.contains(" freed - nothing owed"));
+    assert_eq!(git(&w.root, &["rev-parse", STAGING]), at);
+    assert_eq!(builder_pool::holding(&w.common, FEATURE, "T01"), None);
+}

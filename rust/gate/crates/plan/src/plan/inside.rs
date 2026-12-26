@@ -5,10 +5,11 @@
 // A landing of both (or of the task alone, its host already ticked) then ticks it with ` built inside T<host>` appended to its box, its
 // stub removed - the tick's own work, `l7r_gate_task_tick::tick`, which asks [`built_inside`] here.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_text::builder_pool;
 
 use super::history::History;
 use super::sections::{re, task_sections};
@@ -226,10 +227,20 @@ fn also_lines(dir: &Path) -> Vec<(String, Vec<String>)> {
         .collect()
 }
 
+// The builder's tree that holds `task` of `spec_dir`'s feature, or None: none holds it, or the one that does holds one of `members`
+// too, so the section's own builder has both.
+fn held_elsewhere(spec_dir: &Path, task: &str, members: &[String]) -> Option<PathBuf> {
+    let common = l7r_text::layout::common_dir(spec_dir)?;
+    let feature = spec_dir.file_name()?.to_str()?;
+    let holder = |t: &str| builder_pool::holding(&common, feature, t);
+    holder(task).filter(|tree| !members.iter().any(|m| holder(m).as_ref() == Some(tree)))
+}
+
 // What `make decide` says of each `Built here:` line of `section`, the plan of `members`: (its span, why it does not stand). A line
 // stands where it names an OPEN box of tasks.md whose plan section is its unfilled stub or none ([`without_stub`]) - or, the section
 // decided again later, a box already ticked built inside one of `members` ([`built_inside_box`]). WHY judged here: the host's review
 // is the only one the absorbed task's work gets, so the line must name a task whose landing would remove nothing anybody decided.
+// Nor does it stand where another builder's tree holds the task ([`held_elsewhere`]): its hand-in would tick the box under that builder.
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.built_here_stands`
 pub(super) fn decide_findings(
     spec_dir: &Path,
@@ -255,10 +266,13 @@ pub(super) fn decide_findings(
             _ if members.contains(&task) => format!("{task} is a task this section itself decides"),
             None => format!("{task} is no filed task of tasks.md or tasks-done.md"),
             Some(line) if line.starts_with("- [ ] ") => {
-                if without_stub(&plan, &task).is_ok() {
+                if let Some(tree) = held_elsewhere(spec_dir, &task, members) {
+                    format!("{task} is held by another builder's tree ({}), which would build it a second time - drop this line and leave {task} to that builder", tree.display())
+                } else if without_stub(&plan, &task).is_ok() {
                     continue;
+                } else {
+                    format!("{task}'s plan section has been filled in: a task built here keeps only its unfilled stub, which its landing removes - empty it back to its template, or decide it on its own and drop this line")
                 }
-                format!("{task}'s plan section has been filled in: a task built here keeps only its unfilled stub, which its landing removes - empty it back to its template, or decide it on its own and drop this line")
             }
             Some(line) => {
                 if built_inside_box(line).is_some_and(|h| members.iter().any(|m| m == h)) {

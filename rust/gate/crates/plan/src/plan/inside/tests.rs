@@ -1,5 +1,6 @@
 // A task built inside another's section: the line read, and the host found in plan.md or plan-done.md with its verdict.
 
+use l7r_text::builder_pool;
 use serde_json::json;
 
 use super::{box_suffix, builds, built_inside, built_inside_box, named, Host};
@@ -199,6 +200,41 @@ fn make_decide_holds_a_built_here_line_to_an_open_task_with_an_unfilled_stub() {
             .count(),
         1
     );
+}
+
+// A task another builder's tree holds is refused, naming the tree; one held with the section's own task, or by nobody, stands. It would
+// catch a hand-in ticking a task under the builder at work on it (527 T77).
+// Asserts PLAN_LINTED_BEFORE_REVIEW.built_here_stands.
+#[test]
+fn a_built_here_line_naming_a_task_another_builder_holds_is_refused() {
+    let root = scratch("built-inside-held");
+    let r = root.path();
+    let d = r.join("specs/open/features/477-x");
+    std::fs::create_dir_all(&d).unwrap();
+    std::fs::create_dir_all(r.join(".git")).unwrap();
+    std::fs::write(d.join("tasks.md"), "- [ ] T10 host\n- [ ] T11 one\n").unwrap();
+    std::fs::write(d.join("plan.md"), &stubs("T11")[1]).unwrap();
+    let said = |trees: &[(&str, &str, &[&str])]| {
+        let trees: Vec<builder_pool::Tree> = trees
+            .iter()
+            .map(|(tree, feature, tasks)| builder_pool::Tree {
+                tree: tree.into(),
+                feature: (*feature).to_owned(),
+                tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
+                since: "2026-12-25T00:00:00Z".to_owned(),
+            })
+            .collect();
+        builder_pool::write(&r.join(".git"), &trees).unwrap();
+        let section = "### T10 (host)\n\nBuilt here: T11 - one\n";
+        super::decide_findings(&d, section, &["T10".to_owned()])
+    };
+    assert!(said(&[]).is_empty());
+    let found = said(&[("/p/b1", "477", &["T10"]), ("/p/b2", "477", &["T11"])]);
+    assert_eq!(found.len(), 1);
+    let why = "T11 is held by another builder's tree (/p/b2)";
+    assert!(found[0].1.starts_with(why));
+    assert!(said(&[("/p/b1", "477", &["T10", "T11"])]).is_empty());
+    assert!(said(&[("/p/b2", "478", &["T11"])]).is_empty());
 }
 
 // The section template's bold field form, `- **Built here**: T<n> - <what>`, names the task as the bare line does - its host found,

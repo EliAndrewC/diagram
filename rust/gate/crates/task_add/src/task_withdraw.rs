@@ -182,14 +182,37 @@ fn filled(read: &Read, task: &str) -> bool {
     without_stub(&read.plan, task).is_err()
 }
 
+fn hit(p: &fancy_regex::Regex, l: &str) -> bool {
+    p.is_match(l).unwrap_or(false)
+}
+
+// Whether `task`'s box is ticked: no open one in the open tasks' text `tasks`, and a ticked one there or in the archive's, `done`.
+fn is_ticked(tasks: &str, done: &str, task: &str) -> bool {
+    let has = |state: &str| {
+        let line = task_line(state, task);
+        tasks.lines().any(|l| hit(&line, l))
+    };
+    !has(" ") && (has("[xX]") || archive::archived(done, task))
+}
+
+// Whether `feature`'s `task` is ticked in `cwd`'s repository, the feature open or closed. False where a file cannot be read or no
+// single feature is named so: the closing's own refusal says that.
+#[must_use]
+pub fn already_ticked(cwd: &Path, feature: &str, task: &str) -> bool {
+    spec_dir(&repo_root(cwd), feature).is_some_and(|d| {
+        let open = crate::open_tasks::whole(&d).unwrap_or_default();
+        let done = archive::done_text(&d).unwrap_or_default();
+        is_ticked(&open, &done, task)
+    })
+}
+
 // Why `task` is not withdrawn, or none.
 fn refusal(read: &Read, task: &str) -> Option<String> {
     let Read { name, number, .. } = read;
-    let (open, ticked) = (task_line(" ", task), task_line("[xX]", task));
-    let hit = |p: &fancy_regex::Regex, l: &str| p.is_match(l).unwrap_or(false);
+    let open = task_line(" ", task);
     let lines: Vec<&str> = read.tasks.lines().collect();
     let Some(at) = lines.iter().position(|l| hit(&open, l)) else {
-        if lines.iter().any(|l| hit(&ticked, l)) || archive::archived(&read.done, task) {
+        if is_ticked(&read.tasks, &read.done, task) {
             return Some(format!("{task} is already ticked"));
         }
         return Some(format!("{task} is no open task of {name}/tasks.md"));

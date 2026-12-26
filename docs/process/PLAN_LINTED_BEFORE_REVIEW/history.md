@@ -213,3 +213,10 @@
 - **Taken**: `small_change_unlabeled`. Of 689 refusals by `make decide` in 23 hours, 454 name a count with no label and 242 a figure
   (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-25/s1831-small-change/results.md`).
 - **Reopens**: a small change decided on a figure that was wrong and that a label would have shown to be a guess.
+
+## 2026-12-26: a task another builder holds is not built here (S151)
+
+- **Weighed**: the line refused at `make decide`, against said there and let through.
+- **Taken**: `built_here_stands` refuses it: 527 T77's builder worked on for about 20 minutes and built the whole a second time.
+  A builder caught so all the same ends by `make builder-done ALREADY_BUILT=`, which frees its tree where `staging` holds the box ticked.
+- **Reopens**: a line refused for a tree whose builder is gone.

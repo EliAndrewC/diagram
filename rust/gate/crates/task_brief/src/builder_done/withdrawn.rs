@@ -53,6 +53,28 @@ impl Found {
     }
 }
 
+impl Found {
+    // Tasks found already built whose boxes `at` (a branch) holds ticked already: a `withdrawn` line on the pool's log, by which the
+    // run list knows the builder's end, with no commit since none was made; the tree released, the starts ended, one line said.
+    #[must_use]
+    pub fn stood(&self, evidence: &str, at: &str) -> Reply {
+        let env = (self.doors.env)();
+        let (p, tree) = (&self.p, &self.tree);
+        let line = json!({"utc": env.now, "event": "withdrawn", "tree": tree, "detail": self.holder(), "ticked_on": at, "evidence": evidence});
+        builder_tree::log_line(p, &line);
+        let freed = (self.doors.release)(p, (&self.tasks, &self.feature), &env);
+        let _ended =
+            l7r_records::features::marks::end_in(&p.common, tree, &self.feature, &self.tasks);
+        let out = format!(
+            "builder-done: {} {} ticked on {at} already, nothing committed; {} freed - nothing owed\n",
+            self.feature,
+            self.tasks.join(","),
+            tree.display()
+        );
+        reply(out, freed.stderr, freed.code)
+    }
+}
+
 // The one line: what was withdrawn, where the commit went, and that the tree is free.
 fn one_line(feature: &str, tasks: &[String], sha: &str, said: &str, tree: &Path) -> String {
     format!(
