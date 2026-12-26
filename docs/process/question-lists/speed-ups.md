@@ -7,8 +7,8 @@ Written on 2026-12-25 (S1100) from the questions the GM signed off on 2026-12-22
 page. `make task-add` writes its questions into each new task of the type Speed-up, and into any it is given `PERF=1` for (S1528), read
 from this page, and `make decide` and the hand-in ask for the answers (S1090). The trial of the first lists (S1092) will tune it.
 
-A speed-up is work that leaves the outcome as it was and changes only the time, the tokens or the memory it takes
-([types.md](types.md)). There are ten questions, and two more for map work. The first five, and 12, are asked before the work starts,
+A speed-up is work that leaves the outcome as it was and changes only the time or the memory it takes
+([types.md](types.md)); fewer tokens are [token-efficiency.md](token-efficiency.md)'s. There are ten questions, and two more for map work. The first five, and 12, are asked before the work starts,
 because the answer may be not to do it: if 1 says it can be avoided, or 2 that nothing waits for it and nothing else is saved, stop there.
 Question 12 came last (S1546), and the others kept their numbers, since tasks already filed hold them.
 

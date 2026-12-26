@@ -14,6 +14,10 @@
       "citation": "# PROCESS: TASK_IS_ITS_OWN_FILE.speed_up_asked"
     },
     {
+      "file": "Makefile",
+      "citation": "# PROCESS: TASK_IS_ITS_OWN_FILE.tokens_asked"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.compiler_asked"
     },
@@ -59,7 +63,11 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/speed_up.rs",
-      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.speed_up_asked"
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.speed_up_asked, TASK_IS_ITS_OWN_FILE.tokens_asked"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/speed_up.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.speed_up_asked, TASK_IS_ITS_OWN_FILE.tokens_asked"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/subject.rs",
@@ -159,6 +167,10 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": ".tooling/affects.json"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "docs/process/question-lists/types.md"
     },
     {
@@ -192,6 +204,14 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "S1711"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S1816"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S1823"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
@@ -1608,6 +1628,10 @@
       "rule": "TASK_IS_ITS_OWN_FILE.speed_up_asked"
     },
     {
+      "file": "Makefile",
+      "rule": "TASK_IS_ITS_OWN_FILE.tokens_asked"
+    },
+    {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "rule": "TASK_IS_ITS_OWN_FILE.compiler_asked"
     },
@@ -1688,6 +1712,10 @@
       "rule": "TASK_IS_ITS_OWN_FILE.speed_up_asked"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/speed_up.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.tokens_asked"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add/subject.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.subject_asked"
     },
@@ -1742,6 +1770,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/speed_up.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.subject_asked"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/speed_up.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.tokens_asked"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/speed_up.rs",

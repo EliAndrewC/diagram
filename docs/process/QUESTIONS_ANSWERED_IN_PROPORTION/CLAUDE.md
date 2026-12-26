@@ -18,7 +18,8 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
   that has that sort; `SORT="Hook: new, Rule text: changed"` says whose each is; `SORT="changed: 4 6"` names the questions a change
   touches where the table says `if touched`. A filing that names none is refused with the sorts there are. A tier review's carry is asked
   for none and gets the whole lists, each question with the sorts it is asked of. A Speed-up, or any task given `PERF=1`, gets the
-  questions of `speed-ups.md`, those for map work where its types name Map too, and is asked no `SORT=`. `make plan-section` prints what
+  questions of `speed-ups.md`, those for map work where its types name Map too, and is asked no `SORT=`; nor is
+  Token-efficiency, whose list is the same for any work. `make plan-section` prints what
   settles each question.
 - `aim_asked_first`: every task that is given a list is given first, once and whatever its types, the three questions of `aim.md`: is the
   complaint right, is the thing counted itself right, and does the change take the cause away or hide it. They are answered before the

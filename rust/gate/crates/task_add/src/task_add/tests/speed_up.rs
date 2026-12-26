@@ -1,19 +1,60 @@
-// `make task-add` asks of a task whose words speak of time, processor time or memory whether it is a speed-up, writes nothing until it is
-// told, and counts what it asked and what was answered.
+// `make task-add` asks of a task whose words speak of time, processor time or memory whether it is a speed-up, and of one whose words speak
+// of tokens whether it saves them; it writes nothing until it is told, and counts what it asked and what was answered.
 
-use super::super::speed_up::{asked, Answer, CLOSE_OUT, FAILED_TEST};
+use super::super::speed_up::{asked, Answer, Ask, CLOSE_OUT, FAILED_TEST, SPEED_UP, TOKENS};
 use super::own_file::{changed, file, put_lists, refused, world, KIND};
 use crate::tests::env_of;
 
 const TITLE: &str = "the hook answers in 40 seconds";
 
 fn said(line: &str, types: &str, given: &str) -> Result<Answer, String> {
-    asked(
-        (line, line),
-        types,
-        &env_of(&[("TASK_SPEEDUP", given)]),
-        true,
-    )
+    told(&SPEED_UP, line, types, ("TASK_SPEEDUP", given))
+}
+
+fn told(ask: &Ask, line: &str, types: &str, given: (&str, &str)) -> Result<Answer, String> {
+    asked(ask, (line, line), types, &env_of(&[given]), true)
+}
+
+// Would catch a word of tokens passed over, one asked for a compiler's or an escape's token, a no taken without its reason, a program's own
+// filing refused, and the question of time answered by the one of tokens.
+// Asserts TASK_IS_ITS_OWN_FILE.tokens_asked.
+#[test]
+fn the_words_of_tokens_are_asked_about_and_the_compiler_s_and_an_escape_s_are_not() {
+    let none = ("TASK_TOKENS", "");
+    for line in [
+        "a notice of 489 tokens",
+        "the prompt cache is missed",
+        "a builder past its context cap",
+        "one Token more",
+    ] {
+        let why = told(&TOKENS, line, "Hook", none).unwrap_err();
+        let yes = "spends fewer tokens? Yes: TYPE=\"Hook, Token-efficiency\". No: TOKENS=no:\"<why it saves no tokens>\". ";
+        assert!(why.contains(yes), "{why}");
+        let both = "Hook, token-efficiency";
+        assert_eq!(told(&TOKENS, line, both, none), Ok(Answer::Yes), "{line}");
+        assert_eq!(said(line, "Hook", ""), Ok(Answer::NotAsked), "{line}");
+    }
+    for line in [
+        "the wait for a compiler token",
+        "a guard's escape token",
+        "git's --inter-hunk-context",
+        "tokenized",
+        "it takes 40 seconds",
+    ] {
+        let said = told(&TOKENS, line, "Hook", none);
+        assert_eq!(said, Ok(Answer::NotAsked), "{line}");
+    }
+    let line = "a notice of 489 tokens";
+    let no = |field, given| told(&TOKENS, line, "Hook", (field, given));
+    let why = "no: a limit's own figure";
+    assert_eq!(no("TASK_TOKENS", why), Ok(Answer::No));
+    let bare = no("TASK_TOKENS", "no").unwrap_err();
+    assert!(bare.contains("(TOKENS=\"no\" is not that: no, a colon,"));
+    // a filer's word on time says nothing of tokens, a program's says both
+    assert!(no("TASK_SPEEDUP", why).is_err());
+    for program in [CLOSE_OUT, FAILED_TEST] {
+        assert_eq!(no("TASK_SPEEDUP", program), Ok(Answer::Program));
+    }
 }
 
 // Would catch a word of time or memory passed over, and a task asked for a word that is neither.
@@ -74,18 +115,23 @@ fn a_no_wants_its_reason() {
     assert!(!said(TITLE, "Hook", " ").unwrap_err().contains("not that"));
     // a program's filing has no one to ask
     assert_eq!(
-        asked((TITLE, TITLE), "Hook", &env_of(&[]), false),
+        asked(&SPEED_UP, (TITLE, TITLE), "Hook", &env_of(&[]), false),
         Ok(Answer::NotAsked)
     );
 }
 
 // Would catch a refusal that quotes words its page no longer has.
-// Asserts TASK_IS_ITS_OWN_FILE.speed_up_asked.
+// Asserts TASK_IS_ITS_OWN_FILE.speed_up_asked, TASK_IS_ITS_OWN_FILE.tokens_asked.
 #[test]
 fn the_line_it_quotes_stands_in_its_page() {
     let here = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let page = "docs/process/question-lists/types.md";
     let text = std::fs::read_to_string(here.join(page)).unwrap();
+    let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let shorter = "making its message shorter is both Hook and Token-efficiency";
+    assert!(text.contains(shorter));
+    let why = told(&TOKENS, "one token", "Hook", ("TASK_TOKENS", "")).unwrap_err();
+    assert!(why.contains(&format!("\"{shorter}\" ({page})")), "{why}");
     let quoted = "making a hook faster is both Hook and Speed-up";
     assert!(text.contains(quoted));
     let why = said(TITLE, "Hook", "").unwrap_err();
@@ -93,12 +139,14 @@ fn the_line_it_quotes_stands_in_its_page() {
     assert!(why.contains("its line says \"seconds\""), "{why}");
 }
 
-// The `speed-up:` rules counted for the title `of`, a row's whole detail, in the crate's scratch guard log, sorted.
+// The `speed-up:` and `tokens:` rules counted for the title `of`, a row's whole detail, in the crate's scratch guard log, sorted.
 fn counted(of: &str) -> Vec<String> {
     let rows = std::fs::read_dir(l7r_os::log::dir()).into_iter().flatten();
     let rows = rows.map(|e| std::fs::read_to_string(e.unwrap().path()).unwrap_or_default());
     let rows = rows.filter(|row| row.contains(&format!("\"{of}\"")));
-    let rules = ["asked", "no", "program", "yes"].map(|r| format!("speed-up:{r}"));
+    let rules = ["speed-up", "tokens"]
+        .map(|ask| ["asked", "no", "program", "yes"].map(|r| format!("{ask}:{r}")));
+    let rules = rules.concat();
     let mut found: Vec<String> = rows
         .filter_map(|row| {
             rules
@@ -161,6 +209,43 @@ fn nothing_is_written_until_it_is_told_and_each_answer_is_counted() {
             "speed-up:yes"
         ]
     );
+}
+
+// Would catch a filing that speaks of time and of tokens told of one of them alone, the questions on tokens left out of its file, and a filer
+// who has said no still told that it looks like one that saves them.
+// Asserts TASK_IS_ITS_OWN_FILE.tokens_asked.
+#[test]
+fn a_filing_on_time_and_tokens_is_asked_both_and_given_the_questions_on_tokens() {
+    let (_dir, root) = world("tokens-asked");
+    put_lists(&root);
+    let title = format!("run {} of 40 seconds reads 9k tokens", std::process::id());
+    let title = title.as_str();
+    let lane = [KIND, ("TASK_TYPE", "Lane"), ("TASK_SORT", "changed")];
+    for asked in ["No: SPEEDUP=no:", "No: TOKENS=no:"] {
+        refused(&root, &[], title, &lane, asked);
+    }
+    let noes = [
+        ("TASK_SPEEDUP", "no: a run's length alone"),
+        ("TASK_TOKENS", "no: a run's size alone"),
+    ];
+    let (said, _) = file(&root, &[], title, &[&lane[..], &noes].concat());
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    let yes = [
+        KIND,
+        ("TASK_TYPE", "Lane, Token-efficiency"),
+        ("TASK_SORT", "changed"),
+        noes[0],
+    ];
+    let (said, _) = file(&root, &[], title, &yes);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    let filed = std::fs::read_to_string(root.join("specs/open/standalone-tasks/S2.md")).unwrap();
+    assert!(filed.contains("\n### S2 Questions: Token-efficiency, any work ("));
+    assert!(
+        filed.contains("**Whose tokens are they, and how often are they read?** (when: before)")
+    );
+    let rules = counted(title);
+    assert_eq!(rules.iter().filter(|r| *r == "tokens:asked").count(), 2);
+    assert!(rules.contains(&"tokens:no".to_owned()) && rules.contains(&"tokens:yes".to_owned()));
 }
 
 // Would catch the question never put to a filing.

@@ -102,3 +102,10 @@
   without the list.
 - **Taken**: `aim_asked_first`. The GM's words are in S1783's file and in `docs/process/question-lists/aim.md`, with the five cases tried.
 - **Reopens**: a task the GM says hides a fault though its three answers stood; or the answers found to be the same empty words each time.
+
+## Token efficiency has a list of its own (2026-12-25, S1816)
+
+- **Weighed**: a list for the type the GM asked for that day, or its questions added to the Speed-up list.
+- **Taken**: `attached_at_filing` for the new list, `token-efficiency.md`: six questions, no sort of work asked.
+- **Rejected**: the Speed-up list for both: its questions are of minutes and of who waits for them.
+- **Reopens**: the answers to it found to repeat those of another list on the same task.

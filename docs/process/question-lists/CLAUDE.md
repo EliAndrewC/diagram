@@ -26,13 +26,15 @@ question's rows before you reword it.
   Written on 2026-12-25 (S1099), after the sign-off: the GM has not read it. It is not 495's `review.md`, named below.
 - `speed-ups.md` - the ten questions for work that only makes something faster or cheaper, and two more where that work is on the maps;
   they took the place of the performance checklist's seven.
+- `token-efficiency.md` - the six questions for work that lets a session or an agent spend fewer tokens: whose they are, whether it need be
+  read, the same reads counted before and after, and what is lost. Written on 2026-12-25 (S1816); the GM has not read it yet.
 - `research.md` - the four questions for new research, a search of the internet for new sources (S1578, S1586).
   Written on 2026-12-25 (S1101), after the sign-off: the GM has not read it yet.
 - `maps.md` - the six questions for work on what the engine draws and on its claims about why, by the kind of change (S1102, not yet seen
   by the GM).
 - `slow-run.md` - the six questions for the session when `make watchdog` flags a slow run; no task carries it. Written on 2026-12-25 (S1639),
   after the sign-off: the GM has not gone through it.
-- `types.md` (as signed, but for what Research means: the GM, 2026-12-25) - the eleven types of work and the signs that suggest them: when a task's types are settled.
+- `types.md` (as signed, but for what Research means and for Token-efficiency: the GM, 2026-12-25) - the twelve types of work and the signs that suggest them: when a task's types are settled.
 - `shapes.md` (as signed) - the four shapes of a feature, and how a task gets its feature's shape.
 - `overhaul.md`, `changeover.md` (as signed) - the ten questions of each of those two shapes, answered once for the feature.
 - `questions-1.md`, `questions-2.md`, `questions-2-again.md` (as signed) - every question collected, by type, with its source: when

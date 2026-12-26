@@ -8,6 +8,17 @@ fn a_type_is_read_by_the_signs_of_a_line_and_as_it_is_given() {
     // Asserts TASK_IS_ITS_OWN_FILE.type_owed.
     assert_eq!(of("- [ ] T1 [perf] a hook that is slow"), "Hook, Speed-up");
     assert_eq!(of("- [ ] T1 words"), "");
+    for saves in [
+        "token efficiency",
+        "fewer tokens",
+        "641k weighted tokens",
+        "0.64 M tokens",
+        "14 tokens a turn",
+        "the prompt cache",
+    ] {
+        assert_eq!(of(&format!("- [ ] T1 {saves}")), "Token-efficiency");
+    }
+    assert_eq!(of("- [ ] T1 past 300,000 tokens, an escape token"), "");
     // in any case and with any space, each once
     assert_eq!(
         named(" speed-up,rule text , Speed-up").unwrap(),

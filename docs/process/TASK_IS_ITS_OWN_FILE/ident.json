@@ -43,6 +43,10 @@
     },
     {
       "kind": "tool",
+      "what": "rust/gate/crates/task_add/src/task_add/speed_up.rs refuses a filing that speaks of tokens or context and does not say whether it is there to save them"
+    },
+    {
+      "kind": "tool",
       "what": "rust/gate/crates/task_add/src/task_add/asks.rs gathers all that a filing lacks into one refusal, with the line to run again"
     }
   ],
@@ -58,6 +62,10 @@
     {
       "kind": "tool",
       "what": "how often a filing is asked whether it is a speed-up and how often the answer is no, by make guard-log GUARD=task-add SINCE=2026-12-26 FULL=1 read by measurements/results/2026-12-25T20-05-00Z/asked-answers.py"
+    },
+    {
+      "kind": "tool",
+      "what": "how often a filing is asked whether it saves tokens and how often the answer is no, by make guard-log GUARD=task-add SINCE=2026-12-26 FULL=1, its rules tokens:*"
     },
     {
       "kind": "tool",

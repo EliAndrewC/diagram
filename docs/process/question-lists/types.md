@@ -4,12 +4,14 @@ The GM signed this page off on 2026-12-22 (495 T43; written by 495 T37, 2026-12-
 to [shapes.md](shapes.md) after his second, 500 T54, 2026-12-22). No tool reads this file; `make specs-move`
 (498 T12) and what reads or files a task after it (498 T37) have its types and signs copied in `work_type.rs`. Research was given a
 narrower meaning by the GM on 2026-12-25 (S1578), and Rule text took what it lost. The signs were set again the same day against the
-types that 938 open tasks were given by reading (S1586), and what a line most often names only in passing was taken out. They stay
+types that 938 open tasks were given by reading (S1586), and what a line most often names only in passing was taken out. Token-efficiency
+was added that evening on the GM's word (S1816), and Speed-up gave the tokens up to it. They stay
 rough: 367 of the 938 lines show exactly the types that reading gave (268 before).
 
 A **type** says what a piece of work is about, so that the questions worth asking about such work can be kept in one place. There
-are eleven, in two groups. The first eight say what the work touches; the last three say what it does. A task can be of several
-types, and then each type's questions apply to it: making a hook faster is both Hook and Speed-up.
+are twelve, in two groups. The first eight say what the work touches; the last four say what it does. A task can be of several
+types, and then each type's questions apply to it: making a hook faster is both Hook and Speed-up, and
+making its message shorter is both Hook and Token-efficiency.
 
 | Type | The work is on | Tasks whose line shows it, of 1,948 |
 |---|---|---|
@@ -23,6 +25,7 @@ types, and then each type's questions apply to it: making a hook faster is both 
 | **Map** | the map and building engine, and what it draws | 16 |
 | **Measurement** | finding a figure, or the tool that finds it | 101 |
 | **Speed-up** | the same result, faster or cheaper | 79 |
+| **Token-efficiency** | the same result, with fewer tokens read or written by a session or an agent | not counted: added later |
 | **Move** | the same thing in a new place, split, renamed or deleted | 307 |
 
 The counts are a tool's reading of each task's line and are rough (see "How this was settled"). They add up to more than 1,948
@@ -163,7 +166,7 @@ that is the type of what is read (S1711).
 
 ### Speed-up
 
-The outcome stays as it was; only the time, tokens or memory changes. It never stands alone, nor does Move: the type of what is made
+The outcome stays as it was; only the time or the memory changes. It never stands alone, nor do Token-efficiency and Move: the type of what is made
 faster stands beside it, and `make task-add` refuses it without. A task that mends the Speed-up list, or a conflict that costs minutes, is
 none.
 
@@ -172,6 +175,20 @@ none.
   - 477 T249: the hook that runs when a session stops took 10 to 33 seconds (also Hook).
   - 477 T691: the process code is built with less optimizing, so it builds sooner (also Check).
   - 489 T90: skip a second review where a tool can judge the small change made since the first (also Review).
+
+### Token-efficiency
+
+The outcome stays as it was; a session or an agent spends fewer tokens on it, because it reads less, writes less, takes fewer turns or is
+not started at all. Work that saves time as well has both types. A measurement of tokens spent has it where the figure is there to bring
+them down. A task that only names a number of tokens, as a limit's or a fault's, is none, and neither is one on a guard's escape token or a
+place at the compiler.
+
+- **Signs**: "token efficiency", "fewer tokens", "less tokens", "weighted tokens", tokens counted in thousands or millions (`641k tokens`),
+  "tokens a day" (or a builder, landing, turn or wake), "prompt cache".
+- **Examples**:
+  - S1813: the Makefile split, so that one target is changed without reading the rest (also Move).
+  - S137: the fifteen costliest hook messages reworded shorter (also Hook).
+  - S132: a third plan review goes to the reviewer and not to the round arbiter, which costs twice as much (also Review).
 
 ### Move
 

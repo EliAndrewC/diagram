@@ -55,6 +55,9 @@ pub struct List {
 // The type whose list a `PERF=1` filing is asked, whatever its own types are.
 pub const SPEED: &str = "Speed-up";
 
+// The type of a task that is there to spend fewer tokens.
+pub const TOKEN: &str = "Token-efficiency";
+
 const fn list(of: &'static str, page: &'static str) -> List {
     List {
         of,
@@ -66,7 +69,7 @@ const fn list(of: &'static str, page: &'static str) -> List {
 
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less
 // The lists attached, one for each type of work.
-pub const LISTS: [List; 11] = [
+pub const LISTS: [List; 12] = [
     List {
         of: "Hook",
         page: "docs/process/question-lists/hooks.md",
@@ -114,6 +117,16 @@ pub const LISTS: [List; 11] = [
             by: "Map",
             with: "map work",
             without: "other work",
+        }),
+    },
+    List {
+        of: TOKEN,
+        page: "docs/process/question-lists/token-efficiency.md",
+        light: None,
+        shown: Some(Shown {
+            by: "",
+            with: "any work",
+            without: "any work",
         }),
     },
     list("Move", "docs/process/question-lists/moves.md"),

@@ -7,7 +7,7 @@
 // and `FILES=` are `type`, `waits-on` and `touches`; a feature's title may give its waits as a line does, `(waits: T07 lands)`, which goes
 // to `waits-on`; the research line is `research`. From the features' new layout on a filing must give its
 // type, in `TYPE=` or in the SECTION= file's header ([`typed`]), and the questions of its types go after its text
-// ([`super::questions`]), once one whose words speak of time or memory has said whether it is a speed-up ([`speed_up`]). What a line's plan section would hold is the text under the header, with `{T}` for the id as a plan section writes it, `T06`: every reader of a section knows its headings by that bare
+// ([`super::questions`]), once one whose words speak of time, memory or tokens has said whether it is there to save them ([`speed_up`]). What a line's plan section would hold is the text under the header, with `{T}` for the id as a plan section writes it, `T06`: every reader of a section knows its headings by that bare
 // id (`plan_text::leading_tasks`), so one opening `F498.T06` would be in no task's section (T34). A SECTION= file may open with a header of
 // its own, whose fields are added, `{T}` there the whole id.
 //
@@ -25,7 +25,7 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_plan::plan::questions::{FIELD, SPEED};
+use l7r_gate_plan::plan::questions::FIELD;
 use l7r_records::features::archive::tasks_parts;
 use l7r_records::features::lookup::{self, At, Kind};
 use l7r_records::features::open_work::RESEARCH;
@@ -343,13 +343,14 @@ struct Types {
     // the `type` written, and the task's types, as [`typed`] gives the two
     work: String,
     types: String,
-    speed: speed_up::Answer,
+    // to [`speed_up::SPEED_UP`] and [`speed_up::TOKENS`]
+    said: [speed_up::Answer; 2],
     asked: super::questions::Asked,
 }
 
 // The asks that go by the types of the task `line`, `title` its title without the tags, `shows` its line with its FILES=, `text` what goes
 // under its header. Where the type is not given, the types its line shows stand in, and `<type>` where it shows none, so that a line that
-// speaks of time is still asked whether it is a speed-up.
+// speaks of time or of tokens is still asked about it.
 fn types_of(
     asks: &mut Asks,
     home: &Home,
@@ -365,9 +366,11 @@ fn types_of(
         let types = if none { "<type>".to_owned() } else { signs };
         (String::new(), types)
     });
-    let speed = speed_up::asked((line, title), &types, env, need);
-    let speed = speed.map_err(|why| refusal(&why));
-    let speed = asks.or(speed, &["SPEEDUP"], || speed_up::Answer::NotAsked);
+    let said = [&speed_up::SPEED_UP, &speed_up::TOKENS].map(|ask| {
+        let said = speed_up::asked(ask, (line, title), &types, env, need);
+        let said = said.map_err(|why| refusal(&why));
+        asks.or(said, &[ask.field], || speed_up::Answer::NotAsked)
+    });
     let mut asked = super::questions::Asked::default();
     // a refused type has told of its sorts, and of no subject
     if known {
@@ -380,7 +383,7 @@ fn types_of(
     Types {
         work,
         types,
-        speed,
+        said,
         asked,
     }
 }
@@ -448,7 +451,7 @@ pub(super) fn cli(
     let Types {
         work,
         types,
-        speed,
+        said: answers,
         asked,
     } = types_of(asks, &home, (&root, performance), of);
     // a header that does not read is refused where the file is composed
@@ -460,11 +463,13 @@ pub(super) fn cli(
     if !asked.lists.is_empty() {
         tags.push((FIELD.to_owned(), asked.lists));
     }
-    // a filer who has said that it is no speed-up is not told that it looks like one
-    let settled = match speed {
-        speed_up::Answer::No | speed_up::Answer::Program => format!("{types}, {SPEED}"),
-        _ => types.clone(),
-    };
+    // a filer who has said that it is no speed-up, or saves no tokens, is not told that it looks like one
+    let mut settled = types.clone();
+    for (ask, said) in [&speed_up::SPEED_UP, &speed_up::TOKENS].iter().zip(answers) {
+        if said.is_no() {
+            settled = format!("{settled}, {}", ask.of);
+        }
+    }
     let also = super::questions::also(&shows, &settled, &text);
     let said = Said {
         title,
@@ -483,7 +488,9 @@ pub(super) fn cli(
     drop(tree);
     if done.code == 0 {
         done.stderr.insert_str(0, &also);
-        speed.counted(&said.title);
+        for (ask, answer) in [&speed_up::SPEED_UP, &speed_up::TOKENS].iter().zip(answers) {
+            answer.counted(ask, &said.title);
+        }
     }
     done.stderr.insert_str(0, &wrapped);
     let done = super::fold::told(&root, &home.d, &own, &line, env, done);

@@ -127,3 +127,19 @@
 - **Rejected**: a list of the owed fields in the usage text: what is owed hangs on the kind, the type and the line's own words.
 - **Rejected**: a wrong value taken out of the printed line: the reason above the line says what is wrong with it.
 - **Reopens**: a filing by hand refused twice for fields it lacked from the start.
+
+## Token efficiency is a type, and the filing asks for it (2026-12-25, S1816)
+
+- **Weighed**: the GM's words, "Is `token-efficiency` a type of task and/or feature label? It should be, because it is the main motivation for
+  splitting that Makefile" (`S1816`): a type, a feature's tag, or both.
+- **Taken**: both: the type Token-efficiency with its signs and its list, `tokens_asked`, and the tag `token-efficiency` in
+  `.tooling/affects.json`. `subject_asked` takes it with the other types that say what is done and not on what.
+- **Rejected**: questions on tokens put into the Speed-up list: they ask whose tokens and how often they are read, which no work on time has an
+  answer to, and a split file is no faster.
+- **Rejected**: the words "whole file" and "bytes" asked about too: most lines that hold them are on a size bar.
+- **Measurements**: read from the titles of the 965 open tasks that day, by the words of `speed_up.rs`: 40 speak of tokens or context, and 8
+  of these are there to save them. 22 tasks were given the type, the others by a turn, a review or an agent spent
+  for nothing. The titles not found by a search were read by their opening words; `S1823` reads them whole. No open feature is there to save
+  tokens, so none has the tag.
+- **Reopens**: read on 2027-01-08 with `speed_up_asked`, from the `tokens:` rows of `make guard-log GUARD=task-add`: of the tasks asked and
+  then answered, fewer than 1 in 10 filed with the type (a GUESS). Then narrow the words, or take the question out.

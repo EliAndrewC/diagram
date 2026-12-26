@@ -35,6 +35,9 @@ Tasks that share a list and a plan file conflict when two are filed at once, tho
   a Check never meets them. The page of types said so already, but nothing showed it at the filing.
   - It is asked and not guessed, since most lines that speak of minutes tell what a fault cost and are no speed-up.
   - A program's filing cannot answer, so a close-out's filings carry their `SPEEDUP=no` with them.
+- `tokens_asked`: the GM's words, "Is `token-efficiency` a type of task and/or feature label? It should be". Such work was filed as a
+  Speed-up or by its subject alone, and was never asked whose tokens it saves or what is lost where less is read.
+  - A program's `SPEEDUP=no` answers this too: a close-out's title and a failed test's name are its own words, and it has nobody to ask.
 - `compiler_asked`: only a task whose line says so goes to a builder that compiles nothing, and the kind on the line was whatever its filer
   typed, so work on documents held a compiling builder's place.
   - On a disagreement the kind typed stands, since a task sent to a compiling builder without need costs a place, and one sent to a light

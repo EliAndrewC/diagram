@@ -23,6 +23,7 @@
     "research process": {"stage": "now", "about": "how research is done: page sessions, briefs, record checks"},
     "review process": {"stage": "now", "about": "the review agents, their occasions and the ledger"},
     "tooling": {"stage": "now", "about": "gates, guards, hooks, make targets"},
-    "performance": {"stage": "now", "about": "what generation, the gate or a page costs in time or memory"}
+    "performance": {"stage": "now", "about": "what generation, the gate or a page costs in time or memory"},
+    "token-efficiency": {"stage": "now", "about": "work whose aim is that a session or an agent spends fewer tokens for the same result"}
   }
 }

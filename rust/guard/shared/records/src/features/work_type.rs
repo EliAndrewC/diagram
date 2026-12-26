@@ -1,4 +1,4 @@
-// THE TYPE OF A TASK, what its work is on: the eleven of `docs/process/question-lists/types.md`, read here for the reader of a task's file
+// THE TYPE OF A TASK, what its work is on: the twelve of `docs/process/question-lists/types.md`, read here for the reader of a task's file
 // ([`super::task_file`]), `make task-add TYPE=`, a task a tool files, the landing's conversion and the move of `specs/`.
 //
 // WHERE ONE IS OWED ([`owed_at`]): in the features' new layout alone, by each open task's file (498 FR-002, T37). The files made before the
@@ -19,7 +19,7 @@ pub const PAGE: &str = "docs/process/question-lists/types.md";
 // file or a village lane in a task of the maps. Each sign was held against the types that S1578 gave the open tasks by reading.
 // A common word ("lane", "deleted") counts in the line's first 200 characters alone, where the work is named: past them such words were
 // wrong more often than right.
-const SIGNS: [(&str, &str); 11] = [
+const SIGNS: [(&str, &str); 12] = [
     (
         "Hook",
         r"rust/guard/(?:\w+/)*src/guards/|(?<!tests/)(?<!scripts/)(?<!l7r-)hooks?\b(?!-test)|PreToolUse|UserPromptSubmit|pool-idle Stop|make-only|shared::tree",
@@ -57,6 +57,11 @@ const SIGNS: [(&str, &str); 11] = [
         r"\[measure(?:ment)?\]|\[kind: measurement|rust/gate/crates/measure|task-(?:time|progress)|after-measurement|\bMEASURED\b|\bmeasure (?:where|it|how|what|the)\b",
     ),
     ("Speed-up", r"\[perf\]|\[kind: speed|min/day"),
+    // a figure alone ("past 300,000 tokens") is mostly a limit's
+    (
+        "Token-efficiency",
+        r"\btoken[ -]efficien|\b(?:fewer|less|weighted) tokens\b|\d(?:k| ?M)(?: weighted)? tokens\b|\btokens a (?:builder|day|landing|turn|wake)\b|\bprompt[ -]cache\b",
+    ),
     (
         "Move",
         r"\b(?:old|new) (?:layout|shape)\b|(?s:\A.{0,200}(?<!not )\b(?:split|moved (?:to|into|out)|renamed?|deleted|inventory)\b)",
