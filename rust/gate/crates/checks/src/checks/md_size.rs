@@ -37,12 +37,12 @@ pub(super) const ROLLING: &str = "docs/settings/md-rolling.jsonl";
 // merge holds at most both: twice the bar. A part already over the bar at the base gets no such allowance: a change that touches it must
 // bring it within the bar or its baseline row, so a tool that stopped rolling is refused on its second change. A part the base lacks is one
 // both sides may have appended to since it was born, so it is read as within the bar there. The carry's merges and the filing onto
-// `staging` roll a review-ledger part over themselves (`rust/gate/crates/land_carry/src/carry/ledger.rs`, `rolled`); a pull's merge in a
+// `staging` (whose own ask, `--filing`, judges no part of the ledger) roll a review-ledger part over themselves (`rust/gate/crates/land_carry/src/carry/ledger.rs`, `rolled`); a pull's merge in a
 // clone does not, since its driver writes one path alone. The check cannot tell a merge from an append, so an append up to this size passes
 // once too.
 // PROCESS: MARKDOWN_SIZE_CAPPED.merge_passes_once
 const MERGED: usize = 2 * CAP;
-const USAGE: &str = "usage: l7r-gate check md-size [--report | --all] [--base <rev>]\n";
+const USAGE: &str = "usage: l7r-gate check md-size [--report | --all] [--base <rev>] [--filing]\n";
 
 fn with_commas(n: usize) -> String {
     let digits = n.to_string();
@@ -308,18 +308,27 @@ fn report(root: &Path) -> Outcome {
     Outcome::out(out)
 }
 
-// `l7r-gate check md-size [--report | --all] [--base <rev>]`: the .md a change touched since `--base` (by default the hand-in's base
+// `l7r-gate check md-size [--report | --all] [--base <rev>] [--filing]`: the .md a change touched since `--base` (by default the hand-in's base
 // where one is named, else the merge base with `origin/main`), each held to its rule (`make quick`); or with `--all` every tracked .md,
 // touched or not (`make static`).
+// `--filing` leaves out the review ledger's parts: a filing asks before its one writer rolls them over, and a tree that merged `staging`
+// in more than once holds several sides' rows in one part, past even [`MERGED`].
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     let mut base = None;
     let mut all = false;
+    let mut filing = false;
     let mut at = 0;
     while let Some(a) = args.get(at) {
         match a.as_str() {
             "--report" => return report(root),
             "--all" => {
                 all = true;
+                at += 1;
+                continue;
+            }
+            // PROCESS: MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge
+            "--filing" => {
+                filing = true;
                 at += 1;
                 continue;
             }
@@ -382,7 +391,8 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     }
     let since = if base.is_empty() { "HEAD" } else { &base };
     let changed = touched(root, since);
-    for (file, from) in &changed {
+    let left = |file: &str| filing && l7r_records::ledger::folder::is_ledger(file);
+    for (file, from) in changed.iter().filter(|(file, _)| !left(file)) {
         let bytes = size(root, file);
         // asked for a file past the bar alone, the one kind it decides: a change can touch thousands
         let was = (bytes > CAP).then(|| base_size(root, since, from.as_ref().unwrap_or(file)));

@@ -194,7 +194,7 @@ pub(super) fn followed(root: &Path, unmerged: &[String]) -> Result<Vec<(String, 
         git(root, &["add", "--", &to])?;
         git(root, &["rm", "-q", "-f", "--", path])?;
         done.push((path.clone(), format!("its rows laid into {to}, {BY_ROW}")));
-        for part in rolled(root, &[&to])? {
+        for part in rolled(root, &[&to], None)? {
             let (at, why) = part.split_once(" (").unwrap_or((&part, ""));
             done.push((at.to_owned(), why.trim_end_matches(')').to_owned()));
         }
@@ -206,13 +206,23 @@ pub(super) fn followed(root: &Path, unmerged: &[String]) -> Result<Vec<(String, 
 // staged; each part written, with why. The carry's rules ask it once every conflict is resolved, and the filing's one writer
 // (`rust/gate/crates/land_filing/src/file_staged/settled.rs`) asks it for a merge a pull made: a driver ([`driver`]) may write its own path
 // alone, so it rolls nothing.
+//
+// `held` is the commit whose rows stay where they stand while others can move: `staging`'s tip for the filing, whose merged part may hold
+// the tree's rows above `staging`'s own. None for the carry, which lays the commit's rows last.
 // PROCESS: MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge
-pub fn rolled(root: &Path, paths: &[&str]) -> Result<Vec<String>, String> {
+pub fn rolled(root: &Path, paths: &[&str], held: Option<&str>) -> Result<Vec<String>, String> {
     use l7r_records::ledger::folder;
     let mut done = Vec::new();
     for path in paths.iter().filter(|p| folder::is_ledger(p)) {
         let name = path.rsplit('/').next().unwrap_or(path);
-        for part in folder::roll(&root.join(folder::DIR), name).map_err(super::super::io)? {
+        // a part `held` lacks holds no row of its own
+        let stays = match held {
+            Some(rev) => git(root, &["show", &format!("{rev}:{path}")])?,
+            None => (1, String::new()),
+        };
+        let stays = if stays.0 == 0 { &*stays.1 } else { "" };
+        let dir = root.join(folder::DIR);
+        for part in folder::roll(&dir, name, stays).map_err(super::super::io)? {
             let at = format!("{}/{part}", folder::DIR);
             git(root, &["add", "--", &at])?;
             done.push(format!(

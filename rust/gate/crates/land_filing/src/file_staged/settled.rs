@@ -174,7 +174,7 @@ pub fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String), Stri
         must(aside, &["add", "-A", "--", &home])?;
     }
     let moved = shelf::settle(aside, shelved)?;
-    let rolled = carry::ledger::rolled(aside, &ledgers)?;
+    let rolled = carry::ledger::rolled(aside, &ledgers, Some(tip))?;
     if !rolled.is_empty() {
         features.push("the review ledger".to_owned());
         said.extend(rolled);

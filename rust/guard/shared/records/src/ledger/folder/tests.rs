@@ -133,7 +133,7 @@ fn a_part_past_the_bar_gives_its_newest_rows_to_the_months_last_part() {
         &format!("{}{}\n", head("2026-12", 1), all.join("\n")),
     );
     assert_eq!(
-        roll(&dir, "2026-12.md").unwrap(),
+        roll(&dir, "2026-12.md", "").unwrap(),
         ["2026-12.md", "2026-12-2.md"]
     );
     let held = |name: &str| {
@@ -144,7 +144,7 @@ fn a_part_past_the_bar_gives_its_newest_rows_to_the_months_last_part() {
     };
     assert_eq!([held("2026-12.md"), held("2026-12-2.md")].concat(), all);
     // within the bar now: nothing to do, the file as it stands
-    assert_eq!(roll(&dir, "2026-12.md").unwrap(), Vec::<String>::new());
+    assert_eq!(roll(&dir, "2026-12.md", "").unwrap(), Vec::<String>::new());
     // a later part stands: the rows go after its own
     put(
         "2026-11.md",
@@ -163,7 +163,7 @@ fn a_part_past_the_bar_gives_its_newest_rows_to_the_months_last_part() {
         ),
     );
     assert_eq!(
-        roll(&dir, "2026-11.md").unwrap(),
+        roll(&dir, "2026-11.md", "").unwrap(),
         ["2026-11.md", "2026-11-2.md"]
     );
     let second = held("2026-11-2.md");
@@ -193,8 +193,43 @@ fn a_part_with_no_row_to_move_stands_as_it_is() {
         ("README.md", format!("| a |\n| {wide} |\n")),
     ] {
         std::fs::write(dir.join(name), &text).unwrap();
-        assert_eq!(roll(&dir, name).unwrap(), Vec::<String>::new(), "{name}");
+        let wrote = roll(&dir, name, "").unwrap();
+        assert!(wrote.is_empty(), "{name}: {wrote:?}");
         assert_eq!(std::fs::read_to_string(dir.join(name)).unwrap(), text);
     }
-    assert!(roll(&dir, "2026-10.md").is_err());
+    assert!(roll(&dir, "2026-10.md", "").is_err());
+}
+
+// Catches a roll-over that moves another commit's rows out of the part they stand in while rows that commit lacks could go: the second
+// tree's rows stand above, and they are the ones moved, a line both hold twice counted twice.
+// Asserts MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge.
+#[test]
+fn the_rows_the_held_text_lacks_move_first() {
+    let tmp = TempDir::new("ledger-folder-roll-held");
+    let dir = tmp.path().join(DIR);
+    std::fs::create_dir_all(&dir).unwrap();
+    let wide = "w".repeat(900);
+    let rows = |tag: &str, n: usize| -> String {
+        (0..n)
+            .map(|i| row("2026-12-08", &format!("{tag}{i} {wide}")) + "\n")
+            .collect()
+    };
+    let (top, theirs) = (head("2026-12", 1), rows("s", 15));
+    let held = format!("{top}{theirs}");
+    let text = format!("{top}{}{theirs}{}", rows("t", 8), rows("s", 1));
+    std::fs::write(dir.join("2026-12.md"), text).unwrap();
+    let wrote = roll(&dir, "2026-12.md", &held).unwrap();
+    assert_eq!(wrote, ["2026-12.md", "2026-12-2.md"]);
+    let at = |name: &str| std::fs::read_to_string(dir.join(name)).unwrap();
+    let (first, second) = (at("2026-12.md"), at("2026-12-2.md"));
+    assert!(first.len() <= CAP && first.contains(&theirs), "{first}");
+    let tags = |t: &str| {
+        let of = |l: &&str| l.contains(" t") || l.contains(" s0 ");
+        t.lines()
+            .filter(|l| l.starts_with("| 2026"))
+            .filter(of)
+            .count()
+    };
+    assert!(!second.contains(" s1 "), "{second}");
+    assert_eq!(tags(&first) + tags(&second), 8 + 2);
 }

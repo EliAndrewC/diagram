@@ -15,8 +15,9 @@ No tracked Markdown file grows past 20,000 bytes, and one that a tool appends to
   not by age, in the hand-in and `make file-staged`. One that no move brings within the bar is left to `bar_refused`.
 - `one_writer_rolls`: a feature's own `plan.md` is not held to the bar. The hand-in and `make file-staged`, which write onto
   `staging`, roll it over. Its parts are held to it.
-- `ledger_rolled_at_merge`: a carry's merge, or a filing onto `staging`, that leaves a part of the review ledger past the bar moves the
-  newest rows into the month's last part or a new one. A pull's merge does not.
+- `ledger_rolled_at_merge`: a carry's merge, or a filing onto `staging`, that leaves a part of the review ledger past the bar moves
+  rows into the month's last part or a new one: those `staging` lacks first, then the newest. A pull's merge does not, and the filing's own
+  size check leaves the ledger's parts, of any size, to this step.
 - `merge_passes_once`: a part of a rolling series passes up to 40,000 bytes where the base's copy was within the bar or there is none.
 - `moved_part_not_grown`: a part over the bar passes when its feature changes folder in `specs/` and the part is no larger than it was there.
 

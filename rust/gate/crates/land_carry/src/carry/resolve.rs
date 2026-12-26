@@ -164,7 +164,7 @@ fn written(
     // the process claims' blocks from the index as the rules above left it
     done.extend(claims_rows::written(root, sha, unmerged)?);
     let paths: Vec<&str> = merged.iter().map(|p| p.as_str()).collect();
-    done.extend(super::ledger::rolled(root, &paths)?);
+    done.extend(super::ledger::rolled(root, &paths, None)?);
     // the generated page last, from the Makefile as the pick and the rules above left it
     if unmerged.iter().any(|p| p == PAGE) {
         let said = l7r_gate_cohort::make_docs::write(root);

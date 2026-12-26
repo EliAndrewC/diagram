@@ -104,3 +104,13 @@
 - **Taken**: `tasks.md` out of both rules, so it is held to the bar as any other file is.
 - **Rejected**: the roll-over left in place for a `tasks.md` that might grow again: nothing writes a task there (498 T36).
 - **Reopens**: a tool that appends to `tasks.md`.
+
+## 2026-12-26: the filing's check leaves the ledger to its roll-over (S1179)
+
+- **Weighed**: a pages tree refused by its own filing. It and `staging` had each begun the ledger's parts 72 and 73, and two merges of
+  `staging` into the tree joined them: 27,842 bytes, then 47,097, over the 40,000 let by once, observed 2026-12-26, method: `git show` of
+  the parts at the tree's merges f044769a65 and e0861df940. The rows were moved by hand, which reopened 500 T97's entry.
+- **Taken**: `ledger_rolled_at_merge`: the filing's check judges no part of the ledger, and the rows `staging` lacks move first.
+- **Rejected**: a higher allowance in `merge_passes_once`: a third merge passes any figure, and the lane would let such a part by too.
+- **Rejected**: the check moved after the merge for every file: a file no tool rolls would then be refused only once all was replayed.
+- **Reopens**: rows of the ledger moved between parts by hand again, once.

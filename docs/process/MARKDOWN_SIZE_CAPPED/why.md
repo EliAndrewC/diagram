@@ -35,8 +35,10 @@ A document that a session or the GM opens whole costs its full length, and nobod
 - `ledger_rolled_at_merge`: each tree's append keeps its part within the bar, and only the merge sees both. `merge_passes_once` lets
   such a part by one time, so without the roll-over the next filing was refused for rows it did not write. The rows are written to
   the next part before they leave the first, so a write that fails loses none. A pull's merge is left out because git gives a merge
-  driver one path to write, and a second part would be in no commit; the next filing rolls that part over. Why the newest rows
-  are the ones moved is not recorded.
+  driver one path to write, and a second part would be in no commit; the next filing rolls that part over. The rows
+  `staging` lacks go first so that its own stay where every other tree has them; why the newest go otherwise is not recorded.
+  - The filing's check runs before the step that rolls over. A tree that merges `staging` twice can bring one part past
+    `merge_passes_once`'s 40,000 bytes, and that check then refused what the later step mends.
   - It moves the review ledger's rows alone: the overflow that led to it was the ledger's. Why it stops there, where another
     rolling series can overflow at a merge the same way, is unexplained.
 - `moved_part_not_grown`: a move adds nothing to a part, and a feature moves each time that it closes. A part let by once, or of one long

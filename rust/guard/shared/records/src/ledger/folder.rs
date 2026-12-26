@@ -6,6 +6,7 @@
 //
 // A row goes to its own date's month, not today's, so that a row written late for an earlier pass keeps every file to one month.
 
+use std::collections::{BTreeSet, HashMap};
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
@@ -195,44 +196,72 @@ pub fn append(dir: &Path, row: &str, today: &str) -> std::io::Result<PathBuf> {
     Ok(to)
 }
 
-// Brings the part `file` of the folder `dir` back within the bar: its newest rows, those past the bar, move in their order to the month's
-// last part or a new one, as [`append`] would have written them. Returns the parts written, `file` first; none where it stands within the
-// bar, ends in a line that is no row, or holds one row alone. A part can pass the bar though every append keeps within it, since two
-// trees may each append to the same part and their merge holds both; `check md-size` would then refuse the next change to it.
+// Brings the part `file` of the folder `dir` back within the bar: rows move in their order to the month's last part or a new one, as
+// [`append`] would have written them, the lowest first of those the text `held` (the same part as another commit holds it) lacks, then
+// the lowest of the rest. Returns the parts written, `file` first; none where it stands within the bar or holds one row alone. A part can
+// pass the bar though every append keeps within it, since two trees may each append to the same part and their merge holds both; `check
+// md-size` would then refuse the next change to it.
 //
 // # Errors
 //
 // What the read or a write raised.
-pub fn roll(dir: &Path, file: &str) -> std::io::Result<Vec<String>> {
+pub fn roll(dir: &Path, file: &str, held: &str) -> std::io::Result<Vec<String>> {
     let text = std::fs::read_to_string(dir.join(file))?;
     let Some((month, _)) = part(file) else {
         return Ok(Vec::new());
     };
-    let mut lines: Vec<&str> = text.lines().collect();
-    let (mut size, mut past) = (text.len(), Vec::new());
-    while size > CAP {
-        let [.., before, last] = lines[..] else { break };
-        if !last.starts_with("| ") || before.starts_with("|---") {
-            break;
-        }
-        size -= last.len() + 1;
-        past.push(last);
-        lines.pop();
-    }
-    if past.is_empty() {
+    let lines: Vec<&str> = text.lines().collect();
+    let moved = past(&lines, text.len(), held);
+    if moved.is_empty() {
         return Ok(Vec::new());
     }
     let mut wrote = vec![file.to_owned()];
     // The rows are written before they leave `file`, so a write that fails between the two loses none.
-    for row in past.iter().rev() {
-        let to = append(dir, row, &month)?;
+    for at in &moved {
+        let to = append(dir, lines[*at], &month)?;
         let to = to.file_name().unwrap_or_default().to_string_lossy();
         if !wrote.iter().any(|w| *w == to) {
             wrote.push(to.into_owned());
         }
     }
-    std::fs::write(dir.join(file), lines.join("\n") + "\n")?;
+    let kept: Vec<&str> = (0..lines.len())
+        .filter(|at| !moved.contains(at))
+        .map(|at| lines[at])
+        .collect();
+    std::fs::write(dir.join(file), kept.join("\n") + "\n")?;
     Ok(wrote)
+}
+
+// The places in `lines`, a part of `size` bytes, of the rows [`roll`] moves, in order.
+fn past(lines: &[&str], mut size: usize, held: &str) -> BTreeSet<usize> {
+    let rule = lines.iter().rposition(|l| l.starts_with("|---"));
+    let rows: Vec<usize> = (rule.map_or(lines.len(), |at| at + 1)..lines.len())
+        .filter(|at| lines[*at].starts_with("| "))
+        .collect();
+    // a row `held` has as many times as it stands here is its own
+    let mut left: HashMap<&str, usize> = HashMap::new();
+    for l in held.lines() {
+        *left.entry(l).or_default() += 1;
+    }
+    let (mut own, mut others) = (Vec::new(), Vec::new());
+    for at in &rows {
+        match left.get_mut(lines[*at]) {
+            Some(n) if *n > 0 => {
+                *n -= 1;
+                own.push(*at);
+            }
+            _ => others.push(*at),
+        }
+    }
+    let mut moved = BTreeSet::new();
+    for at in others.into_iter().rev().chain(own.into_iter().rev()) {
+        if size <= CAP || moved.len() + 1 >= rows.len() {
+            break;
+        }
+        size -= lines[at].len() + 1;
+        moved.insert(at);
+    }
+    moved
 }
 
 #[cfg(test)]

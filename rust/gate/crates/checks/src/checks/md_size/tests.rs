@@ -622,6 +622,27 @@ fn a_feature_s_files_are_known_in_either_layout() {
     assert!(!super::open_file("specs/open/standalone-tasks/plan.md"));
 }
 
+// Catches a filing refused for a ledger part its own later step rolls over: `--filing` judges no part of the ledger, and every other file as
+// before.
+// Asserts MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge.
+#[test]
+fn a_filing_s_own_ask_leaves_the_ledger_to_its_roll_over_and_nothing_else() {
+    let part = ".tooling/logs/review-ledger/2026-12.md";
+    let rows =
+        "{\"file\":\".tooling/logs/review-ledger/*.md\",\"rolls\":true,\"task\":\"484 T04\"}\n";
+    let dir = at_base("filing", &[(part, "the part"), (ROLLING, rows)]);
+    put(&dir, part, &bytes(2 * CAP + 7_097));
+    let asked = |more: &[&str]| {
+        let args: Vec<String> = more.iter().map(|a| (*a).to_owned()).collect();
+        super::cli(&args, dir.path())
+    };
+    assert!(asked(&[]).stderr.contains("2026-12.md is 47,097 bytes"));
+    assert_eq!(asked(&["--filing"]).stderr, "");
+    put(&dir, "docs/a.md", &bytes(CAP + 1));
+    let said = asked(&["--filing"]).stderr;
+    assert!(said.contains("docs/a.md") && !said.contains("2026-12.md"));
+}
+
 // A rolling part born since the base has no copy there, so its two sides' union past the bar is let through, up to twice the bar, as one
 // from a copy within the bar is; one moved from a path past the bar at the base is no such part.
 // Asserts MARKDOWN_SIZE_CAPPED.merge_passes_once.

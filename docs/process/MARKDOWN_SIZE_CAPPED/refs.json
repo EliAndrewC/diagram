@@ -15,6 +15,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/md_size.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size.rs",
       "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.merge_passes_once"
     },
     {
@@ -134,6 +138,7 @@
     "rust/gate/crates/land_filing/src/guides/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/plan.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/plan.rs",
+    "rust/gate/crates/lane/src/flow/tests/ledger_rows.rs",
     "rust/gate/crates/pages/src/coord/handoff.rs",
     "rust/gate/crates/tree/src/checks.rs",
     "rust/guard/shared/records/src/features/archive.rs",
@@ -161,6 +166,10 @@
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/CLAUDE.md",
       "name": "docs/settings/md-size-baseline.jsonl"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+      "name": "S1179"
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
@@ -350,6 +359,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/md_size.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size.rs",
       "rule": "MARKDOWN_SIZE_CAPPED.merge_passes_once"
     },
     {
@@ -371,6 +384,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/md_size/tests.rs",
       "rule": "MARKDOWN_SIZE_CAPPED.baseline_shrinks"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/md_size/tests.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/md_size/tests.rs",
@@ -439,6 +456,10 @@
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/plan.rs",
       "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/ledger_rows.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge"
     },
     {
       "file": "rust/gate/crates/pages/src/coord/handoff.rs",
