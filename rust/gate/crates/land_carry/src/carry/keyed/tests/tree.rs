@@ -14,7 +14,7 @@ fn root() -> PathBuf {
 
 // The places whose files need no rule, each with why. A place that a tool rewrites whole is named by file and not by directory, so
 // that a new file beside it is asked for its rule.
-const NO_RULE_NEEDED: [(&str, &str); 14] = [
+const NO_RULE_NEEDED: [(&str, &str); 13] = [
     (
         "docs/generated/placement-stages-frozen/",
         "nothing rebuilds it",
