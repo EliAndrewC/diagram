@@ -7,9 +7,12 @@ echo "4. DIRECT route: a docs-only delta pushes straight to GitHub main, no buil
 D=$(topology d)
 ( cd "$D/main/.worktrees/c" && echo docs > note.md && git add -A && git commit -qm docs )
 # GUARD_EDIT_OK: feature 375 amendment 9, D55 - a clean push ends the landing: review-gate.sh's glyph-landing mark is removed
+# GUARD_EDIT_OK: S1336 - its own mark alone: another feature's, in the git common directory every tree shares, stays
 echo '{"feature": "", "at": 1}' > "$(common "$D/main/.worktrees/c")/glyph-landing"
+echo '{"feature": "900-x", "at": 1}' > "$(common "$D/main/.worktrees/c")/glyph-landing-900-x"
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "direct push" 0 $?
 [ ! -f "$(common "$D/main/.worktrees/c")/glyph-landing" ] && PASS=$((PASS+1)) || { echo "FAIL  a clean push left the glyph-landing mark"; FAIL=$((FAIL+1)); }
+[ -f "$(common "$D/main/.worktrees/c")/glyph-landing-900-x" ] && PASS=$((PASS+1)) || { echo "FAIL  a clean push ended another feature's landing"; FAIL=$((FAIL+1)); }
 [ "$(git -C "$D/github.git" rev-parse main)" = "$(git -C "$D/main/.worktrees/c" rev-parse HEAD)" ] && PASS=$((PASS+1)) || { echo "FAIL  GitHub main did not receive the direct push"; FAIL=$((FAIL+1)); }
 [ "$(git -C "$D/main" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  mirror did not follow"; FAIL=$((FAIL+1)); }
 expect_out "route DIRECT"

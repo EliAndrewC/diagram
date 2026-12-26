@@ -10,8 +10,8 @@ A `glyph-check` unit is owed on its occasion (`REVIEW_OWED_ON_OCCASION`). **When
   of every glyph unit owed at that moment; each stays due until it is dispatched. A unit owed after that, or owed again by a fix,
   waits for the next hour.
 - `landing_due`: with no live feature (none named, the named one closed, or no event log of it) a unit is due at the landing alone.
-  With a live feature or without, a push refused for an unanswered glyph unit makes every owed one due, whatever the hour, until a
-  clean push. Instead: dispatch the units, now due, and push again once each is answered. Which units the push asks, what answers one
+  With a live feature or without, a push refused for an unanswered glyph unit makes every owed one due, whatever the hour, until that
+  feature's own clean push; work with no feature named shares one landing. Instead: dispatch the units, now due, and push again once each is answered. Which units the push asks, what answers one
   and the escape are `REVIEW_OWED_ON_OCCASION`'s, `ships_on_verdict` and `escape_skips_refusal`.
 - `other_checks_unheld`: no other review check waits for the hour.
 - The feature's hourly checkpoint, which holds `make tick`, is `SESSION_STEPS_BACK_HOURLY`'s.

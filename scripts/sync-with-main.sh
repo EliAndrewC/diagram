@@ -647,10 +647,11 @@ push_cmd() {
   theirs=$(git diff --name-only "$before"..HEAD | sort -u)
   date > "$(git -C "$ROOT" rev-parse --absolute-git-dir)/sync-with-main.stamp"  # post-push the clone is at main's tip = synced by definition
   # GUARD_EDIT_OK: feature 375 amendment 9, D55 - the work has landed: review-gate.sh's landing mark (glyph units due at once) ends
-  # in the git COMMON directory, where `reviews::gitdir` writes it (476 T56: a tree's own git directory held none, so the mark outlived
-  # the landing in the develop branch layout, where every tree's `.git` is a file)
+  # GUARD_EDIT_OK: S1336 - the tool that writes the marks clears this push's own, its feature's alone: every tree shares the git common
+  # directory they are in, and removing the one file there ended whichever feature's landing had set it. The push has landed, so a
+  # failure here never fails it
   # PROCESS: GLYPH_CHECK_HOURLY.landing_due
-  rm -f "$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/glyph-landing"
+  "$ROOT/scripts/gates/l7r-gate.sh" reviews owed --root "$ROOT" --landing-mark off >&2 || :
   overlap=$(comm -12 <(printf '%s\n' "$ours") <(printf '%s\n' "$theirs"))
   if [ -n "$overlap" ]; then
     echo "sync-with-main: PUSHED, but the pull auto-merged other sessions' edits into files your commits touched:" >&2

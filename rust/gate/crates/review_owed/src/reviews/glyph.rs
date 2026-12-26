@@ -1,6 +1,6 @@
 // A glyph check is due on the feature's hour and not on each occasion: a feature that takes longer than an hour owes one after every
 // hour, all its glyph units together. The clock is `<git dir>/glyph-clock.json`, `{<feature>: {"batch_at", "batch", "reopened", ...}}`.
-// The push's refusal marks the work as landing (`glyph-landing`), and the pair guard's dispatches are `pairing-state.json`'s
+// The push's refusal marks the work as landing (`glyph-landing-<feature>`), and the pair guard's dispatches are `pairing-state.json`'s
 // `dispatched`.
 
 use l7r_text::env::Rooted;
@@ -17,7 +17,8 @@ use super::{as_float, git, gitdir, int_of, iso_seconds, local_time, now, read_ob
 pub const GLYPH_HOUR_S: f64 = 3600.0;
 // The clock, in the git dir.
 pub const CLOCK: &str = "glyph-clock.json";
-// `{"feature", "at"}`: the push refused for an unanswered glyph unit.
+// `{"feature", "at"}`: the push refused for an unanswered glyph unit. The file of work with no feature; a feature's own adds its name
+// ([`mark_file`]).
 const LANDING: &str = "glyph-landing";
 // The pair guard's `dispatched[<slug>].at`.
 pub const PAIRING: &str = "pairing-state.json";
@@ -161,11 +162,32 @@ pub fn feature_start(root: &Path, feature: &str, by: &Readings) -> Option<f64> {
     Some((by.reopened)(feature, first).map_or(first, |r| first.max(r)))
 }
 
+// The feature whose landing the tree's push is, or "": the one the pointer names, closed or not. A feature is closed by the time it is
+// pushed, so [`active_feature`] would give nearly every landing the one name "".
+// PROCESS: GLYPH_CHECK_HOURLY.landing_due
+fn landing_feature(root: &Rooted) -> String {
+    l7r_check_rounds::checks::arbiter::feature_dir_in(root, "", root.reader())
+        .and_then(|d| Some(d.file_name()?.to_string_lossy().into_owned()))
+        .unwrap_or_default()
+}
+
+// The landing mark's file name: one a feature, since every tree shares the directory they are in and one tree's push must not write over
+// or end another's landing.
+// PROCESS: GLYPH_CHECK_HOURLY.landing_due
+fn mark_file(feature: &str) -> String {
+    if feature.is_empty() {
+        LANDING.to_owned()
+    } else {
+        format!("{LANDING}-{feature}")
+    }
+}
+
 // Is the work landing: was the push refused for an unanswered glyph unit, its marker naming this feature, or naming none where `feature`
 // is empty?
 // PROCESS: GLYPH_CHECK_HOURLY.landing_due
 pub fn landing(root: &Path, feature: &str) -> bool {
-    let mark = read_object(Some(&gitdir(root).unwrap_or_else(nowhere).join(LANDING)));
+    let g = gitdir(root).unwrap_or_else(nowhere);
+    let mark = read_object(Some(&g.join(mark_file(feature))));
     !mark.is_empty() && mark.get("feature").unwrap_or(&json!("")) == &json!(feature)
 }
 
@@ -198,10 +220,10 @@ pub fn glyph_due(
     if glyph.is_empty() {
         return (Vec::new(), Vec::new());
     }
-    let feature = active_feature(root, by);
-    if landing(root, &feature) {
+    if landing(root, &landing_feature(root)) {
         return (glyph, Vec::new());
     }
+    let feature = active_feature(root, by);
     let start = if feature.is_empty() {
         None
     } else {
@@ -268,18 +290,18 @@ fn open_batch(root: &Rooted, units: &[Unit], at: f64, by: &Readings) {
     let _ = write_json(&g.join(CLOCK), &Value::Object(clock));
 }
 
-// Sets the marker that the work is landing, for the push's refusal over an unanswered glyph unit, or clears it, for a clean push.
+// Sets the marker that the work is landing, for the push's refusal over an unanswered glyph unit, or clears it, for a clean push:
+// the mark of this tree's own feature alone.
 // PROCESS: GLYPH_CHECK_HOURLY.landing_due
-pub fn mark_landing(root: &Rooted, on: bool, by: &Readings) {
+pub fn mark_landing(root: &Rooted, on: bool) {
     let Some(g) = gitdir(root) else { return };
+    let feature = landing_feature(root);
+    let mark = g.join(mark_file(&feature));
     if on {
-        let body = json!({"feature": active_feature(root, by), "at": now()});
-        let _ = std::fs::write(
-            g.join(LANDING),
-            l7r_text::pyjson::dumps(&body, None, true) + "\n",
-        );
+        let body = json!({"feature": feature, "at": now()});
+        let _ = std::fs::write(mark, l7r_text::pyjson::dumps(&body, None, true) + "\n");
     } else {
-        let _ = std::fs::remove_file(g.join(LANDING));
+        let _ = std::fs::remove_file(mark);
     }
 }
 

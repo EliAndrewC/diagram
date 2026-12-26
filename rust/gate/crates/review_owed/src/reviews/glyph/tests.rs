@@ -22,7 +22,7 @@ fn glyph_due(root: &Path, units: &[Unit], at: Option<f64>) -> (Vec<Unit>, Vec<(U
 }
 
 fn mark_landing(root: &Path, on: bool) {
-    super::mark_landing(&own(root), on, &stub(root));
+    super::mark_landing(&own(root), on);
 }
 
 fn glyph_cli(root: &Path, slug: &str, gate: bool, escaped: bool) -> (i32, String) {
@@ -182,6 +182,46 @@ fn the_landing_mark_names_its_feature() {
     assert!(!landing(&nowhere, ""));
     mark_landing(&nowhere, true);
     assert!(!nowhere.join(".git").exists());
+}
+
+// Every tree shares the git common directory the marks are in, so one feature's refused push, or its clean one, leaves another's mark
+// as it was: with one mark for all, the second refusal overwrote the first and any clean push ended both. The second feature is closed,
+// as most are at their push.
+// Asserts GLYPH_CHECK_HOURLY.landing_due.
+#[test]
+fn a_feature_s_landing_is_ended_by_its_own_clean_push_alone() {
+    let r = bare("landing-each");
+    let u = glyph_unit();
+    let at = |name: &str, tasks: &str| {
+        feature(&r, name, tasks);
+        events(&r, name, &[(600, "PreToolUse", false)]);
+    };
+    let due = || glyph_due(&r, std::slice::from_ref(&u), None).0.len();
+    at("900-x", "- [ ] T1\n");
+    mark_landing(&r, true);
+    at("901-y", "- [x] T1\n");
+    assert_eq!(due(), 0);
+    mark_landing(&r, true);
+    assert_eq!(due(), 1);
+    at("900-x", "- [ ] T1\n");
+    assert_eq!(due(), 1);
+    mark_landing(&r, false);
+    assert_eq!(due(), 0);
+    at("901-y", "- [x] T1\n");
+    assert_eq!(due(), 1);
+    // work of no feature has a mark of its own
+    std::fs::remove_file(r.join(".tooling/feature.json")).unwrap();
+    assert_eq!(due(), 0);
+    mark_landing(&r, false);
+    at("901-y", "- [x] T1\n");
+    assert_eq!(due(), 1);
+    // closed since its refusal, the feature's push still ends its own
+    at("900-x", "- [ ] T1\n");
+    mark_landing(&r, true);
+    at("900-x", "- [x] T1\n");
+    mark_landing(&r, false);
+    at("900-x", "- [ ] T1\n");
+    assert_eq!(due(), 0);
 }
 
 // Asserts GLYPH_CHECK_HOURLY.due_on_hour.

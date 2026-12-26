@@ -131,7 +131,7 @@ fn run(root: &Rooted, p: &crate::record::args::Parsed, mark: &str) -> Reply {
         return reply(out, String::new(), 0);
     }
     if !mark.is_empty() {
-        glyph::mark_landing(root, mark == "on", &Readings::of(root));
+        glyph::mark_landing(root, mark == "on");
         return reply(String::new(), String::new(), 0);
     }
     let (gate, dispatched) = (p.text("--glyph-gate", ""), p.text("--glyph-dispatched", ""));

@@ -79,6 +79,14 @@
     },
     {
       "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
+      "citation": "// PROCESS: GLYPH_CHECK_HOURLY.landing_due"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/src/reviews/glyph.rs",
       "citation": "// PROCESS: GLYPH_CHECK_HOURLY.other_checks_unheld"
     },
     {
@@ -174,6 +182,10 @@
   "names": [
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
+      "name": "S1336"
+    },
+    {
+      "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
       "name": "375 T56"
     },
     {
@@ -191,6 +203,10 @@
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
       "name": "451 T176"
+    },
+    {
+      "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
+      "name": "476 T56"
     },
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
@@ -243,6 +259,10 @@
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
       "name": "tests/hooks/test-pair-hooks.sh"
+    },
+    {
+      "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
+      "name": "S1336"
     }
   ],
   "rules": [

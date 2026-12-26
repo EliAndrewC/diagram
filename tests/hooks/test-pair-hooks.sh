@@ -571,7 +571,7 @@ rm -f "$G/glyph-clock.json" "$G/pairing-state.json"; started 600; green
 "$REAL_GATE" reviews owed --root "$CLONE" --landing-mark on >/dev/null 2>&1
 out="$(run_pretool "$early")"
 check "...and once a push was refused for it (the landing mark) it passes without the escape" '! seen out -q "not yet due"'
-rm -rf "$gm" "$CLONE/specs/open/features/999-g" "$CLONE/.tooling/feature.json" "$G/l7r-events/999-g.jsonl" "$G/glyph-clock.json" "$G/glyph-landing"
+rm -rf "$gm" "$CLONE/specs/open/features/999-g" "$CLONE/.tooling/feature.json" "$G/l7r-events/999-g.jsonl" "$G/glyph-clock.json" "$G/glyph-landing-999-g"
 ( cd "$CLONE" && git rm -rq --cached pool/hamlets/glyphmap >/dev/null 2>&1; git -c user.email=t@t -c user.name=t commit -qm unglyph >/dev/null 2>&1; git update-ref refs/remotes/origin/main HEAD )
 reset_prereq
 }

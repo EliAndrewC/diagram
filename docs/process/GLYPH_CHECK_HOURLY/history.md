@@ -22,7 +22,18 @@
 - **Taken**: `landing_due`, the push's refusal marking the work as landing and a clean push ending it. A feature reads as closed by its
   status line, by its ticks, or with the GM's review alone open (375 D54), since most close by ticks alone (375 FR-042: 221 of 299,
   counted 2026-10-12, in the row of its review in `docs/records/review-ledger/2026-10-17.md`).
-- **Reopens**: a unit due by its own refused push found waiting again. The mark is one for every tree, a fault filed as 522 T68.
+- **Reopens**: a unit due by its own refused push found waiting again. The mark was one for every tree, a fault filed as 522 T68 and mended by S1336, the
+  next entry.
+
+## One landing mark a feature (2026-12-26, S1336)
+
+- **Weighed**: a further attempt after 476 T56, not enough because it mended where the mark is removed and left it one file for all; how
+  `landing_due` holds until a feature's own clean push, when every tree shares the mark's directory.
+- **Rejected**: one file naming one feature, as it stood: another feature's refused push overwrote it, and any clean push removed it.
+- **Rejected**: a mark for each open feature alone: most features are closed when they are pushed, so nearly all would share one.
+- **Rejected**: a mark a tree: the push and the dispatch it asks for can come from two trees.
+- **Taken**: a mark for each feature the pointer names, closed or not, and one for work that names none. A clean push clears its own.
+- **Reopens**: a unit due by its own feature's refused push found waiting again before that feature's clean push.
 
 ## A reopened feature's hour (2026-10-12, 375 T59, T60)
 
