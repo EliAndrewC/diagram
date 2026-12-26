@@ -232,3 +232,5 @@ Out:
 ## Review history
 
 Earlier rounds: `spec-history.md`.
+
+- 2026-12-26, FR-014 moves (S1644), round 2: FAITHFUL.
