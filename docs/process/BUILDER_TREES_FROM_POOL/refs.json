@@ -186,6 +186,7 @@
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/refs.json",
     "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
+    "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/history.md",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
     "docs/process/WHO_MAY_WRITE_WHERE/CLAUDE.md",
@@ -274,6 +275,14 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "S1516"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "S1811"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "S1815"
     },
     {
@@ -291,6 +300,10 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
       "name": "S1889"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "name": "S1947"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
@@ -815,6 +828,854 @@
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s167-times-put-back/results.md",
       "name": "S167"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/output.txt",
+      "name": "S120"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/output.txt",
+      "name": "S1354"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/output.txt",
+      "name": "S1545"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/output.txt",
+      "name": "S1819"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/output.txt",
+      "name": "S1842"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/output.txt",
+      "name": "S1844"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/results.md",
+      "name": "S167"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/results.md",
+      "name": "S1507"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/results.md",
+      "name": "S1516"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/results.md",
+      "name": "S1527"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/results.md",
+      "name": "S1540"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/results.md",
+      "name": "S1947"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S12"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S16"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S18"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S20"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S21"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S22"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S23"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S28"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S29"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S31"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S78"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S86"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S87"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S90"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S91"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S92"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S96"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S99"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S109"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S110"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S111"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S112"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S120"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S122"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S123"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S124"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S125"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S142"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S144"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S149"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S151"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S152"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S155"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S162"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S163"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S165"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1008"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1009"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1029"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1030"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1058"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1083"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1093"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1104"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1113"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1217"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1263"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1271"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1273"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1277"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1299"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1329"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1345"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1354"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1357"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1442"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1475"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1506"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1534"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1535"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1537"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1540"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1541"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1545"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1555"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1562"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1572"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1575"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1580"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1582"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1586"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1590"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1594"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1611"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1630"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1665"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1720"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1722"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1737"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1747"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1750"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1751"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1752"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1753"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1755"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1756"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1757"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1762"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1763"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1764"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1766"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1767"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1768"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1769"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1770"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1771"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1780"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1781"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1782"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1783"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1784"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1785"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1788"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1790"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1791"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1792"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1793"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1794"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1795"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1796"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1798"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1800"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1803"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1806"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1809"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1810"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1813"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1815"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1816"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1817"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1818"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1819"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1821"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1824"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1825"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1826"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1827"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1828"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1830"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1831"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1832"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1833"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1835"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1838"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1839"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1841"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1842"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1843"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1844"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1847"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1849"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1851"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1854"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1855"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1858"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1859"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1860"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1861"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1862"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1865"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1867"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1868"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1869"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1870"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1871"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1872"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1874"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1876"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1880"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1881"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1885"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1886"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1887"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1888"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1890"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1893"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1895"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1897"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1903"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1906"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1909"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1911"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1912"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1915"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1924"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1925"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1927"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1928"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1931"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1933"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1939"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1943"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1944"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1946"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1947"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1948"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1949"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1951"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1957"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1960"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1961"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1963"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1964"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1966"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1968"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1972"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1985"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1991"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1516-what-builders-compile/tasks.txt",
+      "name": "S1992"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/why.md",

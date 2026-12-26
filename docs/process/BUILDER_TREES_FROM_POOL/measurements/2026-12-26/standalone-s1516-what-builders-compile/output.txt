@@ -1,0 +1,49 @@
+# 2026-12-25T17:47:22Z to 2026-12-26T18:15Z
+build lines 8118 tasks 300 compiled something 2419
+DAY: tasks that compiled 300 crates 20638 min 3740 median a task: crates 45.0 min 7.3 mean min 12.5
+
+SPLIT: tasks 247 (no commit on staging: 20 ) first line 2026-12-25T22:41:30.878Z min 3522 units 22678
+| group | crates compiled | min | share | a task: mean min | median min | mean crates |
+| own | 8517 | 2149 | 61% | 8.70 | 3.78 | 34.5 | {'library': 648, 'tests': 1502, 'other': 0}
+| built on own | 6384 | 613 | 17% | 2.48 | 0.61 | 25.8 | {'library': 582, 'tests': 31, 'other': 0}
+| untouched | 6309 | 653 | 19% | 2.64 | 1.44 | 25.5 | {'library': 626, 'tests': 27, 'other': 0}
+| outside crate | 1468 | 106 | 3% | 0.43 | 0.00 | 5.9 | {'library': 98, 'tests': 0, 'other': 8}
+untouched, by [(('moved with the base', 'library'), 506, 5010), (('not built so in this tree before (since the units are logged)', 'library'), 70, 596), (('same text again', 'library'), 51, 641), (('not built so in this tree before (since the units are logged)', 'tests'), 14, 30), (('moved with the base', 'tests'), 12, 28), (('same text again', 'tests'), 1, 4)]
+cargo why [('dep l7r_text', 225), ('none', 170), ('dep l7r_lane', 39), ('dep l7r_gate_core', 33), ('none: same', 28), ('file', 25), ('dep l7r_os', 17), ('dep l7r_records', 16)]
+crates [('l7r_records', 37), ('l7r_lane', 36), ('l7r_queue', 33), ('l7r_gate_plan', 26), ('l7r_gate_claims', 22), ('l7r_gate_research', 21), ('l7r_guard_run_state', 21), ('l7r_check_rounds', 20), ('l7r_gate_owed', 16), ('l7r_gate_process_checks', 16)]
+{'first build': 398, 'later build': 255}
+top five hold 15% [('S1842', 27.3, 45.4), ('S1545', 24.8, 31.0), ('S1354', 17.4, 26.5), ('S1844', 17.4, 39.5), ('T09', 13.8, 25.5)] tasks at 1 min or more 138
+
+# the same, ended at 2026-12-26T17:05Z
+build lines 7730 tasks 285 compiled something 2304
+DAY: tasks that compiled 285 crates 19780 min 3536 median a task: crates 44 min 7.2 mean min 12.4
+
+SPLIT: tasks 232 (no commit on staging: 11 ) first line 2026-12-25T22:41:30.878Z min 3286 units 21392
+| group | crates compiled | min | share | a task: mean min | median min | mean crates |
+| own | 8114 | 2019 | 61% | 8.70 | 3.81 | 35.0 | {'library': 609, 'tests': 1410, 'other': 0}
+| built on own | 6207 | 588 | 18% | 2.53 | 0.71 | 26.8 | {'library': 558, 'tests': 30, 'other': 0}
+| untouched | 5944 | 602 | 18% | 2.59 | 1.40 | 25.6 | {'library': 576, 'tests': 25, 'other': 0}
+| outside crate | 1127 | 77 | 2% | 0.33 | 0.00 | 4.9 | {'library': 72, 'tests': 0, 'other': 5}
+untouched, by [(('moved with the base', 'library'), 459, 4697), (('not built so in this tree before (since the units are logged)', 'library'), 70, 595), (('same text again', 'library'), 47, 591), (('not built so in this tree before (since the units are logged)', 'tests'), 13, 29), (('moved with the base', 'tests'), 12, 28), (('same text again', 'tests'), 1, 4)]
+cargo why [('dep l7r_text', 222), ('none', 130), ('dep l7r_lane', 36), ('dep l7r_gate_core', 31), ('none: same', 28), ('file', 25), ('dep l7r_os', 16), ('dep l7r_records', 16)]
+crates [('l7r_lane', 34), ('l7r_records', 34), ('l7r_queue', 31), ('l7r_gate_plan', 24), ('l7r_guard_run_state', 21), ('l7r_gate_claims', 20), ('l7r_gate_research', 19), ('l7r_check_rounds', 19), ('l7r_gate_owed', 15), ('l7r_gate_process_checks', 14)]
+{'first build': 365, 'later build': 236}
+top five hold 17% [('S1842', 27.3, 45.4), ('S1545', 24.8, 31.0), ('S1354', 17.4, 26.5), ('S1844', 17.4, 39.5), ('T09', 13.8, 25.5)] tasks at 1 min or more 126
+
+# replay.py 2026-12-25T17:47:22Z
+rows 3091 2026-12-25T22:41:30.878Z 2026-12-26T18:22:55.252Z
+tasks 253 compile min 3637 median a task 8.3
+outside s 106 min 3%
+tests s 1565 min 43%
+lib s 1862 min 51%
+libraries 16804
+ever strict n 3613 min 336 of all 9% a task mean 1.33 median 0.27
+ever upper n 3881 min 357 of all 10% a task mean 1.41 median 0.37
+live strict n 3051 min 260 of all 7% a task mean 1.03 median 0.20
+live upper n 3291 min 280 of all 8% a task mean 1.11 median 0.23
+check strict n 1941 min 179 of all 5% a task mean 0.71 median 0.05
+check upper n 2102 min 194 of all 5% a task mean 0.77 median 0.07
+--- spread
+live: top 5 tasks hold 20% [('S1545', 13.7, 19.4), ('T110', 11.2, 15.0), ('S1819', 11.1, 18.3), ('S120', 8.1, 15.6), ('T12', 7.2, 17.9)]
+tasks saving 1 min or more 65 half a minute 90 of 253
+standalone tasks of 15 compile min or less 159 median compile 6.0 live mean 0.68 median 0.18 ever mean 0.93 median 0.21

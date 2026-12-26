@@ -49,6 +49,8 @@
   "named_by": [
     ".cargo/config.toml",
     ".tooling/logs/review-ledger/2026-12-146.md",
+    "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
@@ -1263,6 +1265,10 @@
     {
       "file": ".cargo/config.toml",
       "rule": "RUST_BUILD_SETTINGS.linked_by_lld"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/history.md",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
       "file": "docs/process/POOL_TREE_PREWARMED/CLAUDE.md",

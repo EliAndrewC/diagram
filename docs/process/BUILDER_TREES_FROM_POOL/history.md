@@ -191,3 +191,14 @@
 - **Rejected**: every file under a directory whose entries changed made new: each file added would compile its whole crate again.
 - **Rejected**: the inode alone: a checkout that makes a directory again gives it a new one, and the files in it tell their own change.
 - **Reopens**: a launcher found running the program of a text that is gone, or a crate built again for a directory nobody moved.
+
+## `develop`'s build files copied into a tree: not done (2026-12-26, standalone S1516)
+
+- **Weighed**: a tree handed out with the build files that already stand, found by an index, once S167 and S1507 were live. The GM, 2026-12-25: "after
+  that, we can measure and then see whether we need to do the kind of indexing that we're talking about".
+- **Rejected**: over 19.5 hours and 247 tasks, crates a task neither changed nor built on took 19% of its compile minutes, 2.6 a task: the most a copy could
+  save. Libraries standing ready in any tree were 7%, 0.2 minutes a task at the median; in promotion's, 5%.
+- **Taken**: for that 19%, `RUST_BUILD_SETTINGS.unchanged_from_cache` (S1947), since what is missing is the built library, not the copying.
+- **Measurements**: `measurements/2026-12-26/standalone-s1516-what-builders-compile/results.md`.
+- **Reopens**: S1811's reading of a day with the filled cache: crates a task neither changed nor built on still past 10% (a GUESS) of its compile
+  minutes though the cache holds them, by this record's `split.py`.
