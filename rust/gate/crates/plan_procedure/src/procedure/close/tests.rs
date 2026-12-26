@@ -455,6 +455,42 @@ fn a_third_run_whose_findings_are_all_new_ground_passes() {
     assert!(again, "{got:?}");
 }
 
+// A WORDS line that stands whole in the run it was judged on is one passage, however many quotations it holds: 524 T46's closing
+// run quoted one line a fix wrote, whose own quotation `every such pointer resolves` an earlier run had seen, and the record was
+// refused for that phrase (S1420). The same words standing apart in the judged text are two passages, each classed alone.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.reviewer_records.
+#[test]
+fn words_that_stand_whole_in_the_judged_run_are_one_passage() {
+    let card = "docs/process/X_Y/CLAUDE.md";
+    let words = "The text stands (\"a comment\" and \"every pointer resolves\"; \"at the gate\")";
+    let ends = |first: &str, last: &str| {
+        let root = repo();
+        bundle(&root, "20261201T000000Z", "X_Y", &[(card, first)]);
+        bundle(&root, "20261202T000000Z", "X_Y", &[(card, "x\n")]);
+        let third = bundle(&root, "20261203T000000Z", "X_Y", &[(card, last)]);
+        let text = format!(
+            "BUNDLE: {third}\nprocess-format: X_Y - 1 finding(s)\n{}",
+            broken(card, words)
+        );
+        std::fs::write(root.join("f"), &text).unwrap();
+        let evidence = Evidence {
+            format: "f",
+            triage: "t",
+        };
+        let refused = refusals(&root, "X_Y", &evidence)
+            .iter()
+            .any(|w| w.starts_with("FORMAT="));
+        let run = new_ground_run(&root.join(".git"), &root.join("projects"), "X_Y", &text);
+        assert_eq!(run.is_none(), refused, "the two readers agree");
+        !refused
+    };
+    let old = "So every pointer resolves.\n";
+    let wrapped = words.replace(" and ", "\nand ");
+    assert!(ends(old, &wrapped));
+    assert!(!ends(&wrapped, &wrapped));
+    assert!(!ends(old, "A comment.\nSo every pointer resolves.\n"));
+}
+
 // `make builder-brief`'s opening check reads the verdict that ends the rule by `new_ground_fixed` too, given its run and the file
 // of each finding. None for a second run's verdict, one not on the newest bundle, one with a finding an earlier run saw or naming
 // no file, one counting nothing and one of another ident.

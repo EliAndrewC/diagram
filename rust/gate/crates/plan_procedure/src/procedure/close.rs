@@ -92,9 +92,10 @@ fn format_refusal(root: &Path, projects: &Path, ident: &str, text: &str) -> Opti
         return None;
     }
     let seen = bundles(common, ident, &earlier);
+    let judged = bundles(common, ident, named.as_deref().as_slice());
     let old: Vec<String> = findings(text)
         .into_iter()
-        .filter(|f| !new_ground(&seen, f))
+        .filter(|f| !new_ground(&seen, &judged, f))
         .map(|(at, words)| {
             format!(
                 "{} \"{}\"",
@@ -302,9 +303,13 @@ pub fn new_ground_run(
         return None;
     }
     let seen = bundles(common, ident, &earlier);
+    let judged = bundles(common, ident, &[&named]);
     let files = found
         .iter()
-        .map(|f| f.0.filter(|_| new_ground(&seen, f)).map(str::to_owned))
+        .map(|f| {
+            f.0.filter(|_| new_ground(&seen, &judged, f))
+                .map(str::to_owned)
+        })
         .collect::<Option<Vec<_>>>()?;
     Some((named, files))
 }
@@ -350,17 +355,30 @@ pub(super) fn findings(text: &str) -> Vec<(Option<&str>, Option<&str>)> {
 // Whether a finding `(file, words)` is on new ground (`third_run_classed` in `docs/process/process-format.md`): its words stand in
 // no earlier run's text of its file, white space collapsed on both sides, so they are text a fix wrote or a file new to the bundle.
 // A finding with no file or no words cannot be classed, so it is not new ground. One that quotes several passages is new ground
-// only where each of them is: read as one string, the pair would stand in no bundle and always pass.
-fn new_ground(seen: &[Seen], (file, words): &(Option<&str>, Option<&str>)) -> bool {
+// only where each of them is: read as one string, the pair would stand in no bundle and always pass. Words that stand whole in the
+// run they were `judged` on are one passage whatever quotations it holds: split at those, a line a fix wrote would be refused for a
+// phrase it quotes (S1420, 524 T46's closing run).
+fn new_ground(
+    seen: &[Seen],
+    judged: &[Seen],
+    (file, words): &(Option<&str>, Option<&str>),
+) -> bool {
     let (Some(file), Some(words)) = (file, words) else {
         return false;
     };
     let one = |t: &str| t.split_whitespace().collect::<Vec<_>>().join(" ");
-    let passages: Vec<String> = JOINED.split(words).map_while(Result::ok).map(one).collect();
-    !seen.iter().any(|run| {
-        let text = one(&run.text(file));
-        passages.iter().any(|p| text.contains(p))
-    })
+    let holds = |runs: &[Seen], passage: &String| {
+        runs.iter()
+            .any(|run| one(&run.text(file)).contains(passage))
+    };
+    let whole = one(words);
+    if holds(judged, &whole) {
+        return !holds(seen, &whole);
+    }
+    !JOINED
+        .split(words)
+        .map_while(Result::ok)
+        .any(|p| holds(seen, &one(p)))
 }
 
 // What joins two passages quoted on one `WORDS:` line: the first's closing quote, a comma or semicolon or `and`, the second's

@@ -98,7 +98,8 @@ of run 3's 103 fell on text there from the start).
 - `third_run_classed`: each of the third run's findings is classed by a fixed-string search of its WORDS in each earlier run's
   bundle (`<git common dir>/l7r-process-format/<UTC>/`), each file's section joined to one line: the words in that file of an
   earlier bundle, text an earlier run saw; the file there and the words not, text a fix wrote; the file in none, a file new to
-  the bundle.
+  the bundle. WORDS standing whole in the third run's own text of the file are one passage, whatever quotations it holds; others
+  are split where one quotation is joined to the next, each passage classed alone.
 - `new_ground_fixed`: a third-run finding on text a fix wrote or on a file new to the bundle is fixed, with no further run.
   Where every finding is, that verdict is the passing one: `make procedure-close` takes it, and `make builder-brief`'s opening
   check once each file it names has a commit written after its bundle (490 T51).

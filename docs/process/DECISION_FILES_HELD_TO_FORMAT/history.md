@@ -168,3 +168,11 @@
 - **Taken**: `later_run_reads_change` as it stands. The close-out finds the last verdict by its bundle's time, and records that one too.
 - **Rejected**: refusing a resume given an old verdict: the newest is on disk, and a stop would cost the session one more start.
 - **Reopens**: a later run given a verdict older than the newest before it.
+
+## A passage that quotes is one passage (2026-12-26, S1420)
+
+- **Weighed**: a further attempt after 490 T51, not enough because a plain bug. `make procedure-close` split a finding's words at each joined
+  quotation, one line's own included, so a line a fix wrote was refused for a phrase it quotes: 2 of 1,082 findings of third or later runs.
+- **Taken**: `two_fix_rounds` as it stands. Words that stand whole in the judged run's text of the file are one passage; others are split as before.
+- **Rejected**: a narrower pattern for the joint: the line alone cannot say whose quotation it is, and the judged text can.
+- **Reopens**: a third run's finding on text a fix wrote put to the arbiter for a phrase inside it.

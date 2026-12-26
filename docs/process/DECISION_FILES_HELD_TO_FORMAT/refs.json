@@ -165,6 +165,10 @@
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
+      "name": "S1420"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
       "name": "S1582"
     },
     {
@@ -282,6 +286,10 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
       "name": "S1365"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
+      "name": "S1420"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/findings.tsv",
