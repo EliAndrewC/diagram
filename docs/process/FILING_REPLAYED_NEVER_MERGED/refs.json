@@ -117,6 +117,7 @@
     "rust/gate/crates/land_filing/src/file_staged/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/by_ref.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/held.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/held_again.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/own_merge.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/own_paths.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/pages.rs",
@@ -125,9 +126,14 @@
     "rust/gate/crates/land_filing/src/file_staged/tests/uncommitted.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/verified.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/verified/e2e.rs",
+    "rust/gate/crates/lane/src/flow/tests/held_place.rs",
     "rust/gate/crates/lane/src/flow/tests/replay.rs"
   ],
   "names": [
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/history.md",
+      "name": "S1093"
+    },
     {
       "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/history.md",
       "name": "468 T139"
@@ -291,6 +297,10 @@
       "rule": "FILING_REPLAYED_NEVER_MERGED.held_place_by_ref"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/held_again.rs",
+      "rule": "FILING_REPLAYED_NEVER_MERGED.held_place_by_ref"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/own_merge.rs",
       "rule": "FILING_REPLAYED_NEVER_MERGED.own_merge_taken"
     },
@@ -337,6 +347,10 @@
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/verified/e2e.rs",
       "rule": "FILING_REPLAYED_NEVER_MERGED.end_verified"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/held_place.rs",
+      "rule": "FILING_REPLAYED_NEVER_MERGED.held_place_by_ref"
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/replay.rs",

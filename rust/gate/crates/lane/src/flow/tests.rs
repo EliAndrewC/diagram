@@ -42,6 +42,7 @@ mod hand_in;
 mod hand_in_build;
 mod hand_in_green;
 mod held_idle;
+mod held_place;
 mod host_red;
 mod keyed;
 mod knob;

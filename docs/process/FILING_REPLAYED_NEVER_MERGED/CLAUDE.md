@@ -22,6 +22,6 @@ and the filing of a held tree's commit. A builder's hand-in and the promotion's 
   after a held filing and over uncommitted edits too.
 - `held_place_by_ref`: where a feature directory was held back, the coordinator's tree stays, and its commit merged with the new tip is
   kept as the ref `refs/worktree/l7r-file-staged-kept`. The next filing files HEAD merged with it, or HEAD alone where the two conflict,
-  and a filing that holds nothing back drops it.
+  and a filing that holds nothing back drops it. One whose every change is held back leaves it as it stands.
 
 No escape opens any of these.

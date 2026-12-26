@@ -75,8 +75,9 @@ pub(super) fn of_clone(clone: &Path, head: &str) -> Result<String, String> {
 //   own commit, which is clean, as `file_from` asks.
 // - The clone, never moved by such a filing, keeps it as its [`REF`] where its HEAD is still `head`.
 //
-// A filing that held nothing back, or whose every change was held back so that `staging` did not move, drops the clone's [`REF`] where
-// the clone's HEAD is still `head`.
+// A filing that held nothing back drops the clone's [`REF`] where the clone's HEAD is still `head`. One whose every change was held back
+// moved nothing, so the place kept before it stands: without it the next filing would lay again what was filed beside the held directory,
+// and stop where `staging` has changed it since.
 // PROCESS: FILING_REPLAYED_NEVER_MERGED.held_place_by_ref
 pub fn beside(
     tree: &Path,
@@ -87,7 +88,7 @@ pub fn beside(
 ) -> Result<String, String> {
     let at = git(clone, &["rev-parse", "HEAD"])?.1;
     let Some(to) = d.clone_at.as_ref().filter(|_| !d.held.is_empty()) else {
-        if at.trim() == head {
+        if d.held.is_empty() && at.trim() == head {
             set(clone, None)?;
         }
         return Ok("the clone itself untouched".to_owned());

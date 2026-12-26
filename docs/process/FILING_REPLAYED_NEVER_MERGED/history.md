@@ -60,3 +60,10 @@
   - `measurements/results/2026-12-25T05-31-04Z/` - filings taken as merges, by day: 97 on 2026-12-15, 4 of them with two common
     ancestors; from 2026-12-17 to 2026-12-24, 68 in eight days and none with two.
 - **Reopens**: a rule of how a filing is laid found in the code that this card does not hold.
+
+## The place kept through a filing that files nothing (2026-12-26, S1093)
+
+- **Weighed**: `held_place_by_ref`, where a filing finds only held changes: it dropped the ref, so the next
+  one laid again what was filed beside the held directory, and stopped where `staging` had changed it since.
+- **Taken**: the ref is dropped only by a filing that holds nothing back.
+- **Reopens**: a filing stopped on a file that an earlier held filing had put on `staging`.
