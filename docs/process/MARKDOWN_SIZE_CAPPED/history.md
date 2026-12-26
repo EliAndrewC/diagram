@@ -123,3 +123,13 @@
 - **Taken**: the failure is returned, and the new parts are staged before the file that lists them is written, and removed where that fails.
 - **Rejected**: the error alone. The next run would find the file within the bar already, and stage nothing.
 - **Reopens**: a commit whose `plan.md`, `request.md` or `backfill.md` lists a part it lacks.
+
+## 2026-12-26: a part cut by hand is read as a rolled one (S1266)
+
+- **Weighed**: the plan's reader finding a decisions part by its name in the plan's head, against refusing a plan whose part stands outside
+  the tool's own list.
+- **Rejected**: the refusal: 13 plans were cut by hand by 2026-12-25, each with a link its reader follows, and a refusal would stop a session
+  for the form of a link.
+- **Taken**: `units_moved_whole` holds for both. Before it, feature 521's plan review was not shown its decisions (2026-12-23), and a later
+  edit of them owed no review.
+- **Reopens**: a decisions part that a plan's head does not name, found left out of a review.

@@ -10,7 +10,8 @@ No tracked Markdown file grows past 20,000 bytes, and one that a tool appends to
   does not roll over yet: append no more until the task the refusal names has made it, or build that roll-over now.
 - `units_moved_whole`: past the bar, a feature's `plan.md`, `request.md` and the money tooltips' `backfill.md` roll over by
   whole units (a task's section, a dated section, a line), oldest first and unaltered, into numbered parts that the file lists.
-  `make file-staged` rolls all three, the hand-in all but the backfill. Whoever wants the whole file reads it with its parts.
+  `make file-staged` rolls all three, the hand-in all but the backfill. Whoever wants the whole file reads it with its parts, a
+  `plan/decisions-` part that a session cut by hand and named in the plan's head among them.
 - `row_index_rolled_by_topic`: a gate crate's `CLAUDE.md`, a table of one row a module, and its `guide/` parts roll over by topic and
   not by age, in the hand-in and `make file-staged`. One that no move brings within the bar is left to `bar_refused`.
 - `one_writer_rolls`: a feature's own `plan.md` is not held to the bar. The hand-in and `make file-staged`, which write onto

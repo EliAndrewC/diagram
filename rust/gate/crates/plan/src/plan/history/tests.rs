@@ -642,3 +642,26 @@ fn the_list_of_versions_is_kept_and_grown_by_what_came_since() {
     std::fs::write(revs(), "torn").unwrap();
     assert_eq!(listed().len(), 3);
 }
+
+// A decision edited in its `plan/decisions-` part has its earlier text: the part is read at each commit with the plan. Asked for the task
+// sections' parts alone, every version since the roll-over read as one that could not be read, and none was kept.
+#[test]
+fn a_decision_edited_in_its_part_has_its_earlier_text() {
+    use l7r_records::features::archive::plan_parts::{HEAD_END, HEAD_MARK};
+    let root = repo();
+    let dir = root.join("specs/open/features/1-x");
+    std::fs::create_dir_all(dir.join("plan")).unwrap();
+    let plan = dir.join("plan.md");
+    let link = "plan/decisions-01-d1.md";
+    let head = format!("# Plan\n\n## Decisions\n\n{HEAD_MARK}\n- `{link}`\n{HEAD_END}\n\n");
+    std::fs::write(&plan, head).unwrap();
+    let d1 = |words: &str| format!("### D1 a\n\n{words}\n\n");
+    for words in ["the first", "the second"] {
+        std::fs::write(dir.join(link), format!("<!-- Part 1 -->\n\n{}", d1(words))).unwrap();
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-q", "-m", words]);
+    }
+    let first = d1("the first");
+    let had = History::new(&plan, "HEAD").block("### D1 a", &block_digest(&first));
+    assert_eq!(had.as_deref().map(str::trim), Some(first.trim()));
+}

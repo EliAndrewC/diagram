@@ -90,6 +90,10 @@
       "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.units_moved_whole"
     },
     {
+      "file": "rust/guard/shared/records/src/features/archive/series.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    },
+    {
       "file": "rust/guard/shared/records/src/features/archive/series/parts.rs",
       "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.units_moved_whole"
     },
@@ -140,6 +144,7 @@
     "rust/gate/crates/land_hand_in/src/hand_in/tests/plan.rs",
     "rust/gate/crates/lane/src/flow/tests/ledger_rows.rs",
     "rust/gate/crates/pages/src/coord/handoff.rs",
+    "rust/gate/crates/plan/src/plan/tests/parts.rs",
     "rust/gate/crates/tree/src/checks.rs",
     "rust/guard/shared/records/src/features/archive.rs",
     "rust/guard/shared/records/src/features/archive/backfill_parts.rs",
@@ -175,6 +180,10 @@
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
       "name": "S1237"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+      "name": "S1266"
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
@@ -337,6 +346,10 @@
       "name": "S1237"
     },
     {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "S1266"
+    },
+    {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/measurements/results/2026-12-24T18-13-43Z/commands.txt",
       "name": "docs/settings/md-size-baseline.jsonl"
     },
@@ -473,6 +486,10 @@
     {
       "file": "rust/gate/crates/pages/src/coord/handoff.rs",
       "rule": "MARKDOWN_SIZE_CAPPED.bar_refused"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/tests/parts.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
     },
     {
       "file": "rust/gate/crates/tree/src/checks.rs",

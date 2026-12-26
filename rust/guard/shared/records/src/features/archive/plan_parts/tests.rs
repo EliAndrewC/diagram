@@ -276,7 +276,7 @@ fn a_plan_whose_head_alone_is_past_the_bar_moves_its_oldest_decisions_into_parts
     assert!(now.contains("## Review history") && now.contains("### T18 (a finding)"));
     // read back whole, byte for byte, the task parts' list as it was
     assert_eq!(full(&d), whole);
-    assert_eq!(listed(&now), vec!["plan/01-t09.md".to_owned()]);
+    assert_eq!(SERIES.listed(&now), vec!["plan/01-t09.md".to_owned()]);
     // an amendment stays beside its decision
     let first = std::fs::read_to_string(d.join(&written[0])).unwrap();
     assert!(first.contains("**D5 - a choice.**") && first.contains("Amended 2026-12-10"));
@@ -411,4 +411,78 @@ fn a_part_of_one_section_past_the_bar_stands() {
     let whole = full(&d);
     assert!(write(&d).unwrap().is_empty());
     assert_eq!(full(&d), whole);
+}
+
+// A session's own cut: its decisions linked from the head and no list mark. The parts are read in after the paragraph that names them,
+// once each, and placed, listed and filed as marked ones are; a name in a fence, in a task's section, of another feature or of no
+// number is none. A reader that asked for the mark would lose D1 and D2 from the plan.
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
+#[test]
+fn a_decisions_part_named_by_hand_is_read_in_after_the_paragraph_naming_it() {
+    let one = "plan/decisions-01-d1.md";
+    let two = "plan/decisions-02-d2.md";
+    let head = format!(
+        "# P\n\n```\n`plan/decisions-07-d7.md`\n```\n\n## Decisions\n\n- [`{one}`]({one}): D1,\n  the first.\n- D2: `{two}`\n\nAs \
+         specs/1-x/plan/decisions-08-d8.md has it, `plan/decisions-x.md` too, plan/decisions-09\n## Tasks\n\n### T01 a\n\n\
+         `plan/decisions-06-d6.md`\n"
+    );
+    let (_t, d) = scratch("by-hand", &head);
+    std::fs::create_dir_all(d.join(DIR)).unwrap();
+    std::fs::write(d.join(one), "<!-- Part 1 -->\n\n## D1 - a\n\nx\n").unwrap();
+    std::fs::write(d.join(two), "## D2 - b\n\ny").unwrap();
+    let whole = full(&d);
+    let cut = head.find("As specs").unwrap();
+    assert_eq!(
+        whole,
+        format!(
+            "{}## D1 - a\n\nx\n\n## D2 - b\n\ny\n\n{}",
+            &head[..cut],
+            &head[cut..]
+        )
+    );
+    assert_eq!(listed(&head), [one, two]);
+    assert_eq!(files(&d), [d.join(PLAN), d.join(one), d.join(two)]);
+    let read = |rel: &str| std::fs::read_to_string(d.join(rel)).ok();
+    let at = |s: &str| place_with(&read, whole.find(s).unwrap());
+    assert_eq!(at("x\n\n## D2"), Some((one.to_owned(), 5)));
+    assert_eq!(at("## D2"), Some((two.to_owned(), 1)));
+    assert_eq!(at("As specs"), Some((PLAN.to_owned(), 13)));
+}
+
+// A part named by hand before a heading, before the list's mark or on the last line is read in there, and one the list holds is not read
+// twice; a roll-over after a hand cut numbers on, so it never writes over the hand's part.
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
+#[test]
+fn a_hand_named_part_stands_beside_the_list_and_a_roll_over_numbers_past_it() {
+    let read_of = |head: String| {
+        move |rel: &str| match rel {
+            PLAN => Some(head.clone()),
+            "plan/decisions-01-d1.md" => Some("## D1\n".to_owned()),
+            "plan/decisions-02-d2.md" => Some("<!-- Part 2 -->\n\n## D2\n\n".to_owned()),
+            _ => None,
+        }
+    };
+    let beside = format!(
+        "## Decisions\n\n`plan/decisions-01-d1.md`\n{HEAD_MARK}\n- `plan/decisions-02-d2.md`\n{HEAD_END}\n\nsee plan/decisions-02-d2.md\n"
+    );
+    assert_eq!(
+        full_with(&read_of(beside)),
+        "## Decisions\n\n`plan/decisions-01-d1.md`\n## D1\n\n## D2\n\nsee plan/decisions-02-d2.md\n"
+    );
+    let before = "`plan/decisions-01-d1.md`\n## Next\n".to_owned();
+    assert_eq!(
+        full_with(&read_of(before)),
+        "`plan/decisions-01-d1.md`\n## D1\n\n## Next\n"
+    );
+    let last = "`plan/decisions-01-d1.md`\n".to_owned();
+    assert_eq!(
+        full_with(&read_of(last)),
+        "`plan/decisions-01-d1.md`\n## D1\n\n"
+    );
+    let grown = heavy().replace(
+        "The plan's choices, in order.",
+        "Older: `plan/decisions-01-d0.md`.",
+    );
+    let (_, parts) = split("999-x", &grown).unwrap();
+    assert!(parts[0].0.starts_with("plan/decisions-02-"), "{parts:?}");
 }

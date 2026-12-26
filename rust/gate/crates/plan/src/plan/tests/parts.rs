@@ -38,6 +38,7 @@ fn rolled(tasks: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf, String)
     (root, dir, text)
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
 #[test]
 fn a_rolled_over_plan_is_read_whole_by_its_readers() {
     let (root, dir, text) = rolled("- [ ] T05 a\n- [ ] T16 b\n");
@@ -62,6 +63,7 @@ fn a_rolled_over_plan_is_read_whole_by_its_readers() {
     assert_eq!(run(&root, &["section-sha", "375", "T05"]).code, 0);
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
 #[test]
 fn plan_split_rolls_a_plan_over_and_says_what_it_wrote() {
     let root = repo();
@@ -85,6 +87,7 @@ fn plan_split_rolls_a_plan_over_and_says_what_it_wrote() {
     assert_eq!(run(&root, &["plan-split", "375"]).code, 1);
 }
 
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
 #[test]
 fn the_archive_takes_a_finished_section_from_the_part_holding_it() {
     let (root, dir, _) = rolled("- [x] T05 a\n- [ ] T06 b\n");
@@ -107,6 +110,7 @@ fn the_archive_takes_a_finished_section_from_the_part_holding_it() {
 
 // A plan whose head alone is past the size limit rolls its oldest decisions into `plan/` parts, and `make plan-section T=D<n>` and the plan
 // review read them there, nothing owed for the move.
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
 #[test]
 fn plan_split_rolls_an_over_bar_head_s_decisions_and_its_readers_read_them() {
     let mut text = format!(
@@ -150,4 +154,40 @@ fn plan_split_rolls_an_over_bar_head_s_decisions_and_its_readers_read_them() {
         delta.stdout,
         delta.stderr
     );
+}
+
+// Feature 521's plan, whose session cut its decisions out by hand with a link and no list mark: the review's bundle holds the
+// decisions, a verdict covers them, and a later edit in the part owes that decision's review again. Read without the part, the
+// reviewer was shown none and the edit owed nothing.
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
+#[test]
+fn a_decision_in_a_part_linked_by_hand_is_reviewed_and_owed_again_once_edited() {
+    let root = repo();
+    let link = "plan/decisions-01-d1-to-d2.md";
+    let head = format!("# plan\n\n## Decisions\n\n- D1 to D2: [`{link}`]({link}), whole.\n\n## Tasks\n\n### T18 (the stub)\n\n- stub\n");
+    let dir = feature_at(&root, Some(&head), None, "375-x");
+    std::fs::create_dir_all(dir.join("plan")).unwrap();
+    let part = |second: &str| {
+        let text = format!(
+            "<!-- Part 1 -->\n\n## D1 - tubs\n\nEach tub by a door.\n\n## D2 - wells\n\n{second}\n"
+        );
+        std::fs::write(dir.join(link), text).unwrap();
+    };
+    part("One well to a ward.");
+    let whole = plan_parts::full(&dir);
+    let src = write_json(&root, "w.json", &current(&[], "CLEAR", &whole));
+    assert_eq!(
+        run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,
+        0
+    );
+    let delta = run(&root, &["delta", "375"]);
+    assert!(delta.stdout.contains("no block of 375-x's plan is owed"));
+    part("Every household draws from a canal instead.");
+    let delta = run(&root, &["delta", "375"]);
+    assert_eq!(delta.code, 0, "{}", delta.stderr);
+    let at = delta.stdout.split_once("read ").unwrap().1;
+    let bundle = std::path::Path::new(at.split_once("MANIFEST.md").unwrap().0);
+    let shown = std::fs::read_to_string(bundle.join("blocks.md")).unwrap();
+    assert!(shown.contains("draws from a canal"), "{shown}");
+    assert!(!shown.contains("Each tub by a door"), "{shown}");
 }

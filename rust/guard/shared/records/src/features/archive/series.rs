@@ -81,6 +81,16 @@ pub(super) fn number(path: &str) -> Option<usize> {
     digits.parse().ok()
 }
 
+// The parts `line` names: each path that opens with `opens` and a digit, and ends in .md, no longer path's tail.
+fn names<'l>(line: &'l str, opens: &'l str) -> impl Iterator<Item = &'l str> {
+    line.split(|c: char| !c.is_ascii_alphanumeric() && !"/-_.".contains(c))
+        .map(|path| path.trim_end_matches('.'))
+        .filter(move |path| {
+            let name = path.strip_prefix(opens).and_then(|n| n.strip_suffix(".md"));
+            name.is_some_and(|n| n.starts_with(|c: char| c.is_ascii_digit()))
+        })
+}
+
 // The first task id a unit's first line leads with (a heading's or a box's), "" where none.
 #[must_use]
 pub fn led(unit: &str) -> String {
@@ -120,45 +130,124 @@ impl Series {
             .collect()
     }
 
+    // The parts `text` names by hand, outside its list, each with the byte its units are read in at: past the paragraph naming it. A
+    // session that split its plan itself wrote a link and no mark (13 plans by 2026-12-25), and a reader that asked for the mark left the
+    // decisions out of the plan's review. Asked only of a series whose parts' names open with a [`Self::prefix`], over the lines before
+    // the first task's section, each part once, at its first name; another feature's part (a longer path) is none of these.
+    // PROCESS: MARKDOWN_SIZE_CAPPED.units_moved_whole
+    fn named(&self, text: &str) -> Vec<(usize, String)> {
+        let opens = format!("{}/{}", self.dir, self.prefix);
+        let found = memchr::memmem::find(text.as_bytes(), opens.as_bytes());
+        if self.prefix.is_empty() || found.is_none() {
+            return Vec::new();
+        }
+        let mark = self.marks(text).map(|(mark, _)| mark);
+        // the list's own parts are read in at its mark
+        let mut seen = self.listed(text);
+        let (mut out, mut waiting) = (Vec::new(), Vec::new());
+        let (mut at, mut fenced) = (0, false);
+        for line in text.split_inclusive('\n') {
+            fenced ^= line.starts_with("```");
+            let heading = !fenced && line.starts_with('#');
+            if heading || mark == Some(at) {
+                out.extend(waiting.drain(..).map(|p| (at, p)));
+            }
+            if heading && !led(line).is_empty() {
+                break;
+            }
+            at += line.len();
+            if line.trim().is_empty() {
+                out.extend(waiting.drain(..).map(|p| (at, p)));
+            }
+            if fenced {
+                continue;
+            }
+            for part in names(line, &opens) {
+                if !seen.iter().any(|had| had == part) {
+                    seen.push(part.to_owned());
+                    waiting.push(part.to_owned());
+                }
+            }
+        }
+        out.extend(waiting.into_iter().map(|p| (at, p)));
+        out
+    }
+
+    // Every part `text` names, feature-relative: its list's, then those named by hand ([`Self::named`]).
+    #[must_use]
+    pub fn parts(&self, text: &str) -> Vec<String> {
+        let mut parts = self.listed(text);
+        parts.extend(self.named(text).into_iter().map(|(_, part)| part));
+        parts
+    }
+
+    // `text` with each part read in where it stands, as runs in order: the file each run is from, the byte it starts at there, and its
+    // words. One run, the file's own, where `text` names no part.
+    fn runs(&self, text: &str, read: Read) -> Vec<(String, usize, String)> {
+        // where parts are read in: the byte the file's own text stops at, the byte it goes on from (the same for a part named
+        // by hand, which replaces nothing), the parts
+        let mut stops: Vec<(usize, usize, Vec<String>)> = self
+            .named(text)
+            .into_iter()
+            .map(|(at, part)| (at, at, vec![part]))
+            .collect();
+        if let Some((mark, end)) = self.marks(text) {
+            let on = text.len() - after_end(text, end).len();
+            stops.push((mark, on, self.listed(text)));
+        }
+        stops.sort_by_key(|stop| stop.0);
+        let mut out = Vec::new();
+        let mut from = 0;
+        for (at, on, parts) in stops {
+            out.push((self.file.to_owned(), from, text[from..at].to_owned()));
+            for part in parts {
+                let whole = read(&part).unwrap_or_default();
+                let mut units = body(&whole).to_owned();
+                let start = whole.len() - units.len();
+                // a part named by hand was cut by hand: its last unit may lack the blank line that parts it from what follows
+                if at == on && !units.is_empty() {
+                    units.truncate(units.trim_end().len());
+                    units += "\n\n";
+                }
+                out.push((part, start, units));
+            }
+            from = on;
+        }
+        out.push((self.file.to_owned(), from, text[from..].to_owned()));
+        out
+    }
+
     // The whole file of a feature directory as it stood unsplit, each file read by `read` (feature-relative, the working tree's or
     // a revision's): the file itself where it is not split, else its head, every listed part's units in order and what follows the
-    // list's end; a [`Self::head`] series' list is read back first. A file that cannot be read is "".
+    // list's end, and each part named by hand after the paragraph naming it; a [`Self::head`] series' parts are read back first. A file
+    // that cannot be read is "".
     #[must_use]
     pub fn full_with(&self, read: Read) -> String {
         let text = self.head.map_or_else(
             || read(self.file).unwrap_or_default(),
             |head| head.full_with(read),
         );
-        let Some((mark, end)) = self.marks(&text) else {
-            return text;
-        };
-        let mut out = text[..mark].to_owned();
-        for part in self.listed(&text) {
-            out += body(&read(&part).unwrap_or_default());
-        }
-        out + after_end(&text, end)
+        let runs = self.runs(&text, read).into_iter();
+        runs.map(|(_, _, words)| words).collect()
     }
 
-    // Where byte `at` of `text`, the file read whole by this series' own list, stands: its file, feature-relative, and its byte
-    // there - `text`'s own before the list's mark and after its end, a part's below its opening line. `text` is the file with any
-    // [`Self::head`] list already read back; none where it holds no list of this series.
+    // Where byte `at` of `text`, the file read whole by this series' own parts, stands: its file, feature-relative, and its byte
+    // there - `text`'s own around the parts, a part's below its opening line. `text` is the file with any [`Self::head`] series'
+    // parts already read back; none where it names no part of this series.
     #[must_use]
     pub fn locate(&self, text: &str, read: Read, at: usize) -> Option<(String, usize)> {
-        let (mark, end) = self.marks(text)?;
-        if at < mark {
-            return Some((self.file.to_owned(), at));
+        let runs = self.runs(text, read);
+        if runs.len() == 1 {
+            return None;
         }
-        let mut start = mark;
-        for part in self.listed(text) {
-            let whole = read(&part).unwrap_or_default();
-            let own = body(&whole).len();
-            if at < start + own {
-                return Some((part, whole.len() - own + at - start));
+        let mut start = 0;
+        for (file, from, words) in runs {
+            if at < start + words.len() {
+                return Some((file, from + at - start));
             }
-            start += own;
+            start += words.len();
         }
-        let tail = text.len() - after_end(text, end).len();
-        Some((self.file.to_owned(), tail + at - start))
+        Some((self.file.to_owned(), text.len() + at - start))
     }
 
     // [`Self::full_with`] reading feature directory `d`'s working tree.
@@ -167,13 +256,16 @@ impl Series {
         self.full_with(&super::files(d))
     }
 
-    // The files a unit of feature directory `d`'s file may stand in: the file, then each listed part that stands.
+    // The files a unit of feature directory `d`'s file may stand in: the file, then each part that stands, its
+    // [`Self::head`] series' after its own.
     #[must_use]
     pub fn files(&self, d: &Path) -> Vec<PathBuf> {
         let text = std::fs::read_to_string(d.join(self.file)).unwrap_or_default();
         std::iter::once(d.join(self.file))
             .chain(
                 self.listed(&text)
+                    .into_iter()
+                    .chain(self.head.map_or_else(Vec::new, |head| head.parts(&text)))
                     .into_iter()
                     .map(|p| d.join(p))
                     .filter(|p| p.is_file()),
@@ -318,9 +410,9 @@ impl Series {
         parts
     }
 
-    // The highest number this series' parts listed in `text` carry, 0 where none.
+    // The highest number this series' parts named in `text` carry, 0 where none.
     fn last_number(&self, text: &str) -> usize {
-        self.listed(text)
+        self.parts(text)
             .iter()
             .filter_map(|p| number(p.rsplit('/').next()?.strip_prefix(self.prefix)?))
             .max()

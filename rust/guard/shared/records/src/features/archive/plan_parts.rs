@@ -21,6 +21,8 @@
 // THE HEAD ROLLS TOO: where the plan stands past the bar once its open sections have moved, its head's oldest decisions move
 // whole into `plan/decisions-<nn>-...` parts ([`HEAD`]), listed where they stood, and [`full`] reads them back first. A long
 // `## Decisions` can hold the plan past the bar with no open section left to move.
+// A session may cut its decisions out by hand, with a link to the part and no list mark: [`HEAD`] reads such a part in after the
+// paragraph that names it (`Series::named`), so a review is shown it as it is a listed one.
 
 use std::path::{Path, PathBuf};
 
@@ -152,10 +154,13 @@ fn cuts(text: &str, from: usize) -> Vec<usize> {
     out
 }
 
-// The parts a split plan's `text` lists, feature-relative, in order; none for a plan not split.
+// Every part a plan's `text` names, feature-relative: its head's decisions' parts, listed or named by hand, then its task sections'; none
+// for a plan not split.
 #[must_use]
 pub fn listed(text: &str) -> Vec<String> {
-    SERIES.listed(text)
+    let mut parts = HEAD.parts(text);
+    parts.extend(SERIES.listed(text));
+    parts
 }
 
 // The whole plan as it stood unsplit, each file read by `read` ([`Series::full_with`]).
@@ -212,7 +217,8 @@ pub fn place_with(read: super::Read, at: usize) -> Option<(String, usize)> {
     ))
 }
 
-// The files a section of feature directory `d`'s plan may stand in: `plan.md`, then each listed part that stands.
+// The files a section of feature directory `d`'s plan may stand in: `plan.md`, then each part that stands, its task sections' and its
+// decisions'.
 #[must_use]
 pub fn files(d: &Path) -> Vec<PathBuf> {
     SERIES.files(d)
