@@ -2,12 +2,12 @@
 // feature leaves the rest as it stands, and one that takes the plan past the md-size bar rolls it over, the rows of the files it removes
 // taken out of the md-size baseline.
 
-use l7r_gate_core::ci::fixtures::{git, put, tasks};
+use l7r_gate_core::ci::fixtures::{git, put, task_file, tasks};
 use l7r_records::features::archive::{size_row::BASELINE, MD_BOUND};
 
 use super::super::super::branches::{DEVELOP, STAGING};
 use super::super::file;
-use super::{with_a_foreign_draft, World, TASKS_MD};
+use super::{own, with_a_foreign_draft, with_task, World, HOME, TASKS_MD};
 
 const PLAN_MD: &str = "specs/open/features/451-x/plan.md";
 const DONE: [&str; 2] = [
@@ -20,7 +20,7 @@ fn row(file: &str) -> String {
     format!("{{\"file\":\"{file}\",\"bytes\":90000}}\n")
 }
 
-// An old feature's shape in feature 451: flat archives past the bar with their baseline rows, a plan.md past the bar, an open task's line,
+// An old feature's shape in feature 451: flat archives past the bar with their baseline rows, a plan.md past the bar, open tasks,
 // and a finished box that stands in tasks.md on `develop` too.
 fn world(tag: &str) -> World {
     let w = with_a_foreign_draft(tag);
@@ -30,9 +30,9 @@ fn world(tag: &str) -> World {
         let body = "An open section's line, its task not yet built.\n".repeat(48);
         format!("{s}### T{n:02} (an open section)\n\n{body}\n")
     });
-    let tasks =
-        "# Tasks\n\n- [ ] T02 (waits: R0) open\n- [ ] T03 open\n- [x] T12 finished long ago\n";
-    put(&w.root, TASKS_MD, tasks);
+    let list = "# Tasks\n\n- [x] T12 finished long ago\n";
+    put(&w.root, TASKS_MD, list);
+    tasks(&w.root, HOME, &["T02 (waits: R0) open", "T03 open"]);
     put(&w.root, PLAN_MD, &plan);
     put(
         &w.root,
@@ -62,6 +62,7 @@ fn world(tag: &str) -> World {
             "--",
             "specs/open/features/451-x/plan.md",
             "specs/open/features/451-x/tasks.md",
+            "specs/open/features/451-x/tasks",
             DONE[0],
             DONE[1],
             "docs/other.md",
@@ -93,11 +94,12 @@ fn listed(w: &World) -> String {
 fn a_filing_of_one_line_a_few_bytes_longer_leaves_an_old_feature_as_it_stands() {
     let w = world("file-staged-line-back");
     let was = listed(&w);
-    let tasks = std::fs::read_to_string(w.root.join(TASKS_MD)).unwrap();
-    let back = tasks.replace("(waits: R0)", "once R0 lands:");
-    assert!(back.len() > tasks.len());
-    put(&w.root, TASKS_MD, &back);
-    let said = file(&w.root, "451 T02's line put back", &[], None);
+    let two = task_file(HOME, "T02");
+    let was_two = std::fs::read_to_string(w.root.join(&two)).unwrap();
+    let back = was_two.replace("(waits: R0)", "once R0 lands:");
+    assert!(back.len() > was_two.len());
+    put(&w.root, &two, &back);
+    let said = file(&w.root, "451 T02's title put back", &own("T02"), None);
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     assert!(!said.stdout.contains("477 T588"), "{}", said.stdout);
     assert_eq!(listed(&w), was);
@@ -105,7 +107,7 @@ fn a_filing_of_one_line_a_few_bytes_longer_leaves_an_old_feature_as_it_stands() 
         &w.root,
         &["diff", "--name-only", &format!("{STAGING}^"), STAGING],
     );
-    assert_eq!(changed, TASKS_MD);
+    assert_eq!(changed, two);
 }
 
 // Catches rows of the folded files left standing, naming no file.
@@ -113,14 +115,14 @@ fn a_filing_of_one_line_a_few_bytes_longer_leaves_an_old_feature_as_it_stands() 
 fn a_roll_over_takes_the_rows_of_the_files_it_removes_out_of_the_size_baseline() {
     let w = world("file-staged-size-rows");
     let plan = std::fs::read_to_string(w.root.join(PLAN_MD)).unwrap();
-    let tasks = std::fs::read_to_string(w.root.join(TASKS_MD)).unwrap();
-    put(&w.root, TASKS_MD, &format!("{tasks}- [ ] T11 filed\n"));
+    with_task(&w.root, "T11");
     put(
         &w.root,
         PLAN_MD,
         &format!("{plan}### T11 (a new section)\n\nNew.\n"),
     );
-    let said = file(&w.root, "451 T11 filed", &[], None);
+    let named = [PLAN_MD.to_owned(), task_file(HOME, "T11")];
+    let said = file(&w.root, "451 T11 filed", &named, None);
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     let now = listed(&w);
     assert!(!now.contains("-done.md"), "{now}");

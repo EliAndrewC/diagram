@@ -3018,10 +3018,6 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
-      "name": "rust/gate/crates/land_run/src/tests/rolled.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
       "name": "rust/gate/crates/land_run/src/tests/snapshot_box.rs"
     },
     {

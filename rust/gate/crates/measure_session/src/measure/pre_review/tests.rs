@@ -358,20 +358,19 @@ fn a_workflow_builder_is_read_past_the_harness_frame() {
     );
 }
 
-// Figure (1) is counted by the kind that each landed change's tasks carry (`[kind: <kind>/<domain>]`, read from the tree's tasks.md and
-// its archive), the change's follow-ups under it, beside each kind's expected rate. A change whose tasks carry no tag is untagged.
+// Figure (1) is counted by the kind that each landed change's tasks carry (`kind: <kind>/<domain>`, read from its file, or from the
+// archive's line), the change's follow-ups under it, beside each kind's expected rate. A change whose tasks carry no tag is untagged.
 #[test]
 fn the_follow_ups_are_counted_by_the_kind_of_the_change_that_shook_them_out() {
     let dir = repo("pre-review-kinds");
     let root = dir.path();
     let until = (super::super::tool_yield::now() / 60.0).floor() * 60.0 + 3600.0;
     let h = |hours: f64| iso_of(until - hours * 3600.0);
-    let c1 = change(
-        root,
-        "specs/open/features/477-x/tasks.md",
+    l7r_gate_core::ci::fixtures::task_files(
+        &root.join("specs/open/features/477-x"),
         "- [ ] T1 [kind: structural/tooling] one\n- [ ] T5 filed\n- [ ] T6 filed\n",
-        "477 T1: a rule moved",
     );
+    let c1 = change(root, "a-rule.txt", "moved\n", "477 T1: a rule moved");
     let c2 = change(
         root,
         "specs/open/features/477-x/archive/tasks-done/001-T2-T2.md",

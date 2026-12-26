@@ -2,7 +2,7 @@
 // FR-012): the coordinator's last tick, a Status line, a task filed on a closed feature. A closing that is held back leaves the feature
 // where `staging` has it, once.
 
-use l7r_gate_core::ci::fixtures::{git, put, tasks, tasks_done, tick};
+use l7r_gate_core::ci::fixtures::{git, put, task_file, tasks, tasks_done, tick};
 use l7r_records::features::archive::size_row::BASELINE;
 
 use super::super::super::branches::{DEVELOP, STAGING};
@@ -20,7 +20,7 @@ fn row(home: &str) -> String {
 // The clone, 451 open with T2 its one open task, its report written where `report` says so.
 fn world(tag: &str, knob: &str, report: bool) -> World {
     let w = World::new(tag, knob);
-    put(&w.root, &format!("{OPEN}/tasks.md"), "# Tasks\n");
+    std::fs::remove_file(w.root.join(task_file(OPEN, "T9"))).unwrap();
     tasks_done(&w.root, OPEN, &["T1 one"]);
     tasks(&w.root, OPEN, &["T2 two"]);
     put(&w.root, &format!("{OPEN}/plan.md"), "# Plan\n");

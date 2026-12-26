@@ -352,10 +352,13 @@ fn each_ground_of_a_wait_is_said_and_nothing_new_is_silent() {
     // a task finished as it is filed
     let done = l7r_records::features::task_file::with_field(ten, "verify", "DONE. built").unwrap();
     waits(&d, &[(T10, &done)], "it finishes F451.T10");
-    // an id develop has on a line
+    // an id develop has on a finished line
+    let ticked = TASKS.replace("- [ ] T9 nine", "- [x] T9 nine");
+    let listed = on(&root, &d, &[(TASKS_MD, &ticked)]);
+    git(&root, &["update-ref", DEVELOP, &listed]);
     let nine = task("F451.T9");
     let path = "specs/open/features/451-x/tasks/F451.T9.md";
-    waits(&d, &[(path, &nine)], "a second task line on develop: ");
+    waits(&listed, &[(path, &nine)], "a second task line on develop: ");
     // with no develop, and at start-base origin: silent
     let to = on(&root, &d, &[(T10, ten)]);
     git(&root, &["update-ref", "-d", DEVELOP]);

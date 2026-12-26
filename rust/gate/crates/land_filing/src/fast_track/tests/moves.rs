@@ -259,7 +259,13 @@ fn a_move_waits_where_develop_lacks_the_feature_or_changed_it_meanwhile() {
 #[test]
 fn a_part_the_landing_would_refuse_waits_and_the_others_go() {
     let (_d, root) = laid("fast-track-close-refused");
-    let start = git(&root, &["rev-parse", DEVELOP]);
+    let before = git(&root, &["rev-parse", DEVELOP]);
+    // T9 of 451 and of 461 on a finished line, on both branches
+    let lists = [X, "461-b"].map(|n| format!("{}/tasks.md", open(n)));
+    let ticked = TASKS.replace("- [ ] T9 nine", "- [x] T9 nine");
+    let done = lists.each_ref().map(|l| (l.as_str(), ticked.as_str()));
+    let start = commit(&root, &before, "T9 done", &done, &[]);
+    git(&root, &["update-ref", DEVELOP, &start]);
     let [a, x] = ["460-a", X].map(|n| [open(n), closed(n)]);
     let [a, x] = [
         [a[0].as_str(), a[1].as_str()],
@@ -290,13 +296,13 @@ fn a_part_the_landing_would_refuse_waits_and_the_others_go() {
     assert_eq!(under(&root, DEVELOP, x[0]), under(&root, &start, x[0]));
     // both parts refused: nothing goes, each said
     git(&root, &["update-ref", DEVELOP, &start]);
-    let lists = format!("{}/tasks.md", open("461-b"));
-    let doubled = TASKS.replace("- [ ] T9 nine\n", "- [ ] T9 nine\n- [ ] T9 nine\n");
+    let other = format!("{}/tasks/F461.T9.md", open("461-b"));
+    let other_nine = task("F461.T9");
     let to = commit(
         &root,
         &start,
         "both wrong",
-        &[(&twice, &nine), (&lists, &doubled)],
+        &[(&twice, &nine), (&other, &other_nine)],
         &[x],
     );
     let said = filed(&root, &start, &to).unwrap();

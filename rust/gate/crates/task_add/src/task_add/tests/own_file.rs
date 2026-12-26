@@ -2,7 +2,6 @@
 // changes, ids no two filings share, and each way it is refused with nothing left behind.
 
 use l7r_gate_core::ci::fixtures::task_files;
-use l7r_gate_core::ci::fixtures::tasks_as_lines;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::put;
@@ -372,14 +371,14 @@ fn a_file_another_writer_edited_while_quick_ran_is_left() {
     }
 }
 
-// What a line gets at its end a file gets: its waits read from the title, the hint of a task over the same files, and the hold of a paused
+// A filing's end: the task's waits read from the title, the hint of a task over the same files, and the hold of a paused
 // pool or of a close-out's fix round.
 #[test]
-fn a_file_gets_the_waits_the_hint_and_the_hold_a_line_gets() {
+fn a_filing_gets_its_waits_the_hint_and_the_hold() {
     let (_dir, root) = world("own-file-ends");
-    tasks_as_lines(
+    task_files(
         &root.join("specs/open/features/9001-x"),
-        "- [ ] T01 mend rust/a/b.rs\n",
+        "- [ ] T01 [touches: rust/a/b.rs] mend it\n",
     );
     let common = l7r_text::layout::common_dir(&root).unwrap();
     let env = [
@@ -397,7 +396,7 @@ fn a_file_gets_the_waits_the_hint_and_the_hold_a_line_gets() {
     assert_eq!(task.title, "mend it");
     assert_eq!(task.waits_on, ["F9001.T01", "S4"]);
     for told in [
-        "task-add: T10 and open T01 (its line) both name rust/a/b.rs",
+        "task-add: T10 and open T01 both name rust/a/b.rs",
         "task-add: 9001 T10 is held from the run list for T01's close-out",
     ] {
         assert!(said.stdout.contains(told), "{told}: {}", said.stdout);

@@ -207,15 +207,15 @@ fn a_fix_made_before_the_move_stands_made_in_the_successor() {
     assert!(!l7r_records::features::rulings::text(&to).contains("ask:left"));
 }
 
-// A wait two tasks' words say is written on the task that waits where they went to different successors, on a line and in a file's header:
+// A wait two tasks' words say is written on the task that waits where they went to different successors, in its file's header:
 // `after T5` on the one that says it, `lands before T5` on T5. Two in one successor keep the words alone, and other words are no wait.
 #[test]
 fn a_wait_between_two_successors_is_carried() {
     let dir = unborn("task-move-crossing");
     let (root, d, _) = world(&dir);
     let to = root.join("specs/open/features/9002-y-2");
-    put(
-        &d.join("tasks.md"),
+    l7r_gate_core::ci::fixtures::task_files(
+        &d,
         "# Tasks\n\n- [ ] T01 one, lands before T03\n- [ ] T02 two, lands before T04, see T03\n- [ ] T03 three, after T02\n- [ ] T05 five, after T03, thereafter T01\n",
     );
     put(
@@ -237,27 +237,33 @@ fn a_wait_between_two_successors_is_carried() {
         one: false,
         claim: &claim,
     };
-    // T01 and T02 to 9002 as T03 and T04; T03, T05 and T04 to 9003
+    // T01 and T02 to 9002 as T03 and T04; T03, T04 and T05 to 9003
     run(&root, &d, &[to.clone()], &s).unwrap();
     let further = root.join("specs/open/features/9003-y-3");
-    let tasks = read(&further.join("tasks.md"));
-    assert!(tasks.contains(
-        "- [ ] T01 [waits-on: F9002.T03, F9002.T04] (moved from 9001 T03) three, after 9002 T04\n"
-    ));
+    let three = read(&further.join("tasks/F9003.T01.md"));
+    assert!(three.contains("title: three, after 9002 T04\n"), "{three}");
     assert!(
-        tasks.contains("- [ ] T02 (moved from 9001 T05) five, after T01, thereafter 9002 T03\n")
+        three.contains("\nwaits-on: F9002.T03, F9002.T04\n"),
+        "{three}"
     );
-    let file = read(&further.join("tasks/F9003.T03.md"));
+    let five = read(&further.join("tasks/F9003.T03.md"));
+    assert!(
+        five.contains("title: five, after T01, thereafter 9002 T03\n"),
+        "{five}"
+    );
+    assert!(!five.contains("waits-on"), "{five}");
+    let file = read(&further.join("tasks/F9003.T02.md"));
     assert!(file.contains("\nwaits-on: F9002.T04, F9002.T03\n"));
-    assert!(!read(&to.join("tasks.md")).contains("waits-on"));
+    let first = l7r_records::features::task_view::open_tasks(&to);
+    assert!(!first.contains("waits-on"), "{first}");
 }
 
-// A whole move of tasks that are files, their feature holding boxes too: each file under its new id in the successor's `tasks/`, its waits
-// renamed; its review current by the digest the successor's plan gives; its hold, run-list place and map line as a box's; the
+// A whole move: each file under its new id in the successor's `tasks/`, its waits
+// renamed; its review current by the digest the successor's plan gives; its hold, run-list place and map line renamed; the
 // ruling that names it by its whole id copied; the old file closed as moved; both staged, for the filing takes no untracked file.
 // Asserts FEATURE_TASK_CAP.moved_only_at_close.
 #[test]
-fn a_task_that_is_a_file_moves_as_one() {
+fn a_task_s_file_moves_whole() {
     use l7r_records::features::archive::plan_parts;
     use l7r_records::features::{task_view, withdrawn_box};
     let dir = unborn("task-move-files");
@@ -300,7 +306,7 @@ fn a_task_that_is_a_file_moves_as_one() {
     };
     assert!((s.claim)("x").is_err());
     let out = run(&root, &d, &[to.clone()], &s).unwrap();
-    // the run list's T08, then the boxes T02 to T06, then the file T07
+    // the run list's T08, then T02 to T07
     for says in [
         "9001 T08 -> 9002 T03",
         "9001 T07 -> 9002 T09",
@@ -308,7 +314,10 @@ fn a_task_that_is_a_file_moves_as_one() {
     ] {
         assert!(out.contains(says), "{out}");
     }
-    assert!(out.contains("the 2 moved as files staged, old and new"));
+    assert!(
+        out.contains("7 tasks moved, ") && out.contains("their files staged, old and new"),
+        "{out}"
+    );
     assert_eq!(
         read(&to.join("tasks/F9002.T09.md")),
         "---\nid: F9002.T09\ntitle: seven, after T08\ntype: Lane\nkind: local/tooling\nwaits-on: F9002.T08, F9001.T01, F9002.T03\nmoved-from: F9001.T07\n---\n\n      folded in: a note on 9002 T08\n\nWhy 9002 T04.\n"
@@ -329,30 +338,27 @@ fn a_task_that_is_a_file_moves_as_one() {
     assert!(l7r_records::features::rulings::text(&to).contains("9001 T08"));
     // the old files closed, none left open
     let old = task_view::of_dir(&d);
-    assert!(old.len() == 2 && old.iter().all(|f| !f.open));
+    assert!(old.iter().all(|f| !f.open));
     let closed = task_view::lines(&old, false);
+    assert_eq!(closed.matches(": moved to 9002 T").count(), 7, "{closed}");
     assert!(closed.contains(" Withdrawn 2026-12-24: moved to 9002 T09\n"));
-    assert!(closed
-        .lines()
-        .filter(|l| l.starts_with("- "))
-        .all(withdrawn_box));
+    assert_eq!(closed.lines().filter(|l| withdrawn_box(l)).count(), 7);
     let staged = crate::git(&root, &["diff", "--cached", "--name-only"]).1;
-    assert_eq!(
-        String::from_utf8_lossy(&staged),
-        "specs/open/features/9001-x/tasks/closed/F9001.T07.md\nspecs/open/features/9001-x/tasks/closed/F9001.T08.md\nspecs/open/features/9002-y-2/tasks/F9002.T03.md\nspecs/open/features/9002-y-2/tasks/F9002.T09.md\n"
-    );
+    let staged = String::from_utf8_lossy(&staged);
+    let of = |dir: &str| staged.lines().filter(|l| l.starts_with(dir)).count();
+    assert_eq!(of("specs/open/features/9001-x/tasks/closed/F9001."), 7);
+    assert_eq!(of("specs/open/features/9002-y-2/tasks/F9002."), 7);
+    assert_eq!(staged.lines().count(), 14, "{staged}");
 }
 
-// `make task-move F=9001 TO=standalone`: the tasks that are files become standalone ones, their old files and reviews gone and the map
-// saying where they went; one that a tree of the pool holds stays, file and review; and a feature with a task that is still a line is
-// refused with nothing written.
+// `make task-move F=9001 TO=standalone`: the tasks become standalone ones, their old files and reviews gone and the map
+// saying where they went; one that a tree of the pool holds stays, file and review.
 // Asserts FEATURE_TASK_CAP.general_to_standalone.
 #[test]
 fn a_general_feature_s_tasks_become_standalone_but_a_held_one() {
     let dir = crate::held::repo("move-alone");
     let root = crate::tests::root_of(&dir);
     let env = super::super::super::tests::env_of(&[]);
-    let cli = || super::super::cli_with(&words(&["9001", "standalone"]), &root, &env);
     let d = root.join("specs/open/features/9001-x");
     l7r_gate_core::ci::fixtures::task_files(&d, "# Tasks\n");
     for (t, title) in [
@@ -363,7 +369,6 @@ fn a_general_feature_s_tasks_become_standalone_but_a_held_one() {
         let text = format!("---\nid: F9001.{t}\ntitle: {title}\ntype: Lane\nkind: local/tooling\n---\n\n### {t} (why)\n\nIt.\n");
         put(&d.join(format!("tasks/F9001.{t}.md")), &text);
     }
-    put(&d.join("tasks.md"), "# Tasks\n\n- [ ] T10 a line\n");
     let review = json!({"tasks": {"T07": {"verdict": "CLEAR"}, "T09": {"verdict": "CLEAR"}}});
     l7r_records::features::testkit::review(&d, review.to_string());
     let common = l7r_text::layout::common_dir(&root).unwrap();
@@ -372,12 +377,7 @@ fn a_general_feature_s_tasks_become_standalone_but_a_held_one() {
         {"tree": "/x/b2", "feature": "77", "tasks": ["T07", "9001:T09"], "since": ""},
     ]});
     put(&common.join("builder-pool.json"), &trees.to_string());
-    let line = cli();
-    assert_eq!(line.code, 2, "{}", line.stdout);
-    assert!(line.stderr.contains("T10 is a line"), "{}", line.stderr);
-    assert!(d.join("tasks/F9001.T07.md").is_file());
-    put(&d.join("tasks.md"), "# Tasks\n");
-    let done = cli();
+    let done = super::super::cli_with(&words(&["9001", "standalone"]), &root, &env);
     assert_eq!(done.code, 0, "{}", done.stderr);
     assert!(done.stdout.contains("9001 T07 -> S1"), "{}", done.stdout);
     let home = root.join("specs/open/standalone-tasks");

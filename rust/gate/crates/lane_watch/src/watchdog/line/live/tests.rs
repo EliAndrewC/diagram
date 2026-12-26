@@ -237,11 +237,8 @@ fn the_priorities_judged_are_the_marked_ones_and_the_first_open_ones_as_many_as_
         let _ = writeln!(folded, "- [{b}] T0{n} a task");
         folded
     });
-    put(
-        root,
-        "specs/open/features/9001-x/tasks.md",
-        &format!("# Tasks\n\n{tasks}"),
-    );
+    let feature = root.join("specs/open/features/9001-x");
+    l7r_gate_core::ci::fixtures::task_files(&feature, tasks);
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the tasks"]);
     let on = git(root, &["rev-parse", "HEAD"]);

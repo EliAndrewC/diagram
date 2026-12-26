@@ -143,7 +143,7 @@ impl Land {
         if judged.is_empty() {
             return Ok(BTreeMap::new());
         }
-        let open = open_tasks(&super::tasks_read(d)?);
+        let open = open_tasks(&l7r_records::features::tasks::open_text(d)?);
         let base = strip(
             &self
                 .run(&["git", "merge-base", "origin/main", "HEAD"], &[])?

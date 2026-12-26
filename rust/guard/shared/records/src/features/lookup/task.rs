@@ -1,4 +1,4 @@
-// A task found by its reference: a line of its feature's lists, or a file of its own.
+// A task found by its reference: a file of its own, or a line of its feature's lists, where a task ticked as a line stands.
 
 use l7r_text::names::STANDALONE;
 
@@ -6,7 +6,7 @@ use super::words::own_id;
 use super::{feature, no_word, one, word, At, Feature, Folder, Missed, Word};
 use crate::features::archive::{self, INDEX};
 use crate::features::moved;
-use crate::features::tasks::{id_key, line_id, DONE, OPEN};
+use crate::features::tasks::{id_key, line_id, open_box, DONE, OPEN};
 
 // How a task stands in its file.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -106,7 +106,7 @@ fn of_feature(at: At, key: &str, id: &str) -> Result<Task, Missed<Task>> {
     one(found, at, &format!("task F{number}.{id}"), Task::said)
 }
 
-// The lines of `home`'s lists that carry `id`: `tasks.md`, and the archive's parts and flat file.
+// The lines of `home`'s lists that carry `id`, ticked: `tasks.md`, and the archive's parts and flat file. An open task is a file.
 fn lines(at: At, home: &Feature, id: &str) -> Vec<Task> {
     let firsts = [INDEX, OPEN, DONE].map(str::to_owned);
     let first = at.texts(&home.path, &firsts);
@@ -119,13 +119,14 @@ fn lines(at: At, home: &Feature, id: &str) -> Vec<Task> {
     for rel in lists.chain(parts.iter().map(String::as_str)) {
         let text = read(rel).or_else(|| more.get(rel).cloned().flatten());
         for (n, line) in text.unwrap_or_default().lines().enumerate() {
-            if let Some(own) = line_id(line).filter(|own| id_key(own) == key) {
+            let own = line_id(line).filter(|own| id_key(own) == key);
+            if let Some(own) = own.filter(|_| open_box(line).is_none()) {
                 found.push(Task {
                     feature: Some(home.clone()),
                     id: own.to_owned(),
                     path: format!("{}/{rel}", home.path),
                     place: Place::Line(n + 1, line.to_owned()),
-                    open: line.starts_with("- [ ]"),
+                    open: false,
                 });
             }
         }

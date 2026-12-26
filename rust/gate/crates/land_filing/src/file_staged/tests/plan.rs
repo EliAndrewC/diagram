@@ -8,7 +8,7 @@ use l7r_records::features::archive::{plan_parts, MD_BOUND};
 
 use super::super::super::branches::STAGING;
 use super::super::file;
-use super::{the_draft_stands, with_a_foreign_draft};
+use super::{own, the_draft_stands, with_a_foreign_draft, with_task, with_tasks, HOME, SPEC_MD};
 
 const PLAN_MD: &str = "specs/open/features/451-x/plan.md";
 const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
@@ -25,7 +25,7 @@ fn plan_of(ids: std::ops::RangeInclusive<usize>) -> String {
         .collect()
 }
 
-// The boxes of `ids`.
+// The boxes of `ids` as lines of a list, for a filing that reads its ids there.
 fn tasks_of(ids: std::ops::RangeInclusive<usize>) -> String {
     ids.fold(String::new(), |mut s, n| {
         let _ = writeln!(s, "- [ ] T{n:02} open");
@@ -38,23 +38,23 @@ fn tasks_of(ids: std::ops::RangeInclusive<usize>) -> String {
 #[test]
 fn a_filing_rolls_a_plan_past_the_md_size_bar_over_on_staging_s_commit() {
     let w = with_a_foreign_draft("file-staged-plan-roll");
-    put(&w.root, TASKS_MD, &tasks_of(2..=6));
+    with_tasks(&w.root, 2..=10);
     put(&w.root, PLAN_MD, &plan_of(2..=6));
-    git(&w.root, &["add", "--", TASKS_MD, PLAN_MD]);
+    git(&w.root, &["add", "--", HOME]);
+    git(&w.root, &["reset", "-q", "--", SPEC_MD]);
     git(&w.root, &["commit", "-qm", "the plan"]);
     // a filing within the bar: filed as it stands
-    put(&w.root, TASKS_MD, &tasks_of(2..=7));
+    let named = [PLAN_MD.to_owned()];
     put(&w.root, PLAN_MD, &plan_of(2..=7));
-    let said = file(&w.root, "451 T07 filed", &[], None);
+    let said = file(&w.root, "451 T07's section", &named, None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(!said.stdout.contains("477 T588"), "{}", said.stdout);
     assert_eq!(w.rev(STAGING), w.rev("HEAD"));
     // one past it: plan.md whole in the clone's commit, rolled over in the commit on it that staging takes
     let whole = plan_of(2..=10);
     assert!(whole.len() > MD_BOUND, "{}", whole.len());
-    put(&w.root, TASKS_MD, &tasks_of(2..=10));
     put(&w.root, PLAN_MD, &whole);
-    let said = file(&w.root, "451 T08-T10 filed", &[], None);
+    let said = file(&w.root, "451 T08-T10's sections", &named, None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(said.stdout.contains(&format!("after its merge (477 T588): {PLAN_MD} was past the 20000-byte md-size bar, so it rolled over (make plan-split, 477 T328): its oldest open sections moved whole into specs/open/features/451-x/plan/01-")), "{}", said.stdout);
     // the clone moved onto staging's tip, its own commit below it
@@ -126,17 +126,18 @@ fn a_plain_filing_under_an_edit_to_a_carried_plan_past_the_bar_files_it_rolled_o
     let w = with_a_foreign_draft("file-staged-plan-carried-edit");
     let whole = plan_of(2..=10);
     assert!(whole.len() > MD_BOUND, "{}", whole.len());
-    put(&w.root, TASKS_MD, &tasks_of(2..=10));
+    with_tasks(&w.root, 2..=10);
     put(&w.root, PLAN_MD, &whole);
-    git(&w.root, &["add", "--", TASKS_MD, PLAN_MD]);
+    git(&w.root, &["add", "--", HOME]);
+    git(&w.root, &["reset", "-q", "--", SPEC_MD]);
     git(&w.root, &["commit", "-qm", "the plan past the bar"]);
     let edit = whole.replace(
         "### T02 (an open section)",
         "### T02 (an open section, edited by hand)",
     );
     put(&w.root, PLAN_MD, &edit);
-    put(&w.root, TASKS_MD, &tasks_of(2..=11));
-    let said = file(&w.root, "451 T11 filed", &[], None);
+    with_task(&w.root, "T11");
+    let said = file(&w.root, "451 T11 filed", &own("T11"), None);
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     assert!(
         said.stdout
@@ -208,8 +209,8 @@ fn a_filing_rolls_the_money_backfill_past_the_bar_over_into_its_parts() {
     put(&w.root, BACKFILL_MD, &format!("{now}{more}"));
     git(&w.root, &["add", "--", BACKFILL_MD]);
     git(&w.root, &["commit", "-qm", "more lines"]);
-    put(&w.root, TASKS_MD, &tasks_of(2..=3));
-    let said = file(&w.root, "451 T02-T03 filed", &[], None);
+    with_task(&w.root, "T02");
+    let said = file(&w.root, "451 T02 filed", &own("T02"), None);
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     assert!(said.stdout.contains(&format!("file-staged: {BACKFILL_MD} was past the 20000-byte md-size bar, so it rolled over (487 T08) in a commit of its own")), "{}", said.stdout);
     let size = git(&w.root, &["cat-file", "-s", &format!("HEAD:{BACKFILL_MD}")]);
@@ -235,9 +236,9 @@ fn a_carried_backfill_past_the_bar_with_an_uncommitted_edit_refuses_the_msg_fili
     git(&w.root, &["commit", "-qm", "the backfill past the bar"]);
     let edit = whole + backfill_of(41).lines().last().unwrap() + "\n";
     put(&w.root, BACKFILL_MD, &edit);
-    put(&w.root, TASKS_MD, &tasks_of(2..=3));
+    with_task(&w.root, "T02");
     let tip = git(&w.root, &["rev-parse", STAGING]);
-    let said = file(&w.root, "451 T02-T03 filed", &[], None);
+    let said = file(&w.root, "451 T02 filed", &own("T02"), None);
     assert_eq!(said.code, 2, "{}{}", said.stdout, said.stderr);
     let why = format!("file-staged: refused - {STAGING} unmoved: {BACKFILL_MD} stands past the 20000-byte md-size bar in a commit the clone's HEAD carries and holds an uncommitted edit");
     assert!(said.stderr.starts_with(&why), "{}", said.stderr);

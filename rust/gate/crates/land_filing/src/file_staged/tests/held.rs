@@ -7,7 +7,9 @@ use l7r_gate_core::ci::fixtures::{git, put, task_file, tasks_done};
 use super::super::super::branches::STAGING;
 use super::super::kept_ref::REF;
 use super::super::{file, file_from};
-use super::{hand_in_at, holds_task, with_task, World, FAITHFUL_SPEC, HOME, STAGED};
+use super::{
+    hand_in_at, holds_task, list, with_task, World, FAITHFUL_SPEC, HOME, STAGED, TASKS_MD,
+};
 
 const DRAFT: &str = "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n";
 
@@ -611,7 +613,7 @@ fn a_landing_s_filing_a_stop_refuses_says_the_stop() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     let w = World::new("file-rows-stop", STAGED);
     let tip = w.rev(STAGING);
-    with_task(&w.root, "T9");
+    put(&w.root, TASKS_MD, &list("- [x] T9 again\n"));
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "T9 filed again"]);
     let head = w.rev("HEAD");

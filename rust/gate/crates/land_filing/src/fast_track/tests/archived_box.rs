@@ -10,9 +10,9 @@ use super::{on, tiers, TASKS_MD};
 
 const SPEC: &str = "specs/open/features/451-x";
 const PLAN: &str = "specs/open/features/451-x/plan.md";
-const OPEN: &str = "# Tasks\n\n- [ ] T7 seven\n      research: rendering\n";
+const LIST: &str = "# Tasks\n\n- [x] T7 seven\n      research: rendering\n";
 const T8: &str = "- [x] T8 eight\n      research: rendering\n";
-const T9: &str = "- [ ] T9 nine\n      research: rendering\n";
+const T9: &str = "- [x] T9 nine\n      research: rendering\n";
 const SECTION: &str = "### T8 (a)\n\ntext of T8\n\n";
 
 type Files = Vec<(String, String)>;
@@ -34,7 +34,7 @@ fn archived(block: &str) -> Files {
 }
 
 fn tasks(more: &str) -> Files {
-    vec![(TASKS_MD.to_owned(), format!("{OPEN}{more}"))]
+    vec![(TASKS_MD.to_owned(), format!("{LIST}{more}"))]
 }
 
 fn commit(root: &Path, at: &str, files: &[Files]) -> String {
@@ -61,7 +61,7 @@ fn merge(root: &Path, ours: &[Files], theirs: &[Files]) -> Result<String, String
 // T8 once in the merged tree, in the archive, T9 kept.
 #[track_caller]
 fn in_the_archive_alone(root: &Path, of: &str) {
-    let want = format!("{OPEN}{T9}");
+    let want = format!("{LIST}{T9}");
     assert_eq!(show(root, of, TASKS_MD), want.trim_end());
     let held = show(
         root,
@@ -72,25 +72,22 @@ fn in_the_archive_alone(root: &Path, of: &str) {
 }
 
 #[test]
-fn a_box_the_other_side_archived_is_left_out_whichever_side_holds_it_and_whatever_its_mark() {
+fn a_finished_box_the_other_side_archived_is_left_out_whichever_side_holds_it() {
     let (_d, root) = tiers("archived-box-sides");
-    let open = T8.replace("[x]", "[ ]");
-    for block in [T8, open.as_str()] {
-        // the box beside a new one of the archiving side (a conflict), and the archiving side's tasks.md as the base's
-        let boxed = [tasks(&format!("{block}{T9}"))];
-        for archiving in [
-            vec![archived(T8), tasks(T9)],
-            vec![archived(T8), tasks("\n")],
-        ] {
-            let of = merge(&root, &boxed, &archiving).unwrap();
-            assert!(!show(&root, &of, TASKS_MD).contains("T8"));
-            assert!(show(&root, &of, TASKS_MD).contains("T9 nine"));
-        }
-        let of = merge(&root, &boxed, &[archived(T8)]).unwrap();
-        in_the_archive_alone(&root, &of);
-        let of = merge(&root, &[archived(T8)], &boxed).unwrap();
-        in_the_archive_alone(&root, &of);
+    // the box beside a new one of the archiving side (a conflict), and the archiving side's tasks.md as the base's
+    let boxed = [tasks(&format!("{T8}{T9}"))];
+    for archiving in [
+        vec![archived(T8), tasks(T9)],
+        vec![archived(T8), tasks("\n")],
+    ] {
+        let of = merge(&root, &boxed, &archiving).unwrap();
+        assert!(!show(&root, &of, TASKS_MD).contains("T8"));
+        assert!(show(&root, &of, TASKS_MD).contains("T9 nine"));
     }
+    let of = merge(&root, &boxed, &[archived(T8)]).unwrap();
+    in_the_archive_alone(&root, &of);
+    let of = merge(&root, &[archived(T8)], &boxed).unwrap();
+    in_the_archive_alone(&root, &of);
 }
 
 // Would catch the plan's section of such a task laid beside its archived one, were the archive markers' rule to stop settling it.
@@ -120,7 +117,7 @@ fn its_plan_section_goes_with_the_archive_too() {
 fn copies_that_differ_stop_the_merge_with_the_path_and_the_box() {
     let (_d, root) = tiers("archived-box-stops");
     let said = |ours: &[Files], theirs: &[Files]| merge(&root, ours, theirs).unwrap_err();
-    let other = said(&[tasks("- [ ] T8 another task\n")], &[archived(T8)]);
+    let other = said(&[tasks("- [x] T8 another task\n")], &[archived(T8)]);
     assert!(
         other.starts_with(TASKS_MD) && other.contains("two tasks may have taken it"),
         "{other}"
@@ -155,7 +152,7 @@ fn a_finding_the_archive_holds_is_no_stop_and_a_side_s_own_double_stands() {
 fn two_copies_in_tasks_md_are_one_or_a_stop() {
     let (_d, root) = tiers("archived-box-twice");
     let above = |t8: &str| {
-        let text = OPEN.replacen("# Tasks\n\n", &format!("# Tasks\n\n{t8}"), 1);
+        let text = LIST.replacen("# Tasks\n\n", &format!("# Tasks\n\n{t8}"), 1);
         vec![(TASKS_MD.to_owned(), text)]
     };
     let of = merge(&root, &[above(T8)], &[tasks(T8)]).unwrap();

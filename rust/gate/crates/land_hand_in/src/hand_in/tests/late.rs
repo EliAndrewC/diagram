@@ -4,55 +4,41 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_plan::plan::folded::{FOLDED, LATE};
 
-use super::{clear, commit, handed, handed_out, landed, pool, DONE};
+use super::{clear, commit, filed, handed, handed_out, landed, pool, DONE};
 
-const AT: &str = "specs/open/features/9001-x/tasks.md";
+const AT: &str = "specs/open/features/9001-x/tasks/F9001.T01.md";
+
+// T01's own file with `notes` folded in.
+fn one(notes: &str) -> String {
+    format!("---\nid: F9001.T01\ntitle: one\ntype: Lane\n---\n\n{notes}")
+}
 
 // The hand-in's commit holds its tick: T01 ticked, and the late note `slip` kept open as a box of its own (`T01a`). Its mark kept it
 // from being archived, unbuilt, with T01.
 fn kept_open(root: &std::path::Path, slip: &str) {
-    let open = git(root, &["show", &format!("{DONE}:{AT}")]);
+    let open = l7r_records::features::tasks::all_text_at(root, DONE, "9001");
     assert!(
-        open.contains(&format!("- [ ] T01a {slip} (folded into T01 late")),
+        open.contains(&format!(
+            "- [ ] T01a [touches: none] {slip} (folded into T01 late"
+        )),
         "{open}"
     );
-    let all = l7r_records::features::tasks::all_text_at(root, DONE, "9001");
-    assert!(l7r_records::features::tasks::archived(&all, "T01"), "{all}");
-}
-
-// Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
-#[test]
-fn a_late_note_the_tree_held_is_handed_in_unmarked_and_one_it_did_not_keeps_its_mark() {
-    let (_dir, root, tree) = pool("hand-in-late");
-    let seen = format!("- [ ] T01 one\n{FOLDED}a quote{LATE}b2 held T01]\n");
-    commit(&root, "a note", &[(AT, &seen)]);
-    handed_out(&root, &tree);
-    // filed while the tree was held: not in the tree, so not seen
-    let unseen = format!("{seen}{FOLDED}a slip{LATE}t01 held T01]\n");
-    commit(&root, "a later note", &[(AT, &unseen)]);
-    put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
-    landed(&said);
-    // the note the tree held stands under the ticked T01 as built, and the one it did not hold is kept open as T01a
-    kept_open(&root, "a slip");
-    let tasks = git(&root, &["show", &format!("{DONE}:{AT}")]);
     assert!(
-        tasks.contains("- [x] T01 one\n      folded in: a quote\n"),
-        "{tasks}"
+        l7r_records::features::tasks::archived(&open, "T01"),
+        "{open}"
     );
-    assert!(said.stdout.contains("a quote"), "{}", said.stdout);
 }
 
-// A hand-in that stopped on a conflict and resumed after its base moved commits its scratch again on the old base. That base's tasks.md
-// holds a late note filed before the first attempt, which the builder never saw. The note keeps its mark, because across the resume the
+// A hand-in that stopped on a conflict and resumed after its base moved commits its scratch again on the old base. That base's file
+// of T01 holds a late note filed before the first attempt, which the builder never saw. The note keeps its mark, because across the resume the
 // comparison reads the first scratch commit, the tree as the builder held it.
 // Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
 #[test]
 fn a_late_note_the_base_held_keeps_its_mark_across_a_resume_whose_base_moved() {
     let (_dir, root, tree) = pool("hand-in-late-moved");
-    commit(&root, "a task", &[(AT, "- [ ] T01 one\n")]);
+    commit(&root, "a task", &[(AT, &one(""))]);
     handed_out(&root, &tree);
-    let unseen = format!("- [ ] T01 one\n{FOLDED}a slip{LATE}t01 held T01]\n");
+    let unseen = one(&format!("{FOLDED}a slip{LATE}t01 held T01]\n"));
     let lib = ("rust/lib.rs", "fn base() {}\n");
     commit(&root, "a later note", &[(AT, &unseen), lib]);
     put(&tree, "rust/lib.rs", "fn builder() {}\n");
@@ -80,15 +66,15 @@ fn a_late_note_the_base_held_keeps_its_mark_across_a_resume_whose_base_moved() {
     kept_open(&root, "a slip");
 }
 
-// A lost swap carries the hand-in's commit, the base and the work, onto the new tip and asks of its notes again. That commit's tasks.md
-// holds a late note the base held, which the builder never saw, and the note keeps its mark.
+// A lost swap carries the hand-in's commit, the base and the work, onto the new tip and asks of its notes again. That commit's file
+// of T01 holds a late note the base held, which the builder never saw, and the note keeps its mark.
 // Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
 #[test]
 fn a_late_note_the_base_held_keeps_its_mark_across_a_lost_swap_s_carry() {
     let (_dir, root, t01, t02) = super::staged::two("hand-in-late-carried");
-    commit(&root, "a task", &[(AT, "- [ ] T01 one\n- [ ] T02 two\n")]);
+    filed(&root, "a task", &["T02 two"], &[(AT, &one(""))]);
     handed_out(&root, &t01);
-    let unseen = format!("- [ ] T01 one\n{FOLDED}a slip{LATE}t01 held T01]\n- [ ] T02 two\n");
+    let unseen = one(&format!("{FOLDED}a slip{LATE}t01 held T01]\n"));
     commit(&root, "a later note", &[(AT, &unseen)]);
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     put(&t01, "rust/a.rs", "fn a() {}\n");
@@ -115,7 +101,7 @@ fn a_late_note_the_base_held_keeps_its_mark_across_a_lost_swap_s_carry() {
 #[test]
 fn a_stop_with_no_held_file_resumes_from_its_scratch_commit() {
     let (_dir, root, tree) = pool("hand-in-late-unheld");
-    let seen = format!("- [ ] T01 one\n{FOLDED}a quote{LATE}b2 held T01]\n");
+    let seen = one(&format!("{FOLDED}a quote{LATE}b2 held T01]\n"));
     commit(
         &root,
         "a note",
@@ -132,15 +118,14 @@ fn a_stop_with_no_held_file_resumes_from_its_scratch_commit() {
     kept_open(&root, "a quote");
 }
 
-// The same of a task that is a file of its own: the note its tree held goes with it to `tasks/closed/`, and the one filed later is a file.
+// The note its tree held goes with it to `tasks/closed/`, and the one filed later is a file.
 // Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
 #[test]
 fn a_late_note_in_a_task_s_own_file_is_unmarked_where_the_tree_held_it() {
     let (_dir, root, tree) = pool("hand-in-late-file");
-    let (list, own) = (AT, "specs/open/features/9001-x/tasks/F9001.T01.md");
-    let head = "---\nid: F9001.T01\ntitle: one\ntype: Lane\n---\n\n";
-    let seen = format!("{head}{FOLDED}a quote{LATE}b2 held T01]\n");
-    commit(&root, "a note", &[(list, "- [ ] T02 two\n"), (own, &seen)]);
+    let own = AT;
+    let seen = one(&format!("{FOLDED}a quote{LATE}b2 held T01]\n"));
+    filed(&root, "a note", &["T02 two"], &[(own, &seen)]);
     handed_out(&root, &tree);
     let unseen = format!("{seen}{FOLDED}a slip{LATE}t01 held T01]\n");
     commit(&root, "a later note", &[(own, &unseen)]);

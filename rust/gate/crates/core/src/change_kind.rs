@@ -22,30 +22,30 @@ use std::path::Path;
 pub use l7r_os::change_kind::{follow, of, parse, tagged, Kind, Tag, DOMAINS, FORM, KINDS, OPEN};
 use l7r_records::features::tasks::id_key;
 
-// Every column-0 task line of feature `feature`'s tasks files under `root` - its `tasks.md`,
-// `tasks-done.md`, the archive's `tasks-done/` parts and its tasks that are files of their own - by its id's key (`T07` read as
-// `T7`), a task on two lines read by the one carrying a tag.
+// Every task of feature `feature` under `root` as a line - each task's file, and the ones ticked while a task was a line, in its `tasks.md`,
+// `tasks-done.md` and the archive's `tasks-done/` parts - by its id's key (`T07` read as `T7`), a task on two lines read by the one
+// carrying a tag.
 // PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind
 #[must_use]
 pub fn lines(root: &Path, feature: &str) -> BTreeMap<String, String> {
     let mut out = BTreeMap::new();
     // wherever the feature's directory stands
     for d in crate::spec_dir::matching(root, feature) {
-        let mut files = vec![d.join("tasks.md"), d.join("tasks-done.md")];
-        for sub in ["tasks", "archive/tasks-done"] {
-            files.extend(
-                std::fs::read_dir(d.join(sub))
-                    .into_iter()
-                    .flatten()
-                    .flatten()
-                    .map(|e| e.path()),
-            );
-        }
-        // and its tasks that are files of their own
+        let mut files = vec![d.join("tasks-done.md")];
+        files.extend(
+            std::fs::read_dir(d.join("archive/tasks-done"))
+                .into_iter()
+                .flatten()
+                .flatten()
+                .map(|e| e.path()),
+        );
+        // and its tasks' own files
         let own = l7r_records::features::task_view::of_dir(&d);
         let own = [true, false].map(|open| l7r_records::features::task_view::lines(&own, open));
+        let list = std::fs::read_to_string(d.join("tasks.md")).unwrap_or_default();
+        let list = l7r_records::features::tasks::listed_in(&list);
         let lists = files.iter().filter_map(|f| std::fs::read_to_string(f).ok());
-        for text in lists.chain(own) {
+        for text in std::iter::once(list).chain(lists).chain(own) {
             for line in text.lines() {
                 let Some(rest) = line.strip_prefix("- [").and_then(|r| r.get(3..)) else {
                     continue;

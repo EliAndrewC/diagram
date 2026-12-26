@@ -1,11 +1,11 @@
 // PROCESS: SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open
 // A late note kept open at its task's tick. `make task-add FOLD_INTO=T<n>` marks a note late where T<n> had a builder at work when it was
 // filed (`l7r_gate_plan::plan::folded::LATE`): that builder took its tree and read its plan section before the note was there, so its
-// hand-in may not hold it. The archive moves T<n>'s whole block to tasks-done.md, and such a note would go with it unbuilt.
+// hand-in may not hold it. The tick closes T<n>'s whole file, and such a note would go with it unbuilt.
 //
 // So the tick of T<n>, a landing's and a hand tick alike, first takes each late note out of T<n>'s block and files it as an open box of its
 // own, before the GM's box, its research `rendering` as `make task-add` gives it. A plain note stays with T<n>. The new box is
-// `T<n><letter>` (a file of its own where T<n> is one, a box in the list where it is not), the first letter that no id of the feature's tasks, archive or plan uses, and not the next free number: `make task-add`
+// `T<n><letter>`, a file of its own as T<n> is, the first letter that no id of the feature's tasks, archive or plan uses, and not the next free number: `make task-add`
 // reserves numbers across trees under its filing lock, which the tick does not hold, and it never hands out a lettered id.
 //
 // A plain note filed after T<n>'s hand-in and before its tick is marked late here, because by then the lane's carry has deleted the task's
@@ -86,8 +86,8 @@ fn after_hand_in(root: &Path, dir: &Path, text: &str, task: &str) -> String {
     folded::marked(text, task, &folded::findings(&then, task), &who)
 }
 
-// What [`split`] did: the open tasks' text, what the tick says of each note, one line a note, and, where the task is a file of its own,
-// what is to be written once nothing can refuse the tick: that file without the notes taken out of it, and each note's own file.
+// What [`split`] did: the open tasks' text, what the tick says of each note, one line a note, and
+// what is to be written once nothing can refuse the tick: the task's file without the notes taken out of it, and each note's own file.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Split {
     pub text: String,
@@ -110,8 +110,8 @@ impl Split {
     }
 }
 
-// `text` (the open tasks of the feature at `dir`) with each late note under open `task`'s box taken out and filed as an open box of its
-// own, or as a file where `task` is one. A note that no letter is left for stays under `task`, and that is said.
+// `text` (the open tasks of the feature at `dir`) with each late note under open `task`'s box taken out and filed as an open task's
+// file. A note that no letter is left for stays under `task`, and that is said.
 //
 // # Errors
 // The task's own file unreadable, or its header with it.
@@ -119,12 +119,13 @@ pub fn split(root: &Path, dir: &Path, text: &str, task: &str) -> Result<Split, S
     let marked = after_hand_in(root, dir, text, task);
     let text = marked.as_str();
     let notes = folded::late(text, task);
-    if notes.is_empty() {
+    let own = task_view::file_of(dir, task).filter(|(_, open)| *open);
+    let (Some((path, _)), false) = (own, notes.is_empty()) else {
         return Ok(Split {
             text: text.to_owned(),
             ..Split::default()
         });
-    }
+    };
     let mut taken = named(dir, text);
     let number = task.trim_end_matches(|c: char| c.is_ascii_lowercase());
     let mut said = Vec::new();
@@ -145,37 +146,24 @@ pub fn split(root: &Path, dir: &Path, text: &str, task: &str) -> Result<Split, S
     for (_, note) in boxes.iter().rev() {
         out.replace_range(note.at..note.at + note.line.len(), "");
     }
-    let own = task_view::file_of(dir, task).filter(|(_, open)| *open);
-    let mut files = Vec::new();
-    let mut work = String::new();
-    if let Some((path, _)) = &own {
-        let left: String = folded::notes(&out, task)
-            .into_iter()
-            .flat_map(|note| [folded::FOLDED, note, "\n"])
-            .collect();
-        let whole = crate::read_strict(path)?;
-        let (fields, _) = task_file::split(&whole).map_err(|why| why.join("; "))?;
-        let types = fields.iter().find(|(key, _)| *key == task_file::TYPE);
-        work = types.map_or(work, |(_, types)| (*types).to_owned());
-        let whole = task_view::with_notes(&whole, &left).map_err(|why| why.join("; "))?;
-        files.push((path.clone(), whole));
-    }
+    let left: String = folded::notes(&out, task)
+        .into_iter()
+        .flat_map(|note| [folded::FOLDED, note, "\n"])
+        .collect();
+    let whole = crate::read_strict(&path)?;
+    let (fields, _) = task_file::split(&whole).map_err(|why| why.join("; "))?;
+    let types = fields.iter().find(|(key, _)| *key == task_file::TYPE);
+    let work = types.map_or("", |(_, types)| *types);
+    let kept = task_view::with_notes(&whole, &left).map_err(|why| why.join("; "))?;
+    let mut files = vec![(path.clone(), kept)];
     for (id, note) in &boxes {
         let title = format!(
             "{} (folded into {task} late, {}: kept open at its tick, 477 T37)",
             note.finding, note.who
         );
-        match &own {
-            // its line at the end, where the lines of the task files stand, to be counted open; its file is what is kept
-            Some((path, _)) => {
-                let (file, text) = own_file(path, id, (&title, &work));
-                out += &format!("- [ ] {id} {title}\n");
-                files.push((file, text));
-            }
-            None => {
-                out = l7r_gate_task_base::insert::add_box(&out, id, &title, false).applied(&out);
-            }
-        }
+        // its line at the end, where the lines of the task files stand, to be counted open; its file is what is kept
+        out += &format!("- [ ] {id} {title}\n");
+        files.push(own_file(&path, id, (&title, work)));
     }
     Ok(Split {
         text: out,

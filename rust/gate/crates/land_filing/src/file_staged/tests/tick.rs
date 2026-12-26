@@ -13,8 +13,7 @@ use super::{World, HOME, STAGED, TASKS_MD};
 // A clone at `knob` whose feature 451 holds T9, T10 and T11 open, committed and filed, so a tick of T9 or T10 closes nothing.
 fn world(tag: &str, knob: &str) -> World {
     let w = World::new(tag, knob);
-    put(&w.root, TASKS_MD, "# Tasks\n");
-    tasks(&w.root, HOME, &["T9 nine", "T10 ten", "T11 eleven"]);
+    tasks(&w.root, HOME, &["T10 ten", "T11 eleven"]);
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "451: its tasks filed"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);

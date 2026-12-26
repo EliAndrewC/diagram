@@ -1,7 +1,6 @@
 // The checks of a spec, each case written by breaking its rule.
 
 use l7r_gate_core::ci::fixtures::task_files;
-use l7r_gate_core::ci::fixtures::tasks_as_lines;
 use std::path::{Path, PathBuf};
 
 use super::super::scratch;
@@ -276,7 +275,7 @@ fn check_4_a_task_citing_a_lost_id_and_another_feature_s_requirement() {
 fn check_7_a_line_and_a_task_s_own_file_of_one_id() {
     let line = "- [ ] T92 a figure\n      research: rendering\n";
     let (_dir, dir) = feature(GOOD, None, None);
-    tasks_as_lines(&dir, line);
+    std::fs::write(dir.join("tasks.md"), line).unwrap();
     let named = || -> Vec<String> {
         let found = lint(&dir, &dir).into_iter();
         found.filter(|b| b.contains(" is taken (")).collect()
@@ -303,10 +302,11 @@ fn check_7_a_line_and_a_task_s_own_file_of_one_id() {
 #[test]
 fn check_7_a_task_id_taken_twice() {
     let (_dir, dir) = feature(GOOD, None, None);
-    tasks_as_lines(
-        &dir,
+    std::fs::write(
+        dir.join("tasks.md"),
         "- [ ] T93 a figure\n      research: rendering\n- [x] T94 a page\n- [ ] T93 a carry\n",
-    );
+    )
+    .unwrap();
     let got = check_duplicate_tasks(&texts(&[dir.join("tasks.md")]));
     assert!(
         got[0].contains(":4: task id T93 is taken (line 1)") && got[0].contains("make task-add")
@@ -322,10 +322,11 @@ fn check_7_a_task_id_taken_twice() {
         .any(|b| b.contains("tasks-done.md:1: cites FR-404")));
     // split into parts, each part is linted as tasks-done.md is, and an id filed again is taken there too
     l7r_records::features::archive::fold(&dir, true).unwrap();
-    tasks_as_lines(
-        &dir,
+    std::fs::write(
+        dir.join("tasks.md"),
         "- [ ] T93 a figure\n      research: rendering\n- [ ] T95 again\n",
-    );
+    )
+    .unwrap();
     let split = lint(&dir, &dir);
     let part = "archive/tasks-done/001-T95-T95.md:3: ";
     assert!(split
@@ -335,19 +336,31 @@ fn check_7_a_task_id_taken_twice() {
         .iter()
         .any(|b| b.contains(&format!("{part}task id T95 is taken"))));
     std::fs::remove_dir_all(dir.join("archive")).unwrap();
-    tasks_as_lines(&dir, "- [ ] T93 a figure\n- [ ] T93a its half\n");
+    std::fs::write(
+        dir.join("tasks.md"),
+        "- [ ] T93 a figure\n- [ ] T93a its half\n",
+    )
+    .unwrap();
     assert_eq!(
         check_duplicate_tasks(&texts(&[dir.join("tasks.md")])),
         Vec::<String>::new()
     );
     // T076 and T76 are one id
-    tasks_as_lines(&dir, "- [x] T076 a unit\n- [ ] T76 a follow-up\n");
+    std::fs::write(
+        dir.join("tasks.md"),
+        "- [x] T076 a unit\n- [ ] T76 a follow-up\n",
+    )
+    .unwrap();
     let widths = check_duplicate_tasks(&texts(&[dir.join("tasks.md")]));
     assert_eq!(widths.len(), 1);
     assert!(widths[0].contains(":2: task id T76 is taken (line 1, as T076)"));
     // the same box twice is a carry's copy, not a second filing: named so, and no `make task-add` advised
     let boxed = "- [ ] T27 claims: two decisions\n      research: rendering\n";
-    tasks_as_lines(&dir, format!("{boxed}- [ ] T25 a page\n{boxed}"));
+    std::fs::write(
+        dir.join("tasks.md"),
+        format!("{boxed}- [ ] T25 a page\n{boxed}"),
+    )
+    .unwrap();
     let laid = check_duplicate_tasks(&texts(&[dir.join("tasks.md")]));
     assert!(laid[0].contains(":4: task id T27 is taken (line 1) - the same box twice: a carry (a pick or merge) laid it again"), "{laid:?}");
     assert!(!laid[0].contains("task-add"), "{laid:?}");

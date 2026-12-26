@@ -5,7 +5,7 @@
 use std::cell::Cell;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::{git, put, task_file, task_text, tasks};
+use l7r_gate_core::ci::fixtures::{git, put, task_file, task_text, tasks, tick};
 use l7r_os::tempdir::TempDir;
 
 use super::super::branches::STAGING;
@@ -51,6 +51,9 @@ impl World {
         put(&root, "docs/settings/switches.json", knob);
         // the fixture's feature reviewed, so a filing of its tasks.md is held back by nothing
         put(&root, "specs/open/features/451-x/spec.md", FAITHFUL_SPEC);
+        // its open task a file of its own
+        put(&root, TASKS_MD, &list(""));
+        with_task(&root, "T9");
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "the switch"]);
         git(&root, &["checkout", "-q", "--detach"]);
@@ -86,10 +89,14 @@ fn hand_in_at(tool: &Path, files: &[(&str, &str)]) -> String {
     git(tool, &["rev-parse", "HEAD"])
 }
 
-// The feature's `tasks.md` with a task `id` added as a line, for a test of the merge of one list's lines.
+// The feature's `tasks.md` with the lines `more` at its end: no open task's, each of which is a file.
+fn list(more: &str) -> String {
+    TASKS.replace("- [ ] T9 nine\n", more)
+}
+
+// The same with a finished task `id` added as a line, for a test of the merge of one list's lines.
 fn with_line(id: &str) -> String {
-    let filed = format!("- [ ] T9 nine\n- [ ] {id} filed\n");
-    TASKS.replace("- [ ] T9 nine\n", &filed)
+    list(&format!("- [x] {id} filed\n"))
 }
 
 // Whether the revision `rev` holds the open task `id` as a file of its own.
@@ -106,6 +113,13 @@ fn own(id: &str) -> [String; 1] {
 // The task `id` filed in the tree `root`, a file of its own.
 fn with_task(root: &Path, id: &str) {
     tasks(root, HOME, &[&format!("{id} filed")]);
+}
+
+// The open tasks `ids`, each a file of its own in the tree `root`, for the open sections of a plan. T9 stands there already.
+fn with_tasks(root: &Path, ids: std::ops::RangeInclusive<usize>) {
+    for n in ids.filter(|n| *n != 9) {
+        with_task(root, &format!("T{n:02}"));
+    }
 }
 
 #[test]
@@ -321,24 +335,27 @@ fn a_conflict_the_carry_s_rules_resolve_is_resolved_and_one_they_cannot_stops_wi
     assert!(git(&w.root, &["status", "--porcelain", "--untracked-files=no"]).is_empty());
 }
 
-// The clone's tick removed an open task's line where a hand-in on `staging` had edited it: the tick's side is taken. What still stops is in
+// The clone's tick moved an open task's file where a hand-in on `staging` had edited it: the task is finished, once. What still stops is in
 // `rust/gate/crates/land_carry/src/carry/settled/tests.rs`.
 #[test]
-fn a_tick_meeting_an_edit_of_its_open_line_is_settled_by_the_tick_s_rule() {
+fn a_tick_meeting_an_edit_of_its_open_task_leaves_it_finished_once() {
     // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
     let w = World::new("file-staged-tick", STAGED);
-    w.hand_in(&[(TASKS_MD, &TASKS.replace("T9 nine", "T9 [blocking] nine"))]);
-    put(&w.root, TASKS_MD, &TASKS.replace("- [ ] T9 nine\n", ""));
-    let said = file(&w.root, "451: T9 ticked", &[], None);
+    with_task(&w.root, "T10");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "T10 filed"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    let nine = task_file(HOME, "T9");
+    let text = std::fs::read_to_string(w.root.join(&nine)).unwrap();
+    w.hand_in(&[(&nine, &text.replace("title: filed", "title: filed, edited"))]);
+    tick(&w.root, HOME, &["T9"]);
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "451: T9 ticked"]);
+    let said = file(&w.root, "", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(
-        said.stdout
-            .contains("replayed, 1 commit(s), resolved: specs/open/features/451-x/tasks.md"),
-        "{}",
-        said.stdout
-    );
-    let text = at_tip(&w, TASKS_MD);
-    assert!(!text.contains("T9"), "{text}");
+    assert!(!holds_task(&w.root, STAGING, "T9"), "{}", said.stdout);
+    let finished = at_tip(&w, &format!("{HOME}/tasks/closed/F451.T9.md"));
+    assert!(finished.contains("title: filed, edited"), "{finished}");
     assert!(filed_under(&w));
 }
 
@@ -637,7 +654,7 @@ fn the_sync_s_merge_is_filed_from_a_held_tree_and_the_clone_is_untouched() {
 #[test]
 fn a_filing_that_puts_a_task_id_on_a_second_line_stops_with_staging_unmoved() {
     let w = World::new("file-staged-taken", STAGED);
-    let early = TASKS.replace("# Tasks\n\n", "# Tasks\n\n- [ ] T10 another task\n\n");
+    let early = list("").replace("# Tasks\n\n", "# Tasks\n\n- [x] T10 another task\n\n");
     let held = w.hand_in(&[(TASKS_MD, &early)]);
     put(&w.root, TASKS_MD, &with_line("T10"));
     let said = file(&w.root, "451: T10 filed", &[], None);
@@ -649,7 +666,7 @@ fn a_filing_that_puts_a_task_id_on_a_second_line_stops_with_staging_unmoved() {
     assert_eq!(w.rev(STAGING), held);
     // the clone's own commit made it alone (a fast-forward): stopped the same way
     let w = World::new("file-staged-taken-ff", STAGED);
-    put(&w.root, TASKS_MD, &format!("{TASKS}- [ ] T9 again\n"));
+    put(&w.root, TASKS_MD, &list("- [x] T9 again\n"));
     let tip = w.rev(STAGING);
     let said = file(&w.root, "451: T9 again", &[], None);
     assert_eq!(said.code, 1, "{}", said.stdout);
@@ -657,7 +674,7 @@ fn a_filing_that_puts_a_task_id_on_a_second_line_stops_with_staging_unmoved() {
     assert!(err.contains("task id T9 is on two task lines"), "{err}");
     assert_eq!(w.rev(STAGING), tip);
     // the duplicate removed and filed: a fast-forward
-    put(&w.root, TASKS_MD, TASKS);
+    put(&w.root, TASKS_MD, &list(""));
     let said = file(&w.root, "451: T9's second line removed", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(w.rev(STAGING), w.rev("HEAD"));

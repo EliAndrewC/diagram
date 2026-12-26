@@ -102,7 +102,7 @@ pub fn checks_of(
     env: Env,
     section: Section,
 ) -> Raise<Vec<Checked>> {
-    // the whole open tasks, lines and files
+    // the whole open tasks as lines
     let text = crate::open_tasks::whole(dir)?;
     let deferred = l7r_lane_facts::switches::research(root).deferred();
     // the plan is judged once for the pass, on its first task to reach the gate: nothing below writes what it reads
@@ -330,7 +330,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     if !why.is_empty() {
         return reply(out, format!("{why}\n"), 2);
     }
-    // the whole open tasks: tasks.md's lines and the tasks that are files
+    // the whole open tasks as lines
     let text = match crate::open_tasks::whole(dir) {
         Ok(t) => t,
         Err(why) => return raised("tick", out, &err, &why),
@@ -371,7 +371,8 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
         .count();
     // the standalone tasks' home is no feature, and never closes
     let closes = remaining == 0 && !is_home_dir(dir);
-    if closes && gm_said.as_ref().is_none_or(|(ticked, _)| !ticked) {
+    let gm_ticked = gm_said.as_ref().is_some_and(|(ticked, _)| *ticked);
+    if closes && !gm_ticked {
         // the last tick closes the feature, so what its close owes is asked first
         match closing(ask, &mut out, &mut err) {
             Ok(true) => {}
@@ -379,7 +380,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
             Err(why) => return raised("tick", out, &err, &why),
         }
     }
-    if let Err(why) = written(ask, &new, &late, host.as_ref(), boxes) {
+    if let Err(why) = written(ask, gm_ticked, &late, host.as_ref(), boxes) {
         return raised("tick", out, &err, &why);
     }
     let rel = match from_root(&path, root) {
@@ -464,15 +465,18 @@ pub fn archived(dir: &Path, tool: &str, plan: bool, out: &mut String, err: &mut 
     !moved.is_empty()
 }
 
-// What a tick writes, every refusal asked: the lists as `new` has them, the late notes kept open, the task's own file closed.
+// What a tick writes, every refusal asked: the GM's box where it is ticked too (`gm_ticked`), the late notes kept open, the task's own
+// file closed.
 fn written(
     ask: &Ask,
-    new: &str,
+    gm_ticked: bool,
     late: &late::Split,
     host: Option<&l7r_gate_plan::plan::Host>,
     boxes: bool,
 ) -> Raise<()> {
-    crate::open_tasks::write(ask.dir, crate::open_tasks::lists(new))?;
+    if gm_ticked {
+        crate::open_tasks::tick_review(ask.dir)?;
+    }
     late.write(ask.dir)?;
     file_closed(ask.dir, ask.task, ask.note, host, boxes)
 }
@@ -536,8 +540,7 @@ fn inside_box(
     )
 }
 
-// `task`'s own file closed with what was verified, its research boxes ticked where `boxes` asks it, where the task is one; nothing where it
-// is a line.
+// `task`'s own file closed with what was verified, its research boxes ticked where `boxes` asks it, none where it has no open one.
 fn file_closed(
     dir: &Path,
     task: &str,

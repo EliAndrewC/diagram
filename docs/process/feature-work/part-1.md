@@ -18,7 +18,7 @@ incidents behind them.*
   4. The tasks: `make task-add F=<NNN> KIND=<kind>/<domain> TITLE="..."` files each as a file of its own in the feature's `tasks/`, its plan section in the same file ("A standalone task or a feature", below).
   5. Each task: its plan section is filled, decided (`make decide`) and reviewed, and the task built, handed in and ticked.
 
-  No tool copies a template into a feature, and none is needed: `spec-amend` writes the first spec and the first plan, each from its template (`.tooling/templates/spec-template.md`, `plan-template.md`), never over a file already there. `tasks.md` has no template: a title and a `## Tasks` heading. It holds what is no task, such as the box for the GM's review, and the tasks filed as lines before 2026-12-24.
+  No tool copies a template into a feature, and none is needed: `spec-amend` writes the first spec and the first plan, each from its template (`.tooling/templates/spec-template.md`, `plan-template.md`), never over a file already there. `tasks.md` has no template: a title and a `## Tasks` heading. It holds what is no task, such as the box for the GM's review, and, in a closed feature, the tasks that were ticked while a task was a line. An open task is never a line there: no tool would read it.
 - **Tweaks and iteration** (wording fixes, regenerating one item, fixing one bug) -> just do the work directly. The project's rules still apply, but the formal spec/plan/tasks flow is overkill.
 - **Ambiguous cases** -> ask before claiming a number and starting the route.
 <!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted -->

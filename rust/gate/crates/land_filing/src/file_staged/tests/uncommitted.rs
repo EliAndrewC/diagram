@@ -3,8 +3,7 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
-use super::TASKS;
-use super::{at_tip, with_line, World, PLAN_MD, STAGED, TASKS_MD};
+use super::{at_tip, list, with_line, World, PLAN_MD, STAGED, TASKS_MD};
 
 // Another agent's `COMMITTED=1` filing moves `staging` while the session holds uncommitted lines in a tasks.md and a plan.md the tip has
 // also changed. The filing moves the clone onto the tip only by a plain checkout, which stops on those lines, so they stand exactly as they
@@ -22,13 +21,13 @@ fn the_session_s_uncommitted_lines_stand_as_they_were_under_a_committed_filing()
     put(&w.root, TASKS_MD, &with_line("T10"));
     git(&w.root, &["commit", "-qam", "the tier-cycle's carried T10"]);
     let own_commit = w.rev("HEAD");
-    let tip_tasks = TASKS.replace("# Tasks\n", "# Tasks\n\nA hand-in's line.\n");
+    let tip_tasks = list("").replace("# Tasks\n", "# Tasks\n\nA hand-in's line.\n");
     w.hand_in(&[
         (TASKS_MD, &tip_tasks),
         (PLAN_MD, "# Plan\n\n## T11 handed\n"),
     ]);
     // the session's own lines, uncommitted, at the end of each file
-    let own_box = "- [ ] T12 the session's\n";
+    let own_box = "- [x] T12 the session's\n";
     let tasks_was = format!("{}{own_box}", with_line("T10"));
     put(&w.root, TASKS_MD, &tasks_was);
     put(&w.root, PLAN_MD, "# Plan\n\n## T12 the session's\n");

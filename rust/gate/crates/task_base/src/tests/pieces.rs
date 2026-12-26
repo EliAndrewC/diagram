@@ -78,29 +78,6 @@ fn a_carried_fix_up_is_read_from_its_copy_s_subject() {
     assert!(crate::carried::lacked(&root, &copy, "lane-2").is_empty());
 }
 
-// Catches a box filed after the GM review box, a physical box without its research line, or a box withdrawn from the wrong place.
-#[test]
-fn a_box_goes_before_the_gm_review_and_is_withdrawn_where_it_went() {
-    let tasks = "# Tasks\n\n- [ ] T1 one\n- [ ] GM review\n";
-    let put_in = crate::insert::add_box(tasks, "T2", "two", false);
-    let now = put_in.applied(tasks);
-    assert_eq!(
-        now,
-        "# Tasks\n\n- [ ] T1 one\n- [ ] T2 two\n      research: rendering\n- [ ] GM review\n"
-    );
-    assert_eq!(put_in.withdrawn(&now).as_deref(), Some(tasks));
-    assert_eq!(put_in.withdrawn(tasks), None);
-    let bare = "# Tasks";
-    let physical = crate::insert::add_box(bare, "T3", "three", true);
-    let now = physical.applied(bare);
-    assert!(
-        now.starts_with(
-            "# Tasks\n- [ ] T3 three\n      research: physical\n      - [ ] research pass"
-        ),
-        "{now}"
-    );
-}
-
 // Catches a root found outside git that is not the nearest ancestor holding `specs/`, or a feature keyed by more than its number.
 #[test]
 fn the_root_and_a_feature_s_key_are_found_as_the_tick_finds_them() {

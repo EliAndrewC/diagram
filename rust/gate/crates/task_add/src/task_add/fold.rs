@@ -1,7 +1,7 @@
 // A SMALL FILING THAT COULD RIDE ON AN OPEN TASK. Small fixes that share a crate or a group of files are folded into one task, up to a
 // brief's three jobs, since each task costs a builder of its own. So a filing that is kept is told of the open tasks of its feature that
 // name a path it names. Its paths are its title's ([`named_in`], as the scheduling policy reads a box line, a path in a crate widened to
-// the crate) and those of `FILES=` (`TASK_FILES`); an open task's are its box line's; and two meet by the ranking's
+// the crate) and those of `FILES=` (`TASK_FILES`); an open task's are its title's and its header's; and two meet by the ranking's
 // overlap rule ([`overlap`]).
 //
 // It is told and never refused: when a filing must be folded is not settled, so this one stands, and the hint names the way to withdraw
@@ -62,7 +62,6 @@ fn open_boxes(tasks: &str) -> Vec<(String, String)> {
 
 // Each open task of the feature at `d` but `tid` that a path of `mine` lies under or holds: its id and the path shared.
 fn sharing(d: &Path, tid: &str, mine: &Entry, crates: &Crates) -> Vec<(String, String)> {
-    // every open task, line or file
     let tasks = l7r_records::features::tasks::open_text(d).unwrap_or_default();
     open_boxes(&tasks)
         .into_iter()
@@ -100,7 +99,7 @@ pub(super) fn told(
     let name = d.file_name().unwrap_or_default().to_string_lossy();
     let number = name.split('-').next().unwrap_or_default();
     for (id, at) in shared.iter().take(MOST) {
-        let _ = writeln!(said.stdout, "task-add: {tid} and open {id} (its line) both name {at} - a small finding could ride on {id} instead (477 T25; the GM 2026-12-06: fold small fixes sharing a crate or file group into one task, up to a brief's three jobs): make task-withdraw F={number} T={tid} WHY=\"folded into {id}\", then make task-add F={number} TITLE=\"<the same title>\" FOLD_INTO={id} (a note under {id}'s box, 477 T26); told, not refused");
+        let _ = writeln!(said.stdout, "task-add: {tid} and open {id} both name {at} - a small finding could ride on {id} instead (477 T25; the GM 2026-12-06: fold small fixes sharing a crate or file group into one task, up to a brief's three jobs): make task-withdraw F={number} T={tid} WHY=\"folded into {id}\", then make task-add F={number} TITLE=\"<the same title>\" FOLD_INTO={id} (a note under {id}'s box, 477 T26); told, not refused");
     }
     if shared.len() > MOST {
         let _ = writeln!(

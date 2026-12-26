@@ -136,13 +136,6 @@ pub fn task_file(home: &str, id: &str) -> String {
     format!("{home}/tasks/F{}.{id}.md", l7r_text::names::key_of(name))
 }
 
-// The feature directory `d` holding its tasks as the lines `list` of its `tasks.md` and no task's file: for the tests of what reads or
-// writes such a line, which go with it (S1950).
-pub fn tasks_as_lines(d: &Path, list: impl AsRef<str>) {
-    let _ = std::fs::remove_dir_all(d.join("tasks"));
-    put(d, "tasks.md", list.as_ref());
-}
-
 // The tasks of the feature directory `d` written again with `from` made `to` in their list, one box line a task, open and finished: the
 // way a test ticks, rewords or withdraws one. A task's own section is not carried.
 //
@@ -243,7 +236,7 @@ fn based(dir: &Path) {
 
 #[cfg(test)]
 mod tests {
-    use super::{relist, scratch, task_file, task_files, tasks, tasks_as_lines, tasks_done};
+    use super::{relist, scratch, task_file, task_files, tasks, tasks_done};
 
     // Catches a fixture's task the readers would not take for one: each is listed under its id, open or finished, with its tags.
     #[test]
@@ -264,7 +257,7 @@ mod tests {
     // Catches a list left standing beside the files made of it, a feature with no `tasks.md`, and a rewording that leaves the task's old
     // file, open or finished.
     #[test]
-    fn a_list_s_tasks_are_files_or_lines_never_both() {
+    fn a_list_s_tasks_are_files_alone() {
         let dir = scratch("fixture-list");
         let list = || std::fs::read_to_string(dir.join("77-x/tasks.md")).unwrap();
         let d = dir.join("77-x");
@@ -275,9 +268,6 @@ mod tests {
         relist(&d, "- [ ] T1 a", "- [x] T1 a");
         assert!(closed.is_file() && !open.exists());
         assert!(d.join("tasks/closed/F77.T2.md").is_file());
-        tasks_as_lines(&d, "- [ ] T1 a\n");
-        assert_eq!(list(), "- [ ] T1 a\n");
-        assert!(!d.join("tasks").exists());
         // a directory with no number holds feature 1's
         task_files(&dir.join("own"), "# Tasks\n\n- [ ] T3 c\n- [ ] GM review\n");
         assert!(dir.join("own/tasks/F1.T3.md").is_file());

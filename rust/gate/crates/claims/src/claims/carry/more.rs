@@ -3,6 +3,7 @@
 
 use std::rc::Rc;
 
+use l7r_gate_core::ci::fixtures::task_files;
 use serde_json::{json, Map, Value};
 
 use super::{
@@ -34,9 +35,8 @@ fn row_of(key: &str, line: &str) -> Row {
 fn the_known_drifts_come_from_a_named_open_task_or_an_accept() {
     // Asserts RESEARCH_CLAIMS_CHECKED.known_drift_recorded.
     let root = fixture("claims-carry-known");
-    put(
-        &root,
-        "specs/open/features/405-a/tasks.md",
+    task_files(
+        &root.join("specs/open/features/405-a"),
         "- [ ] T01 fix reach here\n- [ ] T02 another thing\n",
     );
     let mut cur = Cur::default();
@@ -278,9 +278,8 @@ fn the_known_drifts_are_recorded_from_the_index_as_it_stands() {
 #[test]
 fn a_tree_with_no_claims_feature_files_into_the_active_one_and_a_dotted_unit_is_named() {
     let root = fixture("claims-carry-noclaims");
-    put(
-        &root,
-        "specs/open/features/406-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/406-x"),
         "- [ ] T01 fix reach now\n",
     );
     put(

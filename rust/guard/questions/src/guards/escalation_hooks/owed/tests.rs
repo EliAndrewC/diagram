@@ -199,9 +199,9 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     let at = d.to_string_lossy().into_owned();
     l7r_text::env::set("L7R_OWED_NOW", "86400");
     let dir = d.join("specs/open/features/461-landing-lane");
-    std::fs::create_dir_all(&dir).unwrap();
-    let tasks = "# Tasks\n\n- [ ] T89 restart with lane-stop\n- [ ] T90 [P] [blocking] the lane is down\n- [ ] T91 [perf] [bugfix] faster\n- [x] T92 done already\n";
-    std::fs::write(dir.join("tasks.md"), tasks).unwrap();
+    let tasks = "# Tasks\n\n- [ ] T89 restart with lane-stop\n- [ ] T90 [blocking] the lane is down\n- [ ] T91 [perf] [bugfix] faster\n- [x] T92 done already\n";
+    l7r_os::testkit::tasks::put(&dir, tasks);
+    let task = |id: &str| std::fs::read_to_string(dir.join(format!("tasks/F461.{id}.md"))).unwrap();
     let (out, _, code) = run(&[
         "promise-ruled",
         &at,
@@ -210,10 +210,9 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
         "461 T89",
     ]);
     assert_eq!(code, 0);
-    assert!(out.starts_with("promise ruled FILE: restart, never kill\n461 T89 tagged [bugfix] in specs/open/features/461-landing-lane/tasks.md"), "{out}");
-    let now = std::fs::read_to_string(dir.join("tasks.md")).unwrap();
-    let tagged = "- [ ] T89 [bugfix] restart with lane-stop\n";
-    assert!(now.contains(tagged), "{now}");
+    assert!(out.starts_with("promise ruled FILE: restart, never kill\n461 T89 tagged [bugfix] in specs/open/features/461-landing-lane/tasks/F461.T89.md"), "{out}");
+    let now = task("T89");
+    assert!(now.contains("\nbugfix: yes\n"), "{now}");
     assert!(l7r_queue::builder_queue::policy::bugfix(
         "[bugfix] restart with lane-stop"
     ));
@@ -224,17 +223,7 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
         let said = format!("461 {id} is already ranked");
         assert!(out.contains(&said), "{out}");
     }
-    assert_eq!(std::fs::read_to_string(dir.join("tasks.md")).unwrap(), now);
-    // the feature moved under `specs/open/features/`: tagged where it stands
-    let open = d.join("specs/open/features");
-    std::fs::create_dir_all(&open).unwrap();
-    let dir = open.join("461-landing-lane");
-    std::fs::rename(d.join("specs/open/features/461-landing-lane"), &dir).unwrap();
-    std::fs::write(dir.join("tasks.md"), tasks).unwrap();
-    let (out, _, code) = run(&["promise-ruled", &at, "FILE", "x y", "461 T89"]);
-    assert_eq!(code, 0);
-    let said = "461 T89 tagged [bugfix] in specs/open/features/461-landing-lane/tasks.md";
-    assert!(out.contains(said), "{out}");
+    assert_eq!(task("T89"), now);
     // no open box: ticked, absent, a feature with no directory
     for named in ["461 T92", "461 T93", "999 T1"] {
         let (_, err, code) = run(&["promise-ruled", &at, "FILE", "x y", named]);
@@ -261,10 +250,10 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     let (_, err, _) = run(&["promise-ruled", &at, "FILE", "x y", "T89"]);
     assert!(err.contains("NAMED=\"461 T89\""), "{err}");
     // nothing refused was recorded
-    assert_eq!(rulings_since(&d, "").len(), 5);
-    // at hand-in-base staged the tag is filed onto staging; a tasks.md that cannot be written is refused, nothing recorded
-    let more = format!("{now}- [ ] T94 at staged\n- [ ] T95 unwritable\n");
-    std::fs::write(dir.join("tasks.md"), &more).unwrap();
+    assert_eq!(rulings_since(&d, "").len(), 4);
+    // at hand-in-base staged the tag is filed onto staging; a task's file that cannot be written is refused, nothing recorded
+    l7r_os::testkit::tasks::add(&dir, "- [ ] T94 at staged\n- [ ] T95 unwritable\n");
+    let shut = dir.join("tasks/F461.T95.md");
     std::fs::create_dir_all(d.join("docs/settings")).unwrap();
     std::fs::write(
         d.join("docs/settings/switches.json"),
@@ -274,21 +263,19 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     let (out, _, code) = run(&["promise-ruled", &at, "FILE", "x y", "461 T94"]);
     assert_eq!(code, 0);
     assert!(out.contains("make file-staged MSG="));
-    let mut ro = std::fs::metadata(dir.join("tasks.md"))
-        .unwrap()
-        .permissions();
+    let mut ro = std::fs::metadata(&shut).unwrap().permissions();
     ro.set_readonly(true);
-    std::fs::set_permissions(dir.join("tasks.md"), ro.clone()).unwrap();
+    std::fs::set_permissions(&shut, ro.clone()).unwrap();
     let (_, err, code) = run(&["promise-ruled", &at, "FILE", "x y", "461 T95"]);
     #[expect(
         clippy::permissions_set_readonly_false,
         reason = "the fixture's file is made writable again so its directory can be removed"
     )]
     ro.set_readonly(false);
-    std::fs::set_permissions(dir.join("tasks.md"), ro).unwrap();
+    std::fs::set_permissions(&shut, ro).unwrap();
     assert_eq!(code, 2);
-    assert!(err.contains("cannot be written"));
-    assert_eq!(rulings_since(&d, "").len(), 6);
+    assert!(err.contains("F461.T95.md cannot be tagged ("), "{err}");
+    assert_eq!(rulings_since(&d, "").len(), 5);
 }
 
 // A date alone is the GM's date (UTC-5, the knob's seam beside it); a time is UTC; an agent of the session holds an item whose

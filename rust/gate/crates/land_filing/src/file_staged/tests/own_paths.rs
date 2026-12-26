@@ -217,7 +217,7 @@ fn a_filing_takes_the_plan_sections_task_add_wrote_and_leaves_any_other_plan_cha
     let both = format!("{PLAN_MD}\n{TASKS_MD}");
     // the template's section, as task-add writes it: filed with the box
     let stub = l7r_gate_plan::plan::template::stubs("T10")[1].clone();
-    put(&w.root, TASKS_MD, &with_line("T10"));
+    put(&w.root, TASKS_MD, &list("- [ ] T10 filed\n"));
     put(&w.root, PLAN_MD, &with_section(PLAN, &stub));
     let said = file(&w.root, "451: T10 filed", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);

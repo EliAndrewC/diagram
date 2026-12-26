@@ -2,7 +2,6 @@
 // that task and the way to fold it there, and is never refused.
 
 use l7r_gate_core::ci::fixtures::task_files;
-use l7r_gate_core::ci::fixtures::tasks_as_lines;
 use std::fmt::Write as _;
 
 use l7r_gate_core::ci::fixtures::put;
@@ -12,16 +11,16 @@ use super::super::tests::{landed, quick_repo, words};
 use crate::held::one_check;
 
 const TASKS: &str = "- [x] T01 done in rust/gate/crates/task_tick/src/tick.rs\n\
-                     - [ ] T02 the tick's wording, rust/gate/crates/task_tick/src/tick/text.rs\n\
-                     - [ ] T03 a lane step, scripts/gates\n\
-                     - [ ] T04 a page of docs/other.md\n\
+                     - [ ] T02 [touches: rust/gate/crates/task_tick/src/tick/text.rs] the tick's wording, rust/gate/crates/task_tick/src/tick/text.rs\n\
+                     - [ ] T03 [touches: scripts/gates] a lane step, scripts/gates\n\
+                     - [ ] T04 [touches: docs/other.md] a page of docs/other.md\n\
                      - [ ] GM review (make gm-reviewed F=9001)\n";
 
 // Asserts SMALL_FILING_TOLD_TO_FOLD.told_never_refused.
 #[test]
 fn a_filing_naming_an_open_task_s_files_is_told_that_task_and_filed() {
     let (_dir, root) = quick_repo("task-add-fold");
-    tasks_as_lines(&root.join("specs/open/features/9001-x"), TASKS);
+    task_files(&root.join("specs/open/features/9001-x"), TASKS);
     landed(&root);
     let file = |title: &str, env: &[(&str, &str)]| {
         super::super::cli_with(&words(&["9001"]), &root, title, &env_of(env))
@@ -34,7 +33,7 @@ fn a_filing_naming_an_open_task_s_files_is_told_that_task_and_filed() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stdout
-            .contains("open T02 (its line) both name rust/gate/crates/task"),
+            .contains("open T02 both name rust/gate/crates/task"),
         "{}",
         said.stdout
     );
@@ -53,15 +52,14 @@ fn a_filing_naming_an_open_task_s_files_is_told_that_task_and_filed() {
         "{}",
         said.stdout
     );
-    // `FILES=` alone, which the third task's line names
+    // `FILES=` alone, which the third task's header names
     let said = file(
         "a script's exit",
         &[("TASK_FILES", "scripts/gates/l7r-gate.sh Makefile")],
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
-        said.stdout
-            .contains("open T03 (its line) both name scripts/gates"),
+        said.stdout.contains("open T03 both name scripts/gates"),
         "{}",
         said.stdout
     );
@@ -82,9 +80,12 @@ fn a_refused_filing_or_one_naming_no_path_is_said_as_before_and_a_long_list_is_c
     let d = root.join("specs/open/features/9001-x");
     let mut boxes = String::new();
     for n in 1..=7 {
-        let _ = writeln!(boxes, "- [ ] T0{n} edits scripts/gates/a.sh");
+        let _ = writeln!(
+            boxes,
+            "- [ ] T0{n} [touches: scripts/gates/a.sh] edits scripts/gates/a.sh"
+        );
     }
-    tasks_as_lines(&root.join("specs/open/features/9001-x"), &boxes);
+    task_files(&root.join("specs/open/features/9001-x"), &boxes);
     let said = |code| crate::reply("filed\n".to_owned(), String::new(), code);
     let told = |title: &str, code| super::told(&root, &d, "T07", title, &env_of(&[]), said(code));
     assert_eq!(told("edits scripts/gates/a.sh", 2).stdout, "filed\n");
@@ -145,7 +146,7 @@ fn a_note_takes_no_section_and_a_file_gone_while_quick_ran_is_said() {
 fn a_finding_is_folded_into_a_task_s_own_file() {
     let (_dir, root) = quick_repo("task-add-fold-file");
     let own = |id: &str| format!("---\nid: F9001.{id}\ntitle: a step\ntype: Lane\n---\n\nWhy.\n");
-    tasks_as_lines(&root.join("specs/open/features/9001-x"), "- [ ] T01 one\n");
+    task_files(&root.join("specs/open/features/9001-x"), "- [ ] T01 one\n");
     put(
         &root,
         "specs/open/features/9001-x/tasks/F9001.T02.md",
@@ -175,9 +176,9 @@ fn a_finding_is_folded_into_a_task_s_own_file() {
     assert!(said.stdout.contains(told), "{}", said.stdout);
     let noted = own("T02").replace("Why.", "      folded in: a quote\n\nWhy.");
     assert_eq!(read("tasks/F9001.T02.md"), noted);
-    assert_eq!(read("tasks.md"), "- [ ] T01 one\n");
-    // a finished task, an unknown one, and one that is still a line
-    for into in ["T03", "T09", "T01"] {
+    assert_eq!(read("tasks.md"), "# Tasks\n");
+    // a finished task and an unknown one
+    for into in ["T03", "T09"] {
         let said = fold("late", into, &[]);
         let why = format!("{into} is no open task of 9001-x");
         assert!(
@@ -186,7 +187,7 @@ fn a_finding_is_folded_into_a_task_s_own_file() {
             said.stderr
         );
     }
-    assert_eq!(read("tasks.md"), "- [ ] T01 one\n");
+    assert_eq!(read("tasks.md"), "# Tasks\n");
     let said = fold("lost", "T04", &[]);
     assert!(
         said.stderr.contains("its first line is not"),

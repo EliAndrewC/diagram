@@ -1,14 +1,12 @@
 // The filing is the one writer of a feature's roll-overs and of a tick's archive moves - on the commit `staging` takes, never in the clone
 // - so a `plan/<n>-` or `tasks/<n>-` part is never made on two sides.
 
-use std::fmt::Write as _;
-
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_records::features::archive::MD_BOUND;
 
 use super::super::super::branches::STAGING;
 use super::super::file;
-use super::{the_draft_stands, with_a_foreign_draft};
+use super::{the_draft_stands, with_a_foreign_draft, with_tasks, HOME, SPEC_MD};
 
 const PLAN_MD: &str = "specs/open/features/451-x/plan.md";
 const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
@@ -25,14 +23,6 @@ fn plan_of(ids: std::ops::RangeInclusive<usize>) -> String {
         .collect()
 }
 
-// T01 ticked and the open boxes of `ids`.
-fn tasks_of(ids: std::ops::RangeInclusive<usize>) -> String {
-    ids.fold("- [x] T01 done\n".to_owned(), |mut s, n| {
-        let _ = writeln!(s, "- [ ] T{n:02} open");
-        s
-    })
-}
-
 // What `rev` holds at `path`, "" for nothing.
 fn at(w: &super::World, rev: &str, path: &str) -> String {
     let (code, out) =
@@ -44,25 +34,32 @@ fn at(w: &super::World, rev: &str, path: &str) -> String {
     }
 }
 
-// The clone's commit holds plan.md and tasks.md as it wrote them, and the commit `staging` takes, on the clone's commit laid on a hand-in
+// The clone's commit holds plan.md as it wrote it, and the commit `staging` takes, on the clone's commit laid on a hand-in
 // that moved it meanwhile, rolls the plan over and moves the section of the finished T01 to the archive. Rolled over in the clone, its parts would meet
 // those of a hand-in's own roll-over as add/add conflicts.
 // Asserts MARKDOWN_SIZE_CAPPED.one_writer_rolls.
 #[test]
 fn the_filing_rolls_over_and_archives_on_the_merged_commit_and_the_clone_keeps_its_own() {
     let w = with_a_foreign_draft("file-staged-one-writer");
-    put(&w.root, TASKS_MD, &tasks_of(2..=4));
+    // T01 ticked on a line, the open ones each a file
+    put(&w.root, TASKS_MD, "- [x] T01 done\n");
+    with_tasks(&w.root, 2..=10);
     put(&w.root, PLAN_MD, &plan_of(2..=4));
-    git(&w.root, &["add", "--", TASKS_MD, PLAN_MD]);
+    git(&w.root, &["add", "--", HOME]);
+    git(&w.root, &["reset", "-q", "--", SPEC_MD]);
     git(&w.root, &["commit", "-qm", "the plan"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
     // a hand-in moves staging meanwhile, so the filing replays
     w.hand_in(&[("docs/a-hand-in.md", "a hand-in's own file\n")]);
     let whole = plan_of(2..=10);
     assert!(whole.len() > MD_BOUND, "{}", whole.len());
-    put(&w.root, TASKS_MD, &tasks_of(2..=10));
     put(&w.root, PLAN_MD, &whole);
-    let said = file(&w.root, "451 T05-T10 filed", &[], None);
+    let said = file(
+        &w.root,
+        "451 T05-T10's sections",
+        &[PLAN_MD.to_owned()],
+        None,
+    );
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     assert!(
         said.stdout.contains("(replayed, 1 commit(s))"),

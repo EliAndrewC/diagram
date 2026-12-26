@@ -166,3 +166,12 @@
 - **Taken**: `mark_yes_or_no`.
 - **Rejected**: the 0 taken out in the recipe, as `BLOCKING`'s was: `DETECTION=no` would still be a yes.
 - **Reopens**: nothing foreseen.
+
+## An open task's line is read by nothing (2026-12-26, S1950)
+
+- **Weighed**: the reading of an open task's line kept beside its file's, or taken out of every reader. Counted that day, 178 open task
+  boxes stood in `tasks.md` files, every one in a closed feature (`git grep -cE '^- \[ \] T[0-9]' -- 'specs/**/tasks.md'`).
+- **Taken**: `line_not_read`, in place of `line_still_read`; ticked lines stay read, since closed features keep theirs there.
+- **Rejected**: the line dropped with nothing said: one written by hand would be work nobody knows is open, so `make spec-lint` names it, which also
+  answers S1486, the first list of a feature written by hand.
+- **Reopens**: nothing foreseen.
