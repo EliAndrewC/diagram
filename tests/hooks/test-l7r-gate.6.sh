@@ -665,6 +665,21 @@ exec $(command -v mv) "\$@"
 EOF
 chmod +x "$MV/mv"
 is "...a builder's cheap build put in place: both run it" "cheap check new-check, cheap check new-check" "$(PATH="$MV:$PATH" lgate check new-check), $(cat "$TMP/second")"
+# S1356: would catch a match stamped with the time it was written, not the time its compare began: an edit made between the two read as older
+mkdir -p "$TMP/shim-edit"; cat > "$TMP/shim-edit/git" <<EOS
+#!/usr/bin/env bash
+$(command -v git) "\$@"; rc=\$?
+case "\$*" in *"diff --quiet"*) echo "fn during() {}" >> "$L/rust/gate/crates/plan/lib.rs" ;; esac
+exit \$rc
+EOS
+chmod +x "$TMP/shim-edit/git"; btree
+during() { rm -f "$TMP"/during*; bash -c '. "$1"; tools_at ""; L=$2 T=$3 p=$PATH; PATH=$4:$PATH; '"$1"' && echo matched; PATH=$p; '"$2"' && echo missed || echo asked' \
+  _ "$C/scripts/hooks/lib/tool-source.sh" "$L" "$TMP/during" "$TMP/shim-edit" | paste -sd' '; }
+is "an edit made while the tree is compared: matched, then asked again" "matched asked" \
+  "$(during 'tools_same "$L" l7r-gate "$T" "$L/rust/gate"' 'tools_same_kept "$L" l7r-gate "$T" "$L/rust/gate"')"
+btree
+is "...a builder's tree's match beside its edit the same" "matched asked" \
+  "$(during 'tools_beside "$L" l7r-gate "$T" "$L/rust/gate/crates/plan" -- "$L/rust/gate"' 'tools_beside_kept "$L" l7r-gate "$T" "$L/rust/gate/crates/plan"')"
 
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.6.sh: all passed"
 exit "$FAILED"

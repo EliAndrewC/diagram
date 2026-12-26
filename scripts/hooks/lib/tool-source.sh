@@ -379,6 +379,13 @@ tools_same_kept() {
   TOOLS_BIN=$TOOLS/good.$TOOLS_LINE/$name
 }
 
+# tools_stamp <line>...: the caller's match kept, its <stamp> bearing the time <new> was made, before the compare: the lines added to
+# <new> itself moved its time on, and an edit made during the compare then read as older than the match (S1356). A match that cannot be
+# kept is asked again by the next call, so nothing is said.
+tools_stamp() {
+  { printf '%s\n' "$@" > "$new.said" && touch -r "$new" "$new.said" && mv -f "$new.said" "$stamp"; rm -f "$new" "$new.said"; } 2>/dev/null
+}
+
 # tools_same <tree> <name> <stamp> <path>...: TOOLS_BIN, a kept good build's binary <name> (the good build first, then the one kept
 # before it) whose commit's <path>s - the sources <name> builds from - are the tree's own, uncommitted and untracked files included;
 # empty, and return 1, where none is (461 T213: a pool tree's own tool builds were 43.8% of the machine's compiler looks, T207's
@@ -402,14 +409,14 @@ tools_same() {
     tools_may "$tree" "$name" "$TOOLS/good" "$(git -C "$tree" diff --name-only --no-renames HEAD -- "$@" 2>/dev/null)" "$@"
     for sha in "${TOOLS_MAY[@]}"; do
       git -C "$tree" diff --quiet "$sha" -- "$@" 2>/dev/null || continue
-      printf '%s\n' "$sha" >> "$new"; mv -f "$new" "$stamp"
+      tools_stamp "$sha"
       TOOLS_BIN=$TOOLS/good.$sha/$name; return 0
     done
     # none holds them exactly: the good build, then HEAD's own, where the tree differs from it in no program (`tools_quiet`)
     tools_first "$TOOLS/good/commit"
     for sha in "$TOOLS_LINE" "$(git -C "$tree" rev-parse HEAD 2>/dev/null)"; do
       [ -n "$sha" ] && [ -x "$TOOLS/good.$sha/$name" ] && tools_quiet "$tree" "$TOOLS/good.$sha/compiled" "$sha" "" "$@" || continue
-      printf '%s\n' "$sha" >> "$new"; mv -f "$new" "$stamp"
+      tools_stamp "$sha"
       TOOLS_BIN=$TOOLS/good.$sha/$name; return 0
     done
   fi
@@ -762,7 +769,7 @@ tools_beside() {
 # tools_beside_take <sha> <head> [<older>]: `tools_beside`'s answer - the stamp names the kept build, the HEAD it was matched at and,
 # for an older commit's build, that HEAD again
 tools_beside_take() {
-  printf '%s\n%s\n%s\n' "$1" "$2" "${3:-}" >> "$new"; mv -f "$new" "$stamp"
+  tools_stamp "$1" "$2" "${3:-}"
   TOOLS_BIN=$TOOLS/good.$1/$name
 }
 
