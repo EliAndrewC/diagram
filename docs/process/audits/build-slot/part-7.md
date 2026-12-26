@@ -37,7 +37,7 @@ Measure: the median wall of the two commands in the builders' transcripts over a
 
 ## What a promotion does before its first test (516 T51)
 
-Measured 2026-12-23, `docs/records/measurements/2026-12-23/516-t51-promotion-tools/results.md`; no rule changed yet. Over two days, 188
+Measured 2026-12-23, `docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-23/516-t51-promotion-tools/results.md`; no rule changed yet. Over two days, 188
 promotions took 1,661 minutes from start to first test: 172 waiting for tools or building them, 1,297 on the changed crates' test programs,
 token waits counted in both. All of it was blocking.
 
@@ -56,12 +56,12 @@ its snapshot changed. Before: 60 builds, 156 minutes in 36 hours. A changed tool
 
 The third part, adopted 2026-12-23 too: a staging build ends at its next crate, its tokens freed, once staging has left its tip for other tool
 sources, unless a tree waits for that tip, a builder's tree stands there, or the build before it was cut the same way. Measured on the same two days
-(`docs/records/measurements/2026-12-23/516-t54-staging-cuts/results.md`): 12 of 70 staging builds would be cut, freeing at most 43 minutes; 3 more
+(`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-23/516-t54-staging-cuts/results.md`): 12 of 70 staging builds would be cut, freeing at most 43 minutes; 3 more
 are spared for the tree standing there. Price: no kept build for a cut tip, so a tree that comes to it later builds its own. Falsifier: over two days
 of `build.log`, a tree building its own `l7r-gate` at a tip whose line says `gave way`, more often than one cut in four (GUESS).
 Taken out later that day with those builds: [part-8.md](part-8.md), "Staging's tools are built when a tree runs one".
 
-Measured again 2026-12-25 (494 T34, `docs/records/measurements/2026-12-25/494-t34-tier-tool-builds/results.md`): 79 promotions since that change
+Measured again 2026-12-25 (494 T34, `docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-25/494-t34-tier-tool-builds/results.md`): 79 promotions since that change
 built no tool, though 67 of their snapshots changed a crate of `l7r-gate`; the 192 before it stood 96 minutes for such builds. Declined with it: a
 cheaper profile for promotion's own build, and a build only where the tool's crates changed. Neither has a build left to act on. Reopens: a
 `tool-build` phase in the check tree.
@@ -71,7 +71,7 @@ Falsifier, once T54 is in the trees' tools: `first_test.py` over two days, still
 
 ## A third wide slot: none to add, and the tokens stay at eight (501 T18)
 
-Decided 2026-12-23, on `docs/records/measurements/2026-12-23/501-t18-third-slot/results.md`; nothing built. The task asked for a third slot under
+Decided 2026-12-23, on `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-23/501-t18-third-slot/results.md`; nothing built. The task asked for a third slot under
 `L7R_BUILD_SLOTS=2`. That count has bounded nothing since 494 T22: sixteen places are open, and a build waits for one of eight compiler tokens.
 
 The question became the tokens. In the hours of 2026-12-20 to 12-23 with 10 or more rustc and 7.5 or more trees held, builders waited 5.5 minutes a
@@ -84,7 +84,7 @@ count is a setting (`L7R_BUILD_TOKENS` where the builders are started), so a tri
 
 ## No cap on the linkers at once (502 T29)
 
-Declined 2026-12-23, on `docs/records/measurements/2026-12-23/502-t29-linker-cap/results.md`. On 2026-12-22 one build had six or seven linkers
+Declined 2026-12-23, on `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-23/502-t29-linker-cap/results.md`. On 2026-12-22 one build had six or seven linkers
 open, waiting on the disk. A cap of 2, 3 or 4 was tried through a stand-in `cc` before any was built, to be kept only if builds were no slower.
 
 - Nineteen links replayed, eight wanted at once, ran no faster at the median under any cap, and with a cold cache at 2 took 16.0 s against 6.7.
@@ -101,7 +101,7 @@ extrapolated, and it moves by 5 GiB between days. At that figure one token would
 
 ## The tool store keeps by last use (501 T19)
 
-Adopted 2026-12-23, on `docs/records/measurements/2026-12-23/501-t19-tool-keep/results.md`. `tool_store_prune` kept a program's 12 most
+Adopted 2026-12-23, on `docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-23/501-t19-tool-keep/results.md`. `tool_store_prune` kept a program's 12 most
 recently used builds, so on a busy day it removed builds that were asked for again the same day: 32 rebuilds in 3.44 days, 4,073 s. It now
 keeps every build used in the last 8 hours, up to 64 a program, and a program's newest 6 whatever their age. Replayed on the same log, that
 avoids all 32. A count that does the same is 73, at 14.1 GB.
@@ -171,7 +171,7 @@ critical path, not after a place told short and with no critical build then wait
 
 ## What still goes ahead of a builder's gate build (standalone S1053)
 
-Measured 2026-12-25 (`docs/records/measurements/2026-12-25/standalone-s1053-gate-first-carveouts/results.md`), as the ruling on 499
+Measured 2026-12-25 (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/standalone-s1053-gate-first-carveouts/results.md`), as the ruling on 499
 T57's plan asked: whether the short builds' first places or the critical builds, which the rule leaves ahead, hold a gate build back.
 Neither does. Of the 730 s the 54 gate builds of the trial's day waited, at most 4 were behind a short build and at most 80 behind a
 critical one. Critical builds were 27% of the compiling beside them and other trees' long builds 62%. So `gate_build_first` stands as

@@ -3,15 +3,12 @@
   "citations": [],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-120.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PYTHON_FUNCTION_STATEMENT_CAP.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
     "docs/process/FUNCTION_SPLIT_BY_STEPS/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/audits/citation-trials/523-T84.md",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-24/citation-trials/PYTHON_FUNCTION_STATEMENT_CAP.md",
     "docs/records/review-ledger/2026-12-131.md",
     "docs/records/review-ledger/2026-12-132.md"
   ],

@@ -523,3 +523,17 @@ fn plan_delta_in_a_held_tree_judges_its_own_standalone_tasks_alone() {
     // a repair's id names no task, so its tree judges every section
     assert!(held(&["r12"]).stderr.contains("S4 part B"));
 }
+
+// Some 785 open tasks' stubs name the folder measurements once stood in: catches a builder sent there by its own stub, told of nothing.
+#[test]
+fn a_stub_that_names_the_old_measurements_folder_is_shown_with_the_new_place() {
+    let all = super::super::template::stubs("T12");
+    let told = |stub: &str| {
+        let root = repo();
+        feature_at(&root, Some(&format!("{PLAN}\n{stub}")), None, "451-x");
+        run(&root, &["section", "451", "T12"])
+            .stdout
+            .contains("docs/records/measurements/, which is gone: a measurement is saved in docs/process/<IDENT>/measurements/")
+    };
+    assert_eq!((told(&all[3]), told(&all[1])), (true, false));
+}

@@ -8,7 +8,7 @@ Opened 2026-12-18: `slot/room.rs`'s `EXTRA_DEFAULT` goes from 1 to 2, so two cou
 and `build-slot.sh`'s tool builds, which took the counted ones alone, take the room slots too. Earned by 489 T56's replay: a fourth
 place that takes any build cut the wait for a slot 69%, where shortest first cut 18 to 21%. The replay charged nothing for memory or
 for builds slowed by sharing, so the trial measures both. Before, measured 2026-12-17T21:00Z to 12-18T15:05Z by
-`docs/records/measurements/2026-12-18/489-t74-fourth-place/trial.py` (`results.md` beside it): 1,591 s an hour waiting for a slot and
+`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-18/489-t74-fourth-place/trial.py` (`results.md` beside it): 1,591 s an hour waiting for a slot and
 945 s for a compiler token, anonymous memory 6.0 GiB at its peak, test builds 7.9 s, coverage builds 88.9 s and tool builds 20.3 s at
 the median. There is no memory gate: 477 T631 dropped the reading, which bounded nothing, and the token pool holds the rustc at
 eight whatever the places. Left for more data: the after half is 489 T81's. Falsifier: an OOM kill, or anonymous memory over 8 GiB with
@@ -24,7 +24,7 @@ change sign with the cut-off, and an hour, not a build, the waits rose 11 to 22%
 falsifier from here on: an OOM kill, or anonymous memory over 8 GiB with four wide builds running, at a 10 GiB limit; or two like
 windows with the setting alternated showing the waits a build no lower at two than at one.
 
-JUDGED AGAIN (494 T80, measured 2026-12-20, `docs/records/measurements/2026-12-20/494-t80-fourth-place/results.md`): KEPT, for the policy
+JUDGED AGAIN (494 T80, measured 2026-12-20, `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/494-t80-fourth-place/results.md`): KEPT, for the policy
 `places` alone (part 3, 494 T22): 48% less a build over 12 paired hours, 50% over 6 without that hour. Not alternated: that
 would end T22's live trial.
 
@@ -75,7 +75,7 @@ more than 60 s; the first sends the refresh back to the wide slots, the second a
 ## The express lane: short builds told, and a token of their own (489 T47)
 
 Adopted 2026-12-19 (the GM, 2026-12-17, `F489/request.md`, "2026-12-17: an express lane for short checks
-(489 T47)"). Figures: `docs/records/measurements/2026-12-19/489-t47-express-lane/results.md`.
+(489 T47)"). Figures: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-19/489-t47-express-lane/results.md`.
 
 - A test build whose changed dependencies another crate's build already compiled is told alone, by a key kept for each library and
   family of crates. 708 of 1,090 builds told wide compiled one crate, and waited 332 minutes in 12 hours.
@@ -98,11 +98,11 @@ compiling 2+ crates. `L7R_BUILD_TOKENS_EXPRESS=0` undoes it. Thresholds: GUESSes
 (Replaced. Since 2026-12-20 the dependents' tests are joined: the first entry of [part-6.md](part-6.md), 497 T67. Since 2026-12-23 every
 `test` run's builds are: [part-7.md](part-7.md), "A request's builds in one wait".)
 
-Declined 2026-12-19, on `docs/records/measurements/2026-12-19/494-t92-joined-builds/results.md`. `make builder-checks` still builds a crate
+Declined 2026-12-19, on `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-19/494-t92-joined-builds/results.md`. `make builder-checks` still builds a crate
 at a time. One call for a family's test builds, as the coverage build makes, would wait once; but the waits it was filed for were
 one-crate builds told wide, which the express lane above now takes. Joined they compile the same units in the same time, 158.5 s
 against 158.2 over six pairs, and stand in the wide queue again: the replay has the runs 85 minutes longer over 12 hours and the
 other builds waiting 190 minutes more. Break-even is a joined build about 1.1 times as fast. What would move it: the express lane
 withdrawn, or a joined build measured past that speed, both arms under one slot hold.
 
-Measured after (2026-12-20, `docs/records/measurements/2026-12-20/slot-waits-after-express-lane/`): the express lane of 489 T47 has not cut the builders' waits for a build slot, 30.2% of task minutes before and 30.3% after. Left for more data: feature 497's measurement task finds which still wait; the lane stays.
+Measured after (2026-12-20, `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/slot-waits-after-express-lane/`): the express lane of 489 T47 has not cut the builders' waits for a build slot, 30.2% of task minutes before and 30.3% after. Left for more data: feature 497's measurement task finds which still wait; the lane stays.

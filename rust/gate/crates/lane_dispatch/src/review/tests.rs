@@ -603,7 +603,7 @@ fn a_carried_finding_is_filed_by_task_adds_own_code_and_its_id_read_from_the_rep
     );
     assert_eq!(super::filed_id("task-add: refused\n"), None);
     let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-file");
-    let why = super::file_task(dir.path(), "9999", "a title", &[])
+    let why = super::file_task(dir.path(), "9999", "a title [domain: tooling]", &[])
         .unwrap_err()
         .why;
     assert!(why.contains("task-add: "), "{why}");

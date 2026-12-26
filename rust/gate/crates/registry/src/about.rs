@@ -20,7 +20,7 @@ use crate::items::Pages;
 use crate::kinds::{Registry, HAMLET_REGISTRY, SHEET_REGISTRY};
 
 // Where the modal files are, from the tree's root.
-pub const MODALS: &str = "l7r/diagram/interactive/assets/modals";
+pub const MODALS: &str = l7r_text::map_data_path!("interactive/assets/modals");
 
 // The pseudo-class of ink ruled out of highlighting.
 pub const NOT_HIGHLIGHTED: &str = "-";

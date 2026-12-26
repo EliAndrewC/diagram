@@ -148,7 +148,7 @@
 - **Weighed**: a builder's second run of a slow check on unmoved code let run, or answered from the first one's output. The GM asked for
   the second (489 `request.md`, 2026-12-18, "coverage in builders, the no-edit reruns"), with a guess that the reruns were a second
   `grep`. Read one by one, 2 of 28 were; 13 were the full checks after a filtered run, 6 followed a killed run, 4 an edit, and 3 named
-  another crate or filter (`docs/records/measurements/2026-12-18/489-t86-no-edit-reruns/results.md`).
+  another crate or filter (`docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-18/489-t86-no-edit-reruns/results.md`).
 - **Rejected**: every slow check: `closing-checks`, `static` and `hooks-test` are the landing tier's to run.
 - **Taken**: `last_output_answers`, for `builder-checks`, `crate-checks` and `rust-test`, few as those 2 were: over the week the same
   record counts 50 more reruns after a finished run, 19 read only through a pipe and 31 with the output in a log. The killed runs, the

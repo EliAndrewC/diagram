@@ -16,7 +16,7 @@ While `make switches` shows `map-work` at `off`, no check compiles or tests this
 | `sheet/hand.rs`, `sheet/page.rs` | a hand sheet's captions, picture and page made in one command; its page alone |
 | `audit.rs`, `audit/` | `make pack-audit`: what a sheet is checked for. Start at `audit/registry.rs`, which lists every check and the building types that owe it |
 | `sweep.rs`, `pool_sweep.rs` | the pool's sheets put through those checks, one sheet or all |
-| `types.rs`, `programs.rs` | the building types of `l7r/diagram/buildings/types.json`; `make building-programs` |
+| `types.rs`, `programs.rs` | the building types of `map-data/buildings/types.json`; `make building-programs` |
 | `page.rs`, `page/` | the interactive page: `render.rs` the whole, `hits.rs` what the pointer meets, `explain.rs` its pop-ups' data |
 | `raster.rs`, `raster/` | the picture a page shows when zoomed out, and the map of kinds under the pointer |
 | `place.rs`, `notes.rs`, `dwellings.rs` | the title's card, the facts a map's `.notes.md` gives its page, what counts as a dwelling |

@@ -309,7 +309,7 @@ fn a_count_needs_a_label_in_its_sentence() {
     ))
     .contains("1,261 cases"));
     assert!(first(unlabeled_count(
-        "- reads the 110 `.py` files under `l7r/`.\n"
+        "- reads the 110 `.py` files under `map-data/`.\n"
     ))
     .contains("110"));
     for fine in [
@@ -854,7 +854,7 @@ fn a_performance_line_answering_no_of_a_measurement_is_refused_at_decide() {
         "**Performance work?** no: it rewords a refusal.\n",
         "**Performance work?** none of this measurement\n",
         "**Performance work?** not a measurement\n",
-        "**Performance work?** no: it reads docs/records/measurements/2026-11-27/x.md and a re-measurement's.\n",
+        "**Performance work?** no: it reads docs/process/NO_POLLING/measurements/2026-11-27/x.md and a re-measurement's.\n",
         "a measurement.\n**Performance work?** no.\nThe measurement is T22's.\n",
     ] {
         assert_eq!(super::perf_line::measured_no(passes), [], "{passes}");

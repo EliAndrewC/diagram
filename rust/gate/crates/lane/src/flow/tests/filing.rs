@@ -248,7 +248,7 @@ fn a_withdrawal_s_tick_archived_by_the_next_filing_reaches_develop_with_its_stub
 fn a_measurement_no_entry_names_never_reaches_staging() {
     let w = World::new("flow-filing-register");
     let c = &w.coordinator;
-    let figures = "docs/records/measurements/2026-12-18/trials/results.md";
+    let figures = "docs/process/NO_POLLING/measurements/2026-12-18/trials/results.md";
     let commit = |path: &str, text: &str| {
         put(c, path, text);
         git(c, &["add", "-A"]);

@@ -5,7 +5,7 @@ Load this file when: you are the session closing a process-decision conversion
 that step; the step was moved here whole from it when it neared the 20,000-byte bar (500 T10).
 
 The run's figures (485 T23; the GM's gate of 2026-12-13: the citation trials' results go to him, and the rollout to the other
-decisions waits on his go): the session writes `docs/records/measurements/<date>/citation-trials/<IDENT>.md` with the run's
+decisions waits on his go): the session writes `docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/<date>/citation-trials/<IDENT>.md` with the run's
 wall-clock minutes and tokens (the builder's and each close-out dispatch's), the sites found, those left uncited (with why), the sites
 missed (found later by a check or a review, each with what found it), the duplicates and how each was cited, and each change the run shows this
 procedure needs, read from the source notes' site list and the hand-in. A run whose figures are missing is no trial result.

@@ -5,7 +5,7 @@
 #   PASS touch   : `touch rust/gate/crates/core/src/lib.rs`, then every manifest once; the summary counts rustc runs against
 #                  distinct targets (crate, lib or test, its root source file) - the difference is a target compiled again in another configuration
 #   PASS same    : every manifest once more, nothing touched (all Fresh expected)
-TREE=${TREE:-$(git rev-parse --show-toplevel)}; HERE=$(cd "$(dirname "$0")" && pwd); CALL=${CALL:-$TREE/docs/records/measurements/2026-11-26/cargo-hashes/gate-call.sh}
+TREE=${TREE:-$(git rev-parse --show-toplevel)}; HERE=$(cd "$(dirname "$0")" && pwd); CALL=${CALL:-$TREE/docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/cargo-hashes/gate-call.sh}
 out=$1; shift; mkdir -p "$out"
 for pass in "$@"; do
   logs=$out/$pass; mkdir -p "$logs"

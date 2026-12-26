@@ -50,7 +50,7 @@ The GM's words: `F503/rulings-2026-11-28/part-1.md`, "RN-037: His thirty-second 
 His earlier messages of the exchange are verbatim in `F462/request.md` (three sections: "lint and the
 test build - one compile, or lint at a later stage (T579)"; "blocking minutes against non-blocking minutes"; "a lint error does
 not cost a full landing - lint runs first") and his thirty-first message above. The trial's own record is
-`docs/records/measurements/2026-11-28/t579-lint-placement/results.md`, its task 462 T579, its plan section and both plan reviews in
+`F462/measurements/2026-11-28/t579-lint-placement/results.md`, its task 462 T579, its plan section and both plan reviews in
 `F462` (plan.md, plan-review.json); the task that replaced its verdict is 462 T583.
 
 1. **The proposal.** The GM asked why lint and the test build do not share a compile, then proposed the better change himself:

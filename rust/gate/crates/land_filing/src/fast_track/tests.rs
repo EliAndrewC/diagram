@@ -100,7 +100,7 @@ fn spec_only_is_the_record_of_the_work_and_nothing_beside_it() {
         "rust/lib.rs",
         "scripts/x.sh",
         "Makefile",
-        "l7r/diagram/x.py",
+        "map-data/x.py",
         "docs/settings/switches.json",
     ] {
         assert!(!spec_only(p), "{p}");

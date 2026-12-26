@@ -57,10 +57,10 @@ fn a_rust_only_change_starts_none_of_the_python_checks() {
     alone("pool/a.py", [true, true, false, false]);
     // the frozen maps' scripts are no function-cap's
     alone("pool/legacy/a.py", [true, false, false, false]);
-    alone("l7r/a.py", [true, true, false, false]);
-    alone("l7r/diagram/interactive/a.py", [true, true, false, false]);
+    alone("map-data/a.py", [true, true, false, false]);
+    alone("map-data/interactive/a.py", [true, true, false, false]);
     alone(
-        "l7r/diagram/interactive/assets/modals/hamlet/x.md",
+        "map-data/interactive/assets/modals/hamlet/x.md",
         [false, false, false, true],
     );
     alone(
@@ -96,7 +96,7 @@ fn a_rust_only_change_starts_none_of_the_python_checks() {
         [false, false, true, false],
     );
     alone(
-        "l7r/diagram/interactive/assets/siblings.json",
+        "map-data/interactive/assets/siblings.json",
         [false, false, false, true],
     );
     alone(

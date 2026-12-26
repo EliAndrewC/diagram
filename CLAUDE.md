@@ -12,7 +12,7 @@ Much of the repository is the process tooling that runs the work (the lane, buil
 | you are | read |
 |---|---|
 | drawing a map | `docs/process/map-work-checklist.md`, "A new map", and `map-data/CLAUDE.md`, "Drawing a map"; for a building or compound also `map-data/buildings/drawing.md`; before scripting a settlement map, `pool/CONVERSION.md` |
-| changing the engine or a pool map's spec | `l7r/diagram/CLAUDE.md` - the dev loop; it loads by itself under `l7r/diagram/` and `pool/` |
+| changing the engine or a pool map's spec | `map-data/CLAUDE.md` - the dev loop; it loads by itself under `map-data/` and `pool/` |
 | writing or checking the research record | `research/CLAUDE.md` - it loads by itself under `research/` |
 
 Every top-level folder, with when to look there: "Folders", at the end.
@@ -149,7 +149,7 @@ names, since no test sees a folder that such a list misses.
   and read, the review ledger among them.
 - `docs/` - `guidance/` (how to work on maps and research), `instructions/` (what builders are told), `process/` (how the
   work is run, and why), `records/` (measurements), `settings/` (tools' inputs), `generated/`.
-- `l7r/` - under `l7r/diagram/`, the engine's data: the building types, the map page's script, styles and pop-up texts.
+- `map-data/` - the engine's data: the building types, the map page's script, styles and pop-up texts.
 - `pool/` - the live maps, each its spec and notes: when you draw, render or review a map.
 - `pool/legacy/` - the frozen hand-authored maps: only to compare with an old one.
 - `research/` - the research record the rendering decisions cite: before any rendering decision.

@@ -1,0 +1,60 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: RESEARCH_BEFORE_GUESS.ladder, RESEARCH_BEFORE_GUESS.guess_means_searched -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
+    "docs/process/GROUNDING_AT_BOTH_ENDS/history.md",
+    "docs/process/GROUNDING_AT_BOTH_ENDS/refs.json",
+    "docs/process/MAPS_FOLLOW_RESEARCH_UNASKED/refs.json",
+    "docs/process/RENDERING_DECISION_LABELED/history.md",
+    "docs/process/RENDERING_DECISION_LABELED/refs.json",
+    "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
+    "docs/process/approach-checklist.md",
+    "research/CLAUDE.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/RESEARCH_BEFORE_GUESS/CLAUDE.md",
+      "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/RESEARCH_BEFORE_GUESS/history.md",
+      "name": "S1900"
+    },
+    {
+      "file": "docs/process/RESEARCH_BEFORE_GUESS/history.md",
+      "name": "451 T236"
+    },
+    {
+      "file": "docs/process/RESEARCH_BEFORE_GUESS/ident.json",
+      "name": ".claude/agents/impl-drift.md"
+    },
+    {
+      "file": "docs/process/RESEARCH_BEFORE_GUESS/ident.json",
+      "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/RESEARCH_BEFORE_GUESS/measurements/results/2026-12-26T12-50-31Z/commands.txt",
+      "name": "research/questions"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/approach-checklist.md",
+      "rule": "RESEARCH_BEFORE_GUESS.guess_means_searched"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "rule": "RESEARCH_BEFORE_GUESS.ladder"
+    },
+    {
+      "file": "research/CLAUDE.md",
+      "rule": "RESEARCH_BEFORE_GUESS.unresearched_allowed"
+    }
+  ]
+}

@@ -20,7 +20,7 @@ use l7r_records::features::task_view;
 
 use super::super::{once, sections::re};
 use super::{
-    every, has, headed, titled, AFTER, AIM, ANSWER, BOTH, COST, FIELD, LATER, MEASUREMENT,
+    every, has, headed, titled, AFTER, AIM, ANSWER, BOTH, CHANGE, COST, FIELD, LATER, MEASUREMENT,
     NOT_SAID, RULES, SPEED, TRIAL,
 };
 
@@ -67,7 +67,7 @@ struct Block<'t> {
 // `line`, a list's heading, as an empty block.
 fn opened(line: &str) -> Option<Block<'_>> {
     let (_, rest) = line.trim_end().split_once(" Questions: ")?;
-    let (said, page) = rest.split_once(" (docs/process/question-lists/")?;
+    let (said, page) = rest.split_once(" (docs/process/")?;
     let (of, sort) = said.split_once(',')?;
     Some(Block {
         of: of.trim(),
@@ -402,7 +402,8 @@ fn unanswered(
     let blocks = read(section);
     let here: Vec<&Block> = blocks
         .iter()
-        .filter(|b| b.whose == whose && within(b.of))
+        // the process change's block is on trial: nothing of it is asked
+        .filter(|b| b.whose == whose && within(b.of) && b.of != CHANGE.of)
         .collect();
     let mut whys: Vec<String> = here
         .iter()

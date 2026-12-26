@@ -34,7 +34,7 @@ idle stop runs as over an empty lane, so the runner can end while the builder wo
 that wait's own bound is `docs/process/audits/lane-fixup.md`'s (`FIXUP_STALL_S`), not a knob of this entry. Weighed in the plan (D2) and not taken: the Workflow tool and a loop of the coordinator's turns
 (each step a turn); Gas Town's Refinery (a standing agent).
 
-THE RUNNER'S RESIDENT SET, MEASURED (477 T730, 2026-12-17; `docs/records/measurements/2026-12-17/477-t730-runner-memory/results.md`):
+THE RUNNER'S RESIDENT SET, MEASURED (477 T730, 2026-12-17; `F477/measurements/2026-12-17/477-t730-runner-memory/results.md`):
 the `cost:` above ("one sleeping process") no longer holds. memguard killed the runner twice on 2026-12-17 (~10:03Z, 1.2 GB;
 ~13:00Z, 1.1 GB). Its successor reached 1,145,612 kB VmHWM within 15 minutes of its start and held 832 to 851 MB. Of that,
 720.9 MB is eleven 64 MB glibc per-thread arena heaps, filled by the step thread and the run-list sweep thread (477 T453).
@@ -59,14 +59,14 @@ T732, BUILT (2026-12-17): `arena.rs` (in `l7r_base` since 502 T26, `rust/guard/s
 arenas in a child run with no cap and at most 2 with it, measured 2026-12-17 (`malloc_info`). Its falsifier is the live A/B
 (489 T19): the runner's VmHWM over a batch above 400 MB (GUESS, T730's), or a step or sweep slowed by the shared arenas' locks.
 
-T732'S A/B, THE FALSIFIER FIRED (489 T19, 2026-12-18; `docs/records/measurements/2026-12-18/489-t19-runner-arena-ab/results.md`):
+T732'S A/B, THE FALSIFIER FIRED (489 T19, 2026-12-18; `F489/measurements/2026-12-18/489-t19-runner-arena-ab/results.md`):
 the live runner, exec'd at 03:43:01Z onto `bce8f27ad7` (T732 and T733's tail reader both), reached VmHWM 1,091,468 kB within
 9 minutes, over batch lane-571's red attempt and fix-up r611. That is 2.7 times the 400 MB bar, against T730's 1,145,612 kB.
 The trim does give memory back between steps: 178 to 187 MB resident there, against T730's 832 to 884 MB held for hours. But
 one step still climbs to 0.9 to 1.1 GB (876 MB until 03:52:15Z, 910,852 kB at 04:01:53Z), most of it in the main arena's
 `[heap]` (416,788 kB, against T730's 57,840). Kept: T732 stays. The peak inside a step is filed as 489 T29.
 
-T733'S TAIL READER, MEASURED LIVE (489 T24, 2026-12-18; `docs/records/measurements/2026-12-18/489-t24-runner-thread-io/results.md`):
+T733'S TAIL READER, MEASURED LIVE (489 T24, 2026-12-18; `F489/measurements/2026-12-18/489-t24-runner-thread-io/results.md`):
 the runner on `bce8f27ad7` reads `lane.jsonl` by its appended bytes alone, and its step thread read 1.6 MB with 1.3 s CPU over
 489 s of gate waits. T733's bar, under 20 MB and 1 s CPU a poll, is met for the two logs it keeps. It is not met for the runner:
 
@@ -76,7 +76,7 @@ the runner on `bce8f27ad7` reads `lane.jsonl` by its appended bytes alone, and i
 - The step thread burst to 889.67 MB and 24.59 s CPU in 16 s at a fix-up's end. By size and code, that is a feature's event log
   (477's is 116 MB), which 6 runner sites parse whole outside the tail (489 T33, likely 489 T29's peak).
 
-THE LOGS HELD THROUGH A WAIT (502 T26, 2026-12-23; `docs/records/measurements/2026-12-23/502-t26-waiting-memory/results.md`): T733's
+THE LOGS HELD THROUGH A WAIT (502 T26, 2026-12-23; `F502/measurements/2026-12-23/502-t26-waiting-memory/results.md`): T733's
 kept rows are 185 MB on today's logs.
 
 - The lane's runner held them twice, 372 MB live. Its batch step kept the lane's rows, every batch's lines and a copy of the pool's rows
@@ -88,7 +88,7 @@ kept rows are 185 MB on today's logs.
 - Neither has been measured in a live runner yet. Falsifier: after this lands, the correctness tier's runner above 100 MB `RssAnon`
   during a check, or the lane's runner above 300 MB during a batch (GUESS, both bars).
 
-THE PEAK A WEEK ON (S844, 2026-12-25; `docs/records/measurements/2026-12-25/standalone-s844-runner-peak/results.md`): red, narrowly. One
+THE PEAK A WEEK ON (S844, 2026-12-25; `specs/open/standalone-tasks/measurements/2026-12-25/standalone-s844-runner-peak/results.md`): red, narrowly. One
 address space of the live runner reached VmHWM 415,192 kB (425 MB) against the 400 MB bar, and the two after it 294,776 and 343,968 kB. The runner
 sampled is the check tier's, the only one running since 2026-12-22, and no red check or fix-up fell in the window. T732 stays, the bar stays,
 and S847 holds what is left; S844 waits on it.

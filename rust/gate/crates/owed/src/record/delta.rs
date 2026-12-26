@@ -165,7 +165,7 @@ fn by_name(raw: &str) -> String {
 impl Delta {
     // Every path a diff or untracked listing is asked about. They hold the record's directories and the pop-ups', so one
     // listing over them answers every family.
-    pub const WATCHED: [&str; 2] = ["l7r/diagram/interactive/", "research/"];
+    pub const WATCHED: [&str; 2] = [l7r_text::map_data_path!("interactive/"), "research/"];
 
     // Every directory a revision's files are read from: the questions', the write-ups' and the pop-ups'.
     pub const LISTED: [&str; 4] = [QUESTIONS, SOURCE_DIRS[0], SOURCE_DIRS[1], MODALS];

@@ -118,7 +118,7 @@ pub fn with_origin(tag: &str) -> (TempDir, PathBuf, PathBuf) {
 pub fn bare(tag: &str) -> TempDir {
     let dir = fixtures::scratch(tag);
     init(&dir);
-    fixtures::commit(&dir, "l7r/diagram/m.py", "x = 1\n");
+    fixtures::commit(&dir, "map-data/m.py", "x = 1\n");
     fixtures::git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     dir
 }

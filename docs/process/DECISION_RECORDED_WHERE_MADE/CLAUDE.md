@@ -10,8 +10,8 @@ These three are kept by hand and have no escape. Nothing refuses a breach but `m
 
 **Refused:**
 
-- `measurement_named`: a push whose delta saves a measurement under `docs/records/measurements/` that no decision and no audit entry
-  names. Instead: write the entry, adopted, declined or left for more data, naming its path. **Escape**: `AUDIT_ENTRY_OK="<reason>"`,
+- `measurement_named`: a push whose delta saves a measurement, whichever decision, feature or standalone task it stands with, that no decision and
+  no audit entry names. A folder moved whole saves none. Instead: write the entry, adopted, declined or left for more data, naming its path. **Escape**: `AUDIT_ENTRY_OK="<reason>"`,
   two words and eight characters or more (`GUARD_ESCAPE_STATES_REASON.reason_floor`, a ruling). The entry stays owed under `same_landing`.
 - `changed_exit_cites_rule`: a refusal or numeric setting of the tooling (`rust/gate/` and `rust/guard/` outside tests, the root
   `Makefile`, `scripts/`) that a change adds or alters, citing its decision by name alone.

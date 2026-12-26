@@ -8,6 +8,7 @@ The rules a session needs on every research turn (archive first, `make download-
 `F309`, `F313`.
 
 <!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->
+<!-- PROCESS: CITED_PAGES_ARCHIVED.every_page, CITED_PAGES_ARCHIVED.kept_private -->
 ## Look in the record and the archive before the web (features 309, 447)
 
 The GM, 2026-10-02: *"first check to see if we already have something, rather than going out and trying to find it on

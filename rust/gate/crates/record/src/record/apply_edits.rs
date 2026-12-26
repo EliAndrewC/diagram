@@ -20,7 +20,6 @@ use l7r_gate_research::prepass::prepass_words;
 use l7r_gate_research::pyre::py;
 use l7r_hooks::guards::house_style_hooks::americanize_within;
 use l7r_text::env::Rooted;
-use l7r_text::map_data;
 use l7r_text::py_text::{repr, strip};
 use l7r_text::pyjson::{dumps, py_str};
 use serde_json::{json, Value};
@@ -32,11 +31,11 @@ use crate::record::owed::answers::reply_text;
 use crate::Reply;
 
 const RECORD: &str = "research/";
-const MODALS: &str = "l7r/diagram/interactive/classes/";
-const SHEET_MODALS: &str = "l7r/diagram/interactive/compound_kinds/";
-const MODAL_FILES: &str = "l7r/diagram/interactive/assets/modals/";
+const MODALS: &str = l7r_text::map_data_path!("interactive/classes/");
+const SHEET_MODALS: &str = l7r_text::map_data_path!("interactive/compound_kinds/");
+const MODAL_FILES: &str = l7r_text::map_data_path!("interactive/assets/modals/");
 const ROOTS: [&str; 4] = [RECORD, MODALS, SHEET_MODALS, MODAL_FILES];
-const TERMS: &str = "l7r/diagram/interactive/assets/glossary/";
+const TERMS: &str = l7r_text::map_data_path!("interactive/assets/glossary/");
 
 static EDIT: LazyLock<Regex> = LazyLock::new(|| {
     l7r_text::regex::build(
@@ -182,8 +181,7 @@ pub fn blocks(report: &str) -> Vec<Block> {
 fn resolve(root: &Path, path: &str) -> Option<PathBuf> {
     // an absolute path replaces the root in `join`, and is then held to the same folders
     let p = l7r_gate_research::resolve(&root.join(path));
-    // through the link at the map data's old path, a file resolves to its name in the folder's new place
-    map_data::both(&ROOTS)
+    ROOTS
         .iter()
         .any(|r| p.starts_with(root.join(r)))
         .then_some(p)

@@ -138,12 +138,205 @@
     ".claude/agents/verdict-apply.md",
     ".claude/workflows/close-out.js",
     ".tooling/logs/review-ledger/2026-12-148.md",
+    "docs/process/AGENT_MODEL_BY_WORK_KIND/refs.json",
+    "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
+    "docs/process/AGENT_STALL_REPORTED/refs.json",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
+    "docs/process/ARCHIVE_READ_BEFORE_WEB/refs.json",
+    "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
+    "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
+    "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
+    "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/refs.json",
+    "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
+    "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/refs.json",
+    "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
+    "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
+    "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
+    "docs/process/CONFLICT_MARKERS_NEVER_STAGED/refs.json",
+    "docs/process/CONTAINER_MISSING_PROGRAM_SUDO/refs.json",
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
+    "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
+    "docs/process/DISK_SWEPT_BY_AGE/refs.json",
+    "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/refs.json",
+    "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
+    "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
+    "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
+    "docs/process/FILE_LINE_CAP/refs.json",
+    "docs/process/FINISHED_RUN_REPORTED/refs.json",
+    "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
+    "docs/process/GATE_RUNS_WHOLE_SUITE/refs.json",
+    "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
+    "docs/process/GLYPH_CHECK_HOURLY/refs.json",
+    "docs/process/GM_ASSISTANT_TREE_UNWRITTEN/refs.json",
+    "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
+    "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
+    "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/refs.json",
+    "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/refs.json",
+    "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
+    "docs/process/GUARD_MESSAGE_TERSE/refs.json",
+    "docs/process/HEADLESS_SESSION_RESUMED/refs.json",
+    "docs/process/HISTORY_NEVER_REWRITTEN/refs.json",
+    "docs/process/HOOK_EVENTS_LOGGED/refs.json",
+    "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
+    "docs/process/HOST_REPO_NO_GIT_WRITES/refs.json",
+    "docs/process/HOUSE_STYLE_CORRECTED/refs.json",
+    "docs/process/IDENT_SPLIT_WHEN_OVERGROWN/refs.json",
+    "docs/process/IDLE_SESSION_RUNS_TESTS/refs.json",
+    "docs/process/LANDING_ONLY_IN_LANE/refs.json",
+    "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/LANE_HOLD_RELEASED/refs.json",
+    "docs/process/LANE_STOPPED_BY_COMMAND/refs.json",
+    "docs/process/LARGE_FILE_EDITED_BY_TOOL/refs.json",
+    "docs/process/LATER_ROUND_READS_DIFF/refs.json",
+    "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
+    "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
+    "docs/process/MODAL_ENTRY_DRIFT_CHECKED/refs.json",
+    "docs/process/NO_LOCAL_BRANCHES/refs.json",
+    "docs/process/NO_POLLING/refs.json",
+    "docs/process/PAID_CI_RUN_CONDITIONS/refs.json",
+    "docs/process/PERF_AB_QUICK_FIRST/refs.json",
+    "docs/process/PERF_BOOKENDS_REQUIRED/refs.json",
+    "docs/process/PERF_CALL_COUNTS_GATED/refs.json",
+    "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/POOL_TREE_PREWARMED/refs.json",
+    "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/refs.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
     "docs/process/PROCEDURE_BY_TASK_KIND/ident.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
+    "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
+    "docs/process/PYTHON_FUNCTION_STATEMENT_CAP/refs.json",
+    "docs/process/PYTHON_TYPECHECK_ONE_SHOT/refs.json",
+    "docs/process/QUOTE_CHECK_SETTLED_BY_OTHER_FIX/refs.json",
+    "docs/process/README_WRITTEN_BY_GM/refs.json",
+    "docs/process/RECIPE_COMMENT_NEVER_RUNS/refs.json",
+    "docs/process/RECORD_CHECKS_OWED_BY_WORDS/refs.json",
+    "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
+    "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/refs.json",
+    "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
+    "docs/process/REVIEWED_TREE_FROZEN/refs.json",
+    "docs/process/REVIEWER_CALIBRATION/refs.json",
+    "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/refs.json",
+    "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
+    "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/RUST_FORMATTED_ON_COMMIT/refs.json",
+    "docs/process/SESSION_SET_DOWN_CHECKED/refs.json",
+    "docs/process/SESSION_STEPS_BACK_HOURLY/refs.json",
+    "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
+    "docs/process/SHELL_COMMAND_CHECKED_FIRST/refs.json",
+    "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
+    "docs/process/SPEC_VERDICT_READ_ONCE/refs.json",
+    "docs/process/STALE_TERMS_SEARCHED/refs.json",
+    "docs/process/STALLED_SESSION_MARKED/refs.json",
+    "docs/process/STATIC_RUNS_PER_TASK/refs.json",
+    "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
+    "docs/process/TARGET_TIME_RATCHETED/refs.json",
+    "docs/process/TASK_APPROACH_ANSWERED/refs.json",
+    "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/process/TOOL_CALLS_BATCHED/refs.json",
+    "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/refs.json",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
+    "docs/process/UNLANDED_WORK_BACKED_UP/refs.json",
+    "docs/process/UNRELATED_HISTORY_REFUSED/refs.json",
+    "docs/process/WAIT_BOUNDED_BY_PRODUCER/refs.json",
+    "docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP/refs.json",
+    "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
+    "docs/process/audits/citation-trials.md",
+    "docs/process/audits/citation-trials/502-T57.md",
+    "docs/process/audits/citation-trials/502-T58.md",
+    "docs/process/audits/citation-trials/502-T59.md",
+    "docs/process/audits/citation-trials/502-T61.md",
+    "docs/process/audits/citation-trials/502-T63.md",
+    "docs/process/audits/citation-trials/502-T66.md",
+    "docs/process/audits/citation-trials/502-T70.md",
+    "docs/process/audits/citation-trials/502-T76.md",
+    "docs/process/audits/citation-trials/519-T53.md",
+    "docs/process/audits/citation-trials/519-T54.md",
+    "docs/process/audits/citation-trials/519-T55.md",
+    "docs/process/audits/citation-trials/519-T56.md",
+    "docs/process/audits/citation-trials/519-T85.md",
+    "docs/process/audits/citation-trials/519-T86.md",
+    "docs/process/audits/citation-trials/519-T87.md",
+    "docs/process/audits/citation-trials/519-T88.md",
+    "docs/process/audits/citation-trials/519-T90.md",
+    "docs/process/audits/citation-trials/519-T92.md",
+    "docs/process/audits/citation-trials/519-T93.md",
+    "docs/process/audits/citation-trials/519-T95.md",
+    "docs/process/audits/citation-trials/522-T01.md",
+    "docs/process/audits/citation-trials/522-T02.md",
+    "docs/process/audits/citation-trials/522-T03.md",
+    "docs/process/audits/citation-trials/522-T04.md",
+    "docs/process/audits/citation-trials/522-T05.md",
+    "docs/process/audits/citation-trials/522-T06.md",
+    "docs/process/audits/citation-trials/522-T07.md",
+    "docs/process/audits/citation-trials/522-T08.md",
+    "docs/process/audits/citation-trials/522-T09.md",
+    "docs/process/audits/citation-trials/522-T10.md",
+    "docs/process/audits/citation-trials/522-T58.md",
+    "docs/process/audits/citation-trials/522-T60.md",
+    "docs/process/audits/citation-trials/522-T61.md",
+    "docs/process/audits/citation-trials/522-T62.md",
+    "docs/process/audits/citation-trials/522-T64.md",
+    "docs/process/audits/citation-trials/522-T66.md",
+    "docs/process/audits/citation-trials/522-T67.md",
+    "docs/process/audits/citation-trials/522-T70.md",
+    "docs/process/audits/citation-trials/522-T71.md",
+    "docs/process/audits/citation-trials/522-T72.md",
+    "docs/process/audits/citation-trials/523-T05.md",
+    "docs/process/audits/citation-trials/523-T07.md",
+    "docs/process/audits/citation-trials/523-T08.md",
+    "docs/process/audits/citation-trials/523-T09.md",
+    "docs/process/audits/citation-trials/523-T10.md",
+    "docs/process/audits/citation-trials/523-T11.md",
+    "docs/process/audits/citation-trials/523-T14.md",
+    "docs/process/audits/citation-trials/523-T15.md",
+    "docs/process/audits/citation-trials/523-T16.md",
+    "docs/process/audits/citation-trials/523-T18.md",
+    "docs/process/audits/citation-trials/523-T78.md",
+    "docs/process/audits/citation-trials/523-T79.md",
+    "docs/process/audits/citation-trials/523-T82.md",
+    "docs/process/audits/citation-trials/523-T83.md",
+    "docs/process/audits/citation-trials/523-T84.md",
+    "docs/process/audits/citation-trials/523-T85.md",
+    "docs/process/audits/citation-trials/523-T86.md",
+    "docs/process/audits/citation-trials/523-T87.md",
+    "docs/process/audits/citation-trials/523-T88.md",
+    "docs/process/audits/citation-trials/523-T90.md",
+    "docs/process/audits/citation-trials/524-T45.md",
+    "docs/process/audits/citation-trials/524-T46.md",
+    "docs/process/audits/citation-trials/524-T48.md",
+    "docs/process/audits/citation-trials/524-T49.md",
+    "docs/process/audits/citation-trials/524-T50.md",
+    "docs/process/audits/citation-trials/524-T51.md",
+    "docs/process/audits/citation-trials/524-T53.md",
+    "docs/process/audits/citation-trials/524-T56.md",
+    "docs/process/audits/citation-trials/524-T58.md",
+    "docs/process/audits/citation-trials/524-T59.md",
+    "docs/process/audits/citation-trials/526-T48.md",
+    "docs/process/audits/citation-trials/526-T49.md",
+    "docs/process/audits/citation-trials/526-T50.md",
+    "docs/process/audits/citation-trials/526-T51.md",
+    "docs/process/audits/citation-trials/526-T52.md",
+    "docs/process/audits/citation-trials/526-T53.md",
+    "docs/process/audits/citation-trials/526-T54.md",
+    "docs/process/audits/citation-trials/526-T55.md",
+    "docs/process/audits/citation-trials/526-T56.md",
+    "docs/process/audits/citation-trials/standalone-S1010.md",
+    "docs/process/conversion-figures.md",
     "docs/process/procedures/close-out.md",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/procedures/verdict-apply.md",
@@ -152,6 +345,7 @@
     "rust/gate/crates/claims/src/claims/process.rs",
     "rust/gate/crates/claims/src/claims/process/tests/converted.rs",
     "rust/gate/crates/claims/src/claims/process/tests/ident.rs",
+    "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/closing.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",
@@ -159,6 +353,8 @@
     "rust/gate/crates/lane/src/flow/tests/closing.rs",
     "rust/gate/crates/plan_procedure/src/procedure/apply.rs",
     "rust/gate/crates/plan_procedure/src/procedure/apply/tests.rs",
+    "rust/gate/crates/plan_procedure/src/procedure/close.rs",
+    "rust/gate/crates/plan_procedure/src/procedure/close/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/of_ident.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/replaced.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/of_ident.rs",
@@ -173,10 +369,13 @@
     "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/drift.rs",
     "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/filed.rs",
     "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/held.rs",
+    "rust/guard/session/src/guards/coordinator_hooks/tests/records.rs",
+    "rust/guard/shared/paths/src/coordinator.rs",
     "rust/guard/shared/records/src/procedure/close_out.rs",
     "rust/guard/shared/records/src/procedure/found_by.rs",
     "rust/guard/shared/records/src/procedure/found_by/tests.rs",
-    "scripts/make/tasks.mk"
+    "scripts/make/tasks.mk",
+    "tests/hooks/test-coordinator-hooks.sh"
   ],
   "names": [
     {
@@ -301,10 +500,6 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
-      "name": "docs/records/measurements"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
       "name": "rust/gate/crates/claims/src/claims/process/tests.rs"
     },
     {
@@ -382,6 +577,2494 @@
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
       "name": "rust/guard/shared/records/src/procedure/close_out.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md",
+      "name": "docs/settings/process-citation-baseline.jsonl"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md",
+      "name": "461 T107"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md",
+      "name": "485 T47"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md",
+      "name": "485 T64"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md",
+      "name": "485 T67"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md",
+      "name": "485 T75"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md",
+      "name": "485 T84"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md",
+      "name": "485 T87"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
+      "name": ".claude/settings.json"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
+      "name": "485 T28"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
+      "name": "485 T32"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
+      "name": "485 T39"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
+      "name": "485 T42"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
+      "name": "485 T44"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
+      "name": "485 T45"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COORDINATOR_ONLY_ORCHESTRATES.md",
+      "name": "477 T561"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COORDINATOR_ONLY_ORCHESTRATES.md",
+      "name": "477 T562"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COORDINATOR_ONLY_ORCHESTRATES.md",
+      "name": "477 T563"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COORDINATOR_ONLY_ORCHESTRATES.md",
+      "name": "485 T47"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COORDINATOR_ONLY_ORCHESTRATES.md",
+      "name": "485 T48"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COORDINATOR_ONLY_ORCHESTRATES.md",
+      "name": "485 T51"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GATE_PREFLIGHT_FIRST.md",
+      "name": "485 T23"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GATE_PREFLIGHT_FIRST.md",
+      "name": "485 T24"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GATE_PREFLIGHT_FIRST.md",
+      "name": "485 T25"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GATE_PREFLIGHT_FIRST.md",
+      "name": "485 T26"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GATE_PREFLIGHT_FIRST.md",
+      "name": "485 T27"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GATE_PREFLIGHT_FIRST.md",
+      "name": "485 T28"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GUARD_MESSAGE_TERSE.md",
+      "name": "docs/process/audits/guard-reading-bounds.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GUARD_MESSAGE_TERSE.md",
+      "name": "docs/process/reviews/part-1.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GUARD_MESSAGE_TERSE.md",
+      "name": "rust/guard/guide/04-writing-a-guard.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GUARD_MESSAGE_TERSE.md",
+      "name": "rust/guard/src/lib.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GUARD_MESSAGE_TERSE.md",
+      "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GUARD_MESSAGE_TERSE.md",
+      "name": "470 T09"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GUARD_MESSAGE_TERSE.md",
+      "name": "485 T64"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GUARD_MESSAGE_TERSE.md",
+      "name": "485 T68"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GUARD_MESSAGE_TERSE.md",
+      "name": "485 T75"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GUARD_MESSAGE_TERSE.md",
+      "name": "485 T113"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GUARD_MESSAGE_TERSE.md",
+      "name": "485 T117"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GUARD_MESSAGE_TERSE.md",
+      "name": "485 T121"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GUARD_MESSAGE_TERSE.md",
+      "name": "485 T126"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/NO_POLLING.md",
+      "name": "485 T27"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/NO_POLLING.md",
+      "name": "485 T28"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/NO_POLLING.md",
+      "name": "485 T32"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/NO_POLLING.md",
+      "name": "485 T33"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/NO_POLLING.md",
+      "name": "485 T35"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/NO_POLLING.md",
+      "name": "485 T37"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/PLAN_REVIEWED_BEFORE_TICK.md",
+      "name": "tests/hooks/cited-idents.sh"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/PLAN_REVIEWED_BEFORE_TICK.md",
+      "name": "485 T55"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/PLAN_REVIEWED_BEFORE_TICK.md",
+      "name": "485 T56"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/PLAN_REVIEWED_BEFORE_TICK.md",
+      "name": "485 T57"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/PLAN_REVIEWED_BEFORE_TICK.md",
+      "name": "485 T73"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/PLAN_REVIEWED_BEFORE_TICK.md",
+      "name": "485 T74"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/PLAN_REVIEWED_BEFORE_TICK.md",
+      "name": "485 T75"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/PLAN_REVIEWED_BEFORE_TICK.md",
+      "name": "485 T76"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/PLAN_REVIEWED_BEFORE_TICK.md",
+      "name": "485 T77"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/PLAN_REVIEWED_BEFORE_TICK.md",
+      "name": "485 T83"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
+      "name": "docs/process/audits/pool-idle-queue.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
+      "name": "477 T283"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
+      "name": "485 T64"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
+      "name": "485 T65"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
+      "name": "485 T98"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
+      "name": "485 T51"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
+      "name": "485 T64"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
+      "name": "485 T66"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
+      "name": "485 T106"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
+      "name": "485 T121"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
+      "name": "docs/process/NO_POLLING"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
+      "name": "docs/process/claims-blocks.json"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
+      "name": "451 T16"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
+      "name": "451 T193"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
+      "name": "483 T33"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
+      "name": "485 T35"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
+      "name": "485 T64"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
+      "name": "485 T75"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
+      "name": "485 T88"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
+      "name": "485 T89"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/WAIT_BOUNDED_BY_PRODUCER.md",
+      "name": "485 T100"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
+      "name": ".claude/agents/round-arbiter.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
+      "name": "docs/process/procedures/process-decision-conversion.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
+      "name": "rust/gate/crates/record/src/record/apply_edits.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
+      "name": "485 T136"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
+      "name": "485 T145"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
+      "name": "485 T148"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
+      "name": "485 T149"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/BUILDER_SCHEDULING_POLICY.md",
+      "name": "490 T01"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/BUILDER_SCHEDULING_POLICY.md",
+      "name": "490 T02"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/BUILDER_SCHEDULING_POLICY.md",
+      "name": "490 T61"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/BUILDER_SCHEDULING_POLICY.md",
+      "name": "490 T66"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/REVIEWER_CALIBRATION.md",
+      "name": "490 T01"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/REVIEWER_CALIBRATION.md",
+      "name": "490 T54"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE-detail.md",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE-detail.md",
+      "name": "485 T140"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE-detail.md",
+      "name": "489 T80"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE-detail.md",
+      "name": "490 T03"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE-detail.md",
+      "name": "490 T65"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE-detail.md",
+      "name": "494 T35"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE.md",
+      "name": "485 T140"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE.md",
+      "name": "490 T03"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE.md",
+      "name": "490 T65"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-18/citation-trials/WHO_MAY_WRITE_WHERE.md",
+      "name": "490 T73"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL-detail.md",
+      "name": "rust/gate/crates/land"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL-detail.md",
+      "name": "rust/gate/crates/task"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL-detail.md",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL-detail.md",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL-detail.md",
+      "name": "490 T81"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL-detail.md",
+      "name": "490 T82"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL-detail.md",
+      "name": "490 T84"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+      "name": ".claude/agents/builder.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+      "name": "docs/process/process-decisions/part-4.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+      "name": "docs/process/worktrees/part-3.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+      "name": "rust/guard/guide/03-guards.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+      "name": "scripts/gates/review-tree.sh"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+      "name": "scripts/land-tooling.sh"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+      "name": "461 T135"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+      "name": "485 T145"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+      "name": "490 T81"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
+      "name": "490 T82"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "docs/process/BUILDER_TREES_FROM_POOL"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "docs/process/CONFLICT_MARKERS_NEVER_STAGED"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "rust/gate/crates/cohort"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "rust/gate/crates/land"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "rust/gate/crates/task"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "rust/guard/shared/hooks"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "rust/guard/shared/queue"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "490 T83"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "490 T84"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "490 T85"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "490 T86"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "490 T88"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "490 T89"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "490 T91"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "490 T92"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "490 T99"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "494 T61"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "494 T62"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md",
+      "name": "495 T19"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/LIVE_RUN_NOT_ABANDONED.md",
+      "name": "495 T46"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/LIVE_RUN_NOT_ABANDONED.md",
+      "name": "495 T48"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/LIVE_RUN_NOT_ABANDONED.md",
+      "name": "495 T50"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/PLAN_LINTED_BEFORE_REVIEW.md",
+      "name": "495 T45"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/PLAN_LINTED_BEFORE_REVIEW.md",
+      "name": "495 T52"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/PLAN_LINTED_BEFORE_REVIEW.md",
+      "name": "495 T56"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/REVIEW_OWED_ON_OCCASION.md",
+      "name": "docs/process/procedures/process-decision-conversion.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/REVIEW_OWED_ON_OCCASION.md",
+      "name": "scripts/gates/review-gate.sh"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/REVIEW_OWED_ON_OCCASION.md",
+      "name": "485 T145"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/REVIEW_OWED_ON_OCCASION.md",
+      "name": "495 T23"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/REVIEW_OWED_ON_OCCASION.md",
+      "name": "495 T28"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/REVIEW_OWED_ON_OCCASION.md",
+      "name": "495 T30"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
+      "name": "tests/hooks/test-clone-sync-hooks.sh"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
+      "name": "451 T170"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
+      "name": "461 T20"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
+      "name": "470 T141"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
+      "name": "477 T633"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
+      "name": "477 T751"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
+      "name": "485 T145"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
+      "name": "495 T68"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
+      "name": "495 T71"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/RUST_FORMATTED_ON_COMMIT.md",
+      "name": "docs/process/audits/format-check-kept.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/RUST_FORMATTED_ON_COMMIT.md",
+      "name": "scripts/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/RUST_FORMATTED_ON_COMMIT.md",
+      "name": "scripts/git-hooks/pre-commit"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/RUST_FORMATTED_ON_COMMIT.md",
+      "name": "485 T145"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/RUST_FORMATTED_ON_COMMIT.md",
+      "name": "495 T62"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/RUST_FORMATTED_ON_COMMIT.md",
+      "name": "495 T65"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
+      "name": "rust/gate/crates/checks/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
+      "name": "scripts/tool-registry.json"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
+      "name": "377 T04"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
+      "name": "449 T066"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
+      "name": "451 T25"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
+      "name": "462 T547"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
+      "name": "463 T043"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
+      "name": "464 T131"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
+      "name": "474 T23"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
+      "name": "476 T28"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
+      "name": "477 T183"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
+      "name": "485 T145"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
+      "name": "494 T60"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
+      "name": "495 T77"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
+      "name": "495 T78"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
+      "name": "496 T16"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
+      "name": "docs/process/audits/builders-context-cap.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
+      "name": "docs/process/procedures/process-decision-conversion.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
+      "name": "docs/settings/process-citation-baseline.jsonl"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
+      "name": "rust/guard/guide/03-guards.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
+      "name": "485 T145"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
+      "name": "500 T04"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
+      "name": "500 T08"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
+      "name": "500 T17"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/BUILDER_CONTEXT_CAP.md",
+      "name": "500 T21"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/LANDING_TAKES_FINISHED_WORK.md",
+      "name": "rust/gate/crates/land_run/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/LANDING_TAKES_FINISHED_WORK.md",
+      "name": "405 T32"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/LANDING_TAKES_FINISHED_WORK.md",
+      "name": "449 T118"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/LANDING_TAKES_FINISHED_WORK.md",
+      "name": "477 T330"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/LANDING_TAKES_FINISHED_WORK.md",
+      "name": "485 T145"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/LANDING_TAKES_FINISHED_WORK.md",
+      "name": "486 T05"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/LANDING_TAKES_FINISHED_WORK.md",
+      "name": "496 T18"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/LANDING_TAKES_FINISHED_WORK.md",
+      "name": "497 T71"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/LANDING_TAKES_FINISHED_WORK.md",
+      "name": "498 T02"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-21/citation-trials/LANDING_TAKES_FINISHED_WORK.md",
+      "name": "500 T22"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/COVERAGE_FLOOR_FULL.md",
+      "name": ".tooling/templates/plan-template.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/COVERAGE_FLOOR_FULL.md",
+      "name": "docs/records/review-ledger/2026-12-50.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/COVERAGE_FLOOR_FULL.md",
+      "name": "docs/settings/coverage-exempt.json"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/COVERAGE_FLOOR_FULL.md",
+      "name": "485 T145"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/COVERAGE_FLOOR_FULL.md",
+      "name": "500 T61"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/COVERAGE_FLOOR_FULL.md",
+      "name": "500 T72"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/COVERAGE_FLOOR_FULL.md",
+      "name": "500 T75"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/COVERAGE_FLOOR_FULL.md",
+      "name": "500 T84"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/COVERAGE_FLOOR_FULL.md",
+      "name": "500 T86"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/DISK_SWEPT_BY_AGE.md",
+      "name": "rust/guard/upkeep/src/guards"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/DISK_SWEPT_BY_AGE.md",
+      "name": "485 T145"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/DISK_SWEPT_BY_AGE.md",
+      "name": "494 T71"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/DISK_SWEPT_BY_AGE.md",
+      "name": "500 T60"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/DISK_SWEPT_BY_AGE.md",
+      "name": "500 T78"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
+      "name": "docs/process/iteration-loop.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
+      "name": "l7r/diagram/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
+      "name": "rust/gate/crates/land_run/src/ticks.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
+      "name": "rust/guard/guide/03-guards.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
+      "name": "485 T145"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
+      "name": "500 T58"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
+      "name": "500 T68"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
+      "name": "500 T81"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/FEATURE_FILED_WITH_GM_APPROVAL.md",
+      "name": ".claude/settings.json"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/FEATURE_FILED_WITH_GM_APPROVAL.md",
+      "name": "rust/guard/guide/03-guards.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/FEATURE_FILED_WITH_GM_APPROVAL.md",
+      "name": "485 T145"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/FEATURE_FILED_WITH_GM_APPROVAL.md",
+      "name": "500 T33"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/FEATURE_FILED_WITH_GM_APPROVAL.md",
+      "name": "500 T40"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/LANDING_ONLY_IN_LANE.md",
+      "name": "docs/process/worktrees/part-5.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/LANDING_ONLY_IN_LANE.md",
+      "name": "scripts/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/LANDING_ONLY_IN_LANE.md",
+      "name": "461 T97"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/LANDING_ONLY_IN_LANE.md",
+      "name": "485 T145"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/LANDING_ONLY_IN_LANE.md",
+      "name": "500 T59"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/LANDING_ONLY_IN_LANE.md",
+      "name": "500 T77"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/SYNC_IN_LOCK_BOUNDED.md",
+      "name": "docs/process/worktrees/part-3.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/SYNC_IN_LOCK_BOUNDED.md",
+      "name": "485 T145"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/SYNC_IN_LOCK_BOUNDED.md",
+      "name": "500 T50"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/SYNC_IN_LOCK_BOUNDED.md",
+      "name": "500 T70"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/SYNC_IN_LOCK_BOUNDED.md",
+      "name": "500 T84"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/SYNC_IN_LOCK_BOUNDED.md",
+      "name": "500 T91"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/AGENT_MODEL_BY_WORK_KIND.md",
+      "name": ".claude/agents/builder.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/AGENT_MODEL_BY_WORK_KIND.md",
+      "name": "docs/process/feature-work/part-4.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/AGENT_MODEL_BY_WORK_KIND.md",
+      "name": "485 T145"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/AGENT_MODEL_BY_WORK_KIND.md",
+      "name": "502 T57"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/AGENT_SHARED_PROMPT_IN_FILE.md",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/AGENT_SHARED_PROMPT_IN_FILE.md",
+      "name": "485 T145"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/AGENT_SHARED_PROMPT_IN_FILE.md",
+      "name": "502 T58"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/AGENT_SHARED_PROMPT_IN_FILE.md",
+      "name": "502 T60"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/AGENT_STALL_REPORTED.md",
+      "name": "docs/process/iteration-loop/part-2.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/AGENT_STALL_REPORTED.md",
+      "name": "research/source-attempts.jsonl"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/AGENT_STALL_REPORTED.md",
+      "name": "502 T59"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/AGENT_STALL_REPORTED.md",
+      "name": "502 T62"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/BUILDER_BRIEF_FROM_TOOLING.md",
+      "name": ".claude/workflows/close-out.js"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/BUILDER_BRIEF_FROM_TOOLING.md",
+      "name": "477 T386"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/BUILDER_BRIEF_FROM_TOOLING.md",
+      "name": "502 T63"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/BUILDER_BRIEF_FROM_TOOLING.md",
+      "name": "502 T99"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CHECK_PASS_OWES_LEDGER_ROW.md",
+      "name": ".claude/workflows/close-out.js"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CHECK_PASS_OWES_LEDGER_ROW.md",
+      "name": "485 T145"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CHECK_PASS_OWES_LEDGER_ROW.md",
+      "name": "502 T70"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CHECK_PASS_OWES_LEDGER_ROW.md",
+      "name": "502 T71"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CHECK_PASS_OWES_LEDGER_ROW.md",
+      "name": "511 T07"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CLAIMS_REFUSAL_ROUTED_EARLY.md",
+      "name": "rust/gate/crates/claims/src/claims/commands.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CLAIMS_REFUSAL_ROUTED_EARLY.md",
+      "name": "rust/gate/crates/claims/src/claims/flight.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CLAIMS_REFUSAL_ROUTED_EARLY.md",
+      "name": "rust/gate/crates/land_run/src/cheap.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CLAIMS_REFUSAL_ROUTED_EARLY.md",
+      "name": "rust/gate/crates/land_run/src/claims_wait.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CLAIMS_REFUSAL_ROUTED_EARLY.md",
+      "name": "rust/gate/crates/land_run/src/lib.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CLAIMS_REFUSAL_ROUTED_EARLY.md",
+      "name": "rust/gate/crates/lane_batch/src/run/again.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CLAIMS_REFUSAL_ROUTED_EARLY.md",
+      "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CLAIMS_REFUSAL_ROUTED_EARLY.md",
+      "name": "scripts/gates/claims-gate.sh"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CLAIMS_REFUSAL_ROUTED_EARLY.md",
+      "name": "502 T76"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/AGENT_WAVE_THROUGH_WORKFLOW.md",
+      "name": ".claude/workflows/check-wave.js"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/AGENT_WAVE_THROUGH_WORKFLOW.md",
+      "name": "docs/process/reviews/part-1.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/AGENT_WAVE_THROUGH_WORKFLOW.md",
+      "name": "405 T131"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/AGENT_WAVE_THROUGH_WORKFLOW.md",
+      "name": "451 T240"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/AGENT_WAVE_THROUGH_WORKFLOW.md",
+      "name": "483 T14"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/AGENT_WAVE_THROUGH_WORKFLOW.md",
+      "name": "519 T85"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/AGENT_WAVE_THROUGH_WORKFLOW.md",
+      "name": "522 T55"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/ARCHIVE_READ_BEFORE_WEB.md",
+      "name": "research/downloads.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/ARCHIVE_READ_BEFORE_WEB.md",
+      "name": "rust/guard/guide/03-guards.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/ARCHIVE_READ_BEFORE_WEB.md",
+      "name": "502 T61"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/BUILDER_STOPS_READY_TO_LAND.md",
+      "name": ".claude/settings.json"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/BUILDER_STOPS_READY_TO_LAND.md",
+      "name": ".claude/workflows/close-out.js"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/BUILDER_STOPS_READY_TO_LAND.md",
+      "name": "502 T66"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/BUILDER_STOPS_READY_TO_LAND.md",
+      "name": "502 T80"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/BUILDER_STOPS_READY_TO_LAND.md",
+      "name": "519 T44"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/BUILDER_STOPS_READY_TO_LAND.md",
+      "name": "519 T45"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CHECKS_DECIDE_THEN_FREEZE.md",
+      "name": "docs/process/feature-work/part-4.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CHECKS_DECIDE_THEN_FREEZE.md",
+      "name": "519 T86"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CHECKS_DECIDE_THEN_FREEZE.md",
+      "name": "519 T97"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CHECKS_DECIDE_THEN_FREEZE.md",
+      "name": "519 T98"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CHECKS_DECIDE_THEN_FREEZE.md",
+      "name": "522 T11"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CHECKS_DECIDE_THEN_FREEZE.md",
+      "name": "522 T45"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CHECKS_DECIDE_THEN_FREEZE.md",
+      "name": "522 T54"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CONCERN_FITS_EXISTING_IDENT.md",
+      "name": "docs/process/conversion-sites.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CONCERN_FITS_EXISTING_IDENT.md",
+      "name": "docs/process/procedures/process-decision-conversion.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CONCERN_FITS_EXISTING_IDENT.md",
+      "name": "docs/process/process-idents/part-1.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CONCERN_FITS_EXISTING_IDENT.md",
+      "name": "519 T87"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CONCERN_NEEDS_OWN_IDENT.md",
+      "name": "docs/process/conversion-sites.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CONCERN_NEEDS_OWN_IDENT.md",
+      "name": "docs/process/procedures/process-decision-conversion.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CONCERN_NEEDS_OWN_IDENT.md",
+      "name": "docs/process/process-idents/part-1.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CONCERN_NEEDS_OWN_IDENT.md",
+      "name": "519 T88"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CONTAINER_MISSING_PROGRAM_SUDO.md",
+      "name": "docs/process/container.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CONTAINER_MISSING_PROGRAM_SUDO.md",
+      "name": "scripts/container/setup-dev-env.sh"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CONTAINER_MISSING_PROGRAM_SUDO.md",
+      "name": "tests/hooks/test-parts.2.sh"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CONTAINER_MISSING_PROGRAM_SUDO.md",
+      "name": "500 T04"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CONTAINER_MISSING_PROGRAM_SUDO.md",
+      "name": "519 T90"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/CONTAINER_MISSING_PROGRAM_SUDO.md",
+      "name": "522 T40"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/DOWNLOAD_COPY_MARKED_BY_GM.md",
+      "name": "docs/guidance/research/research-doctrine.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/DOWNLOAD_COPY_MARKED_BY_GM.md",
+      "name": "research/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/DOWNLOAD_COPY_MARKED_BY_GM.md",
+      "name": "research/STYLE.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/DOWNLOAD_COPY_MARKED_BY_GM.md",
+      "name": "research/downloads.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/DOWNLOAD_COPY_MARKED_BY_GM.md",
+      "name": "rust/guard/guide/03-guards.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/DOWNLOAD_COPY_MARKED_BY_GM.md",
+      "name": "519 T92"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/EVERYTHING_RUNS_THROUGH_MAKE.md",
+      "name": "docs/process/efficiency-tooling/part-2.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/EVERYTHING_RUNS_THROUGH_MAKE.md",
+      "name": "docs/process/efficiency-tooling/part-4.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/EVERYTHING_RUNS_THROUGH_MAKE.md",
+      "name": "rust/gate/crates/ci/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/EVERYTHING_RUNS_THROUGH_MAKE.md",
+      "name": "519 T93"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/EVERYTHING_RUNS_THROUGH_MAKE.md",
+      "name": "522 T44"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/EVERYTHING_RUNS_THROUGH_MAKE.md",
+      "name": "522 T88"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FEATURE_CLOSES_WITH_REPORT.md",
+      "name": "docs/process/feature-work/part-3.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FEATURE_CLOSES_WITH_REPORT.md",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FEATURE_CLOSES_WITH_REPORT.md",
+      "name": "468 T148"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FEATURE_CLOSES_WITH_REPORT.md",
+      "name": "486 T15"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FEATURE_CLOSES_WITH_REPORT.md",
+      "name": "519 T95"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FILE_LINE_CAP.md",
+      "name": "rust/gate/crates/owed/src/record/owed/tests.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FILE_LINE_CAP.md",
+      "name": "174 T11"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FILE_LINE_CAP.md",
+      "name": "405 T57"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FILE_LINE_CAP.md",
+      "name": "430 T04"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FILE_LINE_CAP.md",
+      "name": "449 T65"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FILE_LINE_CAP.md",
+      "name": "449 T93"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FILE_LINE_CAP.md",
+      "name": "451 T233"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FILE_LINE_CAP.md",
+      "name": "462 T581"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FILE_LINE_CAP.md",
+      "name": "468 T17"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FILE_LINE_CAP.md",
+      "name": "479 T03"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FILE_LINE_CAP.md",
+      "name": "496 T28"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FILE_LINE_CAP.md",
+      "name": "522 T01"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FILE_LINE_CAP.md",
+      "name": "522 T39"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FILE_LINE_CAP.md",
+      "name": "522 T85"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FINISHED_RUN_REPORTED.md",
+      "name": ".claude/settings.json"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FINISHED_RUN_REPORTED.md",
+      "name": "rust/guard/guide/03-guards.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FINISHED_RUN_REPORTED.md",
+      "name": "522 T02"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FINISHED_RUN_REPORTED.md",
+      "name": "522 T52"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GATE_RUNS_WHOLE_SUITE.md",
+      "name": "docs/process/audits/guards-make-and-gate.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GATE_RUNS_WHOLE_SUITE.md",
+      "name": "docs/process/efficiency-tooling/part-2.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GATE_RUNS_WHOLE_SUITE.md",
+      "name": "docs/process/iteration-loop.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GATE_RUNS_WHOLE_SUITE.md",
+      "name": "docs/process/iteration-loop/part-1.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GATE_RUNS_WHOLE_SUITE.md",
+      "name": "rust/guard/command_rules/src/guards/gate_hooks.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GATE_RUNS_WHOLE_SUITE.md",
+      "name": "rust/guard/guide/03-guards.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GATE_RUNS_WHOLE_SUITE.md",
+      "name": "rust/guard/shared/base/src/make.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GATE_RUNS_WHOLE_SUITE.md",
+      "name": "522 T03"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GATE_RUNS_WHOLE_SUITE.md",
+      "name": "522 T57"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GATE_RUNS_WHOLE_SUITE.md",
+      "name": "522 T59"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GATE_RUNS_WHOLE_SUITE.md",
+      "name": "523 T40"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GATE_RUNS_WHOLE_SUITE.md",
+      "name": "523 T41"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GATE_TIME_ATTRIBUTED.md",
+      "name": "docs/process/measurement"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GATE_TIME_ATTRIBUTED.md",
+      "name": "522 T04"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GATE_TIME_ATTRIBUTED.md",
+      "name": "523 T04"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GLYPH_CHECK_HOURLY.md",
+      "name": "522 T05"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_ASSISTANT_TREE_UNWRITTEN.md",
+      "name": "rust/guard/guide/03-guards.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_ASSISTANT_TREE_UNWRITTEN.md",
+      "name": "rust/guard/shared/tree_walk/src/tree/class.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_ASSISTANT_TREE_UNWRITTEN.md",
+      "name": "rust/guard/tree_rules/src/guards/gm_tree_hooks.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_ASSISTANT_TREE_UNWRITTEN.md",
+      "name": "522 T06"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_ASSISTANT_TREE_UNWRITTEN.md",
+      "name": "522 T74"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_ASSISTANT_TREE_UNWRITTEN.md",
+      "name": "522 T75"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_ESCALATIONS_FILTERED.md",
+      "name": "rust/guard/guide/06-guards-more.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_ESCALATIONS_FILTERED.md",
+      "name": "522 T07"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_ESCALATIONS_FILTERED.md",
+      "name": "522 T08"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_ESCALATIONS_FILTERED.md",
+      "name": "522 T94"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_ESCALATIONS_FILTERED.md",
+      "name": "522 T98"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_REVIEW_AFTER_LANDING.md",
+      "name": "522 T08"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_REVIEW_AFTER_LANDING.md",
+      "name": "523 T58"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_SOURCE_BLOCKS_UNEDITABLE.md",
+      "name": "rust/guard/guide/08-guards-end.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_SOURCE_BLOCKS_UNEDITABLE.md",
+      "name": "522 T09"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_SOURCE_BLOCKS_UNEDITABLE.md",
+      "name": "522 T95"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_SOURCE_BLOCKS_UNEDITABLE.md",
+      "name": "523 T37"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_CRATE_NOT_DEPENDED_ON.md",
+      "name": "docs/process/process-decisions/part-7.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_CRATE_NOT_DEPENDED_ON.md",
+      "name": "rust/gate/crates/checks/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_CRATE_NOT_DEPENDED_ON.md",
+      "name": "scripts/tool-registry.json"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_CRATE_NOT_DEPENDED_ON.md",
+      "name": "522 T10"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_CRATE_NOT_DEPENDED_ON.md",
+      "name": "523 T28"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_EDIT_STATES_REASON.md",
+      "name": "rust/guard/guide/02-shared.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_EDIT_STATES_REASON.md",
+      "name": "S3"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_EDIT_STATES_REASON.md",
+      "name": "519 T55"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_EDIT_STATES_REASON.md",
+      "name": "519 T64"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_ESCAPE_STATES_REASON.md",
+      "name": ".claude/agents/message-check.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_ESCAPE_STATES_REASON.md",
+      "name": "522 T58"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_FIRINGS_LOGGED.md",
+      "name": "docs/process/efficiency-tooling/part-3.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_FIRINGS_LOGGED.md",
+      "name": "tests/hooks/parts.sh"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_FIRINGS_LOGGED.md",
+      "name": "522 T60"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_FIRINGS_LOGGED.md",
+      "name": "523 T27"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HEADLESS_SESSION_RESUMED.md",
+      "name": "docs/process/container.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HEADLESS_SESSION_RESUMED.md",
+      "name": "522 T61"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HEADLESS_SESSION_RESUMED.md",
+      "name": "523 T12"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HEADLESS_SESSION_RESUMED.md",
+      "name": "523 T19"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HISTORY_NEVER_REWRITTEN.md",
+      "name": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HISTORY_NEVER_REWRITTEN.md",
+      "name": "docs/process/worktrees/part-3.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HISTORY_NEVER_REWRITTEN.md",
+      "name": "rust/gate/crates/land_carry/src/carry/apply.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HISTORY_NEVER_REWRITTEN.md",
+      "name": "522 T62"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HISTORY_NEVER_REWRITTEN.md",
+      "name": "523 T20"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HISTORY_NEVER_REWRITTEN.md",
+      "name": "523 T45"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HOOK_EVENTS_LOGGED.md",
+      "name": ".claude/settings.json"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HOOK_EVENTS_LOGGED.md",
+      "name": "docs/process/feature-work/part-3.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HOOK_EVENTS_LOGGED.md",
+      "name": "522 T64"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HOOK_EVENTS_LOGGED.md",
+      "name": "523 T43"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HOOK_SUITES_RUN_BY_CHANGE.md",
+      "name": "468 T208"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HOOK_SUITES_RUN_BY_CHANGE.md",
+      "name": "469 T09"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HOOK_SUITES_RUN_BY_CHANGE.md",
+      "name": "516 T82"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HOOK_SUITES_RUN_BY_CHANGE.md",
+      "name": "522 T66"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HOOK_SUITES_RUN_BY_CHANGE.md",
+      "name": "523 T76"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HOST_REPO_NO_GIT_WRITES.md",
+      "name": "docs/guidance/research/research-doctrine/part-3.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HOST_REPO_NO_GIT_WRITES.md",
+      "name": "docs/process/feature-work.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HOST_REPO_NO_GIT_WRITES.md",
+      "name": "docs/process/worktrees/part-2.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HOST_REPO_NO_GIT_WRITES.md",
+      "name": "rust/guard/guide/03-guards.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HOST_REPO_NO_GIT_WRITES.md",
+      "name": "rust/guard/tree_rules/src/guards/repo_safety_hooks.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HOST_REPO_NO_GIT_WRITES.md",
+      "name": "522 T67"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HOST_REPO_NO_GIT_WRITES.md",
+      "name": "523 T59"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/HOST_REPO_NO_GIT_WRITES.md",
+      "name": "523 T61"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/IDENT_SPLIT_WHEN_OVERGROWN.md",
+      "name": "522 T70"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/IDLE_SESSION_RUNS_TESTS.md",
+      "name": "docs/process/iteration-loop/part-2.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/IDLE_SESSION_RUNS_TESTS.md",
+      "name": "scripts/tool-registry.json"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/IDLE_SESSION_RUNS_TESTS.md",
+      "name": "522 T71"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/IDLE_SESSION_RUNS_TESTS.md",
+      "name": "523 T69"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/LANE_STOPPED_BY_COMMAND.md",
+      "name": "522 T72"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/LANE_STOPPED_BY_COMMAND.md",
+      "name": "523 T74"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/LARGE_FILE_EDITED_BY_TOOL.md",
+      "name": "docs/settings"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/LARGE_FILE_EDITED_BY_TOOL.md",
+      "name": "rust/guard/guide/03-guards.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/LARGE_FILE_EDITED_BY_TOOL.md",
+      "name": "523 T05"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/LARGE_FILE_EDITED_BY_TOOL.md",
+      "name": "523 T89"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/LATER_ROUND_READS_DIFF.md",
+      "name": "docs/process/LATER_ROUND_READS_DIFF/refs.json"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/LATER_ROUND_READS_DIFF.md",
+      "name": "docs/process/audits"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/LATER_ROUND_READS_DIFF.md",
+      "name": "docs/process/efficiency-tooling/part-2.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/LATER_ROUND_READS_DIFF.md",
+      "name": "docs/process/feature-work/part-4.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/LATER_ROUND_READS_DIFF.md",
+      "name": "492 T26"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/LATER_ROUND_READS_DIFF.md",
+      "name": "523 T07"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/LATER_ROUND_READS_DIFF.md",
+      "name": "523 T96"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MEASURED_MAX_BUILDERS.md",
+      "name": "docs/settings/knobs.json"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MEASURED_MAX_BUILDERS.md",
+      "name": "523 T08"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MEASURED_MAX_BUILDERS.md",
+      "name": "523 T94"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MECHANISM_ARRIVES_WITH_AUDIT.md",
+      "name": "scripts/tool-registry.json"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MECHANISM_ARRIVES_WITH_AUDIT.md",
+      "name": "523 T09"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
+      "name": "research/editing-the-record.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
+      "name": "research/record-checks.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
+      "name": "rust/gate/crates/bundle/src/record/bundle/modal.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
+      "name": "rust/gate/crates/cohort/src/push.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
+      "name": "rust/gate/crates/owed/src/record"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
+      "name": "rust/gate/crates/registry/src/headings.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
+      "name": "scripts/gates/entry-gate.sh"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MODAL_ENTRY_DRIFT_CHECKED.md",
+      "name": "523 T10"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/NO_LOCAL_BRANCHES.md",
+      "name": ".tooling/templates/spec-template.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/NO_LOCAL_BRANCHES.md",
+      "name": "rust/guard/guide/03-guards.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/NO_LOCAL_BRANCHES.md",
+      "name": "rust/guard/tree_rules"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/NO_LOCAL_BRANCHES.md",
+      "name": "523 T11"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/NO_LOCAL_BRANCHES.md",
+      "name": "524 T09"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PAID_CI_RUN_CONDITIONS.md",
+      "name": "docs/process/efficiency-tooling/part-2.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PAID_CI_RUN_CONDITIONS.md",
+      "name": "scripts/gates/cohort-gate.sh"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PAID_CI_RUN_CONDITIONS.md",
+      "name": "523 T14"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PAID_CI_RUN_CONDITIONS.md",
+      "name": "524 T05"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PAID_CI_RUN_CONDITIONS.md",
+      "name": "524 T06"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PERF_AB_QUICK_FIRST.md",
+      "name": "docs/process/performance-checklist.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PERF_AB_QUICK_FIRST.md",
+      "name": "523 T15"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PERF_AB_QUICK_FIRST.md",
+      "name": "524 T20"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PERF_BOOKENDS_REQUIRED.md",
+      "name": "docs/process/performance-checklist.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PERF_BOOKENDS_REQUIRED.md",
+      "name": "523 T16"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PERF_BOOKENDS_REQUIRED.md",
+      "name": "524 T21"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PERF_CALL_COUNTS_GATED.md",
+      "name": "docs/process/performance-checklist.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PERF_CALL_COUNTS_GATED.md",
+      "name": "l7r/diagram/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PERF_CALL_COUNTS_GATED.md",
+      "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PERF_CALL_COUNTS_GATED.md",
+      "name": "523 T18"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PLAN_READ_BY_SECTION.md",
+      "name": "449 T92"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PLAN_READ_BY_SECTION.md",
+      "name": "451 T08"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PLAN_READ_BY_SECTION.md",
+      "name": "451 T536"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PLAN_READ_BY_SECTION.md",
+      "name": "461 T87"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PLAN_READ_BY_SECTION.md",
+      "name": "462 T555"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PLAN_READ_BY_SECTION.md",
+      "name": "462 T621"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PLAN_READ_BY_SECTION.md",
+      "name": "464 T28"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PLAN_READ_BY_SECTION.md",
+      "name": "477 T245"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PLAN_READ_BY_SECTION.md",
+      "name": "477 T330"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PLAN_READ_BY_SECTION.md",
+      "name": "483 T55"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PLAN_READ_BY_SECTION.md",
+      "name": "490 T18"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PLAN_READ_BY_SECTION.md",
+      "name": "523 T78"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PLAN_READ_BY_SECTION.md",
+      "name": "524 T26"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PLAN_READ_BY_SECTION.md",
+      "name": "524 T27"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/POOL_TREE_PREWARMED.md",
+      "name": "docs/process/audits/build-slot/part-3.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/POOL_TREE_PREWARMED.md",
+      "name": "docs/process/audits/builder-prewarm.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/POOL_TREE_PREWARMED.md",
+      "name": "519 T77"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/POOL_TREE_PREWARMED.md",
+      "name": "523 T79"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/POOL_TREE_PREWARMED.md",
+      "name": "524 T29"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PORT_DEFERRED_REVIEWS_RECORDED.md",
+      "name": "docs/process/switches.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PORT_DEFERRED_REVIEWS_RECORDED.md",
+      "name": "rust/guard/run_state/src/guards/pair_hooks.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PORT_DEFERRED_REVIEWS_RECORDED.md",
+      "name": "449 T238"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PORT_DEFERRED_REVIEWS_RECORDED.md",
+      "name": "523 T82"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PUSH_NEEDS_GREEN_GATE.md",
+      "name": "l7r/diagram/interactive/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PUSH_NEEDS_GREEN_GATE.md",
+      "name": "l7r/diagram/interactive/classes/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PUSH_NEEDS_GREEN_GATE.md",
+      "name": "523 T83"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PYTHON_FUNCTION_STATEMENT_CAP.md",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PYTHON_FUNCTION_STATEMENT_CAP.md",
+      "name": "370 T05"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PYTHON_FUNCTION_STATEMENT_CAP.md",
+      "name": "383 T03"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PYTHON_FUNCTION_STATEMENT_CAP.md",
+      "name": "481 T12"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PYTHON_FUNCTION_STATEMENT_CAP.md",
+      "name": "523 T84"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PYTHON_FUNCTION_STATEMENT_CAP.md",
+      "name": "524 T34"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PYTHON_FUNCTION_STATEMENT_CAP.md",
+      "name": "524 T35"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PYTHON_TYPECHECK_ONE_SHOT.md",
+      "name": "docs/process/iteration-loop/part-2.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PYTHON_TYPECHECK_ONE_SHOT.md",
+      "name": "142 T10"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PYTHON_TYPECHECK_ONE_SHOT.md",
+      "name": "481 T10"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PYTHON_TYPECHECK_ONE_SHOT.md",
+      "name": "523 T85"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
+      "name": "rust/gate/crates/core/src/record/units.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
+      "name": "rust/gate/crates/owed/src/record/owed/answers.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
+      "name": "rust/gate/crates/record/src/record/apply_edits.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
+      "name": "rust/guard/shared/check_rounds/src/checks/fixloop.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
+      "name": "523 T86"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
+      "name": "524 T40"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
+      "name": "524 T42"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/README_WRITTEN_BY_GM.md",
+      "name": "docs/guidance"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/README_WRITTEN_BY_GM.md",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/README_WRITTEN_BY_GM.md",
+      "name": "rust/guard/guide/03-guards.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/README_WRITTEN_BY_GM.md",
+      "name": "523 T87"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECIPE_COMMENT_NEVER_RUNS.md",
+      "name": "523 T88"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECIPE_COMMENT_NEVER_RUNS.md",
+      "name": "524 T57"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+      "name": "405 T128"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+      "name": "430 T04"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+      "name": "449 T87"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+      "name": "449 T160"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+      "name": "451 T9"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+      "name": "451 T41"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+      "name": "451 T219"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+      "name": "451 T232"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+      "name": "461 T01"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+      "name": "462 T595"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+      "name": "468 T284"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+      "name": "476 T81"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+      "name": "511 T04"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+      "name": "516 T02"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+      "name": "523 T90"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+      "name": "524 T63"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
+      "name": "999 T1"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RESEARCH_CLAIMS_CHECKED.md",
+      "name": "docs/process/switches.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RESEARCH_CLAIMS_CHECKED.md",
+      "name": "docs/settings/switches.json"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RESEARCH_CLAIMS_CHECKED.md",
+      "name": "524 T45"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RESEARCH_POINTER_NAMES_FRAGMENT.md",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RESEARCH_POINTER_NAMES_FRAGMENT.md",
+      "name": "524 T46"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RESEARCH_WAITS_ON_SWITCH.md",
+      "name": "docs/settings/switches.json"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RESEARCH_WAITS_ON_SWITCH.md",
+      "name": "rust/guard/guide/02-shared.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RESEARCH_WAITS_ON_SWITCH.md",
+      "name": "524 T48"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEWED_TREE_FROZEN.md",
+      "name": "524 T49"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",
+      "name": "docs/process/reviews/part-1.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",
+      "name": "rust/guard/run_state/src/guards/pair_hooks.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",
+      "name": "scripts/gates/review-tree.sh"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",
+      "name": "451 T199"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",
+      "name": "524 T50"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",
+      "name": "524 T80"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEW_ONE_UNIT_PER_DISPATCH.md",
+      "name": "526 T26"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEW_ON_GREEN_GATE.md",
+      "name": "docs/process/reviews/part-1.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEW_ON_GREEN_GATE.md",
+      "name": "524 T51"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEW_ON_GREEN_GATE.md",
+      "name": "524 T85"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEW_ON_GREEN_GATE.md",
+      "name": "524 T90"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",
+      "name": ".claude/agents/spec-amend.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",
+      "name": "docs/process/feature-work/part-1.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",
+      "name": "519 T56"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",
+      "name": "519 T66"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/TOOL_CALLS_BATCHED.md",
+      "name": "docs/process/efficiency-tooling/part-2.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/TOOL_CALLS_BATCHED.md",
+      "name": "docs/process/iteration-loop.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/TOOL_CALLS_BATCHED.md",
+      "name": "rust/guard/guide/03-guards.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/TOOL_CALLS_BATCHED.md",
+      "name": "519 T53"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/UNCOMMITTED_WORK_NOT_DISCARDED.md",
+      "name": "docs/process/audits/guards-git-safety.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/UNCOMMITTED_WORK_NOT_DISCARDED.md",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/already_built.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/UNCOMMITTED_WORK_NOT_DISCARDED.md",
+      "name": "rust/guard/guide/03-guards.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/UNCOMMITTED_WORK_NOT_DISCARDED.md",
+      "name": "509 T49"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/UNCOMMITTED_WORK_NOT_DISCARDED.md",
+      "name": "519 T54"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/UNCOMMITTED_WORK_NOT_DISCARDED.md",
+      "name": "519 T62"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/UNCOMMITTED_WORK_NOT_DISCARDED.md",
+      "name": "519 T70"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/UNCOMMITTED_WORK_NOT_DISCARDED.md",
+      "name": "519 T89"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/UNCOMMITTED_WORK_NOT_DISCARDED.md",
+      "name": "519 T96"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/HOUSE_STYLE_CORRECTED.md",
+      "name": ".claude/agents"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/HOUSE_STYLE_CORRECTED.md",
+      "name": "docs/process/claims-index.json"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/HOUSE_STYLE_CORRECTED.md",
+      "name": "rust/guard/shared/hooks/src/guards/house_style_words.tsv"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/HOUSE_STYLE_CORRECTED.md",
+      "name": "rust/guard/src/guards/case_tables/house_style_cases.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/HOUSE_STYLE_CORRECTED.md",
+      "name": "rust/guard/src/suite_tools/bench.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/HOUSE_STYLE_CORRECTED.md",
+      "name": "tests/hooks/test-house-style-hooks.sh"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/HOUSE_STYLE_CORRECTED.md",
+      "name": "S1010"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/HOUSE_STYLE_CORRECTED.md",
+      "name": "S1505"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/HOUSE_STYLE_CORRECTED.md",
+      "name": "S1554"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/HOUSE_STYLE_CORRECTED.md",
+      "name": "495 T97"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/HOUSE_STYLE_CORRECTED.md",
+      "name": "495 T99"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/SESSION_SET_DOWN_CHECKED.md",
+      "name": ".claude/settings.json"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/SESSION_SET_DOWN_CHECKED.md",
+      "name": "524 T53"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/SESSION_WRITES_IN_OWN_TREE.md",
+      "name": "524 T56"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/SHELL_COMMAND_CHECKED_FIRST.md",
+      "name": "docs/process/efficiency-tooling/part-2.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/SHELL_COMMAND_CHECKED_FIRST.md",
+      "name": "500 T17"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/SHELL_COMMAND_CHECKED_FIRST.md",
+      "name": "524 T58"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/SPEC_VERDICT_READ_ONCE.md",
+      "name": "524 T59"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/SPEC_VERDICT_READ_ONCE.md",
+      "name": "527 T08"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/STALE_TERMS_SEARCHED.md",
+      "name": "docs/generated/make-targets.html"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/STALE_TERMS_SEARCHED.md",
+      "name": "docs/process/audits/coordinator-guard.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/STALE_TERMS_SEARCHED.md",
+      "name": "docs/process/feature-work/part-2.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/STALE_TERMS_SEARCHED.md",
+      "name": "502 T87"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/STALE_TERMS_SEARCHED.md",
+      "name": "526 T48"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/STALLED_SESSION_MARKED.md",
+      "name": ".claude/settings.json"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/STALLED_SESSION_MARKED.md",
+      "name": "rust/guard/guide/03-guards.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/STALLED_SESSION_MARKED.md",
+      "name": "526 T49"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/STATIC_RUNS_PER_TASK.md",
+      "name": "rust/guard/guide/03-guards.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/STATIC_RUNS_PER_TASK.md",
+      "name": "526 T50"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/TARGET_TIME_RATCHETED.md",
+      "name": "docs/settings/ratchets.json"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/TARGET_TIME_RATCHETED.md",
+      "name": "526 T51"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/TASK_APPROACH_ANSWERED.md",
+      "name": ".tooling/templates/plan-template.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/TASK_APPROACH_ANSWERED.md",
+      "name": "503 T74"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/TASK_APPROACH_ANSWERED.md",
+      "name": "526 T52"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/TASK_APPROACH_ANSWERED.md",
+      "name": "526 T78"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/UNFINISHED_CARRY_LANDS_NOTHING.md",
+      "name": "526 T53"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/UNLANDED_WORK_BACKED_UP.md",
+      "name": "docs/process/worktrees/part-3.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/UNLANDED_WORK_BACKED_UP.md",
+      "name": "526 T54"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/UNRELATED_HISTORY_REFUSED.md",
+      "name": "526 T55"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/UNRELATED_HISTORY_REFUSED.md",
+      "name": "526 T70"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/WAKEUP_ONLY_FOR_LIVE_LOOP.md",
+      "name": "docs/process/audits/guards-waits-and-stalls.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/WAKEUP_ONLY_FOR_LIVE_LOOP.md",
+      "name": "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/WAKEUP_ONLY_FOR_LIVE_LOOP.md",
+      "name": "rust/guard/guide/08-guards-end.md"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/WAKEUP_ONLY_FOR_LIVE_LOOP.md",
+      "name": "rust/guard/src/stop_budget.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/WAKEUP_ONLY_FOR_LIVE_LOOP.md",
+      "name": "526 T56"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/why.md",

@@ -64,7 +64,7 @@ SCRATCH_TREES = "$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" -
 # binaries stale or not (L7R_GATE_STALE_OK, which task-add's runs of quick's lines inherit, the l7r-building-maps line among them), building
 # only where a tree has none; the landing's gate builds and judges afresh. WHY: each waited on a build slot for its tool's build -
 # task-add 152 waits, 7,216.5 s, plan-section 59, 2,577.0 s, builder-next 9, 511.6 s in the 24 h to 2026-12-03T06:00Z
-# (docs/records/measurements/2026-12-03/472-t15-lane-width/waits.txt); 45 of task-add's 59 build holds from 2026-12-02T19:13Z were l7r-building-maps,
+# (docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-03/472-t15-lane-width/waits.txt); 45 of task-add's 59 build holds from 2026-12-02T19:13Z were l7r-building-maps,
 # for quick's building-programs line, which reads nothing task-add writes and runs on the same binary with and without its line.
 # Not tick (it judges) nor owe / owed-done (l7r-guard.sh, another launcher).
 # Since 2026-12-23 every arbiter, tree, repair-moot, withdrawal, GM-question, review-row and research-record command too (511 T76, by hand on

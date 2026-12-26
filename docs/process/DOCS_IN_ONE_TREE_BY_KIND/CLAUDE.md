@@ -6,9 +6,14 @@ The project's documentation is one tree, docs/, divided by kind, and a record is
 - `record_placed_by_who_cites_it`: a record that something reviewed cites (a decision, a rule, a code comment, a feature's spec or plan, an
   open task) stays in the repository, under `docs/records/`; one that is a log a tool writes or reads stands in
   `.tooling/logs/`. A log that nothing reviewed cites is kept in `<git common dir>/l7r-records/` and never committed.
-- `measurement_with_its_decision`: a measurement that a process decision rests on stands in that decision's own folder,
-  `docs/process/<IDENT>/measurements/`. One that several decisions rest on, or none, an engine or performance figure among them, is placed
-  by the rule above.
 
-Whoever adds a file places it by these. One thing is refused: `make builder-done` stops, nothing committed, on a log written at the path in
-`docs/records/` it had before 2026-12-26, and names the file its rows go to. It has no escape.
+Whoever adds a file places it by these. Nothing checks the first; of the second, a log at its old path is refused: `make builder-done` stops,
+nothing committed, on a log written at the path in `docs/records/` it had before 2026-12-26, and names the file its rows go to. It has no escape.
+
+**Refused:**
+
+- `measurement_with_its_decision`: a push whose delta saves a file in `docs/records/measurements/`, where every measurement once stood.
+  Instead: save it in `measurements/<YYYY-MM-DD>/<name>/` of what it was made for: the process decision (`docs/process/<IDENT>/`), else the
+  feature, else the standalone tasks (`specs/open/standalone-tasks/`). One that several decisions rest on goes to the first of them, and
+  the others name it there. Whether the place chosen is the right one, nothing checks. **Escape**: `AUDIT_ENTRY_OK="<reason>"`, two words
+  and eight characters or more, as for `DECISION_RECORDED_WHERE_MADE.measurement_named`, whose check it is.

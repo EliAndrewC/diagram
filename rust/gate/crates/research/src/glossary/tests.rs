@@ -8,7 +8,7 @@ use l7r_gate_core::checks::scratch;
 #[test]
 fn a_glossary_the_import_could_not_build_is_refused() {
     let d = scratch("glossary-load");
-    let at = "l7r/diagram/interactive/assets/glossary.json";
+    let at = "map-data/interactive/assets/glossary.json";
     for (text, kind, message) in [
         (
             "[1]",

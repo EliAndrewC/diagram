@@ -18,7 +18,7 @@
 - **Taken**: several, so `shared_crate_instead` names the crate that holds the piece. Later splits (497 T93, 499 T90, 499 T97,
   519 T28) only added names to the refusal's list.
 - **Rejected**: the one re-exporting crate, which gives back what the split saves in rebuilds (494 T16's record, finding 5:
-  `docs/records/measurements/2026-12-18/494-t16-shared-guard-split/results.md`).
+  `docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t16-shared-guard-split/results.md`).
 - **Reopens**: a refusal that names no shared crate holding the piece asked for, where one does.
 
 ## The guard's families are held as the guard is (2026-12-19, 494 T41)

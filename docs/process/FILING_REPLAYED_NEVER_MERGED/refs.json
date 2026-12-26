@@ -88,10 +88,13 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
+    "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/history.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/FILING_STRAIGHT_TO_DEVELOP/history.md",
     "docs/process/FILING_STRAIGHT_TO_DEVELOP/refs.json",
+    "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
+    "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
     "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/history.md",
     "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",
@@ -196,8 +199,128 @@
       "name": "rust/gate/crates/land_filing/src/file_staged/tests.rs"
     },
     {
-      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements.jsonl",
-      "name": "docs/records/measurements/2026-12-15/477-t577-merge-stops/stops.sh"
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "docs/process/GATE_PREFLIGHT_FIRST/refs.json"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "docs/process/claims-blocks.json"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "docs/records/review-ledger"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "docs/records/review-ledger/2026-12-29.md"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "rust/guard/guide/06-guards-more.md"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "477 T542"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "477 T543"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "477 T544"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "477 T548"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "477 T565"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "477 T576"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "477 T577"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "477 T580"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "477 T586"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "485 T24"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "485 T39"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "485 T53"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "485 T55"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "485 T56"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "485 T58"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "485 T59"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "485 T64"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "485 T65"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "485 T76"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "485 T77"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "485 T78"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "485 T79"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "485 T111"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "485 T115"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/results.md",
+      "name": "486 T12"
+    },
+    {
+      "file": "docs/process/FILING_REPLAYED_NEVER_MERGED/measurements/2026-12-15/477-t577-merge-stops/stops.sh",
+      "name": "477 T577"
     }
   ],
   "rules": [

@@ -1,0 +1,2 @@
+# at 22f78388e5
+git grep -LE '<!-- tags:' -- 'research/questions/*.html' | grep -vE 'notes|originals|drawing' | wc -l    # 0 of 575 questions

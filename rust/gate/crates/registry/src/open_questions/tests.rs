@@ -61,13 +61,13 @@ fn record() -> l7r_os::tempdir::TempDir {
         &format!("{Q}/0012-q.html"),
         "<h2 id=\"q-12\">?</h2>\n<p>A GUESS.</p>\n",
     );
-    put(&root, "l7r/diagram/z.py", "# paddies alone\n");
+    put(&root, "map-data/z.py", "# paddies alone\n");
     put(
         &root,
-        "l7r/diagram/x.py",
+        "map-data/x.py",
         "# paddies-wet is read here\nx = 1  # Are paddies wet?\n# b-dry\n",
     );
-    put(&root, "l7r/diagram/y.txt", "paddies-wet in a text file\n");
+    put(&root, "map-data/y.txt", "paddies-wet in a text file\n");
     put(
         &root,
         "docs/notes.md",
@@ -117,8 +117,8 @@ fn every_guess_and_absence_with_the_features_it_touches() {
         .lines()
         .find(|l| l.starts_with("   map features: alder; "))
         .unwrap();
-    assert!(features.ends_with("; l7r/diagram/x.py:1; l7r/diagram/x.py:2"));
-    assert!(text.contains("; l7r/diagram/x.py:3\n"));
+    assert!(features.ends_with("; map-data/x.py:1; map-data/x.py:2"));
+    assert!(text.contains("; map-data/x.py:3\n"));
     assert!(!text.contains("Quiet") && !text.contains("tests/t.py") && !text.contains("run-log"));
 }
 

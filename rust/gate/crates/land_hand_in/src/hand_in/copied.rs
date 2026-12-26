@@ -1,5 +1,5 @@
 // A copied measurement script is flagged at the hand-in: a script saved beside one record is not found again, so a repeated
-// analysis belongs in the measure tool. A hand-in whose commit adds a `.py` or `.sh` under `docs/records/measurements/` that
+// analysis belongs in the measure tool. A hand-in whose commit adds a `.py` or `.sh` to a saved measurement that
 // repeats an earlier record's script, or is named for a measure subcommand, is told to promote the analysis to
 // `rust/gate/crates/measure/`. It is a notice beside the hand-in's line, never a refusal: the measurement still lands.
 //
@@ -12,10 +12,12 @@
 //
 // A decision, the easier route: a script that repeats an analysis under a new name and with new bytes goes unflagged.
 
+use std::collections::BTreeSet;
 use std::path::Path;
 
+use l7r_text::measurements::{self, ROOTS};
+
 use super::must;
-use super::RECORDS;
 
 // The measure crate's dispatch, whose `Some("<name>") =>` arms are the subcommands a script's name is held to.
 pub const DISPATCH: &str = "rust/gate/crates/measure/src/measure.rs";
@@ -95,11 +97,16 @@ pub(super) fn flags(
     said
 }
 
-// The `(blob, path)` pairs of `git ls-tree -r` output, scripts only.
+// Is `path` a script a saved measurement ran?
+fn measured(path: &str) -> bool {
+    script(path) && measurements::unit(path).is_some()
+}
+
+// The `(blob, path)` pairs of `git ls-tree -r` output, saved measurements' scripts only.
 fn listed(out: &str) -> Vec<(String, String)> {
     out.lines()
         .filter_map(|l| l.split_once('\t'))
-        .filter(|(_, p)| script(p))
+        .filter(|(_, p)| measured(p))
         .filter_map(|(meta, p)| Some((meta.split_whitespace().nth(2)?.to_owned(), p.to_owned())))
         .collect()
 }
@@ -107,27 +114,26 @@ fn listed(out: &str) -> Vec<(String, String)> {
 // The hand-in's notice over the commit `head` against `base`, read in `tree`: "" where no added script is flagged, or a git call fails
 // (a notice never stops a hand-in).
 pub(super) fn notice(tree: &Path, base: &str, head: &str) -> String {
-    let added = must(
-        tree,
-        &[
-            "diff",
-            "--name-only",
-            "--diff-filter=A",
-            base,
-            head,
-            "--",
-            RECORDS,
-        ],
-    )
-    .unwrap_or_default();
-    let added: Vec<&str> = added.lines().filter(|p| script(p)).collect();
+    let mut diff = vec!["diff", "--name-only", "--diff-filter=A", base, head, "--"];
+    diff.extend(ROOTS);
+    let added = must(tree, &diff).unwrap_or_default();
+    let added: Vec<&str> = added.lines().filter(|p| measured(p)).collect();
     if added.is_empty() {
         return String::new();
     }
     let mut ls = vec!["ls-tree", "-r", head, "--"];
     ls.extend(&added);
     let added = listed(&must(tree, &ls).unwrap_or_default());
-    let earlier = listed(&must(tree, &["ls-tree", "-r", base, "--", RECORDS]).unwrap_or_default());
+    let mut all = vec!["ls-tree", "-r", base, "--"];
+    all.extend(ROOTS);
+    let earlier = listed(&must(tree, &all).unwrap_or_default());
+    // a script whose feature's folder moved is the earlier one itself
+    let below = |path: &str| path.split_once("/measurements/").map(|(_, b)| b.to_owned());
+    let stood: BTreeSet<_> = earlier.iter().map(|(_, p)| below(p)).collect();
+    let added: Vec<_> = added
+        .into_iter()
+        .filter(|(_, p)| !stood.contains(&below(p)))
+        .collect();
     let subs = subcommands(&std::fs::read_to_string(tree.join(DISPATCH)).unwrap_or_default());
     let said = flags(&added, &earlier, &subs);
     if said.is_empty() {
@@ -149,8 +155,14 @@ mod tests {
 
     #[test]
     fn a_stem_drops_the_directory_the_task_prefix_and_the_extension() {
-        assert_eq!(stem("docs/records/measurements/x/t162-census.py"), "census");
-        assert_eq!(stem("docs/records/measurements/x/t57b-census.sh"), "census");
+        assert_eq!(
+            stem("docs/process/NO_POLLING/measurements/2026-11-28/x/t162-census.py"),
+            "census"
+        );
+        assert_eq!(
+            stem("docs/process/NO_POLLING/measurements/2026-11-28/x/t57b-census.sh"),
+            "census"
+        );
         assert_eq!(stem("time.py"), "time");
         assert_eq!(stem("d/tasks.py"), "tasks");
         assert_eq!(stem("d/t-x.py"), "t-x");

@@ -126,6 +126,10 @@
     ".tooling/logs/review-ledger/2026-12-46.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/LANDING_ONLY_IN_LANE.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
@@ -154,13 +158,6 @@
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
-    "docs/records/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
-    "docs/records/measurements/2026-12-22/citation-trials/LANDING_ONLY_IN_LANE.md",
     "docs/records/review-ledger/2026-12-62.md",
     "rust/gate/crates/land_run/src/route.rs",
     "rust/gate/crates/land_run/src/route/tests.rs",
@@ -354,6 +351,10 @@
   ],
   "rules": [
     {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/LANDING_ONLY_IN_LANE.md",
+      "rule": "LANE_HOLD_RELEASED.hand_landing_holds"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "LANE_HOLD_RELEASED.named_at_prompt"
     },
@@ -368,10 +369,6 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "LANE_HOLD_RELEASED.standing_bound"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-22/citation-trials/LANDING_ONLY_IN_LANE.md",
-      "rule": "LANE_HOLD_RELEASED.hand_landing_holds"
     },
     {
       "file": "rust/gate/crates/land_run/src/route.rs",

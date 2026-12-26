@@ -2,7 +2,8 @@
 <!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit -->
 
 Load this file when: fixing something by hand, on the expedited route, with no builder and no plan section. A hand edit meets none of
-`approach-checklist.md`'s questions, which a task answers in its plan; these stand in their place. The GM asked for it on 2026-12-24
+the questions a task answers in its plan (`approach-checklist.md` for the maps, `tooling-checklist.md` for the tooling); these stand in
+their place. The GM asked for it on 2026-12-24
 (RN-260). Answer each in a line before the first edit; the fix is not filed without the answers.
 
 <!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.judged_by_what_it_should_take, TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->
@@ -32,3 +33,8 @@ Load this file when: fixing something by hand, on the expedited route, with no b
 <!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.seen_working_live -->
 9. **How will it be seen working?** The figure or the record looked at once it is live, and when. "Filed" is not "fixed": the early
    conflict check was called live for 13 hours in which it gave up on 131 of its asks.
+<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_asked_too -->
+10. **Which rule does it serve, change or add, and what was tried before?** Answer the six questions on a process change of
+    [tooling-checklist.md](tooling-checklist.md), a sentence each: the rule, the earlier attempts, why they were not enough and what mends that, the
+    three figures, whether the first could look good while the trouble goes on, and which would mean damage that goes on. A fix that
+    changes nothing of how our process behaves answers "no rule" and says why. On trial until 529 T05: no filing is refused for it.

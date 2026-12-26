@@ -17,9 +17,9 @@ and says nothing. That is a fault of the hook, not a limit of the rule, and its 
 `blocked_never_stored` reaches the lists a later session searches for leads, so that a blocked site is not met there as a possible source.
 A refused fetch is therefore not logged as an attempt.
 
-`blocked_never_cited` reads the same links the archive counts as cited, an entry's comments among them. A source forbidden for any other
-reason is on `research/banned-citations.json`, matched by URL pattern and refused at the citation alone: it may share a domain with
-allowed pages, so its site can still be read.
+`blocked_never_cited` reads the same links the archive counts as cited, an entry's comments among them.
+
+`banned_at_citation` stops at the citation because such a source may share its site with pages that are allowed.
 
 `gm_adds_a_domain` makes the block a category that sites join, not a rule about one site. The `source-filter` agent proposes a domain with
 its verdict.

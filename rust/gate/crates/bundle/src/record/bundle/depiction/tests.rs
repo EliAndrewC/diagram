@@ -53,7 +53,7 @@ fn a_depiction_bundle_with_its_crop() {
         "rust/phases/src/a.rs",
         "let k = \"winter_crop\";\n// \"winter_crop\" - a comment\n",
     );
-    put(&root, "docs/generated/claims-index.json", &json!({"l7r/diagram/x.py::A#a": {"verdict": "DRIFTED", "pages": ["research/questions/0094-trade.drawing.html"], "note": "n"}, "map-data/y.py::B#b": {"pages": "0098-more.drawing.html"}, "z::C#c": {"pages": ["0001-unrelated.html"]}}).to_string());
+    put(&root, "docs/generated/claims-index.json", &json!({"map-data/x.py::A#a": {"verdict": "DRIFTED", "pages": ["research/questions/0094-trade.drawing.html"], "note": "n"}, "map-data/y.py::B#b": {"pages": "0098-more.drawing.html"}, "z::C#c": {"pages": ["0001-unrelated.html"]}}).to_string());
     put(&root, "pool/hamlets/h1/h1.html", POOL_PAGE);
     put(&root, "pool/hamlets/h1-test/h1.html", POOL_PAGE);
     put(&root, "pool/sheets/s1/s1.html", "<g>none</g>");
@@ -166,14 +166,14 @@ fn a_registry_or_drawing_page_the_bundle_cannot_read_fails_it() {
     let o = root.join("out").to_string_lossy().into_owned();
     put(&root, WELL, "Name: Well\nAbout: [winter_crop=wheat] A well.\nDrawing: research/questions/0094-trade.drawing.html\n");
     let knobs =
-        std::fs::read_to_string(root.join("l7r/diagram/interactive/assets/choices.json")).unwrap();
+        std::fs::read_to_string(root.join("map-data/interactive/assets/choices.json")).unwrap();
     put(
         &root,
-        "l7r/diagram/interactive/assets/choices.json",
+        "map-data/interactive/assets/choices.json",
         "not json",
     );
     assert_eq!(depiction(&root, &format!("{o}5")).0, -1);
-    put(&root, "l7r/diagram/interactive/assets/choices.json", &knobs);
+    put(&root, "map-data/interactive/assets/choices.json", &knobs);
     std::fs::write(
         root.join("research/questions/0094-trade.drawing.html"),
         [0xff],
@@ -266,7 +266,7 @@ fn the_rare_paths_of_a_depiction_bundle() {
     let fresh = Modal {
         cls: "x.Fresh".to_owned(),
         key: "fresh".to_owned(),
-        origin: "l7r/diagram/interactive/assets/modals/hamlet/fresh.md".to_owned(),
+        origin: "map-data/interactive/assets/modals/hamlet/fresh.md".to_owned(),
         tags: Vec::new(),
         doc: String::new(),
     };

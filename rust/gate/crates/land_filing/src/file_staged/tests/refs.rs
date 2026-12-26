@@ -12,6 +12,7 @@ use super::{with_task, World, STAGED, TASKS_MD};
 const SAID: &str = "specs/open/features/451-x/said.md";
 const WHY: &str = "His words: specs/open/features/451-x/said.md.\n";
 
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn a_filing_that_moves_an_ident_s_refs_commits_them_regenerated_with_it() {
     // a filing that moved an ident's references alone would leave staging's refs.json stale
@@ -49,6 +50,7 @@ fn a_filing_that_moves_an_ident_s_refs_commits_them_regenerated_with_it() {
     has(&said.stdout, "1 commit(s) of the clone");
 }
 
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn the_handout_s_filing_of_the_clone_s_head_commits_the_refs_it_moved_and_leaves_the_clone() {
     // the clone's HEAD filed from a held tree with no regeneration would leave staging's refs.json stale
@@ -96,6 +98,7 @@ fn the_handout_s_filing_of_the_clone_s_head_commits_the_refs_it_moved_and_leaves
     assert!(!said.stdout.contains("regenerated"), "{}", said.stdout);
 }
 
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn a_draft_in_the_clone_never_enters_the_refs_json_a_filing_commits() {
     // refs written from the clone's working tree would take another agent's untracked draft in the ident's own directory, or an untracked
@@ -192,4 +195,26 @@ fn a_draft_in_the_clone_never_enters_the_refs_json_a_filing_commits() {
         std::fs::read_to_string(w.root.join("docs/cites.md")).unwrap(),
         "CLEAN_RULE and HELD_RULE\n"
     );
+}
+
+// A landing files its owed ledger rows by `file_rows`. A row naming an ident moves that ident's list, which `staging` then holds with
+// the row; would catch rows filed with the list left stale.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
+#[test]
+fn a_landing_s_filing_of_a_ledger_row_carries_the_list_of_the_ident_it_names() {
+    let w = World::new("file-rows-refs", STAGED);
+    put(&w.root, "docs/process/HELD_RULE/CLAUDE.md", "the summary\n");
+    put(&w.root, "docs/process/HELD_RULE/why.md", "Why.\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the ident"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    let ledger = format!("{}/2026-12.md", l7r_records::ledger::folder::DIR);
+    put(&w.root, &ledger, "| under HELD_RULE |\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the owed rows"]);
+    let head = w.rev("HEAD");
+    assert_eq!(super::super::file_rows(&w.root, &head), Ok(None));
+    let at = format!("{STAGING}:docs/process/HELD_RULE/refs.json");
+    let stored = git(&w.root, &["show", &at]);
+    assert!(stored.contains(&ledger), "{stored}");
 }

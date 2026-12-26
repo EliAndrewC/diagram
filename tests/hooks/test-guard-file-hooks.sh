@@ -71,7 +71,7 @@ check ok "$ROOT/tests/hooks/test-make-only-hooks.sh"
 check ok "$ROOT/rust/guard/command_rules/src/guards/make_only_hooks/tests.rs"  # T229: the guards' test files stay ordinary
 check ok "$ROOT/rust/guard/shared/tree_walk/src/tests/tree.rs"
 check ok "$ROOT/rust/guard/src/guards/tests.rs"
-check ok "$ROOT/l7r/diagram/hamletgen/ways.py"
+check ok "$ROOT/map-data/hamletgen/ways.py"
 check ok "$ROOT/tests/test_invocation.py"
 check ok "$ROOT/CLAUDE.md"
 check ok "$ROOT/specs/open/features/127-gated-make-commands/spec.md"
@@ -151,7 +151,7 @@ echo
 echo "7. A READ IS RECORDED ONLY WHEN IT WAS REMINDED"
 # Asserts GUARD_EDIT_STATES_REASON.told_on_read.
 rm -rf "$GUARD_LOG_ROOT"/*
-ctx=$(ev "$ROOT/l7r/diagram/settlement/hamletgen.py" "" "Read" | "$HOOK" pretool 2>/dev/null)
+ctx=$(ev "$ROOT/map-data/settlement/hamletgen.py" "" "Read" | "$HOOK" pretool 2>/dev/null)
 n=$(grep -rl read-reminder "$GUARD_LOG_ROOT" 2>/dev/null | wc -l)
 if [ -z "$ctx" ] && [ "$n" -eq 0 ]; then echo "  ok      an ordinary Read says nothing and records nothing"; PASS=$((PASS+1))
 else echo "  FAIL    an ordinary Read said '$ctx' or recorded $n entries"; FAIL=$((FAIL+1)); fi

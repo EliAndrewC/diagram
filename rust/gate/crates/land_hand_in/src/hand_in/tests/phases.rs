@@ -106,7 +106,7 @@ fn a_hand_in_writes_a_phase_line_for_each_step_and_none_a_reader_counts_as_a_lan
     let keep = ["claims", "refs", "log", "release", "marks", "next", "list"];
     assert_eq!(parts(&root, "keep"), keep);
     // and what the hand-in writes before its checks, which no line said while it took 41% of the hand-ins' time (S166)
-    assert_eq!(parts(&root, "write"), ["own", "lists", "rows"]);
+    assert_eq!(parts(&root, "write"), ["own", "rows", "lists"]);
     // the tick says its parts too: its staging, its index and its tree's root. 9001 has no spec directory to tick in here; the closing
     // report's ask and each task's tick are in `own_tick`'s tests
     assert_eq!(parts(&root, "tick"), ["stage", "index", "root"]);

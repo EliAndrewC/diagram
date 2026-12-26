@@ -138,7 +138,7 @@ fn a_missing_or_unreadable_declaration_declares_no_tier_and_says_so() {
     std::fs::remove_dir_all(root.join(LEGACY)).unwrap();
     let w = walk(&root);
     assert!(w.tiers.is_empty());
-    assert!(w.reports[0].starts_with("l7r/diagram/buildings/types.json: not readable"));
+    assert!(w.reports[0].starts_with("map-data/buildings/types.json: not readable"));
     assert_eq!(w.folder("h").unwrap().kind, Kind::Report);
     assert_eq!(w.in_tree(LEGACY).count(), 0);
     put(&root, DECLARATION, "{\"tier\": \"magistracies\"}");

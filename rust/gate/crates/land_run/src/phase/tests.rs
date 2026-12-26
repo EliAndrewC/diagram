@@ -387,7 +387,7 @@ fn gate(rest: &str) -> String {
 // An engine delta with no landing cohort, 8 GB free, whose stamp names `make done` (the second pass's own fixture, `named`).
 fn engine(tag: &str) -> Fx {
     let fx = fx(tag);
-    fx.in_delta("l7r/diagram/a.py", "x = 1\n");
+    fx.in_delta("map-data/a.py", "x = 1\n");
     fx.answer(&gate("cohort rust-owed"), "rc", "1");
     fx.answer(&gate("cohort check"), "rc", "1");
     fx.answer(

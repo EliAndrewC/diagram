@@ -100,7 +100,7 @@ check "a map sweep"                            ok "make maps"
 check "the linters"                            ok "python3 -m ruff check . && pyrefly check"
 check "git"                                    ok "git -C /gm-assistant/.worktrees/x status --porcelain"
 check "the stop-work procedure"                   ok "./scripts/sync-with-main.sh done"
-check "reading a source file"                  ok "grep -n 'def stage_ways' l7r/diagram/hamletgen/ways.py"
+check "reading a source file"                  ok "grep -n 'def stage_ways' map-data/hamletgen/ways.py"
 check "a hook's own test"                      ok "tests/hooks/test-make-only-hooks.sh"
 check "an unrelated python one-liner"          ok "python3 -c 'print(1)'"
 # A `|` or `;` INSIDE A QUOTED STRING is not a command separator (2026-08-25: a pip-freeze grep

@@ -4,7 +4,7 @@ Part 6 of [build-slot.md](../build-slot.md), which lists every part; split by it
 
 ## The dependents' tests in one run, their builds joined (497 T67)
 
-Adopted 2026-12-20, on `docs/records/measurements/2026-12-20/497-t67-joined-dependents/results.md`; it replaces 494 T92's decline ([part-4.md](part-4.md))
+Adopted 2026-12-20, on `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t67-joined-dependents/results.md`; it replaces 494 T92's decline ([part-4.md](part-4.md))
 for `test --dependents` alone. `make builder-checks` ran each crate built on a changed one by a run of its own: 1,325 s over r659's 26,
 a quarter of it the tool reading the tree again before each crate and 8% waiting for a token a crate. Now one run takes them all: the
 tree is read once, the test binaries still owed build in one cargo call a family, and the tests run side by side, each crate's filters and
@@ -16,11 +16,11 @@ once. Falsifier: the step's minutes, waits counted, not lower over a day, over t
 
 Read 2026-12-21 (497 T75): lower, so it stays. Over the day after it reached develop, 54 such steps took 19.7 s a crate against 72.5 over
 78 the day before, waits 2.0 s a crate against 30.8; T76's join and T96's ninth token share the fall
-(`docs/records/measurements/2026-12-21/497-t75-dependents-tests-after/results.md`).
+(`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-21/497-t75-dependents-tests-after/results.md`).
 
 ## The dependents' compiles joined too (497 T76)
 
-Adopted 2026-12-20, on `docs/records/measurements/2026-12-20/497-t76-dependents-check/results.md`. `check --dependents`, the step before
+Adopted 2026-12-20, on `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t76-dependents-check/results.md`. `check --dependents`, the step before
 the tests, made one `cargo check` a crate, each with its own wait: over a day 228 steps took 66,456 s, 40,843 of them waiting. One call a
 family now compiles what is owed, then each crate's own check runs and compiles nothing, so a crate is still judged and named alone. Four
 pairs under one hold took 112.5 s joined, those own checks counted, against 134.9.
@@ -30,7 +30,7 @@ step's minutes, waits counted, not lower over a day, over the checks with five o
 
 Read 2026-12-24 (497 T79): lower, so the falsifier did not fire. Over the day after it reached develop, 136 steps of five or more crates
 took 123 s a step against 346 for the 178 the day before, 5.5 s a crate against 21.3; T96's ninth token shares the fall
-(`docs/records/measurements/2026-12-24/497-t79-dependents-check-after/results.md`).
+(`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-24/497-t79-dependents-check-after/results.md`).
 
 Taken out 2026-12-23 with the step itself (516 T19, [builder-steps-taken-out.md](../builder-steps-taken-out.md)).
 
@@ -41,7 +41,7 @@ Measured 2026-12-20, nothing built; left for more data. The GM asked whether qui
 still do. Of the quick builds in the short lane from 05:25Z to 11:40Z, 62 of 812 waited past 30 s, and the tokens they could have
 started on were held most often by what running builds had grown by (the most in 43 waits), then by a long build's first token (19).
 The task's own guess, a lane build whose one crate compiles long, was the main holder in none (`holders.py 2026-12-20T05:25:00Z
-2026-12-20T11:40:00Z`, `docs/records/measurements/2026-12-20/497-t94-quick-waits/results.md`).
+2026-12-20T11:40:00Z`, `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t94-quick-waits/results.md`).
 
 So the mend is 497 T96's ninth token, which no build grows by. Weighed and not built: a lane build that compiles long trades its first token for
 the next one freed. Without the ninth it answers a holder that was never the main one. With it, a replay that flatters both leaves 11 late
@@ -56,7 +56,7 @@ finished tool is kept under the hash of what it was built from, and a launcher i
 tree that is compiling it (`scripts/hooks/lib/tool-store.sh`, whose header holds the key and what is never kept). It covers all seven
 programs and the shared copies; until now only `l7r-gate` and `l7r-rust` were shared, and by commit. Measured: of 147 builds of a night
 in trees standing at a commit, 115 made content already built, and 18 of the shared copies' 65
-(`docs/records/measurements/2026-12-20/497-t90-tool-store/results.md`).
+(`docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t90-tool-store/results.md`).
 
 Price: about 1.3 GB of disk, a fifth of a second to hash the sources before a build, and a panic's message naming the tree that built.
 Falsifier: a `built` line in `~/.cache/l7r-tools/store/asks.log` whose key an earlier line of the day has, or a tool that behaves
@@ -64,7 +64,7 @@ otherwise than its own tree's build.
 
 ## A fix-up on the critical slot, its lint fix joined (497 T98)
 
-Adopted 2026-12-20, on `docs/records/measurements/2026-12-20/497-t98-joined-lint/results.md`. Lane-626 held 43 changes while r662's builder
+Adopted 2026-12-20, on `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t98-joined-lint/results.md`. Lane-626 held 43 changes while r662's builder
 fixed the lint of 14 crates one after another, 46 minutes for reds in 5, its builds waiting 945 s for slots in the hour.
 
 - The critical slot: a batch's fix-up now counts beside the repairs of part 2's "A repair promotion waits for" (`promotion.rs`'s `asks`),
@@ -79,7 +79,7 @@ a fix-up builds, or the next five fix-ups of five or more crates taking as long 
 
 ## An outside crate any build of the family compiled, measured after (497 T51)
 
-Kept, 2026-12-20, on `docs/records/measurements/2026-12-20/497-t51-wide-after/results.md` (the telling of part 1's 497 T46 entry, over
+Kept, 2026-12-20, on `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-20/497-t51-wide-after/results.md` (the telling of part 1's 497 T46 entry, over
 06:00Z to 21:55Z with it in the pool trees): 98 one-crate builds and checks told wide, 51 minutes waited, 6.2 and 3.2 min an hour against
 108.6 and 66.4 before. 38 of them, 37 minutes, were told wide on a path dependency's moved sources that cargo found built (499 T45). 1 of
 3,166 builds told short compiled more than one crate: 0.03%, against the 5% that reopens it. Falsifier: part 1's, read the same way.
@@ -87,7 +87,7 @@ Kept, 2026-12-20, on `docs/records/measurements/2026-12-20/497-t51-wide-after/re
 ## The kept tool build after a day (497 T17)
 
 Kept, 2026-12-21: part 2's 489 T65 and T66, counted again over the day after both reached develop (2026-12-19T22:29Z to
-12-20T22:29Z), in `docs/records/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md`.
+12-20T22:29Z), in `docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-20/497-t17-kept-tool-build-day/results.md`.
 
 - Row D (a paperwork command, only a crate it builds on edited): 11 builds, 1,942 s, 625 s waiting. T62's window, read the same way,
   gives 32.8 builds, 3,222 s and 969 s a day.
@@ -111,7 +111,7 @@ that ran an older kept build, or rows D and E no fewer in the next like reading.
 
 ## The tool store after its first day (499 T01)
 
-Kept, 2026-12-21, on `docs/records/measurements/2026-12-21/499-t01-tool-repeats/results.md`. The whole of `~/.cache/l7r-tools/store/asks.log`
+Kept, 2026-12-21, on `docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-21/499-t01-tool-repeats/results.md`. The whole of `~/.cache/l7r-tools/store/asks.log`
 was read, 2026-12-20T12:16Z to 12-21T16:14Z. 24 of its 756 tool builds repeated a key an earlier line had: 3.2%, against T90's 78% for
 the standing trees. The night of 22:00Z to 08:00Z had 4 of 330, at 33 builds an hour (42.1 cargo runs an hour, against T90's 54.0).
 T90's falsifier read literally fires 23 times, but none of those builds is a launcher missing a kept build:
@@ -126,7 +126,7 @@ The store stands. Falsifier: a `built` line whose key's earlier `built` line was
 
 Taken out 2026-12-23: [part-8.md](part-8.md), "Staging's tools are built when a tree runs one".
 
-Adopted 2026-12-22, on `docs/records/measurements/2026-12-22/501-t73-staging-tip-tools/results.md`. The move of `staging` itself now starts
+Adopted 2026-12-22, on `docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-22/501-t73-staging-tip-tools/results.md`. The move of `staging` itself now starts
 the shared build of its guard, `l7r-gate` and `l7r-rust` (`land_base`'s `tools_look.rs`), and a tip that arrives during such a build is
 taken when it ends. Until now the next gate call started it: `l7r-gate` was kept a median of 1.9 minutes after the move, 8.5 at the 90th
 percentile, and 15 of 193 never. Trees at such a tip built their own 23 times, 103 minutes in 1.7 days. The area programs are not
@@ -137,7 +137,7 @@ over two days after this lands, still finding more than 30 minutes of tree build
 
 ## A promotion's test builds joined (502 T51)
 
-Adopted 2026-12-22, on `docs/records/measurements/2026-12-22/502-t51-tier-joined/results.md`. The two joins above served
+Adopted 2026-12-22, on `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-22/502-t51-tier-joined/results.md`. The two joins above served
 `--dependents` alone, so the correctness tier's `rust-changed` still built its crates one cargo call each and went back in line for a
 place at every one. Its 89 runs of the day waited 4,143 s, 3,346 of them at a build past its family's first. A `test` run on the
 critical path now joins its test builds a family (`joins` in `rustc/kept/joined.rs`): the tier's, and a repair's or a fix-up's that
@@ -171,7 +171,7 @@ waits for the shared build of staging's tools.
 
 ## The critical path's two places are not lent (511 T14)
 
-Adopted 2026-12-23, on `docs/records/measurements/2026-12-23/511-t14-lent-places/results.md`. It answers part 5's "What it does not do: take
+Adopted 2026-12-23, on `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-23/511-t14-lent-places/results.md`. It answers part 5's "What it does not do: take
 a token back". At 03:54Z that day promotion's check-3636 compiled on one place for 20 minutes, asking for more, beside a build that had
 borrowed three. Cargo gives a borrowed place back only when it has no crate ready, so the pool cannot take one back. Now `token-0` and
 `token-1` are no ordinary build's to borrow, at any time (`KEPT` in `rustc/slot/policy.rs`, `_build_slot_grown` in `build-slot.sh`), the
@@ -189,7 +189,7 @@ done on a busy day, 5 to 22% on another. Back-outs, for every build started afte
 Falsifier: over a day with this in the trees' tools, promotion's waits by `waits.py` (502 T51's record) not under 4,143 s, against 10,284
 in the day before; or builders' waits for a place, minutes an hour, more than a quarter up on that day's: then the word `one`.
 
-Measured over 2026-12-23T13:00Z to 12-24T13:00Z (511 T60, `docs/records/measurements/2026-12-24/511-t60-lent-places-after/results.md`): neither fired,
+Measured over 2026-12-23T13:00Z to 12-24T13:00Z (511 T60, `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-24/511-t60-lent-places-after/results.md`): neither fired,
 so both places stay kept back. `waits.py` gives 568 s, but it misses the waits of joined builds; with every wait counted promotion waited
 4,320 s, against 11,156 s on the busy day and 4,488 s on the quiet one. Ordinary builds waited 91 minutes an hour, against 143 and 61. The builder
 count and the number of compiler places moved in that day too, so the falls are not all this rule's. Count promotion's waits by that record's

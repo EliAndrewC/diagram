@@ -129,6 +129,6 @@ its start and its loop. Whoever is second merges a few lines. T03 has a result o
 | T03 | `rustc/src/rustc/side.rs`, `once.rs` | one step before a loop; the time is a replay that shows what the asks cost |
 | T04 | `lane_tier/src/snapshot/red.rs`, `red/bisect/placed.rs`, `red/bisect/base.rs`; `alike.rs` | `red`'s first steps and one new way out; the time is the replays |
 | T05 | `task_tree/src/builder_tree/check.rs`, `layout.rs`; `tool-source.sh`; `Makefile`; `rustc/src/rustc/only.rs`, `again.rs`; `lane_tier/src/snapshot.rs`, `snapshot/beside.rs` (new), `red.rs` | the largest: a second tree, a runner that reads while it waits, and measuring the ten minutes |
-| T06 | the new folder under `docs/records/measurements/`; `docs/process/process-decisions.md` | nothing compiled; the time is making the parts add up |
+| T06 | the new folder under `F525/measurements/`; `docs/process/process-decisions.md` | nothing compiled; the time is making the parts add up |
 
 T05's builder reads SC-007 over the first 20 failures asked, none left out.

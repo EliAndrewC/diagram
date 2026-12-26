@@ -1,0 +1,2 @@
+# at 22f78388e5
+git grep -hiE 'record-format' -- docs/records/review-ledger | grep -ciE 'candidate'    # 82

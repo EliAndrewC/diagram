@@ -62,7 +62,7 @@ fn a_context_reference_is_a_rust_item_and_a_gone_unit_fails() {
             "--units",
             "rust/phases/src/lib.rs::reach#reach",
             "--with",
-            "l7r/diagram/m.py::helper",
+            "map-data/m.py::helper",
             "--reason",
             "a re check",
             "--out",
@@ -72,7 +72,7 @@ fn a_context_reference_is_a_rust_item_and_a_gone_unit_fails() {
     assert_eq!(got.code, 1);
     assert!(
         got.stderr
-            .contains("`l7r/diagram/m.py::helper` is not a Rust item"),
+            .contains("`map-data/m.py::helper` is not a Rust item"),
         "{}",
         got.stderr
     );

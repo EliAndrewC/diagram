@@ -1,6 +1,6 @@
 # One of the seven families `l7r_guard` is split into (501 T94, out of `session` by its module graph): the guards on the builders and the pool that holds them: a builder's writes, reads, checks and stop, and the coordinator's Stop over an idle pool or a stalled lane.
 # WHY: `l7r_guard_session` stood at 29.2k lines, every one recompiled by an edit of any guard in it, and its builds cost builders more than
-# any other crate's (docs/records/measurements/2026-12-22/501-t94-session-split/results.md). `l7r_guard` runs every family's guards in its fixed order.
+# any other crate's (docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-22/501-t94-session-split/results.md). `l7r_guard` runs every family's guards in its fixed order.
 # GUARD_EDIT_OK: 501 T94 - a guard family split by its module graph; no guard's check changes
 [package]
 name = "l7r_guard_builders"

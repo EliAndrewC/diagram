@@ -123,7 +123,7 @@ fn another_tree_s_mark_is_refused_and_a_phase_hold_is_lifted() {
     // a phase task: its hold lifted with its start
     put(
         &root,
-        "l7r/diagram/frame.py",
+        "map-data/frame.py",
         "def stage_water_frame(x):\n    return x\n",
     );
     put(&root, "specs/open/features/9001-x/tasks.md", "- [ ] T01 the frame\n      phase: water_frame\n      old-code: scripts/*.py\n- [ ] T02 other\n");

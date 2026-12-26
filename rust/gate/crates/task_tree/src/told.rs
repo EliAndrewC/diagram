@@ -303,7 +303,7 @@ pub fn repo(tag: &str) -> Told {
     let dir = scratch(tag);
     let root = dir.path().to_path_buf();
     let told = empty(dir, &root);
-    commit(&root, "l7r/diagram/m.py", "x = 1\n");
+    commit(&root, "map-data/m.py", "x = 1\n");
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     git(&root, &["config", "user.name", "t"]);
     told

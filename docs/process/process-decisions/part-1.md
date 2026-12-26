@@ -54,7 +54,7 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
 - **Three build levers for disk and time** (declined 2026-11-26 on measurement, the talk's item 9; the GM's pre-approval of
   2026-11-25 adopts a lever only where no build or test time is lost beyond noise). Measured on a worktree of main, 22 cores,
   the gate family (28 crates) and the guard family, cold and a one-file warm rebuild, median of 3:
-  `docs/records/measurements/2026-11-26/build-levers/` (`m9-results.md` the table and each command, `m9-run.sh` the runner).
+  `docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/build-levers/` (`m9-results.md` the table and each command, `m9-run.sh` the runner).
   - *Line-table debug info* in place of today's none (`rust/Cargo.toml` `[profile.dev] debug = 0`, 451 T246, already the
     lighter setting): cold +12-14%, warm +1-25%, target disk +76-114%. Reopens if a tool comes to need DWARF (coverage does
     not: it instruments).
@@ -62,7 +62,7 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
     (gate) and 24 s to 100 s (guard). Reopens only for a tree that builds once and is thrown away.
   - *A shared compiler cache* (sccache 0.13.0, installed, unused): 0 hits of 18 cacheable calls in a fresh target directory
     after priming, cold +23%, no disk saved (guard family only). **Reopened 2026-12-25** (S158,
-    `docs/records/measurements/2026-12-25/standalone-s158-shared-cache/`): the target directory's path was in the key, and sccache
+    `docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/`): the target directory's path was in the key, and sccache
     0.23.0 leaves it out; a trial for a task's first build is filed as S1527.
   - *Dropping a tree's coverage build at each landing*: free for a worktree that ends at its landing (the sweep already takes a
     removed worktree's build directory, 451 T245); for a tree that lands again each drop costs a cold coverage build, up to
@@ -74,7 +74,7 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
     after 12 idle hours); pruning them sooner is 451 T278.
 
 - **Building the fix beside its reproduction** (declined 2026-11-26 on measurement; the GM's question that day, `F503/rulings-2026-11-26/part-2.md`, "Building the fix beside its reproduction (2026-11-26)"). Over 47 defect fixes of 2026-11-24..26 (42 builder
-  chains; `docs/records/measurements/2026-11-26/split-reproduction/m16-results.md`, its scripts beside it): the diagnosis in the brief was
+  chains; `F449/measurements/2026-11-26/split-reproduction/m16-results.md`, its scripts beside it): the diagnosis in the brief was
   confirmed in 18, narrowed or widened in 13, wrong in 8 and no defect in 3; the reproduction is 2 to 4 minutes of a 34-minute
   median; a split would have saved 4 to 38 wall minutes of 1,440 builder-minutes (0.3% to 2.6%) for about 480 extra
   builder-minutes, about 200 of them thrown away. A brief that states its cause as fact was still wrong one time in six; the

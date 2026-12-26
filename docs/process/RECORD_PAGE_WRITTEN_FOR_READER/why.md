@@ -12,3 +12,8 @@ them and pushes the answer down.
   belong there. A label inside an HTML comment passes. A roster repeats the works the footnotes already cite. An intro says why the
   question is asked, so it is of use only before the findings, and a claim that needs a note belongs with them. A question with no intro
   passes: whether it needs one is the `intro-check` agent's to say.
+- **`terms_explained`: one glossary, so that a word means the same on the map and in the record.**
+- **`intro_where_unexpected`: a page that answers a question nobody has reads as a mistake.**
+- **`sources_last`: each step is for a reader who wants more than the last gave.** Most stop at the answer, and a wall of works would stop them
+  sooner.
+- **`registry_apart`: the entries are the record of the search**, and a tool reads whether each work was read from their words.

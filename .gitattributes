@@ -39,7 +39,6 @@ docs/process/claims-blocks.json merge=keyed
 docs/generated/claims-index.json merge=keyed
 docs/generated/claims-pages.json merge=keyed
 .tooling/logs/guard-messages.tsv merge=keyed
-l7r/diagram/interactive/assets/glossary.json merge=keyed
 map-data/interactive/assets/glossary.json merge=keyed
 research/assets/glossary-variants.txt merge=keyed
 rust/Cargo.lock merge=keyed

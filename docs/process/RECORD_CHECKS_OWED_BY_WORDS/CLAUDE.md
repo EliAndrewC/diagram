@@ -36,3 +36,6 @@ A research-record check runs only where the words it reads changed, and the push
 - `unowed_dispatch_refused`: a check its bundle's MANIFEST does not owe is not dispatched. `CHECK_NOT_OWED_OK="<why>"` in the prompt.
 - `bundle_not_repository`: a check pointed at a file under `research/` is refused with the bundle's command. `CHECK_BUNDLE_OK="<why>"`
   in the prompt.
+- `task_boxes`: a ticked task whose `research:` line says `physical`, about how a place was built, farmed or lived in, has its boxes ticked: the
+  search pass, the reading of its sources, the finding recorded and cited, the quotations checked, the sources judged. No escape: do the step and tick it. While
+  research is put off, `RESEARCH_WAITS_ON_SWITCH.boxes_answered` says what stands in place of a tick.

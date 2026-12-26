@@ -80,7 +80,7 @@
   that is the harm itself.
 - **Rejected**: 2%, the line of the busier guards: `host-git-write` refused commands on one occasion in the two weeks to 2026-12-25,
   so 10 cases in 500 would never come.
-- **Measurements**: by the method of `docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/`.
+- **Measurements**: by the method of `specs/open/standalone-tasks/measurements/2026-12-25/standalone-s1719-escape-triggers/`.
   - no escape in the seven days to 2026-12-25T22:00Z over 1,510 landed tasks. Six refusals, in two seconds of 2026-12-25, each of
     a command that writes, so none wrong.
 - **Reopens**: sessions sent to work in that repository more often, which would make 2 a small share of the guard's firings.

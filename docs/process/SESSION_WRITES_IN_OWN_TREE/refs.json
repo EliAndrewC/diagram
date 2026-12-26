@@ -80,6 +80,8 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-129.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/SESSION_WRITES_IN_OWN_TREE.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
@@ -91,17 +93,6 @@
     "docs/process/claims-index.json",
     "docs/process/worktrees/part-2.md",
     "docs/process/worktrees/part-4.md",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
-    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
-    "docs/records/measurements/2026-12-25/494-t15-hook-output-cost/rewrites.txt",
-    "docs/records/measurements/2026-12-25/citation-trials/SESSION_WRITES_IN_OWN_TREE.md",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
     "docs/records/review-ledger/2026-12-142.md",
     "rust/guard/shared/tree_walk/src/tree.rs",
     "rust/guard/shared/tree_walk/src/tree/bind.rs",
@@ -139,7 +130,7 @@
     },
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
-      "name": "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers"
+      "name": "specs/open/standalone-tasks/measurements/2026-12-25/standalone-s1719-escape-triggers"
     },
     {
       "file": "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",

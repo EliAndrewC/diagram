@@ -51,33 +51,32 @@ const RUN: &str = r#"{"meta": {}, "rows": [{"seed": 4, "households": 20, "stages
 // budget table, the pool's manifests and a call-chain report.
 pub(super) fn tree(root: &Path) {
     let files: &[(&str, &str)] = &[
-        ("l7r/__init__.py", ""),
-        ("l7r/diagram/__init__.py", "from .geom import area as area\n"),
-        ("l7r/diagram/geom.py", "AREA_UNIT = 1\nclass Shape:\n    edge_count = 4\n    def area(self): pass\ndef area(x):\n    return x\ndef fill_out(): pass\nK = Knob(\"grid_size\", [\"small\", \"big_one\"])\n"),
-        ("l7r/diagram/util.py", "def helper(): pass\nfrom .geom import fill_out as reexported\n"),
-        ("l7r/diagram/shapes/__init__.py", "from .make import make\n"),
-        ("l7r/diagram/shapes/make.py", "def make(): pass\n"),
-        ("l7r/diagram/shapes/deep/__init__.py", ""),
-        ("l7r/diagram/shapes/deep/inner.py", "def deep_fn(): pass\n"),
-        ("l7r/diagram/labels/__init__.py", ""),
+        ("map-data/__init__.py", "from .geom import area as area\n"),
+        ("map-data/geom.py", "AREA_UNIT = 1\nclass Shape:\n    edge_count = 4\n    def area(self): pass\ndef area(x):\n    return x\ndef fill_out(): pass\nK = Knob(\"grid_size\", [\"small\", \"big_one\"])\n"),
+        ("map-data/util.py", "def helper(): pass\nfrom .geom import fill_out as reexported\n"),
+        ("map-data/shapes/__init__.py", "from .make import make\n"),
+        ("map-data/shapes/make.py", "def make(): pass\n"),
+        ("map-data/shapes/deep/__init__.py", ""),
+        ("map-data/shapes/deep/inner.py", "def deep_fn(): pass\n"),
+        ("map-data/labels/__init__.py", ""),
         (
-            "l7r/diagram/labels/placer.py",
+            "map-data/labels/placer.py",
             "from l7r.diagram.geom import area, Shape\nfrom l7r.diagram import util as u2\nfrom .. import shapes\nimport l7r.diagram.util as u\nfrom l7r.diagram.util import reexported\nfrom l7r.diagram.shapes import deep_fn\nfrom ......x import y\nCOUNTER = \"write@field_ink\"\nclass Placer:\n    def run(self, s):\n        area(1)\n        u.helper()\n        u2.helper()\n        shapes.make()\n        self.mixin_method()\n        s.other_mixin()\n        self.run()\n        reexported()\n        deep_fn()\n        [].append(1)\n",
         ),
         (
-            "l7r/diagram/labels/broken_seed.py",
+            "map-data/labels/broken_seed.py",
             "COUNTER = \"call@broken\"\nfrom l7r.diagram.geom import nowhere\nimport l7r.diagram.util as uu\nimport l7r.diagram.util\nfrom l7r.diagram.missingmod import q\nfrom l7r.diagram.cyc_a import loop\nfrom l7r.diagram.shapes import absent\nnowhere()\nuu.gone()\nq()\nloop()\nabsent()\n",
         ),
-        ("l7r/diagram/cyc_a.py", "from l7r.diagram.cyc_b import loop\n"),
-        ("l7r/diagram/cyc_b.py", "from l7r.diagram.cyc_a import loop\n"),
-        ("l7r/diagram/labels/bad.py", "def (:\n"),
-        ("l7r/diagram/settlement/__init__.py", ""),
-        ("l7r/diagram/settlement/mixins.py", "class M:\n    def mixin_method(self): pass\n    def other_mixin(self): pass\n"),
-        ("l7r/diagram/hamletgen/__init__.py", ""),
-        ("l7r/diagram/hamletgen/top.py", "def stage_top(s):\n    pass\n"),
-        ("l7r/diagram/hamletgen/water/__init__.py", ""),
-        ("l7r/diagram/hamletgen/water/plan.py", "def stage_water(s):\n    pass\n"),
-        ("l7r/diagram/hamletgen/water/other.py", "x = 1\n"),
+        ("map-data/cyc_a.py", "from l7r.diagram.cyc_b import loop\n"),
+        ("map-data/cyc_b.py", "from l7r.diagram.cyc_a import loop\n"),
+        ("map-data/labels/bad.py", "def (:\n"),
+        ("map-data/settlement/__init__.py", ""),
+        ("map-data/settlement/mixins.py", "class M:\n    def mixin_method(self): pass\n    def other_mixin(self): pass\n"),
+        ("map-data/hamletgen/__init__.py", ""),
+        ("map-data/hamletgen/top.py", "def stage_top(s):\n    pass\n"),
+        ("map-data/hamletgen/water/__init__.py", ""),
+        ("map-data/hamletgen/water/plan.py", "def stage_water(s):\n    pass\n"),
+        ("map-data/hamletgen/water/other.py", "x = 1\n"),
         ("rust/phases/src/lib.rs", "pub mod hem;\n"),
         ("rust/phases/src/hem.rs", "pub fn stage_hem() { crate::course::drawn(); crate::water::flow(); crate::nothing::x(); }\nfn blocked() {}\n"),
         ("rust/phases/src/course.rs", "pub fn drawn() {}\n"),
@@ -289,11 +288,11 @@ fn a_derivation_holding_todays_code_is_refused() {
     let d = scratch("wbb-forbidden");
     tree(&d);
     let refused = |add: &str| budget(&d, &(BASE.to_owned() + add));
-    let fence = refused("```python\nx = 1\n```\n12 ops\nsee l7r/diagram/x.py\n");
+    let fence = refused("```python\nx = 1\n```\n12 ops\nsee map-data/x.py\n");
     assert_eq!(fence.code, 1);
     assert_eq!(
         fence.stderr,
-        "work-budget-bundle: REFUSED - a MODE BUDGET bundle holds no code and no counts of today's code:\n  a fenced block of Python - today's code: ````python`\n  a path under l7r/ - today's code: `l7r/diagram/x.py`\n  a figure tagged as a current count (calls or ops beside a number): `12 ops`\n"
+        "work-budget-bundle: REFUSED - a MODE BUDGET bundle holds no code and no counts of today's code:\n  a fenced block of Python - today's code: ````python`\n  a path under map-data/ - today's code: `map-data/x.py`\n  a figure tagged as a current count (calls or ops beside a number): `12 ops`\n"
     );
     let names =
         refused("it calls `fill_out` and Shape.area, `labels/placer`, AREA_UNIT, edge_count\n");
@@ -335,7 +334,7 @@ fn a_derivation_holding_todays_code_is_refused() {
     // a directory named `.json` among the manifests is an error
     assert_eq!(refused("").code, 1,);
     std::fs::remove_dir_all(d.join("pool/hamlets/one/dir.json")).unwrap();
-    put(&d, "l7r/z.py", b"\xff");
+    put(&d, "map-data/z.py", b"\xff");
     // so is a source that is not UTF-8
     assert_eq!(refused("").code, 1,);
 }
@@ -348,7 +347,7 @@ fn a_derivation_in_plain_words_passes_and_one_naming_the_code_is_refused() {
     tree(&d);
     put(
         &d,
-        "l7r/diagram/record.py",
+        "map-data/record.py",
         "research = 1\nquestions = 2\ndef write(page): pass\ndef leader_score(): pass\nclass ObstacleIndex:\n    pass\n"
             .as_bytes(),
     );
@@ -378,10 +377,10 @@ fn a_derivation_in_plain_words_passes_and_one_naming_the_code_is_refused() {
         .stderr
         .contains("today's code's names (1): leader_score - write"));
     // a path into the code is not a repository path: every one of its names counts
-    let module = budget(&d, &(BASE.to_owned() + "see `diagram/record`\n"));
+    let module = budget(&d, &(BASE.to_owned() + "see `labels/record`\n"));
     assert!(module
         .stderr
-        .contains("today's code's names (2): diagram, record - write"));
+        .contains("today's code's names (2): labels, record - write"));
 }
 
 // A building-map derivation bundles in the pool sheets' form, and a stage of the roll's table cannot take that form to leave its
@@ -521,12 +520,12 @@ fn an_audit_bundles_the_stage_its_counters_and_its_calls() {
     let manifest = std::fs::read_to_string(out.join("MANIFEST.md")).unwrap();
     assert!(manifest.contains("(`/` as `__`): rust__phases__src__hem.rs, rust__phases__src__course.rs, rust__phases__src__water__mod.rs, "), "{manifest}");
     for name in [
-        "l7r__diagram__labels__placer.py",
-        "l7r__diagram__util.py",
-        "l7r__diagram__shapes__make.py",
-        "l7r__diagram__shapes__deep__inner.py",
-        "l7r__diagram__settlement__mixins.py",
-        "l7r__diagram__geom.py",
+        "map-data__labels__placer.py",
+        "map-data__util.py",
+        "map-data__shapes__make.py",
+        "map-data__shapes__deep__inner.py",
+        "map-data__settlement__mixins.py",
+        "map-data__geom.py",
     ] {
         assert!(out.join("code").join(name).is_file(), "{name}: {manifest}");
     }
@@ -578,16 +577,16 @@ fn an_audit_bundles_the_stage_its_counters_and_its_calls() {
     }
     assert_eq!(
         run(&d, &["audit", "field"]).stderr,
-        "work-budget-bundle: the stage's code calls what no module under l7r/ defines - the audit could not read it:\n  absent (from l7r.diagram.shapes, called in l7r/diagram/labels/broken_seed.py)\n  l7r.diagram.util.gone (called in l7r/diagram/labels/broken_seed.py)\n  loop (from l7r.diagram.cyc_a, called in l7r/diagram/labels/broken_seed.py)\n  nowhere (from l7r.diagram.geom, called in l7r/diagram/labels/broken_seed.py)\n  q (from l7r.diagram.missingmod, called in l7r/diagram/labels/broken_seed.py)\n"
+        "work-budget-bundle: the stage's code calls what no module under map-data/ defines - the audit could not read it:\n  absent (from l7r.diagram.shapes, called in map-data/labels/broken_seed.py)\n  l7r.diagram.util.gone (called in map-data/labels/broken_seed.py)\n  loop (from l7r.diagram.cyc_a, called in map-data/labels/broken_seed.py)\n  nowhere (from l7r.diagram.geom, called in map-data/labels/broken_seed.py)\n  q (from l7r.diagram.missingmod, called in map-data/labels/broken_seed.py)\n"
     );
     assert_eq!(
         run(&d, &["audit", "nosuch"]).stderr,
-        "work-budget-bundle: no `stage_nosuch` under rust or l7r/diagram/hamletgen\n"
+        "work-budget-bundle: no `stage_nosuch` under rust or map-data/hamletgen\n"
     );
     std::fs::remove_file(d.join("rust/phases/src/sink.rs")).unwrap();
     rekey(&d);
     assert_eq!(run(&d, &["audit", "sink"]).code, 0);
-    std::fs::remove_dir_all(d.join("l7r/diagram/hamletgen")).unwrap();
+    std::fs::remove_dir_all(d.join("map-data/hamletgen")).unwrap();
     // no hamlet package, no Python stage
     assert_eq!(run(&d, &["audit", "top"]).code, 2,);
 }
@@ -785,11 +784,11 @@ fn an_audit_answers_for_a_source_it_cannot_parse_or_follow() {
         &[
             ("rust/phases/src/z.rs", "\u{ff}", 0),
             (
-                "l7r/diagram/labels/bad.py",
+                "map-data/labels/bad.py",
                 "COUNTER = \"write@field_ink\"\ndef (:\n",
                 1,
             ),
-            ("l7r/diagram/settlement/bad.py", "def (:\n", 1),
+            ("map-data/settlement/bad.py", "def (:\n", 1),
             (
                 "rust/phases/src/sink/stage.rs",
                 "pub(crate) fn stage_sink() { crate::field::x(); crate::course::y(); }\n",
@@ -809,15 +808,15 @@ fn an_audit_fails_on_a_source_that_is_no_utf8_or_a_budget_or_rubric_it_cannot_re
     assert_eq!(run(&d, &["audit", "hem"]).code, 1,);
     std::fs::remove_file(d.join("rust/phases/src/z.rs")).unwrap();
     rekey(&d);
-    put(&d, "l7r/diagram/hamletgen/z.py", b"\xff");
+    put(&d, "map-data/hamletgen/z.py", b"\xff");
     // a hamlet source that is no UTF-8
     assert_eq!(run(&d, &["audit", "top"]).code, 1,);
-    std::fs::remove_file(d.join("l7r/diagram/hamletgen/z.py")).unwrap();
+    std::fs::remove_file(d.join("map-data/hamletgen/z.py")).unwrap();
     assert_eq!(run(&d, &["audit", "hem", "--budget", "nope.json"]).code, 1);
     std::fs::remove_file(d.join("docs/process/work-budget-rubric.md")).unwrap();
     assert_eq!(run(&d, &["audit", "hem"]).code, 1);
     std::fs::remove_dir_all(d.join("rust")).unwrap();
-    std::fs::remove_dir_all(d.join("l7r/diagram/settlement")).unwrap();
+    std::fs::remove_dir_all(d.join("map-data/settlement")).unwrap();
     put(&d, "docs/process/work-budget-rubric.md", b"r");
     rekey(&d);
     assert_eq!(run(&d, &["audit", "top"]).code, 0);
@@ -831,9 +830,9 @@ fn the_old_code_is_the_python_the_stage_reads() {
     // the modules defining what the stage's counters name, its Rust among them
     assert_eq!(
         got.stdout,
-        "[\"l7r/diagram/geom.py\", \"rust/phases/src/hem.rs\", \"l7r/diagram/labels/placer.py\"]\n"
+        "[\"map-data/geom.py\", \"rust/phases/src/hem.rs\", \"map-data/labels/placer.py\"]\n"
     );
-    assert_eq!(run(&d, &["--sources", "water"]).stdout, "[\"l7r/diagram/hamletgen/water/__init__.py\", \"l7r/diagram/hamletgen/water/other.py\", \"l7r/diagram/hamletgen/water/plan.py\"]\n");
+    assert_eq!(run(&d, &["--sources", "water"]).stdout, "[\"map-data/hamletgen/water/__init__.py\", \"map-data/hamletgen/water/other.py\", \"map-data/hamletgen/water/plan.py\"]\n");
     put(
         &d,
         ".tooling/logs/work-budget/20261109T000000Z-z.json",
@@ -855,7 +854,7 @@ fn the_old_code_is_the_python_the_stage_reads() {
     std::fs::remove_dir_all(d.join(".tooling/logs/work-budget")).unwrap();
     assert_eq!(
         run(&d, &["--sources", "top"]).stdout,
-        "[\"l7r/diagram/hamletgen/top.py\"]\n"
+        "[\"map-data/hamletgen/top.py\"]\n"
     );
 }
 

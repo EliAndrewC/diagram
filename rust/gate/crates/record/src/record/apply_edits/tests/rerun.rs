@@ -53,7 +53,7 @@ fn a_re_run_s_wording_edit_on_text_answered_before_is_held_and_listed() {
         "{}",
         said.stdout
     );
-    assert!(said.stdout.starts_with("apply-edits: held EDIT 1 (l7r/diagram/interactive/assets/modals/hamlet/well.md) - modal-form:hamlet/well was answered at this text before (was: 0 findings)"), "{}", said.stdout);
+    assert!(said.stdout.starts_with("apply-edits: held EDIT 1 (map-data/interactive/assets/modals/hamlet/well.md) - modal-form:hamlet/well was answered at this text before (was: 0 findings)"), "{}", said.stdout);
     assert!(
         said.stdout
             .contains("listed, not applied, kept in specs/_unfiled/noted.jsonl (451 T232)"),
@@ -254,12 +254,9 @@ fn a_re_run_s_factual_edit_on_a_research_page_applies() {
 
 // Asserts RECORD_CHECKS_OWED_BY_WORDS.rerun_wording_held.
 #[test]
-fn a_pop_up_s_unit_is_the_same_by_either_path() {
-    let new = l7r_text::map_data::other(WELL).unwrap();
-    for path in [WELL, new.as_str()] {
-        assert_eq!(
-            super::super::rerun::unit_of(path).as_deref(),
-            Some("hamlet/well")
-        );
-    }
+fn a_pop_up_s_unit_is_its_path_among_the_pop_ups() {
+    assert_eq!(
+        super::super::rerun::unit_of(WELL).as_deref(),
+        Some("hamlet/well")
+    );
 }

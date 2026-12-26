@@ -17,7 +17,7 @@
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "measurements/units.py run from the repository root: the measurement units a decision's files name in docs/records/, against those in the decisions' own folders; beside it the folders of docs/, recorded under measurements/results/"
+      "what": "measurements/units.py run from the repository root: each saved measurement with the folder it stands in and the decisions whose files name it; beside it the folders of docs/, recorded under measurements/results/"
     }
   ]
 }

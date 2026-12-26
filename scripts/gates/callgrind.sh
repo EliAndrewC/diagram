@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# TOOL_RECORD: a measurement, not a check; each run is seen in the directory it writes under docs/records/measurements/ (its run.txt)
-# callgrind.sh - `make callgrind CMD="<l7r-gate arguments>" REF=<commit> | BIN=<l7r-gate> [SLUG=] [TOP=40]` (feature 472 T21): runs a gate
+# TOOL_RECORD: a measurement, not a check; each run is seen in the directory it writes with what it was made for (its run.txt)
+# callgrind.sh - `make callgrind CMD="<l7r-gate arguments>" REF=<commit> | BIN=<l7r-gate> FOR=<IDENT, F<n> or S<n>> [SLUG=] [TOP=40]` (feature 472 T21): runs a gate
 # tool under `valgrind --tool=callgrind`, against THIS tree's data, and writes under
-# `docs/records/measurements/<UTC date>/callgrind-<slug>/<short REF, or bin-<digest>>/`: `run.txt` (the program, the command, the total instructions, the exit),
+# `measurements/<UTC date>/callgrind-<slug>/<short REF, or bin-<digest>>/` of what the run is made for (FOR=: a process decision, a feature, or
+# the standalone tasks; `l7r_text::measurements` holds the places): `run.txt` (the program, the command, the total instructions, the exit),
 # `self.txt` and `inclusive.txt` (callgrind_annotate's top TOP functions by their own and their inclusive instructions) and
 # `callgrind.out.gz` (the profile) and `stdout.txt.gz` (the command's output), both gzipped: as text each is past the 1,000-line
 # bar (a task-time report 1,272 lines, 2026-12-01); run.txt carries the output's sha256, so a before and an after compare at once.
@@ -26,6 +27,14 @@ die() { echo "make callgrind: $*" >&2; exit 2; }
 [ -z "${REF:-}" ] || [ -z "${BIN:-}" ] || die 'REF and BIN both - one program a run: the before by REF=, then the after by BIN='
 { command -v valgrind && command -v callgrind_annotate; } >/dev/null || die 'valgrind or callgrind_annotate is not installed: apt-get install valgrind'
 root=$(git rev-parse --show-toplevel) || die 'not inside a git tree'
+# PROCESS: DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision
+case ${FOR:-} in
+  S[0-9]*) home=specs/open/standalone-tasks ;;
+  F[0-9]*) home=$(cd "$root" && find specs/open/features specs/closed/features -maxdepth 1 -name "${FOR#F}-*" 2>/dev/null | head -1) ;;
+  [A-Z]*) home=docs/process/$FOR ;;
+  *) die 'no FOR - what the run is made for, whose measurements/ it is saved in: a process decision (FOR=GATE_TIME_ATTRIBUTED), a feature (FOR=F451) or a standalone task (FOR=S118)' ;;
+esac
+[ -n "$home" ] && [ -d "$root/$home" ] || die "FOR=$FOR names no process decision, feature or standalone task here"
 top=${TOP:-40}  # PROCESS: NONE - how many functions the two lists print
 case $top in ''|*[!0-9]*) die "TOP=$top is no number" ;; esac
 if [ -n "${BIN:-}" ]; then
@@ -37,7 +46,7 @@ else
   bin=$(bash "$root/scripts/hooks/lib/tool-source.sh" kept-at "$root" l7r-gate "$sha") || die "nothing run for REF=$REF (above); it compiles none"
 fi
 slug=${SLUG:-$(printf '%s' "$CMD" | tr -cs 'A-Za-z0-9' '-' | cut -c1-40 | sed 's/^-*//; s/-*$//')}
-out="$root/docs/records/measurements/$(date -u +%F)/callgrind-$slug/$short"
+out="$root/$home/measurements/$(date -u +%F)/callgrind-$slug/$short"
 mkdir -p "$out" || die "cannot make $out"
 echo "make callgrind: running $bin $CMD under callgrind" >&2
 

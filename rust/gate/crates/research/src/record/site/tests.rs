@@ -226,7 +226,7 @@ fn the_site_is_written_whole_and_built_again_only_when_an_input_moved() {
     assert!(out.join(STAMP).is_file() && out.join("all.html").is_file());
     assert!(!rebuild_if_stale(&t, b"code").unwrap());
     assert!(rebuild_if_stale(&t, b"other code").unwrap());
-    std::fs::remove_file(t.join("l7r/diagram/interactive/assets/glossary.json")).unwrap();
+    std::fs::remove_file(t.join("map-data/interactive/assets/glossary.json")).unwrap();
     assert_ne!(fingerprint(&t, b"code"), read_stamp(&out));
     assert_eq!(rebuild_if_stale(&t, b"code").unwrap_err().kind, "OSError");
 }

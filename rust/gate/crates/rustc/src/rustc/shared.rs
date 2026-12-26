@@ -3,7 +3,7 @@
 // staging compiles crates another tree has compiled at the same content. For that build alone, cargo is given a compiler wrapper
 // (`RUSTC_WRAPPER`, sccache, pinned in `scripts/container/sccache.pin`) over one cache for all trees. A build served so took 61% less
 // CPU; one that found nothing, 14% more, which is why no later build has it
-// (`docs/records/measurements/2026-12-25/standalone-s158-shared-cache/results.md`).
+// (`docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s158-shared-cache/results.md`).
 //
 // WHICH BUILD: a wide one (`cargo test --no-run`, `cargo check`) of the first run that makes one since the task took its pool tree, by
 // the registry's `since`. That run writes the `since` to [`MARK`] in the target directory as it ends, so one killed leaves the next
@@ -15,7 +15,7 @@
 // compile of a tree a task holds, not the first build's alone, goes through [`WRAPPER`], which has the compiler write `.` for the tree
 // and `./target` for its target directory. A target directory older than that has its fingerprints taken out once ([`ONE_PATH`]), so
 // that cargo compiles all of it again in place
-// (`docs/records/measurements/2026-12-25/standalone-s1572-shared-cache-misses/results.md`).
+// (`docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-25/standalone-s1572-shared-cache-misses/results.md`).
 //
 // THE COMPILER TOKENS: `SCCACHE_CLIENT_SIDE` compiles in the wrapper cargo started, so a compile is cargo's own descendant, holds the
 // token cargo took for it, names the build's fifo and ends with the build. The server only reads and writes the cache.

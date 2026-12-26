@@ -26,8 +26,10 @@ use l7r_records::features::lookup::{features, At, Which};
 use l7r_records::features::task_file::listed;
 
 mod answers;
+mod change;
 pub use answers::{aims_refusal, refusal};
 pub(super) use answers::{measured, with_later};
+pub use change::CHANGE;
 
 // A list's lighter way for small work: its name, the questions it asks, and whether it asks those the change touches as well, which its
 // filing names.
@@ -148,7 +150,7 @@ pub const AIM: List = List {
     }),
 };
 
-// Every list there is, the aim's first.
+// Every list of a type there is, the aim's first.
 pub fn every() -> impl Iterator<Item = &'static List> {
     std::iter::once(&AIM).chain(&LISTS)
 }
@@ -423,7 +425,7 @@ impl List {
 
     // The block of this list's questions that a task of the types `types` is asked as work of `sorts`, or of the sort those types show, `{T}`
     // for its id; with no sort, every question, each with the sorts that are asked it. `trial`: each answer has a place for the trial's note,
-    // but for the aim's, which the trial does not count.
+    // but for the aim's and the process change's, which the trial does not count.
     //
     // # Errors
     // The page that cannot be read, or whose table lacks the column the types show.
@@ -433,7 +435,7 @@ impl List {
         (types, sorts): (&str, &[&str]),
         trial: bool,
     ) -> Result<String, String> {
-        let trial = trial && self.of != AIM.of;
+        let trial = trial && ![AIM.of, CHANGE.of].contains(&self.of);
         let page = self.read(root)?;
         let shown = self.shown.as_ref();
         let shown = shown.map(|s| if has(types, s.by) { s.with } else { s.without });
@@ -504,11 +506,11 @@ fn titled(line: &str) -> Option<usize> {
     line.split_once(". **")?.0.parse().ok()
 }
 
-// Is `line` the heading of a list's block?
+// Is `line` the heading of a list's block, the process change's among them?
 fn headed(line: &str) -> bool {
     line.starts_with('#')
         && line.contains(" Questions: ")
-        && line.contains("(docs/process/question-lists/")
+        && (line.contains("(docs/process/question-lists/") || line.contains(CHANGE.page))
 }
 
 // Is `block` one of `task`'s lists as it was filed: no place filled, and nothing written beside them?
@@ -549,7 +551,8 @@ pub(super) fn shown(root: &Path, text: &str) -> String {
         out += line;
         if line.starts_with('#') {
             let of = |l: &&List| headed(line) && line.contains(&format!("({})", l.page));
-            page = every().find(|l| of(&l)).and_then(|l| l.read(root).ok());
+            let mut all = every().chain([&CHANGE]);
+            page = all.find(|l| of(l)).and_then(|l| l.read(root).ok());
         }
         let asked = page.as_ref().zip(titled(line));
         if let Some(q) = asked.and_then(|(p, n)| p.questions.iter().find(|q| q.n == n)) {
@@ -559,9 +562,14 @@ pub(super) fn shown(root: &Path, text: &str) -> String {
     out
 }
 
-// Does `section` hold a list's block?
-pub(super) fn held(section: &str) -> bool {
+// Does `section` hold a list's block, the process change's among them?
+pub(super) fn holds_any(section: &str) -> bool {
     section.lines().any(headed)
+}
+
+// Does `section` hold a list's block that its reviewer judges?
+pub(super) fn held(section: &str) -> bool {
+    (section.lines()).any(|l| headed(l) && !l.contains(CHANGE.page))
 }
 
 // `section` with the lists' own words and the trial's notes blanked, every answer left where it stands: what the plan lint reads, since a

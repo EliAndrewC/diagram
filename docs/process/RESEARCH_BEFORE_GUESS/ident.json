@@ -1,0 +1,31 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "The research is searched before a guess is drawn or the GM is asked, and an unsearched choice says it is one",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a guess drawn on a map that a later search shows wrong, or a question put to the GM that a search would have settled"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "item 3 of docs/process/approach-checklist.md"
+    },
+    {
+      "kind": "tool",
+      "what": "make research-backlog lists every choice drawn unsearched"
+    },
+    {
+      "kind": "tool",
+      "what": ".claude/agents/impl-drift.md reports an UNRESEARCHED claim its page answers"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the items of the record's drawing pages labeled a guess and those labeled unresearched, counted by the command in a run's commands.txt"
+    }
+  ]
+}

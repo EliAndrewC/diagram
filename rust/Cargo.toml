@@ -125,7 +125,7 @@ case_sensitive_file_extension_comparisons = "allow"
 # signature edit of `l7r_shared` no faster (477 T661,
 # `docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/rust-opt-level-0/results.md`). Its
 # cost: the tests that are their own code's compute, `l7r_shared`'s and `l7r_guard`'s, about 2-3x (477 T655,
-# `docs/records/measurements/2026-12-16/rust-compile-time/results.md`). The map crates, measured in neither trial, stay at 2.
+# `docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/rust-compile-time/results.md`). The map crates, measured in neither trial, stay at 2.
 [profile.dev]
 opt-level = 0
 # PROCESS: RUST_BUILD_SETTINGS.no_debug_info

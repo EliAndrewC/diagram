@@ -32,7 +32,7 @@
 - **Rejected**: backed out: neither half of the trial's falsifier fired. The gate builds ran 171 s of cargo each, under the 213, and waited
   a mean 14 s for a place against 131 in the same hours the day before. The builds they passed waited at most 178 s more in all, and
   those beside them ran 0.98 times as long as beside another tool's build (0.81 to 1.20)
-  (`docs/records/measurements/2026-12-25/499-t72-gate-first-day/results.md`).
+  (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/499-t72-gate-first-day/results.md`).
 - **Taken**: `gate_build_first`, no longer on trial. It covers the whole `l7r-gate` alone: the area programs built from 2026-12-21 to
   2026-12-24 went in line, and a builder's tree has built one since.
 - **Reopens**: over a day, the waits left to the builds passed adding up to more than the gate builds' own waits fall short of the other
@@ -43,7 +43,7 @@
 - **Weighed**: builders' runs level with promotion's, or lowered to a niceness of 10; and, once measured, 10 kept or backed out. It landed
   at 10: the 5 in 501 T40's line is a slip, as its results file says.
 - **Rejected**: backed out: at like load promotion's builds ran 35% faster and the builders' 4% slower, both ranges wide (501 T40,
-  `docs/records/measurements/2026-12-24/501-t40-builder-nice/results.md`).
+  `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-24/501-t40-builder-nice/results.md`).
 - **Taken**: `builders_yield_cpu`.
 - **Reopens**: promotion's builds no faster against the builders' at like load over a day, or the builders' build seconds rising by more
   than promotion's fall. 522 T48 measures it as it tries 15 and takes out the lever that does nothing.
@@ -82,7 +82,7 @@
   builders"), and on 2026-12-23 to going up a little at a time from eight.
 - **Rejected**: twelve: with eight builders compiles took about twice as long, at a load of 44 on 22 cores
   (`docs/process/audits/build-slot/part-8.md`). 501 T18 also found less memory room in the hours with more places
-  (`docs/records/measurements/2026-12-23/501-t18-third-slot/results.md`). No record says when the count went back.
+  (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-23/501-t18-third-slot/results.md`). No record says when the count went back.
 - **Rejected**: ten: set that evening, and put back within four hours, when the memory guard killed promotion's runner (commit 65de7902f4).
 - **Taken**: eight, `one_pool`. It was lowered for some hours at a time, after further kills or while the disk stalled, to six, five and four,
   and once to two, where the build of a hand-in's own fix waited for a place, critical or not (commits f88e1d975e, 1691311f02). It was
@@ -159,7 +159,7 @@
 - **Rejected**: the place past the count alone, the refresh growing as before: it is left empty when memory is short.
 - **Taken**: `critical_first`, no build growing by the two places; and `idle_critical_place_lent`, a lent place 1 back before other builds'
   wants once a critical build stands on place 0; and `extra_short_place`, a critical build's first too, for the batch that finds both held.
-- **Measurements**: `docs/records/measurements/2026-12-25/standalone-s1716-critical-places/results.md`. The cost, a refresh on seven places and not
+- **Measurements**: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/standalone-s1716-critical-places/results.md`. The cost, a refresh on seven places and not
   eight, is reckoned at 7 minutes a day at most.
 - **Reopens**: a day in which promotion's checks still wait 40 minutes or more for a place (GUESS, half of this day's), looked at on
   2026-12-27; or refreshes taking a seventh longer.
@@ -173,7 +173,7 @@
   earlier form of the tried build).
 - **Rejected**: an ordinary run's lints on one place too: they stand in the short builds' lane, two wide, and would keep others out of it.
 - **Taken**: `one_wait_a_run`, over a critical run's lints too. At the most it gives back 18 minutes a day of validation.
-- **Measurements**: `docs/records/measurements/2026-12-25/standalone-s1781-joined-strict-lint/results.md`.
+- **Measurements**: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/standalone-s1781-joined-strict-lint/results.md`.
 - **Reopens**: over validation's first 20 runs once it is back on (a GUESS), the lint still ending after the coverage by a mean 5 minutes or
   more (a GUESS; it was 5.4), or promotion's checks waiting longer for a place while a lint holds one.
 
@@ -186,5 +186,5 @@
 - **Rejected**: running builds reading it again too: they wait for no first place, and give back what they hold as they end.
 - **Taken**: `longest_waiter_first`, a waiter's settings read at each look, its ticket moved to the new count's line
   with its first start kept.
-- **Measurements**: `docs/records/measurements/2026-12-26/standalone-s1276-arrival-order-after/results.md`.
+- **Measurements**: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-26/standalone-s1276-arrival-order-after/results.md`.
 - **Reopens**: a waiter passed by a build begun after it under another count, both on tools that hold this.

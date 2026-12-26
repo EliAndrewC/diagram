@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use super::super::lint::decide_findings;
 use super::super::template::{stub_block, without_stub, TEMPLATE};
 use super::{
-    every, held, lists, shown, trial_wanted, List, AFTER, AFTER_PROMPT, ANSWER, COST, COST_PROMPT,
-    LISTS, PROMPT, TRIAL, TRIAL_PROMPT, TRIAL_TASKS,
+    every, held, lists, shown, trial_wanted, List, AFTER, AFTER_PROMPT, ANSWER, CHANGE, COST,
+    COST_PROMPT, LISTS, PROMPT, TRIAL, TRIAL_PROMPT, TRIAL_TASKS,
 };
 
 pub(in crate::plan) fn root() -> PathBuf {
@@ -29,7 +29,7 @@ pub(in crate::plan) fn block(name: &str, sorts: &[&str]) -> String {
 }
 
 // The numbers of the questions a block holds.
-fn numbers(block: &str) -> Vec<usize> {
+pub(super) fn numbers(block: &str) -> Vec<usize> {
     let lines = block.lines().filter(|l| l.contains(". **"));
     lines
         .filter_map(|l| l.split_once(". **")?.0.parse().ok())
@@ -325,7 +325,7 @@ fn a_list_is_part_of_the_stub_until_a_place_is_filled() {
 fn the_words_of_the_lists_pass_the_plan_lint() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
     let dir = l7r_os::tempdir::TempDir::new("questions-lint");
-    for list in every() {
+    for list in every().chain([&CHANGE]) {
         let filed = list.attached(&root(), ("", &[]), true).unwrap();
         let section = filed
             .replace("{T}", "T07")
@@ -350,7 +350,7 @@ fn the_three_longest_lists_leave_most_of_a_file_for_the_answers() {
     let mut sizes: Vec<usize> = LISTS.iter().map(whole).collect();
     sizes.sort_unstable();
     let three: usize = sizes.iter().rev().take(3).sum();
-    let filed = TEMPLATE.len() + three + whole(of("Aim"));
+    let filed = TEMPLATE.len() + three + whole(of("Aim")) + whole(&CHANGE);
     assert!(filed < 14_000, "{filed} {sizes:?}");
 }
 

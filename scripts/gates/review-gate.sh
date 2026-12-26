@@ -277,7 +277,7 @@ fi
 # GUARD_EDIT_OK: S1819 - THE OWED UNITS ARE ASKED ONCE, each with what it is judged by: a line a unit, its map's kind, the verdict recorded
 # (`none`: no record), the engine key it was recorded at, the sheet's content key now, whether the verdict is carried to that sheet, and
 # the occasion (`rows` in rust/gate/crates/review_owed/src/reviews/prereq/shipping.rs). Asked again for each unit, with several programs
-# started for each, about 60 owed units took most of a 169 s run (docs/records/measurements/2026-12-25/standalone-s1782-first-pass/results.md).
+# started for each, about 60 owed units took most of a 169 s run (specs/open/standalone-tasks/measurements/2026-12-25/standalone-s1782-first-pass/results.md).
 asked --landing --verdicts; owed_rows="$ANSWER"
 # AT RUST-ONLY A HAMLET'S MAP REVIEWS WAIT FOR THE THROW BACK (feature 444 FR-023; the GM 2026-11-07: "You should immediately stop
 # running all of the python map generating code as well"): no hamlet map is rolled through the Python stages while the port switch

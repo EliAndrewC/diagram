@@ -1,0 +1,2 @@
+- The items of the record's drawing pages labeled a guess and those labeled unresearched: a run's `commands.txt`.
+- The bound: the labels of the record's pages alone; claims in the code are not counted.

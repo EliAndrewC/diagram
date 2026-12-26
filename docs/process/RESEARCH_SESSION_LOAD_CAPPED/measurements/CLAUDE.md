@@ -1,0 +1,2 @@
+- The uses of either escape in the committed records: a run's `commands.txt`.
+- The bound: the runner's own log is not committed and is not read.

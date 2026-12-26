@@ -224,7 +224,7 @@ fn every_call_is_recorded_and_the_record_pass_is_kept_one_day() {
     // prose using both of the fixture's terms: the glossary's check refuses a term no page uses
     crate::fixture::put(
         &t,
-        "l7r/diagram/interactive/assets/page-text.json",
+        "map-data/interactive/assets/page-text.json",
         "{\"a\": \"a bund under the ochiba\"}\n",
     );
     // held in memory, the files on disk
@@ -278,16 +278,14 @@ fn every_call_is_recorded_and_the_record_pass_is_kept_one_day() {
     );
 }
 
-// Catches a check of the glossary answered from its last pass over a changed entry, git seeing one link at the inputs' old path.
+// Catches a check of the glossary answered from its last pass over an entry changed since.
 #[test]
-fn an_input_in_the_map_data_s_folder_is_read_at_its_new_place() {
+fn a_changed_input_is_read_by_its_bytes() {
     let d = repo();
     put(&d, "map-data/assets/a.json", "a");
-    std::fs::create_dir_all(d.join("l7r")).unwrap();
-    std::os::unix::fs::symlink("../map-data", d.join("l7r/diagram")).unwrap();
     git(&d, &["add", "-A"]);
     put(&d, "map-data/assets/a.json", "changed");
-    let ids = content_ids(&d, &["l7r/diagram/assets".to_owned()]);
+    let ids = content_ids(&d, &["map-data/assets".to_owned()]);
     let blob = l7r_gate_core::codeid::git_blob_id;
     assert_eq!(ids["map-data/assets/a.json"], blob(b"changed"));
 }

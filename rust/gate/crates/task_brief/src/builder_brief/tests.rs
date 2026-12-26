@@ -379,18 +379,18 @@ fn a_measurement_s_block_changes_no_source_and_names_earlier_scripts() {
     // a measurement changes no source and is told of no test; its section reviewed before it hands in, as the tick asks
     let measured = checked(&dir, &root, &e, &["T01", "9001", "measurement", "2", "6"]);
     assert_eq!(parse(&measured.stdout), Some(marker));
-    assert!(measured.stdout.contains("STOP POINT (measurement, 6 things): change NO source. Write the record (commands, figures, units) in docs/records/measurements/, its path named in docs/process/process-decisions.md or docs/process/audits/ (the push checks), and file each priced lever; then the plan section (the record's figures its Approach; measurement.md's checklist its review) and `make decide`.\nCHECKS: none.\nTOOLS first: `make task-time`, "), "{}", measured.stdout);
+    assert!(measured.stdout.contains("STOP POINT (measurement, 6 things): change NO source. Write the record (commands, figures, units) in its <IDENT>'s/feature's measurements/, named in its history.md or docs/process/audits/ (push-checked), and file each priced lever; then the plan section (the record's figures its Approach; measurement.md's checklist its review) and `make decide`.\nCHECKS: none.\nTOOLS first: `make task-time`, "), "{}", measured.stdout);
     assert!(measured.stdout.contains("earlier scripts for its question: none matched its line. A repeat analysis becomes a `measure` subcommand (rust/gate/crates/measure/), never a copied script.\nMake no advisor (consult) call.\nHAND IN last, the record and checklist written, your one commit: `make builder-done T=T01 F=9001 MSG="), "{}", measured.stdout);
     // the earlier records' scripts for its question, named by the words they share with its line, the block under its cap
     for rel in [
-        "docs/records/measurements/2026-11-28/451-t9999-quoted-path-reader/t9999-misreads-census.py",
-        "docs/records/measurements/2026-11-29/462-t9998-quoted-path-reader/t9998-reader-history.py",
-        "docs/records/measurements/2026-11-27/462-t9997-quoted-path-reader/t9997-reader-report.sh",
+        "docs/process/NO_POLLING/measurements/2026-11-28/451-t9999-quoted-path-reader/t9999-misreads-census.py",
+        "docs/process/NO_POLLING/measurements/2026-11-29/462-t9998-quoted-path-reader/t9998-reader-history.py",
+        "docs/process/NO_POLLING/measurements/2026-11-27/462-t9997-quoted-path-reader/t9997-reader-report.sh",
     ] {
         put(&root, rel, "");
     }
     let named = checked(&dir, &root, &e, &["T01", "9001", "measurement", "", "6"]);
-    let scripts = "earlier scripts for its question: docs/records/measurements/2026-11-28/451-t9999-quoted-path-reader/t9999-misreads-census.py, docs/records/measurements/2026-11-29/462-t9998-quoted-path-reader/t9998-reader-history.py. A repeat";
+    let scripts = "earlier scripts for its question: docs/process/NO_POLLING/measurements/2026-11-28/451-t9999-quoted-path-reader/t9999-misreads-census.py, docs/process/NO_POLLING/measurements/2026-11-29/462-t9998-quoted-path-reader/t9998-reader-history.py. A repeat";
     assert!(named.stdout.contains(scripts), "{}", named.stdout);
     let gone = ["no plan section", "claims-triage", "as if coverage ran"];
     assert!(!gone.iter().any(|w| measured.stdout.contains(w)));
@@ -896,16 +896,16 @@ fn a_red_alone_batch_s_repair_is_lined_and_taken_at_staging() {
     );
 }
 
-// The push refuses a measurement saved under docs/records/measurements/ that no entry of docs/process/process-decisions.md or
+// The push refuses a saved measurement that no entry of a process decision, docs/process/process-decisions.md or
 // docs/process/audits/ names, so a measurement's STOP POINT, and a fix's SHAPE whose line implies one, say where its decision entry
 // goes; a fix whose line measures nothing is not told, and both blocks stay under the cap.
 #[test]
 fn a_measurement_s_block_names_where_its_decision_entry_goes() {
-    let named = "its path named in docs/process/process-decisions.md or docs/process/audits/ (the push checks)";
+    let named = "named in its history.md or docs/process/audits/ (push-checked)";
     let (dir, root) = world("brief-decided");
     let e = env(&dir);
     let measured = checked(&dir, &root, &e, &["T01", "9001", "measurement", "", "2"]);
-    let stop = format!("Write the record (commands, figures, units) in docs/records/measurements/, {named}, and file each priced lever");
+    let stop = format!("Write the record (commands, figures, units) in its <IDENT>'s/feature's measurements/, {named}, and file each priced lever");
     assert!(measured.stdout.contains(&stop), "{}", measured.stdout);
     let fix = checked(&dir, &root, &e, &["T01", "9001", "fix"]);
     assert!(!fix.stdout.contains(named), "{}", fix.stdout);
@@ -923,7 +923,7 @@ fn a_measurement_s_block_names_where_its_decision_entry_goes() {
     let e = env(&dir);
     let r = super::hinted(&words(&["T01", "9001", "fix"]), &root, &e, "", true);
     assert_eq!(r.code, 0, "{}", r.stderr);
-    let shape = format!("\nSHAPE: its line measures first: the record under docs/records/measurements/, {named}; then the fix, its tests run with it.\nMake no advisor");
+    let shape = format!("\nSHAPE: its line measures first: the record in its <IDENT>'s/feature's measurements/, {named}; then the fix, its tests run with it.\nMake no advisor");
     assert!(r.stdout.contains(&shape), "{}", r.stdout);
     assert!(
         !r.stdout.contains(HINT) && !r.stdout.contains(SHAPE),

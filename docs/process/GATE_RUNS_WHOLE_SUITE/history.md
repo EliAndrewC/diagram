@@ -60,7 +60,7 @@
 - **Weighed**: `make builder-checks` running every test of each crate the builder changed, as it had, or only the tests that reach the
   change. The GM asked that a code change not rerun the tests it cannot affect (feature 489's request, 2026-12-18; 489 T70). Whole runs of changed crates had taken builders 4,193 s in 18.3 h; the
   selection was modeled to save 1,219 s of it, and missed no real red among those whose tests were found (489 T70,
-  `docs/records/measurements/2026-12-18/489-t70-own-crate-selection/results.md`).
+  `docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/results.md`).
 - **Taken**: the tests that reach the change, and the crate's declared readers; the whole crate where the change cannot be followed
   (its manifest, `build.rs` or `tests/` changed, or a line the selector cannot name). The correctness tier still runs each changed crate whole
   before `develop` moves. This is the exception `whole_before_gate` makes for a builder's run. 489 T80 did not weigh it against that

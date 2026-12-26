@@ -4,7 +4,7 @@ title: no guard's wait grows with the distance from main or with the URLs of a c
 for: a tool call held for minutes by check-bundle-hooks, record-edit-hooks or blocked-fetch-hooks (502 T40)
 measured: 2026-12-22
 first-audit: the PreToolUse rows at or past 1 s of those three guards in ~/.claude/guard-log/stop-timing.tsv over the first full day of research sessions after 502 T40 landed, against 399 minutes in 19.25 hours of 2026-12-22 (176.8, 106.2 and 116.0)
-measurement: 12 check dispatches at once ended 3.4 to 34.1 s after their start before and 1.7 to 11.4 s after; a command naming 10 URLs took 2.7 to 3.4 s before and under 1 s after (docs/records/measurements/2026-12-22/502-t40-guard-waits/results.md, runs.tsv beside it)
+measurement: 12 check dispatches at once ended 3.4 to 34.1 s after their start before and 1.7 to 11.4 s after; a command naming 10 URLs took 2.7 to 3.4 s before and under 1 s after (F502/measurements/2026-12-22/502-t40-guard-waits/results.md, runs.tsv beside it)
 command: awk -F'\t' '$2=="PreToolUse" && $4>=1 {n[$3]++; s[$3]+=$4} END {for (g in n) print g, n[g], s[g]/60}' ~/.claude/guard-log/stop-timing.tsv
 falsifier: a day of research sessions in which the three guards' rows at or past 1 s sum to more than 60 minutes, or one row past 60 s
 threshold: 60 minutes a day, 60 s a row (GUESS)

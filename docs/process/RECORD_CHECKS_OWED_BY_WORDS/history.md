@@ -180,8 +180,15 @@
 ## The store of the parsed notes, asked again (2026-12-25, 511 T56)
 
 - **Weighed**: the store declined on 2026-12-23, over a working day since: 97 listings on 2026-12-24, median 101 s
-  (`docs/records/measurements/2026-12-25/511-t56-record-owed-day/results.md`).
+  (`docs/process/RECORD_CHECKS_OWED_BY_WORDS/measurements/2026-12-25/511-t56-record-owed-day/results.md`).
 - **Rejected**: the store. The notes parse and the `git log` are 39% to 40% of a usual run's processor time and 9% of a wide one's, not the
   larger part; much of the day's time is the wait for a place.
 - **Taken**: three cheaper changes, filed as S145, S146 and S147.
 - **Reopens**: a median past ten seconds (a GUESS) with those two over half of a run's processor time.
+
+## The boxes of a physical task (2026-12-26, S1900)
+
+- **Weighed**: the boxes left to the workflow's guide, a decision of their own, or a rule here.
+- **Taken**: `task_boxes`, here: they say which checks a piece of research owes, as the rest of this card does. No behavior changes.
+- **Rejected**: their own: a check added to the record would be weighed in both.
+- **Reopens**: a check of the record that a task owes and no box asks.

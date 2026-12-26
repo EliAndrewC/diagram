@@ -1,0 +1,46 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
+    "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
+    "research/CLAUDE.md",
+    "research/editing-the-record.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/RESEARCH_SESSION_LOAD_CAPPED/history.md",
+      "name": "S1900"
+    },
+    {
+      "file": "docs/process/RESEARCH_SESSION_LOAD_CAPPED/ident.json",
+      "name": "rust/gate/crates/pages/src/brief_load.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_SESSION_LOAD_CAPPED/ident.json",
+      "name": "rust/gate/crates/record/src/record/reserve.rs"
+    },
+    {
+      "file": "docs/process/RESEARCH_SESSION_LOAD_CAPPED/measurements/results/2026-12-26T12-50-31Z/commands.txt",
+      "name": "docs/records"
+    }
+  ],
+  "rules": [
+    {
+      "file": "research/CLAUDE.md",
+      "rule": "RESEARCH_SESSION_LOAD_CAPPED.four_questions"
+    },
+    {
+      "file": "research/CLAUDE.md",
+      "rule": "RESEARCH_SESSION_LOAD_CAPPED.ten_keys"
+    },
+    {
+      "file": "research/editing-the-record.md",
+      "rule": "RESEARCH_SESSION_LOAD_CAPPED.four_questions"
+    },
+    {
+      "file": "research/editing-the-record.md",
+      "rule": "RESEARCH_SESSION_LOAD_CAPPED.ten_keys"
+    }
+  ]
+}

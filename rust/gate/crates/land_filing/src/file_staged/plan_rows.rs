@@ -6,6 +6,10 @@
 
 use std::path::Path;
 
+use super::super::branches::STAGING;
+use super::super::must;
+use super::super::process_refs::refreshed;
+
 // The recorded plan reviews' rows no hand-in owns written into `tree`'s ledger; "" where the write ran, else its line; the
 // passes are priced from the transcripts under `home`.
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply
@@ -33,9 +37,14 @@ pub fn written(tree: &Path, home: &str) -> String {
 //
 // A directory [`super::held`] holds back is a stop too, named with what `staging` took of the rest. `staging` has nothing of the held
 // part, and the scratch tree that holds it is removed, so a `None` there would say that the rows were filed and lose them.
+//
+// The lists of the decisions the commit touches are written again first, in a commit atop it: a ledger row may name one.
 // PROCESS: LANDING_WRITES_NO_TRACKED_FILE.landing_tree_put_back
 pub fn file_rows(scratch: &Path, head: &str) -> Result<Option<String>, String> {
-    let (done, _) = super::filed_aside(scratch, head, None, super::Door::Clone)?;
+    must(scratch, &["checkout", "-q", "--detach", head])?;
+    refreshed(scratch, STAGING, "by the landing's filing")?;
+    let head = must(scratch, &["rev-parse", "HEAD"])?;
+    let (done, _) = super::filed_aside(scratch, &head, None, super::Door::Clone)?;
     Ok(match done {
         Err(stop) => Some(stop.said().join("; ")),
         Ok(d) if d.held.is_empty() => None,

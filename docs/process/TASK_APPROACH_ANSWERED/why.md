@@ -2,14 +2,19 @@ Sessions spent hours defending numbers nobody had researched. The rule against i
 arbiter asked it, and he is asked after a cap or a tripwire has fired, when the hours are gone. No check can judge an approach. A refusal
 can make the session ask in time where each constraint comes from, and whether it describes the world there.
 
-- **`one_checklist`: one list serves every plan, since the same questions come up in any feature.** A tree without the file asks
-  nothing: there are no questions to read.
-- **`tooling_asked_less`: tooling work gave eight of the twelve questions nothing to answer.** Of 690 tasks that answered them in December
-  2026, nearly all tooling, 93% said "none" or the like of the search smell, and 97% of each of the items on moving a constant and
-  fitting things into room (measured 2026-12-19). Those are about drawing maps. The four kept ask what any change can get
-  wrong, so what is wrong is owed there whether or not the section writes its line; the question lists of the task's own types ask the
-  rest. Part B was never answered in that time, and proved itself on failing maps in October. A task with no kind tag may be map work,
-  so it is asked everything.
+- **`checklist_by_domain`: most of the questions about drawing a map have no answer for a tool.** Of 690 tasks that answered all twelve in
+  December 2026, nearly all tooling, 93% said "none" or the like of the search smell, and 97% of each of the items on moving a constant
+  and fitting things into room (measured 2026-12-19). The four asked of tooling work ask what any change can get wrong, so what is
+  wrong is owed there whether or not the section writes its line, and none of them may stay at its placeholder. The question lists of
+  the task's own types ask the rest. Part B was never answered in that time, and proved itself on failing maps in October.
+  - A page each, since the tooling page also holds the questions on a process change (`PROCESS_CHANGE_NAMES_ITS_RULE`), which would
+    push one shared page past the size a page may have. The map page keeps its old name, which many documents use.
+- **`no_domain_refused`: a default is a choice nobody made.** The GM, 2026-12-25: "I don't think that there is one default". A task
+  with no domain was asked everything, map questions included, whatever it was about. A tree that holds only the map page, from before
+  there were two, is not asked for a domain.
+- **`finding_takes_domain`: a tool that files has nobody to ask.** The change a finding was made on is known almost always, so it settles
+  the domain. Files of both domains settle nothing, and there the reviewer, who read the change, says which. The old way ended in
+  "tooling" whenever the tool could not tell.
 - **`property_traced`: what the engine does looks like a rule, though it may be a side effect of how the code was written.** Work built on
   one is undone when the property is put right, and a reason thought up for it afterwards passes for research. The commonest sign is an
   extent taken from the canvas: the canvas is no fact about the world, and a thing's extent comes from something on the map. The question

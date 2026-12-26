@@ -89,7 +89,7 @@ pub(crate) fn repo(tag: &str) -> Told {
     told.real_locks();
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
-    commit(&root, "l7r/diagram/m.py", "x = 1\n");
+    commit(&root, "map-data/m.py", "x = 1\n");
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     told
 }

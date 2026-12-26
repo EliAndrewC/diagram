@@ -1,7 +1,9 @@
 // The one walk over several files, on a scratch repository.
 
 use super::touching;
-use crate::record::testkit::{commit, git, held, move_map_data, put, record, WELL};
+use crate::record::testkit::{
+    before_the_move, commit, git, held, move_map_data, put, record, WELL,
+};
 
 fn names(of: &[&str]) -> Vec<String> {
     of.iter().map(|n| (*n).to_owned()).collect()
@@ -51,10 +53,11 @@ fn no_file_asked_walks_nothing() {
 #[test]
 fn a_pop_up_s_history_goes_on_over_the_map_data_s_move() {
     let root = record("history-moved");
-    let base = git(&root, &["rev-parse", "HEAD"]);
+    let first = git(&root, &["rev-parse", "HEAD"]);
+    let base = before_the_move(&root);
     let after = move_map_data(&root);
     let walked = touching(&root, &names(&[WELL]));
     let revs: Vec<&str> = walked.iter().map(|t| t.rev.as_str()).collect();
-    assert_eq!(revs, [after.as_str(), base.as_str()]);
+    assert_eq!(revs, [after.as_str(), base.as_str(), first.as_str()]);
     assert!(walked.iter().all(|t| t.names.contains(WELL)));
 }

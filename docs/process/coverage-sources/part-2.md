@@ -13,8 +13,8 @@ Part 2 of [coverage-sources.md](../coverage-sources.md), which lists every part;
 | `docs/process/audits/check-tier-checks.md:27` | RN-104 |
 | `docs/process/audits/land-tier-checks.md:8` | RN-105 |
 | `docs/process/audits/review-tier.md:24` | RN-106 |
-| `docs/records/measurements/2026-11-27/t536-record-readers/results.md:3` | RN-107 |
-| `docs/records/measurements/2026-12-06/468-t252-partial-rerun/results.md:27` | RN-108 |
+| `docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/results.md:3` | RN-107 |
+| `docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-06/468-t252-partial-rerun/results.md:27` | RN-108 |
 | `docs/gm-rulings.md:176` | RN-109 |
 | `docs/generated/make-targets.html:307` | (d) tier-findings' help text: the reviewer's figures |
 | `docs/process/process-decisions.md:1357` | RN-111 |

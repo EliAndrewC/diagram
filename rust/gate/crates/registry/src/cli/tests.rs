@@ -25,7 +25,7 @@ fn the_dump_reads_both_registries_and_each_map_s_knobs() {
     put(&root, crate::choices::TABLE, "{\"choices\": [{\"key\": \"form\", \"name\": \"How\", \"values\": {\"row\": \"in a row\", \"dot\": \"scattered\"}}]}");
     put(
         &root,
-        "l7r/diagram/interactive/assets/page-text.json",
+        "map-data/interactive/assets/page-text.json",
         "{\"not_highlighted_rulings\": [], \"not_highlighted_overturned\": []}",
     );
     put(&root, crate::about::modal_rel(&crate::kinds::HAMLET_REGISTRY, "byre").as_str(), "About: [form=row] a\n\n[form=dot] b\nGuesses:\n- [form=row] g\nName: Byre\nCovers: c\nSources: s\nEntry: research/questions/x.html [form=row]\nDrawing: research/questions/x.drawing.html [form=dot]\n");

@@ -16,3 +16,10 @@ source agreed.
   the check stops at those three. The two passes are the research doctrine's: a second pass once found readable sources for 90 of 162 notes
   that a first had called absent. A work read links to its page, one not read to its registry entry. An entry with no page says `URL: none`
   and why, and one marked as not read owes no date. An entry for the GM's notes links to them on GitHub.
+- **`read_before_cited`: a summary can say the opposite of what the source found.** Six works once thought missing from the registry stood in it
+  under names nobody would have guessed.
+- **`absence_backs_silence`: "nobody could read it" is no evidence for what it says.** That the second pass had a tool the first lacked is
+  checked by nobody.
+- **`grounds_closed_list`: a hard question could otherwise be renamed a decision**, and the count of what is still to be searched would flatter us.
+- **`exact_page_linked`: some scans lose words that the picture of the page shows.** The exact page is first put on the work's entry, so the two
+  still agree.

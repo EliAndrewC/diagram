@@ -10,7 +10,7 @@
 //   and a close-out's fix round.
 // - NO MEMORY LINE: a held builder itself adds little, while the memory in use can rise by gigabytes in the minutes after a reading, so
 //   no line on an instant reading bounds a handout. Its compiles wait on the build slots instead
-//   (`docs/records/measurements/2026-12-16/477-t621-compile-memory/results.md`).
+//   (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/results.md`).
 // - NO BASE: a handout at `develop` merges nothing of main, so no pair of tips refuses one.
 
 pub mod idle;

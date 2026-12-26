@@ -23,9 +23,9 @@ fn hold(tree: &std::path::Path, key: &str, on: &[&str]) {
 fn the_engine_s_module_names_are_read_from_the_tree() {
     let dir = held_repo("modules");
     let tree = root_of(&dir);
-    put(&tree, "l7r/diagram/knots.py", "");
-    put(&tree, "l7r/diagram/__init__.py", "");
-    put(&tree, "l7r/diagram/sub/__init__.py", "");
+    put(&tree, "map-data/knots.py", "");
+    put(&tree, "map-data/__init__.py", "");
+    put(&tree, "map-data/ways/__init__.py", "");
     put(&tree, "pool/hamlet.gen.py", "");
     put(&tree, "pool/abc.py", "");
     put(&tree, "rust/phases/src/seats.rs", "");
@@ -33,13 +33,10 @@ fn the_engine_s_module_names_are_read_from_the_tree() {
     put(&tree, "rust/phases/src/main.rs", "");
     put(&tree, "rust/x/mod.rs", "");
     put(&tree, "rust/.rs", "");
-    std::os::unix::fs::symlink(tree.join("l7r/diagram"), tree.join("l7r/linked")).unwrap();
+    std::os::unix::fs::symlink(tree.join("map-data"), tree.join("map-data/linked")).unwrap();
     let names = engine_modules(&tree);
     let listed: Vec<&str> = names.iter().map(String::as_str).collect();
-    assert_eq!(
-        listed,
-        vec!["diagram", "hamlet", "knots", "linked", "seats"]
-    );
+    assert_eq!(listed, vec!["hamlet", "knots", "linked", "seats", "ways"]);
 }
 
 #[test]
@@ -59,14 +56,14 @@ fn a_task_s_lines_are_its_line_and_the_indented_lines_under_it() {
 fn an_engine_task_is_one_not_sure_to_be_outside_the_engine() {
     let dir = held_repo("engine");
     let tree = root_of(&dir);
-    put(&tree, "l7r/diagram/knots.py", "");
+    put(&tree, "map-data/knots.py", "");
     let d = tree.join("specs/open/features/9001-x");
     let engine = |tasks: &str, section: Option<&str>| {
         put(&d, "tasks.md", tasks);
         is_engine_task(&tree, &d, "T01", section).unwrap()
     };
     assert!(engine("- [ ] T02 x\n", None), "a task not found is unsure");
-    assert!(engine("- [ ] T01 edit l7r/diagram/x.py\n", None));
+    assert!(engine("- [ ] T01 edit map-data/x.py\n", None));
     assert!(engine("- [ ] T01 edit scripts/x for knots\n", None));
     assert!(engine(
         "- [ ] T01 edit scripts/x\n  research: physical\n",
@@ -91,7 +88,7 @@ fn a_held_feature_refuses_an_engine_task_and_admits_another_with_a_reason() {
     put(
         &d,
         "tasks.md",
-        "- [ ] T01 edit scripts/x\n- [ ] T02 edit l7r/y\n",
+        "- [ ] T01 edit scripts/x\n- [ ] T02 edit map-data/y\n",
     );
     put(
         &d,

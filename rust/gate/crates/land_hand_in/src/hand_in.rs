@@ -965,7 +965,7 @@ pub(super) mod plan;
 mod procedure;
 mod process_exits;
 mod record;
-use record::{record_refusal, RECORDS};
+use record::record_refusal;
 mod onto_staging;
 pub use onto_staging::{asked as onto_staging_asked, crates_of};
 mod own_check;

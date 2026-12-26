@@ -24,7 +24,7 @@ pub const GAP: u64 = 10;
 // The prefix's minimum width.
 pub const DIGITS: usize = 4;
 // Where `base` is, from the tree's root.
-pub const HERE: &str = "l7r/diagram/interactive";
+pub const HERE: &str = l7r_text::map_data_path!("interactive");
 static NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d{4,})-(.+)\.json\n?\z"));
 
 fn refused(message: impl Into<String>) -> Error {
@@ -292,10 +292,10 @@ pub fn variant_index(terms: &[Map<String, Value>]) -> Result<String> {
         .concat())
 }
 
-// Beside the derived script the record's pages load: `research/assets/glossary-variants.txt`, three levels above `base`.
+// Beside the derived script the record's pages load: `research/assets/glossary-variants.txt`, two levels above `base`.
 #[must_use]
 pub fn index_path(base: &Path) -> PathBuf {
-    normpath(&base.join("../../../research/assets/glossary-variants.txt"))
+    normpath(&base.join("../../research/assets/glossary-variants.txt"))
 }
 
 // Write the variant index; 1 if it changed, 0 if it was already right.

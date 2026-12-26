@@ -521,7 +521,7 @@ fn where_(root: &Path, trigger: &str) -> String {
             .map_or_else(String::new, |p| p.to_string_lossy().into_owned());
     }
     if let Some(m) = caps(&MODAL, trigger) {
-        return format!("l7r/diagram/interactive/assets/modals/{}.md", m[1]);
+        return format!("map-data/interactive/assets/modals/{}.md", m[1]);
     }
     trigger
         .strip_prefix("reversal:")

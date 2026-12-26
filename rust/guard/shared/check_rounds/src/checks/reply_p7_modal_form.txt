@@ -9,7 +9,7 @@ modal-form: barracks - 2 findings (0 FIX, 2 NOTE)
 This is a later round, so I judged only the two pairs changed since round 2. Round 2's APPLIED M16 fix still holds: "one row has earth walls as it stands today".
 
 NOTE M2 - The changed sentence now runs "A country jin'ya's rows could be thatched, as Sayama's were, and so was a foot soldiers' row built in 1842, and a gate rowhouse tiled". After "and so was ...", the short "and a gate rowhouse tiled" can be read as part of the "so was" clause. Putting the verb back makes it read as its own clause. The held wording, which runs up to "built in 1842,", stays as it is.
-EDIT l7r/diagram/interactive/assets/modals/sheet/barracks.md
+EDIT map-data/interactive/assets/modals/sheet/barracks.md
 <<<
 and a gate rowhouse tiled; one row has earth walls as it stands today
 ===
@@ -31,7 +31,7 @@ modal-form: karo's house - 3 findings (2 FIX, 1 NOTE)
 The prepass's 361 words are within the band. This is a building (M5). Its look and its size are each said plainly to be unrecorded, and the size is a guess bullet, so M5 and M8 pass.
 
 FIX M2 - The first paragraph never says what the thing on the map is. It opens "The karo, the 'house elder', was a lord's chief retainer". It then gives the Rokugan staff list and the Saigo family's 38-room mansion. A reader who stops there pictures a daimyo's karo mansion, not the small house or long-house bay on the plan. Naming the house in the opening clause fixes this without adding a fact.
-EDIT l7r/diagram/interactive/assets/modals/sheet/karo-s-house.md
+EDIT map-data/interactive/assets/modals/sheet/karo-s-house.md
 <<<
 About: The karo, the "house elder", was a lord's chief retainer.
 ===
@@ -39,7 +39,7 @@ About: The karo's house was the home of the karo, the "house elder", a lord's ch
 >>>
 
 FIX M18 - "(koya)" is a Japanese term the reader never meets again, and "small houses" already says what it is. "nagaya" stays, because the sibling pop-ups and the References use it.
-EDIT l7r/diagram/interactive/assets/modals/sheet/karo-s-house.md
+EDIT map-data/interactive/assets/modals/sheet/karo-s-house.md
 <<<
 inside the compound's walls, in small houses (koya) and long-houses (nagaya),
 ===

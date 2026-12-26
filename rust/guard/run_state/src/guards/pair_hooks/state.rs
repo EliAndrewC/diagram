@@ -207,7 +207,7 @@ pub fn log_bypass(clone: &Path, why: &str, what: &str, at: SystemTime) {
     let _ = std::fs::write(dir.join(name), dumps(&rec, 2));
 }
 
-// The working tree's engine key, or "": the cached key while no `.py` under `l7r/` or `pool/` is newer than it, else `make engine-key
+// The working tree's engine key, or "": the cached key while no `.py` under `map-data/` or `pool/` is newer than it, else `make engine-key
 // REF=worktree` asked and its answer kept. Asked only on the branches that read it, since it can start `make`.
 #[must_use]
 pub fn engine_key(clone: &Path) -> String {
@@ -219,8 +219,9 @@ pub fn engine_key(clone: &Path) -> String {
     let kept = std::fs::read_to_string(&cache).unwrap_or_default();
     let stamp = std::fs::metadata(&cache).and_then(|m| m.modified()).ok();
     if !kept.is_empty()
-        && stamp
-            .is_some_and(|t| !newer_py(&clone.join("l7r"), t) && !newer_py(&clone.join("pool"), t))
+        && stamp.is_some_and(|t| {
+            !newer_py(&clone.join(l7r_text::map_data::DIR), t) && !newer_py(&clone.join("pool"), t)
+        })
     {
         return kept.trim_end_matches('\n').to_owned();
     }

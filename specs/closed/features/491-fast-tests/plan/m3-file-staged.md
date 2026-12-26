@@ -32,7 +32,7 @@ at 100 ms or more take 130.1 s serial: the top-level `tests` 15 tests 27.2 s, `t
 ## The order inside it
 
 The top-level `tests` first, then `tests::coverage` (its two slowest, 10.2 s and 7.1 s, observed 2026-12-16, method:
-`grep -F file_staged::tests::coverage:: docs/records/measurements/2026-12-16/test-speed/tests-over-100ms.tsv | cut -f3 | sort -rn | head -2`,
+`grep -F file_staged::tests::coverage:: F491/measurements/2026-12-16/test-speed/tests-over-100ms.tsv | cut -f3 | sort -rn | head -2`,
 judge the notes and ledger on the commit `staging` would take - the judge's verdict an input on the description), `tests::refs`,
 `tests::committed`, `tests::replay`, `held`, the rest.
 

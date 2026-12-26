@@ -1,4 +1,4 @@
-// The page's content in `l7r/diagram/interactive/assets/*.json`: the prose a reader sees stands there and not in code, outside the paths
+// The page's content in `map-data/interactive/assets/*.json`: the prose a reader sees stands there and not in code, outside the paths
 // the engine key is made of (`rust/gate/crates/tree/src/delta.rs`), so that a change of its wording does not count as a change of the
 // engine. The loader has no schema on purpose: it refuses a file that is not JSON, and what the file must hold is for its reader to check.
 
@@ -9,7 +9,7 @@ use serde_json::Value;
 use crate::{Error, Result};
 
 // Where the assets are, from the tree's root.
-pub const ASSETS: &str = "l7r/diagram/interactive/assets";
+pub const ASSETS: &str = l7r_text::map_data_path!("interactive/assets");
 
 // The parsed JSON of `<tree>/<ASSETS>/<name>`.
 //

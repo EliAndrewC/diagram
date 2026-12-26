@@ -48,13 +48,17 @@ cat > "$TMP/bin/valgrind" <<'EOF'
 for a; do shift; case $a in --callgrind-out-file=*) printf 'summary: 42\n' > "${a#*=}" ;; --*) ;; *) exec "$a" "$@" ;; esac; done
 EOF
 printf '#!/usr/bin/env bash\necho annotated\n' > "$TMP/bin/callgrind_annotate"; chmod +x "$TMP/bin/"*
-grind() { (cd "$M" && env PATH="$TMP/bin:$PATH" CMD="measure x" SLUG=s "$@" bash scripts/gates/callgrind.sh 2>&1); }
-day=$(date -u +%F)
+grind() { (cd "$M" && env PATH="$TMP/bin:$PATH" CMD="measure x" SLUG=s FOR=A_DECISION "$@" bash scripts/gates/callgrind.sh 2>&1); }
+day=$(date -u +%F); mkdir -p "$M/docs/process/A_DECISION" "$M/specs/closed/features/451-x" "$M/specs/open/standalone-tasks"
 out=$(grind REF="$comment")
 is "REF=: the kept build of it is run" "ref: $comment|instructions (Ir): 42" "$(sed -n 1p <<< "${out#*callgrind$'\n'}")|$(grep '^instructions' <<< "$out")"
-is "...and its output kept" "l7r-gate $one measure x" "$(zcat "$M/docs/records/measurements/$day/callgrind-s/${comment:0:10}/stdout.txt.gz")"
+is "...and its output kept" "l7r-gate $one measure x" "$(zcat "$M/docs/process/A_DECISION/measurements/$day/callgrind-s/${comment:0:10}/stdout.txt.gz")"
 printf '#!/usr/bin/env bash\necho "after $*"\n' > "$TMP/after"; chmod +x "$TMP/after"; d=bin-$(sha256sum < "$TMP/after" | cut -c1-10)
-is "BIN=: that program, under its digest" "binary: $TMP/after|after measure x" "$(grind BIN="$TMP/after" | grep '^binary')|$(zcat "$M/docs/records/measurements/$day/callgrind-s/$d/stdout.txt.gz")"
+is "BIN=: that program, under its digest" "binary: $TMP/after|after measure x" "$(grind BIN="$TMP/after" | grep '^binary')|$(zcat "$M/docs/process/A_DECISION/measurements/$day/callgrind-s/$d/stdout.txt.gz")"
+grind BIN="$TMP/after" FOR=F451 > /dev/null; grind BIN="$TMP/after" FOR=S9 > /dev/null
+is "FOR= a feature or a standalone task: saved there" "run.txt run.txt" "$(cd "$M" && for h in closed/features/451-x open/standalone-tasks; do basename "specs/$h/measurements/$day/callgrind-s/$d/run.txt"; [ -f "specs/$h/measurements/$day/callgrind-s/$d/run.txt" ] || echo missing; done | xargs)"
+is "no FOR=: refused" 1 "$(grind BIN="$TMP/after" FOR= | grep -c 'no FOR - ')"
+is "FOR= that names nothing: refused" 2 "$( (grind BIN="$TMP/after" FOR=F452; grind BIN="$TMP/after" FOR=GONE) | grep -c 'names no process decision')"
 is "a commit with no build kept: stopped, the nearest named" 2 "$(grind REF="$other" | grep -c "the nearest kept is ${last:0:10}\|nothing run for REF=$other (above); it compiles none")"
 is "...exit 2" 2 "$(grind REF="$other" > /dev/null; echo $?)"
 is "neither: refused" 1 "$(grind | grep -c 'no REF and no BIN')"

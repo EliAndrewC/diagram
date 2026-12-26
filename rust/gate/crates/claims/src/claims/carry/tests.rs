@@ -240,9 +240,9 @@ fn a_comment_or_an_added_module_is_engine_code_and_a_python_file_is_not() {
         "{\"claims\": {\"state\": \"clean\"}}",
     );
     assert!(!touches_engine(&root));
-    put(&root, "l7r/diagram/added.py", "x = 1\n");
+    put(&root, "map-data/added.py", "x = 1\n");
     assert!(!touches_engine(&root));
-    std::fs::remove_file(root.join("l7r/diagram/added.py")).unwrap();
+    std::fs::remove_file(root.join("map-data/added.py")).unwrap();
     // a comment alone is engine code: the delta is judged by its paths, not by what changed in them
     put(
         &root,

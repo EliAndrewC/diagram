@@ -1,0 +1,26 @@
+{
+  "label": "GUESS",
+  "summary": "A research session takes a few questions and ends, and the next starts fresh from a written brief",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a write session whose context grew past that of the sessions the caps were set by"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/pages/src/brief_load.rs refuses a brief of more than four questions"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/record/src/record/reserve.rs refuses a write session's eleventh key"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the uses of either escape in the committed records, counted by the command in a run's commands.txt"
+    }
+  ]
+}

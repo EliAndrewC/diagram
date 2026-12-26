@@ -572,6 +572,7 @@ fn red_exit_note(section: &str) -> String {
 mod asks;
 mod cap;
 pub mod carried;
+mod change;
 mod checked;
 mod checklist;
 pub mod close_out;

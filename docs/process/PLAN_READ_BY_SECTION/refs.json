@@ -53,6 +53,8 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-119.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PLAN_READ_BY_SECTION.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/FEATURE_TASK_CAP/history.md",
@@ -68,12 +70,10 @@
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/citation-trials/523-T78.md",
     "docs/process/claims-index.json",
+    "docs/process/coverage-sources/part-1.md",
+    "docs/process/coverage-sources/part-2.md",
+    "docs/process/coverage.jsonl",
     "docs/process/process-decisions/part-7.md",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-24/citation-trials/PLAN_READ_BY_SECTION.md",
     "docs/records/review-ledger/2026-12-129.md",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/show.rs",
@@ -103,14 +103,6 @@
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
       "name": "docs/process/PLAN_REVIEWED_BEFORE_TICK"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
-      "name": "docs/records/measurements/2026-11-27/t536-record-readers/results.md"
-    },
-    {
-      "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
-      "name": "docs/records/measurements/2026-12-26/s1519-archive-index-conflicts/results.md"
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/history.md",
@@ -667,6 +659,362 @@
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/plan-reads/results.md",
       "name": "451 T499"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/results.md",
+      "name": "451 T536"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/results.md",
+      "name": "451 T537"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/results.md",
+      "name": "462 T543"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/results.md",
+      "name": "462 T544"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/results.md",
+      "name": "462 T545"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/results.md",
+      "name": "462 T547"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-bench-main.rs",
+      "name": "451 T536"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-builder-reads.py",
+      "name": "451 T499"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-builder-reads.py",
+      "name": "451 T536"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-counts.py",
+      "name": "451 T536"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readcount.c",
+      "name": "451 T536"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers-run.py",
+      "name": "451 T536"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.py",
+      "name": "451 T536"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "research/size-limits.json"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/arbiter/src/arbiter.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/arbiter/src/arbiter/bundle/reviews.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/arbiter/src/arbiter/bundle/sections.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/archive/src/ops/find.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/checks/src/checks/question_size.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/checks/src/checks/question_size/limits.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/checks/src/checks/research_pointers.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/checks/src/checks/spec_lint.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/claims/src/claims/carry.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/claims/src/claims/grammar.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/claims/src/claims/impl_check.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/claims/src/claims/ports/rebuilt.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/claims/src/claims/report.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/cohort/src/cohort.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/cohort/src/cohort/seeds.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/core/src/build.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/measure/src/measure/audit/runs.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/measure/src/preflight.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/owed/src/record/leaves.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/owed/src/record/owed/answers.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/owed/src/record/translation.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/plan/src/plan.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/plan/src/plan/approach.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/plan/src/plan/bundle.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/plan/src/plan/inside.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/plan/src/plan/lint.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/plan/src/plan/lint/deferral.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/plan/src/plan/record.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/plan/src/plan/show.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/plan/src/plan/status.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/plan/src/plan/task.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/record/src/record/apply_edits.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/record/src/record/apply_edits/round.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/record/src/record/fragment_move.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/record/src/record/stale_terms.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/registry/src/open_questions.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/research/src/source_pages.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/reviews/src/reviews/gm_review.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/rustc/src/rustc/alive.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/rustc/src/rustc/runlock.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/tree/src/exempt.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/trials/src/measure/budget_change.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "rust/gate/crates/trials/src/record/agent_census.rs"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/t536-readers.txt",
+      "name": "449 T142"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "477 T706"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "489 T99"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "490 T94"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "491 T58"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "491 T69"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "491 T75"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "495 T80"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "496 T18"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "498 T04"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "500 T11"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "500 T99"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "502 T28"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "502 T40"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "502 T86"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "503 T27"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "503 T31"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "503 T50"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "524 T76"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "528 T06"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "528 T07"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "528 T11"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "528 T13"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "528 T37"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "528 T50"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "528 T51"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "528 T57"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "528 T67"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/count.txt",
+      "name": "528 T74"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/results.md",
+      "name": "S1519"
+    },
+    {
+      "file": "docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/results.md",
+      "name": "498 T13"
     },
     {
       "file": "docs/process/PLAN_READ_BY_SECTION/measurements/CLAUDE.md",

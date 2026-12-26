@@ -22,7 +22,7 @@ use crate::tick::text::lstrip;
 use crate::tick::Raise;
 
 // `rust/` is there for the rebuilt phases' crates.
-static ENGINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w/.-])(?:l7r|pool|rust)/"));
+static ENGINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w/.-])(?:map-data|pool|rust)/"));
 static OUTSIDE: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?<![\w/.-])(?:scripts|tests|research|docs|specs|dev|\.claude)/|\bMakefile\b")
 });
@@ -49,7 +49,7 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-// Every engine module's name, longer than three characters: the stems of `l7r/**/*.py` and `pool/**/*.py` (a `.gen` suffix dropped),
+// Every engine module's name, longer than three characters: the stems of `map-data/**/*.py` and `pool/**/*.py` (a `.gen` suffix dropped),
 // packages included and `__init__` not; and the stems of `rust/**/*.rs`, `lib`, `mod` and `main` not. They are read under the gate's own
 // tree.
 fn engine_modules(tree: &Path) -> BTreeSet<String> {
@@ -65,7 +65,7 @@ fn engine_modules(tree: &Path) -> BTreeSet<String> {
             n.ends_with(ext) && n.len() > ext.len()
         })
     };
-    for top in ["l7r", "pool"] {
+    for top in [l7r_text::map_data::DIR, "pool"] {
         let mut all = Vec::new();
         walk(&tree.join(top), &mut all);
         for p in all.iter().filter(|p| ends(p, ".py")) {
@@ -74,7 +74,7 @@ fn engine_modules(tree: &Path) -> BTreeSet<String> {
                 names.insert(s.strip_suffix(".gen").unwrap_or(&s).to_owned());
             }
         }
-        if top == "l7r" {
+        if top == l7r_text::map_data::DIR {
             names.extend(
                 all.iter()
                     .filter(|p| p.is_dir() && p.join("__init__.py").is_file())

@@ -33,7 +33,8 @@ A rule's line is `` - `<name>` (checked|judged): `` its text, then its source in
   scenario 4).
 - `rule_names` (checked): the card's rules are list lines `` - `<name>`: ``, the name lowercase letters, digits and underscores
   opening with a letter, unique within the decision, none lettered; outside the directory a rule is `<IDENT>.<rule>`, inside it
-  bare, and each `<IDENT>.<rule>` names a rule of the card (US6 scenarios 5 to 7).
+  bare, and each `<IDENT>.<rule>` names a rule of the card (US6 scenarios 5 to 7),
+  save in `claims-index.json`, whose rows are recorded verdicts and keep the name they judged.
 - `no_clone_words` (checked): no "clone" in the card, in `why.md`, in `measurements/CLAUDE.md`, or in `history.md`'s Taken and
   Reopens bullets; a Weighed or Rejected bullet or a run's line keeps its date's term (US6 scenario 8, US7 scenario 5).
 - `escapes_backticked` (checked): an escape token, `[A-Z][A-Z0-9_]*_OK`, is written in backticks as the literal the guard matches
@@ -110,7 +111,7 @@ of run 3's 103 fell on text there from the start).
   none does). It ends as a third run does, whatever its number: its new ground is fixed once, the rest goes to the arbiter, and no
   run follows. WHY: 5 of the 12 findings of a later check of `BUILDER_TREES_FROM_POOL` stood in text its close-out wrote after
   its last run (495 T22; measured 2026-12-19,
-  `docs/records/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md`, section 6).
+  `docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/CONFLICT_MARKERS_NEVER_STAGED.md`, section 6).
 
 ## The conversion's source notes
 

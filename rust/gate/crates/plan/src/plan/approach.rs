@@ -20,7 +20,10 @@ use l7r_text::layout;
 
 // The name each run is recorded under in the `usage_log`, for `make tool-yield`.
 pub(super) const USAGE_LOG_TOOL: &str = "approach_gate";
-const DEFAULT: &str = "docs/process/approach-checklist.md";
+// The two checklists, by the domain a task's kind tag names. Neither stands in for the other: a task that names no domain is refused
+// ([`no_domain`]).
+const MAP: &str = "docs/process/approach-checklist.md";
+const TOOLING: &str = "docs/process/tooling-checklist.md";
 const OWED: &str = "approach-owed.json";
 const RULED_PREFIXES: [&str; 2] = ["hour:", "red-gate@"];
 // Why an owed block goes beside its task's other sections: one appended at the plan's end can stop a carry on a commit's parent, which no
@@ -38,9 +41,9 @@ static NEXT_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,4}\s"));
 // A checklist item marked asked where written: owed only by a section that writes its line, so that a new item does not refuse the sections
 // written before it.
 static ASKED: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(\d+)\.\s.*\(asked where written\)"));
-// A checklist item a tooling task is asked too; the rest are map work's alone.
-static TOOLING: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(\d+)\.\s.*\(tooling too\)"));
-static WRITTEN: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(\d+)\.(.*)$"));
+// An item as a section writes it: its number, and its answer to the next item, heading or blank line.
+static WRITTEN: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?m)^(\d+)\.(.*(?:\n(?!\d+\.\s|#|[ \t]*$).*)*)"));
 static BOLD_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"\A\s*\*\*[^*]*\*\*"));
 
 fn heads(part: &str) -> &str {
@@ -83,10 +86,20 @@ fn minute_of(utc: &str) -> String {
     format!("{}Z", utc.chars().take(16).collect::<String>())
 }
 
-// The checklist every plan's tasks are worked under; None in a tree without it.
-// PROCESS: TASK_APPROACH_ANSWERED.one_checklist
-pub(super) fn checklist(root: &Path) -> Option<PathBuf> {
-    Some(root.join(DEFAULT)).filter(|p| p.is_file())
+// The checklist a task of the domain `domain` is worked under; None in a tree without it. A tree that holds the map page alone, one from
+// before there were two, has that one to give.
+// PROCESS: TASK_APPROACH_ANSWERED.checklist_by_domain
+pub(super) fn checklist(root: &Path, domain: Option<&str>) -> Option<PathBuf> {
+    let there = |page: &str| Some(root.join(page)).filter(|p| p.is_file());
+    let own = domain.filter(|d| *d == "tooling").and(there(TOOLING));
+    own.or_else(|| there(MAP))
+}
+
+// Why `task`, whose line names no domain, is held where both checklists stand, or None.
+// PROCESS: TASK_APPROACH_ANSWERED.no_domain_refused
+fn no_domain(root: &Path, task: &str) -> Option<String> {
+    let both = [MAP, TOOLING].iter().all(|page| root.join(page).is_file());
+    both.then(|| format!("{task} names no domain, so no checklist is its own and none is taken by default - write `kind: <kind>/map` in its file's header for work on the maps ({MAP}), or `kind: <kind>/tooling` for work on how we build them ({TOOLING}), then answer that one's part A"))
 }
 
 fn numbers(text: &str) -> Vec<u32> {
@@ -108,39 +121,37 @@ fn part_items(list: &str, part: &str) -> Vec<u32> {
     numbers(part_text(list, part))
 }
 
-// Whether the task whose line is `line` is tooling work by its kind tag (`[kind: <kind>/tooling]`): it is asked the checklist's `(tooling
-// too)` items alone and never part B. A task with no line or no tag that reads is asked every item, as map work is.
-// PROCESS: TASK_APPROACH_ANSWERED.tooling_asked_less
-#[must_use]
-pub fn tooling_line(line: &str) -> bool {
-    matches!(l7r_os::change_kind::of(line), Some(Ok(t)) if t.domain == "tooling")
+// The domain the kind tag of a task's line names, `map` or `tooling`; None where it has no tag that reads.
+fn domain_in(line: &str) -> Option<&'static str> {
+    l7r_os::change_kind::of(line)?.ok().map(|t| t.domain)
 }
 
-// [`tooling_line`] of `task` of the feature at `dir`, open or closed.
-fn tooling(root: &Path, dir: &Path, task: &str) -> bool {
+// Whether the task whose line is `line` is tooling work by its kind tag (`[kind: <kind>/tooling]`), which never owes a part B.
+// PROCESS: TASK_APPROACH_ANSWERED.checklist_by_domain
+#[must_use]
+pub fn tooling_line(line: &str) -> bool {
+    domain_in(line) == Some("tooling")
+}
+
+// [`domain_in`] the line of `task` of the feature at `dir`, open or closed.
+fn domain_of(root: &Path, dir: &Path, task: &str) -> Option<&'static str> {
     let open = format!("- [ ] {task} ");
     let tasks = super::once::tasks(dir);
     if let Some(line) = tasks.lines().find(|l| l.starts_with(&open)) {
-        return tooling_line(line);
+        return domain_in(line);
     }
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     l7r_gate_core::change_kind::lines(root, &name)
         .get(&l7r_records::features::tasks::id_key(task))
-        .is_some_and(|line| tooling_line(line))
+        .and_then(|line| domain_in(line))
 }
 
-// [`split_items`] as a task is asked them: a tooling task owes those the checklist marks `(tooling too)`, whether or not its section
-// writes them, and any other task what [`split_items`] says. A checklist that marks none asks every task alike.
-// PROCESS: TASK_APPROACH_ANSWERED.tooling_asked_less
+// [`split_items`] as a task is asked them. A tooling task is asked few, so each of them left at its placeholder is unanswered too.
+// PROCESS: TASK_APPROACH_ANSWERED.checklist_by_domain
 fn asked_items(list: &str, part: &str, tooling: bool) -> (Vec<u32>, Vec<u32>) {
     let (owed, asked) = split_items(list, part);
-    let marked: Vec<u32> = TOOLING
-        .captures_iter(part_text(list, part))
-        .map_while(Result::ok)
-        .map(|c| c[1].parse().unwrap_or(0))
-        .collect();
-    if tooling && !marked.is_empty() {
-        (marked, asked)
+    if tooling {
+        (owed.clone(), [owed, asked].concat())
     } else {
         (owed, asked)
     }
@@ -161,8 +172,8 @@ fn split_items(list: &str, part: &str) -> (Vec<u32>, Vec<u32>) {
     (owed, asked)
 }
 
-// The asked-where-written items a section writes but leaves empty: nothing after the number and its bold heading, or only a
-// `<...>` placeholder.
+// Those of `asked` a section writes but leaves empty: nothing after the number and its bold heading, on its line or those under it, or
+// only a `<...>` placeholder.
 // PROCESS: TASK_APPROACH_ANSWERED.asked_where_written
 fn left_empty(body: &str, asked: &[u32]) -> Vec<u32> {
     WRITTEN
@@ -335,7 +346,7 @@ pub(super) fn owe(
 // Record that each of `tasks` owes `part` after `trigger`; the message naming the one block that answers for them all - a bundle heading,
 // `### T1, T2 part B (<UTC>)`, which [`task_blocks`] reads as each task's - or "" where none owes it: `tasks` is empty, or `part` is
 // B and all of them are tooling work.
-// PROCESS: TASK_APPROACH_ANSWERED.tooling_asked_less
+// PROCESS: TASK_APPROACH_ANSWERED.checklist_by_domain
 // PROCESS: TASK_APPROACH_ANSWERED.trigger_answered
 fn owe_all(
     root: &Path,
@@ -348,7 +359,7 @@ fn owe_all(
     let home = super::task::feature_home(root, feature);
     let owing: Vec<String> = tasks
         .iter()
-        .filter(|t| part != "B" || !tooling(root, &root.join(&home), t))
+        .filter(|t| part != "B" || domain_of(root, &root.join(&home), t) != Some("tooling"))
         .cloned()
         .collect();
     let tasks = owing.as_slice();
@@ -440,7 +451,8 @@ pub(super) fn refusal_of(
     part_a: bool,
 ) -> Option<String> {
     let text = super::once::text(&spec_dir.join("plan.md"));
-    let path = checklist(root)?;
+    let domain = domain_of(root, spec_dir, task);
+    let path = checklist(root, domain)?;
     if let Some(ahead) = future_refusal(&text, None, &|t| t == task || Some(t) == host) {
         return Some(ahead);
     }
@@ -451,8 +463,11 @@ pub(super) fn refusal_of(
     let done = super::once::plan_done(spec_dir);
     let both = format!("{text}\n{done}");
     let whose = Whose { task, host };
-    let tooling = tooling(root, spec_dir, task);
+    let tooling = domain == Some("tooling");
     if part_a {
+        if let Some(why) = no_domain(root, task).filter(|_| domain.is_none()) {
+            return Some(why);
+        }
         let part_a_text = if host.is_some() { &both } else { &text };
         if let Some(why) = part_a_refusal(part_a_text, &lines, (whose, tooling), &name) {
             return Some(why);
@@ -463,7 +478,7 @@ pub(super) fn refusal_of(
             continue;
         }
         // a part B charged before a tooling task was asked none
-        // PROCESS: TASK_APPROACH_ANSWERED.tooling_asked_less
+        // PROCESS: TASK_APPROACH_ANSWERED.checklist_by_domain
         if tooling && row["part"] != "A" {
             continue;
         }
@@ -585,7 +600,7 @@ fn flight(root: &Path) -> Option<(PathBuf, String, Vec<String>)> {
     let dir = dir.filter(|d| {
         !task.is_empty()
             && l7r_records::features::spec_dir::has_plan(d)
-            && checklist(root).is_some()
+            && checklist(root, None).is_some()
     })?;
     let name = dir
         .file_name()
@@ -651,7 +666,7 @@ pub(super) fn ruled_for(
     if !trigger.starts_with("red-gate@") || tasks.is_empty() {
         return ruled(root, trigger, now);
     }
-    checklist(root)?;
+    checklist(root, None)?;
     let listed = super::once::tasks(home);
     let own: Vec<String> = tasks
         .iter()

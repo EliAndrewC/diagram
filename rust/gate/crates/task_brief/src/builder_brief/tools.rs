@@ -1,9 +1,11 @@
 // A measurement brief's TOOLS line: the measure subcommands a measurement starts from, and the earlier records' scripts whose names
-// share a word with the task's line, so that a repeat analysis is run or promoted and not written again. The scripts saved under
-// `docs/records/measurements/` are many, and a builder who is not pointed at one derives anew what it already computes.
+// share a word with the task's line, so that a repeat analysis is run or promoted and not written again. The scripts saved with
+// measurements are many, and a builder who is not pointed at one derives anew what it already computes.
 
 use std::collections::BTreeSet;
 use std::path::Path;
+
+use l7r_text::measurements;
 
 // The measure subcommands a measurement of the session's own time and load starts from, as the line names them.
 pub const TOOLS: &str = "`make task-time`, `make measure-compare A= B=`, `make census SECONDS=` (run_in_background), `make sampler-report`, `make tier-counts`, `make where-time F=`";
@@ -41,12 +43,11 @@ fn words(text: &str) -> BTreeSet<String> {
         .collect()
 }
 
-// The scripts of `docs/records/measurements/<date>/<record>/` under `clone` (`.py`, `.sh`) whose record or file name shares a word with
-// `lines`, the most shared first, then the newest record, at most [`MOST`].
+// The scripts of the measurements saved under `clone` (`.py`, `.sh`, directly in a measurement's folder, `<date>/<record>/`) whose record or
+// file name shares a word with `lines`, the most shared first, then the newest record, at most [`MOST`].
 #[must_use]
 pub fn earlier(clone: &Path, lines: &[String]) -> Vec<String> {
     let asked = words(&lines.join(" "));
-    let base = clone.join("docs/records/measurements");
     let list = |p: &Path| -> Vec<std::path::PathBuf> {
         let mut v: Vec<_> = std::fs::read_dir(p)
             .into_iter()
@@ -57,8 +58,15 @@ pub fn earlier(clone: &Path, lines: &[String]) -> Vec<String> {
         v.sort();
         v
     };
-    let mut found: Vec<(usize, String)> = Vec::new();
-    for day in list(&base) {
+    let mut found: Vec<(usize, String, String)> = Vec::new();
+    let homes = [
+        "docs/process",
+        "specs/open/features",
+        "specs/closed/features",
+    ];
+    let mut homes: Vec<_> = homes.iter().flat_map(|d| list(&clone.join(d))).collect();
+    homes.push(clone.join("specs/open/standalone-tasks"));
+    for day in homes.iter().flat_map(|h| list(&h.join("measurements"))) {
         for record in list(&day).into_iter().filter(|p| p.is_dir()) {
             for file in list(&record) {
                 let script = file.extension().is_some_and(|x| x == "py" || x == "sh");
@@ -78,14 +86,15 @@ pub fn earlier(clone: &Path, lines: &[String]) -> Vec<String> {
                 ));
                 let shared = named.intersection(&asked).count();
                 if script && shared > 0 {
-                    found.push((shared, rel));
+                    let dated = measurements::unit(&rel).map_or_else(String::new, |u| u.dated);
+                    found.push((shared, dated, rel));
                 }
             }
         }
     }
-    // the most shared first, then the newest record (its path's date) first
-    found.sort_by(|a, b| b.0.cmp(&a.0).then(b.1.cmp(&a.1)));
-    found.into_iter().take(MOST).map(|(_, p)| p).collect()
+    // the most shared first, then the newest record first, by its date and not by the folder it stands in
+    found.sort_by(|a, b| b.cmp(a));
+    found.into_iter().take(MOST).map(|(_, _, p)| p).collect()
 }
 
 // The line, for a measurement brief over `clone` whose tasks' lines are `lines`.
@@ -113,26 +122,26 @@ mod tests {
             std::fs::create_dir_all(p.parent().unwrap()).unwrap();
             std::fs::write(p, "").unwrap();
         };
-        put("docs/records/measurements/2026-11-28/451-t9-quoted/t9-reader.py");
-        put("docs/records/measurements/2026-11-29/462-t3-quoted/count.sh");
-        put("docs/records/measurements/2026-11-27/462-t4-quoted/count.sh");
-        put("docs/records/measurements/2026-11-26/462-t5-quoted/old.py");
-        put("docs/records/measurements/2026-11-29/462-t3-quoted/quoted.txt");
-        put("docs/records/measurements/2026-11-29/other/unrelated.py");
-        put("docs/records/measurements/2026-11-29/loose-quoted.py");
+        put("docs/process/NO_POLLING/measurements/2026-11-28/451-t9-quoted/t9-reader.py");
+        put("specs/closed/features/462-x/measurements/2026-11-29/462-t3-quoted/count.sh");
+        put("specs/open/standalone-tasks/measurements/2026-11-27/462-t4-quoted/count.sh");
+        put("specs/open/features/451-x/measurements/2026-11-26/462-t5-quoted/old.py");
+        put("specs/closed/features/462-x/measurements/2026-11-29/462-t3-quoted/quoted.txt");
+        put("specs/open/standalone-tasks/measurements/2026-11-29/other/unrelated.py");
+        put("specs/open/standalone-tasks/measurements/2026-11-29/loose-quoted.py");
         let lines = ["the reader misreads a quoted path, measured".to_owned()];
         let got = earlier(&root, &lines);
         assert_eq!(
             got,
             [
-                "docs/records/measurements/2026-11-28/451-t9-quoted/t9-reader.py",
-                "docs/records/measurements/2026-11-29/462-t3-quoted/count.sh",
+                "docs/process/NO_POLLING/measurements/2026-11-28/451-t9-quoted/t9-reader.py",
+                "specs/closed/features/462-x/measurements/2026-11-29/462-t3-quoted/count.sh",
             ]
         );
         let said = line(&root, &lines);
         let opens = said.starts_with("TOOLS first: `make task-time`, `make measure-compare A= B=`");
         assert!(opens, "{said}");
-        assert!(said.contains("earlier scripts for its question: docs/records/measurements/2026-11-28/451-t9-quoted/t9-reader.py, "), "{said}");
+        assert!(said.contains("earlier scripts for its question: docs/process/NO_POLLING/measurements/2026-11-28/451-t9-quoted/t9-reader.py, "), "{said}");
         let none = line(&root, &["a new question".to_owned()]);
         let unmatched =
             none.contains("earlier scripts for its question: none matched its line. A repeat");

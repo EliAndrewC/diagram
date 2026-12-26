@@ -131,10 +131,12 @@
     }
   ],
   "named_by": [
+    ".settings/switches.json",
     ".tooling/logs/review-ledger/2026-12-118.md",
     ".tooling/logs/review-ledger/2026-12-147.md",
     ".tooling/logs/review-ledger/2026-12-149.md",
     ".tooling/logs/review-ledger/2026-12-150.md",
+    "docs/generated/make-targets.html",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/refs.json",
     "docs/process/BUILDER_MEMORY_WARNED/history.md",
@@ -144,13 +146,21 @@
     "docs/process/BUILDER_TREES_FROM_POOL/ident.json",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/why.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MEASURED_MAX_BUILDERS.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/COMPILER_PLACES_SHARED/CLAUDE.md",
     "docs/process/COMPILER_PLACES_SHARED/history.md",
+    "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-30/build-slots/results.md",
+    "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/results.md",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
     "docs/process/CONCERN_NEEDS_OWN_IDENT/why.md",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
+    "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
+    "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
+    "docs/process/FIXUP_MERGED_BY_ITS_BUILDER/refs.json",
     "docs/process/LANE_HOLD_RELEASED/history.md",
     "docs/process/LANE_HOLD_RELEASED/refs.json",
     "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/CLAUDE.md",
@@ -172,22 +182,22 @@
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/CLAUDE.md",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/why.md",
+    "docs/process/audits/build-slot.md",
     "docs/process/audits/builder-count-auto/part-1.md",
+    "docs/process/audits/builder-count-auto/part-2.md",
     "docs/process/audits/builder-count.md",
     "docs/process/audits/citation-trials/523-T08.md",
+    "docs/process/audits/memory-sampler.md",
+    "docs/process/audits/parallel-builder-count.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
+    "docs/process/process-decisions/part-10.md",
+    "docs/process/process-decisions/part-2.md",
+    "docs/process/process-decisions/part-4.md",
+    "docs/process/process-decisions/part-5.md",
+    "docs/process/process-decisions/part-6.md",
+    "docs/process/process-decisions/part-8.md",
     "docs/process/process-idents/part-1.md",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
-    "docs/records/measurements/2026-12-19/497-t42-validation-repair-return/replay.out",
-    "docs/records/measurements/2026-12-19/497-t42-validation-repair-return/stopped.jsonl",
-    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
-    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
-    "docs/records/measurements/2026-12-24/citation-trials/MEASURED_MAX_BUILDERS.md",
     "docs/records/review-ledger/2026-12-129.md",
     "docs/records/review-ledger/2026-12-147.md",
     "docs/records/review-ledger/2026-12-148.md",
@@ -224,6 +234,7 @@
     "rust/guard/shared/queue/src/handout/idle/tests.rs",
     "rust/guard/shared/queue/src/handout/tests.rs",
     "rust/guard/shared/text/src/builder_pool.rs",
+    "scripts/make/measure.mk",
     "scripts/make/switches.mk"
   ],
   "names": [
@@ -458,6 +469,22 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
       "name": "rust/guard/shared/text/src/builder_pool.rs"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-26/builder-count/m1-results.md",
+      "name": "451 T245"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-26/builder-count/m1-results.md",
+      "name": "451 T250"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-26/builder-count/slot-coincide.py",
+      "name": "451 T274"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-26/builder-count/slot-coincide.py",
+      "name": "451 T284"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-28/t35-builders/results.md",
@@ -768,6 +795,362 @@
       "name": "451 T532"
     },
     {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t40-mem-peaks/peaks.py",
+      "name": "470 T38"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t40-mem-peaks/peaks.py",
+      "name": "470 T40"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t40-mem-peaks/results.md",
+      "name": "461 T249"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t40-mem-peaks/results.md",
+      "name": "470 T38"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t40-mem-peaks/results.md",
+      "name": "470 T40"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t65-slot-line/bycount.py",
+      "name": "470 T65"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t65-slot-line/mem.py",
+      "name": "470 T65"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t65-slot-line/replay.py",
+      "name": "S0"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t65-slot-line/replay.py",
+      "name": "470 T40"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t65-slot-line/replay.py",
+      "name": "470 T62"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t65-slot-line/replay.py",
+      "name": "470 T65"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t65-slot-line/results.md",
+      "name": "470 T40"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t65-slot-line/results.md",
+      "name": "470 T45"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t65-slot-line/results.md",
+      "name": "470 T48"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t65-slot-line/results.md",
+      "name": "470 T62"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t65-slot-line/results.md",
+      "name": "470 T65"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t66-held-vs-count/replay.py",
+      "name": "470 T66"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t66-held-vs-count/results.md",
+      "name": "470 T66"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t69-refuse-frac/price.py",
+      "name": "470 T38"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t69-refuse-frac/price.py",
+      "name": "470 T40"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t69-refuse-frac/price.py",
+      "name": "470 T48"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t69-refuse-frac/price.py",
+      "name": "470 T69"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t69-refuse-frac/results.md",
+      "name": "470 T25"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t69-refuse-frac/results.md",
+      "name": "470 T40"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t69-refuse-frac/results.md",
+      "name": "470 T48"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t69-refuse-frac/results.md",
+      "name": "470 T69"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-03/470-t82-refuse-frac-reread/results.md",
+      "name": "470 T69"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-03/470-t82-refuse-frac-reread/results.md",
+      "name": "470 T76"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-03/470-t82-refuse-frac-reread/results.md",
+      "name": "470 T82"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/io.py",
+      "name": "470 T118"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "463 T149"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "463 T150"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "463 T151"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "463 T154"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "463 T156"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "468 T129"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "468 T130"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "468 T131"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "468 T138"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "468 T144"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "468 T145"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "468 T146"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "468 T151"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "468 T152"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "468 T153"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "468 T155"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "470 T91"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "470 T92"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "470 T93"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "470 T94"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "470 T96"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "470 T103"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "470 T105"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "470 T106"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "470 T107"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "470 T109"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "470 T110"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "470 T111"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "470 T112"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "470 T114"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "470 T116"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "470 T117"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "471 T19"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "471 T25"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "471 T26"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "472 T28"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "472 T31"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "472 T37"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "474 T50"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "475 T01"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/out.txt",
+      "name": "475 T05"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/procio.py",
+      "name": "470 T118"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/results.md",
+      "name": "461 T159"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/results.md",
+      "name": "463 T151"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/results.md",
+      "name": "470 T106"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/results.md",
+      "name": "470 T117"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/results.md",
+      "name": "470 T118"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-04/470-t118-host-io-line/results.md",
+      "name": "470 T119"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-16/477-t631-memory-gate/before.py",
+      "name": "477 T631"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-16/477-t631-memory-gate/results.md",
+      "name": "461 T257"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-16/477-t631-memory-gate/results.md",
+      "name": "468 T240"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-16/477-t631-memory-gate/results.md",
+      "name": "470 T28"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-16/477-t631-memory-gate/results.md",
+      "name": "470 T38"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-16/477-t631-memory-gate/results.md",
+      "name": "470 T47"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-16/477-t631-memory-gate/results.md",
+      "name": "470 T61"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-16/477-t631-memory-gate/results.md",
+      "name": "472 T11"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-16/477-t631-memory-gate/results.md",
+      "name": "477 T621"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-16/477-t631-memory-gate/results.md",
+      "name": "477 T628"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-16/477-t631-memory-gate/results.md",
+      "name": "477 T631"
+    },
+    {
       "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-20/499-t09-pids-line/results.md",
       "name": "docs/process/audits/builder-count-auto.md"
     },
@@ -780,12 +1163,20 @@
       "name": "499 T09"
     },
     {
-      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-25/s168-other-cpu/other-cpu.py",
-      "name": "499 T83"
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-25/494-t01-memory-gate-after/results.md",
+      "name": "477 T631"
     },
     {
-      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-25/s168-other-cpu/results.md",
-      "name": "docs/records/measurements/2026-11-30/build-slots/results.md"
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-25/494-t01-memory-gate-after/results.md",
+      "name": "494 T01"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-25/494-t01-memory-gate-after/results.md",
+      "name": "511 T23"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-25/s168-other-cpu/other-cpu.py",
+      "name": "499 T83"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-25/s168-other-cpu/results.md",

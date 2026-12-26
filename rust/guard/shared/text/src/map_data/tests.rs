@@ -1,6 +1,6 @@
 // Tests of `map_data.rs`: a path of the map data's folder has two names, and any other path one.
 
-use super::{both, named, named_lines, other};
+use super::{both, named, named_lines, other, DIR};
 
 // Catches a folder that only opens as the name does (`l7r/diagrams`) taken for the folder.
 #[test]
@@ -29,20 +29,28 @@ fn a_path_of_the_folder_has_another_name_either_way() {
     }
 }
 
+// Catches a path of an old revision left by its old name, and one the code already names changed.
 #[test]
 fn a_file_is_named_as_the_code_names_it() {
-    assert_eq!(named("map-data/a.md"), "l7r/diagram/a.md");
-    assert_eq!(named("\"map-data/\\303.md\""), "\"l7r/diagram/\\303.md\"");
-    for same in ["l7r/diagram/a.md", "research/a.html", "\"x\"", ""] {
+    assert_eq!(named("l7r/diagram/a.md"), "map-data/a.md");
+    assert_eq!(named("\"l7r/diagram/\\303.md\""), "\"map-data/\\303.md\"");
+    for same in ["map-data/a.md", "research/a.html", "\"x\"", ""] {
         assert_eq!(named(same), same);
     }
-    assert_eq!(named_lines("map-data/a\nrust/b"), "l7r/diagram/a\nrust/b\n");
+    assert_eq!(named_lines("l7r/diagram/a\nrust/b"), "map-data/a\nrust/b\n");
+}
+
+// Catches the macro's folder and the constant's parting.
+#[test]
+fn a_path_in_the_folder_opens_with_it() {
+    assert_eq!(crate::map_data_path!("a.md"), format!("{DIR}/a.md"));
+    assert_eq!(crate::map_data_path!(""), format!("{DIR}/"));
 }
 
 #[test]
 fn git_is_asked_for_both_names() {
     assert_eq!(
-        both(&["research/", "l7r/diagram/x/"]),
-        ["research/", "l7r/diagram/x/", "map-data/x/"]
+        both(&["research/", "map-data/x/"]),
+        ["research/", "map-data/x/", "l7r/diagram/x/"]
     );
 }

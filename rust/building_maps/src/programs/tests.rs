@@ -153,7 +153,7 @@ fn the_command_line_is_read_as_argparse_read_it() {
 fn the_command_writes_checks_and_refuses_as_the_python_did() {
     let dir = kinds_tree("building-maps-main");
     let tree = dir.path();
-    std::fs::create_dir_all(tree.join("l7r/diagram/buildings")).unwrap();
+    std::fs::create_dir_all(tree.join("map-data/buildings")).unwrap();
     std::fs::write(tree.join(DECLARATION), declaration().to_string()).unwrap();
     let page = tree.join("programs.md");
     let shown = super::relpath(&page.to_string_lossy(), "");
@@ -241,7 +241,7 @@ fn the_command_writes_checks_and_refuses_as_the_python_did() {
 fn a_split_page_is_rendered_and_checked_whole() {
     let dir = kinds_tree("building-maps-split");
     let tree = dir.path();
-    std::fs::create_dir_all(tree.join("l7r/diagram/buildings")).unwrap();
+    std::fs::create_dir_all(tree.join("map-data/buildings")).unwrap();
     std::fs::create_dir_all(tree.join("programs")).unwrap();
     std::fs::write(tree.join(DECLARATION), declaration().to_string()).unwrap();
     let page = tree.join("programs.md");
@@ -363,7 +363,7 @@ fn laid_unread_and_unmade(tree: &Path, page: &Path, parts: &Path, whole: &str, s
 fn each_type_has_a_program_of_its_own() {
     let dir = kinds_tree("building-maps-programs");
     let tree = dir.path();
-    std::fs::create_dir_all(tree.join("l7r/diagram/buildings")).unwrap();
+    std::fs::create_dir_all(tree.join("map-data/buildings")).unwrap();
     std::fs::create_dir_all(tree.join(super::PROGRAMS)).unwrap();
     std::fs::write(tree.join(DECLARATION), declaration().to_string()).unwrap();
     for tier in ["manor", "shrine"] {

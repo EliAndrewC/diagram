@@ -1,0 +1,31 @@
+{
+  "label": "RULED",
+  "summary": "A source is judged fit for the setting before its numbers are used, and its entry says what it is and its limits",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a number on a map traced to a source of another age or country"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/research/src/record/site.rs and source_tags.rs refuse, in the record's build, a cited work with no write-ups or tags"
+    },
+    {
+      "kind": "reviewer",
+      "what": "The source fits the setting",
+      "agent": "source-applicability"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/checks/src/checks/documents/research_boxes.rs holds a physical research task's fifth box"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the review ledger's lines that name the check, counted by the command in a run's commands.txt"
+    }
+  ]
+}

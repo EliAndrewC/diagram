@@ -6,8 +6,8 @@ Part 2 of [builder-count-auto.md](../builder-count-auto.md), which lists every p
 handout passed; within four minutes compiles in five lanes (two wide, the room slot, the small lane, an overflow) ran 19 rustc and
 9.05 GiB, and memguard killed a builder's rustc and the lane's runner. Over 37.8 h of samples memory followed rustc (0.235 GiB
 each on the mean), not trees held (0.10), and from any reading the next five minutes rose up to 6.02 GiB, so no line on an instant
-reading bounds a handout (`docs/records/measurements/2026-12-16/477-t621-compile-memory/results.md`); the before figures, 105 memory refusals in 7 days
-and 7 memguard kills on 12-16 with the line refusing, are `docs/records/measurements/2026-12-16/477-t631-memory-gate/results.md`. Left standing until its
+reading bounds a handout (`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/results.md`); the before figures, 105 memory refusals in 7 days
+and 7 memguard kills on 12-16 with the line refusing, are `docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-16/477-t631-memory-gate/results.md`. Left standing until its
 replacements land: compiles bounded in rustc by the slots (477 T628), then the builder count by non-compile memory and this
 reading retired (477 T631).
 
@@ -31,14 +31,14 @@ at two for good).
 sampler's two memory steps (the shared cap's room, 461 T257, and the handout's reading past its line, 470 T38) and their mirrored up
 (470 T61) - a builder held adds 0.10 GiB on the mean and a reading's next five minutes rose up to 6.02 GiB, so no line on it bounds a
 handout; the compiles that fill the cap are bounded by the build slots' fixed -j (477 T628)
-(`docs/records/measurements/2026-12-16/477-t621-compile-memory/results.md`); the before figures, 105 memory refusals in 7 days
-and 7 memguard kills on 12-16 with the line refusing, are `docs/records/measurements/2026-12-16/477-t631-memory-gate/results.md`. A memory step a record still owes is given back at once.
+(`docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-16/477-t621-compile-memory/results.md`); the before figures, 105 memory refusals in 7 days
+and 7 memguard kills on 12-16 with the line refusing, are `docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-16/477-t631-memory-gate/results.md`. A memory step a record still owes is given back at once.
 The reserve below stays for the tier's revive alone (the lane crate's `lane_runner/src/runner/check/revive.rs`). The paragraph below is the record.
 
 **Its after (494 T01, 2026-12-25).** Over 12-18 to 12-24 against 12-10 to 12-16: hand-ins 163 a day against 61 (101 without the light
 trees), memory refusals 0 against 105, memguard kills 37 against 8. Of the 37, 3 came in the first four days and 34 from 12-22,
 five days after the retirement, which stands. The builder count does not explain that rise by itself (0.34 kills an hour at a count of 6
-from 12-22, 0.03 before, mostly at 6 too) and its cause is not shown (`docs/records/measurements/2026-12-25/494-t01-memory-gate-after/results.md`).
+from 12-22, 0.03 before, mostly at 6 too) and its cause is not shown (`docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-25/494-t01-memory-gate-after/results.md`).
 
 **A lowered memory limit steps it again (489 T76, 2026-12-18).** T631's ruling stands at the 10 GiB every count was measured under.
 Under a lower limit (the GM's words: `F489/request.md`, "the container's memory limit lowered from time
@@ -53,7 +53,7 @@ with `"why":"memory-limit"` and each sample's `limit`.
 
 **The memory line's reserve and its step down (470 T38, T41).** The handout's memory line reserves `RESERVE_BYTES` (0.97e9, 0.90 GiB,
 `rust/gate/crates/memory/src/memuse.rs`) for each of the lane's gate and the correctness tier's runner - MEASURED by 470 T40
-(`docs/records/measurements/2026-12-02/470-t40-mem-peaks/results.md`; `docs/process/process-decisions.md`, "The memory line reserves less than the
+(`docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-02/470-t40-mem-peaks/results.md`; `docs/process/process-decisions.md`, "The memory line reserves less than the
 runners' whole peaks; the count is not the peak's lever": the sampler's trailing 180 s read past the line on 0.9% / 2.1% of
 2026-12-01..02's samples at 2 / 3 trees, against 25.6% / 30.6% at 470 T38's first 1.6e9). The count steps down once the reading has
 stayed past that line for `MEM_LINE_DOWN_S` (180 s, `rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs`, a GUESS: eighteen

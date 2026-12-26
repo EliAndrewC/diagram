@@ -3,8 +3,8 @@ kind: declined
 title: one short page for the builder of a small change in place of the builder rule files
 for: S1840, "a builder of a small change starts from one short page in place of the rule files", with the commands' refusals holding the rest
 measured: 2026-12-25
-measurement: 41 builders of hand-ins under ten code lines (docs/records/measurements/2026-12-25/s1840-builder-rules-reading/results.md) - the turns that read a rule file took 9 s of the 228 s to the end of the first edit, medians; one turn took 14 s; the rules were 7.5% of the input tokens up to the hand-in
-command: python3 docs/records/measurements/2026-12-25/s1840-builder-rules-reading/first.py, after hand_ins.py of s1831-small-change beside it
+measurement: 41 builders of hand-ins under ten code lines (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md) - the turns that read a rule file took 9 s of the 228 s to the end of the first edit, medians; one turn took 14 s; the rules were 7.5% of the input tokens up to the hand-in
+command: python3 specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/first.py, after hand_ins.py of s1831-small-change beside it
 falsifier: what would reopen it - the turns that read the rules taking a real part of a small change, or their tokens weighing on it
 threshold: 30 s at the median, or 15% of the input tokens (GUESS)
 cost: none: not built

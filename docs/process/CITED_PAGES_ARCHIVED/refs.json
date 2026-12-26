@@ -1,0 +1,37 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "docs/process/ARCHIVE_READ_BEFORE_WEB/refs.json",
+    "docs/process/CITATION_QUOTES_ITS_SOURCE/refs.json",
+    "research/downloads.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/CITED_PAGES_ARCHIVED/CLAUDE.md",
+      "name": "research/downloads.md"
+    },
+    {
+      "file": "docs/process/CITED_PAGES_ARCHIVED/history.md",
+      "name": "S1900"
+    },
+    {
+      "file": "docs/process/CITED_PAGES_ARCHIVED/ident.json",
+      "name": "rust/gate/crates/research/src/record/archive.rs"
+    },
+    {
+      "file": "docs/process/CITED_PAGES_ARCHIVED/measurements/results/2026-12-26T12-50-31Z/commands.txt",
+      "name": "research/archive"
+    }
+  ],
+  "rules": [
+    {
+      "file": "research/downloads.md",
+      "rule": "CITED_PAGES_ARCHIVED.every_page"
+    },
+    {
+      "file": "research/downloads.md",
+      "rule": "CITED_PAGES_ARCHIVED.kept_private"
+    }
+  ]
+}

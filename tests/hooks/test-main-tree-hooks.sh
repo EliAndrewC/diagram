@@ -207,7 +207,7 @@ echo "--- 5. THE CORPUS: every command the old guard refused, replayed with its 
 # judge that moves a single command between allow and rewrite fails here and says which.
 # the rows side by side (feature 383 amendment 4, plan D28): each is one call of the hook on its own payload, sharing nothing but the fixture it only reads, and a wrong one is still reported in row order
 RD="$T/replay"; mkdir -p "$RD"; FX="$HERE/fixtures/main-tree-refusals-2026-09.json"
-# /diagram as a path ROOT only: `l7r/diagram/x.py` and the recorded commands' old skill path are relative paths that merely CONTAIN it
+# /diagram as a path ROOT only: `map-data/x.py` and the recorded commands' old skill path are relative paths that merely CONTAIN it
 jq -c --arg main "$MAIN" --arg t "$T" 'def swap: gsub("(?<![\\w./-])/diagram(?=/|[\\s\"\\x27;&|):]|$)"; $main);
   .rows[] | {want: .verdict, ts: .ts, cwd: (.cwd | swap), cmd: (.command | swap)} | . + {payload: ({"session_id": "t", "cwd": .cwd, "tool_name": "Bash", "transcript_path": ($t + "/none.jsonl"), "tool_input": {"command": .cmd}} | tojson)}' "$FX" > "$RD/rows"
 jq -r .cwd "$RD/rows" | sort -u | while IFS= read -r d; do mkdir -p "$d"; done  # the recorded cwd must EXIST: the resolver derives the mirror from it through git

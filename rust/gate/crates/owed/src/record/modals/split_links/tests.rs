@@ -8,8 +8,8 @@ use crate::record::modals::{depiction_fingerprint, modals_now, owed, Modal, DEPI
 use crate::record::owed::answers;
 use crate::record::testkit::{commit, git, held, put};
 
-const PADDY: &str = "l7r/diagram/interactive/assets/modals/hamlet/paddy.md";
-const STRIP: &str = "l7r/diagram/interactive/assets/modals/choice/plot_size--strip.md";
+const PADDY: &str = "map-data/interactive/assets/modals/hamlet/paddy.md";
+const STRIP: &str = "map-data/interactive/assets/modals/choice/plot_size--strip.md";
 const SOURCE: &str = "research/questions/0005-rice-paddies-and-their-plots-suiden.drawing.html";
 const TARGET: &str =
     "research/questions/0346-how-our-maps-draw-the-rice-inside-a-paddy.drawing.html";

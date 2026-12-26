@@ -68,7 +68,7 @@ fn kind_is_written_after_the_leading_tags_and_a_bad_form_is_refused() {
         "{}",
         tasks()
     );
-    // Asserts TASK_APPROACH_ANSWERED.tooling_asked_less.
+    // Asserts TASK_APPROACH_ANSWERED.checklist_by_domain.
     // the section it writes asks tooling work its own items of the approach checklist, map work every one
     let plan = super::sections(&root);
     assert!(plan.contains("\n9. **Done, measured.**") && !plan.contains("**The search smell.**"));
@@ -96,6 +96,13 @@ fn make_task_add_s_own_filing_asks_every_box_its_kind() {
     let r = add("a slip", &[]);
     assert_eq!(r.code, 2);
     assert!(r.stderr.contains("a task carries the kind of change it makes, which make pre-review-figures counts the follow-ups it shakes out by (477 T343, the GM 2026-12-10): give KIND=<kind>/<domain>"), "{}", r.stderr);
+    // Asserts TASK_APPROACH_ANSWERED.no_domain_refused: both checklists are named
+    for page in [
+        "docs/process/tooling-checklist.md",
+        "docs/process/approach-checklist.md",
+    ] {
+        assert!(r.stderr.contains(page), "{}", r.stderr);
+    }
     assert!(!tasks().contains("a slip"), "{}", tasks());
     // a title's own tag, malformed: refused; well formed: filed as it is
     let r = add("[kind: soon/x] a slip", &[]);

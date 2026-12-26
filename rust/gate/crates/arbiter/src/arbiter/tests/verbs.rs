@@ -238,7 +238,7 @@ fn fixes_are_settled_and_nits_answered() {
         .contains("the active feature (none)"));
     let nit_root = clone_at("nit");
     python_tools(&nit_root);
-    let modal = nit_root.join("l7r/diagram/interactive/assets/modals/sheet/bath.md");
+    let modal = nit_root.join("map-data/interactive/assets/modals/sheet/bath.md");
     std::fs::create_dir_all(modal.parent().unwrap()).unwrap();
     std::fs::write(&modal, "the NEW words\n").unwrap();
     let rid = "round:modal-form|modal:sheet/bath@3";
@@ -275,7 +275,7 @@ fn fixes_are_settled_and_nits_answered() {
 fn a_record_round_s_nit_is_read_in_its_unit_s_home_feature() {
     let root = clone_at("nit-home");
     python_tools(&root);
-    let modal = root.join("l7r/diagram/interactive/assets/modals/sheet/bath.md");
+    let modal = root.join("map-data/interactive/assets/modals/sheet/bath.md");
     std::fs::create_dir_all(modal.parent().unwrap()).unwrap();
     std::fs::write(&modal, "the NEW words\n").unwrap();
     let rid = "round:modal-form|modal:sheet/bath@3";

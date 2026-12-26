@@ -4,13 +4,13 @@
   "triggers": [
     {
       "kind": "event",
-      "case": "a fault of a hand fix that none of the nine questions would have caught, or a hand fix found filed with no answers"
+      "case": "a fault of a hand fix that none of the questions would have caught, or a hand fix found filed with no answers"
     }
   ],
   "enforcement": [
     {
       "kind": "checklist",
-      "what": "docs/process/hand-edit-checklist.md, its nine questions; the refusal at the filing is in the coordinating session's own scripts, outside the repository"
+      "what": "docs/process/hand-edit-checklist.md, its first nine questions; the refusal at the filing is in the coordinating session's own scripts, outside the repository"
     }
   ],
   "self_assessment": [

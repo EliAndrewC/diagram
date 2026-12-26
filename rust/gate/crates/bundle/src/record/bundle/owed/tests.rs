@@ -180,7 +180,7 @@ fn the_intro_bundle_text() {
     assert_eq!(intro_bundle_text(&root, "0777", &mut docs).unwrap(), "");
     put(
         &root,
-        "l7r/diagram/interactive/assets/modals/hamlet/privy.md",
+        "map-data/interactive/assets/modals/hamlet/privy.md",
         "Name: The named one\nAbout: x\nEntry: research/questions/0095-other.html\n",
     );
     let named = intro_bundle_text(&root, "0095", &mut None).unwrap();
@@ -189,7 +189,7 @@ fn the_intro_bundle_text() {
     assert!(intro_bundle_text(&root, "0095", &mut None).is_err());
     // a modal file that cannot be read
     std::fs::write(
-        root.join("l7r/diagram/interactive/assets/modals/hamlet/privy.md"),
+        root.join("map-data/interactive/assets/modals/hamlet/privy.md"),
         [0xff],
     )
     .unwrap();

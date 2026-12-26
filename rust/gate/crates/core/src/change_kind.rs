@@ -70,18 +70,74 @@ fn tag_of(root: &Path, feature: &str, id: &str) -> Option<Tag> {
         .and_then(|l| of(l)?.ok())
 }
 
-// The tag a tier review's carried finding is filed with (`rust/gate/crates/lane_dispatch/src/review/carry.rs`): a local fix - a
-// finding on a landed change is mended where it stands - in the domain of the first task `title` names (`<feature> T<n>`, then `S<n>`) whose
-// line under `root` carries a tag, else the tooling's (the lane's batches are mostly tooling work). Filed untagged, it would
-// count as no kind once it landed.
-#[must_use]
-pub fn carried(root: &Path, title: &str) -> Tag {
+// What a finding's text says of its domain where no task and no file settles it: `[domain: map]` or `[domain: tooling]`, the word its
+// reviewer gives.
+pub const DOMAIN_OPEN: &str = "[domain: ";
+
+// What a reviewer is told of the domain of a finding, by which the task it may become is filed ([`carried`]).
+pub const DOMAIN_ASKED: &str = "A finding whose text names no file, or files of the maps and of the tooling both, ends `[domain: map]` or `[domain: tooling]`, whichever its fix is work on.\n\n";
+
+// Where the work of each domain stands. A path in none of these says nothing of its domain.
+const PLACES: [(&str, &[&str]); 2] = [
+    (
+        "map",
+        &[
+            "rust/phases/",
+            "rust/building_maps/",
+            "rust/parked/",
+            "l7r/diagram/",
+            "map-data/",
+            "pool/",
+            "research/",
+        ],
+    ),
+    (
+        "tooling",
+        &[
+            "rust/gate/",
+            "rust/guard/",
+            "rust/browser/",
+            "rust/embed/",
+            "scripts/",
+            "docs/",
+            "specs/",
+            ".claude/",
+            ".tooling/",
+        ],
+    ),
+];
+
+// The domain of the files `text` names, None where it names none of either's, or some of both.
+fn of_files(text: &str) -> Option<&'static str> {
+    let paths = || {
+        text.split(|c: char| !(c.is_ascii_alphanumeric() || "/._-".contains(c)))
+            .map(|w| w.trim_start_matches("./"))
+    };
+    let mut named = PLACES
+        .iter()
+        .filter(|(_, places)| paths().any(|w| places.iter().any(|p| w.starts_with(p))));
+    match (named.next(), named.next()) {
+        (Some((domain, _)), None) => Some(domain),
+        _ => None,
+    }
+}
+
+// The domain `text` gives in the reviewer's word for it ([`DOMAIN_OPEN`]).
+fn of_word(text: &str) -> Option<&'static str> {
+    let (word, _) = text.split_once(DOMAIN_OPEN)?.1.split_once(']')?;
+    let word = word.trim();
+    let mut own = DOMAINS.iter().map(|(d, _)| *d);
+    own.find(|d| d.eq_ignore_ascii_case(word))
+}
+
+// The domain of the first task `title` names (`<feature> T<n>`, then `S<n>`) whose line under `root` carries a tag.
+fn of_tasks(root: &Path, title: &str) -> Option<&'static str> {
     let words: Vec<&str> = title.split_whitespace().collect();
     let alone = words.iter().filter_map(|w| {
         let id = w.trim_matches(['(', ';', ',', ')', ':', '.']);
         l7r_text::py_text::is_standalone(id).then(|| tag_of(root, l7r_text::names::STANDALONE, id))
     });
-    let domain = words
+    words
         .windows(2)
         .filter_map(|w| {
             let feature = w[0].trim_start_matches('(');
@@ -96,11 +152,25 @@ pub fn carried(root: &Path, title: &str) -> Tag {
         .chain(alone)
         .flatten()
         .next()
-        .map_or("tooling", |t| t.domain);
-    Tag {
+        .map(|t| t.domain)
+}
+
+// The tag a tier review's carried finding is filed with (`rust/gate/crates/lane_dispatch/src/review/carry.rs`): a local fix - a
+// finding on a landed change is mended where it stands - in the domain of the first task `title` names, or of `parents`, the tasks of the
+// change it is on; else of the files it names; else the word its reviewer gave. None where none of these says it: neither domain is a
+// default, since each has a checklist of its own. Filed untagged, it would count as no kind once it landed.
+// PROCESS: TASK_APPROACH_ANSWERED.finding_takes_domain
+#[must_use]
+pub fn carried(root: &Path, title: &str, parents: &[String]) -> Option<Tag> {
+    let domain = std::iter::once(title)
+        .chain(parents.iter().map(String::as_str))
+        .find_map(|named| of_tasks(root, named))
+        .or_else(|| of_files(title))
+        .or_else(|| of_word(title))?;
+    Some(Tag {
         kind: &KINDS[2],
         domain,
-    }
+    })
 }
 
 #[cfg(test)]

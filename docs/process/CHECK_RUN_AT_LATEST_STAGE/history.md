@@ -29,7 +29,7 @@
 
 - **Weighed**: every step for every change; the skip for plain comments, a documentation comment still linted; or the skip for every comment.
 - **Rejected**: documentation comments linted in the builder: the GM's words part no comment from another.
-- **Taken**: `comments_compile_nothing`. 485 T59 sized it (`docs/records/measurements/2026-12-15/485-t59-comment-cost/results.md`): a
+- **Taken**: `comments_compile_nothing`. 485 T59 sized it (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-15/485-t59-comment-cost/results.md`): a
   plain comment was spared already by the kept greens, a documentation comment cost one crate a test build of 15.9 s and more, and the
   builds of every crate on a shared one.
 - **Reopens**: a red at validation that a skipped change caused, or a skip that misses most changes of comments alone
@@ -56,7 +56,7 @@
 - **Weighed**: the dependents' tests in each builder's checks, where they had stood since one change reddened another crate's tests on
   `develop`, or at validation; and a compile of the dependents alone.
 - **Rejected**: the tests: 715 minutes of building and 268 of running in a day; 40 of their 65 red lines were two crates' tests, red in
-  task after task (`docs/records/measurements/2026-12-23/516-t03-dependents-tests/results.md`).
+  task after task (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-23/516-t03-dependents-tests/results.md`).
 - **Rejected**: the compile alone (516 T19): 132 minutes that day and no red, waits left out, by the same file; the 166 of 516 T19's line
   holds the waits.
 - **Taken**: `dependents_at_validation` holds for the builders too.
@@ -66,7 +66,7 @@
 
 - **Weighed**: the hand-in asking its checks again and compiling where its work meets newer work; or confirming the builder's own green.
 - **Rejected**: asking again: 796 first passes at a median of 52.8 s, and hand-ins waiting in line for each other, a median of 584.6 s
-  over 143 waits (`docs/records/measurements/2026-12-23/516-t01-hand-in-steps/results.md`).
+  over 143 waits (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-23/516-t01-hand-in-steps/results.md`).
 - **Rejected**: the compile where two works meet: 33 runs at a median of 134 s, no red (the same file; 516 T19's line asks for its
   removal).
 - **Taken**: `green_confirmed_at_hand_in`, the GM's ruling.
@@ -119,7 +119,7 @@
 - **Weighed**: a green over documents that moved while the tests ran thrown away, as it was; kept for the crates, the checks that compile
   nothing left to the builder; or those asked again in the same run.
 - **Rejected**: the first: 69 such reds in 23 hours, and 254 minutes in all from each to its builder's next green, a median of 1.7
-  (`docs/records/measurements/2026-12-25/s1831-small-change/results.md`). The hand-in had let documents move after a green all along.
+  (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-25/s1831-small-change/results.md`). The hand-in had let documents move after a green all along.
 - **Rejected**: the second: one more command for the builder, which the run can give itself.
 - **Taken**: `documents_moved_keep_green`.
 - **Reopens**: a promotion red in a crate whose test reads a document that moved in this way.

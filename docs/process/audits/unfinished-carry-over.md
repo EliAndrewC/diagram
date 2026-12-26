@@ -33,7 +33,7 @@ review's two findings, 2026-11-26). Known limit, accepted: `make carry` carries 
 `rust/gate/crates/checks/src/checks/audit_register/detect.rs` counted the first pass's `land/cheap.rs` alone, so the refusal would
 have landed asking no entry): the four `covers:` lines above are its two in-progress forms, the unmerged paths and the staged changes.
 
-A FILING STOPPED ON A FEATURE'S ARCHIVE, 2026-12-25 (S920; `docs/records/measurements/2026-12-25/standalone-s920-archive-stop-route/results.md`):
+A FILING STOPPED ON A FEATURE'S ARCHIVE, 2026-12-25 (S920; `specs/open/standalone-tasks/measurements/2026-12-25/standalone-s920-archive-stop-route/results.md`):
 the route the stop names, `make archive-split`, settled 0 of the 4 stops built in scratch repositories, since the filing lays the
 stopping commit onto `staging` again. Two sides each adding a part do not stop it: the archive's merge rule settles them. None of the 161
 stopped clone commits in the transcripts from 2026-12-12 on stopped on a feature's archive. Nothing is changed here; S1743 builds a route

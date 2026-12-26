@@ -109,6 +109,9 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-120.md",
     "docs/process/CHECK_PROVEN_TO_FIRE/refs.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PUSH_NEEDS_GREEN_GATE.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/ident.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/why.md",
@@ -131,14 +134,6 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/iteration-loop.md",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
-    "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/results.md",
-    "docs/records/measurements/2026-12-22/citation-trials/EXPENSIVE_RUN_NOT_REPEATED.md",
-    "docs/records/measurements/2026-12-24/citation-trials/PUSH_NEEDS_GREEN_GATE.md",
     "docs/records/review-ledger/2026-12-131.md",
     "docs/records/review-ledger/2026-12-132.md",
     "map-data/interactive/CLAUDE.md",
@@ -309,7 +304,7 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
-      "name": "l7r/diagram/interactive/assets"
+      "name": "map-data/interactive/assets"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",

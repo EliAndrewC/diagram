@@ -13,7 +13,7 @@ fn the_sessions_own_records_and_trial_figures_pass_bare() {
         "specs/open/features/485-x/request.md",
         "docs/process/audits/citation-trials.md",
         "docs/process/audits/citation-trials/500-T58.md",
-        "docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md",
+        "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/NO_POLLING.md",
     ] {
         assert!(edit(&clone, own).is_empty(), "{own}");
         assert!(
@@ -28,7 +28,7 @@ fn the_sessions_own_records_and_trial_figures_pass_bare() {
     .is_empty());
     for other in [
         "docs/process/audits/other-trials.tsv",
-        "docs/records/measurements/2026-12-15/other/results.json",
+        "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/other/results.json",
         "specs/open/features/485-x/gm-review.jsonl",
         "specs/open/features/495-x/arbiter.jsonl",
     ] {

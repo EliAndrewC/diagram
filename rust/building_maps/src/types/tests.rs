@@ -303,7 +303,7 @@ fn the_declaration_is_read_from_the_tree() {
     let root = dir.path();
     let e = load_types(root).unwrap_err();
     assert_eq!(e.kind, "FileNotFoundError");
-    std::fs::create_dir_all(root.join("l7r/diagram/buildings")).unwrap();
+    std::fs::create_dir_all(root.join("map-data/buildings")).unwrap();
     std::fs::write(root.join(DECLARATION), "[").unwrap();
     assert_eq!(
         load_types(root).unwrap_err().kind,
@@ -337,7 +337,7 @@ fn the_declaration_is_read_from_the_tree() {
 pub(crate) fn kinds_tree(tag: &str) -> l7r_os::tempdir::TempDir {
     let dir = l7r_gate_core::checks::scratch(tag);
     l7r_gate_registry::testkit::modals(dir.path(), "research/questions/x.html");
-    let assets = dir.path().join("l7r/diagram/interactive/assets");
+    let assets = dir.path().join("map-data/interactive/assets");
     std::fs::write(assets.join("page-text.json"), "{}").unwrap();
     let well = dir.path().join(l7r_gate_registry::about::modal_rel(
         &l7r_gate_registry::kinds::SHEET_REGISTRY,

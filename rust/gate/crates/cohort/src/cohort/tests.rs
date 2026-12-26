@@ -754,7 +754,7 @@ fn two_pairs_in_one_run_each_read_their_own_versions() {
 fn the_landing_engine_is_the_old_codeid_list() {
     use super::is_landing_engine;
     for yes in [
-        "l7r/diagram/a.py",
+        "map-data/a.py",
         "pool/x.gen.py",
         "pool/m.json",
         "pool/magistracies/m/m.svg",
@@ -763,15 +763,14 @@ fn the_landing_engine_is_the_old_codeid_list() {
         "rust/gate/src/lib.rs",
         "rust/Cargo.toml",
         "rust/gate/Cargo.lock",
-        "l7r/diagram/buildings/types.json",
+        "map-data/buildings/types.json",
         "map-data/buildings/types.json",
     ] {
         assert!(is_landing_engine(yes), "{yes}");
     }
     for no in [
         "scripts/land.py",
-        "l7r/diagram/a.md",
-        "l7r/diagram/interactive/assets/choices.json",
+        "map-data/a.md",
         "map-data/interactive/assets/choices.json",
         "rust/gate/CLAUDE.md",
         "pool/a.py",

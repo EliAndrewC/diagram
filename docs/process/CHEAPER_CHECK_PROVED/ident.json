@@ -1,0 +1,22 @@
+{
+  "label": "CONVENTION",
+  "summary": "A check made to read less is proved by ruling on every candidate it was given, not by finding the same things again",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a check made cheaper that let through what the old one caught"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": ".claude/agents/record-format.md asks for a ruling on every candidate the script raised"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the review ledger's lines on record-format that speak of candidates, counted by the command in a run's commands.txt"
+    }
+  ]
+}

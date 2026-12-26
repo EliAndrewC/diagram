@@ -11,14 +11,13 @@ use std::fmt::Write as _;
 use l7r_base::escape::enough;
 use l7r_check_rounds::checks::reply::factual;
 use l7r_text::env::Rooted;
-use l7r_text::map_data;
 use serde_json::json;
 
 use super::Block;
 use crate::record::owed::{self, answers};
 
 // Where a pop-up's text lives: its unit is the path between these.
-const MODALS: &str = "l7r/diagram/interactive/assets/modals/";
+const MODALS: &str = l7r_text::map_data_path!("interactive/assets/modals/");
 
 // The subject of the unit an EDIT's file is part of, or none: a pop-up's unit, or a research question's number. The number is the
 // subject of the question's record-format and intro-check units, the record's wording checks, each of which reads the whole
@@ -28,7 +27,7 @@ const MODALS: &str = "l7r/diagram/interactive/assets/modals/";
 // each note, but their EDITs are never held, so they do not matter here.
 pub(super) fn unit_of(path: &str) -> Option<String> {
     let path = path.trim_matches('`');
-    if let Some(unit) = map_data::named(path)
+    if let Some(unit) = path
         .strip_prefix(MODALS)
         .and_then(|p| p.strip_suffix(".md"))
     {

@@ -34,9 +34,10 @@ static A_CLONE: LazyLock<Regex> = LazyLock::new(|| {
 static SNAPSHOT_UNIT: LazyLock<Regex> = LazyLock::new(|| compiled(&snapshot_of(r"([\w.-]+)")));
 static CHECKOUT: LazyLock<Regex> =
     LazyLock::new(|| compiled(&format!(r"{}(?!/\.git/)", any_tree())));
+// A dispatch recorded before 2026-12-25 names the map data under `l7r/`.
 static MIRROR: LazyLock<Regex> = LazyLock::new(|| {
     compiled(
-        r"(?<![\w.-])/diagram(?=/(?:\.claude|specs|scripts|docs|research|l7r|pool|tests|dev)\b)",
+        r"(?<![\w.-])/diagram(?=/(?:\.claude|specs|scripts|docs|research|l7r|map-data|pool|tests|dev)\b)",
     )
 });
 // Every root in a dispatch that the case's own clone stands in for: a session clone, a worktree, and the main checkout where its git

@@ -2,7 +2,7 @@
 // fixture that proves it fires, and the compliant fix its failure names.
 //
 // Some checks are the same for every type of building and some belong to one type. So a check is either shared, or applies to the types
-// whose declaration (`l7r/diagram/buildings/types.json`) lists it, and a check names no type itself. The measured figures that are not
+// whose declaration (`map-data/buildings/types.json`) lists it, and a check names no type itself. The measured figures that are not
 // pass/fail (the vacant rectangles, the density, the aligned gaps) are the report's.
 //
 // Research:

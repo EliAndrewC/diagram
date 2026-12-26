@@ -142,12 +142,20 @@ fn a_file_s_module_declarations_are_read_and_tagged() {
     )
     .is_empty());
     // the kept line carries them and reads them back
-    let view = View::of("rust/a/src/lib.rs", "#[cfg(test)]\nmod tests;\n");
-    let line = view.line("rust/a/src/lib.rs 1");
-    assert_eq!(
-        View::parse(line.trim_end()),
-        Some(("rust/a/src/lib.rs 1".to_owned(), view))
-    );
+    let naming = [
+        "#[cfg(test)]\nmod tests;\n// undocumented_",
+        "unsafe_blocks\n",
+    ]
+    .concat();
+    for (text, names) in [("#[cfg(test)]\nmod tests;\n", false), (&naming, true)] {
+        let view = View::of("rust/a/src/lib.rs", text);
+        assert_eq!(view.names_a_comment_lint(), names);
+        let line = view.line("rust/a/src/lib.rs 1");
+        assert_eq!(
+            View::parse(line.trim_end()),
+            Some(("rust/a/src/lib.rs 1".to_owned(), view))
+        );
+    }
 }
 
 mod reach;

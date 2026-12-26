@@ -113,3 +113,6 @@ too, for a reason no source gives. The escape is for a check the GM asks for or 
 check's peak context (measured). It covers the agents whose contract reads a bundle, by name, and a path under `research/`; a dispatch
 that names only a web page passes. A file the bundle lacks is added with `EXTRA="<path>"` on `make check-bundle`; the escape is for what
 cannot be bundled.
+
+**`task_boxes`** - A step that someone must remember is sometimes missed, so it is made a shape that a test can see. The last two boxes are asked
+of the features filed since each was added. A task with no `research:` line is older than the rule and is not judged.

@@ -3,7 +3,7 @@
 - **Weighed**: the shared crate, 103k lines, cut in two by lines; cut in four or five along its module graph; and a crate left over the
   pieces so that no dependent's imports move.
 - **Rejected**: two halves, the base against the rest: by the fit 0.15 GB less at the peak than the crate whole, and no rebuild saved
-  (this and the next bullet: `docs/records/measurements/2026-12-18/494-t16-shared-guard-split/results.md`). The task's line had projected
+  (this and the next bullet: `docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t16-shared-guard-split/results.md`). The task's line had projected
   halves by lines, at 0.85 GB.
 - **Rejected**: four pieces: the largest peak 0.13 GB higher than with five, for one type fewer moved.
 - **Rejected**: a crate over the pieces: it keeps the imports and loses the rebuild gain.
@@ -16,7 +16,7 @@
   calls cut out first.
 - **Rejected**: one program: any gate edit rebuilt it whole.
 - **Rejected**: the lane calls left in: 1,135 to 2,134 s saved of the day's 10,380 s
-  (`docs/records/measurements/2026-12-20/499-t31-gate-split/results.md`).
+  (`docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/499-t31-gate-split/results.md`).
 - **Taken**: `program_per_area`, the lane calls cut out first. The GM approved it on the measurement
   (`specs/499-lane-builder-followups-7/request.md`, 2026-12-20).
 - **Reopens**: builds of the areas' programs that together take longer than the one program's did.
@@ -26,7 +26,7 @@
 - **Weighed**: which of the crates over 20,000 lines (499 T91) and over 25,000 lines (501 T90) to cut, in what order, and whether to cut
   each at all.
 - **Rejected**: cutting every crate on the list: `l7r_gate_rustc`, at 35.7k lines, is one knot, and moving three names out of it saved
-  more than a split would (`docs/records/measurements/2026-12-22/501-t90-four-crate-splits/results.md`).
+  more than a split would (`docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-22/501-t90-four-crate-splits/results.md`).
 - **Taken**: the replay before each cut, in `saving_outweighs_cut`. Lines chose which crates were looked at: 20,000 for 499 T91, 25,000
   for 501 T90, the map engine's left out at the GM's word (501's request.md, 2026-12-22).
 - **Reopens**: closed by the next entry, which took the line count out.
@@ -38,7 +38,7 @@
 - **Rejected**: the line count: the 10,000 to 20,000 lines aimed at were a GUESS, a figure from memory. A search found no standard crate
   size, only advice on the shape of the dependencies (494 T16's line).
 - **Rejected**: every module of the three shared crates a crate: 5.0% of the lines saved, against 5.9% by three smaller changes
-  (`docs/records/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md`).
+  (`docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md`).
 - **Rejected**: the idle handout out of `l7r_queue`: 0.22% of the modeled seconds saved and 197 crate builds added
   (`measurements/2026-12-24/519-t35-two-crate-cuts/results.md`), where the reading in the task's line had modeled 70 more builds.
 - **Taken**: `users_not_lines`, and the replay run on the moved tree too, in `saving_outweighs_cut`.

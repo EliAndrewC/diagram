@@ -24,7 +24,9 @@
 - `reviews.md` - which review a change to a map owes, and how to start it.
 - `efficiency-tooling.md`, `iteration-loop.md` - the verification rules in full, and the measurements behind them.
 - `measurement.md` - how to measure the project's own work.
-- `approach-checklist.md`, `performance-checklist.md` - a task's approach block; how time and counted work are weighed in speed work
+- `approach-checklist.md` (work on the maps), `tooling-checklist.md` (work on how we build them) - a task's approach block, and the
+  questions on a process change.
+- `performance-checklist.md` - how time and counted work are weighed in speed work
   (its questions: `question-lists/speed-ups.md`).
 - `placement-checklist.md` - which process ident a concern goes under, or whether it needs a new one.
 - `map-work-checklist.md` - the questions of work on a map: a new kind of thing, a placement rule, a check or probe, a page, the pool.

@@ -17,7 +17,7 @@
 - **Rejected**: asking again: each would ask for a restart that does not come, the GM having chosen compaction over it on 2026-12-03
   (`specs/503-top-level-tidy/rulings-2026-12-03.md`, "Autocompact chosen over the restart (2026-12-03)").
 - **Taken**: `handover_by_hand` and `stop_noted`: the hold, its escape, its setting and the hand-off are gone; the command stays, one of
-  the two handovers written until then having been run by hand (`docs/records/measurements/2026-12-09/477-t01-handover-cost/results.md`).
+  the two handovers written until then having been run by hand (`docs/process/COORDINATOR_HANDOVER_NOTE/measurements/2026-12-09/477-t01-handover-cost/results.md`).
 - **Reopens**: no handover run by hand over the last 4,000 landed tasks (a GUESS: about 30 days of them, 3,824 task ids in the subjects of
   `develop`'s commits from 2026-11-25 to 2026-12-25; the handover log names no task, so the window is read as those tasks' span), the
   command and the note then retired too; or a session that read one after a compaction and still asked the GM again, or missed a builder or

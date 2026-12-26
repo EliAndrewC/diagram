@@ -1,0 +1,22 @@
+{
+  "label": "RULED",
+  "summary": "The record keeps its own private copy of every page it cites, since a page can change or vanish under its quotation",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a citation whose page is gone and of which no copy was kept"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/research/src/record/archive.rs refuses a cited page with no copy"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the pages the archive has a row for, counted by the command in a run's commands.txt"
+    }
+  ]
+}

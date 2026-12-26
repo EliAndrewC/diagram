@@ -214,12 +214,8 @@ fn record_prepass_lists_a_question_the_registry_and_a_section() {
         1
     );
     assert_eq!(record_prepass(&a(&["--y"]), &root).code, 2);
-    std::fs::create_dir_all(root.join("l7r/diagram/interactive/assets")).unwrap();
-    std::fs::write(
-        root.join("l7r/diagram/interactive/assets/glossary.json"),
-        "[]",
-    )
-    .unwrap();
+    std::fs::create_dir_all(root.join("map-data/interactive/assets")).unwrap();
+    std::fs::write(root.join("map-data/interactive/assets/glossary.json"), "[]").unwrap();
     assert_eq!(record_prepass(&a(&["--root", &r, "0001"]), &root).code, 1);
     std::fs::write(root.join("research/contents.json"), "{").unwrap();
     assert_eq!(

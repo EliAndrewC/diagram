@@ -30,6 +30,6 @@ build took 0.1 s after a finished pre-warm and 7.7 s without one, but that pre-w
 **What it taught, still in force.** Do not kill a build in flight to free its slot sooner. A test build killed while its rustc is past
 the front end can leave the crate's last finished incremental session written into, and every later link of that crate then fails
 (`rust-lld: error: undefined hidden symbol`) until its incremental directories are removed. Of 54 tries with a build cut, 29 then
-failed to link; of 20 left to finish, none did (`docs/records/measurements/2026-11-26/prewarm-link/`). The gate's test build heals such
+failed to link; of 20 left to finish, none did (`docs/process/POOL_TREE_PREWARMED/measurements/2026-11-26/prewarm-link/`). The gate's test build heals such
 a link once (`rust/gate/crates/rustc/src/rustc/stale.rs`), waiting at most `LOCK_S`, 120 s, for cargo's lock: past the longest single
 crate's build measured, 82.7 s.

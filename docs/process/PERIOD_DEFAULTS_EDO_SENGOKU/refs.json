@@ -3,6 +3,9 @@
   "citations": [],
   "named_by": [
     ".tooling/logs/claims-section-words.jsonl",
+    "docs/process/CHINA_FIRST_THEN_JAPAN/CLAUDE.md",
+    "docs/process/CHINA_FIRST_THEN_JAPAN/history.md",
+    "docs/process/CHINA_FIRST_THEN_JAPAN/refs.json",
     "map-data/buildings/checklist.md",
     "map-data/buildings/drawing/part-1.md"
   ],

@@ -204,7 +204,7 @@
 - **Rejected**: a rule for the session to remember. The GM: "we want process based enforced fixes for all of this".
 - **Taken**: `hunt_handed_over`, a refusal that prints the hand-over, and
   `busy_day_filed`, a day's task that asks first whether its number is wrong, since the GM said not to
-  presume it (`docs/records/measurements/2026-12-25/standalone-s1780-by-hand/results.md`).
+  presume it (`docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2026-12-25/standalone-s1780-by-hand/results.md`).
 - **Reopens**: looked at on 2027-01-08 (`rows.py`; `make guard-log GUARD=wake-calls`): 30 rows past 8 a day now, and it comes out at 30
   or more then, or with `BY_HAND_OK` on more than one refusal in four.
 

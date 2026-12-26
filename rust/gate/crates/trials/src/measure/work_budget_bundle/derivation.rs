@@ -23,8 +23,8 @@ static FORBIDDEN: LazyLock<[(Regex, &str); 3]> = LazyLock::new(|| {
             "a fenced block of Python - today's code",
         ),
         (
-            py_re(r"(?<![\w/])l7r/[\w./-]+"),
-            "a path under l7r/ - today's code",
+            py_re(r"(?<![\w/])map-data/[\w./-]+"),
+            "a path under map-data/ - today's code",
         ),
         (
             py_re(r"(?i)\b\d[\d,.]*\s*(?:[kKmM]\s*)?(?:calls|ops)\b|\b(?:calls|ops)\s*[:=]?\s*\d"),

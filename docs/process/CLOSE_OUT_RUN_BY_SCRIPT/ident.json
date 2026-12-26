@@ -24,7 +24,7 @@
   "self_assessment": [
     {
       "kind": "tool",
-      "what": "the token tables of docs/records/measurements/*/citation-trials/, read by awk for close-out-runner's share of each close-out, recorded under measurements/results/"
+      "what": "the token tables of measurements/*/citation-trials/, read by awk for close-out-runner's share of each close-out, recorded under measurements/results/"
     }
   ],
   "untested_by_design": [

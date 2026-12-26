@@ -1,0 +1,53 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: RENDERING_DECISION_LABELED.five_classes, RENDERING_DECISION_LABELED.why_beside_rule -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
+    "docs/process/MAPS_DRAWN_TRUE_SIZE/refs.json",
+    "docs/process/RESEARCH_BEFORE_GUESS/refs.json",
+    "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
+    "docs/process/map-work-checklist.md",
+    "research/CLAUDE.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/RENDERING_DECISION_LABELED/criteria.md",
+      "name": ".claude/agents/impl-drift.md"
+    },
+    {
+      "file": "docs/process/RENDERING_DECISION_LABELED/history.md",
+      "name": "S1900"
+    },
+    {
+      "file": "docs/process/RENDERING_DECISION_LABELED/history.md",
+      "name": "451 T236"
+    },
+    {
+      "file": "docs/process/RENDERING_DECISION_LABELED/ident.json",
+      "name": "rust/gate/crates/claims/src/claims/grammar.rs"
+    },
+    {
+      "file": "docs/process/RENDERING_DECISION_LABELED/measurements/results/2026-12-26T12-50-31Z/commands.txt",
+      "name": "research/questions"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "RENDERING_DECISION_LABELED.five_classes"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "RENDERING_DECISION_LABELED.why_beside_rule"
+    },
+    {
+      "file": "research/CLAUDE.md",
+      "rule": "RENDERING_DECISION_LABELED.five_classes"
+    }
+  ]
+}

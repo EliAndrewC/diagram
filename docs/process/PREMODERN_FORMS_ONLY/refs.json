@@ -1,0 +1,58 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/research-pass.md",
+      "citation": "<!-- PROCESS: PREMODERN_FORMS_ONLY.modern_form_dropped -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: PREMODERN_FORMS_ONLY.modern_form_dropped, PREMODERN_FORMS_ONLY.own_request_too -->"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/research-pass.md",
+    "docs/process/DRAWN_AS_THE_RECORD_SUPPORTS/refs.json",
+    "docs/process/map-work-checklist.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/PREMODERN_FORMS_ONLY/CLAUDE.md",
+      "name": "docs/guidance/research/source-tags.md"
+    },
+    {
+      "file": "docs/process/PREMODERN_FORMS_ONLY/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/PREMODERN_FORMS_ONLY/history.md",
+      "name": "S1900"
+    },
+    {
+      "file": "docs/process/PREMODERN_FORMS_ONLY/ident.json",
+      "name": ".claude/agents/research-pass.md"
+    },
+    {
+      "file": "docs/process/PREMODERN_FORMS_ONLY/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/PREMODERN_FORMS_ONLY/measurements/results/2026-12-26T12-50-31Z/commands.txt",
+      "name": "research/sources/010-works-cited"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/research-pass.md",
+      "rule": "PREMODERN_FORMS_ONLY.modern_form_dropped"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "PREMODERN_FORMS_ONLY.modern_form_dropped"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "PREMODERN_FORMS_ONLY.own_request_too"
+    }
+  ]
+}

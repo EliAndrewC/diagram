@@ -14,6 +14,7 @@ fn feature(root: &Path, name: &str, entries: &Value) -> std::path::PathBuf {
 // Asserts SPEC_LINTED_BEFORE_REVIEW.figures_rerun.
 #[test]
 fn a_figure_that_rolls_the_deleted_engine_is_listed_and_never_run() {
+    // the engine was deleted before its folder moved to `map-data/`, so a figure that rolls it names the old folder
     let root = crate::checks::scratch("figures-engine");
     let ran = root.join("ran");
     let shown = ran.display();

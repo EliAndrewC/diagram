@@ -40,12 +40,12 @@ OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "docs-only chan
 # a tests-only change needs no stamp either (feature 132 FR-024, the GM's ruling): tests/ is outside the diagram area
 mkdir -p "$W/tests"; echo 'def test_x(): pass' > "$W/tests/test_x.py"; git -C "$W" add -A; git -C "$W" commit -qm tests
 OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "tests-only change: no stamp needed (FR-024)" 0 $?
-mkdir -p "$W/l7r/diagram/ci"; echo 'x = 1' > "$W/l7r/diagram/ci/decision.py"; git -C "$W" add -A; git -C "$W" commit -qm ci
+mkdir -p "$W/map-data/ci"; echo 'x = 1' > "$W/map-data/ci/decision.py"; git -C "$W" add -A; git -C "$W" commit -qm ci
 # GUARD_EDIT_OK: feature 178 FR-001 INVERTS this case, and only this half of the GM's FR-025 ruling.
 # FR-025 (GM 2026-08-25) answered TWO questions at once - does a ci-only change owe a paid BUILD, and
 # does it owe a local GATE - and said no to both. The paid half STANDS: `delta.is_engine` still
 # excludes `ci/`, so a ci-only delta still routes DIRECT and still starts no build. The local half is
-# superseded, because since 2026-09-02 the coverage floor MEASURES `l7r/diagram/ci/` (174's derived
+# superseded, because since 2026-09-02 the coverage floor MEASURES `map-data/ci/` (174's derived
 # `source = ["l7r"]`), and feature 177 found `make done` answering "already verified" on a delta that
 # rewrote four ci modules. A surface that owes 100% coverage must be able to re-open the gate that
 # enforces it. GM 2026-09-03: *"I think a short-circuit for 'measured but engine' is best."*
@@ -58,7 +58,7 @@ OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "a ci .py chang
 # test. Stamping instead of reverting is NOT equivalent: it leaves a stamp, and the "refusal must name
 # the diagram area" case asserts the exact refusal, which changes from "no green gate recorded at all"
 # to "ran against DIFFERENT code".
-rm -f "$W/l7r/diagram/ci/decision.py"; git -C "$W" add -A; git -C "$W" commit -qm un-ci
+rm -f "$W/map-data/ci/decision.py"; git -C "$W" add -A; git -C "$W" commit -qm un-ci
 
 # a guard-script change with NO hooks stamp is refused - THE motivating case
 echo 'echo changed' > "$W/scripts/hooks/x-hooks.sh"; git -C "$W" commit -qam guard
@@ -82,8 +82,8 @@ case $OUT in *"diagram: no green gate"*) : ;; *) echo "FAIL  refusal must name t
 OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "both areas stamped -> allowed" 0 $?
 
 # THE PAGE AREA (feature 188): an asset edit owes `make page-check`, and nothing else - not the full gate.
-mkdir -p "$W/l7r/diagram/interactive/assets"
-echo 'a.q { color: red; }' > "$W/l7r/diagram/interactive/assets/page.css"; git -C "$W" add -A; git -C "$W" commit -qm css
+mkdir -p "$W/map-data/interactive/assets"
+echo 'a.q { color: red; }' > "$W/map-data/interactive/assets/page.css"; git -C "$W" add -A; git -C "$W" commit -qm css
 OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "asset edit, no page stamp -> refused" 1 $?
 case $OUT in *"page: no green gate"*"make page-check"*) : ;; *) echo "FAIL  refusal must name the page area and make page-check: $OUT"; FAILED=1 ;; esac
 case $OUT in *"diagram:"*) echo "FAIL  an asset edit must NOT demand a diagram (full gate) stamp: $OUT"; FAILED=1 ;; *) : ;; esac
@@ -92,7 +92,7 @@ case $OUT in *"diagram:"*) echo "FAIL  an asset edit must NOT demand a diagram (
 OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "asset edit + a diagram stamp (the short-circuit's) -> still refused" 1 $?
 ( cd "$W" && "$STAMP" stamp --write page )
 OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "asset edit, matching page stamp -> allowed" 0 $?
-echo 'a.q { color: blue; }' > "$W/l7r/diagram/interactive/assets/page.css"; git -C "$W" commit -qam css2
+echo 'a.q { color: blue; }' > "$W/map-data/interactive/assets/page.css"; git -C "$W" commit -qam css2
 OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "asset edited after the page stamp -> refused" 1 $?
 case $OUT in *"page: the last green gate ran against DIFFERENT code"*) : ;; *) echo "FAIL  stale page stamp must say the code differs: $OUT"; FAILED=1 ;; esac
 ( cd "$W" && "$STAMP" stamp --write page )
@@ -100,18 +100,18 @@ case $OUT in *"page: the last green gate ran against DIFFERENT code"*) : ;; *) e
 # THE REGISTRY'S DOCSTRINGS ARE PAGE PROSE (feature 189): a docstring edit owes `page`, and a code edit in the same file `page`
 # too - never `diagram` since 477 T697 left `.py` out of it (the registry's Python, the feature's subject, left with 449 T149 and
 # T158). The new file is stamped in both areas first, so only the EDIT is judged.
-mkdir -p "$W/l7r/diagram/interactive/classes"
-printf 'class Farmhouse:\n    """What: a house.\n\n    Why: people.\n\n    Note: read.\n    """\n\n    key = "farmhouse"\n' > "$W/l7r/diagram/interactive/classes/homestead.py"
+mkdir -p "$W/map-data/interactive/classes"
+printf 'class Farmhouse:\n    """What: a house.\n\n    Why: people.\n\n    Note: read.\n    """\n\n    key = "farmhouse"\n' > "$W/map-data/interactive/classes/homestead.py"
 git -C "$W" add -A; git -C "$W" commit -qm registry; ( cd "$W" && "$STAMP" stamp --write diagram && "$STAMP" stamp --write page )
 OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "registry file stamped in both areas -> allowed" 0 $?
-printf 'class Farmhouse:\n    """What: a thatched house.\n\n    Why: people.\n\n    Note: read.\n    """\n\n    key = "farmhouse"\n' > "$W/l7r/diagram/interactive/classes/homestead.py"
+printf 'class Farmhouse:\n    """What: a thatched house.\n\n    Why: people.\n\n    Note: read.\n    """\n\n    key = "farmhouse"\n' > "$W/map-data/interactive/classes/homestead.py"
 git -C "$W" commit -qam prose
 OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "a DOCSTRING edit in the registry -> refused (page)" 1 $?
 case $OUT in *"page: the last green gate ran against DIFFERENT code"*) : ;; *) echo "FAIL  the docstring edit must stale the page stamp: $OUT"; FAILED=1 ;; esac
 case $OUT in *"diagram:"*) echo "FAIL  a .py edit owes no diagram stamp since 477 T697: $OUT"; FAILED=1 ;; *) : ;; esac
 ( cd "$W" && "$STAMP" stamp --write diagram && "$STAMP" stamp --write page )
 OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "page-check re-stamped -> the prose edit lands" 0 $?
-printf 'class Farmhouse:\n    """What: a thatched house.\n\n    Why: people.\n\n    Note: read.\n    """\n\n    key = "farm house"\n' > "$W/l7r/diagram/interactive/classes/homestead.py"
+printf 'class Farmhouse:\n    """What: a thatched house.\n\n    Why: people.\n\n    Note: read.\n    """\n\n    key = "farm house"\n' > "$W/map-data/interactive/classes/homestead.py"
 git -C "$W" commit -qam code
 OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "a CODE edit in the registry -> refused" 1 $?
 case $OUT in *"page: the last green gate ran against DIFFERENT code"*) : ;; *) echo "FAIL  a code edit must owe the page stamp: $OUT"; FAILED=1 ;; esac

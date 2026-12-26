@@ -10,13 +10,15 @@
     ".gitignore",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/history.md",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/refs.json",
+    "docs/process/RECORD_BUILT_FROM_FRAGMENTS/history.md",
+    "docs/process/RECORD_BUILT_FROM_FRAGMENTS/refs.json",
     "pool/CLAUDE.md",
     "scripts/make/maps.mk"
   ],
   "names": [
     {
       "file": "docs/process/RENDERS_DERIVED_NOT_TRACKED/why.md",
-      "name": "l7r/diagram/buildings/types.json"
+      "name": "map-data/buildings/types.json"
     }
   ],
   "rules": [

@@ -245,21 +245,21 @@
     "takes": "whole",
     "default": "8",
     "sets": "how many commands of its own the coordinating session may run in a row on one piece of work, a message's parallel calls counted as one, before the next is refused and the one command that hands the work to a builder is printed; make targets and agents are never counted; 0 lifts it",
-    "why": "On 2026-12-25 30 of its 429 rows of commands went past 8, and they held 27% of its commands (docs/records/measurements/2026-12-25/standalone-s1780-by-hand/results.md).",
+    "why": "On 2026-12-25 30 of its 429 rows of commands went past 8, and they held 27% of its commands (docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2026-12-25/standalone-s1780-by-hand/results.md).",
     "place": "general"
   },
   "coordinator-wakes-hour": {
     "takes": "whole",
     "default": "12",
     "sets": "the turns an hour that the GM did not start, over a day's hours at work, past which the ended day files a task by itself",
-    "why": "The 11 days to 2026-12-22 ran at 5.2 to 10.6 and the 3 after at 19.4 to 25.1 (docs/records/measurements/2026-12-25/standalone-s1780-by-hand/results.md).",
+    "why": "The 11 days to 2026-12-22 ran at 5.2 to 10.6 and the 3 after at 19.4 to 25.1 (docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2026-12-25/standalone-s1780-by-hand/results.md).",
     "place": "general"
   },
   "coordinator-commands-hour": {
     "takes": "whole",
     "default": "80",
     "sets": "the coordinating session's tool calls an hour, over a day's hours at work, past which the ended day files a task by itself",
-    "why": "The 11 days to 2026-12-22 ran at 25 to 75 and the 3 after at 89 to 124 (docs/records/measurements/2026-12-25/standalone-s1780-by-hand/results.md).",
+    "why": "The 11 days to 2026-12-22 ran at 25 to 75 and the 3 after at 89 to 124 (docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/2026-12-25/standalone-s1780-by-hand/results.md).",
     "place": "general"
   },
   "start-room-mib": {
@@ -329,7 +329,7 @@
     "takes": "whole",
     "default": "50",
     "sets": "the code lines from which a change owes its plan review: under it, a section that says `**Small change.**` hands in with none (0: every change is reviewed)",
-    "why": "Under 50 lines 2% of 360 reviews found a serious fault and 5% an edge case, under the GM's bars of 5% and 20% (docs/records/measurements/2026-12-26/s1836-review-by-size/results.md).",
+    "why": "Under 50 lines 2% of 360 reviews found a serious fault and 5% an edge case, under the GM's bars of 5% and 20% (docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/results.md).",
     "place": "never moved: it was set from what the reviews found by size, and moves only on another such count"
   },
   "filing-look-every": {

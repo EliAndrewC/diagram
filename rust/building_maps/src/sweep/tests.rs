@@ -98,10 +98,10 @@ fn what_is_not_a_building_maps_sheet_is_refused() {
 fn a_sheet_that_cannot_be_read_or_parsed_is_an_error() {
     let scratch = l7r_os::tempdir::TempDir::new("building-maps-sweep");
     let root = scratch.path();
-    std::fs::create_dir_all(root.join("l7r/diagram/buildings")).unwrap();
+    std::fs::create_dir_all(root.join("map-data/buildings")).unwrap();
     std::fs::copy(
-        tree().join("l7r/diagram/buildings/types.json"),
-        root.join("l7r/diagram/buildings/types.json"),
+        tree().join("map-data/buildings/types.json"),
+        root.join("map-data/buildings/types.json"),
     )
     .unwrap();
     let dir = root.join("pool/magistracies/broken-magistracy");

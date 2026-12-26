@@ -21,7 +21,7 @@ use crate::pyre::{casefold, py};
 use crate::sources::Reader;
 use crate::{re, Error, Result};
 
-pub const GLOSSARY: &str = "l7r/diagram/interactive/assets/glossary.json";
+pub const GLOSSARY: &str = l7r_text::map_data_path!("interactive/assets/glossary.json");
 pub const RESEARCH: &str = "research";
 // How rare a word has to be, in fragments that hold it. Measured on the record, a cutoff of one missed terms that two caught, and a higher
 // one listed more candidates and caught no more.

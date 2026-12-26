@@ -11,24 +11,22 @@ fn cache(dir: &std::path::Path, rel: &str) {
 #[test]
 fn it_removes_a_directory_holding_only_bytecode() {
     let dir = scratch("remove");
-    cache(&dir, "l7r/diagram/gone");
+    cache(&dir, "map-data/gone");
     let done = check(&dir);
     assert_eq!(done.code, 0);
-    assert!(
-        done.stdout.contains("removed l7r/diagram/gone") && !dir.join("l7r/diagram/gone").exists()
-    );
+    assert!(done.stdout.contains("removed map-data/gone") && !dir.join("map-data/gone").exists());
 }
 
 #[test]
 fn it_refuses_a_stale_directory_holding_anything_but_bytecode() {
     let dir = scratch("refuse");
-    put(&dir, "l7r/gone/__pycache__/notes.txt", "x");
+    put(&dir, "map-data/gone/__pycache__/notes.txt", "x");
     let done = check(&dir);
     assert_eq!(done.code, 1);
     assert!(
         done.stdout.contains("STALE DIRECTORIES")
-            && done.stdout.contains("rm -rf l7r/gone")
-            && dir.join("l7r/gone").exists()
+            && done.stdout.contains("rm -rf map-data/gone")
+            && dir.join("map-data/gone").exists()
     );
     std::fs::create_dir_all(dir.join("tests/g/__pycache__/sub")).unwrap();
     assert!(!only_bytecode(&dir.join("tests/g")));
@@ -37,13 +35,13 @@ fn it_refuses_a_stale_directory_holding_anything_but_bytecode() {
 #[test]
 fn a_real_package_a_data_directory_a_fresh_clone_and_other_trees_are_left_alone() {
     let dir = scratch("alone");
-    cache(&dir, "l7r/alive");
-    put(&dir, "l7r/alive/mod.py", "x");
+    cache(&dir, "map-data/alive");
+    put(&dir, "map-data/alive/mod.py", "x");
     put(&dir, "tests/data/fixture.json", "{}");
     std::fs::create_dir_all(dir.join("tests/empty")).unwrap();
     cache(&dir, "pool/leftover");
-    cache(&dir, "l7r/.venv/x");
-    cache(&dir, "l7r/.worktrees/x");
+    cache(&dir, "map-data/.venv/x");
+    cache(&dir, "map-data/.worktrees/x");
     assert_eq!(stale_dirs(&dir), Vec::<std::path::PathBuf>::new());
     assert_eq!(check(&dir), super::Outcome::out(String::new()));
 }
@@ -52,17 +50,17 @@ fn a_real_package_a_data_directory_a_fresh_clone_and_other_trees_are_left_alone(
 fn a_clones_directory_is_scanned_as_any_other() {
     // only `.worktrees/` holds other trees' copies; a directory named `.clones` is one like any other
     let dir = scratch("clones");
-    cache(&dir, "l7r/.clones/x");
-    assert_eq!(stale_dirs(&dir), [dir.join("l7r/.clones/x")]);
+    cache(&dir, "map-data/.clones/x");
+    assert_eq!(stale_dirs(&dir), [dir.join("map-data/.clones/x")]);
 }
 
 #[test]
 fn a_link_to_a_directory_is_not_descended() {
     let dir = scratch("link");
     cache(&dir, "elsewhere/stale");
-    std::fs::create_dir_all(dir.join("l7r")).unwrap();
-    put(&dir, "l7r/mod.py", "x");
-    std::os::unix::fs::symlink(dir.join("elsewhere"), dir.join("l7r/link")).unwrap();
+    std::fs::create_dir_all(dir.join("map-data")).unwrap();
+    put(&dir, "map-data/mod.py", "x");
+    std::os::unix::fs::symlink(dir.join("elsewhere"), dir.join("map-data/link")).unwrap();
     assert_eq!(stale_dirs(&dir), Vec::<std::path::PathBuf>::new());
 }
 

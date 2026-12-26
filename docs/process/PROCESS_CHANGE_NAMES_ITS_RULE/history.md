@@ -1,3 +1,16 @@
+## The questions on a process change, on trial (2026-12-26, 529 T02)
+
+- **Weighed**: the questions as a part of each type's list, or as one block that every tooling task carries.
+- **Rejected**: in the lists: question 3 of the hooks' list asked "Have we tried this before?" and was attached to no task (529 plan D10), and a
+  process change can be of any type.
+- **Taken**: `block_asked`, in the form of the type lists, so that the same code writes and shows it.
+- **Weighed**: in force at once, or on trial. **Taken**: on trial until 529 T05; 529 T04 replays it on past work first.
+- **Weighed**: the block asked of a filing that has said `RULE=none` too. **Taken**: asked: its first question ends it, and 529 T03's reviewer
+  judges that answer.
+- **Taken**: `hand_fix_asked_too`, and `example_shown_twice` with S1509, which the GM called "exactly the kind of example that Feature 529 is
+  all about". S1530 is pointed to and not told again.
+- **Reopens**: 529 T04 showing a past repeat that the questions let by, or a first attempt they called a repeat.
+
 ## The rule asked at the plan check and not at the start, the earlier attempts given to the reviewer (2026-12-26, 529 T12)
 
 - **Weighed**: `confirmed_at_the_start` as first built: a task that named no rule asked for one at its start, by its builder.

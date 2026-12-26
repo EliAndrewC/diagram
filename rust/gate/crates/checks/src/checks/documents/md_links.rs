@@ -73,7 +73,7 @@ mod tests {
         crate::checks::tests::put(
             &dir,
             "pool/m/m.notes.md",
-            "[p](../../l7r/diagram/tools/pack_audit/CLAUDE.md)\n",
+            "[p](../../map-data/tools/pack_audit/CLAUDE.md)\n",
         );
         crate::checks::tests::put(&dir, "elsewhere/x.md", "[n](nowhere.md)\n");
         crate::checks::tests::put(&dir, "docs/settings/a.md", "[n](../process/none.md)\n");
@@ -87,7 +87,7 @@ mod tests {
                 format!("docs/process/guards/01-guard-table.md:1: worktrees.md#top {fix}"),
                 format!("docs/process/guards/01-guard-table.md:1: ../rust/guard/ {fix}"),
                 format!(".settings/a.md:1: ../process/none.md {fix}"),
-                format!("pool/m/m.notes.md:1: ../../l7r/diagram/tools/pack_audit/CLAUDE.md {fix}"),
+                format!("pool/m/m.notes.md:1: ../../map-data/tools/pack_audit/CLAUDE.md {fix}"),
             ]
         );
     }

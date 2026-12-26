@@ -1,0 +1,2 @@
+# at 22f78388e5
+git grep -liE 'historical(-| )grounding' -- 'specs/**/research.md' | wc -l    # 14 of 205 research files

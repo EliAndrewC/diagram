@@ -106,10 +106,10 @@
 ## A source's time after a checkout: git's new one, the build's, or none asked (2026-12-25, standalone S167)
 
 - **Weighed**: the times a tree's sources have after a hand-in, a park and a handout, from the finding that a file written back to its
-  own content compiles every crate built on it (`docs/records/measurements/2026-12-25/s138-four-line-change/results.md`).
+  own content compiles every crate built on it (`docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s138-four-line-change/results.md`).
 - **Taken**: `built_times_kept`, the times noted at the hand-in and put back where the content is the same and nothing was built since.
   Replayed over 455 handouts, those with such a file fall from 244 to 3
-  (`docs/records/measurements/2026-12-25/s167-times-put-back/results.md`).
+  (`docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-25/s167-times-put-back/results.md`).
 - **Rejected**: a note written by every build: each launcher and each check would have to write it, and one that did not would leave an old
   time over a build of other content.
 - **Rejected**: cargo's own judgment by content (`-Z checksum-freshness`): it wants a nightly toolchain.

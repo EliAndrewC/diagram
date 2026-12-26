@@ -28,7 +28,7 @@
 
 - **Weighed**: another round of the lane for a change that everything else was waiting on, against `main` moved to it by hand.
 - **Taken**: the direct route, `gate_owed_after`, for that landing alone. The GM ruled it: `specs/503-top-level-tidy/rulings-2026-11-29.md`: a test left failing would be caught
-  by a later run. `docs/records/measurements/2026-11-30/461-t243-like-restated/results.md` records the move.
+  by a later run. `F461/measurements/2026-11-30/461-t243-like-restated/results.md` records the move.
 - **Reopens**: a failure so let through that no later run caught.
 
 ## Two rulings kept in a folder, or a decision (2026-12-22, 503 T42)

@@ -33,7 +33,10 @@ fn put(root: &Path, rel: &str) {
 #[test]
 fn a_filled_checklist_stands_in_place_of_the_plan_review() {
     let (root, dir) = committed(SECTION);
-    put(&root, "docs/records/measurements/2026-12-18/x/count.py");
+    put(
+        &root,
+        "docs/process/NO_POLLING/measurements/2026-12-18/x/count.py",
+    );
     let said = run(&root, &["decide", "375", "T01"]);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let words = "T01's filing checklist stands in place of the plan review";
@@ -128,11 +131,9 @@ fn the_attempts_log_a_fetch_writes_is_no_code() {
     assert!(!lands_code("docs/process/rust-code.md"));
     // a glossary entry is none, in its number folder too
     for term in ["w.json", "20000/20700-w.json"] {
-        for folder in ["l7r/diagram", "map-data"] {
-            assert!(!lands_code(&format!(
-                "{folder}/interactive/assets/glossary/{term}"
-            )));
-        }
+        assert!(!lands_code(&format!(
+            "map-data/interactive/assets/glossary/{term}"
+        )));
     }
 }
 
@@ -154,7 +155,10 @@ fn the_attempts_log_alone_is_no_work_done() {
         "{}",
         alone.stderr
     );
-    put(&root, "docs/records/measurements/2026-12-18/x/results.md");
+    put(
+        &root,
+        "docs/process/NO_POLLING/measurements/2026-12-18/x/results.md",
+    );
     let said = run(&root, &["decide", "375", "T01"]);
     assert_eq!(said.code, 2, "{}", said.stdout);
     assert!(said.stderr.contains("lands no code"), "{}", said.stderr);
@@ -165,7 +169,10 @@ fn the_attempts_log_alone_is_no_work_done() {
 #[test]
 fn a_builder_s_tree_with_no_code_is_given_the_checklist() {
     let (root, _dir) = committed("## T01 - a count\n\n- **Approach**: a count.\n");
-    put(&root, "docs/records/measurements/2026-12-18/x/results.md");
+    put(
+        &root,
+        "docs/process/NO_POLLING/measurements/2026-12-18/x/results.md",
+    );
     let outside = run(&root, &["decide", "375", "T01"]);
     assert!(
         outside.stdout.contains("MODE 4: PLAN REVIEW"),

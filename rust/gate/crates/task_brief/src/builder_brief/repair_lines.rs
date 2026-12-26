@@ -251,7 +251,7 @@ fn fixup_line(r: &Repair) -> String {
 // A fix-up's CHECKS line: `make lint-fix` where every red is a crate's lint or format and no first-pass row is refused, else `make
 // crate-checks`. The lane keeps a lint or format fix-up's tests and coverage (docs/process/audits/fixup-kept-results.md), so
 // running them there would spend nearly half such a fix-up's time for nothing
-// (docs/records/measurements/2026-12-05/468-t220-fixup-time/results.md). `make lint-fix` runs the format itself, so no `make
+// (F468/measurements/2026-12-05/468-t220-fixup-time/results.md). `make lint-fix` runs the format itself, so no `make
 // format` beside it.
 pub(super) fn fixup_checks(r: Option<&Repair>, crates: &str, wait: &str) -> String {
     let lint_only = r.is_some_and(|r| {

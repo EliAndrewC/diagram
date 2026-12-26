@@ -23,25 +23,20 @@ use crate::codeid::{self, stated, Cache};
 //   typed counts and `**On map**:` declaration, a hamlet's census block (`rust/building_maps/src/census/pool_check.rs`). The notes of the
 //   frozen maps (`pool/legacy/`) stay documentation: the pool sweep does not read them, and none
 //   carries a census block.
-// - `l7r/diagram/buildings/types.json`, or `map-data/buildings/types.json` once the folder has moved, counts because the
+// - `map-data/buildings/types.json` counts because the
 //   building-map engine draws every compound from it and the pool walk tells each sheet's tier by it. What only the page reads
 //   (its modal texts, `assets/`, the research fragments its modals link) stays out: a change of style is no reason
 //   to run every test again.
 // - A frozen map's `.json` counts as a live map's does, so that freezing a map does not change the route an edit of it takes.
 //
 // `tests/` is left out on purpose: it holds what exercises the engine, and none of the engine.
-pub(crate) const ENGINE_DIRS: [(&str, &[&str]); 5] = [
-    ("l7r/", &["/buildings/types.json"]),
-    ("map-data/", &["/buildings/types.json"]),
+pub(crate) const ENGINE_DIRS: [(&str, &[&str]); 4] = [
+    (l7r_text::map_data_path!(""), &["/buildings/types.json"]),
     ("rust/", &[".rs", "Cargo.toml", "Cargo.lock"]),
     // before `pool/`: the first prefix that fits decides
     ("pool/legacy/", &[".json"]),
     ("pool/", &[".json", ".svg", ".notes.md"]),
 ];
-
-// A directory under `l7r/` for tooling that decides about the gate, which is not engine because the engine does not use it. It holds no
-// file now: that code is Rust, and counts as engine by the `rust/` entry.
-const NOT_ENGINE_DIR: &str = "l7r/diagram/ci/";
 
 // The files keyed on what runs rather than on their bytes: a `.rs` file, by its tokens without the comments. Every other file is keyed
 // by its git blob id.
@@ -54,9 +49,6 @@ fn semantic(path: &str) -> bool {
 // Is this repository-relative path engine code, the kind that owes the gate?
 #[must_use]
 pub fn is_engine(path: &str) -> bool {
-    if path.starts_with(NOT_ENGINE_DIR) {
-        return false;
-    }
     ENGINE_DIRS
         .iter()
         .find(|(prefix, _)| path.starts_with(prefix))

@@ -8,7 +8,7 @@
   `specs/451-time-retro-and-efficiency/archive/plan-done/062-T513-T537.md`).
 - **Taken**: `records_cut`, at 65,536 bytes a part then, with `part_by_index` and `note_for_reader`. On a copy of 451, one
   finished task's section read 56,874 bytes where the flat file cost 3,661,843 (2026-11-27,
-  `docs/records/measurements/2026-11-27/t536-record-readers/results.md`, "The AFTER figure"). A tick cut only a feature with an
+  `docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/results.md`, "The AFTER figure"). A tick cut only a feature with an
   `archive/` (451 T537's plan section; the reason is `cut_when`'s in `why.md`).
 - **Reopens**: a reader of one task that needs more than its own parts.
 
@@ -93,7 +93,7 @@
   12-24T12Z to 12-25T17Z name them, against both kept checked in.
 - **Taken**: checked in. No conflict was stopped by either: their merge rule settles them, and other files stopped all 23, in 16 the
   numbered parts alone. None of the 85 conflicts since names them, as open tasks are files of their own
-  (`docs/records/measurements/2026-12-26/s1519-archive-index-conflicts/results.md`).
+  (`docs/process/PLAN_READ_BY_SECTION/measurements/2026-12-26/s1519-archive-index-conflicts/results.md`).
 - **Rejected**: made when wanted. The parts would conflict as before, a reader of an old revision would have no index, and a piece of a divided
   task does not say whose it is.
 - **Reopens**: a hand-in conflict that an index itself stops, or five in a week (a GUESS) that name one, by that directory's `count.sh`.

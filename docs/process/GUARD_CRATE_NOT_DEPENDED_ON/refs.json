@@ -60,17 +60,14 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-122.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_CRATE_NOT_DEPENDED_ON.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/CRATE_SPLIT_BY_ITS_USERS/history.md",
     "docs/process/CRATE_SPLIT_BY_ITS_USERS/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/history.md",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/audits/citation-trials/522-T10.md",
     "docs/process/claims-index.json",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-24/citation-trials/GUARD_CRATE_NOT_DEPENDED_ON.md",
     "docs/records/review-ledger/2026-12-120.md",
     "rust/gate/crates/checks/src/checks/guard_deps.rs",
     "rust/gate/crates/checks/src/checks/guard_deps/tests.rs",
@@ -89,7 +86,7 @@
     },
     {
       "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",
-      "name": "docs/records/measurements/2026-12-18/494-t16-shared-guard-split/results.md"
+      "name": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t16-shared-guard-split/results.md"
     },
     {
       "file": "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/history.md",

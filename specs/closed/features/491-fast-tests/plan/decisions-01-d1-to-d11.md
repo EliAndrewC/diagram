@@ -18,16 +18,16 @@ the module's record directory (D3), and the slowest not yet refactored is begun;
 not read from the record. At the record's serial figures the order is lane `runner::run` 473 s, land `hand_in` 268 s,
 `sync-with-main` 235 s, `review-gate` 183 s, land `file_staged` 130 s, `land-tooling` 103 s, lane `snapshot` 92 s
 (observed 2026-12-16, method: a module's `awk -F'\t' -v p=<module path>:: 'index($2,p)==1{s+=$3} END{print s}' \
-docs/records/measurements/2026-12-16/test-speed/tests-over-100ms.tsv`, the suites' `cut -f1,3 docs/records/measurements/2026-12-16/test-speed/suites.tsv`) -
+F491/measurements/2026-12-16/test-speed/tests-over-100ms.tsv`, the suites' `cut -f1,3 F491/measurements/2026-12-16/test-speed/suites.tsv`) -
 provisional until each census. The record's parallel table (`runner::run` 325 tests at 1 s or more, 1,048 s,
 observed 2026-12-16, method: `awk -F'\t' 'index($2,"runner::run::")==1 && $5>=1{n++;s+=$5} END{print n, s}' \
-docs/records/measurements/2026-12-16/test-speed/tests-over-100ms.tsv`) orders nothing: it was taken at
+F491/measurements/2026-12-16/test-speed/tests-over-100ms.tsv`) orders nothing: it was taken at
 load 50-100 (spec "Why"). Within a module, its slowest test group goes first (the parts name each).
 
 **D3 - each landing's measure (US2, FR-006).** As US2 states it, not restated here: the census's serial seconds; the tier's
 test-side minutes over `WINDOW_D` days before and after, over every run and over the runs holding the module's crate; the tier's
 step split, test-side beside build-side, each with its load. Each module's record is one directory,
-`docs/records/measurements/<date>/491-<module>/`, holding the census that picked it, its before, its after and its splits, with
+`F491/measurements/<date>/491-<module>/`, holding the census that picked it, its before, its after and its splits, with
 the scripts that read the event log beside them (US2 scenarios 3 and 5's "same record directory"); the baseline split, taken
 once with the first census, is in the first module's. Each is reported to the GM at his next check-in (US3 scenario 1). A compile lever landed inside a module's windows is named in its record
 (D11).
@@ -37,7 +37,7 @@ its own `e2e` test module (`<module>::tests::e2e::`, so libtest's filter `e2e::`
 no description stands in for it; at most `KEPT_E2E` (5, the spec's GUESS) a module; they run where the module's tests run today
 until the GM rules 477 T647's question. The lane's flow test (`rust/gate/crates/lane/src/flow/tests/`, 486: 18 tests at 100 ms or
 more, 14.1 s serial in the record, observed 2026-12-16, method: `awk -F'\t' -v p=flow::tests:: 'index($2,p)==1{n++;s+=$3}
-END{print n, s}' docs/records/measurements/2026-12-16/test-speed/tests-over-100ms.tsv`) is no module's and counts toward none. Each module's map - every test it removes against the
+END{print n, s}' F491/measurements/2026-12-16/test-speed/tests-over-100ms.tsv`) is no module's and counts toward none. Each module's map - every test it removes against the
 unit test or kept test that now checks its decision, and each kept test with its reason - is written by its task into its part
 (D6-D9), past the md-size bar a `plan/map-<module>.tsv` beside it, one row a test (the plan's choice: hundreds of rows do not fit
 a part). Each part names candidates for its kept tests; its task settles them.
@@ -52,7 +52,7 @@ flag through `RUSTFLAGS`, or stops and says so. SC-001's `PATH` test: the module
 
 **D6 - lane `runner::run` (first by the record).** Its reader, decider and actor, its groups' order (`tests::snapshot` first,
 163 tests, 272.8 s, observed 2026-12-16, method: `awk -F'\t' -v p=runner::run::tests::snapshot:: 'index($2,p)==1{n++;s+=$3}
-END{print n, s}' docs/records/measurements/2026-12-16/test-speed/tests-over-100ms.tsv`) and its candidate kept tests: [`plan/m1-runner-run.md`](plan/m1-runner-run.md).
+END{print n, s}' F491/measurements/2026-12-16/test-speed/tests-over-100ms.tsv`) and its candidate kept tests: [`plan/m1-runner-run.md`](plan/m1-runner-run.md).
 
 **D7 - land `hand_in`.** [`plan/m2-hand-in.md`](plan/m2-hand-in.md).
 

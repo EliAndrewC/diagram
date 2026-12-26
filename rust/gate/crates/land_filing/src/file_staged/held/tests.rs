@@ -216,12 +216,12 @@ fn a_batch_s_newly_closed_features_that_owe_are_named_with_the_commit_that_close
     let spec = |status: &str| format!("# F\n\n**Status**: {status}\n");
     let head = || git(&dir, &["rev-parse", "HEAD"]);
     put(&dir, "specs/open/features/407-a/spec.md", &spec("Open"));
-    put(&dir, "specs/open/features/8-b/spec.md", &spec("Done"));
-    commit(&dir, "specs/open/features/9-c/spec.md", &spec("Open"));
+    put(&dir, "specs/open/features/408-b/spec.md", &spec("Done"));
+    commit(&dir, "specs/open/features/409-c/spec.md", &spec("Open"));
     let from = head();
     commit(
         &dir,
-        "specs/open/features/8-b/notes.md",
+        "specs/open/features/408-b/notes.md",
         "closed before the batch\n",
     );
     let noted = head();
@@ -229,8 +229,8 @@ fn a_batch_s_newly_closed_features_that_owe_are_named_with_the_commit_that_close
     git(&dir, &["rm", "-q", "specs/open/features/407-a/spec.md"]);
     commit(&dir, &format!("{moved}/407-a/spec.md"), &spec("Done"));
     let closing = head();
-    put(&dir, "specs/open/features/9-c/report.md", "# Report\n");
-    commit(&dir, "specs/open/features/9-c/spec.md", &spec("Done"));
+    put(&dir, "specs/open/features/409-c/report.md", "# Report\n");
+    commit(&dir, "specs/open/features/409-c/spec.md", &spec("Done"));
     let to = head();
     let chain = [noted.clone(), closing.clone(), to.clone()];
     let found = turned(dir.path(), &from, &to, &chain).unwrap();

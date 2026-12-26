@@ -446,8 +446,8 @@ git clone -q "$BM/remote.git" "$BM/main/.clones/work" 2>/dev/null
 git -C "$BM/main/.clones/work" config user.email t@t; git -C "$BM/main/.clones/work" config user.name t
 mkdir -p "$BM/main/.tooling/session-claims"
 printf '%s' "$BM/main/.clones/work" > "$BM/main/.tooling/session-claims/sid-bm"
-mkdir -p "$BM/main/l7r/diagram"
-echo x > "$BM/main/l7r/diagram/mod.py"
+mkdir -p "$BM/main/map-data"
+echo x > "$BM/main/map-data/mod.py"
 git -C "$BM/main" add -A; git -C "$BM/main" commit -qm engine
 git -C "$BM/main" push -q origin HEAD:main; git -C "$BM/main" fetch -q origin
 git -C "$BM/main/.clones/work" fetch -q origin

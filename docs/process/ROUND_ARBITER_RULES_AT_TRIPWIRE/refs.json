@@ -278,6 +278,11 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-22/citation-trials/LANDING_ONLY_IN_LANE.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FEATURE_CLOSES_WITH_REPORT.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/CLAUDE.md",
     "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/refs.json",
@@ -360,22 +365,12 @@
     "docs/process/UNATTENDED_RUN_STOP_RULES/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
+    "docs/process/audits/reversal-index-stale.md",
+    "docs/process/audits/reversal-index-window.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/process-format.md",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-16/477-t616-bookkeeping-commits/count-3days.txt",
-    "docs/records/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
-    "docs/records/measurements/2026-12-22/citation-trials/LANDING_ONLY_IN_LANE.md",
-    "docs/records/measurements/2026-12-24/citation-trials/FEATURE_CLOSES_WITH_REPORT.md",
-    "docs/records/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
     "docs/records/review-ledger/2026-12-145.md",
     "docs/records/review-ledger/2026-12-146.md",
     "docs/records/review-ledger/2026-12-148.md",
@@ -975,15 +970,75 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements.jsonl",
-      "name": "docs/records/measurements/2026-11-27/edit-hook/t392-results.md"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements.jsonl",
       "name": "451 T392"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements.jsonl",
       "name": "451 T459"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-11-27/edit-hook/t392-differential.rs",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-11-27/edit-hook/t392-differential.rs",
+      "name": "451 T392"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-11-27/edit-hook/t392-pricing.rs",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-11-27/edit-hook/t392-pricing.rs",
+      "name": "451 T392"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-11-27/edit-hook/t392-results.md",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-11-27/edit-hook/t392-results.md",
+      "name": "451 T392"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-11-27/edit-hook/t443-cold.py",
+      "name": "451 T443"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-11-27/edit-hook/t443-differential.rs",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-11-27/edit-hook/t443-differential.rs",
+      "name": "451 T443"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-11-27/edit-hook/t443-leak-check.txt",
+      "name": "451 T443"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-11-27/edit-hook/t443-time.py",
+      "name": "451 T443"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-11-27/edit-hook/t458-cold.py",
+      "name": "451 T458"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-11-27/edit-hook/t458-differential.rs",
+      "name": "rust/guard/shared"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-11-27/edit-hook/t458-differential.rs",
+      "name": "451 T458"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-11-27/edit-hook/t458-leak-check.txt",
+      "name": "451 T458"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-11-27/edit-hook/t458-spell.py",
+      "name": "451 T458"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/CLAUDE.md",
@@ -1022,6 +1077,14 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FEATURE_CLOSES_WITH_REPORT.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.quote_fix_held"
     },
     {
       "file": "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/CLAUDE.md",
@@ -1106,14 +1169,6 @@
     {
       "file": "docs/process/process-format.md",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-24/citation-trials/FEATURE_CLOSES_WITH_REPORT.md",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-24/citation-trials/QUOTE_CHECK_SETTLED_BY_OTHER_FIX.md",
-      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.quote_fix_held"
     },
     {
       "file": "rust/gate/crates/arbiter/src/arbiter.rs",

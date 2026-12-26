@@ -61,7 +61,7 @@ itself, for when a task's box was ticked and what a landing carried.
 **A script that reads git asks it once.** A script written for one measurement asks for all its objects in one `git cat-file --batch`, and
 for a history in one `git log`, never one git an object. 500 objects took 1.06 s one at a time and 0.05 s together, and such scripts were
 20% of all git calls in 30 minutes of 2026-12-25, one of them starting git more than 33,000 times (S1573,
-`docs/records/measurements/2026-12-25/standalone-s1573-git-processes/results.md`).
+`specs/open/standalone-tasks/measurements/2026-12-25/standalone-s1573-git-processes/results.md`).
 
 <!-- PROCESS: TASK_USAGE_LOGGED -->
 **The usage log.** `<git common dir>/l7r-events/usage/usage.jsonl`, never committed. Its lines, written by rule and by no agent

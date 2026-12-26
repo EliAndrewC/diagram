@@ -3,8 +3,8 @@ kind: declined
 title: a brevity wave over every hook message - the words are the small part of what the hooks cost
 for: the GM's ask of 2026-12-17 that the hooks print less, aimed where the tokens go
 measured: 2026-12-25
-measurement: docs/records/measurements/2026-12-25/494-t15-hook-output-cost/results.md - over the transcripts of 2026-12-15 to 2026-12-24, in weighted tokens a day (a cache read 0.1, a cache write 1.25, output 5), all usage 456.5M, the turns that refusals and Stop blocks force 11.2M, the messages' words 3.3M; rewrites of the fifteen costliest save 0.2M
-command: python3 docs/records/measurements/2026-12-25/494-t15-hook-output-cost/rank.py <from> <until> 60 (after its extract.py)
+measurement: F494/measurements/2026-12-25/494-t15-hook-output-cost/results.md - over the transcripts of 2026-12-15 to 2026-12-24, in weighted tokens a day (a cache read 0.1, a cache write 1.25, output 5), all usage 456.5M, the turns that refusals and Stop blocks force 11.2M, the messages' words 3.3M; rewrites of the fifteen costliest save 0.2M
+command: python3 F494/measurements/2026-12-25/494-t15-hook-output-cost/rank.py <from> <until> 60 (after its extract.py)
 falsifier: the hook messages' words grown to a share of all usage that a wave over every message would pay for
 threshold: the words past 2% of all weighted usage over ten days (a GUESS: 0.7% on 2026-12-25)
 cost: none: the wave over every message is not run

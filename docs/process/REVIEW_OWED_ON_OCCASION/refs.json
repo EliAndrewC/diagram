@@ -280,6 +280,11 @@
     ".tooling/logs/review-ledger/2026-12-148.md",
     ".tooling/logs/review-ledger/2026-12-149.md",
     ".tooling/logs/review-ledger/2026-12-45.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-19/citation-trials/REVIEW_OWED_ON_OCCASION.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PORT_DEFERRED_REVIEWS_RECORDED.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/REVIEWED_TREE_FROZEN.md",
+    "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/GLYPH_CHECK_HOURLY/CLAUDE.md",
@@ -318,16 +323,6 @@
     "docs/process/feature-work/part-4.md",
     "docs/process/iteration-loop.md",
     "docs/process/reviews/part-1.md",
-    "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
-    "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
-    "docs/records/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
-    "docs/records/measurements/2026-12-19/citation-trials/REVIEW_OWED_ON_OCCASION.md",
-    "docs/records/measurements/2026-12-24/citation-trials/PORT_DEFERRED_REVIEWS_RECORDED.md",
-    "docs/records/measurements/2026-12-24/citation-trials/REVIEWED_TREE_FROZEN.md",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
-    "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
     "docs/records/review-ledger/2026-12-148.md",
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-61.md",
@@ -593,6 +588,10 @@
       "rule": "REVIEW_OWED_ON_OCCASION.occasion_declared"
     },
     {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/PORT_DEFERRED_REVIEWS_RECORDED.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
+    },
+    {
       "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
       "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },
@@ -723,10 +722,6 @@
     {
       "file": "docs/process/reviews/part-1.md",
       "rule": "REVIEW_OWED_ON_OCCASION.undeclared_refused"
-    },
-    {
-      "file": "docs/records/measurements/2026-12-24/citation-trials/PORT_DEFERRED_REVIEWS_RECORDED.md",
-      "rule": "REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
     },
     {
       "file": "map-data/buildings/checklist.md",

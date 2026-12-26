@@ -2,7 +2,7 @@
 // BUDGET, today's names, which a derivation may not use.
 //
 // A stage's modules, and those defining a function its counters name, are looked for in Rust and in Python. Today's names, the calls that
-// are followed and the keys counted by their own name are looked for in Python alone. `l7r/` holds no Python any longer, so those three
+// are followed and the keys counted by their own name are looked for in Python alone. `map-data/` holds no Python any longer, so those three
 // find something only in the tests' trees. Python is read by a parser and not by pattern; `pyast.rs` says why.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -15,7 +15,9 @@ use serde_json::Value;
 use super::pyast::{self, Callee, Module, What};
 use super::{glob, py_re, read, rglob, R};
 
-pub(super) const HAMLET: &str = "l7r/diagram/hamletgen";
+pub(super) const HAMLET: &str = l7r_text::map_data_path!("hamletgen");
+// The package the Python in `map-data/` calls itself by, from the folder's place before 2026-12-25 (`l7r_text::map_data`).
+const PACKAGE: &str = "l7r.diagram";
 // The Rust workspace, which holds the phases' crate.
 pub(super) const RUST: &str = "rust";
 
@@ -219,7 +221,7 @@ pub fn counted_files(root: &Path, counts: &[Value]) -> R<Vec<PathBuf>> {
         !names.is_empty() && matches(if rust_file { &rust } else { &python }, text)
     };
     let mut found = Vec::new();
-    for p in rglob(&root.join("l7r"), ".py") {
+    for p in rglob(&root.join(l7r_text::map_data::DIR), ".py") {
         if defines(&read(&p)?, false) {
             found.push(p);
         }
@@ -238,7 +240,7 @@ pub fn counted_files(root: &Path, counts: &[Value]) -> R<Vec<PathBuf>> {
     Ok(found)
 }
 
-// The Python modules under `l7r/` that count one of the stage's keys by its own name (`"write@field_ink"` in the source).
+// The Python modules under `map-data/` that count one of the stage's keys by its own name (`"write@field_ink"` in the source).
 //
 // # Errors
 //
@@ -249,7 +251,7 @@ pub(super) fn keyed_files(root: &Path, counts: &[Value]) -> R<Vec<PathBuf>> {
         .map(|k| format!("\"{k}\""))
         .collect();
     let mut out = Vec::new();
-    for p in rglob(&root.join("l7r"), ".py") {
+    for p in rglob(&root.join(l7r_text::map_data::DIR), ".py") {
         let text = read(&p)?;
         if keys.iter().any(|k| text.contains(k.as_str())) {
             out.push(p);
@@ -355,10 +357,14 @@ impl<'a> Code<'a> {
     }
 
     fn module_file(&self, dotted: &str) -> Option<PathBuf> {
-        let p = dotted
+        let (top, inner) = match dotted.strip_prefix(PACKAGE) {
+            Some(rest) => (self.root.join(l7r_text::map_data::DIR), rest),
+            None => (self.root.to_owned(), dotted),
+        };
+        let p = inner
             .split('.')
             .filter(|s| !s.is_empty())
-            .fold(self.root.to_owned(), |p, part| p.join(part));
+            .fold(top, |p, part| p.join(part));
         let py = p.with_extension("py");
         if py.is_file() {
             return Some(py);
@@ -370,10 +376,17 @@ impl<'a> Code<'a> {
     // A module's imports from `l7r`. They are taken in the walk's order, a later binding of a name winning, as it does in Python.
     fn imports(&self, path: &Path, tree: &Module) -> Imports {
         let rel = path.strip_prefix(self.root).unwrap_or(path);
-        let pkg: Vec<String> = rel
-            .parent()
-            .map(|d| d.iter().map(|c| c.to_string_lossy().into_owned()).collect())
-            .unwrap_or_default();
+        let (package, inner) = match rel.strip_prefix(l7r_text::map_data::DIR) {
+            Ok(inner) => (PACKAGE, inner),
+            Err(_) => ("", rel),
+        };
+        let folders = inner.parent().into_iter().flat_map(Path::iter);
+        let pkg: Vec<String> = package
+            .split('.')
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned)
+            .chain(folders.map(|c| c.to_string_lossy().into_owned()))
+            .collect();
         let (mut names, mut mods) = (HashMap::new(), HashMap::new());
         for n in pyast::walk(tree) {
             match &n.what {
@@ -468,7 +481,7 @@ impl<'a> Code<'a> {
     // the calling file does not define. The names not found are reported because a bundle that silently lacks called code costs a wasted
     // audit.
     pub(super) fn called_files(&mut self, seeds: &[PathBuf]) -> R<(Vec<PathBuf>, Vec<String>)> {
-        let settlement = self.root.join("l7r").join("diagram").join("settlement");
+        let settlement = self.root.join(l7r_text::map_data_path!("settlement"));
         let mut mixins: Vec<(PathBuf, std::rc::Rc<Parsed>)> = Vec::new();
         if settlement.is_dir() {
             for q in rglob(&settlement, ".py") {
@@ -535,12 +548,12 @@ impl<'a> Code<'a> {
     }
 
     // Today's names, and the names a derivation may use all the same. Today's are every module, package, function, method and class
-    // defined under `l7r/`, and each name of more than two letters bound at a module's or a class's level; a local variable is not one.
+    // defined under `map-data/`, and each name of more than two letters bound at a module's or a class's level; a local variable is not one.
     // Allowed are each knob's name and forms, each stage's name, and each key of the pool's hamlet manifests, their nested records' keys
     // too.
     fn code_names(&mut self) -> R<(HashSet<String>, HashSet<String>)> {
         let (mut defined_names, mut allowed) = (HashSet::new(), HashSet::new());
-        for f in rglob(&self.root.join("l7r"), ".py") {
+        for f in rglob(&self.root.join(l7r_text::map_data::DIR), ".py") {
             let src = read(&f)?;
             let stem = f
                 .file_stem()
@@ -643,7 +656,7 @@ impl<'a> Code<'a> {
 
 // The names in a matched reference that a derivation could only have learned from the code. Of a `.`, `::` or `/` path into the code
 // (`Shape.area`, `crate::labels::placer`, `labels/placer`) that is every name. Of a lone name, or of a path into the rest of the
-// repository (`research/questions/`: its first directory is one of the tree's, `l7r/` aside), it is only the names shaped as code, with
+// repository (`research/questions/`: its first directory is one of the tree's, `map-data/` aside), it is only the names shaped as code, with
 // an underscore or a capital (`leader_score`, `ObstacleIndex`, `Placer`). A lone lowercase word is English before it is code, and
 // counting it would refuse derivations written in plain words, since the code defines names like `write` too.
 fn code_shaped(root: &Path, r: &str) -> Vec<String> {
@@ -655,7 +668,7 @@ fn code_shaped(root: &Path, r: &str) -> Vec<String> {
     let repository = r.contains('/')
         && parts
             .first()
-            .is_some_and(|top| *top != "l7r" && root.join(top).is_dir());
+            .is_some_and(|top| *top != l7r_text::map_data::DIR && root.join(top).is_dir());
     let into_code = parts.len() > 1 && !repository;
     parts
         .into_iter()

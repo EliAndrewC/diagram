@@ -60,7 +60,7 @@ fn a_scratch_file_at_the_repository_s_root_is_refused() {
         assert_eq!(strays(&[(" M", "scripts/a.py"), ("??", stray)]), [stray]);
     }
     // a root file of no scratch shape, and a measurement's own prefixed file below the root, are work
-    let run = "docs/records/measurements/2026-12-04/468-t151-x/468-t151-run.log";
+    let run = "specs/closed/features/468-x/measurements/2026-12-04/468-t151-x/468-t151-run.log";
     assert!(strays(&[("??", "NOTICE.md"), ("??", run)]).is_empty());
     for work in [
         "standalone-s-x.md",

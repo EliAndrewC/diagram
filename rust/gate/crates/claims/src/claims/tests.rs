@@ -181,7 +181,7 @@ fn the_command_line_is_read_as_argparse_reads_it() {
     assert_eq!((got.code, got.stdout.as_str()), (0, "0\n"));
     let got = super::tunables_cli(&["--bogus".to_owned()]);
     assert_eq!(got.code, 2);
-    assert_eq!(super::read_paths().len(), 10);
+    assert_eq!(super::read_paths().len(), 9);
 }
 
 #[test]
@@ -246,7 +246,7 @@ fn the_inline_audit_runs_from_the_command_line() {
         .stdout
         .starts_with("tunables --inline: 3 number(s) in 1 file(s)"));
     // a `.py` file under the map code is not read, and its numbers are not counted
-    put(&root, "l7r/diagram/tools/pack_audit/x.py", "4.5\n");
+    put(&root, "map-data/tools/pack_audit/x.py", "4.5\n");
     let got = super::tunables_cli(&["--root".to_owned(), r, "--inline".to_owned()]);
     assert_eq!(got.code, 0);
     assert!(!got.stdout.contains("x.py"));

@@ -1,0 +1,37 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "docs/process/CHINA_FIRST_THEN_JAPAN/refs.json",
+    "docs/process/SOURCE_JUDGED_BEFORE_USE/refs.json",
+    "research/CLAUDE.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/MONEY_SOURCES_ONLY_COMPARED/history.md",
+      "name": "S1900"
+    },
+    {
+      "file": "docs/process/MONEY_SOURCES_ONLY_COMPARED/ident.json",
+      "name": "rust/gate/crates/research/src/record/site.rs"
+    },
+    {
+      "file": "docs/process/MONEY_SOURCES_ONLY_COMPARED/measurements/results/2026-12-26T12-50-31Z/commands.txt",
+      "name": "research/questions"
+    },
+    {
+      "file": "docs/process/MONEY_SOURCES_ONLY_COMPARED/measurements/results/2026-12-26T12-50-31Z/commands.txt",
+      "name": "research/sources"
+    }
+  ],
+  "rules": [
+    {
+      "file": "research/CLAUDE.md",
+      "rule": "MONEY_SOURCES_ONLY_COMPARED.money_questions_only"
+    },
+    {
+      "file": "research/CLAUDE.md",
+      "rule": "MONEY_SOURCES_ONLY_COMPARED.never_sets_value"
+    }
+  ]
+}

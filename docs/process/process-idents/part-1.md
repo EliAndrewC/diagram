@@ -86,7 +86,7 @@ checklist is now tagged or gone is refused until taken out, and so is a row the 
 | `criteria.md` | the adversarial reviewer criteria (plan D17) | where a reviewer criterion is declared |
 | `assessments/<YYYY-MM-DD>/` | each self-assessment run's record (plan D20) | where one has run |
 | `history/<nn>.md` | `history.md`'s oldest entries, moved whole when an entry would carry it past the md-size bar, numbered from 01, oldest first; every reader of the history reads them before `history.md` (477 T695) | where it rolled over |
-| `measurements/<YYYY-MM-DD>/<unit>/` | a measurement unit the decision rests on, kept here and not in `docs/records/measurements/` (484 T10) | where there is one |
+| `measurements/<YYYY-MM-DD>/<unit>/` | a measurement unit the decision rests on, kept here (484 T10, 503 T68) | where there is one |
 
 <!-- PROCESS: DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision -->
 The checker refuses a missing or empty required file and a file of any other name: the names are predictable so that a reader and

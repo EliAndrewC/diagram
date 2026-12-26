@@ -40,3 +40,13 @@
 - **Rejected**: `CONCERN_FITS_EXISTING_IDENT`: it says which decision takes a concern, for another reason, and is worked by hand.
 - **Rejected**: an ident of its own: no reason beyond the Taken bullet's is recorded.
 - **Reopens**: a change to `same_landing` that would not hold for a changed refusal.
+
+## A measurement saved beside its decision: judged, or passed over (2026-12-26, 503 T68; F503 FR-022)
+
+- **Weighed**: the check left on the one folder all measurements stood in, against every place one stands now that each is saved with what
+  it was made for.
+- **Weighed**: where the entry may stand: the old records alone, or the decision's own files too, where its reader looks first.
+- **Taken**: `measurement_named` judges each of the places, and a decision's own files name a measurement. A feature's is named by the
+  feature's number, as any path of a feature is. One whose folder moved is not new, or a feature's close would owe entries for old work.
+- **Rejected**: a feature's plan as an entry: it is archived with the feature, and the next reader of the question would not meet it.
+- **Reopens**: a measurement found saved with no entry that the check passed.

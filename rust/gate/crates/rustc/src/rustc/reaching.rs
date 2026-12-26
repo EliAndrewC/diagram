@@ -3,7 +3,7 @@
 // A CHANGED CRATE'S OWN TESTS THAT REACH ITS CHANGE: `make builder-checks`' tests, `l7r-gate rust test --reaching --crate <dirs>`.
 // Running every test of each changed crate cost over an hour of test time in a day of builders' checks, and a selection by reach was
 // modeled to save over a quarter of it and to miss none of the 29 real reds whose tests were found
-// (`docs/records/measurements/2026-12-18/489-t70-own-crate-selection/results.md`).
+// (`docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-18/489-t70-own-crate-selection/results.md`).
 //
 // Each named crate runs its tests that reach what changed since the tree's own start, or since develop's merge base where the tree has
 // none kept, and the tests it declares read the tree (`readers`). The reach is `kept/reach.rs`'s `own`. A crate none of whose

@@ -97,11 +97,11 @@ fn replies_files_and_edits() {
             "research/questions/0094-a.notes.html"
         ]
     );
-    put(&root, "l7r/diagram/interactive/assets/modals/hamlet/w.md", "About: x\nEntry: research/questions/0094-a.html, research/questions/0777-gone.html\nDrawing: research/questions/0094-a.html\n");
+    put(&root, "map-data/interactive/assets/modals/hamlet/w.md", "About: x\nEntry: research/questions/0094-a.html, research/questions/0777-gone.html\nDrawing: research/questions/0094-a.html\n");
     assert_eq!(
         subject_files(&root, "modal:hamlet/w"),
         vec![
-            "l7r/diagram/interactive/assets/modals/hamlet/w.md",
+            "map-data/interactive/assets/modals/hamlet/w.md",
             "research/questions/0094-a.html"
         ]
     );
@@ -200,13 +200,13 @@ fn a_subject_s_files_follow_its_pages_pointers() {
     );
     put(
         &root,
-        "l7r/diagram/interactive/assets/modals/hamlet/i.md",
+        "map-data/interactive/assets/modals/hamlet/i.md",
         "Entry: research/questions/0059-intake.html\n",
     );
     assert_eq!(
         subject_files(&root, "modal:hamlet/i"),
         vec![
-            "l7r/diagram/interactive/assets/modals/hamlet/i.md",
+            "map-data/interactive/assets/modals/hamlet/i.md",
             "research/questions/0059-intake.html",
             "research/questions/0333-weir.html",
         ]

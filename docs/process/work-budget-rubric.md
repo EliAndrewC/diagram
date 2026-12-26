@@ -5,7 +5,7 @@ bundle carries this file as `rubric.md`).
 
 The standards are the design the GM approved on 2026-10-28 (`F443/request.md`, section 2), stated here
 once. A budget counts BASIC OPERATIONS - a point tested against a shape, a distance taken, an index cell examined, a candidate
-scored - the measure that survives a port to Rust (`l7r/diagram/work_counts.py` counts them; `make work-budget` reports them).
+scored - the measure that survives a port to Rust (`rust/building_maps/src/work_counts.rs` and the stages count them; `make work-budget` reports them).
 Python calls and seconds are recorded beside them, and neither is the budget.
 
 ## The standards

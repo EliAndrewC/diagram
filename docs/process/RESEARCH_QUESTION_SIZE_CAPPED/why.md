@@ -10,3 +10,5 @@ and where it divides, so the cost is ours to bound.
   claim carried in plain words alone passes it, and is left to the page's author and the record's checks.
 - **`own_limit`: a few topics cannot be divided without stranding a finding.** An agent judges that, because the author wants the
   answer to be yes.
+- **`joins_point`: evidence told again in the other part is a claim with no footnote** to a check that reads that part alone. The first split did
+  so twice.

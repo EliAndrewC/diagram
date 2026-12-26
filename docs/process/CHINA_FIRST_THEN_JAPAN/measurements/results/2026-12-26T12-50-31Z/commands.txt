@@ -1,0 +1,2 @@
+# at 22f78388e5
+git grep -hoE 'region=(china|japan)' -- research/sources/010-works-cited | sort | uniq -c    # 1,004 china, 2,674 japan

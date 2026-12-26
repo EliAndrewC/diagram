@@ -3,8 +3,8 @@ kind: adopted
 title: a builder's builds and tests yield the CPU to promotion's
 for: promotion's checks, which every builder's next task waits on, got a level share of the cores with 8 builders' builds - a run in a builder's tree lowers its own CPU priority (501 T37, `L7R_BUILDER_NICE`)
 measured: 2026-12-24
-measurement: docs/records/measurements/2026-12-24/501-t40-builder-nice/results.md - 8 builders before and after, the same crates at like load: promotion's builds 35% faster (90% range 27% to 42%), the builders' 4% slower (-17% to +30%); the autogroup half has no effect in the container, so 10 gives promotion 3 times a builder's share of a core and 15 would give 9
-command: python3 docs/records/measurements/2026-12-24/501-t40-builder-nice/load.py, then detail.py beside it; share.py <core> for the shares
+measurement: docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-24/501-t40-builder-nice/results.md - 8 builders before and after, the same crates at like load: promotion's builds 35% faster (90% range 27% to 42%), the builders' 4% slower (-17% to +30%); the autogroup half has no effect in the container, so 10 gives promotion 3 times a builder's share of a core and 15 would give 9
+command: python3 docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-24/501-t40-builder-nice/load.py, then detail.py beside it; share.py <core> for the shares
 falsifier: promotion's builds no faster against the builders' at like load over a day at one builder count
 threshold: 15 goes back to 10 where the builders' builds slow by more than promotion's speed up; a GUESS
 cost: the builders' own builds, 4% slower at like load and within the noise

@@ -1,0 +1,28 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "Every choice in how a map is drawn says which of five kinds it is, and its reason is written beside it",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a reader of a map told that a guess is a finding"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/claims/src/claims/grammar.rs reads the label of each claim in the code"
+    },
+    {
+      "kind": "reviewer",
+      "what": "Each choice carries its own label",
+      "agent": "impl-drift"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the labels on the items of the record's drawing pages, counted by the command in a run's commands.txt"
+    }
+  ]
+}

@@ -14,7 +14,7 @@ use crate::{Error, Result};
 
 // Where the stamp lives: inside the site, so a site deleted by hand takes its stamp with it and is rebuilt.
 pub const STAMP: &str = ".stamp";
-const GLOSSARY: &str = "l7r/diagram/interactive/assets/glossary.json";
+const GLOSSARY: &str = l7r_text::map_data_path!("interactive/assets/glossary.json");
 
 // A file operation's result, its failure an `OSError` naming the path.
 fn io(done: std::io::Result<()>, path: &Path) -> Result<()> {

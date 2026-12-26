@@ -1,8 +1,8 @@
 #!/bin/bash
-# lint-pass.sh OUTDIR  - T325's third lint pass priced: the gate's clippy calls by hand (docs/records/measurements/2026-11-26/cargo-hashes/gate-call.sh, -v for --quiet)
+# lint-pass.sh OUTDIR  - T325's third lint pass priced: the gate's clippy calls by hand (docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/cargo-hashes/gate-call.sh, -v for --quiet)
 # over the six crates that name themselves in [dev-dependencies]; pass `two` is the lint's two passes, `lib` the third (--lib, no
 # dev-dependency read). Each pass twice: `warm` (the configuration's first build in the tree, or fresh), then after a touch of core.
-TREE=${TREE:-$(git rev-parse --show-toplevel)}; CALL=$TREE/docs/records/measurements/2026-11-26/cargo-hashes/gate-call.sh; out=$1; mkdir -p "$out"
+TREE=${TREE:-$(git rev-parse --show-toplevel)}; CALL=$TREE/docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/cargo-hashes/gate-call.sh; out=$1; mkdir -p "$out"
 SIX="rust/gate/crates/core rust/gate/crates/research rust/gate/crates/registry rust/gate/crates/owed rust/gate/crates/archive rust/guard/shared"
 pass() { # name, then the clippy words
   name=$1; shift; mkdir -p "$out/$name"; s=$(date +%s.%N); l0=$(cut -d' ' -f1 /proc/loadavg)

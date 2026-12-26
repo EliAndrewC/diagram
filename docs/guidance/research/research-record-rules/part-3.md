@@ -7,7 +7,7 @@ Part 3 of [research-record-rules.md](../research-record-rules.md), which lists e
 The GM read the first entry of `homesteads.html` as a reader would and ruled three things, each a general rule for how a research section looks, not a change to that one section (`F209/request.md`, "The GM's request, verbatim"). They
 are the form of every entry from here, new or revised:
 
-1. **A term the reader would not know is a tooltip, as on the map.** The GM asked for the map's tooltip rules in the research entries too (`F209/request.md`, "The GM's request, verbatim"). ONE glossary serves both surfaces: `l7r/diagram/interactive/assets/glossary.json`, loaded by `glossary.py` (feature 207 made the entries data).
+1. **A term the reader would not know is a tooltip, as on the map.** The GM asked for the map's tooltip rules in the research entries too (`F209/request.md`, "The GM's request, verbatim"). ONE glossary serves both surfaces: `map-data/interactive/assets/glossary.json`, loaded by `glossary.py` (feature 207 made the entries data).
    Add the term there, with its variants and a definition written from the record's own text, and run
    `make glossary`, which writes `research/assets/glossary.js`; every page loads it, and `assets/record.js`
    wraps every occurrence in the visible text - headings, prose, footnotes, never a code span - in the map's
@@ -108,7 +108,7 @@ opens these pages locally (`../../../research/<name>.html#<id>`). GitHub shows a
 the reading path is the local page, not GitHub. The record's `CLAUDE.md` and this file stay Markdown: they are instructions,
 not the record.
 The mechanics of the page side - the anchor rule, the ordering, the button - are in
-[`../l7r/diagram/interactive/CLAUDE.md`](../../../../l7r/diagram/interactive/CLAUDE.md), "The references modal
+[`../map-data/interactive/CLAUDE.md`](../../../../map-data/interactive/CLAUDE.md), "The references modal
 lists QUESTIONS".
 
 ## The record is the ONE home per topic - the rule files retired into it (GM 2026-09-12, feature 229)

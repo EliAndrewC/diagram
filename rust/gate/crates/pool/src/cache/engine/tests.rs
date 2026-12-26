@@ -162,7 +162,7 @@ fn a_drawing_is_drawn_from_its_engines_sources_and_specs_alone() {
         "rust/gate/crates/review_owed/src/reviews/owed.rs",
         "rust/guard/src/guards/pool_idle_hooks.rs",
         "scripts/gates/review-gate.sh",
-        "l7r/diagram/interactive/assets/choices.json",
+        "map-data/interactive/assets/choices.json",
         "pool/legacy/hamlets/h/h.json",
         "map-data/interactive/assets/choices.json",
         "specs/open/features/462-efficiency-backlog/tasks.md",
@@ -176,7 +176,7 @@ fn a_drawing_is_drawn_from_its_engines_sources_and_specs_alone() {
         "rust/guard/shared/lane/src/tiers.rs",
         "rust/Cargo.lock",
         "pool/hamlets/sawada/sawada.spec.json",
-        "l7r/diagram/buildings/types.json",
+        "map-data/buildings/types.json",
         "map-data/buildings/types.json",
     ] {
         assert!(super::drawn_from(p), "{p}");

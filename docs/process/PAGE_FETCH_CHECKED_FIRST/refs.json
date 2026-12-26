@@ -103,6 +103,8 @@
     "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
     "docs/process/ARCHIVE_READ_BEFORE_WEB/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
+    "docs/process/SOURCE_JUDGED_BEFORE_USE/CLAUDE.md",
+    "docs/process/SOURCE_JUDGED_BEFORE_USE/refs.json",
     "docs/process/claims-blocks.json",
     "research/editing-the-record.md",
     "rust/gate/crates/archive/src/cli.rs",
@@ -136,11 +138,19 @@
   "names": [
     {
       "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/CLAUDE.md",
+      "name": "research/banned-citations.json"
+    },
+    {
+      "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/CLAUDE.md",
       "name": "research/blocked-domains.json"
     },
     {
       "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/CLAUDE.md",
       "name": "research/source-attempts.jsonl"
+    },
+    {
+      "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/history.md",
+      "name": "S1900"
     },
     {
       "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/history.md",
@@ -233,10 +243,6 @@
     {
       "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/measurements/results/2026-12-23T06-52-33Z/commands.txt",
       "name": "research/source-attempts.jsonl"
-    },
-    {
-      "file": "docs/process/PAGE_FETCH_CHECKED_FIRST/why.md",
-      "name": "research/banned-citations.json"
     }
   ],
   "rules": [
