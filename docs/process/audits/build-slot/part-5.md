@@ -95,6 +95,12 @@ Price: an ordinary build stays at the size it has while a critical one wants mor
 of develop on the critical slot past 5.9 minutes, the second worst before it, with others building beside it; then the critical path's two
 tokens are better not lent at all.
 
+Read again 2026-12-26 (S1040, `docs/records/measurements/2026-12-26/standalone-s1040-develop-refreshes/results.md`): the falsifier is met. From
+2026-12-22T13:16Z to 2026-12-26T05:00Z 50 of develop's 252 refreshes ran past 5.9 minutes, all beside other builds, 32.6 at the worst. The
+remedy stands already for growth: since S1716 no build grows by places 0 and 1. What is still lent, place 1 as an ordinary build's first, is kept
+here: a refresh grows by neither, so ending it would speed none up. S1721 rules on it by the promotion checks' waits. REOPENS: a build grows by
+the two again, or a record of how long a refresh stands wanting a place shows most of its minutes are that.
+
 ## A ninth token, for short builds alone (497 T96)
 
 Adopted 2026-12-20 (the GM, `F497/request.md`, "2026-12-20, the morning: stop and start of each runner, tool builds, crates, quick

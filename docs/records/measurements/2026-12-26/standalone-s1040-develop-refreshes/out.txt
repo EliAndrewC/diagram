@@ -1,0 +1,92 @@
+## 2026-12-22T13:16:00Z 2026-12-24T13:16:00Z
+steps [('format', 24671), ('slot-tell', 19382), ('build', 9862), ('test', 8823), ('slot-wait', 3227), ('carry', 1919), ('check', 1753), ('base', 1473), ('settle', 1418), ('check:process-idents', 1207), ('swap', 1124), ('tool-build', 1082)]
+marks 89 joined 81
+minutes: median 2.29, worst 21.1, second 20.4, sum 347.4; past 5.9: 19, of them with others beside: 19
+minutes | start | grew by | crates rebuilt | compile seconds in its units | other trees building beside | exit | commit
+21.1 | 2026-12-23T13:03:12.974Z | 4 | 0 | 0 | 18 | 0 | ce5c7797df
+20.4 | 2026-12-23T09:53:18.773Z | 4 | 0 | 0 | 18 | 0 | 06568a7bec
+19.2 | 2026-12-22T21:40:50.939Z | 3 | 0 | 0 | 19 | 0 | 8e71a5908f
+19.0 | 2026-12-23T17:58:14.258Z | 3 | 0 | 0 | 15 | 0 | 60d4b9bf08
+16.5 | 2026-12-23T00:12:41.717Z | 0 | 0 | 0 | 17 | 0 | f36c5248b1
+13.8 | 2026-12-23T21:00:22.862Z | 3 | 0 | 0 | 16 | 0 | 7be5ae259e
+13.3 | 2026-12-23T16:52:36.363Z | 3 | 0 | 0 | 13 | 0 | 0170e7e1ea
+13.0 | 2026-12-22T23:47:02.176Z | 2 | 0 | 0 | 17 | 0 | f66cb126a4
+11.8 | 2026-12-24T03:10:20.859Z | 5 | 0 | 0 | 10 | 0 | 3dc96f379b
+9.5 | 2026-12-23T13:25:07.687Z | 1 | 0 | 0 | 16 | 0 | ef1e4c7010
+9.2 | 2026-12-24T00:50:44.556Z | 3 | 0 | 0 | 11 | 0 | 12affbdb87
+8.2 | 2026-12-23T10:14:40.218Z | 4 | 0 | 0 | 14 | 0 | 7124f5c350
+7.7 | 2026-12-23T10:24:13.363Z | 2 | 0 | 0 | 16 | 0 | 7db214beb6
+7.6 | 2026-12-24T08:28:13.285Z | 5 | 0 | 0 | 16 | 0 | 811d9cbb70
+6.9 | 2026-12-23T15:55:34.195Z | 5 | 0 | 0 | 12 | 0 | cc6bc2c62f
+past 5.9 min n 19 minutes 223.1 grew by: median 3 spread [(0, 1), (1, 3), (2, 2), (3, 7), (4, 3), (5, 3)] failed 0
+60 s to 5.9 min n 42 minutes 115.7 grew by: median 2 spread [(0, 3), (1, 11), (2, 9), (3, 11), (4, 4), (5, 1), (7, 2), (8, 1)] failed 1
+under 60 s n 20 minutes 8.5 grew by: median 1 spread [(0, 4), (1, 11), (2, 3), (3, 1), (5, 1)] failed 1
+another way: every tool-build line of the coordinator tree that compiled: 281 sum 1330.8 min
+## 2026-12-24T13:16:00Z 2026-12-25T22:16:00Z
+steps [('format', 80678), ('slot-tell', 16080), ('build', 9351), ('test', 7404), ('check:process-idents', 4003), ('base', 3419), ('comments', 2324), ('check:spec-lint', 2240), ('check:md-size', 2239), ('check:comment-form', 2231), ('carry', 2209), ('slot-wait', 1950)]
+marks 94 joined 93
+minutes: median 2.71, worst 32.6, second 26.0, sum 420.0; past 5.9: 22, of them with others beside: 22
+minutes | start | grew by | crates rebuilt | compile seconds in its units | other trees building beside | exit | commit
+32.6 | 2026-12-25T06:43:16.348Z | 3 | 0 | 0 | 11 | 0 | 62ef69de28
+26.0 | 2026-12-25T04:44:32.952Z | 7 | 0 | 0 | 12 | 0 | c19bc990b1
+16.8 | 2026-12-25T00:29:38.052Z | 3 | 0 | 0 | 16 | 0 | 828b26cabf
+16.3 | 2026-12-25T02:14:24.733Z | 1 | 0 | 0 | 19 | 0 | 094b6bdbe2
+15.8 | 2026-12-24T23:19:34.759Z | 1 | 0 | 0 | 18 | 101 | d972e9becd
+14.8 | 2026-12-24T22:33:18.778Z | 2 | 0 | 0 | 17 | 0 | edc6997d73
+14.6 | 2026-12-25T13:59:33.144Z | 5 | 89 | 0 | 8 | 0 | c9c543770b
+13.2 | 2026-12-24T21:45:27.276Z | 3 | 0 | 0 | 17 | 0 | a66b415e4d
+12.1 | 2026-12-24T23:35:33.971Z | 2 | 0 | 0 | 18 | 0 | 21e7c4859c
+10.8 | 2026-12-24T18:19:07.659Z | 3 | 0 | 0 | 17 | 0 | ad7bafb3db
+10.7 | 2026-12-25T00:57:00.672Z | 3 | 0 | 0 | 15 | 0 | 6b179bc912
+9.9 | 2026-12-25T21:32:25.379Z | 6 | 89 | 0 | 8 | 0 | 918820d111
+9.3 | 2026-12-25T12:23:05.711Z | 3 | 85 | 0 | 10 | 0 | f82fad961b
+9.2 | 2026-12-25T08:56:12.287Z | 7 | 0 | 0 | 10 | 0 | 6ef66a8020
+9.1 | 2026-12-25T11:27:08.766Z | 4 | 87 | 0 | 7 | 0 | 9c251bc161
+past 5.9 min n 22 minutes 271.1 grew by: median 3 spread [(1, 3), (2, 2), (3, 9), (4, 2), (5, 2), (6, 1), (7, 3)] failed 1
+60 s to 5.9 min n 46 minutes 135.5 grew by: median 3 spread [(0, 1), (1, 7), (2, 10), (3, 14), (4, 2), (5, 5), (6, 5), (7, 2)] failed 0
+under 60 s n 25 minutes 13.3 grew by: median 4 spread [(0, 3), (1, 4), (2, 3), (3, 2), (4, 3), (5, 5), (6, 1), (7, 3)] failed 0
+another way: every tool-build line of the coordinator tree that compiled: 117 sum 594.3 min
+## 2026-12-25T22:16:00Z 2026-12-26T05:00:00Z
+steps [('slot-tell', 4685), ('format', 3879), ('build', 2643), ('test', 2102), ('base', 725), ('comments', 532), ('check:process-idents', 531), ('check:spec-lint', 515), ('check:md-size', 515), ('check:comment-form', 515), ('reach-pick', 472), ('slot-wait', 422)]
+marks 78 joined 78
+minutes: median 0.05, worst 16.5, second 10.5, sum 137.6; past 5.9: 9, of them with others beside: 9
+minutes | start | grew by | crates rebuilt | compile seconds in its units | other trees building beside | exit | commit
+16.5 | 2026-12-26T02:46:56.422Z | 2 | 46 | 2625 | 12 | 101 | 00a29fe10a
+10.5 | 2026-12-26T04:54:29.195Z | 3 | 75 | 883 | 12 | 0 | 4e6d706588
+8.6 | 2026-12-26T03:03:40.185Z | 2 | 68 | 1022 | 11 | 0 | f7625ff827
+7.6 | 2026-12-25T22:26:45.026Z | 7 | 92 | 0 | 7 | 0 | 3f4d721269
+7.0 | 2026-12-26T00:46:13.120Z | 5 | 60 | 0 | 9 | 101 | 52f72d1d85
+6.9 | 2026-12-25T23:01:03.492Z | 2 | 39 | 0 | 8 | 101 | de66198bad
+6.4 | 2026-12-26T03:31:16.302Z | 4 | 79 | 1477 | 9 | 0 | 85af636efd
+5.9 | 2026-12-26T04:05:59.549Z | 2 | 72 | 898 | 8 | 0 | 8833aed174
+5.9 | 2026-12-26T02:40:56.967Z | 3 | 15 | 844 | 7 | 101 | 14152168c7
+5.2 | 2026-12-26T01:30:58.822Z | 3 | 86 | 0 | 9 | 0 | e931c8095e
+4.9 | 2026-12-26T01:53:05.391Z | 0 | 4 | 292 | 5 | 101 | 8a60b807af
+4.4 | 2026-12-26T03:20:18.912Z | 2 | 86 | 598 | 9 | 0 | d28bf651af
+3.8 | 2026-12-25T22:50:58.906Z | 5 | 89 | 0 | 5 | 0 | 84f3ba0dea
+3.8 | 2026-12-25T23:43:27.615Z | 4 | 86 | 0 | 6 | 0 | 93985d5dc1
+3.3 | 2026-12-26T02:29:52.400Z | 4 | 38 | 677 | 5 | 0 | eca3ba8c62
+past 5.9 min n 9 minutes 75.2 grew by: median 3 spread [(2, 4), (3, 2), (4, 1), (5, 1), (7, 1)] failed 4
+60 s to 5.9 min n 21 minutes 57.9 grew by: median 3 spread [(0, 2), (1, 3), (2, 5), (3, 4), (4, 2), (5, 4), (6, 1)] failed 1
+under 60 s n 48 minutes 4.5 grew by: median 0 spread [(0, 41), (1, 1), (2, 1), (4, 1), (5, 3), (6, 1)] failed 0
+unit seconds known, past 60 s: 19 ; compilers busy on average over the most places held:
+  12-26T02:46 16.5 min: 2.66 of 3 = 0.89
+  12-26T04:54 10.5 min: 1.41 of 4 = 0.35
+  12-26T03:03 8.6 min: 1.99 of 3 = 0.66
+  12-26T03:31 6.4 min: 3.87 of 5 = 0.77
+  12-26T04:05 5.9 min: 2.52 of 3 = 0.84
+  12-26T02:40 5.9 min: 2.37 of 4 = 0.59
+  12-26T01:53 4.9 min: 1.00 of 1 = 1.00
+  12-26T03:20 4.4 min: 2.28 of 3 = 0.76
+  12-26T02:29 3.3 min: 3.44 of 5 = 0.69
+  12-26T01:57 3.2 min: 1.71 of 3 = 0.57
+  12-26T01:38 3.0 min: 4.04 of 6 = 0.67
+  12-26T04:43 2.8 min: 1.33 of 3 = 0.44
+  12-26T04:00 2.6 min: 1.40 of 2 = 0.70
+  12-26T04:37 2.4 min: 1.82 of 2 = 0.91
+  12-26T04:13 2.3 min: 1.20 of 2 = 0.60
+  12-26T03:12 1.8 min: 1.63 of 3 = 0.54
+  12-26T03:38 1.6 min: 0.97 of 1 = 0.97
+  12-26T02:11 1.4 min: 2.22 of 3 = 0.74
+  12-26T02:22 1.4 min: 2.69 of 4 = 0.67
+another way: every tool-build line of the coordinator tree that compiled: 101 sum 138.2 min
