@@ -104,7 +104,7 @@ fn only_a_make_of_this_target_in_this_tree_counts() {
     std::fs::create_dir_all(&sub).unwrap();
     let other = scratch("own-other");
     process(&table, 1, &["make", "done"], Some(&sub));
-    process(&table, 2, &["make", "map GEN=x"], Some(&other));
+    process(&table, 2, &["make", "map", "GEN=x"], Some(&other));
     process(&table, 3, &["bash", "-c", "make quick & until"], Some(&top));
     process(&table, 4, &["make quick x"], Some(&top));
     assert!(own_make(&table, &top, "done"));
@@ -114,6 +114,26 @@ fn only_a_make_of_this_target_in_this_tree_counts() {
     assert!(!own_make(&table, &top, "(["));
     process(&table, 5, &["bash", "-c", "make zed"], Some(&top));
     assert!(!own_make(&table, &top, "zed"));
+}
+
+// A task-add whose TITLE names the gate is neither the gate nor its lock's owner (S1218), a run is found whatever flags and order it
+// was typed with, and an empty ask is any make's.
+// Asserts NO_POLLING.make_waits_scoped.
+#[test]
+fn a_target_named_in_a_variable_s_text_is_not_running() {
+    let (table, top) = (scratch("text-proc"), scratch("text-top"));
+    let title = "TITLE=a make done holds it";
+    process(&table, 1, &["make", "task-add", title], Some(&top));
+    assert!(!running_gate(&table, 1) && !own_make(&table, &top, "done"));
+    assert!(own_make(&table, &top, "task-add") && own_make(&table, &top, ""));
+    let flags = ["make", "-s", "GEN=x", "NOTE=a b", "quick", "map"];
+    process(&table, 2, &flags, Some(&top));
+    for asked in ["quick", "map", "map GEN=x", "map.*=x", "zed|map"] {
+        assert!(own_make(&table, &top, asked), "{asked}");
+    }
+    assert!(!own_make(&table, &top, "map GEN=y"));
+    process(&table, 3, &["make", "zed"], None);
+    assert!(!own_make(&table, &top, "zed"), "its cwd cannot be read");
 }
 
 // Asserts NO_POLLING.make_waits_scoped.

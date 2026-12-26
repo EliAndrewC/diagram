@@ -2,7 +2,9 @@
   "label": "CONVENTION",
   "summary": "The gate and a builder's checks begin with what costs seconds, and no gate is green on a tree that moved while it ran",
   "values": [],
-  "triggers": [{"kind": "event", "case": "the tree check or a `PREFLIGHT_OK` escape (make guard-log EVENT=escaped) in the span of more than 10% of the last 50 landed tasks, a bound from above (each tree-check fail or escape in the span taken as a task of its own), or the preflight above 25% of the green gates' time over the last 50 landed tasks (GUESS)"}],
+  "triggers": [
+    {"kind": "looks", "task": "S1218", "rule": "write_held_while_gated", "figures": {"works": {"by_hand": "the session: gate-write refusals of the week (make guard-log GUARD=gate-write) in a tree where no make had the goal done; above 0 is a miss"}, "unbroken": {"by_hand": "the session: gates of the week whose tree check failed on a write the guard let through; above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: the readers of a running gate that ask running_goals, of the guard, own-make and the lock; below 3 is a miss"}}},
+    {"kind": "event", "case": "the tree check or a `PREFLIGHT_OK` escape (make guard-log EVENT=escaped) in the span of more than 10% of the last 50 landed tasks, a bound from above (each tree-check fail or escape in the span taken as a task of its own), or the preflight above 25% of the green gates' time over the last 50 landed tasks (GUESS)"}],
   "enforcement": [
     {"kind": "tool", "what": "the Makefile's builder-checks recipe cites it: the checks that compile nothing run first and a red ends the run (tests/hooks/test-makefile-layout.sh, case 9)"},
     {"kind": "tool", "what": "rust/gate/crates/measure/src/preflight.rs cites it: make done's preflight phase, its tree snapshot and tree check"},

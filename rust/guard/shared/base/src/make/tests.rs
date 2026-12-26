@@ -118,6 +118,28 @@ fn the_run_is_the_outermost_make_s_first_goal() {
     assert_eq!(runs, [Some(31), None, None]);
 }
 
+// A running make's goals are its goal words alone: a gate named in a variable's text, a flag's value or another program is none
+// (S1218: a task-add whose TITLE spoke of the gate held a write in its tree).
+#[test]
+fn a_running_make_s_goals_are_never_its_variables_text() {
+    let goals = |words: &[&str]| super::running_goals((words.join("\0") + "\0").as_bytes());
+    let some = |words: &[&str]| Some(words.iter().map(|w| (*w).to_owned()).collect::<Vec<_>>());
+    let title = "TITLE=A gate (make done; make --no-print-directory done) is read";
+    assert_eq!(goals(&["make", "task-add", title]), some(&["task-add"]));
+    // text before the goal, with shell marks in it, hides no goal after it
+    let before = ["/usr/bin/gmake", "-j", "4", "NOTE=a;b", title, "done"];
+    assert_eq!(goals(&before), some(&["done"]));
+    assert_eq!(
+        goals(&["make", "-C", "a done b", "quick", "done"]),
+        some(&["quick", "done"])
+    );
+    assert_eq!(goals(&["make", "F=451"]), some(&[]));
+    assert_eq!(goals(&["make done"]), some(&["done"]));
+    for none in [&["bash", "-c", "make done"][..], &[""], &[" "]] {
+        assert_eq!(goals(none), None, "{none:?}");
+    }
+}
+
 // make spelled by its path, behind a `\` or after a wrapper is make; a program whose name only ends in make is not.
 #[test]
 fn make_is_read_however_it_is_spelled() {

@@ -29,12 +29,11 @@ run() {  # run <dir> <json payload>: the hook's exit code, from that directory
 # THE FAKE GATE IS WAITED FOR, TO A DEADLINE, AND ITS ABSENCE IS A FAILURE OF ITS OWN (489 T74 repair r625): the wait was 50 tries that
 # fell through without a word, so a `make` slow to start on a loaded machine left the next refusal cases reading "let through"
 # (check-3142, 2026-12-18: 8 of section 2's, the later ones green). The deadline, WAIT_TRIES of 0.1 s and a launcher call each (30 s
-# and more), is a GUESS only a red run pays. gate_stands <tree> [<make words>]: until own-make sees
-# that `make` standing in the tree, its words as the fixture spells them - section 5 asked `done` of a `make --no-print-directory done`,
-# which own-make never matches, so its wait had always run out unseen.
+# and more), is a GUESS only a red run pays. gate_stands <tree>: until own-make sees
+# that `make done` standing in the tree, whatever flags the fixture gives it (S1218).
 WAIT_TRIES=300
 gate_stands() {
-  for _ in $(seq "$WAIT_TRIES"); do ( cd "$1" && "$HERE/../../scripts/gates/l7r-gate.sh" own-make "${2:-done}" ) && return 0; sleep 0.1; done
+  for _ in $(seq "$WAIT_TRIES"); do ( cd "$1" && "$HERE/../../scripts/gates/l7r-gate.sh" own-make done ) && return 0; sleep 0.1; done
   bad "the fake gate in $1 never started, so the cases after this one read no gate"
 }
 EDIT=$(printf '{"tool_name":"Edit","tool_input":{"file_path":"%s/a.txt","old_string":"a","new_string":"b"}}' "$R")
@@ -145,7 +144,7 @@ git -C "$C" init -q; printf 'a\n' > "$C/a.md"; printf 'done:\n\t@sleep %s\n' "$N
 git -C "$C" add -A; git -C "$C" -c user.email=t@t -c user.name=t commit -qm base
 git -C "$C" worktree add -q --detach "$L"
 ( cd "$L" && setsid nohup make --no-print-directory done </dev/null >/dev/null 2>&1 & )
-gate_stands "$L" "--no-print-directory done"
+gate_stands "$L"
 bash_of() { printf '{"tool_name":"Bash","tool_input":{"command":"%s"}}' "$1"; }
 edit_of() { printf '{"tool_name":"Edit","tool_input":{"file_path":"%s/a.md","old_string":"a","new_string":"b"}}' "$1"; }
 check "a commit in the clone: let through" 0 "$(run "$C" "$(bash_of 'git add -A && git commit -qm x')")"

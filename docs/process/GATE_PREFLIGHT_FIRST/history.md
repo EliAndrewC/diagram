@@ -172,3 +172,12 @@
   failures show only in the batch after such a run. Looked at once 20 runs hold an `ended` (GUESS). `make watchdog` tells the session of a run
   past three times the usual.
 - **Reopens**: more than 2 of those first 20 (GUESS) hid a failure that the next batch then met: the early end is weighed again.
+
+## A running gate told by its goals (2026-12-26, S1218)
+
+- **Weighed**: a further attempt after commit 535223b811, not enough because of a plain bug: it asked that the program be make and still
+  searched its whole line. The gate's words anywhere in that line, as it was; the goals the make was given, its variables' text left out.
+- **Taken**: the goals, read by one function (`running_goals`) that the guard, `own-make` and the gate's lock share. On 2026-12-23 a
+  task-add whose TITLE named the gate had a write refused in its tree, no gate running there (509 T29). `write_held_while_gated` keeps its words.
+- **Rejected**: leaving out only the values that hold the gate's words: a value may name any goal, and `own-make` is asked for any.
+- **Reopens**: a write refused where no make has the goal `done`, or let through where one has.

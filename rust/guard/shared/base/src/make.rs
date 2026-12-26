@@ -378,22 +378,31 @@ pub fn outermost(proc_root: &std::path::Path, pid: u32) -> Option<u32> {
 
 // A make's first goal from its NUL-separated command line ([`outermost_goal`]).
 fn goal_of(cmdline: &[u8]) -> Option<String> {
-    let words: Vec<String> = cmdline
-        .split(|b| *b == 0)
-        .filter(|w| !w.is_empty())
-        .map(|w| String::from_utf8_lossy(w).into_owned())
-        .map(|w| {
-            if w.contains(char::is_whitespace) {
-                "QUOTED=1".to_owned()
-            } else {
-                w
-            }
-        })
-        .collect();
-    invoked(&words.join(" "))
-        .into_iter()
-        .next()
-        .filter(|t| t != DEFAULT_GOAL)
+    running_goals(cmdline)?.into_iter().next()
+}
+
+// The goals a running make was given, in order, from its NUL-separated command line (`/proc/<pid>/cmdline`): empty where it names
+// none, None where the program is no make. A word that holds a space or a `=` is a variable or a flag's value and never a goal, so
+// a gate named in a variable's text (`TITLE=... make done ...`) is not read as one running (S1218). A program that took its whole
+// command as its own name (`exec -a "make done"`) is read by that name's words.
+#[must_use]
+pub fn running_goals(cmdline: &[u8]) -> Option<Vec<String>> {
+    let line = String::from_utf8_lossy(cmdline);
+    let mut words = line.split('\0').filter(|w| !w.is_empty());
+    let mut named = words.next()?.split_whitespace();
+    let program = named.next()?.rsplit('/').next()?;
+    if !["make", "gmake"].contains(&program) {
+        return None;
+    }
+    let mut call = "make".to_owned();
+    for word in named.chain(words) {
+        let value = word.contains('=') || word.contains(char::is_whitespace);
+        call.push(' ');
+        call.push_str(if value { "VALUE=1" } else { word });
+    }
+    let mut goals = invoked(&call);
+    goals.retain(|g| g != DEFAULT_GOAL);
+    Some(goals)
 }
 
 #[cfg(test)]

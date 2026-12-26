@@ -182,21 +182,15 @@ struct Gate<'a> {
     own: bool,
 }
 
-// Every work tree where a `make done` runs: the program is told by its name and its target, the tree by its cwd. Every
+// Every work tree where a `make done` runs: the program is told by its name and its goals (never a
+// variable's text, S1218), the tree by its cwd. Every
 // tree is asked for, not only the one the hook's process stands in, because a command can write into another (`git -C
 // <tree> commit`). A make in no work tree runs no gate.
 fn gated(c: &Ctx) -> Vec<PathBuf> {
-    let wanted = ["make --no-print-directory done", "make done"];
     let mut trees: Vec<PathBuf> = Vec::new();
     for p in c.procs.pids() {
-        let raw = c.procs.read(p, "cmdline");
-        let program = raw.split('\0').next().unwrap_or("");
-        let name = program.rsplit('/').next().unwrap_or("");
-        let is_make = ["make", "gmake"]
-            .iter()
-            .any(|m| name == *m || name.starts_with(&format!("{m} ")));
-        let line = raw.replace('\0', " ");
-        if !(is_make && wanted.iter().any(|w| line.contains(w))) {
+        let goals = l7r_base::make::running_goals(c.procs.read(p, "cmdline").as_bytes());
+        if !goals.is_some_and(|g| g.iter().any(|t| t == "done")) {
             continue;
         }
         let Some(tree) = c.procs.link(p, "cwd").map(|d| top_of(&realpath(&d))) else {

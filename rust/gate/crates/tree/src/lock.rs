@@ -9,35 +9,21 @@
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use l7r_base::make::running_goals;
 use serde_json::{json, Value};
 
 use crate::Reply;
 
 const LOCK: &str = "gate.lock";
 
-fn cmdline(proc_root: &Path, pid: u64) -> Vec<String> {
-    let raw = std::fs::read(proc_root.join(pid.to_string()).join("cmdline")).unwrap_or_default();
-    raw.split(|b| *b == 0)
-        .filter(|w| !w.is_empty())
-        .map(|w| String::from_utf8_lossy(w).into_owned())
-        .collect()
+fn cmdline(process: &Path) -> Vec<u8> {
+    std::fs::read(process.join("cmdline")).unwrap_or_default()
 }
 
-fn base_name(word: &str) -> &str {
-    word.rsplit('/').next().unwrap_or(word)
-}
-
-// Whether `pid` is alive and still a make running the gate (a reused pid is some other program).
+// Whether `pid` is alive and still a make running the gate (a reused pid is some other program, or a make of another goal).
 fn running_gate(proc_root: &Path, pid: u64) -> bool {
-    let words: Vec<String> = cmdline(proc_root, pid)
-        .join(" ")
-        .split_whitespace()
-        .map(str::to_owned)
-        .collect();
-    words
-        .first()
-        .is_some_and(|w| ["make", "gmake"].contains(&base_name(w)))
-        && words[1..].iter().any(|w| w == "done")
+    running_goals(&cmdline(&proc_root.join(pid.to_string())))
+        .is_some_and(|goals| goals.iter().any(|g| g == "done"))
 }
 
 fn read_lock(git_dir: &Path) -> Value {
@@ -85,33 +71,38 @@ fn reply(stderr: String, code: i32) -> Reply {
     }
 }
 
-// Is a process under `proc_root` a make of this target, working inside `top`?
+// What a make runs, as `own-make` is asked for it: `make <goals> <VAR=value ...>`, once from each of its goals on and once from its
+// variables alone, whatever order and flags it was typed with. A value that holds a space is text, never an ask, and is left out.
+fn runs_as(raw: &[u8]) -> Vec<String> {
+    let Some(goals) = running_goals(raw) else {
+        return Vec::new();
+    };
+    let line = String::from_utf8_lossy(raw);
+    let vars: Vec<&str> = line
+        .split('\0')
+        .skip(1)
+        .filter(|w| w.contains('=') && !w.starts_with('-') && !w.contains(char::is_whitespace))
+        .collect();
+    (0..=goals.len())
+        .map(|from| {
+            let mut words: Vec<&str> = goals[from..].iter().map(String::as_str).collect();
+            words.extend(&vars);
+            format!("make {}", words.join(" "))
+        })
+        .collect()
+}
+
+// Is a process under `proc_root` a make of this target, working inside `top`? An empty target is any make.
 // PROCESS: `NO_POLLING.make_waits_scoped`
 fn own_make(proc_root: &Path, top: &Path, target: &str) -> bool {
-    let Ok(pattern) = l7r_text::regex::build(&format!("make {target}")) else {
+    let Ok(pattern) = l7r_text::regex::build(&format!("^make (?:{target})")) else {
         return false;
     };
-    let prefix = format!("{}/", top.display());
-    let pids: Vec<PathBuf> = std::fs::read_dir(proc_root)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-        .collect();
-    pids.iter().any(|dir| {
-        let raw = std::fs::read(dir.join("cmdline")).unwrap_or_default();
-        let words: Vec<&[u8]> = raw.split(|b| *b == 0).collect();
-        let argv0 = String::from_utf8_lossy(words[0]);
-        let name = base_name(&argv0);
-        let is_make = name == "make"
-            || name == "gmake"
-            || name.starts_with("make ")
-            || name.starts_with("gmake ");
-        let line = String::from_utf8_lossy(&raw).replace('\0', " ");
-        let cwd = std::fs::read_link(dir.join("cwd")).unwrap_or_default();
-        is_make
-            && pattern.is_match(&line).unwrap_or(false)
-            && format!("{}/", cwd.display()).starts_with(&prefix)
+    let pids = std::fs::read_dir(proc_root).into_iter().flatten().flatten();
+    pids.map(|e| e.path()).any(|dir| {
+        let asked = |run: &String| pattern.is_match(run).unwrap_or(false);
+        runs_as(&cmdline(&dir)).iter().any(asked)
+            && std::fs::read_link(dir.join("cwd")).is_ok_and(|cwd| cwd.starts_with(top))
     })
 }
 

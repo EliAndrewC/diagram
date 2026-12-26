@@ -130,6 +130,17 @@ fn nothing_is_refused_with_no_gate_running_here() {
     assert!(w.bash("git commit -qm x").is_empty());
 }
 
+// A make whose variable's text names the gate is no gate; the gate behind other flags is one (S1218).
+// Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
+#[test]
+fn a_gate_named_in_a_variable_s_text_holds_nothing() {
+    let w = world("named");
+    w.make(50, "make", "task-add\0TITLE=while make done runs", &w.top);
+    assert!(w.bash("git commit -qm x").is_empty());
+    w.make(51, "make", "-j4\0NOTE=a; b\0done", &w.top);
+    assert!(refused(&w.bash("git commit -qm x"), "`make done` runs"));
+}
+
 // The refusal says the escape and its bar, and nothing its reader does not need.
 // Asserts GATE_PREFLIGHT_FIRST.write_held_while_gated.
 #[test]
@@ -268,7 +279,7 @@ fn a_commit_sent_into_a_gated_tree_from_another_is_held() {
     let w = world("into-gated");
     w.make(60, "/usr/bin/make", "done", &w.top);
     // two of the tree's makes, one tree gated
-    w.make(61, "make", "--no-print-directory done", &w.top.join("l7r"));
+    w.make(61, "make", "--no-print-directory\0done", &w.top.join("l7r"));
     let pool = w.top.parent().unwrap().join("pool-b1");
     std::fs::create_dir_all(&pool).unwrap();
     let (top, there) = (w.top.display().to_string(), pool.display().to_string());
@@ -386,7 +397,7 @@ fn the_clone_writes_while_the_lane_trees_gate_runs() {
     git(&["add", "-A"]);
     git(&["commit", "-qm", "base"]);
     git(&["worktree", "add", "-q", "--detach", &l]);
-    w.make(70, "/usr/bin/make", "--no-print-directory done", &lane);
+    w.make(70, "/usr/bin/make", "--no-print-directory\0done", &lane);
     let edit = |file: &Path| json!({"file_path": file, "old_string": "a", "new_string": "b"});
     let from = |here: &Path, cmd: &str| w.run_from(here, "Bash", &json!({"command": cmd}));
     for cmd in [
@@ -428,7 +439,7 @@ fn the_clone_writes_while_the_lane_trees_gate_runs() {
 #[test]
 fn what_the_gate_does_not_see_passes() {
     let w = world("unseen");
-    w.make(60, "gmake", "--no-print-directory done", &w.top);
+    w.make(60, "gmake", "--no-print-directory\0done", &w.top);
     std::fs::write(w.top.join("l7r/x/m.py"), "a a\n").unwrap();
     let edit = json!({"file_path": w.file("l7r/x/m.py"), "old_string": "a", "new_string": "b"});
     assert!(refused(&w.run("Edit", &edit), "an Edit of l7r/x/m.py"));
@@ -469,7 +480,7 @@ fn the_tree_check_is_asked_of_the_launcher_by_bash_not_its_shebang() {
     let launcher = w.top.join(GATE);
     unlaunched(&launcher);
     std::fs::write(&launcher, format!("[ -f {}/unseen ]\n", w.top.display())).unwrap();
-    w.make(60, "gmake", "--no-print-directory done", &w.top);
+    w.make(60, "gmake", "--no-print-directory\0done", &w.top);
     std::fs::write(w.top.join("l7r/x/m.py"), "a a\n").unwrap();
     std::fs::write(w.top.join("unseen"), "").unwrap();
     let edit = json!({"file_path": w.file("l7r/x/m.py"), "old_string": "a", "new_string": "b"});
@@ -483,7 +494,7 @@ fn the_tree_check_is_asked_of_the_launcher_by_bash_not_its_shebang() {
 fn a_gate_not_built_skips_the_tree_check() {
     let w = world("unbuilt");
     launcher(&w.top.join(GATE), |_| says(UNBUILT, ""));
-    w.make(60, "gmake", "--no-print-directory done", &w.top);
+    w.make(60, "gmake", "--no-print-directory\0done", &w.top);
     std::fs::write(w.top.join("l7r/x/m.py"), "a a\n").unwrap();
     let edit = json!({"file_path": w.file("l7r/x/m.py"), "old_string": "a", "new_string": "b"});
     assert!(w.run("Edit", &edit).is_empty());
