@@ -193,6 +193,16 @@ fn named(command: &str) -> Vec<String> {
         .collect()
 }
 
+// The tree the landing `r`, which wrote no end line, holds: the `clone` of a line of its session's among `lines`, the landings'
+// own, begun in its span. Its first step's line is written before its gate begins, so a gate in flight has a tree; empty before.
+fn tree_of(r: &Run, lines: &[&Event]) -> String {
+    lines
+        .iter()
+        .filter(|e| or_s(e, "sid") == r.sid)
+        .find(|e| ts(&or_s(e, "t0")).is_ok_and(|t| r.t0 <= t && t <= r.t1))
+        .map_or_else(String::new, |e| dir_name(&or_s(e, "clone")))
+}
+
 // The batches of the lines read (the module's doc): `aside` the set-aside lines, `stream` the calls' (a run's feature is its call's).
 //
 // # Errors
@@ -268,6 +278,10 @@ pub fn batches<'l>(
         .filter(|e| is(e, "ev", "PreToolUse") && ids.contains(&e.word("id")))
         .map(|e| (or_s(&e, "id"), or_s(&e, "feature")))
         .collect();
+    let lines: Vec<&Event> = aside
+        .iter()
+        .filter(|e| is(e, "ev", "Phase") && is(e, "src", "land"))
+        .collect();
     for r in landing {
         let feature = feature_of.get(r.id.as_str()).cloned().unwrap_or_default();
         if found
@@ -292,7 +306,7 @@ pub fn batches<'l>(
             gate: gate_in(&feature, r.t0, r.t1),
             open: true,
             gates: held,
-            tree: String::new(),
+            tree: tree_of(r, &lines),
         };
         found.push((feature, tasks, attempt));
     }

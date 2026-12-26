@@ -98,7 +98,13 @@ fn a_headless_builder_is_booked_to_its_briefs_task() {
         let out = report(&first);
         assert!(out.contains("| 477-x T9 | 10:05 | 1 | 2.7 |"), "{out}");
         let section = out.split("## 477-x T9").nth(1).unwrap_or_default();
-        for want in ["| builders: reading code |", "| builders: writing code |"] {
+        // its own path is its builder minutes, the 20 s it waited on a prompt in neither
+        for want in [
+            "| builders: reading code |",
+            "| builders: writing code |",
+            "Its own path (451 T512): 2.7 min.",
+            "its builders stopped (451 T512): 0.0 min",
+        ] {
             assert!(section.contains(want), "{want}\n---\n{out}");
         }
         assert!(!out.contains("main session: reading code"), "{out}");

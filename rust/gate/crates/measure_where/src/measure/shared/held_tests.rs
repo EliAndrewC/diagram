@@ -78,6 +78,11 @@ fn the_log_is_read_as_holds_each_ended_by_its_release_or_the_next_handout() {
         row("10:25", "take", "/c/b", "451 T5"),
         // a tree made for a task is that task's from its making
         row("10:40", "make", "/c/m", "451 T9"),
+        // a tree freed by hand and put back is its holder's again
+        row("10:41", "take", "/c/r", "451 T10"),
+        row("10:45", "release", "/c/r", "451 T10"),
+        row("10:45", "hand-release", "/c/r", "451 T10"),
+        row("10:50", "rehold", "/c/r", "451 T10"),
     ];
     let one = clone_with(&d, "one", &rows);
     // a second clone's own log, and the first named again (a worktree's base): each log read once
@@ -97,11 +102,13 @@ fn the_log_is_read_as_holds_each_ended_by_its_release_or_the_next_handout() {
         hold("10:30", None, "a", "452", &["T4"]),
         hold("10:25", None, "b", "451", &["T5"]),
         hold("10:40", None, "m", "451", &["T9"]),
+        hold("10:41", Some("10:45"), "r", "451", &["T10"]),
+        hold("10:50", None, "r", "451", &["T10"]),
         hold("11:00", None, "z", "451", &["T6"]),
     ];
     assert_eq!(holds(&[one.clone(), two, one, d.join("none")]), want);
     // the trees a report reads: its root, and every clone beside it
-    assert_eq!(of(&d.join("two")), want[5..]);
+    assert_eq!(of(&d.join("two")), want[7..]);
 }
 
 #[test]

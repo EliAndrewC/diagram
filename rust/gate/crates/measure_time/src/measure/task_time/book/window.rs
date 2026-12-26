@@ -128,14 +128,18 @@ pub(super) fn builder_minutes(
     }
 }
 
+// Whether a headless builder's segment is its own time, and no wait on the GM or idle hour.
+fn at_work(what: &What) -> bool {
+    !matches!(what, What::Own(c) if c.starts_with("the GM") || c.starts_with("idle"))
+}
+
 // The seconds in `(lo, hi)` of each headless run-list builder. It is a session, not an agent: its minutes are its own segments',
 // without its waits on the GM and idle hours.
 pub(super) fn headless_seconds(ix: &Ix, (lo, hi): (f64, f64)) -> HashMap<String, f64> {
-    let counts = |what: &What| !matches!(what, What::Own(c) if c.starts_with("the GM") || c.starts_with("idle"));
     let secs = |who: &String| {
         ix.segs[who]
             .iter()
-            .filter(|s| counts(&s.what))
+            .filter(|s| at_work(&s.what))
             .map(|s| (s.t1.min(hi) - s.t0.max(lo)).max(0.0))
             .sum()
     };
@@ -148,9 +152,8 @@ pub(super) fn headless_seconds(ix: &Ix, (lo, hi): (f64, f64)) -> HashMap<String,
 // (key, category, target) -> seconds.
 type Own = Rows<f64>;
 
-// The own path: the own clock of each builder that is a subagent, descended as a main session's is (`Ix::book_seg`) into a
-// ledger of its own, and its blocking seconds read back. A review agent's span is no builder's, and a headless builder has no
-// own path.
+// The own path: the own clock of each builder, a subagent or a headless session, descended as a main session's is
+// (`Ix::book_seg`) into a ledger of its own, and its blocking seconds read back. A review agent's span is no builder's.
 //
 // Each segment is clipped to its builder's spans and booked to the builder's own task, as [`builder_minutes`] counts them, so
 // that the path sums to those builders' minutes. For the same reason a line on which a bundle's builder names another task of
@@ -158,6 +161,8 @@ type Own = Rows<f64>;
 //
 // The pieces outside its spans, when the builder was stopped - on its own work in flight or waiting to be resumed - are booked
 // by the same descent into the second map, shown beside the path: a builder stopped on its own review is waiting on it.
+//
+// A headless builder has no spans: its path is the segments that [`headless_seconds`] counts, and it is never stopped.
 pub(super) fn own_path(ix: &Ix, order: &[String], (lo, hi): (f64, f64)) -> (Own, Own) {
     let w = ix.w;
     let (mut own, mut stopped) = (Ledger::default(), Ledger::default());
@@ -182,6 +187,14 @@ pub(super) fn own_path(ix: &Ix, order: &[String], (lo, hi): (f64, f64)) -> (Own,
             }
             if y0 > at {
                 ix.book_seg(&mut stopped, s, (at, y0), key, 0);
+            }
+        }
+    }
+    for (who, key) in order.iter().filter_map(|w| ix.headless.get_key_value(w)) {
+        for s in ix.segs[who].iter().filter(|s| at_work(&s.what)) {
+            let (x, y) = (s.t0.max(lo), s.t1.min(hi));
+            if y > x {
+                ix.book_seg(&mut own, s, (x, y), Some(key), 0);
             }
         }
     }

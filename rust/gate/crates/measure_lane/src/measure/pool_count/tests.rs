@@ -146,3 +146,15 @@ fn two_takes_of_one_class_past_the_count_share_its_line() {
     assert!(out.contains("  no brief          2 of its 3\n"), "{out}");
     assert!(out.contains("  by the count read: {1: 2}\n"), "{out}");
 }
+
+// Red if a freed tree put back read as free: a `rehold` is a hold of its own, and a later take finds its tree held.
+#[test]
+fn a_tree_put_back_is_held_again() {
+    let log = r#"{"utc":"2026-12-01T10:00:00Z","event":"take","tree":"/t/a","detail":"1 T1","builders":1}
+{"utc":"2026-12-01T10:05:00Z","event":"release","tree":"/t/a","detail":"1 T1"}
+{"utc":"2026-12-01T10:06:00Z","event":"rehold","tree":"/t/a","detail":"1 T1","builders":1}
+{"utc":"2026-12-01T10:07:00Z","event":"take","tree":"/t/b","detail":"1 T2","builders":1}
+"#;
+    let out = report(log, window());
+    assert!(out.contains("  no brief          1 of its 3\n"), "{out}");
+}

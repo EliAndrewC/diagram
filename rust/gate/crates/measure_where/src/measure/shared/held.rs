@@ -27,8 +27,7 @@ use serde_json::Value;
 use super::dir_name;
 use crate::measure::events::{is, or_s, ts, Event};
 
-// One tree held: from a `take` (or a tree's `make` for a task, or an `adopt` of a held tree) to the tree's next `release` or
-// handout.
+// One tree held: from the row that hands it out ([`opens`]) to the tree's next `release` or handout.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Hold {
     pub from: f64,
@@ -54,10 +53,11 @@ pub fn holder(detail: &str) -> (String, Vec<String>) {
 }
 
 // Whether a row of the pool's log hands its tree to a holder: a `take`; a tree's `make` for a task, which is how a new tree's
-// first holder is written; or an `adopt` of a tree that was held (one adopted `free` names no task).
+// first holder is written; an `adopt` of a tree that was held (one adopted `free` names no task); or a `rehold`, a tree freed by
+// hand and put back with its work, whose release is logged before it.
 #[must_use]
 pub fn opens(event: &str, tasks: &[String]) -> bool {
-    ["take", "adopt", "make"].contains(&event) && !tasks.is_empty()
+    ["take", "adopt", "make", "rehold"].contains(&event) && !tasks.is_empty()
 }
 
 // A holder's detail as a `Blocks:` clue reads it: its feature and its FIRST task (`451 T324`).

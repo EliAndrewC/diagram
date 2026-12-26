@@ -16,7 +16,7 @@
 // - A HANDOUT REFUSED WHILE ITS TASK'S DONE COMMIT WAS NOT CARRIED. `make builder-tree` refuses it and writes nothing to the
 //   pool's log. So it is read from a main session's `make builder-tree` or `make builder-brief` that failed (its
 //   `PostToolUseFailure` line) and whose task (the command's `T=`) has a `done` row in the pool's log before it and no carry
-//   since. It lasts from the refusal to the task's next handout or carry, else to the window's end.
+//   since, the task read with its feature's key, since two features can each have a `T18`. It lasts from the refusal to the task's next handout or carry, else to the window's end.
 //
 // A clone's worktrees share its git directory and so its pool log, so its holds and its landings are one pool's. A second
 // clone's log, read beside it, is counted the same way.
@@ -37,20 +37,22 @@
 // A builder's wait on a build slot that a gate held is already on the tasks' side as `waiting on a build slot`, and is not
 // counted again.
 
-use std::collections::HashSet;
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_text::names::{key_of, own};
 use serde_json::Value;
 
-use super::super::events::{is, re, ts, Lines, Word};
+use super::super::events::{is, or_s, re, ts, Lines, Word};
 use super::super::where_time::columns::Runs;
 use super::book::Batch;
 use super::held::{holder, Hold};
 use super::tiers::{Carry, Take};
 
 static TASK: LazyLock<Regex> = LazyLock::new(|| re(r#"\sT=["']?([^\s"',]+)"#));
+static FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r#"\sF=["']?([^\s"',]+)"#));
 
 // The builder places when the clone records none: the pool's own constant. A copy of the number
 // here would go wrong when the pool's changes.
@@ -156,8 +158,23 @@ pub fn places_in(texts: &[String]) -> Vec<(f64, usize)> {
     out
 }
 
+// A task under its feature's key: (`451`, `T1`), (`standalone`, `S7`).
+pub type Owned = (String, String);
+
+// The tasks a pool row's detail names, each under its own feature: `451 T1,464:T2`.
+fn owned(detail: &str) -> Vec<Owned> {
+    let (feature, tasks) = holder(detail);
+    tasks.iter().map(|t| keyed(&feature, t)).collect()
+}
+
+// `task` under its feature: the one it names itself, else `feature`, given as a number, a key or a directory's name.
+fn keyed(feature: &str, task: &str) -> Owned {
+    let (f, t) = own(feature, task);
+    (key_of(f), t.to_owned())
+}
+
 // One task's done commits: when, and the tasks the `done` row names.
-pub type Done = (f64, Vec<String>);
+pub type Done = (f64, Vec<Owned>);
 
 // Every `done` row of the pool logs of `bases`, each log read once.
 #[must_use]
@@ -176,7 +193,7 @@ pub fn dones_in(texts: &[String]) -> Vec<Done> {
         {
             let field = |k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_owned();
             if let (true, Ok(at)) = (field("event") == "done", ts(&field("utc"))) {
-                out.push((at, holder(&field("detail")).1));
+                out.push((at, owned(&field("detail"))));
             }
         }
     }
@@ -202,16 +219,17 @@ pub struct Records<'a> {
 // Each refused handout's wait, `(from, to)` (the second source above), `hi` the window's end.
 #[must_use]
 pub fn refusals(r: &Records, hi: f64) -> Vec<(f64, f64)> {
-    let failed: HashSet<Word> = r
+    // each failed call, with the feature its line was filed under
+    let failed: HashMap<Word, String> = r
         .stream
         .each()
         .filter(|e| is(e, "ev", "PostToolUseFailure"))
-        .map(|e| e.word("id"))
+        .map(|e| (e.word("id"), or_s(&e, "feature")))
         .collect();
     let mut out = Vec::new();
     for run in r.runs.runs.iter().filter(|x| {
         x.by.is_empty()
-            && failed.contains(&x.id)
+            && failed.contains_key(&x.id)
             && x.makes
                 .iter()
                 .any(|m| m == "builder-tree" || m == "builder-brief")
@@ -220,8 +238,14 @@ pub fn refusals(r: &Records, hi: f64) -> Vec<(f64, f64)> {
         let Ok(Some(c)) = TASK.captures(command) else {
             continue;
         };
-        let task = c[1].to_owned();
-        let names = |d: &str| holder(d).1.contains(&task);
+        // a command with no `F=` is of the feature its session worked on
+        let feature = FEATURE
+            .captures(command)
+            .ok()
+            .flatten()
+            .map_or_else(|| failed[&run.id].clone(), |f| f[1].to_owned());
+        let task = keyed(&feature, &c[1]);
+        let names = |d: &str| owned(d).contains(&task);
         let carried = |from: f64, to: f64| {
             r.carried
                 .iter()
@@ -367,8 +391,8 @@ pub fn cap_of(at: Option<&std::path::Path>) -> usize {
 pub fn said(c: &Cross) -> String {
     let m = super::m;
     format!(
-        "A task waited on a landing (cross-blocking): {} min, in the tasks' side's blocking. Counted once a second, the larger of its \
-         two sources there: a free pool tree not handed out while a landing ran: {} min (a tree free from a release to its next \
+        "A task waited on a landing (cross-blocking): {} min, in the tasks' side's blocking. In each second the larger of its two \
+         sources is counted, and two trees free in it, or two tasks refused, count twice: a free pool tree not handed out while a landing ran: {} min (a tree free from a release to its next \
          handout or the window's end, during a landing's span - its `land` end line's start to its end - while fewer than the builder places were held - \
          {} - each second the count the pool's latest handout line names, before any names one the clone's recorded \
          count, {}, said unlogged; the pool's log `builder-pool.log` and the event log); a handout refused while its task's done commit was not \

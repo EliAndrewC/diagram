@@ -26,12 +26,16 @@
 // reads only its own tree's lines.
 //
 // THE READ-BACK. Lines are read from the earliest held tree's take or from [`BACK_H`] hours ago, whichever is earlier. With
-// `--back <N>h` they are read from N hours ago, whatever is held. A task carried before then is not listed as waiting for its
-// landing.
+// `--back <N>h` they are read from N hours ago, whatever is held. A session's carry before then is not read.
+//
+// A HAND-IN OUTLIVES THE READ-BACK, since it releases its tree and may wait for hours. So the tasks waiting to be promoted are not
+// found in the lines: they are the pool log's hand-ins whose commit `staging` holds and `develop` does not ([`promotable`]), as the
+// branches stand now, whatever moment is asked.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
+use l7r_gate_core::plan::git_line;
 use l7r_gate_core::record::args::{parse_with, Spec};
 use l7r_lane_facts::context::context;
 use l7r_text::builder_pool::{self, Tree};
@@ -494,6 +498,28 @@ fn landings(
     Ok(())
 }
 
+// Lists the hand-ins of `handed`, made by `now`, that wait to be promoted: `staging` holds their commit and `develop` does not. A
+// task already listed by its carry keeps that line.
+fn promotable(root: &Path, handed: &[tiers::HandIn], now: f64, view: &mut View) {
+    let range = "refs/heads/develop..refs/heads/staging";
+    let ahead = git_line(root, &["rev-list", range, "--"]);
+    let ahead: HashSet<&str> = ahead.split_whitespace().collect();
+    for (at, _, commit, detail) in handed {
+        let (number, tasks) = held::holder(detail);
+        let listed = tasks.iter().any(|t| {
+            let name = format!("{number} {t}: ");
+            view.staged.iter().any(|s| s.starts_with(&name))
+        });
+        if *at <= now && !listed && ahead.contains(commit.as_str()) {
+            view.staged.push(format!(
+                "{detail}: handed in {}, {} min ago; on `staging`, not yet on `develop`",
+                render::hms(*at),
+                render::m(now - at)
+            ));
+        }
+    }
+}
+
 // The view of the clone `root` at `now`; `back_h` hours are read back where given.
 //
 // # Errors
@@ -617,6 +643,7 @@ pub fn view(root: &Path, projects: &Path, now: f64, back_h: Option<f64>) -> Resu
         }
     }
     landings(&read, &scene, (&takes, &handed), &mut view)?;
+    promotable(root, &handed, now, &mut view);
     for r in runners {
         view.pages.push(paged::book(&read, &scene, r, projects)?);
     }

@@ -1,6 +1,6 @@
 // `make pool-count`: the builder trees held against the builder count, replayed from the pool's log.
 //
-// The pool's log (`<git common dir>/builder-pool.log`) carries each `take`, `release`, `done` and `brief` line, and each line's
+// The pool's log (`<git common dir>/builder-pool.log`) carries each `take` (a `rehold`, a freed tree put back, is read as one), `release`, `done` and `brief` line, and each line's
 // `builders` is the count the handout read. Over a window this says:
 // - each take against that count: how many found the builders' trees already held at it or past it, by the class of the take's brief (a
 //   repair or fix-up, a measurement, a `SCHED_OK` departure, ordinary, or no brief), and by the count read;
@@ -83,7 +83,7 @@ fn holds(ev: &[(f64, Value)], until: f64) -> (Vec<Hold>, Vec<f64>) {
         count = d["builders"].as_u64().or(count);
         let (tree, detail) = (text_of(d, "tree"), text_of(d, "detail"));
         match d["event"].as_str().unwrap_or_default() {
-            "take" => {
+            "take" | "rehold" => {
                 let before = held.keys().filter(|k| **k != tree).count();
                 let class = class(briefs.get(&(tree, detail)).copied());
                 held.insert(

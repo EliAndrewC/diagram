@@ -294,3 +294,55 @@ fn an_attempt_keeps_its_gate_spans() {
     // the tree its gate held: its clone's directory name
     assert_eq!(got[0].attempts[0].tree, "c");
 }
+
+// A landing in flight has no end line, and its gate's tree is read from the line its first step wrote: a carry that names that tree
+// is the batch's, and one into another tree the task's. A line of another session, or of an earlier landing, names no tree of it.
+#[test]
+fn a_landing_in_flight_holds_the_tree_its_first_line_names() {
+    let (land, carry) = (
+        json!({"make": "land", "task": "T1"}),
+        json!({"make": "carry", "task": "T5"}),
+    );
+    let launched = json!({"make": "land", "task": "T1", "bg": "bgland"});
+    let stream = [
+        line(&json!({"t": at("00:00"), "sid": "s", "ev": "UserPromptSubmit", "task": "T5"})),
+        pre("00:44", "Bash", "ld", "", &land),
+        post("00:45", "Bash", "ld", "", &launched),
+        pre("01:00", "Bash", "cy", "", &carry),
+        post("01:30", "Bash", "cy", "", &carry),
+        line(&json!({"t": at("01:40"), "sid": "s", "ev": "Stop", "task": "T5"})),
+    ];
+    let cheap = |sid: &str, t0: &str, clone: &str| {
+        line(
+            &json!({"t": at("00:50"), "ev": "Phase", "src": "land", "step": "cheap", "t0": at(t0), "t1": at("00:50"),
+            "make": "land", "sid": sid, "clone": clone}),
+        )
+    };
+    let carried = HashMap::from([("cy".to_owned(), "451 T5".to_owned())]);
+    for (into, held) in [("/x/c", 30.0), ("/x/other", 0.0)] {
+        let aside = [
+            cheap("z", "00:46", "/x/other"),
+            cheap("s", "00:30", "/x/other"),
+            cheap("s", "00:46", "/x/c"),
+            carried_into(into),
+        ];
+        let (times, ids) = (HashMap::new(), HashMap::new());
+        let w = Window {
+            end: ts(&at("06:00")).unwrap(),
+            enqueued: &times,
+            stopped: &ids,
+            queued: &times,
+            goal: "help",
+        };
+        let runs = columns::runs(&stream, &aside, &[], &w).unwrap();
+        let batches =
+            super::super::tiers::batches((&stream, &aside), &runs, &HashMap::new(), &[]).unwrap();
+        assert_eq!(batches[0].attempts[0].tree, "c");
+        let l = booked(&stream, &aside, &batches, &carried, &[]);
+        let got = (
+            cell(&l, &format!("{TIER}T1"), CARRY).0,
+            cell(&l, "T5", CARRY).0,
+        );
+        assert_eq!(got, (held, 30.0 - held), "{into}");
+    }
+}

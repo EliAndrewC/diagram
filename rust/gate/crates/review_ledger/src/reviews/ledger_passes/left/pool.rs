@@ -27,7 +27,7 @@ struct Event {
 pub(super) struct Holds(BTreeMap<String, Vec<Event>>);
 
 // The events that change who holds a tree.
-const TAKES: [&str; 3] = ["take", "make", "adopt"];
+const TAKES: [&str; 4] = ["take", "make", "adopt", "rehold"];
 const FREES: [&str; 3] = ["release", "landed", "drop"];
 
 // Whether `line` is one of those events, told by the word after its first `"event"` key and without reading the rest: a `done` line

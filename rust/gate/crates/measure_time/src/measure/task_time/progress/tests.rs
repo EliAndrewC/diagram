@@ -634,3 +634,4 @@ fn a_resumed_agent_is_read_to_its_last_stop() {
 
 mod live;
 mod paged;
+mod waiting;

@@ -5,7 +5,7 @@
 // Such a session is known by the first prompt of its transcript (`<projects>/<project>/<sid>.jsonl`), whose first line is a
 // brief's marker (`BUILDER-BRIEF <feature> <task> ...`, `l7r_lane_facts::builder_brief`). Its lines are retagged with that feature
 // and task and marked [`MARK`]. The booking then books its turns as a builder's (`builders: ...`) and its span as the task's
-// builder minutes, and walks its blocking as a session's own.
+// builder minutes and its own path, and walks its blocking as a session's own.
 
 use std::collections::HashMap;
 use std::hash::BuildHasher;

@@ -15,7 +15,7 @@ const JUDGE: &str =
     "Judge the guard message unit(s) in the bundle: read /tmp/l7r-check/guard-messages/MANIFEST.md and th";
 
 // The world: feature 451-y with T281, T295 and T303 open and none of them started; the pool tree `<d>/pool-t270` taken by T295 at
-// 15:42, released at 16:54 and taken by T303 at 17:13; the builders `ba` (T295) and `bc` (T303), each briefed into that tree with a
+// 15:42, released at 16:54, taken by T303 at 17:13, freed by hand and put back at 17:15; the builders `ba` (T295) and `bc` (T303), each briefed into that tree with a
 // description that opens "Build" (so `builder_brief` reads neither); and the passes `(agent, when its transcript opens, its meta)`.
 fn day(
     tag: &str,
@@ -42,6 +42,8 @@ fn day(
         event("2026-11-26T15:43:00Z", "discard", "a stale edit"),
         event("2026-11-26T16:54:35Z", "release", "451 T295"),
         event("2026-11-26T17:13:14Z", "take", "451 T303,T284"),
+        event("2026-11-26T17:14:00Z", "release", "451 T303,T284"),
+        event("2026-11-26T17:15:00Z", "rehold", "451 T303,T284"),
         event("2026-11-26T18:00:00Z", "landed", "451 T303,T284"),
         event("2026-11-26T18:30:00Z", "take", "T9"),
     ]

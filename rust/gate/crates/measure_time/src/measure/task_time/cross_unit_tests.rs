@@ -9,7 +9,8 @@ use super::super::super::where_time::columns::{Run, Runs, Split};
 use super::super::book::{Attempt, Batch};
 use super::super::held::Hold;
 use super::{
-    cap_of, dones, measure, measure_at, places, places_in, ran_said, refusals, Cross, Records, CAP,
+    cap_of, dones, dones_in, measure, measure_at, places, places_in, ran_said, refusals, Cross,
+    Records, CAP,
 };
 
 fn hold(tree: &str, from: f64, until: f64) -> Hold {
@@ -249,12 +250,12 @@ fn a_refusal_waits_from_its_failure_to_the_task_s_next_handout_or_carry() {
     ]
     .map(|(k, v)| (k.into(), v.into()))
     .into();
-    let dones = vec![
-        (50.0, vec!["T1".to_owned()]),
-        (40.0, vec!["T1".to_owned()]),
-        (50.0, vec!["T2".to_owned()]),
-        (50.0, vec!["T4".to_owned()]),
-    ];
+    let dones = done_rows(&[
+        (50, "451 T1"),
+        (40, "451 T1"),
+        (50, "451 T2"),
+        (50, "451 T4"),
+    ]);
     // T1 handed out at 130; T2 carried at 120; T4 carried at 60, before its refusal
     let takes = vec![(130.0, "t".to_owned(), "451 T1".to_owned())];
     let carried = vec![
@@ -281,6 +282,65 @@ fn a_refusal_waits_from_its_failure_to_the_task_s_next_handout_or_carry() {
     assert_eq!(refusals(&late, 500.0)[0], (100.0, 500.0));
 }
 
+// The pool's `done` rows at these seconds, for these holders.
+fn done_rows(rows: &[(u32, &str)]) -> Vec<super::Done> {
+    let row = |(s, d): &(u32, &str)| {
+        json!({"utc": format!("1970-01-01T00:00:{s}Z"), "event": "done", "detail": d}).to_string()
+    };
+    dones_in(&rows.iter().map(row).collect::<Vec<_>>())
+}
+
+// Two features each have a `T1`: another feature's done row, handout or carry of its own `T1` neither makes this one a refusal nor
+// ends its wait. The task's feature is the one it names, else the command's `F=`, else the one its line was filed under; a
+// standalone task needs none.
+#[test]
+fn another_feature_s_task_of_the_same_id_settles_no_refusal() {
+    let commands = [
+        ("a", "make builder-tree T=T1 F=451"),
+        ("b", "make builder-tree T=T1 F=452"),
+        ("c", "make builder-tree T=452:T1 F=451"),
+        ("d", "make builder-tree T=T1"),
+        ("e", "make builder-tree T=S7 F=451"),
+    ];
+    let runs = Runs {
+        runs: commands
+            .iter()
+            .map(|(id, _)| run(id, "", "builder-tree"))
+            .collect(),
+        ..Runs::default()
+    };
+    let stream: Vec<_> = commands
+        .iter()
+        .map(|(id, _)| {
+            let v = json!({"ev": "PostToolUseFailure", "id": id, "feature": "451-x"});
+            v.as_object().unwrap().clone().into()
+        })
+        .collect();
+    let commands: HashMap<Word, Word> = commands.map(|(k, v)| (k.into(), v.into())).into();
+    let dones = done_rows(&[(50, "451 T1"), (50, "standalone S7")]);
+    let take = |t: f64, d: &str| (t, "t".to_owned(), d.to_owned());
+    let takes = [
+        take(110.0, "452 T1"),
+        take(130.0, "464 T9,451:T1"),
+        take(140.0, "standalone S7"),
+    ];
+    // a carry of 452's T1 since the done commit
+    let carried = [("x".to_owned(), 60.0, "452 T1".to_owned())];
+    let r = Records {
+        runs: &runs,
+        stream: (&stream).into(),
+        commands: &commands,
+        dones: &dones,
+        takes: &takes,
+        carried: &carried,
+    };
+    // a and d are 451's T1, e the standalone task; b and c are 452's, never handed in
+    assert_eq!(
+        refusals(&r, 500.0),
+        [(100.0, 130.0), (100.0, 130.0), (100.0, 140.0)]
+    );
+}
+
 // The pool's `done` rows, each log read once, other rows and an unreadable time left out.
 #[test]
 fn the_done_rows_are_read_once_a_log() {
@@ -300,5 +360,6 @@ fn the_done_rows_are_read_once_a_log() {
     let root = d.join("root");
     let rows = dones(&[root.clone(), root]);
     assert_eq!(rows.len(), 1);
-    assert_eq!(rows[0].1, ["T1", "T2"]);
+    let task = |t: &str| ("451".to_owned(), t.to_owned());
+    assert_eq!(rows[0].1, [task("T1"), task("T2")]);
 }
