@@ -142,3 +142,26 @@ fn a_deletion_compiles_nothing_in_a_light_tree_alone() {
         assert_eq!(verdict(&root, "base").0, "code");
     }
 }
+
+// Catches a move of research data, its bytes unchanged, read as code in a light tree (S1627, 2026-12-25).
+// Asserts CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing.
+#[test]
+fn a_move_of_research_data_compiles_nothing_in_a_light_tree() {
+    let dir = l7r_os::tempdir::TempDir::new("s1809-move");
+    let root = dir.path().join("light1");
+    let works = root.join("research/sources/010-works-cited");
+    std::fs::create_dir_all(works.join("a")).unwrap();
+    held(&root);
+    std::fs::write(works.join("1.html"), "<p>1</p>\n").unwrap();
+    commit(&root, "base");
+    git(&root, &["branch", "base"]);
+    std::fs::rename(works.join("1.html"), works.join("a/1.html")).unwrap();
+    let (got, why) = verdict(&root, "base");
+    assert_eq!(got, "comments", "{why}");
+    assert!(
+        why.contains("1 file(s) of research data are moved"),
+        "{why}"
+    );
+    std::fs::write(works.join("a/1.html"), "<p>2</p>\n").unwrap();
+    assert_eq!(verdict(&root, "base").0, "code");
+}

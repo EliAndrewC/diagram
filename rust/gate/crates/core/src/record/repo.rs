@@ -1,10 +1,13 @@
 // What the record's checks read of the repository: git's answers, many of a revision's files by one git process, and files with
 // their line ends made `\n`.
 
+use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::Command;
 
 use l7r_text::{map_data, settings_dir};
+
+use crate::blobs::{at, NAMED};
 
 // Why something could not be read, written or run, in words for the one who ran the command; most callers answer it with exit 1.
 pub type Fail = String;
@@ -80,7 +83,7 @@ fn blobs(root: &Path, objects: &[String]) -> Vec<Option<String>> {
     if objects.is_empty() {
         return Vec::new();
     }
-    let input = objects.join("\n") + "\n";
+    let input = by_id(root, objects).join("\n") + "\n";
     let data = git_stdin(root, &["cat-file", "--batch"], &input);
     let (mut out, mut i) = (Vec::with_capacity(objects.len()), 0);
     for _ in objects {
@@ -104,6 +107,33 @@ fn blobs(root: &Path, objects: &[String]) -> Vec<Option<String>> {
         i = (end + 1).min(data.len());
     }
     out
+}
+
+// The names to ask `git cat-file` for `objects` by, in order: where they are many, each file's id, from one listing of its commit. Asked
+// by its path, a file has git read the path's directories again: S1627's 8,033 moved files, in two folders of about 4,000, kept
+// three such asks at work for about 110 s of processor time (2026-12-25, S1809). One the listing lacks is
+// asked for by an id no object has.
+fn by_id(root: &Path, objects: &[String]) -> Vec<String> {
+    let mut names = objects.to_vec();
+    if objects.len() <= NAMED {
+        return names;
+    }
+    let mut revs: BTreeMap<&str, Vec<(usize, &str)>> = BTreeMap::new();
+    for (i, object) in objects.iter().enumerate() {
+        if let Some((rev, path)) = object.split_once(':') {
+            revs.entry(rev).or_default().push((i, path));
+        }
+    }
+    for (rev, asked) in revs {
+        let paths: Vec<&str> = asked.iter().map(|(_, path)| *path).collect();
+        // a commit git cannot list leaves its objects their names
+        let ids = at(root, rev, &paths).unwrap_or_default();
+        for ((i, _), id) in asked.iter().zip(ids) {
+            // no object has this id, so git answers `missing` without a look at any directory
+            names[*i] = id.unwrap_or_else(|| "0".repeat(40));
+        }
+    }
+    names
 }
 
 // The bytes `git -C root args...` prints when fed `input`, whatever its exit.

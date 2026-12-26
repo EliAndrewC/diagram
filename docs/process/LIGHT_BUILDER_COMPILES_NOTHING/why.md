@@ -30,6 +30,11 @@ none. A builder kept to such work adds little load, but only while nothing can c
     `docs/records/measurements/` or a decision's own `measurements/`. No crate compiles one in, and a test that reads one runs at the
     promotion. `docs/settings/` is left out, since it configures the tools, but for rows taken out of the citation baseline:
     a conversion's own step, `check process-idents --prune`, takes them out, and they are all it changes there.
+  - A research data file is one of the works cited, the kept pages, the questions or the glossary's terms. Code finds these
+    entries by reading their folder, so a move there changes nothing that compiles. A table or a frame that code opens by its name is no entry,
+    though it lies in such a folder (`research/archive/gm-copies.json`, `research/sources/_front.html`): a move of one is code.
+    A move needs no reason, since nothing is lost, but it is searched for as a deletion is; a log that tells of the old path does not count.
+  - The search is made by folder where many files go, since git tries its patterns one after another on every line.
   - A comment is a Rust file's by its lexer, and a whole `#` line of a shell, Python, TOML or YAML file or a Makefile. A `#` line inside a
     string of several lines is taken for a comment too, a known gap.
   - `make builder-checks` reads a change by the same rule, so that a tree it passes is not turned back.

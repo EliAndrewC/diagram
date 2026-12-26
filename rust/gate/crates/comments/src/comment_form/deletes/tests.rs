@@ -1,6 +1,7 @@
 // What only deletes: a file's change by its lines, the lists a deletion cuts within, a file gone that code still names, the reason's form.
 
-use super::{cut, read, reason, stops, Deletions};
+use super::named::patterns;
+use super::{cut, read, reason, Deletions};
 use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
 
 // Catches a reason taken without what goes or why, or found nowhere but on the message's first line.
@@ -157,18 +158,28 @@ fn a_file_gone_is_searched_for_and_what_adds_is_named() {
     }
     put(&root, "cut.toml", "b = 2\n");
     let safe = ["s/old.sh", "c/src/free.rs", "top.rs", "cut.toml"].map(str::to_owned);
-    assert_eq!(read(&root, &from, &safe), Ok(Deletions::default()));
-    assert_eq!(stops(&root, &from, &safe), Ok(Vec::new()));
+    let lost = Deletions {
+        lost: true,
+        ..Deletions::default()
+    };
+    assert_eq!(read(&root, &from, &safe).as_ref(), Ok(&lost));
+    assert!(lost.stops().is_empty());
     // nothing gone asks no search
-    assert_eq!(stops(&root, &from, &safe[3..]), Ok(Vec::new()));
+    assert_eq!(read(&root, &from, &safe[3..]), Ok(lost));
 
     put(&root, "said.toml", "a = 2\n");
     put(&root, "new.toml", "a = 1\n");
     std::fs::write(root.join("bin.dat"), [0xff_u8, 0xfe]).unwrap();
     let more = ["said.toml", "new.toml", "bin.dat"];
     let code: Vec<String> = gone.iter().chain(&more).map(|p| (*p).to_owned()).collect();
+    // what adds settles it, so no search is made
     let got = read(&root, &from, &code).unwrap();
-    assert_eq!(got.more, more);
+    assert_eq!(
+        (&got.more[..], got.named.len()),
+        (&more.map(str::to_owned)[..], 0)
+    );
+    assert_eq!(got.stops(), more);
+    let got = read(&root, &from, &code[..gone.len()]).unwrap();
     let by = |path: &str, by: &str| (path.to_owned(), by.to_owned());
     let named = [
         by("s/used.sh", "data.cfg"),
@@ -176,9 +187,106 @@ fn a_file_gone_is_searched_for_and_what_adds_is_named() {
         by("c/src/dir/mod.rs", "c/src/lib.rs"),
     ];
     assert_eq!(got.named, named);
-    let said = stops(&root, &from, &code).unwrap();
-    assert_eq!(said.len(), 6);
-    assert_eq!(said[3], "s/used.sh, which data.cfg still names");
+    let said = got.stops();
+    assert_eq!(said.len(), 3);
+    assert_eq!(said[0], "s/used.sh, which data.cfg still names");
+}
+
+const CITED: &str = "research/sources/010-works-cited";
+
+// The tree at `root` with 20 works cited, each in its own words, and its commit.
+fn cited(name: &str) -> (l7r_os::tempdir::TempDir, String) {
+    let root = repo(name);
+    for n in 0..20 {
+        put(
+            &root,
+            &format!("{CITED}/{n}.html"),
+            &format!("<p>{n}</p>\n"),
+        );
+    }
+    commit(
+        &root,
+        "research/log.jsonl",
+        &format!("{{\"at\": \"{CITED}/1.html\"}}\n"),
+    );
+    let from = git(&root, &["rev-parse", "HEAD"]);
+    (root, from)
+}
+
+// Moves work `n` of `root` into the folder `a`, and gives both its paths.
+fn moved(root: &std::path::Path, n: usize) -> [String; 2] {
+    let [old, new] = [format!("{CITED}/{n}.html"), format!("{CITED}/a/{n}.html")];
+    let text = std::fs::read_to_string(root.join(&old)).unwrap();
+    put(root, &new, &text);
+    std::fs::remove_file(root.join(&old)).unwrap();
+    [old, new]
+}
+
+// Catches a move of research data read as code added (S1627, 2026-12-25), and a log of past work read as code that names a file.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
+#[test]
+fn research_data_moved_with_its_bytes_unchanged_is_neither_code_nor_a_deletion() {
+    let (root, from) = cited("deletes-moved");
+    let mut code: Vec<String> = (0..20).flat_map(|n| moved(&root, n)).collect();
+    let got = read(&root, &from, &code).unwrap();
+    assert_eq!((got.moved.len(), got.lost), (20, false));
+    assert!(got.stops().is_empty(), "{got:?}");
+    // a second copy of a moved file is one added
+    put(&root, &format!("{CITED}/b/3.html"), "<p>3</p>\n");
+    code.push(format!("{CITED}/b/3.html"));
+    assert_eq!(read(&root, &from, &code).unwrap().stops(), code[40..]);
+    // a file that goes beside the moves is a deletion, whose reason is asked
+    code.pop();
+    std::fs::remove_file(root.join(&code[1])).unwrap();
+    code.remove(1);
+    let got = read(&root, &from, &code).unwrap();
+    assert_eq!(
+        (got.moved.len(), got.lost, got.stops().len()),
+        (19, true, 0)
+    );
+}
+
+// Each beside a move that would pass: a byte changed, a place outside the research folders, and a script that names an old path, found
+// though the search was made by the folder.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
+#[test]
+fn a_move_that_changes_a_file_leaves_the_folders_or_is_still_named_stops() {
+    let (root, from) = cited("deletes-moved-not");
+    let code: Vec<String> = (0..20).flat_map(|n| moved(&root, n)).collect();
+    put(
+        &root,
+        "run.sh",
+        &format!("cat {CITED}/99.html {CITED}/7.html\n"),
+    );
+    let said = read(&root, &from, &code).unwrap().stops();
+    assert_eq!(said, [format!("{CITED}/7.html, which run.sh still names")]);
+    put(&root, &code[1], "<p>other</p>\n");
+    assert_eq!(read(&root, &from, &code).unwrap().stops(), code[1..2]);
+    let away = ["scripts/0.html".to_owned()];
+    put(&root, &away[0], "<p>0</p>\n");
+    let code = [&code[..1], &away].concat();
+    assert_eq!(read(&root, &from, &code).unwrap().stops(), away);
+}
+
+// Catches a search given a pattern for each of thousands of files, which took about 10 minutes, and one that loses a file at the root.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
+#[test]
+fn many_files_are_searched_for_by_their_folders() {
+    let paths = |dir: &str, n: usize| (0..n).map(|i| format!("{dir}{i}")).collect::<Vec<_>>();
+    let asked = |paths: &[String]| {
+        let paths: Vec<&str> = paths.iter().map(String::as_str).collect();
+        patterns(&paths)
+            .into_iter()
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(asked(&paths("a/b/", 16)).len(), 16);
+    let both = [paths("a/b/", 4000), paths("c/", 4000)].concat();
+    assert_eq!(asked(&both), ["a/b/", "c/"]);
+    let apart: Vec<String> = (0..99).map(|i| format!("a/{i}/x")).collect();
+    assert_eq!(asked(&apart), ["a/"]);
+    // files at the root have no folder
+    assert_eq!(asked(&paths("x", 17)).len(), 17);
 }
 
 // Catches a search git could not make read as one that found nothing.
@@ -187,6 +295,6 @@ fn a_file_gone_is_searched_for_and_what_adds_is_named() {
 fn a_search_that_fails_is_an_error() {
     let dir = l7r_os::tempdir::TempDir::new("deletes-no-git");
     let gone = ["old.sh".to_owned()];
-    let said = stops(&dir.path().join("none"), "HEAD", &gone).unwrap_err();
+    let said = read(&dir.path().join("none"), "HEAD", &gone).unwrap_err();
     assert!(said.starts_with("git grep: "), "{said}");
 }

@@ -22,7 +22,7 @@ use super::super::unfinished::{git, git_dir, lines};
 use super::{must, said, scratch_ref, FILES};
 
 // The refusal of `f`'s hand-in from a light tree, its work turned back or (a conversion's) left held; none where its tree is a Rust
-// builder's, it changes documents and comments alone, it only deletes and says why that is safe, or (`bring`) nothing is handed in.
+// builder's, it changes documents and comments alone or moves research data unchanged, it only deletes and says why that is safe, or (`bring`) nothing is handed in.
 // PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back
 // PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.conversion_not_turned_back
 pub fn judged(f: &Found, bring: bool) -> Result<Option<Reply>, String> {
@@ -45,9 +45,10 @@ pub fn judged(f: &Found, bring: bool) -> Result<Option<Reply>, String> {
     if changed.is_empty() {
         return Ok(None);
     }
-    let mut code = deletes::stops(tree, &since, &changed)?;
+    let read = deletes::read(tree, &since, &changed)?;
+    let mut code = read.stops();
     if code.is_empty() {
-        if deletes::reason(&f.message()).is_some() {
+        if !read.lost || deletes::reason(&f.message()).is_some() {
             return Ok(None);
         }
         code = vec![format!(

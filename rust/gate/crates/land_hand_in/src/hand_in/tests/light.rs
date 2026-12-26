@@ -208,6 +208,21 @@ fn a_make_target_s_deletion_is_handed_in_with_its_page_regenerated() {
     assert!(holds(&root, DONE));
 }
 
+// Catches a move of research data turned back as code, or asked for the reason a deletion gives (S1627, 2026-12-25).
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
+#[test]
+fn research_data_moved_unchanged_is_handed_in_from_a_light_tree() {
+    let (_dir, root, tree) = light("light-move", "[kind: docs/tooling] the works filed");
+    let [old, new] =
+        ["1.html", "a/1.html"].map(|f| format!("research/sources/010-works-cited/{f}"));
+    commit(&root, "a work", &[(&old, "<p>1</p>\n")]);
+    handed_out(&root, &tree);
+    put(&tree, &new, "<p>1</p>\n");
+    std::fs::remove_file(tree.join(&old)).unwrap();
+    landed(&saying(&tree, "the works filed"));
+    assert_eq!(git(&root, &["show", &format!("{DONE}:{new}")]), "<p>1</p>");
+}
+
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_deletion_without_a_reason_or_still_named_is_turned_back() {

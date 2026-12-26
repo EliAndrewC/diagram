@@ -64,18 +64,62 @@ pub(super) fn uncommented(text: &str) -> Vec<&str> {
 // file it is, never by its name: a list of names calls each new record code until a light tree is turned back for writing it.
 // `docs/settings/` is left out, since the tools are configured by it; a Rust source or a manifest is read as it is anywhere.
 pub(super) fn document(path: &str) -> bool {
-    let ext = Path::new(path).extension().and_then(|e| e.to_str());
-    match ext {
-        Some(
-            "json" | "jsonl" | "txt" | "tsv" | "csv" | "log" | "html" | "out" | "err" | "patch"
-            | "diff",
-        ) => {
-            (path.starts_with("docs/") || path.starts_with("specs/"))
-                && !l7r_text::settings_dir::holds(path)
-        }
-        Some("py" | "sh") => measured(path),
-        _ => false,
+    if data(path) {
+        return (path.starts_with("docs/") || path.starts_with("specs/"))
+            && !l7r_text::settings_dir::holds(path);
     }
+    let ext = Path::new(path).extension().and_then(|e| e.to_str());
+    matches!(ext, Some("py" | "sh")) && measured(path)
+}
+
+// Is `path` by its kind a data file, a page, a saved output or a patch?
+fn data(path: &str) -> bool {
+    let ext = Path::new(path).extension().and_then(|e| e.to_str());
+    matches!(
+        ext,
+        Some(
+            "json"
+                | "jsonl"
+                | "txt"
+                | "tsv"
+                | "csv"
+                | "log"
+                | "html"
+                | "out"
+                | "err"
+                | "patch"
+                | "diff"
+        )
+    )
+}
+
+// The folders of the research record that hold one file for each thing recorded: a page kept, a work cited, a question, a glossary term;
+// and whether such a file may lie directly in the folder, its name opening with its number. Code finds these entries by reading the
+// folder, and no crate compiles one in. A table or a frame that code opens by its name is no entry: `research/contents.json` and the map
+// data's `knobs.json` lie in none of the folders, `gm-copies.json` and `_front.html` directly in one whose entries lie a folder below.
+const COLLECTIONS: [(&str, bool); 4] = [
+    ("research/archive/", false),
+    ("research/sources/", false),
+    ("research/questions/", true),
+    ("l7r/diagram/interactive/assets/glossary/", true),
+];
+
+// Is `path` a data file that is an entry of one of those folders? Moved from one place there to another with its text unchanged, it is no
+// change of code; its text changed, added or gone, it is still read as code ([`super::deletes::read`]).
+pub(super) fn filed(path: &str) -> bool {
+    let named = l7r_text::map_data::named(path);
+    let entry = |(dir, direct): &(&str, bool)| {
+        named.strip_prefix(dir).is_some_and(|rest| {
+            rest.contains('/') || *direct && rest.starts_with(|c: char| c.is_ascii_digit())
+        })
+    };
+    data(path) && COLLECTIONS.iter().any(entry)
+}
+
+// Is `path` research data that names files without any code opening them by it: a file of those folders, or a log of past work, one
+// row for each act (`research/source-attempts.jsonl`)?
+pub(super) fn recorded(path: &str) -> bool {
+    filed(path) || path.starts_with("research/") && path.ends_with(".jsonl")
 }
 
 // Does `path` stand under a process decision's own `measurements/` or `docs/records/measurements/`?

@@ -1,6 +1,6 @@
 // What changes comments and documents alone: each file's change by its kind, and the paths of a tree's delta that are more.
 
-use super::{comments_only, more_than, same_code};
+use super::{comments_only, filed, more_than, recorded, same_code};
 use l7r_gate_core::ci::fixtures::{commit, git, put, repo};
 
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
@@ -212,4 +212,33 @@ fn the_paths_that_are_more_than_comments_are_named_in_order() {
     let files = ["bin.md", "a new one.md", "a.rs", "c.md", "new.md", "b.rs"];
     assert_eq!(more_than(&root, &from, files), ["bin.md", "b.rs"]);
     assert!(more_than(&root, &from, ["a.rs"]).is_empty());
+}
+
+// Catches a table that code opens by its name, a setting or a program taken for an entry of a folder of many, wherever it lies.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
+#[test]
+fn research_data_is_an_entry_of_a_folder_of_many() {
+    for path in [
+        "research/sources/010-works-cited/10000/1.html",
+        "research/archive/00/a.json",
+        "research/questions/0001-a.html",
+        "l7r/diagram/interactive/assets/glossary/1-oban.json",
+        "map-data/interactive/assets/glossary/1-oban.json",
+    ] {
+        assert!(filed(path) && recorded(path), "{path}");
+    }
+    for path in [
+        "research/contents.json",
+        "research/archive/gm-copies.json",
+        "research/sources/_front.html",
+        "research/sources/010-works-cited.html",
+        "research/questions/names.json",
+        "research/sources/a.py",
+        "l7r/diagram/knobs.json",
+        "docs/settings/a.json",
+        "rust/gate/a.json",
+    ] {
+        assert!(!filed(path) && !recorded(path), "{path}");
+    }
+    assert!(recorded("research/source-attempts.jsonl"));
 }

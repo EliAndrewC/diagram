@@ -16,8 +16,8 @@
 //
 //   No build, test or lint runs here. The develop-to-main promotion runs them all, so a comment that clippy refuses is red
 //   there; the correctness tier tests no crate for its own comments (`changed::pick`).
-// - `comments` too, in a light tree alone, where every change of code only deletes (`comment_form::deletes`): nothing compiles there,
-//   its hand-in asks for the reason the deletion is safe, and promotion tests it.
+// - `comments` too, in a light tree alone, where every change of code only deletes (`comment_form::deletes`) or moves
+//   research data with its bytes unchanged: nothing compiles there, its hand-in asks why a deletion is safe, and promotion tests it.
 // - `code`: anything else, so every check runs. A file that cannot be read, or a base that cannot be found, is `code` too: the answer
 //   that skips the checks is given only where it is sure.
 //
@@ -63,12 +63,18 @@ pub(super) fn verdict(root: &Path, base: &str) -> (String, String) {
     )
 }
 
-// Why no crate's tests are asked of the `code` changed in the light tree at `root`: it only deletes. None in a Rust builder's tree, or where
-// its hand-in would be turned back.
+// Why no crate's tests are asked of the `code` changed in the light tree at `root`: it only deletes, or moves research data with its
+// bytes unchanged. None in a Rust builder's tree, or where its hand-in would be turned back.
 fn deleted(root: &Path, from: &str, code: &[String]) -> Option<String> {
-    if !l7r_text::builder_pool::is_light(root) || !deletes::stops(root, from, code).ok()?.is_empty()
-    {
+    if !l7r_text::builder_pool::is_light(root) {
         return None;
+    }
+    let read = deletes::read(root, from, code).ok()?;
+    if !read.stops().is_empty() {
+        return None;
+    }
+    if !read.lost {
+        return Some(format!("rust-checks: comments: {} file(s) of research data are moved, their bytes unchanged, and no crate compiles one in - no build, test or lint runs in a light tree; promotion tests the move", read.moved.len()));
     }
     Some(format!("rust-checks: comments: {} file(s) of code only lose code, and no build, test or lint runs in a light tree; the hand-in asks for a line of MSG's body, `{} <what goes> - <why it is safe>`, and promotion tests it", code.len(), deletes::SAFE))
 }

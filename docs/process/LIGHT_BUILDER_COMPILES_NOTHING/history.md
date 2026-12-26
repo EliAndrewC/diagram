@@ -100,3 +100,19 @@
 - **Measurements**: of the 9 tasks whose reports named the step, 8 had their light tree released by hand; read 2026-12-25 from the
   reports and the pool log's `hand-release` lines. Repair r724 woke the session while its light tree held off every later brief.
 - **Reopens**: a `hand-release` of a light tree after its task's `light-back` line.
+
+## Research data moved unchanged is taken (2026-12-25, S1809)
+
+- **Weighed**: a brief that sends a task moving data to a Rust builder; every data file moved unchanged taken, wherever it lies; or only
+  an entry of the four folders of the research record that hold one file for each thing recorded.
+- **Taken**: the last, in `code_turned_back`, with no reason asked. The search for a file that is gone is made by folder past 16 files (a
+  GUESS), and not at all where the change adds code, which settles it.
+- **Rejected**: the brief's word: a move is seldom known from a task's title, and the Rust builder's tree compiled nothing for it either.
+- **Rejected**: data anywhere: a table such as `knobs.json` is opened by its name, and a crate may compile in a file under `rust/`.
+- **Rejected**: each file in the four folders: the plan review found `research/archive/gm-copies.json`, which code opens by its name and
+  takes for an empty table where it is gone.
+- **Measurements**: S1627 moved 8,033 files and was turned back after 40 minutes in its light tree, 2026-12-26T00:00Z to 00:39Z in the pool's
+  log. One search for 200 of its paths took 21.6 s, and one for a folder they lay in 3.5 s. The
+  whole question, asked again of S1627's move: 118 and 128 s with the search mended alone, 21.8 and 4.8 s once the old texts were read by id
+  (`cat_blobs` in `rust/gate/crates/core/src/record/repo.rs`).
+- **Reopens**: a crate compiles in an entry of the four folders, code opens one by its name, or a move taken so is ejected.

@@ -1,18 +1,17 @@
 // WHAT ONLY DELETES: whether a change of code takes something out and adds nothing, for a light builder's tree, which compiles nothing.
 // Its hand-in takes such a change where a reason it is safe is stated ([`reason`]) and no code still names a file that is gone
-// ([`Deletions::named`]); promotion then tests it, and a red there is ejected. `make builder-checks` reads a change by the same rule
+// ([`Deletions::named`]); a move of research data, bytes unchanged, needs no reason ([`filed`]). Promotion then tests it, and a red there is ejected. `make builder-checks` reads a change by the same rule
 // (the rustc crate's `comments.rs`), so a tree it passes is not turned back.
 //
 // A file that stays is read by its words and marks, comments left out: those left must be old ones, in the old order. So a deletion may
 // cut within a line what it leaves behind there: a name of a `use` item, an argument of a call, a word of a string a test pins, a
-// comma. The one thing it may write is an array's length, made smaller. Any other word or mark that is new, a file moved, and a line
+// comma. The one thing it may write is an array's length, made smaller. Any other word or mark that is new, any other file moved, and a line
 // that keeps its words and loses a mark that has a meaning (`!ready`, `-5`) are code added or rewritten.
 
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
-use std::process::Command;
 
-use super::only::{document, hashed, uncommented};
+use super::only::{filed, hashed, uncommented};
 use super::strip;
 use l7r_gate_core::record::repo::cat_blobs;
 
@@ -119,8 +118,23 @@ fn cut(path: &str, old: &str, new: &str) -> bool {
 pub struct Deletions {
     // the paths that are no deletion: code added, rewritten or moved
     pub more: Vec<String>,
-    // each file gone that code still names, with the first file that names it
+    // the new path of each file of research data that moved with its text unchanged ([`filed`])
+    pub moved: Vec<String>,
+    // is anything taken out, a file moved apart? Such a change states its reason.
+    pub lost: bool,
+    // each file gone that code still names, with the first file that names it; not asked where `more` holds a path, which settles it
     pub named: Vec<(String, String)>,
+}
+
+impl Deletions {
+    // What a light tree's hand-in would turn the change back for, a phrase each; none where it only deletes and moves data, and no
+    // code names a file that is gone.
+    #[must_use]
+    pub fn stops(&self) -> Vec<String> {
+        let named = self.named.iter();
+        let named = named.map(|(path, by)| format!("{path}, which {by} still names"));
+        self.more.iter().cloned().chain(named).collect()
+    }
 }
 
 // The `code` paths of the tree at `root` ([`more_than`]'s), read against commit `from`.
@@ -128,95 +142,39 @@ pub struct Deletions {
 // # Errors
 //
 // Where git could not search the tree.
+// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back
 pub fn read(root: &Path, from: &str, code: &[String]) -> Result<Deletions, String> {
     let objects: Vec<String> = code.iter().map(|p| format!("{from}:{p}")).collect();
-    let (mut out, mut gone) = (Deletions::default(), Vec::new());
-    for (path, old) in code.iter().zip(cat_blobs(root, &objects)) {
-        if std::fs::symlink_metadata(root.join(path)).is_err() {
-            gone.push(path.as_str());
-            continue;
-        }
-        let new = std::fs::read(root.join(path)).unwrap_or_default();
-        let text = !old.is_empty() && !old.contains(char::REPLACEMENT_CHARACTER);
-        if !(text && String::from_utf8(new).is_ok_and(|new| cut(path, &old, &new))) {
-            out.more.push(path.clone());
+    let (gone, stay): (Vec<_>, Vec<_>) = code
+        .iter()
+        .zip(cat_blobs(root, &objects))
+        .partition(|(path, _)| std::fs::symlink_metadata(root.join(path)).is_err());
+    let text = |old: &str| !old.is_empty() && !old.contains(char::REPLACEMENT_CHARACTER);
+    // the texts of the data files gone, each there as often as it went, so that a second copy of one is a file added
+    let mut left: HashMap<&str, usize> = HashMap::new();
+    for (_, old) in gone.iter().filter(|(path, old)| filed(path) && text(old)) {
+        *left.entry(old).or_default() += 1;
+    }
+    let mut out = Deletions::default();
+    for (path, old) in &stay {
+        let new = String::from_utf8(std::fs::read(root.join(path)).unwrap_or_default());
+        let went = new.as_ref().ok().and_then(|new| left.get_mut(new.as_str()));
+        if let Some(n) = went.filter(|n| **n > 0 && old.is_empty() && filed(path)) {
+            *n -= 1;
+            out.moved.push((*path).clone());
+        } else if !(text(old) && new.is_ok_and(|new| cut(path, old, &new))) {
+            out.more.push((*path).clone());
         }
     }
-    out.named = named(root, &gone)?;
+    // a move is two paths, the old and the new
+    out.lost = code.len() > 2 * out.moved.len() + out.more.len();
+    if out.more.is_empty() {
+        let gone: Vec<&str> = gone.iter().map(|(path, _)| path.as_str()).collect();
+        out.named = named::named(root, &gone)?;
+    }
     Ok(out)
 }
 
-// The code of the file at `path` of the tree at `root`, its comments taken out; "" for a document or a file that is no text.
-fn code_of(root: &Path, path: &str) -> String {
-    if document(path) || Path::new(path).extension().is_some_and(|e| e == "md") {
-        return String::new();
-    }
-    let text = std::fs::read_to_string(root.join(path)).unwrap_or_default();
-    code(path, &text).unwrap_or(text)
-}
-
-// The files that may hold the `mod` line of the Rust file at `path`, and that line.
-fn module(path: &str) -> Option<([String; 4], String)> {
-    let file = path.strip_suffix(".rs")?;
-    let file = file.strip_suffix("/mod").unwrap_or(file);
-    let (dir, name) = file.rsplit_once('/')?;
-    let holders = [
-        format!("{dir}.rs"),
-        format!("{dir}/mod.rs"),
-        format!("{dir}/lib.rs"),
-        format!("{dir}/main.rs"),
-    ];
-    Some((holders, format!("mod {name};")))
-}
-
-// Each file of `gone` that the tree's code still names, by its path from the root or by its module's `mod` line, and where.
-fn named(root: &Path, gone: &[&str]) -> Result<Vec<(String, String)>, String> {
-    if gone.is_empty() {
-        return Ok(Vec::new());
-    }
-    let mut grep = Command::new("git");
-    grep.arg("-C").arg(root);
-    grep.args(["grep", "--untracked", "-lzF", "-I"]);
-    for path in gone {
-        grep.args(["-e", path]);
-    }
-    let out = l7r_gate_core::spawn::output(&mut grep).map_err(|e| format!("git grep: {e}"))?;
-    // 1 is git's word for no match
-    if !matches!(out.status.code(), Some(0 | 1)) {
-        return Err(format!(
-            "git grep: {}",
-            String::from_utf8_lossy(&out.stderr).trim()
-        ));
-    }
-    let hits: Vec<(String, String)> = String::from_utf8_lossy(&out.stdout)
-        .split_terminator('\0')
-        .map(|p| (p.to_owned(), code_of(root, p)))
-        .collect();
-    let by = |path: &str| {
-        let hit = hits.iter().find(|(_, text)| text.contains(path));
-        hit.map(|(p, _)| p.clone()).or_else(|| {
-            let (holders, line) = module(path)?;
-            holders
-                .into_iter()
-                .find(|h| code_of(root, h).contains(&line))
-        })
-    };
-    let still = |path: &&str| Some(((*path).to_owned(), by(path)?));
-    Ok(gone.iter().filter_map(still).collect())
-}
-
-// What a light tree's hand-in would turn the change of `code` back for, a phrase each; none where it only deletes and no code names
-// a file that is gone.
-//
-// # Errors
-//
-// As [`read`]'s.
-pub fn stops(root: &Path, from: &str, code: &[String]) -> Result<Vec<String>, String> {
-    let read = read(root, from, code)?;
-    let named = read.named.iter();
-    let named = named.map(|(path, by)| format!("{path}, which {by} still names"));
-    Ok(read.more.iter().cloned().chain(named).collect())
-}
-
+mod named;
 #[cfg(test)]
 mod tests;

@@ -6,6 +6,14 @@
       "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
     },
     {
+      "file": "rust/gate/crates/comments/src/comment_form/deletes.rs",
+      "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
+      "file": "rust/gate/crates/comments/src/comment_form/deletes/named.rs",
+      "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
       "file": "rust/gate/crates/comments/src/comment_form/only.rs",
       "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
     },
@@ -76,6 +84,7 @@
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/comments/src/comment_form/deletes.rs",
+    "rust/gate/crates/comments/src/comment_form/deletes/named.rs",
     "rust/gate/crates/comments/src/comment_form/deletes/tests.rs",
     "rust/gate/crates/comments/src/comment_form/only.rs",
     "rust/gate/crates/comments/src/comment_form/only/tests.rs",
@@ -103,7 +112,19 @@
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "research/archive/gm-copies.json"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "rust/gate/crates/core/src/record/repo.rs"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
       "name": "S1513"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "S1627"
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
@@ -116,6 +137,10 @@
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
       "name": "S1785"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "S1809"
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
@@ -207,6 +232,14 @@
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/why.md",
+      "name": "research/archive/gm-copies.json"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/why.md",
+      "name": "research/sources/_front.html"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/why.md",
       "name": "scripts/gates/l7r-gate.sh"
     }
   ],
@@ -221,6 +254,10 @@
     },
     {
       "file": "rust/gate/crates/comments/src/comment_form/deletes.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
+      "file": "rust/gate/crates/comments/src/comment_form/deletes/named.rs",
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
     },
     {

@@ -8,7 +8,7 @@ use std::process::Command;
 // Past this many paths a commit is listed whole, since all of them on one command line can pass what a program may be given. GUESS: a
 // whole listing took 0.25 s on 2026-12-25, for 42,436 files.
 // PROCESS: NONE - how many paths one git is given, no process rule lies behind it.
-const NAMED: usize = 500;
+pub(crate) const NAMED: usize = 500;
 
 // The blob id of each of `paths` as `root`'s working tree holds it, in order; none where no file stands there.
 //

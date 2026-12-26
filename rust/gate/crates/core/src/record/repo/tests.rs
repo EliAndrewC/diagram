@@ -141,3 +141,27 @@ fn a_setting_is_read_from_a_commit_on_either_side_of_its_folder_s_move() {
     let both = ["HEAD~1", "HEAD"].map(|rev| format!("{rev}:{file}"));
     assert_eq!(cat_blobs(&root, &both), ["1\n", "2\n"]);
 }
+
+// Catches many files read by the ids of one listing answered otherwise than a few are by their paths: a missing one, one of another
+// commit, one with a space in its name, an object that is no path, and a commit git cannot read.
+#[test]
+fn many_files_are_read_as_a_few_are() {
+    let root = fixtures::repo("repo-many-blobs");
+    fixtures::commit(&root, "d/a b.txt", "old\n");
+    let was = git(&root, &["rev-parse", "HEAD"]).trim().to_owned();
+    fixtures::commit(&root, "d/a b.txt", "new\n");
+    let few = [
+        "HEAD:d/a b.txt".to_owned(),
+        "HEAD:d/none".to_owned(),
+        format!("{was}:d/a b.txt"),
+        "none:d/a".to_owned(),
+        "HEAD^{commit}".to_owned(),
+    ];
+    let read = cat_blobs(&root, &few);
+    assert_eq!(read[..4], ["new\n", "", "old\n", ""]);
+    assert!(read[4].contains("tree "), "{}", read[4]);
+    let times = crate::blobs::NAMED / few.len() + 1;
+    let many =
+        |some: &[String]| -> Vec<String> { (0..times).flat_map(|_| some.to_vec()).collect() };
+    assert_eq!(cat_blobs(&root, &many(&few)), many(&read));
+}
