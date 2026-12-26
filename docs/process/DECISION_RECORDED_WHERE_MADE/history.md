@@ -50,3 +50,12 @@
   feature's number, as any path of a feature is. One whose folder moved is not new, or a feature's close would owe entries for old work.
 - **Rejected**: a feature's plan as an entry: it is archived with the feature, and the next reader of the question would not meet it.
 - **Reopens**: a measurement found saved with no entry that the check passed.
+
+## A shell refusal changed by its condition: asked for, or left out (2026-12-26, S1194)
+
+- **Weighed**: a further attempt after 483 T19, not enough because a plain bug: the condition above a script's or a recipe's `exit` read
+  as a Rust refusal's is, against the check's own comment saying that shell is left out. The task line allows either.
+- **Taken**: the condition is read, since `changed_rule_in_same_hand_in` already covers `scripts/` and the `Makefile`, and a refusal
+  altered by its condition alone left its decision behind the code unasked.
+- **Rejected**: the comment alone: it would leave the gap and only say so.
+- **Reopens**: a shell refusal found altered by a condition the check did not see, an earlier line that leaves by `exit 0` among them.

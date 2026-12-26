@@ -2,6 +2,7 @@
   "label": "RULED",
   "summary": "A decision is written down where it is made, an option declined or a limit accepted as much as one adopted",
   "triggers": [
+    {"kind": "looks", "task": "S1194", "rule": "changed_rule_in_same_hand_in", "figures": {"works": {"by_hand": "the session: landed changes of the week to an if, elif, while or case above an exit 1 or exit 2 in scripts/ or the Makefile whose hand-in was not asked for its rule; above 0 is a miss"}, "unbroken": {"by_hand": "the session: hand-ins of the week asked of a shell exit whose condition did not change; above 1 is a miss"}, "used": {"by_hand": "the session: check and hand-in outputs of the week holding '(its exit)'; below 1 is a miss"}}},
     {
       "kind": "event",
       "case": "a question measured or argued again whose answer an earlier session had reached and not recorded"

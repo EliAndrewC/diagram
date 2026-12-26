@@ -97,6 +97,10 @@
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
+      "name": "S1194"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
       "name": "451 T320"
     },
     {
@@ -134,6 +138,10 @@
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/exits.rs"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
+      "name": "S1194"
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/measurements/CLAUDE.md",

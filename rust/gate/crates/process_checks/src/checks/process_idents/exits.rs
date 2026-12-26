@@ -4,10 +4,12 @@
 // An exit is a line that refuses: in `rust/gate/` and `rust/guard/`, outside test files, a function's code line opening a refusal
 // ([`REFUSES`]); in the root `Makefile` and under `scripts/`, a line of shell with `exit 1` or `exit 2`. It is changed where the
 // delta adds or removes that line, or one of the condition it stands under, to the nearest `if`, `else`, `while` or `match` arm
-// around it - a removed line read in the base's text; a line both added and removed is a line moved, no change. A setting is
+// around it (in shell `if`, `elif`, `else`, `while`, `until`, a `case` arm or a line ending in `|| {` or `&& {`, and the lines a `\`,
+// `&&`, `||` or `|` joins to the exit's own) - a removed line read in the base's text; a line both added and removed is a line moved, no change. A setting is
 // `settings.rs`'s, changed where no file of the delta held its name and initializer at the base, or none holds its name now.
 //
-// An exit's decisions are the idents its own citations name (in the comments above the function or make target, and inside it);
+// An exit's decisions are the idents its own citations name (in the comments above the function or make target, and inside it;
+// for a script's, in the comments above its line, else above the nearest condition around it that has any);
 // where it has none, those its file's opening comments name. A setting is governed by its own citation alone. Two things are asked
 // where one of them is a new-layout ident (an old-layout one names no rules):
 //
@@ -17,8 +19,8 @@
 //   message's line `Rule unchanged: <IDENT> - <why>`. A Rust exit citing nothing, in a file whose opening cites nothing, is asked
 //   of every new-layout ident the file cites.
 //
-// Not seen: a refusal whose words are none of [`REFUSES`]', a condition worked out in another function, and an exit of a file
-// citing no decision.
+// Not seen: a refusal whose words are none of [`REFUSES`]', a condition worked out in another function or by an earlier line that leaves
+// (`[ -z "$x" ] && exit 0`), and an exit of a file citing no decision.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::hash::{Hash, Hasher};
@@ -42,6 +44,11 @@ static SHELL_EXIT: LazyLock<Regex> = LazyLock::new(|| build(r"\bexit [12]\b"));
 // A line opening a condition.
 static CONDITION: LazyLock<Regex> =
     LazyLock::new(|| build(r"^(?:\} )?(?:else\b|if\b|while\b|match\b)|=> \{?$|\bif .*=>"));
+// A shell line opening a condition its `then` or `do` ends, then one that is whole on its line.
+static SHELL_IF: LazyLock<Regex> = LazyLock::new(|| build(r"^[@+-]*(?:if|elif|while|until)\b"));
+static SHELL_WHOLE: LazyLock<Regex> =
+    LazyLock::new(|| build(r"^else\b|(?:\|\||&&) \{$|^\(?[^\s()][^()]*\)(?:\s|$)"));
+static SHELL_THEN: LazyLock<Regex> = LazyLock::new(|| build(r"(?:^|[;\s])(?:then|do)\b"));
 
 // What a shell line's exit is called.
 const SHELL: &str = "its exit";
@@ -224,6 +231,56 @@ fn condition(lines: &[&str], top: usize, at: usize) -> Option<std::ops::RangeInc
     None
 }
 
+// A shell line's words, with neither its indent nor the `\` that carries a recipe on.
+fn words(line: &str) -> &str {
+    line.trim().trim_end_matches('\\').trim_end()
+}
+
+// The first line index of the shell statement that index `at` ends, none before `top`: a recipe's `; \` ends one.
+fn statement(lines: &[&str], top: usize, at: usize) -> usize {
+    let joins = |line: &str| {
+        let text = words(line);
+        let last = text.split_whitespace().last().unwrap_or("");
+        let done = text.ends_with([';', '{'])
+            || matches!(last, "then" | "do" | "else")
+            || SHELL_WHOLE.is_match(text).unwrap_or(false);
+        code(line) && (text.ends_with(['&', '|']) || (line.trim_end().ends_with('\\') && !done))
+    };
+    (top..at)
+        .rev()
+        .take_while(|&n| joins(lines[n]))
+        .last()
+        .unwrap_or(at)
+}
+
+// The lines of the condition the shell statement at index `at` stands under, as [`condition`] finds a Rust one's.
+fn shell_condition(
+    lines: &[&str],
+    top: usize,
+    at: usize,
+) -> Option<std::ops::RangeInclusive<usize>> {
+    let first = statement(lines, top, at);
+    // `then` or `do` alone on its line stands at its `if`'s indent
+    let (mut deep, mut alone) = (indent(lines[first]), false);
+    for n in (top..first).rev().filter(|&n| code(lines[n])) {
+        let (here, text) = (indent(lines[n]), words(lines[n]));
+        if here < deep || (alone && here == deep) {
+            let is = |r: &Regex, text: &str| r.is_match(text).unwrap_or(false);
+            if is(&SHELL_IF, text) {
+                let end = (n..first).find(|&k| is(&SHELL_THEN, words(lines[k])));
+                return Some(n..=end.unwrap_or(n));
+            }
+            if is(&SHELL_WHOLE, text) {
+                return Some(statement(lines, top, n)..=n);
+            }
+            if here < deep {
+                (deep, alone) = (here, text == "then" || text == "do");
+            }
+        }
+    }
+    None
+}
+
 // The comment and attribute lines directly above index `first`: the first one's index.
 fn above(lines: &[&str], first: usize) -> usize {
     let mut top = first;
@@ -257,9 +314,9 @@ struct Source<'a> {
 }
 
 impl Source<'_> {
-    // The idents governing lines `from` to `to` (1 on): those cited there, else in the file's opening comments, else - of a Rust
+    // The idents governing an item: those cited in the first of `spans` (lines, 1 on) that cites any, else in the file's opening comments, else - of a Rust
     // file, where nothing nearer cites - anywhere in it, no rule asked of a citation that is another item's.
-    fn idents(&self, from: usize, to: usize) -> BTreeMap<String, bool> {
+    fn idents(&self, spans: &[(usize, usize)]) -> BTreeMap<String, bool> {
         let within = |a: usize, b: usize| {
             let found: Vec<&Citation> = self
                 .cited
@@ -272,7 +329,9 @@ impl Source<'_> {
             .lines
             .iter()
             .take_while(|l| !code(l) && !l.trim().is_empty());
-        within(from, to)
+        spans
+            .iter()
+            .find_map(|&(from, to)| within(from, to))
             .or_else(|| within(1, opening.count()))
             .unwrap_or_else(|| {
                 let all = governed(self.root, self.cited.iter());
@@ -304,7 +363,7 @@ impl Source<'_> {
                     (self.file, n + 1),
                     &format!("`{name}`"),
                     None,
-                    self.idents(from, last),
+                    self.idents(&[(from, last)]),
                     out,
                 );
             }
@@ -312,17 +371,30 @@ impl Source<'_> {
     }
 
     // The shell's changed exits: a make target's recipe line's by the target, a script's by its nearest comments.
-    fn shell(&self, new: &[usize], out: &mut Vec<Exit>) {
-        for &n in new {
+    // Those of the base, `gone`, are said by their words, of two alike the later first.
+    fn shell(&self, changed: &[usize], gone: bool, out: &mut Vec<Exit>) {
+        let exits = |n: &usize| {
             let line = self.lines[n - 1];
-            if !code(line) || !SHELL_EXIT.is_match(line).unwrap_or(false) {
-                continue;
-            }
+            code(line) && SHELL_EXIT.is_match(line).unwrap_or(false)
+        };
+        let mut all: Vec<usize> = (1..=self.lines.len()).filter(exits).collect();
+        if gone {
+            all.sort_by_key(|&n| (self.lines[n - 1].trim(), std::cmp::Reverse(n)));
+        }
+        for n in all {
+            let line = self.lines[n - 1];
             // the recipe's target; a script's exit stands under its own line's comments
             let head = (0..n)
                 .rev()
                 .find(|&k| !line.starts_with('\t') || !self.lines[k].starts_with('\t'))
                 .unwrap_or(0);
+            let top = if line.starts_with('\t') { head } else { 0 };
+            let under = |at: usize| shell_condition(&self.lines, top, at);
+            let mut near =
+                (statement(&self.lines, top, n - 1)..n).chain(under(n - 1).into_iter().flatten());
+            if !near.any(|k| changed.contains(&(k + 1)) && code(self.lines[k])) {
+                continue;
+            }
             // its earlier lines (`pool-hold: export ...`), whose comments stand above the first
             let target = self.lines[head]
                 .split_once(':')
@@ -334,8 +406,15 @@ impl Source<'_> {
                         .is_some_and(|t| self.lines[*k].starts_with(t.as_str()))
             };
             let head = (0..head).rev().take_while(same).last().unwrap_or(head);
-            let from = above(&self.lines, head) + 1;
-            found((self.file, n), SHELL, Some(line), self.idents(from, n), out);
+            let mut spans = vec![(above(&self.lines, head) + 1, n)];
+            // the comments above each condition around it, the nearest first
+            let around = std::iter::successors(under(n - 1), |c| under(*c.start()));
+            spans.extend(around.map(|c| (above(&self.lines, *c.start()) + 1, c.end() + 1)));
+            let idents = self.idents(&spans);
+            // two exits of one text under two decisions are two
+            let named: Vec<&str> = idents.keys().map(String::as_str).collect();
+            let item = format!("{line}\n{}", named.join(" "));
+            found((self.file, n), SHELL, Some(&item), idents, out);
         }
     }
 }
@@ -362,15 +441,10 @@ fn side<'a>(
             lines: text.lines().collect(),
             cited: cite::of(file, &text),
         };
-        let mut lines = lines.clone();
-        if gone {
-            // the order they are said in: by their words, of two alike the later first
-            lines.sort_by_key(|&n| (source.lines[n - 1].trim(), std::cmp::Reverse(n)));
-        }
         if has_rs(file) {
-            source.functions(&text, &lines, &mut out);
+            source.functions(&text, lines, &mut out);
         } else {
-            source.shell(&lines, &mut out);
+            source.shell(lines, gone, &mut out);
         }
     }
     (out, held)
@@ -425,7 +499,7 @@ pub(super) fn changed(root: &Path) -> Vec<Exit> {
     out
 }
 
-// An exit or setting at `(file, line)` kept where an ident governs it; `line`, a shell exit's own text, names it apart in its file.
+// An exit or setting at `(file, line)` kept where an ident governs it; `line`, a shell exit's own text and its decisions, names it apart in its file.
 fn found(
     (file, n): (&str, usize),
     what: &str,

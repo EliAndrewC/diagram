@@ -309,3 +309,121 @@ fn an_exit_after_a_line_that_opens_with_plus_signs_is_its_own_file_s() {
     put(&root, CODE, &rust("NEW_RULE.bites", &body));
     assert_eq!(places(&root), ["rust/gate/x.rs:7 (`f`)"]);
 }
+
+// Would catch a changed condition over a standing shell exit missed in any form the scripts and recipes write one (S1194), or a
+// change beside it - a sibling block, a comment, the line said before the exit - read as one.
+// Asserts DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in.
+#[test]
+fn a_shell_exit_is_changed_by_its_condition() {
+    let script =
+        "if [ OLD ]; then\n  true\nfi\n# said\necho OLD\nif a; then\n  echo b\n  exit 1\nfi\n";
+    let recipe = "go:\n\t@if a; then \\\n\t  b; \\\n\tfi; \\\n\tif c; then \\\n\t  echo d; \\\n\t  exit 2; \\\n\tfi\n";
+    // each: the file, its text, the words changed, and whether its exit is asked for
+    let cases = [
+        ("scripts/a.sh", script, "if a;", true),
+        ("scripts/a.sh", script, "echo b", false),
+        ("scripts/a.sh", script, "[ OLD ]", false),
+        ("scripts/a.sh", script, "# said", false),
+        (
+            "scripts/a.sh",
+            "if a &&\n   b; then\n    exit 1\nfi\n",
+            "b;",
+            true,
+        ),
+        (
+            "scripts/a.sh",
+            "if a &&\n   b\nthen\n  exit 1\nfi\n",
+            "b\n",
+            true,
+        ),
+        ("scripts/a.sh", "if a\nthen\n  exit 1\nfi\n", "a\n", true),
+        (
+            "scripts/a.sh",
+            "if a; then\n  b\nelif c; then\n  exit 1\nfi\n",
+            "elif c",
+            true,
+        ),
+        (
+            "scripts/a.sh",
+            "case $x in\n  a|b)\n    exit 1 ;;\nesac\n",
+            "a|b",
+            true,
+        ),
+        (
+            "scripts/a.sh",
+            "a &&\n  b || {\n    echo c\n    exit 1\n  }\n",
+            "a &&",
+            true,
+        ),
+        (
+            "scripts/a.sh",
+            "a \\\n  b $(c) \\\n  || exit 1\n",
+            "a \\",
+            true,
+        ),
+        (
+            "scripts/a.sh",
+            "if a; then\n  while b; do\n    c\n  done\n  exit 1\nfi\n",
+            "while b",
+            false,
+        ),
+        ("scripts/a.sh", "f() {\n  a\n  exit 1\n}\n", "f()", false),
+        ("scripts/make/a.mk", recipe, "if c", true),
+        ("scripts/make/a.mk", recipe, "if a", false),
+        ("scripts/make/a.mk", recipe, "echo d", false),
+        (
+            "scripts/make/a.mk",
+            "ifdef A\ngo:\n\ta\n\texit 2\nendif\n",
+            "ifdef A",
+            false,
+        ),
+    ];
+    let cited = cite("#", "NEW_RULE.bites");
+    let root = at_base("pi-exits-shell-condition", &[]);
+    for (n, (file, text, words, asked)) in cases.into_iter().enumerate() {
+        let was = format!("{cited}# case {n}\n\n{text}");
+        put(&root, file, &was);
+        commit(&root);
+        based(&root);
+        put(
+            &root,
+            file,
+            &was.replacen(words, &format!("new {words}"), 1),
+        );
+        let new = places(&root);
+        // the base's side reads the old line taken out, the same exit, and says it once
+        assert_eq!(new.len(), usize::from(asked), "{words} of {text}: {new:?}");
+        std::fs::remove_file(root.join(file)).unwrap();
+    }
+}
+
+// Would catch a script's exit asked of its file's opening alone where the block around it cites its own decision, or two exits of
+// one text under two decisions taken for one, the one whose condition lost a line then asked of nobody.
+// Asserts DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in.
+#[test]
+fn a_shell_exit_is_governed_by_the_comments_above_its_condition() {
+    let block = |ident: &str, a: &str| {
+        let by = cite("#", ident);
+        format!("{by}if out; then\n  if {a}\n    b; then\n    exit 1\n  fi\nfi\n")
+    };
+    let text = |a: &str, b: &str| {
+        format!(
+            "#!/bin/sh\n\n{}{}",
+            block("NEW_RULE", a),
+            block("OTHER_RULE", b)
+        )
+    };
+    let root = at_base("pi-exits-shell-cited", &[]);
+    new_ident(&root, "OTHER_RULE");
+    put(&root, "scripts/a.sh", &text("a &&", "a &&\n    c &&"));
+    commit(&root);
+    based(&root);
+    put(&root, "scripts/a.sh", &text("z &&", "a &&\n    c &&"));
+    let idents = |root: &Path| -> Vec<String> {
+        let all = changed(root).into_iter();
+        all.flat_map(|e| e.idents.into_keys()).collect()
+    };
+    assert_eq!(idents(&root), ["NEW_RULE"]);
+    put(&root, "scripts/a.sh", &text("z &&", "a &&"));
+    assert_eq!(idents(&root), ["NEW_RULE", "OTHER_RULE"]);
+}
