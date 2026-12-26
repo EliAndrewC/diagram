@@ -32,8 +32,29 @@ if [ -n "${STAGING_CONFLICT_OK:-}" ]; then
   guard_log meets-staging escaped "$STAGING_CONFLICT_OK" staging-conflict-ok
   exit 0
 fi
-steps=$(mktemp "${TMPDIR:-/tmp}/l7r-meets.XXXXXX") || steps=/dev/null
-trap '[ "$steps" = /dev/null ] || rm -f "$steps"' EXIT
+# THE ASK'S SCRATCH STANDS IN MEMORY (S121): its index, its scratch tree and the objects it writes, which no one reads after it. On the disk
+# the creation of each such file waited for whatever else was being synced there, 3 to 6 s of LIMIT for 0.2 s of work. Where memory's
+# directory is short of ROOM the scratch stands on the disk as before, and what killed asks left there is cleared for the next.
+memory=/dev/shm
+ROOM=16384  # PROCESS: GUESS - the KiB to be free there: an ask holds at most some 11,700, the largest feature a conflict's rules read
+free=$(df --output=avail -k "$memory" 2> /dev/null | tail -n 1)
+if [ "${free:-0}" -lt "$ROOM" ]; then
+  find "$memory" -maxdepth 1 -name 'l7r-meets.*' -mmin +5 -exec rm -rf {} + 2> /dev/null
+  memory=${TMPDIR:-/tmp}
+fi
+scratch=$(mktemp -d "$memory/l7r-meets.XXXXXX") || scratch=''
+# nor is the tree's own index written, which a git diff refreshes unasked: 3.8 MB on the disk
+export GIT_OPTIONAL_LOCKS=0  # PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question
+steps=/dev/null
+if [ -n "$scratch" ]; then
+  trap 'rm -rf "$scratch"' EXIT
+  steps=$scratch/steps; : > "$steps"  # the program adds to it, and makes none
+  export TMPDIR=$scratch
+  objects=${at%/worktrees/*}/objects
+  if [ -d "$objects" ] && mkdir "$scratch/objects"; then
+    export GIT_OBJECT_DIRECTORY=$scratch/objects GIT_ALTERNATE_OBJECT_DIRECTORIES=$objects
+  fi
+fi
 began=${EPOCHREALTIME/,/.}
 said=$(L7R_MEETS_STEPS="$steps" L7R_GATE_AS_BUILT=1 L7R_GATE_NO_BUILD=1 timeout "$LIMIT" "$ask" meets-staging "${1:-}" 2>&1)
 rc=$?

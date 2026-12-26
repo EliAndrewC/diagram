@@ -166,7 +166,7 @@ Q="$T/q"; mkdir -p "$Q/scripts/gates"; cp "$SRC/Makefile" "$Q/"; cp "$SRC/script
 cat > "$Q/scripts/gates/l7r-gate.sh" <<EOF
 #!/usr/bin/env bash
 [ -z "\${L7R_GATE_PRINT_FRESH:-}" ] || exit 0
-[ "\$1" != meets-staging ] || { echo "\$*" >> "$T/met"; echo "\$EPOCHREALTIME a slow step" >> "\$L7R_MEETS_STEPS"; echo "the conflict"; exit "\$(cat "$T/meets" 2>/dev/null || echo 0)"; }
+[ "\$1" != meets-staging ] || { echo "\$*" >> "$T/met"; [ ! -e "\$L7R_MEETS_STEPS" ] || echo "\$EPOCHREALTIME a slow step" >> "\$L7R_MEETS_STEPS"; echo "the conflict"; exit "\$(cat "$T/meets" 2>/dev/null || echo 0)"; }
 [ "\$1" != escape ] || { grep -q ' '; exit; }
 case \$1 in rust | check) ;; *) exit 0 ;; esac
 step="\$1 \$2"; case "\$*" in *--refresh-work*) step="\$step --refresh-work" ;; esac
@@ -301,6 +301,20 @@ asks "$T/linked" "$T/another"
 ok "...and not another repository's, whose own launcher does" '[ "$RC" != 0 ] && told && [ -e "$T/met" ]'
 rm "$K/l7r-gate"; asks "$T/linked" "$Q"
 ok "...nor with no build in it" '[ "$RC" != 0 ] && told && [ -e "$T/met" ]'
+# what the ask writes stands in memory and is gone after it, none of it in the repository (S121: each file it made on a busy disk waited for
+# what was being synced there); would catch an object or an index written in the repository, scratch left behind, and memory's directory filled
+printf '#!/bin/sh\n' > "$K/l7r-gate"; chmod +x "$K/l7r-gate"
+cat > "$K/scripts/gates/l7r-gate.sh" <<EOF
+#!/usr/bin/env bash
+echo "\$TMPDIR" > "$T/where"; echo "written by the ask \$TMPDIR" | git hash-object -w --stdin > "$T/object"
+git cat-file -e "\$(cat "$T/object")" && git cat-file -e HEAD && echo "read, locks \${GIT_OPTIONAL_LOCKS:-1}" >> "$T/where"
+EOF
+left() { git -C "$Q" cat-file -e "$(cat "$T/object")" 2>/dev/null || [ -e "$(head -n 1 "$T/where")" ]; }
+asks "$T/linked" "$Q"
+ok "the ask writes in memory, and leaves nothing" '[ "$RC" = 0 ] && [[ $(tr "\n" " " < "$T/where") = "/dev/shm/l7r-meets."*" read, locks 0 " ]] && ! left'
+mkdir -p "$T/full"; printf '#!/bin/sh\nprintf "Avail\\n  100\\n"\n' > "$T/full/df"; chmod +x "$T/full/df"
+PATH="$T/full:$PATH" asks "$T/linked" "$Q"
+ok "...and on the disk where memory has no room, leaving nothing there either" '[ "$RC" = 0 ] && [[ $(tr "\n" " " < "$T/where") = *"/l7r-meets."*" read, locks 0 " && $(cat "$T/where") != /dev/shm/* ]] && ! left'
 g -C "$Q" worktree remove --force "$T/linked"
 rm -f "$T/meets"
 

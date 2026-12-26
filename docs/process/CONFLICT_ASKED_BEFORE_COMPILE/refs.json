@@ -36,6 +36,10 @@
     {
       "file": "scripts/gates/meets-staging.sh",
       "citation": "# PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.unaskable_goes_on"
+    },
+    {
+      "file": "scripts/gates/meets-staging.sh",
+      "citation": "export GIT_OPTIONAL_LOCKS=0  # PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     }
   ],
   "named_by": [
@@ -55,6 +59,10 @@
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
       "name": "S8"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
+      "name": "S121"
     },
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/history.md",
@@ -121,6 +129,10 @@
     {
       "file": "scripts/gates/meets-staging.sh",
       "rule": "CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused"
+    },
+    {
+      "file": "scripts/gates/meets-staging.sh",
+      "rule": "CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question"
     },
     {
       "file": "scripts/gates/meets-staging.sh",

@@ -63,3 +63,19 @@
   tree not used lately took 4.3 and 7.5 s, the next under 0.1 s. Directories of some 950 files added whole took 2.3 to 19.3 s while the disk
   was written to, their changed files alone 0.1 to 2.7 s. The whole ask, in four held trees, some of it under added disk writes: 3 of 13 passed the
   limit before, none of 12 after, the longest 9.1 s.
+
+## What the ask writes stands in memory (2026-12-26, S121)
+
+- **Weighed**: why the writing of the work and its merge took seconds, in 2 asks unanswered in the 10 h after S8's landing (2.3 and 5.9 s in the
+  one step, 7.3 and 3.7 s in the other): files read anew, the processor, or the disk; then where the ask should write.
+- **Rejected**: `/tmp` for the ask's objects: it is the same disk, and the asks waited there as long.
+- **Rejected**: a longer limit, by the GM's ruling two entries above.
+- **Taken**: the ask's index, its scratch tree and the objects it writes, which nothing reads after it, stand in `/dev/shm` where 16 MiB are
+  free there (`ROOM`, a GUESS; an ask holds 11 MB at most), else on the disk as before; and git no longer rewrites the tree's own index, 3.8 MB, as the ask reads it.
+  The cause was the making of each file on a disk other work was syncing. No rule's behavior changed.
+- **Reopens**: an ask unanswered in 10 s whose time went to the write or the merge.
+- **Measurements**: observed 2026-12-26, all beside one writer that synced 256 MB and then 8 small files over and over, at a load of 32 to 52.
+  The two steps' git calls alone, for 41 changed files, 32 rounds each way by turns: the longest 9.0 s with the objects in the repository,
+  5.8 s in `/tmp`, 0.86 s in memory.
+  The whole ask, 80 times each way by turns, the same answer every time: the write 2.20 s at most before and 0.72 s after, the merge 1.86 and
+  0.40 s. The whole took 3.6 s at most before and 3.7 s after, its median 0.39 and 0.41 s: what is left is some 0.4 s of processor time, which waits its turn.
