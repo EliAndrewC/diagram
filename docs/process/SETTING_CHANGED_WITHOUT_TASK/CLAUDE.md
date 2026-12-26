@@ -12,6 +12,9 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
 - `unsure_keeps_higher`: a trial of a value is judged by `make how-sure`, given beforehand the smallest difference that would matter. Its
   word is BETTER, WORSE, THE SAME or CANNOT TELL. CANNOT TELL is never written as no difference, and of a limit on how much runs at once
   the higher value then stays. The command says both; no tool refuses a verdict given without it.
+- `limit_read_at_each_value`: a limit that a measurement sets (lines, minutes, sizes) is read from each case by its own value, never from
+  ranges chosen beforehand: the share under every limit it could be, and at the limit itself, both with error bars. An assumption never
+  outweighs a count. Asked by question 8 of `docs/process/question-lists/measurements.md`; no tool refuses a limit set without it.
 - `judged_by_kind`: a value is judged on the tasks landed an hour, read by kind: compiled, documentation, research, and beside them the
   minutes a compiled task takes. A total that holds while compiled tasks fall or take longer is a squeeze, told as one and no gain; as a
   possible one where they got worse by what matters and `make how-sure` cannot tell. Which figure judges follows the kind put first for now, none unless whoever sets the value says so. No wait and no kill sends a value back.

@@ -124,3 +124,17 @@
 - **Measurements**: `measurements/2026-12-26/529-t10-first-sheets/results.md`.
 - **Reopens**: a squeeze found by hand that the word passed over, or a trial of the documentation places in which memory stall rises and
   processor stall does not.
+
+## A limit is read from each case's own value, not off ranges (2026-12-26, S1979)
+
+- **Weighed**: how a measurement sets a limit, after the line under which a change owes no plan review was set at 50 from ranges of lines and
+  moved to 100 the same day. The GM, 2026-12-26: "if it turns out that the actual threshold is 66 or 75 or something, then this can be a thing
+  where it just ends up being an artifact of how we do our bucketing [...] we need to be rigorous in our statistical modeling".
+- **Rejected**: finer ranges: the limit still falls on an edge somebody chose, and each range holds fewer cases.
+- **Rejected**: the share under the limit alone: many small changes would hide a bad stretch just below it.
+- **Rejected**: a what-if beside the count as a reason by itself: 50 to 99 lines had serious faults in 6 of 216 reviews, 3%, and was kept out by
+  a 7% that assumed blocked changes had doubled in size, which nobody had measured (S1836's results, under `PLAN_REVIEWED_BEFORE_TICK`).
+- **Rejected**: a question of its own in the Measurement list: question 8 already asks whether chance explains a figure, beside S1861's words.
+- **Taken**: `limit_read_at_each_value`, in question 8 of the Measurement list. S1978 reads the plan-review limit again by it.
+- **Reopens**: a limit set from ranges after this date, found by whoever next moves it: then the words are not enough, and `make how-sure`
+  is given a list of cases with their values to read it from.

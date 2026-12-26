@@ -113,18 +113,27 @@ counted?
 - **It would have caught**: the 45 to 90 minutes.
 - **From**: RN-046, RN-059, RN-060; conversion 6, conversion 10, conversion 18, verdict 4.
 
+<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.limit_read_at_each_value -->
+
 ## 8. Could one odd case or chance explain it, and how much of the whole is it?
 
 - **SETTLED BY**: the middle value and the largest one beside the total, the total without its largest, and the share of the
   whole. For two things compared, also the word of `make how-sure`: BETTER, WORSE, THE SAME or CANNOT TELL, with its range.
+  Where the figure is to set a limit (lines, minutes, sizes), each case goes in by its own value, never by ranges chosen beforehand. The
+  share is read under every limit it could be, and at the limit itself from the cases close to it, both with error bars. An assumption
+  never outweighs a count.
 - **DEEPER WHEN**: one case is more than a third of the total (GUESS), or the difference found is small. Then read that one case;
   or measure the same thing twice with nothing changed, to see how much it varies. Or the word is CANNOT TELL: write that, never "no
-  difference", and either run as long as the command says or decide on something else, and say on what.
+  difference", and either run as long as the command says or decide on something else, and say on what. Or few cases
+  stand near the limit, or it moves when the cases are drawn again: then tell it as a span, with what would narrow it.
 - **What happened**: 12 builders were called no better than 8 on two hours, 18.8 tasks an hour against 18.5. Seven other stretches as
   long, that same day, ran from 11.8 to 28.9. And one test that hung was 273.5 of 317 minutes, and the wrong cause was named. Another time repairs were said to
-  take more builder time than new work. They took 3%.
-- **It would have caught**: all three.
-- **From**: RN-021, RN-022, RN-046; the GM, 2026-12-26 (S1861); declined: rust-compile-levers, build-levers.
+  take more builder time than new work. They took 3%. And a change was let off its plan review under 50 lines because the reviews had been counted in
+  ranges, one of them 50 to 99. That range too was under both bars, with serious faults in 3% against 5% and edge cases in 10% against 20%. It
+  was kept out on an assumption that blocked changes had doubled in size. The GM made it 100 the same day, but whether the line lies at 66,
+  75 or 125 no range can show (S1978 reads it).
+- **It would have caught**: all four.
+- **From**: RN-021, RN-022, RN-046; the GM, 2026-12-26 (S1861, S1979); declined: rust-compile-levers, build-levers.
 
 ## 9. Can someone else get the same figure, and has anyone checked it?
 
