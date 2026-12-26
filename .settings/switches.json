@@ -118,5 +118,11 @@
     "why": "S168: no slower builds measured at 2 to 4 cores; the GM, 2026-12-21: adjust the threshold",
     "who": "Eli Courtwright",
     "utc": "2026-12-25T17:58:03Z"
+  },
+  "small-change-lines": {
+    "state": "100",
+    "why": "the GM, 2026-12-26: 50 to 99 lines is 3 percent serious and 10 percent edge cases as counted, under his bars of 5 and 20; the 7 percent was an assumption",
+    "who": "Eli Courtwright",
+    "utc": "2026-12-26T15:27:09Z"
   }
 }
