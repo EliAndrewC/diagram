@@ -92,10 +92,7 @@ pub fn port_mode(root: &Path) -> String {
         now
     };
     port_state(&now)
-        .or_else(|| {
-            let (ok, committed) = git(root, &["show", &format!("HEAD:{SWITCHES}")]);
-            port_state(&committed).filter(|_| ok)
-        })
+        .or_else(|| port_state(&crate::record::repo::git_show(root, "HEAD", SWITCHES)?))
         .unwrap_or_else(|| "rust-only".to_owned())
 }
 

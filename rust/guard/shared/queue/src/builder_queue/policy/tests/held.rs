@@ -110,6 +110,11 @@ fn a_line_s_paths_are_its_crates_and_its_other_repository_paths() {
         named("- [ ] T2 the types (map-data/buildings/types.json)"),
         ["map-data/buildings/types.json"]
     );
+    // a setting by either of its folder's names is one path
+    assert_eq!(
+        named("- [ ] T7 .settings/knobs.json/ and docs/settings/knobs.json"),
+        ["docs/settings/knobs.json"]
+    );
     // a dated measurement is cited, never edited; any other record is a file as the rest are
     assert_eq!(
         named("- [ ] T3 docs/records/measurements/2026-12-21/test-census/tests.tsv, docs/records/guard-messages.tsv and docs/records/measurements/*/x.md"),

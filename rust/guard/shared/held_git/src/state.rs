@@ -220,7 +220,14 @@ fn read(dir: &Path, prefix: &str, out: &mut Tree) {
     for entry in std::fs::read_dir(dir).unwrap().flatten() {
         let path = entry.path();
         let name = format!("{prefix}{}", entry.file_name().to_string_lossy());
-        if path.is_dir() {
+        let link = path
+            .is_dir()
+            .then(|| std::fs::read_link(&path).ok())
+            .flatten();
+        if let Some(to) = link {
+            // a link to a directory is one entry whose text is where it leads: git goes past none
+            out.insert(name, to.to_string_lossy().into_owned());
+        } else if path.is_dir() {
             // git's own directory, and a tree or repository of its own below the top, are no files of this one
             if !name.ends_with(".git") && !path.join(".git").exists() {
                 read(&path, &format!("{name}/"), out);

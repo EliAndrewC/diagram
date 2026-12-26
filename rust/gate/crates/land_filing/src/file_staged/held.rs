@@ -27,6 +27,7 @@ use l7r_os::tempdir::TempDir;
 use l7r_os::tooling_home::HOME;
 use l7r_records::features::archive::size_row;
 use l7r_records::features::{feature, vocabulary, AFFECTS};
+use l7r_text::settings_dir;
 
 use super::super::unfinished::{git, merge_tree};
 use super::{must, must_raw};
@@ -320,7 +321,16 @@ pub(super) fn without(
         let at = scratch.path().join("baseline");
         write_at(&at, &text)?;
         let blob = with_index(&["hash-object", "-w", "--", &at.to_string_lossy()])?;
-        let entry = format!("100644,{blob},{}", size_row::BASELINE);
+        // by the name the commit filed holds it by
+        let at = settings_dir::either(size_row::BASELINE, |p| {
+            git(tree, &["cat-file", "-e", &format!("{to}:{p}")])
+                .is_ok_and(|(rc, _)| rc == 0)
+                .then(|| p.to_owned())
+        });
+        let entry = format!(
+            "100644,{blob},{}",
+            at.as_deref().unwrap_or(size_row::BASELINE)
+        );
         with_index(&["update-index", "--add", "--cacheinfo", &entry])?;
     }
     let filtered = with_index(&["write-tree"])?;
@@ -339,7 +349,11 @@ pub(super) fn without(
 // roll-over of a directory takes out the rows of the files it removes, but where that directory is then held the files still stand.
 // None where `to` took out no such row.
 fn size_rows(tree: &Path, tip: &str, to: &str, places: &[String]) -> Option<String> {
-    let at = |rev: &str| must_raw(tree, &["show", &format!("{rev}:{}", size_row::BASELINE)]).ok();
+    let at = |rev: &str| {
+        settings_dir::either(size_row::BASELINE, |p| {
+            must_raw(tree, &["show", &format!("{rev}:{p}")]).ok()
+        })
+    };
     let (was, now) = (at(tip)?, at(to)?);
     let in_held = |file: &str| {
         places

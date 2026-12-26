@@ -11,5 +11,6 @@ pub mod names;
 pub mod py_text;
 pub mod pyjson;
 pub mod regex;
+pub mod settings_dir;
 pub mod shape;
 pub mod spelled;

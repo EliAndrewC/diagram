@@ -16,7 +16,6 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use super::cite::{self, Citation, CITED};
-use crate::checks::git_text;
 
 // The baseline of what stood uncited when its rule was made: checklists here, settings in `settings.rs`.
 pub(super) const BASELINE: &str = "docs/settings/process-citation-baseline.jsonl";
@@ -66,11 +65,9 @@ fn rows(text: &str) -> BTreeSet<String> {
 // The merge base's checklist rows, where the base has a baseline; at a hand-in, the base it names.
 fn base_rows(root: &Path) -> Option<BTreeSet<String>> {
     let base = l7r_gate_core::delta_base::of(root);
-    let spec = format!("{}:{BASELINE}", base.trim());
-    if base.trim().is_empty() || git_text(root, &["cat-file", "-t", &spec]).trim() != "blob" {
-        return None;
-    }
-    Some(rows(&git_text(root, &["show", &spec])))
+    let base = Some(base.trim()).filter(|b| !b.is_empty())?;
+    let text = l7r_gate_core::record::repo::git_show(root, base, BASELINE)?;
+    Some(rows(&text))
 }
 
 // Every checklist at `root` judged: each problem pushed onto `problems`.

@@ -20,13 +20,15 @@ mod pool;
 mod remotes;
 mod store;
 
-// One step of the script: a file written or removed under both repositories, or a git command run in both.
+// One step of the script: a file written or removed under both repositories, a directory moved with a link left at its
+// old place, or a git command run in both.
 enum Step {
     Write(&'static str, &'static str),
     Remove(&'static str),
+    Moved(&'static str, &'static str),
     Git(&'static str),
 }
-use Step::{Git, Remove, Write};
+use Step::{Git, Moved, Remove, Write};
 
 const SCRIPT: &[Step] = &[
     Git("status --porcelain"),
@@ -430,8 +432,10 @@ fn is_commit(id: &str) -> bool {
 }
 
 // `git <words>` in `at`, started.
+// In UTC, which the one in memory keeps: on this machine's clock a commit's day differs from it for hours each evening.
 fn real_git(at: &str, words: &[&str]) -> Said {
-    let said = ask(Path::new(at), "git", words, "");
+    let words = [&["TZ=UTC", "git"], words].concat();
+    let said = ask(Path::new(at), "env", &words, "");
     Said {
         code: said.code,
         out: said.out,
@@ -444,6 +448,39 @@ fn real_git(at: &str, words: &[&str]) -> Said {
 #[test]
 fn it_answers_as_the_real_git_does() {
     compared(SCRIPT);
+}
+
+// `from` moved to `to`, both directories from `top`, and a link left in its place.
+fn moved(top: &Path, from: &str, to: &str) {
+    std::fs::rename(top.join(from), top.join(to)).unwrap();
+    std::os::unix::fs::symlink(top.join(to), top.join(from)).unwrap();
+}
+
+// A directory moved behind a link: git holds its files by the new name alone, and the link as one entry.
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
+#[test]
+fn a_directory_moved_behind_a_link_is_known_by_its_new_name_alone() {
+    compared(&[
+        Write("docs/set/a", "9\n"),
+        Git("add -A"),
+        Git("commit -q -m one"),
+        Moved("docs/set", ".set"),
+        Git("status --porcelain -uall"),
+        Git("add -A"),
+        Git("commit -q -m moved"),
+        Git("ls-files"),
+        Write("docs/set/a", "1\n"),
+        Git("status --porcelain"),
+        Git("add -- .set/a"),
+        Git("commit -q -m set"),
+        Git("show HEAD:.set/a"),
+        Git("show HEAD:docs/set/a"),
+        Git("show HEAD~2:docs/set/a"),
+        Write(".set/a", "2\n"),
+        Git("reset -q --hard"),
+        Git("status --porcelain"),
+        Git("show HEAD:.set/a"),
+    ]);
 }
 
 // Every step of `script` made under the real git and under the one in memory, and each answer held to the other.
@@ -468,6 +505,7 @@ fn compared(script: &[Step]) {
                 std::fs::write(at, text).unwrap();
             }
             Remove(path) => std::fs::remove_file(Path::new(real.as_str()).join(path)).unwrap(),
+            Moved(from, to) => moved(Path::new(real.as_str()), from, to),
             Git(words) => {
                 let words: Vec<&str> = words.split(' ').collect();
                 real_said.push(git(&words));
@@ -484,6 +522,7 @@ fn compared(script: &[Step]) {
                 std::fs::write(at, text).unwrap();
             }
             Remove(path) => std::fs::remove_file(Path::new(held.as_str()).join(path)).unwrap(),
+            Moved(from, to) => moved(Path::new(held.as_str()), from, to),
             Git(words) => {
                 let mut ours = run(&held, &words.split(' ').collect::<Vec<_>>());
                 let theirs = asked.next().unwrap();

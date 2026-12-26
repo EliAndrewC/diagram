@@ -61,7 +61,9 @@ pub fn rekeys(path: &str) -> bool {
         path.strip_prefix(doc.trim_end_matches(".md"))
             .is_some_and(|rest| rest == ".md" || rest.starts_with('/'))
     };
-    source || REKEYED.contains(&path) || units::PROCEDURES.iter().any(|(doc, _)| part(doc))
+    source
+        || REKEYED.contains(&&*l7r_text::settings_dir::named(path))
+        || units::PROCEDURES.iter().any(|(doc, _)| part(doc))
 }
 
 // Each Rust item of `source` as the claims walk reads it - (qualname, kind, first line, last line, doc, item text), an `impl`

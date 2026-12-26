@@ -1,6 +1,6 @@
 // The settings that differ between the coordinator's tree's record and `staging`'s: made here, made there, and the cases said by nothing.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::{git, put, settings_moved};
 use l7r_gate_task_tree::told::repo;
 
 use super::{said, RECORD, STAGING};
@@ -67,4 +67,31 @@ fn a_setting_that_differs_from_staging_s_is_named_with_the_command_that_ends_it(
     // off staged nothing is compared
     put(&tree, RECORD, &record(&[("hand-in-base", "origin")]));
     assert_eq!(said(&common), "");
+}
+
+// With the settings' folder moved here and not yet on `staging`, each side is read by the name it holds, and a record changed since
+// HEAD is seen as changed: git finds no difference by the old path, which would name the command that files nothing.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.set_without_a_task.
+#[test]
+fn a_setting_that_differs_is_named_once_its_folder_has_moved() {
+    let dir = repo("tiers-off-staging-moved");
+    let common = dir.path().join(".git");
+    let tree = l7r_gate_core::ci::layout_world::coordinator_tree(dir.path());
+    let save = || {
+        git(&tree, &["add", "-A"]);
+        git(&tree, &["commit", "-qm", "c"]);
+    };
+    let of = |n: &str| record(&[("hand-in-base", "staged"), ("research-trees", n)]);
+    put(&tree, RECORD, &of("9"));
+    save();
+    git(&tree, &["update-ref", STAGING, "HEAD"]);
+    settings_moved(&tree);
+    save();
+    assert_eq!(said(&common), "");
+    put(&tree, RECORD, &of("1"));
+    let got = said(&common);
+    let here = "tiers: research-trees is 1 here and 9 on staging";
+    assert!(got.starts_with(here), "{got}");
+    let by_hand = ": make file-staged MSG=\"<why>\" FILES=\".settings/switches.json\"\n";
+    assert!(got.ends_with(by_hand), "{got}");
 }

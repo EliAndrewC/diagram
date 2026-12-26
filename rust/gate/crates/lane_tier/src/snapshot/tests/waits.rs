@@ -664,6 +664,7 @@ fn a_dependent_with_one_file_a_check_reads_beside_its_documents_waits() {
     for (tag, file) in [
         ("script", "scripts/run.sh"),
         ("setting", "docs/settings/switches.json"),
+        ("setting-moved", ".settings/switches.json"),
         ("declared", "docs/process/approach-checklist.md"),
     ] {
         let w = world(&format!("waits-documents-{tag}"));

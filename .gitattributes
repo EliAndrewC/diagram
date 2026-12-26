@@ -51,3 +51,5 @@ specs/**/queue.txt merge=keyed
 specs/**/measurements.json merge=keyed
 # the known-failing seeds, which the gate writes: a seed one side dropped and the other kept is rolled again, and dropped again
 docs/settings/known-seeds.txt merge=union
+# the same file once its folder is .settings/ (503 T101)
+.settings/known-seeds.txt merge=union

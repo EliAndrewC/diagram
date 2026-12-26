@@ -377,3 +377,28 @@ fn a_hand_in_with_no_code_that_closes_a_feature_puts_it_on_develop_with_the_task
     // a hand-in that moves no feature says nothing
     assert_eq!(handed_in(&root, &to, &built).unwrap(), Track::Silent);
 }
+
+// The size baseline names a file of the feature by its path: the move waits, by whichever name `develop` holds the baseline.
+// Asserts FILING_STRAIGHT_TO_DEVELOP.move_laid_whole.
+#[test]
+fn a_move_waits_where_the_size_baseline_names_a_file_of_it() {
+    for (tag, moved) in [
+        ("fast-track-sized", false),
+        ("fast-track-sized-moved", true),
+    ] {
+        let (_d, root) = laid(tag);
+        let homes = [open("460-a"), closed("460-a")];
+        if moved {
+            l7r_gate_core::ci::fixtures::settings_moved(&root);
+        }
+        let row = format!("{{\"file\":\"{}/notes.md\",\"bytes\":90000}}\n", homes[0]);
+        put(&root, "docs/settings/md-size-baseline.jsonl", &row);
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", "a row"]);
+        let start = git(&root, &["rev-parse", "HEAD"]);
+        git(&root, &["update-ref", DEVELOP, &start]);
+        let to = commit(&root, &start, "460 closed", &[], &[[&homes[0], &homes[1]]]);
+        let said = filed(&root, &start, &to).unwrap().said();
+        assert!(said.contains("names a file of it there"), "{said}");
+    }
+}

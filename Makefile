@@ -977,12 +977,14 @@ arbiter-fix-declined:  ## [project] the round arbiter's tooling fix OVERHAULS a 
 	@if [ -z "$(ID)" ] || [ -z "$$REASON" ]; then printf 'make arbiter-fix-declined: ID= and REASON= are required\n' >&2; exit 2; fi
 	@cd "$$(git rev-parse --show-toplevel)" && $(UNBUILT) scripts/gates/l7r-gate.sh arbiter fix declined "$(ID)" "$$REASON"
 
+# the switch's file as git knows it, in $f: git adds nothing past the link that docs/settings becomes once the folder is .settings/ (503 T101)
+STEP_BACK_FILE = if [ -L docs/settings ]; then f=.settings/step-back.json; else f=docs/settings/step-back.json; fi
 # PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends
 step-back-off:  ## [project] suspend the hourly step-back, not remove it: the hour comes due for nothing until step-back-on; the tripwire rulings stay (feature 405 T43)   REASON="..."
-	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh reviews checkpoint switch off --why "$$REASON" && git add docs/settings/step-back.json && git commit -q -m "chore: the hourly step-back suspended - $$REASON" -- docs/settings/step-back.json && echo "committed docs/settings/step-back.json"
+	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh reviews checkpoint switch off --why "$$REASON" && $(STEP_BACK_FILE) && git add "$$f" && git commit -q -m "chore: the hourly step-back suspended - $$REASON" -- "$$f" && echo "committed $$f"
 # PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends
 step-back-on:   ## [project] resume the hourly step-back (feature 405 T43)   REASON="..."
-	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh reviews checkpoint switch on --why "$$REASON" && git add docs/settings/step-back.json && git commit -q -m "chore: the hourly step-back resumed - $$REASON" -- docs/settings/step-back.json && echo "committed docs/settings/step-back.json"
+	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh reviews checkpoint switch on --why "$$REASON" && $(STEP_BACK_FILE) && git add "$$f" && git commit -q -m "chore: the hourly step-back resumed - $$REASON" -- "$$f" && echo "committed $$f"
 # THE LANDING (feature 449 T121, `ask:449-T83-scope`): `l7r-gate land`, the Rust port of `scripts/land.py`, the same in `make land`,
 # `make land-batch` and `make land-stop`. The commit deleting `land.py` was the last the Python landed, run from its saved copy.
 # PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only

@@ -585,3 +585,16 @@ fn two_trees_default_bundles_never_share_a_directory() {
             .starts_with(name));
     }
 }
+
+// A page in the settings' folder is read for its citations once the folder has moved out of `docs/`.
+#[test]
+fn a_citation_is_read_in_the_moved_settings_folder() {
+    let root = world("process-settings-moved");
+    put(
+        &root,
+        ".settings/sheets/a.md",
+        &format!("<!-- {P} SLOW_RULE -->\n"),
+    );
+    let read = super::cite::read(&root);
+    assert!(read.iter().any(|c| c.path == ".settings/sheets/a.md"));
+}

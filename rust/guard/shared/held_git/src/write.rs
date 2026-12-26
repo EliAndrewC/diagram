@@ -438,10 +438,13 @@ impl Repo {
         fails(0)
     }
 
-    // The files of `tree` written to disk.
+    // The files of `tree` written to disk. A link to a directory is left as it stands: its text is where it leads, no file's.
     pub fn write(&self, tree: &Tree) {
         for (path, text) in tree {
             let at = self.top.join(path);
+            if at.is_dir() {
+                continue;
+            }
             std::fs::create_dir_all(at.parent().unwrap()).unwrap();
             std::fs::write(at, text).unwrap();
         }

@@ -168,7 +168,7 @@ pub fn kind(path: &str) -> Option<Kind> {
         "Makefile" => code("#", Reader::Shell("$$")),
         "py" | "toml" | "yml" | "yaml" => code("#", Reader::Code),
         // the settings' lines name features; every other list is a record's
-        "json" | "jsonl" if path.starts_with("docs/settings/") => code("#", Reader::Code),
+        "json" | "jsonl" if l7r_text::settings_dir::holds(path) => code("#", Reader::Code),
         // a page's tables are rendered from its text, so it is turned as the page is, or the page is stale beside it
         "json" if map_data::named(path) == BUILDING_TYPES => code("#", Reader::Human),
         _ => None,

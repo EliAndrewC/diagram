@@ -67,7 +67,7 @@ pub(super) fn document(path: &str) -> bool {
     match ext {
         Some("json" | "jsonl" | "txt" | "tsv" | "csv" | "log") => {
             (path.starts_with("docs/") || path.starts_with("specs/"))
-                && !path.starts_with("docs/settings/")
+                && !l7r_text::settings_dir::holds(path)
         }
         Some("py" | "sh") => measured(path),
         _ => false,
@@ -96,7 +96,7 @@ fn pruned(old: &str, new: &str) -> bool {
 // PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back
 #[must_use]
 pub fn comments_only(path: &str, old: &str, new: &str) -> bool {
-    if path == BASELINE {
+    if l7r_text::settings_dir::named(path) == BASELINE {
         return pruned(old, new);
     }
     Path::new(path).extension().is_some_and(|e| e == "md")

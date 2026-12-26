@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_text::map_data;
+use l7r_text::{map_data, settings_dir};
 
 // Why something could not be read, written or run, in words for the one who ran the command; most callers answer it with exit 1.
 pub type Fail = String;
@@ -37,11 +37,12 @@ pub fn git_out(root: &Path, args: &[&str]) -> String {
         .unwrap_or_default()
 }
 
-// The text of `path` at `rev`, or None where the revision has no such file. A file of the map data's folder is asked for by its other
-// name too ([`map_data`]): a revision holds it by one of the two.
+// The text of `path` at `rev`, or None where the revision has no such file. A file of a folder that moved is asked for by its other name
+// too, the map data's ([`map_data`]) and the settings' ([`settings_dir`]): a revision holds it by one of the two.
 #[must_use]
 pub fn git_show(root: &Path, rev: &str, path: &str) -> Option<String> {
-    shown(root, rev, path).or_else(|| shown(root, rev, &map_data::other(path)?))
+    settings_dir::either(path, |path| shown(root, rev, path))
+        .or_else(|| shown(root, rev, &map_data::other(path)?))
 }
 
 fn shown(root: &Path, rev: &str, path: &str) -> Option<String> {
@@ -54,7 +55,7 @@ fn shown(root: &Path, rev: &str, path: &str) -> Option<String> {
 }
 
 // Each object's text (`<rev>:<path>`), all by one git process, since one a file would be slow; a missing one is empty. Those missing
-// that are files of the map data's folder are asked for once more, by their other name ([`map_data`]).
+// that are files of a folder that moved are asked for once more, by their other name, as [`git_show`] asks.
 #[must_use]
 pub fn cat_blobs(root: &Path, objects: &[String]) -> Vec<String> {
     let mut read = blobs(root, objects);
@@ -64,7 +65,8 @@ pub fn cat_blobs(root: &Path, objects: &[String]) -> Vec<String> {
         .filter(|(i, _)| read[*i].is_none())
         .filter_map(|(i, object)| {
             let (rev, path) = object.split_once(':')?;
-            Some((i, format!("{rev}:{}", map_data::other(path)?)))
+            let other = map_data::other(path).or_else(|| settings_dir::other(path))?;
+            Some((i, format!("{rev}:{other}")))
         })
         .unzip();
     for (i, text) in at.into_iter().zip(blobs(root, &again)) {

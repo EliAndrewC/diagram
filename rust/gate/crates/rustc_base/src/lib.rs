@@ -143,10 +143,12 @@ pub fn metadata_list(manifest: &Path, key: &str) -> Vec<String> {
         .collect()
 }
 
-// Does `path` lie under a declared read (`"."` the whole tree)? A file under `specs/` lies under none (`specs.rs`).
+// Does `path` lie under a declared read (`"."` the whole tree)? A file under `specs/` lies under none (`specs.rs`). A read
+// names a settings file by either of its folder's names ([`l7r_text::settings_dir`]).
 #[must_use]
 pub fn under(path: &str, read: &str) -> bool {
-    !specs::holds(path) && (read == "." || path.starts_with(read))
+    let named = l7r_text::settings_dir::named;
+    !specs::holds(path) && (read == "." || named(path).starts_with(&*named(read)))
 }
 
 // Does a crate under `root` declare that its tests read one of `paths`, by a path of its own? The whole tree (`"."`) names no file.

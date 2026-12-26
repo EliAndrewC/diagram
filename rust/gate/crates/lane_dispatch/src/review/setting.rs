@@ -17,6 +17,7 @@ use l7r_gate_core::Reply;
 use l7r_gate_lane_base::git::git;
 use l7r_gate_reviews::reviews::clone_kept;
 use l7r_gate_task_add::task_add::wrote::Moved;
+use l7r_text::settings_dir;
 
 use super::{at_once, own};
 
@@ -41,19 +42,20 @@ pub fn filed(root: &Path, message: &str, staged: bool, gate: &Path) -> Reply {
         stderr: String::new(),
         code: 0,
     };
+    let record = settings_dir::tracked(root, RECORD);
     let done = if message.is_empty() {
         Err("MSG= names no subject".to_owned())
     } else if staged {
         alone(root, message)
     } else {
-        git(root, &["add", "--", RECORD])
-            .and_then(|_| git(root, &["commit", "-q", "-m", message, "--", RECORD]))
+        git(root, &["add", "--", &record])
+            .and_then(|_| git(root, &["commit", "-q", "-m", message, "--", &record]))
             .map(|_| None)
             .ok_or_else(|| "git commit failed".to_owned())
     };
     match done {
         Err(why) => {
-            let _ = writeln!(said.stderr, "setting: written in {} but NOT committed ({why}) - run there: make file-staged MSG=\"<why>\" FILES=\"{RECORD}\"", root.display());
+            let _ = writeln!(said.stderr, "setting: written in {} but NOT committed ({why}) - run there: make file-staged MSG=\"<why>\" FILES=\"{record}\"", root.display());
             said.code = 1;
             said
         }
@@ -85,10 +87,15 @@ pub fn filed(root: &Path, message: &str, staged: bool, gate: &Path) -> Reply {
     }
 }
 
+// The record's text in the commit `rev`, by the name of its folder there.
+fn committed(root: &Path, rev: &str) -> Option<String> {
+    settings_dir::either(RECORD, |p| git(root, &["show", &format!("{rev}:{p}")]))
+}
+
 // Whether the commit just made on `root`'s HEAD took `hand-in-base` from `staged`.
 fn left_staged(root: &Path) -> bool {
     let staged = |rev: &str| {
-        let text = git(root, &["show", &format!("{rev}:{RECORD}")]).unwrap_or_default();
+        let text = committed(root, rev).unwrap_or_default();
         let all: serde_json::Value = serde_json::from_str(&text).unwrap_or_default();
         all["hand-in-base"]["state"] == "staged"
     };
@@ -98,7 +105,7 @@ fn left_staged(root: &Path) -> bool {
 // The record's change against HEAD committed alone on it: the commit's short id.
 fn alone(root: &Path, message: &str) -> Result<Option<String>, String> {
     let path = root.join(RECORD);
-    let before = git(root, &["show", &format!("HEAD:{RECORD}")]);
+    let before = committed(root, "HEAD");
     let after = std::fs::read_to_string(&path).map_err(|e| format!("{RECORD}: {e}"))?;
     if before.as_deref() == Some(after.as_str()) {
         return Err(format!("{RECORD} holds nothing HEAD lacks"));

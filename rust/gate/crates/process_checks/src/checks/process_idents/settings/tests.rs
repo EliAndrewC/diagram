@@ -724,3 +724,12 @@ fn a_mid_line_marker_is_named_with_the_line_of_its_own_to_write() {
         "scripts/a.sh:2: the setting SLOTS (2) cites no process decision - write PROCESS: <IDENT>",
     );
 }
+
+// A change of the baseline is judged by either name of its folder; another file there moves nothing.
+// Asserts SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks.
+#[test]
+fn the_baseline_is_judged_from_by_both_its_folder_s_names() {
+    let new = l7r_text::settings_dir::other(super::BASELINE).unwrap();
+    assert!(super::judged_from(super::BASELINE) && super::judged_from(&new));
+    assert!(!super::judged_from(".settings/knobs.json"));
+}

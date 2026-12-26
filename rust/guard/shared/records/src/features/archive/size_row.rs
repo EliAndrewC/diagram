@@ -69,7 +69,8 @@ fn written(root: &Path, text: &str, now: &str) -> Result<(), String> {
     }
     let at = root.join(BASELINE);
     io(&at, std::fs::write(&at, now))?;
-    let _ = super::git(root, &["add", "--", BASELINE]);
+    let tracked = l7r_text::settings_dir::tracked(root, BASELINE);
+    let _ = super::git(root, &["add", "--", &tracked]);
     Ok(())
 }
 
@@ -122,5 +123,23 @@ mod tests {
         assert!(!baseline.exists());
         // a file already gone is said
         assert!(remove(&gone).unwrap_err().contains("plan-done.md"));
+    }
+
+    // Behind the link that the settings' folder leaves, git adds nothing by the old path, and the row would come out unstaged.
+    #[test]
+    fn a_row_taken_out_is_staged_once_its_folder_has_moved() {
+        let dir = TempDir::new("size-row-moved");
+        let root = dir.path();
+        let git = |args: &[&str]| super::super::git(root, args).unwrap();
+        git(&["init", "-q"]);
+        std::fs::create_dir_all(root.join(".settings")).unwrap();
+        std::fs::create_dir_all(root.join("docs")).unwrap();
+        std::os::unix::fs::symlink("../.settings", root.join("docs/settings")).unwrap();
+        std::fs::write(root.join("a.md"), "x\n").unwrap();
+        std::fs::write(root.join(BASELINE), "{\"file\":\"a.md\",\"bytes\":3}\n").unwrap();
+        git(&["add", "-A"]);
+        remove(&root.join("a.md")).unwrap();
+        let staged = git(&["show", ":.settings/md-size-baseline.jsonl"]);
+        assert!(staged.status.success() && staged.stdout.is_empty());
     }
 }

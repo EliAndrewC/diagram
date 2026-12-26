@@ -120,7 +120,7 @@ const AREAS: [Area; 4] = [
 
 // PROCESS: PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing
 // What `diagram` leaves out as declared. A subtree here that the coverage floor measures is hashed all the same ([`exclusions`]).
-const DIAGRAM_EXCLUDED: [&str; 8] = [
+const DIAGRAM_EXCLUDED: [&str; 9] = [
     "tests/",
     "l7r/diagram/ci/",
     "scripts/",
@@ -129,6 +129,7 @@ const DIAGRAM_EXCLUDED: [&str; 8] = [
     ".tooling/",
     ".clones/",
     "docs/",
+    ".settings/",
 ];
 
 // The repository's top level, the root every key is taken from. Its absolute path is in the key, but for an area that is

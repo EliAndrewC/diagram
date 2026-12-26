@@ -75,7 +75,7 @@ fn differ(tree: &Path, from: &str, to: &str) -> Result<Vec<String>, String> {
 // The files of code that differ between `from` and `now`, which is what the tree holds.
 fn code(tree: &Path, from: &str, now: &str) -> Result<Vec<String>, String> {
     let beside = |p: &String| {
-        p.starts_with("specs/") || p.starts_with("docs/") && !p.starts_with("docs/settings/")
+        p.starts_with("specs/") || p.starts_with("docs/") && !l7r_text::settings_dir::holds(p)
     };
     let mut files = differ(tree, from, now)?;
     files.retain(|p| !beside(p));

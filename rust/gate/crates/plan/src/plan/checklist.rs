@@ -62,7 +62,7 @@ static LEFT: LazyLock<Regex> =
 // kind here is code, so one not foreseen owes the review.
 static NO_CODE: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"^(?:specs/|dev/|docs/(?!settings/)|(?:l7r/diagram|map-data)/interactive/assets/glossary/(?:\d+/)?[^/]+\.json$|(?!\.claude/|docs/settings/|rust/|scripts/).*\.md$)",
+        r"^(?:specs/|dev/|docs/(?!settings/)|(?:l7r/diagram|map-data)/interactive/assets/glossary/(?:\d+/)?[^/]+\.json$|(?!\.claude/|\.settings/|docs/settings/|rust/|scripts/).*\.md$)",
     )
 });
 

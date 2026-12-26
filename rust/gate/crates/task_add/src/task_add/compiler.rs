@@ -47,7 +47,7 @@ fn light_file(path: &str) -> bool {
     let homes = ["docs/", "specs/", "research/"];
     let folder = Path::new(path).extension().is_none()
         && homes.iter().any(|d| path.starts_with(d))
-        && !path.starts_with("docs/settings");
+        && !l7r_text::settings_dir::holds(path);
     folder || comments_only(path, "one", "other")
 }
 

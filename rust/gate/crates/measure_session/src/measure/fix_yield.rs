@@ -31,7 +31,14 @@ use crate::Reply;
 
 const DAY: f64 = 86_400.0;
 // A commit touching only these made no tool change.
-const RECORDS: [&str; 5] = ["specs/", "dev/", "docs/", "research/", "tests/"];
+const RECORDS: [&str; 6] = [
+    "specs/",
+    "dev/",
+    "docs/",
+    ".settings/",
+    "research/",
+    "tests/",
+];
 
 type Row = Map<String, Value>;
 

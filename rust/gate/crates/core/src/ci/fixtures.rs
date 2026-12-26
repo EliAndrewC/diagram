@@ -54,6 +54,18 @@ pub fn put(dir: &Path, rel: &str, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
+// The settings folder moved whole to its new name, a link left at the old one (F503 FR-027), nothing committed.
+//
+// # Panics
+//
+// Where the folder cannot be moved.
+pub fn settings_moved(dir: &Path) {
+    use l7r_text::settings_dir::{NEW, OLD};
+    std::fs::create_dir_all(dir.join(OLD)).unwrap();
+    std::fs::rename(dir.join(OLD), dir.join(NEW)).unwrap();
+    std::os::unix::fs::symlink(format!("../{NEW}"), dir.join(OLD)).unwrap();
+}
+
 pub fn commit(dir: &Path, rel: &str, text: &str) {
     put(dir, rel, text);
     git(dir, &["add", "-A"]);

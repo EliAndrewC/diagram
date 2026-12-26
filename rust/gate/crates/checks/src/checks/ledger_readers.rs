@@ -79,7 +79,10 @@ fn refusals(root: &Path, changed: &[String]) -> Vec<String> {
         .filter(|p| covered(p))
         .map(|p| (p.as_str(), files.contains(p)))
         .collect();
-    if changed.iter().any(|p| p == LIST) {
+    if changed
+        .iter()
+        .any(|p| l7r_text::settings_dir::named(p) == LIST)
+    {
         out.extend(malformed);
         judged.extend(files.iter().map(|f| (f.as_str(), true)));
     }

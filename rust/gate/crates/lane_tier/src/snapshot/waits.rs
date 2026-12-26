@@ -127,7 +127,8 @@ fn answered(tree: &Path, t: &Logs, x: &str, at: &str) -> bool {
 fn document(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);
     let under = |dirs: &[&str]| dirs.iter().any(|d| path.starts_with(d));
-    name == "CLAUDE.md" || (under(&["specs/", "docs/", "research/"]) && !under(&["docs/settings/"]))
+    name == "CLAUDE.md"
+        || (under(&["specs/", "docs/", "research/"]) && !l7r_text::settings_dir::holds(path))
 }
 
 // Whether the hand-in `change` holds documents alone: each path its own commit changes is one ([`document`]) and no crate of `tree`

@@ -88,7 +88,8 @@ pub(super) fn ready(
     if !there.iter().any(|f| homes.contains(&f.path)) {
         return Ok(Err(m.waits("develop holds it in neither")));
     }
-    let rows = spec_files::file(tree, d, BASELINE).map_or(String::new(), |(_, text)| text);
+    let rows = l7r_text::settings_dir::either(BASELINE, |p| spec_files::file(tree, d, p).ok())
+        .map_or(String::new(), |(_, text)| text);
     if rows.contains(&format!("\"{}/", m.from)) {
         return Ok(Err(m.waits(&format!("{BASELINE} names a file of it there"))));
     }

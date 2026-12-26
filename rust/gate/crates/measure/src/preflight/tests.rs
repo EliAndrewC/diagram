@@ -177,6 +177,12 @@ fn the_tree_records_what_differs_and_not_what_the_gate_writes() {
     assert!(got["notes.md"].len() == 40 && got.len() == 2);
     std::fs::remove_file(root.join("notes.md")).unwrap();
     assert_eq!(tree(&root)["notes.md"], "?", "a path that cannot be hashed");
+    // the seeds are the gate's own write under their folder's new name too
+    l7r_gate_core::ci::fixtures::settings_moved(&root);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "moved"]);
+    std::fs::write(root.join("docs/settings/known-seeds.txt"), "3\n").unwrap();
+    assert_eq!(tree(&root).len(), 1);
 }
 
 // The gate-write guard asks this of a tree while its gate runs. With an entry's stat data stale, the read still leaves the tree's index as

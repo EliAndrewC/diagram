@@ -14,10 +14,6 @@
       "citation": "# PROCESS: GATE_ASKS_FREE_DISK.asked_first, GATE_ASKS_FREE_DISK.floor_waits_for_guard"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: GATE_ASKS_FREE_DISK.asked_first, GATE_ASKS_FREE_DISK.floor_waits_for_guard"
-    },
-    {
       "file": "rust/gate/crates/lane_batch/src/run/disk_floor.rs",
       "citation": "// PROCESS: GATE_ASKS_FREE_DISK.runner_frees_or_stops"
     },
@@ -28,10 +24,6 @@
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
       "citation": "// PROCESS: GATE_ASKS_FREE_DISK.asked_first"
-    },
-    {
-      "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",
-      "citation": "// PROCESS: GATE_ASKS_FREE_DISK.asked_first, GATE_ASKS_FREE_DISK.unread_disk_passes"
     },
     {
       "file": "rust/guard/upkeep/src/guards/scratch_sweep_hooks/disk.rs",

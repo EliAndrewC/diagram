@@ -99,6 +99,8 @@ fn each_gate_judges_every_path_its_own_constants_name() {
         assert!(!judged(judges("cohort").unwrap().0, &[p.to_owned()]).is_empty());
     }
     assert!(judges("nothing").is_none());
+    assert!(covered("claims", ".settings/claims-ports.json"));
+    assert!(!covered("claims", ".settings/knobs.json"));
 }
 
 #[test]

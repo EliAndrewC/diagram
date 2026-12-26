@@ -13,6 +13,7 @@
 pub fn kept(parts: &[&str]) -> bool {
     // a feature's file is known by its place in the feature, wherever the feature's directory stands
     let path = l7r_records::features::spec_dir::as_today(&parts.join("/"));
+    let path = l7r_text::settings_dir::named(&path);
     let parts: Vec<&str> = path.split('/').collect();
     let parts = &parts[..];
     match parts {
@@ -139,7 +140,9 @@ mod tests {
     #[test]
     fn the_status_line_s_format_is_kept_and_no_other_setting() {
         assert!(kept_path("docs/settings/status-line.jinja"));
+        assert!(kept_path(".settings/status-line.jinja"));
         for rel in [
+            ".settings/switches.json",
             "docs/settings/switches.json",
             "docs/settings/builder-policy.txt",
             "docs/settings/other.jinja",

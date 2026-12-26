@@ -292,6 +292,8 @@ pub fn named_in(line: &str, crates: &Crates) -> Vec<String> {
         let word = bare(word);
         let word = word.split('*').next().unwrap_or_default();
         let word = word.trim_end_matches('/');
+        // a setting by its one name, so two tasks that name it by its two still meet
+        let word = &*l7r_text::settings_dir::named(word);
         if word.starts_with(CITED) || followed.as_deref() == Some(word) {
             continue;
         }

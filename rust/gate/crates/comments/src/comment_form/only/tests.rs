@@ -97,6 +97,7 @@ fn a_data_file_of_the_documents_is_read_as_a_md_is() {
     for path in [
         "docs/settings/claims-deferred.json",
         "docs/settings/X/ident.json",
+        ".settings/claims-deferred.json",
         "a/docs/process/X/refs.json",
         "rust/x/measurements/rows.tsv",
         "plan-review.json",
@@ -155,6 +156,9 @@ fn the_code_alone_is_compared_where_a_document_is_no_comment() {
 fn a_prune_of_the_citation_baseline_is_read_as_its_md_is() {
     // a conversion that cites a setting: `check process-idents --prune` takes its one row out
     let path = "docs/settings/process-citation-baseline.jsonl";
+    let moved = ".settings/process-citation-baseline.jsonl";
+    assert!(comments_only(moved, "a\nb\nc\n", "a\nc\n"));
+    assert!(!comments_only(moved, "a\n", "a\nb\n"));
     assert!(comments_only(path, "a\nb\nc\n", "a\nc\n"));
     assert!(comments_only(path, "a\nb\nb\n", "b\n"));
     // a row added, changed, moved or doubled, and the file new, gone or emptied, are code

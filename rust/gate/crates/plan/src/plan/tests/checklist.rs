@@ -118,6 +118,7 @@ fn the_attempts_log_a_fetch_writes_is_no_code() {
     assert!(said.stdout.contains(words), "{}", said.stdout);
     // that path alone: another record a tool reads is code still
     assert!(lands_code("research/not-kept.jsonl"));
+    assert!(lands_code(".settings/knobs.json") && lands_code(".settings/CLAUDE.md"));
     assert!(lands_code("rust/research/source-attempts.jsonl"));
     // a glossary entry is none, in its number folder too
     for term in ["w.json", "20000/20700-w.json"] {

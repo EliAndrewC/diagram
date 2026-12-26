@@ -483,6 +483,11 @@ fn run(
     if let Some(why) = ground(tree, Door::Clone)? {
         return Ok(refused(&why));
     }
+    // a settings file as git knows it here, since the commands that name one say its old path (`l7r_text::settings_dir`)
+    let files: &[String] = &files
+        .iter()
+        .map(|f| l7r_text::settings_dir::tracked(tree, f))
+        .collect::<Vec<_>>();
     // the tree's commit lock, held to the reply: no tier-cycle commit lands in the clone while the filing runs
     // PROCESS: COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time
     let _lock = l7r_gate_reviews::reviews::clone_lock::held(

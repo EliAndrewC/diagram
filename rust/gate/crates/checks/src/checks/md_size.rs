@@ -269,11 +269,12 @@ fn raised(
     listed: &BTreeMap<String, usize>,
     moved: &BTreeMap<&str, &str>,
 ) -> String {
-    let spec = format!("{base}:{BASELINE}");
-    if base.is_empty() || git_text(root, &["cat-file", "-t", &spec]).trim() != "blob" {
+    let text = Some(base).filter(|b| !b.is_empty());
+    let text = text.and_then(|b| l7r_gate_core::record::repo::git_show(root, b, BASELINE));
+    let Some(text) = text else {
         return String::new();
-    }
-    let was = baseline(homes, &git_text(root, &["show", &spec]), &mut String::new());
+    };
+    let was = baseline(homes, &text, &mut String::new());
     let mut out = String::new();
     for (file, n) in listed {
         let then = was

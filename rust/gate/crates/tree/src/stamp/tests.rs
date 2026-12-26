@@ -73,7 +73,8 @@ fn the_exclusions_are_derived_from_the_coverage_config_and_fail_closed() {
             ".claude/",
             ".tooling/",
             ".clones/",
-            "docs/"
+            "docs/",
+            ".settings/"
         ]
     );
     put(&dir, "pyproject.toml", "[tool.x]\nsource = [\"no\"]\n\n[tool.coverage.run]\nbranch = true\nsource = [\"pool/\", 'other']\n\n[tool.y]\nz = 1\n");

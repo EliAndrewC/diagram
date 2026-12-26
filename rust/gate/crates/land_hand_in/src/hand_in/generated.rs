@@ -110,7 +110,9 @@ fn owed(tree: &Path, base: &str, (at, green): (&str, &str)) -> Result<Owed, Stri
         rows: if at.is_empty() {
             work.iter().any(|p| rekeys(p))
         } else {
-            moved.iter().any(|p| REKEYED.contains(&p.as_str()))
+            moved
+                .iter()
+                .any(|p| REKEYED.contains(&&*l7r_text::settings_dir::named(p)))
         },
     })
 }

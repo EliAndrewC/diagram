@@ -274,6 +274,7 @@ fn a_rekey_is_owed_only_by_what_can_move_a_row() {
         "rust/hamlet/src/a.rs",
         "docs/generated/claims-index.json",
         "docs/settings/claims-ports.json",
+        ".settings/claims-ports.json",
         "docs/guidance/maps/buildings.md",
         "docs/guidance/maps/buildings/part-2.md",
     ] {

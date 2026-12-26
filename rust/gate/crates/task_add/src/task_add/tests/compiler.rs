@@ -15,6 +15,8 @@ const MIXED: (&str, &str) = (
     "TASK_FILES",
     "docs/a.md rust/gate/a.rs docs/settings/knobs.json",
 );
+// The settings alone, by the name their folder moves to.
+const SETTING: (&str, &str) = ("TASK_FILES", ".settings/knobs.json");
 
 // What filing `title` with `env` says, each other question of a filing answered, and the tasks it leaves.
 fn filed(title: &str, env: &[(&str, &str)]) -> (crate::Reply, String) {
@@ -96,6 +98,7 @@ fn a_task_with_code_keeps_its_kind_and_a_disagreement_is_said() {
     for (title, env, note) in [
         (FIX, &[CODE, SHORT][..], ""),
         (FIX, &[MIXED, SHORT], ""),
+        (FIX, &[SETTING, SHORT], ""),
         (FIX, &[CODE, MIXED, SHORT], ""),
         (FIX, &[NONE, MIXED], "LANDS_CODE=none and FILES= disagree"),
         (FIX, &[NONE, MIXED], coded),

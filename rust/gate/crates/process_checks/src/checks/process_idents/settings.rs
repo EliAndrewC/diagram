@@ -458,7 +458,7 @@ pub(super) fn read(root: &Path) -> Vec<Setting> {
 
 // Whether a change of `path` can move what the baseline is held to: a file whose settings are read, or the baseline itself.
 pub(super) fn judged_from(path: &str) -> bool {
-    path == BASELINE || read_here(path)
+    l7r_text::settings_dir::named(path) == BASELINE || read_here(path)
 }
 
 // The settings of the files that `ident`'s values name, for a run that judges its values and no baseline.
@@ -533,13 +533,11 @@ fn row(s: &Setting) -> String {
 fn base_keys(root: &Path) -> Option<(String, BTreeSet<Key>)> {
     let base = l7r_gate_core::delta_base::of(root);
     let base = base.trim().to_owned();
-    let spec = format!("{base}:{BASELINE}");
-    if base.is_empty() || git_text(root, &["cat-file", "-t", &spec]).trim() != "blob" {
+    if base.is_empty() {
         return None;
     }
-    let keys = rows(&git_text(root, &["show", &spec]))
-        .into_iter()
-        .collect();
+    let text = l7r_gate_core::record::repo::git_show(root, &base, BASELINE)?;
+    let keys = rows(&text).into_iter().collect();
     Some((base, keys))
 }
 

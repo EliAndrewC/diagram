@@ -3,7 +3,13 @@
 use super::v;
 
 // The guard files `guard_file_hooks::held` names, each as (path, a directory a session `cd`s into, the name it then writes).
-const HELD: [(&str, &str, &str); 11] = [
+const HELD: [(&str, &str, &str); 13] = [
+    (".settings/switches.json", ".settings", "switches.json"),
+    (
+        ".settings/work-budget.json",
+        ".settings",
+        "work-budget.json",
+    ),
     ("Makefile", "/diagram/.clones/s", "Makefile"),
     ("scripts/hooks/a-hooks.sh", "scripts/hooks", "a-hooks.sh"),
     (".claude/settings.json", ".claude", "settings.json"),

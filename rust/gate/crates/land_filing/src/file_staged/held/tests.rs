@@ -1,10 +1,11 @@
 // The held-back reading's own failure paths and a delta that removes a feature directory.
 
-use l7r_gate_core::ci::fixtures::{commit, git, put, scratch};
+use l7r_gate_core::ci::fixtures::{commit, git, put, scratch, settings_moved};
 
 use crate::held::bare as repo;
 
 use l7r_records::features::archive::size_row::BASELINE;
+use l7r_text::settings_dir::other;
 
 use super::{checked, held, without, write_at, Held};
 
@@ -131,9 +132,21 @@ fn a_held_file_whose_filed_copy_differs_from_both_the_working_file_and_head_is_s
 
 // A filing that holds a directory back keeps the size baseline's row of each file standing there, which the roll-over of that directory
 // took out, in its place. A row taken out for a filed directory stays out, and a baseline that lost no held row is `to`'s own.
+// The baseline is read and written by the name the commit holds it by, before its folder moves and after.
 #[test]
 fn a_held_directory_keeps_the_size_rows_of_the_files_it_keeps() {
-    let dir = repo("held-size-rows");
+    for (tag, moved) in [("held-size-rows", false), ("held-size-rows-moved", true)] {
+        held_size_rows(tag, moved);
+    }
+}
+
+fn held_size_rows(tag: &str, moved: bool) {
+    let dir = repo(tag);
+    let new = other(BASELINE).unwrap();
+    let at = if moved { new.as_str() } else { BASELINE };
+    if moved {
+        settings_moved(&dir);
+    }
     let row = |file: &str| format!("{{\"file\":\"{file}\",\"bytes\":90000}}\n");
     let (a, b, c) = (
         row("specs/9-a/plan-done.md"),
@@ -141,10 +154,10 @@ fn a_held_directory_keeps_the_size_rows_of_the_files_it_keeps() {
         row("specs/8-c/plan-done.md"),
     );
     put(&dir, "specs/9-a/plan-done.md", "long\n");
-    commit(&dir, BASELINE, &format!("{a}{b}{c}"));
+    commit(&dir, at, &format!("{a}{b}{c}"));
     let tip = git(&dir, &["rev-parse", "HEAD"]);
     git(&dir, &["rm", "-q", "specs/9-a/plan-done.md"]);
-    commit(&dir, BASELINE, &b);
+    commit(&dir, at, &b);
     let to = git(&dir, &["rev-parse", "HEAD"]);
     let hold = |of: &str| {
         let held = [Held {
@@ -154,7 +167,7 @@ fn a_held_directory_keeps_the_size_rows_of_the_files_it_keeps() {
         let filed = without(dir.path(), &tip, &to, &held, "filed")
             .unwrap()
             .unwrap();
-        git(&dir, &["show", &format!("{filed}:{BASELINE}")]) + "\n"
+        git(&dir, &["show", &format!("{filed}:{at}")]) + "\n"
     };
     assert_eq!(hold("specs/9-a"), format!("{a}{b}"));
     assert_eq!(hold("specs/7-d"), b);

@@ -1,8 +1,8 @@
 // A kept file newly opened under `docs/` goes in with the filing.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::{git, put, settings_moved};
 
-use super::{with_a_foreign_draft, SPEC_MD};
+use super::{file, with_a_foreign_draft, World, SPEC_MD, STAGED, STAGING};
 
 // A new part of the reviewer notes goes in with the index line that links it, and so does a trial's paragraph in a file of its own;
 // another untracked page beside them, and a new feature's untracked request.md, are left. On 2026-12-24 a filing took the notes' index
@@ -41,5 +41,24 @@ fn a_filing_takes_a_new_kept_file_under_docs_with_the_page_that_links_it() {
     assert_eq!(
         git(&w.root, &["status", "--porcelain", "-uall"]),
         format!("M {SPEC_MD}\n?? docs/process/reviewer-notes/draft.md\n?? specs/452-y/request.md")
+    );
+}
+
+// The settings' folder moved behind a link, which git refuses to add a file past: a file named by its old path goes in by its new one.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
+#[test]
+fn a_setting_named_by_its_old_path_is_filed_once_its_folder_has_moved() {
+    let w = World::new("file-staged-settings-moved", STAGED);
+    settings_moved(&w.root);
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the folder moved"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    put(&w.root, "docs/settings/knob.json", "1\n");
+    let named = ["docs/settings/knob.json".to_owned()];
+    let said = file(&w.root, "a knob", &named, None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(
+        git(&w.root, &["show", "--format=", "--name-only", STAGING]),
+        ".settings/knob.json"
     );
 }

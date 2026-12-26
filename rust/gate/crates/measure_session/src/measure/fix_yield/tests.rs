@@ -27,6 +27,7 @@ pub fn history(r: &Path) -> String {
     put(r, "scripts/tools/lint.py", "1\n");
     commit(r, "Tooling from clone: hour:9-x@2");
     put(r, "specs/009-x/notes.md", "1\n");
+    put(r, ".settings/knobs.json", "1\n");
     commit(r, "records for hour:9-x@3");
     put(
         r,

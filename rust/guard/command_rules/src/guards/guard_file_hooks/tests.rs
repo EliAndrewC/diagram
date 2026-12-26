@@ -69,9 +69,14 @@ fn a_guard_is_refused_with_no_marker_and_passes_with_a_reason() {
         "GUARD"
     ));
     // The work budgets take no permit (`make guard-edit` refuses the file): the refusal names their writer.
-    let budget = edit(&p(&d, "docs/settings/work-budget.json"), "x");
-    assert!(refused(&budget, "make budget-change PHASE="));
-    assert!(!matches!(&budget[..], [Answer::Refuse(t)] if t.contains("make guard-edit FILE=")));
+    // Both files are held by their folder's new name as by its old one.
+    for dir in ["docs/settings", ".settings"] {
+        let budget = edit(&p(&d, &format!("{dir}/work-budget.json")), "x");
+        assert!(refused(&budget, "make budget-change PHASE="));
+        assert!(!matches!(&budget[..], [Answer::Refuse(t)] if t.contains("make guard-edit FILE=")));
+    }
+    let moved = edit(&p(&d, ".settings/switches.json"), "x");
+    assert!(refused(&moved, "make guard-edit FILE="));
     assert!(edit(&hook, "GUARD_EDIT_OK: it fired on correct work").is_empty());
     assert!(refused(&edit(&hook, "GUARD_EDIT_OK"), "with no reason"));
     assert!(edit(&p(&d, "tests/hooks/test-a-hooks.sh"), "x").is_empty());
@@ -796,6 +801,7 @@ fn every_file_the_hook_holds_is_granted_and_told_on_a_read() {
     // Asserts GUARD_EDIT_STATES_REASON.budget_by_its_targets.
     for held in [
         "/r/docs/settings/switches.json",
+        "/r/.settings/switches.json",
         "/r/scripts/hooks/a-hooks.sh",
         "/r/.claude/settings.json",
         "/r/tests/rolls.py",

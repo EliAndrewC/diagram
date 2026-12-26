@@ -109,3 +109,19 @@ fn a_changed_list_has_each_line_judged() {
     assert!(got[1].starts_with("docs/settings/ledger-readers.jsonl:4: "));
     assert!(got[2].starts_with("rust/none.rs: listed, and reads"));
 }
+
+// The list changed by its folder's new name is the list still, so every file on it is judged.
+// Asserts CHECK_PASS_OWES_LEDGER_ROW.row_never_a_task_state.
+#[test]
+fn the_list_is_judged_once_its_folder_has_moved() {
+    let dir = world("ledger-readers-moved");
+    l7r_gate_core::ci::fixtures::settings_moved(&dir);
+    put(
+        &dir,
+        LIST,
+        &[line("rust/a.rs"), line("rust/none.rs")].concat(),
+    );
+    let got = refused(&dir);
+    assert_eq!(got.len(), 1, "{got:?}");
+    assert!(got[0].starts_with("rust/none.rs: listed, and reads"));
+}

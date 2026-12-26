@@ -97,11 +97,12 @@ pub fn judged(prefixes: &[&str], paths: &[String]) -> Vec<String> {
     paths
         .iter()
         .filter(|p| {
+            let p = l7r_text::settings_dir::named(p);
             prefixes.iter().any(|x| {
                 if x.ends_with('/') {
                     p.starts_with(x)
                 } else {
-                    p == x
+                    p == *x
                 }
             })
         })

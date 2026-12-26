@@ -92,7 +92,7 @@ pub fn tree(root: &Path) -> BTreeMap<String, String> {
     let listed = ask_git_private(Path::new("/"), &at, &["diff", "--name-only", "HEAD"]).out;
     let paths: Vec<String> = listed
         .lines()
-        .filter(|p| !p.is_empty() && !GATE_WRITES.contains(p))
+        .filter(|p| !p.is_empty() && !GATE_WRITES.contains(&&*l7r_text::settings_dir::named(p)))
         .map(str::to_owned)
         .collect();
     if !paths.is_empty() {

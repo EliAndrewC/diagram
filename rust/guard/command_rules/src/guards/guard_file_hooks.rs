@@ -70,7 +70,7 @@ fn git_out(path: &str, arg: &str) -> String {
 // The work budgets: a guard file `make guard-edit` refuses and a Read is not told of, since the budget targets are its
 // only writers.
 fn budget(path: &str) -> bool {
-    path.ends_with("/docs/settings/work-budget.json")
+    l7r_text::settings_dir::is_file(path, "work-budget.json")
 }
 
 // PROCESS: GUARD_EDIT_STATES_REASON.permit_an_hour
@@ -533,7 +533,7 @@ Change a budgeted stage's figure with the GM's own words:
 }
 
 fn no_marker_text(file: &str) -> String {
-    if file.ends_with("/docs/settings/work-budget.json") {
+    if budget(file) {
         return budget_text(file);
     }
     let marker = if root_makefile(&real_path(file)) {

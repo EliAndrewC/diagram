@@ -14,13 +14,14 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 // Where a citation is read.
-pub const CITED: [&str; 6] = [
+pub const CITED: [&str; 7] = [
     "rust/gate",
     "rust/guard",
     "scripts",
     "Makefile",
     ".claude/agents",
     "docs",
+    l7r_text::settings_dir::NEW,
 ];
 
 fn build(pattern: &str) -> Regex {

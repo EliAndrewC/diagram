@@ -315,7 +315,7 @@ fn out_of_scope_at(
         {
             continue;
         }
-        if f.path == BASELINE {
+        if l7r_text::settings_dir::named(&f.path) == BASELINE {
             if let Some(row) = unpruned(f, scope, text_of) {
                 why.push((f.path.clone(), format!("{BASELINE} changes more than the prune's removal of rows whose file - or, that gone, whose setting where it moved - cites `PROCESS: {}` at the commit (`{row}`) - take that change out (check process-idents --prune drops a cited setting's row alone), or run it as a default task (485 T51)", scope.ident)));
             }

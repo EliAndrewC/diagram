@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::{git, put, settings_moved};
 use l7r_gate_task_tree::told::repo;
 
 use super::RECORD;
@@ -112,4 +112,30 @@ fn the_set_that_leaves_staged_says_it_is_not_filed() {
     let want = "\nsetting: not filed onto staging, which hand-in-base has just left - ";
     assert!(said.stdout.contains(want), "{}", said.stdout);
     assert!(!dir.join("gate.log").exists());
+}
+
+// Once the settings' folder has moved behind a link, git adds nothing by the old path: a set would be written and never committed.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.set_without_a_task.
+#[test]
+fn a_setting_is_committed_and_read_back_once_its_folder_has_moved() {
+    let (dir, gate) = world("setting-moved", 0);
+    git(&dir, &["checkout", "-q", "--", RECORD]);
+    settings_moved(&dir);
+    git(&dir, &["add", "-A"]);
+    git(&dir, &["commit", "-qm", "the folder moved"]);
+    let at = ".settings/switches.json";
+    for (n, staged) in [(1, true), (2, false)] {
+        let text = format!("{{\"research-trees\": {n}}}\n");
+        put(&dir, RECORD, &text);
+        let said = super::filed(&dir, MSG, staged, &gate);
+        assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+        assert_eq!(head(&dir), (MSG.to_owned(), at.to_owned()));
+        assert_eq!(super::committed(&dir, "HEAD"), Some(text));
+    }
+    // the commit from before the move is read by the name it holds
+    let first = super::committed(&dir, "HEAD~3");
+    assert_eq!(first.as_deref(), Some("{\"research-trees\": 9}\n"));
+    let said = super::filed(&dir, "", true, &gate);
+    let command = format!("FILES=\"{at}\"");
+    assert!(said.stderr.contains(&command), "{}", said.stderr);
 }

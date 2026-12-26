@@ -11,6 +11,7 @@ use std::path::Path;
 use l7r_lane_facts::knobs;
 use l7r_text::builder_pool::Base;
 use l7r_text::layout::Layout;
+use l7r_text::settings_dir;
 use serde_json::{Map, Value};
 
 use crate::git::git;
@@ -39,17 +40,21 @@ pub(super) fn said(common: &Path) -> String {
 }
 
 fn differing(tree: &Path) -> Option<String> {
-    let at = |rev: &str| entries(&git(tree, &["show", &format!("{rev}:{RECORD}")])?);
+    let record = settings_dir::tracked(tree, RECORD);
+    let at = |rev: &str| {
+        let shown = |p: &str| git(tree, &["show", &format!("{rev}:{p}")]);
+        entries(&settings_dir::either(RECORD, shown)?)
+    };
     let here = entries(&std::fs::read_to_string(tree.join(RECORD)).ok()?)?;
     let there = at(STAGING)?;
     let base = git(tree, &["merge-base", "HEAD", STAGING])
         .and_then(|b| at(b.trim()))
         .unwrap_or_default();
     // a record changed since HEAD is committed by its filing; a committed one is filed as it stands
-    let file = if git(tree, &["diff", "--quiet", "HEAD", "--", RECORD]).is_some() {
+    let file = if git(tree, &["diff", "--quiet", "HEAD", "--", &record]).is_some() {
         "make file-staged COMMITTED=1".to_owned()
     } else {
-        format!("make file-staged MSG=\"<why>\" FILES=\"{RECORD}\"")
+        format!("make file-staged MSG=\"<why>\" FILES=\"{record}\"")
     };
     let mut out = String::new();
     let names: BTreeSet<&String> = here.keys().chain(there.keys()).collect();

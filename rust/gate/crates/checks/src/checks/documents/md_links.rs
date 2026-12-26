@@ -9,7 +9,7 @@ use std::path::Path;
 use super::{files_under, re, read, rel};
 
 // The directories whose `.md` files are checked, at every depth: the guidance and process pages, and the pool's notes.
-const TREES: [&str; 2] = ["docs", "pool"];
+const TREES: [&str; 3] = ["docs", l7r_text::settings_dir::NEW, "pool"];
 
 // A markdown link's target: what stands between `](` and the next `)`.
 const LINK: &str = r"\]\(([^)]*)\)";
@@ -17,7 +17,7 @@ const LINK: &str = r"\]\(([^)]*)\)";
 // A target that is not a relative path: an absolute path, an anchor within the file, or a URL (`https:`, `mailto:`).
 const NOT_RELATIVE: &str = r"^(?:/|#|[A-Za-z][A-Za-z0-9+.-]*:)";
 
-// Each relative link target in each `.md` file under `docs/` and `pool/` of `root` that resolves to no file or directory from that
+// Each relative link target in each `.md` file under `docs/`, `.settings/` and `pool/` of `root` that resolves to no file or directory from that
 // file's own directory, as `<file>:<line>: <target> ...`, naming its fix.
 // PROCESS: DOCUMENT_LINKS_RESOLVE.relative_link_checked
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
@@ -70,6 +70,9 @@ mod tests {
             "[p](../../l7r/diagram/tools/pack_audit/CLAUDE.md)\n",
         );
         crate::checks::tests::put(&dir, "elsewhere/x.md", "[n](nowhere.md)\n");
+        crate::checks::tests::put(&dir, "docs/settings/a.md", "[n](../process/none.md)\n");
+        // moved, it is read in its new place and not again through the link
+        l7r_gate_core::ci::fixtures::settings_moved(&dir);
         let fix = "resolves to no file from the page's own directory - repoint it at the file's present path, counting the ../ levels from this page, or drop the link where the file is gone";
         assert_eq!(
             scan(&dir),
@@ -77,6 +80,7 @@ mod tests {
                 format!("docs/process/X/history.md:1: ../../tests/hooks/test-x.sh {fix}"),
                 format!("docs/process/guards/01-guard-table.md:1: worktrees.md#top {fix}"),
                 format!("docs/process/guards/01-guard-table.md:1: ../rust/guard/ {fix}"),
+                format!(".settings/a.md:1: ../process/none.md {fix}"),
                 format!("pool/m/m.notes.md:1: ../../l7r/diagram/tools/pack_audit/CLAUDE.md {fix}"),
             ]
         );

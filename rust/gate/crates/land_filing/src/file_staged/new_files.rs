@@ -23,5 +23,5 @@ pub(super) fn report_path(rel: &str) -> bool {
 // which a tracked page links. Left behind, it leaves that page's link dead on `staging` (r711). A new file under `specs/` is not taken:
 // it may be the draft of a feature an agent is still writing.
 pub(super) fn new_kept(rel: &str) -> bool {
-    rel.starts_with("docs/") && coordinator::kept_path(rel)
+    l7r_text::settings_dir::named(rel).starts_with("docs/") && coordinator::kept_path(rel)
 }

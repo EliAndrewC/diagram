@@ -72,17 +72,7 @@ impl Switches {
 
 // The state of the last committed file, the state in force when the working copy's port entry is malformed.
 fn committed_port(root: &Path) -> String {
-    let done = l7r_os::spawn::output(
-        Command::new("git")
-            .arg("-C")
-            .arg(root)
-            .args(["show", &format!("HEAD:{FILE}")]),
-    );
-    let text = done
-        .ok()
-        .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-        .unwrap_or_default();
+    let text = l7r_gate_core::record::repo::git_show(root, "HEAD", FILE).unwrap_or_default();
     let data: Value = serde_json::from_str(&text).unwrap_or_default();
     let state = data["port"]["state"].as_str().unwrap_or_default();
     if PORT_STATES.contains(&state) {

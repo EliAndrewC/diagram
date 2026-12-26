@@ -48,6 +48,15 @@ fn the_baseline_s_pruned_rows_of_the_ident_s_citing_files_are_in_scope() {
             && got[0].contains(row);
         assert!(ok, "{got:?}");
     }
+    // the baseline by its folder's new name is held to the same rule
+    git(&root, &["mv", "docs/settings", ".settings"]);
+    git(&root, &["commit", "-qm", "moved"]);
+    let moved = root.join(".settings/process-citation-baseline.jsonl");
+    std::fs::write(moved, "{\"file\":\"rust/m.rs\"}\n").unwrap();
+    git(&root, &["commit", "-qam", "375 T09: X_Y converted"]);
+    let got = refusals(&root, &dir, "T09", "X_Y");
+    let held = |w: &String| w.contains("changes more than the prune's removal");
+    assert!(got.iter().any(held), "{got:?}");
 }
 
 // A removed row naming a file gone at the commit is the prune's where a setting of its name and initializer stands cited under the
