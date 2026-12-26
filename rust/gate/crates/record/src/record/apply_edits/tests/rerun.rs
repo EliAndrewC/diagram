@@ -63,6 +63,12 @@ fn a_re_run_s_wording_edit_on_text_answered_before_is_held_and_listed() {
     let rows = super::super::rerun::kept(&root);
     assert_eq!(rows.len(), 1, "{rows:?}");
     assert_eq!(rows[0]["block"], "EDIT 1");
+    // its own line names the hold, not a --skip nobody passed
+    assert!(
+        said.stdout.contains("  1. held - a re-run's EDIT") && !said.stdout.contains("(--skip)"),
+        "{}",
+        said.stdout
+    );
     // a dry run holds nothing and says nothing of it
     let dry = run(&root, &reply, &["--dry-run"]);
     assert!(!dry.stdout.contains("451 T232"), "{}", dry.stdout);

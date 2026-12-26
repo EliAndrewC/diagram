@@ -24,7 +24,7 @@ pub const FACETS: [&str; 3] = ["subject", "setting", "level"];
 pub const CLAUSE_KEYS: [&str; 4] = ["primary", "subject", "setting", "level"];
 // The marker a page states its tags in, on the line after its heading.
 pub static MARKER: LazyLock<Regex> = LazyLock::new(|| re(r"<!-- tags: (.*?) -->"));
-static ID: LazyLock<Regex> = LazyLock::new(|| re(r"^[a-z0-9][a-z0-9-]*\n?\z"));
+static ID: LazyLock<Regex> = LazyLock::new(|| re(r"^[a-z0-9][a-z0-9-]*\z"));
 
 fn refused(message: String) -> Error {
     Error::new("ContentsError", message)

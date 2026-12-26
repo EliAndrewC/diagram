@@ -3,11 +3,13 @@
 // the words an earlier round's EDIT replaced is refused before it is applied, unless it states the factual error with its
 // evidence.
 
+use std::collections::HashSet;
 use std::path::Path;
 
 use l7r_gate_core::record::testkit::{put, PAGE, WELL};
 
-use super::{assemblable, edit, page, run};
+use super::super::round::{between, Round};
+use super::{assemblable, blocks, edit, page, run};
 use crate::record::owed::{self, answers};
 
 // A record with every kind of owed edit, an assembled registry, and every modal-accuracy unit answered where it stands.
@@ -245,4 +247,36 @@ fn only_the_rounds_of_the_report_s_own_files_are_read_and_those_still_refuse() {
     let out = run(&root, &back, &[]).stdout;
     assert!(!out.contains("REFUSED"), "{out}");
     assert!(page(&root).contains(was));
+}
+
+// A reading that fails between a mixed round's two passes shows nothing of which pass moved a unit: one the factual EDIT may have
+// moved stays owed, and the round says why. Where the reading holds, the same unit moved before it settles.
+#[test]
+fn a_reading_that_fails_between_the_passes_leaves_another_check_s_unit_owed() {
+    let root = format_answered("apply-edits-mixed-unread");
+    let root = l7r_text::env::Rooted::with(&*root, &[]);
+    let report = format!(
+        "modal-depiction: well - 2 findings\n{}{}",
+        links(WELL, "Drawn round.", "Drawn as a ring."),
+        truth(PAGE, "More here.", "More here, too.")
+    );
+    let found = blocks(&report);
+    let mut round = Round::read(&root, &report, &found, &HashSet::new()).unwrap();
+    let moved = page(&root).replace("More here.", "More here, too.");
+    std::fs::write(root.join(PAGE), moved).unwrap();
+    let mut said = String::new();
+    round.mid = between(Err("the store went away".to_owned()), &mut said);
+    let settled = round.settle(&root).unwrap().join("\n");
+    assert!(
+        !settled.contains("record-format:0094: settled"),
+        "{settled}"
+    );
+    assert!(
+        said.contains("could not read the units between the round's wording and factual EDITs (ValueError: the store went away)"),
+        "{said}"
+    );
+    let read = owed::fingerprints(&root, &["record-format".to_owned()]).unwrap();
+    round.mid = between(Ok(read.into_iter().collect()), &mut said);
+    let settled = round.settle(&root).unwrap().join("\n");
+    assert!(settled.contains("record-format:0094: settled"), "{settled}");
 }

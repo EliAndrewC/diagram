@@ -87,11 +87,9 @@ fn years_in(text: &str) -> Vec<i64> {
 }
 
 // `{era id: (first year, last year, its coins)}`.
-fn eras(root: &Path) -> BTreeMap<String, (i64, i64, BTreeSet<String>)> {
-    let table: Value = std::fs::read_to_string(root.join(TABLE))
-        .ok()
-        .and_then(|t| serde_json::from_str(&t).ok())
-        .unwrap_or(Value::Null);
+fn eras(root: &Path) -> Result<BTreeMap<String, (i64, i64, BTreeSet<String>)>, String> {
+    let text = std::fs::read_to_string(root.join(TABLE)).map_err(|e| format!("{TABLE}: {e}"))?;
+    let table: Value = serde_json::from_str(&text).map_err(|e| format!("{TABLE}: {e}"))?;
     let mut out = BTreeMap::new();
     for (id, row) in table["eras"].as_object().into_iter().flatten() {
         let ys = years_in(row["years"].as_str().unwrap_or(""));
@@ -105,7 +103,7 @@ fn eras(root: &Path) -> BTreeMap<String, (i64, i64, BTreeSet<String>)> {
             out.insert(id.clone(), (*lo, *hi, units));
         }
     }
-    out
+    Ok(out)
 }
 
 fn no_comments(text: &str) -> String {
@@ -194,8 +192,9 @@ fn scan(
     folder: &Path,
     pattern: &Regex,
     known: &BTreeMap<String, (i64, i64, BTreeSet<String>)>,
-) -> Vec<Amount> {
-    let text = no_comments(&std::fs::read_to_string(folder.join(name)).unwrap_or_default());
+) -> Result<Vec<Amount>, String> {
+    let page = std::fs::read_to_string(folder.join(name)).map_err(|e| format!("{name}: {e}"))?;
+    let text = no_comments(&page);
     let stem = name.strip_suffix(".html").unwrap_or(name);
     let page_years = HEADING
         .captures(&text)
@@ -208,7 +207,8 @@ fn scan(
             cited_years(&folder.join(format!("{base}.html")))
         });
     let mut out = Vec::new();
-    for block in BLOCK.captures_iter(&text).map_while(Result::ok) {
+    for block in BLOCK.captures_iter(&text) {
+        let block = block.map_err(|e| format!("{name}: {e}"))?;
         let raw = &block[3];
         let note = NOTE_MARK.captures(&block[2]).ok().flatten();
         let mut marked: HashMap<String, usize> = HashMap::new();
@@ -229,7 +229,8 @@ fn scan(
         if years.is_empty() {
             years.clone_from(&page_years);
         }
-        for m in pattern.find_iter(&flat).map_while(Result::ok) {
+        for m in pattern.find_iter(&flat) {
+            let m = m.map_err(|e| format!("{name}: {e}"))?;
             let found = m.as_str();
             if found.ends_with(" bu")
                 && AREA_BEFORE
@@ -267,45 +268,71 @@ fn scan(
             });
         }
     }
-    out
+    Ok(out)
 }
 
-// Every unmarked amount in a coin of these money systems, nearest a built era first.
-pub fn amounts(root: &Path) -> Vec<Amount> {
-    let known = eras(root);
-    let pattern = amount_pattern(&known);
-    let folder = root.join(QUESTIONS);
-    let mut names: Vec<String> = std::fs::read_dir(&folder)
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.file_name().to_string_lossy().into_owned())
-        .collect();
-    names.retain(|n| crate::checks::has_ext(n, "html") && !n.ends_with(".originals.html"));
-    names.sort();
-    // The pages are scanned side by side because one after another they took 2.46 s of a 3.68 s push. They are dealt round
-    // the cores and put back in page order, which the stable sort below keeps among equals.
-    // Never more threads than pages, since a thread with none costs its start.
+// What `each` gives for every number under `count`, in their order, worked out side by side on the cores: one after another the
+// pages took 2.46 s of a 3.68 s push. A thread that panicked fails the whole, since what it was given would be missing.
+fn side_by_side<T: Send>(count: usize, each: impl Fn(usize) -> T + Sync) -> Result<Vec<T>, String> {
+    // Never more threads than numbers, since a thread with none costs its start.
     let cores = std::thread::available_parallelism().map_or(1, std::num::NonZero::get);
-    let cores = cores.min(names.len());
-    let mut pages: Vec<(usize, Vec<Amount>)> = std::thread::scope(|s| {
+    let cores = cores.min(count);
+    let mut done: Vec<(usize, T)> = Vec::with_capacity(count);
+    std::thread::scope(|s| {
+        let each = &each;
         let runs: Vec<_> = (0..cores)
             .map(|k| {
-                let (names, folder, pattern, known) = (&names, &folder, &pattern, &known);
                 s.spawn(move || {
-                    (k..names.len())
+                    (k..count)
                         .step_by(cores)
-                        .map(|i| (i, scan(&names[i], folder, pattern, known)))
+                        .map(|i| (i, each(i)))
                         .collect::<Vec<_>>()
                 })
             })
             .collect();
-        runs.into_iter()
-            .flat_map(|r| r.join().unwrap_or_default())
-            .collect()
-    });
-    pages.sort_by_key(|(i, _)| *i);
-    let mut out: Vec<Amount> = pages.into_iter().flat_map(|(_, a)| a).collect();
+        // every thread is joined before the first failure is told, since the scope itself panics on one left unjoined
+        let joined: Vec<_> = runs.into_iter().map(|r| r.join()).collect();
+        for run in joined {
+            done.extend(
+                run.map_err(|_| "a scanning thread panicked, its pages unread".to_owned())?,
+            );
+        }
+        Ok::<(), String>(())
+    })?;
+    done.sort_by_key(|(i, _)| *i);
+    Ok(done.into_iter().map(|(_, t)| t).collect())
+}
+
+// Every unmarked amount in a coin of these money systems, nearest a built era first. A page or a table that cannot be read is an
+// error, never an amount left out.
+pub fn amounts(root: &Path) -> Result<Vec<Amount>, String> {
+    let folder = root.join(QUESTIONS);
+    if !folder.exists() {
+        return Ok(Vec::new());
+    }
+    let unlisted = |e: std::io::Error| format!("{QUESTIONS}: {e}");
+    let mut names: Vec<String> = Vec::new();
+    for entry in std::fs::read_dir(&folder).map_err(unlisted)? {
+        names.push(
+            entry
+                .map_err(unlisted)?
+                .file_name()
+                .to_string_lossy()
+                .into_owned(),
+        );
+    }
+    names.retain(|n| crate::checks::has_ext(n, "html") && !n.ends_with(".originals.html"));
+    names.sort();
+    if names.is_empty() {
+        return Ok(Vec::new());
+    }
+    let known = eras(root)?;
+    let pattern = amount_pattern(&known);
+    let pages = side_by_side(names.len(), |i| scan(&names[i], &folder, &pattern, &known))?;
+    let mut out: Vec<Amount> = Vec::new();
+    for page in pages {
+        out.extend(page?);
+    }
     out.sort_by(|a, b| {
         (a.gap.is_none(), a.gap.unwrap_or(0), &a.stem).cmp(&(
             b.gap.is_none(),
@@ -313,7 +340,7 @@ pub fn amounts(root: &Path) -> Vec<Amount> {
             &b.stem,
         ))
     });
-    out
+    Ok(out)
 }
 
 // Each amount named as passed over, by its line in backfill.md or in one of the parts that file is split into.
@@ -339,7 +366,17 @@ pub fn cli(args: &[String], root: &Path) -> Reply {
         .find(|w| w[0] == "--stem")
         .map_or("", |w| w[1].as_str());
     let named = passed_over(root);
-    let found: Vec<Amount> = amounts(root)
+    let all = match amounts(root) {
+        Ok(all) => all,
+        Err(e) => {
+            return reply(
+                String::new(),
+                format!("money-candidates: {e} - the amounts cannot be counted\n"),
+                1,
+            )
+        }
+    };
+    let found: Vec<Amount> = all
         .into_iter()
         .filter(|a| a.stem.starts_with(stem))
         .collect();

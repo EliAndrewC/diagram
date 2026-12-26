@@ -50,7 +50,20 @@ fn a_source_store_merges_into_the_root() {
         &base.join("q").to_string_lossy(),
         &base.join("m").to_string_lossy(),
     ]));
-    assert_eq!(r.code, 0);
+    // the rest are merged, and each record that cannot be is named with its reason
+    assert_eq!(r.code, 3);
+    assert!(
+        r.stderr
+            .contains("bad.json: not merged - its `answered` is no list in the source tree"),
+        "{}",
+        r.stderr
+    );
+    assert!(
+        r.stderr
+            .contains("broken.json: not merged - it is no JSON object in the root"),
+        "{}",
+        r.stderr
+    );
     let read = |n: &str| {
         serde_json::from_str::<Value>(&std::fs::read_to_string(m.join(n)).unwrap()).unwrap()
     };
@@ -65,11 +78,8 @@ fn a_source_store_merges_into_the_root() {
     assert_eq!(read("numbers.json")["utc"], 5);
     assert_eq!(read("kinds.json")["utc"], "1");
     assert_eq!(read("new.json"), json!({"unit": "a", "answered": []}));
-    assert_eq!(std::fs::read_to_string(m.join("bad.json.tmp")).unwrap(), "");
-    assert_eq!(
-        std::fs::read_to_string(m.join("broken.json.tmp")).unwrap(),
-        ""
-    );
+    assert_eq!(read("bad.json"), json!({"answered": ["y"]}));
+    assert!(!m.join("bad.json.tmp").exists());
     assert!(std::fs::read_to_string(m.join("newer.json"))
         .unwrap()
         .starts_with("{\n  \"unit\""));

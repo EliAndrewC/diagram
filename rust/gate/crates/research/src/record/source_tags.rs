@@ -23,7 +23,7 @@ pub const FACETS: [&str; 3] = ["period", "region", "kind"];
 pub static MARKER: LazyLock<Regex> = LazyLock::new(|| re(r"\n?<!-- tags: (.*?) -->[ \t]*"));
 // A section id's prefix, so no section heading can collide with a registry key in the one-page record.
 pub const SECTION_PREFIX: &str = "works-";
-static ID: LazyLock<Regex> = LazyLock::new(|| re(r"^[a-z0-9][a-z0-9-]*\n?\z"));
+static ID: LazyLock<Regex> = LazyLock::new(|| re(r"^[a-z0-9][a-z0-9-]*\z"));
 // The markers of the vocabulary block derived into the `source-applicability` contract.
 pub const CONTRACT_OPEN: &str = "<!-- source-tags: DERIVED by make source-tags-contract from research/source-tags.json - edit the vocabulary, never here -->";
 pub const CONTRACT_CLOSE: &str = "<!-- /source-tags -->";

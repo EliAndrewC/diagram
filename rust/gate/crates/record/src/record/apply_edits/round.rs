@@ -22,7 +22,7 @@ use crate::record::{modals, owed, units};
 use crate::Reply;
 
 // What a round read before its blocks were applied.
-struct Round {
+pub(super) struct Round {
     // The repository's reads that every listing of the round shares.
     delta: Delta,
     checks: Vec<String>,
@@ -42,7 +42,7 @@ struct Round {
     // holds every fingerprint between the two passes: a unit whose `mid` equals its last fingerprint was moved by wording
     // alone.
     factual: HashSet<usize>,
-    mid: Option<BTreeMap<String, String>>,
+    pub(super) mid: Option<BTreeMap<String, String>>,
     // Every EDIT it applies only swaps punctuation variants, so a quotation it moved has kept its words, and a quote-check
     // unit answered before it settles too.
     variants: bool,
@@ -129,7 +129,7 @@ fn quote_notes(
 }
 
 impl Round {
-    fn read(
+    pub(super) fn read(
         root: &Path,
         report: &str,
         found: &[Block],
@@ -275,7 +275,7 @@ impl Round {
     // Each owed unit the blocks alone moved, settled with its answer or left for `make record-checked` to record. A
     // record-format unit whose prepass raises a new word stays owed.
     // PROCESS: RECORD_CHECKS_OWED_BY_WORDS.own_edits_settle
-    fn settle(&mut self, root: &Rooted) -> Result<Vec<String>, String> {
+    pub(super) fn settle(&mut self, root: &Rooted) -> Result<Vec<String>, String> {
         let all: Vec<String> = self.checks.iter().chain(&self.earlier).cloned().collect();
         let after = if self.wide {
             every_fingerprint(&mut self.delta)?
@@ -375,12 +375,28 @@ pub(super) fn named(e: &str) -> String {
     }
 }
 
+// The reading between a mixed round's two passes, as `mid` holds it. One that failed is said and holds no unit, so none counts as
+// moved by wording alone: `None` is a round of one pass, where every unit does.
+pub(super) fn between(
+    read: Result<BTreeMap<String, String>, String>,
+    said: &mut String,
+) -> Option<BTreeMap<String, String>> {
+    Some(read.unwrap_or_else(|e| {
+        let _ = writeln!(
+            said,
+            "apply-edits: could not read the units between the round's wording and factual EDITs ({}) - other checks' units they moved stay owed",
+            named(&e)
+        );
+        BTreeMap::new()
+    }))
+}
+
 // The blocks applied for a round, in one pass. A round with both wording and factual EDITs takes two: the wording ones and the
 // GLOSSARY blocks, then every fingerprint read into `mid`, then the factual ones.
 fn apply_round(
     root: &Rooted,
     found: &[Block],
-    (skip, refused): (&HashSet<usize>, &BTreeMap<usize, String>),
+    (skip, asked, refused): (&HashSet<usize>, &HashSet<usize>, &BTreeMap<usize, String>),
     rnd: Option<&mut Round>,
     (dry, form): (bool, bool),
     said: &mut String,
@@ -389,7 +405,7 @@ fn apply_round(
         return apply(
             root,
             found,
-            (skip, refused, &HashSet::new()),
+            (skip, asked, refused, &HashSet::new()),
             dry,
             form,
             said,
@@ -400,9 +416,24 @@ fn apply_round(
         .map(super::Block::n)
         .filter(|n| !r.factual.contains(n))
         .collect();
-    let a = apply(root, found, (skip, refused, &r.factual), dry, form, said)?;
-    r.mid = every_fingerprint(&mut r.delta).ok();
-    let b = apply(root, found, (skip, refused, &wording), dry, form, said)?;
+    let a = apply(
+        root,
+        found,
+        (skip, asked, refused, &r.factual),
+        dry,
+        form,
+        said,
+    )?;
+    let read = every_fingerprint(&mut r.delta);
+    r.mid = between(read, said);
+    let b = apply(
+        root,
+        found,
+        (skip, asked, refused, &wording),
+        dry,
+        form,
+        said,
+    )?;
     Ok(a.plus(&b))
 }
 
@@ -412,7 +443,7 @@ pub(super) fn run(
     root: &Rooted,
     report: &str,
     found: &[Block],
-    skip: &HashSet<usize>,
+    (skip, asked): (&HashSet<usize>, &HashSet<usize>),
     dry: bool,
     form: bool,
 ) -> Reply {
@@ -437,7 +468,7 @@ pub(super) fn run(
         apply(
             root,
             found,
-            (skip, &refused, &HashSet::new()),
+            (skip, asked, &refused, &HashSet::new()),
             dry,
             form,
             &mut said,
@@ -461,7 +492,7 @@ pub(super) fn run(
         let tally = apply_round(
             root,
             found,
-            (skip, &refused),
+            (skip, asked, &refused),
             rnd.as_mut(),
             (dry, form),
             &mut said,

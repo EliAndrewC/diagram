@@ -16,7 +16,7 @@ pub static REFERENCE: LazyLock<Regex> =
 // A note in a notes fragment: a key, no number, no back link.
 pub static NOTE: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?s)<li data-note="([^"]*)">(.*?)</li>"#));
-static KEY: LazyLock<Regex> = LazyLock::new(|| re(r"^[a-z0-9][a-z0-9-]*\n?\z"));
+static KEY: LazyLock<Regex> = LazyLock::new(|| re(r"^[a-z0-9][a-z0-9-]*\z"));
 
 // A page's notes, (key, body), in the order they are defined.
 pub type Notes = Vec<(String, String)>;

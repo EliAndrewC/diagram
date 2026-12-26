@@ -619,7 +619,8 @@ fn check(root: &Path) -> Vec<String> {
             .collect();
         running
             .into_iter()
-            .flat_map(|t| t.join().unwrap_or_default())
+            // a thread that panicked fails the check, since the files it held would go unread
+            .flat_map(|t| t.join().unwrap_or_else(|e| std::panic::resume_unwind(e)))
             .collect()
     })
 }

@@ -15,6 +15,7 @@ const CASES: &[(&str, Option<&str>, [&str; 3])] = &[
     ("contents.json", Some("{\"sections\": [{\"id\": \"a\", \"title\": \"T\", \"takes\": [{\"level\": \"detail\"}]}, {\"id\": \"a\", \"title\": \"T\", \"takes\": [{\"level\": \"detail\"}]}]}"), ["ok", "ContentsError: contents.json section `a`: the id is used twice", "ok:"]),
     ("contents.json", Some("{\"sections\": [{\"id\": \"a\", \"takes\": [{\"level\": \"detail\"}]}]}"), ["ok", "ContentsError: contents.json section `a`: no `title`", "ok:"]),
     ("contents.json", Some("{\"sections\": [{\"id\": \"A\", \"title\": \"T\"}]}"), ["ok", "ContentsError: contents.json: a section is an object with a lower-case `id`", "ok:"]),
+    ("contents.json", Some("{\"sections\": [{\"id\": \"a\\n\", \"title\": \"T\"}]}"), ["ok", "ContentsError: contents.json: a section is an object with a lower-case `id`", "ok:"]),
     ("contents.json", Some("{\"sections\": [\"x\"]}"), ["ok", "ContentsError: contents.json: a section is an object with a lower-case `id`", "ok:"]),
     ("contents.json", Some("{\"sections\": [{\"id\": \"a\", \"title\": \"T\"}]}"), ["ok", "ContentsError: contents.json section `a`: takes nothing and holds nothing", "ok:"]),
     ("contents.json", Some("{\"sections\": [{\"id\": \"a\", \"title\": \"T\", \"takes\": [{\"hue\": \"x\"}]}]}"), ["ok", "ContentsError: contents.json section `a`: `hue` - a clause tests only primary, subject, setting, level", "ok:"]),

@@ -156,6 +156,7 @@ fn each_refusal_writes_nothing() {
     };
     refused(&["Bad_Slug"], &a, "slug 'Bad_Slug' is not lower-case kebab");
     refused(&["a--b"], &a, "is not lower-case kebab");
+    refused(&["a-b\n"], &a, "is not lower-case kebab");
     refused(&[], &a, "give exactly one of a slug");
     refused(
         &["x", "--renumber", "specs/open/features/100-one"],
@@ -177,8 +178,6 @@ fn each_refusal_writes_nothing() {
         "invalid float value: 'soon'",
     );
     refused(&["--bogus", "x"], &a, "unrecognized arguments: --bogus");
-    // one newline at the end of the slug passes the house-style test
-    assert_eq!(ask(&["--dry-run", "nl\n"], &a).code, 0);
     // the lock held by another open file: refused after the timeout, naming it
     let lock =
         l7r_gate_core::record::repo::flock_within(&m.join(".tooling/feature-numbers.lock"), 1.0)

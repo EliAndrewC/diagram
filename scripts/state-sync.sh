@@ -86,9 +86,10 @@ if [ -n "$DETACH" ]; then
 fi
 
 T0=${EPOCHREALTIME/,/.}
-BYTES=0; ANSWERS=0; LINES=0; RECORDS=0
+BYTES=0; ANSWERS=0; LINES=0; RECORDS=0; UNMERGED=""
 finish() { # <outcome> [exit]: the run's one line and its log line; its `tree` field is the coordinator's tree, the branch a push writes, `branch` the one
   # this run acted on (a line before 476 T90 calls the first `clone`; no reader names either field - the audit reads action, outcome and counts)
+  set -- "$1$UNMERGED" "${2:-0}"
   local s; s=$(awk -v a="$T0" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { printf "%.1f", b - a }')
   rm -rf "$STAGE"
   printf '{"utc": "%s", "action": "%s", "tree": "%s", "branch": "%s", "outcome": "%s", "s": %s, "bytes": %s, "answers": %s, "lines": %s, "records": %s}\n' \
@@ -125,7 +126,12 @@ merge_in() { # <ref>: that commit's answers and logs merged into the common dire
   TMP=$(mktemp -d); mkdir "$TMP/.git"
   g archive "$1" 2>"$ERR" | tar -x -C "$TMP/.git" || return 1
   before=$(find "$C/record-checks" -name '*.json' 2>/dev/null | wc -l)
-  "$HERE/gates/l7r-gate.sh" record merge-answers "$TMP" "$OWNER" 2>"$ERR" || return 1
+  "$HERE/gates/l7r-gate.sh" record merge-answers "$TMP" "$OWNER" 2>"$ERR"
+  case $? in
+    0) ;;
+    3) UNMERGED="; answers NOT merged: $(why)" ;;  # the rest are in, and one broken record must not stop every later push
+    *) return 1 ;;
+  esac
   ANSWERS=$(( ANSWERS + $(find "$C/record-checks" -name '*.json' 2>/dev/null | wc -l) - before ))
   mkdir -p "$C/l7r-events"
   for seg in "$TMP"/.git/l7r-events/*/; do

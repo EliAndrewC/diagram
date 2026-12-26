@@ -50,8 +50,9 @@ fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// One newline at the end of a name is allowed, and only ASCII digits make a number.
-static SLUG: LazyLock<Regex> = LazyLock::new(|| re(r"^[a-z0-9]+(?:-[a-z0-9]+)*\n?\z"));
+// A slug names the directory made, so nothing may follow it, a final newline included.
+static SLUG: LazyLock<Regex> = LazyLock::new(|| re(r"^[a-z0-9]+(?:-[a-z0-9]+)*\z"));
+// One newline at the end of a name already on disk is allowed, and only ASCII digits make a number.
 static NUMBERED: LazyLock<Regex> = LazyLock::new(|| re(r"^([0-9]{3,})-(.+)\n?\z"));
 const LEDGER_NAME: &str = "feature-numbers.jsonl";
 const LOCK_NAME: &str = "feature-numbers.lock";

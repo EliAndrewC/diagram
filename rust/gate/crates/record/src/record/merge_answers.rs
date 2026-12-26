@@ -6,6 +6,9 @@
 //
 // Values are compared in the order the `jq` program gives them, which ranks every type, so that a record with a malformed field
 // still has a place.
+//
+// A record that cannot be merged is named on stderr with its reason, the rest are merged and the command exits 3, so that a caller
+// may go on with what was merged and say what was not. A file that cannot be read or written exits 1.
 
 use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
@@ -119,25 +122,38 @@ fn store_files(store: &Path) -> Vec<PathBuf> {
     files
 }
 
-// One source file copied or merged. A merged record is written beside the target and renamed over it, so that no reader meets
-// half a record. Where either record cannot be merged (it is no object, or its `answered` is no list), the target stays as it was
-// and an empty `<target>.tmp` is left beside it.
-fn merge_one(source: &Path, target: &Path) -> std::io::Result<()> {
+// Why a record cannot be merged, naming the tree to mend it in, or nothing where it can.
+fn unmergeable(rec: Option<&Map<String, Value>>, tree: &str) -> Option<String> {
+    match rec {
+        None => Some(format!("it is no JSON object in {tree}")),
+        Some(m) if alternative_list(m).is_none() => {
+            Some(format!("its `answered` is no list in {tree}"))
+        }
+        Some(_) => None,
+    }
+}
+
+// One source file copied or merged, and why where it could not be merged, the target then left as it was. A merged record is
+// written beside the target and renamed over it, so that no reader meets half a record.
+fn merge_one(source: &Path, target: &Path) -> std::io::Result<Option<String>> {
     if !target.is_file() {
         std::fs::copy(source, target)?;
-        return Ok(());
+        return Ok(None);
     }
     let tmp = PathBuf::from(format!("{}.tmp", target.display()));
-    let parsed = read_map(target)
-        .zip(read_map(source))
-        .and_then(|(m, q)| merged(&m, &q));
+    let (mine, theirs) = (read_map(target), read_map(source));
+    let parsed = mine
+        .as_ref()
+        .zip(theirs.as_ref())
+        .and_then(|(m, q)| merged(m, q));
     let Some(out) = parsed else {
-        std::fs::write(&tmp, "")?;
-        return Ok(());
+        return Ok(unmergeable(mine.as_ref(), "the root")
+            .or_else(|| unmergeable(theirs.as_ref(), "the source tree")));
     };
     let body = pyjson::dumps(&Value::Object(out), Some(2), false) + "\n";
     std::fs::write(&tmp, body)?;
-    std::fs::rename(&tmp, target)
+    std::fs::rename(&tmp, target)?;
+    Ok(None)
 }
 
 // Merge every record of the source tree's store into `root`'s.
@@ -165,19 +181,30 @@ pub(super) fn cli(args: &[String]) -> Reply {
             code: 1,
         };
     }
-    let failed: Vec<String> = store_files(&from)
-        .iter()
-        .filter_map(|f| {
-            let name = f.file_name()?;
-            merge_one(f, &to.join(name))
-                .err()
-                .map(|e| format!("merge-answers: {}: {e}\n", name.to_string_lossy()))
-        })
-        .collect();
+    let mut code = 0;
+    let mut said = String::new();
+    for file in store_files(&from) {
+        let name = file
+            .file_name()
+            .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+        match merge_one(&file, &to.join(&name)) {
+            Ok(None) => {}
+            Ok(Some(why)) => {
+                said += &format!(
+                    "merge-answers: {name}: not merged - {why}, and the root's stands; mend or delete it there\n"
+                );
+                code = if code == 1 { 1 } else { 3 };
+            }
+            Err(e) => {
+                said += &format!("merge-answers: {name}: {e}\n");
+                code = 1;
+            }
+        }
+    }
     Reply {
         stdout: String::new(),
-        stderr: failed.concat(),
-        code: i32::from(!failed.is_empty()),
+        stderr: said,
+        code,
     }
 }
 

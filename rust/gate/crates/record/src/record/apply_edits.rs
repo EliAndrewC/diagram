@@ -463,6 +463,7 @@ pub fn cli_in(args: &[String], cwd: &Rooted) -> Reply {
     // a re-run's wording EDITs on text answered before are listed, not applied, unless `--rerun-ok` gives a reason
     // (`rerun.rs`)
     let held = rerun::held(&root, &report, &found, &skip);
+    let asked = skip.clone();
     let said = if dry {
         String::new()
     } else {
@@ -477,7 +478,7 @@ pub fn cli_in(args: &[String], cwd: &Rooted) -> Reply {
             }
         }
     };
-    let mut out = round::run(&root, &report, &found, &skip, dry, form);
+    let mut out = round::run(&root, &report, &found, (&skip, &asked), dry, form);
     out.stdout = said + &out.stdout;
     out
 }
@@ -504,12 +505,20 @@ impl Tally {
     }
 }
 
+// The blocks `apply` leaves out: those skipped, those of them `--skip` named, those refused with why, and those of the other pass.
+type Passed<'a> = (
+    &'a HashSet<usize>,
+    &'a HashSet<usize>,
+    &'a BTreeMap<usize, String>,
+    &'a HashSet<usize>,
+);
+
 // Every block applied, skipped or refused, each reported on its own line. Those in `held` belong to the round's other pass and
-// are passed over.
+// are passed over. Of those in `skip`, `asked` holds the ones `--skip` named; the rest a re-run's hold put there.
 fn apply(
     root: &Path,
     found: &[Block],
-    (skip, refused, held): (&HashSet<usize>, &BTreeMap<usize, String>, &HashSet<usize>),
+    (skip, asked, refused, held): Passed,
     dry: bool,
     form: bool,
     said: &mut String,
@@ -522,7 +531,12 @@ fn apply(
             continue;
         }
         if skip.contains(&b.n()) {
-            let _ = writeln!(said, "  {}. skipped (--skip)", b.n());
+            let why = if asked.contains(&b.n()) {
+                "skipped (--skip)"
+            } else {
+                "held - a re-run's EDIT on text answered before, listed and not applied"
+            };
+            let _ = writeln!(said, "  {}. {why}", b.n());
             continue;
         }
         let (word, what) = match b {

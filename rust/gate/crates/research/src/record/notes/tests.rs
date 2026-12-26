@@ -33,7 +33,7 @@ fn references_are_numbered_in_page_order() {
         render_note(&placed[0], "p.html"),
         "<li id=\"fn-1\">B <a class=\"fnback\" href=\"p.html#fnref-1\">back</a></li>"
     );
-    assert!(is_key("a-1\n") && !is_key("A"));
+    assert!(is_key("a-1") && !is_key("a-1\n") && !is_key("A"));
 }
 
 #[test]
