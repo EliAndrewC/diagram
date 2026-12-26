@@ -1,6 +1,6 @@
 // The wait a builder writes in its own task's file, over the file `staging` holds.
 
-use l7r_gate_core::ci::fixtures::tasks_as_lines;
+use l7r_gate_core::ci::fixtures::task_files;
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{asked, with, written};
@@ -39,8 +39,8 @@ fn the_wait_is_written_in_the_file_staging_holds() {
     let (_dir, root) = layout_world("queue-waits-on");
     let p = crate::builder_tree::pool(&root).unwrap();
     let was = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
-    let more = format!("{was}- [ ] T10 the first\n- [ ] T12 a line alone\n");
-    tasks_as_lines(&root.join("specs/open/features/9001-x"), &more);
+    let more = format!("{was}- [ ] T10 the first\n- [x] T12 landed\n");
+    task_files(&root.join("specs/open/features/9001-x"), &more);
     let at = "specs/open/features/9001-x/tasks/F9001.T11.md";
     let own = "---\nid: F9001.T11\ntitle: the second\ntype: Lane\n---\n\nWhy.\n";
     put(&root, at, own);
@@ -63,7 +63,7 @@ fn the_wait_is_written_in_the_file_staging_holds() {
     let refused = |key: &str, on: &str| ask(key, on).unwrap_err();
     assert!(refused("9001", "T99").contains("T99 has no box"));
     assert!(ask("8999", "T10").is_err());
-    // a task that is a line of tasks.md has no file to write in
+    // a finished task has no open file to write in
     let line = written(&p, ("9001", &tasks(&["T12"])), "T10", "HEAD").unwrap_err();
     assert!(line.contains("T12 has no open file of its own"), "{line}");
     // the clone holds the feature, the revision asked does not

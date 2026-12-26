@@ -7,6 +7,7 @@
 # call site exists and not that it fires.
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
+source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/review-round-hooks.sh"
 GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
@@ -283,7 +284,7 @@ out=$(agent spec-fidelity 'MODE 2 of specs/open/features/301-fixture REVIEW_ROUN
 # GUARD_EDIT_OK: feature 449 T045 - moved from tests/tooling/test_plan_round_cap.py, driving the real hm_arbiter.py and plan_gate.py
 echo "11. a plan review's third round on one task waits for the round arbiter"
 PC="$T/plan-clone"; mkdir -p "$PC/specs/open/features/385-x" "$PC/.tooling"; git -C "$PC" init -q 2>/dev/null
-printf -- '- [ ] T14 the work\n' > "$PC/specs/open/features/385-x/tasks.md"
+printf -- '- [ ] T14 the work\n' > "$PC/specs/open/features/385-x/tasks.md" && task_files "$PC/specs/open/features/385-x"
 printf '{"feature_directory": "specs/open/features/385-x"}' > "$PC/.tooling/feature.json"
 mkdir -p "$PC/.git/l7r-plan-reviews"
 planned() { jq -nc '{"block_reviews": [range($ARGS.positional[0]|tonumber) | {"verdict": "BLOCKED", "blocks": ["### T14 Decisions"]}]}' --args -- "$1" > "$PC/.git/l7r-plan-reviews/385-x.json"; }
@@ -306,8 +307,8 @@ echo "12. a section review's two BLOCKED verdicts, recorded by the plan tool, ho
 GATE="$HERE/../../scripts/gates/l7r-gate.sh"
 SC="$T/section-clone"; mkdir -p "$SC/specs/open/features/386-y" "$SC/specs/open/features/387-z" "$SC/.tooling"; git -C "$SC" init -q 2>/dev/null
 printf '# plan\n\n## T14 the toe\n\n- the wet toe on the fan (GUESS)\n\n## T15 the wells\n\n- a well\n' > "$SC/specs/open/features/386-y/plan.md"
-printf -- '- [ ] T14 the toe\n- [ ] T15 the wells\n' > "$SC/specs/open/features/386-y/tasks.md"
-printf -- '- [ ] T01 elsewhere\n' > "$SC/specs/open/features/387-z/tasks.md"
+printf -- '- [ ] T14 the toe\n- [ ] T15 the wells\n' > "$SC/specs/open/features/386-y/tasks.md" && task_files "$SC/specs/open/features/386-y"
+printf -- '- [ ] T01 elsewhere\n' > "$SC/specs/open/features/387-z/tasks.md" && task_files "$SC/specs/open/features/387-z"
 printf '{"feature_directory": "specs/open/features/386-y"}' > "$SC/.tooling/feature.json"
 printf '{"feature": "386-y", "task": "T14"}' > "$SC/.git/active-task"
 SECTION="MODE 4: PLAN REVIEW of one task's section - feature 386-y, task T14 (a decision preflight, feature 375 FR-003a), on its bundle: read $T/plan-386-y-T14/MANIFEST.md and the files beside it, and nothing in the repository."

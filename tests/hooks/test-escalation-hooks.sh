@@ -6,6 +6,7 @@
 # not that it fires.
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
+source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/escalation-hooks.sh"
 GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
@@ -477,7 +478,7 @@ LANDING_OK: the runner goes on from it" || rc=$?
 echo "18b. a task HELD FOR THE GM whose waits have landed is named to the session once (501 T17: 495 T43, two days untold)"
 # GUARD_EDIT_OK: feature 501 T17 - new cases for the ready-for-the-GM rule
 mkdir -p "$FIX/specs/open/features/495-x"
-printf -- '- [x] T42 the lists\n- [ ] T43 (waits: T42 lands) HELD FOR THE GM: his review of the lists\n' > "$FIX/specs/open/features/495-x/tasks.md"
+printf -- '- [x] T42 the lists\n- [ ] T43 (waits: T42 lands) HELD FOR THE GM: his review of the lists\n' > "$FIX/specs/open/features/495-x/tasks.md" && task_files "$FIX/specs/open/features/495-x"
 printf '%s\n' '{"kind": "question", "status": "kept", "question": "the question lists are ready for his review (495 T43)", "source": "x"}' > "$FIX/specs/open/features/495-x/gm-review.jsonl"
 : > "$TR"
 rc=0; final_stop "Landed 495 T42." || rc=$?
@@ -505,14 +506,14 @@ make task-add TITLE="$(cat /j/t.txt)"
 two words' ] && ok "make owe hands on WHAT= as written" || no "make owe lost WHAT=" "$out"
 gitc() { git -C "$FIX" -c user.name=t -c user.email=t@t "$@"; }
 mkdir -p "$FIX/docs/settings" "$FIX/specs/open/features/494-x"; echo '{"hand-in-base": {"state": "staged"}}' > "$FIX/docs/settings/switches.json"
-echo "- [ ] T01 one" > "$FIX/specs/open/features/494-x/tasks.md"; gitc add docs specs; gitc commit -qm "base"; gitc branch staging
+echo "- [ ] T01 one" > "$FIX/specs/open/features/494-x/tasks.md" && task_files "$FIX/specs/open/features/494-x"; gitc add docs specs; gitc commit -qm "base"; gitc branch staging
 : > "$TR"; turn_starts "1970-01-12T13:46:41.000Z"
 rc=0; final_stop "Done." || rc=$?
 [ "$rc" -eq 0 ] && ok "a tree whose filings staging holds passes" || no "a filed tree was held" "(rc=$rc) $(cat "$HOOK_ERR")"
-for i in 2 3 4; do echo "- [ ] T0$i more" >> "$FIX/specs/open/features/494-x/tasks.md"; gitc commit -qam "494 T0$i: its line"; done
+for i in 2 3 4; do echo "- [ ] T0$i more" >> "$FIX/specs/open/features/494-x/tasks.md" && task_files "$FIX/specs/open/features/494-x" add; gitc add specs; gitc commit -qam "494 T0$i: its line"; done
 rc=0; final_stop "Done." || rc=$?
 [ "$rc" -eq 2 ] && grep -q "FILINGS NOT FILED" "$HOOK_ERR" && grep -q "make file-staged COMMITTED=1" "$HOOK_ERR" && ok "commits staging lacks hold the Stop, the filing named" || no "unfiled commits passed" "(rc=$rc) $(cat "$HOOK_ERR")"
-echo "- [ ] T05 more" >> "$FIX/specs/open/features/494-x/tasks.md"
+echo "a note" >> "$FIX/specs/open/features/494-x/tasks/F494.T04.md"
 rc=0; final_stop "Done." || rc=$?
 [ "$rc" -eq 2 ] && grep -qF 'make file-staged MSG="<subject>"' "$HOOK_ERR" && ok "...and a kept file's edit" || no "an unfiled edit passed" "(rc=$rc) $(cat "$HOOK_ERR")"
 rc=0; listed_stop "Done." '[{"id":"b1","type":"shell","command":"make file-staged MSG=x"}]' || rc=$?
@@ -522,7 +523,7 @@ owe_cmd stop-pass "$FIX" unfiled "the GM reads it first" > /dev/null
 rc=0; final_stop "Done." || rc=$?
 [ "$rc" -eq 0 ] && ok "make stop-pass RULE=unfiled passes the filings it named" || no "the unfiled pass" "(rc=$rc) $(cat "$HOOK_ERR")"
 # GUARD_EDIT_OK: feature 499 T82 - a tree left behind staging by an uncommitted file of its own, the file and its filing named
-gitc commit -qam "494 T05: its line"; H=$(gitc rev-parse HEAD); B=$(gitc rev-parse staging)
+gitc commit -qam "494 T04: a note"; H=$(gitc rev-parse HEAD); B=$(gitc rev-parse staging)
 gitc checkout -q --detach "$B"; echo x > "$FIX/other.md"; gitc add other.md; gitc commit -qm "another hand-in"; gitc cherry-pick "$B..$H" >/dev/null
 mkdir -p "$FIX/specs/open/features/500-y"; echo "a note" > "$FIX/specs/open/features/500-y/notes.txt"; gitc add specs; gitc commit -qm "a note"
 gitc branch -f staging HEAD; gitc checkout -q --detach "$H"; mkdir -p "$FIX/specs/open/features/500-y"; echo "a note" > "$FIX/specs/open/features/500-y/notes.txt"

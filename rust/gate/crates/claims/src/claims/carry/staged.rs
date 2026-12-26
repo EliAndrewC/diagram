@@ -20,10 +20,8 @@ pub(super) fn carried(d: &Path) -> (String, String) {
     };
     let name = l7r_records::features::spec_dir::name(d);
     let files = l7r_records::features::task_view::of_named(d, STAGING, &name);
-    let tasks = l7r_records::features::tasks::joined(
-        &read(l7r_records::features::tasks::OPEN).unwrap_or_default(),
-        &l7r_records::features::task_view::lines(&files, true),
-    );
+    let list = read(l7r_records::features::tasks::OPEN).unwrap_or_default();
+    let tasks = l7r_records::features::task_view::added("tasks.md", list, &files);
     (tasks, read(super::RECORD).unwrap_or_default())
 }
 

@@ -402,7 +402,7 @@ impl Land {
         held: &super::named::Held,
     ) -> Result<Vec<String>, String> {
         let (d, tasks) = (g.d.as_path(), g.tasks.as_slice());
-        let text = super::tasks_read(d)?;
+        let text = l7r_records::features::tasks::open_text(d)?;
         // the feature's whole plan, read once for all its tasks and only where one is asked of its files
         let plan = std::cell::OnceCell::new();
         let mut by_why: Vec<(String, Vec<String>)> = Vec::new();
@@ -684,12 +684,13 @@ fn every_row_said(out: &str) -> String {
     rows.into_iter().map(strip).collect::<Vec<_>>().join(" | ")
 }
 
-// The stage a phase task names (`phase: <stage>` in its lines), or None. Only feature 444 has phase tasks.
+// The stage a phase task names (`phase: <stage>` in its lines or its own file), or None. Only feature 444 has phase tasks.
 fn phase_of(d: &Path, text: &str, task: &str) -> Option<String> {
     if !name_of(d).starts_with("444-") {
         return None;
     }
-    let block = task_block(text, task);
+    let own = l7r_records::features::task_view::own_text(d, task);
+    let block = task_block(text, task) + &own;
     PHASE
         .captures(&block)
         .ok()

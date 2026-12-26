@@ -1,11 +1,10 @@
-// Tests of `l7r-gate task-tag`: a tag written into an open box, blocking first; an already tagged box left alone; an ask for a
+// Tests of `l7r-gate task-tag`: a tag written into an open task's header; an already tagged one left alone; an ask for a
 // ticked, a missing or an unknown one refused with nothing written.
 
+use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_core::ci::fixtures::task_files;
-use l7r_gate_core::ci::fixtures::tasks_as_lines;
-use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::{cli_with, with_tag};
+use super::cli_with;
 use crate::held::repo;
 use crate::tests::{env_of, root_of};
 
@@ -17,96 +16,31 @@ fn ask(root: &std::path::Path, a: &[&str]) -> crate::Reply {
     cli_with(&words(a), root, &env_of(&[]))
 }
 
-// The tag goes among the box's leading tags, `[blocking]` right after the id and `[bugfix]` after a leading `[blocking]`, so that
-// the policy's own readers take it; the rest of the line and the file are kept.
-#[test]
-fn a_tag_goes_in_after_the_id_blocking_first() {
-    let text = "# Tasks\n\n- [ ] T05 [perf] a slow thing\n      research: rendering\n- [ ] T06 plain\n- [ ] T07 [blocking] urgent\n";
-    let out = with_tag(text, "T05", "[blocking]").unwrap().unwrap();
-    assert_eq!(
-        out,
-        text.replace("- [ ] T05 [perf]", "- [ ] T05 [blocking] [perf]")
-    );
-    let out = with_tag(text, "T06", "[bugfix]").unwrap().unwrap();
-    assert!(out.contains("- [ ] T06 [bugfix] plain\n"));
-    let out = with_tag(text, "T07", "[bugfix]").unwrap().unwrap();
-    assert!(out.contains("- [ ] T07 [blocking] [bugfix] urgent\n"));
-    let line = |o: &str, id: &str| {
-        o.lines()
-            .find(|l| l.starts_with(&format!("- [ ] {id} ")))
-            .unwrap()
-            .split_once(&format!("{id} "))
-            .unwrap()
-            .1
-            .to_owned()
-    };
-    let out = with_tag(text, "T05", "[blocking]").unwrap().unwrap();
-    assert!(l7r_queue::builder_queue::policy::blocking(&line(
-        &out, "T05"
-    )));
-    let out = with_tag(text, "T07", "[bugfix]").unwrap().unwrap();
-    assert!(l7r_queue::builder_queue::policy::bugfix(&line(&out, "T07")));
-    // already carrying it: nothing to write
-    assert_eq!(with_tag(text, "T07", "[blocking]").unwrap(), None);
-    // a box with no title takes the tag at its end
-    assert_eq!(
-        with_tag("- [ ] T08\n", "T08", "[bugfix]").unwrap().unwrap(),
-        "- [ ] T08 [bugfix]\n"
-    );
-    // a file with no newline at its end keeps none
-    assert_eq!(
-        with_tag("- [ ] T08 x", "T08", "[bugfix]").unwrap().unwrap(),
-        "- [ ] T08 [bugfix] x"
-    );
-}
-
-// A ticked box and an id with no box are refused, each naming what to run; an id that only prefixes another's (T0 of T05) is none.
-#[test]
-fn a_ticked_or_missing_box_is_refused() {
-    let text = "- [x] T01 done\n- [ ] T05 open\n- [ ] T050 longer\n";
-    let why = with_tag(text, "T01", "[blocking]").unwrap_err();
-    assert!(why.contains("ticked"), "{why}");
-    let why = with_tag(text, "T09", "[blocking]").unwrap_err();
-    assert!(why.contains("no open box"), "{why}");
-    let out = with_tag(text, "T05", "[bugfix]").unwrap().unwrap();
-    assert!(out.contains("- [ ] T050 longer\n") && out.contains("- [ ] T05 [bugfix] open\n"));
-}
-
 // The command over the fixture's feature: written and said, a second ask says nothing written, and every refusal exits 2 with the
 // file as it was.
 #[test]
-fn the_command_tags_the_box_in_the_features_tasks() {
+fn the_command_tags_the_task_in_its_file() {
     let dir = repo("tag");
     let root = root_of(&dir);
-    // the box as a line of the list, which a task that is a file has not
-    tasks_as_lines(
-        &root.join("specs/open/features/9001-x"),
-        crate::tests::TASKS,
-    );
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "the tasks as lines"]);
-    let path = root.join("specs/open/features/9001-x/tasks.md");
+    let path = root.join("specs/open/features/9001-x/tasks/F9001.T02.md");
     let was = std::fs::read_to_string(&path).unwrap();
     let said = ask(&root, &["9001", "T02", "blocking"]);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stdout.starts_with(
-            "task-tag: 9001 T02 tagged [blocking] in specs/open/features/9001-x/tasks.md"
+            "task-tag: 9001 T02 tagged [blocking] in specs/open/features/9001-x/tasks/F9001.T02.md"
         ),
         "{}",
         said.stdout
     );
     let now = std::fs::read_to_string(&path).unwrap();
-    assert_eq!(
-        now,
-        was.replace("- [ ] T02 the second", "- [ ] T02 [blocking] the second")
-    );
+    assert_eq!(now, was.replacen("\n---\n", "\nblocking: yes\n---\n", 1));
     // a bracketed tag is taken too
     let said = ask(&root, &["9001", "T02", "[bugfix]"]);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(std::fs::read_to_string(&path)
         .unwrap()
-        .contains("- [ ] T02 [blocking] [bugfix] the second\n"));
+        .contains("\nblocking: yes\nbugfix: yes\n---\n"));
     let said = ask(&root, &["9001", "T02", "bugfix"]);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
@@ -117,7 +51,7 @@ fn the_command_tags_the_box_in_the_features_tasks() {
     );
     let before = std::fs::read_to_string(&path).unwrap();
     for (a, says) in [
-        (vec!["9001", "T09", "blocking"], "ticked"),
+        (vec!["9001", "T09", "blocking"], "is finished"),
         (
             vec!["9001", "T44", "blocking"],
             "make task-add F=9001 BLOCKING=1",
@@ -134,7 +68,6 @@ fn the_command_tags_the_box_in_the_features_tasks() {
         assert!(said.stderr.contains(says), "{a:?}: {}", said.stderr);
     }
     assert_eq!(std::fs::read_to_string(&path).unwrap(), before);
-    put(&root, "specs/open/features/9001-x/tasks.md", &was);
     assert_eq!(crate::task_tag::cli(&[], &root).code, 2);
 }
 

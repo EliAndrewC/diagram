@@ -5,6 +5,7 @@
 # entry is retired (477 T633): that Stop, a bare SCHED_OK and a bare POOL_IDLE_OK pass. Red when the guard's block is removed:
 # every expect_block then finds no decision.
 set -u
+source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HOOK="$(cd "$(dirname "$0")" && pwd)/pool-idle-hooks.sh"
 pass=0 fail=0
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
@@ -17,7 +18,7 @@ git -C "$N" init -q && git -C "$N" -c user.name=t -c user.email=t@t commit -q --
 printf '.worktrees/\n' >> "$CM/info/exclude" && git -C "$N" worktree add -q --detach "$C"
 mkdir -p "$C/specs/open/features/451-x"
 export POOL_IDLE_ROOT="$C"
-printf -- '- [x] T1 landed\n- [ ] T3 open\n- [ ] T4 open\n- [ ] T5 open\n' > "$C/specs/open/features/451-x/tasks.md"
+printf -- '- [x] T1 landed\n- [ ] T3 open\n- [ ] T4 open\n- [ ] T5 open\n' > "$C/specs/open/features/451-x/tasks.md" && task_files "$C/specs/open/features/451-x"
 # an open GM question naming T3: a hold on the GM stands only while one does (468 T90)
 printf '{"kind": "question", "status": "kept", "question": "may T3 go?"}\n' > "$C/specs/open/features/451-x/gm-review.jsonl"
 

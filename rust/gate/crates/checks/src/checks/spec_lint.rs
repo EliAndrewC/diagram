@@ -538,6 +538,7 @@ fn lint_held(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
     bad.extend(check_plan_twice(spec_dir));
     bad.extend(check_plan_gutted(spec_dir));
     bad.extend(check_gm_box(spec_dir));
+    bad.extend(check_open_lines(spec_dir));
     bad
 }
 
@@ -699,7 +700,7 @@ const SC1: &str = "**SC-001** (FR-001, FR-001a) Both hold.";
 const SC2: &str = "**SC-002** (spec-wide) The gate is green.";
 const TITLED: &str = "**FR-001 A thing.** With a title in the bold span.";
 const FR1: &str = "**FR-001** A thing.";
-const TASK: &str = "- [ ] T01 do the thing (FR-001)\n";
+const TASK: &str = "- [x] T01 do the thing (FR-001)\n";
 
 // (the text replaced in GOOD, what replaces it, research.md's text, tasks.md's text, what some finding must hold, or "" for no finding).
 type Row = (
@@ -742,7 +743,7 @@ const SELFTEST: [Row; 13] = [
         TASK,
         "names no FR",
     ),
-    ("", "", "", "- [ ] T01 do the thing (FR-404)\n", "FR-404"),
+    ("", "", "", "- [x] T01 do the thing (FR-404)\n", "FR-404"),
     ("", "", "WITHDRAWN: the 22 ft figure\n", TASK, ""),
     (
         FR1,
@@ -879,6 +880,8 @@ use appended::check_appended;
 mod matched;
 pub(super) use matched::defining_lines;
 use matched::{check_orphans, defines, stretches};
+mod open_lines;
+use open_lines::check_open_lines;
 mod plan_gutted;
 use plan_gutted::check_plan_gutted;
 mod plan_twice;

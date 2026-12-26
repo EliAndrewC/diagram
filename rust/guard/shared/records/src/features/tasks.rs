@@ -1,6 +1,6 @@
-// A feature's tasks: each is a file of its own in `tasks/` (`task_file`), and `tasks.md` keeps the feature's GM review line. A task still
-// a line of `tasks.md` is read there too. The tasks ticked while a task was a line stand in `tasks-done.md` and its parts; nothing
-// moves a line there any more.
+// A feature's tasks: each is a file of its own in `tasks/` (`task_file`), and `tasks.md` keeps the feature's GM review line. The tasks
+// ticked while a task was a line stand in `tasks-done.md` and its parts, and in a closed feature's `tasks.md`; an open task's line is read
+// by nothing ([`listed_in`]).
 //
 // THE ONE READER. Every reader that needs the ticked tasks - the feature state, the next free id, the closing check, the tick's own
 // "already ticked", the research boxes, the feature report, the push's plan check, the feature-approval guard - reads both files
@@ -15,7 +15,7 @@ use fancy_regex::Regex;
 use super::lookup::{At, Which};
 use super::{re, read_text, task_view};
 
-// The open tasks' file.
+// The file of the feature's GM review line, and in a closed feature of the tasks ticked while a task was a line.
 pub const OPEN: &str = "tasks.md";
 // The directory of a feature's tasks, feature-relative: each open one's file, and the finished ones' in its `closed/`.
 pub const DIR: &str = "tasks";
@@ -160,15 +160,14 @@ pub fn joined(open: &str, done: &str) -> String {
     format!("{open}{gap}{done}")
 }
 
-// The open tasks of feature directory `d` ("" where tasks.md is not a file): the lines of tasks.md, then those of the tasks
-// that are files.
+// The open tasks of feature directory `d` as lines: its tasks.md ([`listed_in`]; "" where that is not a file), then a line for each task's file.
 //
 // # Errors
 // A tasks.md that cannot be read.
 pub fn open_text(d: &Path) -> Result<String, String> {
-    let text = text_if_file(&d.join(OPEN))?;
+    let list = text_if_file(&d.join(OPEN))?;
     Ok(joined(
-        &text,
+        &listed_in(&list),
         &task_view::lines(&task_view::of_dir(d), true),
     ))
 }
@@ -318,7 +317,7 @@ impl TextsAt {
                 first.get(&at).or_else(|| more.get(&at)).cloned().flatten()
             };
             let done = super::archive::text(&read, DONE);
-            let open = read(OPEN).unwrap_or_default();
+            let open = listed_in(&read(OPEN).unwrap_or_default());
             let open = joined(&open, &task_view::lines(&files, true));
             let done = joined(&done, &task_view::lines(&files, false));
             self.texts.insert(key, joined(&open, &done));
@@ -497,5 +496,7 @@ pub(super) fn block_end(lines: &[&str], at: usize) -> usize {
 }
 
 pub mod listed;
+mod open_lines;
+pub use open_lines::{listed_in, open_box};
 #[cfg(test)]
 mod tests;

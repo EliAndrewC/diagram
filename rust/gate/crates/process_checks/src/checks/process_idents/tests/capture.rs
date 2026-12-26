@@ -205,14 +205,7 @@ fn a_wrapped_task_line_reaches_the_bundle_whole() {
     assert!(
         !said.contains("not the task's") && !said.contains("the next task"),
         "{said}"
-    ); // a split feature's open box stands in its part under tasks/
-    put(
-        &root,
-        "specs/open/features/490-split/tasks/03-t33-to-t49.md",
-        "- [ ] T41 an open task in its part\n",
     );
-    let said = super::super::capture::sources(&root, "## Owed (2026-12-21, 490 T41)\n");
-    assert!(said.contains("- 490 T41 (specs/open/features/490-split/tasks/03-t33-to-t49.md): - [ ] T41 an open task in its part"), "{said}");
 }
 
 // Every form a history entry names a plan decision in (`243 D1, D2`, `243 D3 to D5`, `485 plan D2, D5`, `461 plan D4`,

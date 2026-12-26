@@ -73,8 +73,8 @@ pub(super) fn files(dir: &Path) -> Rc<Vec<Listed>> {
 // The text of `path`, or None where it cannot be read as text. A feature's `plan.md` is read WHOLE: where it is rolled over into `plan/`
 // parts, its head, every part's sections and its tail, as it stood unsplit (`archive::plan_parts::full_with`), each file read through the
 // hold - so every reader of the plan here reads a section wherever it stands. A writer of plan.md never writes back what it read here:
-// it edits the file holding a section (`plan_parts::files`), as the archive does. A feature's `tasks.md` is read with the
-// line of each of its tasks that is a file.
+// it edits the file holding a section (`plan_parts::files`), as the archive does. A feature's `tasks.md` is read with a
+// line for each open task's file (`task_view::added`).
 pub(super) fn read(path: &Path) -> Option<String> {
     use l7r_records::features::archive::plan_parts;
     use l7r_records::features::{lookup::is_home_dir, task_view, tasks};
@@ -94,7 +94,7 @@ pub(super) fn read(path: &Path) -> Option<String> {
             // a task that is a file of its own is read with them: its text with the plan, its line with the tasks
             let files = files(dir);
             if own == tasks::OPEN {
-                return Some(tasks::joined(&head, &task_view::lines(&files, true)));
+                return Some(task_view::added(own, head, &files));
             }
             let whole = plan_parts::SERIES.full_with(&|rel| {
                 if rel == own {

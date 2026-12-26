@@ -22,6 +22,7 @@ use super::{perf_first, task_block, Holds};
 use crate::re;
 use crate::tick::Raise;
 use crate::{common_text, now_secs, read_strict, utc_text};
+use l7r_records::features::task_view::own_text;
 
 // The tasks `T=` names: split at commas and spaces, each once, in their order.
 pub fn members(words: &str) -> Vec<String> {
@@ -99,7 +100,6 @@ pub fn start(
             Ok(String::new())
         }
     };
-    // the whole open tasks, lines and files
     read("tasks.md")?;
     // the whole plan, a rolled-over part's sections too
     read("plan.md")?;
@@ -120,7 +120,7 @@ pub fn start(
             why.push(format!("{t} is not an open task of {name}/tasks.md"));
             continue;
         }
-        let block = task_block(&text, t);
+        let block = format!("{}{}", task_block(&text, t), own_text(&d, t));
         let (phase, _) = crate::phase_sources::phase_of(&block);
         if !phase.is_empty() {
             why.push(format!("{t} is a phase task (phase: {phase}): its stage's old code is held for it alone - start it by itself, make task-start F={number} T={t}"));

@@ -1,6 +1,5 @@
 // A task id that a hand-in would put on a second task line of its feature, where its base had it on one: two writers took one id, each
-// where the other's was not yet to be seen. Asked after the ticks, which take an open copy of a ticked task out (`open_copy.rs`), of the
-// tree the commit is made of.
+// where the other's was not yet to be seen. Asked after the ticks, of the tree the commit is made of.
 
 use std::path::Path;
 

@@ -12,6 +12,7 @@
 # the handoff's Write runs through the WHOLE chain too, since it is the cap's one exit.
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
+source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
 HOOK="$HERE/context-cap-hooks.sh"
@@ -110,11 +111,11 @@ run main SendMessage "$(send 'CONTEXT_OK="one pass to write its handoff" go on')
 [ "$RC" -eq 0 ] && grep -lq 'one pass to write its handoff' "$GUARD_LOG_DIR"/* && ok "CONTEXT_OK in the summary passes, recorded" || no "the summary's escape refused" "(rc=$RC: $OUT)"
 mkdir -p "$C/specs/open/features/451-x" "$C/.tooling"
 printf '{"feature_directory": "specs/open/features/451-x"}' > "$C/.tooling/feature.json"
-printf -- '- [x] T05 a\n' > "$C/specs/open/features/451-x/tasks.md"
+printf -- '- [x] T05 a\n' > "$C/specs/open/features/451-x/tasks.md" && task_files "$C/specs/open/features/451-x"
 BRIEF="BUILDER-BRIEF 451 T05 KIND=fix JOBS=1 TREE=/pool/b1"; context 120000
 run main SendMessage "$(send 'go on')"
 [ "$RC" -eq 2 ] && seen OUT -q 'T05 has landed or is ticked' && ok "a resume of a builder whose task is ticked is refused" || no "the landed resume passed" "(rc=$RC: $OUT)"
-printf -- '- [ ] T05 a\n' > "$C/specs/open/features/451-x/tasks.md"
+printf -- '- [ ] T05 a\n' > "$C/specs/open/features/451-x/tasks.md" && task_files "$C/specs/open/features/451-x"
 run main SendMessage "$(send 'go on')"
 [ "$RC" -eq 0 ] && ok "a resume under the cap, its task open, passes" || no "an open resume refused" "(rc=$RC: $OUT)"
 meta general-purpose "a builder"; rm -f "$C/.tooling/feature.json"; BRIEF=""; context 120000

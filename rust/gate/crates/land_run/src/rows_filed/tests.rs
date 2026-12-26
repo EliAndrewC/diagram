@@ -232,8 +232,8 @@ fn a_filing_that_stops_is_said_and_staging_is_unmoved() {
         if once.replace(false) {
             put(
                 &scratch,
-                "specs/open/features/449-x/tasks.md",
-                "# Tasks\n\n- [ ] T1 one\n- [ ] T1 again\n",
+                "specs/open/features/449-x/tasks-done.md",
+                "- [x] T1 again\n",
             );
             git(&scratch, &["add", "-A"]);
             git(&scratch, &["commit", "-q", "-m", "a second T1"]);

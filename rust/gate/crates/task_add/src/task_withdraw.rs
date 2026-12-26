@@ -257,22 +257,6 @@ fn refusal(read: &Read, task: &str) -> Option<String> {
     None
 }
 
-// The tasks' text with `task`'s open box ticked and the withdrawal appended to its line.
-fn ticked(tasks: &str, task: &str, date: &str, why: &str) -> String {
-    let open = task_line(" ", task);
-    tasks
-        .split_inclusive('\n')
-        .map(|l| {
-            if open.is_match(l).unwrap_or(false) {
-                let text = l.trim_end_matches('\n');
-                format!("- [x]{} Withdrawn {date}: {why}\n", &text["- [ ]".len()..])
-            } else {
-                l.to_owned()
-            }
-        })
-        .collect()
-}
-
 // Writes who and why, a line a task, in the feature's event log (the hooks' writer gives each its time and the session's id). It
 // gives the words the last line of the output ends with: where they were written, "" where no log could be made, or, where git
 // could not name the tree, that nothing was written.
@@ -401,7 +385,6 @@ fn withdraw(
         })
         .collect();
     let date = &utc_text(now_secs())[..10];
-    let mut text = read.tasks.clone();
     // each file a stub may stand in, plan.md and its rolled-over parts, with its text and whether a stub was taken from it
     let mut plans: Vec<(PathBuf, String, bool)> = plan_parts::files(&d)
         .into_iter()
@@ -412,14 +395,16 @@ fn withdraw(
     let rel = |p: &Path| p.strip_prefix(&root).unwrap_or(p).display().to_string();
     let mut holders: Vec<PathBuf> = Vec::new();
     let files = task_view::of_dir(&d);
-    for (t, why) in &tasks {
-        text = ticked(&text, t, date, why);
-        let own = task_view::holding(&files, t).filter(|f| f.open);
-        // a task that is a file of its own is closed as a tick closes it
-        let held = own.map_or_else(
-            || d.join(l7r_records::features::tasks::OPEN),
-            |f| root.join(&f.path),
-        );
+    // each task's open file, which the refusals found, closed below as a tick closes it
+    let closing: Vec<_> = tasks
+        .iter()
+        .filter_map(|(t, why)| {
+            let file = task_view::holding(&files, t).filter(|f| f.open)?;
+            Some((file, t, why))
+        })
+        .collect();
+    for (file, t, why) in &closing {
+        let held = root.join(&file.path);
         let mut said = String::new();
         for (path, plan, changed) in &mut plans {
             if let Ok(Some(left)) = without_stub(plan, t) {
@@ -437,13 +422,10 @@ fn withdraw(
             holders.push(held);
         }
     }
-    crate::open_tasks::write(&d, crate::open_tasks::lists(&text))?;
-    for (t, why) in &tasks {
-        if let Some(file) = task_view::holding(&files, t).filter(|f| f.open) {
-            let why = why.split_whitespace().collect::<Vec<_>>().join(" ");
-            let said = format!("{date}: {why}");
-            task_view::close(&d, file, &[(task_view::WITHDRAWN, &said)])?;
-        }
+    for (file, _, why) in &closing {
+        let why = why.split_whitespace().collect::<Vec<_>>().join(" ");
+        let said = format!("{date}: {why}");
+        task_view::close(&d, file, &[(task_view::WITHDRAWN, &said)])?;
     }
     let mut changed = holders.iter().map(|h| rel(h)).collect::<Vec<_>>().join(" ");
     for (path, plan, _) in plans.iter().filter(|p| p.2) {
@@ -454,7 +436,7 @@ fn withdraw(
     let recorded = record(&root, name, &tasks, env);
     let _ = writeln!(
         out,
-        "task-withdraw: changed {changed} - nothing staged or committed{recorded}"
+        "task-withdraw: changed {changed} - the closed files staged, nothing committed{recorded}"
     );
     Ok(Ok(out))
 }

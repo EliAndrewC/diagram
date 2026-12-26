@@ -5,12 +5,9 @@
 // stops taking tasks.
 //
 // WHAT IT CARRIES, each open task once ([`gather`]), in the lane's order ([`fill::ordered`]):
-// - ITS LINE, under the successor's next id, the old reference first, `(moved from 477 T241)`, and every bare reference qualified
-//   ([`rewrite`]);
-// - ITS PLAN SECTION, renumbered and put at the end of the successor's plan.md; the old one stays as history;
-// - or, where the task is A FILE OF ITS OWN, that file whole (`tasks/F477.T241.md`), under its new id and name with its header's waits
-//   renamed and `moved-from: F477.T241` ([`rewrite::own_file`]): it holds what the line and the section do;
-// - ITS REVIEW RECORD, under the new section's digest where it matched the old one, so that the plan gate finds a matching record and the
+// - ITS FILE, whole (`tasks/F477.T241.md`), under its new id and name, with its header's waits renamed, `moved-from: F477.T241` and every
+//   bare reference qualified ([`rewrite::own_file`]);
+// - ITS REVIEW RECORD, under its text's new digest where it matched the old one, so that the plan gate finds a matching record and the
 //   move asks for no second review; its block reviews the same way;
 // - ITS RUN-LIST PLACE, HOLDS, PRIORITY AND THE GM'S MARK: every `<closing> T<n>` of `pool-hold.json`, `pool-priority.json` and
 //   `pool-named.json` renamed;
@@ -21,14 +18,13 @@
 // THE FILL ([`fill`]): the successors are filled in turn, and while tasks remain a further one is claimed by `make claim`, with a copy of
 // the first successor's request.md.
 //
-// TO THE STANDALONE TASKS (`TO=standalone`, 498 T12): a general feature's open tasks, each a file of its own, become `S<n>.md`. There is
+// TO THE STANDALONE TASKS (`TO=standalone`, 498 T12): a general feature's open tasks become `S<n>.md`. There is
 // no cap; a task that a builder's tree or a waiting hand-in holds stays ([`held`]); and the old file, with its review, is taken out, since the
 // map says where it went.
 //
 // ONE TASK (`T=<id> F=<feature|standalone> TO=<feature|standalone>`): [`one`]. The rest of its feature stays, and stays open.
 //
-// THE OLD BOX, every copy of it, is ticked `Withdrawn <date>: moved to <new>`, the form `features::withdrawn_box` reads; an old file is
-// closed with the same words. Nothing is committed: the session files the move (`make file-staged`). The tasks' files are staged, the
+// THE OLD FILE is closed, `withdrawn: <date>: moved to <new>`, whose line `features::withdrawn_box` reads. Nothing is committed: the session files the move (`make file-staged`). The tasks' files are staged, the
 // new ones and the closed, because that filing takes a new file under `specs/` only where it is staged.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -66,7 +62,7 @@ const USAGE: &str = "usage: make task-move F=<closing feature> [TO=\"<successor>
 pub const MAP: &str = "specs/task-map.tsv";
 
 // What a move is run with, apart so that a test can set it: the fill and the cap ([`TASK_FILL`] and [`TASK_CAP`] in the command), the
-// date written on the map and the old boxes, the git common directory whose `pool-hold.json` is rewritten (none: no run list or hold),
+// date written on the map and the old files, the git common directory whose `pool-hold.json` is rewritten (none: no run list or hold),
 // and how a further successor is claimed, from its slug to its new directory.
 pub struct Settings<'a> {
     pub fill: usize,
@@ -205,22 +201,6 @@ fn is_of(recorded: &str, text: &str, sha: fn(&str) -> String) -> bool {
         .any(|t| sha(t) == recorded)
 }
 
-// The plan text `p` with `add` after it, a blank line between.
-fn appended(p: &str, add: &str) -> String {
-    let sep = ["", "\n", "\n\n"][usize::from(!p.is_empty() && !p.ends_with("\n\n"))
-        + usize::from(!p.is_empty() && !p.ends_with('\n'))];
-    format!("{p}{sep}{add}")
-}
-
-// `text` with `boxes` (each a box block) put before its GM review box, or at its end.
-fn with_boxes(text: &str, boxes: &str) -> String {
-    match text.find("\n- [ ] GM review") {
-        Some(at) => format!("{}{boxes}{}", &text[..=at], &text[at + 1..]),
-        None if text.is_empty() || text.ends_with('\n') => format!("{text}{boxes}"),
-        None => format!("{text}\n{boxes}"),
-    }
-}
-
 // The files a further successor `d` starts with: the first successor's request.md with its `request/` parts, and empty tasks, plan
 // for the move to fill.
 fn started(d: &Path, first: &Path) -> Result<(), String> {
@@ -240,7 +220,7 @@ fn started(d: &Path, first: &Path) -> Result<(), String> {
     )
 }
 
-// What the move has settled before it writes: the closing feature's number, its boxes and where each goes.
+// What the move has settled before it writes: the closing feature's number, its tasks and where each goes.
 struct Settled {
     closing: String,
     found: gather::Found,
@@ -303,13 +283,6 @@ fn settle(d: &Path, to: &[PathBuf], s: &Settings) -> Result<Settled, String> {
         .map(|b| (id_key(&b.id), (closing.clone(), b.id.clone())))
         .collect();
     let home = to.first().is_some_and(|t| is_home_dir(t));
-    if home {
-        let lines = found.open.iter().filter(|b| !b.own);
-        found.refused.extend(lines.map(|b| {
-            let (file, line, id) = (&b.file, b.line, &b.id);
-            format!("{file}:{line}: {id} is a line, and only a task that is a file of its own becomes a standalone one")
-        }));
-    }
     if !found.refused.is_empty() {
         let named = found.refused.join("\n  ");
         return Err(format!(
@@ -397,7 +370,6 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
         carry_into(&m, &old, k, &mut out)?;
     }
     let copied = records::copied(d, &m.dirs, &m.moved)?;
-    ticked(d, &m.found, &m.moved, &s.date)?;
     let taken_out = s.one || to.first().is_some_and(|t| is_home_dir(t));
     closed(d, &m.found, &m.moved, (&s.date, taken_out))?;
     if taken_out {
@@ -436,13 +408,9 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
         one::settled(root, d, &m, &mut out)?;
     }
     let n = map_lines.len();
-    let staged = match m.found.open.iter().filter(|b| b.own).count() {
-        0 => "nothing staged".to_owned(),
-        n => format!("the {n} moved as files staged, old and new"),
-    };
     let _ = writeln!(
         out,
-        "task-move: {n} tasks moved, {copied} ruling and review lines copied, {repaired} open repairs renamed, {MAP} written - nothing committed, {staged}"
+        "task-move: {n} tasks moved, {copied} ruling and review lines copied, {repaired} open repairs renamed, {MAP} written - nothing committed, their files staged, old and new"
     );
     Ok(out)
 }
@@ -451,7 +419,7 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
 // header says; its name there, for [`staged`].
 fn put_file(
     dir: &Path,
-    b: &gather::Box,
+    b: &gather::Open,
     new: (&str, &str),
     m: &Settled,
     on: &[String],
@@ -479,7 +447,7 @@ fn staged(dir: &Path, names: &[String]) -> Result<(), String> {
     stage_paths(dir, &names)
 }
 
-// The `k`-th successor's share written into it - each task's box and section or its own file, its review record, its ids
+// The `k`-th successor's share written into it - each task's file, its review record, its ids
 // reserved - its lines said on `out`.
 fn carry_into(m: &Settled, old: &OldPlan, k: usize, out: &mut String) -> Result<(), String> {
     let (dir, pairs) = (&m.dirs[k], &m.taken[k]);
@@ -487,7 +455,6 @@ fn carry_into(m: &Settled, old: &OldPlan, k: usize, out: &mut String) -> Result<
         return Ok(());
     }
     let (num, closing) = (number(dir), &m.closing);
-    let (mut boxes, mut new_plan) = (String::new(), String::new());
     let (mut froms, mut files) = (Vec::new(), Vec::new());
     let feature = dir
         .file_name()
@@ -503,18 +470,11 @@ fn carry_into(m: &Settled, old: &OldPlan, k: usize, out: &mut String) -> Result<
             .open
             .iter()
             .find(|b| &b.id == o)
-            .ok_or("task-move: a gathered box went missing")?;
+            .ok_or("task-move: a gathered task went missing")?;
         let new = (num.as_str(), n.as_str());
         let from = rewrite::origin_of(b, closing);
         let on = m.crossing.get(&id_key(o)).map_or(&[][..], Vec::as_slice);
-        if b.own {
-            files.push(put_file(dir, b, new, m, on)?);
-        } else {
-            boxes += &rewrite::box_line(&b.text, o, new, closing, &m.moved, on);
-            if let Some(sec) = old.sections.get(o) {
-                new_plan += &rewrite::section(sec, o, new, &from, closing, &m.moved);
-            }
-        }
+        files.push(put_file(dir, b, new, m, on)?);
         froms.push(from);
         let _ = writeln!(
             out,
@@ -524,14 +484,6 @@ fn carry_into(m: &Settled, old: &OldPlan, k: usize, out: &mut String) -> Result<
         );
     }
     staged(dir, &files)?;
-    let tasks = std::fs::read_to_string(dir.join("tasks.md")).unwrap_or_default();
-    if !boxes.is_empty() {
-        write_file(&dir.join("tasks.md"), with_boxes(&tasks, &boxes).as_bytes())?;
-    }
-    if !new_plan.is_empty() {
-        let p = std::fs::read_to_string(dir.join("plan.md")).unwrap_or_default();
-        write_file(&dir.join("plan.md"), appended(&p, &new_plan).as_bytes())?;
-    }
     // the reviews after the sections: each is recorded under its section's digest as the successor's whole plan now reads
     let now = task_sections(&plan_parts::full(dir));
     for (pair, from) in pairs.iter().zip(&froms) {
@@ -589,44 +541,7 @@ fn reviewed(
     }
 }
 
-// Every copy of each moved box, in every file it stands in, ticked as moved.
-fn ticked(d: &Path, found: &gather::Found, moved: &Moved, date: &str) -> Result<(), String> {
-    let files: BTreeSet<&str> = found
-        .copies
-        .values()
-        .flatten()
-        .filter(|b| !b.own)
-        .map(|b| b.file.as_str())
-        .collect();
-    for file in files {
-        let path = d.join(file);
-        // a file the gather read, so one gone since (a race with a hand edit) is written back empty
-        let text = std::fs::read_to_string(&path).unwrap_or_default();
-        let new: String = text
-            .split_inclusive('\n')
-            .map(|l| {
-                let to = l7r_records::features::tasks::line_id(l)
-                    .filter(|_| l.starts_with("- [ ] "))
-                    .and_then(|id| moved.get(&id_key(id)));
-                match to {
-                    Some((f, n)) => {
-                        let body = l.trim_end_matches('\n');
-                        let end = &l[body.len()..];
-                        format!(
-                            "- [x]{} Withdrawn {date}: moved to {f} {n}{end}",
-                            &body["- [ ]".len()..]
-                        )
-                    }
-                    None => l.to_owned(),
-                }
-            })
-            .collect();
-        write_file(&path, new.as_bytes())?;
-    }
-    Ok(())
-}
-
-// Each moved task that is a file of its own closed in `d` as moved on the date `how` gives, as `make task-withdraw` closes one; or, where
+// Each moved task's file closed in `d` as moved on the date `how` gives, as `make task-withdraw` closes one; or, where
 // `how` says so, taken out, since the map says where it went.
 fn closed(
     d: &Path,
@@ -638,8 +553,8 @@ fn closed(
     let mut gone = Vec::new();
     for file in files.iter().filter(|f| f.open) {
         let id = task_view::own_id(file);
-        let own = found.open.iter().any(|b| b.own && b.id == id);
-        if let Some((f, n)) = moved.get(&id_key(id)).filter(|_| own) {
+        let taken = found.open.iter().any(|b| b.id == id);
+        if let Some((f, n)) = moved.get(&id_key(id)).filter(|_| taken) {
             if taken_out {
                 let at = task_view::on_disk(d, file);
                 std::fs::remove_file(&at).map_err(|e| format!("{}: {e}", at.display()))?;

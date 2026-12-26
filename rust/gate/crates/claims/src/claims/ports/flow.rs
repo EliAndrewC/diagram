@@ -281,7 +281,7 @@ fn a_retired_claim_found_in_step_is_no_longer_refused_at_the_push() {
 fn rebuild(root: &std::path::Path) {
     let derivation = "specs/open/features/449-x/derivations/T999-m.md";
     put(root, derivation, "# the derivation\n");
-    put(root, "specs/open/features/449-x/tasks.md", &format!("# Tasks\n\n- [ ] T999 phase: m - rebuilt\n      derivation: {derivation}\n      old-code: l7r/diagram/*.py\n"));
+    l7r_gate_core::ci::fixtures::task_files(&root.join("specs/open/features/449-x"), format!("# Tasks\n\n- [ ] T999 phase: m - rebuilt\n      derivation: {derivation}\n      old-code: l7r/diagram/*.py\n"));
     put(
         root,
         PORTS,

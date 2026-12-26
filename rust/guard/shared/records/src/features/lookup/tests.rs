@@ -112,7 +112,7 @@ fn a_branch_is_listed_once_a_reading() {
 
 // The tasks as lines: 498 open with an archive, 042 withdrawn, the two 196s, a moved task's map.
 fn lines() -> TempDir {
-    let list = "# T\n\n- [ ] T02 two\n- [ ] T06 six\n- [ ] T07 seven\n";
+    let list = "# T\n\n- [x] T02 two\n- [x] T06 six\n- [x] T07 seven\n- [ ] T08 eight\n";
     repo(
         "lines",
         &[
@@ -187,7 +187,7 @@ fn twice() -> TempDir {
             ("specs/open/standalone-tasks/S5.md", "---\n"),
             ("specs/closed/standalone-tasks/S5.md", "---\n"),
             ("specs/closed/features/042-old/spec.md", DONE_SPEC),
-            ("specs/open/features/499-dup/tasks.md", "- [ ] T04 a\n"),
+            ("specs/open/features/499-dup/tasks.md", "- [x] T04 a\n"),
             ("specs/open/features/499-dup/tasks/F499.T4.md", "---\n"),
         ],
     )
@@ -354,24 +354,24 @@ fn what_is_no_reference_of_the_kind_asked_is_said() {
 }
 
 #[test]
-fn a_task_is_found_as_a_line_of_each_list() {
+fn a_finished_task_is_found_as_a_line_of_each_list() {
     // Asserts FEATURE_NAMED_BY_NUMBER.one_lookup.
     let lines = lines();
     for (reference, at, open) in [
         (
             "F498.T06",
-            ("specs/open/features/498-tasks/tasks.md", 4, "- [ ] T06 six"),
-            true,
+            ("specs/open/features/498-tasks/tasks.md", 4, "- [x] T06 six"),
+            false,
         ),
         (
             "498 T6",
-            ("specs/open/features/498-tasks/tasks.md", 4, "- [ ] T06 six"),
-            true,
+            ("specs/open/features/498-tasks/tasks.md", 4, "- [x] T06 six"),
+            false,
         ),
         (
             "498 T02",
-            ("specs/open/features/498-tasks/tasks.md", 3, "- [ ] T02 two"),
-            true,
+            ("specs/open/features/498-tasks/tasks.md", 3, "- [x] T02 two"),
+            false,
         ),
         (
             "498 T01",
@@ -394,8 +394,8 @@ fn a_task_is_found_as_a_line_of_each_list() {
         // the old reference of a moved task
         (
             "42 T3",
-            ("specs/open/features/498-tasks/tasks.md", 4, "- [ ] T06 six"),
-            true,
+            ("specs/open/features/498-tasks/tasks.md", 4, "- [x] T06 six"),
+            false,
         ),
     ] {
         // the map writes its feature as its directory does
@@ -413,10 +413,14 @@ fn a_task_is_found_as_a_line_of_each_list() {
         both(&lines, |at| miss(task(at, "498 T07"))),
         "task F498.T07 is found twice: tasks.md line 5, tasks-done.md line 4"
     );
-    assert_eq!(
-        both(&lines, |at| miss(task(at, "F498.T99"))),
-        "no task F498.T99"
-    );
+    // an open task's line is no task
+    for id in ["T99", "T08"] {
+        let asked = format!("F498.{id}");
+        assert_eq!(
+            both(&lines, |at| miss(task(at, &asked))),
+            format!("no task {asked}")
+        );
+    }
     assert_eq!(
         both(&lines, |at| miss(task(at, "777 T1"))),
         "no feature 777"

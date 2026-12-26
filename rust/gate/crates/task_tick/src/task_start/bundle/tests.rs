@@ -3,7 +3,6 @@
 
 use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_core::ci::fixtures::task_files;
-use l7r_gate_core::ci::fixtures::tasks_as_lines;
 
 use super::super::cli_with;
 use super::members;
@@ -81,7 +80,7 @@ fn every_member_s_refusal_is_named_and_nothing_written() {
     );
     assert!(!root.join(".git/active-task").exists());
     assert!(!root.join(".git/task-starts.jsonl").exists());
-    tasks_as_lines(
+    task_files(
         &root.join("specs/open/features/9001-x"),
         "- [ ] T01 the frame\n      phase: water_frame\n- [ ] T02 other\n",
     );

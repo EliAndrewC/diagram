@@ -316,12 +316,10 @@ fn a_task_that_stands_in_the_asking_tree_alone_is_filed_or_said_to_stand_there()
     let at = tree.to_string_lossy().into_owned();
     let staging = "refs/heads/staging";
     git(&root, &["worktree", "add", "-q", "--detach", &at, staging]);
-    let tasks = tree.join("specs/open/features/9001-x/tasks.md");
     let round = "- [ ] T18 [kind: docs/tooling] SOME_IDENT process-format fix round 2 of T05: /c/f2.md, the findings set aside\n";
-    let held = std::fs::read_to_string(&tasks).unwrap() + round;
-    std::fs::write(&tasks, held).unwrap();
+    l7r_os::testkit::tasks::add(&tree.join("specs/open/features/9001-x"), round);
     let path = tree.display();
-    let stands = format!("builder-brief: refused - T18 is in {path}'s specs/open/features/9001-x/tasks.md but not on refs/heads/staging");
+    let stands = format!("builder-brief: refused - T18 is in {path}'s specs/open/features/9001-x/tasks/F9001.T18.md but not on refs/heads/staging");
     let door = "scripts/gates/l7r-gate.sh land --file-onto-staging HEAD";
     let r = run(&ask("T18", "fix", "T05"), &tree, &e, "");
     assert_eq!(r.code, 2);

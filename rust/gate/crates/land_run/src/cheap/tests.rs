@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::{git, put, task_files};
 
 use super::super::tests::{fx, given, has, tool, NOTE, TASKS};
 use super::super::Group;
@@ -10,6 +10,16 @@ use super::{boxes_in, phase_of, task_block};
 
 fn tasks(t: &[&str]) -> Vec<String> {
     t.iter().map(|s| (*s).to_owned()).collect()
+}
+
+// The section of `task` in the feature directory `d` reviewed CLEAR as it stands.
+fn reviewed(d: &Path, task: &str) {
+    let plan = l7r_records::features::archive::plan_parts::full(d);
+    let section = l7r_os::plan_text::task_sections(&plan)[task].clone();
+    let sha = l7r_base::sha256::hex(section.as_bytes());
+    let review = serde_json::json!({"plan_sha256": super::super::tests::PLAN_SHA, "verdict": "CLEAR", "decisions": [],
+        "tasks": {task: {"section_sha256": sha, "verdict": "CLEAR", "reviewed": "2026-12-18"}}});
+    l7r_records::features::testkit::review(d, review.to_string());
 }
 
 #[test]
@@ -22,13 +32,7 @@ fn a_refusal_shared_by_tasks_is_said_once_naming_them_all() {
     l7r_records::features::task_view::set_field(&fx.root.join(own), "research", "physical")
         .unwrap();
     l7r_gate_core::ci::fixtures::task_text(&fx.root, home, "T2", "      - [ ] research pass\n");
-    // its section reviewed
-    let plan = l7r_records::features::archive::plan_parts::full(&d);
-    let section = l7r_os::plan_text::task_sections(&plan)["T2"].clone();
-    let sha = l7r_base::sha256::hex(section.as_bytes());
-    let review = serde_json::json!({"plan_sha256": super::super::tests::PLAN_SHA, "verdict": "CLEAR", "decisions": [],
-        "tasks": {"T2": {"section_sha256": sha, "verdict": "CLEAR", "reviewed": "2026-12-18"}}});
-    l7r_records::features::testkit::review(&d, review.to_string());
+    reviewed(&d, "T2");
     l7r_gate_core::ci::fixtures::tasks(&fx.root, home, &["T4 four"]);
     l7r_gate_core::ci::fixtures::tasks_done(&fx.root, home, &["T3 three"]);
     put(
@@ -484,12 +488,11 @@ fn the_text_helpers_read_as_the_python_did() {
 fn a_phase_task_s_refusals_and_a_stale_exempt_entry_join_the_first_pass() {
     let fx = fx("cheap-phase-pass");
     let d = fx.root.join("specs/open/features/444-x");
-    put(&d, "tasks.md", PHASE_TASKS);
+    task_files(&d, PHASE_TASKS);
     // the plan reviewed CLEAR, as the fixture's 449-x has it
     let own = fx.root.join("specs/open/features/449-x");
     std::fs::copy(own.join("plan.md"), d.join("plan.md")).unwrap();
-    let cleared = l7r_records::features::review_record::text(&own).unwrap();
-    l7r_records::features::testkit::review(&d, cleared);
+    reviewed(&d, "T1");
     put(&fx.root, ".tooling/templates/phase-checklist.md", TEMPLATE);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "444"]);
