@@ -79,14 +79,14 @@ Each is under the 20,000-byte bar; a reader of the whole spec reads them in orde
   where that name must be given; once the rename lands, no crate, command or string does (FR-004, FR-017).
 - **SC-009**: the builder pool's log (`builder-pool.log` in the git common directory: each task handed out, its tree and the time) shows
   each task that was phase 1 when handed out given a documentation tree first; and it shows no phase 2 task handed out while a real fix
-  stood ready, the whole-folder moves and what must come before each left out. "Ready" is read as filed, waiting on no open task and not
-  held (a choice) (FR-001).
+  stood ready, the whole-folder moves and what must come before each left out. "Ready" is read as filed, not yet handed out, waiting on no
+  open task and not held (a choice), by the task files and the queue as they stood at that time (FR-001).
 - **SC-010**: user story 5's second and third scenarios hold, each by a test of the hand-in; and each deletion of code this feature handed in
   from a documentation tree has its `Deletion safe:` line in the landed message, and was confirmed by promotion or, where promotion
   ejected it, was repaired (FR-002).
 - **SC-011**: `git ls-files 'scripts/*.md'` lists files named `CLAUDE.md` and no other (FR-012).
 - **SC-012**: true size stands as a process decision that a check or a checklist question enforces and the code that applies it cites; and,
-  the list of process decisions read through, each one about how maps are drawn carries the mark the plan chose (FR-019).
+  the list of process decisions read through, each one about maps carries the mark the plan chose, by the plan's meaning of it (FR-019).
 - **SC-013**: each rule of `.gitignore`, each line of `.gitattributes` and each file of `.tooling` that git tracks passes FR-026's own test for
   being kept; and the comments of `.cargo/config.toml` and `clippy.toml` are shorter than on 2026-12-22 (FR-026).
 
@@ -119,3 +119,5 @@ Each is named where it is made; the ones a reader is likeliest to take for his:
 - 2026-12-25, round 2: CHANGES REQUIRED, 3 items (six finished switches held back; the sixth dead script parked; new settings files
   with no verdict), applied, S1710's own file left to the session, with the three asides.
 - 2026-12-25, the round arbiter: ACCEPTED at `484b2b5327`, with four edits, applied (`rulings/round-spec-fidelity-503-top-level-tidy-1.jsonl`).
+- 2026-12-25, the criteria amendment, round 1: CHANGES REQUIRED, 3 items ("ready" counted fixes handed out; the maps' mark too narrow; T75's
+  range of criteria stale), applied, T75's own file left to the session.
