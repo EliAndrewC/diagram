@@ -17,6 +17,7 @@ use std::process::Command;
 use l7r_gate_task_brief::builder_done::Found;
 use l7r_lane::lane_log::ref_name;
 
+use super::super::carry::foresee;
 use super::super::unfinished::{git, git_dir, merge_tree};
 use super::{must, staging};
 
@@ -69,8 +70,8 @@ pub(super) fn snapshot_by(tree: &Path, index: &Path) -> Result<String, String> {
     written(tree, index, &|| staging::all_on(tree, Some(index)))
 }
 
-// The git tree of the commit `from` with what `tree` holds now at `paths`, each of which stands on disk. The whole work where that cannot
-// be written.
+// The git tree of the commit `from` with what `tree` holds now at `paths`, one that is
+// gone from disk gone from it. The whole work where that cannot be written.
 //
 // It goes through no index of the whole tree, whose 39,000 rows read and written twice took half a second and more: an index of `paths`
 // alone, as `from` has them and then as the tree does, and git lays the difference over `from`. Renames are not looked for: to git
@@ -82,10 +83,8 @@ pub(super) fn snapshot_of(
     paths: &[String],
 ) -> Result<String, String> {
     let laid = || {
-        let mut args = vec!["ls-tree", "-r", "-z", from, "--"];
-        args.extend(paths.iter().map(String::as_str));
         let mut set = on_index(tree, index, &["update-index", "-z", "--index-info"]);
-        let rows = by_index(tree, index, &args)?;
+        let rows = foresee::rows_of(tree, from, paths)?;
         let put = l7r_gate_core::spawn::fed_bytes(&mut set, rows.into_bytes());
         let put = put.is_ok_and(|o| o.status.success());
         let before = by_index(tree, index, &["write-tree"])?;

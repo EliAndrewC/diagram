@@ -5,7 +5,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_land_base::testkit::repo;
 
 use super::super::apply::{apply, apply_onto, resolve_kept, Applied};
-use super::super::foresee::{beside, stopped_index, stops};
+use super::super::foresee::{beside, rows_of, stopped_index, stops};
 use super::claims_rows::{block, met_in, read, row, unmerged, BLOCKS, INDEX};
 use super::{carried, cli, commit, has, trees_in, with_line, TASKS_MD};
 
@@ -121,7 +121,7 @@ fn a_merge_drivers_words_are_no_stage_and_a_refused_stage_is_in_gits_words() {
     let refused = stopped_index(&root, &onto, "no stage\n", &[]).unwrap_err();
     has(
         &refused,
-        "git update-index refused the stages: fatal: malformed index info no stage",
+        "git update-index refused: fatal: malformed index info no stage",
     );
     let no_tree = stopped_index(&root, "0000000", "", &[]).unwrap_err();
     has(&no_tree, "git ls-tree said: fatal: ");
@@ -217,4 +217,23 @@ fn a_join_reads_the_base_s_attributes_as_a_pick_made_there_does() {
     let text = |tree: &std::path::Path| std::fs::read_to_string(tree.join("data.txt")).unwrap();
     assert_eq!(text(&builder), text(&root));
     assert_eq!(git(&builder, &["rev-parse", "HEAD"]), base);
+}
+
+// Would catch a list of many paths read otherwise than one of a few: the whole tree is listed for it, and picked from (S1924).
+#[test]
+fn the_rows_at_many_paths_are_those_at_a_few() {
+    let (_dir, root, _builder) = trees_in(repo("foresee-rows"));
+    let files = [
+        ("a/one", "1\n"),
+        ("a/two", "2\n"),
+        ("ab", "3\n"),
+        ("é \"b", "4\n"),
+    ];
+    commit(&root, "base", &files);
+    let mut paths = ["a", "é \"b", "gone"].map(str::to_owned).to_vec();
+    let few = rows_of(&root, "HEAD", &paths).unwrap();
+    assert_eq!(few.matches('\0').count(), 3);
+    has(&few, "\té \"b\0");
+    paths.extend((0..1000).map(|n| format!("none/{n}")));
+    assert_eq!(rows_of(&root, "HEAD", &paths).unwrap(), few);
 }

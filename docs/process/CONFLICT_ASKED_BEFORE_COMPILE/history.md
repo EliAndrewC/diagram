@@ -79,3 +79,20 @@
   5.8 s in `/tmp`, 0.86 s in memory.
   The whole ask, 80 times each way by turns, the same answer every time: the write 2.20 s at most before and 0.72 s after, the merge 1.86 and
   0.40 s. The whole took 3.6 s at most before and 3.7 s after, its median 0.39 and 0.41 s: what is left is some 0.4 s of processor time, which waits its turn.
+
+## A move of many files asked with what can meet alone (2026-12-26, S1924)
+
+- **Weighed**: why 5 asks went unanswered in the 7 hours after S121's landing, all on moves of hundreds of files; then which of that work bears
+  on the answer.
+- **Rejected**: a longer limit, by the GM's ruling above.
+- **Rejected**: the moved files' names given to `git add`: past 1,000 it refuses, and the whole tree was then looked at twice.
+- **Rejected**: a tree's rows always asked by name: `git ls-tree` holds each name against every file, and past some 1,000 names listing the whole is
+  quicker.
+- **Taken**: where a file both sides changed is gone from the tree, only what came or went is written with the shared files, and no file merely
+  edited; those files are read 16 at a time (a GUESS) before git reads them one by one; of a process ident only its decision files are read out; and
+  the rules are asked what stops, with nothing they resolve staged and no list regenerated. No rule's behavior changed.
+- **Reopens**: an ask unanswered in 10 s on work of any size.
+- **Measurements**: observed 2026-12-26, two moves of feature 503 replayed in scratch clones, old and new by turns in the same unoptimized build at
+  loads of 29 to 76, the same answers every time. Of 2,345 files standing and 1,860 gone: the median ask 15.3 s before and 4.6 s after, 13 of 21
+  past 10 s before and none of 11 after. Of 860 files standing: 8.2 and 4.5 s, 5 of 20 past 10 s before and 1 of 10 after, whose 12.6 s in the write no
+  call was seen to cause. S1956 times the optimized program.

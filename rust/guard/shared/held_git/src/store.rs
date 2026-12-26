@@ -22,12 +22,38 @@ impl Repo {
             ["hash-object", ..] => self.commit_of_text(input),
             ["mktree", _] => self.tree_of_rows(input),
             ["update-index", "--add", "--cacheinfo", row] => self.set_path(row),
+            ["update-index", .., "--stdin"] => self.take_named(input),
+            ["checkout-index", ..] => self.write_named(input),
             // its message from its stdin
             ["commit-tree", tree, "-p", parent, ..] => {
                 self.commit_tree(&[tree, "-p", parent, "-m", input])
             }
             _ => self.set_paths(input),
         }
+    }
+
+    // `update-index -z --add --remove --stdin`: each path `named` as it stands on disk, one gone taken out. A directory is refused.
+    fn take_named(&mut self, named: &str) -> Said {
+        let disk = self.on_disk();
+        for path in named.split_terminator('\0') {
+            if self.top.join(path).is_dir() {
+                let why = format!("error: {path}: is a directory - add individual files instead\nfatal: Unable to process path {path}");
+                return refused(128, why);
+            }
+            self.stages.remove(path);
+            match disk.get(path) {
+                Some(text) => self.index.insert(path.to_owned(), text.clone()),
+                None => self.index.remove(path),
+            };
+        }
+        fails(0)
+    }
+
+    // `checkout-index -q -u -z --stdin`: each path `named` written out of the index.
+    fn write_named(&self, named: &str) -> Said {
+        let held = |p: &str| Some((p.to_owned(), self.index.get(p)?.clone()));
+        self.write(&named.split_terminator('\0').filter_map(held).collect());
+        fails(0)
     }
 
     // `update-index --add --cacheinfo <mode>,<id>,<path>`: the file `<id>` names, which the store must hold, at `<path>` in the index.

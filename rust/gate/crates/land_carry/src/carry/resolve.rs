@@ -47,7 +47,50 @@ pub(super) fn resolve_parts(
     sha: &str,
     (form, rules): (Form, Rules),
 ) -> Result<(Vec<String>, Resolution), String> {
-    let unmerged = these;
+    let ruled = match ruled(root, these, sha, rules)? {
+        Ok(ruled) => ruled,
+        Err(why) => return Ok((Vec::new(), Err(vec![why]))),
+    };
+    let archived: Vec<String> = ruled
+        .archived
+        .iter()
+        .map(|(p, rule)| format!("{p} ({rule})"))
+        .collect();
+    if !ruled.stops.is_empty() {
+        return Ok((archived, Err(ruled.stops)));
+    }
+    Ok((
+        Vec::new(),
+        Ok(written(root, (these, every, sha, form), archived, ruled)?),
+    ))
+}
+
+// Each of `unmerged` that no rule resolves, with why, and nothing written of what a rule does resolve but the archive's: for one who asks
+// what would stop ([`super::foresee`]). There a list regenerated and a file staged are read by no one, and they were most of its time.
+pub(super) fn stopped(root: &Path, unmerged: &[String], sha: &str) -> Result<Vec<String>, String> {
+    Ok(ruled(root, unmerged, sha, Rules::Every)?.map_or_else(|why| vec![why], |r| r.stops))
+}
+
+// What the rules say of a pick's unmerged paths, before any of it is written but the archive's.
+struct Ruled<'a> {
+    // resolved and staged already
+    archived: Vec<(String, String)>,
+    // the paths merged as text, and each one's text with its rule
+    merged: Vec<&'a String>,
+    texts: Vec<Result<(String, &'static str), String>>,
+    // each `refs.json` with its ident
+    refs: Vec<(&'a String, &'a str)>,
+    // each path that stops with why
+    stops: Vec<String>,
+}
+
+// `unmerged` asked of the rules; the archive's own stop where it has one.
+fn ruled<'a>(
+    root: &Path,
+    unmerged: &'a [String],
+    sha: &str,
+    rules: Rules,
+) -> Result<Result<Ruled<'a>, String>, String> {
     let scratch = git_dir(root)?.join("l7r-carry");
     std::fs::create_dir_all(&scratch).map_err(super::super::io)?;
     let left = match rules {
@@ -59,7 +102,7 @@ pub(super) fn resolve_parts(
     let archived = match l7r_records::features::archive::merge::resolve(root, ruled) {
         // ...and the ledger's month files a tree wrote at the path they left
         Ok(archived) => [archived, super::ledger::followed(root, ruled)?].concat(),
-        Err(why) => return Ok((Vec::new(), Err(vec![why]))),
+        Err(why) => return Ok(Err(why)),
     };
     let merged: Vec<&String> = unmerged
         .iter()
@@ -94,15 +137,24 @@ pub(super) fn resolve_parts(
         )
         .chain(claims_rows::stop(root, sha, unmerged)?)
         .collect();
-    let archived: Vec<String> = archived
-        .iter()
-        .map(|(p, rule)| format!("{p} ({rule})"))
-        .collect();
-    if !stops.is_empty() {
-        return Ok((archived, Err(stops)));
-    }
-    let mut done = archived;
-    for (path, text) in merged.iter().zip(texts) {
+    Ok(Ok(Ruled {
+        archived,
+        merged,
+        texts,
+        refs,
+        stops,
+    }))
+}
+
+// What the rules resolved, none of it stopping, written and staged, and what is made from it after; `done` and each path with its rule.
+fn written(
+    root: &Path,
+    (unmerged, every, sha, form): (&[String], &[String], &str, Form),
+    mut done: Vec<String>,
+    ruled: Ruled,
+) -> Result<Vec<String>, String> {
+    let (merged, refs) = (ruled.merged, ruled.refs);
+    for (path, text) in merged.iter().zip(ruled.texts) {
         let (text, rule) = text.unwrap_or_default();
         std::fs::write(root.join(path), text).map_err(super::super::io)?;
         git(root, &["add", "--", path])?;
@@ -141,7 +193,7 @@ pub(super) fn resolve_parts(
     }
     // a tasks.md git merged cleanly keeps its boxes' lines too
     done.extend(clean_boxes(root, sha, every)?);
-    Ok((Vec::new(), Ok(done)))
+    Ok(done)
 }
 
 // Each feature whose plan.md or plan part a rule resolved, its plan read once: where both sides rolled the same sections over from one

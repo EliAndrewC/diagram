@@ -295,6 +295,55 @@ fn a_moved_file_is_followed_and_an_unmerged_one_beside_it_hides_nothing() {
     assert!(!said.stderr.contains(CODE), "{}", said.stderr);
 }
 
+// Would catch an ask that writes again every file the work edited (S1924), and one that loses the other end of a moved file: a whole
+// directory of new files, one staged, and more files than are named to one command.
+// Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
+#[test]
+fn of_a_large_move_only_what_may_conflict_is_written_and_the_moved_file_is_followed() {
+    let (_dir, root, tree) = pool("foreseen-large-move");
+    let text = |n: usize| {
+        (0..20)
+            .map(|l| format!("fn f{n}_{l}() {{}}\n"))
+            .collect::<String>()
+    };
+    let files: Vec<(String, String)> = (0..220)
+        .map(|n| (format!("old/f{n}.rs"), text(n)))
+        .collect();
+    let mut base: Vec<(&str, &str)> = files.iter().map(|(p, t)| (&**p, &**t)).collect();
+    base.push(("edited.rs", "fn e() {}\n"));
+    on_staging(&root, "500 T70: base", &base);
+    handed_out(&root, &tree);
+    let from = git(&root, &["rev-parse", STAGING]);
+    for (n, (path, text)) in files.iter().enumerate() {
+        std::fs::remove_file(tree.join(path)).unwrap();
+        put(&tree, &format!("new/f{n}.rs"), &format!("{text}// moved\n"));
+    }
+    put(&tree, "edited.rs", "fn e2() {}\n");
+    git(&tree, &["add", "--", "old/f3.rs", "new/f3.rs"]);
+    let theirs = text(3).replace("f3_0", "g");
+    on_staging(
+        &root,
+        "500 T71: apart from the move",
+        &[("old/f3.rs", &theirs)],
+    );
+    let paths = || {
+        let tip = git(&root, &["rev-parse", STAGING]);
+        let changed = super::both_changed(&tree, &from, &tip).unwrap().unwrap();
+        super::written(&tree, changed).unwrap()
+    };
+    let named = paths();
+    assert_eq!(named.len(), 440);
+    assert!(!named.contains(&"edited.rs".to_owned()));
+    // it is apart from the move's own line, and git joins the two at the new place
+    silent(&ask(&tree, "refuse"));
+    // one beside that line conflicts there
+    let theirs = format!("{}fn theirs() {{}}\n", text(3));
+    on_staging(&root, "500 T72: on it", &[("old/f3.rs", &theirs)]);
+    let said = ask(&tree, "refuse");
+    assert_eq!(said.code, CONFLICT);
+    has(&said.stderr, "  new/f3.rs (");
+}
+
 // A commit made in the tree by hand is the hand-in's too, so its conflict is told; past a few files the rest are counted.
 // Asserts CONFLICT_ASKED_BEFORE_COMPILE.hand_in_question.
 #[test]

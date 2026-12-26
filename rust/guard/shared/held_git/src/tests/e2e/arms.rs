@@ -243,6 +243,18 @@ fn asked(
     said.push(git(Some("own"), "update-index --index-info", &row));
     said.push(git(Some("own"), "diff --cached --name-only", ""));
     said.push(git(None, "ls-files -s", ""));
+    // files named on stdin, taken from the disk, and written out again
+    write("new.md", "new\n");
+    std::fs::remove_file(Path::new(at.as_str()).join("side.md")).unwrap();
+    let take = "update-index -z --add --remove --stdin";
+    said.push(git(Some("own"), take, "new.md\0side.md\0none.md\0"));
+    said.push(git(Some("own"), "ls-files -s", ""));
+    said.push(git(Some("own"), take, "sub\0"));
+    std::fs::remove_file(Path::new(at.as_str()).join("new.md")).unwrap();
+    let out = "checkout-index -q -u -z --stdin";
+    said.push(git(Some("own"), out, "new.md\0"));
+    let back = std::fs::read_to_string(Path::new(at.as_str()).join("new.md"));
+    said.push((true, back.unwrap()));
     said
 }
 

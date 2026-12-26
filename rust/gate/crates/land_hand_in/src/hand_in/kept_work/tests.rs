@@ -42,8 +42,7 @@ fn a_refused_hand_in_s_work_is_a_commit_with_the_last_edits_and_a_landed_one_s_i
     assert!(!holds(&root, WORK));
 }
 
-// The work at a few paths alone is the tree git writes of the whole work, where nothing else changed: an edit, a file gone and a new one of
-// a directory named. A path git refuses to add is answered by the whole.
+// The work at a few paths alone is the tree git writes of the whole work, where nothing else changed: an edit, a file gone and a new one. A path git refuses to add is answered by the whole.
 #[test]
 fn the_work_written_from_its_paths_alone_is_the_whole_works_tree() {
     let (dir, _root, tree) = pool("hand-in-snapshot");
@@ -62,8 +61,12 @@ fn the_work_written_from_its_paths_alone_is_the_whole_works_tree() {
         let paths: Vec<String> = paths.iter().map(|p| (*p).to_owned()).collect();
         snapshot_of(&tree, &index, &from, &paths).unwrap()
     };
+    let changed = ["rust/a/one.rs", "rust/a/gone.rs", "rust/a/new.rs"];
+    assert_eq!(of(&changed), whole);
+    // one neither side ever held is no change
+    assert_eq!(of(&[&changed[..], &["rust/none.rs"]].concat()), whole);
+    // and one git refuses, a directory by its name, is answered by the whole
     assert_eq!(of(&["rust/a"]), whole);
-    assert_eq!(of(&["rust/a", "rust/none.rs"]), whole);
     assert_ne!(of(&["rust/a/one.rs"]), whole);
     assert!(!index.exists());
 }

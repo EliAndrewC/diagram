@@ -30,6 +30,7 @@ use super::super::carry::foresee;
 use super::super::unfinished::{git_apart, lines};
 use super::{
     base, based, common_of, git, kept_work, must, onto_staging, said, scratch_ref, since_base,
+    staging,
 };
 
 // The exit where the work conflicts, apart from a usage error's and a failure's: only this one stops the checks.
@@ -136,25 +137,14 @@ fn met(
         to.map_or(head, |(_, to)| to)
     };
     steps.begin("what the work and staging each changed");
-    let (both, staged) = both_changed(&top, &from, &tip)?;
-    if both.is_empty() {
+    let Some(changed) = both_changed(&top, &from, &tip)? else {
         return Ok(None);
-    }
+    };
     steps.begin("the work written as a commit");
     let dir = TempDir::new("l7r-meets-staging");
     let index = dir.path().join("index");
-    // a file the work deleted may stand elsewhere under another name, which git finds among the new files
-    let work = if both.iter().any(|p| !stands(&top, p)) {
-        kept_work::snapshot_by(&top, &index)?
-    } else {
-        let mut dirs: Vec<String> = both.iter().flat_map(|p| foresee::beside(p)).collect();
-        dirs.retain(|p| stands(&top, p));
-        let mut paths = touched::below(&top, &staged, &dirs)?;
-        paths.extend(both);
-        paths.sort();
-        paths.dedup();
-        kept_work::snapshot_of(&top, &index, &from, &paths)?
-    };
+    let paths = written(&top, changed)?;
+    let work = kept_work::snapshot_of(&top, &index, &from, &paths)?;
     let commit = ["commit-tree", &work, "-p", &from, "-m", "asked of staging"];
     let sha = must(&top, &commit)?;
     steps.begin("the merge and the rules of its conflicts");
@@ -177,12 +167,39 @@ fn met(
     }))
 }
 
+// What one ask read of the work and of `staging`.
+struct Changed {
+    // the paths both changed
+    both: Vec<String>,
+    // every path the index holds otherwise than the work's base, with git's letter for how
+    staged: Vec<(char, String)>,
+    held: touched::Held,
+}
+
+// The paths of the work that the merge is asked with: those both sides changed, and what their rules read beside them. A file the work
+// deleted may stand elsewhere under another name, which git finds among all that came and all that went, so then those are written too.
+// A file the work only edited, and `staging` did not, meets nothing and is left out: on a move of many files, a fifth to a half of them (S1924).
+fn written(top: &Path, changed: Changed) -> Result<Vec<String>, String> {
+    let Changed { both, staged, held } = changed;
+    let mut places: Vec<String> = both.iter().flat_map(|p| foresee::beside(p)).collect();
+    places.sort();
+    places.dedup();
+    let mut paths = touched::below(top, &staged, &held, &places)?;
+    if both.iter().any(|p| !stands(top, p)) {
+        let moved = staged.into_iter().filter(|(how, _)| *how != 'M');
+        paths.extend(moved.map(|(_, path)| path));
+        paths.extend(staging::come_or_gone(top)?);
+    }
+    paths.extend(both);
+    paths.sort();
+    paths.dedup();
+    Ok(paths)
+}
+
 // The paths that both the work since `from`, uncommitted edits and new files with it, and `staging`'s `tip` changed, but for a file of
 // git's union merge that both edited: its rule keeps both sides' lines and never stops a hand-in (`carry/ledger.rs`). Reading and
-// merging one of many megabytes, `research/source-attempts.jsonl`, took an ask past its limit.
-//
-// Beside them, every path the index holds otherwise than `from`.
-fn both_changed(top: &Path, from: &str, tip: &str) -> Result<(Vec<String>, Vec<String>), String> {
+// merging one of many megabytes, `research/source-attempts.jsonl`, took an ask past its limit. None where there is no such path.
+fn both_changed(top: &Path, from: &str, tip: &str) -> Result<Option<Changed>, String> {
     let changed = |format: &str, revs: &[&str]| {
         let args = ["diff", "--no-renames", "-z", format];
         let (rc, out, err) = git_apart(top, &[&args[..], revs].concat())?;
@@ -195,13 +212,15 @@ fn both_changed(top: &Path, from: &str, tip: &str) -> Result<(Vec<String>, Vec<S
     let theirs = changed("--name-status", &[from, tip])?;
     let theirs: Vec<&str> = theirs.split_terminator('\0').collect();
     if theirs.is_empty() {
-        return Ok((Vec::new(), Vec::new()));
+        return Ok(None);
     }
     // the index against `from` reads no file of the tree; then only what `staging` changed is looked at on disk
-    let staged = changed("--name-only", &["--cached", from])?;
-    let mut mine: HashSet<&str> = staged.split_terminator('\0').collect();
+    let staged = changed("--name-status", &["--cached", from])?;
+    let staged: Vec<&str> = staged.split_terminator('\0').collect();
+    let mut mine: HashSet<&str> = staged.chunks_exact(2).map(|row| row[1]).collect();
     let named: HashSet<&str> = theirs.chunks_exact(2).map(|row| row[1]).collect();
-    let touched = touched::since_index(top, &[], &|p| named.contains(p))?;
+    let held = touched::Held::of(top)?;
+    let touched = held.touched(top, &held.records(&|p| named.contains(p)));
     // a time alone may have moved, which git settles by reading: of these files where they are few
     let named = touched::literal(&touched);
     let mut args = vec![from];
@@ -224,9 +243,10 @@ fn both_changed(top: &Path, from: &str, tip: &str) -> Result<(Vec<String>, Vec<S
     let edited: Vec<String> = edited.map(|row| row[1].to_owned()).collect();
     let union = foresee::unions(top, &edited.iter().collect::<Vec<_>>())?;
     let both = both.iter().map(|row| row[1].to_owned());
-    let both = both.filter(|p| !union.contains(p)).collect();
-    let staged = staged.split_terminator('\0').map(str::to_owned);
-    Ok((both, staged.collect()))
+    let both: Vec<String> = both.filter(|p| !union.contains(p)).collect();
+    let how = |row: &[&str]| (row[0].chars().next().unwrap_or('M'), row[1].to_owned());
+    let staged = staged.chunks_exact(2).map(how).collect();
+    Ok((!both.is_empty()).then_some(Changed { both, staged, held }))
 }
 
 fn stands(top: &Path, path: &str) -> bool {

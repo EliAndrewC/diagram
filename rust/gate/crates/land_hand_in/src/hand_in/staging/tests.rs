@@ -2,11 +2,13 @@
 
 mod e2e;
 
-// Past what one command line names, the caller stages the whole instead.
+// Would catch a git that did not run taken for a path staged, or for nothing new.
 #[test]
-fn more_paths_than_one_command_names_are_refused_before_git_is_asked() {
-    let paths = vec!["a".to_owned(); super::PATHS + 1];
+fn a_git_that_refuses_is_said_in_its_words() {
     let nowhere = std::path::Path::new("/nonexistent");
+    let paths = vec!["a".to_owned()];
     let said = super::only(nowhere, nowhere, &paths).unwrap_err();
-    assert_eq!(said, "1001 paths to name in one command");
+    assert!(said.starts_with("git update-index: fatal: "), "{said}");
+    let said = super::new_below(nowhere, &paths).unwrap_err();
+    assert!(said.contains("ls-files"), "{said}");
 }

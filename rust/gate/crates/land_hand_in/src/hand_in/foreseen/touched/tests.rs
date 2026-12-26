@@ -8,7 +8,7 @@ use std::time::{Duration, SystemTime};
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_os::tempdir::TempDir;
 
-use super::{below, records, since_index};
+use super::{below, records, Held};
 
 const FILES: [&str; 5] = ["same", "edited", "gone", "same size", "unnamed"];
 
@@ -32,7 +32,10 @@ fn repo(name: &str) -> TempDir {
 
 fn told(top: &Path) -> Vec<String> {
     let named: HashSet<&str> = FILES[..4].iter().copied().chain(["never held"]).collect();
-    let mut told = since_index(top, &[], &|p| named.contains(p)).unwrap();
+    let mut told = {
+        let held = Held::of(top).unwrap();
+        held.touched(top, &held.records(&|p| named.contains(p)))
+    };
     told.sort();
     told
 }
@@ -76,7 +79,7 @@ fn a_record_that_cannot_be_read_is_none_and_the_next_is_read() {
 fn a_git_that_fails_is_an_error_and_not_nothing_changed() {
     let dir = repo("touched-broken");
     std::fs::write(dir.path().join(".git/index"), "no index").unwrap();
-    let said = since_index(dir.path(), &[], &|_| true).unwrap_err();
+    let said = Held::of(dir.path()).err().unwrap();
     assert!(said.starts_with("git ls-files said: "), "{said}");
 }
 
@@ -96,9 +99,20 @@ fn below_a_directory_only_what_the_work_changed_is_named() {
     for f in ["in[1]/edited", "in1/edited", "in[1]/new", "in[1]/a.log"] {
         put(top, f, "one\ntwo\n");
     }
-    let staged = ["in[1]/staged", "in1/edited"].map(str::to_owned);
-    let mut told = below(top, &staged, &["in[1]".to_owned()]).unwrap();
-    told.sort();
-    assert_eq!(told, ["in[1]/edited", "in[1]/new", "in[1]/staged"]);
-    assert!(below(top, &staged, &[]).unwrap().is_empty());
+    let staged = ["in[1]/staged", "in1/edited"].map(|f| ('M', f.to_owned()));
+    let held = Held::of(top).unwrap();
+    let told = |places: &[&str]| {
+        let places: Vec<String> = places.iter().map(|p| (*p).to_owned()).collect();
+        let mut told = below(top, &staged, &held, &places).unwrap();
+        told.sort();
+        told
+    };
+    assert_eq!(
+        told(&["in[1]"]),
+        ["in[1]/edited", "in[1]/new", "in[1]/staged"]
+    );
+    assert!(told(&[]).is_empty());
+    // a file named by itself, whether the index holds it or not
+    let files = ["in[1]/kept", "in[1]/edited", "in[1]/new"];
+    assert_eq!(told(&files), ["in[1]/edited", "in[1]/new"]);
 }
