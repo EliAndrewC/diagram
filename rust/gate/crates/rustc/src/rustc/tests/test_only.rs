@@ -70,7 +70,7 @@ fn key(
     (manifest, cmd, reads): (&Path, &str, Reads),
     seen: &Seen,
 ) -> String {
-    let (code, interface, includes, tests) = &seen.views;
+    let (code, interface, includes, tests, _) = &seen.views;
     let views = Some((code, interface, includes, tests));
     verdict_key_with(root, manifest, cmd, reads, all, &seen.ids, "c", views)
 }

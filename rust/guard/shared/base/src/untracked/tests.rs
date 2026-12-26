@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::{files, git_z, held, lines, listed, scans, taken, under, with_tracked};
+use super::{files, git_z, held, lines, listed, moved, scans, taken, under, with_tracked};
 use l7r_os::tempdir::TempDir;
 
 fn put(root: &Path, names: &[&str]) {
@@ -123,4 +123,47 @@ fn a_hold_scans_a_tree_once_and_ends_with_its_call() {
     assert!(unwound.is_err());
     assert_eq!((count(), count()), (4, 4));
     assert_eq!(scans(), 3);
+}
+
+// Catches a scan that misses a way a tracked file can differ from the index: a kept check would stand over the edit.
+#[test]
+fn what_moved_is_what_ls_files_calls_new_or_modified() {
+    let root = tree("untracked-moved");
+    let at = root.path();
+    let git = |args: &[&str]| assert!(git_z(at, args).is_some(), "{args:?}");
+    put(at, &["gone.rs", "staged.rs", "twice.rs", "caf\u{e9} b.md"]);
+    git(&["add", "-A"]);
+    for (name, text) in [("twice.rs", "2\n"), ("caf\u{e9} b.md", "2\n")] {
+        std::fs::write(at.join(name), text).unwrap();
+    }
+    std::fs::remove_file(at.join("gone.rs")).unwrap();
+    put(at, &["meant.rs", "late/new.rs"]);
+    git(&["add", "-N", "meant.rs"]);
+    let by_ls_files = |root: &Path| {
+        let mut all = listed(root, &[]).unwrap();
+        all.extend(git_z(root, &["ls-files", "-z", "--modified"]).unwrap());
+        all.sort();
+        all
+    };
+    let sorted = |root: &Path| {
+        let mut all = moved(root);
+        all.sort();
+        all
+    };
+    let found = sorted(at);
+    assert_eq!(found, by_ls_files(at));
+    let mut want = [
+        "caf\u{e9} b.md",
+        "gone.rs",
+        "late/new.rs",
+        "meant.rs",
+        "twice.rs",
+    ];
+    want.sort_unstable();
+    assert_eq!(found, want);
+    // below the top, where `status` is not asked
+    std::fs::write(at.join("docs/deep/c.md"), "2\n").unwrap();
+    let below = at.join("docs");
+    assert_eq!(sorted(&below), ["deep/c.md"]);
+    assert!(moved(TempDir::new("untracked-moved-none").path()).is_empty());
 }

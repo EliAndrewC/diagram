@@ -538,7 +538,7 @@ fn a_comment_only_edit_moves_no_lint_test_or_coverage_key() {
     let version = |text: &str, id: &str| {
         std::fs::write(&file, text).unwrap();
         let ids = BTreeMap::from([("rust/a/src/lib.rs".to_owned(), id.to_owned())]);
-        let (code, interface, includes, tests) = super::super::kept::code_ids(&root, &ids);
+        let (code, interface, includes, tests, _) = super::super::kept::code_ids(&root, &ids);
         (ids, code, interface, includes, tests)
     };
     let key = |cmd: &str, reads: Reads, v: &Version| {
@@ -604,7 +604,10 @@ fn a_comment_reading_lint_is_found_where_it_is_configured() {
         ("rust/clippy.toml".to_owned(), "3".to_owned()),
         ("notes.md".to_owned(), "4".to_owned()),
     ]);
-    let found = || super::super::kept::comment_lints(&root, &ids);
+    let found = || {
+        let named = super::super::kept::code_ids(&root, &ids).4;
+        super::super::kept::comment_lints(&root, &ids, &named)
+    };
     assert!(!found());
     std::fs::write(root.join("notes.md"), "undocumented_unsafe_blocks = 1\n").unwrap();
     assert!(
@@ -626,6 +629,30 @@ fn a_comment_reading_lint_is_found_where_it_is_configured() {
     let attribute = ["#![deny(clippy::unnecessary_", "safety_comment)]\n"].concat();
     std::fs::write(root.join("rust/a/src/lib.rs"), attribute).unwrap();
     assert!(found());
+    // a file that names the lint and sets it nowhere is read, and configures nothing
+    let named = ["// no undocumented_", "unsafe_blocks here\n"].concat();
+    std::fs::write(root.join("rust/a/src/lib.rs"), named).unwrap();
+    assert!(!found());
+}
+
+// Which files name such a lint is kept with the views, so a run reads no Rust file whose content stands: with the files gone the kept
+// answer is the first run's, and a file that does not name one is never asked for.
+#[test]
+fn the_files_naming_a_comment_lint_are_kept_by_content() {
+    let (root, _, _) = two_crates();
+    let cache = root.join("views");
+    let (plain, naming) = ("rust/a/src/lib.rs", "rust/a/src/naming.rs");
+    let attribute = ["#![deny(clippy::undocumented_", "unsafe_blocks)]\n"].concat();
+    std::fs::write(root.join(plain), "fn f() {}\n").unwrap();
+    std::fs::write(root.join(naming), attribute).unwrap();
+    let ids = ids(&[(plain, "1"), (naming, "2")]);
+    let views = || super::super::kept::code_ids_kept(&root, &ids, Some(&cache)).4;
+    let first = views();
+    assert_eq!(first, BTreeSet::from([naming.to_owned()]));
+    assert!(super::super::kept::comment_lints(&root, &ids, &first));
+    std::fs::remove_file(root.join(plain)).unwrap();
+    std::fs::remove_file(root.join(naming)).unwrap();
+    assert_eq!(views(), first);
 }
 
 // A dependency's body-only edit moves no lint key of the crate built on it, and moves its test and coverage keys, the dependency's own
@@ -639,7 +666,7 @@ fn a_dependency_s_body_edit_moves_its_dependents_lint_key_only_through_its_inter
     let version = |text: &str, id: &str| {
         std::fs::write(&file, text).unwrap();
         let ids = BTreeMap::from([("rust/g/crates/mid/src/lib.rs".to_owned(), id.to_owned())]);
-        let (code, interface, includes, tests) = super::super::kept::code_ids(&root, &ids);
+        let (code, interface, includes, tests, _) = super::super::kept::code_ids(&root, &ids);
         (ids, code, interface, includes, tests)
     };
     let key = |manifest: &Path, cmd: &str, reads: Reads, v: &Version| {
@@ -696,7 +723,7 @@ fn a_test_key_reads_what_the_crate_s_sources_include() {
             ("rust/a/src/lib.rs".to_owned(), "1".to_owned()),
             ("data/table.tsv".to_owned(), id.to_owned()),
         ]);
-        let (code, interface, includes, tests) = super::super::kept::code_ids(&root, &ids);
+        let (code, interface, includes, tests, _) = super::super::kept::code_ids(&root, &ids);
         (ids, code, interface, includes, tests)
     };
     let (one, two) = (version("t1"), version("t2"));
