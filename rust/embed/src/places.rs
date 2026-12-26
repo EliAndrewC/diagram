@@ -41,6 +41,18 @@ pub struct Wait<'a> {
     pub say: &'a dyn Fn(&str),
 }
 
+impl<'a> Wait<'a> {
+    // A server's wait, said by `say`.
+    #[must_use]
+    pub fn saying(say: &'a dyn Fn(&str)) -> Self {
+        Self {
+            poll: POLL,
+            notice: NOTICE,
+            say,
+        }
+    }
+}
+
 extern "C" {
     fn flock(fd: i32, operation: i32) -> i32;
 }
@@ -139,12 +151,7 @@ pub fn held(var: &dyn Fn(&str) -> String, say: &dyn Fn(&str)) -> Option<File> {
         std::process::id(),
         var("L7R_EMBED_FROM")
     );
-    let wait = Wait {
-        poll: POLL,
-        notice: NOTICE,
-        say,
-    };
-    take(&dir(var)?, count(var), &who, &wait)
+    take(&dir(var)?, count(var), &who, &Wait::saying(say))
 }
 
 #[cfg(test)]

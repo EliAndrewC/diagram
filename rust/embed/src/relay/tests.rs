@@ -112,6 +112,10 @@ fn a_server_starts_with_no_file_of_its_starter_in_a_group_of_its_own() {
     .unwrap();
     std::fs::set_permissions(&exe, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
     let c = command(&exe, &o);
+    // it is told which cgroup to ask for room, the container's own unless one is named
+    let cgroup = std::env::var_os(crate::room::CGROUP).unwrap_or("/sys/fs/cgroup".into());
+    let told = (crate::room::CGROUP.as_ref(), Some(cgroup.as_ref()));
+    assert!(c.get_envs().any(|e| e == told));
     let args: Vec<_> = c.get_args().collect();
     let held = dir.path().join("held");
     let out = Command::new("bash")

@@ -67,3 +67,14 @@
 - **Taken**: `waiting_gives_memory_back`, here: a little time at each wait for memory the others need.
 - **Rejected**: `MEASURED_MAX_BUILDERS` as its owner: the count could stay as it is with or without this.
 - **Reopens**: the looks at a program's start are measured to cost more than a hundredth of a landed task's time, over the last 50 (a GUESS).
+
+## The search's model waits for room in memory (2026-12-26, S1305)
+
+- **Weighed**: a further attempt after 501 T97 and 502 T27, not enough because the rule was too loose: it counts the models and never asks what
+  is free. The one model loaded whatever is free, against a wait for room.
+- **Taken**: `search_model_room`, here. In the samples of 2026-12-22 to 26 there was no room 23% of the time: half of those spells were over in
+  32 s and nine in ten in 3 minutes, the longest lasting 6.3 h, in the night of the 22nd. Of ten of the 15 kills
+  looked at, five had no room before the load.
+- **Rejected**: 4,096 MiB, which would have been short 35% of the time.
+- **Rejected**: the free memory as the landing's test workers read it, which counts the file cache as in use.
+- **Reopens**: the guard on memory kills the server again, more than once in a week (a GUESS).

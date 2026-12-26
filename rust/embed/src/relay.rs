@@ -10,7 +10,7 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use crate::serve::Vectors;
-use crate::{host, Options};
+use crate::{host, room, Options};
 
 // How long a started server may take to hold its name (it does before it loads the model): a GUESS knob, long for a machine in swap.
 // PROCESS: GUESS
@@ -28,6 +28,8 @@ const CLEAN: &str = r#"for f in /proc/self/fd/*; do f=${f##*/}; [ "$f" -le 2 ] |
 // The command that starts `o`'s server from the program `exe`: a process group of its own, in no tree, its words on a pipe.
 #[must_use]
 pub fn command(exe: &Path, o: &Options) -> Command {
+    // the container's own memory is what the server asks for room, or that of the cgroup named in its place
+    let cgroup = std::env::var_os(room::CGROUP).unwrap_or_else(|| "/sys/fs/cgroup".into());
     let mut c = Command::new("bash");
     c.args(["-c", CLEAN, "l7r-embed"])
         .arg(exe)
@@ -43,6 +45,7 @@ pub fn command(exe: &Path, o: &Options) -> Command {
             "L7R_EMBED_FROM",
             std::env::current_dir().unwrap_or_default(),
         )
+        .env(room::CGROUP, cgroup)
         .current_dir("/")
         .stdin(Stdio::null())
         .stdout(Stdio::null())

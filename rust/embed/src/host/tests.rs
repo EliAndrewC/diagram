@@ -175,3 +175,33 @@ fn a_server_is_named_by_everything_its_vectors_rest_on() {
     let said = take(&"s".repeat(200)).unwrap_err();
     assert!(said.starts_with("the server's socket: "), "{said}");
 }
+
+// Catches a model loaded into a container with no room for it: the load comes only once the memory in use has fallen.
+// Asserts MEMORY_BOUGHT_WITH_TIME.search_model_room.
+#[test]
+fn a_model_is_loaded_only_once_there_is_room_for_it() {
+    let dir = TempDir::new("embed-no-room");
+    let o = own(dir.path(), 1);
+    let at = dir.path().display().to_string();
+    let used = |gib: u64| {
+        let stat = format!("anon {}\n", gib << 30);
+        std::fs::write(dir.path().join("memory.stat"), stat).unwrap();
+    };
+    std::fs::write(dir.path().join("memory.max"), format!("{}\n", 10_u64 << 30)).unwrap();
+    used(9);
+    let var = |k: &str| match k {
+        "L7R_EMBED_CGROUP" | "HOME" => at.clone(),
+        _ => String::new(),
+    };
+    let waits = AtomicUsize::new(0);
+    let say = |s: &str| {
+        assert!(s.contains("1024 MiB are free"), "{s}");
+        waits.fetch_add(1, Ordering::SeqCst);
+        used(1);
+    };
+    let load = || {
+        assert_eq!(waits.load(Ordering::SeqCst), 1);
+        Err("loaded".to_owned())
+    };
+    assert_eq!(host(&o, &var, &say, &load), Err("loaded".to_owned()));
+}

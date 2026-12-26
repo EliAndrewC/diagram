@@ -59,6 +59,8 @@
     "rust/embed/src/lib.rs",
     "rust/embed/src/places.rs",
     "rust/embed/src/places/tests.rs",
+    "rust/embed/src/room.rs",
+    "rust/embed/src/room/tests.rs",
     "rust/gate/crates/measure/src/preflight.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
     "rust/gate/crates/record/src/record/places.rs",
@@ -75,6 +77,10 @@
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
       "name": "docs/process/audits/record-places.md"
+    },
+    {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
+      "name": "S1305"
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
@@ -133,6 +139,10 @@
       "name": "rust/guard/shared/os/src/arena/tests.rs"
     },
     {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
+      "name": "S1305"
+    },
+    {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/why.md",
       "name": "rust/building_maps/src/raster.rs"
     },
@@ -151,8 +161,16 @@
       "rule": "MEMORY_BOUGHT_WITH_TIME.search_model_one"
     },
     {
+      "file": "rust/embed/src/host.rs",
+      "rule": "MEMORY_BOUGHT_WITH_TIME.search_model_room"
+    },
+    {
       "file": "rust/embed/src/host/tests.rs",
       "rule": "MEMORY_BOUGHT_WITH_TIME.search_model_one"
+    },
+    {
+      "file": "rust/embed/src/host/tests.rs",
+      "rule": "MEMORY_BOUGHT_WITH_TIME.search_model_room"
     },
     {
       "file": "rust/embed/src/lib.rs",
@@ -165,6 +183,14 @@
     {
       "file": "rust/embed/src/places/tests.rs",
       "rule": "MEMORY_BOUGHT_WITH_TIME.search_model_one"
+    },
+    {
+      "file": "rust/embed/src/room.rs",
+      "rule": "MEMORY_BOUGHT_WITH_TIME.search_model_room"
+    },
+    {
+      "file": "rust/embed/src/room/tests.rs",
+      "rule": "MEMORY_BOUGHT_WITH_TIME.search_model_room"
     },
     {
       "file": "rust/gate/crates/measure/src/preflight.rs",

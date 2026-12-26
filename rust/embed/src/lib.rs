@@ -10,7 +10,7 @@
 // ONE MODEL FOR THE CONTAINER: `serve` holds none; it asks the one `l7r-embed host` every tree's searches share, starting it where none
 // runs, and that server ends once no search has asked for `L7R_EMBED_IDLE_S` seconds.
 //
-// [`places`] holds one of the machine's places while the model is loaded, [`paths`] finds the model and the runtime, [`tok`] loads the
+// [`places`] holds one of the machine's places while the model is loaded, [`room`] waits for the memory it asks, [`paths`] finds the model and the runtime, [`tok`] loads the
 // tokenizer, [`pool`] normalizes, [`serve`] speaks the protocol, [`host`] is the server and [`relay`] the way to it, [`model`] runs ONNX
 // Runtime (the one part only the real model reaches: `tests/hooks/test-l7r-gate.3.sh` drives it, the unit tests a stand-in [`Network`]).
 
@@ -20,6 +20,7 @@ pub mod paths;
 pub mod places;
 pub mod pool;
 pub mod relay;
+pub mod room;
 pub mod serve;
 pub mod tok;
 

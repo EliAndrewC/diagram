@@ -9,6 +9,9 @@ Where many sessions share one machine, renders, tests, record commands and searc
 - `search_model_one`: the archive's search model is in memory at most `embed-places` times at once on the machine (`make tiers`; 1, the
   GM's). One server holds it and answers every tree's searches in turn, so any number of research sessions may search. A server past
   the count loads nothing, waits with no end and says who holds the place.
+- `search_model_room`: that server loads the model only where 3,420 MiB are free under the memory limit, the file cache not counted, and
+  every process stood waiting for memory at most 10% of the last minute (a GUESS). Until then it waits with no end, and says why at the
+  start and each minute.
 - `waiting_gives_memory_back`: a tool of ours gives its freed memory back to the machine before it waits on a compiler, a place, a model's answer
   or its own next look, and as it starts another program, where it holds 32 MiB or more and 16 MiB or more is there to give (each a GUESS).
 - `undoing_put_to_gm`: a trade is not undone to win the time back until the GM has seen what memory it would cost, from the table in this

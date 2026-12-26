@@ -28,6 +28,8 @@ export http_proxy=http://127.0.0.1:9 https_proxy=http://127.0.0.1:9 HTTP_PROXY=h
 # share one server (502 T27), stopped at the shard's end; an idle time of the shard's own (20 to 116 s) keeps it apart from the
 # machine's server and from another tree's shard.
 export L7R_EMBED_IDLE_S=$((20 + $$ % 97))
+# No room is asked for its model (`rust/embed/src/room.rs`): a landing runs this shard with the lane held, and that wait has no end.
+export L7R_EMBED_CGROUP=$TMP/no-cgroup
 servers() { ps -eo pid=,args= | grep "[l]7r-embed host .* --idle $L7R_EMBED_IDLE_S\$" | awk '{print $1}'; }
 trap 'rm -rf "$TMP"; for p in $(servers); do kill "$p"; done' EXIT
 # The cache is the main checkout's, one copy (2.7 GB) for every tree: the layout resolver names that checkout (feature 463 T070, plan D2),

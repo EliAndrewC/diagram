@@ -27,7 +27,9 @@ use std::time::{Duration, Instant};
 
 use tokenizers::Tokenizer;
 
-use crate::{places, Network, Options};
+use crate::places::{self, Wait};
+use crate::room::{self, Room};
+use crate::{Network, Options};
 
 // How long a caller may take to send its request, or to take its answer in, before the next has its turn: a GUESS knob (a request is a
 // few kilobytes, sent at once by a caller that already holds it).
@@ -45,7 +47,7 @@ const LOOK: Duration = Duration::from_millis(20);
 const YIELD: Duration = Duration::from_secs(2);
 
 // What the vectors and the protocol are made by: a server answers only callers built from the same.
-const CODE: [&str; 9] = [
+const CODE: [&str; 10] = [
     include_str!("../Cargo.toml"),
     include_str!("host.rs"),
     include_str!("lib.rs"),
@@ -53,6 +55,7 @@ const CODE: [&str; 9] = [
     include_str!("paths.rs"),
     include_str!("places.rs"),
     include_str!("pool.rs"),
+    include_str!("room.rs"),
     include_str!("serve.rs"),
     include_str!("tok.rs"),
 ];
@@ -98,12 +101,12 @@ fn take(name: &str) -> Result<Option<UnixListener>, String> {
     }
 }
 
-// Holds `o`'s name, waits for one of the places `var` names (`say` prints the wait), loads the model with `load` and answers until no
-// caller has come for `o.idle` seconds, or for `YIELD`. Where another process holds the name already it ends at once, `load` never called.
+// Holds `o`'s name, waits for one of the places `var` names and then for room in memory (`say` prints each wait), loads the model with
+// `load` and answers until no caller has come for `o.idle` seconds, or for `YIELD`. Where another process holds the name already it ends at once, `load` never called.
 //
 // # Errors
 // The name could not be taken for another reason, or `load`'s own.
-// PROCESS: MEMORY_BOUGHT_WITH_TIME.search_model_one
+// PROCESS: MEMORY_BOUGHT_WITH_TIME.search_model_one, MEMORY_BOUGHT_WITH_TIME.search_model_room
 pub fn host(
     o: &Options,
     var: &dyn Fn(&str) -> String,
@@ -115,6 +118,10 @@ pub fn host(
     };
     // taken before the model is loaded, and let go after it is dropped
     let _place = places::held(var, say);
+    // asked last, so that what it reads is the memory the load meets
+    if let Some(room) = Room::of(var) {
+        room::wait_for(&room, &Wait::saying(say));
+    }
     let (t, mut net) = load()?;
     let idle = Duration::from_secs(o.idle);
     let mut last = Instant::now();
