@@ -294,11 +294,19 @@
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "S1190"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
       "name": "S1526"
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
       "name": "S1579"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "S1798"
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
@@ -338,6 +346,10 @@
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "461 T06"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
       "name": "461 T40"
     },
     {
@@ -347,6 +359,10 @@
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
       "name": "462 T592"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
+      "name": "497 T59"
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
@@ -367,6 +383,14 @@
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/history.md",
       "name": "528 T61"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "map-data/buildings/drawing.md"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "map-data/buildings/programs"
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
@@ -435,6 +459,10 @@
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
       "name": "scripts/gates/claims-gate.sh"
+    },
+    {
+      "file": "docs/process/RESEARCH_CLAIMS_CHECKED/ident.json",
+      "name": "S1190"
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",

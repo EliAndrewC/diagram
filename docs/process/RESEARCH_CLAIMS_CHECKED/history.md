@@ -213,3 +213,13 @@
 - **Taken**: the second, by the GM's words of that day; the weighing is in `docs/process/FEATURE_CLOSES_WITH_REPORT/history.md`. What is owed is
   counted as before, and the push refuses an owed claim as before (`owed_refused`).
 - **Reopens**: as that entry says.
+
+## 2026-12-26: an edit of a procedure section's text is the change's own (S1190)
+
+- **Weighed**: a further attempt after 461 T06, 497 T59, S1798, not enough because a plain bug. A section's claim is fingerprinted by its
+  own line alone, and `hand_in_own_claims` and `introduced_refused` took an unmoved line for an unmoved section: a hand-in left the
+  builder's own edit to the landing, and a finding that the edit brought counted as carried.
+- **Taken**: both compare the section's text too, with a test at each that failed before. The rules' words stand.
+- **Rejected**: the section's text put into the claim's fingerprint: every edit of a section would then owe each of its claims a full check
+  where a triage does.
+- **Reopens**: a claim owed for a change's own edit that its hand-in called the landing's, at a `hand-in-base` other than `staged`.

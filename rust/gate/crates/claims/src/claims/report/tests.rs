@@ -2,6 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::os::unix::process::ExitStatusExt as _;
+use std::path::Path;
 use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 
@@ -325,6 +326,41 @@ fn each_way_a_finding_is_read_against_the_base() {
     assert!(keys(&pre2).contains(&"a.rs::resmoved#resmoved".to_owned()));
     let bad = obj(&json!({"a.rs::fine#fine": {}}));
     assert!(classify(&cur, &bad, &same_q).is_err());
+}
+
+// A finding on a procedure section's claim is introduced where the change edited the section's text, though the claim's own line, all that
+// its code holds, stands; carried where the text stands too, or where the base's row never recorded the text.
+#[test]
+fn a_finding_on_a_section_whose_text_the_change_edited_is_introduced() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.introduced_refused.
+    let mut u = unit("Walls", &["walls - CONVENTION"], &[]);
+    "section".clone_into(&mut u.kind);
+    let (u, claim) = (Rc::new(u.clone()), u.claims[0].clone());
+    let (key, code) = (u.key(&claim), u.code(&claim));
+    let mut cur = Cur::default();
+    cur.insert(Row {
+        key: key.clone(),
+        code: code.clone(),
+        unit: u,
+        claim,
+        research: String::new(),
+    });
+    let index = obj(&json!({&key: {"verdict": "DRIFTED", "note": "n", "core": "core-Walls"}}));
+    let at_base = |was: Value| {
+        let base = Base {
+            index: &obj(&json!({ &key: was })),
+            cores: &HashMap::new(),
+            qdir: Path::new("/nonexistent"),
+            deferred: &HashSet::new(),
+            answered: &HashSet::new(),
+        };
+        let (intro, _, carried) = classify(&cur, &index, &base).unwrap();
+        (intro.len(), carried.len())
+    };
+    let was = |section: &str| json!({"verdict": "IN-STEP", "code": code, "section": section});
+    assert_eq!(at_base(was("core-Walls-before")), (1, 0));
+    assert_eq!(at_base(was("core-Walls")), (0, 1));
+    assert_eq!(at_base(json!({"verdict": "IN-STEP", "code": code})), (0, 1));
 }
 
 // A finding recorded on a Rust unit whose code the delta left alone is PRE-EXISTING: the merge base's tree holds the Rust units, without

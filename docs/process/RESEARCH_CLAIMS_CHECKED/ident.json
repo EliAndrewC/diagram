@@ -18,6 +18,22 @@
     {
       "kind": "event",
       "case": "the open findings of make claims-report closed out, when the GM means the claims switch to go to clean"
+    },
+    {
+      "kind": "looks",
+      "task": "S1190",
+      "rule": "hand_in_own_claims",
+      "figures": {
+        "works": {
+          "by_hand": "the session: batches since the last look with a run row of .git/l7r-lane/lane.jsonl holding 'owed (section triage)'; 17 from 2026-12-02 to 12-09, 0 from then to 2026-12-26; above 0 is a miss"
+        },
+        "unbroken": {
+          "by_hand": "the session: hand-ins since the last look refused as 'owed (' for a claim whose files the work did not change; 0 on 2026-12-26, when hand-in-base stood at staged and no hand-in asked; above 0 is a miss"
+        },
+        "used": {
+          "by_hand": "the session: commits on develop since the last look that change map-data/buildings/drawing.md, its parts or map-data/buildings/programs; 4 from 2026-12-19 to 12-26; at 0 the other two say nothing"
+        }
+      }
     }
   ],
   "enforcement": [

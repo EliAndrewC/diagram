@@ -5,7 +5,7 @@ use std::path::Path;
 
 use crate::claims::carry::touches_engine;
 use crate::claims::report::delta_form_problems;
-use crate::claims::tests::{claims, commit_as_origin, fixture, record_all};
+use crate::claims::tests::{claims, commit_as_origin, fixture, record_all, split_buildings};
 use crate::claims::units::Unit;
 use crate::record::testkit::{commit, git, put};
 
@@ -77,6 +77,35 @@ fn a_claim_owed_at_the_base_and_touched_by_the_work_is_the_builder_s() {
     let (owed, out) = refused(&root, &[&format!("--delta-base={base}")]);
     let all = [METHOD, "rust/phases/src/lib.rs::helper#helped", REACH].map(str::to_owned);
     assert_eq!(owed, all, "{out}");
+}
+
+// The claims of a procedure section whose text the work edits are the builder's, the document whole or split into parts; those of a section
+// that other staged work edited are the landing's. A section's claim is fingerprinted by its own line alone, so its code does not move.
+#[test]
+fn a_section_the_work_edits_is_the_builder_s_and_one_edited_below_it_the_landing_s() {
+    // Asserts RESEARCH_CLAIMS_CHECKED.hand_in_own_claims.
+    const WHOLE: &str = "map-data/buildings/drawing.md";
+    const PART: &str = "map-data/buildings/drawing/part-1.md";
+    let height = "map-data/buildings/drawing.md::Walls#wall height".to_owned();
+    for (tag, doc) in [("claims-hand-in-doc", WHOLE), ("claims-hand-in-part", PART)] {
+        let root = fixture(tag);
+        if doc == PART {
+            split_buildings(&root);
+        }
+        record_all(&root);
+        commit_as_origin(&root, "recorded");
+        let base = git(&root, &["rev-parse", "HEAD"]).trim().to_owned();
+        let text = std::fs::read_to_string(root.join(doc)).unwrap();
+        let edited = text.replace("Walls stand.", "Walls lean.");
+        assert_ne!(edited, text);
+        put(&root, doc, &edited);
+        let (owed, out) = refused(&root, &[&format!("--delta-base={base}")]);
+        assert!(owed.contains(&height), "{doc}: {out}");
+        commit(&root, "the same edit, staged by another task");
+        let below = git(&root, &["rev-parse", "HEAD"]).trim().to_owned();
+        let (owed, out) = refused(&root, &[&format!("--delta-base={below}")]);
+        assert!(owed.is_empty() && out.contains(&height), "{doc}: {out}");
+    }
 }
 
 // Against the base that a hand-in names, another task's staged engine code is not counted as the work's, and a fault of form is reported
@@ -236,8 +265,8 @@ fn reach_row(edit: Edit) -> crate::claims::index::Row {
 }
 
 // A claim owed at the base is the landing's only where the work leaves it as the base held it in everything that can make a claim owed: its
-// code, its text, its research, the constants its unit reads, its unit's other claims and its index row. Moving any one of them makes it
-// the builder's.
+// code, its text, its section's text, its research, the constants its unit reads, its unit's other claims and its index row. Moving any
+// one of them makes it the builder's.
 #[test]
 fn a_claim_the_work_moves_in_any_one_thing_an_owed_reason_reads_is_the_builder_s() {
     // Asserts RESEARCH_CLAIMS_CHECKED.hand_in_own_claims.
@@ -264,12 +293,13 @@ fn a_claim_the_work_moves_in_any_one_thing_an_owed_reason_reads_is_the_builder_s
     };
     let due = vec![(BOUND_ONE.to_owned(), "code triage".to_owned())];
     let builders = (due.clone(), Vec::new());
-    let moved: [(&str, Edit); 5] = [
+    let moved: [(&str, Edit); 6] = [
         ("code", |r, _| r.code = "code moved".into()),
         ("claim text", |r, _| {
             r.claim = parse_claim("reach - GUESS: past the gap").unwrap();
         }),
         ("research", |r, _| r.research = "research moved".into()),
+        ("section text", |_, u| u.core = "section moved".into()),
         ("constant reads", |_, u| u.reads = "GAP, FAR".into()),
         ("other claims", |_, u| {
             u.claims.push(parse_claim("far - GUESS: one").unwrap());

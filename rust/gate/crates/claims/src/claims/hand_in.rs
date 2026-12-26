@@ -6,9 +6,9 @@
 // work leaves exactly as the base held it is left for the landing to ask.
 //
 // Three bounds keep this from excusing a builder's own claims:
-// - A claim whose unit's code, claim text or cited page the work touches, or one that it adds or moves, is the builder's, even where it
-//   was owed at the base too. The test compares the fingerprints that `index::owed` itself compares, the base's against today's; a
-//   claim with no row at the base is the builder's.
+// - A claim whose unit's code or section text, claim text or cited page the work touches, or one that it adds or moves, is the
+//   builder's, even where it was owed at the base too. The test compares the fingerprints that `index::owed` itself compares, the
+//   base's against today's; a claim with no row at the base is the builder's.
 // - With no base named, or one that names no commit, every owed claim is asked. A landing names none.
 // - Only the refusal of owed claims is divided so. New findings, faults of form and carried findings are not.
 
@@ -24,9 +24,9 @@ pub(super) struct Base<'a> {
     pub tree: &'a Path,
 }
 
-// Is the claim of `now` as the base held it, in everything that can make a claim owed: its code (the unit's core and the claim's own
-// text), its research (every page it cites, and those their pointers reach), the constants its unit reads, its unit's other claims
-// and its index row? `engine` says whether the building-map engine is as the base held it. It is asked only where the claim is owed
+// Is the claim of `now` as the base held it, in everything that can make a claim owed: its code (the claim's own text and its
+// unit's, a procedure section's words among it), its research (every page it cites, and those their pointers reach), the constants its
+// unit reads, its unit's other claims and its index row? `engine` says whether the building-map engine is as the base held it. It is asked only where the claim is owed
 // because the engine moved.
 fn kept(
     now: &Row,
@@ -39,6 +39,8 @@ fn kept(
         return false;
     };
     now.code == was.code
+        // a procedure section's claim is fingerprinted by its own line alone, so an edit of the section's text moves its core only
+        && now.unit.core == was.unit.core
         && now.claim.normalized() == was.claim.normalized()
         && now.research == was.research
         && now.unit.reads == was.unit.reads

@@ -698,6 +698,15 @@ pub fn code_kept(was: &Value, row: &Row) -> bool {
     is(was, "code", &row.code) || is(was, "code", &row.unit.code_unanchored(&row.claim))
 }
 
+// Did the text of the procedure section that `row`'s claim stands in move since `was` recorded it? The claim's `code` never says so: it
+// holds the claim's own line alone. False for a Rust unit, whose `code` holds the unit too, and where `was` recorded no text.
+pub fn section_moved(was: &Value, row: &Row) -> bool {
+    row.unit.line_keyed()
+        && was
+            .get("section")
+            .is_some_and(|s| s.as_str() != Some(&row.unit.core))
+}
+
 fn owed_one(
     row: &Row,
     was: &Value,
@@ -724,10 +733,7 @@ fn owed_one(
     if is(was, "triage", "touched") {
         return Ok(Some("triage touched".to_owned()));
     }
-    if row.unit.line_keyed()
-        && was.get("section").is_some()
-        && was.get("section").and_then(Value::as_str) != Some(&row.unit.core)
-    {
+    if section_moved(was, row) {
         return Ok(Some(SECTION_TRIAGE.to_owned()));
     }
     if was.get("research").and_then(Value::as_str) != Some(&row.research) {

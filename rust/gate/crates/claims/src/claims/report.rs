@@ -18,7 +18,7 @@ use serde_json::Value;
 use super::bundle::{cited_pages, read_pages};
 use super::grammar::GRAMMAR;
 use super::index::{
-    field, is, live_rows, load_map, owed, research_fp, Cur, Index, Store, QUESTIONS,
+    field, is, live_rows, load_map, owed, research_fp, section_moved, Cur, Index, Store, QUESTIONS,
 };
 use super::reply::{FINDINGS, VERDICTS};
 use super::units::Pair;
@@ -423,7 +423,7 @@ pub fn classify(cur: &Cur, index: &Index, base: &Base) -> Result<Judged, Fail> {
         let core = field(v, "core");
         let row = cur.get(key);
         if let Some(was) = was {
-            if row.is_some_and(|r| is(was, "code", &r.code)) {
+            if row.is_some_and(|r| is(was, "code", &r.code) && !section_moved(was, r)) {
                 carried.push((key.clone(), line));
             } else {
                 intro.push(line);
