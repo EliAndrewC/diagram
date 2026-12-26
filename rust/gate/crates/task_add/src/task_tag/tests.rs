@@ -226,3 +226,26 @@ fn a_task_s_own_file_is_tagged_in_its_header() {
         assert!(said.stderr.contains(why), "{}", said.stderr);
     }
 }
+
+// A standalone task, of no feature, is tagged by its `S<n>` in its own header: the command the hold on a deferred defect names.
+#[test]
+fn a_standalone_task_is_tagged_in_its_header() {
+    let dir = repo("task-tag-standalone");
+    let root = root_of(&dir);
+    let rel = "specs/open/standalone-tasks/S12.md";
+    put(
+        &root,
+        rel,
+        "---\nid: S12\ntitle: a fault\nbugfix: yes\n---\n\nWhy.\n",
+    );
+    let said = ask(&root, &["standalone", "S12", "blocking"]);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let told = format!("standalone S12 tagged [blocking] in {rel}");
+    assert!(said.stdout.contains(&told), "{}", said.stdout);
+    let text = std::fs::read_to_string(root.join(rel)).unwrap();
+    assert!(text.contains("blocking: yes\n---\n"), "{text}");
+    let missing = ask(&root, &["standalone", "S13", "blocking"]);
+    assert_eq!(missing.code, 2);
+    let why = "S13 has no open box in specs/open/standalone-tasks.";
+    assert!(missing.stderr.contains(why), "{}", missing.stderr);
+}

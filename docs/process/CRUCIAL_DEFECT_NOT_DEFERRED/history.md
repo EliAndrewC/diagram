@@ -31,3 +31,14 @@
 - **Measurements**:
   - `measurements/results/2026-12-25T08-19-30Z/`: 2 holds, both on the rule's first day and both answered by the escape, and none since. The two features
     the code knows hold 1 open task between them, no defect of the lane. The fault is filed as S19.
+
+## A defect is known by its own line (2026-12-26, S1859)
+
+- **Weighed**: which tasks count, now that defects of the lane and the tools are filed as standalone tasks or under later features.
+- **Rejected**: a longer list of features, which goes out of date the same way.
+- **Rejected**: every open standalone task: most are no defects, and nothing is put off by saying that new work waits its turn.
+- **Rejected**: a bugfix of any domain: one of the map engine holds up the maps and not every session.
+- **Taken**: `lane_and_tools_only` asks the task's line, a bugfix of the tooling domain, in any open home. A bare `T<n>` is looked up in every
+  open feature, as it was in the two. `make task-tag`, which the refusal prints, takes a standalone task.
+- **Reopens**: what reopens the first entry; or, looked at on 2027-01-09, no hold at all since this entry though a message put such a defect off, or holds on
+  more than ten turns in a day (a GUESS).

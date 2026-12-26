@@ -4,9 +4,10 @@ A crucial defect of the lane or the tools is put ahead of the other work, or the
   fixed soon`, `until T58 lands`, `is still open`, `left to the queue`, on a line naming the task). Instead: rank it with the
   `make task-tag ... TAG=blocking` the refusal prints, or give it to a builder with `make builder-brief`. It is held again at each end
   of a turn that says so.
-- `lane_and_tools_only`: only an open task of the lane's or the tools' own features is held, by its feature and id or its bare id. The
-  code knows those features by number, 461 (the landing lane) and 464 (its checks). A defect named with no task, a task of any other feature
-  and a standalone task pass.
+- `lane_and_tools_only`: only an open defect of the lane or the tools is held, by its feature and id, its bare id or its standalone id. The
+  task's own line says it is one: a bugfix (`[bugfix]`) whose kind is of the tooling domain (`[kind: local/tooling]`), wherever it was filed,
+  as a standalone task or under any open feature. A defect named with no task, a defect of the maps, a task that is no bugfix and one whose
+  line gives no kind pass.
 - `in_hand_passes`: a task ranked `[blocking]`, one a builder's tree holds, and one already built are not put off. Built is a hand-in that
   stands on `main`, `staging` or `develop`, waiting on its tick or its landing.
 

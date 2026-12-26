@@ -13,9 +13,9 @@ fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
     let d = l7r_os::tempdir::TempDir::new(&format!("guard-defer-{tag}"));
     std::fs::create_dir_all(d.join(".git")).unwrap();
     for (dir, tasks) in [
-        ("specs/461-landing-lane", "- [ ] T58 a lane bug\n- [ ] T90 [blocking] the lane is down\n- [x] T91 done\n- [ ] T95 briefed\n"),
-        ("specs/464-tiers", "- [ ] T58 [P] [bugfix] lane-stop stops the wrong runner\n- [ ] T89 restart rule\n"),
-        ("specs/462-other", "- [ ] T7 not the lane's\n"),
+        ("specs/461-landing-lane", "- [ ] T58 [bugfix] [kind: local/tooling] a lane bug\n- [ ] T90 [blocking] [bugfix] [kind: local/tooling] the lane is down\n- [x] T91 done\n- [ ] T95 [bugfix] [kind: local/tooling] briefed\n"),
+        ("specs/464-tiers", "- [ ] T58 [P] [bugfix] [kind: local/tooling] lane-stop stops the wrong runner\n- [ ] T89 [bugfix] [kind: local/tooling] restart rule\n"),
+        ("specs/462-other", "- [ ] T7 [bugfix] [kind: local/map] a road\n- [ ] T8 [kind: local/tooling] a new tool\n- [ ] T9 [bugfix] of no kind\n"),
     ] {
         std::fs::create_dir_all(d.join(dir)).unwrap();
         std::fs::write(d.join(dir).join("tasks.md"), tasks).unwrap();
@@ -35,7 +35,7 @@ fn stop(d: &Path, last: &str) -> Option<String> {
     rule(&[], &super::super::read(&[]), &event, &session, d)
 }
 
-// The words that put a defect off are read when they name an open task of the lane's features.
+// The words that put a defect off are read when they name an open bugfix of the tools.
 // Asserts CRUCIAL_DEFECT_NOT_DEFERRED.deferral_held.
 #[test]
 fn a_deferred_open_defect_is_held() {
@@ -62,7 +62,7 @@ fn a_deferred_open_defect_is_held() {
     assert!(both, "{got}");
 }
 
-// A task ranked blocking, briefed (held in a pool tree), ticked, absent or of another feature is no deferral the rule holds; nor
+// A task ranked blocking, briefed (held in a pool tree), ticked, absent or, by its own line, no bugfix of the tools is no deferral the rule holds; nor
 // words with no task, quoted words, a fenced block or a line the escape answers.
 // Asserts CRUCIAL_DEFECT_NOT_DEFERRED.lane_and_tools_only.
 // Asserts CRUCIAL_DEFECT_NOT_DEFERRED.in_hand_passes.
@@ -76,6 +76,7 @@ fn what_passes() {
         "461 T91 is still open.",
         "T400 is still open.",
         "462 T7 should be fixed soon.",
+        "462 T8 and 462 T9 are still open.",
         "The lane should be fixed soon.",
         "T58 landed; the lane runs.",
         "The GM asked: \"why is T58 still open\"",
@@ -145,12 +146,12 @@ fn a_task_built_and_on_main_or_staging_is_not_deferred() {
     std::fs::create_dir_all(d.join("specs/464-tiers")).unwrap();
     std::fs::write(
         d.join("specs/461-landing-lane/tasks.md"),
-        "- [ ] T237 on main\n- [ ] T92 a done ref on staging\n- [ ] T58 built, on no branch\n- [ ] T59 never built\n",
+        "- [ ] T237 [bugfix] [kind: local/tooling] on main\n- [ ] T92 [bugfix] [kind: local/tooling] a done ref on staging\n- [ ] T58 [bugfix] [kind: local/tooling] built, on no branch\n- [ ] T59 [bugfix] [kind: local/tooling] never built\n",
     )
     .unwrap();
     std::fs::write(
         d.join("specs/464-tiers/tasks.md"),
-        "- [ ] T124 on staging\n",
+        "- [ ] T124 [bugfix] [kind: local/tooling] on staging\n",
     )
     .unwrap();
     let on_main = commit(&d, "461 T237: the fix");
@@ -197,7 +198,7 @@ fn in_the_develop_branch_layout_the_registry_and_log_are_the_checkout_s() {
     std::fs::create_dir_all(coord.join("specs/461-landing-lane")).unwrap();
     std::fs::write(
         coord.join("specs/461-landing-lane/tasks.md"),
-        "- [ ] T58 a lane bug\n- [ ] T95 briefed\n- [ ] T237 on main\n",
+        "- [ ] T58 [bugfix] [kind: local/tooling] a lane bug\n- [ ] T95 [bugfix] [kind: local/tooling] briefed\n- [ ] T237 [bugfix] [kind: local/tooling] on main\n",
     )
     .unwrap();
     let tree = |path: PathBuf, task: &str| l7r_text::builder_pool::Tree {
@@ -239,10 +240,14 @@ fn a_task_kept_on_its_task_branch_on_staging_is_not_deferred() {
     std::fs::create_dir_all(d.join("specs/464-tiers")).unwrap();
     std::fs::write(
         d.join("specs/461-landing-lane/tasks.md"),
-        "- [ ] T92 on a branch on staging\n- [ ] T93 beside it\n- [ ] T58 on a branch off staging\n",
+        "- [ ] T92 [bugfix] [kind: local/tooling] on a branch on staging\n- [ ] T93 [bugfix] [kind: local/tooling] beside it\n- [ ] T58 [bugfix] [kind: local/tooling] on a branch off staging\n",
     )
     .unwrap();
-    std::fs::write(d.join("specs/464-tiers/tasks.md"), "- [ ] T124 beside it\n").unwrap();
+    std::fs::write(
+        d.join("specs/464-tiers/tasks.md"),
+        "- [ ] T124 [bugfix] [kind: local/tooling] beside it\n",
+    )
+    .unwrap();
     let kept = commit(&d, "461 T92, T93, 464 T124: the fix");
     git(&d, &["update-ref", "refs/heads/staging", "HEAD"]);
     git(
@@ -259,7 +264,7 @@ fn a_task_kept_on_its_task_branch_on_staging_is_not_deferred() {
     assert!(got.contains("461 T58"), "{got}");
 }
 
-// An open task of a lane feature whose directory moved under `specs/open/features/` is a deferral still.
+// An open defect of a feature whose directory moved under `specs/open/features/` is a deferral still.
 // Asserts CRUCIAL_DEFECT_NOT_DEFERRED.lane_and_tools_only.
 #[test]
 fn a_deferral_is_held_where_its_feature_moved() {
@@ -270,6 +275,105 @@ fn a_deferral_is_held_where_its_feature_moved() {
     std::fs::rename(from, open.join("461-landing-lane")).unwrap();
     let got = stop(&d, "461 T58 should be fixed soon.").unwrap();
     assert!(got.contains("461 T58"), "{got}");
+}
+
+// A task's file: its id, its fields and its title.
+fn file(d: &Path, rel: &str, id: &str, title: &str, fields: &str) {
+    let path = d.join(rel);
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    let text = format!("---\nid: {id}\ntitle: {title}\ntype: Hook\n{fields}---\n\nWords.\n");
+    std::fs::write(path, text).unwrap();
+}
+
+const HOME: &str = "specs/open/standalone-tasks";
+const TOOLS: &str = "bugfix: yes\nkind: local/tooling\n";
+
+// A standalone task is a file of its own and of no feature: a bugfix of the tools is held, its commands and its file named; a bugfix of
+// the maps, a tool's new work, a ranked one, a briefed one and a finished one pass.
+// Asserts CRUCIAL_DEFECT_NOT_DEFERRED.lane_and_tools_only.
+// Asserts CRUCIAL_DEFECT_NOT_DEFERRED.in_hand_passes.
+#[test]
+fn a_standalone_defect_of_the_tools_is_held() {
+    let d = world("standalone");
+    let put = |id: &str, fields: &str| file(&d, &format!("{HOME}/{id}.md"), id, "a fault", fields);
+    put("S12", TOOLS);
+    put("S13", "bugfix: yes\nkind: local/map\n");
+    put("S14", "kind: local/tooling\n");
+    put("S15", &format!("blocking: yes\n{TOOLS}"));
+    put("S16", TOOLS);
+    file(
+        &d,
+        "specs/closed/standalone-tasks/S17.md",
+        "S17",
+        "done",
+        TOOLS,
+    );
+    let pool = json!({"trees": [{"tree": d.join(".worktrees/b1"), "feature": "standalone", "tasks": ["S16"], "since": "x"}]});
+    std::fs::write(d.join(".git/builder-pool.json"), pool.to_string()).unwrap();
+    for last in ["S12 is still open.", "It waits until S12 lands."] {
+        let got = stop(&d, last).unwrap();
+        for words in [
+            "standalone S12: rank it",
+            "make task-tag F=standalone T=S12 TAG=blocking",
+            "make builder-brief T=S12 F=standalone KIND=fix",
+            "specs/open/standalone-tasks/S12.md",
+        ] {
+            assert!(got.contains(words), "{words}: {got}");
+        }
+    }
+    for id in ["S13", "S14", "S15", "S16", "S17", "S99", "T12"] {
+        assert_eq!(stop(&d, &format!("{id} is still open.")), None, "{id}");
+    }
+}
+
+// A standalone task whose hand-in stands on staging, by the pool's log or by its done ref, is built; one with neither is held.
+// Asserts CRUCIAL_DEFECT_NOT_DEFERRED.in_hand_passes.
+#[test]
+fn a_standalone_task_built_is_not_deferred() {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new("guard-defer-standalone-built");
+    git(&d, &["init", "-q", "-b", "main"]);
+    for id in ["S12", "S13", "S14"] {
+        file(&d, &format!("{HOME}/{id}.md"), id, "a fault", TOOLS);
+    }
+    commit(&d, "the base");
+    git(&d, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let logged = commit(&d, "standalone S12: the fix");
+    let kept = commit(&d, "standalone S13: the fix");
+    git(&d, &["update-ref", "refs/heads/staging", "HEAD"]);
+    git(&d, &["update-ref", "refs/l7r/done/standalone-S13", &kept]);
+    std::fs::write(
+        d.join(".git/builder-pool.log"),
+        done("standalone S12", &logged),
+    )
+    .unwrap();
+    let got = stop(&d, "S12, S13 and S14 are still open.").unwrap();
+    assert!(got.contains("standalone S14: rank it"), "{got}");
+    let passed = !got.contains("S12: rank") && !got.contains("S13: rank");
+    assert!(passed, "{got}");
+}
+
+// A defect filed under any open feature, as a file of its own, is held by each form its id is written in; one of a closed feature is
+// not, though its line says it is open.
+// Asserts CRUCIAL_DEFECT_NOT_DEFERRED.lane_and_tools_only.
+#[test]
+fn a_defect_of_any_open_feature_is_held() {
+    let d = world("any");
+    let own = "specs/open/features/527-later/tasks/F527.T04.md";
+    file(&d, own, "F527.T04", "a fault", TOOLS);
+    let closed = d.join("specs/closed/features/470-over");
+    std::fs::create_dir_all(&closed).unwrap();
+    std::fs::write(
+        closed.join("tasks.md"),
+        "- [ ] T4 [bugfix] [kind: local/tooling] left\n",
+    )
+    .unwrap();
+    for id in ["527 T04", "F527.T04", "527 T4", "T4"] {
+        let got = stop(&d, &format!("It waits until {id} lands.")).unwrap();
+        let named = got.contains("make task-tag F=527 T=T04") && got.contains(own);
+        assert!(named, "{id}: {got}");
+        assert!(!got.contains("470"), "{id}: {got}");
+    }
 }
 
 // Each branch of each pattern still matches through its word check.
@@ -287,6 +391,8 @@ fn each_branch_of_a_deferral_passes_its_word_check() {
             "until T5's review is fixed",
             "until T5 is  landed",
             "until T5 is mended",
+            "until F464.T5 lands",
+            "until S5 lands",
             "is still  open",
             "remains open",
             "stays open",
@@ -294,5 +400,5 @@ fn each_branch_of_a_deferral_passes_its_word_check() {
             "waits on the  queue",
         ],
     );
-    matched(&super::TASK, &["464 T58", "T58"]);
+    matched(&super::TASK, &["464 T58", "F464.T58", "T58", "S58"]);
 }

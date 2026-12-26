@@ -9,7 +9,7 @@
 // The filing lock (`task_add`'s) is held from the read to the write, so that a `make task-add` or `make task-withdraw` beside it
 // loses nothing.
 //
-// REFUSED, nothing written (exit 2): a tag other than the two classes, a task id that is no `T<n>`, a feature with no single
+// REFUSED, nothing written (exit 2): a tag other than the two classes, a task id that is no `T<n>` or, a standalone task's, `S<n>`, a feature with no single
 // tasks.md, a box already ticked, and an id with no open box (`make task-add` with the class's flag named).
 
 use std::path::Path;
@@ -78,17 +78,18 @@ fn file_with_tag(text: &str, task: &str, mark: &str, open: bool) -> Result<Optio
         .map_err(faults)
 }
 
-// The id as the boxes write it: `T<n>`, zero-padded as the feature pads it, with an optional letter (`T07b`). `None` for anything
+// The id as the boxes write it: `T<n>`, zero-padded as the feature pads it, with an optional letter (`T07b`), or a standalone task's `S<n>`. `None` for anything
 // else: a bare `7` would not match a box written `T07`, so it is refused, never guessed at.
 fn id_of(task: &str) -> Option<String> {
-    let digits = strip(task).strip_prefix('T')?;
+    let id = strip(task);
+    let digits = id.strip_prefix(['T', 'S'])?;
     let (num, suffix) = digits.split_at(
         digits
             .find(|c: char| !c.is_ascii_digit())
             .unwrap_or(digits.len()),
     );
     (!num.is_empty() && suffix.chars().all(|c| c.is_ascii_lowercase()) && suffix.len() <= 1)
-        .then(|| format!("T{digits}"))
+        .then(|| id.to_owned())
 }
 
 // The class's tag for `TAG=`: `blocking` or `bugfix`, bracketed or not.
@@ -127,8 +128,16 @@ fn tag(
     };
     // the task's own file, else the file holding its box: tasks.md or a rolled-over part
     let own = task_view::file_of(&d, task);
+    // a standalone task is always a file: their home holds no list
+    let listed = !l7r_records::features::lookup::is_home_dir(&d);
     let path = own.as_ref().map_or_else(
-        || l7r_records::features::archive::tasks_parts::holding(&d, task),
+        || {
+            if listed {
+                l7r_records::features::archive::tasks_parts::holding(&d, task)
+            } else {
+                d.clone()
+            }
+        },
         |(path, _)| path.clone(),
     );
     let shown = path
@@ -136,7 +145,11 @@ fn tag(
         .unwrap_or(&path)
         .display()
         .to_string();
-    let text = read_strict(&path)?;
+    let text = if own.is_some() || listed {
+        read_strict(&path)?
+    } else {
+        String::new()
+    };
     let flag = if mark == BLOCKING_TAG {
         "BLOCKING=1"
     } else {

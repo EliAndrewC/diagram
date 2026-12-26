@@ -3,13 +3,14 @@
   "summary": "A crucial defect of the lane or the tools is put ahead of the other work, or the session says why it can wait",
   "values": [],
   "triggers": [
+    {"kind": "date", "due": "2027-01-09"},
     {"kind": "event", "case": "a crucial defect of the lane or the tools found waiting in the queue, its deferral not held; or DEFER_OK taken in more than 5 of the last 50 landed tasks (a GUESS), a bound from above: each escape logged over the span of those 50 counted as a task of its own"}
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/questions/src/guards/escalation_hooks/promise/defer.rs holds the session's Stop over the final message"}
   ],
   "self_assessment": [
-    {"kind": "tool", "what": "make guard-log GUARD=defer counts the holds and the escapes, and the open tasks of the features the code knows are counted, recorded under measurements/results/"}
+    {"kind": "tool", "what": "make guard-log GUARD=defer counts the holds and the escapes, and the open bugfixes of the tooling domain are counted, recorded under measurements/results/"}
   ],
   "untested_by_design": [
     {"tests": "tests/hooks/test-escalation-hooks.sh", "why": "the guard's other holds, each another decision's; no case of the suite puts a defect off, which the unit tests cover"},

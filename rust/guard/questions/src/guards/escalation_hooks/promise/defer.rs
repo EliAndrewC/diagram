@@ -3,34 +3,49 @@
 // A KNOWN DEFECT, DEFERRED: the promise rule's neighbor on the coordinating session's Stop. A defect of the lane or the tools costs
 // every session until it is mended, so a crucial one is escalated and not left to wait its turn in the queue. A final message that
 // puts off a known open one - `should be fixed soon`, `until <task> lands`, `is still open`, `left to the queue` - on a line naming an
-// open task of [`FEATURES`] is held until that task is ranked `[blocking]` (above every other, its hand-in landed by the direct
+// open one ([`is_ours`]) is held until that task is ranked `[blocking]` (above every other, its hand-in landed by the direct
 // route), is briefed (a pool tree holds it), or a line of the final message STARTS `DEFER_OK: <why it is not blocking>`, two words or
 // more, recorded.
 //
 // Read from the FINAL MESSAGE alone, its fences, quotations and `>` lines blanked - a defect put off is put off where the turn
-// ends. A bare `T<n>` is looked up in each feature of [`FEATURES`]: either one open, unranked and unbriefed holds the Stop. The
-// boxes are the clone's own `tasks.md`, where `make task-add` files and where a `[blocking]` tag is written first.
+// ends. WHICH TASKS COUNT is said by the task's own line, wherever it was filed: a bugfix whose kind is of the tooling domain, a
+// standalone `S<n>` or a task of any open feature. A bare `T<n>` is looked up in every open feature: each one open, unranked and
+// unbriefed holds the Stop. The tasks are the clone's own, where `make task-add` files and where a `[blocking]` tag is written first.
 //
 // BUILT IS NOT DEFERRED: a task whose hand-in commit (its last, the pool log's `done` line, as [`on_main`] reads it) is on origin/main,
 // staging or develop, or whose done ref or task branch is on origin/main or staging, is built and waits only on its tick or its
 // landing, and passes as a briefed one does. Read once a Stop, and only where a deferring line names an open task.
 
-use std::cell::OnceCell;
-use std::collections::BTreeSet;
+use std::cell::{OnceCell, RefCell};
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use super::{blank, gate, matches_any, re, said, short, words, Gate, Hit, Turn, FENCE, QUOTED};
 use l7r_base::state::field;
 use l7r_hooks::protocol::Event;
+use l7r_lane::class_tags;
+use l7r_lane::task_refs::TaskRef;
+use l7r_os::change_kind;
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_queue::builder_queue::policy::{self, on_main};
+use l7r_records::features::lookup::{self, At, Folder, Which};
+use l7r_records::features::tasks::{self, id_key};
+use l7r_records::features::{spec_dir, task_view};
+use l7r_text::names::{key_of, STAGING, STANDALONE};
 use l7r_text::regex::Lazy;
 
-// CONVENTION: the features whose open tasks are defects of the lane or the tools every session runs: 461 is the landing lane, 464 the
-// checks a change passes on its way through `staging`, `develop` and `main`.
+// Is the open task whose line, after its id, is `title` a defect of the lane or the tools every session runs? Its line says so: the tag
+// `[bugfix]`, and a `[kind: <kind>/tooling]`. A bugfix of the map engine holds up the maps alone; a line with no kind says neither.
 // PROCESS: CRUCIAL_DEFECT_NOT_DEFERRED.lane_and_tools_only
-pub(crate) const FEATURES: [&str; 2] = ["461", "464"];
+fn is_ours(title: &str) -> bool {
+    class_tags::bugfix(title)
+        && matches!(change_kind::of(title), Some(Ok(tag)) if tag.domain == TOOLING)
+}
+
+// The tools' domain, as [`change_kind::DOMAINS`] writes it.
+const TOOLING: &str = "tooling";
 
 // Whether `text` could match [`DEFERS`]: the words of one of its forms.
 fn could_defer(text: &str) -> bool {
@@ -47,49 +62,136 @@ fn could_defer(text: &str) -> bool {
 // work in hand, which the lane-wait rules hold).
 static DEFERS: Lazy = Lazy::new(could_defer, || {
     re(
-        r"(?i)\b(?:(?:should|will|ought to)\s+(?:be\s+)?(?:fixed|mended|land(?:ed)?|resolved)\s+(?:soon|shortly|later)|until\s+(?:\d{3}\s+)?[ST]\d+(?:'s\s+\w+)?\s+(?:lands|is\s+(?:fixed|landed|mended))|(?:is|are)\s+still\s+open|(?:remains?|stays?)\s+open\b|(?:left|leave|leaves|leaving)\s+(?:\S+\s+){0,4}?(?:to|for)\s+the\s+queue|waits?\s+(?:for|on)\s+the\s+queue)",
+        r"(?i)\b(?:(?:should|will|ought to)\s+(?:be\s+)?(?:fixed|mended|land(?:ed)?|resolved)\s+(?:soon|shortly|later)|until\s+(?:F?\d{3}(?:\s+|[.:]))?[ST]\d+(?:'s\s+\w+)?\s+(?:lands|is\s+(?:fixed|landed|mended))|(?:is|are)\s+still\s+open|(?:remains?|stays?)\s+open\b|(?:left|leave|leaves|leaving)\s+(?:\S+\s+){0,4}?(?:to|for)\s+the\s+queue|waits?\s+(?:for|on)\s+the\s+queue)",
     )
 });
-// A task named: `464 T58` or a bare `T58`.
-static TASK: Lazy = Lazy::new(words::task, || re(r"\b(?:(\d{3})\s+)?([ST]\d+)\b"));
+// A task named: `464 T58`, `F464.T58`, a bare `T58`, or a standalone `S58`.
+static TASK: Lazy = Lazy::new(words::task, || {
+    re(r"\b(?:F?(\d{3})(?:\s+|[.:]))?([ST]\d+)\b")
+});
 
 // Does `text` hold words that put a defect off?
 pub(crate) fn deferred(text: &str) -> bool {
     matches_any(&DEFERS, text)
 }
 
-// The `tasks.md` of feature `feature` in the clone, in either layout.
-fn tasks_of(clone: &Path, feature: &str) -> Option<PathBuf> {
-    l7r_records::features::spec_dir::matching(clone, feature)
-        .iter()
-        .map(|d| d.join("tasks.md"))
-        .find(|p| p.is_file())
-}
-
-// The open tasks of the feature whose tasks.md is `path`, its rolled-over parts read in their place; "" where none.
-fn open_of(path: &Path) -> String {
-    path.parent()
-        .and_then(|d| l7r_records::features::tasks::open_text(d).ok())
-        .unwrap_or_default()
-}
-
-// One task a line defers: `<feature> T<n>` and its tasks.md, shown from the clone.
+// One task a line defers: its feature's key (`464`, or `standalone`), its id, and the file its line stands in, shown from the clone.
 struct Owed {
-    named: String,
+    key: String,
+    id: String,
     file: String,
 }
 
-// The open task ids of `feature`'s `tasks.md` in the clone, in its order.
-fn open_ids(clone: &Path, feature: &str) -> Vec<String> {
-    // a feature with no tasks.md reads as an empty one: no open ids
-    tasks_of(clone, feature)
-        .map(|path| open_of(&path))
-        .unwrap_or_default()
-        .lines()
-        .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))
-        .filter_map(|l| l.split_whitespace().next())
-        .map(str::to_owned)
+// A home of open tasks: its key and its directory.
+struct Home {
+    key: String,
+    dir: PathBuf,
+}
+
+// What one Stop reads of the clone, each thing once and only when a deferring line names a task.
+struct Ground<'a> {
+    clone: &'a Path,
+    // Every feature not in `closed/`, and the standalone tasks' home.
+    homes: OnceCell<Vec<Home>>,
+    // The open lines of a home's directory.
+    texts: RefCell<BTreeMap<PathBuf, Rc<str>>>,
+    // The tasks whose last hand-in stands on a branch, as `<key> <id>`.
+    landed: OnceCell<BTreeSet<String>>,
+    refs: OnceCell<Vec<TaskRef>>,
+}
+
+impl<'a> Ground<'a> {
+    fn new(clone: &'a Path) -> Self {
+        Ground {
+            clone,
+            homes: OnceCell::new(),
+            texts: RefCell::default(),
+            landed: OnceCell::new(),
+            refs: OnceCell::new(),
+        }
+    }
+
+    fn homes(&self) -> &[Home] {
+        self.homes.get_or_init(|| {
+            let mut out: Vec<Home> = lookup::features(At::Tree(self.clone), Which::All)
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|f| f.folder != Some(Folder::Closed))
+                .map(|f| Home {
+                    key: key_of(&f.name),
+                    dir: self.clone.join(f.path),
+                })
+                .collect();
+            out.push(Home {
+                key: STANDALONE.to_owned(),
+                dir: spec_dir::dir(self.clone, STANDALONE),
+            });
+            out
+        })
+    }
+
+    // The open tasks of `home` as lines, those that are files of their own too ([`tasks::open_text`]); "" where it has none.
+    fn open_of(&self, home: &Home) -> Rc<str> {
+        let mut texts = self.texts.borrow_mut();
+        let read = || tasks::open_text(&home.dir).unwrap_or_default().into();
+        Rc::clone(texts.entry(home.dir.clone()).or_insert_with(read))
+    }
+
+    // The open task ids of the home `key`, in its order; none where there is no such home.
+    fn open_ids(&self, key: &str) -> Vec<String> {
+        let its = self.homes().iter().filter(|h| h.key == key);
+        its.flat_map(|h| {
+            let text = self.open_of(h);
+            open_lines(&text)
+                .map(|(id, _)| id.to_owned())
+                .collect::<Vec<_>>()
+        })
         .collect()
+    }
+
+    // IS THE TASK ALREADY BUILT: its done ref (`refs/l7r/done/<key>-<id>`) or task branch (`refs/heads/task/<key>-<id>[+...]`) stands on
+    // origin/main or staging, or its last hand-in, by the pool's log, on origin/main, staging or develop ([`on_main::read`])? The refs
+    // first: the log's reading takes seconds on a busy machine.
+    fn built(&self, key: &str, id: &str) -> bool {
+        // refs that cannot be read count as none
+        let refs = self
+            .refs
+            .get_or_init(|| l7r_lane::task_refs::read(self.clone).unwrap_or_default());
+        let name = format!("{key}-{id}");
+        let kept = refs.iter().filter(|r| r.name == name).any(|r| {
+            [on_main::MAIN, STAGING]
+                .iter()
+                .any(|rev| holds(self.clone, rev, &r.commit))
+        });
+        let landed = || {
+            // the pool's log in the git common directory the resolver reads, in either layout; none outside a repository
+            l7r_text::layout::common_dir(self.clone)
+                .iter()
+                .flat_map(|c| on_main::read(self.clone, c, &|k| self.open_ids(k)))
+                .map(|o| o.name())
+                .collect()
+        };
+        kept || self
+            .landed
+            .get_or_init(landed)
+            .contains(&format!("{key} {id}"))
+    }
+
+    // The file the line of `id` in `home` stands in, from the clone: the task's own, a rolled-over part, or `tasks.md`.
+    fn file(&self, home: &Home, id: &str) -> String {
+        let path = task_view::file_of(&home.dir, id).map_or_else(
+            || l7r_records::features::archive::tasks_parts::holding(&home.dir, id),
+            |(own, _)| own,
+        );
+        let shown = path.strip_prefix(self.clone).unwrap_or(&path);
+        shown.display().to_string()
+    }
+}
+
+// Each open task line of `text`: its id, and the line after it.
+fn open_lines(text: &str) -> impl Iterator<Item = (&str, &str)> {
+    text.lines()
+        .filter_map(|l| l.strip_prefix("- [ ] ")?.split_once(' '))
 }
 
 // Does `rev` exist and hold `commit`?
@@ -98,84 +200,44 @@ fn holds(clone: &Path, rev: &str, commit: &str) -> bool {
     l7r_os::tool::ask(clone, "git", &asked, "").ok()
 }
 
-// THE TASKS OF [`FEATURES`] ALREADY BUILT, as `<feature> T<n>`: each whose last hand-in [`on_main::read`] places on origin/main,
-// staging or develop, and each whose done ref (`refs/l7r/done/<feature>-T<n>`) or task branch (`refs/heads/task/<feature>-T<n>[+...]`)
-// origin/main or staging holds.
-fn built(clone: &Path) -> BTreeSet<String> {
-    // the pool's log in the git common directory the resolver reads, in either layout; none outside a repository
-    let common = l7r_text::layout::common_dir(clone);
-    let open_of = |k: &str| {
-        FEATURES
-            .contains(&k)
-            .then(|| open_ids(clone, k))
-            .unwrap_or_default()
-    };
-    let mut out: BTreeSet<String> = common
-        .iter()
-        .flat_map(|c| on_main::read(clone, c, &open_of))
-        .map(|o| o.name())
-        .collect();
-    // each hand-in ref, a done ref or a task branch (by `task_refs::read`), as its tasks' features, ids and commit; refs that cannot be
-    // read count as none
-    let refs = l7r_lane::task_refs::read(clone).unwrap_or_default();
-    let done = refs
-        .iter()
-        .filter_map(|r| Some((r.name.split_once('-')?, r.commit.as_str())));
-    for ((key, id), commit) in done {
-        if FEATURES.contains(&key)
-            && [on_main::MAIN, l7r_text::names::STAGING]
-                .iter()
-                .any(|rev| holds(clone, rev, commit))
-        {
-            out.insert(format!("{key} {id}"));
-        }
-    }
-    out
-}
-
-// The open, unranked, unbriefed, unbuilt tasks `line` names; `done` the built ones ([`built`]), read at the first open task named.
-fn owed(clone: &Path, line: &str, done: &OnceCell<BTreeSet<String>>) -> Vec<Owed> {
+// The tasks `line` names that are ours ([`is_ours`]) and open, unranked, unbriefed and unbuilt.
+fn owed(ground: &Ground<'_>, line: &str) -> Vec<Owed> {
     // the registry in the git common directory the resolver reads, in either layout
-    let trees = l7r_text::layout::common_dir(clone)
+    let trees = l7r_text::layout::common_dir(ground.clone)
         .map(|c| l7r_text::builder_pool::read(&c))
         .unwrap_or_default();
-    let mut out = Vec::new();
+    let mut out: Vec<Owed> = Vec::new();
     for c in TASK.captures_iter(line).map_while(Result::ok) {
-        let id = c.get(2).map_or("", |m| m.as_str());
-        let given = c.get(1).map(|m| m.as_str());
-        for f in FEATURES.iter().filter(|f| given.is_none_or(|g| g == **f)) {
-            // a feature with no tasks.md reads as an empty one (an empty path reads as nothing): no open box, passed over below
-            let path = tasks_of(clone, f).unwrap_or_default();
-            let text = open_of(&path);
-            let open = format!("- [ ] {id} ");
-            let Some(rest) = text
-                .lines()
-                .find_map(|l| l.trim_start().strip_prefix(&open))
-            else {
+        let named = id_key(c.get(2).map_or("", |m| m.as_str()));
+        // a standalone task is of no feature, whatever number stands before it
+        let given = if named.starts_with('S') {
+            Some(STANDALONE)
+        } else {
+            c.get(1).map(|m| m.as_str())
+        };
+        let homes = ground.homes().iter();
+        for home in homes.filter(|h| given.is_none_or(|g| g == h.key)) {
+            let text = ground.open_of(home);
+            let Some((id, title)) = open_lines(&text).find(|(id, _)| id_key(id) == named) else {
                 continue;
             };
             let briefed = trees
                 .iter()
-                .any(|t| t.feature.starts_with(*f) && t.tasks.iter().any(|x| x == id));
-            let named = format!("{f} {id}");
+                .any(|t| key_of(&t.feature) == home.key && t.tasks.iter().any(|x| x == id));
             // PROCESS: CRUCIAL_DEFECT_NOT_DEFERRED.in_hand_passes
-            if policy::blocking(rest)
+            if !is_ours(title)
+                || policy::blocking(title)
                 || briefed
-                || out.iter().any(|o: &Owed| o.named == named)
-                || done.get_or_init(|| built(clone)).contains(&named)
+                || out.iter().any(|o| o.key == home.key && o.id == id)
+                || ground.built(&home.key, id)
             {
                 continue;
             }
-            // the file its box stands in: a rolled-over part where one holds it
-            let path = path.parent().map_or(path.clone(), |d| {
-                l7r_records::features::archive::tasks_parts::holding(d, &id)
+            out.push(Owed {
+                key: home.key.clone(),
+                id: id.to_owned(),
+                file: ground.file(home, id),
             });
-            let file = path
-                .strip_prefix(clone)
-                .unwrap_or(&path)
-                .display()
-                .to_string();
-            out.push(Owed { named, file });
         }
     }
     out
@@ -193,18 +255,18 @@ pub(crate) fn rule(
     let body = blank(&FENCE, message).replace('\u{2019}', "'");
     let mut hits: Vec<Hit> = Vec::new();
     let mut tasks: Vec<Owed> = Vec::new();
-    let done = OnceCell::new();
+    let ground = Ground::new(clone);
     for raw in body.lines() {
         let s = blank(&QUOTED, raw.trim());
         if s.starts_with('>') || !deferred(&s) {
             continue;
         }
-        let these = owed(clone, &s, &done);
+        let these = owed(&ground, &s);
         if these.is_empty() {
             continue;
         }
         for o in these {
-            if !tasks.iter().any(|t| t.named == o.named) {
+            if !tasks.iter().any(|t| t.key == o.key && t.id == o.id) {
                 tasks.push(o);
             }
         }
@@ -233,9 +295,9 @@ pub(crate) fn rule(
     let each: Vec<String> = tasks
         .iter()
         .map(|o| {
-            let (f, id) = o.named.split_once(' ').unwrap_or_default();
+            let Owed { key, id, file } = o;
             // the rank is named as make task-tag, never as a hand edit of the box
-            format!("  {}: rank it - make task-tag F={f} T={id} TAG=blocking (its box in {}) - or brief it: make builder-brief T={id} F={f} KIND=fix", o.named, o.file)
+            format!("  {key} {id}: rank it - make task-tag F={key} T={id} TAG=blocking (its box in {file}) - or brief it: make builder-brief T={id} F={key} KIND=fix")
         })
         .collect();
     Some(format!("A KNOWN DEFECT, DEFERRED: the final message puts off an open defect of the lane or the tools:\n{}\nA crucial one is escalated, not left to the queue (the GM 2026-11-30: \"you should be able to escalate those fixes to bypass the normal processes when necessary\"):\n{}\n[blocking] ranks it above every class and lands its hand-in by the direct route. Not blocking? A line of the final message starting `DEFER_OK: <why it is not blocking>`.", lines.join("\n"), each.join("\n")))
