@@ -34,6 +34,24 @@ fn a_word_this_change_wrote_is_named_with_its_line_and_an_untracked_file_is_scan
     assert!(refused.stdout.contains("2 British spelling(s)"));
 }
 
+// What it catches: an untracked file passed over for its size, which leaves `make quick` green until the file is tracked (S1540). The one
+// word stands past the 2,000,000 bytes the scan once stopped at, so a file read only in part fails too.
+#[test]
+fn an_untracked_file_is_scanned_to_its_end_whatever_its_size() {
+    // Asserts HOUSE_STYLE_CORRECTED.delta_fails_quick.
+    let dir = base("large");
+    let filler = "a plain line of nothing\n".repeat(100_000);
+    std::fs::write(
+        dir.join("large.md"),
+        format!("{filler}a fresh centre here\n"),
+    )
+    .unwrap();
+    std::fs::write(dir.join("large-clean.md"), &filler).unwrap();
+    let found = findings(&dir);
+    assert_eq!(found.len(), 1, "{found:?}");
+    assert!(found[0].starts_with("large.md:100001: 'centre'"));
+}
+
 #[test]
 fn a_quotation_a_code_span_and_a_straight_quote_in_prose_are_someone_else_s() {
     // Asserts HOUSE_STYLE_CORRECTED.quotations_held.

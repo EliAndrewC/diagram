@@ -116,7 +116,7 @@ fn delta_lines(root: &Path, base: &str) -> (Added, BTreeSet<String>) {
     }
     for name in l7r_base::untracked::under(root, &[]) {
         let p = root.join(&name);
-        if p.is_file() && p.metadata().is_ok_and(|m| m.len() < 2_000_000) {
+        if p.is_file() {
             let body = String::from_utf8_lossy(&std::fs::read(&p).unwrap_or_default()).into_owned();
             added.entry(name).or_default().extend(
                 body.split('\n')

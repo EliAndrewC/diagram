@@ -50,11 +50,10 @@ and make the fix silently do nothing. The GM named the sed shape; a command carr
 shape written another way. The code does not yet see `xargs -n 1 sed` as the sed shape.
 
 The delta check (`delta_fails_quick`) catches what reached a file by any other route. It reads untracked files because
-the failures that prompted it were new files written through heredocs, which a diff against the base does not show; the
-code still skips, with no message, an untracked file of 2,000,000 bytes or more, a figure no source explains. It judges
-a quotation from the whole file, since a line inside a multi-line `<blockquote>` or 「」 carries no opening mark of its
-own. It passes a moved line, so that splitting a file at the 1,000-line bar never becomes a sweep of other people's
-spellings. The code also passes a copy: a line the base already held, whose original stays in place, which the
+the failures that prompted it were new files written through heredocs, which a diff against the base does not show, and
+it reads each one whatever its size. It judges a quotation from the whole file, since a line inside a multi-line
+`<blockquote>` or 「」 carries no opening mark of its own. It passes a moved line, so that splitting a file at the
+1,000-line bar never becomes a sweep of other people's spellings. The code also passes a copy: a line the base already held, whose original stays in place, which the
 moved-line test misses. A word with a capitalized word on each side is the middle of a proper name, and Americanizing it
 would misname a real person (a source's compiler, “Mary Neighbour Parent”, was reported); both neighbors are asked, so a
 sentence opening on a British word is still reported. It runs on every `make quick`. Why it checks no dash is
