@@ -374,14 +374,11 @@ fn batch(
             ask.push('\n');
             ask
         });
-        let mut cmd = std::process::Command::new("git");
-        cmd.arg("-C").arg(dir).args(["cat-file", "--batch"]);
-        // git that cannot be started or waited on reads as an empty reply: every file of it `None`
-        let done = l7r_os::spawn::fed(&mut cmd, ask).ok();
-        if !done.as_ref().is_some_and(|d| d.status.success()) {
+        // git that cannot be asked reads as an empty reply: every file of it `None`
+        let stdout = l7r_os::objects::batch(dir, ask).unwrap_or_else(|| {
             listed::failed();
-        }
-        let stdout = done.map(|d| d.stdout).unwrap_or_default();
+            Vec::new()
+        });
         parse_batch(out, some, &stdout);
     }
 }

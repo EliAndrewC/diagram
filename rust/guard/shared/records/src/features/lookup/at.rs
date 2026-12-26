@@ -124,8 +124,9 @@ thread_local! {
     static OF_COMMITS: RefCell<OfCommits> = const { RefCell::new(Recent::new()) };
 }
 
-// The features of `rev`, in number order, a commit's kept.
+// The features of `rev`, in number order, a commit's kept: a branch's too while a reading of the branches stands, as the commit it stood at.
 fn rev_features(dir: &Path, rev: &str) -> Result<Vec<Feature>, String> {
+    let rev = &l7r_os::ref_tips::pinned(dir, rev);
     if !is_id(rev) {
         return listed_features(dir, rev);
     }

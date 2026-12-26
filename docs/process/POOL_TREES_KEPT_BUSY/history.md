@@ -184,5 +184,6 @@
 - **Weighed**: every free tree waiting on a ranking of its own, against one ranking for a sweep's trees (S1751).
 - **Taken**: one a sweep, under `runner_dispatches`. Two starts of one sweep stood a median 68 s apart in the week before the slowdown
   (401 pairs) and 139 s under it (23 pairs), from `lane.jsonl` (S1751's plan section).
-- **Measurements**: none yet of the same median with S1751 and S1768 in, since no kept build held them on 2026-12-25; S1790 times that build.
+- **Measurements**: with both in, one ranking takes a median 4.0 s on the kept build (S1790, 2026-12-25). Of the same median only five pairs of
+  starts stood by then, 3 to 81 s apart, from the runner's log names, 01:50Z to 02:25Z on 2026-12-26: too few to say.
 - **Reopens**: by the entry of S1550 above, a median past 45 s (a GUESS) between two launches of a sweep.

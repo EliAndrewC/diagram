@@ -9,7 +9,7 @@
 // a ref stood at, never by the ref's name, which may have moved since it was asked.
 
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 
 use crate::tool::command;
@@ -20,6 +20,9 @@ type Tips = HashMap<(PathBuf, String), String>;
 thread_local! {
     // The answers of the reading that stands on this thread; none where none does.
     static TIPS: RefCell<Option<Tips>> = const { RefCell::new(None) };
+    // What a name that opens with an object's whole id stood at (`<commit>:specs`), kept for good, a reading or none: the id names its content, so
+    // no later ask can answer otherwise. One line for each tip asked of; `make builder-brief`, whose steps are no one reading, asked 16 times.
+    static OF_IDS: RefCell<BTreeMap<(PathBuf, String), String>> = const { RefCell::new(BTreeMap::new()) };
 }
 
 // A reading's length. The answers of the one it stands in are put back at its end.
@@ -35,39 +38,62 @@ impl Reading {
 
 impl Drop for Reading {
     fn drop(&mut self) {
-        TIPS.set(self.0.take());
+        let outer = self.0.take();
+        if outer.is_none() {
+            crate::objects::end();
+        }
+        TIPS.set(outer);
     }
+}
+
+// Whether a [`Reading`] stands on this thread.
+pub(crate) fn standing() -> bool {
+    TIPS.with_borrow(Option::is_some)
+}
+
+// Whether `name` opens with an object's whole id, what is asked of it after (`:specs`).
+fn of_id(name: &str) -> bool {
+    name.bytes().take_while(u8::is_ascii_hexdigit).count() >= 40
 }
 
 // Whether every tree of a repository reads `name` alike: a full ref, or an object's whole id, each with what is asked of it (`:specs`).
 fn shared(name: &str) -> bool {
-    let id = name.bytes().take_while(u8::is_ascii_hexdigit).count();
-    name.starts_with("refs/") || id >= 40
+    name.starts_with("refs/") || of_id(name)
 }
 
 // `name`'s commit where a [`Reading`] stands and keeps it ([`id`]), so that all it asks of a branch is asked of one commit; else `name`.
 #[must_use]
 pub fn pinned(dir: &Path, name: &str) -> String {
-    (name.starts_with("refs/") && TIPS.with_borrow(Option::is_some))
+    (name.starts_with("refs/") && standing())
         .then(|| id(dir, name))
         .flatten()
         .unwrap_or_else(|| name.to_owned())
 }
 
 // The id `name` stands at in the repository `dir` is in: git's first answer while a [`Reading`] stands, for a name every tree of the
-// repository reads alike. A ref that is not there, or a git that failed, is asked again.
+// repository reads alike, and for good where the name opens with an id. A ref that is not there, or a git that failed, is asked again.
 #[must_use]
 pub fn id(dir: &Path, name: &str) -> Option<String> {
-    if !shared(name) || TIPS.with_borrow(Option::is_none) {
+    let fixed = of_id(name);
+    if !fixed && (!shared(name) || !standing()) {
         return now(dir, name);
     }
     let home = l7r_text::layout::common_dir(dir).unwrap_or_else(|| dir.to_path_buf());
     let key = (home, name.to_owned());
-    if let Some(id) = TIPS.with_borrow(|t| t.as_ref()?.get(&key).cloned()) {
-        return Some(id);
+    let kept = if fixed {
+        OF_IDS.with_borrow(|ids| ids.get(&key).cloned())
+    } else {
+        TIPS.with_borrow(|t| t.as_ref()?.get(&key).cloned())
+    };
+    if kept.is_some() {
+        return kept;
     }
     let id = now(dir, name)?;
-    TIPS.with_borrow_mut(|t| t.as_mut().map(|t| t.insert(key, id.clone())));
+    if fixed {
+        OF_IDS.with_borrow_mut(|ids| ids.insert(key, id.clone()));
+    } else {
+        TIPS.with_borrow_mut(|t| t.as_mut().map(|t| t.insert(key, id.clone())));
+    }
     Some(id)
 }
 

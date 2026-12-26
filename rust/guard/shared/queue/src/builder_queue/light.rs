@@ -10,7 +10,7 @@
 // one set and handed a tree of the other.
 
 use std::cell::{OnceCell, RefCell};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
@@ -19,7 +19,7 @@ use l7r_records::procedure::close_out::NAME as CLOSE_OUT;
 use l7r_text::builder_pool::{Tree, LIGHT_NAME};
 use l7r_text::layout::Layout;
 
-use super::staging_start::{task_line, STAGING};
+use super::staging_start::{task_lines, STAGING};
 
 // The pool log's event for a light task turned back to the Rust builders: its `feature` and `tasks`.
 pub const BACK: &str = "light-back";
@@ -56,7 +56,7 @@ pub(crate) fn record(common: &Path, count: usize) {
 pub struct Lights {
     clone: PathBuf,
     common: PathBuf,
-    texts: RefCell<BTreeMap<String, String>>,
+    texts: RefCell<BTreeMap<String, HashMap<String, String>>>,
     back: OnceCell<Vec<Value>>,
     // The light builders at once (`l7r_lane::tiers::lights`): at 0 no task is light.
     pub count: usize,
@@ -136,10 +136,10 @@ impl Lights {
 
     fn line_of(&self, key: &str, task: &str) -> Option<String> {
         let mut texts = self.texts.borrow_mut();
-        let text = texts
+        let lines = texts
             .entry(key.to_owned())
-            .or_insert_with(|| text(&self.clone, key));
-        task_line(text, task)
+            .or_insert_with(|| task_lines(&text(&self.clone, key)));
+        lines.get(task).cloned()
     }
 
     fn back(&self, key: &str, task: &str) -> bool {

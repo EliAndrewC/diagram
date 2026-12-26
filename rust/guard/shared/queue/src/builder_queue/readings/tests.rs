@@ -381,3 +381,26 @@ fn a_wait_outside_the_feature_holds_a_task_until_it_is_met() {
         assert_eq!(on(met), None, "{met}");
     }
 }
+
+// Would catch: a feature's task files read again by each class walk of one ranking, or its boxes kept past the ranking.
+#[test]
+fn a_features_open_boxes_are_read_once_a_ranking() {
+    let d = l7r_os::tempdir::TempDir::new("queue-readings-boxes");
+    let feature = d.join("specs/385-x");
+    std::fs::create_dir_all(&feature).unwrap();
+    let write = |text: &str| std::fs::write(feature.join("tasks.md"), text).unwrap();
+    let open = || {
+        super::active(d.path(), &[], "385-x", "", false)
+            .unwrap()
+            .len()
+    };
+    write(TASKS);
+    assert_eq!(open(), 2);
+    {
+        let _ranking = crate::builder_queue::memo::Scope::begin();
+        assert_eq!(open(), 2);
+        write("- [ ] T02 the next thing\n");
+        assert_eq!(open(), 2);
+    }
+    assert_eq!(open(), 1);
+}

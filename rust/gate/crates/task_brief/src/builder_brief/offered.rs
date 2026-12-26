@@ -11,10 +11,11 @@
 // A pick whose tree the handout refuses (the count, the clone's own commits) is the walk's own (`builder_queue.rs`'s `walked`),
 // named with its `SCHED_OK`, which the brief takes.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 
 use l7r_queue::builder_queue::policy::{self, Ranked, Ranking, Source};
+use l7r_queue::builder_queue::staging_start::task_lines;
 
 // The ranking's work in order less what a brief would not take, and a line for each piece passed over (`passed over: <name> -
 // <why>`): `runner` true for the lane's runner's own brief, which passes none of its run list's picks over; `staged` whether the
@@ -66,7 +67,7 @@ pub fn of<'a>(p: &crate::builder_tree::Pool, r: &'a Ranking) -> (Vec<&'a Ranked>
 }
 
 // Why `make builder-brief` refuses `tasks` of the feature keyed `key` as built already, in one clause; none where it would not.
-// `specs` keeps each feature's tasks text read once.
+// `specs` keeps each feature's task lines, read once, by their ids.
 #[must_use]
 pub fn built(
     clone: &Path,
@@ -74,16 +75,16 @@ pub fn built(
     key: &str,
     tasks: &[String],
     staged: bool,
-    specs: &mut BTreeMap<String, String>,
+    specs: &mut BTreeMap<String, HashMap<String, String>>,
 ) -> Option<String> {
-    let text = specs.entry(key.to_owned()).or_insert_with(|| {
+    let own = specs.entry(key.to_owned()).or_insert_with(|| {
         super::spec_of(clone, key, false, staged)
-            .map(|(_, t)| t)
+            .map(|(_, t)| task_lines(&t))
             .unwrap_or_default()
     });
     let lines: Vec<(&String, String)> = tasks
         .iter()
-        .filter_map(|t| super::task_line(text, t).map(|l| (t, l)))
+        .filter_map(|t| own.get(t).map(|l| (t, l.clone())))
         .collect();
     let (task, why) = super::built::found(clone, common, key, &lines, staged)?;
     Some(format!("make builder-brief refuses it as built already ({key} {task}: {why}); withdraw it (make task-withdraw F={key} T={task}) or brief it on BUILT_OK"))

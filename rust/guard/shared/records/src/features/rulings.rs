@@ -14,8 +14,10 @@
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
 
 use l7r_text::py_text::is_feature_task;
+use memchr::memmem::Finder;
 use serde_json::Value;
 
 use super::lookup::{self, is_standalone, is_task_id, place_of, same_number, At, Feature};
@@ -33,17 +35,19 @@ const NAMED: usize = 100;
 // PROCESS: GUESS
 const WAIT: f64 = 30.0;
 
+// [`HEADING`]'s search, made once.
+static FIND: LazyLock<Finder<'static>> = LazyLock::new(|| Finder::new(HEADING));
+
 // Where [`HEADING`]'s line opens in `text`, the last where there are several.
 fn opens(text: &str) -> Option<usize> {
-    let mut at = 0;
-    let mut found = None;
-    for line in text.split_inclusive('\n') {
-        if line.trim_end() == HEADING {
-            found = Some(at);
-        }
-        at += line.len();
-    }
-    found
+    let is_line = |at: &usize| {
+        let line = text[at + HEADING.len()..].split('\n').next();
+        (*at == 0 || text.as_bytes()[at - 1] == b'\n')
+            && line.is_some_and(|rest| rest.trim_end().is_empty())
+    };
+    // forward, as `memmem` searches back a byte at a time; a ranking asks it of some 21,000 texts (S1790)
+    let found = FIND.find_iter(text.as_bytes()).filter(is_line);
+    found.last()
 }
 
 // A task's text without its rulings, nor the blank line above them.

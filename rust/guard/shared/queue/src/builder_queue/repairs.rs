@@ -402,7 +402,9 @@ fn open_in(
     let took = staged::take_mains(lane);
     for e in &entries {
         staged::asks(e, &took, &|id| answers_of.contains_key(id), &mut asks);
-        if alone::is(e, lane) && !dones.iter().any(|d| d["repair_of"] == e["repair"]) {
+        // answered first: whether it is a red alone batch's reads the lane's log
+        let answered = answers_of.contains_key(e["repair"].as_str().unwrap_or_default());
+        if !answered && alone::is(e, lane) {
             asks.extend(alone::ask(e, lane));
         }
     }

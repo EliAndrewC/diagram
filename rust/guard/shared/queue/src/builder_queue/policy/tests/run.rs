@@ -4,6 +4,7 @@
 
 use super::*;
 use crate::builder_queue::policy;
+use crate::builder_queue::policy::run::{mark, Mark};
 use l7r_lane::pool_hold::run as pool_run;
 use std::fmt::Write as _;
 
@@ -619,7 +620,10 @@ fn a_run_list_s_ticked_names_start_no_git_of_their_own() {
         assert_eq!(r.run.unwrap().left, ["462 T533"], "{list}");
         n
     };
-    let two = starts(&format!("{} 462 T533", ticked[..2].join(" ")));
+    let few = format!("{} 462 T533", ticked[..2].join(" "));
+    // the first ranking alone asks what the commit's own tree is, an answer kept for good (`l7r_os::ref_tips`)
+    assert!(starts(&few) > 0);
+    let two = starts(&few);
     let twelve = starts(&format!("{} 462 T533", ticked.join(" ")));
     assert!(two > 0);
     assert_eq!(twelve, two);
@@ -791,4 +795,25 @@ fn every_prioritized_task_left_out_is_named_with_its_reason() {
     // a run list standing says its own (`passed_over`), the priority none
     run(&clone, "462 T301");
     assert!(run_mod::priority_over(&ranked(&clone, "")).is_empty());
+}
+
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
+// Would catch: a task's box read from the archive where `tasks.md` holds it too, or a feature's task files read again for each task asked.
+#[test]
+fn a_ranking_reads_a_features_box_lines_once() {
+    let (_dir, clone) = world("run-marks-once", "");
+    let feature = clone.join("specs/461-landing-lane");
+    let write = |file: &str, text: &str| std::fs::write(feature.join(file), text).unwrap();
+    write("tasks.md", "- [ ] T90 open here\n");
+    write("tasks-done.md", "- [x] T90 done once\n- [x] T91 done\n");
+    let marks = || ["461 T90", "461 T91", "461 T92"].map(|n| mark(&clone, n));
+    let want = [Mark::Open, Mark::Ticked, Mark::Absent];
+    assert_eq!(marks(), want);
+    {
+        let _ranking = crate::builder_queue::memo::Scope::begin();
+        assert_eq!(marks(), want);
+        write("tasks.md", "- [x] T90 done now\n");
+        assert_eq!(marks(), want);
+    }
+    assert_eq!(marks()[0], Mark::Ticked);
 }

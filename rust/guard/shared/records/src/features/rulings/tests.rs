@@ -308,3 +308,20 @@ fn a_task_s_text_takes_the_rulings_of_another() {
     assert_eq!(carried(&bare, &file), file);
     assert_eq!(carried(&file, &with_row("", two)), with_row(&bare, two));
 }
+
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_beside_its_task.
+// Would catch: the section taken at a line that only holds the heading's words, or at an earlier one of two.
+#[test]
+fn the_rulings_open_at_the_last_line_that_is_the_heading() {
+    let heads = [
+        ("## Rulings", Some(0)),
+        ("a\n## Rulings \r\nb\n", Some(2)),
+        ("## Rulings\nb\n## Rulings\n", Some(13)),
+        ("## Rulings\n### Rulings\n## Rulings of old\n", Some(0)),
+        ("a ## Rulings\n", None),
+        ("", None),
+    ];
+    for (text, at) in heads {
+        assert_eq!(super::opens(text), at, "{text:?}");
+    }
+}

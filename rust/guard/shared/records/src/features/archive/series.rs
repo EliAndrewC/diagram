@@ -99,10 +99,18 @@ pub fn led(unit: &str) -> String {
 }
 
 impl Series {
+    // Where the list's mark and its end first stand in `text`; none where either is missing. Every reader of a feature's tasks or plan asks
+    // it of the whole file, so it is `memmem`'s search, and the end is not looked for where there is no mark: `str::find` of both was 8% of a
+    // `make builder-next` (S1790).
+    fn marks(&self, text: &str) -> Option<(usize, usize)> {
+        let find = |what: &str| memchr::memmem::find(text.as_bytes(), what.as_bytes());
+        Some((find(self.mark)?, find(self.end)?))
+    }
+
     // The parts a split file's `text` lists, feature-relative, in order; none for a file not split.
     #[must_use]
     pub fn listed(&self, text: &str) -> Vec<String> {
-        let (Some(mark), Some(end)) = (text.find(self.mark), text.find(self.end)) else {
+        let Some((mark, end)) = self.marks(text) else {
             return Vec::new();
         };
         text[mark..end]
@@ -121,7 +129,7 @@ impl Series {
             || read(self.file).unwrap_or_default(),
             |head| head.full_with(read),
         );
-        let (Some(mark), Some(end)) = (text.find(self.mark), text.find(self.end)) else {
+        let Some((mark, end)) = self.marks(&text) else {
             return text;
         };
         let mut out = text[..mark].to_owned();
@@ -136,9 +144,7 @@ impl Series {
     // [`Self::head`] list already read back; none where it holds no list of this series.
     #[must_use]
     pub fn locate(&self, text: &str, read: Read, at: usize) -> Option<(String, usize)> {
-        let (Some(mark), Some(end)) = (text.find(self.mark), text.find(self.end)) else {
-            return None;
-        };
+        let (mark, end) = self.marks(text)?;
         if at < mark {
             return Some((self.file.to_owned(), at));
         }

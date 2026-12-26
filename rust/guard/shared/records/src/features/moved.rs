@@ -130,6 +130,10 @@ pub fn follow(moves: &[Move], from: &Reference) -> Option<Reference> {
 // It is walked back from `at`, and only what that reaches is followed: every reader of a task's old names asks it for each open task. With
 // every line of the map followed for each, a Stop took 12 to 41 s on 2026-12-25 and a builder's start over two minutes (934 lines).
 fn before(moves: &[Move], at: &Reference) -> Vec<Reference> {
+    // most tasks never moved: told by one pass that compares, where the walk below looks each line up twice
+    if !moves.iter().any(|m| m.to == *at) {
+        return Vec::new();
+    }
     let mut reached = BTreeSet::from([at]);
     loop {
         let count = reached.len();

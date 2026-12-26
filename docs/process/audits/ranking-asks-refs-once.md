@@ -28,3 +28,10 @@ Whether S1603 made one `make builder-next` read more was asked on one clone wher
 one, one run each, back to back: 67 `ls-tree` and 60 `cat-file` starts before S1603, 31 and 56 after it. It did not. One such run hardly
 meets a moved branch, so this fix changed its counts by no more than they vary by themselves. The lane's runner keeps its listings between
 rankings and can meet one at each; how often it does was not measured.
+
+S1790, 2026-12-25: the texts got the same treatment. 57 of the 126 git starts of one `make builder-next` were `cat-file --batch`, one for each read of a
+few files. `rust/guard/shared/os/src/objects.rs` now keeps one for the length of a reading. With the other repeats that S1790 took out, one run
+started 127 gits before and 60 after, minutes apart. The processor time went from a median 5.6 s to 4.9 s in seven pairs of runs, at a load of 28 to 38.
+
+Not taken: a git kept past its reading. Each would hold a process, and the lane's runner makes one ranking a sweep, so little is left to save.
+A count of git starts above 100 in one `make builder-next` (a GUESS) would say that the readers have come to start their own again.

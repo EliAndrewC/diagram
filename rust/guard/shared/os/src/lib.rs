@@ -9,6 +9,7 @@ pub mod file_swap;
 pub mod html_text;
 pub mod iso;
 pub mod log;
+pub mod objects;
 pub mod os_lock;
 pub mod plan_text;
 pub mod ref_tips;

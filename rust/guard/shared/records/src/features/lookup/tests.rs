@@ -75,6 +75,37 @@ fn a_commit_is_listed_once_and_a_branch_each_time() {
     assert_eq!(again, (1, 0, 2));
 }
 
+// Would catch: a branch's features listed for each feature asked of one reading of the branches, and a branch that moved read as it stood.
+#[test]
+fn a_branch_is_listed_once_a_reading() {
+    let d = repo("reading", &[("specs/001-a/spec.md", OPEN_SPEC)]);
+    let git = |words: &[&str]| l7r_os::testkit::git::run(&d.to_string_lossy(), words);
+    let mark = || assert!(git(&["update-ref", l7r_text::names::STAGING, "HEAD"]).ok());
+    let count = || {
+        let at = At::Rev(d.path(), l7r_text::names::STAGING);
+        features(at, Which::All).unwrap().len()
+    };
+    mark();
+    let reading = l7r_os::ref_tips::Reading::begin();
+    assert_eq!(count(), 1);
+    let started = std::rc::Rc::new(std::cell::Cell::new(0));
+    let one_more = std::rc::Rc::clone(&started);
+    let before = l7r_os::spawn::answering(Some(std::rc::Rc::new(move |_, _| {
+        one_more.set(one_more.get() + 1);
+        None
+    })));
+    let again = (count(), started.get());
+    l7r_os::spawn::answering(before);
+    assert_eq!(again, (1, 0));
+    put(&d, "specs/002-b/spec.md", OPEN_SPEC);
+    assert!(git(&["add", "-A"]).ok());
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    assert!(git(&[&who[..], &["commit", "-qm", "b"]].concat()).ok());
+    mark();
+    drop(reading);
+    assert_eq!(count(), 2);
+}
+
 // The flat layout: 498 open with a split task list and an archive, 042 withdrawn, the two 196s, a moved task's map.
 fn flat() -> TempDir {
     use crate::features::archive::tasks_parts::{END, MARK};

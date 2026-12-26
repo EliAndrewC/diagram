@@ -11,7 +11,7 @@ use std::path::Path;
 
 // the reader of a box's line whatever its mark, and staging's branch, for [`mark`]
 use super::super::light::Lights;
-use super::super::staging_start::{task_line, STAGING};
+use super::super::staging_start::{task_line, task_lines, STAGING};
 use super::{boxes, dir_of, Ground, Passed, Ranked, Source, Work};
 use l7r_lane::pool_hold::run::Run;
 
@@ -194,11 +194,19 @@ pub fn mark(clone: &Path, name: &str) -> Mark {
     let Some(d) = feature_dir(clone, key) else {
         return Mark::Absent;
     };
-    let read = |n: &str| crate::builder_queue::facts::spec_text(&d, n);
-    let tasks = l7r_records::features::archive::tasks_parts::full_with(&|n| Some(read(n)));
-    let line = task_line(&tasks, id)
-        .or_else(|| task_line(&crate::builder_queue::facts::done_text(&d), id));
-    mark_of(line.as_deref())
+    mark_of(boxes_of(&d).get(id).map(String::as_str))
+}
+
+// The box lines of the feature directory `d` by their tasks' ids, a task's line in `tasks.md` before one in its archive. Kept a ranking: each
+// standalone task a wait names asked for all of them again, every task's file read each time.
+fn boxes_of(d: &Path) -> std::rc::Rc<std::collections::HashMap<String, String>> {
+    crate::builder_queue::memo::kept("box lines", d, || {
+        let read = |n: &str| crate::builder_queue::facts::spec_text(d, n);
+        let open = l7r_records::features::archive::tasks_parts::full_with(&|n| Some(read(n)));
+        let mut lines = task_lines(&crate::builder_queue::facts::done_text(d));
+        lines.extend(task_lines(&open));
+        std::rc::Rc::new(lines)
+    })
 }
 
 // What a box's `line` reads: open, ticked, or no line at all.

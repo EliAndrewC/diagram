@@ -237,12 +237,21 @@ pub fn active(
         read(&tasks)?;
     }
     // the open boxes of the parts a long tasks file is split into count too
-    let boxes = open_boxes(&l7r_records::features::tasks::open_text(&spec_dir)?);
+    let boxes = open_kept(&spec_dir)?;
     let set_down = !starting && set_down_since::down_since(downs, feature, since);
     if boxes.is_empty() || set_down || closed_by_status(&spec_dir) {
         return Ok(Vec::new());
     }
     Ok(boxes)
+}
+
+// The open boxes of the feature directory `spec_dir`, the parts a long tasks file is split into too. Kept for a ranking, whose class walks
+// each ask every active feature.
+fn open_kept(spec_dir: &Path) -> Result<Vec<(String, String)>, String> {
+    crate::builder_queue::memo::kept("open boxes", spec_dir, || {
+        let text = l7r_records::features::tasks::open_text(spec_dir)?;
+        Ok(open_boxes(&text))
+    })
 }
 
 // The clone's features by their last task-start, the latest first, as (feature, its last start). Kept for a ranking, which asks it

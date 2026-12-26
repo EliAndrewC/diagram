@@ -109,3 +109,19 @@ fn the_trees_of_a_repository_share_an_answer_and_two_repositories_do_not() {
     git.moved("two");
     assert_eq!((tip(&two), git.asks()), ("two".into(), 2));
 }
+
+// Would catch: a commit's own tree asked of git again by each step of a command that is no one reading, or one repository's answer given
+// for another's.
+#[test]
+fn what_an_id_names_is_asked_once_whatever_reading_stands() {
+    let git = Told::at("tree");
+    let (at, other) = (Path::new("/no-such-repository"), Path::new("/another"));
+    let name = format!("{}:specs", "a".repeat(40));
+    let ask = |at: &Path| (id(at, &name).unwrap(), git.asks());
+    assert_eq!(ask(at), ("tree".into(), 1));
+    assert_eq!(ask(at), ("tree".into(), 1));
+    let reading = Reading::begin();
+    assert_eq!(ask(at), ("tree".into(), 1));
+    drop(reading);
+    assert_eq!(ask(other), ("tree".into(), 2));
+}
