@@ -878,8 +878,7 @@
         "builder-checks",
         "builder-done",
         "repair-moot",
-        "task-add",
-        "task-withdraw"
+        "task-add"
       ],
       "bytes": 7397
     },
