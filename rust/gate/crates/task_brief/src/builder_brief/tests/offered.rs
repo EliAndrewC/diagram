@@ -35,7 +35,7 @@ fn a_pick_the_brief_refuses_as_built_is_passed_over_by_the_offer_and_the_departu
     let (dir, root) = given("offered-built");
     let e = env(&dir);
     // unreviewed: T05 is the pick of both
-    let next = crate::builder_queue::run("builder-next", &[], &root, "", 3).stdout;
+    let next = crate::builder_queue::run("builder-next", &[], &root, 3).stdout;
     assert_eq!(
         first_brief(&next),
         Some("make builder-brief T=T05 F=9002 KIND=fix"),
@@ -46,7 +46,7 @@ fn a_pick_the_brief_refuses_as_built_is_passed_over_by_the_offer_and_the_departu
         "docs/records/guard-messages.tsv",
         &format!("key\tverdict\tchars\tguard\tkind\tby\tover\thead\n{KEY}\tPASS\t387\tx\trefuse\tad2f28\t\tBLOCKED\n"),
     );
-    let next = crate::builder_queue::run("builder-next", &[], &root, "", 3).stdout;
+    let next = crate::builder_queue::run("builder-next", &[], &root, 3).stdout;
     assert_eq!(
         first_brief(&next),
         Some("make builder-brief T=T06 F=9002 KIND=fix"),
@@ -86,7 +86,7 @@ fn a_run_list_pick_the_runner_takes_is_no_pick_a_session_s_brief_departs_from() 
     );
     let lock = lane.join(l7r_lane_facts::runner::RUNNER_LOCK);
     let held = l7r_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
-    let next = crate::builder_queue::run("builder-next", &[], &root, "", 3).stdout;
+    let next = crate::builder_queue::run("builder-next", &[], &root, 3).stdout;
     assert_eq!(
         first_brief(&next),
         Some("make builder-brief T=T06 F=9002 KIND=fix"),
@@ -156,7 +156,7 @@ fn a_run_list_pick_the_brief_refuses_as_built_is_said_so_not_as_the_runner_s() {
     );
     let lock = lane.join(l7r_lane_facts::runner::RUNNER_LOCK);
     let held = l7r_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
-    let next = crate::builder_queue::run("builder-next", &[], &root, "", 3).stdout;
+    let next = crate::builder_queue::run("builder-next", &[], &root, 3).stdout;
     assert_eq!(
         first_brief(&next),
         Some("make builder-brief T=T06 F=9002 KIND=fix"),

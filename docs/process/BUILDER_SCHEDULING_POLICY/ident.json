@@ -109,20 +109,8 @@
       "why": "make queue's listing and make queue-add, POOL_TREES_KEPT_BUSY.queue_file's; the tests naming the pick and its brief assert one_ranking and rank_order (an unlisted performance task the pick, its brief meeting no departure) - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
     },
     {
-      "tests": "rust/gate/crates/task_brief/src/builder_queue/tests/amend.rs",
-      "why": "make queue-add's amend of a line, POOL_TREES_KEPT_BUSY.queue_file's; asserts no rule of this card"
-    },
-    {
-      "tests": "rust/gate/crates/task_brief/src/builder_queue/tests/elsewhere.rs",
-      "why": "make queue-add's wait on another feature's task, POOL_TREES_KEPT_BUSY.queue_file's; asserts no rule of this card"
-    },
-    {
       "tests": "rust/gate/crates/task_brief/src/builder_queue/tests/owed_tick.rs",
       "why": "a task owed its tick or its promotion listed apart, POOL_TREES_KEPT_BUSY.queue_file's and TASK_TICK_BRANCH.done_on_develop's; asserts no rule of this card"
-    },
-    {
-      "tests": "rust/gate/crates/task_brief/src/builder_queue/tests/procedure.rs",
-      "why": "a queue line's procedure tag copied (plumbing); asserts no rule of this card"
     },
     {
       "tests": "rust/gate/crates/task_brief/src/builder_queue/tests/run_passed.rs",
@@ -131,10 +119,6 @@
     {
       "tests": "rust/gate/crates/task_brief/src/builder_queue/tests/said.rs",
       "why": "builder_next_lists_the_set_asides_kept_over_an_hour, builder_next_lists_no_set_aside_whose_pick_has_changed and builder_next_lists_a_repair_set_aside_over_an_hour assert pass_kept; the count and the run list said are MEASURED_MAX_BUILDERS's and POOL_TREES_KEPT_BUSY.run_list's - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
-    },
-    {
-      "tests": "rust/gate/crates/task_brief/src/builder_queue/tests/staged_box.rs",
-      "why": "a box staging holds queued (plumbing of the tasks read); asserts no rule of this card"
     },
     {
       "tests": "rust/gate/crates/task_brief/src/builder_queue/tests/step.rs",

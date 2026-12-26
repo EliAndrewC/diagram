@@ -1,8 +1,8 @@
 A free pool tree is not left idle while a task is ready: the lane's runner or the watchdog's wake fills it
 
-- `queue_file`: the queue is `specs/open/features/<feature>/queue.txt`, an entry a line, its state computed, its place ranking nothing. The
-  coordinator's file is read with the waits `staging` holds and it lacks, written there by `make builder-done WAITS=`. The tick and
-  the withdrawal take their task's line out, and a closed task's line left behind is no pick.
+- `queue_file`: no tool writes a `queue.txt`, and no open feature has one; one found is still read, an entry a line, its state computed.
+  What a task waits on is `waits-on` in its own file, where `make builder-done WAITS=` writes it on `staging`; a wait on the GM, a lane
+  batch or the session is a hold (`make pool-hold ON=`).
 - `ready_entry`: an entry is READY where it waits on nothing and overlaps no task holding a tree; an unlisted
   `[blocking]` or `[detection]` task's overlap, read from its line's words, holds nothing.
 - `overlap_by_crate`: two tasks overlap where both name one Rust crate, even in different files; any other path overlaps as written.

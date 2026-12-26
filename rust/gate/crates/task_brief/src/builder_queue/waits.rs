@@ -1,13 +1,10 @@
-// Why `make queue-add` refuses an entry's waits: a waited-on task with no box, a GM wait no open question names, or a lane wait the
-// lane's log names no batch for. Each would hold the entry for something that never comes, or not hold it at all.
-
-use l7r_queue::builder_queue as queue;
+// Why a wait a builder writes for its task is refused: the task waited on has no box, so it would hold the task for what never comes.
 
 use super::{boxes, dir_of, under};
 use crate::builder_tree::Pool;
 
 // Whether a feature's open tasks' text `tasks` holds a box of `t`.
-pub fn boxed(tasks: &str, t: &str) -> bool {
+fn boxed(tasks: &str, t: &str) -> bool {
     let named = format!("] {t} ");
     tasks
         .lines()
@@ -27,7 +24,7 @@ fn unfiled(p: &Pool, key: &str, tasks: (&str, &str), at: &str, w: &str) -> Optio
     let file = |at: &str| at.replace(l7r_text::names::QUEUE_FILE, "tasks.md");
     let Some((f, t)) = w.split_once(':') else {
         return (!filed(tasks, w)).then(|| format!(
-            "waits={w}: {w} has no box in {} or tasks-done.md - a waits= task is its own feature's: file it first (make task-add F={key}), or name the task meant, where another feature's is <feature>:{w}",
+            "WAITS={w}: {w} has no box in {} or tasks-done.md - a bare id is the task's own feature's: file it first (make task-add F={key}), or name the task meant, where another feature's is <feature>:{w}",
             file(at)
         ));
     };
@@ -38,43 +35,27 @@ fn unfiled(p: &Pool, key: &str, tasks: (&str, &str), at: &str, w: &str) -> Optio
     } else {
         let dir = match dir_of(p, f) {
             Ok(dir) => dir,
-            Err(why) => return Some(format!("waits={w}: {why}")),
+            Err(why) => return Some(format!("WAITS={w}: {why}")),
         };
         let (open, done) = boxes(p, &dir);
         (filed((&open, &done), &t), under(p, &dir))
     };
     (!found).then(|| {
         format!(
-            "waits={w}: {t} has no box in {} or tasks-done.md - file it first (make task-add F={f}), or name the task meant",
+            "WAITS={w}: {t} has no box in {} or tasks-done.md - file it first (make task-add F={f}), or name the task meant",
             file(&at)
         )
     })
 }
 
-// Why `make queue-add` refuses `entry`'s waits, if it does (the module's doc); `tasks` the boxes of its feature ([`boxes`]).
+// Why the waits `on` of a task of the feature keyed `key` are refused, if they are: the first that names no task; `tasks` the boxes of
+// its feature ([`boxes`]).
 pub fn refused(
     p: &Pool,
     key: &str,
     tasks: (&str, &str),
     at: &str,
-    entry: &queue::Entry,
+    on: &[String],
 ) -> Option<String> {
-    let missing = |w: &String| unfiled(p, key, tasks, at, w);
-    if let Some(why) = entry.waits.iter().find_map(missing) {
-        return Some(why);
-    }
-    // a GM wait holds only while an open GM question names it: refused here, flagged and not held where a plain edit wrote it
-    if entry.gm && queue::gm::asked(&p.clone, key, entry).is_none() {
-        return Some(format!("waits=GM: no open GM question names {} (make gm-review lists them) - ask it first (make gm-question ABOUT=<the task> Q=\"<the question>\" SOURCE=\"<what raised it>\" LEVEL=urgent|normal) and write WAITS=\"GM:<the id it prints>\"; a lane condition is no GM wait: WAITS=\"lane:lane-<n>\" or WAITS=\"lane:r<n>\", ended when that batch lands; a task wait WAITS=\"T<n>\"", entry.name()));
-    }
-    // a lane wait holds only while the lane's log forms its batch: refused here, flagged and not held where a plain edit wrote it
-    let batches = l7r_lane::lane_log::batches(&l7r_lane::lane_log::lines_of(
-        &l7r_lane::lane_log::write::path(&p.common),
-    ));
-    let repairs = l7r_lane::lane_log::write::repairs(&p.common);
-    let id = entry
-        .lane
-        .iter()
-        .find(|id| queue::lane::resolve(id, &batches, &repairs).is_none())?;
-    Some(format!("waits=lane:{id}: the lane's log names no such batch or repair (make lane lists them) - name a batch (lane-<n>) or a repair (r<n>) whose batch must land first"))
+    on.iter().find_map(|w| unfiled(p, key, tasks, at, w))
 }

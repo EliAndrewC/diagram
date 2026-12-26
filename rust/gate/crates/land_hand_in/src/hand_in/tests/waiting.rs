@@ -16,14 +16,20 @@ use super::super::waiting::run;
 use super::{commit, held, holds, pool};
 
 const STAGING: &str = "refs/heads/staging";
-const QUEUE: &str = "specs/9001-x/queue.txt";
+// T01's own file, and its text as filed.
+const OWN: &str = "specs/9001-x/tasks/F9001.T01.md";
+const FILED: &str = "---\nid: F9001.T01\ntitle: one\n---\n\nWhy.\n";
 const KEPT: &str = "refs/l7r/keep/9001-T01-waits";
-const OPEN: &str = "# Tasks\n\n- [ ] T01 one\n- [ ] T02 two\n";
+const OPEN: &str = "# Tasks\n\n- [ ] T02 two\n";
 
 // A pool tree held by 9001 T01 with a new file and a changed one, `staging` holding the tasks filed since its start.
 fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root, tree) = pool(tag);
-    commit(&root, "9001 filed", &[("specs/9001-x/tasks.md", OPEN)]);
+    commit(
+        &root,
+        "9001 filed",
+        &[("specs/9001-x/tasks.md", OPEN), (OWN, FILED)],
+    );
     git(&root, &["update-ref", STAGING, "HEAD"]);
     put(&tree, "rust/new.rs", "fn new() {}\n");
     (dir, root, tree)
@@ -46,8 +52,8 @@ fn untouched(root: &Path, tree: &Path) {
         "?? rust/new.rs"
     );
     assert!(!holds(root, KEPT));
-    let listed = git(root, &["ls-tree", "-r", "--name-only", STAGING]);
-    assert!(!listed.contains(QUEUE), "{listed}");
+    let own = git(root, &["show", &format!("{STAGING}:{OWN}")]);
+    assert_eq!(own, FILED.trim_end());
 }
 
 fn refused(root: &Path, tree: &Path, said: &Reply, why: &str) {
@@ -94,17 +100,15 @@ fn a_waiting_task_s_wait_is_on_staging_its_work_kept_and_its_tree_freed() {
     assert_eq!(said.stdout.lines().count(), 1, "{}", said.stdout);
     has(
         &said.stdout,
-        "9001 T01 waits on T02, written in specs/9001-x/queue.txt as ",
+        "9001 T01 waits on T02, written in specs/9001-x/tasks/F9001.T01.md as ",
     );
     has(
         &said.stdout,
         "its work kept at refs/l7r/keep/9001-T01-waits",
     );
-    let text = git(&root, &["show", &format!("{STAGING}:{QUEUE}")]);
-    assert_eq!(
-        text.lines().last(),
-        Some("T01 fix crates=- files=- waits=T02")
-    );
+    let text = git(&root, &["show", &format!("{STAGING}:{OWN}")]);
+    let waits = "title: one\nwaits-on: F9001.T02\n---\n\nWhy.";
+    assert!(text.ends_with(waits), "{text}");
     // it names the model the hand-in was given
     let trailer = git(&root, &["show", "-s", "--format=%b", STAGING]);
     has(&trailer, "Co-Authored-By: Claude Opus 5.5 <");
@@ -115,7 +119,7 @@ fn a_waiting_task_s_wait_is_on_staging_its_work_kept_and_its_tree_freed() {
         commit.starts_with("waits: 9001 T01 on T02, its tree freed\n"),
         "{commit}"
     );
-    assert!(commit.ends_with(QUEUE), "{commit}");
+    assert!(commit.ends_with(OWN), "{commit}");
     assert_eq!(
         git(&root, &["show", &format!("{STAGING}:docs/other.md")]),
         "1"
@@ -133,8 +137,8 @@ fn a_waiting_task_s_wait_is_on_staging_its_work_kept_and_its_tree_freed() {
 fn a_tree_with_no_work_keeps_none_and_a_wait_already_written_is_not_written_again() {
     let (_dir, root, tree) = world("waits-stood");
     std::fs::remove_file(tree.join("rust/new.rs")).unwrap();
-    let line = "T01 fix crates=- files=- waits=T02\n";
-    commit(&root, "the wait", &[(QUEUE, line)]);
+    let waits = FILED.replace("one\n", "one\nwaits-on: F9001.T02\n");
+    commit(&root, "the wait", &[(OWN, &waits)]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let was = git(&root, &["rev-parse", STAGING]);
     let said = ran(&tree, "T02", Base::Staged);

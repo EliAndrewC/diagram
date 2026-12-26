@@ -23,7 +23,7 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
         "own-split" => own_split::cli(args),
         // a paperwork dispatch's own tree, made off staging's tip and dropped when it reports
         "paperwork-tree" => paperwork_tree::cli(args, cwd),
-        "queue" | "queue-add" | "builder-next" => builder_queue::cli(verb, args, cwd),
+        "queue" | "builder-next" => builder_queue::cli(verb, args, cwd),
         "tick" => tick::cli(args, cwd),
         "task-start" => task_start::cli(args, cwd),
         "task-unstart" => task_unstart::cli(args, cwd),

@@ -669,7 +669,7 @@ LOGRUN = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" log run
 
 RUNSTATS = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure runstats
 # READ UNBUILT (470 T83, 472 T34): a quick read or write whose answer no landing trusts as a verdict - plan-section, task-add,
-# queue-add, builder-next, lane, tiers, help - runs develop's shared tools build (L7R_GATE_TOOLS) where the tools are on, else the tree's own
+# builder-next, lane, tiers, help - runs develop's shared tools build (L7R_GATE_TOOLS) where the tools are on, else the tree's own
 # binaries stale or not (L7R_GATE_STALE_OK, which task-add's runs of quick's lines inherit, the l7r-mode-a line among them), building
 # only where a tree has none; the landing's gate builds and judges afresh. WHY: each waited on a build slot for its tool's build -
 # task-add 152 waits, 7,216.5 s, plan-section 59, 2,577.0 s, builder-next 9, 511.6 s in the 24 h to 2026-12-03T06:00Z
@@ -1127,15 +1127,12 @@ builder-done:   ## [project] a builder's end in one command, the HAND-IN (featur
 # you are doing sounds like something that we want our tooling to actually enforce. Because otherwise you just have to remember to
 # keep our tasks in flight"): specs/<feature>/queue.txt, one entry a line, each state computed and never typed. The format, the
 # states and the overlap rule: rust/guard/shared/queue/src/builder_queue.rs; the commands: rust/gate/crates/task_brief/src/builder_queue.rs;
-# the Stop refusal over them: rust/guard/builders/src/guards/pool_idle_hooks.rs. NOTE, CRATE, FILES and WAITS are free text or word
-# lists: the binary reads NOTE from the environment, and the lists reach the recipe as "$$NAME".
-.PHONY: queue queue-add builder-next
+# the Stop refusal over them: rust/guard/builders/src/guards/pool_idle_hooks.rs. Nothing writes a queue.txt any more (S1534): what a
+# task waits on is in its own file (waits-on), any other wait is a hold (make pool-hold).
+.PHONY: queue builder-next
 # PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`
 queue:          ## [project] the builders' queue, specs/open/features/<feature>/queue.txt (every queue of the coordinator's tree with no F=), each entry with its state computed: landed (its box ticked), built (its make builder-done commit made - the carry or the landing owed), in flight (a pool tree held for it), waiting on what, READY; a malformed line is an error naming the line (feature 451 T313, T395)   [F=<feature>]
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" queue "$(or $(F),$(SPECIFY_FEATURE))"
-# PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`
-queue-add:      ## [project] append one entry to the feature's queue, read back through the queue's own parser before it is written, refused for a task with no box; WAITS= on an entry already open (its own tasks and kind) adds those waits to its line in place, a wait on the GM, the lane or the session going to make pool-hold ON= and to no file git tracks (498 T08), and FILES="+<path> -<path>" there adds and drops paths of its files=, the coordinator guard refusing a plain edit of queue.txt (feature 451 T313, 477 T604, 490 T60)   T=<task(s)> KIND=fix|measurement|build-half [F=<feature>] [JOBS=<1-3>] [MEASURES=<things measured>] [LOAD=1] [CRATE="<crate dirs>"] [FILES="<paths or prefixes>"] [WAITS="<T<n> <feature>:T<n> GM:<f>#<row> lane:<batch|repair> alone session>"] [NOTE="<a note>"] [PROCEDURE=<name>: the task line's [procedure: <name>], copied as procedure=<name> with none given, refused where it differs, 485 T02]
-	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" queue-add "$(T)" "$(or $(F),$(SPECIFY_FEATURE))" "$$KIND" "$(JOBS)" "$(MEASURES)" "$$CRATE" "$$FILES" "$$WAITS" "$(LOAD)" "$(PROCEDURE)"
 # PROCESS: `POOL_TREES_KEPT_BUSY.decision_clears`
 pool-hold: export POOL_HOLD_TASKS = $(TASKS)
 pool-hold: export POOL_HOLD_REASON = $(REASON)
@@ -1184,7 +1181,7 @@ prioritize:     ## [project] A PRIORITY THE TOOLS CARRY: the task put first with
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" prioritize
 # PROCESS: `POOL_TREES_KEPT_BUSY.next_named`
 # PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking
-builder-next:   ## [project] the next task to hand a pool tree, the scheduling policy's pick (docs/settings/builder-policy.txt, 461 T82: its classes, then each feature's form, over every queue, lane repair and unlisted task) among the queues' READY entries whose crates and files overlap no task holding a tree, the work no queue line names that it ranks first named before it with its make queue-add (a shared crate or path, or one under the other by whole path components; waits=alone only with no tree held), with its exact make builder-brief command (its ENTRY=, which names the entry on the done line), each READY entry passed over and why, each run list task passed over above the pick and why (494 T67), and the pool's count against the builder count (the recorded one, make builders-set, else 4, builder_queue::BUILDERS); with none, why - what make builder-done prints as its first step and the pool-idle Stop guard refuses a turn's end over (feature 451 T313, T297)   [F=<feature>]
+builder-next:   ## [project] the next task to hand a pool tree, the scheduling policy's pick (docs/settings/builder-policy.txt, 461 T82: its classes, then each feature's form, over every queue, lane repair and unlisted task) among the queues' READY entries whose crates and files overlap no task holding a tree, the work no queue line names that it ranks first named before it (a shared crate or path, or one under the other by whole path components; waits=alone only with no tree held), with its exact make builder-brief command (its ENTRY=, which names the entry on the done line), each READY entry passed over and why, each run list task passed over above the pick and why (494 T67), and the pool's count against the builder count (the recorded one, make builders-set, else 4, builder_queue::BUILDERS); with none, why - what make builder-done prints as its first step and the pool-idle Stop guard refuses a turn's end over (feature 451 T313, T297)   [F=<feature>]
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-next "$(or $(F),$(SPECIFY_FEATURE))"
 lane:           ## [project] the landing lane as it stands, computed from the pool's log, the done refs, origin/main and the lane's log (l7r-lane/lane.jsonl in the git common directory): each hand-in on the lane with its state (waiting, in batch, ejected -> repair), each open batch with its state, the last landed batch and the repairs open; reads only, no fetch (feature 461 T11); and, where they differ, the commit the running runner was built from beside origin/main's - a runner whose tree's tool moved starts again on that build before its next batch (461 T153)
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane status

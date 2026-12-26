@@ -243,7 +243,7 @@ fn with_boxes(text: &str, boxes: &str) -> String {
 }
 
 // The files a further successor `d` starts with: the first successor's request.md with its `request/` parts, and empty tasks, plan
-// and queue for the move to fill.
+// for the move to fill.
 fn started(d: &Path, first: &Path) -> Result<(), String> {
     let text = std::fs::read_to_string(first.join(request::REQUEST)).unwrap_or_default();
     write_file(&d.join(request::REQUEST), text.as_bytes())?;
@@ -258,8 +258,7 @@ fn started(d: &Path, first: &Path) -> Result<(), String> {
     write_file(
         &d.join("plan.md"),
         format!("# Implementation Plan: feature {}\n\n", number(d)).as_bytes(),
-    )?;
-    write_file(&d.join("queue.txt"), b"")
+    )
 }
 
 // What the move has settled before it writes: the closing feature's number, its boxes, its queue, the units and where each goes.

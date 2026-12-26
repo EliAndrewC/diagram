@@ -7,7 +7,7 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   computed from the task boxes, the pool's log and its registry, never written. Two words have a place, the tasks and the kind
   `make builder-brief` takes; every other field is named, in any order, so a missing or misspelled one is refused by name and line.
   A line stays until its task lands, since removing it renames the entries after it (`history/01.md`). `make queue` lists it, saying how
-  long each waiting line has held (by its line's last commit), and `make queue-add` appends a line read back through the same parser. It
+  long each waiting line has held (by its line's last commit). It
   refuses, the line named: a second line of an entry already open; one whose tasks overlap an open entry of its kind (another kind of the
   same task, a closing half after its build half, is appended); a `waits=GM` no open GM question names; a `waits=lane:` naming no batch or
   repair; and a `PROCEDURE=` that differs from the procedure its task line names. These refusals have no escape: mend the line, or name the

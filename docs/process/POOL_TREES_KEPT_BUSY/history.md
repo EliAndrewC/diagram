@@ -9,6 +9,14 @@
 - **Reopens**: promotion slowed or killed by the dispatch beside it, or a free tree empty past ten minutes with work ranked and memory free,
   on more than 5 of the last 50 landed tasks (each figure a GUESS).
 
+## A queue file that no task shares (2026-12-26, S1534)
+
+- **Weighed**: a line per task in each feature's `queue.txt`, against the wait in the task's own file and every other wait as a hold.
+- **Rejected**: the line: every task's change wrote one file, which the GM ruled out (2026-12-25: no file under `specs/` is shared by
+  tasks); at the end two open files held 8 lines, 2 of them of closed tasks.
+- **Taken**: `queue_file`: `make queue-add` is gone, and `make builder-done WAITS=` writes `waits-on`. The readers go by S1872.
+- **Reopens**: a wait a task's own file or a hold cannot say.
+
 ## A red promotion's repair with no memory for its builder (2026-12-23, 519 T20)
 
 - **Weighed**: the repair started whatever the memory, against waiting as the runner's own, or handed to the session.

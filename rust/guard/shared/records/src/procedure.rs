@@ -2,7 +2,7 @@
 // pitfall, a close-out - in place of the default's plan section, `make decide` and plan review.
 //
 // - The tag, `[procedure: <name>]`, stands on a task's line, written by `make task-add PROCEDURE=<name>` after the line's leading tags,
-//   beside `[kind: <change kind>/<domain>]` ([`l7r_os::change_kind`]). `make queue-add` copies it onto the entry as `procedure=<name>`.
+//   beside `[kind: <change kind>/<domain>]` ([`l7r_os::change_kind`]).
 //   A line with no tag runs the default.
 // - The file, `docs/process/procedures/<name>.md`, has the `## ` headings [`PARTS`] in that order, the first holding one `replaces:` line
 //   (`replaces: plan review` or `replaces: nothing`), each part at least one step (a list line; its pitfall is a nested list line under
@@ -11,7 +11,7 @@
 // - A name with no file is accepted where it is one of [`LISTED`], its task running the default ([`find`] answers `None`), and refused
 //   otherwise.
 //
-// It stands in this shared crate so that the gate's `make task-add`, `make queue-add` and `make builder-brief` read one form: [`of`]
+// It stands in this shared crate so that the gate's `make task-add` and `make builder-brief` read one form: [`of`]
 // reads a line's tag, [`find`] a name's procedure, [`check`] every file.
 
 use std::path::Path;

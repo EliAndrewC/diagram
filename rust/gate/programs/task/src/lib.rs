@@ -29,7 +29,6 @@ pub const VERBS: &[&str] = &[
     "builder-brief",
     "builder-done",
     "queue",
-    "queue-add",
     "builder-next",
     "own-split",
     "pool-hold",

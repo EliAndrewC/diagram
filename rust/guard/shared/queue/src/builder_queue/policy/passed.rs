@@ -233,7 +233,7 @@ pub(super) fn refusal(e: &Entry, facts: &crate::builder_queue::Facts) -> Option<
 }
 
 // THE READY ENTRIES SET ASIDE: each board's free entry whose own command the brief's sizing refuses, with why, in the boards'
-// order - named by every reader beside the ranking, so the session mends the line (`make queue-add`) or splits it.
+// order - named by every reader beside the ranking, so the session splits it.
 // PROCESS: `POOL_TREES_KEPT_BUSY.oversized_set_aside`
 #[must_use]
 pub fn set_aside(boards: &[Board]) -> Vec<Unsized> {

@@ -6,7 +6,7 @@ A kind of task whose steps are known runs its own written procedure in place of 
 - `close_out_replaces_review`: a procedure takes the plan review's place only where its Opening check says `replaces: plan review` and its
   Close-out names `make procedure-close`. `make quick` and the brief refuse a file that does not say whether it does, lacks
   a part or a step, or replaces the review and names no such command.
-- `one_procedure_a_brief`: `make queue-add` and `make builder-brief` refuse tasks of different procedures together, and the brief refuses
+- `one_procedure_a_brief`: `make builder-brief` refuses tasks of different procedures together, and the brief refuses
   any kind but `fix` for a task whose procedure replaces the plan review.
 - `opening_check_first`: the procedure's own opening check runs in `make builder-brief`, before a pool tree is taken. A conversion's is not
   run again for a lane repair, and no procedure's is for a batch's fix-up.

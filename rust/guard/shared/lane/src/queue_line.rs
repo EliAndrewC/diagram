@@ -54,7 +54,7 @@ pub struct Entry {
     pub alone: bool,
     // The coordinating session runs it itself, never a builder: it waits on `builder_queue::SESSION` until the word is edited out.
     pub session: bool,
-    // The procedure its task's line names (`[procedure: <name>]`, [`l7r_records::procedure`]), copied by `make queue-add`; empty for the
+    // The procedure its task's line names (`[procedure: <name>]`, [`l7r_records::procedure`]); empty for the
     // default.
     #[serde(default)]
     pub procedure: String,

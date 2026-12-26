@@ -1,5 +1,4 @@
-// A HOLD THAT ENDS BY ITSELF: `make pool-hold TASKS= ON=` and the words `make queue-add WAITS=` gives of the GM, the lane and the session,
-// both written here to the pool's hold file and to nothing git tracks (`l7r_lane::pool_hold::on` holds the forms).
+// A HOLD THAT ENDS BY ITSELF: `make pool-hold TASKS= ON=`, written here to the pool's hold file and to nothing git tracks (`l7r_lane::pool_hold::on` holds the forms).
 
 use std::path::Path;
 

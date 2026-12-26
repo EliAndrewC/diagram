@@ -27,10 +27,6 @@
     },
     {
       "file": "Makefile",
-      "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`"
-    },
-    {
-      "file": "Makefile",
       "citation": "# PROCESS: `POOL_TREES_KEPT_BUSY.run_list`"
     },
     {
@@ -453,13 +449,9 @@
     "rust/gate/crates/task_brief/src/builder_done/tests.rs",
     "rust/gate/crates/task_brief/src/builder_queue.rs",
     "rust/gate/crates/task_brief/src/builder_queue/tests.rs",
-    "rust/gate/crates/task_brief/src/builder_queue/tests/amend.rs",
-    "rust/gate/crates/task_brief/src/builder_queue/tests/elsewhere.rs",
     "rust/gate/crates/task_brief/src/builder_queue/tests/owed_tick.rs",
-    "rust/gate/crates/task_brief/src/builder_queue/tests/procedure.rs",
     "rust/gate/crates/task_brief/src/builder_queue/tests/run_passed.rs",
     "rust/gate/crates/task_brief/src/builder_queue/tests/said.rs",
-    "rust/gate/crates/task_brief/src/builder_queue/tests/staged_box.rs",
     "rust/gate/crates/task_brief/src/builder_queue/tests/step.rs",
     "rust/gate/crates/task_brief/src/builder_queue/tests/walk.rs",
     "rust/gate/crates/task_brief/src/pool_hold.rs",
@@ -532,10 +524,6 @@
   ],
   "names": [
     {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/CLAUDE.md",
-      "name": "specs/open/features"
-    },
-    {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "docs/process/audits/builder-count-auto/part-2.md"
     },
@@ -550,6 +538,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S1390"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S1534"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -574,6 +566,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S1815"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S1872"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -2382,19 +2378,7 @@
       "rule": "POOL_TREES_KEPT_BUSY.ready_entry"
     },
     {
-      "file": "rust/gate/crates/task_brief/src/builder_queue/tests/amend.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.queue_file"
-    },
-    {
-      "file": "rust/gate/crates/task_brief/src/builder_queue/tests/elsewhere.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.queue_file"
-    },
-    {
       "file": "rust/gate/crates/task_brief/src/builder_queue/tests/owed_tick.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.queue_file"
-    },
-    {
-      "file": "rust/gate/crates/task_brief/src/builder_queue/tests/procedure.rs",
       "rule": "POOL_TREES_KEPT_BUSY.queue_file"
     },
     {
@@ -2412,10 +2396,6 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_queue/tests/said.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
-    },
-    {
-      "file": "rust/gate/crates/task_brief/src/builder_queue/tests/staged_box.rs",
-      "rule": "POOL_TREES_KEPT_BUSY.queue_file"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_queue/tests/step.rs",

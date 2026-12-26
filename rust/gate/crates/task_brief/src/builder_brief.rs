@@ -19,8 +19,8 @@
 //   why it is the pick and its command. A brief of a repair or fix-up the lane owes (`REPAIR=`) is never refused so, since those
 //   rank first of all, nor is a re-brief of tasks a tree already holds, which spends no free builder. `SCHED_OK="<ground>"` - the
 //   pick cannot be worked yet for a reason the tool cannot see - passes it, said on stderr and logged on the brief's line of the
-//   pool's log (`sched_ok`). A PICK THAT WAITS is better quieted by a queue line, which the refusal names beside `SCHED_OK`
-//   (`waits_line` in `departure.rs`): one `make queue-add ... WAITS=GM` quiets it for good, where `SCHED_OK` must be given again at
+//   pool's log (`sched_ok`). A PICK THAT WAITS is better quieted by a hold or its file's `waits-on`, which the refusal names beside `SCHED_OK`
+//   (`waits_line` in `departure.rs`): one `make pool-hold ... ON=` quiets it for good, where `SCHED_OK` must be given again at
 //   every brief.
 //
 // A BATCH'S FIX-UP (`KIND=fixup REPAIR=r<n>`) is the brief of the ONE builder owed to a batch that is red only in what one pass

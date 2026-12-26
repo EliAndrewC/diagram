@@ -1,42 +1,26 @@
-// The wait a builder writes on its own task's queue line, as `make queue-add` writes one, over the queue `staging` holds.
+// The wait a builder writes in its own task's file, over the file `staging` holds.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::*;
+use super::{asked, with, written};
 use crate::told::layout_world;
 
 fn tasks(all: &[&str]) -> Vec<String> {
     all.iter().map(|t| (*t).to_owned()).collect()
 }
 
-fn entry(line: &str) -> queue::Entry {
-    queue::parse(line).unwrap().remove(0)
-}
-
 #[test]
-fn the_wait_joins_the_task_s_last_line_of_its_kind_or_makes_one() {
-    let old = "# head\nT1,T2 fix crates=a files=b note=kept\nT1 closing-half crates=- files=-\n";
-    let new = entry("T1 fix crates=- files=- waits=T8,7:T9");
-    // a bundle's own line, its kind; the last line's end missing
-    let bundle = entry("T2,T1 fix crates=- files=- waits=T8");
-    let (text, stood) = with(old.trim_end(), &bundle).unwrap();
-    let want = old.replace("files=b note", "files=b waits=T8 note");
-    assert_eq!((text.as_str(), stood), (want.as_str(), false));
-    // there already
-    assert_eq!(with(&want, &bundle).unwrap(), (want.clone(), true));
-    // no line of its kind: the last that holds it
-    let half = entry("T1 build-half crates=- files=- waits=T8");
-    let (text, _) = with(old, &half).unwrap();
-    assert!(text.ends_with("T1 closing-half crates=- files=- waits=T8\n"));
-    // the kind's own line before a later one of another kind
-    let (text, _) = with(old, &new).unwrap();
-    assert!(text.contains("T1,T2 fix crates=a files=b waits=T8,7:T9 note=kept\n"));
-    // no line at all, in a file with no last newline and in an empty one
-    let none = entry("T5 fix crates=- files=- waits=T8");
-    let line = format!("{}\n", none.text());
-    assert_eq!(with("# head", &none).unwrap().0, format!("# head\n{line}"));
-    assert_eq!(with("", &none).unwrap(), (line, false));
-    assert!(with("a page session's queue\n", &none).is_err());
+fn a_wait_joins_those_the_file_has_and_one_that_stands_changes_nothing() {
+    let old = "---\nid: S1\ntitle: one\n---\n\nWhy.\n";
+    let first = with(old, &tasks(&["S8"])).unwrap();
+    assert_eq!(
+        first,
+        "---\nid: S1\ntitle: one\nwaits-on: S8\n---\n\nWhy.\n"
+    );
+    let both = with(&first, &tasks(&["S8", "F7.T9"])).unwrap();
+    assert!(both.contains("\nwaits-on: S8, F7.T9\n"), "{both}");
+    assert_eq!(with(&both, &tasks(&["F7.T9"])).unwrap(), both);
+    assert!(with("no header\n", &tasks(&["S8"])).is_err());
 }
 
 #[test]
@@ -50,34 +34,38 @@ fn only_another_task_is_waited_on() {
 }
 
 #[test]
-fn the_queue_written_is_staging_s_of_the_task_s_feature() {
+fn the_wait_is_written_in_the_file_staging_holds() {
     let (_dir, root) = layout_world("queue-waits-on");
     let p = crate::builder_tree::pool(&root).unwrap();
-    let at = root.join("specs/9001-x/tasks.md");
-    let was = std::fs::read_to_string(&at).unwrap();
-    let more = format!("{was}- [ ] T10 the first\n- [ ] T11 the second\n");
+    let was = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
+    let more = format!("{was}- [ ] T10 the first\n- [ ] T12 a line alone\n");
     put(&root, "specs/9001-x/tasks.md", &more);
-    let _ = std::fs::remove_file(root.join("specs/9001-x/queue.txt"));
+    let at = "specs/9001-x/tasks/F9001.T11.md";
+    let own = "---\nid: F9001.T11\ntitle: the second\n---\n\nWhy.\n";
+    put(&root, at, own);
+    let alone = "specs/open/standalone-tasks/S5.md";
+    put(&root, alone, "---\nid: S5\ntitle: alone\n---\n\nWhy.\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "filed"]);
     let mine = tasks(&["T11"]);
-    let ask = |key: &str, kind: Option<&str>, on: &str| written(&p, (key, &mine, kind), on, "HEAD");
-    // no queue there yet: one begun, the kind the briefed one
-    let w = ask("9001", Some("build-half"), "T10").unwrap();
-    assert_eq!(w.path, "specs/9001-x/queue.txt");
-    let line = "T11 build-half crates=- files=- waits=T10\n";
-    assert_eq!(w.text, format!("{HEADER}{line}"));
-    assert_eq!((w.on.as_str(), w.stood), ("T10", false));
-    // a kind no queue line takes is a fix's
-    let w = ask("9001", Some("fixup"), "T10").unwrap();
-    assert!(w.text.ends_with("T11 fix crates=- files=- waits=T10\n"));
-    assert!(ask("9001", None, "T99")
-        .unwrap_err()
-        .contains("T99 has no box"));
-    assert!(ask("8999", None, "T10").is_err());
+    let ask = |key: &str, on: &str| written(&p, (key, &mine), on, "HEAD");
+    let w = ask("9001", "T10").unwrap();
+    let text = own.replace("second\n", "second\nwaits-on: F9001.T10\n");
+    assert_eq!(w.files, [(at.to_owned(), text.clone())]);
+    assert_eq!((w.on.as_str(), w.said.as_str()), ("T10", at));
+    let far = ask("9001", "standalone:S5").unwrap();
+    assert!(far.files[0].1.contains("\nwaits-on: S5\n"), "{far:?}");
+    let refused = |key: &str, on: &str| ask(key, on).unwrap_err();
+    assert!(refused("9001", "T99").contains("T99 has no box"));
+    assert!(ask("8999", "T10").is_err());
+    // a task that is a line of tasks.md has no file to write in
+    let line = written(&p, ("9001", &tasks(&["T12"])), "T10", "HEAD").unwrap_err();
+    assert!(line.contains("T12 has no open file of its own"), "{line}");
     // the clone holds the feature, the revision asked does not
-    let gone = written(&p, ("9001", &mine, None), "T10", "no-such-rev");
-    assert!(gone
-        .unwrap_err()
-        .contains("holds no directory of feature 9001"));
+    let gone = written(&p, ("9001", &mine), "T10", "no-such-rev").unwrap_err();
+    let none = gone.contains("holds no directory of feature 9001");
+    assert!(none, "{gone}");
+    put(&root, at, &text);
+    git(&root, &["commit", "-qam", "waits"]);
+    assert!(ask("9001", "T10").unwrap().files.is_empty());
 }

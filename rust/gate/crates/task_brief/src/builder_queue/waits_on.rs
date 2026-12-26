@@ -1,65 +1,76 @@
-// The wait a builder writes for its own task (`make builder-done WAITS="T<n>"`): the feature's queue as `staging` holds it, with the
-// task's entry amended or added as `make queue-add` writes one. Only a wait on a task is taken: a GM question, a lane batch or the
-// session's own step is the session's to write, since a builder can neither ask nor form one.
+// The wait a builder writes for its own task (`make builder-done WAITS="T<n>"`): the task's own file as `staging` holds it, the tasks
+// waited on added to its `waits-on`. Only a wait on a task is taken: a GM question, a lane batch or the session's own step is a hold,
+// `make pool-hold ON=`, the session's to set, since a builder can neither ask nor form one.
 
-use std::fmt::Write as _;
+use l7r_records::features::{task_file, task_view};
+use l7r_text::names::STANDALONE;
 
-use l7r_queue::builder_queue as queue;
-
-use super::{boxes, dir_of, under, waits, HEADER};
+use super::{boxes, dir_of, under, waits};
 use crate::builder_tree::{feature_key, Pool};
 
-// A queue's file and its text with the wait written.
+// The field of a task's file that names what it waits on.
+const WAITS_ON: &str = "waits-on";
+
+// The tasks' files with the wait written.
 #[derive(Debug)]
 pub struct Written {
-    // Its path from the root.
-    pub path: String,
-    pub text: String,
-    // Whether the text already held the wait.
-    pub stood: bool,
-    // The tasks waited on, as the line names them.
+    // Each file whose text changes, by its path from the root; none where every one already held the wait.
+    pub files: Vec<(String, String)>,
+    // The files the wait stands in, as the reply names them.
+    pub said: String,
+    // The tasks waited on, as given.
     pub on: String,
 }
 
-// The queue of the feature keyed `key` at revision `rev`, its `tasks` waiting on `on`; `kind` is the kind they were briefed as.
+// The files of `tasks` of the feature keyed `key` at revision `rev`, each waiting on `on`.
 pub fn written(
     p: &Pool,
-    (key, tasks, kind): (&str, &[String], Option<&str>),
+    (key, tasks): (&str, &[String]),
     on: &str,
     rev: &str,
 ) -> Result<Written, String> {
     let on = asked(key, tasks, on)?;
-    let kind = kind.filter(|k| l7r_lane::queue_line::KINDS.contains(k));
-    let line = format!(
-        "{} {} crates=- files=- waits={}",
-        tasks.join(","),
-        kind.unwrap_or("fix"),
-        on.join(",")
-    );
-    let read = queue::parse(&line)?.into_iter().next();
-    let new = read.ok_or("T=<task(s)> names no task")?;
     let dir = dir_of(p, key)?;
     let (open, done) = boxes(p, &dir);
-    if let Some(why) = waits::refused(p, key, (&open, &done), &under(p, &dir), &new) {
+    if let Some(why) = waits::refused(p, key, (&open, &done), &under(p, &dir), &on) {
         return Err(why);
     }
-    let spec = l7r_gate_task_base::feature_path_at(&p.clone, rev, key);
-    let spec = spec.ok_or_else(|| format!("staging holds no directory of feature {key}"))?;
-    let path = format!("{spec}/{}", l7r_text::names::QUEUE_FILE);
-    let shown = crate::git_out(&p.clone, &["show", &format!("{rev}:{path}")]);
-    let held = shown.ok().filter(|o| o.status.success());
-    let old = held.map_or_else(
-        || HEADER.to_owned(),
-        |o| String::from_utf8_lossy(&o.stdout).into_owned(),
-    );
-    let (text, stood) = with(&old, &new).map_err(|why| format!("{path}: {why}"))?;
-    let on = on.join(",");
+    let spec = l7r_gate_task_base::feature_path_at(&p.clone, rev, key)
+        .ok_or_else(|| format!("staging holds no directory of feature {key}"))?;
+    let name = spec.rsplit('/').next().unwrap_or_default();
+    let listed = task_view::of_named(&p.clone, rev, name);
+    let refs: Vec<String> = on.iter().map(|w| reference(p, key, w)).collect();
+    let (mut files, mut said) = (Vec::new(), Vec::new());
+    for t in tasks {
+        let file = task_view::holding(&listed, t)
+            .filter(|f| f.open)
+            .ok_or_else(|| format!("{t} has no open file of its own on staging to write the wait in: say in your report what it waits on"))?;
+        let shown = crate::git_out(&p.clone, &["show", &format!("{rev}:{}", file.path)])
+            .map_err(|e| format!("{}: {e}", file.path))?;
+        let old = String::from_utf8_lossy(&shown.stdout).into_owned();
+        let text = with(&old, &refs).map_err(|why| format!("{}: {why}", file.path))?;
+        if text != old {
+            files.push((file.path.clone(), text));
+        }
+        said.push(file.path.clone());
+    }
     Ok(Written {
-        path,
-        text,
-        stood,
-        on,
+        files,
+        said: said.join(", "),
+        on: on.join(","),
     })
+}
+
+// The wait `w` (`T<n>` of the feature keyed `key`, or `<feature>:T<n>`) as a task's file names it, by the id it stands under now:
+// `F123.T04`, a standalone one `S118`.
+fn reference(p: &Pool, key: &str, w: &str) -> String {
+    let (f, t) = w.split_once(':').unwrap_or((key, w));
+    let (f, t) = l7r_records::features::moved::resolve(&p.clone, f, t);
+    if f == STANDALONE || l7r_text::py_text::is_standalone(&t) {
+        t
+    } else {
+        format!("F{f}.{t}")
+    }
 }
 
 // The words of `on`, a wait of `tasks` of the feature keyed `key`, that feature's own tasks bare; why they are none.
@@ -71,7 +82,7 @@ fn asked(key: &str, tasks: &[String], on: &str) -> Result<Vec<String>, String> {
             None => (key.to_owned(), w),
         };
         if !l7r_text::py_text::is_task(t) {
-            return Err(format!("WAITS={w} is no task: name the task waited on, T<n> of feature {key} or <feature>:T<n>; a wait on the GM, the lane or the session is the session's to write (make queue-add WAITS=), so say it in your report"));
+            return Err(format!("WAITS={w} is no task: name the task waited on, T<n> of feature {key} or <feature>:T<n>; a wait on the GM, the lane or the session is a hold, the session's to set (make pool-hold ON=), so say it in your report"));
         }
         if f == key && tasks.iter().any(|o| o == t) {
             return Err(format!("WAITS={w} is the task itself"));
@@ -87,35 +98,25 @@ fn asked(key: &str, tasks: &[String], on: &str) -> Result<Vec<String>, String> {
     Ok(out)
 }
 
-// The queue's text `old` with the waits of `new` joined to the last line that holds its tasks, one of its kind before any other, else
-// with its line added; and whether they stood there already.
-fn with(old: &str, new: &queue::Entry) -> Result<(String, bool), String> {
-    let entries = queue::parse(old)?;
-    let holds = |e: &&queue::Entry| new.tasks.iter().all(|t| e.tasks.contains(t));
-    let mine = |e: &&queue::Entry| holds(e) && e.kind == new.kind;
-    let of = entries.iter().rfind(mine);
-    let Some(e) = of.or_else(|| entries.iter().rfind(holds)) else {
-        let mut text = old.to_owned();
-        if !text.is_empty() && !text.ends_with('\n') {
-            text.push('\n');
-        }
-        let _ = writeln!(text, "{}", new.text());
-        return Ok((text, false));
-    };
-    let mut e = e.clone();
-    let had = e.waits.len();
-    for w in &new.waits {
-        if !e.waits.contains(w) {
-            e.waits.push(w.clone());
+// The task file's text `old` with each of `refs` its `waits-on` lacks added after those it has; as it was where it lacks none.
+fn with(old: &str, refs: &[String]) -> Result<String, String> {
+    let faults = |all: Vec<String>| all.join("; ");
+    let (fields, _) = task_file::split(old).map_err(faults)?;
+    let had = fields
+        .iter()
+        .find(|(k, _)| *k == WAITS_ON)
+        .map_or("", |(_, v)| *v);
+    let mut all: Vec<&str> = had.split([',', ' ']).filter(|w| !w.is_empty()).collect();
+    let stood = all.len();
+    for r in refs {
+        if !all.contains(&r.as_str()) {
+            all.push(r);
         }
     }
-    let line = e.text();
-    let mut text = String::new();
-    for (i, l) in old.lines().enumerate() {
-        let _ = writeln!(text, "{}", if i + 1 == e.line { &line } else { l });
+    if all.len() == stood {
+        return Ok(old.to_owned());
     }
-    let stood = e.waits.len() == had;
-    Ok((if stood { old.to_owned() } else { text }, stood))
+    task_file::with_field(old, WAITS_ON, &all.join(", ")).map_err(faults)
 }
 
 #[cfg(test)]

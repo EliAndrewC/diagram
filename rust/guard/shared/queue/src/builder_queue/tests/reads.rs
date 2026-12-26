@@ -94,7 +94,7 @@ fn a_done_line_names_the_entry_it_ends() {
 const STARTED: &str =
     "{\"feature\": \"451-x\", \"task\": \"T3\", \"utc\": \"2026-11-27T01:00:00Z\"}\n";
 
-// An open performance task of an active feature with no queue line is named first, with the `make queue-add` command that writes its
+// An open performance task of an active feature with no queue line is named first, with the command that briefs it, for its
 // line, its KIND by `builder_brief::mechanism`; a line naming it, in any state - `waits=`
 // among them - quiets it; a queue that cannot be parsed names none of its feature's tasks.
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
@@ -103,12 +103,12 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
     let (_dir, clone) = world("unlisted", "T3 fix files=a waits=session\n", POOL);
     let common = clone.join(".git");
     put(&common.join("task-starts.jsonl"), STARTED);
-    put(&clone.join("Makefile"), "queue-add:\nland:\n");
+    put(&clone.join("Makefile"), "land:\n");
     put(
         &clone.join("specs/451-x/tasks.md"),
         "- [ ] T3 open\n- [ ] T6 [perf] trace the faster gate\n- [ ] T7 [perf] a new command for the pool\n- [ ] T8 the slow one\n",
     );
-    // T6's line implies a measurement, so both its queue-add and its brief name KIND=measurement MEASURES=
+    // T6's line implies a measurement, so its brief names KIND=measurement MEASURES=
     let names = |prefer: &str| -> Vec<String> {
         unlisted(&clone, &common, prefer)
             .iter()
@@ -116,8 +116,8 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
             .collect()
     };
     let both = vec![
-        "451 T6 measurement | make queue-add F=451 T=T6 KIND=measurement MEASURES=1".to_owned(),
-        "451 T7 build-half | make queue-add F=451 T=T7 KIND=build-half".to_owned(),
+        "451 T6 measurement | make builder-brief T=T6 F=451 KIND=measurement MEASURES=1".to_owned(),
+        "451 T7 build-half | make builder-brief T=T7 F=451 KIND=build-half".to_owned(),
     ];
     assert_eq!(names(""), both);
     assert_eq!(names("451"), both);

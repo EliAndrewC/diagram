@@ -1,13 +1,12 @@
-// A task its builder found must wait on another: `make builder-done T= F= WAITS="T<n>"`, from the builder's own tree, writes the wait on
-// the task's queue line and frees the tree. A builder may write only its own tree, so without this it would hold a tree it can do nothing in
+// A task its builder found must wait on another: `make builder-done T= F= WAITS="T<n>"`, from the builder's own tree, writes the wait in
+// the task's own file and frees the tree. A builder may write only its own tree, so without this it would hold a tree it can do nothing in
 // until the session wrote the wait and released it by hand.
 //
-// 1. Refused, nothing done: a lane repair's tree, which no queue line names; a hand-in base off `staging`, whose queue the ranking reads
-//    (`l7r_queue::builder_queue::staged_waits`); a path still unmerged or a cherry-pick or merge under way, whose work cannot be kept
+// 1. Refused, nothing done: a lane repair's tree, which no task's file is for; a hand-in base off `staging`, whose task files the ranking reads; a path still unmerged or a cherry-pick or merge under way, whose work cannot be kept
 //    whole; and a wait that cannot be written (`Found::waits_on`).
 // 2. The wait is committed on `staging`'s tip with git's plumbing, on an index of its own, and `staging` moved to it by the swap. The tree,
 //    its index and its HEAD are not touched, so every refusal and every lost swap leaves the work as it stood. A lost swap writes the
-//    wait again on the tip that stands, at most [`HAND_IN_TRIES`] times. No first pass is asked: only a queue changes.
+//    wait again on the tip that stands, at most [`HAND_IN_TRIES`] times. No first pass is asked: only a task's file changes.
 // 3. The tree's work is kept for the task's next tree, and the tree freed (`Found::freed_to_wait`). Where the work cannot be kept the tree is still
 //    held, and the command run again finds its wait written and goes on from here.
 
@@ -73,10 +72,10 @@ fn refused(why: &str) -> Reply {
 // Why `f`'s tree cannot end so (step 1), if it cannot.
 fn refusal(f: &Found, knob: Base) -> Result<Option<String>, String> {
     if let Some(repair) = f.repair() {
-        return Ok(Some(format!("this tree is lane repair {repair}'s, which no queue line names - say in your report what it waits on")));
+        return Ok(Some(format!("this tree is lane repair {repair}'s, which no task's file is for - say in your report what it waits on")));
     }
     if knob != Base::Staged {
-        return Ok(Some(format!("WAITS writes the wait onto {STAGING}, and hand-in-base is {} - say in your report what the task waits on, for the session to write (make queue-add WAITS=)", staged::word(knob))));
+        return Ok(Some(format!("WAITS writes the wait onto {STAGING}, and hand-in-base is {} - say in your report what the task waits on, for the session to write in its file's waits-on", staged::word(knob))));
     }
     let tree = f.tree();
     let dir = git_dir(tree)?;
@@ -129,16 +128,16 @@ fn written(f: &Found, waits: &str) -> Result<Result<(String, String), Reply>, St
             Ok(w) => w,
             Err(why) => return Ok(Err(refused(&why))),
         };
-        if w.stood {
-            let said = format!("as {} on {STAGING} already said", w.path);
+        if w.files.is_empty() {
+            let said = format!("as {} on {STAGING} already said", w.said);
             return Ok(Ok((w.on, said)));
         }
-        let sha = committed(tree, &tip, (&w.path, &w.text), &f.message())?;
+        let sha = committed(tree, &tip, &w.files, &f.message())?;
         staged::between();
         match branches::advance(tree, STAGING, &sha, &tip)? {
             Swap::Moved => {
                 let short = sha.get(..10).unwrap_or(&sha);
-                let said = format!("written in {} as {short}, {STAGING} moved to it", w.path);
+                let said = format!("written in {} as {short}, {STAGING} moved to it", w.said);
                 return Ok(Ok((w.on, said)));
             }
             Swap::Lost(_) => {}
@@ -147,20 +146,26 @@ fn written(f: &Found, waits: &str) -> Result<Result<(String, String), Reply>, St
     Ok(Err(said(format!("builder-done: STOPPED - nothing done: the swap of {STAGING} was lost {} times running; the tree is still held with its work - run it again\n", HAND_IN_TRIES + 1), 1)))
 }
 
-// The commit on `tip` that sets the file at `path` to `text`, made without the tree's index, its files or its HEAD.
+// The commit on `tip` that sets each of `files`, a path and its text, made without the tree's index, its files or its HEAD.
 fn committed(
     tree: &Path,
     tip: &str,
-    (path, text): (&str, &str),
+    files: &[(String, String)],
     message: &str,
 ) -> Result<String, String> {
     let dir = git_dir(tree)?;
     let (file, index) = (dir.join("l7r-waits-text"), dir.join("l7r-waits-index"));
-    io(std::fs::write(&file, text))?;
-    let at = file.to_string_lossy();
-    let blob = must(tree, &["hash-object", "-w", "--no-filters", &at])?;
-    let entry = format!("100644,{blob},{path}");
-    let put = ["update-index", "--add", "--cacheinfo", &entry];
+    let at = file.to_string_lossy().into_owned();
+    let mut entries = Vec::new();
+    for (path, text) in files {
+        io(std::fs::write(&file, text))?;
+        let blob = must(tree, &["hash-object", "-w", "--no-filters", &at])?;
+        entries.push(format!("100644,{blob},{path}"));
+    }
+    let mut put = vec!["update-index", "--add"];
+    for entry in &entries {
+        put.extend(["--cacheinfo", entry]);
+    }
     let made = kept_work::by_index(tree, &index, &["read-tree", tip])
         .and_then(|_| kept_work::by_index(tree, &index, &put))
         .and_then(|_| kept_work::by_index(tree, &index, &["write-tree"]))

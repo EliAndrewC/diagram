@@ -11,23 +11,14 @@ use l7r_text::builder_pool;
 use super::offered;
 use crate::builder_tree::Env;
 
-// THE LINE THAT QUIETS A PICK THAT WAITS, for the refusal's end: an unlisted pick's `make queue-add` (the words of its brief's
-// command, which has no `ENTRY=`, with `WAITS=` added), a listed one's the same on its own tasks and kind; none for a lane repair, which waits on
-// nothing.
+// THE LINE THAT QUIETS A PICK THAT WAITS, for the refusal's end: a wait on a task goes in the pick's own file, any other is a hold; none for
+// a lane repair, which waits on nothing.
 fn waits_line(pick: &policy::Work) -> Option<String> {
-    let lead = "; where it waits on a task or on the GM, quiet it for every later brief instead:";
     match pick.source {
-        policy::Source::Unlisted(_) | policy::Source::Entry(_) => {
-            let rest = pick.command.strip_prefix("make builder-brief ")?;
-            let words: Vec<&str> = rest
-                .split_whitespace()
-                .filter(|w| !w.starts_with("ENTRY="))
-                .collect();
-            Some(format!(
-                "{lead}\n  make queue-add {} WAITS=\"<T<n> GM alone>\"",
-                words.join(" ")
-            ))
-        }
+        policy::Source::Unlisted(_) | policy::Source::Entry(_) => Some(format!(
+            "; where it waits, quiet it for every later brief instead: on a task, by waits-on in its own file; on the GM, a lane batch or the session:\n  make pool-hold TASKS=\"{}\" ON=\"<GM:<f>#<row> lane:<batch|repair> session>\" REASON=\"<why>\"",
+            pick.name()
+        )),
         policy::Source::Repair(_) => None,
     }
 }

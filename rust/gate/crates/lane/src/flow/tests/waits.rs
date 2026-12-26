@@ -1,5 +1,5 @@
 // A task its builder ended as waiting on another (`make builder-done WAITS=`): its tree is free, and while the wait stands on `staging`
-// alone, the coordinator's own queue without it, the task is not handed out again; once the other has landed it is.
+// alone, the coordinator's own tree without it, the task is not handed out again; once the other has landed it is.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_queue::builder_queue::Verdict;
@@ -19,6 +19,29 @@ fn a_waiting_task_s_tree_is_freed_and_the_task_offered_once_its_wait_is_met() {
             Some(Verdict::Idle(i)) => Some(i.pick.tasks),
             _ => None,
         };
+    // T01 is a file of its own, filed onto `staging`
+    let own = format!("{SPEC}/tasks/F900.T01.md");
+    let filing = w.root.parent().unwrap().join("own-filing");
+    let at = filing.to_string_lossy().into_owned();
+    git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &at, STAGING],
+    );
+    let list = format!("{SPEC}/tasks.md");
+    let text = std::fs::read_to_string(filing.join(&list)).unwrap();
+    let kept = text.lines().filter(|l| !l.starts_with("- [ ] T01"));
+    put(
+        &filing,
+        &list,
+        &(kept.collect::<Vec<_>>().join("\n") + "\n"),
+    );
+    let head = "---\nid: F900.T01\ntitle: the flow's work\nkind: mechanism/tooling\nresearch: rendering\n---\n\nWhy.\n";
+    put(&filing, &own, head);
+    git(&filing, &["add", "-A"]);
+    git(&filing, &["commit", "-qm", "900: T01 its own file"]);
+    let to = git(&filing, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &to]);
+    git(&w.root, &["worktree", "remove", "--force", &at]);
     put(&w.tree, WORK, "half the flow's work\n");
     let args = ["T01".to_owned(), FEATURE.to_owned()];
     let var = |n: &str| match n {
@@ -31,10 +54,9 @@ fn a_waiting_task_s_tree_is_freed_and_the_task_offered_once_its_wait_is_met() {
     assert!(trees.iter().any(|t| t.tree == w.tree && t.free()));
     let kept = format!("refs/l7r/keep/900-T01-waits:{WORK}");
     assert_eq!(git(&w.root, &["show", &kept]), "half the flow's work");
-    // the coordinator's tree holds no queue, `staging`'s does
-    let queue = format!("{SPEC}/queue.txt");
-    assert!(!w.coordinator.join(&queue).exists());
-    assert_eq!(w.changed(STAGING), [queue]);
+    // the coordinator's tree lacks the wait, `staging`'s file has it
+    assert!(!w.coordinator.join(&own).exists());
+    assert_eq!(w.changed(STAGING), [own]);
     assert_eq!(picked(), None);
     // T02 lands
     w.file_tasks(&|text| text.replace("- [ ] T02", "- [x] T02"));

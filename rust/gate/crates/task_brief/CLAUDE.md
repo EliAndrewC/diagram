@@ -6,7 +6,7 @@ list on disk - are the guard's: `rust/guard/shared/queue/` and `rust/guard/share
 | open | for |
 |---|---|
 | `builder_brief.rs` | `make builder-brief`: what refuses a brief, the tree taken, the block printed |
-| `builder_queue.rs` | `make queue`, `queue-add`, `builder-next` |
+| `builder_queue.rs` | `make queue`, `builder-next` |
 | `pool_hold.rs` | `make pool-hold`, `pool-pause`, `pool-resume` |
 | `pool_hold/run.rs` | `make pool-run`, the run list; `run/carried.rs`, a refused task kept on the next list |
 | `pool_hold/run/prioritize.rs` | `make prioritize` |
@@ -22,7 +22,7 @@ In `src/builder_brief/`:
 - A lane repair: `repair_of.rs`, `by_repair.rs`, `repair_lines.rs`, `traced.rs`.
 - `close_out.rs`: a close-out's fix round.
 
-In `src/builder_queue/`: `open.rs` (an entry already open, amended by `WAITS=` or `FILES=`), `waits.rs`, `procedure.rs`, `in_flight.rs` (the
+In `src/builder_queue/`: `waits_on.rs` (a builder's `WAITS=`, written in its task's own file), `waits.rs`, `in_flight.rs` (the
 count of builders at work). In `src/pool_hold/`: `in_tree.rs`, a task held while its builder works.
 
 In `src/builder_done/`:

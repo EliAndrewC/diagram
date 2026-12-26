@@ -46,7 +46,7 @@ pub fn said(common: &Path, now: &str, moved: bool) -> Vec<Value> {
             continue;
         }
         let line = format!(
-            "lane: the run list's {} is passed over, the next tasks briefed - make builder-brief refuses its size ({}): split it, or recount it on a queue line (make queue-add); its brief: {}",
+            "lane: the run list's {} is passed over, the next tasks briefed - make builder-brief refuses its size ({}): split it; its brief: {}",
             u.name, u.why, u.command
         );
         let owed = json!({"why": WHY, "task": u.name, "line": line, INFO: true});

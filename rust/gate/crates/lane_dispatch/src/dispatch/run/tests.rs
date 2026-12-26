@@ -96,7 +96,10 @@ fn the_pick_is_taken_only_where_the_run_list_names_it_and_its_brief_is_a_builder
     r.command = "make repair-moot R=r3".to_owned();
     assert_eq!(listed(&r, &run), None);
     assert_eq!(
-        listed(&idle("", "", &[("477 T416", "make queue-add F=477")]), &run),
+        listed(
+            &idle("", "", &[("477 T416", "make repair-moot F=477")]),
+            &run
+        ),
         None
     );
 }

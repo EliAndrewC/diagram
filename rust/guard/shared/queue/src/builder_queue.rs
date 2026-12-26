@@ -2,8 +2,8 @@
 // THE BUILDERS' QUEUE, AS A FILE CODE READS: with the queue only in prose, no code could name the next task, and warm pool trees
 // stood idle while work was waiting. The file's one format is `l7r_lane::queue_line`'s ([`parse`]). Here: each entry's state, computed
 // and never typed ([`states`]), the overlap of two entries' files ([`overlap`]), the next entry to hand out ([`next`]) and the one
-// rule the Stop guard asks ([`idle`]). The gate lists and writes the file (`rust/gate/crates/task_brief/src/builder_queue.rs`: `make queue`, `make
-// queue-add`, `make builder-next`, `make builder-done`'s last block); the guard reads it
+// rule the Stop guard asks ([`idle`]). The gate lists and writes the file (`rust/gate/crates/task_brief/src/builder_queue.rs`: `make queue`,
+// `make builder-next`, `make builder-done`'s last block); the guard reads it
 // (`rust/guard/builders/src/guards/pool_idle_hooks.rs`).
 //
 // AN ENTRY IS ONE DISPATCH, and READY means `make builder-brief` will take it. Its state, the first that holds:
@@ -578,7 +578,7 @@ pub struct Unlisted {
     // [`l7r_lane_facts::builder_brief::mechanism`] reads a new command or guard in it - the test by which `make builder-brief` refuses
     // `KIND=fix` - and `fix` otherwise; in [`Idle::unlisted`] also `tick`.
     pub kind: String,
-    // As [`unlisted`] writes it, `make queue-add F=<key> T=<task> KIND=<kind>`, a measurement's
+    // As [`unlisted`] writes it, `make builder-brief T=<task> F=<key> KIND=<kind>`, a measurement's
     // `MEASURES=<n>` after it, which runs as printed (crates=- files=-); CRATE=,
     // FILES= and WAITS= are added where the task line names them, and a line with `waits=` is what quiets a task that waits.
     pub command: String,
@@ -630,7 +630,10 @@ pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
         out.push(Unlisted {
             tasks: format!("{key} {}", t.id),
             kind: kind.to_owned(),
-            command: format!("make queue-add F={key} T={} KIND={kind}{measures}", t.id),
+            command: format!(
+                "make builder-brief T={} F={key} KIND={kind}{measures}",
+                t.id
+            ),
         });
     }
     out

@@ -29,7 +29,7 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
     let brief = |e: &Env, t: &str, f: &str| run(&words(&[t, f, "fix"]), &root, e, "");
     let no = brief(&e, "T01", "9001");
     assert_eq!(no.code, 2);
-    let said = "builder-brief: refused - 9001 T01 departs from the scheduling policy (docs/settings/builder-policy.txt, FR-011): its pick is 9002 T05 (feature 9002 (all: every builder it can use)), and 9001 T01 ranks below it (feature 9001 (share)). Brief it instead:\n  make builder-brief T=T05 F=9002 KIND=fix\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"9001 T01 past 9002 T05: <why that pick cannot run now, two words or more>\"; where it waits on a task or on the GM, quiet it for every later brief instead:\n  make queue-add T=T05 F=9002 KIND=fix WAITS=\"<T<n> GM alone>\"\nTo put 9001 T01 first of all: make prioritize T=T01 F=9001\n";
+    let said = "builder-brief: refused - 9001 T01 departs from the scheduling policy (docs/settings/builder-policy.txt, FR-011): its pick is 9002 T05 (feature 9002 (all: every builder it can use)), and 9001 T01 ranks below it (feature 9001 (share)). Brief it instead:\n  make builder-brief T=T05 F=9002 KIND=fix\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"9001 T01 past 9002 T05: <why that pick cannot run now, two words or more>\"; where it waits, quiet it for every later brief instead: on a task, by waits-on in its own file; on the GM, a lane batch or the session:\n  make pool-hold TASKS=\"9002 T05\" ON=\"<GM:<f>#<row> lane:<batch|repair> session>\" REASON=\"<why>\"\nTo put 9001 T01 first of all: make prioritize T=T01 F=9001\n";
     assert_eq!(no.stderr, said);
     // a departure clears as its pick is taken, so the runner tries it again
     assert!(!l7r_lane_facts::builder_brief::stands(&no.stderr));
@@ -74,7 +74,7 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
     // what make builder-next names is never refused: 9001's READY entry is not named while 9002's unlisted work outranks it - 9002
     // T05 is the pick, by its brief, and that brief departs from nothing
     put(&root, "specs/9001-x/queue.txt", "T01 fix files=-\n");
-    let next = crate::builder_queue::run("builder-next", &[], &root, "", 3).stdout;
+    let next = crate::builder_queue::run("builder-next", &[], &root, 3).stdout;
     let briefs: Vec<&str> = next
         .lines()
         .map(str::trim)
@@ -87,10 +87,8 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
     assert!(also, "{next}");
     let t06 = next.contains("make builder-brief T=T06 F=9002 KIND=fix   (9002 T06: ");
     assert!(t06, "{next}");
-    let added =
-        crate::builder_queue::run("queue-add", &words(&["T05", "9002", "fix"]), &root, "", 3);
-    assert_eq!(added.code, 0, "{}", added.stderr);
-    let next = crate::builder_queue::run("builder-next", &[], &root, "", 3).stdout;
+    put(&root, "specs/9002-y/queue.txt", "T05 fix files=-\n");
+    let next = crate::builder_queue::run("builder-next", &[], &root, 3).stdout;
     let command = next
         .lines()
         .map(str::trim)
@@ -107,7 +105,7 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
         "pool-features.txt",
         "9002 bogus note=a test\n",
     );
-    let next = crate::builder_queue::run("builder-next", &[], &root, "", 3).stdout;
+    let next = crate::builder_queue::run("builder-next", &[], &root, 3).stdout;
     let bad = "pool-features.txt: `bogus` is no form";
     assert!(next.contains(bad), "{next}");
     put(
@@ -126,7 +124,7 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
 }
 
 // A pick that WAITS is quieted for every later brief by one command, where `SCHED_OK` would be given again at each. The refusal
-// names it beside `SCHED_OK` - the pick's `make queue-add` with `WAITS=`, listed or not. Run with `WAITS=GM`, the pick moves on.
+// names it beside `SCHED_OK` - the pick's `make pool-hold ON=`, listed or not. Held so, the pick moves on.
 #[test]
 fn a_departure_names_the_command_that_quiets_a_pick_that_waits() {
     let (dir, root) = world("brief-departs-waits");
@@ -143,9 +141,9 @@ fn a_departure_names_the_command_that_quiets_a_pick_that_waits() {
     let e = env(&dir);
     let brief = |t: &str, f: &str| run(&words(&[t, f, "fix"]), &root, &e, "");
     let no = brief("T01", "9001").stderr;
-    let unlisted = "Or, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"9001 T01 past 9002 T05: <why that pick cannot run now, two words or more>\"; where it waits on a task or on the GM, quiet it for every later brief instead:\n  make queue-add T=T05 F=9002 KIND=fix WAITS=\"<T<n> GM alone>\"\nTo put 9001 T01 first of all: make prioritize T=T01 F=9001\n";
+    let unlisted = "Or, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"9001 T01 past 9002 T05: <why that pick cannot run now, two words or more>\"; where it waits, quiet it for every later brief instead: on a task, by waits-on in its own file; on the GM, a lane batch or the session:\n  make pool-hold TASKS=\"9002 T05\" ON=\"<GM:<f>#<row> lane:<batch|repair> session>\" REASON=\"<why>\"\nTo put 9001 T01 first of all: make prioritize T=T01 F=9001\n";
     assert!(no.ends_with(unlisted), "{no}");
-    // listed, the same command adds the wait to its entry
+    // listed, the same command
     put(&root, "specs/9002-y/queue.txt", "T05 fix files=-\n");
     let no = brief("T01", "9001").stderr;
     assert!(no.ends_with(unlisted), "{no}");
@@ -171,9 +169,10 @@ fn a_departure_names_the_command_that_quiets_a_pick_that_waits() {
     // the command run, the pick is held on the question with its line as it was, and the next is named
     let line = "T05 fix files=-\n";
     put(&root, "specs/9002-y/queue.txt", line);
-    let add = words(&["T05", "9002", "fix", "", "", "", "", "GM"]);
-    let held = crate::builder_queue::run("queue-add", &add, &root, "", 3);
-    assert_eq!(held.code, 0, "{}", held.stderr);
+    let hold = ["9002 T05".to_owned()];
+    let on = ["GM:9002#0".to_owned()];
+    let p = crate::builder_tree::pool(&root).unwrap();
+    crate::pool_hold::on::set(&p, &hold, &on, ("the GM's to approve", "u")).unwrap();
     let queue = std::fs::read_to_string(root.join("specs/9002-y/queue.txt")).unwrap();
     assert_eq!(queue, line);
     let no = brief("T01", "9001").stderr;
@@ -197,7 +196,7 @@ fn a_bundle_s_brief_is_asked_member_by_member() {
     let brief = |t: &str| run(&words(&[t, "9001", "fix"]), &root, &e, "");
     let no = brief("T01,T03");
     assert_eq!(no.code, 2, "{}", no.stderr);
-    let said = "builder-brief: refused - 9001 T01,T03 departs from the scheduling policy (docs/settings/builder-policy.txt, FR-011): its pick is 9001 T02 (class bugfix first, then feature 9001 (share)), and 9001 T01 ranks below it (feature 9001 (share)). Brief it instead:\n  make builder-brief T=T02 F=9001 KIND=fix\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"9001 T01,T03 past 9001 T02: <why that pick cannot run now, two words or more>\"; where it waits on a task or on the GM, quiet it for every later brief instead:\n  make queue-add T=T02 F=9001 KIND=fix WAITS=\"<T<n> GM alone>\"\nTo put 9001 T01,T03 first of all: make prioritize T=T01,T03 F=9001\n";
+    let said = "builder-brief: refused - 9001 T01,T03 departs from the scheduling policy (docs/settings/builder-policy.txt, FR-011): its pick is 9001 T02 (class bugfix first, then feature 9001 (share)), and 9001 T01 ranks below it (feature 9001 (share)). Brief it instead:\n  make builder-brief T=T02 F=9001 KIND=fix\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"9001 T01,T03 past 9001 T02: <why that pick cannot run now, two words or more>\"; where it waits, quiet it for every later brief instead: on a task, by waits-on in its own file; on the GM, a lane batch or the session:\n  make pool-hold TASKS=\"9001 T02\" ON=\"<GM:<f>#<row> lane:<batch|repair> session>\" REASON=\"<why>\"\nTo put 9001 T01,T03 first of all: make prioritize T=T01,T03 F=9001\n";
     assert_eq!(no.stderr, said);
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
     let one = brief("T03");

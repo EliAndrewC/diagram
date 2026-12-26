@@ -302,7 +302,7 @@ fn a_moved_task_s_commit_is_held_to_the_records_of_the_home_it_was_made_under() 
 }
 
 // A carry settles the hand-in's ref away, so the close-out reads the commits that carry the task, each whose subject opens
-// `<number> <task>`; its queue entry's line (`make queue-add`'s write) is in scope by path. Another task's commit (`375 T060`) is
+// `<number> <task>`; its queue entry's line is in scope by path. Another task's commit (`375 T060`) is
 // not read.
 #[test]
 fn the_task_s_commits_read_by_their_subjects_when_no_ref_stands() {

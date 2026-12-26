@@ -3,7 +3,7 @@
 // or a repair entry (`r164`), read as the batch its line in `l7r-lane/repairs.jsonl` names. The entry WAITS while that batch's state
 // ([`l7r_lane::lane_log::state_of`]) is anything but `landed` - `stopped` too, which a resume reopens - and ends ON ITS OWN when the
 // batch lands. An id the log names no such batch for (a typo, or a repair of a check-tier snapshot, `check-<n>`, which forms no
-// batch) holds NOTHING, as an unasked GM wait does: READY and flagged ([`flag`]), and `make queue-add` refuses it.
+// batch) holds NOTHING, as an unasked GM wait does: READY and flagged ([`flag`]).
 
 use serde_json::Value;
 use std::collections::BTreeMap;

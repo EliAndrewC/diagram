@@ -36,7 +36,7 @@ fn builder_next_asks_where_the_branches_stand_as_often_for_many_features_as_for_
             None
         });
         let before = l7r_os::spawn::answering(Some(answers));
-        let r = run("builder-next", &[], &root, "", 3);
+        let r = run("builder-next", &[], &root, 3);
         let said = r.stdout + &r.stderr;
         l7r_os::spawn::answering(before);
         assert!(said.contains("make builder-brief T=T01 F=9001"), "{said}");
@@ -70,7 +70,7 @@ fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
         "{\"trigger\": \"ask:x-stuck\", \"fix\": \"open\", \"tooling_fix\": \"end the attempt\"}\n",
     );
     file("- [ ] T02 the round arbiter's fix (ask:x-stuck)\n");
-    let next = |builders: usize| run("builder-next", &[], &root, "", builders).stdout;
+    let next = |builders: usize| run("builder-next", &[], &root, builders).stdout;
     // under the count: the ranking's first
     let said = next(3);
     assert!(

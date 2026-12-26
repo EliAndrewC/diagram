@@ -50,7 +50,7 @@ static PERF_TAG: LazyLock<Regex> =
     LazyLock::new(|| re(r"^(?:\(\d+ T\d+\) +)?(?:\[[^\]\n]*\] +)*\[perf\](?: |$)"));
 
 // The forms a refusal names.
-pub const FORMS: &str = "(waits: T1 lands), (waits: T1, T3-T5 land) or (waits: a full day after T1 lands), the tasks of the line's own feature, or (waits: 2026-12-25T00:00Z), a UTC time (a [perf] task's goes on make pool-hold TASKS= UNTIL= REASON=, its reason recorded); another feature's task goes on the queue entry, make queue-add WAITS=<feature>:T<n>, and any other condition in the line's words";
+pub const FORMS: &str = "(waits: T1 lands), (waits: T1, T3-T5 land) or (waits: a full day after T1 lands), the tasks of the line's own feature, or (waits: 2026-12-25T00:00Z), a UTC time (a [perf] task's goes on make pool-hold TASKS= UNTIL= REASON=, its reason recorded); another feature's task goes in the task's own file, waits-on: F<feature>.T<n>, and any other condition in the line's words";
 
 // The clause of `title` (a task line after its id) that opens as a wait and reads as none ([`landing`]), as written; none where it
 // has no clause or a read one.

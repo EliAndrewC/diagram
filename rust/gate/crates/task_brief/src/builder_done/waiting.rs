@@ -1,5 +1,5 @@
 // A task that must wait on another, ended from its builder's own tree. The hand-in (`rust/gate/crates/land_hand_in/src/hand_in/waiting.rs`)
-// writes the wait onto `staging`; this gives it the queue's text with the wait in it, and is its end: the work kept for the task's next
+// writes the wait onto `staging`; this gives it the tasks' files with the wait in them, and is its end: the work kept for the task's next
 // tree, the tree released, the tasks' starts in it ended.
 
 use l7r_gate_core::Reply;
@@ -8,13 +8,12 @@ use super::Found;
 use crate::builder_queue::waits_on::{self, Written};
 
 impl Found {
-    // The feature's queue as revision `rev` holds it, with the tasks' wait on `waits` (`T<n>` or `<feature>:T<n>`, a list) written in it.
+    // The held tasks' own files as revision `rev` holds them, their wait on `waits` (`T<n>` or `<feature>:T<n>`, a list) written in.
     //
     // # Errors
-    // Why the wait cannot be written: words that name no task to wait on, one with no box, the task's own, or a queue that cannot be read.
+    // Why the wait cannot be written: words that name no task to wait on, one with no box, the task's own, or a task with no file of its own.
     pub fn waits_on(&self, waits: &str, rev: &str) -> Result<Written, String> {
-        let kind = self.kind();
-        let task = (self.feature.as_str(), self.held.as_slice(), kind.as_deref());
+        let task = (self.feature.as_str(), self.held.as_slice());
         waits_on::written(&self.p, task, waits, rev)
     }
 

@@ -49,7 +49,7 @@ fn builder_next_lists_the_set_asides_kept_over_an_hour() {
         &two,
     );
     pass(&common, "9001 T06", "s", "T06 waits", &fresh);
-    let said = run("builder-next", &words(&["9001"]), &root, "", 1).stdout;
+    let said = run("builder-next", &words(&["9001"]), &root, 1).stdout;
     let want = format!("builder-next: set aside by a SCHED_OK over an hour, 9001 T02 since {two} (2 h) - T02 waits on b9; make pool-hold CLEAR=1 TASKS=\"9001 T02\" ends it, or it lapses at its bound\n");
     assert!(said.contains(&want), "{said}");
     assert!(!said.contains("9001 T06"), "{said}");
@@ -66,7 +66,7 @@ fn builder_next_lists_no_set_aside_whose_pick_has_changed() {
     put(&root, "specs/9001-x/queue.txt", FREE_T02);
     pass(&common, "9001 T02", "an older command", "waits on b9", &two);
     pass(&common, "9001 T05", "s", "waits on b9", &two);
-    let said = run("builder-next", &words(&["9001"]), &root, "", 1).stdout;
+    let said = run("builder-next", &words(&["9001"]), &root, 1).stdout;
     assert!(
         !said.contains("set aside by a SCHED_OK over an hour"),
         "{said}"
@@ -94,7 +94,7 @@ fn the_lane_s_runners_builders_are_said_outside_the_count() {
     put(&common_of(&root), "l7r-lane/lane.jsonl", "{\"utc\": \"2026-12-05T12:00:00Z\", \"event\": \"eject\", \"batch\": \"lane-1\", \"change\": \"0123456789abcdef0123456789abcdef01234561\", \"repair\": \"r1\", \"why\": \"red\"}\n{\"utc\": \"2026-12-05T12:00:01Z\", \"event\": \"owed\", \"batch\": \"lane-1\", \"repair\": \"r1\", \"line\": \"lane: ...\", \"moved\": true}\n");
     let took = builder_tree::run(&words(&["take", "T07", "9001"]), &root, &e);
     assert_eq!(took.code, 0, "{}", took.stderr);
-    let said = run("builder-next", &words(&["9001"]), &root, "", 1).stdout;
+    let said = run("builder-next", &words(&["9001"]), &root, 1).stdout;
     let name = took.stdout.trim().rsplit('/').next().unwrap().to_owned();
     assert!(said.contains(&format!("builder-next: 1 of 1 builders in flight (+1 repairs and fix-ups, outside the count: {name} repair r1), 0 pool tree(s) free\nbuilder-next: at the count - 1 builders' tree(s) held, the count 1")), "{said}");
     // such a tree that is a light one is said once, among the light
@@ -126,7 +126,7 @@ fn builder_next_lists_a_repair_set_aside_over_an_hour() {
         .unwrap();
     let two = l7r_os::iso::utc(now() - 7200);
     pass(&common, "r1", &r1.state(), "r1 waits on b9", &two);
-    let said = run("builder-next", &words(&["9001"]), &root, "", 1).stdout;
+    let said = run("builder-next", &words(&["9001"]), &root, 1).stdout;
     let want = format!("builder-next: set aside by a SCHED_OK over an hour, r1 since {two} (2 h) - r1 waits on b9; make pool-hold CLEAR=1 TASKS=\"r1\" ends it, or it lapses at its bound\n");
     assert!(said.contains(&want), "{said}");
 }
@@ -141,7 +141,7 @@ fn builder_next_says_the_run_list_left_and_done() {
     put(&root, "specs/9001-x/queue.txt", FREE_T02);
     let names = l7r_lane::pool_hold::run::parse("9001 T02").unwrap();
     l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
-    let said = run("builder-next", &words(&["9001"]), &root, "", 4).stdout;
+    let said = run("builder-next", &words(&["9001"]), &root, 4).stdout;
     assert!(
         said.contains(
             "builder-next: the run list stands, 1 of 1 left: 9001 T02 (make pool-run lists it"
@@ -151,7 +151,7 @@ fn builder_next_says_the_run_list_left_and_done() {
     assert!(said.contains("T=T02 F=9001"), "{said}");
     let names = l7r_lane::pool_hold::run::parse("9001 T08").unwrap();
     l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
-    let said = run("builder-next", &words(&["9001"]), &root, "", 4).stdout;
+    let said = run("builder-next", &words(&["9001"]), &root, 4).stdout;
     assert!(
         said.contains("builder-next: the run list is done (9001 T08): nothing else is handed out"),
         "{said}"
@@ -181,7 +181,7 @@ fn builder_next_passes_over_the_run_list_s_pick_the_lane_s_runner_takes() {
     let lock = lane.join(l7r_lane_facts::runner::RUNNER_LOCK);
     let held = l7r_os::tool::flock_within(&lock, 1.0).unwrap();
     let held = held.unwrap();
-    let said = run("builder-next", &words(&["9001"]), &root, "", 4).stdout;
+    let said = run("builder-next", &words(&["9001"]), &root, 4).stdout;
     let wanted = format!(
         "  passed over: 9001 T02 - {}",
         l7r_queue::builder_queue::policy::run::RUNNER_TAKES
@@ -192,7 +192,7 @@ fn builder_next_passes_over_the_run_list_s_pick_the_lane_s_runner_takes() {
     );
     assert!(l7r_os::tool::flock(&held, "-u")); // a forked child's copy outlives the drop
     drop(held);
-    let said = run("builder-next", &words(&["9001"]), &root, "", 4).stdout;
+    let said = run("builder-next", &words(&["9001"]), &root, 4).stdout;
     assert!(
         said.contains("T=T02 F=9001") && !said.contains(&wanted),
         "{said}"
@@ -206,7 +206,7 @@ fn a_tree_held_idle_is_said_outside_the_count() {
     let (_dir, root, _e, tree) = queued("queue-next-idle");
     let b = tree.display();
     put(&common_of(&root), "l7r-lane/lane.jsonl", &format!("{{\"utc\":\"2026-11-26T12:01:00Z\",\"event\":\"move\",\"move\":\"run-dispatch\",\"task\":\"9001 T01\",\"agent_log\":\"/a/run.log\",\"builder\":\"{b}\"}}\n{{\"utc\":\"2026-11-26T12:30:00Z\",\"event\":\"move\",\"move\":\"run-ended\",\"agent_log\":\"/a/run.log\",\"owes\":true}}\n"));
-    let said = run("builder-next", &words(&["9001"]), &root, "", 1).stdout;
+    let said = run("builder-next", &words(&["9001"]), &root, 1).stdout;
     let name = tree.file_name().unwrap().to_string_lossy();
     assert!(said.contains(&format!("builder-next: 0 of 1 builders in flight (+1 held idle, outside the count: {name} (9001 T01, its builder ended 2026-11-26T12:30:00Z)), 0 pool tree(s) free\n")), "{said}");
     assert!(!said.contains("at the count"), "{said}");

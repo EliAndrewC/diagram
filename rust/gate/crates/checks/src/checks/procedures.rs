@@ -1,6 +1,6 @@
 // Every task procedure file is whole: each `docs/process/procedures/<name>.md` holds its three parts in order, its `replaces:` line
 // under the first, a step in each, and a `replaces: plan review` close-out naming its recorder (`l7r_records::procedure::check`, in the
-// module by which `make task-add`, `make queue-add` and `make builder-brief` read the same files). `make quick` runs it, so a broken file
+// module by which `make task-add` and `make builder-brief` read the same files). `make quick` runs it, so a broken file
 // is refused before a task's brief can carry it. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::fmt::Write as _;

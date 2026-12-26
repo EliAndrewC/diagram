@@ -50,7 +50,7 @@ fn a_listed_task_set_aside_for_its_size_is_said_once_a_list_and_the_next_picked(
     let told = take_unread_split(&common);
     assert_eq!(told.len(), 1);
     assert!(told[0].1, "{told:?}");
-    assert!(told[0].0.contains("the run list's 494 T98 is passed over, the next tasks briefed - make builder-brief refuses its size (MEASURES=7: a measurement brief measures at most 6 things): split it, or recount it on a queue line (make queue-add); its brief: make builder-brief T=T98 F=494 KIND=measurement MEASURES=7"), "{told:?}");
+    assert!(told[0].0.contains("the run list's 494 T98 is passed over, the next tasks briefed - make builder-brief refuses its size (MEASURES=7: a measurement brief measures at most 6 things): split it; its brief: make builder-brief T=T98 F=494 KIND=measurement MEASURES=7"), "{told:?}");
     assert!(said(&common, NOW, true).is_empty());
     // a list set since says it too, a free tree enough
     run_list(&common, &["494 T98", "494 T99"], "u2");

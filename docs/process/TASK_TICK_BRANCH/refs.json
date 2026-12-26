@@ -666,27 +666,11 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/task_brief/src/builder_queue/tests/amend.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/task_brief/src/builder_queue/tests/elsewhere.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/task_brief/src/builder_queue/tests/procedure.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_queue/tests/run_passed.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_queue/tests/said.rs"
-    },
-    {
-      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
-      "name": "rust/gate/crates/task_brief/src/builder_queue/tests/staged_box.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

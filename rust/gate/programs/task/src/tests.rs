@@ -79,5 +79,5 @@ fn the_task_verbs_reach_the_task_crate_and_no_other() {
     assert!(dispatch_with(&words(&["lane"]), &lane, &d).is_none());
     assert!(dispatch_with(&[], &lane, &d).is_none());
     assert!(dispatch(&words(&["land"])).is_none());
-    assert_eq!(VERBS.len(), 24);
+    assert_eq!(VERBS.len(), 23);
 }

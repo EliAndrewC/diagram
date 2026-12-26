@@ -1,15 +1,11 @@
-// `l7r-gate queue`, `queue-add` and `builder-next`: the builders' queue listed, written and asked for its next task, so that no session
+// `l7r-gate queue` and `builder-next`: the builders' queue listed and asked for its next task, so that no session
 // has to remember by itself to keep tasks in flight. The format, each state, the overlap rule and the next entry are
 // `l7r_queue::builder_queue`'s, which the Stop guard reads too (`rust/guard/builders/src/guards/pool_idle_hooks.rs`); this module is
-// the three commands over it and `make builder-done`'s first line.
+// the two commands over it and `make builder-done`'s first line.
 //
 // - `make queue [F=<feature>]` lists `specs/open/features/<feature>/queue.txt` (every queue of this repository where no feature is named), each entry
 //   with its state computed: landed, built, in flight, waiting on what, READY. A malformed line is an error naming the line, and
 //   nothing is listed.
-// - `make queue-add T= KIND= [JOBS= MEASURES= LOAD=1 CRATE= FILES= WAITS= NOTE=]` appends one entry, read back through the one parser
-//   before it is written. It is refused for a task with no box in the feature's `tasks.md` ([`boxes`]), and outside the clone, since
-//   the queue every command reads is the clone's file, whatever tree asks. On an entry already open it can also amend that line in
-//   place (`open.rs`).
 // - `make builder-next [F=<feature>]` prints the scheduling policy's pick, `F=` its preferred feature, ranked over every queue, lane
 //   repair and unlisted task of the clone and split as the pool-idle Stop guard splits it. The pick is a READY entry, a repair, or an
 //   open task no queue line names, with its exact `make builder-brief` command; an unlisted pick is followed by the other unlisted work
@@ -18,7 +14,7 @@
 //   keeps a rule of its own, so none names a brief that `make builder-brief` would turn away as a departure from the policy.
 // - [`dispatch`] is that pick as `make builder-done`'s step 1.
 // - A fix entry `make builder-brief` would refuse, because one of its tasks' lines names a new mechanism
-//   (`l7r_lane_facts::builder_brief::mechanism`), is flagged by each of the four and never skipped (`l7r_queue::builder_queue::flag`).
+//   (`l7r_lane_facts::builder_brief::mechanism`), is flagged by each of the three and never skipped (`l7r_queue::builder_queue::flag`).
 // - With no feature named, a `queue.txt` that does not parse is passed over, a line on stderr each, as the Stop guard's walk passes it:
 //   another feature may hold a file of that name in another form.
 
@@ -29,7 +25,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::Reply;
 use l7r_lane::pool_hold;
 use l7r_lane_facts::builder_brief::targets;
-use l7r_queue::builder_queue::{self as queue, flag, flagged, policy, Board, State};
+use l7r_queue::builder_queue::{self as queue, flagged, policy, Board, State};
 use l7r_queue::handout;
 use l7r_text::builder_pool;
 
@@ -39,19 +35,16 @@ use crate::reply;
 
 pub use in_flight::in_flight;
 
-const ADD_USAGE: &str = "usage: make queue-add T=<task(s)> KIND=fix|measurement|build-half [F=<feature>] [JOBS=<1-3>] [MEASURES=<things measured>] [LOAD=1] [CRATE=\"<crate dirs>\"] [FILES=\"<paths or prefixes>\"] [WAITS=\"<T<n> <feature>:T<n> GM:<f>#<row> lane:<batch|repair> alone session>\"] [NOTE=\"<a note>\"] [PROCEDURE=<name>: the task line's own, which is copied with none given]; WAITS= on an entry already open (its tasks and kind) adds to its waits, and FILES=\"+<path> -<path>\" adds and drops paths of its files\n";
-const HEADER: &str = "# The builders' queue of this feature: one entry a line; its place ranks nothing (make prioritize puts a task first). make queue lists it with each entry's state\n# computed (landed, built, in flight, waiting, READY); make builder-next names the next; make queue-add appends, and on an\n# entry already open WAITS=T<n> adds to its waits (a wait on the GM, the lane or the session is a hold, make pool-hold's, and no line's), and FILES=\"+<path> -<path>\" adds and drops its files. A line STAYS until its task is landed; a closing half needs no line. The format and the\n# rules: rust/guard/shared/queue/src/builder_queue.rs.\n# <task[,task]> <kind> [jobs=<1-3>] [measures=<n>] [load=1] crates=<dir,dir|-> files=<path,prefix|-> [procedure=<name>] [waits=<T<n>,<feature>:T<n>,alone>] [note=<the rest of the line>]\n";
 const RULE: &str = "  (two entries overlap where a crate or path of one is the other's, or lies under it by whole path components)\n";
 
 // The feature directories a command reads: the one `feature` names, else every one of the clone that holds a queue.
 fn dirs(p: &Pool, feature: &str) -> Result<Vec<PathBuf>, String> {
     let key = feature_key(feature);
-    let start = "make queue-add T=<task(s)> KIND=<kind> F=<feature> starts one";
     if key.is_empty() {
         let all = queue::queues(&p.clone);
         if all.is_empty() {
             return Err(format!(
-                "no feature holds a {} in {} - {start}",
+                "no feature holds a {} in {} - make builder-next names the next task",
                 l7r_text::names::QUEUE_FILE,
                 p.clone.display()
             ));
@@ -62,7 +55,7 @@ fn dirs(p: &Pool, feature: &str) -> Result<Vec<PathBuf>, String> {
 }
 
 // Feature `key`'s directory as the queue's commands find it: the clone's, in either layout; else, at `hand-in-base` `staged`, the one
-// `staging` holds, named under the clone though the clone lacks it (`make queue-add` makes it, its `queue.txt` the clone's). Read from
+// `staging` holds, named under the clone though the clone lacks it. Read from
 // the clone alone, a feature filed onto `staging` would be refused as having no directory until main held it.
 fn dir_of(p: &Pool, key: &str) -> Result<PathBuf, String> {
     let here = l7r_gate_task_base::feature_at(&p.clone, key);
@@ -416,7 +409,7 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
     });
     let mut more = String::new();
     if !rest.is_empty() {
-        let _ = writeln!(more, "{pad}also ranked above every queue entry, no queue line naming them (docs/settings/builder-policy.txt) - each briefed the same way, or quieted by its line where it waits (make queue-add F= T= KIND= WAITS=):");
+        let _ = writeln!(more, "{pad}also ranked above every queue entry, no queue line naming them (docs/settings/builder-policy.txt) - each briefed the same way, or quieted where it waits: the task it waits on in its file's waits-on, the GM, a lane batch or the session by make pool-hold ON=:");
     }
     for u in &rest {
         let _ = writeln!(
@@ -457,7 +450,7 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
     if !r.oversized.is_empty() {
         let _ = writeln!(
             rest,
-            "{pad}set aside, its own brief refused by the sizing rule - mend its queue line (make queue-add) or split the task:"
+            "{pad}set aside, its own brief refused by the sizing rule - split the task:"
         );
     }
     for u in &r.oversized {
@@ -550,7 +543,7 @@ fn step(s: Said, (feature, key): (&str, &str), own: &Own) -> String {
             "no next dispatch: the scheduling policy ranks no work free to hand out, and feature {key} has no queue.txt (make builder-next F={key} names what each feature waits on)\n"
         ),
         (Own::Unread(why), _) => format!(
-            "no next dispatch named: {} - make queue-add T=<task(s)> KIND=<kind> F={feature} starts the queue\n",
+            "no next dispatch named: {} (feature {feature})\n",
             why.lines().next().unwrap_or_default()
         ),
         (Own::Queue(_) | Own::Unqueued, Some(_)) => String::new(),
@@ -560,9 +553,9 @@ fn step(s: Said, (feature, key): (&str, &str), own: &Own) -> String {
     said + &picked + &s.rest
 }
 
-// The boxes `make queue-add` reads for feature directory `dir`: its open tasks' text and its archived tasks', each the clone's own and,
+// The boxes a wait is checked against (`waits.rs`) for feature directory `dir`: its open tasks' text and its archived tasks', each the clone's own and,
 // at `hand-in-base` `staged`, `staging`'s after it, where the ranking reads them and the coordinator files. The coordinator's tree
-// syncs from main alone, so from the clone's files a task filed by a hand-in could not be queued until its batch reached main, though
+// syncs from main alone, so from the clone's files a task filed by a hand-in could not be waited on until its batch reached main, though
 // `make builder-next` offers it.
 fn boxes(p: &Pool, dir: &Path) -> (String, String) {
     // the whole open tasks, a rolled-over part's too, here and on `staging`
@@ -597,128 +590,6 @@ fn boxes(p: &Pool, dir: &Path) -> (String, String) {
     (open, done)
 }
 
-// `make queue-add`: one entry appended to the feature's queue.
-fn add(p: &Pool, args: &[String], note: &str) -> Reply {
-    let arg = |i: usize| args.get(i).map_or("", String::as_str);
-    let items =
-        |i: usize| -> Vec<&str> { arg(i).split([' ', ',']).filter(|w| !w.is_empty()).collect() };
-    let no = |why: String| refused(format!("queue-add: refused - {why}\n{ADD_USAGE}"));
-    let key = feature_key(arg(1));
-    if key.is_empty() {
-        return no(
-            "F=<feature> (or SPECIFY_FEATURE) names the feature whose queue it is".to_owned(),
-        );
-    }
-    let dir = match dir_of(p, &key) {
-        Ok(dir) => dir,
-        Err(why) => return no(why),
-    };
-    let mut line = format!("{} {}", items(0).join(","), arg(2));
-    for (name, i) in [("jobs", 3), ("measures", 4), ("load", 8)] {
-        if !arg(i).is_empty() {
-            let _ = write!(line, " {name}={}", arg(i));
-        }
-    }
-    let or_none = |i: usize| {
-        Some(items(i).join(","))
-            .filter(|l| !l.is_empty())
-            .unwrap_or("-".to_owned())
-    };
-    let _ = write!(line, " crates={} files={}", or_none(5), or_none(6));
-    if !items(7).is_empty() {
-        let _ = write!(line, " waits={}", items(7).join(","));
-    }
-    let note: Vec<&str> = note.split_whitespace().collect();
-    if !note.is_empty() {
-        let _ = write!(line, " note={}", note.join(" "));
-    }
-    let entry = match queue::parse(&line).map(|all| all.into_iter().next()) {
-        Err(why) => return no(why),
-        Ok(None) => return no("T=<task(s)> and KIND=<kind> name the entry".to_owned()),
-        Ok(Some(e)) => e,
-    };
-    let at = under(p, &dir);
-    let (tasks, done) = boxes(p, &dir);
-    if let Some(t) = entry.tasks.iter().find(|t| !waits::boxed(&tasks, t)) {
-        return no(format!(
-            "{t} has no box in {}: file it first (make task-add)",
-            at.replace(l7r_text::names::QUEUE_FILE, "tasks.md")
-        ));
-    }
-    if let Some(why) = waits::refused(p, &key, (&tasks, &done), &at, &entry) {
-        return no(why);
-    }
-    if entry.kind == "closing-half" {
-        return no(format!("a closing half needs no line: once the build half of {} is handed in the ranking offers it (make builder-next)", entry.name()));
-    }
-    let mut entry = entry;
-    let procedure = match procedure::copied(&tasks, &entry.tasks, arg(9)) {
-        Ok(name) => name,
-        Err(why) => return no(why),
-    };
-    // who it waits on is status, kept with the pool's holds; the line keeps what the task is
-    let words = held::taken(p, &key, &mut entry);
-    let held = match held::set(p, &key, &entry, &words) {
-        Ok(said) => said,
-        Err(why) => return no(why),
-    };
-    if !words.is_empty() && held::says_nothing(p, &dir, &at, &entry) {
-        return reply(held, String::new(), 0);
-    }
-    entry.procedure = procedure;
-    let path = dir.join(l7r_text::names::QUEUE_FILE);
-    // WAITS= or signed FILES= on an open entry
-    match open::amended(p, &dir, &at, &entry) {
-        Some(Ok((text, said))) => return written(&dir, &at, &text, held + &said),
-        Some(Err(why)) => return no(why),
-        None => {}
-    }
-    let refusal = open::already_open(p, &dir, &at, &entry).or_else(|| open::unopened(&at, &entry));
-    if let Some(why) = refusal {
-        return no(why);
-    }
-    let mut text = std::fs::read_to_string(&path).unwrap_or_else(|_| HEADER.to_owned());
-    if !text.ends_with('\n') {
-        text.push('\n');
-    }
-    let _ = writeln!(text, "{}", entry.text());
-    entry.line = text.lines().count();
-    entry.ordinal = queue::parse(&text).map_or(1, |all| {
-        all.iter()
-            .filter(|o| o.tasks.contains(&entry.tasks[0]))
-            .count()
-    });
-    let line_of = |t: &String| {
-        let named = format!("- [ ] {t} ");
-        tasks
-            .lines()
-            .find(|l| format!("{} ", l.trim_start()).starts_with(&named))
-            .map(str::to_owned)
-    };
-    let mut flag = flag(&entry, &key, &line_of, &known(p), "  ");
-    // a FLAG alone reads as a refusal, and the command run again would write the line twice, so the line is said to be written first
-    if !flag.is_empty() {
-        flag.insert_str(0, &format!("  written - the FLAG below is a notice, not a refusal: mend line {} in queue.txt as it says, never by a second make queue-add\n", entry.line));
-    }
-    let said = format!(
-        "{held}queue-add: {at} line {}: {}\n{flag}",
-        entry.line,
-        entry.text()
-    );
-    written(&dir, &at, &text, said)
-}
-
-// The queue's `text` written to `dir`'s file, `said` on success. A directory staging alone holds is made in the clone for its queue; an
-// existing one is left as it is.
-fn written(dir: &Path, at: &str, text: &str, said: String) -> Reply {
-    match std::fs::create_dir_all(dir)
-        .and_then(|()| std::fs::write(dir.join(l7r_text::names::QUEUE_FILE), text))
-    {
-        Ok(()) => reply(said, String::new(), 0),
-        Err(e) => reply(String::new(), format!("queue-add: {at}: {e}\n"), 1),
-    }
-}
-
 // Why no pick, each class of work in one clause: the queues' READY entries (each queue's own line says why above), the lane's ready
 // repairs, and the open tasks no queue line names, those the ranking passed over counted here and listed by reason after it.
 fn no_pick(passed: &[policy::Passed]) -> String {
@@ -741,25 +612,17 @@ fn stopped_first(common: &Path, proc: &Path) -> String {
     all.iter().map(|s| s.said("builder-next")).collect()
 }
 
-// `l7r-gate queue|queue-add|builder-next <args>` from `cwd`, the entry's note read from `NOTE`.
+// `l7r-gate queue|builder-next <args>` from `cwd`.
 #[must_use]
 pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
-    let note = std::env::var("NOTE").unwrap_or_default();
-    run(verb, args, cwd, &note, queue::builders(Some(cwd)))
+    run(verb, args, cwd, queue::builders(Some(cwd)))
 }
 
-pub fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders: usize) -> Reply {
+pub fn run(verb: &str, args: &[String], cwd: &Path, builders: usize) -> Reply {
     let p = match builder_tree::pool(cwd) {
         Ok(p) => p,
         Err(no) => return refused(format!("{verb}: {no}\n")),
     };
-    if verb == "queue-add" {
-        // the queue is the clone's: every reader reads it there, and a pool tree's builder writes only its own tree
-        if p.top != p.clone {
-            return refused(format!("queue-add: refused - run it in the clone, {}: the queue every command reads is the clone's, and this tree is not it\n", p.clone.display()));
-        }
-        return add(&p, args, note);
-    }
     // the ranking, the walk and the count of the builders in flight read the logs once between them: nothing below writes one
     let _memo = queue::memo::Scope::begin();
     let feature = args.first().map_or("", String::as_str);
@@ -874,10 +737,7 @@ pub fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders: usize)
     )
 }
 
-mod held;
 mod in_flight;
-mod open;
-mod procedure;
 #[cfg(test)]
 mod tests;
 mod waits;

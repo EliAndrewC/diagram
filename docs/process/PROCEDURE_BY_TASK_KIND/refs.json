@@ -86,10 +86,6 @@
       "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named"
     },
     {
-      "file": "rust/gate/crates/task_brief/src/builder_queue/procedure.rs",
-      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.one_procedure_a_brief"
-    },
-    {
       "file": "rust/guard/shared/records/src/procedure.rs",
       "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.close_out_replaces_review"
     },
@@ -140,8 +136,6 @@
     "rust/gate/crates/task_add/src/task_add/tests/procedure.rs",
     "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
-    "rust/gate/crates/task_brief/src/builder_queue/procedure.rs",
-    "rust/gate/crates/task_brief/src/builder_queue/tests/procedure.rs",
     "rust/guard/shared/records/src/procedure.rs",
     "rust/guard/shared/records/src/procedure/tests.rs",
     "scripts/container/builder/common.md"
@@ -336,14 +330,6 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
       "rule": "PROCEDURE_BY_TASK_KIND.own_procedure_named"
-    },
-    {
-      "file": "rust/gate/crates/task_brief/src/builder_queue/procedure.rs",
-      "rule": "PROCEDURE_BY_TASK_KIND.one_procedure_a_brief"
-    },
-    {
-      "file": "rust/gate/crates/task_brief/src/builder_queue/tests/procedure.rs",
-      "rule": "PROCEDURE_BY_TASK_KIND.one_procedure_a_brief"
     },
     {
       "file": "rust/guard/shared/records/src/procedure.rs",

@@ -118,16 +118,15 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
 <!-- PROCESS: POOL_TREES_KEPT_BUSY.decision_clears -->
 <!-- PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking -->
 <!-- PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused -->
-- THE QUEUE IS A FILE, AND THE TOOLING NAMES THE NEXT TASK (451 T313, T395, T297): `specs/open/features/<feature>/queue.txt` holds one entry a
-  line, its place ranking nothing - `<task[,task]> <kind> [jobs=] [measures=] [load=1] crates=<dirs|-> files=<paths|-> [waits=<T<n>,alone>]
-  [note=...]` - a wait on the GM, the lane, the session or a feature's close is a hold outside git, `make pool-hold TASKS= ON="GM:<f>#<row> lane:<batch|repair> F<n> run pause filings session"`, which ends once each is met (498 T08) - written by `make queue-add`, which on an open entry's own tasks and kind amends its line: `WAITS=` adds waits (its GM, lane and session words go to the hold), `FILES="+<path> -<path>"` adds and drops paths (490 T60). `make queue` lists it with each state computed (landed, built, in
-  flight, waiting, READY); `make builder-next`, and `make builder-done`'s first step, print the next READY entry (the scheduling policy's pick, `docs/settings/builder-policy.txt`, 461 T82, FR-011: `make builder-brief` refuses a departure from it; an open task no line names that the policy ranks first is named before it, with its `make queue-add`) whose crates and
+- THE QUEUE IS A FILE, AND THE TOOLING NAMES THE NEXT TASK (451 T313, T395, T297): no tool writes a `queue.txt`
+  any more (S1534). What a task waits on is `waits-on` in its own file; a wait on the GM, the lane, the session or a feature's close is a hold outside git, `make pool-hold TASKS= ON="GM:<f>#<row> lane:<batch|repair> F<n> run pause filings session"`, which ends once each is met (498 T08). `make queue` lists a queue still there with each state computed (landed, built, in
+  flight, waiting, READY); `make builder-next`, and `make builder-done`'s first step, print the next READY entry (the scheduling policy's pick, `docs/settings/builder-policy.txt`, 461 T82, FR-011: `make builder-brief` refuses a departure from it; an open task no line names that the policy ranks first is named before it) whose crates and
   files overlap no task holding a tree, with its exact `make builder-brief` command and each entry passed over. Paste that command whole: its `ENTRY=<k>` is
   logged beside the take, so the `make builder-done` line names the entry it ends (a successor on the same tree inherits it). An entry is ONE
   dispatch: a mechanism is one line, its build half's, its closing half offered from the pool's log once that is in, the tick or the withdrawal takes a closed task's line out, and a task that
   needs another builder gets another line. No Stop is held over a free pool tree and a READY entry (477 T633 retired that
   demand): the lane's runner briefs the run list as trees free, and the watchdog wakes an idle session naming a free tree's pick
-  (`make watchdog`); where the pick should wait, RECORD why - its queue line's `waits=` (`make queue-add ... WAITS=`) or `make
+  (`make watchdog`); where the pick should wait, RECORD why - its file's `waits-on` or `make
   pool-hold`; one that can start only after a date by its line's `(waits: 2026-12-25T00:00Z)` or `make pool-hold TASKS= UNTIL=
   REASON=` (a `[perf]` task's the hold alone), which end by themselves (501 T51). A run-list task already at work is stopped by `make run-stop T= F= REASON=`, never by a kill (494 T49).
 <!-- PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command -->

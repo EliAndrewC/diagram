@@ -36,4 +36,4 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
 
 **Escape**: `SCHED_OK="511 T40 past 511 T04: <why T04 cannot run now>"` on the brief or start: it names the task it starts and the pick it
 passes, whatever put that pick first, and one text passes one brief by hand. Instead:
-`make queue-add ... WAITS=` a pick that waits, `make pool-hold` one for the GM's go.
+`waits-on` in its own file a pick that waits on a task, `make pool-hold` one for the GM's go.

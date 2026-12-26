@@ -1,5 +1,5 @@
 // A FEATURE'S QUEUE AS THE RANKING READS IT: the coordinator's own `queue.txt`, with the waits `staging` holds and it does not have yet.
-// The queue is written in the coordinator's tree (`make queue-add`), so its file there is the newest but in one case: a builder whose task
+// The queue is written in the coordinator's tree, so its file there is the newest but in one case: a builder whose task
 // must wait on another writes that wait onto `staging` (`make builder-done WAITS=`, the land crate's `hand_in/waiting.rs`) and frees its tree.
 // Read from the coordinator's file alone, that task would be handed out again until the coordinator's tree caught up.
 //

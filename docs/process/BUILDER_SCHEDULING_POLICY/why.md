@@ -67,7 +67,7 @@ remember them. So the order is written down, every handout reads it, and a depar
   briefed together with the one it waits on does not wait. Only the clause is read, after the line's tags or at its end: in mid-line it is
   how a line quotes one. The other holds the ranking knows, a GM question or an `after`, meet `departure_refused` instead. The clause has
   no form for another feature's task: written as one it is refused at filing and read as no wait, and such a wait goes on the queue line
-  (`make queue-add ... WAITS=`), so the ranking holds it. No source gives the reason for that boundary. A repair the lane owes is briefed
+  (`waits-on` in its file, or `make pool-hold ON=`), so the ranking holds it. No source gives the reason for that boundary. A repair the lane owes is briefed
   for its entry, not its task's line, so it is not asked.
 - **`pass_kept`: a pass good for one turn is asked again at every turn**, so a pass stands while its pick's state reads the same. No Stop
   records a pass now, the turn-end demand being retired (`POOL_TREES_KEPT_BUSY.idle_pick`); a pass already kept stands to its end. It is

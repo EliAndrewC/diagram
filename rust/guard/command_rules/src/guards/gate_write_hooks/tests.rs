@@ -416,7 +416,7 @@ fn the_clone_writes_while_the_lane_trees_gate_runs() {
     let own = from(&lane, "make task-add F=461 TITLE=x");
     assert!(refused(&own, "make task-add (it writes a tracked record)"));
     // Every make target that writes a tracked spec file is held there too, and passes in the clone.
-    for t in ["task-withdraw", "task-tag", "queue-add", "gm-reviewed"] {
+    for t in ["task-withdraw", "task-tag", "gm-reviewed"] {
         let said = format!("make {t} (it writes a tracked record)");
         let held = refused(&from(&lane, &format!("make {t} F=461")), &said);
         assert!(held, "{t}");

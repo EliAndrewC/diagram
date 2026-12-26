@@ -2,7 +2,7 @@
 // task for good. An open question is one of the GM's list (`l7r_records::gm_questions`). The line names it `waits=GM:Q<n>`, the id `make
 // gm-question` prints, or `GM:<feature>#<row>` for one asked before the list stood; a bare `waits=GM` is held by an open question that names
 // one of its tasks. With none, the word holds NOTHING - the entry is READY and flagged ([`flag`]), so `make builder-next` and the pool-idle
-// Stop guard hand it out - and `make queue-add` refuses it. A lane condition is no GM wait: it waits on the lane batch or repair whose
+// Stop guard hand it out. A lane condition is no GM wait: it waits on the lane batch or repair whose
 // landing ends it (`waits=lane:<batch|repair>`), which the flag and the refusal both name.
 
 use std::path::Path;

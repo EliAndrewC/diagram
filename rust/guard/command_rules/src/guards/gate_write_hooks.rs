@@ -131,14 +131,13 @@ fn masked(body: &[u8]) -> Vec<u8> {
 // The make targets that write a tracked record. Each is held only where the walk places it in a gated tree, and without
 // asking the tree check, though the gate does not see every such record (the active feature's `tasks.md`). `make
 // append` is left out so that the claims round can add to its records while a gate runs: the gate does not see those.
-const MAKE_WRITE: [&str; 10] = [
+const MAKE_WRITE: [&str; 9] = [
     "record-checked",
     "tick",
     "accept",
     "task-add",
     "task-tag",
     "task-withdraw",
-    "queue-add",
     "gm-reviewed",
     "download-add",
     "budget-change",

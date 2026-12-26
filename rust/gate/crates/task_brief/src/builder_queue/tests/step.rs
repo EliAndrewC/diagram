@@ -52,7 +52,7 @@ fn with_no_pick_the_reason_is_said() {
 #[test]
 fn a_queue_that_cannot_be_read_is_said_and_the_pick_still_named_under_it() {
     let own = Own::Unread("no feature 9001 in this tree (/c)\nthe rest of it".to_owned());
-    let unread = "no next dispatch named: no feature 9001 in this tree (/c) - make queue-add T=<task(s)> KIND=<kind> F=9001-x starts the queue\n";
+    let unread = "no next dispatch named: no feature 9001 in this tree (/c) (feature 9001-x)\n";
     assert_eq!(said(None, &own), format!("{unread}     rest\n"));
     let both = format!("{unread}     {PICKED}");
     assert_eq!(said(Some(pick()), &own), both);
@@ -78,7 +78,7 @@ fn a_refused_clone_is_said_in_place_of_any_pick() {
 // Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn a_queue_command_line_outside_any_repository_is_refused_under_its_verb() {
-    let said = super::super::cli("queue-add", &[], std::path::Path::new("/"));
+    let said = super::super::cli("queue", &[], std::path::Path::new("/"));
     assert_eq!(said.code, 2);
-    assert!(said.stderr.starts_with("queue-add: "), "{}", said.stderr);
+    assert!(said.stderr.starts_with("queue: "), "{}", said.stderr);
 }

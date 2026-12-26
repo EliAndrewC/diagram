@@ -53,7 +53,7 @@ fn a_line_is_read_field_by_field_and_written_back_as_it_was_read() {
 // Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
 fn an_entry_s_procedure_is_read_and_written_back_and_a_bad_name_refused() {
-    // the procedure its task's line names, copied by make queue-add
+    // the procedure its task's line names
     let line =
         "T7 fix crates=- files=docs/a.md procedure=process-decision-conversion waits=T1 note=x";
     let q = parse(line).unwrap();
