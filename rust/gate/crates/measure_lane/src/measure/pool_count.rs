@@ -2,13 +2,18 @@
 //
 // The pool's log (`<git common dir>/builder-pool.log`) carries each `take` (a `rehold`, a freed tree put back, is read as one), `release`, `done` and `brief` line, and each line's
 // `builders` is the count the handout read. Over a window this says:
-// - each take against that count: how many found the builders' trees already held at it or past it, by the class of the take's brief (a
-//   repair or fix-up, a measurement, a `SCHED_OK` departure, ordinary, or no brief), and by the count read;
+// - the takes the count does not bound, left out of every figure below but the hold past a hand-in, as the handout's own count leaves
+//   them out (`builder_tree::count::held`): a light builder's tree, by its directory's name, and a repair's or fix-up's, by its brief;
+// - each other take against that count: how many found the builders' trees already held at it or past it, by the class of the take's
+//   brief (a measurement, a `SCHED_OK` departure, ordinary, or no brief), and by the count read;
 // - how long a tree stayed held past its holder's hand-in (`done` to `release`);
 // - the trees held, time-weighted, by the count in force (the last line's `builders`): as they were, and under the rule that a new tree
-//   is taken only under the count, a lane repair or fix-up excepted. The rule is replayed event by event: a take past the count waits
+//   is taken only under the count. The rule is replayed event by event: a take past the count waits
 //   until a release brings the trees held under the count, and its hold then lasts as long as it did. The waits are an upper bound,
 //   since with fewer builders at work a hold would wait less on build slots and end sooner.
+//
+// One kind the handout passes over is counted here: a tree still held once its builder ended (`handout::idle`), since whether such an end
+// stands is read from the lane's log and the builder's transcript, not from this log.
 
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
@@ -17,6 +22,7 @@ use std::path::Path;
 use l7r_check_rounds::checks::arbiter::epoch_iso;
 use l7r_gate_core::cohort::truthy;
 use l7r_gate_core::record::args::{parse, Spec};
+use l7r_text::builder_pool::is_light;
 use serde_json::Value;
 
 use super::{median, reply};
@@ -32,8 +38,12 @@ const NO_COUNT: u64 = 99;
 const USAGE: &str =
     "usage: l7r-gate measure pool-count --log <builder-pool.log> [--since ISO] [--until ISO]\n";
 
+// The classes of the trees the count does not bound.
+const LIGHT: &str = "light";
+const REPAIR: &str = "repair/fix-up";
+
 // One tree's hold: from its take to its release (or the window's end), the class of its brief, the count the take read and the
-// builders' trees held beside it then.
+// builders' trees the count bounds held beside it then.
 #[derive(Clone)]
 struct Hold {
     start: f64,
@@ -44,11 +54,21 @@ struct Hold {
     before: usize,
 }
 
-// The class of a take by its brief (the last `brief` line of its tree and task).
-fn class(brief: Option<&Value>) -> &'static str {
+impl Hold {
+    // Whether the builder count bounds this hold.
+    // PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart
+    // PROCESS: MEASURED_MAX_BUILDERS.repair_tree_uncounted
+    fn counted(&self) -> bool {
+        self.class != LIGHT && self.class != REPAIR
+    }
+}
+
+// The class of a take of `tree` by its brief.
+fn class(tree: &str, brief: Option<&Value>) -> &'static str {
     match brief {
+        _ if is_light(Path::new(tree)) => LIGHT,
         None => "no brief",
-        Some(b) if truthy(&b["repair"]) => "repair/fix-up",
+        Some(b) if truthy(&b["repair"]) => REPAIR,
         Some(b) if b["kind"] == "measurement" => "measurement",
         Some(b) if truthy(&b["sched_ok"]) => "SCHED_OK",
         Some(_) => "ordinary",
@@ -70,13 +90,10 @@ fn text_of<'a>(v: &'a Value, key: &str) -> &'a str {
     v[key].as_str().unwrap_or_default()
 }
 
-// Every hold the log records (one still held ends at `until`), and the seconds each hand-in's tree stayed held past it.
+// Every hold the log records (one still held ends at `until`), its class by the last brief of its own tree and task before its release,
+// so that a task's later repair in the same tree does not make its first hold a repair's; and the seconds each hand-in's tree stayed held past it.
 fn holds(ev: &[(f64, Value)], until: f64) -> (Vec<Hold>, Vec<f64>) {
-    let briefs: HashMap<(&str, &str), &Value> = ev
-        .iter()
-        .filter(|(_, d)| d["event"] == "brief")
-        .map(|(_, d)| ((text_of(d, "tree"), text_of(d, "detail")), d))
-        .collect();
+    let mut briefs = HashMap::<(&str, &str), &Value>::new();
     let (mut held, mut done_at) = (BTreeMap::<&str, Hold>::new(), HashMap::<&str, f64>::new());
     let (mut out, mut since_done, mut count) = (Vec::new(), Vec::new(), None);
     for (t, d) in ev {
@@ -84,8 +101,11 @@ fn holds(ev: &[(f64, Value)], until: f64) -> (Vec<Hold>, Vec<f64>) {
         let (tree, detail) = (text_of(d, "tree"), text_of(d, "detail"));
         match d["event"].as_str().unwrap_or_default() {
             "take" | "rehold" => {
-                let before = held.keys().filter(|k| **k != tree).count();
-                let class = class(briefs.get(&(tree, detail)).copied());
+                let before = held
+                    .iter()
+                    .filter(|(k, h)| **k != tree && h.counted())
+                    .count();
+                let class = class(tree, briefs.get(&(tree, detail)).copied());
                 held.insert(
                     tree,
                     Hold {
@@ -98,7 +118,14 @@ fn holds(ev: &[(f64, Value)], until: f64) -> (Vec<Hold>, Vec<f64>) {
                     },
                 );
             }
+            "brief" => {
+                briefs.insert((tree, detail), d);
+                if let Some(h) = held.get_mut(tree).filter(|h| h.detail == detail) {
+                    h.class = class(tree, Some(d));
+                }
+            }
             "release" => {
+                briefs.remove(&(tree, detail));
                 if let Some(mut h) = held.remove(tree) {
                     h.end = *t;
                     out.push(h);
@@ -123,13 +150,18 @@ fn count_at(counts: &[(f64, u64)], t: f64) -> Option<u64> {
     j.checked_sub(1).map(|j| counts[j].1)
 }
 
-// The trees held, time-weighted over the window, by the count in force: each count's mean trees held and its hours.
+// The trees held, time-weighted over the window, by the count in force: each count's mean trees held and its hours. Each count line is a
+// point of its own, so that a stretch in which no tree is taken or freed is split where the count changes.
 fn weighted(
     hs: &[(f64, f64)],
     counts: &[(f64, u64)],
     window: (f64, f64),
 ) -> BTreeMap<Option<u64>, (f64, f64)> {
-    let mut pts: Vec<(f64, i32)> = hs.iter().flat_map(|&(s, e)| [(s, 1), (e, -1)]).collect();
+    let mut pts: Vec<(f64, i32)> = hs
+        .iter()
+        .flat_map(|&(s, e)| [(s, 1), (e, -1)])
+        .chain(counts.iter().map(|c| (c.0, 0)))
+        .collect();
     pts.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
     let (mut n, mut last) = (0_i32, None::<f64>);
     let mut acc = BTreeMap::<Option<u64>, (f64, f64)>::new();
@@ -193,7 +225,7 @@ fn under_rule(mut hs: Vec<Hold>, counts: &[(f64, u64)]) -> (Vec<(f64, f64)>, Vec
     };
     for h in &hs {
         free_until(h.start, &mut out, &mut waiting, &mut live);
-        if h.class == "repair/fix-up" || live.len() < bound(h.start) {
+        if live.len() < bound(h.start) {
             live.push(h.end);
             out.push((h.start, h.end));
         } else {
@@ -256,15 +288,17 @@ fn report(text: &str, window: (f64, f64)) -> String {
         .filter_map(|(t, d)| Some((*t, d["builders"].as_u64()?)))
         .collect();
     let (all, since_done) = holds(&ev, window.1);
-    let day: Vec<&Hold> = all
-        .iter()
-        .filter(|h| window.0 <= h.start && h.start < window.1)
-        .collect();
+    let taken = |h: &&Hold| window.0 <= h.start && h.start < window.1;
+    let of = |c: &str| all.iter().filter(taken).filter(|h| h.class == c).count();
+    let bounded: Vec<&Hold> = all.iter().filter(|h| h.counted()).collect();
+    let day: Vec<&Hold> = bounded.iter().copied().filter(taken).collect();
     let mut out = format!(
-        "takes {}..{}: {}\n",
+        "takes {}..{}: {}\nleft out, as the count does not bound them: light builders' trees {}, repair and fix-up builders' trees {}\n",
         stamp(window.0),
         stamp(window.1),
-        day.len()
+        all.iter().filter(taken).count(),
+        of(LIGHT),
+        of(REPAIR)
     );
     let over: Vec<&&Hold> = day
         .iter()
@@ -276,7 +310,7 @@ fn report(text: &str, window: (f64, f64)) -> String {
     if !day.is_empty() {
         let _ = writeln!(
             out,
-            "takes with the trees already held at or past the count the handout read: {} ({:.0}%)",
+            "the other takes with the trees already held at or past the count the handout read: {} ({:.0}%)",
             over.len(),
             pct(over.len(), day.len())
         );
@@ -290,15 +324,16 @@ fn report(text: &str, window: (f64, f64)) -> String {
         since_done.iter().filter(|s| **s > 60.0).count()
     );
     let spans = |hs: &[&Hold]| hs.iter().map(|h| (h.start, h.end)).collect::<Vec<_>>();
-    let win: Vec<&Hold> = all
+    let win: Vec<&Hold> = bounded
         .iter()
+        .copied()
         .filter(|h| h.end > window.0 && h.start < window.1)
         .collect();
     let actual = weighted(&spans(&win), &counts, window);
-    let lead: Vec<Hold> = all
+    let lead: Vec<Hold> = bounded
         .iter()
         .filter(|h| h.start < window.1 && h.end > window.0 - LEAD_SECS)
-        .cloned()
+        .map(|h| (*h).clone())
         .collect();
     let (ruled, waits, left) = under_rule(lead, &counts);
     let ruled = weighted(&ruled, &counts, window);

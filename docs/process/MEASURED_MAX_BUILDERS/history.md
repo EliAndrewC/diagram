@@ -195,3 +195,15 @@
   sends a count back stands.
 - **Rejected**: the kinds and the squeeze told here again: the documentation, research and compiler places are judged the same way.
 - **Reopens**: as `SETTING_CHANGED_WITHOUT_TASK/history.md`, the entry of the same day, says.
+
+## 2026-12-26: the replay of the pool's log leaves out the trees the count does not bound (S1378)
+
+- **Weighed**: a further attempt after 489 T72, 497 T07, 499 T81, 528 T59, not enough because nothing enforced the rule: each mended the
+  status line or the handout, and `make pool-count`, older than either rule, cited neither. From 2026-12-23T00:00Z to 2026-12-24T12:40Z it
+  read 340 of 413 takes at or past the count, and 11.97 trees held at a count of 9.
+- **Taken**: it leaves out the trees that `light_counted_apart` and `repair_tree_uncounted` name, and prints how many. The same hours read 36
+  of 155 takes, and 7.99 trees at 9.
+- **Rejected**: a row of their own among the takes past the count: the count was never asked of them.
+- **Rejected**: a tree whose builder ended left out too, as `idle_hold_uncounted` has it: the pool's log alone does not say whether that end
+  stands.
+- **Reopens**: `make pool-count` shows more trees held than the count, and the trees past it are of a kind the handout passes over.

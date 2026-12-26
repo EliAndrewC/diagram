@@ -2,6 +2,14 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/gate/crates/measure_lane/src/measure/pool_count.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.light_counted_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure_lane/src/measure/pool_count.rs",
+      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.repair_tree_uncounted"
+    },
+    {
       "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs",
       "citation": "// PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler"
     },
@@ -199,6 +207,8 @@
     "docs/process/process-decisions/part-6.md",
     "docs/process/process-decisions/part-8.md",
     "docs/process/process-idents/part-1.md",
+    "rust/gate/crates/measure_lane/src/measure/pool_count.rs",
+    "rust/gate/crates/measure_lane/src/measure/pool_count/tests.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/lines.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests.rs",
@@ -257,6 +267,10 @@
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "S1378"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "468 T219"
     },
     {
@@ -290,6 +304,10 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "485 T129"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "489 T72"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
@@ -413,6 +431,10 @@
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
+      "name": "rust/gate/crates/measure_lane/src/measure/pool_count/tests.rs"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
       "name": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs"
     },
     {
@@ -474,6 +496,10 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
       "name": "rust/guard/shared/text/src/builder_pool.rs"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
+      "name": "S1378"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-26/builder-count/m1-results.md",
@@ -1248,6 +1274,22 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "MEASURED_MAX_BUILDERS.light_counted_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure_lane/src/measure/pool_count.rs",
+      "rule": "MEASURED_MAX_BUILDERS.light_counted_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure_lane/src/measure/pool_count.rs",
+      "rule": "MEASURED_MAX_BUILDERS.repair_tree_uncounted"
+    },
+    {
+      "file": "rust/gate/crates/measure_lane/src/measure/pool_count/tests.rs",
+      "rule": "MEASURED_MAX_BUILDERS.light_counted_apart"
+    },
+    {
+      "file": "rust/gate/crates/measure_lane/src/measure/pool_count/tests.rs",
+      "rule": "MEASURED_MAX_BUILDERS.repair_tree_uncounted"
     },
     {
       "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs",

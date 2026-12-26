@@ -6,6 +6,6 @@ Three commands, their output kept whole in the run's directory:
   meets the memory cap is not for that alone: find what grew.
 - `make pool-count SINCE=<UTC>`: the trees held at each count in force, against `filled_to_count`.
 
-Limits: the sampler's rows leave out the light builders' trees and count the lane's repairs' and fix-ups'; `make pool-count` counts
-both. So a tree held above the count does not by itself show the rule broken. The rows are hours of a changing day, not a trial: the
-tasks and the load differ from row to row.
+Limits: the sampler's rows are of the load on the machine, so they leave out the light builders' trees, which compile nothing, and
+count the lane's repairs' and fix-ups'. `make pool-count` is of the count, so it leaves out both; it counts a tree still held once its builder ended, which the handout does not. So a tree held above the count does not by
+itself show the rule broken. The rows are hours of a changing day, not a trial: the tasks and the load differ from row to row.
