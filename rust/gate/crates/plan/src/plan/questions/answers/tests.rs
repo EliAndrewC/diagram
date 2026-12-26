@@ -179,6 +179,26 @@ fn what_is_taken_out_is_seen_and_a_list_goes_with_a_reason() {
     assert_eq!(why(said, true), "");
 }
 
+// Would catch: the aim's questions dropped from a task for a reason, as a type's list may be, in its own section or in another's it is built
+// in, or one of them left open before the work.
+#[test]
+fn the_aim_s_questions_are_answered_before_the_work_and_cannot_be_taken_out() {
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first.
+    let (_dir, home) = home("answers-aim");
+    let gone = "Questions taken out: Aim - `src/lib.rs` counts nothing\n";
+    put(&home, "S1", "Aim", gone);
+    let why = refusal(&home, "S1", None, false).unwrap();
+    assert!(why.contains("Aim: not in S1's section, and asked of all work, so it cannot be taken out - put S1's back there, its heading `### S1 Questions: Aim, any work (docs/process/question-lists/aim.md)`"), "{why}");
+    let filed = block("Aim", &[]);
+    put(&home, "S2", "Aim", &filed);
+    let why = refusal(&home, "S2", None, false).unwrap();
+    assert!(why.contains("Aim: 1, 2, 3 not answered."), "{why}");
+    let why = refusal(&home, "S2", Some("S1"), false).unwrap();
+    assert!(why.contains("put S2's back there, its heading `### S1 Questions: Aim, any work (docs/process/question-lists/aim.md), for S2`"), "{why}");
+    put(&home, "S2", "Aim", &answered(&filed));
+    assert_eq!(refusal(&home, "S2", None, true), None);
+}
+
 // Would catch: a list whose filing named no sort passed with no word of which sort it is, or asked of every sort.
 #[test]
 fn a_list_filed_with_no_sort_says_it_and_answers_that_sort_s_questions() {

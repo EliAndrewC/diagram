@@ -45,6 +45,7 @@
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/hand-edit-checklist.md",
     "docs/process/question-lists/checks.md",
@@ -56,6 +57,10 @@
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",
       "name": "docs/process/hand-edit-checklist.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",
+      "name": "docs/process/question-lists/aim.md"
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",
@@ -75,11 +80,23 @@
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "name": "docs/process/question-lists/aim.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
       "name": "docs/process/question-lists/checks.md"
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
       "name": "scripts/container/builder/fix.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "name": "S1780"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "name": "S1783"
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",

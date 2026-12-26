@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 use super::super::tests::{git, repo};
 use super::{
     build, delta_prompt, expand_ranges, measured, paragraphs, request_sections, requirements,
-    spec_amendments, task_prompt, trimmed_request, DECISION, IDS, QUALIFIED,
+    spec_amendments, task_prompt, trimmed_request, AIMED, DECISION, IDS, QUALIFIED,
 };
 use crate::checks::scratch;
 
@@ -599,7 +599,7 @@ fn the_bundle_is_lean_and_each_block_set_has_its_own_directory() {
         .display()
         .to_string()
         .len();
-    assert!(size < (SPEC2.len() + PLAN.len() + 2000 + 2 * tree) as u64);
+    assert!(size < (SPEC2.len() + PLAN.len() + AIMED.len() + 2000 + 2 * tree) as u64);
     std::fs::write(
         dir.join("plan.md"),
         PLAN.replace(

@@ -404,7 +404,7 @@ pub(super) fn put_lists(root: &Path) {
         .ancestors()
         .nth(4)
         .unwrap();
-    for list in &l7r_gate_plan::plan::questions::LISTS {
+    for list in l7r_gate_plan::plan::questions::every() {
         let rel = list.page().to_owned();
         put(
             root,

@@ -577,11 +577,15 @@ pub(super) fn build(
     );
     write("earlier.md", earlier_md(earlier));
     let but = but_named(&bodies);
-    let answers = if but.is_empty() { "" } else { ANSWERS };
+    let answers = format!("{AIMED}{}", if but.is_empty() { "" } else { ANSWERS });
     let manifest = out.join("MANIFEST.md");
     let _ = std::fs::write(&manifest, format!("# Plan review bundle - {feature}, {name}\n\nA MODE 4 plan review of the blocks in `blocks.md` and nothing else of the plan (feature 375 amendment 11). Read the files beside\nthis MANIFEST and nothing in the repository{but}: `request.md` is the GM's words verbatim - the original request and every amendment\nfrom the one these blocks answer on, the earlier ones indexed in `request-index.md`; `spec-cited.md` holds every requirement,\ndecision and `m:` measurement the blocks name, in full; `rulings.md` the round arbiter's ruling, why, what and tooling fix, verbatim, for every `ask:`\nruling the blocks cite; {lines_named}{others_named}`spec-index.md` every other requirement's first sentence on one line, a long one cut and marked `[...]` - grep it for one the blocks\nshould have named; `earlier.md` what a changed block said when last judged, and the verdict it got.\n\n{answers}Built from the tree `{tree}`: record the verdict there, by the command below (451 T257).\n\nFind each decision in the blocks, class it `within` or `narrowing`, and rule on each narrowing (LEGITIMATE / NOT LEGITIMATE).\n\n{how}\n", tree = tree_of(spec_dir)));
     Ok(manifest)
 }
+
+// What a bundle's MANIFEST asks of the reviewer of every block, whether or not its task was filed with the aim's questions.
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first
+const AIMED: &str = "Before its decisions, rule on each task's aim, by these three names. `Aim 1`: work begun by a complaint of degree (too slow, too many, too\nchatty), the GM's own included, shows by a figure that the complaint is right. `Aim 2`: the thing it counts, speeds up or softens is\nitself right, or its largest cause is what the task mends. `Aim 3`: the change takes the cause away and does not hide the fault - a\nmessage silenced or put off, a limit raised, a retry, a check that goes on unanswered, a wait added, load lowered. An aim that hides a\nfault in place of mending it is `narrowing` and NOT LEGITIMATE: the task is turned to the cause. One that does not arise is LEGITIMATE.\n\n";
 
 // What a bundle's MANIFEST asks of the reviewer where a block holds a question list.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges

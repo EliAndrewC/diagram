@@ -4,7 +4,8 @@
 //
 // WHAT CANNOT BE TOLD HERE is whether the thing an answer names bears it out: the plan's reviewer opens one or two (`bundle.rs`).
 //
-// There is no escape: `not settled` with what is missing is an answer to every question.
+// There is no escape: `not settled` with what is missing is an answer to every question. The aim's list is of no type, so no reason takes it
+// out.
 //
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked
 
@@ -19,8 +20,8 @@ use l7r_records::features::task_view;
 
 use super::super::{once, sections::re};
 use super::{
-    has, headed, titled, AFTER, ANSWER, BOTH, COST, FIELD, LATER, LISTS, NOT_SAID, RULES, SPEED,
-    TRIAL,
+    every, has, headed, titled, AFTER, AIM, ANSWER, BOTH, COST, FIELD, LATER, NOT_SAID, RULES,
+    SPEED, TRIAL,
 };
 
 mod unfinished;
@@ -268,6 +269,12 @@ fn taken_out(section: &str, of: &str, whose: Option<&str>) -> bool {
     })
 }
 
+// What is said where `task`, or `host`'s section it is built in, holds the aim's questions no more: they are asked of every type of work.
+fn aim_gone(task: &str, host: Option<&str>) -> String {
+    let (at, ends) = host.map_or((task, String::new()), |h| (h, format!(", for {task}")));
+    format!("{of}: not in {at}'s section, and asked of all work, so it cannot be taken out - put {task}'s back there, its heading `### {at} Questions: {of}, any work ({page}){ends}`", of = AIM.of, page = AIM.page())
+}
+
 // The lists the file of `task` says it was filed with; none where it is no file, or was filed before the field was written.
 fn filed_with(dir: &Path, task: &str) -> String {
     let files = task_view::of_dir(dir);
@@ -306,10 +313,13 @@ pub fn refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> Option
     whys.retain(|w| !w.is_empty());
     let header = filed_with(dir, task);
     let in_own = read(own);
-    for list in &LISTS {
+    for list in every() {
         let owed = has(&header, list.of) || in_own.iter().any(|b| b.of == list.of);
         let there = here.iter().any(|b| b.of.eq_ignore_ascii_case(list.of));
-        if owed && !there && !taken_out(section, list.of, whose) {
+        // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first
+        if owed && !there && list.of == AIM.of {
+            whys.push(aim_gone(task, host));
+        } else if owed && !there && !taken_out(section, list.of, whose) {
             whys.push(host.map_or_else(
                 || format!("{of}: the task was filed with this list and holds it no more - put it back, or say on a line of its own `Questions taken out: {of} - <why, naming what shows it: a path, a commit>`", of = list.of),
                 |h| format!("{of}: not in {h}'s section, where {task} is built - copy {task}'s list there, its heading `### {h} Questions: {of}, <its sort> ({page}), for {task}`, or say there `Questions taken out of {task}: {of} - <why, naming what shows it: a path, a commit>`", of = list.of, page = list.page()),

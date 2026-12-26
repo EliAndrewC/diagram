@@ -147,13 +147,7 @@ fn every_filing_the_close_out_makes_passes_task_add_s_own_checks() {
     let (_dir, root) = quick_repo("task-add-close-out-filings");
     put(&root, "specs/9001-x/tasks.md", "- [ ] T05 the close-out\n");
     put(&root, "specs/9001-x/plan.md", "");
-    let page = "docs/process/question-lists/rule-text.md";
-    let here = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    put(
-        &root,
-        page,
-        &std::fs::read_to_string(here.join(page)).unwrap(),
-    );
+    super::own_file::put_lists(&root);
     landed(&root);
     for command in &commands {
         let r = filed(command, &root);

@@ -353,7 +353,7 @@ fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() 
     let gate = "[benefit: 1 min/day, GUESS] a faster gate";
     let unread = cli(&words(&["9001", "--performance"]), &root, gate);
     assert_eq!(unread.code, 1, "{}", unread.stderr);
-    let page = "docs/process/question-lists/speed-ups.md: ";
+    let page = "docs/process/question-lists/aim.md: ";
     assert!(unread.stderr.contains(page), "{}", unread.stderr);
     own_file::put_lists(&root);
     landed(&root);
@@ -395,7 +395,12 @@ fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() 
             .count(),
         1
     );
-    assert_eq!(plan.matches("Questions: ").count(), 1);
+    // the aim is asked of it first, and of nothing else filed as a line
+    assert_eq!(
+        plan.matches("### T02 Questions: Aim, any work (").count(),
+        1
+    );
+    assert_eq!(plan.matches("Questions: ").count(), 2);
     assert!(performance("T02", &title_of("T02"), ""));
     assert!(performance("T03", &title_of("T03"), ""));
     assert!(!performance("T04", &title_of("T04"), &plan));

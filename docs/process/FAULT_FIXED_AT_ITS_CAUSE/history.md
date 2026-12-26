@@ -66,3 +66,11 @@
   and still hide a fault.
 - **Taken**: question 11 of `docs/process/question-lists/checks.md`.
 - **Reopens**: a limit raised in planned work on something other than a check, which hid a fault.
+
+## Asked of every planned task (2026-12-25, S1783)
+
+- **Weighed**: question 11 of the list for checks alone, or every planned task asked whether it hides a fault. S1780 had been filed as a lane
+  task to hold real findings back for 30 minutes, and no question of the lane's list was against it.
+- **Taken**: question 3 of `docs/process/question-lists/aim.md`, for `limit_not_raised` and `load_kept_until_mended`; the plan review blocks
+  an aim that hides a fault. What was turned down is in `QUESTIONS_ANSWERED_IN_PROPORTION`'s history.
+- **Reopens**: a task the GM says hides a fault though that question was answered.

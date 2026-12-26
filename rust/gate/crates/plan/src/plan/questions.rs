@@ -10,6 +10,9 @@
 // lists of three types fit under the size bar on a .md file with room for what is answered. What settles a question is read from the page
 // wherever the task is shown ([`shown`]).
 //
+// THE AIM COMES FIRST ([`AIM`]): three questions of one page are asked once of every task that has a list, ahead of its types' own, so that
+// no list, one written later among them, can leave them out. No filing says a sort for it, and it cannot be taken out of a task.
+//
 // A block no place of which is filled is part of the task's unfilled stub ([`super::template`]): nothing is decided yet. What is refused
 // of the answers: `answers.rs`.
 //
@@ -116,6 +119,24 @@ pub const LISTS: [List; 11] = [
     list("Move", "docs/process/question-lists/moves.md"),
 ];
 
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first
+// What every task that has a list is asked ahead of it. Its one column is shown by any types at all.
+pub const AIM: List = List {
+    of: "Aim",
+    page: "docs/process/question-lists/aim.md",
+    light: None,
+    shown: Some(Shown {
+        by: "",
+        with: "any work",
+        without: "any work",
+    }),
+};
+
+// Every list there is, the aim's first.
+pub fn every() -> impl Iterator<Item = &'static List> {
+    std::iter::once(&AIM).chain(&LISTS)
+}
+
 // The header field of a task's file that names the lists it was filed with.
 pub const FIELD: &str = "questions";
 
@@ -163,10 +184,15 @@ fn has(types: &str, of: &str) -> bool {
     types.split(',').any(|t| t.trim().eq_ignore_ascii_case(of))
 }
 
-// The attached lists of `types`, a task's types parted by commas.
+// The attached lists of `types`, a task's types parted by commas: the aim's, then each type's; none where no type has one.
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first
 #[must_use]
 pub fn lists(types: &str) -> Vec<&'static List> {
-    LISTS.iter().filter(|l| has(types, l.of)).collect()
+    let mut of: Vec<&List> = LISTS.iter().filter(|l| has(types, l.of)).collect();
+    if !of.is_empty() {
+        of.insert(0, &AIM);
+    }
+    of
 }
 
 // One sort of work: its name in lower case, the numbers of the questions it is asked, and whether a filing may name more that it touches.
@@ -380,7 +406,8 @@ impl List {
     }
 
     // The block of this list's questions that a task of the types `types` is asked as work of `sorts`, or of the sort those types show, `{T}`
-    // for its id; with no sort, every question, each with the sorts that are asked it. `trial`: each answer has a place for the trial's note.
+    // for its id; with no sort, every question, each with the sorts that are asked it. `trial`: each answer has a place for the trial's note,
+    // but for the aim's, which the trial does not count.
     //
     // # Errors
     // The page that cannot be read, or whose table lacks the column the types show.
@@ -390,6 +417,7 @@ impl List {
         (types, sorts): (&str, &[&str]),
         trial: bool,
     ) -> Result<String, String> {
+        let trial = trial && self.of != AIM.of;
         let page = self.read(root)?;
         let shown = self.shown.as_ref();
         let shown = shown.map(|s| if has(types, s.by) { s.with } else { s.without });
@@ -505,7 +533,7 @@ pub(super) fn shown(root: &Path, text: &str) -> String {
         out += line;
         if line.starts_with('#') {
             let of = |l: &&List| headed(line) && line.contains(&format!("({})", l.page));
-            page = LISTS.iter().find(of).and_then(|l| l.read(root).ok());
+            page = every().find(|l| of(&l)).and_then(|l| l.read(root).ok());
         }
         let asked = page.as_ref().zip(titled(line));
         if let Some(q) = asked.and_then(|(p, n)| p.questions.iter().find(|q| q.n == n)) {

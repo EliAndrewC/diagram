@@ -10,6 +10,8 @@ A list written since then (`speed-ups.md`) says so at its head.
 question's rows before you reword it.
 
 - `answering.md` - the four rules for whoever answers a list, and what counts as an answer.
+- `aim.md` - the three questions every task is asked first, whatever its types: is the complaint right, is the thing counted right, does the
+  change hide the fault. Written on 2026-12-25 (S1783) from the GM's words; he has not read the page.
 - `hooks.md` - the ten questions for a new, changed or standing hook, and which of them a small change answers.
 - `measurements.md` - the eleven questions for a measurement or a measuring tool, and which a quick count or a message to the GM answers.
 - `task-handling.md` - the ten questions for work on how tasks are filed, kept, ranked and given to a builder, by the kind of change;

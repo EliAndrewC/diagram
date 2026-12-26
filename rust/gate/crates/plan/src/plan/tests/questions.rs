@@ -52,6 +52,15 @@ fn decide_asks_the_answers_due_and_the_reviewer_judges_them() {
     let manifest = Path::new(at.split_once("MANIFEST.md").unwrap().0);
     let read = |name: &str| std::fs::read_to_string(manifest.join(name)).unwrap();
     assert!(read("MANIFEST.md").contains("what ONE OR TWO of the answers name"));
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first: the reviewer rules on the aim by name, and blocks one that hides a fault.
+    for words in [
+        "`Aim 1`: work begun by a complaint",
+        "`Aim 2`: the thing",
+        "`Aim 3`: the change takes the cause away",
+        "hides a\nfault in place of mending it is `narrowing` and NOT LEGITIMATE",
+    ] {
+        assert!(read("MANIFEST.md").contains(words), "{words}");
+    }
     assert!(read("blocks.md").contains("RN-213 waits for it."));
     assert!(
         read("blocks.md").contains("   - **SETTLED BY**: one or two sentences, before the start")

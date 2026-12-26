@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use super::super::lint::decide_findings;
 use super::super::template::{stub_block, without_stub, TEMPLATE};
 use super::{
-    held, lists, shown, trial_wanted, List, AFTER, AFTER_PROMPT, ANSWER, COST, COST_PROMPT, LISTS,
-    PROMPT, TRIAL, TRIAL_PROMPT, TRIAL_TASKS,
+    every, held, lists, shown, trial_wanted, List, AFTER, AFTER_PROMPT, ANSWER, COST, COST_PROMPT,
+    LISTS, PROMPT, TRIAL, TRIAL_PROMPT, TRIAL_TASKS,
 };
 
 pub(in crate::plan) fn root() -> PathBuf {
@@ -19,7 +19,7 @@ pub(in crate::plan) fn root() -> PathBuf {
 }
 
 pub(in crate::plan) fn of(name: &str) -> &'static List {
-    LISTS.iter().find(|l| l.of == name).unwrap()
+    every().find(|l| l.of == name).unwrap()
 }
 
 // The block of the list of type `name` for `sorts`, for task T07, with the trial's places.
@@ -218,12 +218,38 @@ fn every_type_has_its_list_and_a_section_that_carries_it_is_seen() {
     let named = |types: &str| lists(types).iter().map(|l| l.of).collect::<Vec<_>>();
     assert_eq!(
         named("Lane, measurement,hook"),
-        ["Hook", "Lane", "Measurement"]
+        ["Aim", "Hook", "Lane", "Measurement"]
     );
     assert!(named("Other").is_empty() && named("").is_empty());
     let written = of("Hook").attached(&root(), ("", &["new"]), true).unwrap();
     assert!(of("Hook").carried(&written) && !of("Measurement").carried(&written));
     assert!(held(&written) && !held("### T07 Questions: mine\n"));
+}
+
+// Would catch: a type whose tasks are not asked the three questions of the aim, or not first, a list written later among them; one asked them
+// twice, or by a sort its filer must say; and the wording that asks whether a fault is hidden lost.
+#[test]
+fn whatever_its_types_a_task_with_a_list_is_asked_the_aim_first_and_once() {
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first.
+    let aims = |types: &str| -> Vec<usize> {
+        let of = lists(types).into_iter().enumerate();
+        of.filter(|(_, l)| l.of == "Aim").map(|(n, _)| n).collect()
+    };
+    for list in &LISTS {
+        assert_eq!(aims(list.of), [0], "{}", list.of);
+        assert_eq!(aims(&format!("{}, Hook, Lane", list.of)), [0]);
+    }
+    assert_eq!(of("Aim").sorts(&root()), Ok(None));
+    for types in ["Hook", "Map, Move"] {
+        let asked = of("Aim").attached(&root(), (types, &[]), true).unwrap();
+        assert_eq!(numbers(&asked), [1, 2, 3]);
+        assert!(asked.contains("### {T} Questions: Aim, any work ("));
+        assert!(asked
+            .contains("**Does the change take the cause away, or leave it broken and hide it?**"));
+        assert!(!asked.contains(TRIAL) && !asked.contains(COST));
+        let seen = shown(&root(), &asked);
+        assert_eq!(seen.matches("   - **SETTLED BY**: ").count(), 3);
+    }
 }
 
 // Would catch: a page that cannot be read, or whose questions do not match its table, attached as an empty or a short list.
@@ -293,7 +319,7 @@ fn a_list_is_part_of_the_stub_until_a_place_is_filled() {
 fn the_words_of_the_lists_pass_the_plan_lint() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
     let dir = l7r_os::tempdir::TempDir::new("questions-lint");
-    for list in &LISTS {
+    for list in every() {
         let filed = list.attached(&root(), ("", &[]), true).unwrap();
         let section = filed
             .replace("{T}", "T07")
@@ -318,7 +344,7 @@ fn the_three_longest_lists_leave_most_of_a_file_for_the_answers() {
     let mut sizes: Vec<usize> = LISTS.iter().map(whole).collect();
     sizes.sort_unstable();
     let three: usize = sizes.iter().rev().take(3).sum();
-    let filed = TEMPLATE.len() + three;
+    let filed = TEMPLATE.len() + three + whole(of("Aim"));
     assert!(filed < 14_000, "{filed} {sizes:?}");
 }
 

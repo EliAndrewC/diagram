@@ -11,7 +11,7 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
   is missing. The reviewer decides.
 - `small_work_asked_less`: a small change to a hook answers question 1 of `hooks.md` and those it touches, and names them; a small
   change to a check answers 1 and 5 of `checks.md` and those it touches, and names them (a GUESS); a quick count, one figure with
-  nothing compared and no tool made or changed, answers 1, 3, 4 and 10 of `measurements.md`, and 11 where it reports a cost; a figure told to the GM in a message is
+  nothing compared and no tool made or changed, answers 1, 3, 4 and 10 of `measurements.md`, and 11 where it reports a cost; each answers `aim.md` too; a figure told to the GM in a message is
   asked question 3 of that list alone. No other list has a lighter way: small work there answers all the list asks of its kind.
 - `attached_at_filing`: `make task-add` writes the questions of each of a task's types into its file: the title of each question that the
   list's table and its lighter way ask of the sort of work `SORT=` names, over a place for the answer. `SORT="changed"` serves every list
@@ -20,6 +20,9 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
   for none and gets the whole lists, each question with the sorts it is asked of. A Speed-up, or any task given `PERF=1`, gets the
   questions of `speed-ups.md`, those for map work where its types name Map too, and is asked no `SORT=`. `make plan-section` prints what
   settles each question.
+- `aim_asked_first`: every task that is given a list is given first, once and whatever its types, the three questions of `aim.md`: is the
+  complaint right, is the thing counted itself right, and does the change take the cause away or hide it. They are answered before the
+  work and cannot be taken out. The plan review rules on each by name, on every task, and blocks an aim that hides a fault.
 - `answers_checked`: `make decide` refuses a section while a question due before the work has no answer, and the tick, the hand-in's own
   among them, while any has none: one whose list marks it `after`, and the second place of one marked `both`, are due then. Refused too:
   an answer that names nothing to look up, "not settled" with nothing missing, a trial note left empty, a question or a list taken out.

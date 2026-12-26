@@ -53,10 +53,15 @@ fn a_filing_writes_the_questions_its_sort_of_work_is_asked() {
     ] {
         assert!(filed.contains(heading), "{filed}");
     }
-    assert_eq!(filed.matches(ANSWER).count(), 2 + 4, "{filed}");
+    assert_eq!(filed.matches(ANSWER).count(), 3 + 2 + 4, "{filed}");
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first: the aim is asked once, ahead of both lists
+    let aim = "### S1 Questions: Aim, any work (docs/process/question-lists/aim.md)";
+    let at = |words: &str| filed.find(words).unwrap();
+    assert_eq!(filed.matches("Questions: Aim").count(), 1, "{filed}");
+    assert!(at(aim) < at("### S1 Questions: Hook"), "{filed}");
     // the header names the lists, so that one taken out is missed; and the first tasks have the trial's places
     assert!(
-        filed.contains("\nquestions: Hook, Measurement\n"),
+        filed.contains("\nquestions: Aim, Hook, Measurement\n"),
         "{filed}"
     );
     assert_eq!(filed.matches("**Trial**: <").count(), 2 + 4, "{filed}");
@@ -264,7 +269,7 @@ fn a_carry_gets_the_whole_list_and_a_section_that_has_one_no_second() {
         "{filed}"
     );
     let hooks = std::fs::read_to_string(root.join("docs/process/question-lists/hooks.md")).unwrap();
-    assert_eq!(filed.matches(ANSWER).count(), questions(&hooks));
+    assert_eq!(filed.matches(ANSWER).count(), 3 + questions(&hooks));
 
     put(
         &root,
@@ -274,8 +279,10 @@ fn a_carry_gets_the_whole_list_and_a_section_that_has_one_no_second() {
     let (said, _) = file(&root, &["--section", "had.md"], "t", &[KIND]);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let filed = text(&root, "S1");
-    assert!(filed.contains("mine") && !filed.contains(ANSWER), "{filed}");
-    assert!(filed.contains("\nquestions: Hook\n"), "{filed}");
+    assert!(filed.contains("mine"), "{filed}");
+    // the aim is asked of a section that brought its own list
+    assert_eq!(filed.matches(ANSWER).count(), 3, "{filed}");
+    assert!(filed.contains("\nquestions: Aim, Hook\n"), "{filed}");
 }
 
 // Would catch: a type its line or its files show and its filer left out, never said.

@@ -174,6 +174,10 @@ no review.
 **Where a block answers a question list** (S1090) its MANIFEST says so: judge each answer as it says there, and open in the tree what
 one or two of the answers name, the one thing of the repository you read. An answer that is not borne out is NOT LEGITIMATE.
 
+<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first -->
+**Every task's aim is ruled on first**, as the MANIFEST says, by three names: `Aim 1`, is the complaint it began with right; `Aim 2`, is
+the thing it counts or softens itself right; `Aim 3`, does it take the cause away or hide it. One that hides a fault is NOT LEGITIMATE.
+
 ---
 
 ## No exactness standard: everything works, not bitwise identical (the GM, 2026-11-18)

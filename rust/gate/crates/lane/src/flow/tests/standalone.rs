@@ -124,6 +124,27 @@ fn a_task_with_an_open_question_is_not_handed_in_until_it_is_answered() {
     assert_eq!(files(&w, &w.tip(STAGING)), [CLOSED]);
 }
 
+// Would catch: a task handed in with no answer to whether it hides the fault, or with that question's list taken out for a reason.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first.
+#[test]
+fn a_task_is_not_handed_in_until_it_says_whether_it_hides_the_fault() {
+    let w = World::new("flow-standalone-aim");
+    let was = filed(&w);
+    let list = "### S2 Questions: Aim, any work (docs/process/question-lists/aim.md)\n\n";
+    let asked = "3. **Does it hide the fault?**\n   - **Answer**: ";
+    put(&w.tree, WORK, "the standalone task's work\n");
+    put(&w.tree, OPEN, &format!("{OWN}\n{list}{asked}No.\n"));
+    let said = hand_in_as(&w, "S2: the flow's work\n\nDecisions: none");
+    assert_ne!(said.code, 0, "{}", said.stdout);
+    let why = "S2's questions are not all answered - Aim: 3 names nothing that can be looked up";
+    assert!(said.stderr.contains(why), "{}", said.stderr);
+    assert_eq!(w.tip(STAGING), was);
+    let answer = "`x.log` shows the cause, which the change takes away.";
+    put(&w.tree, OPEN, &format!("{OWN}\n{list}{asked}{answer}\n"));
+    handed(&hand_in_as(&w, "S2: the flow's work\n\nDecisions: none"));
+    assert_eq!(files(&w, &w.tip(STAGING)), [CLOSED]);
+}
+
 // Would catch: a speed-up handed in far above what it should take with no task that goes on, or its part refused once it names one.
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked.
 #[test]

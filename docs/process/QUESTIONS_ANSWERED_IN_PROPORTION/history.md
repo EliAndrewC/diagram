@@ -89,3 +89,16 @@
 - **Rejected**: question 11 for every quick count: the GM signed off four questions, and most counts are of no cost.
 - **Rejected**: none for a quick count: a cost found far above its floor would be told with nothing beside it.
 - **Reopens**: quick counts of a cost found filed without it.
+
+## What a task sets out to do is asked before how (2026-12-25, S1783)
+
+- **Weighed**: a row for each of the GM's three questions in the eight lists that change something, or one page asked of every task once.
+- **Rejected**: the rows: a task of three types would answer them three times, the copies would drift apart, and a list written later, or a
+  lighter way, could leave them out.
+- **Rejected**: leaving out research, measurements and maps: the coordinating session, reading the GM's word that such fixes be enforced,
+  asked for it in every list `make task-add` writes, and there one sentence answers each.
+- **Rejected**: letting the list be taken out for a reason, as a type's may be: every task has an aim.
+- **Rejected**: writing the questions into the open tasks filed before: many are being worked on, and the plan review rules on their aim
+  without the list.
+- **Taken**: `aim_asked_first`. The GM's words are in S1783's file and in `docs/process/question-lists/aim.md`, with the five cases tried.
+- **Reopens**: a task the GM says hides a fault though its three answers stood; or the answers found to be the same empty words each time.
