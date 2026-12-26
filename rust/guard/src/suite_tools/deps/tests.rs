@@ -346,6 +346,8 @@ fn the_check_is_green_on_a_tree_followed_as_it_is_read_and_names_each_rule_that_
         "claims-gate.sh: it is held to 2 of the 0 files indexed",
         "test-l7r-gate.6.sh: it is held to",
         "l7r-guard.sh: its suite drives the guard and is keyed by none",
+        "the most widely shared helper: 0 of the 0 suites reach it",
+        "guardlog.sh: 0 of the 0 suites reach it",
     ] {
         assert!(said.stderr.contains(part), "{part}: {}", said.stderr);
     }
@@ -362,7 +364,7 @@ fn the_check_is_green_on_a_tree_followed_as_it_is_read_and_names_each_rule_that_
             "cp \"$HERE/../../.tooling/affects.json\" x/\n",
         ),
         ("scripts/gates/claims-gate.sh", ". \"$X/lib/guardlog.sh\"\n"),
-        ("scripts/hooks/record-edit-hooks.sh", "echo\n"),
+        ("scripts/hooks/record-edit-hooks.sh", ". lib/guardlog.sh\n"),
         ("tests/hooks/test-record-edit-hooks.sh", "echo\n"),
         ("scripts/hooks/l7r-guard.sh", "exec l7r-guard \"$@\"\n"),
     ] {
@@ -376,4 +378,40 @@ fn the_check_is_green_on_a_tree_followed_as_it_is_read_and_names_each_rule_that_
     lost.shared.retain(|s| s != "guardlog.sh");
     let named = super::check::problems(&lost).join("\n");
     assert!(named.contains("scripts/hooks/lib/guardlog.sh: no helper"));
+}
+
+// Would catch a floor held over a roster of one guard, where a derivation that reaches almost no suite passes.
+// Asserts HOOK_SUITES_RUN_BY_CHANGE.derivation_tested.
+#[test]
+fn a_shared_helper_that_reaches_too_few_of_the_suites_is_named() {
+    let floors = |root: &Path| {
+        let mut said = super::check::problems(&Tree::at(root));
+        said.retain(|p| p.contains("suites reach it"));
+        said.join("\n")
+    };
+    // a-hooks and make-hooks have suites, and a-hooks alone reaches guardlog.sh
+    let root = tree("floor");
+    let said = floors(&root);
+    let widest =
+        "the most widely shared helper: 1 of the 2 suites reach it, under the floor of 75 in 100";
+    assert!(said.starts_with(widest), "{said}");
+    assert!(!said.contains("guardlog.sh: "), "{said}");
+    // a suite that reaches it through another helper alone counts, and a split one counts once
+    put(&root, "scripts/hooks/make-hooks.sh", ". guardlog.sh\n");
+    put(&root, "scripts/hooks/lib/between.sh", ". guardlog.sh\n");
+    put(&root, "tests/hooks/test-split-hooks.1.sh", ". between.sh\n");
+    put(&root, "tests/hooks/test-split-hooks.2.sh", "echo\n");
+    assert_eq!(floors(&root), "");
+    // the same suites with that helper followed no further, among more that reach nothing
+    put(&root, "scripts/hooks/lib/between.sh", "# guardlog.sh\n");
+    for n in 0..4 {
+        put(
+            &root,
+            &format!("tests/hooks/test-far{n}-hooks.sh"),
+            "echo\n",
+        );
+    }
+    let said = floors(&root);
+    let log = "guardlog.sh: 2 of the 7 suites reach it, under the floor of 33 in 100";
+    assert!(said.contains(log), "{said}");
 }

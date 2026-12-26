@@ -113,6 +113,20 @@ fn suite_of(guard: &str) -> String {
     )
 }
 
+// What `work` makes of the file `name`, made at the first ask and kept.
+fn once<T: ?Sized>(
+    kept: &RefCell<HashMap<String, Rc<T>>>,
+    name: &str,
+    work: impl FnOnce() -> Rc<T>,
+) -> Rc<T> {
+    if let Some(made) = kept.borrow().get(name) {
+        return Rc::clone(made);
+    }
+    let made = work();
+    kept.borrow_mut().insert(name.to_owned(), Rc::clone(&made));
+    made
+}
+
 // The tree a derivation reads, its name index built once.
 pub struct Tree {
     root: PathBuf,
@@ -123,6 +137,9 @@ pub struct Tree {
     shared: Vec<String>,
     imports: Regex,
     texts: RefCell<HashMap<String, Rc<str>>>,
+    // Each file's code and the helpers it names, worked out once: most suites reach the same files.
+    codes: RefCell<HashMap<String, Rc<str>>>,
+    refs: RefCell<HashMap<String, Rc<[String]>>>,
     // The Rust sources `RUST_GUARD` names, listed once a run, and their bytes' digest, hashed once.
     rust_files: OnceCell<Vec<PathBuf>>,
     rust_digest: OnceCell<String>,
@@ -205,35 +222,32 @@ impl Tree {
             shared,
             imports,
             texts: RefCell::new(HashMap::new()),
+            codes: RefCell::new(HashMap::new()),
+            refs: RefCell::new(HashMap::new()),
             rust_files: OnceCell::new(),
             rust_digest: OnceCell::new(),
         }
     }
 
     fn text(&self, name: &str) -> Rc<str> {
-        if let Some(t) = self.texts.borrow().get(name) {
-            return Rc::clone(t);
-        }
-        let path = self
-            .paths
-            .get(name)
-            .cloned()
-            .unwrap_or_else(|| self.here.join(name));
-        let text: Rc<str> = std::fs::read_to_string(path).unwrap_or_default().into();
-        self.texts
-            .borrow_mut()
-            .insert(name.to_owned(), Rc::clone(&text));
-        text
+        once(&self.texts, name, || {
+            let path = self
+                .paths
+                .get(name)
+                .cloned()
+                .unwrap_or_else(|| self.here.join(name));
+            std::fs::read_to_string(path).unwrap_or_default().into()
+        })
     }
 
-    fn code(&self, name: &str) -> String {
-        strip(name, &self.text(name))
+    fn code(&self, name: &str) -> Rc<str> {
+        once(&self.codes, name, || strip(name, &self.text(name)).into())
     }
 
     fn globs_tree(&self, name: &str) -> bool {
         let code = self.code(name);
         let body = if code.is_empty() {
-            self.text(name).to_string()
+            self.text(name)
         } else {
             code
         };
@@ -262,11 +276,10 @@ impl Tree {
         let (mut seen, mut stack) = (BTreeSet::new(), seeds);
         while let Some(name) = stack.pop() {
             if seen.insert(name.clone()) {
-                stack.extend(
-                    self.refs(&name, &self.code(&name))
-                        .into_iter()
-                        .filter(|h| !seen.contains(h)),
-                );
+                let refs = once(&self.refs, &name, || {
+                    self.refs(&name, &self.code(&name)).into()
+                });
+                stack.extend(refs.iter().filter(|h| !seen.contains(*h)).cloned());
             }
         }
         seen
@@ -353,6 +366,15 @@ impl Tree {
     // shards' (`test-<stem>.<k>.sh`, keyed beside it), the Rust sources apart - the correctness tier selects a suite whose key's shell
     // sources a delta changed, so a suite it leaves unrun moved its key by Rust alone.
     pub(super) fn key_paths(&self, guard: &str) -> Vec<String> {
+        self.key_names(guard)
+            .iter()
+            .filter_map(|n| self.path_of(n))
+            .map(|p| self.rel(&p))
+            .collect()
+    }
+
+    // The names those paths are found by.
+    fn key_names(&self, guard: &str) -> BTreeSet<String> {
         let (stem, suite) = (own::stem(guard), suite_of(guard));
         let shards: Vec<&str> = self
             .index
@@ -365,9 +387,19 @@ impl Tree {
             names.extend(self.deps_for(shard));
         }
         names
+    }
+
+    // Every guard with a suite in `tests/hooks/`, named by the suite, a split one once. `make hooks-test` refuses a suite its roster
+    // does not run, so these are the roster's names with no second list to keep.
+    fn suites(&self) -> BTreeSet<String> {
+        self.index
             .iter()
-            .filter_map(|n| self.path_of(n))
-            .map(|p| self.rel(&p))
+            .filter(|(_, p)| p.parent() == Some(self.here.as_path()))
+            .filter_map(|(n, _)| n.strip_prefix("test-")?.strip_suffix(".sh"))
+            .map(|stem| match stem.rsplit_once('.') {
+                Some((whole, k)) if k.bytes().all(|b| b.is_ascii_digit()) => format!("{whole}.sh"),
+                _ => format!("{stem}.sh"),
+            })
             .collect()
     }
 

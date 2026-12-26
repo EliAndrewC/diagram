@@ -189,3 +189,15 @@
 - **Rejected**: reading `HOOKS_ONLY=` as a second name for `SUITE=`: the next wrong name would run every suite again.
 - **Rejected**: judging every name under another make too: that make's own variables reach this one, and are no mistake.
 - **Reopens**: a run refused for a variable it was right to be given.
+
+## A floor under what the shared helpers reach (2026-12-26, S1368, filed as 523 T57)
+
+- **Weighed**: a further attempt after feature 172, not enough because a plain bug. What the floor counts over, and where it stands: the
+  test found empty counted over one guard, since the guards had moved to Rust and left one hook file in `scripts/hooks/`.
+- **Taken**: in `derivation_tested`, `deps --check` counts over every suite in `tests/hooks/`, a split one once, and asks for a share of them:
+  75 in 100 for the most widely shared helper and 33 in 100 for `guardlog.sh`.
+- **Rejected**: a count, which the retiring of a few suites would turn red; a list of the suites' names, a second roster to keep; `guardlog.sh`
+  asked to reach nearly every suite, as it once did: a guard in Rust writes its log without it.
+- **Reopens**: a floor red where the derivation is right.
+- **Measurements**: suites reached, of 82, on 2026-12-26 by `deps --check` with each floor set to 101 for the count.
+  - The most widely shared helper 74, `guardlog.sh` 37; with no helper followed, 3 and 2.

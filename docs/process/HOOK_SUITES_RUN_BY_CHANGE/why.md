@@ -55,9 +55,10 @@ not believed, and the derived answer stands.
 
 `derivation_tested` exists because a wrong derivation looks right: it prints a plausible list. Unit tests assert on
 small trees that a helper reached only through another counts. `deps --check` asks the real tree, once a landing: every shared helper on
-disk is known, the suite that copies `scripts/` is held to it, and no small suite is held to the whole tree. What nothing asks yet is that
-the widely shared helpers still reach nearly every suite, a fault that is filed. A red one is answered by mending the derivation, never by
-lowering the check.
+disk is known, the suite that copies `scripts/` is held to it, and no small suite is held to the whole tree. The most widely shared helper
+must reach 75 in 100 of the suites on disk, and `guardlog.sh` 33 in 100. On 2026-12-26 they reached 74 and 37 of the 82 suites, and 3 and
+2 with no helper followed, so each floor falls between (where in between is a GUESS). A red one is answered by mending the derivation, never
+by lowering the check.
 
 **Whose green counts.** The greens stand in the git directory that all trees share. `green_kept_by_content` keeps 6 a suite, since
 trees of different content would otherwise replace each other's green: one for each tree thought to run suites at once (a GUESS; nothing
