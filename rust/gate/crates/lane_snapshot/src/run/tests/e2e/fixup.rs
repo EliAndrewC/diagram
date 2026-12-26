@@ -1,10 +1,63 @@
 // The one fix-up test on real git. No description stands in for what it shows: the batch as carried kept at its ref by git, the
 // builder's one commit on that ref read back as its next attempt, the commit carried by `make carry` on top of the set and landed
-// whole, and what the real landing is told to keep across it.
+// whole, and what the real landing is told to keep across it. What the fix-up decides is tested on
+// descriptions held in memory, in the tests of `rust/gate/crates/lane_batch/src/run/fixup/` and
+// `rust/gate/crates/lane_batch/src/run/red.rs`.
 
+use super::super::super::fixup::{self, Fix};
 use super::*;
 
 const NAME: &str = "refs/l7r/batch/lane-1";
+
+// The landing red with the common directory's `gap` file's text while the tree holds no `fixed.txt` - the file a fix-up adds: the
+// text printed first, so a task's Phase line is written beside it, and the landing ended ([`GAP_ENDS`]) before its own `red` check.
+const GAP: &str = "land:\n\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/gap\" ] && [ ! -f fixed.txt ]; then cat \"$$c/gap\"; fi\n";
+const RED_CHECK: &str = "\t@if [ -f \"$$(git rev-parse --git-common-dir)/red\" ]";
+const GAP_ENDS: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/gap\" ] && [ ! -f fixed.txt ]; then exit 1; fi\n";
+
+// A world whose `origin/main` holds that landing, its gate red with `gap`: the cover step's own lines.
+fn gapped(tag: &str, gap: &str) -> World {
+    let w = world(tag);
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    let makefile = makefile.replace("land:\n", GAP);
+    assert!(makefile.contains(RED_CHECK));
+    let ended = format!("{GAP_ENDS}{RED_CHECK}");
+    put(&w.clone, "Makefile", &makefile.replace(RED_CHECK, &ended));
+    git(&w.clone, &["commit", "-qam", "the gap's stand-in"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    std::fs::write(w.common.join("gap"), gap).unwrap();
+    w
+}
+
+// A fix-up builder's one commit on top of batch `id` as carried, adding `file`, kept at the batch's ref.
+fn fix(w: &World, id: &str, file: &str) -> String {
+    let name = format!("{}{id}", fixup::REF);
+    let tree = w.dir.path().join(format!("fix-{id}-{file}"));
+    let at = tree.to_string_lossy().into_owned();
+    git(&w.clone, &["worktree", "add", "-q", "--detach", &at, &name]);
+    put(&tree, file, "fixed\n");
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", "the fix-up"]);
+    let sha = git(&tree, &["rev-parse", "HEAD"]);
+    git(&w.clone, &["update-ref", &name, &sha]);
+    sha
+}
+
+// The landing's stand-in writes what each attempt was told to the common directory's `told`: its attempt.
+fn telling(w: &World) {
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    let told = "land:\n\t@echo \"$$L7R_LANE_ATTEMPT\" >> \"$$(git rev-parse --path-format=absolute --git-common-dir)/told\"\n";
+    put(&w.clone, "Makefile", &makefile.replacen("land:\n", told, 1));
+    git(&w.clone, &["commit", "-qam", "the told stand-in"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+}
+
+fn told(w: &World) -> Vec<String> {
+    let text = std::fs::read_to_string(w.common.join("told")).unwrap_or_default();
+    text.lines().map(str::to_owned).collect()
+}
 
 // The red attempt's lines: the `fixup` line, the one `owed` line and the one entry, over the changes `set`.
 fn asked_once(w: &World, set: [&str; 2], base: &str) {

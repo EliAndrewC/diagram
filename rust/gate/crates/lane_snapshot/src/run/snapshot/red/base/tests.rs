@@ -1,5 +1,5 @@
 // Which placed units the base is asked of, on a directory with no repository, and what its run comes to, the run handed in; the
-// bringing, the run and the whole step on real git are `run::tests::snapshot::red`'s.
+// bringing, the run and the whole step on real git are `run::tests::e2e::placed`'s.
 
 use super::*;
 use crate::run::bare::{bare, gap, phase, redden, reds, strings, Bare, ID};

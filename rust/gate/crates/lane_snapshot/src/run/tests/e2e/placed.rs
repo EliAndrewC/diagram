@@ -1,19 +1,17 @@
-// A red at the develop-to-main tier under a snapshot end to end, in two tests on real git. In the first, a red only in what one
-// pass fixes waits for one fix-up on the candidate's ref and the batch lands whole, then a fix-up red only in its own file is
-// dropped and the candidate formed again. In the second, a placed red holds its change out of the candidate, fixed on top and never
-// reverted since develop holds it, `staging` keeping its code; and, in the same world, a bisection, the batch's ends that eject
-// nothing and the step's forming on a main in conflict. Every other decision is a unit test's: `snapshot/red/step`,
-// `snapshot/red/bisect`, `snapshot/red/tests`, `snapshot/out/step`, `snapshot/tests`.
+// A red at the develop-to-main tier under a snapshot, on real git. No description stands in for what it shows: the candidate made
+// again without the change held out, which is fixed on top and never reverted since develop holds it, `staging` keeping its code, and
+// the push. In the same world: develop's own commits landed, a bisection, the batch's ends that eject nothing, a fix-up red only in
+// its own file dropped and the candidate formed again, the step's forming on a main in conflict, and main asked of a placed red.
+// Every other decision is a unit test's, in `rust/gate/crates/lane_snapshot/src/run/snapshot/`: `red/step`, `red/bisect`,
+// `red/tests`, `out/step`, `tests`.
 
 use super::*;
+use l7r_gate_lane_base::lines::MODE;
 use l7r_text::builder_pool::{self, Started, Tree};
 
 // The landing and the gate (`make done`) red while the tree holds any path the common directory's `bad` file names - red in a unit,
 // a failing test in a file no change holds, so placed on no change and bisected (a red that names no unit is not).
-pub(super) const BAD: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/bad\" ]; then for p in $$(cat \"$$c/bad\"); do if [ -f \"$$p\" ]; then echo \"bad: $$p\"; echo \"thread 'bad' panicked at gate/bad/src/lib.rs:1:1:\"; exit 1; fi; done; fi\n";
-
-// A stand-in cover step, as `tests/fixup.rs` has one: red with the `gap` file's text while the tree holds no `fixed.txt`.
-const GAP: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/gap\" ] && [ ! -f fixed.txt ]; then cat \"$$c/gap\"; exit 1; fi\n";
+const BAD: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/bad\" ]; then for p in $$(cat \"$$c/bad\"); do if [ -f \"$$p\" ]; then echo \"bad: $$p\"; echo \"thread 'bad' panicked at gate/bad/src/lib.rs:1:1:\"; exit 1; fi; done; fi\n";
 
 // While the common directory holds `own`: `g.txt` red in its coverage until `mend.txt` stands beside it, then `mend.txt` itself,
 // the one file the fix-up adds.
@@ -34,7 +32,7 @@ const HOST: &str =
 fn bad_world(tag: &str) -> World {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
-    let makefile = makefile.replace("land:\n", &format!("land:\n{BAD}{GAP}{OWN}"));
+    let makefile = makefile.replace("land:\n", &format!("land:\n{BAD}{OWN}"));
     let makefile = format!("{makefile}done:\n{BUSY}{BAD}{OWN}{RECHECK}{HOST}");
     put(&w.clone, "Makefile", &makefile);
     git(&w.clone, &["commit", "-qam", "the bad paths' stand-in"]);
@@ -42,13 +40,6 @@ fn bad_world(tag: &str) -> World {
     git(&w.clone, &["fetch", "-q", "origin"]);
     w.staged();
     w
-}
-
-fn of(w: &World, event: &str) -> Vec<Value> {
-    w.lane()
-        .into_iter()
-        .filter(|x| x["event"] == event)
-        .collect()
 }
 
 fn tip(w: &World, name: &str) -> String {
@@ -73,48 +64,7 @@ fn tree_holds(w: &World, rev: &str, path: &str) -> bool {
         .any(|p| p == path)
 }
 
-#[test]
-fn a_red_only_in_what_one_pass_fixes_waits_for_one_fix_up_on_the_candidate_and_the_batch_lands_whole(
-) {
-    let w = bad_world("lane-snapshot-fixup");
-    std::fs::write(w.common.join("gap"), "a.txt - lines no test reaches: 3\n").unwrap();
-    let one = w.on_develop("T01", "a.txt", "a\n");
-    let two = w.on_develop("T02", "b.txt", "b\n");
-    let l = lane_of(&w);
-    assert_eq!(step(&l), Ok(true));
-    assert_eq!(of(&w, "fixup").len(), 1);
-    let b = open(&w);
-    assert_eq!(b.state.to_string(), "awaiting its fix-up");
-    // the fix-up's tree starts at the candidate: develop's snapshot, its ref
-    let name = "refs/l7r/batch/lane-1";
-    assert_eq!(tip(&w, name), two);
-    let owed = of(&w, "owed")[0]["line"].as_str().unwrap().to_owned();
-    assert!(
-        owed.contains("KIND=fixup") && owed.contains("REPAIR=r1"),
-        "{owed}"
-    );
-    // its one commit on the ref is the batch's next attempt
-    let tree = w.dir.path().join("fix-lane-1");
-    let at = tree.to_string_lossy().into_owned();
-    git(&w.clone, &["worktree", "add", "-q", "--detach", &at, name]);
-    put(&tree, "fixed.txt", "fixed\n");
-    git(&tree, &["add", "-A"]);
-    git(&tree, &["commit", "-qm", "the fix-up"]);
-    git(
-        &w.clone,
-        &["update-ref", name, &git(&tree, &["rev-parse", "HEAD"])],
-    );
-    assert_eq!(step(&l), Ok(true));
-    let landed = of(&w, "landed");
-    assert_eq!(landed[0]["landed"], json!([one, two]));
-    assert_eq!(landed[0]["ejected"], json!([]));
-    assert_eq!(w.origin_holds("fixed.txt"), "fixed");
-    assert!(of(&w, "eject").is_empty());
-    assert!(w.holds_main("refs/heads/staging"));
-    a_fix_up_red_only_in_its_own_file_is_dropped_and_the_candidate_formed_again(&w, &l);
-}
-
-// The same world's next batch: a fix-up red only in its own file is dropped and the candidate formed again at the snapshot without
+// A fix-up red only in its own file is dropped and the candidate formed again at the snapshot without
 // it, the batch's ref deleted, so the red that asked it ejects its change and the rest lands.
 fn a_fix_up_red_only_in_its_own_file_is_dropped_and_the_candidate_formed_again(
     w: &World,
@@ -125,9 +75,9 @@ fn a_fix_up_red_only_in_its_own_file_is_dropped_and_the_candidate_formed_again(
     let good = w.on_develop("T04", "h.txt", "h\n");
     std::fs::write(w.common.join("own"), "").unwrap();
     assert_eq!(step(l), Ok(true));
-    let name = "refs/l7r/batch/lane-2";
+    let name = &format!("refs/l7r/batch/{}", open(w).id);
     assert_eq!(tip(w, name), good);
-    let tree = w.dir.path().join("fix-lane-2");
+    let tree = w.dir.path().join("fix-own");
     let at = tree.to_string_lossy().into_owned();
     git(&w.clone, &["worktree", "add", "-q", "--detach", &at, name]);
     put(&tree, "mend.txt", "mend\n");
@@ -146,6 +96,7 @@ fn a_fix_up_red_only_in_its_own_file_is_dropped_and_the_candidate_formed_again(
     git(&w.clone, &["fetch", "-q", "origin"]);
     assert!(!tree_holds(w, "origin/main", "mend.txt"));
     assert!(!tree_holds(w, "origin/main", "g.txt"));
+    std::fs::remove_file(w.common.join("own")).unwrap();
 }
 
 #[test]
@@ -239,6 +190,7 @@ fn a_placed_red_holds_its_change_out_fixed_on_top_and_staging_keeps_it() {
     develop_s_own_commits_reach_main(&w, &l);
     a_prefix_refused_is_gated_alone_and_the_red_past_it_ejected(&w, &l);
     the_batch_s_other_ends(&w, &l);
+    a_fix_up_red_only_in_its_own_file_is_dropped_and_the_candidate_formed_again(&w, &l);
     a_main_in_conflict_is_waited_on_or_filed_once(&w, &l);
     a_placed_red_is_asked_of_main_before_its_change_is_ejected(&w, &l);
 }
@@ -438,6 +390,15 @@ fn a_placed_red_is_asked_of_main_before_its_change_is_ejected(w: &World, l: &Lan
     assert_eq!(step(l), Ok(false));
 }
 
+// The tree the mirror stand-in last ran in.
+fn mirrored_in(w: &World) -> PathBuf {
+    PathBuf::from(
+        std::fs::read_to_string(w.common.join("mirrored-in"))
+            .unwrap()
+            .trim(),
+    )
+}
+
 // `develop` ahead of main with no hand-in: a filing the tier ran is fast-forwarded onto main, then engine code is gated and lands
 // alone, each with the mirror refreshed from the coordinator's tree.
 fn develop_s_own_commits_reach_main(w: &World, l: &Lane) {
@@ -454,7 +415,7 @@ fn develop_s_own_commits_reach_main(w: &World, l: &Lane) {
     assert_eq!(step(l), Ok(true), "{:?}", w.owed());
     assert_eq!(tip(w, "origin/main"), filed);
     assert_eq!(of(w, "landed").pop().unwrap()["mirror"], true);
-    assert_eq!(super::mirrored_in(w), w.clone.canonicalize().unwrap());
+    assert_eq!(mirrored_in(w), w.clone.canonicalize().unwrap());
     let code = w.filing("rust/x/src/lib.rs", "pub fn x() {}\n");
     assert_eq!(step(l), Ok(true), "{:?}", w.owed());
     git(&w.clone, &["fetch", "-q", "origin"]);

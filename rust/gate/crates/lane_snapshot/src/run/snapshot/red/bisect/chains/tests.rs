@@ -95,7 +95,8 @@ fn a_diff_s_taken_lines_are_read_by_file_and_hunk() {
 fn a_porcelain_blame_names_the_commits_of_its_header_lines() {
     let (a, b) = (sha("a"), sha("b"));
     let text = format!(
-        "{a} 3 3 2\nauthor t\nfilename f\n\tx\n{b} 4 4\n\ty\n{a}\n\tnot a header\nfeedface 1 1\n"
+        "{a} 3 3 2\nauthor t\nfilename f\n\tx\n{b} 4 4\n\ty\n{a}\n\tnot a header\nfeedface 1 1\n{} 1 1\n",
+        "z".repeat(40)
     );
     assert_eq!(blamed(&text), [a.as_str(), b.as_str()]);
 }

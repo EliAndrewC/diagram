@@ -288,3 +288,63 @@ fn a_cut_spec_lint_row_is_the_one_fix_up_s_and_its_entry_takes_it_whole() {
     recorded(&l);
     assert!(!refused(&l, ID, &rows, &out));
 }
+
+// Only this batch's own line of this same commit says the arrival is recorded.
+#[test]
+fn a_fix_up_s_arrival_on_the_candidate_is_recorded_once_and_none_with_no_commit() {
+    let t = TempDir::new("lane-fixup-on-candidate");
+    let l = lane(t.path());
+    let fix = |commit: Option<&str>| Fix {
+        spent: true,
+        waiting: false,
+        commit: commit.map(str::to_owned),
+    };
+    assert_eq!(fix(None).on_candidate(&l, ID), Ok(()));
+    assert!(log::read(t.path()).is_empty());
+    l.append("fixed", &json!({"batch": "lane-8", "commit": "c0ffee"}))
+        .unwrap();
+    l.append("fixed", &json!({"batch": ID, "commit": "0ther"}))
+        .unwrap();
+    l.append("run", &json!({"batch": ID, "commit": "c0ffee"}))
+        .unwrap();
+    let c = fix(Some("c0ffee"));
+    assert_eq!(c.on_candidate(&l, ID), Ok(()));
+    assert_eq!(c.on_candidate(&l, ID), Ok(()));
+    let lines = of(t.path(), "fixed");
+    assert_eq!(lines.len(), 3);
+    assert_eq!(
+        (&lines[2]["batch"], &lines[2]["code"]),
+        (&json!(ID), &json!(0))
+    );
+}
+
+// Would catch a later fix-up line of another batch, attempt or attempt file taken as the one owed while this gate ran.
+#[test]
+fn the_early_line_read_is_its_own_batch_s_attempt_s_and_file_s() {
+    let t = TempDir::new("lane-fixup-early-at");
+    let l = lane(t.path());
+    let own = json!({"batch": ID, "n": 1, EARLY: true, "repair": "r1", "attempt": "/a/1.log"});
+    let read = || early_at(t.path(), ID, 1, "/a/1.log").map(|x| x["repair"].clone());
+    l.append(KIND, &own).unwrap();
+    for (key, value) in [
+        ("batch", json!("lane-8")),
+        ("n", json!(2)),
+        (EARLY, json!(false)),
+        ("repair", Value::Null),
+        ("attempt", json!("/a/2.log")),
+    ] {
+        let mut near = own.clone();
+        near[key] = value;
+        if key != "repair" {
+            near["repair"] = json!("r2");
+        }
+        l.append(KIND, &near).unwrap();
+        assert_eq!(read(), Some(json!("r1")), "{key}");
+    }
+    // a line naming no attempt file stands for its attempt whatever the file
+    let mut any = own;
+    any["attempt"] = Value::Null;
+    any["repair"] = json!("r3");
+    l.append(KIND, &any).unwrap();
+    assert_eq!(read(), Some(json!("r3")));
+}

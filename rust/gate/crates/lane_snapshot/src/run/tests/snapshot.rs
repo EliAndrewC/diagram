@@ -1,14 +1,13 @@
 // The develop-to-main tier's snapshot batch on real repositories: the world its groups below share, with the staged setting, hand-ins
 // and filings on `develop`. What the run decides between its calls is tested on values in
-// `run/snapshot/rounds/tests.rs`; a batch from its freeze to its landing is `snapshot/red.rs`'s placed red.
+// `run/snapshot/rounds/tests.rs`; a batch from its freeze to its landing is `e2e/placed.rs`'s.
 
 use super::*;
-use l7r_gate_lane_base::lines::MODE;
 
 impl World {
     // The staged setting: the clone's record's `hand-in-base` `staged`, and `staging` and `develop` made at `origin/main` - its
-    // `review-tier` `builder`, so no tier review is asked (the tests of one are in `snapshot/review.rs`, [`Self::reviewed`]).
-    fn staged(&self) {
+    // `review-tier` `builder`, so no tier review is asked (the tests of one are in `e2e/review.rs`, [`Self::reviewed`]).
+    pub(super) fn staged(&self) {
         self.switches(
             r#"{"hand-in-base": {"state": "staged"}, "review-tier": {"state": "builder"}}"#,
         );
@@ -33,7 +32,7 @@ impl World {
     }
 
     // [`Self::on_develop`] of a hand-in that writes each of `files` (its path, its text) in its one commit.
-    fn on_develop_all(&self, task: &str, files: &[(&str, &str)]) -> String {
+    pub(super) fn on_develop_all(&self, task: &str, files: &[(&str, &str)]) -> String {
         let tree = self.dir.path().join(format!("s-{task}-{}", files[0].0));
         let tip = git(&self.clone, &["rev-parse", "refs/heads/develop"]);
         git(
@@ -72,7 +71,7 @@ impl World {
         sha
     }
 
-    fn owed(&self) -> Vec<String> {
+    pub(super) fn owed(&self) -> Vec<String> {
         self.lane()
             .iter()
             .filter(|x| x["event"] == "owed")
@@ -81,14 +80,14 @@ impl World {
     }
 
     // Whether `branch` holds `origin/main` as fetched.
-    fn holds_main(&self, branch: &str) -> bool {
+    pub(super) fn holds_main(&self, branch: &str) -> bool {
         git(&self.clone, &["fetch", "-q", "origin"]);
         let base = git(&self.clone, &["merge-base", "origin/main", branch]);
         base == git(&self.clone, &["rev-parse", "origin/main"])
     }
 
     // A coordinator's filing on `develop`: `file` written in one commit there, `staging` and `develop` moved to it, no hand-in.
-    fn filing(&self, file: &str, text: &str) -> String {
+    pub(super) fn filing(&self, file: &str, text: &str) -> String {
         let tree = self
             .dir
             .path()
@@ -116,7 +115,7 @@ impl World {
     }
 
     // The session's fix on `develop`: `file` removed in one filing commit, `staging` and `develop` moved to it.
-    fn removed_on_develop(&self, file: &str) -> String {
+    pub(super) fn removed_on_develop(&self, file: &str) -> String {
         let tree = self.dir.path().join("fix-on-develop");
         let tip = git(&self.clone, &["rev-parse", "refs/heads/develop"]);
         let at = tree.to_string_lossy().into_owned();
@@ -134,8 +133,8 @@ impl World {
     }
 
     // The correctness tier's `moved` line (`l7r_gate_lane_tier::snapshot`'s step 4): `develop` moved to `to` after a green run of `ran`, `prefix`
-    // where the move was a bisection's prefix (`red.rs`).
-    fn tier_moved(&self, ran: &str, to: &str, prefix: bool) {
+    // where the move was a bisection's prefix (`e2e/placed.rs`).
+    pub(super) fn tier_moved(&self, ran: &str, to: &str, prefix: bool) {
         let mut v = json!({"tier": l7r_gate_lane_base::tier::TIER, "id": "check-1", "snapshot": ran, "from": "x"});
         if prefix {
             v["prefix"] = json!(1);
@@ -148,18 +147,7 @@ impl World {
     }
 }
 
-// The tree the mirror stand-in last ran in.
-fn mirrored_in(w: &World) -> PathBuf {
-    PathBuf::from(
-        std::fs::read_to_string(w.common.join("mirrored-in"))
-            .unwrap()
-            .trim(),
-    )
-}
-
 mod ahead;
 mod held_out;
-mod red;
-mod review;
 mod rows_again;
 mod seams;

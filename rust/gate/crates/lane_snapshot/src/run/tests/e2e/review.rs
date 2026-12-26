@@ -1,8 +1,9 @@
-// The tier review wired into the snapshot batch end to end: at `review-tier` `develop-to-main` an owed review holds the batch open,
+// The tier review wired into the snapshot batch, on real git: at `review-tier` `develop-to-main` an owed review holds the batch open,
 // its bundle written and one `owed` line naming the dispatch; a red review's findings join the gate's one-pass reds to one fix-up
-// builder, whose commit's arrival owes its check; that check answered, the batch lands whole. What each step decides, and every other
-// end of a reviewed batch, is tested on values beside the code: `snapshot/tests.rs`, `snapshot/review/`, `snapshot/spent/` and
-// `rust/gate/crates/lane_batch/src/run/snapshot_base/step.rs`.
+// builder, whose commit's arrival owes its check; that check answered, the batch lands whole. No description stands in for the
+// builder's commit read off the candidate's ref, for what each `make` is told, nor for the landing on the second gate's stamp. What
+// each step decides, and every other end of a reviewed batch, is tested on values beside the code: `tests.rs`, `review/` and `spent/`
+// of `rust/gate/crates/lane_snapshot/src/run/snapshot/`, and `rust/gate/crates/lane_batch/src/run/snapshot_base/step.rs`.
 
 use super::*;
 use l7r_gate_lane_dispatch::review::cli as review_cli;
@@ -20,13 +21,6 @@ fn review_world(tag: &str) -> World {
     git(&w.clone, &["fetch", "-q", "origin"]);
     w.reviewed();
     w
-}
-
-fn of(w: &World, event: &str) -> Vec<Value> {
-    w.lane()
-        .into_iter()
-        .filter(|x| x["event"] == event)
-        .collect()
 }
 
 // The reviewer's `reply` recorded for batch `id`, as `make tier-review DO=record` records it.
@@ -152,6 +146,14 @@ fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_recor
         json!(["a.txt cover-run", "review f1 scope"])
     );
     assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
+    // the fix-up's tree starts at the candidate, develop's snapshot, at its ref; its builder is owed once, by its repair
+    let candidate = git(&w.clone, &["rev-parse", "refs/l7r/batch/lane-1"]);
+    assert_eq!(candidate, two);
+    let asked = w.owed().pop().unwrap();
+    assert!(
+        asked.contains("KIND=fixup") && asked.contains("REPAIR=r1"),
+        "{asked}"
+    );
     assert!(of(&w, "push").is_empty());
     assert!(of(&w, "eject").is_empty());
     let entry = &repairs::read(&w.common)[0];
@@ -211,6 +213,9 @@ fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_recor
     assert_eq!(tier_review::state(&log, "lane-1"), State::Green);
     let landed = of(&w, "landed");
     assert_eq!(landed[0]["landed"], json!([one, two]));
+    assert_eq!(landed[0]["ejected"], json!([]));
+    assert!(of(&w, "eject").is_empty());
+    assert!(w.holds_main("refs/heads/staging"));
     assert_eq!(w.origin_holds("fixed.txt"), "fixed");
     // the landing on the second gate's stamp, named in its `took`, that gate's minutes not its own
     let run = of(&w, "run").pop().unwrap();

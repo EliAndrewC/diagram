@@ -216,3 +216,17 @@ fn the_wrapper_narrows_the_red_by_the_tree_s_own_run() {
     assert_eq!(out.units, ["hooks l7r-guard.sh"]);
     assert_eq!(b.lines()[0]["suites"], json!(["set-down-hooks.sh"]));
 }
+
+// Only this batch's own second run on this content spends it: another batch's, or one that settled no red, does not.
+#[test]
+fn another_batch_s_second_run_or_one_that_cleared_nothing_does_not_spend_this_one_s() {
+    let b = bare("lane-flaky-near");
+    let one = hand_in("461", &["T01"], "a");
+    b.append(
+        "flaky",
+        &json!({"batch": "lane-2", "again": true, "tree": "t1"}),
+    );
+    b.append("flaky", &json!({"batch": ID, "again": false, "tree": "t1"}));
+    let (again, _, ran) = asked(&b, 1, &[&one], RED, ("t1", None));
+    assert_eq!((again, ran.len()), (true, 1));
+}

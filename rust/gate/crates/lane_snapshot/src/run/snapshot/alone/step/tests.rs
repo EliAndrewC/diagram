@@ -116,13 +116,15 @@ fn the_review_reads_the_repairs_commits_and_the_engine_s_no_filing_and_no_merge(
 fn the_gate_runs_under_the_feature_of_the_first_integrate_repair_the_batch_reviews() {
     let lines = [json!({"event": "batch", REVIEW_ONLY: ["c1", "c2"]})];
     let done = |c: &str, of: Value, detail: &str| json!({"event": "done", "commit": c, "repair_of": of, "detail": detail});
+    let brief = json!({"event": "brief", "commit": "c1", "repair_of": "r3", "detail": "463 T01"});
     let pool = [
+        brief,
         done("c9", json!("r1"), "460 T01"),
         done("c1", Value::Null, "462 T01"),
         done("c2", json!("r2"), "461 T01"),
     ];
     assert_eq!(named(&lines, &pool).as_deref(), Some("461"));
-    assert_eq!(named(&lines, &pool[..2]), None);
+    assert_eq!(named(&lines, &pool[..3]), None);
     assert_eq!(named(&[], &pool), None);
 }
 

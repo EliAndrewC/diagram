@@ -312,12 +312,13 @@ fn a_hand_in_s_base_is_its_done_line_s() {
         r#"{"event": "done", "handed_in": true, "commit": "c-T01", "base": "staged"}"#,
         r#"{"event": "done", "handed_in": true, "commit": "c-T02"}"#,
         r#"{"event": "done", "handed_in": false, "commit": "c-T03", "base": "staged"}"#,
+        r#"{"event": "brief", "handed_in": true, "commit": "c-T04", "base": "staged"}"#,
     ];
     std::fs::write(&pool, lines.join("\n") + "\n").unwrap();
     let read = bases(t.path());
     assert_eq!(read.get("c-T01").map(String::as_str), Some("staged"));
     assert_eq!(read.get("c-T02").map(String::as_str), Some(""));
-    assert!(!read.contains_key("c-T03"));
+    assert!(!read.contains_key("c-T03") && !read.contains_key("c-T04"));
 }
 
 // The snapshot's changes are the hand-ins its chain holds, in the chain's order and not the log's. Left out are one that main holds,

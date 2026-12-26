@@ -314,14 +314,6 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
-      "name": "rust/gate/crates/lane_snapshot/src/run/tests/fixup/e2e.rs"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
-      "name": "rust/gate/crates/lane_snapshot/src/run/tests/stream/e2e.rs"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/e2e.rs"
     },
     {

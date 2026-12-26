@@ -3,8 +3,8 @@
 
 use serde_json::{json, Value};
 
-use super::super::bare::bare;
-use super::{ended_batch, landed_line};
+use super::super::bare::{bare, hand_ins, sha};
+use super::{ended, ended_batch, landed_line};
 
 // The lines of a batch that bear on its runs: a gate beside its review, the fix-up, a second gate beside the fix-up's check, then
 // the review taken and the landing's `run` on that second gate's stamp.
@@ -99,4 +99,45 @@ fn an_end_whose_repair_s_builder_runs_already_is_owed_moved() {
         assert_eq!(b.events(), ["landed", "owed"]);
         assert_eq!(b.lines()[1][l7r_lane::lane_wake::agent::MOVED], moved);
     }
+}
+
+// A hold held again is quiet only where the batch landed nothing, ejected nothing and has nothing of its own to say.
+#[test]
+fn a_hold_met_again_owes_no_line_unless_its_batch_landed_or_ejected_something() {
+    let hold = json!({"again": true, "held": []});
+    let events = |landed: &[String], ejected: bool| {
+        let b = bare("lane-landed-hold");
+        b.append("batch", &json!({"batch": "lane-1", "changes": []}));
+        if ejected {
+            b.append("eject", &json!({"batch": "lane-1", "change": sha("b")}));
+        }
+        ended_batch(
+            &b.lane(),
+            "lane-1",
+            &hand_ins("a"),
+            landed,
+            None,
+            1,
+            Some(&hold),
+        )
+        .unwrap();
+        let events = b.events();
+        events[events.len() - 1].clone()
+    };
+    assert_eq!(events(&[], false), "landed");
+    assert_eq!(events(&[sha("a")], false), "owed");
+    assert_eq!(events(&[], true), "owed");
+}
+
+#[test]
+fn the_end_line_names_what_landed_and_counts_what_was_ejected() {
+    let set = hand_ins("a");
+    let on = [&set[0]];
+    let said = ended("lane-1", &on, 2, 3, 1.5);
+    assert!(said.starts_with("lane: batch lane-1 landed - "), "{said}");
+    let tail = "(1 change(s), 2 ejected, 3 run(s), 1.5 minutes beside the builders)";
+    assert!(said.ends_with(tail), "{said}");
+    let none = "lane: batch lane-1 ended - nothing landed, 2 ejected (3 run(s), 1.5 minutes beside the builders)";
+    assert_eq!(ended("lane-1", &[], 2, 3, 1.5), none);
+    assert!(!ended("lane-1", &on, 0, 3, 1.5).contains("ejected"));
 }

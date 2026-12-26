@@ -278,6 +278,10 @@
     },
     {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/candidate.rs",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.built_on_leaves_too"
+    },
+    {
+      "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red/candidate.rs",
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.record_stays"
     },
     {

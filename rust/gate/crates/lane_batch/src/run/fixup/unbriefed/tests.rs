@@ -67,3 +67,13 @@ fn at_the_knob_s_session_or_for_a_fix_up_not_owed_early_the_poll_briefs_nothing(
     let late = batch(&l, &[("fixup", asked), end]);
     assert_eq!(brief(&l, &late), Ok(false));
 }
+
+// Would catch an early line that names no attempt read as ended by any gate line that names none either.
+#[test]
+fn a_gate_has_ended_only_by_a_line_naming_the_early_line_s_attempt() {
+    let named = json!({"attempt": AT});
+    let end = |at: Value| [json!({"event": "beside", "attempt": at})];
+    assert!(ended(&end(json!(AT)), &named));
+    assert!(!ended(&end(json!("/a/other.log")), &named));
+    assert!(!ended(&end(Value::Null), &json!({})));
+}

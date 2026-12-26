@@ -158,6 +158,14 @@ fn a_prefix_s_rows_are_fixed_later_only_where_every_one_is() {
     assert!(!later(&[&part], false));
     assert!(!later(&[&part, "the clone's lock is held"], true));
     assert!(!later(&[], true));
+    // a batch that froze no snapshot has no later commit to look in
+    let t = TempDir::new("lane-spec-later");
+    assert!(!fixed_later(
+        &lane(t.path()),
+        "lane-1",
+        t.path(),
+        &strings(&[&part])
+    ));
 }
 
 // Catches a path outside every feature taken as a spec file: only a feature's tasks, its parts and its archive are.
@@ -165,4 +173,36 @@ fn a_prefix_s_rows_are_fixed_later_only_where_every_one_is() {
 fn a_path_outside_every_feature_is_no_spec_file() {
     assert!(!spec_file("rust/gate/src/lib.rs"));
     assert!(spec_file("specs/470-x/tasks.md"));
+}
+
+// A path ends at any of the characters a row closes one with, and a parenthesis naming a path elsewhere is no counterpart.
+#[test]
+fn a_path_ends_at_a_row_s_punctuation_and_its_counterpart_is_a_bare_name() {
+    for end in [":3", "(line 3)", ")", "; and", " and", ""] {
+        let row = format!("spec-lint: specs/465-a/tasks.md{end}");
+        assert_eq!(named(&row), ["specs/465-a/tasks.md"], "{end}");
+    }
+    let row = "push-checks: specs/465-a/archive/a.md:3: taken (docs/b.md:3)";
+    assert_eq!(named(row), ["specs/465-a/archive/a.md"]);
+    for none in [
+        "specs/465-a/archive/",
+        "specs/465-a/archive/tasks-done/",
+        "specs/465-a/x/tasks/01-t01-to-t09.md",
+    ] {
+        assert!(!spec_file(none), "{none}");
+    }
+}
+
+#[test]
+fn two_parts_dropped_of_one_index_name_it_once() {
+    let dir = TempDir::new("lane-struck-two");
+    let rel = "specs/465-a/archive/index.json";
+    let at = dir.path().join(rel);
+    std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+    let text = "{\"parts\": {\"tasks-done.md\": [\"a.md\", \"b.md\", \"c.md\"]}}";
+    std::fs::write(&at, text).unwrap();
+    let dropped = ["a", "b"].map(|p| format!("specs/465-a/archive/{p}.md"));
+    assert_eq!(struck(dir.path(), &dropped), [rel]);
+    let left: Value = serde_json::from_str(&std::fs::read_to_string(&at).unwrap()).unwrap();
+    assert_eq!(left, json!({"parts": {"tasks-done.md": ["c.md"]}}));
 }

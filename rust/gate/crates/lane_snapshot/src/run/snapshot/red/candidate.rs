@@ -110,3 +110,33 @@ fn act(l: &Lane, (id, tree, d): (&str, &Path, &str), a: Do) -> Result<Outcome, S
         Do::HoldAgain => Outcome::Done(super::super::out::hold_again(l, id, tree, None)?),
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+    use crate::run::bare::{bare, sha, ID};
+
+    // Only this batch's reverts of its own ref are formed again, each by its `commits` or else its `to`.
+    // Asserts RED_CHANGE_TAKEN_OFF_STAGING.built_on_leaves_too.
+    #[test]
+    fn the_reverts_read_are_the_batch_s_own_on_its_own_ref() {
+        let b = bare("lane-candidate-read");
+        let ours = ref_of(ID);
+        let line = |event: &str, id: &str, branch: &str, by: &str| json!({"event": event, "batch": id, "branch": branch, "reverted": sha("e"), "to": by});
+        let mut lines = vec![
+            line("revert", ID, &ours, "r1"),
+            line("revert", "lane-2", &ours, "r2"),
+            line("eject", ID, &ours, "r3"),
+            line("revert", ID, "staging", "r4"),
+            line("revert", ID, &ours, "r5"),
+        ];
+        lines[4]["commits"] = json!(["c1", "c2"]);
+        let d = read(&b.tree, ID, "d1", &lines);
+        let by: Vec<Vec<String>> = d.lines.iter().map(|x| x.commits.clone()).collect();
+        assert_eq!(by, [vec!["r1"], vec!["c1", "c2"]]);
+        // no repository says the snapshot holds the change, and nothing was held out
+        assert!(d.lines.iter().all(|x| !x.held) && !d.held);
+    }
+}

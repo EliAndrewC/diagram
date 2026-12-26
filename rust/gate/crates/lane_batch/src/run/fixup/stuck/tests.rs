@@ -347,3 +347,50 @@ fn a_fix_up_owed_past_the_ceiling_is_said_again_each_ceiling_and_a_new_brief_res
     let want = ", briefed 50 minutes ago (2026-11-28T02:00:00Z) - past";
     assert!(last.contains(want), "{last}");
 }
+
+// Asserts COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said.
+#[test]
+fn a_repair_s_brief_is_its_own_newest_and_a_tree_held_for_another_is_not_its_own() {
+    let t = TempDir::new("lane-stuck-brief-of");
+    let tree = t.path().join("fixup-tree");
+    let own = briefed(t.path(), &tree, "2026-11-28T00:00:02Z");
+    let others = [
+        json!({"event": "brief", "repair": "r8", "detail": "461 T03"}),
+        json!({"event": "done", "repair": "r9", "detail": "461 T01,T02"}),
+    ];
+    let lines: Vec<String> = [&own, &others[0], &others[1]]
+        .iter()
+        .map(|x| format!("{x}\n"))
+        .collect();
+    std::fs::write(t.path().join(l7r_text::names::POOL_LOG), lines.concat()).unwrap();
+    assert_eq!(brief_of(t.path(), "r9"), Some(own.clone()));
+    assert_eq!(brief_of(t.path(), "r7"), None);
+    // the same tree held for another feature, and another tree held for the same tasks
+    let held = |tree: &Path, feature: &str| l7r_text::builder_pool::Tree {
+        tree: tree.to_path_buf(),
+        feature: feature.to_owned(),
+        tasks: vec!["T01".to_owned(), "T02".to_owned()],
+        since: "2026-11-28T00:00:02Z".to_owned(),
+    };
+    let trees = [held(&tree, "462"), held(&t.path().join("b9"), "461")];
+    l7r_text::builder_pool::write(t.path(), &trees).unwrap();
+    let said = kept(&lane_at(t.path()), Some(&own));
+    let gone = " is no longer held for 461 T01,T02 ";
+    assert!(said.contains(gone), "{said}");
+}
+
+// A later move that is no dispatch, or another repair's, does not hide the builder dispatched.
+// Asserts COORDINATOR_KEPT_AWAKE.unbuilt_fixup_said.
+#[test]
+fn a_move_that_dispatches_nothing_does_not_hide_the_builder_at_work() {
+    let t = TempDir::new("lane-stuck-moves");
+    let proc = t.path().join("proc");
+    fake(&proc, 4242, 1, "L7R_LANE_AGENT=lane-9", "claude -p x");
+    let mut b = dispatched();
+    b.lines.extend([
+        json!({"event": "move", "move": "release", "repair": "r9", "pid": 1}),
+        json!({"event": "move", "move": "dispatch", "repair": "r8", "pid": 2}),
+    ]);
+    let (line, idle) = at_work(&proc, &b, "r9", late()).unwrap();
+    assert!(line.starts_with("pid 4242, ") && !idle, "{line}");
+}

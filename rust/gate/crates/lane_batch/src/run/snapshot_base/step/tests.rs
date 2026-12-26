@@ -1,5 +1,5 @@
 // The review step's decisions, on descriptions held in memory: no git, no `make`. The step on a real repository is tested in
-// `rust/gate/crates/lane_snapshot/src/run/tests/snapshot/review.rs`.
+// `rust/gate/crates/lane_snapshot/src/run/tests/e2e/review.rs`.
 
 use super::*;
 use crate::run::seam::drive;
@@ -238,4 +238,31 @@ fn a_red_reply_joins_the_fix_up_owed_beside_it_but_for_an_ejected_change_s_findi
     assert!(reply(&fixing, &[], &[]).is_empty());
     assert!(reply(&batch(BatchState::Fixing, Some(FIX)), &replied(), &[]).is_empty());
     assert!(reply(&batch(BatchState::Reviewing, None), &replied(), &[]).is_empty());
+}
+
+// Each reader passes over the lines beside its own: another event's, another batch's, another finding's.
+#[test]
+fn a_finding_s_commit_a_gate_s_line_and_the_line_asked_are_read_past_every_other_line() {
+    let mut log = replied();
+    log.insert(
+        0,
+        json!({"event": "answered", "batch": "lane-1", "id": "f2", "commit": "3"}),
+    );
+    log.insert(
+        0,
+        json!({"event": "finding", "batch": "lane-2", "id": "f2", "commit": "4"}),
+    );
+    let two = Some("2222222222".to_owned());
+    assert_eq!(commit_of(&log, "lane-1", "f2"), two);
+    assert_eq!(commit_of(&log, "lane-1", "f9"), None);
+    let line = json!({"event": BESIDE, "batch": "lane-1", "n": 1, "head": "c1"});
+    let run = json!({"event": "run", "batch": "lane-1", "n": 1, "head": "c1"});
+    let lane = [line.clone(), run];
+    assert_eq!(standing(&lane, "lane-1", 1, "c1"), Some(&line));
+    let mut b = batch(BatchState::Fixing, None);
+    b.lines
+        .push(json!({"event": "taken", "batch": "lane-1", FIELD: "c.md"}));
+    b.lines
+        .push(json!({"event": "owed", "batch": "lane-1", "line": "a wake"}));
+    assert_eq!(asked(&b).unwrap()[FIELD], "b.md");
 }

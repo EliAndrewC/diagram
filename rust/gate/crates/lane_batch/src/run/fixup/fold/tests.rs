@@ -5,7 +5,7 @@ use serde_json::{json, Value};
 use l7r_os::tempdir::TempDir;
 
 use super::super::tests::{lane, of, strings};
-use super::{entry_of, fold, pending, remeasured, Folded};
+use super::{answered, entry_of, fold, pending, remeasured, Folded};
 use crate::repairs;
 
 fn fixup(batch: &str, repair: &str) -> Value {
@@ -51,6 +51,10 @@ fn the_fix_ups_ended_superseded_since_the_last_one_asked_are_pending_until_folde
         superseded("lane-2"),
     ];
     assert_eq!(pending(&lines), own(&[("r1", "lane-1"), ("r2", "lane-2")]));
+    // a batch pending already that asks a fix-up again clears none
+    let mut again = lines.clone();
+    again.push(fixup("lane-2", "r4"));
+    assert_eq!(pending(&again), pending(&lines));
     // a folded one is pending no more
     let mut folded = lines.clone();
     folded.push(json!({"event": "folded", "repair": "r1", "into": "r3"}));
@@ -152,4 +156,22 @@ fn the_next_fix_up_takes_a_superseded_one_s_review_finding_and_leaves_its_measur
     let units = entry_of(&l, "r2")["units"].clone();
     assert_eq!(units, json!(["c.txt cover-run", "review f1 edge"]));
     assert_eq!(fold(&l, "r2", "lane-2"), Ok(String::new()));
+}
+
+// Would catch another repair's commit, or a line that is no hand-in, taken for the fix-up's answer.
+#[test]
+fn a_fix_up_s_answer_is_its_own_last_hand_in_alone() {
+    let t = TempDir::new("lane-fold-answered");
+    let line = |event: &str, r: &str, c: &str| {
+        format!("{}\n", json!({"event": event, "repair_of": r, "commit": c}))
+    };
+    let lines = [
+        line("done", "r1", "c1"),
+        line("done", "r1", "c2"),
+        line("done", "r2", "c3"),
+        line("moot", "r1", "c4"),
+    ];
+    std::fs::write(t.path().join(l7r_text::names::POOL_LOG), lines.concat()).unwrap();
+    assert_eq!(answered(&lane(t.path()), "r1").as_deref(), Some("c2"));
+    assert_eq!(answered(&lane(t.path()), "r3"), None);
 }

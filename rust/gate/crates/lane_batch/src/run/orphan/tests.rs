@@ -1,5 +1,5 @@
 // An attempt its runner left, adopted from the log and the attempt's file alone: no repository and no gate. How the tree is found
-// and its lock read is tested end to end in `rust/gate/crates/lane_snapshot/src/run/tests/stream/e2e.rs`.
+// and its lock read is tested end to end in `rust/gate/crates/lane_snapshot/src/run/tests/e2e/stream.rs`.
 
 use l7r_os::tempdir::TempDir;
 

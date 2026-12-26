@@ -1,0 +1,82 @@
+lane_batch run.rs	arms 2/2	lines 62/70	
+lane_batch run/again.rs	arms 8/8	lines 62/62	
+lane_batch run/attempt.rs	arms 39/44	lines 246/353	123:18 true; 123:18 false; 400:12 true; 405:12 true; 409:24 false
+lane_batch run/bare.rs	arms 0/0	lines 136/136	
+lane_batch run/bring.rs	arms 14/18	lines 77/95	24:9 true; 74:8 false; 94:8 false; 146:14 false
+lane_batch run/carry.rs	arms 6/8	lines 28/74	78:8 true; 78:8 false
+lane_batch run/declines.rs	arms 14/14	lines 81/81	
+lane_batch run/disk_floor.rs	arms 4/4	lines 29/29	
+lane_batch run/eject.rs	arms 18/18	lines 354/354	
+lane_batch run/fixup.rs	arms 68/76	lines 368/443	266:8 true; 344:13 true; 436:8 false; 479:12 true; 479:12 false; 530:9 true; 567:16 false; 729:28 true
+lane_batch run/fixup/across.rs	arms 16/16	lines 93/124	
+lane_batch run/fixup/fixed.rs	arms 10/10	lines 56/56	
+lane_batch run/fixup/fold.rs	arms 28/28	lines 105/105	
+lane_batch run/fixup/head.rs	arms 8/16	lines 113/200	142:9 true; 142:9 false; 208:9 true; 258:40 true; 258:40 false; 275:24 true; 275:24 false; 353:8 false
+lane_batch run/fixup/head/step.rs	arms 50/50	lines 157/158	
+lane_batch run/fixup/late.rs	arms 12/16	lines 90/94	38:9 true; 93:8 false; 93:29 true; 93:29 false
+lane_batch run/fixup/state.rs	arms 16/16	lines 49/49	
+lane_batch run/fixup/step.rs	arms 42/42	lines 209/213	
+lane_batch run/fixup/stuck.rs	arms 44/44	lines 234/234	
+lane_batch run/fixup/unbriefed.rs	arms 10/10	lines 34/34	
+lane_batch run/flaky.rs	arms 22/22	lines 136/136	
+lane_batch run/gate_lock.rs	arms 7/8	lines 73/80	122:8 false
+lane_batch run/held.rs	arms 16/16	lines 82/82	
+lane_batch run/landed.rs	arms 24/26	lines 80/84	36:12 true; 36:12 false
+lane_batch run/last_wrote.rs	arms 6/8	lines 30/46	34:26 true; 34:26 false
+lane_batch run/names.rs	arms 10/10	lines 91/91	
+lane_batch run/orphan.rs	arms 33/34	lines 123/125	105:9 true
+lane_batch run/park.rs	arms 2/2	lines 23/23	
+lane_batch run/red.rs	arms 10/10	lines 47/47	
+lane_batch run/repeat.rs	arms 52/52	lines 215/219	
+lane_batch run/seam.rs	arms 4/4	lines 49/49	
+lane_batch run/sets.rs	arms 6/6	lines 143/153	
+lane_batch run/sets/step.rs	arms 18/18	lines 124/124	
+lane_batch run/snapshot_base.rs	arms 8/8	lines 56/56	
+lane_batch run/snapshot_base/hunks.rs	arms 24/28	lines 128/164	107:21 true; 126:8 false; 154:8 false; 174:13 false
+lane_batch run/snapshot_base/onto.rs	arms 14/14	lines 35/48	
+lane_batch run/snapshot_base/step.rs	arms 40/40	lines 101/101	
+lane_batch run/spec_taken.rs	arms 59/66	lines 194/213	49:67 false; 112:8 false; 126:8 true; 126:8 false; 126:25 true; 126:25 false; 161:16 false
+lane_batch run/spec_taken/state.rs	arms 8/8	lines 36/36	
+lane_batch run/stream.rs	arms 13/18	lines 158/176	173:12 false; 197:12 false; 294:8 false; 298:16 true; 298:16 false
+lane_batch run/stream/root.rs	arms 18/18	lines 147/147	
+lane_batch run/stream/step.rs	arms 32/32	lines 121/121	
+lane_batch run/unowned.rs	arms 94/94	lines 422/424	
+lane_batch run/unowned/answered.rs	arms 17/20	lines 52/67	71:26 false; 81:24 true; 81:24 false
+lane_batch run/unowned/develop.rs	arms 33/34	lines 197/200	244:18 true
+lane_batch run/unowned/foreign.rs	arms 21/22	lines 63/75	111:8 false
+lane_batch run/unowned/past.rs	arms 20/20	lines 118/120	
+lane_snapshot run.rs	arms 9/22	lines 68/98	106:9 false; 113:8 true; 115:12 true; 115:12 false; 119:8 true; 119:30 true; 123:8 false; 127:8 true; 127:8 false; 131:8 true; 131:8 false; 139:8 true; 139:8 false
+lane_snapshot run/fixup_poll.rs	arms 4/4	lines 24/48	
+lane_snapshot run/form.rs	arms 21/26	lines 157/165	54:19 true; 55:16 true; 56:16 true; 127:12 false; 170:26 false
+lane_snapshot run/form/step.rs	arms 6/6	lines 27/27	
+lane_snapshot run/resumed.rs	arms 0/0	lines 17/17	
+lane_snapshot run/snapshot.rs	arms 61/90	lines 386/610	241:8 true; 244:8 true; 250:8 true; 304:16 true; 304:16 false; 381:9 true; 381:9 false; 388:8 true; 388:8 false; 397:20 true; 397:20 false; 405:12 true; 405:12 false; 412:8 true; 412:8 false; 431:8 true; 431:8 false; 497:21 true; 497:21 false; 557:20 true; 557:20 false; 572:20 true; 572:20 false; 592:8 true; 592:8 false; 711:18 true; 711:18 false; 712:8 true; 712:8 false
+lane_snapshot run/snapshot/alone.rs	arms 8/12	lines 223/254	114:8 true; 142:11 true; 142:11 false; 282:12 false
+lane_snapshot run/snapshot/alone/step.rs	arms 32/32	lines 91/91	
+lane_snapshot run/snapshot/asked.rs	arms 6/6	lines 47/48	
+lane_snapshot run/snapshot/claims_owed.rs	arms 8/8	lines 58/58	
+lane_snapshot run/snapshot/filings.rs	arms 34/40	lines 140/145	143:17 true; 146:16 true; 147:21 true; 152:19 true; 161:14 true; 186:8 true
+lane_snapshot run/snapshot/out.rs	arms 15/32	lines 70/205	96:25 true; 96:25 false; 105:19 true; 105:19 false; 106:20 true; 106:20 false; 107:21 true; 107:21 false; 108:19 true; 108:19 false; 157:8 true; 157:8 false; 192:20 true; 192:20 false; 215:8 true; 215:8 false; 275:8 false
+lane_snapshot run/snapshot/out/rests.rs	arms 0/4	lines 0/60	91:8 true; 91:8 false; 96:21 true; 96:21 false
+lane_snapshot run/snapshot/out/step.rs	arms 10/10	lines 34/34	
+lane_snapshot run/snapshot/pending.rs	arms 4/4	lines 63/63	
+lane_snapshot run/snapshot/recheck.rs	arms 26/28	lines 176/212	180:8 false; 280:9 true
+lane_snapshot run/snapshot/recheck/step.rs	arms 10/10	lines 37/37	
+lane_snapshot run/snapshot/red.rs	arms 44/46	lines 342/425	110:29 true; 183:20 false
+lane_snapshot run/snapshot/red/base.rs	arms 4/4	lines 48/73	
+lane_snapshot run/snapshot/red/bisect.rs	arms 6/10	lines 119/231	288:8 true; 288:8 false; 301:12 true; 301:12 false
+lane_snapshot run/snapshot/red/bisect/ahead.rs	arms 18/26	lines 74/111	43:9 true; 43:9 false; 47:8 true; 47:8 false; 55:12 true; 55:12 false; 61:8 true; 61:8 false
+lane_snapshot run/snapshot/red/bisect/chains.rs	arms 22/22	lines 117/121	
+lane_snapshot run/snapshot/red/bisect/gate.rs	arms 16/20	lines 73/173	158:12 true; 158:12 false; 272:41 true; 272:41 false
+lane_snapshot run/snapshot/red/bisect/rows.rs	arms 22/34	lines 70/172	76:12 true; 76:12 false; 117:12 false; 117:39 true; 117:39 false; 166:12 false; 166:30 true; 166:30 false; 170:25 true; 170:25 false; 173:23 true; 173:23 false
+lane_snapshot run/snapshot/red/bisect/step.rs	arms 31/32	lines 143/143	172:24 false
+lane_snapshot run/snapshot/red/candidate.rs	arms 6/10	lines 52/93	25:8 true; 25:8 false; 140:17 false; 140:52 false
+lane_snapshot run/snapshot/red/candidate/step.rs	arms 14/14	lines 59/59	
+lane_snapshot run/snapshot/red/step.rs	arms 28/28	lines 116/165	
+lane_snapshot run/snapshot/review.rs	arms 4/16	lines 62/384	106:8 true; 106:8 false; 137:19 true; 137:19 false; 311:20 false; 350:8 false; 350:49 true; 350:49 false; 422:19 true; 422:19 false; 441:12 true; 441:12 false
+lane_snapshot run/snapshot/review/gate.rs	arms 16/16	lines 116/116	
+lane_snapshot run/snapshot/rounds.rs	arms 16/16	lines 132/133	
+lane_snapshot run/snapshot/rows_again.rs	arms 12/14	lines 98/134	97:8 false; 193:12 true
+lane_snapshot run/snapshot/spent.rs	arms 8/8	lines 107/125	
+lane_snapshot run/snapshot/spent/step.rs	arms 6/6	lines 46/46	
+lane_snapshot run/snapshot/stalled.rs	arms 38/38	lines 179/179	

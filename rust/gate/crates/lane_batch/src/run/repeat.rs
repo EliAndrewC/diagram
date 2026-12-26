@@ -241,7 +241,7 @@ pub fn guard(
 ) -> Result<(), String> {
     let lines = crate::log::read(l.common);
     let set: Vec<String> = shas.iter().map(|s| short(s)).collect();
-    let (line, bar, repeat) = match before(&lines, id, &set, content, (l.now)()) {
+    let (line, key, value) = match before(&lines, id, &set, content, (l.now)()) {
         Before::Run => return Ok(()),
         Before::Repeat {
             red,
@@ -258,7 +258,7 @@ pub fn guard(
                 set.len(),
                 short(content)
             );
-            (line, None, Some(red))
+            (line, REPEAT, json!(red))
         }
         Before::Bar {
             runs,
@@ -277,7 +277,7 @@ pub fn guard(
             );
             let bar =
                 json!({"runs": runs, "minutes": minutes, "attempts": attempts, "asked": asked});
-            (line, Some(bar), None)
+            (line, BAR, bar)
         }
     };
     let line = super::said(l, line);
@@ -288,11 +288,7 @@ pub fn guard(
         return Err(line);
     }
     let mut owed = json!({"batch": id, crate::lines::STOPPED: true, "line": line});
-    if let Some(bar) = bar {
-        owed[BAR] = bar;
-    } else if let Some(red) = repeat {
-        owed[REPEAT] = json!(red);
-    }
+    owed[key] = value;
     l.append("owed", &owed)?;
     Err(line)
 }

@@ -77,7 +77,14 @@ fn finding(common: &Path) {
     let line = json!({"event": "finding", "batch": ID, "id": "f2", "commit": "f1x", "class": "scope", "text": "its own case"});
     let at = l7r_gate_reviews::reviews::tier_review::path(common);
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();
-    std::fs::write(at, format!("{line}\n")).unwrap();
+    // another batch's finding of the same name, and a line of another event
+    let mut theirs = line.clone();
+    theirs["batch"] = json!("lane-0");
+    theirs["text"] = json!("theirs");
+    let mut answered = theirs.clone();
+    answered["batch"] = json!(ID);
+    answered["event"] = json!("answered");
+    std::fs::write(at, format!("{theirs}\n{answered}\n{line}\n")).unwrap();
 }
 
 // A spent end whose fix-up's carry stopped, where the runner dispatches: that carry was filed as a repair of its own, which the

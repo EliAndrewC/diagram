@@ -59,6 +59,23 @@ fn a_bisection_is_of_such_a_red_till_a_change_is_held_out() {
     assert!(!halved(&[mark], "lane-2"));
 }
 
+// The red of attempt `at` naming `unit`, or no unit at all.
+fn red_of(unit: &str, at: &str) -> Redden {
+    let units = strings(&[unit]);
+    Redden {
+        n: 1,
+        attempt: at.to_owned(),
+        units: units.into_iter().filter(|u| !u.is_empty()).collect(),
+        reds: Vec::new(),
+        one_pass: Vec::new(),
+        verdict: crate::attribute::Verdict::Unplaced,
+        review: Vec::new(),
+        own: Vec::new(),
+        stray: crate::attribute::Verdict::Unplaced,
+        lint: crate::run::fixup::head::Lint::default(),
+    }
+}
+
 // Would catch a red that names its units read as one on content no change wrote: only a red naming none is read so.
 // Asserts FOREIGN_RED_EJECTS_NOTHING.whole_red_reforms.
 #[test]
@@ -70,27 +87,22 @@ fn a_red_naming_its_units_is_not_read_as_foreign() {
         env: &|_| None,
         moved: Box::leak(Box::default()),
     };
-    let r = super::super::super::Redden {
-        n: 1,
-        attempt: String::new(),
-        units: vec!["rust/gate/crates/land lint".to_owned()],
-        reds: Vec::new(),
-        one_pass: Vec::new(),
-        verdict: crate::attribute::Verdict::Unplaced,
-        review: Vec::new(),
-        own: Vec::new(),
-        stray: crate::attribute::Verdict::Unplaced,
-        lint: crate::run::fixup::head::Lint::default(),
-    };
+    let r = red_of("rust/gate/crates/land lint", "");
     let read = super::ended(&l, ("lane-1", "d"), t.path(), &r);
     assert_eq!(read, Ok(None));
     // a red naming no unit whose output holds no refusal is not read either: it is bisected
-    let r = super::super::super::Redden {
-        units: Vec::new(),
-        attempt: t.path().join("no-such.log").to_string_lossy().into_owned(),
-        ..r
-    };
+    let r = red_of("", &t.path().join("no-such.log").to_string_lossy());
     assert_eq!(super::ended(&l, ("lane-1", "d"), t.path(), &r), Ok(None));
     // the lane's seams as this test set them
     assert_eq!(((l.now)(), (l.env)("X")), (0.0, None));
+}
+
+// Would catch a batch formed again without end on the same file's row, or one ended on a red no one can call foreign.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.whole_red_reforms.
+#[test]
+fn a_foreign_file_s_red_is_bisected_once_its_batch_was_formed_again() {
+    assert!(bisected(None, &|| false));
+    assert!(!bisected(Some(Wrote::File), &|| false));
+    assert!(bisected(Some(Wrote::File), &|| true));
+    assert!(!bisected(Some(Wrote::Row), &|| true));
 }

@@ -337,6 +337,10 @@
       "rule": "FOREIGN_RED_EJECTS_NOTHING.stale_snapshot_reforms"
     },
     {
+      "file": "rust/gate/crates/lane_batch/src/run/unowned/past/tests.rs",
+      "rule": "FOREIGN_RED_EJECTS_NOTHING.whole_red_reforms"
+    },
+    {
       "file": "rust/gate/crates/lane_batch/src/run/unowned/tests.rs",
       "rule": "FOREIGN_RED_EJECTS_NOTHING.foreign_row_ejects_nothing"
     },

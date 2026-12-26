@@ -304,3 +304,21 @@ fn a_step_whose_one_hand_in_waits_on_an_ejection_says_so_and_forms_no_batch() {
         (&json!("declines"), &json!(why))
     );
 }
+
+// A wait on another change, or a tier's own `waits` line said last, does not stand for this pair's.
+#[test]
+fn a_wait_on_another_change_is_said_though_the_last_named_the_same_hand_in() {
+    let b = bare("lane-form-waits-other");
+    let [change, one, two] = ["a", "b", "c"].map(|c| hand_in("461", &["T01"], c));
+    for on in [&one, &two] {
+        let wait = batch::Wait {
+            change: &change,
+            on,
+            state: HandInState::Waiting,
+        };
+        chain_waits(&b.lane(), &b.lines(), &wait).unwrap();
+        b.append("waits", &json!({"tier": "correctness"}));
+        chain_waits(&b.lane(), &b.lines(), &wait).unwrap();
+    }
+    assert_eq!(b.lines().len(), 4);
+}

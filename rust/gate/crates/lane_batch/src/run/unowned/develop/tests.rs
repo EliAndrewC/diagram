@@ -6,7 +6,7 @@ use l7r_os::tempdir::TempDir;
 
 use super::*;
 use crate::lines::MODE;
-use crate::run::fixup::tests::{lane, of, reds, row, strings};
+use crate::run::fixup::tests::{lane, of, phase, reds, row, strings};
 
 const ROW: &str = "first-pass entry-gate.sh: RECORD GATE: the delta owes";
 
@@ -171,4 +171,14 @@ fn a_poll_asks_the_tip_develop_has_moved_to() {
     assert!(last(&l).open() && of(dir.path(), REFORMED).is_empty());
     asked(&l, "d2", false).unwrap_err();
     assert_eq!(asked(&l, "d2", true), Ok(false));
+}
+
+// Asserts FOREIGN_RED_EJECTS_NOTHING.no_file_waits_on_develop.
+#[test]
+fn a_re_check_red_in_a_crate_beside_another_row_still_passes_the_check() {
+    let rows = strings(&[ROW]);
+    let other = row("plan-gate.sh: PLAN GATE: none current");
+    let read = reds(&[phase("lint", "lib")], &other);
+    assert_eq!(read.len(), 2);
+    assert!(passed(2, &read, &rows));
 }

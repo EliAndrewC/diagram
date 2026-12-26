@@ -340,3 +340,11 @@ fn an_early_fix_up_s_head_start_is_said_where_its_builder_was_briefed_before() {
     );
     assert!(line.get("builder").is_none());
 }
+
+// A first-pass row rides too, but only a guard message is counted among those no ejection answers.
+#[test]
+fn a_riding_row_is_no_unplaced_message() {
+    let row = format!("{}claims-gate.sh: a claim owed", attribute::ROW_UNIT);
+    let riding = strings(&[&row, UNIT]);
+    assert_eq!(unplaced_messages(&riding, &Verdict::Unplaced), [UNIT]);
+}

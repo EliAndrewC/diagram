@@ -41,16 +41,15 @@ pub const TOOK: &str = "spec-taken";
 // Whether `p` is a spec file that the lane takes: `specs/open/features/<feature>/tasks.md`, a part that it rolled over into, or a file under
 // `specs/open/features/<feature>/archive/`.
 fn spec_file(p: &str) -> bool {
-    // the path within the feature's directory, in either layout of `specs/`
-    let Some((_, r)) = spec_dir::feature_of(p) else {
+    // the path within the feature's directory, in either layout of `specs/`; a directory is no file, and `feature_of` drops the
+    // closing slash that says it is one
+    let Some((_, r)) = spec_dir::feature_of(p).filter(|_| !p.ends_with('/')) else {
         return false;
     };
     if l7r_records::features::archive::tasks_parts::is_part(p) && r.split('/').count() == 2 {
         return true;
     }
-    r == "tasks.md"
-        || r.strip_prefix("archive/")
-            .is_some_and(|a| !a.is_empty() && !a.ends_with('/'))
+    r == "tasks.md" || r.starts_with("archive/")
 }
 
 // The spec files that row `row` names, each once: from `specs/` on, so that an absolute path loses its opening, and up to the

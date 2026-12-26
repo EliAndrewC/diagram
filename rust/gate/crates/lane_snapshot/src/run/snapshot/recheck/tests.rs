@@ -172,6 +172,8 @@ fn no_staging_branch_drops_nothing_and_runs_nothing() {
     assert_eq!(step::next(&desc, &[]), Action::End(false));
     // the snapshot the batch first froze, and its re-check at this tip already, read off the log
     let lines = [
+        json!({"event": "run", "batch": "lane-1", "snapshot": "d8"}),
+        json!({"event": "batch", "batch": "lane-0", "snapshot": "d9"}),
         json!({"event": "batch", "batch": "lane-1", "snapshot": "d0"}),
         json!({"event": EVENT, "batch": "lane-1", "staging": "s1"}),
     ];
@@ -374,4 +376,13 @@ fn a_re_check_of_tests_stands_on_no_kept_green() {
         let asked = words.iter().any(|w| w == "L7R_RUST_FRESH=1");
         assert_eq!(asked, fresh, "{step}");
     }
+}
+
+// A red that no one run answers is not re-checked, and nothing more is read of it.
+#[test]
+fn a_red_no_one_run_answers_reads_no_tip() {
+    let dir = l7r_os::tempdir::TempDir::new("lane-recheck-none");
+    let r = red(&["review f1 scope"], "/a.log");
+    let desc = read(&lane_at(dir.path()), "lane-1", "d1", dir.path(), &r);
+    assert_eq!(desc, Ok(Desc::default()));
 }

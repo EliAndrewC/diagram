@@ -91,3 +91,55 @@ fn a_prefix_that_ran_nothing_shows_nothing() {
     assert_eq!(of(false), Ok(strings(&["a.txt"])));
     assert_eq!(of(true), Ok(Vec::new()));
 }
+
+// A hook suite is a run of its own to ask.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked.
+#[test]
+fn a_hook_suite_s_red_is_a_run_s_to_answer() {
+    let b = bare("lane-ahead-suite");
+    let text = "HOOK TESTS FAILED: l7r-guard.sh (whole log kept: /c/x.log)\nhooks-test FAILED: l7r-guard.sh\n";
+    let r = redden(&reds(&[], text), &[]);
+    assert_eq!(r.units, ["hooks l7r-guard.sh"]);
+    assert!(of_run(&r, "hooks l7r-guard.sh", &b.tree));
+    assert!(!of_run(&r, "hooks another.sh", &b.tree));
+}
+
+// Asked afresh, a unit stands where the prefix fails the case the whole failed, whatever its `run` line names; another event's or
+// another batch's line is not its run.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked.
+#[test]
+fn a_unit_asked_afresh_stands_by_its_failing_case() {
+    const DIR: &str = "rust/gate/crates/land_carry";
+    let panicked = |test: &str| {
+        format!("thread 'carry::tests::{test}' panicked at gate/crates/land_carry/src/carry/tests.rs:158:5:\n")
+    };
+    let b = bare("lane-ahead-afresh");
+    let file = |name: &str, test: &str| {
+        let at = b.dir.path().join(name);
+        std::fs::write(&at, panicked(test)).unwrap();
+        at.to_string_lossy().into_owned()
+    };
+    let mut r = redden(&reds(&[phase("test", DIR)], ""), &[]);
+    r.attempt = file("whole.log", "one");
+    let d = Desc {
+        chain: ["a", "b"].map(point).to_vec(),
+        ..Desc::default()
+    };
+    let all = hand_ins("ab");
+    let todo: Vec<&HandIn> = all.iter().collect();
+    let unit = format!("{DIR} test");
+    let of = || {
+        let part = (vec![unit.clone()], true);
+        let red = |_: &Lane, _: &Prefix, _: &[Span]| Ok(false);
+        shown(&b.lane(), &snap(&b), &todo, &r, (&d, 1, 7), part, &red).unwrap()
+    };
+    let run = |event: &str, id: &str, at: &str| {
+        b.append(event, &json!({"batch": id, "n": 7, "attempt": at}))
+    };
+    run("run", ID, &file("same.log", "one"));
+    run("run", "lane-2", &file("theirs.log", "two"));
+    run("beside", ID, &file("beside.log", "two"));
+    assert_eq!(of(), [unit.as_str()]);
+    run("run", ID, &file("other.log", "two"));
+    assert!(of().is_empty());
+}

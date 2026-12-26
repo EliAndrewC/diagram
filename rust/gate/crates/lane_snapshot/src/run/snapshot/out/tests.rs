@@ -84,6 +84,7 @@ fn a_stopped_commit_is_the_batch_s_revert_of_the_change_its_line_names() {
             json!({"reverted": "e9", "to": "r"}),
         ),
         line(ID, "staging", json!({"reverted": "e0", "to": "r"})),
+        json!({"event": "eject", "batch": ID, "branch": &ours, "reverted": "e3", "to": "r"}),
         line(ID, &ours, json!({"reverted": "e1", "to": "r1"})),
         line(ID, &ours, json!({"reverted": "e2", "commits": ["x", "r2"]})),
     ];

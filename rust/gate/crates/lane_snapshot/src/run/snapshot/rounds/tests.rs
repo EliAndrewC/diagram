@@ -316,3 +316,11 @@ fn a_spent_fix_up_s_findings_end_the_batch_with_the_line_of_their_repair() {
     let fails = |_: &Found| Err("no".to_owned());
     assert_eq!(r.end(Fin::Stuck(found), fails), Err("no".to_owned()));
 }
+
+// A hold-out with no hold waiting on it leaves the changes as they are.
+#[test]
+fn a_hold_out_nothing_waits_on_goes_on_with_every_change() {
+    let mut r = rounds("ab");
+    assert_eq!(name(&r.held_out(&shas("b"))), "bring");
+    assert_eq!(todo(&r), shas("ab"));
+}

@@ -221,3 +221,14 @@ fn a_hooks_test_ended_mid_run_leaves_its_red_suite_in_the_one_repair() {
 fn a_wait_that_failed_says_its_error() {
     assert_eq!(words(std::io::Error::other("no child")), "no child");
 }
+
+#[test]
+fn a_pace_that_is_no_finite_number_is_the_default() {
+    let t = TempDir::new("lane-stream-seconds");
+    let endless = |_: &str| Some("inf".to_owned());
+    let l = Lane {
+        env: &endless,
+        ..lane(t.path())
+    };
+    assert!((seconds(&l, KNOB, 5.0) - 5.0).abs() < f64::EPSILON);
+}

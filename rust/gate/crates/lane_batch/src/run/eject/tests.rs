@@ -200,3 +200,31 @@ fn a_placed_red_s_second_pin_is_asked_by_the_lane_s_own_make() {
     assert!(err.contains(asked), "{err}");
     assert_eq!(b.lines()[0]["how"], "record");
 }
+
+// Two held changes of one feature are one ask of the arbiter, naming both.
+#[test]
+fn two_held_changes_of_one_feature_are_asked_of_the_arbiter_once() {
+    let b = bare("lane-eject-two-held");
+    let asked = Asked::default();
+    let set = |c: [&str; 2]| {
+        [
+            hand_in("461", &["T01"], c[0]),
+            hand_in("461", &["T02"], c[1]),
+        ]
+    };
+    assert_eq!(
+        out(&b, &asked, "lane-1", &set(["a", "b"])).unwrap().len(),
+        2
+    );
+    out(&b, &asked, "lane-2", &set(["c", "d"])).unwrap_err();
+    assert_eq!((b.entries().len(), asked.borrow().len()), (2, 1));
+    let stops = b.events().iter().filter(|e| *e == "stop").count();
+    assert_eq!(stops, 1);
+}
+
+#[test]
+fn a_carry_s_stop_lines_are_its_own_and_the_landing_s_alone() {
+    let output = "Auto-merging a.txt\n  carry: a.txt conflicts\nland: the carry did not end\nmake: *** [x]\n";
+    let own = ["carry: a.txt conflicts", "land: the carry did not end"];
+    assert_eq!(stop_lines(output), own);
+}

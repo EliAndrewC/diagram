@@ -1,5 +1,5 @@
 // The early fix-up's `owed` line and the wakes after it: who is told, and which builder is started, on a scratch clone with no
-// repository. The early ask's ref is tested end to end (`lane_snapshot/src/run/tests/stream/e2e.rs`).
+// repository. The early ask's ref is tested end to end (`lane_snapshot/src/run/tests/e2e/stream.rs`).
 
 use super::*;
 

@@ -1,5 +1,5 @@
 // The head start's actor where there is no repository to act on: nothing made, nothing taken, no line written. Its decisions are
-// tested in `step/tests.rs`; the commit, its ref and the side tree end to end (`lane_snapshot/src/run/tests/stream/e2e.rs`).
+// tested in `step/tests.rs`; the commit, its ref and the side tree end to end (`lane_snapshot/src/run/tests/e2e/stream.rs`).
 
 use l7r_os::tempdir::TempDir;
 use serde_json::json;

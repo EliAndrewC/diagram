@@ -330,3 +330,29 @@ fn a_red_asked_afresh_asks_the_base_past_a_green_prefix_too() {
         assert_eq!(end.gone.is_empty(), of_the_base);
     }
 }
+
+// A part to be gated alone that can no longer be brought is red with no gate run over it.
+#[test]
+fn a_part_gated_alone_that_cannot_be_brought_again_is_red_ungated() {
+    let asked = std::cell::Cell::new(0);
+    let alone = Prefix::Alone;
+    let lands = landing("a", &alone);
+    let (calls, end) = walk(&desc(&["a", "b"]), |a| match a {
+        Do::Bring(1) => {
+            asked.set(asked.get() + 1);
+            Some(Outcome::Brought(asked.get() == 1))
+        }
+        _ => lands(a),
+    });
+    assert_eq!(asked.get(), 2, "{calls:?}");
+    assert!(!calls.contains(&gate(1, false)), "{calls:?}");
+    assert_eq!(end.unwrap().gone, ["a"]);
+}
+
+// A span is owed its revert on a prefix that holds its ejected commit and not its revert.
+#[test]
+fn a_prefix_ends_inside_a_span_from_its_commit_to_its_revert() {
+    let span = (1, "e".to_owned(), 3, "r".to_owned());
+    let of = |k: usize| inside(&[span.clone()], k).len();
+    assert_eq!([1, 2, 3, 4].map(of), [0, 1, 1, 0]);
+}

@@ -1,5 +1,5 @@
 // The reply after the fix-up's commit on a bare directory: what is owed again, what is refused, and the batch read again after. The
-// two commits made one are tested end to end (`lane_snapshot/src/run/tests/stream/e2e.rs`).
+// two commits made one are tested end to end (`lane_snapshot/src/run/tests/e2e/stream.rs`).
 
 use l7r_os::tempdir::TempDir;
 

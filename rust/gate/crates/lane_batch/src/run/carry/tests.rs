@@ -1,5 +1,5 @@
 // The carries' loop on picks held in memory: no git, no `make`. A real carry's conflict put back is shown in the crate
-// `lane_snapshot`, `run/tests/fixup/e2e.rs`.
+// `lane_snapshot`, `run/tests/e2e/fixup.rs`.
 
 use super::super::bare::{bare, hand_ins, ID};
 use super::super::fixup::tests::strings;

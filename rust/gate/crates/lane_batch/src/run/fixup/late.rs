@@ -107,18 +107,15 @@ fn settled(line: &Value, second: &str) -> Value {
     let mut settled = line.clone();
     settled["base"] = line[AGAIN].clone();
     settled["squashed"] = json!([line["base"], second]);
-    if let Some(o) = settled.as_object_mut() {
-        o.remove(AGAIN);
-    }
+    let _ = settled.as_object_mut().and_then(|o| o.remove(AGAIN));
     settled
 }
 
 // A `fixup` line written with `fields` (the event and the time the lane's own).
 fn put(l: &Lane, fields: &Value) -> Result<(), String> {
     let mut fields = fields.clone();
-    if let Some(o) = fields.as_object_mut() {
-        o.remove("event");
-        o.remove("utc");
+    for own in ["event", "utc"] {
+        let _ = fields.as_object_mut().and_then(|o| o.remove(own));
     }
     l.append(KIND, &fields)
 }

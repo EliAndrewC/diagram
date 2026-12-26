@@ -125,8 +125,6 @@ fn open(w: &World) -> Batch {
     log::batches(&w.lane()).pop().filter(Batch::open).unwrap()
 }
 
-mod end_to_end;
-mod fixup;
+mod e2e;
 mod outrun;
 mod snapshot;
-mod stream;

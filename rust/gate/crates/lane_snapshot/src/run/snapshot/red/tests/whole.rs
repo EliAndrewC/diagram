@@ -64,3 +64,14 @@ fn a_preflight_red_s_repair_names_its_refusal_and_a_builder_not_started_is_the_s
         (&json!("r1"), &json!("develop"))
     );
 }
+
+// Its builder started, the end says so.
+// Asserts RED_BATCH_SEARCH.unnamed_red_not_split.
+#[test]
+fn a_whole_red_s_repair_whose_builder_started_says_it_did() {
+    let b = bare("lane-red-whole-started");
+    runner_dispatches(&b);
+    let h = hand_in(&sha("e"));
+    let said = whole(&b.lane(), &snap(&b), &[&h], &red_of(&[]), &BUILDS).unwrap();
+    assert!(said.contains(STARTED) && !said.contains(APART), "{said}");
+}

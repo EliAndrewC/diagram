@@ -2,7 +2,7 @@
 // pass refused so is the snapshot crate's `snapshot/review/tests.rs`.
 
 use super::*;
-use crate::run::fixup::tests::{lane, of, row};
+use crate::run::fixup::tests::{lane, of, phase, reds, row, strings};
 use l7r_os::tempdir::TempDir;
 
 const FILED: &str = "0123456789abcdef";
@@ -406,4 +406,75 @@ fn a_bisection_s_part_refused_on_no_change_s_row_ends_the_batch_where_its_red_wa
     let pathless = row("entry-gate.sh: RECORD GATE: the delta owes record checks that have no answer at the content being pushed.");
     let stop = part(&l, "lane-4", &pathless, None).unwrap_err();
     assert!(stop.contains("the runner stopped"), "{stop}");
+}
+
+// The words beside a stop, read from reds of every kind: a file one change grew is no shared growth, and only a row is said beside.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.shared_growth_no_builders.
+#[test]
+fn a_file_one_change_holds_is_not_shared_and_a_red_that_is_no_row_is_not_said_beside() {
+    let size = "md-size: docs/shared.md is 33,443 bytes, past its recorded 25,108: its tool does not roll over yet - build that roll-over now.\nGATE FAILED: preflight\n";
+    let grown = reds(&[phase("test", "docs")], size);
+    let rows = strings(&["docs/shared.md md-size"]);
+    let change = |c: &str| {
+        let files = strings(&["docs/shared.md"]);
+        (
+            c.to_owned(),
+            attribute::Change {
+                files,
+                tasks: Vec::new(),
+            },
+        )
+    };
+    assert_eq!(shared(&grown, &[change("c1")], &rows), "");
+    assert!(shared(&grown, &[change("c1"), change("c2")], &rows).contains("held by 2 of"));
+    let reads = Reads {
+        each: &[change("c1")],
+        written: &|_| String::new(),
+        subject: &|_| "461 T01: one".to_owned(),
+        past: &|_| Ok(None),
+    };
+    let said = beside(&grown, &reads, &[]);
+    assert!(said.contains("docs/shared.md md-size names the batch's c1"));
+    assert!(!said.contains("docs test"), "{said}");
+    assert_eq!(
+        ((reads.written)("c1"), (reads.past)("d1")),
+        (String::new(), Ok(None))
+    );
+}
+
+// Would catch a batch silenced because the one before it ended on other files.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
+#[test]
+fn a_batch_refused_on_other_files_than_the_one_before_it_says_its_own_line() {
+    let dir = bare("lane-unowned-other");
+    let l = lane(dir.path());
+    let all = |_: &str| true;
+    let other = "x-gate.sh: docs/shared.md is wrong";
+    for (id, text) in [("lane-1", TAKEN), ("lane-2", other)] {
+        let line = ended(&l, id, &row(text), &all, &[]).unwrap();
+        assert!(line.is_some(), "{id}");
+        quiet_end(&l, id, 1).unwrap();
+    }
+    // the last batch's own files, not an earlier one's
+    assert!(ended(&l, "lane-3", &row(TAKEN), &all, &[])
+        .unwrap()
+        .is_some());
+}
+
+// Two rows on one file name it once, and a command a row quotes is said once, a quoted word that is no `make` not at all.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
+#[test]
+fn two_rows_name_a_file_and_a_command_once() {
+    let again = TAKEN.replace("push-checks", "spec-checks");
+    let line = end_line(&[TAKEN, &again, "x-gate.sh: `a.txt` is wrong"]);
+    assert_eq!(line.matches("feature 461-x's spec: ").count(), 1, "{line}");
+    let commands = line.split(", or as the row says: ").nth(1).unwrap();
+    assert_eq!(commands.matches("make task-add").count(), 1, "{line}");
+    assert!(!commands.contains("`a.txt`"), "{line}");
+    let other = record_row(2, 1).replace("entry-gate.sh", "record-gate.sh");
+    let twice = end_line(&[&record_row(2, 1), &other]);
+    let said = format!(
+        "2 of the record gate's 4 owed unit(s) answered only at develop's content ({STALE})"
+    );
+    assert!(twice.contains(&said), "{twice}");
 }

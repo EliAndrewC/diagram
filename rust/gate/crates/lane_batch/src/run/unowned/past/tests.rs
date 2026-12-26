@@ -146,3 +146,25 @@ fn a_bisection_s_stop_ended_at_a_resume_names_what_its_green_parts_landed() {
     let owed = of(dir.path(), "owed")[0]["line"].to_string();
     assert!(owed.contains("1 change(s) landed in its green parts, nothing ejected"));
 }
+
+// Asserts FOREIGN_RED_EJECTS_NOTHING.whole_red_reforms.
+#[test]
+fn a_whole_red_on_content_no_change_wrote_ends_the_batch_in_its_own_words() {
+    let dir = TempDir::new("lane-past-red");
+    let l = lane(dir.path());
+    formed(&l, "lane-1");
+    let rows = strings(&["preflight check-x (docs/a.md)"]);
+    let lines = log::read(dir.path());
+    let stop = Stop::red(&rows, "at");
+    let line = ended(
+        &l,
+        ("lane-1", "d1", 1),
+        &stop,
+        &lines,
+        Some("d2".to_owned()),
+    );
+    let line = line.unwrap().unwrap();
+    let said = "make done red at attempt 1 on content no change of the batch wrote (preflight check-x (docs/a.md))";
+    assert!(line.contains(said), "{line}");
+    assert_eq!(of(dir.path(), REFORMED)[0]["red"], true);
+}

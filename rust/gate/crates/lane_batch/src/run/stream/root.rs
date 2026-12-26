@@ -167,4 +167,16 @@ mod tests {
         assert_eq!(of(t.path(), &red), Some("lib".to_owned()));
         assert_eq!(depends(t.path(), "b"), BTreeSet::from(["lib".to_owned()]));
     }
+    // Two ways to one crate read it once, and a crate built on itself through another ends.
+    #[test]
+    fn a_crate_met_by_two_ways_is_read_once_and_one_built_on_itself_ends() {
+        let t = tree(&[
+            ("lib", &["../a"]),
+            ("x", &["../lib"]),
+            ("y", &["../lib"]),
+            ("a", &["../x", "../y"]),
+        ]);
+        let on: Vec<String> = depends(t.path(), "a").into_iter().collect();
+        assert_eq!(on, ["lib", "x", "y"]);
+    }
 }

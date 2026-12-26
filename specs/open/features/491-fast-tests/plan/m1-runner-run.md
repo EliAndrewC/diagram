@@ -47,12 +47,25 @@ stand-in gate is real time: its stream readings become outcomes stamped by a clo
 costs the stand-in gate's real `sleep 6`, 477 T642's; it is mapped as any other test, and whether T642 is then moot is T642's to
 say.
 
-## Candidate kept tests (its task settles them, at most `KEPT_E2E`)
+## Its kept tests
 
-A green batch of two changes carried and landed, its done refs deleted; a red placed on one change, ejected, the rest landed; a
-carry stopped in conflict with the tree put back; a snapshot batch landed from `develop`'s candidate; a fix-up commit on
-`refs/l7r/batch/<id>` taken as the next attempt. `tests/end_to_end.rs`'s two tests (the new shape, the task branch) are read
-against these first.
+Five, `KEPT_E2E`, all in `run::tests::e2e::` of `lane_snapshot` (settled by T09, 2026-12-26), each file's header saying why no
+description stands in:
+
+- `placed`: a red placed on one change, ejected and mended on top, the rest landed from `develop`'s candidate, `staging` keeping all.
+- `review`: a red review and the gate's one-pass reds joined to one fix-up, its commit taken on the candidate, the batch landed whole.
+- `fixup`: a change batch's fix-up commit on `refs/l7r/batch/<id>` taken as the next attempt, then a second batch whose carry stops in
+  conflict and puts the tree back.
+- `stream`: a gate read as it runs, its head start made in a side worktree, a late reply's two commits made one.
+- `layout`: a task branch handed out, handed in, checked, landed and deleted in the new layout, a red one kept off main. It stands for
+  both tests of the old `tests/end_to_end.rs`.
+
+Seven tests claimed the five places. The sixth, `red`'s fix-up test, is held by asserts added to `review` and `placed`; the seventh is
+the old file's second test, one with `layout`.
+
+Not among the five: the 29 real-git tests of `run::tests::snapshot::{ahead, held_out, rows_again, seams}`, written since the groups were
+cut: S1354 holds 12 of `seams`, S1903 the other 17. Nor the 11 in the submodules' own `e2e` (`snapshot::red` 6, `snapshot::out` 3,
+`snapshot::recheck` 1, `repeat` 1).
 
 ## Its map
 
@@ -61,4 +74,5 @@ Written here by its task (D4): past the md-size bar, [`map-runner-run.tsv`](map-
 T13: those 11 and one written since, all 12 removed; T14: the 12 that T05 left, all removed;
 T06: `tests::fixup`, its 42 tests 41 removed, 4 of them moved whole, and 1 kept; T07: `tests::stream`, its 44 tests 43 removed, 4 of
 them moved whole, and 1 kept; T08: the rest of `runner::run::tests`, its 115 tests 108 removed and 7 left, 5 of them to T15 and 2 to
-T09).
+T09). T09 closed it, 2026-12-26: 371 rows, 5 kept, 366 removed, none left, and every test named read back against the two crates'
+own test lists.

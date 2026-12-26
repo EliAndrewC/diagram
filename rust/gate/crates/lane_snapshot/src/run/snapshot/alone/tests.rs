@@ -165,8 +165,8 @@ fn a_gate_killed_or_refused_by_the_disk_floor_stops_the_runner_with_the_batch_op
     }
 }
 
-// Space given by a dropped tree, or the lock's holder ended, has the candidate gated again. That trees are dropped is tested in
-// `run::tests::snapshot::review::disk_floor`.
+// Space given by a dropped tree, or the lock's holder ended, has the candidate gated again. That trees are dropped is tested in the
+// task crate's `builder_tree/tests/shed.rs`.
 #[test]
 fn a_gate_refused_and_answered_is_run_again_and_one_not_answered_stops() {
     assert_eq!(answered(Ok(Attempt::Waited)), Ok(false));

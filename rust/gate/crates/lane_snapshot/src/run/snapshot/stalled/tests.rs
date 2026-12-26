@@ -18,6 +18,20 @@ fn past(l: &Lane) {
 
 // An integrate repair of batch `batch`, filed.
 fn filed(common: &Path, batch: &str) -> String {
+    ending(common, batch, &[])
+}
+
+// A taking's repair as the lane files one: main `main` over `develop`'s tip `d`.
+fn over(common: &Path, d: &str, main: &str) -> String {
+    ending(
+        common,
+        &format!("main-{d}"),
+        &[("snapshot", d), ("main", main)],
+    )
+}
+
+// [`filed`], closed by the tips `ends`.
+fn ending(common: &Path, batch: &str, ends: &[(&str, &str)]) -> String {
     let entry = repairs::Entry {
         feature: String::new(),
         tasks: Vec::new(),
@@ -28,7 +42,7 @@ fn filed(common: &Path, batch: &str) -> String {
         units: strings(&["a.txt (both sides)"]),
         attempt: "git merge of origin/main into staging, aborted".to_owned(),
     };
-    repairs::file_with(common, "2026-12-13T11:33:00Z", &entry, &[]).unwrap()
+    repairs::file_with(common, "2026-12-13T11:33:00Z", &entry, ends).unwrap()
 }
 
 // The tier's taking of main `main` stopped in conflict, its repair `r`.
@@ -155,4 +169,85 @@ fn a_taking_whose_conflict_repair_was_answered_files_no_second_and_names_it_once
     );
     let line = owed[0]["line"].as_str().unwrap();
     assert!(line.contains("its conflict repair r577 answered"), "{line}");
+}
+
+// A repair stands said from the line that names it to its own held line: another why, repair or event changes nothing.
+// Asserts LANE_CARRIED_PAST_A_STICK.stalled_main_owned.
+#[test]
+fn a_repair_stands_said_by_its_own_lines_alone() {
+    let owed = |why: &str, r: &str| json!({"event": "owed", "why": why, "repairs": [r]});
+    let held = |r: &str| json!({"event": HELD, "repair": r});
+    assert!(said(
+        &[owed(OWED, "r1"), held("r2"), owed(OWED, "r2")],
+        "r1"
+    ));
+    assert!(!said(
+        &[owed(OWED, "r1"), held("r1"), owed(OWED, "r2")],
+        "r1"
+    ));
+    assert!(!said(
+        &[
+            owed("unbuilt", "r1"),
+            json!({"event": "run", "repairs": ["r1"]})
+        ],
+        "r1"
+    ));
+}
+
+// Of two open takings the one a builder holds keeps the step silent and is marked held; released, it alone is said again.
+// Asserts LANE_CARRIED_PAST_A_STICK.stalled_main_owned.
+#[test]
+fn of_two_open_takings_the_held_one_alone_is_marked_and_said_again() {
+    let dir = TempDir::new("lane-stalled-two");
+    let common = dir.path();
+    let l = lane(common);
+    let [one, two] = ["0a0a", "0b0b"].map(|d| over(common, d, MAIN));
+    pool(common, None);
+    past(&l);
+    assert_eq!(of(common, "owed")[0]["repairs"], json!([one, two]));
+    pool(common, Some(&two));
+    past(&l);
+    let held = of(common, HELD);
+    assert_eq!((held.len(), &held[0]["repair"]), (1, &json!(two)));
+    pool(common, None);
+    past(&l);
+    let owed = of(common, "owed");
+    assert_eq!((owed.len(), &owed[1]["repairs"]), (2, &json!([two])));
+}
+
+// A repair of another main over a snapshot of its own names another taking, and a taking of another main that stopped, or of this one
+// that did not, filed nothing for this one's conflict.
+// Asserts LANE_CARRIED_PAST_A_STICK.stalled_main_owned.
+#[test]
+fn a_repair_of_another_taking_or_a_clean_taking_of_this_main_does_not_stand_for_it() {
+    let dir = TempDir::new("lane-stalled-another");
+    let common = dir.path();
+    let l = lane(common);
+    over(common, "0c0c", "0a0a0a0a0a");
+    filed(common, "lane-4");
+    took(&l, MAIN, "r9");
+    took(&l, "0b0b0b0b0b", "r8");
+    l.append("take-main", &json!({"main": MAIN, "repair": "r7"}))
+        .unwrap();
+    let lines = log::read(common);
+    assert_eq!(conflict_of(&lines, MAIN).as_deref(), Some("r9"));
+    assert_eq!(conflict_of(&lines, D), None);
+    past(&l);
+    let owed = of(common, "owed");
+    assert_eq!((owed.len(), &owed[0]["repair"]), (1, &json!("r9")));
+}
+
+// Would catch a repair passed over for another reason read as one at work: a held one has no builder, so it is said.
+// Asserts LANE_CARRIED_PAST_A_STICK.stalled_main_owned.
+#[test]
+fn a_repair_held_from_the_pool_is_no_repair_at_work() {
+    let dir = TempDir::new("lane-stalled-pool-hold");
+    let common = dir.path();
+    let r = over(common, "0c0c", MAIN);
+    let hold =
+        json!({"tasks": [{"name": r, "reason": "the GM's word", "utc": "2026-12-13T11:40:00Z"}]});
+    std::fs::write(common.join("pool-hold.json"), hold.to_string()).unwrap();
+    past(&lane(common));
+    assert!(of(common, HELD).is_empty());
+    assert_eq!(of(common, "owed")[0]["repairs"], json!([r]));
 }

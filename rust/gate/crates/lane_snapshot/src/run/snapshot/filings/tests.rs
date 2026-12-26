@@ -4,7 +4,7 @@
 use l7r_os::tempdir::TempDir;
 
 use super::*;
-use crate::run::bare::{lane, lane_at, of};
+use crate::run::bare::{bare, lane, lane_at, of};
 use crate::tier::TIER;
 
 const D: &str = "0123456789abcdef";
@@ -67,6 +67,9 @@ fn a_tip_is_said_held_until_the_bound_has_passed_and_a_line_with_no_time_once_ag
     assert!(!said(&lane, D, 1000.0 + HOLD_WAIT_S));
     assert!(!said(&lane, "f00", 1000.0));
     assert!(!said(&[line(D, Value::Null)], D, 5000.0));
+    let mut other = line(D, json!(1000.0));
+    other["why"] = json!("unbuilt");
+    assert!(!said(&[other], D, 1000.0));
 }
 
 // The tier ran the tip itself green, or a bisection's prefix it then moved to; never a snapshot or a prefix merged with a filing
@@ -94,6 +97,8 @@ fn the_tier_ran_a_tip_only_where_its_move_names_it_as_what_it_ran() {
         &[json!({"tier": TIER, "event": "red", "snapshot": D})],
         D
     ));
+    // another tier's move of the same tip
+    assert!(!is(json!({"tier": "landing", "snapshot": D})));
 }
 
 #[test]
@@ -175,4 +180,16 @@ fn an_engine_file_moved_out_of_the_engine_is_named() {
     git(&["mv", "rust/a.rs", "docs/a.rs"]);
     git(&["commit", "-qm", "moved"]);
     assert_eq!(super::engine(&dir, "HEAD"), ["rust/a.rs"]);
+}
+
+#[test]
+fn a_hold_names_the_batch_that_ended_on_the_tip_only_where_one_did() {
+    let b = bare("lane-filings-hold");
+    let l = b.lane();
+    hold(&l, D, None, "no run").unwrap();
+    hold(&l, D, Some("lane-1"), "no run").unwrap();
+    let lines = b.lines();
+    assert!(lines[0].get("batch").is_none());
+    assert_eq!(lines[1]["batch"], "lane-1");
+    assert!(said(&lines, D, 1000.0));
 }

@@ -59,3 +59,22 @@ fn a_hold_a_filing_ends_is_said_as_such_and_one_naming_no_command_names_none() {
     assert!(bare.contains(lands), "{bare}");
     assert_eq!(record(&l, &[], (&[], &Words::default())), None);
 }
+
+// A hold is a hold again only where the same rows held the same changes.
+#[test]
+fn a_hold_is_said_again_only_for_the_same_changes_on_the_same_rows() {
+    let b = bare("lane-held-again");
+    let (l, one) = (b.lane(), hand_ins("a"));
+    let words = Words {
+        rows: strings(&["T01: no report"]),
+        ..Words::default()
+    };
+    let again = |rows: &[&str], held: &str| {
+        let lane = [json!({"event": "landed", "hold": {"rows": rows, "held": [held]}})];
+        record(&l, &lane, (&[&one[0]], &words)).unwrap()["again"].clone()
+    };
+    let own = one[0].commit.as_str();
+    assert_eq!(again(&["T01: no report"], own), true);
+    assert_eq!(again(&["T01: no report"], "c0ffee"), false);
+    assert_eq!(again(&["T02: no report"], own), false);
+}

@@ -260,3 +260,35 @@ fn a_preflight_red_with_no_unit_names_its_check_and_first_refusal() {
         "red in rust/a test"
     );
 }
+
+// Each old `eject` line of a tree that then handed in gets its one `hand-in` line: not where one stands for that tree and change, nor
+// where the tree handed nothing in.
+#[test]
+fn a_refused_tree_s_hand_in_owes_one_line_and_no_other_tree_s_does() {
+    let b = bare("lane-red-built-on");
+    let at = |at: &str, tree: &str, change: &str| json!({"event": BUILT_ON_REFUSED, "at": at, "tree": tree, "change": change, "batch": ID});
+    let done = |tree: &str, handed: bool| json!({"event": "done", "handed_in": handed, "tree": tree, "detail": "461 T01", "commit": tree});
+    let lines = [
+        done("a", true),
+        at("eject", "a", "x"),
+        at("eject", "b", "x"),
+        at("eject", "c", "x"),
+        at("hand-in", "c", "x"),
+        at("hand-in", "a", "y"),
+        done("b", false),
+        json!({"event": "brief", "handed_in": true, "tree": "b"}),
+        done("c", true),
+        done("a", true),
+    ];
+    let text: Vec<String> = lines.iter().map(|x| format!("{x}\n")).collect();
+    std::fs::write(b.common.join(l7r_text::names::POOL_LOG), text.concat()).unwrap();
+    hand_ins_built_on(&b.common).unwrap();
+    hand_ins_built_on(&b.common).unwrap();
+    let pool = log::pool(&b.common).to_vec();
+    assert_eq!(pool.len(), lines.len() + 1, "{pool:?}");
+    let own = pool.last().unwrap();
+    assert_eq!(
+        (&own["at"], &own["tree"], &own["change"], &own["commit"]),
+        (&json!("hand-in"), &json!("a"), &json!("x"), &json!("a"))
+    );
+}
