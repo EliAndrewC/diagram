@@ -271,8 +271,13 @@ fn write_all(
     write_full(common, pause, on_file, held, run::read(common).as_ref())
 }
 
-// The run list set to `r`, or ended where none, the rest of the hold's file kept.
+// The run list set to `r`, or ended where none, the rest of the hold's file kept; its own priority before a change of it goes to the
+// pool's log first ([`run::was`]).
 fn write_run(common: &Path, r: Option<&run::Run>) -> Result<(), String> {
+    let was = run::read(common).unwrap_or_default();
+    let now = r.map(|r| r.priority.as_slice()).unwrap_or_default();
+    let utc = l7r_os::iso::utc(l7r_os::iso::now() as u64);
+    run::was::kept(common, "run", (&was.priority, &was.joined), now, &utc)?;
     write_full(
         common,
         stored(common).as_ref(),

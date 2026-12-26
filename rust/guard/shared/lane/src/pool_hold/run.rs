@@ -35,6 +35,8 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
+pub mod was;
+
 // GUARD_EDIT_OK: feature 511 T23 - adding an operation, the ranking worked with no run list standing
 // The stand-in's `utc`, which names no time: the runner's moves carry it as they carry a list's, so that a refused task is held back
 // and a stopped one briefed again under the stand-in as under a list.
@@ -403,8 +405,11 @@ pub fn turned(
     Ok(changed)
 }
 
-// The priority file written whole, through a scratch file and a rename; removed where `names` is empty.
+// The priority file written whole, through a scratch file and a rename; removed where `names` is empty. The list before it goes to
+// the pool's log first ([`was`]).
 fn write_file(common: &Path, names: &[String], joined: &[String], utc: &str) -> Result<(), String> {
+    let (was, were) = priority_file(common);
+    was::kept(common, "standing", (&was, &were), names, utc)?;
     let p = common.join(PRIORITY_FILE);
     let done = if names.is_empty() {
         match std::fs::remove_file(&p) {

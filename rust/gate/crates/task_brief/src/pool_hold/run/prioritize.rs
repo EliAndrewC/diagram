@@ -26,6 +26,9 @@
 // coordinator's watchdog says a marked task that stands still an hour, on the list or off it. `T=` and `F=` with `CLEAR=1` take the
 // mark off, and the task off the priority's list; a run list keeps it, no longer prioritized.
 //
+// Each change of the list leaves the list before it in the pool's log (`l7r_lane::pool_hold::run::was`), so one ended by mistake can be
+// put back.
+//
 // A task may be put first, or last, as it is filed ([`filed`], `make task-add PRIORITY=`), before any branch read here holds its box.
 //
 // Either way the priority is the go on its block ([`lift`]): each name `make pool-hold` holds is lifted, said.

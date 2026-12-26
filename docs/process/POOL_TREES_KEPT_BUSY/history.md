@@ -210,3 +210,13 @@
 - **Taken**: `too_early_held_off` as it now reads: the hold keeps a hash of the task as it read when the builder stopped.
 - **Reopens**: a task briefed again after a change that left its reason standing, its builder stopping again, on more than 1 in 3 of the
   holds ended so (a GUESS).
+
+## The priority's list is logged before each change of it (2026-12-26, S1188)
+
+- **Weighed**: `make prioritize` alone writing the line, against each writer of a list: a landing, a filing, `make pool-run` and the
+  watchdog change it too.
+- **Rejected**: the one command: a list changed by another path would be lost as the one of 2026-12-23 was, when `CLEAR=1`, meant for one
+  task, ended the priority of 118 and no log held their names.
+- **Taken**: `run_list` as it now reads: a line of the event `priority` in `builder-pool.log`, and no change where
+  the line cannot be written.
+- **Reopens**: a priority lost that the log cannot give back.
