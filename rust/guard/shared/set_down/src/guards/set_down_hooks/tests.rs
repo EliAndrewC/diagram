@@ -687,7 +687,7 @@ fn a_parked_stage_s_task_is_never_the_next_and_only_those_left_name_the_ruling()
     let text = said(&c, &tr).unwrap();
     let ok2 = text.contains("every one a parked hamlet stage the GM stops before");
     assert!(ok2, "{text}");
-    let ok3 = text.contains("Stop before homesteads, and talk first");
+    let ok3 = text.contains("2026-11-21, stop before the parked hamlet stages (T244)");
     assert!(ok3, "{text}");
     assert!(text.contains("make set-down F=385 WHY="), "{text}");
     // resumed: the stage's task is work again

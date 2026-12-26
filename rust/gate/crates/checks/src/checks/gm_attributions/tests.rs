@@ -44,7 +44,7 @@ fn an_attribution_with_no_record_is_refused_where_it_stands() {
     )));
     assert!(out.stderr.contains(&format!("{RUST}:2: a claim")));
     assert!(out.stderr.contains(
-        "F498/request.md (the feature's number), docs/gm-rulings.md, F498/gm-review.jsonl (a make gm-reviewed row) or a dated F498/rulings-YYYY-MM-DD.md"
+        "F498/request.md (the feature's number), F498/gm-review.jsonl (a make gm-reviewed row) or a dated F498/rulings-YYYY-MM-DD.md"
     ));
     assert_eq!(out.stderr.lines().count(), 2);
 }

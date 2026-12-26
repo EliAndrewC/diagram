@@ -603,7 +603,7 @@ fn parked_run(tool: &str, input: &Value, at: &str, tr: &str) -> Vec<Answer> {
 fn a_parked_stage_moved_into_the_phases_is_refused_naming_the_ruling() {
     let w = parked_world("move");
     let (at, tr) = (&w.0, &w.1);
-    let ruling = "Stop before homesteads, and talk first";
+    let ruling = "2026-11-21, stop before the parked hamlet stages (T244)";
     let git_mv = parked_run(
         "Bash",
         &json!({"command": "git mv rust/parked/src/homesteads.rs rust/phases/src/"}),

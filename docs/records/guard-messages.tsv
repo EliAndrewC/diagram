@@ -14,7 +14,6 @@ key	verdict	chars	guard	kind	by	over	head
 07931a7380a87c89	PASS	397	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: `record-format` is not owed on this bundle. Its MANIFEST (<path>) owes:
 07c09cf379e52548	PASS	149	blocked-fetch-hooks	notice	round-arbiter afeb4afdca86f6f88 (ask:guard-wordings-third-round: stands as it is)		attempts: https:/<path> - N earlier attempt(s) (date Q question: outcome - what
 08049d45464a940a	PASS	396	builder-brief-hooks	refuse	message-check a557cb52cdb56de63		BLOCKED (builder-brief): this dispatch works in a pool tree and its prompt
-09c62b02e033fef4	BASELINE	1006	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a write moving `homesteads` into <path> - a parked hamlet stage
 09ecfc5bc312e5b5	PASS	98	escalation-hooks	refuse	message-check a28c41d79ea2f0303		LANDING_OK WITH NO REASON: say why in two words or more, on
 0a296d3f20f0ea9f	PASS	516	builder-confine-hooks	refuse	af455ad28a6b36b00		BLOCKED (builder-confine): a builder's call reads at most N bytes of files,
 0a56b22e76e25693	PASS	746	coordinator-hooks	refuse	add19668b25df5206		BLOCKED: .gitignore - the coordinating session writes only a feature's tasks.md and
@@ -82,6 +81,7 @@ key	verdict	chars	guard	kind	by	over	head
 231695ac12530121	PASS	337	escalation-hooks	notice	a0c0f51b750058445		The GM did not start this turn: do its work without telling
 2320ba6831315fd8	PASS	342	builder-pool-hooks	refuse	aff0889436a2e0a28		BLOCKED (builder-pool): don't kill the lane's runner by hand. A plain kill
 237d164e9315c4af	PASS	738	builder-confine-hooks	refuse	af455ad28a6b36b00		BLOCKED (builder-confine): a builder's call reads at most N bytes of files,
+23d0f3b7fee2e150	BASELINE	1020	phase-source-hooks	refuse	unreviewed - name alone, from 09c62b02e033fef4, 1020 characters: docs/gm-rulings.md -> F449/request.md, with the heading there		BLOCKED: a write moving `homesteads` into <path> - a parked hamlet stage
 2693b204986c4f22	PASS	823	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: the command does not parse: bash: -c: line N: syntax error:
 26b127bc3fa8f46e	BASELINE	747	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over lNr prints lines of <path> - the old
 26d741c632ced2dd	BASELINE	778	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over <path> prints lines of <path> - the old
@@ -155,7 +155,6 @@ key	verdict	chars	guard	kind	by	over	head
 41d439b8e716d2e9	PASS	583	spec-commit-hooks	refuse	ae982a05cc49f6ccd		BLOCKED: a spec-amend commit carries only its own feature's files. Outside any
 42bd2b52e2c8a776	PASS	323	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): a shell write of <path> (`cat >> <path> <<BODY`) while
 42e62a2134dcfa27	PASS	396	builder-confine-hooks	notice	a81cd0ba6db957830		builder-confine: `make lint-fix` runs in the foreground (run_in_background dropped, timeout N ms).
-440be6e83fa2e5a3	BASELINE	606	set-down-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: feature N-x has N open task(s), every one a parked hamlet
 4450dc32dbe3cb66	PASS	1249	builder-confine-hooks	refuse	message-check a0260a1e975c40de1		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, its
 4519d58de38975cf	PASS	306	gate-write-hooks	refuse	message-check a41ff09501f24ba2c		BLOCKED (gate-write): make task-add (it writes a tracked record) while this tree's
 462cd4f55e67d9ca	PASS	969	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
@@ -253,6 +252,7 @@ key	verdict	chars	guard	kind	by	over	head
 69ab96179b42411b	PASS	191	workflow-hooks	refuse	af2a3c05966af4e2f		BLOCKED: check-wave is run by name from the Workflow tool, its args
 69bc4a02c5753daa	BASELINE	752	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over lNr prints lines of <path> - the old
 69ff0db9767cf825	BASELINE	713	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this search over lNr prints lines of <path> - the old
+6a4ba2263602f2da	BASELINE	620	set-down-hooks	refuse	unreviewed - name alone, from 440be6e83fa2e5a3, 620 characters: docs/gm-rulings.md -> F449/request.md, with the heading there		BLOCKED: feature N-x has N open task(s), every one a parked hamlet
 6a6b3bd8f4d799e5	PASS	659	conflict-marker-hooks	refuse	a8813ce23088ac10d		BLOCKED: this would stage or commit a file that still carries a
 6aab49915d6bcfa8	PASS	1010	main-tree-hooks	refuse	name alone, from 3daa302a595c7285, 1010 characters: .clones/.session-clones -> .tooling/session-claims		BLOCKED: your shell is standing in <path>, inside <path> - the MIRROR
 6bb788353600fd5e	PASS	831	feature-approval-hooks	refuse	ae8117787125e7c4f		BLOCKED: this would add a feature with open work the GM has
@@ -401,6 +401,7 @@ a747e7f1e910ff33	PASS	317	workflow-hooks	refuse	name alone, from 7e5cca44b8b7b40
 a753b71ce70644c9	PASS	718	main-tree-hooks	notice	af2a3c05966af4e2f		This command cd'd into <path> - the MIRROR, main's tree, never a
 a78ef9d38a701cfb	PASS	619	review-round-hooks	refuse	ab27eab0ddbc290ad		BLOCKED: round N of TN's plan review. Nothing was dispatched. a tripwire
 a7dad60238465419	PASS	255	shell-check-hooks	refuse	a91821e2ff311758a		BLOCKED: `sed -i` with the script `"${n}<path> <path>"` opens on a variable:
+a7f449b9afe46161	BASELINE	1027	phase-source-hooks	refuse	unreviewed - name alone, from ba57ec8c56dbda5c, 1027 characters: docs/gm-rulings.md -> F449/request.md, with the heading there		BLOCKED: a write declaring `homesteads` in <path> - a parked hamlet stage
 a84b90a753cca678	PASS	480	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: this `record-style` dispatch points the agent at files IN the repository.
 a85ca2a417061471	PASS	320	shell-check-hooks	refuse	a3327012999a41b32		BLOCKED: a heredoc body holding `$$(` makes Claude Code ask permission whenever
 a8a8231036f3d55e	PASS	462	ledger-hooks	refuse	aafb931d8ac33b16f		BLOCKED: the review ledger's measured table has a row short of a
@@ -453,7 +454,6 @@ b8f438691d4e3c23	PASS	405	pool-idle-hooks	block	a2fedc4007456c5c2		pool-idle: ba
 b92766a19b807288	PASS	157	static-runs-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: STATIC_OK with no reason given. Give one where the token is,
 b9a6c5cb65aa084e	BASELINE	748	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): this wait sleeps up to N s between its checks,
 ba4003e5af51e83d	BASELINE	208	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new registry file takes a RESERVED prefix, so parallel queues
-ba57ec8c56dbda5c	BASELINE	1013	phase-source-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a write declaring `homesteads` in <path> - a parked hamlet stage
 bac0532225b2a38f	PASS	404	builder-pool-hooks	refuse	message-check a11e6417614ff4e4d		BLOCKED (builder-pool): don't remove or move a pool tree or its build
 bbc570729c6330b7	PASS	366	builder-brief-hooks	refuse	a582c045033d2a95f		BLOCKED (builder-brief): this SendMessage sends N TN's brief to a builder that
 bc61df0d998b33bb	PASS	302	spec-commit-hooks	refuse	afbeec54b4f66fac8		BLOCKED: this git add would stage another agent's uncommitted edits, and your

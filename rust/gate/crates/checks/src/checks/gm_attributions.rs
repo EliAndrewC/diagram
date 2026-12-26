@@ -2,7 +2,7 @@
 //
 // WHY: a rule under the GM's name is not questioned, so a session's own rule that a comment calls his is built on and enforced on the
 // maps. He never made the ruling that dry plots are rectangles laid out against the canal, which a comment said he had
-// (`docs/gm-rulings.md`, "NOT a ruling: dry plots as rectangles against the canal").
+// (`F449/request.md`, "2026-11-24, the GM never ruled that dry plots are rectangles").
 //
 // What is checked: an HTML comment of a research page (`research/questions/*.html`), a CANON claim line (`<label> - CANON...`, in the
 // Rust under `rust/` that the claims walk reads, `rust/parked` included), and every line of the two procedure documents and their parts.
@@ -41,7 +41,7 @@ const PROCEDURES: [&str; 3] = [
 ];
 // The trees under `rust/` that hold no research claim: the tooling, whose tests write attributions as fixtures.
 const NOT_CLAIMS: [&str; 5] = ["gate", "guard", "browser", "embed", "target"];
-const FIX: &str = "name the record that holds his words - F498/request.md (the feature's number), docs/gm-rulings.md, F498/gm-review.jsonl (a make gm-reviewed row) or a dated F498/rulings-YYYY-MM-DD.md; with none, it is not his ruling: say whose it is (docs/gm-rulings.md, 'NOT a ruling', the GM 2026-11-24)";
+const FIX: &str = "name the record that holds his words - F498/request.md (the feature's number), F498/gm-review.jsonl (a make gm-reviewed row) or a dated F498/rulings-YYYY-MM-DD.md; with none, it is not his ruling: say whose it is (F451/request.md, '2026-11-24: a ruling attributed to the GM names his recorded words')";
 
 fn compiled(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))

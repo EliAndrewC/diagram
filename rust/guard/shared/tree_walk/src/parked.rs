@@ -1,11 +1,11 @@
-// The parked hamlet stages wait for the GM (`docs/gm-rulings.md`, "Stop before homesteads, and talk first"): once everything else is
-// ported, the session stops and talks with the GM before a parked stage's work starts. The stages are what `rust/parked/src/` holds (a
-// directory or a `.rs` file each), read from the tree, so a stage moved back is no longer held. Three doors refuse to resume one without
-// the GM's words in `GM_RESUMED`: a write moving one into `rust/phases/src/`, a write declaring it in `rust/phases/src/lib.rs` (both the
-// guard's `phase_source_hooks`), and a `make task-start` of a task whose line opens `phase: <a parked stage>` (the gate's `task_start`).
-// The escape taken at the task's start is written to `<git common dir>/parked-resumed.jsonl`, and a stage named there is held no longer;
-// the set-down guard's pickers skip a held task, and `make set-down` takes the stop where only held tasks are left (the gate's
-// `set_down`). All of them read the rule from here.
+// The parked hamlet stages wait for the GM (`F449/request.md`, "2026-11-21, stop before the parked hamlet stages (T244)"): once
+// everything else is ported, the session stops and talks with the GM before a parked stage's work starts. The stages are what
+// `rust/parked/src/` holds (a directory or a `.rs` file each), read from the tree, so a stage moved back is no longer held. Three
+// doors refuse to resume one without the GM's words in `GM_RESUMED`: a write moving one into `rust/phases/src/`, a write declaring it
+// in `rust/phases/src/lib.rs` (both the guard's `phase_source_hooks`), and a `make task-start` of a task whose line opens `phase: <a
+// parked stage>` (the gate's `task_start`). The escape taken at the task's start is written to `<git common
+// dir>/parked-resumed.jsonl`, and a stage named there is held no longer; the set-down guard's pickers skip a held task, and `make
+// set-down` takes the stop where only held tasks are left (the gate's `set_down`). All of them read the rule from here.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -20,7 +20,7 @@ pub const ESCAPE: &str = "GM_RESUMED";
 pub const RESUMED: &str = "parked-resumed.jsonl";
 
 // The ruling, its date and where it is recorded, as every refusal prints it.
-pub const RULING: &str = "The GM, 2026-11-21 (docs/gm-rulings.md, \"Stop before homesteads, and talk first\"): \"When you get to the point where you have ported everything else and then we're ready to go back to homesteads, then don't actually proceed. Why don't you go ahead and stop, and then we can talk more after everything else is done before you get started on that.\"";
+pub const RULING: &str = "The GM, 2026-11-21 (F449/request.md, \"2026-11-21, stop before the parked hamlet stages (T244)\"): \"When you get to the point where you have ported everything else and then we're ready to go back to homesteads, then don't actually proceed. Why don't you go ahead and stop, and then we can talk more after everything else is done before you get started on that.\"";
 
 fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))

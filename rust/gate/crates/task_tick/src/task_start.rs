@@ -142,9 +142,9 @@ fn perf_first(
     ))
 }
 
-// The parked stages wait for the GM (`docs/gm-rulings.md`, "Stop before homesteads, and talk first"). A task whose line or block names a
-// parked stage (`phase: homesteads`, [`l7r_tree_walk::parked`]) that no row has resumed is refused, naming the ruling. This is asked before
-// the scheduling policy's check, so that the session is told to stop and not to escape with `SCHED_OK`.
+// The parked stages wait for the GM (`F449/request.md`, "2026-11-21, stop before the parked hamlet stages (T244)"). A task whose line
+// or block names a parked stage (`phase: homesteads`, [`l7r_tree_walk::parked`]) that no row has resumed is refused, naming the
+// ruling. This is asked before the scheduling policy's check, so that the session is told to stop and not to escape with `SCHED_OK`.
 //
 // The escape, `GM_RESUMED="<the GM's words resuming it>"` (the guard's `phase_source_hooks` holds the words to a message the GM wrote this
 // session), is recorded in the guard log and in `parked-resumed.jsonl`, after which the stage is held no longer.

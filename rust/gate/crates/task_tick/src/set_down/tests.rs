@@ -414,7 +414,7 @@ fn only_parked_stages_left_the_stop_is_taken_under_the_cap_naming_the_ruling() {
     assert!(ok1, "{}", taken.stdout);
     let ok2 = taken
         .stdout
-        .contains("Stop before homesteads, and talk first");
+        .contains("2026-11-21, stop before the parked hamlet stages (T244)");
     assert!(ok2, "{}", taken.stdout);
     let rows = std::fs::read_to_string(root.join(".git/set-downs.jsonl")).unwrap();
     assert!(rows.contains("\"ruling\""), "{rows}");

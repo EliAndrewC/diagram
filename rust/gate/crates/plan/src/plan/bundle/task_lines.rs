@@ -1,6 +1,6 @@
 // Each reviewed task's own line of `tasks.md`, the bundle's `task-lines.md`.
 //
-// A plan review reads the bundle and nothing in the repository, and a section that cites the GM by reference - to `docs/gm-rulings.md`, to
+// A plan review reads the bundle and nothing in the repository, and a section that cites the GM by reference - to a dated rulings file, to
 // "the pre-filter request", to an approval under another heading - names a record the bundle does not hold. The task-line rule
 // (`rust/gate/crates/plan/src/plan/lint/task_line.rs`) cannot see it: it reads quotes, and a reference quotes nothing. The task's line is
 // where the session wrote what it was asked, so the bundle carries it - marked as the session's build of the GM's words, never his words

@@ -339,7 +339,7 @@ fn a_parked_stage_s_task_is_refused_until_the_gm_s_words_resume_it() {
     assert_eq!(refused.code, 2, "{}", refused.stdout);
     let ok1 = err.contains("make task-start of 9001-x T30 (homesteads)");
     assert!(ok1, "{err}");
-    let ok2 = err.contains("Stop before homesteads, and talk first");
+    let ok2 = err.contains("2026-11-21, stop before the parked hamlet stages (T244)");
     assert!(ok2, "{err}");
     let ok3 = err.contains("GM_RESUMED=\"<the GM's words resuming it>\"");
     assert!(ok3, "{err}");

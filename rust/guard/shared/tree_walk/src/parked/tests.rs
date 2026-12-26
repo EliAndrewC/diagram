@@ -200,7 +200,7 @@ fn the_words_and_the_refusal() {
     assert_eq!(after.as_deref(), Some("go on now"));
     let text = refusal("make task-start of 444 T30 (homesteads)");
     assert!(text.contains("2026-11-21"));
-    assert!(text.contains("Stop before homesteads, and talk first"));
+    assert!(text.contains("2026-11-21, stop before the parked hamlet stages (T244)"));
     assert!(text.contains("GM_RESUMED=\"<the GM's words resuming it>\""));
     assert!(text.contains("make set-down F=444"));
 }

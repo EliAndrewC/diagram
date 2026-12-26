@@ -146,7 +146,7 @@ printf -- '- [x] T29 phase: seat - done\n- [ ] T30 phase: homesteads - every hou
 printf '{"feature": "444-x", "task": "T29", "utc": "2026-11-21T10:00:00Z"}\n' > "$P/.git/task-starts.jsonl"
 : > "$T/tr9.jsonl"
 rc=$(printf '{"cwd": "%s", "transcript_path": "%s"}' "$P" "$T/tr9.jsonl" | SET_DOWN_ROOT="$P" "$HOOK" stop 2>"$T/err"; echo $?)
-[ "$rc" = 2 ] && grep -q "Stop before homesteads, and talk first" "$T/err" && ! grep -q "task-start F=444 T=T30" "$T/err" && ok "the ruling named, no stage task to start" || no "parked stop" "rc=$rc $(cat "$T/err")"
+[ "$rc" = 2 ] && grep -q "2026-11-21, stop before the parked hamlet stages (T244)" "$T/err" && ! grep -q "task-start F=444 T=T30" "$T/err" && ok "the ruling named, no stage task to start" || no "parked stop" "rc=$rc $(cat "$T/err")"
 printf '{"seven_day": 50}' > "$T/cap/latest-s-9.json"
 out=$(cd "$P" && CLAUDE_CODE_SESSION_ID=s-9 SET_DOWN_WHY="the parked stages wait for the GM" "$SETDOWN" set-down 444 2>&1) && seen out -q "the stop the GM asked for" && ok "set down under the cap, naming the ruling" || no "parked set-down" "$out"
 

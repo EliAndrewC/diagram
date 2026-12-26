@@ -100,8 +100,9 @@ fn dir_of(root: &Path, name: &str) -> PathBuf {
 }
 
 // Whether the feature's open boxes, the GM's review left out, are all tasks of a parked stage no row has resumed
-// ([`l7r_tree_walk::parked::held_task`]). That is a stop the GM asked for (`docs/gm-rulings.md`, "Stop before homesteads, and talk first"),
-// so no arbiter ruling or usage cap holds it back. A feature with no open box, or one that cannot be read, is not that stop.
+// ([`l7r_tree_walk::parked::held_task`]). That is a stop the GM asked for (`F449/request.md`, "2026-11-21, stop before the parked
+// hamlet stages (T244)"), so no arbiter ruling or usage cap holds it back. A feature with no open box, or one that cannot be read, is
+// not that stop.
 fn parked_stop(root: &Path, feature: &str) -> bool {
     // the whole open tasks, a rolled-over part's too
     let d = dir_of(root, feature);
@@ -376,8 +377,9 @@ fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
     // PROCESS: SESSION_SET_DOWN_CHECKED.open_work_told
     let mut row = json!({"feature": hit, "why": why, "utc": utc_text(now_secs())});
     if parked {
-        row["ruling"] =
-            json!("the GM 2026-11-21, Stop before homesteads, and talk first (449 T244)");
+        row["ruling"] = json!(
+            "the GM, F449/request.md, \"2026-11-21, stop before the parked hamlet stages (T244)\""
+        );
     }
     let written = common
         .and_then(|c| {

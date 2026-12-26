@@ -2,7 +2,8 @@
 // concern and an anchor by, so a concern one takes the other takes too.
 //
 // And a POINTER to his words: the process reviewer notes keep no block of his words, each standing in its home - a feature's
-// `request.md` or a `docs/gm-rulings` part - with one line in the notes, read by both readers as the block it points to:
+// `request.md` or a dated rulings file (`F503/rulings-2026-11-30.md`) - with one line in the notes, read by both readers as the block
+// it points to:
 //
 // ```text
 // The GM's words: `<path from the root, or F498/request.md>`, "<a heading's text>", from "<the words' opening>".

@@ -552,14 +552,14 @@ fn the_judgment_reads_any_tree_it_is_handed() {
     assert!(v.summary.starts_with("2 items"));
 }
 
-// The GM's words moved to another file: the block of RN-001 left as a pointer line, and its words in a rulings part.
-const MOVED_TO: &str = "docs/gm-rulings/part-9.md";
+// The GM's words moved to another file: the block of RN-001 left as a pointer line, and its words in a part of a dated rulings file.
+const MOVED_TO: &str = "specs/503-x/rulings-2026-11-27/part-1.md";
 const MOVED: &str = "# Rulings, part 9\n\n## RN-001: His first message\n\nMoved here from the notes.\n\n<!-- SOURCE: GM NOTES -->\n> First concern: builders wait on the gate.\n> Second concern: reviews repeat\n> themselves.\n<!-- END SOURCE -->\n\n## RN-002: Another\n\n<!-- SOURCE: GM NOTES -->\n> First concern: not this one.\n<!-- END SOURCE -->\n";
 
 fn pointed(notes: &str) -> String {
     notes.replace(
         "<!-- SOURCE: GM NOTES -->\n> First concern: builders wait on the gate.\n> Second concern: reviews repeat\n> themselves.\n<!-- END SOURCE -->",
-        "The GM's words: `docs/gm-rulings/part-9.md`, \"RN-001: His first message\", from \"First concern: builders\".",
+        "The GM's words: `specs/503-x/rulings-2026-11-27/part-1.md`, \"RN-001: His first message\", from \"First concern: builders\".",
     )
 }
 
@@ -647,8 +647,8 @@ fn a_malformed_pointer_is_refused_by_its_part_and_not_by_its_id_line() {
         ),
         (
             "pc-ptr-tick",
-            "words: `docs",
-            "words: docs",
+            "words: `specs",
+            "words: specs",
             "no backtick opens the file's path",
         ),
     ] {

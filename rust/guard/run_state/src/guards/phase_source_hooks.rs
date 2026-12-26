@@ -252,12 +252,12 @@ fn parked_hits(event: &Event, base: &str) -> Vec<parked::Hit> {
     }
 }
 
-// THE PARKED STAGES WAIT FOR THE GM (`docs/gm-rulings.md`, "Stop before homesteads, and talk first"): a write moving a parked stage
-// into `rust/phases/src/` or declaring it in its `lib.rs` is refused, naming the ruling, unless `parked-resumed.jsonl` names the stage,
-// which a `make task-start` or an earlier move resumed, or the command carries `GM_RESUMED="<the GM's words>"`. Those words, on a move
-// or on a `make task-start`, must stand in a message the GM wrote this session (three words or more, the approval line's test): a
-// session cannot resume a stage on words of its own. A move resumed so is recorded in the guard log and in `parked-resumed.jsonl`.
-// None lets the call go on to the read hold.
+// THE PARKED STAGES WAIT FOR THE GM (`F449/request.md`, "2026-11-21, stop before the parked hamlet stages (T244)"): a write moving a
+// parked stage into `rust/phases/src/` or declaring it in its `lib.rs` is refused, naming the ruling, unless `parked-resumed.jsonl`
+// names the stage, which a `make task-start` or an earlier move resumed, or the command carries `GM_RESUMED="<the GM's words>"`. Those
+// words, on a move or on a `make task-start`, must stand in a message the GM wrote this session (three words or more, the approval
+// line's test): a session cannot resume a stage on words of its own. A move resumed so is recorded in the guard log and in
+// `parked-resumed.jsonl`. None lets the call go on to the read hold.
 fn parked_verdict(event: &Event, session: &Session, base: &str) -> Option<Vec<Answer>> {
     let cmd = event
         .input

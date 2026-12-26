@@ -157,7 +157,7 @@ pub(crate) fn report(input: &Value) -> Option<String> {
     (n > 0).then(|| format!("{what} that would change or drop {n} SOURCE block(s) in {name}"))
 }
 
-// The files a written path names: itself, or where the shell would expand it (`docs/gm-rulings/*.md`), each on disk it matches.
+// The files a written path names: itself, or where the shell would expand it (`docs/process/reviewer-notes/*.md`), each on disk it matches.
 fn named(path: &str) -> Vec<String> {
     if !path.contains(['*', '?', '[']) {
         return vec![path.to_owned()];

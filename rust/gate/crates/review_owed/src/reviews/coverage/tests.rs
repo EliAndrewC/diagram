@@ -528,14 +528,14 @@ fn a_split_child_is_marked_an_uncommitted_ledger_named_and_a_record_not_json_ref
         .contains("expected"));
 }
 
-// The GM's words kept in another file: RN-001's block in the notes is a pointer line, its words stand in a rulings part, and they are
-// read there for the bundle as the block they were.
+// The GM's words kept in another file: RN-001's block in the notes is a pointer line, its words stand in a part of a dated rulings
+// file, and they are read there for the bundle as the block they were.
 const MOVED: &str = "# Rulings, part 9\n\n## RN-001: First message\n\nMoved here from the notes.\n\n<!-- SOURCE: GM NOTES -->\n> First words of the GM.\n<!-- END SOURCE -->\n\n## RN-002: Another\n\n<!-- SOURCE: GM NOTES -->\n> First words, but not these.\n<!-- END SOURCE -->\n";
 
 fn pointed() -> String {
     NOTES_TEXT.replace(
         "<!-- SOURCE: GM NOTES -->\n> First words of the GM.\n<!-- END SOURCE -->",
-        "The GM's words: `docs/gm-rulings/part-9.md`, \"RN-001: First message\", from \"First words\".",
+        "The GM's words: `specs/503-x/rulings-2026-11-27/part-1.md`, \"RN-001: First message\", from \"First words\".",
     )
 }
 
@@ -543,7 +543,7 @@ fn pointed() -> String {
 #[test]
 fn a_pointer_to_the_gms_words_is_read_as_the_block_it_points_to() {
     let d = dir("cov-pointer");
-    put(&d, "docs/gm-rulings/part-9.md", MOVED);
+    put(&d, "specs/503-x/rulings-2026-11-27/part-1.md", MOVED);
     let notes = pointed();
     let of = |id: &str| words_of(&d, &notes, &row(id, NOTES, "a"));
     assert_eq!(of("RN-001").text.unwrap(), words("RN-001"));
@@ -551,7 +551,10 @@ fn a_pointer_to_the_gms_words_is_read_as_the_block_it_points_to() {
     assert_eq!(of("RN-002").text.unwrap(), words("RN-002"));
     // the same words in a feature's file, named by its number
     put(&d, "specs/498-x/request.md", MOVED);
-    let notes = notes.replace("docs/gm-rulings/part-9.md", "F498/request.md");
+    let notes = notes.replace(
+        "specs/503-x/rulings-2026-11-27/part-1.md",
+        "F498/request.md",
+    );
     let got = words_of(&d, &notes, &row("RN-001", NOTES, "a"));
     assert_eq!(got.text.unwrap(), words("RN-001"));
 }
@@ -568,7 +571,7 @@ fn a_pointer_that_finds_no_words_says_why() {
     };
     assert_eq!(
         why(),
-        "the GM's words RN-001 points to are not found: docs/gm-rulings/part-9.md cannot be read"
+        "the GM's words RN-001 points to are not found: specs/503-x/rulings-2026-11-27/part-1.md cannot be read"
     );
     // the notes read alone, by a reader that finds no file, say the same
     let alone = words::of_notes(&notes, "RN-001", &unread).text.unwrap_err();

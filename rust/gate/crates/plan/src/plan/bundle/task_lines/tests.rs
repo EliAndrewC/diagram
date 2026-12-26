@@ -6,7 +6,7 @@ use super::super::super::tests::repo;
 use super::super::build;
 use crate::checks::scratch;
 
-const TASKS: &str = "# Tasks\n\n- [ ] T05 the well by the lane, as the pre-filter request asks (docs/gm-rulings.md)\n- [x] T050 not this one\n- [ ] T06 the sty\n";
+const TASKS: &str = "# Tasks\n\n- [ ] T05 the well by the lane, as the pre-filter request asks (F503/rulings-2026-11-30.md)\n- [x] T050 not this one\n- [ ] T06 the sty\n";
 
 fn feature() -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     let root = repo();
