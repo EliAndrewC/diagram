@@ -53,6 +53,7 @@
 //
 // The hand-in refs of the failing change are left for its repair to supersede.
 
+use std::collections::HashSet;
 use std::fmt::Write as _;
 use std::path::Path;
 
@@ -70,6 +71,7 @@ use super::take_main::TAKE_TRIES;
 use super::unfinished::{git, lines, refusals};
 use develop::develop_holds;
 use lists::lists;
+use put_back::put_back;
 use recorded::recorded;
 use untick::Untick;
 
@@ -197,17 +199,6 @@ fn is_merge(tree: &Path, sha: &str) -> Result<bool, String> {
     Ok(branches::tip(tree, &format!("{sha}^2"))?.is_some())
 }
 
-// Puts `path` in the index and the working tree as `tip` has it: checked out, or removed where `tip` lacks it.
-fn as_at(tree: &Path, tip: &str, path: &str) -> Result<(), String> {
-    let spec = format!("{tip}:{path}");
-    if git(tree, &["cat-file", "-e", &spec])?.0 == 0 {
-        must(tree, &["checkout", tip, "--", path])?;
-    } else {
-        must(tree, &["rm", "-q", "-f", "--ignore-unmatch", "--", path])?;
-    }
-    Ok(())
-}
-
 // The moves of a record file that the staged revert makes against `tip`: each the file's path at `tip` and the path the revert brings
 // it back to, at least one of the two in the record. Rename detection is asked for by name, so that a user's `diff.renames` setting
 // changes nothing.
@@ -236,13 +227,16 @@ pub fn kept(tree: &Path, tip: &str, red: &[String]) -> Result<(), String> {
     let moved = moves(tree, tip)?;
     let record = |p: &str| of_record(p) || moved.iter().any(|(a, b)| a == p || b == p);
     let staged = ["diff", "--cached", "--name-only", "--no-renames", tip];
-    for path in lines(&must(tree, &staged)?) {
-        if record(&path) && !red.contains(&path) {
-            as_at(tree, tip, &path)?;
-        }
+    let mut back = lines(&must(tree, &staged)?);
+    back.retain(|p| record(p) && !red.contains(p));
+    put_back(tree, tip, &back)?;
+    if moved.is_empty() {
+        return Ok(());
     }
+    // one listing for them all: a move of a whole folder is of a thousand files
+    let stand: HashSet<String> = lines(&must(tree, &["ls-files"])?).into_iter().collect();
     for (at, back) in &moved {
-        if lines(&must(tree, &["ls-files", "--", at, back])?).is_empty() {
+        if !stand.contains(at) && !stand.contains(back) {
             back_to(tree, tip)?;
             return Err(format!(
                 "the revert would leave the record file {at} (moved from {back}) at neither path - a moved record file is the record \
@@ -311,11 +305,13 @@ pub fn one(
             lines(&out).join(" | ")
         ));
     }
+    let (back, others): (Vec<_>, Vec<_>) = unmerged
+        .into_iter()
+        .partition(|p| of_record(p) && !red.contains(p));
+    put_back(tree, tip, &back)?;
     let mut stops = Vec::new();
-    for path in unmerged {
-        if of_record(&path) && !red.contains(&path) {
-            as_at(tree, tip, &path)?;
-        } else if !form_merged(tree, &path)? {
+    for path in others {
+        if !form_merged(tree, &path)? {
             stops.push(path);
         }
     }
@@ -404,6 +400,10 @@ fn foreign(
     };
     let own = names(&[&format!("{change}^1"), change])?;
     let by = short(change);
+    let mut stacked = Vec::new();
+    for (sha, stopped) in taken {
+        stacked.push((sha, stopped, touched(tree, sha)?));
+    }
     let mut out = Vec::new();
     for p in names(&["--cached", tip])? {
         // a list is written from the tree as it stands ([`lists`]), and is no hand-in's own work
@@ -411,8 +411,8 @@ fn foreign(
             continue;
         }
         let mut whose = Vec::new();
-        for (sha, stopped) in taken {
-            if touched(tree, sha)?.contains(&p) {
+        for (sha, stopped, theirs) in &stacked {
+            if theirs.contains(&p) {
                 whose.push(format!(
                     "of {} - stacked where a revert stopped on {} -",
                     short(sha),
@@ -919,6 +919,7 @@ fn between() {}
 
 mod develop;
 mod lists;
+mod put_back;
 mod recorded;
 mod untick;
 

@@ -70,3 +70,17 @@
     because `develop` held the change and 7 because the revert reached too far; 3 reverts not made; no snapshot held red for a lane's revert
     of what `develop` holds, against 46 lines of it to 2026-12-16.
 - **Reopens**: a rule of how a red change is taken out found in the code that this card does not hold.
+
+## The record put back in one pass (2026-12-26, S1964)
+
+- **Weighed**: two git calls for each record file, or one listing, one write of the index and one writing of the files for them all.
+- **Rejected**: two calls a file: each writes the whole index, 0.83 s a file, and the revert of a change of 4,244 files was unfinished after
+  12 minutes when it met a lock (check-4180).
+- **Rejected**: `git restore` with a list of paths: it refuses a file left unmerged that the tip lacks.
+- **Weighed**: a taken `index.lock` ending the ejection, or waited for.
+- **Rejected**: ending it: the promotion runner stopped with it, and the lock was another git command's, gone a moment later.
+- **Taken**: `record_stays` unchanged, its files put back in one pass; the wait is `docs/process/audits/ref-lock-wait.md`'s.
+- **Measurements**: that change's revert replayed in a scratch clone (2026-12-26): the old way 50.1 s for 60 files at a load of
+  32; the new 1.0 and 1.3 s for all of them at a load of 50, unoptimized. The reverts themselves took 28.0 s. Not timed in the optimized
+  program: the decisions' lists written after it.
+- **Reopens**: an ejection that takes more than a minute (a GUESS), or one stopped by a lock.

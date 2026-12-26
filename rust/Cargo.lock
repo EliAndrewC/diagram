@@ -1038,6 +1038,7 @@ dependencies = [
  "l7r_gate_task_base",
  "l7r_gate_task_brief",
  "l7r_gate_task_tree",
+ "l7r_held_git",
  "l7r_lane",
  "l7r_lane_facts",
  "l7r_os",

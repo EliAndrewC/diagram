@@ -21,6 +21,8 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use super::index_lock::past_lock;
+
 // How many paths a refusal names.
 const SHOWN: usize = 6;
 
@@ -164,19 +166,16 @@ pub fn git_apart(root: &Path, args: &[&str]) -> Result<(i32, String, String), St
             all.push(args.iter().map(|s| (*s).to_owned()).collect());
         }
     });
-    // a start that failed for a passing reason is made again
-    let out = l7r_gate_core::spawn::output(
-        Command::new(program(args.first().copied().unwrap_or_default()))
-            .arg("-C")
-            .arg(root)
-            .args(args),
-    )
-    .map_err(|e| format!("git: {e}"))?;
-    Ok((
-        out.status.code().unwrap_or(-1),
-        String::from_utf8_lossy(&out.stdout).into_owned(),
-        String::from_utf8_lossy(&out.stderr).into_owned(),
-    ))
+    past_lock(|| {
+        // a start that failed for a passing reason is made again
+        l7r_gate_core::spawn::output(
+            Command::new(program(args.first().copied().unwrap_or_default()))
+                .arg("-C")
+                .arg(root)
+                .args(args),
+        )
+        .map_err(|e| format!("git: {e}"))
+    })
 }
 
 // What `git merge-tree` made of two commits.

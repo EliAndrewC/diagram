@@ -59,3 +59,47 @@ fn a_task_s_later_commits_ejected_with_its_hand_in_are_laid_back_by_its_one_repa
     }
     assert_eq!(git(&lane, &["write-tree"]), whole);
 }
+
+// A task that moved a folder of the record, and changed code with it, is ejected: the code goes, and each file of the folder stays where the
+// task put it, however many they are.
+#[test]
+fn the_folder_of_the_record_a_task_moved_stays_moved_when_the_task_is_ejected() {
+    use l7r_gate_core::ci::fixtures::put;
+
+    let w = World::new("flow-eject-moved-record");
+    let lane = w.lane();
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    let commit = |subject: &str| {
+        git(&lane, &["add", "-A"]);
+        git(&lane, &["commit", "-qm", subject]);
+        let sha = git(&lane, &["rev-parse", "HEAD"]);
+        git(&w.root, &["update-ref", STAGING, &sha]);
+        sha
+    };
+    let old = |n: usize| format!("specs/open/features/900-flow/old/{n}.md");
+    let new = |n: usize| format!("specs/open/features/900-flow/new/{n}.md");
+    for n in 0..12 {
+        put(&lane, &old(n), &format!("record {n}\nof the flow\n"));
+    }
+    commit("900 T02: the record");
+    std::fs::create_dir_all(lane.join("specs/open/features/900-flow/new")).unwrap();
+    for n in 0..12 {
+        std::fs::rename(lane.join(old(n)), lane.join(new(n))).unwrap();
+    }
+    put(&lane, WORK, "red\n");
+    let change = commit("900 T01: moved");
+    let e = Ejection {
+        branch: STAGING.to_owned(),
+        change: change.clone(),
+        feature: "900-flow".to_owned(),
+        tasks: vec!["T01".to_owned()],
+        snapshot: change.clone(),
+        batch: "check-4180".to_owned(),
+        why: "red".to_owned(),
+        units: vec!["rust-changed".to_owned()],
+        ..Ejection::default()
+    };
+    eject(&lane, "2026-12-26T14:42:48Z", &e).unwrap();
+    let changed = ["diff", "--name-only", &change, STAGING];
+    assert_eq!(git(&w.root, &changed), WORK);
+}

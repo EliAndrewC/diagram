@@ -46,6 +46,10 @@
       "citation": "// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/put_back.rs",
+      "citation": "// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.record_stays"
+    },
+    {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/rests.rs",
       "citation": "// PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.built_on_leaves_too"
     },
@@ -81,13 +85,16 @@
     "docs/records/review-ledger/2026-12-146.md",
     "rust/gate/crates/land_carry/src/eject_revert.rs",
     "rust/gate/crates/land_carry/src/eject_revert/develop.rs",
+    "rust/gate/crates/land_carry/src/eject_revert/put_back.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/carry_back.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/comment_form.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/develop_holds.rs",
+    "rust/gate/crates/land_carry/src/eject_revert/tests/e2e.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/foreign.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/lists.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/moved.rs",
+    "rust/gate/crates/land_carry/src/eject_revert/tests/put_back.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/settled.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/task_branch.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/out/rests.rs",
@@ -97,6 +104,14 @@
     "rust/gate/crates/lane_snapshot/src/run/snapshot/red/candidate.rs"
   ],
   "names": [
+    {
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
+      "name": "docs/process/audits/ref-lock-wait.md"
+    },
+    {
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
+      "name": "S1964"
+    },
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
       "name": "461 T136"
@@ -178,6 +193,10 @@
       "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/e2e.rs"
     },
     {
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
+      "name": "S1964"
+    },
+    {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/measurements/2026-11-28/461-t126-three-branches/results.md",
       "name": "rust/gate/crates/rustc/src/rustc/slot.rs"
     },
@@ -220,6 +239,10 @@
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/put_back.rs",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.record_stays"
+    },
+    {
       "file": "rust/gate/crates/land_carry/src/eject_revert/tests.rs",
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert"
     },
@@ -256,6 +279,10 @@
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/tests/e2e.rs",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.record_stays"
+    },
+    {
       "file": "rust/gate/crates/land_carry/src/eject_revert/tests/foreign.rs",
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead"
     },
@@ -269,6 +296,14 @@
     },
     {
       "file": "rust/gate/crates/land_carry/src/eject_revert/tests/moved.rs",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.record_stays"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/tests/put_back.rs",
+      "rule": "RED_CHANGE_TAKEN_OFF_STAGING.ejected_by_revert"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/tests/put_back.rs",
       "rule": "RED_CHANGE_TAKEN_OFF_STAGING.record_stays"
     },
     {

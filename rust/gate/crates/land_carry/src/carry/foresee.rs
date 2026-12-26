@@ -23,7 +23,7 @@ use l7r_gate_claims::claims::process::{NEW_LAYOUT, OLD_LAYOUT};
 use l7r_gate_core::spawn;
 
 use super::super::unfinished::{git_apart, lines, merge_tree};
-use super::super::{common_dir, io};
+use super::super::{common_dir, index_lock::past_lock, io};
 use super::keyed::NO_KEYED;
 pub use super::ledger::unions;
 use super::ledger::NO_UNION;
@@ -160,14 +160,16 @@ pub fn under(paths: &HashSet<&str>, path: &str) -> bool {
 }
 
 // `git args` in `tree`, `text` on its input.
-fn fed(tree: &Path, args: &[&str], text: &str) -> Result<(), String> {
-    let mut set = Command::new("git");
-    set.arg("-C").arg(tree).args(args);
-    let done = spawn::fed_bytes(&mut set, text.as_bytes().to_vec()).map_err(io)?;
-    if done.status.success() {
+pub(in super::super) fn fed(tree: &Path, args: &[&str], text: &str) -> Result<(), String> {
+    let (rc, _, err) = past_lock(|| {
+        let mut set = Command::new("git");
+        set.arg("-C").arg(tree).args(args);
+        spawn::fed_bytes(&mut set, text.as_bytes().to_vec()).map_err(io)
+    })?;
+    if rc == 0 {
         return Ok(());
     }
-    let why = lines(&String::from_utf8_lossy(&done.stderr)).join(" | ");
+    let why = lines(&err).join(" | ");
     Err(format!("git {} refused: {why}", args[0]))
 }
 

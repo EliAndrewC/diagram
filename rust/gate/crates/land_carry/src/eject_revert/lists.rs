@@ -11,8 +11,11 @@ use super::must;
 // and `check process-idents` refuses it until another change touches that decision.
 // PROCESS: DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone
 pub(super) fn lists(tree: &Path, tip: &str) -> Result<(), String> {
-    for path in refresh_since(tree, tip)? {
-        must(tree, &["add", "--", &path])?;
+    let paths = refresh_since(tree, tip)?;
+    if !paths.is_empty() {
+        let mut add = vec!["add", "--"];
+        add.extend(paths.iter().map(String::as_str));
+        must(tree, &add)?;
     }
     Ok(())
 }

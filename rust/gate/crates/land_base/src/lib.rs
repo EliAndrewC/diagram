@@ -3,6 +3,7 @@
 pub mod backup;
 pub mod branches;
 pub mod ended_fixup;
+pub mod index_lock;
 pub mod lay;
 pub mod scratch_tree;
 pub mod taken_ids;

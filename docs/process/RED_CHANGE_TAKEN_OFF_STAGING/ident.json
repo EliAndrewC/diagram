@@ -4,6 +4,23 @@
   "values": [],
   "triggers": [
     {
+      "kind": "looks",
+      "task": "S1964",
+      "rule": "record_stays",
+      "figures": {
+        "works": {
+          "by_hand": "the session: in lane.jsonl, the longest time from a red's recheck or attribute line to its revert line, under 60 s, beside the number of files that change touched"
+        },
+        "unbroken": {
+          "by_hand": "the session: stop lines in lane.jsonl of an ejection that failed, none",
+          "ongoing": true
+        },
+        "used": {
+          "by_hand": "the session: revert lines in lane.jsonl, one or more"
+        }
+      }
+    },
+    {
       "kind": "event",
       "case": "a snapshot held red for a lane's revert of what develop holds, or a batch cargo refuses for a directory only a held change made"
     }

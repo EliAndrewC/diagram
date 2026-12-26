@@ -158,6 +158,8 @@ impl Repo {
             let (what, path) = row.split_once('\t').unwrap();
             // the id is the last word: `ls-tree` writes the kind between
             let (mode, id) = what.rsplit_once(' ').unwrap();
+            // a path set or taken out is unmerged no more
+            self.stages.remove(path);
             if mode == "0" {
                 self.index.remove(path);
             } else {
