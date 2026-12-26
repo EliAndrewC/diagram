@@ -258,7 +258,7 @@ fn a_changed_parser_drops_the_index_and_another_process_s_commits_are_read_from_
     };
     let missing: fn(&History) -> Option<String> = |h| h.block("## T01 a", "1");
     assert_eq!(on_thread(&plan, missing), (None, (5, 5)));
-    let file = root.join(".git/plan-index/specs%2F1-x%2Fplan.md.idx");
+    let file = super::index::own(&root.join(".git/plan-index/specs%2F1-x%2Fplan.md.idx"));
     let text = std::fs::read_to_string(&file).unwrap();
     let sha = digest(newest.as_bytes());
     std::fs::write(&file, text.replace(&sha, &"0".repeat(64))).unwrap();
@@ -334,7 +334,7 @@ fn an_index_stamped_by_other_digest_code_is_read_again_from_git() {
     };
     assert_eq!(missing(plan.clone()), (None, (4, 4)));
     assert_eq!(missing(plan.clone()), (None, (1, 1)));
-    let file = root.join(".git/plan-index/specs%2F1-x%2Fplan.md.idx");
+    let file = super::index::own(&root.join(".git/plan-index/specs%2F1-x%2Fplan.md.idx"));
     let text = std::fs::read_to_string(&file).unwrap();
     let stamp = super::super::sections::digests::stamp();
     std::fs::write(&file, text.replacen(&stamp, &"0".repeat(64), 1)).unwrap();
@@ -342,7 +342,17 @@ fn an_index_stamped_by_other_digest_code_is_read_again_from_git() {
     assert!(std::fs::read_to_string(&file)
         .unwrap()
         .starts_with(&format!("l7r plan-index 2 {stamp}\n")));
-    assert_eq!(missing(plan), (None, (1, 1)));
+    assert_eq!(missing(plan.clone()), (None, (1, 1)));
+    // a build of another digest code writes its index in a file of its own: this one's still answers, and leaves the other's be
+    let theirs = root.join(".git/plan-index/specs%2F1-x%2Fplan.md.000000000000.idx");
+    std::fs::write(&theirs, "theirs").unwrap();
+    committed(
+        &root,
+        "specs/1-x/plan.md",
+        &["## A\n\nversion 4\n".to_owned()],
+    );
+    assert_eq!(missing(plan), (None, (2, 2)));
+    assert_eq!(std::fs::read_to_string(&theirs).unwrap(), "theirs");
 }
 
 // A section's kept text is judged by the section digest, a block's by the block digest (`kept_text`).

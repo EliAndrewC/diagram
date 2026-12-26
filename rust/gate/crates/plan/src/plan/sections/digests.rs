@@ -8,6 +8,9 @@
 // names to reaching only std, `fancy_regex` (its version and its dependencies' pinned by `Cargo.lock`, hashed) and the other files
 // it names.
 //
+// OF `Cargo.lock` ONLY `fancy_regex`'S PACKAGES ARE HASHED ([`pinned`]): the lock is the whole workspace's and some seven commits a day
+// change it, for crates no digest reaches. Hashed whole, each such commit made every index on disk unreadable to the builds after it.
+//
 // The stamp is not the binary's build id, because the index lives in the common git directory, which the clone and every pool tree
 // share, and each tree's `l7r-gate` binary differs from the next: every rebuild and every switch between trees would drop the
 // others' index and spend seconds on writing it again. Stamped by this code, only an edit of it does.
@@ -42,7 +45,7 @@ pub(crate) const SOURCES: [(&str, &str); 5] = [
     ),
 ];
 
-// The hash of the code that computes a digest ([`SOURCES`]) and of the Unicode version its `char` methods read: an index stamped
+// The hash of the code that computes a digest ([`SOURCES`], the lock by its [`pinned`] packages) and of the Unicode version its `char` methods read: an index stamped
 // with another was written by another parser.
 pub(crate) fn stamp() -> String {
     static STAMP: LazyLock<String> = LazyLock::new(|| stamp_of(&SOURCES, char::UNICODE_VERSION));
@@ -52,10 +55,34 @@ pub(crate) fn stamp() -> String {
 pub(crate) fn stamp_of(sources: &[(&str, &str)], unicode: (u8, u8, u8)) -> String {
     let mut all = format!("unicode {unicode:?}\n").into_bytes();
     for (path, text) in sources {
+        let used = path.ends_with("Cargo.lock").then(|| pinned(text));
+        let text = used.as_deref().unwrap_or(text);
         all.extend(format!("{path} {}\n", text.len()).into_bytes());
         all.extend(text.as_bytes());
     }
     sha256::hex(&all)
+}
+
+// The packages of `lock` that `fancy_regex` is built of: its own entry and that of each package it depends on, however far down.
+fn pinned(lock: &str) -> String {
+    let mut names = vec!["fancy-regex"];
+    let mut out = String::new();
+    let mut next = 0;
+    while let Some(name) = names.get(next) {
+        let own = format!("\nname = \"{name}\"\n");
+        for package in lock.split("[[package]]").filter(|p| p.contains(&own)) {
+            out.push_str(package);
+            // a dependency's line is ` "<name>",`, or ` "<name> <version>",` where the lock holds two versions of it
+            for dependency in package.lines().filter_map(|l| l.strip_prefix(" \"")) {
+                let name = dependency.split(['"', ' ']).next().unwrap_or_default();
+                if !names.contains(&name) {
+                    names.push(name);
+                }
+            }
+        }
+        next += 1;
+    }
+    out
 }
 
 // The line `make plan-archive` leaves where finished sections were: left out of every block's digest, so that archiving a section

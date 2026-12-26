@@ -6,7 +6,7 @@
 // call fails `the_digests_reach_nothing_outside_their_hashed_sources` until its file is named in `SOURCES`. No rule asks about code
 // handed in, as the views cache's test does (`rustc/kept/code/tests/reach.rs`), since the one way in, `of`, takes a text alone.
 
-use super::{block_digest, digest, of, stamp, stamp_of, strip_archive, SOURCES};
+use super::{block_digest, digest, of, pinned, stamp, stamp_of, strip_archive, SOURCES};
 use l7r_text::regex::build;
 
 const STD_MACROS: [&str; 12] = [
@@ -384,6 +384,41 @@ fn the_stamp_moves_with_every_hashed_source_and_the_unicode_version() {
         stamp_of(&[("a.rs", "fn a() {}f"), ("b.rs", "n b() {}")], (16, 0, 0))
     );
     assert_eq!(stamp(), stamp_of(&SOURCES, char::UNICODE_VERSION));
+}
+
+// A lock's change to a package the digests do not use leaves the stamp, so the index on disk outlives it; one to `fancy_regex` or to
+// anything under it moves it.
+#[test]
+fn the_stamp_moves_with_the_lock_s_packages_the_digests_use_alone() {
+    let package = |name: &str, version: &str, deps: &str| {
+        format!("[[package]]\nname = \"{name}\"\nversion = \"{version}\"\ndependencies = [\n{deps}]\n\n")
+    };
+    let lock = |other: &str, deep: &str| {
+        package("l7r_plan", other, " \"fancy-regex\",\n")
+            + &package(
+                "fancy-regex",
+                "0.14.0",
+                " \"bit-set 0.8.0\",\n \"memchr\",\n",
+            )
+            + &package("bit-set", "0.8.0", " \"memchr\",\n")
+            + &package("memchr", deep, "")
+    };
+    let stamped = |lock: &str| stamp_of(&[("rust/Cargo.lock", lock)], (16, 0, 0));
+    let base = stamped(&lock("1", "1"));
+    assert_eq!(base, stamped(&(lock("2", "1") + &package("new", "1", ""))));
+    assert_ne!(base, stamped(&lock("1", "2")));
+    // the real lock's: every package of the regex engine, none of the workspace's own
+    let real = pinned(SOURCES[4].1);
+    for name in [
+        "fancy-regex",
+        "bit-set",
+        "regex-automata",
+        "regex-syntax",
+        "memchr",
+    ] {
+        assert!(real.contains(&format!("\nname = \"{name}\"\n")), "{name}");
+    }
+    assert!(!real.contains("name = \"l7r"));
 }
 
 // A plan's digests: each block's with its archive lines out, each task section's whole.

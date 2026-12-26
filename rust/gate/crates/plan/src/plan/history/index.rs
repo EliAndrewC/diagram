@@ -11,10 +11,14 @@
 // - A version that could not be read (a failed or truncated `cat-file`, a commit where the path is gone) is never written, so a
 //   passing failure is not kept.
 // - A parser that digests differently is caught by the file's header, which carries the stamp of the code that computes a digest
-//   (`sections/digests.rs`: the hash of that file and of the files it compiles in, `Cargo.lock` among them; its test holds it to
-//   reaching nothing else). A file another digest code wrote is read as nothing, never merged: pool trees share the git directory.
+//   (`sections/digests.rs`: the hash of that file and of the files it compiles in, with the packages of `Cargo.lock` it uses; its
+//   test holds it to reaching nothing else). A file another digest code wrote is read as nothing, never merged: pool trees share the git directory.
 //   Each load also re-parses one commit the file covers (the canary) and drops the file on any difference, which samples what the
 //   stamp does not name: the toolchain, a dependency's features.
+//
+// EACH DIGEST CODE HAS A FILE OF ITS OWN ([`own`]), named by its stamp. Pool trees stand at different commits, so two digest codes are
+// in use at once whenever that code changes; sharing one file, each would read the other's as nothing, index every version again and
+// write over it, by turns. The file of a code no longer in use is dropped ([`drop_unused`]).
 //
 // WRITTEN by the reader, through a temporary file and a rename, after merging what is on disk then: of two processes racing, the
 // loser's additions are lost at most and indexed again, and no answer is ever wrong.
@@ -61,10 +65,19 @@ pub(super) struct Index {
     pub(super) dirty: bool,
 }
 
-// The file of the index of `rel` (plan.md's path in the repository) in the common git directory `git_dir`.
+// The name of the index of `rel` (plan.md's path in the repository) in the common git directory `git_dir`: what the list of versions
+// and the kept texts, which no digest code changes, are named by, and [`own`] with its stamp.
 pub(super) fn file(git_dir: &Path, rel: &str) -> PathBuf {
     let name = rel.replace('%', "%25").replace('/', "%2F");
     git_dir.join(DIR).join(format!("{name}.idx"))
+}
+
+// The file the index named `file` is kept in by this build's digest code.
+pub(super) fn own(file: &Path) -> PathBuf {
+    file.with_extension(format!(
+        "{}.idx",
+        &super::super::sections::digests::stamp()[..12]
+    ))
 }
 
 impl Index {
@@ -246,9 +259,9 @@ fn unruns(runs: &str, count: usize) -> Option<Vec<u32>> {
     Some(ids)
 }
 
-// The index on disk at `path`; an empty one where none is, or none readable.
-pub(super) fn read(path: &Path) -> Index {
-    std::fs::read_to_string(path)
+// The index on disk named `file`; an empty one where none is, or none readable.
+pub(super) fn read(file: &Path) -> Index {
+    std::fs::read_to_string(own(file))
         .ok()
         .and_then(|text| Index::decode(&text))
         .unwrap_or_default()
@@ -313,12 +326,38 @@ fn prune(dir: &Path, kept: &Path, cap: u64) {
     }
 }
 
-// Write `index` at `path` merged with `on_disk`, what the file holds now, which the caller has checked by its canary; through a
+// Write `index`, named `file`, merged with `on_disk`, what the file holds now, which the caller has checked by its canary; through a
 // temporary file and a rename, and a failure to write leaves the index incomplete.
-pub(super) fn save(path: &Path, index: &mut Index, on_disk: Index) {
+pub(super) fn save(file: &Path, index: &mut Index, on_disk: Index) {
     index.absorb(on_disk);
     index.dirty = false;
-    put(path, &index.encode());
+    let path = own(file);
+    put(&path, &index.encode());
+    drop_unused(file, &path);
+}
+
+// How long another digest code's index is kept after it was last written: a GUESS knob. A pool tree is behind by hours, seldom a day;
+// one dropped too soon costs its reader one indexing.
+// PROCESS: GUESS
+const UNUSED: std::time::Duration = std::time::Duration::from_secs(3 * 86_400);
+
+// Drop each other index of the plan named `file`, `mine` apart, that was last written longer ago than [`UNUSED`].
+fn drop_unused(file: &Path, mine: &Path) {
+    let plan = format!(
+        "{}.",
+        file.file_stem().unwrap_or_default().to_string_lossy()
+    );
+    let all = std::fs::read_dir(file.parent().unwrap_or(file));
+    for other in all.into_iter().flatten().flatten() {
+        let name = other.file_name().to_string_lossy().into_owned();
+        let written = other.metadata().and_then(|m| m.modified()).ok();
+        let unused = written
+            .and_then(|w| w.elapsed().ok())
+            .is_some_and(|age| age > UNUSED);
+        if unused && other.path() != mine && name.starts_with(&plan) && name.ends_with(".idx") {
+            let _ = std::fs::remove_file(other.path());
+        }
+    }
 }
 
 // Write `contents` at `path` through a temporary file and a rename; a failure writes nothing.

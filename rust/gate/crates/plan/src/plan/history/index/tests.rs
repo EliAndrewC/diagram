@@ -1,7 +1,9 @@
 // The digest index's file: what it writes it reads back, anything else it reads as nothing, and a save keeps what is on disk.
 
 use super::super::Version;
-use super::{entries, file, header, header_of, keep_text, read, runs, save, unruns, Index, HEADER};
+use super::{
+    entries, file, header, header_of, keep_text, own, read, runs, save, unruns, Index, HEADER,
+};
 use crate::checks::scratch;
 use crate::plan::sections::digests::{stamp, stamp_of, SOURCES};
 
@@ -81,7 +83,7 @@ fn anything_but_what_it_writes_is_read_as_nothing() {
     );
     let dir = scratch("plan-index-read");
     assert_eq!(read(&dir.join("none.idx")), Index::default());
-    std::fs::write(dir.join("bad.idx"), "garbage").unwrap();
+    std::fs::write(own(&dir.join("bad.idx")), "garbage").unwrap();
     assert_eq!(read(&dir.join("bad.idx")), Index::default());
 }
 
@@ -103,7 +105,7 @@ fn a_save_keeps_what_another_process_wrote_and_a_failed_write_leaves_nothing() {
     assert_eq!(back.entries_of(0), entries(&version(ONE)));
     // a rename onto a directory fails: the temporary file is removed and the directory kept
     let blocked = dir.join("plan-index/blocked.idx");
-    std::fs::create_dir_all(blocked.join("x")).unwrap();
+    std::fs::create_dir_all(own(&blocked).join("x")).unwrap();
     save(&blocked, &mut two(), Index::default());
     let left: Vec<_> = std::fs::read_dir(dir.join("plan-index"))
         .unwrap()
@@ -145,6 +147,37 @@ fn names(dir: &std::path::Path) -> Vec<String> {
         .collect();
     left.sort();
     left
+}
+
+// A save drops the plan's indexes that other digest codes left more than three days ago, and no newer one, no other plan's and not
+// the list of versions beside them.
+#[test]
+fn a_save_drops_the_indexes_of_digest_codes_no_longer_in_use() {
+    let dir = scratch("plan-index-unused");
+    let path = dir.join("plan.md.idx");
+    for (name, days) in [
+        ("plan.md.idx", 4),
+        ("plan.md.aaa.idx", 4),
+        ("plan.md.bbb.idx", 2),
+        ("plan.md.revs", 4),
+        ("other.md.aaa.idx", 4),
+    ] {
+        aged(&dir.join(name), 1, days);
+    }
+    save(&path, &mut two(), Index::default());
+    let mine = own(&path)
+        .file_name()
+        .unwrap()
+        .to_string_lossy()
+        .into_owned();
+    let mut left = vec![
+        "other.md.aaa.idx".to_owned(),
+        "plan.md.bbb.idx".to_owned(),
+        "plan.md.revs".to_owned(),
+        mine,
+    ];
+    left.sort();
+    assert_eq!(names(&dir), left);
 }
 
 // Writing a text prunes the texts' directory to its cap, least recently used first, never the text just written; the same text kept
