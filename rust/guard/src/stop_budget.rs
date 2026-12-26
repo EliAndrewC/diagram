@@ -1,8 +1,11 @@
-// The Stop's guards together under the one-second budget: every guard that decides a `Stop`, run as the hook runs them, in one process
-// of their own, so that each pattern's first build and each read from nothing is paid as a turn end pays it. They run over a
-// coordinator's world in small: a transcript of some 11 MB whose GM message is at its start (the backward readers walk all of it), a
-// cron pending (wakeup-hooks reads what the transcript gained), and a clone with a kept question, an open batch on its lane and a
-// starter of its watchdog alive.
+// The Stop's guards together under the one-second budget: the guard as it is shipped, `l7r-guard Stop`, run as the hook runs it, so that
+// each pattern's first build and each read from nothing is paid as a turn end pays it. It decides over a coordinator's world in small: a
+// transcript of some 11 MB whose GM message is at its start (the backward readers walk all of it), a cron pending (wakeup-hooks reads
+// what the transcript gained), and a clone with a kept question, an open batch on its lane and a starter of its watchdog alive.
+//
+// The guard asked is the tools' kept build, the one the hooks run, or the one `GUARD` names, so a change is asked of a guard built from it.
+// Never this test's own binary: the budget is a claim of the shipped build, and asking a test build held the guard's crates optimized in
+// every builder's compile (S1906).
 //
 // The run is held under `timing::STOP_BUDGET_SECS` by its CPU seconds and its seconds spent not computing (a sleep, a lock, a child
 // process) together, so that a wait fails it as a heavy read does: a bar on the CPU alone would let a sleeping guard through, and a bar
@@ -15,12 +18,8 @@ use std::process::Command;
 use serde_json::{json, Value};
 
 use l7r_hooks::protocol::timing::STOP_BUDGET_SECS;
-use l7r_hooks::protocol::{run, Event};
 
-// The variable naming the fixture's input file a child run decides.
-const CHILD: &str = "L7R_STOP_BUDGET_INPUT";
-
-// The process's CPU seconds so far, user and system, from `/proc/self/stat` (clock ticks of 1/100 s).
+// The CPU seconds, user and system, of the children this process has waited on, and of theirs, from `/proc/self/stat` (clock ticks of 1/100 s).
 fn cpu() -> f64 {
     let stat = std::fs::read_to_string("/proc/self/stat").unwrap_or_default();
     let after = stat.rsplit(')').next().unwrap_or("");
@@ -31,7 +30,7 @@ fn cpu() -> f64 {
             .and_then(|f| f.parse::<f64>().ok())
             .unwrap_or(0.0)
     };
-    (tick(11) + tick(12)) / 100.0
+    (tick(13) + tick(14)) / 100.0
 }
 
 // The coordinator's world in small, under `dir`: the clone `c` (its `.git`, a spec's kept question) and the transcript `t.jsonl`.
@@ -72,60 +71,48 @@ fn world(dir: &Path) -> (PathBuf, PathBuf) {
     (clone, transcript)
 }
 
-// One child run: the Stop decided by every guard, its CPU seconds printed.
-fn child(input: &Path) {
-    let input: Value = serde_json::from_str(&std::fs::read_to_string(input).unwrap()).unwrap();
-    let mut event = Event {
-        name: "Stop".to_owned(),
-        input,
-    };
-    let (began, at) = (cpu(), std::time::Instant::now());
-    let _ = run(&mut event, &crate::guards());
-    let (used, wall) = (cpu() - began, at.elapsed().as_secs_f64());
-    println!("T648 cpu {used:.3} wait {:.3}", (wall - used).max(0.0));
+// The guard asked: `GUARD`'s, else the tools' kept one (`scripts/hooks/lib/tool-source.sh`).
+fn shipped() -> PathBuf {
+    let set = |name: &str| std::env::var_os(name).map(PathBuf::from);
+    let tools =
+        || set("L7R_TOOLS_DIR").unwrap_or_else(|| set("HOME").unwrap().join(".cache/l7r-tools"));
+    set("GUARD").unwrap_or_else(|| tools().join("good/l7r-guard"))
 }
 
-// This test run again as a process of its own on `input`, its printed CPU and waiting seconds read.
-fn spawn(input: &Path, clone: &Path, log: &Path) -> (f64, f64) {
-    let out = Command::new(std::env::current_exe().unwrap())
-        .args([
-            "--exact",
-            "stop_budget::the_stop_s_guards_together_take_under_the_budget",
-            "--include-ignored",
-            "--nocapture",
-        ])
+// One Stop of the guard on `input`, its logs and state kept in `log`: its CPU seconds and its seconds waiting. It must have ended as a
+// hook does (0, or 2 for a block) and left the row `(all)` of its guards' seconds, or no guard decided and the figures say nothing.
+fn stop(input: &Path, clone: &Path, log: &Path) -> (f64, f64) {
+    let rows = log.join("stop-timing.tsv");
+    let _ = std::fs::remove_file(&rows);
+    let (began, at) = (cpu(), std::time::Instant::now());
+    let out = Command::new(shipped())
+        .arg("Stop")
+        .stdin(std::fs::File::open(input).unwrap())
         .current_dir(clone)
-        .env(CHILD, input)
+        .env("HOME", log)
         .env("GUARD_LOG_DIR", log)
+        .env("L7R_EVENTS_DIR", log)
+        .env("MEASURE_STATE_DIR", log)
+        .env("L7R_SELF_CHECK", "1")
         .env("POOL_IDLE_ROOT", clone)
         .env("POOL_IDLE_PROC", log.with_file_name("proc"))
         .env_remove(l7r_lane_facts::agent::ENV)
         .env_remove("L7R_MESSAGE_CORPUS")
         .output()
         .unwrap();
-    let text = String::from_utf8_lossy(&out.stdout);
-    let line = text.lines().find_map(|l| l.strip_prefix("T648 cpu "));
-    let mut figures = line
-        .unwrap_or("")
-        .split(" wait ")
-        .map(|s| s.trim().parse().unwrap_or(f64::MAX));
-    (
-        figures.next().unwrap_or(f64::MAX),
-        figures.next().unwrap_or(f64::MAX),
-    )
+    let (used, wall) = (cpu() - began, at.elapsed().as_secs_f64());
+    assert!(matches!(out.status.code(), Some(0 | 2)), "{out:?}");
+    let rows = std::fs::read_to_string(rows).unwrap_or_default();
+    assert!(rows.contains("\t(all)\t"), "no guard decided: {rows}");
+    (used, (wall - used).max(0.0))
 }
 
-// The Stop's guards together, a process of their own, after a first Stop of the same session (what wakeup-hooks keeps of the
-// transcript is a turn end's normal state), take under the budget's seconds, computing and waiting together. It is ignored in the plain
-// run because a debug build on a loaded machine takes several times what a live Stop does, and a red there stops every promotion.
+// The shipped guard's Stop, after a first Stop of the same session (what wakeup-hooks keeps of the transcript is a turn end's normal
+// state), takes under the budget's seconds, computing and waiting together. It is ignored in the plain run because a loaded machine lengthens it past the bar, and a red there stops every promotion.
 // Asserts STOP_HOOKS_TIME_BUDGET.stop_under_a_second.
 #[test]
 #[ignore = "477 T711: a load-sensitive time bar, kept off the tier's path"]
 fn the_stop_s_guards_together_take_under_the_budget() {
-    if let Some(input) = std::env::var_os(CHILD) {
-        child(Path::new(&input));
-        return;
-    }
     let dir = l7r_os::tempdir::TempDir::new("guard-stop-budget");
     let (clone, transcript) = world(dir.path());
     let input = json!({"hook_event_name": "Stop", "session_id": "budget", "transcript_path": transcript, "cwd": clone,
@@ -134,8 +121,10 @@ fn the_stop_s_guards_together_take_under_the_budget() {
     let path = dir.join("input.json");
     std::fs::write(&path, input.to_string()).unwrap();
     let log = dir.join("log");
-    let _ = spawn(&path, &clone, &log);
-    let (took, waited) = spawn(&path, &clone, &log);
+    std::fs::create_dir_all(&log).unwrap();
+    let _ = stop(&path, &clone, &log);
+    let (took, waited) = stop(&path, &clone, &log);
     let said = format!("{:.3} s: {took:.3} CPU, {waited:.3} waiting", took + waited);
+    println!("the Stop's guards: {said}");
     assert!(took + waited < STOP_BUDGET_SECS, "{said}");
 }

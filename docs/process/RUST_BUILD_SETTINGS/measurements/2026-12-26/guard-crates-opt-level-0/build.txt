@@ -1,0 +1,19 @@
+== o2 load 38.13 44.77 46.81
+libraries wall 673.944 user 540.768 sys 27.795
+run_state wall 155.613 user 141.827 sys 3.313
+upkeep wall 145.012 user 132.810 sys 3.698
+session wall 124.783 user 110.340 sys 3.539
+builders wall 228.351 user 192.755 sys 6.258
+questions wall 168.183 user 142.619 sys 5.236
+tree_rules wall 119.722 user 94.436 sys 3.683
+. wall 408.299 user 369.766 sys 12.914
+== o0 load 28.85 31.77 37.84
+libraries wall 100.752 user 67.896 sys 8.190
+run_state wall 49.358 user 31.937 sys 3.469
+upkeep wall 15.312 user 11.674 sys 1.402
+session wall 10.923 user 5.052 sys 1.088
+builders wall 41.241 user 33.626 sys 4.112
+questions wall 12.310 user 9.456 sys 1.461
+tree_rules wall 25.481 user 22.014 sys 2.984
+. wall 83.225 user 56.067 sys 7.864
+DONE load 45.32 35.89 37.88

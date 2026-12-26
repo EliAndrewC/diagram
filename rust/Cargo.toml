@@ -155,30 +155,7 @@ opt-level = 2
 [profile.dev.package.l7r_mode_a]
 opt-level = 2
 
-# THE GUARD KEPT OPTIMIZED (477 T691 repair r595): `stop_budget.rs` holds the Stop's guards, run in its test binary, under the
-# hook's one-second budget, a claim of the shipped `tool` build; at 0 they took 1.6-4.0 s (the correctness tier's check-2998, a
-# rerun 1.588 s), at 2 under the budget as before T691.
-[profile.dev.package.l7r_guard]
-opt-level = 2
-
-# its families (494 T41, 501 T46, 501 T94): the Stop's guards are their code. `l7r_guard_command_rules` holds none and is at 0 (S1594).
-[profile.dev.package.l7r_guard_run_state]
-opt-level = 2
-
-[profile.dev.package.l7r_guard_upkeep]
-opt-level = 2
-
-[profile.dev.package.l7r_guard_session]
-opt-level = 2
-
-[profile.dev.package.l7r_guard_builders]
-opt-level = 2
-
-[profile.dev.package.l7r_guard_questions]
-opt-level = 2
-
-[profile.dev.package.l7r_guard_tree_rules]
-opt-level = 2
+# The guard's crates are at 0 as well (S1594, S1906): do not raise one for a time bar, which `stop_budget.rs` asks of the shipped guard.
 
 # PROCESS: RUST_BUILD_SETTINGS.tools_incremental
 # THE TOOLS BUILD INCREMENTALLY (feature 449 T95, the GM 2026-11-11, `request.md` "the Rust tooling's efficiency"): `l7r-gate`, `l7r-rust`

@@ -4,9 +4,8 @@ They stand in `rust/Cargo.toml`, in the lint table of a crate that keeps its own
 changed on a timed trial of both sides, the compile and the run.
 
 - `own_crates_unoptimized`: test builds (`[profile.dev]`) compile the workspace's own crates at opt-level 0 and outside libraries at 2.
-  Named exceptions: the map crates `l7r_phases` and `l7r_mode_a` and the guard's own crates at 2, but
-  `l7r_guard_command_rules` at 0; `minijinja` at 0. A new crate is at 0 unless its tests are its own computing; a crate split from the
-  guard takes the entry of the one it leaves.
+  Named exceptions: the map crates `l7r_phases` and `l7r_mode_a` at 2, and `minijinja` at 0. A new crate is at 0 unless its tests are its
+  own computing.
 - `no_debug_info`: test builds carry no debug information, `debug = 0`.
 - `tools_incremental`: the gate's and the guard's programs and the hamlet engine build in `[profile.tool]`, cargo's release profile with
   incremental compilation on and `minijinja` at 0. `[profile.release]` stays cargo's own; the hamlet's work-budget count alone uses it.

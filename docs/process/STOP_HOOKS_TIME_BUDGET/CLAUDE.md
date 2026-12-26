@@ -3,8 +3,9 @@ A Stop's guards take under one second together, and each guard's seconds are kep
 It covers the hooks that run as a session's turn ends (`Stop`), and the timing of every guard of `l7r-guard`.
 
 - `stop_under_a_second`: all the work of a Stop that asks no LLM takes under one second in total (`STOP_BUDGET_SECS`, the GM's figure),
-  computing and waiting counted together, the user-level hooks' share with it. A test runs every Stop guard as one process and fails past
-  the second. It is marked ignored, so only a run by hand that names `--include-ignored stop_budget` runs it.
+  computing and waiting counted together, the user-level hooks' share with it. A test runs the shipped guard's Stop as one process and
+  fails past the second. It is marked ignored, so only a run by hand that names `--include-ignored stop_budget` runs it. `GUARD=<path>`
+  has it ask another built guard.
 - `llm_check_apart`: a Stop check that asks an LLM is outside that second and has a budget of its own. None runs at the Stop today.
 - `other_hook_asked_why`: a hook of any other event that takes longer than a fraction of a second in total is asked why. The answer may be
   that it is worth it.

@@ -6,9 +6,9 @@ seems to.
   - The map crates are at 2 because their tests are geometry: unoptimized, the hamlet stages' tests took about 17.6 minutes
     (1,058 s, and 7 s at 2 with their slowest loops mended too: 2026-11-07, commit `3ea80f0113`). Neither
     trial of level 0 measured them.
-  - The guard's crates are at 2 because a test holds the guards run at a session's stop to one second: at 0 they took 1.6 to 4.0 s.
-    `l7r_guard_command_rules` holds none of those guards. At 2 it took 115 to 145 s of processor to compile from nothing and at 0 it takes
-    18, for a suite about a second dearer.
+  - The guard's crates stood at 2 because a test held the guards run at a session's stop to one second in its own build. That test asks the
+    shipped guard now. Seven of the eight took 1,185 s of processor to compile from nothing at 2 and take 170 at 0, for suites 7 s dearer
+    together; the eighth, `l7r_guard_command_rules`, took 115 to 145 and takes 18.
   - `minijinja` is at 0 because the status line's template alone runs in it, once a refresh, so its compile is what it costs.
   - The crates the guard shares with the gate are at 0, though their tests were measured at about three times the processor time there
     and the guard's at about twice. Whether to raise them is an open task.

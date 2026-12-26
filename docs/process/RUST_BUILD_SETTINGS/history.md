@@ -201,3 +201,14 @@
 - **Taken**: 0, in `own_crates_unoptimized`. The other seven are S1906's: some hold the Stop's guards, whose test by hand reads a test build.
 - **Measurements**: `measurements/2026-12-26/command-rules-opt-level-0/results.md`.
 - **Reopens**: its suite over twice its time at 2, or a guard of the Stop's put in it.
+
+## The guard's other seven crates unoptimized (2026-12-26, S1906)
+
+- **Weighed**: each of the seven at 0 or at 2, and what then becomes of the test of the Stop's one second, which read a test build.
+- **Rejected**: 2: 1,185 s of processor to compile the seven from nothing against 170, for suites of 50 s against 57. One was built from
+  nothing for every 7 test steps, and none of the seven has a suite so much dearer at 0 that it should stand apart.
+- **Rejected**: the Stop's crates kept at 2 for that test: the second is a claim of the shipped guard, which the test now asks
+  (`STOP_HOOKS_TIME_BUDGET.stop_under_a_second`).
+- **Taken**: 0, in `own_crates_unoptimized`; no crate of the guard's is an exception any more.
+- **Measurements**: `measurements/2026-12-26/guard-crates-opt-level-0/results.md`.
+- **Reopens**: a guard suite over twice its time at 2, or a test that must time a guard in its own build.

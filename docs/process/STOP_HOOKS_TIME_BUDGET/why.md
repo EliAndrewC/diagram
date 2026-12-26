@@ -4,8 +4,9 @@ sum. A guard that grows slow says nothing of it, and for a long time only a hand
 - `stop_under_a_second`: the GM set the figure on finding the Stop still at several seconds after a first round of cuts.
   - Waiting counts as computing does: a guard that sleeps, waits on a lock or runs a child holds the turn as long as one that reads.
   - The guards run in one process in the test because the hook runs them so, and each pattern's first build is paid at every turn's end.
-  - The test is out of the ordinary runs because it measures the machine as well as the guards. The coverage build leaves it out for its
-    slowness as well.
+  - The test is out of the ordinary runs because it measures the machine as well as the guards, and out of the coverage build because
+    lines that no run reaches are refused there.
+  - It asks the shipped guard because the second is a claim of that build. A test build is not optimized and takes several times as long.
   - The test cannot see the user-level hooks, which are outside the repository, nor do the rows hold them.
   - So nothing holds the second today. The live rows were past it on almost half of all Stops when last read, on a loaded machine.
 - `llm_check_apart`: a model's answer takes some seconds by itself, so one such check under the common bar would leave it meaning

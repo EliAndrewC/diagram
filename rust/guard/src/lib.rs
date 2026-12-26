@@ -10,9 +10,9 @@ pub mod guards;
 pub use l7r_hooks::protocol;
 pub mod suite_tools;
 // PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out
-// The Stop's guards together held to the one-second budget, as a process of their own. It is a time bar, so it is left out of the
-// coverage build, whose instrumentation slows it past the bar, and ignored in the plain run, where a loaded machine does the same;
-// it is run by hand with `-- --include-ignored stop_budget`.
+// The shipped guard's Stop held to the one-second budget. It is a time bar, which a loaded machine lengthens, so it is ignored in the
+// plain run and, since an ignored test's lines count as unrun, left out of the coverage build; it is run by hand with
+// `-- --include-ignored stop_budget`.
 #[cfg(all(test, not(coverage)))]
 mod stop_budget;
 

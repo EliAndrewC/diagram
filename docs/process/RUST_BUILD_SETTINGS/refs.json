@@ -41,6 +41,7 @@
     "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
     "docs/process/FUNCTION_SPLIT_BY_STEPS/refs.json",
     "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/refs.json",
+    "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
     "docs/process/audits/builder-wall-split.md",
     "docs/process/audits/declined-rust-compile-levers.md",
     "docs/process/audits/first-attempt-lint-cover-reds.md",
@@ -777,6 +778,14 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/command-rules-opt-level-0/steps.py",
       "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/guard-crates-opt-level-0/results.md",
+      "name": "S1594"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/guard-crates-opt-level-0/results.md",
+      "name": "S1906"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s148-long-builds/guard_builds.py",

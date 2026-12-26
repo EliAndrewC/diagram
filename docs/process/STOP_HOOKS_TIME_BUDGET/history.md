@@ -192,3 +192,15 @@
   `pair-hooks`, some 0.01 s: both stand under the second.
 - **Reopens**: `stop-times.sh` over a day with more than 1 in 50 Stops (a GUESS) past the second outside a stall, or a live run let go because
   its launch line stood more than 10 minutes behind its stamp. The watchdog files a slow hook by `slow_hook_said`.
+
+## The budget's test asks the shipped guard (2026-12-26, S1906)
+
+- **Weighed**: the test asking its own test build, the shipped guard run as a program, or a measurement of its own beside the crate, as commit
+  3420751df6 had it (`refs/l7r/keep/guard-profile`, never landed).
+- **Rejected**: its own build: the second is a claim of the shipped one, and to be fair to the test eight crates stood optimized in every
+  builder's compile, though the test was run by hand alone.
+- **Rejected**: a measurement of its own: the same small world written a second time, in shell, for no more than the test says.
+- **Taken**: `stop_under_a_second`, the shipped guard asked, or the one `GUARD` names. The test stays out of the ordinary runs.
+- **Measurements**: five runs at load 42: 0.127 to 0.269 s, 0.11 to 0.15 of them computing. A guard that slept one second first was red at
+  1.210 s, and a program that decided nothing was red for leaving no row.
+- **Reopens**: the test under the second while live Stops of the same guard pass it for a reason its small world does not hold.

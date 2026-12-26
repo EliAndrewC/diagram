@@ -205,4 +205,4 @@ it landed, with no builder gate build under it yet. 499 T72 read its day
 (`docs/records/measurements/2026-12-25/499-t72-gate-first-day/results.md`, 2026-12-25) and kept the rule: the gate builds' mean wait
 fell from 131 s to 14, and nothing beside them was measurably slower.
 
-**The guard crates' tests at opt-level 0, declined 2026-12-23**: its figures, what would reopen it, and its reopening for `l7r_guard_command_rules` by S1594 are in `docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/command-rules-opt-level-0/results.md`.
+**The guard crates' tests at opt-level 0, declined 2026-12-23**: its figures, what would reopen it, and its reopening for `l7r_guard_command_rules` by S1594 are in `docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/command-rules-opt-level-0/results.md`. S1906 took the other seven to 0 (`docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/guard-crates-opt-level-0/results.md`).
