@@ -830,7 +830,6 @@
     "docs/process/WAIT_BOUNDED_BY_PRODUCER/why.md",
     "docs/process/audits/citation-trials.md",
     "docs/process/audits/lane-promotion-heartbeat.md",
-    "docs/process/audits/process-changes-learn.md",
     "docs/process/audits/run-dispatch.md",
     "docs/process/audits/session-desk.md",
     "docs/process/audits/slow-run-flags.md",
@@ -2078,10 +2077,6 @@
     {
       "file": "docs/process/audits/lane-promotion-heartbeat.md",
       "rule": "COORDINATOR_KEPT_AWAKE.promotion_idle"
-    },
-    {
-      "file": "docs/process/audits/process-changes-learn.md",
-      "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
     },
     {
       "file": "docs/process/audits/session-desk.md",

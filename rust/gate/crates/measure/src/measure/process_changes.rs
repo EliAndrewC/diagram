@@ -2,7 +2,8 @@
 // a line, are the three that judge `PROCESS_CHANGE_NAMES_ITS_RULE` itself; then a row a change; then what the reviewer's strictness is worth.
 //
 // WHAT IS COUNTED: the finished tasks whose file names a rule and holds the six questions answered. The finished tasks that name a rule
-// without them were done before the questions were in force, and are given as a number.
+// without them were done before the questions were in force, and are given as a number. A field filed before its form was
+// refused is read by the rules it cites (`adds A.one` with no sentence, `serves A.one, serves B.two`).
 //
 // A REPEAT is told by the words of a history entry: "a further attempt after <tasks>, not enough because <reason>", the reason one of the
 // table in `docs/process/tooling-checklist.md` ([`REASONS`]) or `other`. One that its task did not call so is told by three things: a verdict
@@ -50,6 +51,7 @@ fn re(pattern: &str) -> Regex {
 // Tasks as a page names them: `529 T04`, `483 T46, T47`, `S2005`.
 static TASKS: LazyLock<Regex> =
     LazyLock::new(|| re(r"\b(\d{3}) (T\d+[a-z]?(?:, T\d+[a-z]?)*)|\bS\d+\b"));
+static CITED: LazyLock<Regex> = LazyLock::new(|| re(r"\b[A-Z][A-Z0-9_]*\.[a-z][a-z0-9_]*"));
 static REPEAT: LazyLock<Regex> =
     LazyLock::new(|| re(r"a further attempt after (.+?),? not enough because (.{1,60})"));
 static UNCALLED: LazyLock<Regex> =
@@ -88,28 +90,49 @@ struct Change {
     altered: Option<Vec<usize>>,
 }
 
-// The finished changes that answered the six, and how many named a rule without them.
-fn changes(root: &Path) -> Result<(Vec<Change>, usize), String> {
+// The rules that a task's field names, each `<IDENT>.<rule>`.
+fn cited(field: &str) -> Vec<String> {
+    match rule::read(field) {
+        Ok(Said::Rules(named)) => named.iter().map(rule::Named::cited).collect(),
+        Ok(_) => Vec::new(),
+        Err(_) => {
+            let all = CITED.find_iter(field).map_while(Result::ok);
+            all.map(|m| m.as_str().to_owned()).collect()
+        }
+    }
+}
+
+// The finished changes that answered the six.
+#[derive(Default)]
+struct Finished {
+    all: Vec<Change>,
+    // how many named a rule without them
+    before: usize,
+}
+
+fn changes(root: &Path) -> Result<Finished, String> {
     let homes = features(At::Tree(root), Which::All)?;
-    let (mut out, mut before) = (Vec::new(), 0);
+    let mut out = Finished::default();
     for home in std::iter::once(None).chain(homes.iter().map(Some)) {
         for file in listed(At::Tree(root), home)?.iter().filter(|f| !f.open) {
             let Ok(task) = &file.task else { continue };
-            let Some(Ok(Said::Rules(named))) = task.other(rule::FIELD).map(rule::read) else {
+            let rules = task.other(rule::FIELD).map(cited).unwrap_or_default();
+            if rules.is_empty() {
                 continue;
-            };
+            }
+            // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked, PROCESS_CHANGE_NAMES_ITS_RULE.first_tasks_say_what_changed
             let Some(altered) = six_answered(&task.text) else {
-                before += 1;
+                out.before += 1;
                 continue;
             };
-            out.push(Change {
+            out.all.push(Change {
                 task: spoken(file.id()),
-                rules: named.iter().map(rule::Named::cited).collect(),
+                rules,
                 altered,
             });
         }
     }
-    Ok((out, before))
+    Ok(out)
 }
 
 // What the histories say of repeats.
@@ -181,6 +204,7 @@ fn took(common: &Path) -> BTreeMap<String, Took> {
         let Some(all) = row["tokens"]["total"].as_f64() else {
             continue;
         };
+        // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_cost_logged
         let block = row["rule_block"]["tokens"].as_f64();
         let feature = row["feature"].as_str().unwrap_or_default();
         for task in row["tasks"]
@@ -247,7 +271,12 @@ fn rounds(common: &Path) -> BTreeMap<String, Vec<Value>> {
     {
         let name = file.file_name().to_string_lossy().into_owned();
         let text = std::fs::read_to_string(file.path()).unwrap_or_default();
-        let record: Value = serde_json::from_str(&text).unwrap_or_default();
+        // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_verdicts_kept
+        // most hold no such row, and parsing them all takes longer than the rest of the report
+        let kept = Some(text).filter(|t| t.contains(RULE_ROUNDS));
+        let record: Value = kept
+            .and_then(|t| serde_json::from_str(&t).ok())
+            .unwrap_or_default();
         let number = name.split('-').next().unwrap_or_default();
         for row in record[RULE_ROUNDS].as_array().into_iter().flatten() {
             let task = row["task"].as_str().unwrap_or_default();
@@ -262,10 +291,13 @@ fn rounds(common: &Path) -> BTreeMap<String, Vec<Value>> {
     out
 }
 
-// The passes of the plan reviewer on each task: the seconds and the thousands of tokens of each, by the ledger. A pass has a row a finding,
-// all with its one time and count of tokens, by which its rows are told as one.
-fn passes(root: &Path) -> BTreeMap<String, Vec<(f64, f64)>> {
-    let mut out: BTreeMap<String, Vec<(f64, f64)>> = BTreeMap::new();
+// A pass of the plan reviewer: which of the ledger's it is, its seconds and its thousands of tokens.
+type Pass = (usize, f64, f64);
+
+// The passes of the plan reviewer on each task, by the ledger. A pass has a row a finding, all with its one time and count of tokens, by
+// which its rows are told as one. A pass on several tasks is each one's, under its one number.
+fn passes(root: &Path) -> BTreeMap<String, Vec<Pass>> {
+    let mut out: BTreeMap<String, Vec<Pass>> = BTreeMap::new();
     let mut seen = BTreeSet::new();
     for file in folder::files(&root.join(folder::DIR)) {
         for line in folder::read(&file).unwrap_or_default().lines() {
@@ -285,12 +317,13 @@ fn passes(root: &Path) -> BTreeMap<String, Vec<(f64, f64)>> {
                 let c = re.captures(text).ok().flatten();
                 c.and_then(|c| c[n].parse().ok()).unwrap_or(0.0)
             };
-            let cost = (
+            let pass = (
+                seen.len(),
                 number(&WALL, &cells[8], 1),
                 number(&TOKENS, &cells[9], 1) + number(&TOKENS, &cells[9], 2),
             );
             for c in JUDGED.captures_iter(&cells[2]).map_while(Result::ok) {
-                out.entry(c[1].to_owned()).or_default().push(cost);
+                out.entry(c[1].to_owned()).or_default().push(pass);
             }
         }
     }
@@ -312,12 +345,8 @@ fn said(all: impl IntoIterator<Item = String>) -> String {
 }
 
 // The three figures and a row a change.
-fn changed(
-    all: &[Change],
-    before: usize,
-    repeats: &Repeats,
-    took: &BTreeMap<String, Took>,
-) -> String {
+fn changed(done: &Finished, repeats: &Repeats, took: &BTreeMap<String, Took>) -> String {
+    let all = &done.all;
     let again = all
         .iter()
         .filter(|c| repeats.after.contains_key(&c.task))
@@ -331,7 +360,7 @@ fn changed(
         .iter()
         .fold((0.0, 0.0), |(a, b), (x, y)| (a + x, b + y));
     let part = 100.0 * six / f64::max(whole, 1.0);
-    let mut md = format!("# Process changes finished\n\nIt was used: {} changes answered the six questions ({before} more named a rule before those were asked).\nIt works: {:.1}% of them were tried again, {again} (its line: 10%).\nIt broke nothing else: the six took {part:.1}% of the tokens of the {} whose cost was kept (its line: 5%).\n", all.len(), share(again, all.len()), kept.len());
+    let mut md = format!("# Process changes finished\n\nIt was used: {} changes answered the six questions ({} more named a rule before those were asked).\nIt works: {:.1}% of them were tried again, {again} (its line: 10%).\nIt broke nothing else: the six took {part:.1}% of the tokens of the {} whose cost was kept (its line: 5%).\n", all.len(), done.before, share(again, all.len()), kept.len());
     md.push_str("\n| change | rules | the six, % of its tokens | answers that changed the work | tried again by, and why it was not enough |\n|---|---|---|---|---|\n");
     for c in all {
         let cost = took
@@ -406,7 +435,7 @@ fn repeated(all: &[Change], repeats: &Repeats, blocked: &BTreeSet<String>) -> St
 // What the reviewer's strictness is worth, over every task whose rule was judged since the verdicts are kept.
 fn strict(
     rounds: &BTreeMap<String, Vec<Value>>,
-    passes: &BTreeMap<String, Vec<(f64, f64)>>,
+    passes: &BTreeMap<String, Vec<Pass>>,
 ) -> (String, BTreeSet<String>) {
     let mut found = BTreeSet::new();
     let (mut ends, mut on) = (
@@ -423,29 +452,27 @@ fn strict(
         }
     }
     let of = |e: End| ends.get(&e).copied().unwrap_or(0);
-    let own: Vec<&Vec<(f64, f64)>> = rounds.keys().filter_map(|t| passes.get(t)).collect();
+    let own: Vec<&Vec<Pass>> = rounds.keys().filter_map(|t| passes.get(t)).collect();
     let sum = |skip: usize| {
+        let mut counted = BTreeSet::new();
         let each = own.iter().flat_map(|p| p.iter().skip(skip));
-        each.fold((0, 0.0, 0.0), |(n, s, k), (wall, tokens)| {
+        let each = each.filter(|(pass, ..)| counted.insert(*pass));
+        each.fold((0, 0.0, 0.0), |(n, s, k), (_, wall, tokens)| {
             (n + 1, s + wall / 60.0, k + tokens / 1000.0)
         })
     };
     let ((n, min, tok), (n2, min2, tok2)) = (sum(0), sum(1));
     let on = said(on.into_iter().map(|(id, n)| format!("{id} {n}")));
-    let md = format!("\n## What the reviewer's strictness is worth\n\n{} tasks had their rule judged since the verdicts are kept.\n\n- blocks borne out, the answers then changed: {}\n- blocks withdrawn on the same answers: {}\n- blocks the round arbiter overruled: {}\n- blocks with no clear verdict yet: {}\n- what they blocked on: {on}\n- all their reviews, whole plan reviews among them: {n}, {min:.0} minutes, {tok:.1}M tokens\n- of those, the ones past a task's first: {n2}, {min2:.0} minutes, {tok2:.1}M tokens\n", rounds.len(), of(End::BorneOut), of(End::Withdrawn), of(End::Overruled), of(End::Open));
+    let md = format!("\n## What the reviewer's strictness is worth\n\n{} tasks had their rule judged since the verdicts are kept.\n\n- blocks borne out, the answers then changed: {}\n- blocks withdrawn on the same answers: {}\n- blocks the round arbiter overruled: {}\n- blocks with no clear verdict yet: {}\n- what they blocked on: {on}\n- all their reviews, whole plan reviews among them: {n}, {min:.0} minutes, {tok:.1}M tokens, the builder's own work between two of them left out\n- of those, the ones past a task's first: {n2}, {min2:.0} minutes, {tok2:.1}M tokens\n", rounds.len(), of(End::BorneOut), of(End::Withdrawn), of(End::Overruled), of(End::Open));
     (md, found)
 }
 
 // The whole report on the tree at `root`, whose git common directory is `common`.
 fn report(root: &Path, common: &Path) -> Result<String, String> {
-    let (all, before) = changes(root)?;
+    let done = changes(root)?;
     let repeats = repeats(root);
     let (strict, found) = strict(&rounds(common), &passes(root));
-    Ok(
-        changed(&all, before, &repeats, &took(common))
-            + &repeated(&all, &repeats, &found)
-            + &strict,
-    )
+    Ok(changed(&done, &repeats, &took(common)) + &repeated(&done.all, &repeats, &found) + &strict)
 }
 
 // `l7r-gate measure process-changes`.

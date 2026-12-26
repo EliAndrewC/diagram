@@ -35,7 +35,19 @@
     },
     {
       "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked, PROCESS_CHANGE_NAMES_ITS_RULE.first_tasks_say_what_changed"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_cost_logged"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_verdicts_kept"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/rule_block.rs",
@@ -212,6 +224,7 @@
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/RECIPE_COMMENT_NEVER_RUNS/refs.json",
+    "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/CLAUDE.md",
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/history.md",
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/refs.json",
@@ -338,6 +351,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "464 T123"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "479 T13"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -1239,7 +1256,23 @@
     },
     {
       "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.block_cost_logged"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.first_tasks_say_what_changed"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.rule_verdicts_kept"
     },
     {
       "file": "rust/gate/crates/measure/src/measure/process_changes/tests.rs",

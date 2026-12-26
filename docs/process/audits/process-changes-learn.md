@@ -4,7 +4,7 @@ title: a change to our process names its rule, and is read beside the attempts b
 for: fewer rounds at the same trouble
 measured: 2026-12-25
 measurement: before - nothing recorded which changes were further attempts, so there is no share to give; in the week it began, three tasks were on one rule and none asked why the one before fell short
-command: make rule-history RULE=COORDINATOR_KEPT_AWAKE.woken_only_to_act
+command: make process-changes
 falsifier: of the process changes landed since, those that a later one calls a further attempt
 threshold: 1 in 10 (GUESS)
 cost: at a filing, one field; at a start, one short file read where a rule is named; at make decide, six answers for work that names a rule, and one file more for the reviewer of work that changes a rule; at each plan review of a tooling task, a search of about a minute (GUESS), and a review of the rule alone for work that skips the plan review and can change our process, 5 to 20 a day (measured 2026-12-26)
@@ -13,9 +13,9 @@ cadence-days: 14
 ---
 
 `PROCESS_CHANGE_NAMES_ITS_RULE` (529 T01). Begun with the first part alone: the rule named at the filing, confirmed at the start, and its
-earlier attempts printed. The questions, the reviewer's own search, the refusals and the looks came with 529 T02 to T07. The command that
-prints the three figures of 529 plan D10 is still to be built, so until then a look reads how many tasks name a rule:
-`git grep -lE '^rule: (serves|changes|adds|none)' -- specs/`.
+earlier attempts printed. The questions, the reviewer's own search, the refusals and the looks came with 529 T02 to T07. The three
+figures of 529 plan D10, and what the reviewer's blocks came to, are printed by `make process-changes` (529 T15); 529 T08 reads them at twenty changes
+and again at a hundred.
 
 The reviewer's own search (529 T03). Every verdict on a tooling task holds what the reviewer found, in its field `process_rule`, kept in
 `/diagram/.git/l7r-plan-reviews/`. How many hold one: `grep -ho '"process_rule"' /diagram/.git/l7r-plan-reviews/*.json | wc -l`; 0 on

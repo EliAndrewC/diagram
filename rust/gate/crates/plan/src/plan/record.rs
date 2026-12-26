@@ -351,14 +351,19 @@ pub(super) fn record(
     if let Some(alone) = earlier.get(review_record::RULES) {
         out.insert(review_record::RULES.to_owned(), alone.clone());
     }
+    if let Some(rows) = earlier.get(review_record::RULE_ROUNDS) {
+        out.insert(review_record::RULE_ROUNDS.to_owned(), rows.clone());
+    }
     if let Some(found) = found {
         out.insert(rule_first::FOUND.to_owned(), found);
     }
-    out.insert("reviewed".to_owned(), Value::from(day));
+    out.insert("reviewed".to_owned(), Value::from(day.clone()));
     out.insert("declared".to_owned(), Value::from(declared));
     out.insert("decisions".to_owned(), Value::Array(decisions));
     out.insert("verdict".to_owned(), Value::from(verdict));
-    let out = Value::Object(out);
+    let entry = Value::Object(out);
+    let mut out = entry.clone();
+    rule_first::rounds::keep(&mut out, spec_dir, &entry, (declared, &day));
     store(spec_dir, &earlier, &out)?;
     Ok(out)
 }

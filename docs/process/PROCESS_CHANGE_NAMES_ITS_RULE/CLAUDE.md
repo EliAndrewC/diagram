@@ -30,7 +30,8 @@ A process change is any change to how our process behaves or what it asks: a rul
   cleared on the same answers was withdrawn, or overruled by the round arbiter.
 - `changes_counted`: `make process-changes` prints, of the finished changes that answered the six, how many were tried again and why, what the
   questions took and which changed the work; then what became of the reviewer's blocks, and their cost. A repeat that its task did not call
-  one is counted beside them.
+  one is counted beside them. It calls no reviewer too harsh or too lenient:
+  `REVIEWER_CALIBRATION.one_ident` does that, for every reviewer by one measure.
 - `reviewer_finds_the_rule_first`: the bundle of a tooling task, or of any that names a rule, takes the rule and the answers out of its files
   and holds them in `open-last.md`, with the rule's card and its earlier attempts. The reviewer finds the rule that fits, runs its history
   and searches the histories in its own words, writes that down, and only then opens that file and rules by `criteria.md`.

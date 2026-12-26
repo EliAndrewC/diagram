@@ -56,6 +56,7 @@ fn world() -> TempDir {
         ("S4", "serves B.two", "2"),
         ("S5", "serves A.one", ""),
         ("S6", "none: a file split alone", "none"),
+        ("S8", "serves C.one, serves C.two", "none"),
     ] {
         let at = format!("specs/closed/standalone-tasks/{id}.md");
         put(root, &at, &file(id, rule, altered));
@@ -94,7 +95,13 @@ fn world() -> TempDir {
         pass("standalone S1", "a", 60),
         pass("standalone S1", "b", 60),
         pass("standalone S1", "c", 120),
-        pass("529 T4", "d", 60),
+        // one pass on two tasks, then the second of them again
+        pass(
+            "529 T4, docs/tooling); feature x, task S2 (standalone S2",
+            "d",
+            60,
+        ),
+        pass("standalone S2", "f", 180),
         pass("standalone S99", "e", 600),
         "| 2026-12-26 | x |\n".to_owned(),
     ];
@@ -106,21 +113,23 @@ fn world() -> TempDir {
     dir
 }
 
-// Would catch a finished change left out, or one that never answered the six, or an open one, counted; a repeat or its reason missed; the
-// questions' share taken over tasks whose cost was never kept; a block told as the wrong end; and a review counted twice or another's.
+// Would catch a finished change left out, or one that never answered the six, or an open one, counted; one whose field is
+// in an older form left out; a repeat or its reason missed; the questions' share taken over tasks whose cost was never kept; a block told as the wrong
+// end; and a review counted twice, for its findings or its tasks, or another's.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted.
 #[test]
 fn the_report_counts_the_changes_their_repeats_and_the_reviewer_s_blocks() {
     let dir = world();
     let got = report(dir.path(), &dir.path().join("git")).unwrap();
     for want in [
-        "It was used: 4 changes answered the six questions (1 more named",
-        "It works: 25.0% of them were tried again, 1 (",
+        "It was used: 5 changes answered the six questions (1 more named",
+        "It works: 20.0% of them were tried again, 1 (",
         "the six took 2.0% of the tokens of the 2 whose cost was kept",
         "| S1 | A.one | 3.0 | 2, 3 | S2: the rule was too loose |",
         "| S2 | A.one | 1.0 | none | none |",
         "| S3 | B.two | not kept | not said | none |",
-        "of the 3 that say: 1: 0; 2: 2; 3: 1; 4: 0;",
+        "| S8 | C.one, C.two | not kept | none | none |",
+        "of the 4 that say: 1: 0; 2: 2; 3: 1; 4: 0;",
         "- the rule was too loose: 1\n",
         "- other: 1\n",
         "found by the reviewer: S1\n",
@@ -130,8 +139,8 @@ fn the_report_counts_the_changes_their_repeats_and_the_reviewer_s_blocks() {
         "borne out, the answers then changed: 1\n",
         "no clear verdict yet: 1\n",
         "blocked on: Attempts 1, Reasons 1\n",
-        "among them: 3, 4 minutes, 1.5M tokens",
-        "past a task's first: 1, 2 minutes, 0.5M tokens",
+        "among them: 4, 7 minutes, 2.0M tokens, the builder's own work",
+        "past a task's first: 2, 5 minutes, 1.0M tokens",
     ] {
         assert!(got.contains(want), "{want}\n{got}");
     }

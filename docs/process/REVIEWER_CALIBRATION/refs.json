@@ -100,6 +100,9 @@
     "docs/process/DECISION_SELF_ASSESSED/refs.json",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/history.md",
     "docs/process/DECISION_TESTED_BY_BLIND_QUIZ/refs.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/history.md",
     "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
@@ -328,6 +331,14 @@
     {
       "file": ".claude/agents/round-arbiter.md",
       "rule": "REVIEWER_CALIBRATION.too_harsh"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
+      "rule": "REVIEWER_CALIBRATION.one_ident"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "rule": "REVIEWER_CALIBRATION.one_ident"
     },
     {
       "file": "docs/process/claims-index.json",

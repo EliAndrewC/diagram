@@ -141,14 +141,22 @@
 
 ## What the changes and their reviewer's blocks came to, counted (2026-12-26, 529 T15)
 
-- **Weighed**: a first attempt: 529 T05 left the count aside and said so.
+- **Weighed**: a further attempt after 479 T13, not enough because other: `make reviewer-calibration` judges a whole reviewer, by its passes,
+  its wording-only fixes and its overturned rounds, so it shows neither what became of a block on one criterion nor what the block cost.
+- **Weighed**: the count put into that command, or beside it. **Taken**: beside it: that one compares all reviewers by one measure, and this one
+  follows one criterion's blocks. `REVIEWER_CALIBRATION.one_ident` still says alone whether a reviewer is too harsh or too lenient.
+- **Weighed**: the count of the changes themselves: a first attempt, which 529 T05 left aside and said so.
 - **Weighed**: what the six questions took, told by the builder, or read from its transcript. **Taken**: read, `block_cost_logged`: no builder can see
   its own tokens. What the answers changed only the builder can say, so that is asked: `first_tasks_say_what_changed`.
 - **Rejected**: a whole turn booked to the questions for one call of several, or for one section of a longer text.
 - **Weighed**: the plan review's record read back. **Rejected**: a verdict on the same answers replaces the one before it, so a block that was
-  withdrawn is gone. **Taken**: a row a verdict, `rule_verdicts_kept`.
+  withdrawn is gone. **Taken**: a row a verdict, `rule_verdicts_kept`, one on the whole plan among them.
 - **Taken**: a repeat that its own task did not call one is told by a later entry's words, "<task> was a further attempt after <tasks>":
   `changes_counted`.
+- **Weighed**: a review of several tasks at once, 39 of the 1,855 reviews on the ledger (observed 2026-12-26, method: `grep` of its rows of MODE 4,
+  one a review), counted once a task, or once. **Taken**: once in the totals, so that its minutes are not told twice.
+- **Weighed**: a finished task whose `rule` field is in a form refused since, 22 of 134 on 2026-12-26: left out, or read by the rules it cites.
+  **Taken**: read: three of the 22 had answered the six.
 - **Reopens**: a block counted as borne out whose answers changed for another reason, or a cost of the questions that is mostly turns that built
   their own page.
 

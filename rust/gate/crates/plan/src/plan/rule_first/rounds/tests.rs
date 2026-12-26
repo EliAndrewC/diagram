@@ -3,7 +3,7 @@
 use l7r_records::features::review_record::{value, RULE_ROUNDS};
 use serde_json::{json, Value};
 
-use super::super::super::record::{record_blocks, record_task};
+use super::super::super::record::{record, record_blocks, record_task};
 use super::super::super::sections::{block_digest, blocks, digest, task_sections};
 use super::super::tests::{put, row, world};
 use super::accepted;
@@ -17,7 +17,8 @@ fn ruled(ruling: &str) -> Value {
 }
 
 // Would catch a block on the rule that is not kept once the same answers are cleared, one told as of other answers, a verdict on another
-// decision counted against the rule, and an arbiter's acceptance of a task whose rule nobody judged.
+// decision counted against the rule, and an arbiter's acceptance of a task whose rule nobody judged;
+// and the rows lost, or none added, by a verdict on the whole plan.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_verdicts_kept.
 #[test]
 fn every_verdict_on_the_rule_is_a_row_with_the_answers_it_judged() {
@@ -60,9 +61,16 @@ fn every_verdict_on_the_rule_is_a_row_with_the_answers_it_judged() {
     let three = rows();
     assert_eq!(three.len(), 3);
     assert_ne!(three[2]["answers_sha256"], three[0]["answers_sha256"]);
-    let mut record = value(&dir).unwrap();
+    // the verdict on the whole plan, whose record is written anew
+    let v = json!({"plan_sha256": digest(plan().as_bytes()), "decisions": ruled("LEGITIMATE"), "process_rule": row()});
+    record(&dir, &v, WHO, Some("2026-12-26")).unwrap();
+    let four = rows();
+    assert_eq!(four[..3], three[..]);
+    assert_eq!(four[3]["answers_sha256"], three[2]["answers_sha256"]);
+    assert_eq!((four.len(), &four[3]["blocked"]), (4, &json!([])));
+    let mut kept = value(&dir).unwrap();
     let both = ["T01", "T02"].map(str::to_owned);
-    accepted(&mut record, &dir, &both, "2026-12-27");
-    let last = record[RULE_ROUNDS].as_array().unwrap();
-    assert_eq!((last.len(), &last[3]["by"]), (4, &json!("round-arbiter")));
+    accepted(&mut kept, &dir, &both, "2026-12-27");
+    let last = kept[RULE_ROUNDS].as_array().unwrap();
+    assert_eq!((last.len(), &last[4]["by"]), (5, &json!("round-arbiter")));
 }
