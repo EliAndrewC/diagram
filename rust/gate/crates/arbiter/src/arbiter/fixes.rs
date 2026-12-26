@@ -460,8 +460,8 @@ pub(super) fn nit_answers(
 // - A pop-up (`modal:<kind>/<name>`): its page.
 // - A spec review (`spec-fidelity|<NNN-slug>#<pass>`): every `spec*.md` of that feature's directory read as one, since a nit may be
 //   in an amendment with a file of its own.
-// - A plan review (`spec-fidelity|plan:<NNN-slug>#<Tnn>`): that task's section of the plan, `plan.md` and its rolled-over `plan/`
-//   parts read whole.
+// - A plan review (`spec-fidelity|plan:<NNN-slug>#<Tnn>`): that task's section of the plan, its repairs' with it (`<Tnn>-r<m>`),
+//   `plan.md` and its rolled-over `plan/` parts read whole.
 // - Any other unit: its subject, and nothing read.
 fn nit_body(root: &Path, check: &str, subject: &str) -> (String, String) {
     if let Some(name) = subject.strip_prefix("modal:") {
@@ -477,7 +477,8 @@ fn nit_body(root: &Path, check: &str, subject: &str) -> (String, String) {
         .filter(|_| check == "spec-fidelity")
     {
         let whole = l7r_records::features::archive::plan_parts::full(&spec_dir::dir(root, slug));
-        let section = l7r_os::plan_text::task_sections(&whole).remove(pass);
+        let section = core::subject_parts(pass)
+            .and_then(|(task, _)| l7r_os::plan_text::task_sections(&whole).remove(&task));
         return (
             format!("{}'s plan section {pass}", spec_dir::rel(root, slug)),
             section.unwrap_or_default(),

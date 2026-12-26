@@ -575,7 +575,7 @@ pub struct Accepted {
 }
 
 // The tasks a plan round's question names, read from its trigger alone, never from its prose, which may mention tasks it does not
-// ask about: a round trigger's `#<task>`, the task whose rounds the review-round guard counts (`review_round_hooks`), or the task
+// ask about: a round trigger's `#<task>` (a repair's `#<task>-r<m>`), the task whose rounds the review-round guard counts (`review_round_hooks`), or the task
 // ids of an ask's subject (`ask:451-T79-third-plan-round`; `ask:427-plan-T07-T11`, T07 to T11).
 fn named_tasks(trigger: &str) -> Vec<String> {
     let words = trigger

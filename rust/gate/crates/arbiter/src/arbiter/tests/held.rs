@@ -246,3 +246,30 @@ fn a_plan_round_whose_section_is_a_stub_or_whose_rounds_are_missing_is_refused()
         assert!(manifest.contains(said), "{said}: {manifest}");
     }
 }
+
+// Catches a repair's round bundled with its task's settled rounds, or its short record passed as whole on their count (S1029).
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
+#[test]
+fn a_repair_s_round_is_bundled_with_the_repair_s_own_rounds() {
+    let (_held, m, coord, b1) = t78("s1029-repair");
+    hold(&m, &b1, &[]);
+    let d = coord.join("specs/open/features/489-next");
+    let rep = "### T78 repair r640 (the batch's red)";
+    std::fs::write(d.join("plan.md"), format!("# p\n\n{rep}\n\nx\n")).unwrap();
+    let task = "### T78 the runner's wake";
+    let settled = [(task, "BLOCKED"), (task, "CLEAR"), (rep, "BLOCKED")];
+    l7r_records::features::testkit::review(&d, review(&settled));
+    let round = "round:spec-fidelity|plan:489-next#T78-r640@3";
+    let (r, _) = bundled(&coord, round, &[]);
+    let short = "1 of the 2 rounds before round 3 of T78-r640";
+    assert!(r.code == 2 && r.stderr.contains(short), "{}", r.stderr);
+    let whole = [&settled[..], &[(rep, "BLOCKED")]].concat();
+    l7r_records::features::testkit::review(&d, review(&whole));
+    let (r, manifest) = bundled(&coord, round, &[]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let shown = manifest.contains("### Round 2: BLOCKED") && !manifest.contains("### Round 3:");
+    assert!(shown, "{manifest}");
+    // a repair no round names has had none
+    let (r, _) = bundled(&coord, &round.replace("r640", "r641"), &[]);
+    assert!(r.stderr.contains("0 of the 2 rounds"), "{}", r.stderr);
+}

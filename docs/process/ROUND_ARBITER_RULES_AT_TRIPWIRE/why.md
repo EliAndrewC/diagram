@@ -17,7 +17,8 @@ on the bath bullet's return (`F375/spec.md`, its table of loops measured and SC-
   the arbiter's own tooling fix after a stage's rounds 9 to 14 ran on past a binding accept, 33 minutes of dispatches, so its
   rounds are counted by its recorded verdicts and an accept refuses the next. A spec review's rounds are counted within a pass
   (`LATER_ROUND_READS_DIFF.pass_restarted`). A capped round is the unit's own: a repair
-  section's rounds count from its own heading, and a FAITHFUL ends a spec review's pass, since the cap is meant for a spec's
+  section's rounds count from its own heading, its trigger naming it (`#T40-r640`, so that no ruling on the task or on another
+  repair lifts its cap), and a FAITHFUL ends a spec review's pass, since the cap is meant for a spec's
   first writing and work under way changes specs already accepted. The rule
   covers the checks that count rounds; why no other check is capped, no source says. Instead of the refused round: build the
   bundle and dispatch `round-arbiter`, and work elsewhere until it rules.

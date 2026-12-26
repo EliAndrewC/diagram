@@ -44,6 +44,14 @@ fn a_trigger_naming_its_feature_by_path_is_refused_and_nothing_is_written() {
         ),
         ("round:spec-fidelity|plan:999-x@3", "names no task of 999-x"),
         (
+            "round:spec-fidelity|plan:999-x#T377-r640@3",
+            "names no task of 999-x",
+        ),
+        (
+            "round:spec-fidelity|plan:999-x#T01-x@3",
+            "names no task of 999-x",
+        ),
+        (
             "round:spec-fidelity|specs/open/features/999-x#1@6",
             "names no feature",
         ),

@@ -49,7 +49,9 @@ fn a_trigger_is_the_session_s_only_while_a_task_it_names_is_open_on_staging() {
     let d = clone_at("to-rule-tasks");
     let rows = [
         ("round:spec-fidelity|plan:500-next#T1@3", round()),
+        ("round:spec-fidelity|plan:500-next#T1-r640@3", round()),
         ("round:spec-fidelity|plan:500-next#T2@3", round()),
+        ("round:spec-fidelity|plan:500-next#T2-r640@3", round()),
         ("ask:500-T1-route", ask()),
         ("ask:t1-route", ask()),
         ("ask:500-T1-T2-order", ask()),
@@ -64,6 +66,7 @@ fn a_trigger_is_the_session_s_only_while_a_task_it_names_is_open_on_staging() {
     branch(&d, "staging", "- [x] T1 a\n- [ ] T2 b\n");
     let open = [
         "round:spec-fidelity|plan:500-next#T2@3",
+        "round:spec-fidelity|plan:500-next#T2-r640@3",
         "ask:500-T1-T2-order",
         "ask:refs-cascade",
         "cascade:500",

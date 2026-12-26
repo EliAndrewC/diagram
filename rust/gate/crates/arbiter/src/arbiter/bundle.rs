@@ -330,11 +330,12 @@ fn review_parts(
     Ok(())
 }
 
-// The task and round number of a plan review's round trigger (`round:spec-fidelity|plan:<feature>#<task>@<n>`), or None.
+// The subject (a task, or a repair of it) and round number of a plan review's round trigger
+// (`round:spec-fidelity|plan:<feature>#<subject>@<n>`), or None.
 fn plan_round_of(trigger: &str) -> Option<(&str, u64)> {
     let unit = trigger.strip_prefix("round:spec-fidelity|plan:")?;
-    let (task, n) = unit.split_once('#')?.1.rsplit_once('@')?;
-    Some((task, n.parse().ok()?))
+    let (subject, n) = unit.split_once('#')?.1.rsplit_once('@')?;
+    Some((subject, n.parse().ok()?))
 }
 
 // What the tree read lacks of a plan round's record: its task's section written, and the rounds before it, which the review-round

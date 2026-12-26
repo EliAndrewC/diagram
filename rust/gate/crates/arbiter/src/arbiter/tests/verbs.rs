@@ -369,6 +369,17 @@ fn a_plan_rounds_nit_is_made_in_its_tasks_plan_section() {
         "{}",
         made.stderr
     );
+    // a repair's nit is looked for in its task's section
+    let repair = "spec-fidelity|plan:483-p#T02-r640";
+    let trigger = format!("round:{repair}@3");
+    let row = json!({"trigger": trigger, "ruling": "accept", "kind": "round", "unit": repair, "what": "OLD into NEW"});
+    std::fs::write(
+        d.join("arbiter.jsonl"),
+        format!("{}\n{}\n{row}\n", rows[0], rows[1]),
+    )
+    .unwrap();
+    let made = run(&root, &["nit", &trigger, "OLD", "NEW"]);
+    assert_eq!(made.code, 0, "{}", made.stderr);
     let unmade = run(
         &root,
         &["nit", "round:spec-fidelity|plan:483-p#T01@4", "OLD", "NEW"],

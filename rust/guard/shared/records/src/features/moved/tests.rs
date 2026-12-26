@@ -145,6 +145,8 @@ fn a_state_reader_s_pair_and_a_trigger_s_feature_resolve_through_the_map() {
         feature_in(&root, "477", "round:plan-review|plan:477-lane-x#T241@3"),
         "489"
     );
+    let repair = "round:spec-fidelity|plan:477-lane-x#T241-r640@3";
+    assert_eq!(feature_in(&root, "477", repair), "489");
     assert_eq!(feature_in(&root, "477", "ask:477-T5-hour"), "477");
     assert_eq!(feature_in(&root, "477", "ask:lane-254"), "477");
 }

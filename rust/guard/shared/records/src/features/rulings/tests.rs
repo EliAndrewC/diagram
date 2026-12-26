@@ -86,6 +86,7 @@ fn a_ruling_stands_with_its_task_or_its_subject() {
     let of = |t: &str| json!({ "trigger": t });
     for (d, row, at) in [
         (&x, of("round:spec-fidelity|plan:498-x#T06@3"), closed),
+        (&x, of("round:spec-fidelity|plan:498-x#T06-r640@3"), closed),
         (&x, of("ask:498-T06-third-round"), closed),
         // named by its unit, its question, its own field
         (

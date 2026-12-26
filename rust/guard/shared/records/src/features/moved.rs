@@ -210,7 +210,7 @@ pub fn moved_in(moves: &[Move], feature: &str, task: &str) -> Option<Reference> 
 }
 
 // The feature number a text naming feature `number` and a task stands under now: an arbiter trigger (`ask:477-T241-...`) or a plan
-// trigger (`round:plan-review|plan:477-slug#T241@3`) read by the first task id after the number, through the map under `root`;
+// trigger (`round:plan-review|plan:477-slug#T241@3`, a repair's `#T241-r640@3`) read by the first task id after the number, through the map under `root`;
 // `number` itself where the text names no task after it or the task never moved.
 #[must_use]
 pub fn feature_in(root: &Path, number: &str, text: &str) -> String {

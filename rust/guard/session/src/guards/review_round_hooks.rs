@@ -554,7 +554,8 @@ fn active_task(root: &Path, ctx: &Ctx) -> (PathBuf, String) {
 
 // Why `task`'s next plan round in the feature directory `d`, its review file read as `doc`, waits for the round arbiter, or "".
 fn plan_cap_held(root: &Path, d: &Path, task: &str, doc: Option<&Value>) -> String {
-    let round_no = rounds_in(doc, task, count::repair_of(d, task).as_deref()) + 1;
+    let repair = count::repair_of(d, task);
+    let round_no = rounds_in(doc, task, repair.as_deref()) + 1;
     if round_no <= PLAN_ROUND_CAP {
         return String::new();
     }
@@ -562,7 +563,12 @@ fn plan_cap_held(root: &Path, d: &Path, task: &str, doc: Option<&Value>) -> Stri
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
-    let prefix = format!("round:spec-fidelity|plan:{name}#{task}@");
+    // The trigger names what was counted, so that a ruling on the task's rounds, or on an earlier repair's, lifts no later repair's cap.
+    let unit = format!(
+        "spec-fidelity|plan:{name}#{}",
+        checks::arbiter::plan_subject(task, repair.as_deref())
+    );
+    let prefix = format!("round:{unit}@");
     let lifted: u64 = checks::arbiter::continues(root, &prefix, 0);
     if round_no - PLAN_ROUND_CAP <= lifted {
         return String::new();
@@ -576,7 +582,7 @@ fn plan_cap_held(root: &Path, d: &Path, task: &str, doc: Option<&Value>) -> Stri
     let refusal = arbiter_trip(
         root,
         &trigger,
-        &format!("spec-fidelity|plan:{name}#{task}"),
+        &unit,
         &format!("round {round_no} of {task}'s plan review"),
     );
     // The rule itself is the refusal's next line, so this one names the round alone.

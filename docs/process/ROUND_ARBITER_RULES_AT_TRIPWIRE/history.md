@@ -32,17 +32,6 @@
   why.md says); a pop-up's round is named as before.
 - **Reopens**: a page left unfinished because nobody was told of its round.
 
-## A quote-check fix that keeps failing (2026-10-19, 399 FR-002 to FR-004, FR-006)
-
-- **Weighed**: every quote-check pass counted (391's row 5), against the passes told apart by the kind of edit before them,
-  from 0251's six passes; the GM's ruling, recorded in 399's `request.md`, takes the kinds and sends kind B, a fix that keeps
-  failing, to the arbiter.
-- **Rejected**: counting every pass: two of 0251's six were owed only by another check's few-word fix (kind C,
-  `QUOTE_CHECK_SETTLED_BY_OTHER_FIX`'s).
-- **Taken**: `quote_fix_held`, counted per footnote across sessions and landings, `HOLD_AT` 2; a footnote flagged twice
-  unchanged not held, for the reasons why.md gives.
-- **Reopens**: a footnote held where no fix was tried.
-
 ## One trigger a page and round, not one a footnote (2026-12-24, 526 T75)
 
 - **Weighed**: a trigger for each footnote flagged twice, as 399 built it, against one for the page naming them all, after the
@@ -150,6 +139,13 @@
   round 8 of a pass already FAITHFUL (each task's line).
 - **Taken**: both (`round_capped`), for the reason why.md gives.
 - **Reopens**: a first review refused as a later round again.
+
+## A repair's trigger: its task's, or its own (2026-12-26, S1029)
+
+- **Weighed**: a repair's plan round ruled under its task's trigger, against one that carries the repair's id, after 494 T64 read in
+  the code that r637's `continue` on `T40@3` would lift the cap of any later T40 repair.
+- **Taken**: its own, `#T40-r640@3` (`round_capped`): its rounds are counted from its own heading.
+- **Reopens**: a round let past its cap by a ruling on another subject.
 
 ## Where a ruling counts: the tree that asked, or any (2026-11-27 to 2026-12-14, 451 T482, 463 T93, 477 T321, T520)
 

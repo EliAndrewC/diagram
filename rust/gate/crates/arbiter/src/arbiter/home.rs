@@ -19,11 +19,10 @@ use super::re;
 
 static FEATURE_NAME: LazyLock<Regex> =
     LazyLock::new(|| re(r"^(?:\d{3}|standalone)-[a-z0-9][a-z0-9-]*$"));
-static TASK_FORM: LazyLock<Regex> = LazyLock::new(|| re(r"^[ST]\d+[a-z]?$"));
 
 const PLAN_ROUND: &str = "round:spec-fidelity|plan:";
 const SPEC_ROUND: &str = "round:spec-fidelity|";
-const PLAN_FORM: &str = "a plan review's round is `round:spec-fidelity|plan:<NNN-slug>#<Tnn>@<n>` - the feature's directory name under specs/ (`449-rust-codebase`, never `F449`) and one of its tasks, as the review-round guard's refusal names it whole";
+const PLAN_FORM: &str = "a plan review's round is `round:spec-fidelity|plan:<NNN-slug>#<Tnn>@<n>` - the feature's directory name under specs/ (`449-rust-codebase`, never `F449`) and one of its tasks (a repair's `<Tnn>-r<m>`), as the review-round guard's refusal names it whole";
 const SPEC_FORM: &str = "a spec review's round is `round:spec-fidelity|<NNN-slug>#<pass>@<n>` - the feature's directory name under specs/, as the review-round guard's refusal names it whole";
 const ASK_FORM: &str = "an ask about one feature opens with its number, `ask:<NNN>-<slug>` (`ask:449-T377-third-round`), or words then its number and a task (`ask:lane-463-T043`, `ask:spec-463-T028`, `ask:glyph-occasions-emit-449-T351`); a lane batch's own (`ask:lane-254-closing`) is the lane's feature's, and one naming none the active feature's";
 
@@ -108,10 +107,12 @@ pub(super) fn named_given(
     let home = home_of(root, trigger, review);
     if let Some(rest) = trigger.strip_prefix(PLAN_ROUND) {
         let unit = rest.rsplit_once('@').map_or(rest, |(u, _)| u);
-        let (name, task) = unit.split_once('#').unwrap_or((unit, ""));
+        let (name, subject) = unit.split_once('#').unwrap_or((unit, ""));
         let d = feature(root, &home, name)
             .ok_or_else(|| format!("{trigger} names no feature: {PLAN_FORM}"))?;
-        if !is(&TASK_FORM, task) || !crate::plan::feature_task(&d, task) {
+        if !core::subject_parts(subject)
+            .is_some_and(|(task, _)| crate::plan::feature_task(&d, &task))
+        {
             return Err(format!("{trigger} names no task of {name}: {PLAN_FORM}"));
         }
         return Ok(Some(d));

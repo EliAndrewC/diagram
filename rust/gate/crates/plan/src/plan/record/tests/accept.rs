@@ -65,6 +65,7 @@ fn an_accept_on_one_task_s_round_clears_that_task_s_blocks_alone() {
     for (trigger, review) in [
         ("ask:243-T01-third-round", "plan"),
         ("round:spec-fidelity|plan:243-x#T01@3", ""),
+        ("round:spec-fidelity|plan:243-x#T01-r640@3", ""),
     ] {
         let (dir, got) = accepted_on(trigger, review);
         assert_eq!(got["blocks"], json!(["## T01 the bath"]), "{trigger}");

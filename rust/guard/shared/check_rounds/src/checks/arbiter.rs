@@ -38,9 +38,10 @@ static PLAN_FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r"\|(?:plan|spec):(\d
 // feature, so its readers read it there.
 static SPEC_ROUND: LazyLock<Regex> =
     LazyLock::new(|| re(r"^round:spec-fidelity\|(\d{3}|standalone)-"));
-// A plan review's round as the review-round guard writes it: its feature's directory name, then its task.
+// A plan review's round as the review-round guard writes it: its feature's directory name, then its task, a repair's id after it
+// ([`plan_subject`]).
 static PLAN_ROUND: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^round:spec-fidelity\|plan:([^#@]+)#([ST]\d+[a-z]?)@"));
+    LazyLock::new(|| re(r"^round:spec-fidelity\|plan:([^#@]+)#([ST]\d+[a-z]?)(?:-r\d+)?@"));
 static TASK: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\b([ST]\d+[a-z]?)\b"));
 static DISPATCHES: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d+) check dispatches"));
 static ISO: LazyLock<Regex> = LazyLock::new(|| {
@@ -926,6 +927,8 @@ pub fn sweep_own(common: &Path, who: Who) -> Result<(), String> {
 
 mod batch;
 pub use batch::{batch_triggers, batch_triggers_in, queue_of, rounds_left_in};
+mod plan_subject;
+pub use plan_subject::{plan_subject, subject_parts};
 mod queues;
 pub use queues::Queues;
 mod ended;

@@ -270,7 +270,7 @@ fn a_repair_section_counts_its_rounds_from_its_own_start() {
     write(&rows);
     assert_eq!(plan_rounds(&dir, "T295"), 2);
     let o = spec(delta, &d, &c);
-    assert!(o.rule == "plan-round-cap" && refused(&o, "plan:301-x#T295@3"));
+    assert!(o.rule == "plan-round-cap" && refused(&o, "plan:301-x#T295-r437@3"));
     // a later repair of the same task, its section after r437's: r450's own start, r437's rounds behind it
     let later = "### T295 repair r450 (batch lane-380)";
     std::fs::write(
@@ -286,6 +286,29 @@ fn a_repair_section_counts_its_rounds_from_its_own_start() {
     std::fs::write(dir.join("plan.md"), format!("{rep}\n")).unwrap();
     write(&[r("BLOCKED", &["### T295 repair r4370 (other)"])]);
     assert_eq!(plan_rounds(&dir, "T295"), 0);
+}
+
+// Catches a ruling on a task's plan round, or on an earlier repair's, lifting the cap of a later repair of that task: a third round
+// of any 497 T40 repair went unheld after r637's `continue` on `T40@3` (S1029). A repair's own `continue` still lifts its own.
+#[test]
+fn a_repair_s_cap_is_lifted_by_its_own_ruling_alone() {
+    let d = world("planrepairtrigger");
+    let dir = d.join("specs/open/features/301-x");
+    let c = plain(&d);
+    let rep = "### T295 repair r450 (batch lane-380)";
+    std::fs::write(dir.join("plan.md"), format!("# Plan\n\n{rep}\n\nx\n")).unwrap();
+    let r = json!({"verdict": "BLOCKED", "blocks": [rep]});
+    let doc = json!({ "block_reviews": [r, r] }).to_string();
+    l7r_records::features::testkit::review(&dir, doc);
+    let delta = "MODE 4: PLAN REVIEW of 1 changed block(s) of feature 301-x's plan, on their bundle: read /tmp/l7r-check/plan-301-x-blocks-T295-0123abcd/MANIFEST.md";
+    let on = |unit: &str| format!("round:spec-fidelity|plan:301-x#{unit}@3:continue");
+    ruled(&d, &[&on("T295"), &on("T295-r437")]);
+    let o = spec(delta, &d, &c);
+    assert!(
+        o.rule == "plan-round-cap" && refused(&o, "round:spec-fidelity|plan:301-x#T295-r450@3")
+    );
+    ruled(&d, &[&on("T295-r450")]);
+    assert_eq!(spec(delta, &d, &c).rule, "other-mode");
 }
 
 // A block review that names several tasks reads the review record once, not once a task. Every task is still counted (the last

@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_check_rounds::checks::arbiter::subject_parts;
 use l7r_check_rounds::checks::reply;
 use l7r_records::features::lookup::PATTERN;
 use l7r_records::features::review_record;
@@ -43,11 +44,22 @@ fn object(path: &Path) -> Map<String, Value> {
         .unwrap_or_default()
 }
 
-// The rounds `task`'s plan section has had in feature directory `d` ([`crate::plan::rounds_of`]).
-pub fn task_rounds(d: &Path, task: &str) -> Vec<Value> {
+// The rounds that the plan section of `subject` - a task, or a repair of it - has had in feature directory `d`
+// ([`crate::plan::rounds_of`]). A repair's are those from the first that names its heading, as the review-round guard counts them.
+pub fn task_rounds(d: &Path, subject: &str) -> Vec<Value> {
+    let (task, repair) = subject_parts(subject).unwrap_or_else(|| (subject.to_owned(), None));
     let review = Value::Object(object(&review_record::path(d)));
-    let rounds = crate::plan::rounds_of(&review, task);
-    rounds.into_iter().cloned().collect()
+    let rounds = crate::plan::rounds_of(&review, &task);
+    let from = repair.map_or(0, |r| {
+        let opens = pyre(&format!(r"^#{{2,4}}\s+{r}\b"));
+        let of_it = |v: &Value| {
+            let blocks = v.get("blocks").and_then(Value::as_array);
+            blocks.is_some_and(|b| b.iter().any(|k| hit(&opens, &py_str(k))))
+        };
+        let first = rounds.iter().position(|v| of_it(v));
+        first.unwrap_or(rounds.len())
+    });
+    rounds.into_iter().skip(from).cloned().collect()
 }
 
 // An ask about a plan review carries that review's rounds: (lines, the plan's path). A plan round's trigger names its `task`, whose
