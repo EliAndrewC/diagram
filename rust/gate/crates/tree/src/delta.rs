@@ -318,12 +318,14 @@ pub fn worktree_key(
     if paths.is_empty() {
         return Ok(sha256::hex(b""));
     }
-    let with_paths = |head: &[&'static str]| {
+    // asked over `pathspecs`, never over `paths`: git tries each path it is given on every file of the index, which for the engine's 4,826
+    // paths took 4.1 s of processor time, and the whole index 0.07 s (S1176, 2026-12-26)
+    let under = |head: &[&'static str]| {
         let mut args: Vec<&str> = head.to_vec();
-        args.extend(paths.iter().copied());
+        args.extend(pathspecs);
         args
     };
-    let staged_text = git(root, &with_paths(&["ls-files", "-s", "--"]))?;
+    let staged_text = git(root, &under(&["ls-files", "-s", "--"]))?;
     let mut ids: std::collections::HashMap<String, String> = staged_text
         .lines()
         .filter_map(|line| {
@@ -332,7 +334,7 @@ pub fn worktree_key(
             Some((words.nth(1)?.to_owned(), sha.to_owned()))
         })
         .collect();
-    let changed_text = git(root, &with_paths(&["diff", "--name-only", "--"]))?;
+    let changed_text = git(root, &under(&["diff", "--name-only", "--"]))?;
     let changed: std::collections::HashSet<&str> = changed_text.lines().collect();
     let fresh: Vec<&str> = paths
         .iter()

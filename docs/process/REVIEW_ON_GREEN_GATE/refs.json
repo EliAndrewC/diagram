@@ -130,6 +130,10 @@
       "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.unbuilt_passes"
     },
     {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/state.rs",
+      "citation": "// PROCESS: REVIEW_ON_GREEN_GATE.unbuilt_passes"
+    },
+    {
       "file": "scripts/gates/review-tree.sh",
       "citation": "# PROCESS: REVIEW_ON_GREEN_GATE.verify_prepares"
     },

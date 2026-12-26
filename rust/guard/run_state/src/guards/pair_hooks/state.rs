@@ -1,6 +1,6 @@
 // The pairing's own state: the pairing state with its dispatch record (`.git/pairing-state.json`), the review rounds
-// (`.git/review-rounds.json`), the bypass log (the run records' `bypass-log/<YYYY-MM>/`, `l7r_records::records`), the engine key's
-// cache (`.git/pairing-key`) and the gate's freshness.
+// (`.git/review-rounds.json`), the bypass log (the run records' `bypass-log/<YYYY-MM>/`, `l7r_records::records`), the engine key and
+// the gate's freshness.
 
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -9,7 +9,7 @@ use serde_json::{json, Map, Value};
 
 use l7r_base::sha256;
 use l7r_event_log::guards::event_log_hooks::own_git_dir;
-use l7r_os::tool::{ask, ask_gate};
+use l7r_os::tool::{ask, ask_gate, Said};
 use l7r_text::layout::common_git_dir;
 
 // A JSON object read from `p`, or an empty one where the file is missing or holds none.
@@ -207,48 +207,21 @@ pub fn log_bypass(clone: &Path, why: &str, what: &str, at: SystemTime) {
     let _ = std::fs::write(dir.join(name), dumps(&rec, 2));
 }
 
-// The working tree's engine key, or "": the cached key while no `.py` under `map-data/` or `pool/` is newer than it, else `make engine-key
-// REF=worktree` asked and its answer kept. Asked only on the branches that read it, since it can start `make`.
+// The working tree's engine key as its files stand, or "" where it cannot be had. It is asked each time and never kept: a kept key wants
+// a rule for when it is old, and the one it had (a newer `.py`) let no engine edit move it once the engine was Rust (S1176). Asked only
+// on the branches that read it, by `ask_gate`, so a gate not built is not built here.
 #[must_use]
 pub fn engine_key(clone: &Path) -> String {
-    if !clone.is_dir() {
+    let gate = clone.join("scripts/gates/l7r-gate.sh");
+    if !gate.is_file() {
         return String::new();
     }
-    // the TREE's cache: the key is of its working files, so a linked worktree keeps its own
-    let cache = own_git_dir(clone).join("pairing-key");
-    let kept = std::fs::read_to_string(&cache).unwrap_or_default();
-    let stamp = std::fs::metadata(&cache).and_then(|m| m.modified()).ok();
-    if !kept.is_empty()
-        && stamp.is_some_and(|t| {
-            !newer_py(&clone.join(l7r_text::map_data::DIR), t) && !newer_py(&clone.join("pool"), t)
-        })
-    {
-        return kept.trim_end_matches('\n').to_owned();
+    let said = ask_gate(clone, &gate, &["delta", "key", "worktree"], "");
+    if said.ok() {
+        said.out.trim().to_owned()
+    } else {
+        String::new()
     }
-    let key: String = ask(clone, "make", &["-s", "engine-key", "REF=worktree"], "")
-        .out
-        .split_whitespace()
-        .collect();
-    if !key.is_empty() {
-        let _ = l7r_os::file_swap::put(&cache, key.as_bytes());
-    }
-    key
-}
-
-// Whether a `.py` under `dir` was modified after `t`.
-fn newer_py(dir: &Path, t: SystemTime) -> bool {
-    let Ok(entries) = std::fs::read_dir(dir) else {
-        return false;
-    };
-    entries.filter_map(Result::ok).any(|e| {
-        let p = e.path();
-        if p.is_dir() {
-            newer_py(&p, t)
-        } else {
-            p.extension().is_some_and(|x| x == "py")
-                && e.metadata().and_then(|m| m.modified()).is_ok_and(|m| m > t)
-        }
-    })
 }
 
 // PROCESS: REVIEW_ON_GREEN_GATE.snapshot_judged
@@ -284,21 +257,28 @@ pub fn wall() -> i64 {
 // of the sources among this process's gate calls. A gate not built (`tool::UNBUILT`) is read as fresh: the check is skipped.
 #[must_use]
 pub fn stamp_fresh(clone: &Path) -> bool {
-    let gate = clone.join("scripts/gates/l7r-gate.sh");
-    let said = ask_gate(clone, &gate, &["stamp", "--fresh", "diagram"], "");
+    let said = stamp_said(clone, &clone.join("scripts/gates/l7r-gate.sh"));
     said.ok() || said.unbuilt()
 }
 
+// What the launcher `gate` answers when asked whether the clone's gate is fresh.
+fn stamp_said(clone: &Path, gate: &Path) -> Said {
+    ask_gate(clone, gate, &["stamp", "--fresh", "diagram"], "")
+}
+
 // PROCESS: REVIEW_ON_GREEN_GATE.green_first
+// PROCESS: REVIEW_ON_GREEN_GATE.unbuilt_passes
 // Whether a green gate has seen exactly this content: by the clone's gate stamp where it holds the launcher, else by the engine key its
-// last verification recorded.
+// last verification recorded. With no key nothing is green, but for a gate not built, which has none to give and skips the check.
 #[must_use]
 pub fn gate_green(clone: &Path, key: &str) -> bool {
+    let gate = clone.join("scripts/gates/l7r-gate.sh");
+    if gate.is_file() {
+        let said = stamp_said(clone, &gate);
+        return said.unbuilt() || (said.ok() && !key.is_empty());
+    }
     if key.is_empty() {
         return false;
-    }
-    if clone.join("scripts/gates/l7r-gate.sh").is_file() {
-        return stamp_fresh(clone);
     }
     // the tree's own record, where the gate's `tree` crate writes it
     object(&own_git_dir(clone).join("verification-state.json"))

@@ -51,7 +51,7 @@
     },
     {
       "tests": "rust/guard/run_state/src/guards/pair_hooks/state/tests.rs",
-      "why": "plumbing: the pairing state's file, the clock, the engine key's cache, and the count of rounds, ROUND_ARBITER_RULES_AT_TRIPWIRE's; asserts no rule of this card but those its tests name"
+      "why": "plumbing: the pairing state's file, the clock, the engine key asked each time, and the count of rounds, ROUND_ARBITER_RULES_AT_TRIPWIRE's; asserts no rule of this card but those its tests name"
     },
     {
       "tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs",

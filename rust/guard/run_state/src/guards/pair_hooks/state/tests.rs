@@ -16,19 +16,15 @@ fn clone(tag: &str) -> l7r_os::tempdir::TempDir {
     d
 }
 
-// `make` answers the engine key `key` in this thread, with no process started.
-fn key_is(key: &'static str) {
-    program("make", move |_, words| {
-        assert_eq!(words, ["-s", "engine-key", "REF=worktree"]);
-        says(i32::from(key.is_empty()), key)
+// The gate launcher of `c` answers the engine key `key` in this thread, exit 1 with it where it is empty, and any other question exit 0.
+fn key_is(c: &Path, key: &'static str) {
+    let script = c.join("scripts/gates/l7r-gate.sh");
+    std::fs::create_dir_all(script.parent().unwrap()).unwrap();
+    std::fs::write(&script, "").unwrap();
+    launcher(&script, move |words| match words {
+        ["delta", "key", "worktree"] => says(i32::from(key.is_empty()), key),
+        _ => says(0, ""),
     });
-}
-
-// An empty file at `p`, written after the engine key's cache.
-fn later(p: &Path) {
-    let made = std::fs::File::create(p).unwrap();
-    made.set_modified(SystemTime::now() + Duration::from_secs(60))
-        .unwrap();
 }
 
 fn read(p: &Path) -> Value {
@@ -151,27 +147,19 @@ fn a_bypass_is_logged_only_where_the_tree_has_a_git_directory() {
     log_bypass(&c, "why", "what", at);
 }
 
+// Catches a kept key that an engine edit does not move: `.git/pairing-key` was reused while no `.py` was newer, and of the engine none is
+// Python, so the main checkout's stood from 2026-12-02 to 2026-12-26 (S1176).
 #[test]
-fn the_engine_key_is_the_cache_until_a_py_is_newer_and_then_makes_asks() {
+fn the_engine_key_is_asked_each_time_and_never_kept() {
     let c = clone("key");
-    assert_eq!(engine_key(&c.join("missing")), "");
-    key_is(" abc def");
-    assert_eq!(engine_key(&c), "abcdef");
-    assert_eq!(
-        std::fs::read_to_string(c.join(".git/pairing-key")).unwrap(),
-        "abcdef"
-    );
-    std::fs::write(c.join(".git/pairing-key"), "cached\n").unwrap();
-    std::fs::create_dir_all(c.join("map-data/sub")).unwrap();
-    std::fs::write(c.join("map-data/sub/a.txt"), "").unwrap();
-    assert_eq!(engine_key(&c), "cached", "no newer .py: the cache");
-    later(&c.join("map-data/sub/m.py"));
-    assert_eq!(engine_key(&c), "abcdef", "a newer .py: asked again");
-    key_is("");
-    std::fs::remove_file(c.join("map-data/sub/m.py")).unwrap();
-    std::fs::create_dir_all(c.join("pool")).unwrap();
-    later(&c.join("pool/n.py"));
-    assert_eq!(engine_key(&c), "", "make answered nothing: nothing kept");
+    assert_eq!(engine_key(&c), "", "no launcher to ask");
+    std::fs::write(c.join(".git/pairing-key"), "kept").unwrap();
+    key_is(&c, "first\n");
+    assert_eq!(engine_key(&c), "first");
+    key_is(&c, "second\n");
+    assert_eq!(engine_key(&c), "second");
+    key_is(&c, "");
+    assert_eq!(engine_key(&c), "");
 }
 
 // Asserts REVIEW_ON_GREEN_GATE.green_first.
@@ -195,8 +183,8 @@ fn a_green_gate_is_the_stamp_else_the_recorded_key() {
 }
 
 // In a linked worktree of the clone, whose `.git` is a file, the dispatches, the rounds and the review tree's snapshots are in the
-// clone's common git directory, where the reviews crate reads them. The engine key's cache and the verification record are of the
-// tree's own files, so they are in its own git directory and the clone's are never read for it.
+// clone's common git directory, where the reviews crate reads them. The verification record is of the tree's own
+// files, so it is in its own git directory and the clone's is never read for it.
 #[test]
 fn in_a_linked_worktree_review_state_is_the_clones_and_the_trees_keys_are_its_own() {
     let d = clone("linked");
@@ -214,13 +202,6 @@ fn in_a_linked_worktree_review_state_is_the_clones_and_the_trees_keys_are_its_ow
     std::fs::create_dir_all(&snap).unwrap();
     std::fs::write(snap.join("tree.json"), r#"{"commit": "c", "key": "SK"}"#).unwrap();
     assert_eq!(super::snapshot_key(&tree, "m1").as_deref(), Some("SK"));
-    key_is("treekey");
-    std::fs::write(main.join(".git/pairing-key"), "clonekey").unwrap();
-    assert_eq!(engine_key(&tree), "treekey");
-    assert_eq!(
-        std::fs::read_to_string(own.join("pairing-key")).unwrap(),
-        "treekey"
-    );
     std::fs::write(
         own.join("verification-state.json"),
         r#"{"engine_key": "t"}"#,

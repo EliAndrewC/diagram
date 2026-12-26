@@ -3,6 +3,7 @@
 # override, and does NOT fire on a mention of the commands it guards.
 # (GUARD_EDIT_OK: the companion of a NEW guard, feature 151, GM 2026-08-29)
 set -u
+unset L7R_EVENTS_DIR L7R_FEATURE_DIRECTORY SPECIFY_FEATURE SPECIFY_FEATURE_DIRECTORY  # a builder exports its own feature, which would stand over the fixture's (7 cases red, S1176)
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
 # feature 449 T006: the guard is Rust now - the link `pair-hooks.sh` beside this suite runs `l7r-guard --only pair-hooks` through
 # the wrapper (tests/hooks/guard-shim.sh), and every case below replays against it unchanged
@@ -24,15 +25,14 @@ check() { if eval "$2"; then ok; else bad "$1"; fi; }
 TMP=$(mktemp -d); trap 'rm -rf "$GUARD_LOG_ROOT" "$TMP"' EXIT
 # THE WORLD IS THE DEVELOP BRANCH LAYOUT (476 T65, step 11 unit R-X6; tests/hooks/layout-world.sh): a main checkout (MIRROR) holding
 # the git common directory (G), its trees under .worktrees/, the registry naming the coordinator's - the session's tree (CLONE), by
-# the registry's word and no claim map. Its records are the common directory's, but for the TREE's own (`layout::TREE_RECORDS`, the
-# pairing key's cache), in its own git directory (O).
+# the registry's word and no claim map. Its records are the common directory's, but for the TREE's own (`layout::TREE_RECORDS`),
+# in its own git directory (O).
 source "$(dirname "$HOOK")/layout-world.sh"
 mkdir -p "$TMP/w" && layout_world "$TMP/w" >/dev/null 2>&1 || { echo "FAIL: no layout world built in $TMP/w"; exit 1; }
 CLONE=$LW_COORD; SKILL="$CLONE"; MIRROR=$LW_MAIN; G=$LW_MAIN/.git; O=$(git -C "$CLONE" rev-parse --absolute-git-dir)
 mkdir -p "$CLONE/scripts" "$TMP/proj/sid-1/subagents"
 : > "$TMP/proj/sid-1.jsonl"
-KEY=deadbeefcafe0000
-printf 'engine-key:\n\t@printf "%%s" %s\n' "$KEY" > "$SKILL/Makefile"   # the fixture's own key: the test never runs the engine
+KEY=deadbeefcafe0000  # the tree's engine key, which its stub launcher below answers: the test never keys the engine
 cp -r "$(dirname "$HOOK")/../../scripts/." "$CLONE/scripts/"   # the real scripts/ tree: the guard asks agent-stall-hooks.sh whether an agent is pending, and the review scripts decide what is owed (2026-10-08: one copy of the tree, where the flat layout copied file by file)
 DIR="$TMP/proj/sid-1/subagents"
 # GUARD_EDIT_OK: feature 231 - THE TRIGGER IS SCRIPTED, so the fixture must say which world it is in. A
@@ -53,7 +53,7 @@ REAL_GATE="$(cd "$(dirname "$HOOK")/../.." && pwd)/scripts/gates/l7r-gate.sh"
 # bound (the case below says what that cost; measured 2026-11-23).
 REAL_TREE=${REAL_GATE%/scripts/gates/l7r-gate.sh}
 export L7R_GUARD_TARGET="${L7R_GUARD_TARGET:-$(getent passwd "$(id -u)" | cut -d: -f6)/.cache/l7r-cargo-target/${REAL_TREE##*/}}"
-printf '#!/usr/bin/env bash\n[ "$1" = check ] && exec cat "%s/figure-pattern"\n[ "$1" = reviews ] && exec "%s" "$@"   # feature 449 T89: the reviews are the real gate binary (the checks door left with T132)\n[ "$1" = hamlet ] && { echo "%s/stand-in-hamlet"; exit 0; }\n[ -f "$(git rev-parse --path-format=absolute --git-common-dir)/stub-gate-green" ]\n' "$CLONE" "$REAL_GATE" "$CLONE" >"$CLONE/scripts/gates/l7r-gate.sh"; chmod +x "$CLONE/scripts/gates/l7r-gate.sh"
+printf '#!/usr/bin/env bash\n[ "$1" = check ] && exec cat "%s/figure-pattern"\n[ "$1" = reviews ] && exec "%s" "$@"   # feature 449 T89: the reviews are the real gate binary (the checks door left with T132)\n[ "$*" = "delta key worktree" ] && { echo %s; exit 0; }\n[ "$1" = hamlet ] && { echo "%s/stand-in-hamlet"; exit 0; }\n[ -f "$(git rev-parse --path-format=absolute --git-common-dir)/stub-gate-green" ]\n' "$CLONE" "$REAL_GATE" "$KEY" "$CLONE" >"$CLONE/scripts/gates/l7r-gate.sh"; chmod +x "$CLONE/scripts/gates/l7r-gate.sh"
 # GUARD_EDIT_OK: feature 449 T221 - THE GENERATION CACHE IS RUST, asked in process by the review gate: the fixture's stub launcher names a
 # stand-in hamlet engine (`l7r-gate.sh hamlet`), and `cached` writes a real cache entry for each map - its engine id the stand-in's whole
 # hash (no build-id note), its spec's stat and digest - so a map is current until its spec changes (the `<gen>.stale` stub before T221)
@@ -234,15 +234,15 @@ case_09() {  # 1 s measured alone 2026-10-12
 # session's shell stood in the MIRROR, so the guard keyed and recorded the mirror's tree. The resolver is
 # feature 204's - the claim map then, the registry's coordinator's tree in the develop branch layout (463 D3, 476 T65), read for the
 # payload's session_id. The pairing state is the repository's, one file in the common directory either way, so what tells the trees
-# apart is the key: the coordinator's tree's (its Makefile's KEY, cached in its own git directory), never the main checkout's, which
+# apart is the key: the coordinator's tree's (its launcher's KEY), never the main checkout's, which
 # has no engine key to give.
-rm -f "$G/pairing-state.json" "$O/pairing-key" "$G/pairing-key"
+rm -f "$G/pairing-state.json"
 # `make done FULL=1`, because it is a shape the guard PERMITS and records - the plain gate is rewritten
 # into `make verify` and records nothing, which is not what this case is about.
 FROM_MIRROR=$(printf '{"tool_name":"Bash","tool_input":{"command":"make done FULL=1"},"transcript_path":"%s","session_id":"sid-1","cwd":"%s"}' "$TMP/proj/sid-1.jsonl" "$MIRROR")
 bash -c 'cd "$1" && printf "%s" "$2" | "$3" pretool >/dev/null 2>&1' _ "$MIRROR" "$FROM_MIRROR" "$HOOK"
-check "standing in the main checkout, the gate records the pairing state of the coordinator's tree" '[ "$(jq -r .gate_key "$G/pairing-state.json" 2>/dev/null)" = "$KEY" ] && [ -f "$O/pairing-key" ]'
-check "...and never the main checkout's key" '[ ! -f "$G/pairing-key" ]'
+check "standing in the main checkout, the gate records the pairing state of the coordinator's tree" '[ "$(jq -r .gate_key "$G/pairing-state.json" 2>/dev/null)" = "$KEY" ]'
+check "...and keeps no engine key in either tree (S1176)" '[ ! -f "$G/pairing-key" ] && [ ! -f "$O/pairing-key" ]'
 }
 
 case_10() {  # 1 s measured alone 2026-10-12

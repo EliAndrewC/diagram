@@ -7,8 +7,6 @@ costs minutes, and reading the gate costs seconds.
 - `snapshot_judged`: a working tree is moved by every edit made in it, while a snapshot's gate changes only with its own commit. It reads
   `green` only for the engine key the snapshot was taken at, and `red` where its run ended with no result or left no record. A unit with
   no snapshot has only the tree's stamp to be judged by.
-  - A fault of the code: the review of a unit with no snapshot is recorded at an engine key the tree keeps until a `.py` file is newer,
-    and the engine has none left, so that key can be an old one. The gate's color is asked afresh and is not touched by it.
 - `one_sided_escape`: for a review that rightly goes alone, such as one started beside a gate that is still running when the wait is not
   worth it. The dispatch still counts as a review: its content is recorded and its round counted.
   - The reason is read only in quotes, `PAIR_OK="<why>"`: in free prose nothing says where it begins and ends. It is asked only where the

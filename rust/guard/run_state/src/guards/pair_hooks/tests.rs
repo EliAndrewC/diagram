@@ -54,6 +54,7 @@ fn gate(at: &Path, words: &[&str]) -> Said {
             mark(&format!("glyph-{unit}-escaped"));
             says(0, "")
         }
+        ["delta", "key", "worktree"] => says(i32::from(stands("unkeyed")), "KEY\n"),
         ["stamp", ..] => says(i32::from(!stands("green")), ""),
         _ => panic!("a gate call this stand-in does not know: {words:?}"),
     }
@@ -74,7 +75,6 @@ impl Fixture {
         std::fs::write(&script, "").unwrap();
         let at = clone.to_path_buf();
         launcher(&script, move |words| gate(&at, words));
-        program("make", |_, _| says(0, "KEY"));
         Self {
             input: json!({"tool_name": tool, "tool_input": tool_input, "session_id": "s"}),
             clone,
@@ -399,8 +399,10 @@ fn pair_ok_lets_a_review_go_and_a_gate_with_no_key_is_not_green() {
     ok.set("named", "m1\n");
     assert!(ok.judge().is_empty());
     let unkeyed = Fixture::new("unkeyed", "Agent", &review("m1"));
-    unkeyed.set("named", "m1\n").set("green", "");
-    program("make", |_, _| says(0, ""));
+    unkeyed
+        .set("named", "m1\n")
+        .set("green", "")
+        .set("unkeyed", "");
     assert!(
         refusal(&unkeyed.judge()).contains("no green gate") && !unkeyed.has("pairing-state.json")
     );
