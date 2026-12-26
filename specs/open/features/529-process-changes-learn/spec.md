@@ -232,3 +232,7 @@ Of this spec, none of them the GM's words. The simpler route was taken in each.
 - 2026-12-25, amended on his trial words: a change of another setting ends a trial only where it is said to spoil it.
 - 2026-12-25, trial round 1: CHANGES REQUIRED, 1 item (the old rule in the sheet's form, plan D11), applied.
 - 2026-12-25, trial round 2: FAITHFUL.
+- 2026-12-26, plan amended on his words of that day: T06 built before T05, T08 waits on both T05 and T07.
+- 2026-12-26, order round 1: CHANGES REQUIRED, 4 items (triggers T06 wrote; T07 uses T03's; T08's header; T05 refuses a missing trigger),
+  applied.
+- 2026-12-26, order round 2: FAITHFUL.

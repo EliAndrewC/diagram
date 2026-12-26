@@ -37,13 +37,19 @@
 - **The daily run**: once a UTC day at most, where a look has come due since the last run, the watchdog starts one headless `spec-fidelity` on
   a bundle of every change with such a look. CHOICE: no new agent, since its verdicts and tools fit. It writes at most one missing question a
   change, with a command; the tool runs that command and files only what shows a fault.
-- Changes handed in between T05 and T06 have their figures in the block and no trigger yet: T06 writes theirs.
+- T06 was built before T05 (D9). It wrote the triggers of S1572, S1836, S1839, S1844, S1867 and S1906, of the builder count, and of T02.
+  Other changes that landed before it have none. A change that lands before T05 writes its own, as question 4 of the tooling checklist says,
+  and nothing refuses one without it until T05 (D5).
 
 ### D9 The order, and when the tasks are filed
 
 - T01 waits on S1090, which changes the same filing code. S1089 and S1103 are on `staging` already, so no wait is written for them. Each of
-  T02 to T08 waits on the one before, because each builds on the last one's code or result. T06 could be built beside T03 and T04, and is not:
-  its hand-in check is T05's.
+  T02 to T05 waits on the one before, because each builds on the last one's code or result.
+- T06 waits on T02 alone, whose block holds the figures it looks at, and no longer on T05: T05's check is joined to the looks when it lands.
+  CHOICE, from the GM's words of 2026-12-26: 529 is put first, and builder times, chattiness and the slots are to be worked on that day "using
+  529 as the framework for doing so". The looks are what tells whether such a change moved its figure.
+- T07 waits on T06, whose looks it reads. It also uses T03's `make hand-fix` and criterion (D5, D6), whose code is on `staging` since
+  12ac1917aa, so no wait is written for it. T08 waits on T05, whose `make process-changes` it reads, and on T07.
 - T09 to T11 wait on nothing of T01 to T08, nor on S1090. Either half can start first, or both at once. T07 and T11 both start work from the
   watchdog; whichever comes second uses what the first made.
 - **The tasks are filed** on the GM's word of 2026-12-25, T01 to T11, each a file of its own in `tasks/`.
