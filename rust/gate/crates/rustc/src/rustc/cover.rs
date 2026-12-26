@@ -310,7 +310,7 @@ fn run_once(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String
     }
     let began = Instant::now();
     // watched as a crate's test run is: recorded past its bound, killed and red past its ceiling (`alive.rs`); its record is in
-    // `alive/`, and the `cover-run` line names none
+    // `alive/`, the `cover-run` line names none, and its `SLOW` line goes on with the report's stderr, the output of a run green here
     let bound = alive::Bound::of(world, &job.manifest);
     let exe = job.exe.display().to_string();
     let (tests, _) = run_seen(Some(dir), &exe, &own(&["-q"]), &env, Some(&bound));
@@ -332,7 +332,8 @@ fn run_once(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String
         ],
     ]
     .concat();
-    let done = run_in(Some(&world.root), &world.cargo, &report, &env);
+    let mut done = run_in(Some(&world.root), &world.cargo, &report, &env);
+    done.stderr.insert_str(0, &alive::slow_lines(&tests.stderr));
     said.push_str(&took(&format!("report {tag}"), began));
     remove(&view);
     (done, Step::Report)
@@ -350,7 +351,10 @@ fn run_one(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String)
         return (done, step);
     }
     said.push_str(&red::again(&tag(&job.manifest), &cut));
-    run_once(world, job, lcov, tmp, said)
+    let slow = alive::slow_lines(&done.stderr);
+    let (mut done, step) = run_once(world, job, lcov, tmp, said);
+    done.stderr.insert_str(0, &slow);
+    (done, step)
 }
 
 // A crate whose test binary is built: where, its coverage directory and environment.
@@ -364,7 +368,7 @@ struct Job {
 // A crate's files with the lines no test reaches.
 pub(super) type Missed = BTreeMap<String, Vec<u32>>;
 
-// `covered_each` for a caller with no verdict to carry a red run's words in (`uncovered --crate`, the tests): they go to stderr.
+// `covered_each` for a caller with no verdict to carry a run's words in (`uncovered --crate`, the tests): they go to stderr.
 pub(super) fn uncovered_each(
     world: &World,
     owed: &[&PathBuf],
@@ -381,7 +385,8 @@ pub(super) fn uncovered_each(
 // PROCESS: COVERAGE_FLOOR_FULL.clean_result_stands
 // Each owed crate's lines that no test reaches, by manifest, and the timing lines to print: the binaries are built together for each
 // coverage directory, then every crate's tests and report run side by side (`run_one`). A crate whose run failed answers its directory
-// and line 0, with what its red run says (`red::said`), which is empty for a run that passed. Given the run's kept inputs, a crate
+// and line 0, with what its red run says (`red::said`); one that passed says its tests' `SLOW` lines
+// alone. Given the run's kept inputs, a crate
 // whose instrumented binary already passed coverage clean runs nothing and is clean, and a clean run keeps its binary's key
 // ([`Covered`]).
 pub(super) fn covered_each(
@@ -527,7 +532,8 @@ fn run_job(world: &World, job: Result<Job, (PathBuf, Ran)>) -> Done {
 
 // PROCESS: COVERAGE_FLOOR_FULL.own_lines_own_tests
 // One crate's lines that no test reaches, from its report. A failed run names the crate, not a line, and says which step failed, with
-// its whole output kept beside the reports (`red.rs`). A report that exited 0 and left nothing to read is the report's failure.
+// its whole output kept beside the reports (`red.rs`); one that passed gives its tests'
+// `SLOW` lines. A report that exited 0 and left nothing to read is the report's failure.
 fn missed(
     world: &World,
     manifest: &Path,
@@ -562,5 +568,5 @@ fn missed(
             at.starts_with(&mine) && !nested.iter().any(|n| at.starts_with(n.as_str()))
         })
         .collect();
-    (missed, String::new())
+    (missed, alive::slow_lines(&done.stderr))
 }

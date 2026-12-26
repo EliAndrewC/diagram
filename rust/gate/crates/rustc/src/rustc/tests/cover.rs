@@ -306,6 +306,74 @@ fn a_report_s_other_failures_say_report_and_are_not_run_again() {
     assert_eq!((done.code, done.stderr), (1, format!("{head}{none}{line}")));
 }
 
+// A COVERAGE RUN WHOSE TESTS RAN PAST THEIR BOUND SAYS SO, as a test run does: its `SLOW` line, and no other line of the tests' stderr,
+// is in the check's output where the crate is green, where it has a line no test reaches, where its report failed, and for both runs of
+// one run again for a cut profile. It would catch the line dropped at any of these, which leaves the run named in `alive/` alone.
+// Asserts COMPILER_RUNS_SUPERVISED.slow_runs_recorded.
+#[test]
+fn a_coverage_run_past_its_bound_says_so_green_or_red() {
+    const SLOW: &str = "rust-checks: SLOW: a test program still ran past its bound\n";
+    let (root, a, _) = two_crates();
+    let world = world_of(&root, report_failing);
+    let write = |name: &str, text: &str| std::fs::write(world.target.join(name), text).unwrap();
+    write("slow", &format!("a test's own word\n{SLOW}"));
+    write("lcov", "");
+    let cover = || answer(&world, "cover", &["rust/a".to_owned()], false);
+    let said = |text: &str| (text.matches(SLOW).count(), text.contains("own word"));
+
+    // one line no test reaches: red, the line beside the listing
+    let at = a.with_file_name("src").join("lib.rs");
+    write(
+        "lcov",
+        &format!("SF:{}\nDA:1,0\nend_of_record\n", at.display()),
+    );
+    let done = cover();
+    assert!(
+        done.stderr.contains("lines no test reaches: 1\n"),
+        "{}",
+        done.stderr
+    );
+    assert_eq!(said(&done.stderr), (1, false), "{}", done.stderr);
+
+    // a report that failed with no `error` line of its own, whose words are then all it wrote
+    write("lcov", "");
+    write("report-error", "it broke\n");
+    write("report-fails", "2");
+    let done = cover();
+    assert!(
+        done.stderr.contains("REPORT failed on a"),
+        "{}",
+        done.stderr
+    );
+    assert!(done.stderr.contains(":\nit broke\n"), "{}", done.stderr);
+    assert_eq!(said(&done.stderr), (1, false), "{}", done.stderr);
+
+    // run again for a cut profile, then green: each run's line
+    write("report-error", CUT);
+    write("report-fails", "3");
+    let done = cover();
+    assert_eq!(
+        (done.code, said(&done.stdout)),
+        (0, (2, false)),
+        "{}",
+        done.stdout
+    );
+}
+
+// Green at its first run, asked alone: its line once.
+// Asserts COMPILER_RUNS_SUPERVISED.slow_runs_recorded.
+#[test]
+fn a_green_coverage_run_past_its_bound_shows_its_line() {
+    let (root, _, _) = two_crates();
+    let world = world_of(&root, lcov_cargo);
+    let line = "rust-checks: SLOW: a test program still ran past its bound\n";
+    std::fs::write(world.target.join("slow"), line).unwrap();
+    std::fs::write(world.target.join("lcov"), "").unwrap();
+    let done = answer(&world, "cover", &["rust/a".to_owned()], false);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    assert_eq!(done.stdout.matches(line).count(), 1, "{}", done.stdout);
+}
+
 // A run whose TESTS fail says tests and names them, cargo's own lines kept below; one that names none says so; a failed BUILD says
 // build; and a run green but for what its tests left says that - none of them the report's line, and no report asked of red tests.
 // Asserts COMPILER_RUNS_SUPERVISED.leaks_named.

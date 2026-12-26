@@ -12,7 +12,7 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use super::super::{tail, Ran};
+use super::super::{alive, tail, Ran};
 
 // The step of a crate's coverage run that went red: its build, its tests, its report, or - both green - what the tests left behind
 // (`leak_checked`'s pin).
@@ -74,11 +74,15 @@ pub(super) fn keep(at: &Path, red: Option<&Ran>) {
     };
 }
 
-// A failed report's own words: its `error` lines, the last [`NAMED`] of them - or of all its lines where it wrote none.
+// A failed report's own words: its `error` lines, the last [`NAMED`] of them - or of all its lines where it wrote none. The tests' `SLOW`
+// lines stand in its stderr too (`run_once`) and are none of its words.
 fn errors(stderr: &str) -> String {
     let mut lines: Vec<&str> = stderr.lines().filter(|l| l.starts_with("error")).collect();
     if lines.is_empty() {
-        lines = stderr.lines().collect();
+        lines = stderr
+            .lines()
+            .filter(|l| !l.starts_with(alive::SLOW))
+            .collect();
     }
     let from = lines.len().saturating_sub(NAMED);
     lines[from..]
@@ -111,9 +115,10 @@ pub(super) fn said(step: Step, (name, dir): (&str, &str), done: &Ran, kept: &Pat
         }
         Step::Report => format!(
             "rust-checks: the coverage REPORT failed on {name} - every test passed; `cargo llvm-cov report` itself failed, so no \
-             line is judged and no test is to fix:\n{}{}",
+             line is judged and no test is to fix:\n{}{}{}",
             errors(&done.stderr),
-            report_fix(done)
+            report_fix(done),
+            alive::slow_lines(&done.stderr)
         ),
         Step::Left => format!(
             "rust-checks: the coverage run on {name} passed its tests and wrote its report, then failed on what the tests left \

@@ -211,7 +211,7 @@ pub(super) fn names(c: &Call, exe: &str, kind: &str) -> String {
 
 // A cargo for the coverage run. Its build writes a test binary, whose bytes end in the file `version` beside the cargo, and names it in the
 // build's JSON; the binary notes each run in `runs`, and where and how it ran in `ran-in`, and fails with the words of `failtest` while that
-// lies there. Its report notes what the build directory holds in `report-saw` and writes the `lcov` the test put beside it.
+// lies there; a green one's stderr is the file `slow`, where there is one. Its report notes what the build directory holds in `report-saw` and writes the `lcov` the test put beside it.
 pub(super) fn lcov_cargo(c: &Call) -> Ran {
     if c.opens("llvm-cov show-env") {
         return says(0, "export FOO='bar'\nnot an assignment\n");
@@ -242,7 +242,10 @@ pub(super) fn lcov_cargo(c: &Call) -> Ran {
         std::fs::write(cargo.join("ran-in"), format!("{}\n{how}\n", b.cwd())).unwrap();
         match std::fs::read_to_string(cargo.join("failtest")) {
             Ok(words) => says(1, &(words + "boom\n")),
-            Err(_) => says(0, ""),
+            Err(_) => errs(
+                0,
+                &std::fs::read_to_string(cargo.join("slow")).unwrap_or_default(),
+            ),
         }
     });
     let of = c.after("--manifest-path").unwrap_or(Path::new(""));

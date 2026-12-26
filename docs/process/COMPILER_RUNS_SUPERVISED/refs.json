@@ -155,6 +155,10 @@
     },
     {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
+      "name": "S1198"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/history.md",
       "name": "449 T101"
     },
     {
@@ -280,6 +284,10 @@
     {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/under_load.rs"
+    },
+    {
+      "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
+      "name": "S1198"
     },
     {
       "file": "docs/process/COMPILER_RUNS_SUPERVISED/ident.json",
@@ -642,6 +650,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/cover.rs",
       "rule": "COMPILER_RUNS_SUPERVISED.leaks_named"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/cover.rs",
+      "rule": "COMPILER_RUNS_SUPERVISED.slow_runs_recorded"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/drain.rs",

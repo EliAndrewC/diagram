@@ -329,8 +329,8 @@ fn stepped(
 }
 
 // PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full
-// A crate's coverage verdict: each file with the lines no test reaches, and what a red run says of the step that failed
-// (`cover/red.rs`). Those words are the crate's own output, so they stand under its `FAILED` line wherever the check's output is kept.
+// A crate's coverage verdict: each file with the lines no test reaches, and what its run says: the step a red one failed at
+// (`cover/red.rs`), and the `SLOW` line of tests past their bound, green or red (`alive.rs`). Those words are the crate's own output, so they stand under its `FAILED` line wherever the check's output is kept.
 fn cover_ran((got, why): &(cover::Missed, String)) -> Ran {
     let listing: String = got
         .iter()
@@ -506,9 +506,7 @@ impl Said {
         );
         if done.code == 0 {
             // a run past its bound says what it stood in on a green crate too (`alive.rs`'s `SLOW`)
-            for line in done.stderr.lines().filter(|l| l.starts_with(alive::SLOW)) {
-                let _ = writeln!(self.stdout, "{line}");
-            }
+            self.stdout.push_str(&alive::slow_lines(&done.stderr));
             // a run that left a process holding its pipe is red, and its HELD line shown with the red output below, so a green crate has
             // none to say
             // a pass that only a rerun gave is kept as no green, so the next run that asks for the crate runs the test

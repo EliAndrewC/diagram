@@ -89,6 +89,23 @@
   ],
   "triggers": [
     {
+      "kind": "looks",
+      "task": "S1198",
+      "rule": "slow_runs_recorded",
+      "figures": {
+        "works": {
+          "by_hand": "the session: the l7r-lane/attempts/*.log files written since the landing that hold a `rust-checks: cover tests <crate>` line above 31 s and no `rust-checks: SLOW: a test program` line; 33 of 33 in the 7 days to 2026-12-26, above 0 is a miss"
+        },
+        "unbroken": {
+          "by_hand": "the session: `cover FAILED` blocks in those logs with no unreached line, failed step or leak in them, a `SLOW` line alone; above 0 is a miss",
+          "ongoing": true
+        },
+        "used": {
+          "by_hand": "the session: those logs that hold a `rust-checks: cover tests <crate>` line above 31 s and a `rust-checks: SLOW: a test program` line, below 1 in a week is a miss"
+        }
+      }
+    },
+    {
       "kind": "event",
       "case": "a test run held past its program's exit or a crate green beside a process its tests left (a tool citing it misfiring); make under-load runs cut by their bound or their caller in the span of the last 50 landed tasks, each taken as a task, past 5 of the 50 (10%, an upper bound, a GUESS); or the event logs' alive/ records written in that span, each taken as a task, reaching all 50 of the 50 (100%, an upper bound, a GUESS; passed when written, 485 T85 its reopening)"
     }

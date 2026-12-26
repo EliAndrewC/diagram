@@ -162,3 +162,12 @@
 - **Taken**: this one: the ceiling says when a crate's test run ends, as this ident's other rules do (528 T62's plan section, its D1).
 - **Rejected**: `LANE_HOLD_RELEASED`: it is about a hold someone sets on the lane's runner (the same D1).
 - **Reopens**: a ceiling set on a run that is not a crate's tests.
+
+## A slow coverage run: its line lost on the way to the output (2026-12-26, S1198)
+
+- **Weighed**: a further attempt after 497 T10, not enough because a plain bug: its line was written on the coverage tests' stderr, and the
+  coverage run kept the report's stderr in its place, then said nothing for a crate that passed. All 33 of the lane's logs of the 7 days
+  to 2026-12-26 with a coverage test run past 31 s hold no `SLOW` line.
+- **Taken**: `slow_runs_recorded` as it stands, the line now carried to the check's output from a crate green, one with a line no test
+  reaches, one whose report failed, and each run of a crate run again for a cut profile.
+- **Reopens**: a coverage run past its bound whose check output has no `SLOW` line.

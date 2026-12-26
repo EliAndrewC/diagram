@@ -178,6 +178,15 @@ pub(super) struct Caught {
 // `/proc/<pid>/stack` with it. Once a built binary's run has ended, `slowest` adds a second line with its slowest tests.
 pub(super) const SLOW: &str = "rust-checks: SLOW";
 
+// The `SLOW` lines of a run's `stderr`, each ended by its newline; none for a run inside its bound.
+pub(super) fn slow_lines(stderr: &str) -> String {
+    stderr
+        .lines()
+        .filter(|l| l.starts_with(SLOW))
+        .flat_map(|l| [l, "\n"])
+        .collect()
+}
+
 // A run's output as its reader has read it so far (`drain.rs`'s `Reader`).
 pub(super) type Seen = Arc<Mutex<Vec<u8>>>;
 
