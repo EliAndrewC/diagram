@@ -115,9 +115,15 @@ lazy!(
 lazy!(
     CARGO,
     format!(
-        // by its path or behind a `\` too: the shell runs `\cargo` as cargo
-        r"{POS}\\?(?:\S*/)?cargo\s+(?:\+\S+\s+)?(?:build|test|run|clippy|check|fmt|llvm-cov|bench|nextest)(?:\W|$)"
+        // by its path or behind a `\` too: the shell runs `\cargo` as cargo. Any word after it counts, since a list of the subcommands
+        // refused lets through each one it leaves out
+        r"{POS}\\?(?:\S*/)?cargo[ \t]+[^\s;&|()<>#=]"
     )
+);
+// The questions of cargo that compile, format and install nothing, which no make target answers.
+lazy!(
+    CARGO_QUERY,
+    r"cargo[ \t]+(?:\+\S+[ \t]+)?(?:(?:-q|-v+|--quiet|--verbose|--offline|--locked|--frozen)[ \t]+)*(?:metadata|tree|pkgid|locate-project|version|help|--version|-V|--help|-h|--list)(?=\s|$|[;&|()<>])"
 );
 lazy!(
     RUSTFMT,
@@ -216,7 +222,11 @@ fn broken_run(cmd: &str, bare: &str, whys: &[String]) -> Option<String> {
         return Some("engine-entry-point".to_owned());
     }
     // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused
-    if cmd.contains("cargo") && judged("bare-cargo") && hit(&CARGO, &clean) {
+    // each question becomes a word that is no cargo run, so a run beside it is still read
+    if cmd.contains("cargo")
+        && judged("bare-cargo")
+        && hit(&CARGO, &CARGO_QUERY.replace_all(&clean, "cargo-query"))
+    {
         return Some("bare-cargo".to_owned());
     }
     // a rustfmt at a command position, or run by `xargs` or `find -exec`; asking its version or help formats nothing

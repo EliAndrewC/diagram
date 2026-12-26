@@ -688,6 +688,53 @@ fn cargo_is_read_however_it_is_spelled() {
     assert_eq!(v("/tmp/mycargo test"), "ok");
 }
 
+// Would catch a list of the subcommands refused, which lets through each one it leaves out: any word after cargo is refused, an alias, an
+// option or a variable too, but for the questions that compile and format nothing.
+#[test]
+fn every_cargo_subcommand_is_refused_but_a_question() {
+    // Asserts EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused.
+    for cmd in [
+        "cargo doc --no-deps",
+        "cargo install ripgrep",
+        "cargo update -p serde",
+        "cargo fix --allow-dirty",
+        "cargo clean",
+        "cargo rustc --lib",
+        "cargo t",
+        "cargo -q build",
+        "cargo --locked --offline build",
+        "cargo +nightly -Z unstable-options build",
+        "cargo --config tree build",
+        "cargo $sub",
+        "cargo \\\n  build",
+        "cargo metadata --offline > /tmp/m.json; cargo doc",
+        "cargo tree && cargo update",
+        "cargo trees",
+        "cargo tree-of-mine",
+    ] {
+        assert_eq!(v(cmd), "bare-cargo", "{cmd}");
+    }
+    for cmd in [
+        "cargo metadata --offline --format-version 1",
+        "(cd rust && cargo tree --offline -i l7r_queue)",
+        "timeout 100 ~/.cargo/bin/cargo --version",
+        "cargo +nightly -V",
+        "cargo --offline -q metadata",
+        "cargo pkgid|cat",
+        "cargo locate-project; cargo version",
+        "cargo help build",
+        "cargo --list",
+        "cargo",
+        "cargo | head",
+        "cargo\nls",
+        "which cargo rustc",
+        "sudo apt-get install -y cargo rustc",
+        "grep -rn 'cargo doc' docs",
+    ] {
+        assert_eq!(v(cmd), "ok", "{cmd}");
+    }
+}
+
 // A heredoc, its delimiters and its body, is blanked at its own length, whatever word its delimiter is; the command around it, the
 // opener's own words with it, stands.
 #[test]
@@ -724,7 +771,7 @@ fn the_patterns_on_a_command_position_are_whole_and_still_end_at_a_word() {
         assert!(l7r_text::regex::whole(text), "{text}");
     }
     for (cmd, want) in [
-        ("cargo tests", "ok"),
+        ("cargo tests", "bare-cargo"),
         ("cargo test;ls", "bare-cargo"),
         ("rustfmt.sh a.rs", "ok"),
         ("ls a.rs | xargs -r rustfmt", "bare-rustfmt"),

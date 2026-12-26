@@ -155,3 +155,19 @@
   - 3,078 Bash calls name it and hold 1,247 runs, 6 of them `rust cover`, 1 `rust lint` and 8 `rust format` (observed 2026-12-26, method:
     the Bash calls of the transcripts changed in the two days before, heredocs taken out, the wrapper searched at a command position; a
     search's own words are counted in a few).
+
+## Every cargo subcommand is refused but a question (2026-12-26, S1341)
+
+- **Weighed**: a further attempt after 444 T17, 451 T295 and 451 T306, not enough because the first listed the subcommands refused, so
+  any left out ran, and the others mended only how `cargo` is spelled. More names on that list, against every word after `cargo`; and
+  whether a question of cargo is refused too.
+- **Taken**: every subcommand, alias and option, `cargo_refused`, so a new one is refused without an edit. The questions that build,
+  format and install nothing pass, as asking `rustfmt` its version does: sessions ask them for correct work no make target does, the
+  case in which the entry on the close-out (519 T93) reopens.
+- **Rejected**: the longer list, which lets through what it leaves out; refusing the questions, which would stop a crate's
+  dependencies being read; `cargo update` and `cargo clean` as questions, since one rewrites the lock file and the other deletes a
+  build.
+- **Reopens**: a passed question found to do harm, `cargo metadata` bringing a stale lock file up to date being the one write known; or
+  a refused subcommand found needed for correct work that no make target does.
+- **Measurements**: in the transcripts of the 7 days to 2026-12-26, about 26 `cargo metadata`, 21 `cargo --version` or `-V` and 5
+  `cargo tree` where a command can start (method: the Bash calls' text searched, quoted text and heredocs left in, so a rough count).
