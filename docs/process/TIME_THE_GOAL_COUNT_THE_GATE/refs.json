@@ -90,6 +90,7 @@
     "docs/process/question-lists/task-handling.md",
     "docs/records/review-ledger/2026-12-147.md",
     "l7r/diagram/CLAUDE.md",
+    "map-data/CLAUDE.md",
     "rust/gate/crates/plan/src/plan/questions/answers/unfinished.rs",
     "rust/gate/crates/plan/src/plan/questions/answers/unfinished/tests.rs"
   ],
@@ -222,6 +223,22 @@
     },
     {
       "file": "l7r/diagram/CLAUDE.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.timing_two_sided"
+    },
+    {
+      "file": "map-data/CLAUDE.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
+    },
+    {
+      "file": "map-data/CLAUDE.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.count_refuses"
+    },
+    {
+      "file": "map-data/CLAUDE.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.time_is_the_goal"
+    },
+    {
+      "file": "map-data/CLAUDE.md",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.timing_two_sided"
     },
     {

@@ -27,7 +27,7 @@ Built rather than asked, and checked with `CHECK=1`: `make glossary`, `make reco
 all in `rust/gate/crates/research/`.
 
 A module's opening comment says why it is there: read it before extending one. Whether a new tool prints the right thing is question 10 of
-[`docs/process/map-work-checklist.md`](../../../docs/process/map-work-checklist.md).
+[`docs/process/map-work-checklist.md`](../../docs/process/map-work-checklist.md).
 
 ## The rule these share: a diagnostic observes, it never restates
 

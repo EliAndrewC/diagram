@@ -238,6 +238,7 @@
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/results.md",
     "docs/records/review-ledger/2026-12-46.md",
     "l7r/diagram/CLAUDE.md",
+    "map-data/CLAUDE.md",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/defer.rs",
     "rust/gate/crates/plan/src/plan/defer/tests.rs",
@@ -550,6 +551,10 @@
     },
     {
       "file": "l7r/diagram/CLAUDE.md",
+      "rule": "PLAN_LINTED_BEFORE_REVIEW.open_decision_sketched"
+    },
+    {
+      "file": "map-data/CLAUDE.md",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.open_decision_sketched"
     },
     {

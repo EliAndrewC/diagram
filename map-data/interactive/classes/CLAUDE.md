@@ -49,4 +49,4 @@ How a hamlet's kind differs from one easily taken for it is in `../assets/siblin
 `../assets/page-text.json`.
 
 **When a research page a modal was written from changes**, the modal owes the modal checks and the push refuses until
-they are answered: [`docs/guidance/maps/modals/page-moved.md`](../../../../docs/guidance/maps/modals/page-moved.md).
+they are answered: [`docs/guidance/maps/modals/page-moved.md`](../../../docs/guidance/maps/modals/page-moved.md).

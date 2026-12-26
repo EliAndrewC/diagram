@@ -22,6 +22,7 @@
     "docs/process/map-work-checklist.md",
     "docs/records/review-ledger/2026-12-148.md",
     "l7r/diagram/CLAUDE.md",
+    "map-data/CLAUDE.md",
     "rust/phases/CLAUDE.md",
     "rust/phases/src/driver.rs"
   ],

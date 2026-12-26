@@ -52,6 +52,7 @@
     "docs/records/measurements/2026-12-24/citation-trials/REVIEWED_TREE_FROZEN.md",
     "docs/records/review-ledger/2026-12-121.md",
     "l7r/diagram/CLAUDE.md",
+    "map-data/CLAUDE.md",
     "rust/gate/crates/plan/src/plan/engine_edit.rs",
     "rust/gate/crates/plan/src/plan/engine_edit/tests.rs",
     "rust/guard/run_state/src/guards/engine_freeze_hooks.rs",
@@ -139,6 +140,18 @@
     },
     {
       "file": "l7r/diagram/CLAUDE.md",
+      "rule": "REVIEWED_TREE_FROZEN.roll_freezes_tree"
+    },
+    {
+      "file": "map-data/CLAUDE.md",
+      "rule": "REVIEWED_TREE_FROZEN.engine_edit_waits"
+    },
+    {
+      "file": "map-data/CLAUDE.md",
+      "rule": "REVIEWED_TREE_FROZEN.own_tree_alone"
+    },
+    {
+      "file": "map-data/CLAUDE.md",
       "rule": "REVIEWED_TREE_FROZEN.roll_freezes_tree"
     },
     {

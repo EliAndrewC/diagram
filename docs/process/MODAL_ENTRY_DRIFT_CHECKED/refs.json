@@ -293,10 +293,6 @@
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/results/2026-12-24T12-52-25Z/commands.txt",
-      "name": "l7r/diagram/interactive/assets/modals"
-    },
-    {
-      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/results/2026-12-24T12-52-25Z/commands.txt",
       "name": "scripts/gates/l7r-gate.sh"
     }
   ],

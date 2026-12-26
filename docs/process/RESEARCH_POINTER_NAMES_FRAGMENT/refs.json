@@ -115,6 +115,7 @@
     "docs/records/review-ledger/2026-12-139.md",
     "docs/records/review-ledger/2026-12-140.md",
     "l7r/diagram/interactive/CLAUDE.md",
+    "map-data/interactive/CLAUDE.md",
     "research/CLAUDE.md",
     "research/editing-the-record.md",
     "rust/gate/crates/checks/src/checks/research_pointers.rs",
@@ -360,6 +361,10 @@
     },
     {
       "file": "l7r/diagram/interactive/CLAUDE.md",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
+    },
+    {
+      "file": "map-data/interactive/CLAUDE.md",
       "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
     },
     {

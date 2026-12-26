@@ -186,6 +186,7 @@
     "docs/records/review-ledger/2026-12-150.md",
     "docs/records/review-ledger/2026-12-51.md",
     "l7r/diagram/tools/CLAUDE.md",
+    "map-data/tools/CLAUDE.md",
     "rust/Cargo.toml",
     "rust/gate/crates/checks/src/checks/coverage_marks.rs",
     "rust/gate/crates/checks/src/checks/coverage_marks/tests.rs",
@@ -857,6 +858,14 @@
     },
     {
       "file": "l7r/diagram/tools/CLAUDE.md",
+      "rule": "COVERAGE_FLOOR_FULL.nothing_marked_out"
+    },
+    {
+      "file": "map-data/tools/CLAUDE.md",
+      "rule": "COVERAGE_FLOOR_FULL.every_crate_owes"
+    },
+    {
+      "file": "map-data/tools/CLAUDE.md",
       "rule": "COVERAGE_FLOOR_FULL.nothing_marked_out"
     },
     {

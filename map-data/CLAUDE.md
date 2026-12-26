@@ -3,12 +3,12 @@
 Building maps and settlement maps are one project in one repository.
 
 Working on the engine (`rust/mode_a/`, `rust/phases/`, and the data and words here in `l7r/diagram/`), as opposed to drawing a map with it
-(that is [`docs/guidance/maps/usage.md`](../../docs/guidance/maps/usage.md)). This file auto-loads under `l7r/diagram/`, and `pool/CLAUDE.md`
+(that is [`docs/guidance/maps/usage.md`](../docs/guidance/maps/usage.md)). This file auto-loads under `l7r/diagram/`, and `pool/CLAUDE.md`
 imports it. The project-wide doctrine - iterate once and gate once, the regression baseline in a
 detached worktree, fix what you find, build what was asked, reviews on their occasion, the research ladder
-and knobs, the `Research:` claims gate - is the root [`CLAUDE.md`](../../CLAUDE.md); this file holds only what is
+and knobs, the `Research:` claims gate - is the root [`CLAUDE.md`](../CLAUDE.md); this file holds only what is
 specific to the engine. Every command is a `make` target at the repository root, described in
-[`docs/generated/make-targets.html`](../../docs/generated/make-targets.html) (generated from the Makefile's `##` lines).
+[`docs/generated/make-targets.html`](../docs/generated/make-targets.html) (generated from the Makefile's `##` lines).
 
 ## Where things live
 
@@ -17,15 +17,15 @@ history, and nothing here is Python.
 
 | path | what is in it | open it when |
 |---|---|---|
-| `rust/phases/` ([its index](../../rust/phases/CLAUDE.md)) | the hamlet generator, stage by stage. The stages set aside are in `rust/parked/` | you change how a hamlet is placed, drawn or checked |
-| `rust/mode_a/` ([its index](../../rust/mode_a/CLAUDE.md)) | building and compound maps: a hand sheet's captions and page, a compound drawn whole from its `<map>.compound.json`, the audit | you change a building map's drawing, its checks or its page |
+| `rust/phases/` ([its index](../rust/phases/CLAUDE.md)) | the hamlet generator, stage by stage. The stages set aside are in `rust/parked/` | you change how a hamlet is placed, drawn or checked |
+| `rust/mode_a/` ([its index](../rust/mode_a/CLAUDE.md)) | building and compound maps: a hand sheet's captions and page, a compound drawn whole from its `<map>.compound.json`, the audit | you change a building map's drawing, its checks or its page |
 | `rust/mode_a/src/caption_place.rs`, `caption_place/` | the one caption placer | you add a captioned feature (name its subject and declare its caption, never pick a seat), or a caption sits wrong |
-| `rust/gate/crates/pool/` ([`cache.md`](../../rust/gate/crates/pool/cache.md)) | how a map is drawn again, cached and indexed: the pool walk, the generation cache, `make map`, `make render-sync` | the cache behaves oddly, or you change how drawing is driven |
+| `rust/gate/crates/pool/` ([`cache.md`](../rust/gate/crates/pool/cache.md)) | how a map is drawn again, cached and indexed: the pool walk, the generation cache, `make map`, `make render-sync` | the cache behaves oddly, or you change how drawing is driven |
 | [`interactive/`](interactive/CLAUDE.md) | the clickable page's words, style and script, and how a kind of feature is tagged | you add a kind, change what a pop-up says, or a sheet is refused for ink with no kind |
 | [`buildings/types.json`](buildings/types.json) | the building types, each declared once with its program | you add or change a building type |
 | `knobs.json` | the hamlet's knobs and their values, read by the pop-ups' checks | a pop-up's item depends on a knob |
 | [`tools/`](tools/CLAUDE.md) | which command answers which question about a map | a map came out wrong and you need to ask why, or a number needs measuring |
-| [`tests/`](../../tests/CLAUDE.md) | the guard suites, and the fixtures the Rust tests read | you need a fixture or a guard's suite |
+| [`tests/`](../tests/CLAUDE.md) | the guard suites, and the fixtures the Rust tests read | you need a fixture or a guard's suite |
 
 `pool/` holds the live maps (its `CLAUDE.md` says what each folder has); `legacy-hand-authored-pool/` the frozen hand-drawn exhibits.
 
@@ -33,19 +33,19 @@ history, and nothing here is Python.
 
 | doc | load it when |
 |---|---|
-| [`docs/guidance/engine/loop.md`](../../docs/guidance/engine/loop.md) | you are about to run the gate or a pool sweep, or deciding how much to re-run after a change |
-| [`docs/process/map-work-checklist.md`](../../docs/process/map-work-checklist.md) | you add a kind of thing, a rule of placement, a check, a probe or a file the engine reads, change a page or the pool, or leave a decision open: the questions, each with the decision it holds |
-| [`docs/guidance/engine/gate.md`](../../docs/guidance/engine/gate.md) | you add or change a check, write a check test, or waive a rule for one map |
-| [`docs/guidance/engine/diagnostics.md`](../../docs/guidance/engine/diagnostics.md) | you are about to look at a drawn map: crop every region in one call |
-| [`docs/guidance/engine/performance.md`](../../docs/guidance/engine/performance.md) | a gen or a check got slow (or "hangs"), or you are about to undo a time-for-memory trade |
-| [`rust/gate/crates/pool/cache.md`](../../rust/gate/crates/pool/cache.md) | a map is drawn again, or not, and you do not see why, or you change how maps are drawn |
-| [`docs/process/LEGACY_MAPS_FROZEN/`](../../docs/process/LEGACY_MAPS_FROZEN/CLAUDE.md) | you are about to touch a hand-drawn settlement map or convert one |
-| [`docs/process/when-a-fix-fails.md`](../../docs/process/when-a-fix-fails.md) | a fix is not working and you are about to try another |
-| [`docs/process/reviews.md`](../../docs/process/reviews.md) | you are about to launch a review check or write a feature's `## Occasions` |
-| [`docs/guidance/maps/migration-plan.md`](../../docs/guidance/maps/migration-plan.md) | you draw or script a settlement map (read it first; update its status table when a conversion lands) |
-| [`docs/guidance/engine/test-cost.md`](../../docs/guidance/engine/test-cost.md) | you are adding a test that rolls a map, or asking why the suite costs what it does |
-| [`docs/guidance/engine/rust-code.md`](../../docs/guidance/engine/rust-code.md) | you write or review Rust: lint exceptions, function length, tests, constants, lists that repeat code |
-| [`l7r/diagram/interactive/page-drawing.md`](../../l7r/diagram/interactive/page-drawing.md) | a page is slow, a merge or a hover is wrong, or you edit what the wet paddy's pop-up says |
+| [`docs/guidance/engine/loop.md`](../docs/guidance/engine/loop.md) | you are about to run the gate or a pool sweep, or deciding how much to re-run after a change |
+| [`docs/process/map-work-checklist.md`](../docs/process/map-work-checklist.md) | you add a kind of thing, a rule of placement, a check, a probe or a file the engine reads, change a page or the pool, or leave a decision open: the questions, each with the decision it holds |
+| [`docs/guidance/engine/gate.md`](../docs/guidance/engine/gate.md) | you add or change a check, write a check test, or waive a rule for one map |
+| [`docs/guidance/engine/diagnostics.md`](../docs/guidance/engine/diagnostics.md) | you are about to look at a drawn map: crop every region in one call |
+| [`docs/guidance/engine/performance.md`](../docs/guidance/engine/performance.md) | a gen or a check got slow (or "hangs"), or you are about to undo a time-for-memory trade |
+| [`rust/gate/crates/pool/cache.md`](../rust/gate/crates/pool/cache.md) | a map is drawn again, or not, and you do not see why, or you change how maps are drawn |
+| [`docs/process/LEGACY_MAPS_FROZEN/`](../docs/process/LEGACY_MAPS_FROZEN/CLAUDE.md) | you are about to touch a hand-drawn settlement map or convert one |
+| [`docs/process/when-a-fix-fails.md`](../docs/process/when-a-fix-fails.md) | a fix is not working and you are about to try another |
+| [`docs/process/reviews.md`](../docs/process/reviews.md) | you are about to launch a review check or write a feature's `## Occasions` |
+| [`docs/guidance/maps/migration-plan.md`](../docs/guidance/maps/migration-plan.md) | you draw or script a settlement map (read it first; update its status table when a conversion lands) |
+| [`docs/guidance/engine/test-cost.md`](../docs/guidance/engine/test-cost.md) | you are adding a test that rolls a map, or asking why the suite costs what it does |
+| [`docs/guidance/engine/rust-code.md`](../docs/guidance/engine/rust-code.md) | you write or review Rust: lint exceptions, function length, tests, constants, lists that repeat code |
+| [`l7r/diagram/interactive/page-drawing.md`](interactive/page-drawing.md) | a page is slow, a merge or a hover is wrong, or you edit what the wet paddy's pop-up says |
 
 Deferred engineering is filed as features; `make open-features` lists the open ones. The append-only run
 records (run, perf, bypass and cohort logs) are the repository's store, `<git common dir>/l7r-records/`
@@ -62,7 +62,7 @@ tooling."* The cheaper command that answers the question wins, and changes are b
 simple task that ran long is put to one of three causes - harder than expected, longer tests than needed, or more cycles than
 needed (a small change, a long test, again) - and, where the cause is the tooling, the change to it is proposed.
 
-**The loop** ([`docs/guidance/engine/loop.md`](../../docs/guidance/engine/loop.md))
+**The loop** ([`docs/guidance/engine/loop.md`](../docs/guidance/engine/loop.md))
 
 <!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->
 - **Nothing runs outside make**: an engine entry point a target wraps is rewritten to that target; any other, a bare cargo or a
@@ -71,7 +71,7 @@ needed (a small change, a long test, again) - and, where the cause is the toolin
   work is a BUG in the guard to fix (it was always a MENTION mistaken for an INVOCATION).
 - `make map MAP=pool/<tier>/<map>` draws one map - a hamlet, a generated compound or a hand sheet - through the generation cache
   (`rust/gate/crates/pool/src/cache.rs`) and prints `CACHED` / `REGENERATED` (with why) / `FROZEN`
-  ([`rust/gate/crates/pool/cache.md`](../../rust/gate/crates/pool/cache.md)). Iterate on that ONE map, `make quick` while iterating, `make rust-test CRATE=<dir>`
+  ([`rust/gate/crates/pool/cache.md`](../rust/gate/crates/pool/cache.md)). Iterate on that ONE map, `make quick` while iterating, `make rust-test CRATE=<dir>`
   for one crate's tests; `make done` runs once, backgrounded, never polled.
 - **The cohort, by stage** (feature 386, the GM 2026-10-17): `make cohort` (N seeds from SEED, each refusal or broken rule named) after
   each fix. No landing owes a cohort while the port switch stands at `rust-only`, as it does (`make switches`), and `make cohort-landing`
@@ -119,7 +119,7 @@ needed (a small change, a long test, again) - and, where the cause is the toolin
   stages' counted operations, `make work-budget` (a hamlet stage) and `make budget-sheets` (a stage of a building or compound sheet),
   against their budgets (feature 443).
 
-**Placement** ([`docs/process/map-work-checklist.md`](../../docs/process/map-work-checklist.md) asks these in the plan)
+**Placement** ([`docs/process/map-work-checklist.md`](../docs/process/map-work-checklist.md) asks these in the plan)
 
 - `MAP_RULE_KEPT_BY_ITS_PLACER`: the placer asks each rule's one test of a candidate before placing it; nothing is repaired after.
 - `ROOM_GIVEN_BEFORE_PACKING`: no candidate passes, so give more room; never a relaxed rule or a refused map.
@@ -129,14 +129,14 @@ needed (a small change, a long test, again) - and, where the cause is the toolin
 - A roll is seeded by the map's seed and the knob's name (`rust/phases/src/pyrand.rs`). That is practice and not a rule: the GM,
   2026-09-08: *"I am actually okay with an upstream change in the number of random draws moving a map"*.
 
-**The gate** ([`docs/guidance/engine/gate.md`](../../docs/guidance/engine/gate.md)) - **a rule about a map is a test of the placer that makes it**
+**The gate** ([`docs/guidance/engine/gate.md`](../docs/guidance/engine/gate.md)) - **a rule about a map is a test of the placer that makes it**
 (feature 166): a seat a placer decides is its unit test; a property of a FINISHED map is a check in
 `rust/phases/src/driver/check.rs`, which `make cohort` runs on every seed; placement and its test import the same predicate.
 
 **Diagnostics** - `DIAGNOSTIC_OBSERVES_NEVER_RESTATES`: a probe prints the engine's own answer. Read geometry from the map's
 record, not by running a generator again.
 
-**Performance** ([`docs/guidance/engine/performance.md`](../../docs/guidance/engine/performance.md))
+**Performance** ([`docs/guidance/engine/performance.md`](../docs/guidance/engine/performance.md))
 
 - Every slow map drawing profiled here was *a per-candidate scan of geometry that does not change during the scan*: build the
   blocked ground ONCE and ask it per candidate (`OVERLAP_SCAN_INDEXED_ONCE`; the shapes: `docs/process/performance-checklist.md`).

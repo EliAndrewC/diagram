@@ -121,6 +121,7 @@
     "docs/records/measurements/2026-12-25/494-t15-hook-output-cost/rewrites.txt",
     "docs/records/review-ledger/2026-12-102.md",
     "l7r/diagram/CLAUDE.md",
+    "map-data/CLAUDE.md",
     "rust/CLAUDE.md",
     "rust/gate/crates/ci/src/ci/gated.rs",
     "rust/gate/crates/ci/src/ci/gated/tests.rs",
@@ -327,6 +328,10 @@
     },
     {
       "file": "l7r/diagram/CLAUDE.md",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_by_target"
+    },
+    {
+      "file": "map-data/CLAUDE.md",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_by_target"
     },
     {

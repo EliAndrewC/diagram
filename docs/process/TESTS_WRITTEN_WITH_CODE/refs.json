@@ -48,6 +48,7 @@
     "docs/process/reviewer-notes/part-17.md",
     "docs/records/review-ledger/2026-12-146.md",
     "l7r/diagram/CLAUDE.md",
+    "map-data/CLAUDE.md",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
@@ -211,10 +212,6 @@
     {
       "file": "docs/process/TESTS_WRITTEN_WITH_CODE/why.md",
       "name": "docs/process/feature-work.md"
-    },
-    {
-      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/why.md",
-      "name": "l7r/diagram/CLAUDE.md"
     }
   ],
   "rules": [
@@ -224,6 +221,10 @@
     },
     {
       "file": "l7r/diagram/CLAUDE.md",
+      "rule": "TESTS_WRITTEN_WITH_CODE.run_with_the_code"
+    },
+    {
+      "file": "map-data/CLAUDE.md",
       "rule": "TESTS_WRITTEN_WITH_CODE.run_with_the_code"
     },
     {
