@@ -115,11 +115,11 @@ fn the_rule_a_task_named_is_taken_out_and_the_rest_left() {
 fn a_verdict_without_its_own_search_is_refused() {
     let (root, _dir) = world();
     let all = one(LINE);
-    let of = |rows: Value| findings(&root, &json!({"process_rule": rows}), &all);
+    let of = |rows: Value| findings(&root, "HEAD", &json!({"process_rule": rows}), &all);
     assert_eq!(of(row()), Ok(Some(row())));
     let none = json!([{"task": "T01", "rule": "none: a file split alone", "searched": ["split"], "attempts": []}]);
     assert_eq!(of(none.clone()), Ok(Some(none)));
-    assert_eq!(findings(&root, &json!({}), &[]), Ok(None));
+    assert_eq!(findings(&root, "HEAD", &json!({}), &[]), Ok(None));
     for (key, value, why) in [
         ("task", json!("T02"), "no row of it"),
         ("rule", json!(""), "is not of the form"),
@@ -136,6 +136,18 @@ fn a_verdict_without_its_own_search_is_refused() {
         };
         assert!(said.contains(why) && said.contains(&form(&all)), "{said}");
     }
+}
+
+// Would catch a reviewer refused for the rule it found on the cards as they stood, where the change itself takes that rule off its card.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.verdict_shows_the_search.
+#[test]
+fn a_rule_the_change_takes_out_may_be_the_one_found() {
+    let (root, _dir) = world();
+    put(&root.join("docs/process"), "A/CLAUDE.md", "- `new`: a.\n");
+    let review = json!({"process_rule": row()});
+    let of = |base: &str| findings(&root, base, &review, &one(LINE));
+    assert_eq!(of("HEAD"), Ok(Some(row())));
+    assert!(matches!(of("HEAD^"), Err(Stop::Refused(w)) if w.contains("A.one")));
 }
 
 // Would catch any of the three ways a verdict is recorded left open to one with no search, a search recorded nowhere, and one asked of the
@@ -225,6 +237,28 @@ fn the_bundle_shows_the_change_first_and_the_answers_last() {
         assert!(manifest.contains(held), "{held}: {manifest}");
     }
     assert!(copy.join("docs/process/A/history.md").is_file());
+}
+
+// Would catch the change's new words on a card shown where the reviewer searches (S2005's own bundle, 2026-12-26), and those words kept from
+// it once its search is done.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.own_entry_left_out.
+#[test]
+fn a_card_s_new_words_are_met_only_in_the_file_opened_last() {
+    let (root, dir) = world();
+    let card = "- `one`: a wake asks nothing, by this change.\n- `two`: b.\n";
+    put(&root.join("docs/process"), "A/CLAUDE.md", card);
+    let out = crate::checks::scratch("rule-first-card");
+    answered(|| super::super::bundle::task_prompt(&dir, &out, "T01")).unwrap();
+    let bundle = std::fs::read_dir(&out)
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    let read = |f: &str| std::fs::read_to_string(bundle.join(f)).unwrap();
+    let searched = read("histories/docs/process/A/CLAUDE.md");
+    assert_eq!(searched, "- `one`: a wake asks something.\n- `two`: b.\n");
+    assert!(read("open-last.md").contains("On its card: a wake asks nothing, by this change."));
 }
 
 // Would catch the section's earlier answers shown before the search, in a second round.

@@ -142,7 +142,7 @@ pub(in crate::plan) fn record(
         return Err(Stop::Refused(format!("answers_sha256 does not match {task}'s rule and answers - they changed while they were judged, or this is not the tree they were judged in")));
     }
     let root = l7r_records::features::lookup::place_of(spec_dir).0;
-    let found = findings(&root, review, &[(task.to_owned(), line)])?;
+    let found = findings(&root, "HEAD", review, &[(task.to_owned(), line)])?;
     let row = json!({"answers_sha256": sha, "reviewed": today(), "declared": declared, FOUND: found, "decisions": decisions, "verdict": verdict});
     let (was, mut out) = starting_record(spec_dir);
     out[RULES][task] = row.clone();

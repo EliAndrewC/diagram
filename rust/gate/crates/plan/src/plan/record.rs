@@ -272,7 +272,7 @@ fn found<'h>(
 ) -> Result<Option<Value>, Stop> {
     let boxes = super::once::text(&spec_dir.join("tasks.md"));
     let root = l7r_records::features::lookup::place_of(spec_dir).0;
-    rule_first::findings(&root, review, &rule_first::tasks(&boxes, headings))
+    rule_first::findings(&root, "HEAD", review, &rule_first::tasks(&boxes, headings))
 }
 
 // A whole plan's verdict: a verdict per block, and no copy of the plan.

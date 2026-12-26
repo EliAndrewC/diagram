@@ -3,6 +3,7 @@
   "summary": "A change to our process names the rule it serves, changes or adds, and learns what was tried before",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S2010", "rule": "own_entry_left_out", "figures": {"works": {"by_hand": "the session: of the last ten plan-review bundles, those whose histories/docs/process/*/CLAUDE.md holds a line that the change's own commit added; 1 on 2026-12-26 (S2005), above 0 is a miss"}, "unbroken": {"by_hand": "the session: verdicts of the last ten process changes refused for the rule the reviewer found, by 'is on no card' in the reviewer's transcript; above 0 is a miss"}, "used": {"by_hand": "the session: of the last ten plan-review bundles, those that hold a histories directory; below 1 is a miss"}}},
     {"kind": "event", "case": "a further attempt at a rule whose earlier attempts make rule-history did not print, or a rule changed while its task waited that the brief did not tell"}
   ],
   "enforcement": [

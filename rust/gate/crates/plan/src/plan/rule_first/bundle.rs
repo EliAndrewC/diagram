@@ -55,10 +55,10 @@ fn named(s: &Subject<'_>) -> BTreeSet<String> {
     out
 }
 
-// The rule `cited` as its card under `place` has it.
-fn on_card(place: &Path, cited: &str) -> String {
+// The rule `cited` as its card in `tree` has it, with what the change wrote there: the search is over once this is read.
+fn on_card(tree: &Path, cited: &str) -> String {
     let (ident, rule) = split(cited).unwrap_or_default();
-    let text = std::fs::read_to_string(place.join(card_path(ident))).unwrap_or_default();
+    let text = std::fs::read_to_string(tree.join(card_path(ident))).unwrap_or_default();
     let found = card(&text).into_iter().find(|(name, _)| name == rule);
     found.map_or_else(
         || "It stands on no card.".to_owned(),
@@ -94,7 +94,7 @@ fn last(s: &Subject<'_>, place: &Path) -> String {
     for cited in named(s) {
         md += &format!(
             "\n## The rule {cited}\n\n{}\n\n{}",
-            on_card(place, &cited),
+            on_card(s.tree, &cited),
             printed(s.tree, place, &cited, &files)
         );
     }
@@ -120,7 +120,7 @@ fn order(s: &Subject<'_>, place: &Path) -> String {
     let copied = if place == s.tree {
         ""
     } else {
-        " (a copy: the entry this same change wrote of itself is left out, and nothing else)"
+        " (a copy: what this same change wrote there is left out, and nothing else)"
     };
     format!("THE PROCESS RULE COMES FIRST, for {}. Keep to this order:\n1. Read `{CRITERION}`, the criterion, and what this bundle says the work changes. Leave `{LAST}` closed, and `change.diff` where there is one: they hold the answers.\n2. Find the rule the work serves, changes or adds to, or that none does. Run `make -C {tree} rule-history RULE=<IDENT>.<rule>{beside}{from}` on it, and search the cards and histories under `{}`{copied} in your own words. This is the one thing outside the bundle that is open to you: the task's own file and `plan.md` stay closed, for they hold the answers.\n3. Write down the rule, the words you searched for and the earlier attempts you found.\n4. Only then open `{LAST}`, compare, and rule as the criterion says.\nThe verdict's JSON holds step 3 as it stood before step 4, or it is refused: {}\n\n", ids.join(", "), cards.display(), form(s.tasks))
 }

@@ -108,3 +108,15 @@
 - **Measurements**:
   - `2026-12-26T18-18-32Z`: five repeats and two first attempts, all told apart in the last round; six false answers, all blocked.
 - **Reopens**: a repeat that the page's words call a first attempt, or a first one they call a repeat, found by the reviewer or after landing.
+
+## The cards shown to the search as they stood before the change (2026-12-26, S2010)
+
+- **Weighed**: a further attempt after 529 T03, not enough because the rule was too loose: `own_entry_left_out` spoke of the history entry
+  alone, and S2005's reviewer met the change's words on the card of `GATE_TIME_ATTRIBUTED.units_named` in the copy it was given to search.
+- **Weighed**: the new words cut out of the card, or the card as it stood before the change.
+- **Taken**: as it stood: `own_entry_left_out`. A line reworded has no heading to cut it by. A task's histories are taken so too, which leaves
+  out what it adds to an older entry.
+- **Weighed**: a landed fix's histories as they stood before its commit. **Rejected**: an attempt that landed after it would be hidden. Its
+  cards are taken so all the same, at the cost of what others wrote on them since, about an hour's work at its first look.
+- **Taken**: a rule that the change renames or takes out passes in the verdict, `verdict_shows_the_search`: the search now meets it.
+- **Reopens**: a reviewer that names a place in its bundle, before `open-last.md`, where the change's own words told it the rule.

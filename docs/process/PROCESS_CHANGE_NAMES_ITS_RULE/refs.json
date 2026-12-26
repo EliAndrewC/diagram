@@ -139,6 +139,7 @@
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
+    "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/CLAUDE.md",
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
@@ -247,6 +248,14 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2005"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2010"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "464 T123"
     },
     {
@@ -336,6 +345,14 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "rust/gate/crates/task_tick/src/wording.rs"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "S2005"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "S2010"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T06-51-51Z/commands.txt",
@@ -1114,6 +1131,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/rule_first/tests.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.histories_open_to_the_reviewer"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule_first/tests.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.own_entry_left_out"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/rule_first/tests.rs",

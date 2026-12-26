@@ -8,8 +8,8 @@ fn of(number: &str, task: &str, tree: &std::path::Path) -> Own {
     Own::of_tasks(tree, number, &[(task.to_owned(), String::new())])
 }
 
-// Would catch the work's own entry left where a search meets it, by the task it names, uncommitted, or in a file not yet tracked; another's
-// entry left out with it; and a copy made where nothing is to be left out.
+// Would catch the work's own entry left where a search meets it, by the task it names, uncommitted, or in a file not yet tracked; its words
+// left on a card or in an older entry; a decision it adds or takes out shown as it leaves it; another's entry left out with it; and a copy made where nothing is to be left out.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.own_entry_left_out.
 #[test]
 fn the_copy_leaves_out_the_change_s_own_entry_and_nothing_else() {
@@ -18,29 +18,35 @@ fn the_copy_leaves_out_the_change_s_own_entry_and_nothing_else() {
     assert_eq!(copy(&root, &out, &Own::default()), None);
     assert_eq!(copy(&root, &out, &of("999", "T0", &root)), None);
     let process = root.join("docs/process");
+    put(&process, "GONE/CLAUDE.md", "- `old`: taken out.\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "another decision"]);
     let was = std::fs::read_to_string(process.join("A/history.md")).unwrap();
     put(
         &process,
         "A/history.md",
-        &format!("{was}\n## Mine, by no task (2026-12-26)\n\n- **Taken**: `one`.\n"),
+        &format!("{was}\n## Mine, by no task (2026-12-26)\n\n- **Taken**: `one`.\n")
+            .replace("`one`.", "`one`, till mine."),
     );
+    put(&process, "A/CLAUDE.md", "- `mine`: new words.\n");
+    put(&process, "NEW/CLAUDE.md", "- `mine`: a new decision.\n");
     put(
         &process,
         "NEW/history.md",
         "## Mine too (2026-12-26)\n\nx\n",
     );
     put(&process, "NEW/notes.md", "## No entry\n");
+    std::fs::remove_file(process.join("GONE/CLAUDE.md")).unwrap();
     let at = copy(&root, &out, &of("999", "T01", &root)).unwrap();
     let read = |f: &str| std::fs::read_to_string(at.join("docs/process").join(f)).unwrap();
-    assert_eq!(read("A/history.md"), format!("{was}\n"));
-    assert_eq!(
-        (read("A/history/01.md"), read("NEW/history.md")),
-        (String::new(), String::new())
-    );
-    assert!(read("A/CLAUDE.md").contains("`two`"));
+    assert_eq!(read("A/history.md"), was);
+    assert_eq!(read("A/history/01.md"), "");
+    assert!(read("A/CLAUDE.md").contains("`two`") && !read("A/CLAUDE.md").contains("mine"));
+    assert_eq!(read("GONE/CLAUDE.md"), "- `old`: taken out.\n");
+    assert!(!at.join("docs/process/NEW").exists());
 }
 
-// Would catch a landed fix's entry read as an earlier attempt at itself.
+// Would catch a landed fix's entry read as an earlier attempt at itself, and its words on a card shown to the search.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.own_entry_left_out.
 #[test]
 fn a_landed_fix_s_own_entries_are_those_its_commit_wrote() {
@@ -50,9 +56,13 @@ fn a_landed_fix_s_own_entries_are_those_its_commit_wrote() {
         "A/history/02.md",
         "## By hand (2026-12-26)\n\nx\n",
     );
+    let card = "docs/process/A/CLAUDE.md";
+    let was = std::fs::read_to_string(root.join(card)).unwrap();
+    put(&root, card, "- `one`: by hand.\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "fix"]);
     let own = Own::of_commit(&root, "HEAD");
+    assert_eq!(own.before, [(card.to_owned(), Some(was))].into());
     assert_eq!(
         own.headings.iter().collect::<Vec<_>>(),
         ["By hand (2026-12-26)"]

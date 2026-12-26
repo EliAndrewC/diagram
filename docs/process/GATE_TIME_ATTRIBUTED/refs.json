@@ -84,6 +84,8 @@
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
     "docs/process/MEASURING_DESCRIBED_ONCE/refs.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/RESEARCH_SESSION_LOAD_CAPPED/CLAUDE.md",
     "docs/process/RESEARCH_SESSION_LOAD_CAPPED/refs.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/CLAUDE.md",
@@ -296,6 +298,10 @@
     {
       "file": "docs/instructions/page-session-rules.md",
       "rule": "GATE_TIME_ATTRIBUTED.research_waiter_named"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "rule": "GATE_TIME_ATTRIBUTED.units_named"
     },
     {
       "file": "docs/process/RESEARCH_SESSION_LOAD_CAPPED/CLAUDE.md",

@@ -5,8 +5,8 @@
 //
 // What it judges by is the decision's own criterion ([`CRITERION`]), put in the bundle.
 //
-// The cards and histories it searches are the tree's, or a copy in the bundle where the tree holds the entry that this same change wrote
-// (`cut.rs`): that entry is the task's answer in another place. Work that has no plan review: `alone.rs`.
+// The cards and histories it searches are the tree's, or a copy in the bundle where this same change wrote in them (`cut.rs`): its
+// entry and its words on a card are the task's answer in another place. Work that has no plan review: `alone.rs`.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.reviewer_finds_the_rule_first
 
 use std::collections::BTreeSet;
@@ -106,8 +106,20 @@ pub(super) fn form(tasks: &[(String, String)]) -> String {
     format!("\"{FOUND}\": [{}]", rows.join(", "))
 }
 
+// Does a card of the commit `base` hold every rule of `said`? The reviewer searches the cards as they stood before the change, so it may
+// find a rule that the change renames or takes out.
+fn stood(tree: &Path, base: &str, said: &Said) -> bool {
+    let Said::Rules(named) = said else {
+        return false;
+    };
+    named.iter().all(|n| {
+        let text = cut::at(tree, base, &rule::card_path(&n.ident)).unwrap_or_default();
+        rule::card(&text).iter().any(|(name, _)| *name == n.rule)
+    })
+}
+
 // What is wrong with the `row` a verdict holds of one task, None where it is whole. No attempt found is an answer; no list of them is none.
-fn fault(tree: &Path, row: &Value) -> Option<String> {
+fn fault(tree: &Path, base: &str, row: &Value) -> Option<String> {
     let words = |key: &str| {
         let list = row.get(key)?.as_array()?;
         let said = |v: &Value| v.as_str().is_some_and(|s| !s.trim().is_empty());
@@ -123,7 +135,7 @@ fn fault(tree: &Path, row: &Value) -> Option<String> {
     match said {
         Err(why) => return Some(format!("the rule it found: {why}")),
         Ok(said) => {
-            if let Some(why) = rule::unknown(tree, &said) {
+            if let Some(why) = rule::unknown(tree, &said).filter(|_| !stood(tree, base, &said)) {
                 return Some(format!("the rule it found: {why}"));
             }
         }
@@ -137,13 +149,14 @@ fn fault(tree: &Path, row: &Value) -> Option<String> {
 }
 
 // What `review`, a verdict on `tasks` in `tree`, says the reviewer found by itself before it opened the task's answers: a row a task. None
-// where no task's rule is judged.
+// where no task's rule is judged. `base` is the commit the change was made on.
 //
 // # Errors
 // A finding left out, which means a search left out.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.verdict_shows_the_search
 pub(super) fn findings(
     tree: &Path,
+    base: &str,
     review: &Value,
     tasks: &[(String, String)],
 ) -> Result<Option<Value>, Stop> {
@@ -151,7 +164,10 @@ pub(super) fn findings(
     for (task, _) in tasks {
         let all = review.get(FOUND).and_then(Value::as_array);
         let row = all.and_then(|a| a.iter().find(|r| r.get("task") == Some(&json!(task))));
-        let why = row.map_or_else(|| Some("no row of it".to_owned()), |row| fault(tree, row));
+        let why = row.map_or_else(
+            || Some("no row of it".to_owned()),
+            |row| fault(tree, base, row),
+        );
         if let Some(why) = why {
             return Err(Stop::Refused(format!("{task}'s process rule: the verdict lacks what the reviewer found by itself ({why}). Search first, as the bundle's MANIFEST says, then add {}", form(tasks))));
         }

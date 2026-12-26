@@ -27,8 +27,9 @@ A process change is any change to how our process behaves or what it asks: a rul
   and searches the histories in its own words, writes that down, and only then opens that file and rules by `criteria.md`.
 - `histories_open_to_the_reviewer`: for that search, and nothing else, the decisions' cards and histories and `make rule-history` are open to a
   reviewer who otherwise reads the bundle alone. The task's own file and `plan.md` stay closed.
-- `own_entry_left_out`: where the tree holds the history entry that the judged change wrote of itself, the search is of a copy in the bundle
-  with that entry left out and nothing else (`make rule-history HISTORIES=`).
+- `own_entry_left_out`: where the judged change wrote in a history or on a card, the search is of a copy in the bundle with what it wrote
+  there left out and nothing else (`make rule-history HISTORIES=`): its own entry, and each card as it stood before the change. The card's
+  new words are in `open-last.md`. A rule that stood on a card before the change may be the one the reviewer found.
 - `judged_without_a_plan_review`: a process change whose procedure, filing checklist, wording-only line or small-change line lets it skip the
   plan review has its process rule judged alone: `make decide` prints the dispatch, and the hand-in and the tick refuse the work until the
   verdict is CLEAR. It is one that names a rule, or that lands code or changes any page but a record: a card, a reviewer's criterion, a

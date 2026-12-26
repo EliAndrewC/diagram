@@ -199,7 +199,7 @@ fn record(root: &Path, commit: &str, review: &Value, declared: &str) -> Result<S
     let (decisions, verdict) = ruled(review, declared)?;
     let id = whole(root, commit)?;
     let mut row = kept(root, &id)?;
-    let found = findings(root, review, &[as_task(&row)])?;
+    let found = findings(root, &format!("{id}^"), review, &[as_task(&row)])?;
     row["verdict"] = json!({"reviewed": super::today(), "verdict": verdict, FOUND: found, "decisions": decisions});
     put(&kept_at(root, &id), &row)?;
     Ok(format!(
