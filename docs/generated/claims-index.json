@@ -8876,8 +8876,8 @@
  "rust/building_maps/src/audit/program_rules.rs::HIERARCHY#the cell under the barracks": {
   "body": "c0ae34368762bc49",
   "claim": "the cell under the barracks - GUESS: a cell stays smaller than the barracks; no page ranks them, and the pages' sizes agree, a cell of about 12 by 10 ft, a guess on holding-cells-agariya-and-roya.drawing, against a long rowhouse 12 to 24 ft deep on staff-rowhouses-and-barracks-nagaya.drawing.",
-  "code": "88f2a1cafefb7955",
-  "core": "96933b3632fb0415",
+  "code": "d7186334e5e2773d",
+  "core": "e5904eaedfb9c3b1",
   "date": "2026-12-25",
   "note": "the cited pages rank no cell against a barracks, and their sizes (about 12 by 10 ft; 12 to 24 ft deep) are as the claim states",
   "pages": {
@@ -8890,14 +8890,15 @@
    "0096-holding-cells-agariya-and-roya.drawing.html:31f3781eac9733f7",
    "0097-staff-rowhouses-and-barracks-nagaya.drawing.html:95a2e804b6e2eef0"
   ],
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/audit/program_rules.rs::HIERARCHY#the kitchen and the shrine under the residence": {
   "body": "93aacc1b7208d23b",
   "claim": "the kitchen and the shrine under the residence - GUESS the-size-of-a-compound-and-the-rank-of-its-buildings.drawing: no kitchen or shrine hall out-sizes the residence, the largest domestic building; the page records the order among them as the project's reading, a guess.",
   "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
-  "code": "5ab6da58082271a8",
-  "core": "96933b3632fb0415",
+  "code": "3682cc1a22cbf77f",
+  "core": "e5904eaedfb9c3b1",
   "date": "2026-11-17",
   "note": "recorded as a guess",
   "pages": {
@@ -8907,15 +8908,15 @@
   "rests": [
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html:8e60bf46e6b04c4a"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/audit/program_rules.rs::HIERARCHY#the sanctuary under the hall and dwelling": {
   "body": "93aacc1b7208d23b",
   "claim": "the sanctuary under the hall and dwelling - inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing: a sanctuary one to three bays of about 6 ft wide stays smaller than the one-roof hall and dwelling of 2,100 to 3,600 sq ft.",
   "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
-  "code": "41fa135042258547",
-  "core": "96933b3632fb0415",
+  "code": "fddad666a0021a47",
+  "core": "e5904eaedfb9c3b1",
   "date": "2026-11-22",
   "note": "a sanctuary of one to three bays of about 6 ft (at most about 108 sq ft) is far below the one-roof building's 2,100 to 3,600 sq ft, so ranking it under the hall and dwelling matches the page",
   "pages": {
@@ -8926,15 +8927,15 @@
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html:80edc348718177ff",
    "0222-inside-a-village-shrines-precinct-halls-basin-sacred-tree-and-offerings-keidai.drawing.html:a5d29f9ebf4c3c88"
   ],
-  "triaged": "2026-12-02",
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/audit/program_rules.rs::HIERARCHY#the stables under the barracks": {
   "body": "93aacc1b7208d23b",
   "claim": "the stables under the barracks - GUESS the-size-of-a-compound-and-the-rank-of-its-buildings.drawing: the stable stays smaller than the barracks; the page records its place in the order as a guess.",
   "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
-  "code": "3f8009c8387296ce",
-  "core": "96933b3632fb0415",
+  "code": "bb8af3064de1c0be",
+  "core": "e5904eaedfb9c3b1",
   "date": "2026-11-17",
   "note": "recorded as a guess",
   "pages": {
@@ -8944,15 +8945,15 @@
   "rests": [
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html:1cb5624cb2336cca"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/audit/program_rules.rs::HIERARCHY#the storehouses under the residence": {
   "body": "c0ae34368762bc49",
   "claim": "the storehouses under the residence - the-size-of-a-compound-and-the-rank-of-its-buildings.drawing: the tax archive and the other small storehouses stand below the staff rowhouse, which stands below the residence, the order of the one office measured, at Takayama; the staff's rowhouses - the barracks and the retainers' quarters - under the residence too, held since feature 449 T309. The pairs hold the order only, as the page now says: Takayama's small fraction is a province's staff rowhouse, and our maps hold the order but not the fraction, a DEVIATION the page records (449 T321).",
   "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
-  "code": "485028382c41f80a",
-  "core": "96933b3632fb0415",
+  "code": "b6744e5c8b638916",
+  "core": "e5904eaedfb9c3b1",
   "date": "2026-11-22",
   "note": "the pairs hold the stores under the barracks and the residence, and the rowhouses under the residence, as order only; the dropped fraction is the deviation the page records",
   "pages": {
@@ -8963,7 +8964,7 @@
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html:1245f6a14ce8479c",
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html:f6266a6b5f45273e"
   ],
-  "triaged": "2026-11-23",
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/audit/program_rules.rs::JOIN_PX#block join distance": {
@@ -9470,15 +9471,15 @@
  "rust/building_maps/src/audit/registry.rs::CHECKS#the check registry": {
   "body": "6a676c9a87e02c9f",
   "claim": "the check registry - NONE: the checks listed in order with their fixtures and fixes, deciding nothing about a building",
-  "code": "13e8d95e11fa0233",
-  "core": "5f50d7d735c71c08",
+  "code": "10e15891024c49e6",
+  "core": "f3b8328a8b6b4d02",
   "date": "2026-11-17",
   "note": "registry entries; OVERLAP_SHARE has its own claim",
   "pages": {},
   "reads": "1248b20d20854cac",
   "research": "",
   "rests": [],
-  "triaged": "2026-11-22",
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/audit/registry.rs::Check#the check registry": {
@@ -9594,14 +9595,15 @@
  "rust/building_maps/src/audit/registry.rs::checks_for#the check registry": {
   "body": "14b978084b615228",
   "claim": "the check registry - NONE: the checks listed in order with their fixtures and fixes, deciding nothing about a building",
-  "code": "c2873952dddcbfa9",
-  "core": "b06eac21e6a7b657",
+  "code": "5ebcfccb4c67a884",
+  "core": "d03974ddccb44840",
   "date": "2026-11-17",
   "note": "filter",
   "pages": {},
-  "reads": "0fa51f991676c2cd",
+  "reads": "28dc41dbdcbe0462",
   "research": "",
   "rests": [],
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/audit/registry.rs::doors#the check registry": {
@@ -11657,21 +11659,21 @@
  "rust/building_maps/src/audit/sun.rs::NOT_STANDING#ground features and a building's parts": {
   "body": "3a86588be05dda11",
   "claim": "ground features and a building's parts - GUESS: a basin, a tax barge on its water, and a building's door, veranda, hearth, dais, clerks' seats and altars cast no shadow of their own, the ground's being low and the parts standing under the roof that casts for them; no page gives it.",
-  "code": "9f4d35c0b5950766",
-  "core": "a1096700975e6df0",
+  "code": "5a6b2862c7aad4b5",
+  "core": "3b9cc65c143fb044",
   "date": "2026-11-17",
   "note": "no page gives their shadows; the check casts only buildings, walls and trees",
   "pages": {},
   "research": "",
-  "triaged": "2026-11-18",
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/audit/sun.rs::NOT_STANDING#upright furniture": {
   "body": "e1f35e7c9e66aac4",
   "claim": "upright furniture - UNRESEARCHED: a weapon rack, a stone lantern and a well with its gear cast no shadow on a bed; sunlight-and-shade-on-the-farm.drawing casts only buildings, walls and trees, and no page gives their heights (ornamental-gardens-ponds-and-stone-lanterns-teien.drawing draws a lantern as one small mark, martial-training-grounds-and-dojo.drawing gives a rack's footprint alone).",
   "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
-  "code": "ef26106795a07ac2",
-  "core": "a1096700975e6df0",
+  "code": "86b64c736ce53548",
+  "core": "3b9cc65c143fb044",
   "date": "2026-11-23",
   "note": "the sun page casts only buildings, walls and trees at their recorded heights; no height is given for a rack, a lantern or a well's gear",
   "pages": {
@@ -11683,7 +11685,7 @@
   "rests": [
    "0038-sunlight-and-shade-on-the-farm.drawing.html:fd44c5dc36dbd09f"
   ],
-  "triaged": "2026-12-24",
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/audit/sun.rs::SMALL_BUILDING_FT#small roofed thing height": {
@@ -11824,43 +11826,42 @@
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/audit/sun.rs::casters#a court divider casts at the wall's height": {
-  "body": "d6a148f16c4c315c",
+  "body": "ce496839769408cf",
   "claim": "a court divider casts at the wall's height - GUESS: a court divider casts its shadow from the compound wall's 1.6 m, the divider being a wall of the compound; no page gives a divider's height.",
-  "code": "6002a9271bd0b0f4",
-  "core": "6ac3b2dc4b57d2da",
-  "date": "2026-11-18",
-  "note": "dividers cast at WALL_FT; nothing cited answers it",
+  "code": "1d52db6ca19c6195",
+  "core": "8ad2969c2639e9ef",
+  "date": "2026-12-26",
+  "note": "dividers are chained with the wall segments at WALL_FT (1.6 m); declared a guess, and none of the cited pages answers it",
   "pages": {},
-  "reads": "53a79aade367f707",
+  "reads": "c1350d3e3865502d",
   "research": "",
   "rests": [],
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/audit/sun.rs::casters#its casters": {
-  "body": "b7e58718ad8aae36",
+  "body": "ce496839769408cf",
   "claim": "its casters - NONE: the sheet's structures, walls and trees standing at the heights whose claims stand on them, deciding nothing more",
-  "code": "d222cd6c0b07fc8f",
-  "core": "6ac3b2dc4b57d2da",
-  "date": "2026-11-17",
-  "note": "gathers casters at the claimed heights; the 0.5 overlap skip is listed below",
+  "code": "36dc5114211c4024",
+  "core": "8ad2969c2639e9ef",
+  "date": "2026-12-26",
+  "note": "collects structures, walls and trees; the heights and the small-building area are constants with their own claims",
   "pages": {},
-  "reads": "53a79aade367f707",
+  "reads": "c1350d3e3865502d",
   "research": "",
-  "triaged": "2026-11-18",
+  "rests": [],
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/audit/sun.rs::casters#the bed's own ink": {
-  "body": "b7e58718ad8aae36",
+  "body": "ce496839769408cf",
   "claim": "the bed's own ink - GUESS: a structure covering more than half the bed is read as the bed's own drawing, not as a caster, a classification of ours; no page gives it.",
-  "code": "5f276494a5e0d6f2",
-  "core": "6ac3b2dc4b57d2da",
-  "date": "2026-11-17",
-  "note": "a classification no page gives",
+  "code": "5fb387f576f77c8c",
+  "core": "8ad2969c2639e9ef",
+  "date": "2026-12-26",
+  "note": "overlap above half the bed's area is skipped, as claimed; a classification guess",
   "pages": {},
-  "reads": "53a79aade367f707",
+  "reads": "c1350d3e3865502d",
   "research": "",
   "rests": [],
-  "triaged": "2026-11-18",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/audit/sun.rs::circle_ring#its salts, guards and sentinels": {
@@ -12209,52 +12210,48 @@
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/caption_place/captions.rs::declared#a holder before loose parts": {
-  "body": "297d4d0c14cb1fca",
+  "body": "d835087ca6ed32b4",
   "claim": "a holder before loose parts - CONVENTION: where one outline holds the rest (`holder`) the caption is named on that outline, else beside the box of all its parts, and its parts are not tried one by one; only where none holds them are they loose parts (`members`)",
-  "code": "c9b9dddafdefe0a7",
-  "core": "0b671498cf80f17d",
-  "date": "2026-11-19",
-  "note": "on the holder, else beside the box of all parts; members only where there is no holder",
+  "code": "b86970e29c3ff59b",
+  "core": "376e6e35313fbfd8",
+  "date": "2026-12-26",
+  "note": "members are computed only where `holder` is none",
   "pages": {},
-  "reads": "72c97b840ef3d4af",
+  "reads": "d457d60d2f0b90f6",
   "research": "",
-  "triaged": "2026-11-19",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/caption_place/captions.rs::declared#open ground": {
-  "body": "297d4d0c14cb1fca",
+  "body": "d835087ca6ed32b4",
   "claim": "open ground - labels-on-maps-cartographic-label-placement.drawing: fields, scrub, groves and open ground are not in the way at all - a caption is marked as naming open ground when any of its parts is a ground kind (`GROUND_KINDS`), the mark the placer's stance reads",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
-  "code": "59f1e5de51e12024",
-  "core": "0b671498cf80f17d",
-  "date": "2026-11-19",
-  "note": "any ground-kind part marks the caption as ground",
+  "code": "8cfd4b53ac8a901e",
+  "core": "376e6e35313fbfd8",
+  "date": "2026-12-26",
+  "note": "any part of a GROUND_KINDS kind sets the ground mark",
   "pages": {
    "0242-labels-on-maps-cartographic-label-placement.drawing.html": "b37ee80314f9b54d"
   },
-  "reads": "72c97b840ef3d4af",
+  "reads": "d457d60d2f0b90f6",
   "research": "7ba60ad54a01502e",
   "rests": [
    "0242-labels-on-maps-cartographic-label-placement.drawing.html:ea1f05ca8ceac76d"
   ],
-  "triaged": "2026-11-19",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/caption_place/captions.rs::declared#the usual gap": {
   "body": "d835087ca6ed32b4",
   "claim": "the usual gap - labels-on-maps-cartographic-label-placement.drawing: half the height of the caption's lettering (its head line's letter size), the page's calibration",
-  "code": "a90460845bdfdaf5",
-  "core": "0b671498cf80f17d",
-  "date": "2026-11-19",
-  "note": "gap is half the head line's letter size, the page's calibration",
+  "code": "35bc4ee04f0bea39",
+  "core": "376e6e35313fbfd8",
+  "date": "2026-12-26",
+  "note": "the gap is the head line's size / 2, the page's calibration",
   "pages": {
    "0242-labels-on-maps-cartographic-label-placement.drawing.html": "b37ee80314f9b54d"
   },
-  "reads": "72c97b840ef3d4af",
+  "reads": "d457d60d2f0b90f6",
   "research": "7ba60ad54a01502e",
   "rests": [
-   "0242-labels-on-maps-cartographic-label-placement.drawing.html:029c96e91be555c3",
-   "0242-labels-on-maps-cartographic-label-placement.drawing.html:08c0bd1f9acf9800"
+   "0242-labels-on-maps-cartographic-label-placement.drawing.html:029c96e91be555c3"
   ],
   "verdict": "IN-STEP"
  },
@@ -12864,8 +12861,8 @@
   "body": "8158582e1c57ce96",
   "claim": "open ground - labels-on-maps-cartographic-label-placement.drawing: fields, scrub, groves and open ground are not in the way at all - courts, gardens, yards, practice grounds, clearings and groves (the derivation's assumption 1)",
   "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
-  "code": "b8a78f1afabe3ca9",
-  "core": "d3a1ae30a4b38e8b",
+  "code": "2c7d07d978b4850c",
+  "core": "e735b575a74ed9e6",
   "date": "2026-11-19",
   "note": "courts, gardens, yards, clearings and groves count as available space",
   "pages": {
@@ -12875,7 +12872,7 @@
   "rests": [
    "0242-labels-on-maps-cartographic-label-placement.drawing.html:ea1f05ca8ceac76d"
   ],
-  "triaged": "2026-11-19",
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/caption_place/index.rs::Index#the grid": {
@@ -12892,145 +12889,146 @@
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/caption_place/index.rs::Index.build#a ground's border": {
-  "body": "11e76739e048e721",
+  "body": "c9f0a2851f786738",
   "claim": "a ground's border - CONVENTION: a ground's drawn border is ink even where its floor is free space (feature 267), filed as its bands and crossed, where nothing clear is near, at a way's half weight (a dashed yard edge is crossed as a lane is); a tree's or a grove's round canopy is ground to its edge",
-  "code": "991351d5892548ed",
-  "core": "336cd5236bf16a14",
-  "date": "2026-11-19",
-  "note": "file_unseen files a non-disc ground's stroked ring as bands at Weight::Way (0.5), and a disc's canopy is left as ground",
+  "code": "e8f5fde346174edc",
+  "core": "d4e77b8421950778",
+  "date": "2026-12-26",
+  "note": "a ground's stroked edges are filed as bands at Way weight, discs excepted; purely how captions are seated",
   "pages": {},
-  "reads": "67a02b96c4fc9dd8",
+  "reads": "2ef2ce06df558338",
   "research": "",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/caption_place/index.rs::Index.build#a named body's outline": {
-  "body": "11e76739e048e721",
+  "body": "c9f0a2851f786738",
   "claim": "a named body's outline - CONVENTION: a body some caption names is filed with its stroked outline as bands too, ink to the caption inside it (feature 267 round 4: a name inside its building is not on its drawn outline); a body no caption names that holds a caption's feature is that caption's ground, outline and all",
-  "code": "47463720a1e0a7c6",
-  "core": "336cd5236bf16a14",
-  "date": "2026-11-19",
-  "note": "outline bands are filed only when named && edge>0; an unnamed holding body is skipped whole through e.body && holding",
+  "code": "e3324617eb56cd9d",
+  "core": "d4e77b8421950778",
+  "date": "2026-12-26",
+  "note": "a named, filled, stroked body also gets its edges filed as bands marked `outline`; an unnamed one gets none",
   "pages": {},
-  "reads": "67a02b96c4fc9dd8",
+  "reads": "2ef2ce06df558338",
   "research": "",
+  "rests": [],
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/caption_place/index.rs::Index.build#named areas": {
-  "body": "11e76739e048e721",
+  "body": "c9f0a2851f786738",
   "claim": "named areas - CONVENTION: reading 0242's \"plainly the name of this feature and no other\", every area some caption names that no ink of its own marks - a room drawn only by its walls, a court, a garden - is filed: a room's for every caption it does not hold, a ground's for another ground's caption (CONVENTION of this placer, feature 286's rules: a name set on a named thing reads as naming it, and a ground's name set on another named ground reads as naming that ground; a building's name on open ground reads as the building's - blocking far seats on another court too was tried 2026-11-19 and sent a pool sheet's shrine name onto a wall and a house)",
-  "code": "4b7c3a938a499cc5",
-  "core": "336cd5236bf16a14",
-  "date": "2026-11-19",
-  "note": "an unseen named area is filed as Named or NamedGround, and stance skips it for a held caption, and skips NamedGround for any caption that does not name ground",
+  "code": "34515bf75c270613",
+  "core": "d4e77b8421950778",
+  "date": "2026-12-26",
+  "note": "named inkless areas are filed as Named or NamedGround, and the stance blocks them for the captions the claim names",
   "pages": {},
-  "reads": "67a02b96c4fc9dd8",
+  "reads": "2ef2ce06df558338",
   "research": "",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/caption_place/index.rs::Index.build#open ground unfiled": {
-  "body": "11e76739e048e721",
+  "body": "c9f0a2851f786738",
   "claim": "open ground unfiled - labels-on-maps-cartographic-label-placement.drawing: open ground is not in the way at all, so unnamed ground painted before every caption is never read (its drawn border aside, the next claims)",
-  "code": "357fbf17d8ad204d",
-  "core": "336cd5236bf16a14",
-  "date": "2026-11-19",
-  "note": "every GROUND_KINDS shape goes to file_unseen and is never filed as ink here",
+  "code": "5165b60ba1234529",
+  "core": "d4e77b8421950778",
+  "date": "2026-12-26",
+  "note": "unnamed ground painted before the first caption is not filed, its border aside, as the page's \"not in the way at all\"",
   "pages": {
    "0242-labels-on-maps-cartographic-label-placement.drawing.html": "b37ee80314f9b54d"
   },
-  "reads": "67a02b96c4fc9dd8",
+  "reads": "2ef2ce06df558338",
   "research": "7ba60ad54a01502e",
   "rests": [
-   "0242-labels-on-maps-cartographic-label-placement.drawing.html:e478fcab37f8ff28",
    "0242-labels-on-maps-cartographic-label-placement.drawing.html:ea1f05ca8ceac76d"
   ],
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/caption_place/index.rs::Index.build#painted over": {
-  "body": "11e76739e048e721",
+  "body": "c9f0a2851f786738",
   "claim": "painted over - CONVENTION: a filled ground painted after the sheet's first caption is filed too, as anything painted after a caption in the sheet's order hides it, open ground included (observed 2026-11-19 on hayakawa-magistracy while this placer was written: its RESIDENCE caption lay under the inner garden drawn after it); a ground painted before every caption hides none, and its geometry is never read",
-  "code": "2e86e983f61afc68",
-  "core": "336cd5236bf16a14",
-  "date": "2026-11-19",
-  "note": "ground && filled && at > first_caption is filed at Weight::Ground; stance makes it ink only when it is painted after the caption",
+  "code": "7fb103c3c92ff2da",
+  "core": "d4e77b8421950778",
+  "date": "2026-12-26",
+  "note": "the filing of filled ground painted after the first caption is right, but the closing words \"a ground painted before every caption hides none, and its geometry is never read\" are untrue of a bordered or a named ground: `file_unseen` reads `s.poly` for the border bands (`s.edge > 0.0`) and for the named area whatever the paint order; the claim should say the floor of an unnamed ground painted before every caption is never filed, its border and named grounds aside; fix: claim; effect: none",
   "pages": {},
-  "reads": "67a02b96c4fc9dd8",
+  "reads": "2ef2ce06df558338",
   "research": "",
-  "verdict": "IN-STEP"
+  "said": "painted over - CONVENTION: a filled ground painted after the sheet's first caption is filed too, as anything painted after a caption in the sheet's order hides it, open ground included (observed 2026-11-19 on hayakawa-magistracy while this placer was written: its RESIDENCE caption lay under the inner garden drawn after it); a ground painted before every caption hides none, and its geometry is never read",
+  "siblings": "a0e17edc55e0535d",
+  "verdict": "DRIFTED"
  },
  "rust/building_maps/src/caption_place/index.rs::Index.build#strokes by their bands": {
-  "body": "11e76739e048e721",
+  "body": "c9f0a2851f786738",
   "claim": "strokes by their bands - CONVENTION: a stroke, and an unfilled outline's edges, are ink only where drawn, so each segment is filed as its band - a compound wall's path holds the whole compound in its box, and filed whole it would cover every seat inside",
-  "code": "10bafaa65b38e868",
-  "core": "336cd5236bf16a14",
-  "date": "2026-11-19",
-  "note": "a line is filed one band per segment, and an unfilled stroked outline one band per ring edge",
+  "code": "7058a06a24d72799",
+  "core": "d4e77b8421950778",
+  "date": "2026-12-26",
+  "note": "each line segment and each edge of an unfilled outline is filed as its own band",
   "pages": {},
-  "reads": "67a02b96c4fc9dd8",
+  "reads": "2ef2ce06df558338",
   "research": "",
+  "rests": [],
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/caption_place/index.rs::Index.build#texture and leaders": {
-  "body": "11e76739e048e721",
+  "body": "c9f0a2851f786738",
   "claim": "texture and leaders - CONVENTION: a texture's strokes lie on a body already filed, and a leader drawn on the sheet is the caption's own, so neither is filed (feature 267's texture, feature 283's leader marks)",
-  "code": "dae294d82e5911c8",
-  "core": "336cd5236bf16a14",
-  "date": "2026-11-19",
-  "note": "s.leader || s.texture is skipped",
+  "code": "2965ce1690f3bdcc",
+  "core": "d4e77b8421950778",
+  "date": "2026-12-26",
+  "note": "both are skipped before filing",
   "pages": {},
-  "reads": "67a02b96c4fc9dd8",
+  "reads": "2ef2ce06df558338",
   "research": "",
+  "rests": [],
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/caption_place/index.rs::Index.build#the sheet's furniture": {
-  "body": "11e76739e048e721",
+  "body": "c9f0a2851f786738",
   "claim": "the sheet's furniture - CONVENTION: the background (the one untagged rect over the whole view) is paper; a title or a scale bar's figure is a caption already seated, and its bar is ink (the derivation counted the untagged kind as ground; a caption over the scale bar reads as naming it)",
-  "code": "d7ceab8c98440bab",
-  "core": "336cd5236bf16a14",
-  "date": "2026-11-19",
-  "note": "background() skips the untagged full-view rect; undeclared text is filed as Weight::Text; any other shape is filed as Block",
+  "code": "46ce45da77b578b4",
+  "core": "d4e77b8421950778",
+  "date": "2026-12-26",
+  "note": "the background rect is skipped, text is filed as text, and other untagged ink is filed as a block",
   "pages": {},
-  "reads": "67a02b96c4fc9dd8",
+  "reads": "2ef2ce06df558338",
   "research": "",
+  "rests": [],
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/caption_place/index.rs::Index.build#ways crossable": {
-  "body": "11e76739e048e721",
+  "body": "c9f0a2851f786738",
   "claim": "ways crossable - labels-on-maps-cartographic-label-placement.drawing: a lane or a ditch may be crossed, at half a building's weight",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
-  "code": "f761ca37f9480a29",
-  "core": "336cd5236bf16a14",
-  "date": "2026-11-19",
-  "note": "WAY_KINDS are filed at Weight::Way, half of Block",
+  "code": "0bd00bfc79be1fff",
+  "core": "d4e77b8421950778",
+  "date": "2026-12-26",
+  "note": "WAY_KINDS are filed at the lighter Way weight, everything else at Block",
   "pages": {
    "0242-labels-on-maps-cartographic-label-placement.drawing.html": "b37ee80314f9b54d"
   },
-  "reads": "67a02b96c4fc9dd8",
+  "reads": "2ef2ce06df558338",
   "research": "7ba60ad54a01502e",
   "rests": [
    "0242-labels-on-maps-cartographic-label-placement.drawing.html:c7e607a17faa64df",
    "0242-labels-on-maps-cartographic-label-placement.drawing.html:d00a270a965f4531"
   ],
-  "triaged": "2026-11-19",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/caption_place/index.rs::Index.build#what blocks": {
-  "body": "11e76739e048e721",
+  "body": "c9f0a2851f786738",
   "claim": "what blocks - labels-on-maps-cartographic-label-placement.drawing: a caption never lies on another caption, a building, a well or a small fixture while any other choice exists; every drawn kind but open ground blocks, walls and doors included (the derivation's assumption 1)",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
-  "code": "d6055158ae1e9725",
-  "core": "336cd5236bf16a14",
-  "date": "2026-11-19",
-  "note": "every inked kind except ground and ways is filed at Weight::Block, walls included",
+  "code": "afa551500b058c4c",
+  "core": "d4e77b8421950778",
+  "date": "2026-12-26",
+  "note": "text and every drawn kind that is neither ground nor a way is filed as blocking",
   "pages": {
    "0242-labels-on-maps-cartographic-label-placement.drawing.html": "b37ee80314f9b54d"
   },
-  "reads": "67a02b96c4fc9dd8",
+  "reads": "2ef2ce06df558338",
   "research": "7ba60ad54a01502e",
   "rests": [
    "0242-labels-on-maps-cartographic-label-placement.drawing.html:a15fa81a48c69e98",
    "0242-labels-on-maps-cartographic-label-placement.drawing.html:ea1f05ca8ceac76d"
   ],
-  "triaged": "2026-11-19",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/caption_place/index.rs::Index.file#the grid": {
@@ -17237,43 +17235,40 @@
  "rust/building_maps/src/compound.rs::composition#a privy in each court zone": {
   "body": "5fc5ed3dac3aa840",
   "claim": "a privy in each court zone - GUESS privies-setchin.drawing: the page guesses about one privy to each part of the compound (the barracks, the stables, the servants' row) and records no per-zone rule; the check holds only the minimum that guess implies, a privy in each of the two court zones the divider splits, and passes a program that draws no privy",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
-  "code": "1e5ad40a92d88b29",
-  "core": "ea0ed91d7a452280",
-  "date": "2026-11-22",
-  "note": "the page records the per-part privy count as a guess and gives no per-zone rule; the code requires a privy centered in each of the two zones the divider splits, and passes a program with no privies (the `!s.privies.is_empty()` guard)",
+  "code": "79d4ba61c65b4e4e",
+  "core": "78bd1abf4752570a",
+  "date": "2026-12-26",
+  "note": "refuses only a zone with no privy when some privy is drawn; the page records the one-to-each-part count as a guess",
   "pages": {
    "0101-privies-setchin.drawing.html": "04a38d8141c2999f"
   },
-  "reads": "aa361bfefe39a9c9",
+  "reads": "d87468095b028a0f",
   "research": "a80d518ac4d6ccb0",
   "rests": [
-   "0101-privies-setchin.drawing.html:38960fd9975a6f1c",
-   "0101-privies-setchin.drawing.html:79397bdd548ce631"
+   "0101-privies-setchin.drawing.html:38960fd9975a6f1c"
   ],
-  "triaged": "2026-11-23",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/compound.rs::composition#the size ranks before writing": {
   "body": "5fc5ed3dac3aa840",
   "claim": "the size ranks before writing - the-size-of-a-compound-and-the-rank-of-its-buildings.drawing: for each pair of the audit's HIERARCHY and of RANKS, the largest seated building of the smaller kind has less floor area than the largest of the bigger kind, the bath measured by its seated box; the pairs' order is the one their own claims record",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
-  "code": "2e6f2d9ab033ac0b",
-  "core": "ea0ed91d7a452280",
-  "date": "2026-11-22",
-  "note": "for every HIERARCHY and RANKS pair, the largest seated building of the smaller kind must be smaller in area, and the bath is measured by its seated box",
+  "code": "ddde5d4977b6196d",
+  "core": "78bd1abf4752570a",
+  "date": "2026-12-26",
+  "note": "compares the largest seated building of each kind over HIERARCHY and RANKS, with the bath by its seated box; the order is the page's",
   "pages": {
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html": "ad3a24813bc8cf44"
   },
-  "reads": "aa361bfefe39a9c9",
+  "reads": "d87468095b028a0f",
   "research": "be56f0f2dddd8a88",
   "rests": [
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html:1245f6a14ce8479c",
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html:1cb5624cb2336cca",
+   "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html:88554d9e344db313",
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html:8e60bf46e6b04c4a",
+   "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html:f04061862f18172a",
    "0116-the-size-of-a-compound-and-the-rank-of-its-buildings.drawing.html:f6266a6b5f45273e"
   ],
-  "triaged": "2026-11-23",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/compound.rs::count#the compound engine's audit rules": {
@@ -25735,14 +25730,15 @@
  "rust/building_maps/src/page/held.rs::all_cases#the page writer's held cases": {
   "body": "40d852292ab3aab1",
   "claim": "the page writer's held cases - NONE: the port's answers compared with the Python's, deciding nothing about a building",
-  "code": "3a69e39c149a6919",
-  "core": "4a0230aaab109f14",
+  "code": "42613fe9942afc62",
+  "core": "b97fd636a691cf25",
   "date": "2026-11-18",
   "note": "case listing",
   "pages": {},
-  "reads": "3ac56303c0f3bff4",
+  "reads": "0e50522dcce2e2c8",
   "research": "",
   "rests": [],
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/page/held.rs::answer#the page writer's held cases": {
@@ -28346,12 +28342,12 @@
  "rust/building_maps/src/parse/check_fixtures.rs::each_fixture_fires_the_checks_it_was_drawn_for#the checks' fixture sheets": {
   "body": "b10112cde2de9035",
   "claim": "the checks' fixture sheets - NONE: test sheets, deciding nothing about a building",
-  "code": "e4910396404d20c9",
-  "core": "a2626451d65e7de3",
+  "code": "a691b9d02a2e0095",
+  "core": "4aff3ae8d6bb150c",
   "date": "2026-12-26",
-  "note": "assertions over fixtures",
+  "note": "a test only",
   "pages": {},
-  "reads": "fc22fc814da2b8b8",
+  "reads": "467486f47ff63a3c",
   "research": "",
   "rests": [],
   "verdict": "IN-STEP"
@@ -28359,12 +28355,12 @@
  "rust/building_maps/src/parse/check_fixtures.rs::every_sheet_is_reported_and_every_check_runs_on_it#the checks' fixture sheets": {
   "body": "bb783c776177bde5",
   "claim": "the checks' fixture sheets - NONE: test sheets, deciding nothing about a building",
-  "code": "9bdd7d12b94ac7f8",
-  "core": "739ca98ab3d6569b",
+  "code": "d9f27ed059a0d31a",
+  "core": "32f4bdfa4707041b",
   "date": "2026-12-26",
-  "note": "assertions over fixtures; its counts are coverage floors",
+  "note": "a test only; its counts are test floors",
   "pages": {},
-  "reads": "0fa51f991676c2cd",
+  "reads": "28dc41dbdcbe0462",
   "research": "",
   "rests": [],
   "verdict": "IN-STEP"
@@ -28412,12 +28408,12 @@
  "rust/building_maps/src/parse/check_fixtures.rs::the_command_reports_each_sheet_named_and_stops_at_one_missing#the checks' fixture sheets": {
   "body": "fefdf23d43a9eb39",
   "claim": "the checks' fixture sheets - NONE: test sheets, deciding nothing about a building",
-  "code": "4908d0ce6981ef91",
-  "core": "394caca1a8907057",
-  "date": "2026-11-19",
-  "note": "assertions on the command's output",
+  "code": "3627ed6e376f8dc3",
+  "core": "77947f73e92443b1",
+  "date": "2026-12-26",
+  "note": "a test only",
   "pages": {},
-  "reads": "0fa51f991676c2cd",
+  "reads": "28dc41dbdcbe0462",
   "research": "",
   "rests": [],
   "verdict": "IN-STEP"
@@ -28656,14 +28652,15 @@
  "rust/building_maps/src/parse/fixtures.rs::SHEETS#the lockstep's fixture sheets": {
   "body": "2fd5482020ea9880",
   "claim": "the lockstep's fixture sheets - NONE: test sheets, deciding nothing about a building",
-  "code": "0a81660cd98d0114",
-  "core": "84fecc801fec3ea4",
+  "code": "a2dd4ff978be6ed5",
+  "core": "6d3607b0966bde9b",
   "date": "2026-11-18",
   "note": "test sheets",
   "pages": {},
   "reads": "d049f62311d058a6",
   "research": "",
   "rests": [],
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/parse/labels.rs::ATTR#the labels' boxes": {
@@ -30030,12 +30027,12 @@
  "rust/building_maps/src/pool_sweep.rs::red_fixtures#the building-map pool sweep": {
   "body": "82a69e01bc66224e",
   "claim": "the building-map pool sweep - NONE: the pool's sheets put through the registered checks, deciding nothing about a building",
-  "code": "ba0c35135409607a",
-  "core": "84b363e90e776b41",
-  "date": "2026-12-22",
-  "note": "pairs checks with fixtures",
+  "code": "6556015ef7c77833",
+  "core": "ae6ff75932c32fc1",
+  "date": "2026-12-26",
+  "note": "pairs checks with their fixtures, nothing physical",
   "pages": {},
-  "reads": "5d82b72f92c2eb12",
+  "reads": "689b1deb3192e17f",
   "research": "",
   "rests": [],
   "verdict": "IN-STEP"
@@ -34296,14 +34293,14 @@
  "rust/building_maps/src/tagged.rs::INHERITED#the tagged marks": {
   "body": "135bc8dfd039f925",
   "claim": "the tagged marks - NONE: a sheet's elements read with their tags and paint, deciding nothing about a building",
-  "code": "143bb7d86f7d1d5e",
-  "core": "fa38bfbc794fe913",
+  "code": "a9e13a33f85e86ce",
+  "core": "1c48532b9dd9b8bc",
   "date": "2026-11-17",
   "note": "the SVG attributes that pass to children",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-18",
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/tagged.rs::INNER_TAG#the tagged marks": {
@@ -34619,14 +34616,15 @@
  "rust/building_maps/src/tagged.rs::visit#the tagged marks": {
   "body": "5635aac340a40390",
   "claim": "the tagged marks - NONE: a sheet's elements read with their tags and paint, deciding nothing about a building",
-  "code": "28e655d38985dd17",
-  "core": "e3cb1f0b285cb1e5",
+  "code": "4dd71778921e03ee",
+  "core": "082debabe2159853",
   "date": "2026-11-18",
   "note": "SVG tree walk",
   "pages": {},
-  "reads": "c14205c15aeb7a3c",
+  "reads": "42b97464c379b2fd",
   "research": "",
   "rests": [],
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/tagged/tests.rs::a_caption_s_font_size_is_its_leading_number_and_a_mark_with_no_points_is_none#the tagged marks' tests": {
@@ -35433,14 +35431,14 @@
  "rust/building_maps/src/work_counts.rs::KINDS#plumbing": {
   "body": "cbda02d6ae762a49",
   "claim": "plumbing - NONE: it counts, and decides nothing about the place",
-  "code": "5807043528b334cd",
-  "core": "e086ac0d2a9a989e",
+  "code": "68661a14d1944508",
+  "core": "b6cab9e7047d15d2",
   "date": "2026-11-19",
   "note": "the new entries only name counters, and none is a fact about the place",
   "pages": {},
   "research": "",
   "rests": [],
-  "triaged": "2026-11-19",
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/building_maps/src/work_counts.rs::OPS#plumbing": {
@@ -40645,15 +40643,15 @@
  "rust/phases/src/driver/tests.rs::every_mark_drawn_is_a_registry_kind_in_the_census#the driver's tests": {
   "body": "934f661f401ecbf4",
   "claim": "the driver's tests - NONE: fixtures and assertions; each rule's claim is at the unit it tests",
-  "code": "831cb2d59b7008b3",
-  "core": "37bdbe8f520531e1",
+  "code": "c49b0f0ada57c273",
+  "core": "c7c8a710c1a0d2cf",
   "date": "2026-11-19",
   "note": "checks the census against the registry's kinds; assertions only",
   "pages": {},
   "reads": "08bbb26f0ae3d06b",
   "research": "",
   "rests": [],
-  "triaged": "2026-11-24",
+  "triaged": "2026-12-26",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/tests.rs::every_state_has_its_fill_and_a_field_refusal_names_its_rule#the driver's tests": {
