@@ -4,16 +4,16 @@
 // It reads the record's question pages and the notes beside each, never a built page, with comments stripped because they are a session's
 // notes; and every other tracked text file outside `research/` and `tests/` for the whole word GUESS, the tooling's own logs skipped. A
 // question's map features come by three routes: a class's `Entry:` or `Drawing:` names it, a question a class names links to it (one hop),
-// or an engine `.py` file quotes its anchor or its heading.
+// or a source of what the maps draw ([`draws`]) cites its page, by file name or by number.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
 use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_gate_research::pyre::py;
-use l7r_gate_research::sources::{question_text, research_questions};
+use l7r_gate_research::sources::research_questions;
 use l7r_gate_research::Result;
 use l7r_text::py_text::{collapse, strip};
 
@@ -45,18 +45,16 @@ static SENTENCE_END: LazyLock<Regex> = LazyLock::new(|| py(r#"(?<=[.?!])\s+(?=[A
 // what is not read for guesses: the record, read apart, the tests, and the tooling's own logs
 static SKIP_OUTSIDE: LazyLock<Regex> =
     LazyLock::new(|| py(r"^(research|tests)/|^dev/(bypass-log|run-log|perf-log)/"));
-static RUN: LazyLock<Regex> = LazyLock::new(|| py(r"[A-Za-z0-9_-]+"));
+// a question cited: its page's file name, or its number alone ("research question 0097"), which stands for both of its pages. A lone
+// number wants its leading zero, so that a size or a year is not read as one
+static CITED: LazyLock<Regex> = LazyLock::new(|| {
+    py(r"(?<![\w.#-])(?:(\d{4}-[a-z0-9-]+(?:\.drawing)?\.html)|(0\d{3})(?![\w-]|\.\d))")
+});
+// the crates under `rust/` that draw nothing: the tooling, and the stages set aside
+const DRAWS_NOTHING: [&str; 5] = ["gate", "guard", "browser", "embed", "parked"];
 
 fn drop(pattern: &Regex, text: &str) -> String {
     pattern.replace_all(text, "").into_owned()
-}
-
-fn finds<'t>(pattern: &Regex, text: &'t str) -> Vec<&'t str> {
-    pattern
-        .find_iter(text)
-        .map_while(std::result::Result::ok)
-        .map(|m| m.as_str())
-        .collect()
 }
 
 fn splits<'t>(pattern: &Regex, text: &'t str) -> Vec<&'t str> {
@@ -279,84 +277,53 @@ fn class_routes(
     out
 }
 
-// What a code comment quotes of a heading: the question up to its first '?'.
-fn heading_key(question: &str) -> String {
-    match question.split_once('?') {
-        Some((head, _)) => format!("{head}?"),
-        None => question.to_owned(),
+// Is `path` a source of what the maps draw: the engine's Rust, a building-map procedure, or a pop-up's text? A test draws nothing, a
+// `CLAUDE.md` is an index, and a hamlet pop-up is a class, whose questions [`class_routes`] gives.
+fn draws(path: &str) -> bool {
+    if let Some(inner) = path.strip_prefix("rust/") {
+        let krate = inner.split('/').next().unwrap_or(inner);
+        return inner.ends_with(".rs")
+            && !DRAWS_NOTHING.contains(&krate)
+            && !inner.split('/').any(|p| p == "tests" || p == "tests.rs");
     }
+    path.starts_with(l7r_text::map_data_path!(""))
+        && path.ends_with(".md")
+        && !path.ends_with("/CLAUDE.md")
+        && !path.contains("/modals/hamlet/")
 }
 
-// `file:line` of every engine line quoting the question's anchor or its heading.
-fn code_citations(sources: &[(&str, &str)], anchor: &str, key: &str) -> Vec<String> {
-    let mut out = Vec::new();
+// Every line of `sources` that cites a question, as `file:line`, by what it cites: a page's file name or a question's number.
+fn citations(sources: &[(String, String)]) -> HashMap<String, Vec<String>> {
+    let mut out: HashMap<String, Vec<String>> = HashMap::new();
     for (path, text) in sources {
-        if !text.contains(anchor) && (key.is_empty() || !text.contains(key)) {
-            continue;
-        }
         for (n, line) in l7r_gate_core::record::py_lines(text)
             .into_iter()
             .enumerate()
         {
-            if line.contains(anchor) || (!key.is_empty() && line.contains(key)) {
-                out.push(format!("{path}:{}", n + 1));
+            let named: BTreeSet<&str> = CITED
+                .captures_iter(line)
+                .map_while(std::result::Result::ok)
+                .filter_map(|c| c.get(1).or_else(|| c.get(2)))
+                .map(|m| m.as_str())
+                .collect();
+            for cited in named {
+                let at = format!("{path}:{}", n + 1);
+                out.entry(cited.to_owned()).or_default().push(at);
             }
         }
     }
     out
 }
 
-// [`code_citations`] of every question without scanning the whole engine once per question, which is too slow. It misses nothing: a
-// needle's occurrence holds its longest identifier run, so only the files holding that run may quote it, and a needle with no run is looked
-// for in every file.
-fn cite_all(
-    sources: &[(String, String)],
-    qs: &[&Question],
-    keys: &HashMap<String, String>,
-) -> HashMap<String, Vec<String>> {
-    let mut run_files: HashMap<&str, BTreeSet<usize>> = HashMap::new();
-    for (i, (_, t)) in sources.iter().enumerate() {
-        for r in finds(&RUN, t) {
-            run_files.entry(r).or_default().insert(i);
+// The lines that cite `q`, by its page's name and then by its number, each once.
+fn cites_of(q: &Question, cites: &HashMap<String, Vec<String>>) -> Vec<String> {
+    let name = q.path.rsplit('/').next().unwrap_or(&q.path);
+    let number = name.split('-').next().unwrap_or(name);
+    let mut out: Vec<String> = cites.get(name).cloned().unwrap_or_default();
+    for at in cites.get(number).into_iter().flatten() {
+        if !out.contains(at) {
+            out.push(at.clone());
         }
-    }
-    // the distinct runs joined by a newline, so that one scan per needle finds every run holding it
-    let runs: Vec<&str> = run_files.keys().copied().collect();
-    let mut blob = String::new();
-    let mut starts = Vec::with_capacity(runs.len());
-    for r in &runs {
-        starts.push(blob.len());
-        blob.push_str(r);
-        blob.push('\n');
-    }
-    let may_hold = |needle: &str| -> HashSet<usize> {
-        let words = finds(&RUN, needle);
-        let Some(longest) = words
-            .iter()
-            .copied()
-            .reduce(|a, b| if b.len() > a.len() { b } else { a })
-        else {
-            return (0..sources.len()).collect();
-        };
-        blob.match_indices(longest)
-            .map(|(at, _)| starts.partition_point(|s| *s <= at) - 1)
-            .flat_map(|i| run_files[runs[i]].iter().copied())
-            .collect()
-    };
-    let mut out = HashMap::new();
-    for q in qs {
-        let key = keys.get(&q.anchor).cloned().unwrap_or_default();
-        let mut files = may_hold(&q.anchor);
-        if !key.is_empty() {
-            files.extend(may_hold(&key));
-        }
-        let subset: Vec<(&str, &str)> = sources
-            .iter()
-            .enumerate()
-            .filter(|(i, _)| files.contains(i))
-            .map(|(_, (p, t))| (p.as_str(), t.as_str()))
-            .collect();
-        out.insert(q.anchor.clone(), code_citations(&subset, &q.anchor, &key));
     }
     out
 }
@@ -407,7 +374,7 @@ fn question_lines(
     lines: &mut Vec<String>,
 ) {
     let mut feeds: Vec<String> = routes.get(&q.anchor).cloned().unwrap_or_default();
-    feeds.extend(cites.get(&q.anchor).cloned().unwrap_or_default());
+    feeds.extend(cites_of(q, cites));
     lines.push(format!(
         "   map features: {}",
         if feeds.is_empty() {
@@ -531,10 +498,6 @@ fn report(
 }
 
 // The report over the tree at `root`.
-#[expect(
-    clippy::case_sensitive_file_extension_comparisons,
-    reason = "the Python's `rel.endswith(\".py\")`, which this port keeps, is case-sensitive"
-)]
 //
 // # Errors
 // The hamlet registry not loading.
@@ -563,17 +526,12 @@ pub fn run(root: &Path) -> Result<String> {
         .collect();
     let routes = class_routes(&entries, &qs);
     let names = tracked(root);
-    let engine: Vec<(String, String)> = names
+    let drawn: Vec<(String, String)> = names
         .iter()
-        .filter(|r| r.starts_with(l7r_text::map_data_path!("")) && r.ends_with(".py"))
+        .filter(|r| draws(r))
         .filter_map(|r| read(&root.join(r)).map(|t| (r.clone(), t)))
         .collect();
-    let open: Vec<&Question> = qs.iter().filter(|q| !q.items.is_empty()).collect();
-    let keys: HashMap<String, String> = open
-        .iter()
-        .map(|q| (q.anchor.clone(), heading_key(&question_text(&q.heading))))
-        .collect();
-    let cites = cite_all(&engine, &open, &keys);
+    let cites = citations(&drawn);
     let outside: Vec<(String, String)> = names
         .iter()
         .filter(|r| !SKIP_OUTSIDE.is_match(r).unwrap_or(false))

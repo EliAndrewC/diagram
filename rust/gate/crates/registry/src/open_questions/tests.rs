@@ -1,6 +1,6 @@
 // The open-questions report over a scratch record.
 
-use super::{cli, heading_key, run, visible};
+use super::{citations, cli, draws, run, visible};
 use l7r_gate_core::checks::scratch;
 use l7r_gate_core::record::testkit::{commit, git, put};
 
@@ -61,13 +61,18 @@ fn record() -> l7r_os::tempdir::TempDir {
         &format!("{Q}/0012-q.html"),
         "<h2 id=\"q-12\">?</h2>\n<p>A GUESS.</p>\n",
     );
-    put(&root, "map-data/z.py", "# paddies alone\n");
+    // the first question cited by its page twice on a line, its drawing page, and the second by its number, which is both its pages; a
+    // tooling crate's citation is no map feature
     put(
         &root,
-        "map-data/x.py",
-        "# paddies-wet is read here\nx = 1  # Are paddies wet?\n# b-dry\n",
+        "rust/phases/src/x.rs",
+        &format!("// {Q}/{0}-a.html, {Q}/{0}-a.html\n// {Q}/{0}-a.drawing.html\n// research question {1}\n", "0001", "0002"),
     );
-    put(&root, "map-data/y.txt", "paddies-wet in a text file\n");
+    put(
+        &root,
+        "rust/gate/src/y.rs",
+        &format!("// {Q}/{}-lone.drawing.html\n", "0010"),
+    );
     put(
         &root,
         "docs/notes.md",
@@ -112,13 +117,18 @@ fn every_guess_and_absence_with_the_features_it_touches() {
     ] {
         assert!(text.contains(want), "{want}\n---\n{text}");
     }
-    // the first question's features: every kind names it, and the engine line quoting its anchor and its heading
+    // the first question's features: every kind names it, and the engine line citing its own page
     let features = text
         .lines()
         .find(|l| l.starts_with("   map features: alder; "))
         .unwrap();
-    assert!(features.ends_with("; map-data/x.py:1; map-data/x.py:2"));
-    assert!(text.contains("; map-data/x.py:3\n"));
+    assert!(features.ends_with("; rust/phases/src/x.rs:1"));
+    assert_eq!(features.matches("x.rs").count(), 1, "{features}");
+    // the second's research page after its classes, and its drawing page with no class, both by the number
+    assert!(text.contains("; rust/phases/src/x.rs:3\n"));
+    assert!(text.contains(
+        "-b.drawing.html\n   map features: rust/phases/src/x.rs:3\n   - GUESS: Drawn by GUESS."
+    ));
     assert!(!text.contains("Quiet") && !text.contains("tests/t.py") && !text.contains("run-log"));
 }
 
@@ -152,8 +162,42 @@ fn a_registry_that_does_not_load_fails_the_report() {
 }
 
 #[test]
-fn a_heading_s_key_and_a_page_s_visible_text() {
-    assert_eq!(heading_key("Why? Because"), "Why?");
-    assert_eq!(heading_key("No question"), "No question");
+fn the_sources_that_say_what_the_maps_draw() {
+    for path in [
+        "rust/phases/src/seat.rs",
+        "rust/building_maps/src/audit/checks.rs",
+        "map-data/buildings/drawing/part-1.md",
+        "map-data/interactive/assets/modals/sheet/bath.md",
+        "map-data/interactive/assets/modals/choice/intake--weir.md",
+    ] {
+        assert!(draws(path), "{path}");
+    }
+    for path in [
+        "rust/gate/crates/registry/src/headings.rs",
+        "rust/parked/src/law.rs",
+        "rust/phases/src/seat/tests.rs",
+        "rust/building_maps/src/caption_place/tests/angles.rs",
+        "rust/phases/Cargo.toml",
+        "map-data/buildings/CLAUDE.md",
+        "map-data/interactive/assets/modals/hamlet/byre.md",
+        "map-data/interactive/assets/place.json",
+        "docs/notes.md",
+    ] {
+        assert!(!draws(path), "{path}");
+    }
+}
+
+#[test]
+fn a_number_is_a_question_s_only_where_it_stands_alone_with_its_zero() {
+    let text = "the 0097's row, (0106).\n0.0123 #0123 1200 00971 0098-to 0098.5\n";
+    let got = citations(&[("a.rs".to_owned(), text.to_owned())]);
+    let mut keys: Vec<&str> = got.keys().map(String::as_str).collect();
+    keys.sort_unstable();
+    assert_eq!(keys, ["0097", "0106"]);
+    assert_eq!(got["0097"], ["a.rs:1"]);
+}
+
+#[test]
+fn a_page_s_visible_text() {
     assert_eq!(visible("<p>a <!-- b --> <b>c</b>\n d</p>"), "a c d");
 }
