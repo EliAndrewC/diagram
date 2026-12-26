@@ -2,6 +2,7 @@
 // stand twice, each from the working tree and from its commit.
 
 use super::*;
+use crate::features::numbered::{numbered, Reader};
 use l7r_os::tempdir::TempDir;
 
 mod e2e;
@@ -296,6 +297,26 @@ fn a_file_in_a_feature_is_named_by_its_number() {
     assert!(dir.starts_with("specs/open/features/498-") && name == "spec.md");
     assert_eq!(super::in_numbered("Fx/spec.md"), None);
     assert_eq!(super::in_numbered("F498/"), None);
+}
+
+// The words the push's check gives for one of two features that share a number are read back: a file's, else refused, and a task's,
+// else its feature found twice.
+#[test]
+fn a_file_or_a_task_of_one_of_two_features_with_one_number_is_named_by_its_directory() {
+    // Asserts FEATURE_NAMED_BY_NUMBER.one_lookup.
+    let lines = lines();
+    let form = |t| numbered(t, Reader::Human, &|n| n == "196");
+    let file = form("specs/closed/features/196-ratchets/spec.md");
+    assert_eq!(file, "196-ratchets/spec.md");
+    let found = both(&lines, |at| super::path(at, &file).unwrap());
+    assert_eq!(found, "specs/closed/features/196-ratchets/spec.md");
+    let named = form("specs/closed/features/196-ratchets/tasks/F196.T1.md");
+    assert_eq!(named, "196-ratchets.T1");
+    let found = both(&lines, |at| task(at, &named).unwrap().path);
+    assert_eq!(found, "specs/closed/features/196-ratchets/tasks.md");
+    for not in ["2026-12-25/a.md", "196-/a.md", "100-200/a.md", "196-x/"] {
+        assert_eq!(super::in_numbered(not), None, "{not}");
+    }
 }
 
 #[test]

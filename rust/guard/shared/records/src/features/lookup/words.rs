@@ -148,7 +148,8 @@ pub fn read_in(path: &str) -> Option<PathRead<'_>> {
 }
 
 // What `text` refers to, none where it is in no form of a reference. The forms: `498` and `F498`, a directory's name, `F498.T06` and
-// `498 T06`, `S123`, `F498/spec.md`, a task's file name, and a path, old or new, relative or absolute, read by the number in it.
+// `498 T06`, `S123`, `F498/spec.md`, `196-x/spec.md` and `196-x.T06` (of two features with one number, by the directory's name), a task's
+// file name, and a path, old or new, relative or absolute, read by the number in it.
 #[must_use]
 pub fn word(text: &str) -> Option<Word> {
     let text = text.trim();
@@ -168,6 +169,11 @@ pub fn word(text: &str) -> Option<Word> {
     if let Some((feature, id)) = task_file(text).or(spaced) {
         return Some(task_word(feature, id));
     }
+    if let Some((name, id)) = text.rsplit_once('.') {
+        if is_folder_name(name) && is_feature_task(id) {
+            return Some(task_word(name, id));
+        }
+    }
     let key = match text.strip_prefix('F') {
         Some(n) => digits(n).then_some(n)?,
         None => number(text).map(|_| text)?,
@@ -175,11 +181,23 @@ pub fn word(text: &str) -> Option<Word> {
     Some(feature_word(key, ""))
 }
 
-// The feature's number and the file in it of `F498/spec.md`, the number form of a file inside a feature.
+// Whether `name` has the form of a feature's directory's name: three digits, a hyphen and a letter, so a date (`2026-12-25`) is none.
+fn is_folder_name(name: &str) -> bool {
+    name.split_once('-').is_some_and(|(number, rest)| {
+        number.len() == 3 && digits(number) && rest.starts_with(|c: char| c.is_ascii_alphabetic())
+    })
+}
+
+// The feature's key and the file in it of the number form of a file inside a feature: `498` of `F498/spec.md`, and the directory's
+// name of `196-x/spec.md`, which tells apart two features that share a number.
 #[must_use]
 pub fn in_numbered(text: &str) -> Option<(&str, &str)> {
-    let (feature, file) = text.strip_prefix('F')?.split_once('/')?;
-    (digits(feature) && !file.is_empty()).then_some((feature, file))
+    let (feature, file) = text.split_once('/')?;
+    let key = match feature.strip_prefix('F') {
+        Some(number) => digits(number).then_some(number),
+        None => is_folder_name(feature).then_some(feature),
+    }?;
+    (!file.is_empty()).then_some((key, file))
 }
 
 fn feature_word(key: &str, file: &str) -> Word {
