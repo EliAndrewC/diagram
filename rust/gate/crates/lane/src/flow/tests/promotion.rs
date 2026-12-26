@@ -758,3 +758,36 @@ fn a_hand_in_promoted_with_its_tests_left_is_tested_by_the_next_promotion() {
     );
     assert_ne!(w.tip(DEVELOP), first);
 }
+
+// RED A SECOND TIME, ITS REVERT TOO WIDE: T01 was ejected red before, so the tripwire holds it for the round arbiter, and a sweep over its
+// file keeps its revert from being made. `staging` stands, no repair is filed, and the status line says promotion stuck, not rechecking.
+#[test]
+fn a_held_red_change_that_nothing_reverted_reads_as_stuck_on_the_arbiter() {
+    let w = World::new("flow-promotion-held-on-top");
+    w.review_t01();
+    handed(&w.hand_in());
+    let before = "1".repeat(40);
+    let add = |log: &Path, line: serde_json::Value| {
+        let text = std::fs::read_to_string(log).unwrap_or_default();
+        std::fs::create_dir_all(log.parent().unwrap()).unwrap();
+        std::fs::write(log, format!("{text}{line}\n")).unwrap();
+    };
+    add(
+        &w.common.join(l7r_text::names::POOL_LOG),
+        serde_json::json!({"utc": "2026-12-20T06:17:42Z", "event": "done", "handed_in": true, "detail": "900 T01", "commit": before}),
+    );
+    add(
+        &crate::log::path(&w.common),
+        serde_json::json!({"utc": "2026-12-20T06:18:42Z", "event": "eject", "batch": "lane-0", "change": before, "repair": null, "why": "red"}),
+    );
+    onto_staging(&w, &[super::WORK, "notes/other.txt"], "477 T580: the sweep");
+    let tip = w.tip(STAGING);
+    assert!(w.promote_by(&red_unfixed));
+    assert_eq!(w.tip(STAGING), tip);
+    assert!(l7r_lane::lane_log::write::repairs(&w.common).is_empty());
+    let line = crate::segment::line(&w.common, &w.root, &crate::asks::Programs(&w.root));
+    assert!(
+        line.contains("stuck - revert too wide, fix on top: arbiter asked"),
+        "{line}"
+    );
+}

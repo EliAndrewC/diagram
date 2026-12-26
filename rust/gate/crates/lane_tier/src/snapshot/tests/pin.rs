@@ -122,3 +122,43 @@ fn a_later_commit_on_a_held_change_s_lines_is_held_with_it() {
     assert_eq!(awaited[0].changes, [again, later]);
     assert!(!holds(&w, &w.tip(STAGING), "bad2.txt"));
 }
+
+// The held change's revert would reach past its own files, so nothing is reverted: the tier says so and names no revert, and its owed
+// line names the arbiter's trigger. This test catches a hold worded as an ejection by an empty revert.
+#[test]
+fn a_held_change_whose_revert_reaches_too_far_is_said_to_stand_on_staging() {
+    let w = world("check-pin-on-top");
+    let m = ByFile::new(&["bad.txt", "bad2.txt"]);
+    hand_in_as(&w, "T02", "bad.txt");
+    assert!(step_by(&w, &m, &mut None));
+    let again = hand_in_as(&w, "T02", "bad2.txt");
+    let tree = w.root.with_file_name("later");
+    let at = tree.to_string_lossy().into_owned();
+    git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &at, STAGING],
+    );
+    std::fs::write(tree.join("swept.txt"), "swept\n").unwrap();
+    git(&tree, &["add", "swept.txt"]);
+    commit(&tree, "bad2.txt", "swept\n");
+    let tip = git(&tree, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &tip]);
+    assert!(step_by(&w, &m, &mut None));
+    assert_eq!(w.tip(STAGING), tip);
+    let owed: Vec<Value> = of(&w, "owed")
+        .into_iter()
+        .filter(|l| l["change"] == again.as_str())
+        .collect();
+    assert_eq!(owed.len(), 1, "{owed:?}");
+    let said = owed[0]["line"].as_str().unwrap();
+    assert!(
+        said.contains("nothing reverted: it stands on staging"),
+        "{said}"
+    );
+    assert!(!said.contains("ejected from staging"), "{said}");
+    assert_eq!(owed[0]["held"], "ask:lane-461-T02");
+    let asked = std::fs::read_to_string(w.common.join("asked")).unwrap();
+    assert!(asked.contains("SUBJECT=lane-461-T02"), "{asked}");
+    let awaited = crate::tripwire::awaiting(&crate::log::read(&w.common).to_vec());
+    assert_eq!(awaited[0].changes, [again]);
+}

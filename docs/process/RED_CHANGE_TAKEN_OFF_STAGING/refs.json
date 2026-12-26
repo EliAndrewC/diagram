@@ -109,6 +109,10 @@
     },
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
+      "name": "S1252"
+    },
+    {
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
       "name": "S1964"
     },
     {
@@ -190,6 +194,10 @@
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
       "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/out/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
+      "name": "S1252"
     },
     {
       "file": "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",

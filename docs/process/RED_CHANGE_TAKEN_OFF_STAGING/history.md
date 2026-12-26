@@ -84,3 +84,13 @@
   32; the new 1.0 and 1.3 s for all of them at a load of 50, unoptimized. The reverts themselves took 28.0 s. Not timed in the optimized
   program: the decisions' lists written after it.
 - **Reopens**: an ejection that takes more than a minute (a GUESS), or one stopped by a lock.
+
+## A red fixed on top says so on its line (2026-12-26, S1252)
+
+- **Weighed**: a first attempt: the `eject` line's `why` turned to `revert` for every red fixed on top, or a mark of its own beside the `why`.
+- **Rejected**: the `why` turned: the tripwire counts a task's pins by it, so a held change would lose its pin and the next ask of the round
+  arbiter would come under a trigger already ruled on.
+- **Taken**: the mark `on_top`, in `fixed_on_top_instead`; the tier's words and the status line read it. Until then a held change with an
+  empty revert read "ejected from staging by the revert ,", and one that `develop` holds read `rechecking` with nothing rechecked, as
+  check-3874 did on 2026-12-24.
+- **Reopens**: a red left on `staging` that the status line or the tier's words call ejected.

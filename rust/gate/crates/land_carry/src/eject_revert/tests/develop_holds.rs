@@ -96,4 +96,5 @@ fn a_change_develop_holds_that_the_tripwire_holds_is_held_for_the_round_arbiter_
     assert_eq!(line["arbiter"], "ask:lane-451-T2");
     assert!(line["repair"].is_null());
     assert_eq!(line["why"], "red");
+    assert_eq!(line["on_top"], true);
 }

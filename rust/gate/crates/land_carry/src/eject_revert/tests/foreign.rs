@@ -40,6 +40,7 @@ fn a_revert_that_would_touch_a_file_its_change_never_changed_is_refused() {
     assert_eq!(events(&w), ["eject"]);
     // the eject line ejected nothing, as that of a revert that cannot be made
     assert_eq!(w.log()[0]["why"], "revert");
+    assert_eq!(w.log()[0]["on_top"], true);
     assert!(git(&w.tree, &["status", "--porcelain"]).is_empty());
     assert_eq!(git(&w.tree, &["rev-parse", "HEAD"]), tip);
 }
@@ -108,4 +109,29 @@ fn a_file_a_stacked_hand_in_renamed_is_named_against_that_hand_in_by_both_its_pa
     let stops = vec![named("docs/a.md"), named("docs/b.md")];
     let repair = "r1".to_owned();
     assert_eq!(got, Ok(Ejected::Cannot { repair, stops }));
+}
+
+// Asserts RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead.
+#[test]
+fn a_held_change_whose_revert_reaches_too_far_is_a_pin_still_and_its_line_says_nothing_was_reverted(
+) {
+    // This test catches a held change's `eject` line that reads as an ejection made, and one whose `why` the tripwire no longer counts.
+    let w = World::new("eject-own-files-held", &[("rust/c.rs", "fn c() {}\n")]);
+    let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() { 1 }\n")]);
+    w.on_staging(
+        "451 T3: l",
+        &[("rust/c.rs", "fn c() { 2 }\n"), ("rust/tool.sh", "echo\n")],
+    );
+    let tip = w.staging();
+    let mut e = w.ejection(&c);
+    e.hold = Some("ask:lane-451-T2".to_owned());
+    let got = eject(&w.tree, NOW, &e).unwrap();
+    assert!(
+        matches!(&got, Ejected::Held { revert, .. } if revert.is_empty()),
+        "{got:?}"
+    );
+    assert_eq!(w.staging(), tip);
+    let line = &w.log()[0];
+    assert_eq!(line["on_top"], true);
+    assert_eq!(line["why"], "red");
 }

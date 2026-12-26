@@ -11,7 +11,7 @@
 // - `revert failed`: the change that the red was placed on could not be reverted (`cannot` in
 //   `rust/gate/crates/land_carry/src/eject_revert.rs`).
 // - `revert too wide, fix on top`: its revert would have reached past the change's own files (`on_top` there), so nothing is
-//   reverted and the red is fixed on top of `staging`.
+//   reverted and the red is fixed on top of `staging`. Where the tripwire holds the change too, it waits for the round arbiter.
 // - `main conflict`: main does not merge into `staging` (`rust/gate/crates/land_carry/src/take_main.rs`). It holds no snapshot,
 //   since the tier goes on over `staging` without main, so it is never said as promotion's cause ([`Conflict`]). It stands until
 //   `staging` holds that tip of main or a later tip merges clean.
@@ -46,6 +46,9 @@ use crate::asks::Asks;
 // The `why` of an `eject` line that ejected nothing, its revert having failed, or not made because it would reach past the
 // change's own files.
 pub(super) const NO_REVERT: &str = "revert";
+
+// The cause of a red fixed on top of `staging`, nothing reverted.
+const TOO_WIDE: &str = "revert too wide, fix on top";
 
 // A conflict of main's merge into `staging`, by whether validation waits for it: validation's cause, or a part of the line by
 // itself, with the repair it waits on where one is named. Said as promotion's cause, it would tell the reader that promotion was
@@ -207,15 +210,17 @@ impl<'a> Repairs<'a> {
         if x["stuck"].is_string() || x["sources"].is_array() {
             return Some(Held::on("can't eject", "arbiter asked"));
         }
+        // a change the tripwire holds that nothing reverted: no repair is filed until the ruling
+        if x["held"].is_string() {
+            return Some(Held::on(TOO_WIDE, "arbiter asked"));
+        }
         let repair = x["duplicate_of"].as_str().or(x["repair"].as_str())?;
         let cause = match self.why(repair)?.as_str() {
             "main" => "main merge red",
             w if w == crate::tier::DEVELOP_RED => "develop red",
             w if w == l7r_queue::builder_queue::repairs::staged::WHY_HAND_INS => "hand-ins red",
             NO_REVERT => "revert failed",
-            w if w == l7r_queue::builder_queue::repairs::staged::WHY_ON_TOP => {
-                "revert too wide, fix on top"
-            }
+            w if w == l7r_queue::builder_queue::repairs::staged::WHY_ON_TOP => TOO_WIDE,
             _ => return None,
         };
         Some(Held {

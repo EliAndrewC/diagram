@@ -171,3 +171,11 @@
 - **Rejected**: the processes alone: between two checks of one search none runs, and the runner has waited 139 seconds there for a lock.
 - **Taken**: `stuck_means_idle`, both. On 2026-12-24 the line read `stuck` from 2:47 to 2:56 AM while a search ran.
 - **Reopens**: `stuck` on the line with the promotion runner at work on the red.
+
+## A red left on `staging` reads as stuck, not as run again (2026-12-26, S1252)
+
+- **Weighed**: a first attempt: an ejection told from a fix on top by the `eject` line's `why`, or by a mark on the line.
+- **Rejected**: the `why`: a change held for the round arbiter, or one `develop` holds, keeps the red's own, so the line read `rechecking`
+  with nothing taken out.
+- **Taken**: `stuck_means_idle` unchanged, the mark read; a held change names the round arbiter as what promotion waits for.
+- **Reopens**: `rechecking` on the line with no change taken off `staging` since the last snapshot.

@@ -828,7 +828,7 @@ pub(super) fn one(
             trigger,
             with,
         } => (
-            true,
+            !revert.is_empty(),
             held(t, snap, &tree, &Held {
                 sha,
                 with: resting(&with),
@@ -876,7 +876,8 @@ pub(super) fn one(
         }
     };
     // not moved: the change stands on `staging`, its revert not made
-    owe_ejected(t, snap, sha, &said, repair, (!moved).then_some(units))?;
+    let stands = (!moved).then_some(units);
+    owe_ejected(t, snap, sha, &said, (repair, e.hold.as_deref()), stands)?;
     Ok(moved)
 }
 
@@ -918,21 +919,24 @@ fn join(
 
 // The owed line of change `sha`'s ejection, `said`. A repair it filed is named by its id, and its builder started by the runner
 // at lane-dispatch=runner. `stands` holds its units where the change still stands on `staging`, its revert not made: its red tests are
-// then run on the tip first (`tip.rs`).
+// then run on the tip first (`tip.rs`). Where the tripwire holds such a change there is no repair to spare, so nothing is run, and the
+// line names the arbiter's trigger as `held`, by which the status line says what promotion waits for (`stuck.rs` of the lane crate).
 fn owe_ejected(
     t: &Tier,
     snap: &Snap,
     sha: &str,
     said: &str,
-    repair: Option<String>,
+    (repair, hold): (Option<String>, Option<&str>),
     stands: Option<&[String]>,
 ) -> Result<(), String> {
     let mut fields =
         json!({"id": snap.id, "snapshot": snap.s, "why": RED, "change": sha, "line": said});
-    if let Some(r) = repair {
+    if let Some(r) = &repair {
         fields["repair"] = json!(r);
+    } else if stands.is_some() {
+        fields["held"] = json!(hold);
     }
-    match stands {
+    match stands.filter(|_| repair.is_some()) {
         Some(units) => tip::owe(t, snap, units, &fields),
         None => crate::dispatch::builder::tier::owe(t.common, t.env, &fields).map(|_| ()),
     }
@@ -953,11 +957,12 @@ struct Held<'a> {
     d: &'a str,
 }
 
-// The tripwire's hold at the tier (`crate::tripwire`): the change is reverted with no repair, its `eject` line naming the
-// trigger. `make arbiter-ask` is run in the tier's tree with the two attempt files under the held task's own feature, and a
+// The tripwire's hold at the tier (`crate::tripwire`): the change is reverted, where it can be, with no repair, its `eject` line
+// naming the trigger. `make arbiter-ask` is run in the tier's tree with the two attempt files under the held task's own feature, and a
 // `stop` line of the snapshot (`why` `arbiter`) is written. The lane's next step reads that line (`tripwire::awaiting`) to file
-// the ruling's one repair once `make arbiter-ruled` records it. Returned are the owed line's words. The tier itself goes on,
-// since the change is out of `staging`.
+// the ruling's one repair once `make arbiter-ruled` records it. Returned are the owed line's words. The tier itself goes on
+// where the change is out of `staging`. Where its revert would have reached past its own files `revert` is empty: nothing was
+// reverted, and the words say so.
 // PROCESS: EJECTED_COMMITS_ONE_REPAIR.others_apart
 fn held(t: &Tier, snap: &Snap, tree: &Path, h: &Held) -> Result<String, String> {
     let attempt = snap.attempt.to_string_lossy();
@@ -982,15 +987,19 @@ fn held(t: &Tier, snap: &Snap, tree: &Path, h: &Held) -> Result<String, String> 
         &json!({"batch": snap.id, "id": snap.id, "why": "arbiter", "trigger": h.trigger, "spec": h.feature, "tasks": h.tasks,
                 "held": out, "attempts": files}),
     )?;
+    let done = if h.revert.is_empty() {
+        "nothing reverted: it stands on staging, to be fixed on top".to_owned()
+    } else {
+        format!("ejected from staging by the revert {}", short(h.revert))
+    };
     Ok(format!(
-        "lane: the correctness tier's snapshot {} ({}) is red in {} - {} {tasks} ({}) red again (pinned before in batch {}), ejected from staging by the revert {}, no repair filed: the round arbiter is owed {} - {asked}; once make arbiter-ruled records its ruling, make lane-start files its repair (why arbiter); develop at {}; its output {attempt}",
+        "lane: the correctness tier's snapshot {} ({}) is red in {} - {} {tasks} ({}) red again (pinned before in batch {}), {done}, no repair filed: the round arbiter is owed {} - {asked}; once make arbiter-ruled records its ruling, make lane-start files its repair (why arbiter); develop at {}; its output {attempt}",
         snap.id,
         short(snap.s),
         h.units.join(", "),
         h.feature,
         short(h.sha),
         before.join(", "),
-        short(h.revert),
         h.trigger,
         short(h.d)
     ))

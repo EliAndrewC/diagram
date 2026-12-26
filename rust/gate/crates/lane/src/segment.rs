@@ -60,6 +60,7 @@ use std::path::Path;
 
 use l7r_gate_core::Reply;
 use l7r_gate_reviews::reviews::tier_review;
+use l7r_lane::repair_type::ON_TOP;
 use l7r_queue::builder_queue;
 use serde_json::Value;
 
@@ -362,10 +363,12 @@ fn promotion_line(l: &str) -> bool {
 }
 
 // Whether `v` is an `eject` line that took a change out of `staging` for a snapshot of the correctness tier. A change that could
-// not be reverted, or was not because the revert would reach past its own files, has such a line too, but nothing was ejected.
+// not be reverted, or is fixed on top with nothing reverted ([`ON_TOP`]), has such a line too, but nothing was ejected.
+// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.stuck_means_idle
 fn tier_eject(v: &Value) -> bool {
     v["event"] == "eject"
         && v["why"] != stuck::NO_REVERT
+        && v[ON_TOP] != true
         && v["batch"].as_str().is_some_and(|b| b.starts_with("check-"))
 }
 
@@ -610,6 +613,7 @@ fn validating_since(lines: &[&str], batch: &Value) -> Option<String> {
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .collect();
     let set = |x: &Value| x["event"] == "batch" && x["tier"].is_null();
+    // a change fixed on top is held out of its batch, which runs again without it, so its line counts here
     let eject = |x: &Value| x["event"] == "eject" && x["why"] != stuck::NO_REVERT;
     entered::since(&ours, batch, set, eject).map(str::to_owned)
 }

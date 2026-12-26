@@ -60,6 +60,9 @@ pub const WHY_HAND_INS: &str = "hand-ins";
 // does, and the change's red is mended on top of `staging`'s tip, handed out there as develop's own red is. Without it a change
 // lying under a sweep of the whole code would be reverted together with thousands of files.
 pub const WHY_ON_TOP: &str = "on-top";
+
+// The mark, `true`, on the `eject` line of a change fixed on top: nothing was reverted, whatever the line's `why`.
+pub const ON_TOP: &str = "on_top";
 // The `why` of a carried batch's repair of a red that names no unit (`unnamed` in
 // `rust/gate/crates/lane_batch/src/run/eject.rs`): every change of the set is ejected into one integrate entry a feature, held
 // under its own feature as a failed push's is and read from the gate's output. The set is not halved, since a halving cannot find

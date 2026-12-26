@@ -59,7 +59,7 @@ use std::path::Path;
 
 use l7r_gate_task_base::held::REFS as DONE_REFS;
 use l7r_lane::lane_log::write;
-use l7r_lane::repair_type::{INTEGRATE, WHY_ON_TOP};
+use l7r_lane::repair_type::{INTEGRATE, ON_TOP, WHY_ON_TOP};
 use l7r_lane_facts::ref_names::TASK_BRANCHES;
 use serde_json::{json, Value};
 
@@ -719,7 +719,8 @@ fn cannot(
 
 // Files a red as a fix on top of the branch, with nothing reverted, because of `cause`: the revert would reach past its change's own
 // files, or `develop` holds the change. The one `integrate` entry has `why` [`WHY_ON_TOP`], the red's units, and as its attempt the
-// red's output with `stops`. Its repair starts at `staging`'s tip. The `eject` line has the `why` that is given.
+// red's output with `stops`. Its repair starts at `staging`'s tip. The `eject` line has the `why` that is given, and the mark
+// [`ON_TOP`]: a held change keeps the red's own `why`, by which the tripwire counts it, so the `why` cannot say that nothing was reverted.
 // PROCESS: RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead
 fn on_top(
     common: &Path,
@@ -734,7 +735,7 @@ fn on_top(
             now,
             "eject",
             &json!({"batch": e.batch, "change": e.change, "repair": null, "why": e.why, "arbiter": trigger,
-                    "attempt": e.attempt}),
+                    "attempt": e.attempt, ON_TOP: true}),
         )?;
         return Ok(Ejected::Held {
             revert: String::new(),
@@ -766,7 +767,7 @@ fn on_top(
         common,
         now,
         "eject",
-        &json!({"batch": e.batch, "change": e.change, "repair": repair, "why": why}),
+        &json!({"batch": e.batch, "change": e.change, "repair": repair, "why": why, ON_TOP: true}),
     )?;
     Ok(Ejected::Cannot { repair, stops })
 }

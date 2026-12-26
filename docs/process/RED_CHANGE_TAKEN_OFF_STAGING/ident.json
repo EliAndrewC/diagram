@@ -5,6 +5,23 @@
   "triggers": [
     {
       "kind": "looks",
+      "task": "S1252",
+      "rule": "fixed_on_top_instead",
+      "figures": {
+        "works": {
+          "by_hand": "the session: in lane.jsonl, eject lines of a check- batch with no revert, whose repair is null or its entry's why is on-top, and with no on_top mark, none since S1252 reached develop (one before it, check-3874)"
+        },
+        "unbroken": {
+          "by_hand": "the session: in lane.jsonl, stop lines of why arbiter that name a trigger an earlier one named, none (0 of 12 on 2026-12-26)",
+          "ongoing": true
+        },
+        "used": {
+          "by_hand": "the session: eject lines in lane.jsonl marked on_top, one or more"
+        }
+      }
+    },
+    {
+      "kind": "looks",
       "task": "S1964",
       "rule": "record_stays",
       "figures": {

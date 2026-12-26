@@ -42,6 +42,10 @@
       "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.since_first_entry"
     },
     {
+      "file": "rust/gate/crates/lane/src/segment.rs",
+      "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.stuck_means_idle"
+    },
+    {
       "file": "rust/gate/crates/lane/src/segment/active.rs",
       "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed"
     },
@@ -111,6 +115,7 @@
     "rust/gate/crates/lane/src/segment/tests/active.rs",
     "rust/gate/crates/lane/src/segment/tests/entered.rs",
     "rust/gate/crates/lane/src/segment/tests/format.rs",
+    "rust/gate/crates/lane/src/segment/tests/on_top.rs",
     "rust/gate/crates/lane/src/segment/tests/outside.rs",
     "rust/gate/crates/lane/src/segment/tests/outside/once.rs",
     "rust/gate/crates/lane/src/segment/tests/queued.rs",
@@ -131,6 +136,10 @@
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
       "name": "S153"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "S1252"
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
@@ -319,6 +328,10 @@
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.since_first_entry"
     },
     {
+      "file": "rust/gate/crates/lane/src/segment.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.stuck_means_idle"
+    },
+    {
       "file": "rust/gate/crates/lane/src/segment/active.rs",
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed"
     },
@@ -369,6 +382,10 @@
     {
       "file": "rust/gate/crates/lane/src/segment/tests/format.rs",
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.words_in_template"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/on_top.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.stuck_means_idle"
     },
     {
       "file": "rust/gate/crates/lane/src/segment/tests/outside.rs",
