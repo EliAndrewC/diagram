@@ -22,7 +22,7 @@ fn a_ruling_is_read_from_the_verb_s_tree_then_the_coordinator_s() {
     let dir = repo("lane-ruling");
     let top = dir.path().canonicalize().unwrap();
     let common = top.join(".git");
-    assert_eq!(roots(&common, &top.join("l7r")), [top.clone()]);
+    assert_eq!(roots(&common, &top.join("map-data")), [top.clone()]);
     let coordinator = coordinator_of(&top);
     let both = roots(&common, &top);
     assert_eq!(both, [top.clone(), coordinator.clone()]);

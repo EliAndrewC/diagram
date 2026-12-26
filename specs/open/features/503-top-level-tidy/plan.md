@@ -192,3 +192,24 @@ requirements stand in its parts.
 **Performance work?** no
 
 **Decided by a measurement?** no
+
+### T108 repair r734 (snapshot check-4182 red in rust/gate/crates/lane_base test, develop red there alone: a test stood in a folder T108 renamed)
+
+**Small change.** `ruling::tests::a_ruling_is_read_from_the_verb_s_tree_then_the_coordinator_s` asks `roots` from a folder below the test repository's top. T108 moved that repository's one file from `l7r/diagram/m.py` to `map-data/m.py` (`rust/gate/crates/core/src/ci/fixtures.rs`), so `l7r/` was no longer there, git could not start in it, and `roots` answered the folder itself. The test now stands in `map-data/`; `roots` does not change.
+
+**Aims.** (1) Right: `check-4182.log` and `check-4182-develop.log` both show the test failing at `ruling/tests.rs:25`, and it failed the same way in this tree before the edit. (2) One test is counted and one is wrong: of the five `join("l7r")` in the Rust tests, it alone rested on the shared repository having that folder; three make or link their own, and `gate_write_hooks` names it as a path in a listed process. The snapshot's second red, `cohort`, is repair r735's. (3) Naming the folder the fixture commits takes the cause away.
+
+Questions taken out: Move - this repair moves nothing; T108's own answers to the list stand in `specs/open/features/503-top-level-tidy/tasks/closed/F503.T108.md`
+
+### T108 Approach (repair r734, checklist part A)
+
+1. **Before choosing an approach.** Read `roots` (`rust/gate/crates/lane_base/src/ruling.rs`) and the shared repository's file in `rust/gate/crates/core/src/ci/fixtures.rs`, changed by b7cb15bfc2: the rename is meant, so the test's folder changes and the code does not.
+3. **Before writing a check or a test.** The test still catches what it did: `roots` answering the folder a verb stands in, not its tree's top.
+9. **Done, measured.** The failing test passes and `make builder-checks` over the crate is green.
+12. **Before any fix.** It breaks a check: the correctness tier's test of `lane_base`, seen in `check-4182.log`.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no
