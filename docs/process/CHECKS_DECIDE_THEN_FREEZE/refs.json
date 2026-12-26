@@ -126,6 +126,10 @@
       "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.silent_check_closed"
     },
     {
+      "file": "rust/guard/shared/event_log/src/own.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first"
+    },
+    {
       "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
       "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first"
     },
@@ -165,6 +169,8 @@
     "docs/process/GLYPH_CHECK_HOURLY/ident.json",
     "docs/process/GLYPH_CHECK_HOURLY/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/GUARD_MESSAGE_TERSE/ident.json",
+    "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/ident.json",
@@ -202,6 +208,8 @@
     "rust/guard/shared/check_rounds/src/checks/rounds/freeze.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds/tests/apply.rs",
+    "rust/guard/shared/event_log/src/own.rs",
+    "rust/guard/shared/event_log/src/own/tests.rs",
     "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
     "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs",
     "rust/guard/tree_rules/src/guards/checks_hooks.rs",
@@ -211,6 +219,7 @@
     "scripts/make/tasks.mk",
     "tests/hooks/test-check-bundle-hooks.sh",
     "tests/hooks/test-checks-hooks.sh",
+    "tests/hooks/test-pair-hooks.sh",
     "tests/hooks/test-record-edit-hooks.sh"
   ],
   "names": [
@@ -220,15 +229,15 @@
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "S1311"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
       "name": "S1736"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
       "name": "S1757"
-    },
-    {
-      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
-      "name": "430 T07"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
@@ -315,6 +324,10 @@
       "name": "385 T148"
     },
     {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history/01.md",
+      "name": "430 T07"
+    },
+    {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
       "name": "rust/gate/crates/plan/src/plan/task/tests"
     },
@@ -389,6 +402,10 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
       "name": "S1309"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
+      "name": "S1311"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t387-hold-writes/results.md",
@@ -507,6 +524,14 @@
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.page_frozen"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
     },
     {
       "file": "docs/process/claims-index.json",
@@ -709,6 +734,14 @@
       "rule": "CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
     },
     {
+      "file": "rust/guard/shared/event_log/src/own.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/own/tests.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
+    },
+    {
       "file": "rust/guard/tree_rules/src/guards/check_bundle_hooks.rs",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
     },
@@ -767,6 +800,10 @@
     {
       "file": "tests/hooks/test-checks-hooks.sh",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.silent_check_closed"
+    },
+    {
+      "file": "tests/hooks/test-pair-hooks.sh",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.decided_first"
     },
     {
       "file": "tests/hooks/test-record-edit-hooks.sh",

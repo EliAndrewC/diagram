@@ -13,6 +13,7 @@ use serde_json::{json, Value};
 use l7r_base::escape;
 use l7r_base::state::field;
 use l7r_check_rounds::checks::handle;
+use l7r_event_log::own;
 use l7r_hooks::protocol::{timing, Answer, Event, Guard};
 use l7r_os::log;
 use l7r_os::session::Session;
@@ -104,12 +105,9 @@ fn git_root(cwd: &str, here: &Path) -> String {
         .to_owned()
 }
 
-// What a check that names no task is told.
-const NO_TASK: &str = "it names no task it serves - name it in its description (`<feature> T<n>: ...`) or its prompt's first line";
-
 // PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first
 // DECIDE FIRST: a check waits for ITS OWN task's decisions' verdict. The task is the one its words, its builder or its page session's
-// brief name (`own.rs`), asked of the gate as `plan decided <root> <feature> <task>`. The clone's one mark names whichever task started
+// brief name (`l7r_event_log::own`), asked of the gate as `plan decided <root> <feature> <task>`. The clone's one mark names whichever task started
 // last, so it is asked only where none of these names a task. The refusal, or None; an escape is logged here.
 fn decide_first(
     event: &Event,
@@ -130,23 +128,9 @@ fn decide_first(
         return None;
     }
     let gate = tree.join("scripts/gates/l7r-gate.sh");
-    // The gate's refusal, where it refuses: code 1 with something said.
-    let refused = |args: &[&str]| {
-        let said = ask_gate(here, &gate, args, "");
-        (said.code == 1 && !said.out.trim().is_empty()).then(|| said.out.trim().to_owned())
-    };
-    // A check nothing names a task for is held by the clone's mark and told to name the task it serves: passing it would let any check
-    // skip this rule by saying nothing.
-    let said = match own::own_task(&event.input, Path::new(&root)) {
-        Some(own) => own
-            .tasks
-            .iter()
-            .find_map(|task| refused(&["plan", "decided", &root, &own.feature, task]))?,
-        None => format!(
-            "{NO_TASK}; the clone's mark holds it: {}",
-            refused(&["plan", "decided", &root])?
-        ),
-    };
+    let said = own::undecided(&event.input, Path::new(&root), |args| {
+        own::refusal(&ask_gate(here, &gate, args, ""))
+    })?;
     let named = BUNDLE_NAMED
         .find(prompt)
         .ok()
@@ -393,8 +377,6 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         std::env::var("L7R_GUARD_TREE").map_or_else(|_| here.clone(), l7r_base::kept_tree::files);
     judge(event, session, &here, &tree)
 }
-
-mod own;
 
 #[cfg(test)]
 mod tests;

@@ -139,6 +139,19 @@ for shape in "$GATE_FULL" "$(stdin_for Bash '{"command":"make done FULL=1 2>&1 |
 done
 rm -f "$G/pairing-state.json"
 check "a settlement-review alone is refused" '[ "$(rc_pretool "$REVIEW")" -eq 2 ]'
+# decide first judges a review on its own task, the mark's only where it names none (S1311)
+# Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
+# through the real gate, as the guard asks it: T2's section carries no verdict, T1 has none and owes none
+cp "$CLONE/.tooling/feature.json" "$TMP/feature.json" 2>/dev/null
+mkdir -p "$CLONE/.tooling" "$CLONE/specs/open/features/449-x"
+printf '{"feature_directory": "specs/open/features/449-x"}\n' > "$CLONE/.tooling/feature.json"
+printf -- '- [ ] T2 two\n- [ ] T1 one\n' > "$CLONE/specs/open/features/449-x/tasks.md"
+printf '# plan\n\n## T2 two\n\n- a decision\n' > "$CLONE/specs/open/features/449-x/plan.md"
+UNNAMED=$(run_pretool "$REVIEW")
+check "a review that names no task is held by the mark and told to name its task" 'grep -q "names no task it serves" <<< "$UNNAMED" && grep -q "449-x T2" <<< "$UNNAMED"'
+NAMED=$(run_pretool "$(stdin_for Agent '{"subagent_type":"settlement-review","description":"449 T1: review the map","prompt":"review the map"}')")
+check "...and one that names a decided task is not held by the mark's" '! grep -q "449-x T2" <<< "$NAMED"'
+rm -rf "$CLONE/specs" "$CLONE/.tooling/feature.json"; [ ! -f "$TMP/feature.json" ] || cp "$TMP/feature.json" "$CLONE/.tooling/feature.json"
 }
 
 case_02() {  # 3 s measured alone 2026-10-12

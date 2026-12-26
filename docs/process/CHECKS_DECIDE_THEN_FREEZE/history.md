@@ -1,10 +1,3 @@
-## 2026-10-26: a claims triage goes beside the plan review (430 T07, D7)
-
-- **Weighed**: the triage ran after the plan review only because the claims round was begun at the landing; no guard held it.
-- **Taken**: `decided_first` passes a `claims-triage` and holds `impl-drift` until the verdict.
-- **Reopens**: a triage whose answer a later change of the plan made void.
-- **Measurements**: none of its own.
-
 ## 2026-11-21: the hold reads its own text and its own tree (451 T77, T78, T80, T123)
 
 - **Weighed**: the hold refused good work. An edit that began at the next section's heading was read as inside the held one (3 of the
@@ -173,3 +166,15 @@
 - **Measurements**:
   - `measurements/results/2026-12-26T21-50-00Z/`: since 2026-12-09, 722 replies with edits ended before a sibling sent on their page; 102 of 2,335 edit a
     page their check was not sent on.
+
+## 2026-12-26: a review check is judged on its own task's decisions too (S1311)
+
+- **Weighed**: a further attempt after 449 T258, not enough because a plain bug: it mended one of the two guards. The
+  review checks of a map or sheet still asked the started-task mark, the fault left open on 2026-11-22, so one could be refused, or let
+  through, on another task's decisions.
+- **Taken**: `decided_first` reads a review check's task as it reads a record check's, by the one reader both guards now call. `F519.T99`
+  is read as a task's name beside `519 T99`.
+- **Rejected**: a second reader in the review checks' own guard, which could come to disagree with the first.
+- **Reopens**: a review check refused on a task it does not serve.
+- **Measurements**: none of its own; the guard log held one such refusal of a review check on 2026-12-26 (`make guard-log GUARD=pair
+  EVENT=blocked`).

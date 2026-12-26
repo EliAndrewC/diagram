@@ -38,7 +38,7 @@ fn refused(got: &[Answer], words: &str) -> bool {
 // The develop branch layout (`testkit::new_layout`, the registry naming the coordinator's tree) made one git reads: the
 // checkout's repository initialized and the coordinator's own git directory given its `HEAD` and `gitdir`, as `git worktree add`
 // writes them; a feature pointer at `F999` in the coordinator's tree. Answers the coordinator's tree.
-pub(super) fn coordinator_at(name: &str) -> Held<PathBuf> {
+fn coordinator_at(name: &str) -> Held<PathBuf> {
     new_layout(name, true).map(|checkout| {
         let tree = checkout.join(".worktrees/coordinator");
         // each answered from memory, so the guard's question of the tree's top starts no process

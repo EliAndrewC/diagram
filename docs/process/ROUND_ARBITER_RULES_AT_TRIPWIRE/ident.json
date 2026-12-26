@@ -171,6 +171,14 @@
   ],
   "untested_by_design": [
     {
+      "tests": "tests/hooks/test-pair-hooks.sh::a review that names no task is held by the mark and told to name its task",
+      "why": "whose decisions hold a review check, CHECKS_DECIDE_THEN_FREEZE.decided_first's (S1311); no round or ruling is what it asserts"
+    },
+    {
+      "tests": "tests/hooks/test-pair-hooks.sh::...and one that names a decided task is not held by the mark's",
+      "why": "whose decisions hold a review check, CHECKS_DECIDE_THEN_FREEZE.decided_first's (S1311); no round or ruling is what it asserts"
+    },
+    {
       "tests": "rust/gate/crates/arbiter/src/arbiter/tests.rs",
       "why": "the ruling's recording and reading (repr, quotes, the tools asked, a half-recorded failure) and the spec verdict SPEC_VERDICT_READ_ONCE reads; a_ruling_is_recorded_once_and_lifts_its_trigger and a_round_owed_with_others_is_ruled_as_a_batch assert ruling_binds, open_fixes_are_listed_until_settled fix_held - their rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
     },

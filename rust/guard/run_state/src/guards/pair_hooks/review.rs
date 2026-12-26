@@ -11,6 +11,7 @@ use fancy_regex::Regex;
 use super::{gate, reviews, state, Ctx};
 use l7r_base::escape::enough;
 use l7r_check_rounds::checks;
+use l7r_event_log::own;
 use l7r_hooks::protocol::Answer;
 
 static DECIDE_OK: LazyLock<Regex> =
@@ -240,17 +241,17 @@ fn gate_red(cx: &Ctx, atype: &str, ptext: &str, unit: &str) -> Option<Answer> {
 }
 
 // PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first
-// A check's dispatch waits for the plan's decisions to be ruled on, unless `DECIDE_OK="<reason>"` says why it need not.
+// A check's dispatch waits for ITS OWN task's decisions to be ruled on (`l7r_event_log::own`), unless `DECIDE_OK="<reason>"` says why it
+// need not.
 fn decided(cx: &Ctx, atype: &str, ptext: &str) -> Option<Answer> {
     let why = quoted(&DECIDE_OK, ptext);
     if why.split_whitespace().count() >= 2 && why.chars().count() >= 8 {
         cx.log("escaped", &why, "decide-ok");
         return None;
     }
-    let why = gate(cx, &["plan", "decided", &cx.clone.to_string_lossy()]).out;
-    if why.is_empty() {
-        return None;
-    }
+    let why = own::undecided(&cx.event.input, &cx.clone, |args| {
+        own::refusal(&gate(cx, args))
+    })?;
     let on = BUNDLE
         .find(ptext)
         .ok()

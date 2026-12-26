@@ -263,6 +263,7 @@ key	verdict	chars	guard	kind	by	over	head
 4dec25fde06e6c29	PASS	570	guard-file-hooks	refuse	message-check abbb8075fabe88f65		BLOCKED: <path> is a GUARD, not ordinary source. If the edit is
 4ded062959695416	PASS	1079	builder-confine-hooks	refuse	message-check a0260a1e975c40de1		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, its
 4ead6c46591ca696	BASELINE	221	foreground-hooks	notice	unreviewed - foreground, its refusals reworded by S96 alone, a family of 1 keys: 0 shown in its busiest 7 days, 0 characters at most, under 1 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		foreground: this filing runs as a quiet job: its failure wakes you,
+4ecb98f909241d2c	PASS	452	check-bundle-hooks	refuse	ad2a04f9da871ac19		BLOCKED: source-reader on its prompt: decide first - it names no task
 4f6f343e94594743	PASS	932	context-cap-hooks	refuse	abde8c175b2761729		BLOCKED: resuming builder N: its task TN has landed or is ticked.
 4ff255e3ef495100	BASELINE	552	no-branch-hooks	refuse	unreviewed - no-branch, its refusals reworded by S96 alone, a family of 13 keys: 80 shown in its busiest 7 days, 54,400 characters at most, under 13 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED (no-branch): deleting `staging` drops its tip N. Move it forward instead,
 5037c422e15ecab7	PASS	216	pool-idle-hooks	refuse	a60527a8eaf0bd4f0		pool-idle: a make lane-wait of this clone already runs (pid N) and
@@ -886,6 +887,7 @@ f4c2a3758dadc27a	BASELINE	195	house-style-hooks	notice	unreviewed - house-style'
 f4f5b16d1384785f	PASS	375	repo-safety-hooks	refuse	af9cd2f4b39f724fb		BLOCKED (repo-safety): `git pull` writes in <path>: the GM does all git
 f59bf215705c7eac	PASS	144	research-switch-hooks	refuse	a7d96724557e39ebb		BLOCKED: RESEARCH_OK with no reason given. Put one, two words or more,
 f5a1d4844de9b2ee	PASS	366	escalation-hooks	refuse	a0c6918ce77a0ff82		FILINGS NOT FILED: no filing runs, and the coordinator's tree holds work
+f5f82db6f28f497b	PASS	441	pair-hooks	refuse	ad2a04f9da871ac19		BLOCKED: settlement-review on its prompt: it names no task it serves, so
 f602762c26146fe8	PASS	410	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): a KIND=measurement brief orders a source edit:
 f6ab49d73ade2188	PASS	467	builder-brief-hooks	refuse	aa036e4763f6fd549		BLOCKED (builder-brief): a note under N TN's block asks its builder for
 f7dd68f8d293ee02	PASS	476	workflow-hooks	refuse	a3f4533b308fc243f		BLOCKED: an agent() call with no agentType is not measured to run

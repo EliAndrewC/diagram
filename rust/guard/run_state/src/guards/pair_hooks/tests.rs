@@ -24,7 +24,9 @@ fn gate(at: &Path, words: &[&str]) -> Said {
     let stands = |file: &str| git.join(file).is_file();
     let mark = |file: &str| std::fs::write(git.join(file), "").unwrap();
     match words {
-        ["plan", ..] => says(0, &kept("undecided")),
+        // the named task's own answer, else the mark's
+        ["plan", _, _, _, task] => says(1, &kept(&format!("undecided-{task}"))),
+        ["plan", ..] => says(1, &kept("undecided")),
         ["reviews", "checkpoint", ..] => says(0, &kept("due")),
         ["reviews", "prereq", "content-key", ..] => says(0, "ck"),
         ["reviews", "prereq", "gate-state", _, _, _, unit, ..]
@@ -212,10 +214,11 @@ fn a_review_waits_for_the_plans_decisions_unless_decide_ok_says_why() {
     f.set("undecided", "T1's decisions have no verdict")
         .set("green", "");
     let why = refusal(&f.judge());
-    assert!(why.contains("BLOCKED: settlement-review on /tmp/l7r-check/x/MANIFEST.md: T1's decisions have no verdict"), "{why}");
+    assert!(why.contains("BLOCKED: settlement-review on /tmp/l7r-check/x/MANIFEST.md: it names no task it serves"), "{why}");
+    assert!(why.contains("T1's decisions have no verdict"), "{why}");
     let bare = Fixture::new("decide-bare", "Agent", &review("no bundle named"));
     bare.set("undecided", "no verdict");
-    assert!(refusal(&bare.judge()).contains("on its prompt: no verdict"));
+    assert!(refusal(&bare.judge()).contains("started task is judged: no verdict"));
     let ok = Fixture::new(
         "decide-ok",
         "Agent",
@@ -226,6 +229,23 @@ fn a_review_waits_for_the_plans_decisions_unless_decide_ok_says_why() {
     let short = Fixture::new("decide-short", "Agent", &review(r#"DECIDE_OK="ok""#));
     short.set("undecided", "no verdict");
     assert!(refusal(&short.judge()).contains("on its prompt"));
+}
+
+// A review is judged on the task it serves, whatever task the clone's mark names.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
+#[test]
+fn a_review_is_judged_on_its_own_task_never_the_marks() {
+    let served = |tag: &str, task: &str| {
+        let f = Fixture::new(tag, "Agent", &review(&format!("900 {task}: look")));
+        f.set("undecided", "the mark's T2 waits")
+            .set("undecided-T2", "900 T2: no verdict")
+            .set("green", "");
+        f
+    };
+    let decided = served("decide-own", "T1").judge();
+    assert!(decided.is_empty(), "{decided:?}");
+    let why = refusal(&served("decide-own-held", "T2").judge());
+    assert!(why.contains("on its prompt: 900 T2: no verdict"), "{why}");
 }
 
 // Asserts REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each.

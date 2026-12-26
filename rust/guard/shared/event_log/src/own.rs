@@ -3,12 +3,13 @@
 // - its OWN WORDS: the first task id of the Agent call's `description`, else of its prompt's first line - the feature the number before
 //   it (`449 T265's claims re-check`), else the feature whose task start names it, else `.tooling/feature.json`'s;
 // - its BUILDER: the agent that dispatched it, read from its prompt's `BUILDER-BRIEF` marker, else its meta file's description, as the
-//   Stop hook reads a builder (`l7r_event_log::agents::builder_brief`, a bundle's builder every member);
+//   Stop hook reads a builder (`crate::agents::builder_brief`, a bundle's builder every member);
 // - its PAGE SESSION's brief (`L7R_PAGE_SESSION`, the `make page-session` runner's id, looked up in the clone's
 //   `page-sessions/index.txt`): the feature its `specs/open/features/<feature>/` path names, the task its first line names (`# Brief - feature 449
 //   task T197, ...`), else its file name's (`t197-g2-checks.md`).
 //
-// Where none of them says, the caller (`decide_first`) falls back to the mark and tells the check to name its task.
+// Where none of them says, [`undecided`] falls back to the mark and tells the check to name its task. The record checks' guard
+// (`check_bundle_hooks`) and the review checks' (`pair_hooks`) both ask it, so one check is judged as the other is.
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -16,29 +17,61 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
+use crate::agents::{builder_brief, page_session_brief};
+use crate::guards::event_log_hooks::{started, starts};
 use l7r_base::state::field;
-use l7r_event_log::agents::{builder_brief, page_session_brief};
-use l7r_event_log::guards::event_log_hooks::{started, starts};
 
 // The task a check serves: its feature (a number or a `specs/` directory name, as `plan decided` resolves either) and its tasks (a
 // bundle's builder names each member; they share one section).
 #[derive(Debug, PartialEq, Eq)]
-pub(super) struct Own {
-    pub feature: String,
-    pub tasks: Vec<String>,
+struct Own {
+    feature: String,
+    tasks: Vec<String>,
 }
 
 fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// A task id, and the feature number before it where one stands there; or a standalone task's id, with the word `standalone` or `task`
-// before it, since a page session's own steps are named `S1` too.
-static NAMED: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?:\b(\d{3})\s+)?\b(T\d+[a-z]?)\b|\b(?:standalone|task)\s+(S\d+)\b"));
+// A task id, and the feature number before it where one stands there (`449 T265`, `F449.T265`); or a standalone task's id, with the word
+// `standalone` or `task` before it, since a page session's own steps are named `S1` too.
+static NAMED: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"(?:\bF?(\d{3})(?:\s+|\.))?\b(T\d+[a-z]?)\b|\b(?:standalone|task)\s+(S\d+)\b")
+});
+
+// What a check that names no task is told.
+const NAME_IT: &str = "Serving another task? Name it in the description (`<feature> T<n>: ...`) or the prompt's first line.";
+
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.decided_first
+// Why the check dispatched in `input` must wait, or None: ITS OWN task's decisions, asked of the gate as `plan decided <root> <feature>
+// <task>`. `refused` is the gate's refusal of those words, where it refuses. A check nothing names a task for is held by the clone's
+// mark (`plan decided <root>`) and told to name the task it serves: passing it would let any check skip this rule by saying nothing.
+pub fn undecided(
+    input: &Value,
+    root: &Path,
+    refused: impl Fn(&[&str]) -> Option<String>,
+) -> Option<String> {
+    let at = root.to_string_lossy();
+    if let Some(own) = own_task(input, root) {
+        return own
+            .tasks
+            .iter()
+            .find_map(|task| refused(&["plan", "decided", &at, &own.feature, task]));
+    }
+    let mark = refused(&["plan", "decided", &at])?;
+    Some(format!(
+        "it names no task it serves, so the clone's started task is judged: {mark}\n{NAME_IT}"
+    ))
+}
+
+// The gate's refusal in what it `said`: code 1 with something said. A gate not built (`tool::UNBUILT`) refuses nothing.
+pub fn refusal(said: &l7r_os::tool::Said) -> Option<String> {
+    let out = said.out.trim();
+    (said.code == 1 && !out.is_empty()).then(|| out.to_owned())
+}
 
 // The task the dispatch in `input` serves, in the clone at `root`; None where nothing names one.
-pub(super) fn own_task(input: &Value, root: &Path) -> Option<Own> {
+fn own_task(input: &Value, root: &Path) -> Option<Own> {
     let ti = input.get("tool_input").unwrap_or(&Value::Null);
     let head = field(ti, "prompt").lines().next().unwrap_or_default();
     [field(ti, "description"), head]
