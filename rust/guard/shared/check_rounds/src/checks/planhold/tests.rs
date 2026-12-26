@@ -6,6 +6,7 @@ use super::{
     dispatched_tree, hold, launched, live, owes_restore, purge, refusal, restore, returned,
     snapshot, tree_key,
 };
+use crate::checks::handle::blocked_text;
 use l7r_os::testkit::{dir, memory_clone_at as clone_at};
 
 const PLAN: &str = "# plan\n\n## T01 the bath\n\nheld body of the section stands here\n\n## T02 other\n\nother text\n";
@@ -354,6 +355,8 @@ fn a_write_to_held_text_is_refused() {
         1000.0,
     );
     assert!(said.contains("a dispatch not yet launched"));
+    // no escape passes it, so the hook offers none
+    assert_eq!(blocked_text(&said), format!("BLOCKED: {said}\n"));
     let never = json!({"plan_holds": {"h": {"feature": "900-a", "task": "T01", "t": 0.0, "state": "pending"}}});
     assert_eq!(
         refusal(
@@ -899,6 +902,8 @@ fn one_call_that_changed_two_held_sections_has_both_written_back() {
     assert_eq!(std::fs::read_to_string(&plan).unwrap(), PLAN);
     let named = msg.contains("T01's section of") && msg.contains("T02's section of");
     assert!(named && msg.lines().count() == 2, "{msg}");
+    // the text is written back already, so the hook offers no escape
+    assert_eq!(blocked_text(&msg), format!("BLOCKED: {msg}\n"));
     assert_eq!(restore(&mut state, Some(&root), "later"), "");
 }
 

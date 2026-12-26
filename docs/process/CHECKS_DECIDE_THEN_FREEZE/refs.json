@@ -47,6 +47,14 @@
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.held_text_restored"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.plan_text_held"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
       "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.silent_check_closed"
     },
     {
@@ -229,6 +237,10 @@
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "S1310"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
       "name": "S1311"
     },
     {
@@ -238,6 +250,10 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
       "name": "S1757"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "449 T86"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
@@ -270,6 +286,10 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
       "name": "462 T120"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "490 T58"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
@@ -402,6 +422,10 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
       "name": "S1309"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
+      "name": "S1310"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
@@ -611,6 +635,14 @@
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.held_text_restored"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.plan_text_held"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.silent_check_closed"
     },
     {
@@ -787,7 +819,15 @@
     },
     {
       "file": "tests/hooks/test-checks-hooks.sh",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.held_text_restored"
+    },
+    {
+      "file": "tests/hooks/test-checks-hooks.sh",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.page_frozen"
+    },
+    {
+      "file": "tests/hooks/test-checks-hooks.sh",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.plan_text_held"
     },
     {
       "file": "tests/hooks/test-checks-hooks.sh",

@@ -178,3 +178,16 @@
 - **Reopens**: a review check refused on a task it does not serve.
 - **Measurements**: none of its own; the guard log held one such refusal of a review check on 2026-12-26 (`make guard-log GUARD=pair
   EVENT=blocked`).
+
+## 2026-12-26: a held section's messages offer no escape (S1310)
+
+- **Weighed**: a further attempt after 490 T58 and 519 T86, not enough because a plain bug: the first mended the reader of an escape a refusal
+  offers, and here none is read; the second found the refusal of a held section offering `FREEZE_OK`, which passes nothing there, and filed
+  it. The escape line taken off by the message's own words, against by the rule each refusal is of.
+- **Taken**: `plan_text_held` and `held_text_restored`: each message ends in words its writer and the hook share, and one that ends so is
+  given no escape line. The rules' text is unchanged; the code now does it. `silent_check_closed` needed no change: a close was in
+  the guard log since 449 T86, as `escaped/check-closed`, so the finding of 519 T86's drift run 3 was mistaken.
+- **Rejected**: a word in each message that there is no escape: `message-check` holds a message to what its reader acts on.
+- **Reopens**: a refusal that names an escape which passes nothing there.
+- **Measurements**: `make guard-log` from 2026-12-09 to 12-26: 4 of 4 refusals of a held section offered it, and 13 of 13 of a trigger
+  already ruled (`ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds`).

@@ -38,6 +38,10 @@ static WRITE: LazyLock<Regex> = LazyLock::new(|| {
         r#"open\([^)]*['"][wa]['"]|write_text|\bsed\s+(?:-\S+\s+)*-i|>\s*['"]?\S*(?:plan(?:\.md|/\S+\.md)|[ST]\d+[a-z]?\.md)|\btee\b"#,
     )
 });
+// How the refusal of a write to held text ends, and how the message of a write-back does. No escape passes either, so
+// `handle::blocked_text` knows them by it and offers none (385 T85).
+pub(crate) const HELD_END: &str = "an edit now voids its verdict; wait for it to return";
+pub(crate) const WRITTEN_BACK_END: &str = "wait for the review to return";
 // A blocks bundle's key comment, `<!-- block "<the heading as plan.md holds it>" sha256 <hex> -->`. The heading is not escaped, since a
 // reviewer copies it into `make plan-verdict` as it stands, so it is read to the digest's fixed tail, never to a quote.
 static BLOCK_KEY: LazyLock<Regex> =
@@ -519,7 +523,7 @@ fn write_back(root: &Path, h: &Value, before: &[String]) -> Option<String> {
         )
     };
     Some(format!(
-        "that call changed {} of {file} while its plan review runs (agent {}) - {what}; wait for the review to return (feature 385 T85, hour 30's fix)",
+        "that call changed {} of {file} while its plan review runs (agent {}) - {what}; {WRITTEN_BACK_END}",
         describe(h),
         text(h, "aid")
     ))
@@ -746,7 +750,7 @@ pub fn refusal(state: &Value, root: Option<&Path>, tool: &str, ti: &Value, now: 
                 format!("feature {}'s plan.md", text(h, "feature"))
             };
             return format!(
-                "the plan review of {} in {place} is running ({who}) - an edit now voids its verdict; wait for it to return (feature 385 T85)",
+                "the plan review of {} in {place} is running ({who}) - {HELD_END}",
                 describe(h)
             );
         }

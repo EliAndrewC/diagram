@@ -250,3 +250,10 @@
   briefed 3 times on 2026-12-16 for `ask:lane-551-dead-attempt`, while 477 T625, which was to make that fix, got no tree.
 - **Taken**: `work_a_fix_refuses_waits`, the fix's own task past the builder count as a repair is.
 - **Reopens**: a builder's hand-in refused for a fix that was open when it was briefed.
+
+## A second arbiter's refusal offers no escape (2026-12-26, S1310)
+
+- **Weighed**: the refusal left as it was, offering `FREEZE_OK`, which passes nothing there, in 13 of 13 from 2026-12-09 to 12-26, against
+  the line taken off.
+- **Taken**: `ruling_binds`: the line is off, its words unchanged on the card.
+- **Reopens**: a refusal under this decision that names an escape which passes nothing there.

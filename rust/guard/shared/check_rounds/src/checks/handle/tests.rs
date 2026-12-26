@@ -244,6 +244,8 @@ fn the_round_arbiter_and_budget_and_plan_holds_are_handled() {
         Some(1.0),
     );
     assert!(said.contains("already ruled"));
+    // a ruling is final: no escape passes this refusal, so the hook offers none
+    assert_eq!(blocked_text(&said), format!("BLOCKED: {said}\n"));
     std::fs::write(&bundle, "trigger: ask:other\n").unwrap();
     assert_eq!(
         handle(
@@ -530,6 +532,27 @@ fn check_closed_needs_a_reason_and_saves_what_it_closed() {
         "",
     );
     assert_eq!(code, 0);
+}
+
+// A close is in the guard log with its reason, where a later audit reads it (`make guard-log GUARD=checks`); a refused one is not.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.silent_check_closed.
+#[test]
+fn a_close_is_logged_with_its_reason() {
+    let (root, _) = setup("close-logged");
+    let log = root.join("guard-log");
+    l7r_text::env::set("GUARD_LOG_DIR", log.as_os_str());
+    let refused = close(&root, "s", "x", 1.0, "").0;
+    let _ = close(&root, "s", "its agent went silent", 1.0, "");
+    l7r_text::env::unset("GUARD_LOG_DIR");
+    assert_eq!(refused, 2);
+    let entries: Vec<_> = std::fs::read_dir(&log).unwrap().flatten().collect();
+    assert_eq!(entries.len(), 1);
+    let entry = load(&entries[0].path());
+    let said = ["guard", "event", "rule", "detail"].map(|k| entry[k].as_str().unwrap().to_owned());
+    assert_eq!(
+        said,
+        ["checks", "escaped", "check-closed", "its agent went silent"]
+    );
 }
 
 // A plan review's dispatch records the tree its call ran in, a directory inside it read as the tree's root: the one tree its hold's

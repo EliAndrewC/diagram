@@ -72,6 +72,7 @@ key	verdict	chars	guard	kind	by	over	head
 15f213efa891c8f5	PASS	424	builder-confine-hooks	refuse	message-check afdb36f81a22e88ee		BLOCKED (builder-confine): a builder reads a file over N bytes by its
 16c338a9858685f1	BASELINE	389	review-round-hooks	notice	unreviewed - review-round, its refusals reworded by S96 alone, a family of 6 keys: 127 shown in its busiest 7 days, 93,472 characters at most, under 6 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		review-round: this dispatch was rewritten into MODE N round N of feature
 16cb9bcd94f715ec	BASELINE	485	static-runs-hooks	notice	unreviewed - stood before 451 T170		TN order (feature N): your last code edit not landed (<path>, N-N-NTN:N:N.NZ)
+16dc5fa833f3b704	PASS	179	checks-hooks	refuse	a9055958e67b1dfb5		BLOCKED: that call changed TN's section of <path> while its plan review
 16ef8a3237f44c36	PASS	528	pair-hooks	refuse	a5fda6902d5b83a52		BLOCKED: a settlement-review with no green gate for this content. A gate
 17a461ac993dda3d	PASS	377	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <path> - the coordinating session's own code changes go to a
 1810d886e6d8695c	PASS	458	guard-file-hooks	refuse	ad09236f2dad77e71		BLOCKED: this edit puts a COMMAND SUBSTITUTION inside a recipe comment of
@@ -672,6 +673,7 @@ bac0532225b2a38f	PASS	404	builder-pool-hooks	refuse	message-check a11e6417614ff4
 bacbc1b8d0ccb75c	BASELINE	471	pair-hooks	refuse	unreviewed - pair, its refusals reworded by S96 alone, a family of 11 keys: 164 shown in its busiest 7 days, 114,636 characters at most, under 11 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: this settlement-review would spend its round on work that has not
 bbc570729c6330b7	PASS	366	builder-brief-hooks	refuse	a582c045033d2a95f		BLOCKED (builder-brief): this SendMessage sends N TN's brief to a builder that
 bc06c1a08c9b3c09	PASS	372	make-only-hooks	refuse	a60527a8eaf0bd4f0		BLOCKED: an engine entry point run outside make - no make target
+bc4103c5684014ca	PASS	146	record-edit-hooks	refuse	a9055958e67b1dfb5		BLOCKED: the plan review of TN's section in feature N-x's plan.md is
 bc61df0d998b33bb	PASS	302	spec-commit-hooks	refuse	afbeec54b4f66fac8		BLOCKED: this git add would stage another agent's uncommitted edits, and your
 bcac26256b29dfad	PASS	811	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: a co-author trailer addressed to 'duplicate@anthropic.com'. The co-author address is <noreply@anthropic.com>.
 bd5e552ffb2d352f	PASS	479	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: this `source-applicability` dispatch points the agent at files IN the repository.
@@ -810,6 +812,7 @@ df4fc95a06c518cf	BASELINE	416	builder-brief-hooks	refuse	unreviewed - builder-br
 df830c0276c42fb6	PASS	526	check-bundle-hooks	refuse	ac5c34ad93aacce62		BLOCKED: this `source-reader` dispatch points the agent at files IN the repository.
 e034cf298ddd968b	PASS	476	escalation-hooks	refuse	a6708cfa2cd08ad9f		AN HOUR RANGE, NO LIST OF WHAT REMAINS: your final message gives
 e03702186f2cc387	PASS	336	finished-run-hooks	notice	aac8bf188da9fe140		finished-run: `make static` finished Ns ago: no make error in its output
+e044923c6681496d	PASS	69	check-bundle-hooks	refuse	a9055958e67b1dfb5		BLOCKED: ask:done is already ruled - one ruling per trigger, binding
 e0b5fa619159d411	PASS	972	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
 e0d7b1fff5fe779c	PASS	318	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): KIND=mechanism-build is no builder's kind. Run: make builder-brief T=TN F=N
 e0ee2d7eff723738	PASS	189	workflow-hooks	refuse	message-check acc689af76ea64109		BLOCKED: check-wave unit N - a guard of its type refused it:

@@ -186,6 +186,10 @@
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
     },
     {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
+    },
+    {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
     },
@@ -276,6 +280,7 @@
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-16/citation-trials/ROUND_ARBITER_RULES_AT_TRIPWIRE.md",
@@ -428,7 +433,8 @@
     "rust/guard/shared/records/src/features/rulings/tests.rs",
     "rust/guard/shared/records/src/procedure/tests.rs",
     "scripts/make/gate.mk",
-    "scripts/make/plans.mk"
+    "scripts/make/plans.mk",
+    "tests/hooks/test-checks-hooks.sh"
   ],
   "names": [
     {
@@ -438,6 +444,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "S1029"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "S1310"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
@@ -1090,6 +1100,10 @@
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
     },
     {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
+    },
+    {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/FEATURE_CLOSES_WITH_REPORT.md",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
     },
@@ -1370,6 +1384,10 @@
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
     },
     {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
+    },
+    {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped"
     },
@@ -1456,6 +1474,10 @@
     {
       "file": "scripts/make/plans.mk",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.asked_first"
+    },
+    {
+      "file": "tests/hooks/test-checks-hooks.sh",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
     }
   ]
 }

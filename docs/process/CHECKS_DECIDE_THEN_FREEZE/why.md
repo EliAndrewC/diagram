@@ -51,15 +51,14 @@ where a round is wasted: at the dispatch, and at the edit.
   a lost return would otherwise lock the page. A live check is left alone: closing it would open the page under it. `AGENT=` closes a
   live one because a check the session stopped itself never returns; one stopped with TaskStop is closed without the command.
   `REASON=` has the same floor as `DECIDE_OK`'s reason; a shorter one is refused and closes nothing.
-- The reason is kept in the check's record in the check state and no line goes to the guard log, where the rule says a close is logged. A
-  fault, filed.
+- The reason is kept in the check's record in the check state and in the guard log, where `make guard-log GUARD=checks` lists each close
+  as `escaped/check-closed`.
 
 ## `plan_text_held`
 
 - Covers the task section or the blocks a plan review's bundle names. `make plan-verdict` refuses a verdict on text that changed under
   the review, so an edit there costs the review, 1 to 4 minutes, and is noticed only at its end. There is no escape because none would
-  save the verdict: a live review's text waits. The refusal's last line offers `FREEZE_OK` all the same, and it passes nothing here: a
-  fault, filed.
+  save the verdict: a live review's text waits. So neither the refusal nor the message of a write-back offers one.
 - An Edit is refused where its text overlaps the held text, both ends exclusive, so the next section's heading can be edited; a Write
   where it drops held text. A shell command is refused where it writes the plan and names held text. For a review under way and a
   foreground command, text the rest of the plan holds too does not count, or a template line every section shares would refuse a write

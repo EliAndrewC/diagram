@@ -33,6 +33,8 @@ fn is_check_kind(check: &str) -> bool {
 }
 
 const MANIFEST_REASON_TOKENS: [&str; 2] = ["FREEZE_OK", "ARBITER_OK"];
+// How the refusal of an arbiter's second dispatch on one trigger ends. A ruling is final, so no escape passes it (375 FR-011).
+const RULED_END: &str = "one ruling per trigger, binding";
 // The name a restored plan section is recorded under in the usage log (`usage_log`'s registry, which `check tool-signals` reads).
 const USAGE_LOG_TOOL: &str = "planhold-restore";
 
@@ -416,7 +418,7 @@ fn dispatch_call(payload: &Value, path: &Path, t: f64) -> String {
             if arbiter::ruled(r, &trig) {
                 let d = arbiter::feature_dir(r, &trig).map_or_else(String::new, |d| name_of(&d));
                 let _ = arbiter::pop_ruled(&common_dir(r), &d, &trig);
-                return format!("{trig} is already ruled - one ruling per trigger, binding (feature 375 FR-011)");
+                return format!("{trig} is already ruled - {RULED_END}");
             }
         }
         return String::new();
@@ -738,11 +740,24 @@ pub fn escape_for(msg: &str) -> &'static str {
     }
 }
 
-// The refusal as the hook's stderr writes it: `BLOCKED: <msg>` and the escape line, which a message naming its escape already goes without.
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.plan_text_held
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.held_text_restored
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds
+// Whether no escape passes the rule which refused: a held plan section, one written back, or a trigger already ruled. Each returns before
+// any escape is read, so an escape line on it would send its reader to a call refused again. Another such refusal
+// is given its ending here too.
+fn passes_nothing(msg: &str) -> bool {
+    [planhold::HELD_END, planhold::WRITTEN_BACK_END, RULED_END]
+        .iter()
+        .any(|end| msg.ends_with(end))
+}
+
+// The refusal as the hook's stderr writes it: `BLOCKED: <msg>` and the escape line, which a message naming its escape already goes
+// without, as does one no escape passes ([`passes_nothing`]).
 #[must_use]
 pub fn blocked_text(msg: &str) -> String {
     let escape = escape_for(msg);
-    if msg.contains(&format!("{escape}=")) {
+    if passes_nothing(msg) || msg.contains(&format!("{escape}=")) {
         format!("BLOCKED: {msg}\n")
     } else {
         format!("BLOCKED: {msg}\n(escape {escape}=\"<reason: 2+ words, 8+ characters>\" in the prompt or the edit)\n")

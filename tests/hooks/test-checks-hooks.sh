@@ -123,6 +123,27 @@ by r1 b2 | "$H/check-bundle-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
 by r2 b1 | "$H/check-bundle-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
 [ "$rc" = 2 ] && grep -q "reversal:/f" "$T/err" && ok "IT FIRES: the builder whose Edit put the text back is held for the ruling" || no "the reversal's own builder went through" "rc=$rc $(cat "$T/err")"
 
+# --- a refusal no escape passes offers none (S1310)
+# Asserts CHECKS_DECIDE_THEN_FREEZE.plan_text_held.
+# Asserts CHECKS_DECIDE_THEN_FREEZE.held_text_restored.
+P="$T/pclone"; git init -q "$P"; D="$P/specs/open/features/999-x"; mkdir -p "$P/.tooling" "$D"
+printf '{"feature_directory": "specs/open/features/999-x"}\n' > "$P/.tooling/feature.json"
+printf '# plan\n\n## T01 the bath\n\nheld body\n' > "$D/plan.md"
+jq -nc --argjson now "$(date +%s)" '{plan_holds: {h: {feature: "999-x", task: "T01", t: $now, state: "running", aid: "ag"}}}' > "$P/.git/plan-holds.json"
+jq -nc --arg c "$P" --arg f "$D/plan.md" '{cwd: $c, tool_name: "Edit", tool_use_id: "p1", tool_input: {file_path: $f, old_string: "held body", new_string: "new body FREEZE_OK=\"the round is over\""}}' \
+  | "$H/record-edit-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
+[ "$rc" = 2 ] && grep -q "an edit now voids its verdict" "$T/err" && ! grep -q "(escape" "$T/err" && ok "IT FIRES: a write to a plan section under review, FREEZE_OK or not, and no escape is offered" || no "the held section's refusal" "rc=$rc $(cat "$T/err")"
+printf '# plan\n\n## T01 the bath\n\nchanged body\n' > "$D/plan.md"
+jq -nc --arg c "$P" '{cwd: $c, hook_event_name: "PostToolUse", tool_name: "Bash", tool_use_id: "p1", tool_input: {command: "true"}, tool_response: {}}' \
+  | "$H/checks-hooks.sh" after >/dev/null 2>"$T/err"; rc=$?
+[ "$rc" = 2 ] && grep -q "is written back" "$T/err" && ! grep -q "(escape" "$T/err" && ok "IT FIRES: the held text is written back, and no escape is offered" || no "the write-back's message" "rc=$rc $(cat "$T/err")"
+# Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds.
+printf '{"trigger": "ask:done", "ruling": "accept"}\n' > "$D/arbiter.jsonl"
+printf 'trigger: ask:done\n' > "$T/b/arb-MANIFEST.md"
+jq -nc --arg c "$P" --arg m "$T/b/arb-MANIFEST.md" '{cwd: $c, tool_name: "Agent", tool_use_id: "p2", tool_input: {subagent_type: "round-arbiter", prompt: ("Read " + $m)}}' \
+  | "$H/check-bundle-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
+[ "$rc" = 2 ] && grep -q "is already ruled" "$T/err" && ! grep -q "(escape" "$T/err" && ok "IT FIRES: a second arbiter on a ruled trigger, and no escape is offered" || no "the ruled trigger's refusal" "rc=$rc $(cat "$T/err")"
+
 echo
 echo "checks-hooks: $PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]
