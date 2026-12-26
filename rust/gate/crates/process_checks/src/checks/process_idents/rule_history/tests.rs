@@ -93,3 +93,28 @@ fn a_rule_nobody_has_named_is_said_to_be_new_or_wrong() {
         assert!(asked(odd).stderr.starts_with("usage: make rule-history"));
     }
 }
+
+// Would catch a review's copy of the histories passed over for the tree's, which holds the entry the reviewed work wrote of itself; and
+// the notes looked for in the copy, which has none.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.own_entry_left_out.
+#[test]
+fn a_copy_of_the_histories_is_read_in_the_tree_s_place() {
+    let dir = world("rule-history-copy");
+    let copy = TempDir::new("rule-history-copied");
+    let at: &Path = &copy;
+    put(at, "docs/process/WOKEN/CLAUDE.md", "- `only_to_act`: a.\n");
+    put(
+        at,
+        "docs/process/WOKEN/history.md",
+        "## Kept (2026-12-25, RN-7)\n\n- **Taken**: `only_to_act`.\n",
+    );
+    put(
+        at,
+        "docs/process/STATUS/history.md",
+        "## Told of (2026-12-24, 524 T13)\n\n- **Weighed**: c.\n",
+    );
+    let (root, from) = (dir.display().to_string(), at.display().to_string());
+    let said = asked(&["--histories", &from, "WOKEN.only_to_act", &root]).stdout;
+    assert!(said.contains("Kept (2026-12-25, RN-7) [names the rule]"),);
+    assert!(said.contains("[shares 524 T13]") && !said.contains("Wakes that"),);
+}

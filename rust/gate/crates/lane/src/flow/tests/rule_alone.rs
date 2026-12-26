@@ -1,0 +1,61 @@
+// A PROCESS CHANGE THROUGH THE HAND-IN WITH NO PLAN REVIEW: a standalone small change that names a process rule, at review-tier `builder`.
+
+use l7r_gate_core::ci::fixtures::put;
+
+use super::standalone::{filed, hand_in_as, CLOSED, OPEN, OWN};
+use super::{handed, World, STAGING};
+
+// What a small change says of its three aims, no reviewer ruling on them.
+const AIMS: &str = "**Aims.** (1) the word was wrong in docs/process/A/CLAUDE.md (2) one word, counted there (3) mended where it stands";
+
+// Would catch: such work landed with its rule judged by nobody, and held on after a CLEAR verdict stands for it.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review.
+#[test]
+fn a_small_process_change_is_handed_in_once_its_rule_is_judged() {
+    let w = World::new("flow-standalone-rule");
+    let was = filed(&w);
+    w.review_by_builder();
+    let named = OWN.replace("kind:", "rule: changes A.one\nkind:");
+    let own = format!(
+        "{named}\n### S2 (the flow's own task)\n\n**Small change.** a word is mended.\n\n{AIMS}\n"
+    );
+    put(&w.tree, OPEN, &own);
+    put(&w.tree, "docs/process/A/CLAUDE.md", "- `one`: a.\n");
+    put(&w.tree, "scripts/x.mk", "# the word\n");
+    let done = || hand_in_as(&w, "S2: a word mended\n\nCompletes: S2");
+    let said = done();
+    assert_ne!(said.code, 0, "{}", said.stdout);
+    let why = "S2 changes our process and owes no plan review";
+    assert!(said.stderr.contains(why), "{}", said.stderr);
+    assert_eq!(w.tip(STAGING), was);
+
+    let run = |words: &[&str]| {
+        let words: Vec<String> = words.iter().map(|x| (*x).to_owned()).collect();
+        l7r_gate_plan::plan::cli(&words, &w.tree)
+    };
+    let asked = run(&["decide", "standalone", "S2"]);
+    assert_eq!(asked.code, 0, "{}{}", asked.stdout, asked.stderr);
+    let manifest = asked.stdout.split("read ").nth(1).unwrap();
+    let manifest = manifest.split(" and the").next().unwrap();
+    let text = std::fs::read_to_string(manifest).unwrap();
+    let sha = text.split("\"answers_sha256\": \"").nth(1).unwrap();
+    let found =
+        serde_json::json!([{"task": "S2", "rule": "A.one", "searched": ["word"], "attempts": []}]);
+    let ruling =
+        serde_json::json!([{"id": "Process rule", "summary": "it fits", "class": "within"}]);
+    let verdict = serde_json::json!({"answers_sha256": &sha[..64], "process_rule": found, "decisions": ruling});
+    let file = w.common.join("verdict.json");
+    std::fs::write(&file, verdict.to_string()).unwrap();
+    let file = file.display().to_string();
+    let kept = run(&[
+        "record-rule",
+        "standalone",
+        "S2",
+        &file,
+        "--as",
+        "spec-fidelity",
+    ]);
+    assert_eq!(kept.code, 0, "{}", kept.stderr);
+    handed(&done());
+    assert!(w.changed(&w.tip(STAGING)).iter().any(|p| p == CLOSED));
+}

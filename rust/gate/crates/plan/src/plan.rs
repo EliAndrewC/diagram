@@ -21,16 +21,20 @@ mod defer;
 mod elsewhere;
 mod engine_edit;
 pub mod folded;
+mod hand_fix;
 mod history;
 mod inside;
 pub use inside::{box_suffix, builds, built_inside, built_inside_box, carried, Host};
 mod lint;
 pub use lint::red_exit_unrouted;
+mod members;
 mod once;
 mod procedure;
 pub mod questions;
 mod record;
 pub mod rule;
+mod rule_first;
+pub use rule_first::alone::owed as rule_unjudged;
 pub use {
     bundle::rounds_of,
     record::{feature_task, task_ids, Accepted},
@@ -55,6 +59,7 @@ use serde_json::{json, Value};
 
 pub use history::blobs;
 use history::History;
+use members::{bundle_members, bundle_refusal};
 pub use procedure::{
     gate_in as procedure_gate_in, procedure_of, AS as PROCEDURE_ROW, HAND_IN_MARK,
 };
@@ -264,6 +269,12 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     // the run passes.
     if let Some(dir) = dir.as_ref().filter(|_| verb == "decide") {
         if let Some(name) = procedure::replacing_in(dir).tasks.get(&lead) {
+            let own = task_sections(&plan).remove(&lead).unwrap_or_default();
+            let changed = checklist::changed(&procedure::root_of(dir));
+            if rule_unjudged(dir, &lead, Some(&own), &changed).is_some() {
+                let asked = rule_first::alone::prompt(dir, out_root, &lead, &own);
+                return asked.map_or_else(|why| fail(why + "\n", 1), |text| said(text + "\n"));
+            }
             return said(format!("decide: {lead} runs procedure {name}, which replaces the plan review - no plan section and no make decide; its close-out is the session's, recorded by make procedure-close F={} T={lead} (docs/process/procedures/{name}.md)\n", words[1]));
         }
     }
@@ -354,7 +365,11 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
         }
     }
     let unasked = checklist::said(&section, &shown);
-    let prompt = if let Some(words) = &unasked {
+    let changed = checklist::changed(&top);
+    let rule_owed = |t: &&String| rule_unjudged(&dir, t, Some(&section), &changed).is_some();
+    let prompt = if let Some(task) = members.iter().find(rule_owed) {
+        rule_first::alone::prompt(&dir, out_root, task, &section)
+    } else if let Some(words) = &unasked {
         Ok(words.clone())
     } else if members.len() > 1 {
         bundle::task_prompt(&dir, out_root, &lead).map(|p| format!("{p} BUNDLE (451 T141): this one section is the plan of {shown}; judge every task in it - each of its items for each task where they differ, a finding naming the task it is about - and record its one verdict once, under {lead}: the record writes it under every task the section names."))
@@ -375,49 +390,6 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
 // kept only across a typo or a change that decides nothing ([`sections::typo_only`], `status::task_current`), so a builder who is not told
 // this edits the section after its CLEAR, or while its review runs, and owes another round or has its record refused.
 const KEPT: &str = "decide: the verdict will stand for THIS text of the section. It is kept across whitespace, re-wrapping, case, punctuation and up to 3 words respelled, none holding a digit, and across a leftover unfilled `make task-add` stub, or an unfilled line of one, removed; any other edit of the section VOIDS it and owes another round. An edit while the review runs gets its record refused. So write it all first - each figure and its label, item 9's result, each `Filed as T<n>` - dispatch once, and leave the section alone.\n";
-
-// The tasks `T=` names, split at commas and spaces, each once (the form `make land` takes too).
-fn bundle_members(words: &str) -> Vec<String> {
-    let mut out: Vec<String> = Vec::new();
-    for t in words.split([',', ' ', '\t']).filter(|t| !t.is_empty()) {
-        if !out.iter().any(|o| o == t) {
-            out.push(t.to_owned());
-        }
-    }
-    out
-}
-
-// Why `members` cannot be decided as one bundle, or None: a member whose section is not the first's - its own headings, the template `make
-// task-add` wrote, standing apart - or a `T=` that is not the list its bundle heading names.
-fn bundle_refusal(
-    members: &[String],
-    section: &str,
-    sections: &std::collections::BTreeMap<String, String>,
-    feature: &str,
-) -> Option<String> {
-    if members.len() < 2 {
-        return None;
-    }
-    let shown = members.join(", ");
-    for t in &members[1..] {
-        if sections.get(t).map(String::as_str) != Some(section) {
-            return Some(format!("{t}'s section is not the bundle's: a bundle's tasks share one section - put every task's decisions under `### {shown} (bundle)` and `### {shown} Approach (checklist part A)`, and delete {t}'s own headings (`### {t} (...)`, `### {t} Approach`), the template `make task-add` wrote"));
-        }
-    }
-    let heading = section.lines().next().unwrap_or_default();
-    let title = heading.trim_start_matches('#').trim();
-    let listed = l7r_os::plan_text::leading_tasks(title);
-    let same =
-        listed.len() == members.len() && listed.iter().all(|t| members.iter().any(|m| m == t));
-    if !same {
-        return Some(format!(
-            "the bundle's heading lists {}: make decide F={feature} T={}",
-            listed.join(", "),
-            listed.join(",")
-        ));
-    }
-    None
-}
 
 fn plan_delta(dir: &Path, out_root: &Path, env: defer::Env<'_>) -> crate::Reply {
     let plan = dir.join("plan.md");
@@ -522,6 +494,15 @@ fn record_verb(words: &[String], root: &Path) -> crate::Reply {
                     out["verdict"].as_str().unwrap_or(""),
                     words[2],
                     count(&out)
+                )
+            }),
+        "record-rule" => parse_file(&words[3])
+            .and_then(|r| rule_first::alone::record(&dir, &words[2], &r, &words[5]))
+            .map(|out| {
+                let verdict = out["verdict"].as_str().unwrap_or("");
+                format!(
+                    "plan-verdict: {verdict} recorded for the process rule of {name} {}\n",
+                    words[2]
                 )
             }),
         _ => parse_file(&words[2])
@@ -675,7 +656,7 @@ fn push_holds(root: &Path, range: &str, batch: Option<&str>) -> Vec<Value> {
 }
 
 // The usage line `answer` gives for words it does not take, the three verbs `l7r_gate_plan_procedure` answers above it among them.
-pub(super) const USAGE: &str = "usage: l7r-gate plan owed <dir> | push [range] | record | record-task | record-blocks | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | engine-edit | procedure-close <feature> <task> <format> <triage> [<ruled trigger>] | procedure-take <feature> <task> | procedure-apply <ident> <verdict>\n";
+pub(super) const USAGE: &str = "usage: l7r-gate plan owed <dir> | push [range] | record | record-task | record-rule | record-blocks | hand-fix keep <commit> <answers> | hand-fix bundle <commit> | hand-fix record <commit> <json> --as <who> | delta | archive | slim | decide | decided | section-sha | split <feature> | plan-split <feature> | section <feature> <task[,task]> [--cited] (or a heading's opening text in place of the tasks) | arbiter-accept | approach | door | engine-edit | procedure-close <feature> <task> <format> <triage> [<ruled trigger>] | procedure-take <feature> <task> | procedure-apply <ident> <verdict>\n";
 
 #[expect(
     clippy::too_many_lines,
@@ -734,7 +715,7 @@ fn answer(
         // the guard log.
         ("decide" | "section-sha", 3) => once::held(|| decide(words, root, out_root, env)),
         ("record" | "record-blocks", 5) if words[3] == "--as" => record_verb(words, root),
-        ("record-task", 6) if words[4] == "--as" => record_verb(words, root),
+        ("record-task" | "record-rule", 6) if words[4] == "--as" => record_verb(words, root),
         ("section", 3 | 4) => show::cli(words, root),
         // A request.md past the md-size bar is cut into request/ parts, whole dated sections each.
         ("request-split", 2) => {
@@ -828,7 +809,7 @@ fn answer(
             let lines = lines.concat();
             reply(lines, String::new(), i32::from(!found.is_empty()))
         }
-        _ => fail(USAGE, 2),
+        _ => hand_fix::cli(words, root, out_root).unwrap_or_else(|| fail(USAGE, 2)),
     }
 }
 

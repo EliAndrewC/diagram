@@ -455,7 +455,9 @@ fn a_standalone_task_s_review_is_asked_and_recorded_at_its_home() {
     let both = delta();
     assert!(both.stdout.contains("-blocks-S2-S3-"), "{}", both.stdout);
     let sha = run(&root, &["section-sha", "standalone", "S2"]).stdout;
-    let verdict = serde_json::json!({"section_sha256": sha.trim(), "decisions": []});
+    let found = serde_json::json!([{"task": "S2", "rule": "none: a bath of the test", "searched": ["bath"], "attempts": []}]);
+    let verdict =
+        serde_json::json!({"section_sha256": sha.trim(), "decisions": [], "process_rule": found});
     let src = write_json(&root, "v.json", &verdict);
     let verb = ["record-task", "standalone", "S2", &src];
     let recorded = run(&root, &[&verb[..], &["--as", "spec-fidelity"]].concat());

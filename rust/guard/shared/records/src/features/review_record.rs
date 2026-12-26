@@ -19,8 +19,14 @@ pub const DIR: &str = "l7r-plan-reviews";
 pub const FILE: &str = "plan-review.json";
 // The replaced entries, by map and key, each a list.
 pub const EARLIER: &str = "earlier";
+// The map of the process rules judged of tasks that no plan review reads.
+pub const RULES: &str = "process_rules";
 // The maps written key by key, and the field an entry of each keeps its text's digest in.
-pub const KEYED: [(&str, &str); 2] = [("blocks", "sha256"), ("tasks", "section_sha256")];
+pub const KEYED: [(&str, &str); 3] = [
+    ("blocks", "sha256"),
+    ("tasks", "section_sha256"),
+    (RULES, "answers_sha256"),
+];
 // The log of rounds, each row kept.
 const ROWS: &str = "block_reviews";
 // The fields of a round that say which review wrote it, by its agent's id, and which text it judged, one digest of its blocks.
@@ -98,7 +104,7 @@ fn object(v: &Value, key: &str) -> Map<String, Value> {
         .unwrap_or_default()
 }
 
-// `stands` with each change from `was` to `now` made in it: the two maps by key, the rounds by row, any other field whole.
+// `stands` with each change from `was` to `now` made in it: the maps of [`KEYED`] by key, the rounds by row, any other field whole.
 fn changed(stands: &mut Value, was: &Value, now: &Value) {
     let of = |v: &Value| v.as_object().cloned().unwrap_or_default();
     let (before, after) = (of(was), of(now));

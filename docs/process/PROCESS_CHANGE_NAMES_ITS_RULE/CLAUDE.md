@@ -17,17 +17,34 @@ A process change is any change to how our process behaves or what it asks: a rul
 - `earlier_attempts_printed`: `make rule-history RULE=<IDENT>.<rule> [FILES="<paths>"]` prints the heading and `Reopens` line of each
   history entry to look at, newest first. To read first: those that name the rule, and those of any decision whose heading shares a reviewer
   note or a task with the heading of one of them, a note counting the tasks its own text names. Near: the decision's others, and those that name a rule the files
-  cite. A plan review's bundle holds the same for each rule its tasks change or add, to be read last.
+  cite. A plan review's bundle holds the same for each rule its tasks name, in the file opened last.
 - `block_asked`: a tooling task's file carries six questions, written there by `make task-add` from `docs/process/tooling-checklist.md`: the
   rule; whether this is a further attempt; why each earlier one was not enough and what mends that; three figures; whether the first
   could look good while the trouble goes on; which would mean damage that goes on. "No rule" and why ends them. On trial until
-  529 T05: nothing refuses work that leaves them unanswered, and no reviewer is asked to judge them.
+  529 T05: nothing refuses work that leaves them unanswered. What is answered, the plan's reviewer judges.
+- `reviewer_finds_the_rule_first`: the bundle of a tooling task, or of any that names a rule, takes the rule and the answers out of its files
+  and holds them in `open-last.md`, with the rule's card and its earlier attempts. The reviewer finds the rule that fits, runs its history
+  and searches the histories in its own words, writes that down, and only then opens that file and rules by `criteria.md`.
+- `histories_open_to_the_reviewer`: for that search, and nothing else, the decisions' cards and histories and `make rule-history` are open to a
+  reviewer who otherwise reads the bundle alone. The task's own file and `plan.md` stay closed.
+- `own_entry_left_out`: where the tree holds the history entry that the judged change wrote of itself, the search is of a copy in the bundle
+  with that entry left out and nothing else (`make rule-history HISTORIES=`).
+- `judged_without_a_plan_review`: a process change whose procedure, filing checklist, wording-only line or small-change line lets it skip the
+  plan review has its process rule judged alone: `make decide` prints the dispatch, and the hand-in and the tick refuse the work until the
+  verdict is CLEAR. It is one that names a rule, or that changes a card, a checklist, a question list or an agent's file.
 - `hand_fix_asked_too`: a fix made by hand answers the same six, as the tenth question of `docs/process/hand-edit-checklist.md`. On trial
   as they are.
+- `hand_fix_answers_kept`: `make hand-fix COMMIT=<commit> ANSWERS=<file>` keeps the answers to that page by the commit, in
+  `l7r-hand-fixes/` of the git common directory. `DO=bundle` prints the dispatch that judges the landed fix's rule, and the verdict is kept
+  beside the answers.
 - `example_shown_twice`: that page shows one real case, S1509, by what it answered at first beside what it should have.
 
-**Refused**, by `make task-add`:
+**Refused**, by `make task-add`, `make plan-verdict` and `make hand-fix`:
 
 - `rule_on_a_card`: `serves` or `changes` with a rule that stands on no card, `adds` with one that stands already, and words of none of
   these forms. Instead: the rule that fits, found by `docs/process/placement-checklist.md`, or `adds`. No escape: `none: <why>` is there
   for work that has no rule.
+- `verdict_shows_the_search`: a verdict on such a task that does not say which rule the reviewer found, the words it searched for and the
+  attempts it found, `[]` for none. Instead: search, then add the field the refusal prints. No escape: it is a minute's work.
+- `hand_fix_answered_whole`: answers to the hand-edit checklist with one left out, or with a rule on no card. Instead: answer it; work that
+  bears on no rule says `10.1 no rule: <why>`, and owes the other five of the tenth no answer.

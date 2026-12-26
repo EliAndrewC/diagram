@@ -58,3 +58,20 @@
   - `2026-12-26T06-51-51Z` - what `make rule-history` prints for `COORDINATOR_KEPT_AWAKE.woken_only_to_act`, and the task files that name a rule.
 - **Reopens**: a further attempt at a rule whose earlier attempts `make rule-history` did not print, or a rule changed while its task waited
   that the brief did not tell.
+
+## The reviewer finds the rule before it reads the answer (2026-12-26, 529 T03)
+
+- **Weighed**: the reviewer given the rule and its history to read last (529 T12), or the rule hidden until it has searched.
+- **Taken**: `reviewer_finds_the_rule_first`, `verdict_shows_the_search`: a file "to be read last" that names the rule on its first line, beside
+  a task line that names it too, leaves nothing to find. A verdict without the search is refused, so that one left out shows.
+- **Weighed**: a rule cited in the section's own prose, taken out too, or left. **Taken**: left: only the field and a rule after `serves`,
+  `changes` or `adds` are hidden, since a section with its sources cut cannot be judged.
+- **Taken**: `histories_open_to_the_reviewer`, the one exception, and `own_entry_left_out`: a builder writes its entry with its code, so most
+  reviews meet it. The copy is made only where such an entry stands.
+- **Weighed**: `earlier_attempts_printed` for a rule only served. **Taken**: printed too, which reverses 529 T12: the reviewer compares the rule
+  it found with the one named, whichever way it is named.
+- **Weighed**: every task that skips the plan review judged, or those that name a rule. **Taken**: `judged_without_a_plan_review`: those, and any
+  that changes what the process asks whatever it says; an agent run for each measurement that changes nothing would cost more than it finds.
+- **Taken**: `hand_fix_answers_kept` and `hand_fix_answered_whole`: the answers were read by nobody after the filing. The fix is judged after it
+  lands, by 529 T07's run.
+- **Reopens**: 529 T04 showing a reviewer that calls a known repeat a first attempt, or one that takes its rule from the section's prose.

@@ -15,6 +15,7 @@ use fancy_regex::{Captures, Regex};
 use serde_json::{json, Map, Value};
 
 use super::history::History;
+use super::rule_first;
 use super::sections::{block_digest, blocks, digest, re, task_sections};
 use super::status::{reviewed_blocks, text_of, REMOVED};
 
@@ -528,15 +529,17 @@ pub(super) fn build(
     let mut texts = bodies.clone();
     texts.extend(lines.as_deref());
     let others = other_requests::other_requests(spec_dir, &texts);
-    let tried = lines
-        .as_deref()
-        .and_then(|l| rule_history::rule_history(Path::new(&tree_of(spec_dir)), l));
-    let tried_named = tried.map_or("", |text| {
-        write("rule-history.md", text);
-        TRIED
-    });
+    let judged = judged(spec_dir, under);
+    let first = |text: &str| {
+        if judged.is_empty() {
+            (text.to_owned(), String::new())
+        } else {
+            let (kept, taken) = rule_first::split(text);
+            (rule_first::hidden(&kept), taken)
+        }
+    };
     let lines_named = lines.map_or("", |text| {
-        write("task-lines.md", text);
+        write("task-lines.md", first(&text).0);
         "`task-lines.md` each reviewed task's line of tasks.md - the session's build of the GM's words, not his words verbatim\n(474 T16); "
     });
     let others_named: String = others
@@ -559,7 +562,7 @@ pub(super) fn build(
         whole.insert_str(0, ALONE);
     }
     let (req, left) = trimmed_request(&whole, answered(&ours, &specs));
-    write("request.md", req);
+    write("request.md", first(&req).0);
     let shown = if left.is_empty() {
         "(none - the whole request is in request.md)\n".to_owned()
     } else {
@@ -574,7 +577,7 @@ pub(super) fn build(
             .map(|(k, b)| {
                 // The key as plan.md holds it, since the reviewer copies it into `make plan-verdict BLOCKS=1`: JSON-escaped, a heading's
                 // `"` would read `\"` and the record be refused. The plan hold's reader anchors on the digest's tail.
-                let shown = super::questions::shown(&top, b);
+                let shown = super::questions::shown(&top, &first(b).0);
                 format!(
                     "<!-- block \"{k}\" sha256 {} -->\n{shown}\n",
                     block_digest(b)
@@ -582,8 +585,31 @@ pub(super) fn build(
             })
             .collect(),
     );
-    write("earlier.md", earlier_md(earlier));
-    let but = but_named(&bodies);
+    let (before, was): (Vec<_>, Vec<String>) = earlier
+        .iter()
+        .map(|(k, t, v)| {
+            let (kept, taken) = first(t);
+            ((k.clone(), kept, v.clone()), taken)
+        })
+        .unzip();
+    write("earlier.md", earlier_md(&before));
+    let but = but_named(&bodies, &judged);
+    let order = if judged.is_empty() {
+        String::new()
+    } else {
+        let said: String = under.iter().map(|(_, b)| first(b).1).collect();
+        let marks = rule_first::marked(&bodies.join("\n"));
+        let tree = tree_of(spec_dir);
+        let subject = rule_first::bundle::Subject {
+            tree: Path::new(&tree),
+            tasks: &judged,
+            answers: super::questions::shown(&top, &said),
+            marks,
+            earlier: was.concat(),
+            own: rule_first::cut::Own::of_tasks(Path::new(&tree), &number_of(spec_dir), &judged),
+        };
+        rule_first::bundle::write(&out, &subject)
+    };
     // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
     let answers = match super::small::held(&top, "") {
         Some(small) => {
@@ -593,12 +619,9 @@ pub(super) fn build(
         None => format!("{AIMED}{}", if but.is_empty() { "" } else { ANSWERS }),
     };
     let manifest = out.join("MANIFEST.md");
-    let _ = std::fs::write(&manifest, format!("# Plan review bundle - {feature}, {name}\n\nA MODE 4 plan review of the blocks in `blocks.md` and nothing else of the plan (feature 375 amendment 11). Read the files beside\nthis MANIFEST and nothing in the repository{but}: `request.md` is the GM's words verbatim - the original request and every amendment\nfrom the one these blocks answer on, the earlier ones indexed in `request-index.md`; `spec-cited.md` holds every requirement,\ndecision and `m:` measurement the blocks name, in full; `rulings.md` the round arbiter's ruling, why, what and tooling fix, verbatim, for every `ask:`\nruling the blocks cite; {lines_named}{tried_named}{others_named}`spec-index.md` every other requirement's first sentence on one line, a long one cut and marked `[...]` - grep it for one the blocks\nshould have named; `earlier.md` what a changed block said when last judged, and the verdict it got.\n\n{answers}Built from the tree `{tree}`: record the verdict there, by the command below (451 T257).\n\nFind each decision in the blocks, class it `within` or `narrowing`, and rule on each narrowing (LEGITIMATE / NOT LEGITIMATE).\n\n{how}\n", tree = tree_of(spec_dir)));
+    let _ = std::fs::write(&manifest, format!("# Plan review bundle - {feature}, {name}\n\nA MODE 4 plan review of the blocks in `blocks.md` and nothing else of the plan (feature 375 amendment 11). Read the files beside\nthis MANIFEST and nothing in the repository{but}: `request.md` is the GM's words verbatim - the original request and every amendment\nfrom the one these blocks answer on, the earlier ones indexed in `request-index.md`; `spec-cited.md` holds every requirement,\ndecision and `m:` measurement the blocks name, in full; `rulings.md` the round arbiter's ruling, why, what and tooling fix, verbatim, for every `ask:`\nruling the blocks cite; {lines_named}{others_named}`spec-index.md` every other requirement's first sentence on one line, a long one cut and marked `[...]` - grep it for one the blocks\nshould have named; `earlier.md` what a changed block said when last judged, and the verdict it got.\n\n{order}{answers}Built from the tree `{tree}`: record the verdict there, by the command below (451 T257).\n\nFind each decision in the blocks, class it `within` or `narrowing`, and rule on each narrowing (LEGITIMATE / NOT LEGITIMATE).\n\n{how}\n", tree = tree_of(spec_dir)));
     Ok(manifest)
 }
-
-// How a bundle's MANIFEST names its `rule-history.md`.
-const TRIED: &str = "`rule-history.md` what was tried before at each rule a task changes or adds, to be read last, against\nwhat the section says of earlier attempts: one it leaves out is a decision to rule on (529 T12); ";
 
 // What a bundle's MANIFEST asks of the reviewer of every block, whether or not its task was filed with the aim's questions.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first
@@ -615,14 +638,31 @@ fn small_asked(lines: usize) -> String {
     format!("A SMALL CHANGE, {lines} code line(s): `change.diff` is the whole of it, tests and documents with it. Its section owes only what changed and\nwhy: no answers to question lists, no labels on figures, no approach checklist, so block for none of these. Rule on the three aims yourself,\nfrom the task's line, the section and the diff, and on whether the diff does what the line asks and the section says.\n\n")
 }
 
-// What a reviewer may read in the repository beside the bundle of `bodies`: what the answers of a question list name, and "" where they hold
-// none.
-fn but_named(bodies: &[&str]) -> &'static str {
-    if bodies.iter().any(|b| super::questions::held(b)) {
-        " but what an answer names"
-    } else {
-        ""
+// What a reviewer may read in the repository beside the bundle of `bodies`: what the answers of a question list name, and, where it finds
+// the process rule of `judged` for itself, the decisions' cards and histories. "" where they hold neither.
+fn but_named(bodies: &[&str], judged: &[(String, String)]) -> &'static str {
+    let answers = bodies.iter().any(|b| super::questions::held(b));
+    match (answers, judged.is_empty()) {
+        (true, true) => " but what an answer names",
+        (true, false) => {
+            " but what an answer names and the process rules' histories, as its MANIFEST says"
+        }
+        (false, false) => " but the process rules' histories, as its MANIFEST says",
+        (false, true) => "",
     }
+}
+
+// How the block of `make decide`'s bundle is named, its task after it.
+const SECTION_OF: &str = "the section of ";
+
+// The tasks of the blocks `under` whose process rule is judged, each with its line.
+fn judged(spec_dir: &Path, under: &[(String, String)]) -> Vec<(String, String)> {
+    let boxes = super::once::text(&spec_dir.join("tasks.md"));
+    let headings = under
+        .iter()
+        .flat_map(|(k, b)| [k.strip_prefix(SECTION_OF), b.lines().next()])
+        .flatten();
+    rule_first::tasks(&boxes, headings)
 }
 
 // The tree a bundle is built from: the spec directory's, absolute, where the reviewed text is and where its verdict records.
@@ -651,6 +691,17 @@ fn number_of(spec_dir: &Path) -> String {
 
 // `make decide`'s dispatch on the bundle of one task's section.
 pub(super) fn task_prompt(spec_dir: &Path, out_root: &Path, task: &str) -> Result<String, String> {
+    prompt_of(spec_dir, out_root, task, None)
+}
+
+// [`task_prompt`], or, with `alone`, the dispatch that judges the process rule of a task that owes no plan review, and nothing else: what
+// its MANIFEST says in place of how a plan review is recorded.
+pub(super) fn prompt_of(
+    spec_dir: &Path,
+    out_root: &Path,
+    task: &str,
+    alone: Option<&str>,
+) -> Result<String, String> {
     let plan = spec_dir.join("plan.md");
     let section = task_sections(&read(&plan)).remove(task).unwrap_or_default();
     let review = review_of(spec_dir);
@@ -664,6 +715,7 @@ pub(super) fn task_prompt(spec_dir: &Path, out_root: &Path, task: &str) -> Resul
         .and_then(|s| History::new(&plan, "HEAD").section(task, s));
     let n = number_of(spec_dir);
     let how = format!("Record it: the JSON is `{{\"section_sha256\": \"{}\", \"decisions\": [...]}}`, written under /tmp, then `make -C {} plan-verdict F={n} TASK={task} FILE=<it> AS=spec-fidelity`.", digest(section.as_bytes()), tree_of(spec_dir));
+    let how = alone.map_or(how, str::to_owned);
     let earlier: Vec<(String, String, String)> = was
         .into_iter()
         .map(|t| {
@@ -677,17 +729,16 @@ pub(super) fn task_prompt(spec_dir: &Path, out_root: &Path, task: &str) -> Resul
     // The tree is hashed into the name: a task can be started in a pool tree and the clone both, and a second `make decide` would otherwise
     // rewrite the first's bundle under the first's reviewer. The shape, `plan-<feature>-<task>-<8 hex>`, is the one the plan hold matches.
     let name = format!("{task}-{}", &digest(tree_of(spec_dir).as_bytes())[..8]);
-    let manifest = build(
-        spec_dir,
-        out_root,
-        &name,
-        &[(format!("the section of {task}"), section.clone())],
-        &earlier,
-        &how,
-    )?;
+    let under = [(format!("{SECTION_OF}{task}"), section.clone())];
+    let manifest = build(spec_dir, out_root, &name, &under, &earlier, &how)?;
     rounds::name_rounds(&manifest, &review, &[task.to_owned()]);
     let feature = spec_dir.file_name().unwrap_or_default().to_string_lossy();
-    Ok(format!("MODE 4: PLAN REVIEW of one task's section - feature {feature}, task {task} (a decision preflight, feature 375 FR-003a), on its bundle: read {} and the files beside it, and nothing in the repository{}.", manifest.display(), but_named(&[&section])))
+    let what = if alone.is_some() {
+        "its process rule alone, 529 FR-010"
+    } else {
+        "a decision preflight, feature 375 FR-003a"
+    };
+    Ok(format!("MODE 4: PLAN REVIEW of one task's section - feature {feature}, task {task} ({what}), on its bundle: read {} and the files beside it, and nothing in the repository{}.", manifest.display(), but_named(&[&section], &judged(spec_dir, &under))))
 }
 
 // `make plan-delta`'s dispatch on the bundle of the plan's changed blocks.
@@ -766,13 +817,15 @@ pub(super) fn delta_prompt(
     let manifest = build(spec_dir, out_root, &name, &under, &kept, &how)?;
     rounds::name_rounds(&manifest, &review_of(spec_dir), &listed);
     let feature = spec_dir.file_name().unwrap_or_default().to_string_lossy();
-    Ok(format!("MODE 4: PLAN REVIEW of {} changed block(s) of feature {feature}'s plan (feature 375 FR-043), on their bundle: read {} and the files beside it, and nothing in the repository{}.", under.len() + removed.len(), manifest.display(), but_named(&under.iter().map(|(_, b)| b.as_str()).collect::<Vec<_>>())))
+    let bodies: Vec<&str> = under.iter().map(|(_, b)| b.as_str()).collect();
+    let but = but_named(&bodies, &judged(spec_dir, &under));
+    Ok(format!("MODE 4: PLAN REVIEW of {} changed block(s) of feature {feature}'s plan (feature 375 FR-043), on their bundle: read {} and the files beside it, and nothing in the repository{}.", under.len() + removed.len(), manifest.display(), but))
 }
 
 mod cited;
 mod other_requests;
 mod rounds;
-mod rule_history;
+pub(super) mod rule_history;
 pub use rounds::rounds_of;
 mod rulings;
 mod section;

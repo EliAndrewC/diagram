@@ -226,7 +226,7 @@ pub(super) fn without_filed(plan: &str, task: &str) -> String {
 }
 
 // The paths the tree `root` changes against its HEAD, tracked and untracked: a builder's whole work, which it never commits.
-fn changed(root: &Path) -> Vec<String> {
+pub(super) fn changed(root: &Path) -> Vec<String> {
     let diff = l7r_gate_core::plan::git_line(root, &["diff", "--name-only", "HEAD"]);
     let mut paths: Vec<String> = diff.lines().map(str::to_owned).collect();
     paths.extend(l7r_base::untracked::under(root, &[]));

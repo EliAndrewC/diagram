@@ -1,0 +1,215 @@
+// THE ANSWERS OF A FIX MADE BY HAND. Such a fix has no task and no plan section, so its answers to `docs/process/hand-edit-checklist.md`
+// were read by nobody once it was filed. `make hand-fix COMMIT=<commit> ANSWERS=<file>` checks that each question is answered and keeps
+// the answers in the git common directory, by the commit. There the process rule can be judged as any other change's is, once the fix has
+// landed: `make hand-fix COMMIT= DO=bundle` prints the dispatch and `make plan-verdict HANDFIX=<commit>` records the verdict beside them.
+//
+// THE FORM: each answer opens its line with its number, `1.` to `9.` and, for the six questions on a process change, `10.1` to `10.6`; a
+// line that opens with no number goes on with the answer before it. `10.1` is written as a task's `rule` field is (`rule.rs`), and
+// `none: <why>` there leaves the other five out.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_answers_kept
+
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+
+use l7r_gate_core::plan::{git_line, pretty};
+use serde_json::{json, Value};
+
+use super::record::{Stop, REVIEWER};
+use super::rule::{self, Said, Way};
+use super::rule_first::alone::ruled;
+use super::rule_first::bundle::{write, Subject};
+use super::rule_first::cut::Own;
+use super::rule_first::{findings, hidden, FOUND};
+
+// Where they are kept, under the git common directory.
+const DIR: &str = "l7r-hand-fixes";
+// The questions of the page, the last of which is the six on a process change.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_answered_whole
+const PLAIN: std::ops::RangeInclusive<usize> = 1..=9;
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_answered_whole
+const CHANGE: std::ops::RangeInclusive<usize> = 2..=6;
+const RULE: &str = "10.1";
+
+fn refused<T>(why: impl Into<String>) -> Result<T, Stop> {
+    Err(Stop::Refused(why.into()))
+}
+
+// The number of a question that `line` opens with, `3.` or `10.2`, and the words after it.
+fn numbered(line: &str) -> Option<(String, &str)> {
+    let (first, rest) = line.split_once(char::is_whitespace)?;
+    let number = first.strip_suffix('.').unwrap_or(first);
+    let plain = PLAIN
+        .map(|n| n.to_string())
+        .any(|n| first == format!("{n}."));
+    let change = number == RULE || CHANGE.map(|n| format!("10.{n}")).any(|n| number == n);
+    (plain || change).then(|| (number.to_owned(), rest.trim()))
+}
+
+// The answers of `text`, each by its number.
+fn answers(text: &str) -> Vec<(String, String)> {
+    let mut out: Vec<(String, String)> = Vec::new();
+    for line in text.lines() {
+        if let Some((number, words)) = numbered(line) {
+            out.push((number, words.to_owned()));
+        } else if let Some((_, words)) = out.last_mut() {
+            *words = format!("{words} {}", line.trim()).trim().to_owned();
+        }
+    }
+    out
+}
+
+// The rule the answers name, written as a task's field is, or everything wrong with them.
+fn checked(root: &Path, text: &str) -> Result<String, String> {
+    let all = answers(text);
+    let of = |n: &str| all.iter().find(|(m, _)| m == n).map(|(_, a)| a.as_str());
+    let rule = of(RULE).unwrap_or_default();
+    // the page's own words for work that bears on no rule
+    let rule = rule
+        .strip_prefix("no rule")
+        .map_or_else(|| rule.to_owned(), |why| format!("none{why}"));
+    let said = rule::read(&rule);
+    let mut asked: Vec<String> = PLAIN.map(|n| n.to_string()).collect();
+    if !matches!(said, Ok(Said::None(_))) {
+        asked.extend(CHANGE.map(|n| format!("10.{n}")));
+    }
+    let mut wrong: Vec<String> = asked
+        .iter()
+        .filter(|n| !of(n).is_some_and(l7r_base::escape::enough))
+        .map(|n| format!("{n} is not answered"))
+        .collect();
+    let of_rule = |why: String| format!("{RULE}, its rule: {why}");
+    match &said {
+        Err(why) => wrong.push(of_rule(why.clone())),
+        Ok(Said::Unsettled) => wrong.push(of_rule("`unsettled` is a program's word".to_owned())),
+        // the fix has landed, so a rule it adds stands on its card already
+        Ok(Said::Rules(named)) => {
+            let old: Vec<_> = named
+                .iter()
+                .filter(|n| n.way != Way::Adds)
+                .cloned()
+                .collect();
+            wrong.extend(rule::unknown(root, &Said::Rules(old)).map(of_rule));
+        }
+        Ok(Said::None(_)) => {}
+    }
+    if wrong.is_empty() {
+        Ok(rule)
+    } else {
+        Err(wrong.join("; "))
+    }
+}
+
+// `commit` as its whole id.
+fn whole(root: &Path, commit: &str) -> Result<String, Stop> {
+    let name = format!("{commit}^{{commit}}");
+    let id = git_line(root, &["rev-parse", "--verify", "--quiet", &name]);
+    // a name that opens with a dash would be read as an option
+    if id.is_empty() || commit.starts_with('-') {
+        return refused(format!("`{commit}` names no commit here"));
+    }
+    Ok(id)
+}
+
+// The file of the commit `id`.
+fn kept_at(root: &Path, id: &str) -> PathBuf {
+    let common = l7r_text::layout::common_dir(root).unwrap_or_else(|| root.to_path_buf());
+    common.join(DIR).join(format!("{id}.json"))
+}
+
+fn put(path: &Path, row: &Value) -> Result<(), Stop> {
+    let _ = std::fs::create_dir_all(path.parent().unwrap_or(path));
+    std::fs::write(path, pretty(row)).map_err(|e| Stop::Refused(format!("{}: {e}", path.display())))
+}
+
+fn kept(root: &Path, id: &str) -> Result<Value, Stop> {
+    let text = std::fs::read_to_string(kept_at(root, id)).unwrap_or_default();
+    serde_json::from_str(&text).or_else(|_| {
+        refused(format!(
+            "no answers of {id} are kept: make hand-fix COMMIT={id} ANSWERS=<file>"
+        ))
+    })
+}
+
+// Keep the answers `text` of the fix `commit`. Kept again, they take the place of the first and of the verdict on them.
+fn keep(root: &Path, commit: &str, text: &str) -> Result<String, Stop> {
+    let id = whole(root, commit)?;
+    let rule = checked(root, text).or_else(|why| {
+        refused(format!("{why}. Each answer opens its line with its number, `1.` to `9.` and `10.1` to `10.6` (docs/process/hand-edit-checklist.md); `10.1` is {}", rule::FORM))
+    })?;
+    let subject = git_line(root, &["show", "-s", "--format=%s", &id]);
+    let row = json!({"commit": id, "subject": subject, "kept": super::now_utc(), "rule": rule, "answers": text});
+    put(&kept_at(root, &id), &row)?;
+    Ok(format!(
+        "hand-fix: the answers of {} are kept, its rule `{rule}`\n",
+        &id[..12]
+    ))
+}
+
+// The fix as the bundle's writers read a task: its short id, and a line that carries its rule.
+fn as_task(row: &Value) -> (String, String) {
+    let of = |key: &str| row[key].as_str().unwrap_or_default();
+    let id: String = of("commit").chars().take(12).collect();
+    (id, format!("{} [rule: {}]", of("subject"), of("rule")))
+}
+
+// Write the bundle of the fix `commit` and return its dispatch.
+fn bundle(root: &Path, out_root: &Path, commit: &str) -> Result<String, Stop> {
+    let id = whole(root, commit)?;
+    let row = kept(root, &id)?;
+    let task = as_task(&row);
+    let out = out_root.join(format!("hand-fix-{}", task.0));
+    let _ = std::fs::remove_dir_all(&out);
+    let _ = std::fs::create_dir_all(&out);
+    let said = git_line(root, &["show", "-s", "--format=%B", &id]);
+    let files = git_line(root, &["show", "--format=", "--name-only", &id]);
+    let shown = format!("{said}\n\n{files}");
+    let _ = std::fs::write(out.join("change.md"), hidden(&shown) + "\n");
+    let diff = git_line(root, &["show", "--format=", &id]);
+    let _ = std::fs::write(out.join("change.diff"), diff + "\n");
+    let tree = std::path::absolute(root).unwrap_or_else(|_| root.to_path_buf());
+    let subject = Subject {
+        tree: &tree,
+        tasks: &[task],
+        answers: row["answers"].as_str().unwrap_or_default().to_owned() + "\n",
+        marks: BTreeSet::new(),
+        earlier: String::new(),
+        own: Own::of_commit(root, &id),
+    };
+    let order = write(&out, &subject);
+    let manifest = out.join("MANIFEST.md");
+    let _ = std::fs::write(&manifest, format!("# The process rule of a fix made by hand - {id}\n\nA fix made by hand has landed with no plan review. Judge its process rule and nothing else. `change.md` is its message and the files it\nchanged, `change.diff` the change itself. Read these and nothing in the repository but what step 2 opens.\n\n{order}Record it: the JSON is `{{\"decisions\": [...], \"{FOUND}\": [...]}}`, written under /tmp, then `make -C {} plan-verdict HANDFIX={id} FILE=<it> AS={REVIEWER}`.\n", tree.display()));
+    Ok(format!("MODE 4: PLAN REVIEW of a fix made by hand, commit {id} (its process rule alone, 529 FR-010), on its bundle: read {} and the files beside it, and nothing in the repository but the process rules' histories, as its MANIFEST says.\n", manifest.display()))
+}
+
+// The verdict `review` on the fix `commit`, kept beside its answers.
+fn record(root: &Path, commit: &str, review: &Value, declared: &str) -> Result<String, Stop> {
+    let (decisions, verdict) = ruled(review, declared)?;
+    let id = whole(root, commit)?;
+    let mut row = kept(root, &id)?;
+    let found = findings(root, review, &[as_task(&row)])?;
+    row["verdict"] = json!({"reviewed": super::today(), "verdict": verdict, FOUND: found, "decisions": decisions});
+    put(&kept_at(root, &id), &row)?;
+    Ok(format!(
+        "plan-verdict: {verdict} recorded for the hand fix {}\n",
+        &id[..12]
+    ))
+}
+
+// `plan hand-fix keep <commit> <answers>`, `plan hand-fix bundle <commit>` or `plan hand-fix record <commit> <json> --as <who>`.
+pub(super) fn cli(words: &[String], root: &Path, out_root: &Path) -> Option<crate::Reply> {
+    let words: Vec<&str> = words.iter().map(String::as_str).collect();
+    let done = match words[..] {
+        ["hand-fix", "keep", commit, file] => std::fs::read_to_string(file)
+            .map_err(|e| Stop::Refused(format!("{file}: {e}")))
+            .and_then(|text| keep(root, commit, &text)),
+        ["hand-fix", "bundle", commit] => bundle(root, out_root, commit),
+        ["hand-fix", "record", commit, file, "--as", who] => {
+            super::parse_file(file).and_then(|v| record(root, commit, &v, who))
+        }
+        _ => return None,
+    };
+    Some(done.map_or_else(|stop| super::stop_reply("hand-fix", stop), super::said))
+}
+
+#[cfg(test)]
+mod tests;

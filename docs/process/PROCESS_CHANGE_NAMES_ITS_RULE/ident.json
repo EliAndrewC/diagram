@@ -6,6 +6,9 @@
     {"kind": "event", "case": "a further attempt at a rule whose earlier attempts make rule-history did not print, or a rule changed while its task waited that the brief did not tell"}
   ],
   "enforcement": [
+    {"kind": "reviewer", "agent": "spec-fidelity", "what": "The rule named is the rule that fits, and no earlier attempt is left out"},
+    {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/rule_first.rs splits the reviewer's bundle and refuses a verdict that shows no search; rule_first/alone.rs asks for the rule of work with no plan review, which rust/gate/crates/task_tick/src/wording.rs holds at the hand-in and the tick"},
+    {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/hand_fix.rs, make hand-fix, checks and keeps the answers of a fix made by hand"},
     {"kind": "tool", "what": "rust/gate/crates/task_add/src/task_add/rule.rs asks a filing for its rule and refuses one on no card, read by rust/gate/crates/plan/src/plan/rule.rs"},
     {"kind": "tool", "what": "rust/gate/crates/task_brief/src/builder_brief/rule.rs tells the builder of the rule and what has changed of it since the filing"},
     {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/questions.rs holds the block of questions, and rust/gate/crates/task_add/src/task_add/questions.rs writes it into a tooling task's file"},

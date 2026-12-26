@@ -34,7 +34,9 @@ questions in the map checklist.
 <!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked -->
 
 **On trial.** `make task-add` writes these six into every tooling task's file, and `make plan-section` prints what settles each. Until 529
-T05 no tool refuses work that leaves them unanswered.
+T05 no tool refuses work that leaves them unanswered. The plan's reviewer looks for the rule and the earlier attempts by itself, before it
+reads the answers, and blocks a rule that does not fit, an attempt left out or a false "no rule"
+(`docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/criteria.md`).
 
 A **process change** is any change to how our process behaves or what it asks: a rule, hook, check, tool, lane step, checklist or reviewer,
 a new setting, or what a setting does. A new value for a setting is none, nor is a file split, nor a bug that bears on no rule.

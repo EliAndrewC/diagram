@@ -5,7 +5,14 @@ plan-verdict:   ## [project] {internal} record a plan review - the spec-fidelity
 ##  F=<feature>        the feature number or slug whose plan.md was reviewed
 ##  FILE=<json>        the reviewer's JSON: plan_sha256, decisions, verdict (feature 243 plan P3)
 ##  AS=spec-fidelity   who is recording - only the subagent may pass this, and nothing else distinguishes the shells
-	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan $(if $(ARBITER),arbiter-accept "$(F)" "$(ARBITER)",$(if $(BLOCKS),record-blocks "$(F)",$(if $(TASK),record-task "$(F)" "$(TASK)",record "$(F)")) "$(abspath $(FILE))" --as "$(or $(AS),main)")
+##  RULE=1             with TASK=: the verdict on that task's process rule alone, where no plan review is owed (529 T03)
+##  HANDFIX=<commit>   the verdict on the process rule of a fix made by hand (529 T03)
+	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan $(if $(ARBITER),arbiter-accept "$(F)" "$(ARBITER)",$(if $(HANDFIX),hand-fix record "$(HANDFIX)",$(if $(BLOCKS),record-blocks "$(F)",$(if $(TASK),$(if $(RULE),record-rule,record-task) "$(F)" "$(TASK)",record "$(F)"))) "$(abspath $(FILE))" --as "$(or $(AS),main)")
+
+# PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_answers_kept
+hand-fix:       ## [project] keep the answers of a fix made by hand to docs/process/hand-edit-checklist.md, each checked, in the git common directory: COMMIT=<commit> ANSWERS=<file>; its process rule judged once it has landed: COMMIT=<commit> DO=bundle prints the dispatch (529 T03)
+	@if [ -z "$(COMMIT)" ] || [ -z "$(ANSWERS)$(DO)" ]; then printf 'make hand-fix: COMMIT=<commit> and ANSWERS=<file>, or COMMIT=<commit> DO=bundle\n' >&2; exit 2; fi
+	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan hand-fix $(if $(DO),"$(DO)" "$(COMMIT)",keep "$(COMMIT)" "$(abspath $(ANSWERS))")
 
 plan-delta:     ## [project] the review a plan owes since amendment 11: only its blocks changed since their CLEAR verdict, on a lean bundle (feature 375 FR-043); a found-and-left deferral without its form refused, escape DEFER_FORM_OK="<reason>" (451 T17); the push's spec lint over the feature's every changed file beside it (451 T527)   F=<feature>
 	@if [ -z "$(F)" ]; then printf 'make plan-delta: F=<feature> is required\n' >&2; exit 2; fi

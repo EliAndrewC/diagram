@@ -26,15 +26,25 @@ attempts. Only a program's filing is asked at the start.
 one such step and no more: a second reaches entries that have nothing to do with the trouble. It prints headings and `Reopens` lines alone,
 which are enough to choose what to read, and says of each why it is there. It judges nothing: whether an entry's `Reopens` case has come
 true is for the reader. The plan's reviewer is that reader, so the earlier attempts are put in the review's bundle, once a
-review, and only for a rule the work changes or adds: work that serves a rule as it stands decides nothing about it.
+review, for each rule the work names: the reviewer compares it with the one it found.
 
 `block_asked` goes by the domain and not by a task's types, since a process change can be of any type. It is written into the file, for a
 list nobody attached was the reason "Have we tried this before?" went unasked: it stood on the hooks' list and in no task. It is on
 trial because questions too strict would call first attempts repeats, and ones too loose would let repeats by: they are put to
-past cases first. Until then the reviewer is not told to judge them, for an unanswered one would then be blocked after all.
+past cases first. Until then the reviewer judges what is answered, and is told not to block for a question left unanswered.
+
+A reviewer who reads the answer first tends to agree with it, so `reviewer_finds_the_rule_first` keeps it shut until the search is done.
+Nothing can prove the order was kept, since a shell shows no tool what was read when; `verdict_shows_the_search` makes a search
+left out show instead. The reviewer may otherwise read its bundle alone, so that no review rests on a file its author did not choose to show;
+`histories_open_to_the_reviewer` is no wider than the search needs. `own_entry_left_out` for the same reason as the rest: that entry is the
+answer in another place. Nothing else is cut, so an attempt that landed since is still found.
+
+`judged_without_a_plan_review`: those forms were made for work that decides nothing, and a change to our process decides something however small
+it is. Work that says it bears on no rule is believed unless its files show otherwise, which costs no agent.
 
 `hand_fix_asked_too`: repeats are as often made in haste by hand. The scripts that ask for a hand fix's answers are the coordinating
-session's own, outside the repository, and count the first nine, until they have a command to ask by.
+session's own, outside the repository; `hand_fix_answers_kept` is the command for them to ask by. The answers are kept by commit and outside
+git, since the fix is committed before anyone judges them.
 
 `example_shown_twice`: a good answer alone would not show how an honest first answer goes wrong. The case shown named its figure and its earlier
 attempt, and still missed the cause and a figure that could not see its own failure.

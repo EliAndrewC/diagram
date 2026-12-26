@@ -30,6 +30,7 @@
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/process-idents/part-1.md",
     "docs/records/review-ledger/2026-12-146.md",
@@ -54,6 +55,10 @@
     {
       "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/history.md",
       "name": "528 T75"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/history.md",
+      "name": "529 T03"
     },
     {
       "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",

@@ -73,6 +73,7 @@ mod relaid;
 mod repair;
 mod replay;
 mod rows_again;
+mod rule_alone;
 mod run_dry;
 mod run_stop;
 mod shelved;

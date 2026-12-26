@@ -11,7 +11,8 @@ out and that the author cannot make of their own work. A `reviewer` entry of `se
   the tools differ from every existing one's, which is judged by hand.
 - `shared_agent_fed_criteria`: the criterion reaches its agent in the bundle of the work it judges, never in the agent's own file. A bundle
   carries, for each decision the change cites, the sections whose entries name that agent and no others, as they stand at the last
-  change citing it. Today the lane's tier review alone does this, for `spec-fidelity`; `why.md` says what that leaves out. No check
+  change citing it. Today the lane's tier review does this, for `spec-fidelity`; a plan review's bundle carries one criterion,
+  `PROCESS_CHANGE_NAMES_ITS_RULE`'s; `why.md` says what that leaves out. No check
   refuses a criterion whose agent's bundle does not carry it. Instead, for such an agent: `criteria.md` points to the place in the agent's
   own file that asks its question, until the bundle carries it.
 

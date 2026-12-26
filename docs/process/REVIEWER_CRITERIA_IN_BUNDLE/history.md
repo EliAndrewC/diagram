@@ -40,3 +40,10 @@
   - `measurements/results/2026-12-25T08-11-10Z/` - 11 criteria of 9 decisions, naming 11 agents; none names `spec-fidelity`, the one agent
     whose bundle carries them.
 - **Reopens**: S10's outcome.
+
+## One criterion in the plan review's bundle (2026-12-26, 529 T03)
+
+- **Weighed**: every criterion of `spec-fidelity` in a plan review's bundle, or the one of `PROCESS_CHANGE_NAMES_ITS_RULE`.
+- **Taken**: `shared_agent_fed_criteria` for the one: it holds for each tooling task, whatever its files cite, and at the plan there is no change
+  yet whose citations would name the others.
+- **Reopens**: a second criterion written for the plan review.

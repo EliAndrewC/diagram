@@ -174,6 +174,12 @@ no review.
 **Where a block answers a question list** (S1090) its MANIFEST says so: judge each answer as it says there, and open in the tree what
 one or two of the answers name, the one thing of the repository you read. An answer that is not borne out is NOT LEGITIMATE.
 
+<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.histories_open_to_the_reviewer -->
+**Where its MANIFEST says the process rule comes first**, find that rule by yourself in the order it gives, before you open `open-last.md`,
+and rule by `rule-check.md`. For that search alone the repository is open: `make rule-history`, and the cards and histories under
+`docs/process/` of the tree, or the copy, that the MANIFEST names. The task's own file and `plan.md` stay closed, since they hold the answers.
+A verdict that does not show the search is refused.
+
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first -->
 **Every task's aim is ruled on first**, as the MANIFEST says, by three names: `Aim 1`, is the complaint it began with right; `Aim 2`, is
 the thing it counts or softens itself right; `Aim 3`, does it take the cause away or hide it. A small change (its MANIFEST says so,

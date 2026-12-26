@@ -309,7 +309,10 @@ pub(super) fn cleared(w: &World, task: &str) {
         said.stdout
     };
     let sha = plan(&["section-sha", KEY, task]);
-    let verdict = serde_json::json!({"section_sha256": sha.trim(), "decisions": []}).to_string();
+    let found = serde_json::json!([{"task": task, "rule": "none: the flow's own work", "searched": ["the flow"], "attempts": []}]);
+    let verdict =
+        serde_json::json!({"section_sha256": sha.trim(), "process_rule": found, "decisions": []})
+            .to_string();
     put(&w.common, "verdict.json", &verdict);
     let at = w.common.join("verdict.json").display().to_string();
     plan(&["record-task", KEY, task, &at, "--as", "spec-fidelity"]);

@@ -27,7 +27,7 @@ use super::{capture, history, named, DIR};
 use crate::checks::{git_text, Outcome};
 
 const USAGE: &str =
-    "usage: make rule-history RULE=<IDENT>.<rule> [FILES=\"<the files the task names>\"]\n";
+    "usage: make rule-history RULE=<IDENT>.<rule> [FILES=\"<the files the task names>\"] [HISTORIES=<a bundle's copy of the cards and histories>]\n";
 
 static NOTE: LazyLock<Regex> =
     LazyLock::new(|| l7r_text::regex::build(r"\bRN-\d+\b").unwrap_or_else(|e| unreachable!("{e}")));
@@ -163,19 +163,25 @@ fn printed(e: &Entry, why: &str) -> String {
     md
 }
 
-// `--rule-history <IDENT>.<rule> ROOT [FILE ...]`.
+// `--rule-history [--histories DIR] <IDENT>.<rule> ROOT [FILE ...]`. The cards and histories are read under DIR where one is given, a copy
+// that a review's bundle holds; the reviewer notes and the files' citations are the root's all the same.
 pub(super) fn cli(args: &[String]) -> Outcome {
+    let (from, args) = match args {
+        [flag, dir, rest @ ..] if flag == "--histories" => (Some(Path::new(dir)), rest),
+        _ => (None, args),
+    };
     let [cite, root, files @ ..] = args else {
         return Outcome::usage(USAGE);
     };
     let Some((ident, rule)) = split(cite) else {
         return Outcome::usage(USAGE);
     };
-    Outcome::out(report(Path::new(root), (ident, rule), files))
+    let root = Path::new(root);
+    Outcome::out(report(root, from.unwrap_or(root), (ident, rule), files))
 }
 
-fn report(root: &Path, (ident, rule): (&str, &str), files: &[String]) -> String {
-    let entries = all(root);
+fn report(root: &Path, from: &Path, (ident, rule): (&str, &str), files: &[String]) -> String {
+    let entries = all(from);
     let naming: Vec<&Entry> = entries.iter().filter(|e| e.names(ident, rule)).collect();
     let shared = shared(root, &naming);
     let beside = beside(root, files);
@@ -192,7 +198,7 @@ fn report(root: &Path, (ident, rule): (&str, &str), files: &[String]) -> String 
             near.push(printed(e, &format!("names {i}.{r}, cited in the files")));
         }
     }
-    let mut md = format!("rule-history: {ident}.{rule}\n{}", place(root, ident, rule));
+    let mut md = format!("rule-history: {ident}.{rule}\n{}", place(from, ident, rule));
     if naming.is_empty() {
         md.push_str("No history entry names it.\n");
     }

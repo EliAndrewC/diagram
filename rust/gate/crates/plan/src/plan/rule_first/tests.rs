@@ -1,0 +1,283 @@
+// What is hidden from a reviewer until it has searched, and what its verdict must show of the search.
+
+use std::path::{Path, PathBuf};
+
+use l7r_os::tempdir::TempDir;
+use serde_json::{json, Value};
+
+use super::super::bundle::rule_history::tests::answered;
+use super::super::record::{record, record_blocks, record_task, Stop};
+use super::super::sections::{block_digest, blocks, digest, task_sections};
+use super::super::tests::{git, repo, run};
+use super::{findings, form, hidden, judged, marked, split, tasks};
+
+pub(super) const LINE: &str =
+    "- [ ] T01 [kind: local/tooling] [touches: src/a.rs, src/b] [rule: changes A.one] quieter (serves `A.two`)\n";
+const ANSWERS: &str = "### T01 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n1. **Which rule does this serve, change or add?**\n   - **Answer**: changes A.one\n\n";
+
+// A feature 999-x of one tooling task whose plan section and answers name its rule, in a tree that holds the rule's decision `A`.
+pub(in crate::plan) fn world() -> (TempDir, PathBuf) {
+    let root = repo();
+    let dir = root.join("specs/open/features/999-x");
+    let plan = format!("# Plan\n\n### T01 Quieter\n\n**D1 - the wake goes.** It changes A.one at last.\n\n{ANSWERS}### T01 Notes\n\nNone.\n");
+    let tasks = format!("# Tasks\n\n{LINE}- [ ] T02 [kind: local/map] a roof\n");
+    let history = "## First try (2026-12-01, 400 T01)\n\n- **Taken**: `one`.\n";
+    let own = "## The wake goes (2026-12-26, 999 T01)\n\n- **Taken**: `one`, after 400 T01.\n";
+    let criteria = "## The rule named is the rule that fits\n\nJudge it.\n";
+    for (at, text) in [
+        ("plan.md", plan.as_str()),
+        ("tasks.md", &tasks),
+        ("spec.md", "# Spec\n"),
+        ("request.md", "rule: changes A.one\n> quieter\n"),
+    ] {
+        put(&dir, at, text);
+    }
+    for (at, text) in [
+        (
+            "A/CLAUDE.md",
+            "- `one`: a wake asks something.\n- `two`: b.\n",
+        ),
+        ("A/history.md", history),
+        ("A/history/01.md", own),
+        ("PROCESS_CHANGE_NAMES_ITS_RULE/criteria.md", criteria),
+    ] {
+        put(&root.join("docs/process"), at, text);
+    }
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "c"]);
+    (root, dir)
+}
+
+pub(in crate::plan) fn put(dir: &Path, at: &str, text: &str) {
+    let to = dir.join(at);
+    std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+    std::fs::write(to, text).unwrap();
+}
+
+// What a whole verdict holds of the search for T01's rule.
+pub(in crate::plan) fn row() -> Value {
+    json!([{"task": "T01", "rule": "A.one", "searched": ["wake"], "attempts": ["400 T01"]}])
+}
+
+fn one(line: &str) -> Vec<(String, String)> {
+    vec![("T01".to_owned(), line.to_owned())]
+}
+
+// Would catch map work held to a process rule, a task of another kind that names one passed over, and a bundle's second task.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.reviewer_finds_the_rule_first.
+#[test]
+fn tooling_work_and_any_that_names_a_rule_is_judged() {
+    assert!(judged(LINE) && judged("- [ ] T9 [kind: docs/map] [rule: serves A.one] x"));
+    assert!(
+        !judged("- [ ] T9 [kind: docs/map] x")
+            && !judged("- [ ] T9 [rule: none: a file split alone] x")
+    );
+    let lines = format!("{LINE}- [ ] T02 [kind: local/tooling] b\n- [ ] T03 [kind: local/map] c\n");
+    let of = |h: &[&str]| -> Vec<String> {
+        let found = tasks(&lines, h.iter().copied());
+        found.into_iter().map(|(t, _)| t).collect()
+    };
+    assert_eq!(
+        of(&[
+            "### T01, T02 (bundle)",
+            "### T02 Approach",
+            "### T03 x",
+            "## Plan",
+            "### T09 gone"
+        ]),
+        ["T01", "T02"]
+    );
+}
+
+// Would catch the rule left to be read before the search: in the line's field, in the header of the task's own file, or in a marker.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.reviewer_finds_the_rule_first.
+#[test]
+fn the_rule_a_task_named_is_taken_out_and_the_rest_left() {
+    let text =
+        format!("{LINE}rule: adds B.new: a rule\nrule-confirmed: it fits B.new\nwaits: no\n");
+    let bare = hidden(&text);
+    assert_eq!(bare, "- [ ] T01 [kind: local/tooling] [touches: src/a.rs, src/b] quieter (serves [a rule: open-last.md])\nwaits: no\n");
+    assert_eq!(
+        marked("adds B.new: x; changes `A.one`, and serves tea")
+            .into_iter()
+            .collect::<Vec<_>>(),
+        ["A.one", "B.new"]
+    );
+    let (kept, taken) = split(&format!("### T01 a\n\nb\n{ANSWERS}### T01 c\nd\n"));
+    assert_eq!(kept, "### T01 a\n\nb\n### T01 Questions: Process change, any work (docs/process/tooling-checklist.md)\n\n(Its answers: `open-last.md`.)\n\n### T01 c\nd\n");
+    assert_eq!(taken, ANSWERS);
+}
+
+// Would catch a verdict taken from a reviewer that searched for nothing, named no rule or a rule on no card, or did not say what it found;
+// and one refused for finding no earlier attempt, or for finding that no rule fits.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.verdict_shows_the_search.
+#[test]
+fn a_verdict_without_its_own_search_is_refused() {
+    let (root, _dir) = world();
+    let all = one(LINE);
+    let of = |rows: Value| findings(&root, &json!({"process_rule": rows}), &all);
+    assert_eq!(of(row()), Ok(Some(row())));
+    let none = json!([{"task": "T01", "rule": "none: a file split alone", "searched": ["split"], "attempts": []}]);
+    assert_eq!(of(none.clone()), Ok(Some(none)));
+    assert_eq!(findings(&root, &json!({}), &[]), Ok(None));
+    for (key, value, why) in [
+        ("task", json!("T02"), "no row of it"),
+        ("rule", json!(""), "is not of the form"),
+        ("rule", json!("none"), "wants its reason"),
+        ("rule", json!("A.gone"), "is on no card"),
+        ("searched", json!([]), "the words it searched"),
+        ("searched", json!([" "]), "the words it searched"),
+        ("attempts", Value::Null, "the earlier attempts it found"),
+    ] {
+        let mut rows = row();
+        rows[0][key] = value;
+        let Err(Stop::Refused(said)) = of(rows) else {
+            panic!("{key} passed")
+        };
+        assert!(said.contains(why) && said.contains(&form(&all)), "{said}");
+    }
+}
+
+// Would catch any of the three ways a verdict is recorded left open to one with no search, a search recorded nowhere, and one asked of the
+// blocks a CLEAR section records after it.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.verdict_shows_the_search.
+#[test]
+fn each_way_a_verdict_is_recorded_asks_for_the_search() {
+    let (_root, dir) = world();
+    let plan = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+    let section = task_sections(&plan)["T01"].clone();
+    let key = "### T01 Quieter";
+    let block = blocks(&plan)
+        .into_iter()
+        .find(|(k, ..)| k == key)
+        .unwrap()
+        .1;
+    let refused = |got: Result<Value, Stop>| matches!(got, Err(Stop::Refused(w)) if w.contains("T01's process rule"));
+    let with = |mut v: Value| {
+        v["process_rule"] = row();
+        v
+    };
+    let whole = json!({"plan_sha256": digest(plan.as_bytes()), "decisions": []});
+    let of_blocks = json!({"blocks": {key: block_digest(&block)}, "decisions": []});
+    let of_task = json!({"section_sha256": digest(section.as_bytes()), "decisions": []});
+    let who = "spec-fidelity";
+    assert!(refused(record(&dir, &whole, who, None)));
+    assert!(refused(record_blocks(&dir, &of_blocks, who, None)));
+    assert!(refused(record_task(&dir, "T01", &of_task, who, None)));
+    assert_eq!(
+        record(&dir, &with(whole), who, None).unwrap()["process_rule"],
+        row()
+    );
+    record_blocks(&dir, &with(of_blocks.clone()), who, None).unwrap();
+    let kept = l7r_records::features::review_record::value(&dir).unwrap();
+    assert_eq!(kept["block_reviews"][0]["process_rule"], row());
+    assert_eq!(
+        record_task(&dir, "T01", &with(of_task), who, None).unwrap()["process_rule"],
+        row()
+    );
+    // a caller that is not the reviewer is told so, and asked for nothing
+    assert!(matches!(
+        record_blocks(&dir, &of_blocks, "main", None),
+        Err(Stop::Declined(_))
+    ));
+}
+
+// Would catch the answers, the rule or the work's own history entry shown among the first files; the criterion, the card or the history
+// left out; and the histories not opened to the reviewer in the dispatch or the MANIFEST.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.reviewer_finds_the_rule_first, PROCESS_CHANGE_NAMES_ITS_RULE.histories_open_to_the_reviewer.
+#[test]
+fn the_bundle_shows_the_change_first_and_the_answers_last() {
+    let (_root, dir) = world();
+    let out = crate::checks::scratch("rule-first");
+    let prompt = answered(|| super::super::bundle::task_prompt(&dir, &out, "T01")).unwrap();
+    assert!(prompt.ends_with(
+        "nothing in the repository but the process rules' histories, as its MANIFEST says."
+    ),);
+    let bundle = std::fs::read_dir(&out)
+        .unwrap()
+        .next()
+        .unwrap()
+        .unwrap()
+        .path();
+    let read = |f: &str| std::fs::read_to_string(bundle.join(f)).unwrap();
+    for first in ["blocks.md", "task-lines.md", "request.md", "earlier.md"] {
+        assert!(!read(first).contains("A.one"), "{first}: {}", read(first));
+    }
+    assert!(read("rule-check.md").contains("Judge it."));
+    let last = read("open-last.md");
+    for held in [
+        "## T01's `rule` field\n\nchanges A.one",
+        "**Answer**: changes A.one",
+        "On its card: a wake asks something.",
+        "asked --histories ",
+    ] {
+        assert!(last.contains(held), "{held}: {last}");
+    }
+    assert!(!last.contains("when last judged"));
+    let manifest = read("MANIFEST.md");
+    let copy = bundle.join("histories");
+    for held in [
+        "THE PROCESS RULE COMES FIRST, for T01.",
+        "FILES=\"src/a.rs src/b\"",
+        &format!("HISTORIES={}", copy.display()),
+        "\"process_rule\": [{\"task\": \"T01\"",
+    ] {
+        assert!(manifest.contains(held), "{held}: {manifest}");
+    }
+    assert!(copy.join("docs/process/A/history.md").is_file());
+}
+
+// Would catch the section's earlier answers shown before the search, in a second round.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.reviewer_finds_the_rule_first.
+#[test]
+fn a_later_round_s_earlier_answers_are_opened_last_too() {
+    let (_root, dir) = world();
+    let out = crate::checks::scratch("rule-first-later");
+    let was = [(
+        "k".to_owned(),
+        ANSWERS.replace("changes A.one", "changes A.two"),
+        "BLOCKED".to_owned(),
+    )];
+    let under = [(
+        "### T01 Quieter".to_owned(),
+        "### T01 Quieter\n\nx\n".to_owned(),
+    )];
+    let manifest =
+        answered(|| super::super::bundle::build(&dir, &out, "n", &under, &was, "h")).unwrap();
+    let read = |f: &str| std::fs::read_to_string(manifest.with_file_name(f)).unwrap();
+    assert!(!read("earlier.md").contains("A.two") && read("earlier.md").contains("BLOCKED"));
+    let last = read("open-last.md");
+    assert!(
+        last.contains("## What they were when last judged\n\n### T01 Questions")
+            && last.contains("changes A.two")
+    );
+    assert!(last.contains("(none written)"));
+}
+
+// Would catch the door itself passing by the search: `make plan-verdict` as the reviewer runs it.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.verdict_shows_the_search.
+#[test]
+fn the_command_refuses_as_the_record_does() {
+    let (root, dir) = world();
+    let section =
+        task_sections(&std::fs::read_to_string(dir.join("plan.md")).unwrap())["T01"].clone();
+    let file = root.join("v.json");
+    std::fs::write(
+        &file,
+        json!({"section_sha256": digest(section.as_bytes()), "decisions": []}).to_string(),
+    )
+    .unwrap();
+    let said = run(
+        &root,
+        &[
+            "record-task",
+            "999",
+            "T01",
+            &file.to_string_lossy(),
+            "--as",
+            "spec-fidelity",
+        ],
+    );
+    assert_eq!(said.code, 1, "{}", said.stderr);
+    assert!(said.stderr.contains("Search first"), "{}", said.stderr);
+}

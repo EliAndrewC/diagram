@@ -1,0 +1,163 @@
+// The process rule of work that no plan review reads: when it is owed, how it is asked, and what settles it.
+
+use std::path::{Path, PathBuf};
+
+use l7r_os::tempdir::TempDir;
+use serde_json::{json, Value};
+
+use super::super::super::bundle::rule_history::tests::answered;
+use super::super::super::record::Stop;
+use super::super::super::tests::{repo_at, run};
+use super::super::tests::{put, row, world, LINE};
+use super::{owed, record, shapes_process};
+
+const SMALL: &str = "### T01 Quieter\n\n**Small change.** the wake goes, since it asks nothing.\n";
+
+fn small() -> (TempDir, PathBuf) {
+    let (root, dir) = world();
+    put(&dir, "plan.md", &format!("# Plan\n\n{SMALL}"));
+    (root, dir)
+}
+
+fn is_owed(dir: &Path, section: &str, changed: &[&str]) -> Option<String> {
+    let changed: Vec<String> = changed.iter().map(|p| (*p).to_owned()).collect();
+    owed(dir, "T01", Some(section), &changed)
+}
+
+// Would catch a process change that skips the plan review landing unjudged; a reviewed one asked twice; map work, or work that says it
+// bears on no rule, asked; and that answer believed of work that rewrites a card.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review.
+#[test]
+fn only_a_process_change_that_no_review_reads_owes_it() {
+    let (_root, dir) = small();
+    let said = is_owed(&dir, SMALL, &[]).unwrap();
+    assert!(said.contains("is not judged yet") && said.contains("make decide F=999 T=T01"),);
+    assert_eq!(
+        is_owed(&dir, "### T01 Quieter\n\n**D1 - x.** y\n", &[]),
+        None
+    );
+    let lines = |line: &str| put(&dir, "tasks.md", &format!("# Tasks\n\n{line}"));
+    lines("- [ ] T01 [kind: local/map] a roof\n");
+    assert_eq!(is_owed(&dir, SMALL, &["docs/process/A/CLAUDE.md"]), None);
+    lines("- [ ] T01 [kind: local/tooling] [rule: none: a file split alone] x\n");
+    assert_eq!(is_owed(&dir, SMALL, &["docs/process/A/history.md"]), None);
+    assert!(is_owed(&dir, SMALL, &["docs/process/A/CLAUDE.md"]).is_some());
+    let answer = "### T01 Questions: Process change, any work (docs/process/tooling-checklist.md)\n   - **Answer**: serves A.one\n";
+    assert!(is_owed(&dir, &format!("{SMALL}{answer}"), &[]).is_some());
+    for (path, shapes) in [
+        (".claude/agents/builder.md", true),
+        ("docs/process/tooling-checklist.md", true),
+        ("docs/process/question-lists/aim.md", true),
+        ("docs/process/audits/CLAUDE.md", false),
+        ("src/a.rs", false),
+    ] {
+        assert_eq!(shapes_process(path), shapes, "{path}");
+    }
+}
+
+// Would catch the rule asked of a builder at a tier where no builder asks for a review.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review.
+#[test]
+fn past_the_builder_s_tier_nothing_is_asked() {
+    let root = repo_at("develop-to-main");
+    let dir = root.join("specs/open/features/999-x");
+    put(&dir, "tasks.md", &format!("# Tasks\n\n{LINE}"));
+    put(&dir, "plan.md", SMALL);
+    assert_eq!(is_owed(&dir, SMALL, &[]), None);
+}
+
+fn verdict(dir: &Path, ruling: &str) -> Value {
+    let section = super::super::super::sections::task_sections(
+        &std::fs::read_to_string(dir.join("plan.md")).unwrap(),
+    );
+    let sha = super::answers_sha(
+        LINE.trim_end(),
+        section.get("T01").map_or("", String::as_str),
+    );
+    json!({"answers_sha256": sha, "process_rule": row(), "decisions": [{"id": "Process rule", "summary": "s", "class": "narrowing", "ruling": ruling, "why": "w"}]})
+}
+
+// Would catch a verdict that settles nothing, a BLOCKED one that lets the work by, one that stands for answers changed since, one with no
+// ruling, one by another agent, and one with no search of its own.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review.
+#[test]
+fn a_clear_verdict_on_these_answers_settles_it() {
+    let (_root, dir) = small();
+    let who = "spec-fidelity";
+    let clear = verdict(&dir, "LEGITIMATE");
+    let of = |v: &Value, who: &str| record(&dir, "T01", v, who);
+    assert!(matches!(of(&clear, "main"), Err(Stop::Declined(_))));
+    for (key, value, why) in [
+        ("decisions", json!([]), "must hold the ruling"),
+        ("answers_sha256", json!("x"), "does not match"),
+        ("process_rule", json!([]), "no row of it"),
+    ] {
+        let mut bad = clear.clone();
+        bad[key] = value;
+        assert!(matches!(of(&bad, who), Err(Stop::Refused(w)) if w.contains(why)),);
+    }
+    of(&verdict(&dir, "NOT LEGITIMATE"), who).unwrap();
+    assert!(is_owed(&dir, SMALL, &[])
+        .unwrap()
+        .contains("was judged BLOCKED"));
+    of(&clear, who).unwrap();
+    assert_eq!(is_owed(&dir, SMALL, &[]), None);
+    let changed = LINE.replace("changes A.one", "serves A.two");
+    put(&dir, "tasks.md", &format!("# Tasks\n\n{changed}"));
+    assert!(is_owed(&dir, SMALL, &[])
+        .unwrap()
+        .contains("is not judged yet"));
+}
+
+// Would catch `make decide` telling a builder that nothing is owed, for a small change and for a task whose procedure replaces the review;
+// the dispatch asking for a whole review; and its verdict refused by the command it names.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review.
+#[test]
+fn decide_asks_for_the_rule_alone_and_its_command_records_it() {
+    let (root, dir) = small();
+    let said = answered(|| run(&root, &["decide", "999", "T01"]));
+    assert!(said.stdout.contains("(its process rule alone, 529 FR-010)"),);
+    let file = root.join("v.json");
+    std::fs::write(&file, verdict(&dir, "LEGITIMATE").to_string()).unwrap();
+    let words = [
+        "record-rule",
+        "999",
+        "T01",
+        &file.to_string_lossy(),
+        "--as",
+        "spec-fidelity",
+    ];
+    let done = run(&root, &words);
+    assert!(
+        done.stdout
+            .contains("CLEAR recorded for the process rule of 999-x T01"),
+        "{}",
+        done.stderr
+    );
+    let again = answered(|| run(&root, &["decide", "999", "T01"]));
+    assert!(again.stdout.contains("no plan review is owed"),);
+    // a task whose procedure replaces the review: its verdict stands for the same answers, and is asked for on others
+    put(&root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One.\n\n## Working checklist\n\n- Read.\n\n## Close-out\n\n- The record: `make procedure-close F=<feature> T=<task>`.\n");
+    let line = LINE.replace("[touches", "[procedure: conv] [touches");
+    put(&dir, "tasks.md", &format!("# Tasks\n\n{line}"));
+    put(&dir, "plan.md", "# Plan\n\n### T01 Quieter\n\nx\n");
+    let stands = answered(|| run(&root, &["decide", "999", "T01"]));
+    assert!(stands.stdout.contains("replaces the plan review"),);
+    put(
+        &dir,
+        "tasks.md",
+        &format!(
+            "# Tasks\n\n{}",
+            line.replace("changes A.one", "serves A.two")
+        ),
+    );
+    let asked = answered(|| run(&root, &["decide", "999", "T01"]));
+    assert!(asked.stdout.contains("(its process rule alone"),);
+    std::fs::remove_file(dir.join("request.md")).unwrap();
+    let none = answered(|| run(&root, &["decide", "999", "T01"]));
+    assert!(
+        none.code == 1 && none.stderr.contains("request.md is missing"),
+        "{}",
+        none.stderr
+    );
+}

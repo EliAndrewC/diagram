@@ -38,3 +38,8 @@ their place. The GM asked for it on 2026-12-24
     [tooling-checklist.md](tooling-checklist.md), a sentence each: the rule, the earlier attempts, why they were not enough and what mends that, the
     three figures, whether the first could look good while the trouble goes on, and which would mean damage that goes on. A fix that
     changes nothing of how our process behaves answers "no rule" and says why. On trial until 529 T05: no filing is refused for it.
+
+<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_answers_kept -->
+**Kept**, once the fix is committed: `make hand-fix COMMIT=<commit> ANSWERS=<file>`. Each answer opens its line with its number, `1.` to
+`9.`, then `10.1` to `10.6` for the six; `10.1` is written `serves`, `changes` or `adds` with `<IDENT>.<rule>`, or `no rule: <why>`, which
+ends them. A reviewer judges the tenth after the fix has landed.

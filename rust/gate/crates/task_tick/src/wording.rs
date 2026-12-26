@@ -10,6 +10,8 @@
 // plan gate's `checklist_answered`), so a change to code (`lands_code`) refuses its hand-in and its tick.
 //
 // A task whose section says `**Small change.**` owes none either, and its hand-in and its tick count its code lines ([`small`]).
+//
+// Any of these that changes our process has its process rule judged alone, and is refused until it is ([`rule::or_rule`]).
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -22,6 +24,7 @@ use crate::re;
 use crate::tick::Raise;
 use crate::{common_text, git, read_strict};
 
+mod rule;
 mod small;
 
 const WORDING: &str = "**Wording only.**";
@@ -181,7 +184,15 @@ fn changed_beyond_wording<S: AsRef<str>>(root: &Path, revs: &[S], free: Free) ->
 // # Errors
 // An unreadable start log, or a row of it that is not an object.
 pub fn refusal(root: &Path, spec_dir: &Path, task: &str, section: Option<&str>) -> Raise<String> {
-    asked(root, spec_dir, task, section, None, "then tick")
+    let said = asked(root, spec_dir, task, section, None, "then tick")?;
+    Ok(rule::or_rule(
+        said,
+        spec_dir,
+        task,
+        section,
+        &[],
+        "then tick",
+    ))
 }
 
 // The tick's check asked at the hand-in, so that the task is refused while its builder still has the tree and not later at its tick:
@@ -197,7 +208,8 @@ pub fn hand_in_refusal(
     changed: &[String],
 ) -> Raise<String> {
     let then = "then run make builder-done again";
-    asked(root, spec_dir, task, section, Some(changed), then)
+    let said = asked(root, spec_dir, task, section, Some(changed), then)?;
+    Ok(rule::or_rule(said, spec_dir, task, section, changed, then))
 }
 
 // [`refusal`] and [`hand_in_refusal`]: the files `changed` where given, else those the task's commits changed. `then` is the step the

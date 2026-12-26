@@ -15,6 +15,7 @@ use serde_json::{json, Map, Value};
 use super::approach::{checklist, owe};
 use super::elsewhere::hint;
 use super::history::{keep, History};
+use super::rule_first;
 use super::sections::{
     block_digest, blocks, digest, heading_text, leading_task, re, task_sections, TASK_ID,
 };
@@ -24,7 +25,7 @@ use super::status::{
 use super::today;
 
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`
-const REVIEWER: &str = "spec-fidelity";
+pub(super) const REVIEWER: &str = "spec-fidelity";
 const ACCEPTS: [&str; 2] = ["accept", "process-fault"];
 
 // Why a recording was declined (exit 2) or refused (exit 1).
@@ -85,7 +86,7 @@ pub(super) fn derive_verdict(decisions: &[Value]) -> Result<&'static str, Stop> 
 // written. The id is corrected too, since it is prose that nothing matches on, and a British spelling left in one would fail the
 // style check of the committed record; a class, a ruling or a digest holds no word the correction reaches.
 // PROCESS: HOUSE_STYLE_CORRECTED.tool_writes_corrected
-fn house_style(decisions: Option<&Value>) -> Option<Vec<Value>> {
+pub(super) fn house_style(decisions: Option<&Value>) -> Option<Vec<Value>> {
     Some(
         decisions?
             .as_array()?
@@ -95,7 +96,7 @@ fn house_style(decisions: Option<&Value>) -> Option<Vec<Value>> {
     )
 }
 
-fn feature_name(spec_dir: &Path) -> String {
+pub(super) fn feature_name(spec_dir: &Path) -> String {
     spec_dir
         .file_name()
         .unwrap_or_default()
@@ -135,7 +136,7 @@ pub(super) fn slim_record(review: &Value) -> Value {
 }
 
 // The feature's record as it stands, and the one a verdict is written into.
-fn starting_record(spec_dir: &Path) -> (Value, Value) {
+pub(super) fn starting_record(spec_dir: &Path) -> (Value, Value) {
     review_record::value(spec_dir).map_or_else(
         || (json!({}), json!({"feature": feature_name(spec_dir)})),
         |was| {
@@ -146,7 +147,7 @@ fn starting_record(spec_dir: &Path) -> (Value, Value) {
 }
 
 // What `out` changes of `was` written into the feature's record, outside git ([`review_record::store`]).
-fn store(spec_dir: &Path, was: &Value, out: &Value) -> Result<(), Stop> {
+pub(super) fn store(spec_dir: &Path, was: &Value, out: &Value) -> Result<(), Stop> {
     review_record::store(spec_dir, was, out).or_else(refused)
 }
 
@@ -214,9 +215,13 @@ pub(super) fn record_task(
         return refused("decisions must be a list");
     };
     let verdict = derive_verdict(&decisions)?;
+    let found = found(spec_dir, review, [title, task].into_iter())?;
     let day = when.map_or_else(today, str::to_owned);
     let (was, mut out) = starting_record(spec_dir);
-    let entry = json!({"section_sha256": sha, "reviewed": day, "declared": declared, "decisions": decisions, "verdict": verdict});
+    let mut entry = json!({"section_sha256": sha, "reviewed": day, "declared": declared, "decisions": decisions, "verdict": verdict});
+    if let Some(found) = found {
+        entry[rule_first::FOUND] = found;
+    }
     let inside: Map<String, Value> = blocks(&plan)
         .into_iter()
         .filter(|(_, b, _)| !b.trim().is_empty() && section.contains(b.trim()))
@@ -254,9 +259,20 @@ pub(super) fn record_task(
     // a CLEAR section is its blocks' review too: the reviewer read every block of it
     if verdict == "CLEAR" {
         let named = json!({"blocks": inside, "decisions": decisions});
-        record_blocks(spec_dir, &named, declared, when)?;
+        judged_blocks(spec_dir, &named, declared, when)?;
     }
     Ok(entry)
+}
+
+// What `review` says its reviewer found of the process rules of the tasks that `headings` open ([`rule_first::findings`]).
+fn found<'h>(
+    spec_dir: &Path,
+    review: &Value,
+    headings: impl Iterator<Item = &'h str>,
+) -> Result<Option<Value>, Stop> {
+    let boxes = super::once::text(&spec_dir.join("tasks.md"));
+    let root = l7r_records::features::lookup::place_of(spec_dir).0;
+    rule_first::findings(&root, review, &rule_first::tasks(&boxes, headings))
 }
 
 // A whole plan's verdict: a verdict per block, and no copy of the plan.
@@ -285,6 +301,15 @@ pub(super) fn record(
         );
     };
     let verdict = derive_verdict(&decisions)?;
+    let text = String::from_utf8_lossy(&bytes);
+    let unwritten = unwritten(&text);
+    let all = blocks(&text);
+    let mut headings: Vec<&str> = all.iter().map(|(k, ..)| k.as_str()).collect();
+    headings.retain(|k| {
+        let of = l7r_os::plan_text::leading_tasks(k.trim_start_matches('#').trim());
+        of.iter().all(|t| !unwritten.contains(*t))
+    });
+    let found = found(spec_dir, review, headings.into_iter())?;
     if let Some(said) = review
         .get("verdict")
         .filter(|v| !v.is_null() && *v != verdict)
@@ -297,8 +322,7 @@ pub(super) fn record(
     let earlier = review_record::value(spec_dir).unwrap_or(json!({}));
     let kept = slim_record(&json!({"tasks": earlier.get("tasks").cloned().unwrap_or(json!({}))}));
     let day = when.map_or_else(today, str::to_owned);
-    let text = String::from_utf8_lossy(&bytes);
-    let per_block: Map<String, Value> = blocks(&text)
+    let per_block: Map<String, Value> = all
         .into_iter()
         .map(|(k, b, _)| {
             (
@@ -314,6 +338,13 @@ pub(super) fn record(
         out.insert("tasks".to_owned(), kept["tasks"].clone());
     }
     out.insert("blocks".to_owned(), Value::Object(per_block));
+    // the work with no plan section to review keeps its own judgment
+    if let Some(alone) = earlier.get(review_record::RULES) {
+        out.insert(review_record::RULES.to_owned(), alone.clone());
+    }
+    if let Some(found) = found {
+        out.insert(rule_first::FOUND.to_owned(), found);
+    }
     out.insert("reviewed".to_owned(), Value::from(day));
     out.insert("declared".to_owned(), Value::from(declared));
     out.insert("decisions".to_owned(), Value::Array(decisions));
@@ -425,6 +456,23 @@ pub(super) fn record_blocks(
     declared: &str,
     when: Option<&str>,
 ) -> Result<Value, Stop> {
+    // a caller that is not the reviewer is declined before it is asked for anything
+    let named = review.get("blocks").and_then(Value::as_object);
+    let keys = named.filter(|_| declared == REVIEWER).into_iter().flatten();
+    let found = found(spec_dir, review, keys.map(|(k, _)| k.as_str()))?;
+    let mut review = review.clone();
+    // only what was asked for and is whole is kept
+    review[rule_first::FOUND] = json!(found);
+    judged_blocks(spec_dir, &review, declared, when)
+}
+
+// [`record_blocks`], the reviewer's own search shown already.
+fn judged_blocks(
+    spec_dir: &Path,
+    review: &Value,
+    declared: &str,
+    when: Option<&str>,
+) -> Result<Value, Stop> {
     if declared != REVIEWER {
         return Err(Stop::Declined(format!(
             "declined: only the `{REVIEWER}` subagent records a plan review (AS={REVIEWER})"
@@ -472,8 +520,11 @@ pub(super) fn record_blocks(
     }
     let mut sorted: Vec<&String> = named.keys().collect();
     sorted.sort();
-    let row =
+    let mut row =
         json!({"reviewed": day, "blocks": sorted, "verdict": verdict, "decisions": decisions});
+    if let Some(found) = review.get(rule_first::FOUND).filter(|f| !f.is_null()) {
+        row[rule_first::FOUND] = found.clone();
+    }
     let row = signed(spec_dir, row, named);
     map.entry("block_reviews")
         .or_insert(json!([]))

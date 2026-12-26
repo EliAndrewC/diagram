@@ -1,0 +1,136 @@
+// What a reviewer's bundle holds of the process rule: the criterion, first; the task's answers, its rule's card and that rule's earlier
+// attempts, in the file opened last; and the words of the MANIFEST that say so.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.reviewer_finds_the_rule_first
+
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+
+use l7r_records::features::task_view::touches_of;
+
+use super::super::bundle::rule_history::printed;
+use super::super::rule::{card, card_path, of_line, read, split, Said, HOME};
+use super::cut::{copy, Own};
+use super::{form, marked, CRITERION, LAST};
+
+// Where the criterion is kept.
+pub(in crate::plan) const KEPT: &str = "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/criteria.md";
+
+// What is judged: each task with its line, or the one fix; what each answered; and what an earlier round's text answered.
+pub(in crate::plan) struct Subject<'s> {
+    pub tree: &'s Path,
+    pub tasks: &'s [(String, String)],
+    pub answers: String,
+    // the rules that a marker of the judged text names
+    pub marks: BTreeSet<String>,
+    pub earlier: String,
+    pub own: Own,
+}
+
+// The files the lines of `tasks` name, each once.
+fn files(tasks: &[(String, String)]) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for (_, line) in tasks {
+        let named = touches_of(line).unwrap_or_default();
+        for file in named.split([',', ' ']).filter(|f| !f.is_empty()) {
+            if out.iter().all(|f| f != file) {
+                out.push(file.to_owned());
+            }
+        }
+    }
+    out
+}
+
+// The rules that `s` names: in each field, and by a marker of its line or of its section.
+fn named(s: &Subject<'_>) -> BTreeSet<String> {
+    let mut out = s.marks.clone();
+    for (_, line) in s.tasks {
+        out.extend(marked(line));
+        if let Some(Ok(Said::Rules(all))) = of_line(line).map(read) {
+            out.extend(all.iter().map(super::super::rule::Named::cited));
+        }
+    }
+    out
+}
+
+// The rule `cited` as its card under `place` has it.
+fn on_card(place: &Path, cited: &str) -> String {
+    let (ident, rule) = split(cited).unwrap_or_default();
+    let text = std::fs::read_to_string(place.join(card_path(ident))).unwrap_or_default();
+    let found = card(&text).into_iter().find(|(name, _)| name == rule);
+    found.map_or_else(
+        || "It stands on no card.".to_owned(),
+        |(_, words)| format!("On its card: {words}"),
+    )
+}
+
+// The text of the file opened last.
+fn last(s: &Subject<'_>, place: &Path) -> String {
+    let mut md =
+        "# What was answered, and what was tried before at the rule it names: opened last\n"
+            .to_owned();
+    for (task, line) in s.tasks {
+        let field = of_line(line).unwrap_or("none written");
+        md += &format!("\n## {task}'s `rule` field\n\n{field}\n");
+    }
+    let none = "(none written)\n";
+    let or_none = |t: &str| {
+        if t.trim().is_empty() {
+            none.to_owned()
+        } else {
+            t.to_owned()
+        }
+    };
+    md += &format!(
+        "\n## The answers to the questions on a process change\n\n{}",
+        or_none(&s.answers)
+    );
+    if !s.earlier.trim().is_empty() {
+        md += &format!("\n## What they were when last judged\n\n{}", s.earlier);
+    }
+    let files = files(s.tasks);
+    for cited in named(s) {
+        md += &format!(
+            "\n## The rule {cited}\n\n{}\n\n{}",
+            on_card(place, &cited),
+            printed(s.tree, place, &cited, &files)
+        );
+    }
+    md
+}
+
+// The words of the MANIFEST: the order of work, the one place outside the bundle that is open, and what the verdict must hold.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.histories_open_to_the_reviewer
+fn order(s: &Subject<'_>, place: &Path) -> String {
+    let ids: Vec<&str> = s.tasks.iter().map(|(t, _)| t.as_str()).collect();
+    let (tree, cards) = (s.tree.display(), place.join(HOME));
+    let from = if place == s.tree {
+        String::new()
+    } else {
+        format!(" HISTORIES={}", place.display())
+    };
+    let files = files(s.tasks);
+    let beside = if files.is_empty() {
+        String::new()
+    } else {
+        format!(" FILES=\"{}\"", files.join(" "))
+    };
+    let copied = if place == s.tree {
+        ""
+    } else {
+        " (a copy: the entry this same change wrote of itself is left out, and nothing else)"
+    };
+    format!("THE PROCESS RULE COMES FIRST, for {}. Keep to this order:\n1. Read `{CRITERION}`, the criterion, and what this bundle says the work changes. Leave `{LAST}` closed, and `change.diff` where there is one: they hold the answers.\n2. Find the rule the work serves, changes or adds to, or that none does. Run `make -C {tree} rule-history RULE=<IDENT>.<rule>{beside}{from}` on it, and search the cards and histories under `{}`{copied} in your own words. This is the one thing outside the bundle that is open to you: the task's own file and `plan.md` stay closed, for they hold the answers.\n3. Write down the rule, the words you searched for and the earlier attempts you found.\n4. Only then open `{LAST}`, compare, and rule as the criterion says.\nThe verdict's JSON holds step 3 as it stood before step 4, or it is refused: {}\n\n", ids.join(", "), cards.display(), form(s.tasks))
+}
+
+// Write the criterion and the file opened last into the bundle `out`, and return the MANIFEST's words on them.
+pub(in crate::plan) fn write(out: &Path, s: &Subject<'_>) -> String {
+    let criterion = std::fs::read_to_string(s.tree.join(KEPT))
+        .unwrap_or_else(|_| format!("NOT READ: {KEPT} is not in the tree this was built from.\n"));
+    let place: PathBuf = copy(s.tree, out, &s.own).unwrap_or_else(|| s.tree.to_path_buf());
+    let _ = std::fs::write(out.join(CRITERION), criterion);
+    let _ = std::fs::write(out.join(LAST), last(s, &place));
+    order(s, &place)
+}
+
+#[cfg(test)]
+mod tests;
