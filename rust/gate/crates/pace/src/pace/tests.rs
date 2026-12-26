@@ -121,8 +121,11 @@ impl World {
 
     // The task `id` finished at `utc` with `turns` turns.
     fn finished(&self, feature: &str, id: &str, utc: &str, turns: u32) {
-        let activity = json!({"review": {"turns": 3}, "filing": {"turns": 1}, "after a refusal or a red": {"turns": 2}});
-        let v = json!({"utc": utc, "feature": feature, "tasks": [id], "turns": turns, "parts": [{"type": "builder"}], "activity": activity});
+        let activity = json!({"review": 3, "filing": 1, "after a refusal or a red": 2});
+        // the reviewer's turns are of no builder's paperwork
+        let parts = json!([{"type": "builder", "activity": activity}, {"type": "spec-fidelity", "activity": {"review": 90, "after a refusal or a red": 90}}]);
+        let v =
+            json!({"utc": utc, "feature": feature, "tasks": [id], "turns": turns, "parts": parts});
         self.add("usage/usage.jsonl", &v);
     }
 
@@ -307,7 +310,9 @@ fn a_task_is_given_its_own_commits_and_all_its_rows() {
     let last = w.commit("529 T01 repair: its own too");
     git(&w.place.tree, &["branch", "staging"]).unwrap();
     w.finished("529-learn", "T01", "2026-12-26T07:10:00Z", 20);
+    // a hand-in made again tells the whole again, and the row after it what came later
     w.finished("529-learn", "T01", "2026-12-26T07:20:00Z", 30);
+    w.add("usage/usage.jsonl", &json!({"utc": "2026-12-26T07:25:00Z", "after": "2026-12-26T07:20:00Z", "feature": "529-learn", "tasks": ["T01"], "turns": 20, "parts": []}));
     w.add("usage/usage.jsonl", &json!({"utc": "2026-12-26T07:30:00Z", "feature": "x", "tasks": ["S5"], "turns": 2, "parts": []}));
     w.add(
         "usage/usage.jsonl",
@@ -325,6 +330,122 @@ fn a_task_is_given_its_own_commits_and_all_its_rows() {
     let next = w.look("2026-12-26T12:00:00Z");
     assert_eq!((&next["since"], &next["past"]), (&json!(T0), &json!({})));
     assert!(!page_of(&w.place.common, "2026-12-26T12:00:00Z").exists());
+}
+
+// Catches the look of 2026-12-26T16:38Z: a run of many crates counted once a crate, a crate built again over a changed one below it called a repeat,
+// and a tool's call that compiled nothing called a build.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_run_is_counted_once_and_a_crate_over_a_changed_one_is_due_again() {
+    let w = World::new("pace-runs");
+    w.file("rust/gate/low/src/lib.rs", "// one\n");
+    w.file("rust/gate/top/src/lib.rs", "// one\n");
+    w.commit("S1: low and top");
+    w.finished("standalone", "S1", "2026-12-26T07:50:00Z", 20);
+    let s1 = ("S1", "b2");
+    let built = |at: u32, run: u32, name: &str, text: &str| {
+        let units = [unit(name, text, "opt 0", 5.0, "file")];
+        w.line(s1, "build", at, &json!({"run": run, "units": units}));
+    };
+    built(1, 7, "l7r_low", "1");
+    built(2, 7, "l7r_top", "1");
+    // `low` is edited: `top` is due again, in the same run and on a line of its own
+    built(3, 8, "l7r_top", "1");
+    built(4, 8, "l7r_low", "2");
+    built(5, 8, "l7r_top", "1");
+    // nothing is new: one run without an edit, two crates again from the same text
+    built(6, 9, "l7r_low", "2");
+    built(7, 9, "l7r_top", "1");
+    // an edit of `low` taken back is an edit: both are due
+    built(12, 12, "l7r_low", "1");
+    built(13, 12, "l7r_top", "1");
+    // two crates red in one run, and one in another
+    for (at, run) in [(8, 10), (9, 10), (10, 11)] {
+        w.line(s1, "test", at, &json!({"run": run, "code": 101}));
+    }
+    w.line(s1, "tool-build", 11, &json!({"rebuilt": []}));
+    // a program that is not named as its crate is
+    let program = [unit("l7r_low", "2", "opt 0", 5.0, "none")];
+    w.line(
+        s1,
+        "tool-build",
+        14,
+        &json!({"rebuilt": ["l7r-rust"], "units": program}),
+    );
+    let look = w.look(T0);
+    let f = figures(&look);
+    let of = |k: &str| f[k].as_f64().unwrap();
+    // line 3's `top` stood on the old `low` still
+    assert_eq!((of(TWICE), of(IDLE)), (3.0, 1.0));
+    assert_eq!((of(REDS), of(TOOLS)), (2.0, 0.0));
+}
+
+// Catches a hand-in whose subject names no task read as no change, a filing that names it taken in its place, and the close of its feature
+// taken for its own commit.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_task_s_commit_is_told_by_the_file_it_closed() {
+    let w = World::new("pace-closed");
+    let tree = &w.place.tree;
+    let (open, shut) = (
+        "specs/open/standalone-tasks",
+        "specs/closed/standalone-tasks",
+    );
+    let feature = "specs/open/features/529-learn/tasks";
+    w.file(&format!("{open}/S1.md"), "its section\n");
+    w.file(&format!("{feature}/F529.T6.md"), "its section\n");
+    w.commit("498 T45 is S1: filed");
+    for (from, to) in [
+        (format!("{open}/S1.md"), shut.to_owned()),
+        (format!("{feature}/F529.T6.md"), format!("{feature}/closed")),
+    ] {
+        std::fs::create_dir_all(tree.join(&to)).unwrap();
+        git(tree, &["mv", &from, &to]).unwrap();
+    }
+    w.file("rust/gate/low/src/lib.rs", "// one\n");
+    let own = w.commit("the parts are gone");
+    std::fs::create_dir_all(tree.join("specs/closed/features")).unwrap();
+    git(
+        tree,
+        &[
+            "mv",
+            "specs/open/features/529-learn",
+            "specs/closed/features",
+        ],
+    )
+    .unwrap();
+    w.commit("the feature closes");
+    w.finished("standalone", "S1", "2026-12-26T07:50:00Z", 20);
+    w.finished("529-learn", "T6", "2026-12-26T07:50:00Z", 20);
+    let look = w.look(T0);
+    for task in look["tasks"].as_array().unwrap() {
+        assert_eq!(
+            (&task["commit"], &task["files"], &task["crates"]),
+            (&json!(own), &json!(1), &json!(1))
+        );
+    }
+}
+
+// Catches a count made up for a row that does not tell a builder's turns from a reviewer's, and one row of two taken for the whole.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn paperwork_is_the_builders_own_and_untold_where_a_row_does_not_say() {
+    let w = World::new("pace-paper");
+    let hours = ("2026-12-26T07:00:00Z", T0);
+    let of = || {
+        finished::between(&w.place.common, hours)
+            .pop()
+            .unwrap()
+            .of_builders
+    };
+    w.finished("standalone", "S1", "2026-12-26T07:50:00Z", 20);
+    let later = json!({"after": T0, "utc": "2026-12-26T07:52:00Z", "feature": "standalone", "tasks": ["S1"], "turns": 3, "parts": [{"type": "builder", "activity": {"filing": 2, "after a refusal or a red": 1}}]});
+    w.add("usage/usage.jsonl", &later);
+    assert_eq!(of(), Some((6.0, 3.0)));
+    let old = json!({"utc": "2026-12-26T07:55:00Z", "after": T0, "feature": "standalone", "tasks": ["S1"], "turns": 9, "parts": [{"type": "builder"}], "activity": {"review": {"turns": 9}}});
+    w.add("usage/usage.jsonl", &old);
+    assert_eq!(of(), None);
+    assert!(figures(&w.look(T0))[PAPER].is_null());
 }
 
 // Catches the needless wakes and the right ones counted as one, their limit read for each alone, and a count that failed passed over in silence.
@@ -817,7 +938,9 @@ fn only_the_finished_tasks_commits_are_read() {
     let own = w.commit("S1: its own");
     w.finished("standalone", "S1", "2026-12-26T07:50:00Z", 20);
     let done = finished::between(&w.place.common, ("2026-12-26T07:00:00Z", T0));
-    let of = |done| finished::commits(&w.place.common, ("develop", "2000-01-01T00:00:00Z"), done);
+    let on = ("develop", "2000-01-01T00:00:00Z");
+    let none = finished::Closings::new();
+    let of = |done| finished::commits(&w.place.common, on, (done, &none));
     let subject = "S1: its own".to_owned();
     assert_eq!(of(&done), Ok(vec![(own, subject, vec!["b".to_owned()])]));
     assert_eq!(of(&[]), Ok(vec![]));

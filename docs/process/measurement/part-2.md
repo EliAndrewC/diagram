@@ -69,7 +69,7 @@ for a history in one `git log`, never one git an object. 500 objects took 1.06 s
 
 - a line for each finished task, written by `make builder-done`: the weekly usage percentage, when its week resets, when it was
   read, the account (its name and 8 characters of its id), the task's whole turns and tokens, and what they went on - a part for
-  each agent that worked on it, the turns and tokens by activity (the table below), and the minutes by `make task-time`'s
+  each agent that worked on it, with its own turns by activity; the turns and tokens of them all by activity (the table below); and the minutes by `make task-time`'s
   categories, which with `unattributed` sum to the wall time;
 - an `after` line for the work done since a task's line (its builder's report, a close-out and its steps), written by the sampler
   once the task's transcripts have stood still for ten minutes. It holds that work alone, so a task's whole is its last line

@@ -165,3 +165,14 @@
   that a look had missed would never be judged.
 - **Reopens**: a look that takes 10 processor seconds again (`time make pace SINCE= UNTIL=` over the last four hours), or a look that lacks its build
   lines while the logs hold them.
+
+## 2026-12-26: the look counts runs and the builders' own turns (S1992)
+
+- **Weighed**: whether five figures of the first kept look stood past their limits by the work or by the counting. Counted again over the same four
+  hours and 68 tasks (measured 2026-12-26, `make pace SINCE=2026-12-26T12:38:00Z UNTIL=2026-12-26T16:38:00Z`, old build and new): red-runs 9.6 a task to
+  2.2, builds-without-an-edit 5.4 to 0.3, same-text-again 20.3 to 2.2, tools-not-its-own 0.7 to 0.3, moved-s 204 to 114, paper-turns 12.2 to 11.2.
+- **Taken**: `finished_tasks_looked_at` counts a run once however many crates it built, a repeat only where nothing below the crate is new since its last
+  compile, a task's commit by the file it closed, and the builders' turns alone, which each part of a usage row now tells.
+- **Rejected**: every turn of a reviewer taken off `paper-turns`. Most of them were never in it, and 22 tasks are past its limit without them: S2002.
+- **Rejected**: a limit moved. The figures were wrong and not the limits.
+- **Reopens**: a look whose reader answers that a figure counts what it does not say.

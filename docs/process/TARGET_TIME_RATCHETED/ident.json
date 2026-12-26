@@ -18,6 +18,7 @@
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "S1992", "rule": "finished_tasks_looked_at", "figures": {"works": {"target": "pace-report", "figure": "[\\s\\S]*red-runs ([0-9.]+)", "above": 4, "before": 9.6}, "unbroken": {"by_hand": "the session: looks of make pace-report that lack an input, none"}, "used": {"by_hand": "the session: looks taken by make pace-report, one every four hours"}}},
     {
       "kind": "event",
       "case": "a baseline of docs/settings/ratchets.json is moved, or the Makefile judges make quick or make done again"

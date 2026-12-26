@@ -151,14 +151,16 @@ fn look(
     let from = (utc(since), utc(now));
     let done = finished::between(&place.common, (&from.0, &from.1));
     let rev = finished::branch(&place.common);
-    let commits = finished::commits(&place.common, (&rev, &utc(since - lines::BACK_S)), &done)?;
+    let on = (rev.as_str(), &*utc(since - lines::BACK_S));
+    let closings = finished::closings(&place.common, on)?;
+    let commits = finished::commits(&place.common, on, (&done, &closings))?;
     let tree = crates::Crates::at(&place.common, &rev)?;
     let read = lines::read(&place.common, (since - lines::BACK_S, now));
     let seen = figures::first_seen(&read);
     let mut spent = figures::Spent::default();
     let mut tasks = Vec::new();
     for d in &done {
-        let (commit, files) = d.change(&commits);
+        let (commit, files) = d.change(&commits, &closings);
         let own = tree.changed(&files);
         let work = figures::Work {
             done: d,
@@ -176,7 +178,8 @@ fn look(
         tasks.push(json!({"task": d.name(), "commit": commit, "files": code, "crates": own.len(), "figures": of, "past": past}));
     }
     let talk = turns::read(&place.make, &place.tree, (&from.0, &from.1));
-    let (promoted, gone) = promotion::read(&place.common, &read, (since, now), &mut spent);
+    let (promoted, gone) =
+        promotion::read(&place.common, (&read, &closings), (since, now), &mut spent);
     let totals = totals(&tasks, limits);
     let worked = read.iter().any(|l| l.from >= since && l.in_pool());
     // each input is there, or quiet - read, with nothing in it for these hours -, or gone
@@ -192,7 +195,7 @@ fn look(
             !lines::readable(&place.common) || read.is_empty() && !done.is_empty(),
         ),
         (
-            "the tasks' commits (their subjects on staging)",
+            "the tasks' commits (on staging, by the task files they closed or their subjects)",
             !tasks.is_empty() && tasks.iter().all(|t| t["commit"] == ""),
         ),
     ];

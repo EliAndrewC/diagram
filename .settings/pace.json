@@ -22,14 +22,14 @@
   },
   {
     "name": "same-text-again",
-    "says": "Times a crate the task changed was compiled again from the same text",
+    "says": "Times a crate the task changed was compiled again though since its last time neither its text had changed nor that of a crate it stands on",
     "needs": "none",
     "limit": 2,
     "reason": "nothing had changed; two let a cut-off run and a run at hand-in pass (a GUESS)"
   },
   {
     "name": "builds-without-an-edit",
-    "says": "Builds after the first that compiled something though no crate the task changed had a new text",
+    "says": "Runs after the first that compiled something though since the last run no crate the task changed had a new text, however many crates it compiled",
     "needs": "none",
     "limit": 3,
     "reason": "a build answers an edit; three let the base move at hand-in, a second crate's tests and one lost run pass (a GUESS)"
@@ -50,7 +50,7 @@
   },
   {
     "name": "red-runs",
-    "says": "Builds and test runs that ended red",
+    "says": "Runs of builds or tests in which something ended red, each once however many crates were red",
     "needs": "one or two",
     "limit": 6,
     "a_file": 0.2,
@@ -81,7 +81,7 @@
   },
   {
     "name": "paper-turns",
-    "says": "The turns that filed, asked for a review or handed in",
+    "says": "The builders' turns that filed, asked for a review or handed in; a reviewer's own turns are none",
     "needs": "about 6",
     "limit": 12,
     "reason": "a filing, a plan review sent and read, and a hand-in are six; twice that lets one more round pass (a GUESS)"

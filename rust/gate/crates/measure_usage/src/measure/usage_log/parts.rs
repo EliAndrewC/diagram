@@ -2,7 +2,8 @@
 //
 // - `parts`: one for each agent that worked on it - `agent` (a builder, a fix round, a fix-up, a repair, a plan review, a close-out's
 //   step, else the agent's type), what it ran as (`type`), its brief's `kind` or its close-out's `step`, its `model`, and its own
-//   `minutes` at work (its turns and calls, the idle time between two wakes left out), `turns` and `tokens` by kind.
+//   `minutes` at work (its turns and calls, the idle time between two wakes left out), `turns`, `tokens` by kind, and `activity`, the
+//   count of its own turns in each class: a reviewer's are told from its builder's so.
 // - `activity`: the turns and tokens by what each turn was for ([`super::activity`]).
 // - `minutes`: the clock by the categories `make task-time` prints, and `unattributed`, summing to `wall`.
 // - `builds`: the compiles its runs held.
@@ -134,10 +135,14 @@ fn part(agent: &Agent, own: Tok, fix_round: bool) -> Value {
         *models.entry(&t.model).or_default() += 1;
     }
     let model = models.into_iter().max_by_key(|(_, n)| *n);
+    let mut by = BTreeMap::<&str, usize>::new();
+    for t in &agent.turns {
+        *by.entry(activity::class(t)).or_default() += 1;
+    }
     let mut out = json!({
         "agent": role(agent, fix_round), "type": agent.kind,
         "model": model.map_or(NO_MODEL, |(m, _)| m), "minutes": minutes(length(&at_work(agent))),
-        "turns": agent.turns.len(), "tokens": tokens(own),
+        "turns": agent.turns.len(), "tokens": tokens(own), "activity": by,
     });
     match &agent.head {
         Head::Builder(m) => out["kind"] = m.kind.as_str().into(),

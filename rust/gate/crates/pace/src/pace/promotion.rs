@@ -19,7 +19,7 @@ use l7r_text::names::lane_dir;
 use serde_json::{json, Value};
 
 use super::figures::Spent;
-use super::finished::{self, Commit, Done};
+use super::finished::{self, Closings, Commit, Done};
 use super::git;
 use super::lines::Line;
 
@@ -123,7 +123,7 @@ fn count(n: usize) -> f64 {
 #[must_use]
 pub fn read(
     common: &Path,
-    lines: &[Line],
+    (lines, closings): (&[Line], &Closings),
     (since, now): (f64, f64),
     spent: &mut Spent,
 ) -> (Value, Option<&'static str>) {
@@ -188,8 +188,9 @@ pub fn read(
         row[WAIT] = json!(all / count(carried.len()));
     }
     let commits: Vec<Commit> = carried.into_iter().map(|(_, c)| c.commit).collect();
-    row["tasks_an_hour"] =
-        json!(count(landed(common, &commits, since, now)) * 3600.0 / (now - since).max(1.0));
+    row["tasks_an_hour"] = json!(
+        count(landed(common, (&commits, closings), (since, now))) * 3600.0 / (now - since).max(1.0)
+    );
     let lacks = if lost || moved == 0 && builds > 0 {
         Some("promotion's moves (l7r-lane/lane.jsonl)")
     } else if code > 0 && builds == 0 {
@@ -201,10 +202,14 @@ pub fn read(
 }
 
 // How many of the tasks finished from a day before `since` have their commit among `carried`.
-fn landed(common: &Path, carried: &[Commit], since: f64, now: f64) -> usize {
+fn landed(
+    common: &Path,
+    (carried, closings): (&[Commit], &Closings),
+    (since, now): (f64, f64),
+) -> usize {
     let hours = (super::utc(since - super::lines::BACK_S), super::utc(now));
     let done = finished::between(common, (&hours.0, &hours.1));
-    let here = |d: &&Done| !d.change(carried).0.is_empty();
+    let here = |d: &&Done| !d.change(carried, closings).0.is_empty();
     done.iter().filter(here).count()
 }
 

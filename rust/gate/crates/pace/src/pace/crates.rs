@@ -75,17 +75,20 @@ impl Crates {
     // Whether `name` stands on one of `own`, at any depth.
     #[must_use]
     pub fn stands_on(&self, name: &str, own: &BTreeSet<String>) -> bool {
+        self.below(name).iter().any(|c| own.contains(*c))
+    }
+
+    // The crates that `name` stands on, at any depth.
+    #[must_use]
+    pub fn below(&self, name: &str) -> BTreeSet<&str> {
         let (mut seen, mut next) = (BTreeSet::new(), vec![name]);
         while let Some(n) = next.pop() {
             for d in self.on.get(n).into_iter().flatten() {
-                if own.contains(d) {
-                    return true;
-                }
                 if seen.insert(d.as_str()) {
                     next.push(d);
                 }
             }
         }
-        false
+        seen
     }
 }

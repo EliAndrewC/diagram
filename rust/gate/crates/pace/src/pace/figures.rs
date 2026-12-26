@@ -72,6 +72,16 @@ pub struct Work<'a> {
     pub seen: &'a HashMap<Built<'a>, f64>,
 }
 
+// A crate and its text's hash.
+type Text<'a> = (&'a str, Option<&'a str>);
+
+// One run of `make` or `cargo`, which writes a line a crate: its process, or the line's own place where it has none.
+type Run = (Option<u64>, usize);
+
+fn run_of(l: &Line, place: usize) -> Run {
+    (l.run, if l.run.is_some() { 0 } else { place })
+}
+
 impl Work<'_> {
     // Whether `l` is a line of this task: run in a tree of the pool, before its hand-in, in its feature's log.
     fn has(&self, l: &Line) -> bool {
@@ -84,18 +94,19 @@ impl Work<'_> {
     #[must_use]
     pub fn figures(&self, lines: &[Line], spent: &mut Spent) -> BTreeMap<&'static str, f64> {
         let mine: Vec<&Line> = lines.iter().filter(|l| self.has(l)).collect();
-        let mut of = BTreeMap::from([
-            (TURNS, self.done.turns),
-            (PAPER, self.done.paper),
-            (AFTER_RED, self.done.red),
-        ]);
+        let mut of = BTreeMap::from([(TURNS, self.done.turns)]);
+        if let Some((paper, red)) = self.done.of_builders {
+            of.extend([(PAPER, paper), (AFTER_RED, red)]);
+        }
         if mine.is_empty() {
             return of;
         }
         self.compiled(&mine, &mut of, spent);
         let count = |n: usize| f64::from(u32::try_from(n).unwrap_or(u32::MAX));
-        let red = |l: &&&Line| (l.is("build") || l.is("test")) && l.code != Some(0);
-        of.insert(REDS, count(mine.iter().filter(red).count()));
+        let red = |l: &Line| (l.is("build") || l.is("test")) && l.code != Some(0);
+        let reds = mine.iter().enumerate().filter(|(_, l)| red(l));
+        let reds: BTreeSet<Run> = reds.map(|(n, l)| run_of(l, n)).collect();
+        of.insert(REDS, count(reds.len()));
         let waits = mine.iter().filter(|l| l.is("slot-wait"));
         of.insert(WAIT, waits.map(|l| l.took()).sum());
         let tools = mine.iter().filter(|l| self.needless_tool(l));
@@ -103,53 +114,73 @@ impl Work<'_> {
         of
     }
 
-    // Whether `l` built a tool again though nothing the task changed is in it.
+    // Whether `l` built a tool again though nothing the task changed is in it. A call that found it as it should be compiled nothing.
     fn needless_tool(&self, l: &Line) -> bool {
-        // a program's own name has dashes where its crate has none
+        // a program's own name has dashes where its crate has none, or another name than its crate, which its unit tells
         let mut made = l.rebuilt.iter().map(|c| c.replace('-', "_"));
-        l.is("tool-build") && !made.any(|c| self.own.contains(&c))
+        let its = made.any(|c| self.own.contains(&c))
+            || l.units().any(|(u, _)| self.own.contains(&u.name));
+        l.is("tool-build") && !l.rebuilt.is_empty() && !its
     }
 
     // The figures of what `mine` compiled.
     fn compiled(&self, mine: &[&Line], of: &mut BTreeMap<&'static str, f64>, spent: &mut Spent) {
         let task = self.done.name();
         let (mut all, mut crates) = (0.0, 0.0);
-        let mut had: BTreeSet<Built<'_>> = BTreeSet::new();
-        let mut texts: BTreeSet<(&str, Option<&str>)> = BTreeSet::new();
-        for k in [MOVED, KNOWN, OPTIMIZED, TWICE, IDLE] {
+        // each crate of one kind, profile and features as it was last compiled: its text, and those that the crates below it had by then
+        let mut had = BTreeMap::new();
+        let mut last: BTreeMap<&str, Option<&str>> = BTreeMap::new();
+        // the runs that compiled something, the first one first, and whether a crate of the task's had a new text in it
+        let mut runs: Vec<(Run, bool)> = Vec::new();
+        for k in [MOVED, KNOWN, OPTIMIZED, TWICE] {
             of.insert(k, 0.0);
         }
-        for l in mine.iter().filter(|l| l.is("build")) {
-            let (first, mut edited, mut any) = (had.is_empty(), false, false);
+        let builds = mine.iter().enumerate().filter(|(_, l)| l.is("build"));
+        for (n, l) in builds.filter(|(_, l)| l.units().next().is_some()) {
+            // a line's crates stand in the order they were done, which need not be that of who stands on whom
+            let mut edited = false;
+            for (u, _) in l.units() {
+                let old = last.insert(&u.name, u.content());
+                edited |= self.own.contains(&u.name) && old != Some(u.content());
+            }
             for (u, secs) in l.units() {
                 let name = u.name.as_str();
                 let mut past = |figure: &'static str, by: f64| {
                     *of.entry(figure).or_default() += by;
                     spent.add(figure, u, secs, &task);
                 };
-                any = true;
                 all += secs;
                 crates += 1.0;
                 if !["", "opt 0"].contains(&u.profile.as_str()) {
                     past(OPTIMIZED, secs);
                 }
                 let own = self.own.contains(name);
-                if own {
-                    edited |= texts.insert((name, u.content()));
-                } else if self.tree.ours(name) && !self.tree.stands_on(name, self.own) {
+                if !own && self.tree.ours(name) && !self.tree.stands_on(name, self.own) {
                     past(MOVED, secs);
                     if self.seen.get(&u.built()).is_some_and(|t| *t < l.from) {
                         past(KNOWN, secs);
                     }
                 }
-                if !had.insert(u.built()) && own {
-                    past(TWICE, 1.0);
+                if own {
+                    let below = self.tree.below(name);
+                    let below = last.iter().filter(|(c, _)| below.contains(*c));
+                    let below: Vec<Text<'_>> = below.map(|(c, t)| (*c, *t)).collect();
+                    let (name, kind, profile, features, text) = u.built();
+                    let now = (text, below);
+                    if had.insert((name, kind, profile, features), now.clone()) == Some(now) {
+                        past(TWICE, 1.0);
+                    }
                 }
             }
-            if any && !first && !edited {
-                *of.entry(IDLE).or_default() += 1.0;
+            let run = run_of(l, n);
+            if let Some((_, e)) = runs.iter_mut().find(|(r, _)| *r == run) {
+                *e |= edited;
+            } else {
+                runs.push((run, edited));
             }
         }
+        let idle = runs.iter().skip(1).filter(|(_, edited)| !edited);
+        of.insert(IDLE, idle.map(|_| 1.0).sum());
         if crates > 0.0 {
             of.insert(EACH, all / crates);
         }

@@ -152,7 +152,8 @@ fn each_agent_is_a_part_and_the_activity_sums_to_the_totals() {
     let four = json!({"fresh": 4, "cache_write": 8, "cache_read": 12, "output": 16, "total": 40});
     assert_eq!(
         parts[0],
-        json!({"agent": "builder", "type": "builder", "kind": "fix", "model": "opus", "minutes": 12.0, "turns": 4, "tokens": four})
+        json!({"agent": "builder", "type": "builder", "kind": "fix", "model": "opus", "minutes": 12.0, "turns": 4, "tokens": four,
+            "activity": {"reading": 1, "builds and tests": 1, "review": 1, "hand-in": 1}})
     );
     assert_eq!(parts[4]["step"], "IDENT the checks");
     let activity = row["activity"].as_object().unwrap();
