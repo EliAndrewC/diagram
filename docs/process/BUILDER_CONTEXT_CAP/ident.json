@@ -10,6 +10,13 @@
       "at": "rust/guard/shared/lane_facts/src/context.rs:CAP_TOKENS"
     },
     {
+      "name": "UNEDITED_TOKENS",
+      "value": 200000,
+      "date": "2026-12-26",
+      "measurement": 2,
+      "at": "rust/guard/command_rules/src/guards/context_cap_hooks/unedited.rs:UNEDITED_TOKENS"
+    },
+    {
       "name": "CEILING_TOKENS",
       "value": 340000,
       "date": "2026-12-07",
@@ -33,7 +40,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/guard/command_rules/src/guards/context_cap_hooks.rs and its band, split, named and own modules refuse a builder's call"
+      "what": "rust/guard/command_rules/src/guards/context_cap_hooks.rs and its band, split, named and own modules refuse a builder's call, and its unedited module tells one that has edited nothing"
     },
     {
       "kind": "tool",

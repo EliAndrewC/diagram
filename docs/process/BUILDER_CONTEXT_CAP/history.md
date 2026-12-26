@@ -210,3 +210,14 @@
 - **Rejected**: 12,000 bytes, estimated in 499 T16 to keep far fewer builders under the cap; the audit could not measure what a bar deters.
 - **Reopens**: as the entry of 2026-12-20 to 12-22 says, read again at the next audit.
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-25/s1048-read-bar-week/results.md`, 1,070 builder sessions under the bar.
+
+## 2026-12-26: a builder far in with no edit is told (S1083)
+
+- **Weighed**: leaving a builder to find the cap by itself; one notice at 200,000 tokens with nothing edited; a refusal there.
+- **Taken**: the notice, in `unedited_told`. Of 62 builders at 200,000 tokens or more at their first edit 48 passed the cap, against 10 of
+  259 under 100,000, and two of the slow tasks looked at on 2026-12-26 made their first edit past 265,000. An edit is what git says
+  changed in the tree since the session began, since builders edit through the shell too.
+  The read bar (the entries of 2026-12-20 to 12-22 and 2026-12-25) holds each call's reads; it leaves a task too big for one builder.
+- **Rejected**: a refusal, since 14 of the 62 did finish under the cap, and a builder about to edit would be stopped.
+- **Reopens**: of 20 builders told, as many pass the cap as the 77% that did untold.
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-22/501-t80-context-cap-causes/results.md`.

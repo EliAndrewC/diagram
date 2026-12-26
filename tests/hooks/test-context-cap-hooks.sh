@@ -261,6 +261,24 @@ for cmd in 'make decide F=451 T=T05 > /tmp/t427-decide.log 2>&1' 'make builder-c
   [ "$RC" -eq 0 ] && ok "$cmd passes" || no "$cmd refused" "(rc=$RC: $OUT)"
 done
 
+echo "13. a code builder past 200000 tokens with no edit of its tree is told so once (S1083); one that has edited is told nothing"
+# Asserts BUILDER_CONTEXT_CAP.unedited_told.
+SAID="$N/.git/l7r-said/$AID.unedited"; NOTE='it has edited nothing in'
+PART="BUILDER-BRIEF standalone S7 KIND=fix JOBS=1 TREE=$C"$'\nSTOP POINT (fix): the work, then hand in'
+part() {  # part <tokens> <when its session began>: a code builder of the tree $C
+  brief "$PART" "$1"; jq -c --arg t "$2" 'if .type == "user" then .timestamp = $t else . end' "$OWN" > "$OWN.new" && mv "$OWN.new" "$OWN"
+}
+rm -f "$SAID"
+part 200000 2999-01-01T00:00:00.000Z; run builder Bash "$(bash_in 'ls')"
+[ "$RC" -eq 0 ] && ! seen OUT -q "$NOTE" && ok "at 200000 nothing is said" || no "said at 200000" "(rc=$RC: $OUT)"
+part 250000 2999-01-01T00:00:00.000Z; run builder Bash "$(bash_in 'ls')"
+[ "$RC" -eq 0 ] && seen OUT -q "$NOTE" && seen OUT -q 'make task-add' && ok "past it the call passes with the notice" || no "no notice" "(rc=$RC: $OUT)"
+run builder Bash "$(bash_in 'ls')"
+[ "$RC" -eq 0 ] && ! seen OUT -q "$NOTE" && ok "...once" || no "said twice" "(rc=$RC: $OUT)"
+rm -f "$SAID"; echo x > "$C/edited.rs"; part 250000 2001-01-01T00:00:00.000Z; run builder Bash "$(bash_in 'ls')"
+[ "$RC" -eq 0 ] && ! seen OUT -q "$NOTE" && [ -f "$SAID" ] && ok "one that has edited is told nothing, and looked at once" || no "told of no edit" "(rc=$RC: $OUT)"
+rm -f "$C/edited.rs"
+
 echo
 echo "context-cap-hooks: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

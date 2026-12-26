@@ -13,6 +13,8 @@
 // the session's, so the builder's own is derived from it; for a headless builder it is the builder's own. Where the
 // context cannot be read the call passes: a guard that cannot see the context does not guess it.
 //
+// Under the cap: a code builder two thirds of the way to it with no edit made is told so once ([`unedited`]).
+//
 // The wrap-up band ([`band`]): from the cap to [`WRAP_UP_CEILING_TOKENS`] a builder may still run the steps of its stop
 // point, where its brief tells it to stop building and hand in. Anything else is refused, naming what is still allowed.
 // Past the ceiling only the exit is left.
@@ -97,6 +99,8 @@ enum Said {
         handoff: PathBuf,
         what: String,
     },
+    // Under the cap, the one look at a builder far into its context: told where it has edited nothing ([`unedited`]).
+    Unedited(unedited::Look),
     // Past the cap, let through by the session's `make context-ok` permit for this agent, its reason.
     Permitted(String),
     // A resume of a builder whose brief names no task: passed, recorded.
@@ -215,6 +219,15 @@ fn answer(
             log("blocked", "SPLIT_OK with no reason", "SPLIT_OK-no-reason");
             vec![Answer::Refuse(text)]
         }
+        Some(Said::Unedited(look)) => {
+            let mut said = vec![unedited::marked(&look.mark)];
+            if let Some(tree) = &look.bare {
+                let detail = format!("{}: {} tokens", look.agent, look.tokens);
+                log("reminded", &detail, "unedited");
+                said.insert(0, Answer::Notice(unedited::notice(look.tokens, cap, tree)));
+            }
+            said
+        }
         Some(Said::Permitted(why)) => {
             log("escaped", &why, "context-ok-permit");
             Vec::new()
@@ -328,12 +341,16 @@ fn own_cap(
     clone: &dyn Fn() -> Option<PathBuf>,
 ) -> Option<Said> {
     // Every call of the main session and of a defined agent ends here.
-    let Builder { tree, agent, own } = builder_of(input, here, env)?;
-    let agent = agent.as_str();
-    let tokens = context(&own)?;
-    if tokens <= cap {
+    let builder = builder_of(input, here, env)?;
+    let tokens = context(&builder.own)?;
+    if tokens <= unedited::notice_at(cap) {
         return None;
     }
+    if tokens <= cap {
+        return unedited::look(&builder, tokens, field(input, "tool_name")).map(Said::Unedited);
+    }
+    let Builder { tree, agent, own } = builder;
+    let agent = agent.as_str();
     // The handoff and the permit are the session's tree's, whatever tree the builder's shell stands in ([`seat`]).
     let home = seat(clone(), &tree);
     let (root, _, _, _) = filed_at(&with_cwd(input, &home), here, env)?;
@@ -736,6 +753,7 @@ mod band;
 mod named;
 mod own;
 mod split;
+mod unedited;
 
 pub const WRAP_UP_CEILING_TOKENS: u64 = band::CEILING_TOKENS;
 

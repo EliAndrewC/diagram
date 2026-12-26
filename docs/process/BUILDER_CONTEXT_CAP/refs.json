@@ -90,6 +90,14 @@
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.stop_point_split"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/unedited.rs",
+      "citation": "// PROCESS: BUILDER_CONTEXT_CAP.unedited_told"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/unedited.rs",
+      "citation": "// PROCESS: BUILDER_CONTEXT_CAP.unedited_told"
+    },
+    {
       "file": "rust/guard/shared/lane/src/tiers.rs",
       "citation": "// PROCESS: BUILDER_CONTEXT_CAP.call_reads_barred"
     },
@@ -164,6 +172,8 @@
     "rust/guard/command_rules/src/guards/context_cap_hooks/split/tests.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/context_cap_hooks/tests/resume.rs",
+    "rust/guard/command_rules/src/guards/context_cap_hooks/unedited.rs",
+    "rust/guard/command_rules/src/guards/context_cap_hooks/unedited/tests.rs",
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/lane/src/tiers/tests.rs",
     "rust/guard/shared/lane_facts/src/context.rs",
@@ -200,6 +210,10 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
       "name": "S1048"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
+      "name": "S1083"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/history.md",
@@ -371,6 +385,10 @@
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
+      "name": "rust/guard/command_rules/src/guards/context_cap_hooks/unedited.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/ident.json",
       "name": "rust/guard/shared/lane/src/tiers/tests.rs"
     },
     {
@@ -396,6 +414,10 @@
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements.jsonl",
       "name": "472 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_CONTEXT_CAP/measurements.jsonl",
+      "name": "501 T80"
     },
     {
       "file": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-01/472-t01-close/contexts.py",
@@ -3040,6 +3062,14 @@
       "rule": "BUILDER_CONTEXT_CAP.resume_refused"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/unedited.rs",
+      "rule": "BUILDER_CONTEXT_CAP.unedited_told"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/context_cap_hooks/unedited/tests.rs",
+      "rule": "BUILDER_CONTEXT_CAP.unedited_told"
+    },
+    {
       "file": "rust/guard/shared/lane/src/tiers.rs",
       "rule": "BUILDER_CONTEXT_CAP.call_reads_barred"
     },
@@ -3110,6 +3140,10 @@
     {
       "file": "tests/hooks/test-context-cap-hooks.sh",
       "rule": "BUILDER_CONTEXT_CAP.stop_point_split"
+    },
+    {
+      "file": "tests/hooks/test-context-cap-hooks.sh",
+      "rule": "BUILDER_CONTEXT_CAP.unedited_told"
     },
     {
       "file": "tests/hooks/test-context-cap-hooks.sh",

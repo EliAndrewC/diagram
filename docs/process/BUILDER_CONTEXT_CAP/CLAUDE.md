@@ -7,6 +7,9 @@ A builder reads files in parts; past 300,000 tokens of context it may only write
 - `cap`: past the setting `builder-context-cap` (300,000, measured) and the band, every call but the handoff exit is refused, naming the
   file and the next step: write it and stop. Escape: `CONTEXT_OK="<reason>"` in a Bash command, or `make context-ok AID=<agent id>
   WHY="<why>"` for an hour of any tool.
+- `unedited_told`: a code builder past two thirds of the cap (200,000, measured) whose tree holds no change written since its session
+  began is told once, by a notice, to build one part that compiles, file the rest and hand in; not a measurement, a fix-up or a lane
+  repair. It refuses nothing, so no escape.
 - `handoff_exit`: the exit is a Write, Edit or Read of `<git common dir>/l7r-handoffs/<task>-<agent id>.md`, of the builder's
   report `l7r-reports/<feature>-<task>.md`, or of a handoff its brief names there; the git dir is the session's tree's.
 - `wrap_up_band`: from the cap to 40,000 past it (`CEILING_TOKENS`, a GUESS) the stop point's steps and reads pass, each recorded

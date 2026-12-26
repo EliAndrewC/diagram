@@ -313,6 +313,7 @@ key	verdict	chars	guard	kind	by	over	head
 80a63ae8a587e631	BASELINE	98	check-bundle-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: CHECK_BUNDLE_OK needs a REASON - two words and eight characters -
 80b5180e13d3a7ce	PASS	221	finished-run-hooks	notice	a255b5c3c054f2da4		A WAITER IS SPINNING ON A DEAD PRODUCER (nothing writes its file
 8190648da3cd469e	PASS	411	agent-stall-hooks	notice	a0fae6d6497e630f0		agent-stall: STALLED stallN: transcript unchanged for Ns, last record a tool_result with
+81ea44578d9b110a	PASS	476	context-cap-hooks	notice	a51d8a5b6a535ae02		context-cap: this builder's context is N tokens and it has edited nothing
 81f7c277d8526298	PASS	982	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
 821bb8baf686493e	PASS	107	no-poll-hooks	notice	ad-hoc sonnet message-check aa702292a2fe849ce (round 1), 2026-11-23		POLL_OK permitted this wait, and a ceiling was added: past N minutes
 826d0a11dab1b9fe	PASS	371	pool-idle-hooks	block	a5dbeb83c6361b90c		pool-idle: a deliberate stop has stood past its reminder bound: the lane

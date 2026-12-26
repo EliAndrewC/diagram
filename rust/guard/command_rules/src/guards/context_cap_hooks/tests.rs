@@ -17,23 +17,23 @@ use l7r_os::tempdir::TempDir;
 use l7r_os::testkit::worktree;
 
 const PINNED: &str = include_str!("payloads.json");
-const AID: &str = "af3dc58915037d8d6";
+pub(super) const AID: &str = "af3dc58915037d8d6";
 
 fn pinned(which: &str) -> Value {
     serde_json::from_str::<Value>(PINNED).unwrap()[which].clone()
 }
 
-fn none(_: &str) -> Option<String> {
+pub(super) fn none(_: &str) -> Option<String> {
     None
 }
 
 // No session tree resolved: the call's cwd gives the tree.
-fn no_tree() -> Option<PathBuf> {
+pub(super) fn no_tree() -> Option<PathBuf> {
     None
 }
 
 // An assistant row of one model call whose context is `tokens`.
-fn call(tokens: u64) -> Value {
+pub(super) fn call(tokens: u64) -> Value {
     json!({"type": "assistant", "message": {"id": "msg_x", "usage": {
         "input_tokens": 2, "cache_read_input_tokens": tokens - 102, "cache_creation_input_tokens": 100, "output_tokens": 50}}})
 }
@@ -42,12 +42,12 @@ fn call(tokens: u64) -> Value {
 // the session's tree `diagram/.worktrees/coordinator` (`tree`), which holds a defined agent `review-x`; and the
 // session's transcript directory holding the builder's own transcript of `rows`. `task` puts a started task in force
 // for feature 451-x.
-struct Fixture {
+pub(super) struct Fixture {
     dir: TempDir,
 }
 
 impl Fixture {
-    fn new(tag: &str, rows: &[Value], task: Option<&str>) -> Self {
+    pub(super) fn new(tag: &str, rows: &[Value], task: Option<&str>) -> Self {
         let dir = TempDir::new(&format!("guard-context-cap-{tag}"));
         let checkout = std::fs::canonicalize(dir.path()).unwrap().join("diagram");
         let (common, tree) = (
@@ -89,7 +89,7 @@ impl Fixture {
     }
 
     // The session's tree, the coordinator's.
-    fn tree(&self) -> PathBuf {
+    pub(super) fn tree(&self) -> PathBuf {
         self.checkout().join(".worktrees/coordinator")
     }
 
@@ -100,7 +100,7 @@ impl Fixture {
 
     // Holds both trees in memory (`testkit::git`), so that no question of where a call stands starts a process: for a test of many
     // calls that asks nothing of the tree's own git directory, which [`Self::git`] writes for the real git.
-    fn held(self) -> Self {
+    pub(super) fn held(self) -> Self {
         for at in [self.checkout(), self.tree()] {
             assert!(l7r_os::testkit::git::run(&at.to_string_lossy(), &["init", "-q"]).ok());
         }
@@ -131,7 +131,7 @@ impl Fixture {
         self.dir.join("proj/sess.jsonl")
     }
 
-    fn transcript(&self, aid: &str, rows: &[Value]) {
+    pub(super) fn transcript(&self, aid: &str, rows: &[Value]) {
         let d = self.dir.join("proj/sess/subagents");
         std::fs::create_dir_all(&d).unwrap();
         let text: String = rows.iter().map(|r| r.to_string() + "\n").collect();
@@ -149,7 +149,7 @@ impl Fixture {
     }
 
     // The pinned `which` payload, its `cwd` and `transcript_path` this fixture's, its tool `tool` with `tool_input`.
-    fn input(&self, which: &str, tool: &str, tool_input: Value) -> Value {
+    pub(super) fn input(&self, which: &str, tool: &str, tool_input: Value) -> Value {
         let mut p = pinned(which);
         p["cwd"] = json!(self.tree());
         p["transcript_path"] = json!(self.session());
@@ -158,7 +158,7 @@ impl Fixture {
         p
     }
 
-    fn bash(&self, which: &str, cmd: &str) -> Value {
+    pub(super) fn bash(&self, which: &str, cmd: &str) -> Value {
         self.input(which, "Bash", json!({"command": cmd}))
     }
 }
