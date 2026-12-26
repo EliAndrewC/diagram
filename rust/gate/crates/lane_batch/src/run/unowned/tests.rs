@@ -488,3 +488,49 @@ fn two_rows_name_a_file_and_a_command_once() {
     );
     assert!(twice.contains(&said), "{twice}");
 }
+
+// Would catch a batch ended on a file its own fix-up wrote last with that fix-up named the session's filing, which would send the
+// session to mend a commit it never made; and one whose dropped fix-up is still passed over.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
+#[test]
+fn a_batch_s_own_fix_up_is_no_file_s_owner() {
+    let fix = "f1f1f1f1f1";
+    let owners = |code: i32| {
+        let dir = bare("lane-unowned-fixup");
+        let l = lane(dir.path());
+        let fields = json!({"batch": "lane-1", "mode": crate::lines::MODE, "snapshot": "d1", "changes": ["c1"]});
+        l.append("batch", &fields).unwrap();
+        l.append("fixup", &json!({"batch": "lane-1"})).unwrap();
+        let fixed = json!({"batch": "lane-1", "commit": fix, "code": code});
+        l.append("fixed", &fixed).unwrap();
+        let text = row(TAKEN);
+        let reds = attribute::reds(&[], ("", ""), &Place::read(l.common, &[]), &text);
+        let units: Vec<String> = reds.into_iter().map(|r| r.unit).collect();
+        let reads = Reads {
+            each: &[],
+            written: &|_| format!("{fix}\tlane-1 fix-up\n{FILED}\tc\n"),
+            subject: &|_| String::new(),
+            past: &|_| Ok(None),
+        };
+        let at = ("lane-1", l.common);
+        refused(&l, at, (1, false), &units, (&text, "at"), &reads).unwrap();
+        of(dir.path(), EVENT)[0]["owners"].clone()
+    };
+    let filing = format!("the session's filing {} (\"c\"): {PART}", short(FILED));
+    assert_eq!(owners(0), filing);
+    let dropped = format!(
+        "the session's filing {} (\"lane-1 fix-up\"): {PART}",
+        short(fix)
+    );
+    assert_eq!(owners(1), dropped);
+}
+
+// Would catch a commit of another author, time or subject passed over as a pick of the batch's own.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
+#[test]
+fn a_pick_of_the_batch_s_commit_is_passed_over_and_a_commit_that_differs_from_it_is_not() {
+    let own = strings(&["a\0a@x\x001\0461 T01: one"]);
+    let log = "c0\ta\0a@x\x001\0461 T01: one\nc1\ta\0a@x\x002\0461 T01: one\nc2\ta\0a@x\x001\0two\tparts\n";
+    assert_eq!(others(log, &own), "c1\t461 T01: one\nc2\ttwo\tparts\n");
+    assert_eq!(others("", &own), "");
+}

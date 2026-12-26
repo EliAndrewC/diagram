@@ -39,6 +39,7 @@ mod ends;
 mod filing;
 mod fix;
 mod fixup_merge;
+mod fixup_owner;
 mod halves;
 mod hand_fix;
 mod hand_in;

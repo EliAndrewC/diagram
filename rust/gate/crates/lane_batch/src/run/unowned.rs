@@ -11,8 +11,9 @@
 //
 // A file's owner is the last commit of the candidate past `origin/main` that wrote it and is not the batch's own, so the session's
 // filing; where there is none, a file under `specs/open/features/<feature>/` is that feature's spec's, and any other is main's own. The batch's own
-// commits (its changes and its review-only commits) are passed over because one of them may be the last to have written in a directory
-// whose fault is not its own.
+// commits (its changes, its review-only commits and its fix-up's, [`own`]) are passed over because one of them may be the last to have
+// written in a directory whose fault is not its own. So is a copy of one that the lane picked onto a candidate formed again
+// ([`others`]), whose sha no line of the batch names.
 //
 // Two kinds of row are read in their own way:
 //
@@ -47,7 +48,7 @@ use l7r_gate_core::spec_dir;
 use l7r_records::features::lookup::Unit;
 use serde_json::{json, Value};
 
-use super::{git, short, Attempt, Lane};
+use super::{fixup, git, short, Attempt, Lane};
 use crate::place::Place;
 use crate::{attribute, log};
 
@@ -111,10 +112,38 @@ pub fn paths(tree: &Path, text: &str) -> Vec<String> {
     out
 }
 
-// The commits past `origin/main` that wrote `p` in `tree`, the last first, each `<sha>\t<subject>`.
-fn written(tree: &Path, p: &str) -> String {
-    let args = ["log", "--format=%H%x09%s", "origin/main..HEAD", "--", p];
-    git(tree, &args).1
+// What a pick of a commit keeps of it, as git's format: the author, the author's time, and the subject last.
+const KEPT: &str = "%an%x00%ae%x00%at%x00%s";
+
+// The commits past `origin/main` that wrote `p` in `tree` and are no pick of the batch's `own` ([`kept`]), the last first, each
+// `<sha>\t<subject>`.
+fn written(tree: &Path, p: &str, own: &[String]) -> String {
+    let format = format!("--format=%H%x09{KEPT}");
+    others(
+        &git(tree, &["log", &format, "origin/main..HEAD", "--", p]).1,
+        own,
+    )
+}
+
+// What a pick keeps ([`KEPT`]) of each of `commits` that `tree` holds.
+fn kept(tree: &Path, commits: &[String]) -> Vec<String> {
+    let format = format!("--format={KEPT}");
+    let read = |sha: &String| {
+        git(tree, &["show", "-s", &format, sha])
+            .1
+            .trim_end()
+            .to_owned()
+    };
+    commits.iter().map(read).filter(|k| !k.is_empty()).collect()
+}
+
+// The commits of `log`, each `<sha>\t<KEPT>`, that keep what none of `own` does, as `<sha>\t<subject>`.
+fn others(log: &str, own: &[String]) -> String {
+    log.lines()
+        .filter_map(|x| x.split_once('\t'))
+        .filter(|(_, k)| !own.iter().any(|o| o == k))
+        .map(|(sha, k)| format!("{sha}\t{}\n", k.rsplit('\0').next().unwrap_or(k)))
+        .collect()
 }
 
 // What [`refused`] reads of the candidate, handed in so that its tests need no repository: the files each of the batch's changes
@@ -160,7 +189,15 @@ fn by_owner(files: &[String], batch: &[String], written: &dyn Fn(&str) -> String
     each.join("; ")
 }
 
-// Batch `id`'s own commits, its changes and its review-only ones: never a file's owner.
+// Every commit of batch `id`'s own, never a file's owner: those its line names ([`of_batch`]) and its fix-up's, where it arrived and
+// no run dropped it.
+fn own(l: &Lane, lines: &[Value], id: &str) -> Vec<String> {
+    let mut commits = of_batch(lines, id);
+    commits.extend(fixup::Fix::read(l, id).commit);
+    commits
+}
+
+// The commits batch `id`'s line names, its changes and its review-only ones; [`own`] adds the fix-up's.
 fn of_batch(lines: &[Value], id: &str) -> Vec<String> {
     let Some(first) = lines
         .iter()
@@ -294,9 +331,11 @@ pub fn read(
     rows: &[String],
     output: (&str, &str),
 ) -> Result<Option<Attempt>, String> {
+    let lines = log::read(l.common);
+    let mine = kept(tree, &own(l, &lines, id));
     let reads = Reads {
-        each: &by_files(tree, &of_batch_changes(&log::read(l.common), id)),
-        written: &|p| written(tree, p),
+        each: &by_files(tree, &of_batch_changes(&lines, id)),
+        written: &|p| written(tree, p, &mine),
         subject: &|sha| git(tree, &["log", "-1", "--format=%s", sha]).1,
         past: &|d| past::past(l, d),
     };
@@ -334,7 +373,7 @@ fn refused(
     }
     let lines = log::read(l.common);
     let seen = Seen {
-        owners: by_owner(&files, &of_batch(&lines, id), reads.written),
+        owners: by_owner(&files, &own(l, &lines, id), reads.written),
         held: shared(&reds, reads.each, rows),
         files,
         whole: &whole,

@@ -3,9 +3,13 @@
 // the step and the resume, on git and the stand-in `make`. They stand in this crate alone, whose lines they drive, not in the step's
 // (`l7r_gate_lane_snapshot`), whose own tests take the rest.
 
-use l7r_gate_core::ci::fixtures::git;
+use l7r_gate_core::ci::fixtures::{commit, git, repo};
+use l7r_gate_lane_base::attribute;
 use l7r_gate_lane_base::log;
+use l7r_gate_lane_base::place::Place;
+use l7r_gate_lane_batch::run::bare::{lane, row};
 use l7r_gate_lane_batch::run::spec_taken::TOOK;
+use l7r_gate_lane_batch::run::unowned;
 use l7r_gate_lane_batch::run::unowned::develop::{REFORMED, WAIT};
 use serde_json::{json, Value};
 
@@ -203,4 +207,35 @@ fn a_whole_set_red_on_the_snapshot_s_own_rows_ends_the_batch_once_develop_is_pas
     // a snapshot batch formed since the repair's end: it holds the step no more, and the re-formed batch lands
     assert_eq!(step(&l), Ok(true));
     assert_eq!(last_landed(&w)["landed"], json!(all));
+}
+
+// Would catch a change picked onto a candidate formed again, its sha in no line of the batch, named as the session's filing: the
+// file's owner is the filing under it.
+// Asserts FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch.
+#[test]
+fn a_copy_of_the_batch_s_change_is_no_file_s_owner() {
+    let dir = repo("lane-seam-copy");
+    let p = dir.path();
+    git(p, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    commit(p, PART, "filed\n");
+    let filing = git(p, &["rev-parse", "HEAD"]);
+    commit(p, PART, "changed\n");
+    git(p, &["commit", "-q", "--amend", "-m", "461 T01: one"]);
+    let change = git(p, &["rev-parse", "HEAD"]);
+    git(p, &["checkout", "-q", "--detach", &filing]);
+    commit(p, "a.txt", "beside\n");
+    git(p, &["cherry-pick", &change]);
+    assert_ne!(git(p, &["rev-parse", "HEAD"]), change);
+    let common = p.join(".git");
+    let l = lane(&common);
+    let fields = json!({"batch": "lane-1", "changes": [change]});
+    l.append("batch", &fields).unwrap();
+    let text = row(TAKEN);
+    let reds = attribute::reds(&[], ("", ""), &Place::read(p, &[]), &text);
+    let units: Vec<String> = reds.into_iter().map(|r| r.unit).collect();
+    let out = unowned::read(&l, ("lane-1", p), (1, false), &units, (&text, "at"));
+    let stop = out.err().unwrap();
+    let owner = format!("the session's filing {} (", &filing[..10]);
+    assert!(stop.contains(&owner), "{stop}");
+    assert!(!stop.contains("461 T01: one"), "{stop}");
 }

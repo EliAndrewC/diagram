@@ -21,9 +21,9 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::super::snapshot_base::HELD_OUT;
-use super::super::{fixup, git, Lane, Redden};
+use super::super::{git, Lane, Redden};
 use super::past::{self, Stop, STALE};
-use super::{by_files, develop, of_batch, paths};
+use super::{by_files, develop, own, paths};
 use crate::attribute::{preflight, Change};
 use crate::log;
 
@@ -103,9 +103,7 @@ pub fn ended(
     }
     let output = std::fs::read_to_string(&r.attempt).unwrap_or_default();
     let lines = log::read(l.common);
-    let mut commits = of_batch(&lines, id);
-    commits.extend(fixup::Fix::read(l, id).commit);
-    let each = by_files(tree, &commits);
+    let each = by_files(tree, &own(l, &lines, id));
     let said = preflight::refusals(&output);
     let sure = foreign(tree, &said, &each, &|sha, f| added(tree, sha, f));
     if bisected(sure, &|| develop::rebuilt(&lines, id)) {

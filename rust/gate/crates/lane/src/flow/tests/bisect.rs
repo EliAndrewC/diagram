@@ -79,7 +79,7 @@ pub(super) fn world_of(tag: &str, makefile: &str, more: &dyn Fn(&std::path::Path
 }
 
 // One commit on `develop`'s tip writing `files` (or reverting `revert`), `staging` and `develop` moved to it: its sha.
-fn commit(w: &World, files: &[(&str, &str)], revert: Option<&str>, msg: &str) -> String {
+pub(super) fn commit(w: &World, files: &[(&str, &str)], revert: Option<&str>, msg: &str) -> String {
     let tree = w.root.parent().unwrap().join("scratch");
     let at = tree.to_string_lossy().into_owned();
     git(
