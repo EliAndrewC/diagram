@@ -92,3 +92,16 @@
 - **Taken**: `limit_raised_quickly`, with a line in the general sheet. Answers RN-254 with `limit_raised_quickly`. The GM's words are in
   `F524/request.md`, "2026-12-24: limits are raised quickly and backed off, a limit never hit being a fault too (RN-254)".
 - **Reopens**: a limit raised quickly that cost more finished work than the slow way would have.
+
+## A trial says how sure it is, and unsure keeps the higher count (2026-12-26, S1861)
+
+- **Weighed**: who says that a trial showed something: whoever reads its two figures, or a command that knows how much such figures vary.
+- **Rejected**: the two figures alone. 12 builders were called no better than 8 on two hours, 18.8 hand-ins an hour against 18.5, while
+  seven earlier stretches as long ran from 11.8 to 28.9.
+- **Rejected**: the range from the blocks of the two sides alone: neighboring hours are alike, so a short side hides how much one
+  evening differs from the next. The range is the wider of that and the known scatter.
+- **Rejected**: the lower count on CANNOT TELL. The GM, 2026-12-26: "if we do not know for sure and cannot tell then erring on the side of
+  more slots is safer".
+- **Taken**: `unsure_keeps_higher`, and `make how-sure`. Its figures: `measurements/2026-12-26/s1861-how-sure/results.md`.
+- **Reopens**: a trial the command called BETTER or WORSE whose repeat gave the other word, or a month in which every trial reads CANNOT
+  TELL: then the known scatter is too wide a yardstick, or the trials too short to be worth running. Looked at on 2027-01-26.

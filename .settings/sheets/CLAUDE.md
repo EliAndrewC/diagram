@@ -20,7 +20,8 @@ A tool is to read the table, so its four columns and their words stay as they ar
 
 Under the table, in this order, each a heading of its own:
 
-1. **Span**: how long a trial runs before it can be judged.
+1. **Span**: before the trial, the smallest difference that would matter, and how long a run must be to show it: `make how-sure
+   MATTERS=<it>` reads the scatter of the week before. After it, the word of `make how-sure MATTERS= BEFORE= AFTER= COUNTS="<old> <new>"`.
 2. **Other settings that do affect a trial of it**: each with the reason. A setting that is not named may move meanwhile.
 3. **Past trials**: one line each, with its date, the value before and after, which kinds of task were put first, what else was set
-   meanwhile, and the figures of before and after. A trial whose figures were not taken says so; they are never filled in afterwards.
+   meanwhile, the figures of before and after with their range, and the command's word. A trial whose figures were not taken says so; they are never filled in afterwards.

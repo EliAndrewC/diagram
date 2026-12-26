@@ -7,8 +7,8 @@ it owes a sheet of its own (`CLAUDE.md` beside this file; the second time is a G
 
 | figure | part | command | counts from |
 |---|---|---|---|
-| tasks landed an hour, in all and for compiled, documentation and research tasks | judged by | `make task-time SINCE=<from> UNTIL=<to>` names each landed task (it can run for several minutes); the split by kind is counted by hand from each task's tag | above the ordinary scatter from hour to hour, not measured yet: a GUESS |
-| the time a compiled task takes, from its take to its hand-in | judged by | `make task-time SINCE=<from> UNTIL=<to>` | the same |
+| tasks landed an hour, in all and for compiled, documentation and research tasks | judged by | `make task-time SINCE=<from> UNTIL=<to>` names each landed task (it can run for several minutes); the split by kind is counted by hand from each task's tag | what `make how-sure MATTERS=<it> BEFORE= AFTER=` calls BETTER or WORSE |
+| the time a compiled task takes, from its take to its hand-in | judged by | `make task-time SINCE=<from> UNTIL=<to>` | the same, with `FIGURE=minutes` |
 | memory, processor and disk waits, and the minutes builders wait for a compiler | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | how long promotions take | explains | `make tier-counts SINCE=<from> UNTIL=<to>` | not measured |
 
@@ -16,7 +16,15 @@ it owes a sheet of its own (`CLAUDE.md` beside this file; the second time is a G
 
 ## Span
 
-Two hours at least, and as long before the set as after it (a GUESS).
+<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.unsure_keeps_higher -->
+Before the set, name the smallest difference that would matter and ask how long a run must be to show it: `make how-sure MATTERS=<it>`.
+It answers from the scatter of the week before. Where that is longer than can be had, set the two values by turns, as it says, or say
+beforehand that the trial will not settle it. Two hours settle nothing (S1861's results,
+`docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/s1861-how-sure/results.md`).
+
+After it, the word is the command's: `make how-sure MATTERS=<it> BEFORE=<from>..<to> AFTER=<from>..<to> COUNTS="<old> <new>"`. CANNOT TELL is
+written so, never as no difference, and of a limit on how much runs at once the higher value then stays. Say beside it whether the
+tasks were alike and what else changed; the command lists the hand-ins of each side and the settings that moved.
 
 ## Raising and lowering
 

@@ -9,6 +9,9 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
 - `limit_raised_quickly`: a limit on how much runs at once is raised by several at once where the machine has carried more before, then
   watched, and lowered at once where the load slows the work. One never reached while tasks wait is too low, and one reached all the
   time is too high. A crash or a stall now and then is no reason to raise it slowly. Kept by hand, by whoever sets the value.
+- `unsure_keeps_higher`: a trial of a value is judged by `make how-sure`, given beforehand the smallest difference that would matter. Its
+  word is BETTER, WORSE, THE SAME or CANNOT TELL. CANNOT TELL is never written as no difference, and of a limit on how much runs at once
+  the higher value then stays. The command says both; no tool refuses a verdict given without it.
 - `read_from_the_record`: every reader takes the value from the one record, `docs/settings/switches.json` of the coordinator's tree, as
   it runs: never from its own tree's copy, nor from an environment variable. `HAND_IN_BASE=` on a command is refused, naming the set to
   run instead. Any other setting's variable is ignored where the record is read, and nothing says so. Two exceptions: a build reads

@@ -3,6 +3,7 @@
   "summary": "A count or toggle of how the process runs is a recorded setting, changed by one command, never by a task or code",
   "values": [],
   "triggers": [
+    {"kind": "date", "due": "2027-01-26"},
     {
       "kind": "event",
       "case": "a task filed only to change a number that already has its row, or a reader found taking a setting from anywhere but the record"
@@ -29,6 +30,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/trials/src/measure/how_sure/tests.rs", "why": "the arithmetic of the range, the log read and the command's refusals; its other tests assert unsure_keeps_higher"},
     {"tests": "rust/guard/shared/lane/src/compiler_places.rs", "why": "how the file beside the compiler tokens is parsed, and the line that says it differs from the record"},
     {"tests": "rust/guard/shared/lane/src/tiers/tests.rs", "why": "each knob's own reading and default, the pair refused together and how the record is shown; what a knob decides is the rule of the decision it belongs to"},
     {"tests": "rust/guard/shared/lane_facts/src/knobs/tests.rs", "why": "each knob's own reading, and how the record and the list are parsed, kept and refused where they do not read, which no rule of the card states"},

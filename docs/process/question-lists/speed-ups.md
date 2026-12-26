@@ -88,7 +88,8 @@ whose types name both Map and Speed-up is map work, and answers two more, 10 and
 ## 5. What should it save, how often, and is that worth its cost?
 
 - **SETTLED BY**: three numbers written down before the work: the time saved each time, how many times a day it would apply, counted
-  over a recent ordinary day, and what the work costs to build and keep. Each says measured or guess.
+  over a recent ordinary day, and what the work costs to build and keep. Each says measured or guess. Where it will be timed, also the
+  smallest saving that would matter, and how many runs show it against the times' known scatter (`make how-sure`).
 - **DEEPER WHEN**: it would apply to fewer than one case in ten (GUESS) or save under a second each time (GUESS), or the count comes
   from a quiet day. Then count a busy day as well. A small saving is not turned down for its size alone: weigh it against its cost,
   and if it is not taken, list it with its figure (question 9).
@@ -134,7 +135,8 @@ another step, at another time, or under another name.
   pieces of work gone (programs started, files read, listings, builds) and question 6 found nothing that does more. Give the two counts and
   write `not timed`: no old program is built or run against the new, and what question 5 expected stays a guess. **Any other change is
   timed**: the whole from question 1, before and after, beside what question 5 expected. For each side: the size of the work and how much
-  else was running. Run old and new by turns where you can, and the old one twice, to see how much it varies by itself.
+  else was running. Then the word of `make how-sure` on the two lists of times (`LESS=1`); CANNOT TELL is never written as no
+  difference. Run old and new by turns where you can, and the old one twice, to see how much it varies by itself.
 - **DEEPER WHEN**: the step got faster and the whole did not, the gain is no larger than the old way's own variation, or less than half
   of what was expected came (GUESS). Then find what the time went to. If that cannot be found, say the gain was not shown. A timing
   is evidence and never refuses a landing. A small change is timed after all where no count falls, as when the same work is run side by

@@ -10,6 +10,10 @@
       "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly, FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended -->"
     },
     {
+      "file": ".settings/sheets/general.md",
+      "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.unsure_keeps_higher -->"
+    },
+    {
       "file": "Makefile",
       "citation": "# PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
@@ -24,6 +28,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/how_sure.rs",
+      "citation": "// PROCESS: `SETTING_CHANGED_WITHOUT_TASK.unsure_keeps_higher`"
     },
     {
       "file": "rust/guard/shared/lane/src/compiler_places.rs",
@@ -77,6 +85,8 @@
     "rust/gate/crates/lane_tier/src/tiers/off_staging/tests.rs",
     "rust/gate/crates/lane_tier/src/tiers/tests.rs",
     "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+    "rust/gate/crates/trials/src/measure/how_sure.rs",
+    "rust/gate/crates/trials/src/measure/how_sure/tests.rs",
     "rust/guard/shared/lane/src/compiler_places.rs",
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/lane/src/tiers/tests.rs",
@@ -112,6 +122,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "docs/settings/sheets/general.md"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S1861"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -163,6 +177,10 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "rust/gate/crates/trials/src/measure/how_sure/tests.rs"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "rust/guard/shared/lane/src/compiler_places.rs"
     },
     {
@@ -180,6 +198,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "rust/guard/shared/lane_facts/src/knobs/tests.rs"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/s1861-how-sure/results.md",
+      "name": "S1861"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/results/2026-12-25T05-24-00Z/commands.txt",
@@ -216,6 +238,10 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly"
     },
     {
+      "file": ".settings/sheets/general.md",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.unsure_keeps_higher"
+    },
+    {
       "file": "Makefile",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
@@ -250,6 +276,14 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/how_sure.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.unsure_keeps_higher"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/how_sure/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.unsure_keeps_higher"
     },
     {
       "file": "rust/guard/shared/lane/src/compiler_places.rs",

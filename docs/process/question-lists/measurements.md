@@ -38,9 +38,10 @@ counted?
 
 - **SETTLED BY**: one or two sentences, before the start: the decision, the one figure that will settle it, and which answer leads
   to which choice. Also the tasks that wait for the result, and what it waits for itself. If nothing will be decided, it is not
-  done.
+  done. Where two things are compared, also the smallest difference that would matter, and how long a run must be to see it against the
+  scatter there is anyway: `make how-sure MATTERS=<it>`.
 - **DEEPER WHEN**: another figure could stop the work, as memory did below. Then give that figure its limit before the start as
-  well.
+  well. Or the run that is needed is longer than can be had: then try the two by turns, or say before the start that it will not settle it.
 - **What happened**: more builders at once were tried, and taken back over memory. Tasks finished, the thing we wanted more
   of, was not the figure that decided.
 - **It would have caught**: those trials, before they began.
@@ -92,8 +93,8 @@ counted?
 ## 6. Are the two things compared alike?
 
 - **SETTLED BY**: one line for each side: what its minutes hold up, the size of the work, how much else was running, and which
-  model did it. One line on what else changed between the two.
-- **DEEPER WHEN**: the two lines differ. Then compare only the cases that are alike, or try both ways at random. If neither can be
+  model did it. One line on what else changed between the two (`make how-sure` lists the settings that moved).
+- **DEEPER WHEN**: the two lines differ. Then compare only the cases that are alike, or try both ways by turns or at random. If neither can be
   done, say so, and do not rest the decision on it. Only where the decision would be costly to undo, one other agent is asked:
   what else could explain this difference?
 - **What happened**: minutes that held up the next task were set against minutes that held up nothing. A good change was nearly
@@ -115,13 +116,15 @@ counted?
 ## 8. Could one odd case or chance explain it, and how much of the whole is it?
 
 - **SETTLED BY**: the middle value and the largest one beside the total, the total without its largest, and the share of the
-  whole.
+  whole. For two things compared, also the word of `make how-sure`: BETTER, WORSE, THE SAME or CANNOT TELL, with its range.
 - **DEEPER WHEN**: one case is more than a third of the total (GUESS), or the difference found is small. Then read that one case;
-  or measure the same thing twice with nothing changed, to see how much it varies.
-- **What happened**: one test that hung was 273.5 of 317 minutes, and the wrong cause was named. Another time repairs were said to
+  or measure the same thing twice with nothing changed, to see how much it varies. Or the word is CANNOT TELL: write that, never "no
+  difference", and either run as long as the command says or decide on something else, and say on what.
+- **What happened**: 12 builders were called no better than 8 on two hours, 18.8 tasks an hour against 18.5. Seven other stretches as
+  long, that same day, ran from 11.8 to 28.9. And one test that hung was 273.5 of 317 minutes, and the wrong cause was named. Another time repairs were said to
   take more builder time than new work. They took 3%.
-- **It would have caught**: both.
-- **From**: RN-021, RN-022, RN-046; declined: rust-compile-levers, build-levers.
+- **It would have caught**: all three.
+- **From**: RN-021, RN-022, RN-046; the GM, 2026-12-26 (S1861); declined: rust-compile-levers, build-levers.
 
 ## 9. Can someone else get the same figure, and has anyone checked it?
 
