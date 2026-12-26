@@ -12,6 +12,22 @@
   ],
   "triggers": [
     {
+      "kind": "looks",
+      "task": "S1296",
+      "rule": "makefile_permit_only",
+      "figures": {
+        "works": {
+          "by_hand": "the session: the lines `git grep -n GUARD_EDIT_OK develop -- Makefile scripts/make/` prints; 0 on 2026-12-26, above 0 is a miss"
+        },
+        "unbroken": {
+          "by_hand": "the session: runs of the test no_marker_stands_in_the_makefile_or_its_pieces that failed with no marker in those files, in the l7r-lane/attempts/*.log files since the landing; above 0 is a miss"
+        },
+        "used": {
+          "by_hand": "the session: the files `git ls-files Makefile scripts/make/` lists that the test reads, by its list; below all of them is a miss"
+        }
+      }
+    },
+    {
       "kind": "event",
       "case": "more than 25 refusals for want of a reason per 100 of the last 1,000 landed tasks, each refusal taken as a task of its own, so a bound from above (a GUESS; 224 against 1,444 tasks, 16 per 100, on 2026-12-10 to 2026-12-23)"
     },

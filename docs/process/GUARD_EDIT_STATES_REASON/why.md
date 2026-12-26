@@ -26,8 +26,8 @@ holds a shell, so this one does not try: it makes such an edit deliberate, with 
   true. Other guard files may keep the marker, since their comments document their code. An edit that keeps a marker
   it replaces adds none and is not refused for it. The files the
   root one includes hold the targets that stood in it, so they are held as it is. The rule has no escape: take the marker out, run `make guard-edit
-  FILE=<the file> WHY="<reason>"` and make the edit again. The code falls short of "the file holds none": no check reads the
-  file for a marker a shell write put there.
+  FILE=<the file> WHY="<reason>"` and make the edit again. A shell write the guard cannot place on
+  the file could still leave a marker there, so a test reads each of these files and fails on one.
 - `budget_by_its_targets`: the budgets change on a review's verdict or the GM's own words, which the targets check and an edit
   cannot. An existing figure is changed with `make budget-change PHASE=<stage> TO=<ops> WORDS="<the GM's words>"`, and a first one is
   set with `make budget-set`. An edit carrying the marker and a reason still passes, as was decided when the file joined the list. The

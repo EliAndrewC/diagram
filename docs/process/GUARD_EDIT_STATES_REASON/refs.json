@@ -70,6 +70,10 @@
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.told_on_read"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks.rs",
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only"
     },
@@ -219,6 +223,10 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "S1296"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "S1813"
     },
     {
@@ -347,11 +355,19 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
       "name": "tests/hooks/test-guard-file-hooks.sh"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
       "name": "tests/hooks/test-make-only-hooks.sh"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "S1296"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/why.md",

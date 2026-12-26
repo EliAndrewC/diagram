@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::{decide, judge, now_from, permit_reason, read_context};
+use super::{decide, judge, now_from, permit_reason, read_context, TOKEN};
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
 use l7r_os::testkit::git;
@@ -552,6 +552,39 @@ fn no_recipe_comment_in_the_repository_would_run() {
     let later: Vec<&str> = text.lines().filter(|l| l.contains("; : \"`b`")).collect();
     assert_eq!(told.len(), later.len());
     assert!(later.iter().zip(&told).all(|(l, t)| t.ends_with(l.trim())));
+}
+
+// PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
+// Each line of the Makefile `file` that holds the marker, as `file:line`.
+fn marked_lines(file: &str, text: &str) -> Vec<String> {
+    let lines = text.lines().enumerate();
+    lines
+        .filter(|(_, l)| l.contains(TOKEN))
+        .map(|(i, _)| format!("{file}:{}", i + 1))
+        .collect()
+}
+
+#[test]
+fn no_marker_stands_in_the_makefile_or_its_pieces() {
+    // Asserts GUARD_EDIT_STATES_REASON.makefile_permit_only.
+    // Catches a marker that got past the guards: a shell write they could not place on the file.
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../..");
+    let mut names = tracked_makefiles(root);
+    names.retain(|n| l7r_text::makefile::holds(n));
+    assert!(names.iter().any(|n| n == "Makefile"));
+    assert!(names.iter().any(|n| n == "scripts/make/gate.mk"));
+    let read = |n: &String| std::fs::read_to_string(format!("{root}/{n}")).unwrap();
+    let found: Vec<String> = names
+        .iter()
+        .flat_map(|n| marked_lines(n, &read(n)))
+        .collect();
+    // To mend: take the marker out, by `make guard-edit FILE=<the file> WHY="<reason>"` and the Edit tool.
+    assert_eq!(found, Vec::<String>::new());
+    let planted = "a:\n\t: \"GUARD_EDIT_OK: a reason\"\nb:\n# GUARD_EDIT_OK\n";
+    assert_eq!(
+        marked_lines("Makefile", planted),
+        ["Makefile:2", "Makefile:4"]
+    );
 }
 
 #[test]

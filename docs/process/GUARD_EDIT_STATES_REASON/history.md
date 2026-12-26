@@ -189,3 +189,11 @@
 - **Taken**: `scratch_free` reads that folder as scratch; a worktree of a project repository in it stays held.
 - **Rejected**: judging by the path as written, since a scratch link into a tree would then free that tree's guards.
 - **Reopens**: a guard file that lives in that folder.
+
+## 2026-12-26: a test reads the Makefile and its pieces for a marker (S1296)
+
+- **Weighed**: a further attempt after feature 170 amendment 1 and 522 T22, not enough because the first was a Python test that 449 T78
+  deleted with none put in its place, and the second refuses only a shell write the guard can place on the file.
+- **Taken**: a test of the guard's own suite reads the root Makefile and each `scripts/make/*.mk`, and fails naming the line of a marker
+  (`makefile_permit_only`). The rule is unchanged.
+- **Reopens**: a marker found in one of these files on `develop`.

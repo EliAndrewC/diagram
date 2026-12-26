@@ -15,6 +15,7 @@ reads = ["tests/hooks/", "Makefile", "scripts/make/", "rust/Cargo.lock"]
 # The tests that read them (477 T246, `rustc/kept/readers.rs`): a test that names the tree outside them is refused by `make rust-test`
 # until it is named here.
 readers = [
+  "guards::guard_file_hooks::tests::no_marker_stands_in_the_makefile_or_its_pieces",
   "guards::guard_file_hooks::tests::no_recipe_comment_in_the_repository_would_run",
   "guards::make_only_hooks::tests::a_target_line_is_read_as_the_pattern_read_it",
   "guards::make_only_hooks::tests::own_build::",
