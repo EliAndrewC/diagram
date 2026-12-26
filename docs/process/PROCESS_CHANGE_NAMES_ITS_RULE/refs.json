@@ -122,6 +122,10 @@
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/rule_first/alone.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/rule_first/bundle.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.histories_open_to_the_reviewer"
     },
@@ -319,15 +323,15 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "docs/process/placement-checklist.md"
-    },
-    {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "docs/process/reviews"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "specs/open"
+      "name": "S18"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S1090"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -343,11 +347,11 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S1509"
+      "name": "S1227"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
-      "name": "S1530"
+      "name": "S1509"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -391,6 +395,22 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2045"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2047"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2048"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2054"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "236 T16"
     },
     {
@@ -415,11 +435,19 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "451 T337"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "464 T123"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "479 T13"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "489 T90"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -452,6 +480,46 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "529 T15"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/01.md",
+      "name": "docs/process/placement-checklist.md"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/01.md",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/01.md",
+      "name": "S1509"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/01.md",
+      "name": "S1530"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/01.md",
+      "name": "529 T01"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/01.md",
+      "name": "529 T02"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/01.md",
+      "name": "529 T03"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/01.md",
+      "name": "529 T04"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/01.md",
+      "name": "529 T05"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/01.md",
+      "name": "529 T12"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
@@ -596,6 +664,22 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
       "name": "S2037"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "S2045"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "S2047"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "S2048"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+      "name": "S2054"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",

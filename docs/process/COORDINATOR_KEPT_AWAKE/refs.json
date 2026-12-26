@@ -798,7 +798,7 @@
     "docs/process/POOL_TREES_KEPT_BUSY/measurements/quiz/questions.md",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/why.md",
-    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/01.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/CLAUDE.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T06-51-51Z/commands.txt",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c1.md",
@@ -2059,7 +2059,7 @@
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_idle_wake"
     },
     {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/01.md",
       "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
     },
     {

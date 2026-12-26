@@ -23,15 +23,20 @@ use super::super::record::{
     derive_verdict, feature_name, house_style, starting_record, store, Stop, REVIEWER,
 };
 use super::super::rule::{self, Said};
-use super::super::sections::{digest, re};
+use super::super::sections::{digest, re, strip_archive};
 use super::super::status::text_of;
 use super::super::{bundle, checklist, procedure, today};
 use super::{findings, marked, rounds, split, FOUND};
 
-// What is judged of `task`, by its `line` and its `section`: the rule it names and its answers, in one digest.
+// What is judged of a task, by its `line` and its `section`: the rule it names and its answers, in one digest. What another task's work leaves
+// behind the answers is none of them: the blank line a newer task's section brings, and the line of an archived one (`strip_archive`). They end
+// in one blank line always, not in none, so that a verdict given with a section behind it, as most are, still stands.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review
 pub(super) fn answers_sha(line: &str, section: &str) -> String {
     let field = rule::of_line(line).unwrap_or_default();
-    digest(format!("{field}\n{}", split(section).1).as_bytes())
+    let answers = split(&strip_archive(section)).1;
+    let end = if answers.is_empty() { "" } else { "\n\n" };
+    digest(format!("{field}\n{}{end}", answers.trim_end()).as_bytes())
 }
 
 // What can change nothing of our process: the specs, the run records (`dev/` too), test fixtures, the maps and their pop-ups, the research pages, the logs, and under

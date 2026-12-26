@@ -1,64 +1,3 @@
-## The questions on a process change, on trial (2026-12-26, 529 T02)
-
-- **Weighed**: the questions as a part of each type's list, or as one block that every tooling task carries.
-- **Rejected**: in the lists: question 3 of the hooks' list asked "Have we tried this before?" and was attached to no task (529 plan D10), and a
-  process change can be of any type.
-- **Taken**: `block_asked`, in the form of the type lists, so that the same code writes and shows it.
-- **Weighed**: in force at once, or on trial. **Taken**: on trial until 529 T05; 529 T04 replays it on past work first.
-- **Weighed**: the block asked of a filing that has said `RULE=none` too. **Taken**: asked: its first question ends it, and 529 T03's reviewer
-  judges that answer.
-- **Taken**: `hand_fix_asked_too`, and `example_shown_twice` with S1509, which the GM called "exactly the kind of example that Feature 529 is
-  all about". S1530 is pointed to and not told again.
-- **Reopens**: 529 T04 showing a past repeat that the questions let by, or a first attempt they called a repeat.
-
-## The rule asked at the plan check and not at the start, the earlier attempts given to the reviewer (2026-12-26, 529 T12)
-
-- **Weighed**: `confirmed_at_the_start` as first built: a task that named no rule asked for one at its start, by its builder.
-- **Rejected**: it was 39 of the 44 rule files of that day's first hours, 28 of the 39 for tasks filed before the field was (observed 2026-12-26,
-  method: a script over `l7r-handoffs/*-rule.md` and the tree before 83e4ca022d), each a search for a rule from nothing, and no step in
-  the list of builders' steps stated its cost.
-- **Rejected**: the filing alone, as this was planned at first: 683 of the 694 open tooling tasks that name no rule were filed before any was
-  asked (observed 2026-12-26, method: the same script over `specs/open`), so nobody would ever have asked them (the plan review of 529 T12).
-- **Taken**: `unnamed_asked_at_decide`. A program's filing is still asked at its start, one with no kind too (529 FR-004).
-- **Weighed**: `earlier_attempts_printed` for each builder, for each review, or for a review of work that changes or adds a rule.
-- **Taken**: the last. The command is run once as the bundle is made, 1.9 to 2.6 s (measured 2026-12-26 (`time make rule-history` on two rules)).
-- **Rejected**: work that only serves a rule: it decides nothing of the rule. 529 T03 weighs that again with the reviewer's own search.
-- **Reopens**: a finished process change that names no rule, told of it at `make decide` and passed over.
-
-## A process change names its rule (2026-12-25, 529 plan D2 and D4; built 2026-12-26, 529 T01)
-
-- **Weighed**: whose rule this is, by `docs/process/placement-checklist.md`: `DECISION_RECORDED_WHERE_MADE`, `TASK_IS_ITS_OWN_FILE`,
-  `TASK_APPROACH_ANSWERED`, or a decision of its own.
-- **Rejected**: the first: it is about what is written when a decision is made, and its reason is that the record is lost otherwise; this
-  is about what is read before. The second: it is about the form of a task's file, and any field could change with nothing here to weigh.
-  The third: it asks how a task is approached, whatever the task; the block to come will stand on its page, and point here.
-- **Taken**: a decision of its own.
-- **Weighed**: the rule named in the title by the marker `changes`, which stood already, or in a field.
-- **Rejected**: the marker alone: 4 task files held one on 2026-12-25 (529 plan D10), since only whoever thought of it wrote it.
-- **Taken**: `rule_named_at_filing`, with the marker still read in a line.
-- **Weighed**: whether a finished task that only serves a rule owes a history entry now.
-- **Rejected**: owed now: 529 plan D5 puts that in force with the block, once the block has been tried.
-- **Weighed**: what stood at the filing: a commit written into the task's file, or the commit that added the file.
-- **Rejected**: a commit written in: the tasks filed before it have none, and git tells it in 0.1 to 1.7 s (measured 2026-12-26 (`time git log`
-  on four tasks)).
-- **Weighed**: a task moved to another feature compared from its move, or from its first filing; and a history entry known by its heading
-  alone, or by its text too. The first of each was built at first.
-- **Taken**: the first filing, by the map of moves, and the text (the plan review of 529 T01, 2026-12-26): each of the others could tell a
-  builder that nothing had changed where something had. 273 of the 1,081 edits to histories since 2026-12-19 added no heading (observed
-  2026-12-26, method: the review's `git show` of each commit).
-- **Weighed**: the rule in the brief itself, or in a file it names.
-- **Rejected**: in the brief: the longest kind's block is within a few lines of its cap.
-- **Weighed**: the file telling the builder to run `make rule-history` too, as it was built first.
-- **Rejected**: it made the command a step of every builder's with no row of its own, for which the promotion was refused (repair r729,
-  2026-12-26). The questions of 529 T02 ask for the earlier attempts where the answer is used.
-- **Weighed**: an entry's sources read from its whole text, or from its heading.
-- **Taken**: its heading, which says what it came from.
-- **Rejected**: the whole text, built first: it brought in entries by tasks they name only in passing (the figures are the run's below).
-- **Measurements**:
-  - `2026-12-26T06-51-51Z` - what `make rule-history` prints for `COORDINATOR_KEPT_AWAKE.woken_only_to_act`, and the task files that name a rule.
-- **Reopens**: a further attempt at a rule whose earlier attempts `make rule-history` did not print, or a rule changed while its task waited
-  that the brief did not tell.
-
 ## The reviewer finds the rule before it reads the answer (2026-12-26, 529 T03)
 
 - **Weighed**: the reviewer given the rule and its history to read last (529 T12), or the rule hidden until it has searched.
@@ -197,3 +136,14 @@
   `make decide` tells the one whose rule was BLOCKED to mend what the verdict names.
 - **Taken**: a rule that the verdict before never met is searched as on a first round.
 - **Reopens**: a later round that blocks on an attempt the first could have named, or work landed that repeats one found late and only noted.
+
+## Another task's work behind the answers voids no verdict (2026-12-26, S2054, S2026)
+
+- **Weighed**: a further attempt after 375 amendment 11, 451 T337, 489 T90, S18, S1090 and S1227, not enough because each mended the plan
+  review's comparison, and the rule judged alone has one of its own. 529 T03 brought the fault with that comparison: a plain bug.
+- **Weighed**: a CLEAR under `judged_without_a_plan_review` was lost once a newer task was filed: the digest took in the blank line behind the
+  answers, which the plan's last section lacks. S2023, S2045, S2047 and S2048 each cost one more review (2026-12-26).
+- **Taken**: the answers digested with one blank line at their end whatever stands there, and without an archived neighbor's line.
+- **Rejected**: every blank line taken off the end: each verdict in flight would have been lost at the landing.
+- **Rejected**: the words compared, as a plan review does: an answer that changed by a word would pass unjudged.
+- **Reopens**: a task judged again after a CLEAR whose answers did not change between.

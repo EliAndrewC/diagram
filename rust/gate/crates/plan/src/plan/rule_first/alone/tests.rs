@@ -149,6 +149,35 @@ fn a_clear_verdict_on_these_answers_settles_it() {
         .contains("is not judged yet"));
 }
 
+// Would catch a CLEAR verdict lost, and a third review asked, because a newer task's section came to stand behind the one judged or left it:
+// the blank line between them is no answer, nor the line an archived section leaves. Would catch too a changed answer let by, and the verdicts given before this was so lost.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review.
+#[test]
+fn a_section_that_comes_to_stand_behind_the_answers_voids_no_verdict() {
+    let (_root, dir) = small();
+    let last = format!("# Plan\n\n{SMALL}{}", answers());
+    let followed = format!("{last}\n### T02 Newer\n\ntext\n");
+    let archived = format!("{last}\n<!-- plan-archive: T02 is in plan-done.md -->\n");
+    let section = |plan: &str| super::super::super::sections::task_sections(plan)["T01"].clone();
+    assert_eq!(section(&followed), format!("{}\n", section(&last)));
+    for (judged, asked) in [
+        (&last, &followed),
+        (&followed, &last),
+        (&followed, &archived),
+    ] {
+        put(&dir, "plan.md", judged);
+        record(&dir, "T01", &verdict(&dir, "LEGITIMATE"), "spec-fidelity").unwrap();
+        assert_eq!(is_owed(&dir, &section(asked), &[]), None);
+        let changed = section(asked).replace("shows it", "shows none");
+        assert!(is_owed(&dir, &changed, &[]).is_some());
+    }
+    let sha = |text: &str| super::digest(format!("changes A.one\n{text}").as_bytes());
+    let line = LINE.trim_end();
+    let before = super::split(&section(&followed)).1;
+    assert_eq!(super::answers_sha(line, &section(&followed)), sha(&before));
+    assert_eq!(super::answers_sha(line, SMALL), sha(""));
+}
+
 // Would catch `make decide` telling a builder that nothing is owed, for a small change and for a task whose procedure replaces the review;
 // the dispatch asking for a whole review; and its verdict refused by the command it names.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review.
