@@ -3,6 +3,7 @@
 
 use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 
 use super::{cli, cli_with, task_block};
 use crate::tests::{env_of, held_repo, root_of};
@@ -117,7 +118,7 @@ fn a_phase_task_holds_its_old_code_and_another_task_clears_it() {
         "map-data/frame.py",
         "def stage_water_frame(x):\n    return x\n",
     );
-    task_files(&root.join("specs/open/features/9001-x"), "- [ ] T01 the frame\n      phase: water_frame\n      old-code: scripts/*.py\n- [ ] T02 other\n");
+    tasks_as_lines(&root.join("specs/open/features/9001-x"), "- [ ] T01 the frame\n      phase: water_frame\n      old-code: scripts/*.py\n- [ ] T02 other\n");
     let said = cli_with(&words(&["9001", "T01"]), &root, &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
@@ -132,16 +133,15 @@ fn a_phase_task_holds_its_old_code_and_another_task_clears_it() {
     assert_eq!(other.code, 0);
     assert!(!root.join(".git/phase-sources.json").exists());
     // the sources' raise after the mark: what was printed is kept
-    task_files(
+    tasks_as_lines(
         &root.join("specs/open/features/9001-x"),
         "- [ ] T01 x\n      phase: water_frame\n      old-code: /abs\n",
     );
     let raised = cli_with(&words(&["9001", "T01"]), &root, &env);
     assert_eq!(raised.code, 1);
     assert!(raised.stdout.contains("is the active task"));
-    // no tasks: no block, no hold
+    // no tasks.md: no block, no hold
     std::fs::remove_file(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
-    std::fs::remove_dir_all(root.join("specs/open/features/9001-x/tasks")).unwrap();
     assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &env).code, 0);
     std::fs::write(root.join("specs/open/features/9001-x/tasks.md"), [0xff]).unwrap();
     assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &env).code, 1);

@@ -3,7 +3,7 @@
 // the lane's (another writer's changes, the active task's hold, the red-gate tripwire) is quiet; the records the pass writes stay
 // in the tree uncommitted, HEAD the base.
 
-use l7r_gate_core::ci::fixtures::{git, put, task_files};
+use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::tests::{fx, has, logged, push_call, tool, Fx, NOTE};
 use super::{tasks, PHASE_TASKS, TEMPLATE};
@@ -223,10 +223,11 @@ fn a_rust_stage_s_checklist_and_open_claims_are_asked_of_the_applied_work() {
     // Asserts RESEARCH_CLAIMS_CHECKED.phase_task_clean.
     let fx = fx("hand-in-phase");
     let d = fx.root.join("specs/open/features/444-x");
-    task_files(&d, PHASE_TASKS);
+    put(&d, "tasks.md", PHASE_TASKS);
     let own = fx.root.join("specs/open/features/449-x");
     std::fs::copy(own.join("plan.md"), d.join("plan.md")).unwrap();
-    super::reviewed(&d, "T1");
+    let cleared = l7r_records::features::review_record::text(&own).unwrap();
+    l7r_records::features::testkit::review(&d, cleared);
     put(&fx.root, ".tooling/templates/phase-checklist.md", TEMPLATE);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "444"]);

@@ -1,7 +1,7 @@
 // `l7r-gate tick`: its arguments, the feature found, every refusal path of the command, the closing tick, the archive and its record, the
 // land's first pass, and `--resolve`.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{task_files, tasks_as_lines};
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -153,7 +153,10 @@ fn every_refusal_of_the_tick_and_what_it_prints() {
     let ticked = tick(&a("T03", "n"), true, false);
     assert_eq!(ticked.code, 0, "{}", ticked.stderr);
     // a refusal that raises: tasks.md unreadable as text
-    std::fs::write(d.join("tasks.md"), b"\xff").unwrap();
+    std::fs::write(d.join("tasks.md"), b"- [ ] T01 a\n\xff").unwrap();
+    assert_eq!(tick(&a("T01", "n"), false, false).code, 1);
+    // tasks.md gone after the refusals are asked is a raise
+    std::fs::remove_file(d.join("tasks.md")).unwrap();
     assert_eq!(tick(&a("T01", "n"), false, false).code, 1);
 }
 
@@ -286,7 +289,7 @@ fn untracked(root: &Path) -> String {
 // The archive's failures, on a repository of their own: they read nothing that the archive's test writes, and the two in one test are too
 // slow for a unit test.
 #[test]
-fn a_tick_outside_the_root_or_of_a_task_it_cannot_close_raises() {
+fn a_tick_outside_the_root_or_of_a_tasks_md_it_cannot_write_raises() {
     let dir = held_repo("archive-fails");
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
@@ -296,9 +299,11 @@ fn a_tick_outside_the_root_or_of_a_task_it_cannot_close_raises() {
     let outside = tick(&ask(&root, &other, "T02", "n"), false, false);
     assert_eq!(outside.code, 1);
     assert!(outside.stderr.contains("is not in the subpath of"));
-    // a task whose closed file cannot be written raises
-    std::fs::remove_dir_all(d.join("tasks/closed")).unwrap();
-    std::fs::write(d.join("tasks/closed"), "in the way").unwrap();
+    // a tasks.md the tick cannot write raises
+    let tasks = d.join("tasks.md");
+    let mut perms = std::fs::metadata(&tasks).unwrap().permissions();
+    std::os::unix::fs::PermissionsExt::set_mode(&mut perms, 0o444);
+    std::fs::set_permissions(&tasks, perms).unwrap();
     let locked = tick(&ask(&root, &d, "T02", "n"), false, false);
     assert_eq!(locked.code, 1, "{}", locked.stderr);
 }
@@ -348,12 +353,18 @@ fn a_split_feature_s_tick_folds_its_archive_into_parts() {
         kept.stderr
     );
     assert!(d.join("tasks-done.md").is_file());
-    // an index lock held, the archive step says what stays unstaged
+    // an index lock held, the tick of a task that is a line, which stages nothing itself, stands and says what stays unstaged
+    tasks_as_lines(&d, "- [ ] T04 left open\n- [ ] T05 left open too\n");
     std::fs::write(root.join(".git/index.lock"), "").unwrap();
-    let (mut out, mut err) = (String::new(), String::new());
-    super::archived(&d, "tick", false, &mut out, &mut err);
-    let says = "tick: the archive's new files stay unstaged - git add in ";
-    assert!(err.contains(says), "{err}");
+    let locked = tick(&ask(&root, &d, "T04", "n"), false, false);
+    assert_eq!(locked.code, 0, "{}", locked.stderr);
+    assert!(
+        locked
+            .stderr
+            .contains("tick: the archive's new files stay unstaged - git add in "),
+        "{}",
+        locked.stderr
+    );
 }
 
 #[test]
@@ -437,7 +448,7 @@ fn the_land_s_first_pass_asks_every_task_in_one_reading() {
         cli_with(&words(&["--land-check", "9", "n", "T01"]), &root, &env).code,
         2
     );
-    std::fs::write(d.join("tasks.md"), [0xff]).unwrap();
+    std::fs::remove_file(d.join("tasks.md")).unwrap();
     assert_eq!(
         cli_with(&words(&["--land-check", "9001", "n", "T01"]), &root, &env).code,
         1

@@ -26,7 +26,7 @@ const STANDALONE_FILES: &str = ":(glob)specs/*/standalone-tasks/*.md";
 
 static BATCH: LazyLock<Regex> = LazyLock::new(|| re(r"\blane-[0-9]+\b"));
 static FINDING: LazyLock<Regex> = LazyLock::new(|| re(r"\bf[0-9]+\b"));
-static TASK: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*- \[[xX]\] ([ST][0-9]+[a-z]?)\b"));
+static TASK: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*- \[[ xX]\] ([ST][0-9]+[a-z]?)\b"));
 
 // Whether `text` holds `word` bounded by no letter, digit or underscore on either side.
 fn has_word(text: &str, word: &str) -> bool {
@@ -48,7 +48,7 @@ pub fn line(common: Option<&Path>, root: &Path, batch: &str, finding: &str) -> O
         return Some(task.to_owned());
     }
     let grep = ["grep", "-n", "-w", "-F", "-e", finding];
-    // the tasks ticked as lines, and the tasks' files, open or closed
+    // the tasks that are lines, and those that are files, open or closed
     let mut specs = [
         lookup::pathspecs("tasks.md"),
         lookup::pathspecs("tasks/*.md"),
@@ -80,10 +80,10 @@ pub fn line(common: Option<&Path>, root: &Path, batch: &str, finding: &str) -> O
             .get(1)?
             .as_str()
             .to_owned();
-        let built = has_word(text, batch) && !text.contains("Withdrawn");
+        let open = has_word(text, batch) && !text.contains("Withdrawn");
         let dir = lookup::read(path)?.unit.name();
         let number = dir.split('-').next()?;
-        built.then(|| format!("{number} {id}"))
+        open.then(|| format!("{number} {id}"))
     })
 }
 

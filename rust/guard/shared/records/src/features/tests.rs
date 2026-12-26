@@ -601,6 +601,12 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
     mark(&at, &at, "000-y", "T7705", "2026-11-25T13:00:00Z");
     edited(&at, &at, "000-y", "T7705", "b.rs");
     assert!(holding(&e).unwrap()[0].ends_with("F=0 T=T7705"));
+    let n = at.join("specs/draft-y");
+    // a directory with no number can hold no task file, so its task is a line
+    put(&n, "tasks.md", "- [ ] T7706 x\n");
+    mark(&at, &at, "draft-y", "T7706", "2026-11-25T13:00:00Z");
+    edited(&at, &at, "draft-y", "T7706", "b.rs");
+    assert!(holding(&n).unwrap()[0].ends_with("F=draft-y T=T7706"));
 }
 
 // A landing's ticks are the LANDED feature's alone (`SPECIFY_FEATURE`, which make land exports beside `L7R_LAND_TICKS`), so feature

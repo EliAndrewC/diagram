@@ -41,7 +41,6 @@
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",
-    "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "rust/gate/crates/checks/src/checks/spec_lint.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/appended.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/appended/tests.rs",
@@ -58,10 +57,6 @@
     {
       "file": "docs/process/SPEC_WORKING_FILES_WHOLE/CLAUDE.md",
       "name": "docs/process/SPEC_LINTED_BEFORE_REVIEW"
-    },
-    {
-      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
-      "name": "S1950"
     },
     {
       "file": "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",

@@ -242,10 +242,16 @@ fn bundle(at: At<'_>, lines: &[Value], tries: &[&Value], mark: &str) -> Result<P
     Ok(file)
 }
 
-// The lines that brief the task `name`: the line that each of its ids' file in `tree` stands for, or its ticked line in the
-// feature's `tasks.md`, and its repair's entry.
+// The lines that brief the task `name`: each of its ids' box in `tree`'s `specs/open/features/<feature>-*` tasks files, or the line
+// that its own file stands for, and its repair's entry.
 pub(super) fn task_lines(common: &Path, tree: &Path, name: &str) -> String {
     let (feature, ids) = feature_ids(name);
+    let files = |dir: &Path| -> Vec<PathBuf> {
+        let all = std::fs::read_dir(dir).into_iter().flatten().flatten();
+        let mut all: Vec<PathBuf> = all.map(|e| e.path()).collect();
+        all.sort();
+        all
+    };
     let opening = format!("{feature}-");
     let mut texts = String::new();
     // open or closed, the standalone tasks' home among them
@@ -254,10 +260,11 @@ pub(super) fn task_lines(common: &Path, tree: &Path, name: &str) -> String {
     for spec in specs.chain([home]) {
         let ours = l7r_gate_core::spec_dir::name(&spec).starts_with(&opening);
         if ours {
-            let list = std::fs::read_to_string(spec.join("tasks.md")).unwrap_or_default();
-            texts.push_str(&l7r_records::features::tasks::listed_in(&list));
-            texts.push('\n');
-            // each task's file, as the line it stands for
+            for f in std::iter::once(spec.join("tasks.md")).chain(files(&spec.join("tasks"))) {
+                texts.push_str(&std::fs::read_to_string(f).unwrap_or_default());
+                texts.push('\n');
+            }
+            // a task with a file of its own, as the line it stands for
             let own = task_view::of_dir(&spec);
             texts.extend(own.iter().map(task_view::line));
         }

@@ -2,6 +2,7 @@
 
 use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 use l7r_lane::pool_hold;
 
 use super::{engine_modules, holder, is_engine_task, refusal, task_lines};
@@ -44,21 +45,13 @@ fn the_engine_s_module_names_are_read_from_the_tree() {
 fn a_task_s_lines_are_its_line_and_the_indented_lines_under_it() {
     let dir = held_repo("lines");
     let d = root_of(&dir).join("specs/open/features/9001-x");
-    task_files(
-        &d,
-        "- [ ] T01 [touches: rust/a] a\n      research: rendering\n- [ ] T02 b\n- [x] T03 c\n",
-    );
-    let first = "- [ ] T01 [touches: rust/a] a\n      research: rendering";
-    assert_eq!(task_lines(&d, "T01").unwrap(), first);
-    assert_eq!(
-        task_lines(&d, "T02").unwrap(),
-        "- [ ] T02 [touches: none] b"
-    );
-    for gone in ["T03", "T99"] {
-        assert_eq!(task_lines(&d, gone).unwrap(), "");
-    }
+    tasks_as_lines(&d, "- [ ] T01 a\n  one\n\ttwo\n  - [ ] sub\n- [ ] T02 b\n   - [x] T02 again\n- [ ] T03 c\nafter\n- [ ] T03 d\n");
+    assert_eq!(task_lines(&d, "T01").unwrap(), "- [ ] T01 a\n  one\n\ttwo");
+    assert_eq!(task_lines(&d, "T02").unwrap(), "   - [x] T02 again");
+    assert_eq!(task_lines(&d, "T03").unwrap(), "- [ ] T03 c");
+    assert_eq!(task_lines(&d, "T99").unwrap(), "");
     std::fs::remove_file(d.join("tasks.md")).unwrap();
-    assert_eq!(task_lines(&d, "T01").unwrap(), first);
+    assert_eq!(task_lines(&d, "T01").unwrap(), "");
 }
 
 #[test]

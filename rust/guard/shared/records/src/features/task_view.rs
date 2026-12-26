@@ -1,12 +1,13 @@
-// A FEATURE'S TASK FILES AS LISTS WOULD HOLD THEM: each `tasks/F498.T06.md` as a box line, and its text as the section of a `plan.md`. The readers of a feature's whole tasks (`tasks::open_text`, `done_text`, `TextsAt`) and of its whole plan
-// (`plan_parts::full`) add these after the lists' own: an open task's line in a `tasks.md` is
-// read by nothing (`tasks::listed_in`).
+// A FEATURE'S TASK FILES AS ITS LISTS WOULD HOLD THEM: each `tasks/F498.T06.md` as the box line of a `tasks.md`, and its text as the section
+// of a `plan.md`. The readers of a feature's whole tasks (`tasks::open_text`, `done_text`, `TextsAt`) and of its whole plan
+// (`plan_parts::full`) add these after the lists' own, so a tool that finds a task by its line finds one filed as a file, and a feature
+// may hold both forms.
 //
 // FOR READING ALONE: nothing here writes a line or a section back. A writer changes the file itself ([`Listed::path`]), as [`close`] does,
 // or makes a new one ([`open_new`]).
 //
 // A MALFORMED FILE IS A LINE TOO, tagged `[malformed]` with what is wrong, so no list drops it.
-// PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read
+// PROCESS: TASK_IS_ITS_OWN_FILE.line_still_read
 // PROCESS: TASK_IS_ITS_OWN_FILE.malformed_reported
 
 use std::path::{Path, PathBuf};
@@ -18,7 +19,7 @@ use super::lookup::{self, is_home_dir, place_of, task_file, At, Feature, Folder}
 use super::py_name;
 use super::spec_dir::places;
 use super::task_file::{listed, listed_at, split, with_field, written, Listed, TaskFile, TYPE};
-use super::tasks::{id_key, joined, listed_in, OPEN};
+use super::tasks::{id_key, joined, OPEN};
 use super::work_type;
 
 // The tag of a line whose file cannot be read as a task.
@@ -141,20 +142,20 @@ pub fn adds_to(name: &str) -> bool {
     name == OPEN || name == PLAN
 }
 
-// The text `text` of a feature's file `name` with what its open task files `files` add to it: their lines to `tasks.md`, whose own
-// open task lines are left out, their sections to `plan.md`, nothing to any other. For a reader that asks for a feature's files by name; a rolled-over text's parts are read
+// The text `text` of a feature's file `name` with what its open task files `files` add to it: their lines to `tasks.md`, their sections
+// to `plan.md`, nothing to any other. For a reader that asks for a feature's files by name; a rolled-over text's parts are read
 // after, in their place.
 #[must_use]
 pub fn added(name: &str, text: String, files: &[Listed]) -> String {
     match name {
-        OPEN => joined(&listed_in(&text), &lines(files, true)),
+        OPEN => joined(&text, &lines(files, true)),
         PLAN => with_sections(text, files, true),
         _ => text,
     }
 }
 
-// The open tasks of the feature directory `d`, its tasks.md and a line for each task's file; "" where it has
-// neither, or its tasks.md cannot be read (`tasks::open_text` says so).
+// The open tasks of the feature directory `d`, its tasks.md's lines and the files of their own among them; "" where it has
+// none, or its tasks.md cannot be read (`tasks::open_text` says so).
 #[must_use]
 pub fn open_tasks(d: &Path) -> String {
     added(
@@ -198,14 +199,6 @@ pub fn on_disk(d: &Path, file: &Listed) -> PathBuf {
 pub fn file_of(d: &Path, task: &str) -> Option<(PathBuf, bool)> {
     let files = of_dir(d);
     holding(&files, task).map(|f| (on_disk(d, f), f.open))
-}
-
-// What task `task`'s own file in `d` holds, which alone says its `phase:` and `old-code:`; "" where the task has none.
-#[must_use]
-pub fn own_text(d: &Path, task: &str) -> String {
-    file_of(d, task)
-        .and_then(|(at, _)| std::fs::read_to_string(at).ok())
-        .unwrap_or_default()
 }
 
 // Makes task `own` (`T06`, or `S12` where `d` is the standalone tasks' home) of the feature directory `d` a file of its own, with no text:
@@ -399,7 +392,7 @@ fn tag<'l>(line: &'l str, open: &str) -> Option<&'l str> {
     None
 }
 
-// The paths, parted by commas, that the box line `line` of a task's own file says it touches; none for a line without the tag.
+// The paths, parted by commas, that the box line `line` of a task's own file says it touches; none for a line of a list.
 #[must_use]
 pub fn touches_of(line: &str) -> Option<&str> {
     tag(line, TOUCHES)

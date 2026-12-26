@@ -38,14 +38,15 @@ fn tree(home: &str) -> TempDir {
 
 #[test]
 fn a_feature_s_files_join_its_lines_and_its_plan_in_the_tree_and_at_a_revision() {
-    // Asserts TASK_IS_ITS_OWN_FILE.line_not_read.
+    // Asserts TASK_IS_ITS_OWN_FILE.line_still_read.
     for home in ["specs/open/features/498-x", "specs/open/features/498-x"] {
         let t = tree(home);
         let d = t.path().join(home);
         let malformed = format!(
             "- [ ] T09 [malformed] {home}/tasks/F498.T09.md is no task's file: its first line is not `---`\n"
         );
-        let open = format!("# Tasks\n{LINE}{malformed}- [ ] T10 [touches: none] bare\n");
+        let open =
+            format!("# Tasks\n- [ ] T01 a line\n{LINE}{malformed}- [ ] T10 [touches: none] bare\n");
         let done = format!("- [x] T02 a done line\n{CLOSED_LINE}");
         assert_eq!(open_text(&d).unwrap(), open);
         assert_eq!(done_text(&d).unwrap(), done);

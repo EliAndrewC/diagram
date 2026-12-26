@@ -8,6 +8,7 @@ use super::super::{
 };
 use super::{feature, git, owned, put, texts};
 use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 
 const SPEC: &str = "# x\n\n## Summary\n\nA thing.\n\n## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n";
 
@@ -88,7 +89,7 @@ fn an_undefined_id_after_another_id_is_named() {
 #[test]
 fn an_old_duplicate_moved_down_a_line_is_not_new() {
     let (_dir, dir) = feature(GOOD, None, None);
-    std::fs::write(dir.join("tasks.md"), "- [ ] T93 a\n- [ ] T93 b\n").unwrap();
+    tasks_as_lines(&dir, "- [ ] T93 a\n- [ ] T93 b\n");
     let tasks = dir.join("tasks.md");
     let before = check_duplicate_tasks(&texts(&[tasks.clone()]));
     std::fs::write(&tasks, "- [ ] T92 new\n- [ ] T93 a\n- [ ] T93 b\n").unwrap();

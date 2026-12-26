@@ -9,7 +9,6 @@
 # admitted and another refused, `make apply-edits` admitted only for the round's reply.
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
-source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 H="$HERE"
 GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
@@ -90,7 +89,7 @@ grep -rq "frozen-while-checked" "$GUARD_LOG_ROOT" && ok "the refusal is recorded
 # Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
 # FR-003(a) DECIDE FIRST: a task whose plan section has no verdict yet holds its checks
 mkdir -p "$C/specs/open/features/999-x"
-printf -- '- [ ] T01 the bath\n' > "$C/specs/open/features/999-x/tasks.md" && task_files "$C/specs/open/features/999-x"
+printf -- '- [ ] T01 the bath\n' > "$C/specs/open/features/999-x/tasks.md"
 printf '# plan\n\n## T01 the bath\n\n- 10 x 8 ft\n' > "$C/specs/open/features/999-x/plan.md"
 printf 'owed-checks: record-format\nunit: record-format:0200 abc\n' > "$T/b/MANIFEST.md"
 python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"tool_name":"Agent","tool_use_id":"t9","tool_input":{"subagent_type":"record-format","prompt":"999 T01: Read "+sys.argv[2]}}))' "$C" "$T/b/MANIFEST.md" \

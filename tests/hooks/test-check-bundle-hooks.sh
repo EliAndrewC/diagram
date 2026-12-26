@@ -6,7 +6,6 @@
 # Every case drives the REAL hook with a REAL payload, because a grep proves a call site exists and not
 # that it fires.
 set -uo pipefail
-source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # CHECK_BUNDLE_HOOK lets the proof-of-firing run this suite against a MUTATED copy of the guard.
 HOOK="${CHECK_BUNDLE_HOOK:-$HERE/check-bundle-hooks.sh}"
@@ -106,7 +105,7 @@ g init -q "$N" && echo .worktrees/ > "$N/.gitignore" && g -C "$N" add -A && g -C
 printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$C" > "$N/.git/builder-pool.json"
 mkdir -p "$C/.tooling" "$C/specs/open/features/449-x/briefs"
 printf '{"feature_directory": "specs/open/features/449-x"}\n' > "$C/.tooling/feature.json"
-printf -- '- [ ] T2 two\n- [ ] T3 one\n' > "$C/specs/open/features/449-x/tasks.md" && task_files "$C/specs/open/features/449-x"
+printf -- '- [ ] T2 two\n- [ ] T1 one\n' > "$C/specs/open/features/449-x/tasks.md"
 printf '# plan\n\n## T2 two\n\n- a decision\n' > "$C/specs/open/features/449-x/plan.md"
 printf '# Brief - feature 449 task T2, group G1: check and apply\n' > "$C/specs/open/features/449-x/briefs/t2-checks.md"
 mkdir -p "$N/.git/page-sessions"; printf 'sid-2 %s\n' "$C/specs/open/features/449-x/briefs/t2-checks.md" > "$N/.git/page-sessions/index.txt"
@@ -114,11 +113,11 @@ own() { # own <description> <prompt> -> rc in $T/rc, stderr in $T/err, from the 
   python3 -c 'import json,sys; print(json.dumps({"session_id":"t-check-bundle","cwd":sys.argv[3],"tool_name":"Agent","tool_input":{"subagent_type":"source-reader","prompt":sys.argv[2],"description":sys.argv[1]}}))' "$1" "$2" "$C" \
     | ( cd "$C" && "$HOOK" pretool 2>"$T/err" ); echo $? > "$T/rc"
 }
-own "449 T3: source-reader on 0221" "Report per claim whether https://en.wikipedia.org/wiki/Edo says it."
+own "449 T1: source-reader on 0221" "Report per claim whether https://en.wikipedia.org/wiki/Edo says it."
 [ "$(rc)" -eq 0 ] && ok "a check naming a task that owes no decision passes while another open task is undecided" || no "it was judged on another task" "$(cat "$T/err")"
 own "449 T2: source-reader on 0221" "Report per claim whether https://en.wikipedia.org/wiki/Edo says it."
 [ "$(rc)" -eq 2 ] && grep -q '449-x T2: its plan section' "$T/err" && ok "...and one naming the undecided task is refused on that task's verdict" || no "the undecided task's check passed" "(rc=$(rc)) $(cat "$T/err")"
-own "source-reader on 0221" "449 T3's claims re-check: report per claim whether https://en.wikipedia.org/wiki/Edo says it."
+own "source-reader on 0221" "449 T1's claims re-check: report per claim whether https://en.wikipedia.org/wiki/Edo says it."
 [ "$(rc)" -eq 0 ] && ok "a task its prompt's first line names is its own" || no "the prompt's task was not read" "$(cat "$T/err")"
 own "source-reader on 0221" "Report per claim whether https://en.wikipedia.org/wiki/Edo says it."
 [ "$(rc)" -eq 2 ] && grep -q 'names no task it serves' "$T/err" && grep -q '449-x T2' "$T/err" && ok "a check that names no task is held by the mark and told to name its task" || no "a check naming no task passed silently" "(rc=$(rc)) $(cat "$T/err")"

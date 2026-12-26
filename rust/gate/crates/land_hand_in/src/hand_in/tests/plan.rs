@@ -3,7 +3,7 @@
 // pass, so that the commit holds plan.md within the bar and every section is read back whole. Committed past the bar, it would turn the
 // next lane gate red.
 
-use l7r_gate_core::ci::fixtures::{git, put, task_files, tick};
+use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_records::features::archive::{plan_parts, MD_BOUND};
 
 use super::{clear, commit, filed, handed, handed_out, landed, pool, DONE};
@@ -26,7 +26,17 @@ fn a_hand_in_rolls_a_plan_its_section_carries_past_the_bar_over_into_its_parts()
         .chain((1..=7).map(section))
         .collect();
     assert!(plan.len() < MD_BOUND, "{}", plan.len());
-    filed(&root, "the plan", &["T01 one", "T02 two"], &[(PLAN, &plan)]);
+    commit(
+        &root,
+        "the plan",
+        &[
+            (PLAN, &plan),
+            (
+                "specs/open/features/9001-x/tasks.md",
+                "- [ ] T01 one\n- [ ] T02 two\n",
+            ),
+        ],
+    );
     handed_out(&root, &tree);
     // the builder fills its section, the plan past the bar
     let filled = format!(
@@ -240,7 +250,12 @@ fn a_hand_in_leaves_a_crate_index_within_the_bar_whole() {
 #[test]
 fn a_hand_in_s_filled_section_takes_the_place_of_its_task_s_stub_filed_meanwhile() {
     let (_dir, root, tree) = pool("hand-in-stub-place");
-    filed(&root, "the plan", &["T01 one"], &[(PLAN, "# Plan\n\n")]);
+    let tasks = "specs/open/features/9001-x/tasks.md";
+    commit(
+        &root,
+        "the plan",
+        &[(PLAN, "# Plan\n\n"), (tasks, "- [ ] T01 one\n")],
+    );
     handed_out(&root, &tree);
     let stub = l7r_gate_plan::plan::template::stubs("T01")[1].clone();
     commit(
@@ -290,23 +305,17 @@ fn a_hand_in_brings_back_no_stub_of_a_task_the_base_ticked_and_archived_meanwhil
         commit(&root, subject, &[]);
     };
     let plan = format!("{head}{}\n{}", stub("T02"), stub("T03"));
-    for d in dirs {
-        task_files(
-            &root.join(d),
-            "- [ ] T01 one\n- [ ] T02 two\n- [ ] T03 three\n",
-        );
-    }
-    commit_all("the stubs filed", &[("plan.md", &plan)]);
+    let open = "- [ ] T01 one\n- [ ] T02 two\n- [ ] T03 three\n";
+    commit_all("the stubs filed", &[("plan.md", &plan), ("tasks.md", open)]);
     handed_out(&root, &tree);
     // the base ticks T02: its built section archived, its stub gone from the plan
     let built = "# Plan, done\n\n### T02 (the fix)\n\nBuilt.\n";
-    for d in dirs {
-        tick(&root, d, &["T02"]);
-    }
     commit_all(
         "T02 built and ticked",
         &[
             ("plan.md", &format!("{head}{}", stub("T03"))),
+            ("tasks.md", "- [ ] T01 one\n- [ ] T03 three\n"),
+            ("tasks-done.md", "# Tasks, done\n\n- [x] T02 two\n"),
             ("plan-done.md", built),
         ],
     );

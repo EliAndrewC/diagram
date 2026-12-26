@@ -5,7 +5,6 @@
 set -u
 unset L7R_EVENTS_DIR L7R_FEATURE_DIRECTORY SPECIFY_FEATURE SPECIFY_FEATURE_DIRECTORY  # a builder exports its own feature, which would stand over the fixture's (7 cases red, S1176)
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
-source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 # feature 449 T006: the guard is Rust now - the link `pair-hooks.sh` beside this suite runs `l7r-guard --only pair-hooks` through
 # the wrapper (tests/hooks/guard-shim.sh), and every case below replays against it unchanged
 HOOK="$(cd "$(dirname "$0")" && pwd)/pair-hooks.sh"
@@ -554,7 +553,7 @@ printf '{"meta":{"name":"glyphmap"},"ink_classes":{"farmhouse":2,"kiln":1}}' > "
 printf '{"ink_classes":{"farmhouse":2,"kiln":1}}' > "$gm/glyphmap.driver.json"; cached
 mkdir -p "$CLONE/specs/open/features/999-g" "$CLONE/.tooling" "$G/l7r-events"
 printf '# 999\n\n**Status**: In progress\n' > "$CLONE/specs/open/features/999-g/spec.md"
-printf '# Tasks\n\n## Occasions\n\n- none: fixture\n\n## Work\n\n- [ ] T01 x\n' > "$CLONE/specs/open/features/999-g/tasks.md" && task_files "$CLONE/specs/open/features/999-g"
+printf '# Tasks\n\n## Occasions\n\n- none: fixture\n\n## Work\n\n- [ ] T01 x\n' > "$CLONE/specs/open/features/999-g/tasks.md"
 printf '{"feature_directory": "specs/open/features/999-g"}' > "$CLONE/.tooling/feature.json"
 started() { jq -nc '{"t": (now - ($ARGS.positional[0]|tonumber) | todate), "ev": ""}' --args -- "$1" > "$G/l7r-events/999-g.jsonl"; }
 started 600; green
@@ -636,7 +635,7 @@ fi
 reset_prereq
 mkdir -p "$CLONE/specs/open/features/998-hour" "$CLONE/.tooling" "$G/l7r-events"
 printf '# F\n\n**Status**: In progress\n' > "$CLONE/specs/open/features/998-hour/spec.md"
-printf '# Tasks\n\n- [ ] T01 a task\n' > "$CLONE/specs/open/features/998-hour/tasks.md" && task_files "$CLONE/specs/open/features/998-hour"
+printf '# Tasks\n\n- [ ] T01 a task\n' > "$CLONE/specs/open/features/998-hour/tasks.md"
 printf '{"feature_directory": "specs/open/features/998-hour"}' > "$CLONE/.tooling/feature.json"
 printf '{"t": "2020-01-01T00:00:00Z", "ev": "", "sid": "s1"}\n' > "$G/l7r-events/998-hour.jsonl"
 out=$(run_pretool "$(stdin_for Agent '{"subagent_type":"glyph-check","description":"g","prompt":"x"}')")

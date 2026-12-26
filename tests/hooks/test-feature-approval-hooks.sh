@@ -6,7 +6,6 @@
 # proves a call site exists and not that it fires.
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
-source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/feature-approval-hooks.sh"
 PASS=0; FAIL=0
@@ -262,7 +261,7 @@ sed -i 's/^\*\*Status\*\*: Filed.*/**Status**: Done 2026-10-10 - the more work d
 push
 [ "$RC" -eq 0 ] && ok "reopened, worked and closed again within the push: no approval needed" || no "a reopen closed again was refused" "(rc=$RC) $OUT"
 git -C "$FIX" update-ref refs/remotes/origin/main HEAD
-printf -- '- [ ] T02 the next thing\n' >> "$FIX/specs/open/features/301-closed-by-tasks/tasks.md" && task_files "$FIX/specs/open/features/301-closed-by-tasks" add; commit "reopen by a task"
+printf -- '- [ ] T02 the next thing\n' >> "$FIX/specs/open/features/301-closed-by-tasks/tasks.md"; commit "reopen by a task"
 push
 [ "$RC" -eq 2 ] && seen OUT -q "301-closed-by-tasks" && ok "a feature closed by its ticked tasks, reopened by a new task, is refused too" || no "a task reopen landed" "(rc=$RC)"
 printf '\n**Approved**: the GM, 2026-10-10, "please file a feature for the gadget"\n' >> "$FIX/specs/open/features/301-closed-by-tasks/spec.md"; commit "foreign approval"
@@ -276,7 +275,7 @@ printf '\nmore notes\n' >> "$FIX/specs/open/features/302-still-open/spec.md"; co
 push
 [ "$RC" -eq 0 ] && ok "a feature already open at the base is not this check's" || no "an already-open feature was refused" "(rc=$RC)"
 git -C "$FIX" update-ref refs/remotes/origin/main HEAD
-printf -- '- [ ] T01 hidden work\n' > "$FIX/specs/open/features/300-closed-by-status/tasks.md" && task_files "$FIX/specs/open/features/300-closed-by-status"; commit "a task under Done"
+printf -- '- [ ] T01 hidden work\n' > "$FIX/specs/open/features/300-closed-by-status/tasks.md"; commit "a task under Done"
 push
 [ "$RC" -eq 2 ] && seen OUT -q "300-closed-by-status/spec.md: an unticked task added under a status line that still says closed" && ok "FR-012: an unticked task added under a Done status is refused" || no "hidden open work landed" "(rc=$RC) $OUT"
 [ "$(printf '%s' "$OUT" | grep -n "If you will do the task now, do it, tick it, then push" | cut -d: -f1)" -lt "$(printf '%s' "$OUT" | grep -n "A feature is filed only when" | cut -d: -f1)" ] && ok "...its refusal, too, leads with doing the work (tick the task) before the approval route" || no "FR-012's refusal leads with the approval"
@@ -284,17 +283,17 @@ printf '\n**Approved**: the GM, 2026-10-10, "please file a feature for the gadge
 push
 [ "$RC" -eq 2 ] && seen OUT -q "a task added under a closed status; the approval line it adds quotes words" && ok "...and a foreign approval gets FR-012's own wording, not 'reopened'" || no "FR-012's not-found wording is wrong" "(rc=$RC) $OUT"
 git -C "$FIX" reset -q --hard HEAD~1
-task_done "$FIX/specs/open/features/300-closed-by-status" T01; commit "ticked"
+sed -i 's/^- \[ \] T01/- [x] T01/' "$FIX/specs/open/features/300-closed-by-status/tasks.md"; commit "ticked"
 push
 [ "$RC" -eq 0 ] && ok "...and passes once the task is done and ticked" || no "a ticked task under Done was refused" "(rc=$RC)"
 git -C "$FIX" update-ref refs/remotes/origin/main HEAD
-printf -- '- [ ] T02 a leftover box, open when the feature closed\n' >> "$FIX/specs/open/features/300-closed-by-status/tasks.md" && task_files "$FIX/specs/open/features/300-closed-by-status" add; commit "a leftover"
+printf -- '- [ ] T02 a leftover box, open when the feature closed\n' >> "$FIX/specs/open/features/300-closed-by-status/tasks.md"; commit "a leftover"
 git -C "$FIX" update-ref refs/remotes/origin/main HEAD
-task_done "$FIX/specs/open/features/300-closed-by-status" T02
-printf -- '- [ ] T03 new work slipped in\n' >> "$FIX/specs/open/features/300-closed-by-status/tasks.md" && task_files "$FIX/specs/open/features/300-closed-by-status" add; commit "tick one, add one"
+sed -i 's/^- \[ \] T02/- [x] T02/' "$FIX/specs/open/features/300-closed-by-status/tasks.md"
+printf -- '- [ ] T03 new work slipped in\n' >> "$FIX/specs/open/features/300-closed-by-status/tasks.md"; commit "tick one, add one"
 push
 [ "$RC" -eq 2 ] && seen OUT -q "300-closed-by-status" && ok "ticking a leftover box and adding a new one (the count unchanged) is still refused" || no "tick-one-add-one landed hidden work" "(rc=$RC)"
-task_done "$FIX/specs/open/features/300-closed-by-status" T03; commit "T03 done"
+sed -i 's/^- \[ \] T03/- [x] T03/' "$FIX/specs/open/features/300-closed-by-status/tasks.md"; commit "T03 done"
 git -C "$FIX" update-ref refs/remotes/origin/main HEAD
 # GUARD_EDIT_OK: feature 375 amendment 8 - the GM-review box `make accept` writes is tracked by make gm-review, not hidden work
 printf -- '- [ ] GM review (make gm-reviewed F=300) [lands-open]\n' >> "$FIX/specs/open/features/300-closed-by-status/tasks.md"; commit "a row for the GM"
@@ -306,7 +305,7 @@ mkdir -p "$FIX/specs/open/features/303-gm-box-only"
 printf '# 303\n\n**Status**: In progress\n' > "$FIX/specs/open/features/303-gm-box-only/spec.md"
 printf -- '- [x] T01 a thing\n- [ ] GM review (make gm-reviewed F=303)\n' > "$FIX/specs/open/features/303-gm-box-only/tasks.md"; commit "one GM box open"
 git -C "$FIX" update-ref refs/remotes/origin/main HEAD
-printf -- '- [ ] T02 new work\n' >> "$FIX/specs/open/features/303-gm-box-only/tasks.md" && task_files "$FIX/specs/open/features/303-gm-box-only" add; commit "a task added"
+printf -- '- [ ] T02 new work\n' >> "$FIX/specs/open/features/303-gm-box-only/tasks.md"; commit "a task added"
 push
 [ "$RC" -eq 2 ] && seen OUT -q "303-gm-box-only/spec.md: closed before" && seen OUT -q "closed before only because its one open box" && ok "477 T14: a close check the launcher never answers reads the GM-box feature closed, and a task added is refused" || no "an unanswered close check let a task into a closed feature" "(rc=$RC) $OUT"
 seen OUT -q "the GM's to tick" && ! seen OUT -q "finish the work and close" && ok "477 T15: ...and its advice is to tick or remove the task added, the GM box being the GM's, never to close it" || no "the GM-box reopen told the pusher to close what the GM ticks" "$OUT"

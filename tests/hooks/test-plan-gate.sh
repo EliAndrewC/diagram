@@ -3,7 +3,6 @@
 # the gate red). It drives the push refusal against a fixture repository rather than grepping it: a grep
 # proves a branch EXISTS, not that it fires. The module's own cases are rust/gate/crates/plan/src/plan/.
 set -uo pipefail
-source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 GATE="$HERE/../../scripts/gates/plan-gate.sh"
 FIX="$(mktemp -d)"
@@ -30,11 +29,11 @@ review() { mkdir -p "$FIX/repo/.git/l7r-plan-reviews"; printf '{"plan_sha256": "
 ok "$(run)" 0 "no feature touched"
 
 # 2. a feature with no ticked task - a plan being drafted - passes (spec D3)
-printf -- '- [ ] T01 plan review\n- [ ] T02 build\n' > "$D/tasks.md" && task_files "$D"; commit draft
+printf -- '- [ ] T01 plan review\n- [ ] T02 build\n' > "$D/tasks.md"; commit draft
 ok "$(run)" 0 "no ticked task passes"
 
 # 3. a ticked task with no plan.md refuses (D5) - and a HAND tick counts (D4)
-printf -- '- [x] T01 plan review\n- [ ] T02 build\n' > "$D/tasks.md" && task_files "$D"; commit hand-tick
+printf -- '- [x] T01 plan review\n- [ ] T02 build\n' > "$D/tasks.md"; commit hand-tick
 ok "$(run)" 1 "ticked with no plan refuses"
 
 # 4. a plan with no review refuses, and the refusal is recorded under its rule

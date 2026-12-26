@@ -5,7 +5,6 @@
 #
 # Every case drives the REAL hook with a REAL payload against a real git checkout holding a hold.
 set -uo pipefail
-source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # PHASE_SOURCE_HOOK lets the proof-of-firing run this suite against a mutated copy of the guard and watch it go red.
 HOOK="${PHASE_SOURCE_HOOK:-$HERE/phase-source-hooks.sh}"
@@ -17,7 +16,7 @@ no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 R="$T/repo"
 git init -q "$R"
 mkdir -p "$R/specs/open/features/444-x" "$R/map-data/hamletgen/water" "$R/map-data/settlement"
-printf -- '- [ ] T16 phase: field - rebuilt\n      phase: field\n' > "$R/specs/open/features/444-x/tasks.md" && task_files "$R/specs/open/features/444-x"
+printf -- '- [ ] T16 phase: field - rebuilt\n      phase: field\n' > "$R/specs/open/features/444-x/tasks.md"
 echo "def stage_field(): pass" > "$R/map-data/hamletgen/water/fields.py"
 echo "x = 1" > "$R/map-data/settlement/other.py"
 hold() { # hold [allow json] [derivation] - the state make task-start writes
@@ -102,7 +101,7 @@ call Read "{\"file_path\":\"$R/map-data/hamletgen/water/fields.py\"}"
 hold '{"file":"map-data/hamletgen/water/fields.py","until":"2000-01-01T00:00:00Z","why":"long expired"}'
 call Read "{\"file_path\":\"$R/map-data/hamletgen/water/fields.py\"}"
 [ "$(rc)" -eq 2 ] && ok "an expired allowance holds again" || no "allowed" "(rc=$(rc))"
-task_done "$R/specs/open/features/444-x" T16
+sed -i 's/^- \[ \] T16/- [x] T16/' "$R/specs/open/features/444-x/tasks.md"
 call Read "{\"file_path\":\"$R/map-data/hamletgen/water/fields.py\"}"
 [ "$(rc)" -eq 0 ] && ok "a ticked task holds nothing" || no "refused" "(rc=$(rc))"
 rm -f "$R/.git/phase-sources.json"

@@ -2,6 +2,7 @@
 // an entry appended or refused, the next entry named with what it passed over and why.
 
 use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::put;
@@ -126,18 +127,18 @@ fn a_feature_that_is_none_is_refused_only_where_nothing_else_is_to_say() {
 #[test]
 fn with_no_pick_the_open_tasks_passed_over_are_said_by_reason() {
     let (_dir, root, _e, _tree) = queued("queue-no-pick");
-    task_files(
+    tasks_as_lines(
         &root.join("specs/open/features/9001-x"),
-        "- [ ] T01 [touches: rust/guard] the guard, rust/guard\n",
+        "- [ ] T01 the guard, rust/guard\n",
     );
     put(
         &root,
         "specs/open/features/9002-y/spec.md",
         "# Y\n\n**Status**: Open\n\n## Review history\n\n- round 1: FAITHFUL.\n",
     );
-    task_files(
+    tasks_as_lines(
         &root.join("specs/open/features/9002-y"),
-        "- [ ] T1 [touches: rust/guard/src/lib.rs] the guard's lib, rust/guard/src/lib.rs\n",
+        "- [ ] T1 the guard's lib, rust/guard/src/lib.rs\n",
     );
     let said = ask("builder-next", &["9001"], &root).stdout;
     assert!(said.contains("builder-next: no pick - no lane repair is ready, and 1 open task(s) passed over, by reason:\n  1 passed over - overlaps 9001 T01's held tree at rust/guard, a path its line names (there as evidence, not a file to edit: rewording the line to name no held path frees it): 9002 T1\n"), "{said}");
@@ -151,7 +152,7 @@ fn with_no_pick_the_open_tasks_passed_over_are_said_by_reason() {
             &format!("specs/open/features/{name}/spec.md"),
             &format!("# Z\n\n**Status**: {status}\n\n## Review history\n\n- round 1: FAITHFUL.\n"),
         );
-        task_files(&root.join(format!("specs/open/features/{name}")), "- [x] T1 landed\n- [ ] T2 [bugfix] filed after the close\n- [ ] GM review (make gm-reviewed F=9003)\n");
+        tasks_as_lines(&root.join(format!("specs/open/features/{name}")), "- [x] T1 landed\n- [ ] T2 [bugfix] filed after the close\n- [ ] GM review (make gm-reviewed F=9003)\n");
     }
     let said = ask("builder-next", &["9001"], &root).stdout;
     assert!(said.contains("and 3 open task(s) passed over, by reason:\n") && said.contains("  2 passed over - its feature's spec Status closes it (Done, Superseded by or Withdrawn), so no walk offers it: reopen the Status (a spec amendment), or tick, withdraw or move the box: 9004 T2, 9003 T2\n"), "{said}");

@@ -1,6 +1,6 @@
 // What a script can see before a plan review spends a round on it.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{task_files, tasks_as_lines};
 use std::path::Path;
 
 use super::super::tests::{feature_at, run};
@@ -750,9 +750,8 @@ fn the_gms_words_on_a_task_line_are_in_the_request_or_refused() {
         .map(|words| (at.to_owned(), "T28".to_owned(), words.to_owned()))
     };
     assert_eq!(missing(), both("tasks/closed/F1.T28.md:3"));
-    // a task ticked while it was a line is held to the same, its place the line's
-    std::fs::remove_dir_all(dir.join("tasks")).unwrap();
-    std::fs::write(dir.join("tasks.md"), "- [x] T28 done (the GM: 'this one was asked for and is not in it', and the GM said \"these words are missing from it too\")\n").unwrap();
+    // a task that is still a line is held to the same, its place the line's
+    tasks_as_lines(&dir, "- [x] T28 done (the GM: 'this one was asked for and is not in it', and the GM said \"these words are missing from it too\")\n");
     assert_eq!(missing(), both("tasks.md:1"));
 }
 

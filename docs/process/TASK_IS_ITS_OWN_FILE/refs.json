@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "rust/gate/crates/checks/src/checks/spec_lint/open_lines.rs",
-      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read"
-    },
-    {
       "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.compiler_asked"
     },
@@ -83,15 +79,11 @@
     },
     {
       "file": "rust/guard/shared/records/src/features/task_view.rs",
-      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read"
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.line_still_read"
     },
     {
       "file": "rust/guard/shared/records/src/features/task_view.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.malformed_reported"
-    },
-    {
-      "file": "rust/guard/shared/records/src/features/tasks/open_lines.rs",
-      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read"
     },
     {
       "file": "rust/guard/shared/records/src/features/work_type.rs",
@@ -136,12 +128,8 @@
     "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
-    "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
-    "docs/process/SPEC_WORKING_FILES_WHOLE/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
-    "rust/gate/crates/checks/src/checks/spec_lint/open_lines.rs",
-    "rust/gate/crates/checks/src/checks/spec_lint/open_lines/tests.rs",
     "rust/gate/crates/lane/src/flow/tests/look.rs",
     "rust/gate/crates/lane_dispatch/src/review/carry.rs",
     "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
@@ -162,19 +150,15 @@
     "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
     "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
     "rust/gate/crates/task_add/src/task_add/tests/speed_up.rs",
-    "rust/gate/crates/task_base/src/open_tasks/tests.rs",
     "rust/guard/shared/os/src/testkit/tasks.rs",
     "rust/guard/shared/records/src/features/lookup.rs",
     "rust/guard/shared/records/src/features/task_file.rs",
     "rust/guard/shared/records/src/features/task_file/tests.rs",
     "rust/guard/shared/records/src/features/task_view.rs",
     "rust/guard/shared/records/src/features/task_view/tests.rs",
-    "rust/guard/shared/records/src/features/tasks/open_lines.rs",
-    "rust/guard/shared/records/src/features/tasks/open_lines/tests.rs",
     "rust/guard/shared/records/src/features/work_type.rs",
     "rust/guard/shared/records/src/features/work_type/tests.rs",
-    "scripts/make/tasks.mk",
-    "tests/hooks/task-files.sh"
+    "scripts/make/tasks.mk"
   ],
   "names": [
     {
@@ -211,10 +195,6 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "S1486"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "S1505"
     },
     {
@@ -244,10 +224,6 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "S1823"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
-      "name": "S1950"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
@@ -343,15 +319,7 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "specs/open/features"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S1486"
-    },
-    {
-      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "S1950"
+      "name": "498 T13"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
@@ -1688,20 +1656,8 @@
       "rule": "TASK_IS_ITS_OWN_FILE.speed_up_asked"
     },
     {
-      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
-      "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
-    },
-    {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "rule": "TASK_IS_ITS_OWN_FILE.labels_looked_at"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/spec_lint/open_lines.rs",
-      "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/spec_lint/open_lines/tests.rs",
-      "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/look.rs",
@@ -1840,10 +1796,6 @@
       "rule": "TASK_IS_ITS_OWN_FILE.type_owed"
     },
     {
-      "file": "rust/gate/crates/task_base/src/open_tasks/tests.rs",
-      "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
-    },
-    {
       "file": "rust/guard/shared/records/src/features/lookup.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.standalone_task"
     },
@@ -1869,7 +1821,7 @@
     },
     {
       "file": "rust/guard/shared/records/src/features/task_view.rs",
-      "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
+      "rule": "TASK_IS_ITS_OWN_FILE.line_still_read"
     },
     {
       "file": "rust/guard/shared/records/src/features/task_view.rs",
@@ -1877,7 +1829,7 @@
     },
     {
       "file": "rust/guard/shared/records/src/features/task_view/tests.rs",
-      "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
+      "rule": "TASK_IS_ITS_OWN_FILE.line_still_read"
     },
     {
       "file": "rust/guard/shared/records/src/features/task_view/tests.rs",
@@ -1886,14 +1838,6 @@
     {
       "file": "rust/guard/shared/records/src/features/task_view/tests.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.standalone_task"
-    },
-    {
-      "file": "rust/guard/shared/records/src/features/tasks/open_lines.rs",
-      "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
-    },
-    {
-      "file": "rust/guard/shared/records/src/features/tasks/open_lines/tests.rs",
-      "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
     },
     {
       "file": "rust/guard/shared/records/src/features/work_type.rs",
@@ -1922,10 +1866,6 @@
     {
       "file": "scripts/make/tasks.mk",
       "rule": "TASK_IS_ITS_OWN_FILE.tokens_asked"
-    },
-    {
-      "file": "tests/hooks/task-files.sh",
-      "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
     }
   ]
 }

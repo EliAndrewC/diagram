@@ -28,7 +28,7 @@ const USAGE: &str = "usage: task_start.py <feature> <task>";
 // A start's escapes: `HOLD_OK`, the scheduling policy's escape (its name and value: `SCHED_OK` or `PERF_LATER_OK`) and `GM_RESUMED`.
 type Holds<'a> = (&'a str, (&'a str, &'a str), &'a str);
 
-// The task's block in the open tasks' text: its line and what follows, up to the next box.
+// The task's block in tasks.md: its line and what follows, up to the next box.
 fn task_block(tasks: &str, task: &str) -> String {
     let pattern = re(&format!(
         r"(?ms)^- \[[ x]\] {}\b.*?(?=^- \[|\z)",
@@ -39,6 +39,14 @@ fn task_block(tasks: &str, task: &str) -> String {
         .ok()
         .flatten()
         .map_or(String::new(), |m| m.as_str().to_owned())
+}
+
+// The words of task `task`'s own file in the feature directory `d`, which say its `phase:` and `old-code:` as a list's lines under its
+// box do; none where it is a line.
+fn own_text(d: &Path, task: &str) -> String {
+    l7r_records::features::task_view::file_of(d, task)
+        .and_then(|(at, _)| std::fs::read_to_string(at).ok())
+        .unwrap_or_default()
 }
 
 // One guard-log entry of the scheduling policy's refusal, written as the guards write theirs (`make guard-log GUARD=perf-first`, `make
@@ -221,11 +229,7 @@ fn start(
     } else {
         String::new()
     };
-    let block = format!(
-        "{}{}",
-        task_block(&text, task),
-        l7r_records::features::task_view::own_text(&d, task)
-    );
+    let block = format!("{}{}", task_block(&text, task), own_text(&d, task));
     if let Some(why) = parked_stage(&root, &common, &name, task, &block, gm_resumed)? {
         return Ok(Some(why));
     }

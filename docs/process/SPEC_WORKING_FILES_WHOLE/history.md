@@ -71,11 +71,3 @@
   filing at 00:09:43, written by hand as a line on `staging` by 00:09:58, and brought there as a file at 00:28 by a hand-in that asked
   nothing.
 - **Reopens**: a hand-in refused for an id that it did not add.
-
-## A hand-written task line named, not read (2026-12-26, S1950)
-
-- **Weighed**: 498 T42's choice, above, to refuse no task line written by hand, since a new feature's first tasks were written so.
-- **Rejected**: that choice kept: `make task-add` files a feature's first tasks as files now, and no tool reads an open task's line.
-- **Taken**: `make spec-lint` names such a line (`TASK_IS_ITS_OWN_FILE.line_not_read`). `task_id_on_one_line` holds as before between a
-  task's file and a finished task's line.
-- **Reopens**: nothing foreseen.

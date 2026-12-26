@@ -134,16 +134,16 @@ pub(super) fn features(root: &Path) -> Vec<(String, String)> {
     dirs
 }
 
-// A feature directory's tasks, as paths from `root`, each with its text: `tasks.md`, whose open task lines are left out, `tasks-done.md`,
-// the archive's parts in order, then each task's own file, its text the line a list would hold. Read as asked, since a reader mostly finds
-// its line early.
+// A feature directory's task files, as paths from `root`, each with its text: `tasks.md`, `tasks-done.md`, the files under
+// `tasks/`, the archive's parts in order, then each task that is a file of its own, its
+// text the line a list would hold. Read as asked, since a reader mostly finds its line early.
 fn task_files<'r>(root: &'r Path, dir: &str) -> impl Iterator<Item = (String, String)> + 'r {
     let own = task_view::of_dir(&root.join(dir));
     list_files(root, dir)
         .into_iter()
         .map(|file| {
             let text = std::fs::read_to_string(root.join(&file)).unwrap_or_default();
-            (file, l7r_records::features::tasks::listed_in(&text))
+            (file, text)
         })
         .chain(own.into_iter().map(|f| {
             let line = task_view::line(&f);
@@ -158,6 +158,7 @@ fn list_files(root: &Path, dir: &str) -> Vec<String> {
         .map(|f| format!("{dir}/{f}"))
         .filter(|f| root.join(f).is_file())
         .collect();
+    out.extend(md_files(root, &format!("{dir}/tasks")));
     out.extend(md_files(root, &format!("{dir}/archive/tasks-done")));
     out
 }

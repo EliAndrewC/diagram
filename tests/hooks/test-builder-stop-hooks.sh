@@ -5,7 +5,6 @@
 # agent and `STOP_OK="<reason>"` in its final message pass.
 # Run: tests/hooks/test-builder-stop-hooks.sh   (exit 0 = all green)
 set -uo pipefail
-source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/builder-stop-hooks.sh"
 PASS=0; FAIL=0
@@ -17,7 +16,7 @@ no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 C="$T/clone"; S="$T/p/sess.jsonl"; OWN="$T/p/sess/subagents/agent-a1.jsonl"
 mkdir -p "$C/.git" "$C/.claude/agents" "$C/specs/open/features/451-x" "$C/scripts/gates" "$(dirname "$OWN")"
 printf 'agent\n' > "$C/.claude/agents/spec-fidelity.md"
-printf -- '- [ ] T84 the stop\n' > "$C/specs/open/features/451-x/tasks.md" && task_files "$C/specs/open/features/451-x"
+printf -- '- [ ] T84 the stop\n' > "$C/specs/open/features/451-x/tasks.md"
 printf '{"feature": "451-x", "task": "T84"}\n' > "$C/.git/task-starts.jsonl"
 # review-tier `builder`, where the section is owed (464 T117: past it nothing is)
 mkdir -p "$C/docs/settings" && printf '{"review-tier": {"state": "builder"}}\n' > "$C/docs/settings/switches.json"

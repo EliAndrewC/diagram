@@ -118,8 +118,9 @@ fn holder(d: &Path) -> Option<String> {
     (!unmet.is_empty()).then(|| format!("{} is done", unmet.join(", ")))
 }
 
-// The open task's line and the indented lines under it ('' when it is not there).
+// The task's line in `tasks.md` and the indented lines under it ('' when the task is not there).
 fn task_lines(d: &Path, task: &str) -> Raise<String> {
+    // the whole open tasks, lines and files
     let text = l7r_records::features::tasks::open_text(d)?;
     let head = re(&format!(
         r"^[{SPACE_CLASS}]*- \[[ xX]\] {}\b",

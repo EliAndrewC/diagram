@@ -109,7 +109,7 @@ pub(super) fn load_rebuilt(root: &Path, doc: &Value) -> Result<Rebuilds, Fail> {
 
 // Is the entry tied to its task: is `file` on the `old-code:` line of `by`, and `derivation` on its `derivation:` line?
 fn tied(root: &Path, file: &str, by: &str, derivation: &str) -> Result<(), Fail> {
-    let block = task_block(root, by).ok_or_else(|| format!("{PORTS}: the rebuilt entry `{file}` is rebuilt by {by}, which is no task of its feature: name the phase task (`<feature> <task>`) whose `old-code:` line names the file"))?;
+    let block = task_block(root, by).ok_or_else(|| format!("{PORTS}: the rebuilt entry `{file}` is rebuilt by {by}, which is no task of its feature's tasks.md or tasks-done.md: name the phase task (`<feature> <task>`) whose `old-code:` line names the file"))?;
     let words = |name: &str| -> Vec<String> {
         block
             .lines()
@@ -137,16 +137,15 @@ fn tied(root: &Path, file: &str, by: &str, derivation: &str) -> Result<(), Fail>
     Ok(())
 }
 
-// The block of the task `by` (`<feature> <task>`), open or finished: its box line and the lines under it, up to the next line that opens
-// with `- [` or `## `, then what its own file holds.
+// The block of the task `by` (`<feature> <task>`), open or archived, in its feature's task files: its box line and the lines under it, up
+// to the next line that opens with `- [` or `## `.
 fn task_block(root: &Path, by: &str) -> Option<String> {
     let (feature, task) = by.split_once(' ')?;
     let dirs: Vec<_> = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
         .filter(|d| l7r_records::features::py_name(d).starts_with(&format!("{feature}-")))
         .collect();
-    let d = dirs.first()?;
-    let text = l7r_records::features::tasks::all_text(d).ok()?;
+    let text = l7r_records::features::tasks::all_text(dirs.first()?).ok()?;
     let mut out: Option<String> = None;
     for line in text.lines() {
         let boxed = line.starts_with("- [");
@@ -160,7 +159,7 @@ fn task_block(root: &Path, by: &str) -> Option<String> {
             out = Some(format!("{line}\n"));
         }
     }
-    out.map(|block| block + &l7r_records::features::task_view::own_text(d, task))
+    out
 }
 
 // Does `rest`, a box line after its `- [x] `, open with the task id `task` and not merely with a longer id that starts the same?

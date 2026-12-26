@@ -52,9 +52,7 @@ fn main_takes_an_empty_t_only_for_a_lane_batch_in_the_lane_s_tree() {
     // ...nor by the hand landing's escape: a tickless landing is the lane's alone
     assert_eq!(main(&escaped), Ok(2));
     super::super::route::tests::adopt(&fx.root, &fx.root);
-    let list = fx.root.join("specs/open/features/449-x/tasks.md");
-    let unread = std::os::unix::fs::PermissionsExt::from_mode(0o000);
-    std::fs::set_permissions(&list, unread).unwrap();
+    std::fs::write(fx.root.join("specs/open/features/449-x/tasks.md"), [0xff]).unwrap();
     assert_eq!(main(&none), Ok(2));
     assert!(main(&batch).is_err());
 }

@@ -52,7 +52,8 @@ pub(super) fn judged(ask: &Ask, text: &str) -> Raise<(String, Leaving)> {
     Ok((without(text, &leaving.going), leaving))
 }
 
-// `text`, a feature's whole open tasks, without the open boxes of `going`. They are files of their own, whose lines are never written back.
+// `text`, a feature's whole open tasks, without the open boxes of `going`. They are files of their own, whose lines are never written back
+// (`open_tasks::lists`).
 fn without(text: &str, going: &BTreeSet<String>) -> String {
     let goes = |l: &str| {
         l.starts_with("- [ ] ") && line_id(l).is_some_and(|id| going.contains(&id_key(id)))

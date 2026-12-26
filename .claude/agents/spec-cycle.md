@@ -25,7 +25,7 @@ carries:
 - `WHAT=<what to draft>`: an amendment to the spec, to the plan, or a new feature's first spec, with its first plan where asked, in a
   sentence;
 - `HEADING=<the request.md section that holds the GM's words>`;
-- `TASK=<T<n>>` where the amendment serves a task of the feature (optional);
+- `TASK=<T<n>>` where the amendment serves a task line of `tasks.md` (optional);
 <!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.approval_quoted -->
 <!-- PROCESS: FEATURE_FILED_WITH_GM_APPROVAL.overflow_line -->
 - for a new feature's first spec, its `**Approved**:` and `**Affects**:` lines verbatim (an overflow feature's, claimed by `make task-move` or at the
@@ -181,13 +181,13 @@ drafter and judge read one text (`docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.
      owed pass of the session with your words. `COMMIT=` commits the rows it wrote and nothing else: another cycle's uncommitted rows in
      the same ledger stay in the tree for that cycle (467 T42), which a `git commit -- .tooling/logs/review-ledger/` would take whole. Never
      commit the ledger by hand.
-   - The task, where `TASK` is given: read the `title` in `specs/open/features/<feature dir>/tasks/F<n>.T<n>.md` and the amendment's diff. Where the title
+   - The task line, where `TASK` is given: read its line in `specs/open/features/<feature dir>/tasks.md` and the amendment's diff. Where the line
      names a requirement, decision or scope the amendment changed - an FR id renumbered, a scope widened or narrowed, a figure the
-     spec now states otherwise - Edit the title to match, in the spec's words, the other fields untouched; where nothing it names
-     changed, leave it. Never close a task.
+     spec now states otherwise - Edit the line to match, in the spec's words, its id, box and tags untouched; where nothing it names
+     changed, leave it. Never tick a box.
    <!-- PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature -->
-   - Commit the task's file, if you changed it: `git -C <TREE> commit -m "<FEATURE> <TASK>: the task line aligned to the amendment"
-     -- specs/open/features/<feature dir>/tasks/F<n>.T<n>.md`, the pathspec keeping another cycle's staged files out of it (467 T32, `spec_commit_hooks.rs`).
+   - Commit the task line, if you changed it: `git -C <TREE> commit -m "<FEATURE> <TASK>: the task line aligned to the amendment"
+     -- specs/open/features/<feature dir>/tasks.md`, the pathspec keeping another cycle's staged files out of it (467 T32, `spec_commit_hooks.rs`).
      Unchanged, no commit. Never push, land, rebase or amend.
    - In a paperwork tree (its path under `/diagram/.worktrees/paperwork-`), file the cycle's commits before the reply:
      `cd <TREE> && make file-staged COMMITTED=1`; a refusal or stop goes in the reply's clause, the tree left for the session (477

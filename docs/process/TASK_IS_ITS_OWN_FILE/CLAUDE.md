@@ -36,8 +36,7 @@ A new task is a file of its own, named by its id alone, with a header that tools
   refused: give 1 or 0.
 - `malformed_reported`: a file that breaks the header's form stays in every list, tagged malformed with each fault. Mend the file. The
   filing writes none: one that would be malformed is refused.
-- `line_not_read`: no tool reads an open task's line in a `tasks.md`: an open task is its file. The list keeps the GM's review line and,
-  in a closed feature, the tasks ticked while a task was a line, which are still read. `make spec-lint` names an open task's line in a
-  feature that a change touches: file the task by `make task-add` and take the line out. Nothing files a line: `FORM=line` is refused.
+- `line_still_read`: a task that is still a line of `tasks.md`, in work from before the one move, is worked as a line, and every reader
+  takes both forms. Nothing files one: `FORM=line` is refused, and so is a `FOLD_INTO=` note under a line.
 
 The refusals have no escape: give the filing its `F=` or `FORM=file`, its whole `TYPE=`, its `SPEEDUP=`, its `TOKENS=`, a Speed-up's `FIGURE=`, its `LANDS_CODE=` or its `DOCS_MINUTES=`, or mend the words it names.

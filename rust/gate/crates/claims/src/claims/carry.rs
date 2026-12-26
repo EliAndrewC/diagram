@@ -77,12 +77,18 @@ fn read_or_empty(path: &Path) -> Result<String, Fail> {
     }
 }
 
-// The open task ids of a feature.
+// The open task ids of a feature's tasks.md.
 pub fn open_ids(d: &Path) -> Result<HashSet<String>, Fail> {
-    Ok(open_in(&tasks::open_text(d)?))
+    let text = read_or_empty(&d.join("tasks.md"))?;
+    // with the tasks that are files of their own
+    let files = l7r_records::features::task_view::of_dir(d);
+    Ok(open_in(&tasks::joined(
+        &text,
+        &l7r_records::features::task_view::lines(&files, true),
+    )))
 }
 
-// The open task ids of a feature's open tasks as lines, `text`.
+// The open task ids of a tasks.md's whole `text`.
 fn open_in(text: &str) -> HashSet<String> {
     BOX.captures_iter(text)
         .map_while(Result::ok)
@@ -156,6 +162,28 @@ fn ruled(d: &Path, ruling: &str) -> bool {
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .any(|r| is(&r, "trigger", ruling))
+}
+
+fn file_into(text: &str, task: &str, keys: &[String], by: &str) -> Result<String, String> {
+    for c in BOX.captures_iter(text).map_while(Result::ok) {
+        if &c[2] != task {
+            continue;
+        }
+        if &c[1] != " " {
+            return Err(format!(
+                "{task} is ticked; file into an open task, or leave T= off for a new one"
+            ));
+        }
+        let whole = c.get(0).unwrap_or_else(|| unreachable!());
+        let line = whole.as_str();
+        return Ok(format!(
+            "{}{}{}",
+            &text[..whole.start()],
+            carrying(line, keys, by),
+            &text[whole.end()..]
+        ));
+    }
+    Err(format!("no task {task} in tasks.md"))
 }
 
 // A new open task for the carried keys in the feature directory `d`, a file of its own: its path and its id, one past every id in `all`,
@@ -293,7 +321,8 @@ fn carrying(line: &str, keys: &[String], by: &str) -> String {
     format!("{body}; carried by {by}: {}{tail}", keys.join(", "))
 }
 
-// `keys` carried into the title of the open `task` of the feature directory `d`: its file's path. `done` is the feature's archived tasks.
+// `keys` carried into the open `task` of the feature directory `d` where it stands: its own file or tasks.md, whose
+// path it gives. `done` is the feature's archived tasks.
 fn into_open(
     d: &Path,
     done: &str,
@@ -301,6 +330,11 @@ fn into_open(
     keys: &[String],
     ruling: &str,
 ) -> Result<PathBuf, String> {
+    let own = task_view::file_of(d, task);
+    let at = own
+        .as_ref()
+        .map_or_else(|| d.join(tasks::OPEN), |(path, _)| path.clone());
+    let text = read_text(&at)?;
     let by = if ruling.is_empty() {
         "the claims gate (385 FR-013)".to_owned()
     } else {
@@ -312,15 +346,15 @@ fn into_open(
             "{task} is ticked; file into an open task, or leave T= off for a new one"
         ));
     }
-    let Some((at, true)) = task_view::file_of(d, task) else {
-        return Err(format!("no open task {task} in {}", d.display()));
+    let text = if own.is_some() {
+        let faults = |why: Vec<String>| why.join("; ");
+        let (fields, _) = task_file::split(&text).map_err(faults)?;
+        let title = fields.iter().find(|(key, _)| *key == "title");
+        let title = carrying(title.map_or("", |(_, title)| title), keys, &by);
+        task_file::with_field(&text, "title", &title).map_err(faults)?
+    } else {
+        file_into(&text, task, keys, &by)?
     };
-    let text = read_text(&at)?;
-    let faults = |why: Vec<String>| why.join("; ");
-    let (fields, _) = task_file::split(&text).map_err(faults)?;
-    let title = fields.iter().find(|(key, _)| *key == "title");
-    let title = carrying(title.map_or("", |(_, title)| title), keys, &by);
-    let text = task_file::with_field(&text, "title", &title).map_err(faults)?;
     std::fs::write(&at, text).map_err(fail)?;
     Ok(at)
 }
@@ -335,7 +369,7 @@ fn into_open(
 pub fn file_keys(d: &Path, task: &str, keys: &[String], ruling: &str) -> Result<String, String> {
     let done = tasks::done_text(d)?;
     let (at, task) = if task.is_empty() {
-        // the next id over every task
+        // the next id over every task, line or file
         let all = tasks::joined(&task_view::open_tasks(d), &done);
         new_task(d, &all, keys, ruling)?
     } else {
@@ -414,7 +448,11 @@ pub fn known_drifts(
             let specs = spec_glob(root, &feat, Some("tasks.md"));
             let found = match specs.first() {
                 Some(p) => {
-                    let text = tasks::open_text(p.parent().unwrap_or(p))?;
+                    // the standalone tasks' home has no list
+                    read_or_empty(p)?;
+                    // tasks.md's lines and the tasks that are files
+                    let text =
+                        l7r_records::features::task_view::open_tasks(p.parent().unwrap_or(p));
                     re(&format!(r"(?m)^- \[ \] {task} .*$"))
                         .find(&text)
                         .ok()

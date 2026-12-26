@@ -11,7 +11,6 @@
 # Asserts GUARD_FIRINGS_LOGGED.act_logged.
 # Asserts GUARD_FIRINGS_LOGGED.rule_named.
 set -uo pipefail
-source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PASS=0; FAIL=0
 T=$(mktemp -d); T=$(cd "$T" && pwd -P)
@@ -141,7 +140,7 @@ fires research-switch-hooks blocked research-deferred pretool "$(agent_in resear
 Q="$R/research/questions"; mkdir -p "$Q" "$R/research/site/q"; printf 'the deck lands past the bank\n' | tee "$Q/0010-x.html" > "$R/research/site/q/x.html"
 fires record-edit-hooks rewrote edit-moved-to-fragment pretool "$(call Edit "$(jq -nc --arg f "$R/research/site/q/x.html" '{file_path: $f, old_string: "the deck lands past the bank", new_string: "N"}')")"
 mkdir -p "$R/map-data/water"; echo old > "$R/map-data/water/fields.rs"
-printf -- '- [ ] T16 phase: field - rebuilt\n      phase: field\n' > "$R/specs/open/features/900-new/tasks.md" && task_files "$R/specs/open/features/900-new"
+printf -- '- [ ] T16 phase: field - rebuilt\n      phase: field\n' > "$R/specs/open/features/900-new/tasks.md"
 echo '{"feature": "900-new", "task": "T16", "phase": "field", "derivation": "d.md", "files": ["map-data/water/fields.rs"], "allow": []}' > "$R/.git/phase-sources.json"
 fires phase-source-hooks blocked field pretool "$(call Read "$(jq -nc --arg f "$R/map-data/water/fields.rs" '{file_path: $f}')")" PHASE_SOURCE_GLOB="$R/.git/phase-sources.json"
 # a plan section held while its review runs, changed by the call that has just ended
@@ -166,7 +165,7 @@ N=$LW_MAIN; C=$LW_COORD; B=$LW_B1; F=451-x
 printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}, {"tree": "%s", "feature": "451", "tasks": ["T84"], "since": ""}]}\n' "$C" "$B" > "$N/.git/builder-pool.json"
 for d in "$C" "$B"; do
   mkdir -p "$d/specs/open/features/$F" "$d/.claude/agents" "$d/docs/settings"
-  printf -- '- [ ] T84 the stop\n' > "$d/specs/open/features/$F/tasks.md" && task_files "$d/specs/open/features/$F"; printf '# F\n\n**Status**: Draft\n' > "$d/specs/open/features/$F/spec.md"
+  printf -- '- [ ] T84 the stop\n' > "$d/specs/open/features/$F/tasks.md"; printf '# F\n\n**Status**: Draft\n' > "$d/specs/open/features/$F/spec.md"
   printf '{"review-tier": {"state": "builder"}}\n' > "$d/docs/settings/switches.json"
 done
 S="$T/proj/sess"; mkdir -p "$S/subagents"; TR=$(jq -nc --arg p "$S.jsonl" '{transcript_path: $p}'); : > "$S.jsonl"

@@ -489,10 +489,10 @@ echo "41. both pulls of main drop a closed task's stale stub: the clone filed th
 D=$(topology stubs)
 c="$D/main/.worktrees/c"
 ( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p specs/open/features/468-x && printf '# plan\n\n### T66 six\n\nFilled.\n\n' > specs/open/features/468-x/plan.md \
-  && printf -- '- [ ] T66 six\n' > specs/open/features/468-x/tasks.md && task_files specs/open/features/468-x && git add -A && git commit -qm feature && git push -q "$D/github.git" HEAD:main )
+  && printf -- '- [ ] T66 six\n' > specs/open/features/468-x/tasks.md && git add -A && git commit -qm feature && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "sync-in takes the feature" 0 $?
 # sync-in's pull: the clone files T67 with its stub; main files it, withdraws it and archives it (its tasks.md as it was)
-( cd "$c" && printf -- '- [ ] T67 seven\n' >> specs/open/features/468-x/tasks.md && task_files specs/open/features/468-x add && stub T67 >> specs/open/features/468-x/plan.md && git add specs && git commit -qam "file T67" )
+( cd "$c" && printf -- '- [ ] T67 seven\n' >> specs/open/features/468-x/tasks.md && stub T67 >> specs/open/features/468-x/plan.md && git commit -qam "file T67" )
 grep -q '^### T67 (' "$c/specs/open/features/468-x/plan.md" && yes_ || no_ "the fixture: the clone's stub of T67"
 ( cd "$D/seed" && printf -- '- [x] T67 seven Withdrawn 2026-12-02: a duplicate\n' > specs/open/features/468-x/tasks-done.md && git add -A \
   && git commit -qm "withdraw T67" && git push -q "$D/github.git" HEAD:main )
@@ -501,7 +501,7 @@ expect_out "the pull's stale stubs of closed tasks dropped - specs/open/features
 grep -q 'T67' "$c/specs/open/features/468-x/plan.md" && no_ "sync-in's pull kept T67's stale stub" || yes_
 [ -z "$(git -C "$c" status --porcelain -- specs)" ] && yes_ || no_ "the stub's drop left uncommitted: $(git -C "$c" status --porcelain)"
 # the push's locked pull: the same with T68, main moved between the clone's last sync and its push
-( cd "$c" && printf -- '- [ ] T68 eight\n' >> specs/open/features/468-x/tasks.md && task_files specs/open/features/468-x add && stub T68 >> specs/open/features/468-x/plan.md && git add specs && git commit -qam "file T68" )
+( cd "$c" && printf -- '- [ ] T68 eight\n' >> specs/open/features/468-x/tasks.md && stub T68 >> specs/open/features/468-x/plan.md && git commit -qam "file T68" )
 ( cd "$D/seed" && git pull -q "$D/github.git" main && printf -- '- [x] T68 eight Withdrawn 2026-12-02: a duplicate\n' >> specs/open/features/468-x/tasks-done.md \
   && git commit -qam "withdraw T68" && git push -q "$D/github.git" HEAD:main )
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "the push over the clone's stub (3: it merged into a file it touched)" 3 $?

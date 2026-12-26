@@ -2,17 +2,11 @@
 // filed after it.
 
 use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 
 use super::super::cli_with;
 use super::words;
 use crate::tests::{env_of, held_repo, root_of, REASON};
-
-// A file of the feature's `tasks/`.
-fn read(root: &std::path::Path, name: &str) -> String {
-    let tasks = root.join("specs/open/features/9001-x/tasks");
-    std::fs::read_to_string(tasks.join(name)).unwrap()
-}
 
 // A tick of a task with a note folded in late (its builder in flight) keeps that note open as a box of its own, never archived with the
 // task unbuilt; a plain note is archived with it.
@@ -26,7 +20,7 @@ fn a_tick_keeps_a_late_note_open_as_a_box_of_its_own() {
         "- [ ] T02 the second\n",
         &format!("- [ ] T02 the second\n{FOLDED}a lint\n{FOLDED}a quote{LATE}b4 held T02]\n"),
     );
-    task_files(&root.join("specs/open/features/9001-x"), &tasks);
+    tasks_as_lines(&root.join("specs/open/features/9001-x"), &tasks);
     let env = crate::tests::env_of(&[
         ("PLAN_REVIEW_OK", REASON),
         ("L7R_GATE_TREE", &root.to_string_lossy()),
@@ -38,15 +32,18 @@ fn a_tick_keeps_a_late_note_open_as_a_box_of_its_own() {
         "{}",
         done.stdout
     );
-    let kept = read(&root, "F9001.T02a.md");
-    let title = "title: a quote (folded into T02 late, b4 held T02";
-    assert!(kept.contains(title), "{kept}");
-    // the note that is not late stays in the ticked task's file, and the late one stands there no more
-    let rode = read(&root, "closed/F9001.T02.md");
-    assert!(rode.ends_with(&format!("{FOLDED}a lint\n")), "{rode}");
+    let open = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
+    let kept = open.contains("- [ ] T02a a quote (folded into T02 late, b4 held T02");
+    assert!(kept, "{open}");
+    // the note that is not late stays under the ticked box, and the late one stands there no more
+    let rode = open.contains(&format!("- [x] T02 the second\n{FOLDED}a lint\n"));
+    assert!(
+        rode && !open.contains(&format!("{FOLDED}a quote")),
+        "{open}"
+    );
 }
 
-// A note folded in under T02 after its hand-in's commit was made is not in that commit's file of T02, so its builder never saw it, and the
+// A note folded in under T02 after its hand-in's commit was made is not in that commit's tasks.md, so its builder never saw it, and the
 // tick keeps it open as a box of its own. Its filing wrote no late mark, because the carry had deleted the task's refs and it found no one
 // in flight. A note the commit held rides with T02.
 // Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
@@ -59,9 +56,8 @@ fn a_note_the_hand_in_s_commit_does_not_hold_is_kept_open_at_the_tick() {
         "- [ ] T02 the second\n",
         &format!("- [ ] T02 the second\n{FOLDED}a lint\n"),
     );
-    task_files(&root.join("specs/open/features/9001-x"), &held);
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "9001 T02: built"]);
+    tasks_as_lines(&root.join("specs/open/features/9001-x"), &held);
+    git(&root, &["commit", "-qam", "9001 T02: built"]);
     let sha = git(&root, &["rev-parse", "HEAD"]);
     let done = format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T01,T02\", \"commit\": \"{sha}\", \"handed_in\": true}}\n");
     let pool = root.join(".git").join(l7r_text::names::POOL_LOG);
@@ -70,7 +66,7 @@ fn a_note_the_hand_in_s_commit_does_not_hold_is_kept_open_at_the_tick() {
         &format!("{FOLDED}a lint\n"),
         &format!("{FOLDED}a lint\n{FOLDED}a slip\n"),
     );
-    task_files(&root.join("specs/open/features/9001-x"), &after);
+    tasks_as_lines(&root.join("specs/open/features/9001-x"), &after);
     let env = env_of(&[
         ("PLAN_REVIEW_OK", REASON),
         ("L7R_GATE_TREE", &root.to_string_lossy()),
@@ -78,9 +74,10 @@ fn a_note_the_hand_in_s_commit_does_not_hold_is_kept_open_at_the_tick() {
     let ticked = cli_with(&words(&["9001", "T02", "built"]), &root, &env);
     assert_eq!(ticked.code, 0, "{}", ticked.stderr);
     let short: String = sha.chars().take(10).collect();
-    let kept = read(&root, "F9001.T02a.md");
-    let title = format!("title: a slip (folded into T02 late, filed after T02's hand-in {short}:");
-    assert!(kept.contains(&title), "{kept}");
-    let rode = read(&root, "closed/F9001.T02.md");
-    assert!(rode.ends_with(&format!("{FOLDED}a lint\n")), "{rode}");
+    let open = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
+    let kept =
+        format!("- [ ] T02a a slip (folded into T02 late, filed after T02's hand-in {short}:");
+    assert!(open.contains(&kept), "{open}");
+    let rode = open.contains(&format!("- [x] T02 the second\n{FOLDED}a lint\n"));
+    assert!(rode && !open.contains(&format!("{FOLDED}a slip")), "{open}");
 }

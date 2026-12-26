@@ -647,6 +647,21 @@ fn rel_of(root: &Path, d: &Path) -> String {
         .into_owned()
 }
 
+// Feature directory `d`'s open tasks: the lines of its tasks.md and the tasks that are files. The standalone tasks' home has no tasks.md: its tasks' files are its list.
+fn tasks_read(d: &Path) -> Result<String, String> {
+    let text = if l7r_records::features::lookup::is_home_dir(d) {
+        String::new()
+    } else {
+        py_read(&d.join("tasks.md"))?
+    };
+    // and its tasks that are files of their own (498 T07)
+    let files = l7r_records::features::task_view::of_dir(d);
+    Ok(l7r_records::features::tasks::joined(
+        &text,
+        &l7r_records::features::task_view::lines(&files, true),
+    ))
+}
+
 // A file's text, which must be UTF-8, with every line ending as `\n`.
 fn py_read(path: &Path) -> Result<String, String> {
     let bytes = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;

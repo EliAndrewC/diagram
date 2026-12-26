@@ -93,6 +93,7 @@
     {"tests": "rust/gate/crates/land_run/src/tests/fix.rs", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/land_run/src/tests/unfinished.rs", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/land_run/src/tests/layout.rs", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
+    {"tests": "rust/gate/crates/land_run/src/tests/rolled.rs", "why": "the landing's own gate steps and carries; landing_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/base_lint.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/carry.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},

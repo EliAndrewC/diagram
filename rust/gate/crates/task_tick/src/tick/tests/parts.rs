@@ -1,6 +1,7 @@
 // Plans and open tasks rolled over into parts are read whole by the tick, and each change is made in the part that holds it.
 
 use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 use std::fmt::Write as _;
 
 use l7r_gate_core::ci::fixtures::put;
@@ -50,8 +51,8 @@ fn a_rolled_over_plan_s_stub_is_taken_from_its_part() {
     assert!(!part.contains("### T05") && part.contains("Built here: T05"));
 }
 
-// A task that is a file of its own is ticked by its move to `tasks/closed/`, the list as it stood, and the other tasks' files left
-// alone.
+// A task that is a file of its own is ticked by its move to `tasks/closed/`, the lists as they stood, and a line of the same feature is
+// ticked with the file left alone.
 #[test]
 fn a_task_s_own_file_is_ticked_by_its_move() {
     let dir = held_repo("tasks-file");
@@ -59,7 +60,7 @@ fn a_task_s_own_file_is_ticked_by_its_move() {
     let d = root.join("specs/open/features/9001-x");
     std::fs::remove_file(d.join("plan.md")).unwrap();
     std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
-    task_files(
+    tasks_as_lines(
         &root.join("specs/open/features/9001-x"),
         "- [ ] T01 one\n- [ ] T02 two\n",
     );
@@ -73,7 +74,7 @@ fn a_task_s_own_file_is_ticked_by_its_move() {
         said.stdout
     );
     let lists = || std::fs::read_to_string(d.join("tasks.md")).unwrap();
-    assert_eq!(lists(), "# Tasks\n");
+    assert_eq!(lists(), "- [ ] T01 one\n- [ ] T02 two\n");
     assert!(!d.join("tasks/F9001.T07.md").exists());
     let closed = std::fs::read_to_string(d.join("tasks/closed/F9001.T07.md")).unwrap();
     assert_eq!(
@@ -95,7 +96,11 @@ fn a_task_s_own_file_is_ticked_by_its_move() {
         "{}",
         said.stdout
     );
-    assert_eq!(lists(), "# Tasks\n");
+    assert!(
+        !lists().contains("T08") && !lists().contains("never written"),
+        "{}",
+        lists()
+    );
     assert!(d.join("tasks/F9001.T08.md").is_file());
 }
 

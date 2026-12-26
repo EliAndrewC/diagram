@@ -3,6 +3,7 @@
 
 use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 use l7r_gate_reviews::reviews::tier_review::{self, Change};
 
 use super::{has_word, line, named, refusal};
@@ -32,12 +33,12 @@ fn a_word_is_bounded_by_no_letter_digit_or_underscore() {
 }
 
 #[test]
-fn a_carried_finding_is_found_by_its_deferral_then_by_an_open_task_of_the_tree_or_of_staging() {
+fn a_carried_finding_is_found_by_its_deferral_then_by_an_open_line_of_the_tree_or_of_staging() {
     let dir = repo("carried-line");
     let root = root_of(&dir);
     let common = root.join(".git");
     found(&common);
-    task_files(&root.join("specs/open/features/468-x"), "- [ ] T01 a\n");
+    tasks_as_lines(&root.join("specs/open/features/468-x"), "- [ ] T01 a\n");
     crate::git(&root, &["add", "-A"]);
     crate::git(&root, &["commit", "-qm", "base"]);
     crate::git(&root, &["branch", "staging"]);
@@ -48,24 +49,26 @@ fn a_carried_finding_is_found_by_its_deferral_then_by_an_open_task_of_the_tree_o
         &root,
         &["worktree", "add", "-q", &wt.to_string_lossy(), "staging"],
     );
-    task_files(
+    tasks_as_lines(
         &wt.join("specs/open/features/468-x"),
         &format!("- [ ] T01 a\n{}", T114.replace("f180", "f2")),
     );
-    crate::git(&wt, &["add", "-A"]);
-    crate::git(&wt, &["commit", "-qm", "carried"]);
+    crate::git(&wt, &["commit", "-qam", "carried"]);
     assert_eq!(
         line(Some(&common), &root, "lane-125", "f2"),
         Some("468 T114".to_owned())
     );
-    // another batch's f2, a withdrawn line, an open task's line and a line that is no task box are not it
+    // another batch's f2, a withdrawn line and a line that is no task box are not it
     assert_eq!(line(Some(&common), &root, "lane-126", "f2"), None);
     let withdrawn =
-        "- [x] T116 lane-125 review f1 Withdrawn 2026-12-03: duplicates T114\n- [ ] T118 lane-125 review f1\n- note lane-125 f1\n";
-    std::fs::write(root.join("specs/open/features/468-x/tasks.md"), withdrawn).unwrap();
+        "- [x] T116 lane-125 review f1 Withdrawn 2026-12-03: duplicates T114\n- note lane-125 f1\n";
+    tasks_as_lines(
+        &root.join("specs/open/features/468-x"),
+        &format!("- [ ] T01 a\n{withdrawn}"),
+    );
     assert_eq!(line(Some(&common), &root, "lane-125", "f1"), None);
-    // the tree's own uncommitted task, and the deferral above every task
-    task_files(
+    // the tree's own uncommitted line, and the deferral above every line
+    tasks_as_lines(
         &root.join("specs/open/features/468-x"),
         "- [ ] T117 measure it (lane-125 review f1, scope)\n",
     );

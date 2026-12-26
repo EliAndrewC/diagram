@@ -1,17 +1,18 @@
-// A late note in the ticked task's file is taken out of it and kept open as a task of its own, a letter of the task's number that no text
+// A late note under the ticked task is taken out of its block and kept open as a box of its own, a letter of the task's number that no text
 // of the feature names; a plain note stays; a note no letter is left for stays, and that is said.
 
 use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 use l7r_gate_plan::plan::folded::{FOLDED, LATE};
 
 use std::path::Path;
 
-// [`super::split`] of the open `task` of the feature at `d`, its tasks written as `list` gives them.
-fn split(root: &Path, d: &Path, list: &str, task: &str) -> super::Split {
-    task_files(d, list);
-    let text = crate::open_tasks::whole(d).unwrap();
-    super::split(root, d, &text, task).unwrap()
+// [`super::split`] of a task that is a line, which writes no file: the text and what is said.
+fn split(root: &Path, d: &Path, text: &str, task: &str) -> (String, Vec<String>) {
+    let done = super::split(root, d, text, task).unwrap();
+    assert_eq!(done.files, []);
+    (done.text, done.said)
 }
 
 // Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
@@ -21,28 +22,29 @@ fn a_late_note_is_kept_open_as_a_lettered_box_and_a_plain_one_rides() {
     let d = dir.join("specs/open/features/9001-x");
     put(&d, "plan-done.md", "## T02a an old task\n");
     let text = format!("- [ ] T02 two\n      research: rendering\n{FOLDED}a lint\n{FOLDED}a quote{LATE}b4 held T02]\n{FOLDED}a slip{LATE}T02's hand-in waited]\n- [ ] GM review (make gm-reviewed F=9001)\n");
-    let done = split(&dir, &d, &text, "T02");
-    let want = format!(
-        "- [ ] T02 [touches: none] two\n      research: rendering\n{FOLDED}a lint\n\
-        - [ ] T02b a quote (folded into T02 late, b4 held T02: kept open at its tick, 477 T37)\n\
-        - [ ] T02c a slip (folded into T02 late, T02's hand-in waited: kept open at its tick, 477 T37)\n"
-    );
-    assert!(done.text.ends_with(&want), "{}", done.text);
-    let names: Vec<_> = done.files.iter().map(|(p, _)| p.clone()).collect();
-    let own = ["T02", "T02b", "T02c"].map(|id| d.join(format!("tasks/F9001.{id}.md")));
-    assert_eq!(names, own);
-    assert_eq!(done.said.len(), 2);
-    let first = &done.said[0];
+    let (out, said) = split(&dir, &d, &text, "T02");
+    let want = format!("- [ ] T02 two\n      research: rendering\n{FOLDED}a lint\n\
+        - [ ] T02b a quote (folded into T02 late, b4 held T02: kept open at its tick, 477 T37)\n      research: rendering\n\
+        - [ ] T02c a slip (folded into T02 late, T02's hand-in waited: kept open at its tick, 477 T37)\n      research: rendering\n\
+        - [ ] GM review (make gm-reviewed F=9001)\n");
+    assert_eq!(out, want);
+    assert_eq!(said.len(), 2);
+    let first = &said[0];
     let kept = first.starts_with("tick: kept open T02b - a note folded into T02");
     assert!(kept, "{first}");
-    // nothing late: the text as it was, and no file to write
-    let none = split(&dir, &d, "- [ ] T02 two\n", "T02");
-    assert!(none.text.ends_with("- [ ] T02 [touches: none] two\n"));
-    assert!(none.said.is_empty() && none.files.is_empty());
+    // nothing late: the text as it was
+    assert_eq!(
+        split(&dir, &d, "- [ ] T02 two\n", "T02"),
+        ("- [ ] T02 two\n".to_owned(), Vec::new())
+    );
     // a lettered task's split takes its number's next letter
-    let list = format!("- [ ] T02a two\n{FOLDED}x{LATE}y]\n");
-    let next = split(&dir, &d, &list, "T02a").text;
-    assert!(next.contains("- [ ] T02b x"), "{next}");
+    let (out, _) = split(
+        &dir,
+        &d,
+        &format!("- [ ] T02a two\n{FOLDED}x{LATE}y]\n"),
+        "T02a",
+    );
+    assert!(out.contains("- [ ] T02b x"), "{out}");
 }
 
 // Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
@@ -53,11 +55,9 @@ fn a_late_note_no_letter_is_left_for_stays_under_its_task_and_is_said() {
     let every: String = ('a'..='z').flat_map(|l| ['T', '0', '5', l, ' ']).collect();
     put(&d, "plan.md", &every);
     let text = format!("- [ ] T05 five\n{FOLDED}x{LATE}b2 held T05]\n");
-    let done = split(&dir, &d, &text, "T05");
-    let stays = format!("{FOLDED}x{LATE}b2 held T05]\n");
-    assert!(done.text.ends_with(&stays), "{}", done.text);
-    let said = &done.said[0];
-    assert!(said.contains("no letter of T05 is free"), "{said}");
+    let (out, said) = split(&dir, &d, &text, "T05");
+    assert_eq!(out, text);
+    assert!(said[0].contains("no letter of T05 is free"), "{}", said[0]);
 }
 
 // The task's last hand-in is read from the pool's log, another feature's or task's line passed over. A commit git cannot show, or one
@@ -72,7 +72,7 @@ fn a_note_is_marked_late_only_against_a_hand_in_s_commit_that_holds_the_box() {
     std::fs::create_dir_all(&root).unwrap();
     crate::tests::held_at(&root);
     let commit = |tasks: &str| {
-        task_files(&d, tasks);
+        tasks_as_lines(&d, tasks);
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "x"]);
         git(&root, &["rev-parse", "HEAD"])
@@ -84,27 +84,26 @@ fn a_note_is_marked_late_only_against_a_hand_in_s_commit_that_holds_the_box() {
     let text = format!("- [ ] T02 two\n{FOLDED}new\n");
     let ticked = commit("- [x] T02 two\n");
     let open = commit("- [ ] T02 two\n");
+    let unchanged = (text.clone(), Vec::new());
     for last in [line("9001 T02", &ticked), line("9001 T02", "0bad")] {
         std::fs::write(&pool, line("9001 T02", &open) + &last).unwrap();
-        let done = split(&root, &d, &text, "T02");
-        assert!(done.said.is_empty() && done.files.is_empty());
-        assert!(done.text.ends_with(&format!("{FOLDED}new\n")));
+        assert_eq!(split(&root, &d, &text, "T02"), unchanged);
     }
     let others =
         line("9001 T02", &open) + &line("9002 T02", "0bad") + &line("9001 T01,T03", "0bad");
     std::fs::write(&pool, others).unwrap();
-    let done = split(&root, &d, &text, "T02");
+    let (out, said) = split(&root, &d, &text, "T02");
     let short: String = open.chars().take(10).collect();
     let kept = format!("- [ ] T02a new (folded into T02 late, filed after T02's hand-in {short}:");
-    assert!(done.text.contains(&kept), "{}", done.text);
-    assert_eq!(done.said.len(), 1);
+    assert!(out.contains(&kept), "{out}");
+    assert_eq!(said.len(), 1);
 }
 
-// A task's late notes become files beside it, its plain note stays in it, and each new task's line is in the
+// A task that is a file of its own: its late notes become files beside it, its plain note stays in it, and each new task's line is in the
 // text, so that the tick counts it open. Nothing is on the disk before `write`, since the tick may still be refused.
 // Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
 #[test]
-fn a_late_note_becomes_a_file_beside_its_task_s() {
+fn a_late_note_of_a_task_that_is_a_file_becomes_a_file_beside_it() {
     let dir = l7r_os::tempdir::TempDir::new("task-late-file");
     crate::tests::held_at(&dir);
     let d = dir.join("specs/open/features/9001-x");

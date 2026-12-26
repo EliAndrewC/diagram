@@ -2,9 +2,9 @@ Tasks that share a list and a plan file conflict when two are filed at once, tho
 
 - `one_file_a_task`: two filings that each add a file change nothing in common, so nobody has to merge them.
   - The name is the id alone because a title changes and an id does not.
-  - A list of tasks written into `tasks.md` by hand is no task to any tool: `line_not_read`, below, names each such line, and its writer
-    files it. It was once taken as lines, with no check to refuse it.
-  - A note filed too late under a task becomes a file of its own at that task's tick, as its host is one.
+  - The rule stops at the filing tool. A list of tasks written into `tasks.md` by hand is taken as lines, and no check refuses it. That
+    limit is unexplained, no source giving a reason; a task is open on it.
+  - A note filed too late under a task that is a line becomes a line at that task's tick, as its host is one.
 - `standalone_task`: a feature is for work with a real goal and an end. General improvements have neither, so a spec and a task cap would
   be overhead for them. The refusal with neither `F=` nor `FORM=file` keeps a forgotten `F=` from making one.
   - The tools take the folder of the open standalone tasks as if it were a feature, so one road works both kinds. No listing of the
@@ -47,6 +47,6 @@ Tasks that share a list and a plan file conflict when two are filed at once, tho
   nothing unless the documentation is long enough to keep that builder from other work.
 - `malformed_reported`: a task dropped from a list because its file does not read is work nobody knows is open.
   - A known field given twice is malformed, since no tool could tell which value was meant.
-- `line_not_read`: the open tasks moved once, by a script, and no tree or commit from before the move is left to bring a line in. While
-  both forms were read, every reader and writer did its work twice, and a mistake in one of the two went unseen. A line that no tool reads
-  would be work nobody knows is open, so the check names it.
+- `line_still_read`: the open tasks moved once, by a script, but a tree or a commit from before the move can still bring a line
+  in, and a tool that read one form alone would lose it. Nothing writes one any more, since it would stand where the readers of lines are
+  to stop looking.

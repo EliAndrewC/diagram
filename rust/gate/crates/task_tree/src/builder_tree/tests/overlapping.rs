@@ -1,19 +1,19 @@
 // The overlap at a handout (`overlap.rs`), asked of the take itself: the notice naming each held tree whose paths, read from its
 // task lines or its brief's crates, meet those of the task handed out.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 use std::path::PathBuf;
 
 use crate::builder_tree::{self, Env};
 use crate::told::{layout_world, Told};
 use crate::world::{common_of, env, words};
 
-const TASKS: &str = "- [ ] T01 [touches: rust/guard] the guard\n- [ ] T02 [touches: rust/guard/src/lib.rs] its lib\n- [ ] T03 [touches: docs/a.md] (waits: T05 lands) a page\n- [ ] T05 open\n- [x] T08 rust/guard/src/lib.rs\n";
+const TASKS: &str = "- [ ] T01 the guard, rust/guard\n- [ ] T02 its lib, rust/guard/src/lib.rs\n- [ ] T03 (waits: T05 lands) docs/a.md\n- [ ] T05 open\n- [x] T08 rust/guard/src/lib.rs\n";
 
 // The fixture's clone with [`TASKS`], T01 holding a pool tree.
 fn queued(tag: &str) -> (Told, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
-    task_files(&root.join("specs/open/features/9001-x"), TASKS);
+    tasks_as_lines(&root.join("specs/open/features/9001-x"), TASKS);
     let e = env(&dir);
     let took = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
     let tree = PathBuf::from(took.stdout.trim());
@@ -57,7 +57,8 @@ fn a_handout_by_hand_names_the_held_trees_its_task_line_overlaps() {
     let (dir, root, mut e, held) = queued("queue-take-unlisted");
     // five builders, since the count bounds the trees held
     (e.cap, e.builders) = (5, 5);
-    task_files(&root.join("specs/open/features/9001-x"), &format!("{TASKS}- [ ] T20 [touches: rust/guard/src/x.rs] a reader\n- [ ] T21 [touches: docs/a.md] a page\n- [ ] T22 [touches: docs/a.md, docs/c.md] two\n- [ ] T23 [touches: docs/z.md] another\n- [ ] T24 no path at all\n"));
+    let tasks = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
+    tasks_as_lines(&root.join("specs/open/features/9001-x"), &format!("{tasks}- [ ] T20 fix rust/guard/src/x.rs's reader\n- [ ] T21 fix `docs/a.md`\n- [ ] T22 fix (docs/a.md, docs/c.md)\n- [ ] T23 fix docs/z.md\n- [ ] T24 no path at all\n"));
     // a task whose line names a file of the crate a task in flight holds
     let took = builder_tree::run(&words(&["take", "T20", "9001"]), &root, &e);
     assert_eq!(took.code, 0, "{}", took.stderr);
@@ -94,9 +95,10 @@ fn a_handout_by_hand_names_the_held_trees_its_task_line_overlaps() {
 fn a_handout_by_hand_names_a_held_tree_its_brief_s_crates_overlap() {
     let (dir, root, mut e, _held) = queued("queue-take-brief-crates");
     e.cap = 5;
-    task_files(
+    let tasks = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
+    tasks_as_lines(
         &root.join("specs/open/features/9001-x"),
-        &format!("{TASKS}- [ ] T23 [touches: docs/z.md] another\n- [ ] T24 no path at all\n"),
+        &format!("{tasks}- [ ] T23 fix docs/z.md\n- [ ] T24 no path at all\n"),
     );
     let t24 = PathBuf::from(
         builder_tree::run(&words(&["take", "T24", "9001"]), &root, &e)

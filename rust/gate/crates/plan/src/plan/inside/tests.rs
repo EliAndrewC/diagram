@@ -238,7 +238,7 @@ fn a_built_here_line_naming_a_task_another_builder_holds_is_refused() {
     let d = r.join("specs/open/features/477-x");
     std::fs::create_dir_all(&d).unwrap();
     std::fs::create_dir_all(r.join(".git")).unwrap();
-    task_files(&d, "- [ ] T10 host\n- [ ] T11 one\n");
+    std::fs::write(d.join("tasks.md"), "- [ ] T10 host\n- [ ] T11 one\n").unwrap();
     std::fs::write(d.join("plan.md"), &stubs("T11")[1]).unwrap();
     let said = |trees: &[(&str, &str, &[&str])]| {
         let trees: Vec<builder_pool::Tree> = trees

@@ -653,12 +653,14 @@ fn ruled(clone: &Path, ruling: &str, promise: &str, named: &str) -> Reply {
     ok(format!("promise ruled {ruling}: {promise}{ranked}{tail}"))
 }
 
-// A FILE ruling ranks its task, so that the promise is not left to wait as ordinary work: NAMED is `<feature> T<n>`, an open task,
-// and its file's header is given `bugfix: yes` - the scheduling policy's bugfix class (`builder_queue::policy::bugfix`), ranked before
-// ordinary work of any feature. One already `bugfix` or `blocking` is left as it is. A bare id is refused, naming the re-run with its feature; a title or a task with no open box is refused, naming `make
+// A FILE ruling ranks its task, so that the promise is not left to wait as ordinary work: NAMED is `<feature> T<n>`, an open box
+// of that feature's tasks.md, and the box is tagged `[bugfix]` after its id - the scheduling policy's bugfix class
+// (`builder_queue::policy::bugfix`), ranked before ordinary work of any feature. A box already `[bugfix]` or `[blocking]` is left
+// as it is. A bare id is refused, naming the re-run with its feature; a title or a task with no open box is refused, naming `make
 // task-add ... BUGFIX=1` and the re-run: the filing allots its id under the feature's lock (the gate's), which this command does
 // not take, so it files nothing itself.
 fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
+    use l7r_queue::builder_queue::policy;
     let key = l7r_text::env::opt("SPECIFY_FEATURE").unwrap_or_default();
     let key: String = key.chars().take_while(char::is_ascii_digit).collect();
     let feature = if key.is_empty() {
@@ -685,13 +687,44 @@ fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
         format!("make promise-ruled: RULING=FILE NAMED=\"{f} {id}\" names no open task (no open box in feature {f}): file one in the bugfix class, then record the ruling on its id:\n  make task-add F={f} BUGFIX=1 TITLE=\"<what enforces: {promise}>\"\n  {}", rerun(&format!("{f} T<n>")))
     };
     let found = l7r_records::features::spec_dir::matching(clone, f);
-    let mut open = found
+    let Some(dir) = found
         .iter()
-        .filter_map(|dir| l7r_records::features::task_view::file_of(dir, id));
-    match open.next() {
-        Some((path, true)) => rank_file(clone, &path, &format!("{f} {id}")),
-        _ => Err(filing()),
+        .find(|p| l7r_records::features::spec_dir::has_tasks(p))
+    else {
+        return Err(filing());
+    };
+    if let Some((path, open)) = l7r_records::features::task_view::file_of(dir, id) {
+        return if open {
+            rank_file(clone, &path, &format!("{f} {id}"))
+        } else {
+            Err(filing())
+        };
     }
+    let path = dir.join(l7r_records::features::tasks::OPEN);
+    let text = std::fs::read_to_string(&path).unwrap_or_default();
+    let open = format!("- [ ] {id} ");
+    let Some(at) = text.lines().position(|l| l.trim_start().starts_with(&open)) else {
+        return Err(filing());
+    };
+    let shown = path
+        .strip_prefix(clone)
+        .unwrap_or(&path)
+        .display()
+        .to_string();
+    let line = text.lines().nth(at).unwrap_or_default();
+    let (lead, rest) = line.split_at(line.find(&open).unwrap_or(0) + open.len());
+    if policy::bugfix(rest) || policy::blocking(rest) {
+        return Ok(ranked_already(&format!("{f} {id}")));
+    }
+    let tagged = format!("{lead}{} {rest}", policy::BUGFIX_TAG);
+    let mut lines: Vec<&str> = text.lines().collect();
+    lines[at] = &tagged;
+    let mut out = lines.join("\n");
+    if text.ends_with('\n') {
+        out.push('\n');
+    }
+    std::fs::write(&path, out).map_err(|e| format!("make promise-ruled: {shown} cannot be written ({e}), so {f} {id} is not ranked; nothing recorded"))?;
+    Ok(ranked(clone, &format!("{f} {id}"), &shown))
 }
 
 fn ranked_already(task: &str) -> String {
@@ -710,7 +743,7 @@ fn ranked(clone: &Path, task: &str, shown: &str) -> String {
     format!("{task} tagged [bugfix] in {shown}: the scheduling policy's bugfix class ranks it before ordinary work; {then}")
 }
 
-// [`rank`] of the open task `task` (`<feature> T<n>`), whose file is `path`: its tag is the header's field `bugfix: yes`.
+// [`rank`] of the open task `task` (`<feature> T<n>`) that is a file of its own, at `path`: its tag is the header's field `bugfix: yes`.
 fn rank_file(clone: &Path, path: &Path, task: &str) -> Result<String, String> {
     let shown = path.strip_prefix(clone).unwrap_or(path).display();
     let unread = |why: String| {

@@ -1,13 +1,11 @@
-// Tests of `l7r-gate task-move`: the fill, the gather, the rewrite, and a whole move, in which the task's file, review
+// Tests of `l7r-gate task-move`: the fill, the gather, the rewrite, and a whole move, in which the task's line, section, review
 // record, run-list place and map line go under its new reference.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::ci::fixtures::task_files;
 use l7r_os::plan_text::task_sections;
 use l7r_os::tempdir::TempDir;
-use l7r_records::features::archive::plan_parts;
 use l7r_records::features::archive::request;
 use serde_json::{json, Value};
 
@@ -109,12 +107,47 @@ fn bare_references_are_qualified() {
     assert_eq!(rewrite::qualify("T5", "470", "489", "477", &m), "470 T5");
     assert_eq!(rewrite::origin("- [ ] T9 (470 T86) title", "477"), "470");
     assert_eq!(rewrite::origin("- [ ] T9 title (470 T86)", "477"), "477");
-    // a task in the same successor that the title says it comes after stays bare, as the queue reads it
-    let after = |to: &str| rewrite::qualify("after T5", "477", to, "477", &m);
-    assert_eq!(
-        (after("489"), after("500")),
-        ("after T07".to_owned(), "after 489 T07".to_owned())
+    let line = rewrite::box_line(
+        "- [ ] T9 [kind: local/tooling] after T5\n      research: rendering\n",
+        "T9",
+        ("489", "T08"),
+        "477",
+        &m,
+        &[],
     );
+    // a task in the same successor that the line says it comes after stays bare, as the queue reads it
+    assert_eq!(line, "- [ ] T08 (moved from 477 T9) [kind: local/tooling] after T07\n      research: rendering\n");
+}
+
+// A moved line's waits stay as the queue reads them: a clause anew at its end by the bare ids of the same successor, a task of another by
+// the tag, one done dropped, and the words `lands before T5` bare. A bare reference in a line this tool moved before is the closing
+// feature's own.
+#[test]
+fn a_moved_line_s_waits_are_still_read() {
+    use l7r_records::features::{task_view::waits_outside, waits};
+    let m = moved(&[
+        ("T5", "489", "T07"),
+        ("T6", "489", "T08"),
+        ("T7", "500", "T01"),
+        ("T9", "489", "T09"),
+    ]);
+    let line = |words: &str| {
+        let block = format!("- [ ] T9 {words}\n      research: rendering\n");
+        rewrite::box_line(&block, "T9", ("489", "T09"), "477", &m, &[])
+    };
+    let got = line("[bugfix] (waits: T3, T5, T7 land) it lands before T6");
+    let want = "- [ ] T09 [waits-on: F500.T01] (moved from 477 T9) [bugfix] it lands before T08 (waits: T07 lands)\n      research: rendering\n";
+    assert_eq!(got, want);
+    let title = got.lines().next().unwrap().split_once("T09 ").unwrap().1;
+    let (_, named) = waits::landing(title).unwrap();
+    assert!(named("T07") && !named("T08"));
+    assert_eq!(waits_outside(title), ["F500.T01"]);
+    assert!(line("two (waits: T5, T6 land)").contains(" two (waits: T07, T08 land)\n"));
+    // moved again, its tag is kept where a tag is read, a task of the closing feature by its new id
+    let again = line("[waits-on: F500.T01, F477.T6] (moved from 470 T2) (waits: T7 lands) three");
+    assert!(again.starts_with("- [ ] T09 [waits-on: F500.T01, F489.T08] (moved from 477 T9)"));
+    assert!(line("(waits: T3 lands) two").starts_with("- [ ] T09 (moved from 477 T9) two\n"));
+    assert!(line("(moved from 470 T2) see T3").contains(") (moved from 470 T2) see 477 T3\n"));
 }
 
 // A task's own file: its id, its title and other fields, its waits by whole ids, its paths as they are, its old reference, and its
@@ -211,46 +244,70 @@ fn read(path: &Path) -> String {
     std::fs::read_to_string(path).unwrap_or_default()
 }
 
-// Catches a line taken for a task, of tasks.md or quoted in a file; a finished task carried; and one that cannot be placed not refused by
-// name: a file that cannot be read, a stray one, a second file of one id, and one whose task is archived.
+// A box standing twice is carried once with both its copies, one whose copies differ is refused by name, and so is a file named as a part
+// that tasks.md once rolled over into. The GM review box is no task.
 #[test]
-fn the_gather_takes_the_open_tasks_files_and_refuses_what_it_cannot_place() {
+fn the_gather_carries_a_box_once_and_refuses_what_it_cannot_place() {
     let dir = unborn("task-move-gather");
     let d = dir.join("specs/open/features/9001-x");
-    put(
-        &d.join("tasks.md"),
-        "# Tasks\n\n- [ ] T01 one\n- [ ] GM review\n",
-    );
+    let boxes =
+        "# Tasks\n\n- [ ] T01 one\n      research: rendering\n- [ ] T02 two\n- [ ] GM review\n";
+    let twice = |again: &str| put(&d.join("tasks.md"), &format!("{boxes}{again}"));
+    twice("- [ ] T01 one\n      research: rendering\n");
+    let found = gather::gather(&d, "");
+    let open: Vec<&str> = found.open.iter().map(|b| b.id.as_str()).collect();
+    assert_eq!(open, ["T01", "T02"]);
+    assert!(found.refused.is_empty(), "{:?}", found.refused);
+    assert_eq!(found.copies["T1"].len(), 2);
+    twice("- [ ] T01 one, edited\n");
+    let differs = gather::gather(&d, "").refused;
+    let told =
+        "tasks.md:7 T01 - an open box whose text differs from its copy at tasks.md:3: keep one";
+    assert_eq!(differs, [told]);
+    twice("");
+    put(&d.join("tasks/01-t03.md"), "- [ ] T03 three\n");
+    let stray = gather::gather(&d, "").refused;
+    assert_eq!(stray.len(), 1);
+    assert!(stray[0].starts_with("tasks/01-t03.md - no task's file: "));
+}
+
+// An open task that is a file of its own is gathered after the boxes, a line it quotes read as no box, and a closed one is not. One that
+// cannot be read is refused by name, and so are a stray file, a file and a box of one id, and a file whose task is archived.
+#[test]
+fn the_gather_takes_the_tasks_that_are_files() {
+    let dir = unborn("task-move-gather-files");
+    let d = dir.join("specs/open/features/9001-x");
+    put(&d.join("tasks.md"), "# Tasks\n\n- [ ] T01 one\n");
     let file =
         |id: &str| format!("---\nid: F9001.{id}\ntitle: it\ntype: Lane\n---\n\n- [ ] T09 quoted\n");
     put(&d.join("tasks/F9001.T02.md"), &file("T02"));
     put(&d.join("tasks/closed/F9001.T03.md"), &file("T03"));
     let found = gather::gather(&d, "");
-    let open: Vec<&str> = found.open.iter().map(|b| b.id.as_str()).collect();
-    assert_eq!(open, ["T02"]);
+    let open: Vec<(&str, bool)> = found.open.iter().map(|b| (b.id.as_str(), b.own)).collect();
+    assert_eq!(open, [("T01", false), ("T02", true)]);
     assert!(found.refused.is_empty(), "{:?}", found.refused);
     let archived = gather::gather(&d, "- [x] T02 it\n").refused;
-    let stale = "tasks/F9001.T02.md T02 - an open file whose task is ticked or archived elsewhere in the feature: remove the stale file";
+    let stale = "tasks/F9001.T02.md:1 T02 - an open file whose task is ticked or archived elsewhere in the feature: remove the stale file";
     assert_eq!(archived, [stale]);
-    put(&d.join("tasks/F9001.T2.md"), &file("T2"));
+    put(&d.join("tasks/F9001.T01.md"), &file("T01"));
     put(&d.join("tasks/F9001.T04.md"), "no header\n");
-    put(&d.join("tasks/01-t03.md"), "- [ ] T03 three\n");
+    put(&d.join("tasks/notes.md"), "a draft\n");
     let refused = gather::gather(&d, "").refused;
     let says = |what: &str| refused.iter().any(|r| r.contains(what));
     assert!(says(
         "tasks/F9001.T04.md - no task's file: its first line is not `---`"
     ));
     assert!(says(
-        "tasks/01-t03.md - no task's file: its name is no task's id"
+        "tasks/notes.md - no task's file: its name is no task's id"
     ));
-    assert!(says(" - a second open file of the task in tasks/F9001.T"));
+    assert!(says("tasks/F9001.T01.md:1 T01") && says("its copy at tasks.md:3"));
     assert_eq!(refused.len(), 3);
 }
 
 // A split request's index, its two parts beside it in `request/`.
 const REQUEST_INDEX: &str = "# Request\n\n<!-- request split into request/ (477 T294): the GM's words, whole dated sections, in the parts listed below -->\n\n- `request/01-a.md` (30 bytes)\n- `request/02-b.md` (30 bytes)\n\n<!-- the index ends here: a section below it was added since the last split and follows every part -->\n";
 
-const SECTION: &str = "## T02 (why: after T01)\n\nThe approach, naming T01 and T03.\n";
+const SECTION: &str = "## T02 (why: after T01)\n\nThe approach, naming T01 and T03.\n\n";
 
 // A closing feature 9001 of five open tasks, T02 with a filled section and a current review, T05 on
 // the run list and held, T02 after it; its successor 9002 holding two.
@@ -258,14 +315,12 @@ fn world(dir: &TempDir) -> (PathBuf, PathBuf, PathBuf) {
     let root = dir.join("repo");
     let d = root.join("specs/open/features/9001-x");
     let to = root.join("specs/open/features/9002-y-2");
-    task_files(
-        &d,
+    put(
+        &d.join("tasks.md"),
         "# Tasks\n\n- [x] T01 done\n- [ ] T02 [kind: local/tooling] two, after T01\n      research: rendering\n- [ ] T03 three\n- [ ] T04 four\n- [ ] T05 five\n- [ ] T06 six\n- [ ] GM review\n",
     );
-    let own = d.join("tasks/F9001.T02.md");
-    put(&own, &format!("{}\n{SECTION}", read(&own)));
-    put(&d.join("plan.md"), "# Plan\n");
-    let plan = plan_parts::full(&d);
+    let plan = format!("# Plan\n\n{SECTION}");
+    put(&d.join("plan.md"), &plan);
     let sha = l7r_base::sha256::hex(task_sections(&plan)["T02"].as_bytes());
     let body = &l7r_os::plan_text::blocks(&plan)[1].1;
     let block = json!({"sha256": l7r_base::sha256::hex(body.as_bytes()), "verdict": "CLEAR"});
@@ -276,8 +331,8 @@ fn world(dir: &TempDir) -> (PathBuf, PathBuf, PathBuf) {
         &l7r_records::features::review_record::path(&d),
         &review.to_string(),
     );
-    task_files(
-        &to,
+    put(
+        &to.join("tasks.md"),
         "# Tasks\n\n- [x] T01 a\n- [ ] T02 b\n- [ ] GM review\n",
     );
     put(&to.join("request.md"), REQUEST_INDEX);
@@ -296,7 +351,7 @@ fn world(dir: &TempDir) -> (PathBuf, PathBuf, PathBuf) {
 }
 
 // A whole move: the run list's task first, the successor filled to 4 and then a further one claimed; each
-// task's file, review, hold and map line under its new reference; every old file closed; the digest the plan
+// task's line, section, review, hold and map line under its new reference; every old box ticked; the digest the plan
 // gate asks for found for the moved section.
 // Asserts FEATURE_TASK_CAP.moved_only_at_close.
 // Asserts FEATURE_TASK_CAP.successor_part_filled.
@@ -333,14 +388,13 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
             && out.contains("9001 T04 -> 9003 T02")
             && out.contains("9001 T06 -> 9003 T03")
     );
-    let moved_in = read(&to.join("tasks/F9002.T04.md"));
+    let tasks = read(&to.join("tasks.md"));
     assert!(
-        moved_in.contains("title: two, after 9001 T01\n")
-            && moved_in.contains("moved-from: F9001.T02\n")
+        tasks.contains("- [ ] T04 (moved from 9001 T02) [kind: local/tooling] two, after 9001 T01\n      research: rendering\n- [ ] GM review")
     );
-    let plan = plan_parts::full(&to);
+    let plan = read(&to.join("plan.md"));
     let sec = &task_sections(&plan)["T04"];
-    let want = "## T04 (why: after 9001 T01)\n\nThe approach, naming 9001 T01 and 9003 T01.\n";
+    let want = "## T04 (why: after 9001 T01)\n\nThe approach, naming 9001 T01 and 9003 T01.\n\n";
     assert_eq!(sec, want);
     let rec: Value =
         serde_json::from_str(&l7r_records::features::review_record::text(&to).unwrap()).unwrap();
@@ -362,13 +416,12 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
     assert_eq!(request::parts(&further).len(), 2);
     assert_eq!(request::full(&further), request::full(&to));
     assert!(request::full(&further).contains("> a\n## B\n\n> b\n"));
-    assert!(read(&further.join("tasks/F9003.T03.md")).contains("moved-from: F9001.T06\n"));
-    assert!(read(&d.join("tasks/closed/F9001.T02.md"))
-        .contains("withdrawn: 2026-12-17: moved to 9002 T04\n"));
-    assert_eq!(
-        l7r_records::features::tasks::open_text(&d).unwrap(),
-        "# Tasks\n\n- [ ] GM review\n"
-    );
+    assert!(read(&further.join("tasks.md")).contains("- [ ] T03 (moved from 9001 T06) six\n"));
+    let old = read(&d.join("tasks.md"));
+    assert!(old.contains(
+        "- [x] T02 [kind: local/tooling] two, after T01 Withdrawn 2026-12-17: moved to 9002 T04\n"
+    ));
+    assert!(old.contains("- [ ] GM review") && !old.contains("- [ ] T0"));
     let hold: Value = serde_json::from_str(&read(&common.join("pool-hold.json"))).unwrap();
     assert_eq!(hold["tasks"][0]["name"], "9002 T03");
     assert_eq!(hold["cap"], 3);
@@ -402,7 +455,7 @@ fn a_refused_move_writes_nothing() {
     let dir = unborn("task-move-refused");
     let (root, d, common) = world(&dir);
     put(&d.join("tasks/09-stale.md"), "- [ ] T01 done\n");
-    let before = read(&d.join("tasks/F9001.T02.md"));
+    let before = read(&d.join("tasks.md"));
     let claim = |_: &str| -> Result<PathBuf, String> { Err("no claim".into()) };
     assert!(claim("y-3").is_err());
     let s = Settings {
@@ -417,7 +470,7 @@ fn a_refused_move_writes_nothing() {
     };
     let err = run(&root, &d, &[root.join("specs/open/features/9002-y-2")], &s).unwrap_err();
     assert!(err.contains("tasks/09-stale.md - no task's file"), "{err}");
-    assert_eq!(read(&d.join("tasks/F9001.T02.md")), before);
+    assert_eq!(read(&d.join("tasks.md")), before);
     assert!(!root.join(super::MAP).exists());
 }
 
@@ -459,18 +512,25 @@ fn the_command_reads_its_successors_from_the_spec() {
     assert!(cli(&["9001", "9002"])
         .stderr
         .contains("refused, nothing written"));
+    // a successor whose tasks cannot be read raises
     std::fs::remove_file(root.join("specs/closed/features/9001-x/tasks/01-stale.md")).unwrap();
+    put(
+        &root.join("specs/closed/features/9001-x/tasks.md"),
+        "# Tasks\n\n- [ ] T90 more\n",
+    );
+    std::fs::create_dir_all(root.join("specs/open/features/9003-w/tasks.md")).unwrap();
+    assert_ne!(cli(&["9001", "9003"]).code, 0);
     // a further successor to claim, through the tree's gate - which this fixture lacks, so the claim raises
     let full = (1..=49)
         .map(|n| format!("- [ ] T{n:02} t\n"))
         .collect::<Vec<_>>()
         .concat();
-    task_files(
-        &root.join("specs/open/features/9006-v"),
-        format!("# Tasks\n\n{full}"),
+    put(
+        &root.join("specs/open/features/9006-v/tasks.md"),
+        &format!("# Tasks\n\n{full}"),
     );
-    task_files(
-        &root.join("specs/closed/features/9001-x"),
+    put(
+        &root.join("specs/closed/features/9001-x/tasks.md"),
         "# Tasks\n\n- [ ] T90 more\n- [ ] T91 more\n",
     );
     assert!(cli(&["9001", "9006"]).stderr.contains("l7r-gate.sh"));
@@ -484,8 +544,8 @@ fn the_command_reads_its_successors_from_the_spec() {
     assert_ne!(super::cli(&words(&["9001", "9006"]), &root).code, 0);
 }
 
-// The fill's edges: a named successor left empty still has its list; a review entry with no decisions moves; a map line whose new reference
-// already leads on, but not back, is no loop.
+// The fill's edges: a named successor left empty still has its list; a review entry with no decisions moves; a map line whose new reference already leads on, but not back, is no loop; the box and the
+// section placed in a file with no GM review box and no last newline.
 #[test]
 fn the_edges_of_the_fill_and_the_rewrite() {
     assert_eq!(assign(1, &[0, 0], 5).unwrap(), [1, 0]);
@@ -504,6 +564,15 @@ fn the_edges_of_the_fill_and_the_rewrite() {
         "d",
     );
     assert!(chain.unwrap().ends_with("477 T5\t489 T07\td\n"));
+    assert_eq!(
+        super::with_boxes("# Tasks", "- [ ] T1 a\n"),
+        "# Tasks\n- [ ] T1 a\n"
+    );
+    let joined: Vec<String> = ["", "a\n\n", "a\n", "a"]
+        .iter()
+        .map(|p| super::appended(p, "S"))
+        .collect();
+    assert_eq!(joined, ["S", "a\n\nS", "a\n\nS", "a\n\nS"]);
 }
 
 // In a whole move, a successor already at the fill receives none, every task going to further successors claimed in turn. With no
@@ -537,8 +606,8 @@ fn a_full_successor_receives_none() {
     );
     assert!(first && last, "{out}");
     assert_eq!(
-        l7r_records::features::tasks::open_text(&to).unwrap(),
-        "# Tasks\n\n- [ ] GM review\n- [ ] T02 [touches: none] b\n"
+        read(&to.join("tasks.md")),
+        "# Tasks\n\n- [x] T01 a\n- [ ] T02 b\n- [ ] GM review\n"
     );
     assert!(root.join("specs/open/features/9100-y-5/tasks.md").is_file());
 }

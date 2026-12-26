@@ -1,15 +1,15 @@
-// The moved material rewritten: a moved task's file and review record, renumbered and with every bare
+// The moved material rewritten: a moved task's line, plan section, and review record, renumbered and with every bare
 // reference qualified, since a bare `T<n>` would read as the successor's own task of that number.
 //
 // A bare `T<n>` is qualified to its new reference where it moved, whichever successor took it, and to `<closing> T<n>` where it did not.
-// A task that was moved into the closing feature by hand, its title opening with its old reference, `(470 T86)`, is qualified to that
-// feature. One that this tool moved, `(moved from 470 T86)`, had every reference qualified then, so a bare one in it is the closing
+// A line or section that was moved into the closing feature by hand, and so opens with its old reference, `(470 T86)`, is qualified to
+// that feature. One that this tool moved, `(moved from 470 T86)`, had every reference qualified then, so a bare one in it is the closing
 // feature's. A qualified reference (`477 T241`, `477:T241`, `F477.T241`) is left as it is, and so is a decision id (`T621-D1`), which
 // only the review record, and a heading that opens with it, renumbers.
 //
 // A WAIT IS KEPT IN THE FORM ITS READERS TAKE, bare ids of the task's own feature, or the task would start early. So `after T5` and
 // `lands before T5` stay bare where that task went to the same successor ([`LEADS`]), and where it went to another the wait is written on
-// the task that waits ([`crossing`]). A task's file names what it waits on in its header, each by its whole id ([`own_file`]).
+// the task that waits ([`crossing`]); a line's `(waits: T5 lands)` is written anew ([`box_line`]). A task's own file names what it waits on in its header, each by its whole id ([`own_file`]).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -17,9 +17,9 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_records::features::lookup::{same_number, task_file};
-use l7r_records::features::task_file as header;
-use l7r_records::features::task_view::MOVED_FROM;
+use l7r_records::features::task_view::{MOVED_FROM, WAITS_ON};
 use l7r_records::features::tasks::id_key;
+use l7r_records::features::{task_file as header, waits};
 use l7r_text::names::STANDALONE;
 use serde_json::{json, Value};
 
@@ -111,7 +111,7 @@ pub(crate) fn whole_id(f: &str, n: &str) -> String {
     }
 }
 
-// The feature a moved task reads its bare references in: the origin its line names, else the closing feature.
+// The feature a moved line or section reads its bare references in: the origin its line names, else the closing feature.
 pub(crate) fn origin(line: &str, closing: &str) -> String {
     ORIGIN
         .captures(line)
@@ -143,6 +143,60 @@ pub(crate) fn qualify(text: &str, from: &str, to: &str, closing: &str, moved: &M
     out + &text[last..]
 }
 
+// The box block `block` of `old`, its line and the lines under it, as the successor carries it: `new`, its feature and id, the old
+// reference first, and the rest qualified. Its `(waits: T5 lands)` is written anew: the tasks that went to the same successor by their
+// bare ids at the line's end, where the clause is read behind the old reference too; those that went to another as the tag
+// `[waits-on: F489.T07]`, with those of `on`, its waits by [`crossing`]; one left behind is done, and is dropped.
+pub(crate) fn box_line(
+    block: &str,
+    old: &str,
+    new: (&str, &str),
+    closing: &str,
+    moved: &Moved,
+    on: &[String],
+) -> String {
+    let (to, id) = new;
+    let from = origin(block, closing);
+    let head = format!("- [ ] {old}");
+    let rest = block.strip_prefix(&head).unwrap_or(block);
+    let (line, under) = rest.split_at(rest.find('\n').unwrap_or(rest.len()));
+    // a tag an earlier move wrote stands before that move's old reference, and is taken up into this one's
+    let open = line.trim_start().strip_prefix(WAITS_ON);
+    let (tagged, line) = open
+        .and_then(|l| l.split_once(']'))
+        .unwrap_or_else(|| ("", line));
+    let mut there = waited(tagged, closing, moved);
+    there.extend(on.iter().cloned());
+    let (mut said, mut clause) = (line.to_owned(), String::new());
+    if let Some((left, named)) = waits::cut(line.trim_start()) {
+        said = format!(" {left}");
+        let mut here: Vec<&str> = Vec::new();
+        for (_, (f, n)) in moved.iter().filter(|(key, _)| named(key)) {
+            if f == to {
+                here.push(n);
+            } else {
+                there.push(format!("F{f}.{n}"));
+            }
+        }
+        if !here.is_empty() {
+            let lands = if here.len() == 1 { "lands" } else { "land" };
+            clause = format!(" (waits: {} {lands})", here.join(", "));
+        }
+    }
+    let there = once(there);
+    let tag = if there.is_empty() {
+        String::new()
+    } else {
+        format!(" {WAITS_ON}{there}]")
+    };
+    let qualified = |text: &str| qualify(text, &from, to, closing, moved);
+    format!(
+        "- [ ] {id}{tag} (moved from {closing} {old}){}{clause}{}",
+        qualified(&said),
+        qualified(under)
+    )
+}
+
 // The words of `list`, what a task waits on by whole ids, each task of the closing feature by its new id where it moved. One left behind
 // stays, since its whole id still finds it done.
 pub(crate) fn waited(list: &str, closing: &str, moved: &Moved) -> Vec<String> {
@@ -169,13 +223,17 @@ pub(crate) fn once(ids: Vec<String>) -> String {
 // each stands, one that stays among them, where bare words can say them no more: each waiting task's key, with the whole ids of those it waits on. `after T5` is a wait of the task that says it, and
 // `lands before T5` one of T5's.
 pub(crate) fn crossing(
-    open: &[super::gather::Open],
+    open: &[super::gather::Box],
     closing: &str,
     moved: &Moved,
 ) -> BTreeMap<String, Vec<String>> {
     let mut out: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for b in open.iter().filter(|b| origin_of(b, closing) == closing) {
-        let title = header::split(&b.text).map_or("", |(fields, _)| title_of(&fields));
+        let own = header::split(&b.text).ok().filter(|_| b.own);
+        let title = own.map_or_else(
+            || b.text.lines().next().unwrap_or_default(),
+            |(fields, _)| title_of(&fields),
+        );
         for (at, id) in bare(title) {
             let (own, other) = (id_key(&b.id), id_key(id));
             let (waiter, on) = match lead(&title[..at.start]) {
@@ -246,14 +304,16 @@ fn title_of<'t>(fields: &[(&str, &'t str)]) -> &'t str {
     title.map_or("", |(_, value)| value)
 }
 
-// The feature the bare references of the open task `b` are read in. The gather takes no file whose header does not read.
-pub(crate) fn origin_of(b: &super::gather::Open, closing: &str) -> String {
-    let fields = header::split(&b.text).map_or_else(|_| Vec::new(), |(fields, _)| fields);
-    file_origin(&fields, &b.id, closing)
+// The feature the bare references of the open task `b` are read in, a line's or its own file's.
+pub(crate) fn origin_of(b: &super::gather::Box, closing: &str) -> String {
+    match header::split(&b.text).ok().filter(|_| b.own) {
+        Some((fields, _)) => file_origin(&fields, &b.id, closing),
+        None => origin(&b.text, closing),
+    }
 }
 
-// The text `section` of `old`'s file as the successor carries it, as `new`, its feature and id: each heading's leading id, `T5` or
-// `F477.T5`, renumbered, every other bare reference qualified as `from` reads them.
+// The plan section `section` of `old` as the successor carries it, as `new`, its feature and id: each heading's leading id, `T5` or
+// `F477.T5`, renumbered, every other bare reference qualified as its line's are (`from`).
 pub(crate) fn section(
     section: &str,
     old: &str,

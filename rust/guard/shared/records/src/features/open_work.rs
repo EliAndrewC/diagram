@@ -3,11 +3,13 @@
 //
 // The `research:` field is a list of words. `sources` says that the task's own work searches for sources or reads them, which is what
 // costs; `physical` that it decides how something real was made and owes the research boxes; `rendering` that nothing is searched.
+//
+// A task of a list (`tasks.md`, a part of it) says its type nowhere, so it has none here: its line's words show many a type it is not.
 
 use super::lookup::{features, is_task_id, standalone_home, At, Which};
 use super::{task_file, tasks};
 use l7r_os::change_kind;
-use l7r_text::names::STANDALONE;
+use l7r_text::names::{key_of, STANDALONE};
 
 // The word of the `research:` field that says a task's own work is an internet search for new sources.
 // PROCESS: RESEARCH_WAITS_ON_SWITCH.tasks_passed_over
@@ -61,6 +63,32 @@ fn of_file(rel: &str, text: &str) -> Option<OpenWork> {
     })
 }
 
+// The marks of each open box of the list `text`, of the feature `key`.
+fn of_list(key: &str, text: &str) -> Vec<OpenWork> {
+    let mut out: Vec<OpenWork> = Vec::new();
+    // whether the lines now read stand under an open box
+    let mut under = false;
+    for line in text.lines() {
+        if let Some(id) = tasks::line_id(line) {
+            under = line.starts_with("- [ ]");
+            if under {
+                out.push(OpenWork {
+                    name: format!("{key} {id}"),
+                    kind: kind_of(line),
+                    ..OpenWork::default()
+                });
+            }
+        } else if let (true, Some(value), Some(last)) = (
+            under,
+            line.trim_start().strip_prefix("research:"),
+            out.last_mut(),
+        ) {
+            last.research = listed(value);
+        }
+    }
+    out
+}
+
 // Every open task at `at`, the features' and the standalone ones, each with its marks.
 //
 // # Errors
@@ -71,7 +99,7 @@ pub fn open_work(at: At) -> Result<Vec<OpenWork>, String> {
     let dirs: Vec<String> = homes.iter().map(|h| format!("{}/", h.path)).collect();
     // a revision's files, by one `git ls-tree` for them all; none for a tree
     let all = at.under(&dirs)?;
-    let mut rels: Vec<String> = Vec::new();
+    let mut found: Vec<(String, String)> = Vec::new();
     for (home, own) in homes.iter().zip(&dirs) {
         let mut files: Vec<String> = all
             .iter()
@@ -85,14 +113,20 @@ pub fn open_work(at: At) -> Result<Vec<OpenWork>, String> {
         let open = files.iter().filter(|rel| holds_open(rel));
         // read from the spec root, where git reads many files by their ids in one call
         let root = own.trim_start_matches("specs/");
-        rels.extend(open.map(|rel| format!("{root}{rel}")));
+        found.extend(open.map(|rel| (key_of(&home.name), format!("{root}{rel}"))));
     }
+    let rels: Vec<String> = found.iter().map(|(_, rel)| rel.clone()).collect();
     let mut texts = at.texts("specs", &rels);
-    let read = rels.iter().filter_map(|rel| {
-        let text = texts.remove(rel).flatten()?;
-        of_file(rel, &text)
-    });
-    Ok(read.collect())
+    let mut out = Vec::new();
+    for (key, rel) in &found {
+        let text = texts.remove(rel).flatten().unwrap_or_default();
+        if own_file(rel) {
+            out.extend(of_file(rel, &text));
+        } else {
+            out.extend(of_list(key, &text));
+        }
+    }
+    Ok(out)
 }
 
 // Whether the path `rel` names a task's own file, `S12.md` or `F498.T06.md`.
@@ -101,10 +135,10 @@ fn own_file(rel: &str) -> bool {
     name.strip_suffix(".md").is_some_and(is_task_id)
 }
 
-// Whether the file `rel` of a home, by its path from it, may be an open task's own.
+// Whether the file `rel` of a home, by its path from it, may hold an open task: its list, or a task's own file.
 fn holds_open(rel: &str) -> bool {
     match rel.rsplit_once('/') {
-        None => own_file(rel),
+        None => rel == tasks::OPEN || own_file(rel),
         Some((dir, _)) => dir == tasks::DIR && own_file(rel),
     }
 }
