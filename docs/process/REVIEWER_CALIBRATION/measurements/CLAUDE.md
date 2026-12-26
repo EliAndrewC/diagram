@@ -2,5 +2,5 @@
   records (`make reviewer-calibration JSON=1`); `calibration.txt`, the table and what the records cannot give.
 - `2026-12-07/479-t39-reviewer-calibration/`: the run on the landings trigger, `measurements.jsonl` line 2, with its record of
   what moved since line 1.
-- The sources: the review ledger's measured table (`docs/records/review-ledger/`), every `specs/*/arbiter.jsonl` and the
+- The sources: the review ledger's measured table (`docs/records/review-ledger/`), every `specs/*/arbiter.jsonl` with the rows under `## Rulings` in the tasks' files and in `rulings/*.jsonl` (S1535) and the
   `[regresses: <ref>]` marks of every `specs/*/tasks.md` and `tasks-done.md`, read by `l7r-gate reviews calibration`.

@@ -1,4 +1,4 @@
-// The files of a feature that every clone appends rows to: `specs/open/features/*/arbiter.jsonl`, the round arbiter's rulings, and
+// The files of a feature that every clone appends rows to: `specs/open/features/*/rulings/<subject>.jsonl`, the rulings on no one task, and
 // `specs/open/features/*/claims-carried.jsonl`, the claims carries. The tree's own `.gitattributes` gives both to git's union driver, so that a
 // criss-cross of two filings, each side appending a row, merges clean and stops no merge of `staging` or `main`.
 
@@ -74,8 +74,8 @@ fn every_row_once() -> Vec<String> {
 // Asserts LOG_ENTRY_IN_ITS_OWN_FILE.committed_log_merges_by_union.
 #[test]
 fn a_criss_cross_of_two_appended_rulings_merges_clean() {
-    // with no `specs/open/features/*/arbiter.jsonl merge=union` line the first merge stops on the file
-    let (outcomes, rows) = criss_cross("appended-arbiter", "specs/485-x/arbiter.jsonl");
+    // with no `specs/**/rulings/*.jsonl merge=union` line the first merge stops on the file
+    let (outcomes, rows) = criss_cross("appended-rulings", "specs/485-x/rulings/red-gate.jsonl");
     assert_eq!(outcomes, [true, true, true]);
     assert_eq!(rows, every_row_once());
 }

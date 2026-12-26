@@ -14,7 +14,7 @@ fn root() -> PathBuf {
 
 // The places whose files need no rule, each with why. A place that a tool rewrites whole is named by file and not by directory, so
 // that a new file beside it is asked for its rule.
-const NO_RULE_NEEDED: [(&str, &str); 15] = [
+const NO_RULE_NEEDED: [(&str, &str); 16] = [
     (
         "docs/generated/placement-stages-frozen/",
         "nothing rebuilds it",
@@ -37,6 +37,7 @@ const NO_RULE_NEEDED: [(&str, &str); 15] = [
         "a person's decisions: two that differ must stop",
     ),
     ("docs/settings", "a link to .settings/"),
+    ("l7r/diagram", "a link to map-data/"),
     ("research/questions/", "a page a person writes, a file each"),
     (
         "research/sources/",
@@ -44,7 +45,7 @@ const NO_RULE_NEEDED: [(&str, &str); 15] = [
     ),
     ("research/archive/", "a source's own copy, a file each"),
     (
-        "l7r/diagram/interactive/assets/glossary/",
+        "map-data/interactive/assets/glossary/",
         "a term a person writes, a file each",
     ),
     (
@@ -71,14 +72,14 @@ const BY_HAND: [&str; 46] = [
     ".tooling/affects.json",
     "LICENSE",
     "clippy.toml",
-    "l7r/diagram/buildings/types.json",
-    "l7r/diagram/interactive/assets/choices.json",
-    "l7r/diagram/interactive/assets/page-text.json",
-    "l7r/diagram/interactive/assets/page.css",
-    "l7r/diagram/interactive/assets/page.js",
-    "l7r/diagram/interactive/assets/place.json",
-    "l7r/diagram/interactive/assets/siblings.json",
-    "l7r/diagram/knobs.json",
+    "map-data/buildings/types.json",
+    "map-data/interactive/assets/choices.json",
+    "map-data/interactive/assets/page-text.json",
+    "map-data/interactive/assets/page.css",
+    "map-data/interactive/assets/page.js",
+    "map-data/interactive/assets/place.json",
+    "map-data/interactive/assets/siblings.json",
+    "map-data/knobs.json",
     "research/assets/money-conversions.json",
     "research/assets/money-eras-awaiting.json",
     "research/assets/record.css",

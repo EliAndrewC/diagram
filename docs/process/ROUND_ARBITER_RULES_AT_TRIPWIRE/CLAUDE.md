@@ -35,7 +35,8 @@ arbiter-ruled`.
   ARBITER_FIX="<trigger>"`), `make arbiter-fix-done` or `make arbiter-fix-declined`. While its task is being worked it holds only that
   task's tick, the ruling's task's and the feature's closing.
 - `ruling_beside_its_task`: a ruling stands in its task's own file, under `## Rulings` at its end; one on no single task, or on a line
-  of a shared `tasks.md`, in `rulings/<subject>.jsonl` of its feature. The `arbiter.jsonl` of before is read, never written.
+  of a shared `tasks.md`, in `rulings/<subject>.jsonl` of its feature, and one that would take its task's file past the Markdown size bar in
+  `rulings/<task>.jsonl`. The `arbiter.jsonl` of a closed feature is read, never written.
 - `fix_state_in_tracked_row`: whether a fix is made is its row, beside its ruling, in the tree being judged.
 - `work_a_fix_refuses_waits`: a task or lane repair whose hand-in an open fix would refuse is given no builder. The task that builds
   the fix is offered, past the builder count too.

@@ -445,6 +445,10 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "S1535"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "405 T44"
     },
     {
@@ -974,6 +978,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements.jsonl",
       "name": "451 T459"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/CLAUDE.md",
+      "name": "S1535"
     }
   ],
   "rules": [

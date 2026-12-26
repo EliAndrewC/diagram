@@ -260,6 +260,10 @@
       "name": "docs/records/review-ledger"
     },
     {
+      "file": "docs/process/REVIEWER_CALIBRATION/measurements/CLAUDE.md",
+      "name": "S1535"
+    },
+    {
       "file": "docs/process/REVIEWER_CALIBRATION/measurements/results/2026-12-16T11-22-06Z/calibration.txt",
       "name": "479 T14"
     },

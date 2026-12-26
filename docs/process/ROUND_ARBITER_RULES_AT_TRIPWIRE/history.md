@@ -4,7 +4,8 @@
 - **Rejected**: the one file: two sessions ruling on two tasks change one file. A second file beside the task: the GM, 2026-12-25, "I guess I
   don't understand why it's not in the task file itself".
 - **Taken**: `ruling_beside_its_task`. A task's text ends where its rulings begin, so a ruling owes no new plan review, and a merge takes
-  them by row. `fix_state_in_tracked_row` names the row, not the file.
+  them by row. `fix_state_in_tracked_row` names the row, not the file. S1535 (2026-12-26) moved the standing rows: F444.T16's 39 came to
+  108 KB, so `ruling_beside_its_task` puts a row its task's file has no room for in `rulings/<task>.jsonl`.
 - **Reopens**: a ruling lost in a merge of a task's file, or one its task's reader did not find.
 
 ## A trigger whose task is closed: named, or dropped (2026-12-25, 527 T32)

@@ -48,6 +48,34 @@ fn the_places_of_rulings_are_the_features_then_the_standalone_tasks() {
     assert!(homes(Path::new("/nonexistent")).is_empty());
 }
 
+// Catches a ruling that takes its task's file past the Markdown size bar, which then turns the change that carries it red, and a fix put
+// apart from such a ruling.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_beside_its_task.
+#[test]
+fn a_ruling_its_task_s_file_has_no_room_for_stands_beside_it() {
+    let root = world("room");
+    let d = root.join(HOME);
+    let long = "w".repeat(MD_BOUND / 2);
+    let mut put = Vec::new();
+    for n in 1..4 {
+        let trigger = format!("ask:S5-{n}");
+        let row =
+            json!({"trigger": trigger, "why": long, "utc": format!("2026-12-26T00:00:0{n}Z")});
+        put.push(append(&d, &row, &row.to_string()).unwrap());
+    }
+    let fix = json!({"fix_of": "ask:S5-3", "utc": "2026-12-26T00:00:09Z"});
+    put.push(append(&d, &fix, &fix.to_string()).unwrap());
+    let beside = d.join("rulings/S5.jsonl");
+    assert_eq!(
+        put,
+        [d.join("S5.md"), beside.clone(), beside.clone(), beside]
+    );
+    assert!(std::fs::read_to_string(d.join("S5.md")).unwrap().len() <= MD_BOUND);
+    assert_eq!(text(&d).lines().count(), 4);
+    let at = (format!("{HOME}/rulings/S5.jsonl"), 2);
+    assert_eq!(found(&d, "ask:S5-3"), Some(at));
+}
+
 // Catches a ruling written in a file that the feature's tasks share, or one about a task put where its reader would not look.
 #[test]
 fn a_ruling_stands_with_its_task_or_its_subject() {

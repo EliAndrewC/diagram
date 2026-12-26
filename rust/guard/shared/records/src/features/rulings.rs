@@ -2,11 +2,13 @@
 // the file of what it is about, never in one that a feature's tasks share.
 //
 // - A row about one task that has a file of its own stands in that file, open or closed, under [`HEADING`] at its end, in a fenced block, one
-//   row a line. It is closed and moved with its task. Which task a row is about: [`task_of`].
+//   row a line. It is closed and moved with its task. Which task a row is about: [`task_of`]. A row that would take that file past the size
+//   bar of a Markdown file ([`MD_BOUND`]) stands in `rulings/<task>.jsonl` instead, as a task may be ruled on dozens of times.
 // - Any other stands in `rulings/<subject>.jsonl` ([`FOLDER`]) of the feature's directory, or of the standalone tasks' home. A task that is a
 //   line of a shared `tasks.md` has no file of its own, so its rulings are such a file.
 //
-// THE `arbiter.jsonl` OF BEFORE ([`OLD`]) IS READ AND NEVER WRITTEN: a closed feature's stays, and a tree handed out before still brings rows.
+// THE `arbiter.jsonl` OF BEFORE ([`OLD`]) IS READ AND NEVER WRITTEN: a closed feature's stays. The open
+// features' rows were moved to these places on 2026-12-26 (S1535).
 //
 // A TASK'S TEXT ENDS WHERE ITS RULINGS BEGIN ([`above`]): the plan's readers and a plan review's digest never see one, so a ruling owes no new
 // review. TWO TREES THAT CHANGED ONE TASK'S FILE meet in two parts ([`merged`]), since a plan section ends right where the rulings begin.
@@ -20,6 +22,7 @@ use l7r_text::py_text::is_feature_task;
 use memchr::memmem::Finder;
 use serde_json::Value;
 
+use super::archive::MD_BOUND;
 use super::lookup::{self, is_standalone, is_task_id, place_of, same_number, At, Feature};
 use super::{py_name, task_view};
 
@@ -295,7 +298,7 @@ pub fn place(d: &Path, row: &Value) -> PathBuf {
     })
 }
 
-// Writes `row`, whose one line is `line`, in its [`place`], and gives that file.
+// Writes `row`, whose one line is `line`, in its [`place`], or in its task's file of [`FOLDER`] where that one has no room, and gives the file.
 //
 // # Errors
 // The lock not got, or the file not read or not written; the file is then as it was.
@@ -310,15 +313,15 @@ pub fn append(d: &Path, row: &Value, line: &str) -> Result<PathBuf, String> {
             .ok_or_else(|| said(format!("the rulings' lock was held for {WAIT} s")))?,
         None => None,
     };
-    let done = written(&to, line).map_err(io);
+    let done = written(d, &to, line).map_err(io);
     if let Some(lock) = &lock {
         l7r_os::tool::flock_released(lock);
     }
-    done.map(|()| to)
+    done
 }
 
-// `line` put in the file `to`, under [`append`]'s lock.
-fn written(to: &Path, line: &str) -> std::io::Result<()> {
+// `line` put in the file `to` of feature directory `d`, under [`append`]'s lock, and the file it went in.
+fn written(d: &Path, to: &Path, line: &str) -> std::io::Result<PathBuf> {
     std::fs::create_dir_all(to.parent().unwrap_or(to))?;
     let was = match std::fs::read_to_string(to) {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
@@ -329,7 +332,12 @@ fn written(to: &Path, line: &str) -> std::io::Result<()> {
     } else {
         format!("{was}{line}\n")
     };
-    std::fs::write(to, now)
+    if is_task(&to.to_string_lossy()) && now.len() > MD_BOUND {
+        let task = to.file_stem().unwrap_or_default().to_string_lossy();
+        return written(d, &d.join(FOLDER).join(file_name(&task)), line);
+    }
+    std::fs::write(to, now)?;
+    Ok(to.to_path_buf())
 }
 
 fn section(rows: &[&str]) -> String {

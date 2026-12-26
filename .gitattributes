@@ -24,11 +24,11 @@ tasks.md merge=tasks
 # a feature's tasks rolled over into parts (477 T330): a part holds tasks.md's own boxes, so it merges by the same rules; a task's
 # own file beside them (F498.T06.md, 498 T06) is no list of boxes, so only a name opening with a digit is a part
 specs/**/tasks/[0-9]*.md merge=tasks
-# the round arbiter's rulings and the claims carries (477 T565): every clone appends a row, so union keeps both sides' rows - an
-# arbiter.jsonl stopped three criss-cross merges of filings on 2026-12-15 (the sync-in, file-staged and the runner's handout for
-# 485 T53). Not gm-review.jsonl or found.jsonl: their writers rewrite a row in place (reviewed, closed), where union would keep
+# the rulings on no one task (S1535; `arbiter.jsonl` before it, which nothing writes now) and the claims carries (477 T565): every clone
+# appends a row, so union keeps both sides' rows - an arbiter.jsonl stopped three criss-cross merges of filings on 2026-12-15 (the
+# sync-in, file-staged and the runner's handout for 485 T53). Not gm-review.jsonl or found.jsonl: their writers rewrite a row in place (reviewed, closed), where union would keep
 # the row's old and new states both
-arbiter.jsonl merge=union
+specs/**/rulings/*.jsonl merge=union
 claims-carried.jsonl merge=union
 # a feature's plan and its rolled-over parts (501 T43): by section, `l7r-gate land --merge-plan`, set by `make git-settings`; undefined, or
 # where the section rule stops, git's text merge runs as before
