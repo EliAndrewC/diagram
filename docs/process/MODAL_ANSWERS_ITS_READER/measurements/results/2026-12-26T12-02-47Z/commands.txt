@@ -1,0 +1,4 @@
+# at 4e3b5e6151
+for f in $(git ls-files 'map-data/interactive/assets/modals/hamlet/*.md' 'map-data/interactive/assets/modals/sheet/*.md'); do
+  awk '/^About:/{a=1} /^(Guesses|Depiction|Name|Form|Covers):/{a=0} a' $f | wc -w
+done | awk '{n++; if ($1 > 500) o++; if ($1 < 120) u++} END {print n, u + 0, o + 0}'    # 162 7 0

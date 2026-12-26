@@ -28,7 +28,7 @@ need in ONE message. You judge FEET, nothing else.
 
 ## Independence rule (the reason you exist)
 
-The project's guidance (`docs/guidance/maps/`) and the sheet's notes file contain "documented glyph
+The project's guidance (`map-data/buildings/`) and the sheet's notes file contain "documented glyph
 exemptions" and "tolerated stretches." **These are claims, not facts.** They
 were written by the same authors who drew the plan, and at least once a wrong
 size was laundered into the docs as a tolerance and then dutifully honored by

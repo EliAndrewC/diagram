@@ -4,8 +4,8 @@
 // Without the rule, `modal-research` reports every such pop-up as a fault.
 //
 // An agent file is prose, so what this proves is that the rule is written where each agent reads it. M14 stands in its source
-// (`docs/guidance/maps/modals/references.md`), in `modal-research`'s generated copy (`make agent-sync`) and in that agent's own REFERENCES
-// contract. Guideline D5, on the drawing pages a pop-up links, stands in its source (`docs/guidance/maps/modals/depiction.md`), in
+// (`map-data/interactive/modals/references.md`), in `modal-research`'s generated copy (`make agent-sync`) and in that agent's own REFERENCES
+// contract. Guideline D5, on the drawing pages a pop-up links, stands in its source (`map-data/interactive/modals/depiction.md`), in
 // `modal-depiction`'s copy and in that agent's LINKS contract. Each check carries only the rules it judges by, so `modal-form`, which
 // judges neither, has neither.
 //
@@ -22,11 +22,11 @@ mod tests;
 
 // The files whose M14 must carry the split pointer's rule, and those whose D5 must.
 pub(super) const M14: [&str; 2] = [
-    "docs/guidance/maps/modals/references.md",
+    "map-data/interactive/modals/references.md",
     ".claude/agents/modal-research.md",
 ];
 pub(super) const D5: [&str; 2] = [
-    "docs/guidance/maps/modals/depiction.md",
+    "map-data/interactive/modals/depiction.md",
     ".claude/agents/modal-depiction.md",
 ];
 
@@ -48,10 +48,10 @@ pub(super) fn missing(texts: &[(&str, String)]) -> Vec<String> {
     for (path, text) in texts {
         let holds = |part: &str| part.contains("<a class=\"moved\"") && part.contains("split");
         if M14.contains(path) && !m14(text).is_some_and(holds) {
-            bad.push(format!("{path}: its M14 does not count a split's `<a class=\"moved\">` pointer as a listing - restore the clause in docs/guidance/maps/modals/references.md's M14 and run make agent-sync (451 T184, ask:t184-split-entry-references)"));
+            bad.push(format!("{path}: its M14 does not count a split's `<a class=\"moved\">` pointer as a listing - restore the clause in map-data/interactive/modals/references.md's M14 and run make agent-sync (451 T184, ask:t184-split-entry-references)"));
         }
         if D5.contains(path) && !para(text, "**D5.").is_some_and(holds) {
-            bad.push(format!("{path}: its D5 does not say a split adds its `<a class=\"moved\">` target to the `Drawing:` line - restore the clause in docs/guidance/maps/modals/depiction.md's D5 and run make agent-sync (451 T234)"));
+            bad.push(format!("{path}: its D5 does not say a split adds its `<a class=\"moved\">` target to the `Drawing:` line - restore the clause in map-data/interactive/modals/depiction.md's D5 and run make agent-sync (451 T234)"));
         }
         if path.ends_with("modal-depiction.md") && !para(text, "**LINKS** (D5").is_some_and(holds) {
             bad.push(format!("{path}: its LINKS contract does not say a split adds its `<a class=\"moved\">` target to the `Drawing:` line - restore the clause (451 T234)"));

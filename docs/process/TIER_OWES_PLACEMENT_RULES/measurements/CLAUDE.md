@@ -1,0 +1,2 @@
+- The kinds of settlement above the hamlet that have a live map: a run's `commands.txt`.
+- The bound: until there is one, nothing can break these rules.

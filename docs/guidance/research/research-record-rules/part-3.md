@@ -143,7 +143,7 @@ existed nowhere else. The GM asked for the rule files to move into the research 
 
 What a map's modal says about a feature is its modal file (`interactive/assets/modals/`, feature 319; the
 `Kind` class's docstring before it), written FROM a research section its `Entry:` names. The operative rule is
-`docs/guidance/maps/modals/page-moved.md`; this section keeps why. Nothing used to notice when that section's content moved underneath it, and the GM asked the
+`map-data/interactive/modals/page-moved.md`; this section keeps why. Nothing used to notice when that section's content moved underneath it, and the GM asked the
 question that closed the gap - told to update the pigsty write-up, *"if I hadn't said that ... then
 would you have done it?"*
 

@@ -2,8 +2,8 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [],
   "named_by": [
+    ".tooling/logs/claims-section-words.jsonl",
     "docs/process/COUNTRY_SHRINE_LAYOUT/refs.json",
-    "docs/records/claims-section-words.jsonl",
     "map-data/buildings/checklist.md",
     "map-data/buildings/drawing/part-7.md",
     "map-data/buildings/programs/magistracies/part-3.md"

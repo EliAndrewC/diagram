@@ -41,8 +41,8 @@ fn a_named_path_s_unit_names_the_test_s_crate_and_a_source_s_own() {
 #[test]
 fn the_tier_s_repair_of_named_docs_names_the_test_s_crate_alone() {
     let r = red(&[
-        "docs/guidance/maps/modals.md named by rust/gate/crates/reviews/src/reviews/agent_sync/tests.rs test",
-        "docs/guidance/maps/modals-particular.md named by rust/gate/crates/reviews/src/reviews/agent_sync/tests.rs test",
+        "map-data/interactive/modals.md named by rust/gate/crates/reviews/src/reviews/agent_sync/tests.rs test",
+        "map-data/interactive/modals-particular.md named by rust/gate/crates/reviews/src/reviews/agent_sync/tests.rs test",
     ]);
     assert_eq!(r.crates(), ["rust/gate/crates/reviews"]);
 }

@@ -1,0 +1,28 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A pop-up of what is one place's own tells the setting's canon as fact, once, and is checked more lightly",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "canon found hedged or contradicted in a pop-up, or a GM-only note on a page"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "reviewer",
+      "what": "A particular pop-up agrees with canon and shows nothing that only the GM may see",
+      "agent": "modal-research"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/registry/src/about.rs reads the form a pop-up declares"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the pop-ups that declare the particular form, counted by the command in a run's commands.txt"
+    }
+  ]
+}

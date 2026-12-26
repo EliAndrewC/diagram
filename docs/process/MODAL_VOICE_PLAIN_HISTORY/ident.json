@@ -1,0 +1,28 @@
+{
+  "label": "CONVENTION",
+  "about": "maps",
+  "summary": "A map pop-up is told as plain history, in feet, with no talk of our record",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a pop-up found to speak of the record, or in units its reader does not use"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "reviewer",
+      "what": "A pop-up is plain history, with no talk of the record",
+      "agent": "modal-form"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/bundle/src/record/bundle/modal.rs marks such words for the reviewer"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the About and Depiction paragraphs that speak of the record, counted by the command in a run's commands.txt"
+    }
+  ]
+}

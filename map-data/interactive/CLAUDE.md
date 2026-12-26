@@ -43,7 +43,7 @@ In the Rust:
 ## The pop-up
 
 **About** says what the thing was, **Guesses** lists what this project guessed (absent when nothing was), **Depiction** how the map draws
-it, **References** the research questions it rests on. How each is written is `docs/guidance/maps/modals.md`. Every tab is the same size
+it, **References** the research questions it rests on. How each is written is `map-data/interactive/modals.md`. Every tab is the same size
 (GM 2026-10-03: *"it is disorienting to see it resized when clicking between tabs"*): the panels share one grid cell, and a hidden one is
 invisible, not removed (`#x-panels` in `page.css`).
 
@@ -55,7 +55,7 @@ lists. `cursorFor` in `page.js` sets it from the key under the pointer, so it ho
 The page never tells a reader that a feature is historically accurate. The GM, 2026-08-29: *"I want the presumption to be
 that things are always historically accurate unless stated otherwise. In other words, we should call out liberties that we
 have taken."* Nor does a pop-up open by saying it is a guess: one that is mostly record then read as a guess whole (the GM, 2026-10-03:
-*"extremely misleading"*). Each statement is sorted by itself (`docs/guidance/maps/modals.md` M11-M13): a guess is a bullet on Guesses,
+*"extremely misleading"*). Each statement is sorted by itself (`map-data/interactive/modals.md` M11-M13): a guess is a bullet on Guesses,
 a deviation is told in About where it applies, a drawing convention on Depiction. The title card alone has a line saying what it rests on
 (`basis_lead` in `place.json`).
 

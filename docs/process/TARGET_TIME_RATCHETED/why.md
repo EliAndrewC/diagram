@@ -45,7 +45,7 @@ one with another. Each step up was small, so no single run looked wrong.
   the 22-CPU host. Under load the calculation slowed 2.24 times and a test suite 2.13 times, so it tracks. The floor of 1 keeps a
   quiet host from tightening the bar. It is timed only at 15 s or over, so a faster run pays nothing. `make done` is outside it:
   the load question was put for `make quick` alone, and a median already absorbs one loaded run.
-- `short_for_many`: sessions are to work side by side, each relying on `make done`, and a time that is short only on an idle host does
+- `short_for_many`: each kind of map converted adds maps to draw and checks to run, so the time is watched as it grows. Sessions are to work side by side, each relying on `make done`, and a time that is short only on an idle host does
   not give them that. The ceilings do not say this: they stop a target from getting slower, and one pinned slow stays slow and passes.
   The rule covers `make done` alone, the target the GM named. He gave no figure for a reasonably short time, so none is made up here.
   It stops where a shorter run would take more memory than the sessions can share, which `MEMORY_BOUGHT_WITH_TIME` decides.

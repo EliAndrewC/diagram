@@ -1,0 +1,92 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "citation": "<!-- PROCESS: MODAL_VOICE_PLAIN_HISTORY.no_record_talk, MODAL_VOICE_PLAIN_HISTORY.feet_first, MODAL_VOICE_PLAIN_HISTORY.terms_glossed -->"
+    },
+    {
+      "file": ".claude/agents/modal-form.md",
+      "citation": "<!-- PROCESS: MODAL_VOICE_PLAIN_HISTORY.no_record_talk, MODAL_VOICE_PLAIN_HISTORY.feet_first, MODAL_VOICE_PLAIN_HISTORY.terms_glossed -->"
+    },
+    {
+      "file": ".claude/agents/modal-research.md",
+      "citation": "<!-- PROCESS: MODAL_VOICE_PLAIN_HISTORY.no_record_talk, MODAL_VOICE_PLAIN_HISTORY.feet_first, MODAL_VOICE_PLAIN_HISTORY.terms_glossed -->"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/modal-depiction.md",
+    ".claude/agents/modal-form.md",
+    ".claude/agents/modal-research.md",
+    "map-data/interactive/modals-particular.md",
+    "map-data/interactive/modals.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/MODAL_VOICE_PLAIN_HISTORY/criteria.md",
+      "name": ".claude/agents/modal-form.md"
+    },
+    {
+      "file": "docs/process/MODAL_VOICE_PLAIN_HISTORY/ident.json",
+      "name": "rust/gate/crates/bundle/src/record/bundle/modal.rs"
+    },
+    {
+      "file": "docs/process/MODAL_VOICE_PLAIN_HISTORY/measurements/results/2026-12-26T12-02-47Z/commands.txt",
+      "name": "map-data/interactive/assets/modals"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "rule": "MODAL_VOICE_PLAIN_HISTORY.feet_first"
+    },
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "rule": "MODAL_VOICE_PLAIN_HISTORY.no_record_talk"
+    },
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "rule": "MODAL_VOICE_PLAIN_HISTORY.terms_glossed"
+    },
+    {
+      "file": ".claude/agents/modal-form.md",
+      "rule": "MODAL_VOICE_PLAIN_HISTORY.feet_first"
+    },
+    {
+      "file": ".claude/agents/modal-form.md",
+      "rule": "MODAL_VOICE_PLAIN_HISTORY.no_record_talk"
+    },
+    {
+      "file": ".claude/agents/modal-form.md",
+      "rule": "MODAL_VOICE_PLAIN_HISTORY.terms_glossed"
+    },
+    {
+      "file": ".claude/agents/modal-research.md",
+      "rule": "MODAL_VOICE_PLAIN_HISTORY.feet_first"
+    },
+    {
+      "file": ".claude/agents/modal-research.md",
+      "rule": "MODAL_VOICE_PLAIN_HISTORY.no_record_talk"
+    },
+    {
+      "file": ".claude/agents/modal-research.md",
+      "rule": "MODAL_VOICE_PLAIN_HISTORY.terms_glossed"
+    },
+    {
+      "file": "map-data/interactive/modals-particular.md",
+      "rule": "MODAL_VOICE_PLAIN_HISTORY.setting_words_free"
+    },
+    {
+      "file": "map-data/interactive/modals.md",
+      "rule": "MODAL_VOICE_PLAIN_HISTORY.feet_first"
+    },
+    {
+      "file": "map-data/interactive/modals.md",
+      "rule": "MODAL_VOICE_PLAIN_HISTORY.no_record_talk"
+    },
+    {
+      "file": "map-data/interactive/modals.md",
+      "rule": "MODAL_VOICE_PLAIN_HISTORY.terms_glossed"
+    }
+  ]
+}

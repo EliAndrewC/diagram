@@ -180,6 +180,8 @@ reader who asks for them.
 
 ## Five labels, and the GM's line between two of them (GM 2026-09-05, feature 183; the fifth GM 2026-11-25, feature 451 T236)
 
+Every map is also a page where a reader clicks a feature to learn what it is, why it stands there and how far it is true to
+history (GM 2026-08-26; `docs/guidance/research/research-doctrine.md`, "WHAT THE RECORD IS FOR"), so every decision carries a label.
 An entry's finding, and the class explanation written from it, carries one of FIVE labels: **accurate**, **deviation**,
 **convention**, **guess** (searched, the record silent), **unresearched** (not yet searched: a best guess drawn
 meanwhile, owing no search and no note until `make research-backlog`'s backlog reaches it; the GM, `F451/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess"). The GM's rule for the two in the middle, verbatim (its words are the rule; `F183/request.md`, "The GM's request, verbatim"): a deviation is *"our

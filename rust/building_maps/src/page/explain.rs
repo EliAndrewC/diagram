@@ -1,7 +1,7 @@
 // The page's embedded data: one entry per present class and the glossary its words use.
 //
 // An entry carries no label, lead sentence or caveat: what is a guess is said statement by statement in the modal's own text
-// (`docs/guidance/maps/modals.md`). Do not add a lead, because "This is a guess" opening a modal that is mostly record reads as the whole
+// (`map-data/interactive/modals.md`). Do not add a lead, because "This is a guess" opening a modal that is mostly record reads as the whole
 // modal being a guess.
 //
 // Research:

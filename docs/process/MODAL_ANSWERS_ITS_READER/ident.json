@@ -1,0 +1,29 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A map pop-up's About tab answers what a casual reader who clicked the thing would ask",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a pop-up the GM finds unclear, too short or too long"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "reviewer",
+      "what": "A pop-up answers its kind's questions, in order and at a length that fits",
+      "agent": "modal-form"
+    },
+    {
+      "kind": "reviewer",
+      "what": "No question the record answers is left open",
+      "agent": "modal-research"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the pop-ups of a hamlet's or a sheet's kind whose About tab is under 120 words or over 500, counted by the command in a run's commands.txt"
+    }
+  ]
+}

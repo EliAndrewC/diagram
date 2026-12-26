@@ -11,6 +11,10 @@
     },
     {
       "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: MAP_RULE_KEPT_BY_ITS_PLACER.judgment_to_reviewer -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
       "citation": "<!-- PROCESS: MAP_RULE_KEPT_BY_ITS_PLACER.one_test_shared -->"
     },
     {
@@ -21,6 +25,9 @@
   "named_by": [
     ".tooling/templates/plan-template.md",
     "docs/guidance/research/research-doctrine/part-4.md",
+    "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
+    "docs/process/PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS/history.md",
+    "docs/process/PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS/refs.json",
     "docs/process/TASK_APPROACH_ANSWERED/history.md",
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
     "docs/process/map-work-checklist.md",
@@ -36,6 +43,10 @@
     {
       "file": "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/history.md",
       "name": "503 T66"
+    },
+    {
+      "file": "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/history.md",
+      "name": "503 T80"
     },
     {
       "file": "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/ident.json",
@@ -66,6 +77,10 @@
     {
       "file": "docs/process/map-work-checklist.md",
       "rule": "MAP_RULE_KEPT_BY_ITS_PLACER.asked_when_final"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "MAP_RULE_KEPT_BY_ITS_PLACER.judgment_to_reviewer"
     },
     {
       "file": "docs/process/map-work-checklist.md",

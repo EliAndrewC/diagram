@@ -1,9 +1,10 @@
 # The diagram engine - dev loop
 
 Building maps and settlement maps are one project in one repository.
+<!-- PROCESS: MAP_KINDS_NAMED_IN_WORDS.no_mode_letters, MAP_KINDS_NAMED_IN_WORDS.quotation_keeps_letters -->
 
 Working on the engine (`rust/building_maps/`, `rust/phases/`, and the data and words here in `l7r/diagram/`), as opposed to drawing a map with it
-(that is [`docs/guidance/maps/usage.md`](../docs/guidance/maps/usage.md)). This file auto-loads under `l7r/diagram/`, and `pool/CLAUDE.md`
+(that is "Drawing a map" below). This file auto-loads under `l7r/diagram/`, and `pool/CLAUDE.md`
 imports it. The project-wide doctrine - iterate once and gate once, the regression baseline in a
 detached worktree, fix what you find, build what was asked, reviews on their occasion, the research ladder
 and knobs, the `Research:` claims gate - is the root [`CLAUDE.md`](../CLAUDE.md); this file holds only what is
@@ -38,7 +39,8 @@ history, and nothing here is Python.
 | [`docs/process/LEGACY_MAPS_FROZEN/`](../docs/process/LEGACY_MAPS_FROZEN/CLAUDE.md) | you are about to touch a hand-drawn settlement map or convert one |
 | [`docs/process/when-a-fix-fails.md`](../docs/process/when-a-fix-fails.md) | a fix is not working and you are about to try another |
 | [`docs/process/reviews.md`](../docs/process/reviews.md) | you are about to launch a review check or write a feature's `## Occasions` |
-| [`docs/guidance/maps/migration-plan.md`](../docs/guidance/maps/migration-plan.md) | you draw or script a settlement map (read it first; update its status table when a conversion lands) |
+| [`pool/CONVERSION.md`](../pool/CONVERSION.md) | you script a settlement map, or finish a conversion: which kinds have a generator, and what each next one must learn |
+| [`interactive/modals.md`](interactive/modals.md), [`modals-particular.md`](interactive/modals-particular.md) | you write or check what a pop-up says |
 | [`docs/process/TEST_COST_EARNED/`](../docs/process/TEST_COST_EARNED/CLAUDE.md) | you are adding a test that rolls a map, or asking why the suite costs what it does |
 | [`docs/process/rust-code.md`](../docs/process/rust-code.md) | you write or review Rust: lint exceptions, function length, tests, constants, lists that repeat code |
 | [`l7r/diagram/interactive/page-drawing.md`](interactive/page-drawing.md) | a page is slow, a merge or a hover is wrong, or you edit what the wet paddy's pop-up says |
@@ -46,6 +48,23 @@ history, and nothing here is Python.
 Deferred engineering is filed as features; `make open-features` lists the open ones. The append-only run
 records (run, perf, bypass and cohort logs) are the repository's store, `<git common dir>/l7r-records/`
 (`/diagram/.git/l7r-records/`, which every tree shares), outside the tree (462 T595); their documentation is `docs/records/`.
+
+## Drawing a map
+
+What a new map shows is settled with the GM first: `docs/process/map-work-checklist.md`, "A new map", puts the questions, of the talk, the water,
+the labels and the first look. The vocabulary of a building map is `buildings/drawing.md`; a settlement map follows the research, whose index
+by tier is `research/contents.json#tiers`. Both share the labels (`docs/process/MAP_LABEL_WORDS/`) and the author's own look.
+
+- **How it is drawn**: a building or compound map by hand from the template that `buildings/drawing.md` names, or whole from a
+  `.compound.json`. A settlement map from its spec, for a hamlet alone. Read `pool/hamlets/inashiro/` for a scripted map and
+  `pool/legacy/villages/kikuta/` for one drawn by hand. The finished map's checks are in `rust/phases/src/driver/check.rs`.
+- **Sizes**: each kind of map's scale is on research question 0001's drawing page. How large one thing is beside another is on the page
+  that carries its rule. The order of sources, China and then Japan, is in `docs/guidance/research/research-doctrine.md`.
+- **The renderer** is `resvg` (`docs/process/container.md`).
+- **The GM's setting notes**, read-only under `/host-l7r-repo/gm-assistant/setting/`: `village-headsmen.md` (a village, its strips and its
+  headman), `median-domain.md` (samurai a town, and other sizes), `government.md` (who holds which office), `hierarchies.md` (province,
+  county, village), `demographics.md` (populations), `castes.md`. Beside them, gm-assistant's temple skill says how a religious site is
+  organized, and its relic skill has the worksheet for kanji.
 
 ## The always-on rules
 
@@ -82,7 +101,8 @@ needed (a small change, a long test, again) - and, where the cause is the toolin
   fixed after we add new automated checks to catch these issues in the future"*): for each defect the GM names, write
   the check and the fix and run both together (494 T94), keeping the diagnosis in the failure message. Prove
   the check RUNS at every tier it should: an exact `scale == "city"` test once skipped 74 rules at the capital tier.
-- **Derive, don't pin**: a feature defined by other geometry is computed from that geometry at draw time (a bank's
+<!-- PROCESS: PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS.computed_not_pinned -->
+- **Derive, don't pin** (`PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS`): a feature defined by other geometry is computed from that geometry at draw time (a bank's
   bearing from the river at the wharf, a well grid from the streets that cross the quarter), and its check measures the
   CURRENT geometry, both bounds. A pinned coordinate fails silently once the river moves (GM 2026-08-10: *"the angle of
   the river changed slightly, but the angle of the granaries did not"*).

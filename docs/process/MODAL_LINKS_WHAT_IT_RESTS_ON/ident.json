@@ -1,0 +1,33 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A map pop-up links exactly the pages its text rests on",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a pop-up found to link a page that does not bear it out"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "reviewer",
+      "what": "References are exactly what the statements rest on",
+      "agent": "modal-research"
+    },
+    {
+      "kind": "reviewer",
+      "what": "Every drawing page the pop-up rests on is linked, and no other",
+      "agent": "modal-depiction"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/checks/src/checks/documents/modal_split_pointer.rs holds the clause on splits in the guidelines and the agents"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the pop-ups that name a research question, and those that name a drawing page, counted by the command in a run's commands.txt"
+    }
+  ]
+}

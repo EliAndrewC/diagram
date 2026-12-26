@@ -1,0 +1,68 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: WATER_FLOW_SETTLED_FIRST.crossing_explained -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: WATER_FLOW_SETTLED_FIRST.declared_apart -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: WATER_FLOW_SETTLED_FIRST.never_climbs -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: WATER_FLOW_SETTLED_FIRST.settled_first -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "Which course runs across the fall, and why? <!-- PROCESS: WATER_FLOW_SETTLED_FIRST.flow_questioned -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/map-work-checklist.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/WATER_FLOW_SETTLED_FIRST/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/WATER_FLOW_SETTLED_FIRST/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/WATER_FLOW_SETTLED_FIRST/ident.json",
+      "name": "rust/phases/src/driver/spec.rs"
+    },
+    {
+      "file": "docs/process/WATER_FLOW_SETTLED_FIRST/measurements/results/2026-12-26T12-02-47Z/commands.txt",
+      "name": "pool/hamlets"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "WATER_FLOW_SETTLED_FIRST.crossing_explained"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "WATER_FLOW_SETTLED_FIRST.declared_apart"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "WATER_FLOW_SETTLED_FIRST.flow_questioned"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "WATER_FLOW_SETTLED_FIRST.never_climbs"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "WATER_FLOW_SETTLED_FIRST.settled_first"
+    }
+  ]
+}

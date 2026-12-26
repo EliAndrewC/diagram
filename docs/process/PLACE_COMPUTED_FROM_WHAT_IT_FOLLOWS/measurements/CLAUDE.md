@@ -1,0 +1,2 @@
+- The specs of live settlement maps that hold a coordinate: a run's `commands.txt`.
+- The bound: a coordinate in the engine's own code is not counted.

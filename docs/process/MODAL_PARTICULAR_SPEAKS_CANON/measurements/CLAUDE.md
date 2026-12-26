@@ -1,0 +1,2 @@
+- The pop-ups that declare the particular form: a run's `commands.txt`.
+- The bound: a particular text on a general kind's pop-up, from a sheet's notes, is not counted.

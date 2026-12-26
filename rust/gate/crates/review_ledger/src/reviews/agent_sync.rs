@@ -8,7 +8,7 @@
 // which differs from unit to unit, so any text in it is written to the cache anew each time.
 //
 // A section is the source's text between `<!-- generated: <source> -->` and `<!-- /generated: <source> -->`. Everything else in the
-// agent file is the agent's own and is left as it is. Edit the source (`docs/guidance/maps/modals.md` and its parts), never the copy.
+// agent file is the agent's own and is left as it is. Edit the source (`map-data/interactive/modals.md` and its parts), never the copy.
 // Line ends `\r\n` and `\r` are read as `\n`. Where a file cannot be read, is not UTF-8 or cannot be written, the command prints a
 // `Traceback` line and exits 1, and the agent files written before it stay written.
 
@@ -27,10 +27,10 @@ use crate::Reply;
 
 // Each check carries the rules it judges by and no others: with every guide whole, the agent files would be over the size limit for a
 // Markdown file. A particular modal's own rules come in its bundle (`rust/gate/crates/bundle/src/record/bundle/modal.rs`).
-const COMMON: &str = "docs/guidance/maps/modals.md";
-const ABOUT: &str = "docs/guidance/maps/modals/about.md";
-const REFERENCES: &str = "docs/guidance/maps/modals/references.md";
-const DEPICTION: &str = "docs/guidance/maps/modals/depiction.md";
+const COMMON: &str = "map-data/interactive/modals.md";
+const ABOUT: &str = "map-data/interactive/modals/about.md";
+const REFERENCES: &str = "map-data/interactive/modals/references.md";
+const DEPICTION: &str = "map-data/interactive/modals/depiction.md";
 // Each agent file and the sources it carries, in order.
 pub type SyncTable<'a> = &'a [(&'a str, &'a [&'a str])];
 // The agent files this tool writes.

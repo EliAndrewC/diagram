@@ -8,7 +8,7 @@
 
 **Input**: the GM, 2026-10-10 (request.md, verbatim): *"I think that all of the things that are owed when we implement villages should be consolidated into a single spec kit feature ... that feature should not be exhaustive, because we are not saying in advance what will happen as part of that scripting ... but that is the placeholder feature for anything that we come up with that we realize needs to happen when villages become scripted. And then the same thing applies to towns. And then the same thing applies to provincial cities."*
 
-Rewriting this into a full spec, a plan and tasks is the work of whoever scripts the provincial city tier (`/speckit-specify` on this directory, `docs/migration-plan.md` for the order); each carried item below becomes a requirement or is answered there.
+Rewriting this into a full spec, a plan and tasks is the work of whoever scripts the provincial city tier (`/speckit-specify` on this directory, `pool/CONVERSION.md` for the order); each carried item below becomes a requirement or is answered there.
 
 ## Carried items
 
@@ -69,7 +69,7 @@ Rewriting this into a full spec, a plan and tasks is the work of whoever picks i
 #### The entry, as filed
 
 Feature 269 read these questions for the city tier (research/contents.json#cities; `F269/outcomes.md`
-section 3). The hand-drawn maps are frozen, so each is owed by the city tier's conversion (`docs/migration-plan.md`), and
+section 3). The hand-drawn maps are frozen, so each is owed by the city tier's conversion (`pool/CONVERSION.md`), and
 the rows marked GM wait on a ruling that the conversion puts to the GM through `escalation-check`. The rows the record
 now states as the drawing rule (the moat's width by rank, the gate range's guard room, the block-form and
 lower-mansion knobs) are on their drawing pages and are not repeated here.

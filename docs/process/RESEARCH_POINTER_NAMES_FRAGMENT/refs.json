@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/guidance/maps/modals/page-moved.md",
-      "citation": "<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable -->"
-    },
-    {
       "file": "docs/guidance/research/research-doctrine/part-4.md",
       "citation": "<!-- PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable -->"
     },
@@ -97,7 +93,6 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-139.md",
     ".tooling/logs/review-ledger/2026-12-140.md",
-    "docs/guidance/maps/modals/page-moved.md",
     "docs/guidance/research/research-doctrine/part-4.md",
     "docs/guidance/research/research-record-rules/part-4.md",
     "docs/process/DOCUMENT_LINKS_RESOLVE/history.md",
@@ -115,6 +110,7 @@
     "docs/records/measurements/2026-12-08/484-t01-inventory/refs.tsv",
     "docs/records/measurements/2026-12-24/citation-trials/RESEARCH_POINTER_NAMES_FRAGMENT.md",
     "map-data/interactive/CLAUDE.md",
+    "map-data/interactive/modals/page-moved.md",
     "research/CLAUDE.md",
     "research/editing-the-record.md",
     "rust/gate/crates/checks/src/checks/research_pointers.rs",
@@ -291,10 +287,6 @@
   ],
   "rules": [
     {
-      "file": "docs/guidance/maps/modals/page-moved.md",
-      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
-    },
-    {
       "file": "docs/guidance/research/research-doctrine/part-4.md",
       "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
     },
@@ -360,6 +352,10 @@
     },
     {
       "file": "map-data/interactive/CLAUDE.md",
+      "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
+    },
+    {
+      "file": "map-data/interactive/modals/page-moved.md",
       "rule": "RESEARCH_POINTER_NAMES_FRAGMENT.anchor_stable"
     },
     {

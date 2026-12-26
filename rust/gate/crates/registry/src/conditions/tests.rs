@@ -35,7 +35,7 @@ fn an_item_s_conditions_open_it() {
         )
     );
     let e = split("[A=x] text").unwrap_err();
-    assert_eq!(e.message, "a modal condition is written [knob=value] or [knob=value|value], lower case: '[A=x] text' (docs/guidance/maps/modals.md M22)");
+    assert_eq!(e.message, "a modal condition is written [knob=value] or [knob=value|value], lower case: '[A=x] text' (map-data/interactive/modals.md M22)");
     assert!(split("[a=b] [c d=e]").is_err());
     assert_eq!(
         label(&cond(&[("a", &["x", "y"]), ("b", &["z"])])),
@@ -116,13 +116,13 @@ fn the_knobs_are_the_choices_table_s_and_a_condition_is_checked_against_them() {
     assert!(check(&root, "K", &[None, Some(cond(&[("form", &["a", "c"])]))]).is_ok());
     assert_eq!(
         check(&root, "K", &[Some(cond(&[("nope", &["a"])]))]).unwrap_err().message,
-        "K: [nope=...] names no registered knob - one of ['bare', 'form', 'weather'] (docs/guidance/maps/modals.md M22)"
+        "K: [nope=...] names no registered knob - one of ['bare', 'form', 'weather'] (map-data/interactive/modals.md M22)"
     );
     assert_eq!(
         check(&root, "K", &[Some(cond(&[("form", &["a", "x", "y"])]))])
             .unwrap_err()
             .message,
-        "K: [form=a|x|y]: ['x', 'y'] not among form's forms ['a', 'b', 'c'] (docs/guidance/maps/modals.md M22)"
+        "K: [form=a|x|y]: ['x', 'y'] not among form's forms ['a', 'b', 'c'] (map-data/interactive/modals.md M22)"
     );
     std::fs::remove_file(root.join(crate::choices::TABLE)).unwrap();
     assert!(check(&root, "K", &[]).is_err());

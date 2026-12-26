@@ -3,6 +3,8 @@ A feature's time is booked by task and piece, compile time by what it compiled, 
 - `time_by_piece`: `make where-time F=<feature>` books each gap between a session's events to one piece of the work (model, tests,
   compile, gate, land, review and the rest) and one task: the one the gap's call names, else the last named, else the one `make
   task-start` marked, else `-`. A tuning of the gate or the process reads this first.
+- `parts_with_total`: a time put on record gives its phases and not its total alone. Phases, and not functions, which are profiled once the
+  phase is known.
 - `between_turns_apart`: from a session's `Stop` to its next prompt all time is a wait, never thinking: on work where a
   notification ends it or nothing has yet, on the GM where his prompt does within an hour, the GM away past an hour. A wait on work
   is booked, each second once, to the run in flight that held it.

@@ -140,3 +140,10 @@
   hand may wait on it with no task saying so.
 - **Reopens**: at the look of 2027-01-08, a week of page-session lines of which more than one in ten has no `blocks`, or all say `none` while a task
   that names the research as its wait stood open.
+
+## A total, or its parts (2026-08-15, the migration plan; joined here 2026-12-26, 503 T80)
+
+- **Weighed**: the total alone, which is cheaper, against its phases, against its functions.
+- **Taken**: `parts_with_total`. The migration plan gave it to the GM on that date; `F503/rulings-2026-08-15.md` says what is on record.
+- **Rejected**: the total alone: the wrong part gets tuned.
+- **Reopens**: a phase too coarse to say what to do.

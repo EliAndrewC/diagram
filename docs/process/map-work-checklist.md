@@ -2,7 +2,8 @@
 <!-- PROCESS: TASK_APPROACH_ANSWERED.map_work_questioned -->
 
 Load this file when: you add a kind of thing to a map, a rule of placement, a check, a probe or a new file the engine reads; or you
-change a page, the pool, or a test that draws a map; or you leave a decision open.
+change a page, the pool, or a test that draws a map; or you leave a decision open; or you draw a new map,
+convert a kind of map, or start a tier's generator.
 
 Answer the questions of your occasion in the task's plan section, a line each. Each names the decision it holds; `make process-rule
 RULES="<IDENT>.<rule>"` prints the rule with its reason. No tool asks these questions.
@@ -29,6 +30,7 @@ RULES="<IDENT>.<rule>"` prints the rule with its reason. No tool asks these ques
    <!-- PROCESS: MAP_RULE_KEPT_BY_ITS_PLACER.asked_before -->
    <!-- PROCESS: MAP_RULE_KEPT_BY_ITS_PLACER.one_test_shared -->
    <!-- PROCESS: MAP_RULE_KEPT_BY_ITS_PLACER.asked_when_final -->
+   <!-- PROCESS: MAP_RULE_KEPT_BY_ITS_PLACER.judgment_to_reviewer -->
 4. **Does its stage keep ground clear, or fill what is left?** So does it run before the houses or after them? A change of order is
    settled here before any edit, and the commit names the stage that moved. <!-- PROCESS: PLACEMENT_STAGE_ORDER.order_on_paper -->
    <!-- PROCESS: PLACEMENT_STAGE_ORDER.reserve_before -->
@@ -93,3 +95,48 @@ RULES="<IDENT>.<rule>"` prints the rule with its reason. No tool asks these ques
     <!-- PROCESS: TEST_COST_EARNED.drawing_questioned -->
     <!-- PROCESS: TEST_COST_EARNED.gate_draws_for_coverage -->
     <!-- PROCESS: TEST_COST_EARNED.cheaper_form_sought -->
+
+## A new map
+
+18. **Which of the ideas offered did the GM choose, and after what talk?** Three to five were offered, with each departure from history named.
+    <!-- PROCESS: NEW_MAP_AGREED_THEN_SHOWN.agreement_questioned -->
+    <!-- PROCESS: NEW_MAP_AGREED_THEN_SHOWN.talked_through -->
+    <!-- PROCESS: NEW_MAP_AGREED_THEN_SHOWN.ideas_offered -->
+19. **Which way does the land fall, and which way does the water leave?** Each is settled from the country round it before anything is placed.
+    Which course runs across the fall, and why? <!-- PROCESS: WATER_FLOW_SETTLED_FIRST.flow_questioned -->
+    <!-- PROCESS: WATER_FLOW_SETTLED_FIRST.settled_first -->
+    <!-- PROCESS: WATER_FLOW_SETTLED_FIRST.declared_apart -->
+    <!-- PROCESS: WATER_FLOW_SETTLED_FIRST.never_climbs -->
+    <!-- PROCESS: WATER_FLOW_SETTLED_FIRST.crossing_explained -->
+20. **Which labels are Japanese, and is each a name?** Does each one's kanji pass the triangle, is no road but an Imperial one named, and is
+    every term true of the setting? <!-- PROCESS: MAP_LABEL_WORDS.words_questioned -->
+    <!-- PROCESS: MAP_LABEL_WORDS.english_nouns -->
+    <!-- PROCESS: MAP_LABEL_WORDS.kanji_triangle -->
+    <!-- PROCESS: MAP_LABEL_WORDS.odd_reading_explained -->
+    <!-- PROCESS: MAP_LABEL_WORDS.failing_entry_mended -->
+    <!-- PROCESS: MAP_LABEL_WORDS.imperial_road_named -->
+    <!-- PROCESS: MAP_LABEL_WORDS.term_true -->
+21. **What did you see when you opened the picture?** Every named thing, every label legible. Then what is the GM told: what changed, what is
+    left out, where it departs from history? <!-- PROCESS: NEW_MAP_AGREED_THEN_SHOWN.author_looks_first -->
+    <!-- PROCESS: NEW_MAP_AGREED_THEN_SHOWN.changes_told -->
+
+## A kind of map converted, or a tier begun
+
+22. **Which run of seeds passed, and which second run that nobody tuned on?** Give both counts. What does the spec require that a person would
+    not know? Is `pool/CONVERSION.md` up to date? <!-- PROCESS: GENERATOR_PROVEN_ON_UNSEEN_SEEDS.conversion_questioned -->
+    <!-- PROCESS: GENERATOR_PROVEN_ON_UNSEEN_SEEDS.spec_asks_what_people_know -->
+    <!-- PROCESS: GENERATOR_PROVEN_ON_UNSEEN_SEEDS.cohort_not_cases -->
+    <!-- PROCESS: GENERATOR_PROVEN_ON_UNSEEN_SEEDS.held_out_passes -->
+23. **Which stages does another tier have already?** Each is moved to the shared crate, takes its scale as a parameter and calls no tier. Name
+    any that is copied, which is refused here. <!-- PROCESS: TIERS_SHARE_ONE_STAGE.sharing_questioned -->
+    <!-- PROCESS: TIERS_SHARE_ONE_STAGE.moved_not_copied -->
+    <!-- PROCESS: TIERS_SHARE_ONE_STAGE.assumes_no_tier -->
+    <!-- PROCESS: TIERS_SHARE_ONE_STAGE.calls_no_tier -->
+    <!-- PROCESS: TIERS_SHARE_ONE_STAGE.moved_when_needed -->
+
+## A place that follows from another
+
+24. **What does the thing's place or bearing follow from?** Name the shape it is computed from as the map is drawn, and what its check measures.
+    <!-- PROCESS: PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS.pin_questioned -->
+    <!-- PROCESS: PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS.computed_not_pinned -->
+    <!-- PROCESS: PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS.check_reads_current -->

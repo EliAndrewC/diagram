@@ -1,9 +1,9 @@
 // A split of a drawing page extends the `Drawing:` line of the pop-ups that need the new page. Where a split's `<a class="moved">` pointer,
 // on a drawing page a pop-up's `Drawing:` names, leads to a drawing page the line does not name, and the pop-up's Depiction states what
 // that page holds, `make modal-triage` adds the page to the line. The Depiction tab links the pages it rests on
-// (`docs/guidance/maps/modals/depiction.md`), so without this the next `modal-depiction` check would report the new page missing. The
+// (`map-data/interactive/modals/depiction.md`), so without this the next `modal-depiction` check would report the new page missing. The
 // addition states no fact, so it owes no check: the pop-up's `modal-depiction` answer is carried to the new line (`answers::settle`). The
-// `Entry:` line is left alone by a split (`docs/guidance/maps/modals/references.md`, M14).
+// `Entry:` line is left alone by a split (`map-data/interactive/modals/references.md`, M14).
 //
 // A Depiction "states" what a page holds where the two share at least [`LINK_PHRASES`] phrases, each three words in a row of which
 // [`LINK_WORDS`] name a thing ([`shared_phrases`]). The page's blocks are read whole but for a pointer back, so one it gained after the

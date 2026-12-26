@@ -1,0 +1,2 @@
+- The pop-ups with a Guesses tab, and those with a Depiction tab: a run's `commands.txt`.
+- The bound: it counts the tabs and does not judge what stands on them.

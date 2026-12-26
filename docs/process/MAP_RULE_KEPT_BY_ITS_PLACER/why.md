@@ -14,6 +14,10 @@ comes back on another seed.
 - **`built_once`: a second roll is a check and a retry, and guarantees nothing** on the next seed.
 - **`defect_tests_its_placer`: a check that measures again what a right placer guaranteed spends time for nothing**, in the GM's judgment,
   while a caption checked again after later things are added is worth its time.
+- **`judgment_to_reviewer`: a map mended without a test leaves the next map to the same defect**, and a reviewer costs far more than a test
+  and may miss it.
+- **`one_test_shared`, where the check reads what is not there yet**, such as the frame's bounds: the placer takes an explicit flag. Three copies of one
+  check's clauses each mended the new maps and broke older ones.
 - **`record_searched_first`: a census that reads the maps and not the code cannot see a placer that fails softly.**
 - **`hand_drawn_checked`: a person places what stands on such a sheet**, and there is no code to mend. The GM kept those checks for that.
 

@@ -49,7 +49,7 @@ pop-up only when it:
   "Labeled items new on this page" and the pop-up's `modal-form` is owed for one (feature 451 T226): the item says how the map draws
   the thing this pop-up describes (its size, count, form or place) as a GUESS, UNRESEARCHED, DEVIATION or CONVENTION, and nothing
   on its Guesses tab or, for a deviation, in its About says so. An item about another kind on the same page is not (D). (D) is the
-  one rule that counts a thing the pop-up does NOT state: the map draws it, so its reader is owed the label (`docs/guidance/maps/modals/about.md` M8, `docs/guidance/maps/modals.md` M11).
+  one rule that counts a thing the pop-up does NOT state: the map draws it, so its reader is owed the label (`map-data/interactive/modals/about.md` M8, `map-data/interactive/modals.md` M11).
 
 Anything else cannot change what the checks would find: name nothing for it. Apply the rule literally; a block on a topic the
 pop-up never mentions is none of (A)-(C), and so is new material on a topic the pop-up is silent on: a gap filled is a

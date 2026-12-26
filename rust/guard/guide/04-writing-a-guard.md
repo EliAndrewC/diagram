@@ -159,7 +159,7 @@ watching a test go red.
 
 **Deliberately NOT enforced**, because a guard that fires on correct work teaches a session to bypass
 every guard: the caste sense of "people" (correct in narrative and vow voice), gender-neutral
-office-holders (named characters keep their pronouns), the kanji triangle (`docs/guidance/maps/usage/part-1.md`),
+office-holders (named characters keep their pronouns), the kanji triangle (`docs/process/MAP_LABEL_WORDS/`),
 and the rules of conduct: research before a guess (`docs/guidance/research/research-doctrine.md`), a defect
 fixed where it is found (`docs/process/feature-work/part-2.md`) and a run carried to its end unattended
 (`docs/process/feature-work/part-1.md`).

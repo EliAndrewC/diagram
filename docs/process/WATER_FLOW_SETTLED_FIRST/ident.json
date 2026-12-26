@@ -1,0 +1,27 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "Which way a map's water runs and its land falls is settled before anything is placed",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a map found with water that climbs, or with a trade on the wrong side of it"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/phases/src/driver/spec.rs refuses a hamlet's bearing that is 90 degrees or more off its fall"
+    },
+    {
+      "kind": "checklist",
+      "what": "question 19 of docs/process/map-work-checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the live settlement maps whose spec declares the fall of its land, counted by the command in a run's commands.txt"
+    }
+  ]
+}

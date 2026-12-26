@@ -1,0 +1,2 @@
+- The live settlement maps, and the kinds of field that `pool/CONVERSION.md` calls shipped: a run's `commands.txt`.
+- The bound: that a kind is called shipped shows no second run; its figures do.

@@ -36,11 +36,11 @@
   ],
   "named_by": [
     ".claude/agents/round-arbiter.md",
+    ".tooling/logs/claims-section-words.jsonl",
     "docs/guidance/research/research-doctrine/part-4.md",
     "docs/process/approach-checklist.md",
     "docs/process/map-work-checklist.md",
     "docs/process/performance-checklist.md",
-    "docs/records/claims-section-words.jsonl",
     "map-data/CLAUDE.md",
     "map-data/buildings/drawing/part-8.md"
   ],

@@ -1,0 +1,2 @@
+# at 4e3b5e6151
+git grep -hiE '^(About|Depiction):.*(this project|the record|no page)' -- map-data/interactive/assets/modals | wc -l    # 0

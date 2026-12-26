@@ -59,8 +59,8 @@ specification is in the questions of `research/questions/` on its size (`researc
 4. **On a new tier only** (`new-tier:`): does the fabric read? A quarter or district reads as fabric with a grain - rows, lanes,
    frontage - not a scatter of identical boxes; a street network reads as blocks fronting streets; a field system as a
    water-ordered grain. And list the tier's struck obligations (outcast and status zoning, the border rule, the Imperial-road
-   caption - `docs/guidance/maps/migration-plan.md`) with whether the generator carries each as a placement rule: an obligation it does not carry is
-   an error against the generator, not the map.
+   caption - `docs/process/TIER_OWES_PLACEMENT_RULES/`) with whether the generator carries each as a placement rule: an obligation it does not carry is
+   an error against the generator, not the map. <!-- PROCESS: TIER_OWES_PLACEMENT_RULES.first_map_reviewed, TIER_OWES_PLACEMENT_RULES.outcasts_apart, TIER_OWES_PLACEMENT_RULES.rank_by_ground, TIER_OWES_PLACEMENT_RULES.border_kept, TIER_OWES_PLACEMENT_RULES.imperial_road_captioned, TIER_OWES_PLACEMENT_RULES.guaranteed_and_tested -->
 5. **Is anything drawn larger or smaller than life?** <!-- PROCESS: MAPS_DRAWN_TRUE_SIZE.reviewers_ask --> Read the whole map in feet at
    `meta.ftpx`: name each thing out of proportion with the houses beside it or with the size its research page gives. An error,
    unless it is a thin line at its least visible width, a marker for a thing too small to see (its page says so and gives the real

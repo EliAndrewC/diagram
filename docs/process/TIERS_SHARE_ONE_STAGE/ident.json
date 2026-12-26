@@ -1,0 +1,23 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A stage that two sizes of settlement need is moved to a shared crate, never copied",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a second tier's generator begun, or a stage found in two generators"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "question 23 of docs/process/map-work-checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the crates that draw settlements, the parked stages among them, counted by the command in a run's commands.txt"
+    }
+  ]
+}

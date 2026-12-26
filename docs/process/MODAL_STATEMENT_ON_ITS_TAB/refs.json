@@ -1,0 +1,158 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "citation": "<!-- PROCESS: MODAL_STATEMENT_ON_ITS_TAB.convention_on_depiction, MODAL_STATEMENT_ON_ITS_TAB.one_form_explained -->"
+    },
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "citation": "<!-- PROCESS: MODAL_STATEMENT_ON_ITS_TAB.four_tabs -->"
+    },
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "citation": "<!-- PROCESS: MODAL_STATEMENT_ON_ITS_TAB.guess_is_a_bullet, MODAL_STATEMENT_ON_ITS_TAB.reading_hedged, MODAL_STATEMENT_ON_ITS_TAB.deviation_in_about -->"
+    },
+    {
+      "file": ".claude/agents/modal-form.md",
+      "citation": "<!-- PROCESS: MODAL_ANSWERS_ITS_READER.record_answers, MODAL_STATEMENT_ON_ITS_TAB.guess_is_a_bullet -->"
+    },
+    {
+      "file": ".claude/agents/modal-form.md",
+      "citation": "<!-- PROCESS: MODAL_STATEMENT_ON_ITS_TAB.four_tabs -->"
+    },
+    {
+      "file": ".claude/agents/modal-form.md",
+      "citation": "<!-- PROCESS: MODAL_STATEMENT_ON_ITS_TAB.guess_is_a_bullet, MODAL_STATEMENT_ON_ITS_TAB.reading_hedged, MODAL_STATEMENT_ON_ITS_TAB.deviation_in_about -->"
+    },
+    {
+      "file": ".claude/agents/modal-research.md",
+      "citation": "<!-- PROCESS: MODAL_ANSWERS_ITS_READER.record_answers, MODAL_STATEMENT_ON_ITS_TAB.guess_is_a_bullet -->"
+    },
+    {
+      "file": ".claude/agents/modal-research.md",
+      "citation": "<!-- PROCESS: MODAL_STATEMENT_ON_ITS_TAB.four_tabs -->"
+    },
+    {
+      "file": ".claude/agents/modal-research.md",
+      "citation": "<!-- PROCESS: MODAL_STATEMENT_ON_ITS_TAB.guess_is_a_bullet, MODAL_STATEMENT_ON_ITS_TAB.reading_hedged, MODAL_STATEMENT_ON_ITS_TAB.deviation_in_about -->"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/modal-depiction.md",
+    ".claude/agents/modal-form.md",
+    ".claude/agents/modal-research.md",
+    "docs/process/MODAL_ANSWERS_ITS_READER/refs.json",
+    "map-data/interactive/modals.md",
+    "map-data/interactive/modals/about.md",
+    "map-data/interactive/modals/depiction.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/MODAL_STATEMENT_ON_ITS_TAB/criteria.md",
+      "name": ".claude/agents/modal-depiction.md"
+    },
+    {
+      "file": "docs/process/MODAL_STATEMENT_ON_ITS_TAB/criteria.md",
+      "name": ".claude/agents/modal-form.md"
+    },
+    {
+      "file": "docs/process/MODAL_STATEMENT_ON_ITS_TAB/ident.json",
+      "name": "rust/gate/crates/registry/src/about.rs"
+    },
+    {
+      "file": "docs/process/MODAL_STATEMENT_ON_ITS_TAB/measurements/results/2026-12-26T12-02-47Z/commands.txt",
+      "name": "map-data/interactive/assets/modals"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.convention_on_depiction"
+    },
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.deviation_in_about"
+    },
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.four_tabs"
+    },
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.guess_is_a_bullet"
+    },
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.one_form_explained"
+    },
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.reading_hedged"
+    },
+    {
+      "file": ".claude/agents/modal-form.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.deviation_in_about"
+    },
+    {
+      "file": ".claude/agents/modal-form.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.four_tabs"
+    },
+    {
+      "file": ".claude/agents/modal-form.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.guess_is_a_bullet"
+    },
+    {
+      "file": ".claude/agents/modal-form.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.reading_hedged"
+    },
+    {
+      "file": ".claude/agents/modal-research.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.deviation_in_about"
+    },
+    {
+      "file": ".claude/agents/modal-research.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.four_tabs"
+    },
+    {
+      "file": ".claude/agents/modal-research.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.guess_is_a_bullet"
+    },
+    {
+      "file": ".claude/agents/modal-research.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.reading_hedged"
+    },
+    {
+      "file": "docs/process/MODAL_ANSWERS_ITS_READER/refs.json",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.guess_is_a_bullet"
+    },
+    {
+      "file": "map-data/interactive/modals.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.deviation_in_about"
+    },
+    {
+      "file": "map-data/interactive/modals.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.four_tabs"
+    },
+    {
+      "file": "map-data/interactive/modals.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.guess_is_a_bullet"
+    },
+    {
+      "file": "map-data/interactive/modals.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.reading_hedged"
+    },
+    {
+      "file": "map-data/interactive/modals/about.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.guess_is_a_bullet"
+    },
+    {
+      "file": "map-data/interactive/modals/depiction.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.convention_on_depiction"
+    },
+    {
+      "file": "map-data/interactive/modals/depiction.md",
+      "rule": "MODAL_STATEMENT_ON_ITS_TAB.one_form_explained"
+    }
+  ]
+}

@@ -1,3 +1,10 @@
+## What a found defect owes (2026-12-26, 503 T80)
+
+- **Weighed**: a decision of its own, against `DEFECTS_FIXED_WHERE_FOUND.fixed_here`, which has a defect fixed with its test, and this one, which
+  says whose test it is.
+- **Taken**: here, as `judgment_to_reviewer`, beside `defect_tests_its_placer`; `F166/gm-request.md` holds the GM's words on what stays checked.
+- **Reopens**: a defect geometry can show whose test costs more than the reviewer does.
+
 ## The engine's guide to where a rule goes (2026-12-26, 503 T66)
 
 - **Weighed**: the guide's page on the gate, kept beside this decision, against its rules joined here.

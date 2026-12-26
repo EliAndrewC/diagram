@@ -1,0 +1,112 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: MAP_LABEL_WORDS.english_nouns -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: MAP_LABEL_WORDS.failing_entry_mended -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: MAP_LABEL_WORDS.imperial_road_named -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: MAP_LABEL_WORDS.kanji_triangle -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: MAP_LABEL_WORDS.odd_reading_explained -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: MAP_LABEL_WORDS.term_true -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "every term true of the setting? <!-- PROCESS: MAP_LABEL_WORDS.words_questioned -->"
+    }
+  ],
+  "named_by": [
+    "CLAUDE.md",
+    "docs/process/SHEET_LABELS_SAY_UNSEEN/history.md",
+    "docs/process/SHEET_LABELS_SAY_UNSEEN/refs.json",
+    "docs/process/TIER_OWES_PLACEMENT_RULES/CLAUDE.md",
+    "docs/process/TIER_OWES_PLACEMENT_RULES/refs.json",
+    "docs/process/map-work-checklist.md",
+    "map-data/CLAUDE.md",
+    "map-data/buildings/checklist.md",
+    "rust/guard/guide/04-writing-a-guard.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/MAP_LABEL_WORDS/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/MAP_LABEL_WORDS/CLAUDE.md",
+      "name": "map-data/buildings/checklist.md"
+    },
+    {
+      "file": "docs/process/MAP_LABEL_WORDS/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/MAP_LABEL_WORDS/ident.json",
+      "name": "map-data/buildings/checklist.md"
+    },
+    {
+      "file": "docs/process/MAP_LABEL_WORDS/measurements/results/2026-12-26T12-02-47Z/commands.txt",
+      "name": "pool/country-shrines"
+    },
+    {
+      "file": "docs/process/MAP_LABEL_WORDS/measurements/results/2026-12-26T12-02-47Z/commands.txt",
+      "name": "pool/hamlets"
+    },
+    {
+      "file": "docs/process/MAP_LABEL_WORDS/measurements/results/2026-12-26T12-02-47Z/commands.txt",
+      "name": "pool/magistracies"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "MAP_LABEL_WORDS.english_nouns"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "MAP_LABEL_WORDS.failing_entry_mended"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "MAP_LABEL_WORDS.imperial_road_named"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "MAP_LABEL_WORDS.kanji_triangle"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "MAP_LABEL_WORDS.odd_reading_explained"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "MAP_LABEL_WORDS.term_true"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "MAP_LABEL_WORDS.words_questioned"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "MAP_LABEL_WORDS.english_nouns"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "MAP_LABEL_WORDS.kanji_triangle"
+    }
+  ]
+}

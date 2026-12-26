@@ -1,0 +1,84 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "citation": "<!-- PROCESS: MODAL_LINKS_WHAT_IT_RESTS_ON.drawing_pages_exact, MODAL_LINKS_WHAT_IT_RESTS_ON.split_counts -->"
+    },
+    {
+      "file": ".claude/agents/modal-research.md",
+      "citation": "<!-- PROCESS: MODAL_LINKS_WHAT_IT_RESTS_ON.questions_exact, MODAL_LINKS_WHAT_IT_RESTS_ON.split_counts -->"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/modal-depiction.md",
+    ".claude/agents/modal-research.md",
+    "map-data/interactive/modals-particular.md",
+    "map-data/interactive/modals/depiction.md",
+    "map-data/interactive/modals/references.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/MODAL_LINKS_WHAT_IT_RESTS_ON/criteria.md",
+      "name": ".claude/agents/modal-depiction.md"
+    },
+    {
+      "file": "docs/process/MODAL_LINKS_WHAT_IT_RESTS_ON/criteria.md",
+      "name": ".claude/agents/modal-research.md"
+    },
+    {
+      "file": "docs/process/MODAL_LINKS_WHAT_IT_RESTS_ON/history.md",
+      "name": "451 T184"
+    },
+    {
+      "file": "docs/process/MODAL_LINKS_WHAT_IT_RESTS_ON/history.md",
+      "name": "451 T234"
+    },
+    {
+      "file": "docs/process/MODAL_LINKS_WHAT_IT_RESTS_ON/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/documents/modal_split_pointer.rs"
+    },
+    {
+      "file": "docs/process/MODAL_LINKS_WHAT_IT_RESTS_ON/measurements/results/2026-12-26T12-02-47Z/commands.txt",
+      "name": "map-data/interactive/assets/modals"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "rule": "MODAL_LINKS_WHAT_IT_RESTS_ON.drawing_pages_exact"
+    },
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "rule": "MODAL_LINKS_WHAT_IT_RESTS_ON.split_counts"
+    },
+    {
+      "file": ".claude/agents/modal-research.md",
+      "rule": "MODAL_LINKS_WHAT_IT_RESTS_ON.questions_exact"
+    },
+    {
+      "file": ".claude/agents/modal-research.md",
+      "rule": "MODAL_LINKS_WHAT_IT_RESTS_ON.split_counts"
+    },
+    {
+      "file": "map-data/interactive/modals-particular.md",
+      "rule": "MODAL_LINKS_WHAT_IT_RESTS_ON.questions_exact"
+    },
+    {
+      "file": "map-data/interactive/modals/depiction.md",
+      "rule": "MODAL_LINKS_WHAT_IT_RESTS_ON.drawing_pages_exact"
+    },
+    {
+      "file": "map-data/interactive/modals/depiction.md",
+      "rule": "MODAL_LINKS_WHAT_IT_RESTS_ON.split_counts"
+    },
+    {
+      "file": "map-data/interactive/modals/references.md",
+      "rule": "MODAL_LINKS_WHAT_IT_RESTS_ON.questions_exact"
+    },
+    {
+      "file": "map-data/interactive/modals/references.md",
+      "rule": "MODAL_LINKS_WHAT_IT_RESTS_ON.split_counts"
+    }
+  ]
+}

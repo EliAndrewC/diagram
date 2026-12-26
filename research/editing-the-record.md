@@ -107,7 +107,7 @@ references" (the QUESTIONS we asked) -> the answer on the research page -> the s
   (`l7r-gate check entry-headings`, `rust/gate/crates/registry/src/headings.rs`, fails the gate on one that resolves to nothing). A section deliberately not
   written is `research/contents.json#<section> (no dedicated entry - recorded as silent)`.
 - A class's explanation names the entries it was written from; that pointer is all that puts a question on a
-  modal. The pointer is exactly the questions the modal's statements rest on (`docs/guidance/maps/modals/references.md` M14), and
+  modal. The pointer is exactly the questions the modal's statements rest on (`map-data/interactive/modals/references.md` M14), and
   `modal-research` checks it both ways and searches the record for a question that answers what the modal leaves open.
 
 ## Written for the reader (GM 2026-09-07, feature 209)

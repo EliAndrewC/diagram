@@ -1,0 +1,27 @@
+{
+  "label": "CONVENTION",
+  "about": "maps",
+  "summary": "A new map's idea is chosen by the GM before it is drawn, and its author looks at it before he does",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a map the GM did not want as drawn, or a fault he saw first that a look would have shown"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "question 18 and question 21 of docs/process/map-work-checklist.md"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the specs of live maps added since 2026-08-30, counted by the command in a run's commands.txt"
+    }
+  ]
+}

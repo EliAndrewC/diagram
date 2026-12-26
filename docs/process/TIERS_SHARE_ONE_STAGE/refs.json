@@ -1,0 +1,69 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: TIERS_SHARE_ONE_STAGE.assumes_no_tier -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: TIERS_SHARE_ONE_STAGE.calls_no_tier -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: TIERS_SHARE_ONE_STAGE.moved_not_copied -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: TIERS_SHARE_ONE_STAGE.moved_when_needed -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "any that is copied, which is refused here. <!-- PROCESS: TIERS_SHARE_ONE_STAGE.sharing_questioned -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/map-work-checklist.md",
+    "pool/CONVERSION.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/TIERS_SHARE_ONE_STAGE/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/TIERS_SHARE_ONE_STAGE/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/TIERS_SHARE_ONE_STAGE/measurements/results/2026-12-26T12-02-47Z/commands.txt",
+      "name": "rust/parked"
+    },
+    {
+      "file": "docs/process/TIERS_SHARE_ONE_STAGE/measurements/results/2026-12-26T12-02-47Z/commands.txt",
+      "name": "rust/phases"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "TIERS_SHARE_ONE_STAGE.assumes_no_tier"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "TIERS_SHARE_ONE_STAGE.calls_no_tier"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "TIERS_SHARE_ONE_STAGE.moved_not_copied"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "TIERS_SHARE_ONE_STAGE.moved_when_needed"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "TIERS_SHARE_ONE_STAGE.sharing_questioned"
+    }
+  ]
+}

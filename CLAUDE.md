@@ -11,7 +11,7 @@ Much of the repository is the process tooling that runs the work (the lane, buil
 
 | you are | read |
 |---|---|
-| drawing a map | `docs/guidance/maps/usage.md`; for a building or compound also `map-data/buildings/drawing.md`; before scripting a settlement map, `docs/guidance/maps/migration-plan.md` |
+| drawing a map | `docs/process/map-work-checklist.md`, "A new map", and `map-data/CLAUDE.md`, "Drawing a map"; for a building or compound also `map-data/buildings/drawing.md`; before scripting a settlement map, `pool/CONVERSION.md` |
 | changing the engine or a pool map's spec | `l7r/diagram/CLAUDE.md` - the dev loop; it loads by itself under `l7r/diagram/` and `pool/` |
 | writing or checking the research record | `research/CLAUDE.md` - it loads by itself under `research/` |
 
@@ -38,7 +38,7 @@ never by its path: they move between folders, and the landing refuses a new path
   voice (`/host-l7r-repo/gm-assistant/docs/l7r-style.md`).
 - "Domain", never "demesne"; silently fix it in any text you edit.
 - Gender-neutral office-holders: they / their / them for a generic daimyo, governor, magistrate, minister or samurai.
-- Kanji in generated content passes the kanji - romaji - meaning triangle (`docs/guidance/maps/usage/part-1.md`, "Labeling rule").
+- Kanji in generated content passes the kanji - romaji - meaning triangle (`docs/process/MAP_LABEL_WORDS/`).
 - Never invent setting details that contradict the GM's notes; a newly invented name is none already used in them or in a campaign.
 
 ### Research

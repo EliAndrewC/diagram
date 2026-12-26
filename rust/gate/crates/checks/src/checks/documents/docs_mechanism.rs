@@ -18,10 +18,10 @@ const OPERATIVE: [&str; 8] = [
     ".tooling/templates/plan-template.md",
     "docs/process/efficiency-tooling.md",
     "l7r/diagram/CLAUDE.md",
-    "docs/guidance/maps/usage.md",
+    "pool/CLAUDE.md",
     "tests/CLAUDE.md",
     "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/CLAUDE.md",
-    "docs/guidance/maps/migration-plan.md",
+    "pool/CONVERSION.md",
 ];
 
 // A moved or renamed document must be re-pointed here: passed over in silence, it would leave its check checking nothing.

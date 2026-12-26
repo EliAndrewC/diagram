@@ -1,0 +1,2 @@
+# at 4e3b5e6151
+git grep -il tithe -- pool/hamlets pool/magistracies pool/country-shrines | wc -l    # 2

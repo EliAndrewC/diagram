@@ -53,9 +53,13 @@ A wrong finding has one of two shapes, and the remedy for one does nothing for t
 - **A run that hangs is probably slow.** Profile it before you bisect.
 - **Read the source's sentence again, whole, when a form taken from it misbehaves.** The clause that explained two lanes that never met
   stood in the very sentence the form was taken from, and had been skimmed as scene-setting.
+- **List what binds a thing before you move it.** One reservoir was moved five times, because its three constraints, outside the frame,
+  uphill, and on the main channel's last point, were met one failure at a time.
 
 ## Is the fix's measure honest?
 
+- **A green gate is not a good map.** A connector drawn anew once deleted a well and a farmhouse, and the gate passed it: compare the
+  counts of what is drawn with the run before.
 - **A difference from a baseline cannot see a rule the baseline already breaks.** Ask first what the baseline fails.
 - **A density over an extent that shrinks with the fault hides the fault.** Compare what is drawn with what was rolled. After keeping
   things off some ground, measure what is left of them, not only the gap.

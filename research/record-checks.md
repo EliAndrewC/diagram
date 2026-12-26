@@ -69,5 +69,5 @@ owed, and a feature of this type closes once it reports nothing missing or an op
 <!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.push_refuses -->
 <!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.other_checks_no_answer -->
 The operative rule - what the push owes and how each pair is answered - is
-[`docs/guidance/maps/modals/page-moved.md`](../docs/guidance/maps/modals/page-moved.md). `record-format` and
+[`map-data/interactive/modals/page-moved.md`](../map-data/interactive/modals/page-moved.md). `record-format` and
 `quote-check` are NOT that check: neither opens a modal.

@@ -1,0 +1,46 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": ".claude/agents/settlement-review.md",
+      "citation": "an error against the generator, not the map. <!-- PROCESS: TIER_OWES_PLACEMENT_RULES.first_map_reviewed, TIER_OWES_PLACEMENT_RULES.outcasts_apart, TIER_OWES_PLACEMENT_RULES.rank_by_ground, TIER_OWES_PLACEMENT_RULES.border_kept, TIER_OWES_PLACEMENT_RULES.imperial_road_captioned, TIER_OWES_PLACEMENT_RULES.guaranteed_and_tested -->"
+    }
+  ],
+  "named_by": [
+    ".claude/agents/settlement-review.md",
+    "docs/process/MAP_LABEL_WORDS/refs.json",
+    "pool/CONVERSION.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/TIER_OWES_PLACEMENT_RULES/criteria.md",
+      "name": ".claude/agents/settlement-review.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": ".claude/agents/settlement-review.md",
+      "rule": "TIER_OWES_PLACEMENT_RULES.border_kept"
+    },
+    {
+      "file": ".claude/agents/settlement-review.md",
+      "rule": "TIER_OWES_PLACEMENT_RULES.first_map_reviewed"
+    },
+    {
+      "file": ".claude/agents/settlement-review.md",
+      "rule": "TIER_OWES_PLACEMENT_RULES.guaranteed_and_tested"
+    },
+    {
+      "file": ".claude/agents/settlement-review.md",
+      "rule": "TIER_OWES_PLACEMENT_RULES.imperial_road_captioned"
+    },
+    {
+      "file": ".claude/agents/settlement-review.md",
+      "rule": "TIER_OWES_PLACEMENT_RULES.outcasts_apart"
+    },
+    {
+      "file": ".claude/agents/settlement-review.md",
+      "rule": "TIER_OWES_PLACEMENT_RULES.rank_by_ground"
+    }
+  ]
+}

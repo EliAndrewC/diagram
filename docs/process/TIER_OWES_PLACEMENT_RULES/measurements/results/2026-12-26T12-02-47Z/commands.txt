@@ -1,0 +1,2 @@
+# at 4e3b5e6151
+ls -d pool/villages pool/towns pool/provincial-cities pool/capitals 2>/dev/null | wc -l    # 0

@@ -1,0 +1,33 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "Each statement of a map pop-up stands on the tab its evidence gives it: known, guessed, or drawn so",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a known thing found told as a guess, or a guess told as known"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "reviewer",
+      "what": "Guesses, deviations and conventions stand on their own tabs",
+      "agent": "modal-form"
+    },
+    {
+      "kind": "reviewer",
+      "what": "How the map draws a thing is told on Depiction, and truly",
+      "agent": "modal-depiction"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/registry/src/about.rs refuses the old one-label form"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the pop-ups with a Guesses tab, and those with a Depiction tab, counted by the command in a run's commands.txt"
+    }
+  ]
+}

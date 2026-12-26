@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/guidance/maps/migration-plan/part-1.md",
-      "citation": "<!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion -->"
-    },
-    {
       "file": "docs/process/approach-checklist.md",
       "citation": "<!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.generator_first -->"
     },
@@ -20,11 +16,11 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-148.md",
-    "docs/guidance/maps/migration-plan/part-1.md",
     "docs/process/LEGACY_MAPS_FROZEN/CLAUDE.md",
     "docs/process/LEGACY_MAPS_FROZEN/history.md",
     "docs/process/LEGACY_MAPS_FROZEN/refs.json",
-    "docs/process/approach-checklist.md"
+    "docs/process/approach-checklist.md",
+    "pool/CONVERSION.md"
   ],
   "names": [
     {
@@ -37,7 +33,7 @@
     },
     {
       "file": "docs/process/NEW_RULE_LANDS_IN_GENERATOR/history.md",
-      "name": "docs/guidance/maps/migration-plan/part-1.md"
+      "name": "docs/gm-rulings/part-3.md"
     },
     {
       "file": "docs/process/NEW_RULE_LANDS_IN_GENERATOR/history.md",
@@ -53,10 +49,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/guidance/maps/migration-plan/part-1.md",
-      "rule": "NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion"
-    },
     {
       "file": "docs/process/LEGACY_MAPS_FROZEN/CLAUDE.md",
       "rule": "NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion"
@@ -80,6 +72,10 @@
     {
       "file": "docs/process/approach-checklist.md",
       "rule": "NEW_RULE_LANDS_IN_GENERATOR.lag_recorded"
+    },
+    {
+      "file": "pool/CONVERSION.md",
+      "rule": "NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion"
     }
   ]
 }

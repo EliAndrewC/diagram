@@ -10,6 +10,7 @@ A rule of the map is kept by the code that places the thing, asked before it is 
 - `built_once`: a map is built once. A map that fails is not rolled again in the hope of a better one.
 - `defect_tests_its_placer`: a defect found on a map first becomes a unit test of the placer, on the input that broke it. A check of
   the finished map is added only where a later stage can undo the placer, or no one placer owns the thing.
+- `judgment_to_reviewer`: a defect that geometry can show gets a test, which stays. Only one that needs judgment goes to a reviewer.
 - `record_searched_first`: before it is said that a placer guarantees something, the record is searched for a time it was caught out.
 - `hand_drawn_checked`: a sheet drawn by hand has no placer, so its finished sheet is checked. When its building type gains a generator,
   its rules move to that generator's tests.

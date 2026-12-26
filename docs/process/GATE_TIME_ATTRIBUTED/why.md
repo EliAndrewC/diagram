@@ -49,3 +49,5 @@ no work. Each rule here takes out one such false reading.
   watchdog's are left out: they state how long something has stood, or its bar, an age and no cost. No check reads a
   checklist or an audit entry, and an entry written before the rule states its kinds when it is next audited. What makes a minute blocking is a decision of its own
   (`docs/process/process-decisions/part-3.md`, "What counts as blocking time").
+- `parts_with_total`: a total says that a loop is slow and not where, and a phase that takes 5% of it is not worth tuning. Parts any finer
+  would make the record too dear to take again.

@@ -483,7 +483,7 @@ fn rare(tag: &str) -> l7r_os::tempdir::TempDir {
     );
     put(
         &root,
-        "docs/guidance/maps/modals-particular.md",
+        "map-data/interactive/modals-particular.md",
         "**P1. What is particular.**\n",
     );
     root

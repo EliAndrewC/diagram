@@ -1,0 +1,3 @@
+# at 4e3b5e6151
+git ls-files 'pool/hamlets/*.spec.json' | wc -l    # 5
+grep -c '\*\*SHIPPED\*\*' docs/guidance/maps/migration-plan/part-1.md    # 1, the table that now stands in pool/CONVERSION.md

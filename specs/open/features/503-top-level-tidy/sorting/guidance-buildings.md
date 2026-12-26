@@ -153,3 +153,14 @@ Every row of `buildings.md` and its parts stands where its line says, under `map
 - **Joined to a decision that stood**: `ROOM_BEFORE_PACKING` in `ROOM_GIVEN_BEFORE_PACKING`.
 - **Reasons nobody recorded** are said to be so: the two period defaults, and the one shrine of an office.
 - **Asked and not yet a decision**: `MAP_LABEL_WORDS` and `NEW_MAP_AGREED_THEN_SHOWN`, which T80 writes. The checklist asks both.
+
+## Where the pop-up rules stand (T80, 2026-12-26)
+
+Every row of `modals.md`, its five parts and `modals-particular.md` stands under `map-data/interactive/`, by the second way "For the tasks
+that move them" gives: the document keeps the numbered rules' text, which `agent_sync.rs` and `bundle/modal.rs` copy for the checks, and the
+decision each row names holds the rule by name, with its numbers. But for these:
+
+- **The parts stay parts**, the list of them cut, with `modals-particular.md` a file of its own, since each agent carries only the parts it judges by.
+- **`page-moved.md`**: its rules were in `MODAL_ENTRY_DRIFT_CHECKED` and `RECORD_CHECKS_OWED_BY_WORDS` already; the file keeps the commands.
+- **Dead names put right**: `compound_kinds/`, `_base.py`, `interactive/conditions.py`, "the docstring", and the rollout.
+- The index `docs/guidance/maps/CLAUDE.md` is gone with its folder, its lines in `map-data/CLAUDE.md` and `docs/guidance/CLAUDE.md`.

@@ -1,6 +1,6 @@
 // A new labeled item on a drawing page owes the pop-ups that read the page a look at their Guesses tab. A moved `Drawing:` page alone owes
 // only `modal-depiction`, which judges the Depiction tab; but a figure the map draws as a guess belongs on the Guesses tab
-// (`docs/guidance/maps/modals.md`, M11), which `modal-form` judges. Without this, a new guess on a drawing page would reach no check of
+// (`map-data/interactive/modals.md`, M11), which `modal-form` judges. Without this, a new guess on a drawing page would reach no check of
 // that tab.
 //
 // An item owes where its tag is new on the page, or its label changed, to one of [`LABELS`], in a block whose words did not stand on the
@@ -22,7 +22,7 @@ use super::super::units::digest;
 use super::{followed, refs, Modal};
 
 // The labels a new or relabeled item owes on: every label but ATTESTED. A GUESS or UNRESEARCHED item is a bullet on the Guesses tab; a
-// DEVIATION is told in About and a CONVENTION on the Depiction tab (`docs/guidance/maps/modals.md`, M11 and M13). `modal-form` judges all
+// DEVIATION is told in About and a CONVENTION on the Depiction tab (`map-data/interactive/modals.md`, M11 and M13). `modal-form` judges all
 // of that, so all four owe its look.
 pub const LABELS: [&str; 4] = ["GUESS", "UNRESEARCHED", "DEVIATION", "CONVENTION"];
 

@@ -1,0 +1,2 @@
+# at 4e3b5e6151
+git log --since=2026-08-30 --diff-filter=A --format= --name-only -- 'pool/*.spec.json' 'pool/*.compound.json' | sort -u | wc -l    # 7

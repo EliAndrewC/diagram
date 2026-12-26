@@ -1,0 +1,75 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: NEW_MAP_AGREED_THEN_SHOWN.agreement_questioned -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: NEW_MAP_AGREED_THEN_SHOWN.changes_told -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: NEW_MAP_AGREED_THEN_SHOWN.ideas_offered -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: NEW_MAP_AGREED_THEN_SHOWN.talked_through -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "left out, where it departs from history? <!-- PROCESS: NEW_MAP_AGREED_THEN_SHOWN.author_looks_first -->"
+    }
+  ],
+  "named_by": [
+    "docs/process/PAGE_SEEN_AS_GM_READS_IT/refs.json",
+    "docs/process/POOL_MAPS_CHOSEN_BY_GM/refs.json",
+    "docs/process/map-work-checklist.md",
+    "map-data/buildings/checklist.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/NEW_MAP_AGREED_THEN_SHOWN/CLAUDE.md",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/NEW_MAP_AGREED_THEN_SHOWN/CLAUDE.md",
+      "name": "map-data/buildings/checklist.md"
+    },
+    {
+      "file": "docs/process/NEW_MAP_AGREED_THEN_SHOWN/ident.json",
+      "name": "docs/process/map-work-checklist.md"
+    },
+    {
+      "file": "docs/process/NEW_MAP_AGREED_THEN_SHOWN/ident.json",
+      "name": "map-data/buildings/checklist.md"
+    }
+  ],
+  "rules": [
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "NEW_MAP_AGREED_THEN_SHOWN.agreement_questioned"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "NEW_MAP_AGREED_THEN_SHOWN.author_looks_first"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "NEW_MAP_AGREED_THEN_SHOWN.changes_told"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "NEW_MAP_AGREED_THEN_SHOWN.ideas_offered"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "NEW_MAP_AGREED_THEN_SHOWN.talked_through"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "NEW_MAP_AGREED_THEN_SHOWN.talked_through"
+    }
+  ]
+}

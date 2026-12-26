@@ -47,7 +47,7 @@
       "rule": "BUILDINGS_SIZED_FROM_RECORD.own_size"
     },
     {
-      "file": "docs/records/claims-section-words.jsonl",
+      "file": ".tooling/logs/claims-section-words.jsonl",
       "rule": "BUILDINGS_SIZED_FROM_RECORD.size_rederived"
     },
     {

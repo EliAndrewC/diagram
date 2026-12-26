@@ -1,0 +1,2 @@
+- The live settlement maps whose spec declares the fall of its land: a run's `commands.txt`.
+- The bound: a hamlet whose water follows its fall declares the fall alone.

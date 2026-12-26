@@ -2,7 +2,7 @@
 
 - **Weighed**: the maps kept to each new rule, with the engine held to their old output, against leaving them as exhibits.
 - **Taken**: `never_drawn`, `converted_not_mended` and `file_read_only`. The GM decided it;
-  `docs/guidance/maps/migration-plan.md`, section 2, records it.
+  no file holds his words, and the migration plan recorded it that day (`F503/sorting/guidance-programs/migration-plan.md`, part 1, lines 53-73).
 - **Reopens**: conversion given up for a tier.
 
 ## One tree or two (2026-08-30, 161)

@@ -1,17 +1,12 @@
 {
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
-  "citations": [
-    {
-      "file": "docs/guidance/maps/CLAUDE.md",
-      "citation": "<!-- PROCESS: MAP_KINDS_NAMED_IN_WORDS.no_mode_letters, MAP_KINDS_NAMED_IN_WORDS.quotation_keeps_letters -->"
-    }
-  ],
+  "citations": [],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-146.md",
     "CLAUDE.md",
-    "docs/guidance/maps/CLAUDE.md",
     "docs/process/FOLDER_GUIDE_IS_AN_INDEX/refs.json",
-    "docs/process/HOUSE_STYLE_CORRECTED/refs.json"
+    "docs/process/HOUSE_STYLE_CORRECTED/refs.json",
+    "map-data/CLAUDE.md"
   ],
   "names": [
     {
@@ -65,11 +60,11 @@
       "rule": "MAP_KINDS_NAMED_IN_WORDS.no_mode_letters"
     },
     {
-      "file": "docs/guidance/maps/CLAUDE.md",
+      "file": "map-data/CLAUDE.md",
       "rule": "MAP_KINDS_NAMED_IN_WORDS.no_mode_letters"
     },
     {
-      "file": "docs/guidance/maps/CLAUDE.md",
+      "file": "map-data/CLAUDE.md",
       "rule": "MAP_KINDS_NAMED_IN_WORDS.quotation_keeps_letters"
     }
   ]

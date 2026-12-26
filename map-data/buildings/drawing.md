@@ -1,6 +1,6 @@
 # Drawing a building or compound plan
 
-Load this file when: you draw, change or review the plan of a manor, a magistracy, a temple, a shrine, a keep or a battlefield. Read [`usage.md`](../../docs/guidance/maps/usage.md) first for what every map shares; answer [`checklist.md`](checklist.md) before you call a sheet done.
+Load this file when: you draw, change or review the plan of a manor, a magistracy, a temple, a shrine, a keep or a battlefield. Read [`map-data/CLAUDE.md`](../CLAUDE.md), "Drawing a map", first for what every map shares; answer [`checklist.md`](checklist.md) before you call a sheet done.
 
 It gives the measures and marks. A rule about the maps that was chosen is a process decision, named here where it applies: `make process-rule RULES="<IDENT>.<rule>"` prints it with its reason. The `Research:` comments are the claims the claims tools read, and stay in their sections. The record behind them is [`research/contents.json#compounds`](../../research/contents.json#compounds): read it to change a rule or doubt one, not to follow it.
 

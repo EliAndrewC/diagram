@@ -2,7 +2,7 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [],
   "named_by": [
-    "docs/records/claims-section-words.jsonl",
+    ".tooling/logs/claims-section-words.jsonl",
     "map-data/buildings/checklist.md",
     "map-data/buildings/drawing/part-6.md",
     "map-data/buildings/programs/country-shrines/part-3.md",
@@ -36,19 +36,19 @@
   ],
   "rules": [
     {
-      "file": "docs/records/claims-section-words.jsonl",
+      "file": ".tooling/logs/claims-section-words.jsonl",
       "rule": "FIRE_TUBS_AT_ENTRANCES.against_wall"
     },
     {
-      "file": "docs/records/claims-section-words.jsonl",
+      "file": ".tooling/logs/claims-section-words.jsonl",
       "rule": "FIRE_TUBS_AT_ENTRANCES.beside_door"
     },
     {
-      "file": "docs/records/claims-section-words.jsonl",
+      "file": ".tooling/logs/claims-section-words.jsonl",
       "rule": "FIRE_TUBS_AT_ENTRANCES.none_at_kura"
     },
     {
-      "file": "docs/records/claims-section-words.jsonl",
+      "file": ".tooling/logs/claims-section-words.jsonl",
       "rule": "FIRE_TUBS_AT_ENTRANCES.outside_footprint"
     },
     {

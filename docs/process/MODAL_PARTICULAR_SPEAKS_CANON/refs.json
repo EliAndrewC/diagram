@@ -1,0 +1,47 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "map-data/interactive/modals-particular.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/MODAL_PARTICULAR_SPEAKS_CANON/criteria.md",
+      "name": ".claude/agents/modal-research.md"
+    },
+    {
+      "file": "docs/process/MODAL_PARTICULAR_SPEAKS_CANON/ident.json",
+      "name": "rust/gate/crates/registry/src/about.rs"
+    },
+    {
+      "file": "docs/process/MODAL_PARTICULAR_SPEAKS_CANON/measurements/results/2026-12-26T12-02-47Z/commands.txt",
+      "name": "map-data/interactive/assets/modals"
+    }
+  ],
+  "rules": [
+    {
+      "file": "map-data/interactive/modals-particular.md",
+      "rule": "MODAL_PARTICULAR_SPEAKS_CANON.canon_stated"
+    },
+    {
+      "file": "map-data/interactive/modals-particular.md",
+      "rule": "MODAL_PARTICULAR_SPEAKS_CANON.checked_lighter"
+    },
+    {
+      "file": "map-data/interactive/modals-particular.md",
+      "rule": "MODAL_PARTICULAR_SPEAKS_CANON.invention_bounded"
+    },
+    {
+      "file": "map-data/interactive/modals-particular.md",
+      "rule": "MODAL_PARTICULAR_SPEAKS_CANON.nothing_secret"
+    },
+    {
+      "file": "map-data/interactive/modals-particular.md",
+      "rule": "MODAL_PARTICULAR_SPEAKS_CANON.what_is_particular"
+    },
+    {
+      "file": "map-data/interactive/modals-particular.md",
+      "rule": "MODAL_PARTICULAR_SPEAKS_CANON.written_once"
+    }
+  ]
+}

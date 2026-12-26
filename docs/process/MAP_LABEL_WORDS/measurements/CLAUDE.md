@@ -1,0 +1,2 @@
+- The files of the live maps that hold the word tithe: a run's `commands.txt`.
+- The bound: it knows one false term. The two found are design notes, read by no player and not opened for this count.

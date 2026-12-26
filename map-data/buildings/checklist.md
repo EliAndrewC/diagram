@@ -1,7 +1,7 @@
 # The building sheet's checklist
 
 Load this file when: you draw a compound or building plan, before you call it done, or you review one. A settlement map follows its own
-loop: [`usage.md`](../../docs/guidance/maps/usage.md), step 5.
+questions: [`map-work-checklist.md`](../../docs/process/map-work-checklist.md), "A new map".
 
 Each question names the decision it holds; `make process-rule RULES="<IDENT>.<rule>"` prints the rule with its reason. The measures are in
 [`drawing.md`](drawing.md).
@@ -9,6 +9,7 @@ Each question names the decision it holds; `make process-rule RULES="<IDENT>.<ru
 ## Before you draw
 
 - [ ] Was the idea talked through with the GM, and its scope agreed?
+  <!-- PROCESS: NEW_MAP_AGREED_THEN_SHOWN.talked_through -->
 - [ ] Are its sizes taken from the setting's files (samurai counts, roles, footprints) and the record's bands?
   <!-- PROCESS: BUILDINGS_SIZED_FROM_RECORD.size_rederived -->
 - [ ] Where the record gives two forms, was one rolled from the seed, and is the roll in the notes? A form picked by hand is not a roll.
@@ -22,6 +23,8 @@ Each question names the decision it holds; `make process-rule RULES="<IDENT>.<ru
 ## Words and frame
 
 - [ ] Are labels in English, with Japanese kept for names? Does any kanji pass its triangle of kanji, romaji and meaning?
+  <!-- PROCESS: MAP_LABEL_WORDS.english_nouns -->
+  <!-- PROCESS: MAP_LABEL_WORDS.kanji_triangle -->
 - [ ] Does every label say what the drawing cannot, and say it truly? A gate or an entrance carries none, a road has no "to the town", and a mark that repeats is labeled once. Keep a label for what is special, a threshold-stone checkpoint and not a plain gate.
   <!-- PROCESS: SHEET_LABELS_SAY_UNSEEN.no_always_true -->
   <!-- PROCESS: SHEET_LABELS_SAY_UNSEEN.label_true -->

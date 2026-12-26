@@ -18,9 +18,9 @@
     ".claude/agents/building-review.md",
     ".claude/agents/settlement-review.md",
     ".claude/agents/size-audit.md",
+    ".tooling/logs/claims-section-words.jsonl",
     "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
-    "docs/records/claims-section-words.jsonl",
     "map-data/buildings/drawing/part-1.md",
     "rust/building_maps/src/compound/emit.rs",
     "rust/building_maps/src/compound/parts.rs",
@@ -89,7 +89,7 @@
       "rule": "MAPS_DRAWN_TRUE_SIZE.true_size"
     },
     {
-      "file": "docs/records/claims-section-words.jsonl",
+      "file": ".tooling/logs/claims-section-words.jsonl",
       "rule": "MAPS_DRAWN_TRUE_SIZE.raised_first"
     },
     {

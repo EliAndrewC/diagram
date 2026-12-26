@@ -13,8 +13,8 @@ been superseded by the fact that we now cross-reference our implementation with 
 
 ## Writing an entry
 
-What a modal says is governed by `docs/guidance/maps/modals.md`, and for a kind particular to one sheet or to the setting by
-`docs/guidance/maps/modals-particular.md`. `make record-owed` names the checks a changed modal owes.
+What a modal says is governed by `map-data/interactive/modals.md`, and for a kind particular to one sheet or to the setting by
+`map-data/interactive/modals-particular.md`. `make record-owed` names the checks a changed modal owes.
 
 ```text
 About: A hen coop sheltered a farming household's chickens at night. ...
@@ -49,4 +49,4 @@ How a hamlet's kind differs from one easily taken for it is in `../assets/siblin
 `../assets/page-text.json`.
 
 **When a research page a modal was written from changes**, the modal owes the modal checks and the push refuses until
-they are answered: [`docs/guidance/maps/modals/page-moved.md`](../../../docs/guidance/maps/modals/page-moved.md).
+they are answered: [`map-data/interactive/modals/page-moved.md`](../modals/page-moved.md).

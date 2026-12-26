@@ -1,0 +1,3 @@
+# at 4e3b5e6151
+git grep -l '^Entry:' -- map-data/interactive/assets/modals | wc -l      # 299
+git grep -l '^Drawing:' -- map-data/interactive/assets/modals | wc -l    # 295

@@ -1,8 +1,11 @@
 A map is read for sizes and distances: a reader measures a field against a house, or a walk against the scale bar. One thing
 enlarged to be seen makes every comparison with it false, and nothing on the sheet says which thing it was.
+The least width of a line and the marker are the strokes of the brush, the way a thing is told to a reader, as on a paper map: they are
+allowed because no size rests on them.
 
 - **`true_size`: the size comes from the research, so a drawn size is a claim about the past.** Legibility is not a reason to
-  change a claim. The scale is one figure for the whole map, because two scales on a sheet cannot be told apart by eye. "Small at
+  change a claim. The scale is one figure for the whole map, because two scales on a sheet cannot be told apart by eye,
+  and a round one, so that a reader can take a distance off the map. "Small at
   this scale" is an answer, not a fault: at a building map's 3 px to the foot even a 3 ft mat is 9 px.
   - A note that a thing is large on purpose, a grand hall, settles its direction and not its size: the size is still derived.
   - It covers what has a footprint. Color, and a pattern that fills an area, are not sizes and are not held by it.

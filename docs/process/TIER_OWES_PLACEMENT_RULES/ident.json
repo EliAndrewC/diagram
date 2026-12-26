@@ -1,0 +1,24 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "The generator of towns and cities guarantees what no reviewer judges any more",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the first town or city drawn by a generator"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "reviewer",
+      "what": "On a new tier, the generator carries each of the four rules",
+      "agent": "settlement-review"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the kinds of settlement above the hamlet that have a live map, counted by the command in a run's commands.txt"
+    }
+  ]
+}

@@ -101,3 +101,20 @@ Three things to know before the programs move:
 Every row of `building-programs.md` and its parts stands in `map-data/buildings/programs/magistracies.md` or `country-shrines.md`, named by
 the tier's folder so that `types.json` gives the path; the head's words on a type declared once are in `BUILDING_TYPE_DECLARED_ONCE`, and its
 list of planned types in the folder's `CLAUDE.md`. `DRAWN_AS_THE_RECORD_SUPPORTS` (H) was written here, its source being this file.
+
+## Where the usage guide and the migration plan stand (T80, 2026-12-26)
+
+Every row stands where its line says, the dead rows deleted, but for these:
+
+- **ENGINE** is `map-data/CLAUDE.md`, "Drawing a map"; **STATUS** is `pool/CONVERSION.md`, which holds the **TIERS** rows too, naming each tier's
+  feature; the nine exhibits are in `pool/legacy/CLAUDE.md`; the questions are 18 to 24 of `docs/process/map-work-checklist.md`.
+- **Written**: B, C, E, F, G, J and L, under their proposed names.
+- **Joined**: K in `MAP_RULE_KEPT_BY_ITS_PLACER.judgment_to_reviewer`, its other half being there and in `DEFECTS_FIXED_WHERE_FOUND.fixed_here`;
+  a time's parts in `GATE_TIME_ATTRIBUTED.parts_with_total`; the costs that grow in `TARGET_TIME_RATCHETED`'s reasons; the smallest thing first
+  in `ONE_MAP_PROVEN_BEFORE_MANY.one_map_first`, and work batched in `TOOL_CALLS_BATCHED`, both there already.
+- **No research page was edited.** 0001 and 0054 have the scales, their reasons and the river along a range already. The notice board's 11 px,
+  meant for 0190, is in `pool/CONVERSION.md`: no engine draws it, and the page says that a larger marker stands there.
+- **For T32's list**: the rule on forms known only from modern times is `PREMODERN_FORMS_ONLY`'s, S1900's to write; `pool/CONVERSION.md` keeps the
+  warning and names its feature, 280.
+- **Words given to the GM**: the two of 2026-08-15 are in `rulings-2026-08-15.md`. For the others no record was found; a decision that rests on
+  one says so.

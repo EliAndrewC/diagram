@@ -3,32 +3,50 @@
   "citations": [
     {
       "file": ".claude/agents/modal-depiction.md",
-      "citation": "<!-- PROCESS: MODAL_ONE_FOR_EVERY_MAP.true_everywhere -->"
+      "citation": "<!-- PROCESS: MODAL_ONE_FOR_EVERY_MAP.condition_carried -->"
+    },
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "citation": "<!-- PROCESS: MODAL_ONE_FOR_EVERY_MAP.true_everywhere, MODAL_ONE_FOR_EVERY_MAP.varies_on_title_card -->"
+    },
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "citation": "<!-- PROCESS: MODAL_ONE_FOR_EVERY_MAP.varies_on_title_card -->"
     },
     {
       "file": ".claude/agents/modal-form.md",
-      "citation": "<!-- PROCESS: MODAL_ONE_FOR_EVERY_MAP.true_everywhere -->"
+      "citation": "<!-- PROCESS: MODAL_ONE_FOR_EVERY_MAP.condition_carried -->"
+    },
+    {
+      "file": ".claude/agents/modal-form.md",
+      "citation": "<!-- PROCESS: MODAL_ONE_FOR_EVERY_MAP.true_everywhere, MODAL_ONE_FOR_EVERY_MAP.varies_on_title_card -->"
     },
     {
       "file": ".claude/agents/modal-research.md",
-      "citation": "<!-- PROCESS: MODAL_ONE_FOR_EVERY_MAP.true_everywhere -->"
+      "citation": "<!-- PROCESS: MODAL_ONE_FOR_EVERY_MAP.condition_carried -->"
     },
     {
-      "file": "docs/guidance/maps/modals.md",
-      "citation": "<!-- PROCESS: MODAL_ONE_FOR_EVERY_MAP.true_everywhere -->"
+      "file": ".claude/agents/modal-research.md",
+      "citation": "<!-- PROCESS: MODAL_ONE_FOR_EVERY_MAP.true_everywhere, MODAL_ONE_FOR_EVERY_MAP.varies_on_title_card -->"
     }
   ],
   "named_by": [
     ".claude/agents/modal-depiction.md",
     ".claude/agents/modal-form.md",
     ".claude/agents/modal-research.md",
-    "docs/guidance/maps/modals.md",
+    "map-data/interactive/modals.md",
+    "map-data/interactive/modals/depiction.md",
+    "map-data/interactive/modals/older-maps.md",
     "map-data/interactive/page-drawing.md"
   ],
   "names": [
     {
       "file": "docs/process/MODAL_ONE_FOR_EVERY_MAP/criteria.md",
       "name": ".claude/agents/modal-depiction.md"
+    },
+    {
+      "file": "docs/process/MODAL_ONE_FOR_EVERY_MAP/history.md",
+      "name": "503 T80"
     },
     {
       "file": "docs/process/MODAL_ONE_FOR_EVERY_MAP/ident.json",
@@ -42,19 +60,59 @@
   "rules": [
     {
       "file": ".claude/agents/modal-depiction.md",
+      "rule": "MODAL_ONE_FOR_EVERY_MAP.condition_carried"
+    },
+    {
+      "file": ".claude/agents/modal-depiction.md",
       "rule": "MODAL_ONE_FOR_EVERY_MAP.true_everywhere"
+    },
+    {
+      "file": ".claude/agents/modal-depiction.md",
+      "rule": "MODAL_ONE_FOR_EVERY_MAP.varies_on_title_card"
+    },
+    {
+      "file": ".claude/agents/modal-form.md",
+      "rule": "MODAL_ONE_FOR_EVERY_MAP.condition_carried"
     },
     {
       "file": ".claude/agents/modal-form.md",
       "rule": "MODAL_ONE_FOR_EVERY_MAP.true_everywhere"
     },
     {
+      "file": ".claude/agents/modal-form.md",
+      "rule": "MODAL_ONE_FOR_EVERY_MAP.varies_on_title_card"
+    },
+    {
+      "file": ".claude/agents/modal-research.md",
+      "rule": "MODAL_ONE_FOR_EVERY_MAP.condition_carried"
+    },
+    {
       "file": ".claude/agents/modal-research.md",
       "rule": "MODAL_ONE_FOR_EVERY_MAP.true_everywhere"
     },
     {
-      "file": "docs/guidance/maps/modals.md",
+      "file": ".claude/agents/modal-research.md",
+      "rule": "MODAL_ONE_FOR_EVERY_MAP.varies_on_title_card"
+    },
+    {
+      "file": "map-data/interactive/modals.md",
+      "rule": "MODAL_ONE_FOR_EVERY_MAP.condition_carried"
+    },
+    {
+      "file": "map-data/interactive/modals.md",
       "rule": "MODAL_ONE_FOR_EVERY_MAP.true_everywhere"
+    },
+    {
+      "file": "map-data/interactive/modals.md",
+      "rule": "MODAL_ONE_FOR_EVERY_MAP.varies_on_title_card"
+    },
+    {
+      "file": "map-data/interactive/modals/depiction.md",
+      "rule": "MODAL_ONE_FOR_EVERY_MAP.varies_on_title_card"
+    },
+    {
+      "file": "map-data/interactive/modals/older-maps.md",
+      "rule": "MODAL_ONE_FOR_EVERY_MAP.older_maps_unnamed"
     },
     {
       "file": "map-data/interactive/page-drawing.md",

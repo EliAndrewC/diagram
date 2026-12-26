@@ -2,23 +2,15 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/guidance/maps/usage/part-2.md",
-      "citation": "<!-- PROCESS: RENDERS_DERIVED_NOT_TRACKED.hand_sheet_tracked -->"
-    },
-    {
-      "file": "docs/guidance/maps/usage/part-2.md",
-      "citation": "<!-- PROCESS: RENDERS_DERIVED_NOT_TRACKED.render_untracked -->"
-    },
-    {
       "file": "scripts/make/maps.mk",
       "citation": "# PROCESS: RENDERS_DERIVED_NOT_TRACKED.redrawn_on_need"
     }
   ],
   "named_by": [
     ".gitignore",
-    "docs/guidance/maps/usage/part-2.md",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/history.md",
     "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/refs.json",
+    "pool/CLAUDE.md",
     "scripts/make/maps.mk"
   ],
   "names": [
@@ -37,11 +29,11 @@
       "rule": "RENDERS_DERIVED_NOT_TRACKED.render_untracked"
     },
     {
-      "file": "docs/guidance/maps/usage/part-2.md",
+      "file": "pool/CLAUDE.md",
       "rule": "RENDERS_DERIVED_NOT_TRACKED.hand_sheet_tracked"
     },
     {
-      "file": "docs/guidance/maps/usage/part-2.md",
+      "file": "pool/CLAUDE.md",
       "rule": "RENDERS_DERIVED_NOT_TRACKED.render_untracked"
     },
     {

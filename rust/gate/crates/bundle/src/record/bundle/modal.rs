@@ -35,9 +35,9 @@ use crate::Reply;
 
 const QUESTIONS: &str = "research/questions";
 const VARIANTS: &str = "research/assets/glossary-variants.txt";
-const STANDARD: &str = "docs/guidance/maps/modals.md";
-const PARTICULAR: &str = "docs/guidance/maps/modals-particular.md";
-// Record talk and labels of certainty, barred from the About tab (`docs/guidance/maps/modals.md` M11, M13, M16).
+const STANDARD: &str = "map-data/interactive/modals.md";
+const PARTICULAR: &str = "map-data/interactive/modals-particular.md";
+// Record talk and labels of certainty, barred from the About tab (`map-data/interactive/modals.md` M11, M13, M16).
 const BARRED: [&str; 10] = [
     r"\bthis project\b",
     r"\bthe record\b",
@@ -68,7 +68,7 @@ static SENTENCE: LazyLock<Regex> = LazyLock::new(|| pyre(r"[.!?](\s|$)"));
 static BARRED_RE: LazyLock<Vec<Regex>> =
     LazyLock::new(|| BARRED.iter().map(|p| pyre(&format!("(?i){p}"))).collect());
 
-// The About tab's word band, per form (`docs/guidance/maps/modals.md` M3, `docs/guidance/maps/modals-particular.md` P3).
+// The About tab's word band, per form (`map-data/interactive/modals.md` M3, `map-data/interactive/modals-particular.md` P3).
 fn band(form: &str) -> (usize, usize) {
     if form == "particular" {
         (80, 400)

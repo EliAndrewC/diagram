@@ -1,0 +1,2 @@
+# at 4e3b5e6151
+git grep -lE '"(x|y|at|pos)"' -- 'pool/hamlets/*.spec.json' | wc -l    # 0

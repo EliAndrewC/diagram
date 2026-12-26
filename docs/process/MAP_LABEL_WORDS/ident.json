@@ -1,0 +1,27 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A map's words are English for common things and Japanese for names, and each says what is true",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a label found to tell a reader something false, or kanji that fails the triangle"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "checklist",
+      "what": "question 20 of docs/process/map-work-checklist.md"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the files of the live maps that hold the word tithe, counted by the command in a run's commands.txt"
+    }
+  ]
+}

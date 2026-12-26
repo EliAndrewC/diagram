@@ -64,7 +64,7 @@ fn the_dump_reads_both_registries_and_each_map_s_knobs() {
         a["hamlet"]["alder"]["labels"][0],
         "(only where form is row)"
     );
-    assert_eq!(a["hamlet"]["garden"]["error"], "ValueError: Garden: [nope=...] names no registered knob - one of ['form'] (docs/guidance/maps/modals.md M22)");
+    assert_eq!(a["hamlet"]["garden"]["error"], "ValueError: Garden: [nope=...] names no registered knob - one of ['form'] (map-data/interactive/modals.md M22)");
     assert_eq!(
         (
             a["hamlet"]["byre"]["about"][0].as_str(),

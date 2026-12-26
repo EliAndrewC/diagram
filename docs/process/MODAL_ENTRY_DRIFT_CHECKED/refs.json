@@ -18,34 +18,6 @@
       "citation": "<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.new_label_owes_form -->"
     },
     {
-      "file": "docs/guidance/maps/modals/page-moved.md",
-      "citation": "<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.about_form_checks -->"
-    },
-    {
-      "file": "docs/guidance/maps/modals/page-moved.md",
-      "citation": "<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.entry_resolves -->"
-    },
-    {
-      "file": "docs/guidance/maps/modals/page-moved.md",
-      "citation": "<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.new_label_owes_form -->"
-    },
-    {
-      "file": "docs/guidance/maps/modals/page-moved.md",
-      "citation": "<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.other_checks_no_answer -->"
-    },
-    {
-      "file": "docs/guidance/maps/modals/page-moved.md",
-      "citation": "<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.push_refuses -->"
-    },
-    {
-      "file": "docs/guidance/maps/modals/page-moved.md",
-      "citation": "<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.reason_covers_sweep -->"
-    },
-    {
-      "file": "docs/guidance/maps/modals/page-moved.md",
-      "citation": "<!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.silence_declared -->"
-    },
-    {
       "file": "rust/gate/crates/bundle/src/record/bundle/modal.rs",
       "citation": "// PROCESS: MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged"
     },
@@ -120,7 +92,6 @@
     ".claude/agents/modal-triage.md",
     ".tooling/logs/review-ledger/2026-12-115.md",
     ".tooling/logs/review-ledger/2026-12-147.md",
-    "docs/guidance/maps/modals/page-moved.md",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/MAP_DECISIONS_MARKED_APART/measurements/results/2026-12-25T07-29-31Z/counts.tsv",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
@@ -141,6 +112,7 @@
     "docs/records/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/count.py",
     "docs/records/measurements/2026-12-25/standalone-s1719-escape-triggers/counts.txt",
+    "map-data/interactive/modals/page-moved.md",
     "research/editing-the-record.md",
     "research/record-checks.md",
     "rust/gate/crates/bundle/src/record/bundle/modal.rs",
@@ -318,34 +290,6 @@
       "rule": "MODAL_ENTRY_DRIFT_CHECKED.new_label_owes_form"
     },
     {
-      "file": "docs/guidance/maps/modals/page-moved.md",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.about_form_checks"
-    },
-    {
-      "file": "docs/guidance/maps/modals/page-moved.md",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.entry_resolves"
-    },
-    {
-      "file": "docs/guidance/maps/modals/page-moved.md",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.new_label_owes_form"
-    },
-    {
-      "file": "docs/guidance/maps/modals/page-moved.md",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.other_checks_no_answer"
-    },
-    {
-      "file": "docs/guidance/maps/modals/page-moved.md",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.push_refuses"
-    },
-    {
-      "file": "docs/guidance/maps/modals/page-moved.md",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.reason_covers_sweep"
-    },
-    {
-      "file": "docs/guidance/maps/modals/page-moved.md",
-      "rule": "MODAL_ENTRY_DRIFT_CHECKED.silence_declared"
-    },
-    {
       "file": "docs/process/claims-index.json",
       "rule": "MODAL_ENTRY_DRIFT_CHECKED.about_form_checks"
     },
@@ -388,6 +332,34 @@
     {
       "file": "docs/records/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
       "rule": "MODAL_ENTRY_DRIFT_CHECKED.push_refuses"
+    },
+    {
+      "file": "map-data/interactive/modals/page-moved.md",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.about_form_checks"
+    },
+    {
+      "file": "map-data/interactive/modals/page-moved.md",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.entry_resolves"
+    },
+    {
+      "file": "map-data/interactive/modals/page-moved.md",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.new_label_owes_form"
+    },
+    {
+      "file": "map-data/interactive/modals/page-moved.md",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.other_checks_no_answer"
+    },
+    {
+      "file": "map-data/interactive/modals/page-moved.md",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.push_refuses"
+    },
+    {
+      "file": "map-data/interactive/modals/page-moved.md",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.reason_covers_sweep"
+    },
+    {
+      "file": "map-data/interactive/modals/page-moved.md",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.silence_declared"
     },
     {
       "file": "research/editing-the-record.md",

@@ -20,6 +20,8 @@
   ],
   "named_by": [
     ".tooling/templates/plan-template.md",
+    "docs/process/GENERATOR_PROVEN_ON_UNSEEN_SEEDS/history.md",
+    "docs/process/GENERATOR_PROVEN_ON_UNSEEN_SEEDS/refs.json",
     "docs/process/efficiency-tooling.md",
     "docs/process/map-work-checklist.md",
     "map-data/CLAUDE.md",
@@ -65,6 +67,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/GENERATOR_PROVEN_ON_UNSEEN_SEEDS/history.md",
+      "rule": "ONE_MAP_PROVEN_BEFORE_MANY.tier_before_done"
+    },
     {
       "file": "docs/process/map-work-checklist.md",
       "rule": "ONE_MAP_PROVEN_BEFORE_MANY.baseline_first"
