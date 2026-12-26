@@ -172,3 +172,9 @@
   stage into it; every scratch file moved there, since small ones do not fill a disk and a landing sweeps them in `/tmp`; a guard that
   measures what is written to `/tmp`, since the size is not known when the command starts. The check bundles and the search passes are S1208's.
 - **Reopens**: a builder's scratch of 1 GB or more found in `/tmp`, or `l7r-tmp-kept/builders/` holding 20 GB or more (a GUESS).
+
+## The drop's reason held to the floor of every escape (2026-12-26, S29)
+
+- **Weighed**: `paperwork_own_tree`'s own floor of two words, a GUESS, against `GUARD_ESCAPE_STATES_REASON.reason_floor`.
+- **Taken**: `reason_floor`: the drop loses unfiled work, and no source gives a basis for asking less.
+- **Reopens**: a true reason to drop a tree refused for want of eight characters, once.

@@ -12,5 +12,6 @@ beyond what each one's change needed, by the logs they left. It builds nothing. 
 | `pace/crates.rs` | which crate a file is in, and which crates stand on which |
 | `pace/lines.rs` | the build lines of the event logs |
 | `pace/turns.rs` | the session's turns an hour, right and needless |
+| `pace/mends.rs` | whether a closed speed task lowered the figure it named, and when that is judged |
 | `pace/page.rs` | the page that the look's reader judges by |
 | `pace/answers.rs` | the reader's answers taken, and a figure without one filed |

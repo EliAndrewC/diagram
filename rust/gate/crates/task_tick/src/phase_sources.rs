@@ -173,8 +173,8 @@ fn allow(root: &Path, cwd: &Path, file: &str, why: &str, now: u64) -> Raise<(i32
             "phase-read: no phase task is started - nothing is held\n".to_owned(),
         ));
     }
-    if split(why).len() < 2 {
-        return Ok((2, String::new(), "phase-read: WHY=\"<two words or more>\" is required - the reason is what the log keeps\n".to_owned()));
+    if !l7r_base::escape::enough(why.trim()) {
+        return Ok((2, String::new(), "phase-read: WHY=\"<two words and eight characters or more>\" is required - the reason is what the log keeps\n".to_owned()));
     }
     let mut state: Value =
         serde_json::from_str(&read_strict(&path)?).map_err(|e| format!("JSONDecodeError: {e}"))?;

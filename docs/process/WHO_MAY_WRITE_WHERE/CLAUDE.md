@@ -22,7 +22,7 @@ reset shell needs:
 - `paperwork_own_tree`: an agent that only writes documents (a `spec-cycle` and its `spec-amend`, a `verdict-apply`, a close-out)
   commits in a tree made off `staging`'s tip for that one dispatch, and files from it by `make file-staged`. Once it has reported,
   `make paperwork-tree-drop` removes the tree, refused while it holds work `staging` lacks: file that first, or
-  `REASON="<two words or more>"` (a GUESS) drops it anyway; one word is read as no reason, and the refusal stands.
+  `REASON="<why>"`, a reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks, drops it anyway; with less the refusal stands.
 
 **Escapes**, a reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks (less is refused), recorded
 (`make guard-log GUARD=builder-confine` or `GUARD=spec-commit`):

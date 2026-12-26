@@ -76,12 +76,12 @@ fn a_title_alone_is_told_every_field_it_lacks_and_files_once_they_are_given() {
     let homes = "make task-add F='<feature, or standalone>' KIND='<";
     assert!(line.starts_with(homes), "{line}");
     let places = ASKED.iter().filter(|p| line.contains(*p)).count();
-    assert_eq!((places, line.matches("='<").count()), (9, 10), "{line}");
+    assert_eq!((places, line.matches("='<").count()), (9, 11), "{line}");
     assert!(line.ends_with(" TITLE='mend a hook that costs 5 minutes'"));
     let all = "task-add: refused, nothing written - all of these:\n- it names no feature: ";
     assert!(said.stderr.starts_with(all), "{}", said.stderr);
     assert!(said.stderr.contains(HOOK_SORTS), "{}", said.stderr);
-    // the ten places are told by eight refusals: a type with its sort, and the code with its minutes
+    // the eleven places are told by eight refusals: a type with its sort, the code with its minutes, and a speed-up with its figure
     assert_eq!(said.stderr.matches("\n- ").count(), 8, "{}", said.stderr);
     assert_eq!(changed(&root), before);
     // any one left out is the one that is asked for
@@ -89,7 +89,8 @@ fn a_title_alone_is_told_every_field_it_lacks_and_files_once_they_are_given() {
         let rest: Vec<_> = ANSWERS.iter().copied().filter(|(v, _)| v != var).collect();
         let said = by_hand(&root, &["standalone"], title, &rest);
         let line = last(&said);
-        assert_eq!(line.matches("='<").count(), 1, "{var}: {}", said.stderr);
+        let asked = 1 + usize::from(*var == "TASK_SPEEDUP");
+        assert_eq!(line.matches("='<").count(), asked, "{var}: {line}");
         assert!(line.contains(ASKED[at]), "{line}");
     }
     let filed = by_hand(&root, &["standalone"], title, &ANSWERS);

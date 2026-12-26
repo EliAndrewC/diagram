@@ -49,3 +49,9 @@
   - `measurements/results/2026-12-24T14-00-02Z/` - 77 hours ruled from 2026-10-13 to 2026-10-21, 5 of them `change-route`, and none
     since the switch went off; 2 dispatches or gates refused on 2026-12-08, the day the switch's file was moved.
 - **Reopens**: a checkpoint rule found in the code that this card does not hold.
+
+## The switch's reason held to the floor of every escape (2026-12-26, S29)
+
+- **Weighed**: `switch_suspends`'s own floor of two words, against `GUARD_ESCAPE_STATES_REASON.reason_floor`.
+- **Taken**: `reason_floor`: the switch lifts every rule here for every session, and no source gives a basis for asking less.
+- **Reopens**: a true reason to throw the switch refused for want of eight characters, once.

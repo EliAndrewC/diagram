@@ -16,6 +16,6 @@ an unresearched number, whether a step or a guard is worth a fix, and what the G
 - `ruling_restarts_hour`: the recorded ruling closes the checkpoint, and the next hour counts from when it was opened.
 - `switch_suspends`: while `docs/settings/step-back.json` reads `off`, as it has since 2026-10-21, no rule above holds anything, and
   review units come due as their own decisions say. `make step-back-on REASON="<why>"` resumes it, `make step-back-off REASON=`
-  suspends it, a reason of two words or more kept with who and when.
+  suspends it, a reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks kept with who and when.
 
 No escape: only the switch lifts it, for every session at once.

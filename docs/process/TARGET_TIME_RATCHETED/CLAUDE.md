@@ -22,6 +22,7 @@ A make target that gets slower fails at its ceiling, and its baseline moves only
   judged; `test-full` is not armed.
 - `finished_tasks_looked_at`: every four hours the lane's runner holds what the tasks finished since the last look took against what each
   one's change needed, by the logs they left, building nothing. The limits, `docs/settings/pace.json`, come from what the work should take. A
-  figure past its limit goes to one reader, whose answer is a note in an open task, a new task put first, or a landing taken out by one.
+  figure past its limit goes to one reader, whose answer is a note in an open task, a new task put first, or a landing taken out by one. A Speed-up names the figure it is to lower as
+  it is filed (`FIGURE=`, or `none:` and why); a day of looks after it closed, that reader is told where the figure has not fallen, and files it anew.
 - `turns_counted_in_two`: in that look the session's needless wakes and its right ones are counted apart and held to one limit together,
   2 an hour. A right wake is mended in the fault behind it, never by holding it back, and the limit goes down and never up.

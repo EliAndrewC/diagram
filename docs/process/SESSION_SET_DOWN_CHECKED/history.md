@@ -124,3 +124,9 @@
 - **Rejected**: an ident of its own, since a decision here fits. The refusal to start a parked stage's task is another concern, and
   no part of this check.
 - **Reopens**: the GM resumes the parked stages, or `rust/parked/src/` is emptied.
+
+## The set-down's reason held to the floor of every escape (2026-12-26, S29)
+
+- **Weighed**: `open_work_told`'s own floor of two words, against `GUARD_ESCAPE_STATES_REASON.reason_floor`.
+- **Taken**: `reason_floor`: a set-down quiets the check, as an escape does, and no source gives a basis for asking less.
+- **Reopens**: a true reason to set work down refused for want of eight characters, once.

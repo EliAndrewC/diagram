@@ -173,7 +173,7 @@ fn nothing_is_written_until_it_is_told_and_each_answer_is_counted() {
     let title = title.as_str();
     let before = changed(&root);
     let yes =
-        "does it make something faster or cheaper? Yes: TYPE=\"Lane, Speed-up\". No: SPEEDUP=no:";
+        "does it make something faster or cheaper? Yes: TYPE=\"Lane, Speed-up\" and FIGURE=. No: SPEEDUP=no:";
     refused(&root, &[], title, &lane, yes);
     assert_eq!(changed(&root), before);
     assert_eq!(counted(title), ["speed-up:asked"]);

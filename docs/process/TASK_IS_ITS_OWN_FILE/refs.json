@@ -22,6 +22,10 @@
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.labels_looked_at"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/mends.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.header_fields_read"
+    },
+    {
       "file": "rust/gate/crates/task_add/src/task_add/asks.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.refused_in_one"
     },
@@ -127,6 +131,7 @@
     "rust/gate/crates/measure_where/src/measure/filing_labels.rs",
     "rust/gate/crates/measure_where/src/measure/filing_labels/tests.rs",
     "rust/gate/crates/measure_where/src/measure/filing_look.rs",
+    "rust/gate/crates/pace/src/pace/mends.rs",
     "rust/gate/crates/task_add/src/task_add/asks.rs",
     "rust/gate/crates/task_add/src/task_add/compiler.rs",
     "rust/gate/crates/task_add/src/task_add/own_file.rs",
@@ -1673,6 +1678,10 @@
     {
       "file": "rust/gate/crates/measure_where/src/measure/filing_look.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.labels_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/mends.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.header_fields_read"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/asks.rs",

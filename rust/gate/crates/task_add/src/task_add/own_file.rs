@@ -7,7 +7,7 @@
 // and `FILES=` are `type`, `waits-on` and `touches`; a feature's title may give its waits as a line does, `(waits: T07 lands)`, which goes
 // to `waits-on`; the research line is `research`. From the features' new layout on a filing must give its
 // type, in `TYPE=` or in the SECTION= file's header ([`typed`]), and the questions of its types go after its text
-// ([`super::questions`]), a tooling task's block on the rule it serves after them ([`super::change`]), once one whose words speak of time, memory or tokens has said whether it is there to save them ([`speed_up`]). What a line's plan section would hold is the text under the header, with `{T}` for the id as a plan section writes it, `T06`: every reader of a section knows its headings by that bare
+// ([`super::questions`]), a tooling task's block on the rule it serves after them ([`super::change`]), once one whose words speak of time, memory or tokens has said whether it is there to save them ([`speed_up`]) and a speed-up has named the figure it is to lower ([`super::figure`]). What a line's plan section would hold is the text under the header, with `{T}` for the id as a plan section writes it, `T06`: every reader of a section knows its headings by that bare
 // id (`plan_text::leading_tasks`), so one opening `F498.T06` would be in no task's section (T34). A SECTION= file may open with a header of
 // its own, whose fields are added, `{T}` there the whole id.
 //
@@ -26,6 +26,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_plan::plan::questions::{FIELD, MEASUREMENT};
 use l7r_gate_plan::plan::rule;
+use l7r_lane_facts::figure::FIELD as FIGURE;
 use l7r_records::features::archive::tasks_parts;
 use l7r_records::features::lookup::{self, Kind};
 use l7r_records::features::open_work::RESEARCH;
@@ -238,7 +239,7 @@ fn composed(said: &Said, (own, id): (&str, &str), env: Env) -> Result<(String, S
     }
     fields.extend(&drafted);
     let mut warned = said.warned.clone();
-    let ours = |key: &str| key == rule::FIELD || key == rule::CONFIRMED;
+    let ours = |key: &str| [rule::FIELD, rule::CONFIRMED, FIGURE].contains(&key);
     for (key, _) in drafted.iter().filter(|(key, _)| !ours(key)) {
         if let Some(like) = task_file::misspelled(key, &known()) {
             let _ = writeln!(warned, "task-add: no tool reads the field `{key}` of SECTION={}: `{like}` misspelled? Filed as written, and ignored", said.section);
@@ -372,7 +373,7 @@ fn types_of(
     let said = [&speed_up::SPEED_UP, &speed_up::TOKENS].map(|ask| {
         let said = speed_up::asked(ask, (line, title), &types, env, need);
         let said = said.map_err(|why| refusal(&why));
-        asks.or(said, &[ask.field], || speed_up::Answer::NotAsked)
+        asks.or(said, &[ask.field, "FIGURE"], || speed_up::Answer::NotAsked)
     });
     let mut asked = super::questions::Asked::default();
     // a refused type has told of its sorts, and of no subject
@@ -474,6 +475,10 @@ pub(super) fn cli(
     let named = super::rule::asked(&root, &line, drafted.map(|(_, v)| *v), asks.who());
     let named = named.map_err(|why| refusal(&why));
     let named = asks.or(named, &["RULE"], super::rule::Asked::default);
+    let drafted = header.iter().find(|(k, _)| *k == FIGURE).map(|(_, v)| *v);
+    let figure = super::figure::asked(&root, &types, drafted, asks.who());
+    let figure = figure.map_err(|why| refusal(&why));
+    let figure = asks.or(figure, &["FIGURE"], String::new);
     let change = super::change::block(&root, &line, &text).map_err(|why| refusal(&why))?;
     asks.end()?;
     text += &asked.blocks;
@@ -483,6 +488,9 @@ pub(super) fn cli(
     }
     if !named.field.is_empty() {
         tags.push((rule::FIELD.to_owned(), named.field));
+    }
+    if !figure.is_empty() {
+        tags.push((FIGURE.to_owned(), figure));
     }
     // a filer who has said that it is no speed-up, or saves no tokens, is not told that it looks like one
     let mut settled = types.clone();

@@ -66,16 +66,16 @@ pub fn suspended(root: &Path) -> Map<String, Value> {
     }
 }
 
-// Set the switch: `off` suspends the step-back, `on` resumes it; a reason of two words or more, who and when kept.
+// Set the switch: `off` suspends the step-back, `on` resumes it; a reason that clears the floor (`escape::enough`), who and when kept.
 fn throw(
     root: &Path,
     (state, why): (&str, &str),
     at: f64,
     by: &Readings,
 ) -> Result<Map<String, Value>, String> {
-    if !matches!(state, "on" | "off") || why.split_whitespace().count() < 2 {
+    if !matches!(state, "on" | "off") || !l7r_base::escape::enough(why.trim()) {
         return Err(
-            "make step-back-off|step-back-on REASON=\"<why, two words or more>\"".to_owned(),
+            "make step-back-off|step-back-on REASON=\"<why, two words and eight characters or more>\"".to_owned(),
         );
     }
     let named = (by.user)();

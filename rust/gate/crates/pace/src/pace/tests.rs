@@ -378,6 +378,143 @@ fn the_answers_are_kept_and_a_figure_without_one_is_filed() {
     assert!(is_id("S1") && !is_id("S") && !is_id("T1") && !is_id("F1.S2"));
 }
 
+// A world whose tasks S20 to S25 are closed or withdrawn, and the looks of three hours a day after another, each with a task of `turns` turns.
+fn closed_tasks(w: &World) {
+    let closed = "specs/closed/standalone-tasks";
+    let own = |id: &str, more: &str| format!("---\nid: {id}\n{more}\n---\n\ntext\n");
+    for (id, more) in [
+        ("S20", "figure: turns"),
+        ("S21", "figure: turns-an-hour"),
+        ("S22", "figure: none: no figure counts it"),
+        (
+            "S23",
+            "figure: turns\nverify: DONE. Withdrawn 2026-12-20: not needed",
+        ),
+        ("S24", "figure: wait-s"),
+        ("S26", "figure: gone-s"),
+    ] {
+        w.file(&format!("{closed}/{id}.md"), &own(id, more));
+    }
+    let long = format!("{}figure: turns\n", "a line\n".repeat(50));
+    w.file(&format!("{closed}/S25.md"), &own("S25", &long));
+    w.file("specs/closed/features/1-a/spec.md", "figure: turns\n");
+    // a feature's own, closed while the feature is open, and one still open
+    let feature = "specs/open/features/529-x/tasks";
+    w.file(
+        &format!("{feature}/closed/F529.T02.md"),
+        &own("F529.T02", "figure: turns"),
+    );
+    w.file(
+        &format!("{feature}/F529.T03.md"),
+        &own("F529.T03", "figure: turns"),
+    );
+    w.commit("closed");
+}
+
+// Catches a speed task that lowered nothing passed over where its figure is within its limit, one that did lower it named, one judged before its looks
+// are up or a second time, and one withdrawn, open or with no figure judged at all.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_closed_speed_task_is_judged_once_a_day_after() {
+    let w = World::new("pace-mends");
+    let mut hour = 0;
+    let mut look = |turns: Option<u32>, rate: &str| {
+        w.says(&format!("NUMBER {rate} WORK 3"));
+        let at = |h: u32| format!("2026-12-{:02}T{:02}:00:00Z", 1 + h / 24, h % 24);
+        if let Some(turns) = turns {
+            w.finished(
+                "standalone",
+                &format!("S{}", 100 + hour),
+                &at(hour + 1),
+                turns,
+            );
+        }
+        hour += 4;
+        w.look(&at(hour))
+    };
+    // with nothing closed there is nothing to judge
+    assert!(look(Some(20), "1.0")["closed"].is_null());
+    closed_tasks(&w);
+    let first = look(Some(20), "1.0");
+    let seen = json!({"S20": "turns", "S21": "turns-an-hour", "S24": "wait-s", "S26": "gone-s", "F529.T02": "turns"});
+    assert_eq!(first["closed"], seen);
+    // one whose figure there is no more is named at once, and a reader started on a look with nothing past a limit
+    assert_eq!(first["past"], json!({"S26": 0}));
+    let page = w.page(first["utc"].as_str().unwrap());
+    assert!(page.contains("## S26\n\nS26 was to lower gone-s and is closed, and no look can say"));
+    // the turns of a task stay, those an hour fall, and a look that finished nothing judges none by a task's figure
+    for _ in 0..5 {
+        let row = look(Some(20), "0.5");
+        assert!(row["closed"].is_null() && row["past"] == json!({}));
+    }
+    // the hour's has its six looks with that one, and fell, which is no news
+    let quiet = look(None, "0.5");
+    assert!(quiet["mends"].is_null() && quiet["judged"] == json!({"S21": true}));
+    let named = look(Some(19), "0.5");
+    let mend = |is: f64| json!({"figure": "turns", "before": 20.0, "after": is});
+    let is = 119.0 / 6.0;
+    assert_eq!(
+        named["mends"],
+        json!({"S20": mend(is), "F529.T02": mend(is)})
+    );
+    assert_eq!(named["past"], json!({"S20": 0, "F529.T02": 0}));
+    let page = w.page(named["utc"].as_str().unwrap());
+    let part = "## S20\n\nS20 was to lower turns and is closed, and the figure has not fallen: 20.0 a task up to its landing, 19.8 over the 6 looks after.";
+    let both = page.contains(part) && page.contains("## F529.T02");
+    assert!(both, "{page}");
+    assert!(line(&named).contains("  S20 was to lower turns"));
+    assert!(look(Some(20), "0.5")["mends"].is_null());
+    // nothing ever waited, so one that was to lower the wait is named after a week and not before
+    let mut later = (0..).map(|_| look(None, "0.5")).take(40);
+    let named = later.find(|r| !r["mends"].is_null()).unwrap();
+    assert_eq!(named["mends"]["S24"]["after"], Value::Null);
+}
+
+// Catches a task judged by the hour shown as one judged by the task, and one whose figure no look before it had taken for a mend that worked.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_figure_that_no_look_had_before_is_named_and_an_hour_s_is_said_so() {
+    let row =
+        |is: Value| json!({"mends": {"S1": {"figure": turns::NAME, "before": is, "after": 2.0}}});
+    let said = |v: Value| super::mends::said(&row(v), "S1");
+    assert!(said(json!(3.0)).contains("3.0 an hour up to its landing"));
+    assert!(said(Value::Null).contains("none an hour up to its landing"));
+    assert_eq!(super::mends::said(&row(Value::Null), "S2"), "");
+}
+
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_task_with_no_answer_is_filed_and_one_answered_is_kept() {
+    let w = World::new("pace-mends-answers");
+    let mend = json!({"figure": "turns", "before": 20.0, "after": 21.0});
+    let row = json!({"utc": T0, "past": {"S20": 0, "F529.T02": 0}, "mends": {"S20": mend, "F529.T02": mend}});
+    keep(&w.place.common, &row).unwrap();
+    let log = w.t.path().join("reader.log");
+    std::fs::write(&log, "F529.T02: TASK S30 filed anew\n").unwrap();
+    let (said, code) = w.cli(&["answered", T0, log.to_str().unwrap()]);
+    let kept = said.contains("F529.T02: TASK S30 filed anew");
+    assert!(code == 0 && kept, "{said}");
+    let filed = watch_filing::waiting(&w.place.common);
+    assert_eq!(filed.len(), 1);
+    assert!(filed[0]
+        .title
+        .starts_with("S20 was to lower turns and is closed"));
+    assert_eq!(
+        filed[0].mark,
+        "the look at finished tasks, S20 and what it was to lower"
+    );
+}
+
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_look_with_no_develop_to_read_says_so() {
+    let w = World::new("pace-mends-git");
+    let mut row = json!({});
+    let none = w.t.path().join("none");
+    let why = super::mends::judge(&none, &mut row, &[], &[]).unwrap_err();
+    assert!(why.starts_with("git grep: "), "{why}");
+}
+
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
 #[test]
 fn a_chance_says_why() {

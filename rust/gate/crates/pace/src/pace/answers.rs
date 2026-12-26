@@ -1,5 +1,5 @@
 // WHAT A LOOK'S READER ANSWERED, taken from its last message by `make pace-answered`: a line for each figure past its limit,
-// `<figure>: <answer>`, the answer opening with one of [`KINDS`]. The answers are a row of their own, which the next look's page quotes.
+// `<figure>: <answer>`, the answer opening with one of [`KINDS`]; and one for each closed speed task it names, `<its id>: <answer>`. The answers are a row of their own, which the next look's page quotes.
 //
 // A figure with no such line, or a look whose reader never ran or said nothing, is left for promotion's runner to file
 // (`l7r_lane_facts::watch_filing`), so that nothing found is lost. While its task is open a later one is a note in it.
@@ -11,7 +11,7 @@ use std::path::Path;
 use l7r_lane_facts::watch_filing::Filing;
 use serde_json::{json, Map, Value};
 
-use super::{keep, page_of, rows};
+use super::{keep, mends, page_of, rows};
 
 // The answers there are, and whether each names a task: a note in an open task, a new task put first, a task that takes the landing out, chance
 // with its why, and a task that sets a wrong limit right.
@@ -58,6 +58,17 @@ fn filing(look: &Value, figure: &str, page: &Path) -> Filing {
     let utc = look["utc"].as_str().unwrap_or_default();
     let n = &look["past"][figure];
     let page = page.display();
+    let unmended = mends::said(look, figure);
+    if !unmended.is_empty() {
+        return Filing {
+            key: format!("pace-{figure}-{utc}"),
+            mark: format!("the look at finished tasks, {figure} and what it was to lower"),
+            title: format!("{unmended}, and the look's reader gave no answer: find what still holds it up and mend it ({page})"),
+            note: format!("{unmended}, unanswered: {page}"),
+            asks: "Read the page as `.claude/agents/pace-look.md` says and do what the closed task was to. It is done when the figure has fallen.".to_owned(),
+            ..Filing::default()
+        };
+    }
     Filing {
         key: format!("pace-{figure}-{utc}"),
         mark: format!("the look at finished tasks, {figure}"),

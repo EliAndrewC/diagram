@@ -39,9 +39,10 @@ fn a_held_file_is_let_through_for_ten_minutes_with_its_reason() {
         json!({"phase": "water_frame", "files": ["scripts/a.py"], "allow": []}).to_string(),
     )
     .unwrap();
-    assert!(run(&["allow", "scripts/a.py", "one"])
-        .stderr
-        .contains("two words or more"));
+    for short in ["one", "go on"] {
+        let said = run(&["allow", "scripts/a.py", short]);
+        assert!(said.stderr.contains("two words and eight characters"));
+    }
     assert_eq!(
         run(&["allow", "scripts/b.py", "two words"]).stderr,
         "phase-read: scripts/b.py is not one of water_frame's held files - read it as usual\n"
@@ -61,7 +62,7 @@ fn a_held_file_is_let_through_for_ten_minutes_with_its_reason() {
     assert_eq!(run(&["allow", "/etc/hostname", "outside the root"]).code, 1);
     // each run recorded, a raise not
     let usage = std::fs::read_to_string(root.join(".git/tool-usage.jsonl")).unwrap();
-    assert_eq!(usage.matches("\"tool\": \"phase_sources\"").count(), 6);
+    assert_eq!(usage.matches("\"tool\": \"phase_sources\"").count(), 7);
     assert!(
         usage.contains("\"outcome\": \"refused\"") && usage.contains("\"outcome\": \"passed\"")
     );
