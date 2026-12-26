@@ -334,6 +334,34 @@ fn a_snapshot_the_wayback_machine_refused_is_kept_only_as_it_rendered() {
     assert_eq!(names(&got.files), ["page.mhtml", "text.txt"]);
 }
 
+// A snapshot that shows no text, as archived or in the archive's own view, would be kept as a copy that holds nothing.
+#[test]
+fn a_snapshot_that_shows_no_text_is_none_unless_its_view_does() {
+    let w = World::new("capture-snapshot-blank");
+    let r = w.research();
+    let mut fake = Fake::default();
+    let url = "http://h/blank";
+    let view = "https://web.archive.org/web/20200101000000/x";
+    snapshot(&mut fake, url, 200);
+    fake.serve(
+        "https://web.archive.org/web/20200101000000id_/x",
+        200,
+        "text/html",
+        b"<div id=app></div>",
+    );
+    assert_eq!(from_snapshot(&mut fake, url, "why", &r), Ok(None));
+    fake.renders
+        .insert(view.into(), ("M".into(), " \n".to_owned()));
+    assert_eq!(from_snapshot(&mut fake, url, "why", &r), Ok(None));
+    fake.renders
+        .insert(view.into(), ("M".into(), "the page".to_owned()));
+    let kept = from_snapshot(&mut fake, url, "why", &r).unwrap().unwrap();
+    assert_eq!(
+        names(&kept.files),
+        ["served.html", "page.mhtml", "text.txt"]
+    );
+}
+
 // What a session read of a page its site refuses is the copy kept, before a snapshot or the GM's; a page that is served is kept itself.
 #[test]
 fn a_session_s_file_stands_in_for_a_page_that_is_not_served() {

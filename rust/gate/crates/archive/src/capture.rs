@@ -11,6 +11,7 @@
 use std::path::Path;
 
 use l7r_base::sha256;
+use l7r_text::py_text::strip;
 use serde_json::{json, Map, Value};
 
 use crate::fetch::{
@@ -85,8 +86,8 @@ pub fn with(mut a: Map<String, Value>, k: &str, v: Value) -> Map<String, Value> 
 }
 
 // A capture made from the newest Wayback snapshot of `url`; none where there is no snapshot, or the snapshot itself is dead ([`failure`])
-// or holds a [`stand_in`]. Its view with the archive's toolbar is taken for the text and the whole page, but not where that view is
-// itself one: then the snapshot's bytes as archived speak for themselves.
+// or holds a [`stand_in`], or is a web page that shows no text. Its view with the archive's toolbar is taken for the text and the whole
+// page, but not where that view is itself a stand-in: then the snapshot's bytes as archived speak for themselves.
 // One that the Wayback Machine refused to serve (it answers a busy hour with HTTP 429) is taken only where the page then rendered with
 // text, and without the refusal's own page.
 //
@@ -114,7 +115,7 @@ pub fn from_snapshot(
             }
         }
     }
-    if old.is_html() && stand_in(&old.text).is_some() {
+    if old.is_html() && (strip(&old.text).is_empty() || stand_in(&old.text).is_some()) {
         return Ok(None);
     }
     let mut files = files_of(&old);
