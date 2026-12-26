@@ -1,0 +1,20 @@
+# late.py over copies of the live checks-open.json and checks-ended.jsonl, 2026-12-26T01:02Z
+6728 dispatches {'pending': 43, 'answered': 5305, 'returned': 1378, 'running': 2}
+first return: n 3386, min after dispatch: median 1.2, 99% 4.6, longest [(6.8, 'answered', 'source-reader'), (7.1, 'answered', 'source-reader'), (7.2, 'answered', 'source-reader'), (9.2, 'answered', 'quote-check'), (9.5, 'answered', 'quote-check'), (10.9, 'answered', 'quote-check')]
+last word: n 2085, min after dispatch: median 1.0, 99% 4.3, longest [(4.9, 'answered', 'source-reader'), (4.9, 'returned', 'source-reader'), (5.0, 'answered', 'quote-check'), (5.1, 'answered', 'source-reader'), (5.3, 'answered', 'source-reader'), (5.5, 'answered', 'source-reader')]
+last word, no reply kept: n 10, min after dispatch: median 0.7, 99% 1.8, longest [(0.5, 'answered', 'quote-check'), (0.7, 'answered', 'record-format'), (1.2, 'answered', 'translation-check'), (1.5, 'answered', 'quote-check'), (1.7, 'answered', 'quote-check'), (1.8, 'answered', 'source-reader')]
+transcripts gone 0 | rows with neither 358
+dispatches an hour: busiest [(499437, 133), (499460, 127), (499447, 117), (499449, 115)] | a day [('12-14', 101), ('12-15', 1), ('12-19', 1), ('12-20', 1), ('12-22', 648), ('12-23', 1489), ('12-24', 1042), ('12-25', 209)]
+# bytes of each key of that state (an older guard's, its rows with their owed lists)
+dispatches 3103769 1307
+edits 221599 299
+feature 2 0
+flag_trips 2068 35
+flags 225279 851
+notes_read 405249 1258
+own_edits 1728554 968
+rebased 12024 141
+round_batch 88205 1294
+round_home 80524 1252
+rounds 34206 1257
+seen 3607231 1258

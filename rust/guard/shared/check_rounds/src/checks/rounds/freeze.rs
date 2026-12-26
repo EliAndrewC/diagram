@@ -92,6 +92,17 @@ pub fn apply_refusal(state: &Value, command: &str, now: f64) -> String {
         .unwrap_or_default()
 }
 
+// The pages the replies that `command` applies would edit.
+#[must_use]
+pub fn applied_pages(command: &str) -> Vec<String> {
+    l7r_base::make::values(command, "apply-edits", "FROM")
+        .iter()
+        .flat_map(|from| reply::blocks(&reply::reply_file(from)))
+        .map(|(path, _, _)| subject_of_path(&path))
+        .filter(|s| !s.is_empty())
+        .collect()
+}
+
 // Why the blocks of the one reply `from` may not go in now, or "".
 fn reply_refusal(state: &Value, from: &str, now: f64) -> String {
     for (path, old, new) in reply::blocks(&reply::reply_file(from)) {

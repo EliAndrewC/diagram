@@ -197,3 +197,18 @@
 - **Measurements**:
   - `measurements/results/2026-12-25T23-05-00Z/`: six launches at once ended in a median of 440 ms against 1,819 and 2,284, one launch in
     122 against 462 and 430; the state 1.6 MB against 9.1. The first save, which moves the old state over, took 1.4 s, once.
+
+## 2026-12-26: an answered check's record ends in an hour, and a page's edits and flags stand in its file (S1757)
+
+- **Weighed**: what S1736 left in the one state: the rows of answered checks, kept two days for a late return nobody had timed, and every
+  page's edits and flags.
+- **Taken**: a row leaves an hour after its dispatch once its agent has returned, since none of 5,471 returns came later than 10.9
+  minutes; one whose agent was never heard from stays two days, so a late first return still books its reply and its round. The edits
+  and flags stand in a file a page. No rule changed. The state keeps the times of the rows gone, for the cascade's count.
+- **Rejected**: the counts by check and page (`rounds`, `round_home`, `round_batch`) moved too: 0.2 of the 0.33 MB left and at most the
+  14 ms a launch still takes over an empty state, about half a minute a day, against a change to every reader of a round's count.
+- **Reopens**: a check's agent returning more than an hour after its dispatch to a row that is gone; an Edit refused though its round
+  proposed it, traced to a page's file; or the state past 1 MB again (GUESS).
+- **Measurements**:
+  - `measurements/results/2026-12-26T01-02-00Z/`: a launch in a median of 19 ms against 78 and 79, six at once in 104 against 627 and 399;
+    the state 0.33 MB against 1.62. The first save, which moves the old state over, took 2.8 s, once.

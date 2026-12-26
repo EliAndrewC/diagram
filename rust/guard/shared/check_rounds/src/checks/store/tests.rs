@@ -5,7 +5,8 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{
-    holds_path, load_all, save_state, versions_of, versions_path, ENDED, HOLDS, KEPT_S, OWED_BY,
+    ended_times, holds_path, load_all, save_state, versions_of, versions_path, ENDED, HOLDS,
+    KEPT_S, OWED_BY, UNHEARD_S,
 };
 use crate::checks::{load, save};
 use l7r_os::tempdir::TempDir;
@@ -66,6 +67,30 @@ fn an_ended_checks_record_leaves_the_state_and_the_history_keeps_it() {
     assert_eq!(keys(&load_all(&path)).len(), 7);
 }
 
+// Would catch a check whose agent was never heard from losing its row before a late return can book on it, a heard one kept as long, and a
+// dispatch that the cascade counts forgotten, or counted though it was made before a page, once its row has left.
+#[test]
+fn an_unheard_check_is_kept_longer_and_an_ended_ones_time_stays() {
+    let held = TempDir::new("store-unheard");
+    let path = held.path().join("checks-open.json");
+    let page = json!(["q:0105"]);
+    let (hour, days) = (NOW - KEPT_S - 0.5, NOW - UNHEARD_S - 1.0);
+    let mut booked = row("answered", &page, "", hour);
+    booked["rounded"] = json!(true);
+    let mut before = row("answered", &page, "r", hour);
+    before["prewrite"] = json!(true);
+    let mut state = json!({"ended_at": [days, NOW - UNHEARD_S], "dispatches": {
+        "unheard": row("answered", &page, "", hour),
+        "unheard-old": row("answered", &page, "", days),
+        "booked": booked,
+        "before-a-page": before,
+    }});
+    save_state(&path, &mut state, NOW).unwrap();
+    let left = load(&path);
+    assert_eq!(keys(&left), ["unheard"]);
+    assert_eq!(ended_times(&left), [NOW - UNHEARD_S, hour.floor()]);
+}
+
 // Would catch what a dispatch answered for staying in the state or lost to a round's bundle, for an open check and an ended one, and a
 // row of an earlier build stripped where the log cannot be written.
 #[test]
@@ -86,7 +111,7 @@ fn what_a_dispatch_answered_for_is_kept_in_a_log() {
     save_state(&path, &mut whole.clone(), NOW).unwrap();
     assert!(load(&path)["dispatches"]["open"].get("owed").is_none());
     assert_eq!(load(&path)["dispatches"]["none"], none);
-    assert_eq!(load_all(&path), whole);
+    assert_eq!(load_all(&path)["dispatches"], whole["dispatches"]);
 }
 
 // Would catch a history lost where its log or its file cannot be written.

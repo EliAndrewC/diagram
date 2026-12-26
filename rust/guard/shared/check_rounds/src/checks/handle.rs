@@ -13,6 +13,7 @@ use super::pages::subject_blocks;
 use super::passes;
 use super::planhold;
 use super::rounds::{self, Dispatch, PAGE_CHECKS};
+use super::store::page_lists::{take_lists, taken};
 use super::store::{self, holds_path, readings::take_readings, save_state};
 use super::{clone_root, common_dir, load, locked, map_mut, name_of, save, state_path, text};
 use l7r_os::iso::now;
@@ -285,15 +286,16 @@ fn book_keep(mode: &str, tool: &str, state: &mut Value, payload: &Value, path: &
     match (mode, tool) {
         ("launched", "Agent") => {
             let (resp, background) = response_of(payload);
+            let (tid, aid) = (text(payload, "tool_use_id"), text(&resp, "agentId"));
+            take_lists(path, state, &rounds::touched(state, tid, aid));
             rounds::launched(
                 state,
-                text(payload, "tool_use_id"),
-                text(&resp, "agentId"),
+                tid,
+                aid,
                 background,
                 &super::reply::response_text(&resp),
                 Some(&parent_of(path).join("check-replies")),
             );
-            let aid = text(&resp, "agentId");
             rounds::placed(state, aid, &launched_at(payload, aid));
         }
         // PROCESS: CHECKS_DECIDE_THEN_FREEZE.silent_check_closed
@@ -307,6 +309,8 @@ fn book_keep(mode: &str, tool: &str, state: &mut Value, payload: &Value, path: &
             }
         }
         _ => {
+            let pages = rounds::touched(state, "", text(payload, "agent_id"));
+            take_lists(path, state, &pages);
             rounds::pair_wave(
                 state,
                 text(payload, "agent_id"),
@@ -380,6 +384,8 @@ fn concerns(
 fn keep_trips(path: &Path, state: &Value, now: f64) {
     let trips = state.get("flag_trips").cloned().unwrap_or(Value::Null);
     let mut kept = load(path);
+    // the same pages' flags, to tell whether any moved
+    take_lists(path, &mut kept, &taken(state));
     let moved = kept.get("flag_trips") != Some(&trips) || kept.get("flags") != state.get("flags");
     if trips.is_object() && kept.is_object() && moved {
         kept["flag_trips"] = trips;
@@ -487,8 +493,10 @@ fn count_dispatch(state: &mut Value, ask: &Dispatch, prompt: &str, path: &Path) 
         _ => Vec::new(),
     };
     if PAGE_CHECKS.contains(&ask.check) {
-        // what the checks read of these pages and no other's, which the save below puts back in their files
-        take_readings(path, state, &rounds::subjects_of_manifest(ask.text));
+        // these pages' lists and no other's, which the save below puts back in their files
+        let pages = rounds::subjects_of_manifest(ask.text);
+        take_readings(path, state, &pages);
+        take_lists(path, state, &pages);
     }
     let out = rounds::dispatch(state, ask);
     if !out.is_empty() {
@@ -556,12 +564,14 @@ fn versions(state: &Value, path: &Path, root: &Path, body: &str, t: f64) -> Vec<
 }
 
 // When each check dispatch of a window opened at `since` was made. The ended checks' records leave the state for their log after
-// [`store::KEPT_S`], so a window opened before that is counted from both.
+// [`store::KEPT_S`], their times staying in it for [`store::UNHEARD_S`], so only a window opened before that is counted from the log.
 fn times(state: &Value, path: &Path, since: f64, t: f64) -> Vec<f64> {
-    if since < t - store::KEPT_S {
+    if since < t - store::UNHEARD_S {
         rounds::dispatch_times(&store::load_all(path))
     } else {
-        rounds::dispatch_times(state)
+        let mut all = rounds::dispatch_times(state);
+        all.extend(store::ended_times(state));
+        all
     }
 }
 
@@ -650,7 +660,7 @@ pub fn batch_said(check: &str, kinds: &[String]) -> String {
 }
 
 // A call before it runs: the held texts of its tree kept, then its refusal, or "". It changes nothing of the check state, so it reads that
-// with no lock, and only where a freeze can be asked: for `apply-edits` (its pattern names it) or a page with a subject.
+// with no lock, and only where a freeze can be asked: for a page with a subject, edited or named by a reply `apply-edits` puts in.
 fn edit_call(payload: &Value, tool: &str, path: &Path, t: f64) -> String {
     let ti = &tool_input(payload);
     let root = clone_root(&cwd_of(payload));
@@ -663,14 +673,18 @@ fn edit_call(payload: &Value, tool: &str, path: &Path, t: f64) -> String {
     if !held.is_empty() {
         return held;
     }
-    let frozen = match tool {
-        "Bash" => text(ti, "command").contains("apply-edits"),
-        "Edit" | "Write" | "MultiEdit" => {
-            !rounds::subject_of_path(text(ti, "file_path")).is_empty()
-        }
-        _ => false,
+    let pages = match tool {
+        "Bash" => rounds::applied_pages(text(ti, "command")),
+        "Edit" | "Write" | "MultiEdit" => vec![rounds::subject_of_path(text(ti, "file_path"))],
+        _ => Vec::new(),
     };
-    let state = &if frozen { load(path) } else { super::empty() };
+    let mut state = super::empty();
+    if pages.iter().any(|s| !s.is_empty()) {
+        // the state first: a return files its edits before the state says it returned
+        state = load(path);
+        take_lists(path, &mut state, &pages);
+    }
+    let state = &state;
     if tool == "Bash" {
         let command = text(ti, "command");
         if let Some(r) = root

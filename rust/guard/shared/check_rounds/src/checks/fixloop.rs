@@ -148,9 +148,14 @@ fn next_round(root: &Path, rulings: &Map<String, Value>, unit: &str, counted: u6
     HOLD_AT.max(counted).max(used) + 1
 }
 
-fn note_unit(n: &str) -> String {
+// The page a footnote stands on: `0105.drawing#bath` -> `q:0105`.
+pub(crate) fn note_page(n: &str) -> String {
     let stem = n.split('#').next().unwrap_or(n);
-    format!("quote-check|q:{}", stem.split('.').next().unwrap_or(stem))
+    format!("q:{}", stem.split('.').next().unwrap_or(stem))
+}
+
+fn note_unit(n: &str) -> String {
+    format!("quote-check|{}", note_page(n))
 }
 
 // The footnotes of `unit` flagged in `HOLD_AT` rounds in a row, each with its flag, whether the bundle carries them or not: one page's

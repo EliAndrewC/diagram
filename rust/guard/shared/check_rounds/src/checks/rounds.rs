@@ -156,7 +156,7 @@ pub fn notes_of_manifest(text_of: &str) -> BTreeSet<String> {
         .collect()
 }
 
-fn t_of(d: &Value) -> f64 {
+pub(crate) fn t_of(d: &Value) -> f64 {
     d.get("t").and_then(Value::as_f64).unwrap_or(0.0)
 }
 
@@ -369,6 +369,20 @@ fn outside_edits(state: &Value, tid: &str, subject: &str) -> Option<Vec<Value>> 
             .map(|(p, o, n)| json!([p, o, n]))
             .collect()
     })
+}
+
+// The pages whose edits and flags a launch of call `tid` or a return of agent `aid` may change: its own rows', or, for an agent no row
+// names yet, every wave row's that [`pair_wave`] could give it or whose marks it could apply.
+pub(crate) fn touched(state: &Value, tid: &str, aid: &str) -> Vec<String> {
+    let rows = state.get("dispatches").and_then(Value::as_object);
+    let rows: Vec<(&String, &Value)> = rows.into_iter().flatten().collect();
+    let own = |(k, d): &&(&String, &Value)| *k == tid || (!aid.is_empty() && text(d, "aid") == aid);
+    let mut of: Vec<&Value> = rows.iter().filter(own).map(|(_, d)| *d).collect();
+    if of.is_empty() {
+        let waits = |d: &&Value| wave_of(d) && (falsy(d.get("reply")) || d.get("marks").is_some());
+        of = rows.iter().map(|(_, d)| *d).filter(waits).collect();
+    }
+    of.into_iter().flat_map(subjects_of).collect()
 }
 
 // Whether two wave rows were dispatched by one `check-wave` run: a row is `wave:<run>:<tag>`, the run its Workflow call's id.
@@ -965,8 +979,8 @@ mod freeze;
 #[cfg(test)]
 pub(crate) use freeze::counted;
 pub use freeze::{
-    apply_refusal, changed_lines, changed_lines_for, close_dispatches, dispatch_times,
-    dispatches_since, edit_refusal, oscillation, window, Closed,
+    applied_pages, apply_refusal, changed_lines, changed_lines_for, close_dispatches,
+    dispatch_times, dispatches_since, edit_refusal, oscillation, window, Closed,
 };
 
 #[cfg(test)]

@@ -835,7 +835,7 @@ fn a_count_below_the_cascade_minimum_runs_no_work_tree_diff() {
         "{\"tid\": \"gone\", \"row\": {\"t\": 10.0}}\n",
     )
     .unwrap();
-    let late = 21.0 + crate::checks::store::KEPT_S;
+    let late = 21.0 + crate::checks::store::UNHEARD_S;
     super::cascade_check(
         &|since| super::times(&state, &path, since, late),
         &root,
@@ -843,6 +843,9 @@ fn a_count_below_the_cascade_minimum_runs_no_work_tree_diff() {
     );
     let counted = std::fs::read_to_string(root.join(".git/arbiter-owed.json")).unwrap();
     assert!(counted.contains("10 check dispatches over 0 changed lines"));
+    // a window inside the times the state keeps is counted from the state alone
+    let kept = json!({"dispatches": {"d": {"t": 12.0}}, "ended_at": [11]});
+    assert_eq!(super::times(&kept, &path, 10.0, 20.0), [12.0, 11.0]);
 }
 
 // A dispatch's cascade question is asked with the state's lock let go, and a tree's count is kept while it settles the question, so a wave

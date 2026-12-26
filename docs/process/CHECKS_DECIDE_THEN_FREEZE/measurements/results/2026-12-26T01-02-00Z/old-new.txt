@@ -1,0 +1,21 @@
+# ../2026-12-25T23-05-00Z/bench.py, 8 rounds, 2026-12-26 01:09Z to 01:11Z, on a copy of the live state (9,063,485 bytes, copied 00:55Z); old: the guard with S1736, new: with S1757; both the cheap unoptimized build
+first save, new: 2.81 s pending
+6 launches at once   new        med    104 max    133 ms (n 8)
+6 launches at once   new, empty med     11 max     90 ms (n 8)
+6 launches at once   old        med    627 max    989 ms (n 8)
+6 launches at once   old again  med    399 max   2585 ms (n 8)
+dispatch             new        med    167 max   1436 ms (n 8)
+dispatch             new, empty med     44 max   1551 ms (n 8)
+dispatch             old        med    189 max   2118 ms (n 8)
+dispatch             old again  med    215 max   1627 ms (n 8)
+launched             new        med     19 max    119 ms (n 8)
+launched             new, empty med      5 max     10 ms (n 8)
+launched             old        med     78 max    869 ms (n 8)
+launched             old again  med     79 max    113 ms (n 8)
+returned             new        med     24 max     74 ms (n 8)
+returned             new, empty med      9 max     18 ms (n 8)
+returned             old        med     83 max    147 ms (n 8)
+returned             old again  med     87 max   3679 ms (n 8)
+old state 1617541 bytes
+new state 332210 bytes
+load 26.53 27.75 29.86 18/2484 1104756

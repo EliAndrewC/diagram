@@ -1,6 +1,6 @@
 // Where the check state is kept: the open checks in `checks-open.json`, and beside it what no open check needs - the plan reviews' holds
 // in [`HOLDS`], each page's earlier texts in a file of its own under [`VERSIONS`], what the checks read of it in another
-// ([`readings`]), what each dispatch answered for in [`OWED_BY`], the ended checks' records in [`ENDED`].
+// ([`readings`]) and its round's edits and flags in a third ([`page_lists`]), what each dispatch answered for in [`OWED_BY`], the ended checks' records in [`ENDED`].
 //
 // They are kept apart because the calls of every tree read this state, and one that changes it takes its file's lock. In one file, the
 // texts, the readings and the ended checks would make up nearly the whole of it, and calls in a few trees at once would wait many seconds on
@@ -11,15 +11,17 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Map, Value};
 
+use super::rounds::t_of;
 use super::{load, locked, map_mut, save, text};
 use l7r_text::pyjson::falsy;
 
+pub(crate) mod page_lists;
 pub(crate) mod readings;
 
 // The plan reviews' holds and the texts kept for them: read by every Bash call while it is there, so kept small and under its own lock.
 pub const HOLDS: &str = "plan-holds.json";
 const HOLD_KEYS: [&str; 2] = ["plan_holds", "plan_snaps"];
-// The ended checks' records, a `{"tid", "row"}` line each. Only two hook paths parse them: a cascade count reaching past [`KEPT_S`], and
+// The ended checks' records, a `{"tid", "row"}` line each. Only two hook paths parse them: a cascade count reaching past [`UNHEARD_S`], and
 // the event log's check of an Edit that puts an earlier text back.
 pub const ENDED: &str = "checks-ended.jsonl";
 // What each dispatch answered for (its bundle's `owed:` lines), a `{"tid", "owed"}` line each: only a round's bundle reads them, by
@@ -27,10 +29,17 @@ pub const ENDED: &str = "checks-ended.jsonl";
 pub const OWED_BY: &str = "checks-owed.jsonl";
 // The directory of each page's last texts, a file a page.
 pub const VERSIONS: &str = "check-versions";
-// How long an ended check's record stays in the state, for a late return of its agent: two days, a knob never measured, well past the
-// `WAVE_WAIT_S` of `rounds.rs` that a wave row waits.
+// How long after its dispatch an ended check's record stays in the state once its agent has returned, for a return of the same agent
+// again: 5.5 times the latest of 5,471 readings, 10.9 minutes (`docs/process/audits/check-state-split.md`).
+// PROCESS: NONE - an upkeep bound no rule states; longer only keeps the state larger.
+pub const KEPT_S: f64 = 3600.0;
+// The same for a check answered though its agent was never heard from, whose late return still books its reply and its round; and how far
+// back [`ENDED_AT`] holds times. Well past the `WAVE_WAIT_S` of `rounds.rs` that a wave row waits.
 // PROCESS: GUESS
-pub const KEPT_S: f64 = 2.0 * 86400.0;
+pub const UNHEARD_S: f64 = 2.0 * 86400.0;
+// The state's list of when each ended check that the cascade counts was dispatched, in whole seconds (its window opens on one), for the
+// last [`UNHEARD_S`]: a window is nearly always older than [`KEPT_S`], and the log is long.
+const ENDED_AT: &str = "ended_at";
 
 // The holds' file beside the state at `path`, every reader's and writer's one way to it. Where it is not there yet, the holds that an
 // earlier build kept in the state are carried into it first, so a review in flight as this build takes over keeps its hold. That happens
@@ -121,7 +130,7 @@ fn logged(file: &Path, key: &str) -> Map<String, Value> {
 }
 
 // Whether nothing will change row `d` again: answered, or returned with its reply kept on no subject, which no answer names. A row
-// with no time stays: its age is not known.
+// with no time stays: its age is not known. It ends sooner where its agent has returned, by a reply kept or a round booked.
 fn ended(d: &Value, now: f64) -> bool {
     let on_none = d
         .get("subjects")
@@ -130,7 +139,9 @@ fn ended(d: &Value, now: f64) -> bool {
     let over = text(d, "state") == "answered"
         || (text(d, "state") == "returned" && on_none && !falsy(d.get("reply")));
     let t = d.get("t").and_then(Value::as_f64);
-    over && t.is_some_and(|t| now - t > KEPT_S)
+    let heard = !falsy(d.get("reply")) || !falsy(d.get("rounded"));
+    let kept = if heard { KEPT_S } else { UNHEARD_S };
+    over && t.is_some_and(|t| now - t > kept)
 }
 
 // The state saved, its lock held by the caller, once what no open check needs has left it.
@@ -141,6 +152,7 @@ fn ended(d: &Value, now: f64) -> bool {
 pub(crate) fn save_state(path: &Path, state: &mut Value, now: f64) -> std::io::Result<()> {
     retire(path, state, now);
     readings::file_readings(path, state);
+    page_lists::file_lists(path, state);
     save(path, state)
 }
 
@@ -160,7 +172,10 @@ fn retire(path: &Path, state: &mut Value, now: f64) {
         .map(|(tid, row)| format!("{}\n", json!({"tid": tid, "row": row})))
         .collect();
     if !lines.is_empty() && append(&path.with_file_name(ENDED), &lines).is_ok() {
+        let counted = |d: &&Value| ended(d, now) && falsy(d.get("prewrite"));
+        let times: Vec<f64> = rows.values().filter(counted).map(t_of).collect();
         rows.retain(|_, d| !ended(d, now));
+        note_times(state, &times, now);
     }
     let holds = path.with_file_name(HOLDS);
     if HOLD_KEYS.iter().any(|k| state.get(k).is_some()) {
@@ -172,6 +187,32 @@ fn retire(path: &Path, state: &mut Value, now: f64) {
             !(carried && HOLD_KEYS.contains(&k.as_str())) && !(moved && k == "versions")
         });
     }
+}
+
+// `times` added to [`ENDED_AT`] as whole seconds, and those past [`UNHEARD_S`] dropped.
+fn note_times(state: &mut Value, times: &[f64], now: f64) {
+    let mut kept = ended_times(state);
+    kept.extend(times.iter().map(|t| t.floor()));
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "a time in whole seconds, far below 2^53"
+    )]
+    let young: Vec<i64> = kept
+        .into_iter()
+        .filter(|t| now - t <= UNHEARD_S)
+        .map(|t| t as i64)
+        .collect();
+    state[ENDED_AT] = json!(young);
+}
+
+// When each check whose record left `state` in the last [`UNHEARD_S`] was dispatched, those the cascade counts.
+pub(crate) fn ended_times(state: &Value) -> Vec<f64> {
+    let times = state.get(ENDED_AT).and_then(Value::as_array);
+    times
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_f64)
+        .collect()
 }
 
 // What each row answered for moved to the log `file`; where that cannot be written, it stays on the rows.

@@ -401,6 +401,14 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/results/2026-12-25T23-05-00Z/old-new.txt",
       "name": "S1736"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/results/2026-12-26T01-02-00Z/old-new.txt",
+      "name": "S1736"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/results/2026-12-26T01-02-00Z/old-new.txt",
+      "name": "S1757"
     }
   ],
   "rules": [
