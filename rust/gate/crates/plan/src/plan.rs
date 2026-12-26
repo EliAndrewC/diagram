@@ -21,7 +21,7 @@ mod defer;
 mod elsewhere;
 mod engine_edit;
 pub mod folded;
-mod hand_fix;
+pub mod hand_fix;
 mod history;
 mod inside;
 pub use inside::{box_suffix, builds, built_inside, built_inside_box, carried, Host};

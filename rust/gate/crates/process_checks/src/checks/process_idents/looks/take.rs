@@ -14,12 +14,12 @@ use l7r_lane_facts::watch_filing::Filing;
 use serde_json::{json, Value};
 
 use super::super::landed::{args, landed};
-use super::{earliest, line, next, stands, without, words, Stands, FIGURES, KIND};
+use super::{asking, earliest, line, next, stands, without, words, Stands, FIGURES, KIND};
 use crate::checks::{git_text, Outcome};
 
 // The seconds a figure's command may take.
 // PROCESS: GUESS
-const COMMAND_S: &str = "600";
+pub(super) const COMMAND_S: &str = "600";
 // The ref that holds the commit until it is filed.
 const REF: &str = "refs/l7r/looks";
 // In the lane's directory: the lock one run holds, and when the last good end was.
@@ -43,12 +43,12 @@ pub struct World<'a> {
 }
 
 // One trigger that stands, with its start: the first tip of `develop` that held the change, and when.
-struct Standing {
-    ident: String,
-    trigger: Value,
-    records: String,
-    last: usize,
-    start: Option<(f64, String)>,
+pub(super) struct Standing {
+    pub(super) ident: String,
+    pub(super) trigger: Value,
+    pub(super) records: String,
+    pub(super) last: usize,
+    pub(super) start: Option<(f64, String)>,
 }
 
 impl Standing {
@@ -61,13 +61,13 @@ impl Standing {
     }
 }
 
-const RECORDS: &str = "measurements/looks.jsonl";
+pub(super) const RECORDS: &str = "measurements/looks.jsonl";
 
 fn same(a: &Value, b: &Value) -> bool {
     words(a, "task") == words(b, "task") && words(a, "rule") == words(b, "rule")
 }
 
-fn utc(t: f64) -> String {
+pub(super) fn utc(t: f64) -> String {
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -76,21 +76,21 @@ fn utc(t: f64) -> String {
     l7r_os::iso::utc(t as u64)
 }
 
-fn rows(text: &str) -> impl Iterator<Item = Value> + '_ {
+pub(super) fn rows(text: &str) -> impl Iterator<Item = Value> + '_ {
     text.lines().filter_map(|l| serde_json::from_str(l).ok())
 }
 
 impl World<'_> {
-    fn git(&self, args: &[&str]) -> String {
+    pub(super) fn git(&self, args: &[&str]) -> String {
         git_text(self.tree, args)
     }
 
-    fn at(&self, rev: &str, path: &str) -> String {
+    pub(super) fn at(&self, rev: &str, path: &str) -> String {
         self.git(&["show", &format!("{rev}:{path}")])
     }
 
     // The tips `develop` was promoted to, oldest first.
-    fn promoted(&self) -> Vec<(f64, String)> {
+    pub(super) fn promoted(&self) -> Vec<(f64, String)> {
         let log = l7r_text::names::lane_dir(self.common).join(l7r_text::names::LANE_LOG);
         let text = std::fs::read_to_string(log).unwrap_or_default();
         let lines = text.lines().filter(|l| l.contains("\"promoted\""));
@@ -106,7 +106,12 @@ impl World<'_> {
 
     // The first of the tips `promoted` that holds the change of trigger `t` in the file at `path`. A tip holds what the one before it did,
     // so the first is found by halving.
-    fn start(&self, promoted: &[(f64, String)], path: &str, t: &Value) -> Option<(f64, String)> {
+    pub(super) fn start(
+        &self,
+        promoted: &[(f64, String)],
+        path: &str,
+        t: &Value,
+    ) -> Option<(f64, String)> {
         let landed = words(t, "landed");
         let whole = self.git(&[
             "rev-parse",
@@ -168,7 +173,7 @@ impl World<'_> {
     }
 
     // The look of `one` that is due, and the tasks landed since its start.
-    fn due(&self, one: &Standing) -> Option<(usize, usize)> {
+    pub(super) fn due(&self, one: &Standing) -> Option<(usize, usize)> {
         let (start, tip) = one.start.as_ref()?;
         let gone = self.now - start;
         if gone < earliest(one.last)? {
@@ -390,7 +395,7 @@ fn imported(tree: &Path, stream: &str) -> Result<(), String> {
 }
 
 // The number `pattern`'s first group finds in `out`.
-fn number(out: &str, pattern: &str) -> Option<f64> {
+pub(super) fn number(out: &str, pattern: &str) -> Option<f64> {
     let caps = l7r_text::regex::build(pattern)
         .ok()?
         .captures(out)
@@ -471,7 +476,8 @@ pub fn take(w: &World) -> Result<String, String> {
     Ok(out)
 }
 
-// `make process-looks COUNT=1`: the looks on record on `staging`, those that may have waited past an hour, and the longest run.
+// `make process-looks COUNT=1`: the looks on record on `staging`, those that may have waited past an hour, the longest run, and what was asked
+// of an agent after them ([`asking::counted`]).
 #[must_use]
 pub fn counted(root: &Path) -> Outcome {
     let staging = l7r_os::work_base::handed_in(root);
@@ -490,8 +496,9 @@ pub fn counted(root: &Path) -> Outcome {
         .filter_map(|r| r["run_s"].as_f64())
         .fold(0.0, f64::max);
     Outcome::out(format!(
-        "TAKEN {} LATE {late} SLOWEST {slowest}\n",
-        all.len()
+        "TAKEN {} LATE {late} SLOWEST {slowest} {}\n",
+        all.len(),
+        asking::counted(root)
     ))
 }
 
@@ -544,8 +551,8 @@ fn kept(mut c: Command) -> Command {
     c
 }
 
-// [`take`] under its lock, a second run ending at once, and its good end stamped.
-fn guarded(w: &World) -> Outcome {
+// [`take`] and what is asked of an agent after it ([`asking::step`]) under its lock, a second run ending at once, and its good end stamped.
+pub(super) fn guarded(w: &World) -> Outcome {
     let dir = l7r_text::names::lane_dir(w.common);
     let lock = match l7r_os::tool::flock_within(&dir.join(LOCK), 0.0) {
         Ok(Some(lock)) => lock,
@@ -553,7 +560,13 @@ fn guarded(w: &World) -> Outcome {
         Err(e) => return Outcome::refuse(format!("process-looks: {e}\n")),
     };
     let stamp = |_: &String| std::fs::write(dir.join(DONE), json!({"done": w.now}).to_string());
-    let done = take(w).and_then(|said| stamp(&said).map(|()| said).map_err(|e| e.to_string()));
+    // each is done whatever becomes of the other
+    let both = match (take(w), asking::step(w)) {
+        (Ok(looks), Ok(asked)) => Ok(looks + &asked),
+        (Err(a), Err(b)) => Err(format!("{a}; {b}")),
+        (Err(e), _) | (_, Err(e)) => Err(e),
+    };
+    let done = both.and_then(|said| stamp(&said).map(|()| said).map_err(|e| e.to_string()));
     // let go for every copy of it: a child another thread starts may still hold one
     l7r_os::tool::flock_released(&lock);
     match done {

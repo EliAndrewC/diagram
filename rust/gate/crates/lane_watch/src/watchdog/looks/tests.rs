@@ -75,5 +75,5 @@ fn ongoing_damage_wakes_the_session_at_once_and_once() {
 fn a_run_that_cannot_start_ends_nothing() {
     let dir = TempDir::new("watch-looks-live");
     std::fs::create_dir_all(l7r_text::names::lane_dir(dir.path())).unwrap();
-    assert!(live(dir.path(), T0, 3_600.0).is_empty());
+    assert!(live(dir.path(), &|_| None, T0, 3_600.0).is_empty());
 }

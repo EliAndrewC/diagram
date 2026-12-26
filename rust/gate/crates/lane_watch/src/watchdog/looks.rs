@@ -1,5 +1,6 @@
 // The looks at process changes (529 T06): `make process-looks` started every [`EVERY_S`] as a process of its own, so that a slow command never
-// holds up the watch, by the session's watchdog and the stand-in alike. Two findings come of it:
+// holds up the watch, by the session's watchdog and the stand-in alike. What such a run asks of an agent is started in `asked.rs`. Two
+// findings come of it:
 //
 // - [`DAMAGE`]: a figure marked as ongoing damage is far past its line. It wakes the session at once, past the desk's helper.
 // - [`KIND`]: the runs asked for have had no good end for [`STALE_S`], whether they fail, are killed or hang. It is said once, then hourly.
@@ -8,7 +9,9 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::{lines, stall, Finding};
+use super::{desk, lines, stall, Finding};
+
+pub mod asked;
 
 pub const KIND: &str = "looks-untaken";
 pub const DAMAGE: &str = "look-damage";
@@ -72,8 +75,15 @@ pub fn step(common: &Path, log: &[Value], now: f64, again: f64, start: &dyn Fn()
     out
 }
 
-// [`step`] over the live clone, the run started detached from the coordinator's tree.
-pub fn live(common: &Path, now: f64, again: f64) -> Vec<Finding> {
+// [`step`] over the live clone, the run started detached from the coordinator's tree, and the agent a run asks for started by `env`.
+pub fn live(
+    common: &Path,
+    env: &dyn Fn(&str) -> Option<String>,
+    now: f64,
+    again: f64,
+) -> Vec<Finding> {
+    let agent = |prompt: &str| desk::live(common, env, asked::AGENT, prompt);
+    asked::step(common, &crate::real::proc(), now, &agent);
     let tree = l7r_text::layout::Layout::from_common(common).coordinator();
     let start = || {
         // `setsid -f` ends at once and leaves the run on its own; a run that cannot start has no good end, which is said

@@ -1,0 +1,183 @@
+// THE HAND FIXES JUDGED. A fix made by hand had no reviewer, so the process rule it answered for is judged at its first look, about an hour
+// after it came to `develop`: every fix due and unjudged goes to one agent, each on the bundle `make hand-fix DO=bundle` makes of it. What
+// would have blocked a plan is filed as a task, and nothing is undone.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look
+
+use l7r_gate_plan::plan::hand_fix;
+use l7r_gate_plan::plan::rule::split;
+use l7r_lane_facts::watch_filing::Filing;
+use serde_json::{json, Value};
+
+use super::super::kept::{self, moved, ASKED, ENDED, HAND, IDLE};
+use super::super::take::{Standing, World};
+use super::super::words;
+use super::{count, day_of, failing, keep, open, why};
+
+// How often in a UTC day an asking about the hand fixes may leave some unjudged before a task is filed for it.
+// PROCESS: GUESS
+const TRIES: u64 = 3;
+// How long a hand fix may stand on `develop` unjudged before it is counted as missed.
+// PROCESS: NONE - a day
+pub const DAY_S: f64 = 86_400.0;
+
+// The time the fix `row` reached `develop`; none while it has not.
+fn landed(w: &World, promoted: &[(f64, String)], row: &Value) -> Option<(f64, String)> {
+    w.start(promoted, "", &json!({"landed": words(row, "commit")}))
+}
+
+// The kept fixes with no verdict, each with the start of its looks where it is on `develop`.
+pub fn unjudged(w: &World) -> Vec<(Value, Option<(f64, String)>)> {
+    let mut all = hand_fix::all(w.common);
+    all.retain(|r| r["verdict"].is_null());
+    if all.is_empty() {
+        return Vec::new();
+    }
+    let promoted = w.promoted();
+    let with = |r: Value| {
+        let start = landed(w, &promoted, &r);
+        (r, start)
+    };
+    all.into_iter().map(with).collect()
+}
+
+// Whether the first look of a fix that reached `develop` at `start` is due.
+fn first_due(w: &World, start: Option<(f64, String)>) -> bool {
+    let one = Standing {
+        ident: String::new(),
+        trigger: Value::Null,
+        records: String::new(),
+        last: 0,
+        start,
+    };
+    w.due(&one).is_some()
+}
+
+// The hand fixes: what the last agent ruled is filed, and one is asked about all that are due.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look
+pub fn pass(w: &World) -> Result<String, String> {
+    let mut v = kept::read(w.common, HAND);
+    if open(&v) {
+        return Ok(String::new());
+    }
+    file_blocked(w, &mut v)?;
+    let today = day_of(w.now);
+    let waits = unjudged(w);
+    if words(&v, "state") == ENDED {
+        let asked: Vec<&str> = v["about"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .collect();
+        let left: Vec<&str> = waits
+            .iter()
+            .map(|(r, _)| words(r, "commit"))
+            .filter(|c| asked.contains(c))
+            .collect();
+        let failed = if left.is_empty() {
+            0
+        } else {
+            count(&v, "failed") + 1
+        };
+        if failed == TRIES {
+            keep(w, &failing(
+                &format!("hand fixes unjudged {today}"),
+                "the judging of hand fixes gives no verdict",
+                &format!("{TRIES} agents asked on {today} to judge the process rule of fixes made by hand left these unjudged: {}; the last ended at {}, {}", left.join(", "), words(&v, "log"), why(&v)),
+            ))?;
+        }
+        let ever = count(&v, "failures") + u64::from(failed > 0);
+        v = moved(
+            &v,
+            IDLE,
+            w.now,
+            &[("failed", json!(failed)), ("failures", json!(ever))],
+        );
+        kept::write(w.common, HAND, &v)?;
+    }
+    let failed = if words(&v, "day") == today {
+        count(&v, "failed")
+    } else {
+        0
+    };
+    if failed >= TRIES {
+        return Ok(String::new());
+    }
+    let due = waits
+        .into_iter()
+        .filter(|(_, start)| first_due(w, start.clone()));
+    let (mut about, mut prompt, mut unmade) = (Vec::new(), String::new(), Vec::new());
+    for (row, _) in due {
+        let commit = words(&row, "commit").to_owned();
+        match (w.run)(&format!("hand-fix COMMIT={commit} DO=bundle")) {
+            Some(dispatch) => {
+                prompt += &format!("\n\n{}", dispatch.trim());
+                about.push(commit);
+            }
+            None => unmade.push(commit),
+        }
+    }
+    let n = about.len();
+    if n > 0 {
+        let prompt = format!("Fixes made by hand have landed with no reviewer: {n}. Judge each by itself, as its own MANIFEST says, and record its verdict before you open the next. Nobody answers you, and there is no second round.{prompt}");
+        let more = [
+            ("prompt", json!(prompt)),
+            ("about", json!(about)),
+            ("day", json!(today)),
+            ("failed", json!(failed)),
+            ("why", Value::Null),
+        ];
+        kept::write(w.common, HAND, &moved(&v, ASKED, w.now, &more))?;
+    }
+    if !unmade.is_empty() {
+        return Err(format!(
+            "make hand-fix DO=bundle made no bundle of {}",
+            unmade.join(", ")
+        ));
+    }
+    Ok(if n > 0 {
+        format!("process-looks: {n} hand fix(es) to be judged\n")
+    } else {
+        String::new()
+    })
+}
+
+// A task for each fix ruled BLOCKED that has none, noted in `v`.
+fn file_blocked(w: &World, v: &mut Value) -> Result<(), String> {
+    let mut had: Vec<Value> = v["filed"].as_array().cloned().unwrap_or_default();
+    let before = had.len();
+    for row in hand_fix::all(w.common) {
+        let verdict = &row["verdict"];
+        // answers kept anew are a new asking of the same commit
+        let id = json!(format!("{} {}", words(&row, "commit"), words(&row, "kept")));
+        if verdict["verdict"] != "BLOCKED" || had.contains(&id) {
+            continue;
+        }
+        let ruled = verdict["decisions"].as_array().into_iter().flatten();
+        let against: Vec<String> = ruled
+            .filter(|d| d["ruling"] == "NOT LEGITIMATE")
+            .map(|d| format!("{}: {}", words(d, "summary"), words(d, "why")))
+            .collect();
+        let found = words(&verdict["process_rule"][0], "rule");
+        let commit: String = words(&row, "commit").chars().take(12).collect();
+        let note = format!("{commit} ({}), made by hand, answered `{}` for its rule; the reviewer found `{found}`: {}", words(&row, "subject"), words(&row, "rule"), against.join("; ")).replace('\n', " ");
+        keep(w, &Filing {
+            key: format!("hand fix {id}"),
+            mark: format!("hand fix {commit}"),
+            title: format!("a fix made by hand would have been stopped by a plan review: {note}"),
+            note,
+            asks: "The fix has landed and stands. Read the verdict in l7r-hand-fixes/ of the git common directory, then what it found: an earlier attempt that fell short, or a rule that does not fit. Mend what follows from it.".to_owned(),
+            rule: split(found).map(|_| format!("changes {found}")).unwrap_or_default(),
+            ..Filing::default()
+        })?;
+        had.push(id);
+    }
+    if had.len() > before {
+        v["filed"] = json!(had);
+        kept::write(w.common, HAND, v)?;
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests;

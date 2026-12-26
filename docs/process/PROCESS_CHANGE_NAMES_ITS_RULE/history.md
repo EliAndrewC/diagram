@@ -81,3 +81,13 @@
 - **Taken**: `hand_fix_answers_kept` and `hand_fix_answered_whole`: the answers were read by nobody after the filing. The fix is judged after it
   lands, by 529 T07's run.
 - **Reopens**: 529 T04 showing a reviewer that calls a known repeat a first attempt, or one that takes its rule from the section's prose.
+
+## A fix made by hand is judged at its first look (2026-12-26, 529 T07)
+
+- **Weighed**: when a hand fix's rule is judged, and by how many runs; and how a fix that went round `make hand-fix` is found.
+- **Rejected**: a review before the landing: 529 FR-010 puts it at the first look. A run for each fix: the ones due together share one. A list of
+  programs, agents' files and cards alone: the plan's reviewer found that it left out checklists and question lists.
+- **Taken**: `hand_fix_judged_at_first_look` and `hand_fix_with_no_answers_listed`, one test of what shapes our process shared with
+  `judged_without_a_plan_review`.
+- **Reopens**: a hand fix on `develop` for over a day with no verdict (`make process-looks COUNT=1`, UNJUDGED), or a list that is mostly tools'
+  commits.

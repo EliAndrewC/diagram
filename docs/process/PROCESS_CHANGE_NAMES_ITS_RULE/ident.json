@@ -6,6 +6,7 @@
     {"kind": "event", "case": "a further attempt at a rule whose earlier attempts make rule-history did not print, or a rule changed while its task waited that the brief did not tell"}
   ],
   "enforcement": [
+    {"kind": "tool", "what": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking.rs has each landed hand fix judged and files what blocks it; looks/asking/strays.rs lists those with no answers"},
     {"kind": "reviewer", "agent": "spec-fidelity", "what": "The rule named is the rule that fits, and no earlier attempt is left out"},
     {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/rule_first.rs splits the reviewer's bundle and refuses a verdict that shows no search; rule_first/alone.rs asks for the rule of work with no plan review, which rust/gate/crates/task_tick/src/wording.rs holds at the hand-in and the tick"},
     {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/hand_fix.rs, make hand-fix, checks and keeps the answers of a fix made by hand"},

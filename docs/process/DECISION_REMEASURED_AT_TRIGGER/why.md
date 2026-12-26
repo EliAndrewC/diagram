@@ -27,3 +27,5 @@ the measurement old lets a tool say so, where before someone had to remember.
 - `process_change_looked_at`: a change made for a reason was said to work and nobody looked again, so the same fault came back as a new task.
   The figures are named before the work, so that they are not chosen to flatter it. A miss undoes nothing: the figure says that the
   change was not enough, not that the state before it was better. The watchdog starts the looks because it runs on a quiet day too.
+- `unmeasured_asked_daily`: a figure shows only what it counts, and its author chose it. One count left out the very turns that failed, and
+  the GM found them by eye. One run a day keeps the cost small, and a tool takes the number, so that nobody judges a figure of their own.

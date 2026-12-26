@@ -38,6 +38,11 @@ A process change is any change to how our process behaves or what it asks: a rul
 - `hand_fix_answers_kept`: `make hand-fix COMMIT=<commit> ANSWERS=<file>` keeps the answers to that page by the commit, in
   `l7r-hand-fixes/` of the git common directory. `DO=bundle` prints the dispatch that judges the landed fix's rule, and the verdict is kept
   beside the answers.
+- `hand_fix_judged_at_first_look`: once the fix has been on `develop` for its first look, about an hour, the watchdog starts one reviewer on
+  every such fix still unjudged, whatever its answers say. One ruled BLOCKED stays landed, and what blocked it is filed as a task.
+- `hand_fix_with_no_answers_listed`: once a UTC day the commits new on `develop` that change what `judged_without_a_plan_review`
+  judges (code, and any page that is no record), and that no hand-in, tool or kept answers account for, are listed in one open task. So are answers kept
+  for a commit that never came to `develop`.
 - `example_shown_twice`: that page shows one real case, S1509, by what it answered at first beside what it should have.
 
 **Refused**, by `make task-add`, `make plan-verdict` and `make hand-fix`:

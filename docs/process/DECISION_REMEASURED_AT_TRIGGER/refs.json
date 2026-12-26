@@ -26,12 +26,36 @@
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/looks/asked.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/landed.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.landing_is_a_ticked_box"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/page.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/kept.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/reads.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/take.rs",
@@ -59,17 +83,26 @@
     "docs/process/NO_POLLING/assessments/2026-12-25/author.md",
     "docs/process/NO_POLLING/refs.json",
     "docs/process/NO_POLLING/self-assessment.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
+    "docs/process/audits/process-changes-learn.md",
     "docs/process/process-idents/part-1.md",
     "docs/process/process-idents/part-2.md",
     "docs/process/tooling-checklist.md",
     "docs/records/review-ledger/2026-12-147.md",
     "rust/gate/crates/lane/src/flow/tests/looks.rs",
     "rust/gate/crates/lane_watch/src/watchdog/looks.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/looks/asked.rs",
+    "rust/gate/crates/lane_watch/src/watchdog/looks/asked/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/looks/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/landed.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/page.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/tests.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/looks/kept.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/looks/reads.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/take.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/owed.rs",
@@ -110,12 +143,24 @@
       "name": "529 T06"
     },
     {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "529 T07"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "rust/gate/crates/lane_watch/src/watchdog/looks/asked.rs"
+    },
+    {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_idents/landed.rs"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking.rs"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -168,6 +213,14 @@
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/looks/asked.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/looks/asked/tests.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/watchdog/looks/tests.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
@@ -178,6 +231,26 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/landed.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.landing_is_a_ticked_box"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/page.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/tests.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/kept.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/reads.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/take.rs",

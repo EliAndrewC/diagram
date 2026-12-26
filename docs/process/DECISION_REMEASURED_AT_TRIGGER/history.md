@@ -69,3 +69,12 @@
   `owed` line, which goes to the desk's helper and need wake nobody (the plan review, round 1).
 - **Taken**: `process_change_looked_at`, a fifth kind of trigger under `trigger_says_when_owed`. The changes of the night before were given theirs.
 - **Reopens**: a process change found not to work by hand, though its looks had all passed.
+
+## One agent a day asks what nobody measured (2026-12-26, 529 T07)
+
+- **Weighed**: who asks what a change's own figures cannot show: an agent at every look, one a day over all of them, or nobody.
+- **Rejected**: an agent at every look: 529 FR-014 asks one run a day. An agent's file of its own: 529 D8 found that `spec-fidelity`'s verdicts
+  and tools fit. Any command the agent names: a tool's commands are seen by no guard, so only reading ones are run.
+- **Taken**: `unmeasured_asked_daily`. A run that dies is not tried again the same day, and two such days running file a task (GUESS).
+- **Reopens**: twenty changes asked about with no fault ever filed (`make process-looks COUNT=1`), or a harm found by hand that a day's page
+  could have shown.

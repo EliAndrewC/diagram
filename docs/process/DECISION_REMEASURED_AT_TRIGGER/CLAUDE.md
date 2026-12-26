@@ -25,6 +25,9 @@ Read by `l7r-gate check process-idents` from the `triggers` of each `ident.json`
   week have passed, at the latest at three times the time (GUESSES), and records them in `measurements/looks.jsonl`, which restarts no count.
   A figure past its line, or whose command gives no number, files a task and undoes nothing. One marked `ongoing` at twice its line is put
   first and wakes the session. After the third look the trigger is taken out.
+- `unmeasured_asked_daily`: once a UTC day at most, one agent (`spec-fidelity`) is given the changes looked at since the last time, with
+  their rules and figures, and names at most one thing a change that nobody thought to measure, with a command that would show it. It
+  measures nothing itself. `make process-looks` runs the command, one that only reads, and files a task only where the number is past its line.
 - `landing_is_a_ticked_box`: a task has landed when its box is ticked on `develop` (`origin/main` where there is no `develop`), or its own
   file moves to the closed folder, whatever the commit's subject says. A withdrawn task, an amended line and a tick taken back count nothing.
 

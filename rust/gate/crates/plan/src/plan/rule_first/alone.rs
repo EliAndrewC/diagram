@@ -42,7 +42,8 @@ static RECORD: LazyLock<Regex> = LazyLock::new(|| {
 
 // Can a change to `path` change our process? Code can, and any page that is no record, since somebody is told to follow it: a page of a kind
 // not foreseen here is judged and not passed over.
-fn shapes_process(path: &str) -> bool {
+#[must_use]
+pub fn shapes_process(path: &str) -> bool {
     checklist::lands_code(path) || !RECORD.is_match(path).unwrap_or(false)
 }
 

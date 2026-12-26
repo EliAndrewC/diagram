@@ -23,3 +23,8 @@ The reviewer's own search (529 T03). Every verdict on a tooling task holds what 
 2026-12-26. How many blocked on it: the decisions there with the ids `Process rule`, `Attempts`, `Reasons` or `No rule` ruled NOT LEGITIMATE.
 Mend the criterion where a later change calls a further attempt what a verdict passed as a first one. Take it out where the arbiter overturns
 more than 1 in 5 of its blocks (GUESS).
+
+529 T07 adds two agents' runs after a landing: the hand fixes judged at their first look, and the day's question of what nobody measured. Its three
+figures, `UNJUDGED`, `FAILED` and `ASKED`, are printed by `make process-looks COUNT=1` and stand with their lines as the `looks` trigger of
+`DECISION_REMEASURED_AT_TRIGGER` (`docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json`). `FAULTS 0` once 20 changes have been asked about would
+mean taking the day's question out (GUESS).

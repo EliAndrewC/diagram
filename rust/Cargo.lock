@@ -1379,6 +1379,7 @@ dependencies = [
  "l7r_gate_lane_base",
  "l7r_gate_lane_dispatch",
  "l7r_gate_memory",
+ "l7r_gate_process_checks",
  "l7r_gate_registry",
  "l7r_gate_research",
  "l7r_gate_task_base",

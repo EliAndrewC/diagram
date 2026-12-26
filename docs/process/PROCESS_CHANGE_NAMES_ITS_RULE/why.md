@@ -49,3 +49,8 @@ git, since the fix is committed before anyone judges them.
 
 `example_shown_twice`: a good answer alone would not show how an honest first answer goes wrong. The case shown named its figure and its earlier
 attempt, and still missed the cause and a figure that could not see its own failure.
+
+`hand_fix_judged_at_first_look`: a hand fix is made when waiting costs more than a fault in it, so nobody holds it up; it is judged as soon as
+that is over. One run for all that are due, since each run reads the same instructions again. `hand_fix_with_no_answers_listed`: nothing
+refuses a fix filed with no answers, so one that went round the command would otherwise be seen by nobody. It is told by its files and its
+subject, which can mistake a tool's commit for a hand fix, so it is a list and no refusal.

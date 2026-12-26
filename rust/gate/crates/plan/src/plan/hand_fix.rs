@@ -17,6 +17,7 @@ use serde_json::{json, Value};
 use super::record::{Stop, REVIEWER};
 use super::rule::{self, Said, Way};
 use super::rule_first::alone::ruled;
+pub use super::rule_first::alone::shapes_process;
 use super::rule_first::bundle::{write, Subject};
 use super::rule_first::cut::Own;
 use super::rule_first::{findings, hidden, FOUND};
@@ -143,6 +144,18 @@ fn keep(root: &Path, commit: &str, text: &str) -> Result<String, Stop> {
         "hand-fix: the answers of {} are kept, its rule `{rule}`\n",
         &id[..12]
     ))
+}
+
+// Every fix whose answers are kept under the git common directory `common`, by its commit; one that does not read is passed over.
+#[must_use]
+pub fn all(common: &Path) -> Vec<Value> {
+    let files = std::fs::read_dir(common.join(DIR)).into_iter().flatten();
+    let mut paths: Vec<PathBuf> = files.flatten().map(|e| e.path()).collect();
+    paths.sort();
+    let texts = paths.iter().filter_map(|p| std::fs::read_to_string(p).ok());
+    texts
+        .filter_map(|t| serde_json::from_str(&t).ok())
+        .collect()
 }
 
 // The fix as the bundle's writers read a task: its short id, and a line that carries its rule.

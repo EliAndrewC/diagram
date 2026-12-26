@@ -14,15 +14,15 @@ const RECORDS: &str = "docs/process/SOME_RULE/measurements/looks.jsonl";
 const EVENT: &str = r#"{"kind": "event", "case": "a case"}"#;
 const STAGING: &str = "refs/heads/staging";
 const DEVELOP: &str = "refs/heads/develop";
-const HOUR: f64 = 3_600.0;
+pub(super) const HOUR: f64 = 3_600.0;
 // 2026-12-01T00:00:00Z
-const T0: f64 = 1_796_083_200.0;
+pub(super) const T0: f64 = 1_796_083_200.0;
 
 fn figure(line: f64) -> Value {
     json!({"target": "count SINCE={start}", "figure": "N ([0-9.]+)", "above": line, "before": 5, "ongoing": true})
 }
 
-fn trigger(task: &str) -> Value {
+pub(super) fn trigger(task: &str) -> Value {
     json!({"kind": "looks", "task": task, "rule": "one", "figures": {
         "works": figure(3.0),
         "unbroken": {"by_hand": "the session reads the log"},
@@ -30,7 +30,7 @@ fn trigger(task: &str) -> Value {
 }
 
 // A repository whose `develop` was promoted at T0 with the triggers `all`, `staging` beside it.
-fn world(tag: &str, all: &[Value]) -> TempDir {
+pub(super) fn world(tag: &str, all: &[Value]) -> TempDir {
     let dir = repo(tag);
     git(&dir, &["commit", "-q", "--allow-empty", "-m", "before"]);
     let list: Vec<String> = std::iter::once(EVENT.to_owned())
@@ -94,7 +94,7 @@ fn at_by(
     })
 }
 
-fn records(dir: &Path) -> Vec<Value> {
+pub(super) fn records(dir: &Path) -> Vec<Value> {
     let text = l7r_gate_core::checks::git_text(dir, &["show", &format!("{STAGING}:{RECORDS}")]);
     text.lines()
         .map(|l| serde_json::from_str(l).unwrap())

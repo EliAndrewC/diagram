@@ -4,12 +4,14 @@
   "values": [],
   "triggers": [
     {"kind": "looks", "task": "F529.T06", "rule": "process_change_looked_at", "figures": {"works": {"target": "process-looks COUNT=1", "figure": "LATE ([0-9]+)", "above": 0}, "unbroken": {"target": "process-looks COUNT=1", "figure": "SLOWEST ([0-9.]+)", "above": 1200, "ongoing": true}, "used": {"target": "process-looks COUNT=1", "figure": "TAKEN ([0-9]+)", "below": 20}}},
+    {"kind": "looks", "task": "F529.T07", "rule": "unmeasured_asked_daily", "figures": {"works": {"target": "process-looks COUNT=1", "figure": "UNJUDGED ([0-9]+)", "above": 0}, "unbroken": {"target": "process-looks COUNT=1", "figure": "FAILED ([0-9]+)", "above": 5}, "used": {"target": "process-looks COUNT=1", "figure": "ASKED ([0-9]+)", "below": 20}}},
     {
       "kind": "event",
       "case": "a decision found by hand to be out of date while no trigger of its own was due"
     }
   ],
   "enforcement": [
+    {"kind": "tool", "what": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking.rs asks the day's question, runs the commands named and files what is past its line; rust/gate/crates/lane_watch/src/watchdog/looks/asked.rs starts the agent"},
     {
       "kind": "tool",
       "what": "rust/gate/crates/process_checks/src/checks/process_idents/ident.rs refuses a missing or malformed trigger, and owed.rs beside it refuses a last measurement with no base under a landings trigger and lists what is due, in l7r-gate check process-idents"

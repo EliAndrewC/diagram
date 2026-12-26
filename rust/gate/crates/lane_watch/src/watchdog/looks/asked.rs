@@ -1,0 +1,72 @@
+// WHAT IS ASKED OF AN AGENT AFTER A PROCESS CHANGE HAS LANDED, started and ended here (529 T07): `make process-looks` lays an asking down
+// (`process_checks`' `looks/asking.rs`), a step starts one headless [`AGENT`] on it, and notes the agent's end for the next `make
+// process-looks` to read. It wakes nobody: an asking that comes to nothing is filed there.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily
+
+use std::path::Path;
+
+use l7r_gate_process_checks::checks::process_idents::looks::kept::{
+    self, moved, ALL, ASKED, ENDED, RUNNING,
+};
+use l7r_lane_facts::agent::lives;
+use l7r_os::signal::{send, Target, SIGTERM};
+use serde_json::{json, Value};
+
+use crate::dispatch::Sent;
+
+// The agent that judges a plan's fidelity: what a hand fix is judged by is its own criterion, and the day's question needs no more.
+pub const AGENT: &str = "spec-fidelity";
+// How long an agent may work before it is ended.
+// PROCESS: GUESS
+pub const BOUND_S: f64 = 1_800.0;
+// How long an asking may wait for an agent that cannot start, before it is noted as come to nothing.
+// PROCESS: GUESS
+pub const WAIT_S: f64 = 7_200.0;
+
+// The asking `v` at `now`, moved on by what `proc` shows and `start` does; none where it stands as it was.
+fn next(v: &Value, proc: &Path, now: f64, start: Start) -> Option<Value> {
+    let gone = now - v["t"].as_f64().unwrap_or(0.0);
+    let end = |why: &str| Some(moved(v, ENDED, now, &[("why", json!(why))]));
+    if v["state"] == ASKED {
+        return match start(v["prompt"].as_str().unwrap_or_default()) {
+            Ok(s) => {
+                let log = json!(s.log.to_string_lossy());
+                let more = [("pid", json!(s.pid)), ("log", log), ("began", json!(now))];
+                Some(moved(v, RUNNING, now, &more))
+            }
+            // the output file named is the last agent's, and is not this one's
+            Err(why) if gone > WAIT_S => {
+                let more = [("log", json!("")), ("why", json!(why))];
+                Some(moved(v, ENDED, now, &more))
+            }
+            Err(_) => None,
+        };
+    }
+    if v["state"] != RUNNING {
+        return None;
+    }
+    let pid = v["pid"].as_u64().unwrap_or(0);
+    if !lives(proc, pid, AGENT) {
+        return end("");
+    }
+    if gone <= BOUND_S {
+        return None;
+    }
+    let _ = u32::try_from(pid).map(|p| send(Target::Group(p), SIGTERM));
+    end("it worked past its bound and was ended")
+}
+
+// How an agent is started on a prompt.
+pub type Start<'a> = &'a dyn Fn(&str) -> Result<Sent, String>;
+
+// One step at `now` over both askings under `common`. One that cannot be written stands as it was, and is met again at the next check.
+pub fn step(common: &Path, proc: &Path, now: f64, start: Start) {
+    for name in ALL {
+        if let Some(v) = next(&kept::read(common, name), proc, now, start) {
+            let _ = kept::write(common, name, &v);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests;
