@@ -21,6 +21,11 @@
 // token is the first `Token` line of its pid at or after its `t0`. The shell's tool builds write the same line (`build-slot.sh`'s
 // `_build_slot_join`). A token a running build grew by writes none: the question is what it started on.
 //
+// THE WAIT OF A BUILD THAT HAS STARTED: a `slot-wait` `Phase` line is the wait for a call's slot or first token, and says nothing of one
+// that runs on one token while the rest are held. So a call that had no further token to take for a second or more writes a third line
+// at its end, `{"ev": "Lack", "src", "t0", "pid", "s"}`: `t0` the end, `s` the seconds (`pool.rs`'s `Broker::lacked`, at most what it
+// waited). `make sampler-report` sums them. The shell's tool builds write none.
+//
 // THE FILE'S SIZE (GUESS, a knob in this constant): past 4 MiB, about 20,000 lines of about 200 bytes, the writer moves it aside to
 // `holds.1.jsonl` over the last such file and begins again. A hold writes two lines, its mark and its token's, so at 4,000 holds a
 // day a file lasts two to three days, and a reader has at least the last of them. Never a refusal: a mark that cannot be written is
@@ -30,7 +35,7 @@ use std::fs::File;
 use std::io::Write as _;
 use std::os::unix::io::AsRawFd as _;
 use std::path::Path;
-use std::time::SystemTime;
+use std::time::{Duration, SystemTime};
 
 use l7r_event_log::guards::event_log_hooks::now_stamp;
 use serde_json::json;
@@ -91,6 +96,21 @@ pub(in crate::rustc) fn token(world: &World, dir: &Path, first: &File) {
             "make": world.make,
             "pid": std::process::id(),
             "token": name,
+        });
+        append(dir, &format!("{row}\n"));
+    }
+}
+
+// How long the call whose fifo was `fifo`, in the tokens' directory, had no further token to take, as one `Lack` line in that directory's
+// `FILE`; none under a second.
+pub(in crate::rustc) fn lacked(fifo: &Path, lacked: Duration) {
+    if let Some(dir) = fifo.parent().filter(|_| lacked.as_secs() > 0) {
+        let row = json!({
+            "ev": "Lack",
+            "src": "rust",
+            "t0": now_stamp(SystemTime::now()),
+            "pid": std::process::id(),
+            "s": lacked.as_secs(),
         });
         append(dir, &format!("{row}\n"));
     }

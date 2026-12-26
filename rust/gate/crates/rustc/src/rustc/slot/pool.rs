@@ -102,6 +102,7 @@ use std::time::{Duration, Instant, SystemTime};
 
 use l7r_gate_rustc_base::line::Line;
 
+use super::mark;
 use super::ticket::{self, Ticket};
 use crate::rustc::target_lock::Turn;
 
@@ -602,7 +603,7 @@ pub(in crate::rustc) struct Joined {
     // The fifo and its broker; none for a token held alone (`alone`).
     fifo: Option<PathBuf>,
     stop: Arc<AtomicBool>,
-    broker: Option<JoinHandle<()>>,
+    broker: Option<JoinHandle<Duration>>,
     // The turn of the build directory it compiles in (`target_lock.rs`), let go with the tokens.
     turn: Option<Turn>,
 }
@@ -634,12 +635,13 @@ impl Joined {
 impl Drop for Joined {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::Relaxed);
-        if let Some(b) = self.broker.take() {
+        let lacked = self.broker.take().map(|b| {
             b.thread().unpark();
-            let _ = b.join();
-        }
+            b.join().unwrap_or_default()
+        });
         if let Some(f) = &self.fifo {
             let _ = std::fs::remove_file(f);
+            mark::lacked(f, lacked.unwrap_or_default());
         }
     }
 }
@@ -723,6 +725,9 @@ pub(in crate::rustc) struct Broker {
     own: Vec<File>,
     quiet: Duration,
     next: Duration,
+    // Since when no token could be offered to a cargo that has left none unread, and how long that has been in all.
+    lacks: Option<Duration>,
+    lacked: Duration,
 }
 
 impl Broker {
@@ -737,7 +742,19 @@ impl Broker {
             own: Vec::new(),
             quiet,
             next: Duration::ZERO,
+            lacks: None,
+            lacked: Duration::ZERO,
         }
+    }
+
+    // How long, to `now`, the call had no further token to take. AT MOST what it waited: a cargo with no crate ready to compile asks for
+    // none, and only an offer left unread shows that.
+    // PROCESS: COMPILER_PLACES_SHARED.further_wait_logged
+    pub(in crate::rustc) fn lacked(&self, now: Duration) -> Duration {
+        self.lacked
+            + self
+                .lacks
+                .map_or(Duration::ZERO, |since| now.saturating_sub(since))
     }
 
     // This broker for a call that started on `first`.
@@ -755,6 +772,12 @@ impl Broker {
         self.own.push(token);
     }
 
+    // The call wants no further token, or has one offered.
+    fn served(&mut self, now: Duration) {
+        self.lacked = self.lacked(now);
+        self.lacks = None;
+    }
+
     // One look, `now` since the broker began.
     pub(in crate::rustc) fn look(&mut self, now: Duration) {
         let back = drain(&mut self.end);
@@ -762,29 +785,35 @@ impl Broker {
         if back > 0 {
             self.next = now + self.quiet;
             self.short = None;
+            self.served(now);
         }
         let regained = self.lent.as_ref().and_then(|_| self.pool.regained());
         if let Some(t) = regained {
             self.give_back(t);
         } else if now >= self.next {
             if let Some(t) = self.pool.grown() {
+                self.served(now);
                 if self.lent.is_some() && self.pool.is_common(&t) {
                     self.give_back(t);
                 } else if (&self.end).write_all(&[TOKEN]).is_ok() {
                     self.held.push(t);
                 }
-            } else if self.short.is_none() {
-                self.short = self.pool.short();
+            } else {
+                self.lacks.get_or_insert(now);
+                if self.short.is_none() {
+                    self.short = self.pool.short();
+                }
             }
         }
     }
 }
 
-// A broker's looks, one a [`TICK`], until `stop`, which wakes it.
-fn broke(mut broker: Broker, stop: &AtomicBool) {
+// A broker's looks, one a [`TICK`], until `stop`, which wakes it; how long the call had no further token to take.
+fn broke(mut broker: Broker, stop: &AtomicBool) -> Duration {
     let began = Instant::now();
     while !stop.load(Ordering::Relaxed) {
         broker.look(began.elapsed());
         std::thread::park_timeout(TICK);
     }
+    broker.lacked(began.elapsed())
 }

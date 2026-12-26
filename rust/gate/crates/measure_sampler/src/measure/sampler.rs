@@ -45,6 +45,7 @@ use super::usage_log::after;
 use crate::Reply;
 
 pub mod adjust;
+pub mod kinds;
 pub mod off_pool;
 pub mod others;
 pub mod over;
@@ -340,7 +341,7 @@ fn now() -> u64 {
 // `mem_use` counts as well, and page cache, which is given back. The stall totals are in microseconds. `held` names who holds each
 // held pool tree but the light ones. `top` and the fields beside it are the largest process outside the builds ([`largest`]),
 // `pids` and `pid_top` the process slots in use and the command names holding the most threads, and `tree_pss` each held tree's
-// memory ([`pss`]). `off_pool` names the cargo whose compilers are outside the token pool, in a sample past its count ([`off_pool`]).
+// memory ([`pss`]), and `kinds` the memory and processor time of each tree by the kind of its work ([`kinds`]). `off_pool` names the cargo whose compilers are outside the token pool, in a sample past its count ([`off_pool`]).
 //
 // A figure its file does not give is left out (`max` where the limit is the word `max`, `cpu_some_us` where `/proc/pressure/cpu` is
 // not there).
@@ -400,9 +401,17 @@ pub fn sample(env: &Env, secs: u64) -> Value {
         fields.insert("off_pool".to_owned(), Value::from(outside));
     }
     // each held tree's own memory, a light one's too
-    let trees = pss::of(&env.proc, &busy);
+    let pages = kinds::pages(&env.common);
+    let mut places = pss::paths(&busy);
+    places.extend(pages.iter().cloned());
+    let work = pss::working(&env.proc, &places);
+    let trees = pss::by_holder(&work, &busy);
     if let (false, Some(fields)) = (trees.is_empty(), row.as_object_mut()) {
         fields.insert("tree_pss".to_owned(), json!(trees));
+    }
+    // a sample with no tree worked in says so by an empty one
+    if let Some(fields) = row.as_object_mut() {
+        fields.insert(kinds::KEY.to_owned(), kinds::of(&work, &busy, &pages));
     }
     let names = l7r_base::pids::top(&env.proc, l7r_base::pids::TOP);
     if let (false, Some(fields)) = (names.is_empty(), row.as_object_mut()) {

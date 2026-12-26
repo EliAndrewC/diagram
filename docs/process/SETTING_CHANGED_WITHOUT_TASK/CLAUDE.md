@@ -12,6 +12,10 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
 - `unsure_keeps_higher`: a trial of a value is judged by `make how-sure`, given beforehand the smallest difference that would matter. Its
   word is BETTER, WORSE, THE SAME or CANNOT TELL. CANNOT TELL is never written as no difference, and of a limit on how much runs at once
   the higher value then stays. The command says both; no tool refuses a verdict given without it.
+- `judged_by_kind`: a value is judged on the tasks landed an hour, read by kind: compiled, documentation, research, and beside them the
+  minutes a compiled task takes. A total that holds while compiled tasks fall or take longer is a squeeze, told as one and no gain; as a
+  possible one where they got worse by what matters and `make how-sure` cannot tell. Which figure judges follows the kind put first for now, none unless whoever sets the value says so. No wait and no kill sends a value back.
+  Kept by hand from the setting's sheet (`docs/settings/sheets/CLAUDE.md`), whose figures `make tasks-landed` prints.
 - `read_from_the_record`: every reader takes the value from the one record, `docs/settings/switches.json` of the coordinator's tree, as
   it runs: never from its own tree's copy, nor from an environment variable. `HAND_IN_BASE=` on a command is refused, naming the set to
   run instead. Any other setting's variable is ignored where the record is read, and nothing says so. Two exceptions: a build reads

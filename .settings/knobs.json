@@ -52,7 +52,7 @@
     "default": "4",
     "sets": "the builders at once: the count make builder-next and the pool-idle guard keep filled and, with tree-spare added, the trees the pool holds (its cap) and the cache sweep keeps warm (make builders-set N=)",
     "why": "The count is recorded because a running session cannot raise an environment variable for its own hooks. The default is `builder_auto::BUILDERS` and `builder_pool::CAP`, which tests hold equal to it.",
-    "place": "general"
+    "place": "sheet"
   },
   "tree-spare": {
     "takes": "whole",
@@ -66,7 +66,7 @@
     "default": "2",
     "sets": "the light builders at once, those of documents and measurements alone, each in a light tree that compiles nothing: counted beside the builders, never in their count; 0 gives no task a light tree",
     "why": "511 T23: an environment variable before it, which a runner and a session each read differently. Its default is `builder_pool::LIGHT`, 2 - a test pins the two equal. A GUESS.",
-    "place": "general"
+    "place": "sheet"
   },
   "builder-reuse": {
     "takes": [
@@ -221,7 +221,7 @@
     "default": "8",
     "sets": "the compiler places, the rustc at once over every build on this machine, 99 at most: a build that starts afterwards reads it, in any tree, and one already running keeps the count it began with. Two stay the critical path's and two the short builds', so a place added is an ordinary one. Raise it one or two at a time and watch: at 12 with 8 builders (2026-12-21) compiles took about twice as long, load 44 on 22 cores, so the processor bounds it and not memory alone; a memory limit under 10 GiB lowers it further, and 10 GiB itself holds 13",
     "why": "Eight is a GUESS; `docs/process/audits/build-slot/part-8.md` holds the trials of other counts.",
-    "place": "general"
+    "place": "sheet"
   },
   "record-places": {
     "takes": "count",
@@ -233,7 +233,7 @@
     "takes": "count",
     "default": "3",
     "sets": "the research sessions (make page-session, and one started by hand in a pages tree) that run at once, each in a pages tree of its own (pages, pages2 and so on), made as it is first taken; one past the count is refused. With run-dispatch at runner the lane's runner keeps them full while work waits, and the watchdog says where they stand empty 10 minutes",
-    "place": "general"
+    "place": "sheet"
   },
   "coordinator-foreground-s": {
     "takes": "seconds",

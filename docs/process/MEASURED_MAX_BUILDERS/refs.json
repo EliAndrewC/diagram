@@ -131,6 +131,7 @@
     }
   ],
   "named_by": [
+    ".settings/sheets/builders.md",
     ".settings/switches.json",
     ".tooling/logs/review-ledger/2026-12-118.md",
     ".tooling/logs/review-ledger/2026-12-147.md",
@@ -238,6 +239,10 @@
     "scripts/make/switches.mk"
   ],
   "names": [
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/CLAUDE.md",
+      "name": "docs/settings/sheets/builders.md"
+    },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "docs/process/POOL_TREES_KEPT_BUSY/history.md"
@@ -377,6 +382,10 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "528 T59"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "529 T10"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history/01.md",

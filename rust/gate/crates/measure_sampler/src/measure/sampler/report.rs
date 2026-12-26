@@ -34,6 +34,7 @@ use crate::Reply;
 
 pub mod beside;
 pub mod contention;
+pub mod short;
 use beside::Beside;
 
 // The seconds between two samples past which the pair is a gap. GUESS: twelve of the default interval, so a late sample under
@@ -379,6 +380,9 @@ fn table(source: &str, window: &[Sample], skipped: usize, env: &Env) -> String {
     let _ = writeln!(out, "  held = the pool trees a task holds at the sample (a hand log's builders=, ? where it has none); a held tree's builder may be idle, so a row is at most that many at work; code = those whose brief is not a measurement (the pool log's brief lines; ? where the sample names no holders)");
     let _ = writeln!(out, "  hours = the row's counted pairs; hand-ins = the pool log's done lines, slot waits = the pool trees' slot-wait Phase lines, each booked to the sample before it, as a span's hours are; largest outside the builds = the samples' top, with its pid since 461 T209 (none before 461 T163)");
     at_work(&mut out, window, beside, env, (max, cores));
+    let rows: Vec<(f64, &Map<String, Value>)> = window.iter().map(|s| (s.at, &s.row)).collect();
+    out += &super::kinds::lines(&rows, GAP_S);
+    out += &short::line(&env.slots, (first.at, last.at));
     out + &contention::lines(window, &env.common)
 }
 

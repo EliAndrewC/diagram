@@ -105,3 +105,22 @@
 - **Taken**: `unsure_keeps_higher`, and `make how-sure`. Its figures: `measurements/2026-12-26/s1861-how-sure/results.md`.
 - **Reopens**: a trial the command called BETTER or WORSE whose repeat gave the other word, or a month in which every trial reads CANNOT
   TELL: then the known scatter is too wide a yardstick, or the trials too short to be worth running. Looked at on 2027-01-26.
+
+## A value is judged by the kinds of task, and the first four sheets (2026-12-26, 529 T10)
+
+- **Weighed**: what a task's kind is read from. On the GM's words of 2026-12-25, about 1:25 PM ET: "it's not enough to look at tasks per hour"; where documentation starves the
+  compilers, "we at least want to know that" (`F529/request.md`).
+- **Rejected**: its tag, as 529's plan had it: that says what was planned. Its commit alone, as `make how-sure` read it: a light builder's
+  comment in a Rust file counted as compiled, 135 of 204 tasks one night where 48 were.
+- **Rejected**: a squeeze called at twice what a figure moves from hour to hour (529 plan D11's GUESS): that is 5.1 compiled tasks an hour of
+  10.9. A sheet names the difference that would matter, and `make how-sure` gives the word.
+- **Rejected**: a squeeze told only where that word is WORSE. No trial yet run was long enough for it by the minutes (8 to 12 builders, 19 to 43
+  minutes: CANNOT TELL), so one worse by what matters is told as a possible squeeze, and the higher value stands.
+- **Rejected**: the minutes' scatter read from every stretch: one held task alone in its hours made it 378 minutes for two hours, and stretches of
+  8 tasks or more make it 60.
+- **Rejected**: a trial of the documentation places to learn what limits them: the kept samples show it is the processor.
+- **Taken**: `judged_by_kind`, `make tasks-landed`, and the sheets of `builders`, `compiler-places`, `builders-light` and
+  `research-trees`. A light tree's task is documentation; another's is told by its commit's files.
+- **Measurements**: `measurements/2026-12-26/529-t10-first-sheets/results.md`.
+- **Reopens**: a squeeze found by hand that the word passed over, or a trial of the documentation places in which memory stall rises and
+  processor stall does not.

@@ -26,10 +26,10 @@ pub mod sums;
 mod tests;
 
 use known::{cut, hours, Figure, Known, Period, BLOCK_H, RUNS_H};
-use pool::HandIn;
+use pool::{HandIn, Kind};
 use sums::{median, middle, num, range, word, Block, Middle, Range, Word, FEWEST};
 
-const USAGE: &str = "usage: make how-sure MATTERS=<n>|<n>% BEFORE=\"<from>..<to> ...\" AFTER=\"<from>..<to> ...\" [FIGURE=all|compiled|documentation|minutes] [SCATTER=<from>..<to>] [COUNTS=\"<before> <after>\"]\n   or: make how-sure MATTERS=<n>|<n>% BEFORE=\"<figures>\"|<file> AFTER=\"<figures>\"|<file> [LESS=1]   (a file's line: [<ISO UTC>] <figure>)\n   or, before a trial: make how-sure MATTERS=<n>|<n>% [FIGURE=] [SCATTER=]\n   MATTERS= is the smallest difference that would matter, named before the trial; an end is <N>h ago or an ISO UTC time";
+const USAGE: &str = "usage: make how-sure MATTERS=<n>|<n>% BEFORE=\"<from>..<to> ...\" AFTER=\"<from>..<to> ...\" [FIGURE=all|compiled|documentation|research|minutes] [SCATTER=<from>..<to>] [COUNTS=\"<before> <after>\"]\n   or: make how-sure MATTERS=<n>|<n>% BEFORE=\"<figures>\"|<file> AFTER=\"<figures>\"|<file> [LESS=1]   (a file's line: [<ISO UTC>] <figure>)\n   or, before a trial: make how-sure MATTERS=<n>|<n>% [FIGURE=] [SCATTER=]\n   MATTERS= is the smallest difference that would matter, named before the trial; an end is <N>h ago or an ISO UTC time";
 
 // The days before the first period that the known scatter is read from. GUESS: a week holds each hour of the day and each day.
 // PROCESS: GUESS
@@ -44,7 +44,7 @@ struct Ask<'a> {
 }
 
 // An end of a period: `<N>h` before now, or an ISO UTC time.
-fn end(text: &str, now: f64) -> Result<f64, String> {
+pub(super) fn end(text: &str, now: f64) -> Result<f64, String> {
     let at = match text.strip_suffix('h').map(str::parse::<f64>) {
         Some(Ok(h)) => now - h * 3600.0,
         _ => epoch(text),
@@ -171,16 +171,32 @@ fn told(
     })
 }
 
+// A squeeze: compiled tasks fewer, or longer, by what matters or more, whatever the total did. It is told where the word is unsure too,
+// since the minutes of one evening are seldom sure.
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind
+fn squeeze(figure: Figure, told: &Told) -> String {
+    let (worse, how) = match figure {
+        Figure::Compiled => (-told.drawn.diff, "fewer compiled tasks an hour"),
+        Figure::Minutes => (told.drawn.diff, "more minutes for a compiled task"),
+        _ => return String::new(),
+    };
+    match told.word {
+        Word::Worse => format!("A SQUEEZE of compiled work, {worse:.1} {how}: where the total is not WORSE, tell it as one and as no gain.\n"),
+        Word::CannotTell if worse >= told.matters => format!("A POSSIBLE SQUEEZE of compiled work, {worse:.1} {how}, past the {:.1} that would matter but not sure: tell it as one beside the total's word. It takes no value back by itself.\n", told.matters),
+        _ => String::new(),
+    }
+}
+
 // What a side's hand-ins were, so that a reader sees whether the work was alike.
 fn alike(side: &str, periods: &[Period], all: &[HandIn]) -> String {
     let mine: Vec<&HandIn> = all
         .iter()
         .filter(|h| periods.iter().any(|p| p.0 <= h.at && h.at < p.1))
         .collect();
-    let compiled: Vec<&&HandIn> = mine.iter().filter(|h| h.compiled).collect();
+    let compiled: Vec<&&HandIn> = mine.iter().filter(|h| h.kind == Kind::Compiled).collect();
     let minutes: Vec<f64> = compiled.iter().filter_map(|h| h.minutes).collect();
     format!(
-        "- {side}: {:.1} hours; {} of {} hand-ins changed compiled code, the middle one {} minutes after its take\n",
+        "- {side}: {:.1} hours; {} of {} tasks were compiled ones, the middle one {} minutes after its take\n",
         periods.iter().map(|p| hours(*p)).sum::<f64>(),
         compiled.len(),
         mine.len(),
@@ -188,7 +204,7 @@ fn alike(side: &str, periods: &[Period], all: &[HandIn]) -> String {
     )
 }
 
-fn stamp(at: f64) -> String {
+pub(super) fn stamp(at: f64) -> String {
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -198,8 +214,9 @@ fn stamp(at: f64) -> String {
     utc(secs)
 }
 
-// The commits that touched the settings between two times, of this tree's history and staging's.
-fn settings_moved(root: &Path, (from, to): Period) -> String {
+// The commits that touched the settings between two times, of this tree's history and staging's, each as git's `format` shows it.
+pub(super) fn settings_moved(root: &Path, (from, to): Period, format: &str) -> String {
+    let format = format!("--format={format}");
     let (since, until) = (
         format!("--since={}", stamp(from)),
         format!("--until={}", stamp(to)),
@@ -212,7 +229,7 @@ fn settings_moved(root: &Path, (from, to): Period) -> String {
             "HEAD",
             &since,
             &until,
-            "--format=- %cI %s",
+            &format,
             "--",
             "docs/settings/switches.json",
             ".settings/switches.json",
@@ -227,7 +244,7 @@ fn beside(root: &Path, before: &[Period], after: &[Period], all: &[HandIn]) -> S
         every().map(|p| p.0).fold(f64::INFINITY, f64::min),
         every().map(|p| p.1).fold(0.0, f64::max),
     );
-    let moved = Some(settings_moved(root, span))
+    let moved = Some(settings_moved(root, span, "- %cI %s"))
         .filter(|m| !m.is_empty())
         .unwrap_or_else(|| "- none\n".to_owned());
     format!(
@@ -240,7 +257,7 @@ fn beside(root: &Path, before: &[Period], after: &[Period], all: &[HandIn]) -> S
 }
 
 // The hand-ins of the log that fall in any of `periods`, each marked as compiled or not.
-fn held(root: &Path, periods: &[Period]) -> Result<Vec<HandIn>, String> {
+pub(super) fn held(root: &Path, periods: &[Period]) -> Result<Vec<HandIn>, String> {
     let mut all = pool::read(&common_git_dir(root))?;
     all.retain(|h| periods.iter().any(|p| p.0 <= h.at && h.at < p.1));
     pool::mark(root, &mut all);
@@ -290,6 +307,7 @@ fn periods(p: &Parsed, ask: &mut Ask, root: &Path) -> Result<String, String> {
     let sides = (&blocks(&before)[..], &blocks(&after)[..]);
     let half = known.half(&before, &after);
     let mut told = told(ask, &name, figure.middle(), sides, half)?;
+    told.text += &squeeze(figure, &told);
     if told.word == Word::CannotTell {
         let longest = |ps: &[Period]| ps.iter().map(|p| hours(*p)).sum::<f64>();
         let least = longest(&before).max(longest(&after)) * told.longer();

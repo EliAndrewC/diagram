@@ -51,6 +51,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         Some("sampler") => sampler::cli(rest, root),
         // a live census of the compiler processes, ended at its window
         Some("how-sure") => how_sure::cli(rest, tool_yield::now()),
+        Some("tasks-landed") => tasks_landed::cli(rest, tool_yield::now()),
         Some("census") => census::cli(rest),
         Some("guard-log") => guard_log::cli(rest, &home()),
         Some("review-yield") => review_yield::cli(rest, root),
@@ -140,7 +141,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         ),
         _ => reply(
             String::new(),
-            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | work-budget-review | push-check-times | model-trial | depiction-replay | feature-report | task-time | task-time-turns-and-tokens | compare | how-sure | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | docs-audit | reads | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | audit | spec\n"
+            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | work-budget-review | push-check-times | model-trial | depiction-replay | feature-report | task-time | task-time-turns-and-tokens | compare | how-sure | tasks-landed | tier-counts | handover | task-progress | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | spent | prompt-head | usage-fill | pre-review | docs-audit | reads | pool-count | check-changes | crate-split | holders | tree-idle | tool-builds | slot-tell | hook-output | cover-builds | fixup-reruns | fixup-builders | audit | spec\n"
                 .to_owned(),
             2,
         ),
@@ -223,6 +224,7 @@ mod tests {
         assert_eq!(ask(&["tier-counts", "--nope"]), 2);
         assert_eq!(ask(&["compare"]), 2);
         assert_eq!(ask(&["how-sure"]), 2);
+        assert_eq!(ask(&["tasks-landed", "--nope"]), 2);
         assert_eq!(ask(&["census"]), 2);
         assert_eq!(ask(&["reads"]), 2);
         assert_eq!(ask(&["pool-count"]), 2);

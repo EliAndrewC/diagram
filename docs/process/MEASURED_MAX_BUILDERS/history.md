@@ -186,3 +186,12 @@
 - **Taken**: `idle_hold_uncounted` says it, and a dispatch is matched to its hold by task and tree.
 - **Rejected**: the dispatch's line stamped as it is written: the lines already in the log would still be misread.
 - **Reopens**: a tree stands counted with no builder in it after the runner's next sweep.
+
+## 2026-12-26: a count is judged by the kinds of task, not the total alone (529 T10)
+
+- **Weighed**: `count_recorded` as it stood, "judged on the tasks landed an hour alone". On the GM's words of 2026-12-25, about 1:25 PM ET: "it's not enough to look at tasks per hour"; where documentation starves the
+  compilers, "we at least want to know that" (`F529/request.md`).
+- **Taken**: `count_recorded` reads the same tasks by kind and points to the rule that holds for every setting. That no wait and no kill
+  sends a count back stands.
+- **Rejected**: the kinds and the squeeze told here again: the documentation, research and compiler places are judged the same way.
+- **Reopens**: as `SETTING_CHANGED_WITHOUT_TASK/history.md`, the entry of the same day, says.

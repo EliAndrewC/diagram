@@ -199,3 +199,11 @@
   with its first start kept.
 - **Measurements**: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-26/standalone-s1276-arrival-order-after/results.md`.
 - **Reopens**: a waiter passed by a build begun after it under another count, both on tools that hold this.
+
+## 2026-12-26: a started build's wait for a further place is logged (529 T10)
+
+- **Weighed**: the slot-wait minutes as they stand, which are the wait for a first place alone, against the time a running build had no
+  further place to take. A sheet that judges the count of places is to say how long builders are held up on the compiler.
+- **Rejected**: what a build truly waited: cargo does not say when it wants a place, and only an offer it leaves unread shows that it does not.
+- **Taken**: `further_wait_logged`, one line a build in the file of the holds.
+- **Reopens**: the figure read as a wait and a count moved on it, or the line's writing seen to slow a build.

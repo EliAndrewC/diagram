@@ -18,6 +18,7 @@ use super::slot::{quick, quiet};
 use super::{world_with, World};
 use crate::checks::scratch;
 use crate::rustc::slot::jobs::{self, CARGO as JOBS};
+use crate::rustc::slot::mark;
 use crate::rustc::slot::policy::LEND_DEFAULT;
 use crate::rustc::slot::pool::{self, Broker, Pool, Wait, EXPRESS, FLAGS, RESERVED, TOKENS};
 use crate::rustc::slot::{around, take, with_pool, Slots};
@@ -209,6 +210,43 @@ fn an_offer_no_reader_takes_is_taken_back_and_no_offer_is_made_while_a_call_wait
     assert!(until(FIVE_S, Duration::from_millis(1), || !p.wanted()));
     broker.look(quiet);
     assert!(comes_to(&dir, 3, 1), "none waits: offered again");
+}
+
+// Asserts COMPILER_PLACES_SHARED.further_wait_logged.
+#[test]
+fn a_started_build_s_time_with_no_further_token_is_counted_until_one_is_offered_and_logged_from_a_second_up(
+) {
+    let dir = scratch("pool-lacks");
+    let p = pool_at(&dir, 1, 0);
+    let mut broker = Broker::new(p.clone(), fifo_end(&p), Duration::from_secs(30));
+    let at = Duration::from_secs;
+    // free: an offer is made, nothing is lacked
+    broker.look(at(1));
+    assert_eq!(broker.lacked(at(5)), Duration::ZERO);
+    // the offer comes back unread, and another call holds the token when the next is due
+    broker.look(at(5));
+    let other = p.take_free().unwrap();
+    broker.look(at(35));
+    assert_eq!(broker.lacked(at(40)), at(5));
+    broker.look(at(45));
+    assert_eq!(broker.lacked(at(47)), at(12));
+    // it comes free: the count stands where it was
+    drop(other);
+    assert!(until(FIVE_S, Duration::from_millis(1), || {
+        broker.look(at(50));
+        held(&dir, 1) == 1
+    }));
+    assert_eq!(broker.lacked(at(90)), at(15));
+    // the line a call writes at its end
+    let log = || std::fs::read_to_string(dir.join(mark::FILE)).unwrap_or_default();
+    mark::lacked(&dir.join("jobserver-1-0"), Duration::from_millis(999));
+    assert_eq!(log(), "");
+    mark::lacked(&dir.join("jobserver-1-0"), Duration::from_millis(15_400));
+    assert!(
+        log().contains("\"ev\":\"Lack\"") && log().contains("\"s\":15"),
+        "{}",
+        log()
+    );
 }
 
 // Asserts COMPILER_PLACES_SHARED.critical_first.

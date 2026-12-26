@@ -93,7 +93,7 @@ LOGESCAPE = @root=$$(git rev-parse --show-toplevel) && bash -c '. "$$0/scripts/h
 
 QUICK_BUDGET = 60
 
-.PHONY: review-yield cohort-seeds task-add task-tag task-unstart task-withdraw set-down where-time task-time callgrind measure-compare how-sure census tier-counts task-progress land-batch fix-yield
+.PHONY: review-yield cohort-seeds task-add task-tag task-unstart task-withdraw set-down where-time task-time callgrind measure-compare how-sure tasks-landed census tier-counts task-progress land-batch fix-yield
 
 # THE TARGETS stand in scripts/make/<subject>.mk; scripts/make/CLAUDE.md says which file holds which. A new target goes into its
 # subject's file and that file's row of the index. Every tool that reads the targets reads them through `l7r_text::makefile`, which

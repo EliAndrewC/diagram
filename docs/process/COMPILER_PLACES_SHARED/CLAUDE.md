@@ -23,6 +23,9 @@ A place is one compiler running at once (a `token` in the code). A build starts 
   each look, so a changed count holds for it too, and it keeps its place in line.
 - `one_wait_a_run`: a run keeps its place from one build it owes to the next, before any test, and a critical run over its lints too; an
   ordinary run gives it up where a critical build waits.
+- `further_wait_logged`: a build that has started writes at its end how long it had no further place to take, from a second up; `make
+  sampler-report` sums it. It is at most what the build waited, since one with nothing ready to compile asks for no place. The shell's own
+  tool builds write none.
 - `builds_joined_by_family`: the builds a run owes, and each pass of a lint fix, are made by one cargo call a family - the gate's
   crates, or the guard's. Up to 8 crates (a GUESS), each told to compile alone, are built in turn in the short lane instead.
 - `no_place_held_idle`: a build keeps a place only with its target directory's turn; where another holds that directory it waits with

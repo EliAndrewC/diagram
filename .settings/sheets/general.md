@@ -7,12 +7,13 @@ it owes a sheet of its own (`CLAUDE.md` beside this file; the second time is a G
 
 | figure | part | command | counts from |
 |---|---|---|---|
-| tasks landed an hour, in all and for compiled, documentation and research tasks | judged by | `make task-time SINCE=<from> UNTIL=<to>` names each landed task (it can run for several minutes); the split by kind is counted by hand from each task's tag | what `make how-sure MATTERS=<it> BEFORE= AFTER=` calls BETTER or WORSE |
-| the time a compiled task takes, from its take to its hand-in | judged by | `make task-time SINCE=<from> UNTIL=<to>` | the same, with `FIGURE=minutes` |
+| tasks landed an hour, in all and for compiled, documentation and research tasks | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | what `make how-sure MATTERS=<it> BEFORE= AFTER=` calls BETTER or WORSE, `FIGURE=` naming the kind |
+| the middle minutes of a compiled task, from its take to its hand-in | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | the same, with `FIGURE=minutes` |
 | memory, processor and disk waits, and the minutes builders wait for a compiler | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | how long promotions take | explains | `make tier-counts SINCE=<from> UNTIL=<to>` | not measured |
 
 `<from>` and `<to>` are ISO UTC times. Take the figures over the span before the set, and again over the span after it.
+How they are read together, and what a squeeze is: `CLAUDE.md` beside this file, "How a value is judged".
 
 ## Span
 

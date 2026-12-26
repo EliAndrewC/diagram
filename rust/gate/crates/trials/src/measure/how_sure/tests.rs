@@ -7,7 +7,7 @@ use l7r_gate_core::record::testkit::{git, put};
 use l7r_os::iso::epoch;
 
 use super::known::{cut, Figure, Known};
-use super::pool::{hand_ins, read, HandIn};
+use super::pool::{hand_ins, read, researched, HandIn, Kind};
 use super::sums::{median, middle, range, spread, word, Block, Middle, Range, Word};
 use super::{cli, stamp};
 use crate::checks::scratch;
@@ -123,7 +123,12 @@ fn hand_in(at: f64, compiled: bool) -> HandIn {
         at,
         commit: String::new(),
         minutes: Some(30.0),
-        compiled,
+        kind: if compiled {
+            Kind::Compiled
+        } else {
+            Kind::Documentation
+        },
+        light: false,
     }
 }
 
@@ -191,6 +196,31 @@ fn what_a_run_can_show_follows_the_known_scatter() {
     assert!(known(3.0).half(&one, &later).is_none());
 }
 
+// Would catch the middle of one task held for hours being read as what a whole stretch does.
+#[test]
+fn the_minutes_scatter_is_read_from_stretches_of_enough_tasks_or_of_as_few_as_the_trials_own() {
+    // four hours of ten tasks at 30 minutes, then two of a single task, held 600 in the first and 20 in the second, and so on for 48 hours
+    let all: Vec<HandIn> = (0..48)
+        .flat_map(|h| (0..if h % 6 < 4 { 10 } else { 1 }).map(move |i| (h, i)))
+        .map(|(h, i)| HandIn {
+            minutes: Some([30.0, 30.0, 30.0, 30.0, 600.0, 20.0][h as usize % 6]),
+            ..hand_in(f64::from(h) * 3600.0 + f64::from(i), true)
+        })
+        .collect();
+    let known = |to: f64| Known {
+        over: (0.0, to * 3600.0),
+        figure: Figure::Minutes,
+        all: &all,
+    };
+    assert!(near(known(48.0).shows(1.0).unwrap(), 0.0));
+    let at = |h: f64| [(h * 3600.0, (h + 1.0) * 3600.0)];
+    // a side of ten tasks each, then one of a single task
+    assert!(near(known(48.0).half(&at(0.0), &at(1.0)).unwrap(), 0.0));
+    assert!(known(48.0).half(&at(3.0), &at(4.0)).unwrap() > 300.0);
+    // six hours hold three neighbors of enough tasks, too few to go by, and five of any
+    assert!(known(6.0).shows(1.0).unwrap() > 300.0);
+}
+
 // A repository whose pool log holds `per_hour(hour)` hand-ins in each hour of the ten days before NOW, all of one compiled commit.
 fn world(tag: &str, per_hour: impl Fn(i32) -> i32) -> crate::checks::TempDir {
     let root = scratch(tag);
@@ -229,9 +259,49 @@ fn two_short_periods_alike_by_chance_cannot_tell_and_the_higher_count_is_kept() 
     assert!(said.contains("**CANNOT TELL**"), "{said}");
     assert!(said.contains("never as \"no difference\"") && said.contains("keep the higher, 12."));
     assert!(said.contains("To show a difference of 2.0: "));
-    assert!(said.contains("24 of 24 hand-ins changed compiled code, the middle one 1.0 minutes"));
+    assert!(said.contains("24 of 24 tasks were compiled ones, the middle one 1.0 minutes"));
     // no count named, none to keep
     assert!(!ask(&root, &two).stdout.contains("keep the higher"));
+}
+
+// Asserts SETTING_CHANGED_WITHOUT_TASK.judged_by_kind.
+#[test]
+fn compiled_work_that_got_worse_is_told_as_a_squeeze_sure_or_not() {
+    let told = |root: &Path, before: &str, after: &str, figure: &str| {
+        let words = [
+            "--matters",
+            "2",
+            "--before",
+            before,
+            "--after",
+            after,
+            "--figure",
+            figure,
+        ];
+        ask(root, &words).stdout
+    };
+    let steady = world("how-sure-squeeze", |h| if h < 230 { 20 } else { 10 });
+    let sure = told(&steady, "20h..10h", "10h..0h", "compiled");
+    assert!(
+        sure.contains("**WORSE**") && sure.contains("\nA SQUEEZE of compiled work, 10.0 fewer")
+    );
+    let same = told(&steady, "20h..10h", "10h..0h", "minutes");
+    assert!(!same.contains("SQUEEZE"), "{same}");
+    let wild = world("how-sure-squeeze-unsure", |h| {
+        [4, 30, 12, 20, 6][(h / 5) as usize % 5]
+    });
+    let unsure = told(&wild, "9h..7h", "2h..0h", "compiled");
+    assert!(unsure.contains("**CANNOT TELL**"), "{unsure}");
+    let possible = "A POSSIBLE SQUEEZE of compiled work, 18.0 fewer";
+    assert!(unsure.contains(possible), "{unsure}");
+    // the total is no kind's, and more compiled tasks are no squeeze
+    for (before, after, figure) in [
+        ("9h..7h", "2h..0h", "all"),
+        ("2h..0h", "9h..7h", "compiled"),
+    ] {
+        let none = told(&wild, before, after, figure);
+        assert!(!none.contains("SQUEEZE"), "{none}");
+    }
 }
 
 #[test]
@@ -279,9 +349,12 @@ fn a_settings_commit_inside_the_span_is_listed() {
         .trim()
         .parse()
         .unwrap();
-    let said = super::settings_moved(&root, (when - 60.0, when + 60.0));
+    let said = super::settings_moved(&root, (when - 60.0, when + 60.0), "- %s");
     assert!(said.contains("chore: tiers builders=12"), "{said}");
-    assert_eq!(super::settings_moved(&root, (when - 60.0, when - 30.0)), "");
+    assert_eq!(
+        super::settings_moved(&root, (when - 60.0, when - 30.0), "- %s"),
+        ""
+    );
 }
 
 #[test]
@@ -393,5 +466,5 @@ fn a_question_it_cannot_read_is_refused_with_what_it_wants() {
     );
     let mut held = read(&root).unwrap();
     super::pool::mark(&root, &mut held);
-    assert!(!held[0].compiled);
+    assert_eq!(held[0].kind, Kind::Documentation);
 }

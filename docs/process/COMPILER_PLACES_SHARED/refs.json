@@ -139,6 +139,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.further_wait_logged"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.gate_build_first"
     },
     {
@@ -342,6 +346,7 @@
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/limit.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/limit.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/off_pool.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/report/short/tests.rs",
     "rust/gate/crates/memory/src/mem_limit.rs",
     "rust/gate/crates/rustc/src/rustc/kept/alone.rs",
     "rust/gate/crates/rustc/src/rustc/kept/joined.rs",
@@ -525,6 +530,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "528 T34"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "529 T10"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
@@ -3945,6 +3954,10 @@
       "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
     },
     {
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/report/short/tests.rs",
+      "rule": "COMPILER_PLACES_SHARED.further_wait_logged"
+    },
+    {
       "file": "rust/gate/crates/memory/src/mem_limit.rs",
       "rule": "COMPILER_PLACES_SHARED.extra_short_place"
     },
@@ -4019,6 +4032,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
       "rule": "COMPILER_PLACES_SHARED.extra_short_place"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "rule": "COMPILER_PLACES_SHARED.further_wait_logged"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
@@ -4135,6 +4152,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/pool.rs",
       "rule": "COMPILER_PLACES_SHARED.critical_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/pool.rs",
+      "rule": "COMPILER_PLACES_SHARED.further_wait_logged"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/pool.rs",
