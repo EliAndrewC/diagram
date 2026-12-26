@@ -26,7 +26,10 @@ use serde_json::{json, Value};
 
 // Each kind's directory under the clone, the kinds in alphabetical order. The glossary's and the registry's files may be in number folders.
 pub const DIRS: [(&str, &str); 4] = [
-    ("glossary", "l7r/diagram/interactive/assets/glossary"),
+    (
+        "glossary",
+        l7r_text::map_data_path!("interactive/assets/glossary"),
+    ),
     ("question", "research/questions"),
     ("registry", "research/sources/010-works-cited"),
     ("uncited", "research/sources/040-uncited-works"),

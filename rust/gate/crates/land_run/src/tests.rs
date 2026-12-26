@@ -277,7 +277,7 @@ fn a_push_that_failed_lands_nothing() {
 #[test]
 fn an_engine_landing_starts_the_fresh_block_and_shows_the_work_budget() {
     let fx = fx("land-engine");
-    fx.in_delta("l7r/diagram/a.py", "x = 1\n");
+    fx.in_delta("map-data/a.py", "x = 1\n");
     fx.answer(
         &format!("{} cohort rust-owed", tool("gates/l7r-gate.sh")),
         "rc",
@@ -312,7 +312,7 @@ fn a_work_budget_run_that_is_no_json_fails_the_landing_after_its_push() {
 
 pub(super) fn fx_engine_with_budget(tag: &str, run: &str) -> Fx {
     let fx = fx(tag);
-    fx.in_delta("l7r/diagram/a.py", "x = 1\n");
+    fx.in_delta("map-data/a.py", "x = 1\n");
     put(
         &fx.root,
         "docs/generated/work-budget.md",

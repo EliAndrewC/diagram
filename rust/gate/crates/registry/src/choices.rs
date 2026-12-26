@@ -15,7 +15,7 @@ use crate::about::{about_feature, parse_explanation, FeatureClass, MODALS};
 use crate::conditions;
 
 // The choices table, from the tree's root.
-pub const TABLE: &str = "l7r/diagram/interactive/assets/choices.json";
+pub const TABLE: &str = l7r_text::map_data_path!("interactive/assets/choices.json");
 
 fn read_table(tree: &Path) -> Result<Value> {
     let path = tree.join(TABLE);

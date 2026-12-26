@@ -16,15 +16,15 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
-# What the tests read of the tree at run time (the key of a kept result): the type declaration (`l7r/diagram/buildings/types.json`), the
-# modal files the registry reads for a kind's guesses and the page's assets (`l7r/diagram/interactive/assets/`); the pool's sheets, notes
+# What the tests read of the tree at run time (the key of a kept result): the type declaration (`map-data/buildings/types.json`), the
+# modal files the registry reads for a kind's guesses and the page's assets (`map-data/interactive/assets/`); the pool's sheets, notes
 # and specs, which the pool sweep, the notes' counts and the end-to-end test read; the red fixtures and their notes; and the settlement
-# manifests a sheet's map declaration names. (T212) The Python the lockstep tests ran is deleted with them; `l7r/diagram/` stays whole
+# manifests a sheet's map declaration names. (T212) The Python the lockstep tests ran is deleted with them; `map-data/` stays whole
 # because its data files are read from several modules and an over-wide key costs only a rerun, where a narrow one would keep a stale green.
 [package.metadata.l7r]
 # (T150) The page writer's held cases and the end-to-end test's pages (`src/page/held.rs`) read the question fragments its modals link (`research/questions/`) and the legacy pool's manifests and
 # notes of every tier the place card describes. (T152) The compound generator's counting test reads each pool sheet's budget (`docs/settings/work-budget.json`).
-reads = ["l7r/diagram/", "map-data/", "pool/", "docs/settings/work-budget.json", "tests/fixtures/", "research/questions/"]
+reads = ["map-data/", "pool/", "docs/settings/work-budget.json", "tests/fixtures/", "research/questions/"]
 
 [lib]
 name = "l7r_building_maps"

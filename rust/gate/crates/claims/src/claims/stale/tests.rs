@@ -107,7 +107,7 @@ fn the_check_runs_on_a_rust_change_and_reads_no_python() {
     let mut bytes = vec![0xffu8];
     bytes.extend(b" after 0003-inset: 23 ft");
     std::fs::write(root.join(format!("{Q}0004-link.drawing.html")), bytes).unwrap();
-    put(&root, "l7r/diagram/m.py", "GAP = 13\n");
+    put(&root, "map-data/m.py", "GAP = 13\n");
     let got = claims(&root, &["owed"]);
     assert_eq!(got.code, 0, "{}", got.stderr);
     let lines: Vec<&str> = got

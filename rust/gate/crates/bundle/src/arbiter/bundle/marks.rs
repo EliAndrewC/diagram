@@ -338,7 +338,7 @@ fn own_files(root: &Path, subject: &str) -> Vec<String> {
         return found;
     }
     if let Some(name) = subject.strip_prefix("modal:") {
-        let own = format!("l7r/diagram/interactive/assets/modals/{name}.md");
+        let own = format!("map-data/interactive/assets/modals/{name}.md");
         let text = read_text(&root.join(&own)).unwrap_or_default();
         let keyed = findall(&KEYED_LINE, &text, 1).join("\n");
         let mut out = vec![own];

@@ -59,7 +59,7 @@ your bundle.
 | what you want | where it is |
 |---|---|
 | does this WORD have a definition, under any term? | `glossary-variants.txt` in the bundle - one tab-separated line per variant, and the term that owns it. `Grep` it; never read it whole |
-| what does one term actually say? | that term's own file, `l7r/diagram/interactive/assets/glossary/<range>/NNNN-<term>.json`, named by the term the index gave |
+| what does one term actually say? | that term's own file, `map-data/interactive/assets/glossary/<range>/NNNN-<term>.json`, named by the term the index gave |
 
 **Grep the variant index, not the term files.** A word in the prose is usually a variant (`towpaths` for
 `towpath`), and only the index maps one to the other. A definition may mention a word another term owns: `windlass` was

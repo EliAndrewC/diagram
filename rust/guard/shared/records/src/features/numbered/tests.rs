@@ -199,7 +199,7 @@ fn a_record_is_no_kind() {
         ("scripts/a.py", code("#", Reader::Code)),
         ("docs/settings/a.json", code("#", Reader::Code)),
         (".settings/a.json", code("#", Reader::Code)),
-        ("l7r/diagram/buildings/types.json", code("#", Reader::Human)),
+        ("map-data/buildings/types.json", code("#", Reader::Human)),
         ("map-data/buildings/types.json", code("#", Reader::Human)),
     ] {
         assert_eq!(kind(path), want, "{path}");

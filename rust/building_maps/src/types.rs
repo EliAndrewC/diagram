@@ -29,7 +29,7 @@ pub const CLASSES: [&str; 5] = [
 ];
 
 // The declaration's path from the tree's root.
-pub const DECLARATION: &str = "l7r/diagram/buildings/types.json";
+pub const DECLARATION: &str = l7r_text::map_data_path!("buildings/types.json");
 
 // The class column of a kind item: the kind's modal classifies each of its statements, so the item has no one class.
 pub const PER_STATEMENT: &str = "per statement";

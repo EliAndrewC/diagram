@@ -17,7 +17,7 @@ const OPERATIVE: [&str; 8] = [
     "CLAUDE.md",
     ".tooling/templates/plan-template.md",
     "docs/process/efficiency-tooling.md",
-    "l7r/diagram/CLAUDE.md",
+    l7r_text::map_data_path!("CLAUDE.md"),
     "pool/CLAUDE.md",
     "tests/CLAUDE.md",
     "docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/CLAUDE.md",
@@ -128,7 +128,7 @@ fn exempt_claims(root: &Path) -> Vec<String> {
     // a docstring that says it used to claim an exemption wraps, so the words that excuse it are often on the line above the claim
     let excused = re(r"used to|no longer|this paragraph|the opposite|was removed|abolished");
     let mut bad = Vec::new();
-    for p in files_under(&root.join("l7r"), ".py") {
+    for p in files_under(&root.join(l7r_text::map_data::DIR), ".py") {
         let text = read(&p);
         let lines = splitlines(&text);
         for (at, line) in lines.iter().enumerate() {
@@ -227,9 +227,9 @@ mod tests {
         }
         assert_eq!(missing(&dir), Vec::<String>::new());
         crate::checks::tests::put(&dir, "CLAUDE.md", "a\nPut `fail_under = 100` in the config.\nb\n\nc\nd\nThe config deliberately omits\n`fail_under = 100` in the config.\nThe floors are deferred to the full run.\nThe floors were retired; deferred to `make done FULL=1` printed.\n");
-        crate::checks::tests::put(&dir, "l7r/diagram/x.py", "\"\"\"This module is NOT UNDER THE COVERAGE GATE.\n\n\n\nIt used to say: owes no tests.\"\"\"\n");
+        crate::checks::tests::put(&dir, "map-data/x.py", "\"\"\"This module is NOT UNDER THE COVERAGE GATE.\n\n\n\nIt used to say: owes no tests.\"\"\"\n");
         assert_eq!(prescribed(&dir), ["CLAUDE.md:2: Put `fail_under = 100` in the config. - this PRESCRIBES a coverage config key that is not set; the floor is `coverage report --fail-under=100` in the Makefile: describe that"]);
-        assert_eq!(exempt_claims(&dir), ["l7r/diagram/x.py:1: \"\"\"This module is NOT UNDER THE COVERAGE GATE. - an engine module claiming it owes no coverage, the opt-in the GM abolished; remove the claim"]);
+        assert_eq!(exempt_claims(&dir), ["map-data/x.py:1: \"\"\"This module is NOT UNDER THE COVERAGE GATE. - an engine module claiming it owes no coverage, the opt-in the GM abolished; remove the claim"]);
         assert_eq!(deferred(&dir), ["CLAUDE.md:9: The floors are deferred to the full run. - this describes the retired deferral as current; a plain `make done` enforces the floors"]);
         crate::checks::tests::put(
             &dir,

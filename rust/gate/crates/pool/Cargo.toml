@@ -12,7 +12,7 @@ publish = false
 # What the tests read of the tree at run time (feature 449 T93): the real-tree test walks both pool trees and the building types
 # declaration, whose tiers tell a hand sheet. A change there runs it again.
 [package.metadata.l7r]
-reads = ["pool/", "l7r/diagram/buildings/types.json", "map-data/buildings/types.json", "scripts/gates/l7r-gate.sh", "rust/building_maps/Cargo.toml"]
+reads = ["pool/", "map-data/buildings/types.json", "scripts/gates/l7r-gate.sh", "rust/building_maps/Cargo.toml"]
 
 [lib]
 name = "l7r_gate_pool"

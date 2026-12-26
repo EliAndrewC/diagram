@@ -41,7 +41,7 @@ fn places(layout: &Layout) -> (Vec<PathBuf>, Vec<PathBuf>) {
     ];
     let mut kept = vec![layout.main_checkout().join("CLAUDE.md")];
     kept.extend(
-        ["tests", "l7r/diagram", "research", "map-data"]
+        ["tests", "map-data", "research"]
             .iter()
             .map(|d| coordinator.join(d).join("CLAUDE.md")),
     );

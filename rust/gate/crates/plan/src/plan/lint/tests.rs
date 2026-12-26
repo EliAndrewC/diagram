@@ -309,7 +309,7 @@ fn a_count_needs_a_label_in_its_sentence() {
     ))
     .contains("1,261 cases"));
     assert!(first(unlabeled_count(
-        "- reads the 110 `.py` files under `l7r/`.\n"
+        "- reads the 110 `.py` files under `map-data/`.\n"
     ))
     .contains("110"));
     for fine in [

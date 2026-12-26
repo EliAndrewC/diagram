@@ -37,7 +37,7 @@ fn repo() -> l7r_os::tempdir::Held<PathBuf> {
     quiet_log();
     let (dir, _) = crate::fixture::built(
         "push",
-        &[&[("scripts/g.sh", "gate\n"), ("l7r/a.py", "x = 1\n")]],
+        &[&[("scripts/g.sh", "gate\n"), ("map-data/a.py", "x = 1\n")]],
         0,
     );
     let path = dir.to_path_buf();
@@ -86,15 +86,15 @@ fn each_gate_judges_every_path_its_own_constants_name() {
     // what the record gate judges: the questions and the registry's modal files
     for p in [
         crate::record::units::QUESTIONS.rsplit_once('/').unwrap().0,
-        "l7r/diagram/interactive/assets/modals",
-        "l7r/diagram/interactive/classes",
-        "l7r/diagram/interactive/compound_kinds",
+        "map-data/interactive/assets/modals",
+        "map-data/interactive/classes",
+        "map-data/interactive/compound_kinds",
         "map-data/interactive/assets/modals",
     ] {
         assert!(covered("entry", p), "{p}");
     }
     for p in [
-        "l7r/diagram/x/law.py",
+        "map-data/x/law.py",
         "map-data/buildings/types.json",
         "pool/hamlets/m/m.json",
         "pool/hamlets/m/m.gen.py",
@@ -123,7 +123,7 @@ fn a_records_only_delta_skips_every_gate() {
 fn code_moved_out_of_a_gate_s_paths_is_judged() {
     let work = repo();
     std::fs::create_dir_all(work.join("dev")).unwrap();
-    git(&work, &["mv", "l7r/a.py", "dev/a.py"]);
+    git(&work, &["mv", "map-data/a.py", "dev/a.py"]);
     assert_eq!(ask(&work, "claims"), "");
     git(&work, &["commit", "-qm", "moved"]);
     assert_eq!(ask(&work, "claims"), "");
@@ -134,7 +134,7 @@ fn code_moved_out_of_a_gate_s_paths_is_judged() {
 #[test]
 fn at_a_hand_in_the_delta_is_read_from_the_base_it_names() {
     let work = repo();
-    std::fs::write(work.join("l7r/a.py"), "x = 2\n").unwrap();
+    std::fs::write(work.join("map-data/a.py"), "x = 2\n").unwrap();
     git(&work, &["commit", "-qam", "another task's staged code"]);
     let base = git(&work, &["rev-parse", "HEAD"]);
     std::fs::create_dir_all(work.join("dev/run-log")).unwrap();
@@ -143,7 +143,7 @@ fn at_a_hand_in_the_delta_is_read_from_the_base_it_names() {
     let got = l7r_gate_core::delta_base::with(&base, || ask(&work, "claims"));
     assert!(got.contains("nothing to judge"), "{got}");
     // ...and the work's own code, uncommitted on the base, is judged
-    std::fs::write(work.join("l7r/a.py"), "x = 3\n").unwrap();
+    std::fs::write(work.join("map-data/a.py"), "x = 3\n").unwrap();
     assert_eq!(
         l7r_gate_core::delta_base::with(&base, || ask(&work, "claims")),
         ""
@@ -153,7 +153,7 @@ fn at_a_hand_in_the_delta_is_read_from_the_base_it_names() {
 #[test]
 fn a_pass_is_served_only_for_the_same_committed_content() {
     let work = repo();
-    std::fs::write(work.join("l7r/a.py"), "x = 2\n").unwrap();
+    std::fs::write(work.join("map-data/a.py"), "x = 2\n").unwrap();
     assert_eq!(ask(&work, "claims"), "");
     pass(&work, "claims");
     assert_eq!(ask(&work, "claims"), "");
@@ -166,11 +166,11 @@ fn a_pass_is_served_only_for_the_same_committed_content() {
 #[test]
 fn a_pass_is_not_served_once_the_code_moves() {
     let work = repo();
-    std::fs::write(work.join("l7r/a.py"), "x = 2\n").unwrap();
+    std::fs::write(work.join("map-data/a.py"), "x = 2\n").unwrap();
     git(&work, &["commit", "-qam", "code"]);
     pass(&work, "claims");
     assert!(ask(&work, "claims").contains("passed already"));
-    std::fs::write(work.join("l7r/a.py"), "x = 3\n").unwrap();
+    std::fs::write(work.join("map-data/a.py"), "x = 3\n").unwrap();
     assert_eq!(ask(&work, "claims"), "");
     git(&work, &["commit", "-qam", "more code"]);
     assert_eq!(ask(&work, "claims"), "");
@@ -179,10 +179,10 @@ fn a_pass_is_not_served_once_the_code_moves() {
 #[test]
 fn a_pass_stored_after_the_gate_s_own_scripts_move_is_served() {
     let work = repo();
-    std::fs::write(work.join("l7r/a.py"), "x = 2\n").unwrap();
+    std::fs::write(work.join("map-data/a.py"), "x = 2\n").unwrap();
     git(&work, &["commit", "-qam", "code"]);
     pass(&work, "claims");
-    std::fs::write(work.join("l7r/a.py"), "x = 3\n").unwrap();
+    std::fs::write(work.join("map-data/a.py"), "x = 3\n").unwrap();
     git(&work, &["commit", "-qam", "more code"]);
     std::fs::write(work.join("scripts/g.sh"), "gate, changed\n").unwrap();
     git(&work, &["commit", "-qam", "the gate's own code"]);
@@ -213,7 +213,7 @@ fn the_gate_verbs_answer_and_say_how_to_use_them() {
         )
     };
     assert_eq!(run(&["skip", "claims"]).code, 0);
-    std::fs::write(work.join("l7r/a.py"), "x = 9\n").unwrap();
+    std::fs::write(work.join("map-data/a.py"), "x = 9\n").unwrap();
     let judged = run(&["skip", "claims"]);
     assert_eq!((judged.code, judged.stdout.as_str()), (1, ""));
     assert_eq!(run(&["pass", "claims"]).code, 0);
@@ -584,11 +584,11 @@ fn a_key_is_the_sha_of_the_gate_the_base_the_scripts_tree_and_the_listing_with_i
     let work = repo();
     let head = git(&work, &["rev-parse", "HEAD"]);
     let (head, scripts) = (head.trim(), git(&work, &["rev-parse", "HEAD:scripts"]));
-    let listing = git(&work, &["ls-tree", "-r", "HEAD", "--", "l7r/a.py"]);
+    let listing = git(&work, &["ls-tree", "-r", "HEAD", "--", "map-data/a.py"]);
     let want =
         sha256::hex(format!("claims\n{head}\n{}\n{}\n", scripts.trim(), listing.trim()).as_bytes());
     assert_eq!(
-        super::store_key(&work, "claims", head, &["l7r/a.py".to_owned()]),
+        super::store_key(&work, "claims", head, &["map-data/a.py".to_owned()]),
         want
     );
     let none = sha256::hex(format!("claims\n{head}\n{}\n", scripts.trim()).as_bytes());

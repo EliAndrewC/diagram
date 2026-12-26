@@ -13,7 +13,7 @@ const QUOTE: &str =
 const NESTED: [&str; 4] = [
     "research/CLAUDE.md",
     "tests/CLAUDE.md",
-    "l7r/diagram/CLAUDE.md",
+    l7r_text::map_data_path!("CLAUDE.md"),
     "scripts/CLAUDE.md",
 ];
 

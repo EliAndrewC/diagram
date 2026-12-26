@@ -17,11 +17,11 @@ fn git(dir: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
 
-const A: &str = "l7r/diagram/a.py";
+const A: &str = "map-data/a.py";
 
 fn repo(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
-    std::fs::create_dir_all(root.join("l7r/diagram")).unwrap();
+    std::fs::create_dir_all(root.join("map-data")).unwrap();
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     std::fs::write(root.join(A), "x = 1\ny = 2\n").unwrap();
     std::fs::write(root.join("notes.md"), "n\n").unwrap();

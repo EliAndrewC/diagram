@@ -16,8 +16,8 @@ fn based(tag: &str) -> TempDir {
 #[test]
 fn a_change_the_clone_undid_reads_held_and_a_merge_of_staging_brings_nothing() {
     let root = based("lacked-undone");
-    commit(&root, "l7r/diagram/m.py", "x = 2\n");
-    commit(&root, "l7r/diagram/m.py", "x = 1\n");
+    commit(&root, "map-data/m.py", "x = 2\n");
+    commit(&root, "map-data/m.py", "x = 1\n");
     assert_eq!(lacked(&root, "HEAD").unwrap(), 0);
     // staging moves on; the clone merges it and changes a file of its own: only that commit is lacked
     let at = git(&root, &["rev-parse", "HEAD"]);
@@ -35,7 +35,7 @@ fn a_root_commit_beside_staging_s_history_is_lacked_for_what_it_holds() {
     let root = based("lacked-root");
     git(&root, &["checkout", "-q", "--orphan", "other"]);
     git(&root, &["rm", "-rq", "--cached", "."]);
-    std::fs::remove_dir_all(root.join("l7r")).unwrap();
+    std::fs::remove_dir_all(root.join("map-data")).unwrap();
     commit(&root, "r.md", "r\n");
     assert_eq!(lacked(&root, "HEAD").unwrap(), 1);
 }

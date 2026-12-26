@@ -42,7 +42,7 @@ fn what_owes_a_round() {
         ),
         "`owes-round.diff` changes a file of 0094"
     );
-    let diff = "diff --git a/l7r/diagram/interactive/assets/modals/sheet/well.md b/x\n--- a\n+++ b/l7r/diagram/interactive/assets/modals/sheet/well.md\n@@ -1 +1,3 @@\n-Entry: x\n+++ a list\n+Entry: y\n+ continued\ndiff --git a/research/questions/0094-p.html b/research/questions/0094-p.html\n+++ b/research/questions/0094-p.html\n@@ -0,0 +1 @@\n+x";
+    let diff = "diff --git a/map-data/interactive/assets/modals/sheet/well.md b/x\n--- a\n+++ b/map-data/interactive/assets/modals/sheet/well.md\n@@ -1 +1,3 @@\n-Entry: x\n+++ a list\n+Entry: y\n+ continued\ndiff --git a/research/questions/0094-p.html b/research/questions/0094-p.html\n+++ b/research/questions/0094-p.html\n@@ -0,0 +1 @@\n+x";
     assert_eq!(
         owe_evidence("modal-depiction:sheet/well", diff),
         "`owes-round.diff` changes its Entry, a continuation, the page 0094-p.html line(s)"
@@ -366,12 +366,9 @@ fn evidence_pool_and_claims() {
         ]
     );
     assert!(pool_unstated("does the route regress the maps?", &[b]).is_empty());
-    // a question that names the map data's folder, by either of its names, is one of the maps
-    for at in ["l7r/diagram", "map-data"] {
-        let why = format!("does the route change {at}/knobs.json?");
-        let gaps = pool_unstated(&why, std::slice::from_ref(&a));
-        assert!(!gaps.is_empty(), "{at}");
-    }
+    // a question that names the map data's folder is one of the maps
+    let why = "does the route change map-data/knobs.json?";
+    assert!(!pool_unstated(why, std::slice::from_ref(&a)).is_empty());
     // the claims the section reads are a Rust file's
     put(&root, "rust/phases/src/lib.rs", "impl Mod {\n    // Research: cap - research/questions/0094-trade.html: ROUND_CAP is 12 ft\n    pub const ROUND_CAP: u32 = 12;\n}\n\n// Research: o - GUESS: about 3 households\npub fn other() {}\n\n// Research: t - CONVENTION: nothing named\npub struct Third;\n");
     put(

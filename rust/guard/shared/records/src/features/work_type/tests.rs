@@ -51,7 +51,7 @@ fn what_a_line_only_names_is_no_sign_of_its_type() {
         ("rust/gate/crates/land_carry drops a row", "Lane"),
         ("[kind: local/map] a well stands in a lane", "Map"),
         ("a lane between two farmhouses and a grove", ""),
-        ("l7r/diagram/ways draws a lane\nof 14 ft", ""),
+        ("map-data/ways draws a lane\nof 14 ft", ""),
         // a page of rules, against a decision the line names or an audit it cites
         ("docs/process/question-lists/types.md is wrong", "Rule text"),
         ("[kind: docs/tooling] a page put right", "Rule text"),

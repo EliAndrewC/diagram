@@ -42,11 +42,11 @@ fn a_plain_call_concerns_nothing_and_a_record_call_does() {
     assert_eq!(edit("/r/research/site/q/x.html"), Some("pretool"));
     assert_eq!(edit("research/site/a.html"), Some("pretool"));
     assert_eq!(
-        edit("/r/l7r/diagram/interactive/assets/modals/sheet/bath.md"),
+        edit("/r/map-data/interactive/assets/modals/sheet/bath.md"),
         Some("pretool")
     );
     assert_eq!(
-        edit("/r/l7r/diagram/interactive/assets/glossary.json"),
+        edit("/r/map-data/interactive/assets/glossary.json"),
         Some("pretool")
     );
     std::fs::write(d.join(".git/plan-holds.json"), r#"{"dispatches": {}}"#).unwrap();

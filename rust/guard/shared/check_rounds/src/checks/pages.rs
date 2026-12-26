@@ -341,7 +341,7 @@ pub fn subject_blocks(root: &Path, subject: &str) -> Vec<String> {
         return out;
     }
     let file = root
-        .join("l7r/diagram/interactive/assets/modals")
+        .join(l7r_text::map_data_path!("interactive/assets/modals"))
         .join(format!("{}.md", subject.get(6..).unwrap_or("")));
     std::fs::read_to_string(file).map_or_else(
         |_| Vec::new(),
@@ -401,7 +401,7 @@ mod tests {
                 "next"
             ]
         );
-        let m = d.join("l7r/diagram/interactive/assets/modals/sheet");
+        let m = d.join("map-data/interactive/assets/modals/sheet");
         std::fs::create_dir_all(&m).unwrap();
         std::fs::write(
             m.join("bath.md"),

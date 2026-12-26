@@ -83,7 +83,7 @@ fn the_feature_s_records_and_a_glossary_entry_change_nothing_that_runs() {
     commit_at(&root, "specs/open/features/9001-x/notes.md", "n\n");
     commit_at(
         &root,
-        "l7r/diagram/interactive/assets/glossary/20000/20700-w.json",
+        "map-data/interactive/assets/glossary/20000/20700-w.json",
         "{}\n",
     );
     assert_eq!(ask(Some(SECTION)), "");
@@ -167,7 +167,7 @@ fn at_the_hand_in_the_tree_s_changed_paths_are_read_in_place_of_the_commits() {
     assert!(said.ends_with("then run make builder-done again"), "{said}");
     let words = paths(&[
         "specs/open/features/9001-x/plan.md",
-        "l7r/diagram/interactive/assets/glossary/w.json",
+        "map-data/interactive/assets/glossary/w.json",
         "map-data/interactive/assets/glossary/w.json",
     ]);
     let said = ask(Some(SECTION), &words);

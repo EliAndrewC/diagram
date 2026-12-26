@@ -25,7 +25,7 @@ GM's switch of the session's model moves you with it.
 2. Read the files its `Read first` line names (`docs/instructions/builder/common.md` and your kind's file beside it), and `common-end.md`,
    which `common.md` names, before any other work: they hold the project's rules for a builder - the stop point, the checks, house
    style, git and the research labels, then the hand-in and the report.
-3. A folder's own `CLAUDE.md` (`rust/guard/CLAUDE.md`, `l7r/diagram/CLAUDE.md`, `research/CLAUDE.md`) is its index: it is
+3. A folder's own `CLAUDE.md` (`rust/guard/CLAUDE.md`, `map-data/CLAUDE.md`, `research/CLAUDE.md`) is its index: it is
    attached when you read a file under it.
 
 This file holds only what every builder's launch shares; anything particular to a task belongs in its brief.

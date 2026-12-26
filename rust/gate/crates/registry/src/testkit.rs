@@ -40,7 +40,7 @@ fn kinds(root: &Path, registry: &Registry, entry: &str) {
 fn siblings(root: &Path) {
     put(
         root,
-        "l7r/diagram/interactive/assets/siblings.json",
+        "map-data/interactive/assets/siblings.json",
         "{\"texts\": {}, \"pairs\": []}\n",
     );
 }

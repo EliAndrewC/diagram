@@ -128,11 +128,9 @@ fn the_attempts_log_a_fetch_writes_is_no_code() {
     assert!(!lands_code("docs/process/rust-code.md"));
     // a glossary entry is none, in its number folder too
     for term in ["w.json", "20000/20700-w.json"] {
-        for folder in ["l7r/diagram", "map-data"] {
-            assert!(!lands_code(&format!(
-                "{folder}/interactive/assets/glossary/{term}"
-            )));
-        }
+        assert!(!lands_code(&format!(
+            "map-data/interactive/assets/glossary/{term}"
+        )));
     }
 }
 

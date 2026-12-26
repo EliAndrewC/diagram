@@ -34,14 +34,7 @@ pub(super) static WARM: [&LazyLock<Regex>; 2] = [&CONSTANT, &CONSTANT_WHOLE];
 // that holds claimed units must be here: of one left out the base holds no unit, and a finding on its unchanged code would read as
 // INTRODUCED where it is pre-existing. The push's claims gate keeps a list of its own (`push::judges` in the `cohort` crate), and a path
 // that holds claimed units belongs in both.
-pub const BASE_PATHS: [&str; 5] = [
-    "l7r",
-    // the map data, the building procedures in it, where the base has it behind the link `l7r/diagram` (`l7r_text::map_data`)
-    "map-data",
-    "rust",
-    "docs/buildings",
-    QUESTIONS,
-];
+pub const BASE_PATHS: [&str; 4] = [l7r_text::map_data::DIR, "rust", "docs/buildings", QUESTIONS];
 
 // Every coverage failure: a unit with no claim own or inherited, a claim that does not parse, a pointer to no question file.
 // PROCESS: RESEARCH_CLAIMS_CHECKED.every_decision_claimed
@@ -367,7 +360,7 @@ pub fn base_tree(root: &Path, base: &str, into: &Path) -> Result<(), Fail> {
             .stderr(Stdio::inherit());
         spawn::output(&mut unpack).map_err(fail)?;
     }
-    std::fs::create_dir_all(into.join("l7r/diagram/hamletgen")).map_err(fail)
+    std::fs::create_dir_all(into.join(l7r_text::map_data_path!("hamletgen"))).map_err(fail)
 }
 
 // What `classify` judges against: the base's index, cores and questions, the deferred and the answered.

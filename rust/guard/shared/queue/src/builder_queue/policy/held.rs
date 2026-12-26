@@ -37,15 +37,14 @@ use l7r_records::features::{lookup, task_view};
 use l7r_text::builder_pool::crates_of;
 
 // The repository's top directories a path in a line starts with.
-const TOPS: [&str; 12] = [
+const TOPS: [&str; 11] = [
     "rust/",
     "scripts/",
     "tests/",
     "dev/",
     "docs/",
     "specs/",
-    "l7r/",
-    "map-data/",
+    l7r_text::map_data_path!(""),
     "pool/",
     "research/",
     ".claude/",

@@ -1,16 +1,24 @@
-// The map data's folder by both its names. It stands at `l7r/diagram/`, and moves to `map-data/` with a link left at the old path
-// (feature 503, FR-027). A file opened by its path is served by the link. Git is not: at the old path it sees one link and nothing
-// under it, and a comparison of path text knows one name alone. What asks git, or compares, asks here for the other name.
+// The map data's folder, `map-data/`: its path, held once here, and the name git knows it by in a revision made before 2026-12-25.
 //
-// Until its readers are changed to the new path (503 T108), a file's name in the code is its old one, whatever git calls it: a
-// pop-up's unit and its recorded answers are keyed by it.
+// Until then the folder stood at `l7r/diagram/` (feature 503, FR-011). Nothing stands there now, but the history does not move: a
+// revision of that time holds each file under the old name, and a pop-up's last check may stand on such a revision for years. So what
+// asks git for a file of the folder, or reads a path git told, asks here for the other name.
 
 use std::borrow::Cow;
 
-// The folder's name in the code today, and the link's place after the move.
-pub const OLD: &str = "l7r/diagram";
-// Where the folder moves to.
-pub const NEW: &str = "map-data";
+// The folder, from the tree's top.
+pub const DIR: &str = "map-data";
+// Where a revision made before the move holds it.
+const OLD: &str = "l7r/diagram";
+
+// The path of what the literal names in the folder, a `&'static str`: `map_data_path!("knobs.json")`; with `""`, the folder's own, a `/`
+// at its end.
+#[macro_export]
+macro_rules! map_data_path {
+    ($rest:literal) => {
+        concat!("map-data/", $rest)
+    };
+}
 
 // What follows `dir` in `path`: nothing, or a `/` and the rest. None where `path` is not the folder and not under it.
 fn within<'a>(path: &'a str, dir: &str) -> Option<&'a str> {
@@ -18,21 +26,21 @@ fn within<'a>(path: &'a str, dir: &str) -> Option<&'a str> {
         .filter(|rest| rest.is_empty() || rest.starts_with('/'))
 }
 
-// `path`'s name on the folder's other side; None for a path outside the folder.
+// `path`'s name on the move's other side; None for a path outside the folder.
 #[must_use]
 pub fn other(path: &str) -> Option<String> {
     within(path, OLD)
-        .map(|rest| format!("{NEW}{rest}"))
-        .or_else(|| within(path, NEW).map(|rest| format!("{OLD}{rest}")))
+        .map(|rest| format!("{DIR}{rest}"))
+        .or_else(|| within(path, DIR).map(|rest| format!("{OLD}{rest}")))
 }
 
-// `path` as the code names it. A name git quotes opens with `"`, which stays.
+// `path` as the code names it, whichever name git told. A name git quotes opens with `"`, which stays.
 #[must_use]
 pub fn named(path: &str) -> Cow<'_, str> {
     let bare = path.strip_prefix('"').unwrap_or(path);
     let quote = &path[..path.len() - bare.len()];
-    within(bare, NEW).map_or(Cow::Borrowed(path), |rest| {
-        Cow::Owned(format!("{quote}{OLD}{rest}"))
+    within(bare, OLD).map_or(Cow::Borrowed(path), |rest| {
+        Cow::Owned(format!("{quote}{DIR}{rest}"))
     })
 }
 

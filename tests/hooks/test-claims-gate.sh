@@ -82,7 +82,7 @@ case "$out" in *"open (DRIFTED)"*) ok y y "names the open finding" ;; *) ok n y 
 
 # Asserts RESEARCH_CLAIMS_CHECKED.owed_refused.
 # A RUST-ONLY TREE (feature 444 T40, SC-017): with no Python engine at all, an owed Rust claim still refuses - the guard once read
-# `[ -d l7r/diagram/hamletgen ] || exit 0`, which passes every run once the Python hamlet engine is deleted
+# `[ -d map-data/hamletgen ] || exit 0`, which passes every run once the Python hamlet engine is deleted
 R="$(mktemp -d)"
 git -C "$R" init -q -b main; git -C "$R" -c user.name=t -c user.email=t@t commit -q --allow-empty -m root
 mkdir -p "$R/rust/phases/src" "$R/rust/parked/src" "$R/research/questions"

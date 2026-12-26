@@ -151,7 +151,7 @@ fn the_registries_load_from_their_files() {
     let root = scratch("registry-about");
     assert!(sibling_pairs(&root).is_err());
     crate::testkit::modals(&root, "research/questions/x.html");
-    put(&root, "l7r/diagram/interactive/assets/siblings.json", "{\"texts\": {\"t\": \"shared\"}, \"pairs\": [[\"farmhouse\", \"storage shed\", \"@t\"], [\"byre\", \"garden\", \"own\"], [\"byre\", \"garden\", \"again\"]]}");
+    put(&root, "map-data/interactive/assets/siblings.json", "{\"texts\": {\"t\": \"shared\"}, \"pairs\": [[\"farmhouse\", \"storage shed\", \"@t\"], [\"byre\", \"garden\", \"own\"], [\"byre\", \"garden\", \"again\"]]}");
     let pairs = sibling_pairs(&root).unwrap();
     assert_eq!(pairs.len(), 2);
     assert_eq!(pairs[1].1, "again");
@@ -168,7 +168,7 @@ fn the_registries_load_from_their_files() {
     assert_eq!(compound_classes(&root).unwrap().len(), 101);
     put(
         &root,
-        "l7r/diagram/interactive/assets/siblings.json",
+        "map-data/interactive/assets/siblings.json",
         "{\"texts\": {}, \"pairs\": [[\"farmhouse\", \"byre\", \"@gone\"]]}",
     );
     assert_eq!(classes(&root).unwrap_err().message, "gone");
@@ -194,7 +194,7 @@ fn the_registries_load_from_their_files() {
     );
     assert_eq!(
         modal_rel(&SHEET_REGISTRY, "karo's house"),
-        "l7r/diagram/interactive/assets/modals/sheet/karo-s-house.md"
+        "map-data/interactive/assets/modals/sheet/karo-s-house.md"
     );
     assert_eq!(slug("A b-9'c"), "a-b-9-c");
 }
@@ -205,7 +205,7 @@ fn the_not_highlighted_rulings_are_read_from_the_page_text() {
     assert!(not_highlighted(&root).is_err());
     put(
         &root,
-        "l7r/diagram/interactive/assets/page-text.json",
+        "map-data/interactive/assets/page-text.json",
         "{\"not_highlighted_rulings\": [[\"a\", \"b\", \"c\", \"d\"]]}",
     );
     let (rulings, overturned) = not_highlighted(&root).unwrap();

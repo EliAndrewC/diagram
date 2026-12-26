@@ -50,7 +50,7 @@ fn read_besides(root: &Path) {
     );
     put(
         root,
-        "l7r/diagram/interactive/assets/choices.json",
+        "map-data/interactive/assets/choices.json",
         "{\"choices\": [{\"key\": \"winter_crop\", \"values\": {\"none\": \"n\", \"wheat\": \"w\"}}, {\"key\": \"empty\"}]}\n",
     );
 }

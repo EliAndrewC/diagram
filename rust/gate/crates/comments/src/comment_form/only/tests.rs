@@ -110,7 +110,7 @@ fn a_data_file_of_the_documents_is_read_as_a_md_is() {
         "rows.tsv",
         "specs/open/features/495-x/archive/a.py",
         "docs/settings/page.html",
-        "l7r/diagram/page.html",
+        "map-data/page.html",
         "rust/x/a.patch",
         "docs/records/measurements/2026-12-01/levers/main.rs",
         "docs/records/measurements/2026-12-01/levers/Cargo.toml",
@@ -222,7 +222,7 @@ fn research_data_is_an_entry_of_a_folder_of_many() {
         "research/sources/010-works-cited/10000/1.html",
         "research/archive/00/a.json",
         "research/questions/0001-a.html",
-        "l7r/diagram/interactive/assets/glossary/1-oban.json",
+        "map-data/interactive/assets/glossary/1-oban.json",
         "map-data/interactive/assets/glossary/1-oban.json",
     ] {
         assert!(filed(path) && recorded(path), "{path}");
@@ -234,7 +234,7 @@ fn research_data_is_an_entry_of_a_folder_of_many() {
         "research/sources/010-works-cited.html",
         "research/questions/names.json",
         "research/sources/a.py",
-        "l7r/diagram/interactive/assets/choices.json",
+        "map-data/interactive/assets/choices.json",
         "docs/settings/a.json",
         "rust/gate/a.json",
     ] {

@@ -17,7 +17,7 @@ no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 
 . "$HERE/layout-world.sh"; layout_world "$T" || exit 1
 M="$LW_MAIN"; C="$LW_COORD"
-G="$C/l7r/diagram/interactive/assets/glossary"; R="$C/research/sources/010-works-cited"
+G="$C/map-data/interactive/assets/glossary"; R="$C/research/sources/010-works-cited"
 mkdir -p "$G" "$R/00000" "$M/.tooling"   # the registry split into number folders, the glossary not yet
 echo '{}' > "$G/0100-old.json"; : > "$R/0100-old-key.html"
 # the reservation through the gate's own verb (feature 449 T145: `reserve-prefix.py` is `l7r-gate record reserve` for make and the shell)
@@ -34,7 +34,7 @@ call Write "{\"file_path\":\"$G/0200-hitoyado.json\",\"content\":\"{}\"}"
 grep -q 'make reserve KIND=glossary KEY="hitoyado"' "$T/err" && ok "...the message names make reserve for it" || no "no command" "$(cat "$T/err")"
 call Write "{\"file_path\":\"$R/00000/0200-suzhou-enwiki.html\",\"content\":\"x\"}"
 [ "$(rc)" -eq 2 ] && grep -q 'KIND=registry KEY="suzhou-enwiki"' "$T/err" && ok "a Write creating an unreserved registry entry" || no "allowed" "(rc=$(rc))"
-call Bash '{"command":"G=l7r/diagram/interactive/assets/glossary && cat > \"$G/00000/0300-wakato.json\" <<EOF\n{}\nEOF"}'
+call Bash '{"command":"G=map-data/interactive/assets/glossary && cat > \"$G/00000/0300-wakato.json\" <<EOF\n{}\nEOF"}'
 [ "$(rc)" -eq 2 ] && ok "a heredoc redirect into a new glossary file through a shell variable" || no "allowed" "(rc=$(rc))"
 
 echo "2. what passes"

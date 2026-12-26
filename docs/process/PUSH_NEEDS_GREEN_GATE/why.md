@@ -53,7 +53,7 @@ That no work lands on a red gate was already the rule, but the push never knew w
 - The code also asks `make done` for data: the building types, the pool's drawings, manifests and notes, and the frozen maps' manifests.
   The decision names engine code alone, and no ruling adds these. Until one is given, a push that changes them is refused all the same: run
   `make done`. A task is filed for the ruling.
-- The page's area is every file under `l7r/diagram/interactive/assets/`: the script, the style sheet, the pop-ups' texts and the
+- The page's area is every file under `map-data/interactive/assets/`: the script, the style sheet, the pop-ups' texts and the
   glossary. It owes `make page-check` and not `make done`, because only the page reads those files, and a change of style is no reason
   to run every test again. The area also names `classes/*.py` beside `assets/`, which matches no file now. The Rust that
   writes the page is under `rust/`, so it is the engine's.

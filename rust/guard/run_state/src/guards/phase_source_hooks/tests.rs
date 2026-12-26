@@ -7,19 +7,19 @@ use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
 use l7r_os::tool::ask;
 
-const OLD: &str = "l7r/diagram/old/stage.py";
+const OLD: &str = "map-data/old/stage.py";
 
 // A checkout holding phase task T9's old module, its box open.
 fn world(tag: &str, allow: &Value) -> l7r_os::tempdir::Held<String> {
     l7r_os::log::quiet();
     let d = l7r_os::tempdir::TempDir::new(&format!("guard-phase-{tag}"));
-    std::fs::create_dir_all(d.join("l7r/diagram/old")).unwrap();
-    std::fs::create_dir_all(d.join("l7r/diagram/new")).unwrap();
+    std::fs::create_dir_all(d.join("map-data/old")).unwrap();
+    std::fs::create_dir_all(d.join("map-data/new")).unwrap();
     std::fs::create_dir_all(d.join("specs/open/features/444-x")).unwrap();
     let at = d.canonicalize().unwrap().to_string_lossy().into_owned();
     assert!(ask(std::path::Path::new("/"), "git", &["init", "-q", &at], "").ok());
     std::fs::write(format!("{at}/{OLD}"), "x\n").unwrap();
-    std::fs::write(format!("{at}/l7r/diagram/new/fresh.py"), "x\n").unwrap();
+    std::fs::write(format!("{at}/map-data/new/fresh.py"), "x\n").unwrap();
     std::fs::write(
         format!("{at}/specs/open/features/444-x/tasks.md"),
         "- [ ] T9 rebuild\n- [x] T90 other\n",
@@ -65,14 +65,14 @@ fn a_read_of_a_held_file_is_refused_and_says_where_to_write_from() {
     ));
     assert!(run("Read", &json!({"file_path": "other.py"}), &at).is_empty());
     assert!(refused(
-        &run("Grep", &json!({"path": "l7r/diagram/old"}), &at),
+        &run("Grep", &json!({"path": "map-data/old"}), &at),
         "old code"
     ));
     assert!(refused(
         &run("Glob", &json!({"path": OLD}), &at),
         "old code"
     ));
-    assert!(run("Grep", &json!({"path": "l7r/diagram/new"}), &at).is_empty());
+    assert!(run("Grep", &json!({"path": "map-data/new"}), &at).is_empty());
     assert!(run("Read", &json!({"file_path": "/outside/x"}), &at).is_empty());
 }
 
@@ -80,10 +80,7 @@ fn a_read_of_a_held_file_is_refused_and_says_where_to_write_from() {
 fn a_shell_read_is_refused_and_a_mention_is_not() {
     let at = world("shell", &json!([]));
     assert!(refused(&bash(&format!("cat {OLD}"), &at), "old code"));
-    assert!(refused(
-        &bash("grep -n x l7r/diagram/old/", &at),
-        "old code"
-    ));
+    assert!(refused(&bash("grep -n x map-data/old/", &at), "old code"));
     assert!(refused(
         &bash(&format!("git show HEAD:{OLD}"), &at),
         "old code"
@@ -198,90 +195,90 @@ fn a_search_over_a_parent_of_the_held_code_is_refused_unless_it_leaves_it_out() 
     // a recursive search of a parent prints the held file's lines while naming neither the file nor its directory
     let at = world("search", &json!([]));
     for input in [
-        json!({"pattern": "x", "path": "l7r"}),
+        json!({"pattern": "x", "path": "map-data"}),
         json!({"pattern": "x"}),
-        json!({"pattern": "x", "path": format!("{at}/l7r/diagram"), "output_mode": "content"}),
-        json!({"pattern": "x", "path": "l7r", "glob": "!**/new/*"}),
-        json!({"pattern": "x", "path": "l7r", "type": "nosuchtype"}),
+        json!({"pattern": "x", "path": format!("{at}/map-data"), "output_mode": "content"}),
+        json!({"pattern": "x", "path": "map-data", "glob": "!**/new/*"}),
+        json!({"pattern": "x", "path": "map-data", "type": "nosuchtype"}),
     ] {
         let got = run("Grep", &input, &at);
         assert!(refused(&got, "Search without them"), "{input}");
     }
     for input in [
-        json!({"pattern": "x", "path": "l7r", "glob": "!**/old/stage.py"}),
-        json!({"pattern": "x", "path": "l7r", "glob": "!old"}),
-        json!({"pattern": "x", "path": "l7r", "glob": "*.md"}),
-        json!({"pattern": "x", "path": "l7r", "type": "rust"}),
-        json!({"pattern": "x", "path": "l7r/diagram/new"}),
+        json!({"pattern": "x", "path": "map-data", "glob": "!**/old/stage.py"}),
+        json!({"pattern": "x", "path": "map-data", "glob": "!old"}),
+        json!({"pattern": "x", "path": "map-data", "glob": "*.md"}),
+        json!({"pattern": "x", "path": "map-data", "type": "rust"}),
+        json!({"pattern": "x", "path": "map-data/new"}),
     ] {
         assert!(run("Grep", &input, &at).is_empty(), "{input}");
     }
     for cmd in [
-        "grep -rn x l7r".to_owned(),
-        "grep -rnE \"a|b\" l7r/diagram".to_owned(),
-        "cd l7r && grep -rn x .".to_owned(),
+        "grep -rn x map-data".to_owned(),
+        "grep -rnE \"a|b\" map-data".to_owned(),
+        "cd map-data && grep -rn x .".to_owned(),
         "grep -rn x".to_owned(),
-        "grep -r -e x l7r/diagram/old/stage.py".to_owned(),
-        "egrep -R x ./l7r/ 2>/dev/null | head".to_owned(),
-        format!("grep -rn x {at}/l7r"),
-        "grep -n x l7r/diagram/*/stage.py".to_owned(),
-        "grep -rn x l7r/*".to_owned(),
-        "cd . && \\\n grep -rn x \\\n l7r".to_owned(),
-        "grep -rn x l7r --exclude-dir=new".to_owned(),
-        "grep -rn x l7r --include='*.py'".to_owned(),
+        "grep -r -e x map-data/old/stage.py".to_owned(),
+        "egrep -R x ./map-data/ 2>/dev/null | head".to_owned(),
+        format!("grep -rn x {at}/map-data"),
+        "grep -n x map-data/*/stage.py".to_owned(),
+        "grep -rn x map-data/*".to_owned(),
+        "cd . && \\\n grep -rn x \\\n map-data".to_owned(),
+        "grep -rn x map-data --exclude-dir=new".to_owned(),
+        "grep -rn x map-data --include='*.py'".to_owned(),
         "rg x".to_owned(),
-        "rg -n x l7r/".to_owned(),
-        "rg x l7r -g '!old/stage.py'".to_owned(),
-        "rg x l7r -g '!stage.py' -g '*.py'".to_owned(),
-        "rg x l7r/diagram/old/stage.py -g '!stage.py'".to_owned(),
+        "rg -n x map-data/".to_owned(),
+        "rg x map-data -g '!old/stage.py'".to_owned(),
+        "rg x map-data -g '!stage.py' -g '*.py'".to_owned(),
+        "rg x map-data/old/stage.py -g '!stage.py'".to_owned(),
         "rg x -t md -t py".to_owned(),
-        "ag x l7r".to_owned(),
-        "ag x l7r --ignore '**/stage.py'".to_owned(),
+        "ag x map-data".to_owned(),
+        "ag x map-data --ignore '**/stage.py'".to_owned(),
         "git grep -n x".to_owned(),
-        "git grep x -- l7r".to_owned(),
-        "git -C l7r grep x".to_owned(),
-        "git grep x -- l7r ':!l7r/diagram/new'".to_owned(),
-        "find l7r -name '*.py' -exec grep -n x {} +".to_owned(),
-        "find l7r -not -path '*/new/*' -exec grep -n x {} \\;".to_owned(),
-        "find l7r -name '*.py' -o -name '*.md' -exec grep x {} +".to_owned(),
-        "find l7r -type f | xargs grep -n x".to_owned(),
-        "find l7r -type f -print0 | xargs -0 -n 4 egrep -n x".to_owned(),
+        "git grep x -- map-data".to_owned(),
+        "git -C map-data grep x".to_owned(),
+        "git grep x -- map-data ':!map-data/new'".to_owned(),
+        "find map-data -name '*.py' -exec grep -n x {} +".to_owned(),
+        "find map-data -not -path '*/new/*' -exec grep -n x {} \\;".to_owned(),
+        "find map-data -name '*.py' -o -name '*.md' -exec grep x {} +".to_owned(),
+        "find map-data -type f | xargs grep -n x".to_owned(),
+        "find map-data -type f -print0 | xargs -0 -n 4 egrep -n x".to_owned(),
     ] {
         let got = bash(&cmd, &at);
         assert!(refused(&got, "Search without them"), "{cmd}: {got:?}");
     }
     for cmd in [
-        "grep -rn x l7r --exclude=stage.py",
-        "grep -rn x l7r --exclude-dir=old",
-        "grep -rn x l7r --include='*.md'",
-        "grep -n x l7r/diagram/old/stage.py --exclude=stage.py",
-        "grep -rn x l7r/diagram/new",
-        "grep x l7r",
-        "ls l7r | grep x",
-        "grep -rn x l7r --include=stage.py --exclude=stage.py",
-        "rg x l7r -g '!**/old/stage.py'",
-        "rg x l7r -g '!old'",
-        "rg x l7r -g '*.py' -g '!stage.py'",
-        "rg x l7r -g 'l7r/diagram/new/**'",
+        "grep -rn x map-data --exclude=stage.py",
+        "grep -rn x map-data --exclude-dir=old",
+        "grep -rn x map-data --include='*.md'",
+        "grep -n x map-data/old/stage.py --exclude=stage.py",
+        "grep -rn x map-data/new",
+        "grep x map-data",
+        "ls map-data | grep x",
+        "grep -rn x map-data --include=stage.py --exclude=stage.py",
+        "rg x map-data -g '!**/old/stage.py'",
+        "rg x map-data -g '!old'",
+        "rg x map-data -g '*.py' -g '!stage.py'",
+        "rg x map-data -g 'map-data/new/**'",
         "rg x -t rust",
-        "rg x l7r -T py",
-        "rg --files l7r",
+        "rg x map-data -T py",
+        "rg --files map-data",
         "cat list | rg x",
-        "ag x l7r --ignore stage.py",
-        "ag x l7r --ignore old/stage.py",
-        "ag x l7r -G 'new/'",
-        "ag -g stage l7r",
-        "git grep x -- l7r ':!l7r/diagram/old'",
-        "git grep x ':(top,exclude)l7r/diagram/old/stage.py'",
-        "git grep x ':/l7r/diagram/new'",
-        "find l7r -not -path '*/old/*' -exec grep x {} +",
-        "find l7r ! -name stage.py -exec grep x {} +",
-        "find l7r -path '*/old' -prune -o -name '*.py' -exec grep x {} +",
-        "find l7r -name '*.md' -exec grep x {} +",
-        "find l7r -exec grep --exclude=stage.py x {} +",
-        "find l7r -type f",
-        "find l7r -not -path '*/old/*' | xargs grep x",
-        "echo l7r | xargs grep x",
+        "ag x map-data --ignore stage.py",
+        "ag x map-data --ignore old/stage.py",
+        "ag x map-data -G 'new/'",
+        "ag -g stage map-data",
+        "git grep x -- map-data ':!map-data/old'",
+        "git grep x ':(top,exclude)map-data/old/stage.py'",
+        "git grep x ':/map-data/new'",
+        "find map-data -not -path '*/old/*' -exec grep x {} +",
+        "find map-data ! -name stage.py -exec grep x {} +",
+        "find map-data -path '*/old' -prune -o -name '*.py' -exec grep x {} +",
+        "find map-data -name '*.md' -exec grep x {} +",
+        "find map-data -exec grep --exclude=stage.py x {} +",
+        "find map-data -type f",
+        "find map-data -not -path '*/old/*' | xargs grep x",
+        "echo map-data | xargs grep x",
     ] {
         assert!(bash(cmd, &at).is_empty(), "{cmd}: {:?}", bash(cmd, &at));
     }
@@ -290,13 +287,13 @@ fn a_search_over_a_parent_of_the_held_code_is_refused_unless_it_leaves_it_out() 
         "search-allow",
         &json!([{"file": OLD, "until": "2026-11-08T00:10:00Z"}]),
     );
-    assert!(bash("grep -rn x l7r", &open).is_empty());
+    assert!(bash("grep -rn x map-data", &open).is_empty());
 }
 
 #[test]
 fn the_form_a_search_refusal_names_passes() {
     let at = world("search-fix", &json!([]));
-    let grep_tool = run("Grep", &json!({"pattern": "x", "path": "l7r"}), &at);
+    let grep_tool = run("Grep", &json!({"pattern": "x", "path": "map-data"}), &at);
     let glob = fix_of(&grep_tool);
     let value = glob
         .strip_prefix("glob: \"")
@@ -304,28 +301,29 @@ fn the_form_a_search_refusal_names_passes() {
     let value = value.unwrap_or_default();
     assert!(run(
         "Grep",
-        &json!({"pattern": "x", "path": "l7r", "glob": value}),
+        &json!({"pattern": "x", "path": "map-data", "glob": value}),
         &at
     )
     .is_empty());
     for cmd in [
-        "grep -rn x l7r",
-        "rg -n x l7r",
-        "ag x l7r",
-        "git grep -n x -- l7r",
+        "grep -rn x map-data",
+        "rg -n x map-data",
+        "ag x map-data",
+        "git grep -n x -- map-data",
         "git grep -n x",
     ] {
         let fix = fix_of(&bash(cmd, &at));
         let fixed = format!("{cmd} {fix}");
         assert!(bash(&fixed, &at).is_empty(), "{fixed}");
     }
-    let fix = fix_of(&bash("find l7r -name '*.py' -exec grep -n x {} +", &at));
-    let fixed = format!("find l7r {fix} -name '*.py' -exec grep -n x {{}} +");
+    let fix = fix_of(&bash(
+        "find map-data -name '*.py' -exec grep -n x {} +",
+        &at,
+    ));
+    let fixed = format!("find map-data {fix} -name '*.py' -exec grep -n x {{}} +");
     assert!(bash(&fixed, &at).is_empty(), "{fixed}");
-    let refusal = bash("grep -rn x l7r", &at);
-    assert!(
-        refused(&refusal, "l7r/diagram/old/stage.py") && refused(&refusal, "--exclude=stage.py")
-    );
+    let refusal = bash("grep -rn x map-data", &at);
+    assert!(refused(&refusal, "map-data/old/stage.py") && refused(&refusal, "--exclude=stage.py"));
 }
 
 #[test]
@@ -335,20 +333,20 @@ fn the_prescribed_command_and_a_listing_are_not_reads() {
     for cmd in [
         format!("make phase-read FILE={OLD} WHY=\"to grep its callers\""),
         format!("make phase-read FILE={OLD} WHY=\"the thin wrapper\" 2>&1 | tail -3"),
-        "git diff --stat l7r/diagram/old/".to_owned(),
-        "git diff --name-only l7r/diagram/old | head".to_owned(),
-        "git diff --name-status HEAD -- l7r/diagram/old/stage.py | tail -2".to_owned(),
-        "git log --stat --oneline -3 -- l7r/diagram/old/ | head".to_owned(),
-        "git status --short l7r/diagram/old/ | tail -5".to_owned(),
+        "git diff --stat map-data/old/".to_owned(),
+        "git diff --name-only map-data/old | head".to_owned(),
+        "git diff --name-status HEAD -- map-data/old/stage.py | tail -2".to_owned(),
+        "git log --stat --oneline -3 -- map-data/old/ | head".to_owned(),
+        "git status --short map-data/old/ | tail -5".to_owned(),
     ] {
         assert!(bash(&cmd, &at).is_empty(), "{cmd}: {:?}", bash(&cmd, &at));
     }
     for cmd in [
         format!("make phase-read FILE={OLD} WHY=\"a b\" && cat {OLD}"),
-        "git diff --stat l7r/diagram/old/ && git diff l7r/diagram/old/".to_owned(),
-        "git diff --stat -p l7r/diagram/old/".to_owned(),
-        "git log -p l7r/diagram/old/ | head".to_owned(),
-        "find l7r/diagram/old | xargs cat".to_owned(),
+        "git diff --stat map-data/old/ && git diff map-data/old/".to_owned(),
+        "git diff --stat -p map-data/old/".to_owned(),
+        "git log -p map-data/old/ | head".to_owned(),
+        "find map-data/old | xargs cat".to_owned(),
     ] {
         assert!(refused(&bash(&cmd, &at), "old code"), "{cmd}");
     }
@@ -378,7 +376,7 @@ fn the_refusal_names_the_derivation_the_task_recorded_or_none() {
         "Write it from:  specs/open/features/444-x/derivations/T9-water.md"
     ));
     assert!(refused(
-        &bash("grep -rn x l7r", &at),
+        &bash("grep -rn x map-data", &at),
         "Write it from:  specs/open/features/444-x/derivations/T9-water.md"
     ));
     with_derivation(&at, "specs/open/features/444-x/derivations/gone.md");
@@ -405,52 +403,53 @@ fn each_form_of_a_search_is_read() {
     let at = world("forms", &json!([]));
     assert_eq!(fix_of(&[]), "");
     for cmd in [
-        "grep -rn \"a\\\"b\" l7r",
-        "LC_ALL=C grep -rn x l7r",
-        "sudo env grep -rn x l7r",
-        "grep -rn x l7r 2> /dev/null",
-        "grep -rn x l7r l7r/diagram",
-        "grep -rn x l7*",
-        "grep -n x l7r/diagram/old/stag?.py",
-        "grep -rnA3 x l7r",
-        "grep -d recurse x l7r",
-        "cd l7r && git grep x diagram",
+        "grep -rn \"a\\\"b\" map-data",
+        "LC_ALL=C grep -rn x map-data",
+        "sudo env grep -rn x map-data",
+        "grep -rn x map-data 2> /dev/null",
+        "grep -rn x map-data map-data",
+        "grep -rn x map-d*",
+        "grep -n x map-data/old/stag?.py",
+        "grep -rnA3 x map-data",
+        "grep -d recurse x map-data",
+        "cd map-data && git grep x diagram",
         "git -c core.x=1 grep x",
         "git --no-pager grep x",
-        "grep -rn -- x l7r",
-        "cd l7r && git grep x HEAD:./diagram/old",
-        "find -L l7r -exec grep x {} +",
-        "cd l7r && find -name '*.py' -exec grep x {} +",
-        "rg x l7r -g '!**/{new,zzz}/[!a]tage.py'",
-        "rg x l7r -g '!**/{old'",
-        "rg x l7r -g '!**/[old'",
+        "grep -rn -- x map-data",
+        "cd map-data && git grep x HEAD:./old",
+        "find -L map-data -exec grep x {} +",
+        "cd map-data && find -name '*.py' -exec grep x {} +",
+        "rg x map-data -g '!**/{new,zzz}/[!a]tage.py'",
+        "rg x map-data -g '!**/{old'",
+        "rg x map-data -g '!**/[old'",
     ] {
         let got = bash(cmd, &at);
         assert!(refused(&got, "Search without them"), "{cmd}: {got:?}");
     }
     for cmd in [
         "grep -rn x scripts/*",
-        "rg x l7r -g '!**/{old,zzz}/[st]tage.py'",
-        "rg x l7r -g '!**/[!a]ld/stage.py'",
-        "ag x l7r --ignore old",
-        "bash scripts/run.sh l7r",
-        "git log --stat -U3 l7r/diagram/old/ | head",
+        "rg x map-data -g '!**/{old,zzz}/[st]tage.py'",
+        "rg x map-data -g '!**/[!a]ld/stage.py'",
+        "ag x map-data --ignore old",
+        "bash scripts/run.sh map-data",
+        "git log --stat -U3 map-data/old/ | head",
     ] {
         let got = bash(cmd, &at);
         assert!(!refused(&got, "Search without them"), "{cmd}: {got:?}");
     }
     // two held files: the Grep tool's fix names both in one glob, and passes
     let two = world("forms-two", &json!([]));
-    std::fs::write(format!("{two}/l7r/diagram/old/more.py"), "x\n").unwrap();
-    let state = json!({"feature": "444-x", "task": "T9", "phase": "water", "files": [OLD, "l7r/diagram/old/more.py"], "allow": []});
+    std::fs::write(format!("{two}/map-data/old/more.py"), "x\n").unwrap();
+    let state = json!({"feature": "444-x", "task": "T9", "phase": "water", "files": [OLD, "map-data/old/more.py"], "allow": []});
     std::fs::write(format!("{two}/.git/phase-sources.json"), state.to_string()).unwrap();
-    let glob = fix_of(&run("Grep", &json!({"pattern": "x", "path": "l7r"}), &two));
-    assert_eq!(
-        glob,
-        "glob: \"!**/{diagram/old/stage.py,diagram/old/more.py}\""
-    );
-    let value = "!**/{diagram/old/stage.py,diagram/old/more.py}";
-    let input = json!({"pattern": "x", "path": "l7r", "glob": value});
+    let glob = fix_of(&run(
+        "Grep",
+        &json!({"pattern": "x", "path": "map-data"}),
+        &two,
+    ));
+    assert_eq!(glob, "glob: \"!**/{old/stage.py,old/more.py}\"");
+    let value = "!**/{old/stage.py,old/more.py}";
+    let input = json!({"pattern": "x", "path": "map-data", "glob": value});
     assert!(run("Grep", &input, &two).is_empty());
 }
 
@@ -460,35 +459,35 @@ fn what_a_search_or_listing_hides_is_still_judged() {
     // quotes
     let at = world("hidden", &json!([]));
     for cmd in [
-        "git show --stat HEAD:l7r/diagram/old/stage.py",
-        "git status -v l7r/diagram/old/ | head",
-        "git log --stat --cc l7r/diagram/old/ | head",
-        "git grep x HEAD:l7r/diagram/old",
+        "git show --stat HEAD:map-data/old/stage.py",
+        "git status -v map-data/old/ | head",
+        "git log --stat --cc map-data/old/ | head",
+        "git grep x HEAD:map-data/old",
         "git grep -n x HEAD",
-        "git grep -n x HEAD -- l7r",
-        "grep -rn x l7r --exclude='*.{py,md}'",
-        "find l7r -not -name '*.{py,md}' -exec grep x {} +",
-        "ag x l7r --ignore '*.{py,md}'",
-        "git grep x -- l7r ':(exclude)*.{py,md}'",
-        "rg x l7r --iglob '*.PY'",
-        "echo \"$(grep -rn x l7r)\"",
-        "bash -c 'grep -rn x l7r'",
-        "grep -n l7r/diagram/old/stage.py l7r/diagram/old/",
+        "git grep -n x HEAD -- map-data",
+        "grep -rn x map-data --exclude='*.{py,md}'",
+        "find map-data -not -name '*.{py,md}' -exec grep x {} +",
+        "ag x map-data --ignore '*.{py,md}'",
+        "git grep x -- map-data ':(exclude)*.{py,md}'",
+        "rg x map-data --iglob '*.PY'",
+        "echo \"$(grep -rn x map-data)\"",
+        "bash -c 'grep -rn x map-data'",
+        "grep -n map-data/old/stage.py map-data/old/",
     ] {
         assert!(refused(&bash(cmd, &at), "old code"), "{cmd}");
     }
     for input in [
-        json!({"pattern": "x", "path": "l7r", "glob": "*.md *.py"}),
-        json!({"pattern": "x", "path": "l7r", "glob": "*.md,*.py"}),
+        json!({"pattern": "x", "path": "map-data", "glob": "*.md *.py"}),
+        json!({"pattern": "x", "path": "map-data", "glob": "*.md,*.py"}),
     ] {
         assert!(refused(&run("Grep", &input, &at), "old code"), "{input}");
     }
     for cmd in [
-        "rg x l7r -g '!**/{old,zzz}/stage.py'",
-        "rg x l7r --iglob '!**/OLD/stage.py'",
-        "git grep -n x HEAD -- l7r ':!l7r/diagram/old'",
-        "bash -c 'grep -rn x l7r --exclude=stage.py'",
-        "echo \"$(grep -rn x l7r/diagram/new)\"",
+        "rg x map-data -g '!**/{old,zzz}/stage.py'",
+        "rg x map-data --iglob '!**/OLD/stage.py'",
+        "git grep -n x HEAD -- map-data ':!map-data/old'",
+        "bash -c 'grep -rn x map-data --exclude=stage.py'",
+        "echo \"$(grep -rn x map-data/new)\"",
     ] {
         assert!(bash(cmd, &at).is_empty(), "{cmd}: {:?}", bash(cmd, &at));
     }
@@ -500,28 +499,28 @@ fn a_find_whose_results_feed_a_reader_is_a_read() {
     // without the held file's name in the command, so the whole-command rule cannot see it
     let at = world("find-feeds", &json!([]));
     for cmd in [
-        "find l7r -name '*.py' | sort | xargs grep -n x",
-        "cat $(find l7r -name '*.py')",
-        "find l7r -type f | xargs cat",
-        "find l7r -name '*.py' -exec cat {} +",
-        "head -5 `find l7r -type f`",
-        "less \"$(find l7r -type f)\"",
-        "find l7r -type f | grep py | xargs -n 1 sed -n 1,9p",
+        "find map-data -name '*.py' | sort | xargs grep -n x",
+        "cat $(find map-data -name '*.py')",
+        "find map-data -type f | xargs cat",
+        "find map-data -name '*.py' -exec cat {} +",
+        "head -5 `find map-data -type f`",
+        "less \"$(find map-data -type f)\"",
+        "find map-data -type f | grep py | xargs -n 1 sed -n 1,9p",
     ] {
         let got = bash(cmd, &at);
-        let fix = "Search without them:  -not -path '*/diagram/old/stage.py'";
+        let fix = "Search without them:  -not -path '*/old/stage.py'";
         assert!(refused(&got, fix), "{cmd}: {got:?}");
     }
     for cmd in [
-        "find l7r -name '*.py'",
-        "find l7r -name '*.py' | wc -l",
-        "find l7r -type f | sort",
-        "find l7r -type f | xargs wc -l",
-        "find l7r -not -path '*/diagram/old/stage.py' | sort | xargs grep -n x",
-        "cat $(find l7r -not -path '*/old/*' -type f)",
-        "find l7r ! -path '*/old/*' -type f | xargs cat",
-        "find l7r -path '*/old' -prune -o -name '*.py' -exec cat {} +",
-        "wc -l $(find l7r -type f)",
+        "find map-data -name '*.py'",
+        "find map-data -name '*.py' | wc -l",
+        "find map-data -type f | sort",
+        "find map-data -type f | xargs wc -l",
+        "find map-data -not -path '*/old/stage.py' | sort | xargs grep -n x",
+        "cat $(find map-data -not -path '*/old/*' -type f)",
+        "find map-data ! -path '*/old/*' -type f | xargs cat",
+        "find map-data -path '*/old' -prune -o -name '*.py' -exec cat {} +",
+        "wc -l $(find map-data -type f)",
     ] {
         let got = bash(cmd, &at);
         assert!(got.is_empty(), "{cmd}: {got:?}");
@@ -534,18 +533,18 @@ fn a_reader_fed_by_any_producer_or_a_glob_is_a_read() {
     // held code too
     let at = world("producers", &json!([]));
     for cmd in [
-        "ls -R l7r | xargs cat",
-        "ls l7r/diagram/old/* | xargs cat",
-        "git ls-files l7r | xargs cat",
+        "ls -R map-data | xargs cat",
+        "ls map-data/old/* | xargs cat",
+        "git ls-files map-data | xargs cat",
         "git ls-files | xargs grep -n x",
-        "cat $(git ls-files l7r)",
-        "tree -fi l7r | xargs cat",
-        "cat l7r/diagram/old/*",
-        "head -3 l7r/diagram/*/stage.py",
-        "fd py l7r | xargs cat",
+        "cat $(git ls-files map-data)",
+        "tree -fi map-data | xargs cat",
+        "cat map-data/old/*",
+        "head -3 map-data/*/stage.py",
+        "fd py map-data | xargs cat",
         "cat list.txt | xargs cat",
         "xargs cat < list.txt",
-        "ls l7r/diagram/old | sort | xargs -I{} cat l7r/diagram/old/{}",
+        "ls map-data/old | sort | xargs -I{} cat map-data/old/{}",
         "locate stage.py | xargs cat",
         "git diff --name-only | xargs cat",
     ] {
@@ -553,18 +552,18 @@ fn a_reader_fed_by_any_producer_or_a_glob_is_a_read() {
         assert!(refused(&got, "Search without them:  "), "{cmd}: {got:?}");
     }
     for cmd in [
-        "ls -R l7r --ignore=stage.py | xargs cat",
-        "git ls-files l7r ':!l7r/diagram/old' | xargs cat",
+        "ls -R map-data --ignore=stage.py | xargs cat",
+        "git ls-files map-data ':!map-data/old' | xargs cat",
         "git ls-files | xargs grep -n x --exclude=stage.py",
-        "tree -fi l7r -I stage.py | xargs cat",
-        "fd py l7r -E stage.py | xargs cat",
-        "cat l7r/diagram/new/*",
-        "ls l7r/diagram/new/* | xargs cat",
-        "echo l7r/diagram/new/fresh.py | xargs cat",
-        "git ls-files l7r | wc -l",
-        "ls -R l7r | sort",
+        "tree -fi map-data -I stage.py | xargs cat",
+        "fd py map-data -E stage.py | xargs cat",
+        "cat map-data/new/*",
+        "ls map-data/new/* | xargs cat",
+        "echo map-data/new/fresh.py | xargs cat",
+        "git ls-files map-data | wc -l",
+        "ls -R map-data | sort",
         "git ls-files | xargs wc -l",
-        "cd l7r/diagram/new && cat list.txt | xargs cat",
+        "cd map-data/new && cat list.txt | xargs cat",
         "cat $(git rev-parse --show-toplevel)/README.md",
         "head \"$(pwd)/notes.txt\"",
     ] {
@@ -809,13 +808,13 @@ fn a_reader_is_read_however_it_is_spelled() {
     ] {
         for cmd in [
             format!("{s}cat {OLD}"),
-            format!("{s}grep -rn x l7r"),
+            format!("{s}grep -rn x map-data"),
             format!("{s}git show HEAD:{OLD}"),
-            format!("find l7r -type f | xargs {s}cat"),
+            format!("find map-data -type f | xargs {s}cat"),
         ] {
             assert!(refused(&bash(&cmd, &at), "old code"), "{cmd}");
         }
-        let left_out = format!("{s}grep -rn x l7r --exclude-dir=old");
+        let left_out = format!("{s}grep -rn x map-data --exclude-dir=old");
         assert!(bash(&left_out, &at).is_empty(), "{left_out}");
     }
     assert!(refused(
@@ -833,7 +832,7 @@ fn a_tree_of_the_new_layout_reads_the_checkout_s_hold() {
     l7r_os::log::quiet();
     let checkout = l7r_os::testkit::new_layout("guard-phase-layout", true);
     let tree = checkout.join(".worktrees/b1");
-    std::fs::create_dir_all(tree.join("l7r/diagram/old")).unwrap();
+    std::fs::create_dir_all(tree.join("map-data/old")).unwrap();
     std::fs::create_dir_all(tree.join("specs/open/features/444-x")).unwrap();
     std::fs::write(tree.join(OLD), "x\n").unwrap();
     std::fs::write(

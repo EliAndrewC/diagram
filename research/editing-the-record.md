@@ -139,7 +139,7 @@ The record is hand-authored HTML: the questions under `research/questions/`, the
 `research/sources/`; a page's heading id is its anchor and its file's slug. `make record` builds the site from them
 (`rust/gate/crates/research/src/record/site.rs`): each page's `<head>` links the site's copy of `assets/record.css`, `site.css`, `glossary.js`,
 `nav.js`, `site.js`, `theme.js` and `record.js`. These rule files stay Markdown. The page mechanics are in
-[`../l7r/diagram/interactive/CLAUDE.md`](../l7r/diagram/interactive/CLAUDE.md).
+[`../map-data/interactive/CLAUDE.md`](../map-data/interactive/CLAUDE.md).
 
 ## The record is the ONE home per topic (GM 2026-09-12, feature 229)
 

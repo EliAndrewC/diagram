@@ -102,7 +102,10 @@ const COLLECTIONS: [(&str, bool); 4] = [
     ("research/archive/", false),
     ("research/sources/", false),
     ("research/questions/", true),
-    ("l7r/diagram/interactive/assets/glossary/", true),
+    (
+        l7r_text::map_data_path!("interactive/assets/glossary/"),
+        true,
+    ),
 ];
 
 // Is `path` a data file that is an entry of one of those folders? Moved from one place there to another with its text unchanged, it is no

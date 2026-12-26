@@ -6,7 +6,7 @@ browser paints them again at each move.
 - **`no_text_in_picture`: text in a picture blurs and cannot be selected.**
 - **`wash_over_lit`: 0.45 lets a reader see the plots under a lit field.** It is a convention.
 - **`beads_unwashed`: a gold wash over a dot of three pixels gives an olive dot nobody sees as lit.** Such kinds are named one by
-  one in `l7r/diagram/interactive/assets/page.css`.
+  one in `map-data/interactive/assets/page.css`.
 - **`placard_vector`: a lit kind under the card was painted over the card's picture.**
 - **`render_alone`: a test reads the page's vector ink, so a picture would be paid for and not looked at.** A page without one
   stays vector at every scale.

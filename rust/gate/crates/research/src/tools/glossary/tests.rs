@@ -14,7 +14,7 @@ fn the_glossary_is_checked_assembled_and_written() {
     assert_eq!(r.code, 1, "the fixture's prose uses neither term");
     put(
         &t,
-        "l7r/diagram/interactive/assets/page-text.json",
+        "map-data/interactive/assets/page-text.json",
         "{\"a\": \"a bund under the ochiba\"}\n",
     );
     let r = check(&t).unwrap();
@@ -34,21 +34,21 @@ fn the_glossary_is_checked_assembled_and_written() {
         .starts_with("// DERIVED FILE"));
     put(
         &t,
-        "l7r/diagram/interactive/assets/glossary/00000/0030-dike.json",
+        "map-data/interactive/assets/glossary/00000/0030-dike.json",
         "{\n \"term\": \"dike\",\n \"def\": \"A wall.\",\n \"variants\": [\n  \"dike\"\n ]\n}\n",
     );
     let r = check(&t).unwrap();
-    assert_eq!((r.code, r.stderr.as_str()), (1, "glossary.json: STALE against its per-term files - run `make glossary` (assets/glossary.json, ../../../research/assets/glossary-variants.txt)\n"));
+    assert_eq!((r.code, r.stderr.as_str()), (1, "glossary.json: STALE against its per-term files - run `make glossary` (assets/glossary.json, ../../research/assets/glossary-variants.txt)\n"));
     let r = run(&[], &t, &t).unwrap();
     assert_eq!(
         r.stdout,
         "glossary: assembled (3 terms) - `make record` derives the site's script from it\n"
     );
     let r = check(&t).unwrap();
-    assert_eq!((r.code, r.stderr.as_str()), (1, "glossary: 1 term(s) no page of the record or the map uses - delete each one's file under l7r/diagram/interactive/assets/glossary/ and run `make glossary`, or use it (research doctrine row 45): dike\n"));
+    assert_eq!((r.code, r.stderr.as_str()), (1, "glossary: 1 term(s) no page of the record or the map uses - delete each one's file under map-data/interactive/assets/glossary/ and run `make glossary`, or use it (research doctrine row 45): dike\n"));
     put(
         &t,
-        "l7r/diagram/interactive/assets/modals/sheet/pond.md",
+        "map-data/interactive/assets/modals/sheet/pond.md",
         "A dike rings the pond.\n",
     );
     assert_eq!(check(&t).unwrap().code, 0);
@@ -64,13 +64,9 @@ fn the_glossary_is_checked_assembled_and_written() {
             .kind,
         "OSError"
     );
-    put(
-        &t,
-        "l7r/diagram/interactive/assets/glossary/README",
-        "stray",
-    );
+    put(&t, "map-data/interactive/assets/glossary/README", "stray");
     assert_eq!(check(&t).unwrap_err().kind, "GlossaryError");
-    put(&t, "l7r/diagram/interactive/assets/glossary.json", "{bad");
+    put(&t, "map-data/interactive/assets/glossary.json", "{bad");
     assert_eq!(check(&t).unwrap_err().kind, "JSONDecodeError");
 }
 

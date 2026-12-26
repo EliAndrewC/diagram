@@ -73,7 +73,7 @@ fn kind_of_path(path: &str) -> Option<&'static str> {
 // How many directories below the repository a kind's own directory is.
 fn depth(kind: &str) -> usize {
     match kind {
-        "glossary" => 5,
+        "glossary" => 4,
         "registry" => 3,
         _ => 2,
     }

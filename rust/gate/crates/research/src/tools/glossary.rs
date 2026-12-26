@@ -98,7 +98,7 @@ fn corpus(tree: &Path) -> String {
     for dir in [
         "research/questions",
         "research/sources",
-        "l7r/diagram/interactive/assets",
+        l7r_text::map_data_path!("interactive/assets"),
     ] {
         files_under(&tree.join(dir), &mut files);
     }

@@ -395,7 +395,7 @@ fn meta(out: &Path) -> Value {
 fn prepare_builds_a_case_at_head_with_the_tested_model() {
     let (_dir, t, out, got) = case(
         "mt-prepare",
-        "read /diagram/specs/x and /diagram/.worktrees/other/l7r/y",
+        "read /diagram/specs/x, /diagram/map-data/z and /diagram/.worktrees/other/l7r/y",
         &["--head", "--omit-claude-md", "yes"],
     );
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
@@ -403,7 +403,7 @@ fn prepare_builds_a_case_at_head_with_the_tested_model() {
     let there = tree.display();
     assert_eq!(
         std::fs::read_to_string(out.join("prompt.txt")).unwrap(),
-        format!("read {there}/specs/x and {there}/l7r/y")
+        format!("read {there}/specs/x, {there}/map-data/z and {there}/l7r/y")
     );
     assert_eq!(
         std::fs::read_to_string(out.join("recorded-reply.md")).unwrap(),

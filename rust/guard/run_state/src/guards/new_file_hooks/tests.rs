@@ -8,7 +8,7 @@ use super::{decide, depth, mirror_of, strip_companion, top, verdict};
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
 
-const GLOSSARY: &str = "l7r/diagram/interactive/assets/glossary";
+const GLOSSARY: &str = "map-data/interactive/assets/glossary";
 const REGISTRY: &str = "research/sources/010-works-cited";
 const QUESTIONS: &str = "research/questions";
 

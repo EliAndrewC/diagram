@@ -3,7 +3,7 @@
 // MODE BUDGET judges a stage's derivation before the stage is rebuilt, and without sight of today's code and counts, so that today's
 // waste cannot anchor the target. The bundle holds the derivation, the stage's contract (its `## Contract` section: what the stage reads,
 // writes and keeps), the earlier verdicts and the rubric. A derivation that would put today's code or its numbers in front of the judge
-// is refused: `derivation.rs` lists the patterns, and `code.rs` looks for the names of the Python under `l7r/`.
+// is refused: `derivation.rs` lists the patterns, and `code.rs` looks for the names of the Python under `map-data/`.
 //
 // MODE AUDIT judges the landed code against its counters. The bundle holds:
 // - the code: the stage's modules, and the modules its counters name or its code calls (`code.rs`);
@@ -415,7 +415,7 @@ fn audit_bundle(root: &Path, phase: &str, out: &Path, budget: &str) -> R<(i32, S
     }
     let (called, missing) = code::Code::new(root).called_files(&seeds)?;
     if !missing.is_empty() {
-        return Ok((2, format!("work-budget-bundle: the stage's code calls what no module under l7r/ defines - the audit could not read it:\n  {}", missing.join("\n  "))));
+        return Ok((2, format!("work-budget-bundle: the stage's code calls what no module under map-data/ defines - the audit could not read it:\n  {}", missing.join("\n  "))));
     }
     for p in called {
         if !files.contains(&p) {

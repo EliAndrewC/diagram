@@ -56,8 +56,8 @@ fn page_dirs_are_the_questions_or_the_registry_and_a_fragment_is_no_page() {
     assert_eq!(page_dir_for("research/assets/record.js"), None);
     assert_eq!(page_dir_for("docs/guards.md"), None);
     assert_eq!(
-        page_dir_for("l7r/diagram/interactive/assets/glossary.json").as_deref(),
-        Some("l7r/diagram/interactive/assets/glossary")
+        page_dir_for("map-data/interactive/assets/glossary.json").as_deref(),
+        Some("map-data/interactive/assets/glossary")
     );
     assert_eq!(
         page_dir_for("map-data/interactive/assets/glossary.json").as_deref(),
@@ -172,7 +172,7 @@ fn what_is_refused_names_the_rule_and_its_rebuild() {
 #[test]
 fn the_glossary_is_a_page_of_the_same_kind() {
     let root = crate::checks::scratch("leaves-gloss");
-    let terms = root.join("l7r/diagram/interactive/assets/glossary");
+    let terms = root.join("map-data/interactive/assets/glossary");
     std::fs::create_dir_all(&terms).unwrap();
     std::fs::write(
         terms.join("0010-girder.json"),
@@ -180,7 +180,7 @@ fn the_glossary_is_a_page_of_the_same_kind() {
     )
     .unwrap();
     let r = root.to_string_lossy().into_owned();
-    let glossary = root.join("l7r/diagram/interactive/assets/glossary.json");
+    let glossary = root.join("map-data/interactive/assets/glossary.json");
     let moved = decide(
         "Edit",
         &json!({"file_path": glossary, "old_string": "the main beam"}),

@@ -32,7 +32,7 @@ rec() {
 g init -q -b main; g commit -q --allow-empty -m root
 ( cd "$T" && "$GATE" >/dev/null 2>&1 ); ok "$?" 0 "no cohort-landing target, silent"
 
-mkdir -p "$T/l7r/diagram" "$T/pool" "$T/scripts/gates"
+mkdir -p "$T/map-data" "$T/pool" "$T/scripts/gates"
 # THE LANDING COHORT REFUSES AT `integrated` ONLY (feature 444 FR-023): the fixture throws the port switch there, where these cases live
 mkdir -p "$T/docs/settings"; printf '{"port": {"state": "integrated"}}\n' > "$T/docs/settings/switches.json"
 # the target stands in a piece of the Makefile, as the project's does (S1813): a gate that read the root file alone went silent
@@ -70,9 +70,9 @@ rec 20261003T000100Z "$base" 1 "5"; rec 20261003T000200Z "$head" 1 "5"
 out="$( cd "$T" && "$GATE" 2>&1 )"; ok "$?" 0 "a pre-existing failure passes"
 case "$out" in *"seed 5 PRE-EXISTING"*) ok y y "prints it pre-existing" ;; *) ok n y "prints it pre-existing" ;; esac
 
-# a commit of docs under l7r/ is the same engine: the landing record still counts (the GM, 2026-10-18); a `.py` file's docstring and
+# a commit of docs under map-data/ is the same engine: the landing record still counts (the GM, 2026-10-18); a `.py` file's docstring and
 # comment did too, by codeid.py's AST id, until 449 T247 deleted it; the engine file is a pool spec since 477 T697 left `.py` out of it, as the cohort crate's own fixtures
-printf 'docs\n' > "$T/l7r/diagram/CLAUDE.md"
+printf 'docs\n' > "$T/map-data/CLAUDE.md"
 g add -A; g commit -qm "docs"
 ( cd "$T" && "$GATE" >/dev/null 2>&1 ); ok "$?" 0 "a docs commit keeps the landing record"
 printf '{"x": 2, "why": "rows"}\n' > "$T/pool/rows.json"; g commit -qam "a note"

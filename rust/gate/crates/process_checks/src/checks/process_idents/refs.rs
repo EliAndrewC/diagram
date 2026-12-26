@@ -243,10 +243,10 @@ impl<'a> Scan<'a> {
     }
 }
 
-// `path` by the name it had before its folder moved behind a checked-in link, which still opens it: the settings' and the map data's.
+// `path` by the name it had before its folder moved behind a checked-in link, which still opens it: the settings'.
 // Any other path as it is.
 fn linked(path: &str) -> String {
-    l7r_text::map_data::named(&l7r_text::settings_dir::named(path)).into_owned()
+    l7r_text::settings_dir::named(path).into_owned()
 }
 
 // Each of `files` and each directory holding one: the paths `names` tells a named word against. Git lists a moved folder's files by the

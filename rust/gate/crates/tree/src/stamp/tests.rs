@@ -41,8 +41,8 @@ fn call(dir: &Path, args: &[&str]) -> crate::Reply {
     cli(
         &owned,
         Some(dir),
-        &mut "l7r/diagram/interactive/assets/page.js
-l7r/diagram/ci/delta.py
+        &mut "map-data/interactive/assets/page.js
+map-data/ci/delta.py
 "
         .as_bytes(),
     )
@@ -61,9 +61,8 @@ fn a_star_crosses_a_slash_and_the_rest_is_literal() {
 #[test]
 fn the_exclusions_are_derived_from_the_coverage_config_and_fail_closed() {
     let dir = repo("config");
-    assert_eq!(coverage_sources(&dir), ["l7r/"],);
+    assert_eq!(coverage_sources(&dir), ["map-data/"],);
     let diagram = area_named("diagram").unwrap();
-    assert!(!exclusions(diagram, &dir).contains(&"l7r/diagram/ci/"),);
     assert_eq!(
         exclusions(diagram, &dir),
         [
@@ -77,12 +76,14 @@ fn the_exclusions_are_derived_from_the_coverage_config_and_fail_closed() {
             ".settings/"
         ]
     );
-    put(&dir, "pyproject.toml", "[tool.x]\nsource = [\"no\"]\n\n[tool.coverage.run]\nbranch = true\nsource = [\"pool/\", 'other']\n\n[tool.y]\nz = 1\n");
-    assert_eq!(coverage_sources(&dir), ["pool/", "other/"]);
-    assert!(exclusions(diagram, &dir).contains(&"l7r/diagram/ci/"),);
+    put(&dir, "pyproject.toml", "[tool.x]\nsource = [\"no\"]\n\n[tool.coverage.run]\nbranch = true\nsource = [\"pool/\", 'scripts']\n\n[tool.y]\nz = 1\n");
+    assert_eq!(coverage_sources(&dir), ["pool/", "scripts/"]);
+    // what the coverage floor measures is hashed, though the area leaves it out
+    assert!(!exclusions(diagram, &dir).contains(&"scripts/"));
+    assert!(exclusions(diagram, &dir).contains(&"tests/"));
     assert!(exclusions(area_named("browser").unwrap(), &dir).is_empty(),);
     put(&dir, "pyproject.toml", "[tool.coverage.run]\nsource = []\n");
-    assert_eq!(coverage_sources(&dir), ["l7r/"]);
+    assert_eq!(coverage_sources(&dir), ["map-data/"]);
 }
 
 // Asserts PUSH_NEEDS_GREEN_GATE.ungated_owes_nothing.
@@ -286,7 +287,7 @@ fn validation_skips_hooks_test_when_no_hook_path_changed() {
     // every file under scripts/ among them: the guard's hooks and many suites run l7r-gate, and the gate scripts read their data files
     let dir = repo("hooks-skip");
     let outside = [
-        "l7r/diagram/sheet.rs",
+        "map-data/sheet.rs",
         "pool/hamlets/a/a.json",
         "rust/building_maps/src/lib.rs",
         "research/x/a.md",
@@ -470,7 +471,7 @@ fn each_area_names_its_own_gate_and_a_skip_key_owes_none() {
     commit(&dir);
     git(&dir, &["branch", "base"]);
     put(&dir, "scripts/x.sh", "true\n");
-    put(&dir, "l7r/diagram/interactive/assets/page.js", "1\n");
+    put(&dir, "map-data/interactive/assets/page.js", "1\n");
     commit(&dir);
     let refused = call(&dir, &["--check", "base"]);
     assert!(
@@ -480,7 +481,7 @@ fn each_area_names_its_own_gate_and_a_skip_key_owes_none() {
     assert!(!refused.stderr.contains("browser:"));
     assert_eq!(
         call(&dir, &["--raw-match"]).stdout,
-        "l7r/diagram/interactive/assets/page.js
+        "map-data/interactive/assets/page.js
 "
     );
 }
@@ -516,8 +517,6 @@ fn a_byte_hashed_area_is_a_pattern_and_keeps_the_old_answer_on_the_shared_root()
     );
     assert_eq!(bad.code, 1);
     for path in [
-        "l7r/diagram/interactive/classes/not-on-disk.py",
-        "l7r/diagram/interactive/assets/x.css",
         "map-data/interactive/assets/x.css",
         concat!("research", "/anything.html"),
     ] {
@@ -525,12 +524,12 @@ fn a_byte_hashed_area_is_a_pattern_and_keeps_the_old_answer_on_the_shared_root()
     }
     for path in [
         // the browser area names no `.py`
-        "l7r/diagram/interactive/page.py",
+        "map-data/interactive/page.py",
         "map-data/interactive/page-drawing.md",
-        "l7r/diagram/ci/delta.py",
+        "map-data/ci/delta.py",
         "docs/x.md",
         "tests/full/interactive/page_browser/test_x.py",
-        "l7r/diagram/interactive/classes/a.txt",
+        "map-data/interactive/classes/a.txt",
     ] {
         assert!(!in_raw_area(path), "{path}");
     }
@@ -751,10 +750,10 @@ fn a_stamp_for_one_attempt_is_read_by_no_other() {
     assert_eq!(codes(None), (0, 0));
 }
 
-// Catches an area that finds no file of the map data's folder once it has moved, whose key an edit there would leave as it is.
+// Catches an area that finds no file of the map data's folder, whose key an edit there would leave as it is.
 // Asserts PUSH_NEEDS_GREEN_GATE.unstamped_refused.
 #[test]
-fn an_area_holds_the_map_data_s_files_at_their_new_place() {
+fn an_area_holds_the_map_data_s_files() {
     let dir = repo("moved");
     let files = [
         "map-data/buildings/types.json",
@@ -763,8 +762,6 @@ fn an_area_holds_the_map_data_s_files_at_their_new_place() {
     for file in files {
         put(&dir, file, "{}\n");
     }
-    std::fs::create_dir_all(dir.join("l7r")).unwrap();
-    std::os::unix::fs::symlink("../map-data", dir.join("l7r/diagram")).unwrap();
     commit(&dir);
     for (area, file) in [
         ("diagram", files[0]),

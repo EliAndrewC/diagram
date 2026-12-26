@@ -22,6 +22,6 @@ fn the_base_tree_is_packed_by_git_and_unpacked_by_tar() {
     base_tree(&root, "HEAD", &into).unwrap();
     let text = std::fs::read_to_string(into.join("rust/a/src/lib.rs")).unwrap();
     assert_eq!(text, "// as committed\n");
-    assert!(!into.join("other").exists() && into.join("l7r/diagram/hamletgen").is_dir());
+    assert!(!into.join("other").exists() && into.join("map-data/hamletgen").is_dir());
     l7r_os::spawn::answering(given);
 }

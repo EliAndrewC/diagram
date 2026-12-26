@@ -204,11 +204,11 @@ pub fn run(root: &Path, binary: &Path, args: &[String]) -> Result<Ran, String> {
 // drawing: the pool (its specs, hand sheets and notes) and the building types' declaration. Every file of a crate counts, not its `.rs`
 // files alone, because a data file compiled in (the `research` crate's `.tsv` tables) moves the binary's build id as code does.
 //
-// Two things are left out. What only the page reads (modal texts, `l7r/diagram/interactive/assets/choices.json`, the research fragments) does not change which
+// Two things are left out. What only the page reads (modal texts, `map-data/interactive/assets/choices.json`, the research fragments) does not change which
 // elements a map draws, and that is all the review gate asks; the cache still draws the sheet again for it. And of `rust/guard` only
 // `shared` is listed, the one part of it an engine links (the building-map engine; the hamlet driver links none); the launcher's staleness
 // check for `building-maps` counts all of `rust/guard`, which errs toward a rebuild.
-pub const DRAWN_FROM: [&str; 13] = [
+pub const DRAWN_FROM: [&str; 12] = [
     "rust/building_maps/",
     "rust/phases/",
     "rust/gate/crates/core/",
@@ -220,8 +220,7 @@ pub const DRAWN_FROM: [&str; 13] = [
     "rust/Cargo.lock",
     ".cargo/config.toml",
     "pool/",
-    "l7r/diagram/buildings/types.json",
-    "map-data/buildings/types.json",
+    l7r_text::map_data_path!("buildings/types.json"),
 ];
 
 // Whether a change to the repository-relative `path` can change a live map's drawing ([`DRAWN_FROM`]). A frozen map is never drawn.

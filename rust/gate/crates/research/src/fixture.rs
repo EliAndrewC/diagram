@@ -66,9 +66,9 @@ pub const TREE: &[(&str, &str)] = &[
     ("research/assets/site.js", "// site\r\n"),
     ("research/assets/theme.js", "// theme\n"),
     ("research/assets/glossary-variants.txt", "bund\tbund\nembankment\tbund\nochiba\tochiba\n"),
-    ("l7r/diagram/interactive/assets/glossary.json", "{\n \"bund\": {\n  \"def\": \"A low bank.\",\n  \"variants\": [\n   \"bund\",\n   \"embankment\"\n  ]\n },\n \"ochiba\": {\n  \"def\": \"Fallen leaves.\",\n  \"variants\": [\n   \"ochiba\"\n  ],\n  \"cased\": true\n }\n}\n"),
-    ("l7r/diagram/interactive/assets/glossary/00000/0010-bund.json", "{\n \"term\": \"bund\",\n \"def\": \"A low bank.\",\n \"variants\": [\n  \"bund\",\n  \"embankment\"\n ]\n}\n"),
-    ("l7r/diagram/interactive/assets/glossary/00000/0020-ochiba.json", "{\n \"term\": \"ochiba\",\n \"def\": \"Fallen leaves.\",\n \"variants\": [\n  \"ochiba\"\n ],\n \"cased\": true\n}\n"),
+    ("map-data/interactive/assets/glossary.json", "{\n \"bund\": {\n  \"def\": \"A low bank.\",\n  \"variants\": [\n   \"bund\",\n   \"embankment\"\n  ]\n },\n \"ochiba\": {\n  \"def\": \"Fallen leaves.\",\n  \"variants\": [\n   \"ochiba\"\n  ],\n  \"cased\": true\n }\n}\n"),
+    ("map-data/interactive/assets/glossary/00000/0010-bund.json", "{\n \"term\": \"bund\",\n \"def\": \"A low bank.\",\n \"variants\": [\n  \"bund\",\n  \"embankment\"\n ]\n}\n"),
+    ("map-data/interactive/assets/glossary/00000/0020-ochiba.json", "{\n \"term\": \"ochiba\",\n \"def\": \"Fallen leaves.\",\n \"variants\": [\n  \"ochiba\"\n ],\n \"cased\": true\n}\n"),
     ("docs/guidance/research/source-tags.md", "# contract\n<!-- source-tags: DERIVED by make source-tags-contract from research/source-tags.json - edit the vocabulary, never here -->\nold\n<!-- /source-tags -->\nend\n"),
 ];
 

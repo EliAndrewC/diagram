@@ -29,8 +29,8 @@ fn a_number_is_written_as_python_writes_it() {
 #[test]
 fn the_list_and_the_inline_audit() {
     let root = fixture("claims-tunables");
-    put(&root, "l7r/diagram/tools/pack_audit/x.py", "4.5\n");
-    put(&root, "l7r/diagram/other.py", "4.5\n");
+    put(&root, "map-data/tools/pack_audit/x.py", "4.5\n");
+    put(&root, "map-data/other.py", "4.5\n");
     // a crate new under `rust/` is audited, a tooling crate is not
     put(
         &root,
