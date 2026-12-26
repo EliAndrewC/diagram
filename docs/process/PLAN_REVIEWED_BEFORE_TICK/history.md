@@ -213,7 +213,8 @@
 - **Rejected**: a sort of code kept under review whatever its size. Under 50 lines, guards, the runner, git and landing code stand at 2% and 6%.
 - **Rejected**: the rule as 494 T14 left it, no kind of task let off: that measurement had no split by size.
 - **Reopens**: the look of 2027-01-02, a `date` trigger: the changes landed with the line are read for what later turned out wrong. A serious
-  fault in 5% of them, or an edge case in 20%, puts the review back. The date is taken out once it is done.
+  fault in 5% of them, or an edge case in 20%, puts the review back. Read beside them: whether the `**Aims.**` paragraphs are the same empty
+  words each time (S1912). The date is taken out once it is done.
 
 ## A larger change's hand-in: with its verdict, or before it (2026-12-26, S1856)
 

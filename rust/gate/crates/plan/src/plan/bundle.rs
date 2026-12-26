@@ -585,7 +585,7 @@ pub(super) fn build(
     write("earlier.md", earlier_md(earlier));
     let but = but_named(&bodies);
     // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
-    let answers = match super::small::held(&top) {
+    let answers = match super::small::held(&top, "") {
         Some(small) => {
             write("change.diff", small.diff);
             format!("{AIMED}{}", small_asked(small.lines))
