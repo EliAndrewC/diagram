@@ -204,3 +204,15 @@
 - **Rejected**: a program over a changed crate still counted where the base had moved. The task had changed the
   tool's own code, which no kept build holds.
 - **Reopens**: a look whose reader finds a program named there that held the task's change.
+
+## 2026-12-26: a crate held against its own usual time (S2036)
+
+- **Weighed**: how the look tells slow compiling from a large crate. Seconds a crate named a task that tested one large crate once: at the look of
+  20:39Z 9 of 83 tasks were past 26 s, and 4 of those took under twice what the crate always takes (measured 2026-12-26, `make pace SINCE= UNTIL=`).
+- **Taken**: `finished_tasks_looked_at` sets each compiled crate against the median of others' builds of the same crate, kind and profile in the last
+  day, and a task's figure is its seconds over those. The limit stays at twice the usual. Over the same hours 15 of 83 tasks are past it, 1.6 a task.
+- **Rejected**: the limit raised, or a task with few crates left out: both would hide the slow ones among them.
+- **Rejected**: a table of usual times kept in the settings. It would need an edit whenever a crate grew. The price is what the entries of
+  2026-08-30 and S1927 turned down in a limit: a usual that follows recent runs rises with a slowdown spread over days, though the limit of 2
+  does not. That one is left to `compile-min-a-change`, promotion's builds of the same crates on the same machine, whose limit is in minutes.
+- **Reopens**: a look whose reader finds a task named there for the size of its crates, or a day of slow builds that no figure of the look named.

@@ -67,6 +67,12 @@ impl Unit {
         (name, kind, &self.profile, &self.features, self.content())
     }
 
+    // The crate, its kind and its profile: what its builds are compared by.
+    #[must_use]
+    pub fn sort(&self) -> (&str, &str, &str) {
+        (&self.name, &self.kind, &self.profile)
+    }
+
     // Its text's hash.
     #[must_use]
     pub fn content(&self) -> Option<&str> {

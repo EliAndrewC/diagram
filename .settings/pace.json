@@ -35,11 +35,11 @@
     "reason": "a build answers an edit; three let the base move at hand-in, a second crate's tests and one lost run pass (a GUESS)"
   },
   {
-    "name": "crate-s",
-    "says": "Seconds a compiled crate, over all the task compiled",
-    "needs": "about 13",
-    "limit": 26,
-    "reason": "one crate took 13 s with the machine's load under 30, by 309 builds (measured 2026-12-26, the compile hunt, section 4); twice that is what the fullest hours cost, and past it the crates themselves are at fault"
+    "name": "crate-times-usual",
+    "says": "The seconds of the crates the task compiled over those that the same crates usually take, each the median of others' builds of the same kind and profile in the last day; a crate that fewer than three others built is left out",
+    "needs": "about 1",
+    "limit": 2,
+    "reason": "1 is a build like any other's; the limit stays at twice the usual, as it was when the usual was one mean of 13 s for crates small and large (measured 2026-12-26, the compile hunt, section 4). Past it the machine was overloaded or the change made its crate slower"
   },
   {
     "name": "tools-not-its-own",

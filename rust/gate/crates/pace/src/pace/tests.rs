@@ -26,7 +26,7 @@ const LIMITS: &[(&str, f64)] = &[
     (OPTIMIZED, 30.0),
     (TWICE, 0.0),
     (IDLE, 0.0),
-    (EACH, 26.0),
+    (EACH, 2.0),
     (TOOLS, 0.0),
     (REDS, 0.0),
     (AFTER_RED, 10.0),
@@ -202,6 +202,13 @@ fn unit(name: &str, text: &str, profile: &str, secs: f64, why: &str) -> Value {
     json!({"crate": name, "kind": format!("lib-{name}"), "profile": profile, "features": [], "content": text, "secs": secs, "why": why})
 }
 
+// Three builds of `units` by another task, the first at the minute 1.
+fn others(w: &World, units: &[Value]) {
+    for at in 1..4 {
+        w.line(("S9", "b1"), "build", at, &json!({"units": units}));
+    }
+}
+
 // The night: S1 changed `low`, and paid for a moved `text` and an optimized guard crate too.
 fn night(w: &World) -> String {
     w.file("rust/gate/low/src/lib.rs", "// one\n");
@@ -210,6 +217,8 @@ fn night(w: &World) -> String {
     w.finished("standalone", "S1", "2026-12-26T07:50:00Z", 20);
     let old = unit("l7r_text", "a", "opt 0", 70.0, "none");
     w.line(("S9", "b1"), "build", 0, &json!({"units": [old]}));
+    // the guard crate usually takes a third of what S1 paid; no other crate was built often enough to say
+    others(w, &[unit("l7r_guard", "f", "opt 2", 30.0, "none")]);
     let units = json!([
         unit("l7r_text", "a", "opt 0", 70.0, "DeclaredFeaturesChanged"),
         unit("l7r_guard", "g", "opt 2", 90.0, "none: same"),
@@ -248,7 +257,7 @@ fn the_night_s_two_causes_are_named_and_the_change_s_own_crates_are_not() {
     assert_eq!(task["files"], 1);
     let f = figures(&look);
     assert_eq!((&f[MOVED], &f[KNOWN]), (&json!(160.0), &json!(70.0)));
-    assert_eq!((&f[OPTIMIZED], &f[EACH]), (&json!(90.0), &json!(38.0)));
+    assert_eq!((&f[OPTIMIZED], &f[EACH]), (&json!(90.0), &json!(3.0)));
     assert_eq!((&f[TURNS], &f[PAPER]), (&json!(20.0), &json!(4.0)));
     assert_eq!(
         look["past"],
@@ -259,6 +268,9 @@ fn the_night_s_two_causes_are_named_and_the_change_s_own_crates_are_not() {
         "## optimized-s",
         "What it is; a change needs none, its limit is 30.",
         "- l7r_guard: 90 s in 1 tasks; cargo's reasons: none: same 1",
+        "- l7r_guard: 60 s in 1 tasks; cargo's reasons: none: same 1",
+        "- standalone S1 (",
+        "): 3; 1 files, 1 crates changed",
         "- l7r_text: 70 s in 1 tasks; cargo's reasons: DeclaredFeaturesChanged 1",
         "160; 1 files, 1 crates changed",
         "the oldest first: none yet",
@@ -423,7 +435,7 @@ fn a_program_over_a_changed_crate_is_the_task_s_own_and_one_beside_it_is_not() {
     let look = w.look(T0);
     let f = figures(&look);
     let of = |k: &str| f[k].as_f64().unwrap();
-    assert_eq!((of(TOOLS), of(EACH)), (5.0, 5.0));
+    assert_eq!(of(TOOLS), 5.0);
 }
 
 // Catches a crate the shared cache served counted as one compiled (S1506's run 1020049 of 2026-12-26: 29 served and no miss, read as 181 s), a
@@ -445,6 +457,12 @@ fn a_crate_the_cache_served_is_in_no_figure_and_its_text_still_counts() {
         let more = json!({"run": run, "units": units});
         w.line(("S1", "b2"), "build", at, &more);
     };
+    // `low` usually takes less, and would raise the figure if it were in it
+    let usual = [("l7r_low", 1.0), ("l7r_top", 2.0)];
+    others(
+        &w,
+        &usual.map(|(c, secs)| unit(c, "z", "opt 1", secs, "none")),
+    );
     built(1, 1, &[("l7r_low", "1", true), ("l7r_top", "1", false)]);
     // all served: no build at all
     built(2, 2, &[("l7r_low", "1", true)]);
@@ -457,7 +475,47 @@ fn a_crate_the_cache_served_is_in_no_figure_and_its_text_still_counts() {
     let f = figures(&look);
     let of = |k: &str| f[k].as_f64().unwrap();
     assert_eq!((of(MOVED), of(KNOWN), of(OPTIMIZED)), (0.0, 0.0, 15.0));
-    assert_eq!((of(EACH), of(TWICE), of(IDLE)), (5.0, 0.0, 1.0));
+    assert_eq!((of(EACH), of(TWICE), of(IDLE)), (2.5, 0.0, 1.0));
+}
+
+// Catches a small task named for the size of the one crate it tested (S1192's one build of `claims`, 57 s, on 2026-12-26), the library's time taken
+// for its tests', a task's own slow builds taken for the usual, and a crate hardly built by others judged all the same.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_crate_is_held_against_its_own_usual_time() {
+    let w = World::new("pace-usual");
+    w.file("rust/gate/low/src/lib.rs", "// one\n");
+    w.commit("S1: low");
+    let tests = |secs: f64| {
+        let mut unit = unit("l7r_low", "1", "opt 0", secs, "none");
+        unit["kind"] = json!("test-l7r_low");
+        unit
+    };
+    others(
+        &w,
+        &[unit("l7r_low", "1", "opt 0", 2.0, "none"), tests(50.0)],
+    );
+    let task = |id: &str, tree: &str, units: &[Value]| {
+        w.finished("standalone", id, "2026-12-26T07:50:00Z", 20);
+        for (n, u) in (10..).zip(units) {
+            w.line((id, tree), "build", n, &json!({"units": [u]}));
+        }
+    };
+    task("S1", "b2", &[tests(60.0)]);
+    // four builds of its own outnumber the three of others, and S1's
+    let slow = [150.0, 150.0, 150.0, 150.0].map(tests);
+    task("S2", "b3", &slow);
+    task("S3", "b4", &[unit("l7r_top", "1", "opt 0", 90.0, "none")]);
+    let look = w.look(T0);
+    let each: Vec<Value> = (0..3)
+        .map(|n| look["tasks"][n]["figures"][EACH].clone())
+        .collect();
+    // S1's usual is the middle of 50, 50, 50 and S2's four; S2's that of 50, 50, 50 and 60
+    assert_eq!(each, [json!(0.4), json!(3.0), Value::Null]);
+    assert_eq!(look["past"][EACH], 1);
+    // its mean is of the two that have it
+    let mean = "A task, over those that have it: 1.7 now";
+    assert!(w.page(T0).contains(mean) && line(&look).contains("crate-times-usual 1.7"));
 }
 
 // Catches a hand-in whose subject names no task read as no change, a filing that names it taken in its place, and the close of its feature
@@ -597,7 +655,7 @@ fn the_answers_are_kept_and_a_figure_without_one_is_filed() {
     night(&w);
     w.look(T0);
     let log = w.t.path().join("reader.log");
-    std::fs::write(&log, "Read.\n- moved-s: NOTE S1516 the base moved\n`compiled-before-s: TASK F529.T02, one cause`\noptimized-s: OUT of order\ncrate-s: CHANCE no\n").unwrap();
+    std::fs::write(&log, "Read.\n- moved-s: NOTE S1516 the base moved\n`compiled-before-s: TASK F529.T02, one cause`\noptimized-s: OUT of order\ncrate-times-usual: CHANCE no\n").unwrap();
     let (said, code) = w.cli(&["answered", T0, log.to_str().unwrap()]);
     assert_eq!(code, 0, "{said}");
     assert!(said.contains("moved-s: NOTE S1516 the base moved"));

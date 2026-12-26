@@ -9,7 +9,7 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::answers::is_id;
-use super::figures::{Of, Spent};
+use super::figures::{Of, Spent, EACH};
 use super::limits::Limit;
 use super::{git, mends, promotion, turns};
 
@@ -123,10 +123,10 @@ fn of_tasks((row, spent): (&Value, &Spent), name: &str) -> String {
     for t in past.iter().take(NAMED) {
         let _ = writeln!(
             out,
-            "- {} ({}): {:.0}; {} files, {} crates changed",
+            "- {} ({}): {}; {} files, {} crates changed",
             t["task"].as_str().unwrap_or_default(),
             t["commit"].as_str().unwrap_or_default(),
-            value(t),
+            (value(t) * 10.0).round() / 10.0,
             t["files"],
             t["crates"]
         );
@@ -158,6 +158,7 @@ fn figure(common: &Path, seen: (&Value, &Spent), l: &Limit, before: &[Value]) ->
     let unit = match name {
         turns::NAME => "An hour",
         promotion::COMPILE | promotion::WAIT => "A change",
+        EACH => "A task, over those that have it",
         _ => "A task, over all that finished",
     };
     let was = if was.is_empty() {

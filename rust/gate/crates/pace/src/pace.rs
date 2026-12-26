@@ -35,6 +35,7 @@ pub mod mends;
 pub mod page;
 pub mod promotion;
 pub mod turns;
+pub mod usual;
 
 use limits::Limit;
 
@@ -157,6 +158,7 @@ fn look(
     let tree = crates::Crates::at(&place.common, &rev)?;
     let read = lines::read(&place.common, (since - lines::BACK_S, now));
     let seen = figures::first_seen(&read);
+    let usual = usual::Usual::of(&read);
     let mut spent = figures::Spent::default();
     let mut tasks = Vec::new();
     for d in &done {
@@ -167,6 +169,7 @@ fn look(
             own: &own,
             tree: &tree,
             seen: &seen,
+            usual: &usual,
         };
         let of = work.figures(&read, &mut spent);
         let code = files.iter().filter(|f| !f.starts_with("specs/")).count();

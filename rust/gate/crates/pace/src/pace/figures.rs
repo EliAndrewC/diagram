@@ -13,6 +13,7 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use super::crates::Crates;
 use super::finished::Done;
 use super::lines::{Built, Line, Unit};
+use super::usual::Usual;
 
 // When each crate, as it was compiled, was first done, in any tree and by anyone.
 #[must_use]
@@ -58,7 +59,7 @@ pub const KNOWN: &str = "compiled-before-s";
 pub const OPTIMIZED: &str = "optimized-s";
 pub const TWICE: &str = "same-text-again";
 pub const IDLE: &str = "builds-without-an-edit";
-pub const EACH: &str = "crate-s";
+pub const EACH: &str = "crate-times-usual";
 pub const TOOLS: &str = "tools-not-its-own";
 pub const REDS: &str = "red-runs";
 pub const AFTER_RED: &str = "turns-after-a-red";
@@ -73,6 +74,7 @@ pub struct Work<'a> {
     pub own: &'a BTreeSet<String>,
     pub tree: &'a Crates,
     pub seen: &'a HashMap<Built<'a>, f64>,
+    pub usual: &'a Usual<'a>,
 }
 
 // A crate and its text's hash.
@@ -135,7 +137,8 @@ impl Work<'_> {
     // The figures of what `mine` compiled.
     fn compiled(&self, mine: &[&Line], of: &mut BTreeMap<&'static str, f64>, spent: &mut Spent) {
         let task = self.done.name();
-        let (mut all, mut crates) = (0.0, 0.0);
+        // the seconds of the crates whose usual time is known, and those that they usually take
+        let (mut took, mut usual) = (0.0, 0.0);
         // each crate of one kind, profile and features as it was last compiled: its text, and those that the crates below it had by then
         let mut had = BTreeMap::new();
         let mut last: BTreeMap<&str, Option<&str>> = BTreeMap::new();
@@ -154,12 +157,17 @@ impl Work<'_> {
             }
             for (u, secs) in l.compiled() {
                 let name = u.name.as_str();
+                if let Some(usually) = self.usual.secs(u, |l| self.has(l)) {
+                    took += secs;
+                    usual += usually;
+                    if secs > usually {
+                        spent.add(EACH, u, secs - usually, &task);
+                    }
+                }
                 let mut past = |figure: &'static str, by: f64| {
                     *of.entry(figure).or_default() += by;
                     spent.add(figure, u, secs, &task);
                 };
-                all += secs;
-                crates += 1.0;
                 if !["", "opt 0"].contains(&u.profile.as_str()) {
                     past(OPTIMIZED, secs);
                 }
@@ -194,8 +202,8 @@ impl Work<'_> {
         }
         let idle = runs.iter().skip(1).filter(|(_, edited)| !edited);
         of.insert(IDLE, idle.map(|_| 1.0).sum());
-        if crates > 0.0 {
-            of.insert(EACH, all / crates);
+        if usual > 0.0 {
+            of.insert(EACH, took / usual);
         }
     }
 }
