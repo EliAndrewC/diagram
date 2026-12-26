@@ -26,12 +26,15 @@ pub(in crate::plan) struct Subject<'s> {
     pub own: Own,
 }
 
-// The files the lines of `tasks` name, each once.
+// The files the lines of `tasks` name, each once; `none`, for a task whose files are not known, is no file.
 fn files(tasks: &[(String, String)]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for (_, line) in tasks {
         let named = touches_of(line).unwrap_or_default();
-        for file in named.split([',', ' ']).filter(|f| !f.is_empty()) {
+        for file in named
+            .split([',', ' '])
+            .filter(|f| !f.is_empty() && *f != "none")
+        {
             if out.iter().all(|f| f != file) {
                 out.push(file.to_owned());
             }

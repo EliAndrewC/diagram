@@ -40,7 +40,8 @@ left out show instead. The reviewer may otherwise read its bundle alone, so that
 answer in another place. Nothing else is cut, so an attempt that landed since is still found.
 
 `judged_without_a_plan_review`: those forms were made for work that decides nothing, and a change to our process decides something however small
-it is. Work that says it bears on no rule is believed unless its files show otherwise, which costs no agent.
+it is. "No rule" is judged there as in a plan, for a false one is the easiest way round the search. Only work that changes records alone,
+which can change nothing of our process, is asked nothing.
 
 `hand_fix_asked_too`: repeats are as often made in haste by hand. The scripts that ask for a hand fix's answers are the coordinating
 session's own, outside the repository; `hand_fix_answers_kept` is the command for them to ask by. The answers are kept by commit and outside

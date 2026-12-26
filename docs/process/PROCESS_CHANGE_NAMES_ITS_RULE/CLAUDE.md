@@ -31,7 +31,8 @@ A process change is any change to how our process behaves or what it asks: a rul
   with that entry left out and nothing else (`make rule-history HISTORIES=`).
 - `judged_without_a_plan_review`: a process change whose procedure, filing checklist, wording-only line or small-change line lets it skip the
   plan review has its process rule judged alone: `make decide` prints the dispatch, and the hand-in and the tick refuse the work until the
-  verdict is CLEAR. It is one that names a rule, or that changes a card, a checklist, a question list or an agent's file.
+  verdict is CLEAR. It is one that names a rule, or that lands code or changes any page but a record: a card, a reviewer's criterion, a
+  checklist, a page of how the work is done. "No rule" said of such work is judged too.
 - `hand_fix_asked_too`: a fix made by hand answers the same six, as the tenth question of `docs/process/hand-edit-checklist.md`. On trial
   as they are.
 - `hand_fix_answers_kept`: `make hand-fix COMMIT=<commit> ANSWERS=<file>` keeps the answers to that page by the commit, in

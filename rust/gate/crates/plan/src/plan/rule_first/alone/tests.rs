@@ -25,7 +25,8 @@ fn is_owed(dir: &Path, section: &str, changed: &[&str]) -> Option<String> {
 }
 
 // Would catch a process change that skips the plan review landing unjudged; a reviewed one asked twice; map work, or work that says it
-// bears on no rule, asked; and that answer believed of work that rewrites a card.
+// bears on no rule, asked though nothing it changed can bear on one; and that answer believed of work that lands code, or
+// rewrites a card, a reviewer's criterion or a page somebody is told to follow.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review.
 #[test]
 fn only_a_process_change_that_no_review_reads_owes_it() {
@@ -42,14 +43,43 @@ fn only_a_process_change_that_no_review_reads_owes_it() {
     lines("- [ ] T01 [kind: local/tooling] [rule: none: a file split alone] x\n");
     assert_eq!(is_owed(&dir, SMALL, &["docs/process/A/history.md"]), None);
     assert!(is_owed(&dir, SMALL, &["docs/process/A/CLAUDE.md"]).is_some());
+    assert!(is_owed(&dir, SMALL, &["scripts/x.mk"]).is_some());
     let answer = "### T01 Questions: Process change, any work (docs/process/tooling-checklist.md)\n   - **Answer**: serves A.one\n";
     assert!(is_owed(&dir, &format!("{SMALL}{answer}"), &[]).is_some());
     for (path, shapes) in [
         (".claude/agents/builder.md", true),
         ("docs/process/tooling-checklist.md", true),
         ("docs/process/question-lists/aim.md", true),
+        ("docs/process/procedures/conv.md", true),
+        ("docs/instructions/builder/common.md", true),
+        ("CLAUDE.md", true),
+        ("rust/guard/a.rs", true),
+        (".settings/knobs.json", true),
+        ("docs/process/A_RULE/CLAUDE.md", true),
+        ("docs/process/A_RULE/criteria.md", true),
+        ("docs/process/A_RULE/ident.json", true),
+        ("docs/process/reviews/spec-fidelity-mode-2.md", true),
+        ("docs/process/when-a-fix-fails.md", true),
+        ("docs/process/worktrees/part-1.md", true),
+        ("research/STYLE.md", true),
+        ("docs/process/A_RULE/self-assessment.md", true),
+        ("docs/process/A_RULE/not-foreseen.md", true),
+        ("tests/soak/CLAUDE.md", true),
+        ("docs/process/A_RULE/why.md", false),
+        ("docs/process/A_RULE/history.md", false),
+        ("docs/process/A_RULE/history/02.md", false),
+        ("docs/process/A_RULE/measurements.jsonl", false),
+        ("docs/process/A_RULE/assessments/1.md", false),
+        ("tests/fixtures/a/reply.md", false),
+        ("docs/process/A_RULE/refs.json", false),
+        ("docs/process/reviewer-notes/part-1.md", false),
+        ("docs/process/coverage.jsonl", false),
+        ("docs/records/perf-log.md", false),
+        ("research/farms/a.md", false),
         ("docs/process/audits/CLAUDE.md", false),
-        ("src/a.rs", false),
+        ("docs/process/A/measurements/CLAUDE.md", false),
+        ("docs/process/A/history.md", false),
+        ("specs/open/features/999-x/plan.md", false),
     ] {
         assert_eq!(shapes_process(path), shapes, "{path}");
     }

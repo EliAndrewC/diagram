@@ -70,8 +70,14 @@
   reviews meet it. The copy is made only where such an entry stands.
 - **Weighed**: `earlier_attempts_printed` for a rule only served. **Taken**: printed too, which reverses 529 T12: the reviewer compares the rule
   it found with the one named, whichever way it is named.
-- **Weighed**: every task that skips the plan review judged, or those that name a rule. **Taken**: `judged_without_a_plan_review`: those, and any
-  that changes what the process asks whatever it says; an agent run for each measurement that changes nothing would cost more than it finds.
+- **Weighed**: which work that skips the plan review is judged: all, those that name a rule, or those whose files can change our process.
+- **Rejected**: those that name a rule and those that change a card or a checklist, built first: a hook changed in ten lines and called "no
+  rule" would have landed unjudged, which 529 FR-009 and FR-010 do not allow.
+- **Rejected**: a list of the pages that count, built next: it left out the reviewers' criteria and the pages under `docs/process/reviews/`
+  (the plan review of 529 T03, 2026-12-26).
+- **Taken**: `judged_without_a_plan_review` for all that name a rule, land code or change any page but a record, so that a kind of page not
+  foreseen is judged. Of 99 tooling tasks closed in a day, 5 were small changes and 15 had a filing checklist, so it is 5 to 20 agent runs a
+  day (observed 2026-12-26, method: a script over the closed task files of the last 24 hours).
 - **Taken**: `hand_fix_answers_kept` and `hand_fix_answered_whole`: the answers were read by nobody after the filing. The fix is judged after it
   lands, by 529 T07's run.
 - **Reopens**: 529 T04 showing a reviewer that calls a known repeat a first attempt, or one that takes its rule from the section's prose.

@@ -3,13 +3,15 @@
 // `make decide` prints a dispatch for the rule alone, the verdict is recorded beside the plan's, under its own map, and the hand-in and the
 // tick ask for it ([`owed`]).
 //
-// Who owes it: work whose task names a rule, or whose answer to the first question on a process change does. Work that says it bears on no
-// rule is taken at its word unless it changes a card, a checklist or a reviewer ([`shapes_process`]): one agent run for every measurement
-// that changes nothing would be the greater cost.
+// Who owes it: work whose task names a rule, or whose answer to the first question on a process change does, and any other that lands code
+// or changes what our people and agents are told to do ([`shapes_process`]), "no rule" being judged like any other answer. What is left out can
+// change nothing of our process: records, measurements and prose that asks nothing.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review
 
 use std::path::Path;
+use std::sync::LazyLock;
 
+use fancy_regex::Regex;
 use l7r_records::features::review_record::{self, RULES};
 use serde_json::{json, Value};
 
@@ -18,7 +20,7 @@ use super::super::record::{
     derive_verdict, feature_name, house_style, starting_record, store, Stop, REVIEWER,
 };
 use super::super::rule::{self, Said};
-use super::super::sections::digest;
+use super::super::sections::{digest, re};
 use super::super::status::text_of;
 use super::super::{bundle, checklist, procedure, today};
 use super::{findings, marked, split, FOUND};
@@ -29,16 +31,19 @@ fn answers_sha(line: &str, section: &str) -> String {
     digest(format!("{field}\n{}", split(section).1).as_bytes())
 }
 
-// Does a change to `path` change what our process asks: a decision's card, a checklist, a question list, or an agent's file?
+// What can change nothing of our process: the specs, the run records (`dev/` too), test fixtures, the maps and their pop-ups, the research pages, the logs, and under
+// `docs/process/` what is kept of the past: audits, notes, ledgers, and a decision's reasons, history, measurements, assessments and list of citations. Whatever else a decision's
+// directory holds is judged: its card, its reviewer's criterion, its own checklist, and the `ident.json` that hands the criterion on.
+static RECORD: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r"^(?:specs/|dev/|tests/(?:.+/)?fixtures/|pool/.+/|research/[^/]+/|map-data/interactive/assets/|\.tooling/logs/|docs/(?:records|generated)/|docs/process/(?:audits/|reviewer-notes[./]|coverage|claims-|conversion-figures\.md$|[A-Z][A-Z0-9_]*/(?:(?:why|history)\.md$|measurements\.jsonl$|refs\.json$|(?:history|measurements|assessments)/)))",
+    )
+});
+
+// Can a change to `path` change our process? Code can, and any page that is no record, since somebody is told to follow it: a page of a kind
+// not foreseen here is judged and not passed over.
 fn shapes_process(path: &str) -> bool {
-    let Some(rest) = path.strip_prefix("docs/process/") else {
-        return path.starts_with(".claude/agents/");
-    };
-    let card = rest.strip_suffix("/CLAUDE.md").is_some_and(|i| {
-        i.bytes()
-            .all(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || b == b'_')
-    });
-    card || rest.ends_with("-checklist.md") || rest.starts_with("question-lists/")
+    checklist::lands_code(path) || !RECORD.is_match(path).unwrap_or(false)
 }
 
 // Is `line`'s work, with `section` and the files `changed`, a change of our process, as far as its own words and files show?
