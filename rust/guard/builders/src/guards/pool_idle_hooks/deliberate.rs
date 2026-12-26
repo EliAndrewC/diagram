@@ -23,12 +23,12 @@ use l7r_text::builder_pool;
 
 // The hold standing under the coordinator's `clone` at `now`, from the Stop's one reading `read`; none for a subagent (its `input`
 // carries an `agent_id`), with no clone, or with no hold.
-pub(super) fn read(
+pub(super) fn read<'a>(
     input: &Value,
     clone: Option<&Path>,
-    read: Option<&Reading>,
+    read: Option<&'a Reading>,
     now: f64,
-) -> Option<Standing> {
+) -> Option<Standing<'a>> {
     clone.filter(|_| field(input, "agent_id").is_empty())?;
     lane_hold::standing_in(read?, now)
 }
@@ -57,7 +57,7 @@ pub(super) fn remind(
     stale: Option<f64>,
 ) -> Option<String> {
     coordinators(common, here).then_some(())?;
-    let due = deliberate::due(s, deliberate::bound(&l7r_text::env::opt), stale);
+    let due = || deliberate::due(s, deliberate::bound(&l7r_text::env::opt), stale);
     deliberate::remind_once(common, clone, s, due).map(|r| format!("pool-idle: {r}"))
 }
 

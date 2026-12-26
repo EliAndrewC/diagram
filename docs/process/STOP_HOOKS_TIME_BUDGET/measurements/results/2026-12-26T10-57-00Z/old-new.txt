@@ -1,0 +1,13 @@
+# launch_of: 10:43Z, load 23; the id is one no log names, so every log written since the run began is read
+launch_of born 2 min ago: new 0.002s (false) old 0.346s (false, 156 MB)
+launch_of born 2 min ago: new 0.002s (false) old 0.143s (false, 156 MB)
+launch_of born 2 min ago: new 0.002s (false) old 0.182s (false, 156 MB)
+launch_of born 60 min ago: new 0.149s (false) old 0.532s (false, 271 MB)
+launch_of born 60 min ago: new 0.100s (false) old 0.351s (false, 271 MB)
+launch_of born 600 min ago: new 0.192s (false) old 1.654s (false, 525 MB)
+# the hold: 10:56Z, load 59; the lane's and the pool's logs copied at 10:12Z, findings.jsonl beside them
+hold: new 0.206s (may_owe false) old 0.335s (waiting 1957, owed false)
+hold: new 0.175s (may_owe false) old 0.683s (waiting 1957, owed false)
+hold: new 0.044s (may_owe false) old 0.754s (waiting 1957, owed false)
+hold: new 0.044s (may_owe false) old 0.463s (waiting 1957, owed false)
+hold: new 0.094s (may_owe false) old 0.415s (waiting 1957, owed false)

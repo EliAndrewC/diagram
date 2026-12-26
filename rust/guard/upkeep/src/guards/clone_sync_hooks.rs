@@ -591,9 +591,11 @@ fn hold_line(cx: &Ctx, clone: &Path, git_dir: &Path) -> Option<String> {
     let key = format!("{}\n{}\n{}", h.utc, h.who, h.reason);
     l7r_base::once::repeat(record.as_deref(), "lane-hold", &key, 0)
         .is_none()
-        .then(|| l7r_lane::lane_hold::standing(git_dir, l7r_os::iso::now()))
-        .flatten()
-        .map(|s| format!("lane: {}", s.line(clone)))
+        .then(|| l7r_lane::lane_wake::Reading::new(git_dir.to_path_buf()))
+        .and_then(|r| {
+            let s = l7r_lane::lane_hold::standing_in(&r, l7r_os::iso::now())?;
+            Some(format!("lane: {}", s.line(clone)))
+        })
 }
 
 // The notice for a session whose name gives no clone, said once a session.

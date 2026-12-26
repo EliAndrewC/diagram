@@ -6,7 +6,8 @@ use std::process::Command;
 
 use serde_json::json;
 
-use super::{path, read, remove, standing, write, Hold, FILE, STALE_S};
+use super::{path, read, remove, standing_in, write, Hold, FILE, STALE_S};
+use crate::lane_wake::Reading;
 use l7r_os::tempdir::TempDir;
 
 // 2026-11-28T19:00:00Z, the hold's time in these tests, in seconds since the epoch.
@@ -81,9 +82,11 @@ fn a_file_that_does_not_parse_is_a_hold_all_the_same() {
         "since an unread time, by an unread holder: its file does not parse"
     );
     // no age: stale as soon as a hand-in waits, never with none
-    let s = standing(t.path(), AT).unwrap();
-    assert_eq!((s.waiting, s.stale(STALE_S)), (0, false));
-    let waits = super::Standing { waiting: 1, ..s };
+    let r = Reading::new(t.path().to_path_buf());
+    let s = standing_in(&r, AT).unwrap();
+    assert_eq!((s.waiting(), s.stale(STALE_S)), (0, false));
+    let one = Reading::waited(1);
+    let waits = super::Standing { reading: &one, ..s };
     assert!(waits.stale(STALE_S));
 }
 
@@ -111,11 +114,12 @@ fn the_stop_rule_reads_the_hand_ins_waiting_under_the_hold_and_its_bound() {
     let sha = git(t.path(), &["rev-parse", "HEAD"]);
     let common = t.path().join(".git");
     // no hold: nothing stands, whatever waits
-    assert_eq!(standing(&common, AT), None);
+    let r = Reading::new(common.clone());
+    assert!(standing_in(&r, AT).is_none());
     write(&common, &hold()).unwrap();
-    let s = standing(&common, AT + 3600.0).unwrap();
+    let s = standing_in(&r, AT + 3600.0).unwrap();
     assert_eq!(
-        (s.hold.clone(), s.age_s, s.waiting),
+        (s.hold.clone(), s.age_s, s.waiting()),
         (hold(), Some(3600.0), 0)
     );
     assert_eq!(s.said, hold().said(AT + 3600.0));
@@ -129,10 +133,12 @@ fn the_stop_rule_reads_the_hand_ins_waiting_under_the_hold_and_its_bound() {
     git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &sha]);
     let done = json!({"event": "done", "handed_in": true, "detail": "461 T12", "commit": sha, "utc": "2026-11-28T19:05:00Z"});
     std::fs::write(common.join("builder-pool.log"), format!("{done}\n")).unwrap();
-    let young = standing(&common, AT + STALE_S - 1.0).unwrap();
-    assert_eq!(young.waiting, 1);
+    // a later Stop's reading
+    let r = Reading::new(common);
+    let young = standing_in(&r, AT + STALE_S - 1.0).unwrap();
+    assert_eq!(young.waiting(), 1);
     assert!(!young.stale(STALE_S));
-    assert!(standing(&common, AT + STALE_S).unwrap().stale(STALE_S));
+    assert!(standing_in(&r, AT + STALE_S).unwrap().stale(STALE_S));
 }
 
 // The wind-down: a hold written with it reads it back, and `winding` says it; a plain hold is no wind-down unless the pool is paused beside

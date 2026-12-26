@@ -346,20 +346,35 @@ fn task_id(output: &str) -> Option<&str> {
 // PROCESS: GUESS - a knob: whole seconds past any file time's grain, far under the minutes between a run and its Stop.
 const SINCE_SLACK: std::time::Duration = std::time::Duration::from_secs(5);
 
+// How long before a run's output was made a `PostToolUse` line must be stamped for the reading back to stop at it. The hook stamps its
+// line and then writes it, and a stalled machine can hold it between the two, so the log is not quite in the order of its stamps.
+// PROCESS: GUESS - a knob: over the 422 s by which the latest of 20,000 lines of any kind stood behind an earlier one (2026-12-26), at
+// most 0.31 MB of that log.
+const LATE: std::time::Duration = std::time::Duration::from_secs(600);
+
+// Whether an event log's line opens with a stamp (`{"t":"YYYY-MM-DDTHH:MM:SS`) before the second `floor`.
+fn stamped_before(line: &str, floor: &str) -> bool {
+    let stamp = line.strip_prefix(r#"{"t":""#).and_then(|l| l.get(..19));
+    stamp.is_some_and(|s| s < floor.get(..19).unwrap_or(floor))
+}
+
 // Who launched a background task, from the event log's line for its launch: the line's `by` (None for a session's own call) and its
 // `sid`, or None for a launch no log names. `event_log_hooks` writes a backgrounded call's `PostToolUse` with the task's id as `bg`
 // and, for a subagent's call, the hook payload's `agent_id` as `by`. The clone's logs are read newest first, a line at a time, and
 // only a line naming the id is parsed.
 //
 // A log last written before the run began is not read. The launch line is written after the run's output file is made, so only a
-// log written since `since` (that file's birth), less [`SINCE_SLACK`], can hold it. Without this, a launch no log names would have
-// every log of the clone read, hundreds of megabytes, at a turn's end. With no `since` every log is read.
+// log written since `since` (that file's birth), less [`SINCE_SLACK`], can hold it, and each is read from its end back to the first
+// `PostToolUse` line stamped more than [`LATE`] before that birth. A launch no log names, as a foreground run's, would otherwise have
+// whole logs read at a turn's end, five of 50 to 117 MB written in one day (2026-12-26). With no `since` every log is read whole.
 fn launch_of(
     logs: &Path,
     id: &str,
     since: Option<std::time::SystemTime>,
 ) -> Option<(Option<String>, String)> {
-    use std::io::BufRead as _;
+    let floor = since
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|d| l7r_os::iso::utc(d.saturating_sub(LATE).as_secs()));
     let since = since.map_or(std::time::UNIX_EPOCH, |t| t - SINCE_SLACK);
     let needle = format!("\"bg\":\"{id}\"");
     let mut files: Vec<(std::time::SystemTime, PathBuf)> = std::fs::read_dir(logs)
@@ -381,13 +396,20 @@ fn launch_of(
     files.sort_unstable();
     files.reverse();
     let row = files.into_iter().find_map(|(_, file)| {
-        let f = std::fs::File::open(file).ok()?;
-        std::io::BufReader::new(f)
-            .lines()
-            .map_while(Result::ok)
-            .filter(|l| l.contains(&needle))
-            .map(|l| serde_json::from_str::<Value>(&l).unwrap_or(Value::Null))
-            .find(|row| row.get("ev").and_then(Value::as_str) == Some("PostToolUse"))
+        let mut found = None;
+        let _ = l7r_base::transcript::backward::lines(&file, &mut |raw| {
+            let line = String::from_utf8_lossy(raw);
+            if !line.contains(r#""ev":"PostToolUse""#) {
+                return false;
+            }
+            if line.contains(&needle) {
+                found = serde_json::from_str::<Value>(&line)
+                    .ok()
+                    .filter(|row| row["ev"] == "PostToolUse");
+            }
+            found.is_some() || floor.as_ref().is_some_and(|f| stamped_before(&line, f))
+        });
+        found
     })?;
     let by = row.get("by").and_then(Value::as_str).map(str::to_owned);
     Some((by, field(&row, "sid").to_owned()))

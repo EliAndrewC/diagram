@@ -194,6 +194,11 @@ fn hold_world(tag: &str, waiting: bool) -> (TempDir, PathBuf) {
     (dir, clone)
 }
 
+// A reading that outlives the closure that makes it, as the `Standing` read from it borrows it.
+fn leaked(common: std::path::PathBuf) -> &'static l7r_lane::lane_wake::Reading {
+    Box::leak(Box::new(l7r_lane::lane_wake::Reading::new(common)))
+}
+
 // The coordinator's Stop reads a standing hold - its age, holder, reason and the hand-ins that wait under it - while a subagent,
 // no clone or no hold reads none. The reminder is due past `DELIBERATE_STOP_REMIND_S`, or with hand-ins waiting past
 // `LANE_HOLD_STALE_S` where no pause silences that rule.
@@ -203,16 +208,16 @@ fn hold_world(tag: &str, waiting: bool) -> (TempDir, PathBuf) {
 fn a_standing_hold_is_read_for_the_coordinator_alone_and_reminded_once_when_due() {
     let (_dir, clone) = hold_world("named", true);
     let read = |input: &Value, c: Option<&Path>, now: f64| {
-        let r = c.map(|c| l7r_lane::lane_wake::Reading::new(super::common_of(c)));
-        super::deliberate::read(input, c, r.as_ref(), now)
+        let r = c.map(|c| leaked(super::common_of(c)));
+        super::deliberate::read(input, c, r, now)
     };
     let s = read(&stop("done"), Some(&clone), HELD_AT + 754.0).unwrap();
     assert_eq!(s.said, "12 min, by the tree c: the hand landing of T101");
-    assert_eq!(s.waiting, 1);
+    assert_eq!(s.waiting(), 1);
     let mut sub = stop("done");
     sub["agent_id"] = json!("a1");
-    assert_eq!(read(&sub, Some(&clone), HELD_AT), None);
-    assert_eq!(read(&stop("done"), None, HELD_AT), None);
+    assert!(read(&sub, Some(&clone), HELD_AT).is_none());
+    assert!(read(&stop("done"), None, HELD_AT).is_none());
     let common = clone.join(".git");
     // young, and stale only where the stale bound is read: no reminder under a pause's silence, one once read
     assert_eq!(
@@ -227,7 +232,7 @@ fn a_standing_hold_is_read_for_the_coordinator_alone_and_reminded_once_when_due(
         None
     );
     std::fs::remove_file(clone.join(".git/l7r-lane/hold.json")).unwrap();
-    assert_eq!(read(&stop("done"), Some(&clone), HELD_AT + 7200.0), None);
+    assert!(read(&stop("done"), Some(&clone), HELD_AT + 7200.0).is_none());
 }
 
 // A passing Stop says a hold of the GM's own to the coordinator alone; a session standing in another tree is told nothing.
@@ -610,13 +615,13 @@ fn the_coordinator_s_tree_of_the_new_layout_reads_the_lane_of_the_common_directo
         Lane::Held { why, .. } if why == "batch 463-1 is open"
     ));
     let held = |c: &Path| {
-        let r = l7r_lane::lane_wake::Reading::new(super::common_of(c));
-        super::deliberate::read(&stop("done"), Some(c), Some(&r), HELD_AT + 754.0)
+        let r = leaked(super::common_of(c));
+        super::deliberate::read(&stop("done"), Some(c), Some(r), HELD_AT + 754.0)
     };
     assert!(held(&tree).is_some_and(|s| s.said.contains("the hand landing of T21")));
     let nowhere = Path::new("/no/such/clone");
     assert_eq!(judge_lane(&stop("done"), Some(nowhere), &proc), Lane::Quiet);
-    assert_eq!(held(nowhere), None);
+    assert!(held(nowhere).is_none());
 }
 
 // A session that the lane's runner started (its environment marker set) is not the coordinator: the Stop that would hold the

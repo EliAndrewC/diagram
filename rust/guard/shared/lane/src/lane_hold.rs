@@ -15,7 +15,7 @@
 // start a runner under the hand landing it was placed for. `make lane-release` removes it either way.
 // PROCESS: `LANE_HOLD_RELEASED.unparsed_is_hold`
 //
-// So that it is not forgotten, a standing hold ([`standing`]) is named in one line ([`Standing::line`]) at the coordinator's next prompt,
+// So that it is not forgotten, a standing hold ([`standing_in`]) is named in one line ([`Standing::line`]) at the coordinator's next prompt,
 // once until it changes (`clone-sync-hooks`); at the prompt, because the model does not read a hook's plain output at a passing Stop. The
 // Stop itself is held once for each hold, with a reminder and the release command, where hand-ins wait under a hold older than [`STALE_S`]
 // or the hold has stood for `crate::deliberate::REMIND_S` (`pool-idle-hooks`).
@@ -141,19 +141,26 @@ pub fn remove(common: &Path) -> Result<bool, String> {
     }
 }
 
-// A hold as the Stop rule reads it: the hold, its age and the hand-ins waiting under it.
-#[derive(Debug, Clone, PartialEq)]
-pub struct Standing {
+// A hold as the Stop rule reads it: the hold, its age and, counted only when asked ([`Standing::waiting`]), the hand-ins waiting under it.
+#[derive(Debug, Clone)]
+pub struct Standing<'a> {
     pub hold: Hold,
     // Seconds; none where the hold's time does not parse.
     pub age_s: Option<f64>,
-    // The hand-ins waiting on the lane (`lane_wake::Reading::waiting`), read without asking `origin/main`.
-    pub waiting: usize,
     // [`Hold::said`] at the reading's time.
     pub said: String,
+    // The reading its hand-ins are counted from.
+    pub reading: &'a Reading,
 }
 
-impl Standing {
+impl Standing<'_> {
+    // The hand-ins waiting on the lane ([`Reading::waiting`]), read without asking `origin/main`. The count parses the lane's log, some
+    // 0.3 s, and nearly every Stop under a hold says no line and needs none.
+    #[must_use]
+    pub fn waiting(&self) -> usize {
+        self.reading.waiting().len()
+    }
+
     // The hold in one line, in the one wording of every hook that names it (at the prompt `clone-sync-hooks`, at a Stop `pool-idle-hooks`):
     // its age, holder and reason, the hand-ins waiting under it, and the release command of `clone`. Each caller puts its own name before
     // it.
@@ -163,7 +170,7 @@ impl Standing {
         format!(
             "the lane is HELD ({}), {} hand-in(s) waiting under it - no runner starts until: make -C {} lane-release",
             self.said,
-            self.waiting,
+            self.waiting(),
             clone.display()
         )
     }
@@ -172,27 +179,20 @@ impl Standing {
     // PROCESS: `LANE_HOLD_RELEASED.stale_bound`
     #[must_use]
     pub fn stale(&self, bound: f64) -> bool {
-        self.waiting > 0 && self.age_s.is_none_or(|s| s >= bound)
+        self.age_s.is_none_or(|s| s >= bound) && self.waiting() > 0
     }
 }
 
-// The hold standing under `common` at `now`, with the hand-ins waiting under it; none - at the cost of one read of a missing
-// file - where no hold stands.
+// The hold standing at `now` under the reading `r`'s common directory; none where no hold stands. It costs one file's read: the lane's
+// log is read once for all of a Stop's questions, and only when one of them needs it.
 #[must_use]
-pub fn standing(common: &Path, now: f64) -> Option<Standing> {
-    standing_in(&Reading::new(common.to_path_buf()), now)
-}
-
-// [`standing`] asked of the reading `r`, so that a Stop reads the lane once for all its questions; the lane is read only where a hold
-// stands.
-#[must_use]
-pub fn standing_in(r: &Reading, now: f64) -> Option<Standing> {
+pub fn standing_in(r: &Reading, now: f64) -> Option<Standing<'_>> {
     let hold = read(r.common())?;
     Some(Standing {
         age_s: hold.age_s(now),
-        waiting: r.waiting().len(),
         said: hold.said(now),
         hold,
+        reading: r,
     })
 }
 

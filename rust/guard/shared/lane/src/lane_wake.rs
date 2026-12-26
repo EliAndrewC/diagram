@@ -253,7 +253,7 @@ fn holds_at_in(r: &Reading, origin: bool) -> Option<String> {
 
 // The hand-ins of `all` waiting on the lane ([`crate::lane_log::waiting_over`]), `origin/main` not asked, over the reading `r`'s
 // own batches and lines and the done refs read here: one assembly for [`holds_at`], the heartbeat's stall and the hold's rule
-// (`crate::lane_hold::standing`), through [`Reading::waiting`].
+// (`crate::lane_hold::standing_in`), through [`Reading::waiting`].
 fn waiting_over(r: &Reading, all: &[crate::lane_log::HandIn]) -> Vec<crate::lane_log::HandIn> {
     // no hand-in ever: no git spawned, since every Stop on a base that serves hand-ins asks this
     if all.is_empty() {

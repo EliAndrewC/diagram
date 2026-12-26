@@ -104,11 +104,15 @@ pub(super) fn judge_lane_in(
     // event logs are read too.
     let events = l7r_text::layout::log_path(clone, "");
     let events = events.parent().unwrap_or(clone);
-    let owed = lane_wake::owed::dispatch_owed_in(read).filter(|o| {
-        // Both are read back only to the time of the owed line.
-        !lane_wake::owed::dispatched(transcript, &o.bundle, &o.since)
-            && !lane_wake::owed::logged(events, &o.bundle, &o.since)
-    });
+    // Under a hold no other question reads the lane's log, so a cheap look at a few of its lines comes before the whole.
+    let owed = (!held || lane_wake::owed::may_owe(read.common()))
+        .then(|| lane_wake::owed::dispatch_owed_in(read))
+        .flatten()
+        .filter(|o| {
+            // Both are read back only to the time of the owed line.
+            !lane_wake::owed::dispatched(transcript, &o.bundle, &o.since)
+                && !lane_wake::owed::logged(events, &o.bundle, &o.since)
+        });
     let stalled = |s: lane_wake::heartbeat::Stall| {
         // The block shows the stall's line, so this ceiling is recorded as said and the wait that the block asks for sleeps to
         // the next one. Where the log cannot be written, that wait only wakes the session once more, so the error is ignored.

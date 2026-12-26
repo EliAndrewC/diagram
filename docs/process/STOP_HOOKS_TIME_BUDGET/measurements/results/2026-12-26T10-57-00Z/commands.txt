@@ -1,0 +1,7 @@
+# probe.rs.txt was a test module of rust/guard/run_state's finished_run_hooks, taken out again, l7r_lane, l7r_base and l7r_text built at opt-level 3
+# for it; old and new by turns in one process, the first pass of each reading its files cold. Its launch_of half ran in its first form alone:
+#   for born in 2, 2, 2, 60, 60 and 600 minutes ago: launch_of(/diagram/.git/l7r-events, "bnosuchid", born) and then the old reading, `old`
+# `old` of the hold is Standing::waiting and dispatch_owed_in, what the Stop did; `new` is standing_in and owed::may_owe.
+make rust-test CRATE=rust/guard/run_state ONLY="s1475_probe"
+# the Stops since 2026-12-26T05:00Z, from ~/.claude/guard-log/stop-timing.tsv at 10:40Z: 185, median 0.117 s, p95 1.212, 12 past a second,
+# 3 of them still past it less `pool-idle-hooks/hold` and what `finished-run-hooks` took over 0.05 s.

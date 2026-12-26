@@ -5,10 +5,12 @@ use super::{
     SAID_AGAIN_S,
 };
 use crate::lane_hold::{self, Hold, Standing};
+use crate::lane_wake::Reading;
 use l7r_os::tempdir::TempDir;
 use std::path::Path;
 
-fn standing(utc: &str, age_s: Option<f64>, waiting: usize) -> Standing {
+// A hold placed at `utc`, `waiting` hand-ins under it; its reading lives as long as the test's process.
+fn standing(utc: &str, age_s: Option<f64>, waiting: usize) -> Standing<'static> {
     let hold = Hold {
         utc: utc.to_owned(),
         reason: "the GM's wind-down".to_owned(),
@@ -19,7 +21,7 @@ fn standing(utc: &str, age_s: Option<f64>, waiting: usize) -> Standing {
         said: format!("by {}: {}", hold.who, hold.reason),
         hold,
         age_s,
-        waiting,
+        reading: Box::leak(Box::new(Reading::waited(waiting))),
     }
 }
 
@@ -99,15 +101,20 @@ fn the_reminder_is_said_once_a_hold_and_again_for_a_new_hold() {
     let t = TempDir::new("deliberate-remind");
     let clone = Path::new("/c");
     let first = standing("2026-11-28T19:00:00Z", Some(REMIND_S), 1);
-    assert_eq!(remind_once(t.path(), clone, &first, false), None);
-    let said = remind_once(t.path(), clone, &first, true).unwrap();
+    assert_eq!(remind_once(t.path(), clone, &first, || false), None);
+    let said = remind_once(t.path(), clone, &first, || true).unwrap();
     assert!(said.contains("make -C /c lane-release"), "{said}");
     assert!(said.contains("Said once"), "{said}");
     assert!(reminded_path(t.path()).is_file());
-    assert_eq!(remind_once(t.path(), clone, &first, true), None);
+    assert_eq!(remind_once(t.path(), clone, &first, || true), None);
+    // a hold already reminded of is not asked whether it is due
+    let asked = std::cell::Cell::new(false);
+    let due = || asked.replace(true);
+    assert_eq!(remind_once(t.path(), clone, &first, due), None);
+    assert!(!asked.get());
     // a new hold is a new stop
     let next = standing("2026-11-28T20:00:00Z", Some(REMIND_S), 0);
-    assert!(remind_once(t.path(), clone, &next, true).is_some());
+    assert!(remind_once(t.path(), clone, &next, || true).is_some());
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.deliberate_stop.

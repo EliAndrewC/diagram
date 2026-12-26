@@ -175,3 +175,20 @@
 - **Taken**: `slow_hook_said`: 1 in 20, or 200 seconds in a day, which files each hook that lost 316 s or more in that record's 33.6 hours and
   not the next, at 210.
 - **Reopens**: `make watchdog-report` showing much time lost by causes under both, or tasks filed for hooks with nothing to mend.
+
+## A Stop reads a long log only as far as its answer (2026-12-26, S1475)
+
+- **Weighed**: for the hand-ins waiting under a hold, a count kept beside the session as the owed conditions are, or one made only when a
+  line needs it. For who launched a live run, a kept index of the event logs, or a reading from their end.
+- **Rejected**: the kept count: nearly every Stop under a hold says no line, so there is nothing to keep it for.
+- **Rejected**: the index: a run's launch is written as it begins, so a log's last minutes hold it, and an index is one more file to write.
+- **Taken**: under `stop_under_a_second`: the count when it is asked; before the whole question of a dispatch owed, a look at the few lines
+  that could owe one, under a hold alone; and each event log read back to 10 minutes (`LATE`, a GUESS) before the run began.
+- **Measurements**: from 05:00Z to 10:40Z of 2026-12-26, 12 of 185 Stops passed a second, 3 of them for another reason than these two.
+  - `measurements/results/2026-12-26T10-57-00Z/` - old and new by turns. The hold: 0.34 to 0.75 s before, 0.04 to 0.21 after (`make how-sure`:
+    BETTER). The launch: 0.14 to 1.65 s before, 0.002 to 0.19 after, over runs begun 2 minutes to 10 hours ago (CANNOT TELL, the ages being
+    unlike; 156 to 525 MB were read before). The whole Stop is not yet timed in use.
+- **Rejected**: for now, a lighter reading of the lane's log at a Stop with no hold, some 0.3 s, and of the turn's tool results by
+  `pair-hooks`, some 0.01 s: both stand under the second.
+- **Reopens**: `stop-times.sh` over a day with more than 1 in 50 Stops (a GUESS) past the second outside a stall, or a live run let go because
+  its launch line stood more than 10 minutes behind its stamp. The watchdog files a slow hook by `slow_hook_said`.

@@ -1,0 +1,31 @@
+
+use std::io::{BufRead as _, Write as _};
+use std::path::{Path, PathBuf};
+fn say(s: &str) {
+    writeln!(std::fs::OpenOptions::new().create(true).append(true).open("/tmp/standalone-s1475-probe.txt").unwrap(), "{s}").unwrap();
+}
+fn old(logs: &Path, id: &str, since: std::time::SystemTime) -> (bool, u64) {
+    let needle = format!("\"bg\":\"{id}\"");
+    let mut files: Vec<(std::time::SystemTime, PathBuf)> = std::fs::read_dir(logs).unwrap().filter_map(Result::ok).map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "jsonl")).map(|p| (p.metadata().unwrap().modified().unwrap(), p)).filter(|(a, _)| *a >= since).collect();
+    files.sort_unstable(); files.reverse();
+    let bytes = files.iter().map(|(_, f)| f.metadata().unwrap().len()).sum();
+    let hit = files.into_iter().any(|(_, f)| std::io::BufReader::new(std::fs::File::open(f).unwrap()).lines().map_while(Result::ok).any(|l| l.contains(&needle) && l.contains("PostToolUse")));
+    (hit, bytes)
+}
+#[test]
+fn s1475_probe() {
+    let _ = (super::launch_of as fn(&Path, &str, Option<std::time::SystemTime>) -> _, old as fn(&Path, &str, std::time::SystemTime) -> _);
+    let common = Path::new("/tmp/standalone-s1475-w/common");
+    for _ in 0..5 {
+        let t = std::time::Instant::now();
+        let r = l7r_lane::lane_wake::Reading::new(common.to_path_buf());
+        let s = l7r_lane::lane_hold::standing_in(&r, l7r_os::iso::now()).unwrap();
+        let may = l7r_lane::lane_wake::owed::may_owe(common);
+        let n = t.elapsed().as_secs_f64();
+        let t = std::time::Instant::now();
+        let w = s.waiting();
+        let owed = l7r_lane::lane_wake::owed::dispatch_owed_in(&r);
+        say(&format!("hold: new {n:.3}s (may_owe {may}) old {:.3}s (waiting {w}, owed {})", t.elapsed().as_secs_f64(), owed.is_some()));
+    }
+}

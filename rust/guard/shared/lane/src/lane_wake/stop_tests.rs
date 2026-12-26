@@ -91,12 +91,34 @@ fn a_stop_parses_the_lane_log_and_the_pool_log_once() {
     let hold = crate::lane_hold::standing_in(&r, now).unwrap();
     assert_eq!(owed, None);
     assert_eq!(holds.as_deref(), Some("batch 461-1 is open"));
-    assert_eq!(hold.waiting, 1);
+    assert_eq!(hold.waiting(), 1);
     assert!(stall.waits_on.iter().any(|w| w.starts_with("batch 461-1")));
     assert_eq!(
         (parsed(l7r_text::names::LANE_LOG), parsed(super::POOL_LOG)),
         (1, 0)
     );
+}
+
+// A Stop under a hold already reminded of, and past its stale bound, asks the hold and the owed dispatch and parses neither log whole:
+// a count of the waiting hand-ins made for a line it does not say would parse both. A line that is said counts them.
+#[test]
+fn a_stop_under_a_hold_that_says_no_line_counts_nothing() {
+    let t = TempDir::new("lane-stop-held");
+    let (common, now) = world(&t);
+    let first = super::Reading::new(common.clone());
+    let hold = crate::lane_hold::standing_in(&first, now).unwrap();
+    let remind = |s: &crate::lane_hold::Standing| {
+        let due = || crate::deliberate::due(s, f64::MAX, Some(0.0));
+        crate::deliberate::remind_once(&common, t.path(), s, due)
+    };
+    let said = remind(&hold).unwrap();
+    assert!(said.contains("1 hand-in(s) waiting"), "{said}");
+    crate::lane_log::FORMED.set(0);
+    let r = super::Reading::new(common.clone());
+    let hold = crate::lane_hold::standing_in(&r, now).unwrap();
+    assert_eq!(remind(&hold), None);
+    assert!(!super::owed::may_owe(&common));
+    assert_eq!(crate::lane_log::FORMED.get(), 0);
 }
 
 // The waiting hand-ins are assembled over the reading's own batches, not formed again.

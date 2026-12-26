@@ -164,17 +164,22 @@ pub fn bound(env: &dyn Fn(&str) -> Option<String>) -> f64 {
 
 // The reminder of the hold `s` under `common`, once: where it is `due` and its key (when it was placed) is not the one recorded,
 // the key recorded and the reminder (its release command under `clone`) returned; none otherwise. A record that cannot be written
-// gives the reminder all the same.
+// gives the reminder all the same. `due` is asked only of a hold not yet reminded of, since it may count the waiting hand-ins.
 // PROCESS: `LANE_HOLD_RELEASED.reminded_once`
 #[must_use]
-pub fn remind_once(common: &Path, clone: &Path, s: &Standing, due: bool) -> Option<String> {
+pub fn remind_once(
+    common: &Path,
+    clone: &Path,
+    s: &Standing,
+    due: impl FnOnce() -> bool,
+) -> Option<String> {
     let file = reminded_path(common);
     let key = format!("hold@{}", s.hold.utc);
     let said = std::fs::read_to_string(&file)
         .ok()
         .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
         .is_some_and(|v| v["key"] == key.as_str());
-    if said || !due {
+    if said || !due() {
         return None;
     }
     let row = json!({"key": key}).to_string() + "\n";

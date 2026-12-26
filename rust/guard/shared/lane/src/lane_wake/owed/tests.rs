@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::{logged, CHUNK};
+use super::{dispatch_owed, logged, may_owe, CHUNK, FINDINGS};
 use l7r_os::tempdir::TempDir;
 
 const BUNDLE: &str = "/c/.git/l7r-lane/reviews/464-1.md";
@@ -251,4 +251,50 @@ fn a_dispatch_before_the_owed_line_is_an_earlier_ask_s() {
         )],
     );
     assert!(super::dispatched(&t, BUNDLE, SINCE));
+}
+
+// The cheap look says a dispatch may be owed wherever the whole reading names one, and says none for a batch that has moved on, one
+// whose runner dispatched its own agent, and one whose reply is recorded; a batch left under review behind a later one costs only the
+// whole reading, which answers none.
+// Asserts COORDINATOR_KEPT_AWAKE.owed_dispatch_stop.
+#[test]
+fn the_cheap_look_passes_every_dispatch_the_whole_reading_names() {
+    let d = TempDir::new("s1475-may-owe");
+    let common = d.path();
+    let lane = l7r_text::names::lane_dir(common);
+    std::fs::create_dir_all(&lane).unwrap();
+    let batch = |b: &str| json!({"event": "batch", "batch": b, "changes": ["abcdef1"]}).to_string();
+    let owed =
+        |b: &str| json!({"event": "owed", "batch": b, "review": BUNDLE, "line": "l", "utc": SINCE});
+    let review = |b: &str| owed(b).to_string();
+    let event = |b: &str, e: &str| json!({"event": e, "batch": b}).to_string();
+    let mut moved = owed("464-1");
+    moved["moved"] = json!(true);
+    let both = |lines: &[String]| {
+        put(&lane.join(l7r_text::names::LANE_LOG), lines);
+        (may_owe(common), dispatch_owed(common).is_some())
+    };
+    assert_eq!(both(&[batch("464-1")]), (false, false));
+    let one = [batch("464-1"), review("464-1")];
+    assert_eq!(both(&one), (true, true));
+    assert_eq!(
+        both(&[one.to_vec(), vec![event("464-1", "taken")]].concat()),
+        (false, false)
+    );
+    assert_eq!(both(&[batch("464-1"), moved.to_string()]), (false, false));
+    assert_eq!(
+        both(&[one.to_vec(), vec![batch("464-2")]].concat()),
+        (true, false)
+    );
+    // too many unanswered to look each up: the whole reading is asked, though each has moved on
+    let many: Vec<String> = (0..9)
+        .flat_map(|i| {
+            let b = format!("465-{i}");
+            [batch(&b), review(&b), event(&b, "taken")]
+        })
+        .collect();
+    assert_eq!(both(&many), (true, false));
+    assert_eq!(both(&many[..24]), (false, false));
+    put(&lane.join(FINDINGS), &[event("464-1", "reviewed")]);
+    assert_eq!(both(&one), (false, false));
 }

@@ -1,7 +1,7 @@
 // One reading of the lane for one asking, such as a Stop (the hook at the end of a session's turn): the lane's log, the pool's log
 // and the hand-ins waiting on the lane, each read at its first use and kept for the rest of it. The pool-idle Stop's rules ask the
 // owed dispatch ([`super::owed`]), the heartbeat's stall ([`super::heartbeat`]), what the lane holds ([`super::holds`]) and the
-// standing hold ([`crate::lane_hold::standing`]) one after another, and a ranking asks the count of the runners' trees
+// standing hold ([`crate::lane_hold::standing_in`]) one after another, and a ranking asks the count of the runners' trees
 // ([`l7r_queue::builder_queue::repairs::runner_held_in`]) beside its own reads; each parsing the logs for itself was most of what
 // the asking cost, so what a field here keeps is made once. A long-lived process makes a new reading each time, so nothing it keeps
 // grows stale.
@@ -77,6 +77,22 @@ impl Reading {
             slim: true,
             ..Self::new(common)
         }
+    }
+
+    // A test's reading, `n` hand-ins waiting on its lane and no log read.
+    #[cfg(test)]
+    pub(crate) fn waited(n: usize) -> Self {
+        let one = HandIn {
+            feature: "461".to_owned(),
+            tasks: vec!["T12".to_owned()],
+            commit: "abcdef1".to_owned(),
+            at: String::new(),
+            repair_of: None,
+            build_half: false,
+        };
+        let r = Self::new(PathBuf::new());
+        let _ = r.waiting.set(vec![one; n]);
+        r
     }
 
     // The git common directory read.

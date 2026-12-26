@@ -12,6 +12,7 @@
 // calls: a review dispatched before a resume, by another session, or by an agent the session dispatched would read as not made and
 // hold the Stop until the reply was recorded, where every session's and every agent's Agent call writes its line.
 
+use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::Path;
@@ -19,7 +20,8 @@ use std::time::UNIX_EPOCH;
 
 use serde_json::Value;
 
-use crate::lane_log::{lines_of, BatchState, REVIEW_FIELD};
+use crate::lane_log::kept::lines_kept;
+use crate::lane_log::{batches, lines_of, BatchState, REVIEW_FIELD};
 use l7r_text::names::lane_dir;
 
 // The tier review's findings log, in the lane's directory (the reviews crate's `tier_review::FILE`).
@@ -68,11 +70,51 @@ pub fn dispatch_owed_in(r: &super::Reading) -> Option<Owed> {
     })
 }
 
+// The most batches [`may_owe`] looks up by their ids; past it the whole question is asked, since each id is sought in every batch's line.
+// PROCESS: GUESS - a knob: 2 of 287 reviewed batches stood with no reply (2026-12-26).
+const MOST_ASKED: usize = 8;
+
+// Whether the lane under `common` may owe a dispatch: false only where [`dispatch_owed_in`] would answer none, and true where it must be
+// asked. A dispatch owed is a batch under review whose last `owed` line naming its bundle no runner took and no reply answers, so
+// those few lines are read first, through their kept index, and then the lines of the batches they leave: not the whole log, which the
+// Stop under a hold would otherwise parse for this alone.
+#[must_use]
+pub fn may_owe(common: &Path) -> bool {
+    let log = crate::lane_log::write::path(common);
+    let mut asked: BTreeMap<String, Value> = BTreeMap::new();
+    for l in lines_kept(&log, common, &[&format!("\"{REVIEW_FIELD}\"")]) {
+        if l["event"] == "owed" && l[REVIEW_FIELD].is_string() {
+            asked.insert(l["batch"].as_str().unwrap_or_default().to_owned(), l);
+        }
+    }
+    let findings = lines_of(&lane_dir(common).join(FINDINGS));
+    asked.retain(|b, l| {
+        l[super::agent::MOVED] != true && !replied_in(&findings, b, l["fixup"].as_str())
+    });
+    if asked.is_empty() || asked.len() > MOST_ASKED {
+        return !asked.is_empty();
+    }
+    let ids: Vec<String> = asked.keys().map(|b| format!("\"{b}\"")).collect();
+    let text = l7r_base::kept_file::text_kept(&log, common, &["\"batch\""]);
+    let own: Vec<Value> = text
+        .lines()
+        .filter(|l| ids.iter().any(|b| l.contains(b.as_str())))
+        .filter_map(|l| serde_json::from_str(l).ok())
+        .collect();
+    batches(&own)
+        .iter()
+        .any(|b| b.state == BatchState::Reviewing)
+}
+
 // Whether batch `batch`'s reply is recorded in the findings log of the lane under `common`: a `reviewed` line answers its review
 // (`fixup` none), a `fixed` or `voided` line under the fix-up's commit `fixup` its check.
 #[must_use]
 pub fn replied(common: &Path, batch: &str, fixup: Option<&str>) -> bool {
-    let findings = lines_of(&lane_dir(common).join(FINDINGS));
+    replied_in(&lines_of(&lane_dir(common).join(FINDINGS)), batch, fixup)
+}
+
+// [`replied`] over the findings log's lines, read once for several batches.
+fn replied_in(findings: &[Value], batch: &str, fixup: Option<&str>) -> bool {
     let mut own = findings.iter().filter(|l| l["batch"] == batch);
     match fixup {
         Some(c) => {

@@ -737,6 +737,31 @@ fn a_log_last_written_before_the_run_began_is_not_read() {
     assert!(super::launch_of(&logs, "k1", Some(now)).is_some());
 }
 
+// A log still written to is read back from its end only to the first `PostToolUse` line stamped well before the run began: the launch
+// behind it is an earlier run's. A line stamped only a little before, as one a stalled machine wrote late, stops nothing, nor does a
+// line of another kind.
+#[test]
+fn a_log_is_read_back_only_to_the_run_s_beginning() {
+    let dir = l7r_os::tempdir::TempDir::new("launch-back");
+    let born = std::time::SystemTime::now();
+    let secs = born
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
+    let row = |ago: u64, ev: &str, more: &str| {
+        let t = l7r_os::iso::utc(secs - ago);
+        format!("{{\"t\":\"{t}\",\"sid\":\"s\",\"ev\":\"{ev}\"{more}}}\n")
+    };
+    let launch = row(0, "PostToolUse", ",\"bg\":\"k1\"");
+    let found = |after: &str| {
+        std::fs::write(dir.join("451-x.jsonl"), format!("{launch}{after}")).unwrap();
+        super::launch_of(dir.path(), "k1", Some(born)).is_some()
+    };
+    assert!(found(&row(599, "PostToolUse", "")));
+    assert!(found(&row(5000, "PreToolUse", ",\"bg\":\"k1\"")));
+    assert!(!found(&row(700, "PostToolUse", "")));
+}
+
 mod detached;
 mod ended;
 mod quiet;
