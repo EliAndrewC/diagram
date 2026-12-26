@@ -1,7 +1,8 @@
 # `task_add`: a task filed, moved, tagged or withdrawn
 
 A file's head comment says how it works and why. Under `src/`: `task_add.rs` is `make task-add`, `task_tag.rs` is `make task-tag`,
-`task_withdraw.rs` is `make task-withdraw`.
+`task_withdraw.rs` is `make task-withdraw`. `closing_report.rs` writes a feature's report when its last task closes, at a hand-in, a tick
+or a move, and closes the feature a move emptied.
 
 A filing archives nothing and cuts no file into parts: the filing onto `staging` does, in the `land_filing` crate. As it is filed a task
 joins the run list or is held from it.

@@ -26,7 +26,7 @@ use l7r_tree_walk::tree::realpath;
 use l7r_base::state::field;
 use l7r_os::tool::{ask, ask_gate_within, Said};
 use l7r_os::transcript::norm;
-use l7r_records::features::{gm_box_alone, gm_box_open, BOX, CLOSING, STATUS};
+use l7r_records::features::{gm_box_alone, only_gm_open, BOX, CLOSING, STATUS};
 use l7r_text::spelled::{names, script_at};
 
 pub mod overflow;
@@ -391,7 +391,7 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
         .count();
     // the rule of `make open-features`: a feature whose one open box is the GM's waits for his review while a row does, and with
     // none is closed where its close check passes or could not be asked. One whose one open box is a work task is open
-    let last = total > 0 && ticked + 1 == total && gm_box_open(&tasks);
+    let last = total > 0 && only_gm_open(&tasks);
     let done = status_closed || (total > 0 && ticked == total);
     let close = (!done && last && open_rows == 0).then(|| close_owed(top, dir));
     let unasked = close == Some(Close::Unasked);

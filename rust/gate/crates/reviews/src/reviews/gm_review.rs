@@ -158,18 +158,13 @@ pub fn ensure_box(d: &Path) -> R<bool> {
     } else {
         "# Tasks\n\n## Tasks\n".to_owned()
     };
-    let f = num(d)?;
-    let has = |mark: &str| {
-        re(&format!(
-            r"(?m)^- \[{mark}\] (GM review \(make gm-reviewed F={f}\))"
-        ))
-    };
-    if has(" ").is_match(&text).unwrap_or(false) {
+    // a box in the older bare form is his box too: read as none, it would be given a second beside it
+    if features::gm_box_open(&text) {
         return Ok(false);
     }
     // a new row after the GM reviewed the rest opens his box again: a question carried into a closed feature must not sit behind a
     // ticked box
-    let ticked = has("[xX]");
+    let ticked = re(r"(?m)^- \[[xX]\] (GM review\b)");
     if ticked.is_match(&text).unwrap_or(false) {
         let opened = ticked.replacen(&text, 1, "- [ ] $1").into_owned();
         wrote(&tasks, std::fs::write(&tasks, opened))?;
@@ -336,15 +331,10 @@ fn reviewed(ctx: &Ctx, d: &Path, overturn: Option<(i128, &Path)>) -> R<Vec<Strin
     } else {
         String::new()
     };
-    let f = num(d)?;
-    let last_box = re(&format!(
-        r"(?m)^- \[ \] GM review \(make gm-reviewed F={f}\)"
-    ));
     // the open boxes counted whole, with the parts a rolled-over tasks.md continues in and the tasks that are files; the GM's box itself stays in tasks.md
     let whole = features::task_view::open_tasks(d);
     // a feature with no task but the GM's box is not closed by its tick, so nothing is asked of it
-    if last_box.is_match(&text).unwrap_or(false)
-        && whole.matches("- [ ] ").count() == 1
+    if features::only_gm_open(&whole)
         && !features::gm_box_alone(&features::tasks::all_text(d).map_err(Raised::Trace)?)
     {
         let close = closes(ctx, d)?;
@@ -375,13 +365,12 @@ fn reviewed(ctx: &Ctx, d: &Path, overturn: Option<(i128, &Path)>) -> R<Vec<Strin
         out.push(merged(&r, &extra)?);
     }
     write_rows(d, &out)?;
-    // the box is ticked with or without its `[lands-open]`: some are written without it, and would stay open over rows marked reviewed
-    let open_box = re(&format!(
-        r"(?m)^- \[ \] (GM review \(make gm-reviewed F={f}\).*)$"
-    ));
-    if open_box.is_match(&text).unwrap_or(false) {
-        let ticked = open_box.replacen(&text, 1, "- [x] $1").into_owned();
-        wrote(&tasks, std::fs::write(&tasks, ticked))?;
+    // every box of his is ticked, in whatever form it was written: one left would stay open over rows marked reviewed
+    if features::gm_box_open(&text) {
+        wrote(
+            &tasks,
+            std::fs::write(&tasks, features::gm_boxes_ticked(&text)),
+        )?;
     }
     msgs.push(format!("{} row(s) of {} reviewed", rs.len(), name(d)));
     Ok(msgs)
@@ -398,7 +387,8 @@ fn closes(ctx: &Ctx, d: &Path) -> R<super::closing::Closes> {
         .map_err(|e| Raised::Trace(format!("close_check.reasons raised:\n{e}")))
 }
 
-// Marks row `row` of `d` alone as reviewed. The GM's box is left as it is, even where no row still waits.
+// Marks row `row` of `d` alone as reviewed. Where it is the last that waits, this is [`reviewed`]: his box goes with it, and what the close
+// owes refuses it, so that no box stays open with no row behind it.
 // PROCESS: GM_REVIEW_AFTER_LANDING.review_recorded
 fn reviewed_row(ctx: &Ctx, d: &Path, row: i128) -> R<String> {
     check_words(ctx.words)?;
@@ -415,18 +405,25 @@ fn reviewed_row(ctx: &Ctx, d: &Path, row: i128) -> R<String> {
     if is_question_row(&rs[at]) {
         return Err(Raised::Refused(format!("ROW={row} is a question of the one list - make gm-review gives its id, and make gm-answered ID= WORDS= WHERE= closes it")));
     }
+    let mut others = 0;
+    for (i, r) in rs.iter().enumerate() {
+        others += usize::from(i != at && waits(r)?);
+    }
+    if others == 0 && waits(&rs[at])? {
+        reviewed(ctx, d, None)?;
+        return Ok(format!(
+            "row {row} of {} reviewed; 0 still wait on the GM",
+            name(d)
+        ));
+    }
     let mut extra = vec![("reviewed", json!(today()))];
     if !ctx.words.is_empty() {
         extra.push(("gm_words", json!(ctx.words)));
     }
     rs[at] = merged(&rs[at], &extra)?;
     write_rows(d, &rs)?;
-    let mut waiting = 0;
-    for r in &rs {
-        waiting += usize::from(waits(r)?);
-    }
     Ok(format!(
-        "row {row} of {} reviewed; {waiting} still wait on the GM",
+        "row {row} of {} reviewed; {others} still wait on the GM",
         name(d)
     ))
 }

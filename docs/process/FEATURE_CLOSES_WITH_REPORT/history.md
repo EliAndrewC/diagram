@@ -107,3 +107,13 @@
   and a lookup that a builder holds left where it is, at every route.
 - **Rejected**: the put-back: the coordinator's tree may hold the session's own uncommitted edits, which it would take away.
 - **Reopens**: a lookup lost by a tick, or renamed while a builder had it.
+
+## A finished feature closes by itself (2026-12-25, S1537)
+
+- **Weighed**: the session closing by hand each feature it finds finished, against every route that ends a feature's last task closing it.
+  The GM (2026-12-25): "why do we still have just a ton of open research features from the research that we have already finished? Is
+  there like a process issue there?"
+- **Rejected**: by hand: 26 of 54 open features stood finished on 2026-12-25, after three earlier repairs (468 T148, 486 T15, 477 T07 and T08).
+- **Rejected**: closing over what is still owed: 7 of the 26 owed a check or a fix, which would then be held by nobody.
+- **Taken**: `hand_in_writes_report` at a hand tick too, whatever box of the GM's stands; `last_task_moved_away`; `unclosed_said`.
+- **Reopens**: a feature listed as a fault by `make open-features` for more than a day (a GUESS), or one closed over an unreviewed row.

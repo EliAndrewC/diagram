@@ -34,7 +34,7 @@ use l7r_gate_plan::plan::template::without_stub;
 use l7r_queue::builder_queue::policy::completes;
 use l7r_records::features::archive::{plan_parts, tasks_parts};
 use l7r_records::features::moved::{self, ids, Move};
-use l7r_records::features::{lookup::is_home_dir, marks, task_view, tasks as archive};
+use l7r_records::features::{gm_box_open, lookup::is_home_dir, marks, task_view, tasks as archive};
 use l7r_text::builder_pool;
 use l7r_text::names::STANDALONE;
 use l7r_text::py_text::{is_standalone, strip};
@@ -356,7 +356,7 @@ fn withdraw(
     let read = read_of(&root, &d, tasks, own)?;
     let (name, number) = (&read.name, &read.number);
     let mut why_not: Vec<String> = tasks.iter().filter_map(|t| refusal(&read, t)).collect();
-    if why_not.is_empty() && !is_home_dir(&d) && open_boxes(&read.tasks) <= tasks.len() {
+    if why_not.is_empty() && !is_home_dir(&d) && open_boxes(&read.tasks).count() <= tasks.len() {
         why_not.push(format!("{} would leave {name} no open box: the feature's last tick runs the closing check, which a withdrawal does not - close it with make tick F={number}", tasks.join(" ")));
     }
     if !why_not.is_empty() {
@@ -437,9 +437,11 @@ fn withdraw(
     Ok(Ok(out))
 }
 
-// The open boxes of a tasks.md's `text`.
-fn open_boxes(text: &str) -> usize {
-    text.lines().filter(|l| l.starts_with("- [ ] ")).count()
+// The open boxes of a tasks.md's `text` but the GM's review box, which is no task ([`gm_box_open`]).
+// PROCESS: GM_REVIEW_AFTER_LANDING.box_follows_rows
+fn open_boxes(text: &str) -> impl Iterator<Item = &str> {
+    text.lines()
+        .filter(|l| l.starts_with("- [ ] ") && !gm_box_open(l))
 }
 
 // WHETHER `tasks` ARE THE LAST OPEN BOXES of `feature`'s tasks.md in `cwd`'s repository. A withdrawal refuses these, since the
@@ -454,12 +456,11 @@ pub fn last_boxes(cwd: &Path, feature: &str, tasks: &[String]) -> bool {
         .is_some_and(|text| every_open_named(&text, tasks))
 }
 
-// Whether every open box of `text` is one of `tasks`. The ids are compared, not the counts: one of `tasks` may have no box here,
+// Whether every open box of `text` but the GM's is one of `tasks`. The ids are compared, not the counts: one of `tasks` may have no box here,
 // its box standing only in a lane batch's snapshot, and a count would then pass over a box still open.
 fn every_open_named(text: &str, tasks: &[String]) -> bool {
     let named: Vec<String> = tasks.iter().map(|t| archive::id_key(t)).collect();
-    text.lines()
-        .filter(|l| l.starts_with("- [ ] "))
+    open_boxes(text)
         .all(|l| archive::line_id(l).is_some_and(|id| named.contains(&archive::id_key(id))))
 }
 

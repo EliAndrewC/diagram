@@ -3,6 +3,7 @@
 
 use std::path::Path;
 
+use l7r_records::features::moved::{parse, MAP};
 use l7r_records::features::{features, vocabulary, Feature, STAGES, STATES};
 
 // One feature's line: name, title, its ticks while open, its tags and `extra`.
@@ -23,14 +24,48 @@ fn line(f: &Feature, extra: &str) -> String {
     format!("  {}", parts.join("  "))
 }
 
-// The reason an open row gives. Only an in-progress feature's row gives one: what its close check owes, where its only open box is
-// the GM review.
+// What an open row says beside its tags: an in-progress feature's, what its close check owes where its only open box is the GM review; a
+// filed one's, that it was not begun.
 fn open_why(f: &Feature) -> &str {
     if f.state == "in progress" {
         &f.why
+    } else if f.state == "filed" {
+        "not begun"
     } else {
         ""
     }
+}
+
+// The features of `fs` with no task open that are not closed, each a line with what it owes: a fault, since no task of the feature is left to
+// say it. The state rule gives a why to an in-progress feature only where all else is done; a filed one has never had a task, unless the
+// task map under `root` says that its tasks were moved away.
+// PROCESS: FEATURE_CLOSES_WITH_REPORT.unclosed_said
+fn faults(root: &Path, fs: &[Feature]) -> Vec<String> {
+    let map = std::fs::read_to_string(root.join(MAP)).unwrap_or_default();
+    let moves = parse(&map).unwrap_or_default();
+    let emptied = |f: &Feature| {
+        let number = f.name.split('-').next().unwrap_or_default();
+        moves.iter().any(|m| m.from.0 == number)
+    };
+    let mut out: Vec<String> = fs
+        .iter()
+        .filter_map(|f| match f.state.as_str() {
+            "in progress" if !f.why.is_empty() => Some(format!("  {}  {}", f.name, f.why)),
+            "filed" if emptied(f) => Some(format!(
+                "  {}  its tasks were moved away and none was done - close it by its status line, or file its next task",
+                f.name
+            )),
+            _ => None,
+        })
+        .collect();
+    if !out.is_empty() {
+        out.insert(
+            0,
+            format!("FAULT - NO TASK OPEN AND NOT CLOSED ({})", out.len()),
+        );
+        out.push(String::new());
+    }
+    out
 }
 
 fn by_stage(group: &[&Feature], out: &mut Vec<String>) {
@@ -114,6 +149,7 @@ pub fn report(
         out.extend(closed.iter().map(|f| line(f, &f.why)));
         out.push(String::new());
     }
+    out.extend(faults(root, &fs));
     budget_under_444(&mut out, root)?;
     let n = |s: &str| fs.iter().filter(|f| f.state == s).count();
     let scope = if only.is_empty() {

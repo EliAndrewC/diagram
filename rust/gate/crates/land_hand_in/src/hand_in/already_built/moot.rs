@@ -1,5 +1,6 @@
 // A moot repair's tasks ticked, after `make builder-done ALREADY_BUILT=` answers a lane repair moot.
 
+use std::cell::RefCell;
 use std::path::Path;
 
 use l7r_gate_task_add::task_withdraw::{last_boxes, Built};
@@ -10,14 +11,16 @@ use l7r_text::builder_pool::Base;
 use super::super::super::branches::STAGING;
 use super::super::followed;
 use super::super::staged::{self, HAND_IN_TRIES};
+use super::super::unclosed::{self, Unclosed};
 use super::{onto_staging, ticked, Close, Onto, LAST, REPAIRED};
 
 // What [`moot_ticked`] adds to the moot's reply: said inside its parentheses, its end (`nothing owed`, or the tick owed), and a
-// refusal put before its stderr.
+// refusal put before its stderr. `unclosed` is a line of its own after the reply, for a feature its ticks left with no task and not closed.
 pub(super) struct Ticked {
     pub(super) said: String,
     pub(super) owed: String,
     pub(super) refusal: String,
+    pub(super) unclosed: String,
 }
 
 const NOTHING_OWED: &str = "nothing owed";
@@ -29,6 +32,7 @@ impl Ticked {
             said: String::new(),
             owed,
             refusal: String::new(),
+            unclosed: String::new(),
         }
     }
 }
@@ -66,8 +70,10 @@ pub(super) fn moot_ticked(
             staged::word(base)
         )));
     }
+    let left: RefCell<Vec<Unclosed>> = RefCell::default();
     let write = |tree: &Path| {
         let mut done = Vec::new();
+        let mut ids = Vec::new();
         for (feature, ts) in &tasks {
             let open: Vec<String> = ts
                 .iter()
@@ -92,7 +98,9 @@ pub(super) fn moot_ticked(
                 .collect();
             ticked(tree, feature, &built, close, place)?;
             done.push(format!("{feature} {}", open.join(",")));
+            ids.extend(open.into_iter().map(|t| (feature.clone(), t)));
         }
+        left.replace(unclosed::found(tree, &ids));
         if done.is_empty() {
             return Ok(None);
         }
@@ -112,12 +120,14 @@ pub(super) fn moot_ticked(
             ),
             owed: NOTHING_OWED.to_owned(),
             refusal: String::new(),
+            unclosed: unclosed::notice(Some(f.common()), &sha, &left.borrow()),
         },
         Onto::Nothing => Ticked::quiet(NOTHING_OWED.to_owned()),
         Onto::Refused(refusal) => Ticked {
             said: String::new(),
             owed: format!("its tasks' tick refused (below), make tick owes {names}"),
             refusal,
+            unclosed: String::new(),
         },
         Onto::Lost => Ticked::quiet(format!(
             "the swap of {STAGING} was lost {} times running, make tick owes {names}",
@@ -127,6 +137,7 @@ pub(super) fn moot_ticked(
             said: String::new(),
             owed: format!("{STAGING} could not be read (below), make tick owes {names}"),
             refusal: refusal.stderr,
+            unclosed: String::new(),
         },
     })
 }

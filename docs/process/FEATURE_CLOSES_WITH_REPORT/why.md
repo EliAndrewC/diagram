@@ -18,8 +18,16 @@ that writes it takes its figures from the logs and git, and no source asks for a
 hand. The work and its report have one writer and one commit. A report that already stands is left as it is.
 `make builder-done ALREADY_BUILT=` also writes the report before it ticks a feature's last boxes, but there it writes over one that
 stands; no reason is recorded. Where that command answers a lane repair as already done, a report that cannot be written
-stops the tick alone, and the answer stands. A `make tick` run by hand writes none and is refused by `report_stands`; no
-source gives the reason for that bound.
+stops the tick alone, and the answer stands. A `make tick` run by hand writes it too, and takes it away again where the tick
+is refused. The GM's review box is no task: counted as one, it hid the last task from the hand-in, so no report was written, and the
+check then refused the box for want of the report. It left 26 finished features open on 2026-12-25.
+
+`last_task_moved_away`: a move ticks nothing, so no other route would ask whether the feature it empties is finished. One with none of
+its tasks done was never begun, and closing it would say that its work was done.
+
+`unclosed_said`: the box alone is not shown as work, so a feature that could not close was seen by nobody; only its builder's output said
+so. Closed over what it owes, it would lose the check that `every_route_asks` is for. A feature kept for later has no task either, by the
+GM's wish, and calling it a fault would hide the real ones.
 
 `carried_key_held`: a criterion measured in another feature's work would otherwise be held by nobody once its own feature closes.
 The check looks for the key alone. It does not judge the value under it, and no source explains that limit. A key moves to another

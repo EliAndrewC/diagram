@@ -28,6 +28,7 @@
 //   refused moot (its change on neither main nor staging, say) is said, nothing done, the tree still held. Its tasks are then
 //   ticked onto `staging` where every change of the moot is on origin/main ([`moot::moot_ticked`]).
 
+use std::cell::RefCell;
 use std::path::Path;
 
 use l7r_gate_core::Reply;
@@ -40,6 +41,7 @@ use l7r_text::builder_pool::{self, Base};
 
 use super::super::branches::{self, Swap, STAGING};
 use super::staged::{self, HAND_IN_TRIES};
+use super::unclosed::{self, Unclosed};
 use super::{followed, git, git_dir, must, said, staging};
 
 mod moot;
@@ -129,6 +131,7 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
                 &format!("{}{}", r.stdout.trim_end(), t.said),
                 &t.owed,
             );
+            out.stdout += &t.unclosed;
             out.stderr.insert_str(0, &t.refusal);
             out
         });
@@ -137,6 +140,7 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
     if !staged::onto(base) {
         return Ok(said(format!("builder-done: refused - nothing done: ALREADY_BUILT files the withdrawal onto {STAGING}, and hand-in-base is {} for {} - close it by hand: make builder-tree-release T={tasks} F={feature}, then make task-withdraw F={feature} T={tasks} WHY=\"already built - {evidence}\" and scripts/sync-with-main.sh done in the clone\n", staged::word(base), tree.display()), 2));
     }
+    let left: RefCell<Vec<Unclosed>> = RefCell::default();
     let write = |tree: &Path| {
         // the feature's lookups go first where these tasks are all else it has open, so that they are its last boxes
         let env = |k: &str| std::env::var(k).ok();
@@ -159,6 +163,8 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
         let place = if last { LAST } else { DECIDED };
         if !ticks.is_empty() {
             ticked(tree, feature, &ticks, close, place)?;
+            let done = f.tasks().iter().map(|t| (feature.to_owned(), t.clone()));
+            left.replace(unclosed::found(tree, &done.collect::<Vec<_>>()));
         }
         let moved = if last {
             format!(", {STAGING} moved to it; ticked, the feature's last box, its report written")
@@ -177,7 +183,11 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
         Ok(Some((subject(f.message(), rest.is_empty()), moved)))
     };
     Ok(match onto_staging(f, &write)? {
-        Onto::Moved(sha, moved) => f.withdrawn(&sha, evidence, &moved),
+        Onto::Moved(sha, moved) => {
+            let mut done = f.withdrawn(&sha, evidence, &moved);
+            done.stdout += &unclosed::notice(Some(f.common()), &sha, &left.borrow());
+            done
+        }
         Onto::Refused(refusal) => said(refusal, 2),
         // a withdrawal always has its box to write, so `Nothing` never comes here: it reads as the lost swap it cannot be
         Onto::Lost | Onto::Nothing => lost(),

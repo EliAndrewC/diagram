@@ -30,6 +30,7 @@ use lookups::Moving;
 use super::{common_dir, git, ground, lines, must, said, Door};
 
 mod lookups;
+mod report;
 
 // The tick's forms that are never filed from here: the one for a landing, and two that write no file, its first pass's question and the
 // resolve.
@@ -39,7 +40,15 @@ const PLAIN: [&str; 3] = ["--landing", "--land-check", "--resolve"];
 const ARCHIVE: &str = "--archive";
 
 // The files of a feature directory the tick writes, beside the archive's ([`archive::WRITTEN`]).
-const TICKED: [&str; 5] = ["tasks.md", "tasks", "plan.md", "plan", QUEUE_FILE];
+const TICKED: [&str; 7] = [
+    "tasks.md",
+    "tasks",
+    "plan.md",
+    "plan",
+    QUEUE_FILE,
+    "report.md",
+    "report",
+];
 
 // `l7r-gate land --tick <feature> <task> [<note>] [--note-from-env] [--boxes]` from `cwd`, the process's environment read.
 #[must_use]
@@ -81,7 +90,9 @@ fn run(words: &[String], cwd: &Path, env: Env) -> Result<Reply, String> {
     }
     let letting = Letting { tree: &root, env };
     if l7r_lane_facts::knobs::hand_in_base(&common) != Ok(Base::Staged) {
-        return Ok(tick::cli_letting(words, cwd, env, Some(&letting)));
+        return report::beside(&root, (feature, task), &letting, &|| {
+            tick::cli_letting(words, cwd, env, Some(&letting))
+        });
     }
     if let Some(why) = ground(&root, Door::Clone)? {
         return Ok(said(
@@ -104,8 +115,10 @@ fn run(words: &[String], cwd: &Path, env: Env) -> Result<Reply, String> {
             env(k)
         }
     };
-    let moving = Moving::new(letting);
-    let ticked = tick::cli_letting(words, cwd, &at_filing, Some(&moving));
+    let moving = Moving::new(Letting { tree: &root, env });
+    let ticked = report::beside(&root, (feature, task), &letting, &|| {
+        tick::cli_letting(words, cwd, &at_filing, Some(&moving))
+    })?;
     if ticked.code != 0 {
         return Ok(ticked);
     }

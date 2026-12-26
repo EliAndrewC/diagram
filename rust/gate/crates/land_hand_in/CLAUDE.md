@@ -3,7 +3,8 @@
 <!-- PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow -->
 A file's head comment says how it works and why. A changed hand-in extends the flow test's cases in `lane/src/flow/tests/`.
 
-`src/hand_in.rs` holds the steps in order and calls the rest; `src/closing_report.rs` writes a feature's report when its last boxes close.
+`src/hand_in.rs` holds the steps in order and calls the rest. A feature's
+report, written when its last tasks close, is `task_add`'s `closing_report.rs`.
 In `src/hand_in/`:
 
 **The base and the move**
@@ -39,7 +40,7 @@ In `src/hand_in/`:
 - `generated.rs`, `page.rs`: `refs.json`, the claims' moved rows, the make-targets page. `own_check.rs`: whose
   program writes them. `kept_times.rs`: file times kept, so nothing is built twice. `rows.rs`: the review ledger's rows.
 
-**What it only says**: `claims_owed.rs`, `copied.rs`, `unreviewed.rs`. `used.rs` logs the task's usage.
+**What it only says**: `claims_owed.rs`, `copied.rs`, `unreviewed.rs`, `unclosed.rs` (a feature left with no task and not closed). `used.rs` logs the task's usage.
 
 **The other ends**
 

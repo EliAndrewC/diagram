@@ -11,7 +11,8 @@ use l7r_text::builder_pool::Base;
 use super::super::unfinished::lines;
 use super::{
     claims_owed, copied, decisions, direct, generated, late, must, own_tick, page, past_filing,
-    plan, rerun, rows, said, settled, staged, staging, stepped, unreviewed, Asked, FirstPass, Hand,
+    plan, rerun, rows, said, settled, staged, staging, stepped, unclosed, unreviewed, Asked,
+    FirstPass, Hand,
 };
 
 // The tree as the hand-in shows it in its lines, and the base's short sha.
@@ -240,10 +241,15 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written, onto: bool) -> Result<Reply, 
         tasks: hand.f.tasks(),
     };
     let owed = hand.f.timed("claims", || claims_owed::owed(&commit));
+    // a feature its ticks left with no task and could not close, read before the release too
+    let left = unclosed::found(&hand.tree, &made.done);
     let common = l7r_text::layout::common_dir(&hand.tree);
     let mut kept = hand.f.kept(sha, Some(staged::word(hand.knob)));
     let noted = || claims_owed::notice(&commit, common.as_deref(), &owed);
     let owing = (kept.code == 0).then(noted).unwrap_or_default();
+    let unclosed = (kept.code == 0)
+        .then(|| unclosed::notice(common.as_deref(), sha, &left))
+        .unwrap_or_default();
     // a task done gives up its place among the first of the priority
     let off = common
         .filter(|_| kept.code == 0)
@@ -262,7 +268,7 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written, onto: bool) -> Result<Reply, 
         ..
     } = w;
     kept.stdout = format!(
-        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{}{unmarked}{rolled}{page}{generated}{rows}{closing}{flagged}{brought}{owing}{off}{}{}",
+        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{}{unmarked}{rolled}{page}{generated}{rows}{closing}{flagged}{brought}{owing}{unclosed}{off}{}{}",
         made.ticked,
         direct.unwrap_or_default(),
         kept.stdout

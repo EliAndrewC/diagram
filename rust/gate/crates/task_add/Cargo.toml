@@ -14,7 +14,9 @@ reads = [".claude/workflows/close-out.js", "docs/process/question-lists/"]
 fancy-regex = { workspace = true }
 l7r_gate_comments = { path = "../comments" }
 l7r_gate_core = { path = "../core" }
+l7r_gate_measure_where = { path = "../measure_where" }
 l7r_gate_plan = { path = "../plan" }
+l7r_gate_review_ledger = { path = "../review_ledger" }
 l7r_gate_reviews = { path = "../reviews" }
 l7r_gate_task_base = { path = "../task_base" }
 l7r_gate_task_brief = { path = "../task_brief" }

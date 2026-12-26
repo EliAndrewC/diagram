@@ -73,7 +73,7 @@ fn the_report_groups_the_open_by_stage_and_lists_the_closed() {
     tree(&dir);
     let r = run(&dir, &["--root", &dir.to_string_lossy(), "--all"]);
     assert_eq!(r.code, 0, "{}", r.stderr);
-    assert!(r.stdout.starts_with("FILED (2)\n  owed at now (1)\n    1-filed  Filed  [hamlet]\n  owed at village (1)\n    380-village  Village  [village]\n\nPLANNED (1)\n  owed at now (1)\n    2-planned  Planned  0/1  [hamlet, village, town]\n"));
+    assert!(r.stdout.starts_with("FILED (2)\n  owed at now (1)\n    1-filed  Filed  [hamlet]  not begun\n  owed at village (1)\n    380-village  Village  [village]  not begun\n\nPLANNED (1)\n  owed at now (1)\n    2-planned  Planned  0/1  [hamlet, village, town]\n"));
     assert!(r
         .stdout
         .contains("  owed at town (1)\n    3-going  Going  1/3  [town]\n"));
@@ -503,6 +503,12 @@ fn a_gm_box_feature_owing_its_close_check_lists_in_progress_saying_what_it_owes(
         "{}",
         r.stdout
     );
+    // named again at the end as a fault, with what it owes, and nothing else is
+    assert!(
+        r.stdout.contains("FAULT - NO TASK OPEN AND NOT CLOSED (1)\n  7-owes  owes 1 implementation-check entry (l7r-gate close-check specs/7-owes)\n\nopen: "),
+        "{}",
+        r.stdout
+    );
     assert!(r
         .stdout
         .contains("CLOSED (1)\n  8-passes  It  every task ticked; no GM row to review\n"));
@@ -510,6 +516,35 @@ fn a_gm_box_feature_owing_its_close_check_lists_in_progress_saying_what_it_owes(
     assert!(by
         .stdout
         .contains("    7-owes  It  1/2  [tooling]  owes 1 implementation-check entry"));
+}
+
+// A feature with no task at all was filed for later and is no fault; one whose tasks were moved away, none of them done, is one, as nothing
+// will ever close it.
+// Asserts FEATURE_CLOSES_WITH_REPORT.unclosed_said.
+#[test]
+fn a_feature_not_begun_is_no_fault_and_one_emptied_by_a_move_is() {
+    let dir = repo("todo-not-begun");
+    put(&dir, ".tooling/affects.json", VOCAB);
+    for name in ["7-later", "8-emptied"] {
+        let spec = format!("specs/{name}/spec.md");
+        put(&dir, &spec, "# It\n**Affects**: tooling\n");
+    }
+    let args = ["--root", &dir.to_string_lossy()].map(str::to_owned);
+    let args: Vec<&str> = args.iter().map(String::as_str).collect();
+    let r = run(&dir, &args);
+    assert!(
+        r.stdout.contains("7-later  It  [tooling]  not begun\n"),
+        "{}",
+        r.stdout
+    );
+    assert!(!r.stdout.contains("FAULT"), "{}", r.stdout);
+    put(&dir, "specs/task-map.tsv", "8 T1\tS4\t2026-12-26\n");
+    let r = run(&dir, &args);
+    assert!(
+        r.stdout.contains("FAULT - NO TASK OPEN AND NOT CLOSED (1)\n  8-emptied  its tasks were moved away and none was done"),
+        "{}",
+        r.stdout
+    );
 }
 
 // A feature in the new folder layout is named where it stands, never at the old layout's path.

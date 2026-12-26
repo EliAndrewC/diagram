@@ -117,6 +117,8 @@
     "Makefile",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/why.md",
+    "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+    "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/PLAN_MERGED_BY_SECTION/history.md",
@@ -273,6 +275,10 @@
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
       "name": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/spec_lint/tests/gm_box.rs"
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",

@@ -1,8 +1,8 @@
 // A FEATURE'S DIRECTORY IN THE FOLDER OF ITS STATE: `specs/open/features/` while the state rule (`features::state`) reads it open, and
 // `specs/closed/features/` once it reads it closed. Whoever records a close or a reopening calls [`settle`] on what it changed - the tick,
 // the hand-in, the filing onto `staging`, an eject - so the move goes in with the record of it and is no step of anyone's (498 FR-012). A
-// feature is found by its number (`lookup.rs`), so no reference to it is edited; the md-size baseline alone lists files by path, and its
-// rows go along.
+// feature is found by its number (`lookup.rs`), so no reference to it is edited; the md-size baseline and the coverage ledger
+// ([`COVERAGE`]) alone name files by path, and their rows go along.
 //
 // What no change of a feature's own files brings to a move - a state that turns with a record elsewhere, a changed state rule, a file moved
 // by hand - [`astray`] finds over the whole tree, and its [`astray::settle`] moves (498 T30).
@@ -18,6 +18,9 @@ use super::lookup::{self, At, Folder, Missed};
 use super::{archive, spec_dir};
 
 pub mod astray;
+
+// The ledger of the reviewer notes, whose rows name a feature's files by their path.
+const COVERAGE: &str = "docs/process/coverage.jsonl";
 
 // Each feature that a path of `changed`, from the root, is in, moved under `root` to the folder of its state where it stands in the
 // other, the move staged; a line for each one moved.
@@ -71,10 +74,24 @@ fn moved(root: &Path, from: &str, to: &str, name: &str) -> Result<(), String> {
     std::fs::create_dir_all(root.join(to)).map_err(|e| format!("{to}: {e}"))?;
     let done = archive::io(root, archive::git(root, &["mv", from, &new]))?;
     if done.status.success() {
-        return archive::size_row::moved(root, from, &new);
+        archive::size_row::moved(root, from, &new)?;
+        return covered(root, from, &new);
     }
     let why = String::from_utf8_lossy(&done.stderr).trim().to_owned();
     Err(format!("git mv {from} {new}: {why}"))
+}
+
+// The coverage ledger's paths under the directory `from` given under `to`, both from `root`, and the ledger staged; a tree with none, or
+// with no such path, is left as it stands.
+fn covered(root: &Path, from: &str, to: &str) -> Result<(), String> {
+    let at = root.join(COVERAGE);
+    let text = std::fs::read_to_string(&at).unwrap_or_default();
+    let now = text.replace(&format!("{from}/"), &format!("{to}/"));
+    if now == text {
+        return Ok(());
+    }
+    archive::io(&at, std::fs::write(&at, now))?;
+    archive::io(root, archive::git(root, &["add", "--", COVERAGE])).map(drop)
 }
 
 // [`settle`] of what the tree at `root` changed and has not committed: the plain tick's, which no commit of a tool's follows.

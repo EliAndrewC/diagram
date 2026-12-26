@@ -72,6 +72,7 @@
   ],
   "named_by": [
     "Makefile",
+    "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/why.md",
@@ -117,6 +118,10 @@
     {
       "file": "docs/process/FEATURE_TASK_CAP/history.md",
       "name": "S1522"
+    },
+    {
+      "file": "docs/process/FEATURE_TASK_CAP/history.md",
+      "name": "S1537"
     },
     {
       "file": "docs/process/FEATURE_TASK_CAP/history.md",
@@ -198,6 +203,10 @@
     },
     {
       "file": "Makefile",
+      "rule": "FEATURE_TASK_CAP.one_task_moved"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
       "rule": "FEATURE_TASK_CAP.one_task_moved"
     },
     {

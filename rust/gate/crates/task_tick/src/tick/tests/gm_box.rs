@@ -81,6 +81,11 @@ fn the_last_tick_ticks_the_gm_box_where_no_row_waits_and_the_close_check_passes(
         closed.stdout
     );
     assert!(tasks(&d).contains("- [x] GM review (make gm-reviewed F=9001) [lands-open]\n"));
+    // the box twice, one in the older bare form: both are ticked
+    reset(&format!("{open}- [ ] GM review\n"));
+    let twice = tick(&ask(&root, &d, "T02", "n"), false, false);
+    assert_eq!(twice.code, 0, "{}", twice.stderr);
+    assert!(!tasks(&d).contains("- [ ]"), "{}", tasks(&d));
     // a tick that leaves another task open asks nothing of the box
     reset(&format!("- [ ] T01 a\n- [ ] T02 b\n{gm}"));
     let early = tick(&ask(&root, &d, "T02", "n"), false, false);

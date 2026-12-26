@@ -64,7 +64,8 @@ session alone, as `said_until_answered` does. A list that cannot be read refuses
 no row for him has none. A row added after he reviewed the rest opens the box again, since he has not seen that row. `make gm-reviewed`
 ticks a box with or without `[lands-open]`, so no box stays open over reviewed rows. The box holds no landing, since waiting for him is what
 this decision ends. A feature with no `tasks.md` is given one with the box alone. The standalone tasks' home is no feature and never closes,
-so its rows have no box.
+so its rows have no box. A box with no row behind it says that something waits for him when nothing does: 26 finished features stood open
+for one on 2026-12-25, so the check refuses a new one.
 
 `pending_state`: it tells a feature whose work is done from one in progress. It asks for an unreviewed row, because a box with no row behind
 it has nothing for him. The box is no task of the feature's: it says what waits for the GM, not what work is done, so a feature that has no

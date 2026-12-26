@@ -126,8 +126,14 @@ pub(super) struct World {
     pub tree: PathBuf,
 }
 
+// What a feature's close check owes, as the gate's programs hand it to the state rule at their start (`close_owed`).
+fn close_owed(dir: &Path) -> Result<Vec<String>, String> {
+    l7r_gate_cohort::close_check::owed(dir, l7r_gate_claims::claims::impl_check::missing_each)
+}
+
 impl World {
     pub fn new(tag: &str) -> Self {
+        l7r_records::features::ask_close_check(close_owed);
         let dir = TempDir::new(tag);
         start::write_to(dir.path());
         let root = dir.join("clone");

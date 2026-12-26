@@ -63,6 +63,30 @@ fn the_2026_12_05_case_a_moot_repair_s_tasks_on_origin_main_are_ticked_onto_stag
     assert!(!held(&root));
 }
 
+// The ticks of a moot are a feature's last, and it owes a measurement another feature carried to it: the ticks stand, and the feature left
+// open with no task is said on a line of its own and on the lane's owed line.
+// Asserts FEATURE_CLOSES_WITH_REPORT.unclosed_said.
+#[test]
+fn a_moot_that_leaves_its_feature_unclosed_says_so() {
+    let (_dir, root, tree) = repair_world("moot-unclosed");
+    let tasks = "# Tasks\n\n- [ ] T01 one\n- [ ] GM review (make gm-reviewed F=9001)\n";
+    let carries = "# Y\n\n`Carried: SC-001 -> 9001 speed`\n";
+    let files = [(SPEC, tasks), ("specs/9002-y/spec.md", carries)];
+    commit(&root, "a key carried", &files);
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    let said = repair_ran(&tree, &|_, _| moot_on(&root, "9001 T01", "origin/main"));
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    has(&said.stdout, "; 9001 T01 ticked, committed as ");
+    has(
+        &said.stdout,
+        "9001-x has no open task left and is not closed: 9002-y's SC-001 is carried here",
+    );
+    let log = std::fs::read_to_string(
+        l7r_text::names::lane_dir(&root.join(".git")).join(l7r_text::names::LANE_LOG),
+    );
+    has(&log.unwrap(), "\"unclosed\":\"9001-x\"");
+}
+
 // Found on staging alone, nothing is ticked: its tasks are owed their landing, which the queue reads.
 #[test]
 fn a_moot_found_on_staging_alone_ticks_nothing() {

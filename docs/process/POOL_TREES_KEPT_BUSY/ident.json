@@ -304,6 +304,10 @@
     {
       "tests": "rust/guard/shared/queue/src/handout/idle/stopped/tests.rs::a_tree_whose_restart_is_another_s_stands_all_the_same",
       "why": "what the coordinator's wait reads of a held tree with no builder, COORDINATOR_KEPT_AWAKE's; no rule of this card"
+    },
+    {
+      "tests": "rust/gate/crates/checks/src/checks/spec_lint/tests/gm_box.rs",
+      "why": "the GM review box with no row, which is GM_REVIEW_AFTER_LANDING.box_follows_rows's"
     }
   ]
 }

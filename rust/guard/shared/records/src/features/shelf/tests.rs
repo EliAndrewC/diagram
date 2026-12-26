@@ -61,12 +61,20 @@ fn a_feature_moves_to_closed_with_its_last_tick_and_back_when_a_task_is_open_aga
         format!("{{\"file\":\"{home}/plan.md\",\"bytes\":3}}\n{{\"file\":\"specs/open/features/498-xy/a.md\",\"bytes\":4}}\n")
     };
     put(&t, baseline, &rows(OPEN));
+    let notes = |home: &str| {
+        format!("{{\"id\":\"RN-1\",\"source\":\"{home}/request.md\",\"returns\":[\"{home}/plan.md:3\"]}}\n{{\"id\":\"RN-2\",\"source\":\"specs/open/features/498-xy/a.md\"}}\n")
+    };
+    put(&t, COVERAGE, &notes(OPEN));
+    let covered = || std::fs::read_to_string(t.path().join(COVERAGE)).unwrap();
     let held = || std::fs::read_to_string(t.path().join(baseline)).unwrap();
     assert_eq!(settle(t.path(), [tasks.as_str()]), Ok(Vec::new()));
     put(&t, &tasks, "- [x] T01 a task\n");
     let said = format!("{NAME} is closed, so moved to specs/closed/features/");
     assert_eq!(settle_uncommitted(t.path()), Ok(vec![said]));
     assert!(!t.path().join(OPEN).exists());
+    // its paths in the coverage ledger go with it, staged, and those of a feature whose name opens alike stay
+    assert_eq!(covered(), notes(CLOSED));
+    assert!(staged(&t).contains(COVERAGE));
     // its row in the size baseline goes with it, and no other
     assert_eq!(held(), rows(CLOSED));
     let now = staged(&t);
@@ -80,6 +88,7 @@ fn a_feature_moves_to_closed_with_its_last_tick_and_back_when_a_task_is_open_aga
     assert!(t.path().join(OPEN).join("spec.md").is_file());
     assert!(!t.path().join(CLOSED).exists());
     assert_eq!(held(), rows(OPEN));
+    assert_eq!(covered(), notes(OPEN));
     // a line that is no row stays as it is
     let odd = format!("not a row: {OPEN}/plan.md\n");
     put(&t, baseline, &odd);

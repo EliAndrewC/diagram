@@ -166,3 +166,12 @@
 - **Rejected**: his queue: neither asks him anything, and the queue's file is one all of a feature's tasks share.
 - **Taken**: `rows_by_tool`, their tools writing them there, and `rulings_stay_logged` for the rest. A row of before is still listed to him.
 - **Reopens**: an accepted finding he would have overturned that he learned of late.
+
+## A box nobody waits on (2026-12-25, S1537)
+
+- **Weighed**: a box written with a feature's first plan and kept until someone ticks it, against a box only where a row waits.
+- **Rejected**: kept until ticked: of 26 finished features it held open on 2026-12-25, 15 never had a row and 11 had every row reviewed.
+  Two held the box twice, which the tick, wanting exactly one, never ticked.
+- **Taken**: `box_follows_rows`, a new box with no row refused and every such box ticked at the feature's end; and `review_recorded`, whose
+  `ROW=` on the last waiting row ticks the box. That settles what "One row reviewed alone" says would reopen it.
+- **Reopens**: a box the check refuses that did have something for him.

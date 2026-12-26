@@ -199,3 +199,77 @@ fn a_hand_in_closes_its_feature_and_leaves_its_research_to_standalone_tasks() {
     assert!(of("S1").contains(&held), "{}", of("S1"));
     assert!(of("S2").contains("moved-from: F900.T03"), "{}", of("S2"));
 }
+
+// The feature's `tasks.md` in the builder's tree with `more` after its boxes, and `files` beside it, on `staging`.
+fn world_with(tag: &str, more: &str, files: &[(&str, &str)]) -> World {
+    let w = world(tag);
+    let tasks = std::fs::read_to_string(w.tree.join(OPEN).join("tasks.md")).unwrap();
+    put(
+        &w.tree,
+        &format!("{OPEN}/tasks.md"),
+        &format!("{}\n{more}", tasks.trim_end()),
+    );
+    for (path, text) in files {
+        put(&w.tree, path, text);
+    }
+    git(&w.tree, &["add", "-A"]);
+    git(&w.tree, &["commit", "-qm", "his box"]);
+    let tip = git(&w.tree, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &tip]);
+    w
+}
+
+const GM: &str = "- [ ] GM review (make gm-reviewed F=900) [lands-open]\n";
+
+// The last hand-in of a feature that holds a box for the GM's review, twice even, and no row waiting on him closes it: its report written, his
+// boxes ticked, its folder moved and the coverage ledger's paths with it, in the one commit. On 2026-12-25 such a box kept 26 finished
+// features open (S1537).
+// Asserts FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report.
+// Asserts GM_REVIEW_AFTER_LANDING.box_follows_rows.
+#[test]
+fn a_last_hand_in_closes_a_feature_over_a_gm_box_nobody_waits_on() {
+    let row = |home: &str| format!("{{\"id\": \"RN-1\", \"source\": \"{home}/request.md\"}}\n");
+    let ledger = "docs/process/coverage.jsonl";
+    let reviewed = "{\"finding\": \"f\", \"reviewed\": \"2026-12-20\"}\n";
+    let rows = format!("{OPEN}/gm-review.jsonl");
+    let files = [(ledger, row(OPEN)), (rows.as_str(), reviewed.to_owned())];
+    let files: Vec<(&str, &str)> = files.iter().map(|(p, t)| (*p, t.as_str())).collect();
+    let w = world_with("flow-gm-box", &format!("{GM}- [ ] GM review\n"), &files);
+    let said = w.hand_in();
+    handed(&said);
+    let all = specs(&w.root);
+    assert!(all.contains(&format!("{CLOSED}/report.md")), "{all}");
+    assert!(!all.contains(OPEN), "{all}");
+    let of = |path: &str| git(&w.root, &["show", &format!("{STAGING}:{path}")]);
+    assert_eq!(of(ledger).trim(), row(CLOSED).trim());
+    assert!(!of(&format!("{CLOSED}/tasks.md")).contains("- [ ]"));
+    let owed = crate::log::read(&w.common);
+    assert!(!owed.iter().any(|l| l["unclosed"].is_string()), "{owed:?}");
+}
+
+// The same hand-in where the feature owes a measurement another carried to it: the work is handed in, the feature stays open, and the lane's
+// owed line says so to the session at once.
+// Asserts FEATURE_CLOSES_WITH_REPORT.unclosed_said.
+#[test]
+fn a_last_hand_in_that_cannot_close_its_feature_says_so_to_the_session() {
+    let carries = "# Y\n\n`Carried: SC-001 -> 900 speed`\n";
+    let other = [("specs/open/features/901-y/spec.md", carries)];
+    let w = world_with("flow-unclosed", GM, &other);
+    let said = w.hand_in();
+    handed(&said);
+    let all = specs(&w.root);
+    assert!(
+        all.contains(&format!("{OPEN}/report.md")),
+        "{all}\n{}",
+        said.stdout
+    );
+    let lines = crate::log::read(&w.common);
+    let owed = lines.iter().find(|l| l["unclosed"] == "900-flow").unwrap();
+    let line = owed["line"].as_str().unwrap();
+    assert!(
+        line.contains(
+            "900-flow has no open task left and is not closed: 901-y's SC-001 is carried here"
+        ),
+        "{line}"
+    );
+}

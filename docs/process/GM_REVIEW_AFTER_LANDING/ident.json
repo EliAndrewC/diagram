@@ -93,6 +93,34 @@
     {
       "tests": "tests/hooks/test-escalation-hooks.sh",
       "why": "the filter on findings, asks and offers, and the owed list, which are other decisions'"
+    },
+    {
+      "tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs",
+      "why": "the lint's other checks, which are SPEC_LINTED_BEFORE_REVIEW's; check 13 is asserted in tests/gm_box.rs"
+    },
+    {
+      "tests": "rust/gate/crates/checks/src/checks/spec_lint/tests/drift.rs",
+      "why": "the lint's other checks, which are SPEC_LINTED_BEFORE_REVIEW's"
+    },
+    {
+      "tests": "rust/gate/crates/checks/src/checks/spec_lint/tests/parts.rs",
+      "why": "the lint's other checks, which are SPEC_LINTED_BEFORE_REVIEW's"
+    },
+    {
+      "tests": "rust/gate/crates/lane/src/flow/tests/shelved.rs",
+      "why": "the move of a closed feature's folder; the box nobody waits on is asserted beside it"
+    },
+    {
+      "tests": "rust/gate/crates/task_add/src/closing_report/tests.rs",
+      "why": "when the report is written, which is FEATURE_CLOSES_WITH_REPORT's; the box is asserted beside it"
+    },
+    {
+      "tests": "rust/gate/crates/task_add/src/task_withdraw/tests.rs",
+      "why": "what a withdrawal refuses and writes"
+    },
+    {
+      "tests": "rust/gate/crates/task_add/src/task_withdraw/tests/",
+      "why": "what a withdrawal refuses and writes"
     }
   ]
 }

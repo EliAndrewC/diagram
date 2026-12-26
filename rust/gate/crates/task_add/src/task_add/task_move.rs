@@ -48,6 +48,7 @@ use l7r_text::py_text::is_task;
 use serde_json::{json, Value};
 
 use super::id::{count, next_id, next_standalone, reserve};
+use crate::closing_report;
 use crate::tick::{repo_root, spec_dir, Env};
 use crate::{now_secs, raised, reply, utc_text, write_file, Reply};
 
@@ -823,7 +824,27 @@ pub(crate) fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
         one: false,
         claim: &claim,
     };
-    answered(run(&root, &d, &to, &s))
+    finished(&root, &d, answered(run(&root, &d, &to, &s)), env)
+}
+
+// The feature at `d` closed where the move `moved` made took its last open task away ([`closing_report::finish`]), said after the move's own
+// words. The move stands whatever the closing comes to.
+fn finished(root: &Path, d: &Path, mut moved: Reply, env: Env) -> Reply {
+    if moved.code != 0 {
+        return moved;
+    }
+    let home = env("HOME").unwrap_or_default();
+    match closing_report::finish(root, d, &|t, f| closing_report::write(t, f, &home)) {
+        Ok(said) => moved.stdout += &said,
+        Err(why) => {
+            moved.stderr = format!(
+                "task-move: the move stands; whether {} closes could not be settled - {why}\n",
+                dir_name(d)
+            );
+            moved.code = 1;
+        }
+    }
+    moved
 }
 
 // How a move that fills no second successor claims one.

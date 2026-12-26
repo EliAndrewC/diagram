@@ -273,11 +273,23 @@ fn closing(ask: &Ask, out: &mut String, err: &mut String) -> Raise<bool> {
 
 // What the closing check says of the feature of `ask`.
 fn closes_of(ask: &Ask) -> Raise<l7r_gate_reviews::reviews::closing::Closes> {
+    closes_in(&ask.tree, &ask.root, ask.dir)
+}
+
+// What the closing check says of the feature at `dir` of the repository `root`, by the exempt list of the tree `tree`.
+//
+// # Errors
+// As `reviews::closing::closes`.
+pub fn closes_in(
+    tree: &Path,
+    root: &Path,
+    dir: &Path,
+) -> Raise<l7r_gate_reviews::reviews::closing::Closes> {
     let tools = l7r_gate_reviews::reviews::closing::Tools {
-        tree: &ask.tree,
+        tree,
         impl_check: l7r_gate_claims::claims::impl_check::missing_each,
     };
-    l7r_gate_reviews::reviews::closing::closes(&tools, &ask.root.join("specs"), ask.dir)
+    l7r_gate_reviews::reviews::closing::closes(&tools, &root.join("specs"), dir)
 }
 
 // The tick's refusal for the closing check's `reasons`.
@@ -525,13 +537,7 @@ fn from_root<'p>(path: &'p Path, root: &Path) -> Raise<&'p Path> {
 // Returns the text and `(ticked, the line)`, none where the box is not the one left open or a row waits.
 // PROCESS: GM_REVIEW_AFTER_LANDING.box_follows_rows
 fn gm_box(ask: &Ask, new: String) -> Raise<(String, Option<(bool, String)>)> {
-    let lines = l7r_records::features::splitlines(&new);
-    let mut open = lines.iter().filter(|l| l.starts_with("- [ ] "));
-    let gm = match (open.next(), open.next()) {
-        (Some(only), None) if l7r_records::features::gm_box_open(only) => (*only).to_owned(),
-        _ => return Ok((new, None)),
-    };
-    if l7r_records::features::gm_rows(ask.dir)? > 0 {
+    if !l7r_records::features::only_gm_open(&new) || l7r_records::features::gm_rows(ask.dir)? > 0 {
         return Ok((new, None));
     }
     let close = closes_of(ask)?;
@@ -542,7 +548,7 @@ fn gm_box(ask: &Ask, new: String) -> Raise<(String, Option<(bool, String)>)> {
         );
         return Ok((new, Some((false, said))));
     }
-    let ticked = new.replacen(&gm, &gm.replacen("- [ ] ", "- [x] ", 1), 1);
+    let ticked = l7r_records::features::gm_boxes_ticked(&new);
     let mut said =
         "tick: the GM review box ticked too - no row of his to review, the close check passed"
             .to_owned();

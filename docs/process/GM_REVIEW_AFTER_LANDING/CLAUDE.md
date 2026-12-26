@@ -28,11 +28,13 @@ Work lands before the GM reviews it, and what waits for him reaches one queue th
 - `ready_task_named`: a task held for the GM becomes his when the tasks it waits on have landed and his open question is all that holds
   it. A final message that does not name it is refused once a task. Name its id, `<feature> T<n>`, and that it is his now. No escape.
 - `box_follows_rows`: an unreviewed row gives its feature one `GM review` box, opened again if ticked. It holds no landing, and
-  the feature's last `make tick` ticks it where no row waits.
+  with no row waiting it keeps no feature open: what ends the feature's last task ticks it. The tools alone write it, and
+  `spec-lint` refuses a new one in a feature where no row waits.
 - `pending_state`: with that box the one open and a row unreviewed, `make open-features` reads `done - GM review pending`.
 - `decisions_listed_first`: `make gm-review` lists his kept questions, each with its level and when it was last said to him, then the
   owed ones, then the rows he may read.
-- `review_recorded`: `make gm-reviewed F=` marks the rows reviewed and ticks the box; `ROW=` marks one row alone; `WORDS=` keeps his words.
+- `review_recorded`: `make gm-reviewed F=` marks the rows reviewed and ticks the box; `ROW=` marks one row alone, and on the last
+  that waits does as `F=` does; `WORDS=` keeps his words.
   It closes no question.
   With `OVERTURN=` they are dropped: give `ROW=<row> WORDS=` first, then the overturn.
 - `overturn_moves_row`: `make gm-reviewed F= OVERTURN=<row> TO=<feature>` turns a row into an open row of another, open feature.

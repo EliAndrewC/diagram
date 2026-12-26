@@ -479,6 +479,19 @@ fn the_last_open_boxes_are_told_from_the_rest() {
     // a task with no open box here (its box in a lane batch's snapshot alone) closes nothing, though the count matches
     assert!(!super::last_boxes(&root, "9001", &words(&["T01", "T09"])));
     assert!(!super::last_boxes(&root, "9002", &words(&["T01", "T03"])));
+    // the GM's box is no task: with it alone left, these are the last, and a withdrawal of them is refused as any feature's last is
+    let gm = "- [ ] GM review (make gm-reviewed F=9001)\n";
+    let tasks = format!("# Tasks\n\n- [ ] T01 one\n- [x] T02 two\n{gm}");
+    put(&root, "specs/9001-x/tasks.md", &tasks);
+    put(&root, "specs/9001-x/plan.md", "# Plan\n");
+    assert!(super::last_boxes(&root, "9001", &words(&["T01"])));
+    let refused = super::cli(&words(&["9001", "T01"]), &root, "a duplicate of T02");
+    assert_eq!(refused.code, 2);
+    assert!(
+        refused.stderr.contains("would leave 9001-x no open box"),
+        "{}",
+        refused.stderr
+    );
 }
 
 // In a plan rolled over into `plan/` parts, an unfilled stub in a part is removed from the part, and a filled section in a part

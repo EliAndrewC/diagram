@@ -19,7 +19,8 @@
     {"kind": "tool", "what": "rust/gate/crates/task_tick/src/tick.rs, rust/gate/crates/reviews/src/reviews/gm_review.rs and rust/gate/crates/cohort/src/push.rs refuse the last tick, the GM's box and the push with them"},
     {"kind": "tool", "what": "rust/gate/crates/lane_tier/src/snapshot/closes.rs holds a promotion that closes a feature with them"},
     {"kind": "tool", "what": "rust/guard/shared/records/src/features/archive/report.rs cuts a large report"},
-    {"kind": "tool", "what": "rust/gate/crates/land_hand_in/src/closing_report.rs writes the report of a hand-in that closes its feature"},
+    {"kind": "tool", "what": "rust/gate/crates/task_add/src/closing_report.rs writes the report of a hand-in, a tick or a move that closes its feature"},
+    {"kind": "tool", "what": "rust/gate/crates/land_hand_in/src/hand_in/unclosed.rs and rust/gate/crates/cohort/src/open_features/report.rs say a feature that has no open task and is not closed"},
     {"kind": "tool", "what": "rust/gate/crates/reviews/src/reviews/closing/follow_ups.rs reads which checks an open standalone task holds and files the task for one none holds"},
     {"kind": "tool", "what": "rust/gate/crates/task_add/src/task_add/lookups.rs makes a closing feature's open lookups standalone, called by rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs"}
   ],
@@ -38,6 +39,9 @@
     {"tests": "rust/guard/shared/records/src/features/tests.rs", "why": "the state rule's other arms and the readers of the spec, the vocabulary and the started tasks"},
     {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs", "why": "the hand-in's ticks themselves, which are TASK_TICK_BRANCH.tick_in_hand_in's"},
     {"tests": "rust/gate/crates/claims/src/claims/impl_check/tests.rs", "why": "what an implementation check asks and how it prints, which is RESEARCH_CLAIMS_CHECKED.closes_checked's; the filing of what is missing is asserted beside them"},
-    {"tests": "rust/gate/crates/lane/src/flow/tests/shelved.rs", "why": "the move of a closed feature's folder and its taking back; the lookups let go are asserted beside them"}
+    {"tests": "rust/gate/crates/lane/src/flow/tests/shelved.rs", "why": "the move of a closed feature's folder and its taking back; the lookups let go are asserted beside them"},
+    {"tests": "rust/gate/crates/cohort/src/open_features/tests.rs", "why": "the list's stages, tags and flags; the fault it ends with is asserted beside them"},
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/moot.rs", "why": "which tasks an answered repair ticks and what refuses it; the feature left unclosed is asserted beside them"},
+    {"tests": "rust/gate/crates/task_add/src/task_add/task_move/tests/one.rs", "why": "the move of one task, which is FEATURE_TASK_CAP.one_task_moved's"}
   ]
 }

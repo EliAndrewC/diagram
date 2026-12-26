@@ -256,3 +256,43 @@ fn a_task_that_cannot_move_is_refused_with_nothing_written() {
     assert_eq!(git(&root, &["status", "--porcelain"]), "");
     assert!(super::super::unclaimed("z-2").unwrap_err().contains("z-2"));
 }
+
+// The move of a feature's last open task closes the feature in the same command, its report written; one whose close cannot be settled says
+// so, the move standing.
+// Asserts FEATURE_CLOSES_WITH_REPORT.last_task_moved_away.
+// Asserts FEATURE_TASK_CAP.one_task_moved.
+#[test]
+fn moving_a_feature_s_last_open_task_away_closes_it() {
+    let (_dir, root) = world("one-last");
+    let done = root.join("specs/9002-y/tasks.md");
+    put(&done, "# Tasks\n\n- [x] T01 done\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "one done"]);
+    let said = moved(&root, &["T03", "9002", "standalone"]);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout
+            .contains("task-move: 9002-y closed: its last open task moved away\n"),
+        "{}",
+        said.stdout
+    );
+    assert!(root.join("specs/9002-y/report.md").is_file());
+    assert_eq!(git(&root, &["diff", "--name-only"]), "");
+    // the next feature's record cannot be read
+    put(&root.join("specs/9003-w/tasks.md"), "- [x] T01 done\n");
+    put(&root.join("specs/9003-w/measurements.json"), "5");
+    put(
+        &root.join("specs/9003-w/tasks/F9003.T02.md"),
+        &task("F9003.T02", "two", ""),
+    );
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "another"]);
+    let said = moved(&root, &["T02", "9003", "standalone"]);
+    assert_eq!(said.code, 1);
+    assert!(
+        said.stderr
+            .contains("the move stands; whether 9003-w closes could not be settled"),
+        "{}",
+        said.stderr
+    );
+}

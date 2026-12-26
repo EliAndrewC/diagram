@@ -1,5 +1,6 @@
 // The filing of tasks: `make task-add`, `make task-move`, `make task-tag` and `make task-withdraw`.
 
+pub mod closing_report;
 pub mod task_add;
 pub mod task_tag;
 pub mod task_withdraw;

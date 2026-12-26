@@ -289,6 +289,45 @@ fn a_rows_review_alone() {
     );
 }
 
+// Catches a box left open with no row behind it: marking the last row that waits closes the feature as `F=` does, every box of his ticked in
+// whatever form it was written, and is refused for what the close owes with the row still waiting.
+// Asserts GM_REVIEW_AFTER_LANDING.review_recorded.
+// Asserts GM_REVIEW_AFTER_LANDING.box_follows_rows.
+#[test]
+fn the_last_waiting_row_reviewed_alone_ticks_every_box_of_his() {
+    let d = dir("gm-last-row");
+    let tasks = "specs/524-x/tasks.md";
+    put(
+        &d,
+        tasks,
+        "- [x] T01 a\n- [ ] GM review (make gm-reviewed F=524)\n- [ ] GM review\n",
+    );
+    let rows = [
+        json!({"finding": "a", "reviewed": "x"}),
+        json!({"finding": "b"}),
+    ];
+    put(&d, "specs/524-x/gm-review.jsonl", &jl(&rows));
+    // the bare form is his box: none is added
+    assert!(!ensure_box(&d.join("specs/524-x")).unwrap());
+    let got = run(&d, &["reviewed-row", "524", "1"]);
+    assert!(
+        got.stderr.contains("524-x has no report.md"),
+        "{}",
+        got.stderr
+    );
+    assert_eq!(written(&d, "specs/524-x/gm-review.jsonl"), rows);
+    put(&d, "specs/524-x/report.md", "# r\n");
+    let got = run(&d, &["reviewed-row", "524", "1"]);
+    assert_eq!(
+        got.stdout,
+        "gm-reviewed: row 1 of 524-x reviewed; 0 still wait on the GM\n"
+    );
+    assert!(!read(&d, tasks).contains("- [ ]"));
+    let rs = written(&d, "specs/524-x/gm-review.jsonl");
+    assert_eq!(rs[0]["reviewed"], json!("x"));
+    assert!(rs[1]["reviewed"].is_string());
+}
+
 // An implementation check that owes `another` of each directory.
 #[expect(clippy::unnecessary_wraps, reason = "an `ImplCheck`")]
 fn another(dirs: &[&Path]) -> Result<Vec<Vec<String>>, String> {

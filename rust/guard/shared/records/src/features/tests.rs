@@ -174,6 +174,14 @@ fn a_feature_whose_one_open_box_is_the_gm_review_with_no_row_to_review_is_closed
     put(&d, "tasks.md", "- [ ] GM review (make gm-reviewed F=431)\n");
     put(&d, "tasks-done.md", "# done\n\n- [x] T01 a\n");
     assert_eq!(pending(&d), want());
+    // the box twice is no more to do than the box once
+    let twice = "- [ ] GM review (make gm-reviewed F=431)\n- [ ] GM review\n";
+    put(&d, "tasks.md", twice);
+    assert_eq!(pending(&d), want());
+    assert_eq!(
+        gm_boxes_ticked(twice),
+        "- [x] GM review (make gm-reviewed F=431)\n- [x] GM review\n"
+    );
     // a row the GM has not reviewed: his review is pending
     put(
         &d,
@@ -215,7 +223,7 @@ fn a_feature_with_no_task_but_the_gms_box_stays_filed() {
     for mark in [" ", "x", "X"] {
         let text = format!("# Tasks\n\n- [{mark}] GM review (make gm-reviewed F=432)\n");
         put(&d, "tasks.md", &text);
-        assert!(gm_box_alone(&text));
+        assert!(gm_box_alone(&text) && gm_box_alone(&text.repeat(2)));
         assert_eq!(state(&d).unwrap(), "filed");
     }
     for tasks in ["", "- [x] T01 a\n", "- [x] T01 a\n- [x] GM review\n"] {

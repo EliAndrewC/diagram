@@ -25,7 +25,7 @@ use l7r_text::names::{key_for, own, STANDALONE};
 
 use super::records::FILES;
 use super::rewrite::{once, said, waited, waited_in, Moved};
-use super::{answered, gather, held, number, run, Settings, Settled, USAGE};
+use super::{answered, finished, gather, held, number, run, Settings, Settled, USAGE};
 use crate::tick::{spec_dir, Env};
 use crate::{now_secs, reply, utc_text, write_file, Reply};
 
@@ -94,7 +94,7 @@ pub(super) fn cli(args: &[String], root: &Path, env: Env) -> Reply {
         // never asked: one task goes whole into the feature named
         claim: &super::unclaimed,
     };
-    answered(run(root, &d, &[to], &s))
+    finished(root, &d, answered(run(root, &d, &[to], &s)), env)
 }
 
 // Whether `task` may go from the first of `dirs` to the second, by what stands in the tree and in the git common directory; else the

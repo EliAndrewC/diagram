@@ -1,6 +1,6 @@
 // The hand-in, `make builder-done`'s, which stands on the landing: it asks the landing's first pass.
 
-pub mod closing_report;
+pub use l7r_gate_task_add::closing_report;
 pub mod hand_in;
 
 pub use hand_in::{

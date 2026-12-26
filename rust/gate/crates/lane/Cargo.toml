@@ -59,6 +59,8 @@ l7r_event_log = { path = "../../../guard/shared/event_log" }
 l7r_gate_process_checks = { path = "../process_checks" }
 # the claims round recorded in process by the flow test's owed-claims case (497 T59)
 l7r_gate_claims = { path = "../claims" }
+# the close check the gate's programs hand the state rule, handed in by the flow test's world (S1537)
+l7r_gate_cohort = { path = "../cohort" }
 l7r_gate_core = { path = "../core", features = ["testkit"] }
 # the push's plan gate (`plan push`) asked in process by the flow test's moved-task case (489 T36)
 l7r_gate_plan = { path = "../plan" }

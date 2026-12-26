@@ -66,3 +66,10 @@
 - **Taken**: `one_task_moved`, for the reason in `why.md`. `old_reference_followed` now holds for a standalone task moved into a feature
   too, which its readers had not followed.
 - **Reopens**: a task that must be moved while its builder works on it.
+
+## The last task moved away closes its feature (2026-12-25, S1537)
+
+- **Weighed**: one task's move closing nothing, against closing the feature whose last open task it takes.
+- **Rejected**: closing nothing: no tick and no hand-in follows, so a finished feature would stand open with nobody told.
+- **Taken**: `one_task_moved`, the close itself being `FEATURE_CLOSES_WITH_REPORT.last_task_moved_away`.
+- **Reopens**: a feature closed so that still had work to be filed in it.

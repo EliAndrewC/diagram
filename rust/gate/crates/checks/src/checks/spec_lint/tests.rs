@@ -935,6 +935,7 @@ fn the_touched_features_are_found_in_either_layout() {
 
 // Five ways the lint could fall short of its process decision.
 mod drift;
+mod gm_box;
 mod parts;
 
 // Asserts SPEC_LINTED_BEFORE_REVIEW.withdrawn_gone.

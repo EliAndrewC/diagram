@@ -14,6 +14,7 @@
 // - Check 10: an open task line whose `(waits:` clause no tool reads.
 // - Check 11: a research line carrying text past its value, the mark of a sentence appended to every line (`appended.rs`).
 // - Check 12: a plan stub's heading with nothing under it (`plan_gutted.rs`).
+// - Check 13: an open GM review box in a feature where no row waits on the GM.
 //
 // Checks 1, 3, 4 and 5 read `spec.md` and the parts in its `spec/` folder.
 //
@@ -537,7 +538,23 @@ fn lint_held(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
     bad.extend(check_archive_parts(spec_dir));
     bad.extend(check_plan_twice(spec_dir));
     bad.extend(check_plan_gutted(spec_dir));
+    bad.extend(check_gm_box(spec_dir));
     bad
+}
+
+// Check 13: an open GM review box with no row of `gm-review.jsonl` waiting on him. The tools write his box with the row that waits; one
+// written by hand with a feature's first plan stands for nothing.
+// PROCESS: GM_REVIEW_AFTER_LANDING.box_follows_rows
+fn check_gm_box(spec_dir: &Path) -> Vec<String> {
+    let tasks = spec_dir.join("tasks.md");
+    let waits = l7r_records::features::gm_rows(spec_dir).is_ok_and(|n| n > 0);
+    if waits || !l7r_records::features::gm_box_open(&read(&tasks)) {
+        return Vec::new();
+    }
+    vec![format!(
+        "{}: an open GM review box, and no row of gm-review.jsonl waits on him - take the box out: the tools write it with the row (S1537)",
+        tasks.display()
+    )]
 }
 
 // A finding without its locations, so a line that only moved is not a new finding.

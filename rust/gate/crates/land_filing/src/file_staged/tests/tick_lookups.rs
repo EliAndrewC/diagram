@@ -55,8 +55,8 @@ fn a_tick_that_leaves_only_lookups_files_them_as_standalone_in_its_commit() {
     assert!(said.stdout.contains(&left), "{}", said.stdout);
 }
 
-// Off `staged` the move is made too, and left uncommitted as the tick is. A feature with no report refuses the tick at either, with every
-// file, the index and `staging` as they were.
+// Off `staged` the move is made too, and left uncommitted as the tick is. A feature that owes a measurement refuses the tick, with every
+// file, the index and `staging` as they were, the report written for it among them.
 // Asserts FEATURE_CLOSES_WITH_REPORT.lookup_let_go.
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
@@ -71,15 +71,46 @@ fn a_tick_off_staged_lets_them_go_and_a_refused_one_writes_nothing() {
     assert_eq!(w.rev("HEAD"), head);
 
     let w = looking("tick-lookups-refused", STAGED, false);
+    let carries = "# Y\n\n`Carried: SC-001 -> 451 speed`\n";
+    put(&w.root, "specs/452-y/spec.md", carries);
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "452: a measurement carried"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
     let (head, was) = (w.rev("HEAD"), w.rev(STAGING));
     let clean = git(&w.root, &["status", "--porcelain"]);
     let said = tick(&w.root, "T9");
     assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
     assert!(
-        said.stderr.contains("451-x has no report.md"),
+        said.stderr.contains("452-y's SC-001 is carried here"),
         "{}",
         said.stderr
     );
     assert_eq!(git(&w.root, &["status", "--porcelain"]), clean);
     assert_eq!((w.rev("HEAD"), w.rev(STAGING)), (head, was));
+}
+
+// The hand tick of a feature's last task writes the report its close asks for, and the tick's own commit takes it to `staging`; one that
+// cannot be written refuses the tick with nothing left behind.
+// Asserts FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report.
+// Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
+#[test]
+fn a_last_tick_writes_the_report_and_files_it() {
+    let w = looking("tick-report", STAGED, false);
+    let said = tick(&w.root, "T9");
+    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+    let all = git(&w.root, &["ls-tree", "-r", "--name-only", STAGING, "specs"]);
+    assert!(all.contains("specs/451-x/report.md"), "{all}");
+    // a directory where the report's parts are named
+    let w = looking("tick-report-refused", STAGED, false);
+    std::fs::create_dir_all(w.root.join("specs/451-x/report.md")).unwrap();
+    let was = w.rev(STAGING);
+    let said = tick(&w.root, "T9");
+    assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
+    assert!(
+        said.stderr
+            .contains("T9 is 451's last open task, and its report could not be written"),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(w.rev(STAGING), was);
 }

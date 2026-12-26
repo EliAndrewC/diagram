@@ -6,7 +6,7 @@
 //
 // THE STATE RULE. A feature is CLOSED when its spec's `**Status**:` value begins with one of [`CLOSING`], when its tasks
 // (`tasks.md` and the ticked ones archived in `tasks-done.md`, [`tasks`]) hold at least one task and no open one, or when the
-// one box still open is the GM's review, no row waits for that review ([`gm_box_open`]) and the feature's close check passes
+// only box still open is the GM's review, no row waits for that review ([`only_gm_open`]) and the feature's close check passes
 // ([`ask_close_check`]). Otherwise it is open: FILED (no tasks yet), PLANNED (tasks, none ticked), IN PROGRESS (some ticked),
 // or done with only the GM's box open and rows for him to review. A task is a box at column 0, the form `make tick` writes and `l7r-gate plan`
 // counts; an indented box is part of its task. `Implemented` closes nothing, since features say it while they hold open tasks.
@@ -419,7 +419,25 @@ pub fn gm_box_open(tasks: &str) -> bool {
     GM_BOX.is_match(tasks).unwrap_or(false)
 }
 
-// Is the GM-review box, open or ticked, the one box of `tasks`? It is no task: `make gm-question` and its like write it into a feature
+// Is every box still open in `tasks` a GM-review box, and at least one? A feature may hold his box twice. The state rule, the
+// feature-approval guard, the tick and `make gm-reviewed` all ask it: with no row waiting on him, such a feature has nothing left to do.
+// PROCESS: GM_REVIEW_AFTER_LANDING.box_follows_rows
+#[must_use]
+pub fn only_gm_open(tasks: &str) -> bool {
+    let mut open = splitlines(tasks)
+        .into_iter()
+        .filter(|l| l.starts_with("- [ ] "))
+        .peekable();
+    open.peek().is_some() && open.all(gm_box_open)
+}
+
+// `tasks` with each open GM-review box ticked.
+#[must_use]
+pub fn gm_boxes_ticked(tasks: &str) -> String {
+    GM_BOX.replace_all(tasks, "- [x] GM review").into_owned()
+}
+
+// Is the GM-review box, open or ticked, the one kind of box in `tasks`? It is no task: `make gm-question` and its like write it into a feature
 // that has none yet, which stays filed with it - not done while it is open, nor closed once it is ticked. The state rule and the
 // feature-approval guard's reading at a revision both ask it.
 // PROCESS: GM_REVIEW_AFTER_LANDING.pending_state
@@ -427,11 +445,9 @@ pub fn gm_box_open(tasks: &str) -> bool {
 pub fn gm_box_alone(tasks: &str) -> bool {
     let mut boxes = splitlines(tasks)
         .into_iter()
-        .filter(|l| BOX.is_match(l).unwrap_or(false));
-    match (boxes.next(), boxes.next()) {
-        (Some(only), None) => gm_box_open(&format!("- [ ] {}", &only["- [ ] ".len()..])),
-        _ => false,
-    }
+        .filter(|l| BOX.is_match(l).unwrap_or(false))
+        .peekable();
+    boxes.peek().is_some() && boxes.all(|l| gm_box_open(&format!("- [ ] {}", &l["- [ ] ".len()..])))
 }
 
 // What a feature directory owes its close check: `l7r-gate close-check`'s reasons for it (none: it may close), or what the
@@ -528,7 +544,7 @@ fn state_parts(d: &Path, spec: &str) -> Result<(String, String, usize, usize), S
         ("closed", status)
     } else if total > 0 && ticked == total {
         ("closed", "every task ticked".to_owned())
-    } else if total > 0 && ticked + 1 == total && gm_box_open(&tasks) && gm_rows(d)? == 0 {
+    } else if total > 0 && only_gm_open(&tasks) && gm_rows(d)? == 0 {
         // PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks
         // landed, the GM's box the one open and no row left to review (none filed, or every one reviewed): closed only
         // where its close check passes too, since a push that touches a closed feature is refused while the feature
@@ -540,12 +556,7 @@ fn state_parts(d: &Path, spec: &str) -> Result<(String, String, usize, usize), S
             ),
             Some(why) => ("in progress", why),
         }
-    } else if total > 0
-        && ticked + 1 == total
-        && gm_box_open(&tasks)
-        && holding(d)?.is_empty()
-        && gm_rows(d)? > 0
-    {
+    } else if total > 0 && only_gm_open(&tasks) && holding(d)?.is_empty() && gm_rows(d)? > 0 {
         // PROCESS: GM_REVIEW_AFTER_LANDING.pending_state
         // landed, the GM's box the one open and rows left to review; a work task as the one open box is work in progress
         (

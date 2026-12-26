@@ -163,6 +163,7 @@
     ".claude/agents/spec-cycle.md",
     "docs/process/FEATURE_TASK_CAP/history.md",
     "docs/process/FEATURE_TASK_CAP/refs.json",
+    "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
     "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/history.md",
     "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/refs.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
@@ -247,6 +248,10 @@
     {
       "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/ident.json",
       "name": "rust/gate/crates/checks/src/checks/spec_lint/tests/drift.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/spec_lint/tests/gm_box.rs"
     },
     {
       "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/ident.json",

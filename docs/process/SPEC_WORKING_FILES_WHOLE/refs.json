@@ -32,6 +32,7 @@
   ],
   "named_by": [
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
+    "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
@@ -124,6 +125,10 @@
     {
       "file": "docs/process/SPEC_WORKING_FILES_WHOLE/ident.json",
       "name": "rust/gate/crates/checks/src/checks/spec_lint/tests/drift.rs"
+    },
+    {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/spec_lint/tests/gm_box.rs"
     },
     {
       "file": "docs/process/SPEC_WORKING_FILES_WHOLE/ident.json",

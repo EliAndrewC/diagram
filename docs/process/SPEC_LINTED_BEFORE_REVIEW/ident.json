@@ -26,6 +26,7 @@
     {"tests": "rust/gate/crates/checks/src/checks/spec_figures/tests.rs::a_size_in_gigabytes_is_a_figure_and_a_superscript_ends_none", "why": "the pattern of a figure, which three rules read"},
     {"tests": "rust/gate/crates/measure_time/src/measure/figures/tests.rs", "why": "how values, words and errors print or split, plumbing of make figures"},
     {"tests": "rust/gate/crates/cohort/src/push/tests.rs", "why": "the push table's running, caching and messages, no one row's check"},
-    {"tests": "rust/gate/programs/rest/src/tests.rs", "why": "the gate binary's other subcommands and its readers (its rest program since 499 T38)"}
+    {"tests": "rust/gate/programs/rest/src/tests.rs", "why": "the gate binary's other subcommands and its readers (its rest program since 499 T38)"},
+    {"tests": "rust/gate/crates/checks/src/checks/spec_lint/tests/gm_box.rs", "why": "the GM review box with no row, which is GM_REVIEW_AFTER_LANDING.box_follows_rows's"}
   ]
 }
