@@ -272,3 +272,56 @@ fn a_taking_of_main_in_conflict_reads_as_main_waiting_until_staging_holds_that_m
     lines(root, &[conflict]);
     assert!(segment(root).starts_with("promotion queue empty · "));
 }
+
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.stuck_means_idle.
+// Catches the line written as a bisection begins read as its end: on 2026-12-24 check-3811 read `stuck` from 2:47 AM ET while its
+// first prefix ran. An `owed` line after it, with nothing ejected, is still stuck.
+#[test]
+fn a_bisection_said_to_begin_is_finding_the_bad_commit_until_the_line_that_ends_it() {
+    let dir = repo("lane-segment-stuck-unnamed");
+    let root = dir.path();
+    let begun = [
+        tier5("attribute", &json!({"how": "none"})),
+        tier5("probe", &json!({"code": 0})),
+        tier5("owed", &json!({"why": "check-red", "unnamed": true})),
+    ];
+    lines(root, &red5(&begun));
+    assert!(segment(root).starts_with(&reads5("finding bad commit")));
+    let mut ended = begun.to_vec();
+    ended.push(tier5("owed", &json!({"why": "check-red"})));
+    lines(root, &red5(&ended));
+    assert!(segment(root).starts_with(&reads5("stuck")));
+}
+
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.stuck_means_idle.
+// Catches `stuck` said while the runner's own check runs, and a check of anyone else's, or another program of the runner's,
+// taken for it.
+#[test]
+fn a_promotion_is_not_stuck_while_a_check_of_its_runner_s_runs() {
+    let dir = repo("lane-segment-stuck-at-work");
+    let root = dir.path();
+    let process = |pid: u32, parent: u32, words: &[&str]| {
+        let at = format!(".git/proc/{pid}");
+        put(
+            root,
+            &format!("{at}/stat"),
+            &format!("{pid} (x) S {parent} 1"),
+        );
+        put(root, &format!("{at}/cmdline"), &(words.join("\0") + "\0"));
+    };
+    let check = ["make", "--no-print-directory", "check-tier", "rust-changed"];
+    let mut own = vec![json!({"utc": AT, "event": "start", "tier": "check", "pid": 900})];
+    own.extend(red5(&[tier5("owed", &json!({"why": "check-red"}))]));
+    lines(root, &own);
+    // a builder of the runner's with a check of its own, and a check under another process
+    process(901, 900, &["claude", "check-tier"]);
+    process(902, 901, &check);
+    process(903, 1, &check);
+    process(904, 900, &["make", "lane"]);
+    assert!(segment(root).starts_with(&reads5("stuck")));
+    process(905, 900, &check);
+    assert!(segment(root).starts_with(&reads5("finding bad commit")));
+    // with no start of a runner in the log no process is its
+    lines(root, &own[1..]);
+    assert!(segment(root).starts_with(&reads5("stuck")));
+}

@@ -427,6 +427,7 @@ fn promotion_phrase(
             }
             // a stuck promotion says only what it is stuck on, each cause once
             let said = match p {
+                Promoting::Stuck(_) if at_work::checks(&ours, &asks.proc()) => "finding bad commit",
                 Promoting::Stuck(owed) => {
                     let mut causes: Vec<stuck::Held> = Vec::new();
                     for x in owed.iter().filter_map(|x| repairs.cause(x)) {
@@ -483,9 +484,11 @@ enum Promoting<'a> {
 //
 // - `checking`, or `rechecking` after an ejection: its checks run.
 // - `finding bad commit`: its own run was red, or a line of its bisection stands (`attribute`, `probe`, a prefix's run or move).
+//   An `owed` line marked `unnamed` says that a bisection begins (`lane_tier/src/snapshot/red/unnamed.rs`), so it is this state too.
 // - `rechecking` also once it has ejected a change, the next snapshot being on its way.
 // - `stuck`: an `owed` line with nothing ejected since. No change can be ejected for the red, and the runner waits for `staging`
-//   to move. Every owed line since the last ejection is kept, because each names a cause.
+//   to move. Every owed line since the last ejection is kept, because each names a cause. The line says it only while the
+//   runner has no check running ([`at_work::checks`]).
 // - `stopped`: the runner's own `stop` came after its newest `start`. An arbiter's `stop` names the snapshot and does not count,
 //   and a stuck snapshot stays `stuck`.
 fn promoting<'a>(v: &Value, newer: &'a [Value], after: bool) -> Option<Promoting<'a>> {
@@ -509,6 +512,9 @@ fn promoting<'a>(v: &Value, newer: &'a [Value], after: bool) -> Option<Promoting
             }
             "eject" if x["batch"] == *id && tier_eject(x) => {
                 (state, owed) = ("rechecking", Vec::new());
+            }
+            "owed" if mine && x["unnamed"] == true && state != "rechecking" => {
+                state = "finding bad commit";
             }
             "owed" if mine && matches!(state, "finding bad commit" | "stuck") => {
                 state = "stuck";
@@ -860,6 +866,7 @@ fn replied(x: &Value, replies: &[Value]) -> bool {
 }
 
 mod active;
+mod at_work;
 pub(crate) mod draft;
 mod entered;
 mod format;

@@ -16,6 +16,8 @@ The status line says each fact once, counts only work under way or sure to start
   fields with plain values. A template that does not read gives way to the last one that did, and the line says so.
 - `since_first_entry`: `since` is the earliest entry of any change still in the stage. A snapshot or batch cut again does not reset it; a
   change's own ejection drops that change's entry.
+- `stuck_means_idle`: promotion reads `stuck` only once the search for the red's change is over with nothing taken out, and no check of the
+  promotion runner's is running. Until then it reads `finding bad commit`.
 - `busy_day_said`: once the coordinating session's turns today pass 300 (GUESS), the template has their number and three largest causes to
   print. It prints none of them now, at the GM's word (2026-12-25).
   The watchdog counts them from the session's transcript each minute. `make session-turns` prints each day's turns by cause, with the

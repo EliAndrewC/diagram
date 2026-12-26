@@ -163,3 +163,11 @@
 - **Taken**: `busy_day_said`: the words and lines shown, the turns that showed any and the texts held back, each apart; the ended day's figure is
   given to the session with the GM's next prompt, since a wake to say it would be one turn more.
 - **Reopens**: a text shown that the count has as held, or the other way.
+
+## Stuck only with nothing at work (2026-12-26, S1345)
+
+- **Weighed**: the lane's log alone, the machine's processes alone, or both.
+- **Rejected**: the log alone: a check writes its line when it ends, so one begun after a red's repair is owed is not seen.
+- **Rejected**: the processes alone: between two checks of one search none runs, and the runner has waited 139 seconds there for a lock.
+- **Taken**: `stuck_means_idle`, both. On 2026-12-24 the line read `stuck` from 2:47 to 2:56 AM while a search ran.
+- **Reopens**: `stuck` on the line with the promotion runner at work on the red.

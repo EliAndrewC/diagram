@@ -54,6 +54,10 @@
       "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.said_once"
     },
     {
+      "file": "rust/gate/crates/lane/src/segment/at_work.rs",
+      "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.stuck_means_idle"
+    },
+    {
       "file": "rust/gate/crates/lane/src/segment/entered.rs",
       "citation": "// PROCESS: STATUS_LINE_SAYS_EACH_ONCE.since_first_entry"
     },
@@ -94,6 +98,7 @@
     "rust/gate/crates/lane/src/lane.rs",
     "rust/gate/crates/lane/src/segment.rs",
     "rust/gate/crates/lane/src/segment/active.rs",
+    "rust/gate/crates/lane/src/segment/at_work.rs",
     "rust/gate/crates/lane/src/segment/entered.rs",
     "rust/gate/crates/lane/src/segment/entered/tests.rs",
     "rust/gate/crates/lane/src/segment/format.rs",
@@ -107,6 +112,7 @@
     "rust/gate/crates/lane/src/segment/tests/outside/once.rs",
     "rust/gate/crates/lane/src/segment/tests/queued.rs",
     "rust/gate/crates/lane/src/segment/tests/slots.rs",
+    "rust/gate/crates/lane/src/segment/tests/stuck.rs",
     "rust/gate/crates/lane/src/segment/tests/tree_hold.rs",
     "rust/gate/crates/lane_watch/src/turns.rs",
     "rust/gate/crates/lane_watch/src/turns/tests.rs",
@@ -122,6 +128,10 @@
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
       "name": "S153"
+    },
+    {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "S1345"
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
@@ -310,6 +320,10 @@
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.said_once"
     },
     {
+      "file": "rust/gate/crates/lane/src/segment/at_work.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.stuck_means_idle"
+    },
+    {
       "file": "rust/gate/crates/lane/src/segment/entered.rs",
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.since_first_entry"
     },
@@ -364,6 +378,10 @@
     {
       "file": "rust/gate/crates/lane/src/segment/tests/slots.rs",
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.at_work_over_allowed"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/stuck.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.stuck_means_idle"
     },
     {
       "file": "rust/gate/crates/lane/src/segment/tests/tree_hold.rs",
