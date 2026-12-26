@@ -88,6 +88,10 @@ fn a_diff_s_taken_lines_are_read_by_file_and_hunk() {
     let want = [("f.md".to_owned(), 3, 4), ("f.md".to_owned(), 12, 12)];
     assert_eq!(taken(diff), want);
     assert!(taken("").is_empty());
+    // a line taken out that opens with `--` is no header: the file's later hunks are still its own
+    let dashed = "--- a/f.md\n+++ b/f.md\n@@ -3 +2,0 @@\n--- x\n@@ -9 +7,0 @@\n-y\n";
+    let want = [("f.md".to_owned(), 3, 3), ("f.md".to_owned(), 9, 9)];
+    assert_eq!(taken(dashed), want);
 }
 
 // A porcelain blame's commits are its header lines' shas alone.

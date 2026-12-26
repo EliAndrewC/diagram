@@ -67,6 +67,13 @@
   they did not ask for, or put in twice what they hold already.
 - **Reopens**: a hand-in from a tree held again refused as done and not yet carried, once.
 
+## The memory gate a rehold no longer passes (2026-12-26, standalone S1205)
+
+- **Weighed**: the words of `freed_work_held_again` and of its message as they stood, or without the memory gate. No handout asks about
+  memory any more, so both named a gate that a tree held again could not have passed.
+- **Taken**: the builder count alone is named, on the card and in the message; what is done is unchanged.
+- **Reopens**: a gate on memory put back on the handout.
+
 ## Held trees that nobody works in (2026-12-15, 477 T547, 477 T582)
 
 - **Weighed**: the watchdog waking the session for every held tree with no live builder, against freeing those that need nobody. About

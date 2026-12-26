@@ -17,6 +17,7 @@
 
 use std::path::Path;
 
+use l7r_base::diff::{rows, Row};
 use serde_json::Value;
 
 use super::step::{Chain, Point};
@@ -121,21 +122,16 @@ fn mended_by(chain: &[Point], p: usize, read: &dyn Fn(&[&str]) -> String) -> Vec
 fn taken(diff: &str) -> Vec<(String, usize, usize)> {
     let mut file = None;
     let mut out = Vec::new();
-    for line in diff.lines() {
-        if let Some(old) = line.strip_prefix("--- ") {
-            file = old.strip_prefix("a/").map(str::to_owned);
-            continue;
-        }
-        let Some(hunk) = line.strip_prefix("@@ -") else {
-            continue;
-        };
-        let old = hunk.split(' ').next().unwrap_or_default();
-        let (start, count) = old.split_once(',').unwrap_or((old, "1"));
-        let (Ok(start), Ok(count)) = (start.parse::<usize>(), count.parse::<usize>()) else {
-            continue;
-        };
-        if let Some(f) = file.as_ref().filter(|_| count > 0) {
-            out.push((f.clone(), start, start + count - 1));
+    for row in rows(diff) {
+        match row {
+            Row::Old(path) => file = path,
+            Row::Hunk {
+                old: (start, count),
+                ..
+            } if count > 0 => {
+                out.extend(file.map(|f| (f.to_owned(), start, start + count - 1)));
+            }
+            _ => {}
         }
     }
     out

@@ -104,7 +104,7 @@ pub(super) fn rehold(
         && text(&git(&tree, &["rev-parse", "HEAD"]).1) == base;
     let _ = writeln!(
         said,
-        "builder-tree: {} is held again by {holder}, as its hand release left it (it still carries its builder's work): not moved, no memory or builder-count gate, its start {} restored",
+        "builder-tree: {} is held again by {holder}, as its hand release left it (it still carries its builder's work): not moved, the builder count not asked, its start {} restored",
         tree.display(),
         if start.is_empty() { "unrecorded, none" } else { start }
     );

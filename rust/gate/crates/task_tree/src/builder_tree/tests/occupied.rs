@@ -179,6 +179,9 @@ fn a_tree_freed_by_hand_with_its_work_in_it_is_held_again_by_its_tasks_past_the_
         "{}",
         again.stderr
     );
+    // its message names the count it passed over, and no memory gate, which no handout has
+    assert!(again.stderr.contains("the builder count not asked"));
+    assert!(!again.stderr.contains("memory"));
     assert_eq!(git(&b1, &["rev-parse", "HEAD"]), head);
     assert_eq!(
         std::fs::read_to_string(b1.join("scripts/work.py")).unwrap(),

@@ -466,6 +466,36 @@ fn at_staged_a_split_file_missing_an_added_line_still_refuses() {
     handed_unfiled(&said);
 }
 
+// A clone commit that only takes out a line opening with `--`, which its diff shows opening with `---` as a header does, beside a
+// line staging holds: staging still has the line taken out, so the commit is not on it.
+// Asserts POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree.
+#[test]
+fn at_staged_a_removed_line_that_opens_with_dashes_is_a_change_staging_lacks() {
+    let (dir, root) = layout_world("pool-held-dashes");
+    let mut e = crate::builder_tree::Env {
+        origin: true,
+        staged: true,
+        ..at_develop(&dir)
+    };
+    e.land = doors(HOLDING);
+    commit(&root, "dev/ledger.md", "row 1\n-- row 0\n");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    for r in ["refs/heads/develop", "refs/remotes/origin/main"] {
+        git(&root, &["update-ref", r, &base]);
+    }
+    commit(&root, "dev/ledger.md", "row 1\n-- row 0\nrow 2\nrow 3\n");
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    git(&root, &["reset", "-q", "--hard", &base]);
+    commit(
+        &root,
+        "specs/open/features/467-held/spec.md",
+        "# 467 draft\n",
+    );
+    commit(&root, "dev/ledger.md", "row 1\nrow 2\n");
+    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+    handed_unfiled(&said);
+}
+
 // The world of a superseded edit: the clone commits `x.md` three times (lines added, then replaced, then cut), so the lines the
 // first two added are not all in its last copy. `staged` is what staging holds at `x.md` (None: no file there).
 fn superseded_world(

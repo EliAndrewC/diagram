@@ -1312,6 +1312,7 @@ dependencies = [
 name = "l7r_gate_lane_snapshot"
 version = "0.1.0"
 dependencies = [
+ "l7r_base",
  "l7r_check_rounds",
  "l7r_event_log",
  "l7r_gate_claims",

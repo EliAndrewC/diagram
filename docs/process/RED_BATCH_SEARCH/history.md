@@ -55,3 +55,11 @@
   - `measurements/results/2026-12-25T07-17-10Z/` - before the rules, 85 of 1,020 validation runs were red in no unit, 10 of them lane-628's; since,
     1 of 32, which ended its batch with one repair. No promotion run named a suite and no change was spared.
 - **Reopens**: a change ejected by a search and found not to be the cause.
+
+## A line taken out that opens with dashes (2026-12-26, standalone S1205)
+
+- **Weighed**: a further attempt after S129, not enough because a plain bug. S129 gave every reader of a diff one parser that goes by each
+  hunk's own line counts, and missed the one that finds the commits of a repair's chain. That one took a removed line opening `-- ` for the next
+  file's name and lost the file's later hunks, so a commit that rewrote the repair's lines could be left out of its chain.
+- **Taken**: S129's parser there too, for `cut_at_chain_ends`; the rule's words stand. Read in the code and shown by a test, not seen in a batch.
+- **Reopens**: a commit that rewrote a repair's line found outside its chain.

@@ -3,6 +3,7 @@
   "label": "CONVENTION",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S1205", "rule": "cut_at_chain_ends", "figures": {"works": {"by_hand": "the session: commits in the red snapshot batches of the week that rewrote a line of a repair, by git blame, and were left out of its chain; above 0 is a miss"}, "unbroken": {"by_hand": "the session: parts of a red batch of the week refused for a fault of their cut, as between a mender and the commit that mends it; above 0 is a miss"}, "used": {"by_hand": "the session: commits on develop in the week that take out a line opening with two dashes and a space, by git log -p -U0; below 1 is a miss"}}},
     {
       "kind": "event",
       "case": "a change ejected by a search and found not to be the cause, or a batch split over a red that names no unit"
