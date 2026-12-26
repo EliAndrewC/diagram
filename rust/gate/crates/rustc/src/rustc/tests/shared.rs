@@ -124,6 +124,7 @@ fn a_wide_build_is_given_the_cache_with_every_setting_it_is_sound_by() {
             "SCCACHE_BASEDIRS_VERBATIM_ENV_DEPS",
             "CARGO_MANIFEST_DIR,CARGO_MANIFEST_PATH,OUT_DIR",
         ),
+        ("SCCACHE_CACHE_SIZE", "20G"),
         ("SCCACHE_CLIENT_SIDE", "1"),
         ("SCCACHE_DIR", cache.to_str().unwrap()),
         ("SCCACHE_IDLE_TIMEOUT", "1800"),
@@ -474,6 +475,38 @@ fn a_file_written_just_after_the_server_starts_is_no_older_than_it() {
         let written = std::fs::metadata(&library).unwrap().modified().unwrap();
         assert!(written >= since, "{written:?} before {since:?}");
     }
+}
+
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
+// Catches a library dropped for its age though trees read it daily: the cache drops the entry with the oldest file, and a read moves no
+// file's time (S2033). A task's run moves none: only promotion does.
+#[test]
+fn promotion_gives_each_entry_read_since_it_was_written_the_time_of_the_read() {
+    let place = Place::new(0, SERVED);
+    let shelf = place.home.join(".cache/l7r-sccache/cache/a/b");
+    std::fs::create_dir_all(&shelf).unwrap();
+    std::fs::write(shelf.join("../../stray"), "").unwrap();
+    let at = |secs| std::time::UNIX_EPOCH + std::time::Duration::from_secs(secs);
+    let entry = |name: &str, written, read| {
+        let file = std::fs::File::create(shelf.join(name)).unwrap();
+        let times = std::fs::FileTimes::new();
+        let times = times.set_modified(at(written)).set_accessed(at(read));
+        file.set_times(times).unwrap();
+    };
+    entry("read", 1000, 5000);
+    entry("unread", 2000, 1500);
+    let times = || {
+        ["read", "unread"].map(|n| {
+            let held = std::fs::metadata(shelf.join(n)).unwrap();
+            held.modified().unwrap()
+        })
+    };
+    let world = place.world();
+    assert!(place.has(&world));
+    assert_eq!(times(), [at(1000), at(2000)]);
+    place.held(&["check"], "t1");
+    assert!(place.shared().filling().is_some());
+    assert_eq!(times(), [at(5000), at(2000)]);
 }
 
 // Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.

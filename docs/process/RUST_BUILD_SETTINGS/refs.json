@@ -71,6 +71,7 @@
     "docs/process/POOL_TREE_PREWARMED/CLAUDE.md",
     "docs/process/POOL_TREE_PREWARMED/refs.json",
     "docs/process/STOP_HOOKS_TIME_BUDGET/refs.json",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/audits/builder-wall-split.md",
     "docs/process/audits/declined-build-levers.md",
     "docs/process/audits/declined-rust-compile-levers.md",
@@ -191,6 +192,10 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S2033"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "444 T34"
     },
     {
@@ -308,6 +313,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": "S1906"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "S2033"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements.jsonl",
@@ -1264,6 +1273,22 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s1947-filled-cache/results.md",
       "name": "S1947"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2033-cache-misses/results.md",
+      "name": "S1105"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2033-cache-misses/results.md",
+      "name": "S1947"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2033-cache-misses/results.md",
+      "name": "S1991"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2033-cache-misses/results.md",
+      "name": "S2033"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/CLAUDE.md",

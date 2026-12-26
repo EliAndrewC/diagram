@@ -38,6 +38,10 @@
 // which takes the mark away as it compiles: a crate served is one whose compiler never ran. `rustc_base`'s `why.rs` reads the mark. The key
 // of a crate is the same by that name of the compiler as by its own (one crate asked by five names of it, one key, 2026-12-26).
 //
+// WHAT THE CACHE HOLDS (S2033): [`LIMIT`], past which it drops the entry whose file is oldest. A read leaves that file's time as it was, so
+// a library served all day went a day after its compile, before one nobody had asked for since. So promotion, before its server reads the
+// files' times, gives each entry read since it was written the time of that read ([`used`]).
+//
 // Back-out: `echo off > ~/.cache/l7r-build-slots/shared-build`.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -75,6 +79,9 @@ pub(super) const ONE_PATH: &str = "one-path-everywhere";
 const PIN: &str = include_str!("../../../../../../scripts/container/sccache.pin");
 // The seconds a server with nothing asked of it lives, where a killed run left it: past the longest single compile (GUESS).
 const IDLE: &str = "1800";
+// The size the cache is kept to, in sccache's words. Its own default, 10 GiB, was full with 21 hours of entries; the busiest hour stored
+// 766 MB, so this holds a day of such hours (2026-12-26, with 41 GB free on the disk).
+const LIMIT: &str = "20G";
 
 // A run's use of the shared cache: none; or a task's, or promotion's.
 #[derive(Default)]
@@ -98,6 +105,27 @@ struct Server {
     // The time of a file made at its start, never the clock's: the libraries' files are held against it, and a file's time is the
     // kernel's tick, up to some milliseconds behind the clock.
     began: SystemTime,
+}
+
+// Each entry of the cache at `dir` read since its file's time given the time of that read; an entry gone meanwhile is passed over. The
+// system keeps a file's first read after its time, and one a day after that, which is enough for a cache of more than a day.
+fn used(dir: &Path) {
+    let within = |dir: PathBuf| std::fs::read_dir(dir).into_iter().flatten().flatten();
+    // an entry stands two directories down, by the first two letters of its key
+    let entries = within(dir.to_owned())
+        .flat_map(|d| within(d.path()))
+        .flat_map(|d| within(d.path()));
+    for entry in entries {
+        let times = entry
+            .metadata()
+            .and_then(|m| Ok((m.accessed()?, m.modified()?)));
+        match times {
+            Ok((read, written)) if read > written => {
+                let _ = std::fs::File::open(entry.path()).and_then(|f| f.set_modified(read));
+            }
+            _ => {}
+        }
+    }
 }
 
 // The version `text`, the pin's, names.
@@ -392,6 +420,7 @@ impl Cache {
         let socket = server.dir.join("socket");
         [
             ("SCCACHE_DIR", self.dir.display().to_string()),
+            ("SCCACHE_CACHE_SIZE", LIMIT.to_owned()),
             (SOCKET, socket.display().to_string()),
             ("SCCACHE_CLIENT_SIDE", "1".to_owned()),
             ("SCCACHE_IGNORE_SERVER_IO_ERROR", "1".to_owned()),
@@ -407,6 +436,9 @@ impl Cache {
     }
 
     fn start(&self) -> Option<Server> {
+        if self.promotion {
+            used(&self.dir);
+        }
         let held = TempDir::new("shared-build");
         let made = std::fs::metadata(held.path()).and_then(|m| m.modified());
         let server = Server {

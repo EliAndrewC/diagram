@@ -197,3 +197,15 @@
 - **Taken**: `unchanged_from_cache` stands as it is; the start is the time of the server's own directory, so both times come from one clock.
 - **Rejected**: a slack added to the comparison, as `docs/process/audits/file-clock-slack.md` has for log lines' stamps, which no file dates: here one does.
 - **Reopens**: a library of the fill's own read as older than its server again.
+
+## The cache is kept to 20 GiB and drops by last use (2026-12-26, S2033)
+
+- **Weighed**: a further attempt after S1527, S1572 and S1947, not enough because each mended what the cache could serve and none how long it keeps it: it drops an
+  entry by its age, whoever reads it, and 10 GiB held 21 hours. Nothing had been lost yet, and all that stood on `develop` was served from 19:42Z on.
+- **Rejected**: a larger limit alone: a library that never changes would still go, only later.
+- **Rejected**: promotion filling what `cargo check` compiles: about 790 s of units to save 305 s in the same four hours.
+- **Rejected**: `staging`'s tip compiled ahead for the trees that start there: the first tree to ask does it, and the others are served, as `POOL_TREE_PREWARMED` found of
+  compiling ahead.
+- **Taken**: `unchanged_from_cache` with a limit of its own, and promotion giving each entry the time it was last read before the cache looks.
+- **Measurements**: `measurements/2026-12-26/standalone-s2033-cache-misses/results.md`.
+- **Reopens**: a library on `develop` missed by a tree whose code has this, or less than 20 GB free on the cache's disk.

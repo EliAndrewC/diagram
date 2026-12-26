@@ -3,6 +3,22 @@
   "summary": "The Rust workspace's build and lint settings are set by what each was measured to cost, and an exception is named",
   "values": [],
   "triggers": [
+    {
+      "kind": "looks",
+      "task": "S2033",
+      "rule": "unchanged_from_cache",
+      "figures": {
+        "works": {
+          "by_hand": "the session: libraries on develop missed in a day of builders' test builds, by e.py of measurements/2026-12-26/standalone-s2033-cache-misses, none of 161 on 2026-12-26"
+        },
+        "unbroken": {
+          "by_hand": "the session: the free space of the disk that holds ~/.cache/l7r-sccache, 20 GB or more"
+        },
+        "used": {
+          "by_hand": "the session: entries of the cache older by their making than by their file's time, above none"
+        }
+      }
+    },
     {"kind": "looks", "task": "S1572", "rule": "unchanged_from_cache", "landed": "15541ab8a7", "figures": {"works": {"by_hand": "the session: hits against misses of the event logs Phase lines with step shared-build, above 19% served"}, "unbroken": {"by_hand": "the session: test suites slower by more than the builds they save, by make test-times"}, "used": {"by_hand": "the session: the Phase lines with step shared-build"}}},
     {"kind": "looks", "task": "S1867", "rule": "one_feature_set", "landed": "53deceb96e", "figures": {"works": {"target": "task-time-turns-and-tokens SINCE={start}", "figure": "\\| compile \\| [0-9.]+ \\| ([0-9.]+)%", "above": 5.2, "before": 5.2}, "unbroken": {"by_hand": "the session: test suites slower by more than the builds they save, by make test-times"}, "used": {"by_hand": "nobody need count it: a build setting that every test build reads"}}},
     {"kind": "looks", "task": "S1906", "rule": "own_crates_unoptimized", "landed": "c4ecebe9d1", "figures": {"works": {"target": "task-time-turns-and-tokens SINCE={start}", "figure": "\\| compile \\| [0-9.]+ \\| ([0-9.]+)%", "above": 5.2, "before": 5.2}, "unbroken": {"by_hand": "the session: test suites slower by more than the builds they save, by make test-times"}, "used": {"by_hand": "nobody need count it: a build setting that every test build reads"}}},

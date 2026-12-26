@@ -23,6 +23,7 @@ changed on a timed trial of both sides, the compile and the run.
 - `unchanged_from_cache`: a library is compiled once for all trees. Promotion's builds go into one compiler cache (sccache, pinned), and after its
   green tests, before `develop` moves, it compiles the libraries they did not need. Each build in a tree a task holds, a builder's own tool too, takes from the
   cache every crate the task did not change; the crates it changed, and those built on them, go past it. Every compile of such a tree writes one path for the tree and its target directory, so that trees' libraries are the same.
+  It is kept to 20 GiB, over a day of what is stored, and drops first what was read longest ago.
   A trial: kept only where over 19% of a day's compiles are served.
 - `few_lints_allowed`: every crate denies clippy's `all` and `pedantic` sets. Four pedantic lints are allowed: `similar_names`,
   `case_sensitive_file_extension_comparisons`, `missing_errors_doc` and `missing_panics_doc`. Any other exception is made at its site,

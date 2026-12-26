@@ -92,6 +92,8 @@
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
     "docs/process/REVIEWER_CALIBRATION/history.md",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
+    "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2033-cache-misses/results.md",
+    "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
@@ -288,6 +290,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2033-cache-misses/results.md",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"
+    },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
       "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
